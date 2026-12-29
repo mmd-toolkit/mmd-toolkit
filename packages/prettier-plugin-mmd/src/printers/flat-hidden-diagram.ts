@@ -23,6 +23,7 @@ import {
   findLinesWithOwnSemicolons,
   findSemicolonsIgnoredAfterEdits,
   isAfterUnclosedDirective,
+  lineEndOf,
   lineStartOf,
   spansLines,
   withHiddenFormLines,
@@ -33,6 +34,8 @@ import type { Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
   findFirstIndex,
+  findTriviaAt,
+  findTriviaBetween,
   isHiddenForm,
   isSpaceOrTab,
   isWhitespace,
@@ -177,27 +180,24 @@ export function createFlatHiddenDiagramPrinter<
     // (docs/cynefin.md, Hidden boundaries).
     const allHidden: Node[] = []
     const headerForms: Node[] = []
+    // Where the lines of the diagram may be broken: after the header, and
+    // before and after each statement and its parts, in the order of the text.
+    // A statement over several lines is printed by what its lines hold, and
+    // keeps them.
+    const headerTextEnd = findLayoutEnd(headerLayout)
+    const breaks: number[] = [headerTextEnd]
+    const keepingLines: Range[] = []
+    const starts: number[] = []
     collectBodyHidden(items)
     const everyForm = [...allHidden, ...headerForms]
     const forms = {
       byEnd: new Map(everyForm.map((item) => [item.range[1], item])),
       byStart: new Map(everyForm.map((item) => [item.range[0], item])),
     }
-    const hiddenKept = findHiddenKeptLines(source, allHidden)
-    const kept =
-      layouts.keepsHeaderLine?.(source, diagram) === true
-        ? {
-            ...hiddenKept,
-            joined: new Set(hiddenKept.joined).add(
-              lineStartOf(source, first.start),
-            ),
-          }
-        : hiddenKept
     // Only leading forms attached to the header belong to its edge. A
     // statement's textAfter remains a body boundary even when a kept segment
     // leaves that statement on the header's line (docs/packet.md, Blank lines).
     const headerHiddenEnds = new Set<number>()
-    const headerTextEnd = findLayoutEnd(headerLayout)
     let headerEnd = headerTextEnd
     for (const item of items) {
       if (
@@ -236,6 +236,51 @@ export function createFlatHiddenDiagramPrinter<
         firstItem.range[0],
       ]) &&
       layouts.keepsHeaderLine?.(source, diagram) !== true
+    // A line that holds a `;` of its own stays together only where breaking it
+    // there changes which `;` the line rule ignores
+    // (docs/compatibility.md, Lines that hold a `;`).
+    const semicolonLines = new Set<number>()
+    const brokenLines = new Set<number>()
+    let keeping = 0
+    for (const line of findLinesWithOwnSemicolons(source)) {
+      const end = lineEndOf(source, line)
+      while ((keepingLines[keeping]?.[1] ?? Infinity) <= line) keeping++
+      const lineBreaks = breaks.slice(
+        findFirstIndex(breaks, (at) => at > line),
+        findFirstIndex(breaks, (at) => at >= end),
+      )
+      if (
+        (line === headerLine && !splitsHeaderLine) ||
+        !holdsLaterStart(line, end) ||
+        (keepingLines[keeping]?.[0] ?? Infinity) < end ||
+        holdsSemicolonAfterComment(source, line, end) ||
+        breaksChangeIgnoredSemicolons(source, line, undefined, lineBreaks)
+      )
+        semicolonLines.add(line)
+      else brokenLines.add(line)
+    }
+    const hiddenKept = findHiddenKeptLines(source, allHidden, semicolonLines)
+    // The line of a hidden form, and a line that is printed as written, stay
+    // together whatever `;` they hold.
+    for (const line of brokenLines)
+      if (hiddenKept.joined.has(line) || hiddenKept.verbatim.has(line))
+        brokenLines.delete(line)
+    const kept =
+      layouts.keepsHeaderLine?.(source, diagram) === true
+        ? {
+            ...hiddenKept,
+            joined: new Set(hiddenKept.joined).add(
+              lineStartOf(source, first.start),
+            ),
+          }
+        : hiddenKept
+    // The statements are laid out for the lines that are printed.
+    const printedSource = {
+      ...source,
+      printedBreaks: breaks.filter((at) =>
+        brokenLines.has(lineStartOf(source, at)),
+      ),
+    }
     const block = printBody(
       items,
       findLayoutEnd(headerLayout),
@@ -408,9 +453,68 @@ export function createFlatHiddenDiagramPrinter<
         appendItems(allHidden, layouts.prefixes?.(item) ?? [])
         if (item.type === layouts.ignoredType) allHidden.push(item)
         appendItems(allHidden, layouts.suffixes?.(item) ?? item.textAfter ?? [])
+        const isUnit = item.type !== layouts.ignoredType
+        if (isUnit) {
+          breaks.push(item.range[0])
+          starts.push(item.range[0])
+        }
         const selected = layouts.statement(source, item, options)
         if ("body" in selected) collectBodyHidden(selected.body)
+        // So does a statement that keeps the gap before it as written.
+        else if (
+          layouts.writtenGapBefore?.(source, item) === true ||
+          spansLines(source, item.range[0], item.range[1])
+        )
+          keepingLines.push(item.range)
+        if (isUnit) {
+          let end = item.range[1]
+          while (
+            isSpaceOrTab(source.text[end]) ||
+            source.ignoredSemicolons.has(end)
+          )
+            end++
+          // A comment stays on the line of what it follows.
+          if (findTriviaAt(source, end)?.type !== "Comment") breaks.push(end)
+        }
       }
+    }
+
+    /**
+     * Whether a statement or a part of one starts on the line from `line` to
+     * `end` after other text of the line, so that breaking the line changes
+     * what is printed.
+     */
+    function holdsLaterStart(line: number, end: number): boolean {
+      let content = line
+      while (isSpaceOrTab(source.text[content])) content++
+      const next = starts[findFirstIndex(starts, (at) => at > content)]
+      return next !== undefined && next < end
+    }
+
+    /**
+     * The offsets of the `;` that follow `end`, where the line rule ignores
+     * them on a line that is broken: they are printed touching what they
+     * follow, so that the break comes after them and the rule ignores them
+     * there as well (docs/compatibility.md, Lines that hold a `;`).
+     */
+    function semicolonsEndingLine(end: number): readonly number[] {
+      const found: number[] = []
+      if (!brokenLines.has(lineStartOf(source, end))) return found
+      for (let offset = end; ; offset++) {
+        while (isSpaceOrTab(source.text[offset])) offset++
+        if (!source.ignoredSemicolons.has(offset)) return found
+        found.push(offset)
+      }
+    }
+
+    /** `layout` with the `;` of `semicolonsEndingLine` after it. */
+    function withSemicolonsEndingLine(layout: AtomLayout): AtomLayout {
+      const semicolons = semicolonsEndingLine(findLayoutEnd(layout))
+      if (semicolons.length === 0) return layout
+      const rules = new Map(layout.rules)
+      for (const offset of semicolons) rules.set(offset, "none")
+      const atoms = semicolons.map((start) => ({ start, end: start + 1 }))
+      return { ...layout, atoms: [...layout.atoms, ...atoms], rules }
     }
 
     /** The same suffix and hidden-boundary path prints every authored body. */
@@ -444,7 +548,7 @@ export function createFlatHiddenDiagramPrinter<
       if (owner !== undefined)
         appendItems(hidden, layouts.headerSuffixes?.(owner) ?? [])
       for (const item of body) {
-        let selected = layouts.statement(source, item, options)
+        let selected = layouts.statement(printedSource, item, options)
         const prefixes = layouts.prefixes?.(item) ?? []
         const prefixEnd = prefixes.at(-1)?.range[1]
         const ownedHeader = "body" in selected ? selected.header : selected
@@ -513,6 +617,20 @@ export function createFlatHiddenDiagramPrinter<
           })
         }
       }
+      for (const [item, layout] of statements)
+        statements.set(item, withSemicolonsEndingLine(layout))
+      for (const [item, layout] of nested)
+        nested.set(item, {
+          ...layout,
+          header: withSemicolonsEndingLine(layout.header),
+          ...("end" in layout
+            ? {
+                end:
+                  (semicolonsEndingLine(layout.end).at(-1) ?? layout.end - 1) +
+                  1,
+              }
+            : {}),
+        })
       const hiddenEnds = new Set(hidden.map((item) => item.range[1]))
       for (const item of body)
         if (layouts.retainsClosingBoundary?.(item) === true) {
@@ -640,6 +758,25 @@ function findLeftOutColonBefore(
     touches: findRunStart(source, statement.range[0], false) - 1 === colon,
     followsDirective: findDirectiveEndingAt(source, before) !== undefined,
   }
+}
+
+/**
+ * Whether a comment on the line from `line` to `end` holds a `;`, or a `;`
+ * follows it: whether the line rule takes that `;` from the comment depends on
+ * the line that the comment stands on.
+ */
+function holdsSemicolonAfterComment(
+  source: Source,
+  line: number,
+  end: number,
+): boolean {
+  const comment = findTriviaBetween(source, line, end).find(
+    (item) => item.type === "Comment",
+  )
+  return (
+    comment !== undefined &&
+    source.text.slice(comment.range[0], end).includes(";")
+  )
 }
 
 /**

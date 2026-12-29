@@ -19470,9 +19470,10 @@ sequence/comments/hash-after-colon-touching-comment-kept]
 
 Formatting therefore keeps two things of a line that the rule reads: whether
 whitespace stands between the `:` and the `#`, though not how much of it, and
-where lines break, so no text of a line with a `;` that stays moves to another
-line and two lines are not joined. The rule reads no other whitespace, so the
-rest is printed by the ordinary rules, also where the line holds two `;`, or
+where lines break, so two lines are not joined, and text of a line with a `;`
+that stays moves to another line only in the diagram types named below, where
+that changes nothing that the rule reads. The rule reads no other whitespace, so
+the rest is printed by the ordinary rules, also where the line holds two `;`, or
 text after the one that the rule ignores.
 
 [fixture: architecture/semicolons/title-text-after-ignored-semicolon] [fixture:
@@ -19487,10 +19488,11 @@ it, in a title of a radar chart]
 
 Both are accepted, so only the diagram shows the change. A line that holds a `;`
 outside closed directives, other than one that separates statements, ends a
-statement, or is dropped as said below, therefore keeps its statements on it and
-its `;` where they are, whether the rule applies to it or not; the rule does not
-read the whitespace between other tokens, so that is formatted as usual. The
-semicolon line rule does not read the gaps beside a link, so
+statement, or is dropped as said below, therefore keeps its `;` where they are,
+whether the rule applies to it or not, and, outside the diagram types of the
+next paragraph, its statements on it; the rule does not read the whitespace
+between other tokens, so that is formatted as usual. The semicolon line rule
+does not read the gaps beside a link, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the link one
 space on each side for spaces and tabs while the semicolons stay in place. See
 [Statements one per line](./flowchart.md#statements-one-per-line).
@@ -19500,6 +19502,40 @@ flowchart/statements-one-per-line/compat-semicolon-in-label-without-style-kept]
 [fixture: sequence/comments/semicolon-after-comment-kept] [fixture:
 class/labels/semicolon-line-kept] [fixture:
 state/descriptions-and-labels/semicolon-line-kept]
+
+In an architecture, cynefin, eventmodeling, gitGraph, info, packet, pie, radar,
+railroad, or Wardley diagram, such a line is broken between its statements as a
+line without a `;` is, since the rule reads the same after a break there:
+`complex "x;" clear "b"` is printed with each domain and each item on a line of
+its own. A `;` that the rule ignores stays touching what it follows, at the end
+of its line, so that the rule ignores it there too: the items of
+`complex "style:#x";"B"` are printed as `"style:#x";` and `"B"` on two lines.
+Such a line keeps its statements together
+
+- where breaking it would change which `;` the rule ignores, as in
+  `complex "style:""#x;"`, where a line break between the two items would leave
+  no `#` after the `:`;
+- where a statement on it that holds no other statement is written over several
+  lines;
+- where a statement on it keeps the gap before it as written, as an
+  eventmodeling `accDescr` does (see
+  [Common boundaries](./eventmodeling.md#common-boundaries));
+- where a comment on it holds a `;`, or a `;` follows a comment on it, since the
+  rule reads those `;` with the line that the comment stands on;
+- where it holds a hidden form, or where a `;` decides where it ends, as said
+  below.
+
+[fixture: cynefin/semicolons/review-semicolon-following-pair] [fixture:
+radar/statements-one-per-line/semicolon-line-broken] [fixture:
+cynefin/semicolons/semi-selected-outside-string] [fixture:
+eventmodeling/semicolons/selected-external-semicolon-preserved] [fixture:
+cynefin/semicolons/match-across-items] [fixture:
+eventmodeling/semicolons/description-block-end-line-keeps-next-statement]
+[corpus fixture: eventmodeling/gram-common-leading-semicolon-after-padding]
+[fixture: cynefin/description-blocks/semicolon-in-following-comment] [fixture:
+radar/description-blocks/semicolon-in-comment] [fixture:
+eventmodeling/semicolons/semicolon-after-comment-kept] [fixture:
+cynefin/hidden-boundaries/semicolon-hidden-body-directive]
 
 The header word holds nothing that the rule reads, so the line of the header is
 an exception. A `;` changes nothing in how the line of the header of an

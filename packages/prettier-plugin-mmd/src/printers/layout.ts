@@ -1526,7 +1526,7 @@ export function protectSemicolonPrefixes(
   }
   const kept: Atom[] = []
   for (let position = start; position < end;) {
-    const stop = semicolonSegmentEnd(source, position)
+    const stop = printedSegmentEnd(source, position)
     const semicolon = findLastKeptSemicolonIn(
       source,
       position,
@@ -1544,6 +1544,15 @@ export function protectSemicolonPrefixes(
     position = stop + 1
   }
   return withKept(atoms, kept)
+}
+
+/** `semicolonSegmentEnd`, or the printed break before it. */
+function printedSegmentEnd(source: Source, offset: number): number {
+  const breaks = source.printedBreaks ?? []
+  return Math.min(
+    semicolonSegmentEnd(source, offset),
+    breaks[findFirstIndex(breaks, (at) => at > offset)] ?? Infinity,
+  )
 }
 
 /** The offset of the last `;` of the segment that the printer keeps, or -1. */
@@ -1578,7 +1587,7 @@ function protectWholePrefixes(
 ): Atom[] {
   const kept: Atom[] = []
   for (let position = start; position < end;) {
-    const stop = semicolonSegmentEnd(source, position)
+    const stop = printedSegmentEnd(source, position)
     const semicolon = findLastKeptSemicolonIn(
       source,
       position,

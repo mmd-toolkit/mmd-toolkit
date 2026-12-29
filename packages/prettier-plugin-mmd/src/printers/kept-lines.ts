@@ -88,6 +88,7 @@ import type { JoiningRegion, Source } from "./source.ts"
 import {
   findCommentEndingAt,
   findDirectiveEndingAt,
+  findDirectiveRangeAt,
   findDirectiveRunStart,
   isHeldByComment,
   findDirectiveRangeStartingAt,
@@ -2220,7 +2221,15 @@ export function spansLines(
   start: number,
   end: number,
 ): boolean {
-  return indexOutsideDirectives(source, "\n", start) < end
+  // Read the range alone: a search for the next line feed reads the rest of
+  // a long line once for each statement on it.
+  for (let offset = start; offset < end; offset++)
+    if (
+      source.text[offset] === "\n" &&
+      findDirectiveRangeAt(source, offset) === undefined
+    )
+      return true
+  return false
 }
 
 interface LineBreaks {
@@ -5169,11 +5178,15 @@ function cutSegments(
   const cut: ReadableSegment[] = []
   for (const segment of segments) {
     let from = 0
+    let index = 0
     const last = segment.offsets.at(-1) ?? -1
-    for (const at of cuts) {
-      // The cuts are in source order, so no later one lies in the segment.
-      if (at > last) break
-      const index = segment.offsets.findIndex((offset) => offset >= at)
+    // The cuts are in source order: those up to the first character of the
+    // segment cut nothing of it, and the search for each goes on from the
+    // character found for the one before it.
+    const first = findFirstIndex(cuts, (at) => at > segment.offsets[0])
+    for (let next = first; cuts[next] <= last; next++) {
+      const at = cuts[next]
+      while (segment.offsets[index] < at) index++
       if (index > from) {
         cut.push({
           text: segment.text.slice(from, index),

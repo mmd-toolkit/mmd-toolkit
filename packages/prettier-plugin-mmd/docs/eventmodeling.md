@@ -194,15 +194,15 @@ decides, as [er](./er.md#statements-one-per-line),
 [gantt](./gantt.md#statements-one-per-line), and
 [journey](./journey.md#statements-one-per-line) print each statement on a line
 of its own, where no other rule keeps it as written (a common successor and
-greedy inline data, below; a line that holds a hidden form or a `;`, see
-[Hidden forms](#hidden-forms) and [Semicolons](#semicolons)). Swapping two
-top-level `tf` statements or two top-level `rf` statements changes the drawing.
-Swapping two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks
-changes the accessible text. The grammar needs no visible EOL between complete
-units, so this does not change the Db. A common successor keeps its connection
-to the preceding unit. `eventmodeling accDescr {}  title Next` stays on one
-line, since every version of mermaid.js that counts rejects `title Next` on a
-line of its own (see
+greedy inline data, below; a line that holds a hidden form, see
+[Hidden forms](#hidden-forms), and a line with a `;` whose statements stay
+together, see [Semicolons](#semicolons)). Swapping two top-level `tf` statements
+or two top-level `rf` statements changes the drawing. Swapping two `accTitle`
+lines, two `accDescr` lines, or two `accDescr` blocks changes the accessible
+text. The grammar needs no visible EOL between complete units, so this does not
+change the Db. A common successor keeps its connection to the preceding unit.
+`eventmodeling accDescr {}  title Next` stays on one line, since every version
+of mermaid.js that counts rejects `title Next` on a line of its own (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Apparent statements inside greedy inline data remain part of that single value;
 a closed description can instead be followed by an ordinary new statement. In
@@ -2036,11 +2036,13 @@ formatting cannot split it differently. This grammar has no grammatical
 semicolon, so `verbatimStyleLines` is false: a `style` or `classDef` word alone
 does not freeze the whole line.
 
-A line that holds a `;` outside closed directives that stays keeps its
-statements together, also where the `;` stands in the last line of a description
-block over several lines and a statement follows its `}`: `accDescr {x`, a line
-break, and `y;}` stay with `tf 17 evt End` on one line. For a `;` inside a
-closed directive, see
+A line that holds a `;` outside closed directives that stays is broken between
+its statements, except where
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) keeps them
+together: `tf 01 evt Alpha "style:#x" ;rf 02 cmd Beta` is printed on two lines,
+with the `;` at the end of the first. A statement over several lines is such an
+exception: `accDescr {x`, a line break, and `y;}` stay with `tf 17 evt End` on
+one line. For a `;` inside a closed directive, see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture:
@@ -2083,7 +2085,8 @@ Output
 
 ```mmd
 eventmodeling
-tf 01 evt Alpha "style:#x"; rf 02 cmd Beta
+tf 01 evt Alpha "style:#x";
+rf 02 cmd Beta
 ```
 
 ### Blank lines

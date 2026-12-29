@@ -238,7 +238,7 @@ cynefin/gram-item-duplicates]
 On a kept semicolon line, keep the domain word with its first item too. Moving
 only the items could make the next formatting split them again.
 
-[fixture: cynefin/semicolons/review-semicolon-following-pair]
+[fixture: cynefin/semicolons/match-before-item-separator]
 
 [fixture: cynefin/domains-and-items/open-body]
 
@@ -317,13 +317,13 @@ statements stand on separate lines in
 ordinary domains, transitions and common statements the same line separation.
 Cynefin has no grammatical semicolon, and mermaid.js rejects a semicolon after
 an ordinary domain, so no semicolon is added. A line that holds a `;`, such as
-one in a string, keeps its statements together (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Transitions and
-common statements need visible EOL. A title containing apparent domain syntax
-remains one value, and an empty description block remains a statement that ends
-an item sequence. Swapping two transition statements or two `title` assignments
-changes the drawing. Swapping two `accTitle` lines, two `accDescr` lines, or two
-`accDescr` blocks changes the accessible text.
+one in a string, is broken between its statements like any other, except where
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) keeps them
+together. Transitions and common statements need visible EOL. A title containing
+apparent domain syntax remains one value, and an empty description block remains
+a statement that ends an item sequence. Swapping two transition statements or
+two `title` assignments changes the drawing. Swapping two `accTitle` lines, two
+`accDescr` lines, or two `accDescr` blocks changes the accessible text.
 
 [corpus fixture: cynefin/tail-domain-semicolon]
 
@@ -335,7 +335,7 @@ changes the drawing. Swapping two `accTitle` lines, two `accDescr` lines, or two
 
 [fixture: cynefin/statements-one-per-line/empty-description-redeclare]
 
-[fixture: cynefin/statements-one-per-line/semicolon-line-kept]
+[fixture: cynefin/statements-one-per-line/semicolon-line-broken]
 
 Input (escaped):
 `"cynefin-beta\ncomplex\"Left\"clear\"Right\"chaotic-->clear\nconfusion\"End\""`.
@@ -1431,18 +1431,19 @@ the spacing on the first line, as in `complex   "plain""next"`. If more items
 follow on a later line, the two items share a line with what follows them on
 their line. The items on later lines follow
 [Domains and items](#domains-and-items). For example, `"after"   "next"` splits
-across two lines. Where the last line of the same statement holds a `;` too,
-every later line stays as written, without indentation: `"after"   "next"`
-before a last line `"tail;"` is not split, and `"a" "b;"` as the last line stays
-on one line.
+across two lines. Where the last line of the same statement holds one item with
+a `;`, or its items stay together under
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-), every later line
+stays as written, without indentation: `"after"   "next"` before a last line
+`"tail;"` is not split. The two items of a last line `"a" "b;"` are printed on
+two lines, and the lines before it follow the rules above.
 
 [fixture: semicolons/later-lines-before-second-semicolon] [fixture:
 semicolons/later-line-with-second-semicolon] [fixture:
 semicolons/touching-items-on-next-line] [fixture:
 semicolons/touching-items-after-first-line] [fixture:
 semicolons/touching-items-before-later-items] [fixture:
-semicolons/touching-items-with-follower-before-later-items] [fixture:
-semicolons/touching-items-before-kept-line]
+semicolons/touching-items-with-follower-before-later-items]
 
 Print the space before `accDescr` where `"style:#x"` already holds the only
 match or the only `;` is in a following comment. In
@@ -1523,7 +1524,9 @@ Output
 
 ```mmd
 cynefin-beta
-  complex "style:#fixed"; "SuffixItem"
+  complex
+    "style:#fixed";
+    "SuffixItem"
 ```
 
 [fixture: cynefin/semicolons/review-semicolon-following-pair]
@@ -1549,15 +1552,20 @@ Output
 
 ```mmd
 cynefin-beta
-  complex "a;" clear "b" "c"
+  complex
+    "a;"
+  clear
+    "b"
+    "c"
 ```
 
 A `;` that the line rule ignores between two statements stands against the token
-before it with one space after it, whatever whitespace was written around it, as
-the gap has one space; whitespace right after the keyword stays, as one space.
-After `%%{%%{wrap}%%init: {"label":"style:#x"}}%%`, `cynefin-beta ;complex "A"`
-keeps its space: every version that counts rejects `cynefin-beta; complex "A"`,
-where the `;` touches the keyword.
+before it, whatever whitespace was written before it. Where the line is broken
+between the two statements, the `;` ends its line; where they stay on one line,
+one space follows it, as the gap has one space. Whitespace right after the
+keyword stays, as one space. After `%%{%%{wrap}%%init: {"label":"style:#x"}}%%`,
+`cynefin-beta ;complex "A"` keeps its space: every version that counts rejects
+`cynefin-beta; complex "A"`, where the `;` touches the keyword.
 
 [fixture: semicolons/ignored-semicolon-space-before-attached] [fixture:
 semicolons/ignored-semicolon-space-both-attached] [fixture:

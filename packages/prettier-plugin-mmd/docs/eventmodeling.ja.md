@@ -212,8 +212,8 @@ note 01 {
 [journey](./journey.ja.md#1-行に-1-文)も、各文を自分の行に印字します。
 ほかの規則が書かれたまま残す所は別です。
 共通の後続文と、後続の文字を取り込む行内データは、下で述べます。
-隠れた形か `;` を含む行は、
-[Hidden forms](#hidden-forms) と [Semicolons](#semicolons) を参照してください。
+隠れた形を含む行は [Hidden forms](#hidden-forms) を、
+`;` があって文をまとめて残す行は [Semicolons](#semicolons) を参照してください。
 最上位の `tf` 文 2 つ、または最上位の `rf` 文 2 つを入れ替えると、
 図が変わります。
 `accTitle` 行 2 つ、`accDescr` 行 2 つ、
@@ -2141,10 +2141,12 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 文法上のセミコロンがないため `verbatimStyleLines` は `false` です。
 `style` や `classDef` だけでは行全体を固定しません。
 
-閉じたディレクティブの外にあって残る `;` を含む行は、
-その行の文をまとめて残します。
-複数行の description block の最後の行に `;` があり、
-その `}` の後ろに文が続くときも同じです。
+閉じたディレクティブの外にあって残る `;` を含む行は、文の間で分けます。
+ただし、
+[`;` を含む行](./compatibility.ja.md#-を含む行)でまとめて残す行は除きます。
+`tf 01 evt Alpha "style:#x" ;rf 02 cmd Beta` は 2 行に印字し、
+`;` は 1 行目の終わりに置きます。
+何行にもわたる文がある行は、まとめて残す行の 1 つです。
 `accDescr {x`、改行、`y;}` は、`tf 17 evt End` と同じ行に残ります。
 閉じたディレクティブの中の `;` については、
 [`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
@@ -2187,7 +2189,8 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 
 ```mmd
 eventmodeling
-tf 01 evt Alpha "style:#x"; rf 02 cmd Beta
+tf 01 evt Alpha "style:#x";
+rf 02 cmd Beta
 ```
 
 ### Blank lines

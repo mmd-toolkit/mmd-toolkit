@@ -216,10 +216,9 @@ decides, as [er](./er.md#statements-one-per-line),
 [gantt](./gantt.md#statements-one-per-line), and
 [journey](./journey.md#statements-one-per-line) print each statement on a line
 of its own, where no other rule keeps it as written (a line that holds a `;`
-outside closed directives that stays, such as one in a string, keeps its
-statements together; where the line rule ignores a `;` of the line, moving a
-statement to a line of its own can make the rule ignore another one; see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) and
+keeps its statements together where breaking it would change which `;` the line
+rule ignores, and in the other cases that
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) names; see also
 [Semicolons](#semicolons)). A keyword's comma group remains one statement; never
 duplicate its keyword. For spaces and tabs, rule 1 prints the comma of a list
 with no space before it and one after it (`class A,B c` is printed
@@ -231,7 +230,7 @@ EOL. Empty descriptions remain statements.
 
 [fixture: radar/statements-one-per-line/all-inline-kinds] [fixture:
 radar/statements-one-per-line/line-rule-semicolon-keeps-statements-together]
-[fixture: radar/statements-one-per-line/semicolon-line-kept] [fixture:
+[fixture: radar/statements-one-per-line/semicolon-line-broken] [fixture:
 radar/statements-one-per-line/dropped-ignored-semicolon-after-a-curve-splits-line]
 
 [fixture: radar/statements-one-per-line/line-owns-keywords]

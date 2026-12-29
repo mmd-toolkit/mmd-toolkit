@@ -93,6 +93,11 @@ export interface Source {
    * since a line break would leave the header word joined to what follows.
    */
   readonly keepsHeaderLineWhole?: boolean
+  /**
+   * Where the printed text breaks a line that holds a `;`, in the order of the
+   * text: what the line rule reads of the printed text ends there.
+   */
+  readonly printedBreaks?: readonly number[]
   /** Lines whose description would change if the line were formatted. */
   readonly verbatimDescriptionLines?: ReadonlySet<number>
   /**
