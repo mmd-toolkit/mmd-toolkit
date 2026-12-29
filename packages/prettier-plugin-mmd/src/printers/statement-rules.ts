@@ -6,6 +6,7 @@ import { appendItems, minOf } from "./collections.ts"
 import type { FillOfLabel } from "./flowchart-link-styles.ts"
 import type { TextEdit } from "./layout.ts"
 import {
+  editsBesides,
   expectToken,
   expectValue,
   keptAsWritten,
@@ -34,7 +35,6 @@ import {
   staysAsWritten,
   findTextStart,
   type TextStart,
-  editsBesides,
 } from "./text-runs.ts"
 import {
   findLinesWithOwnSemicolons,

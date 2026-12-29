@@ -602,6 +602,17 @@ export function isIgnoredByLineRule(
 }
 
 /**
+ * The `;` in the text from `start` to `end` that the line rule ignores, reading
+ * that text without what stands around it.
+ */
+export function findIgnoredByLineRule(
+  source: Source,
+  [start, end]: Range,
+): readonly number[] {
+  return ignoredSemicolonsIn(readSegments(source, start, end))
+}
+
+/**
  * Whether the comment at `range` holds a `;` that the line rule ignores and
  * that must stay with the text that makes the rule ignore it. A directive or
  * U+2028 after the entity does not prevent it from being read on a line of
@@ -887,7 +898,7 @@ export function isDroppedBeforeSeparator(
   )
 }
 
-/** The `title` and accessibility statements of each source. */
+/** The `title` and accessibility statements and closed blocks of each source. */
 const commonStatementsBySource = new WeakMap<Source, readonly Node[]>()
 
 /**
@@ -916,9 +927,10 @@ export function holdsNoStatement(
 
 /**
  * Whether the `;` at `offset` stands at the end of a `title`, `accTitle`, or
- * `accDescr` statement: no other statement lies between the statement and it on
- * its line. The text of the statement ends before it, so the printer of the
- * text leaves out the whitespace of the line as without the `;`
+ * `accDescr` statement, or of the text of a closed `accDescr {` block on one
+ * line: no other statement lies between the statement and it on its line, or
+ * only the `}` of the block follows it. The text ends before it, so the printer
+ * of the text leaves out the whitespace of the line as without the `;`
  * (docs/compatibility.md, Lines that hold a `;`).
  */
 function endsCommonStatement(source: Source, offset: number): boolean {
@@ -926,14 +938,24 @@ function endsCommonStatement(source: Source, offset: number): boolean {
   if (statements === undefined) {
     statements = findNodes(
       source.root,
-      ({ type }) =>
-        type.endsWith("TitleStatement") || type.endsWith("AccDescrStatement"),
+      (node) =>
+        node.type.endsWith("TitleStatement") ||
+        node.type.endsWith("AccDescrStatement") ||
+        (node.type.endsWith("AccDescrBlockStatement") &&
+          !("closed" in node && node.closed === false)),
     )
     commonStatementsBySource.set(source, statements)
   }
   const line = lineStartOf(source, offset)
   return statements.some((statement) => {
     const [start, end] = statement.range
+    if (statement.type.endsWith("AccDescrBlockStatement"))
+      return (
+        start < offset &&
+        offset < end &&
+        !source.text.slice(start, end).includes("\n") &&
+        holdsNoStatement(source, offset, end - 1)
+      )
     return (
       start < offset &&
       lineStartOf(source, start) === line &&

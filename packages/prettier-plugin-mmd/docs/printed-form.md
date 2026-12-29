@@ -573,7 +573,8 @@ of its diagram type.
   [Forms decided under rule 4](#forms-decided-under-rule-4)).
   [Task data](./gantt.md#task-data) defines when it does, and the sections that
   it leaves as written.
-- The padding that lines the colons of a timeline up stays as written.
+- Colons of a timeline that stand in one column, with padding before one of
+  them, are kept as written.
   [Periods and events](./timeline.md#periods-and-events) defines it, a form
   decided under [rule 4](#4-where-none-of-these-rules-gives-a-form) (see
   [Forms decided under rule 4](#forms-decided-under-rule-4)).
@@ -583,7 +584,7 @@ of its diagram type.
   a line of its own under its section, a name, a colon, and data. Only a form
   that its own document gives a reason counts there, and the column of a Gantt
   chart has one (see [Task data](./gantt.md#task-data)), while the padding of a
-  timeline, which stays as written, has none. So where a name of a section has
+  timeline, which stays lined up, has none. So where a name of a section has
   padding before its colon, the colons of the section stand in one column, one
   space after its longest name, and sections share a column as those of a Gantt
   chart do. Elsewhere a colon touches the description, as step 3 of
@@ -1093,8 +1094,8 @@ as part of an HTML attribute (see
 
   [fixture: class/direction-lines/block-after-a-directive-at-line-end-kept]
 
-- In a timeline, the padding that lines the colons of periods up stays as
-  written: `A    : x` above `Long : y` keeps its spaces.
+- In a timeline, colons that padding lines up stay lined up: `A    : x` above
+  `Long : y` stays so, and `A    : x` alone is `A : x`.
 - In a Gantt chart, the colons of the tasks of a section stand in one column,
   one space after its longest name, where a name of the section was written with
   padding before its colon.
@@ -1326,18 +1327,22 @@ are:
 - the spaces and tabs at the start and at the end of a title, of the date format
   and the axis format of a Gantt chart, and of its today marker unless it is
   `off` or blank, and of a description of a C4 diagram, and at the end of a
-  period and of an event of a timeline, of the second description of an alias of
-  a state diagram, of the name of a task of a Gantt chart, and of the
-  description of a task of a user journey, which is the spaces and tabs before
-  its first colon, and the whitespace of the specification (a no-break space and
-  U+3000 among it) at the end of the title of the Langium types and of a
-  quadrant chart, and at its start but for a U+2028 and a U+2029 that a
+  period and at both ends of an event of a timeline, of the second description
+  of an alias of a state diagram, of the name of a task of a Gantt chart, and of
+  the description of a task of a user journey, which is the spaces and tabs
+  before its first colon, and the whitespace of the specification (a no-break
+  space and U+3000 among it) at the end of the title of the Langium types and of
+  a quadrant chart, and at its start but for a U+2028 and a U+2029 that a
   directive and then text follow in a quadrant chart, and the spaces that follow
   the directives at the start of an event of a timeline and of the description
   of an `accDescr:` line of an eventmodeling diagram, defined in
   [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same);
-- the line breaks of an icon of a kanban column or card over lines, which become
-  spaces, defined in [Multi-line values](./kanban.md#multi-line-values);
+- the levels of mindmap nodes that have no node below them, defined in
+  [Indentation](./mindmap.md#indentation);
+- the line breaks of an icon of a kanban column or card and of a mindmap node
+  over lines, which become spaces, defined in
+  [Multi-line values](./kanban.md#multi-line-values) and
+  [Multi-line texts](./mindmap.md#multi-line-texts);
 - the spaces and tabs at the end of the lines of a description block, defined in
   [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block);
 - in a member that a subgraph or a flow takes from a description, the

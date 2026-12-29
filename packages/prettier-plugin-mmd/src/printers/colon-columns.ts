@@ -8,6 +8,7 @@ import type { KeptLines } from "./kept-lines.ts"
 import { lineStartOf, takesDirectivesOnOwnLine } from "./kept-lines.ts"
 import { significantIndentationWidth } from "./lines.ts"
 import { replaceInAtoms } from "./layout.ts"
+import type { TextEdit } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
   findTokensBetween,
@@ -39,8 +40,14 @@ interface Task {
  */
 export interface ColonRow<Statement> {
   readonly task: Statement
+  /** The width of the name as printed. */
   readonly nameWidth: number
+  /**
+   * The column of the colon as written, which says whether sections share a
+   * column, and the width of the blanks before it.
+   */
   readonly column: number
+  readonly padding: number
   readonly padded: boolean
   /** Whether the name holds a tab, whose width is up to the editor. */
   readonly holdsTab: boolean
@@ -64,6 +71,8 @@ export interface TaskRules {
    * name, is one of the tasks of its section.
    */
   readonly countsDirectives: boolean
+  /** A name as printed, where the diagram changes it. */
+  readonly printed?: (name: string) => string
 }
 
 /**
@@ -168,7 +177,7 @@ export function isPadded<Statement>(
 function isSingleSpaced<Statement>(
   section: readonly ColonRow<Statement>[],
 ): boolean {
-  return section.every((row) => row.column - row.nameWidth === 1)
+  return section.every((row) => row.padding === 1)
 }
 
 /** The width of the longest name of a section. */
@@ -269,6 +278,12 @@ function printedName(
   ).split("\n")
 }
 
+/** The last line of a name with its text as `printed` prints it. */
+function respellName(line: string, printed: (name: string) => string): string {
+  const text = line.trimStart()
+  return line.slice(0, line.length - text.length) + printed(text)
+}
+
 /**
  * The row of a task whose line the printer may align, or null. `indentWidth` is
  * the width of the indentation that the first line of the task gets, and
@@ -282,7 +297,7 @@ export function readColonRow<Statement extends Task>(
   stays: KeptLines,
   indentWidth: number,
   options: ParserOptions<MermaidAst>,
-  { isNoName, countsDirectives }: TaskRules,
+  { isNoName, countsDirectives, printed }: TaskRules,
   lineOf: (task: Statement) => Doc | undefined,
 ): ColonRow<Statement> | null {
   // A task whose name does not stand at the start of its printed line is left,
@@ -318,21 +333,25 @@ export function readColonRow<Statement extends Task>(
   const padding = source.text.slice(nameEnd, colon)
   const name = printedName(source, from, nameEnd, indentWidth, options.tabWidth)
   // The colon stands after the last line of the name.
-  const nameWidth =
-    widthBefore + util.getStringWidth(name[name.length - 1]) - indentWidth
+  const written = name[name.length - 1]
+  const lastLine =
+    printed === undefined ? written : respellName(written, printed)
+  const nameWidth = widthBefore + util.getStringWidth(lastLine) - indentWidth
   const staysAsWritten = stays.verbatim.has(lineStartOf(source, task.range[0]))
   return {
     task,
     nameWidth,
-    column: nameWidth + padding.length,
+    column:
+      widthBefore + util.getStringWidth(written) - indentWidth + padding.length,
+    padding: padding.length,
     padded: padding !== "" && padding !== " ",
-    holdsTab: name.some((line) => line.includes("\t")),
+    holdsTab: name.some((line) => (printed?.(line) ?? line).includes("\t")),
     // The line that the block prints, with whatever it puts after the data,
     // from the colon on.
     widthFromColon: widthFromColonOfLine(
       printedLine,
       name.length,
-      name[name.length - 1],
+      lastLine,
       options,
     ),
     staysAsWritten,
@@ -374,12 +393,19 @@ export function alignColon<Statement extends Task>(
   atoms: Atom[],
   colonSpaces: ReadonlyMap<Statement, number>,
 ): void {
+  replaceInAtoms(source, atoms, colonEdits(source, task, colonSpaces))
+}
+
+/** The edit that `alignColon` makes, for a caller that has more of them. */
+export function colonEdits<Statement extends Task>(
+  source: Source,
+  task: Statement,
+  colonSpaces: ReadonlyMap<Statement, number>,
+): TextEdit[] {
   const spaces = colonSpaces.get(task)
-  if (spaces === undefined) return
+  if (spaces === undefined) return []
   const [from, colon] = task.description.range
   let nameEnd = colon
   while (nameEnd > from && isSpaceOrTab(source.text[nameEnd - 1])) nameEnd--
-  replaceInAtoms(source, atoms, [
-    { range: [nameEnd, colon], replacement: " ".repeat(spaces) },
-  ])
+  return [{ range: [nameEnd, colon], replacement: " ".repeat(spaces) }]
 }

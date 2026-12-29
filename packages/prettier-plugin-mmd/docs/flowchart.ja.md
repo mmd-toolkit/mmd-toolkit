@@ -5004,7 +5004,9 @@ U+2028 と U+2029 はテキストの行を終わらせないので、本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
@@ -6745,10 +6747,9 @@ U+2028 か U+2029 が閉じの `}%%` の直前以外にあるときも桁を保�
 [test: U+2028 in a directive whose lines start with `*`]
 [test: moves a line of a directive with the U+2029 before its closer]
 
-次の 4 つは書かれたまま印字するので、そこでは何も動きません。
-4 つ目は、その後のテキストです。
+次の 3 つは書かれたまま印字するので、そこでは何も動きません。
+3 つ目は、その後のテキストです。
 
-- [エラーの疑似的な図](./compatibility.ja.md#error-擬似図)
 - [隠れた形のあるヘッダーより前の行](./compatibility.ja.md#隠れた形のあるヘッダーより前の行)
 - [既定のサイズ上限](./eventmodeling.ja.md#default-size-branches)を超える図
 - [フロントマターの中で始まる HTML タグ](./compatibility.ja.md#フロントマターの中で始まる-html-タグ)
@@ -6758,13 +6759,13 @@ mermaid.js はこのディレクティブを丸ごと除いてから本体を読
 中の行を動かしても、本体を残す理由には触れません。
 そこでも中の行は動きます。
 
+[fixture: error/layout/directive-star-interior-moved]
 [fixture: treemap/directives/directive-star-interior-in-kept-body-moved]
 [fixture: treeview/directives/directive-star-interior-in-kept-body-moved]
 
 フロントマターの中の同じ文字はディレクティブではないので、動きません。
 残すディレクティブを、同じ文字の動くディレクティブと取り違えることもありません。
 
-[fixture: error/as-written/directive-star-interior-kept]
 [fixture: packet/retained-prefix/prefix-directive-star-interior-kept]
 [fixture: eventmodeling/default-size-branches/size-over-limit-directive-star-interior-kept]
 [fixture: frontmatter-yaml/directive-star-interior-after-tag-kept]
