@@ -2739,9 +2739,10 @@ comment or another statement follows it on the line, and in a date format of
 `D`, which is read otherwise with whitespace after it, it stays. A task that
 starts with `#` is no such statement: it
 [goes to a line of its own](#statements-one-per-line), so the line of the date
-format ends before it, unless that line is kept for its `;`. It also stays where
-nothing but blanks and directives is written for the date format, since
-mermaid.js would read the next line as the date format without it.
+format ends before it, unless that line stays as written, for its `;` or for the
+task's data of whitespace only, for example. It also stays where nothing but
+blanks and directives is written for the date format, since mermaid.js would
+read the next line as the date format without it.
 
 [test: U+2028 and spaces at the end of a title] [test: U+2029 and spaces at the
 end of a date format] [test: Gantt: a U+2028 at the end of the title] [test:
@@ -2756,7 +2757,11 @@ Gantt: U+2028 between two directives after the date format] [test: Gantt: U+2028
 before a task at a hash after the date format] [test: Gantt: U+2029 before a
 task at a hash after the date format] [test: Gantt: U+2028, a directive, and a
 task at a hash after the date format] [test: Gantt: U+2028 before a task at a
-hash on a line that keeps its semicolon]
+hash on a line that keeps its semicolon] [test: Gantt: U+2028 before a task at a
+hash whose data is whitespace only] [test: Gantt: U+2028 before a task at a hash
+on a line that a comment joins] [test: Gantt: U+2028, a directive over two
+lines, and a task at a hash] [test: Gantt: U+2028, an unclosed directive, and a
+task at a hash]
 
 mermaid.js reads a comment line that starts with `%` up to the next line feed,
 so a U+2028 or U+2029 does not end it. It removes the directives and a `%%`

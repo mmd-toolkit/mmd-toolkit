@@ -9,7 +9,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type { MermaidAst } from "../parser.ts"
-import { findGanttKeptLines } from "./gantt-kept-lines.ts"
+import { findGanttCompleteKeptLines } from "./gantt-kept-lines.ts"
 import { alignColon } from "./colon-columns.ts"
 import {
   collectAtoms,
@@ -408,10 +408,11 @@ export function layoutGanttStatement(
  * where the value ends, and the edits of what follows it in the statement, in
  * which one space stands before each directive and the last run is left out.
  * Null where they stay: something other than directives, blanks, and a task
- * that starts with `#` follows the statement on its line, the value is `D`,
- * which is read otherwise with whitespace after it, or nothing but blanks, and
- * directives, is written, so that the next line would be read as the value
- * (docs/gantt.md, Line separators).
+ * that starts with `#` and goes to a line of its own (see `movesTaskAtHash`)
+ * follows the statement on its line, the value is `D`, which is read otherwise
+ * with whitespace after it, or nothing but blanks, and directives, is written,
+ * so that the next line would be read as the value (docs/gantt.md, Line
+ * separators).
  */
 function findDateFormatSeparatorEnd(
   source: Source,
@@ -470,7 +471,7 @@ function findDateFormatSeparatorEnd(
  */
 function movesTaskAtHash(source: Source, offset: number): boolean {
   if (source.text[offset] !== "#") return false
-  const { joined, verbatim } = findGanttKeptLines(source)
+  const { joined, verbatim } = findGanttCompleteKeptLines(source)
   const line = lineStartOf(source, offset)
   return !joined.has(line) && !verbatim.has(line)
 }

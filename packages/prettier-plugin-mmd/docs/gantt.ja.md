@@ -2862,7 +2862,8 @@ U+2028 を空白に置き換えても、消しても、
 行の後ろにコメントや別の文が続くときは残します。
 `#` で始まるタスクはこの「別の文」に当たりません。
 そのタスクは[次の行に移る](#1-行に-1-文)ので、日付書式の行はその前で終わります。
-ただし、行が `;` のために書かれたまま残るときは別です。
+ただし、`;` や、空白だけのタスクのデータなどのために行が書かれたまま残るときは、
+この限りではありません。
 行を終えるディレクティブは、日付書式の後ろに空白 1 つで残します。
 日付書式が `D` のときも、後ろに空白があると別の読みになるので、残します。
 日付書式として空白とディレクティブしか書かれていないときも残します。
@@ -2885,6 +2886,10 @@ U+2028 を空白に置き換えても、消しても、
 [test: Gantt: U+2029 before a task at a hash after the date format]
 [test: Gantt: U+2028, a directive, and a task at a hash after the date format]
 [test: Gantt: U+2028 before a task at a hash on a line that keeps its semicolon]
+[test: Gantt: U+2028 before a task at a hash whose data is whitespace only]
+[test: Gantt: U+2028 before a task at a hash on a line that a comment joins]
+[test: Gantt: U+2028, a directive over two lines, and a task at a hash]
+[test: Gantt: U+2028, an unclosed directive, and a task at a hash]
 
 mermaid.js は `%` で始まるコメント行を次の改行まで読むので、
 U+2028 と U+2029 はその行を終えません。
