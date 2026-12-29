@@ -3769,10 +3769,11 @@ whitespace-between-tokens/swimlane-callback-name-and-argument-tabs-kept]
 [fixture: whitespace-between-tokens/callback-name-comment-line-kept] [fixture:
 whitespace-between-tokens/swimlane-callback-name-comment-line-kept]
 
-The arguments have no whitespace at their ends or before a `,`, and one space
-after it: `click A call f(  "x" ,y )` is printed `click A call f("x", y)`, since
-mermaid.js splits the arguments at the `,` outside quotes and trims each part,
-and calls the function with the same arguments (see
+The arguments have no whitespace, and no line break, at their ends or before a
+`,`, and one space after it: `click A call f(  "x" ,y )` is printed
+`click A call f("x", y)`, since mermaid.js splits the arguments at the `,`
+outside quotes and trims each part, and calls the function with the same
+arguments (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
 An empty part keeps the space after the `,` before it, except at the end of the
 arguments: `click A call f(x,,y)` is printed `click A call f(x, , y)`, and
@@ -3826,6 +3827,26 @@ prints the call `f(\n);` as `f();`, and gives the line of a closing bracket the
 level of the line that opens it.
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-lines]
+
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same form
+to the empty parentheses before a second `call` that holds the arguments:
+`click A call f( )call (a)` is printed `click A call f()call (a)`. A comment
+line between them stands one level deeper than the statement, with `)call` below
+it at the level of the statement.
+
+[fixture: whitespace-between-tokens/second-call-blank-parentheses-touch]
+[fixture:
+whitespace-between-tokens/swimlane-second-call-blank-parentheses-touch]
+[fixture: whitespace-between-tokens/second-call-blank-parentheses-comment-line]
+[fixture:
+whitespace-between-tokens/swimlane-second-call-blank-parentheses-comment-line]
+[fixture:
+whitespace-between-tokens/second-call-blank-parentheses-directive-line]
+[fixture:
+whitespace-between-tokens/swimlane-second-call-blank-parentheses-directive-line]
+[fixture: whitespace-between-tokens/callback-blank-parentheses-directive-line]
+[fixture:
+whitespace-between-tokens/swimlane-callback-blank-parentheses-directive-line]
 
 A U+2028 or U+2029 between them is left out as spaces and tabs are, except where
 [Line separators](./sequence.md#line-separators) keeps it.
@@ -5014,37 +5035,70 @@ multi-line-statements/click-comment-after-id-and-href] [fixture:
 multi-line-statements/click-comment-after-keyword] [fixture:
 multi-line-statements/click-line-rule-after-id-kept]
 
-A line break inside a string, or between the `(` and the `)` of a call with
-arguments, is part of that value (a comment or a directive there included),
-which is printed as written, and no later line of the statement is indented.
-Indenting a later line inside a string would change what a click does: in every
-version that counts, the link of `click C "x`, a line break, and `y"` goes to
-`xy`, and with four spaces before `y"` to `x`, four spaces, and `y` (see
+A line break inside a string is part of the string, which is printed as written,
+and no later line of the statement is indented. Indenting a later line inside a
+string would change what a click does: in every version that counts, the link of
+`click C "x`, a line break, and `y"` goes to `xy`, and with four spaces before
+`y"` to `x`, four spaces, and `y` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A line inside the quotes of an argument of a call written over lines changes the
-argument in the same way in every version that counts: the function gets the
-whitespace of the line with the argument, so
+A line break at the start or the end of an argument of a call is joined with the
+whitespace there, and a line break inside an argument stays: the function gets
+the whitespace of the line with the argument, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps that line as
 written, as Prettier keeps the text inside a template literal of JavaScript. A
-comment line or a `)` alone on a later line changes no argument (see
-[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)),
-and neither does the indentation of a line of the arguments outside the quotes:
-the function gets the same arguments. Those lines, the line of the `)` among
-them, stay as written. mermaid.js removes a comment line among the arguments
-with its indentation. The formatter keeps a comment line as written: in
-`click A call f(a`, a line break, `%% c`, a line break, and `) "t"`, the comment
-line and `) "t"` stay where they were written. The other gaps of such a
-statement follow the ordinary rules: `click   A "/u" "x` and `y"` on the next
-line is printed `click A "/u" "x` and `y"`, as the statement on one line would
-be. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space
-for spaces and tabs after `click` and between successive values, as Prettier
-prints `return  x;` as `return x;` and the CSS declaration `margin: 1px    2px;`
-as `margin: 1px 2px;`.
+comment or directive line between two arguments, or beside a parenthesis, stands
+one level deeper than the statement, and a `)` that starts a line after it
+stands at the level of the statement, as rule 1 gives for a line that closes a
+bracket; mermaid.js removes a comment line with its indentation. So
+`click A call f(a`, a line break, `%% c`, a line break, and `) "t"` keeps its
+three lines, the comment line one level deeper and `) "t"` at the level of the
+statement. Arguments with a comment or a directive inside an argument, or beside
+other text on its line, are printed as written, and no later line of them is
+indented. Arguments that stay as written in a case of the list under
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same),
+as where the line rule would ignore another `;` of the joined line, still have a
+comment or directive line between two arguments, and the line after it, one
+level deeper. The other gaps of such a statement follow the ordinary rules:
+`click   A "/u" "x` and `y"` on the next line is printed `click A "/u" "x` and
+`y"`, as the statement on one line would be.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space for
+spaces and tabs after `click` and between successive values, as Prettier prints
+`return  x;` as `return x;` and the CSS declaration `margin: 1px    2px;` as
+`margin: 1px 2px;`. A statement whose arguments hold `direction` and a value on
+a later line is printed as written whole (see
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
 
 [fixture: multi-line-statements/click-string-over-lines-collapsed] [fixture:
 multi-line-statements/click-callback-args-over-lines-collapsed] [fixture:
 multi-line-statements/click-callback-args-comment-line-collapsed] [fixture:
-multi-line-statements/click-string-over-lines-directive-inside]
+whitespace-between-tokens/second-call-arguments-comment-lines] [fixture:
+whitespace-between-tokens/swimlane-second-call-arguments-comment-lines]
+[fixture: whitespace-between-tokens/callback-arguments-comment-line-separators]
+[fixture:
+whitespace-between-tokens/callback-arguments-directive-line-separators]
+[fixture: multi-line-statements/click-string-over-lines-directive-inside]
+[fixture: whitespace-between-tokens/callback-arguments-over-lines] [fixture:
+whitespace-between-tokens/swimlane-callback-arguments-over-lines] [fixture:
+whitespace-between-tokens/callback-arguments-comment-lines] [fixture:
+whitespace-between-tokens/swimlane-callback-arguments-comment-lines] [fixture:
+whitespace-between-tokens/callback-arguments-comment-inside-kept] [fixture:
+whitespace-between-tokens/callback-arguments-comment-after-unsplit-comma-kept]
+[fixture:
+whitespace-between-tokens/swimlane-callback-arguments-comment-inside-kept]
+[fixture:
+whitespace-between-tokens/swimlane-callback-arguments-comment-after-unsplit-comma-kept]
+[fixture:
+whitespace-between-tokens/callback-arguments-over-lines-line-rule-kept]
+[fixture:
+whitespace-between-tokens/swimlane-callback-arguments-over-lines-line-rule-kept]
+[fixture:
+whitespace-between-tokens/callback-arguments-directive-line-before-closing]
+[fixture:
+whitespace-between-tokens/swimlane-callback-arguments-directive-line-before-closing]
+[fixture:
+whitespace-between-tokens/callback-arguments-directive-line-line-rule-kept]
+[fixture:
+whitespace-between-tokens/swimlane-callback-arguments-directive-line-line-rule-kept]
 
 A directive, a `;`, a comment line, or an empty line beside it is treated as for
 a statement on one line.
@@ -6614,7 +6668,11 @@ it goes on the line of the directive (see
 `A`, `%%{x`, `B`, and `C` give the nodes `A` and `C`. Any other argument, as in
 `%%{init: {}`, runs to the next U+2028 or U+2029, which the directive takes as
 whitespace, so that the text after it goes on the line of the directive, or else
-to the end of the text, as mermaid.js reads it.
+to the end of the text, as mermaid.js reads it. A directive that a U+2028 or a
+U+2029 cuts is an exception: the whitespace before it and at the end of its line
+is printed as
+[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
+says.
 
 [fixture: directives/compat-unclosed-directive-joins-next-line] [fixture:
 directives/unclosed-after-statement-on-same-line] [fixture:

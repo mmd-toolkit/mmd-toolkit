@@ -2243,6 +2243,11 @@ mermaid.js が行末の `;` を無視するかどうかが変わるためです�
 [test: a second description of an alias with blanks around its text and a directive on a U+2028 line]
 
 2 つ目の説明の中の空白の連なりは残します。
+ただし、U+2028 か U+2029 が切るディレクティブの前の空白は、
+図に連なりが現れなければ、
+1 つで印字します（詳しくは
+[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
+を参照）。
 テキストが `flowchart.htmlLabels` を `false` にするとき、対象にする版の一部が、
 連なりの空白をすべて描きます。
 詳しくは
@@ -2274,6 +2279,8 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 [fixture: aliases/second-description-blank-kept]
 [fixture: aliases/second-description-semicolon-kept]
 [test: a no-break space at the end of the second description of a state with an alias]
+[test: a run before a cut directive in a state description before a second colon]
+[test: a run before a cut directive in a state description without HTML labels]
 
 `:` の前の空白は空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、

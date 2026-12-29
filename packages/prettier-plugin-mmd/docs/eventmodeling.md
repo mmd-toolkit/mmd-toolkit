@@ -1470,13 +1470,17 @@ eventmodeling accDescr { Details }
 
 ### Hidden forms
 
-Print each IgnoredText once from its source range at its AST owner. Keep
-pre-header/body forms, required and optional named gaps, qualified-name tails,
-tags and GWT clause/item gaps. Do not parse retained YAML or native DIRECTIVE as
-configuration. The shared hidden path preserves internal columns and consumed
-LF; ordinary body openers align with their body. A frame, a model entity, a
-`gwt` statement, and an accessibility block need no line feed after them, so
-spaces and tabs after a hidden form at the end of their line are left out (see
+Print each IgnoredText once from its source range at its AST owner. The spaces
+and tabs at the end of the line that opens a hidden `---` block are left out
+(see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Keep pre-header/body forms, required and optional named gaps, qualified-name
+tails, tags and GWT clause/item gaps. Do not parse retained YAML or native
+DIRECTIVE as configuration. The shared hidden path preserves internal columns
+and consumed LF; ordinary body openers align with their body. A frame, a model
+entity, a `gwt` statement, and an accessibility block need no line feed after
+them, so spaces and tabs after a hidden form at the end of their line are left
+out (see
 [Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the line that
 opens a hidden form in the body at the level of the lines around it, as Prettier
