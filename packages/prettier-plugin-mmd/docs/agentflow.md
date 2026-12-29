@@ -5777,8 +5777,9 @@ indentation of the statements and stays there.
 [fixture: click-statements/empty-forms-then-directive-line-kept] [fixture:
 click-statements/empty-forms-then-empty-description-block-kept]
 
-The arguments of a call have no whitespace at their ends or before a `,`, and
-one space after it, as in [flowchart](./flowchart.md#whitespace-between-tokens):
+The arguments of a call have no whitespace, and no line break, at their ends or
+before a `,`, and one space after it, as in
+[flowchart](./flowchart.md#whitespace-between-tokens):
 `click A call f(  "x" ,y )` is printed `click A call f("x", y)` (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
 The whitespace inside quotes stays, as in
@@ -5826,12 +5827,42 @@ click-statements/callback-name-and-argument-tabs-kept] [test: agentflow: U+2028
 between the parentheses of a blank callback] [test: agentflow: U+2029 between
 the parentheses of a blank callback]
 
-A click statement whose line breaks are all inside a string or between the
-parentheses of a call with arguments has its first click-keyword gap normalized
-like one on a single line, and the rest stays written: `click   A "/u" "x` and
-`  y"` on the next line is printed `click A "/u" "x` and `  y"`. Rule 1 gives
-one space for spaces and tabs between a keyword and what it takes, as Prettier
-prints `return  x;` as `return x;` (see
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same form
+to the empty parentheses before a second `call` that holds the arguments:
+`click A call f( )call (a)` is printed `click A call f()call (a)`. A directive
+on a line of its own inside empty parentheses stands one level deeper than the
+statement, and the `)` below it at the level of the statement.
+
+[fixture: click-statements/second-call-blank-parentheses-touch] [fixture:
+click-statements/second-call-blank-parentheses-directive-line] [fixture:
+click-statements/callback-blank-parentheses-directive-line]
+
+A line break inside an argument of a call stays, since the function gets it, and
+a directive on a line of its own between two arguments or beside a parenthesis
+stands one level deeper than the statement, and a `)` that starts a line after
+it stands at the level of the statement. The directive stands one level deeper
+also where the arguments stay as written in a case of the list under
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same).
+mermaid.js does not remove a line that starts with `%%` inside the parentheses
+of an agentflow call, so it is text of an argument: `click B call g(`, a line
+break, `%% c`, a line break, and `)` is printed `click B call g(%% c)` (see
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
+
+[fixture: click-statements/callback-arguments-over-lines] [fixture:
+click-statements/callback-arguments-percent-lines] [fixture:
+click-statements/second-call-arguments-directive-lines] [fixture:
+click-statements/callback-arguments-directive-line-before-closing] [fixture:
+click-statements/callback-arguments-over-lines-line-rule-kept] [fixture:
+click-statements/callback-parentheses-over-lines]
+
+A click statement whose line breaks are all inside a string or inside an
+argument of a call has its first click-keyword gap normalized like one on a
+single line, and the rest stays written, except the whitespace at the ends of
+the arguments of a call and around their commas (see
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)):
+`click   A "/u" "x` and `  y"` on the next line is printed `click A "/u" "x` and
+`  y"`. Rule 1 gives one space for spaces and tabs between a keyword and what it
+takes, as Prettier prints `return  x;` as `return x;` (see
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), also where a quoted
 tooltip spans lines. The tooltip's line breaks and later columns are characters
 of its string value, so they stay as written. Any other line break of a click

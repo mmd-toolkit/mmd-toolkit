@@ -5994,9 +5994,42 @@ Prettier が JavaScript の `f ()` を `f();` と印字するように空白を�
 [test: agentflow: U+2028 between the parentheses of a blank callback]
 [test: agentflow: U+2029 between the parentheses of a blank callback]
 
-改行がすべて文字列の中か、引数のある呼び出しの括弧の間にある click の文は、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+引数を持つ 2 つ目の `call` の前の空の括弧にも同じ形を与えます。
+`click A call f( )call (a)` は `click A call f()call (a)` になります。
+空の括弧の中で行を 1 つ占めるディレクティブは文より 1 段深く置き、
+その下の `)` は文の段に置きます。
+
+[fixture: click-statements/second-call-blank-parentheses-touch]
+[fixture: click-statements/second-call-blank-parentheses-directive-line]
+[fixture: click-statements/callback-blank-parentheses-directive-line]
+
+呼び出しの引数の内側の改行は、関数がそれを受け取るので残します。
+2 つの引数の間か括弧の横で行を 1 つ占めるディレクティブは、文より 1 段深く置き、
+その後で行頭に来る `)` は文の段に置きます。
+[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
+の一覧の場合で引数を書かれたままにするときも、
+ディレクティブは 1 段深く置きます。
+agentflow の呼び出しの括弧の中の `%%` で始まる行は、
+mermaid.js が取り除かないので、引数のテキストです。
+`click B call g(`、改行、`%% c`、改行、
+`)` は `click B call g(%% c)` と印字します（詳しくは
+[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
+を参照）。
+
+[fixture: click-statements/callback-arguments-over-lines]
+[fixture: click-statements/callback-arguments-percent-lines]
+[fixture: click-statements/second-call-arguments-directive-lines]
+[fixture: click-statements/callback-arguments-directive-line-before-closing]
+[fixture: click-statements/callback-arguments-over-lines-line-rule-kept]
+[fixture: click-statements/callback-parentheses-over-lines]
+
+改行がすべて文字列の中か、呼び出しの引数の内側にある click の文は、
 最初の click キーワードの後の隙間を 1 行の文と同じに整え、
 残りは書かれたままにします。
+ただし呼び出しの引数の両端とコンマの周りの空白は整えます（詳しくは
+[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
+を参照）。
 `click   A "/u" "x` と次の行の `  y"` は、
 `click A "/u" "x` と `  y"` になります。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、

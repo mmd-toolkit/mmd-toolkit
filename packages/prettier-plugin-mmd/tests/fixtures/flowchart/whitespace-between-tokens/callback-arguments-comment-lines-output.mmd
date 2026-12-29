@@ -1,0 +1,18 @@
+flowchart LR
+  A
+  click A call f(
+    %% c
+
+    %% d
+    a,
+    %% e
+    b
+    %% f
+  ) "t"
+  click A call g(a,
+    %%{init: {}}%%
+    b)
+  click A call i(x,
+    %%{init:
+{}}%%
+    y)

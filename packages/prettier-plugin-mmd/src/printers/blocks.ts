@@ -292,6 +292,11 @@ export interface BlockRules<Statement extends Positioned> {
    */
   readonly keptClosingJoin?: string
   /**
+   * Whether the closing delimiter starts a line of its own after the gap from
+   * `start` to it at `end`, also where its line is kept.
+   */
+  readonly splitsClosingAfter?: (start: number, end: number) => boolean
+  /**
    * Whether a kept first body line continues the opening line. False when
    * the layout moves an opening delimiter onto its call's line and the
    * grammar then requires a newline before the first child, when nothing but
@@ -2266,17 +2271,24 @@ export function printBlock<Statement extends Positioned>(
     printedEnd: number,
     hasLines: boolean,
   ): string | null {
+    const last = statements.at(-1)
+    const gapStart = last === undefined ? bounds.start : rules.printedEnd(last)
     if (
       bounds.isTopLevel ||
       !hasLines ||
-      splitsClosing(source, kept, bounds.end, rules.keptClosingJoin, printedEnd)
+      splitsClosing(
+        source,
+        kept,
+        bounds.end,
+        rules.keptClosingJoin,
+        printedEnd,
+      ) ||
+      rules.splitsClosingAfter?.(gapStart, bounds.end) === true
     )
       return null
     // The gap before the closing, where it is printed as written, holds the
     // whitespace that stands there, as the last line does where it ends with a
     // U+2028 or U+2029 as written.
-    const last = statements.at(-1)
-    const gapStart = last === undefined ? bounds.start : rules.printedEnd(last)
     const keepsGap =
       printedEnd >= bounds.end &&
       gapStart < bounds.end &&

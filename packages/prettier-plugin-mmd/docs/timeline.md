@@ -385,11 +385,16 @@ last event of a line, for a space that is added before a colon, and for a space
 that is added between a directive and the text of an event: mermaid.js keeps all
 three in the Db, but draws the same text without them (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-The whitespace at the end of a period before its colon, and at both ends of an
-event beyond the one character after its colon, stays as written: `2004 : a` and
-`2004: a` are different periods, `a :   e` has the event `  e`, and `a : e   `
-the event `e   `. The padding that aligns the colons of a timeline stays, a form
-decided under
+In a period and in an event, the whitespace before a directive that a U+2028 or
+a U+2029 cuts is printed as one space too, which mermaid.js draws as it draws
+the run (see
+[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)).
+In a period with no event that holds such a directive, the spaces and tabs at
+the end of the line are left out too. The whitespace at the end of a period
+before its colon, and at both ends of an event beyond the one character after
+its colon, stays as written: `2004 : a` and `2004: a` are different periods,
+`a :   e` has the event `  e`, and `a : e   ` the event `e   `. The padding that
+aligns the colons of a timeline stays, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4));
 `a : e   ` at the end of a line is printed `a : e`, and `c : g   : h` stays as
@@ -421,7 +426,11 @@ before each directive that has spaces or tabs before it, and removes the spaces
 and tabs after the last directive of an event line.
 
 [corpus fixture: timeline/db-event-two-spaces] [corpus fixture:
-timeline/gram-event-empty-after-colon-space]
+timeline/gram-event-empty-after-colon-space] [test: a run before a cut directive
+in a continuation event of a timeline] [test: a run before a cut directive in an
+event of a timeline that another follows] [test: a run before a cut directive in
+a period of a timeline that an event follows] [test: a run before a cut
+directive in a period of a timeline with no event]
 
 [fixture: periods-and-events/event-trailing-directive-blanks-dropped] [fixture:
 periods-and-events/event-two-directives-trailing-blanks-dropped] [fixture:
@@ -2089,7 +2098,11 @@ line breaks included, so the text after it goes on the line of the directive
 `%%{x`, `y`, and `section S` keep the section `S`. Any other argument, as in
 `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as
 whitespace, so that the text after it goes on the line of the directive, or else
-to the end of the text, and the directive then takes the rest of the text.
+to the end of the text, and the directive then takes the rest of the text. A
+directive that a U+2028 or a U+2029 cuts is an exception: the whitespace before
+it and at the end of its line is printed as
+[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
+says.
 
 [fixture: directives/unclosed-at-end-of-text-kept] [fixture:
 directives/unclosed-after-statement-kept] [fixture:
