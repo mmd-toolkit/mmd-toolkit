@@ -241,6 +241,11 @@ const examples: readonly (readonly [string, string, string])[] = [
     'wardley-beta\nnote "A\u2028B"[0.3,0.6]\n',
     'wardley-beta\n  note "A\u2028B" [0.3, 0.6]\n',
   ],
+  [
+    "timeline: a U+3000 before a colon in a column of colons",
+    "timeline\na\u3000: x  : y\nbbbbbb  : z\n",
+    "timeline\n  a\u3000: x  : y\n  bbbbbb  : z\n",
+  ],
 ] as const
 
 describe("a character that the versions that count draw stays as written", () => {

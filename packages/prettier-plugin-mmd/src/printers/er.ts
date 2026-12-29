@@ -412,6 +412,7 @@ function statementBlockRules(
 ): BlockRules<ErStatement> {
   return {
     ...erStatementLines(source),
+    lineEndStatementOf: (statement) => statement,
     ...erStretchRules(source, findErKeptLines(source)),
     writtenReplacements: (statement) => {
       if (statement.type === "ErSubgraphStatement") {
@@ -552,6 +553,7 @@ function attributeBlockRules(
       ),
     keepsNoSeparatorForDirection: true,
     printedEnd: (item) => item.range[1],
+    lineEndStatementOf: (item) => item,
     holdsStatements: () => false,
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
