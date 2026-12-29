@@ -58833,7 +58833,26 @@ describe("an ignored `;` after a statement that a comment line continues", () =>
       "quadrantChart\nclassDef c\u2028%% c\nstyle color:#abc ;\n",
       "quadrantChart\n  classDef c\u2028%% c\nstyle color:#abc\n",
     ],
+    [
+      "flowchart, with one space before a directive after it,",
+      "flowchart TD\nstyle A\u2028%% c\nstyle fill:#f00 ; %%{a}%%\n",
+      "flowchart TD\n  style A\u2028%% c\nstyle fill:#f00 %%{a}%%\n",
+    ],
   ])("is dropped in a %s diagram", async (_type, input, output) => {
     await expectKept(input, output)
+  })
+})
+
+/**
+ * The blanks after the header are no part of the line that the first statement
+ * and a directive before it take below the header, also where that line is
+ * printed as written (docs/quadrant.md, Statements one per line).
+ */
+describe("a kept line that leaves the line of a quadrant header", () => {
+  it("starts at the directive before its first statement", async () => {
+    await expectKept(
+      "quadrantChart  %%{wrap}%% x-axis L\u2028%% c\n; title a:#b;c\n",
+      "quadrantChart\n  %%{wrap}%% x-axis L\u2028%% c\n; title a:#b;c\n",
+    )
   })
 })

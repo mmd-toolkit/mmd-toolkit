@@ -134,6 +134,7 @@ mermaid.js の行の規則が読む `;` がある行では、文を動かしま�
 その行がヘッダーの行であるときは、どのヘッダーの下とも同じく、
 文はまとめてヘッダーの下に移ります。
 ヘッダーの語には規則が読むものがないためです。
+最初の文の前のディレクティブも一緒に移り、ヘッダーの後の空白は除きます。
 ヘッダーと最初の文の間に `;` があるときは、文はヘッダーの行に残ります。
 `;` は書かれたまま残るので、文を移すと `;` が行の先頭に来るためです。
 行の末尾にある、規則が無視する `;` は落とします。
@@ -155,6 +156,7 @@ mermaid.js の行の規則が読む `;` がある行では、文を動かしま�
 [fixture: statements-one-per-line/semicolon-before-a-line-rule-line-stays-on-the-header-line]
 [fixture: statements-one-per-line/classdef-semicolon-ignored-by-the-line-rule-dropped]
 [fixture: statements-one-per-line/protected-keyword-gap]
+[test: starts at the directive before its first statement]
 
 入力
 ([statements-one-per-line/header-then-axis-input.mmd](../tests/fixtures/quadrant/statements-one-per-line/header-then-axis-input.mmd)):

@@ -2004,6 +2004,9 @@ export function printBlock<Statement extends Positioned>(
           rules.relocatedWhitespace ?? [],
         )
         from = semicolon + 1
+        // The `;` takes the blanks before it where others follow it.
+        if (continued && isSpaceOrTab(source.text[from]))
+          tail = trimBlanksEnd(tail)
       }
       tail += withoutRelocatedWhitespace(
         source,
@@ -2389,22 +2392,18 @@ export function printBlock<Statement extends Positioned>(
     // what stands there (`KeptLines.releases`).
     const contentStart = findContentStart(source, printedStartOf(statement))
     const contentEnd = rules.diagramLineEnd?.(contentStart)
-    // Where the first statement leaves the line of the header, the blanks
-    // between the two are no part of its line.
-    const leavesBlankGapOfHeader =
-      lines.length === 0 &&
-      rules.keepsOpeningLine === false &&
-      [...source.text.slice(offset, printedStartOf(statement))].every(
-        isSpaceOrTab,
-      )
+    const contentFrom = Math.max(offset, contentStart)
     const start =
-      !leavesBlankGapOfHeader &&
       (contentEnd === undefined || printedStartOf(statement) <= contentEnd) &&
       startsStretch &&
       isKept(printedStartOf(statement)) &&
-      kept.releases?.(Math.max(offset, contentStart)) !== true &&
+      kept.releases?.(contentFrom) !== true &&
       (rules.diagramLineEnd === undefined || contentStart >= offset)
-        ? Math.max(offset, contentStart)
+        ? // Where the first statement leaves the line of the header, the blanks
+          // after the header are no part of its line.
+          lines.length === 0 && rules.keepsOpeningLine === false
+          ? skipBlanks(source, contentFrom, printedStartOf(statement))
+          : contentFrom
         : printedStartOf(statement)
     const keptEnd = rules.keptGapEnd?.(offset, start, true)
     const triviaBreak = triviaBreakBefore(start)
