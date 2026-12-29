@@ -21,6 +21,7 @@ import { collectLineEndEdits, trimmedTextEnd } from "./statement-rules.ts"
 import type { TreeviewBoxPlan } from "./treeview-box.ts"
 import { treeviewContentStart } from "./treeview-box.ts"
 import {
+  isMetadataLine,
   treeviewBoxCharacters,
   treeviewBranchCharacters,
 } from "./treeview-characters.ts"
@@ -74,22 +75,6 @@ export function isTreeviewCommonStatement(
         `prettier-plugin-mmd: unknown treeview item ${JSON.stringify(item satisfies never)}`,
       )
   }
-}
-
-/** The metadata-shaped exclusions of diagrams/treeview.md, Scope and mode. */
-export function isMetadataLine(text: string): boolean {
-  if (text.startsWith("title ") || text.startsWith("title\t")) return true
-  for (const keyword of ["accTitle", "accDescr"]) {
-    if (!text.startsWith(keyword)) continue
-    let position = keyword.length
-    while (text[position] === " " || text[position] === "\t") position++
-    if (
-      text[position] === ":" ||
-      (keyword === "accDescr" && text[position] === "{")
-    )
-      return true
-  }
-  return false
 }
 
 /** Logical LF lines and source positions needed by the direct box rules. */

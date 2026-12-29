@@ -2206,8 +2206,9 @@ inside the text, where a whitespace character that is no space or tab stays (see
 and the line is printed as written but for the one space that a comment touching
 the directive gets (with nothing after the line, the run between the directive
 and the comment is printed as that paragraph says). A line of two directives
-with whitespace between them at the end of the text keeps the title as written,
-since a treeView rejects it on a line of its own.
+with whitespace between them after the comment lines keeps the title as written
+where no statement follows it, and in a diagram of box lines also where one
+does, since a treeView rejects it on a line of its own.
 
 Where the last directive holds a line break or a `;` (`%%{init: {`, a line
 break, and `}}%%`, or `%%{init: {a;b}}%%`), the table gives the forms with

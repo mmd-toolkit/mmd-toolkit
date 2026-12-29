@@ -842,7 +842,9 @@ export function withHiddenFormLines(
  * mermaid.js (common.md, The `style` and `classDef` lines) reads the text up
  * to the character as the line, which ends with that `;`, so with the
  * character printed as a space the line would end elsewhere, and the `;`
- * that follows it would be read otherwise.
+ * that follows it would be read otherwise. A title or an accessibility line
+ * that ends before the character is none: a line break stands in its place (see
+ * `findValueLineEnd`).
  */
 function findLinesWithSeparatorAfterIgnoredSemicolon(
   source: Source,
@@ -852,7 +854,11 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
   const lines = new Set<number>()
   for (const offset of source.ignoredSemicolons) {
     const line = lineStartOf(source, offset)
-    if (unjoined?.has(line) || isDroppedBeforeSeparator(source, offset))
+    if (
+      unjoined?.has(line) ||
+      isDroppedBeforeSeparator(source, offset) ||
+      findValueLineEnd(source, offset) !== undefined
+    )
       continue
     const end = lineEndOf(source, offset)
     const rest = source.text.slice(offset + 1, end)

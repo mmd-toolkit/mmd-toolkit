@@ -58804,6 +58804,61 @@ const valueLineBeforeACommentLineExamples: readonly (readonly [
     "treeView-beta\ntitle T\u2028%% c\n%%{y}%% %%{z}%%\n",
     "treeView-beta\n  title T\u2028%% c\n%%{y}%% %%{z}%%\n",
   ],
+  [
+    "a title or an accessibility line before a comment line that no text follows: a space before an ignored `;`",
+    'pie\ntitle style:#x ;\u2028%% c\n\n"a" : 1\n',
+    'pie\n  title style:#x;\n  %% c\n\n  "a": 1\n',
+  ],
+  [
+    "a title or an accessibility line before a comment line that no text follows: a space after an ignored `;`",
+    'pie\ntitle style:#x; \u2028%% c\n\n"a" : 1\n',
+    'pie\n  title style:#x;\n  %% c\n\n  "a": 1\n',
+  ],
+  [
+    "a title or an accessibility line before a comment line that no text follows: a `;` before a comment before the character",
+    "pie\ntitle T; %% y\u2028%% c\n",
+    "pie\n  title T; %% y\n  %% c\n",
+  ],
+  [
+    "a title or an accessibility line before a comment line that no text follows: an ignored `;` before a comment before the character",
+    "pie\ntitle style:#x ; %% y\u2028%% c\n",
+    "pie\n  title style:#x; %% y\n  %% c\n",
+  ],
+  [
+    "a title or an accessibility line before a comment line that no text follows: a treeView of box lines keeps the line before two directives with whitespace between them",
+    "treeView-beta\ntitle T\u2028%% c\n%%{x}%% %%{y}%%\n└─ R\n",
+    "treeView-beta\ntitle T\u2028%% c\n%%{x}%% %%{y}%%\n└── R\n",
+  ],
+  [
+    "a title or an accessibility line before a comment line that no text follows: a treeView of box lines keeps the line before two indented directives",
+    "treeView-beta\ntitle T\u2028%% c\n  %%{x}%% %%{y}%%\n└─ R\n",
+    "treeView-beta\ntitle T\u2028%% c\n  %%{x}%% %%{y}%%\n└── R\n",
+  ],
+  [
+    "a title or an accessibility line before a comment line that no text follows: a treeView of box lines moves the comment before two touching directives",
+    "treeView-beta\ntitle T\u2028%% c\n%%{x}%%%%{y}%%\n└─ R\n",
+    "treeView-beta\ntitle T\n%% c\n%%{x}%%%%{y}%%\n└── R\n",
+  ],
+  [
+    "a title or an accessibility line before a comment line that no text follows: a `;` in a comment before the character",
+    "pie\ntitle %% y;\u2028%% c\n",
+    "pie\n  title %% y;\n  %% c\n",
+  ],
+  [
+    "a title or an accessibility line before a comment line that no text follows: a treeView of box lines keeps an accTitle line before two directives with whitespace between them",
+    "treeView-beta\naccTitle: T\u2028%% c\n%%{x}%% %%{y}%%\n└─ R\n",
+    "treeView-beta\naccTitle: T\u2028%% c\n%%{x}%% %%{y}%%\n└── R\n",
+  ],
+  [
+    "a title or an accessibility line before a comment line that no text follows: a treeView with box characters in the title only is not one of box lines",
+    'treeView-beta\ntitle ├── T\u2028%% c\n%%{x}%% %%{y}%%\n"R"\n',
+    'treeView-beta\n  title ├── T\n  %% c\n%%{x}%%%%{y}%%\n  "R"\n',
+  ],
+  [
+    "a title or an accessibility line before a comment line that no text follows: a treeView with a vertical line only is not one of box lines",
+    'treeView-beta\ntitle T\u2028%% c\n%%{x}%% %%{y}%%\n│\n"R"\n',
+    'treeView-beta\n  title T\n  %% c\n%%{x}%%%%{y}%%\n  │\n  "R"\n',
+  ],
 ]
 
 describe("comment lines that no text follows", () => {

@@ -759,9 +759,11 @@ the other items applies to it:
   statement does: the comment region joins that line to the title (see
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
   The line stays as written through it, since mermaid.js reads it as a part of
-  the title, and would draw what it declares were a space or a line break in
-  place of the character. A line of U+0085 or U+180E only holds text, as a line
-  with a `;` outside a comment and a directive does.
+  the title, and would draw what a statement there declares were a space or a
+  line break in place of the character. A line of U+0085, U+180E, or a `;`
+  outside a comment and a directive holds text too and declares nothing: it
+  stays as written because mermaid.js rejects the text with a line break in
+  place of the character.
 - Where the text stands before the directives and a wide space stands between
   two of them, the line stays as written, whatever follows the last one.
 - Where the text stands before the directives and a wide space stands after the

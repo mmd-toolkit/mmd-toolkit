@@ -329,7 +329,8 @@ function titleValue(
  * which joins nothing, the character included: the comment goes on a line of its
  * own (docs/compatibility.md, A comment line after U+2028 or U+2029). The
  * directives that then end the line are left out too, as the tree leaves them
- * outside a value that a line break follows.
+ * outside a value that a line break follows, and so are the spaces and tabs
+ * after a `;` that the line rule ignores, which would end the line.
  */
 export function rangeBeforeCommentLine(
   source: Source,
@@ -342,6 +343,7 @@ export function rangeBeforeCommentLine(
     let position = cut
     while (position > start && isSpaceOrTab(source.text[position - 1]))
       position--
+    if (source.ignoredSemicolons.has(position - 1)) return [start, position]
     const directive = findClosedDirectiveRangeEndingAt(source, position)
     if (directive === undefined || directive[0] <= start) return [start, cut]
     cut = directive[0]

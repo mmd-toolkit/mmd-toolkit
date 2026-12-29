@@ -8,6 +8,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
 import type { QuoteMarks } from "./tag-attributes.ts"
+import { isMetadataLine, treeviewBoxCharacters } from "./treeview-characters.ts"
 
 /**
  * A comment as the printers read it: its kind, its range, and its mark. A
@@ -1300,9 +1301,15 @@ function findCommentRegions(
             type.endsWith("AccDescrStatement"),
         )
 
-  /** Whether the region starts on a title or an accessibility line. */
+  /**
+   * Whether the region starts on the line of a title or an accessibility line:
+   * in the statement, or after it, past the comments of the line.
+   */
   function startsOnValueLine(start: number): boolean {
-    return valueLineRanges.some(([from, to]) => from < start && start <= to)
+    return valueLineRanges.some(
+      ([from, to]) =>
+        from < start && (start <= to || !text.slice(to, start).includes("\n")),
+    )
   }
 
   /**
@@ -1394,10 +1401,11 @@ function findCommentRegions(
   }
 
   /**
-   * Whether the text from `offset` to its end holds no statement and a line of
-   * two directives with whitespace between them, which a treemap and a treeView
-   * reject as a line of its own: that whitespace is the indentation of a node
-   * that is not there.
+   * Whether the lines right after `offset` that hold no statement hold two
+   * directives with whitespace between them on a line, in a diagram that
+   * rejects such a line of its own, where that whitespace is the indentation of
+   * a node that is not there: a treemap and a treeView where no statement
+   * follows, and a treeView of box lines wherever it stands.
    */
   function leavesRejectedDirectiveLine(offset: number): boolean {
     if (
@@ -1423,11 +1431,49 @@ function findCommentRegions(
       }
       const character = text[position]
       if (character === "\n" || character === "\r") directiveEnd = undefined
-      else if (!isWhitespace(character)) return false
+      // A treeView reads the whole text as box lines where one of them holds a
+      // box character (diagrams/treeview.md, Box mode).
+      else if (!isWhitespace(character)) return rejected && isBoxMode()
       else spaced = true
       position++
     }
     return rejected
+  }
+
+  /**
+   * Whether a treeView is read as box lines: a line holds a box character other
+   * than a vertical one, once the comments and directives are removed, and it is
+   * no title or accessibility line (diagrams/treeview.md, Scope and mode).
+   */
+  function isBoxMode(): boolean {
+    if (root.body.type !== "TreeviewDiagram") return false
+    const removed = [
+      ...directiveRanges,
+      ...root.comments.map(({ range }): Range => [
+        range[0],
+        range[1] + lineTerminatorLengthAt(text, range[1]),
+      ]),
+    ].sort((a, b) => a[0] - b[0])
+    let read = ""
+    let position = 0
+    for (const [from, to] of removed) {
+      read += text.slice(position, from)
+      position = Math.max(position, to)
+    }
+    read += text.slice(position)
+    return read.split("\n").some((line) => {
+      const characters = [...line.trimStart()]
+      return (
+        !isMetadataLine(line.trimStart()) &&
+        characters.some((character) =>
+          treeviewBoxCharacters.includes(character),
+        ) &&
+        !characters.every(
+          (character) =>
+            isWhitespace(character) || character === "│" || character === "┃",
+        )
+      )
+    })
   }
 
   // A title or an accessibility line ends at a line break, so the regions that
