@@ -1696,13 +1696,15 @@ function findUncoveredText(
 
 /**
  * Drops the whitespace of the text in brackets, `[ API ]` (the range holds the
- * brackets), next to the brackets: the spaces, tabs, and no-break spaces that
+ * brackets), next to the brackets: the characters of `isPadding`, which
  * mermaid.js trims, so `[ API ]` and `["x" ]` read as `[API]` and `["x"]`
- * (docs/architecture.md, Label content). A text of only whitespace, one that
- * holds a comment or a directive, and one with no such space stay as written.
+ * (docs/architecture.md, Label content; docs/venn.md, Labels). It is dropped
+ * also beside a comment or a directive, which mermaid.js removes before it
+ * trims. Something has to be left between the brackets, since mermaid.js
+ * rejects `[]`: a text of only padding loses only the characters of
+ * `isBracketPadding`, and one that would be empty even so stays as written.
  * `keepsLeading` keeps the whitespace after the `[`, for a text that would be
- * read otherwise without it. `dropsBesideTrivia` drops it also where the text
- * holds a comment or a directive and more than those.
+ * read otherwise without it.
  * The whitespace is dropped wherever an atom holds it, also inside a protected
  * `;` prefix (see `protectSemicolonPrefixes` and `dropPaddings`).
  */
@@ -1712,34 +1714,34 @@ export function trimBracketedText(
   range: Range,
   {
     keepsLeading = false,
-    dropsBesideTrivia = false,
+    isPadding = isBracketPadding,
   }: {
     readonly keepsLeading?: boolean
-    readonly dropsBesideTrivia?: boolean
+    /** Which characters next to the brackets are padding. */
+    readonly isPadding?: (character: string) => boolean
   } = {},
 ): void {
+  const text = textRead(source, range[0] + 1, range[1] - 1)
+  const isDropped = [...text].every(isPadding) ? isBracketPadding : isPadding
   let from = range[0] + 1
   let to = range[1] - 1
-  while (from < to && isBracketPadding(source.text[from])) from++
-  while (to > from && isBracketPadding(source.text[to - 1])) to--
-  if (from === to) return
-  if (findTriviaBetween(source, range[0], range[1]).length > 0) {
-    if (!dropsBesideTrivia) return
-    if ([...textRead(source, from, to)].every(isWhitespace)) return
-  }
+  while (from < to && isDropped(source.text[from])) from++
+  while (to > from && isDropped(source.text[to - 1])) to--
+  if (textRead(source, from, to) === "") return
   const trailing: Range = [to, range[1] - 1]
   dropPaddings(
     source,
     atoms,
     keepsLeading ? [trailing] : [[range[0] + 1, from], trailing],
+    isDropped,
   )
 }
 
 /**
  * Drops the whitespace of each range in `pads` that an atom holds, by giving
- * that atom a replacement that leaves it out. A pad is the spaces, tabs, and
- * no-break spaces between a bracket and the text, which mermaid.js trims; a
- * range with anything else in it is left as written. A gap between two atoms is not
+ * that atom a replacement that leaves it out. A pad is the characters of
+ * `isPadding` between a bracket and the text, which mermaid.js trims; a range
+ * with anything else in it is left as written. A gap between two atoms is not
  * held by one, and is dropped by a rule of its own. Where the whitespace lies
  * between a `:` and a `#` of a line that the line rule of mermaid.js may read
  * (see `isInsideStyleRuleStretch`), one space stays: whether it is there
@@ -1751,13 +1753,14 @@ export function dropPaddings(
   source: Source,
   atoms: Atom[],
   pads: readonly Range[],
+  isPadding: (character: string) => boolean = isBracketPadding,
 ): void {
   const edits: TextEdit[] = []
   for (const pad of pads) {
     if (pad[0] >= pad[1]) continue
     // A line terminator, a comment, or a directive between the bracket and the
     // text is no padding, and stays.
-    if (!Array.from(source.text.slice(pad[0], pad[1])).every(isBracketPadding))
+    if (!Array.from(source.text.slice(pad[0], pad[1])).every(isPadding))
       continue
     edits.push({
       range: pad,

@@ -448,9 +448,22 @@ mermaid.js はラベルを、1 つの空白で区切った語ごとに描くの�
 [fixture: quotes/labels-with-tab-words-kept]
 [fixture: quotes/labels-with-quotes-beside-tab-words-kept]
 
-閉じたディレクティブを含むサービスのラベルは、引用符を保ちます。
+閉じたディレクティブを持つラベルも、ほかと同じように引用符を外し、
+ディレクティブはその場所に残します。
+mermaid.js は引用符を読む前にディレクティブを除くので、
+`service s["x%%{init: {}}%%y"]` は `service s[x%%{init: {}}%%y]` と印字します。
+テキストはディレクティブを除いて判定するので、
+テキストが空白で終わる `["x %%{init: {}}%%"]` は引用符を保ちます。
+ラベルの外の行に `;` か `%%` があるラベルも保ちます。
+`["xy"%%{init: {}}%%]` のように引用符の外にあるディレクティブは、
+引用符つきのラベルの一部ではないので、ラベルは書かれたままです。
+引用符の周りの空白も一部ではなく、`[ 'x y' ]` は `[x y]` と印字します。
 
 [fixture: quotes/service-label-with-a-closed-directive]
+[fixture: quotes/closed-directive-label-with-a-space-at-its-end]
+[fixture: quotes/closed-directive-beside-a-quoted-label]
+[fixture: quotes/single-quoted-label-with-padding]
+[test: quotes in a directive of a padded quoted label are not the label's]
 
 入力
 ([quotes/labels-without-quotes-input.mmd](../tests/fixtures/architecture/quotes/labels-without-quotes-input.mmd)):
@@ -478,7 +491,7 @@ architecture-beta
 
 角括弧の内側はそのまま保ちますが、group と service のタイトル、
 および矢印のラベル（[Arrow labels](#arrow-labels) を参照）の括弧に接する空白、
-タブ、改行しない空白は例外です。
+タブ、改行しない空白 (と下で述べるそのほかの空白文字) は例外です。
 mermaid.js が両端の空白を除くからです。
 `group a(cloud)[ API ]` は `group a(cloud)[API]` に、
 `service s(server)["x" ]` は `service s(server)["x"]` になります。
@@ -488,6 +501,20 @@ Prettier は、括弧の内側に空白を置かないからです。
 `f( a )` は `f(a);` と印字します。
 
 [fixture: label-content/title-edge-whitespace-dropped]
+
+行を終わらせないそのほかの空白文字 (U+3000 や U+FEFF など) も、
+同じ場所から除きます。
+空白でもタブでもない空白文字について、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおりです。
+対象にする版の mermaid.js は、その文字のないラベルを同じ図に描くか、
+書かれたままの形を拒否します。
+
+[test: other whitespace at the ends of a group title is dropped]
+[test: other whitespace at the ends of an arrow label is dropped]
+[test: other whitespace after a quoted service title is dropped with its
+quotes] [test: other whitespace after a quoted arrow label is dropped]
+[test: other whitespace before a quote without a partner stays]
 
 `[` の後の空白は、テキストが、
 角括弧の中に相手のない `"` か `'` で始まる場合は残します。
@@ -501,8 +528,16 @@ mermaid.js が `'` と読む `"` は `'` として数えます。
 `x=` の後の `"` と `Data` の前の `"` がそういう対になるので、
 `service s[ "x=" ]` は `service s[ "x="]` と印字します。
 
+ディレクティブの中の引用符は相手になりません。
+mermaid.js はディレクティブを除いてからラベルを読むためです。
+`[ "open%%{init: {"theme":"dark"}}%% ]` は、`[` の後の空白を残します。
+
 [fixture: label-content/open-quote-padding]
 [fixture: quotes/tag-quote-pair-both-removed]
+[fixture: label-content/open-quote-with-a-directive-quote]
+[fixture: arrow-labels/edge-label-open-quote-with-a-directive-quote]
+[fixture: label-content/open-quote-with-a-backslash-before-a-directive]
+[test: a quote in a directive that is not closed is no partner]
 
 保つ `;` のある行でも同じです。
 ただし、行の規則が読む範囲は除きます（[Semicolons](#semicolons)を参照）。
@@ -540,12 +575,27 @@ mermaid.js が `'` と読む `"` は `'` として数えます。
 [test: architecture/label-content/title-style-rule-ends-at-u2028]
 [test: architecture/label-content/title-style-rule-ends-at-u2029]
 
-コメントやディレクティブを含むタイトルと、U+2028 や U+2029 を含む空白は、
-書かれたまま残します。
+タイトルの中にディレクティブかコメントがあるときも、括弧の横の空白を除きます。
+mermaid.js はどちらも取り除いてから前後の空白を取るためです。
+`[ %%{x}%% T ]` は `[%%{x}%% T]` と印字します。
+mermaid.js は、間に何もない括弧を拒否します。
+そのため、空白を除くとタイトルが空になる所では、空白を残します。
+`[ %%{x}%% ]` は、書かれたまま残します。
+空白しかないタイトルからは、ほかの空白文字の横にある空白、タブ、
+改行しない空白だけを除きます。
+括弧の横の U+2028 と U+2029 は、テキストまでの間にあるものと合わせて残し、
+括弧とその文字の間の空白だけを除きます。
 
+[test: architecture/label-content/title-padding-with-a-comment]
+[test: architecture/label-content/title-of-a-comment-alone]
+[test: architecture/label-content/title-of-u2028-alone]
+[test: architecture/label-content/title-of-u3000-alone]
+[fixture: label-content/title-of-a-directive-alone-kept]
 [fixture: label-content/title-padding-with-directive-or-semicolon]
 [fixture: label-content/title-padding-in-style-rule-stretch]
 [fixture: label-content/title-padding-after-colon-without-style]
+[test: architecture/label-content/title-u2028-after-padding]
+[test: architecture/label-content/title-u2029-after-padding]
 [test: architecture/label-content/title-u2028]
 [test: architecture/label-content/title-u2029]
 [test: architecture/label-content/title-with-semicolon-u2028]
@@ -579,7 +629,7 @@ mermaid.js は、エスケープ、HTML、entity、U+2028 と U+2029、
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-コメントやディレクティブのあるタイトルも、そのままです。
+コメントのあるタイトルは、空白の連なりを残します。
 物理 CR・CRLF だけは共有の埋め込み先方針に従います。
 
 [fixture: architecture/label-content/bare-padding]
@@ -640,11 +690,16 @@ architecture-beta
 コロンの横のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置くので、
 両側に接します。
-隠れた形の境界は詰めずに保ちます。
+コロンの横の隠れた `%%{ }%%` の形も、同じように前のものに接します。
+`a: %%{!x}%% R` は `a:%%{!x}%% R`、
+`a %%{!x}%% :R` は `a%%{!x}%% :R` と印字します。
+コロンの横の同じ行にそうした形がいくつも並ぶときは、形どうしも接します。
+`a: %%{!x}%% %%{!y}%% R` は `a:%%{!x}%%%%{!y}%% R` と印字します。
+ほかの場所では、隠れた形の境界を保ちます。
 辺の単位の前に隠れた形があるとき、隠れた形の後に空白があるかどうかを保ち、
 続く空白とタブは空白 1 つにします。
 `a %%{!x}%%:R`、`a: %%{!x}%%R`、`a:R %%{!x}%%--` のように、
-隠れた形が後のものに接する形は、対象にするどの版でも拒否されるためです。
+隠れた形が後ろの単位に接する形は、対象にするどの版でも拒否されるためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -654,6 +709,9 @@ architecture-beta
 [fixture: architecture/port-colons/port-colons-tight]
 [fixture: architecture/port-colons/port-colon-hidden-form-gap-kept]
 [fixture: port-colons/directive-beside-colon]
+[fixture: port-colons/hidden-forms-beside-port-colons]
+[fixture: port-colons/hidden-forms-over-lines-beside-port-colon]
+[fixture: port-colons/hidden-forms-beside-a-directive-over-lines]
 
 入力（エスケープ表記）:
 `"architecture-beta\nservice a\nservice b\na {group} : R -- L : b {group}\n"`
@@ -679,9 +737,14 @@ architecture-beta
 規則 1 の表の「2 つのものの間に置く、ほかの記号」の行では、
 flowchart の `A-->B` が `A --> B` と印字されます。
 `A<-->B` と `A---B` も、`A <--> B` と `A --- B` と印字されます。
-`>--<` を含め、実際の印の文字を保ちます。
-有無の真偽値から文字は決められません。
+左の端の印は `<`、右の端の印は `>` と書き、
+`a:B >--< T:b` は `a:B <--> T:b` と印字します。
+この形は、
+[決まりの文書の 4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が決めています。
 印のない線も同じ空白にします。
+ラベルや隠れた形の中の `<` と `>` は端の印ではないので、そのまま残します。
+印の前に立つ YAML ブロックも、そのまま残します。
 
 [fixture: architecture/arrow-lines/arrow-both-markers]
 
@@ -692,6 +755,10 @@ flowchart の `A-->B` が `A --> B` と印字されます。
 [fixture: architecture/arrow-lines/arrow-reversed-markers]
 
 [fixture: architecture/arrow-lines/arrow-start-marker]
+
+[fixture: architecture/arrow-lines/labels-of-a-marker-alone]
+
+[fixture: architecture/arrow-lines/yaml-block-before-the-left-marker]
 
 [corpus fixture: architecture/db-directions]
 
@@ -744,8 +811,9 @@ Prettier は `f( a )` を `f(a);` と印字します。
 どの辺の連なりも残します（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
-コメントやディレクティブがあるラベルと、U+2028 や U+2029 を含む空白は、
-書かれたまま残します。
+ラベルの中にディレクティブかコメントがあるときも、
+グループのタイトルと同じく除きます。
+括弧の横の U+2028 と U+2029 は、タイトルと同じように残します。
 
 [fixture: architecture/arrow-labels/edge-label-padded-quote]
 
@@ -755,7 +823,9 @@ Prettier は `f( a )` を `f(a);` と印字します。
 
 [fixture: architecture/arrow-labels/edge-label-padding-dropped]
 
-[fixture: architecture/arrow-labels/edge-label-directive-kept]
+[fixture: architecture/arrow-labels/edge-label-padding-beside-a-directive]
+
+[test: architecture/arrow-labels/edge-label-padding-with-a-comment]
 
 [fixture: architecture/arrow-labels/edge-label-runs-kept]
 
@@ -3918,8 +3988,10 @@ Prettier は、プラグインが読む前に、
 すべての CR と CRLF を `endOfLine` の改行にし、
 テンプレートリテラルやコメントの中も同じです。
 `endOfLine: "crlf"` では全体が CRLF になります。
-内容の LS・PS・NBSP・BOM は保ち、共通の行値の端からだけ、
+内容の LS・PS・NBSP・BOM は保ち、共通の行値の端からは、
 共通規則が読む空白を除きます。
+角括弧のラベルの端からは、
+[Label content](#label-content) が述べるものを除きます。
 architecture 図の service のラベルの中の U+2028 は、書かれたまま残します。
 対象にする版の一部で、U+2028 を消すと描画が、空白に置き換えると、
 アクセシビリティツリーでのテキストの名前が変わります（詳しくは

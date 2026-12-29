@@ -2188,6 +2188,29 @@ function isKept(source: Source, offset: number): boolean {
   )
 }
 
+/**
+ * Whether the quotes of a label that holds closed directives stay for what its
+ * line holds beside the label: a `;` or a `%%` outside it, or a `;` or a `%%`
+ * that the label holds outside its directives (docs/architecture.md, Quotes).
+ */
+function isKeptBesideLabel(
+  source: Source,
+  start: number,
+  length: number,
+): boolean {
+  const [from, to] = findUnkeptPrintedLine(source, start)
+  const around =
+    source.text.slice(from, start) + source.text.slice(start + length, to)
+  const label = withoutClosedDirectives(source, start, start + length)
+  return (
+    around.includes(";") ||
+    around.includes("%%") ||
+    label.includes(";") ||
+    label.includes("%%") ||
+    joinsNextLine(source, start)
+  )
+}
+
 const lineStartsOfSources = new WeakMap<Source, ReadonlySet<number>>()
 
 /**
@@ -2563,16 +2586,21 @@ function respell(
   // The spaces, tabs, and no-break spaces next to the brackets are left out of
   // the text of a label that is printed without quotes, which mermaid.js trims.
   let written = source.text.slice(start, end)
+  let writtenStart = start
   if (rule.wrapped !== undefined && rule.form === "bare") {
+    const isPadding =
+      item.type === "ArchitectureLabel" ? isInlineWhitespace : isBracketPadding
     let from = 0
     let to = written.length
-    while (from < to && isBracketPadding(written[from])) from++
-    while (to > from && isBracketPadding(written[to - 1])) to--
+    while (from < to && isPadding(written[from])) from++
+    while (to > from && isPadding(written[to - 1])) to--
     written = written.slice(from, to)
+    writtenStart += from
   }
   // A string is a StringLiteral, or a node of the kind `string`. A label with
   // padding before a quote is a text that holds the quotes, but the printer
-  // drops the padding, and then the label is a string.
+  // drops the padding, and then the label is a string. Mermaid.js reads `'`
+  // round a label of an architecture diagram as it reads `"`.
   const isString =
     item.type === "StringLiteral" ||
     kind === "string" ||
@@ -2580,9 +2608,20 @@ function respell(
       rule.form === "bare" &&
       kind === "text" &&
       written.length >= 2 &&
-      written.startsWith('"') &&
-      written.endsWith('"') &&
-      !written.slice(1, -1).includes('"'))
+      (written.startsWith('"') ||
+        (item.type === "ArchitectureLabel" && written.startsWith("'"))) &&
+      written.endsWith(written.charAt(0)) &&
+      // The quotes inside a directive of an architecture label are none of
+      // the label, since mermaid.js removes the directive first.
+      !(
+        item.type === "ArchitectureLabel"
+          ? withoutClosedDirectives(
+              source,
+              writtenStart + 1,
+              writtenStart + written.length - 1,
+            )
+          : written.slice(1, -1)
+      ).includes(written.charAt(0)))
   if (isString !== (rule.form === "bare")) return
   let text = written
   // Where the string ends: the label of a name that a space and a bracket
@@ -2593,18 +2632,39 @@ function respell(
   // Whether the string holds directives that the text read leaves out; the
   // text is then printed as written (docs/requirement.md, Directives).
   let holdsDirective = false
-  // The part of a partly quoted text that decides whether it loses its quotes.
-  let partly: string | undefined
+  // The text of an architecture label without the closed directives that it
+  // holds, which mermaid.js removes before it reads the quotes. The
+  // directives stay where they stand (docs/architecture.md, Quotes).
+  let withoutDirectives: string | undefined,
+    // The part of a partly quoted text that decides whether it loses its quotes.
+    partly: string | undefined
   if (isString) {
     // A directive or a comment region inside the string, or a text that
     // follows it, is no part of the content. A string between `'` is the
     // same string, which the printer writes between `"` (Strings between
     // `"`).
+    const unhidden =
+      item.type === "ArchitectureLabel"
+        ? withoutClosedDirectives(
+            source,
+            writtenStart,
+            writtenStart + written.length,
+          )
+        : written
+    // Only quotes that stand at both ends of the written label are quotes of
+    // the label itself.
+    const isQuoted =
+      (written.startsWith('"') || written.startsWith("'")) &&
+      written.endsWith(written.charAt(0))
+    if (unhidden !== written && isQuoted) {
+      withoutDirectives = unhidden.slice(1, -1)
+      text = written.slice(1, -1)
+    }
     if (kind === "text") {
       text = written.slice(1, -1)
     } else if (rule.wrapped !== undefined) {
-      if (written !== `"${content}"` && written !== `'${content}'`) return
-      text = content as string
+      if (unhidden !== `"${content}"` && unhidden !== `'${content}'`) return
+      text = unhidden === written ? (content as string) : written.slice(1, -1)
     } else {
       // A name of one string may hold the spaces and tabs after the string,
       // but its value omits the directives among them, whatever follows the
@@ -2691,7 +2751,7 @@ function respell(
     (runs === "kept" && rule.keepsQuotesForTab === true && text.includes("\t"))
   const judged = holdsDirective
     ? withoutClosedDirectives(source, start + 1, stringEnd - 1)
-    : (partly ?? text)
+    : (withoutDirectives ?? partly ?? text)
   const read = rule.text(
     readsAsWritten
       ? judged
@@ -2700,7 +2760,10 @@ function respell(
         : collapseRuns(judged),
   )
   let printed =
-    (runs === "kept" || holdsDirective || partly !== undefined) &&
+    (runs === "kept" ||
+      holdsDirective ||
+      withoutDirectives !== undefined ||
+      partly !== undefined) &&
     read !== undefined
       ? text
       : read
@@ -2776,7 +2839,9 @@ function respell(
             findCommentAfter(source, textEnd) !== undefined)) &&
         !(after === ":" && endsLikeStyleKeyword(printed))) &&
     joins !== true &&
-    !isKept(source, start) &&
+    !(withoutDirectives === undefined
+      ? isKept(source, start)
+      : isKeptBesideLabel(source, writtenStart, written.length)) &&
     !(
       rule.form === "bare" &&
       after === undefined &&
