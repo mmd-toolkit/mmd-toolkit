@@ -10711,24 +10711,27 @@ These stay as written:
 
 - A text before an ignored `;` that stands next to another `;` (see
   [A line that a `;` ends](#a-line-that-a--ends)), in a statement that is no
-  title and no accessibility line: `A->>B: a  style:#b;;` is not changed. A `;`
-  keeps no run by itself, whether the rule ignores it or not, except in the
-  places of the next item: `title a  b;  c` is printed `title a b; c`,
-  `title a  style:#x;  c` is printed `title a style:#x; c`, and
-  `title a  style:#b;;` is printed `title a style:#b;;`. In a flowchart,
-  `accDescr: a  b;c  d` is printed `accDescr: a b;c d`, and
-  `accDescr: a  b %%{x;y}%%` is printed `accDescr: a b %%{x;y}%%`. Where a `#`
-  starts a comment, the text ends before it, and an ignored `;` in the comment
-  is not in the text: `A ->> B: a  style:#x;  b` is printed
-  `A ->> B: a style:#x;  b`, and so is the `title` of a sequence diagram and of
-  a user journey. What another item of this section, or the document of the
-  diagram type, keeps as written stays so whatever `;` the text holds or stands
-  before: a text that a declared `white-space` reaches (see the item of this
-  list on `<` and `white-space`). With `"themeCSS": "* { white-space: pre }"` in
-  a directive, `title a  b;  c` and `title a  style:#b;` of a pie chart,
-  `A ->> B: a  style:#x;  b`, and the `title` of a sequence diagram and of a
-  user journey are not changed, and the `title` of a radar chart, which no
-  declaration reaches, is printed `title a style:#b;`.
+  title and no accessibility line, of a diagram type that prints such a line as
+  written: in a state diagram, `A : a  style:#b;;` is not changed. A sequence
+  diagram formats the statements of such a line, and `A->>B: a  style:#b;;` is
+  printed `A ->> B: a style:#b;;`. A `;` keeps no run by itself, whether the
+  rule ignores it or not, except in the places of the next item:
+  `title a  b;  c` is printed `title a b; c`, `title a  style:#x;  c` is printed
+  `title a style:#x; c`, and `title a  style:#b;;` is printed
+  `title a style:#b;;`. In a flowchart, `accDescr: a  b;c  d` is printed
+  `accDescr: a b;c d`, and `accDescr: a  b %%{x;y}%%` is printed
+  `accDescr: a b %%{x;y}%%`. Where a `#` starts a comment, the text ends before
+  it, and an ignored `;` in the comment is not in the text:
+  `A ->> B: a  style:#x;  b` is printed `A ->> B: a style:#x;  b`, and so is the
+  `title` of a sequence diagram and of a user journey. What another item of this
+  section, or the document of the diagram type, keeps as written stays so
+  whatever `;` the text holds or stands before: a text that a declared
+  `white-space` reaches (see the item of this list on `<` and `white-space`).
+  With `"themeCSS": "* { white-space: pre }"` in a directive, `title a  b;  c`
+  and `title a  style:#b;` of a pie chart, `A ->> B: a  style:#x;  b`, and the
+  `title` of a sequence diagram and of a user journey are not changed, and the
+  `title` of a radar chart, which no declaration reaches, is printed
+  `title a style:#b;`.
 
   [fixture: flowchart/accessibility-lines/value-with-semicolon-runs-collapsed]
   [fixture:
@@ -10752,7 +10755,9 @@ These stay as written:
   [fixture: agentflow/accessibility/directive-with-semicolon-runs-collapsed]
   [fixture: pie/title/title-ignored-semicolon-runs-kept] [fixture:
   xychart/quotes/title-with-ignored-semicolon-runs-kept] [fixture:
-  sequence/whitespace-between-tokens/message-adjacent-semicolons-runs-kept]
+  sequence/whitespace-between-tokens/message-adjacent-semicolons-runs-collapsed]
+  [fixture:
+  state/whitespace-between-tokens/description-adjacent-semicolons-runs-kept]
   [fixture: pie/title/title-semicolon-runs-collapsed] [fixture:
   xychart/quotes/title-with-semicolon-runs-collapsed] [fixture:
   sequence/whitespace-between-tokens/text-before-hash-runs-collapsed] [fixture:
@@ -20098,12 +20103,12 @@ directive that is not closed ends where the scan of the specification's
 [Where a directive is](../../spec/docs/common.md#where-a-directive-is) ends,
 which a `;` after it changes. A line keeps each `;`, with its statements on it,
 in every diagram type that can drop a `;` on it, when dropping one would change
-one of those two things. A sequence diagram formats the statements of such a
-line (see [Statements one per line](./sequence.md#statements-one-per-line)), and
-the other diagram types print the line as written. An ishikawa diagram and the
-`accTitle:` and `accDescr:` lines of a use case diagram never drop a `;`, and
-keep a line as written only where an item below says so. That is the case on a
-line that holds
+one of those two things. For example, a sequence diagram formats the statements
+of such a line (see
+[Statements one per line](./sequence.md#statements-one-per-line)). An ishikawa
+diagram and the `accTitle:` and `accDescr:` lines of a use case diagram never
+drop a `;`, and keep a line as written only where an item below says so. That is
+the case on a line that holds
 
 - a `;` written after the name or the argument of a directive that is not
   closed, with only whitespace between them, where the text without the `;` is

@@ -1512,6 +1512,16 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     'sequenceDiagram\n  participant P@{ "style": "x:#y" };participant C;\u2028\u2029;participant D;participant E\n',
   ],
   [
+    "U+2029 that the line rule needs after a directive that holds U+2028",
+    'sequenceDiagram\n  participant P@{ "style": "x:#y" };participant C;%%{x\u2028y}%%\u2029;participant D;participant E\n',
+    'sequenceDiagram\n  participant P@{ "style": "x:#y" };participant C;%%{x\u2028y}%%\u2029;participant D;participant E\n',
+  ],
+  [
+    "U+2028 that the line rule needs after a directive that holds U+2029",
+    'sequenceDiagram\n  participant P@{ "style": "x:#y" };participant C;%%{x\u2029y}%%\u2028;participant D;participant E\n',
+    'sequenceDiagram\n  participant P@{ "style": "x:#y" };participant C;%%{x\u2029y}%%\u2028;participant D;participant E\n',
+  ],
+  [
     "statements after an ignored `;`, with a U+2029 later on the line",
     'sequenceDiagram\nparticipant   Z@{ "style": "x:#y" };participant   B;C\u2029 participant D\nA  ->>  B: y\n',
     'sequenceDiagram\n  participant Z@{ "style": "x:#y" };participant B;C\u2029 participant D\n  A ->> B: y\n',

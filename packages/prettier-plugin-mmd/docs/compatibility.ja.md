@@ -10801,9 +10801,12 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: block/styles/class-name-runs-kept-selector-contains]
 
 - 無視される `;` が別の `;` と隣り合うときの、その前のテキストのうち、
-  title でもアクセシビリティの行でもない文のものは、変えません。
+  title でもアクセシビリティの行でもない文で、
+  その行を書かれたまま印字する図種のものは、変えません。
   詳しくは[`;` が終わらせる行](#-が終わらせる行)を参照してください。
-  `A->>B: a  style:#b;;` がその例です。
+  state 図の `A : a  style:#b;;` がその例です。
+  シーケンス図はその行の文を整形するので、
+  `A->>B: a  style:#b;;` は `A ->> B: a style:#b;;` と印字します。
   `;` があるだけでは、規則が無視するかどうかによらず、次の項目の場所を除いて、
   連なりを残しません。
   `title a  b;  c` は `title a b; c` と、
@@ -10844,7 +10847,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: agentflow/accessibility/directive-with-semicolon-runs-collapsed]
   [fixture: pie/title/title-ignored-semicolon-runs-kept]
   [fixture: xychart/quotes/title-with-ignored-semicolon-runs-kept]
-  [fixture: sequence/whitespace-between-tokens/message-adjacent-semicolons-runs-kept]
+  [fixture: sequence/whitespace-between-tokens/message-adjacent-semicolons-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/description-adjacent-semicolons-runs-kept]
   [fixture: pie/title/title-semicolon-runs-collapsed]
   [fixture: xychart/quotes/title-with-semicolon-runs-collapsed]
   [fixture: sequence/whitespace-between-tokens/text-before-hash-runs-collapsed]
@@ -20131,8 +20135,8 @@ style に接するディレクティブでも同じで、この場合、
 の走査が終わる所で終わり、その後の `;` がそれを変えます。
 行の上の `;` を落とすと、その 2 つのどちらかが変わるときは、
 `;` を落とせるすべての図種で、行はどの `;` も残し、文を行に残します。
-シーケンス図はその行の文を整形し、ほかの図種は行を書かれたまま印字します。
-シーケンス図の決まりは [1 行に 1 文](./sequence.ja.md#1-行に-1-文)にあります。
+たとえばシーケンス図は、
+その行の文を整形します ([1 行に 1 文](./sequence.ja.md#1-行に-1-文))。
 ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
 `;` を決して落とさず、次の項目が述べるときだけ、行を書かれたまま印字します。
 次のものがある行です。
