@@ -16,7 +16,12 @@ import {
 } from "./attribute-selectors.ts"
 import { isGeneratedSubgraphId } from "./flowchart-clusters.ts"
 import type { TextEdit } from "./layout.ts"
-import { isLineBreak, printWithEdits, replaceInAtoms } from "./layout.ts"
+import {
+  editsBesides,
+  isLineBreak,
+  printWithEdits,
+  replaceInAtoms,
+} from "./layout.ts"
 import { printAsWritten } from "./lines.ts"
 import { holdsKeptMemberText } from "./member-descriptions.ts"
 import { findJsonStrings, findLinkParts } from "./sequence-read-text.ts"
@@ -164,6 +169,26 @@ function replaceRuns(
  */
 export function collapseRuns(text: string): string {
   return replaceRuns([...text], () => false)
+}
+
+/**
+ * The edits that print each run of spaces and tabs from `start` to `end` as one
+ * space, as `collapseRuns` does for a text.
+ */
+export function spaceRunEdits(
+  source: Source,
+  start: number,
+  end: number,
+): TextEdit[] {
+  const edits: TextEdit[] = []
+  for (let position = start; position < end;) {
+    let next = position
+    while (isSpaceOrTab(source.text[next])) next++
+    if (next > position && source.text.slice(position, next) !== " ")
+      edits.push({ range: [position, next], replacement: " " })
+    position = Math.max(next, position + 1)
+  }
+  return edits
 }
 
 /**
@@ -571,22 +596,6 @@ export function isTextLine(statement: { readonly type?: string }): boolean {
   return (
     statement.type?.endsWith("TitleStatement") === true ||
     statement.type?.endsWith("AccDescrStatement") === true
-  )
-}
-
-/**
- * The edits of `added` that reach no range that an edit of `edits` replaces.
- */
-export function editsBesides(
-  edits: readonly TextEdit[],
-  added: readonly TextEdit[],
-): TextEdit[] {
-  return added.filter(
-    (edit) =>
-      !edits.some(
-        (other) =>
-          other.range[0] < edit.range[1] && edit.range[0] < other.range[1],
-      ),
   )
 }
 

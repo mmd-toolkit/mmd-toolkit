@@ -7991,9 +7991,9 @@ eventmodeling/title/header-line-accdescr-runs-before-directive-one-space]
 
 A period of a timeline, and an event that another colon follows, gain one space
 at their end where they end without whitespace, which stands before that colon:
-`2004: a: b` is printed `2004 : a : b`, except after the word `title` or
-`section` as the period, where the colon keeps touching: after `title`, adding
-the space changes the drawing in every version that counts (see
+`2004: a: b` is printed `2004 : a : b`, except after the word `title` as the
+period, where the colon keeps touching: after `title`, adding the space changes
+the drawing in every version that counts (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 The description of a task of a user journey loses the spaces and tabs before its
 first colon (`Make tea : 5: Me` is printed `Make tea: 5: Me`), except in a
@@ -9801,10 +9801,15 @@ tabs at its ends takes the written text, as does a date format whose text
 without them is neither blank nor `D`, and a today marker whose text without
 them is neither blank nor `off`, and so does the title and the description of a
 C4 diagram; an event of a timeline, a description of a state, and the name of a
-task of a Gantt chart, only by the spaces and tabs at their end. Any other
-difference, among them one in the name of a section or in a tick interval,
-fails. When the pinned mermaid.js is updated, draw both texts of each kind again
-and compare the SVG and the pixels before the exception stays.
+task of a Gantt chart, only by the spaces and tabs at their end.
+`textRunDbForFormattingComparison` in `tests/text-run-margins.ts` also restores
+the runs that the texts lose (see
+[Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+and, in a period and an event of a timeline that keeps a character, the spaces
+and tabs at its ends. Any other difference, among them one in the name of a
+section or in a tick interval, fails. When the pinned mermaid.js is updated,
+draw both texts of each kind again and compare the SVG and the pixels before the
+exception stays.
 
 ### Directives that hold a line break or a semicolon
 
@@ -10133,9 +10138,10 @@ a sequence diagram (the messages, notes, blocks, boxes, and descriptions after
 `as`; a run of tabs alone in one that mermaid.js wraps stays as written, as
 defined below), the labels, technologies, types, and descriptions among the
 arguments of a C4 diagram, the items and the labels of the transitions of a
-Cynefin diagram, the tags of a gitGraph, the literals of an ishikawa diagram,
-the labels of the fields of a packet diagram that are written with a single
-position or with a range whose two ends are the same and that has only
+Cynefin diagram, the tags of a gitGraph, the names of the tasks of a user
+journey, the periods and events of a timeline, the literals of an ishikawa
+diagram, the labels of the fields of a packet diagram that are written with a
+single position or with a range whose two ends are the same and that has only
 whitespace and the `-` between them (`0-0`, which is printed as the position
 alone), the labels of the `set`, `union`, and `text` statements of a Venn
 diagram, the links of a Wardley map and the names of its accelerators,
@@ -10654,16 +10660,27 @@ These stay as written:
   nor is a comment or the text of a `%%` that ends the text, for which the first
   table after this list gives what is printed, nor a directive at the start of
   the text, for which the second table after this list gives what is printed.
+  The names of the tasks of a user journey and the periods and events of a
+  timeline are drawn the same without a run beside a U+2028 or U+2029, and are
+  printed with one space there. A line of a timeline that is kept as written up
+  to a lined-up colon keeps that run too (see
+  [Periods and events](./timeline.md#periods-and-events)).
 
-  [fixture: pie/directives-and-semicolons/global-value] [test: runs beside the
-  `@` of a link with a U+2028 in its URL] [test: runs beside the `@` of a link
-  with a U+2029 in its URL] [test: runs outside the strings of a links statement
-  with a U+2028 in a string] [test: runs outside the strings of a properties
-  statement with a U+2029 in a string] [test: runs outside the strings of a
-  links statement with a U+2029 in a string] [test: runs outside the strings of
-  a properties statement with a U+2028 in a string] [test: runs inside the text
-  of a details statement with a U+2028 in it] [test: runs inside the text of a
-  details statement with a U+2029 in it]
+  [fixture: pie/directives-and-semicolons/global-value] [test: a run beside
+  U+2028 in a period of a timeline, on a line that is kept up to its colon]
+  [test: a run beside U+2028 in the name of a task of a user journey] [test: a
+  run beside U+2029 in the name of a task of a user journey] [test: a run beside
+  U+2028 in a period of a timeline] [test: a run beside U+2029 in a period of a
+  timeline] [test: a run beside U+2028 in an event of a timeline] [test: a run
+  beside U+2029 in an event of a timeline] [test: runs beside the `@` of a link
+  with a U+2028 in its URL] [test: runs beside the `@` of a link with a U+2029
+  in its URL] [test: runs outside the strings of a links statement with a U+2028
+  in a string] [test: runs outside the strings of a properties statement with a
+  U+2029 in a string] [test: runs outside the strings of a links statement with
+  a U+2029 in a string] [test: runs outside the strings of a properties
+  statement with a U+2028 in a string] [test: runs inside the text of a details
+  statement with a U+2028 in it] [test: runs inside the text of a details
+  statement with a U+2029 in it]
 
 - The name and the URL of a `link` of a sequence diagram, and the strings of the
   JSON of `links` and `properties`: a run of spaces and tabs inside one stays as
@@ -11327,6 +11344,18 @@ These stay as written:
   for the type (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
+  A declaration of `themeCSS` that stands outside every `{ … }` of its own
+  stands directly in the rule of the figure too, since mermaid.js writes
+  `themeCSS` into that rule: `themeCSS: "white-space: pre"` is one. The names of
+  the tasks of a user journey keep their runs under it too (see
+  [Task data](./journey.md#task-data)).
+
+  [fixture:
+  gantt/titles-and-sections/white-space-theme-css-selectorless-runs-kept]
+  [fixture: pie/title/white-space-theme-css-selectorless-runs-kept] [fixture:
+  ishikawa/node-text/white-space-theme-css-selectorless-runs-kept] [fixture:
+  journey/task-data/description-runs-white-space-selectorless-kept]
+
   A declaration that stands directly in the rule of the figure reaches only the
   texts that inherit the property from it, and not a text that mermaid.js gives
   a `white-space` of its own. These texts are the title of a Gantt chart, which
@@ -11379,6 +11408,8 @@ These stay as written:
   [fixture: pie/title/white-space-font-family-direct-title-runs-kept] [fixture:
   ishikawa/node-text/white-space-font-family-direct-text-runs-kept] [fixture:
   architecture/quotes/white-space-font-family-direct-icon-text-runs-kept]
+  [fixture:
+  architecture/quotes/white-space-theme-css-selectorless-icon-text-runs-kept]
   [fixture:
   architecture/quotes/white-space-font-family-direct-service-title-runs-collapsed]
   [fixture:
@@ -23024,23 +23055,24 @@ timeline, and reads a few lines by the place they stand in, so formatting keeps
 them as they are written, except for the spaces and tabs at the ends of a title,
 at the end of the last event of a line, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints none at the
-end of a line, the space that a colon gets before it, and the space that a
-directive at the start of an event gets after it. See
+end of a line, the runs and the blanks around colons that the drawing does not
+show, the space that a colon gets before it, and the space that a directive at
+the start of an event gets after it. See
 [Periods and events](./timeline.md#periods-and-events),
 [Event statements](./timeline.md#event-statements), and
 [Statements one per line](./timeline.md#statements-one-per-line).
 
-- The whitespace around the colons of a period and its events. The whitespace
-  before the colon of a period and the whitespace of an event beyond the one
-  character after its colon stay as written, as does the padding that aligns the
-  colons, except the space that a directive between the colon and the text of an
-  event gets after it (`b : %%{init: {}}%%e` is printed `b : %%{init: {}}%% e`).
-  The whitespace at the end of a period is part of the text too, and so is that
-  at the end of an event that another colon follows on its line; a text without
-  it gets one space before the colon, except a period that is the word `title`
-  or `section`, and the spaces and tabs at the end of the last event of a line
-  are left out, including an event that a line break separates from the next
-  colon (see
+- The whitespace in periods and events. The Db holds the whitespace at the end
+  of a period, that of an event beyond the one character after its colon, and
+  the runs inside both, while the drawing shows none of it, so the formatter
+  prints one space where that is (see
+  [Periods and events](./timeline.md#periods-and-events), which names the texts
+  and the blanks that stay). A directive between the colon and the text of an
+  event gets a space after it (`b : %%{init: {}}%%e` is printed
+  `b : %%{init: {}}%% e`). A text without whitespace at its end gets one space
+  before the colon, except a period that is the word `title`, and the spaces and
+  tabs at the end of the last event of a line are left out, including an event
+  that a line break separates from the next colon (see
   [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same)).
 
   [fixture: timeline/periods-and-events/period-whitespace-kept] [fixture:

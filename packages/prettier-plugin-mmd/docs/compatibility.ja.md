@@ -8133,7 +8133,7 @@ eventmodeling の数える版すべてで描いて同じでした（詳しくは
 timeline の period と、後ろに別のコロンが続く event は、末尾に空白がなければ、
 そのコロンの前に空白を 1 つ足します。
 `2004: a: b` は `2004 : a : b` と印字します。
-period が `title` か `section` の語のときは、コロンを接したままにします。
+period が `title` の語のときは、コロンを接したままにします。
 `title` の後に空白を足すと、対象にするどの版でも図が変わります。
 詳しくは
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
@@ -9937,6 +9937,12 @@ Prettier は `x = a;   /*x*/   /*y*/  ` を `x = a; /*x*/ /*y*/` と印字し、
 C4 図のタイトルと説明も同じです。
 timeline の event、state の説明、Gantt 図のタスクの名前は、
 末尾の空白とタブだけが違うときに、書かれた方を採ります。
+`tests/text-run-margins.ts` の `textRunDbForFormattingComparison` は、
+テキストが失う空白の連なりも戻します。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+timeline の区切りと event では、文字が残るとき、両端の空白とタブも戻します。
 ほかの違いは、セクション名と目盛りの間隔の違いも含めて、失敗とします。
 固定している mermaid.js の版を上げるときは、
 それぞれの種類の両方のテキストを描き直し、SVG と画素を比べてから、
@@ -10261,7 +10267,8 @@ ER 図の属性の型、sequence 図のテキスト（メッセージ、ノー�
 `as` の後の説明。mermaid.js が折り返すものの、タブだけの連なりは、
 下で定めるとおり書かれたまま残します）、C4 図の引数のうち label、technology、
 type、description、Cynefin 図の項目と遷移のラベル、gitGraph の tag、
-ishikawa 図のリテラル、packet 図の、位置を 1 つだけ書いたフィールドと、
+ユーザージャーニーのタスク名、timeline の区切りと event、ishikawa 図のリテラル、
+packet 図の、位置を 1 つだけ書いたフィールドと、
 両端が同じで間が空白と `-` だけの範囲（位置だけに印字する
 `0-0`）で書いたフィールドのラベル、Venn 図の `set`、`union`、`text` のラベル、
 Wardley マップのリンクと、accelerator、deaccelerator、
@@ -10767,8 +10774,21 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   そのときの印字は、このリストの後の最初の表のとおりです。
   テキストの先頭のディレクティブも、そのような印ではありません。
   そのときの印字は、このリストの後の 2 番目の表のとおりです。
+  ユーザージャーニーのタスク名と timeline の区切りと event は、
+  U+2028 か U+2029 の横の連なりがなくても同じに描かれるので、
+  そこは空白 1 つで印字します。
+  そろえた `:` まで書かれたまま残す timeline の行では、
+  その連なりも残します（詳しくは
+  [period と event](./timeline.ja.md#period-と-event) を参照）。
 
   [fixture: pie/directives-and-semicolons/global-value]
+  [test: a run beside U+2028 in a period of a timeline, on a line that is kept up to its colon]
+  [test: a run beside U+2028 in the name of a task of a user journey]
+  [test: a run beside U+2029 in the name of a task of a user journey]
+  [test: a run beside U+2028 in a period of a timeline]
+  [test: a run beside U+2029 in a period of a timeline]
+  [test: a run beside U+2028 in an event of a timeline]
+  [test: a run beside U+2029 in an event of a timeline]
   [test: runs beside the `@` of a link with a U+2028 in its URL]
   [test: runs beside the `@` of a link with a U+2029 in its URL]
   [test: runs outside the strings of a links statement with a U+2028 in a string]
@@ -11418,6 +11438,17 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   図は同じでした（詳しくは [対象にする版で描いた記録](#対象にする版で描いた記録)
   を参照）。
 
+  自身の `{ … }` の外にある `themeCSS` の宣言も、図の規則に直接あります。
+  mermaid.js は `themeCSS` をその規則の中に書くからです。
+  `themeCSS: "white-space: pre"` がそうです。
+  ユーザージャーニーのタスク名は、この宣言でも空白の連なりを残します。
+  詳しくは [タスクのデータ](./journey.ja.md#タスクのデータ)を参照してください。
+
+  [fixture: gantt/titles-and-sections/white-space-theme-css-selectorless-runs-kept]
+  [fixture: pie/title/white-space-theme-css-selectorless-runs-kept]
+  [fixture: ishikawa/node-text/white-space-theme-css-selectorless-runs-kept]
+  [fixture: journey/task-data/description-runs-white-space-selectorless-kept]
+
   図の規則に直接ある宣言は、
   図からそのプロパティを受け継ぐテキストにだけ届きます。
   mermaid.js が自身の `white-space` を与えるテキストには届きません。
@@ -11461,6 +11492,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: pie/title/white-space-font-family-direct-title-runs-kept]
   [fixture: ishikawa/node-text/white-space-font-family-direct-text-runs-kept]
   [fixture: architecture/quotes/white-space-font-family-direct-icon-text-runs-kept]
+  [fixture:
+  architecture/quotes/white-space-theme-css-selectorless-icon-text-runs-kept]
   [fixture: architecture/quotes/white-space-font-family-direct-service-title-runs-collapsed]
   [fixture: architecture/quotes/white-space-font-family-direct-group-title-runs-collapsed]
   [fixture: agentflow/containers/white-space-font-family-direct-flow-title-runs-collapsed]
@@ -23005,21 +23038,22 @@ mermaid.js は、timeline の period、event、section の名前の空白を保�
 行の最後の event
 の末尾の空白とタブ（[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行末に置かないもの）を除き、コロンの前に空白を足し、
-event の先頭のディレクティブの後ろに空白を足し、それらを書かれたまま残します。
+event の先頭のディレクティブの後ろに空白を足します。
+図に出ない空白の連なりと、コロンの周りの空白は、空白 1 つにします。
+それ以外は、書かれたまま残します。
 [period と event](./timeline.ja.md#period-と-event)、
 [event の文](./timeline.ja.md#event-の文)、
 [1 行 1 文](./timeline.ja.md#1-行-1-文)を参照してください。
 
-- period と event の `:` の周りの空白。
-  period の `:` の前の空白と、event の `:` の後ろの 1 文字を除く空白は、
-  書かれたまま残します。
-  `:` をそろえる空白も、書かれたまま残します。
-  event の `:` とテキストの間のディレクティブの後ろに足す空白は例外で、
+- period と event の中の空白。
+  Db は period の末尾の空白、event の `:` の後ろの 1 文字を除く空白、
+  どちらの中の連なりも持ちますが、図はそのどれも描かないので、
+  整形器はそこを空白 1 つにします（残すテキストと空白は
+  [period と event](./timeline.ja.md#period-と-event) が述べます）。
+  event の `:` とテキストの間のディレクティブの後ろには空白を足し、
   `b : %%{init: {}}%%e` は `b : %%{init: {}}%% e` と印字します。
-  period の末尾の空白もテキストの一部で、
-  同じ行で後ろに別のコロンが続く event の末尾の空白も同じです。
   空白のないテキストの後のコロンには空白を 1 つ足します。
-  period が `title` か `section` の語の場合を除きます。
+  period が `title` の語の場合を除きます。
   行の最後の event の末尾の空白とタブは除きます。
   改行で次のコロンと隔てられた event も含みます。
   （[同じに描かれるキーワードの後のテキスト](#同じに描かれるキーワードの後のテキスト)）。

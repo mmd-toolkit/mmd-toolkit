@@ -9091,14 +9091,44 @@ const timelineLineSeparatorExamples: readonly (readonly [
     "timeline\n  title T  \u2028\n",
   ],
   [
-    "U+2029 and spaces at the end of the last event of a line",
+    "U+2029 at the end of the last event of a line after one space of a run",
     "timeline\n2020 : e  \u2029  \n",
-    "timeline\n  2020 : e  \u2029\n",
+    "timeline\n  2020 : e \u2029\n",
   ],
   [
-    "U+2028 and spaces at the end of the last event of a line",
+    "a run beside U+2028 in the name of a task of a user journey",
+    "journey\nA  \u2028B: 5\n",
+    "journey\n  A \u2028B: 5\n",
+  ],
+  [
+    "a run beside U+2029 in the name of a task of a user journey",
+    "journey\nA  \u2029B: 5\n",
+    "journey\n  A \u2029B: 5\n",
+  ],
+  [
+    "a run beside U+2028 in a period of a timeline",
+    "timeline\nA  \u2028B : e\n",
+    "timeline\n  A \u2028B : e\n",
+  ],
+  [
+    "a run beside U+2029 in a period of a timeline",
+    "timeline\nA  \u2029B : e\n",
+    "timeline\n  A \u2029B : e\n",
+  ],
+  [
+    "a run beside U+2028 in an event of a timeline",
+    "timeline\nA : e  \u2028f\n",
+    "timeline\n  A : e \u2028f\n",
+  ],
+  [
+    "a run beside U+2029 in an event of a timeline",
+    "timeline\nA : e  \u2029f\n",
+    "timeline\n  A : e \u2029f\n",
+  ],
+  [
+    "U+2028 at the end of the last event of a line after one space of a run",
     "timeline\n2020 : e  \u2028  \n",
-    "timeline\n  2020 : e  \u2028\n",
+    "timeline\n  2020 : e \u2028\n",
   ],
   [
     "U+2028 and a space between the title keyword and a hash",
@@ -9204,6 +9234,16 @@ const timelineLineSeparatorExamples: readonly (readonly [
     "timeline: an event that a comment after U+2028 joins to an empty line and a directive line, with an event after it",
     "timeline\n2004 : Google \u2028 %% c\n\n%%{y}%%\n   : Apple\n",
     "timeline\n  2004 : Google \u2028 %% c\n\n%%{y}%%\n   : Apple\n",
+  ],
+  [
+    "a run beside U+2028 in a period of a timeline, on a line that is kept up to its colon",
+    "timeline\nA  \u2028B\t: e\n",
+    "timeline\n  A  \u2028B\t: e\n",
+  ],
+  [
+    "the columns of the colons of a timeline, with a later line indented with a no-break space",
+    "timeline\na : x    : y\n\u00a0: zz   : w\n",
+    "timeline\n  a : x    : y\n    : zz   : w\n",
   ],
 ]
 
@@ -15197,6 +15237,25 @@ describe("a line separator on a text line with a semicolon that is not printed",
     ],
   ])("%s", async (_name, input, output) => {
     await expectKept(input, output)
+  })
+})
+
+describe("a column of colons of a timeline", () => {
+  it.each([
+    [
+      "timeline: a line with a comment after U+2028 shares the column of its colon",
+      "timeline\nd       : z\nbb      : y\u2028%% c\nx\n",
+      "timeline\n  d       : z\n  bb      : y\u2028%% c\nx\n",
+      {},
+    ],
+    [
+      "timeline: a column of colons is kept where lines end with CR",
+      "timeline\na   : x\nccc : y\n",
+      "timeline\r  a   : x\r  ccc : y\r",
+      { endOfLine: "cr" },
+    ],
+  ] as const)("%s", async (_name, input, output, options) => {
+    await expectKept(input, output, options)
   })
 })
 
@@ -58477,6 +58536,11 @@ describe("the run before a cut directive", () => {
       `timeline\n  2020 : e ${cut} : f\n`,
     ],
     [
+      "a run before a cut directive on a line of a timeline with a lined-up colon",
+      `timeline\nA : ee    ${cut}  : f\nB : eeee  ${cut}  : g\n`,
+      `timeline\n  A : ee ${cut}  : f\n  B : eeee ${cut}  : g\n`,
+    ],
+    [
       "a run before a cut directive before the ignored ; of a message of a sequence diagram",
       `sequenceDiagram\nA->>B: T  ${cut};\n`,
       `sequenceDiagram\n  A ->> B: T ${cut}\n`,
@@ -58675,6 +58739,16 @@ describe("the run before a cut directive", () => {
       "a run before a cut directive in the name of a section of a journey",
       `journey\nsection T  ${cut}\na: 1: me\n`,
       `journey\n  section T  ${cut}\n    a: 1: me\n`,
+    ],
+    [
+      "a run before a cut directive in an event of a timeline with a tag",
+      `timeline\nA : e<br>  ${cut} : f\n`,
+      `timeline\n  A : e<br>  ${cut} : f\n`,
+    ],
+    [
+      "a run before a cut directive in an event of a timeline with white-space declared",
+      `${preformatted}timeline\nA : e  ${cut} : f\n`,
+      `${preformatted}timeline\n  A : e  ${cut} : f\n`,
     ],
   ])("keeps the run of %s", async (_name, input, output) => {
     await expectKept(input, output)
