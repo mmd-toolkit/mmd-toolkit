@@ -1614,8 +1614,7 @@ Prettier も、文の後に書かれたコメントを、空白 1 つを置い�
 を参照）。
 `title` の前では残します（詳しくは [Frame components](#frame-components)
 を参照）。
-`gwt 01` の行や節キーワードの行を終えるディレクティブの後では、
-上で述べたとおり、節か項目がそれぞれの行に立ちます。
+`gwt` 文の節と項目は、上で述べたとおり、それぞれの行に立ちます。
 YAML のブロックは、その行を終えます。
 
 [fixture: eventmodeling/hidden-forms/native-directive-line-break-joined]

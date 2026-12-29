@@ -1525,9 +1525,9 @@ eventmodeling/hidden-forms/gwt-form-after-opening-split]
 A line break after a `%%{{x}}%%` inside a statement is one space, as after any
 directive (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
-before a `title` it stays (see [Frame components](#frame-components)), and after
-one that ends the line of `gwt 01` or of a clause keyword the clause or item
-takes a line of its own, as said above. A YAML block ends its line.
+before a `title` it stays (see [Frame components](#frame-components)), and a
+clause or an item of a `gwt` statement takes a line of its own, as said above. A
+YAML block ends its line.
 
 [fixture: eventmodeling/hidden-forms/native-directive-line-break-joined]
 [fixture:
