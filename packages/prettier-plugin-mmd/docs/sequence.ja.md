@@ -2920,15 +2920,18 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   行の文は整形します。
   ダイアグラムコメントの中の `;` はコメントの一部で、
   コメントを書かれたまま残し、行のほかの部分は整形します。
-  文字の後の改行に続く次の行の `;` も残します。
-  `participant Z@{ "style": "x:#y" };`、U+2028、改行、`;`、続く文は、
-  対象にする版の一部が受理し、その版は、
-  続く文があって 2 つ目の `;` がない同じテキストを拒否します（詳しくは
-  [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-  を参照）。
+  文字が行の終わりにあり、その後が空白だけの所では、
+  文字がなくても行の規則は同じ行を読みます。
+  そこでは文字を隣の `;` と一緒に外し（次の行の `;` も外します）、
+  文を別々の行に置きます。
+  `participant Z@{ "style": "x:#y" };A->>B: hi;` と U+2028 は、
+  `participant Z@{ "style": "x:#y" }` と `A ->> B: hi` の 2 行になります。
 
   [test: a `;` after an ignored `;` and U+2029, which the line rule reads as the end of its line]
-  [test: a `;` on the next line after an ignored `;` and U+2028, which the line rule reads as the end of its line]
+  [test: U+2028 at the end of a line after an ignored `;`]
+  [test: spaces and U+2029 at the end of a line after an ignored `;`, before an empty line]
+  [test: U+2028 at the end of the text after an ignored `;`]
+  [test: a `;` on the line after an ignored `;` and U+2028]
   [test: statements after an ignored `;`, with a U+2029 later on the line]
 
 - 印字処理が残す U+2028 か U+2029 の後の `;`。

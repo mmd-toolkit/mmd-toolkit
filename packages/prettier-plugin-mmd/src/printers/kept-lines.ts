@@ -5916,10 +5916,6 @@ function readSegments(
   }
 
   for (let offset = start; offset < end; offset++) {
-    // An edit in a removed range or at an omitted character is passed over with
-    // it.
-    while (nextEdit < edits.length && edits[nextEdit].range[0] < offset)
-      nextEdit++
     const edit = edits[nextEdit]
     if (edit !== undefined && edit.range[0] === offset) {
       if (edit.replacement === "\n") endSegment()
@@ -5940,6 +5936,9 @@ function readSegments(
     }
     const gone = removed[nextRemoved]
     if (gone !== undefined && gone[0] <= offset) {
+      // An edit inside a removed range is passed over with it.
+      while (nextEdit < edits.length && edits[nextEdit].range[0] < gone[1])
+        nextEdit++
       offset = gone[1] - 1
       continue
     }

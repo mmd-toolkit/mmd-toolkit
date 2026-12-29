@@ -49,7 +49,6 @@ export function findSequenceKeptLines(source: Source): KeptLines {
       isFollowedByDirectiveAndSemicolon(source, statement.range[1]),
     )
     .map((statement) => lineStartOf(source, statement.range[1]))
-  const endedLines = findLinesEndedBySemicolon(source)
   const verbatimLines = new Set([
     ...findSimpleStatements(root.body.body)
       .filter((statement) => readsItsColonWhitespace(source, statement))
@@ -58,6 +57,14 @@ export function findSequenceKeptLines(source: Source): KeptLines {
       holdsLineSeparator(source.text.slice(line, lineEndOf(source, line))),
     ),
   ])
+  const endedLines = findLinesEndedBySemicolon(
+    source,
+    new Set(
+      [...source.ignoredSemicolons]
+        .map((semicolon) => lineStartOf(source, semicolon))
+        .filter((line) => !verbatimLines.has(line)),
+    ),
+  )
   const extendedEnds = new Map<number, number>()
   const linesOfExtendedEnds = new Set<number>()
   for (const statement of statementsOfUnits) {

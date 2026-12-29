@@ -1497,11 +1497,6 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     'sequenceDiagram\n  participant Z@{ "style": "x:#y" };\u2029;\n  A ->> B: y\n',
   ],
   [
-    "a `;` on the next line after an ignored `;` and U+2028, which the line rule reads as the end of its line",
-    'sequenceDiagram\nparticipant   Z@{ "style": "x:#y" };\u2028\n;\nA  ->>  B: y\n',
-    'sequenceDiagram\n  participant Z@{ "style": "x:#y" };\u2028\n;\n  A ->> B: y\n',
-  ],
-  [
     "U+2028 that the line rule needs where it ignores no `;`",
     "sequenceDiagram\n  participant style;\u2028participant C as x:#a;%%{a b ;participant D\n",
     "sequenceDiagram\n  participant style;\u2028participant C as x:#a;%%{a b ;participant D\n",
@@ -12222,6 +12217,39 @@ describe("a state diagram with a semicolon that a line keeps", () => {
 
 describe("a sequence diagram with a line separator", () => {
   it.each(sequenceExamples)("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+/**
+ * The line rule reads the same line without a U+2028 or U+2029 that only
+ * whitespace follows, so the character and the `;` beside it are left out, and
+ * the statements stand on lines of their own (docs/sequence.md, Line
+ * separators).
+ */
+describe("a sequence line that ends with a line separator after an ignored `;`", () => {
+  it.each([
+    [
+      "U+2028 at the end of a line after an ignored `;`",
+      'sequenceDiagram\nparticipant Z@{ "style": "x:#y" };participant   D;\u2028\nparticipant E\n',
+      'sequenceDiagram\n  participant Z@{ "style": "x:#y" }\n  participant D\n  participant E\n',
+    ],
+    [
+      "spaces and U+2029 at the end of a line after an ignored `;`, before an empty line",
+      'sequenceDiagram\nparticipant Z@{ "style": "x:#y" };A->>B: hi; \u2029 \n\nB->>A: x\n',
+      'sequenceDiagram\n  participant Z@{ "style": "x:#y" }\n  A ->> B: hi\n\n  B ->> A: x\n',
+    ],
+    [
+      "U+2028 at the end of the text after an ignored `;`",
+      'sequenceDiagram\nparticipant Z@{ "style": "x:#y" };participant   D;\u2028',
+      'sequenceDiagram\n  participant Z@{ "style": "x:#y" }\n  participant D\n',
+    ],
+    [
+      "a `;` on the line after an ignored `;` and U+2028",
+      'sequenceDiagram\nparticipant   Z@{ "style": "x:#y" };\u2028\n;\nA  ->>  B: y\n',
+      'sequenceDiagram\n  participant Z@{ "style": "x:#y" }\n  A ->> B: y\n',
+    ],
+  ])("leaves out %s", async (_name, input, output) => {
     await expectKept(input, output)
   })
 })

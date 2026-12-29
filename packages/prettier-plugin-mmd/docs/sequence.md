@@ -2858,16 +2858,19 @@ characters as escapes too (see
   it, where a space in its place would change which `;` the rule ignores. The
   statements of the line are formatted. A `;` inside a diagram comment is part
   of the comment, which is kept as written, and the rest of the line is
-  formatted. A `;` on the next line, after the line break that follows the
-  character, stays too: `participant Z@{ "style": "x:#y" };`, U+2028, a line
-  break, and `;`, followed by a statement, is accepted by some of the versions
-  that count, which reject the same text without the second `;` (see
-  [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+  formatted. Where the character stands at the end of the line, with only
+  whitespace after it, the line rule reads the same line without it, so it is
+  left out with the `;` beside it, also one on the next line, and the statements
+  stand on lines of their own: `participant Z@{ "style": "x:#y" };A->>B: hi;`
+  and U+2028 are printed as the lines `participant Z@{ "style": "x:#y" }` and
+  `A ->> B: hi`.
 
   [test: a `;` after an ignored `;` and U+2029, which the line rule reads as the
-  end of its line] [test: a `;` on the next line after an ignored `;` and
-  U+2028, which the line rule reads as the end of its line] [test: statements
-  after an ignored `;`, with a U+2029 later on the line]
+  end of its line] [test: U+2028 at the end of a line after an ignored `;`]
+  [test: spaces and U+2029 at the end of a line after an ignored `;`, before an
+  empty line] [test: U+2028 at the end of the text after an ignored `;`] [test:
+  a `;` on the line after an ignored `;` and U+2028] [test: statements after an
+  ignored `;`, with a U+2029 later on the line]
 
 - A `;` after a U+2028 or U+2029 that the printer keeps, such as the one at the
   end of the text of a `box`, a title, or a subgraph name. mermaid.js removes a
