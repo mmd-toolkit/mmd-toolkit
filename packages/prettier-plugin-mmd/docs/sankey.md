@@ -656,6 +656,16 @@ without a line feed] [test: U+2028 at the end of the text without a line feed]
 without a line feed] [test: a tab at the end of the text without a line feed]
 [test: U+00A0 on a line of its own at the end of the text]
 
-A comment line at the end of the text keeps its characters, a U+00A0 included.
+A comment line is printed without the whitespace at its end. A U+00A0 or a
+U+3000 there is not visible and is printed as a space would be
+([Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)),
+and a space is left out at the end of a line. A `%%` with only such a character
+after it keeps the character: `%%` with nothing after it is no comment, and
+mermaid.js rejects the diagram. A comment that is `%%` alone once its directives
+are removed, such as `%%%%{x}%%`, keeps its end for the same reason (see
+[A line of `%%` alone](./compatibility.md#a-line-of--alone)).
 
-[test: U+00A0 at the end of the last comment line of the text]
+[test: U+00A0 at the end of the last comment line of the text] [test: U+3000 at
+the end of a comment line before a record] [test: U+00A0 at the end of a comment
+line before the header] [test: a comment line of `%%` and U+00A0] [fixture:
+comments/percent-line-directive-spaces-kept]
