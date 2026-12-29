@@ -71,6 +71,7 @@ function statementBlockRules(source: Source): BlockRules<SankeyLinkStatement> {
   return {
     kept: findSankeyKeptLines(source),
     printedEnd: findSankeyPrintedEnd,
+    lineEndStatementOf: (statement) => statement,
     holdsStatements: () => false,
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,

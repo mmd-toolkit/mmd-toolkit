@@ -556,27 +556,24 @@ radar-beta
 
 ### Named entries
 
-作者が書いたコロンの有無を残します。
-`A: 1` はコロンの前を詰め、後を空白 1 つにします。
-`A 1` は間を空白 1 つにし、列揃えはしません。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)の「キーのコロン」の行が、
-`A: 1` の空白とタブの形を与えます。
-Prettier は JavaScript の `x = {A :1};` を `x = { A: 1 };` と印字します。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)の「並んで続く値」の行が、
-`A 1` の名前と値の間の空白とタブに空白 1 つを与えます。
-Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
-と印字するためです。
-`North 4` と `North: 4` は、対象にする版で同じ Db と図になり、
-整形はコロンを足しも除きもしません（詳しくは
+名前付きの項目は、`A 1` と書かれていても `A: 1` と印字します。
+コロンの前には通常の空白を置かず、後ろに 1 つ置きます。
+固定版の mermaid.js の文書の例は、そうした項目をコロン付きで 3 回書き、
+コロンなしでは書かないので、
+[規則 3](./printed-form.ja.md#3-綴り) はコロンのある形を与えます。
+コロンの横の空白は「キーのコロン」の行が与えます。
+この行は[規則 1](./printed-form.ja.md#1-記号の横の空白)にあります。
+Prettier が JavaScript の `x = {A :1};` を、
+`x = { A: 1 };` と印字するのと同じです。
+`North 4` と `North: 4` は、
+対象にする版で同じ Db と図になります（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-軸名 `accTitle` と `accDescr` へのコロン追加は安全ではありません。
-共通の複合トークンが優先してしまううえ、
-対象にする版の mermaid.js のすべてが `curve c{ accTitle: 1, accDescr 2 }`
-を拒否するためです。
-詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照してください。
+`accTitle` と `accDescr` という名前の軸の項目は書かれたままにし、
+コロンが書かれていないときは間を空白 1 つにして、列揃えはしません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の「値が並ぶ」の行によります。
+コロンがあると mermaid.js は名前をアクセシビリティの行の始まりと読み、
+対象にする版はどれも `curve c{ accTitle: 1, accDescr 2 }` を拒否します。
 
 [fixture: radar/named-entries/named-colon-gap]
 
@@ -585,6 +582,7 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 [fixture: radar/named-entries/mixed-colon-spelling]
 
 [fixture: radar/named-entries/accessibility-identifiers]
+[fixture: radar/named-entries/colon-added-before-directive]
 
 入力（エスケープ表記）:
 `"radar-beta\naxis North,South\ncurve trial{North 4,South:5}\n"`
@@ -595,7 +593,7 @@ Prettier が CSS の `margin: 1px    2px;` を `margin: 1px 2px;`
 ```mmd
 radar-beta
   axis North, South
-  curve trial { North 4, South: 5 }
+  curve trial { North: 4, South: 5 }
 ```
 
 ### Numbers
@@ -2971,7 +2969,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。

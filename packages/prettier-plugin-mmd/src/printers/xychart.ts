@@ -91,6 +91,7 @@ function statementBlockRules(
   return {
     kept: findXychartKeptLines(source),
     printedEnd: findXychartPrintedEnd,
+    lineEndStatementOf: (statement) => statement,
     holdsStatements: () => false,
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,

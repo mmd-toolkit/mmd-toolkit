@@ -2445,7 +2445,9 @@ A `;` at the end of a statement is kept too when a directive follows it on the
 same line: without the `;`, the whitespace before the directive would be read as
 part of the statement. Not so the `;` after a `style` or `classDef` statement
 that is the only `;` of its line: mermaid.js reads the line without it, so it is
-dropped, and the directive stays, touching the style where it touched the `;`.
+dropped, and the directive stays, with one space before it where it ends the
+line (see
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)).
 Nor is a `;` kept after an empty description block that moves to a line of its
 own (see [Subgraph header](#subgraph-header)).
 
@@ -4898,25 +4900,26 @@ lines, as a statement with such a comment line does (see
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
-and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line that holds both `accDescr` and the
-`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
-or if another `;`, with only whitespace and directives between them, stands
-before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
-`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
-same holds where directives stand among that whitespace and text stands on the
-line of the `{`. The block stays as written, though, after another `;` with only
-whitespace and directives between them. Where the block does not stay as written
-and no directive follows the `;`, one space stands before the `}` where
-whitespace stood on either side of the `;`. The formatter keeps other whitespace
-at the end of a line of text, such as a no-break space, as written where the
-block keeps its braces and something other than whitespace follows it before the
-`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
-it prints it as it prints spaces and tabs there. At the end of a line of text
-other than the last, a no-break space and a U+3000 change the accessible text,
-so they stay as written.
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where such a `;` stands on
+the line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line, or if another `;`, with only
+whitespace and directives between them, stands before it. Where only whitespace
+other than a U+2028 or a U+2029 follows such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed; the same holds where directives stand
+among that whitespace and text stands on the line of the `{`. The block stays as
+written, though, after another `;` with only whitespace and directives between
+them. Where the block does not stay as written and no directive follows the `;`,
+one space stands before the `}` where whitespace stood on either side of the
+`;`. The formatter keeps other whitespace at the end of a line of text, such as
+a no-break space, as written where the block keeps its braces and something
+other than whitespace follows it before the `}`. Elsewhere, and where the only
+line of text stands on the line of the `{`, it prints it as it prints spaces and
+tabs there. At the end of a line of text other than the last, a no-break space
+and a U+3000 change the accessible text, so they stay as written.
 
 [test: accessibility blocks: flowchart runs before an ignored semicolon that
 text follows] [test: accessibility blocks: flowchart runs before an ignored
@@ -6532,9 +6535,8 @@ directives/directive-star-interior-unclosed-kept] [test: U+2028 in a directive
 whose lines start with `*`] [test: moves a line of a directive with the U+2029
 before its closer]
 
-Nothing moves in the following four, which are printed as written:
+Nothing moves in the following three, which are printed as written:
 
-- the [error pseudo-diagram](./compatibility.md#the-error-pseudo-diagram)
 - the
   [lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
 - a diagram over the
@@ -6547,14 +6549,14 @@ mermaid.js takes such a directive out whole before it reads the body, so moving
 the lines inside it changes nothing that the body is kept for, and they move
 there too.
 
-[fixture: treemap/directives/directive-star-interior-in-kept-body-moved]
-[fixture: treeview/directives/directive-star-interior-in-kept-body-moved]
+[fixture: error/layout/directive-star-interior-moved] [fixture:
+treemap/directives/directive-star-interior-in-kept-body-moved] [fixture:
+treeview/directives/directive-star-interior-in-kept-body-moved]
 
 The same characters in the frontmatter are no directive and stay too, and a
 directive that stays is not taken for one that moves where both read the same.
 
-[fixture: error/as-written/directive-star-interior-kept] [fixture:
-packet/retained-prefix/prefix-directive-star-interior-kept] [fixture:
+[fixture: packet/retained-prefix/prefix-directive-star-interior-kept] [fixture:
 eventmodeling/default-size-branches/size-over-limit-directive-star-interior-kept]
 [fixture: frontmatter-yaml/directive-star-interior-after-tag-kept] [fixture:
 frontmatter-yaml/directive-star-interior-in-title-kept] [fixture:
