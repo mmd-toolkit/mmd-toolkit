@@ -1547,35 +1547,102 @@ export function takesSpaceAtLineEnd(
   return !staysTouching(source, item, place ?? findPlaceAt(source, offset))
 }
 
-const spacedRunsBySource = new WeakMap<Source, Map<number, boolean>>()
+const runStartsBySource = new WeakMap<Source, Map<number, Range>>()
+
+const spacedRunsBySource = new WeakMap<Source, Map<string, boolean>>()
 
 /**
- * Whether one space stands before the closed directive at `offset`, which
- * touches another one: where the first directive of those that touch each
- * other takes one before it, or starts its line (docs/compatibility.md,
- * Directives that touch each other).
+ * Whether one space is added before the closed directive at `offset`, which
+ * touches another one: where the first directive of its run takes one before
+ * it, or starts its line (docs/compatibility.md, Directives that touch each
+ * other). A run is closed directives with nothing but spaces, tabs, and a
+ * left-out colon between them.
  */
 export function takesSpaceBetweenDirectives(
   source: Source,
   offset: number,
 ): boolean {
-  if (findClosedDirectiveRangeStartingAt(source, offset) === undefined)
-    return false
-  const previous = findPreviousTouchingDirective(source, offset)
-  if (previous === undefined) return false
+  return (
+    findClosedDirectiveRangeStartingAt(source, offset) !== undefined &&
+    findPreviousTouchingDirective(source, offset) !== undefined &&
+    isSpacedRun(source, offset, false)
+  )
+}
+
+/**
+ * Whether one space stands between the directives of the run that holds the one
+ * at `offset`. With `apart`, the printed text puts whitespace before the run.
+ */
+function isSpacedRun(source: Source, offset: number, apart: boolean): boolean {
+  const first = findRunStart(source, offset)
   let runs = spacedRunsBySource.get(source)
   if (runs === undefined) spacedRunsBySource.set(source, (runs = new Map()))
-  // Each directive of the run answers for the next one, so the run is walked
-  // once.
-  let spaced = runs.get(previous[0])
-  if (spaced === undefined) {
-    spaced =
-      findPreviousTouchingDirective(source, previous[0]) === undefined
-        ? spacesRunAt(source, previous)
-        : takesSpaceBetweenDirectives(source, previous[0])
-    runs.set(previous[0], spaced)
-  }
+  const key = `${first[0]} ${apart}`
+  let spaced = runs.get(key)
+  if (spaced === undefined)
+    runs.set(key, (spaced = spacesRunAt(source, first, apart)))
   return spaced
+}
+
+/**
+ * Whether one space is printed before the closed directive at `offset`, which a
+ * gap prints after a closed one: between those of a run as the run takes it,
+ * also where whitespace parts them, which the gap prints nothing for. With
+ * `keepsWritten`, such whitespace is one space whatever the run takes.
+ */
+function takesSpaceInRun(
+  source: Source,
+  offset: number,
+  apart: boolean,
+  keepsWritten: boolean,
+): boolean {
+  const previous = findPreviousDirectiveOfRun(source, offset)
+  return (
+    previous !== undefined &&
+    ((keepsWritten && previous[1] < offset) ||
+      isSpacedRun(source, offset, apart))
+  )
+}
+
+/** The first directive of the run that holds the closed one at `offset`. */
+function findRunStart(source: Source, offset: number): Range {
+  let starts = runStartsBySource.get(source)
+  if (starts === undefined) runStartsBySource.set(source, (starts = new Map()))
+  // Each directive of the run is passed once.
+  const passed: number[] = []
+  let directive: Range = [
+    offset,
+    findClosedDirectiveRangeStartingAt(source, offset)![1],
+  ]
+  let first = starts.get(offset)
+  while (first === undefined) {
+    passed.push(directive[0])
+    const previous = findPreviousDirectiveOfRun(source, directive[0])
+    if (previous === undefined) first = directive
+    else {
+      directive = previous
+      first = starts.get(previous[0])
+    }
+  }
+  for (const start of passed) starts.set(start, first)
+  return first
+}
+
+/**
+ * The closed directive before the one at `offset` in the same run: only spaces,
+ * tabs, and a header colon that is left out stand between them.
+ */
+function findPreviousDirectiveOfRun(
+  source: Source,
+  offset: number,
+): Range | undefined {
+  let end = offset
+  while (
+    isSpaceOrTab(source.text[end - 1] ?? "") ||
+    isLeftOutColon(source, end - 1)
+  )
+    end--
+  return findClosedDirectiveRangeEndingAt(source, end)
 }
 
 /**
@@ -1598,26 +1665,6 @@ function startsClosedDirective(source: Source, offset: number): boolean {
   return (
     findClosedDirectiveRangeStartingAt(source, offset) !== undefined &&
     findHiddenFormStartingAt(source, offset) === undefined
-  )
-}
-
-/**
- * Whether one space is printed before the closed directive at `offset`, which
- * whitespace parts from `previous` in a gap that prints nothing for that
- * whitespace, or which touches `previous` where the printer puts whitespace
- * before `previous` that the source does not have there: `movedBefore`.
- */
-function joinsSpacedDirectives(
-  source: Source,
-  previous: Range | undefined,
-  offset: number,
-  movedBefore: boolean,
-): boolean {
-  return (
-    previous !== undefined &&
-    (previous[1] < offset || movedBefore) &&
-    [...source.text.slice(previous[1], offset)].every(isSpaceOrTab) &&
-    spacesRunAt(source, previous, movedBefore)
   )
 }
 
@@ -1656,13 +1703,12 @@ function findKeywordBefore(source: Source, offset: number): string {
 }
 
 /**
- * `takesSpaceBetweenDirectives` for the run of directives that touch each other
- * whose first one is `first`. A run that ends its line takes the space where
- * its first directive takes one before it, and a run inside a line only where
- * it stands apart from what precedes it, in the source or, with `apart`, in
- * the printed text.
+ * `isSpacedRun` for the run whose first directive is `first`. A run that ends
+ * its line takes the space where its first directive takes one before it, and a
+ * run inside a line only where it stands apart from what precedes it, in the
+ * source or, with `apart`, in the printed text.
  */
-function spacesRunAt(source: Source, first: Range, apart = false): boolean {
+function spacesRunAt(source: Source, first: Range, apart: boolean): boolean {
   const [offset, end] = first
   const { body } = source.root
   // mermaid.js ends a line at a U+2028 or a U+2029 too.
@@ -1672,12 +1718,17 @@ function spacesRunAt(source: Source, first: Range, apart = false): boolean {
     source.text.lastIndexOf("\u2029", offset) + 1,
   )
   let last = end
-  for (
-    let next = findClosedDirectiveRangeStartingAt(source, last);
-    next !== undefined;
-    next = findClosedDirectiveRangeStartingAt(source, last)
-  )
-    last = next[1]
+  for (;;) {
+    let next = last
+    while (
+      isSpaceOrTab(source.text[next] ?? "") ||
+      isLeftOutColon(source, next)
+    )
+      next++
+    const directive = findClosedDirectiveRangeStartingAt(source, next)
+    if (directive === undefined) break
+    last = directive[1]
+  }
   const preceding = findStatementBefore(body, offset)
   // The gap in a title or an accessibility line is part of its text. Directives
   // after a U+2028 or a U+2029 are printed on the line of the text, and on a
@@ -1752,9 +1803,14 @@ function spacesRunAt(source: Source, first: Range, apart = false): boolean {
   // Any other `;` is dropped or ends the printed line.
   const endsLine =
     source.text[semicolon] === ";" || isFollowedByDirectivesOnly(source, last)
-  // After a `%%` in the heading of an agentflow diagram, a `;` that is dropped
-  // can leave the space to the second format alone.
-  if (body.type === "AgentflowDiagram" && before.includes("%% ")) return false
+  // After a `%%` on the line that opens a flow of an agentflow diagram, a `;`
+  // that is dropped can leave the space to the second format alone.
+  if (
+    body.type === "AgentflowDiagram" &&
+    before.includes("%% ") &&
+    opensFlow(source, offset)
+  )
+    return false
   // Inside a `click` statement of a flowchart or of an agentflow diagram,
   // mermaid.js reads exactly one whitespace character between two units.
   if (
@@ -1769,7 +1825,8 @@ function spacesRunAt(source: Source, first: Range, apart = false): boolean {
   // the ones below it, which `findPlaceAt` follows.
   const ended =
     before === "" ? undefined : findPlaceAt(source, offset).statement
-  if (ended !== undefined && takesNoFurtherSpace(source, ended)) return false
+  if (ended !== undefined && takesNoFurtherSpace(source, ended, offset))
+    return false
   if (before === "") {
     // A line after an erased `click` stands at the first column, where a space
     // that the removed directives leave would be a line that mermaid.js
@@ -1811,21 +1868,42 @@ function spacesRunAt(source: Source, first: Range, apart = false): boolean {
     (preceding?.range[1] === offset &&
       findStatementBefore(body, after + 1)?.range[0] === after) ||
     (preceding?.type === "ClassNameStatement" && offset < preceding.range[1]) ||
+    // A comment that follows the run stays on the line of the header, and there
+    // the first directive keeps touching the header.
     (isDiagramKeywordEnd(source, offset) &&
-      !keepsHeaderTouching(source, offset))
+      !keepsHeaderTouching(source, offset) &&
+      !isFollowedByComment(source, skipLeftOutColon(source, last)))
   )
+}
+
+/** Whether `offset` is on the line that opens a flow of an agentflow diagram. */
+function opensFlow(source: Source, offset: number): boolean {
+  const { statement, opensBlock } = findPlaceAt(source, offset)
+  return opensBlock && statement?.type === "AgentflowFlowStatement"
+}
+
+/** Where a header colon that is left out at `offset`, or after blanks, ends. */
+function skipLeftOutColon(source: Source, offset: number): number {
+  let at = offset
+  while (isSpaceOrTab(source.text[at] ?? "")) at++
+  return isLeftOutColon(source, at) ? at + 1 : offset
 }
 
 /**
  * Whether one more space before a directive on the line of the statement
  * changes what mermaid.js draws: after the name of a section or of a kanban
  * column, which is then drawn apart from the same name without it, after a
- * mindmap text without a shape, which a text that wraps draws, after a value
+ * mindmap text without a shape, which a text that wraps draws, after a mindmap
+ * class that the CSS of the diagram can read, after a value or a task name
  * whose end a declared `white-space` shows, and after a timeline period
  * `section` or `title`, which is then read as that statement
  * (docs/compatibility.md, Directives that touch each other).
  */
-function takesNoFurtherSpace(source: Source, statement: Node): boolean {
+function takesNoFurtherSpace(
+  source: Source,
+  statement: Node,
+  offset: number,
+): boolean {
   switch (statement.type) {
     case "GanttSectionStatement":
     case "JourneySectionStatement":
@@ -1835,6 +1913,19 @@ function takesNoFurtherSpace(source: Source, statement: Node): boolean {
       return statement.shape === null && statement.data.length === 0
     case "MindmapNode":
       return statement.shape === null
+    case "MindmapClassStatement":
+      return holdsReadableClassText(source, statement)
+    // The name ends at the colon: the data after it is read without the
+    // whitespace at the ends of each part.
+    case "GanttTaskStatement":
+    case "JourneyTaskStatement": {
+      const colon = findStructuralToken(source, statement.description.range[1])
+      return (
+        colon !== undefined &&
+        offset < colon.range[0] &&
+        isReachedByWhiteSpace(source, ...statement.description.range)
+      )
+    }
     case "GanttAxisFormatStatement":
       return isReachedByWhiteSpace(source, ...statement.value.range)
     case "StateAliasDefinitionStatement":
@@ -3092,8 +3183,13 @@ export function printAbsentItems(
   const doc: Doc[] = []
   const spacesEach = rule === "space"
   let spaced = false
-  /** The closed directive printed last. */
-  let previousDirective: Range | undefined
+  // A `;` that the line rule ignores stays, and so do the spaces written before
+  // it (see `spacesRunAt`).
+  const keepsWrittenSpaces = items.some(
+    (item) => item.isSemicolon && source.ignoredSemicolons.has(item.range[0]),
+  )
+  /** Whether the directive printed last is closed. */
+  let followsClosed = false
   /** Whether a space is printed before it that the source does not have. */
   let movedBefore = false
   let printedDirective = false
@@ -3124,13 +3220,14 @@ export function printAbsentItems(
       (rule !== "single" || isBeforeTimelineColon(source, end)) &&
       !item.isSemicolon &&
       !item.isUnclosed &&
-      (takesSpaceBetweenDirectives(source, item.range[0]) ||
-        joinsSpacedDirectives(
-          source,
-          previousDirective,
-          item.range[0],
-          movedBefore,
-        ))
+      (followsClosed
+        ? takesSpaceInRun(
+            source,
+            item.range[0],
+            movedBefore,
+            keepsWrittenSpaces,
+          )
+        : takesSpaceBetweenDirectives(source, item.range[0]))
     ) {
       doc.push(" ")
       // The directives after it stand apart from what precedes the run too.
@@ -3138,9 +3235,7 @@ export function printAbsentItems(
     }
     if (!item.isSemicolon) {
       printedDirective = true
-      previousDirective = item.isUnclosed
-        ? undefined
-        : [item.range[0], item.range[1]]
+      followsClosed = item.isUnclosed !== true
       movedBefore = moved
       followsUnclosed = item.isUnclosed === true
     }

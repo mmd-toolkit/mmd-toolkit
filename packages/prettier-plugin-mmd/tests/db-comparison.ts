@@ -43,7 +43,7 @@ import {
 } from "./mindmap-text-margins.ts"
 import {
   spacedDirectiveDbForFormattingComparison,
-  spacedDirectiveDiagramTypes,
+  spacedValuePaths,
 } from "./spaced-directive-margins.ts"
 import {
   stateDbForFormattingComparison,
@@ -248,10 +248,16 @@ function restoreByDiagramType(
       "compatibility.md#directives-at-the-end-of-a-line",
       lineEndDirectiveDbForFormattingComparison(before, compared, beforeSource),
     )
-  if (spacedDirectiveDiagramTypes.has(type))
+  const spacedPaths = spacedValuePaths.get(type)
+  if (spacedPaths !== undefined)
     restored(
       "compatibility.md#directives-that-touch-each-other",
-      spacedDirectiveDbForFormattingComparison(before, compared, beforeSource),
+      spacedDirectiveDbForFormattingComparison(
+        spacedPaths,
+        before,
+        compared,
+        beforeSource,
+      ),
     )
   restored(
     "compatibility.md#description-blocks-inside-a-subgraph-or-a-flow",

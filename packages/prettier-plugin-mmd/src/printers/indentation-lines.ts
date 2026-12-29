@@ -175,9 +175,14 @@ export function placeLeadingDirectives(
   const written = gaps.reduce((sum, gap) => sum + gap, 0)
   return {
     indentation: character.repeat(column - written),
+    // One whitespace character between two directives is a space, also with
+    // `useTabs`, as between two comments. The space that is added is such a one,
+    // which a second format reads as written.
     head: leading.directives.map((range, index) => [
       printAsWritten(source, range[0], range[1]),
-      character.repeat(gaps[index]),
+      index < gaps.length - 1 && gaps[index] === 1
+        ? " "
+        : character.repeat(gaps[index]),
     ]),
     column: character.repeat(column),
   }
