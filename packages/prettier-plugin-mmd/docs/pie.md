@@ -331,13 +331,14 @@ reads it as a comment. A title that such a line follows is printed as written,
 up to that `%%`, since the title on a line of its own, the comment region, and
 the `%%` line after it draw a different title there (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A blank line, a directive line, or the end of the text after the region moves
-the title and the region onto lines of their own, as for any title; a comment
-line with text after it, or a line of whitespace only, keeps the title and what
-follows as written; and a title that no U+2028 or U+2029 ends is printed as
-usual, each as before.
+A blank line, a line of whitespace only, a directive line, or the end of the
+text after the region moves the title and the region onto lines of their own
+(see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
+a comment line with text after it keeps the title and what follows as written,
+and a title that no U+2028 or U+2029 ends is printed as usual.
 
-[test: pie/title/title-text-ls-comment-then-whitespace-line-kept] [test:
+[test: pie/title/title-text-ls-comment-then-whitespace-line-moved] [test:
 pie/title/title-text-ls-comment-at-end-moved] [test:
 pie/title/title-ignored-semicolon-ls-comment-then-percent-line-kept] [test:
 pie/title/title-two-ignored-semicolons-ls-comment-then-percent-line-kept] [test:

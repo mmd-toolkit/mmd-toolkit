@@ -2184,37 +2184,30 @@ here.
 | `T %%{x}%%{w}%% c`        | `T %%{x}%% %% c`    | as written                    | as written         | as written            |
 
 A U+2028 or a U+2029 before the last directive, or between it and a comment,
-ends the line for what follows the title where a comment follows it: the line
-after the title is not indented, as the comment takes it in
-(`title T\u2028%%{x}%%%% c` and the line `R` under it, which is no node, are
-printed as they are, `R` at column one). Where nothing, an empty line, or a
-comment line follows the title and the text ends, the directive and the comment
-that follow a U+2028 or a U+2029 before the directive are printed on a line of
-their own, and the whitespace around that U+2028 or U+2029 is left out (a U+0085
-before it is no whitespace and stays at the end of the title line;
+ends the line for what follows the title where a comment follows it. Where the
+line right after the comment lines holds text, as a node does, the line after
+the title is not indented, as the comment takes it in, and the title stays as
+written (`title T\u2028%%{x}%%%% c` and the line `R` under it, which is no node,
+are printed as they are, `R` at column one). Where that line holds none — an
+empty line, a line of spaces, a line of a directive, or the end of the text —
+the title ends before the character, the whitespace beside it is left out, and
+what follows it is printed on lines of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)):
 `title T\u2028%%{x}%%%% c` is printed `title T` and `%%{x}%%%% c` on the next
-line); a second U+2028 or U+2029 between the directive and the comment puts the
-comment on a line of its own after the directive (`title T`, a U+2028,
-`%%{x}%%`, a U+2029, and `%% c` are printed `title T`, `%%{x}%%`, and `%% c` on
-three lines), while a U+2028 or a U+2029 between the directive and the comment
-alone, with none before the directive, stays with them as written, and, with
-nothing after the line, the whitespace after it is printed as the paragraph on
-that run says. A U+0085 after the first U+2028 or U+2029, outside the directives
-and up to the comment, keeps the line as written but for the one space that a
-comment touching the directive gets (with nothing after the line, the run
-between the directive and the comment is printed as that paragraph says). For a
-title line with a directive and a comment after it, with a statement directly
-after the title or after a comment line, with a line of spaces after it (with
-nothing after the line of spaces, or then a statement), with a line of a
-directive with nothing after it, or with a line of a directive after a space
-(with nothing after it, or then a statement), the title stays as written, the
-whitespace between the directive and the comment included. Where an empty line,
-or a line of a directive that stands alone at the first column, lies between the
-next statement and a title, an `accTitle:` line, or an `accDescr:` line that
-holds a U+2028 or a U+2029 with a directive and a comment, the whitespace around
-the separators and between the directive and the comment is printed in forms
-that depend on each character beside each separator, and an `accDescr:` line
-differs from the other two.
+line, and `title T %%{x}%%\u2028%% c` as `title T %%{x}%%` and `%% c`. A second
+U+2028 or U+2029 between the directive and the comment puts the comment on a
+line of its own after the directive (`title T`, a U+2028, `%%{x}%%`, a U+2029,
+and `%% c` are printed `title T`, `%%{x}%%`, and `%% c` on three lines). A
+U+0085 before the character is no whitespace and stays at the end of the title
+line. A U+0085 after the first U+2028 or U+2029, outside the directives and up
+to the comment, is a character of the text, so the U+2028 or U+2029 stands
+inside the text, where a whitespace character that is no space or tab stays (see
+[A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)),
+and the line is printed as written but for the one space that a comment touching
+the directive gets (with nothing after the line, the run between the directive
+and the comment is printed as that paragraph says). A line of two directives
+with whitespace between them at the end of the text keeps the title as written,
+since a treeView rejects it on a line of its own.
 
 Where the last directive holds a line break or a `;` (`%%{init: {`, a line
 break, and `}}%%`, or `%%{init: {a;b}}%%`), the table gives the forms with
@@ -2259,14 +2252,12 @@ Between the last directive and a comment, with no U+2028 or U+2029 before the
 directive and a statement right after the line, a run of spaces and tabs is
 printed as one space, and a run that holds another whitespace character stays as
 written, a tab in it included (`T`, `%%{x}%%`, a tab, a no-break space, and
-`%% c` are not changed). Where the text ends right after the line, what stands
-after the first U+2028 or U+2029 of such a run changes: whitespace characters
-only (spaces, tabs, a no-break space, U+3000, and the like) are printed as one
-space (`title T %%{x}%%`, a U+2028, two spaces, and `%% c` are printed with one
-space after the U+2028), a second U+2028 or U+2029 after them puts the comment
-on a line of its own after the first one, and a U+0085 after the first one keeps
-the run as written. The forms with an empty line, a comment line, a line of
-spaces, or a line of a directive after the line are not given.
+`%% c` are not changed). Where no line that holds text follows, the first U+2028
+or U+2029 of such a run that no U+0085 follows ends the line: it is left out
+with the spaces and tabs before it and the whitespace after it, and the comment
+goes on a line of its own (`title T %%{x}%%`, a U+2028, two spaces, and `%% c`
+are printed `title T %%{x}%%` and `%% c`). Where a U+0085 follows the character,
+the run stays as written.
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as

@@ -77,10 +77,15 @@ import {
   semicolonTailEdits,
 } from "./text-runs.ts"
 import { singleTabTextSlots } from "./text-slots.ts"
-import { gapKeepsLineBreak } from "./kept-lines.ts"
+import {
+  findSeparatorBeforeLastComment,
+  findValueLineEnd,
+  gapKeepsLineBreak,
+} from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { isSeparatedComment, takesSpaceAtLineEnd } from "./gap.ts"
 import {
+  findClosedDirectiveRangeEndingAt,
   findDirectiveEndingAt,
   findStructuralToken,
   findTokenStartingAt,
@@ -252,13 +257,17 @@ export function commonValueTextEnd(
  * directive or a comment follows it on the line, is a gap of the line, which a
  * gap rule prints as one space, and no indentation of the next line, so the
  * run starts after the last of those items (docs/treemap.md and
- * docs/treeview.md, Title).
+ * docs/treeview.md, Title). A title or an accessibility line that ends before a
+ * U+2028 or U+2029 (see `findValueLineEnd`) has the run start there, as at a
+ * line break.
  */
 export function relocatedWhitespaceStart(
   source: Source,
   statement: Node,
   end: number,
 ): number {
+  const valueLineEnd = findValueLineEnd(source, statement.range[0])
+  if (valueLineEnd !== undefined && valueLineEnd < end) return valueLineEnd
   if (!statement.type.endsWith("TitleStatement")) return end
   let position = end
   let after = end
@@ -316,6 +325,30 @@ function titleValue(
 }
 
 /**
+ * The range without what follows a U+2028 or U+2029 that starts a comment line
+ * which joins nothing, the character included: the comment goes on a line of its
+ * own (docs/compatibility.md, A comment line after U+2028 or U+2029). The
+ * directives that then end the line are left out too, as the tree leaves them
+ * outside a value that a line break follows.
+ */
+export function rangeBeforeCommentLine(
+  source: Source,
+  [start, end]: Range,
+): [number, number] {
+  const separator = findSeparatorBeforeLastComment(source, start)
+  if (separator === undefined || separator >= end) return [start, end]
+  let cut = separator
+  for (;;) {
+    let position = cut
+    while (position > start && isSpaceOrTab(source.text[position - 1]))
+      position--
+    const directive = findClosedDirectiveRangeEndingAt(source, position)
+    if (directive === undefined || directive[0] <= start) return [start, cut]
+    cut = directive[0]
+  }
+}
+
+/**
  * Shared compact line forms never read the next physical line (docs/pie.md,
  * Accessibility lines; docs/gitgraph.md, Title and common values).
  */
@@ -324,7 +357,7 @@ export function layoutCommonLine(
   statement: CommonStatement,
   isTitle: boolean,
 ): AtomLayout {
-  const [start, end] = statement.range
+  const [start, end] = rangeBeforeCommentLine(source, statement.range)
   const keyword = expectToken(
     findStructuralToken(source, start),
     "the common keyword",
@@ -335,10 +368,20 @@ export function layoutCommonLine(
         findStructuralToken(source, keyword.range[1]),
         "the accessibility colon",
       )
-  const value =
+  const written =
     isTitle && statement.value !== null
       ? titleValue(source, delimiter.range[1], statement.value)
       : statement.value
+  const value =
+    written === null
+      ? null
+      : {
+          ...written,
+          range: [
+            Math.min(written.range[0], end),
+            Math.min(written.range[1], end),
+          ] as [number, number],
+        }
   const hasTrivia = value !== null && valueHoldsTrivia(source, value)
   const diagramType = source.root.diagramType
   const commentStart =
@@ -548,7 +591,11 @@ export function layoutCommonLine(
     ),
   }
   // Null values can still contain common directives outside their range.
-  const textEnd = statement.textAfter?.at(0)?.range[0] ?? end
+  let textEnd = statement.textAfter?.at(0)?.range[0] ?? end
+  // The blanks before a comment line that goes on a line of its own would end
+  // the line.
+  if (end < statement.range[1])
+    while (isSpaceOrTab(source.text.charAt(textEnd - 1))) textEnd--
   if (
     printedValue === null &&
     delimiter.range[1] < textEnd &&

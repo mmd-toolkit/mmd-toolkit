@@ -23751,23 +23751,24 @@ keeps a line that a comment line after U+2029 joins where the separator ends no
 diagram comment] [test: a mindmap keeps a line that a comment line after U+2028
 joins after a node text that holds %%]
 
-A line that a `;` of its text keeps together, as `title T;` or the text of a
-kanban section `S[x;]`, is printed as written with the comment line after a
-U+2028 or U+2029, whatever follows the comment line: a line of a statement, an
-empty line, or the end of the text. The comment line gets no line of its own
-there. On a line that no `;` keeps, it goes to a line of its own where an empty
-line follows it, or where only comment lines, directive lines, and lines of
-whitespace follow it to the end of the text, and stays as written where a
-statement follows it with no empty line between (see
-[Title](./treemap.md#title)). A header, a block opening, and a statement that
-goes on past the comment line keep the U+2028 or U+2029 also where an empty line
-follows it, as the head of a composite block does in `block:G`, U+2028, `%% c`,
-an empty line, `b`, and `end`. The formatter does not stop. An empty line here
-is a line of only spaces and tabs. A line of another character, such as U+00A0,
-is none. After a line that ends with a value that is written as text, such as
-the styles of a `style`, only a line with no character is an empty line:
-mermaid.js can read the characters of the next line, spaces and tabs too, as
-part of the value.
+A title, an `accTitle:` line, and an `accDescr:` line of an architecture,
+cynefin, gitGraph, info, packet, pie, radar, railroad, treemap, treeView, use
+case, or Wardley diagram end before a comment line that follows a U+2028 or a
+U+2029 on them where the line right after the comment lines holds no text: an
+empty line, a line of spaces, a line of directives, or the end of the text
+follows them. The character is left out with the spaces and tabs before it, the
+comment line goes on a line of its own, and what is left of the line is printed
+as any such line is, also where it or the comment holds a `;`. U+2028 and U+2029
+end a line where mermaid.js looks for comment lines, so the comment is a line of
+its own, as with a line break in the place of the character, and
+[section 4 of the printed-form document](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+prints such a character as that line break. A space in its place would put the
+comment after the text of the line, where some of the versions that count read
+the `%%` as a part of the text: mermaid.js 10.9.8 in the title of a pie chart,
+and mermaid.js 12 in the accessibility title of a use case diagram. A treeView
+and a treemap keep the line as written where the lines that end the text hold
+two directives with whitespace between them, which they reject on a line of
+their own.
 
 [test: treemap: a title with a `;` inside, U+2028, a directive, three spaces,
 and a comment] [test: treemap: a title with a `;` inside, a directive, U+2028,
@@ -23790,16 +23791,7 @@ comment at the end of the text] [test: info: a title that ends with a `;`,
 U+2028, a comment, and an empty line] [test: info: a title that ends with a `;`,
 U+2028, and a comment at the end of the text] [test: cynefin: a title that ends
 with a `;`, U+2028, a comment, and an empty line] [test: cynefin: a title that
-ends with a `;`, U+2028, and a comment at the end of the text] [test: kanban: a
-section with a `;` in its text, U+2028, a comment, and an empty line] [test:
-kanban: a section with a `;` in its text, U+2028, and a comment at the end of
-the text] [test: kanban: a card with a `;` in its text, U+2028, and a comment of
-`%%` and a space at the end of the text] [test: kanban: a section with a `;` in
-its text, U+2029, and a comment of `%%` and a tab at the end of the text] [test:
-kanban: a section with a `;` in its text, U+2028, a comment of `%%` and a space,
-and an empty line] [test: kanban: a section with a `;` in its text, U+2028, a
-comment of `%%` and a space, and a comment line] [test: kanban: a section name
-that holds a `;`, U+2028, and a comment of `%%` and a space] [test: treemap: a
+ends with a `;`, U+2028, and a comment at the end of the text] [test: treemap: a
 title that ends with a `;`, U+2028, a comment, and an empty line] [test:
 treemap: a title that ends with a `;`, U+2028, and a comment at the end of the
 text] [test: railroad: a title that ends with a `;`, U+2028, and a comment at
@@ -23808,14 +23800,50 @@ U+2028, a directive, two spaces, a comment, and an empty line] [test: treemap: a
 title that ends with a `;`, a space, U+2029, a directive, two spaces, a comment,
 and an empty line] [test: treemap: an accTitle that ends with a `;`, U+2028, a
 directive, two spaces, a comment, and an empty line] [test: a radar chart: a
-title, U+2028 or U+2029, a comment, an empty line, and a statement] [test: a
-radar chart: a title, U+2028 or U+2029, a comment, and a statement with no empty
-line between] [test: a radar chart: a title that ends with a `;`, U+2028 or
-U+2029, a comment, and a statement with no empty line between] [test: a radar
-chart: a title that ends with a `;`, U+2029, a comment, and an empty line]
-[test: a radar chart: a title that ends with a `;`, U+2029, and a comment at the
-end of the text] [test: a radar chart: a U+2028 or U+2029 before a comment at
-the end of the text, after a title or an accessibility line]
+title that ends with a `;`, U+2029, a comment, and an empty line] [test: a radar
+chart: a title that ends with a `;`, U+2029, and a comment at the end of the
+text] [test: a radar chart: a U+2028 or U+2029 before a comment at the end of
+the text, after a title or an accessibility line] [test: usecase: U+2028, a
+comment, and a line of whitespace after the text of an accTitle line] [test:
+pie/title/title-text-ls-comment-then-whitespace-line-moved] [test:
+treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-two-directives-at-end-kept]
+[test: a title or an accessibility line before a comment line that no text
+follows: a comment that ends in a `;`] [test: a title or an accessibility line
+before a comment line that no text follows: a treeView keeps the line before two
+directives with whitespace between them]
+
+A line that a `;` of its text keeps together, as the text of a kanban section
+`S[x;]`, is printed as written with the comment line after a U+2028 or U+2029,
+whatever follows the comment line: a line of a statement, an empty line, or the
+end of the text. The comment line gets no line of its own there. On a line that
+no `;` keeps, and that is none of the title and accessibility lines above, it
+goes to a line of its own where an empty line follows it, or where only comment
+lines, directive lines, and lines of whitespace follow it to the end of the
+text, and stays as written where a statement follows it with no empty line
+between (see [Title](./treemap.md#title)). A header, a block opening, and a
+statement that goes on past the comment line keep the U+2028 or U+2029 also
+where an empty line follows it, as the head of a composite block does in
+`block:G`, U+2028, `%% c`, an empty line, `b`, and `end`. The formatter does not
+stop. An empty line here is a line of only spaces and tabs. A line of another
+character, such as U+00A0, is none. After a line that ends with a value that is
+written as text, such as the styles of a `style`, only a line with no character
+is an empty line: mermaid.js can read the characters of the next line, spaces
+and tabs too, as part of the value.
+
+[test: kanban: a section with a `;` in its text, U+2028, a comment, and an empty
+line] [test: kanban: a section with a `;` in its text, U+2028, and a comment at
+the end of the text] [test: kanban: a card with a `;` in its text, U+2028, and a
+comment of `%%` and a space at the end of the text] [test: kanban: a section
+with a `;` in its text, U+2029, and a comment of `%%` and a tab at the end of
+the text] [test: kanban: a section with a `;` in its text, U+2028, a comment of
+`%%` and a space, and an empty line] [test: kanban: a section with a `;` in its
+text, U+2028, a comment of `%%` and a space, and a comment line] [test: kanban:
+a section name that holds a `;`, U+2028, and a comment of `%%` and a space]
+[test: a radar chart: a title, U+2028 or U+2029, a comment, an empty line, and a
+statement] [test: a radar chart: a title, U+2028 or U+2029, a comment, and a
+statement with no empty line between] [test: a radar chart: a title that ends
+with a `;`, U+2028 or U+2029, a comment, and a statement with no empty line
+between]
 
 [test: flowchart: a node, U+2028, a comment line, and a directive line at the
 end of the text: the U+2028 is dropped] [test: flowchart: a node, U+2028, two

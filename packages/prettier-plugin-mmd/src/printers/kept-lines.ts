@@ -470,6 +470,15 @@ function visitOwnSemicolons(
   }
   for (const comment of root.comments) {
     if (comment.range[1] <= range[0] || range[1] <= comment.range[0]) continue
+    // mermaid.js removes a comment line before the line rule reads the text,
+    // so the `;` of one that ends a title or an accessibility line keeps
+    // nothing on that line (see `JoiningRegion.endsValueLine`).
+    if (
+      source.joiningRegions.some(
+        (region) => region.endsValueLine && region.comment === comment,
+      )
+    )
+      continue
     visitSemicolonsIn(
       comment.range[0],
       ignoredSemicolonAtCommentEnd(source, comment.range) ?? comment.range[1],
@@ -1118,10 +1127,18 @@ export function isNextToSemicolon(source: Source, offset: number): boolean {
 
 /**
  * Whether nothing but whitespace precedes `offset` on its line: no token,
- * comment, or directive starts between the start of the line and `offset`.
+ * comment, or directive starts between the start of the line and `offset`. A
+ * line also starts where a title or an accessibility line ends before a U+2028
+ * or U+2029 (see `JoiningRegion.endsValueLine`).
  */
 export function isFirstOnItsLine(source: Source, offset: number): boolean {
-  const lineStart = lineStartOf(source, offset)
+  const lineStart = source.joiningRegions.reduce(
+    (start, region) =>
+      region.endsValueLine && start < region.start && region.start <= offset
+        ? region.start
+        : start,
+    lineStartOf(source, offset),
+  )
   return (
     findTokensBetween(source, lineStart, offset).length === 0 &&
     findTriviaBetween(source, lineStart, offset).length === 0
@@ -2447,6 +2464,29 @@ export function findSeparatorBeforeLastComment(
       isLineSeparator(source.text[start - 1]),
   )
   return region === undefined ? undefined : region.start - 1
+}
+
+/**
+ * Where a title or an accessibility line ends after `offset`, where that is
+ * before a U+2028 or U+2029 that starts a comment line (see
+ * `JoiningRegion.endsValueLine`): a kept line ends there too, so that the
+ * comment line goes to a line of its own. The end stands before the spaces and
+ * tabs that would else end the printed line.
+ */
+export function findValueLineEnd(
+  source: Source,
+  offset: number,
+): number | undefined {
+  const separator = findSeparatorBeforeLastComment(source, offset)
+  if (
+    !source.joiningRegions.some(
+      (region) => region.endsValueLine && region.start - 1 === separator,
+    )
+  )
+    return undefined
+  let end = separator!
+  while (end > offset && isSpaceOrTab(source.text[end - 1])) end--
+  return end
 }
 
 /**

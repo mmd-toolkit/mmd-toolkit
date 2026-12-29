@@ -191,6 +191,13 @@ export interface JoiningRegion {
    * `findAccessibilityLinesBeforeEmptyRegion`).
    */
   readonly joinsText: boolean
+  /**
+   * Set where the region starts on a title or an accessibility line that no
+   * text follows, so that it joins nothing (see
+   * `diagramBodiesWithEndedValueLines`): the line ends before it, also where it
+   * holds a `;`.
+   */
+  readonly endsValueLine?: true
 }
 
 /**
@@ -1129,6 +1136,27 @@ const diagramBodiesWithOwnCommentLines = new Set<Root["body"]["type"]>([
 ])
 
 /**
+ * The diagram types whose title and accessibility lines end at a line break, so
+ * that a comment line after U+2028 or U+2029 on one of them joins nothing where
+ * the line after it holds no text (docs/compatibility.md, A comment line after
+ * U+2028 or U+2029).
+ */
+const diagramBodiesWithEndedValueLines = new Set<Root["body"]["type"]>([
+  "ArchitectureDiagram",
+  "CynefinDiagram",
+  "GitgraphDiagram",
+  "InfoDiagram",
+  "PacketDiagram",
+  "PieDiagram",
+  "RadarDiagram",
+  "RailroadDiagram",
+  "TreemapDiagram",
+  "TreeviewDiagram",
+  "UsecaseDiagram",
+  "WardleyDiagram",
+])
+
+/**
  * Finds the comment regions (see `JoiningRegion`), and those that join lines.
  *
  * The region of a comment starts at the earliest comment start from which
@@ -1261,6 +1289,21 @@ function findCommentRegions(
       : findNodeRanges(root, (type) => type.endsWith("Literal"))
   const nodeRanges =
     regions.length === 0 ? [] : findNodeRanges(root, () => true)
+  const valueLineRanges =
+    regions.length === 0 ||
+    !diagramBodiesWithEndedValueLines.has(root.body.type)
+      ? []
+      : findNodeRanges(
+          root,
+          (type) =>
+            type.endsWith("TitleStatement") ||
+            type.endsWith("AccDescrStatement"),
+        )
+
+  /** Whether the region starts on a title or an accessibility line. */
+  function startsOnValueLine(start: number): boolean {
+    return valueLineRanges.some(([from, to]) => from < start && start <= to)
+  }
 
   /**
    * Whether an empty line follows the region, past the directive lines where
@@ -1326,6 +1369,7 @@ function findCommentRegions(
       region.start,
     )
     const follows = directivesAreText ? followsTextOrDirective : followsReadText
+    const joinsText = holdsTextOnLine(region.end)
     return {
       ...region,
       hasTextAfter:
@@ -1334,7 +1378,7 @@ function findCommentRegions(
           diagramBodiesWithOwnCommentLines.has(root.body.type) &&
           precedesEmptyLine(region, directivesAreText)
         ),
-      joinsText: holdsTextOnLine(region.end),
+      joinsText,
     }
   })
   // Regions that touch are removed together: text follows all of them, and the
@@ -1347,6 +1391,63 @@ function findCommentRegions(
         hasTextAfter: next.hasTextAfter,
         joinsText: next.joinsText,
       }
+  }
+
+  /**
+   * Whether the text from `offset` to its end holds no statement and a line of
+   * two directives with whitespace between them, which a treemap and a treeView
+   * reject as a line of its own: that whitespace is the indentation of a node
+   * that is not there.
+   */
+  function leavesRejectedDirectiveLine(offset: number): boolean {
+    if (
+      root.body.type !== "TreemapDiagram" &&
+      root.body.type !== "TreeviewDiagram"
+    )
+      return false
+    const comments = new Map(root.comments.map(({ range }) => range))
+    let directiveEnd: number | undefined
+    let spaced = false
+    let rejected = false
+    let position = offset
+    while (position < text.length) {
+      const next = directiveEndByStart.get(position) ?? comments.get(position)
+      if (next !== undefined) {
+        if (directiveEndByStart.has(position)) {
+          rejected ||= spaced && directiveEnd !== undefined
+          directiveEnd = next
+          spaced = false
+        }
+        position = next
+        continue
+      }
+      const character = text[position]
+      if (character === "\n" || character === "\r") directiveEnd = undefined
+      else if (!isWhitespace(character)) return false
+      else spaced = true
+      position++
+    }
+    return rejected
+  }
+
+  // A title or an accessibility line ends at a line break, so the regions that
+  // start on one join nothing where no text follows them (see
+  // `diagramBodiesWithEndedValueLines`).
+  for (let first = 0; first < joining.length;) {
+    let last = first
+    while (joining[last + 1]?.start === joining[last].end) last++
+    if (
+      !joining[last].joinsText &&
+      startsOnValueLine(joining[first].start) &&
+      !leavesRejectedDirectiveLine(joining[last].end)
+    )
+      for (let index = first; index <= last; index++)
+        joining[index] = {
+          ...joining[index],
+          hasTextAfter: false,
+          endsValueLine: true,
+        }
+    first = last + 1
   }
   const apart = new Set<Comment>()
   if (root.body.type === "StateDiagram") splitAfterHashComments(joining)

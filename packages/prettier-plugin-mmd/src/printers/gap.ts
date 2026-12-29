@@ -19,6 +19,7 @@ import {
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
   findLineFeedAfterDirectionSemicolon,
+  findValueLineEnd,
 } from "./kept-lines.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
@@ -1702,7 +1703,7 @@ function isLeftOutColon(source: Source, offset: number): boolean {
  * follow `offset` on its line.
  */
 function isFollowedByDirectivesOnly(source: Source, offset: number): boolean {
-  const lineEnd = lineEndOf(source, offset)
+  const lineEnd = findValueLineEnd(source, offset) ?? lineEndOf(source, offset)
   let position = offset
   for (;;) {
     while (position < lineEnd && isWhitespace(source.text[position])) position++
@@ -1919,7 +1920,12 @@ function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
       statement !== undefined &&
       !startsALineWithDirectives(
         source,
-        textEndOf(source, statement),
+        // A title or an accessibility line can end before a U+2028 or U+2029
+        // that its value holds (see `findValueLineEnd`).
+        Math.min(
+          textEndOf(source, statement),
+          findValueLineEnd(source, statement.range[0]) ?? Infinity,
+        ),
         offset,
       ) &&
       (statement.type.endsWith("TitleStatement") ||
