@@ -510,20 +510,21 @@ radar-beta
 
 ### Named entries
 
-Keep authored optional colons. Print `A: 1` with no ordinary space before the
-colon and one after, or `A 1` with one space and no alignment. The row "The
-colon of a key" of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the spacing of `A: 1` for spaces and tabs, as Prettier prints JavaScript
-`x = {A :1};` as `x = { A: 1 };`. The "Values that follow one another" row of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
-spaces and tabs between the name and value in `A 1`, as Prettier prints CSS
-`margin: 1px    2px;` as `margin: 1px 2px;`. `North 4` and `North: 4` give the
-same Db and figure in the versions that count, and the formatter adds and
-removes no colon (see
+A named entry is printed as `A: 1`, with no ordinary space before the colon and
+one after it, also where it was written `A 1`. The examples in the documentation
+of the pinned mermaid.js write such an entry with the colon three times and
+never without it, so [rule 3](./printed-form.md#3-a-spelling) gives the colon,
+and the row "The colon of a key" of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives its spacing, as
+Prettier prints JavaScript `x = {A :1};` as `x = { A: 1 };`. `North 4` and
+`North: 4` give the same Db and figure in the versions that count (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Adding a colon is unsafe for axis names `accTitle` and `accDescr`: common
-composite tokens would take priority, and every version of mermaid.js that
-counts rejects `curve c{ accTitle: 1, accDescr 2 }` (see
+The axes named `accTitle` and `accDescr` keep their entries as written, with one
+space and no alignment where no colon was written, as the "Values that follow
+one another" row of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives it: with a colon, mermaid.js reads the name as the start of an
+accessibility line, and every version that counts rejects
+`curve c{ accTitle: 1, accDescr 2 }` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: radar/named-entries/named-colon-gap]
@@ -532,7 +533,8 @@ counts rejects `curve c{ accTitle: 1, accDescr 2 }` (see
 
 [fixture: radar/named-entries/mixed-colon-spelling]
 
-[fixture: radar/named-entries/accessibility-identifiers]
+[fixture: radar/named-entries/accessibility-identifiers] [fixture:
+radar/named-entries/colon-added-before-directive]
 
 Input (escaped):
 `"radar-beta\naxis North,South\ncurve trial{North 4,South:5}\n"`.
@@ -543,7 +545,7 @@ Output
 ```mmd
 radar-beta
   axis North, South
-  curve trial { North 4, South: 5 }
+  curve trial { North: 4, South: 5 }
 ```
 
 ### Numbers

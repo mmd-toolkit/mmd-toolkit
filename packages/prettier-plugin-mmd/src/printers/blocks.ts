@@ -134,6 +134,11 @@ export interface BlockRules<Statement extends Positioned> {
   /** Attach a unit with its complete source gap instead of choosing a new line. */
   readonly writtenGapBefore?: (statement: Statement) => boolean
   /**
+   * Attach a unit to the previous line with the gap that joined statements
+   * have, instead of choosing a new line.
+   */
+  readonly joinsPreviousLine?: (statement: Statement) => boolean
+  /**
    * The unit stays on the line of the previous one in a kept line, and its gap
    * is the whitespace of a text that a version of mermaid.js draws as it is:
    * `printTextGap` prints it. The whitespace before a comment that ends the
@@ -2327,7 +2332,8 @@ export function printBlock<Statement extends Positioned>(
     const statement = statements[index]
     const end = rules.printedEnd(statement)
     const startsStretch = startsStretchAt(statement)
-    if (rules.writtenGapBefore?.(statement) === true) {
+    const keepsGap = rules.writtenGapBefore?.(statement) === true
+    if (keepsGap || rules.joinsPreviousLine?.(statement) === true) {
       // The gap is part of the unit's lexical boundary, including whitespace
       // across removed trivia. Preserve it before ordinary line selection
       // (docs/eventmodeling.md, Common boundaries).
@@ -2350,7 +2356,17 @@ export function printBlock<Statement extends Positioned>(
         ...(previous ?? { blankBefore: false }),
         doc: [
           previous?.doc ?? "",
-          printAsWritten(source, offset, printedStartOf(statement)),
+          keepsGap
+            ? printAsWritten(source, offset, printedStartOf(statement))
+            : printInlineGap(
+                source,
+                offset,
+                printedStartOf(statement),
+                { atLineStart: false, atLineEnd: false },
+                keptInlineGapEnd,
+                rules.inlineGapBefore?.(statement),
+                rules.omittedRanges,
+              ),
           printed?.doc ?? docs[index],
         ],
         endsWithWhitespace:
