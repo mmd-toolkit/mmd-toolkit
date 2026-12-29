@@ -3,6 +3,7 @@ import { utils } from "prettier/doc"
 import type { Frontmatter, Root } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { placeDirectiveLines } from "./directive-interior.ts"
+import { readErrorBody } from "./error.ts"
 import { readGap } from "./gap.ts"
 import {
   readFrontmatterText,
@@ -153,10 +154,14 @@ export function printRoot(
 
 /**
  * Where the header keyword starts, after the lines before it that hold a hidden
- * form. Those lines are part of the body.
+ * form. Those lines are part of the body. The `error` pseudo-diagram has no
+ * token for its word, so it is where the word ends: the lines before it are
+ * kept.
  */
 function findHeaderStart(source: Source): number {
   const { body } = source.root
+  if (body.type === "ErrorDiagram")
+    return readErrorBody(source, ...body.range).wordEnd
   const hidden =
     "textBeforeHeader" in body ? body.textBeforeHeader.at(-1) : undefined
   const header = findTokensBetween(
