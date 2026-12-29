@@ -907,10 +907,17 @@ eventmodeling/data-blocks/note-opener-blanks-no-line-dropped]
 
 Such a body stays as written where it holds `%%{`, since mermaid.js reads a
 directive wherever it stands, and where moving the lines would bring a `}` to
-column one, which closes the body there.
+column one, which closes the body there. A directive that ends the line of its
+`{` still takes one space before it, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says: `note 01 {%%{wrap}%%` is printed `note 01 { %%{wrap}%%`.
 
 [fixture: eventmodeling/data-blocks/note-directive-kept] [fixture:
-eventmodeling/data-blocks/note-zero-width-closer-kept]
+eventmodeling/data-blocks/note-zero-width-closer-kept] [fixture:
+eventmodeling/global-directives/note-block-open-brace-spaced] [fixture:
+eventmodeling/global-directives/unread-data-block-open-brace-spaced] [fixture:
+eventmodeling/global-directives/note-block-open-brace-blanks-spaced] [fixture:
+eventmodeling/global-directives/note-beside-read-data-open-brace-spaced]
 
 In a `data` block that a frame reads, keep blank and whitespace-only lines, line
 breaks, trailing spaces and tabs, and every character after each line's leading

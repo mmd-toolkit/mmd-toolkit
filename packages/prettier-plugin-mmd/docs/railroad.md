@@ -83,7 +83,7 @@ Output
 ([header/abnf-hidden-output.mmd](../tests/fixtures/railroad/header/abnf-hidden-output.mmd)):
 
 ```mmd
-railroad-abnf-beta%%{!heading}%%
+railroad-abnf-beta %%{!heading}%%
   r = "x";
 ```
 
@@ -93,7 +93,7 @@ Output
 ([header/peg-hidden-spare-output.mmd](../tests/fixtures/railroad/header/peg-hidden-spare-output.mmd)):
 
 ```mmd
-railroad-peg-beta%%{!heading}%%
+railroad-peg-beta %%{!heading}%%
   r <- "x";
 ```
 
