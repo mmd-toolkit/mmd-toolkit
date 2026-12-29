@@ -534,7 +534,8 @@ parentheses goes with them. A rule keeps its line breaks, and still loses the
 marks, where taking a line break out would change what is read, as where the
 line rule would then ignore a `;` that starts a comment, and stays as written
 where leaving out a mark would change which `;` the line rule ignores (see
-[Semicolons](#semicolons)).
+[Semicolons](#semicolons)). Where the line breaks stay, a line that held only
+such marks goes with them.
 
 [fixture: railroad/groups/abnf-delimiters]
 
@@ -554,6 +555,7 @@ where leaving out a mark would change which `;` the line rule ignores (see
 railroad/groups/ebnf-kept-under-mark] [fixture:
 railroad/groups/peg-predicate-kept] [fixture:
 railroad/semicolons/abnf-line-break-kept-before-comment] [fixture:
+railroad/semicolons/abnf-line-of-marks-left-out] [fixture:
 railroad/semicolons/abnf-comment-of-marks] [fixture:
 railroad/semicolons/abnf-adjacent-strings] [fixture:
 railroad/semicolons/ebnf-adjacent-names-kept]

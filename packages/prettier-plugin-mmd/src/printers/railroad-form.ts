@@ -272,6 +272,7 @@ export function findRailroadEdits(
 /**
  * The source with the edits applied. Where a mark that is left out stood
  * between two characters that would be read as one, a space keeps them apart.
+ * A line that held only marks that are left out goes with them.
  */
 export function applyRailroadEdits(
   source: Source,
@@ -284,6 +285,7 @@ export function applyRailroadEdits(
   /** Add the next piece of the text. */
   function add(piece: string): void {
     if (piece === "") return
+    if (leftOut && endsLine(piece)) text = withoutBlankLine(text)
     if (leftOut && needsSpace(text, piece)) text += " "
     text += piece
     leftOut = false
@@ -297,6 +299,20 @@ export function applyRailroadEdits(
   }
   add(source.text.slice(at))
   return text
+}
+
+/** Whether only spaces and tabs stand before the line break of `text`. */
+function endsLine(text: string): boolean {
+  const lineBreak = text.indexOf("\n")
+  return lineBreak >= 0 && text.slice(0, lineBreak).trim() === ""
+}
+
+/** The text without its last line, and the break before it, if it is blank. */
+function withoutBlankLine(text: string): string {
+  const lineBreak = text.lastIndexOf("\n")
+  return lineBreak >= 0 && text.slice(lineBreak).trim() === ""
+    ? text.slice(0, lineBreak)
+    : text
 }
 
 /** Whether `next` would be read with what `text` ends in without a space. */

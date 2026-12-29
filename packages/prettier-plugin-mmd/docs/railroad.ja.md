@@ -568,6 +568,7 @@ EBNF の `?`
 行の規則がコメントを始める `;` を無視するようになる場合がそれです。
 記号を外すと行の規則が無視する `;` が変わる規則は、
 書かれたままです（[セミコロン](#セミコロン)を参照）。
+改行を残す規則でも、外す記号だけの行は、記号と一緒に外します。
 
 [fixture: railroad/groups/abnf-delimiters]
 
@@ -587,6 +588,7 @@ EBNF の `?`
 [fixture: railroad/groups/ebnf-kept-under-mark]
 [fixture: railroad/groups/peg-predicate-kept]
 [fixture: railroad/semicolons/abnf-line-break-kept-before-comment]
+[fixture: railroad/semicolons/abnf-line-of-marks-left-out]
 [fixture: railroad/semicolons/abnf-comment-of-marks]
 [fixture: railroad/semicolons/abnf-adjacent-strings]
 [fixture: railroad/semicolons/ebnf-adjacent-names-kept]
