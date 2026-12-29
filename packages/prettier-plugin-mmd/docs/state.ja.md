@@ -482,18 +482,23 @@ accDescr {}
 mermaid.js の文書の例は `stateDiagram-v2` を 17 回、`stateDiagram` を 5 回使い、
 対象にするどの版も両方を同じに描きます。
 テキストが `state.defaultRenderer` を `dagre-wrapper` 以外にするときは、
-2 つの名前が別の描画処理を選ぶことがあるので、
-書かれた名前を保ちます（詳しくは
+2 つの名前が別の描画処理を選ぶことがあるので、書かれた名前を保ちます。
+`state` が対応表でも `null` でもないとき、
+1 つだけの `init` ディレクティブに `config` があるとき、
+整形ツールが設定を読み落とし得るときも保ちます（詳しくは
 [ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)）。
 
-[fixture: header/spellings-kept] [fixture: indentation/header-without-v2-kept]
+[fixture: header/spellings-renamed]
+[fixture: indentation/header-without-v2-renamed]
 [fixture: header/state-diagram-renamed]
 [fixture: header/state-diagram-kept-with-renderer]
+[fixture: header/state-diagram-kept-with-list-settings]
+[fixture: header/state-diagram-kept-with-directive-config]
 
 入力（エスケープ表記）: `"stateDiagram\nSTATE \"legacy\" AS old"`.
 
 出力
-([header/spellings-kept-output.mmd](../tests/fixtures/state/header/spellings-kept-output.mmd)):
+([header/spellings-renamed-output.mmd](../tests/fixtures/state/header/spellings-renamed-output.mmd)):
 
 ```mmd
 stateDiagram-v2

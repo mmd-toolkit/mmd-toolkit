@@ -464,17 +464,21 @@ accDescr {}
 documentation of mermaid.js use `stateDiagram-v2` 17 times and `stateDiagram` 5
 times, and every version that counts draws both alike. A text that sets
 `state.defaultRenderer` to a value other than `dagre-wrapper` keeps its name,
-since the two names can then select different renderers (see
+since the two names can then select different renderers. It keeps its name too
+where `state` is neither a mapping nor `null`, where a lone `init` directive has
+`config`, or where the formatter may miss its settings (see
 [The names of a header](./compatibility.md#the-names-of-a-header)).
 
-[fixture: header/spellings-kept] [fixture: indentation/header-without-v2-kept]
-[fixture: header/state-diagram-renamed] [fixture:
-header/state-diagram-kept-with-renderer]
+[fixture: header/spellings-renamed] [fixture:
+indentation/header-without-v2-renamed] [fixture: header/state-diagram-renamed]
+[fixture: header/state-diagram-kept-with-renderer] [fixture:
+header/state-diagram-kept-with-list-settings] [fixture:
+header/state-diagram-kept-with-directive-config]
 
 Input (escaped): `"stateDiagram\nSTATE \"legacy\" AS old"`.
 
 Output
-([header/spellings-kept-output.mmd](../tests/fixtures/state/header/spellings-kept-output.mmd)):
+([header/spellings-renamed-output.mmd](../tests/fixtures/state/header/spellings-renamed-output.mmd)):
 
 ```mmd
 stateDiagram-v2

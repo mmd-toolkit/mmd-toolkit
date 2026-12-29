@@ -6956,9 +6956,9 @@ subgraph のものです。入れ子の subgraph は外側の subgraph のメン
 と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 ヘッダーのキーワード `graph` は `flowchart` と印字します。
-ただし、
-テキストが `flowchart.defaultRenderer` を `dagre-wrapper`
-以外にするときは残します（詳しくは
+ただし、テキストが `flowchart.defaultRenderer` を `dagre-wrapper` 以外にするか、
+`flowchart` を対応表でも `null` でもない値で書くとき、
+整形ツールが設定を読み落とし得るときは残します（詳しくは
 [ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)）。
 
 [fixture: direction/header-graph-renamed] [fixture:
@@ -7005,18 +7005,18 @@ direction/header-tb-subgraph-holding-an-acctitle-of-its-id-with-direction]
 [fixture: direction/header-elk-tb-without-subgraph]
 [fixture: direction/header-elk-tb-unlinked-subgraph-kept]
 [fixture: direction/header-elk-tb-linked-subgraph]
-[fixture: direction/header-keyword-kept]
+[fixture: direction/header-keyword-renamed]
 [fixture: direction/statement-td-with-other-header]
 [fixture: direction/statement-values-kept]
 
-方向のない見出し（`flowchart`、`graph`、
-`flowchart-elk` だけ）は書かれたまま印字します。
+方向のない見出し（`flowchart`、`graph`、`flowchart-elk` だけ）には、
+方向を足しません。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 の表が挙げる場合は、`TD` があるかないかで数える版が違う図を描くので、
-その見出しは書かれたまま残します。
+その見出しに `TD` を足しません。
 
 [fixture: direction/header-no-direction-kept]
-[fixture: direction/header-graph-no-direction-kept]
+[fixture: direction/header-graph-no-direction-renamed]
 [fixture: direction/header-elk-no-direction-kept]
 [fixture: direction/header-no-direction-unlinked-subgraph-kept]
 [fixture: direction/header-graph-no-direction-unlinked-subgraph-kept]
@@ -8560,11 +8560,9 @@ flowchart LR
 
   [fixture: arrow-spacing/ampersand-spacing-kept]
 
-- 矢印の長さ（`-->` と `--->`）と、
-  ヘッダーのキーワード（`graph` か `flowchart`）。
+- 矢印の長さ（`-->` と `--->`）。
 
   [fixture: arrow-spacing/arrow-length-kept]
-  [fixture: direction/header-keyword-kept]
 
 - ディレクティブの中身と、
   [データブロック](#データブロック)が変える所を除く `@{ ... }` の中身。

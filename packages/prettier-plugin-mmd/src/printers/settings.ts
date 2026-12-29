@@ -73,19 +73,27 @@ function readFrontmatterBody(
 }
 
 /**
- * The `config` that the frontmatter writes, read as YAML as mermaid.js reads
- * it. A frontmatter that is no YAML, or whose YAML has no `config` mapping,
- * writes no setting: mermaid.js rejects the first, and the second has none.
+ * The frontmatter read as YAML, or undefined where the diagram has none. It
+ * throws where the YAML cannot be loaded.
  */
-function readFrontmatterConfig(source: Source): unknown {
+function loadFrontmatter(source: Source): unknown {
   const { frontmatter } = source.root
   if (frontmatter === null) return undefined
+  return load(
+    readFrontmatterBody(source, frontmatter.value, frontmatter.range[0]),
+    // Like Mermaid's js-yaml v4 JSON_SCHEMA, read `0x0` as a number.
+    { schema: CORE_SCHEMA },
+  )
+}
+
+/**
+ * The `config` that the frontmatter writes, read as YAML as mermaid.js reads
+ * it. A frontmatter that cannot be loaded, or whose YAML has no `config`
+ * mapping, writes no setting here (see `mayMisreadSettings`).
+ */
+function readFrontmatterConfig(source: Source): unknown {
   try {
-    const loaded = load(
-      readFrontmatterBody(source, frontmatter.value, frontmatter.range[0]),
-      // Like Mermaid's js-yaml v4 JSON_SCHEMA, read `0x0` as a number.
-      { schema: CORE_SCHEMA },
-    )
+    const loaded = loadFrontmatter(source)
     return isMapping(loaded) ? loaded.config : undefined
   } catch {
     return undefined
@@ -289,7 +297,10 @@ function readDirectiveSettings(source: Source): unknown {
   if (isMapping(results) && results.config !== undefined) {
     const { config, ...others } = results
     // mermaid.js puts the settings under `config` under the name of the
-    // diagram type, and those of a flowchart under `flowchart`.
+    // diagram type that it detects without settings, and those of a flowchart
+    // under `flowchart`. For the header `stateDiagram` that name is `state`,
+    // which the tree does not tell from `stateDiagram-v2`: see
+    // `settingsKeepHeaderName`.
     const { diagramType } = source.root
     const key = diagramType === "flowchart-v2" ? "flowchart" : diagramType
     return { ...others, [key]: config }
@@ -440,15 +451,59 @@ export function settingsDisableHtmlLabels(source: Source): boolean {
 }
 
 /**
- * Whether the settings give the diagrams under `key` a `defaultRenderer` other
- * than the one that every version that counts has by itself. With such a value,
- * the two names of the header of a flowchart or a state diagram can select
- * different renderers (docs/compatibility.md, The name of a header).
+ * Whether an init directive leaves a `config` for mermaid.js to move under the
+ * name of the diagram type: only a directive that stands alone does (see
+ * `readDirectiveSettings`).
  */
-export function settingsSelectRenderer(
+function leavesDirectiveConfig(source: Source): boolean {
+  const [first, ...others] = readDirectiveArguments(source)
+  return others.length === 0 && isMapping(first) && first.config !== undefined
+}
+
+/**
+ * Whether the settings under `key` are written as something other than a
+ * mapping, such as a list, whose entries mermaid.js merges into its own.
+ */
+function writesNoMapping(config: unknown, key: string): boolean {
+  if (!isMapping(config)) return false
+  const settings = config[key]
+  return settings !== undefined && settings !== null && !isMapping(settings)
+}
+
+/**
+ * Whether mermaid.js can read settings that are not read here: the frontmatter
+ * cannot be loaded here, where mermaid.js 10.9.8 loads a key such as
+ * `[flowchart]`, or a line holds `%%}%%`, which mermaid.js removes with the
+ * rest of the line before it reads the arguments of the directives.
+ */
+function mayMisreadSettings(source: Source): boolean {
+  if (findRemovedRanges(source.text).length > 0) return true
+  try {
+    loadFrontmatter(source)
+    return false
+  } catch {
+    return true
+  }
+}
+
+/**
+ * Whether the two names of the header of a flowchart or a state diagram can be
+ * drawn differently with the settings, so that the header keeps the name it has
+ * (docs/compatibility.md, The names of a header): where the diagrams under `key`
+ * have a `defaultRenderer` other than `dagre-wrapper`, the default of 10.9.8
+ * and of the versions 11 that count, where their settings are neither a mapping
+ * nor `null`, where a state diagram has a lone init directive with `config`,
+ * which some versions read for the one name under `state` and for the other
+ * elsewhere, or where settings may be missed (see `mayMisreadSettings`).
+ */
+export function settingsKeepHeaderName(
   source: Source,
   key: "flowchart" | "state",
 ): boolean {
+  if (mayMisreadSettings(source)) return true
+  if (key === "state" && leavesDirectiveConfig(source)) return true
+  const written = [readFrontmatterConfig(source), readDirectiveSettings(source)]
+  if (written.some((config) => writesNoMapping(config, key))) return true
   const settings = findConfiguration(source)[key]
   if (!isMapping(settings)) return false
   const { defaultRenderer } = settings

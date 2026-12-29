@@ -6735,7 +6735,9 @@ uses by default and with the other one where it has two (see
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The header keyword `graph` is printed `flowchart`, unless the text sets
-`flowchart.defaultRenderer` to a value other than `dagre-wrapper` (see
+`flowchart.defaultRenderer` to a value other than `dagre-wrapper` or writes
+`flowchart` as a value that is neither a mapping nor `null`, or the formatter
+may miss its settings (see
 [The names of a header](./compatibility.md#the-names-of-a-header)).
 
 [fixture: direction/header-graph-renamed] [fixture:
@@ -6780,18 +6782,18 @@ direction/header-tb-subgraph-member-of-earlier-kept] [fixture:
 direction/header-elk-tb-without-subgraph] [fixture:
 direction/header-elk-tb-unlinked-subgraph-kept] [fixture:
 direction/header-elk-tb-linked-subgraph] [fixture:
-direction/header-keyword-kept] [fixture:
+direction/header-keyword-renamed] [fixture:
 direction/statement-td-with-other-header] [fixture:
 direction/statement-values-kept]
 
-A header without a direction (`flowchart`, `graph`, or `flowchart-elk` alone) is
-printed as written. In the cases that the table of
+No direction is added to a header without one (`flowchart`, `graph`, or
+`flowchart-elk` alone). In the cases that the table of
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 names, versions that count draw different figures with and without `TD`, so the
-header stays as written.
+header is given no `TD`.
 
 [fixture: direction/header-no-direction-kept] [fixture:
-direction/header-graph-no-direction-kept] [fixture:
+direction/header-graph-no-direction-renamed] [fixture:
 direction/header-elk-no-direction-kept] [fixture:
 direction/header-no-direction-unlinked-subgraph-kept] [fixture:
 direction/header-graph-no-direction-unlinked-subgraph-kept] [fixture:
@@ -8221,11 +8223,9 @@ diagram or the input would be rejected:
 
   [fixture: arrow-spacing/ampersand-spacing-kept]
 
-- the length of an arrow (`-->` and `--->`), and the header keyword (`graph` or
-  `flowchart`);
+- the length of an arrow (`-->` and `--->`);
 
-  [fixture: arrow-spacing/arrow-length-kept] [fixture:
-  direction/header-keyword-kept]
+  [fixture: arrow-spacing/arrow-length-kept]
 
 - the content of directives and, apart from what [Data blocks](#data-blocks)
   changes, of `@{ ... }` blocks, which the parser does not read;
