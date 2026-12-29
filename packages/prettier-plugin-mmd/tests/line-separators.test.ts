@@ -49223,6 +49223,36 @@ const specialDirectiveExamples: readonly (readonly [string, string, string])[] =
       "venn-beta\n  title T %%{init: {}}\u2028x\n  set A\n",
     ],
     [
+      "c4 accTitle: two spaces before a directive that a U+2028 cuts, with white-space declared",
+      '---\nconfig:\n  themeCSS: "text { white-space: pre; }"\n---\nC4Context\naccTitle: A  B  %%{init: {\u2028}}%%\nPerson(a, "b")\n',
+      '---\nconfig:\n  themeCSS: "text { white-space: pre; }"\n---\nC4Context\n  accTitle: A  B  %%{init: {\u2028}}%%\n  Person(a, "b")\n',
+    ],
+    [
+      "c4 accDescr: two spaces before a directive that a U+2028 cuts, with white-space declared",
+      '---\nconfig:\n  themeCSS: "text { white-space: pre; }"\n---\nC4Context\naccDescr: A  B  %%{init: {\u2028}}%%\nPerson(a, "b")\n',
+      '---\nconfig:\n  themeCSS: "text { white-space: pre; }"\n---\nC4Context\n  accDescr: A  B %%{init: {\u2028}}%%\n  Person(a, "b")\n',
+    ],
+    [
+      "sequence details: two spaces before a directive that a U+2028 cuts stay",
+      "sequenceDiagram\nparticipant A\ndetails A: x  %%{init: {\u2028}}%%\n",
+      "sequenceDiagram\n  participant A\n  details A: x  %%{init: {\u2028}}%%\n",
+    ],
+    [
+      "sequence link: two spaces before a directive that a U+2028 cuts stay",
+      "sequenceDiagram\nparticipant A\nlink A: Docs @ https://example.test/x  %%{init: {\u2028}}%%\n",
+      "sequenceDiagram\n  participant A\n  link A: Docs @ https://example.test/x  %%{init: {\u2028}}%%\n",
+    ],
+    [
+      "sequence links: two spaces before a directive that a U+2028 cuts stay",
+      'sequenceDiagram\nparticipant A\nlinks A: {"a  b": "u"}  %%{init: {\u2028}}%%\n',
+      'sequenceDiagram\n  participant A\n  links A: {"a  b": "u"}  %%{init: {\u2028}}%%\n',
+    ],
+    [
+      "sequence message: two tabs before a directive that a U+2028 cuts",
+      "sequenceDiagram\nA->>B: x\t\t%%{init: {\u2028}}%%\n",
+      "sequenceDiagram\n  A ->> B: x %%{init: {\u2028}}%%\n",
+    ],
+    [
       "c4 title: a directive that a U+2028 cuts, with three spaces after it",
       'C4Context\ntitle T  %%{init: {\u2028}}   \nPerson(a, "b")\n',
       'C4Context\n  title T %%{init: {\u2028}}\n  Person(a, "b")\n',
@@ -49230,7 +49260,7 @@ const specialDirectiveExamples: readonly (readonly [string, string, string])[] =
     [
       "the message of a participant whose name starts with title: a directive that holds a U+2028 after two spaces",
       "sequenceDiagram\ntitleA->>B: M  %%{init: {\u2028}}%%\n",
-      "sequenceDiagram\n  titleA ->> B: M  %%{init: {\u2028}}%%\n",
+      "sequenceDiagram\n  titleA ->> B: M %%{init: {\u2028}}%%\n",
     ],
     [
       "pie title: a directive that holds a semicolon after U+00A0",
@@ -55303,8 +55333,7 @@ describe("a directive that holds a U+2028 or U+2029 and that a closing follows e
  * accessibility line, an ishikawa node, a treeView node) print the line as the
  * same line with a directive that holds none in its place, so that the second
  * formatting prints what the first did (docs/compatibility.md, Directives that
- * hold a line break or a semicolon). One that a U+2028 cuts leaves text after
- * it, and the line keeps the run before it.
+ * hold a line break or a semicolon).
  */
 describe("a closed directive that holds a U+2028 or U+2029 ends a line that the line-end rules read", () => {
   it.each([
@@ -55396,13 +55425,15 @@ describe("a closed directive that holds a U+2028 or U+2029 ends a line that the 
       "usecase-beta\naccTitle: T  %%{init: {\u2028}}%%  \nactor a\n",
       "usecase-beta\n  accTitle: T  %%{init: {\u2028}}%%\n  actor a\n",
     ],
-    [
-      "ishikawa root node: two spaces before a directive that a U+2028 cuts, two spaces after it",
-      "ishikawa\nR  %%{init: {\u2028}}%%  \n  A\n",
-      "ishikawa\n  R  %%{init: {\u2028}}%%\n    A\n",
-    ],
   ])("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
+  })
+
+  it("ishikawa root node: one space before a directive that a U+2028 cuts, where two spaces follow it", async () => {
+    await expectKept(
+      "ishikawa\nR  %%{init: {\u2028}}%%  \n  A\n",
+      "ishikawa\n  R %%{init: {\u2028}}%%\n    A\n",
+    )
   })
 })
 
@@ -58384,10 +58415,359 @@ describe("a line break after a directive and an ignored `;` before the value of 
   })
 })
 
+/**
+ * A text with a directive that a U+2028 or a U+2029 cuts after spaces and tabs (docs/compatibility.md,
+ * Directives that hold a line break or a semicolon).
+ */
+describe("the run before a cut directive", () => {
+  const cut = "%%{init: {\u2028}}%%"
+  const htmlLabelsOff =
+    "---\nconfig:\n  flowchart:\n    htmlLabels: false\n---\n"
+  const preformatted =
+    '---\nconfig:\n  themeCSS: "* { white-space: pre; }"\n---\n'
+
+  it.each([
+    [
+      "a run before a cut directive in the accDescr: of a flowchart",
+      `flowchart\naccDescr: T  ${cut}\n`,
+      `flowchart\n  accDescr: T ${cut}\n`,
+    ],
+    ...(
+      [
+        "agentflow-beta",
+        "classDiagram",
+        "erDiagram",
+        "requirementDiagram",
+        "stateDiagram-v2",
+        "xychart",
+      ] as const
+    ).map((header) => [
+      `the accDescr: of ${header}`,
+      `${header}\naccDescr: T  ${cut}\n`,
+      `${header}\n  accDescr: T ${cut}\n`,
+    ]),
+    [
+      "a run before a cut directive in a message of a sequence diagram",
+      `sequenceDiagram\nA->>B: x  ${cut}\n`,
+      `sequenceDiagram\n  A ->> B: x ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in the text of a loop block",
+      `sequenceDiagram\nloop a  ${cut}\nA->>B: x\nend\n`,
+      `sequenceDiagram\n  loop a ${cut}\n    A ->> B: x\n  end\n`,
+    ],
+    [
+      "a run before a cut directive in a continuation event of a timeline",
+      `timeline\n2020 : e\nsection S\n: f  ${cut}\n`,
+      `timeline\n  2020 : e\n  section S\n    : f ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in a root of an ishikawa diagram",
+      `ishikawa\nA  b  ${cut}\n  B\n`,
+      `ishikawa\n  A  b ${cut}\n    B\n`,
+    ],
+    [
+      "a tab before a cut directive in a title",
+      `radar-beta\ntitle A\t${cut}\naxis a, b\ncurve c{1, 2}\n`,
+      `radar-beta\n  title A ${cut}\n  axis a, b\n  curve c {1, 2}\n`,
+    ],
+    [
+      "a run before a cut directive that holds a character beyond the BMP",
+      'stateDiagram-v2\nstate "d" as A : T  %%{init: {\u{1F600}\u2028B\n',
+      'stateDiagram-v2\n  state "d" as A : T %%{init: {\u{1F600}\u2028B\n',
+    ],
+    [
+      "a run before a cut directive in a period of a timeline that an event follows",
+      `timeline\nA  %%{init: {\u2028B :\n C\n`,
+      `timeline\n  A %%{init: {\u2028B :\n C\n`,
+    ],
+    [
+      "a run before a cut directive in a period of a timeline with no event",
+      `timeline\nT  ${cut}\n`,
+      `timeline\n  T ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in an event of a timeline that another follows",
+      `timeline\n2020 : e  ${cut} : f\n`,
+      `timeline\n  2020 : e ${cut} : f\n`,
+    ],
+    [
+      "a run before a cut directive before the ignored ; of a message of a sequence diagram",
+      `sequenceDiagram\nA->>B: T  ${cut};\n`,
+      `sequenceDiagram\n  A ->> B: T ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive before the ignored ; of a note of a sequence diagram",
+      `sequenceDiagram\nnote over A: T  ${cut};\n`,
+      `sequenceDiagram\n  Note over A: T ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive before the ignored ; of a participant of a sequence diagram",
+      `sequenceDiagram\nparticipant A as T  ${cut};\n`,
+      `sequenceDiagram\n  participant A as T ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive before the ignored ; of a loop of a sequence diagram",
+      `sequenceDiagram\nloop T  ${cut};\nA->>B: x\nend\n`,
+      `sequenceDiagram\n  loop T ${cut}\n    A ->> B: x\n  end\n`,
+    ],
+    [
+      "a run before a cut directive before a ; that another statement follows",
+      `sequenceDiagram\nA->>B: T  ${cut};B->>A: y\n`,
+      `sequenceDiagram\n  A ->> B: T ${cut}\n  B ->> A: y\n`,
+    ],
+    [
+      "a run before a cut directive that a U+00A0 follows at the end of a line",
+      `sequenceDiagram\nA->>B: x  ${cut}\u00a0\n`,
+      `sequenceDiagram\n  A ->> B: x ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive that a U+00A0 follows in an accDescr:",
+      `flowchart LR\naccDescr: T  ${cut}\u00a0\n`,
+      `flowchart LR\n  accDescr: T ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive that a U+2028 follows at the end of a line",
+      `sequenceDiagram\nA->>B: T  ${cut}\u2028\n`,
+      `sequenceDiagram\n  A ->> B: T ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive that an ideographic space follows",
+      `sequenceDiagram\nA->>B: T  ${cut}\u3000\n`,
+      `sequenceDiagram\n  A ->> B: T ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in a last event of a timeline that the line rule reads",
+      `timeline\n2020 : e  ${cut}style:#x;\n`,
+      `timeline\n  2020 : e ${cut}style:#x;\n`,
+    ],
+    [
+      "a run before a cut directive in a quoted item of a cynefin diagram",
+      `cynefin-beta\ncomplex\n  "T  ${cut}"\n`,
+      `cynefin-beta\n  complex\n    "T ${cut}"\n`,
+    ],
+    [
+      "a run before a cut directive in a quoted tag that an option follows",
+      `gitGraph\ncommit tag: "T  ${cut}" type: HIGHLIGHT\n`,
+      `gitGraph\n  commit tag: "T ${cut}" type: HIGHLIGHT\n`,
+    ],
+    [
+      "a run before a cut directive in a quoted tag that a text over two lines follows",
+      `gitGraph\ncommit tag: "T  ${cut}" id: "A  \nB"\n`,
+      `gitGraph\n  commit tag: "T ${cut}" id: "A  \nB"\n`,
+    ],
+    [
+      "a run before a cut directive in a quoted axis end that another follows",
+      `quadrantChart\nx-axis "L  ${cut}" --> Q\n`,
+      `quadrantChart\n  x-axis "L ${cut}" --> Q\n`,
+    ],
+    [
+      "a run before a cut directive in a label of a radar axis",
+      `radar-beta\naxis a["T  ${cut}"]\n`,
+      `radar-beta\n  axis a["T ${cut}"]\n`,
+    ],
+    [
+      "a run before a cut directive in a label of a packet field of one bit",
+      `packet\n0: "T  ${cut}"\n`,
+      `packet\n  0: "T ${cut}"\n`,
+    ],
+    [
+      "a run before a cut directive in a title of an architecture service",
+      `architecture-beta\nservice a(cloud)[T  ${cut}]\n`,
+      `architecture-beta\n  service a(cloud)[T ${cut}]\n`,
+    ],
+    [
+      "a run before a cut directive in a title of a box of a sequence diagram",
+      `sequenceDiagram\nbox T  ${cut}\nparticipant A\nend\n`,
+      `sequenceDiagram\n  box T ${cut}\n    participant A\n  end\n`,
+    ],
+    [
+      "a run before a cut directive in a quoted name of a treemap that a value follows",
+      `treemap-beta\n"Q  ${cut}": 1\n`,
+      `treemap\n  "Q ${cut}": 1\n`,
+    ],
+  ])("prints one space in %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+
+  it.each([
+    [
+      "a run before a cut directive in a state description before a second colon",
+      'stateDiagram-v2\nstate "d" as A : x : T  %%{init: {\u2028B\n',
+      'stateDiagram-v2\n  state "d" as A : x : T  %%{init: {\u2028B\n',
+    ],
+    [
+      "a run before a cut directive in a label of a flowchart",
+      `flowchart\nA["x  ${cut}"] --> B\n`,
+      `flowchart\n  A["x  ${cut}"] --> B\n`,
+    ],
+    [
+      "a run before a cut directive in the accTitle: of a flowchart",
+      `flowchart\naccTitle: T  ${cut}\n`,
+      `flowchart\n  accTitle: T  ${cut}\n`,
+    ],
+    [
+      "a single tab before a cut directive in the accTitle: of a radar chart",
+      `radar-beta\naccTitle: A\t${cut}\naxis a, b\ncurve c{1, 2}\n`,
+      `radar-beta\n  accTitle: A\t${cut}\n  axis a, b\n  curve c {1, 2}\n`,
+    ],
+    [
+      "tabs before a cut directive in the text of a loop block",
+      `sequenceDiagram\nloop a\t\t${cut}\nA->>B: x\nend\n`,
+      `sequenceDiagram\n  loop a\t\t${cut}\n    A ->> B: x\n  end\n`,
+    ],
+    [
+      "a run before a cut directive in a date format of a Gantt chart",
+      `gantt\ndateFormat T  ${cut}\n`,
+      `gantt\n  dateFormat T  ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in a title under a declared white-space",
+      `${preformatted}pie\ntitle T  ${cut}\n"A": 1\n`,
+      `${preformatted}pie\n  title T  ${cut}\n  "A": 1\n`,
+    ],
+    [
+      "a run before a cut directive in an axis format under a declared white-space",
+      `${preformatted}gantt\naxisFormat T  ${cut}\n`,
+      `${preformatted}gantt\n  axisFormat T  ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in a state description without HTML labels",
+      `${htmlLabelsOff}stateDiagram-v2\nstate "d" as A : T  ${cut}\n`,
+      `${htmlLabelsOff}stateDiagram-v2\n  state "d" as A : T  ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in a class of a block diagram that CSS reads",
+      `---\nconfig:\n  themeCSS: '[class*="c d"] * { fill: blue !important; }'\n---\nblock-beta\nA\nclass A c  %%{init: {\u2028d\n`,
+      `---\nconfig:\n  themeCSS: '[class*="c d"] * { fill: blue !important; }'\n---\nblock-beta\n  A\n  class A c  %%{init: {\u2028d\n`,
+    ],
+    [
+      "a run before a cut directive in a state description under a style",
+      `stateDiagram-v2\nstate "d" as A : T  ${cut}\nstyle A white-space:pre\n`,
+      `stateDiagram-v2\n  state "d" as A : T  ${cut}\n  style A white-space: pre\n`,
+    ],
+    [
+      "a run before a cut directive in a state description under a classDef",
+      `stateDiagram-v2\nstate "d" as A : T  ${cut}\nclassDef x white-space-collapse:preserve\n`,
+      `stateDiagram-v2\n  state "d" as A : T  ${cut}\n  classDef x white-space-collapse: preserve\n`,
+    ],
+    [
+      "a single tab before a cut directive after a directive over lines",
+      `radar-beta\naccTitle: A%%{init: {\n}}%%B\t${cut}\naxis a, b\ncurve c{1, 2}\n`,
+      `radar-beta\n  accTitle: A%%{init: {\n}}%%B\t${cut}\n  axis a, b\n  curve c {1, 2}\n`,
+    ],
+    [
+      "tabs before a cut directive after a directive over lines in a loop",
+      `sequenceDiagram\nloop a%%{init: {\n}}%%b\t\t${cut}\nA->>B: x\nend\n`,
+      `sequenceDiagram\n  loop a%%{init: {\n}}%%b\t\t${cut}\n    A ->> B: x\n  end\n`,
+    ],
+    [
+      "a run before a cut directive in a description of a state",
+      `stateDiagram-v2\nA : alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+      `stateDiagram-v2\n  A : alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in a label of a state transition",
+      `stateDiagram-v2\nA --> B: alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+      `stateDiagram-v2\n  A --> B: alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in a note of a state",
+      `stateDiagram-v2\nnote left of A : alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+      `stateDiagram-v2\n  note left of A : alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in a label of a class relation",
+      `classDiagram\nA --> B : alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+      `classDiagram\n  A --> B : alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron  ${cut}\n`,
+    ],
+    [
+      "a run before a cut directive in the name of a section of a timeline",
+      `timeline\nsection T  ${cut}\n2020 : e\n`,
+      `timeline\n  section T  ${cut}\n    2020 : e\n`,
+    ],
+    [
+      "a run before a cut directive in the name of a section of a journey",
+      `journey\nsection T  ${cut}\na: 1: me\n`,
+      `journey\n  section T  ${cut}\n    a: 1: me\n`,
+    ],
+  ])("keeps the run of %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
 it("the head of an accDescr block on a style line with U+2028", async () => {
   const text =
     "eventmodeling accDescr { style:#x } accDescr\n{ D; X\u2028style:#y; }\ntf 01 evt A\n"
   await expectKept(text, text)
+})
+
+/**
+ * The arguments of a `click` call with a whitespace character that no fixture
+ * file holds (docs/compatibility.md, Call arguments that are drawn the same).
+ */
+const callArgumentExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "U+2028 between the arguments of a call that keeps the whitespace at their ends",
+    "flowchart TD\nA\nclick A call f( a,\u2028b )\n",
+    "flowchart TD\n  A\n  click A call f( a,\u2028b )\n",
+  ],
+  [
+    "U+2028 before a comment line between the arguments of a flowchart call",
+    "flowchart TD\nA\nclick A call f(x\u2028,\n%% c\ny)\n",
+    "flowchart TD\n  A\n  click A call f(x\u2028,\n    %% c\n    y)\n",
+  ],
+  [
+    "U+2029 between the arguments of a call that keeps the whitespace at their ends",
+    "flowchart TD\nA\nclick A call f( a,\u2029b )\n",
+    "flowchart TD\n  A\n  click A call f( a,\u2029b )\n",
+  ],
+  [
+    "U+2029 before a comment line between the arguments of a flowchart call",
+    "flowchart TD\nA\nclick A call f(x\u2029,\n%% c\ny)\n",
+    "flowchart TD\n  A\n  click A call f(x\u2029,\n    %% c\n    y)\n",
+  ],
+  [
+    "U+2028 before a line break between the arguments of a call",
+    "flowchart TD\nA\nclick A call f(x,\u2028\ny)\n",
+    "flowchart TD\n  A\n  click A call f(x,\u2028\ny)\n",
+  ],
+  [
+    "U+2028 before a comment line between the arguments of a class call",
+    "classDiagram\nclass A\nclick A call f(x\u2028,\n%% c\ny)\n",
+    "classDiagram\n  class A\n  click A call f(x\u2028,\n    %% c\n    y)\n",
+  ],
+  [
+    "U+2028 before a comment line between the arguments of a Gantt call",
+    "gantt\ndateFormat YYYY-MM-DD\nsection s\nx : id1, 2024-01-01, 1d\nclick id1 call f(x\u2028,\n%% c\ny)\n",
+    "gantt\n  dateFormat YYYY-MM-DD\n  section s\n    x : id1, 2024-01-01, 1d\n    click id1 call f(x\u2028,\n      %% c\n      y)\n",
+  ],
+  [
+    "U+2028 before a directive line between the arguments of an agentflow call",
+    "agentflow-beta TB\nA\nclick A call f(x\u2028,\n%%{init: {}}%%\ny)\n",
+    "agentflow-beta TB\n  A\n  click A call f(x\u2028,\n    %%{init: {}}%%\n    y)\n",
+  ],
+  [
+    "U+00A0 between a comma and a comment line of a flowchart call",
+    "flowchart TD\nA\nclick A call f(a,\u00a0\n%% c\nb)\n",
+    "flowchart TD\n  A\n  click A call f(a,\u00a0\n%% c\nb)\n",
+  ],
+  [
+    "U+00A0 between a parenthesis and a comment line of a flowchart call",
+    "flowchart TD\nA\nclick A call f(\u00a0\n%% c\na)\n",
+    "flowchart TD\n  A\n  click A call f(\u00a0\n%% c\na)\n",
+  ],
+  [
+    "U+00A0 between a comma and a comment line of a Gantt call",
+    "gantt\ndateFormat YYYY-MM-DD\nsection s\nx : id1, 2024-01-01, 1d\nclick id1 call f(a,\u00a0\n%% c\nb)\n",
+    "gantt\n  dateFormat YYYY-MM-DD\n  section s\n    x : id1, 2024-01-01, 1d\n    click id1 call f(a,\u00a0\n%% c\nb)\n",
+  ],
+]
+
+describe("the arguments of a click call with a character that no fixture file holds", () => {
+  it.each(callArgumentExamples)("prints %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
 })
 
 describe("a U+2028 in a comment on a header line that holds a `;`", () => {
