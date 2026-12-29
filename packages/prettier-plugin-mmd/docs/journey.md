@@ -358,6 +358,20 @@ under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 So `Make tea : 5: Me` is printed `Make tea: 5: Me`.
 
+A run of spaces and tabs inside the description is printed as one space, as
+between two words of a text
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)): the Db keeps the
+run, and mermaid.js draws the task without it, so `Make   tea: 5` is
+`Make tea: 5`, and a tab in the name is one space too. A description that holds
+a directive or a comment stays as written, and so does every description of a
+journey that declares `white-space`.
+
+[fixture: task-data/description-runs-one-space] [fixture:
+task-data/description-runs-directive-kept] [fixture:
+task-data/description-runs-white-space-kept] [fixture:
+task-data/description-runs-tab-and-semicolon-one-space] [fixture:
+statements-one-per-line/ignored-semicolon-after-two-spaces-task-colon]
+
 Where the name of a task of a section has padding before its colon (more than
 one space, or a tab), the colons of the section are lined up as those of a Gantt
 chart are, by
@@ -365,19 +379,21 @@ chart are, by
 [Padding that lines a column up](./printed-form.md#padding-that-lines-a-column-up)):
 the printer puts them one space after the longest name of the section, whether
 they were in one column or not, and sections share a column as those of a Gantt
-chart do ([Task data](./gantt.md#task-data)). Where the names that share a
-column all have one width, as the one name of a section of one task has, the
-colons touch them. The tasks before the first `section` are a section. A task is
-left out of the column where it runs over lines, also by a U+2028 or a U+2029,
-where a directive stands before it on its line or at the end of its description,
-and where its description, read without its directives and the whitespace at its
-end, is `title` or `section` (a space after `title` makes the line a title
-statement, and mermaid.js rejects `section` followed by two spaces); its padding
-does not make the colons of its section be lined up. A section where a name
-holds a tab is not lined up, and neither is one where lining the colons up would
-make a line longer than `printWidth`, as in a Gantt chart: where a task of the
-column of such a section has padding, every task of that column keeps the
-whitespace before its colon as written.
+chart do ([Task data](./gantt.md#task-data)), the column of a section being the
+one that its names are written in, before their runs are printed as one space.
+Where the names that share a column all have one width, as the one name of a
+section of one task has, the colons touch them. The tasks before the first
+`section` are a section. A task is left out of the column where it runs over
+lines, also by a U+2028 or a U+2029, where a directive stands before it on its
+line or at the end of its description, and where its description, read without
+its directives and the whitespace at its end, is `title` or `section` (a space
+after `title` makes the line a title statement, and mermaid.js rejects `section`
+followed by two spaces); its padding does not make the colons of its section be
+lined up. A section where a name keeps a tab, as one that holds a directive
+does, is not lined up, and neither is one where lining the colons up would make
+a line longer than `printWidth`, as in a Gantt chart: where a task of the column
+of such a section has padding, every task of that column keeps the whitespace
+before its colon as written.
 
 A task that is left out of the column keeps the whitespace before its colon
 where it is padding. One space there is left out, and so is one in a section
@@ -418,6 +434,7 @@ task-data/colon-touches-description] [fixture:
 task-data/description-padding-aligned] [fixture:
 task-data/description-padding-space-tab-aligned] [fixture:
 task-data/column-shared-across-sections] [fixture:
+task-data/colon-column-shared-by-the-written-names] [fixture:
 task-data/column-one-width-touching] [fixture:
 task-data/column-keyword-name-kept] [fixture:
 task-data/column-keyword-name-with-directive-kept] [test: a task named section,
@@ -1535,7 +1552,11 @@ line breaks included, so the text after it goes on the line of the directive
 `%%{x`, `y`, and `section S` keep the section `S`. Any other argument, as in
 `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as
 whitespace, so that the text after it goes on the line of the directive, or else
-to the end of the text, and the directive then takes the rest of the text.
+to the end of the text, and the directive then takes the rest of the text. A
+directive that a U+2028 or a U+2029 cuts is an exception: the whitespace before
+it and at the end of its line is printed as
+[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
+says.
 
 [fixture: directives/unclosed-at-end-of-text-kept] [fixture:
 directives/unclosed-after-statement-kept] [fixture:

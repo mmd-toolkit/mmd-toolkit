@@ -736,7 +736,7 @@ mermaid.js は、テキストを読む前にディレクティブを取り除く
 端の隣に空白がある場合は間に 1 つ空白を置き、ない場合は接したままにします。
 引用符のないテキストを整形した形と同じです。
 `x-axis "%%{x}%%%%{y}%%A"` は `x-axis %%{x}%% %%{y}%% A` と印字し、
-`x-axis "A%%{x}%%%%{y}%%"` は `x-axis A%%{x}%%%%{y}%%` と印字します。
+`x-axis "A%%{x}%%%%{y}%%"` は `x-axis A %%{x}%%%%{y}%%` と印字します。
 
 [fixture: quotes/points-and-axes-with-touching-directives]
 
@@ -1593,6 +1593,10 @@ title とアクセシビリティのテキストの先頭にあり、
 [test: U+2028 alone as the second text of an axis]
 [test: U+2028 at the end of a text before a comment]
 [test: U+2028 at the end of a text before a directive]
+[test: U+2028 after a directive that touches a text]
+[test: U+00A0 and a semicolon after a directive that touches a text]
+[test: U+00A0 after the directives that touch the texts of an axis]
+[test: U+00A0 after a directive that touches the name of a point]
 [test: U+2028 at the end of a text before a semicolon]
 [test: U+2028 at the end of a text on a line that a semicolon keeps together]
 [test: U+2028 at the end of a text before a directive and a U+2028]

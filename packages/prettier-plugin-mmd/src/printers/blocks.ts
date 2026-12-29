@@ -15,6 +15,7 @@ import {
   endsWithSpaceOrTab,
   endsWithTitleWord,
   includesLineSeparator,
+  followsTextOnLine,
   takesSpaceAtLineEnd,
   type LineEndPlace,
   keepsEndWhitespace,
@@ -67,6 +68,7 @@ import {
 import type { JoiningRegion, Source } from "./source.ts"
 import {
   findClosedDirectiveRangeStartingAt,
+  findDirectiveRangeStartingAt,
   findCoveringRange,
   findDirectiveEndingAt,
   findFirstIndex,
@@ -306,6 +308,11 @@ export interface BlockRules<Statement extends Positioned> {
    * the ordinary rule only joins a closer when another statement follows it.
    */
   readonly keptClosingJoin?: string
+  /**
+   * Whether the closing delimiter starts a line of its own after the gap from
+   * `start` to it at `end`, also where its line is kept.
+   */
+  readonly splitsClosingAfter?: (start: number, end: number) => boolean
   /**
    * Whether a kept first body line continues the opening line. False when
    * the layout moves an opening delimiter onto its call's line and the
@@ -1221,7 +1228,7 @@ export function printBlock<Statement extends Positioned>(
       includesLineSeparator(source.text.slice(end, run.range[0]))
     )
       return run
-    const directive = findClosedDirectiveRangeStartingAt(source, run.range[0])
+    const directive = findDirectiveRangeStartingAt(source, run.range[0])
     if (
       directive === undefined ||
       !takesSpaceAtLineEnd(source, { range: directive }, after)
@@ -1235,10 +1242,17 @@ export function printBlock<Statement extends Positioned>(
     run: ItemRun | null,
     statement: Statement,
   ): ItemRun | null {
-    return spaced(run, rules.printedEnd(statement), {
+    return spaced(run, rules.printedEnd(statement), lineEndedAfter(statement))
+  }
+
+  /** The printed line that a directive after `statement` ends. */
+  function lineEndedAfter(statement: Statement): LineEndPlace {
+    const start = printedStartOf(statement)
+    return {
       statement: rules.lineEndStatementOf?.(statement),
       opensBlock: false,
-    })
+      followsStatement: isKept(start) && followsTextOnLine(source, start),
+    }
   }
 
   /**
@@ -1853,6 +1867,9 @@ export function printBlock<Statement extends Positioned>(
       position = skipSpacesAndTabs(source, position + 1)
     const directive = findClosedDirectiveRangeStartingAt(source, position)
     let rest = directive?.[1] ?? position
+    // With no `;` before or after the directives, they are items at the end of
+    // the line, which print the space themselves.
+    let besideSemicolon = source.text[position - 1] === ";"
     for (;;) {
       rest = skipBlanks(
         source,
@@ -1868,6 +1885,7 @@ export function printBlock<Statement extends Positioned>(
           !keepsLineSemicolons(source, rest, kept.splitClosings))
       ) {
         rest++
+        besideSemicolon = true
         continue
       }
       const following = findClosedDirectiveRangeStartingAt(source, rest)
@@ -1878,12 +1896,9 @@ export function printBlock<Statement extends Positioned>(
       rules.lineEndStatementOf === undefined ||
       directive === undefined ||
       rest < to ||
+      !(besideSemicolon || source.text[rest] === ";") ||
       source.ignoredSemicolons.has(position - 1) ||
-      !takesSpaceAtLineEnd(
-        source,
-        { range: directive },
-        { statement: rules.lineEndStatementOf(last), opensBlock: false },
-      )
+      !takesSpaceAtLineEnd(source, { range: directive }, lineEndedAfter(last))
     )
       return undefined
     return position
@@ -2269,17 +2284,24 @@ export function printBlock<Statement extends Positioned>(
     printedEnd: number,
     hasLines: boolean,
   ): string | null {
+    const last = statements.at(-1)
+    const gapStart = last === undefined ? bounds.start : rules.printedEnd(last)
     if (
       bounds.isTopLevel ||
       !hasLines ||
-      splitsClosing(source, kept, bounds.end, rules.keptClosingJoin, printedEnd)
+      splitsClosing(
+        source,
+        kept,
+        bounds.end,
+        rules.keptClosingJoin,
+        printedEnd,
+      ) ||
+      rules.splitsClosingAfter?.(gapStart, bounds.end) === true
     )
       return null
     // The gap before the closing, where it is printed as written, holds the
     // whitespace that stands there, as the last line does where it ends with a
     // U+2028 or U+2029 as written.
-    const last = statements.at(-1)
-    const gapStart = last === undefined ? bounds.start : rules.printedEnd(last)
     const keepsGap =
       printedEnd >= bounds.end &&
       gapStart < bounds.end &&

@@ -432,8 +432,7 @@ Removing HTML from a name, or replacing an entity by the text it decodes to,
 changes the name that mermaid.js stores. A pair of percent signs inside a quoted
 name is name text too, and treating it as a comment would change the name or
 leave the string unclosed. A name between `'` is printed between `"`, unless it
-holds a `'`, a `"`, a backslash, a line break, a backquote, `&`, `#`, or `<`
-(see
+holds a `'`, a `"`, a line break, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. [Rule 3](./printed-form.md#3-a-spelling) gives
 the `"`: the examples in the documentation of mermaid.js write 408 of the 409
@@ -1657,8 +1656,7 @@ empty colon. Keep internal text, except that a run of spaces and tabs inside an
 `accDescr:` or `accTitle:` value is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 but a tab that stands alone in an `accTitle:` value stays, since the tooltip
-shows it, except before a directive that a U+2028 or a U+2029 cuts; braces after
-a colon remain line text.
+shows it; braces after a colon remain line text.
 
 [fixture: treemap/accessibility-lines/acc-title-single-tab-kept]
 

@@ -1674,7 +1674,8 @@ function findUncoveredText(
  * (docs/architecture.md, Label content). A text of only whitespace, one that
  * holds a comment or a directive, and one with no such space stay as written.
  * `keepsLeading` keeps the whitespace after the `[`, for a text that would be
- * read otherwise without it.
+ * read otherwise without it. `dropsBesideTrivia` drops it also where the text
+ * holds a comment or a directive and more than those.
  * The whitespace is dropped wherever an atom holds it, also inside a protected
  * `;` prefix (see `protectSemicolonPrefixes` and `dropPaddings`).
  */
@@ -1682,14 +1683,23 @@ export function trimBracketedText(
   source: Source,
   atoms: Atom[],
   range: Range,
-  { keepsLeading = false }: { readonly keepsLeading?: boolean } = {},
+  {
+    keepsLeading = false,
+    dropsBesideTrivia = false,
+  }: {
+    readonly keepsLeading?: boolean
+    readonly dropsBesideTrivia?: boolean
+  } = {},
 ): void {
   let from = range[0] + 1
   let to = range[1] - 1
   while (from < to && isBracketPadding(source.text[from])) from++
   while (to > from && isBracketPadding(source.text[to - 1])) to--
-  if (from === to || findTriviaBetween(source, range[0], range[1]).length > 0)
-    return
+  if (from === to) return
+  if (findTriviaBetween(source, range[0], range[1]).length > 0) {
+    if (!dropsBesideTrivia) return
+    if ([...textRead(source, from, to)].every(isWhitespace)) return
+  }
   const trailing: Range = [to, range[1] - 1]
   dropPaddings(
     source,
@@ -1737,6 +1747,25 @@ export interface TextEdit {
 }
 
 /**
+ * The edits of `added` that reach no range that an edit of `edits` replaces,
+ * and that stand at no range that one stands at, as a second insertion at an
+ * offset would.
+ */
+export function editsBesides(
+  edits: readonly TextEdit[],
+  added: readonly TextEdit[],
+): TextEdit[] {
+  return added.filter(
+    (edit) =>
+      !edits.some(
+        ({ range: [start, end] }) =>
+          (start < edit.range[1] && edit.range[0] < end) ||
+          (start === edit.range[0] && end === edit.range[1]),
+      ),
+  )
+}
+
+/**
  * Prints the replacement of each edit in place of its range, in the atom that
  * holds the range: the atom is given a replacement that leaves the rest of its
  * text as written. An edit that no atom holds whole (a gap between two atoms,
@@ -1754,10 +1783,15 @@ export function replaceInAtoms(
 ): void {
   const byAtom = new Map<number, TextEdit[]>()
   for (const edit of edits) {
-    const index = atoms.findIndex(
-      (atom) => atom.start <= edit.range[0] && edit.range[1] <= atom.end,
+    // The atoms are in source order and do not overlap.
+    const index = findFirstIndex(atoms, (atom) => atom.end >= edit.range[1])
+    const found = atoms.at(index)
+    if (
+      found === undefined ||
+      found.start > edit.range[0] ||
+      found.doc !== undefined
     )
-    if (index === -1 || atoms[index].doc !== undefined) continue
+      continue
     if (edit.replacement === source.text.slice(...edit.range)) continue
     const list = byAtom.get(index) ?? []
     list.push(edit)

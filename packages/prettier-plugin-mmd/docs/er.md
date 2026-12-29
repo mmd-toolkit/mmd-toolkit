@@ -461,7 +461,9 @@ A directive on the line of the `}`, before it, goes to a line of its own inside
 the block, and the `}` to the line after it.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this, as
 Prettier prints a comment before a closing `}` on a line of its own inside the
-block. A directive after the `}` keeps the whitespace written before it.
+block. A directive after the `}` that ends its line has one space before it, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says.
 
 [fixture: attribute-blocks/directive-before-closing-brace-own-line] [fixture:
 attribute-blocks/directive-after-closing-brace-kept]
@@ -3381,7 +3383,7 @@ pinned mermaid.js.
 
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/after-header-on-same-line] [fixture:
-directives/after-header-touching-kept] [fixture:
+directives/after-header-touching-spaced] [fixture:
 directives/whitespace-on-both-sides] [fixture: directives/touching-one-side]
 [fixture: directives/after-statement-at-end-of-line] [fixture:
 directives/in-blocks] [test: U+2029 and a directive in the gap between the type
@@ -3570,7 +3572,11 @@ it goes on the line of the directive (see
 `A`, `%%{x`, `B`, and `C` give the entities `A` and `C`. Any other argument, as
 in `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as
 whitespace, so that the text after it goes on the line of the directive, or else
-to the end of the text, and the directive then takes the rest of the text.
+to the end of the text, and the directive then takes the rest of the text. A
+directive that a U+2028 or a U+2029 cuts is an exception: the whitespace before
+it and at the end of its line is printed as
+[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
+says.
 
 [fixture: directives/unclosed-at-end-of-text-kept] [fixture:
 directives/unclosed-after-statement-kept] [fixture:

@@ -248,7 +248,7 @@ padding inside its quotes: every version that counts for a use case diagram
 draws a long label with them otherwise than without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
-a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. A string also stays between `'` where mermaid.js
 would read the added `"` as part of an HTML attribute (see
@@ -1463,8 +1463,10 @@ is dropped.
 
 Where the only `;` of a line stands before a directive, it is dropped and the
 directive stays: mermaid.js reads the line without that `;`. A directive that
-touches the `;` stays touching the style: `fill:#f00;%%{x}%%` is printed
-`fill: #f00%%{x}%%`.
+touches the `;` then ends the line after the style, and takes one space before
+it, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says: `fill:#f00;%%{x}%%` is printed `fill: #f00 %%{x}%%`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]

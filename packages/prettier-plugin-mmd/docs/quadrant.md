@@ -691,7 +691,7 @@ Directives that touch one another at an end of such a text of a point, an axis,
 or a quadrant have one space between them where the end has a space beside it,
 and stay touching where it has none, as the formatter prints them without the
 quotes: `x-axis "%%{x}%%%%{y}%%A"` is printed `x-axis %%{x}%% %%{y}%% A`, and
-`x-axis "A%%{x}%%%%{y}%%"` is printed `x-axis A%%{x}%%%%{y}%%`.
+`x-axis "A%%{x}%%%%{y}%%"` is printed `x-axis A %%{x}%%%%{y}%%`.
 
 [fixture: quotes/points-and-axes-with-touching-directives]
 
@@ -1512,20 +1512,24 @@ comment at the end of the text] [test: U+2029 at the end of the x-axis before a
 comment at the end of the text] [test: U+2028 at the end of a text on a line
 that a semicolon keeps together] [test: U+2028 alone as a text] [test: U+2028
 alone as the second text of an axis] [test: U+2028 at the end of a text before a
-comment] [test: U+2028 at the end of a text before a directive] [test: U+2028 at
-the end of a text before a semicolon] [test: spaces before U+2028 between the
-words of a text] [test: spaces around U+00A0 between the words of a text] [test:
-spaces before U+2028 in a string] [test: spaces before U+2028 in a title] [test:
-U+3000 and U+FEFF at the ends of a text and a name] [test: U+2028 after a text
-in quotes] [test: U+00A0 after the strings of an axis] [test: U+2028 after a
-string that needs quotes] [test: U+2028 after a Markdown string] [test: U+2028
-after a text in quotes before a comment] [test: U+2028 after a text in quotes
-before a semicolon] [test: U+2028 between the quotes at the ends of strings]
-[test: U+2028 before a `-` at the start of a text] [test: U+FEFF before a `-` at
-the start of a name] [test: a tab and U+2029 between the words of a text] [test:
-spaces after U+2028 between the words of a text] [test: spaces beside U+2028 in
-a Markdown string] [test: spaces beside U+2028 and U+2029 in the texts of an
-axis] [test: spaces beside U+2028 in an accDescr line]
+comment] [test: U+2028 at the end of a text before a directive] [test: U+2028
+after a directive that touches a text] [test: U+00A0 and a semicolon after a
+directive that touches a text] [test: U+00A0 after the directives that touch the
+texts of an axis] [test: U+00A0 after a directive that touches the name of a
+point] [test: U+2028 at the end of a text before a semicolon] [test: spaces
+before U+2028 between the words of a text] [test: spaces around U+00A0 between
+the words of a text] [test: spaces before U+2028 in a string] [test: spaces
+before U+2028 in a title] [test: U+3000 and U+FEFF at the ends of a text and a
+name] [test: U+2028 after a text in quotes] [test: U+00A0 after the strings of
+an axis] [test: U+2028 after a string that needs quotes] [test: U+2028 after a
+Markdown string] [test: U+2028 after a text in quotes before a comment] [test:
+U+2028 after a text in quotes before a semicolon] [test: U+2028 between the
+quotes at the ends of strings] [test: U+2028 before a `-` at the start of a
+text] [test: U+FEFF before a `-` at the start of a name] [test: a tab and U+2029
+between the words of a text] [test: spaces after U+2028 between the words of a
+text] [test: spaces beside U+2028 in a Markdown string] [test: spaces beside
+U+2028 and U+2029 in the texts of an axis] [test: spaces beside U+2028 in an
+accDescr line]
 
 ### Whitespace characters
 

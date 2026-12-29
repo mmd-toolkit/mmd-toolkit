@@ -959,7 +959,10 @@ of the text; the value of `todayMarker` ends at a `;`, and the value of
 [fixture: settings/hash-semicolon-percent-in-values]
 
 The one whitespace character that separates the keyword from its value is one
-space, whatever it was written, a tab or a line feed.
+space, whatever it was written, a tab or a line feed. The whitespace in an axis
+format before a directive that a U+2028 or a U+2029 cuts is one space too, and
+the whitespace at the end of its line is left out (see
+[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)).
 
 [fixture: settings/one-space-after-keyword] [fixture:
 settings/value-on-next-line]
@@ -1562,10 +1565,13 @@ spaces, and `b`, and `click t1 call a  %%{x}%%()` calls the function named `a`
 and two spaces, where `click t1 call a %%{x}%%()` calls the function named `a`
 and one space (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-The arguments have no whitespace at their ends or before a `,`, and one space
-after it: `f( 1,2 )` is printed `f(1, 2)`, since mermaid.js splits the arguments
-at the `,` outside quotes and trims each part, and calls the function with the
-same arguments (see
+Where a line break stands between the name and the `(`, as after a comment line,
+the lines from the name to the `(` stay as written: whitespace at the start of a
+line there is part of the name, which indenting the line would change. The
+arguments have no whitespace at their ends or before a `,`, and one space after
+it: `f( 1,2 )` is printed `f(1, 2)`, since mermaid.js splits the arguments at
+the `,` outside quotes and trims each part, and calls the function with the same
+arguments (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
 Prettier prints a comma with no whitespace before it and one space after it;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same
@@ -1583,7 +1589,8 @@ run of whitespace inside an argument without quotes stays for the same reason:
 `click A call f(a b)` gives it one space between them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-[fixture: click-statements/call-name-kept-arguments-spaced] [fixture:
+[fixture: click-statements/call-name-comment-line-kept] [fixture:
+click-statements/call-name-kept-arguments-spaced] [fixture:
 click-statements/call-name-middle-run-kept] [fixture:
 click-statements/call-name-and-argument-tabs-kept] [fixture:
 click-statements/call-name-runs-around-directive-kept] [fixture:
@@ -1603,10 +1610,12 @@ The string of a link is printed as written.
 
 [fixture: click-statements/href-string-kept]
 
-A string or an argument list written over lines is printed as written (see
-[Multi-line values](#multi-line-values)). A line break inside a link string
-stays because mermaid.js records it in the URL in the Db; joining the lines
-changes the link.
+A string written over lines is printed as written, and so is an argument that
+holds a line break (see [Multi-line values](#multi-line-values)). A line break
+at the start or the end of an argument is joined with the whitespace there:
+`call f(1,`, a line break, and `2)` is printed `call f(1, 2)`. A line break
+inside a link string stays because mermaid.js records it in the URL in the Db;
+joining the lines changes the link.
 
 [corpus fixture: gantt/gram-click-href-line-feed-inside]
 
@@ -2029,10 +2038,12 @@ T
 
 ### Multi-line values
 
-The arguments and the name of a call and the string of a link are kept as
-written, with the line breaks and the whitespace inside, since they are part of
-the value. Description-body lines instead align one step inside the line that
-holds the `{` under [Accessibility statements](#accessibility-statements).
+The name of a call, an argument, and the string of a link are kept as written,
+with the line breaks and the whitespace inside, since they are part of the
+value; a line break at the start or the end of an argument is no part of it and
+is joined (see [Click statements](#click-statements)). Description-body lines
+instead align one step inside the line that holds the `{` under
+[Accessibility statements](#accessibility-statements).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level:
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. The spaces and tabs at
@@ -2042,7 +2053,8 @@ which also says where they stay).
 
 [fixture: multi-line-values/call-arguments-kept] [fixture:
 multi-line-values/call-name-kept] [fixture: multi-line-values/href-string-kept]
-[fixture: multi-line-values/description-block-lines-kept] [fixture:
+[fixture: multi-line-values/call-arguments-over-lines-joined] [fixture:
+multi-line-values/description-block-lines-kept] [fixture:
 multi-line-values/description-line-trailing-spaces-kept]
 
 A comment line inside such a string is part of the string.
@@ -2055,7 +2067,7 @@ Input
 ```mmd
 gantt
 a : id1, 1d
-click id1 call f(1,
+click id1 call f(1
   2)
 ```
 
@@ -2065,7 +2077,7 @@ Output
 ```mmd
 gantt
   a : id1, 1d
-  click id1 call f(1,
+  click id1 call f(1
   2)
 ```
 
@@ -2189,7 +2201,8 @@ for spaces and tabs inside parentheses, as Prettier prints `f( )` as `f();`, so
 `f(    )` is printed `f()`, and mermaid.js reads it as the same call. A
 directive between them touches both parentheses, as under
 [Directives](#directives). The same holds for the parentheses with a line break
-between them, while a comment line there stays on its own line. Prettier joins
+between them, and a comment line there stands one level deeper than the
+statement, with the `)` below it at the level of the statement. Prettier joins
 the empty parentheses in `f(\n)` into `f()`, while a `//` comment inside the
 parentheses keeps its line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these forms.
@@ -2204,10 +2217,21 @@ A U+2028 or U+2029 between them is left out as spaces and tabs are, except where
 [test: U+2028 between the parentheses of a blank Gantt callback] [test: U+2029
 between the parentheses of a blank Gantt callback]
 
-Arguments with a comment line or a directive among them are printed as written
-through the `)`.
+A comment line, or a directive on a line of its own, between two arguments or
+beside a parenthesis of a call stands one level deeper than the statement, and a
+`)` that starts a line after it stands at the level of the statement. Arguments
+with a comment or a directive inside an argument, or beside other text on its
+line, are printed as written through the `)`. Arguments over lines where the
+line rule would ignore another `;` of the joined line stay as written too.
+Arguments that stay as written in a case of the list under
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)
+still have a comment or directive line between two arguments, and the line after
+it, one level deeper.
 
-[fixture: click-statements/callback-args-comment-line-kept]
+[fixture: click-statements/callback-args-comment-line-indented] [fixture:
+click-statements/call-arguments-comment-lines] [fixture:
+click-statements/call-arguments-over-lines] [fixture:
+click-statements/call-arguments-over-lines-line-rule-kept]
 
 Where whitespace was written between the `{` of a description block over lines
 and the text on its line, or between the text on the line of its `}` and the
@@ -2511,7 +2535,11 @@ line breaks included, so the text after it goes on the line of the directive
 `%%{x`, `y`, and `section S` keep the section `S`. Any other argument, as in
 `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as
 whitespace, so that the text after it goes on the line of the directive, or else
-to the end of the text, and the directive then takes the rest of the text.
+to the end of the text, and the directive then takes the rest of the text. A
+directive that a U+2028 or a U+2029 cuts is an exception: the whitespace before
+it and at the end of its line is printed as
+[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
+says.
 
 [fixture: directives/unclosed-at-end-of-text-kept] [fixture:
 directives/unclosed-after-statement-kept] [fixture:

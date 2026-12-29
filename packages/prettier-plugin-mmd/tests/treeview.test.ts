@@ -287,9 +287,9 @@ const directiveBesideTextRows: readonly {
   },
   {
     written: "T\u0085%%{x}%%  ",
-    title: "T\u0085%%{x}%%",
-    accTitle: "T\u0085%%{x}%%",
-    accDescr: "T\u0085%%{x}%%",
+    title: "T\u0085 %%{x}%%",
+    accTitle: "T\u0085 %%{x}%%",
+    accDescr: "T\u0085 %%{x}%%",
   },
   {
     written: "T\t%%{x}%%",
@@ -449,9 +449,9 @@ const directiveBesideTextRows: readonly {
   },
   {
     written: "T\u0085%%{x}%%",
-    title: "T\u0085%%{x}%%",
-    accTitle: "T\u0085%%{x}%%",
-    accDescr: "T\u0085%%{x}%%",
+    title: "T\u0085 %%{x}%%",
+    accTitle: "T\u0085 %%{x}%%",
+    accDescr: "T\u0085 %%{x}%%",
   },
   {
     written: "T %%{x}%%\u00a0%% c",
@@ -561,7 +561,7 @@ describe("the whitespace beside a directive in a title and in an accessibility l
         )
       await expectDirectiveRowKept(
         `treeView-beta\n${keyword} T\u0085%%{x}%%\nR\n`,
-        `treeView-beta\n  ${keyword} T\u0085%%{x}%%\n  R\n`,
+        `treeView-beta\n  ${keyword} T\u0085 %%{x}%%\n  R\n`,
       )
     }
   })
@@ -631,7 +631,7 @@ const whitespaceBeforeTheLastDirectiveRows: readonly WhitespaceBeforeTheLastDire
       tab: "T %%{x}%%",
       like: "T %%{x}%%",
       separator: "T %%{x}%%",
-      nel: "as written",
+      nel: "T{w} %%{x}%%",
     },
     {
       name: "treeview: the whitespace before the last directive, with spaces after it",
@@ -639,7 +639,7 @@ const whitespaceBeforeTheLastDirectiveRows: readonly WhitespaceBeforeTheLastDire
       tab: "T %%{x}%%",
       like: null,
       separator: "T %%{x}%%",
-      nel: "T{w}%%{x}%%",
+      nel: "T{w} %%{x}%%",
     },
     {
       name: "treeview: the whitespace before the last directive, with a tab after it",
@@ -647,7 +647,7 @@ const whitespaceBeforeTheLastDirectiveRows: readonly WhitespaceBeforeTheLastDire
       tab: "T %%{x}%%",
       like: null,
       separator: "T %%{x}%%",
-      nel: "T{w}%%{x}%%",
+      nel: "T{w} %%{x}%%",
     },
     {
       name: "treeview: the whitespace before the last directive, with a comment that touches it",
@@ -675,7 +675,7 @@ const whitespaceBeforeTheLastDirectiveRows: readonly WhitespaceBeforeTheLastDire
       tab: "T %%{x}%%%%{y}%%",
       like: "T %%{x}%%%%{y}%%",
       separator: "T %%{x}%%%%{y}%%",
-      nel: "as written",
+      nel: "T{w} %%{x}%%%%{y}%%",
     },
     {
       name: "treeview: the whitespace before the last directive, with a second directive after a space",
@@ -683,7 +683,7 @@ const whitespaceBeforeTheLastDirectiveRows: readonly WhitespaceBeforeTheLastDire
       tab: "T %%{x}%% %%{y}%%",
       like: "as written",
       separator: "as written",
-      nel: "as written",
+      nel: "T{w} %%{x}%% %%{y}%%",
       separatorTabBecomesASpace: true,
     },
     {
@@ -807,9 +807,15 @@ function printedBeforeTheLastDirective(
   printed: string,
   character: string,
 ): string {
-  return printed === "as written"
-    ? written.replace("{w}", character)
-    : printed.replace("{w}", character)
+  if (printed === "as written") return written.replace("{w}", character)
+  // Spaces and tabs before a last directive are part of the one space before it.
+  let run = character
+  while (
+    printed.startsWith("T{w} %%{") &&
+    (run.endsWith(" ") || run.endsWith("\t"))
+  )
+    run = run.slice(0, -1)
+  return printed.replace("{w}", run)
 }
 
 /**
@@ -875,10 +881,7 @@ async function expectRunsOfATabAndAnotherColumn(
                     withEachRunButASingleTabAsOneSpace(run),
                   )
                 : withEachRunOfSpacesAndTabsAsOneSpace(run)
-          const form =
-            printed === "as written"
-              ? row.written.replace("{w}", kept)
-              : printed.replace("{w}", kept)
+          const form = printedBeforeTheLastDirective(row.written, printed, kept)
           await expectDirectiveRowKeptUpToRuns(
             `treeView-beta\n${keyword} ${line}\n${statementAfter ? "R\n" : ""}`,
             `treeView-beta\n  ${keyword} ${form}\n${statementAfter ? "  R\n" : ""}`,

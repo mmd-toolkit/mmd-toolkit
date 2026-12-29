@@ -1157,10 +1157,11 @@ two spaces, where `click A call fn()` calls `fn`, and
 (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A line break there is kept too, and the statement stays on two lines. The
-arguments have no whitespace at their ends or before a `,`, and one space after
-it: `click A call f(  "x" ,y )` is printed `click A call f("x", y)`, since
-mermaid.js splits the arguments at the `,` outside quotes and trims each part,
-and calls the function with the same arguments (see
+arguments have no whitespace, and no line break, at their ends or before a `,`,
+and one space after it: `click A call f(  "x" ,y )` is printed
+`click A call f("x", y)`, since mermaid.js splits the arguments at the `,`
+outside quotes and trims each part, and calls the function with the same
+arguments (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
 An empty part keeps the space after the `,` before it, except at the end of the
 arguments: `click A call f(x,,y)` is printed `click A call f(x, , y)`, and
@@ -1207,11 +1208,11 @@ parentheses, as under [Directives](#directives).
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-touch]
 
-So do the parentheses with a line break between them, while a comment line there
-stays on its own line.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the gap of
-spaces, tabs, and line breaks inside the parentheses, as Prettier prints the
-call `f(\n);` as `f();`.
+So do the parentheses with a line break between them, and a comment line there
+stands one level deeper than the statement, with the `)` below it at the level
+of the statement. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+removes the gap of spaces, tabs, and line breaks inside the parentheses, as
+Prettier prints the call `f(\n);` as `f();`.
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-lines]
 
@@ -1221,14 +1222,29 @@ A U+2028 or U+2029 between them is left out as spaces and tabs are, except where
 [test: U+2028 between the parentheses of a blank class callback] [test: U+2029
 between the parentheses of a blank class callback]
 
-Arguments with a comment line or a directive among them are printed as written
-through the `)`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-keeps them as written: the arguments are a value that spreads over several
-lines, whose text stays as written, as the text inside a template literal of
-JavaScript does.
+A line break at the start or the end of an argument is joined with the
+whitespace there, and a line break inside an argument stays, since the function
+gets it: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps that
+line as written, as Prettier keeps the text inside a template literal of
+JavaScript. A comment line, or a directive on a line of its own, between two
+arguments or beside a parenthesis stands one level deeper than the statement,
+and a `)` that starts a line after it stands at the level of the statement.
+Arguments with a comment or a directive inside an argument, or beside other text
+on its line, are printed as written through the `)`. Arguments over lines whose
+joined line would be read otherwise stay as written too: a class diagram reads a
+line that holds `direction` and a value as a direction line, so
+`click A call f(x,`, a line break, and `direction TB)` stays. Arguments that
+stay as written in a case of the list under
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)
+still have a comment or directive line between two arguments, and the line after
+it, one level deeper.
 
-[fixture: whitespace-between-tokens/callback-args-comment-line-kept] [fixture:
-whitespace-between-tokens/callback-name-kept] [fixture:
+[fixture: whitespace-between-tokens/callback-arguments-over-lines] [fixture:
+whitespace-between-tokens/callback-args-comment-line-indented] [fixture:
+whitespace-between-tokens/callback-arguments-comment-lines] [fixture:
+whitespace-between-tokens/callback-arguments-over-lines-line-rule-kept]
+[fixture: whitespace-between-tokens/callback-arguments-direction-line-kept]
+[fixture: whitespace-between-tokens/callback-name-kept] [fixture:
 whitespace-between-tokens/callback-name-tab-kept] [fixture:
 whitespace-between-tokens/callback-name-directive-kept] [fixture:
 whitespace-between-tokens/callback-name-comment-line-kept] [corpus fixture:
@@ -2546,8 +2562,10 @@ semicolons-at-the-end-of-a-style-statement/style-after-member-and-two-empty-bloc
 
 Where the only `;` of a line stands before a directive, it is dropped and the
 directive stays: mermaid.js reads the line without that `;`. A directive that
-touches the `;` stays touching the style: `fill:#f00;%%{x}%%` is printed
-`fill: #f00%%{x}%%`.
+touches the `;` then ends the line after the style, and takes one space before
+it, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says: `fill:#f00;%%{x}%%` is printed `fill: #f00 %%{x}%%`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
