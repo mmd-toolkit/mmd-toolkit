@@ -23113,13 +23113,13 @@ after a comment line. See
   [fixture: timeline/periods-and-events/title-word-then-directive-line]
 
 - A section with a comment line or a directive between its keyword and text
-  keeps its complete source, including value-owned padding, except where the
-  line break after the directive is joined (see
-  [Line breaks after a directive](#line-breaks-after-a-directive)): mermaid.js
-  compares the names of sections, and the indentation would make another name.
-  So does a title whose line starts with `#`, or that a declared `white-space`
-  reaches, since the drawing shows the indentation there. A directive between
-  `title` and its text on one line is placed as under
+  keeps its complete source, including value-owned padding: mermaid.js compares
+  the names of sections, and the indentation would make another name. Only the
+  line break after the directive is joined in some places (see
+  [Line breaks after a directive](#line-breaks-after-a-directive)). A title
+  whose line starts with `#`, or that a declared `white-space` reaches, keeps
+  its source too, since the drawing shows the indentation there. A directive
+  between `title` and its text on one line is placed as under
   [Directives](./flowchart.md#directives). Accessibility lines instead follow
   [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives);
   the continuations stand one level deeper than the statement. A line that holds

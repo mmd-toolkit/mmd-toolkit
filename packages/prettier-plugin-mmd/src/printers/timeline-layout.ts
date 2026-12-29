@@ -428,7 +428,7 @@ function textStatementRules(
  * The separator may be a line break, with the text on the next line: that
  * line break is whitespace to the lexer, and the text moves to the line of
  * the `:`. A comment there keeps the line break, and the text after it stands
- * one level deeper, without the whitespace that was written before it: the
+ * one level deeper, without the spaces and tabs written before it: the
  * indentation is whitespace at the start of the event, which the drawing does
  * not show, also where a declared `white-space` reaches it, since an event is
  * drawn word by word. A statement is kept as written where such a text is

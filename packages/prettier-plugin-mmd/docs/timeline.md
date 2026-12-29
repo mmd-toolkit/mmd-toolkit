@@ -1637,9 +1637,9 @@ accessibility title is, and so is the text of an event after a comment line. The
 indentation is whitespace at the start of the text, which the drawing does not
 show
 ([the check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)).
-The text of such an event is printed without the whitespace that was written
-before it, so that the indentation is the same however the line was written,
-also where the text starts with a directive. So is it where a declared
+The text of such an event is printed without the spaces and tabs that were
+written before it, so that the indentation is the same however the line was
+written, also where the text starts with a directive. So is it where a declared
 `white-space` reaches the text: mermaid.js draws an event word by word, without
 the whitespace at the ends of a line. A title that a declared `white-space`
 reaches, or whose line starts with `#`, keeps its lines as written, since the
