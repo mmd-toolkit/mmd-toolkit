@@ -85,5 +85,5 @@ export function mindmapLeafLevelDbForFormattingComparison(
   const written = (before as { root?: MindmapDbNode | null }).root
   const printed = (after as { root?: MindmapDbNode | null }).root
   if (!written || !printed) return after
-  return { ...after, root: restore(written, printed) } as DbSummary
+  return { ...after, root: restore(written, printed) } as unknown as DbSummary
 }

@@ -686,12 +686,12 @@ The lines of an icon are printed as one line, its words one space apart, as
 list of classes, so a line break draws as one space does, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between two words, as for the runs of one line (see
-[Icons and classes](#icons-and-classes)). An icon stays as written where it
-holds `%%`, whose line would become classes of the icon, U+2028, or U+2029,
-where joining the lines would change which `;` mermaid.js ignores
-(`::icon(style:#x`, a line break, and `;y)`), where a comment or a directive
-follows its `)`, and where the CSS of the diagram can read the `class` attribute
-in a version that writes the icon there (see
+[Decorations](#decorations)). An icon stays as written where it holds `%%`,
+whose line would become classes of the icon, U+2028, or U+2029, where joining
+the lines would change which `;` mermaid.js ignores (`::icon(style:#x`, a line
+break, and `;y)`), where a comment or a directive follows its `)`, and where the
+CSS of the diagram can read the `class` attribute in a version that writes the
+icon there (see
 [Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
 
 [fixture: multi-line-texts/shape-text] [fixture: multi-line-texts/string]
