@@ -115,16 +115,17 @@ export function layoutPacketStatement(
   const rules = new Map(protectedLayout.rules)
   const writtenGapsBefore = new Set(protectedLayout.writtenGapsBefore)
   const textGapsBefore = new Set(protectedLayout.textGapsBefore)
-  for (const item of statement.textBeforeLabel) {
+  const [labelStart] = statement.label.range
+  for (const [index, item] of statement.textBeforeLabel.entries()) {
     if (item.kind !== "directive") continue
     rules.set(item.range[0], "space")
-    const [labelStart] = statement.label.range
+    const next = statement.textBeforeLabel[index + 1] ?? statement.label
     if (
-      findTriviaBetween(source, item.range[1], labelStart).length > 0 &&
+      findTriviaBetween(source, item.range[1], next.range[0]).length > 0 &&
       !source.text.slice(item.range[1], labelStart).includes("\n")
     ) {
-      writtenGapsBefore.delete(labelStart)
-      textGapsBefore.delete(labelStart)
+      writtenGapsBefore.delete(next.range[0])
+      textGapsBefore.delete(next.range[0])
     }
   }
   return { ...protectedLayout, rules, writtenGapsBefore, textGapsBefore }

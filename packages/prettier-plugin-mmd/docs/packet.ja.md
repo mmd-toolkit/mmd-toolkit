@@ -303,6 +303,7 @@ packet
 [fixture: packet/block-colons/colon-directive-before-hidden-directive]
 [fixture: packet/block-colons/colon-directive-after-hidden-directive]
 [fixture: packet/block-colons/colon-directive-after-hidden-directive-line-break]
+[fixture: packet/block-colons/colon-directive-between-hidden-directives]
 [fixture: packet/block-colons/colon-hidden-directives-touching]
 
 [fixture: packet/block-colons/colon-global-after]
