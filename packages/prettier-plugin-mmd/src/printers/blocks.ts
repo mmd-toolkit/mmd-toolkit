@@ -1962,7 +1962,7 @@ export function printBlock<Statement extends Positioned>(
         ) ?? []) {
           const [start, end] = replacement.range
           if (
-            start < statement.range[0] ||
+            start < printedStartOf(statement) ||
             end > statement.range[1] ||
             start > end ||
             start < stretch.start ||

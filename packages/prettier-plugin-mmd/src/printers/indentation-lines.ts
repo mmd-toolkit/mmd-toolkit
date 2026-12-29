@@ -165,7 +165,13 @@ export function placeLeadingDirectives(
   readonly head: Doc
   readonly column: string
 } {
-  const gaps = fitDirectiveGaps(leading.gaps, column)
+  // Directives that touch each other take one space, which the indentation
+  // before the first one gives up (docs/compatibility.md, Directives that touch
+  // each other).
+  const spaced = leading.gaps.map((gap, index) =>
+    index < leading.gaps.length - 1 && gap === 0 ? 1 : gap,
+  )
+  const gaps = fitDirectiveGaps(spaced, column)
   const written = gaps.reduce((sum, gap) => sum + gap, 0)
   return {
     indentation: character.repeat(column - written),

@@ -60,7 +60,7 @@ mermaid.js がディレクティブを取り除いた後に `;` がヘッダー�
 横のディレクティブとコメントは、初めからコロンのない行と同じに印字します。
 `cynefin-beta%%{x}%%:%% c` は `cynefin-beta%%{x}%% %% c` と印字します。
 ディレクティブは行の終わりではないので、前に空白を置きません。
-`cynefin-beta%%{x}%%:%%{y}%%` は `cynefin-beta %%{x}%%%%{y}%%` と印字します。
+`cynefin-beta%%{x}%%:%%{y}%%` は `cynefin-beta %%{x}%% %%{y}%%` と印字します。
 
 [fixture: cynefin/header/colon-between-touching-directives-dropped]
 [fixture: cynefin/header/colon-before-comment-dropped]

@@ -35,9 +35,8 @@ without the colon. Spaces or tabs before a closed directive that stands before
 the colon, before the colon, or on both sides make no difference:
 `radar-beta %%{x}%%:`, `radar-beta%%{x}%% :`, and `radar-beta %%{x}%% :` are
 printed `radar-beta %%{x}%%`, as are the same headers with a tab, and
-`radar-beta %%{x}%% %%{y}%% :` is printed `radar-beta %%{x}%%%%{y}%%`. A space
-or a tab between two directives goes the same way: `radar-beta%%{x}%% %%{y}%%:`
-is printed `radar-beta %%{x}%%%%{y}%%`. With no colon the spaces stay:
+`radar-beta %%{x}%% %%{y}%% :` is printed `radar-beta %%{x}%% %%{y}%%`, and so
+is `radar-beta%%{x}%% %%{y}%%:`. With no colon the spaces stay:
 `radar-beta %%{x}%%` is not changed, and `radar-beta%%{x}%% %%{y}%%` is printed
 `radar-beta %%{x}%% %%{y}%%`. The gaps are printed as under
 [Directives](./flowchart.md#directives): mermaid.js removes a directive before
@@ -45,34 +44,35 @@ it reads the text, so a gap is printed as its ordinary rule prints it without
 the directive, and the directive stands after the space of that rule. For the
 kind of the colon after a header, see
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is). Two directives
-touch each other before a colon, and with no colon keep whether whitespace
-separates them, a run becoming one space. The colon stays before an unclosed
-directive too: `radar-beta:%%{x y`, a line break, and `axis North` stay as
-written. So does `radar-beta%%{x y:`, a line break, and `axis a`: the colon
-after a directive that is not closed stays where a statement is what comes first
-after it, since without it the directive would take the line break, and where
-the whitespace before it holds a character other than a space or a tab (see
+that touch, also before a colon, have one space between them (see
+[Directives that touch each other](./compatibility.md#directives-that-touch-each-other)),
+and a run of spaces and tabs between two becomes one space. The colon stays
+before an unclosed directive too: `radar-beta:%%{x y`, a line break, and
+`axis North` stay as written. So does `radar-beta%%{x y:`, a line break, and
+`axis a`: the colon after a directive that is not closed stays where a statement
+is what comes first after it, since without it the directive would take the line
+break, and where the whitespace before it holds a character other than a space
+or a tab (see
 [The colon after a header](./compatibility.md#the-colon-after-a-header)). Hidden
 forms, global trivia and protected semicolon segments keep their source
 boundaries instead. Empty bodies remain empty.
 
-Apart from the whitespace between two directives before the colon and the
-whitespace right before the colon, a colon that is left out changes nothing
-around it where no statement follows on the line: the directives and comments
-beside it are printed as on the line that never had the colon. So
+Apart from the whitespace right before the colon, a colon that is left out
+changes nothing around it where no statement follows on the line: the directives
+and comments beside it are printed as on the line that never had the colon. So
 `radar-beta%%{x}%%:%% c` is printed `radar-beta%%{x}%% %% c`, with no space
 before the directive, which does not end the line, and one before the comment
 (see [Comments](#comments)). The space before the colon of
 `radar-beta%%{x}%% :%% c` is that one space, so it is printed the same, and
-`radar-beta%%{x}%%:%%{y}%%` is printed `radar-beta %%{x}%%%%{y}%%`. Where spaces
-or tabs stand on both sides of the colon, one space stays:
+`radar-beta%%{x}%%:%%{y}%%` is printed `radar-beta %%{x}%% %%{y}%%`. Where
+spaces or tabs stand on both sides of the colon, one space stays:
 `radar-beta%%{x}%% : %% c` is printed `radar-beta%%{x}%% %% c`. A hidden form
 after the colon, right after it or after whitespace, stands against the
 directive before it: `radar-beta %%{x}%% :%%{!x}%%` and
 `radar-beta %%{x}%% : %%{!x}%%` are printed `radar-beta %%{x}%%%%{!x}%%`. So do
 directives between the colon and such a form:
 `radar-beta %%{x}%% :%%{y}%% %%{!x}%%` is printed
-`radar-beta %%{x}%%%%{y}%%%%{!x}%%`.
+`radar-beta %%{x}%% %%{y}%%%%{!x}%%`.
 
 A hidden form on the line of the header reaches to the end of that line, so a
 colon can follow it on the next line. Such a colon is removed with its line

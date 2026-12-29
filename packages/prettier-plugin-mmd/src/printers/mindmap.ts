@@ -193,8 +193,10 @@ function lineBlockRules(
     kept: findMindmapKeptLines(source),
     printedEnd: findMindmapPrintedEnd,
     lineEndStatementOf: (line) => line,
-    writtenReplacements: (line) =>
-      findTouchingCommentSpaces(source, findMindmapPrintedEnd(line)),
+    writtenReplacements: (line) => [
+      ...(leadingRuns.get(line)?.replacements ?? []),
+      ...findTouchingCommentSpaces(source, findMindmapPrintedEnd(line)),
+    ],
     holdsStatements: () => false,
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,

@@ -577,7 +577,7 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: two directives before end and a semicolon",
     input: "agentflow-beta\nconnector %%{x}%% %%{y}%% end  ;%% c\nB\n",
-    output: "agentflow-beta\n  connector %%{x}%%%%{y}%%end%% c\n  B\n",
+    output: "agentflow-beta\n  connector %%{x}%% %%{y}%%end%% c\n  B\n",
   },
   {
     name: "agentflow: a directive before a flow named end",

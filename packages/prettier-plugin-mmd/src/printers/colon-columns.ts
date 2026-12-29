@@ -4,6 +4,7 @@ import type { MermaidAst } from "../parser.ts"
 import type { Atom } from "./atoms.ts"
 import { maxOf } from "./collections.ts"
 import { placeInPrinted } from "./directive-interior.ts"
+import { takesSpaceBetweenDirectives } from "./gap.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import { lineStartOf, takesDirectivesOnOwnLine } from "./kept-lines.ts"
 import { significantIndentationWidth } from "./lines.ts"
@@ -241,7 +242,14 @@ function widthBeforeOnPrintedLine(
     if (!countsDirectives || item.type !== "Directive" || text.includes("\n"))
       return null
     width += util.getStringWidth(text)
-    if (isSpaceOrTab(source.text[item.range[1]])) width++
+    // One space follows it where whitespace does, or where it touches another
+    // directive and a space is put between them.
+    const end = item.range[1]
+    if (
+      isSpaceOrTab(source.text[end]) ||
+      takesSpaceBetweenDirectives(source, end)
+    )
+      width++
   }
   return width
 }

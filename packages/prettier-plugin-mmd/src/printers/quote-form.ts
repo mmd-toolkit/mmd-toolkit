@@ -187,6 +187,14 @@ function directiveTextWithoutQuotes(
       .join(spaced ? " " : "")
   }
 
+  // Directives that touch each other take one space where they start the line,
+  // end it, or stand apart from what precedes them.
+  const spacedLeading = !before.endsWith(":::")
+  const spacedTrailing =
+    followed ||
+    (rest === "" && !followsLeadingPercents(source, trailingStart)) ||
+    isSpaceOrTab(source.text[trailingStart - 1])
+
   // Where the directives end the printed line without the quotes.
   const comment = findCommentAfter(source, after)
   const endsLine =
@@ -198,11 +206,11 @@ function directiveTextWithoutQuotes(
     (comment === undefined || comment.crossesLineBreak)
 
   return [
-    atEnd(from, leadingEnd, spaceBefore),
+    atEnd(from, leadingEnd, spacedLeading),
     spaceBefore && leadingEnd > from ? " " : "",
     source.text.slice(leadingEnd, trailingStart),
     (followed && trailingStart < to) || endsLine ? " " : "",
-    atEnd(trailingStart, to, followed),
+    atEnd(trailingStart, to, spacedTrailing),
   ].join("")
 }
 

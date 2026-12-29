@@ -42,6 +42,10 @@ import {
   mindmapTextDiagramTypes,
 } from "./mindmap-text-margins.ts"
 import {
+  spacedDirectiveDbForFormattingComparison,
+  spacedDirectiveDiagramTypes,
+} from "./spaced-directive-margins.ts"
+import {
   stateDbForFormattingComparison,
   stateNotePositionDbForFormattingComparison,
 } from "./state-note-margins.ts"
@@ -243,6 +247,11 @@ function restoreByDiagramType(
     restored(
       "compatibility.md#directives-at-the-end-of-a-line",
       lineEndDirectiveDbForFormattingComparison(before, compared, beforeSource),
+    )
+  if (spacedDirectiveDiagramTypes.has(type))
+    restored(
+      "compatibility.md#directives-that-touch-each-other",
+      spacedDirectiveDbForFormattingComparison(before, compared, beforeSource),
     )
   restored(
     "compatibility.md#description-blocks-inside-a-subgraph-or-a-flow",
