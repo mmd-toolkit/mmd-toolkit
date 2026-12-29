@@ -12157,14 +12157,14 @@ describe("a state diagram with a semicolon that a line keeps", () => {
 
 /**
  * Whitespace other than a space and a tab that is the whole text after a `:`,
- * without a U+2028 or a U+2029, is printed as one space
- * (docs/sequence.md, Colons).
+ * without a U+2028 or a U+2029, is printed as one space, except at the end of
+ * the diagram (docs/sequence.md, Colons).
  */
 const sequenceBlankTexts: readonly (readonly [string, string, string])[] = [
   [
     "U+00A0 as the entire text of a message",
-    "sequenceDiagram\nA->>B:\u00a0\n",
-    "sequenceDiagram\n  A ->> B: \n",
+    "sequenceDiagram\nA->>B:\u00a0\nB->>A: y\n",
+    "sequenceDiagram\n  A ->> B: \n  B ->> A: y\n",
   ],
   [
     "U+00A0 after a message to title before a directive",
@@ -12173,13 +12173,13 @@ const sequenceBlankTexts: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+3000 as the entire text of a note",
-    "sequenceDiagram\nNote left of A:\u3000\n",
-    "sequenceDiagram\n  Note left of A: \n",
+    "sequenceDiagram\nNote left of A:\u3000\nB->>A: y\n",
+    "sequenceDiagram\n  Note left of A: \n  B ->> A: y\n",
   ],
   [
     "U+FEFF as the entire text of a `links` statement",
-    "sequenceDiagram\nlinks A:\ufeff\n",
-    "sequenceDiagram\n  links A: \n",
+    "sequenceDiagram\nlinks A:\ufeff\nB->>A: y\n",
+    "sequenceDiagram\n  links A: \n  B ->> A: y\n",
   ],
   [
     "U+00A0 as the entire text of a message, with a `;` after it",
@@ -12190,6 +12190,11 @@ const sequenceBlankTexts: readonly (readonly [string, string, string])[] = [
     "U+00A0 as the entire text of a message in a block",
     "sequenceDiagram\nalt a\nA->>B:\u00a0\nend\n",
     "sequenceDiagram\n  alt a\n    A ->> B: \n  end\n",
+  ],
+  [
+    "U+00A0 as the entire text of a message that ends the diagram",
+    "sequenceDiagram\nA->>B:\u00a0\nB->>A:\u00a0\n",
+    "sequenceDiagram\n  A ->> B: \n  B->>A:\u00a0\n",
   ],
 ]
 

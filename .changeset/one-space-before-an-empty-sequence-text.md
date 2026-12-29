@@ -7,5 +7,4 @@ with an empty text: `A->>B:%%{init: {}}%%` followed by spaces becomes
 `A ->> B: %%{init: {}}%%`. 0.9.0 began to keep the whitespace character written
 there, because mermaid.js 10.9.8 rejects a `:` with nothing after it, so a tab
 stayed a tab and some lines with a directive were left unformatted. A space now
-gives that character, and a line with a `;` right after the `:` still stays as
-written.
+gives that character, except where a no-break space ends the diagram.

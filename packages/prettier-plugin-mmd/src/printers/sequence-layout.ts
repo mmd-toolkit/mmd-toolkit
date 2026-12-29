@@ -424,6 +424,12 @@ interface ColonRemainder {
    * the `:`.
    */
   readonly splitsTitleDirectives: boolean
+  /**
+   * Whether that whitespace ends the text and starts with a character that is
+   * no space or tab. Prettier removes a space at the end of a code block in
+   * Markdown, but not such a character.
+   */
+  readonly endsText: boolean
 }
 
 /**
@@ -483,7 +489,21 @@ function scanAfterBareColon(
       holdsDirective &&
       !isSpaceOrTab(first) &&
       isTitleId(colonOwnerOf(statement)),
+    endsText:
+      holdsWhitespace &&
+      !holdsDirective &&
+      !isSpaceOrTab(first) &&
+      isLastLineOfText(source, end),
   }
+}
+
+/** Whether only whitespace and `;` follow `offset` up to the end of the text. */
+function isLastLineOfText(source: Source, offset: number): boolean {
+  for (let index = offset; index < source.text.length; index++) {
+    const character = source.text.charAt(index)
+    if (character !== ";" && !isWhitespace(character)) return false
+  }
+  return true
 }
 
 /**
@@ -567,14 +587,16 @@ export function readsItsColonWhitespace(
 
 /**
  * Whether what follows a bare `:` keeps its line as written: a U+2028 or a
- * U+2029, a `;` that the line rule ignores right after the `:`, or, after the
- * id `title`, directives that no space precedes.
+ * U+2029, a `;` that the line rule ignores right after the `:`, after the id
+ * `title` directives that no space precedes, or a whitespace character right
+ * after the `:` that is no space or tab and ends the text.
  */
 function keepsColonLine(remainder: ColonRemainder): boolean {
   return (
     remainder.holdsSeparator ||
     remainder.startsWithSemicolon ||
-    remainder.splitsTitleDirectives
+    remainder.splitsTitleDirectives ||
+    remainder.endsText
   )
 }
 

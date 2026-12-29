@@ -1428,7 +1428,8 @@ mermaid.js は題かどうかを判定する前に、文字参照をプレース
 
 mermaid.js はテキストを両端の空白を除いて読みます。
 テキストが空で `:` の後に空白があるときは、`:` の後に空白を 1 つ置き、
-続けてディレクティブを置いて、ほかの空白は残しません。
+続けてディレクティブを置きます。
+ディレクティブが 2 つあれば間に空白を 1 つ置き、ほかの空白は残しません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、コロンの後の空白 1 つと、
 行末に空白とタブを残さないことを与えます。
 そこにあるほかの空白は、テキストの一部ではありません。
@@ -1458,7 +1459,7 @@ Chromium で解析すると、その文字のない形を、対象にする版�
 [test: U+00A0 as the entire text of a message, with a `;` after it]
 [test: U+00A0 as the entire text of a message in a block]
 
-行を書かれたまま残すのは、次の 3 つの場合です。
+行を書かれたまま残すのは、次の 4 つの場合です。
 1 つ目は、`:` の後の空白に U+2028 か U+2029 がある場合です。
 2 つ目は、行の規則が無視する `;` が `:` の直後にある場合で、
 `;` とその後の空白が一緒に残るようにします。
@@ -1469,11 +1470,16 @@ Chromium で解析すると、その文字のない形を、対象にする版�
 ディレクティブの前に空白を足すと、
 ディレクティブを取り除いた後の `title:` の後に空白が 2 文字残ることがあり、
 mermaid.js はそれを題として読みます。
+4 つ目は、図の終わりで、空白とタブ以外の空白文字が `:` の直後にある場合です。
+図が Markdown のコードブロックを終わらせるとき、
+Prettier はそこにある空白を取り除きますが、その文字は取り除きません。
 
 [fixture: colons/ignored-semicolon-before-empty-text-whitespace]
 [fixture: directives/title-id-space-between-directives]
+[fixture: directives/title-id-directive-after-a-tab]
 [test: U+2029 as the entire text of a `link` statement]
 [test: a space and U+2028 as the entire text of a message]
+[test: U+00A0 as the entire text of a message that ends the diagram]
 
 残した空白は、Markdown のコードブロックの最後の行の末尾では失われます。
 プラグインの印字によらず、Prettier が取り除くからです。

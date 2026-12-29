@@ -1368,16 +1368,16 @@ colons/title-id-hash-comment]
 
 mermaid.js reads the text without the whitespace at its ends. When the text is
 empty and whitespace follows the `:`, the line is printed with one space after
-the `:`, then its directives, and no other whitespace.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
-after a colon and no spaces or tabs at the end of a line, and other whitespace
-there is no part of a text. So a tab, a run of spaces, and a no-break space
-after the `:` are each printed as one space, and `A->>B:%%{init: {}}%%` followed
-by two spaces is printed `A ->> B: %%{init: {}}%%`. The space stays at the end
-of a line: `A->>B: ` is a message with an empty text, while some versions that
-count reject `A->>B:` (their text rule needs a character at least, and that of
-the later versions does not), and so they reject a note and a `links`, `link`,
-`properties`, or `details` statement the same way (see
+the `:`, then its directives, with one space between two of them, and no other
+whitespace. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
+one space after a colon and no spaces or tabs at the end of a line, and other
+whitespace there is no part of a text. So a tab, a run of spaces, and a no-break
+space after the `:` are each printed as one space, and `A->>B:%%{init: {}}%%`
+followed by two spaces is printed `A ->> B: %%{init: {}}%%`. The space stays at
+the end of a line: `A->>B: ` is a message with an empty text, while some
+versions that count reject `A->>B:` (their text rule needs a character at least,
+and that of the later versions does not), and so they reject a note and a
+`links`, `link`, `properties`, or `details` statement the same way (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Parsed in Chromium, the text without that character was rejected by some of the
 versions that count and read by the others (see
@@ -1391,19 +1391,22 @@ the entire text of a `links` statement] [test: U+00A0 as the entire text of a
 message, with a `;` after it] [test: U+00A0 as the entire text of a message in a
 block]
 
-The line stays as written in three cases. A U+2028 or a U+2029 is part of the
+The line stays as written in four cases. A U+2028 or a U+2029 is part of the
 whitespace after the `:`. A `;` that the line rule ignores stands directly after
 the `:`, so that it and the whitespace after it stay together; a `;` that the
 line rule ignores elsewhere before that whitespace is removed before the
 whitespace is recognized. The id before the `:` is `title` and directives follow
 the `:` with no space or tab before them: a space added before them can leave
 two characters of whitespace after `title:` once they are removed, which
-mermaid.js reads as a title.
+mermaid.js reads as a title. A whitespace character other than a space and a tab
+follows the `:` directly at the end of the diagram: Prettier removes a space
+there where the diagram ends a code block in Markdown, but not such a character.
 
 [fixture: colons/ignored-semicolon-before-empty-text-whitespace] [fixture:
-directives/title-id-space-between-directives] [test: U+2029 as the entire text
-of a `link` statement] [test: a space and U+2028 as the entire text of a
-message]
+directives/title-id-space-between-directives] [fixture:
+directives/title-id-directive-after-a-tab] [test: U+2029 as the entire text of a
+`link` statement] [test: a space and U+2028 as the entire text of a message]
+[test: U+00A0 as the entire text of a message that ends the diagram]
 
 The space that stays is lost at the end of the last line of a code block in
 Markdown, where Prettier removes it whatever the plugin prints (see
