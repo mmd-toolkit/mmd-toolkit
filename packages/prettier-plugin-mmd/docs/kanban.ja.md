@@ -298,15 +298,23 @@ kanban
 
 ### 形
 
-形の開きと閉じは、書かれたまま印字します。
-閉じは開きと合っていなくてもよく、`S[x)` は受理されます。
-`S[x]` と書き換えても Db は同じです。
-どの形の族も同じです。
-`S[x]`、`A(y)`、`B((z))`、`C{{q}}`、`D)w(`、`E))v((`、
-ダッシュの書き方 `F-)"bang"(-` と `G(-"cloud"-)` です。
-id のない形（`[S]`）も同じです。
+形の閉じは、開きと合うものにして印字します。
+`S[x)` は `S[x]`、`A(y]` は `A(y)` と印字します。
+閉じは開きと合っていなくてもよく、合うものにしてもノードと図は同じなので、
+[規則 3](./printed-form.ja.md#3-綴り)が、
+開きと閉じを合わせて書く mermaid.js の文書の例の綴りを与えます。
+組は `S[x]`、`A(y)`、`B((z))`、`C{{q}}`、`D)w(`、`E))v((` と、
+ダッシュの書き方 `F-)bang(-`、`G(-"cloud"-)` です。
+`F-)bang(-` の id は `F-` で、閉じの `(-` は残します。
+id のない形（`[S]`）でも同じです。
+id がなければ、開きの `-)` は `(-` と組になり、`-)x)` は `-)x(-` と印字します。
+開きの `(-` の後では、テキストを引用符なしで印字するとき、
+`D(-x)` のように閉じを書かれたまま残します。
+引用符のないテキストは、閉じ `-)` の `-` を自分の文字として読むからです。
 
 [fixture: shapes/mismatched] [fixture: shapes/matching-closer]
+[fixture: shapes/closer-after-a-dash-opener]
+[fixture: shapes/closer-after-a-dash-without-id]
 [fixture: shapes/shape-families] [fixture: shapes/shape-alone]
 [fixture: shapes/db-shape-square] [fixture: shapes/db-shape-round]
 [fixture: shapes/db-shape-circle] [fixture: shapes/db-shape-hexagon]
@@ -345,8 +353,8 @@ kanban
 
 ```mmd
 kanban
-  S[x)
-    A(y]
+  S[x]
+    A(y)
     B))z((
     C{{q}}
 ```
@@ -472,18 +480,29 @@ markdown 文字列は書かれたまま残します。
 を参照してください。
 文字列とダッシュの間にディレクティブがあっても、変わりません。
 mermaid.js は、テキストを読む前にそれらを取り除くので、
-`card7("x"%%{init: {}}%%-)` は引用符を残し、
+`card7(-"x"%%{init: {}}%%-)` は引用符を残し、
 `card9(-%%{init: {}}%%"y z")` は引用符を外します。
+開きと合わない閉じ `-)` は合うものにして印字するので（[形](#形) を参照）、
+そこではダッシュが引用符を残す理由になりません。
+`card10("x"-)` は `card10(x)` と印字します。
 
 [fixture: quotes/labels-without-quotes]
 [fixture: quotes/labels-that-need-quotes]
 [fixture: quotes/dash-closer-after-a-directive-kept]
+[fixture: quotes/unmatched-dash-closer]
 [fixture: quotes/dash-opener-string-unquoted]
 [fixture: line-rule-and-kept-lines/lex-label-style-rule-upper]
 
-閉じたディレクティブを含むカードのラベルは、引用符を保ちます。
+閉じたディレクティブを含むラベルも、ほかのラベルと同じく引用符を外します。
+`A["x%%{init: {}}%%y"]` は `A[x%%{init: {}}%%y]` と印字します。
+mermaid.js はディレクティブを取り除いてからテキストを読むので、
+上の条件はディレクティブを除いたテキストに当てはめ、
+ディレクティブは書かれた位置に残します。
+``"%%{init: {}}%%`x`"`` のように、
+除くと markdown 文字列になるテキストは引用符を保ちます。
 
 [fixture: quotes/card-label-with-a-closed-directive]
+[fixture: quotes/directive-labels-that-need-quotes]
 
 入力
 ([quotes/labels-without-quotes-input.mmd](../tests/fixtures/kanban/quotes/labels-without-quotes-input.mmd)):
@@ -664,14 +683,12 @@ kanban
 データブロック `@{ ... }` は、
 mermaid.js がノードの属性（`ticket` や `assigned`）の YAML として読む、
 埋め込みのテキストです。
-印字は、これを不透明なものとして、以下の一定量の字下げ、
-1 行のブロックの両端の空白、
-行が長すぎる 1 行のブロックを複数行に分ける場合を除き、区切りと中身を保ちます。
-キーのコロンは書かれたままです（`A@{ ticket : MC-1 }`
-はコロンの前の空白を残します）。
-詳しくは [木が丸ごと持つテキスト](./printed-form.ja.md#木が丸ごと持つテキスト)
-を参照してください。
-YAML を整形することも、ブロックをまとめることも、並べ替えることも、
+印字が変えるのは、
+[データブロック](./flowchart.ja.md#データブロック)に書いた所だけです。
+項目の周りで YAML がキーや値の一部として読まない空白（`A@{ ticket : MC-1 }` は
+`A@{ ticket: MC-1 }` と印字します）、1 行のブロックの両端の空白、
+以下の一定量の字下げ、行が長すぎる 1 行のブロックを複数行に分けることです。
+キー、値、区切りは保ち、ブロックをまとめることも、並べ替えることも、
 直すこともしません。
 ブロックが空（`A@{}`）でも、キーが未知か重複（`A@{ticket: X, ticket: Y}`）でも、
 YAML として正しくなくても（`A@{assigned: [a}`）、複数行にわたっても同じです。
@@ -692,17 +709,17 @@ mermaid.js は拒否します（既知の差異
 [fixture: data-blocks/db-metadata-quoted-brace]
 [fixture: data-blocks/data-line-rule-gap]
 
-`label`、`ticket`、`assigned` の値は、先頭の空白も中の空白の連なりも、
-書かれたまま残します。
+`label`、`ticket`、`assigned` の値は、引用符の中の先頭の空白と、
+語の間の空白の連なりを残します。
 値が折り返されるカードは、持っている空白のとおりに描かれます。
 単語の間に空白が 2 つある値と、先頭に空白がある値は、
 単語の間が空白 1 つで先頭に空白がない同じ値と違うものが描かれます（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-値の末尾の空白も、書かれたまま残します。
+引用符付きの値の末尾の空白も、書かれたまま残します。
 
 [fixture: data-blocks/text-leading-run-kept]
-[fixture: data-blocks/text-middle-run-kept]
+[fixture: data-blocks/text-middle-run-kept] [fixture: data-blocks/entry-spacing]
 
 1 行のブロックは、[データブロック](./flowchart.ja.md#データブロック)と同じく、
 両端の内側に空白を 1 つずつ置いて印字します。
@@ -787,19 +804,24 @@ Prettier がブロックを閉じる行を、開く行と同じ段に印字す�
 [fixture: data-blocks/closing-after-folded-strip-text]
 [fixture: data-blocks/closing-after-folded-keep-text]
 
-空白だけの行も同じ量だけ動かし、空白がなくなる場合は空行にします。
+[データブロック](./flowchart.ja.md#データブロック)
+が項目ごとに読むブロックでは、空白とタブだけの行は空の行になり、
+行の末尾には空白もタブも置きません。
+ほかのブロックでは、空白だけの行も同じ量だけ動かし、
+空白がなくなる場合は空行にします。
 空行は空のままにします。
 Prettier は、空行に空白やタブを置きません。
 スカラーの外の空行を空のままにする形は、周囲の本文の行を動かすときも、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-末尾空白は保ちます。
+そこでは末尾空白を保ちます。
 
 [fixture: data-blocks/scalar-blank-lines]
 [fixture: data-blocks/scalar-blank-lines-outdent]
 
 共有の条件を満たさない場合は桁を保ちます。
 開きの行に本文があると、続きの行を字下げし直した形をmermaid.js は拒否し、
-内部のディレクティブは桁を保ち、行全体を保つ行は一部だけ動かせず、
+複数行にわたるディレクティブとディレクティブだけの行は桁を保ち、
+`@{` の行より後の行全体を保つ行は一部だけ動かせず、
 `tabWidth: 0` では内側の段がありません。
 Mermaid はタブで字下げした YAML を拒否し、
 0 桁の文書の印を動かしても拒否される場合があります。
@@ -808,6 +830,7 @@ Mermaid はタブで字下げした YAML を拒否し、
 [fixture: data-blocks/directive-inside-kept]
 [fixture: data-blocks/kept-body-line] [fixture: data-blocks/zero-width-kept]
 [fixture: data-blocks/document-start-kept]
+[fixture: data-blocks/opening-padding-trimmed]
 
 `useTabs` では、使わないときと同じく、ブロックの行を空白で字下げして動かします。
 整形は Prettier に従い、Prettier は `useTabs` の指定によらず、
@@ -840,7 +863,9 @@ CRLF と CR は `endOfLine` に従い、
 mermaid.js は中身をつなぎます）、間に置けるのは、
 ディレクティブだけで（`A@{ticket: X,}%%{init: {}}%%@{assigned: Ada}`）、
 2 つのブロックの間の空白は拒否されます。
-印字は、これらを書かれたまま残します。
+空の `@{}` はそのテキストに何も足さないので、
+その隣のブロックの中の空白と余白は、1 つだけのブロックと同じく整形します。
+印字は、ほかを書かれたまま残します。
 隣り合うブロックの間に空白を置いた形は、拒否されます。
 
 [fixture: data-blocks/data-space-after-shape]
@@ -849,6 +874,7 @@ mermaid.js は中身をつなぎます）、間に置けるのは、
 [fixture: data-blocks/data-adjacent-gap]
 [fixture: data-blocks/data-adjacent-directive]
 [fixture: data-blocks/data-empty-adjacent]
+[fixture: data-blocks/beside-an-empty-block]
 
 ブロックを 2 つ持つノード（`A@{`、改行、`ticket: A,`、改行、
 `}@{assigned: Ada}`）は、どちらも書かれたまま残します。
@@ -1412,8 +1438,8 @@ kanban
 Db が保ち、図がその空白に依存する所では残します。
 カードか列の裸の id の後（`A   ` と `S   ` は空白を含む id で、
 形の前の空白も同じです。SVG の中のカードの node の `id` がそれを持ちます）、
-コメントの中、ラベル、アイコン、データブロック、ディレクティブの中、
-複数行の値の続きの行です。
+コメントの中、ラベル、データブロック、ディレクティブの中、
+複数行のまま残る値の続きの行です（[複数行の値](#複数行の値) を参照）。
 これは [mindmap](./mindmap.ja.md#ノードのテキスト) の区別で、
 データブロックを加え、列の id とカードの id は残します。
 保つ行でも同じです。
@@ -1532,7 +1558,7 @@ mindmap がこの隙間を空白 1 つにするのは、その文字が空白に
 [fixture: trailing-whitespace/column-class-trailing-trim]
 [fixture: trailing-whitespace/card-label-line-end-kept]
 [fixture: trailing-whitespace/column-label-line-end-kept]
-[fixture: trailing-whitespace/icon-line-end-kept]
+[fixture: trailing-whitespace/icon-lines-joined]
 [fixture: trailing-whitespace/directive-line-end-kept]
 [fixture: trailing-whitespace/lex-after-quoted-spaces]
 [fixture: trailing-whitespace/kept-line-kept]
@@ -1876,16 +1902,35 @@ kanban
 
 ラベルとアイコンは複数行にわたってよいです（`A["x`、改行、
 ` y"]` のラベルは改行と空白を持ちます）。
-印字は、そのような値のどの行も、続きの行の桁、中のコメント行やディレクティブ、
+印字は、ラベルのどの行も、続きの行の桁、中のコメント行やディレクティブ、
 中の空行も含め、書かれたまま残します。
-飾りでそろえるのは最初の行だけです（[アイコンとクラス](#アイコンとクラス)
-を参照）。
-アイコンの行はつなぎません。
-ラベルの物理行をつなぐと図が変わるので、その行もつなぎません。
+ラベルの物理行をつなぐと図が変わるからです。
+
+アイコンの行は、語を空白 1 つで区切った 1 行にします。
+`::icon(fa`、改行、`fa-star)` は `::icon(fa fa-star)` と印字します。
+mermaid.js はアイコンを描きません。
+[`getData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/kanban/kanbanDb.ts#L54-L97)
+はカードのアイコンを図形に渡しますが、図形はそれを描かないからです。
+対象の全版は、2 つの形を同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+そこで、1 行の中の連なりと同じく、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+語の間に空白 1 つを与えます（[アイコンとクラス](#アイコンとクラス) を参照）。
+`%%` を持つアイコンは書かれたまま残します。
+行をつなぐと、コメント行の文字がアイコンの値に入るからです。
+U+2028 や U+2029 を持つアイコンも残します。
+行をつなぐと mermaid.js が無視する `;`
+が変わるアイコンも残します（`::icon(style:#x`、改行、`;y)` がそうです）。
+`)` の後にコメントやディレクティブがあるアイコンも残します。
+複数行のまま残る飾りは、最初の行だけをそろえます。
 
 [fixture: multi-line-values/labels-and-icon]
 [fixture: multi-line-values/multiline-join]
-[fixture: multi-line-values/multiline-icon-trim-unsafe]
+[fixture: multi-line-values/multiline-icon-joined] [fixture:
+multi-line-values/multiline-icon-semicolon-kept] [fixture:
+multi-line-values/multiline-icon-uppercase-keyword]
 [fixture: multi-line-values/lex-label-empty-line]
 [fixture: multi-line-values/lex-label-directive-line]
 [fixture: multi-line-values/lex-metadata-blank-line]
@@ -1933,8 +1978,7 @@ kanban
  q"]
     C["`r
  s`"]
-    ::icon(fa
-  fa-star)
+    ::icon(fa fa-star)
 ```
 
 ### 末尾の改行

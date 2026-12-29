@@ -387,7 +387,12 @@ and between two words Prettier prints one space
 `a : e : f`. A text that holds a directive or a comment, and one that a declared
 `white-space` reaches, keeps its whitespace as written (the space before its
 colon is still added), and so does every text of a line that is printed as
-written because a `;` decides its end. The author can line colons up into a
+written because a `;` decides its end. The whitespace before a directive that a
+U+2028 or a U+2029 cuts is an exception: it is printed as one space there too,
+which mermaid.js draws as it draws the run (see
+[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)).
+In a period with no event that holds such a directive, the spaces and tabs at
+the end of the line are left out too. The author can line colons up into a
 column, and such a column is kept.
 
 A colon is compared at the column where it stands in the text that the formatter
@@ -402,9 +407,10 @@ columns. Comment lines, blank lines, and lines without a colon in the column may
 stand between two lines, and a line that is printed as written counts.
 
 A line with a colon that is lined up is printed as written up to the last such
-colon, after its indentation. Where it is a later line of a period that stands
-under the period's first colon, the first line of the period is printed as
-written up to that colon too, so that the column is where it was once printed.
+colon, after its indentation, but for the whitespace before a directive that a
+U+2028 or a U+2029 cuts. Where it is a later line of a period that stands under
+the period's first colon, the first line of the period is printed as written up
+to that colon too, so that the column is where it was once printed.
 
 Where a tab stands before a colon, the editor decides how wide it is, so the
 column of that colon is not known. It is taken as lined up, and so is every
@@ -449,7 +455,12 @@ before each directive that has spaces or tabs before it, and removes the spaces
 and tabs after the last directive of an event line.
 
 [corpus fixture: timeline/db-event-two-spaces] [corpus fixture:
-timeline/gram-event-empty-after-colon-space]
+timeline/gram-event-empty-after-colon-space] [test: a run before a cut directive
+in a continuation event of a timeline] [test: a run before a cut directive in an
+event of a timeline that another follows] [test: a run before a cut directive in
+a period of a timeline that an event follows] [test: a run before a cut
+directive in a period of a timeline with no event] [test: a run before a cut
+directive on a line of a timeline with a lined-up colon]
 
 [fixture: periods-and-events/event-trailing-directive-blanks-dropped] [fixture:
 periods-and-events/event-two-directives-trailing-blanks-dropped] [fixture:
@@ -2174,7 +2185,11 @@ line breaks included, so the text after it goes on the line of the directive
 `%%{x`, `y`, and `section S` keep the section `S`. Any other argument, as in
 `%%{init: {`, runs to the next U+2028 or U+2029, which the directive takes as
 whitespace, so that the text after it goes on the line of the directive, or else
-to the end of the text, and the directive then takes the rest of the text.
+to the end of the text, and the directive then takes the rest of the text. A
+directive that a U+2028 or a U+2029 cuts is an exception: the whitespace before
+it and at the end of its line is printed as
+[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)
+says.
 
 [fixture: directives/unclosed-at-end-of-text-kept] [fixture:
 directives/unclosed-after-statement-kept] [fixture:

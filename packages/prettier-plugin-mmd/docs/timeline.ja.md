@@ -401,6 +401,14 @@ Prettier は空白を 1
 宣言された `white-space` が届くテキストも、同じです。
 どちらも、`:` の前の空白 1 つは足します。
 `;` が行の終わりを決めるために書かれたまま印字する行のテキストも、同じです。
+ただし、U+2028 か U+2029 が切るディレクティブの前の空白は、
+そこでも空白 1 つにします。
+mermaid.js は、連なりと同じに描きます。
+詳しくは
+[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
+を参照してください。
+そのようなディレクティブのある、event のない period でも、
+行末の空白とタブを除きます。
 書き手がコロンを列にそろえることがあり、そうした列は残します。
 
 `:` は、すべての `:` とその周りを書かれたままにして印字したテキストの中の、
@@ -419,6 +427,7 @@ period の最初の行と続きの行も区別しません。
 
 そろえた `:` がある行は、そういう最後の `:` までを、
 字下げの後ろに書かれたまま印字します。
+ただし、U+2028 か U+2029 が切るディレクティブの前の空白は、空白 1 つにします。
 それが period の最初の `:` の下に置く後の行なら、period の最初の行も、
 その `:` まで書かれたまま印字します。
 印字した後も、列が同じ所になるようにするためです。
@@ -478,6 +487,11 @@ event の行の最後のディレクティブの後の空白とタブの除去�
 
 [corpus fixture: timeline/db-event-two-spaces]
 [corpus fixture: timeline/gram-event-empty-after-colon-space]
+[test: a run before a cut directive in a continuation event of a timeline]
+[test: a run before a cut directive in an event of a timeline that another follows]
+[test: a run before a cut directive in a period of a timeline that an event follows]
+[test: a run before a cut directive in a period of a timeline with no event]
+[test: a run before a cut directive on a line of a timeline with a lined-up colon]
 
 [fixture: periods-and-events/event-trailing-directive-blanks-dropped]
 [fixture: periods-and-events/event-two-directives-trailing-blanks-dropped]
@@ -2269,6 +2283,10 @@ Prettier は、行の中で何かの後ろに続くブロックコメントの�
 指令はその文字を空白として取り込むので、その後ろのテキストは指令の行に乗ります。
 それがなければ、引数はテキストの終わりまで続き、
 指令はテキストの残りを取り込みます。
+U+2028 か U+2029 が切る指令は例外で、
+その前の空白と行末の空白は
+[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
+のとおりに印字します。
 
 [fixture: directives/unclosed-at-end-of-text-kept]
 [fixture: directives/unclosed-after-statement-kept]

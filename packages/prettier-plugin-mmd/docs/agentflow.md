@@ -2164,7 +2164,8 @@ failures remain failures.
 metadata-blocks/metadata-alias-rewrite-unsafe] [fixture:
 metadata-blocks/metadata-multiline]
 
-A `label` stays as written, with the whitespace at its ends and inside it, as in
+A `label` keeps the whitespace that YAML reads as a part of it, inside the
+quotes of a quoted one and between the words of a plain one, as in
 [Data blocks](./flowchart.md#data-blocks): a label that wraps is drawn with the
 spaces that it holds, so a label with two spaces between two words, with spaces
 at its start, or with spaces at its end is drawn differently from the same label
@@ -2194,6 +2195,12 @@ metadata-blocks/label-folded-line-end-kept] [fixture:
 metadata-blocks/label-folded-line-tab-end-kept] [fixture:
 metadata-blocks/label-quoted-lines-line-end-kept] [fixture:
 metadata-blocks/label-quoted-lines-line-tab-end-kept]
+
+The entries of a block print as `key: value`, as
+[Data blocks](./flowchart.md#data-blocks) says, also the entries of a nested
+mapping.
+
+[fixture: metadata-blocks/entry-spacing-nested]
 
 A block on one line is printed with one space inside each end, and stays as
 written in the cases listed under [Data blocks](./flowchart.md#data-blocks). A
@@ -2244,13 +2251,14 @@ metadata-blocks/deep-nested-yaml] [fixture: metadata-blocks/closing-after-text]
 [fixture: metadata-blocks/connector-multiline]
 
 The other shared movement conditions and their reasons are in
-[Data blocks](./flowchart.md#data-blocks): keep inline-opening blocks and kept
-lines as written, and, with `useTabs`, the statement that holds a block of
-several lines as a whole; its line breaks stay, so a label or a title of it over
-several lines gets no quotes. Keep embedded directives, zero-width indentation,
-and blocks on a line whose column the printer does not set, as written too.
-Surrounding comments, directives, empty descriptions, blank lines and separators
-follow their own rules.
+[Data blocks](./flowchart.md#data-blocks): keep inline-opening blocks, and
+blocks with a kept line after the line of the `@{`, as written, and, with
+`useTabs`, the statement that holds a block of several lines as a whole; its
+line breaks stay, so a label or a title of it over several lines gets no quotes.
+Keep blocks with a directive that spans lines or a line of directives alone,
+zero-width indentation, and blocks on a line whose column the printer does not
+set, as written too. Surrounding comments, directives, empty descriptions, blank
+lines and separators follow their own rules.
 
 [fixture: metadata-blocks/inline-and-directive-kept] [fixture:
 metadata-blocks/kept-body-line] [fixture: metadata-blocks/zero-width-kept]
@@ -2298,12 +2306,13 @@ A line break between an arrow and a block is joined as any other (see
 [Multiline statements and values](#multiline-statements-and-values)). A block on
 a later line of a statement, as after a directive on a line of its own, moves
 with its line, which stands one level inside the statement. Blocks of a
-statement that do not touch move each, and blocks that touch stay as written, as
-[Data blocks](./flowchart.md#data-blocks) says. The same holds for a `flow`
-header and a `connector`.
+statement that do not touch move each, and blocks that touch stay as written,
+except beside an empty `@{}`, as [Data blocks](./flowchart.md#data-blocks) says.
+The same holds for a `flow` header and a `connector`.
 
 [fixture: metadata-blocks/later-statement-blocks] [fixture:
 metadata-blocks/block-after-directive-line] [fixture:
+metadata-blocks/touching-empty-block-moved] [fixture:
 metadata-blocks/adjacent-single-line-after-kept] [fixture:
 metadata-blocks/adjacent-single-line-before-kept] [fixture:
 metadata-blocks/separate-single-line-block-moved] [fixture:
@@ -5760,8 +5769,9 @@ indentation of the statements and stays there.
 [fixture: click-statements/empty-forms-then-directive-line-kept] [fixture:
 click-statements/empty-forms-then-empty-description-block-kept]
 
-The arguments of a call have no whitespace at their ends or before a `,`, and
-one space after it, as in [flowchart](./flowchart.md#whitespace-between-tokens):
+The arguments of a call have no whitespace, and no line break, at their ends or
+before a `,`, and one space after it, as in
+[flowchart](./flowchart.md#whitespace-between-tokens):
 `click A call f(  "x" ,y )` is printed `click A call f("x", y)` (see
 [Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
 The whitespace inside quotes stays, as in
@@ -5809,12 +5819,42 @@ click-statements/callback-name-and-argument-tabs-kept] [test: agentflow: U+2028
 between the parentheses of a blank callback] [test: agentflow: U+2029 between
 the parentheses of a blank callback]
 
-A click statement whose line breaks are all inside a string or between the
-parentheses of a call with arguments has its first click-keyword gap normalized
-like one on a single line, and the rest stays written: `click   A "/u" "x` and
-`  y"` on the next line is printed `click A "/u" "x` and `  y"`. Rule 1 gives
-one space for spaces and tabs between a keyword and what it takes, as Prettier
-prints `return  x;` as `return x;` (see
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same form
+to the empty parentheses before a second `call` that holds the arguments:
+`click A call f( )call (a)` is printed `click A call f()call (a)`. A directive
+on a line of its own inside empty parentheses stands one level deeper than the
+statement, and the `)` below it at the level of the statement.
+
+[fixture: click-statements/second-call-blank-parentheses-touch] [fixture:
+click-statements/second-call-blank-parentheses-directive-line] [fixture:
+click-statements/callback-blank-parentheses-directive-line]
+
+A line break inside an argument of a call stays, since the function gets it, and
+a directive on a line of its own between two arguments or beside a parenthesis
+stands one level deeper than the statement, and a `)` that starts a line after
+it stands at the level of the statement. The directive stands one level deeper
+also where the arguments stay as written in a case of the list under
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same).
+mermaid.js does not remove a line that starts with `%%` inside the parentheses
+of an agentflow call, so it is text of an argument: `click B call g(`, a line
+break, `%% c`, a line break, and `)` is printed `click B call g(%% c)` (see
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)).
+
+[fixture: click-statements/callback-arguments-over-lines] [fixture:
+click-statements/callback-arguments-percent-lines] [fixture:
+click-statements/second-call-arguments-directive-lines] [fixture:
+click-statements/callback-arguments-directive-line-before-closing] [fixture:
+click-statements/callback-arguments-over-lines-line-rule-kept] [fixture:
+click-statements/callback-parentheses-over-lines]
+
+A click statement whose line breaks are all inside a string or inside an
+argument of a call has its first click-keyword gap normalized like one on a
+single line, and the rest stays written, except the whitespace at the ends of
+the arguments of a call and around their commas (see
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)):
+`click   A "/u" "x` and `  y"` on the next line is printed `click A "/u" "x` and
+`  y"`. Rule 1 gives one space for spaces and tabs between a keyword and what it
+takes, as Prettier prints `return  x;` as `return x;` (see
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), also where a quoted
 tooltip spans lines. The tooltip's line breaks and later columns are characters
 of its string value, so they stay as written. Any other line break of a click

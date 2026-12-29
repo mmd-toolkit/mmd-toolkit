@@ -275,20 +275,27 @@ kanban
 
 ### Shapes
 
-The opener and the closer of a shape are printed as written. The closer need not
-match the opener: `S[x)` is accepted, and `S[x]` would give the same Db. This
-holds for every family of shapes (`S[x]`, `A(y)`, `B((z))`, `C{{q}}`, `D)w(`,
-`E))v((`, and the dash spellings `F-)"bang"(-` and `G(-"cloud"-)`), and for a
-shape with no id (`[S]`).
+The closer of a shape is printed as the one that matches its opener: `S[x)` is
+printed `S[x]` and `A(y]` is printed `A(y)`. The closer need not match, and the
+node and its figure are the same with the matching one, so
+[rule 3](./printed-form.md#3-a-spelling) gives the spelling of the examples in
+the documentation of mermaid.js, which write matched shapes. The pairs are
+`S[x]`, `A(y)`, `B((z))`, `C{{q}}`, `D)w(`, `E))v((`, and the dash spellings
+`F-)bang(-` and `G(-"cloud"-)`; in `F-)bang(-` the id is `F-`, and the closer
+`(-` stays. The same holds for a shape with no id (`[S]`), where the opener `-)`
+is a pair of its own with `(-`: `-)x)` is printed `-)x(-`. After the opener
+`(-`, a closer stays as written where the text is printed without quotes, as in
+`D(-x)`: such a text takes the `-` of the closer `-)` as its own.
 
 [fixture: shapes/mismatched] [fixture: shapes/matching-closer] [fixture:
-shapes/shape-families] [fixture: shapes/shape-alone] [fixture:
-shapes/db-shape-square] [fixture: shapes/db-shape-round] [fixture:
-shapes/db-shape-circle] [fixture: shapes/db-shape-hexagon] [fixture:
-shapes/db-shape-bang] [fixture: shapes/db-shape-bang-alt] [fixture:
-shapes/db-shape-cloud] [fixture: shapes/db-shape-cloud-alt] [fixture:
-shapes/db-shape-mismatched] [fixture: shapes/lex-shape-dash-bare] [fixture:
-shapes/lex-shape-dash-string]
+shapes/closer-after-a-dash-opener] [fixture:
+shapes/closer-after-a-dash-without-id] [fixture: shapes/shape-families]
+[fixture: shapes/shape-alone] [fixture: shapes/db-shape-square] [fixture:
+shapes/db-shape-round] [fixture: shapes/db-shape-circle] [fixture:
+shapes/db-shape-hexagon] [fixture: shapes/db-shape-bang] [fixture:
+shapes/db-shape-bang-alt] [fixture: shapes/db-shape-cloud] [fixture:
+shapes/db-shape-cloud-alt] [fixture: shapes/db-shape-mismatched] [fixture:
+shapes/lex-shape-dash-bare] [fixture: shapes/lex-shape-dash-string]
 
 The whitespace between the id of a card and its shape stays: `A [x]` has the id
 `A ` with the space, and the `id` of the node of the card in the SVG holds it,
@@ -317,8 +324,8 @@ Output
 
 ```mmd
 kanban
-  S[x)
-    A(y]
+  S[x]
+    A(y)
     B))z((
     C{{q}}
 ```
@@ -425,18 +432,25 @@ quotes from ``C["`x y`"]`` changes the drawing in every version that counts,
 since the label is then no markdown string (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Directives between the string and the dash change nothing, since mermaid.js
-removes them before it reads the text: `card7("x"%%{init: {}}%%-)` keeps its
-quotes, and `card9(-%%{init: {}}%%"y z")` loses them.
+removes them before it reads the text: `card7(-"x"%%{init: {}}%%-)` keeps its
+quotes, and `card9(-%%{init: {}}%%"y z")` loses them. A closer `-)` that does
+not match its opener is printed as the matching one (see [Shapes](#shapes)), so
+no dash keeps the quotes there: `card10("x"-)` is printed `card10(x)`.
 
 [fixture: quotes/labels-without-quotes] [fixture:
 quotes/labels-that-need-quotes] [fixture:
 quotes/dash-closer-after-a-directive-kept] [fixture:
-quotes/dash-opener-string-unquoted] [fixture:
-line-rule-and-kept-lines/lex-label-style-rule-upper]
+quotes/unmatched-dash-closer] [fixture: quotes/dash-opener-string-unquoted]
+[fixture: line-rule-and-kept-lines/lex-label-style-rule-upper]
 
-A card label that holds a closed directive keeps its quotes.
+A label that holds a closed directive loses its quotes as other labels do:
+`A["x%%{init: {}}%%y"]` is printed `A[x%%{init: {}}%%y]`. mermaid.js removes the
+directives before it reads the text, so the conditions above are those of the
+text without them, and the directives stay where they are written. A text that
+is a markdown string without them, as ``"%%{init: {}}%%`x`"``, keeps the quotes.
 
-[fixture: quotes/card-label-with-a-closed-directive]
+[fixture: quotes/card-label-with-a-closed-directive] [fixture:
+quotes/directive-labels-that-need-quotes]
 
 Input
 ([quotes/labels-without-quotes-input.mmd](../tests/fixtures/kanban/quotes/labels-without-quotes-input.mmd)):
@@ -595,14 +609,14 @@ kanban
 ### Data blocks
 
 A data block `@{ ... }` is embedded text that mermaid.js reads as YAML for the
-properties of a node, such as `ticket` and `assigned`. The printer keeps it
-opaque, with its delimiters and its content retained (the colon of a key stays
-as written: `A@{ ticket : MC-1 }` keeps the space before its colon; see
-[A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)),
-apart from the uniform indentation below, the spaces at the ends of a block on
-one line, and the printing of a block on one line on lines where its line is too
-long: it does not format the YAML, and it does not merge, reorder, or repair
-blocks, whether a block is empty (`A@{}`), has an unknown or duplicate key
+properties of a node, such as `ticket` and `assigned`. The printer changes only
+what [Data blocks](./flowchart.md#data-blocks) says: the whitespace around the
+entries that YAML reads as no part of a key or a value, as in
+`A@{ ticket : MC-1 }`, printed `A@{ ticket: MC-1 }`, the spaces at the ends of a
+block on one line, the uniform indentation below, and the printing of a block on
+one line on lines where its line is too long. It keeps the keys, the values and
+the delimiters, and it does not merge, reorder, or repair blocks, whether a
+block is empty (`A@{}`), has an unknown or duplicate key
 (`A@{ticket: X, ticket: Y}`), is not valid YAML (`A@{assigned: [a}`), or runs
 over several lines. The parser accepts a block whose YAML is invalid, although
 mermaid.js rejects it (known divergence
@@ -618,16 +632,16 @@ data-blocks/db-metadata-ticket-false] [fixture:
 data-blocks/db-metadata-assigned-zero] [fixture:
 data-blocks/db-metadata-quoted-brace] [fixture: data-blocks/data-line-rule-gap]
 
-A `label`, a `ticket`, and an `assigned` value stay as written, with the spaces
-at their start and the runs of spaces inside them: a card whose value wraps is
-drawn with the spaces that it holds, so a value with two spaces between two
-words, or with spaces at its start, is drawn differently from the same value
+A `label`, a `ticket`, and an `assigned` value keep the spaces at their start
+inside quotes and the runs of spaces between their words: a card whose value
+wraps is drawn with the spaces that it holds, so a value with two spaces between
+two words, or with spaces at its start, is drawn differently from the same value
 with one space between its words and none at its start (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-The spaces at the end of such a value stay as written too.
+The spaces at the end of a quoted value stay as written too.
 
 [fixture: data-blocks/text-leading-run-kept] [fixture:
-data-blocks/text-middle-run-kept]
+data-blocks/text-middle-run-kept] [fixture: data-blocks/entry-spacing]
 
 A block on one line is printed with one space inside each end, as in
 [Data blocks](./flowchart.md#data-blocks): `A@{ticket: X}` becomes
@@ -705,25 +719,28 @@ data-blocks/closing-after-keep-text] [fixture:
 data-blocks/closing-after-folded-strip-text] [fixture:
 data-blocks/closing-after-folded-keep-text]
 
-Move space-only lines by the same amount, making them empty when no spaces
-remain, and leave empty lines empty: Prettier leaves no spaces or tabs on an
-empty line, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps
-an empty line outside a scalar empty when the surrounding text lines move. Keep
-trailing spaces.
+In a block that [Data blocks](./flowchart.md#data-blocks) reads entry by entry,
+a line of only spaces and tabs becomes empty, and no space or tab ends a line.
+In another block, move space-only lines by the same amount, making them empty
+when no spaces remain, and leave empty lines empty: Prettier leaves no spaces or
+tabs on an empty line, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps an empty line
+outside a scalar empty when the surrounding text lines move. Keep trailing
+spaces there.
 
 [fixture: data-blocks/scalar-blank-lines] [fixture:
 data-blocks/scalar-blank-lines-outdent]
 
 Keep columns when the shared conditions fail: reindenting a continuation line
-after inline-opening text is rejected, embedded directives keep their columns,
-kept lines must stay whole, and `tabWidth: 0` supplies no inner step.
-Tab-indented YAML is rejected by Mermaid; moving column-zero document markers
-can also make it fail.
+after inline-opening text is rejected, a directive that spans lines and a line
+of directives alone keep their columns, a kept line after the line of the `@{`
+must stay whole, and `tabWidth: 0` supplies no inner step. Tab-indented YAML is
+rejected by Mermaid; moving column-zero document markers can also make it fail.
 
 [fixture: data-blocks/inline-opening-kept] [fixture:
 data-blocks/directive-inside-kept] [fixture: data-blocks/kept-body-line]
 [fixture: data-blocks/zero-width-kept] [fixture:
-data-blocks/document-start-kept]
+data-blocks/document-start-kept] [fixture: data-blocks/opening-padding-trimmed]
 
 With `useTabs`, the lines of the block move as without it, indented with spaces:
 the formatter follows Prettier, which indents YAML with spaces whatever
@@ -752,14 +769,16 @@ the spaces before the block are part of the id, so `A  @{ticket: X}` has the id
 `A  `. Blocks that follow each other touch (`A[x]@{ticket: X,}@{assigned: Ada}`:
 mermaid.js joins their interiors), with a directive between them at most
 (`A@{ticket: X,}%%{init: {}}%%@{assigned: Ada}`), and a space between two blocks
-is rejected. The printer keeps all of this as written; a space between adjacent
-blocks is rejected.
+is rejected. An empty `@{}` adds nothing to that text, so the whitespace inside
+a block beside one, and its margin, are formatted as those of a block that
+stands alone. The printer keeps the rest of this as written; a space between
+adjacent blocks is rejected.
 
 [fixture: data-blocks/data-space-after-shape] [fixture:
 data-blocks/data-space-after-bare] [fixture: data-blocks/data-space-before-kept]
 [fixture: data-blocks/adjacent] [fixture: data-blocks/data-adjacent-gap]
 [fixture: data-blocks/data-adjacent-directive] [fixture:
-data-blocks/data-empty-adjacent]
+data-blocks/data-empty-adjacent] [fixture: data-blocks/beside-an-empty-block]
 
 A node with two blocks, as in `A@{`, a line break, `ticket: A,`, a line break,
 and `}@{assigned: Ada}`, keeps both as written: the blocks touch, so Mermaid
@@ -1289,14 +1308,15 @@ after a shape (`S[x]   `), after an icon (`::icon(z)  `), after a data block
 class (`:::c   `). It stays where the Db keeps it and the figure depends on it:
 after the bare id of a card or of a column (`A   ` and `S   ` are ids with their
 spaces, and so is the space before a shape, and the `id` of the node of a card
-in the SVG holds it), in a comment, and inside labels, icons, data blocks,
-directives, and the continuation lines of multi-line values. This is the
-distinction of [mindmap](./mindmap.md#node-text), with the data block added, and
-with the id of a column and the id of a card kept. On a kept line the same
-holds. On the line of a column or a card that has a shape or a data block, and
-on the icon line and the class line of a column or a card, the spaces and tabs
-after the last directive are left out, and the run of spaces and tabs before
-each directive is printed as one space (see
+in the SVG holds it), in a comment, and inside labels, data blocks, directives,
+and the continuation lines of values that stay over lines (see
+[Multi-line values](#multi-line-values)). This is the distinction of
+[mindmap](./mindmap.md#node-text), with the data block added, and with the id of
+a column and the id of a card kept. On a kept line the same holds. On the line
+of a column or a card that has a shape or a data block, and on the icon line and
+the class line of a column or a card, the spaces and tabs after the last
+directive are left out, and the run of spaces and tabs before each directive is
+printed as one space (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
 `A[x]  %%{y}%%  ` is printed `A[x] %%{y}%%`, `A[x] %%{y}%%  %%{z}%%  ` is
 printed `A[x] %%{y}%% %%{z}%%`, and the class line `:::c  %%{y}%%  ` is printed
@@ -1394,7 +1414,7 @@ trailing-whitespace/column-icon-trailing-trim] [fixture:
 trailing-whitespace/column-class-trailing-trim] [fixture:
 trailing-whitespace/card-label-line-end-kept] [fixture:
 trailing-whitespace/column-label-line-end-kept] [fixture:
-trailing-whitespace/icon-line-end-kept] [fixture:
+trailing-whitespace/icon-lines-joined] [fixture:
 trailing-whitespace/directive-line-end-kept] [fixture:
 trailing-whitespace/lex-after-quoted-spaces] [fixture:
 trailing-whitespace/kept-line-kept]
@@ -1706,16 +1726,31 @@ kanban
 
 A label and an icon may run over several lines (the label of `A["x`, a line
 break, and ` y"]` holds the line break and the space). The printer keeps every
-line of such a value as written, with the columns of its continuation lines, a
-comment line or a directive inside it, and an empty line inside it. Only the
-first line of a decoration is aligned (see
-[Icons and classes](#icons-and-classes)). It does not join the lines of an icon;
-joining the physical lines of a label changes the drawing, so those lines stay
-too.
+line of a label as written, with the columns of its continuation lines, a
+comment line or a directive inside it, and an empty line inside it, since
+joining the lines of a label changes the drawing.
+
+The lines of an icon are printed as one line, its words one space apart:
+`::icon(fa`, a line break, and `fa-star)` is printed `::icon(fa fa-star)`.
+mermaid.js draws no icon: it hands the icon of a card to the shape
+([`getData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/kanban/kanbanDb.ts#L54-L97)),
+which does not draw it, and every version that counts draws the two forms the
+same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between two words, as for the runs of one line (see
+[Icons and classes](#icons-and-classes)). An icon that holds `%%` stays as
+written, since joining the lines would put the text of a comment line into its
+value, and so does one that holds U+2028 or U+2029, one where joining the lines
+would change which `;` mermaid.js ignores (`::icon(style:#x`, a line break, and
+`;y)`), and one with a comment or a directive after its `)`. Only the first line
+of a decoration that stays over lines is aligned.
 
 [fixture: multi-line-values/labels-and-icon] [fixture:
 multi-line-values/multiline-join] [fixture:
-multi-line-values/multiline-icon-trim-unsafe] [fixture:
+multi-line-values/multiline-icon-joined] [fixture:
+multi-line-values/multiline-icon-semicolon-kept] [fixture:
+multi-line-values/multiline-icon-uppercase-keyword] [fixture:
 multi-line-values/lex-label-empty-line] [fixture:
 multi-line-values/lex-label-directive-line] [fixture:
 multi-line-values/lex-metadata-blank-line]
@@ -1764,8 +1799,7 @@ kanban
  q"]
     C["`r
  s`"]
-    ::icon(fa
-  fa-star)
+    ::icon(fa fa-star)
 ```
 
 ### Final newline
