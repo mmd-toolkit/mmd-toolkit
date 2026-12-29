@@ -19,6 +19,14 @@ the first statement its line, as
 [ER](./er.md#statements-one-per-line) diagrams move a statement written on the
 line of their header. A header at column one is easier to find than an indented
 one. Hidden predecessors of the flag retain their position and consumed breaks.
+The line break after a directive that ends a line after other text, right before
+`showData`, is joined, as
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)
+says: `pie %%{}%%`, a line break, and `showData` are printed
+`pie %%{}%% showData`. The line breaks before the opening `---` of a hidden
+block and after its closing `---` stay:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps those marks on
+lines of their own, as Prettier prints the `---` lines of front matter.
 
 [fixture: pie/header/header-space] [fixture: pie/header/header-absent] [fixture:
 pie/header/flag-hidden-yaml] [fixture: pie/header/flag-hidden-directive]
@@ -27,7 +35,9 @@ pie/header/flag-hidden-yaml] [fixture: pie/header/flag-hidden-directive]
 pie/header/header-hidden-after-flag] [fixture:
 pie/header/header-hidden-without-flag] [fixture:
 pie/header/header-two-hidden-forms] [fixture:
-pie/header/header-spare-visible-lf]
+pie/header/header-spare-visible-lf] [fixture:
+pie/header/flag-line-break-after-directive-joined] [fixture:
+pie/header/flag-after-yaml-on-its-own-line]
 
 Where a directive before `showData` on the header line is one that mermaid.js
 10.9.8 reads as a comment, the statement written after `showData` stays on that
@@ -159,8 +169,8 @@ label is the name of a slice, and two labels that differ by a run, such as
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 Preserve escapes without decoding, empty and whitespace-only labels,
 entities/HTML and hidden-looking percent text; a string between `'` is printed
-between `"`, unless its text holds a `'`, a `"`, a backslash, a line break,
-U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+between `"`, unless its text holds a `'`, a `"`, a line break, U+2028, U+2029, a
+backquote, `&`, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. A string also stays between `'` where mermaid.js
 would read the added `"` as part of an HTML attribute (see
@@ -851,28 +861,29 @@ a line of its own (see
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
-and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line that holds both `accDescr` and the
-`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
-or if another `;`, with only whitespace and directives between them, stands
-before it. Where only whitespace and directives follow such a `;` up to a `}` on
-its line, the whitespace before the `;` is not printed. The block stays as
-written, though, after another `;` with only whitespace and directives between
-them, and where a U+2028 or a U+2029 follows the `;`, or a whitespace character
-other than a space or a tab stands between the `;` and a directive after it. The
-block also stays as written where the line of the `}` holds a `;` that the line
-rule ignores after another `;` with only whitespace and directives between them.
-Where the block does not stay as written and no U+2028 or U+2029 stands in the
-whitespace before the `}`, one space stands before the `}` where whitespace
-stood before it, and none where none did. The formatter keeps other whitespace
-at the end of a line of text, such as a no-break space, as written where the
-block keeps its braces and something other than whitespace follows it before the
-`}`. Elsewhere it prints it as it prints spaces and tabs there. With a space in
-place of a no-break space at the end of a line that is not the last, some of the
-versions that count give the figure another description of the diagram, so the
-character stays (see
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where such a `;` stands on
+the line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line, or if another `;`, with only
+whitespace and directives between them, stands before it. Where only whitespace
+and directives follow such a `;` up to a `}` on its line, the whitespace before
+the `;` is not printed. The block stays as written, though, after another `;`
+with only whitespace and directives between them, and where a U+2028 or a U+2029
+follows the `;`, or a whitespace character other than a space or a tab stands
+between the `;` and a directive after it. The block also stays as written where
+the line of the `}` holds a `;` that the line rule ignores after another `;`
+with only whitespace and directives between them. Where the block does not stay
+as written and no U+2028 or U+2029 stands in the whitespace before the `}`, one
+space stands before the `}` where whitespace stood before it, and none where
+none did. The formatter keeps other whitespace at the end of a line of text,
+such as a no-break space, as written where the block keeps its braces and
+something other than whitespace follows it before the `}`. Elsewhere it prints
+it as it prints spaces and tabs there. With a space in place of a no-break space
+at the end of a line that is not the last, some of the versions that count give
+the figure another description of the diagram, so the character stays (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -920,9 +931,10 @@ pie/accessibility-lines/block-with-directive-before-the-text] [test:
 accessibility blocks: pie
 U+2029-after-an-ignored-semicolon-before-the-brace-kept] [test: accessibility
 blocks: pie spaces-after-a-U+2028-before-the-brace-kept] [test: accessibility
-blocks: pie no-break-space-between-an-ignored-semicolon-and-a-directive-kept]
-[test: accessibility blocks: pie line joined by a comment line keeps its spaces]
-[test: accessibility blocks: pie line joined by a comment line before the brace]
+blocks: pie
+no-break-space-between-an-ignored-semicolon-and-a-directive-converted] [test:
+accessibility blocks: pie line joined by a comment line keeps its spaces] [test:
+accessibility blocks: pie line joined by a comment line before the brace]
 
 [fixture: pie/description-blocks/block-runs] [fixture:
 pie/description-blocks/blank-line-run-collapsed] [fixture:
@@ -977,7 +989,10 @@ pie
 ### Hidden yaml
 
 Keep each yaml-block PieIgnoredText in its named header/body/section/textAfter
-position, as a complete source span rather than its trivia-filtered value.
+position, as a complete source span rather than its trivia-filtered value. The
+spaces and tabs at the end of the line that opens a hidden `---` block are left
+out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 Preserving hidden forms in place is shared by diagram types whose specified
 lexical rules have these forms; pie is the first printer to apply it. In pie,
 the hidden rule consumes an immediate LF outside the node, and closing-boundary
@@ -1011,8 +1026,10 @@ Leave out the closing padding of standalone forms at the start or middle of the
 body, of indented forms, of forms after the header or showData, and of forms at
 EOF (see
 [Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
-The same boundary rule applies to hidden YAML and hidden directives. Whitespace
-between forms or before a same-line statement stays.
+The same boundary rule applies to hidden YAML and hidden directives. A run of
+spaces and tabs between forms, or between a form and a statement or a comment
+that follows it on its line, is printed as one space, where no `;` that the line
+rule ignores stands before the form on that line.
 
 [fixture: pie/hidden-yaml/yaml-section-gaps] [fixture:
 pie/hidden-yaml/yaml-body] [fixture: pie/hidden-yaml/yaml-move-gap-kept]

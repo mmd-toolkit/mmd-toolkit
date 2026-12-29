@@ -274,8 +274,8 @@ use case diagram で対象にするどの版も、長いラベルを、
 それらがあるときとないときで違って描くからです（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-`'` で囲まれた文字列は、テキストに `'`、`"`、バックスラッシュ、改行、U+2028、
-U+2029、バッククォート、`&`、`#`、`<` を含む場合を除き、`"` で囲んで印字します。
+`'` で囲まれた文字列は、テキストに `'`、`"`、改行、U+2028、U+2029、
+バッククォート、`&`、`#`、`<` を含む場合を除き、`"` で囲んで印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `singleQuote` は読みません。
 足す `"` を mermaid.js が HTML の属性の一部として読むときも、
@@ -1605,8 +1605,11 @@ Prettier は JavaScript、CSS、YAML の行末に空白とタブを印字せず�
 行の唯一の `;` の後ろにディレクティブが続く場合は、
 その `;` を消してディレクティブを残します。
 mermaid.js は、その `;` のない行を読むからです。
-`;` に接するディレクティブは、スタイルに接したままにします。
-`fill:#f00;%%{x}%%` は `fill: #f00%%{x}%%` と印字します。
+`;` に接するディレクティブは、スタイルの後で行を終えることになり、
+前に空白 1 つを置きます（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
+`fill:#f00;%%{x}%%` は `fill: #f00 %%{x}%%` と印字します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
@@ -2352,7 +2355,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とします。
 行の規則が無視する `;` の前の空白は、そこでは空白 1 つにします。
@@ -2404,8 +2409,8 @@ U+2028 や U+2029 を横の空白とともに落とします。
 [test: accessibility blocks: usecase whitespace-before-line-separators-kept]
 [test: accessibility blocks: usecase whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: usecase ignored-semicolon-on-the-brace-line-then-U+2028-kept]
-[test: accessibility blocks: usecase no-break-space-between-an-ignored-semicolon-and-a-directive-kept]
-[test: accessibility blocks: usecase ignored-semicolon-after-another-before-the-brace-on-the-brace-line-kept]
+[test: accessibility blocks: usecase no-break-space-between-an-ignored-semicolon-and-a-directive-converted]
+[test: accessibility blocks: usecase ignored-semicolon-after-another-before-the-brace-on-the-brace-line-converted]
 [test: accessibility blocks: usecase U+2029-after-an-ignored-semicolon-before-the-brace]
 [test: accessibility blocks: usecase spaces-after-a-U+2028-before-the-brace-kept]
 [test: accessibility blocks: usecase line joined by a comment line keeps its spaces]

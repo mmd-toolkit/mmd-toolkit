@@ -167,6 +167,7 @@ function lineBlockRules(
     // U+2029).
     keepsTrailingWhitespaceInKeptTrivia: true,
     printedEnd: (line) => line.range[1],
+    lineEndStatementOf: (line) => line.node,
     // A class of whitespace only is printed as one space (kanban-layout.ts).
     endsWithPrintedSpace: ({ cssClass }) =>
       cssClass !== null && source.text.slice(...cssClass.range).trim() === "",

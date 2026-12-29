@@ -2414,7 +2414,10 @@ swimlane では `A -->|a| B`
 `;` がないと、ディレクティブの前の空白が文の一部として読まれるからです。
 `style` 文か `classDef` 文の後の `;` が、その行で唯一の `;` であれば別です。
 mermaid.js はその `;` のない行を読むので、`;` を消してディレクティブを残します。
-`;` に接していたディレクティブは、スタイルに接したままにします。
+行を終えるディレクティブは、
+前に空白 1 つを置きます（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
 独立した行に移る空の記述ブロックの後の `;`
 も残しません（[subgraph のヘッダー](#subgraph-のヘッダー)を参照）。
 
@@ -3817,7 +3820,7 @@ mermaid.js は、名前を `(` の前まで、空白も含めて読み、
 [fixture: whitespace-between-tokens/callback-name-comment-line-kept]
 [fixture: whitespace-between-tokens/swimlane-callback-name-comment-line-kept]
 
-引数の両端と `,` の前には空白を置かず、後ろに空白を 1 つ置きます。
+引数の両端と `,` の前には空白も改行も置かず、後ろに空白を 1 つ置きます。
 `click A call f(  "x" ,y )` は `click A call f("x", y)` と印字します。
 mermaid.js は引用符の外の `,` で引数を分け、各部分の両端の空白を除き、
 同じ引数で関数を呼ぶからです。
@@ -3879,6 +3882,20 @@ Prettier が呼び出し `f(\n);` を `f();` と印字するのと同じく、�
 タブ、改行を取り除き、閉じ括弧の行には、それを開いた行の段を与えます。
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-lines]
+
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+引数を持つ 2 つ目の `call` の前の空の括弧にも同じ形を与えます。
+`click A call f( )call (a)` は `click A call f()call (a)` になります。
+そこのコメント行は文より 1 段深く置き、その下の `)call` は文の段に置きます。
+
+[fixture: whitespace-between-tokens/second-call-blank-parentheses-touch]
+[fixture: whitespace-between-tokens/swimlane-second-call-blank-parentheses-touch]
+[fixture: whitespace-between-tokens/second-call-blank-parentheses-comment-line]
+[fixture: whitespace-between-tokens/swimlane-second-call-blank-parentheses-comment-line]
+[fixture: whitespace-between-tokens/second-call-blank-parentheses-directive-line]
+[fixture: whitespace-between-tokens/swimlane-second-call-blank-parentheses-directive-line]
+[fixture: whitespace-between-tokens/callback-blank-parentheses-directive-line]
+[fixture: whitespace-between-tokens/swimlane-callback-blank-parentheses-directive-line]
 
 括弧の間の U+2028 と U+2029 は、空白とタブと同じに落とします。
 ただし、[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
@@ -5007,7 +5024,9 @@ U+2028 と U+2029 はテキストの行を終わらせないので、本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
@@ -5147,32 +5166,34 @@ multi-line-statements/direction-line-split-title-kept]
 [fixture: multi-line-statements/click-comment-after-keyword]
 [fixture: multi-line-statements/click-line-rule-after-id-kept]
 
-文字列の中や、引数のある呼び出しの `(` と `)` の間にある改行は、
-その値の一部（そこにあるコメントやディレクティブも含みます）で、
-値は書かれたまま印字し、文の後の行を字下げすることもありません。
+文字列の中の改行は文字列の一部で、文字列は書かれたまま印字し、
+文の後の行を字下げすることもありません。
 文字列の後の行を字下げすると、click のすることが変わります。
 対象にするどの版でも、`click C "x`、改行、`y"` のリンク先は `xy` で、
-`y"` の前に空白 4 つを置くと、`x`、空白 4 つ、`y` になります。
-詳しくは
+`y"` の前に空白 4 つを置くと、`x`、空白 4 つ、
+`y` になります（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照してください。
-複数行に書いた呼び出しの引数の引用符の中の行は、数える版のすべてで、
-同じように別の引数を受け取ります。
-関数がその行の空白を引数と一緒に受け取るので、
+を参照）。
+呼び出しの引数の先頭と末尾の改行は、そこの空白と一緒につなぎ、
+引数の内側の改行は残します。
+関数はその行の空白を引数と一緒に受け取るので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 Prettier が JavaScript のテンプレートリテラルの中のテキストを残すのと同じく、
 その行を書かれたまま残します。
-後の行のコメント行や、単独の `)` は、引数を変えません。
-詳しくは
+2 つの引数の間か括弧の横にあるコメント行やディレクティブの行は、
+文より 1 段深く置き、その後で行頭に来る `)` は、
+規則 1 が括弧を閉じる行に与えるとおり、文の段に置きます。
+mermaid.js はコメント行を字下げごと取り除きます。
+そのため `click A call f(a`、改行、`%% c`、改行、`) "t"` は 3 行のままで、
+コメント行は 1 段深く、`) "t"` は文の段に置きます。
+コメントかディレクティブが引数の内側にあるか、
+同じ行にほかのテキストがある引数は、書かれたまま印字し、
+その後の行を字下げしません。
+つないだ行の別の `;` を行の規則が無視するようになるなど、
 [同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
-を参照してください。
-引用符の外にある引数の行の字下げも、引数を変えません。
-関数は同じ引数を受け取ります。
-`)` の行を含むそれらの行は、書かれたまま残します。
-引数の間のコメント行は、mermaid.js が字下げごと取り除きます。
-整形器はコメント行を書かれたまま残します。
-`click A call f(a`、改行、`%% c`、改行、`) "t"` では、
-コメント行と `) "t"` は書かれた所に残します。
+の一覧の場合で書かれたままにする引数でも、
+2 つの引数の間のコメント行やディレクティブの行と、
+その次の行は 1 段深く置きます。
 そのような文のほかの隙間には、普通の規則を掛けます。
 `click   A "/u" "x` と次の行の `y"` は、
 1 行の文と同じように `click A "/u" "x` と `y"` になります。
@@ -5180,11 +5201,33 @@ Prettier が JavaScript のテンプレートリテラルの中のテキスト�
 `click` の後と続く値の間に空白 1 つを置きます。
 Prettier は `return  x;` を `return x;`、
 CSS 宣言の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
+引数の中の 2 行目以降に `direction` と値がある文は、
+文の全体を書かれたまま印字します（詳しくは
+[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
+を参照）。
 
 [fixture: multi-line-statements/click-string-over-lines-collapsed]
 [fixture: multi-line-statements/click-callback-args-over-lines-collapsed]
 [fixture: multi-line-statements/click-callback-args-comment-line-collapsed]
+[fixture: whitespace-between-tokens/second-call-arguments-comment-lines]
+[fixture: whitespace-between-tokens/swimlane-second-call-arguments-comment-lines]
+[fixture: whitespace-between-tokens/callback-arguments-comment-line-separators]
+[fixture: whitespace-between-tokens/callback-arguments-directive-line-separators]
 [fixture: multi-line-statements/click-string-over-lines-directive-inside]
+[fixture: whitespace-between-tokens/callback-arguments-over-lines]
+[fixture: whitespace-between-tokens/swimlane-callback-arguments-over-lines]
+[fixture: whitespace-between-tokens/callback-arguments-comment-lines]
+[fixture: whitespace-between-tokens/swimlane-callback-arguments-comment-lines]
+[fixture: whitespace-between-tokens/callback-arguments-comment-inside-kept]
+[fixture: whitespace-between-tokens/callback-arguments-comment-after-unsplit-comma-kept]
+[fixture: whitespace-between-tokens/swimlane-callback-arguments-comment-inside-kept]
+[fixture: whitespace-between-tokens/swimlane-callback-arguments-comment-after-unsplit-comma-kept]
+[fixture: whitespace-between-tokens/callback-arguments-over-lines-line-rule-kept]
+[fixture: whitespace-between-tokens/swimlane-callback-arguments-over-lines-line-rule-kept]
+[fixture: whitespace-between-tokens/callback-arguments-directive-line-before-closing]
+[fixture: whitespace-between-tokens/swimlane-callback-arguments-directive-line-before-closing]
+[fixture: whitespace-between-tokens/callback-arguments-directive-line-line-rule-kept]
+[fixture: whitespace-between-tokens/swimlane-callback-arguments-directive-line-line-rule-kept]
 
 隣にディレクティブ、`;`、コメント行、空行があるときも、
 1 行の文と同じに扱います。
@@ -6724,10 +6767,9 @@ U+2028 か U+2029 が閉じの `}%%` の直前以外にあるときも桁を保�
 [test: U+2028 in a directive whose lines start with `*`]
 [test: moves a line of a directive with the U+2029 before its closer]
 
-次の 4 つは書かれたまま印字するので、そこでは何も動きません。
-4 つ目は、その後のテキストです。
+次の 3 つは書かれたまま印字するので、そこでは何も動きません。
+3 つ目は、その後のテキストです。
 
-- [エラーの疑似的な図](./compatibility.ja.md#error-擬似図)
 - [隠れた形のあるヘッダーより前の行](./compatibility.ja.md#隠れた形のあるヘッダーより前の行)
 - [既定のサイズ上限](./eventmodeling.ja.md#default-size-branches)を超える図
 - [フロントマターの中で始まる HTML タグ](./compatibility.ja.md#フロントマターの中で始まる-html-タグ)
@@ -6737,13 +6779,13 @@ mermaid.js はこのディレクティブを丸ごと除いてから本体を読
 中の行を動かしても、本体を残す理由には触れません。
 そこでも中の行は動きます。
 
+[fixture: error/layout/directive-star-interior-moved]
 [fixture: treemap/directives/directive-star-interior-in-kept-body-moved]
 [fixture: treeview/directives/directive-star-interior-in-kept-body-moved]
 
 フロントマターの中の同じ文字はディレクティブではないので、動きません。
 残すディレクティブを、同じ文字の動くディレクティブと取り違えることもありません。
 
-[fixture: error/as-written/directive-star-interior-kept]
 [fixture: packet/retained-prefix/prefix-directive-star-interior-kept]
 [fixture: eventmodeling/default-size-branches/size-over-limit-directive-star-interior-kept]
 [fixture: frontmatter-yaml/directive-star-interior-after-tag-kept]
@@ -6861,6 +6903,10 @@ flowchart %%{init: {}}%% LR
 ディレクティブはその文字を空白として取り込むので、
 その後ろのテキストはディレクティブの行に乗ります。
 それがなければ、mermaid.js が読むとおり、引数はテキストの終わりまで続きます。
+U+2028 か U+2029 が切るディレクティブは例外で、
+その前の空白と行末の空白は
+[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
+のとおりに印字します。
 
 [fixture: directives/compat-unclosed-directive-joins-next-line]
 [fixture: directives/unclosed-after-statement-on-same-line]

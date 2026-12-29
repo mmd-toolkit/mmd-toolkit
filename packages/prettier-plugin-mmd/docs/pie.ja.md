@@ -21,6 +21,15 @@ Prettier が `return  x` を `return x;` と印字するためです。
 [シーケンス図](./sequence.ja.md#1-行に-1-文)と
 [ER 図](./er.ja.md#1-行に-1-文)も、見出しの行に書かれた文を移すためです。
 指定前の隠れた形と消費される改行は保持します。
+ただし、ほかのテキストの後で行を終えるディレクティブの、
+`showData` の直前の改行は、
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+のとおり詰めます。
+`pie %%{}%%`、改行、`showData` は `pie %%{}%% showData` と印字します。
+隠れたブロックの開きの `---` の前と、閉じの `---` の後の改行は残します。
+Prettier がフロントマターの `---` の行を印字するのと同じく、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+その記号を単独の行に置くためです。
 
 [fixture: pie/header/header-space] [fixture: pie/header/header-absent]
 [fixture: pie/header/flag-hidden-yaml]
@@ -31,6 +40,8 @@ Prettier が `return  x` を `return x;` と印字するためです。
 [fixture: pie/header/header-hidden-without-flag]
 [fixture: pie/header/header-two-hidden-forms]
 [fixture: pie/header/header-spare-visible-lf]
+[fixture: pie/header/flag-line-break-after-directive-joined]
+[fixture: pie/header/flag-after-yaml-on-its-own-line]
 
 見出しの行の `showData` より前に、
 mermaid.js 10.9.8 がコメントとして読むディレクティブがあるときは、
@@ -174,8 +185,8 @@ pie
 を参照）。
 エスケープは復号せず、空・空白だけのラベル、
 実体参照・HTML・隠れた形に見えるパーセントの文字列を残します。
-`'` で囲まれた文字列は、内容に `'`、`"`、バックスラッシュ、改行、U+2028、
-U+2029、バッククォート、`&`、`#`、`<` がある場合を除き、`"` で囲んで印字します。
+`'` で囲まれた文字列は、内容に `'`、`"`、改行、U+2028、U+2029、バッククォート、
+`&`、`#`、`<` がある場合を除き、`"` で囲んで印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
 `singleQuote` は読みません。
 足す `"` を mermaid.js が HTML の属性の一部として読むときも、
@@ -891,7 +902,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
@@ -955,7 +968,7 @@ Prettier がブロックを閉じる行を印字する形です。
 [fixture: pie/accessibility-lines/block-with-directive-before-the-text]
 [test: accessibility blocks: pie U+2029-after-an-ignored-semicolon-before-the-brace-kept]
 [test: accessibility blocks: pie spaces-after-a-U+2028-before-the-brace-kept]
-[test: accessibility blocks: pie no-break-space-between-an-ignored-semicolon-and-a-directive-kept]
+[test: accessibility blocks: pie no-break-space-between-an-ignored-semicolon-and-a-directive-converted]
 [test: accessibility blocks: pie line joined by a comment line keeps its spaces]
 [test: accessibility blocks: pie line joined by a comment line before the brace]
 
@@ -1014,6 +1027,9 @@ pie
 YAML ブロックの `PieIgnoredText` は、
 ヘッダー・本文・区分の隙間・`textAfter` の元の位置で、
 注釈類を除いた値ではなく範囲全体を保ちます。
+隠れた `---` ブロックを開く行の末尾の空白とタブは除きます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 隠れた形式を元の位置で保持する規則は、
 仕様の字句規則にこれらの形式を持つ図種に共通です。
 pie はこれを適用する最初の印字処理です。
@@ -1052,7 +1068,8 @@ pie の隠れた規則はノード外の直後の LF を消費し、
 本文の先頭・途中の単独の形、字下げされた形、ヘッダー・`showData` の後、
 EOF の形でも、閉じの空白を除きます。
 隠れた YAML と隠れたディレクティブに同じ境界の規則を適用します。
-形の間と、同じ行の次の文の前の空白は保ちます。
+形の間や、形とその行に続く文かコメントとの間の、空白とタブの連なりは、
+その行で形より前に行末の決まりが無視する `;` がないとき、空白 1 つにします。
 
 [fixture: pie/hidden-yaml/yaml-section-gaps]
 [fixture: pie/hidden-yaml/yaml-body]

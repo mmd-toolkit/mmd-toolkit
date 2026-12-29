@@ -2246,6 +2246,11 @@ mermaid.js が行末の `;` を無視するかどうかが変わるためです�
 [test: a second description of an alias with blanks around its text and a directive on a U+2028 line]
 
 2 つ目の説明の中の空白の連なりは残します。
+ただし、U+2028 か U+2029 が切るディレクティブの前の空白は、
+図に連なりが現れなければ、
+1 つで印字します（詳しくは
+[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
+を参照）。
 テキストが `flowchart.htmlLabels` を `false` にするとき、対象にする版の一部が、
 連なりの空白をすべて描きます。
 詳しくは
@@ -2277,6 +2282,8 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 [fixture: aliases/second-description-blank-kept]
 [fixture: aliases/second-description-semicolon-kept]
 [test: a no-break space at the end of the second description of a state with an alias]
+[test: a run before a cut directive in a state description before a second colon]
+[test: a run before a cut directive in a state description without HTML labels]
 
 `:` の前の空白は空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
@@ -2658,8 +2665,12 @@ agentflow、usecase に合わせます。
 閉じていない説明ブロックの行を、開始行より 1 段深く置きます。
 Prettier が YAML の入れ子のマッピングの行を、閉じる行を設けず、
 そのキーより 1 段深く印字する形です。
+閉じていないブロックでは、最後の文字もテキストに含まれるので、
+`accDescr {a   b style:#x  ;  ;x` の空白の連なりは、
+同じテキストを持つ閉じたブロックと同じく残します。
 
 [fixture: multi-line-values/unclosed-block-aligned]
+[fixture: multi-line-values/unclosed-block-runs-before-semicolons-kept]
 
 ブロックノートの段落は、[ノート](#ノート)の限定規則に従います。
 
@@ -2738,7 +2749,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
@@ -2929,8 +2942,11 @@ Db も別のスタイルを持ちます。
 行の唯一の `;` の後ろにディレクティブが続く場合は、
 その `;` を消してディレクティブを残します。
 mermaid.js は、その `;` のない行を読むからです。
-`;` に接するディレクティブは、スタイルに接したままにします。
-`fill:#f00;%%{x}%%` は `fill: #f00%%{x}%%` と印字します。
+`;` に接するディレクティブは、スタイルの後で行を終えることになり、
+前に空白 1 つを置きます（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
+`fill:#f00;%%{x}%%` は `fill: #f00 %%{x}%%` と印字します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
