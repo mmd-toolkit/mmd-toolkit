@@ -457,9 +457,10 @@ is printed `A -- "important" --> B`, and `actor A@{icon:1}` is printed
 label on a line that holds one is printed in the same way:
 `"Other" -- a;b --> "Third"` is printed `Other -- "a;b" --> Third`, and
 `A(style:#x;y)` is printed `A("style:#x;y")`, where the line rule ignores the
-`;` with the quotes as without them. A name or a label on a line that the
-printer writes as it is, such as one that a directive that is not closed joins,
-keeps its form.
+`;` with the quotes as without them. A `;` at the end of a text that the line
+rule ignores is no part of it and stands after the quotes: `A(style:#35;)` is
+printed `A("style:#35";)`. A name or a label on a line that the printer writes
+as it is, such as one that a directive that is not closed joins, keeps its form.
 
 [fixture: quotes/touching-units] [fixture:
 quotes/texts-on-a-line-that-holds-a-semicolon]
