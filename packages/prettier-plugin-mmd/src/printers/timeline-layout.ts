@@ -36,6 +36,8 @@ import {
   toAsciiLowerCase,
 } from "./layout.ts"
 import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
+import { alignsLaterColons } from "./timeline-spacing.ts"
+import type { TimelineSpacing } from "./timeline-spacing.ts"
 import {
   appendSemicolonTail,
   cutNodesAt,
@@ -93,8 +95,7 @@ export function isBareKeywordPeriod(statement: TimelineStatement): boolean {
 /**
  * Whether the text is the word `title` or `section` in any case, which the
  * lexer reads as the keyword of a title or a section once whitespace follows
- * it: a period of that word touches its `:` (`title: x`), and a space before
- * the `:` would make the line a title with the text `: x`.
+ * it.
  */
 export function isKeywordWord(text: string): boolean {
   return timelineKeywordWords.includes(toAsciiLowerCase(text))
@@ -156,8 +157,9 @@ export function layoutTimelineStatement(
   source: Source,
   statement: TimelineStatement,
   end: number,
+  spacing: TimelineSpacing,
 ): AtomLayout {
-  const layout = layoutTimelineStatementUnits(source, statement, end)
+  const layout = layoutTimelineStatementUnits(source, statement, end, spacing)
   // A version that reads no direction draws the text of a statement on the
   // line of the header as the text of a period, and reads a U+2028 or U+2029
   // in it differently from a space (docs/timeline.md, Header and direction).
@@ -174,6 +176,7 @@ function layoutTimelineStatementUnits(
   source: Source,
   statement: TimelineStatement,
   end: number,
+  spacing: TimelineSpacing,
 ): AtomLayout {
   const start = statement.range[0]
   switch (statement.type) {
@@ -209,7 +212,7 @@ function layoutTimelineStatementUnits(
     }
     case "TimelinePeriodStatement":
     case "TimelineEventStatement":
-      return layoutEvents(source, statement, end)
+      return layoutEvents(source, statement, end, spacing)
     default:
       break
   }
@@ -351,9 +354,11 @@ function textStatementRules(
  * the `:` and text of every event, with the gaps between them as written. A
  * period holds the whitespace before its `:`, and so does an event before the
  * next `:`; where a text has none, one space is added, except after the word
- * `title` or `section`. The text of an event stands after one space, whatever
- * whitespace character was the separator after the `:` (docs/timeline.md,
- * Periods and events).
+ * `title` (`title : x` is a title with the text `: x`) and on a line that is
+ * kept up to a later colon. The text of an event stands after one space, whatever
+ * whitespace character was the separator after the `:`, except before a later
+ * colon that the author lined up, where the line stays as written
+ * (docs/timeline.md, Periods and events).
  *
  * The separator may be a line break, with the text on the next line: that
  * line break is whitespace to the lexer, and the text moves to the line of
@@ -366,6 +371,7 @@ function layoutEvents(
   source: Source,
   statement: TimelinePeriodStatement | TimelineEventStatement,
   end: number,
+  spacing: TimelineSpacing,
 ): AtomLayout {
   const start = statement.range[0]
   const atoms = collectAtoms(
@@ -382,52 +388,47 @@ function layoutEvents(
   const lineEnds: Node[] = []
   let statementPadding: string | undefined =
     statement.type === "TimelineEventStatement" ? "" : undefined
-  for (const event of statement.events) {
-    const eventIndex = atoms.findIndex((atom) => atom.start === event.range[0])
+  const atomIndexes = new Map(atoms.map((atom, index) => [atom.start, index]))
+  /** The indexes of the colons that are printed as one with their events. */
+  const merged: number[] = []
+  for (const [order, event] of statement.events.entries()) {
+    const eventIndex = atomIndexes.get(event.range[0]) ?? -1
     const colon = eventIndex < 1 ? undefined : atoms[eventIndex - 1]
     if (colon === undefined) {
       throw new Error(
         `prettier-plugin-mmd: no colon before the event at offset ${event.range[0]}`,
       )
     }
-    colons.add(colon.start)
     // The text before the `:` gets one space where it ends without whitespace
     // and nothing stands between them (docs/timeline.md, Periods and events).
+    colons.add(colon.start)
     const text = atoms[eventIndex - 2]
     const addsSpace =
+      !spacing.keptColons.has(colon.start) &&
       text !== undefined &&
       skipRemoved(source, text.end) === colon.start &&
       !isWhitespace(source.text[text.end - 1]) &&
       !(
         statement.type === "TimelinePeriodStatement" &&
         event === statement.events[0] &&
-        isKeywordWord(statement.period.value)
+        toAsciiLowerCase(statement.period.value) === "title"
       )
     if (addsSpace) rules.set(colon.start, "single")
     if (
       event === statement.events[0] &&
       statement.type === "TimelinePeriodStatement"
     ) {
-      // A `;` that the line rule ignores between the period and the colon is
-      // printed, so it is part of the text before the colon.
-      const periodEnd = skipIgnoredSemicolons(source, statement.period.range[1])
-      const writtenPeriod = source.text.slice(
-        statement.period.range[0],
-        periodEnd,
-      )
-      if (
-        colon.start === periodEnd &&
-        !staysOnTimelineHeaderLine(source, statement) &&
-        !writtenPeriod.includes("\n") &&
-        !writtenPeriod.includes("\u2028") &&
-        !writtenPeriod.includes("\u2029")
-      ) {
+      if (alignsLaterColons(source, statement, { range: [colon.start, 0] })) {
         // Keep tabs as tab stops and replace each remaining span by its display
         // width, so later colons align under the first one, which stands one
         // space further where that space is added (docs/timeline.md, Periods
         // and events).
         statementPadding =
-          writtenPeriod
+          printEdited(
+            source,
+            [statement.period.range[0], colon.start],
+            spacing.edits.get(start) ?? [],
+          )
             .split("\t")
             .map((part) => " ".repeat(util.getStringWidth(part)))
             .join("\t") + (addsSpace ? " " : "")
@@ -438,21 +439,25 @@ function layoutEvents(
     if (readGap(source, colon.end, event.range[0], true).breaksLine) {
       joinedBefore.add(event.range[0])
     }
-    const previous = statement.events[statement.events.indexOf(event) - 1]
+    const previous = statement.events[order - 1]
     if (
       previous !== undefined &&
       readGap(source, previous.range[1], colon.start, true).breaksLine
     ) {
       lineEnds.push(previous)
     }
-    rules.set(event.range[0], "space")
+    if (spacing.keptSeparators.has(colon.start)) {
+      merged.push(eventIndex - 1)
+    } else rules.set(event.range[0], "space")
   }
+  // The colon, what stands after it, and its event are printed as one.
+  mergePairs(atoms, merged)
   if (joinedBefore.size > 0 && spansLinesThatCannotJoin(source, start, end)) {
     return keptAsWritten(start, end)
   }
   const last = statement.events.at(-1)
   if (last !== undefined) lineEnds.push(last)
-  trimEventEnds(source, atoms, lineEnds)
+  trimEventEnds(source, atoms, lineEnds, spacing.edits.get(start) ?? [])
   // Each of these events ends a printed line, inside the statement too. The
   // directives after the range of the statement are printed by the block.
   for (const event of lineEnds) {
@@ -483,6 +488,39 @@ function layoutEvents(
     joinedBefore,
     keepsJoinedLinesFlush: true,
   }
+}
+
+/**
+ * Makes one atom of the atom at each of `indexes`, in ascending order, and the
+ * atom after it.
+ */
+function mergePairs(atoms: Atom[], indexes: readonly number[]): void {
+  let kept = 0
+  let next = 0
+  for (let index = 0; index < atoms.length; index++) {
+    if (indexes[next] === index) {
+      atoms[kept++] = { start: atoms[index].start, end: atoms[index + 1].end }
+      index++
+      next++
+    } else atoms[kept++] = atoms[index]
+  }
+  atoms.length = kept
+}
+
+/** The text of a range with the edits inside it. */
+function printEdited(
+  source: Source,
+  [from, to]: readonly [number, number],
+  edits: readonly TextEdit[],
+): string {
+  let text = ""
+  let offset = from
+  for (const edit of edits) {
+    if (edit.range[0] < from || edit.range[1] > to) continue
+    text += source.text.slice(offset, edit.range[0]) + edit.replacement
+    offset = edit.range[1]
+  }
+  return text + source.text.slice(offset, to)
 }
 
 /**
@@ -529,8 +567,9 @@ function trimEventEnds(
   source: Source,
   atoms: Atom[],
   events: readonly Node[],
+  spacing: readonly TextEdit[],
 ): void {
-  const edits: TextEdit[] = []
+  const edits: TextEdit[] = [...spacing]
   for (const event of events) {
     const [from, to] = event.range
     const textEnd = trimmedTextEnd(source, from, to, isSpaceOrTab)

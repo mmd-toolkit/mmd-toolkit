@@ -235,6 +235,7 @@ function printContainer(
     },
     {
       ...agentflowBlockRules(source, options),
+      openingStatement: container,
       keepsOpeningLine: keepsContainerOpeningLine(source, headerEnd),
     },
   )
@@ -278,6 +279,7 @@ function agentflowBlockRules(
 ): BlockRules<AgentflowStatement> {
   return {
     kept: agentflowLayouts.blockKeptLines(source),
+    lineEndStatementOf: (statement) => statement,
     editsBefore: agentflowLayouts.editsBefore,
     ...agentflowStretchRules(source),
     endsWithPrintedSpace: (statement) => endsWithBlankName(source, statement),

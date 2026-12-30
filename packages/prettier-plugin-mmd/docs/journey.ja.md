@@ -160,7 +160,10 @@ journey には文を区切るものがなく（diagrams/journey.md、図と文�
 
 [fixture: statements-one-per-line/empty-description-block-then-task]
 
-同じ行の 2 つの文の間のディレクティブは、後ろの文と一緒に置きます。
+1 行の 2 つの文の間にある閉じたディレクティブは、独立した行に置きます。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
 指令の前にある、空でない 1 行の説明ブロックは、
 [規則 3](./printed-form.md#3-a-spelling)によってコロンの形にします。
 この規則は、固定された mermaid.js の例で、
@@ -177,9 +180,12 @@ mermaid.js の行の規則は、`style` と、
 その後に空白を挟まずに並ぶ `:` と `#` を含む行の最後の `;` を取り除きます。
 文を別の行に動かすと、規則が `;` を無視しなくなったり、
 別の `;` を無視したりします。
-`accDescr { style:#x }` の後の `A;B: 5` はタスク `AB` ですが、
-`A;B: 5` だけの行は拒否されます。
-`;` がタスクのテキストを終わらせ、どの規則にも取られないからです。
+ただし、説明ブロックの所で分ける行は別で、
+新しい行が 1 行のときと同じに読まれる所で分けます。
+`accDescr { style:#x } A;B: 5` の `A;B: 5` はタスク `AB` で、
+`accDescr: style:#x` と `AB: 5` と印字します。
+`accDescr { style:#x; }` の後の `A;B: 5` もタスク `AB` ですが、別の行にすると、
+規則は代わりに説明の `;` を取り除き、タスクの `;` は拒否されます。
 そのため、そのような行の文はその行に残し、文の間の空白はほかと同じに整形し、
 `;` は書かれたまま残し、説明ブロックと後続のタスクの間は空白 1 つにします。
 閉じる `}` がすでにタスクの始まりを示すので、隙間を広げても境界は増えません。
@@ -189,7 +195,7 @@ mermaid.js の行の規則は、`style` と、
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 [fixture: statements-one-per-line/protected-description-task-gap]
 
-`accDescr { style:#x } A ; : 5` では、`A ; : 5` を `A;: 5` にします。
+`accDescr { style:#x; } A ; : 5` では、`A ; : 5` を `A;: 5` にします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白) は、空白とタブについて、
 [コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
 の手順 3 により、タスクの最初のコロンを前に接する形にします。
@@ -361,6 +367,20 @@ mermaid.js の文書の例は、このコロンを説明に接して書きます
 を参照してください。
 そのため `Make tea : 5: Me` は `Make tea: 5: Me` と印字します。
 
+説明の中の空白とタブの連なりは、文章の 2 語の間と同じく、
+空白 1 つにします（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+Db は連なりを持ちますが、mermaid.js は連なりがなくても同じタスクを描くので、
+`Make   tea: 5` は `Make tea: 5` になります。
+名前の中のタブも、空白 1 つにします。
+ディレクティブかコメントを含む説明は、書かれたままにします。
+`white-space` を宣言する journey の説明もすべて、書かれたままにします。
+
+[fixture: task-data/description-runs-one-space]
+[fixture: task-data/description-runs-directive-kept]
+[fixture: task-data/description-runs-white-space-kept]
+[fixture: task-data/description-runs-tab-and-semicolon-one-space]
+[fixture: statements-one-per-line/ignored-semicolon-after-two-spaces-task-colon]
+
 節のどれかのタスクの名前が、コロンの前に余白（2 つ以上の空白かタブ）を持つ節は、
 Gantt 図と同じく、コロンの桁をそろえます。
 これは[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与える形です。
@@ -370,6 +390,7 @@ Gantt 図と同じく、コロンの桁をそろえます。
 節の最長の名前の後に空白 1 つを置いた桁にそろえます。
 節同士が桁を共有するのは、
 Gantt 図と同じ所です（[タスクのデータ](./gantt.ja.md#タスクのデータ)）。
+節の桁は、名前の連なりを空白 1 つにする前の、書かれた名前で決めます。
 1 つの桁を共有する名前の幅がどれも同じなら（task が 1 つの節の名前がそうです）、
 コロンは名前に付けます。
 最初の `section` より前のタスクは、それで 1 つの節です。
@@ -380,7 +401,7 @@ Gantt 図と同じ所です（[タスクのデータ](./gantt.ja.md#タスクの
 `title` は後ろに空白を足すとタイトルの文になり、
 `section` は後ろの空白が 2 つになると mermaid.js が拒否するためです。
 桁の対象にしないタスクの余白は、節の桁をそろえる理由になりません。
-名前にタブを含む節は、桁をそろえません。
+ディレクティブを含む名前のように、名前にタブが残る節は、桁をそろえません。
 Gantt 図と同じく、桁をそろえると行が `printWidth` を超える節も、そろえません。
 こうした節で、桁の対象にするタスクのどれかに余白があれば、
 桁の対象にするタスクはすべて、コロンの前の空白を書かれたままにします。
@@ -427,6 +448,7 @@ task-data/column-directive-at-description-end-padded-kept]
 [fixture: task-data/description-padding-aligned]
 [fixture: task-data/description-padding-space-tab-aligned]
 [fixture: task-data/column-shared-across-sections]
+[fixture: task-data/colon-column-shared-by-the-written-names]
 [fixture: task-data/column-one-width-touching]
 [fixture: task-data/column-keyword-name-kept]
 [fixture: task-data/column-keyword-name-with-directive-kept]
@@ -1301,7 +1323,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
@@ -1378,13 +1402,18 @@ Prettier が関数本体の文を印字する形です。
 
 [fixture: whitespace-between-tokens/description-block-braces]
 
-複数行の説明ブロックの `{` とその行のテキストの間と、
-`}` の行のテキストと `}` の間は、空白が書かれていれば空白 1 つを印字し、
+テキストが複数行にわたる説明ブロックは、波括弧をそれぞれ単独の行に置きます。
+`accDescr {   a` と `b   }` は、`accDescr {`、`a`、`b`、
+`}` の 4 行に印字します（詳しくは
+[説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)を参照）。
+波括弧を書かれた位置に残すブロックでは、
+波括弧とその行のテキストの間に空白が書かれていれば空白 1 つを印字し、
 書かれていなければテキストを波括弧に接したままにします。
-`accDescr {   a` と `b   }` は `accDescr { a` と `b }` と印字し、
-`accDescr {a` と `b}` はそのままです。
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
+
+[fixture:
+whitespace-between-tokens/description-block-text-on-kept-brace-lines]
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines-directive]
 
@@ -1566,14 +1595,15 @@ Prettier は、行の中で何かの後ろに続くブロックコメントの�
 
 [fixture: directives/line-end-touching-spaced]
 
-元は同じ行にあった単位を別の行へ分けるときは、
-間のディレクティブを次の単位に付けます。
-右側の接触・分離は保ち、左側の接触は切れます。
-書かれたディレクティブがヘッダーの語に接している場合は、
-`journey%%{wrap}%%` のように接したまま残すと、
-ディレクティブの印がヘッダーの語に直結するためです。
-ディレクティブが前のヘッダーの語と空白で離れている場合と、`}` の後にある場合は、
-ディレクティブを次の単位へ付け、右側の接触・分離は保ち、左側の接触は切ります。
+元は同じ行で、ヘッダーか文と次の文の間にある閉じたディレクティブは、
+ヘッダーや `}` に接していても、独立した行に置きます。
+`journey%%{wrap}%% title T` は、`journey`、`%%{wrap}%%`、
+`title T` の 3 行に印字します。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
+整形が分ける隙間のほかのディレクティブ（閉じていないものなど）は、
+次の単位に付け、右側の接触・分離は保ち、左側の接触は切ります。
 
 [fixture: journey/directives/split-directive-gap]
 

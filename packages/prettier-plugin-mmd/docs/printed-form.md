@@ -573,7 +573,8 @@ of its diagram type.
   [Forms decided under rule 4](#forms-decided-under-rule-4)).
   [Task data](./gantt.md#task-data) defines when it does, and the sections that
   it leaves as written.
-- The padding that lines the colons of a timeline up stays as written.
+- Colons of a timeline that stand in one column, with padding before one of
+  them, are kept as written.
   [Periods and events](./timeline.md#periods-and-events) defines it, a form
   decided under [rule 4](#4-where-none-of-these-rules-gives-a-form) (see
   [Forms decided under rule 4](#forms-decided-under-rule-4)).
@@ -583,7 +584,7 @@ of its diagram type.
   a line of its own under its section, a name, a colon, and data. Only a form
   that its own document gives a reason counts there, and the column of a Gantt
   chart has one (see [Task data](./gantt.md#task-data)), while the padding of a
-  timeline, which stays as written, has none. So where a name of a section has
+  timeline, which stays lined up, has none. So where a name of a section has
   padding before its colon, the colons of the section stand in one column, one
   space after its longest name, and sections share a column as those of a Gantt
   chart do. Elsewhere a colon touches the description, as step 3 of
@@ -1093,8 +1094,8 @@ as part of an HTML attribute (see
 
   [fixture: class/direction-lines/block-after-a-directive-at-line-end-kept]
 
-- In a timeline, the padding that lines the colons of periods up stays as
-  written: `A    : x` above `Long : y` keeps its spaces.
+- In a timeline, colons that padding lines up stay lined up: `A    : x` above
+  `Long : y` stays so, and `A    : x` alone is `A : x`.
 - In a Gantt chart, the colons of the tasks of a section stand in one column,
   one space after its longest name, where a name of the section was written with
   padding before its colon.
@@ -1139,6 +1140,100 @@ as part of an HTML attribute (see
   its comma: `includes ,a,` is `includes a`. Such a comma separates nothing, and
   Prettier leaves it out of the arguments of GraphQL, where it means nothing
   either. A list of commas alone is one comma, since the statement needs a list.
+- A closed description block with text over lines has its braces on lines of
+  their own: the two lines `accDescr {first` and `second}` are the four lines
+  `accDescr {`, `first`, `second`, and `}`, which stand as
+  [rule 1](#1-the-whitespace-beside-a-mark) says for the lines of a block. Every
+  version that counts draws the two forms the same (see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+  On lines of their own, the braces show where the description starts and where
+  it ends. A block that stays as written keeps them where they are, and so do
+  the blocks of five kinds, since moving a brace changes what is drawn or how
+  mermaid.js reads the lines:
+  - a block of an eventmodeling diagram, which every version that counts reads
+    as text, the keyword and the braces included. A line break put between a
+    brace and the text that touches it changes what is read (see
+    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+    and the formatter puts no line break beside a brace of these blocks where
+    none was written, whether or not the brace touches its text;
+
+    [fixture: eventmodeling/blank-lines/description-block-hidden-then-space]
+
+  - a block that stands after the direction on the header line of a timeline
+    diagram, whose lines some of the versions that count draw as the text of
+    periods (see
+    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
+
+    [fixture:
+    timeline/header-and-direction/description-block-braces-kept-on-the-header-line]
+
+  - outside an agentflow diagram, a block with text that starts with `%%` on the
+    line of its `{`, which mermaid.js removes as a comment once it stands on a
+    line of its own with anything after the `%%` (see
+    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
+    the braces stay also where the `%%` ends its line, so that the blanks that
+    formatting leaves out after it do not change which form is printed;
+
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-opener-comment-mark-trailing-dropped]
+
+  - a block where the line rule would ignore another `;` once a brace moves: one
+    whose keyword follows another statement on its line, with a `;` that the
+    rule ignores on the line of its `{`, and one whose `}` is followed on its
+    line by such a `;` that stays there or that comes after another `;` before
+    the `}` (see
+    [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-));
+
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-keyword]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-after-closer]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-directive]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-after-directive]
+
+    A block stays as written too where moving a brace would take a `;` off a
+    line that holds other statements and no `;` of its own that keeps them
+    together (a `;` that only separates statements keeps none): formatting again
+    would then split them. An `end`, or an `else`, `and`, or `option` of a
+    sequence diagram, that formatting puts on a line of its own is no such
+    statement.
+
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-closer]
+    [fixture:
+    state/multi-line-values/accdescr-block-braces-kept-semicolon-after-opener]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-separator-after-closer]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-separator-before-keyword]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-statement-after-closer]
+    [fixture:
+    radar/semicolons/block-braces-moved-semicolon-in-a-string-over-lines]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-before-moved-end]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-before-moved-end]
+    [fixture: er/multi-line-values/accdescr-block-braces-kept-before-kept-end]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-before-directive-and-moved-end]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-before-moved-else]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-before-moved-and]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-before-moved-option]
+
+  - a block with a directive that is not closed on the line of its `{` or of its
+    `}`, since what goes on the line of such a directive stays as written (see
+    [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
+
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-unclosed-directive-before-closer]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-unclosed-directive-on-opening-line]
 
 The following forms are decided too, and the formatter does not print them yet.
 Until it does, the document of the diagram type says what it prints.
@@ -1155,36 +1250,14 @@ Until it does, the document of the diagram type says what it prints.
   there. A directive sets options of the whole diagram, and on the line of a
   statement it reads as a note on that statement. Rule 1 gives no form: Prettier
   prints a block comment between two statements before the second in JavaScript
-  and after the first in CSS. The formatter prints it so in architecture,
-  cynefin, eventmodeling, gitGraph, info, packet, pie, radar, railroad, and
-  Wardley diagrams.
+  and after the first in CSS. The formatter prints it so in every diagram type
+  but treemap, treeView, and Venn diagrams (see
+  [Directives between two statements](./compatibility.md#directives-between-two-statements)).
 - In the list of a `class` statement of an agentflow diagram, an empty item is
   left out with its comma: `class ,A,,B, c` is `class A,B c`. Such a comma
   separates nothing, and Prettier leaves it out of the arguments of GraphQL,
   where it means nothing either. A list of commas alone is one comma, since the
   statement needs a list.
-- A closed description block with text over lines has its braces on lines of
-  their own: the two lines `accDescr {first` and `second}` are the four lines
-  `accDescr {`, `first`, `second`, and `}`, which stand as
-  [rule 1](#1-the-whitespace-beside-a-mark) says for the lines of a block. Every
-  version that counts draws the two forms the same (see
-  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-  On lines of their own, the braces show where the description starts and where
-  it ends. Three kinds of blocks do not take this form:
-  - a block of an eventmodeling diagram, which every version that counts reads
-    as text, the keyword and the braces included. A line break put between a
-    brace and the text that touches it changes what is read (see
-    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
-    and the formatter puts no line break beside a brace of these blocks where
-    none was written, whether or not the brace touches its text;
-  - a block that stands after the direction on the header line of a timeline
-    diagram, whose lines some of the versions that count draw as the text of
-    periods (see
-    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count));
-  - outside an agentflow diagram, a block with text that starts with `%%` on the
-    line of its `{`, which mermaid.js removes as a comment once it stands on a
-    line of its own (see
-    [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 - A direction written as `<` or `^` in the header of an agentflow diagram, whose
   word no example of an agentflow header writes, is printed as the word, as rule
   3 prints `>` and `v` as `LR` and `TB`: `agentflow-beta <` is
@@ -1326,18 +1399,22 @@ are:
 - the spaces and tabs at the start and at the end of a title, of the date format
   and the axis format of a Gantt chart, and of its today marker unless it is
   `off` or blank, and of a description of a C4 diagram, and at the end of a
-  period and of an event of a timeline, of the second description of an alias of
-  a state diagram, of the name of a task of a Gantt chart, and of the
-  description of a task of a user journey, which is the spaces and tabs before
-  its first colon, and the whitespace of the specification (a no-break space and
-  U+3000 among it) at the end of the title of the Langium types and of a
-  quadrant chart, and at its start but for a U+2028 and a U+2029 that a
+  period and at both ends of an event of a timeline, of the second description
+  of an alias of a state diagram, of the name of a task of a Gantt chart, and of
+  the description of a task of a user journey, which is the spaces and tabs
+  before its first colon, and the whitespace of the specification (a no-break
+  space and U+3000 among it) at the end of the title of the Langium types and of
+  a quadrant chart, and at its start but for a U+2028 and a U+2029 that a
   directive and then text follow in a quadrant chart, and the spaces that follow
   the directives at the start of an event of a timeline and of the description
   of an `accDescr:` line of an eventmodeling diagram, defined in
   [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same);
-- the line breaks of an icon of a kanban column or card over lines, which become
-  spaces, defined in [Multi-line values](./kanban.md#multi-line-values);
+- the levels of mindmap nodes that have no node below them, defined in
+  [Indentation](./mindmap.md#indentation);
+- the line breaks of an icon of a kanban column or card and of a mindmap node
+  over lines, which become spaces, defined in
+  [Multi-line values](./kanban.md#multi-line-values) and
+  [Multi-line texts](./mindmap.md#multi-line-texts);
 - the spaces and tabs at the end of the lines of a description block, defined in
   [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block);
 - in a member that a subgraph or a flow takes from a description, the

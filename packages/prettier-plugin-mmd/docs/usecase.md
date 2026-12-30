@@ -767,7 +767,8 @@ padding rule.
 
 [fixture: stereotypes/stereotype-inner-kept] [fixture:
 stereotypes/stereotype-plain-backslash] [fixture: stereotypes/directive-padding]
-[fixture: stereotypes/directive-gap-sides] [test: usecase:
+[fixture: stereotypes/directive-gap-sides] [fixture:
+stereotypes/edge-directive-with-semicolon] [test: usecase:
 stereotype-unicode-exterior-padding] [test: usecase:
 stereotype-unicode-gap-sides]
 
@@ -1221,16 +1222,25 @@ and one space after it, as Prettier prints `x = {a : 1}` as `x = { a: 1 };`; one
 space after a comma and none before it, as it prints `f(a,b)` as `f(a, b);`; and
 one space inside braces that hold names with their values, as it prints
 `x = {a:1}` as `x = { a: 1 };`. Preserve integer-looking text, booleans, order,
-duplicates, separate updates, separators and trailing commas; the quotes of a
-key and of a scalar are printed as [Quotes](#quotes) says. Duplicates stay
-because they can change the final geometry or reject conflicts: reordering the
-repeated `icon` of `U@{icon:'x',icon:''}` to `icon: '', icon: 'x'` changes the
-final icon and so the drawing, and `business: "true"` is rejected where Mermaid
-requires a boolean. `@{` stays one touching opener because `@ {` is rejected,
-and no newline is inserted inside a key, colon and value, because a physical
-newline between the colon and the value is rejected.
+duplicates, separate updates and separators; the quotes of a key and of a scalar
+are printed as [Quotes](#quotes) says. Duplicates stay because they can change
+the final geometry or reject conflicts: reordering the repeated `icon` of
+`U@{icon:'x',icon:''}` to `icon: '', icon: 'x'` changes the final icon and so
+the drawing, and `business: "true"` is rejected where Mermaid requires a
+boolean. `@{` stays one touching opener because `@ {` is rejected, and no
+newline is inserted inside a key, colon and value, because a physical newline
+between the colon and the value is rejected.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no comma after
+the last property of braces printed on one line, as Prettier prints `x = {a:1,}`
+as `x = { a: 1 };`, so `@{ icon: 'x', }` is printed `@{ icon: "x" }`; braces
+written over several lines keep a trailing comma.
 
 [fixture: native-metadata/metadata-inline] [fixture:
+native-metadata/metadata-newline] [fixture:
+native-metadata/trailing-comma-before-directive] [fixture:
+native-metadata/directive-before-trailing-comma] [fixture:
+native-metadata/trailing-comma-before-semicolon] [fixture:
+native-metadata/trailing-comma-in-padded-title-prefix] [fixture:
 native-metadata/metadata-key-multiline-directive] [fixture:
 native-metadata/metadata-scalar-multiline-directive]
 
@@ -1338,18 +1348,25 @@ usecase-beta
 Reuse [opaque data retention](./compatibility.md#embedded-data-is-not-checked):
 keep the JSON contents, apart from the uniform margin movement below. Format
 exterior json/id gaps and class suffixes; one ordinary gap precedes the data.
-The `{` touches the `@`: `json A @ {"a":1}` is printed `json A @{"a":1}`. With a
-space, the `@` would read as apart from the data that it opens, so touching, the
-two read as one opening of the data, and the text reads better (see
+The `{` touches the `@`: `json A @ {"a":1}` is printed `json A @{ "a":1 }`. With
+a space, the `@` would read as apart from the data that it opens, so touching,
+the two read as one opening of the data, and the text reads better (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Every version that counts draws the two forms of the head of a json table the
 same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A head with a directive between the `@` and the `{` stays as written.
+A directive between the `@` and the `{`, closed or not, touches both, as
+[Directives between tokens](./compatibility.md#directives-between-tokens) prints
+a directive where the form without it has no space: `json A @ %%{x}%% {"a":1}`
+is printed `json A @%%{x}%%{ "a":1 }`.
 
 [fixture: json-tables/head-padding-dropped] [fixture:
 json-tables/empty-head-padding-dropped] [fixture:
-json-tables/head-beside-directive-kept] [fixture:
+json-tables/head-beside-directive-padded] [fixture:
+json-tables/head-two-directives-padded] [fixture:
+json-tables/head-directive-over-lines] [fixture:
+json-tables/head-directive-before-multiline-body] [fixture:
+json-tables/head-unclosed-directive-padded] [fixture:
 json-tables/json-prefix-id-at-multiline-directive] [corpus fixture:
 usecase/gram-json-space-after-at]
 
@@ -1404,12 +1421,15 @@ json-tables/tab-statement-space-body] [fixture: json-tables/surrounding-trivia]
 [test: data blocks: usecase CRLF] [test: use case: a U+2028 inside a string of a
 JSON table]
 
-A JSON table on one line stays as written, apart from the whitespace between the
-`@` and the `{`: its `{` and `}` are the braces of the JSON itself, not the ends
-of a block that mermaid.js wraps in braces, so the one-space padding of
-[Data blocks](./flowchart.md#data-blocks) does not apply to it.
+A JSON table on one line has one space inside each of its braces, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for braces that
+hold names with their values (Prettier prints the JSON `{"a":1}` as
+`{ "a": 1 }`): `json A @{"a":1}` is printed `json A @{ "a":1 }`, and `@{  }` is
+printed `@{}`. What stands between the two spaces stays as written, since it is
+one JSON text.
 
-[fixture: json-tables/one-line-kept] [fixture: json-tables/json-opaque] [corpus
+[fixture: json-tables/one-line-padded] [fixture:
+json-tables/blank-braces-closed-up] [fixture: json-tables/json-opaque] [corpus
 fixture: usecase/gram-json-prefix-id-control] [fixture:
 json-tables/json-invalid-opaque] [fixture: json-tables/json-order-kept]
 [fixture: json-tables/json-directive-opaque] [fixture:
@@ -1463,8 +1483,10 @@ is dropped.
 
 Where the only `;` of a line stands before a directive, it is dropped and the
 directive stays: mermaid.js reads the line without that `;`. A directive that
-touches the `;` stays touching the style: `fill:#f00;%%{x}%%` is printed
-`fill: #f00%%{x}%%`.
+touches the `;` then ends the line after the style, and takes one space before
+it, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says: `fill:#f00;%%{x}%%` is printed `fill: #f00 %%{x}%%`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
@@ -1674,8 +1696,10 @@ usecase-beta
 
 ### Direction and accessibility
 
-Direction prints `direction <written value>`, retaining TD and every occurrence
-rather than rebuilding the final direction. Reuse
+Direction prints every occurrence, rather than rebuilding the final direction,
+with `TD` printed `TB`, as
+[the direction of a flowchart](./flowchart.md#direction) is: the examples of the
+documentation write `TB` in such a statement and never `TD`. Reuse
 [class labels](./class.md#labels) and
 [C4 accessibility lines](./c4.md#accessibility-lines): the colon touches its
 keyword and one space precedes the trimmed value. Equivalent exterior whitespace
@@ -1699,7 +1723,8 @@ separate statement; the siblings' next-line joining does not apply. In
 particular, direction text after an empty colon line remains a separate
 direction statement, rather than becoming accessibility value text.
 
-[fixture: direction-and-accessibility/title-next-direction-separate] [fixture:
+[fixture: direction-and-accessibility/direction-td-before-directive] [fixture:
+direction-and-accessibility/title-next-direction-separate] [fixture:
 direction-and-accessibility/description-next-direction-separate] [fixture:
 direction-and-accessibility/a11y-trimmed] [test: usecase: a11y-unicode-exterior]
 [fixture: direction-and-accessibility/acctitle-inner-gap-kept] [fixture:
@@ -2153,7 +2178,7 @@ Output
 
 ```mmd
 usecase-beta
-  direction TD
+  direction TB
   A
   direction BT
   direction RL
@@ -2192,32 +2217,34 @@ a line of its own (see
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it.
-The whitespace before a `;` that the line rule ignores is printed as one space
-there, unless a line of the block before that of the `;` holds text, a comment,
-or a directive, where it stays as written. Directives written right after the
-`{`, with no whitespace between them, are not counted there. With no such line
-before it, it is one space too where only whitespace and `;` follow the `;` on
-its line, only comment lines, directive lines, and empty lines follow that line,
-the last of them holds a comment, and the `}` stands at the start of the line
-right after it. A directive line or an empty line between the last comment line
-and the `}` keeps it as written. Where such a `;` stands on the line of the `{`,
-the block stays as written if a U+2028 or a U+2029 follows it on that line, or
-if another `;`, with only whitespace and directives between them, stands before
-it. Where only whitespace and directives follow such a `;` up to a `}` on its
-line, the whitespace before the `;` is not printed, except where a U+2028 or a
-U+2029 follows the `;`. The block stays as written where a whitespace character
-other than a space or a tab stands between the `;` and a directive after it, and
-where another `;`, with only whitespace and directives between them, stands
-before it on the line of the `{`. Where the block does not stay as written and
-no U+2028 or U+2029 stands in the whitespace before the `}`, one space stands
-before the `}` where whitespace stood before it, and none where none did. The
-formatter keeps other whitespace at the end of a line of text, such as a
-no-break space, as written where the block keeps its braces and something other
-than whitespace follows it before the `}`. Elsewhere it prints it as it prints
-spaces and tabs there. At the end of a line of text other than the last, a
-no-break space and a U+3000 change the accessible text, so they stay as written.
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it. The whitespace before a `;`
+that the line rule ignores is printed as one space there, unless a line of the
+block before that of the `;` holds text, a comment, or a directive, where it
+stays as written. Directives written right after the `{`, with no whitespace
+between them, are not counted there. With no such line before it, it is one
+space too where only whitespace and `;` follow the `;` on its line, only comment
+lines, directive lines, and empty lines follow that line, the last of them holds
+a comment, and the `}` stands at the start of the line right after it. A
+directive line or an empty line between the last comment line and the `}` keeps
+it as written. Where such a `;` stands on the line of the `{`, the block stays
+as written if a U+2028 or a U+2029 follows it on that line, or if another `;`,
+with only whitespace and directives between them, stands before it. Where only
+whitespace and directives follow such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed, except where a U+2028 or a U+2029
+follows the `;`. The block stays as written where a whitespace character other
+than a space or a tab stands between the `;` and a directive after it, and where
+another `;`, with only whitespace and directives between them, stands before it
+on the line of the `{`. Where the block does not stay as written and no U+2028
+or U+2029 stands in the whitespace before the `}`, one space stands before the
+`}` where whitespace stood before it, and none where none did. The formatter
+keeps other whitespace at the end of a line of text, such as a no-break space,
+as written where the block keeps its braces and something other than whitespace
+follows it before the `}`. Elsewhere it prints it as it prints spaces and tabs
+there. At the end of a line of text other than the last, a no-break space and a
+U+3000 change the accessible text, so they stay as written.
 
 [test: accessibility blocks: usecase runs before an ignored semicolon that text
 follows] [test: accessibility blocks: usecase runs before an ignored semicolon
@@ -2244,10 +2271,10 @@ accessibility blocks: usecase whitespace-at-the-end-of-the-text] [test:
 accessibility blocks: usecase
 ignored-semicolon-on-the-brace-line-then-U+2028-kept] [test: accessibility
 blocks: usecase
-no-break-space-between-an-ignored-semicolon-and-a-directive-kept] [test:
+no-break-space-between-an-ignored-semicolon-and-a-directive-converted] [test:
 accessibility blocks: usecase
-ignored-semicolon-after-another-before-the-brace-on-the-brace-line-kept] [test:
-accessibility blocks: usecase
+ignored-semicolon-after-another-before-the-brace-on-the-brace-line-converted]
+[test: accessibility blocks: usecase
 U+2029-after-an-ignored-semicolon-before-the-brace] [test: accessibility blocks:
 usecase spaces-after-a-U+2028-before-the-brace-kept] [test: accessibility
 blocks: usecase line joined by a comment line keeps its spaces] [test:

@@ -22,13 +22,14 @@ is no place of rule 1, so
 the first statement its line: [wardley](./wardley.md#header),
 [cynefin](./cynefin.md#header), [architecture](./architecture.md#header), and
 [packet](./packet.md#header) print an ordinary first statement on the next line.
-Hidden forms, retained prefixes and protected lines use their shared rules: when
-the header line is kept, its first statement stays on that line. A `;` on the
-line of the header does not by itself keep a statement there (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A first common
-statement retains its original connection: moving it to line start can make
-identifier win and reject the input. Every version of mermaid.js that counts
-rejects `eventmodeling title Heading`, `eventmodeling accTitle: Heading`, and
+An ordinary first statement moves to the next line also where a hidden form or a
+`;` follows it on the line of the header, since the line break before the
+statement leaves both where they stand. Where a hidden form stands before the
+statement on that line, or a retained prefix or a protected line holds it, the
+shared rules keep the statement there. A first common statement retains its
+original connection: moving it to line start can make identifier win and reject
+the input. Every version of mermaid.js that counts rejects
+`eventmodeling title Heading`, `eventmodeling accTitle: Heading`, and
 `eventmodeling accDescr: Description` with the statement on the next line (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The spaces and tabs before an `accTitle` or an `accDescr` statement on the
@@ -73,7 +74,8 @@ Output
 ([header/ordinary-frame-with-native-directive-output.mmd](../tests/fixtures/eventmodeling/header/ordinary-frame-with-native-directive-output.mmd)):
 
 ```mmd
-eventmodeling tf 01 evt A %%{{x}}%%
+eventmodeling
+tf 01 evt A %%{{x}}%%
 ```
 
 ### Indentation
@@ -673,9 +675,10 @@ source-frame line is not a new top-level statement.
 [fixture: eventmodeling/gwt-clauses-and-items/header-completion-comment]
 [fixture: eventmodeling/gwt-clauses-and-items/header-directive-continuation]
 
-A clause that follows the directive of a continued GWT header keeps the
-whitespace before it as written, and a directive that follows its item on its
-line stays on that line: `given evt A %%{{tail}}%%` stays on one line.
+A clause or item after a `%%{…}%%` or a YAML block that ends the line before it
+stands at its own level, as after any line: after `gwt 01 %%{{x}}%%`, `given`
+stands one level in. A directive that follows its item on its line stays on that
+line: `given evt A %%{{tail}}%%` stays on one line.
 
 [fixture:
 eventmodeling/gwt-clauses-and-items/clause-after-header-directive-with-tail-directive]
@@ -796,7 +799,8 @@ the line that opens it, and the continued line is that line. An authored LF that
 joins into the header, or an LF inside an inline directive, does not add this
 step: the step stands for a continuation line that the printer indents, a joined
 LF leaves none, and the lines of a directive stay as written. Native hidden
-header forms retain their boundary columns and use the ordinary one-step body
+header forms retain their boundary columns, as the later lines of every hidden
+form do (see [Hidden forms](#hidden-forms)), and use the ordinary one-step body
 rule. Use spaces even with `useTabs`: mermaid.js splits the body at spaces alone
 (see below), so a tab in the margin stays in the text that it measures, and
 every version that counts draws the box of a frame that reads the block at
@@ -903,10 +907,17 @@ eventmodeling/data-blocks/note-opener-blanks-no-line-dropped]
 
 Such a body stays as written where it holds `%%{`, since mermaid.js reads a
 directive wherever it stands, and where moving the lines would bring a `}` to
-column one, which closes the body there.
+column one, which closes the body there. A directive that ends the line of its
+`{` still takes one space before it, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says: `note 01 {%%{wrap}%%` is printed `note 01 { %%{wrap}%%`.
 
 [fixture: eventmodeling/data-blocks/note-directive-kept] [fixture:
-eventmodeling/data-blocks/note-zero-width-closer-kept]
+eventmodeling/data-blocks/note-zero-width-closer-kept] [fixture:
+eventmodeling/global-directives/note-block-open-brace-spaced] [fixture:
+eventmodeling/global-directives/unread-data-block-open-brace-spaced] [fixture:
+eventmodeling/global-directives/note-block-open-brace-blanks-spaced] [fixture:
+eventmodeling/global-directives/note-beside-read-data-open-brace-spaced]
 
 In a `data` block that a frame reads, keep blank and whitespace-only lines, line
 breaks, trailing spaces and tabs, and every character after each line's leading
@@ -985,9 +996,19 @@ puts before the directive. The renderer reads the body no further than the `}`,
 and every version that counts draws both forms the same. The same function
 restores this difference.
 
+Where the written text ends the line of a `}` of a data block with whitespace
+other than a line feed, and the printed text has a line feed right after the
+`}`, the value gains that line feed. The renderer reads the body no further than
+the `}`, and every version that counts draws both forms the same. The same
+function restores this difference.
+
+[fixture: eventmodeling/data-boundaries/block-closer-space-dropped] [fixture:
+eventmodeling/data-boundaries/same-line-block-successor] [fixture:
+eventmodeling/final-newline/final-block-padding-dropped]
+
 [fixture: eventmodeling/global-directives/data-block-open-brace-touching-kept]
 
-[fixture: eventmodeling/final-newline/final-block-padding-kept]
+[fixture: eventmodeling/final-newline/final-block-padding-dropped]
 
 Input (escaped):
 `"eventmodeling\ndata AddItem01 {\n    sku: 'SHIRT-M'\n  quantity: 2\n}\n"`.
@@ -1033,14 +1054,13 @@ data D {
 
 ### Data boundaries
 
-Preserve whether block-data consumes its closing LF or stops at a whitespace
-lookahead. Keep closing horizontal padding before moving an ordinary successor
-to a new line: the padding stands between the closer and the LF, and trimming it
-would leave the LF to the block, while the successor goes to a line of its own
-as under [Statements one per line](#statements-one-per-line). LS/PS lookahead
-remains outside the terminal rather than becoming LF, for the same reason: an LF
-there would be consumed by the block. Before a common successor, retain the
-first LF or its absence, the complete leading run and its connection to the
+The closer of a data block ends its line: where a statement that is no common
+one, or the end of the text, follows the `}`, the whitespace after it on its
+line is left out, whichever character it is, and the statement starts a line of
+its own, as under [Statements one per line](#statements-one-per-line). The block
+then takes the line feed after its `}` into its value, which is a change of the
+Db that [Data blocks](#data-blocks) defines. Before a common successor, retain
+the first LF or its absence, the complete leading run and its connection to the
 prior unit, even at width zero. mermaid.js rejects the text with a spare LF
 added or with the tab before a same-line common successor removed, and every
 version that counts rejects it with the leading indentation removed (see
@@ -1048,15 +1068,16 @@ version that counts rejects it with the leading indentation removed (see
 Where the successor is an `accDescr:` line, a space in place of that tab changes
 what is drawn (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Closing padding before the first LF stays as written. EOF's logical LF may
-become one explicit final LF: mermaid.js appends a LF to the text before it
-reads it (see [End of text](../../spec/docs/common.md#end-of-text)), so the
-explicit LF is a character that it already reads, and Prettier ends a file with
-one line break (see [Final newline](#final-newline)).
+EOF's logical LF may become one explicit final LF: mermaid.js appends a LF to
+the text before it reads it (see
+[End of text](../../spec/docs/common.md#end-of-text)), so the explicit LF is a
+character that it already reads, and Prettier ends a file with one line break
+(see [Final newline](#final-newline)).
 
 [fixture: eventmodeling/data-boundaries/block-eof-logical-lf-kept]
 
-[fixture: eventmodeling/data-boundaries/block-closer-space-retained]
+[fixture: eventmodeling/data-boundaries/block-closer-space-dropped] [test:
+eventmodeling/line-terminators-and-unicode/block-no-break-space-boundary-becomes-line-feed]
 
 [fixture: eventmodeling/data-boundaries/same-line-block-successor]
 
@@ -1490,9 +1511,38 @@ without that space (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A fallback percent comment stays a comment.
 
-Forms at authored body boundaries keep their line through GWT clause and item
-openings too. The header and nested bodies share that decision so moving an item
-cannot remove an enclosing opening's protection on the next formatting.
+In a `gwt` statement, a hidden form that ends its line stays behind the text
+that it follows, with one space before it, and the clauses and items go on lines
+of their own, as [Gwt clauses and items](#gwt-clauses-and-items) says. That
+holds also where the form ends the line of `gwt 01` or of a clause keyword.
+Comments, directives, and other such forms may follow that form. A hidden form
+that a statement follows on its line keeps that line whole.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves the form
+behind its text, as Prettier keeps a comment that is written after a statement
+on that line, one space after it.
+
+[fixture: eventmodeling/hidden-forms/gwt-form-before-text-keeps-line] [fixture:
+eventmodeling/hidden-forms/gwt-form-before-comment-split] [fixture:
+eventmodeling/hidden-forms/gwt-two-forms-split] [fixture:
+eventmodeling/hidden-forms/gwt-form-before-directive-split] [fixture:
+eventmodeling/hidden-forms/gwt-form-padding-before-made-one-space] [fixture:
+eventmodeling/hidden-forms/gwt-yaml-padding-before-made-one-space] [fixture:
+eventmodeling/hidden-forms/gwt-form-after-opening-split]
+
+A line break after a `%%{{x}}%%` inside a statement is one space, as after any
+directive (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
+before a `title` it stays (see [Frame components](#frame-components)), and a
+clause or an item of a `gwt` statement takes a line of its own, as said above. A
+YAML block ends its line.
+
+[fixture: eventmodeling/hidden-forms/native-directive-line-break-joined]
+[fixture:
+eventmodeling/hidden-forms/native-directive-line-break-before-title-kept]
+
+The other forms at authored body boundaries keep their line. The header and
+nested bodies share that decision so moving an item cannot remove an enclosing
+opening's protection on the next formatting.
 
 A hidden form that follows the `}` of a description block over several lines on
 its line stays on that line: in `eventmodeling accDescr {A`, a line break, and
@@ -1552,7 +1602,8 @@ Output
 ([hidden-forms/body-hidden-yaml-no-visible-eol-needed-output.mmd](../tests/fixtures/eventmodeling/hidden-forms/body-hidden-yaml-no-visible-eol-needed-output.mmd)):
 
 ```mmd
-eventmodeling tf 01 evt Alpha ---
+eventmodeling
+tf 01 evt Alpha ---
 x
 ---
 tf 02 evt Beta
@@ -1888,10 +1939,14 @@ default-size-branches/size-frontmatter-trivia-not-counted] [fixture:
 default-size-branches/size-directive-not-counted] [fixture:
 default-size-branches/size-utf16-surrogate]
 
-At or above 50000 retain the complete diagram text and its ending.
+At or above 50000 retain the complete diagram text and its ending. No spelling
+is replaced in a text that stays as written, since a longer spelling would take
+it across the limit: `tf 1` keeps its one digit where `tf 01` would carry the
+text to 50000.
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe] [fixture:
-default-size-branches/size-at-limit-indented-comment-looking-line]
+default-size-branches/size-at-limit-indented-comment-looking-line] [fixture:
+default-size-branches/size-below-planned-number-kept]
 
 Below it apply ordinary layout only when the planned printed measurement also
 stays strictly below 50000; otherwise retain the complete diagram and its
@@ -2037,14 +2092,13 @@ semicolon, so `verbatimStyleLines` is false: a `style` or `classDef` word alone
 does not freeze the whole line.
 
 A line that holds a `;` outside closed directives that stays keeps its
-statements together, also where the `;` stands in the last line of a description
-block over several lines and a statement follows its `}`: `accDescr {x`, a line
-break, and `y;}` stay with `tf 17 evt End` on one line. For a `;` inside a
-closed directive, see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
+statements together, except where it is split at a description block:
+`accDescr {x`, a line break, and `y;} tf 17 evt End` are printed with
+`tf 17 evt End` on a line of its own. For that, and for a `;` inside a closed
+directive, see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture:
-eventmodeling/semicolons/description-block-end-line-keeps-next-statement]
+eventmodeling/semicolons/description-block-end-line-splits-next-statement]
 [fixture:
 eventmodeling/semicolons/dropped-ignored-semicolon-after-inline-data-splits-line]
 [fixture: eventmodeling/semicolons/native-gwt-value]
@@ -2173,7 +2227,9 @@ The later lines of a statement and the comment or directive lines between them
 stand one level deeper than the statement, and the `}` that closes a block whose
 `{` stands on a later line stands at the level of the statement.
 [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
-reason for the column of the later lines. The eventmodeling form of
+column of the later lines: at the column of the statement, such a line reads as
+a statement of its own, while mermaid.js reads it as a part of the statement
+above. The eventmodeling form of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts this closing `}`
 at column one, at the level of its statement, since an indented `data` or `note`
 closer is rejected (see [Data blocks](#data-blocks)). A later line that another
@@ -2181,8 +2237,10 @@ rule keeps as written does not move:
 
 - a line inside a value or a hidden form, whose contents stay as said below;
 - the line after a hidden form, whose line break and indentation stay (see
-  [Hidden forms](#hidden-forms)), but for a line that starts a GWT item, or a
-  GWT clause after the first, which moves to the decided GWT layout;
+  [Hidden forms](#hidden-forms)), but for a line that starts a GWT clause or
+  item, which moves to the decided GWT layout, also after a directive, and any
+  other line that a `%%{{x}}%%` inside a statement ends, which is joined with
+  one space;
 - a line inside a directive over several lines (see
   [Global directives](#global-directives));
 - the lines of a statement with a directive that is not closed and takes the
@@ -2363,11 +2421,11 @@ before the plugin reads the text, and mermaid.js reads `\r\n` and a lone `\r` as
 line breaks as it reads `\n`, so the Db does not change (see
 [Line endings](./compatibility.md#line-endings)). Normalize ordinary native
 Unicode gaps through their component rules. Preserve LS/PS in common values and
-line comments, and preserve their block-closing lookahead role; they are not
-interchangeable with consumed LF. Unicode value edges are not trimmed. A
-no-break space (U+00A0) at the end of the `accTitle:` line of an eventmodeling
-diagram stays as written: replacing it with a space, or leaving it out, changes
-the accessible name of the figure in every version that counts (see
+line comments. After the `}` of a data block they are left out as spaces and
+tabs are (see [Data boundaries](#data-boundaries)). Unicode value edges are not
+trimmed. A no-break space (U+00A0) at the end of the `accTitle:` line of an
+eventmodeling diagram stays as written: replacing it with a space, or leaving it
+out, changes the accessible name of the figure in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Prettier's leading-BOM handling keeps its existing limitation.
 
@@ -2387,7 +2445,7 @@ eventmodeling/line-terminators-and-unicode/ls-ps-native-whitespace-safe-ordinary
 [test: eventmodeling/line-terminators-and-unicode/ls-ps-description-value-kept]
 
 [test:
-eventmodeling/line-terminators-and-unicode/block-ls-boundary-stays-outside-value]
+eventmodeling/line-terminators-and-unicode/block-ls-boundary-becomes-line-feed]
 
 [test: eventmodeling/line-terminators-and-unicode/common-unicode-edges-kept]
 
@@ -2465,10 +2523,10 @@ last line in JavaScript, CSS, and YAML, and [pie](./pie.md#final-newline),
 the text with one line break and drop the empty lines before it. mermaid.js
 appends a LF to the text before it reads it (see
 [End of text](../../spec/docs/common.md#end-of-text)), so the final LF is a
-character that it already reads. Data closing padding and protected source
-retain their lexical endings, and one line break ends the text after a directive
-that is not closed too. This shares the file-ending policy without changing a
-block terminal's lookahead.
+character that it already reads. Protected source retains its lexical endings,
+the spaces and tabs after the closer of a data block are left out (see
+[Data boundaries](#data-boundaries)), and one line break ends the text after a
+directive that is not closed too. This shares the file-ending policy.
 
 [fixture: eventmodeling/final-newline/final-common-line-newline] [fixture:
 eventmodeling/final-newline/final-blank-run-removed]
@@ -2477,7 +2535,7 @@ eventmodeling/final-newline/final-blank-run-removed]
 
 [fixture: eventmodeling/final-newline/final-hidden-closer-padding-dropped]
 
-[fixture: eventmodeling/final-newline/final-block-padding-kept]
+[fixture: eventmodeling/final-newline/final-block-padding-dropped]
 
 [fixture: eventmodeling/final-newline/hidden-eof-with-no-lf-gets-lf]
 

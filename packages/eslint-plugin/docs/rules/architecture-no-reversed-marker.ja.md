@@ -34,6 +34,7 @@ mermaid.js は線の前の `>` と線の後の `<` を、エラーなしに同�
 
 この規則に**反する**コードの例:
 
+<!-- prettier-ignore -->
 ```mmd
 %% eslint @mmd-toolkit/architecture-no-reversed-marker: error
 architecture-beta

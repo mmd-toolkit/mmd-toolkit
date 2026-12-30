@@ -61,22 +61,27 @@ as `TB`, so every version that counts and reads it draws the two the same (see
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Agentflow accepts only exact lower-case `agentflow-beta`. An absent direction is
-printed as absent. Symbol directions stay written, a direction that stands after
-a directive which follows the header is printed like any other (`TD` as `TB`,
-and `agentflow-beta%%{init: {}}%% TD` as `agentflow-beta %%{init: {}}%% TB`),
-and next-line LR remains a vertex. Ordinary header followers move into the body;
-directive attachment follows Directives. A directive that touches the end of the
-header, with no direction after it, stays touching it.
+printed as `TB`, which the examples write 10 times and never leave out, and a
+symbol as the word it stands for (`<` as `RL`, `>` as `LR`, `^` as `BT`, `v` as
+`TB`), since the examples write words only. A direction that stands after a
+directive which follows the header is printed like any other (`TD` as `TB`, and
+`agentflow-beta%%{init: {}}%% TD` as `agentflow-beta %%{init: {}}%% TB`), and
+next-line LR remains a vertex. Ordinary header followers move into the body;
+directive attachment follows Directives. A directive that ends the header line
+has one space before it (see
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)).
 
 [fixture: header/header-column] [fixture: header/header-direction-spelling]
 [fixture: header/header-inline-separated] [fixture:
 header/header-next-line-direction] [fixture: header/header-symbol] [fixture:
-header/header-direction-spelling-after-directive]
+header/header-symbol-v] [fixture:
+header/header-direction-spelling-after-directive] [fixture:
+header/header-directive-touching-absent-direction]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between the header keyword and a symbol direction, as Prettier
 prints `return  x` as `return x;`: `agentflow-beta<` is printed
-`agentflow-beta <`.
+`agentflow-beta RL`.
 
 [fixture: header/header-symbol-touching-spaced] [test: agentflow: U+2028 between
 the header keyword and its direction]
@@ -89,7 +94,7 @@ Output
 ([header/header-only-output.mmd](../tests/fixtures/agentflow/header/header-only-output.mmd)):
 
 ```mmd
-agentflow-beta
+agentflow-beta TB
 ```
 
 ### Indentation
@@ -734,8 +739,11 @@ name. Spaces and tabs after it stand at the end of the printed line or before a
 `A-->click;connector F`, two spaces, U+2028, two spaces, and `;B`, the two
 spaces after U+2028 go. A name that holds a directive between its words stays as
 written up to the directives at its end. Those stand as directives after a unit
-do: with one space before the first where whitespace was written before it, and
-touching where none was, and the whitespace after the last is dropped, as
+do, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says: with one space before the first, except after the name of a `connector`,
+where they keep touching where no whitespace was written, and the whitespace
+after the last is dropped, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops spaces and tabs
 at the end of a line, so `flow F   %%{init: {}}%%` followed by two spaces is
 printed `flow F %%{init: {}}%%`. Unless the line is [kept](#kept-lines), a `;`
@@ -2390,7 +2398,7 @@ or of a `flow` that has a title or a data block, is not printed where only
 directives, comments, and `end` follow it on the line. mermaid.js reads no
 element of the container there, and the block is printed on a line of its own,
 where the `;` would be an element: `flow T["Title"]accDescr {};%%{init: {}}%%`
-is printed `flow T["Title"]` with `accDescr {}%%{init: {}}%%` on the next line.
+is printed `flow T["Title"]` with `accDescr {} %%{init: {}}%%` on the next line.
 The line rule does not keep such a line either:
 `flow E["style:#x"]accDescr {};accDescr {};end` is printed on four lines. A `;`
 that is an element, such as one after a block on a line of its own or a second
@@ -2576,10 +2584,13 @@ directive before its value, in an agentflow diagram]
 
 Within a statement, agentflow also keeps the separator if the line rule ignores
 a `;` on the line as written or with each U+2028 and U+2029 replaced by a space
-(see [Line separators](./sequence.md#line-separators)).
+(see [Line separators](./sequence.md#line-separators)). Where the `{` of a
+description block ends its line, the line break takes the place of a separator
+after it.
 
 [test: agentflow: keeps U+2028 when the written line has an ignored `;`] [test:
-agentflow: keeps U+2028 when only a space would hide a `;`]
+agentflow: keeps U+2028 when only a space would hide a `;`] [test: agentflow:
+drops U+2028 after the `{` of a block whose first line has an ignored `;`]
 
 As in the [flowchart](./flowchart.md#semicolons), no space is written before an
 `end` of a `flow` or of `global` that stays on its line where mermaid.js would
@@ -3757,8 +3768,11 @@ and touches the node: `A -->|x.y|%%{init: {}}%%B` is printed
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A label that is printed between two arrows has the ordinary gap before its node:
 `A -->|x|%%{init: {}}%%B` is printed `A -- x --> %%{init: {}}%% B`. A directive
-after a header separator moves into the body with its following statement,
-keeping whether they touch. A line already kept under Kept lines stays together.
+after a header separator moves into the body: a closed one stands on a line of
+its own before its following statement (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)),
+and another moves with that statement, keeping whether they touch. A line
+already kept under Kept lines stays together.
 
 Moving the following statement to a line of its own follows
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
@@ -3794,7 +3808,8 @@ Output
 
 ```mmd
 agentflow-beta TB
-  %%{init: {}}%%A
+  %%{init: {}}%%
+  A
 ```
 
 A directive line before the header stands at the first column, which reads
@@ -3818,6 +3833,14 @@ quoted label of the fixture, which is drawn with other text and geometry (see
 [Trailing whitespace](#trailing-whitespace)).
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe]
+
+No spelling is replaced in a text that stays as written, since a longer spelling
+would take it across the limit: `agentflow-beta<` keeps its symbol, and
+`B -->|yy| C` keeps its pipes. A header without a direction stays without one
+where the written direction would carry the text to 50000.
+
+[fixture: default-size-branches/size-at-limit-header-and-label-kept] [fixture:
+default-size-branches/size-below-planned-header-direction-kept]
 
 Below it apply ordinary layout only when the planned printed measurement also
 remains strictly below 50000; otherwise retain the complete diagram and ending.
@@ -4347,25 +4370,26 @@ spaces and tabs between it and the text before it on its line.
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
-and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line that holds both `accDescr` and the
-`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
-or if another `;`, with only whitespace and directives between them, stands
-before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
-`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
-same holds where directives stand among that whitespace and text stands on the
-line of the `{`. The block stays as written, though, after another `;` with only
-whitespace and directives between them. Where the block does not stay as written
-and no directive follows the `;`, one space stands before the `}` where
-whitespace stood on either side of the `;`. The formatter keeps other whitespace
-at the end of a line of text, such as a no-break space, as written where the
-block keeps its braces and something other than whitespace follows it before the
-`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
-it prints it as it prints spaces and tabs there. At the end of a line of text
-other than the last, a no-break space and a U+3000 change the accessible text,
-so they stay as written.
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where such a `;` stands on
+the line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line, or if another `;`, with only
+whitespace and directives between them, stands before it. Where only whitespace
+other than a U+2028 or a U+2029 follows such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed; the same holds where directives stand
+among that whitespace and text stands on the line of the `{`. The block stays as
+written, though, after another `;` with only whitespace and directives between
+them. Where the block does not stay as written and no directive follows the `;`,
+one space stands before the `}` where whitespace stood on either side of the
+`;`. The formatter keeps other whitespace at the end of a line of text, such as
+a no-break space, as written where the block keeps its braces and something
+other than whitespace follows it before the `}`. Elsewhere, and where the only
+line of text stands on the line of the `{`, it prints it as it prints spaces and
+tabs there. At the end of a line of text other than the last, a no-break space
+and a U+3000 change the accessible text, so they stay as written.
 
 [test: accessibility blocks: agentflow runs before an ignored semicolon that
 text follows] [test: accessibility blocks: agentflow runs before an ignored

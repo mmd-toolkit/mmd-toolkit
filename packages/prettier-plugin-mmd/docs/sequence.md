@@ -152,8 +152,9 @@ an [ER diagram](./er.md#statements-one-per-line).
 [fixture: statements-one-per-line/split]
 
 A line that holds a `;` outside closed directives that stays and separates no
-statements, such as one in a description block or one that the line rule of
-mermaid.js ignores, keeps its statements and its `;`, as in a flowchart (see
+statements, such as one that the line rule of mermaid.js ignores, keeps its
+statements and its `;`, as in a flowchart, except where it is split at a
+description block (see
 [Statements one per line](./flowchart.md#statements-one-per-line) and
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
@@ -1704,15 +1705,18 @@ on a line before it does not keep a `#` touching the `:` on the new line (see
 counts and `x:#59;` is kept. A `}` of a data block that goes from its row to a
 line of its own starts a line too: `participant A@{`, `style} as x:# y;` is
 printed with `} as x: # y;`. Where the [data block](#multi-line-values) stays as
-written, the `style` on the row of its `}` counts. A directive that stands
-between the `;` and the statement is printed on the line of the statement, so
-`participant A;%%{a;}%% participant B as style:#x;` keeps `style:#x;`.
-Statements that stay on one line are read together:
-`A->>B: style#59;;participant C as y:#z;` keeps `y:#z;`. Where the rule ignores
-no `;` after the `#`, as in `A->>B: style#59;;participant C as y:#z` or in
-`A->>B: x:# y; style`, one space is printed. A line break ends the line also
-inside a directive: `participant A as x:#y %%{a:`, a line break, and
-`"style;"}%%` is printed with `x: #y`.
+written, the `style` on the row of its `}` counts. A closed directive between
+the `;` and the statement goes on a line of its own (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)),
+and the statement after it is read alone:
+`participant A;%%{a;}%% participant B as style:#x;` keeps `style:#x;`, since the
+rule ignores the `;` at its end. Statements that stay on one line are read
+together: `A->>B: style#59;;participant C as y:#z;` keeps `y:#z;`. Where the
+rule ignores no `;` after the `#`, as in
+`A->>B: style#59;;participant C as y:#z` or in `A->>B: x:# y; style`, one space
+is printed. A line break ends the line also inside a directive:
+`participant A as x:#y %%{a:`, a line break, and `"style;"}%%` is printed with
+`x: #y`.
 
 [fixture: comments/hash-after-colon-after-separator-spaced] [fixture:
 comments/hash-after-colon-after-separator-before-semicolon-kept] [fixture:
@@ -1837,27 +1841,35 @@ directive] [fixture:
 statements-one-per-line/comment-line-semicolon-trailing-whitespace]
 
 A `;` that the line rule does not ignore stays in the comment, and the line
-stays together.
+stays together, except after a description block, which the statement leaves for
+a line of its own with that `;`: `accDescr {} A->>B: x #a;` is printed
+`accDescr {}` and `A ->> B: x #a;`.
 
 [fixture:
 statements-one-per-line/comment-nonignored-semicolon-trailing-whitespace]
 
-Where the trigger of the line rule stands in another statement of the line, as
-`style:#x` does in `accDescr {style:#x} A->>B: x #a;`, and the comment ends in
-an entity, the line stays together, with the `;`, whether or not whitespace
-follows it. The same holds for a `loop` header. On a line of its own, what
-follows the `accDescr {…}` block has no `style:#` on its line, so mermaid.js
-reads `#a;` as an entity and not as the end of a comment: `end` is then
+Where the trigger of the line rule stands in another statement of the line and
+the comment ends in an entity, mermaid.js removes the last `;` of the line and
+reads a comment. Where that other statement is a description block before the
+statement of the comment, as in `accDescr {style:#x} A->>B: x #a;`, the
+statement goes to a line of its own without that `;`
+([Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)):
+`accDescr: style:#x` and `A ->> B: x #a`. With the `;`, the line of its own,
+which has no `style:#` on it, would end in the entity `#a;`: `end` would then be
 rejected, and a message, a `loop` header, a divider, a `links` line, and a
-`participant` with a data block and `as` are drawn otherwise. So are a `details`
-line, where the page holds the element that it reads, and a `properties` line
-that holds `class` or `icon`. No `details` or `properties` line is split off,
-nor any of the others.
+`participant` with a data block and `as` would be drawn otherwise, as would a
+`details` line, where the page holds the element that it reads, and a
+`properties` line that holds `class` or `icon`. The line stays together, with
+the `;`, where the `;` of the description block would then be the one that
+mermaid.js removes, as in `accDescr {style:#x;} A->>B: x #a;`, and where the
+other statement is no description block, as in `B->>A: style:#x;; A->>B: x #a;`.
 
 [fixture:
 statements-one-per-line/message-comment-ignored-semicolon-trigger-in-other-statement]
 [fixture:
 statements-one-per-line/loop-comment-ignored-semicolon-trigger-in-other-statement]
+[fixture:
+statements-one-per-line/comment-entity-after-a-block-with-its-own-semicolon-kept]
 
 The line is split where the comment ends in `#;`, `# a;`, or another form that
 is no entity, where the `;` follows a `style:#x` of the comment itself, and
@@ -1877,10 +1889,10 @@ statements-one-per-line/autonumber-percent-comment-entity-trigger-in-other-state
 
 The name of the entity is read as mermaid.js reads it, without a directive in
 it: `x #a%%{init: {}}%%;` ends in the entity `#a;`, and `x #a%%{init: {}}%%b;`
-in `#ab;`, so those lines stay together, while `x #%%{init: {}}%%;` ends in
-`#;`, which is no entity, and the line is split. When removing a directive from
-a `#` comment leaves no entity, the statements take separate lines, as in
-[flowchart](./flowchart.md#statements-one-per-line) and
+in `#ab;`, so after a description block those `;` are left out as above, while
+`x #%%{init: {}}%%;` ends in `#;`, which is no entity, and keeps its `;`. When
+removing a directive from a `#` comment leaves no entity, the statements take
+separate lines, as in [flowchart](./flowchart.md#statements-one-per-line) and
 [XY chart](./xychart.md#statements-one-per-line) diagrams;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this separation. The comment and its directive stay with the message. The line
@@ -1920,17 +1932,19 @@ takes the separate closing line from
 [flowchart](./flowchart.md#statements-one-per-line) and
 [state](./state.md#composite-states) diagrams: `A->>B: style:#x;; end #;` is
 printed on two lines, as it is with two spaces or a tab after the `;`. Where the
-comment ends in an entity, as `end #a;` does, the `end` stays on the line of the
-text before it, also where whitespace follows the `;`, and also where a
-directive splits the name (`end #a%%{init: {}}%%;`). An `accDescr {…}` block
-before the `end` is printed as `accDescr: …` where the `end` goes to a line of
-its own, also in a block that stands before the `else` or `and` of the block
-around it, and it stays as written where the `end` stays on its line. It also
-stays as written where a `;` that the line rule reads follows it on the line
-before the `end`, as in
-`A->>B: style:#x;;accDescr {x}; %%{init: {}}%%; end %% c;`, since the form with
-the `:` would take that `;` into the description. `accDescr {style:#x} end #a;`
-with two trailing spaces at the end of the text stays on one line.
+comment ends in an entity, as `end #a;` does, and the trigger stands in no
+description block before the `end`, the `end` stays on the line of the text
+before it, also where whitespace follows the `;`, and also where a directive
+splits the name (`end #a%%{init: {}}%%;`). An `accDescr {…}` block before the
+`end` is printed as `accDescr: …` where the `end` goes to a line of its own,
+also in a block that stands before the `else` or `and` of the block around it,
+and it stays as written where the `end` stays on its line. It also stays as
+written where a `;` that the line rule reads follows it on the line before the
+`end`, as in `A->>B: style:#x;;accDescr {x}; %%{init: {}}%%; end %% c;`, since
+the form with the `:` would take that `;` into the description. After a
+description block that holds the trigger, the `end` goes to a line of its own
+without the `;`, as above: `accDescr {style:#x} end #a;` is printed
+`accDescr: style:#x` and `end #a`.
 
 [fixture:
 statements-one-per-line/description-block-before-a-semicolon-and-a-moved-end-takes-the-colon]
@@ -1968,13 +1982,14 @@ statements-one-per-line/end-comment-own-trigger-trailing-whitespace-before-a-div
 
 This also holds when `%%{init: {}}%%` follows an entity-shaped end of a `#`
 comment, such as `end #12;`, or U+2028 follows it before an `and` divider;
-without an entity, `end #; %%{init: {}}%%` moves to its own line as usual. At
-the end of the text, `accDescr {style:#x} end #12; %%{init: {}}%%` stays on one
-line.
+without an entity, `end #; %%{init: {}}%%` moves to its own line too, as
+`end # %%{init: {}}%%`. At the end of the text,
+`accDescr {style:#x} end #12; %%{init: {}}%%` is printed `accDescr: style:#x`
+and `end #12 %%{init: {}}%%`.
 
 [fixture: statements-one-per-line/end-comment-entity-before-directive] [fixture:
 statements-one-per-line/end-comment-no-entity-before-directive] [test: an
-ignored entity semicolon before U+2028 keeps end with its description block
+ignored entity semicolon before U+2028 splits end from its description block
 before and]
 
 When a directive follows the `;`, an entity later in the comment, as in
@@ -2191,22 +2206,22 @@ as any statement is: it holds no value of the line before it, so the `;` that
 ends that line is the last of it. `end #a;` followed by whitespace and `else` on
 the next line stays on the line of its trigger, as it does at the end of the
 text. After `accDescr {style:#x}`, `end #a;` followed by a space, a tab, and an
-`else` line stays on the same line as the block.
+`else` line goes to a line of its own without the `;`.
 
 [fixture:
 statements-one-per-line/end-comment-ignored-semicolon-trailing-whitespace-before-a-divider]
 
 An `end` or a divider (`else`, `and`, `option`) that touches the `}` of a
 description block or the `;` before it is decided in the same way as one that
-whitespace parts from them: `accDescr {style:#x}end #a;` stays on one line, with
-the block as written, and `accDescr {style: x}end #;`, whose comment is read the
-same on a line of its own, is printed `accDescr: style: x` and `end #;`,
-following
+whitespace parts from them: `accDescr {style:#x}end #a;` is printed
+`accDescr: style:#x` and `end #a`, and `accDescr {style: x}end #;`, whose
+comment is read the same on a line of its own, is printed `accDescr: style: x`
+and `end #;`, following
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
 [flowchart](./flowchart.md#statements-one-per-line) and
 [state](./state.md#statements-one-per-line) diagrams print the statement after a
 closed description block on a line of its own too. So is a divider:
-`accDescr {style:#x}else x#a;` stays on one line.
+`accDescr {style:#x}else x#a;` is printed `accDescr: style:#x` and `else x #a`.
 
 [fixture:
 statements-one-per-line/end-touching-description-block-without-trigger]
@@ -2219,8 +2234,8 @@ statements-one-per-line/else-touching-description-block-with-trigger-entity]
 
 `links A: {…} #a;`, a `participant` with a data block and `as`
 (`participant C@{ "type": "boundary" } as x #a%%{init: {}}%%;`),
-`details A: https://example.com #a;`, and `properties A: {…} #a;` also stay on
-one line with the trigger, as a message does.
+`details A: https://example.com #a;`, and `properties A: {…} #a;` after such a
+block are also printed on lines of their own without that `;`, as a message is.
 
 [fixture:
 statements-one-per-line/details-comment-entity-split-by-directive-trigger-in-other-statement]
@@ -2968,7 +2983,9 @@ statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact.
+break its left contact. A closed directive between the header or a statement and
+the next statement on one line stands on a line of its own instead (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
 
 [fixture: sequence/directives/split-directive-gap]
 
@@ -3386,25 +3403,26 @@ a line of its own (see
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
-and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line that holds both `accDescr` and the
-`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
-or if another `;`, with only whitespace and directives between them, stands
-before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
-`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
-same holds where directives stand among that whitespace and text stands on the
-line of the `{`. The block stays as written, though, after another `;` with only
-whitespace and directives between them. Where the block does not stay as written
-and no directive follows the `;`, one space stands before the `}` where
-whitespace stood on either side of the `;`. The formatter keeps other whitespace
-at the end of a line of text, such as a no-break space, as written where the
-block keeps its braces and something other than whitespace follows it before the
-`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
-it prints it as it prints spaces and tabs there. At the end of a line of text
-other than the last, a no-break space and a U+3000 change the accessible text,
-so they stay as written.
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where such a `;` stands on
+the line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line, or if another `;`, with only
+whitespace and directives between them, stands before it. Where only whitespace
+other than a U+2028 or a U+2029 follows such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed; the same holds where directives stand
+among that whitespace and text stands on the line of the `{`. The block stays as
+written, though, after another `;` with only whitespace and directives between
+them. Where the block does not stay as written and no directive follows the `;`,
+one space stands before the `}` where whitespace stood on either side of the
+`;`. The formatter keeps other whitespace at the end of a line of text, such as
+a no-break space, as written where the block keeps its braces and something
+other than whitespace follows it before the `}`. Elsewhere, and where the only
+line of text stands on the line of the `{`, it prints it as it prints spaces and
+tabs there. At the end of a line of text other than the last, a no-break space
+and a U+3000 change the accessible text, so they stay as written.
 
 [test: accessibility blocks: sequence runs before an ignored semicolon that text
 follows] [test: accessibility blocks: sequence runs before an ignored semicolon

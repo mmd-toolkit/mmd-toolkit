@@ -171,11 +171,14 @@ statements-one-per-line/today-marker-then-task-at-semicolon-line-kept]
 A list of whitespace only ends at a `#` too. The two whitespace characters that
 mermaid.js needs stay after the keyword (see [Lists](#lists)), with the
 directives before and between them, and the next statement goes to a line of its
-own. The directives after those two characters go to the line of that statement.
-Other whitespace before the `#`, such as a no-break space or a U+2028, is part
-of the list and does not keep the next statement on the line. Where a directive
-before or between the two characters holds a line break, the line is printed as
-written from the `includes` or `excludes` statement on.
+own. A closed directive after those two characters goes on a line of its own
+before that statement (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)),
+and another goes to the line of that statement. Other whitespace before the `#`,
+such as a no-break space or a U+2028, is part of the list and does not keep the
+next statement on the line. Where a directive before or between the two
+characters holds a line break, the line is printed as written from the
+`includes` or `excludes` statement on.
 
 [fixture: statements-one-per-line/blank-list-then-task-at-hash] [fixture:
 statements-one-per-line/blank-excludes-list-with-spaces-then-task-at-hash]
@@ -228,17 +231,21 @@ statements-one-per-line/empty-description-blocks-adjacent] [fixture:
 statements-one-per-line/description-block-between-statements] [fixture:
 statements-one-per-line/description-block-after-click]
 
-A directive between two statements on a line moves with the statement after it.
+A closed directive between two statements on one line stands on a line of its
+own (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
 
 [fixture: statements-one-per-line/directive-after-statement]
 
 A line that holds a `;` keeps its statements together, with the whitespace
-between them formatted as anywhere else, and the `;` stays as written. The
-spaces and tabs between two statements of the line become one space, which
+between them formatted as anywhere else, and the `;` stays as written, except
+where it is split at a description block (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). The spaces and
+tabs between two statements of the line become one space, which
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives as between
 values that follow one another: Prettier prints `margin: 1px    2px;` as
-`margin: 1px 2px;` in CSS. So `accDescr { style:#x } a : 1d;` is printed as it
-is, and `accDescr { style:#x }  a : 1d;`, with two spaces, is printed with one.
+`margin: 1px 2px;` in CSS. So `accDescr { style:#x; } a : 1d;` is printed as it
+is, and `accDescr { style:#x; }  a : 1d;`, with two spaces, is printed with one.
 For a `;` inside a closed directive, see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
@@ -310,7 +317,7 @@ Input
 
 ```mmd
 gantt
-accDescr { style:#x } a : 1d;
+accDescr { style:#x; } a : 1d;
 inclusiveEndDates weekday monday
 ```
 
@@ -319,7 +326,7 @@ Output
 
 ```mmd
 gantt
-  accDescr { style:#x } a : 1d;
+  accDescr { style:#x; } a : 1d;
   inclusiveEndDates
   weekday monday
 ```
@@ -2123,25 +2130,26 @@ a line of its own (see
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
-and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line that holds both `accDescr` and the
-`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
-or if another `;`, with only whitespace and directives between them, stands
-before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
-`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
-same holds where directives stand among that whitespace and text stands on the
-line of the `{`. The block stays as written, though, after another `;` with only
-whitespace and directives between them. Where the block does not stay as written
-and no directive follows the `;`, one space stands before the `}` where
-whitespace stood on either side of the `;`. The formatter keeps other whitespace
-at the end of a line of text, such as a no-break space, as written where the
-block keeps its braces and something other than whitespace follows it before the
-`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
-it prints it as it prints spaces and tabs there. At the end of a line of text
-other than the last, a no-break space and a U+3000 change the accessible text,
-so they stay as written.
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where such a `;` stands on
+the line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line, or if another `;`, with only
+whitespace and directives between them, stands before it. Where only whitespace
+other than a U+2028 or a U+2029 follows such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed; the same holds where directives stand
+among that whitespace and text stands on the line of the `{`. The block stays as
+written, though, after another `;` with only whitespace and directives between
+them. Where the block does not stay as written and no directive follows the `;`,
+one space stands before the `}` where whitespace stood on either side of the
+`;`. The formatter keeps other whitespace at the end of a line of text, such as
+a no-break space, as written where the block keeps its braces and something
+other than whitespace follows it before the `}`. Elsewhere, and where the only
+line of text stands on the line of the `{`, it prints it as it prints spaces and
+tabs there. At the end of a line of text other than the last, a no-break space
+and a U+3000 change the accessible text, so they stay as written.
 
 [test: accessibility blocks: gantt runs before an ignored semicolon that text
 follows] [test: accessibility blocks: gantt runs before an ignored semicolon in
@@ -2231,13 +2239,17 @@ click-statements/call-arguments-comment-lines] [fixture:
 click-statements/call-arguments-over-lines] [fixture:
 click-statements/call-arguments-over-lines-line-rule-kept]
 
-Where whitespace was written between the `{` of a description block over lines
-and the text on its line, or between the text on the line of its `}` and the
-`}`, one space is printed there; where none was written, the text touches the
-brace. `accDescr {   a` and `b   }` are printed `accDescr { a` and `b }`, and
-`accDescr {a` and `b}` stay as they are.
+A description block with text over lines has its braces on lines of their own:
+`accDescr {   a` and `b   }` are printed `accDescr {`, `a`, `b`, and `}` on four
+lines (see
+[Description block indentation](./compatibility.md#description-block-indentation)).
+In a block that keeps its braces where they are written, one space is printed
+between a brace and the text on its line where whitespace was written there;
+where none was written, the text touches the brace.
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
+
+[fixture: whitespace-between-tokens/description-block-text-on-kept-brace-lines]
 
 [fixture:
 whitespace-between-tokens/description-block-text-on-brace-lines-directive]
@@ -2501,13 +2513,14 @@ directives/after-statement-at-end-of-line] [fixture:
 directives/statement-after-directive-line] [fixture:
 lists/blank-next-line-after-directive-line]
 
-When formatting splits units that were on the same line, a directive in their
-gap moves with the following unit; where the written directive touches the
-header, leaving it there, as `gantt%%{wrap}%%`, joins its marker directly to the
-header word. Keep its right-side contact or separation; break its left contact.
-Where a space separates the directive from the preceding header word, or the
-directive follows a `}`, the directive moves with the following unit, keeping
-its right-side contact or separation and breaking its left contact.
+A closed directive between the header or a statement and the next statement on
+one line stands on a line of its own, also where it touches the header or a `}`:
+`gantt%%{wrap}%% dateFormat YYYY-MM-DD` is printed as `gantt`, `%%{wrap}%%`, and
+`dateFormat YYYY-MM-DD` on three lines (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
+Another directive in a gap that formatting splits, such as one that is not
+closed, moves with the following unit, keeping its right-side contact or
+separation and breaking its left contact.
 
 [fixture: gantt/directives/split-directive-gap]
 
