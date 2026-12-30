@@ -2401,6 +2401,10 @@ agentflow の後の振り分けや別名解決を根拠に YAML を書き換え�
 内容だけの拒否には仕様の不透明な読みを使い、
 素の mermaid.js の拒否にはDbがありません。
 区切り記号の不備は拒否のままです。
+mermaid.js は、50,000 文字以下の図のブロックの中のコメント行を取り除きません。
+その行はブロックの一部なので、ほかの行と同じように動かします。
+
+[fixture: metadata-blocks/comment-line-moved-with-the-block]
 
 [fixture: metadata-blocks/metadata-adjacent]
 [fixture: metadata-blocks/metadata-alias-rewrite-unsafe]
@@ -4248,6 +4252,20 @@ direction/statement-td-holding-flow-with-description-member] [fixture:
 direction/statement-td-holding-flow-with-description-block-member] [fixture:
 direction/statement-td-holding-flow-with-title-naming-no-node] [fixture:
 direction/statement-td-member-released-by-global-title]
+
+`flow` か `global` ブロックの `end` の行で始まる `direction` 文は、
+自分の行に置きます。
+理由は、[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)が、
+サブグラフについて述べるとおりです。
+そこと同じく、行の `direction` 文より前に向きの言葉がある行と、
+行の規則が無視する `;` が `direction` 文の前か後にある行は、
+書かれたまま残します。
+
+[fixture: direction/end-before-ignored-semicolon-after-direction-kept]
+[fixture: direction/end-before-direction-after-semicolon]
+[fixture: direction/global-end-before-direction-after-semicolon]
+[fixture: direction/end-before-direction-text-block-kept]
+[fixture: direction/global-end-before-direction-text-block-kept]
 
 字下げでは、アクセシビリティより先に方向文を読めます。
 詳しくは
