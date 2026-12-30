@@ -892,9 +892,10 @@ styles-and-classes/style-colon-after-comma-empty-value-and-double-colon]
 
 A header or exterior line break that ordinarily joins does not delay this
 spacing until another formatting. Style interiors containing line separators,
-owned trivia, and statements with a kept semicolon on their physical line retain
-the existing style layout. The keywords `style` and `classDef` keep the case in
-which they are written.
+owned trivia, statements that hold a directive and have a kept semicolon on
+their physical line, and statements on a line that holds a kept semicolon and a
+`#` retain the existing style layout. The keywords `style` and `classDef` keep
+the case in which they are written.
 
 [fixture: styles-and-classes/style-unit-padding] [fixture:
 styles-and-classes/class-def-names] [fixture: styles-and-classes/style-names]
@@ -1416,13 +1417,21 @@ line break no form, and
 A statement of that kind with a comment line, or a directive that starts a line,
 in it cannot be joined, and has to stay on the line of the statement before it;
 so does one that stands on a line that holds a `;`, since such a line keeps its
-statements together (see below). The line is printed as written, from the first
-statement to the end of the second.
+statements together (see below). The two stay on that line, with the whitespace
+between their parts formatted as anywhere else, the second keeps its line
+breaks, and its later lines stand at the indentation of the statements:
+`style r fill:red "r"`, a comment line, and `:::c` are printed
+`style r fill: red "r"`, the comment line, and `:::c`, one below the other.
+Where the statement before it starts on an earlier line, and where a comment
+line after U+2028 or U+2029 joins lines to text, the line is printed as written
+(see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
-[fixture: statements-one-per-line/continued-with-comment-line-kept] [fixture:
-statements-one-per-line/continued-with-directive-at-line-start-kept] [fixture:
-statements-one-per-line/continued-on-semicolon-line-kept] [fixture:
-statements-one-per-line/continued-on-ignored-semicolon-line-kept]
+[fixture: statements-one-per-line/continued-with-comment-line-formatted]
+[fixture:
+statements-one-per-line/continued-with-directive-at-line-start-formatted]
+[fixture: statements-one-per-line/continued-on-semicolon-line-formatted]
+[fixture: statements-one-per-line/continued-on-ignored-semicolon-line-indented]
 
 In `style r fill:#f00;"r"`, the `#` stays next to the colon. With the space that
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts after the colon,
@@ -1432,7 +1441,7 @@ longer removes the `;`, and some of the versions that count reject
 `style r fill: #f00;"r"` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: statements-one-per-line/continued-on-ignored-semicolon-line-kept]
+[fixture: statements-one-per-line/continued-on-ignored-semicolon-line-indented]
 
 A directive that ends a line of such a statement does not keep that line break
 (see
@@ -2389,15 +2398,16 @@ a directive that ends a line is joined, except on a direction line, see
 [Direction](#direction) and
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive))
 without freezing structural columns: continuations and intervening trivia stand
-one level deeper. This applies to block headers, fields, relationships and other
-statements. The line that holds the name and the `{` of a block stands at the
-level of its statement. The whitespace inside a value follows the rules of its
-text, here as on one line (see [Fields](#fields) and
-[Accessibility statements](#accessibility-statements)). The spaces and tabs
-before the first line break of each gap are printed as one space, since
-mermaid.js reads the line break as whitespace only after whitespace: every
-version that counts rejects `a -`, a line break, and `satisfies -> b` without it
-(see
+one level deeper, apart from a statement that a string after a style starts (see
+[Statements one per line](#statements-one-per-line)). This applies to block
+headers, fields, relationships and other statements. The line that holds the
+name and the `{` of a block stands at the level of its statement. The whitespace
+inside a value follows the rules of its text, here as on one line (see
+[Fields](#fields) and [Accessibility statements](#accessibility-statements)).
+The spaces and tabs before the first line break of each gap are printed as one
+space, since mermaid.js reads the line break as whitespace only after
+whitespace: every version that counts rejects `a -`, a line break, and
+`satisfies -> b` without it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Joining regions keep their complete source. A line break stays where joining it,
 with one space or with nothing, could change which `;` the line rule ignores,

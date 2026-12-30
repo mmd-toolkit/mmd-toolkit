@@ -958,8 +958,10 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [fixture: styles-and-classes/style-colon-after-comma-directive-kept]
 
 通常はつなげる見出しや外側の改行があっても、最初の整形で同じ間隔にします。
-スタイル内部の改行区切り、所有する注釈類、
-同じ物理行に保持するセミコロンがある場合は、既存のスタイルの配置を保ちます。
+スタイル内部の改行区切りや所有する注釈類がある場合と、
+同じ物理行に保持するセミコロンがあって、
+文がディレクティブを含むか行が `#` を含む場合は、
+既存のスタイルの配置を保ちます。
 キーワード `style` と `classDef` は、書かれた大文字小文字を保ちます。
 
 [fixture: styles-and-classes/style-unit-padding]
@@ -1470,12 +1472,21 @@ mermaid.js は同じ行に続く文を読みます。
 このような文がコメント行か、行の始めに立つディレクティブを含むときは、
 1 行にできないので、前の文の行に残します。
 `;` を含む行にあるときも同じで、その行は文を一緒に残すからです（下を参照）。
-その行を、最初の文から 2 つ目の文の終わりまで、書かれたまま印字します。
+2 つの文はその行に残し、各部の間の空白は他の場所と同じに整えます。
+2 つ目の文の改行は残し、続きの行は文の字下げに置きます。
+`style r fill:red "r"`、コメント行、`:::c` は、`style r fill: red "r"`、
+コメント行、`:::c` を上から順に並べて印字します。
+前の文が前の行から始まるときと、
+U+2028 か U+2029 の後のコメント行が行を本文へつなぐときは、
+その行を書かれたまま印字します（詳しくは
+[U+2028 や U+2029 の後のコメント行](./compatibility.ja.md#u2028-や-u2029-の後のコメント行)
+を参照）。
 
-[fixture: statements-one-per-line/continued-with-comment-line-kept]
-[fixture: statements-one-per-line/continued-with-directive-at-line-start-kept]
-[fixture: statements-one-per-line/continued-on-semicolon-line-kept] [fixture:
-statements-one-per-line/continued-on-ignored-semicolon-line-kept]
+[fixture: statements-one-per-line/continued-with-comment-line-formatted]
+[fixture: statements-one-per-line/continued-with-directive-at-line-start-formatted]
+[fixture: statements-one-per-line/continued-on-semicolon-line-formatted]
+[fixture:
+statements-one-per-line/continued-on-ignored-semicolon-line-indented]
 
 `style r fill:#f00;"r"` では、`#` をコロンに接したまま残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)のとおりに、
@@ -1485,7 +1496,7 @@ statements-one-per-line/continued-on-ignored-semicolon-line-kept]
 [mermaid.js の行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
 を参照）。
 
-[fixture: statements-one-per-line/continued-on-ignored-semicolon-line-kept]
+[fixture: statements-one-per-line/continued-on-ignored-semicolon-line-indented]
 
 そのような文の行の終わりに立つディレクティブは、その改行を残しません。
 詳しくは
@@ -2448,6 +2459,9 @@ style の文脈の改行の後で続きます。
 
 コメントか、行の始めのディレクティブがあれば改行を保ち、
 構造の続きの行と間の注釈を 1 段深く置きます。
+ただし、
+スタイルの後の文字列が始める文は除きます（詳しくは
+[1 行に 1 文](#1-行に-1-文)）。
 行の終わりのディレクティブの後の改行は、方向の行を除いてつなぎます。
 詳しくは [方向](#方向) と
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)

@@ -148,6 +148,8 @@ export interface AtomLayout {
    * level deeper, such as the `}` that closes an `accDescr` block.
    */
   readonly outdented: ReadonlySet<number>
+  /** Whether comment lines inside the statement start at its indentation too. */
+  readonly triviaAtStatementIndentation?: boolean
   /**
    * The `{` and the `}` of an `accDescr` block. A `{` that starts a line of
    * its own stands at the level of its line, and the `}` stands at that level
@@ -692,7 +694,10 @@ export function printAtoms(
           // is, so the level inside the braces is part of it.
           const triviaIndentation = atom.atFirstColumn
             ? ""
-            : (alignedIndentation ?? indentation.trivia)
+            : (alignedIndentation ??
+              (layout.triviaAtStatementIndentation === true
+                ? indentation.statement
+                : indentation.trivia))
           breakCurrentLine(
             line.blankBefore && limit !== 0,
             false,

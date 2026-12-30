@@ -24,7 +24,10 @@ import {
   isFirstOnItsLine,
   spansKeptBreaks,
 } from "./kept-lines.ts"
-import { isDirectionBroughtToTheColon } from "./requirement-kept-lines.ts"
+import {
+  isContinuedStatement,
+  isDirectionBroughtToTheColon,
+} from "./requirement-kept-lines.ts"
 import { sharesLinesWithSemicolonOrPercents } from "./accessibility-lines.ts"
 import {
   alignBlockOpeningLine,
@@ -350,7 +353,15 @@ export function layoutRequirementStatement(
     (statement.type === "RequirementStyleStatement" ||
       statement.type === "RequirementClassDefStatement") &&
     !keepsLineBreaks &&
-    styleUnitsCanCompact(source, start, end, statement.styles)
+    // A `;` that the printer keeps matters only on a line with a `#`; a
+    // directive in the statement leaves its styles as written.
+    styleUnitsCanCompact(
+      source,
+      start,
+      end,
+      statement.styles,
+      findTriviaBetween(source, start, end).length === 0,
+    )
       ? statement.styles
       : []
   const atoms = collectAtoms(
@@ -364,6 +375,7 @@ export function layoutRequirementStatement(
       doc: printStyleUnitSpacing(source, style),
     })),
   )
+  const continued = isContinuedStatement(source, statement)
   return {
     atoms: keepFirstGapLineTails(
       source,
@@ -372,10 +384,12 @@ export function layoutRequirementStatement(
       " ",
     ),
     rules: statementRules(source, statement, styles.length > 0),
-    outdented: new Set(),
+    outdented: new Set(continued ? atoms.map((atom) => atom.start) : []),
+    triviaAtStatementIndentation: continued,
     lineBreaks:
-      statement.type === "RequirementClassStatement" &&
-      !joinsClassStatement(source, statement)
+      continued ||
+      (statement.type === "RequirementClassStatement" &&
+        !joinsClassStatement(source, statement))
         ? "kept"
         : "joined",
   }
