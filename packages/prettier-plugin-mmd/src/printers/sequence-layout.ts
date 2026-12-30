@@ -317,8 +317,8 @@ function findNameGaps(
  * whitespace after that character, at its end included, and that character
  * may be a line break, after which the next line is the title: `title`, a
  * line break, and `A->>B: x` is printed as `title A->>B: x`, which shows
- * how mermaid.js reads it. A U+2028 or a U+2029 is printed as the space too,
- * except where only a `;` stands after it: `title ;` is no title.
+ * how mermaid.js reads it. `spacedTitleSeparator` says where a U+2028 or a
+ * U+2029 is printed as the space too.
  */
 function layoutTitle(
   source: Source,

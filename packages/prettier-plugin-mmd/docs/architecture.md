@@ -875,11 +875,19 @@ spaces and tabs between `title` and a nonempty value, as Prettier prints
 across trivia. mermaid.js reads the next line as a statement of its own, so
 joining it would put that statement into the title, and what it declares (a
 node, a group, a junction, or an edge) would disappear. Keep occurrences and
-content even though the architecture summary does not publish title. Where a
-title has text and no directive stands before its text or inside it, and no
-U+2028 or U+2029 stands inside the text, the directives that end it are printed
-as follows, by what stands before them and after them, except when the line
-holds a `;` outside a comment and outside the directives from its first
+content even though the architecture summary does not publish title.
+
+A title, an `accTitle:` line, and an `accDescr:` line end before a comment line
+that follows a U+2028 or a U+2029 on them where the line right after the comment
+lines holds no text (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)):
+the rules of this section print the line that is left, and the comment line
+stands on a line of its own.
+
+Where a title has text and no directive stands before its text or inside it, and
+no U+2028 or U+2029 stands inside the text, the directives that end it are
+printed as follows, by what stands before them and after them, except when the
+line holds a `;` outside a comment and outside the directives from its first
 directive on, when it holds a `;` inside a comment and a U+2028 or U+2029, when
 a U+2028 or U+2029 stands after its first directive outside a directive that a
 `}%%` closes, or inside one that is not closed, or when a line between it and
@@ -921,29 +929,16 @@ Where item 6 splits a line, none of the other items applies to it:
   directive follow in a title of an architecture diagram] [test: separators
   before the text and before the directives that end a line]
 
-- Where a U+2028 or U+2029 stands before the directives and a comment follows
-  the last one, the comment region joins the next line of the source (see
+- Where a U+2028 or U+2029 stands before the directives, a comment follows the
+  last one, and the line right after the comment lines holds text, as a
+  statement does: the comment region joins that line to the title (see
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
-  The comment lines are removed, with the empty lines, the lines of whitespace,
-  and the directive lines that stand before them, and the first line that is
-  left decides. Where it is a statement or a line of whitespace, the line stays
-  as written through that line. Where it is an empty line or a directive line,
-  or no line is left, the U+2028 or U+2029 is dropped, the directives and the
-  comment stand on a line of their own, a gap between them is printed as one
-  space whatever whitespace it holds. Where no comment line follows it, a
-  directive line holds directives only, with no whitespace before, between, or
-  after them (`%%{y}%%`, `%%{y}%%%%{z}%%`); an indented directive, a directive
-  that whitespace follows, directives that whitespace separates, and a directive
-  that text follows are statements there. A comment line holds a comment
-  (`%% d`, `  %% d`, `%%{y}%% %% e`). A line of whitespace holds spaces, tabs,
-  wide spaces, U+2028, and U+2029 only: U+0085 and U+180E are no whitespace, and
-  a line that holds one of them is a statement. A line that stands before a
-  comment line is removed with it where it holds nothing but whitespace,
-  directives, and comments, whatever their arrangement: an empty line, a line of
-  whitespace, a directive line, an indented directive, a directive that
-  whitespace follows, and directives that whitespace separate (`%%{y}%%`, two
-  spaces, and `%%{z}%%`) are removed, and a line that holds text, U+0085,
-  U+180E, or a `;` outside a comment and a directive is a statement.
+  The line stays as written through it, since mermaid.js reads it as a part of
+  the title, and would draw what a statement there declares were a space or a
+  line break in place of the character. A line of U+0085, U+180E, or a `;`
+  outside a comment and a directive holds text too and declares nothing: it
+  stays as written because mermaid.js rejects the text with a line break in
+  place of the character.
 - Where the text stands before the directives and a wide space stands between
   two of them, the line stays as written, whatever follows the last one.
 - Where the text stands before the directives and a wide space stands after the

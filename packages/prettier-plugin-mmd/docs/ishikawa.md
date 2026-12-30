@@ -494,9 +494,11 @@ space, U+3000, U+2028, U+2029, and the other whitespace of the specification):
 and `%% c  d`, and `%%{x}%%  %%{y}%%` is printed `%%{x}%% %%{y}%%`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. Two directives that touch stay
-touching. A comment that touches a directive has one space before it too. The
-one exception is the header line: where a gap holds a U+2028 or a U+2029 and a
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Two directives that touch have
+one space between them too (see
+[Directives that touch each other](./compatibility.md#directives-that-touch-each-other)).
+A comment that touches a directive has one space before it too. The one
+exception is the header line: where a gap holds a U+2028 or a U+2029 and a
 comment ends the line, the whole line stays as written, the other gaps too
 (`ishikawa %%{x}%%`, three spaces, `%%{y}%%`, a U+2029, and `%% c` is not
 changed); where a directive ends the line, a gap that holds a U+2028 or a U+2029
