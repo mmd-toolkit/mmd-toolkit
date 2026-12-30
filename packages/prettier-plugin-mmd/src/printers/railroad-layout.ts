@@ -751,7 +751,17 @@ function layoutCall(
     printCallGap(constructorGap, "", "constructor"),
     "(",
     indent(contents),
-    printCallGap(closingGap, breaksArguments ? softline : "", "closing"),
+    printCallGap(
+      closingGap,
+      breaksArguments ? softline : "",
+      "closing",
+      // Comments only: a directive that is not closed would take the break.
+      findTriviaBetween(
+        source,
+        arguments_.at(-1)!.range[1],
+        closing.range[0],
+      ).every((item) => item.type === "Comment"),
+    ),
     ")",
   ]
   return {
@@ -777,6 +787,7 @@ function printCallGap(
   gap: Gap,
   ordinary: Doc,
   placement: "leading" | "constructor" | "comma" | "closing",
+  breaksAfter = false,
 ): Doc {
   if (!hasCallTrivia(gap)) return ordinary
   // A directive that is not closed takes the whitespace after its argument,
@@ -808,6 +819,10 @@ function printCallGap(
           : " "
         : ""
       : triviaBreak(previous, gap.leading === null && gap.blankAfter)
+  // A comment on a line of its own leaves the closing parenthesis on the next
+  // line, at the level of the call (docs/railroad.md, Comments).
+  if (breaksAfter && gap.leading !== null && gap.lines.length === 0)
+    return [indent(trivia), triviaBreak(previous)]
   return placement === "closing" ? [indent(trivia), after] : [trivia, after]
 }
 

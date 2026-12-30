@@ -920,7 +920,7 @@ mermaid.js は IR の空の引用引数を値として読み、空呼出しを�
 
 IR、EBNF、PEG は両方の引用符とバックスラッシュエスケープを認めます。
 `'` で囲んだ文字列は `"` で囲んで印字しますが、内容に `'`、`"`、改行、U+2028、
-U+2029、バッククォート、`&`、`#`、`<` が含まれる場合は書かれたままにします。
+U+2029、バッククォート、`#`、`<` が含まれる場合は書かれたままにします。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `singleQuote` は読みません。
 ABNF は二重引用符だけを認め、バックスラッシュを普通の文字として読みます。
@@ -1917,6 +1917,11 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [fixture: railroad/comments/ir-block-comments-after-gap-breaks]
 
+閉じていないディレクティブは後ろのテキストを改行も含めて取り込むので、
+`)` との間に改行を足しません。
+
+[fixture: railroad/comments/ir-unclosed-directive-before-the-closing-kept]
+
 [fixture: railroad/comments/ir-call-constructor-nested]
 
 [test: railroad/comments/ir-call-constructor-break-tabs]
@@ -2619,7 +2624,7 @@ IR の呼出しを引数の行へ配置した後の行で決めます。
 
 [fixture: railroad/semicolons/ir-rule-after-expanded-call]
 [fixture: railroad/semicolons/ir-rule-after-expanded-and-leaf-calls]
-[fixture: railroad/semicolons/ir-rule-after-call-that-keeps-its-closing]
+[fixture: railroad/semicolons/ir-rule-after-call-whose-closing-takes-a-line]
 
 引数の行に分けると読みが変わる規則は、この判断では分けず、ほかの規則は分けます。
 文字列の引用符は、ほかの呼出しと同じように決めます。

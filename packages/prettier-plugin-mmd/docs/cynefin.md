@@ -451,7 +451,7 @@ escapes, empty values, HTML/entities and native-looking text, except that a run
 of spaces and tabs inside an item is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same))
 and a string between `'` is printed between `"`, unless its text holds a `'`, a
-`"`, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+`"`, a line break, U+2028, U+2029, a backquote, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. A string also stays between `'` where mermaid.js
 would read the added `"` as part of an HTML attribute (see

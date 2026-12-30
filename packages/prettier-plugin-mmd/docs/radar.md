@@ -641,7 +641,7 @@ printed as one space, and a text of spaces and tabs only printed as one space:
 (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
-a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+a line break, U+2028, U+2029, a backquote, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. [Rule 3](./printed-form.md#3-a-spelling) gives
 `"`, and not the option: the examples in the documentation of mermaid.js write

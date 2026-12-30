@@ -386,7 +386,7 @@ gitGraph
 
 Print each StringLiteral as its complete source span, with escapes unchanged. A
 string between `'` is printed between `"`, unless its text holds a `'`, a `"`, a
-line break, a backquote, `&`, `#`, or `<` (see
+line break, a backquote, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. A string also stays between `'` where mermaid.js
 would read the added `"` as part of an HTML attribute (see

@@ -865,7 +865,7 @@ railroad/ebnf-enclosing-string-hidden]
 
 IR, EBNF and PEG allow both quote forms and backslash escapes, and a string
 between `'` is printed between `"`, unless its text holds a `'`, a `"`, a line
-break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+break, U+2028, U+2029, a backquote, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read; ABNF allows double quotes only and treats
 backslash as ordinary text. mermaid.js draws another figure when an ABNF
@@ -1818,6 +1818,11 @@ line stands at the level of the statements around it in
 
 [fixture: railroad/comments/ir-block-comments-after-gap-breaks]
 
+A directive that is not closed takes the text after it, a line break too, so no
+line break is added between it and the `)`.
+
+[fixture: railroad/comments/ir-unclosed-directive-before-the-closing-kept]
+
 [fixture: railroad/comments/ir-call-constructor-nested]
 
 [test: railroad/comments/ir-call-constructor-break-tabs]
@@ -2501,7 +2506,7 @@ a line of its own, the rule is read from that `)`.
 
 [fixture: railroad/semicolons/ir-rule-after-expanded-call] [fixture:
 railroad/semicolons/ir-rule-after-expanded-and-leaf-calls] [fixture:
-railroad/semicolons/ir-rule-after-call-that-keeps-its-closing]
+railroad/semicolons/ir-rule-after-call-whose-closing-takes-a-line]
 
 A rule whose argument lines would read otherwise is not laid out so for this
 decision; the other rules are. The quotes of a string are decided as for any
