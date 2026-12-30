@@ -44,6 +44,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import { parse, visitorKeys } from "@mmd-toolkit/parser"
 import { significantIndentationWidth } from "../src/printers/lines.ts"
+import { simplifyRailroadRules } from "../src/printers/railroad-layout.ts"
 import { splitSeparatorOffsets } from "./data-block-margins.ts"
 
 /** Whether a node is a data block, whose written text is embedded data. */
@@ -618,10 +619,18 @@ export function writtenTextKeptUpToSeparators(
 ): boolean {
   // A diagram whose `"` no layout reads as written is printed as written.
   if (after === before) return true
-  const beforeRoot = parse(before)
-  const afterRoot = parse(after)
+  // The forms of a railroad rule that draw the same are compared in their one
+  // form, which the formatter writes (docs/railroad.md).
+  const [written, printed] = [before, after].map((text) => {
+    const root = parse(text)
+    return root.body.type === "RailroadDiagram"
+      ? (simplifyRailroadRules(createSource(text, root)) ?? text)
+      : text
+  })
+  const beforeRoot = parse(written)
+  const afterRoot = parse(printed)
   const source = createSource(
-    before,
+    written,
     beforeRoot,
     diagramTextRules[beforeRoot.body.type]?.keepsCommentLines,
   )
@@ -629,11 +638,11 @@ export function writtenTextKeptUpToSeparators(
   // of the sets of two layouts does not count as keeping the written text.
   return [source, { ...source, keepsOpenYaml: true }].some(
     (layout) =>
-      matchesRespellings(layout, after, afterRoot) ||
+      matchesRespellings(layout, printed, afterRoot) ||
       (respellingsOf(layout).movesOrRemovesQuotes &&
         matchesRespellings(
           { ...layout, keepsWrittenQuotes: true },
-          after,
+          printed,
           afterRoot,
         )),
   )

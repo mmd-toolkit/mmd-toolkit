@@ -19112,6 +19112,9 @@ kanban/directives/line-end-class-line-trailing-blanks-spaced]
 [fixture: pie/hidden-directives/hidden-title-eof]
 [fixture: packet/relative-plus/plus-line-end-kept]
 [fixture: radar/hidden-boundaries/line-end-bracket-kept]
+[fixture: railroad/global-directives/line-end-directive-spaced]
+[fixture: railroad/global-directives/rule-end-touching-kept]
+[fixture: railroad/global-directives/line-end-bracket-spaced]
 [fixture: pie/directives-and-semicolons/block-line-end-directive-spaced]
 [fixture: flowchart/directives/line-end-block-touching-spaced]
 [fixture: agentflow/directives/line-end-flow-name-spaced]
@@ -26869,12 +26872,15 @@ treeview/branch-prefixes/box-redraw-prefix-trivia-and-value-protection]
 ## railroad の方言と書かれた値
 
 [railroad の規則](./railroad.ja.md)は、選ばれた IR、EBNF、ABNF、PEG の見出し、
-EBNF の任意コンマ、式の構造を保ち、EBNF の `::=` は、
+方言ごとの式の構造を保ち、EBNF の `::=` は、
 [セミコロンの判定](./railroad.ja.md#セミコロン)で `:` が不要なら `=`
 と印字します。
 詳しくは [キーワードや記号の別の綴り](#キーワードや記号の別の綴り)
 を参照してください。
-正規化した Db が同じでも要素が 1 つの call と group は残します。
+同じ図を描く式の形は 1 つにして印字します（[括弧](./railroad.ja.md#括弧)、
+[後置演算子](./railroad.ja.md#後置演算子)、
+[EBNF の並び](./railroad.ja.md#ebnf-の並び)、
+[呼出し](./railroad.ja.md#呼出し)）。
 規則、選択肢、メタデータの繰返しと空のリセットを出現順に保ちます。
 IR の規則 2 つ、EBNF の規則 2 つ、EBNF の選択肢 2 つ、
 または IR の `choice` 呼出しの引数 2 つを入れ替えると、図が変わります。

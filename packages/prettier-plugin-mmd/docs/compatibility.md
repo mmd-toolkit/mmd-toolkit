@@ -19003,6 +19003,9 @@ gitgraph/global-directives/header-after-retained-yaml-touching-kept] [fixture:
 pie/hidden-directives/hidden-title-eof] [fixture:
 packet/relative-plus/plus-line-end-kept] [fixture:
 radar/hidden-boundaries/line-end-bracket-kept] [fixture:
+railroad/global-directives/line-end-directive-spaced] [fixture:
+railroad/global-directives/rule-end-touching-kept] [fixture:
+railroad/global-directives/line-end-bracket-spaced] [fixture:
 pie/directives-and-semicolons/block-line-end-directive-spaced] [fixture:
 flowchart/directives/line-end-block-touching-spaced] [fixture:
 agentflow/directives/line-end-flow-name-spaced] [fixture:
@@ -26753,16 +26756,18 @@ final-bare-padding] [test: treeview Markdown: rejected]
 ## Railroad dialects and authored values
 
 The [railroad rules](./railroad.md) preserve the selected IR, EBNF, ABNF or PEG
-header, EBNF optional commas and expression structure, and print the EBNF `::=`
-as `=` where the [semicolon check](./railroad.md#semicolons) allows it (see
+header, the dialect's expression structure, and print the EBNF `::=` as `=`
+where the [semicolon check](./railroad.md#semicolons) allows it (see
 [Other spellings of a keyword or of a punctuation mark](#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
-Singleton calls and groups remain even where their normalized Dbs are equal.
-Keep every rule, alternative, repeated metadata assignment and empty reset in
-source order. Swapping two IR rules, two EBNF rules, two EBNF alternatives, or
-two arguments of an IR `choice` call changes the drawing. Swapping two
-`accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
-accessible text. The comparison Db excludes body titles; that does not permit
-dropping their contents.
+Forms of an expression that draw the same are printed in one (see
+[Groups](./railroad.md#groups), [Postfixes](./railroad.md#postfixes),
+[Ebnf sequences](./railroad.md#ebnf-sequences), and
+[Calls](./railroad.md#calls)). Keep every rule, alternative, repeated metadata
+assignment and empty reset in source order. Swapping two IR rules, two EBNF
+rules, two EBNF alternatives, or two arguments of an IR `choice` call changes
+the drawing. Swapping two `accTitle` lines, two `accDescr` lines, or two
+`accDescr` blocks changes the accessible text. The comparison Db excludes body
+titles; that does not permit dropping their contents.
 
 [fixture: railroad/assignment/ebnf-spellings] [fixture:
 railroad/assignment/ebnf-colons-needed] [fixture: railroad/ebnf-sequences/mixed]
