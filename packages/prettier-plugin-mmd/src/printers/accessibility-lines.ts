@@ -1,9 +1,20 @@
-import type { Range } from "@mmd-toolkit/ast"
-import { isClosingToken, lineEndOf, lineStartOf } from "./kept-lines.ts"
-import { spansLinesThatCannotJoin, toAsciiLowerCase } from "./layout.ts"
+import type { Node, Range } from "@mmd-toolkit/ast"
+import {
+  isClosingToken,
+  lineEndOf,
+  lineStartOf,
+  nodesAt,
+} from "./kept-lines.ts"
+import type { AccDescrBlock } from "./layout.ts"
+import {
+  putsBracesOnOwnLines,
+  spansLinesThatCannotJoin,
+  toAsciiLowerCase,
+} from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
   findStructuralToken,
+  findTokensBetween,
   findTriviaBetween,
   isWhitespace,
   skipRemoved,
@@ -235,16 +246,17 @@ function isLineEnd(character: string): boolean {
  * the line of the statement, where mermaid.js removes it and leaves the
  * statement after an indentation. The directives before a `}` or an `end` that
  * starts the line are not on that line where the last of them is closed: they
- * are printed before the closing, whatever whitespace stands between them. A
- * `;` before a `}` is the text of a description block, so that `}` starts no
- * line.
+ * are printed before the closing, whatever whitespace stands between them. The
+ * text before the `}` of a description block is not on that line either where
+ * the `}` goes to a line of its own (see `putsBracesOnOwnLines`).
  */
 export function sharesLinesWithSemicolonOrPercents(
   source: Source,
   statement: { readonly range: Range },
 ): boolean {
   const lineEnd = source.text.indexOf("\n", statement.range[1])
-  let start = lineStartOf(source, statement.range[0])
+  const line = lineStartOf(source, statement.range[0])
+  let start = findMovedBrace(source, line, statement.range[0]) ?? line
   const first = findStructuralToken(source, start)
   const beforeFirst =
     first === undefined
@@ -263,4 +275,30 @@ export function sharesLinesWithSemicolonOrPercents(
     lineEnd < 0 ? source.text.length : lineEnd,
   )
   return lines.includes(";") || lines.includes("%%")
+}
+
+/**
+ * The `}` between `start`, the start of a line, and `end` that closes a
+ * description block of an earlier line and goes to a line of its own, if there
+ * is one.
+ */
+function findMovedBrace(
+  source: Source,
+  start: number,
+  end: number,
+): number | undefined {
+  return findTokensBetween(source, start, end).find((token) => {
+    if (token.value !== "}") return false
+    const block = nodesAt(source, token.range[0]).find(
+      (node): node is Extract<Node, AccDescrBlock> =>
+        node.type.endsWith("AccDescrBlockStatement") &&
+        node.range[1] === token.range[1],
+    )
+    return (
+      block !== undefined &&
+      block.range[0] < start &&
+      // The lines of the diagram are being found, so they are not asked for.
+      putsBracesOnOwnLines(source, { ...block, closed: true }, () => false)
+    )
+  })?.range[0]
 }

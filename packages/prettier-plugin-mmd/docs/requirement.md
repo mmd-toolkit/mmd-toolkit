@@ -2139,10 +2139,11 @@ accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture:
 accessibility-statements/direction-text-whitespace-in-the-line-formatted]
 
-The closed directives before a `}` that starts a line, and one that is not
-closed before a closed one, are printed on the lines before it, so they are not
-on the line of a statement that follows the closing: where no `;` and no other
-`%%` stands from the closing to the end of the line on which the text of the
+The closed directives before a `}` that starts a line, one that is not closed
+before a closed one, and the text of a description block before a `}` that goes
+to a line of its own are printed on the lines before it, so they are not on the
+line of a statement that follows the closing: where no `;` and no other `%%`
+stands from the closing to the end of the line on which the text of the
 statement ends, the statement takes a line of its own at the first column.
 
 [fixture: accessibility-statements/direction-text-after-directive-before-brace]
@@ -2150,6 +2151,8 @@ statement ends, the statement takes a line of its own at the first column.
 accessibility-statements/direction-text-after-unclosed-and-closed-directives-before-brace]
 [fixture:
 accessibility-statements/direction-text-after-block-text-of-a-semicolon-kept]
+[fixture:
+accessibility-statements/direction-text-after-block-with-a-semicolon-before-its-brace]
 [fixture:
 accessibility-statements/direction-text-with-comment-after-directive-before-brace]
 
@@ -2761,15 +2764,18 @@ directives/before-header] [fixture: directives/after-header-on-same-line]
 [fixture: directives/whitespace-on-both-sides] [fixture:
 directives/after-statement-at-end-of-line]
 
-A line that holds only directives, with no whitespace between them, stands at
-the first column where a line before it ends with the unquoted name or value
-`title`, in any letter case, with nothing after it but directives that touch it
-and then spaces and tabs: the name after a relationship, a class after `:::`, or
-an `id`, `text`, `type`, or `docRef` value. mermaid.js removes the directives
-and the comment lines before it reads the text, and reads `title`, the line
-feed, and the indentation of the directive line as a title, which it rejects
-(see
+A line that holds only directives, with no whitespace between them as printed,
+stands at the first column where a line before it ends with the unquoted name or
+value `title`, in any letter case, with nothing after it but directives that
+touch it and then spaces and tabs: the name after a relationship, a class after
+`:::`, or an `id`, `text`, `type`, or `docRef` value. mermaid.js removes the
+directives and the comment lines before it reads the text, and reads `title`,
+the line feed, and the indentation of the directive line as a title, which it
+rejects (see
 [The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
+Two directives that touch are printed with a space between them (see
+[Directives that touch each other](./compatibility.md#directives-that-touch-each-other)),
+so a line that holds them is printed as the next paragraph says.
 
 [fixture: directives/after-id-value-title] [fixture:
 directives/after-type-value-title] [fixture:
@@ -2797,7 +2803,8 @@ indented after `title` in quotes, and after a `title` on the line of a `class`,
 `classDef`, or `style` keyword: mermaid.js does not read the next line with
 either.
 
-[fixture: directives/after-spaced-directive-after-title] [fixture:
+[fixture: directives/touching-after-type-value-title] [fixture:
+directives/after-spaced-directive-after-title] [fixture:
 directives/empty-line-after-relationship-to-title] [fixture:
 directives/after-relationship-to-title-before-end-comment] [fixture:
 directives/spaced-directives-after-title-before-brace] [fixture:
@@ -2841,12 +2848,12 @@ an end of the text then stands between two units, so it has a space after other
 text on the line, except after `:::`, and before a unit that follows the text,
 except before `,` and `:::`: `requirement "%%{x}%%r%%{y}%%" {` is printed
 `requirement %%{x}%% r %%{y}%% {`, and `id: "1%%{x}%%"` at the end of its line
-is printed `id: 1 %%{x}%%`. Directives that touch one another at such an end
-have one space between them where that end has a space, and stay touching where
-it has none, as the formatter prints them without the quotes:
+is printed `id: 1 %%{x}%%`. Directives that touch one another at such an end are
+printed as without the quotes: with one space between them where the first of
+them stands after a space in the output or starts its line.
 `"a%%{x}%%%%{y}%%" - contains -> b` is printed
 `a %%{x}%% %%{y}%% - contains -> b`, and `b - contains -> "a%%{x}%%%%{y}%%"` is
-printed `b - contains -> a %%{x}%%%%{y}%%`.
+printed `b - contains -> a %%{x}%% %%{y}%%`.
 
 [fixture: directives/text-in-quotes] [fixture: directives/id-in-quotes]
 [fixture: directives/name-in-quotes] [fixture: directives/type-in-quotes]
