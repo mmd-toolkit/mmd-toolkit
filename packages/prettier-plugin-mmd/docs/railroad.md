@@ -2158,6 +2158,18 @@ or print their trivia-stripped value field. Three fences can belong to one
 hidden form; a failed directive opener can remain a percent comment. Preserve
 these readings to avoid changing acceptance or moving opaque text.
 
+A line after a hidden form of either kind that continues the statement is
+indented one level deeper than the statement, as Prettier indents the line that
+continues a statement after a comment at the end of a line
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)); mermaid.js does
+not read this indentation. A form that follows the statement is not such a line.
+A line inside a call is indented by the depth of the call, and a statement whose
+semicolons keep it as written also keeps the indentation of its lines.
+
+[fixture: railroad/hidden-forms/continuation-indented] [fixture:
+railroad/hidden-forms/continuation-in-call] [fixture:
+railroad/hidden-forms/continuation-kept-in-kept-statement]
+
 A hidden form inside a call stays beside the argument it was written with: one
 that ends a line stays at the end of that line, and one written before an
 argument starts the line of that argument, which a multiline call prints on a
@@ -3313,7 +3325,7 @@ Output
 ```mmd
 railroad-abnf-beta
   style = ":" %%{!#}%% ; c
-;
+    ;
 ```
 
 Input (escaped): `"railroad-abnf-beta\nstyle=(\":\"\n)%%{!#}%% ; c\n;"`.
@@ -3325,7 +3337,7 @@ Output
 railroad-abnf-beta
   style = (":"
   )%%{!#}%% ; c
-;
+    ;
 ```
 
 Input (escaped):

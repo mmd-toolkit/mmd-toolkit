@@ -233,6 +233,12 @@ export interface AtomLayout {
   /** Align these atoms after retained hidden LF, outside the hidden source. */
   readonly alignedGapsBefore?: ReadonlySet<number>
   /**
+   * The starts of the atoms after a hidden form whose new line, where the gap
+   * holds a line break, is one level deeper than the statement
+   * (docs/pie.md, docs/packet.md and docs/railroad.md, Hidden forms).
+   */
+  readonly continuationGapsBefore?: ReadonlySet<number>
+  /**
    * Whether a line that a comment region joins to the line before it starts at
    * the first column, as written, and not at the indentation of the trivia: the
    * whitespace before it is part of the text that the line before it ends
@@ -504,12 +510,19 @@ export function printAtoms(
         textGap === null &&
         layout.writtenGapsBefore?.has(atom.start) === true
       ) {
-        // An explicitly aligned atom after a hidden form keeps the consumed
-        // LF and closer padding, while its new line uses the statement depth
-        // (docs/cynefin.md, Hidden forms). Other hidden gaps remain exact.
+        // A new line after a hidden form keeps the consumed LF and closer
+        // padding. An aligned atom uses the statement depth there
+        // (docs/cynefin.md, Hidden forms), and a continuation one level more.
+        // Other hidden gaps remain exact.
+        const depth =
+          layout.alignedGapsBefore?.has(atom.start) === true
+            ? indentation.statement
+            : layout.continuationGapsBefore?.has(atom.start) === true
+              ? indentation.continuation
+              : undefined
         const lastBreak = source.text.lastIndexOf("\n", atom.start - 1)
         if (
-          layout.alignedGapsBefore?.has(atom.start) === true &&
+          depth !== undefined &&
           lastBreak >= previous.end &&
           [...source.text.slice(lastBreak + 1, atom.start)].every(
             (character) => character === " " || character === "\t",
@@ -517,7 +530,7 @@ export function printAtoms(
         ) {
           current.push(
             printAsWritten(source, previous.end, lastBreak + 1),
-            indentation.statement,
+            depth,
           )
         } else current.push(printAsWritten(source, previous.end, atom.start))
         current.push(atom.doc ?? printAsWritten(source, atom.start, atom.end))

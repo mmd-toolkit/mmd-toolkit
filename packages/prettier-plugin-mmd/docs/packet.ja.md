@@ -956,7 +956,7 @@ packet
   +---
 opaque count
 ---
-2: "Ycount"
+    2: "Ycount"
 ```
 
 ### Hidden directives
@@ -979,6 +979,14 @@ opaque count
 を参照してください。
 接着した無効な閉じや未閉じの形は図固有の `Comment` のままの場合があります。
 境界の追加はその分類を変え得るためです。
+
+hidden form のどちらでも、その後で文が続く行は、文より 1 段深く字下げします。
+Prettier が、行末のコメントの後で文が続く行を、
+字下げするのと同じです（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+mermaid.js はこの字下げを読みません。
+文の後ろに付いた hidden form は、そのような行ではありません。
+
+[fixture: packet/hidden-directives/continuation-indented]
 
 [fixture: packet/hidden-directives/hidden-all-range-gaps]
 
