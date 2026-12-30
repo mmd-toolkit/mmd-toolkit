@@ -8065,6 +8065,61 @@ const requirementLineSeparatorExamples: readonly (readonly [
     'requirementDiagram\n  element \u2028 %% c\n \t\n"e" \n:::c {\n  }\n',
   ],
   [
+    "cut element: a name before a class line keeps its quotes",
+    'requirementDiagram\nelement "e" \n:::c\u2028%% c\n {\n}\n',
+    'requirementDiagram\n  element "e" \n:::c\u2028%% c\n {\n  }\n',
+  ],
+  [
+    "cut requirement: a name before a class line keeps its quotes after U+2029",
+    'requirementDiagram\nrequirement "r" \n:::c\u2029%% c\n {\n}\n',
+    'requirementDiagram\n  requirement "r" \n:::c\u2029%% c\n {\n  }\n',
+  ],
+  [
+    "cut class list: a class of an element that ends its line keeps its quotes",
+    'requirementDiagram\nelement e:::"c" \n,d\u2028%% c\n {\n}\n',
+    'requirementDiagram\n  element e:::"c" \n,d\u2028%% c\n {\n  }\n',
+  ],
+  [
+    "cut relationship: a name that ends the first line keeps its quotes",
+    'requirementDiagram\n"a" \n- satisfies ->\u2028%% c\n b\n',
+    'requirementDiagram\n  "a" \n- satisfies ->\u2028%% c\n b\n',
+  ],
+  [
+    "cut shorthand: a name that ends the first line keeps its quotes",
+    'requirementDiagram\n"r" \n:::c,\u2028%% c\n d\n',
+    'requirementDiagram\n  "r" \n:::c,\u2028%% c\n d\n',
+  ],
+  [
+    "cut shorthand list: a class that ends a line keeps its quotes",
+    'requirementDiagram\nr:::"c" \n,d\u2028%% c\n ,e\n',
+    'requirementDiagram\n  r:::"c" \n,d\u2028%% c\n ,e\n',
+  ],
+  [
+    "cut class statement: a class that ends a later line keeps its quotes",
+    'requirementDiagram\nclass a \n"b" \n,c\u2028%% c\n ,d\n',
+    'requirementDiagram\n  class a \n"b" \n,c\u2028%% c\n ,d\n',
+  ],
+  [
+    "cut class statement: a name that ends a later line keeps its quotes",
+    'requirementDiagram\nclass a,\n"b" \n c,d\u2028%% c\n ,e\n',
+    'requirementDiagram\n  class a,\n"b" \n c,d\u2028%% c\n ,e\n',
+  ],
+  [
+    "cut class statement: first-line name loses its quotes",
+    'requirementDiagram\nclass "a" \nb\u2028%% c\n,d\n',
+    "requirementDiagram\n  class a \nb\u2028%% c\n,d\n",
+  ],
+  [
+    "cut body: a name before the brace loses its quotes",
+    'requirementDiagram\nelement "e" \n{\ntype: a\u2028%% c\n\n}\n',
+    "requirementDiagram\n  element e {\n    type: a\u2028%% c\n\n  }\n",
+  ],
+  [
+    "requirementDiagram: U+2028 and a line break between the names of a class statement",
+    'requirementDiagram\nclass a\n"b"\u2028\n,c.d\n',
+    'requirementDiagram\n  class a\n    "b"\u2028\n    , c.d\n',
+  ],
+  [
     "requirement: U+2028, a directive, a comment, and an empty line after the string and the class of a style statement",
     'requirementDiagram\nstyle r fill:red "r"\n:::c \u2028 %%{x}%%  %% c  \n\nclass r c "r"\n- satisfies -> b\n',
     'requirementDiagram\n  style r fill:red "r"\n:::c \u2028 %%{x}%%  %% c  \n\n  class r c\n  r - satisfies -> b\n',

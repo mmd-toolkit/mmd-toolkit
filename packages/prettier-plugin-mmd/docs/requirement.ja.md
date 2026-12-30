@@ -461,6 +461,16 @@ mermaid.js は `"r"` と `r` を同じ名前として読み、
 字句解析器は、文字列に続く空白と、その後の改行をまとめて空白として読みます。
 しかし引用符のない名前は空白を取り込むので、その後の改行を、
 対象にするどの版も拒否します。
+`class` 文は語の間の最初の改行まではスタイルの文脈で読まれ、
+そこでは引用符のない名前は空白を取り込まないので、
+文の最初の行に印字する名前には引用符を付けません。
+
+[test: cut element: a name before a class line keeps its quotes]
+[test: cut requirement: a name before a class line keeps its quotes after U+2029]
+[test: cut relationship: a name that ends the first line keeps its quotes]
+[test: cut shorthand: a name that ends the first line keeps its quotes]
+[test: cut class statement: a name that ends a later line keeps its quotes]
+[test: cut class statement: first-line name loses its quotes]
 
 [fixture: names/names-before-kept-line-breaks-in-quotes]
 [test: requirement: a name before a directive line that holds U+2028
@@ -729,12 +739,16 @@ mermaid.js は、
 引用符で囲まれたクラスが平易な 1 語なら、引用符なしで印字します。
 詳しくは [テキストの引用符](./compatibility.ja.md#テキストの引用符)
 を参照してください。
-requirement や element の `:::` の後のクラスは、名前と同じく、
+requirement、element、名前とクラスの文の `:::` の後のクラスと、
+`class` 文で 2 行目以降に印字するクラスは、名前と同じく、
 文が保つ改行がクラスの後に続き、間に空白、ディレクティブ、
 コメントしかない場合は引用符を保ちます（[名前](#名前)を参照）。
 
 [fixture: class-lists/quoted-names-and-classes]
 [fixture: class-lists/classes-before-kept-line-breaks-in-quotes]
+[test: cut class list: a class of an element that ends its line keeps its quotes]
+[test: cut shorthand list: a class that ends a line keeps its quotes]
+[test: cut class statement: a class that ends a later line keeps its quotes]
 
 引用符のないクラスの 1 文字目より後ろの `%%` と `;` は、
 引用符のない名前と同じく、クラスの文字です。
@@ -1022,6 +1036,30 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 
 [fixture: styles-and-classes/class-over-lines-kept]
+
+最初の改行より後の名前は文の文脈で読み、
+そこでは空白が前にない改行が文を終わらせます。
+そのため、最初の改行より後で残す改行の前に空白かタブがあれば、
+空白を 1 つ残します。
+同じ行のディレクティブの前に空白があるときは、それが残るので足しません。
+同じ理由で、最初の改行の直後には空行を印字しません。
+コメント行が続くときは、その最後の行の直後に印字しません。
+
+[fixture: styles-and-classes/class-over-lines-space-before-break-kept] [fixture:
+styles-and-classes/class-over-lines-space-after-comma-kept] [fixture:
+styles-and-classes/class-over-lines-space-after-directive-kept] [fixture:
+styles-and-classes/class-over-lines-space-before-empty-line-kept] [fixture:
+styles-and-classes/class-over-lines-space-before-directive-only] [fixture:
+styles-and-classes/class-over-lines-empty-line-after-first-break-left-out]
+[fixture: styles-and-classes/class-over-lines-empty-line-after-comment-left-out]
+[test:
+requirementDiagram: U+2028 and a line break between the names of a class
+statement]
+
+そこでは、1 つ目の並びの最後の名前は引用符を残します。
+引用符がないと、後ろのクラスまで名前に含めてしまうからです。
+
+[fixture: styles-and-classes/class-over-lines-last-name-keeps-quotes]
 
 ディレクティブを含む名前は `style-word` ではありません。
 style の文脈では、単位の中のディレクティブを拒否するからです。
@@ -3315,15 +3353,20 @@ U+2028 か U+2029 の後のコメント行が途中で切る文は、
 を参照してください。
 コメント行の後に何も続かないとき（テキストの終わりなど）は、
 文とコメント行をほかと同じに印字します。
-切られた文の中で、行を終え、文の残りが後の行にある、引用符つきの名前は、
+切られた文の中で、行を終え、文の残りが後の行にある、引用符つきの名前とクラスは、
 引用符を残します。
-引用符がないと名前が改行を越えて続き、
-mermaid.js がそのテキストを拒否するからです。
+ただし `class` 文の最初の行のものは残しません（詳しくは
+[クラスの並び](#クラスの並び)を参照）。
+引用符がないと改行を越えて続き、mermaid.js がそのテキストを拒否するからです。
 それ以外の引用符つきの名前は、ほかの場所と同じに印字します。
 `"e" {` は `e {` と、`"e" :::c {` は `e :::c {` と印字し、
 関係の終わりの名前は引用符を付けずに印字します。
 コメント行の後にあり、その行に含まれない文は、ほかの文と同じに印字します。
 
+[test: cut body: a name before the brace loses its quotes]
+[test: cut element: a name before a class line keeps its quotes]
+[test: cut class list: a class of an element that ends its line keeps its quotes]
+[test: cut class statement: first-line name loses its quotes]
 [test: requirement: U+2028, a directive, a comment, and an empty line inside the line of an element, with its name in quotes on a later line]
 [test: requirement: U+2028, a directive, a comment, and a directive line inside the line of an element, with its name in quotes on a later line]
 [test: requirement: U+2028, a directive, a comment, and an empty line after the string and the class of a style statement]
