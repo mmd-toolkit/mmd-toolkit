@@ -953,15 +953,20 @@ function findGanttListRespellings(
       return separates
     })
     if (statement.items.length === 0) appendItems(kept, commas.slice(0, 1))
-    // The items are printed with spaces alone, unless a list has none, or it
-    // stands on a line that stays as written, where no space would take the
-    // place of a `,` (see `findGanttKeptLines`).
+    // The items are printed with spaces alone, unless a list has none, it
+    // stands on a line that holds a `;` or stays as written (see
+    // `findGanttKeptLines`), or a directive that is not closed stands right
+    // before a `,`: without the `,` it would take the item after it.
     const keepsCommas =
       statement.items.length === 0 ||
       commas.some(([start]) => {
         const { joined, verbatim } = findGanttKeptLines(source)
         const line = lineStartOf(source, start)
-        return joined.has(line) || verbatim.has(line)
+        return (
+          joined.has(line) ||
+          verbatim.has(line) ||
+          isAfterUnclosedDirective(source, start)
+        )
       })
     const keptStarts = new Set(keepsCommas ? kept.map(([start]) => start) : [])
     for (const [start, end] of commas) {

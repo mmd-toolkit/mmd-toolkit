@@ -1230,9 +1230,14 @@ Prettier が `margin: 1px    2px;` を `margin: 1px 2px;` と印字するのと�
 `:` と後の `#` の間に空白がないときにだけ当たるので、空白を入れると、
 無視される `;` が変わることがあります。
 そのため `excludes classDef:a,b#t: 2024-01-05, 1d;` は、そのまま印字します。
+閉じていないディレクティブのすぐ後に `,` がある一覧も、`,` を残します。
+`,` がなければ、ディレクティブが後の項目を取り込むためです。
+`excludes a,b %%{x` と次の行の `c,d` では、ディレクティブは `c` で終わります。
 行を整形するときは、残した `,` は前の項目に接し、後に空白を 1 つ置きます。
 Prettier が `f(a,b)` を `f(a, b);` と印字するのと同じで、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+行の規則が当たる行の `:` と後の `#` の間では、上と同じ理由で、
+`,` の後の空白を書かれたまま残します。
 `;` を持たず、書かれたまま印字することもない行は、印字で分かれる場合も、
 このどちらでもありません。
 `click style href "u" excludes a,b` は、
@@ -1246,6 +1251,7 @@ lists/mixed-separators-touching-on-a-style-line-kept] [fixture:
 lists/mixed-separators-on-a-line-printed-as-written-kept] [fixture:
 lists/mixed-separators-on-a-line-with-a-semicolon-kept] [fixture:
 lists/mixed-separators-on-a-line-without-a-semicolon]
+[fixture: lists/mixed-separators-after-an-unclosed-directive-kept]
 
 項目の `weekends` と 7 つの曜日の名前は小文字で印字します。
 mermaid.js はリストを小文字にしてから読みます。

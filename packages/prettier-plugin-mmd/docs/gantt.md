@@ -1184,13 +1184,17 @@ one item `ab`; and the
 [line rule](../../spec/docs/common.md#style-and-classdef-lines) matches only
 where no whitespace stands between a `:` and a later `#`, so a space could
 change which `;` it ignores. So `excludes classDef:a,b#t: 2024-01-05, 1d;` is
-printed as it is. Where the line is formatted, a `,` that is kept touches the
-item before it and is followed by one space, which
+printed as it is. A list with a `,` right after a directive that is not closed
+keeps them too, since the directive would take the item after the `,`: in
+`excludes a,b %%{x` and `c,d` on the next line, the directive ends with the `c`.
+Where the line is formatted, a `,` that is kept touches the item before it and
+is followed by one space, which
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, as Prettier
-prints `f(a,b)` as `f(a, b);`. A line that holds no `;` and is not printed as
-written is neither, also where the printer splits it:
-`click style href "u" excludes a,b` is printed as `click style href "u"` and
-`excludes a b`.
+prints `f(a,b)` as `f(a, b);`; between a `:` and a later `#` on a line of the
+line rule, the whitespace after it stays as written, for the reason above. A
+line that holds no `;` and is not printed as written is neither, also where the
+printer splits it: `click style href "u" excludes a,b` is printed as
+`click style href "u"` and `excludes a b`.
 
 [fixture: lists/separators-as-written] [fixture: lists/dates-and-days] [fixture:
 lists/mixed-separators-one-space] [fixture:
@@ -1199,7 +1203,8 @@ lists/mixed-separators-beside-a-directive] [fixture:
 lists/mixed-separators-touching-on-a-style-line-kept] [fixture:
 lists/mixed-separators-on-a-line-printed-as-written-kept] [fixture:
 lists/mixed-separators-on-a-line-with-a-semicolon-kept] [fixture:
-lists/mixed-separators-on-a-line-without-a-semicolon]
+lists/mixed-separators-on-a-line-without-a-semicolon] [fixture:
+lists/mixed-separators-after-an-unclosed-directive-kept]
 
 The items `weekends` and the names of the seven days are printed in lower case.
 mermaid.js lowers the list before it reads it, and the examples of its
