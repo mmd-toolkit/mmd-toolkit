@@ -306,7 +306,6 @@ mermaid.js が拒否します。
 [fixture: attribute-blocks/written-line-empty-block-spaces-and-empty-line-dropped-on-a-line-read-by-its-place]
 [fixture: attribute-blocks/written-line-closing-brace-after-an-attribute-on-a-kept-line]
 [fixture: attribute-blocks/written-line-closing-brace-after-attributes-with-tildes-kept]
-[fixture: subgraphs/header-description-block-on-a-semicolon-line]
 
 属性の各部分の間の空白を除き、そのような行に `}` があるブロックの属性と、
 そのような行に `end` がある subgraph は、書かれたまま残します。
@@ -341,6 +340,7 @@ mermaid.js はその行を拒否します。
 属性のコメントの中やディレクティブのそばのように、
 `direction` の前に残る U+2028 や U+2029 があれば、属性はその行に残ります。
 
+[fixture: subgraphs/header-description-block-on-a-semicolon-line]
 [fixture: statements-one-per-line/semicolon-line-block-kept]
 [fixture: statements-one-per-line/semicolon-after-block-closing-before-a-directive-kept]
 [fixture: statements-one-per-line/dropped-style-semicolon-after-a-block-splits-line]

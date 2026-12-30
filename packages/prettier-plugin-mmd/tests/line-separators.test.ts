@@ -54829,6 +54829,11 @@ describe("description blocks that hold directives after the opening brace", () =
       "railroad-beta\n  accDescr {\n    %% c\n    x\n  }\n",
     ],
     [
+      "railroad: U+2028 before a comment after the brace of a description block on a line with an ignored semicolon",
+      "railroad-beta\naccDescr {style:#;} accDescr {\u2028%% c\ntext\n}\n",
+      "railroad-beta\n  accDescr {style:#;} accDescr {\u2028%% c\ntext\n}\n",
+    ],
+    [
       "pie: U+2029 before a comment after the brace of a description block",
       'pie\naccDescr {\u2029%% c\nx\n}\n"a": 1\n',
       'pie\n  accDescr {\n    %% c\n    x\n  }\n  "a": 1\n',

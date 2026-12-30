@@ -344,7 +344,6 @@ attribute-blocks/written-line-empty-block-spaces-and-empty-line-dropped-on-a-lin
 attribute-blocks/written-line-closing-brace-after-an-attribute-on-a-kept-line]
 [fixture:
 attribute-blocks/written-line-closing-brace-after-attributes-with-tildes-kept]
-[fixture: subgraphs/header-description-block-on-a-semicolon-line]
 
 Apart from the spacing between the parts of an attribute, the attributes of a
 block whose `}` stands on such a line and a subgraph whose `end` stands on such
@@ -375,7 +374,8 @@ with the attribute on a line of its own. A U+2028 or a U+2029 that stays before
 `direction`, as in the comment of an attribute or beside a directive, keeps the
 attributes there.
 
-[fixture: statements-one-per-line/semicolon-line-block-kept] [fixture:
+[fixture: subgraphs/header-description-block-on-a-semicolon-line] [fixture:
+statements-one-per-line/semicolon-line-block-kept] [fixture:
 statements-one-per-line/semicolon-after-block-closing-before-a-directive-kept]
 [fixture:
 statements-one-per-line/dropped-style-semicolon-after-a-block-splits-line]

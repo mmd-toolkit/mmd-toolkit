@@ -23787,14 +23787,15 @@ their indentation. In a pie chart, a gitGraph, packet, architecture, radar, use
 case, cynefin, info, treemap, wardley, or railroad diagram, a comment that a
 U+2028 or a U+2029 puts on the line of the `{` of an accessibility description
 block goes to a line of its own, and what follows it is placed as under
-[Description block indentation](#description-block-indentation). So does one on
-the header line of a C4 diagram in a block that holds only such comments and
-closed directives (see
-[Empty description blocks](./c4.md#empty-description-blocks)). A closed
-directive before such a comment on that line moves with it, and the whitespace
-between the two that holds a U+2028 or a U+2029 is printed as one space. On the
-header line of a C4 diagram, that whitespace stays, as it does where the two are
-written on the next line.
+[Description block indentation](#description-block-indentation). It stays on the
+line of the `{` where a statement stands before `accDescr` on that line and the
+line rule ignores a `;` of the line. A comment also goes to its own line on the
+header line of a C4 diagram in a block that holds only such comments and closed
+directives (see [Empty description blocks](./c4.md#empty-description-blocks)). A
+closed directive before such a comment on that line moves with it, and the
+whitespace between the two that holds a U+2028 or a U+2029 is printed as one
+space. On the header line of a C4 diagram, that whitespace stays, as it does
+where the two are written on the next line.
 
 [test: pie: U+2028 before a comment after the brace of a description block]
 [test: gitgraph: U+2028 before a comment after the brace of a description block]
@@ -23807,34 +23808,36 @@ block] [test: info: U+2028 before a comment after the brace of a description
 block] [test: treemap: U+2028 before a comment after the brace of a description
 block] [test: wardley: U+2028 before a comment after the brace of a description
 block] [test: railroad: U+2028 before a comment after the brace of a description
-block] [test: pie: U+2029 before a comment after the brace of a description
-block] [test: gitgraph: U+2029 before a comment after the brace of a description
-block] [test: packet: U+2029 before a comment after the brace of a description
-block] [test: architecture: U+2029 before a comment after the brace of a
-description block] [test: radar: U+2029 before a comment after the brace of a
-description block] [test: usecase: U+2029 before a comment after the brace of a
-description block] [test: cynefin: U+2029 before a comment after the brace of a
-description block] [test: info: U+2029 before a comment after the brace of a
-description block] [test: treemap: U+2029 before a comment after the brace of a
-description block] [test: wardley: U+2029 before a comment after the brace of a
-description block] [test: railroad: U+2029 before a comment after the brace of a
-description block] [test: pie: a directive and U+2028 before a comment after the
-brace of a description block] [test: gitgraph: a directive and U+2028 before a
-comment after the brace of a description block] [test: packet: a directive and
-U+2028 before a comment after the brace of a description block] [test:
-architecture: a directive and U+2028 before a comment after the brace of a
-description block] [test: radar: a directive and U+2028 before a comment after
-the brace of a description block] [test: usecase: a directive and U+2028 before
-a comment after the brace of a description block] [test: cynefin: a directive
-and U+2028 before a comment after the brace of a description block] [test: info:
+block] [test: railroad: U+2028 before a comment after the brace of a description
+block on a line with an ignored semicolon] [test: pie: U+2029 before a comment
+after the brace of a description block] [test: gitgraph: U+2029 before a comment
+after the brace of a description block] [test: packet: U+2029 before a comment
+after the brace of a description block] [test: architecture: U+2029 before a
+comment after the brace of a description block] [test: radar: U+2029 before a
+comment after the brace of a description block] [test: usecase: U+2029 before a
+comment after the brace of a description block] [test: cynefin: U+2029 before a
+comment after the brace of a description block] [test: info: U+2029 before a
+comment after the brace of a description block] [test: treemap: U+2029 before a
+comment after the brace of a description block] [test: wardley: U+2029 before a
+comment after the brace of a description block] [test: railroad: U+2029 before a
+comment after the brace of a description block] [test: pie: a directive and
+U+2028 before a comment after the brace of a description block] [test: gitgraph:
 a directive and U+2028 before a comment after the brace of a description block]
-[test: treemap: a directive and U+2028 before a comment after the brace of a
-description block] [test: wardley: a directive and U+2028 before a comment after
-the brace of a description block] [test: railroad: a directive and U+2028 before
-a comment after the brace of a description block] [test: pie: two directives and
-U+2029 before a comment after the brace of a description block] [test: pie:
-spaces at the end of a comment that follows a directive and U+2028] [test: c4: a
-directive and U+2028 before a comment on the header line of a description block]
+[test: packet: a directive and U+2028 before a comment after the brace of a
+description block] [test: architecture: a directive and U+2028 before a comment
+after the brace of a description block] [test: radar: a directive and U+2028
+before a comment after the brace of a description block] [test: usecase: a
+directive and U+2028 before a comment after the brace of a description block]
+[test: cynefin: a directive and U+2028 before a comment after the brace of a
+description block] [test: info: a directive and U+2028 before a comment after
+the brace of a description block] [test: treemap: a directive and U+2028 before
+a comment after the brace of a description block] [test: wardley: a directive
+and U+2028 before a comment after the brace of a description block] [test:
+railroad: a directive and U+2028 before a comment after the brace of a
+description block] [test: pie: two directives and U+2029 before a comment after
+the brace of a description block] [test: pie: spaces at the end of a comment
+that follows a directive and U+2028] [test: c4: a directive and U+2028 before a
+comment on the header line of a description block]
 
 [test: c4: ls-comment-in-empty-block-before-inline-child] [test: c4:
 ps-comment-in-second-empty-block-before-inline-child] [test: c4:

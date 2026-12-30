@@ -23806,6 +23806,8 @@ U+2028 か U+2029 がアクセシビリティの説明ブロックの `{` の行
 単独の行に移します。
 その後に続くものは、
 [説明ブロックの字下げ](#説明ブロックの字下げ)のとおりに置きます。
+`accDescr` の行の前に文があり、行の規則がその行の `;` を無視する所では、
+コメントは `{` の行に残ります。
 コメントと閉じたディレクティブだけを持つブロックでは、
 C4 図の見出しの行のコメントも同じです（詳しくは
 [空の説明ブロック](./c4.ja.md#空の説明ブロック)を参照してください）。
@@ -23824,6 +23826,7 @@ C4 図の見出しの行では、次の行に書いた場合と同じく、そ�
 [test: treemap: U+2028 before a comment after the brace of a description block]
 [test: wardley: U+2028 before a comment after the brace of a description block]
 [test: railroad: U+2028 before a comment after the brace of a description block]
+[test: railroad: U+2028 before a comment after the brace of a description block on a line with an ignored semicolon]
 [test: pie: U+2029 before a comment after the brace of a description block]
 [test: gitgraph: U+2029 before a comment after the brace of a description block]
 [test: packet: U+2029 before a comment after the brace of a description block]
