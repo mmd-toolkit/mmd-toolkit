@@ -10358,6 +10358,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: sequence/whitespace-between-tokens/tag-attribute-runs]
   [fixture: sequence/whitespace-between-tokens/tag-attribute-runs-directive]
   [fixture: timeline/periods-and-events/tag-attribute-runs]
+  [fixture: block/shapes/block-arrow-tag-attribute-runs]
 
 - 両端が違う範囲か個数で書いた packet のフィールドのラベルと、
   両端が同じで間に空白と `-` 以外がある範囲で書いたフィールドのラベル、

@@ -10229,7 +10229,8 @@ These stay as written:
   journey/titles-and-sections/tag-attribute-runs-title] [fixture:
   sequence/whitespace-between-tokens/tag-attribute-runs] [fixture:
   sequence/whitespace-between-tokens/tag-attribute-runs-directive] [fixture:
-  timeline/periods-and-events/tag-attribute-runs]
+  timeline/periods-and-events/tag-attribute-runs] [fixture:
+  block/shapes/block-arrow-tag-attribute-runs]
 
 - The labels of packet fields written with a range whose two ends differ or with
   a count, or with a range whose two ends are the same and that has something
