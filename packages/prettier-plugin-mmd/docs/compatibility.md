@@ -27455,19 +27455,22 @@ it keeps its arrow and is printed `Alpha --> Beta` (see
 wardley/links/link-name-dashes-glued] [fixture:
 wardley/links/link-name-dash-spaced] [fixture: wardley/links/link-long-spaced]
 
-Flow interiors keep their complete authored spelling, including empty labels,
-backslashes and continuation columns. A link's grammatical label-opening `;`
-attaches to the preceding component, and everything after it through the
-physical line end is the label: a label of whitespace only stays as written, and
-in a label with text each run of spaces and tabs, also at its ends, is printed
-as one space (see [Semicolon labels](./wardley.md#semicolon-labels)). The
-exterior spaces between names, ports and arrows separate `Source` and `Target`
-from their marks, so the names can be found without taking apart a run such as
+Flow interiors keep their empty labels, backslashes and continuation columns,
+and a run of spaces and tabs in a label on one line is printed as one space (see
+[Flows](./wardley.md#flows)). A link's grammatical label-opening `;` attaches to
+the preceding component, and everything after it through the physical line end
+is the label: a label of spaces and tabs only stays as written, and a label with
+text stands one space after the `;`, without the spaces and tabs at its ends and
+with each run inside it printed as one space (see
+[Semicolon labels](./wardley.md#semicolon-labels)). The exterior spaces between
+names, ports and arrows separate `Source` and `Target` from their marks, so the
+names can be found without taking apart a run such as
 `Source+<+' keep flow '<>Target+>` (see [Links](./wardley.md#links)). Bare `;`
-rejects, but the protected line `"style:#x"  -> "Tail";` followed by a space is
-printed as written. The shared textual-prefix protection excludes that opener;
-further semicolons protect their segment and whole crossing values/trivia. Keep
-both labels and ports even when only one affects the Db.
+rejects. In `"style:#x"  -> "Tail";` followed by a space the line rule ignores
+the `;`, so it opens no label, and the line is printed `"style:#x" -> "Tail";`.
+The shared textual-prefix protection excludes that opener; further semicolons
+protect their segment and whole crossing values/trivia. Keep both labels and
+ports even when only one affects the Db.
 
 [fixture: wardley/flows/flow-ports-and-label] [fixture:
 wardley/flows/flow-padding-escapes] [fixture:

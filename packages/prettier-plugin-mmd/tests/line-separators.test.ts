@@ -59510,6 +59510,23 @@ describe("a U+2028 in a comment on a header line that holds a `;`", () => {
   })
 })
 
+describe("a U+2028 or a U+2029 at an end of the link text of a Wardley map", () => {
+  // The label stands one space after its `;` and loses the spaces and tabs at
+  // its ends; a line separator is text of it (docs/wardley.md, Semicolon
+  // labels).
+  it.each([
+    ["U+2028 first", "\u2028a \t", " \u2028a"],
+    ["U+2029 first", "\u2029a", " \u2029a"],
+    ["U+2028 last", "a\u2028 \t", " a\u2028"],
+    ["U+2029 last", "a\u2029 ", " a\u2029"],
+  ])("%s", async (_name, written, printed) => {
+    await expectKept(
+      `wardley-beta\nA -> B;${written}\n`,
+      `wardley-beta\n  A -> B;${printed}\n`,
+    )
+  })
+})
+
 /**
  * The first statement of a quadrant chart that leaves the line of the header
  * and is printed as written (docs/compatibility.md, A comment line after
