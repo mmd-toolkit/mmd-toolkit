@@ -535,11 +535,13 @@ marks, where taking a line break out would change what is read, as where the
 line rule would then ignore a `;` that starts a comment, and stays as written
 where leaving out a mark would change which `;` the line rule ignores (see
 [Semicolons](#semicolons)). Where the line breaks stay, a line that held only
-such marks goes with them. A rule also stays as written where an HTML tag, such
-as the one from the string `"<a"` of one rule to the `">"` of a later one,
-reaches over the start or the end of a rule on its lines: mermaid.js reads the
-quotes of `="..."` in a tag otherwise, and the parentheses in `r=("a'b")` keep
-such quotes apart from the `=`.
+such marks goes with them. Inside an HTML tag, such as the one from the string
+`"<a"` of one rule to the `">"` of a later one, mermaid.js reads the quotes of
+`="..."` otherwise. Where the line rule ignores no `;` on a line, its rules are
+read with a space after the `=`, so their marks are left out there too. A line
+with a `;` that the line rule ignores stays unspaced, such as
+`style=(":#a'b'c");;`, and a rule on it stays as written where leaving out its
+marks would change what is read.
 
 [fixture: railroad/groups/abnf-delimiters]
 
@@ -563,8 +565,12 @@ railroad/semicolons/abnf-line-of-marks-left-out] [fixture:
 railroad/semicolons/abnf-comment-of-marks] [fixture:
 railroad/semicolons/abnf-adjacent-strings] [fixture:
 railroad/semicolons/ebnf-adjacent-names-kept] [fixture:
-railroad/groups/ebnf-tag-over-rules-kept] [fixture:
-railroad/groups/ebnf-tag-before-header-kept] [fixture:
+railroad/groups/ebnf-tag-over-rules] [fixture:
+railroad/groups/ebnf-tag-before-header] [fixture:
+railroad/groups/ebnf-tag-over-line-partners] [fixture:
+railroad/groups/ebnf-tag-over-kept-line] [fixture:
+railroad/groups/ebnf-tag-kept-line-strings] [fixture:
+railroad/groups/ebnf-tag-style-word-partner] [fixture:
 railroad/groups/ebnf-directives-before-header]
 
 Input (escaped):

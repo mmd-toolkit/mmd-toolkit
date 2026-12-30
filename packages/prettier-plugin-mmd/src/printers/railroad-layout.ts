@@ -50,7 +50,11 @@ import {
 } from "./layout.ts"
 import { createSource, type Source } from "./source.ts"
 import { indentationOf, printAsWritten, withLeading } from "./lines.ts"
-import { findTags, gapAfterMark } from "./tag-attributes.ts"
+import {
+  findTags,
+  gapAfterMark,
+  readAttributeQuotes,
+} from "./tag-attributes.ts"
 import { collapsedRunsAtom } from "./text-runs.ts"
 import {
   findFirstIndex,
@@ -114,6 +118,9 @@ export function simplifyRailroadRules(source: Source): string | undefined {
     "the railroad header",
   )
   const tags = findTags(source.text, 0)
+  const pairs = findAttributeQuotePairs(source.text, tags)
+  /** The rules in an HTML tag whose lines the printer formats. */
+  const spaced = new Set<RailroadBodyItem>()
   // The line rule reads one line at a time, so the rules are decided for each
   // group of statements that share their lines, and the time grows with the
   // number of groups, not with its square.
@@ -130,56 +137,79 @@ export function simplifyRailroadRules(source: Source): string | undefined {
     forms: ReadonlyMap<RailroadBodyItem, RailroadRuleForm>,
   ): string {
     const edits = new Map<number, RailroadEdit>()
+    const assigned = new Set<number>()
     for (const [rule, form] of forms) {
       if (form === "as written") continue
       const chosen = form === "compact" ? compactOfRule : marksOfRule
-      for (const [start, edit] of chosen.get(rule) ?? []) edits.set(start, edit)
+      for (const [start, edit] of chosen.get(rule) ?? []) {
+        edits.set(start, edit)
+        if (spaced.has(rule)) assigned.add(start)
+      }
     }
-    return applyRailroadEdits(source, edits, lines)
+    return applyRailroadEdits(source, edits, lines, assigned)
   }
 
   /**
-   * The form of each rule of the group that has another one than written, or
-   * none, so that the group stays as written, where its lines alone are not read
-   * as they are in the diagram: an HTML tag reaches over an end of a statement.
+   * The form of each rule of the group that has another one than written, read
+   * in the lines of the group alone, inside the HTML tags that reach into them.
+   * Where the line rule ignores no `;` on the lines, a rule in a tag is read
+   * with a space after its `=`, so a quote does not touch it there; the lines
+   * that the line rule keeps, and a rule that stays as written, are read as
+   * they stand.
    */
   function chooseForms({
     statements,
     range: lines,
   }: RailroadLineGroup): [RailroadBodyItem, RailroadRuleForm][] {
     const rules = statements.filter((rule) => compactOfRule.has(rule))
-    if (
-      rules.length === 0 ||
-      statements.some(({ range: ends }) =>
-        ends.some((end) => isInsideTag(tags, end)),
-      )
-    )
-      return []
-    const written = `${header}${source.text.slice(...lines)}`
+    if (rules.length === 0) return []
+    const before = tagAround(tags, pairs, lines[0])
+    const after = tagAround(tags, pairs, lines[1])
+    const opening = before === "outside" ? "" : `%% <a${before}\n`
+    const closing =
+      after === "outside" ? "" : `\n%% ${after === "" ? "" : '"'}>`
+
+    /** The text as the header reads it, inside the tags that reach into it. */
+    function read(text: string): string {
+      return `${opening}${header}${text}${closing}`
+    }
+
+    const written = read(source.text.slice(...lines))
     const root = parseWhereReadable(written)
     if (root === undefined) return []
     const flags = ignoredSemicolonFlags(written, root)
+    if (!flags.includes(true)) {
+      for (const rule of rules) {
+        if (
+          rule.type === "RailroadRule" &&
+          isReachedByTag(tags, rule.range) &&
+          !railroadRuleLines(source, rule).keptAsWritten
+        )
+          spaced.add(rule)
+      }
+    }
 
     // Leaving out a mark can put a space where the line rule reads none, which
     // changes which `;` it ignores; such a rule stays as written. Taking a line
     // break out can change what is read, which the text that keeps every line
     // break shows (docs/railroad.md, Semicolons).
+    const values = valuesOf(root)
     const asWritten = neededKeeps(rules, (kept) =>
-      holdsSameFlags(flags, printGroup(kept, new Set(rules))),
+      holdsSameReading(flags, values, printGroup(kept, new Set(rules))),
     )
     const marksLeftOut = printGroup(asWritten, new Set(rules))
-    const read = createSource(marksLeftOut, parse(marksLeftOut))
+    const unjoined = createSource(marksLeftOut, parse(marksLeftOut))
     const unbroken = neededKeeps(rules, (kept) =>
-      readsAsWritten(read, printGroup(asWritten, kept)),
+      readsAsWritten(unjoined, printGroup(asWritten, kept)),
     )
     return [...formsOf(asWritten, unbroken)]
 
-    /** The header and the lines of the group with its rules in these forms. */
+    /** The lines of the group with its rules in these forms, as they are read. */
     function printGroup(
       whole: ReadonlySet<RailroadBodyItem>,
       unbrokenRules: ReadonlySet<RailroadBodyItem>,
     ): string {
-      return `${header}${printLines(lines, formsOf(whole, unbrokenRules))}`
+      return read(printLines(lines, formsOf(whole, unbrokenRules)))
     }
 
     /** The rules of the first set stay as written, those of the second unbroken. */
@@ -197,13 +227,42 @@ export function simplifyRailroadRules(source: Source): string | undefined {
   }
 }
 
-/** Whether one of the HTML tags starts before the offset and ends after it. */
-function isInsideTag(
+/** Whether one of the HTML tags and the range have a character in common. */
+function isReachedByTag(
   tags: ReturnType<typeof findTags>,
-  offset: number,
+  [start, end]: Range,
 ): boolean {
+  const index = findFirstIndex(tags, (tag) => tag.end > start)
+  return index < tags.length && tags[index].start < end
+}
+
+/** The pairs of quotes that mermaid.js reads as `'` in the tags, in order. */
+function findAttributeQuotePairs(
+  text: string,
+  tags: ReturnType<typeof findTags>,
+): Range[] {
+  const pairs: Range[] = []
+  for (const tag of tags) {
+    readAttributeQuotes(text, tag, (opening, closing) => {
+      pairs.push([opening, closing])
+    })
+  }
+  return pairs
+}
+
+/**
+ * Where the offset stands among the HTML tags: outside, inside one, or inside
+ * one with a `="` that waits for its closing quote there, given as `="`.
+ */
+function tagAround(
+  tags: ReturnType<typeof findTags>,
+  pairs: readonly Range[],
+  offset: number,
+): "outside" | "" | '="' {
   const index = findFirstIndex(tags, ({ end }) => end > offset)
-  return index < tags.length && tags[index].start < offset
+  if (index === tags.length || tags[index].start >= offset) return "outside"
+  const pair = findFirstIndex(pairs, ([, closing]) => closing >= offset)
+  return pair < pairs.length && pairs[pair][0] < offset ? '="' : ""
 }
 
 /**
@@ -246,15 +305,47 @@ function parseWhereReadable(text: string): Root | undefined {
   }
 }
 
-/** Whether the line rule ignores the `;` of `text` that `flags` say. */
-function holdsSameFlags(flags: readonly boolean[], text: string): boolean {
+/**
+ * Whether `text` has the values of `values`, and the line rule ignores the `;`
+ * of it that `flags` say.
+ */
+function holdsSameReading(
+  flags: readonly boolean[],
+  values: readonly string[],
+  text: string,
+): boolean {
   const root = parseWhereReadable(text)
   if (root === undefined) return false
   const read = ignoredSemicolonFlags(text, root)
+  const readValues = valuesOf(root)
   return (
     read.length === flags.length &&
-    read.every((flag, index) => flag === flags[index])
+    read.every((flag, index) => flag === flags[index]) &&
+    readValues.length === values.length &&
+    readValues.every((value, index) => value === values[index])
   )
+}
+
+/**
+ * The names, strings, and numbers of the rules in turn, which no mark that is
+ * left out changes.
+ */
+function valuesOf({ body }: Root): string[] {
+  if (body.type !== "RailroadDiagram") return []
+  return collectValueNodes(body, railroadValueNodeTypes).flatMap((node) => {
+    switch (node.type) {
+      case "Identifier":
+        return [`${node.type} ${node.name}`]
+      case "StringLiteral":
+      case "NumericLiteral":
+      case "RailroadLiteral":
+      case "RailroadSpecialSequence":
+      case "RailroadNumericValue":
+        return [`${node.type} ${node.value}`]
+      default:
+        return []
+    }
+  })
 }
 
 /** For each `;` of the text in turn, whether the line rule ignores it. */

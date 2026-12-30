@@ -569,11 +569,12 @@ EBNF の `?`
 記号を外すと行の規則が無視する `;` が変わる規則は、
 書かれたままです（[セミコロン](#セミコロン)を参照）。
 改行を残す規則でも、外す記号だけの行は、記号と一緒に外します。
-HTML のタグが、同じ行にある規則の始めか終わりをまたぐときも、
-規則は書かれたままです。
-ある規則の文字列 `"<a"` から後の規則の `">"` までが、そのようなタグです。
-mermaid.js はタグの中の `="..."` の引用符を別の読み方で読み、
-`r=("a'b")` の括弧は、引用符を `=` から離しているからです。
+ある規則の文字列 `"<a"` から後の規則の `">"` までのような HTML のタグの中では、
+mermaid.js は `="..."` の引用符を別の読み方で読みます。
+行の規則が `;` を 1 つも無視しない行の規則は、
+`=` の後ろに空白を置いた形で読むので、そこでも記号を外します。
+行の規則が無視する `;` のある行は、`style=(":#a'b'c");;` のように詰めて残り、
+記号を外すと読まれる内容が変わる規則は、書かれたままです。
 
 [fixture: railroad/groups/abnf-delimiters]
 
@@ -597,8 +598,12 @@ mermaid.js はタグの中の `="..."` の引用符を別の読み方で読み�
 [fixture: railroad/semicolons/abnf-comment-of-marks]
 [fixture: railroad/semicolons/abnf-adjacent-strings]
 [fixture: railroad/semicolons/ebnf-adjacent-names-kept]
-[fixture: railroad/groups/ebnf-tag-over-rules-kept]
-[fixture: railroad/groups/ebnf-tag-before-header-kept]
+[fixture: railroad/groups/ebnf-tag-over-rules]
+[fixture: railroad/groups/ebnf-tag-before-header]
+[fixture: railroad/groups/ebnf-tag-over-line-partners]
+[fixture: railroad/groups/ebnf-tag-over-kept-line]
+[fixture: railroad/groups/ebnf-tag-kept-line-strings]
+[fixture: railroad/groups/ebnf-tag-style-word-partner]
 [fixture: railroad/groups/ebnf-directives-before-header]
 
 入力（エスケープ表記）:

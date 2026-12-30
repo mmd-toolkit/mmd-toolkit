@@ -18910,11 +18910,11 @@ part two of the directives that follow, after a name or a field value of a
 requirement diagram or a name of a Venn diagram that is the word `title`, and
 after a `style` value of a Venn diagram that ends with it (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-In architecture, cynefin, eventmodeling, info, packet, pie, radar, railroad, and
-Wardley diagrams it also stays touching after the `.` of a qualified name, the
-`+` of a packet field, a `[`, and a `(` of a railroad diagram, which take no
-whitespace on that side: rule 1 prints a comment beside such a mark without one,
-as `x = [/*c*/1];` is printed `x = [/*c*/ 1];`.
+In architecture, cynefin, eventmodeling, info, packet, pie, radar, and Wardley
+diagrams it also stays touching after the `.` of a qualified name, the `+` of a
+packet field, and a `[`, which take no whitespace on that side: rule 1 prints a
+comment beside such a mark without one, as `x = [/*c*/1];` is printed
+`x = [/*c*/ 1];`.
 
 After the line that opens a subgraph, a directive keeps touching the id of the
 subgraph or the `]` of its title, as the table says, and takes the space after a
@@ -18991,7 +18991,7 @@ packet/relative-plus/plus-line-end-kept] [fixture:
 radar/hidden-boundaries/line-end-bracket-kept] [fixture:
 railroad/global-directives/line-end-directive-spaced] [fixture:
 railroad/global-directives/rule-end-touching-kept] [fixture:
-railroad/global-directives/line-end-bracket-touching-kept] [fixture:
+railroad/global-directives/line-end-bracket-spaced] [fixture:
 pie/directives-and-semicolons/block-line-end-directive-spaced] [fixture:
 flowchart/directives/line-end-block-touching-spaced] [fixture:
 agentflow/directives/line-end-flow-name-spaced] [fixture:

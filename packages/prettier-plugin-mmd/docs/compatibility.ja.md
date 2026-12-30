@@ -19010,9 +19010,9 @@ architecture の図の空の `%%{}%%`、それに語 `title` の後ろで、
 venn の `style` の値の終わりのどれかです（詳しくは
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照）。
-architecture、cynefin、eventmodeling、info、packet、pie、radar、railroad、
-Wardley の図では、修飾名の `.`、packet の欄の `+`、`[`、
-railroad の `(` の後ろでも接したままにします。
+architecture、cynefin、eventmodeling、info、packet、pie、radar、
+Wardley の図では、修飾名の `.`、packet の欄の `+`、
+`[` の後ろでも接したままにします。
 これらの記号はその側に空白を取らず、
 規則 1 はそういう記号の横のコメントを空白なしで印字するためです。
 規則 1 の例の `x = [/*c*/1];` は、`x = [/*c*/ 1];` と印字します。
@@ -19097,7 +19097,7 @@ kanban/directives/line-end-class-line-trailing-blanks-spaced]
 [fixture: radar/hidden-boundaries/line-end-bracket-kept]
 [fixture: railroad/global-directives/line-end-directive-spaced]
 [fixture: railroad/global-directives/rule-end-touching-kept]
-[fixture: railroad/global-directives/line-end-bracket-touching-kept]
+[fixture: railroad/global-directives/line-end-bracket-spaced]
 [fixture: pie/directives-and-semicolons/block-line-end-directive-spaced]
 [fixture: flowchart/directives/line-end-block-touching-spaced]
 [fixture: agentflow/directives/line-end-flow-name-spaced]

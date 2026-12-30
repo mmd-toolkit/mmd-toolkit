@@ -1615,7 +1615,6 @@ const markBodies: ReadonlySet<string> = new Set([
   "PacketDiagram",
   "PieDiagram",
   "RadarDiagram",
-  "RailroadDiagram",
   "WardleyDiagram",
 ])
 

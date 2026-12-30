@@ -271,31 +271,43 @@ export function findRailroadEdits(
 
 /**
  * The source in the range with the edits applied. Where a mark that is left out stood
- * between two characters that would be read as one, a space keeps them apart.
- * A line that held only marks that are left out goes with them.
+ * between two characters that would be read as one, a space keeps them apart,
+ * and so does one between a `=` and a quote where the mark starts at an offset
+ * of `assigned`, as the printer spaces the `=` of that line. A line that held
+ * only marks that are left out goes with them.
  */
 export function applyRailroadEdits(
   source: Source,
   edits: ReadonlyMap<number, RailroadEdit>,
   [start, end]: Range,
+  assigned: ReadonlySet<number>,
 ): string {
   let text = ""
   let at = start
   let leftOut = false
+  let spacesAssignment = false
 
   /** Add the next piece of the text. */
   function add(piece: string): void {
     if (piece === "") return
     if (leftOut && endsLine(piece)) text = withoutBlankLine(text)
-    if (leftOut && needsSpace(text, piece)) text += " "
+    if (
+      leftOut &&
+      (needsSpace(text, piece) ||
+        (spacesAssignment && text.endsWith("=") && piece.startsWith('"')))
+    )
+      text += " "
     text += piece
     leftOut = false
+    spacesAssignment = false
   }
 
   for (const [from, edit] of [...edits].sort(([a], [b]) => a - b)) {
     add(source.text.slice(at, from))
-    if (edit.text === "") leftOut = true
-    else add(edit.text)
+    if (edit.text === "") {
+      leftOut = true
+      spacesAssignment ||= assigned.has(from)
+    } else add(edit.text)
     at = edit.end
   }
   add(source.text.slice(at, end))
