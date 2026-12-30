@@ -231,9 +231,14 @@ export function sectionSeparatorDbForFormattingComparison(
   )
     return after
   const [, sectionEnd] = statement.range
+  // The tree also holds a directive that is written in a comment.
   if (
     !comments.some(({ range }) => range[0] >= sectionEnd) ||
-    directives.some(({ range }) => range[0] >= sectionEnd)
+    directives.some(
+      ({ range: [from, to] }) =>
+        from >= sectionEnd &&
+        !comments.some(({ range }) => range[0] <= from && to <= range[1]),
+    )
   )
     return after
   const written = before.sections

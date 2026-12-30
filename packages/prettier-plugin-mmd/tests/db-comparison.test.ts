@@ -77,6 +77,15 @@ describe("the kinds of exception that restore a Db", () => {
     ])
   })
 
+  it("restores a section name before a comment that holds a directive", () => {
+    expect(
+      kindsOf(
+        "gantt\nsection S\u2028%% c %%{x}%%",
+        "gantt\n  section S\n  %% c %%{x}%%\n",
+      ),
+    ).toEqual(["compatibility.md#a-comment-line-after-u2028-or-u2029"])
+  })
+
   it("names none for a text whose Db does not change", () => {
     expect(
       kindsOf("flowchart LR\n  A --> B\n", "flowchart LR\n  A --> B\n"),

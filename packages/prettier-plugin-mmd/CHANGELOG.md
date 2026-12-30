@@ -1903,6 +1903,11 @@
   > `requirementDiagram`, such an `accTitle:` that follows another statement on
   > its line is printed on a line of its own.
 
+  > **NOTE:**\
+  > Overturned in the next release: an `erDiagram` line that stays one line,
+  > since it holds a `;` or a `%%`, is indented where another statement stands
+  > before the `accTitle:`.
+
 - [#100](https://github.com/mmd-toolkit/mmd-toolkit/pull/100) [`d327597`](https://github.com/mmd-toolkit/mmd-toolkit/commit/d327597deb31d73b60dd60e90cf7ea997dcf6a8c) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix an `agentflow-beta` heading that holds a directive and ends with a `;` that
   the line rule ignores and whitespace, which was printed in one form and, when
   formatted again, in another: `flow F%% style:#x %%{init: {}}%%;` followed by two
@@ -2076,6 +2081,10 @@
   frontmatter and ends after it: an `erDiagram` with `title: <a` in its
   frontmatter and the body `"b="c">d"` now keeps that body on one line instead of
   splitting it into three lines that mermaid.js rejects.
+
+  > **NOTE:**\
+  > Overturned in the next release: the text is formatted where no `=` stands
+  > from the `<` of the tag on.
 
 - [#84](https://github.com/mmd-toolkit/mmd-toolkit/pull/84) [`d795bf6`](https://github.com/mmd-toolkit/mmd-toolkit/commit/d795bf650d56953f3e745a4a10e7c49337263061) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep one whitespace character after the `:` of a `gantt` task without data also
   where the task follows a description on its line: `accDescr {style:#x} A;:` and
@@ -2652,6 +2661,11 @@
   > Overturned in 0.9.0: `direction`, its value, `subgraph`, and
   > `end` of an `erDiagram` keep their case, as in `SUBGRAPH S`, and so does
   > the direction of a `timeline` header, as in `timeline td`.
+
+  > **NOTE:**\
+  > Overturned in the next release: the header of a flowchart is
+  > printed with its direction, as in `flowchart TD`, where that does not
+  > change what is drawn.
 
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the `:` and the text of a one-line `note` in `stateDiagram` with one space
   before the `:` and one after it where mermaid.js drops them:
