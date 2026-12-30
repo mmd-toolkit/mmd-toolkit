@@ -56,6 +56,7 @@ import {
   findTokenEndingBefore,
   findTokensBetween,
   findTriviaBetween,
+  findClosedDirectiveRangeStartingAt,
 } from "./source.ts"
 
 const {
@@ -755,12 +756,18 @@ function layoutCall(
       closingGap,
       breaksArguments ? softline : "",
       "closing",
-      // Comments only: a directive that is not closed would take the break.
+      // A directive that is not closed takes the text after it, so it would take
+      // the added break.
       findTriviaBetween(
         source,
         arguments_.at(-1)!.range[1],
         closing.range[0],
-      ).every((item) => item.type === "Comment"),
+      ).every(
+        (item) =>
+          item.type === "Comment" ||
+          findClosedDirectiveRangeStartingAt(source, item.range[0]) !==
+            undefined,
+      ),
     ),
     ")",
   ]
@@ -819,9 +826,10 @@ function printCallGap(
           : " "
         : ""
       : triviaBreak(previous, gap.leading === null && gap.blankAfter)
-  // A comment on a line of its own leaves the closing parenthesis on the next
-  // line, at the level of the call (docs/railroad.md, Comments).
-  if (breaksAfter && gap.leading !== null && gap.lines.length === 0)
+  // Comments and directives on the lines before it leave the closing
+  // parenthesis on the next line, at the level of the call (docs/railroad.md,
+  // Comments).
+  if (breaksAfter && gap.leading !== null)
     return [indent(trivia), triviaBreak(previous)]
   return placement === "closing" ? [indent(trivia), after] : [trivia, after]
 }

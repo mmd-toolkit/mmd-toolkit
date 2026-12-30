@@ -1800,8 +1800,8 @@ comment stays where it was written, with a space on each side, so that neither
 the name nor the parenthesis runs into its delimiters, as they do in
 `terminal/* call */(`. Comments before an argument use that argument's ordinary
 separator before them and one space after them. Comments before a comma or
-closer use one space before them and none after them; the closing parenthesis
-stands on its own line.
+closer use one space before them and none after them; the closing parenthesis of
+a call printed over several lines stands on its own line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Apply the same outside spacing
@@ -1816,10 +1816,15 @@ line stands at the level of the statements around it in
 
 [fixture: railroad/comments/ir-call-inline-spacing]
 
-[fixture: railroad/comments/ir-block-comments-after-gap-breaks]
+[fixture: railroad/comments/ir-block-comments-after-gap-breaks] [fixture:
+railroad/comments/ir-two-comment-lines-before-closing] [fixture:
+railroad/comments/ir-percent-line-and-comment-before-closing] [fixture:
+railroad/comments/ir-closed-directive-and-comment-before-closing] [fixture:
+railroad/comments/ir-hidden-directive-before-closing]
 
-A directive that is not closed takes the text after it, a line break too, so no
-line break is added between it and the `)`.
+A directive that is not closed takes the text after it, a line break too. Where
+one stands on a line below the last argument, no line break is added between it
+and the `)`, so the two share a line.
 
 [fixture: railroad/comments/ir-unclosed-directive-before-the-closing-kept]
 

@@ -15531,14 +15531,13 @@ usecase/labels/backslash-quotes-one-form] [fixture:
 wardley/names-and-quotes/backslash-quotes-one-form]
 
 A string whose text holds a `'`, a `"`, a line break, U+2028, U+2029, a
-backquote, `&`, `#`, or `<` stays as written: it would need an escape between
-`"`, or it holds a character that mermaid.js reads in a second way (an entity
-such as `#35;`, HTML, a Markdown string). The names of a Wardley map stay
-between `'` in fewer cases, which
-[Names and quotes](./wardley.md#names-and-quotes) gives. The label of a Wardley
-flow (`+'moving'>`) stays between `'`. Every version that counts rejects
-`+"moving">`, the form that [rule 3](./printed-form.md#3-a-spelling) would print
-(see
+backquote, `#`, or `<` stays as written: it would need an escape between `"`, or
+it holds a character that mermaid.js reads in a second way (an entity such as
+`#35;`, HTML, a Markdown string). The names of a Wardley map stay between `'` in
+fewer cases, which [Names and quotes](./wardley.md#names-and-quotes) gives. The
+label of a Wardley flow (`+'moving'>`) stays between `'`. Every version that
+counts rejects `+"moving">`, the form that
+[rule 3](./printed-form.md#3-a-spelling) would print (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: cynefin/strings/single-quote-sensitive-kept] [fixture:

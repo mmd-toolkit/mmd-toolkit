@@ -1900,7 +1900,7 @@ Prettier はそのコメントを括弧の中へ移すので、この隙間の�
 引数前のコメントは、その引数の通常の区切りの後に置き、
 引数まで空白1つを置きます。
 コンマや閉じ括弧の前のコメントは、前に空白 1 つ、後ろに空白なしで置きます。
-閉じ括弧は独立した行に置きます。
+複数行で印字する呼出しの閉じ括弧は、独立した行に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -1916,9 +1916,14 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [fixture: railroad/comments/ir-call-inline-spacing]
 
 [fixture: railroad/comments/ir-block-comments-after-gap-breaks]
+[fixture: railroad/comments/ir-two-comment-lines-before-closing]
+[fixture: railroad/comments/ir-percent-line-and-comment-before-closing]
+[fixture: railroad/comments/ir-closed-directive-and-comment-before-closing]
+[fixture: railroad/comments/ir-hidden-directive-before-closing]
 
-閉じていないディレクティブは後ろのテキストを改行も含めて取り込むので、
-`)` との間に改行を足しません。
+閉じていないディレクティブは後ろのテキストを改行も含めて取り込みます。
+それが最後の引数より下の行にあるときは、`)` との間に改行を足さないので、
+2 つは同じ行に並びます。
 
 [fixture: railroad/comments/ir-unclosed-directive-before-the-closing-kept]
 
