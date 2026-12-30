@@ -134,6 +134,7 @@ Prettier は、閉じる `}` の前のコメントも、行に単独で印字し
 [閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
 を参照してください。
 
+[fixture: member-bodies/compat-unclosed-directive-joins-body-line]
 [fixture: member-bodies/directive-before-closing-brace-own-line]
 [fixture: member-bodies/comment-and-directives-before-closing-brace]
 [fixture: member-bodies/directive-only-before-closing-brace]
@@ -3133,6 +3134,7 @@ mermaid.js が行の最後の `direction` を取るからです。
 [閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
 を参照してください。
 
+[fixture: multi-line-statements/unclosed-directive-line-break-kept]
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 
 行をつないでも、値の中の空白は変えません。

@@ -21141,7 +21141,7 @@ class 図と state 図を除き、後の行がこうして続き、ブロック�
 
 class 図と state 図では、このような行もほかの行と同じように印字します。
 図は変わらず、形はそれぞれの文の決まりが与えるためです。
-`A   -->   B %%{wrap foo`、改行、`C   -->   D` は、`A --> B`、
+state 図の `A   -->   B %%{wrap foo`、改行、`C   -->   D` は、`A --> B`、
 単独の行の `%%{wrap foo`、`C --> D` になります。
 ディレクティブが取るものは書かれたまま印字するので、
 その後の文は書かれた字下げを保ちます。
@@ -21153,6 +21153,15 @@ class 図と state 図では、このような行もほかの行と同じよう�
 [fixture: class/directives/compat-unclosed-directive-joins-next-line]
 [fixture: state/composite-states/compat-unclosed-directive-joins-body-line]
 [fixture: class/member-bodies/compat-unclosed-directive-joins-body-line]
+
+このような行の名前の引用符は、ほかの行と同じように決めます。
+閉じたディレクティブと、その後の閉じていないディレクティブの間に書いた空白は、
+[互いに接するディレクティブ](#互いに接するディレクティブ)の間と同じく、
+空白 1 つになります。
+
+[fixture: class/member-bodies/compat-unclosed-directive-after-quoted-name]
+[fixture: state/statements-one-per-line/compat-closed-and-unclosed-directive-own-line-spaced]
+[fixture: state/statements-one-per-line/compat-closed-and-unclosed-directive-line-end-spaced]
 
 同じ行の空白も、ディレクティブと一緒に取られ、語の引数を終わらせます。
 `%%{x: w B` の引数は `w` で、`B` は図に残ります。

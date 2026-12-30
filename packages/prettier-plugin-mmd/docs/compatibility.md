@@ -21126,8 +21126,8 @@ U+2029, and `;participant D` is one line for the line rule, and moving
 [corpus fixture: sequence/ignored-semicolon-after-directive-435fa018]
 
 A class and a state diagram print such a line as any other line: the drawing
-does not change, and the rules of each statement give the form.
-`A   -->   B %%{wrap foo`, a line break, and `C   -->   D` are printed
+does not change, and the rules of each statement give the form. In a state
+diagram, `A   -->   B %%{wrap foo`, a line break, and `C   -->   D` are printed
 `A --> B`, then `%%{wrap foo` on a line of its own, then `C --> D`. What the
 directive takes is printed as written, so the statement after it keeps its
 written indentation: `state S {%%{wrap foo`, an empty line, and `A  -->  B`
@@ -21139,6 +21139,17 @@ state/statements-one-per-line/compat-unclosed-directive-joins-next-line]
 [fixture: class/directives/compat-unclosed-directive-joins-next-line] [fixture:
 state/composite-states/compat-unclosed-directive-joins-body-line] [fixture:
 class/member-bodies/compat-unclosed-directive-joins-body-line]
+
+The quotes of a name on such a line are decided as on any line. The whitespace
+written between a closed directive and the one that is not closed after it is
+printed as one space, as between
+[two directives that touch each other](#directives-that-touch-each-other).
+
+[fixture: class/member-bodies/compat-unclosed-directive-after-quoted-name]
+[fixture:
+state/statements-one-per-line/compat-closed-and-unclosed-directive-own-line-spaced]
+[fixture:
+state/statements-one-per-line/compat-closed-and-unclosed-directive-line-end-spaced]
 
 The whitespace on the line of the directive is taken with it as well, and it is
 what ends a word argument: `%%{x: w B` has the argument `w` and leaves `B` to

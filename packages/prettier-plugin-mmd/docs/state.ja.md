@@ -3380,6 +3380,7 @@ mermaid.js が行を読む前にディレクティブを取り除くので、数
 [閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
 を参照してください。
 
+[fixture: multi-line-statements/unclosed-directive-line-break-kept]
 [fixture: multi-line-statements/accdescr-text-runs-collapsed]
 [fixture: multi-line-statements/acctitle-text-runs-kept]
 [fixture: multi-line-statements/description-text-runs-kept]

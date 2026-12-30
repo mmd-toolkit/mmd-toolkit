@@ -3310,6 +3310,14 @@ export function printAbsentItems(
       spaced = true
       moved = !isWhitespace(source.text.charAt(item.range[0] - 1))
     }
+    // The whitespace written between a closed directive and one that is not
+    // closed is one space.
+    else if (
+      item.isUnclosed &&
+      followsClosed &&
+      isWhitespace(source.text.charAt(item.range[0] - 1))
+    )
+      doc.push(" ")
     // Directives that no whitespace parts in the printed text. Where mermaid.js
     // reads exactly one whitespace character, they stay touching.
     // Before the colon of a timeline, mermaid.js draws the period or the event
