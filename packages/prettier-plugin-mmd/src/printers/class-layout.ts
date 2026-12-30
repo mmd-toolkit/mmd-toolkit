@@ -64,6 +64,7 @@ import {
   findTriviaBetween,
   isStructural,
   isWordCharacter,
+  skipBlanks,
   skipRemoved,
   textRead,
 } from "./source.ts"
@@ -638,32 +639,30 @@ function findMemberStretches(source: Source, statement: Node): Atom[] {
  * part of the name, as it reads a space, while the others trim it, so neither
  * dropping the tab nor printing a space draws the same, and the stretch is
  * printed with the tab. Every version that counts ignores the tab after the
- * mark of a method, so the stretch is the mark alone. A gap that starts with a
- * space is read as a space by all of them, and the general rule prints it. A
- * diagram whose settings set `flowchart.htmlLabels` to false can make a version
- * draw the whole gap after the mark of an attribute, which is then printed as
- * written
- * (docs/class.md, Member lines; docs/compatibility.md, Forms kept for versions
- * of mermaid.js that count).
+ * mark of a method, so the stretch is the mark alone, unless the method has no
+ * name: without the tab mermaid.js reads the mark as its name. A gap that
+ * starts with a space is read as a space by all of them, and the general rule
+ * prints it. A diagram whose settings set `flowchart.htmlLabels` to false can
+ * make a version draw the whole gap after the mark of an attribute, which is
+ * then printed as written (docs/class.md, Member lines; docs/compatibility.md,
+ * Forms kept for versions of mermaid.js that count).
  */
 function findTabAfterVisibility(
   source: Source,
   member: ClassMethod | ClassAttribute,
-  values: readonly Node[],
 ): Atom | undefined {
-  const first = values.find((value) => value.range[0] >= member.range[0])
-  if (first === undefined) return undefined
-  const mark = source.text[member.range[0]]
+  const [start, memberEnd] = member.range
+  const mark = source.text[start]
   if (mark !== "+" && mark !== "-" && mark !== "#" && mark !== "~")
     return undefined
-  const gap = source.text.slice(member.range[0] + 1, first.range[0])
+  const end = member.name?.range[0] ?? skipBlanks(source, start + 1, memberEnd)
+  const gap = source.text.slice(start + 1, end)
   if (!gap.startsWith("\t")) return undefined
-  const keptGap = settingsDisableHtmlLabels(source) ? gap : "\t"
-  return {
-    start: member.range[0],
-    end: first.range[0],
-    doc: member.type === "ClassMethod" ? mark : `${mark}${keptGap}`,
-  }
+  let keptGap = "\t"
+  if (member.type === "ClassMethod") {
+    if (member.name !== null) keptGap = ""
+  } else if (settingsDisableHtmlLabels(source)) keptGap = gap
+  return { start, end, doc: `${mark}${keptGap}` }
 }
 
 /**
@@ -690,7 +689,7 @@ export function printClassMember(
   )
     return undefined
   const values = collectValueNodes(member, classValueNodeTypes)
-  const markGap = findTabAfterVisibility(source, member, values)
+  const markGap = findTabAfterVisibility(source, member)
   const atoms = collectAtoms(
     source,
     start,

@@ -1631,6 +1631,10 @@ printed `+m()`, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 prints a mark that modifies the one thing beside it touching that thing, also in
 a diagram whose settings set `flowchart.htmlLabels` to false (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A method without a name keeps one tab there, as in `+\t(a)`: mermaid.js reads
+`+(a)` as a method with the name `+`, and some of the versions that count draw
+it differently (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A gap that starts with a space is read as a space by all of them, and is printed
 as one space whatever follows it: `+ \tint x` is printed `+ int x`, and the
 figure was the same (see
@@ -1656,6 +1660,7 @@ and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: member-lines/visibility-tab-kept] [fixture:
+member-lines/visibility-tab-method-without-a-name-kept] [fixture:
 member-lines/html-labels-mark-run-attribute-kept] [fixture:
 member-lines/html-labels-mixed-mark-gap-kept] [fixture:
 member-lines/html-labels-comment-mark-gap-collapsed] [fixture:
