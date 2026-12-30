@@ -2077,6 +2077,10 @@
   frontmatter and the body `"b="c">d"` now keeps that body on one line instead of
   splitting it into three lines that mermaid.js rejects.
 
+  > **NOTE:**\
+  > Overturned in the next release: the text is formatted where no `=` stands
+  > from the `<` of the tag on.
+
 - [#84](https://github.com/mmd-toolkit/mmd-toolkit/pull/84) [`d795bf6`](https://github.com/mmd-toolkit/mmd-toolkit/commit/d795bf650d56953f3e745a4a10e7c49337263061) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep one whitespace character after the `:` of a `gantt` task without data also
   where the task follows a description on its line: `accDescr {style:#x} A;:` and
   two spaces lost both, and mermaid.js rejected the output; one of them now stays.

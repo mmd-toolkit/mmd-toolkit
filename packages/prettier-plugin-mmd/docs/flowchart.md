@@ -6542,7 +6542,8 @@ Nothing moves in the following three, which are printed as written:
 - a diagram over the
   [default size limit](./eventmodeling.md#default-size-branches)
 - what follows a
-  [frontmatter that opens an HTML tag](./compatibility.md#html-tags-that-start-in-the-frontmatter)
+  [frontmatter that opens an HTML tag](./compatibility.md#html-tags-that-start-in-the-frontmatter),
+  where a `=` stands from that tag on
 
 The body that a treemap or a treeView keeps as written is not among them.
 mermaid.js takes such a directive out whole before it reads the body, so moving

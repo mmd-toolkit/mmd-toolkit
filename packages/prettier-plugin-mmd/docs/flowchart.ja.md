@@ -6748,7 +6748,8 @@ U+2028 か U+2029 が閉じの `}%%` の直前以外にあるときも桁を保�
 [test: moves a line of a directive with the U+2029 before its closer]
 
 次の 3 つは書かれたまま印字するので、そこでは何も動きません。
-3 つ目は、その後のテキストです。
+3 つ目は、そのタグ以降のどこかに `=` があるときの、
+フロントマターの後のテキストです。
 
 - [隠れた形のあるヘッダーより前の行](./compatibility.ja.md#隠れた形のあるヘッダーより前の行)
 - [既定のサイズ上限](./eventmodeling.ja.md#default-size-branches)を超える図
