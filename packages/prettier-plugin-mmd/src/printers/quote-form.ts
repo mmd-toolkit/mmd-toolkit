@@ -2174,6 +2174,19 @@ function keptLinesOfSource(source: Source): KeptLines | null {
   return kept
 }
 
+/** The text written at `start` without the `;` that the line rule ignores. */
+function withoutIgnoredSemicolons(
+  source: Source,
+  start: number,
+  written: string,
+): string {
+  let result = ""
+  for (let index = 0; index < written.length; index++) {
+    if (!source.ignoredSemicolons.has(start + index)) result += written[index]
+  }
+  return result
+}
+
 /**
  * Whether the line of an offset is one that the printer writes as it is, or
  * keeps whole, because of a `;` or a number that the lexer reads with what
@@ -2193,7 +2206,8 @@ function isKept(source: Source, offset: number): boolean {
   return (
     (kept === null
       ? holdsSemicolonOrPercents(source, findUnkeptPrintedLine(source, offset))
-      : (kept.joined.has(line) &&
+      : (source.root.diagramType !== "usecase" &&
+          kept.joined.has(line) &&
           !(
             kept.ownIndentation?.has(line) !== true &&
             keptForDirectiveSemicolons(source, line, offset)
@@ -2797,9 +2811,13 @@ function respell(
         stringEnd = start + closing + 1
       }
     }
-  } else if (typeof content === "string" && written !== content) {
+  } else if (
+    typeof content === "string" &&
+    withoutIgnoredSemicolons(source, writtenStart, written) !== content
+  ) {
     // A directive or a comment region inside the text is no part of its
-    // value.
+    // value. A `;` that the line rule ignores is none either, and stays
+    // ignored between quotes.
     return
   }
   // The printer writes the runs of spaces and tabs of some texts as one space,

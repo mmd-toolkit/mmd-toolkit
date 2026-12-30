@@ -453,11 +453,16 @@ text in YAML. So the colon of a property is the colon of a key (step 2 of
 A name or a label that touches a unit in the source is printed in the same way,
 since the printer sets a space or a delimiter between them: `A--important-->B`
 is printed `A -- "important" --> B`, and `actor A@{icon:1}` is printed
-`actor A@{ icon: "1" }`. A name or a label on a line that the printer writes as
-it is, such as one with a `;`, keeps its form.
+`actor A@{ icon: "1" }`. A `;` never separates statements here, so a name or a
+label on a line that holds one is printed in the same way:
+`"Other" -- a;b --> "Third"` is printed `Other -- "a;b" --> Third`, and
+`A(style:#x;y)` is printed `A("style:#x;y")`, where the line rule ignores the
+`;` with the quotes as without them. A name or a label on a line that the
+printer writes as it is, such as one that a directive that is not closed joins,
+keeps its form.
 
 [fixture: quotes/touching-units] [fixture:
-quotes/texts-on-a-kept-line-as-written]
+quotes/texts-on-a-line-that-holds-a-semicolon]
 
 Input
 ([quotes/names-without-quotes-input.mmd](../tests/fixtures/usecase/quotes/names-without-quotes-input.mmd)):

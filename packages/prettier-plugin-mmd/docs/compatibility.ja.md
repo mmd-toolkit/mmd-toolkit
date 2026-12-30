@@ -18301,7 +18301,7 @@ use case の角括弧内のラベルは、ASCII の英字、数字、`_` から�
 [fixture: usecase/quotes/labels-as-written]
 [fixture: usecase/quotes/square-bracket-labels]
 [fixture: usecase/quotes/metadata] [fixture: usecase/quotes/touching-units]
-[fixture: usecase/quotes/texts-on-a-kept-line-as-written]
+[fixture: usecase/quotes/texts-on-a-line-that-holds-a-semicolon]
 
 architecture 図では、引用符で囲んだラベルが、角括弧、引用符、バックスラッシュ、
 改行を含まず、両端に空白がなければ、引用符なしで印字します。
@@ -18620,6 +18620,8 @@ mermaid.js の行の規則がそのような行を読むためです。
 `quadrant-1 "A";` は `quadrant-1 A` と印字します。
 行の規則が残す `;` がある行など、印字が書かれたまま残す行の文字列は、
 引用符を残します。
+use case 図では `;` が文を区切ることはないので、`;` があるだけの行は、
+この形で残す行ではありません。
 
 [fixture: requirement/comments/after-string-name]
 [fixture: requirement/comments/after-keyword-and-string-values]
