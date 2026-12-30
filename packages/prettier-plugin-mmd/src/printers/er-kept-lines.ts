@@ -652,7 +652,7 @@ export function findErSemicolonLines(source: Source): ReadonlySet<number> {
  * column (see `findAccessibilityLines`). A line that a `;` decides the end of
  * is printed as written (see `findLinesEndedBySemicolon`), and so is a line
  * that a line break would make other statements of (see
- * `findLinesReadByTheirPlace`).
+ * `findLinesReadByTheirPlace` and `findNumberNameLines`).
  */
 export function findErKeptLines(source: Source): KeptLines {
   const cached = keptLinesBySource.get(source)
@@ -1105,10 +1105,10 @@ function findNumberNameLines(source: Source): readonly number[] {
 
 /**
  * The lines of `findNumberNameLines` that nothing else keeps: neither a `;`,
- * nor another reason of `findErVerbatimLines`, nor a directive that is not
- * closed and joins the next line to them. A block that closes on such a line is
- * printed as a block, since the statements of the line stay together on it as
- * on any line (docs/er.md, Attribute blocks).
+ * nor another reason of `findErVerbatimLines`, nor a comment region or a
+ * directive that is not closed and joins the next line to them. A block that
+ * closes on such a line is printed as a block, since the statements of the line
+ * stay together on it as on any line (docs/er.md, Attribute blocks).
  */
 function findLinesKeptForNumberNamesAlone(source: Source): ReadonlySet<number> {
   const { body } = diagramOf(source)

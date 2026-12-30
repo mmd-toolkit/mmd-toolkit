@@ -998,12 +998,13 @@ that a statement follows right after, such as the `2.5` of `2.5x`, the `12` of
 kept entity keeps its whitespace as written where no attribute block and no
 subgraph closes on it, and the cardinalities and the line of a relationship on
 it are printed as symbols (see [Relationship spacing](#relationship-spacing)). A
-block or a subgraph that closes on it is printed as any other, with the
-statements of that line together on it and a run of whitespace between them as
-one space, so `}   1b   C` is printed `} 1b C` (see
-[Attribute blocks](#attribute-blocks)). Where the line holds a `;`, the subgraph
-keeps its whitespace too, from its header to its `end`, without the indentation
-of a level for its lines.
+block or a subgraph that closes on a line that only such entities keep is
+printed as any other, with the statements of that line together on it and a run
+of whitespace between them as one space, so `}   1b   C` is printed `} 1b C`
+(see [Attribute blocks](#attribute-blocks)). Where something else keeps the line
+too, such as a `;` or a directive that is not closed, the block or the subgraph
+stays as written with it, the subgraph from its header to its `end`, without the
+indentation of a level for its lines.
 
 [fixture: statements-one-per-line/number-name-then-name-kept] [fixture:
 statements-one-per-line/number-name-one-digit-kept] [fixture:
@@ -1013,6 +1014,7 @@ statements-one-per-line/number-name-other-digit-then-relationship-kept]
 statements-one-per-line/number-name-before-non-ascii] [fixture:
 statements-one-per-line/number-name-in-subgraph-kept] [fixture:
 statements-one-per-line/number-name-before-end-kept] [fixture:
+statements-one-per-line/number-name-closing-subgraph-spaces-collapsed] [fixture:
 statements-one-per-line/number-name-before-directive-kept] [fixture:
 statements-one-per-line/number-name-then-name-split] [fixture:
 statements-one-per-line/number-name-one-before-non-ascii-split] [corpus fixture:

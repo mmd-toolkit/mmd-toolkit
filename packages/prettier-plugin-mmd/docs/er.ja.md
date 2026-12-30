@@ -929,11 +929,13 @@ mermaid.js は、テキストを読む前にディレクティブを取り除く
 空白を書かれたままにします。
 その行の関係のカーディナリティと線は記号で印字します。
 記号は[関係の空白](#関係の空白)にあります。
-その行で閉じるブロックと subgraph は、ほかと同じに印字します。
+そのような実体だけのために残る行で閉じるブロックと subgraph は、
+ほかと同じに印字します。
 その行の文はまとめたまま置き、文の間の空白の連なりは空白 1 つにします。
 `}   1b   C` は `} 1b C` です（[属性ブロック](#属性ブロック)を参照）。
-その行に `;` があるときは、subgraph も、ヘッダーから `end` まで、
-行ごとの 1 段の字下げなしで、同じように空白を書かれたままにします。
+`;` や閉じていないディレクティブなど、ほかにもその行を残すものがあるときは、
+ブロックも subgraph もその行と一緒に書かれたまま残します。
+subgraph は、ヘッダーから `end` まで、行ごとの 1 段の字下げもしません。
 
 [fixture: statements-one-per-line/number-name-then-name-kept]
 [fixture: statements-one-per-line/number-name-one-digit-kept]
@@ -943,6 +945,7 @@ mermaid.js は、テキストを読む前にディレクティブを取り除く
 [fixture: statements-one-per-line/number-name-before-non-ascii]
 [fixture: statements-one-per-line/number-name-in-subgraph-kept]
 [fixture: statements-one-per-line/number-name-before-end-kept]
+[fixture: statements-one-per-line/number-name-closing-subgraph-spaces-collapsed]
 [fixture: statements-one-per-line/number-name-before-directive-kept]
 [fixture: statements-one-per-line/number-name-then-name-split]
 [fixture: statements-one-per-line/number-name-one-before-non-ascii-split]
