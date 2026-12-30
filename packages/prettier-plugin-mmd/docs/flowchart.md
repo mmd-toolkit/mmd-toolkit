@@ -298,6 +298,10 @@ after it be dropped, as [Semicolons](#semicolons) says. This is about a `;`
 outside closed directives; for one inside them, see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
+[fixture:
+statements-one-per-line/statements-before-a-subgraph-with-a-name-over-lines-split]
+[fixture:
+statements-one-per-line/empty-description-before-a-dropped-semicolon-in-a-subgraph-split]
 [fixture: statements-one-per-line/kept-semicolon-runs-collapsed] [fixture:
 statements-one-per-line/compat-semicolon-in-label-without-style-kept] [fixture:
 statements-one-per-line/inner-semicolon-kept] [fixture:

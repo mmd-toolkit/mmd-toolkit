@@ -57,6 +57,8 @@ import {
   findDirectionTextBreaks,
   findBlockRunsBeforeSemicolon,
   findLinesAfterEmptyStyle,
+  findDirectionTextLines,
+  findStyleLinesWithLineSeparators,
   findLinesWithIgnoredSemicolonsInValues,
   holdsStatements as holdsGraphStatements,
   findSeparatorsAfterWords,
@@ -728,9 +730,10 @@ function statementsByLineOf(source: Source): StatementsByLine {
 /**
  * The lines of a flowchart or an agentflow diagram that its statements can keep
  * together for another reason than a `;` of their own: a `;` after a word that
- * reads the line break, an ignored `;` in a value, or empty description blocks
+ * reads the line break, an ignored `;` in a value, empty description blocks
  * after an empty style, before a `;`, or on a subgraph header that they cannot
- * leave. The kept lines
+ * leave, or a line that is printed as written for a direction text or for what
+ * ends a style or stands on its line. The kept lines
  * of the diagram type decide which of them they join; they read the printed
  * lines, which the split decides, so this reads the source alone and takes
  * every such line. A line that it takes and they do not join is printed as any
@@ -754,16 +757,17 @@ function findGraphLinesKeptByStatements(source: Source): readonly number[] {
     ...findLinesWithIgnoredSemicolonsInValues(source),
     ...findLinesAfterEmptyStyle(source, body.body),
     ...separators.map(({ range }) => lineStartOf(source, range[0])),
+    // Printed as written.
+    ...findDirectionTextLines(source, body.body),
+    ...findStyleLinesWithLineSeparators(source, body.body),
+    ...findLinesWithUnusualStyleEnd(source),
   ]
   for (const container of findNodes(body, holdsGraphStatements)) {
     for (const { blocks, semicolon } of findBlockRunsBeforeSemicolon(
       source,
       container.body,
     )) {
-      // A `;` that ends its line is dropped, so it holds no block; one before a
-      // directive or a comment can stay.
-      const end = lineEndOf(source, semicolon)
-      if (source.text.slice(semicolon + 1, end).trim() === "") continue
+      if (!staysOnSplitLine(source, semicolon)) continue
       for (const block of blocks)
         lines.push(lineStartOf(source, block.range[0]))
       lines.push(lineStartOf(source, semicolon))
@@ -772,14 +776,34 @@ function findGraphLinesKeptByStatements(source: Source): readonly number[] {
     const blocks = findBlockRun(source, container)
     if (blocks.length === 0 || canMoveHeaderBlocks(source, container, blocks))
       continue
+    // From the line of the first block, as the kept lines join them: the lines
+    // of a multiline name or title before it can be split.
     for (
-      let line = lineStartOf(source, container.range[0]);
+      let line = lineStartOf(source, blocks[0].range[0]);
       line < blocks.at(-1)!.range[1];
       line = lineEndOf(source, line) + 1
     )
       lines.push(line)
   }
   return lines
+}
+
+/**
+ * Whether the `;` at `offset` can be printed where its line is split: where a
+ * comment, a directive, or a `;` that the line rule ignores follows it before
+ * the next statement. Another one is dropped, so it holds no block on the
+ * line before it.
+ */
+function staysOnSplitLine(source: Source, offset: number): boolean {
+  const end = lineEndOf(source, offset)
+  let at = offset + 1
+  while (
+    at < end &&
+    (isWhitespace(source.text[at]) ||
+      (source.text[at] === ";" && !source.ignoredSemicolons.has(at)))
+  )
+    at++
+  return source.text.startsWith("%%", at) || source.ignoredSemicolons.has(at)
 }
 
 /**

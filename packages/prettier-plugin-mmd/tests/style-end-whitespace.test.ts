@@ -30,6 +30,11 @@ type Case = readonly [title: string, input: string, kept: string]
 /** The statements that keep a no-break space, U+3000, a vertical tab, and a byte order mark, and print the line as written. */
 const printsLineAsWritten: readonly Case[] = [
   [
+    "a classDef on a flowchart line with a `;` and a block with a directive",
+    'flowchart TD\nA[";"]; accDescr %%{x}%% {d} classDef c fill:red@\n',
+    'flowchart TD\n  A[";"]; accDescr %%{x}%% {d} classDef c fill:red@\n',
+  ],
+  [
     "the style of a class diagram",
     "classDiagram\nclass A\nstyle A fill:red@\n",
     "classDiagram\n  class A\n  style A fill:red@\n",

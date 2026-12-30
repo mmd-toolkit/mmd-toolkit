@@ -295,6 +295,8 @@ direction 行はそれより前へは届きません。
 閉じたディレクティブの中の `;` については、
 [`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 
+[fixture: statements-one-per-line/statements-before-a-subgraph-with-a-name-over-lines-split]
+[fixture: statements-one-per-line/empty-description-before-a-dropped-semicolon-in-a-subgraph-split]
 [fixture: statements-one-per-line/kept-semicolon-runs-collapsed]
 [fixture: statements-one-per-line/compat-semicolon-in-label-without-style-kept]
 [fixture: statements-one-per-line/inner-semicolon-kept]
