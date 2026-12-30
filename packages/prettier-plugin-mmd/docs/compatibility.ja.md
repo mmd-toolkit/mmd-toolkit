@@ -16582,11 +16582,14 @@ swimlane 図では `;` が文を区切るので、行を終える `;` は、
 この 6 つの図種では、その `;` を除くと行の規則が本文の `;` を無視するときは、
 `;` を残します。
 `accDescr { style:#x y;z; }` は `accDescr: style:#x y;z;` と印字します。
-また、同じ行でブロックの前に文か図のヘッダーがあるときは、
-波括弧を残します（flowchart の `A; accDescr {style:#x;}` と、
+また、印字する行でブロックの前に文か図のヘッダーが残るときは、
+波括弧を残します（flowchart の `A; accDescr {style:#x;}; B` と、
 `sequenceDiagram accDescr {style:#x;}`）。
 コロンの形ではそこで `;` を除くことになり、
 2 回目の整形が文を別々の行に分けるためです。
+flowchart、agentflow、swimlane 図で、
+`A; accDescr {style:#x;}` のようにブロックの前で行を分けるときは、
+ブロックは単独の行になり、`accDescr: style:#x` と印字します。
 この文と次の文以降の空白は、スペース、タブ、no-break space、U+3000、垂直タブ、
 改ページ、U+FEFF のことで、改行（LF、CR）、U+2028、U+2029 は含みません。
 図種を挙げない所では、この段落と次の 2 段落の例は pie チャートのものです。
@@ -16741,7 +16744,10 @@ U+2029 でも同じです。
 [fixture: xychart/accessibility-statements/block-ignored-semicolon-dropped]
 [fixture: pie/description-blocks/block-multiline-directive-before-ignored-semicolon-converted]
 [fixture: flowchart/accessibility-lines/block-ignored-semicolon-kept-after-another-in-the-text]
-[fixture: flowchart/accessibility-lines/block-ignored-semicolon-after-a-statement-kept]
+[fixture: flowchart/accessibility-lines/block-ignored-semicolon-before-a-statement-kept]
+[fixture: flowchart/accessibility-lines/block-ignored-semicolon-after-a-statement-split]
+[fixture: flowchart/accessibility-lines/swimlane-block-ignored-semicolon-after-a-statement-split]
+[fixture: agentflow/accessibility/block-ignored-semicolon-after-a-statement-split]
 [fixture: sequence/multi-line-values/block-ignored-semicolon-after-end-kept]
 [fixture: sequence/multi-line-values/block-ending-semicolon-on-header-line-kept]
 [fixture: er/accessibility-statements/block-ignored-semicolon-after-a-statement-converted]
@@ -21544,6 +21550,7 @@ Prettier が `if(a){b();}` の `b();` を字下げするのと同じく字下げ
 [fixture: flowchart/indentation/direction-text-kept]
 [fixture: flowchart/indentation/accessibility-title-direction-text-kept]
 [fixture: flowchart/indentation/direction-text-with-directive-kept]
+[fixture: flowchart/statements-one-per-line/direction-text-line-with-a-separating-semicolon-kept]
 
 mermaid.js は字句解析器がテキストを読む前にディレクティブを除くので、
 ディレクティブが分割する

@@ -16429,19 +16429,22 @@ out, as [flowchart](./flowchart.md#semicolons) drops a statement-ending `;`. In
 those six diagram types the `;` stays where without it the line rule would
 ignore a `;` of the text (`accDescr { style:#x y;z; }` is printed
 `accDescr: style:#x y;z;`), and the block keeps its braces where a statement or
-the header of the diagram stands before it on its line
-(`A; accDescr {style:#x;}` in a flowchart, and
+the header of the diagram stays before it on its printed line
+(`A; accDescr {style:#x;}; B` in a flowchart, and
 `sequenceDiagram accDescr {style:#x;}`): the form with the colon would drop the
 `;` there, and a second formatting would then put the statements on lines of
-their own. The whitespace of this sentence and of the next ones is a space, a
-tab, a no-break space, U+3000, a vertical tab, a form feed, or U+FEFF; a line
-feed, a carriage return, U+2028, and U+2029 are none of it. Where no diagram
-type is named, the examples of this paragraph and of the next two are of a pie
-chart. `accDescr { a   b style:#x  ; }` is printed `accDescr: a b style:#x;`,
-and `accDescr: a b style:#x` in a flowchart. What stands after that `;` is
-printed as it is after the text of a line: a directive is one space after the
-`;` where the source has whitespace there, and touches it where it has none, and
-each directive after the first is placed the same way after the one before it:
+their own. Where a flowchart, an agentflow, or a swimlane diagram splits the
+line before the block, as in `A; accDescr {style:#x;}`, the block stands on a
+line of its own and is printed `accDescr: style:#x`. The whitespace of this
+sentence and of the next ones is a space, a tab, a no-break space, U+3000, a
+vertical tab, a form feed, or U+FEFF; a line feed, a carriage return, U+2028,
+and U+2029 are none of it. Where no diagram type is named, the examples of this
+paragraph and of the next two are of a pie chart.
+`accDescr { a   b style:#x  ; }` is printed `accDescr: a b style:#x;`, and
+`accDescr: a b style:#x` in a flowchart. What stands after that `;` is printed
+as it is after the text of a line: a directive is one space after the `;` where
+the source has whitespace there, and touches it where it has none, and each
+directive after the first is placed the same way after the one before it:
 `accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` is printed
 `accDescr: a b style:#x; %%{x}%% %%{y}%%`, `accDescr { a style:#x ;%%{x}%% }` is
 printed `accDescr: a style:#x;%%{x}%%`, and `accDescr {a style:#x  ;}` is
@@ -16603,7 +16606,13 @@ pie/description-blocks/block-multiline-directive-before-ignored-semicolon-conver
 [fixture:
 flowchart/accessibility-lines/block-ignored-semicolon-kept-after-another-in-the-text]
 [fixture:
-flowchart/accessibility-lines/block-ignored-semicolon-after-a-statement-kept]
+flowchart/accessibility-lines/block-ignored-semicolon-before-a-statement-kept]
+[fixture:
+flowchart/accessibility-lines/block-ignored-semicolon-after-a-statement-split]
+[fixture:
+flowchart/accessibility-lines/swimlane-block-ignored-semicolon-after-a-statement-split]
+[fixture:
+agentflow/accessibility/block-ignored-semicolon-after-a-statement-split]
 [fixture: sequence/multi-line-values/block-ignored-semicolon-after-end-kept]
 [fixture: sequence/multi-line-values/block-ending-semicolon-on-header-line-kept]
 [fixture:
@@ -21620,7 +21629,8 @@ so its written column stays.
 
 [fixture: flowchart/indentation/direction-text-kept] [fixture:
 flowchart/indentation/accessibility-title-direction-text-kept] [fixture:
-flowchart/indentation/direction-text-with-directive-kept]
+flowchart/indentation/direction-text-with-directive-kept] [fixture:
+flowchart/statements-one-per-line/direction-text-line-with-a-separating-semicolon-kept]
 
 mermaid.js takes the directives away before the lexer reads the text, so a
 `direction` that a directive splits (`accDescr: direc%%{init: {}}%%tion RL`) is

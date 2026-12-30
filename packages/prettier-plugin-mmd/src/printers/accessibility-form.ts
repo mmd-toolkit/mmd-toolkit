@@ -318,15 +318,16 @@ function readBlockText(
 
   // Where a `;` separates statements, the form with the `:` drops one that ends
   // it, and a line that the dropped `;` keeps as one is split at a second
-  // formatting. So a block that stands after a statement on its line keeps its
-  // braces there.
+  // formatting. So a block that stays after a statement on its line keeps its
+  // braces there; one that goes to a line of its own does not.
   const startsItsLine =
     !diagramBodiesWithSeparatingSemicolons.has(source.root.body.type) ||
     findTokensBetween(
       source,
       lineStartOf(source, statement.range[0]),
       statement.range[0],
-    ).every((token) => token.type === "Directive")
+    ).every((token) => token.type === "Directive") ||
+    findEditsOfSplitBefore(source, statement.range[0]) !== undefined
 
   /**
    * Whether a token is a `;` that the line rule ignores in the block read
