@@ -58962,6 +58962,44 @@ describe("the arguments of a click call with a character that no fixture file ho
   })
 })
 
+const c4BlocksBeforeASeparator: readonly (readonly [string, string, string])[] =
+  [
+    [
+      "c4: a U+2028 after a description block that holds an ignored semicolon",
+      'C4Context\naccDescr {a style:#x;}\u2028Person(a, "b")\n',
+      'C4Context\n  accDescr: a style:#x;\n  Person(a, "b")\n',
+    ],
+    [
+      "c4: a U+2029 after a description block that holds an ignored semicolon",
+      'C4Context\naccDescr {a style:#x;}\u2029Person(a, "b")\n',
+      'C4Context\n  accDescr: a style:#x;\n  Person(a, "b")\n',
+    ],
+    [
+      "c4: a U+2028 after a directive after such a block",
+      'C4Context\naccDescr {a style:#x;} %%{init: {}}%%\u2028Person(a, "b")\n',
+      'C4Context\n  accDescr: a style:#x; %%{init: {}}%%\n  Person(a, "b")\n',
+    ],
+    [
+      "c4: a U+2028 after an ignored semicolon after a block",
+      'C4Context\naccDescr {a style:#x};\u2028Person(a, "b")\n',
+      'C4Context\n  accDescr: a style:#x;\n  Person(a, "b")\n',
+    ],
+    [
+      "c4: two U+2028 after such a block",
+      'C4Context\naccDescr {a style:#x;}\u2028\u2028Person(a, "b")\n',
+      'C4Context\n  accDescr: a style:#x;\n  Person(a, "b")\n',
+    ],
+  ]
+
+describe("a C4 description block before a Unicode separator", () => {
+  it.each(c4BlocksBeforeASeparator)(
+    "prints %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})
+
 describe("a U+2028 in a comment on a header line that holds a `;`", () => {
   it.each([
     [

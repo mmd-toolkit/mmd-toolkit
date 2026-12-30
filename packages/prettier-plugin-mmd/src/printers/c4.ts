@@ -46,7 +46,7 @@ import { findCommentEndEdits, findLayoutEnd } from "./layout.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
 import { findTouchingCommentSpaces } from "./kept-comment-space.ts"
 import type { Source } from "./source.ts"
-import { findFirstIndex } from "./source.ts"
+import { findFirstIndex, findTokensBetween, isLineSeparator } from "./source.ts"
 import { readGapElement } from "./gap.ts"
 
 /** Whether the `}` of the boundary stands on the line where `unit` ends. */
@@ -74,7 +74,12 @@ export function breakC4DescriptionLines(
 ): string | undefined {
   const diagram = source.root.body
   const regions = source.joiningRegions
-  if (diagram.type !== "C4Diagram" || regions.length === 0) return undefined
+  if (
+    diagram.type !== "C4Diagram" ||
+    (regions.length === 0 && source.ignoredSemicolons.size === 0)
+  ) {
+    return undefined
+  }
   const indents = options === undefined || indentationOf(options, 1) !== ""
   const breaks: number[] = []
   const rules = blockRules(source, indents)
@@ -110,6 +115,37 @@ export function breakC4DescriptionLines(
       : undefined
   }
 
+  /**
+   * The first U+2028 or U+2029 after `block`, a description block with a text
+   * that shares its line with the statement at `next`, where the line up to it
+   * holds a `;` that the line rule ignores and no comment stands before that
+   * statement. It is printed as a line break, so the block is judged on the
+   * line that it is printed on (docs/compatibility.md, A description block on
+   * one line).
+   */
+  function separatorAfterBlock(
+    block: C4Statement,
+    next: number,
+  ): number | undefined {
+    const [start, end] = block.range
+    const { comments } = source.root
+    const comment =
+      comments[findFirstIndex(comments, ({ range }) => range[0] >= end)]
+    if (comment !== undefined && comment.range[0] < next) return undefined
+    let offset = end
+    while (offset < next) {
+      if (isLineSeparator(source.text[offset])) {
+        const holdsIgnored = findTokensBetween(source, start, offset).some(
+          (token) => source.ignoredSemicolons.has(token.range[0]),
+        )
+        return holdsIgnored ? offset : undefined
+      }
+      // A character inside a directive is text of the directive.
+      offset = readGapElement(source, offset).end
+    }
+    return undefined
+  }
+
   /** Visit the same units and boundary headers that the C4 printer lays out. */
   function visit(parent: C4Diagram | C4BoundaryStatement): void {
     if (parent.type === "C4BoundaryStatement") {
@@ -128,6 +164,10 @@ export function breakC4DescriptionLines(
       if (last?.type !== "C4AccDescrBlockStatement" || last.value === null)
         continue
       const next = units[index + 1]
+      if (next !== undefined) {
+        const separator = separatorAfterBlock(last, next.range[0])
+        if (separator !== undefined) breaks.push(separator)
+      }
       // A closing brace keeps the lines before it as written where it follows
       // the comment at once, or stands on the line of the statement after the
       // comment (docs/c4.md, Comments). Only a gap before another unit or at
