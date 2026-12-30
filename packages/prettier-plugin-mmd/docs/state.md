@@ -1615,10 +1615,10 @@ notes/markdown-unordered-list-kept]
 mermaid.js trims the text of a note over lines, so the spaces and tabs of the
 blank lines before and after the text, and those at the end of its last line,
 draw nothing. Where the body starts after a single-line header, `end note`
-starts its own line, and the note holds no comment, no directive but on its
-header line, and no `;` on that line,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops them: those
-blank lines print as empty lines, and the last line ends at its last character.
+starts its own line, and the note holds no comment and no directive but on its
+header line, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops
+them: those blank lines print as empty lines, and the last line ends at its last
+character.
 
 [fixture: notes/over-lines-text-ends-trimmed] [fixture:
 notes/over-lines-block-text-ends-trimmed] [fixture: notes/prose-trailing-spaces]
@@ -1788,11 +1788,12 @@ paragraph alignment.
 [fixture: notes/prose-closer-comment] [fixture: notes/prose-header-directive]
 
 Notes containing comments or protected joining regions, or a directive after
-their header line, keep their complete bodies as written, and so does a note
-with a `;` on the line of its header. A directive on the header line does not:
-mermaid.js removes it before it reads the note. A body that holds a `;`, also in
-a semicolon-terminated entity, is aligned as any other: `x;y` with any margin is
-printed one level inside the header. The first line of a kept body keeps its
+their header line, keep their complete bodies as written. A directive on the
+header line does not have this effect: mermaid.js removes it before it reads the
+note. Nor does a `;` after the id on that line that does not start the text: it
+is a part of the id, or the line rule ignores it. A body that holds a `;`, also
+in a semicolon-terminated entity, is aligned as any other: `x;y` with any margin
+is printed one level inside the header. The first line of a kept body keeps its
 margin as written.
 
 [fixture: comments/text-in-note-lines-kept] [fixture:
@@ -1800,8 +1801,8 @@ notes/over-lines-directive-on-header-line] [fixture:
 notes/over-lines-directive-on-header-line-end-spaces] [fixture:
 notes/one-line-body-with-semicolon-aligned] [fixture:
 notes/several-line-body-with-semicolon-aligned] [fixture:
-notes/header-line-semicolon-kept] [corpus fixture:
-state/tokens-note-block-ignored-semicolon]
+notes/header-line-semicolon-aligned] [fixture: notes/header-ignored-semicolon]
+[corpus fixture: state/tokens-note-block-ignored-semicolon]
 
 Except for that trimmed first-row margin, keep blank-separated paragraphs, block
 syntax, fenced or multiline code, strikethrough, general HTML, bracketed links,
@@ -1853,6 +1854,9 @@ it where [A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them.
 [fixture: notes/over-lines] [fixture: notes/over-lines-first-line-column-kept]
 [fixture: notes/over-lines-text-ends-trimmed] [fixture:
 notes/over-lines-directive-on-header-line] [fixture:
+notes/header-directive-before-id-spaces-dropped] [fixture:
+notes/header-directive-before-id-comment-body-spaces-dropped] [fixture:
+notes/header-comment-line-before-id-spaces-dropped] [fixture:
 notes/over-lines-end-note-indentation-set] [fixture:
 notes/over-lines-in-composite] [fixture: notes/over-lines-empty-lines-kept]
 
@@ -1872,7 +1876,8 @@ text and stay as written, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts `end note` at
 the level of the note, as Prettier prints the lines inside a block.
 
-[fixture: notes/over-lines-text-on-id-line-kept]
+[fixture: notes/over-lines-text-on-id-line-kept] [fixture:
+notes/header-line-semicolon-after-space-kept]
 
 A `%%` after the id is not a comment: mermaid.js reads it as the start of the
 text. The spaces and tabs at the end of the last row of such a text, and on the

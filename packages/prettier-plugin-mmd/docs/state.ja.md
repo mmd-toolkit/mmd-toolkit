@@ -1783,8 +1783,7 @@ mermaid.js は複数行のノートの本文の両端の空白を除くので、
 本文の前後にある空白だけの行の空白とタブ、本文の最後の行の行末の空白とタブは、
 何も描きません。
 本文が 1 行の見出しの次の行から始まり、`end note` が自分の行にあり、
-ノートにコメントがなく、ディレクティブがヘッダ行にしかなく、
-`;` がヘッダ行にないときは、
+ノートにコメントがなく、ディレクティブがヘッダ行にしかないときは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がそれらを落とします。
 前後の空白だけの行は空の行に印字し、最後の行は最後の文字で終えます。
 
@@ -1974,10 +1973,11 @@ stateDiagram-v2
 [fixture: notes/prose-closer-comment] [fixture: notes/prose-header-directive]
 
 ノートにコメントか保護された結合領域がある場合と、
-ヘッダ行より後にディレクティブがある場合と、ヘッダ行に `;` がある場合は、
-本文全体を原文のまま保ちます。
+ヘッダ行より後にディレクティブがある場合は、本文全体を原文のまま保ちます。
 ヘッダ行のディレクティブは、この限りではありません。
 mermaid.js はノートを読む前にそれを取り除くからです。
+ヘッダ行で id の後にあって本文を始めない `;` も、この限りではありません。
+その `;` は id の一部であるか、行の規則で無視されます。
 `;` を含む本文は、その `;` がセミコロンで終わる文字参照のものでも、
 ほかの本文と同じにそろえます。
 `x;y` は、余白がどうであっても、ヘッダより 1 段深く印字します。
@@ -1988,7 +1988,8 @@ mermaid.js はノートを読む前にそれを取り除くからです。
 [fixture: notes/over-lines-directive-on-header-line-end-spaces]
 [fixture: notes/one-line-body-with-semicolon-aligned]
 [fixture: notes/several-line-body-with-semicolon-aligned]
-[fixture: notes/header-line-semicolon-kept]
+[fixture: notes/header-line-semicolon-aligned]
+[fixture: notes/header-ignored-semicolon]
 [corpus fixture: state/tokens-note-block-ignored-semicolon]
 
 上記の先頭行の余白を除き、空行で分かれた段落、ブロック構文、
@@ -2045,6 +2046,9 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: notes/over-lines] [fixture: notes/over-lines-first-line-column-kept]
 [fixture: notes/over-lines-text-ends-trimmed]
 [fixture: notes/over-lines-directive-on-header-line]
+[fixture: notes/header-directive-before-id-spaces-dropped]
+[fixture: notes/header-directive-before-id-comment-body-spaces-dropped]
+[fixture: notes/header-comment-line-before-id-spaces-dropped]
 [fixture: notes/over-lines-end-note-indentation-set]
 [fixture: notes/over-lines-in-composite]
 [fixture: notes/over-lines-empty-lines-kept]
@@ -2067,6 +2071,7 @@ Mermaid が余白を除くのはその行だけです。
 Prettier がブロックの中の行をそう印字するためです。
 
 [fixture: notes/over-lines-text-on-id-line-kept]
+[fixture: notes/header-line-semicolon-after-space-kept]
 
 id の後の `%%` はコメントではありません。
 mermaid.js はそれを本文の始まりとして読みます。
