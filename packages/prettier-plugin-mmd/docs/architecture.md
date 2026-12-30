@@ -877,6 +877,13 @@ joining it would put that statement into the title, and what it declares (a
 node, a group, a junction, or an edge) would disappear. Keep occurrences and
 content even though the architecture summary does not publish title.
 
+A title, an `accTitle:` line, and an `accDescr:` line end before a comment line
+that follows a U+2028 or a U+2029 on them where the line right after the comment
+lines holds no text (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)):
+the rules of this section print the line that is left, and the comment line
+stands on a line of its own.
+
 The blanks beside the directives and the comment of a title line, and at its
 end, are printed as
 [Blanks beside directives in titles and accessibility lines](./compatibility.md#blanks-beside-directives-in-titles-and-accessibility-lines)

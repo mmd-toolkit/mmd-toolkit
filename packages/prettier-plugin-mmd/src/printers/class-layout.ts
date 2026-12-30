@@ -1018,9 +1018,10 @@ function statementRules(
           opening.range[0],
           spaceAfterName(source, statement.name, opening.range[0]),
         )
-        if (isEmptyMemberBody(source, statement)) {
-          rules.set(closing.range[0], "space")
-        }
+        // A declaration laid out here has no member block: its braces on one
+        // line are empty or hold only directives, which some versions reject
+        // without whitespace between the braces (docs/class.md, Member bodies).
+        rules.set(closing.range[0], "space")
       }
       break
     default:
