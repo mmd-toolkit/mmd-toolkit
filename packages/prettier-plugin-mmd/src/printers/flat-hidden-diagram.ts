@@ -35,6 +35,7 @@ import {
   findDirectiveEndingAt,
   findFirstIndex,
   findTriviaAt,
+  findTokensBetween,
   findTriviaBetween,
   isHiddenForm,
   isSpaceOrTab,
@@ -96,6 +97,12 @@ interface FlatHiddenLayouts<Diagram extends Node, Statement extends Node> {
   readonly splitsHiddenLines?: (item: Statement) => boolean
   /** Keep the complete source gap attached to this unit, including its LF. */
   readonly writtenGapBefore?: (source: Source, statement: Statement) => boolean
+  /**
+   * Whether the layout of the statement breaks it into lines however it is
+   * written, so that only the line breaks that its texts and its comments hold
+   * keep a line.
+   */
+  readonly breaksOwnLines?: (source: Source, statement: Statement) => boolean
   /**
    * Statements that mermaid.js ends without the line feed that a hidden form
    * after them takes.
@@ -494,7 +501,9 @@ export function createFlatHiddenDiagramPrinter<
         // So does a statement that keeps the gap before it as written.
         else if (
           layouts.writtenGapBefore?.(source, item) === true ||
-          spansLines(source, item.range[0], item.range[1])
+          (layouts.breaksOwnLines?.(source, item) === true
+            ? holdsTextOverLines(source, item.range)
+            : staysOverLines(source, item.range, selected))
         )
           keepingLines.push(item.range)
         if (isUnit) {
@@ -981,6 +990,39 @@ function printDoc(printed: Doc): string {
     tabWidth: 2,
     useTabs: false,
   }).formatted
+}
+
+/**
+ * Whether the statement at `range` is written over several lines and printed
+ * over several lines too: the line breaks that its layout does not join, as of
+ * a text or of a data block over lines. A line break in a directive ends no
+ * line.
+ */
+function staysOverLines(
+  source: Source,
+  range: Range,
+  layout: AtomLayout,
+): boolean {
+  return (
+    spansLines(source, ...range) &&
+    textBesideDirectives(
+      printAtoms(source, layout, { statement: "", continuation: "" }).doc,
+    ).includes("\n")
+  )
+}
+
+/** Whether a token or a comment of the statement at `range` holds lines. */
+function holdsTextOverLines(source: Source, range: Range): boolean {
+  return (
+    findTriviaBetween(source, ...range).some(
+      (item) => item.type === "Comment",
+    ) ||
+    findTokensBetween(source, ...range).some(
+      (token) =>
+        token.type !== "Directive" &&
+        source.text.slice(...token.range).includes("\n"),
+    )
+  )
 }
 
 /** The printed text without its directives. */

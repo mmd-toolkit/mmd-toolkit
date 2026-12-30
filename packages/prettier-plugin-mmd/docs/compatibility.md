@@ -19639,8 +19639,11 @@ Such a line keeps its statements together
 - where breaking it would change which `;` the rule ignores, as in
   `complex "style:""#x;"`, where a line break between the two items would leave
   no `#` after the `:`;
-- where a statement on it that holds no other statement is written over several
-  lines;
+- where a statement on it that holds no other statement is printed over several
+  lines, as one whose text holds a line break is. One that is printed on one
+  line is split off wherever it is written, and so is a rule of `railroad-beta`
+  whose calls go to lines of their own (see
+  [Long lines](./railroad.md#long-lines));
 - where a statement on it keeps the gap before it as written, as an
   eventmodeling `accDescr` does (see
   [Common boundaries](./eventmodeling.md#common-boundaries));
@@ -19649,6 +19652,12 @@ Such a line keeps its statements together
 - where it holds a hidden form, or where a `;` decides where it ends, as said
   below.
 
+[fixture:
+railroad/statements-one-per-line/semicolon-line-ebnf-rule-over-lines-split]
+[fixture: railroad/statements-one-per-line/semicolon-line-call-split] [fixture:
+railroad/statements-one-per-line/semicolon-line-call-with-a-text-over-lines-kept]
+[fixture: radar/statements-one-per-line/semicolon-line-curve-over-lines-split]
+[fixture: eventmodeling/semicolons/semicolon-line-frame-over-lines-split]
 [fixture: cynefin/semicolons/review-semicolon-following-pair] [fixture:
 radar/statements-one-per-line/semicolon-line-broken] [fixture:
 cynefin/semicolons/semi-selected-outside-string] [fixture:

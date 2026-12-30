@@ -88,7 +88,6 @@ import type { JoiningRegion, Source } from "./source.ts"
 import {
   findCommentEndingAt,
   findDirectiveEndingAt,
-  findDirectiveRangeAt,
   findDirectiveRunStart,
   isHeldByComment,
   findDirectiveRangeStartingAt,
@@ -2233,6 +2232,8 @@ export function lineEndOf(
   return Math.min(end, separators[separator] ?? end)
 }
 
+const lineFeedsOutsideDirectivesBySource = new WeakMap<Source, number[]>()
+
 /**
  * Whether the text from `start` to `end` lies on several of the lines that
  * mermaid.js reads: a line break inside a directive ends none (see
@@ -2243,15 +2244,21 @@ export function spansLines(
   start: number,
   end: number,
 ): boolean {
-  // Read the range alone: a search for the next line feed reads the rest of
-  // a long line once for each statement on it.
-  for (let offset = start; offset < end; offset++)
-    if (
-      source.text[offset] === "\n" &&
-      findDirectiveRangeAt(source, offset) === undefined
+  // A search from `start` would read the rest of a long line once for each
+  // statement on it, so the line feeds are found once.
+  let lineFeeds = lineFeedsOutsideDirectivesBySource.get(source)
+  if (lineFeeds === undefined) {
+    lineFeeds = []
+    for (
+      let at = indexOutsideDirectives(source, "\n", 0);
+      at < source.text.length;
+      at = indexOutsideDirectives(source, "\n", at + 1)
     )
-      return true
-  return false
+      lineFeeds.push(at)
+    lineFeedsOutsideDirectivesBySource.set(source, lineFeeds)
+  }
+  const first = findFirstIndex(lineFeeds, (at) => at >= start)
+  return first < lineFeeds.length && lineFeeds[first] < end
 }
 
 interface LineBreaks {
