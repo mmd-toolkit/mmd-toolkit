@@ -10399,6 +10399,56 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 
 次のものは、書かれたまま残します。
 
+- mermaid.js が HTML として描くテキストで、
+  HTML タグの属性の値になりうる範囲の空白の並び。
+  そのテキストは、block のラベル、architecture のサービスのアイコンの文字列、
+  `$$…$$` の数式を含むときの sequence 図のメッセージとノートの本文と `as`
+  の後ろの説明です。
+  値はリンクの先やツールチップの文字になることがあります（例:
+  `<a href='/a   b'>`）。
+  このようなテキストでは、
+  `<` と ASCII の英字より後ろにある `=` に続く最初の `"` か `'` の次から、
+  そのテキストの最後の `"` か `'` までの並びを残します。
+  後ろにほかの引用符がなければ、テキストの末尾まで残します。
+  block のラベルとアイコンの文字列を囲む引用符は、テキストに含めません。
+  その `<` と英字の間の `;` と、`=` と引用符の間の `;` は読み飛ばします。
+  mermaid.js の行の決まりが、その `;` を取り除くことがあるためです。
+  その前と後ろの並びは、上のとおりに印字します。
+  `a   b <a href='/c   d'>long   text</a>` は
+  `a b <a href='/c   d'>long text</a>` と印字します。
+
+  [fixture: block/shapes/tag-attribute-runs]
+  [fixture: architecture/label-content/tag-attribute-runs]
+  [fixture: sequence/whitespace-between-tokens/tag-attribute-runs]
+  [fixture: block/shapes/tag-attribute-runs-after-value]
+  [fixture: block/shapes/tag-attribute-runs-unclosed]
+  [fixture: block/shapes/tag-attribute-runs-no-tag] [fixture:
+  block/shapes/tag-attribute-runs-ignored-semicolon]
+
+  整形ツールは、値の組を区別しません。
+  mermaid.js は、HTML が読む前に、タグの中の `="…"` を `='…'` に書き換えます。
+  この書き換えをするのは、
+  [`cleanupText()`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/preprocess.ts#L6-L17)
+  です。
+  そのため、どの引用符が値を閉じるかは、書き換えの後で決まります。
+  `<a href= "p="q"   z">t</a>` のリンクの先は `p='q'   z` です。
+  値を区別しないので、2 つの値の間の並びも残します。
+  残しても図は変わりません。
+  `<a href='/a   b'   title='c   d'>e   f</a>   g` は
+  `<a href='/a   b'   title='c   d'>e f</a> g` と印字します。
+  テキストは、mermaid.js が先に取り除くディレクティブを除いて読みます。
+  この範囲の中では、U+2028 か U+2029 が切るディレクティブの前の並びも残します。
+
+  [fixture: sequence/whitespace-between-tokens/tag-attribute-runs-nested-quotes]
+  [fixture: sequence/whitespace-between-tokens/tag-attribute-runs-straddling-quotes]
+  [fixture: sequence/whitespace-between-tokens/tag-attribute-runs-directive]
+  [test: U+2028 and U+2029 keeps the run before a directive that they cut in an attribute value]
+
+  並びを上のとおりに印字するほかのテキストでは、
+  mermaid.js はタグを文字のまま描くので、値の中の並びも 1 つの空白で印字します。
+
+  [fixture: sequence/whitespace-between-tokens/tag-attribute-runs-without-formula]
+
 - architecture 図の矢印のラベル、Venn 図の `text` 文の引用符つきの id、
   クラス名の `:` の後の注釈の行のうち、
   mermaid.js がテキストを描かないもの（`A : <<inter   face>>` は `<>`
