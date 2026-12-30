@@ -14634,11 +14634,12 @@ colors of other places are texts of another kind and stay as written: the labels
 and the titles (a `<span>` with `style='color:#F00'` in a label is a label), the
 notes, the arguments of a call of a C4 diagram (`$bgColor="#FFF"`), the colors
 of the boxes and the rectangles of a sequence diagram (not the commas of a color
-function, see below; a `#` starts a comment there, unless a `;` ends a
-character reference that it opens, so `rect #FFF` holds no color), and the settings of the frontmatter and of the directives. The
-`classDef` of a treemap is printed so too: the versions that count draw
-`classDef zz color:#ABC` and `classDef zz color:#abc` the same where no selector
-of the settings compares their attribute (see
+function, see below; a `#` starts a comment there, unless a `;` ends a character
+reference that it opens, so `rect #FFF` holds no color), and the settings of the
+frontmatter and of the directives. The `classDef` of a treemap is printed so
+too: the versions that count draw `classDef zz color:#ABC` and
+`classDef zz color:#abc` the same where no selector of the settings compares
+their attribute (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 [Rule 3](./printed-form.md#3-a-spelling) gives lowercase hexadecimal colors here
 too, since the documentation examples write 64 colors with lowercase letters and
