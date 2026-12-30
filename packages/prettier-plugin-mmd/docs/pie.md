@@ -1088,8 +1088,19 @@ indented one level deeper than the statement, as Prettier indents the line that
 continues a statement after a comment at the end of a line
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)); mermaid.js does
 not read this indentation. A form that follows the statement is not such a line.
+A line is indented so also where it starts with a directive or a comment; the
+lines inside one that holds a line break stay as written.
 
-[fixture: pie/hidden-directives/continuation-indented]
+[fixture: pie/hidden-directives/continuation-directive-indented] [fixture:
+pie/hidden-directives/continuation-directive-at-first-column-indented] [fixture:
+pie/hidden-directives/continuation-directive-over-lines-indented] [fixture:
+pie/hidden-directives/continuation-comment-line-indented] [fixture:
+pie/hidden-directives/continuation-indented]
+
+The lines of the header after a hidden form that stands before `showData` are
+such lines too.
+
+[fixture: pie/hidden-directives/header-continuation-indented]
 
 [fixture: pie/hidden-directives/empty-title-suffix-kept]
 

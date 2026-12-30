@@ -2163,10 +2163,14 @@ indented one level deeper than the statement, as Prettier indents the line that
 continues a statement after a comment at the end of a line
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)); mermaid.js does
 not read this indentation. A form that follows the statement is not such a line.
-A line inside a call is indented by the depth of the call, and a statement whose
-semicolons keep it as written also keeps the indentation of its lines.
+A line is indented so also where it starts with a directive or a comment; the
+lines inside one that holds a line break stay as written. A line inside a call
+is indented by the depth of the call, and a statement whose semicolons keep it
+as written also keeps the indentation of its lines.
 
-[fixture: railroad/hidden-forms/continuation-indented] [fixture:
+[fixture: railroad/hidden-forms/continuation-directive-indented] [fixture:
+railroad/hidden-forms/continuation-block-comment-indented] [fixture:
+railroad/hidden-forms/continuation-indented] [fixture:
 railroad/hidden-forms/continuation-in-call] [fixture:
 railroad/hidden-forms/continuation-kept-in-kept-statement]
 

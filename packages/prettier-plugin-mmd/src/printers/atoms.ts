@@ -30,10 +30,12 @@ import {
   withTrailing,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
+import { appendItems } from "./collections.ts"
 import {
   findFirstIndex,
   isSeparatorGapCharacter,
   isSpaceOrTab,
+  findTriviaBetween,
   textReadBeforeLineRule,
 } from "./source.ts"
 import { mergeRespelledAtoms, writtenWithRespellings } from "./spelling.ts"
@@ -425,6 +427,39 @@ export function keepsLineBreakBefore(
 }
 
 /**
+ * The gap from `start` to `end` as written, except that each of its lines is
+ * indented by `indentation`, also a line that starts with a directive or a
+ * comment. An empty line and the lines inside a directive or a comment stay.
+ */
+function indentedLines(
+  source: Source,
+  start: number,
+  end: number,
+  indentation: string,
+): Doc[] {
+  const trivia = findTriviaBetween(source, start, end)
+  const printed: Doc[] = []
+  let from = start
+  for (
+    let lineBreak = source.text.indexOf("\n", start);
+    lineBreak !== -1 && lineBreak < end;
+    lineBreak = source.text.indexOf("\n", lineBreak + 1)
+  ) {
+    if (
+      trivia.some(({ range }) => range[0] <= lineBreak && lineBreak < range[1])
+    )
+      continue
+    let position = lineBreak + 1
+    while (isSpaceOrTab(source.text.charAt(position))) position++
+    if ("\r\n".includes(source.text.charAt(position))) continue
+    printed.push(printAsWritten(source, from, lineBreak + 1), indentation)
+    from = position
+  }
+  printed.push(printAsWritten(source, from, end))
+  return printed
+}
+
+/**
  * Prints atoms with the gaps between them.
  *
  * Within a line, a run of whitespace becomes one space, or what the gap's
@@ -512,27 +547,38 @@ export function printAtoms(
       ) {
         // A new line after a hidden form keeps the consumed LF and closer
         // padding. An aligned atom uses the statement depth there
-        // (docs/cynefin.md, Hidden forms), and a continuation one level more.
+        // (docs/cynefin.md, Hidden forms), and each line of a continuation one level
+        // more.
         // Other hidden gaps remain exact.
         const depth =
           layout.alignedGapsBefore?.has(atom.start) === true
             ? indentation.statement
-            : layout.continuationGapsBefore?.has(atom.start) === true
-              ? indentation.continuation
-              : undefined
-        const lastBreak = source.text.lastIndexOf("\n", atom.start - 1)
-        if (
-          depth !== undefined &&
-          lastBreak >= previous.end &&
-          [...source.text.slice(lastBreak + 1, atom.start)].every(
-            (character) => character === " " || character === "\t",
+            : undefined
+        if (layout.continuationGapsBefore?.has(atom.start) === true) {
+          appendItems(
+            current,
+            indentedLines(
+              source,
+              previous.end,
+              atom.start,
+              indentation.continuation,
+            ),
           )
-        ) {
-          current.push(
-            printAsWritten(source, previous.end, lastBreak + 1),
-            depth,
-          )
-        } else current.push(printAsWritten(source, previous.end, atom.start))
+        } else {
+          const lastBreak = source.text.lastIndexOf("\n", atom.start - 1)
+          if (
+            depth !== undefined &&
+            lastBreak >= previous.end &&
+            [...source.text.slice(lastBreak + 1, atom.start)].every(
+              (character) => character === " " || character === "\t",
+            )
+          ) {
+            current.push(
+              printAsWritten(source, previous.end, lastBreak + 1),
+              depth,
+            )
+          } else current.push(printAsWritten(source, previous.end, atom.start))
+        }
         current.push(atom.doc ?? printAsWritten(source, atom.start, atom.end))
         currentEndsWithWhitespace = endsWithSpaceOrTab(text)
         previous = atom

@@ -985,7 +985,10 @@ Prettier が、行末のコメントの後で文が続く行を、
 字下げするのと同じです（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
 mermaid.js はこの字下げを読みません。
 文の後ろに付いた hidden form は、そのような行ではありません。
+ディレクティブやコメントで始まる行も、同じように字下げします。
+改行を含むディレクティブやコメントの中の行は、書かれたまま残します。
 
+[fixture: packet/hidden-directives/continuation-directive-indented]
 [fixture: packet/hidden-directives/continuation-indented]
 
 [fixture: packet/hidden-directives/hidden-all-range-gaps]

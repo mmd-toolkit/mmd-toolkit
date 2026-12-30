@@ -903,8 +903,11 @@ indented one level deeper than the statement, as Prettier indents the line that
 continues a statement after a comment at the end of a line
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)); mermaid.js does
 not read this indentation. A form that follows the statement is not such a line.
+A line is indented so also where it starts with a directive or a comment; the
+lines inside one that holds a line break stay as written.
 
-[fixture: packet/hidden-directives/continuation-indented]
+[fixture: packet/hidden-directives/continuation-directive-indented] [fixture:
+packet/hidden-directives/continuation-indented]
 
 [fixture: packet/hidden-directives/hidden-all-range-gaps]
 
