@@ -13454,6 +13454,15 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 [test: the member line of a class diagram without the directive at its start]
 [test: the label of a relation of a class diagram without the directive at its start]
 
+改行を含むディレクティブは、mermaid.js がテキストを読む前に取り除くので、
+その後のテキストの連なりを残す理由になりません。
+use case diagram の `accDescr:` の行と Wardley map のリンクのテキストは、
+ほかのディレクティブの後と同じに、連なりを空白 1 つで印字します。
+
+[test: runs after a directive that holds a line break at the start of the accDescr
+line of a use case diagram] [test: runs after a directive that holds a line
+break at the start of the link text of a Wardley map]
+
 次の表のセルでは、ディレクティブとその後の空白を外しても、
 ディレクティブのないテキストを印字した行にはならず、
 上の理由はその形を与えません。
@@ -13461,13 +13470,13 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 その後のノーブレークスペースか U+2028、テキストの中の連なりのどれかを残し、
 ディレクティブのないテキストの行は、それを残さないからです。
 
-| テキスト                                                                                                                                                                                                               | 列                                                     |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、treeView、info diagram、Wardley map、railroad diagram の `title`、flowchart と agentflow diagram の `accDescr:` の行 | U+2028                                                 |
-| pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、treeView、info diagram、Wardley map、railroad diagram の `accDescr:` の行                                            | ノーブレークスペース、U+2028                           |
-| use case diagram の `accDescr:` の行                                                                                                                                                                                   | ノーブレークスペース、U+2028、改行を含むディレクティブ |
-| Wardley map のリンクのテキスト                                                                                                                                                                                         | 2 つの空白、タブ、改行を含むディレクティブ             |
-| mindmap のノードのテキスト                                                                                                                                                                                             | タブ、ノーブレークスペース、U+2028                     |
+| テキスト                                                                                                                                                                                                               | 列                                 |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| pie chart、radar chart、packet diagram、architecture diagram、gitGraph、cynefin diagram、treemap、treeView、info diagram、Wardley map、railroad diagram の `title`、flowchart と agentflow diagram の `accDescr:` の行 | U+2028                             |
+| pie chart、gitGraph、radar chart、packet diagram、architecture diagram、cynefin diagram、treemap、treeView、info diagram、Wardley map、railroad diagram の `accDescr:` の行                                            | ノーブレークスペース、U+2028       |
+| use case diagram の `accDescr:` の行                                                                                                                                                                                   | ノーブレークスペース、U+2028       |
+| Wardley map のリンクのテキスト                                                                                                                                                                                         | 2 つの空白、タブ                   |
+| mindmap のノードのテキスト                                                                                                                                                                                             | タブ、ノーブレークスペース、U+2028 |
 
 [test: the title of a pie chart that starts with a directive and a U+2028, and the same text without the directive]
 
@@ -13535,12 +13544,8 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 [test: the accDescr line of a use case diagram that starts with a directive and a no-break space, and the same text without the directive]
 [test: the accDescr line of a use case diagram that starts with a directive and a U+2028, and the same text without the directive]
 
-[test: the accDescr line of a use case diagram that starts with a directive that holds a line break, and the same text without the directive]
-
 [test: the link text of a Wardley map that starts with a directive and two spaces, and the same text without the directive]
 [test: the link text of a Wardley map that starts with a directive and a tab, and the same text without the directive]
-
-[test: the link text of a Wardley map that starts with a directive that holds a line break, and the same text without the directive]
 
 sequence diagram、C4 diagram、
 Venn diagram の `title` を始めるディレクティブの後ろのノーブレークスペースは、

@@ -13490,19 +13490,28 @@ directive at its start] [test: the member line of a class diagram without the
 directive at its start] [test: the label of a relation of a class diagram
 without the directive at its start]
 
+A directive that holds a line break does not keep the runs of the text after it,
+since mermaid.js removes it before it reads the text: the `accDescr:` line of a
+use case diagram and the link text of a Wardley map print them as one space, as
+after any other directive.
+
+[test: runs after a directive that holds a line break at the start of the
+accDescr line of a use case diagram] [test: runs after a directive that holds a
+line break at the start of the link text of a Wardley map]
+
 Taking the directive and the space after it out does not leave the line of the
 text without the directive in the cells that the table below names, and the
 reason above does not give their form: the line printed there keeps the
 whitespace after the directive, a no-break space or a U+2028 after it, or a run
 inside the text, and the line of the text without the directive does not.
 
-| Texts                                                                                                                                                                                                                                                            | Columns                                                         |
-| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| the `title` of a pie chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a treeView, an info diagram, a Wardley map, and a railroad diagram; the `accDescr:` line of a flowchart and an agentflow diagram | a U+2028                                                        |
-| the `accDescr:` line of a pie chart, a gitGraph, a radar chart, a packet diagram, an architecture diagram, a cynefin diagram, a treemap, a treeView, an info diagram, a Wardley map, and a railroad diagram                                                      | a no-break space; a U+2028                                      |
-| the `accDescr:` line of a use case diagram                                                                                                                                                                                                                       | a no-break space; a U+2028; a directive that holds a line break |
-| the link text of a Wardley map                                                                                                                                                                                                                                   | two spaces; a tab; a directive that holds a line break          |
-| the text of a mindmap node                                                                                                                                                                                                                                       | a tab; a no-break space; a U+2028                               |
+| Texts                                                                                                                                                                                                                                                            | Columns                           |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------- |
+| the `title` of a pie chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a treeView, an info diagram, a Wardley map, and a railroad diagram; the `accDescr:` line of a flowchart and an agentflow diagram | a U+2028                          |
+| the `accDescr:` line of a pie chart, a gitGraph, a radar chart, a packet diagram, an architecture diagram, a cynefin diagram, a treemap, a treeView, an info diagram, a Wardley map, and a railroad diagram                                                      | a no-break space; a U+2028        |
+| the `accDescr:` line of a use case diagram                                                                                                                                                                                                                       | a no-break space; a U+2028        |
+| the link text of a Wardley map                                                                                                                                                                                                                                   | two spaces; a tab                 |
+| the text of a mindmap node                                                                                                                                                                                                                                       | a tab; a no-break space; a U+2028 |
 
 [test: the title of a pie chart that starts with a directive and a U+2028, and
 the same text without the directive] [test: the title of a Wardley map that
@@ -13574,13 +13583,10 @@ of an ishikawa diagram without the directive at its start] [test: the accDescr
 line of a use case diagram that starts with a directive and a no-break space,
 and the same text without the directive] [test: the accDescr line of a use case
 diagram that starts with a directive and a U+2028, and the same text without the
-directive] [test: the accDescr line of a use case diagram that starts with a
-directive that holds a line break, and the same text without the directive]
-[test: the link text of a Wardley map that starts with a directive and two
-spaces, and the same text without the directive] [test: the link text of a
-Wardley map that starts with a directive and a tab, and the same text without
-the directive] [test: the link text of a Wardley map that starts with a
-directive that holds a line break, and the same text without the directive]
+directive] [test: the link text of a Wardley map that starts with a directive
+and two spaces, and the same text without the directive] [test: the link text of
+a Wardley map that starts with a directive and a tab, and the same text without
+the directive]
 
 A no-break space after the directive that starts the `title` of a sequence
 diagram, a C4 diagram, or a Venn diagram stays as written, as it does at the

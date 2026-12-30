@@ -52806,6 +52806,16 @@ const directiveAtTheStartExamples: readonly (readonly [
     "classDiagram\nA --> B : %%{x}%% A  b\n",
     "classDiagram\n  A --> B : %%{x}%% A  b\n",
   ],
+  [
+    "runs after a directive that holds a line break at the start of the accDescr line of a use case diagram",
+    "usecase-beta\naccDescr: %%{init: {\n}}%% A  b\nactor A\n",
+    "usecase-beta\n  accDescr: %%{init: {\n}}%% A b\n  actor A\n",
+  ],
+  [
+    "runs after a directive that holds a line break at the start of the link text of a Wardley map",
+    "wardley-beta\ncomponent A [0.5, 0.5]\ncomponent B [0.4, 0.4]\nA -> B; %%{init: {\n}}%% A  b\n",
+    "wardley-beta\n  component A [0.5, 0.5]\n  component B [0.4, 0.4]\n  A -> B; %%{init: {\n}}%% A b\n",
+  ],
 ]
 
 describe("the runs after a directive at the start of a text", () => {
@@ -53204,13 +53214,6 @@ const directiveAtTheStartOtherwiseExamples: readonly (readonly [
     "usecase-beta\n  accDescr: A b\n  actor A\n",
   ],
   [
-    "the accDescr line of a use case diagram that starts with a directive that holds a line break, and the same text without the directive",
-    "usecase-beta\naccDescr: %%{init: {\n}}%% A  b\nactor A\n",
-    "usecase-beta\n  accDescr: %%{init: {\n}}%% A  b\n  actor A\n",
-    "usecase-beta\naccDescr:  A  b\nactor A\n",
-    "usecase-beta\n  accDescr: A b\n  actor A\n",
-  ],
-  [
     "the link text of a Wardley map that starts with a directive and two spaces, and the same text without the directive",
     "wardley-beta\ncomponent A [0.5, 0.5]\ncomponent B [0.4, 0.4]\nA -> B; %%{x}%%  A  b\n",
     "wardley-beta\n  component A [0.5, 0.5]\n  component B [0.4, 0.4]\n  A -> B; %%{x}%%  A b\n",
@@ -53222,13 +53225,6 @@ const directiveAtTheStartOtherwiseExamples: readonly (readonly [
     "wardley-beta\ncomponent A [0.5, 0.5]\ncomponent B [0.4, 0.4]\nA -> B; %%{x}%%\tA  b\n",
     "wardley-beta\n  component A [0.5, 0.5]\n  component B [0.4, 0.4]\n  A -> B; %%{x}%%\tA b\n",
     "wardley-beta\ncomponent A [0.5, 0.5]\ncomponent B [0.4, 0.4]\nA -> B; \tA  b\n",
-    "wardley-beta\n  component A [0.5, 0.5]\n  component B [0.4, 0.4]\n  A -> B; A b\n",
-  ],
-  [
-    "the link text of a Wardley map that starts with a directive that holds a line break, and the same text without the directive",
-    "wardley-beta\ncomponent A [0.5, 0.5]\ncomponent B [0.4, 0.4]\nA -> B; %%{init: {\n}}%% A  b\n",
-    "wardley-beta\n  component A [0.5, 0.5]\n  component B [0.4, 0.4]\n  A -> B; %%{init: {\n}}%% A  b\n",
-    "wardley-beta\ncomponent A [0.5, 0.5]\ncomponent B [0.4, 0.4]\nA -> B;  A  b\n",
     "wardley-beta\n  component A [0.5, 0.5]\n  component B [0.4, 0.4]\n  A -> B; A b\n",
   ],
 ]
