@@ -63,7 +63,7 @@ import {
   printsBarePercentsBetween,
 } from "./gap.ts"
 import type { TextEdit } from "./layout.ts"
-import { toAsciiLowerCase, spansLinesThatCannotJoin } from "./layout.ts"
+import { toAsciiLowerCase, spansLinesThatCannotJoin, walk } from "./layout.ts"
 import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
 import {
   findRequirementKeptLines,
@@ -103,6 +103,7 @@ import {
   findDirectiveRangesBetween,
   findTokensBetween,
   findTriviaBetween,
+  findClosedDirectiveRangeEndingAt,
   indexOutsideDirectives,
   isAtLineEnd,
   isClosedDirective,
@@ -121,7 +122,7 @@ import {
   textRead,
 } from "./source.ts"
 import { styleListEdits } from "./statement-rules.ts"
-import { collapseRuns } from "./text-runs.ts"
+import { collapseRuns, isTextLine } from "./text-runs.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
 import { findVennKeptLines } from "./venn-kept-lines.ts"
 import { findXychartKeptLines } from "./xychart-kept-lines.ts"
@@ -1719,23 +1720,24 @@ export function findSeparatorRunStart(
 }
 
 /**
- * Whether the printer drops the `;` at `offset`: one that the line rule
- * ignores at the end of its line, or right before a U+2028 or U+2029 (see
+ * Whether the printer drops the `;` at `offset`: one that the line rule ignores
+ * at the end of its line, or right before a U+2028 or U+2029 (see
  * `isDroppedBeforeSeparator`), which is dropped as a `;` that separates
  * statements is, since mermaid.js removes it from the text, and the `;` that
- * ends a `classDef` or `style` statement (see `styleSemicolonsOf`). Not one
- * right after a comment: with whitespace after it, the `;` lies inside the
- * comment, which is printed as written, and a `;` that was dropped only when
- * it stands outside the comment would make a second formatting differ from the
- * first (ast.md, Comment). Not one in a diagram type where no `;` separates
- * statements, unless it ends such a statement: there the line that holds it is
- * kept as written, with the `;`. Required punctuation is never dropped,
- * including selected semicolons in a diagram with required terminators (see
- * `semicolonRulesOf`). A style terminator after U+2028 or U+2029 stays
- * before a removed comment line with text after it: otherwise the style
- * takes that text (diagrams/er.md, The style context). `reading` is the lines
- * that are read: those that the printer prints, unless the caller decides what
- * those are (see `keepsClosingOnItsLine`).
+ * ends a `classDef` or `style` statement (see `styleSemicolonsOf`). A `;` that
+ * `findTextLineSemicolons` finds is dropped also where one of the following
+ * holds. Not one right after a comment: with whitespace after it, the `;` lies
+ * inside the comment, which is printed as written, and a `;` that was dropped
+ * only when it stands outside the comment would make a second formatting differ
+ * from the first (ast.md, Comment). Not one in a diagram type where no `;`
+ * separates statements, unless it ends such a statement: there the line that
+ * holds it is kept as written, with the `;`. Required punctuation is never
+ * dropped, including selected semicolons in a diagram with required terminators
+ * (see `semicolonRulesOf`). A style terminator after U+2028 or U+2029 stays
+ * before a removed comment line with text after it: otherwise the style takes
+ * that text (diagrams/er.md, The style context). `reading` is the lines that
+ * are read: those that the printer prints, unless the caller decides what those
+ * are (see `keepsClosingOnItsLine`).
  */
 export function isDroppedSemicolon(
   source: Source,
@@ -1747,6 +1749,7 @@ export function isDroppedSemicolon(
   if (source.text[offset] !== ";") return false
   if (isLeftByMovedBlocks(source, offset)) return true
   const { ignored } = reading
+  if (findTextLineSemicolons(source).has(offset)) return true
   if (
     !(
       isLastOnItsLine(source, offset, reading.endOf(offset)) ||
@@ -1771,6 +1774,228 @@ export function isDroppedSemicolon(
     )
   }
   return kind === "text" && styleSemicolonsOf(source).terminators.has(offset)
+}
+
+/**
+ * The titles that keep a whitespace character other than a space or a tab at
+ * their end, where the other title and accessibility lines leave it out
+ * (docs/compatibility.md, Texts after a keyword that are drawn the same).
+ */
+const titlesKeepingEndWhitespace = new Set<Node["type"]>([
+  "GanttTitleStatement",
+  "JourneyTitleStatement",
+  "SequenceTitleStatement",
+  "TimelineTitleStatement",
+])
+
+/** The `;` that `findTextLineSemicolons` found, of each source. */
+const textLineSemicolonsBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The `;` that the line rule ignores at the end of a title or accessibility
+ * line, which are not printed (docs/compatibility.md, A `;` at the end of a
+ * title or accessibility line): the rule matches within the statement, it
+ * ignores no other `;` of the line without this one, and no `%%` stands before
+ * it within the statement. The rule is read from the text, since the tree holds
+ * such a `;` in a comment where a `#` starts one before it and whitespace
+ * follows it. A description block on one line is printed as such a line, so the
+ * `;` that ends its text is decided here too, or by the printer of the block
+ * with `isLeftOutSemicolon`.
+ */
+export function findTextLineSemicolons(source: Source): ReadonlySet<number> {
+  let found = textLineSemicolonsBySource.get(source)
+  if (found === undefined) {
+    const semicolons = new Set<number>()
+    walk(source.root.body, (node) => {
+      // A C4 `accDescription` is an accessibility line under another name.
+      const isLine =
+        isTextLine(node) ||
+        node.type === "C4AccDescriptionStatement" ||
+        (node.type.endsWith("AccDescrBlockStatement") &&
+          endsOnTheLineOfItsText(source.text.slice(...node.range)))
+      if (!isLine) return
+      const start = lineStartOf(source, node.range[1])
+      if (node.type === "ErAccDescrBlockStatement") {
+        // A block after a statement on its line is printed on a line of its
+        // own, which the `;` in it must not stop. A `;` that the line rule
+        // reads in the line as written is part of the text and stays.
+        const last = findEndOfBlockText(source, node)
+        if (
+          holdsStatementBefore(source, node.range[0]) &&
+          source.ignoredSemicolons.has(last) &&
+          isLeftOutSemicolon(source, node.range[0], last, node.range[0])
+        )
+          semicolons.add(last)
+      }
+      // C4 prints the U+2028 or U+2029 after its block as a line break, so the
+      // line ends there as printed.
+      const end =
+        node.type === "C4AccDescrBlockStatement"
+          ? findSeparatorOrLineEnd(source, node.range[1])
+          : lineEndOf(source, node.range[1])
+      const isLeftOut = titlesKeepingEndWhitespace.has(node.type)
+        ? isSpaceOrTab
+        : isWhitespace
+      // Closed directives, which mermaid.js removes before it applies the
+      // rule, may follow the `;` on its line.
+      let offset = end - 1
+      for (;;) {
+        while (isLeftOut(source.text[offset])) offset--
+        const directive = findClosedDirectiveRangeEndingAt(source, offset + 1)
+        if (directive === undefined) break
+        offset = directive[0] - 1
+      }
+      // A `;` ends the block, and the title of an xychart, which the printed
+      // line can end after. A timeline keeps the line of its block whole.
+      if (
+        (node.type.endsWith("AccDescrBlockStatement") &&
+          node.type !== "TimelineAccDescrBlockStatement") ||
+        node.type === "XychartTitleStatement"
+      )
+        offset =
+          findSeparatorBeforeDirectives(source, node, isLeftOut) ?? offset
+      // The `;` ends this statement, not a later one of the line: it is in the
+      // statement, or follows it with at most a `#` comment between.
+      const between = source.text.slice(node.range[1], offset).trimStart()
+      if (
+        (between === "" || between.startsWith("#")) &&
+        isLeftOutSemicolon(source, node.range[0], offset, start)
+      )
+        semicolons.add(offset)
+    })
+    found = semicolons
+    textLineSemicolonsBySource.set(source, found)
+  }
+  return found
+}
+
+/** Whether anything but directives stands before `offset` on its line. */
+function holdsStatementBefore(source: Source, offset: number): boolean {
+  return findTokensBetween(source, lineStartOf(source, offset), offset).some(
+    (token) => token.type !== "Directive",
+  )
+}
+
+/**
+ * The offset of the character that ends the text of the block `node`: the last
+ * one before its `}` that is no whitespace and no part of a closed directive.
+ */
+function findEndOfBlockText(source: Source, node: Node): number {
+  let offset = node.range[1] - 2
+  for (;;) {
+    while (isWhitespace(source.text[offset])) offset--
+    const directive = findClosedDirectiveRangeEndingAt(source, offset + 1)
+    if (directive === undefined) return offset
+    offset = directive[0] - 1
+  }
+}
+
+/**
+ * Whether the `;` at `offset`, which ends the statement that starts at
+ * `statementStart` on the line that starts at `lineStart`, is not printed (see
+ * `findTextLineSemicolons`). The printer of a description block asks it of the
+ * `;` that ends its text, where the block is printed as such a line.
+ */
+export function isLeftOutSemicolon(
+  source: Source,
+  statementStart: number,
+  offset: number,
+  lineStart: number,
+): boolean {
+  return (
+    source.text[offset] === ";" &&
+    offset >= statementStart &&
+    !source.text.slice(statementStart, offset).includes("%%") &&
+    // The rule matches in the statement itself: a `style` of an earlier
+    // statement, or in a directive, leaves the `;` as written.
+    ignoredSemicolonsIn(
+      readSegments(source, statementStart, offset + 1),
+    ).includes(offset) &&
+    !followsLineSeparator(source, offset) &&
+    // A line with another `;` and a U+2028 or U+2029 is read as written only
+    // for the sake of this `;`, so it stays.
+    !hasSemicolonAndSeparator(source.text.slice(lineStart, offset)) &&
+    !separatesDirectionFromValue(source, offset) &&
+    !keepsStyleTerminatorBeforeComment(source, offset) &&
+    !canIgnoreSemicolon(source, lineStart, offset)
+  )
+}
+
+/**
+ * The `;` right after `node` that ends the printed line although a further `;`
+ * follows it, with only closed directives, and what `isLeftOut` says is not
+ * printed, between them. The line is printed so where the further `;` separates
+ * statements, so that what follows it goes to a line of its own, and, for an
+ * xychart title, where nothing follows the further `;`.
+ */
+function findSeparatorBeforeDirectives(
+  source: Source,
+  node: Node,
+  isLeftOut: (character: string | undefined) => boolean,
+): number | undefined {
+  /**
+   * Whether the character at `offset` is passed over. A line break ends the
+   * line, and a line separator keeps it as written, so neither is.
+   */
+  function isGap(offset: number): boolean {
+    return (
+      !"\n\r".includes(source.text[offset] ?? "\n") &&
+      !isLineSeparator(source.text[offset]) &&
+      isLeftOut(source.text[offset])
+    )
+  }
+
+  let semicolon = node.range[1]
+  while (isGap(semicolon)) semicolon++
+  if (source.text[semicolon] !== ";") return undefined
+  let position = semicolon + 1
+  let holdsDirective = false
+  let further: number | undefined
+  for (;;) {
+    while (isGap(position)) position++
+    const directive = findClosedDirectiveRangeStartingAt(source, position)
+    if (directive !== undefined) {
+      position = directive[1]
+      holdsDirective = true
+    } else if (source.text[position] === ";" && holdsDirective) {
+      further ??= position
+      position++
+    } else break
+  }
+  if (further === undefined) return undefined
+  if ("\n\r".includes(source.text[position] ?? "\n"))
+    return node.type === "XychartTitleStatement" ? semicolon : undefined
+  // A further `;` that the line rule ignores keeps the statements together.
+  return source.text.startsWith("%%", position) ||
+    source.ignoredSemicolons.has(further)
+    ? undefined
+    : semicolon
+}
+
+/** Whether no line break follows the start of the text of a block. */
+function endsOnTheLineOfItsText(block: string): boolean {
+  return !block
+    .slice(block.indexOf("{") + 1)
+    .trimStart()
+    .includes("\n")
+}
+
+/** Where the line at `offset` ends, a U+2028 or U+2029 ending it too. */
+function findSeparatorOrLineEnd(source: Source, offset: number): number {
+  let end = offset
+  while (
+    end < source.text.length &&
+    !"\n\r\u2028\u2029".includes(source.text[end])
+  )
+    end++
+  return end
+}
+
+/** Whether `text` holds a `;` and a U+2028 or U+2029. */
+function hasSemicolonAndSeparator(text: string): boolean {
+  return (
+    text.includes(";") && (text.includes("\u2028") || text.includes("\u2029"))
+  )
 }
 
 /** Whether a comment ends at `offset`. */
@@ -1803,7 +2028,8 @@ function accDescrBlocksOf(source: Source): readonly Node[] {
  * line to where the printed line ends, so that dropping it makes the line rule
  * ignore no other `;` (docs/state.md, Composite states; docs/er.md, Statements
  * one per line). A `;` of a directive counts too: it keeps that line as it is.
- * The `}` of an `accDescr` block closes no block: the `;` after it stays.
+ * The `}` of an `accDescr` block closes no block here:
+ * `findTextLineSemicolons` decides about the `;` after it.
  */
 function closesBlock(
   source: Source,

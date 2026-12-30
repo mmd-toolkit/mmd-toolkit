@@ -2567,7 +2567,7 @@ characters as escapes too (see
   Cynefin, Wardley, railroad, or treeView diagram, and of `accTitle:` or
   `accDescr:` in a use case or an agentflow diagram, is an exception: the gap
   after it is printed as any other, so `title`, a space, U+2029, and `style:#x;`
-  is printed `title style:#x;`.
+  is printed `title style:#x`.
 
   [test: a separator after the keyword of a title or an accessibility line with
   a `;` that the line rule ignores]
@@ -2609,7 +2609,7 @@ characters as escapes too (see
   U+2028 after classDef] [test: block prints a space for U+2029 after style]
   [test: block prints a space for U+2028 before the first style of a classDef]
   [test: state keeps U+2028 on a style line printed as written] [test: xychart
-  keeps U+2029 when a semicolon and directive stay with the title] [test:
+  drops U+2029 where the semicolon before a directive is not printed] [test:
   quadrant keeps U+2029 when a semicolon and directive stay with the first
   point] [test: xychart keeps U+2028 before a plot title that continues after a
   semicolon and a line break] [test: sequence prints a space for U+2028 when a

@@ -2616,7 +2616,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   Wardley、railroad、treeView の図の `title`、`accTitle:`、`accDescr:` と、
   use case 図と agentflow 図の `accTitle:`、`accDescr:` は例外です。
   このキーワードの後の隙間は、ほかの隙間と同じく印字します。
-  `title`、空白、U+2029、`style:#x;` は `title style:#x;` と印字します。
+  `title`、空白、U+2029、`style:#x;` は `title style:#x` と印字します。
 
   [test: a separator after the keyword of a title or an accessibility line with a `;` that the line rule ignores]
 
@@ -2658,7 +2658,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: block prints a space for U+2029 after style]
   [test: block prints a space for U+2028 before the first style of a classDef]
   [test: state keeps U+2028 on a style line printed as written]
-  [test: xychart keeps U+2029 when a semicolon and directive stay with the title]
+  [test: xychart drops U+2029 where the semicolon before a directive is not printed]
   [test: quadrant keeps U+2029 when a semicolon and directive stay with the first point]
   [test: xychart keeps U+2028 before a plot title that continues after a semicolon and a line break]
   [test: sequence prints a space for U+2028 when a directive stays with the loop header]

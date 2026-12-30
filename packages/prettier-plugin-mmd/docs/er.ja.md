@@ -2731,7 +2731,9 @@ erDiagram
 [行の規則](./compatibility.ja.md#-を含む行)は、`accDescr {style:#x};` でも、
 それを
 [コロンを使う 1 行の形](./compatibility.ja.md#1-行の説明ブロック)で印字した
-`accDescr: style:#x;` でも、`;` を無視します。
+`accDescr: style:#x;` でも、`;` を無視し、
+整形ツールはこのブロックを `;` のない `accDescr: style:#x`
+と印字します（詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行)）。
 `A["style:"]accDescr{# d};` では、
 `accDescr:` の後の空白で `style:` の `:` と `#` が離れ、説明に `;` が入ります。
 そこで、行全体を書かれたままにします。

@@ -2791,9 +2791,12 @@ erDiagram
 The [line rule](./compatibility.md#lines-that-hold-a-) ignores the `;` in
 `accDescr {style:#x};` both as written and in the
 [one-line colon form](./compatibility.md#a-description-block-on-one-line)
-`accDescr: style:#x;`. In `A["style:"]accDescr{# d};`, the space after
-`accDescr:` would separate the `:` of `style:` from the `#` and add the `;` to
-the description. The whole line stays as written.
+`accDescr: style:#x;`, and the formatter prints the block as
+`accDescr: style:#x`, without it (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). In
+`A["style:"]accDescr{# d};`, the space after `accDescr:` would separate the `:`
+of `style:` from the `#` and add the `;` to the description. The whole line
+stays as written.
 
 [fixture: accessibility-statements/block-trailing-ignored-semicolon] [fixture:
 accessibility-statements/block-opening-gap]

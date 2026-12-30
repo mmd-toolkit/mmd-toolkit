@@ -1016,8 +1016,8 @@ and which are drawn without (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)),
 unless the frontmatter or directives of the diagram declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-for the title, which draws them and the runs inside the title: the title stays
-as written there (see
+for the title, which draws them and the runs inside the title: the whitespace at
+its ends and the runs stay as written there (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A directive before the text of the title gets no space there either where it
 touches the text (`title %%{init: {}}%%T` is not changed), since the space would
@@ -1030,11 +1030,12 @@ as one space, so `title Plan  of   work` is printed `title Plan of work` (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same));
 where one stands, `title    Plan  of   ` is not changed. Where such a
 declaration stands, the spaces and tabs before a `;` that the line rule ignores
-at the end of the title, and after it, stay too, also where a directive follows
-the `;`: `title Plan style:#x`, three spaces, and `;` is not changed, nor is
-`title Plan style:#x;` followed by three spaces, nor is
-`title Plan style:#x  ;  %%{x}%%`, since every version that counts draws the
-title with them differently (see
+at the end of the title, and after it, stay too: `title Plan style:#x`, three
+spaces, and `;` is printed `title Plan style:#x` followed by the three spaces,
+and so is `title Plan style:#x;` followed by three spaces. Where a directive
+follows the `;`, the spaces and tabs on both sides of the `;` stay too:
+`title Plan style:#x  ;  %%{x}%%` is printed `title Plan style:#x    %%{x}%%`,
+since every version that counts draws the title differently without them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Where none stands, they are not printed (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). The name of a

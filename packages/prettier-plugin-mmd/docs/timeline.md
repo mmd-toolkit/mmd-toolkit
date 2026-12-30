@@ -965,10 +965,12 @@ permits the resulting Db changes. `title   History  ` is printed
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same));
 where such a declaration stands, `title    Long  History  ` is not changed.
 Where such a declaration stands, the spaces and tabs before a `;` that the line
-rule ignores at the end of the title, and after it, stay too, also where a
-directive follows the `;`: `title Plan style:#x`, three spaces, and `;` is not
-changed, nor is `title Plan style:#x;` followed by three spaces, nor is
-`title Plan style:#x  ;  %%{x}%%`, since some of the versions that count draw a
+rule ignores at the end of the title, and after it, stay too:
+`title Plan style:#x`, three spaces, and `;` is printed `title Plan style:#x`
+followed by the three spaces, and so is `title Plan style:#x;` followed by three
+spaces. Where a directive follows the `;`, the spaces and tabs on both sides of
+the `;` stay too: `title Plan style:#x  ;  %%{x}%%` is printed
+`title Plan style:#x    %%{x}%%`, since some of the versions that count draw a
 long title with them wider than without them; the oldest reads the text from the
 `#` of `style:#x` on as a comment and draws the title the same (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).

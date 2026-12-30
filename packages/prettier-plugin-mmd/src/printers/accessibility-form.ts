@@ -6,8 +6,10 @@ import {
   findSemicolonLines,
   writtenReadingOf,
   holdsOwnSemicolonIn,
-  findIgnoredByLineRule,
   isIgnoredByLineRule,
+  findIgnoredByLineRule,
+  isLeftOutSemicolon,
+  canIgnoreSemicolon,
   isNextToSemicolon,
   nodesAt,
   holdsJoiningRegion,
@@ -799,9 +801,10 @@ function printedColonEdits(
     appendItems(edits, leadingBlankEdits(source, textStart, " "))
   }
   // A text that a `;` that the line rule ignores ends is printed as that of a
-  // line is (see `blockSemicolonEndedTextEdits`). Where a `;` separates statements,
-  // a line drops such a `;` at its end, and so does this form
-  // (docs/flowchart.md, Semicolons).
+  // line is (see `blockSemicolonEndedTextEdits`), and the `;` is left out where
+  // a line leaves it out: where a `;` separates statements, a line drops the
+  // one that ends it (docs/flowchart.md, Semicolons), and every diagram type
+  // drops the one that `isLeftOutSemicolon` names.
   const ending = blockSemicolonEndedTextEdits(
     source,
     block.value[0],
@@ -809,13 +812,24 @@ function printedColonEdits(
     block.value[1],
   )
   const last = block.value[1] - 1
-  if (
-    diagramBodiesWithSeparatingSemicolons.has(source.root.body.type) &&
-    block.afterText.length === 0 &&
+  const lineStart = block.keyword.range[0]
+  // As on a line, a `;` that a comment follows stays.
+  const end = block.close.range[1]
+  const isCommented = findTriviaBetween(
+    source,
+    end,
+    findStatementAfter(source, end) ?? lineEndOf(source, end),
+  ).some((item) => item.type !== "Directive")
+  const leavesOutSemicolon =
+    !isCommented &&
     source.ignoredSemicolons.has(last) &&
-    !isNextToSemicolon(source, last) &&
-    !ignoresReadSemicolonWithout(source, [block.keyword.range[0], last])
-  )
+    ((diagramBodiesWithSeparatingSemicolons.has(source.root.body.type) &&
+      block.afterText.length === 0 &&
+      !isNextToSemicolon(source, last) &&
+      !ignoresReadSemicolonWithout(source, [lineStart, last]) &&
+      !canIgnoreSemicolon(source, lineStart, last)) ||
+      isLeftOutSemicolon(source, lineStart, last, lineStart))
+  if (leavesOutSemicolon)
     ending.push({ range: [last, last + 1], replacement: "" })
   appendItems(
     edits,
@@ -828,7 +842,8 @@ function printedColonEdits(
   for (const [index, token] of block.afterText.entries()) {
     const space =
       isWhitespace(source.text[token.range[0] - 1]) ||
-      (index === 0 && takesSpaceAfterRewrittenText(source, token))
+      (index === 0 &&
+        takesSpaceAfterRewrittenText(source, token, leavesOutSemicolon))
     edits.push({ range: [from, token.range[0]], replacement: space ? " " : "" })
     from = token.range[1]
   }
