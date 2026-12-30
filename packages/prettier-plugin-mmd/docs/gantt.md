@@ -2737,8 +2737,8 @@ a reader does not see it, so
 [the line reads better without it](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 A directive that ends the line stays, one space after the date format. Where a
 comment or another statement follows it on the line, it stays, except before a
-comment line that no statement follows: there it is left out and the comment
-line goes to a line of its own (see
+comment line that no statement or directive follows: there it is left out and
+the comment line goes to a line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 In a date format of `D`, which is read otherwise with whitespace after it, it
 stays. It also stays where nothing but blanks and directives is written for the

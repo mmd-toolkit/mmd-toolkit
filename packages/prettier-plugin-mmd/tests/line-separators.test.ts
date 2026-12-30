@@ -251,6 +251,31 @@ const examples: readonly (readonly [string, string, string])[] = [
     "gantt\n  section %%{x}%% \u2028%% c\n",
   ],
   [
+    "Gantt: a no-break space after `section` and U+2028 before a last comment line",
+    "gantt\nsection\u00a0S\u2028%% c\n",
+    "gantt\n  section S\n  %% c\n",
+  ],
+  [
+    "Gantt: a no-break space after `dateFormat` and U+2028 before a last comment line",
+    "gantt\ndateFormat\u00a0YYYY-MM-DD\u2028%% c\n",
+    "gantt\n  dateFormat YYYY-MM-DD\n  %% c\n",
+  ],
+  [
+    "journey: a no-break space after `section` and U+2028 before a last comment line",
+    "journey\nsection\u00a0S\u2028%% c\n",
+    "journey\n  section S\n  %% c\n",
+  ],
+  [
+    "Gantt: a section name with a directive inside before a last comment line",
+    "gantt\nsection S%%{x}%%T\u2028%% c\n",
+    "gantt\n  section S%%{x}%%T\n  %% c\n",
+  ],
+  [
+    "Gantt: a section name before a last comment line and a directive",
+    "gantt\nsection S\u2028%% c\n%%{init: {}}%%\n",
+    "gantt\n  section S\u2028%% c\n%%{init: {}}%%\n",
+  ],
+  [
     "Gantt: a directive before the space of a section name that is U+2028 alone",
     "gantt\nsection%%{init: {}}%% \u2028%% c\n",
     "gantt\n  section %%{init: {}}%%\u2028%% c\n",

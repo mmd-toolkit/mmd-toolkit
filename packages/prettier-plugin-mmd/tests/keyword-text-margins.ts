@@ -1,3 +1,4 @@
+import type { Root } from "@mmd-toolkit/ast"
 import type { DbSummary } from "@mmd-toolkit/tests"
 import { restoreStrings } from "./db-restore.ts"
 import { withoutBlanks } from "./db-values.ts"
@@ -211,36 +212,39 @@ function isSameText(ends: Ends, written: string, printed: string): boolean {
 /**
  * Restores the U+2028 and U+2029 at the end of the last section name that the
  * formatter leaves out before a last comment line (docs/compatibility.md, A
- * comment line after U+2028 or U+2029). The written text has to have such a
- * line after the character. A space or a tab of the name stays.
+ * comment line after U+2028 or U+2029). The section has to be the last
+ * statement of the written text, with comments and no directive after it. A
+ * space or a tab of the name stays.
  */
 export function sectionSeparatorDbForFormattingComparison(
   before: DbSummary | null,
   after: DbSummary | null,
-  writtenText: string,
+  { body, comments, directives }: Root,
 ): DbSummary | null {
   if (before === null || after === null) return after
+  if (body.type !== "GanttDiagram" && body.type !== "JourneyDiagram")
+    return after
+  const statement = body.body.at(-1)
+  if (
+    statement?.type !== "GanttSectionStatement" &&
+    statement?.type !== "JourneySectionStatement"
+  )
+    return after
+  const [, sectionEnd] = statement.range
+  if (
+    !comments.some(({ range }) => range[0] >= sectionEnd) ||
+    directives.some(({ range }) => range[0] >= sectionEnd)
+  )
+    return after
   const written = before.sections
   const printed = after.sections
   if (!Array.isArray(written) || !Array.isArray(printed)) return after
   const name = written.at(-1)
-  const kept = printed.at(-1)
   if (typeof name !== "string" || written.length !== printed.length)
     return after
   let end = name.length
   while (name[end - 1] === "\u2028" || name[end - 1] === "\u2029") end--
-  let rest = writtenText.slice(writtenText.lastIndexOf(name) + name.length)
-  while (rest.includes("%%{") && rest.includes("}%%", rest.indexOf("%%{")))
-    rest =
-      rest.slice(0, rest.indexOf("%%{")) +
-      rest.slice(rest.indexOf("}%%", rest.indexOf("%%{")) + "}%%".length)
-  // No statement may follow: only comment lines and empty lines.
-  const isLastComment =
-    rest.trimStart().startsWith("%%") &&
-    rest
-      .split("\n")
-      .every((line) => line.trim() === "" || line.trimStart().startsWith("%%"))
-  return name.slice(0, end) === kept && isLastComment
+  return name.slice(0, end) === printed.at(-1)
     ? { ...after, sections: [...printed.slice(0, -1), name] }
     : after
 }

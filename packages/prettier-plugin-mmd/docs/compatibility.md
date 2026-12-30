@@ -24134,17 +24134,23 @@ in its place the title holds the comment, in every version that counts (see
 [test: Gantt: a date format that is U+2028 alone before a last comment line]
 [test: journey: a section name that is U+2028 alone before a last comment line]
 [test: Gantt: a section name that is a directive and U+2028 before a last
-comment line] [test: a Gantt dateFormat that ends with U+2028 before a comment
-line at the end of the text is left out] [test: a Gantt dateFormat that ends
+comment line] [test: Gantt: a no-break space after `section` and U+2028 before a
+last comment line] [test: Gantt: a no-break space after `dateFormat` and U+2028
+before a last comment line] [test: journey: a no-break space after `section` and
+U+2028 before a last comment line] [test: Gantt: a section name with a directive
+inside before a last comment line] [test: Gantt: a section name before a last
+comment line and a directive] [test: a Gantt dateFormat that ends with U+2028
+before a comment line at the end of the text is left out] [test: a Gantt
+dateFormat that ends with U+2029 before a comment line at the end of the text is
+left out] [test: a Gantt section name that ends with U+2028 before a comment
+line at the end of the text is left out] [test: a Gantt section name that ends
 with U+2029 before a comment line at the end of the text is left out] [test: a
-Gantt section name that ends with U+2028 before a comment line at the end of the
-text is left out] [test: a Gantt section name that ends with U+2029 before a
-comment line at the end of the text is left out] [test: a user journey section
-name that ends with U+2028 before a comment line at the end of the text is left
-out] [test: a user journey section name that ends with U+2029 before a comment
-line at the end of the text is left out] [test: a Gantt dateFormat of D that
-ends with U+2028 before a comment line at the end of the text] [test: block:
-style-ls-before-a-comment-at-the-end-of-the-text-is-dropped] [test: block:
+user journey section name that ends with U+2028 before a comment line at the end
+of the text is left out] [test: a user journey section name that ends with
+U+2029 before a comment line at the end of the text is left out] [test: a Gantt
+dateFormat of D that ends with U+2028 before a comment line at the end of the
+text] [test: block: style-ls-before-a-comment-at-the-end-of-the-text-is-dropped]
+[test: block:
 style-ls-before-two-comment-lines-at-the-end-of-the-text-is-dropped] [test:
 block: style-ls-before-a-comment-line-and-an-empty-line-at-the-end-is-dropped]
 [test: block:

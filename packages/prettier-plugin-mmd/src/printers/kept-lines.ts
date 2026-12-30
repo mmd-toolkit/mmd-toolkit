@@ -85,7 +85,6 @@ import {
   layoutStateStatement,
 } from "./state-layout.ts"
 import type { JoiningRegion, Source } from "./source.ts"
-import { isSpaceTabOrSeparator } from "./style-text.ts"
 import {
   findCommentEndingAt,
   findDirectiveEndingAt,
@@ -2506,9 +2505,9 @@ export function findEndBeforeSeparatorOfLastComment(
   while (textEnd > start && isLineSeparator(source.text[textEnd - 1])) textEnd--
   // Without a text after the keyword, mermaid.js rejects the statement.
   const read = [...textRead(source, start, textEnd)]
-  const keywordEnd = read.findIndex(isSpaceTabOrSeparator)
+  const keywordEnd = read.findIndex(isWhitespace)
   const holdsText =
-    keywordEnd !== -1 && !read.slice(keywordEnd).every(isSpaceTabOrSeparator)
+    keywordEnd !== -1 && !read.slice(keywordEnd).every(isWhitespace)
   return holdsText ? textEnd : undefined
 }
 
