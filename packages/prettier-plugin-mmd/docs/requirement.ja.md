@@ -2205,13 +2205,15 @@ Prettier もブロックの文をそう印字します。
 行頭の `}` より前にある閉じたディレクティブと、
 閉じたディレクティブの前にある閉じていないディレクティブは、
 その閉じる行より前の行に印字します。
-そのため、閉じる語の後に続く文の行にはそのディレクティブがないものとして扱い、
+自分の行に移る `}` の前にある、説明ブロックのテキストも同じです。
+そのため、閉じる語の後に続く文の行にはそれらがないものとして扱い、
 閉じる語から文の本文が終わる行の末尾までにほかの `;` も `%%` もなければ、
 その文は 1 列目の行に置きます。
 
 [fixture: accessibility-statements/direction-text-after-directive-before-brace]
 [fixture: accessibility-statements/direction-text-after-unclosed-and-closed-directives-before-brace]
 [fixture: accessibility-statements/direction-text-after-block-text-of-a-semicolon-kept]
+[fixture: accessibility-statements/direction-text-after-block-with-a-semicolon-before-its-brace]
 [fixture: accessibility-statements/direction-text-with-comment-after-directive-before-brace]
 
 閉じる語と同じ行に残る文と、その前のディレクティブの間の空白とタブは、
