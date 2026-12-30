@@ -4585,6 +4585,7 @@ swimlane 図のリンクは 2 本の矢印の間のままにします。
 
 [fixture: link-label-form/swimlane-arrows-in-line-rule-semicolon-kept]
 [fixture: link-label-form/swimlane-markdown-arrows-in-line-rule-semicolon-kept]
+[fixture: link-label-form/swimlane-markdown-emoji-arrows-in-line-rule-semicolon-kept]
 [fixture: link-label-form/swimlane-arrows-in-line-rule-two-links]
 
 [fixture: link-label-form/swimlane-line-break-after-arrow]

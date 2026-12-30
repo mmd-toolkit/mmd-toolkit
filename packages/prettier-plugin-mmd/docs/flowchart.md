@@ -4503,7 +4503,8 @@ places: `A["style:"]-- t -->B["#x;"]` stays.
 
 [fixture: link-label-form/swimlane-arrows-in-line-rule-semicolon-kept] [fixture:
 link-label-form/swimlane-markdown-arrows-in-line-rule-semicolon-kept] [fixture:
-link-label-form/swimlane-arrows-in-line-rule-two-links]
+link-label-form/swimlane-markdown-emoji-arrows-in-line-rule-semicolon-kept]
+[fixture: link-label-form/swimlane-arrows-in-line-rule-two-links]
 
 [fixture: link-label-form/swimlane-line-break-after-arrow] [fixture:
 link-label-form/swimlane-line-break-after-ignored-semicolon] [test: swimlane
