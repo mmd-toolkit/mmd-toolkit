@@ -6531,9 +6531,10 @@ formatted, for the `classDef` of a treemap and for the `style` and the
 pair (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 Where a comment or a directive follows the character on the line of the style,
-the formatter keeps the character, except where it touches both the style of a
-`classDef`, or of a `style` on entities without attributes, and one closed
-directive that ends the line, and no comment follows (see
+the formatter keeps the character, except where nothing but it, or several of
+them that touch each other, stands between the style of a `classDef`, or of a
+`style` on entities without attributes, and one closed directive that ends the
+line, and no comment follows (see
 [Semicolons at the end of a style statement](./er.md#semicolons-at-the-end-of-a-style-statement)).
 For a `style` on an entity with attributes, the SVG that mermaid.js draws holds
 the character in the style attribute of groups around the entity box where a

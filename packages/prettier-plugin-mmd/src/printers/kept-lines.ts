@@ -2025,8 +2025,7 @@ function holdsOneTouchingDirective(source: Source, end: number): boolean {
   const last = source.text[end - 1]
   if (last !== "\u2028" && last !== "\u2029") return false
   const separator = findSeparatorRunStart(source, 0, end)
-  if (separator < 0 || isWhitespace(source.text.charAt(separator - 1)))
-    return false
+  if (isWhitespace(source.text.charAt(separator - 1))) return false
   const item = findTriviaAt(source, end)
   return (
     isClosedDirective(item) &&

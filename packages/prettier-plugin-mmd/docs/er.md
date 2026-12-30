@@ -4426,12 +4426,13 @@ and formatting must not change the SVG (AGENTS.md, item 4; see
 a comment or a directive follows stays with the style, and so does a second one,
 with the whitespace between them, and the comment or the directive stays on the
 line. For a `style` on an entity without attributes, and for a `classDef`, the
-character is dropped where it touches both the style and one closed directive,
-that directive ends its line, and no comment follows: mermaid.js removes the
-directive, so the style ends right before the line break with the character and
-without it, and the SVG is the same. An editor may show the character as nothing
-or as a line break, so what a reader sees there may differ from what mermaid.js
-reads, and the form without it is printed, as
+character, or several that touch each other, is dropped where nothing else
+stands between the style and one closed directive, that directive ends its line,
+and no comment follows: mermaid.js removes the directive, so the style ends
+right before the line break with the character and without it, and the SVG is
+the same. An editor may show the character as nothing or as a line break, so
+what a reader sees there may differ from what mermaid.js reads, and the form
+without it is printed, as
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
 says: `style A fill:red`, U+2028, and `%%{x}%%` are printed
 `style A fill: red%%{x}%%`. Any other directive that follows the character stays
