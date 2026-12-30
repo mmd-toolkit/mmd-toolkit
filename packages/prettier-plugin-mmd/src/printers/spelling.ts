@@ -42,8 +42,8 @@ import type { Source } from "./source.ts"
 import {
   findDirectiveRangesBetween,
   findStructuralToken,
-  findTokenStartingAt,
   findTokensBetween,
+  findTokenStartingAt,
   findTriviaAt,
   findTriviaBetween,
   indexOutsideDirectives,
@@ -727,6 +727,37 @@ function findEventmodelingPaddingRespellings(
 }
 
 /**
+ * A named entry of a radar curve takes its `:`, but for the axes named
+ * `accTitle` and `accDescr`, whose name with a `:` mermaid.js reads as the
+ * start of an accessibility line (docs/radar.md, Named entries).
+ */
+function findRadarColonRespellings(
+  source: Source,
+  map: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "RadarDiagram") return
+  for (const statement of body.body) {
+    if (statement.type !== "RadarCurveStatement") continue
+    for (const curve of statement.curves) {
+      for (const entry of curve.entries) {
+        if (entry.type !== "RadarNamedEntry") continue
+        const { name, range } = entry.axis
+        // A written `:` follows the hidden forms after the name.
+        const colonFrom = entry.textBeforeColon.at(-1)?.range[1] ?? range[1]
+        if (
+          name === "accTitle" ||
+          name === "accDescr" ||
+          findStructuralToken(source, colonFrom)?.value === ":"
+        )
+          continue
+        map.set(range[0], { end: range[1], text: `${name}:` })
+      }
+    }
+  }
+}
+
+/**
  * What the printer writes in place of a spelling that is printed in one form
  * (docs/compatibility.md, Spellings that are drawn the same): a keyword in the
  * case of the examples of the pinned mermaid.js, the direction of a header,
@@ -768,6 +799,7 @@ export function respellingsOf(source: Source): SourceRespellings {
     if (source.root.diagramType === "packet") {
       findEqualRangeRespellings(source, map)
     }
+    findRadarColonRespellings(source, map)
     if (source.root.diagramType === "stateDiagram") {
       findRightOfRespellings(source, map)
     }
@@ -789,6 +821,7 @@ export function respellingsOf(source: Source): SourceRespellings {
     findArrowLengthRespellings(source, map)
     findGanttListRespellings(source, map)
     findCutDirectiveGapRespellings(source, map)
+    findArchitectureMarkerRespellings(source, map)
     // No spelling is replaced in the text that is kept to its end (see
     // `findKeptTailStart`).
     const tailStart = findKeptTailStart(source)
@@ -911,6 +944,36 @@ function findDirectionStatementRespellings(
       token = findStructuralToken(source, token.range[1])
     if (token !== undefined && token.range[1] <= statement.range[1])
       found.set(token.range[0], { end: token.range[1], text: "TB" })
+  }
+}
+
+/**
+ * Records `<` for the marker at the start of an architecture edge and `>` for
+ * the one at its end, however each is written: mermaid.js reads only whether a
+ * marker is there (docs/architecture.md, Arrow lines).
+ */
+function findArchitectureMarkerRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "ArchitectureDiagram") return
+  for (const statement of body.body) {
+    if (statement.type !== "ArchitectureEdgeStatement") continue
+    let pastLine = false
+    for (const { type, range } of findTokensBetween(
+      source,
+      ...statement.arrow.range,
+    )) {
+      // The title and the hidden forms of the arrow are `RawText`; only its
+      // own marks are `Punctuator`s.
+      if (type !== "Punctuator") continue
+      const written = source.text.slice(...range)
+      if (written.startsWith("-")) pastLine = true
+      if (written !== "<" && written !== ">") continue
+      const text = pastLine ? ">" : "<"
+      if (written !== text) found.set(range[0], { end: range[1], text })
+    }
   }
 }
 

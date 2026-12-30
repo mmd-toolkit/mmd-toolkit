@@ -34,6 +34,7 @@ an edge label, where it is text.
 
 Examples of **incorrect** code for this rule:
 
+<!-- prettier-ignore -->
 ```mmd
 %% eslint @mmd-toolkit/architecture-no-reversed-marker: error
 architecture-beta

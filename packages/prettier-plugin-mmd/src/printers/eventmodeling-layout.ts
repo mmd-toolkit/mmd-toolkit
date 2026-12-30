@@ -40,7 +40,7 @@ import {
   walk,
 } from "./layout.ts"
 import { isLineBreak } from "./layout.ts"
-import { indentationOf, printAsWritten } from "./lines.ts"
+import { indentationOf } from "./lines.ts"
 import {
   findLineFeedAfterDirective,
   joiningChangesIgnoredSemicolon,
@@ -419,6 +419,43 @@ export function layoutEventmodelingStatement(
 }
 
 /**
+ * A line break after a native directive inside a statement is one space, as
+ * after any directive (docs/compatibility.md, Line breaks after a directive). A
+ * YAML block ends its line, and before a `title` the break stays (see
+ * `layoutComponents`).
+ */
+function joinAfterNativeDirectives(
+  source: Source,
+  layout: AtomLayout,
+  values: readonly Node[],
+  titleStarts: ReadonlySet<number>,
+  joinedBefore: Set<number>,
+): void {
+  const rules = layout.rules as Map<number, GapRule>
+  const writtenGaps = layout.writtenGapsBefore as Set<number>
+  const textGaps = layout.textGapsBefore as Set<number>
+  for (const item of values) {
+    if (
+      item.type !== "EventmodelingIgnoredText" ||
+      !source.text.startsWith("%%{", item.range[0])
+    )
+      continue
+    let next = item.range[1]
+    while (isWhitespace(source.text.charAt(next))) next++
+    if (
+      !source.text.slice(item.range[1], next).includes("\n") ||
+      titleStarts.has(next) ||
+      !layout.atoms.some((atom) => atom.start === next)
+    )
+      continue
+    writtenGaps.delete(next)
+    textGaps.delete(next)
+    rules.set(next, "space")
+    joinedBefore.add(next)
+  }
+}
+
+/**
  * Whole data bodies are atoms; tags, dots and references have tight inner edges.
  * A required identifier title retains its successful LF boundary, since padded
  * title would become EM_TITLE (diagrams/eventmodeling.md, Data and Common
@@ -556,13 +593,14 @@ function layoutComponents(
       ...writtenGapsBefore,
     ]),
   }
+  if (canJoinAfterDirective)
+    joinAfterNativeDirectives(source, layout, values, titleStarts, joinedBefore)
   return classifyEventmodelingStatement(statement).kind === "data"
     ? layoutDataBody(
         source,
         layout,
         values,
         blockOpening,
-        end,
         tabWidth,
         statement.type === "EventmodelingDataEntityStatement" &&
           findReadData(source.root.body).has(statement.range[0]),
@@ -571,15 +609,14 @@ function layoutComponents(
 }
 
 /**
- * Indents a data or note body and retains its required closing padding. Its
- * final atom is the required body, or a semicolon-protected span covering it.
+ * Indents a data or note body. Its final atom is the required body, or a
+ * semicolon-protected span covering it.
  */
 function layoutDataBody(
   source: Source,
   layout: AtomLayout,
   values: readonly Node[],
   blockOpening: number | undefined,
-  end: number,
   tabWidth: number,
   isRead: boolean,
 ): AtomLayout {
@@ -610,21 +647,11 @@ function layoutDataBody(
           tabWidth * (continuedHeader ? 2 : 1),
         )
       : undefined
-  // Preserve the lookahead that keeps LF out of a block-data terminal
-  // (diagrams/eventmodeling.md, Data; docs/eventmodeling.md, Data boundaries).
-  let paddedEnd = end
-  while (source.text[paddedEnd] === " " || source.text[paddedEnd] === "\t")
-    paddedEnd++
+  // The spaces and tabs after the closer are left to the gap before the next
+  // statement (docs/eventmodeling.md, Data boundaries).
   const atoms: Atom[] = [
     ...layout.atoms.slice(0, -1),
-    {
-      ...body,
-      end: paddedEnd,
-      doc:
-        bodyDoc === undefined
-          ? undefined
-          : [bodyDoc, printAsWritten(source, body.end, paddedEnd)],
-    },
+    { ...body, doc: bodyDoc },
   ]
   // In a body that no frame reads, a directive that ends the line of the `{`
   // takes the space of the end of a line (docs/compatibility.md, Directives at
