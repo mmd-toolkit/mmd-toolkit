@@ -1269,6 +1269,22 @@ connector の見出しのときも同じです。
 [fixture: names-and-headings/heading-entity-gap-after-directive-before-kept-semicolon]
 [fixture: names-and-headings/heading-nonentity-gap-before-two-directives-and-kept-semicolons]
 
+このような見出し行の、最後の `;` より後の空白、タブ、改ページは印字しません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は行末に何も置かないからです。
+後ろに空白 2 つを続けた `flow F%% style:#x ;;` は `flow F%% style:#x ;;`
+と印字し、`connector` と `global` の見出しも同じです。
+`flow F%% style:#x ;;;` のように、
+mermaid.js が空の文として読む `;` が見出しの後にある行は、
+この空白とタブも含めて、書かれたまま印字します。
+
+[fixture: names-and-headings/heading-entity-gap-before-kept-semicolons-trailing]
+[fixture: names-and-headings/heading-entity-gap-before-kept-semicolons-tab]
+[test: agentflow: a form feed after the semicolons that end a heading line]
+[fixture: names-and-headings/heading-entity-gap-connector-before-directive-and-kept-semicolons]
+[fixture: names-and-headings/heading-entity-gap-global-before-kept-semicolons-trailing]
+[fixture: names-and-headings/heading-entity-gap-before-directive-and-three-semicolons]
+[fixture: names-and-headings/heading-three-semicolons-two-ignored-trailing]
+
 空白を除いてもエンティティにならない場合は、通常どおり末尾の空白を除きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
 文を終える `;` の前に空白を置かず、Prettier は `a ;` を `a;` と印字します。
