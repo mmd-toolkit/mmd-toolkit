@@ -129,9 +129,14 @@ What follows a description block on such a line is the exception, as
 between `x-axis` and its value is that of a keyword before what it takes, for
 which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 for spaces and tabs. When such a line is the line of the header, the statements
-stay on the header's line. A `;` that the rule ignores at the end of the line is
-dropped. [Flowchart](./flowchart.md#semicolons) and
-[swimlane](./flowchart.md#semicolons) diagrams drop this final ignored `;` too;
+go below the header together, as below any header, since the header word holds
+nothing that the rule reads. A directive before the first of them goes with
+them, and the whitespace after the header is left out. Where a `;` stands
+between the header and the first statement, they stay on the header's line: the
+`;` stays as written, and a statement that moved would take it to the start of
+its line. A `;` that the rule ignores at the end of the line is dropped.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop this final ignored `;` too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form. The line that is printed has no `;` for the rule to read, so its
 whitespace is formatted as anywhere else. After the ignored final `;` is
@@ -142,9 +147,16 @@ space before and one space after for spaces and tabs.
 [fixture:
 statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together] [fixture:
-statements-one-per-line/line-rule-line-after-the-header-kept-together] [fixture:
+statements-one-per-line/line-rule-line-goes-below-the-header] [fixture:
+statements-one-per-line/directive-before-a-line-rule-line-goes-below-the-header]
+[fixture:
+statements-one-per-line/description-block-before-a-line-rule-line-goes-below-the-header]
+[fixture:
+statements-one-per-line/semicolon-before-a-line-rule-line-stays-on-the-header-line]
+[fixture:
 statements-one-per-line/classdef-semicolon-ignored-by-the-line-rule-dropped]
-[fixture: statements-one-per-line/protected-keyword-gap]
+[fixture: statements-one-per-line/protected-keyword-gap] [test: starts at the
+directive before its first statement]
 
 Input
 ([statements-one-per-line/header-then-axis-input.mmd](../tests/fixtures/quadrant/statements-one-per-line/header-then-axis-input.mmd)):
@@ -536,17 +548,33 @@ written.
 
 [fixture: styles/style-colon-padding] [fixture: styles/style-colon-tab-padding]
 
-Keep a style's interior as written when it contains trivia, whitespace other
-than ASCII spaces and tabs, a semicolon or a second colon, or lies on a
-protected semicolon line. The allowed suffix after a second colon is not
-interpreted. These guards take precedence over colon spacing. The guard of a
-second colon keeps what mermaid.js draws: the point
+A directive beside that colon stands as
+[Directives between tokens](./compatibility.md#directives-between-tokens) says,
+touching both sides before the colon and between two spaces after it:
+`radius %%{wrap}%%:  10` is printed `radius%%{wrap}%%: 10`, and
+`color:%%{wrap}%% #f00` is printed `color: %%{wrap}%% #f00`. A directive inside
+the name or the value stays where it stands.
+
+Keep a style's interior as written when it contains a comment, or whitespace
+other than ASCII spaces and tabs, a semicolon, or a second colon outside its
+directives. The allowed suffix after a second colon is not interpreted. These
+guards take precedence over colon spacing. Where the line rule of mermaid.js
+reads a gap beside the colon
+([Statements one per line](#statements-one-per-line)), the gap keeps whether it
+holds whitespace: a run of spaces and tabs is printed as one space. Where such a
+gap holds a directive, the style keeps its interior as written, since the form
+beside a directive adds or removes whitespace there. The guard of a second colon
+keeps what mermaid.js draws: the point
 `A: [0.3, 0.6] radius :  10: keep  suffix,color:#AbC: ignored`, formatted like a
 style with one colon, draws another figure (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: styles/style-extra-colon-kept] [fixture: styles/style-directive-kept]
-[fixture: styles/style-semicolon-protected] [fixture:
+[fixture: styles/style-extra-colon-kept] [fixture:
+styles/style-directive-colon-gaps] [fixture:
+styles/style-directive-with-a-semicolon] [fixture:
+styles/style-after-the-last-semicolon] [fixture:
+styles/style-colon-read-by-line-rule] [fixture:
+styles/style-directive-read-by-line-rule-kept] [fixture:
 styles/styles-after-one-space] [fixture: styles/comma-after-one-space] [fixture:
 styles/style-text-as-written]
 
@@ -668,16 +696,16 @@ The text of an axis, of a quadrant, and of a point in quotes is printed without
 them where it is plain, as the examples in the documentation of mermaid.js write
 it (see [The quotes of a text](./compatibility.md#the-quotes-of-a-text)):
 `quadrant-1 "A"` is printed `quadrant-1 A`. A text is plain where it is words of
-ASCII letters, ending in digits, with one space between them, whose parts may be
-joined by a single `-` or `_` (`"high-value"` is printed `high-value`, and
-`"A_B"` is printed `A_B`), and none of the parts is one that the lexer reads as
-a unit of its own, nor is `x-axis` or `y-axis` in the text: the lexer reads a
-`-` and a `_` as the end of a word, so a part after it starts a word
-(`"my-title"` and `"my-x-axis"` stay in quotes). A `;` that follows the text on
+ASCII letters, digits, `_`, and `-`, with one space between them, that do not
+start with a `-`, and where the lexer reads no keyword at the start of a run of
+letters: `"a1b"` is printed `a1b`, and `"x_1"` is printed `x_1`, while
+`"my-title"` and `"my-x-axis"` stay in quotes. A `;` that follows the text on
 its line is dropped with the line break that replaces it, and the text loses its
 quotes as it does without the `;`: `quadrant-1 "A";` is printed `quadrant-1 A`.
 
-[fixture: quotes/texts-before-a-semicolon]
+[fixture: quotes/texts-before-a-semicolon] [fixture:
+quotes/texts-that-need-quotes] [fixture:
+quotes/texts-with-digits-and-marks-without-quotes]
 
 The text of a point that holds a closed directive loses its quotes too, since
 mermaid.js removes the directive before it reads the text: `"x%%{init: {}}%%y"`
@@ -688,10 +716,13 @@ name, as in the string: `"A%%{init: {}}%%"` is printed `A%%{init: {}}%%`.
 quotes/point-with-a-directive-at-its-end]
 
 Directives that touch one another at an end of such a text of a point, an axis,
-or a quadrant have one space between them where the end has a space beside it,
-and stay touching where it has none, as the formatter prints them without the
-quotes: `x-axis "%%{x}%%%%{y}%%A"` is printed `x-axis %%{x}%% %%{y}%% A`, and
-`x-axis "A%%{x}%%%%{y}%%"` is printed `x-axis A %%{x}%%%%{y}%%`.
+or a quadrant are printed as without the quotes: with one space between them
+where the first of them stands after a space in the output or starts its line
+(see
+[Directives that touch each other](./compatibility.md#directives-that-touch-each-other)).
+`x-axis "%%{x}%%%%{y}%%A"` is printed `x-axis %%{x}%% %%{y}%% A` and
+`x-axis "A%%{x}%%%%{y}%%"` is printed `x-axis A %%{x}%% %%{y}%%`, while the
+point `"D%%{x}%%%%{y}%%": [0.1, 0.2]` is printed `D%%{x}%%%%{y}%%: [0.1, 0.2]`.
 
 [fixture: quotes/points-and-axes-with-touching-directives]
 
@@ -965,6 +996,15 @@ other diagrams (see
 multi-line-statements/name-then-colon-on-the-next-line-joined] [fixture:
 multi-line-statements/point-with-styles-over-lines-joined]
 
+The spaces and tabs at the end of a line after a `:`, a `[`, or a `,` are left
+out, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) says. Those
+after a name stay: mermaid.js rejects a name that the line break touches. A name
+that ends in one of these marks keeps them too.
+
+[fixture: multi-line-statements/comment-line-inside-kept] [fixture:
+multi-line-statements/semicolon-joining-changes-kept] [fixture:
+multi-line-statements/comma-name-before-a-comment-kept]
+
 In points and accessibility line statements, keep the line breaks beside
 comments and beside directives that start a line, join a line break after a
 directive that ends a line (see
@@ -974,7 +1014,8 @@ inside the statement.
 [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
 reason for that column. Preserve each first gap-line tail and complete directive
 interiors; multiline names and other value ranges stay whole. A line break next
-to a comment or a directive stays, and so does the whitespace before it, as
+to a comment or a directive stays, and so does the whitespace before it where
+the paragraph above does not leave it out, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
@@ -989,14 +1030,20 @@ change, as [Directives](./flowchart.md#directives) says.
 [fixture: multi-line-statements/point-trivia-with-multiline-label] [fixture:
 multi-line-statements/accessibility-trivia-continuations]
 
-Other statements with multiline trivia retain their layout. Joining comment
-regions keep the original layout too. In a point and in an accessibility
-statement, a line break stays where joining it, with one space or with nothing,
-could change which `;` the line rule ignores, and where a `;` ends the last
-line; any other line break is joined as usual, also in a statement that holds a
-`;`. Any other statement over several lines is kept as written when a line break
-of it stays. The same decision applies to a `;` in another statement on its
-final line (see [Statements one per line](#statements-one-per-line)). The form
+A line break inside a directive is a part of the directive. Where the only line
+breaks of another statement are inside directives, the directives keep their
+lines and the rest of the statement is printed as on one line: a directive over
+several lines between `color:` and `#f00` of a `classDef` leaves
+`color: %%{…}%% #f00`, with the lines of the directive as written. Another
+statement with a comment, or with a directive and a line break outside its
+directives, keeps its layout. Joining comment regions keep the original layout
+too. In a point and in an accessibility statement, a line break stays where
+joining it, with one space or with nothing, could change which `;` the line rule
+ignores, and where a `;` ends the last line; any other line break is joined as
+usual, also in a statement that holds a `;`. Any other statement over several
+lines is kept as written when a line break of it stays. The same decision
+applies to a `;` in another statement on its final line (see
+[Statements one per line](#statements-one-per-line)). The form
 `style \n: [0.2, 0.7]; title x:#y;` (with `\n` for a line break) stays instead
 of `  style: [0.2, 0.7]; title x:#y;`, since every version of mermaid.js that
 counts draws different title text for the latter (see
@@ -1006,7 +1053,9 @@ counts draws different title text for the latter (see
 multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
 multi-line-statements/semicolon-joining-changes-kept] [fixture:
 multi-line-statements/comment-line-inside-kept] [fixture:
-multi-line-statements/directive-inside-kept]
+multi-line-statements/directive-inside-kept] [fixture:
+multi-line-statements/directive-over-lines-in-class-definition] [fixture:
+multi-line-statements/directive-over-lines-in-title]
 
 A `;` alone does not prevent joining.
 
@@ -1032,10 +1081,10 @@ What the line holds and where it ends follow
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029).
 Where it ends before the styles, the `classDef` is incomplete, and the input is
 rejected. A `;` that the line rule ignores on the line after the comment line
-(`style color:#f00;`) stays where it is.
+(`style color:#f00;`) is dropped, as at the end of any line.
 
-[test: a semicolon that the line rule ignores, after a comment line after U+2028
-inside the name of a class]
+[test: no semicolon that the line rule ignores, after a comment line after
+U+2028 inside the name of a class]
 
 ### Multi-line values
 

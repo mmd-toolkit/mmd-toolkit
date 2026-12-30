@@ -60,7 +60,7 @@ mermaid.js がディレクティブを取り除いた後に `;` がヘッダー�
 横のディレクティブとコメントは、初めからコロンのない行と同じに印字します。
 `cynefin-beta%%{x}%%:%% c` は `cynefin-beta%%{x}%% %% c` と印字します。
 ディレクティブは行の終わりではないので、前に空白を置きません。
-`cynefin-beta%%{x}%%:%%{y}%%` は `cynefin-beta %%{x}%%%%{y}%%` と印字します。
+`cynefin-beta%%{x}%%:%%{y}%%` は `cynefin-beta %%{x}%% %%{y}%%` と印字します。
 
 [fixture: cynefin/header/colon-between-touching-directives-dropped]
 [fixture: cynefin/header/colon-before-comment-dropped]
@@ -255,7 +255,7 @@ mermaid.js も領域の区切りにした波括弧を拒否するので、閉じ
 保つセミコロンの行では、領域の語と最初の項目も同じ行に保ちます。
 項目だけを次の行へ動かすと、次の整形で項目同士が分かれるためです。
 
-[fixture: cynefin/semicolons/review-semicolon-following-pair]
+[fixture: cynefin/semicolons/match-before-item-separator]
 
 [fixture: cynefin/domains-and-items/open-body]
 
@@ -337,9 +337,10 @@ cynefin-beta
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えます。
 Cynefin は文法上のセミコロンを持たず、
 mermaid.js は普通の領域の後のセミコロンを拒否するので、セミコロンは加えません。
-文字列の中の `;` のように、`;` がある行は、
-その行の文を同じ行に残します（詳しくは、
-[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
+文字列の中の `;` のように、`;` がある行も、
+ほかの行と同じように文の間で分けます。
+ただし、
+[`;` を含む行](./compatibility.ja.md#-を含む行)でまとめて残す行は除きます。
 遷移と共通文には可視 EOL が要ります。
 領域の構文に見える title の内容は一つの値のままにし、
 空の説明ブロックも項目列を終える文として残します。
@@ -358,7 +359,7 @@ mermaid.js は普通の領域の後のセミコロンを拒否するので、セ
 
 [fixture: cynefin/statements-one-per-line/empty-description-redeclare]
 
-[fixture: cynefin/statements-one-per-line/semicolon-line-kept]
+[fixture: cynefin/statements-one-per-line/semicolon-line-broken]
 
 入力（エスケープ表記）:
 `"cynefin-beta\ncomplex\"Left\"clear\"Right\"chaotic-->clear\nconfusion\"End\""`
@@ -1537,10 +1538,12 @@ YAML ブロックの開きの行の `-;--` や `---;` も、
 同じ行で後に続くものと一緒の行に印字します。
 後の行の項目には [Domains and items](#domains-and-items) の決まりを適用します。
 たとえば、`"after"   "next"` は 2 行に分けます。
-文の最後の行にも `;` があるときは、後の行をすべて字下げせず、
-書かれたまま残します。
-最後の行が `"tail;"` なら、その前の `"after"   "next"` は分けず、
-最後の行の `"a" "b;"` も同じ行に残します。
+文の最後の行が `;` を持つ項目 1 つだけのときと、
+[`;` を含む行](./compatibility.ja.md#-を含む行)で項目が同じ行に残るときは、
+後の行をすべて字下げせず、書かれたまま残します。
+最後の行が `"tail;"` なら、その前の `"after"   "next"` は分けません。
+最後の行が `"a" "b;"` なら、2 つの項目を 2 行に印字し、
+その前の行には上の決まりを適用します。
 
 [fixture: semicolons/later-lines-before-second-semicolon]
 [fixture: semicolons/later-line-with-second-semicolon]
@@ -1548,7 +1551,6 @@ YAML ブロックの開きの行の `-;--` や `---;` も、
 [fixture: semicolons/touching-items-after-first-line]
 [fixture: semicolons/touching-items-before-later-items]
 [fixture: semicolons/touching-items-with-follower-before-later-items]
-[fixture: semicolons/touching-items-before-kept-line]
 
 一致が `"style:#x"` の中のものだけのときや、
 `;` が後続のコメントの中にしかないときは、`accDescr` の前に空白を入れます。
@@ -1633,7 +1635,9 @@ mermaid.js の行の規則が、もう一方を無視するようになるため
 
 ```mmd
 cynefin-beta
-  complex "style:#fixed"; "SuffixItem"
+  complex
+    "style:#fixed";
+    "SuffixItem"
 ```
 
 [fixture: cynefin/semicolons/review-semicolon-following-pair]
@@ -1659,12 +1663,18 @@ cynefin-beta
 
 ```mmd
 cynefin-beta
-  complex "a;" clear "b" "c"
+  complex
+    "a;"
+  clear
+    "b"
+    "c"
 ```
 
-2 つの文の間で行の規則が無視する `;` は、書かれた空白によらず、
-直前のトークンに付け、後ろに空白 1 つを置きます。
-文の間の隙間には空白 1 つを置くからです。
+2 つの文の間で行の規則が無視する `;` は、前に書かれた空白によらず、
+直前のトークンに付けます。
+2 つの文の間で行を分けるところでは、`;` を行の終わりに置きます。
+同じ行に残すところでは、文の間の隙間には空白 1 つを置くので、
+後ろに空白 1 つを置きます。
 キーワードの直後に書かれた空白は、空白 1 つにして残します。
 `%%{%%{wrap}%%init: {"label":"style:#x"}}%%` の後では、
 `cynefin-beta ;complex "A"` の空白を保ちます。
