@@ -196,27 +196,29 @@ statements-one-per-line/section-without-trailing-whitespace-moves-the-event]
 
 A line that holds a `;` keeps its statements together: the line rule of
 mermaid.js removes the last `;` of a line that holds `style` and, after it, a
-`:` and a `#` with no whitespace between them, and, in every version that
-counts, moving a statement to a line of its own changes the drawing or is
-rejected (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-After `accDescr { style:#x }`, `a;b : e` is the period `ab `, while `a;b : e` on
-a line of its own is the period `a;b `. In every version that counts, moving the
-statements of such a line to lines of their own changes the drawing or is
-rejected, so they stay on their line, with the whitespace between them formatted
-as anywhere else, and the `;` stays as written (see
+`:` and a `#` with no whitespace between them, and moving a statement to a line
+of its own makes the rule stop ignoring a `;`, or ignore another. A line split
+at a description block is the exception, where mermaid.js reads the new lines as
+the one line: `accDescr { style:#x } a;b : e`, where the period is `ab `, is
+printed `accDescr: style:#x` and `ab : e`. After `accDescr { style:#x; }`,
+`a;b : e` is the period `ab ` too, but on lines of their own the rule would
+remove the `;` of the description instead, and in every version that counts that
+changes the drawing or is rejected. So the statements of such a line stay on it,
+with the whitespace between them formatted as anywhere else, and the `;` stays
+as written (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 For a `;` inside a closed directive, see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 
-A `;` in the last line of the text of an `accDescr` block over several lines
-keeps the statement that follows its `}` on that line too: `accDescr {`, a line
-break, and `alpha;}` stay with `Phase : done` on one line.
+What follows the `}` of an `accDescr` block over several lines goes to a line of
+its own also where the last line of its text holds a `;`: `accDescr {`, a line
+break, and `alpha;} Phase : done` are printed as `accDescr: alpha;` and
+`Phase : done`.
 
 [fixture:
-statements-one-per-line/description-block-end-line-keeps-next-statement]
+statements-one-per-line/description-block-end-line-splits-next-statement]
 
 Input
 ([statements-one-per-line/header-direction-then-title-input.mmd](../tests/fixtures/timeline/statements-one-per-line/header-direction-then-title-input.mmd)):

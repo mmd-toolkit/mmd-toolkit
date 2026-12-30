@@ -225,12 +225,15 @@ mermaid.js が 2 つの文を読んだ所では、
 
 `;` がある行は、その文を一緒に残します。
 文の間の空白はほかと同じに整形し、`;` は書かれたまま残します。
+ただし、
+説明ブロックの所で分ける場合は別です（詳しくは
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 行の 2 つの文の間の空白とタブは、空白 1 つにします。
 続けて並ぶ値の間の空白として、
 [規則 1](./printed-form.ja.md#1-記号の横の空白) が与えます。
 Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-そのため、`accDescr { style:#x } a : 1d;` はそのまま印字し、
-空白が 2 つある `accDescr { style:#x }  a : 1d;` は、空白 1 つで印字します。
+そのため、`accDescr { style:#x; } a : 1d;` はそのまま印字し、
+空白が 2 つある `accDescr { style:#x; }  a : 1d;` は、空白 1 つで印字します。
 閉じたディレクティブの中の `;` については、
 [`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 
@@ -302,7 +305,7 @@ gantt
 
 ```mmd
 gantt
-accDescr { style:#x } a : 1d;
+accDescr { style:#x; } a : 1d;
 inclusiveEndDates weekday monday
 ```
 
@@ -311,7 +314,7 @@ inclusiveEndDates weekday monday
 
 ```mmd
 gantt
-  accDescr { style:#x } a : 1d;
+  accDescr { style:#x; } a : 1d;
   inclusiveEndDates
   weekday monday
 ```

@@ -1342,9 +1342,14 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  accDescr {}\n  autonumber % style:#x;\n  %%{init: {}}%% %% e\n",
   ],
   [
-    "an ignored entity semicolon before U+2028 keeps end with its description block before and",
+    "an ignored entity semicolon before U+2028 splits end from its description block before and",
     "sequenceDiagram\npar outer\nloop x\nA->>B: body\naccDescr {style:#x} end #ab1;\u2028\nand other\nA->>C: other\nend\n",
-    "sequenceDiagram\n  par outer\n    loop x\n      A ->> B: body\n      accDescr {style:#x} end #ab1;\u2028\n  and other\n    A ->> C: other\n  end\n",
+    "sequenceDiagram\n  par outer\n    loop x\n      A ->> B: body\n      accDescr: style:#x\n    end #ab1\u2028\n  and other\n    A ->> C: other\n  end\n",
+  ],
+  [
+    "a comment with U+2028 before a `;` that the line rule reads on neither line after a description block",
+    "sequenceDiagram\naccDescr {style:#x} A->>B: a #c\u2028d;\n",
+    "sequenceDiagram\n  accDescr: style:#x\n  A ->> B: a #c\u2028d;\n",
   ],
   [
     "U+2029 between an accDescr block and an end whose comment ends in `#;`, which goes to a line of its own",
@@ -3490,7 +3495,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 in an empty accDescr block that a `~` word of an ER block reaches",
     'erDiagram\nA { List~int~ a "x;" } accDescr {\u2028} B { List~str~ b }\n',
-    'erDiagram\n  A { List~int~ a "x;" } accDescr {\u2028} B { List~str~ b\n  }\n',
+    'erDiagram\n  A {\n    List~int~ a "x;"\n  }\n  accDescr {}\n  B {\n    List~str~ b\n  }\n',
   ],
   [
     "U+2028 before an ER attribute name whose next attribute holds `~`",
@@ -8157,7 +8162,7 @@ const requirementLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 between an accessibility description over lines that holds `direction` and a direction statement in a requirement diagram",
     "requirementDiagram\naccDescr {\ndirection TB;}\u2028direction LR\n",
-    "requirementDiagram\n  accDescr {\n    direction TB;} direction LR\n",
+    "requirementDiagram\n  accDescr {\n    direction TB;}\n  direction LR\n",
   ],
   [
     "U+2028 between an indented accessibility description that holds `direction` and a direction statement in a requirement diagram",
@@ -8167,37 +8172,37 @@ const requirementLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 between two accessibility descriptions that hold `direction`, before a direction statement in a requirement diagram",
     "requirementDiagram\naccDescr {direction TB;}\u2028accDescr {direction BT;}\u2028direction LR\n",
-    "requirementDiagram\naccDescr {direction TB;}\u2028accDescr {direction BT;}\u2028direction LR\n",
+    "requirementDiagram\naccDescr { direction TB; }\u2028accDescr { direction BT; }\u2028direction LR\n",
   ],
   [
     "U+2028 between an accessibility description with a text over lines and a direction statement, after a relationship in a requirement diagram",
     'requirementDiagram\na - satisfies -> "b;" accDescr {\ndirection TB\n}\u2028direction LR;\n',
-    'requirementDiagram\n  a - satisfies -> "b;" accDescr {\n    direction TB\n  } direction LR;\n',
+    'requirementDiagram\n  a - satisfies -> "b;" accDescr {\n    direction TB\n  }\n  direction LR;\n',
   ],
   [
     "U+2028 between an accessibility description with a U+2028 that becomes a space and a direction statement in a requirement diagram",
     'requirementDiagram\n  accDescr {\u2028"a";}\u2028direction LR\n',
-    'requirementDiagram\n  accDescr { "a"; }\u2028direction LR\n',
+    'requirementDiagram\n  accDescr: "a";\n  direction LR\n',
   ],
   [
     "U+2028 between an accessibility description with a line break in a directive and a direction statement in a requirement diagram",
     "requirementDiagram\n  accDescr {a%%{init: {\n}}%%}\u2028direction LR;\n",
-    "requirementDiagram\n  accDescr {a%%{init: {\n}}%%}\u2028direction LR;\n",
+    "requirementDiagram\n  accDescr: a %%{init: {\n}}%%\n  direction LR;\n",
   ],
   [
     "U+2028 between an empty accessibility description that starts its line and a direction statement in a requirement diagram",
     "requirementDiagram\naccDescr {}\u2028direction LR;\n",
-    "requirementDiagram\n  accDescr {} direction LR;\n",
+    "requirementDiagram\n  accDescr {}\n  direction LR;\n",
   ],
   [
     "U+2028 between an empty accessibility description with a directive over lines and a direction statement, after a relationship in a requirement diagram",
     'requirementDiagram\na - satisfies -> "b;" accDescr {%%{a}%%\n}\u2028direction LR;\n',
-    'requirementDiagram\n  a - satisfies -> "b;" accDescr {%%{a}%%\n  } direction LR;\n',
+    'requirementDiagram\n  a - satisfies -> "b;" accDescr {%%{a}%%}\n  direction LR;\n',
   ],
   [
     "U+2028 between an empty accessibility description over lines and a direction statement, after a relationship in a requirement diagram",
     'requirementDiagram\na - satisfies -> "b;" accDescr {\n}\u2028direction LR;\n',
-    'requirementDiagram\n  a - satisfies -> "b;" accDescr {}\u2028direction LR;\n',
+    'requirementDiagram\n  a - satisfies -> "b;" accDescr {}\n  direction LR;\n',
   ],
   [
     "U+2028 between two relationships after a string where a U+2028 parts `style` from `:#`, in a requirement diagram",
@@ -8212,7 +8217,7 @@ const requirementLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 between an accessibility description block where a U+2028 parts `style` from `:#` and a relationship, in a requirement diagram",
     "requirementDiagram\naccDescr {style\u2028:#x;a;}\u2028a - satisfies -> b\n",
-    "requirementDiagram\n  accDescr {style\u2028:#x;a;} a - satisfies -> b\n",
+    "requirementDiagram\n  accDescr: style\u2028:#x;a;\n  a - satisfies -> b\n",
   ],
 ]
 
@@ -13560,7 +13565,7 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
   [
     "state: U+2028 inside an accDescr block that a semicolon follows",
     "stateDiagram-v2\naccDescr {a\u2028b} ; A\n",
-    "stateDiagram-v2\n  accDescr {a\u2028b} ; A\n",
+    "stateDiagram-v2\n  accDescr: a\u2028b\n  ;\n  A\n",
   ],
   [
     "state: U+2028 inside an accDescr block that a comment follows",
@@ -14725,17 +14730,17 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "gantt: U+2028 between statements of a line that holds a `;`",
     "gantt\naccDescr {d;}\u2028section s\n",
-    "gantt\n  accDescr { d; } section s\n",
+    "gantt\n  accDescr: d;\n  section s\n",
   ],
   [
     "gantt: U+2028 between statements where a space would change the ignored `;`",
     "gantt\naccDescr {style:#x}\u2028accTitle: a;b\n",
-    "gantt\n  accDescr {style:#x}\u2028accTitle: a;b\n",
+    "gantt\n  accDescr: style:#x\n  accTitle: a;b\n",
   ],
   [
     "gantt: U+2028 between statements after a directive on a line that holds a `;`",
     "gantt\naccDescr {d;}%%{x}%%\u2028section s\n",
-    "gantt\n  accDescr { d; }%%{x}%%\u2028section s\n",
+    "gantt\n  accDescr: d;\n  %%{x}%% section s\n",
   ],
   [
     "gantt: U+2028 between statements of a line that a comment line joins to the next",
@@ -14750,17 +14755,17 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "journey: U+2028 between statements of a line that holds a `;`",
     "journey\naccDescr {d;}\u2028section s\n",
-    "journey\n  accDescr { d; } section s\n",
+    "journey\n  accDescr: d;\n  section s\n",
   ],
   [
     "journey: U+2028 between statements where a space would change the ignored `;`",
     "journey\naccDescr {style:#x}\u2028accTitle: a;b\n",
-    "journey\n  accDescr {style:#x}\u2028accTitle: a;b\n",
+    "journey\n  accDescr: style:#x\n  accTitle: a;b\n",
   ],
   [
     "journey: U+2028 between statements after a directive on a line that holds a `;`",
     "journey\naccDescr {d;}%%{x}%%\u2028section s\n",
-    "journey\n  accDescr { d; }%%{x}%%\u2028section s\n",
+    "journey\n  accDescr: d;\n  %%{x}%% section s\n",
   ],
   [
     "journey: U+2028 between statements of a line that a comment line joins to the next",
@@ -14775,17 +14780,17 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "timeline: U+2028 between statements of a line that holds a `;`",
     "timeline\naccDescr {d;}\u2028section s\n",
-    "timeline\n  accDescr { d; } section s\n",
+    "timeline\n  accDescr: d;\n  section s\n",
   ],
   [
     "timeline: U+2028 between statements where a space would change the ignored `;`",
     "timeline\naccDescr {style:#x}\u2028accTitle: a;b\n",
-    "timeline\n  accDescr {style:#x}\u2028accTitle: a;b\n",
+    "timeline\n  accDescr: style:#x\n  accTitle: a;b\n",
   ],
   [
     "timeline: U+2028 between statements after a directive on a line that holds a `;`",
     "timeline\naccDescr {d;}%%{x}%%\u2028section s\n",
-    "timeline\n  accDescr { d; }%%{x}%%\u2028section s\n",
+    "timeline\n  accDescr: d;\n  %%{x}%% section s\n",
   ],
   [
     "timeline: U+2028 between statements of a line that a comment line joins to the next",
@@ -14955,17 +14960,17 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "gantt: U+2029 between statements of a line that holds a `;`",
     "gantt\naccDescr {d;}\u2029section s\n",
-    "gantt\n  accDescr { d; } section s\n",
+    "gantt\n  accDescr: d;\n  section s\n",
   ],
   [
     "journey: U+2029 between statements of a line that holds a `;`",
     "journey\naccDescr {d;}\u2029section s\n",
-    "journey\n  accDescr { d; } section s\n",
+    "journey\n  accDescr: d;\n  section s\n",
   ],
   [
     "timeline: U+2029 between statements of a line that holds a `;`",
     "timeline\naccDescr {d;}\u2029section s\n",
-    "timeline\n  accDescr { d; } section s\n",
+    "timeline\n  accDescr: d;\n  section s\n",
   ],
   [
     "xychart: U+2029 between statements of a line that holds a `;` in a string",
@@ -57109,12 +57114,12 @@ describe("a direction line that starts with %% after another statement on its li
     [
       "ER: keeps a direction line that starts with %% where a comment in the block before keeps the line before",
       "erDiagram\naccDescr {\na\u2028%% c\nx\nb} ; direction LR\u2028[direction TB]\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
-      "erDiagram\n  accDescr {\na\u2028%% c\nx\nb} ; direction LR\u2028[direction TB]\n  accDescr {\n    a} %% direction TB\n  A ||--o{ B : x\n",
+      "erDiagram\n  accDescr {\n    a\u2028%% c\nx\n    b}\n  ; direction LR [direction TB]\n  accDescr: a\n  %% direction TB\n  A ||--o{ B : x\n",
     ],
     [
       "ER: keeps a direction line that starts with %% where the line rule keeps the block before the line before",
       "erDiagram\naccDescr {\nstyle a:#x;\u2028b\nc} ; direction LR\u2028[direction TB]\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
-      "erDiagram\n  accDescr {\nstyle a:#x;\u2028b\nc} ; direction LR\u2028[direction TB]\n  accDescr {\n    a} %% direction TB\n  A ||--o{ B : x\n",
+      "erDiagram\n  accDescr {\n    style a:#x;\u2028b\n    c}\n  ; direction LR [direction TB]\n  accDescr: a\n  %% direction TB\n  A ||--o{ B : x\n",
     ],
     [
       "ER: puts a direction line that starts with %% on a line of its own where an ignored `;` stands on a line before",
@@ -57291,9 +57296,9 @@ describe("a state statement that joining would turn into a direction line", () =
       "stateDiagram-v2\n  accDescr {} %% direction LR\n",
     ],
     [
-      "state: keeps U+2028 inside an empty description block after a statement on a line with a `;`",
+      "state: prints {} for an empty description block with U+2028 before a direction on a `;` line",
       "stateDiagram-v2\nA : x; accDescr {\u2028} direction LR\n",
-      "stateDiagram-v2\n  A : x; accDescr {\u2028} direction LR\n",
+      "stateDiagram-v2\n  A: x\n  ;\n  accDescr {}\n  direction LR\n",
     ],
     [
       "state: keeps U+2028 inside an empty description block before a %% direction line on a `;` line",
@@ -57308,7 +57313,7 @@ describe("a state statement that joining would turn into a direction line", () =
     [
       "state: prints {} for an empty description block with U+2028 on a `;` line without a direction",
       "stateDiagram-v2\nA : x; accDescr {\u2028} B\n",
-      "stateDiagram-v2\n  A: x; accDescr {} B\n",
+      "stateDiagram-v2\n  A: x\n  ;\n  accDescr {}\n  B\n",
     ],
     [
       "state: joins a classDef of a composite state on the line that opens its body with a `;`",
@@ -59024,5 +59029,22 @@ describe("a U+2028 in a comment on a header line that holds a `;`", () => {
     ],
   ])("%s", async (_name, text) => {
     await expectKept(text, text)
+  })
+})
+
+describe("a U+2028 in a comment on a line where a statement follows a description block", () => {
+  it.each([
+    [
+      "timeline: the line holds a U+2028 and stays as written",
+      "timeline\naccDescr { style:#x } a;b : e %% c\u2028d\n: f\n",
+      "timeline\n  accDescr { style:#x } a;b : e %% c\u2028d\n: f\n",
+    ],
+    [
+      "timeline: the same line with a space there is split",
+      "timeline\naccDescr { style:#x } a;b : e %% c d\n: f\n",
+      "timeline\n  accDescr: style:#x\n  ab : e %% c d\n     : f\n",
+    ],
+  ])("%s", async (_name, input, expected) => {
+    await expectKept(input, expected)
   })
 })

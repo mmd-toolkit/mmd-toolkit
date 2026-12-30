@@ -315,8 +315,9 @@ mermaid.js が拒否します。
 空の description ブロックがある subgraph の見出しの行も、
 テキストを `:` に寄せると `direction` を持つ `accTitle` と `accDescr` の行で、
 その行かテキストの行に `;` か `%%` があるものも、同じです。
-そのような行の文は、
-行に一緒に残ります（[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
+そのような行の文は、行に一緒に残ります。
+ただし、説明ブロックの所で分ける場合は別です。
+詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
 その行にあるブロックはブロックとして印字します。
 `{` の行にある属性は、その行が上の行のどれかであれば、そこに残り、
 ソースに空白がなくても、前に空白が 1 つ入ります。
@@ -627,6 +628,7 @@ Prettier にない種類の隙間を、ほかの図がその隙間に印字す�
 [fixture: attribute-spacing/directive-continuation-tabs]
 
 閉じたディレクティブの外にあって残る `;` は、その行の文をひとまとめに残します。
+ただし、説明ブロックの所で分ける場合は別です。
 詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
 しかし継続行の字下げは残しません。
 文字列の中に `;` がある属性の継続行も、ほかと同じにそろえます。
@@ -1222,8 +1224,9 @@ mermaid.js が行をどう読むかを決めないかぎり通常どおり整形
 また、保持する `;` がある行は、その文を一緒に残します。
 mermaid.js の行の規則は行のテキストを読み、テキストを別の行に動かすと、
 規則に合う行と、規則が無視する `;` が、
-変わるからです（[スタイルとクラス](#スタイルとクラス)と
-[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
+変わるからです（[スタイルとクラス](#スタイルとクラス)を参照）。
+説明ブロックの所で分ける場合は別です。
+詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
@@ -2121,6 +2124,7 @@ mermaid.js は、それを書かれたまま subgraph のノードに並べ、
 後の行については[属性ブロック](#属性ブロック)で述べます。
 見出しはその行に残し、本体と `end` は、ほかの subgraph と同じに置きます。
 `;` のある行は、ここでも、その行の文をまとめたまま印字します。
+ただし、説明ブロックの所で分ける場合は別です。
 
 [fixture: subgraphs/written-line-end-after-a-statement]
 [fixture: subgraphs/written-line-end-after-a-block]
