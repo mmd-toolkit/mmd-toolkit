@@ -59204,7 +59204,6 @@ describe("a U+2028 or a U+2029 at an end of the link text of a Wardley map", () 
       `wardley-beta\n  A -> B;${printed}\n`,
     )
   })
-  })
 })
 
 /**
