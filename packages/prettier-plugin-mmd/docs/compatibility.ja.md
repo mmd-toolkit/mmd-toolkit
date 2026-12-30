@@ -13745,6 +13745,8 @@ flowchart、swimlane、agentflow、class、Gantt の図の `click` の呼び出�
 空の部分にも、ほかの部分と同じに、前の `,` の後ろの空白を置きます。
 ただし引数の末尾では、`)` の前に何も置きません。
 `f(x,,y)` は `f(x, , y)`、`f(,x)` は `f(, x)`、`f(x, )` は `f(x,)` になります。
+行の規則が無視する `;` だけを持つ部分も、空の部分です。
+`f(style:#x, ; )` は `f(style:#x,;)` と印字します。
 これは [規則 1](./printed-form.ja.md#1-記号の横の空白)が定める形で、
 Prettier は JavaScript の配列 `[x,,y]` を `[x, , y]` と印字します。
 引数の先頭と末尾の改行は、そこの空白とタブと一緒につなぎます。
@@ -13761,6 +13763,11 @@ Prettier は JavaScript の配列 `[x,,y]` を `[x, , y]` と印字します。
 横の `,` や括弧との間にほかの空白文字がある所です。
 ほかの空白文字には、mermaid.js が引数から取り除く U+00A0 などがあります。
 
+[fixture: flowchart/whitespace-between-tokens/call-blank-ignored-last-part]
+[fixture: flowchart/whitespace-between-tokens/swimlane-call-blank-ignored-last-part]
+[fixture: agentflow/click-statements/call-blank-ignored-last-part]
+[fixture: class/whitespace-between-tokens/call-blank-ignored-last-part]
+[fixture: gantt/click-statements/call-blank-ignored-last-part]
 [fixture: flowchart/whitespace-between-tokens/second-call-arguments-comment-lines]
 [fixture: flowchart/whitespace-between-tokens/swimlane-second-call-arguments-comment-lines]
 [fixture: agentflow/click-statements/second-call-arguments-directive-lines]
@@ -13780,16 +13787,6 @@ Prettier は JavaScript の配列 `[x,,y]` を `[x, , y]` と印字します。
 ただし、2 つの引数の間のコメント行やディレクティブの行は、この場合も字下げし、
 その次の行も字下げします。
 次の行の先頭の空白は、どの引数にも含まれないからです。
-
-- `f(style:#x, ;,y)` のように、
-  mermaid.js が空白しか読まない部分（下の行の決まりが `;`
-  を読まない）を含む引数。
-
-  [fixture: flowchart/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
-  [fixture: flowchart/whitespace-between-tokens/swimlane-callback-arguments-comment-lines-line-rule-kept]
-  [fixture: class/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
-  [fixture: gantt/click-statements/call-arguments-comment-lines-line-rule-kept]
-  [fixture: agentflow/click-statements/callback-arguments-comment-lines-line-rule-kept]
 
 - `f(style:#a,`、改行、`b;)` のように、
   つないだ行の別の `;` を行の規則が無視するようになる複数行の引数。

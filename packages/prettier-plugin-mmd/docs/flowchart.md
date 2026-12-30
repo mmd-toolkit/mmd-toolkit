@@ -3029,10 +3029,16 @@ flowchart LR
 
 ### Whitespace between tokens
 
-A call argument that contains only spaces and tabs after the ignored `;` is
-removed keeps the argument list as written, like any other blank argument.
+A call argument that holds only a `;` that the line rule ignores is an empty
+one, and is spaced as one (see
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)):
+`click A call f(style:#x, ; ,b)` is printed `click A call f(style:#x, ;, b)`,
+and `f(style:#x, ; )` is printed `f(style:#x,;)`, with the `;` where it stands.
 
-[fixture: whitespace-between-tokens/call-blank-ignored-part]
+[fixture: whitespace-between-tokens/call-blank-ignored-part] [fixture:
+whitespace-between-tokens/call-blank-ignored-last-part] [fixture:
+whitespace-between-tokens/call-blank-ignored-first-part] [fixture:
+whitespace-between-tokens/callback-arguments-comment-lines-blank-part-formatted]
 
 Within a line, a run of spaces and tabs between two tokens becomes one space, so
 that a line has one form whoever wrote it, and tokens that touch keep touching,

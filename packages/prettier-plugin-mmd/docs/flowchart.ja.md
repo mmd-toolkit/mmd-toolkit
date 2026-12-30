@@ -2985,10 +2985,17 @@ flowchart LR
 
 ### トークンの間の空白
 
-無視される `;` を取り除いた後に空白とタブだけが残る呼び出しの引数も、
-ほかの空白だけの引数と同じく、引数リストを書かれたまま残します。
+行の規則が無視する `;` だけを持つ呼び出しの引数は空の引数で、
+空の引数と同じように空白を置きます（詳しくは、
+[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
+を参照してください）。
+`click A call f(style:#x, ; ,b)` は `click A call f(style:#x, ;, b)` と印字し、
+`f(style:#x, ; )` は `;` をその位置に残して `f(style:#x,;)` と印字します。
 
 [fixture: whitespace-between-tokens/call-blank-ignored-part]
+[fixture: whitespace-between-tokens/call-blank-ignored-last-part]
+[fixture: whitespace-between-tokens/call-blank-ignored-first-part]
+[fixture: whitespace-between-tokens/callback-arguments-comment-lines-blank-part-formatted]
 
 同じ行の中で、2 つのトークンの間にある空白とタブの連続は、空白 1 つにします。
 行を、書いた人によらず 1 つの形にするためです。

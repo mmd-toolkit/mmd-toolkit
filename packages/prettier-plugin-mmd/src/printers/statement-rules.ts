@@ -2106,10 +2106,10 @@ export function findCallStretches(
  * arguments. A line break at the ends of a part goes with the whitespace there,
  * unless one line would be read otherwise: as a direction line of a class
  * diagram, or with a `;` that the line rule ignores. Arguments with a comment
- * or a directive inside one of them or beside other text on its line, with a
- * part of which mermaid.js reads nothing but whitespace, or with nothing but
- * whitespace stay as written (docs/compatibility.md, Call arguments that are
- * drawn the same).
+ * or a directive inside one of them or beside other text on its line, or with
+ * nothing but whitespace stay as written (docs/compatibility.md, Call
+ * arguments that are drawn the same). A part that holds only a `;` that the
+ * line rule ignores is spaced as an empty one.
  */
 export function normalizeCallArguments(
   source: Source,
@@ -2169,25 +2169,20 @@ export function normalizeCallArguments(
     while (to > from && isTrimmedFromArgument(text[to - 1])) to--
     return [from, to]
   })
-  // A single empty part is no list: `f( )` passes a blank argument, and `f()`
-  // the id.
+  // A single empty part is no list: nothing stands between the parentheses.
   if (trimmed.length === 1 && trimmed[0][0] === trimmed[0][1]) return
-  if (
-    trimmed.some(
-      ([from, to]) =>
-        from < to &&
-        [...textRead(source, range[0] + from, range[0] + to)].every(
-          isSpaceOrTab,
-        ),
-    )
-  )
-    return
   const edits: TextEdit[] = []
   const [offset] = range
   for (const [index, [from, to]] of trimmed.entries()) {
     const [start, end] = parts[index]
     const isLast = index === trimmed.length - 1
-    const space = index === 0 || (from === to && isLast) ? "" : " "
+    // The last argument is empty also where it holds only a `;` that the line
+    // rule ignores.
+    const space =
+      index === 0 ||
+      (isLast && textRead(source, offset + from, offset + to) === "")
+        ? ""
+        : " "
     edits.push(callArgumentsGap(source, [offset + start, offset + from], space))
     // The gap after an empty part is empty: the one before it holds the part.
     if (from < to)
