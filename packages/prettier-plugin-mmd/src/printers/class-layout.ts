@@ -642,7 +642,7 @@ function findMemberStretches(source: Source, statement: Node): Atom[] {
  * space is read as a space by all of them, and the general rule prints it. A
  * diagram whose settings set `flowchart.htmlLabels` to false can make a version
  * draw the whole gap after the mark of an attribute, which is then printed as
- * written
+ * written. The directives that stand in the gap of a method follow the mark
  * (docs/class.md, Member lines; docs/compatibility.md, Forms kept for versions
  * of mermaid.js that count).
  */
@@ -658,12 +658,15 @@ function findTabAfterVisibility(
     return undefined
   const gap = source.text.slice(member.range[0] + 1, first.range[0])
   if (!gap.startsWith("\t")) return undefined
-  const keptGap = settingsDisableHtmlLabels(source) ? gap : "\t"
-  return {
-    start: member.range[0],
-    end: first.range[0],
-    doc: member.type === "ClassMethod" ? mark : `${mark}${keptGap}`,
+  const stretch = { start: member.range[0], end: first.range[0] }
+  if (member.type === "ClassMethod") {
+    const directives = findTriviaBetween(source, stretch.start, stretch.end)
+      .map(({ range }) => source.text.slice(...range))
+      .join("")
+    return { ...stretch, doc: `${mark}${directives}` }
   }
+  const keptGap = settingsDisableHtmlLabels(source) ? gap : "\t"
+  return { ...stretch, doc: `${mark}${keptGap}` }
 }
 
 /**
@@ -686,7 +689,8 @@ export function printClassMember(
     text.includes("\u2029") ||
     text.includes(";") ||
     findClassSemicolonLines(source).has(lineStartOf(source, start)) ||
-    findTriviaBetween(source, start, end).length > 0
+    (member.type === "ClassAttribute" &&
+      findTriviaBetween(source, start, end).length > 0)
   )
     return undefined
   const values = collectValueNodes(member, classValueNodeTypes)

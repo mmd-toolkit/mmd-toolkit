@@ -21993,12 +21993,17 @@ class の属性と注釈は、可視性の印の後の空白や注釈内の余�
 Prettier は `f (  a  )` を `f(a);` と印字します。
 丸括弧と戻り型は並んで続く値で、その間には空白 1 つを置き、
 Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-注釈類、無視されたテキスト、行区切り、
-セミコロンの保護があるメソッドは原文を保ちます。
+メソッドの中のディレクティブはその位置に残します。
+mermaid.js は行を読む前にディレクティブを取り除くので、その横の隙間も整えます。
+無視されたテキスト、行区切り、セミコロンの保護があるメソッドは原文を保ちます。
+ディレクティブがある属性も原文を保ちます。
 
 [fixture: class/member-lines/method-padding]
 [fixture: class/member-lines/method-values-and-classifiers-runs-kept]
-[fixture: class/member-lines/method-trivia-and-semicolon-kept]
+[fixture: class/member-lines/method-directive-formatted]
+[fixture: class/member-lines/method-directive-after-tab-formatted]
+[fixture: class/member-lines/attribute-directive-after-tab-kept]
+[fixture: class/member-lines/method-semicolon-kept]
 [fixture: class/member-lines/runs-kept] [fixture: class/generic-types/kept]
 
 空白だけのラベルは、行末の、`:` の後の空白を残します。

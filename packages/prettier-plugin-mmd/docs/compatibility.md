@@ -22070,12 +22070,17 @@ before a nonempty return type.
 spaces and tabs: no whitespace before the `(` and inside the parentheses, as
 Prettier prints `f (  a  )` as `f(a);`, and one space between the parentheses
 and the return type, which are values that follow one another, as Prettier
-prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. Methods with trivia,
-ignored text, line separators or semicolon protection keep their source.
+prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. A directive in a
+method stays where it is: mermaid.js removes it before it reads the line, so the
+gaps beside it are formatted too. Methods with ignored text, line separators or
+semicolon protection keep their source, as attributes with a directive do.
 
 [fixture: class/member-lines/method-padding] [fixture:
 class/member-lines/method-values-and-classifiers-runs-kept] [fixture:
-class/member-lines/method-trivia-and-semicolon-kept] [fixture:
+class/member-lines/method-directive-formatted] [fixture:
+class/member-lines/method-directive-after-tab-formatted] [fixture:
+class/member-lines/attribute-directive-after-tab-kept] [fixture:
+class/member-lines/method-semicolon-kept] [fixture:
 class/member-lines/runs-kept] [fixture: class/generic-types/kept]
 
 A label of only whitespace keeps the whitespace after its `:`, at the end of its

@@ -1718,12 +1718,19 @@ classDiagram
 [class のラベルとメンバーの行](./compatibility.ja.md#class-のラベルとメンバーの行)
 を参照してください。
 可視性記号の後の空白 1 つは、名前の一部なので残します。
-注釈類、無視される文字、物理・Unicode の改行、
+メソッドの中のディレクティブはその位置に残し、ディレクティブの横の隙間は、
+メソッドの部分の横の隙間と同じように整えます。
+可視性記号の後のタブで始まる隙間は、ディレクティブの周りで取り除きます。
+無視される文字、物理・Unicode の改行、
 セミコロン行の保護があるメソッドは原文全体を保ちます。
+ディレクティブがある属性も同じです。
 
 [fixture: member-lines/method-padding]
 [fixture: member-lines/method-values-and-classifiers-runs-kept]
-[fixture: member-lines/method-trivia-and-semicolon-kept]
+[fixture: member-lines/method-directive-formatted]
+[fixture: member-lines/method-directive-after-tab-formatted]
+[fixture: member-lines/attribute-directive-after-tab-kept]
+[fixture: member-lines/method-semicolon-kept]
 
 属性の分類記号は、そのテキストを修飾する印なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、

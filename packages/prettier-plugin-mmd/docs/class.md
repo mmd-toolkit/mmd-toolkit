@@ -1532,13 +1532,19 @@ and put one space before a nonempty return type.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these gaps for
 spaces and tabs (see
 [Class labels and member lines](./compatibility.md#class-labels-and-member-lines)).
-The one space after a visibility mark stays, since it is part of the name.
-Methods with trivia, ignored text, physical or Unicode line separators, or a
-protected semicolon line retain their complete source.
+The one space after a visibility mark stays, since it is part of the name. A
+directive in a method stays where it is, and the gaps beside it are formatted as
+the gaps beside the parts of the method are; a gap that starts with a tab after
+the visibility mark is left out around it. Methods with ignored text, physical
+or Unicode line separators, or a protected semicolon line retain their complete
+source, as attributes with a directive do.
 
 [fixture: member-lines/method-padding] [fixture:
 member-lines/method-values-and-classifiers-runs-kept] [fixture:
-member-lines/method-trivia-and-semicolon-kept]
+member-lines/method-directive-formatted] [fixture:
+member-lines/method-directive-after-tab-formatted] [fixture:
+member-lines/attribute-directive-after-tab-kept] [fixture:
+member-lines/method-semicolon-kept]
 
 The classifier of an attribute is a mark that modifies its text, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space
