@@ -1181,7 +1181,7 @@ export function findClassTagAnnotationRespellings(
     if (member?.type !== "ClassAnnotation" || member.name === null) continue
     const [start, end] = member.name.range
     const name = source.text.slice(start, end)
-    if (start !== member.range[0] + 2 || !isTagLike(name)) continue
+    if (start !== member.range[0] + 2 || !isTagWithoutQuotes(name)) continue
     let from = start
     while (from < end) {
       let to = from
@@ -1199,23 +1199,13 @@ function isMemberStatement(node: Node): node is ClassMemberStatement {
 }
 
 /**
- * Whether the text starts with an ASCII letter and holds only ASCII letters,
- * digits, `-`, spaces, and tabs: the name and the attributes of a tag.
+ * Whether the text after a `<` is read as an HTML tag whose runs of spaces and
+ * tabs all stand between its parts: it starts with an ASCII letter and holds no
+ * quote, whose value would keep its runs, and no `>`, which would end the tag.
  */
-function isTagLike(text: string): boolean {
+function isTagWithoutQuotes(text: string): boolean {
   return (
-    isLetterOfEitherCase(text.charAt(0)) &&
-    [...text].every(
-      (character) =>
-        isLetterOfEitherCase(character) ||
-        (character >= "0" && character <= "9") ||
-        character === "-" ||
-        isSpaceOrTab(character),
-    )
+    isAsciiLetter(text.charAt(0).toLowerCase()) &&
+    !['"', "'", ">"].some((character) => text.includes(character))
   )
-}
-
-/** Whether the character is an ASCII letter, in lower or upper case. */
-function isLetterOfEitherCase(character: string): boolean {
-  return isAsciiLetter(character) || (character >= "A" && character <= "Z")
 }

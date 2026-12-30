@@ -1788,17 +1788,22 @@ mermaid.js が HTML のタグとして読むもの（後述）は除きます。
 を参照）。
 この理由は、
 `:` の後の注釈のうち mermaid.js が HTML のタグとして読むものには当たりません。
-`<<` の直後が英字で、ASCII の英字、数字、`-`、空白、タブだけのものです。
-`<inter   face>` はタグで、対象にする版のすべてで、
-連なりがあってもなくても `<>` と描きます。
+`<<` の直後が ASCII の英字で、中に `>` も引用符もないものです。
+`<inter   face>` の連なりはタグの部分の間にあり、対象にするどの版も、
+連なりがあってもなくても同じに描きます。
 ここの連なりは 1 つの空白にします。
 タグの部分の間には[規則 1](./printed-form.ja.md#1-記号の横の空白) が空白を 1
 つ与え、Prettier は HTML をそう印字するからです。
 `A : <<inter   face>>` は `A : <<inter face>>` と印字します。
+`>` の後のテキストはタグに入らず、
+`A : <<b title='p  q'>>` の引用符の中の連なりは、対象にするどの版も描きます。
+そのため、`>` か引用符を含む注釈は、
+テキストとして描かれるものと同じく連なりを残します。
 
 [fixture: member-lines/colon-annotation-runs-collapsed]
 [fixture: member-lines/colon-annotation-tabs-collapsed]
 [fixture: member-lines/colon-annotation-tag-runs-collapsed]
+[fixture: member-lines/colon-annotation-tag-end-or-quote-runs-kept]
 
 [fixture: member-lines/runs-kept]
 [fixture: member-lines/colon-annotation-spaced-font-size-40px-kept]

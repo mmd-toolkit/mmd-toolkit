@@ -1592,17 +1592,21 @@ annotation wraps, and the formatter does not know the width at which it wraps
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 That reason does not cover an annotation after the `:` that mermaid.js reads as
-an HTML tag, one that starts with a letter right after `<<` and holds only ASCII
-letters, digits, `-`, spaces, and tabs: `<inter   face>` is a tag, and
-mermaid.js draws `<>` in every version that counts, with the run and without it.
-Each run there is one space, as
+an HTML tag: one with an ASCII letter right after `<<` and without a `>` or a
+quote in it. In `<inter   face>` the run stands between two parts of a tag, and
+every version that counts draws the same with the run and without it. Each run
+there is one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives between the
 parts of a tag, which Prettier prints so in HTML: `A : <<inter   face>>` is
-printed `A : <<inter face>>`.
+printed `A : <<inter face>>`. The text after a `>` is no part of the tag, and
+the run in the quoted value of `A : <<b title='p  q'>>` is drawn in every
+version that counts, so an annotation with a `>` or a quote keeps its runs like
+one that is drawn as text.
 
 [fixture: member-lines/colon-annotation-runs-collapsed] [fixture:
 member-lines/colon-annotation-tabs-collapsed] [fixture:
-member-lines/colon-annotation-tag-runs-collapsed]
+member-lines/colon-annotation-tag-runs-collapsed] [fixture:
+member-lines/colon-annotation-tag-end-or-quote-runs-kept]
 
 [fixture: member-lines/runs-kept] [fixture:
 member-lines/colon-annotation-spaced-font-size-40px-kept] [fixture:
