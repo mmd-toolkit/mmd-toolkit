@@ -39,6 +39,7 @@ for it.
 
 Examples of **incorrect** code for this rule:
 
+<!-- prettier-ignore -->
 ```mmd
 %% eslint @mmd-toolkit/radar-no-unclosed-description-block: error
 radar-beta

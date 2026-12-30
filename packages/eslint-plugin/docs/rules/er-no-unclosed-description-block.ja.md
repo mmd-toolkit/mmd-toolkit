@@ -37,7 +37,8 @@ mermaid.js はそこで説明のブロックを閉じ、
 ```mmd
 %% eslint @mmd-toolkit/er-no-unclosed-description-block: error
 erDiagram
-  accDescr { x
+  accDescr {
+    x
     A {
     string name
   }
