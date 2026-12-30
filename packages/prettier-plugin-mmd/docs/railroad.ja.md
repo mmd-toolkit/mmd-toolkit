@@ -1922,8 +1922,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [fixture: railroad/comments/ir-hidden-directive-before-closing]
 
 閉じていないディレクティブは後ろのテキストを改行も含めて取り込みます。
-それが最後の引数より下の行にあるときは、`)` との間に改行を足さないので、
-2 つは同じ行に並びます。
+それが最後の引数より下の行にあるときは、`)` との間に改行を足しません。
 
 [fixture: railroad/comments/ir-unclosed-directive-before-the-closing-kept]
 

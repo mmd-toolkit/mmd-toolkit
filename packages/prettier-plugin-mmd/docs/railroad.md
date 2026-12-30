@@ -1824,7 +1824,7 @@ railroad/comments/ir-hidden-directive-before-closing]
 
 A directive that is not closed takes the text after it, a line break too. Where
 one stands on a line below the last argument, no line break is added between it
-and the `)`, so the two share a line.
+and the `)`.
 
 [fixture: railroad/comments/ir-unclosed-directive-before-the-closing-kept]
 
