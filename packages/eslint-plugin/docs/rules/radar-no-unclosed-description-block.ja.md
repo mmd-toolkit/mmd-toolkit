@@ -40,6 +40,7 @@ mermaid.js はエラーなしにそこでブロックを閉じ、
 
 この規則に**反する**コードの例:
 
+<!-- prettier-ignore -->
 ```mmd
 %% eslint @mmd-toolkit/radar-no-unclosed-description-block: error
 radar-beta

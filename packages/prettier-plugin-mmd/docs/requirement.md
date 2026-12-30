@@ -1405,9 +1405,10 @@ statements-one-per-line/after-closing-brace] [fixture:
 statements-one-per-line/after-string-name] [fixture:
 statements-one-per-line/empty-description-blocks]
 
-A directive between two statements stands with the statement after it: its
-right-side contact or separation stays, and its left contact is broken. A
-directive that is not closed after a statement keeps its layout as written.
+A closed directive between two statements on one line stands on a line of its
+own (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
+A directive that is not closed after a statement keeps its layout as written.
 
 [fixture: statements-one-per-line/directive-after-statement] [fixture:
 statements-one-per-line/directive-after-statement-right-touching] [fixture:
@@ -1486,17 +1487,20 @@ requirement/statements-one-per-line/continued-semicolon-class-with-percent-then-
 [test:
 requirement/statements-one-per-line/continued-semicolon-class-region-then-whitespace-line-and-statement-ls]
 
-A line that holds a kept `;` keeps its statements together. Where `style`, `:`,
-and `#` occur in that order with no whitespace between the `:` and the `#`, the
-line rule of mermaid.js removes the last `;` after the `#`. Moving a statement
-to a line of its own can therefore make the rule stop ignoring a `;` or ignore
-another. In `a - satisfies -> "style:#x" accDescr {} e - satisfies -> f;g`, the
-target of the second relationship is `fg`, while on a line of its own `f;g` is
-the target `f;g`. So the statements of such a line stay on it, with the
-whitespace between them formatted as anywhere else, and the kept `;` stays as
-written. A dropped style terminator lets a preceding block closer and the style
-move to separate lines. For a `;` inside a closed directive, see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
+A line that holds a kept `;` keeps its statements together, except where it is
+split at a description block, where mermaid.js reads the lines as it reads the
+one (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Where
+`style`, `:`, and `#` occur in that order with no whitespace between the `:` and
+the `#`, the line rule of mermaid.js removes the last `;` after the `#`. Moving
+a statement to a line of its own can therefore make the rule stop ignoring a `;`
+or ignore another. In
+`a - satisfies -> "style:#x" accDescr {} e - satisfies -> f;g`, where the block
+has no form with the `:`, the target of the second relationship is `fg`, while
+on a line of its own `f;g` is the target `f;g`. So the statements of such a line
+stay on it, with the whitespace between them formatted as anywhere else, and the
+kept `;` stays as written. A dropped style terminator lets a preceding block
+closer and the style move to separate lines. For a `;` inside a closed
+directive, see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
 statements-one-per-line/dropped-style-terminator-splits-line]
@@ -2146,6 +2150,23 @@ accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]
 [fixture:
 accessibility-statements/direction-text-whitespace-in-the-line-formatted]
+
+The closed directives before a `}` that starts a line, one that is not closed
+before a closed one, and the text of a description block before a `}` that goes
+to a line of its own are printed on the lines before it, so they are not on the
+line of a statement that follows the closing: where no `;` and no other `%%`
+stands from the closing to the end of the line on which the text of the
+statement ends, the statement takes a line of its own at the first column.
+
+[fixture: accessibility-statements/direction-text-after-directive-before-brace]
+[fixture:
+accessibility-statements/direction-text-after-unclosed-and-closed-directives-before-brace]
+[fixture:
+accessibility-statements/direction-text-after-block-text-of-a-semicolon-kept]
+[fixture:
+accessibility-statements/direction-text-after-block-with-a-semicolon-before-its-brace]
+[fixture:
+accessibility-statements/direction-text-with-comment-after-directive-before-brace]
 
 Input
 ([accessibility-statements/colon-touches-keyword-input.mmd](../tests/fixtures/requirement/accessibility-statements/colon-touches-keyword-input.mmd)):

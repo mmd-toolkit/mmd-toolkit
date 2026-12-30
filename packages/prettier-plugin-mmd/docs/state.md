@@ -588,7 +588,9 @@ drawn as a state by every version that counts (see
 A line that holds a kept `;` keeps its statements, as in a flowchart (see
 [Statements one per line](./flowchart.md#statements-one-per-line) and
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)); in a state
-diagram, a `;` is a character of an id.
+diagram, a `;` is a character of an id. Unlike in a flowchart, what follows a
+description block can go to lines of their own, as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says.
 
 [fixture: statements-one-per-line/line-with-semicolon-kept] [fixture:
 statements-one-per-line/line-with-ignored-semicolon-kept]
@@ -1624,10 +1626,10 @@ notes/markdown-unordered-list-kept]
 mermaid.js trims the text of a note over lines, so the spaces and tabs of the
 blank lines before and after the text, and those at the end of its last line,
 draw nothing. Where the body starts after a single-line header, `end note`
-starts its own line, and the note holds no comment, no directive but on its
-header line, and no `;` on that line,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops them: those
-blank lines print as empty lines, and the last line ends at its last character.
+starts its own line, and the note holds no comment and no directive but on its
+header line, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) drops
+them: those blank lines print as empty lines, and the last line ends at its last
+character.
 
 [fixture: notes/over-lines-text-ends-trimmed] [fixture:
 notes/over-lines-block-text-ends-trimmed] [fixture: notes/prose-trailing-spaces]
@@ -1797,11 +1799,12 @@ paragraph alignment.
 [fixture: notes/prose-closer-comment] [fixture: notes/prose-header-directive]
 
 Notes containing comments or protected joining regions, or a directive after
-their header line, keep their complete bodies as written, and so does a note
-with a `;` on the line of its header. A directive on the header line does not:
-mermaid.js removes it before it reads the note. A body that holds a `;`, also in
-a semicolon-terminated entity, is aligned as any other: `x;y` with any margin is
-printed one level inside the header. The first line of a kept body keeps its
+their header line, keep their complete bodies as written. A directive on the
+header line does not have this effect: mermaid.js removes it before it reads the
+note. Nor does a `;` after the id on that line that does not start the text: it
+is a part of the id, or the line rule ignores it. A body that holds a `;`, also
+in a semicolon-terminated entity, is aligned as any other: `x;y` with any margin
+is printed one level inside the header. The first line of a kept body keeps its
 margin as written.
 
 [fixture: comments/text-in-note-lines-kept] [fixture:
@@ -1809,8 +1812,8 @@ notes/over-lines-directive-on-header-line] [fixture:
 notes/over-lines-directive-on-header-line-end-spaces] [fixture:
 notes/one-line-body-with-semicolon-aligned] [fixture:
 notes/several-line-body-with-semicolon-aligned] [fixture:
-notes/header-line-semicolon-kept] [corpus fixture:
-state/tokens-note-block-ignored-semicolon]
+notes/header-line-semicolon-aligned] [fixture: notes/header-ignored-semicolon]
+[corpus fixture: state/tokens-note-block-ignored-semicolon]
 
 Except for that trimmed first-row margin, keep blank-separated paragraphs, block
 syntax, fenced or multiline code, strikethrough, general HTML, bracketed links,
@@ -1862,6 +1865,9 @@ it where [A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them.
 [fixture: notes/over-lines] [fixture: notes/over-lines-first-line-column-kept]
 [fixture: notes/over-lines-text-ends-trimmed] [fixture:
 notes/over-lines-directive-on-header-line] [fixture:
+notes/header-directive-before-id-spaces-dropped] [fixture:
+notes/header-directive-before-id-comment-body-spaces-dropped] [fixture:
+notes/header-comment-line-before-id-spaces-dropped] [fixture:
 notes/over-lines-end-note-indentation-set] [fixture:
 notes/over-lines-in-composite] [fixture: notes/over-lines-empty-lines-kept]
 
@@ -1881,7 +1887,8 @@ text and stay as written, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts `end note` at
 the level of the note, as Prettier prints the lines inside a block.
 
-[fixture: notes/over-lines-text-on-id-line-kept]
+[fixture: notes/over-lines-text-on-id-line-kept] [fixture:
+notes/header-line-semicolon-after-space-kept]
 
 A `%%` after the id is not a comment: mermaid.js reads it as the start of the
 text. The spaces and tabs at the end of the last row of such a text, and on the
@@ -2238,7 +2245,9 @@ directives/after-statement] [fixture: directives/whitespace-on-each-side]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact.
+break its left contact. A closed directive between the header or a statement and
+the next statement on one line stands on a line of its own instead (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
 
 [fixture: state/directives/split-directive-gap]
 
@@ -3476,12 +3485,12 @@ Whitespace inside a compact empty description block is the exception: no text
 there needs protecting. One such block stays as written: after a statement on a
 line that holds a `;` of its own, where only a U+2028 or a U+2029 inside the
 block keeps `{}` from joining the line with a direction line, as in
-`A : x; accDescr {`, U+2028, and `} direction LR`.
+`A : x; accDescr {`, U+2028, and `} %% direction LR`.
 
 [test: state Unicode and tab interiors] [test: state multiline Unicode interior]
 [test: state exterior separator before a word] [test: state separator with
-comment stays written] [test: state: keeps U+2028 inside an empty description
-block after a statement on a line with a `;`] [test: state: keeps U+2028 inside
+comment stays written] [test: state: prints {} for an empty description block
+with U+2028 before a direction on a `;` line] [test: state: keeps U+2028 inside
 an empty description block before a %% direction line on a `;` line] [test:
 state: prints {} for an empty description block with U+2028 on a `;` line
 without a direction] [test: state: prints {} for an empty description block with

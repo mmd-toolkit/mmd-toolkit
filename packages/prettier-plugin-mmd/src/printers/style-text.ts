@@ -210,6 +210,30 @@ function endOfStyleRegion(
 }
 
 /**
+ * Whether a string, a comment, or `url(` of the styles that start at `from`
+ * goes on at `offset`. One that is not closed before `end` goes on up to it.
+ */
+export function isInStyleRegion(
+  source: Source,
+  from: number,
+  offset: number,
+  end: number,
+): boolean {
+  let position = from
+  while (position < offset) {
+    const read = skipRemoved(source, position)
+    if (read !== position) {
+      position = read
+      continue
+    }
+    const regionEnd = endOfStyleRegion(source, position, end)
+    if (regionEnd !== undefined && regionEnd > offset) return true
+    position = regionEnd ?? position + 1
+  }
+  return false
+}
+
+/**
  * The offset after the comment (`/*` up to `*\/`, read without directives) that
  * starts at `position`, the end of the text where it is not closed, or
  * undefined where no comment starts here.

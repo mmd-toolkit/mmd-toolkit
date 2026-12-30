@@ -61,10 +61,12 @@ as `TB`, so every version that counts and reads it draws the two the same (see
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Agentflow accepts only exact lower-case `agentflow-beta`. An absent direction is
-printed as absent. Symbol directions stay written, a direction that stands after
-a directive which follows the header is printed like any other (`TD` as `TB`,
-and `agentflow-beta%%{init: {}}%% TD` as `agentflow-beta %%{init: {}}%% TB`),
-and next-line LR remains a vertex. Ordinary header followers move into the body;
+printed as `TB`, which the examples write 10 times and never leave out, and a
+symbol as the word it stands for (`<` as `RL`, `>` as `LR`, `^` as `BT`, `v` as
+`TB`), since the examples write words only. A direction that stands after a
+directive which follows the header is printed like any other (`TD` as `TB`, and
+`agentflow-beta%%{init: {}}%% TD` as `agentflow-beta %%{init: {}}%% TB`), and
+next-line LR remains a vertex. Ordinary header followers move into the body;
 directive attachment follows Directives. A directive that ends the header line
 has one space before it (see
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)).
@@ -72,12 +74,14 @@ has one space before it (see
 [fixture: header/header-column] [fixture: header/header-direction-spelling]
 [fixture: header/header-inline-separated] [fixture:
 header/header-next-line-direction] [fixture: header/header-symbol] [fixture:
-header/header-direction-spelling-after-directive]
+header/header-symbol-v] [fixture:
+header/header-direction-spelling-after-directive] [fixture:
+header/header-directive-touching-absent-direction]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between the header keyword and a symbol direction, as Prettier
 prints `return  x` as `return x;`: `agentflow-beta<` is printed
-`agentflow-beta <`.
+`agentflow-beta RL`.
 
 [fixture: header/header-symbol-touching-spaced] [test: agentflow: U+2028 between
 the header keyword and its direction]
@@ -90,7 +94,7 @@ Output
 ([header/header-only-output.mmd](../tests/fixtures/agentflow/header/header-only-output.mmd)):
 
 ```mmd
-agentflow-beta
+agentflow-beta TB
 ```
 
 ### Indentation
@@ -1196,6 +1200,25 @@ names-and-headings/heading-entity-gap-after-directive-before-kept-semicolon]
 [fixture:
 names-and-headings/heading-nonentity-gap-before-two-directives-and-kept-semicolons]
 
+The spaces, tabs, and form feeds after the last `;` of such a heading line are
+not printed, since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+prints none at the end of a line: `flow F%% style:#x ;;` with two spaces after
+it is printed `flow F%% style:#x ;;`, and so is a `connector` or a `global`
+heading. Where a `;` that mermaid.js reads as an empty statement follows the
+heading, as in `flow F%% style:#x ;;;`, the line is printed as written, those
+spaces and tabs included.
+
+[fixture: names-and-headings/heading-entity-gap-before-kept-semicolons-trailing]
+[fixture: names-and-headings/heading-entity-gap-before-kept-semicolons-tab]
+[test: agentflow: a form feed after the semicolons that end a heading line]
+[fixture:
+names-and-headings/heading-entity-gap-connector-before-directive-and-kept-semicolons]
+[fixture:
+names-and-headings/heading-entity-gap-global-before-kept-semicolons-trailing]
+[fixture:
+names-and-headings/heading-entity-gap-before-directive-and-three-semicolons]
+[fixture: names-and-headings/heading-three-semicolons-two-ignored-trailing]
+
 Where removing the whitespace forms no entity, the usual trimming still applies.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
 for spaces and tabs before a `;` that ends a statement, as Prettier prints `a ;`
@@ -1713,14 +1736,16 @@ tabs before a comma (Prettier prints `f(a,b)` as `f(a, b);`).
 
 [fixture: single-space-gaps/style-backslash-space-dropped]
 
-A style of a `linkStyle` that ends with `stroke:` and at least one space or tab
-stays as written, wherever the `stroke:` stands in the style (`x\:stroke: ` and
-`x: stroke: ` hold one), as in
+Outside a string and a comment, a style of a `linkStyle` that ends with
+`stroke:` and at least one space or tab keeps one space there, wherever the
+`stroke:` stands in the style (`x\:stroke: ` and `x: stroke: ` hold one), as in
 [flowchart](./flowchart.md#whitespace-between-tokens).
 
-[fixture: single-space-gaps/link-style-blank-stroke-value-kept] [fixture:
-single-space-gaps/link-style-blank-stroke-value-escaped-colon-kept] [fixture:
-single-space-gaps/link-style-blank-stroke-value-after-colon-kept]
+[fixture: single-space-gaps/link-style-blank-stroke-value-one-space] [fixture:
+single-space-gaps/link-style-blank-stroke-value-escaped-colon-one-space]
+[fixture: single-space-gaps/link-style-blank-stroke-value-after-colon-one-space]
+[fixture: single-space-gaps/link-style-blank-stroke-value-run-at-end-one-space]
+[fixture: single-space-gaps/link-style-blank-stroke-value-in-string-kept]
 
 A style of a `linkStyle` that ends with a backslash keeps whether whitespace
 stands after it, a run of whitespace becoming its first character, as in
@@ -1919,6 +1944,40 @@ printed `A -- x --> B`.
 [fixture: edge-labels/pipes-to-arrows] [fixture:
 quotes/edge-labels-with-percent]
 
+So is a label that directives separate from its arrow: the directives stand
+between the arrow that opens the label and its text, as between two arrows, so
+`A -->%%{x}%%|text| B` is printed `A -- %%{x}%% text --> B`.
+
+[fixture: edge-labels/pipes-to-arrows-after-directive] [fixture:
+edge-labels/pipes-to-arrows-after-directive-quoted] [fixture:
+edge-labels/pipes-to-arrows-after-directive-two] [fixture:
+edge-labels/pipes-to-arrows-after-directive-cross] [fixture:
+edge-labels/pipes-to-arrows-after-directive-over-lines]
+
+The link stays as written where its line is printed as written or the line rule
+of mermaid.js reads in it (see [Semicolons](./flowchart.md#semicolons)), since
+no space is put beside the directives there, and mermaid.js can read an arrow,
+directives, and a text that touch as another arrow, as `--%%{init: {}}%%x` as
+`--x`. It also stays where a line break between the arrow and the `|` is kept,
+and where a U+2028 or a U+2029 stands between the arrow and the `|`, also one
+that an unclosed directive takes.
+
+[fixture: edge-labels/pipes-to-arrows-after-directive-written-line-kept]
+[fixture: edge-labels/pipes-to-arrows-after-directive-line-rule-kept] [fixture:
+edge-labels/pipes-to-arrows-after-directive-line-rule-semicolon-kept] [fixture:
+edge-labels/pipes-to-arrows-after-directive-break-kept] [fixture:
+edge-labels/pipes-to-arrows-after-directive-break-before-pipe-kept] [test:
+agentflow label between pipes with U+2028 before a directive] [test: agentflow
+label between pipes with U+2028 in an unclosed directive]
+
+A label without directives stays between pipes too where writing it between two
+arrows would change which `;` the line rule ignores, since the two forms have
+their spaces at other places: `A["style:"]-->|text|B["#x;"]` stays.
+
+[fixture: edge-labels/pipes-to-arrows-line-rule-kept] [fixture:
+edge-labels/pipes-to-arrows-line-rule-same-reading] [fixture:
+edge-labels/pipes-to-arrows-line-rule-two-links]
+
 Any other label keeps the pipe/split form it is written in, since split text can
 contain a pipe, a label of blanks only is rejected between the arrows in every
 version that counts, and only the arrows `-->` and `--x` can have a label
@@ -1943,9 +2002,10 @@ changes the edge text in the Db, so both stay as written.
 [fixture: edge-labels/edge-label-forms] [fixture:
 edge-labels/split-pipe-content] [fixture: edge-labels/split-string-text-kept]
 
-A string between pipes keeps its text, and the pipes touch the arrow and the
-quotes: `A  -->  |"x  y"|B` is printed as `A -->|"x  y"| B`. The pipes touch the
-arrow for the reason that [Arrow spacing](./flowchart.md#arrow-spacing) gives.
+A string that keeps its quotes between pipes keeps its text, and the pipes touch
+the arrow and the quotes: `A  -->  |"(x  y)"|B` is printed as
+`A -->|"(x  y)"| B`. The pipes touch the arrow for the reason that
+[Arrow spacing](./flowchart.md#arrow-spacing) gives.
 
 [fixture: edge-labels/pipe-label-string-kept]
 
@@ -2594,10 +2654,13 @@ directive before its value, in an agentflow diagram]
 
 Within a statement, agentflow also keeps the separator if the line rule ignores
 a `;` on the line as written or with each U+2028 and U+2029 replaced by a space
-(see [Line separators](./sequence.md#line-separators)).
+(see [Line separators](./sequence.md#line-separators)). Where the `{` of a
+description block ends its line, the line break takes the place of a separator
+after it.
 
 [test: agentflow: keeps U+2028 when the written line has an ignored `;`] [test:
-agentflow: keeps U+2028 when only a space would hide a `;`]
+agentflow: keeps U+2028 when only a space would hide a `;`] [test: agentflow:
+drops U+2028 after the `{` of a block whose first line has an ignored `;`]
 
 As in the [flowchart](./flowchart.md#semicolons), no space is written before an
 `end` of a `flow` or of `global` that stays on its line where mermaid.js would
@@ -3775,8 +3838,11 @@ and touches the node: `A -->|x.y|%%{init: {}}%%B` is printed
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A label that is printed between two arrows has the ordinary gap before its node:
 `A -->|x|%%{init: {}}%%B` is printed `A -- x --> %%{init: {}}%% B`. A directive
-after a header separator moves into the body with its following statement,
-keeping whether they touch. A line already kept under Kept lines stays together.
+after a header separator moves into the body: a closed one stands on a line of
+its own before its following statement (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)),
+and another moves with that statement, keeping whether they touch. A line
+already kept under Kept lines stays together.
 
 Moving the following statement to a line of its own follows
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
@@ -3812,7 +3878,8 @@ Output
 
 ```mmd
 agentflow-beta TB
-  %%{init: {}}%%A
+  %%{init: {}}%%
+  A
 ```
 
 A directive line before the header stands at the first column, which reads
@@ -3836,6 +3903,14 @@ quoted label of the fixture, which is drawn with other text and geometry (see
 [Trailing whitespace](#trailing-whitespace)).
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe]
+
+No spelling is replaced in a text that stays as written, since a longer spelling
+would take it across the limit: `agentflow-beta<` keeps its symbol, and
+`B -->|yy| C` keeps its pipes. A header without a direction stays without one
+where the written direction would carry the text to 50000.
+
+[fixture: default-size-branches/size-at-limit-header-and-label-kept] [fixture:
+default-size-branches/size-below-planned-header-direction-kept]
 
 Below it apply ordinary layout only when the planned printed measurement also
 remains strictly below 50000; otherwise retain the complete diagram and ending.

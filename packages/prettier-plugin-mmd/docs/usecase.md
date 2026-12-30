@@ -767,7 +767,8 @@ padding rule.
 
 [fixture: stereotypes/stereotype-inner-kept] [fixture:
 stereotypes/stereotype-plain-backslash] [fixture: stereotypes/directive-padding]
-[fixture: stereotypes/directive-gap-sides] [test: usecase:
+[fixture: stereotypes/directive-gap-sides] [fixture:
+stereotypes/edge-directive-with-semicolon] [test: usecase:
 stereotype-unicode-exterior-padding] [test: usecase:
 stereotype-unicode-gap-sides]
 
@@ -1221,16 +1222,25 @@ and one space after it, as Prettier prints `x = {a : 1}` as `x = { a: 1 };`; one
 space after a comma and none before it, as it prints `f(a,b)` as `f(a, b);`; and
 one space inside braces that hold names with their values, as it prints
 `x = {a:1}` as `x = { a: 1 };`. Preserve integer-looking text, booleans, order,
-duplicates, separate updates, separators and trailing commas; the quotes of a
-key and of a scalar are printed as [Quotes](#quotes) says. Duplicates stay
-because they can change the final geometry or reject conflicts: reordering the
-repeated `icon` of `U@{icon:'x',icon:''}` to `icon: '', icon: 'x'` changes the
-final icon and so the drawing, and `business: "true"` is rejected where Mermaid
-requires a boolean. `@{` stays one touching opener because `@ {` is rejected,
-and no newline is inserted inside a key, colon and value, because a physical
-newline between the colon and the value is rejected.
+duplicates, separate updates and separators; the quotes of a key and of a scalar
+are printed as [Quotes](#quotes) says. Duplicates stay because they can change
+the final geometry or reject conflicts: reordering the repeated `icon` of
+`U@{icon:'x',icon:''}` to `icon: '', icon: 'x'` changes the final icon and so
+the drawing, and `business: "true"` is rejected where Mermaid requires a
+boolean. `@{` stays one touching opener because `@ {` is rejected, and no
+newline is inserted inside a key, colon and value, because a physical newline
+between the colon and the value is rejected.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no comma after
+the last property of braces printed on one line, as Prettier prints `x = {a:1,}`
+as `x = { a: 1 };`, so `@{ icon: 'x', }` is printed `@{ icon: "x" }`; braces
+written over several lines keep a trailing comma.
 
 [fixture: native-metadata/metadata-inline] [fixture:
+native-metadata/metadata-newline] [fixture:
+native-metadata/trailing-comma-before-directive] [fixture:
+native-metadata/directive-before-trailing-comma] [fixture:
+native-metadata/trailing-comma-before-semicolon] [fixture:
+native-metadata/trailing-comma-in-padded-title-prefix] [fixture:
 native-metadata/metadata-key-multiline-directive] [fixture:
 native-metadata/metadata-scalar-multiline-directive]
 
@@ -1338,18 +1348,25 @@ usecase-beta
 Reuse [opaque data retention](./compatibility.md#embedded-data-is-not-checked):
 keep the JSON contents, apart from the uniform margin movement below. Format
 exterior json/id gaps and class suffixes; one ordinary gap precedes the data.
-The `{` touches the `@`: `json A @ {"a":1}` is printed `json A @{"a":1}`. With a
-space, the `@` would read as apart from the data that it opens, so touching, the
-two read as one opening of the data, and the text reads better (see
+The `{` touches the `@`: `json A @ {"a":1}` is printed `json A @{ "a":1 }`. With
+a space, the `@` would read as apart from the data that it opens, so touching,
+the two read as one opening of the data, and the text reads better (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 Every version that counts draws the two forms of the head of a json table the
 same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A head with a directive between the `@` and the `{` stays as written.
+A directive between the `@` and the `{`, closed or not, touches both, as
+[Directives between tokens](./compatibility.md#directives-between-tokens) prints
+a directive where the form without it has no space: `json A @ %%{x}%% {"a":1}`
+is printed `json A @%%{x}%%{ "a":1 }`.
 
 [fixture: json-tables/head-padding-dropped] [fixture:
 json-tables/empty-head-padding-dropped] [fixture:
-json-tables/head-beside-directive-kept] [fixture:
+json-tables/head-beside-directive-padded] [fixture:
+json-tables/head-two-directives-padded] [fixture:
+json-tables/head-directive-over-lines] [fixture:
+json-tables/head-directive-before-multiline-body] [fixture:
+json-tables/head-unclosed-directive-padded] [fixture:
 json-tables/json-prefix-id-at-multiline-directive] [corpus fixture:
 usecase/gram-json-space-after-at]
 
@@ -1404,12 +1421,15 @@ json-tables/tab-statement-space-body] [fixture: json-tables/surrounding-trivia]
 [test: data blocks: usecase CRLF] [test: use case: a U+2028 inside a string of a
 JSON table]
 
-A JSON table on one line stays as written, apart from the whitespace between the
-`@` and the `{`: its `{` and `}` are the braces of the JSON itself, not the ends
-of a block that mermaid.js wraps in braces, so the one-space padding of
-[Data blocks](./flowchart.md#data-blocks) does not apply to it.
+A JSON table on one line has one space inside each of its braces, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for braces that
+hold names with their values (Prettier prints the JSON `{"a":1}` as
+`{ "a": 1 }`): `json A @{"a":1}` is printed `json A @{ "a":1 }`, and `@{  }` is
+printed `@{}`. What stands between the two spaces stays as written, since it is
+one JSON text.
 
-[fixture: json-tables/one-line-kept] [fixture: json-tables/json-opaque] [corpus
+[fixture: json-tables/one-line-padded] [fixture:
+json-tables/blank-braces-closed-up] [fixture: json-tables/json-opaque] [corpus
 fixture: usecase/gram-json-prefix-id-control] [fixture:
 json-tables/json-invalid-opaque] [fixture: json-tables/json-order-kept]
 [fixture: json-tables/json-directive-opaque] [fixture:
@@ -1691,8 +1711,10 @@ usecase-beta
 
 ### Direction and accessibility
 
-Direction prints `direction <written value>`, retaining TD and every occurrence
-rather than rebuilding the final direction. Reuse
+Direction prints every occurrence, rather than rebuilding the final direction,
+with `TD` printed `TB`, as
+[the direction of a flowchart](./flowchart.md#direction) is: the examples of the
+documentation write `TB` in such a statement and never `TD`. Reuse
 [class labels](./class.md#labels) and
 [C4 accessibility lines](./c4.md#accessibility-lines): the colon touches its
 keyword and one space precedes the trimmed value. Equivalent exterior whitespace
@@ -1716,7 +1738,8 @@ separate statement; the siblings' next-line joining does not apply. In
 particular, direction text after an empty colon line remains a separate
 direction statement, rather than becoming accessibility value text.
 
-[fixture: direction-and-accessibility/title-next-direction-separate] [fixture:
+[fixture: direction-and-accessibility/direction-td-before-directive] [fixture:
+direction-and-accessibility/title-next-direction-separate] [fixture:
 direction-and-accessibility/description-next-direction-separate] [fixture:
 direction-and-accessibility/a11y-trimmed] [test: usecase: a11y-unicode-exterior]
 [fixture: direction-and-accessibility/acctitle-inner-gap-kept] [fixture:
@@ -2170,7 +2193,7 @@ Output
 
 ```mmd
 usecase-beta
-  direction TD
+  direction TB
   A
   direction BT
   direction RL

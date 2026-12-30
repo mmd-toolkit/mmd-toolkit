@@ -10,7 +10,6 @@ import {
   expectToken,
   expectValue,
   keptAsWritten,
-  printWithEdits,
   replaceInAtoms,
   spansLinesThatCannotJoin,
 } from "./layout.ts"
@@ -23,6 +22,7 @@ import {
   holdsSeparatorsBesideColonOnly,
   isSpaceTabOrSeparator,
   isHexDigit,
+  isInStyleRegion,
   readStyles,
   trimStyle,
   paddingBeforeParenthesisEdit,
@@ -634,9 +634,9 @@ export function readStyleList(
  *   of a link and the characters after it up to a `;`, and draws no colour
  *   where they are whitespace only: the next `stroke:` is not tried. So a
  *   style with a name that ends with `stroke` and a value of spaces and tabs
- *   only stays as written (see `hasBlankStrokeValue`), with the whitespace of
- *   its value, which reaches up to the `,` after it. The gap after that `,`
- *   follows the rules above.
+ *   only keeps that value, as one space (see `hasBlankStrokeValue` and
+ *   `blankValueEdits`), and the value reaches up to the `,` after it. The gap
+ *   after that `,` follows the rules above.
  *
  * `fillOfLabel` is set for a `linkStyle` of a flowchart. Some versions that
  * count make the style of the label of a link from the styles of the link and
@@ -828,7 +828,7 @@ export function styleListEdits(
       core = [core[0], core[1] + 1]
     }
     // The words of the style, without the directives at its ends: those stand
-    // in the gaps beside the `,`.
+    // in the gaps beside the `,`. A blank value holds the ones at its end.
     let [wordsStart, wordsEnd] = core
     const directives = findTriviaBetween(source, ...core)
     for (const { range } of directives) {
@@ -836,7 +836,7 @@ export function styleListEdits(
       wordsStart = trimStyle(source, [range[1], core[1]], { isBlank })[0]
     }
     for (const { range } of directives.toReversed()) {
-      if (range[1] !== wordsEnd) break
+      if (keepsValue || range[1] !== wordsEnd) break
       wordsEnd = trimStyle(source, [wordsStart, range[0]], {
         keepsEscapedSpace: escapesComma,
         isBlank,
@@ -852,7 +852,9 @@ export function styleListEdits(
     }
     // A style of directives alone is all whitespace as mermaid.js reads it.
     if (wordsStart >= wordsEnd) return []
-    if (!keepsValue) {
+    if (keepsValue) {
+      appendItems(edits, blankValueEdits(source, from, comma))
+    } else {
       const read = readings[index]
       // A style that goes on with a string, a comment, or `url(` of the style
       // before it is read once, from where that string, comment, or `url(`
@@ -933,6 +935,14 @@ export function styleListEdits(
     hasFillColonBefore ||= textRead(source, start, comma).includes("fill:")
     start = comma + 1
   }
+  // The blank value that ends a `linkStyle` has its whitespace after the range
+  // of the statement (see `findStyleStatementEnd`).
+  if (isLinkStyle) {
+    const end = skipBlanks(source, to, source.text.length)
+    if (hasBlankStrokeValue(textRead(source, last.range[0], end))) {
+      appendItems(edits, blankValueEdits(source, from, end))
+    }
+  }
   return edits
 }
 
@@ -954,6 +964,30 @@ function addGapEdits(
     at = range[1]
   }
   edits.push({ range: [at, to], replacement })
+}
+
+/**
+ * The edits that print each run of spaces and tabs of a blank value that ends
+ * at `end`, before and after a directive in it, as one space (rule 1):
+ * mermaid.js reads the value as blank with one space as with more. In a string
+ * or a comment of the styles, which start at `from`, they are characters of it
+ * and stay.
+ */
+function blankValueEdits(
+  source: Source,
+  from: number,
+  end: number,
+): readonly TextEdit[] {
+  const edits: TextEdit[] = []
+  let runEnd: number | undefined = end
+  while (runEnd !== undefined) {
+    let start: number = runEnd
+    while (isSpaceOrTab(source.text[start - 1])) start--
+    if (start < runEnd) edits.push({ range: [start, runEnd], replacement: " " })
+    runEnd = findClosedDirectiveRangeEndingAt(source, start)?.[0]
+  }
+  const start = edits.at(-1)?.range[0] ?? end
+  return isInStyleRegion(source, from, start, end) ? [] : edits.toReversed()
 }
 
 /**
@@ -1560,30 +1594,12 @@ export function spaceDirectivesEndingText(
     source.text.slice(from, position).trim() === ""
   )
     return
-  // The atom of a text can hold the edits that trimmed it, and
-  // `replaceInAtoms` leaves such an atom as it is, so the space joins them.
-  const index = atoms.findIndex(
-    (atom) => atom.start < position && position < atom.end,
-  )
-  if (index === -1) return
-  const atom = atoms[index]
-  // The edits that trimmed the atom can hold the space already (see
-  // `collectTextEndEdits`).
-  if (
-    atom.edits?.some(
-      ({ range }) => range[0] === position && range[1] === position,
-    )
-  )
+  // Beside an atom that ends before the directives, the gap rule puts the space.
+  if (!atoms.some((atom) => atom.start < position && position < atom.end))
     return
-  const edits = [
-    ...(atom.edits ?? []),
-    { range: [position, position] as Range, replacement: " " },
-  ].sort((a, b) => a.range[0] - b.range[0] || a.range[1] - b.range[1])
-  atoms[index] = {
-    ...atom,
-    doc: printWithEdits(source, [atom.start, atom.end], edits),
-    edits,
-  }
+  replaceInAtoms(source, atoms, [
+    { range: [position, position], replacement: " " },
+  ])
 }
 
 /**
@@ -2213,10 +2229,10 @@ export function findCallStretches(
  * arguments. A line break at the ends of a part goes with the whitespace there,
  * unless one line would be read otherwise: as a direction line of a class
  * diagram, or with a `;` that the line rule ignores. Arguments with a comment
- * or a directive inside one of them or beside other text on its line, with a
- * part of which mermaid.js reads nothing but whitespace, or with nothing but
- * whitespace stay as written (docs/compatibility.md, Call arguments that are
- * drawn the same).
+ * or a directive inside one of them or beside other text on its line, or with
+ * nothing but whitespace stay as written (docs/compatibility.md, Call
+ * arguments that are drawn the same). A part that holds only a `;` that the
+ * line rule ignores is spaced as an empty one.
  */
 export function normalizeCallArguments(
   source: Source,
@@ -2276,25 +2292,20 @@ export function normalizeCallArguments(
     while (to > from && isTrimmedFromArgument(text[to - 1])) to--
     return [from, to]
   })
-  // A single empty part is no list: `f( )` passes a blank argument, and `f()`
-  // the id.
+  // A single empty part is no list: nothing stands between the parentheses.
   if (trimmed.length === 1 && trimmed[0][0] === trimmed[0][1]) return
-  if (
-    trimmed.some(
-      ([from, to]) =>
-        from < to &&
-        [...textRead(source, range[0] + from, range[0] + to)].every(
-          isSpaceOrTab,
-        ),
-    )
-  )
-    return
   const edits: TextEdit[] = []
   const [offset] = range
   for (const [index, [from, to]] of trimmed.entries()) {
     const [start, end] = parts[index]
     const isLast = index === trimmed.length - 1
-    const space = index === 0 || (from === to && isLast) ? "" : " "
+    // The last argument is empty also where it holds only a `;` that the line
+    // rule ignores.
+    const space =
+      index === 0 ||
+      (isLast && textRead(source, offset + from, offset + to) === "")
+        ? ""
+        : " "
     edits.push(callArgumentsGap(source, [offset + start, offset + from], space))
     // The gap after an empty part is empty: the one before it holds the part.
     if (from < to)

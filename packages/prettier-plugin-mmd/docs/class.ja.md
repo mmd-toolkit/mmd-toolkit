@@ -1736,12 +1736,28 @@ classDiagram
 [class のラベルとメンバーの行](./compatibility.ja.md#class-のラベルとメンバーの行)
 を参照してください。
 可視性記号の後の空白 1 つは、名前の一部なので残します。
-注釈類、無視される文字、物理・Unicode の改行、
+メソッドの中のディレクティブはその位置に残し、ディレクティブの横の隙間は、
+メソッドの部分の横の隙間と同じように整えます。
+可視性記号の後のタブで始まる隙間にあるディレクティブは、
+その隙間の一部として扱います。
+`+\t%%{x}%%m()` は `+%%{x}%%m()` と印字し、
+名前のない `+\t%%{x}%%(a)` は書かれたまま残します。
+記号とディレクティブの間に空白があるときは、どちらも名前の一部なので、
+`+   %%{x}%%   pay()` のように、ディレクティブの横の隙間を書かれたまま残します。
+無視される文字、物理・Unicode の改行（ディレクティブの中のものも含む）、
 セミコロン行の保護があるメソッドは原文全体を保ちます。
+ディレクティブがある属性も同じです。
 
 [fixture: member-lines/method-padding]
 [fixture: member-lines/method-values-and-classifiers-runs-kept]
-[fixture: member-lines/method-trivia-and-semicolon-kept]
+[fixture: member-lines/method-directive-formatted]
+[fixture: member-lines/method-directive-after-tab-formatted]
+[fixture: member-lines/method-without-a-name-directive-after-tab-kept]
+[fixture: member-lines/method-directive-after-spaces-kept]
+[fixture: member-lines/method-directive-with-line-break-kept]
+[fixture: member-lines/method-directive-with-semicolon-kept]
+[fixture: member-lines/attribute-directive-after-tab-kept]
+[fixture: member-lines/method-semicolon-kept]
 
 属性の分類記号は、そのテキストを修飾する印なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
@@ -1849,6 +1865,20 @@ mermaid.js はメンバーの行をそのテキストで部分に分け、
 設定が `flowchart.htmlLabels` を false にする図でも同じです（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+名前のないメソッドでは、`+\t(a)` のように、タブ 1 つを残します。
+mermaid.js は `+(a)` を、名前が `+` のメソッドと読み、
+対象にする版の一部はそれを違って描くからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+隙間の始めにある、
+U+0020 でもタブでもない空白文字（ノーブレークスペースなど）は、
+タブと同じに扱います。
+ただし、名前のある属性の記号の後の、
+そのような文字を含む隙間は書かれたまま残します。
+対象にする版の一部がその文字を描き、
+タブに変えると違って描くからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 空白で始まる隙間は、対象にするどの版も空白として読み、
 後に何が続いても空白 1 つと印字します（`+ \tint x` は `+ int x` と印字します）。
 この 2 つの図は、
@@ -1878,6 +1908,11 @@ mermaid.js はメンバーの行をそのテキストで部分に分け、
 を参照してください。
 
 [fixture: member-lines/visibility-tab-kept]
+[fixture: member-lines/visibility-tab-method-without-a-name-kept]
+[test: visibility marks: a no-break space before an attribute]
+[test: visibility marks: a tab and a no-break space before an attribute]
+[test: visibility marks: a no-break space before a method]
+[test: visibility marks: a no-break space before a method without a name]
 [fixture: member-lines/html-labels-mark-run-attribute-kept]
 [fixture: member-lines/html-labels-mixed-mark-gap-kept]
 [fixture: member-lines/html-labels-comment-mark-gap-collapsed]
@@ -2356,9 +2391,13 @@ printer が別の行に置くので、その行の名前は数えません。
 または `{` の後の `%%` で始まるメンバーがある行の文を同じ行に保ち、
 その行は全体で判断します。
 ``accDescr %%{init: {}}%% {} class `A` `` はバッククォートを残します。
-ほかの行では、本体の `{` の後の名前はその `{` から判断します。
+ほかの行では、本体の `{` の後の名前はその `{` から判断し、
+独立した行に移るディレクティブの後の名前は、その名前の行から判断します。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
 ``namespace `A` { %%{init: {}}%% class `B` }`` は、
-namespace の中に `%%{init: {}}%% class B` と印字します。
+namespace の中に `%%{init: {}}%%` と `class B` の 2 行で印字します。
 `{` の前の名前はその `{` まで判断します。
 ``class `A` { %%{init: {}}%% }`` は `class A { %%{init: {}}%%}` と印字します。
 本体の中の名前と、その本体の `}` の間のディレクティブは別の行に印字するので、

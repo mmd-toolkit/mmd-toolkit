@@ -3029,10 +3029,16 @@ flowchart LR
 
 ### Whitespace between tokens
 
-A call argument that contains only spaces and tabs after the ignored `;` is
-removed keeps the argument list as written, like any other blank argument.
+A call argument that holds only a `;` that the line rule ignores is an empty
+one, and is spaced as one (see
+[Call arguments that are drawn the same](./compatibility.md#call-arguments-that-are-drawn-the-same)):
+`click A call f(style:#x, ; ,b)` is printed `click A call f(style:#x, ;, b)`,
+and `f(style:#x, ; )` is printed `f(style:#x,;)`, with the `;` where it stands.
 
-[fixture: whitespace-between-tokens/call-blank-ignored-part]
+[fixture: whitespace-between-tokens/call-blank-ignored-part] [fixture:
+whitespace-between-tokens/call-blank-ignored-last-part] [fixture:
+whitespace-between-tokens/call-blank-ignored-first-part] [fixture:
+whitespace-between-tokens/callback-arguments-comment-lines-blank-part-formatted]
 
 Within a line, a run of spaces and tabs between two tokens becomes one space, so
 that a line has one form whoever wrote it, and tokens that touch keep touching,
@@ -3420,24 +3426,43 @@ and
 [fixture: whitespace-between-tokens/style-backslash-space-kept]
 
 A style of a `linkStyle` that ends with `stroke:` and at least one space or tab
-stays as written, since mermaid.js draws no colour of the arrowheads from it and
-does not try a later `stroke:`: `linkStyle 0 stroke: ,   stroke:#f00` is printed
+keeps one space there, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts after a colon
+between a name and a value: mermaid.js draws no colour of the arrowheads from a
+value of whitespace only, of any length, and does not try a later `stroke:`,
+where without the space it reads what follows as the value. So
+`linkStyle 0 stroke: ,   stroke:#f00` is printed
 `linkStyle 0 stroke: , stroke: #f00`. What stands before the `stroke:` in the
 style does not matter, since mermaid.js looks for the first `stroke:` in the
 text of the styles of the link: `linkStyle 0 x\:stroke: ,   stroke:#f00` is
 printed `linkStyle 0 x\:stroke: , stroke: #f00`, and
 `linkStyle 0 x: stroke: ,   stroke:#f00` is printed
-`linkStyle 0 x: stroke: , stroke: #f00`.
+`linkStyle 0 x: stroke: , stroke: #f00`. A directive in the value stays, and
+each run of spaces and tabs beside it is one space:
+`linkStyle 0 stroke:  %%{x}%%  ,color:red` is printed
+`linkStyle 0 stroke: %%{x}%% ,color: red`.
 
-[fixture: whitespace-between-tokens/link-style-blank-stroke-value-kept]
+[fixture: whitespace-between-tokens/link-style-blank-stroke-value-one-space]
 [fixture:
-whitespace-between-tokens/link-style-blank-stroke-value-escaped-colon-kept]
+whitespace-between-tokens/link-style-blank-stroke-value-with-directive-one-space]
 [fixture:
-whitespace-between-tokens/link-style-blank-stroke-value-after-colon-kept]
+whitespace-between-tokens/link-style-blank-stroke-value-escaped-colon-one-space]
 [fixture:
-whitespace-between-tokens/swimlane-link-style-blank-stroke-value-escaped-colon-kept]
+whitespace-between-tokens/link-style-blank-stroke-value-after-colon-one-space]
 [fixture:
-whitespace-between-tokens/swimlane-link-style-blank-stroke-value-after-colon-kept]
+whitespace-between-tokens/swimlane-link-style-blank-stroke-value-escaped-colon-one-space]
+[fixture:
+whitespace-between-tokens/swimlane-link-style-blank-stroke-value-after-colon-one-space]
+
+In a string or a comment of a style these spaces and tabs are characters of it
+and stay as written: `linkStyle 0 content:'stroke:   ,x'` is unchanged.
+
+[fixture:
+whitespace-between-tokens/link-style-blank-stroke-value-in-string-kept]
+[fixture:
+whitespace-between-tokens/link-style-blank-stroke-value-in-unclosed-string-at-end-kept]
+[fixture:
+whitespace-between-tokens/link-style-blank-stroke-value-in-unclosed-comment-at-end-kept]
 
 A style of a `linkStyle` that ends with a backslash keeps whether whitespace
 stands after it, a run of whitespace becoming its first character, since
@@ -4511,6 +4536,16 @@ otherwise move between `|`, the printer keeps the text from the opening arrow
 through the first token of the next node as written. This is the range needed
 for the rule to hold on the first formatting. If the separator became a space,
 the second formatting could move the label between `|`.
+
+A swimlane link also stays between two arrows where writing its label between
+`|` would change which `;` the line rule ignores (see
+[Semicolons](#semicolons)), since the two forms have their spaces at other
+places: `A["style:"]-- t -->B["#x;"]` stays.
+
+[fixture: link-label-form/swimlane-arrows-in-line-rule-semicolon-kept] [fixture:
+link-label-form/swimlane-markdown-arrows-in-line-rule-semicolon-kept] [fixture:
+link-label-form/swimlane-markdown-emoji-arrows-in-line-rule-semicolon-kept]
+[fixture: link-label-form/swimlane-arrows-in-line-rule-two-links]
 
 [fixture: link-label-form/swimlane-line-break-after-arrow] [fixture:
 link-label-form/swimlane-line-break-after-ignored-semicolon] [test: swimlane
@@ -5992,13 +6027,9 @@ with its indentation, so no value holds it.
 
 [fixture: multi-line-values/accdescr-block-comment-line-in-subgraph-aligned]
 
-In a multiline block whose text starts on the line of the `{`, one space stands
-inside each brace where spaces or tabs were written there: extra spaces there
-add no information and look accidental, and the width of a tab depends on the
-editor. Text that touches a brace stays touching. A gap that holds a U+2028 or a
-U+2029 before the text is printed as one space, as a gap of spaces and tabs is
-(see [Line separators](./sequence.md#line-separators)), and one before the
-closing brace stays as written.
+A block with text over lines has its braces on lines of their own (see
+[Description block indentation](./compatibility.md#description-block-indentation)),
+so the whitespace between a brace and the text on its line is not printed.
 
 [fixture: multi-line-values/accdescr-block-text-starts-on-brace-line] [fixture:
 multi-line-values/accdescr-inline-edges-tabs] [fixture:
@@ -6013,6 +6044,22 @@ opening edge of a multiline flowchart description] [test: U+2029 at the inline
 opening edge of a multiline flowchart description] [test: U+2028 at the inline
 closing edge of a multiline flowchart description] [test: U+2029 at the inline
 closing edge of a multiline flowchart description]
+
+In a multiline block that keeps its braces where they are written, and whose
+text starts on the line of the `{`, one space stands inside each brace where
+spaces or tabs were written there: extra spaces there add no information and
+look accidental, and the width of a tab depends on the editor. Text that touches
+a brace stays touching. A gap that holds a U+2028 or a U+2029 before the text is
+printed as one space, as a gap of spaces and tabs is (see
+[Line separators](./sequence.md#line-separators)), and one before the closing
+brace stays as written.
+
+[fixture: multi-line-values/accdescr-block-braces-kept-inside-spacing] [test:
+U+2028 before the text of a flowchart description block that keeps its braces]
+[test: U+2029 before the text of a flowchart description block that keeps its
+braces] [test: U+2028 before the closing brace of a flowchart description block
+that keeps its braces] [test: U+2029 before the closing brace of a flowchart
+description block that keeps its braces]
 
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line),
@@ -6558,7 +6605,8 @@ Nothing moves in the following three, which are printed as written:
 - a diagram over the
   [default size limit](./eventmodeling.md#default-size-branches)
 - what follows a
-  [frontmatter that opens an HTML tag](./compatibility.md#html-tags-that-start-in-the-frontmatter)
+  [frontmatter that opens an HTML tag](./compatibility.md#html-tags-that-start-in-the-frontmatter),
+  where a `=` stands from that tag on
 
 The body that a treemap or a treeView keeps as written is not among them.
 mermaid.js takes such a directive out whole before it reads the body, so moving
@@ -6590,8 +6638,10 @@ directives/content-kept]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact. The `;` that separated the statements is dropped, a form
-decided under
+break its left contact. A closed directive between the header or a statement and
+the next statement on one line stands on a line of its own instead (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
+The `;` that separated the statements is dropped, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
@@ -6633,7 +6683,8 @@ Output
 flowchart LR
   A --> B %%{init: {}}%%
   C
-  %%{init: {}}%% D
+  %%{init: {}}%%
+  D
 ```
 
 Input
@@ -6799,14 +6850,18 @@ direction/statement-td-with-other-header] [fixture:
 direction/statement-values-kept]
 
 A header without a direction (`flowchart`, `graph`, or `flowchart-elk` alone) is
-printed as written. In the cases that the table of
+printed with `TD`, as the examples of the documentation write a direction in
+every header, and `TD` 58 times against 4 for `TB`
+([rule 3](./printed-form.md#3-a-spelling)): `flowchart` becomes `flowchart TD`.
+In the cases that the table of
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 names, versions that count draw different figures with and without `TD`, so the
 header stays as written.
 
-[fixture: direction/header-no-direction-kept] [fixture:
-direction/header-graph-no-direction-kept] [fixture:
-direction/header-elk-no-direction-kept] [fixture:
+[fixture: direction/header-no-direction] [fixture:
+direction/header-no-direction-directive] [fixture:
+direction/header-graph-no-direction] [fixture:
+direction/header-elk-no-direction] [fixture:
 direction/header-no-direction-unlinked-subgraph-kept] [fixture:
 direction/header-graph-no-direction-unlinked-subgraph-kept] [fixture:
 direction/header-no-direction-link-from-inside-to-subgraph-id-kept] [fixture:
@@ -6921,20 +6976,26 @@ printed so, at the indentation of its level.
 [fixture: direction/statement-holds-text-kept]
 
 The direction of the header stands after one space, also where a symbol touched
-the keyword: `graph>` is printed `graph >`, and `flowchart^` is printed
-`flowchart ^`. A letter direction such as `TD` keeps the space because
-mermaid.js rejects the form without it. The header is a keyword before the
+the keyword: `graph>` is printed `graph LR`. The header is a keyword before the
 direction it takes; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 puts one space for spaces and tabs between them. A directive between them is
-placed as under [Directives](#directives). A U+2028 or U+2029 before a letter
+placed as under [Directives](#directives). A U+2028 or U+2029 before the
 direction is printed as one space (see
-[Line separators](./sequence.md#line-separators)), and one before a symbol stays
-where it is.
+[Line separators](./sequence.md#line-separators)).
 
 [fixture: direction/header-symbol-touching-spaced] [fixture:
-direction/header-symbol-beside-directive-kept] [test: U+2029 between the graph
+direction/header-symbol-beside-directive] [test: U+2029 between the graph
 keyword and its direction] [test: flowchart: U+2028 between the header and its
 direction]
+
+A direction symbol is printed as the word it stands for, which mermaid.js reads
+the same: `<` as `RL`, `>` as `LR`, `^` as `BT`, and `v` as `TB`, which in a
+flowchart is printed `TD` as above. The examples of the documentation write the
+words only ([rule 3](./printed-form.md#3-a-spelling)).
+
+[fixture: direction/header-symbol-caret] [fixture: direction/header-symbol-v]
+[fixture: direction/header-symbol-v-unlinked-subgraph] [fixture:
+direction/swimlane-header-symbol]
 
 ### Subgraph header
 
@@ -8011,13 +8072,20 @@ written form.
 
 [test: keeps a no-break space before a comment at the end of a flowchart style]
 
-The whitespace of a `linkStyle` after a `stroke:` is kept as well (see
+One space stays after a `stroke:` that ends a `linkStyle` as well (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)):
 `linkStyle default stroke: ` followed by `linkStyle 0 stroke:#f00` keeps the
-space, and so do `linkStyle default x\:stroke: ` and
-`linkStyle default x: stroke: ` in its place.
+space, a longer run of spaces and tabs there becomes it, and so it is with
+`linkStyle default x\:stroke: ` and `linkStyle default x: stroke: ` in its
+place.
 
 [fixture: style-trailing-whitespace/link-style-blank-stroke-value-at-end-kept]
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-value-run-at-end-one-space]
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-value-run-before-semicolon-one-space]
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-value-run-before-directive-one-space]
 [fixture:
 style-trailing-whitespace/link-style-blank-stroke-value-escaped-colon-at-end-kept]
 [fixture:
@@ -8093,19 +8161,22 @@ frontmatter-yaml/compat-tag-start-underscore-kept] [fixture:
 frontmatter-yaml/compat-less-than-without-tag-formatted]
 
 The text after the frontmatter is kept as written when a tag starts in the
-frontmatter and ends after it, since mermaid.js rewrites the quotes of a value
-in that tag up to its first `>`, which can lie in the text, while the
-specification reads the text without that tag (see
+frontmatter and ends after it, and a `=` stands anywhere from its `<` on, since
+mermaid.js rewrites the quotes of a value written `="..."` in that tag up to its
+first `>`, which can lie in the text, while the specification reads the text
+without that tag (see
 [HTML tags that start in the frontmatter](./compatibility.md#html-tags-that-start-in-the-frontmatter)).
-The body `flowchart LR` followed by `A-->B` with `title: <a` in the frontmatter
-is kept as written.
+The body `flowchart LR` followed by `A-->B` with `title: <a b=` in the
+frontmatter is kept as written; with `title: <a`, it is formatted.
 
 [fixture: frontmatter-yaml/tag-open-into-body-kept] [fixture:
 frontmatter-yaml/tag-open-ends-in-comment-kept] [fixture:
 frontmatter-yaml/tag-open-ends-in-directive-kept] [fixture:
 frontmatter-yaml/tag-second-open-kept] [fixture:
 frontmatter-yaml/tag-open-no-gt-after-formatted] [fixture:
-frontmatter-yaml/tag-closed-by-later-line-formatted]
+frontmatter-yaml/tag-closed-by-later-line-formatted] [fixture:
+frontmatter-yaml/tag-open-no-equals-formatted] [fixture:
+frontmatter-yaml/tag-open-later-equals-kept]
 
 Input
 ([frontmatter-yaml/formatted-input.mmd](../tests/fixtures/flowchart/frontmatter-yaml/formatted-input.mmd)):
