@@ -263,6 +263,12 @@ export function layoutSequenceStatement(
     statement.alias === null &&
     lastAtom !== undefined &&
     source.text.slice(lastAtom.start, lastAtom.end).toLowerCase() === "as"
+  // The whitespace character that stays after a `:` with no text is printed as
+  // one space (docs/sequence.md, Colons).
+  if (findColonWhitespaceEnd(source, statement) === end)
+    replaceInAtoms(source, printedAtoms, [
+      { range: [statement.range[1], end], replacement: " " },
+    ])
   return {
     atoms: printedAtoms,
     rules: statementRules(source, statement),
@@ -420,21 +426,30 @@ export function findTitleText(
 /** What stands after the bare `:` of a statement (see `scanAfterBareColon`). */
 interface ColonRemainder {
   readonly holdsWhitespace: boolean
-  /** Whether nothing but spaces and tabs stands there. */
-  readonly isPlainRun: boolean
+  readonly holdsDirective: boolean
+  /** Whether a U+2028 or a U+2029 is part of that whitespace. */
+  readonly holdsSeparator: boolean
+  /** Whether a `;` that the line rule ignores stands right after the `:`. */
+  readonly startsWithSemicolon: boolean
   /**
-   * Whether a space or a tab stands right after the `:`, and no line
-   * separator (U+2028, U+2029) follows, so that the first character is the one
-   * that is read as the text and the rest can be left out.
+   * Whether the line is one that keeps the whitespace around its directives:
+   * the id before the `:` is `title`, and no space or tab stands right after
+   * the `:`.
    */
-  readonly startsWithSpaceOrTab: boolean
+  readonly splitsTitleDirectives: boolean
+  /**
+   * Whether that whitespace ends the text and starts with a character that is
+   * no space or tab. Prettier removes a space at the end of a code block in
+   * Markdown, but not such a character.
+   */
+  readonly endsText: boolean
 }
 
 /**
  * What stands after the bare `:` of a message, a note, or a `links`, `link`,
  * `properties`, or `details` statement, whose text is empty: whether it holds
- * whitespace, and whether it is a plain run of spaces and tabs. Null when the
- * statement has a text, or when the line goes on after the whitespace and the
+ * whitespace, a directive, and a line separator. Null when the statement has a
+ * text, or when the line goes on after the whitespace and the
  * directives with anything else (a comment is read as text, which is no
  * whitespace to hold). The scan stops at the end of the line or at a `;`.
  */
@@ -457,11 +472,13 @@ function scanAfterBareColon(
   let end = statement.range[1]
   let holdsWhitespace = false
   let holdsSeparator = false
-  let isPlainRun = true
+  let holdsDirective = false
   for (;;) {
     const read = skipRemoved(source, end)
     if (read !== end) {
-      isPlainRun = false
+      holdsDirective ||= findTriviaBetween(source, end, read).some(
+        (node) => node.type === "Directive",
+      )
       end = read
     }
     if (isAtLineEnd(source, end) || source.text[end] === ";") break
@@ -470,18 +487,36 @@ function scanAfterBareColon(
       holdsWhitespace = true
       if (character === "\u2028" || character === "\u2029")
         holdsSeparator = true
-      if (!isSpaceOrTab(character)) isPlainRun = false
       end++
       continue
     }
     return null
   }
+  const first = source.text.charAt(statement.range[1])
   return {
     holdsWhitespace,
-    isPlainRun,
-    startsWithSpaceOrTab:
-      isSpaceOrTab(source.text.charAt(statement.range[1])) && !holdsSeparator,
+    holdsDirective,
+    holdsSeparator,
+    startsWithSemicolon: first === ";",
+    splitsTitleDirectives:
+      holdsDirective &&
+      !isSpaceOrTab(first) &&
+      isTitleId(colonOwnerOf(statement)),
+    endsText:
+      holdsWhitespace &&
+      !holdsDirective &&
+      !isSpaceOrTab(first) &&
+      isLastLineOfText(source, end),
   }
+}
+
+/** Whether only whitespace and `;` follow `offset` up to the end of the text. */
+function isLastLineOfText(source: Source, offset: number): boolean {
+  for (let index = offset; index < source.text.length; index++) {
+    const character = source.text.charAt(index)
+    if (character !== ";" && !isWhitespace(character)) return false
+  }
+  return true
 }
 
 /**
@@ -531,12 +566,10 @@ function isNameWhitespace(character: string): boolean {
  * after its `:` when no text follows it, or null when no whitespace stays:
  * `A->>B: ` is a message with an empty text, while a version that counts
  * rejects `A->>B:`, since its text rule needs a character at least. The
- * whitespace is outside the range of the statement, and its first character
- * is printed as written, as in a task of a Gantt chart or a user journey
- * (docs/sequence.md, Colons). It stays only where nothing but spaces and tabs
- * follows the `:` up to the end of the line or to a `;`, which the printer
- * drops. Where a directive or another whitespace character follows the `:`,
- * the line is printed as written (see `readsItsColonWhitespace`).
+ * whitespace is outside the range of the statement, and its first character is
+ * printed as one space (docs/sequence.md, Colons). None stays where a
+ * directive follows the `:`, since the space before the directive is that
+ * character, except after the id `title`, where the written one stays.
  */
 export function findColonWhitespaceEnd(
   source: Source,
@@ -545,21 +578,15 @@ export function findColonWhitespaceEnd(
   const remainder = scanAfterBareColon(source, statement)
   return remainder !== null &&
     remainder.holdsWhitespace &&
-    (remainder.isPlainRun || remainder.startsWithSpaceOrTab)
+    !keepsColonLine(remainder) &&
+    (!remainder.holdsDirective || isTitleId(colonOwnerOf(statement)))
     ? statement.range[1] + 1
     : null
 }
 
 /**
- * Whether the line of a statement with an empty text is printed as written,
- * because the whitespace after its `:` is read with what lies around it.
- * A version that counts needs a character after the `:`, takes a whitespace
- * character of any kind for it, and removes a directive before it reads the
- * line, so the whitespace after a directive is that character too. The printer
- * drops whitespace at the end of a line and prints another whitespace
- * character as a space, so where the whitespace after the `:` is more than a
- * run of spaces and tabs, the line stays as it is, as in a task of a Gantt
- * chart or a user journey (docs/sequence.md, Colons).
+ * Whether the line of a statement with an empty text is printed as written
+ * (docs/sequence.md, Colons).
  */
 export function readsItsColonWhitespace(
   source: Source,
@@ -567,10 +594,48 @@ export function readsItsColonWhitespace(
 ): boolean {
   const remainder = scanAfterBareColon(source, statement)
   return (
-    remainder !== null &&
-    remainder.holdsWhitespace &&
-    !remainder.isPlainRun &&
-    !remainder.startsWithSpaceOrTab
+    remainder !== null && remainder.holdsWhitespace && keepsColonLine(remainder)
+  )
+}
+
+/**
+ * Whether what follows a bare `:` keeps its line as written: a U+2028 or a
+ * U+2029, a `;` that the line rule ignores right after the `:`, after the id
+ * `title` directives that no space precedes, or a whitespace character right
+ * after the `:` that is no space or tab and ends the text.
+ */
+function keepsColonLine(remainder: ColonRemainder): boolean {
+  return (
+    remainder.holdsSeparator ||
+    remainder.startsWithSemicolon ||
+    remainder.splitsTitleDirectives ||
+    remainder.endsText
+  )
+}
+
+/** The node before the `:` of a statement that can have a text. */
+function colonOwnerOf(statement: SequenceStatement): Node | null {
+  switch (statement.type) {
+    case "SequenceMessageStatement":
+      return statement.to
+    case "SequenceNoteStatement":
+      return statement.ids.at(-1) ?? null
+    case "SequenceLinksStatement":
+    case "SequenceLinkStatement":
+    case "SequencePropertiesStatement":
+    case "SequenceDetailsStatement":
+      return statement.id
+    default:
+      return null
+  }
+}
+
+/** Whether an id is `title` in any letter case (docs/sequence.md, Colons). */
+function isTitleId(id: Node | Token | null): boolean {
+  return (
+    id !== null &&
+    id.type === "SequenceIdentifier" &&
+    toAsciiLowerCase(id.name) === "title"
   )
 }
 
@@ -766,10 +831,7 @@ function addColonRules(
   expectValue(colon, ":")
   rules.set(colon.range[0], "none")
   if (text === null) return
-  const readsTitle =
-    before.type === "SequenceIdentifier" &&
-    toAsciiLowerCase(before.name) === "title"
-  rules.set(text.range[0], readsTitle ? "none" : "space")
+  rules.set(text.range[0], isTitleId(before) ? "none" : "space")
 }
 
 /** The value nodes of a node and below it. */
