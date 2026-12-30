@@ -553,14 +553,14 @@ export const usecaseCases: readonly UsecaseCase[] = [
     name: "usecase: a comment region before the text of an accDescr block",
     id: "usecase/comments/comment-region-descr-before-text",
     input: "usecase-beta\naccDescr   {   \u2028%% c\n   last   }\n",
-    output: "usecase-beta\n  accDescr {   \u2028%% c\n   last }\n",
+    output: "usecase-beta\n  accDescr {\n    %% c\n    last }\n",
     options: {},
   },
   {
     name: "usecase: a comment region after U+2029 before the text of an accDescr block",
     id: "usecase/comments/comment-region-descr-before-text-u2029",
     input: "usecase-beta\naccDescr   {   \u2029%% c\n   last   }\n",
-    output: "usecase-beta\n  accDescr {   \u2029%% c\n   last }\n",
+    output: "usecase-beta\n  accDescr {\n    %% c\n    last }\n",
     options: {},
   },
   {
