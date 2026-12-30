@@ -3461,9 +3461,9 @@ mermaid.js は、
 [fixture: whitespace-between-tokens/swimlane-link-style-blank-stroke-value-escaped-colon-one-space]
 [fixture: whitespace-between-tokens/swimlane-link-style-blank-stroke-value-after-colon-one-space]
 
-`,` の前の値がディレクティブで始まる所では、`:` とディレクティブの間の空白は、
-ほかのスタイルと同じく書かれたまま残し、
-ディレクティブの後の空白とタブは空白 1 つにします。
+`,` の前の値がディレクティブだけの所では、
+`:` とディレクティブの間の空白と、ディレクティブどうしの間の空白は
+書かれたまま残し、最後のディレクティブの後の空白とタブは空白 1 つにします。
 `linkStyle 0 stroke:  %%{x}%%  ,stroke:#f00` は
 `linkStyle 0 stroke:  %%{x}%% ,stroke: #f00` と印字します。
 

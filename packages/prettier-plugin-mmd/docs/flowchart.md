@@ -3454,11 +3454,10 @@ whitespace-between-tokens/swimlane-link-style-blank-stroke-value-escaped-colon-o
 [fixture:
 whitespace-between-tokens/swimlane-link-style-blank-stroke-value-after-colon-one-space]
 
-Where a directive starts the value before a `,`, the whitespace between the `:`
-and the directive stays as written, as in the other styles, and spaces and tabs
-after the directive become one space there:
-`linkStyle 0 stroke:  %%{x}%%  ,stroke:#f00` is printed
-`linkStyle 0 stroke:  %%{x}%% ,stroke: #f00`.
+Where directives alone make the value before a `,`, the whitespace between the
+`:` and them, and between them, stays as written, and spaces and tabs after the
+last one become one space there: `linkStyle 0 stroke:  %%{x}%%  ,stroke:#f00` is
+printed `linkStyle 0 stroke:  %%{x}%% ,stroke: #f00`.
 
 [fixture: whitespace-between-tokens/link-style-blank-stroke-value-directive]
 
