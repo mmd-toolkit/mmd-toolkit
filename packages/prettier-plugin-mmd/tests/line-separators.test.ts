@@ -56703,6 +56703,46 @@ describe("a no-break space beside a line break after a directive", () => {
       "stateDiagram-v2\n  A %%{x}%% --> B\n",
     ],
     [
+      "a C4 title, U+3000 after a directive that touches the keyword",
+      "C4Context\ntitle%%{x}%%\u3000T\n",
+      "C4Context\n  title %%{x}%% T\n",
+    ],
+    [
+      "a C4 title, a no-break space after a directive that touches the keyword",
+      "C4Context\ntitle%%{x}%%\u00a0T\n",
+      "C4Context\n  title %%{x}%% T\n",
+    ],
+    [
+      "a C4 title, U+2028 after a directive that touches the keyword",
+      "C4Context\ntitle%%{x}%%\u2028T\n",
+      "C4Context\n  title %%{x}%% T\n",
+    ],
+    [
+      "an accDescription, a no-break space after a directive that touches the keyword",
+      "C4Context\naccDescription%%{x}%%\u00a0T\n",
+      "C4Context\n  accDescription %%{x}%% T\n",
+    ],
+    [
+      "a Venn title, a no-break space after a directive that touches the keyword",
+      "venn-beta\ntitle%%{x}%%\u00a0T\nset A\n",
+      "venn-beta\n  title %%{x}%% T\n  set A\n",
+    ],
+    [
+      "a C4 title, a no-break space between directives that touch the keyword and the text",
+      "C4Context\ntitle%%{x}%%%%{y}%%\u00a0%%{z}%%T\n",
+      "C4Context\n  title %%{x}%% %%{y}%% %%{z}%% T\n",
+    ],
+    [
+      "a C4 title, a no-break space between a directive that touches the keyword and a comment",
+      "C4Context\ntitle%%{x}%%\u00a0%% c\n",
+      "C4Context\n  title %%{x}%% %% c\n",
+    ],
+    [
+      "a drawn C4 title, a no-break space after a directive that touches the keyword",
+      'C4Context\n%%{init: {"themeCSS": "text { white-space: pre }"}}%%\ntitle%%{x}%%\u00a0 T\n',
+      'C4Context\n  %%{init: {"themeCSS": "text { white-space: pre }"}}%%\n  title %%{x}%% T\n',
+    ],
+    [
       "a C4 title keeps a no-break space at the start of the next line",
       "C4Context\ntitle%%{x}%%\n\u00a0hi\n",
       "C4Context\n  title%%{x}%%\n\u00a0hi\n",

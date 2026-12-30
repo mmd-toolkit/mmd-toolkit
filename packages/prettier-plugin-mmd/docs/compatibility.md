@@ -18948,20 +18948,35 @@ the directive that touches the keyword or the `:` of a title or an accessibility
 line with no text takes that space too, since mermaid.js draws the same with it:
 `title%%{x}%%` is printed `title %%{x}%%`, and `accTitle:%%{x}%%` is printed
 `accTitle: %%{x}%%`. Where a comment follows on the line, as in
-`title%%{x}%% %% c`, the line stays as written.
+`title%%{x}%% %% c`, the line stays as written, and so does the line that the
+oldest version that counts reads as the value of an empty accessibility line
+above it, as the `accDescr:%%{x}%% %%{y}%%` of a gitGraph under
+`accTitle:%%{x}%%` (see
+[Accessibility lines that the oldest version reads to the end](#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
 
 [fixture:
 gitgraph/title-and-common-values/bare-lines-directive-touching-space-added]
 [fixture:
+gitgraph/title-and-common-values/bare-lines-separated-directives-space-added]
+[fixture:
+gitgraph/title-and-common-values/bare-line-read-as-value-separated-directives-kept]
+[fixture:
 gitgraph/title-and-common-values/bare-title-directive-touching-comment-kept]
+[fixture:
+gitgraph/title-and-common-values/bare-lines-separated-directives-comment-kept]
 [fixture:
 quadrant/titles-and-accessibility-statements/bare-title-directive-touching-space-added]
 [fixture: railroad/title/bare-title-directive-touching-space-added] [fixture:
 railroad/accessibility-lines/bare-lines-directive-touching-space-added]
+[fixture:
+railroad/accessibility-lines/bare-lines-separated-directives-space-added]
 [fixture: treemap/title/bare-title-directive-touching] [fixture:
 treemap/accessibility-lines/bare-lines-directive-touching-space-added] [fixture:
-treeview/title/bare-title-directive-touching] [fixture:
+treemap/accessibility-lines/bare-lines-separated-directives-space-added]
+[fixture: treeview/title/bare-title-directive-touching] [fixture:
 treeview/accessibility-lines/bare-lines-directive-touching-space-added]
+[fixture:
+treeview/accessibility-lines/bare-lines-separated-directives-space-added]
 [fixture:
 usecase/direction-and-accessibility/acctitle-directive-alone-touching-colon-space-added]
 

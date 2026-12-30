@@ -1478,7 +1478,15 @@ export function followsLeadingPercents(
  */
 function isLeftOutSeparator(source: Source, offset: number): boolean {
   const statement = findStatementBefore(source.root.body, offset)
-  if (statement?.type.includes("Acc") !== true) return false
+  if (
+    statement === undefined ||
+    !(
+      isAccessibilityStatement(statement) ||
+      statement.type.endsWith("AccDescrBlockStatement") ||
+      statement.type === "C4AccDescriptionStatement"
+    )
+  )
+    return false
   const keyword = expectToken(
     findStructuralToken(source, statement.range[0]),
     "an accessibility keyword",
@@ -2061,7 +2069,7 @@ export function isFollowedByDirectivesOnly(
  * Whether a comment follows `offset` on its line, after whitespace, directives,
  * and hidden forms only.
  */
-function isFollowedByComment(source: Source, offset: number): boolean {
+export function isFollowedByComment(source: Source, offset: number): boolean {
   const lineEnd = lineEndOf(source, offset)
   let position = offset
   for (;;) {

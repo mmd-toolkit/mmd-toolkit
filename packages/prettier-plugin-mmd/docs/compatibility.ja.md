@@ -19050,16 +19050,28 @@ mermaid.js が同じものを描くためです。
 `accTitle:%%{x}%%` は `accTitle: %%{x}%%` と印字します。
 `title%%{x}%% %% c` のように同じ行にコメントが続くときは、
 行を書かれたまま残します。
+対象の最も古い版が、上にある値のないアクセシビリティの行の値として読む行も、
+書かれたまま残します。
+gitGraph の `accTitle:%%{x}%%` の下の `accDescr:%%{x}%% %%{y}%%`
+がその例です（詳しくは
+[最も古い版が末尾まで読むアクセシビリティの行](#最も古い版が末尾まで読むアクセシビリティの行)
+を参照）。
 
 [fixture: gitgraph/title-and-common-values/bare-lines-directive-touching-space-added]
+[fixture: gitgraph/title-and-common-values/bare-lines-separated-directives-space-added]
+[fixture: gitgraph/title-and-common-values/bare-line-read-as-value-separated-directives-kept]
 [fixture: gitgraph/title-and-common-values/bare-title-directive-touching-comment-kept]
+[fixture: gitgraph/title-and-common-values/bare-lines-separated-directives-comment-kept]
 [fixture: quadrant/titles-and-accessibility-statements/bare-title-directive-touching-space-added]
 [fixture: railroad/title/bare-title-directive-touching-space-added]
 [fixture: railroad/accessibility-lines/bare-lines-directive-touching-space-added]
+[fixture: railroad/accessibility-lines/bare-lines-separated-directives-space-added]
 [fixture: treemap/title/bare-title-directive-touching]
 [fixture: treemap/accessibility-lines/bare-lines-directive-touching-space-added]
+[fixture: treemap/accessibility-lines/bare-lines-separated-directives-space-added]
 [fixture: treeview/title/bare-title-directive-touching]
 [fixture: treeview/accessibility-lines/bare-lines-directive-touching-space-added]
+[fixture: treeview/accessibility-lines/bare-lines-separated-directives-space-added]
 [fixture: usecase/direction-and-accessibility/acctitle-directive-alone-touching-colon-space-added]
 
 subgraph を開く行の後ろのディレクティブは、表のとおり、
