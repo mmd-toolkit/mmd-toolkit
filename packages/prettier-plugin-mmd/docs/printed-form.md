@@ -1180,8 +1180,8 @@ as part of an HTML attribute (see
   - a block where the line rule would ignore another `;` once a brace moves: one
     whose keyword follows another statement on its line, with a `;` that the
     rule ignores on the line of its `{`, and one whose `}` is followed on its
-    line by such a `;` that stays there or that comes after another `;` before
-    the `}` (see
+    line, before any statement that goes to a line of its own, by such a `;`
+    that stays there or that comes after another `;` before the `}` (see
     [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-));
 
     [fixture:
@@ -1190,6 +1190,10 @@ as part of an HTML attribute (see
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-after-closer]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-directive]
+    [fixture:
+    state/multi-line-values/accdescr-block-braces-moved-before-split-statement-with-a-semicolon]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-kept-semicolon-before-split-statement]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-after-directive]
 

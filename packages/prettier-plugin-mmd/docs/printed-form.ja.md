@@ -1328,7 +1328,9 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     キーワードがほかの文と同じ行で後に続き、
     `{` の行に無視される `;` があるものと、
     `}` の行で `}` の後に無視される `;` があって、それがその場に残るか、
-    `}` より前の別の `;` の後にあるものである（詳しくは
+    `}` より前の別の `;` の後にあるものである。
+    `}` の後の `;` は、
+    自分の行に移る文より前にあるものだけを数える（詳しくは
     [`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 
     [fixture:
@@ -1337,6 +1339,10 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-after-closer]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-directive]
+    [fixture:
+    state/multi-line-values/accdescr-block-braces-moved-before-split-statement-with-a-semicolon]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-kept-semicolon-before-split-statement]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-after-directive]
 

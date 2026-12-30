@@ -965,10 +965,12 @@ export function putsBracesOnOwnLines(
       findTriviaAt(source, textStart) === undefined) ||
     // Moving a brace changes which text stands on a line with it, and so which
     // `;` the line rule ignores. A `;` after the `}` that is not dropped, as on
-    // a line that holds another `;`, would leave the line of the text.
+    // a line that holds another `;`, would leave the line of the text, but not
+    // one in a statement that goes to a line of its own anyway.
     findIgnoredSemicolonsOfLine(source, closing).some(
       (offset) =>
         offset > closing &&
+        offset < findSplitAfter(source, closing) &&
         (!isDroppedSemicolon(source, offset) ||
           textRead(source, lineStartOf(source, closing), closing).includes(
             ";",
@@ -988,6 +990,19 @@ export function putsBracesOnOwnLines(
       block.range[0],
     ).trim() !== "" &&
       findIgnoredSemicolonsOfLine(source, opening.range[1]).length > 0)
+  )
+}
+
+/**
+ * Where what stays on the line of the `}` at `closing` ends: where the first
+ * statement that goes to a line of its own starts (see `splitBreaksOf`), or the
+ * end of the line.
+ */
+function findSplitAfter(source: Source, closing: number): number {
+  return (
+    splitBreaksOf(source, lineStartOf(source, closing))?.find(
+      (at) => at > closing,
+    ) ?? lineEndOf(source, closing)
   )
 }
 
@@ -1019,9 +1034,7 @@ function leavesStatementsWithoutSemicolon(
       ?.includes(next) === true &&
     leavesLine(next.range[0])
       ? next.range[0]
-      : (splitBreaksOf(source, lineStartOf(source, closing))?.find(
-          (at) => at > closing,
-        ) ?? lineEndOf(source, closing))
+      : findSplitAfter(source, closing)
   const sides = [
     // The statements after the `}` stay on a line with the `}` alone.
     {
