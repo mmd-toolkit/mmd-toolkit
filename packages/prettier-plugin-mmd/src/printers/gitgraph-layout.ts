@@ -15,7 +15,10 @@ import {
 } from "./acc-value-join.ts"
 import { layoutCommonDescription, layoutCommonLine } from "./common-layout.ts"
 import { protectHiddenGaps } from "./hidden-forms.ts"
-import { holdsIgnoredSemicolon } from "./kept-lines.ts"
+import {
+  holdsIgnoredSemicolon,
+  isInsideStyleRuleStretch,
+} from "./kept-lines.ts"
 import { findRespellings, introducedMessagesOf } from "./spelling.ts"
 import {
   collectAtoms,
@@ -227,7 +230,8 @@ function findHiddenAfterOptionColons(
 /**
  * The starts of the atoms that take a space where mermaid.js reads no whitespace
  * before them: a directive between two atoms is no whitespace, whatever it
- * holds.
+ * holds. Atoms that touch where the line rule reads stay so (see
+ * `isInsideStyleRuleStretch`).
  */
 function findAddedSpaces(
   source: Source,
@@ -239,7 +243,10 @@ function findAddedSpaces(
       (atom, index) =>
         rules.get(atom.start) === "space" &&
         writtenGapsBefore?.has(atom.start) !== true &&
-        ![...textRead(source, atoms[index].end, atom.start)].some(isWhitespace),
+        ![...textRead(source, atoms[index].end, atom.start)].some(
+          isWhitespace,
+        ) &&
+        !isInsideStyleRuleStretch(source, atoms[index].end, atom.start),
     )
     .map((atom) => atom.start)
 }

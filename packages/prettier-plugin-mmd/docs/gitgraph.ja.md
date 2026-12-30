@@ -444,6 +444,7 @@ gitGraph
 [fixture: gitgraph/messages/message-lines-read-with-a-spaced-value]
 [fixture: gitgraph/messages/message-lines-read-with-a-spaced-value-after-directive]
 [fixture: gitgraph/messages/message-lines-read-without-a-touching-gap]
+[fixture: gitgraph/messages/message-lines-read-without-a-gap-of-the-line-rule]
 
 入力（エスケープ表記）:
 `"gitGraph\ncommit \"bare\" msg:\"explicit\" \"last\"\n"`

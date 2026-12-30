@@ -407,7 +407,8 @@ gitgraph/messages/message-lines-read-with-the-keyword] [fixture:
 gitgraph/messages/message-lines-read-with-a-spaced-hidden-form] [fixture:
 gitgraph/messages/message-lines-read-with-a-spaced-value] [fixture:
 gitgraph/messages/message-lines-read-with-a-spaced-value-after-directive]
-[fixture: gitgraph/messages/message-lines-read-without-a-touching-gap]
+[fixture: gitgraph/messages/message-lines-read-without-a-touching-gap] [fixture:
+gitgraph/messages/message-lines-read-without-a-gap-of-the-line-rule]
 
 Input (escaped): `"gitGraph\ncommit \"bare\" msg:\"explicit\" \"last\"\n"`.
 
