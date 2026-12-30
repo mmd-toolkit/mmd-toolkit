@@ -819,7 +819,6 @@ export function styleListEdits(
   const edits: TextEdit[] = []
   const [from, to] = [first.range[0], last.range[1]]
   const readings = readStyleList(source, statement.type, styles, escapesComma)
-  // A quoted `\,` can split a reading without ending a style in a treemap.
   const keptParentheses = readings.flatMap((read) => read.keptParentheses)
   // A `,` that a comment or `url(` holds ends no style for CSS, so a U+2028 or
   // U+2029 beside it is inside one, and keeps the styles as written.
@@ -868,7 +867,7 @@ export function styleListEdits(
       wordsStart = trimStyle(source, [range[1], core[1]], { isBlank })[0]
     }
     // A value of directives alone stays with the words, so that the whitespace
-    // between the `:` and the directives, and between them, stays as written.
+    // between the `:` and the directives stays as written.
     const isDirectiveValue =
       directives.length > 0 &&
       textRead(source, ...core)
