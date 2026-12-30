@@ -530,8 +530,13 @@ task-data/whitespace-only-data-then-percent-text] [fixture:
 task-data/whitespace-then-comment-mark-in-score-kept]
 
 Data of whitespace only that holds a whitespace character that is no space or
-tab, such as a no-break space, U+3000, U+2028, or U+2029, keeps its line as
-written too, the spaces and tabs beside that character included.
+tab, such as a no-break space, U+3000, U+2028, or U+2029, is printed as one
+space after the colon, also where a directive stands between the two, as the
+same data of spaces is: a reader may see another thing than mermaid.js reads
+there (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)),
+and every version that counts draws the two the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: U+00A0 as the entire data of a journey task] [test: U+2028 as the entire
 data of a journey task] [test: U+2029 as the entire data of a journey task]
@@ -543,7 +548,10 @@ as the entire data of a journey task] [test: a tab followed by U+00A0 as the
 entire data of a journey task] [test: U+00A0 followed by a comment in the data
 of a journey task] [test: U+00A0 and spaces as the data of a journey task at the
 end of the text] [test: U+00A0 and spaces as the data of a journey task before
-another task]
+another task] [test: U+00A0 on both sides of a directive as the data of a
+journey task] [test: U+00A0 after a directive as the data of a journey task]
+[test: U+00A0 after a directive that touches the colon as the data of a journey
+task]
 
 A directive between the parts of a task stays where it is (see
 [Directives](#directives)).
@@ -716,20 +724,18 @@ titles-and-sections/title-white-space-start-blanks-kept] [fixture:
 titles-and-sections/title-white-space-end-blanks-kept] [fixture:
 titles-and-sections/title-white-space-runs-kept]
 
-A value written on a later line is printed after the keyword on one line. Rules
-1 to 3 give that line break no form, and
+A value written on a later line is printed after the keyword on one line. With a
+comment line between them the lines stay apart: a title is printed one level
+deeper, and a section as written (see
+[Multi-line statements](#multi-line-statements)). Rules 1 to 3 give that line
+break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
-[fixture: titles-and-sections/value-on-next-line]
-
-With a comment line between a keyword and its value, the statement keeps its
-line breaks and is printed as written (see
-[Multi-line statements](#multi-line-statements)), except a title that
-[Structural continuations around comments and directives](./compatibility.md#structural-continuations-around-comments-and-directives)
-indents: its comment lines and its text stand one level deeper than `title`.
-
-[fixture: titles-and-sections/comment-line-inside-indented] [fixture:
+[fixture: titles-and-sections/value-on-next-line] [fixture:
+titles-and-sections/comment-line-inside-title-indented] [fixture:
 titles-and-sections/title-comment-lines-indented] [fixture:
+titles-and-sections/title-comment-and-empty-lines-indented] [fixture:
+titles-and-sections/title-comment-line-percent-text-indented] [fixture:
 titles-and-sections/title-comment-line-directive-white-space-kept] [fixture:
 titles-and-sections/title-comment-line-white-space-kept]
 
@@ -1159,12 +1165,23 @@ multi-line-statements/accessibility-trivia-continuations] [test: journey keeps a
 comment region before a description opener] [fixture:
 journey/multi-line-statements/directive-star-interior-moved]
 
-Titles and sections keep their original multiline trivia layout. The columns of
-a title whose text stands on a later line can change (see
-[Titles and sections](#titles-and-sections)).
+A title that starts on a later line and keeps its line breaks is printed with
+that line and the comment lines before it one level deeper, as an accessibility
+title is. The indentation is whitespace at the start of the title, which the
+drawing does not show
+([the check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)).
+Where a declared `white-space` reaches the title, the drawing shows it, and the
+lines stay as written. A title of spaces and tabs only stays as written too. A
+section keeps its lines as written: mermaid.js compares the names of sections,
+and the indentation would make another name.
 
-[fixture: multi-line-statements/comment-line-inside-indented] [fixture:
-multi-line-statements/directive-inside-kept]
+[fixture: multi-line-statements/comment-line-inside-title-indented] [fixture:
+multi-line-statements/directive-inside-title-indented] [fixture:
+multi-line-statements/title-under-white-space-kept] [fixture:
+multi-line-statements/title-of-blanks-after-comment-line-kept] [fixture:
+multi-line-statements/title-of-tabs-after-comment-line-kept] [fixture:
+multi-line-statements/title-under-section-after-comment-line-indented] [test:
+U+00A0 as the title of a journey after a comment line]
 
 Input
 ([multi-line-statements/value-on-next-line-joined-input.mmd](../tests/fixtures/journey/multi-line-statements/value-on-next-line-joined-input.mmd)):
@@ -1190,7 +1207,7 @@ journey
 ```
 
 Input
-([multi-line-statements/comment-line-inside-indented-input.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-indented-input.mmd)):
+([multi-line-statements/comment-line-inside-title-indented-input.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-title-indented-input.mmd)):
 
 ```mmd
 journey
@@ -1203,7 +1220,7 @@ T
 ```
 
 Output
-([multi-line-statements/comment-line-inside-indented-output.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-indented-output.mmd)):
+([multi-line-statements/comment-line-inside-title-indented-output.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-title-indented-output.mmd)):
 
 ```mmd
 journey

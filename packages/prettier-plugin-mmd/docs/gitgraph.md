@@ -45,6 +45,17 @@ as they are.
 
 [fixture: gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept]
 
+Where a comment comes first after that directive, no statement would join the
+header, so the colon is left out: `gitGraph:%%{x y`, `%% c`, and `commit` on
+three lines are printed with `gitGraph%%{x y` first.
+
+[fixture: gitgraph/header/header-colon-unclosed-directive-comment-removed]
+[fixture:
+gitgraph/header/header-colon-unclosed-directive-blank-and-comment-removed]
+[test: a header colon after a directive that is not closed, before a comment
+with U+2028 in a gitGraph] [test: a header colon after a directive that is not
+closed, before a comment with U+2029 in a gitGraph]
+
 A colon that a hidden YAML block precedes is normally left out: `gitGraph ---`,
 the block, and `--- :` are printed with `---` and no colon (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -298,7 +309,7 @@ Output
 
 ```mmd
 gitGraph
-  commit "note" tag: "v"
+  commit msg: "note" tag: "v"
 ```
 
 ### Option colons
@@ -311,7 +322,18 @@ a repeated option replaces it (step 2 of
 trivia between an option word and its colon, including global directives and
 selected semicolons; ordinary whitespace before that colon is invalid. A
 directive after the colon is placed as under
-[Directives](./flowchart.md#directives).
+[Directives](./flowchart.md#directives). A hidden form after the colon, a yaml
+block or a directive, takes that one space too, since
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it as Prettier
+prints a comment after the colon of a key (`{ a:/* c */1 }` is printed
+`{ a: /* c */ 1 }`): `commit id:---`, the block on the lines below, is printed
+`commit id: ---`. Where a `;` that the line rule ignores stands between them,
+the hidden form keeps touching it: `id:;%%{!}%%` stays.
+
+[fixture: gitgraph/hidden-yaml/option-consumed-lf] [fixture:
+gitgraph/hidden-directives/option-consumed-lf] [fixture:
+gitgraph/option-colons/semicolon-before-hidden-form-touching] [fixture:
+gitgraph/option-colons/semicolon-in-directive-before-hidden-form]
 
 [fixture: gitgraph/option-colons/colon-commit] [fixture:
 gitgraph/option-colons/colon-order] [corpus fixture:
@@ -366,11 +388,27 @@ gitGraph
 
 ### Messages
 
-Keep the bare quoted message and explicit `msg:` forms, including empty and
-repeated messages. Their introducer is kept as written.
+Print a message written as a bare string after `msg:`, and keep every message,
+empty and repeated ones included: `commit "fix"` is printed `commit msg: "fix"`,
+as [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)
+say. A line printed as written keeps the bare string. So does a line where
+adding `msg:` would change which `;` mermaid.js ignores on it: in
+`commit "style:""#x"id:"a;"` the id is `a`, and with `msg:` it would be `a;`.
+What a `;` keeps as written is judged on the statement with the `msg:` that is
+added and with every space that the formatting adds, so that a second formatting
+changes nothing.
 
 [fixture: gitgraph/messages/message-forms] [fixture:
-gitgraph/messages/message-empty]
+gitgraph/messages/message-empty] [fixture:
+gitgraph/messages/message-line-printed-as-written] [fixture:
+gitgraph/title-and-common-values/open-yaml-later-bare-message-switch] [fixture:
+gitgraph/messages/message-line-rule-kept] [fixture:
+gitgraph/messages/message-lines-read-with-the-keyword] [fixture:
+gitgraph/messages/message-lines-read-with-a-spaced-hidden-form] [fixture:
+gitgraph/messages/message-lines-read-with-a-spaced-value] [fixture:
+gitgraph/messages/message-lines-read-with-a-spaced-value-after-directive]
+[fixture: gitgraph/messages/message-lines-read-without-a-touching-gap] [fixture:
+gitgraph/messages/message-lines-read-without-a-gap-of-the-line-rule]
 
 Input (escaped): `"gitGraph\ncommit \"bare\" msg:\"explicit\" \"last\"\n"`.
 
@@ -379,7 +417,7 @@ Output
 
 ```mmd
 gitGraph
-  commit "bare" msg: "explicit" "last"
+  commit msg: "bare" msg: "explicit" msg: "last"
 ```
 
 ### Quotes
@@ -1263,7 +1301,7 @@ Output
 
 ```mmd
 gitGraph
-  commit id:---
+  commit id: ---
 opaque
 ---
 "root"
@@ -1348,7 +1386,7 @@ Output
 
 ```mmd
 gitGraph
-  commit id:%%{!}%%
+  commit id: %%{!}%%
 "root"
 ```
 
@@ -1464,9 +1502,11 @@ are printed without the spaces and tabs at their ends, as
 line and as Prettier prints the front matter of Markdown and CSS. Keep
 malformed, HTML-hazard or delimiter-producing YAML as written; with `title: <a`
 in the frontmatter and `accTitle: b="c">d` below `gitGraph`, the accessibility
-line is printed as written. YAML uses the shared positive indentation minimum
-even at tabWidth zero. If retained preheader hidden text exists, keep the
-prefix, laid out as
+line is printed as written, since
+[a tag that starts in the frontmatter](./compatibility.md#html-tags-that-start-in-the-frontmatter)
+can change how mermaid.js reads the text below it. YAML uses the shared positive
+indentation minimum even at tabWidth zero. If retained preheader hidden text
+exists, keep the prefix, laid out as
 [Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
 gives, including the leading LF before a `---` line, comments, bare-line trivia,
 second-scan forms and real/hidden order: removing the leading LF from the prefix
