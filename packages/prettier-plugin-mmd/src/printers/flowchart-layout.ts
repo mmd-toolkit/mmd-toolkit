@@ -420,7 +420,12 @@ function keepsDirectiveGap(
     source,
     statement.range[0],
     style,
-  ).findLast((token) => token.type !== "Directive" && token.value.trim() !== "")
+  ).findLast(
+    ({ type, value }) =>
+      type !== "Directive" &&
+      type !== "IgnoredSemicolon" &&
+      value.trim() !== "",
+  )
   return (
     previous !== undefined &&
     findTriviaBetween(source, previous.range[1], text).length > 0 &&

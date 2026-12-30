@@ -3509,6 +3509,8 @@ whitespace-between-tokens/string-comma-directive-kept] [fixture:
 whitespace-between-tokens/swimlane-string-comma-directive-kept] [fixture:
 whitespace-between-tokens/style-directive-before-the-styles] [fixture:
 whitespace-between-tokens/link-style-directive-before-the-styles] [fixture:
+whitespace-between-tokens/link-style-directive-after-an-ignored-semicolon]
+[fixture:
 whitespace-between-tokens/swimlane-link-style-directive-before-the-styles-kept]
 
 The first whitespace after the digits of a hexadecimal escape before the `:`

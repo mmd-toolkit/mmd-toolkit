@@ -3522,6 +3522,7 @@ flowchart と swimlane では、U+2028 と U+2029 より前にある、
 [fixture: whitespace-between-tokens/swimlane-string-comma-directive-kept]
 [fixture: whitespace-between-tokens/style-directive-before-the-styles]
 [fixture: whitespace-between-tokens/link-style-directive-before-the-styles]
+[fixture: whitespace-between-tokens/link-style-directive-after-an-ignored-semicolon]
 [fixture:
 whitespace-between-tokens/swimlane-link-style-directive-before-the-styles-kept]
 
