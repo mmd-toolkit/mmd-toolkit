@@ -23956,6 +23956,9 @@ mermaid.js が別の行として読む後の行にあるときは、行の `{` �
 ブロックの開始行と同じに整形します。
 `class   A {`、U+2028、`%% c`、改行、`   +x`、改行、
 `}` は `class A {` と印字し、行の残りは書かれたままにします。
+ER 図では、そうした行の entity のブロックの `{` の前の隙間は、
+コメントの範囲がその行の entity より前にあるときも、
+空白 1 つにします（[複数行の文](./er.ja.md#複数行の文)を参照）。
 そうした行でも、独立した行の `}` まで空白しか続かないときは、
 アクセシビリティの説明ブロックの、本文の最後の行の末尾の空白とタブは落とします。
 ただし、flowchart と swimlane、そして方向を持つ timeline で、見出しの行か、
@@ -24037,7 +24040,7 @@ ishikawa 図では、そのような行の行末の空白とタブは、どの�
 ER 図と quadrant 図が、これにあたります。
 ER 図では、そのような行にある実体のブロックだけは、
 空白を最後まで書かれたままにはしません。
-`{` までの行は書かれたまま残り、空でないブロックでは、
+`{` までの行は、`{` の前の隙間を除いて書かれたまま残り、空でないブロックでは、
 `{` の後ろにあるものも書かれたまま残り、その後の属性と `}` は、
 ほかの実体と同じに置きます。
 通常どおり印字する属性と閉じる行は、
@@ -24516,7 +24519,7 @@ state 図の `style A fill:#F00,x` は、色を書かれたまま残します。
 [test: a comment line after U+2028 inside the name of an ER entity with an attribute block over several lines]
 [test: an attribute block of an entity that follows another entity on the line, after a comment line after U+2028]
 [test: an attribute block of an entity that follows a name that a comment line cuts, and a comment line after U+2028 after its closing brace]
-[test: two spaces before the opening brace of an entity that follows a name that a comment line cuts]
+[test: one space before the opening brace, written as three spaces, of an entity that follows a name that a comment line cuts]
 [test: a comment line after U+2028 inside the name of an ER entity]
 [test: a comment line after U+2029 inside the name of an ER entity]
 [test: a comment line after U+2028 inside the name of an ER entity that follows a name in quotes]

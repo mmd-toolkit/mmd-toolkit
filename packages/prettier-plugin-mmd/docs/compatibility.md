@@ -23926,8 +23926,11 @@ a composite state, or an entity before the comment region, and the `}` of the
 block stands on a later line that mermaid.js reads apart from it, the part of
 the line up to the `{` is formatted as the opening line of any block is:
 `class   A {`, U+2028, `%% c`, a line break, `   +x`, a line break, and `}` is
-printed `class A {`, with the rest of the line as written. The spaces and tabs
-at the end of the last line of text of an accessibility description block are
+printed `class A {`, with the rest of the line as written. In an ER diagram, the
+gap before the `{` of an entity's block is one space on such a line, also where
+the comment region stands before the entity on it (see
+[Multi-line statements](./er.md#multi-line-statements)). The spaces and tabs at
+the end of the last line of text of an accessibility description block are
 dropped on such a line too where only whitespace follows up to a `}` on a line
 of its own, except in a flowchart and a swimlane diagram, and in a timeline with
 a direction for a block that starts on the header line or on the line where such
@@ -23993,20 +23996,21 @@ comment that such a comment line cuts is printed as written as well (see
 [Line separators](./sequence.md#line-separators)). The same holds where the
 region lies inside a name, in an ER diagram and in a quadrant chart. In an ER
 diagram, the block of an entity on such a line is the one part whose whitespace
-is not kept as written to its end: the line up to the `{` stays as written, as
-does what follows the `{` on its line in a nonempty block, and the attributes
-after it and the `}` stand as those of any entity, unless the `}` stands on a
-line that holds the start of such a comment line (see
-[ER](./er.md#multi-line-statements)). For the attributes and closing line that
-are printed normally, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-puts the attributes one level deeper than the entity line and its closing `}` at
-that line's level, as Prettier prints the lines inside a block. In a use case
-diagram, where the line after the region holds text, which the region joins to
-what stands before it, the whitespace of the statement outside the region and
-the text of the values that hold it is printed as in a statement without a
-region (see [Comments](./usecase.md#comments)). Where the comment line is inside
-the value of an actor's or a use case's stereotype, the whitespace between the
-U+2028 or U+2029 and the comment line is printed as one space (see
+is not kept as written to its end: the line up to the `{` stays as written,
+apart from the gap before the `{`, as does what follows the `{` on its line in a
+nonempty block, and the attributes after it and the `}` stand as those of any
+entity, unless the `}` stands on a line that holds the start of such a comment
+line (see [ER](./er.md#multi-line-statements)). For the attributes and closing
+line that are printed normally,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the attributes
+one level deeper than the entity line and its closing `}` at that line's level,
+as Prettier prints the lines inside a block. In a use case diagram, where the
+line after the region holds text, which the region joins to what stands before
+it, the whitespace of the statement outside the region and the text of the
+values that hold it is printed as in a statement without a region (see
+[Comments](./usecase.md#comments)). Where the comment line is inside the value
+of an actor's or a use case's stereotype, the whitespace between the U+2028 or
+U+2029 and the comment line is printed as one space (see
 [Stereotypes](./usecase.md#stereotypes)). In an ishikawa diagram, the
 indentation of a node on such a line is decided as that of any node, counted
 with the U+2028 or U+2029, since it decides the parent of the node (see
@@ -24547,13 +24551,13 @@ state diagram is printed in lower case]
 attribute block over several lines] [test: an attribute block of an entity that
 follows another entity on the line, after a comment line after U+2028] [test: an
 attribute block of an entity that follows a name that a comment line cuts, and a
-comment line after U+2028 after its closing brace] [test: two spaces before the
-opening brace of an entity that follows a name that a comment line cuts] [test:
-a comment line after U+2028 inside the name of an ER entity] [test: a comment
-line after U+2029 inside the name of an ER entity] [test: a comment line after
-U+2028 inside the name of an ER entity that follows a name in quotes] [test: a
-comment line after U+2028 inside the name of a class] [test: a comment line
-after U+2029 inside the name of a class]
+comment line after U+2028 after its closing brace] [test: one space before the
+opening brace, written as three spaces, of an entity that follows a name that a
+comment line cuts] [test: a comment line after U+2028 inside the name of an ER
+entity] [test: a comment line after U+2029 inside the name of an ER entity]
+[test: a comment line after U+2028 inside the name of an ER entity that follows
+a name in quotes] [test: a comment line after U+2028 inside the name of a class]
+[test: a comment line after U+2029 inside the name of a class]
 
 The printers of kanban, treemap, treeView, and of the diagram types pie, info,
 gitgraph, packet, architecture, radar, wardley, railroad, and cynefin lay a line

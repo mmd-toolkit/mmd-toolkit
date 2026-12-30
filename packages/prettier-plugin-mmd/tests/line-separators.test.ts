@@ -4700,7 +4700,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "whitespace between the statements of a line that a comment line after U+2028 joins with the next line",
     "erDiagram\nA   ||--o{   B : x\u2028%% c\n Bar   {   int   id   }\n",
-    "erDiagram\n  A   ||--o{   B : x\u2028%% c\n Bar   {   int   id   }\n",
+    "erDiagram\n  A   ||--o{   B : x\u2028%% c\n Bar {   int   id   }\n",
   ],
   [
     "ER the quotes of the names of a relationship on a line that a comment line after U+2028 joins",
@@ -5293,39 +5293,69 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  A\u2028%% c\nBar {\n  }\u2028%% d\nQux\n",
   ],
   [
-    "two spaces before the opening brace of an entity that follows a name that a comment line cuts",
+    "one space before the opening brace, written as three spaces, of an entity that follows a name that a comment line cuts",
     "erDiagram\nA\u2028%% c\nBar Zed   {\nint id\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar Zed   {\n    int id\n  }\n",
+    "erDiagram\n  A\u2028%% c\nBar Zed {\n    int id\n  }\n",
   ],
   [
-    "two spaces before the opening brace of an empty attribute block of an entity that follows a name that a comment line cuts",
+    "one space before the opening brace, written as three spaces, of an empty attribute block of an entity that follows a name that a comment line cuts",
     "erDiagram\nA\u2028%% c\nBar Zed   {\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar Zed   {}\n",
+    "erDiagram\n  A\u2028%% c\nBar Zed {}\n",
   ],
   [
-    "a tab before the opening brace of an entity that follows a name that a comment line cuts",
+    "one space before the opening brace, written as three spaces, of an attribute block on one line of an entity that follows a name that a comment line cuts",
+    "erDiagram\nA\u2028%% c\nBar Zed   {int id}\n",
+    "erDiagram\n  A\u2028%% c\nBar Zed {int id}\n",
+  ],
+  [
+    "one space before the opening brace, written as three spaces, of an empty block on one line of an entity that follows a name that a comment line cuts",
+    "erDiagram\nA\u2028%% c\nBar Zed   {}\n",
+    "erDiagram\n  A\u2028%% c\nBar Zed {}\n",
+  ],
+  [
+    "one space before the opening brace of an empty block that stays over two lines, of an entity that follows a name that a comment line cuts",
+    "erDiagram\nA\u2028%% c\nBar Zed   {\n} %% direction RL\n",
+    "erDiagram\n  A\u2028%% c\nBar Zed {\n  } %% direction RL\n",
+  ],
+  [
+    "one space before the opening brace of an empty block whose closing line a comment line after U+2028 joins with the next line",
+    "erDiagram\nBar   {\n}\u2028%% c\n",
+    "erDiagram\n  Bar {\n  }\u2028%% c\n",
+  ],
+  [
+    "one space before the opening brace, written as three spaces, of an entity that follows a name that a comment line after U+2029 cuts",
+    "erDiagram\nA\u2029%% c\nBar Zed   {\nint id\n}\n",
+    "erDiagram\n  A\u2029%% c\nBar Zed {\n    int id\n  }\n",
+  ],
+  [
+    "an attribute block on one line, on a line that a comment line after U+2028 joins and that holds a semicolon, stays as written",
+    'erDiagram\nA\u2028%% c\nBar   {int id} B["x;y"]\n',
+    'erDiagram\n  A\u2028%% c\nBar   {int id} B["x;y"]\n',
+  ],
+  [
+    "one space before the opening brace, written as a tab, of an entity that follows a name that a comment line cuts",
     "erDiagram\nA\u2028%% c\nBar Zed\t{\nint id\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar Zed\t{\n    int id\n  }\n",
+    "erDiagram\n  A\u2028%% c\nBar Zed {\n    int id\n  }\n",
   ],
   [
-    "an alias with spaces before the opening brace of an entity that follows a name that a comment line cuts",
+    "an alias as written, with one space before the opening brace, of an entity that follows a name that a comment line cuts",
     'erDiagram\nA\u2028%% c\nBar Zed [ "x" ]   {\nint id\n}\n',
-    'erDiagram\n  A\u2028%% c\nBar Zed [ "x" ]   {\n    int id\n  }\n',
+    'erDiagram\n  A\u2028%% c\nBar Zed [ "x" ] {\n    int id\n  }\n',
   ],
   [
-    "CSS classes with spaces before the opening brace of an entity that follows a name that a comment line cuts",
+    "CSS classes as written, with one space before the opening brace, of an entity that follows a name that a comment line cuts",
     "erDiagram\nA\u2028%% c\nBar Zed ::: k , m   {\nint id\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar Zed ::: k , m   {\n    int id\n  }\n",
+    "erDiagram\n  A\u2028%% c\nBar Zed ::: k , m {\n    int id\n  }\n",
   ],
   [
-    "a directive before the opening brace of an entity that follows a name that a comment line cuts",
+    "one space between a directive and the opening brace of an entity that follows a name that a comment line cuts",
     "erDiagram\nA\u2028%% c\nBar Zed %%{init: {}}%%   {\nint id\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar Zed %%{init: {}}%%   {\n    int id\n  }\n",
+    "erDiagram\n  A\u2028%% c\nBar Zed %%{init: {}}%% {\n    int id\n  }\n",
   ],
   [
-    "two spaces before the opening brace of an entity that starts the line, after a comment line after U+2028",
+    "one space before the opening brace, written as three spaces, of an entity that starts the line, after a comment line after U+2028",
     "erDiagram\nA\u2028%% c\nBar   {\nint id\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar   {\n    int id\n  }\n",
+    "erDiagram\n  A\u2028%% c\nBar {\n    int id\n  }\n",
   ],
   [
     "an attribute that starts on the line of the opening brace and goes on over the next line, after a comment line after U+2028 inside the name of an ER entity",
