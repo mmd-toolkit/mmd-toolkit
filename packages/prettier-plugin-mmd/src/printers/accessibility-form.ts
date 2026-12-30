@@ -53,6 +53,7 @@ import {
 import { changesMemberLists } from "./flowchart-clusters.ts"
 import { addsCynefinSpaceBefore } from "./cynefin-layout.ts"
 import type { Source } from "./source.ts"
+import { findBlockLineEdits } from "./text-line-directives.ts"
 import {
   diagramBodiesWithSeparatingSemicolons,
   findDirectiveRangesBetween,
@@ -859,7 +860,21 @@ function printedColonEdits(
     from = token.range[1]
   }
   edits.push({ range: [from, block.close.range[1]], replacement: "" })
-  return edits
+  // The blanks of the text that no edit above reaches are those of the line.
+  const textEnd =
+    block.afterText.at(-1)?.range[1] ?? Math.max(start, block.value[1])
+  // Sorted, so that each edit of the line is compared with one other only.
+  const taken = edits.toSorted(compareEdits)
+  const lineEdits = findBlockLineEdits(
+    source,
+    [start, textEnd],
+    block.value[1],
+  ).filter(({ range }) => {
+    const next =
+      taken[findFirstIndex(taken, (edit) => edit.range[1] > range[0])]
+    return next === undefined || next.range[0] >= range[1]
+  })
+  return [...taken, ...lineEdits].toSorted(compareEdits)
 }
 
 /**
@@ -1280,6 +1295,7 @@ function colonEdits(source: Source, block: DescriptionBlockParts): TextEdit[] {
   return [
     ...edits,
     { range: [gapStart, textStart], replacement: ": " },
+    ...findBlockLineEdits(source, [textStart, textEnd], block.value[1]),
     { range: [textEnd, block.close.range[1]], replacement: "" },
   ]
 }

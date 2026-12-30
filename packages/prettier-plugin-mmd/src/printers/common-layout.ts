@@ -81,6 +81,7 @@ import {
 import { singleTabTextSlots } from "./text-slots.ts"
 import { gapKeepsLineBreak } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
+import { readsCommentAsText } from "./text-line-directives.ts"
 import {
   includesLineSeparator,
   isFollowedByComment,
@@ -481,7 +482,11 @@ export function layoutCommonLine(
           : value!.range[0],
         tail?.semicolon ?? value!.range[1],
       ],
-      isSpaceOrTab,
+      // Before a comment that a version reads as text, whitespace other than
+      // spaces and tabs stays.
+      commentFollows && readsCommentAsText(source, !isTitle)
+        ? isSpaceOrTab
+        : isInlineWhitespace,
       true,
       "ends",
       true,

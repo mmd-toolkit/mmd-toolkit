@@ -954,158 +954,30 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 mermaid.js は次の行を独立した文として読むので、つなぐと、その文が title に入り、
 その文が宣言するもの（ノード、グループ、ジャンクション、エッジ）がなくなります。
 architecture の要約が title を公開しなくても、文と内容を保ちます。
-題にテキストがあり、そのテキストの前にも中にもディレクティブがなく、
-テキストの中に U+2028 も U+2029 もないとき、題の終わりのディレクティブは、
-その前と後に何があるかで、次のように印字します。
-ただし、最初のディレクティブから先に、
-コメントとディレクティブの外の `;` がある行、
-コメントの中の `;` と U+2028 か U+2029 がある行、最初のディレクティブより後で、
-`}%%` が閉じるディレクティブの外か、
-閉じていないディレクティブの中に U+2028 か U+2029 がある行、
-または次の文までの間の行に、コメントの中の `;` がある行は除きます。
+
+題の行のディレクティブとコメントの横と、行末の空白は、
+[題とアクセシビリティの行のディレクティブの周りの空白](./compatibility.ja.md#題とアクセシビリティの行のディレクティブの周りの空白)
+のとおりに印字します。
+ディレクティブとコメントの前後の空白とタブの連なりは、
+それぞれ空白 1 つで印字し、行末の空白とタブは除きます。
+`title T;  %%{x}%%  %%{y}%%` は `title T; %%{x}%% %%{y}%%` に、
+`title A  %%{x}%%  B  %% c  ` は `title A %%{x}%% B %% c` になります。
+テキストの中の `;` はテキストの一部で、ここでは何も変えません。
+この形は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+Prettier は JavaScript の `x = 1  /* a */  /* b */  ` を、
+各コメントの前に空白 1 つを置き、行末には何も置かずに印字します。
+
+[fixture: title/title-semicolon-in-the-text-then-directives]
+[fixture: title/title-of-directives-only]
+[test: a wide space in the comment of a title or accessibility line of directives only]
+[fixture: title/title-directives-in-the-text-one-space]
+
 幅のある空白は、U+000B、U+000C、U+00A0、U+1680、U+2000 から U+200A、U+202F、
 U+205F、U+3000、U+FEFF のどれかです。
-項目 6 が行を分けるときは、ほかの項目はその行に当たりません。
-
-- ディレクティブの前が空白とタブだけ、または何もなく、
-  閉じていないディレクティブのどれも U+2028、U+2029 を含まず、
-  最後のディレクティブの後が空白とタブだけのときは、
-  それぞれのディレクティブの前に空白かタブがあれば空白 1 つを置き、
-  行末の空白とタブの有無にかかわらず、
-  最後のディレクティブの後の空白とタブを除いて印字します。
-  最初のディレクティブの前のテキストにある `;` はテキストの一部で、
-  ここでは何も変えません。
-  `title T;  %%{x}%%  %%{y}%%` は `title T; %%{x}%% %%{y}%%` と印字します。
-  [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
-  Prettier は JavaScript の `x = 1  /* a */  /* b */  ` を、
-  各コメントの前を空白 1 つにし、行末の空白を落として印字します。
-
-  [fixture: title/title-semicolon-in-the-text-then-directives]
-
-- ディレクティブの前に幅のある空白があり、ディレクティブが互いに接して、
-  最後のディレクティブに行末かコメントが接するときは、その文字を、
-  同じ連なりの残りとともに空白 1 つで印字します。
-- ディレクティブの前に幅のある空白があり、最初のディレクティブの後に、
-  空白かタブと、別のディレクティブかコメントが続くときは、その文字は残り、
-  その後ろからディレクティブかコメントまでの、空白とタブの連なりを、
-  それぞれ空白 1 つで印字します。
-- ディレクティブの前に U+2028 か U+2029 があり、
-  最後のディレクティブにコメントが続かないときは、
-  その文字を隣の空白とタブと合わせて空白 1 つにし、
-  さらに続くディレクティブの前の空白とタブの連なりは空白 1 つにし、
-  最後のディレクティブの後の空白とタブは除きます。
-  mermaid.js はディレクティブを除いてテキストを切り詰めるため、
-  空白 1 つにすると、見えない行や段落の境界を残さずにテキストと隔てられます。
-
-  [test: architecture title: U+2028 before a closed directive at the end of the text]
-  [test: architecture title: U+2029 before an unclosed directive at the end of the text]
-  [test: U+2028 before a directive that a space and another directive follow in a title of an architecture diagram]
-  [test: separators before the text and before the directives that end a line]
-
-- ディレクティブの前に U+2028 か U+2029 があり、
-  最後のディレクティブの後にコメントが続くときは、
-  コメント領域が次の行を結びます。
-  詳しくは
-  [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
-  にあります。
-  コメント行は、その前の空行、空白だけの行、
-  ディレクティブの行とともに取り除かれ、残った最初の行が決めます。
-  それが文か空白だけの行なら、その行まで書かれたままにします。
-  それが空行かディレクティブの行のとき、または残る行がないときは、
-  U+2028 か U+2029 を落とし、ディレクティブとコメントを別の行に置き、
-  それらの間の隙間は、どの空白文字でも空白 1 つで印字します。
-  後ろにコメント行が続かないとき、ディレクティブの行は、ディレクティブだけが、
-  前にも間にも後にも空白なしで並ぶ行です（`%%{y}%%`、`%%{y}%%%%{z}%%`）。
-  字下げのあるディレクティブ、後ろに空白が続くディレクティブ、
-  空白が間にあるディレクティブ、後ろに文字が続くディレクティブは、
-  そこでは文です。
-  コメント行は、コメントを含む行です（`%% d`、`  %% d`、`%%{y}%% %% e`）。
-  空白だけの行は、空白、タブ、幅のある空白、U+2028、U+2029 だけの行です。
-  U+0085 と U+180E は空白ではなく、それを含む行は文です。
-  コメント行の前にある行は、空白、ディレクティブ、コメントだけを含むときは、
-  その並び方によらずコメント行とともに取り除かれます。
-  空行、空白だけの行、ディレクティブの行、字下げのあるディレクティブ、
-  後ろに空白が続くディレクティブ、空白が間にあるディレクティブ（`%%{y}%%`、
-  空白 2 つ、`%%{z}%%`）は取り除かれ、文字、U+0085、U+180E、
-  コメントとディレクティブの外の `;` を含む行は文です。
-- テキストがディレクティブの前にあり、
-  幅のある空白がディレクティブの間にあるときは、
-  最後のディレクティブの後に何が続いても、行を書かれたままにします。
-- テキストがディレクティブの前にあり、
-  最後のディレクティブの後に幅のある空白があるときは、
-  その前に空白やタブがあっても、その後に何が続いても、行を書かれたままにします。
-  テキストの中にディレクティブのある題も、書かれたままです。
-
-最後のディレクティブの後にコメントが続き、
-テキストとコメントの間に U+2028 も U+2029 もなく、
-項目 1 の前に挙げた除外条件に当たらず、
-項目 7 と 8 のどちらにも当たらないときは、
-それぞれのディレクティブの前とコメントの前の空白とタブの連なりを、
-空白 1 つで印字します。
-コメントの中に `;` があっても同じです。
-（[同じに描かれるキーワードの後のテキスト
-](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
-Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-Prettier が行末に空白を残さないのと同じく、行末の空白を除きます（項目 1）。
-
-テキストの前にも中にもディレクティブがない題で、
-テキストの中に U+2028 か U+2029 があるものと、値がディレクティブだけの行では、
-項目 1 の前に挙げた除外条件に当たらないとき、まず行末の空白とタブを除き、
-残った行で印字の仕方を決めます。
-項目 6 が分けると述べる行は分けます。
-それ以外で次の行は、
-ディレクティブに接するコメントの前に空白を 1 つ置くほかは書かれたままにし、
-項目 3 と 5 は適用しません。
-
-[fixture: title/title-of-directives-only]
-[test: a U+2028 inside a title or accessibility line that one directive ends]
-
-- テキストの中に U+2028 か U+2029 がある行。
-  それに、ディレクティブだけの行で、最初のディレクティブの前に、
-  U+2028 も U+2029 もなく幅のある空白があるか、
-  U+2028 か U+2029 があって最後のディレクティブにコメントが続くもののうち、
-  最初のディレクティブより後の、ディレクティブとコメントの外に、
-  空白かタブか幅のある空白があるもの。
-
-  [test: a U+2028 inside a title or accessibility line that two spaced directives end]
-  [test: U+2028 before two spaced directives of a title or accessibility line]
-  [test: a no-break space before two spaced directives of a title or accessibility line]
-  [test: wide spaces after the first directive that ends a title or accessibility text with a U+2028]
-  [test: wide spaces before and after a directive of a title or accessibility line of directives only]
-  [test: a comment that touches the second of two spaced directives of a title or accessibility line]
-
-- それ以外のディレクティブだけの行のうち、2 つのディレクティブの間か、
-  最後のディレクティブとコメントの間に空白かタブがあり、
-  最初のディレクティブより後の、ディレクティブとコメントの外に、
-  幅のある空白がないもの。
-
-  [fixture: title/title-of-directives-only]
-  [test: a wide space in the comment of a title or accessibility line of directives only]
-
-最初のディレクティブの前に U+2028 か U+2029 があり、コメントのない、
-ディレクティブだけの行では、
-これらの文字を含む空白の連なりをそれぞれ空白 1 つにし、行末の空白を除き、
-ほかの連なりは残します。
-`title`、空白、U+2028、`%%{x}%%`、空白 2 つ、`%%{y}%%` は、`title %%{x}%%`、
-空白 2 つ、`%%{y}%%` に印字します。
-mermaid.js はそのような行の題を描かないため、
-その文字を空白に替えても描画は同じです。
-
-[test: U+2028 before two spaced directives of a title or accessibility line]
-
-最初のディレクティブの前に幅のある空白も U+2028 も U+2029 もなく、それより後の、
-ディレクティブとコメントの外に幅のある空白がある、ディレクティブだけの行は、
-その幅のある空白から後を、
-ディレクティブに接するコメントの前に空白を 1 つ置くほかは、
-書かれたままにします。
-そのような行で `title` の後に空白かタブが 2 つ以上あれば、
-その幅のある空白より前にある各ディレクティブの前に、
-前のディレクティブに接して書かれていても、空白を 1 つ置き、
-そのうち最後のディレクティブと幅のある空白の間の空白とタブは空白 1 つにします。
+連なりと題の先頭か末尾の間に描かれるものがないときは、その連なりに含めて印字し、
+そうでないところでは書いたままにします。
+`title T`、改行しない空白、`%%{x}%%`、改行しない空白、`U` は書いたままにし、
+`title T`、改行しない空白 2 つ、`%%{x}%%` は `title T %%{x}%%` と印字します。
 
 [test: touching directives before a wide space of a title or accessibility line]
 [test: spaces before a wide space after the directives of a title or accessibility line]
@@ -1113,17 +985,73 @@ mermaid.js はそのような行の題を描かないため、
 [test: a comment that touches a directive after a wide space of a title or accessibility line]
 [test: one space after the keyword before a wide space between the directives of a title or accessibility line]
 
-それ以外の行は、ほかの項目が、
-ほかのテキストの行を印字するのと同じに印字するので、
-ディレクティブの前の空白とタブの連なり（キーワードの後のものも）はそれぞれ空白 1
-つになります。
+U+2028 か U+2029 がテキストと行末のディレクティブの間にあり、
+最後のディレクティブの後にコメントがないときは、
+横の空白とともに空白 1 つで印字します。
+`title T`、U+2028、`%%{x}%%` は `title T %%{x}%%` と印字します。
+mermaid.js はディレクティブを除いてテキストを切り詰めるので、空白 1 つで、
+隠れた行や段落の境目を作らずにテキストを分けます。
+
+[test: architecture title: U+2028 before a closed directive at the end of the text]
+[test: architecture title: U+2029 before an unclosed directive at the end of the text]
+[test: U+2028 before a directive that a space and another directive follow in a title of an architecture diagram]
+[test: separators before the text and before the directives that end a line]
+
+テキストが、ディレクティブの前の U+2028 か U+2029 より前にあり、
+最後のディレクティブの後にコメントが続くときは、コメント領域が次の行を結びます。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+にあります。
+コメント行は、その前の空行、空白だけの行、ディレクティブの行とともに取り除かれ、
+残った最初の行が決めます。
+それが文か空白だけの行なら、その行まで書かれたままにします。
+それが空行かディレクティブの行のとき、または残る行がないときは、
+U+2028 か U+2029 を落とし、ディレクティブとコメントを別の行に置き、
+それらの間の隙間は、どの空白文字でも空白 1 つで印字します。
+後ろにコメント行が続かないとき、ディレクティブの行は、ディレクティブだけが、
+前にも間にも後にも空白なしで並ぶ行です（`%%{y}%%`、`%%{y}%%%%{z}%%`）。
+字下げのあるディレクティブ、後ろに空白が続くディレクティブ、
+空白が間にあるディレクティブ、後ろに文字が続くディレクティブは、そこでは文です。
+コメント行は、コメントを含む行です（`%% d`、`  %% d`、`%%{y}%% %% e`）。
+空白だけの行は、空白、タブ、幅のある空白、U+2028、U+2029 だけの行です。
+U+0085 と U+180E は空白ではなく、それを含む行は文です。
+コメント行の前にある行は、空白、ディレクティブ、コメントだけを含むときは、
+その並び方によらずコメント行とともに取り除かれます。
+空行、空白だけの行、ディレクティブの行、字下げのあるディレクティブ、
+後ろに空白が続くディレクティブ、空白が間にあるディレクティブ（`%%{y}%%`、
+空白 2 つ、`%%{z}%%`）は取り除かれ、文字、U+0085、U+180E、
+コメントとディレクティブの外の `;` を含む行は文です。
+
+U+2028 か U+2029 が、前にも中にもディレクティブのないテキストの中か、
+2 つのディレクティブの間にあり、上の 2 つの段落のどちらにも当たらないときは、
+その文字は残ります。
+行末の空白とタブは除き、ディレクティブの前の空白とタブの連なりは、
+それぞれ空白 1 つで印字します。
+ただし、最初のディレクティブより後の、ディレクティブとコメントの外に、空白、
+タブ、幅のある空白があるときは、
+ディレクティブに接するコメントの前に空白 1 つを置くほかは、
+行を書いたままにします。
+U+2028 か U+2029 があり、テキストの中にディレクティブのある行は、
+書いたままにします。
 
 [fixture: title/title-of-directives-only]
+[test: a U+2028 inside a title or accessibility line that one directive ends]
+[test: a U+2028 inside a title or accessibility line that two spaced directives end]
+[test: U+2028 before two spaced directives of a title or accessibility line]
+[test: a no-break space before two spaced directives of a title or accessibility line]
+[test: wide spaces after the first directive that ends a title or accessibility text with a U+2028]
+[test: wide spaces before and after a directive of a title or accessibility line of directives only]
+[test: a comment that touches the second of two spaced directives of a title or accessibility line]
 
-行に U+2028 も U+2029 もないとき、
-行そのもののコメントの中の `;` は行を変えないので、`;` がそこだけにある行は、
-題と次の文の間の行のコメントの中に `;` がある場合を除き、
-項目 1 の前に挙げた除外条件に当たりません。
+ディレクティブだけの行では、
+最初のディレクティブより前の U+2028 か U+2029 は除きます。
+`title`、U+2028、`%%{x}%%` は `title %%{x}%%` と印字します。
+ディレクティブの後にコメントが続く行は、
+[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
+のとおりに印字します。
+後ろにテキストが続くディレクティブより前の文字は残ります。
+
+[test: U+2028 before two spaced directives of a title or accessibility line]
 
 題のテキストが、キーワードの後の空白 1 つかタブ 1 つの後で、ディレクティブか、
 互いに接するディレクティブで始まり、行のそれ以外の部分にディレクティブ、
@@ -1144,7 +1072,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 
 [fixture: title/title-directives-end-blanks-dropped]
 [fixture: title/title-directives-end-tabs-dropped]
-[fixture: title/title-directives-in-the-text-kept]
+[fixture: title/title-directives-in-the-text-one-space]
 [fixture: title/title-directives-end-before-comment-line-and-empty-line]
 [fixture: title/title-directives-then-comment]
 [fixture: title/title-directives-end-at-the-end-of-the-text]
@@ -2248,7 +2176,8 @@ architecture-beta
 
 ### Accessibility lines
 
-ディレクティブが U+2028 に接する `accDescr:` の行は、U+2028 を残します。
+ディレクティブが U+2028 に接し、それより後にテキストがある `accDescr:` の行は、
+U+2028 を残します。
 代わりに空白か改行を置くと、固定した版の mermaid.js では、
 描く図が変わるからです。
 
@@ -2278,118 +2207,32 @@ architecture/accessibility-lines/acc-title-declared-white-space-runs-collapsed]
 mermaid.js は次の行を独立した文として読むので、つなぐと、
 その文が title や description に入り、その文が宣言するもの（ノード、グループ、
 ジャンクション、エッジ）がなくなります。
-値にテキストがあり、そのテキストの前にも中にもディレクティブがなく、
-テキストの中に U+2028 も U+2029 もないとき、値の終わりのディレクティブは、
-その前と後に何があるかで、次のように印字します。
-ただし、[題の一覧](#title)の項目 1 の前に挙げた除外条件に当たる場合は除きます。
+
+`accTitle:` と `accDescr:` の行のディレクティブとコメントの横と、行末の空白は、
+[題とアクセシビリティの行のディレクティブの周りの空白](./compatibility.ja.md#題とアクセシビリティの行のディレクティブの周りの空白)
+のとおりに印字します。
+ディレクティブとコメントの前後の空白とタブの連なりは、
+それぞれ空白 1 つで印字し、行末の空白とタブは除きます。
+`accTitle: T;  %%{x}%%  %%{y}%%` は `accTitle: T; %%{x}%% %%{y}%%` に、
+`accDescr: A  %%{x}%%  B  %% c  ` は `accDescr: A %%{x}%% B %% c` になります。
+`accTitle` では、テキストの中のディレクティブの横に単独で置かれたタブは、
+ツールチップに現れるので残します。
+この形は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+Prettier は JavaScript の `x = 1  /* a */  /* b */  ` を、
+各コメントの前に空白 1 つを置き、行末には何も置かずに印字します。
+
+[fixture: accessibility-lines/acc-title-semicolon-in-the-text-then-directives]
+[fixture: accessibility-lines/acc-of-directives-only]
+[test: a wide space in the comment of a title or accessibility line of directives only]
+[fixture: accessibility-lines/acc-directives-in-the-text-one-space]
+
 幅のある空白は、U+000B、U+000C、U+00A0、U+1680、U+2000 から U+200A、U+202F、
 U+205F、U+3000、U+FEFF のどれかです。
-ディレクティブの前に U+2028 か U+2029 があり、
-最後のディレクティブの後にコメントが続くときは、
-その除外条件に当たらない行を題の一覧の項目 6 と同じに印字し、
-題の一覧の項目 6 が行を分けるときは、以下の項目はその行に当たりません。
-コロンはキーワードに接するので、コロンの前の隙間は、
-行を書かれたままにするときも、隙間なしで印字します。
-
-- ディレクティブの前が空白とタブだけ、または何もなく、
-  閉じていないディレクティブのどれも U+2028、U+2029 を含まず、
-  最後のディレクティブの後が空白とタブだけのときは、
-  それぞれのディレクティブの前に空白かタブがあれば空白 1 つを置き、
-  行末の空白とタブの有無にかかわらず、
-  最後のディレクティブの後の空白とタブを除いて印字します。
-  題と同じく、最初のディレクティブより前のテキストの `;` は何も変えません。
-  `accTitle: T;  %%{x}%%  %%{y}%%` は `accTitle: T; %%{x}%% %%{y}%%`
-  と印字します。
-  [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
-  Prettier は JavaScript の `x = 1  /* a */  /* b */  ` を、
-  各コメントの前に空白 1 つを置き、行末の空白を残さずに印字します。
-
-  [fixture: accessibility-lines/acc-title-semicolon-in-the-text-then-directives]
-
-- ディレクティブの前に幅のある空白があり、ディレクティブが互いに接して、
-  最後のディレクティブに行末かコメントが接するときは、その文字を、
-  同じ連なりの残りとともに空白 1 つで印字します。
-  U+2028 か U+2029 が前にあり、最後のディレクティブに行末が接するときも同じで、
-  テキストと末尾のディレクティブの間に、見えない行や段落の境界を残しません。
-- ディレクティブの前に幅のある空白があり、最初のディレクティブの後に、
-  空白かタブと、別のディレクティブかコメントが続くときは、その文字は残り、
-  その後ろからディレクティブかコメントまでの、空白とタブの連なりを、
-  それぞれ空白 1 つで印字します。
-- ディレクティブの前に U+2028 か U+2029 があり、
-  最後のディレクティブにコメントが続かず、
-  最初のディレクティブの後に空白かタブと別のディレクティブが続くときは、
-  その文字を隣の空白とタブと合わせて空白 1 つにし、
-  ほかのディレクティブの前の空白とタブの連なりも空白 1 つにし、
-  最後のディレクティブの後の空白とタブは除きます。
-
-  [test: a U+2028 before two directives that spaces separate, the text ends, in an accTitle line of an architecture diagram]
-  [test: a U+2028 before two directives that spaces separate, the text ends, in an accDescr line of an architecture diagram]
-
-- テキストがディレクティブの前にあり、
-  幅のある空白がディレクティブの間にあるときは、
-  最後のディレクティブの後に何が続いても、行を書かれたままにします。
-- テキストがディレクティブの前にあり、
-  最後のディレクティブの後に幅のある空白があるときは、
-  その前に空白やタブがあっても、その後に何が続いても、行を書かれたままにします。
-  テキストの中にディレクティブのある値も、書かれたままです。
-
-最後のディレクティブの後にコメントが続き、
-テキストとコメントの間に U+2028 も U+2029 もなく、
-題の一覧の項目 1 の前に挙げた除外条件に当たらず、
-項目 5 と 6 のどちらにも当たらないときは、
-それぞれのディレクティブの前とコメントの前の空白とタブの連なりを、
-空白 1 つで印字します。
-コメントの中に `;` があっても同じです。
-（[同じに描かれるキーワードの後のテキスト
-](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
-Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-
-[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-Prettier が行末に空白を残さないのと同じく、行末の空白を除きます（項目 1）。
-
-テキストの前にも中にもディレクティブがない accessibility の行で、
-テキストの中に U+2028 か U+2029 があるものと、値がディレクティブだけの行では、
-題の一覧の項目 1 の前に挙げた除外条件に当たらないとき、
-まず行末の空白とタブを除き、残った行で印字の仕方を決めます。
-題の一覧の項目 6 が分けると述べる行は分けます。
-それ以外で次の行は、
-ディレクティブに接するコメントの前に空白を 1 つ置くほかは書かれたままにし、
-項目 3 と 4 は適用しません。
-
-[fixture: accessibility-lines/acc-of-directives-only]
-[test: a U+2028 inside a title or accessibility line that one directive ends]
-
-- テキストの中に U+2028 か U+2029 がある行と、
-  最初のディレクティブの前に幅のある空白か U+2028 か U+2029 がある、
-  ディレクティブだけの行のうち、最初のディレクティブより後の、
-  ディレクティブとコメントの外に、空白かタブか幅のある空白があるもの。
-
-  [test: a U+2028 inside a title or accessibility line that two spaced directives end]
-  [test: U+2028 before two spaced directives of a title or accessibility line]
-  [test: a no-break space before two spaced directives of a title or accessibility line]
-  [test: wide spaces after the first directive that ends a title or accessibility text with a U+2028]
-  [test: wide spaces before and after a directive of a title or accessibility line of directives only]
-  [test: a comment that touches the second of two spaced directives of a title or accessibility line]
-
-- それ以外のディレクティブだけの行のうち、2 つのディレクティブの間か、
-  最後のディレクティブとコメントの間に空白かタブがあり、
-  最初のディレクティブより後の、ディレクティブとコメントの外に、
-  幅のある空白がないもの。
-
-  [fixture: accessibility-lines/acc-of-directives-only]
-  [test: a wide space in the comment of a title or accessibility line of directives only]
-
-最初のディレクティブの前に幅のある空白も U+2028 も U+2029 もなく、それより後の、
-ディレクティブとコメントの外に幅のある空白がある、ディレクティブだけの行は、
-その幅のある空白から後を、
-ディレクティブに接するコメントの前に空白を 1 つ置くほかは、
-書かれたままにします。
-そのような行でコロンの後に空白かタブがあれば、
-その幅のある空白より前にある各ディレクティブの前に、
-前のディレクティブに接して書かれていても、空白を 1 つ置き、
-そのうち最後のディレクティブと幅のある空白の間の空白とタブは空白 1 つにします。
+連なりと値の先頭か末尾の間に描かれるものがないときは、その連なりに含めて印字し、
+そうでないところでは書いたままにします。
+`accTitle: T`、改行しない空白、`%%{x}%%`、改行しない空白、`U` は書いたままにし、
+`accTitle: T`、改行しない空白 2 つ、
+`%%{x}%%` は `accTitle: T %%{x}%%` と印字します。
 
 [test: touching directives before a wide space of a title or accessibility line]
 [test: spaces before a wide space after the directives of a title or accessibility line]
@@ -2397,21 +2240,53 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [test: a comment that touches a directive after a wide space of a title or accessibility line]
 [test: one space after the keyword before a wide space between the directives of a title or accessibility line]
 
-それ以外の行は、ほかの項目が、
-ほかのテキストの行を印字するのと同じに印字するので、
-ディレクティブの前の空白とタブの連なり（キーワードの後のものも）はそれぞれ空白 1
-つになります。
+U+2028 か U+2029 がテキストと行末のディレクティブの間にあり、
+最後のディレクティブの後にコメントがないときは、
+横の空白とともに空白 1 つで印字します。
+`accTitle: T`、U+2028、`%%{x}%%` は `accTitle: T %%{x}%%` と印字します。
+mermaid.js はディレクティブを除いてテキストを切り詰めるので、空白 1 つで、
+隠れた行や段落の境目を作らずにテキストを分けます。
+
+[test: a U+2028 before two directives that spaces separate, the text ends, in an accTitle line of an architecture diagram]
+[test: a U+2028 before two directives that spaces separate, the text ends, in an accDescr line of an architecture diagram]
+
+テキストが、ディレクティブの前の U+2028 か U+2029 より前にあり、
+最後のディレクティブの後にコメントが続くときは、
+そのような題の行と同じに印字します（[題](#title)を参照）。
+コロンはキーワードに接するので、コロンの前の隙間は、行を書いたままにするときも、
+隙間なしで印字します。
+
+U+2028 か U+2029 が、前にも中にもディレクティブのないテキストの中か、
+2 つのディレクティブの間にあり、上の 2 つの段落のどちらにも当たらないときは、
+その文字は残ります。
+行末の空白とタブは除き、ディレクティブの前の空白とタブの連なりは、
+それぞれ空白 1 つで印字します。
+ただし、最初のディレクティブより後の、ディレクティブとコメントの外に、空白、
+タブ、幅のある空白があるときは、
+ディレクティブに接するコメントの前に空白 1 つを置くほかは、
+行を書いたままにします。
+U+2028 か U+2029 があり、テキストの中にディレクティブのある行は、
+書いたままにします。
 
 [fixture: accessibility-lines/acc-of-directives-only]
+[test: a U+2028 inside a title or accessibility line that one directive ends]
+[test: a U+2028 inside a title or accessibility line that two spaced directives end]
+[test: U+2028 before two spaced directives of a title or accessibility line]
+[test: a no-break space before two spaced directives of a title or accessibility line]
+[test: wide spaces after the first directive that ends a title or accessibility text with a U+2028]
+[test: wide spaces before and after a directive of a title or accessibility line of directives only]
+[test: a comment that touches the second of two spaced directives of a title or accessibility line]
 
-行に U+2028 も U+2029 もないとき、
-行そのもののコメントの中の `;` は行を変えないので、`;` がそこだけにある行は、
-題と次の文の間の行のコメントの中に `;` がある場合を除き、
-題の一覧の項目 1 の前に挙げた除外条件に当たりません。
+ディレクティブだけの行で、最初のディレクティブより前の U+2028 か U+2029 は、
+そのディレクティブが行の終わりにあるときは除きます。
+最初のディレクティブの後に、コメントが続くか、
+空白かタブを挟んで別のディレクティブが続くときは残し、
+そのディレクティブの後の隙間は空白 1 つで印字します。
+後ろにテキストが続くディレクティブより前の文字は残ります。
 
 [fixture: accessibility-lines/acc-directives-end-blanks-dropped]
 [fixture: accessibility-lines/acc-directives-end-tabs-dropped]
-[fixture: accessibility-lines/acc-directives-in-the-text-kept]
+[fixture: accessibility-lines/acc-directives-in-the-text-one-space]
 [fixture: accessibility-lines/acc-directives-then-comment]
 [fixture: accessibility-lines/acctitle-directives-end-at-the-end-of-the-text]
 [fixture: accessibility-lines/accdescr-directives-end-at-the-end-of-the-text]

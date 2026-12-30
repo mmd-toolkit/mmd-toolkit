@@ -799,7 +799,6 @@ railroad、swimlane、agentflow、use case。
 | [timeline](./timeline.ja.md#title-と-section)                                                                            | `title` の後に空白 2 つ、タブ、空白 1 つ                                                                                                                                                                                                                                                                                         | `title` の後に何もない形                                                           | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が他方の形を違って描く                                                                                             | [fixture: timeline/titles-and-sections/title-blank-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | [timeline](./timeline.ja.md#複数行の文)                                                                                  | `mystyle :`、改行、`x:#y;#z`                                                                                                                                                                                                                                                                                                     | `mystyle : x:#y;#z`                                                                | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 11.7.0、11.17.2、12.0.0、12.3.0 が異なる event のテキストを描く                                                                                                        | [fixture: timeline/multi-line-statements/line-rule-first-hash-after-colon-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [timeline](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)                                                 | 行末に空白 2 つかタブがある `title %%{x}%%`                                                                                                                                                                                                                                                                                      | その空白のない行                                                                   | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [fixture: timeline/titles-and-sections/title-directive-only-trailing-spaces-kept] [fixture: timeline/titles-and-sections/title-directive-only-trailing-tab-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| [timeline](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)                                                 | 行末に空白 2 つのある `title %%{x}%%%%{y}%%`                                                                                                                                                                                                                                                                                     | その空白のない行                                                                   | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [fixture: timeline/titles-and-sections/title-two-directives-only-trailing-spaces-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [timeline](./timeline.ja.md#1-行-1-文)                                                                                   | `accDescr { style:#x; } a;b : e`                                                                                                                                                                                                                                                                                                 | 文をそれぞれ自分の行に置いた形                                                     | [2](./printed-form.ja.md#2-prettier-にない種類の隙間)                        | 対象の全版: 10.9.8 がもう一方の形を拒否する。11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                | [fixture: timeline/statements-one-per-line/ignored-semicolon-line-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [timeline](./timeline.ja.md#period-と-event)                                                                             | `title` か `section` だけの行の後の、間に空行のない、第 1 列の `%%{init: {}}%%`                                                                                                                                                                                                                                                  | ディレクティブを空白 2 つ字下げした形                                              | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [fixture: timeline/periods-and-events/title-word-then-directive-line] [fixture: timeline/periods-and-events/section-word-then-directive-line]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [timeline](./timeline.ja.md#period-と-event)                                                                             | `section` と `: e` の行のように、`title` か `section` の行の後で 1 列目に置いた `: e`                                                                                                                                                                                                                                            | 出来事の行を、ほかの区切りの後と同じく字下げした形                                 | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                                           | [fixture: timeline/periods-and-events/section-word-then-event-lines]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -7897,6 +7896,106 @@ mermaid.js が書かれたままつなぐスタイルの末尾で、
 固定している mermaid.js の版を上げるときは、これらの種類の文を描き直し、
 SVG と画素を比べてから、例外を残します。
 
+## 題とアクセシビリティの行のディレクティブの周りの空白
+
+`title`、`accTitle:`、`accDescr:` の行にディレクティブかコメントがあると、
+各ディレクティブと各コメントの前後の空白は空白 1 つで印字し、
+行末の空白は除きます。
+`title  T   %%{x}%%   %% c  ` は `title T %%{x}%% %% c` と印字します。
+接しているものは接したままにします。
+例外は、図の種類の組版が離すところと、次の 2 つの場合です。
+文字列の先頭のディレクティブの後に文字列が続くときは、
+各ディレクティブの後に空白 1 つを置きます。
+`title %%{x}%%T` は `title %%{x}%% T` と印字します。
+その文字列の先頭の `;` は、
+最後のディレクティブに接したままにします（`title %%{x}%%;T` は変えません）。
+ディレクティブに接するコメントは、前にディレクティブだけがあるときは、
+前に空白 1 つを置きます。
+ただし、gitGraph の accessibility の行は除きます。
+その前にテキストもあるときは、radar、packet、architecture、cynefin、treemap、
+Wardley、treeView、info、railroad の図と、gitGraph の題で空白 1 つを置きます。
+空白 1 つと行末の空白の除去は、
+[ルール 1](./printed-form.ja.md#1-記号の横の空白)が、
+2 つのものの間のブロックコメントの横と同じように決めます。
+mermaid.js はディレクティブを取り除き、コメントを描かないので、図は同じです。
+
+[fixture: architecture/title/title-directives-in-the-text-one-space]
+[fixture: gantt/titles-and-sections/title-between-words-directive-runs-kept]
+[fixture: radar/accessibility-lines/acc-directives-then-comment]
+[fixture: gantt/directives/inside-values-kept]
+[fixture: c4/title-and-accdescription/title-directive-touching-text-space-added]
+[fixture: radar/title/title-directives-then-comment]
+[fixture: pie/accessibility-lines/acc-title-directive-then-comment-kept]
+[test: a no-break space before a directive that touches the text of a title of a pie chart]
+[test: a no-break space before two touching directives that touch the text of a title]
+[test: a no-break space between two directives that start the text of an accTitle line]
+[test: a no-break space before a directive that touches the text of an accDescr line]
+[test: a no-break space before a directive that touches the text of a title of a quadrant chart]
+[test: a no-break space before a directive that touches the text of an accTitle line of a use case diagram]
+[test: a no-break space before a directive that a `;` touches in a title]
+[test: a `;` that touches a directive that starts a title]
+
+sequence 図の題の行は、次の文との区切りの `;` で終わるので、
+その文のテキストは変えません。
+`title T  %%{y}%%  U; A->>B: x  %%{z}%%  y` は `title T %%{y}%% U` と、
+次の行の `A ->> B: x  %%{z}%%  y` に印字します。
+pie 図のように `;` が題の文字であるときは、行はそこで終わりません。
+`title A  %%{x}%%;%%{y}%%  %% c` は `title A %%{x}%%;%%{y}%% %% c`
+と印字します。
+`accDescr:` の行に印字する説明ブロックは、2 回目の整形で何も変わらないように、
+その行と同じに印字します。
+`accDescr { A  %%{x}%%  B }` は `accDescr: A %%{x}%% B` と印字します。
+
+[fixture: sequence/title/title-directives-before-a-statement-on-the-line]
+[fixture: pie/description-blocks/block-directives-one-space]
+[fixture: pie/description-blocks/block-directive-after-line-break-one-space]
+[fixture: pie/title/title-semicolon-between-directives-one-space]
+
+どの空白文字で描いても同じ文字列とは限らないので、
+対象の空白は図の種類で異なります。
+
+| 図の種類                                                                                                            | 空白                                                         |
+| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、treeView、info、railroad、quadrant、use case | 空白とタブ。描かれる文字列の端の連なりでは、ほかの空白文字も |
+| Gantt、user journey、timeline、sequence、Venn、C4                                                                   | 空白とタブ                                                   |
+
+連なりと値の先頭か末尾の間に描かれるものがなければ、
+その連なりは描かれる文字列の端にあります。
+図の種類やその文字列の節が書いたままにするもの(たとえば
+[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形))
+は、行でもそのまま保ちます。
+次のどれかに当たる行には、空白が描画に届きうるので、
+この節に書いたことは何も適用しません。
+
+[fixture: architecture/title/title-directives-end-tabs-dropped]
+[test: a no-break space after the last directive of a title of an architecture diagram]
+[test: wide spaces before and after a directive of a title or accessibility line of directives only]
+
+- ディレクティブを除いた文字列に `<` があるか、
+  行上の改行を含むディレクティブが文字列に改行を残す。
+- `%%{}%%` のように mermaid.js が取り除かない `%%{` の形がある。
+- 行の組版が空白 1 つにせず除きもしない U+2028 か U+2029 がある。
+- mermaid.js が無視する `;` がある。
+- 宣言された `white-space` がその文字列に届く。
+
+[fixture: pie/title/title-angle-text-directive-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-empty-directive-gap-kept]
+[test: a U+2028 inside a title or accessibility line that two spaced directives end]
+[fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-blanks-kept]
+[fixture: c4/title-and-accdescription/title-white-space-theme-css-leading-directive-kept]
+
+`accTitle:` の値の中の空白の連なりは、図のツールチップに現れるところでは、
+書いたままにします。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+Gantt chart、user journey、timeline、sequence 図、Venn 図、
+C4 図のディレクティブだけの行は、行末の空白を除くと行に空白が 2 つ残らない場合、
+行末の空白を保ちます。
+
+[fixture: usecase/direction-and-accessibility/acctitle-inner-gap-kept] [fixture:
+timeline/titles-and-sections/title-directive-only-trailing-spaces-kept]
+
 ## 同じに描かれるキーワードの後のテキスト
 
 Gantt、user journey、timeline、sequence、Venn、C4 の図では、タイトル、
@@ -8317,8 +8416,7 @@ Wardley、treeView、info、railroad です。
 pie 図と gitGraph の `accTitle:` の行は対象外です。
 (c) を付けた形は、`%%` がコメントを始めるとき、書かれた行末の空白とタブを、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)に従って除きます。
-`%%` が値のテキストであるときは、示した形に、
-書かれた行末の空白とタブを残します。
+`%%` が値のテキストであるときも、示した形は、それらを除いています。
 「pie 図を除く」と付けた行では、pie 図は表の対象外です。
 残す形は、pie の規則に書きます。
 2 つ目の表の「pie 図と gitGraph を除く」と付けた行では、
@@ -8331,84 +8429,84 @@ pie 図と gitGraph の `accTitle:` の行は対象外です。
 `T %%{x}%%\u2029  ` の 9 つの行は、タイトルのすぐ後に文が続くか、
 そこでテキストが終わるタイトルについてのものです。
 
-| 書かれた形（`title ` の後）    | Langium の型                     | quadrant               | Gantt、journey、timeline、sequence | Venn                   | C4                     |
-| ------------------------------ | -------------------------------- | ---------------------- | ---------------------------------- | ---------------------- | ---------------------- |
-| `T  %%{x}%%  `                 | `T %%{x}%%`                      | `T %%{x}%%`            | `T %%{x}%%`                        | `T %%{x}%%`            | `T %%{x}%%`            |
-| `T  %%{x}%%  %% c  `           | `T %%{x}%% %% c` (c)             | `T  %%{x}%%  %% c`     | `T  %%{x}%%  %% c`                 | 書かれたまま           | 書かれたまま           |
-| `T %%{x}%%\u00a0`              | 書かれたまま                     | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `T %%{x}%%\u3000`              | 書かれたまま                     | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `T %%{x}%%\u2003`              | 書かれたまま                     | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `%%{x}%%\u00a0T %%{y}%%`       | `%%{x}%% T %%{y}%%`              | `%%{x}%% T %%{y}%%`    | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `%%{x}%%\u00a0T %%{y}%%\u00a0` | 書かれたまま                     | `%%{x}%% T %%{y}%%`    | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `%%{x}%%\u00a0T %%{y}%% U`     | 書かれたまま                     | `%%{x}%% T %%{y}%% U`  | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `%%{x}%%  T  `                 | `%%{x}%% T`                      | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T`            | `%%{x}%% T`            |
-| `T %%{x}%% U  `                | `T %%{x}%% U`                    | `T %%{x}%% U`          | `T %%{x}%% U`                      | 書かれたまま           | 書かれたまま           |
-| `T %%{x}%%\u00a0U  `           | `T %%{x}%%\u00a0U`               | `T %%{x}%%\u00a0U`     | `T %%{x}%%\u00a0U`                 | 書かれたまま           | 書かれたまま           |
-| `T %%{x}%%  U  %%{y}%%  `      | `T %%{x}%%  U  %%{y}%%`          | `T %%{x}%%  U %%{y}%%` | `T %%{x}%%  U %%{y}%%`             | 書かれたまま           | 書かれたまま           |
-| `T\u00a0%%{x}%%`               | `T %%{x}%%`                      | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `T\u3000%%{x}%%`               | `T %%{x}%%`                      | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `T\u2003%%{x}%%`               | `T %%{x}%%`                      | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `T\t%%{x}%%\t`                 | `T %%{x}%%`                      | `T %%{x}%%`            | `T %%{x}%%`                        | `T %%{x}%%`            | `T %%{x}%%`            |
-| `T\u00a0%% c`                  | `T %% c`（pie 図を除く）         | 書かれたまま           | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `T  %% c  `                    | `T %% c` (c)                     | `T %% c`               | `T %% c`                           | `T %% c`               | `T %% c`               |
-| `T %%{x}%% %% c  `             | `T %%{x}%% %% c` (c)             | `T %%{x}%% %% c`       | `T %%{x}%% %% c`                   | 書かれたまま           | 書かれたまま           |
-| `T\u00a0%%{x}%%%% c`           | `T %%{x}%% %% c`（pie 図を除く） | 書かれたまま           | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `%%{x}%%  `                    | `%%{x}%%`                        | `%%{x}%%`              | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `%%{x}%%\t`                    | `%%{x}%%`                        | `%%{x}%%`              | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `%%{x}%%  %%{y}%%  `           | `%%{x}%%  %%{y}%%`               | `%%{x}%% %%{y}%%`      | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `T  %%{x}%%  %%{y}%%  `        | `T %%{x}%% %%{y}%%`              | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`    |
-| `T  %%{x}%%  %%{y}%%`          | `T %%{x}%% %%{y}%%`              | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`    | `T %%{x}%% %%{y}%%`    |
-| `T%%{x}%%%%{y}%%  `            | `T %%{x}%%%%{y}%%` (d)           | `T %%{x}%%%%{y}%%`     | `T %%{x}%%%%{y}%%`                 | `T %%{x}%%%%{y}%%`     | `T %%{x}%%%%{y}%%`     |
-| `T %%{x}%%\u2028  `            | `T %%{x}%%\u2028`                | `T %%{x}%%`            | `T %%{x}%%\u2028`                  | 書かれたまま           | 書かれたまま           |
-| `T %%{x}%%\u2029  `            | `T %%{x}%%\u2029`                | `T %%{x}%%`            | `T %%{x}%%\u2029`                  | 書かれたまま           | 書かれたまま           |
-| `T\u2028%%{x}%%`               | `T %%{x}%%`                      | `T %%{x}%%`            | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `T%% c`                        | `T %% c`（pie 図を除く）         | 書かれたまま           | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `%%{x}%%  %% c  `              | `%%{x}%%  %% c` (c)              | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`         | `%%{x}%% %% c`         |
-| `%%{x}%%  %%{y}%%  %% c  `     | `%%{x}%%  %%{y}%%  %% c` (c)     | `%%{x}%% %%{y}%%%% c`  | `%%{x}%% %%{y}%%%% c`              | `%%{x}%% %%{y}%% %% c` | `%%{x}%% %%{y}%% %% c` |
-| `T %% c %%{x}%%`               | 書かれたまま                     | 書かれたまま           | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `T %%{x}%%\u00a0%% c`          | 書かれたまま                     | 書かれたまま           | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `T  %%{x}%%  %%{y}%%  %% c`    | `T %%{x}%% %%{y}%% %% c`         | 書かれたまま           | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `T\t%% c`                      | `T %% c`                         | `T %% c`               | `T %% c`                           | `T %% c`               | `T %% c`               |
-| ` %%{x}%% T`                   | `%%{x}%% T`                      | `%%{x}%% T`            | `%%{x}%% T`                        | `%%{x}%% T`            | `%%{x}%% T`            |
-| `\u00a0%%{x}%%`                | `%%{x}%%`                        | `%%{x}%%`              | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `\u00a0%%{x}%%  `              | `%%{x}%%`                        | `%%{x}%%`              | `\u00a0%%{x}%%`                    | `\u00a0%%{x}%%`        | `\u00a0%%{x}%%`        |
-| `\u3000%%{x}%%`                | `%%{x}%%`                        | `%%{x}%%`              | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `\u2003%%{x}%%`                | `%%{x}%%`                        | `%%{x}%%`              | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `  %% c  `                     | `%% c` (c)                       | `%% c`                 | `%% c`                             | `%% c`                 | `%% c`                 |
-| `\u00a0%% c`                   | `%% c`                           | `%% c`                 | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| ` %%{x}%%%% c`                 | `%%{x}%% %% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`          | `%%{x}%%%% c`          |
-| 空白 1 つと `%%{x}%%  %% c  `  | 空白 1 つと `%%{x}%%  %% c` (c)  | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`         | `%%{x}%% %% c`         |
-| `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)              | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`         | `%%{x}%% %% c`         |
-| `T  %% c  %%{x}%%`             | `T %% c  %%{x}%%`                | `T %% c %%{x}%%`       | `T %% c %%{x}%%`                   | `T %% c %%{x}%%`       | `T %% c %%{x}%%`       |
-| `T\u3000%% c`                  | `T %% c`（pie 図を除く）         | 書かれたまま           | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `T\u2003%% c`                  | `T %% c`（pie 図を除く）         | 書かれたまま           | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `T\u000b%% c`                  | `T %% c`（pie 図を除く）         | 書かれたまま           | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `T\u000c%% c`                  | `T %% c`（pie 図を除く）         | 書かれたまま           | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `T\ufeff%% c`                  | `T %% c`（pie 図を除く）         | 書かれたまま           | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `T\u2028`                      | `T`                              | `T`                    | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `T  \u2028`                    | `T`                              | `T`                    | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `T\u2029`                      | `T`                              | `T`                    | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `%%{x}%%\u00a0%% c`            | 書かれたまま                     | `%%{x}%%%% c`          | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `%%{x}%%\u3000%% c`            | 書かれたまま                     | `%%{x}%%%% c`          | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `%%{x}%%\u2003%% c`            | 書かれたまま                     | `%%{x}%%%% c`          | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `%%{x}%%\t%% c`                | 書かれたまま                     | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`         | `%%{x}%% %% c`         |
-| `\u2028T`                      | `T`                              | `T`                    | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `\u2029T`                      | `T`                              | `T`                    | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `T\u2028  `                    | `T`                              | `T`                    | `T\u2028`                          | `T\u2028`              | `T\u2028`              |
-| `\u2028%%{x}%%`                | `%%{x}%%`                        | `%%{x}%%`              | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `\u2029%%{x}%%`                | `%%{x}%%`                        | `%%{x}%%`              | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `\u000b%%{x}%%`                | `%%{x}%%`                        | `%%{x}%%`              | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `\u000c%%{x}%%`                | `%%{x}%%`                        | `%%{x}%%`              | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `\ufeff%%{x}%%`                | `%%{x}%%`                        | `%%{x}%%`              | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `\u2028%%{x}%% T`              | 書かれたまま                     | 書かれたまま           | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `\u2029%%{x}%% T`              | 書かれたまま                     | 書かれたまま           | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `\u000cT`                      | `T`                              | `T`                    | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `T\u000c`                      | `T`                              | `T`                    | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `\u00a0%%{x}%%%% c`            | `%%{x}%% %% c`                   | `%%{x}%%%% c`          | 書かれたまま                       | 書かれたまま           | 書かれたまま           |
-| `\u00a0%%{x}%%  %% c  `        | `\u00a0%%{x}%%  %% c` (c)        | `%%{x}%%%% c`          | `\u00a0%%{x}%%  %% c`              | `\u00a0%%{x}%%  %% c`  | `\u00a0%%{x}%%  %% c`  |
-| `%%{x}%%  %% c `               | `%%{x}%%  %% c` (c)              | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%% %% c`         | `%%{x}%% %% c`         |
-| `\t%%{x}%%%% c`                | `%%{x}%% %% c`                   | `%%{x}%%%% c`          | `%%{x}%%%% c`                      | `%%{x}%%%% c`          | `%%{x}%%%% c`          |
-| `T  %%{init: {a;b}}%%  `       | `T %%{init: {a;b}}%%`            | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%`  | `T %%{init: {a;b}}%%`  |
+| 書かれた形（`title ` の後）    | Langium の型                     | quadrant                 | Gantt、journey、timeline、sequence | Venn                     | C4                       |
+| ------------------------------ | -------------------------------- | ------------------------ | ---------------------------------- | ------------------------ | ------------------------ |
+| `T  %%{x}%%  `                 | `T %%{x}%%`                      | `T %%{x}%%`              | `T %%{x}%%`                        | `T %%{x}%%`              | `T %%{x}%%`              |
+| `T  %%{x}%%  %% c  `           | `T %%{x}%% %% c` (c)             | `T %%{x}%% %% c`         | `T %%{x}%% %% c`                   | `T %%{x}%% %% c`         | `T %%{x}%% %% c`         |
+| `T %%{x}%%\u00a0`              | `T %%{x}%%`                      | `T %%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u3000`              | `T %%{x}%%`                      | `T %%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u2003`              | `T %%{x}%%`                      | `T %%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\u00a0T %%{y}%%`       | `%%{x}%% T %%{y}%%`              | `%%{x}%% T %%{y}%%`      | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\u00a0T %%{y}%%\u00a0` | `%%{x}%% T %%{y}%%`              | `%%{x}%% T %%{y}%%`      | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\u00a0T %%{y}%% U`     | `%%{x}%% T %%{y}%% U`            | `%%{x}%% T %%{y}%% U`    | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%  T  `                 | `%%{x}%% T`                      | `%%{x}%% T`              | `%%{x}%% T`                        | `%%{x}%% T`              | `%%{x}%% T`              |
+| `T %%{x}%% U  `                | `T %%{x}%% U`                    | `T %%{x}%% U`            | `T %%{x}%% U`                      | `T %%{x}%% U`            | `T %%{x}%% U`            |
+| `T %%{x}%%\u00a0U  `           | `T %%{x}%%\u00a0U`               | `T %%{x}%%\u00a0U`       | `T %%{x}%%\u00a0U`                 | `T %%{x}%%\u00a0U`       | `T %%{x}%%\u00a0U`       |
+| `T %%{x}%%  U  %%{y}%%  `      | `T %%{x}%% U %%{y}%%`            | `T %%{x}%% U %%{y}%%`    | `T %%{x}%% U %%{y}%%`              | `T %%{x}%% U %%{y}%%`    | `T %%{x}%% U %%{y}%%`    |
+| `T\u00a0%%{x}%%`               | `T %%{x}%%`                      | `T %%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u3000%%{x}%%`               | `T %%{x}%%`                      | `T %%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u2003%%{x}%%`               | `T %%{x}%%`                      | `T %%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\t%%{x}%%\t`                 | `T %%{x}%%`                      | `T %%{x}%%`              | `T %%{x}%%`                        | `T %%{x}%%`              | `T %%{x}%%`              |
+| `T\u00a0%% c`                  | `T %% c`（pie 図を除く）         | 書かれたまま             | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T  %% c  `                    | `T %% c` (c)                     | `T %% c`                 | `T %% c`                           | `T %% c`                 | `T %% c`                 |
+| `T %%{x}%% %% c  `             | `T %%{x}%% %% c` (c)             | `T %%{x}%% %% c`         | `T %%{x}%% %% c`                   | `T %%{x}%% %% c`         | `T %%{x}%% %% c`         |
+| `T\u00a0%%{x}%%%% c`           | `T %%{x}%% %% c`（pie 図を除く） | 書かれたまま             | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%  `                    | `%%{x}%%`                        | `%%{x}%%`                | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\t`                    | `%%{x}%%`                        | `%%{x}%%`                | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%  %%{y}%%  `           | `%%{x}%% %%{y}%%`                | `%%{x}%% %%{y}%%`        | `%%{x}%% %%{y}%%`                  | `%%{x}%% %%{y}%%`        | `%%{x}%% %%{y}%%`        |
+| `T  %%{x}%%  %%{y}%%  `        | `T %%{x}%% %%{y}%%`              | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`      |
+| `T  %%{x}%%  %%{y}%%`          | `T %%{x}%% %%{y}%%`              | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`                | `T %%{x}%% %%{y}%%`      | `T %%{x}%% %%{y}%%`      |
+| `T%%{x}%%%%{y}%%  `            | `T %%{x}%%%%{y}%%` (d)           | `T %%{x}%%%%{y}%%`       | `T %%{x}%%%%{y}%%`                 | `T %%{x}%%%%{y}%%`       | `T %%{x}%%%%{y}%%`       |
+| `T %%{x}%%\u2028  `            | `T %%{x}%%\u2028`                | `T %%{x}%%`              | `T %%{x}%%\u2028`                  | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u2029  `            | `T %%{x}%%\u2029`                | `T %%{x}%%`              | `T %%{x}%%\u2029`                  | 書かれたまま             | 書かれたまま             |
+| `T\u2028%%{x}%%`               | `T %%{x}%%`                      | `T %%{x}%%`              | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T%% c`                        | `T %% c`（pie 図を除く）         | 書かれたまま             | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%  %% c  `              | `%%{x}%% %% c`                   | `%%{x}%% %% c`           | `%%{x}%% %% c`                     | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| `%%{x}%%  %%{y}%%  %% c  `     | `%%{x}%% %%{y}%% %% c`           | `%%{x}%% %%{y}%% %% c`   | `%%{x}%% %%{y}%% %% c`             | `%%{x}%% %%{y}%% %% c`   | `%%{x}%% %%{y}%% %% c`   |
+| `T %% c %%{x}%%`               | 書かれたまま                     | 書かれたまま             | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T %%{x}%%\u00a0%% c`          | `T %%{x}%% %% c`（pie 図を除く） | 書かれたまま             | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T  %%{x}%%  %%{y}%%  %% c`    | `T %%{x}%% %%{y}%% %% c`         | `T %%{x}%% %%{y}%% %% c` | `T %%{x}%% %%{y}%% %% c`           | `T %%{x}%% %%{y}%% %% c` | `T %%{x}%% %%{y}%% %% c` |
+| `T\t%% c`                      | `T %% c`                         | `T %% c`                 | `T %% c`                           | `T %% c`                 | `T %% c`                 |
+| ` %%{x}%% T`                   | `%%{x}%% T`                      | `%%{x}%% T`              | `%%{x}%% T`                        | `%%{x}%% T`              | `%%{x}%% T`              |
+| `\u00a0%%{x}%%`                | `%%{x}%%`                        | `%%{x}%%`                | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u00a0%%{x}%%  `              | `%%{x}%%`                        | `%%{x}%%`                | `\u00a0%%{x}%%`                    | `\u00a0%%{x}%%`          | `\u00a0%%{x}%%`          |
+| `\u3000%%{x}%%`                | `%%{x}%%`                        | `%%{x}%%`                | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u2003%%{x}%%`                | `%%{x}%%`                        | `%%{x}%%`                | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `  %% c  `                     | `%% c` (c)                       | `%% c`                   | `%% c`                             | `%% c`                   | `%% c`                   |
+| `\u00a0%% c`                   | `%% c`                           | `%% c`                   | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| ` %%{x}%%%% c`                 | `%%{x}%% %% c`                   | `%%{x}%% %% c`           | `%%{x}%% %% c`                     | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| 空白 1 つと `%%{x}%%  %% c  `  | `%%{x}%% %% c`                   | `%%{x}%% %% c`           | `%%{x}%% %% c`                     | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| `%%{x}%%  %% c `               | `%%{x}%% %% c`                   | `%%{x}%% %% c`           | `%%{x}%% %% c`                     | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| `T  %% c  %%{x}%%`             | `T %% c  %%{x}%%`                | `T %% c %%{x}%%`         | `T %% c %%{x}%%`                   | `T %% c %%{x}%%`         | `T %% c %%{x}%%`         |
+| `T\u3000%% c`                  | `T %% c`（pie 図を除く）         | 書かれたまま             | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u2003%% c`                  | `T %% c`（pie 図を除く）         | 書かれたまま             | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u000b%% c`                  | `T %% c`（pie 図を除く）         | 書かれたまま             | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u000c%% c`                  | `T %% c`（pie 図を除く）         | 書かれたまま             | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\ufeff%% c`                  | `T %% c`（pie 図を除く）         | 書かれたまま             | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u2028`                      | `T`                              | `T`                      | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T  \u2028`                    | `T`                              | `T`                      | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u2029`                      | `T`                              | `T`                      | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\u00a0%% c`            | `%%{x}%% %% c`                   | `%%{x}%% %% c`           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\u3000%% c`            | `%%{x}%% %% c`                   | `%%{x}%% %% c`           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\u2003%% c`            | `%%{x}%% %% c`                   | `%%{x}%% %% c`           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `%%{x}%%\t%% c`                | `%%{x}%% %% c`                   | `%%{x}%% %% c`           | `%%{x}%% %% c`                     | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| `\u2028T`                      | `T`                              | `T`                      | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u2029T`                      | `T`                              | `T`                      | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u2028  `                    | `T`                              | `T`                      | `T\u2028`                          | `T\u2028`                | `T\u2028`                |
+| `\u2028%%{x}%%`                | `%%{x}%%`                        | `%%{x}%%`                | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u2029%%{x}%%`                | `%%{x}%%`                        | `%%{x}%%`                | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u000b%%{x}%%`                | `%%{x}%%`                        | `%%{x}%%`                | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u000c%%{x}%%`                | `%%{x}%%`                        | `%%{x}%%`                | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\ufeff%%{x}%%`                | `%%{x}%%`                        | `%%{x}%%`                | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u2028%%{x}%% T`              | 書かれたまま                     | 書かれたまま             | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u2029%%{x}%% T`              | 書かれたまま                     | 書かれたまま             | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u000cT`                      | `T`                              | `T`                      | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `T\u000c`                      | `T`                              | `T`                      | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u00a0%%{x}%%%% c`            | `%%{x}%% %% c`                   | `%%{x}%% %% c`           | 書かれたまま                       | 書かれたまま             | 書かれたまま             |
+| `\u00a0%%{x}%%  %% c  `        | `%%{x}%% %% c`                   | `%%{x}%% %% c`           | `\u00a0%%{x}%% %% c`               | `\u00a0%%{x}%% %% c`     | `\u00a0%%{x}%% %% c`     |
+| `%%{x}%%  %% c `               | `%%{x}%% %% c`                   | `%%{x}%% %% c`           | `%%{x}%% %% c`                     | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| `\t%%{x}%%%% c`                | `%%{x}%% %% c`                   | `%%{x}%% %% c`           | `%%{x}%% %% c`                     | `%%{x}%% %% c`           | `%%{x}%% %% c`           |
+| `T  %%{init: {a;b}}%%  `       | `T %%{init: {a;b}}%%`            | `T %%{init: {a;b}}%%`    | `T %%{init: {a;b}}%%`              | `T %%{init: {a;b}}%%`    | `T %%{init: {a;b}}%%`    |
 
 [test: Langium types: a U+2028 between the text and a directive that ends a title, in each type]
 [test: a radar chart: a U+2028 between the text and a directive that ends a line, with the text ending after it]
@@ -8431,17 +8529,22 @@ Prettier は `//    spaced   text` を書かれたまま印字します。
 
 [fixture: radar/title/title-comment-text-as-written]
 
-ディレクティブだけのタイトル（`%%{x}%%  `、ディレクティブとタブ、
-ディレクティブ 2 つと空白）は、Langium の型と quadrant では、
+ディレクティブ 1 つだけのタイトル（`%%{x}%%  ` か、ディレクティブとタブ）は、
+Langium の型と quadrant では、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 最後のディレクティブの後の空白とタブを除き、ほかの型では書かれたままです。
+間に空白のあるディレクティブ 2 つ（`%%{x}%%  %%{y}%%  `）は、
+どの型でも `%%{x}%% %%{y}%%` と印字します。
+行末の空白を除いても、行に空白が 2 つ残るからです。
+接するディレクティブ 2 つ（`%%{x}%%%%{y}%%  `）は、間に空白を置く Gantt、
+user journey、timeline、Venn では同じに印字し、
+sequence と C4 では書かれたままです。
 Gantt、user journey、sequence、C4 と、タイトルの後に文がある Venn では、
 対象にするどの版も、ディレクティブの後の空白を除いたタイトルを拒否します。
 詳しくは
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-timeline では、空白 2 つかタブで終わる `title %%{x}%%` と、
-空白 2 つで終わる `title %%{x}%%%%{y}%%` の行末の空白類を除くと、
+timeline では、空白 2 つかタブで終わる `title %%{x}%%` の行末の空白類を除くと、
 対象にするどの版も別の図を描きます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
@@ -8455,15 +8558,23 @@ U+2028 でも U+2029 でもない空白文字（`\u00a0%%{x}%%`）は、
 Langium の型と quadrant では同じに除き、ほかの型では残します。
 ディレクティブの前に U+2028 か U+2029 があり、
 後ろに何もないほかの形は示しません。
-そのディレクティブの後にテキストが続くときは、
-quadrant 以外のどの型も書かれたままにし、quadrant は、
-U+2028 と U+2029 を残して、
-そのほかの文字とディレクティブの後の空白を除きます（`\u00a0%%{x}%% T` は
-`%%{x}%% T` と印字し、`\u2028%%{x}%% T` は変えません）。
+そのディレクティブの後にテキストが続くときは、Langium の型と quadrant は、
+U+2028 でも U+2029 でもない文字を除き（`\u00a0%%{x}%% T` と `\u00a0%%{x}%%T` は
+`%%{x}%% T` と印字します）、
+ほかの型は残します（そこでは `\u00a0%%{x}%% T` は変えません）。
+U+2028 と U+2029 は、どの型でも残します（`\u2028%%{x}%% T` は変えません）。
+
+[test: a whitespace character that is no space or tab before a directive that starts a title and text after it, in each group]
+
 ディレクティブの後にも空白があるとき（`\u00a0%%{x}%%  `）は、
 quadrant は文字も空白も除き、Gantt、user journey、timeline、sequence、Venn、
 C4 は空白を除いて文字を残します。
 Langium の型は、空白がない行と同じに印字するので、文字も除きます。
+
+[fixture: timeline/titles-and-sections/title-two-touching-directives-only-trailing-spaces-dropped]
+[fixture: gantt/titles-and-sections/title-two-touching-directives-only-trailing-spaces-dropped]
+[fixture: journey/titles-and-sections/title-two-touching-directives-only-trailing-spaces-dropped]
+[fixture: venn/title/title-two-touching-directives-only-trailing-spaces-dropped]
 
 `%%` のテキストだけのタイトル（`  %% c  `）は、`%%` がコメントを始める場合は、
 `%% c` と印字します。
@@ -8473,20 +8584,13 @@ Langium の型は、空白がない行と同じに印字するので、文字も
 ほかの型では残します。
 
 ディレクティブと `%%` のテキストだけのタイトル（`%%{x}%%  %% c  `、
-ディレクティブが 2 つでも同じ）は、quadrant、Gantt、user journey、timeline、
-sequence では `%%{x}%%%% c` と印字し、Langium の型では、
-`%%` がコメントを始める場合は `%%{x}%%  %% c` と印字し、
-Venn と C4 では `%%{x}%% %% c` と印字します。
+ディレクティブが 2 つでも同じ）は、どの型でも `%%{x}%% %% c` と印字します。
+ディレクティブと `%%` が接していても、間を空白 1 つにします。
 これらの形は、
 対象にするどの版でも同じに描かれます（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-`%%` がディレクティブに接しているとき、
-そのタイトルのディレクティブの前の空白とタブ（` %%{x}%%%% c`）は、
+そのようなタイトルのディレクティブの前の空白とタブ（` %%{x}%%%% c`）は、
 どの型でも除きます。
-そのとき Langium の型は、`%%` の前に空白を 1 つ置きます（`%%{x}%% %% c`）。
-ディレクティブと `%%` の間に空白があるとき（`%%{x}%%  %% c `）は、
-Langium の型は、`%%` がコメントを始める場合は `%%{x}%%  %% c` と印字し、
-Venn と C4 は `%%{x}%% %% c` と印字し、残りの型は `%%{x}%%%% c` と印字します。
 そのようなタイトルのディレクティブの前の U+2028 か U+2029 は（`title`、空白、
 U+2028、空白、`%%{x}%%%% c`）、コメントがディレクティブに接していても、
 間に空白があっても、タイトルを書かれたまま残すか、
@@ -8496,8 +8600,8 @@ U+2028、空白、`%%{x}%%%% c`）、コメントがディレクティブに接�
 Langium の型（treeView を除く）、treeView、quadrant、そのほかの型（Gantt、
 user journey、timeline、sequence、Venn、C4）の列で示します。
 「移す」は、
-`title` の後の U+2028 を改行と読んだテキストの印字です（`title` と U+2028 と
-`%%{x}%%%% c` は、`title` と、次の行の `%%{x}%%%% c` と印字し、
+`title` の後の U+2028 を改行と読んだテキストの印字です（`title` と U+2028
+と`%%{x}%%%% c` は、`title` と、次の行の `%%{x}%%%% c` と印字し、
 treeView ではディレクティブを 1 桁目に置き、
 ディレクティブの行をそこに置くのと同じです）。
 そこに空白があったときは、ディレクティブとコメントの間を空白 1 つにします。
@@ -8508,6 +8612,13 @@ treemap と treeView を除く Langium の型と quadrant は、
 タイトルの行が書かれたまま残り、その後でテキストが終わるとき、Gantt、
 user journey、timeline、sequence、Venn の図は、
 ディレクティブに接するコメントの前に空白を 1 つ置きます（`%%{x}%% %% c`）。
+タイトルの行が書かれたまま残るとき、Langium の型は行末の空白とタブを除き、
+treeView を除く型は、
+ディレクティブとコメントの間の空白を空白 1 つにします（`%%{x}%%  %% c  ` は
+`%%{x}%% %% c` と印字します）。
+タイトルの後に空白 3 つの行が続き、そこでテキストが終わるときは、Gantt、
+user journey、timeline、sequence、Venn の図も、
+ディレクティブとコメントの間の空白を空白 1 つにします。
 Gantt 図では、最初の空白文字の後に、タイトルのテキストが必要です。
 最後の行の `title` の後に、U+2028 とディレクティブとコメントが続く場合は、
 U+2028 がそのテキストになります。
@@ -8711,9 +8822,12 @@ a title with a U+2028 and a comment region are indented]
 ディレクティブとコメントの間に空白があるときは、何もなし、空行、
 コメント行が続いてテキストが終わるとき（第 1 行、第 3 行、第 11 行）、Gantt、
 user journey、timeline、sequence、Venn は、
-同じ行の何かの後ろにあるコメントの前の空白とタブを空白 1 つにする
-[規則 1](./printed-form.ja.md#1-記号の横の空白)に従ってその間を空白 1 つにし、
-C4 は空白を残します。
+同じ行の何かの後ろにあるコメントの前の空白とタブを空白 1
+つにする[規則 1](./printed-form.ja.md#1-記号の横の空白)に従ってその間を空白 1
+つにし、C4 は空白を残します。
+treeView を除く Langium の型は、
+タイトルの行が次の行の前で書かれたままになる場合も、その間を空白 1 つにし、
+コメントの後の空白を除きます。
 ほかは表のとおりです。
 空白でもタブでもなく、U+2028 でも U+2029 でもない空白文字は、
 Langium の型と quadrant では除き、ほかの型では残します。
@@ -8730,21 +8844,17 @@ Gantt、user journey、timeline、sequence、Venn、C4 の図では、
 どの図も、それを除くと別のタイトルを描きます。
 フォームフィードでも改行しない空白でも同じです。
 `%% c` の前後に空白があるとき（`\u00a0%%{x}%%  %% c  `）は、
-quadrant は `%%{x}%%%% c` と印字し、Langium の型、Venn、C4、Gantt、
-user journey、timeline、sequence は、文字と `%% c` の前の空白を残して、
-その後の空白を除きます。
-ディレクティブと `%%` の間のタブは、quadrant では除き、
-その文字がディレクティブの前にないときは Gantt、user journey、timeline、
-sequence でも除き、ほかの型では残し、描画は同じです。
-その文字がディレクティブの前にあるとき（`\u00a0%%{x}%%`、タブ、`%% c`）は、
-Gantt、user journey、timeline、sequence は、空白と同じようにタブを残します。
-その間の改行しない空白、U+3000、U+2003 は、quadrant では除き、
-ほかの型では残します。
+Langium の型と quadrant は `%%{x}%% %% c` と印字し、Venn、C4、Gantt、
+user journey、timeline、sequence は、
+文字を残して `\u00a0%%{x}%% %% c` と印字します。
+ディレクティブと `%%` の間のタブは、どの型でも空白 1 つにし、描画は同じです。
+その間の改行しない空白、U+3000、U+2003 は、
+Langium の型と quadrant では空白 1 つにし、ほかの型では残します。
 Langium の型はそれがあってもなくても同じに描き、Gantt、user journey、timeline、
 sequence、Venn、C4 の図は、それがないと別のテキストを描きます。
 
 テキストの後のディレクティブ 2 つとコメント（`T  %%{x}%%  %%{y}%%  %% c`）は、
-Langium の型ではそれぞれの前に空白 1 つを置いて印字します。
+どの型でもそれぞれの前に空白 1 つを置いて印字します。
 この形は[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与えます。
 行の中の何かの後ろのディレクティブはブロックコメントで、
 Prettier は `x = a /*c*/ /*d*/` を `x = a; /*c*/ /*d*/` と、
@@ -8752,24 +8862,21 @@ Prettier は `x = a /*c*/ /*d*/` を `x = a; /*c*/ /*d*/` と、
 radar 図の記録した対では、固定した版の Db も、
 対象にするどの版の描画も同じです（どちらの形でも title は `T` です。
 詳しくは [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-ほかの型は、テキストの後の `%%` をタイトルの一部として読むので、
-ディレクティブと `%%` の前の空白はテキストの空白で、
-固定した版の Db がそれを持ちます。
-書かれたタイトルは `T`、空白 6 つ、`%% c` です。
-[テキスト中の空白の連続](#同じに描かれるテキスト中の空白の連なり)の節は、
-ディレクティブを中に持つテキストを、書かれたままのテキストに挙げます。
-ただし、ディレクティブの後ろに空白、タブ、ディレクティブしかないときは別です。
-整形器の比べも、そのようなテキストの連続を戻しません。
-`T  %%{x}%%  %%{y}%%  %% c` ではディレクティブの後ろに `%% c` があるので、
-ほかの型はディレクティブと `%%` の前の空白の連続を、書かれたまま保ちます。
+quadrant、Gantt、user journey、timeline、sequence、Venn、C4 の図は、
+テキストの後の `%%` をタイトルの一部として読むので、
+固定した版の Db はディレクティブと `%%` の前の空白を持ちます（書かれたタイトルは
+`T`、空白 6 つ、`%% c` です）。
+対象にするどの版も、そのような連なりは空白 1 つとして描きます。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
 `%%`
 とその後ろのテキストの後ろにディレクティブしかないとき（`T  %% c  %%{x}%%`）は、
-ほかの型は空白の連続を空白 1 つにして印字し（`T %% c %%{x}%%`）、
+それらの型は空白の連なりを空白 1 つにして印字し（`T %% c %%{x}%%`）、
 Langium の型は表のとおりに `T %% c  %%{x}%%` と印字します。
-ディレクティブと `%%` の間の改行しない空白（`T %%{x}%%\u00a0%% c`）は、
-どの型でも書かれたままです。
-テキストに接する `%%`（`T%% c`）も同じです。
-ただし、pie 図を除く Langium の型は、その前に空白を 1 つ置きます。
+ディレクティブと `%%` の間の改行しない空白（`T %%{x}%%\u00a0%% c`）と、
+テキストに接する `%%`（`T%% c`）は、pie 図と、ほかの列の型では書かれたままです。
+pie 図を除く Langium の型は、`%%` の前に空白を 1 つ置きます。
 gantt chart、user journey、quadrant chart、timeline、sequence diagram、
 Venn diagram、C4 diagram では、その改行しない空白は題の 1 文字です。
 代わりに空白を置くと、対象の全版が別の題を描きます。
@@ -8780,27 +8887,22 @@ pie chart では、
 
 [test: a whitespace character that is no space or tab before the directive of a title of a directive and a comment only, in each group]
 [test: the Db of a radar chart is the same with the form of rule 1 for two directives and a comment, and for a comment with whitespace after it]
-[test: the Db of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, a Venn diagram, and a C4 diagram changes with the form of rule 1 for two directives and a comment after the text of a title]
-[test: the Db of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, a Venn diagram, and a C4 diagram changes with the form of rule 1 for a comment with whitespace after it that ends a title]
 [test: the Db of a Venn diagram and a C4 diagram is the same without the whitespace after a comment that ends a title]
 [test: a radar chart and a quadrant chart have the same Db without a form feed or a no-break space before a directive and a comment that make the whole title]
 [test: the Db of a Gantt chart, a sequence diagram, a Venn diagram, and a C4 diagram changes without a form feed or a no-break space before a directive and a comment that make the whole title]
+[test: a no-break space before a directive after a `TITLE` keyword of a Gantt chart]
 
 タイトルの末尾の `%% c` の後に空白があるとき（`T  %%{x}%%  %% c  `）は、
-Langium の型で `%%` がコメントを始める場合は `T %%{x}%% %% c`、quadrant、Gantt、
-user journey、timeline、sequence では `T  %%{x}%%  %% c` と印字し、
-Venn と C4 では書かれたままです（最初の表の 2 番目の行）。
-`%% c` をコメントとして読む Langium の型と、quadrant、Gantt、user journey、
-timeline、sequence は除きます。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)では行の終わりに空白がなく、
-タイトルの末尾の空白とタブの例外がその変化を認めます。
-Venn と C4 は書かれたまま残します。
-ディレクティブの前と `%% c` の前の連続は、
-`%% c` をタイトルのテキストとして読む型（quadrant、Gantt、user journey、
-timeline、sequence、Venn、C4 の図）では残ります。
-固定した版の Db はそれを持ちます。
-Langium の型は、規則 1 が空白とタブに与えるとおり、
-それぞれの前に空白 1 つを置いて印字します。
+どの型でも `T %%{x}%% %% c` と印字します（最初の表の 2 番目の行）。
+`%% c` をコメントとして読む Langium の型は、それを何も描きません。
+quadrant、Gantt、user journey、timeline、sequence、Venn、C4 の図では、
+それはタイトルのテキストで、
+ディレクティブの前と `%% c` の前の連なりもテキストの連なりです。
+対象にするどの版も、その連なりは空白 1 つとして描きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+ディレクティブの横の空白とタブに空白 1 つを与え、
+行の終わりには空白を残しません。
+Db の変化は、連なりの例外と、タイトルの末尾の空白とタブの例外が認めます。
 
 ディレクティブのないタイトルの末尾の U+2028 か U+2029 は、その前の空白と一緒に、
 Langium の型と quadrant では除き、ほかの型では残します。
@@ -8845,8 +8947,9 @@ with a directive that holds a line break or a semicolon]
 `accTitle:` の行は、timeline の図と、
 `white-space` の宣言のない C4 の図を除いて、
 タブを残します（表の最後の列のとおりです）。
-テキストの後のディレクティブ 2 つとコメント（`T  %%{x}%%  %%{y}%%  %% c`）の
-Langium の型の形は、タイトルと同じく、
+テキストの後のディレクティブ 2
+つとコメント（`T  %%{x}%%  %%{y}%%  %% c`）のLangium の型の形は、
+タイトルと同じく、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブに与え、
 どちらの形でも、値は固定した版の Db でも、
 対象にするどの版の描画でも `T` です（radar 図の記録した対。
@@ -8854,17 +8957,17 @@ Langium の型の形は、タイトルと同じく、
 コメントの前の U+3000（`T\u3000%% c`）は、
 pie 図と gitGraph を除く Langium の型が空白 1 つにして印字します。
 radar 図の記録した対では、
-Db も描画も同じです（詳しくは
-[対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-最後の列は、`T  %%{x}%%  %%{y}%%  %% c` を両方の行で書かれたままにします。
-値は `%%` の前の空白を持ちます（`T`、空白 6 つ、`%% c`）。
-[テキスト中の空白の連続](#同じに描かれるテキスト中の空白の連なり)の節は、
-ディレクティブを中に持つテキストを、書かれたままのテキストに挙げています。
-ただし、ディレクティブの後ろに空白、タブ、ディレクティブしかないときは別です。
-`T  %%{x}%%  %%{y}%%  %% c` ではディレクティブの後ろに `%% c` があるので、
-連続を書かれたまま保ちます。
-同じ連続は、`accTitle:` の行でも書かれたまま残ります。
-`%%` の前の U+3000 は、最後の列では両方の行で書かれたままです。
+Db
+も描画も同じです（詳しくは[対象にする版で描いた記録](#対象にする版で描いた記録)
+を参照）。
+最後の列は、`accDescr:` の行でも、それぞれの前に空白 1 つを置きます。
+値は `%%` の前の空白を持ち（`T`、空白 6 つ、`%% c`）、quadrant、Gantt、
+user journey、sequence の図の `accTitle:` の行では、図のツールチップが、
+その連なりを表示するので、そこでは書かれたままです。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+`%%` の前の U+3000（`T\u3000%% c`）は、最後の列では両方の行で書かれたままです。
 空白 1 つにすると、これらのどの型でもアクセシビリティのテキストが変わります。
 ただし、どちらの行も描かない timeline と、C4 図の `accTitle:` の行は除きます。
 C4 図の `accTitle:` はアクセシビリティのテキストを設定せず、
@@ -8888,11 +8991,11 @@ quadrant 図では、mermaid.js は `%%` とその後ろを、
 ディレクティブだけの行は表にありません。
 Langium の型は、そのような行の行末の空白とタブを除きます。
 そのうえで、コロンの後に空白かタブがあれば、
-そこを空白 1 つにします（`accTitle:    %%{x}%%  ` は `accTitle: %%{x}%%`
-と印字します）。
+そこを空白 1 つにします（`accTitle:    %%{x}%%  ` は
+`accTitle: %%{x}%%`と印字します）。
 ただし、書かれたままにする行と、U+2028 か U+2029 の後にコメントがある行は、
 この限りではありません。
-書かれたままにする行は、例えば `accTitle:    %%{x}%%  %%{y}%%` で、
+書かれたままにする行は、
 レーダーチャートについては
 [Accessibility lines](./radar.ja.md#accessibility-lines) に挙げます。
 U+2028 か U+2029 の後のコメントは、
@@ -8903,13 +9006,14 @@ Gantt、user journey、timeline、quadrant、sequence、C4 では、
 そのような行が後ろにないとき、mermaid.js は sequence だけで受け入れ、
 ほかの 5 つでは拒否します。
 整形器はその次の行を、ディレクティブの後で、キーワードの行に置きます。
-詳しくは [ディレクティブの後の改行](#ディレクティブの後の改行)
-を参照してください。
+詳しくは
+[ディレクティブの後の改行](#ディレクティブの後の改行)を参照してください。
 2 つの間に空行、コメント行、ディレクティブだけの行のどれかがあるときは、
 行を分けたまま、値を 1 段深く置きます。
 C4 では、`accTitle:` の行のその値が図の title になります。
 ディレクティブと `%%` だけで、ほかのテキストのない行は、表の最後の行にあります。
-最後の列の型は `%%{x}%%%% c` と印字し、Langium の型は書かれたままにします。
+どの型も `%%{x}%% %% c` と印字します。
+ただし gitGraph は、ディレクティブに接する `%%` を接したままにします。
 書かれた形も印字した形も、記録した quadrant と radar 図の対では、
 対象にするどの版でも同じに描かれます（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
@@ -8930,8 +9034,8 @@ timeline では、title が図より長いと画素も変わります。
 末尾のそれらを除きます（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 先頭では、quadrant、Gantt、user journey、timeline、sequence、C4 の図は、
-U+2028 と U+2029 を含むそのような文字をすべて除きます（表の `\u2028T` と
-`\u2029T`）。
+U+2028 と U+2029 を含むそのような文字をすべて除きます（表の `\u2028T`
+と`\u2029T`）。
 ディレクティブが後に続く U+2028 と U+2029 は残ります。
 pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクティブ、
 ディレクティブ 2 つ、タブの後にコメントがある行では、
@@ -8962,54 +9066,53 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 [corpus fixture: quadrant/db-acc-descr-comment-kept]
 [test: a whitespace character that is no space or tab before a comment after the text of an accessibility line, in each group]
 [test: a radar chart has the same Db for an accTitle: line and an accDescr: line with the form of rule 1 for two directives and a comment and with one space in place of U+3000]
-[test: the Db of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram changes with the form of rule 1 for two directives and a comment after the text of an accDescr: line]
 [test: the Db of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram changes with one space in place of U+3000 before a comment after the text of an accTitle: line and of an accDescr: line]
 
-| 書かれた形（`accTitle: ` か `accDescr: ` の後） | Langium の型                                 | quadrant、Gantt、journey、timeline、sequence、C4                                                          |
-| ----------------------------------------------- | -------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `T  %%{x}%%  `                                  | `T %%{x}%%`                                  | `T %%{x}%%`                                                                                               |
-| `T  %%{x}%%  %% c  `                            | `T %%{x}%% %% c` (c) (t)                     | `T  %%{x}%%  %% c`                                                                                        |
-| `T %%{x}%%\u00a0`                               | 書かれたまま                                 | `T %%{x}%%`                                                                                               |
-| `T %%{x}%%\u3000`                               | 書かれたまま                                 | `T %%{x}%%`                                                                                               |
-| `T %%{x}%%\u2003`                               | 書かれたまま                                 | `T %%{x}%%`                                                                                               |
-| `%%{x}%%\u00a0T %%{y}%%`                        | 書かれたまま                                 | `%%{x}%% T %%{y}%%`                                                                                       |
-| `%%{x}%%\u00a0T %%{y}%%\u00a0`                  | 書かれたまま                                 | `%%{x}%% T %%{y}%%`                                                                                       |
-| `%%{x}%%\u00a0T %%{y}%% U`                      | 書かれたまま                                 | `%%{x}%% T %%{y}%% U`                                                                                     |
-| `%%{x}%%  T  `                                  | `%%{x}%% T`                                  | `%%{x}%% T`                                                                                               |
-| `T %%{x}%% U  `                                 | `T %%{x}%% U`                                | `T %%{x}%% U`                                                                                             |
-| `T %%{x}%%\u00a0U  `                            | `T %%{x}%%\u00a0U`                           | `T %%{x}%%\u00a0U`                                                                                        |
-| `T %%{x}%%  U  %%{y}%%  `                       | `T %%{x}%%  U  %%{y}%%`                      | `T %%{x}%%  U %%{y}%%`                                                                                    |
-| `T\u00a0%%{x}%%`                                | `T %%{x}%%`                                  | `T %%{x}%%`                                                                                               |
-| `T\u3000%%{x}%%`                                | `T %%{x}%%`                                  | `T %%{x}%%`                                                                                               |
-| `T\u2003%%{x}%%`                                | `T %%{x}%%`                                  | `T %%{x}%%`                                                                                               |
-| `T\t%%{x}%%\t`                                  | `T %%{x}%%`                                  | `T %%{x}%%`                                                                                               |
-| `T\u00a0%% c`                                   | `T %% c`（pie 図と gitGraph を除く）         | 書かれたまま                                                                                              |
-| `T  %% c  `                                     | `T %% c` (c) (t)                             | `T  %% c`（`accTitle:`。timeline と、`white-space` の宣言のない C4 は `T %% c`）、`T %% c`（`accDescr:`） |
-| `T %%{x}%% %% c  `                              | `T %%{x}%% %% c` (c)                         | `T %%{x}%% %% c`                                                                                          |
-| `T\u00a0%%{x}%%%% c`                            | `T %%{x}%% %% c`（pie 図と gitGraph を除く） | 書かれたまま                                                                                              |
-| `T %%{x}%%\u2028  `                             | `T %%{x}%%\u2028`                            | `T %%{x}%%`                                                                                               |
-| `T %%{x}%%\u2029  `                             | `T %%{x}%%\u2029`                            | `T %%{x}%%`                                                                                               |
-| `T\u2028%%{x}%%`                                | `T %%{x}%%`                                  | `T %%{x}%%`                                                                                               |
-| `T  %%{x}%%  %%{y}%%  `                         | `T %%{x}%% %%{y}%%`                          | `T %%{x}%% %%{y}%%`                                                                                       |
-| `T  %%{x}%%  %%{y}%%`                           | `T %%{x}%% %%{y}%%`                          | `T %%{x}%% %%{y}%%`                                                                                       |
-| `T%%{x}%%%%{y}%%  `                             | `T %%{x}%%%%{y}%%` (d)                       | `T %%{x}%%%%{y}%%`                                                                                        |
-| `T%% c`                                         | `T %% c`（pie 図と gitGraph を除く）         | 書かれたまま                                                                                              |
-| `T %% c %%{x}%%`                                | 書かれたまま                                 | 書かれたまま                                                                                              |
-| `T %%{x}%%\u00a0%% c`                           | 書かれたまま                                 | 書かれたまま                                                                                              |
-| `T  %%{x}%%  %%{y}%%  %% c`                     | `T %%{x}%% %%{y}%% %% c` (t)                 | 書かれたまま                                                                                              |
-| `T\t%% c`                                       | `T %% c` (t)                                 | `T\t%% c`（`accTitle:`。timeline と、`white-space` の宣言のない C4 は `T %% c`）、`T %% c`（`accDescr:`） |
-| `T\u3000%% c`                                   | `T %% c`（pie 図と gitGraph を除く）         | 書かれたまま                                                                                              |
-| `T\u2028`                                       | `T`                                          | `T`                                                                                                       |
-| `T  \u2028`                                     | `T`                                          | `T`                                                                                                       |
-| `T\u2029`                                       | `T`                                          | `T`                                                                                                       |
-| `%%{x}%%  %% c  `                               | `%%{x}%%  %% c` (c)                          | `%%{x}%%%% c`                                                                                             |
-| `%%{x}%%\u00a0%% c`                             | 書かれたまま                                 | `%%{x}%%%% c`                                                                                             |
-| `%%{x}%%\u3000%% c`                             | 書かれたまま                                 | `%%{x}%%%% c`                                                                                             |
-| `%%{x}%%\u2003%% c`                             | 書かれたまま                                 | `%%{x}%%%% c`                                                                                             |
-| `%%{x}%%\t%% c`                                 | 書かれたまま                                 | `%%{x}%%%% c`                                                                                             |
-| `T\u2028  `                                     | `T`                                          | `T`                                                                                                       |
-| `\u2028T`                                       | `T`                                          | `T`                                                                                                       |
-| `\u2029T`                                       | `T`                                          | `T`                                                                                                       |
+| 書かれた形（`accTitle: ` か `accDescr: ` の後） | Langium の型                                                                                  | quadrant、Gantt、journey、timeline、sequence、C4                                                                                                         |
+| ----------------------------------------------- | --------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `T  %%{x}%%  `                                  | `T %%{x}%%`                                                                                   | `T %%{x}%%`                                                                                                                                              |
+| `T  %%{x}%%  %% c  `                            | `T %%{x}%% %% c` (c) (t)                                                                      | `accTitle:` では `T  %%{x}%%  %% c`（timeline と、`white-space` の宣言がない C4 では `T %%{x}%% %% c`）。`accDescr:` では `T %%{x}%% %% c`               |
+| `T %%{x}%%\u00a0`                               | `T %%{x}%%`                                                                                   | `T %%{x}%%`                                                                                                                                              |
+| `T %%{x}%%\u3000`                               | `T %%{x}%%`                                                                                   | `T %%{x}%%`                                                                                                                                              |
+| `T %%{x}%%\u2003`                               | `T %%{x}%%`                                                                                   | `T %%{x}%%`                                                                                                                                              |
+| `%%{x}%%\u00a0T %%{y}%%`                        | `%%{x}%% T %%{y}%%`                                                                           | `%%{x}%% T %%{y}%%`                                                                                                                                      |
+| `%%{x}%%\u00a0T %%{y}%%\u00a0`                  | `%%{x}%% T %%{y}%%`                                                                           | `%%{x}%% T %%{y}%%`                                                                                                                                      |
+| `%%{x}%%\u00a0T %%{y}%% U`                      | `%%{x}%% T %%{y}%% U`                                                                         | `%%{x}%% T %%{y}%% U`                                                                                                                                    |
+| `%%{x}%%  T  `                                  | `%%{x}%% T`                                                                                   | `%%{x}%% T`                                                                                                                                              |
+| `T %%{x}%% U  `                                 | `T %%{x}%% U`                                                                                 | `T %%{x}%% U`                                                                                                                                            |
+| `T %%{x}%%\u00a0U  `                            | `T %%{x}%%\u00a0U`                                                                            | `T %%{x}%%\u00a0U`                                                                                                                                       |
+| `T %%{x}%%  U  %%{y}%%  `                       | `T %%{x}%% U %%{y}%%`（pie chart と gitGraph の `accTitle:` の行では `T %%{x}%%  U %%{y}%%`） | `accTitle:` では `T %%{x}%%  U %%{y}%%`（timeline と、`white-space` の宣言がない C4 では `T %%{x}%% U %%{y}%%`）。`accDescr:` では `T %%{x}%% U %%{y}%%` |
+| `T\u00a0%%{x}%%`                                | `T %%{x}%%`                                                                                   | `T %%{x}%%`                                                                                                                                              |
+| `T\u3000%%{x}%%`                                | `T %%{x}%%`                                                                                   | `T %%{x}%%`                                                                                                                                              |
+| `T\u2003%%{x}%%`                                | `T %%{x}%%`                                                                                   | `T %%{x}%%`                                                                                                                                              |
+| `T\t%%{x}%%\t`                                  | `T %%{x}%%`                                                                                   | `T %%{x}%%`                                                                                                                                              |
+| `T\u00a0%% c`                                   | `T %% c`（pie 図と gitGraph を除く）                                                          | 書かれたまま                                                                                                                                             |
+| `T  %% c  `                                     | `T %% c` (c) (t)                                                                              | `T  %% c`（`accTitle:`。timeline と、`white-space` の宣言のない C4 は `T %% c`）、`T %% c`（`accDescr:`）                                                |
+| `T %%{x}%% %% c  `                              | `T %%{x}%% %% c` (c)                                                                          | `T %%{x}%% %% c`                                                                                                                                         |
+| `T\u00a0%%{x}%%%% c`                            | `T %%{x}%% %% c`（pie 図と gitGraph を除く）                                                  | 書かれたまま                                                                                                                                             |
+| `T %%{x}%%\u2028  `                             | `T %%{x}%%\u2028`                                                                             | `T %%{x}%%`                                                                                                                                              |
+| `T %%{x}%%\u2029  `                             | `T %%{x}%%\u2029`                                                                             | `T %%{x}%%`                                                                                                                                              |
+| `T\u2028%%{x}%%`                                | `T %%{x}%%`                                                                                   | `T %%{x}%%`                                                                                                                                              |
+| `T  %%{x}%%  %%{y}%%  `                         | `T %%{x}%% %%{y}%%`                                                                           | `T %%{x}%% %%{y}%%`                                                                                                                                      |
+| `T  %%{x}%%  %%{y}%%`                           | `T %%{x}%% %%{y}%%`                                                                           | `T %%{x}%% %%{y}%%`                                                                                                                                      |
+| `T%%{x}%%%%{y}%%  `                             | `T %%{x}%%%%{y}%%` (d)                                                                        | `T %%{x}%%%%{y}%%`                                                                                                                                       |
+| `T%% c`                                         | `T %% c`（pie 図と gitGraph を除く）                                                          | 書かれたまま                                                                                                                                             |
+| `T %% c %%{x}%%`                                | 書かれたまま                                                                                  | 書かれたまま                                                                                                                                             |
+| `T %%{x}%%\u00a0%% c`                           | `T %%{x}%% %% c`（pie 図と gitGraph を除く）                                                  | 書かれたまま                                                                                                                                             |
+| `T  %%{x}%%  %%{y}%%  %% c`                     | `T %%{x}%% %%{y}%% %% c` (t)                                                                  | `accTitle:` では書かれたまま（timeline と、`white-space` の宣言がない C4 では `T %%{x}%% %%{y}%% %% c`）。`accDescr:` では `T %%{x}%% %%{y}%% %% c`      |
+| `T\t%% c`                                       | `T %% c` (t)                                                                                  | `T\t%% c`（`accTitle:`。timeline と、`white-space` の宣言のない C4 は `T %% c`）、`T %% c`（`accDescr:`）                                                |
+| `T\u3000%% c`                                   | `T %% c`（pie 図と gitGraph を除く）                                                          | 書かれたまま                                                                                                                                             |
+| `T\u2028`                                       | `T`                                                                                           | `T`                                                                                                                                                      |
+| `T  \u2028`                                     | `T`                                                                                           | `T`                                                                                                                                                      |
+| `T\u2029`                                       | `T`                                                                                           | `T`                                                                                                                                                      |
+| `%%{x}%%  %% c  `                               | `%%{x}%% %% c`                                                                                | `%%{x}%% %% c`                                                                                                                                           |
+| `%%{x}%%\u00a0%% c`                             | `%%{x}%% %% c`                                                                                | `%%{x}%% %% c`                                                                                                                                           |
+| `%%{x}%%\u3000%% c`                             | `%%{x}%% %% c`                                                                                | `%%{x}%% %% c`                                                                                                                                           |
+| `%%{x}%%\u2003%% c`                             | `%%{x}%% %% c`                                                                                | `%%{x}%% %% c`                                                                                                                                           |
+| `%%{x}%%\t%% c`                                 | `%%{x}%% %% c`                                                                                | `%%{x}%% %% c`                                                                                                                                           |
+| `T\u2028  `                                     | `T`                                                                                           | `T`                                                                                                                                                      |
+| `\u2028T`                                       | `T`                                                                                           | `T`                                                                                                                                                      |
+| `\u2029T`                                       | `T`                                                                                           | `T`                                                                                                                                                      |
 
 [test: Langium types: a U+2028 between the text and a directive that ends an accessibility line, in each type]
 [test: a radar chart: a U+2028 between the text and a directive that ends a line, with the text ending after it]
@@ -9042,12 +9145,12 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 
 | 書かれた形    | 文が続くとき                                                                                                                                                                     | テキストの末尾                                                                                                                                                                   |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `T  %%{x`     | 空白 1 つ：pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、treeView、info、railroad、quadrant、Gantt、journey、timeline、sequence、Venn、C4               | 空白 1 つ：pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、treeView、info、railroad、quadrant、Gantt、journey、timeline、sequence、Venn、C4               |
+| `T\t%%{x`     | 空白 1 つ：pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、treeView、info、railroad、quadrant、Gantt、journey、timeline、sequence、Venn、C4               | 空白 1 つ：pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、treeView、info、railroad、quadrant、Gantt、journey、timeline、sequence、Venn、C4               |
+| `T\u00a0%%{x` | 空白 1 つ：pie、architecture、gitGraph、cynefin、treemap、treeView、info、railroad；書かれたまま：radar、packet、Wardley、quadrant、Gantt、journey、timeline、sequence、Venn、C4 | 空白 1 つ：pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、treeView、info、railroad、quadrant；書かれたまま：Gantt、journey、timeline、sequence、Venn、C4 |
+| `T\u3000%%{x` | 空白 1 つ：pie、architecture、gitGraph、cynefin、treemap、treeView、info、railroad；書かれたまま：radar、packet、Wardley、quadrant、Gantt、journey、timeline、sequence、Venn、C4 | 空白 1 つ：pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、treeView、info、railroad、quadrant；書かれたまま：Gantt、journey、timeline、sequence、Venn、C4 |
+| `T\u2003%%{x` | 空白 1 つ：pie、architecture、gitGraph、cynefin、treemap、treeView、info、railroad；書かれたまま：radar、packet、Wardley、quadrant、Gantt、journey、timeline、sequence、Venn、C4 | 空白 1 つ：pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、treeView、info、railroad、quadrant；書かれたまま：Gantt、journey、timeline、sequence、Venn、C4 |
 | `T%%{x`       | 空白 1 つ：pie、cynefin、treemap、treeView、info；書かれたまま：radar、packet、architecture、gitGraph、Wardley、railroad、quadrant、Gantt、journey、timeline、sequence、Venn、C4 | 空白 1 つ：pie、radar、packet、architecture、cynefin、treemap、Wardley、treeView、info、railroad、quadrant、Gantt、journey、timeline、sequence、Venn、C4；書かれたまま：gitGraph |
-| `T  %%{x`     | 空白 1 つ：pie、gitGraph、cynefin、treemap、treeView、info、Gantt、journey、timeline；書かれたまま：radar、packet、architecture、Wardley、railroad、quadrant、sequence、Venn、C4 | 空白 1 つ：pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、treeView、info、railroad、quadrant、Gantt、journey、timeline、sequence、Venn、C4               |
-| `T\t%%{x`     | 空白 1 つ：pie、gitGraph、cynefin、treemap、treeView、info、Gantt、journey、timeline；書かれたまま：radar、packet、architecture、Wardley、railroad、quadrant、sequence、Venn、C4 | 空白 1 つ：pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、treeView、info、railroad、quadrant、Gantt、journey、timeline、sequence、Venn、C4               |
-| `T\u00a0%%{x` | 空白 1 つ：pie、gitGraph、cynefin、treemap、treeView、info；書かれたまま：radar、packet、architecture、Wardley、railroad、quadrant、Gantt、journey、timeline、sequence、Venn、C4 | 空白 1 つ：pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、treeView、info、railroad、quadrant；書かれたまま：Gantt、journey、timeline、sequence、Venn、C4 |
-| `T\u3000%%{x` | 空白 1 つ：pie、gitGraph、cynefin、treemap、treeView、info；書かれたまま：radar、packet、architecture、Wardley、railroad、quadrant、Gantt、journey、timeline、sequence、Venn、C4 | 空白 1 つ：pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、treeView、info、railroad、quadrant；書かれたまま：Gantt、journey、timeline、sequence、Venn、C4 |
-| `T\u2003%%{x` | 空白 1 つ：pie、gitGraph、cynefin、treemap、treeView、info；書かれたまま：radar、packet、architecture、Wardley、railroad、quadrant、Gantt、journey、timeline、sequence、Venn、C4 | 空白 1 つ：pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、treeView、info、railroad、quadrant；書かれたまま：Gantt、journey、timeline、sequence、Venn、C4 |
 | `T  %%{x  y`  | 空白 1 つ：cynefin、info、Gantt、journey、timeline；書かれたまま：pie、radar、packet、architecture、gitGraph、treemap、Wardley、treeView、railroad、quadrant、sequence、Venn、C4 | 空白 1 つ：pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、treeView、info、railroad、quadrant、Gantt、journey、timeline、sequence、Venn、C4               |
 
 [test: runs and spaces around a directive that ends a title]
@@ -9327,36 +9430,32 @@ pie 図と gitGraph の `accTitle:` の行は、テキスト、ディレクテ�
 
 書かれたままになるテキストは、
 同じに描かれるテキスト中の空白の連なりの
-[節](#同じに描かれるテキスト中の空白の連なり)が定めます。
-Gantt 図、ユーザージャーニー、タイムライン、シーケンス図、Venn 図、
-C4 図のタイトル、C4 図の `accDescription`、ishikawa 図のリテラルでは、
-そのテキストは、最後のディレクティブの後の空白の有無で、
-行の印字が同じになりません。
+[節](#同じに描かれるテキスト中の空白の連なり) が定めます。
+C4 図の `accDescription` と ishikawa 図のリテラルでは、そのテキストは、
+最後のディレクティブの後の空白の有無で、行の印字が同じになりません。
 mermaid.js は行の最後のディレクティブを、
 後に空白が続くときだけテキストの一部として読むためです。
 空白が続かないときは、テキストがディレクティブの前で終わり、
 その前の隙間を書かれたままにします。
 空白が続くときは、ディレクティブがテキストの一部になり、
 その前の隙間を空白 1 つにします。
-上の節が書かれたままになる理由として挙げるものは、どれもこの形にします。
-次は例です。
-行の規則が無視する `;`: Gantt 図とタイムラインの
-`title style:#x;  b  C  %%{z}%%`。
-フロントマターかディレクティブが
-[`white-space`](#同じに描かれるテキスト中の空白の連なり) を宣言する図: ishikawa
-図のリテラル。
-Gantt 図、ユーザージャーニー、シーケンス図、C4 図のタイトルは、
-宣言が末尾を描くので、最後のディレクティブの後に空白が続くときも、
-その空白を含めて全体を書かれたまま残します（`title A  b  %%{z}%%` と空白 2
-つ）。
-単語の間のディレクティブ: Gantt 図、ユーザージャーニー、タイムライン、
-シーケンス図のタイトル。
-テキストの中の U+2028 か U+2029: ここに挙げた行のうち ishikawa
-図のリテラルを除く行。
+Gantt 図、ユーザージャーニー、タイムライン、シーケンス図、Venn 図、
+C4 図のタイトルでは、最後のディレクティブの前の隙間は、
+その空白の有無にかかわらず同じに印字します。
+詳しくは
+[題とアクセシビリティの行のディレクティブの周りの空白](#題とアクセシビリティの行のディレクティブの周りの空白)
+を参照してください。
+ただし、2 つのタイトルは別です。
+テキストに U+2028 か U+2029 があるタイトルは、
+空白が続かないときに隙間を残します。
+図のフロントマターかディレクティブが
+[`white-space`](#同じに描かれるテキスト中の空白の連なり) を宣言するタイトルは、
+宣言が末尾を描くので、
+最後のディレクティブに続く空白を残します（`title A  b  %%{z}%%` と空白 2 つ）。
 シーケンス図のタイトルでは、テキストの前にディレクティブがあっても、
 テキストは書かれたままになりません。
-`title %%{x}%%  A  b  %%{z}%%` も `title %%{x}%%  A  b  %%{z}%%  ` も
-`title %%{x}%% A b %%{z}%%` と印字します。
+`title %%{x}%%  A  b  %%{z}%%` も `title %%{x}%%  A  b  %%{z}%%  `
+も`title %%{x}%% A b %%{z}%%` と印字します。
 mermaid.js はタイトルを読む前にディレクティブを取り除き、
 どの対象の版もタイトルの中の連なりを空白 1 つと同じに描きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白) は、
@@ -9368,13 +9467,13 @@ Prettier は `x = a;   /*x*/   /*y*/  ` を `x = a; /*x*/ /*y*/` と印字しま
 [fixture: ishikawa/trailing-whitespace/directive-after-white-space-text-blanks-gap-one-space]
 [fixture: gantt/titles-and-sections/title-white-space-text-gap-kept]
 [fixture: gantt/titles-and-sections/title-white-space-text-blanks-gap-kept]
-[fixture: gantt/titles-and-sections/title-between-words-directive-gap-kept]
+[fixture: gantt/titles-and-sections/title-between-words-directive-runs-kept]
 [fixture: gantt/titles-and-sections/title-between-words-directive-blanks-gap-one-space]
-[fixture: journey/titles-and-sections/title-between-words-directive-gap-kept]
+[fixture: journey/titles-and-sections/title-between-words-directive-runs-kept]
 [fixture: journey/titles-and-sections/title-between-words-directive-blanks-gap-one-space]
-[fixture: timeline/titles-and-sections/title-between-words-directive-gap-kept]
+[fixture: timeline/titles-and-sections/title-between-words-directive-runs-kept]
 [fixture: timeline/titles-and-sections/title-between-words-directive-blanks-gap-one-space]
-[fixture: sequence/title/title-between-words-directive-gap-kept]
+[fixture: sequence/title/title-between-words-directive-runs-kept]
 [fixture: sequence/title/title-between-words-directive-blanks-gap-one-space]
 [fixture: sequence/title/title-leading-directive-gap-one-space]
 [fixture: sequence/title/title-leading-directive-blanks-gap-one-space]
@@ -9847,11 +9946,13 @@ Gantt 図とタイムラインではタイトルが `;` を含むときも同じ
 `title %%{x}%%%%{y}%% A  b` と `title %%{x}%% A  b` も同じ形で、
 キーワードと最初のディレクティブの間に空白が 2 つ以上かタブがある
 `title  %%{x}%%A  b` も同じです。
-単語の間にディレクティブがあるタイトルは連なりを書かれたままにします。
-空白とディレクティブだけのタイトルと、
+単語の間にディレクティブがあるタイトルは、
+そのディレクティブの横の空白とタブを空白 1 つにし、
+ほかの連なりを書かれたままにします。
+`title A  %%{x}%%  b  c` は `title A %%{x}%% b  c` と印字します。
 ディレクティブの後に `%% c` が続くタイトルも同じです。
 `title %%{x}%%%%{y}%%A  b  %%{z}%%  %% c` は
-`title %%{x}%% %%{y}%% A  b  %%{z}%%  %% c` と印字します。
+`title %%{x}%% %%{y}%% A  b %%{z}%% %% c` と印字します。
 2 つのディレクティブの間のノーブレークスペースは空白ではなくタイトルの文字です。
 テキストの中の U+2028 と U+2029 は、そのテキストを書かれたままにし、
 その前のディレクティブは、間とテキストの前に空白 1 つを置いて印字します。
@@ -9868,8 +9969,8 @@ Gantt 図とタイムラインではタイトルが `;` を含むときも同じ
 [fixture: gantt/titles-and-sections/title-directives-gap-semicolon-runs-collapsed]
 [fixture: gantt/titles-and-sections/title-directives-gap-comment-at-end-of-text-runs-collapsed]
 [fixture: gantt/titles-and-sections/title-directives-gap-end-of-text-runs-collapsed]
-[fixture: gantt/titles-and-sections/title-directives-gap-inner-directive-runs-kept]
-[fixture: gantt/titles-and-sections/title-directives-gap-without-text-kept]
+[fixture: gantt/titles-and-sections/title-directives-gap-inner-directive-one-space]
+[fixture: gantt/titles-and-sections/title-directives-gap-without-text-one-space]
 [fixture: gantt/titles-and-sections/title-percent-text-runs-collapsed]
 [fixture: journey/titles-and-sections/title-directives-gap-runs-collapsed]
 [fixture: journey/titles-and-sections/title-keyword-gap-directive-runs-collapsed]
@@ -9877,16 +9978,16 @@ Gantt 図とタイムラインではタイトルが `;` を含むときも同じ
 [fixture: journey/titles-and-sections/title-directives-gap-comment-mark-runs-collapsed]
 [fixture: journey/titles-and-sections/title-directives-gap-end-of-text-one-space]
 [fixture: journey/titles-and-sections/title-directives-gap-end-of-text-runs-collapsed]
-[fixture: journey/titles-and-sections/title-directives-gap-inner-directive-runs-kept]
-[fixture: journey/titles-and-sections/title-directives-gap-without-text-kept]
+[fixture: journey/titles-and-sections/title-directives-gap-inner-directive-one-space]
+[fixture: journey/titles-and-sections/title-directives-gap-without-text-one-space]
 [fixture: journey/titles-and-sections/title-percent-text-runs-collapsed]
 [fixture: timeline/titles-and-sections/title-directives-gap-runs-collapsed]
 [fixture: timeline/titles-and-sections/title-keyword-gap-directive-runs-collapsed]
 [fixture: timeline/titles-and-sections/title-directives-gap-comment-mark-runs-collapsed]
 [fixture: timeline/titles-and-sections/title-directives-gap-semicolon-runs-collapsed]
 [fixture: timeline/titles-and-sections/title-directives-gap-end-of-text-runs-collapsed]
-[fixture: timeline/titles-and-sections/title-directives-gap-inner-directive-runs-kept]
-[fixture: timeline/titles-and-sections/title-directives-gap-without-text-kept]
+[fixture: timeline/titles-and-sections/title-directives-gap-inner-directive-one-space]
+[fixture: timeline/titles-and-sections/title-directives-gap-without-text-one-space]
 [fixture: timeline/titles-and-sections/title-percent-text-runs-collapsed]
 [fixture: gantt/titles-and-sections/title-leading-directive-unclosed-kept]
 [fixture: gantt/titles-and-sections/title-directives-gap-line-break-one-space]
@@ -10831,6 +10932,11 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   そろえた `:` まで書かれたまま残す timeline の行では、
   その連なりも残します（詳しくは
   [period と event](./timeline.ja.md#period-と-event) を参照）。
+  `title`、`accTitle:`、`accDescr:` の行では、
+  ディレクティブやコメントの横の空白は、
+  そのようなテキストの連なりではありません（詳しくは
+  [題とアクセシビリティの行のディレクティブの周りの空白](#題とアクセシビリティの行のディレクティブの周りの空白)
+  を参照してください）。
 
   [fixture: pie/directives-and-semicolons/global-value]
   [test: a run beside U+2028 in a period of a timeline, on a line that is kept up to its colon]

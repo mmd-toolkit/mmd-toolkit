@@ -1792,7 +1792,7 @@ under [Title](#title) and
 printed `A ->> B: %% c`, and `loop   %% c` is printed `loop %% c`.
 
 [fixture: comments/percent-in-texts-kept] [fixture: directives/touching-kept]
-[fixture: title/title-between-words-directive-gap-kept] [test: a `%%` comment
+[fixture: title/title-between-words-directive-runs-kept] [test: a `%%` comment
 line after U+2028, which joins the next line] [fixture:
 colons/whitespace-only-text] [fixture: comments/percent-at-text-start-spaced]
 [fixture: comments/data-block-alias-comment-mark-run-one-space] [test: a
