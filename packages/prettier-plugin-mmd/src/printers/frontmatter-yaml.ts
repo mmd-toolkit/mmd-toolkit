@@ -122,22 +122,26 @@ function holdsHtmlTagStart(text: string): boolean {
 }
 
 /**
- * Whether an HTML tag starts in the frontmatter and ends in the text after it
+ * Whether mermaid.js may rewrite the text after the frontmatter: an HTML tag
+ * starts in the frontmatter, ends in that text, and a `=` follows
  * (common.md, HTML attribute quotes; known-divergences/html-tag-in-frontmatter).
  * mermaid.js turns the `="` and the `"` that follow it in such a tag into `='`
  * and `'` over the whole text, from the frontmatter to the first `>`, while the
  * specification looks for tags only after the frontmatter. A text printed from
  * the tree can therefore change what mermaid.js reads there, so the plugin
  * keeps the text after the frontmatter as written
- * (docs/compatibility.md, HTML tags that start in the frontmatter).
+ * (docs/compatibility.md, HTML tags that start in the frontmatter). With no
+ * `=` from the `<` on there is no `="` to turn, in the written or the printed
+ * text, since the printer adds none.
  */
-export function startsTagInFrontmatter(
+export function mayRewriteTextAfterFrontmatter(
   source: Source,
   frontmatter: Frontmatter,
 ): boolean {
   const end = frontmatter.range[1]
   return findTags(source.text, 0).some(
-    (tag) => tag.start < end && tag.end > end,
+    (tag) =>
+      tag.start < end && tag.end > end && source.text.includes("=", tag.start),
   )
 }
 
