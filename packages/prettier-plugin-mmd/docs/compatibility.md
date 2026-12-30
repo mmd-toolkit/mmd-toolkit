@@ -19676,9 +19676,9 @@ sequence/comments/hash-after-colon-touching-comment-kept]
 Formatting therefore keeps two things of a line that the rule reads: whether
 whitespace stands between the `:` and the `#`, though not how much of it, and
 which `;` the rule ignores, so two lines are not joined. The text of a line with
-a `;` that stays moves to another line only below the header word, where the line
-is split at a description block, and in the diagram types whose lines are broken
-between their statements, each as said below. The rule reads no other
+a `;` that stays moves to another line only below the header word, where the
+line is split at a description block, and in the diagram types whose lines are
+broken between their statements, each as said below. The rule reads no other
 whitespace, so the rest is printed by the ordinary rules, also where the line
 holds two `;`, or text after the one that the rule ignores.
 
@@ -19749,9 +19749,9 @@ railroad/statements-one-per-line/semicolon-line-call-with-a-text-over-lines-kept
 radar/statements-one-per-line/semicolon-line-broken] [fixture:
 cynefin/semicolons/semi-selected-outside-string] [fixture:
 eventmodeling/semicolons/selected-external-semicolon-preserved] [fixture:
-cynefin/semicolons/match-across-items]
-[corpus fixture: eventmodeling/gram-common-leading-semicolon-after-padding]
-[fixture: cynefin/description-blocks/semicolon-in-following-comment] [fixture:
+cynefin/semicolons/match-across-items] [corpus fixture:
+eventmodeling/gram-common-leading-semicolon-after-padding] [fixture:
+cynefin/description-blocks/semicolon-in-following-comment] [fixture:
 radar/description-blocks/semicolon-in-comment] [fixture:
 eventmodeling/semicolons/semicolon-after-comment-kept] [fixture:
 cynefin/hidden-boundaries/semicolon-hidden-body-directive]
