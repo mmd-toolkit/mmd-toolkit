@@ -13,6 +13,7 @@ import {
   lineEndOf,
   lineStartOf,
   semicolonSegmentEnd,
+  takesDirectivesOnOwnLine,
 } from "./kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
 import { expectToken } from "./layout.ts"
@@ -132,6 +133,24 @@ export function findC4KeptLines(source: Source, indents: boolean): KeptLines {
       (token) => token.range[0] >= line,
     )
     const next = nonDirectiveTokens[first]
+    // The directives between the `{` of a boundary and its first statement, on
+    // one line, are printed on a line of their own (docs/compatibility.md,
+    // Directives between two statements), so they keep nothing together.
+    const previous =
+      nonDirectiveTokens[
+        findFirstIndex(
+          nonDirectiveTokens,
+          (token) => token.range[1] > directive.range[0],
+        ) - 1
+      ]
+    if (
+      previous !== undefined &&
+      previous.range[1] > line &&
+      previous.value === "{" &&
+      opensBoundary(source, diagram.body, previous) &&
+      takesDirectivesOnOwnLine(source, directive.range[0])
+    )
+      continue
     // Directive removal supplies no separator. Keep same-line neighbours
     // together while their layouts still format ordinary structural gaps
     // (docs/c4.md, Directives and Argument spacing). A directive that only

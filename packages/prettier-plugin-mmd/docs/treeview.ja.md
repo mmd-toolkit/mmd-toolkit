@@ -1246,6 +1246,19 @@ AST の `children` から親子を読みます。
 
 [fixture: treeview/statements-one-per-line/review159-box-quoted-line-rule-semicolon]
 
+1 行で書いた説明ブロックの後ろに続くノードで、ブロックの後ろに罫線の文字（`─`、
+`━`、`│`、`┃`、`└`、`┗`、`├`、`┣`）があるものは、その行に残し、
+ブロックは波括弧のままにします。
+mermaid.js はブロックの行ではこれらの文字を見ず、
+別の行に移すと枝として読むためです。
+`accDescr {d}"a├── b"` の名前 `a├── b` は `b"` になります。
+
+[fixture: treeview/statements-one-per-line/box-character-after-description-block-kept]
+[fixture:
+treeview/statements-one-per-line/box-character-after-description-block-in-box-drawing-kept]
+[fixture:
+treeview/statements-one-per-line/box-character-after-description-block-semicolon-kept]
+
 [fixture: treeview/statements-one-per-line/review159-box-quoted-two]
 
 [fixture: treeview/statements-one-per-line/review159-box-quoted-three]

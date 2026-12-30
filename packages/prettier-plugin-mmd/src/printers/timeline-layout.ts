@@ -150,7 +150,8 @@ function skipIgnoredSemicolons(source: Source, offset: number): number {
  * - A title, a section, and an accessibility statement written over several
  *   lines stand on one line where the lexer reads the line break as
  *   whitespace, which it does only right after a keyword. Accessibility line
- *   trivia keeps its breaks with ordinary continuation columns; titles,
+ *   trivia keeps its breaks with ordinary continuation columns, and so does a
+ *   title after comment lines (see `indentsTitleLines`); other titles,
  *   sections, events and protected regions retain their original layout
  *   (docs/timeline.md, Multi-line statements).
  */

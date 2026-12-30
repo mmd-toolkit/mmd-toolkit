@@ -70,6 +70,7 @@ import {
   trimmedTextEnd,
 } from "./statement-rules.ts"
 import {
+  findTextStart,
   collapsedRunsAtom,
   findSemicolonTail,
   findTextEnd,
@@ -80,7 +81,11 @@ import {
 import { singleTabTextSlots } from "./text-slots.ts"
 import { gapKeepsLineBreak } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
-import { isSeparatedComment, takesSpaceAtLineEnd } from "./gap.ts"
+import {
+  isFollowedByComment,
+  isSeparatedComment,
+  takesSpaceAtLineEnd,
+} from "./gap.ts"
 import {
   findDirectiveEndingAt,
   findStructuralToken,
@@ -589,6 +594,22 @@ export function layoutCommonLine(
       spaceBeforeEndDirectives(source, [valueStart, valueEnd]),
     )
   }
+  // A line with no text ends in its directives, and one that touches the `:`
+  // stands before the value, which is what is between the directives. It takes
+  // its space as one that ends a line does (docs/compatibility.md, Directives
+  // at the end of a line). Where a comment follows on the line, it stays
+  // touching.
+  if (
+    value !== null &&
+    findTextStart(source, [delimiter.range[1], value.range[1]], isWhitespace)
+      .start === value.range[1] &&
+    !isFollowedByComment(source, value.range[1])
+  )
+    replaceInAtoms(
+      source,
+      atoms,
+      spaceBeforeEndDirectives(source, [delimiter.range[1], value.range[0]]),
+    )
   // The runs inside the text are drawn as one space (docs/compatibility.md,
   // Runs of whitespace in a text that are drawn the same), except in an
   // `accTitle` that the browser shows as a tooltip, and whose text still ends
@@ -703,8 +724,8 @@ export function layoutDescriptionBlockEndingInSemicolon(
     textEnd,
   })
   // An atom can already hold the edits of the runs before a directive that
-  // ends a line of the block, and `replaceInAtoms` leaves such an atom as it
-  // is, so they are applied again below, with the edits of the `;`.
+  // ends a line of the block. The edits of the `;` go before them where they
+  // meet, so they are taken out and applied again below, after those.
   const earlier = layout.atoms.flatMap((atom) => atom.edits ?? [])
   const atoms = layout.atoms.map((atom) => {
     if (atom.edits === undefined) return atom

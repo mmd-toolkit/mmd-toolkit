@@ -10,7 +10,6 @@ import {
   expectToken,
   expectValue,
   keptAsWritten,
-  printWithEdits,
   replaceInAtoms,
   spansLinesThatCannotJoin,
 } from "./layout.ts"
@@ -1473,30 +1472,12 @@ export function spaceDirectivesEndingText(
     source.text.slice(from, position).trim() === ""
   )
     return
-  // The atom of a text can hold the edits that trimmed it, and
-  // `replaceInAtoms` leaves such an atom as it is, so the space joins them.
-  const index = atoms.findIndex(
-    (atom) => atom.start < position && position < atom.end,
-  )
-  if (index === -1) return
-  const atom = atoms[index]
-  // The edits that trimmed the atom can hold the space already (see
-  // `collectTextEndEdits`).
-  if (
-    atom.edits?.some(
-      ({ range }) => range[0] === position && range[1] === position,
-    )
-  )
+  // Beside an atom that ends before the directives, the gap rule puts the space.
+  if (!atoms.some((atom) => atom.start < position && position < atom.end))
     return
-  const edits = [
-    ...(atom.edits ?? []),
-    { range: [position, position] as Range, replacement: " " },
-  ].sort((a, b) => a.range[0] - b.range[0] || a.range[1] - b.range[1])
-  atoms[index] = {
-    ...atom,
-    doc: printWithEdits(source, [atom.start, atom.end], edits),
-    edits,
-  }
+  replaceInAtoms(source, atoms, [
+    { range: [position, position], replacement: " " },
+  ])
 }
 
 /**
@@ -1631,13 +1612,43 @@ export function keywordTouchingEdits(
   drawsBlanks: boolean,
 ): TextEdit[] {
   const [from, to] = range
-  if (findClosedDirectiveRangeStartingAt(source, from) === undefined) return []
+  let separator = from
+  for (;;) {
+    const directive = findClosedDirectiveRangeStartingAt(source, separator)
+    if (directive === undefined) break
+    separator = directive[1]
+  }
+  if (separator === from) return []
   const textStart = findTextStart(source, range, isSpaceOrTab)
   // A text on a later line stays against the keyword, since its line break
   // stays.
   if (textStart.start >= to || "\r\n".includes(source.text[textStart.start]))
     return []
   const space: TextEdit = { range: [from, from], replacement: " " }
+  // Another whitespace character right after the directives is what mermaid.js
+  // reads as the separator, which the added space becomes.
+  const character = source.text.charAt(separator)
+  if (isWhitespace(character) && !" \t\r\n".includes(character)) {
+    if (drawsBlanks)
+      return [space, { range: [separator, separator + 1], replacement: "" }]
+    let end = separator + 1
+    while (isSpaceOrTab(source.text.charAt(end))) end++
+    // The directives on both sides of it start the printed text.
+    return [
+      space,
+      ...leadingBlankEdits(
+        source,
+        findTextStart(source, [from, separator], isSpaceOrTab),
+        " ",
+      ),
+      { range: [separator, end], replacement: " " },
+      ...leadingBlankEdits(
+        source,
+        findTextStart(source, [end, to], isSpaceOrTab),
+        " ",
+      ),
+    ]
+  }
   if (!drawsBlanks) return [space, ...leadingBlankEdits(source, textStart, " ")]
   const blank = textStart.blanks.at(0)
   return blank === undefined
