@@ -39,7 +39,10 @@ import {
   editsBesides,
 } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
-import { layoutDescriptionBlockEndingInSemicolon } from "./common-layout.ts"
+import {
+  layoutDescriptionBlockEndingInSemicolon,
+  rangeBeforeCommentLine,
+} from "./common-layout.ts"
 import type { Source } from "./source.ts"
 import {
   findClosedDirectiveRangeEndingAt,
@@ -739,7 +742,15 @@ function layoutUsecaseAccessibility(
     separator.range[1],
     rangeUpToIgnoredSemicolon(
       source,
-      trimmedLiteralRange(source, statement.value),
+      trimmedLiteralRange(
+        source,
+        statement.value === null
+          ? null
+          : {
+              ...statement.value,
+              range: rangeBeforeCommentLine(source, statement.value.range),
+            },
+      ),
     ),
   )
   const rules = accessibilityRules(source, {

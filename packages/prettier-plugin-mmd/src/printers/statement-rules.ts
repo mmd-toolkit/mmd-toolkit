@@ -13,7 +13,7 @@ import {
   replaceInAtoms,
   spansLinesThatCannotJoin,
 } from "./layout.ts"
-import { takesSpaceAtLineEnd } from "./gap.ts"
+import { takesSpaceAtLineEnd, takesSpaceBetweenDirectives } from "./gap.ts"
 import type { StyleReading } from "./style-text.ts"
 import {
   findStyleColon,
@@ -2008,17 +2008,25 @@ export function collectTextEndEdits(
 }
 
 /**
- * The space before the directives in `[first, end)`, which end a printed line,
- * where they touch what precedes them and `takesSpaceAtLineEnd`.
+ * The spaces before the directives in `[first, end)`, which end a printed line:
+ * before the first where it touches what precedes it and `takesSpaceAtLineEnd`,
+ * and between those that touch each other where `takesSpaceBetweenDirectives`.
  */
 function lineEndDirectiveEdits(
   source: Source,
   first: number,
   end: number,
 ): TextEdit[] {
-  return takesSpaceAtLineEnd(source, { range: [first, end] })
-    ? [{ range: [first, first], replacement: " " }]
-    : []
+  const starts = findTriviaBetween(source, first, end)
+    .filter(
+      (item) =>
+        item.type === "Directive" &&
+        takesSpaceBetweenDirectives(source, item.range[0]),
+    )
+    .map((item) => item.range[0])
+  if (takesSpaceAtLineEnd(source, { range: [first, end] }))
+    starts.unshift(first)
+  return starts.map((start) => ({ range: [start, start], replacement: " " }))
 }
 
 /** Whether `character` is dropped at the ends of a call argument. */
