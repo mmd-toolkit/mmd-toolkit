@@ -486,11 +486,12 @@ function layoutRule(
       const spaceBefore =
         source.text.slice(previous.end, run.range[0]) !== "" ||
         (!spaceAfter && run.spaceBefore)
+      const printed = spaceBefore ? run.standingApart() : run
       atoms.splice(index, 0, {
         start: previous.end,
         end: atom.start,
         // Comment text is no value whose whitespace runs can collapse.
-        doc: group([spaceBefore ? " " : "", withLeading(run, "")]),
+        doc: group([spaceBefore ? " " : "", withLeading(printed, "")]),
       })
       index++
     }
@@ -784,13 +785,25 @@ function printCallGap(
   if (!gap.breaksLine) {
     const run = gap.leading ?? gap.trailing!
     const space = run.endsWithWhitespace ? "" : " "
-    if (placement === "leading") return [ordinary, run.doc, space]
+    // A space or a line break before the run sets it apart from what it
+    // touches in the source.
+    const apart = run.standingApart()
+    if (placement === "leading") {
+      const doc =
+        ordinary === ""
+          ? run.doc
+          : ordinary === softline
+            ? ifBreak(apart.doc, run.doc)
+            : apart.doc
+      return [ordinary, doc, space]
+    }
     // Where the call breaks, the line ends before the closing.
     if (placement === "closing")
-      return [" ", ifBreak([run.docBeforeLineBreak, ordinary], run.doc)]
-    return [" ", run.doc, placement === "constructor" ? space : ""]
+      return [" ", ifBreak([apart.docBeforeLineBreak, ordinary], apart.doc)]
+    return [" ", apart.doc, placement === "constructor" ? space : ""]
   }
-  const trivia: Doc[] = gap.trailing === null ? [] : [" ", gap.trailing.doc]
+  const trivia: Doc[] =
+    gap.trailing === null ? [] : [" ", gap.trailing.standingApart().doc]
   let previous = gap.trailing
   for (const item of gap.lines) {
     trivia.push(triviaBreak(previous, item.blankBefore), item.run.doc)
