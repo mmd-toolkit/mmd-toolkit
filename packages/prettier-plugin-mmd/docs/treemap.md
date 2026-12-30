@@ -1339,9 +1339,9 @@ the body's indentation takes precedence over ordinary line and spacing choices.
 
 [test: treemap/semicolons/protected-later-atom]
 
-When the two spaces before `%% c` in `accDescr {style:}accDescr{# d};  %% c`
-indent the next row, the body keeps that indentation. The preceding line
-`accDescr {%%{init: {}}%%first}` still takes the
+When the two spaces before `%% c` in `accDescr {`, a line break, and
+`style:}accDescr{# d};  %% c` indent the next row, the body keeps that
+indentation. The preceding line `accDescr {%%{init: {}}%%first}` still takes the
 [colon form](./compatibility.md#a-description-block-on-one-line),
 `accDescr: %%{init: {}}%% first`, with
 [one space on each side of the directive](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).

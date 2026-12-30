@@ -163,7 +163,9 @@ which is then an event statement (see [Event statements](#event-statements)).
 [fixture: statements-one-per-line/empty-description-block-then-period] [fixture:
 statements-one-per-line/empty-description-block-then-event]
 
-A directive between two statements on a line moves with the statement after it.
+A closed directive between two statements on one line stands on a line of its
+own (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
 The nonempty one-line description block before the directive takes the colon
 form under [rule 3](./printed-form.md#3-a-spelling), which selects the spelling
 used at least twice as often as any other in the examples of the pinned
@@ -196,27 +198,29 @@ statements-one-per-line/section-without-trailing-whitespace-moves-the-event]
 
 A line that holds a `;` keeps its statements together: the line rule of
 mermaid.js removes the last `;` of a line that holds `style` and, after it, a
-`:` and a `#` with no whitespace between them, and, in every version that
-counts, moving a statement to a line of its own changes the drawing or is
-rejected (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-After `accDescr { style:#x }`, `a;b : e` is the period `ab `, while `a;b : e` on
-a line of its own is the period `a;b `. In every version that counts, moving the
-statements of such a line to lines of their own changes the drawing or is
-rejected, so they stay on their line, with the whitespace between them formatted
-as anywhere else, and the `;` stays as written (see
+`:` and a `#` with no whitespace between them, and moving a statement to a line
+of its own makes the rule stop ignoring a `;`, or ignore another. A line split
+at a description block is the exception, where mermaid.js reads the new lines as
+the one line: `accDescr { style:#x } a;b : e`, where the period is `ab `, is
+printed `accDescr: style:#x` and `ab : e`. After `accDescr { style:#x; }`,
+`a;b : e` is the period `ab ` too, but on lines of their own the rule would
+remove the `;` of the description instead, and in every version that counts that
+changes the drawing or is rejected. So the statements of such a line stay on it,
+with the whitespace between them formatted as anywhere else, and the `;` stays
+as written (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 For a `;` inside a closed directive, see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture: statements-one-per-line/ignored-semicolon-line-kept]
 
-A `;` in the last line of the text of an `accDescr` block over several lines
-keeps the statement that follows its `}` on that line too: `accDescr {`, a line
-break, and `alpha;}` stay with `Phase : done` on one line.
+What follows the `}` of an `accDescr` block over several lines goes to a line of
+its own also where the last line of its text holds a `;`: `accDescr {`, a line
+break, and `alpha;} Phase : done` are printed as `accDescr: alpha;` and
+`Phase : done`.
 
 [fixture:
-statements-one-per-line/description-block-end-line-keeps-next-statement]
+statements-one-per-line/description-block-end-line-splits-next-statement]
 
 Input
 ([statements-one-per-line/header-direction-then-title-input.mmd](../tests/fixtures/timeline/statements-one-per-line/header-direction-then-title-input.mmd)):
@@ -705,6 +709,8 @@ periods-and-events/title-word-with-directive-then-comment-and-directive-lines]
 periods-and-events/section-word-with-directive-after-header-block-then-directive-line]
 [fixture:
 periods-and-events/section-word-with-directive-on-semicolon-line-then-directive-line]
+[fixture:
+periods-and-events/section-word-with-directive-after-one-line-block-then-directive-line]
 
 A period of that word can have its events on later lines. Before mermaid.js
 reads the text, it removes each comment line that has a text after its `%%`,
@@ -1932,13 +1938,17 @@ A description block on one line follows
 
 [fixture: whitespace-between-tokens/description-block-braces]
 
-Where whitespace was written between the `{` of a description block over lines
-and the text on its line, or between the text on the line of its `}` and the
-`}`, one space is printed there; where none was written, the text touches the
-brace. `accDescr {   a` and `b   }` are printed `accDescr { a` and `b }`, and
-`accDescr {a` and `b}` stay as they are.
+A description block with text over lines has its braces on lines of their own:
+`accDescr {   a` and `b   }` are printed `accDescr {`, `a`, `b`, and `}` on four
+lines (see
+[Description block indentation](./compatibility.md#description-block-indentation)).
+In a block that keeps its braces where they are written, one space is printed
+between a brace and the text on its line where whitespace was written there;
+where none was written, the text touches the brace.
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
+
+[fixture: whitespace-between-tokens/description-block-text-on-kept-brace-lines]
 
 [fixture:
 whitespace-between-tokens/description-block-text-on-brace-lines-directive]
@@ -2148,11 +2158,14 @@ space before it (`x = 1;/* c */` is printed `x = 1; /* c */`).
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact. The nonempty one-line description blocks before the
-directives take the colon form under [rule 3](./printed-form.md#3-a-spelling),
-which selects the spelling used at least twice as often as any other in the
-examples of the pinned mermaid.js: these examples use the colon three times and
-a one-line block never (see
+break its left contact. A closed directive between the header or a statement and
+the next statement on one line stands on a line of its own instead (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
+The nonempty one-line description blocks before the directives take the colon
+form under [rule 3](./printed-form.md#3-a-spelling), which selects the spelling
+used at least twice as often as any other in the examples of the pinned
+mermaid.js: these examples use the colon three times and a one-line block never
+(see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: timeline/directives/whitespace-on-both-sides-collapsed]
