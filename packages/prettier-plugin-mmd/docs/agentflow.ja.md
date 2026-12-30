@@ -2780,9 +2780,12 @@ agentflow では、行を書かれたまま読んだときか、
 U+2028 と U+2029 をそれぞれ空白 1 つに替えて読んだときに、
 行の規則が `;` を無視する場合も、
 文の中の区切りを残します（[行区切り](./sequence.ja.md#行区切り)を参照）。
+説明ブロックの `{` が行の終わりに来る所では、
+その後ろの区切りの代わりに改行を書きます。
 
 [test: agentflow: keeps U+2028 when the written line has an ignored `;`]
 [test: agentflow: keeps U+2028 when only a space would hide a `;`]
+[test: agentflow: drops U+2028 after the `{` of a block whose first line has an ignored `;`]
 
 [flowchart](./flowchart.ja.md#セミコロン) と同じく、
 行に残る `flow` と `global` の `end` の前には、

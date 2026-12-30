@@ -56,10 +56,10 @@ was indented with.
 
 [fixture: indentation/written-indentation-dropped]
 
-An exception is an `accTitle` or `accDescr` statement that holds a direction,
-which keeps the first column, since the lexer reads it as a title or a
-description at the first column and as a direction line after an indentation
-(see [Accessibility statements](#accessibility-statements)).
+An exception is an `accTitle` or `accDescr` statement whose first printed line
+holds a direction, which keeps the first column, since the lexer reads it as a
+title or a description at the first column and as a direction line after an
+indentation (see [Accessibility statements](#accessibility-statements)).
 
 Input
 ([indentation/nested-subgraphs-input.mmd](../tests/fixtures/er/indentation/nested-subgraphs-input.mmd)):
@@ -3038,11 +3038,12 @@ accessibility-statements/indented-block-when-directive-takes-the-space-before-va
 [fixture:
 accessibility-statements/first-column-description-directive-over-lines-before-direction]
 [fixture: accessibility-statements/indented-when-no-direction-follows] [fixture:
-accessibility-statements/direction-text-on-later-line-indented] [corpus fixture:
-er/lex-acc-title-direction] [corpus fixture: er/lex-acc-descr-block-direction]
-[corpus fixture: er/lex-direction-lower-case] [corpus fixture:
-er/lex-direction-value-glued] [corpus fixture: er/lex-direction-value-tab]
-[corpus fixture: er/lex-direction-value-next-line]
+accessibility-statements/direction-text-on-later-line-indented] [fixture:
+accessibility-statements/block-text-moved-off-the-line-indented] [corpus
+fixture: er/lex-acc-title-direction] [corpus fixture:
+er/lex-acc-descr-block-direction] [corpus fixture: er/lex-direction-lower-case]
+[corpus fixture: er/lex-direction-value-glued] [corpus fixture:
+er/lex-direction-value-tab] [corpus fixture: er/lex-direction-value-next-line]
 
 An `accTitle:` or `accDescr:` statement that stands after another statement on
 its line takes a line of its own, as every statement does, and where its text

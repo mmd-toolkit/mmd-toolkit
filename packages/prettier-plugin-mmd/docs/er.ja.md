@@ -56,7 +56,8 @@ subgraph の中でも同じです。
 
 [fixture: indentation/written-indentation-dropped]
 
-例外の 1 つは、direction を含む `accTitle` と `accDescr` の文で、
+例外の 1 つは、
+最初に印字される行に direction を含む `accTitle` と `accDescr` の文で、
 1 桁目を保ちます。
 字句解析器は、1 桁目ではそれをタイトルか説明として読み、
 字下げの後では direction
@@ -2997,6 +2998,8 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [fixture: accessibility-statements/first-column-description-directive-over-lines-before-direction]
 [fixture: accessibility-statements/indented-when-no-direction-follows]
 [fixture: accessibility-statements/direction-text-on-later-line-indented]
+[fixture:
+accessibility-statements/block-text-moved-off-the-line-indented]
 [corpus fixture: er/lex-acc-title-direction]
 [corpus fixture: er/lex-acc-descr-block-direction]
 [corpus fixture: er/lex-direction-lower-case]

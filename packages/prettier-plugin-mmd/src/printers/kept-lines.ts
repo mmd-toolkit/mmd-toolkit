@@ -3897,7 +3897,7 @@ const lineBreakCandidatesBySource = new WeakMap<
  * `option`). The closings of an ER diagram and of a C4 diagram stay on a kept
  * line (see `BlockRules.keptClosingJoin`).
  */
-function findLineBreakCandidates(
+export function findLineBreakCandidates(
   source: Source,
 ): ReadonlyMap<number, readonly Token[]> {
   const cached = lineBreakCandidatesBySource.get(source)
@@ -7326,6 +7326,27 @@ export interface SeparatorLineRules {
   readonly statements?: DiagramStatements
   readonly holdsStatements?: (node: Node) => boolean
   readonly keptClosingJoin?: string
+}
+
+/**
+ * Whether the block printer puts the closing at `closingStart` on a line of
+ * its own, with the kept lines of the diagram (see `splitsClosing`). Layout
+ * asks before the block is printed.
+ */
+export function printsClosingOnOwnLine(
+  source: Source,
+  closingStart: number,
+): boolean {
+  const { kept, keptClosingJoin } = separatorLineRulesOf(source)
+  return (
+    kept !== undefined &&
+    splitsClosing(
+      source,
+      completeKeptLines(source, kept),
+      closingStart,
+      keptClosingJoin,
+    )
+  )
 }
 
 /**
