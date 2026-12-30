@@ -6936,8 +6936,8 @@ swimlane 図と agentflow では対象にするどの版でも、
 flowchart では対象にする版の一部で、
 違って描かれます（詳しくは [対象にする版で描いた記録](#対象にする版で描いた記録)
 を参照）。
-そのため、`linkStyle` のスタイルのうち、`stroke:` と、
-空白かタブ 1 つ以上で終わるものは、その空白も含めて書かれたままにします。
+そのため、文字列とコメントの外で、`linkStyle` のスタイルのうち、`stroke:` と、
+空白かタブ 1 つ以上で終わるものは、そこに空白を 1 つ残します。
 通常ならスタイル文の末尾の空白を落とす文末でも、同じです。
 （[スタイルの行末の空白](./flowchart.ja.md#スタイルの行末の空白)）。
 その後の `stroke:` で始まるスタイルは、上の規則に従います。
@@ -6948,17 +6948,17 @@ flowchart では対象にする版の一部で、
 `classDef c stroke:, stroke: #f00` の画素は同じでした（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
-[fixture: flowchart/whitespace-between-tokens/link-style-blank-stroke-value-kept]
+[fixture: flowchart/whitespace-between-tokens/link-style-blank-stroke-value-one-space]
 [fixture: flowchart/style-trailing-whitespace/link-style-blank-stroke-value-at-end-kept]
-[fixture: agentflow/single-space-gaps/link-style-blank-stroke-value-kept]
-[fixture: flowchart/whitespace-between-tokens/link-style-blank-stroke-value-escaped-colon-kept]
-[fixture: flowchart/whitespace-between-tokens/link-style-blank-stroke-value-after-colon-kept]
-[fixture: flowchart/whitespace-between-tokens/swimlane-link-style-blank-stroke-value-escaped-colon-kept]
-[fixture: flowchart/whitespace-between-tokens/swimlane-link-style-blank-stroke-value-after-colon-kept]
+[fixture: agentflow/single-space-gaps/link-style-blank-stroke-value-one-space]
+[fixture: flowchart/whitespace-between-tokens/link-style-blank-stroke-value-escaped-colon-one-space]
+[fixture: flowchart/whitespace-between-tokens/link-style-blank-stroke-value-after-colon-one-space]
+[fixture: flowchart/whitespace-between-tokens/swimlane-link-style-blank-stroke-value-escaped-colon-one-space]
+[fixture: flowchart/whitespace-between-tokens/swimlane-link-style-blank-stroke-value-after-colon-one-space]
 [fixture: flowchart/style-trailing-whitespace/link-style-blank-stroke-value-escaped-colon-at-end-kept]
 [fixture: flowchart/style-trailing-whitespace/link-style-blank-stroke-value-after-colon-at-end-kept]
-[fixture: agentflow/single-space-gaps/link-style-blank-stroke-value-escaped-colon-kept]
-[fixture: agentflow/single-space-gaps/link-style-blank-stroke-value-after-colon-kept]
+[fixture: agentflow/single-space-gaps/link-style-blank-stroke-value-escaped-colon-one-space]
+[fixture: agentflow/single-space-gaps/link-style-blank-stroke-value-after-colon-one-space]
 
 flowchart、swimlane、agentflow、treemap の図の `classDef` と、
 usecase 図の `classDef` と `style` では、

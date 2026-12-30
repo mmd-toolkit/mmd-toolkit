@@ -6863,9 +6863,10 @@ flowchart, draw `linkStyle 0 x\:stroke: ,stroke:#f00` and
 `linkStyle 0 x: stroke: ,stroke:#f00` differently from the forms without the
 whitespace after their `stroke:` (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-So a style of a `linkStyle` that ends with `stroke:` and at least one space or
-tab stays as written, with its whitespace, also at the end of the statement,
-where the whitespace at the end of a style statement is dropped otherwise (see
+So outside a string and a comment, a style of a `linkStyle` that ends with
+`stroke:` and at least one space or tab keeps one space there, also at the end
+of the statement, where the whitespace at the end of a style statement is
+dropped otherwise (see
 [Style trailing whitespace](./flowchart.md#style-trailing-whitespace)). A style
 after it that starts with `stroke:` follows the rule above for such a style:
 `linkStyle 0 stroke: ,stroke:#f00` is printed
@@ -6875,26 +6876,26 @@ after it that starts with `stroke:` follows the rule above for such a style:
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 [fixture:
-flowchart/whitespace-between-tokens/link-style-blank-stroke-value-kept]
+flowchart/whitespace-between-tokens/link-style-blank-stroke-value-one-space]
 [fixture:
 flowchart/style-trailing-whitespace/link-style-blank-stroke-value-at-end-kept]
-[fixture: agentflow/single-space-gaps/link-style-blank-stroke-value-kept]
+[fixture: agentflow/single-space-gaps/link-style-blank-stroke-value-one-space]
 [fixture:
-flowchart/whitespace-between-tokens/link-style-blank-stroke-value-escaped-colon-kept]
+flowchart/whitespace-between-tokens/link-style-blank-stroke-value-escaped-colon-one-space]
 [fixture:
-flowchart/whitespace-between-tokens/link-style-blank-stroke-value-after-colon-kept]
+flowchart/whitespace-between-tokens/link-style-blank-stroke-value-after-colon-one-space]
 [fixture:
-flowchart/whitespace-between-tokens/swimlane-link-style-blank-stroke-value-escaped-colon-kept]
+flowchart/whitespace-between-tokens/swimlane-link-style-blank-stroke-value-escaped-colon-one-space]
 [fixture:
-flowchart/whitespace-between-tokens/swimlane-link-style-blank-stroke-value-after-colon-kept]
+flowchart/whitespace-between-tokens/swimlane-link-style-blank-stroke-value-after-colon-one-space]
 [fixture:
 flowchart/style-trailing-whitespace/link-style-blank-stroke-value-escaped-colon-at-end-kept]
 [fixture:
 flowchart/style-trailing-whitespace/link-style-blank-stroke-value-after-colon-at-end-kept]
 [fixture:
-agentflow/single-space-gaps/link-style-blank-stroke-value-escaped-colon-kept]
+agentflow/single-space-gaps/link-style-blank-stroke-value-escaped-colon-one-space]
 [fixture:
-agentflow/single-space-gaps/link-style-blank-stroke-value-after-colon-kept]
+agentflow/single-space-gaps/link-style-blank-stroke-value-after-colon-one-space]
 
 A backslash escapes a `,` in the `classDef` of flowchart, swimlane, agentflow,
 and treemap diagrams, and in the `classDef` and the `style` of a usecase

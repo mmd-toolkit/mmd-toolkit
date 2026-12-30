@@ -3426,8 +3426,12 @@ and
 [fixture: whitespace-between-tokens/style-backslash-space-kept]
 
 A style of a `linkStyle` that ends with `stroke:` and at least one space or tab
-stays as written, since mermaid.js draws no colour of the arrowheads from it and
-does not try a later `stroke:`: `linkStyle 0 stroke: ,   stroke:#f00` is printed
+keeps one space there, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts after a colon
+between a name and a value: mermaid.js draws no colour of the arrowheads from a
+value of whitespace only, of any length, and does not try a later `stroke:`,
+where without the space it reads what follows as the value. So
+`linkStyle 0 stroke: ,   stroke:#f00` is printed
 `linkStyle 0 stroke: , stroke: #f00`. What stands before the `stroke:` in the
 style does not matter, since mermaid.js looks for the first `stroke:` in the
 text of the styles of the link: `linkStyle 0 x\:stroke: ,   stroke:#f00` is
@@ -3435,15 +3439,25 @@ printed `linkStyle 0 x\:stroke: , stroke: #f00`, and
 `linkStyle 0 x: stroke: ,   stroke:#f00` is printed
 `linkStyle 0 x: stroke: , stroke: #f00`.
 
-[fixture: whitespace-between-tokens/link-style-blank-stroke-value-kept]
+[fixture: whitespace-between-tokens/link-style-blank-stroke-value-one-space]
 [fixture:
-whitespace-between-tokens/link-style-blank-stroke-value-escaped-colon-kept]
+whitespace-between-tokens/link-style-blank-stroke-value-escaped-colon-one-space]
 [fixture:
-whitespace-between-tokens/link-style-blank-stroke-value-after-colon-kept]
+whitespace-between-tokens/link-style-blank-stroke-value-after-colon-one-space]
 [fixture:
-whitespace-between-tokens/swimlane-link-style-blank-stroke-value-escaped-colon-kept]
+whitespace-between-tokens/swimlane-link-style-blank-stroke-value-escaped-colon-one-space]
 [fixture:
-whitespace-between-tokens/swimlane-link-style-blank-stroke-value-after-colon-kept]
+whitespace-between-tokens/swimlane-link-style-blank-stroke-value-after-colon-one-space]
+
+In a string or a comment of a style these spaces and tabs are characters of it
+and stay as written: `linkStyle 0 content:'stroke:   ,x'` is unchanged.
+
+[fixture:
+whitespace-between-tokens/link-style-blank-stroke-value-in-string-kept]
+[fixture:
+whitespace-between-tokens/link-style-blank-stroke-value-in-unclosed-string-at-end-kept]
+[fixture:
+whitespace-between-tokens/link-style-blank-stroke-value-in-unclosed-comment-at-end-kept]
 
 A style of a `linkStyle` that ends with a backslash keeps whether whitespace
 stands after it, a run of whitespace becoming its first character, since
@@ -8037,13 +8051,20 @@ written form.
 
 [test: keeps a no-break space before a comment at the end of a flowchart style]
 
-The whitespace of a `linkStyle` after a `stroke:` is kept as well (see
+One space stays after a `stroke:` that ends a `linkStyle` as well (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)):
 `linkStyle default stroke: ` followed by `linkStyle 0 stroke:#f00` keeps the
-space, and so do `linkStyle default x\:stroke: ` and
-`linkStyle default x: stroke: ` in its place.
+space, a longer run of spaces and tabs there becomes it, and so it is with
+`linkStyle default x\:stroke: ` and `linkStyle default x: stroke: ` in its
+place.
 
 [fixture: style-trailing-whitespace/link-style-blank-stroke-value-at-end-kept]
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-value-run-at-end-one-space]
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-value-run-before-semicolon-one-space]
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-value-run-before-directive-one-space]
 [fixture:
 style-trailing-whitespace/link-style-blank-stroke-value-escaped-colon-at-end-kept]
 [fixture:
