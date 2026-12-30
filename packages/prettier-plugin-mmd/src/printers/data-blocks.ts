@@ -699,6 +699,15 @@ function holdsOnlyDirectives(
   return true
 }
 
+/**
+ * Whether the line, from its margin on, is a comment of mermaid.js: `%%` and
+ * more text, and no directive, which mermaid.js removes first.
+ */
+function isCommentLine(row: string, margin: number): boolean {
+  const text = row.slice(margin)
+  return text.startsWith("%%") && text.length > 2 && !text.includes("%%{")
+}
+
 /** Whether a text starts with a YAML document marker or directive mark. */
 function startsWithYamlMark(text: string): boolean {
   return (
@@ -1195,6 +1204,8 @@ interface DataBlockMove {
   readonly closesAlone: boolean
   /** Whether the `}` follows text as written and goes to a line of its own. */
   readonly leavesRow: boolean
+  /** The comment lines that stand with a line of text. */
+  readonly movedComments: ReadonlySet<number>
 }
 
 /**
@@ -1307,9 +1318,17 @@ function planDataBlockMove(
     margins.push(margin)
   }
 
-  /** Whether the line holds text and not spaces only. */
+  /**
+   * Whether the line is a comment line that the block printer places: not in a
+   * block with a literal or folded scalar, whose text can hold such a line.
+   */
+  function isMovedComment(index: number): boolean {
+    return scalars.length === 0 && isCommentLine(body[index], margins[index])
+  }
+
+  /** Whether the line holds text and not spaces only, and no such comment. */
   function holdsText(index: number): boolean {
-    return body[index].length > margins[index]
+    return body[index].length > margins[index] && !isMovedComment(index)
   }
 
   const textLines = body.flatMap((_, index) =>
@@ -1343,6 +1362,9 @@ function planDataBlockMove(
     spaced,
     closesAlone,
     leavesRow,
+    movedComments: new Set(
+      body.flatMap((_, index) => (isMovedComment(index) ? [index] : [])),
+    ),
   }
 }
 
@@ -1368,7 +1390,18 @@ function moveDataBlock(
   // indentation of a literal block scalar; one that the shift leaves without
   // width becomes empty, as does an empty line. Where `spaced` holds the lines,
   // there is no such scalar, and a line without text is empty.
+
+  /** The margin of the line of text that a comment line stands with. */
+  function commentMargin(index: number): number {
+    const next = textLines.find((line) => line > index)
+    return margins[next ?? textLines[textLines.length - 1]]
+  }
+
   const moved = body.map((row, index) => {
+    if (plan.movedComments.has(index))
+      return (
+        " ".repeat(commentMargin(index) + shift) + row.slice(margins[index])
+      )
     if (holdsText.has(index))
       return (
         " ".repeat(margins[index] + shift) +

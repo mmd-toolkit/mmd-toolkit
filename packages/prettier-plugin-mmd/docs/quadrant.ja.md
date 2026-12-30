@@ -1013,6 +1013,16 @@ mermaid.js が複数行にわたって読む文は、
 [fixture: multi-line-statements/name-then-colon-on-the-next-line-joined]
 [fixture: multi-line-statements/point-with-styles-over-lines-joined]
 
+`:`、`[`、`,` の後ろの行末の空白とタブは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) のとおり取り除きます。
+名前の後ろの空白は残します。
+改行が名前に接すると、mermaid.js が拒否するからです。
+これらの記号で終わる名前の後ろの空白も残します。
+
+[fixture: multi-line-statements/comment-line-inside-kept]
+[fixture: multi-line-statements/semicolon-joining-changes-kept]
+[fixture: multi-line-statements/comma-name-before-a-comment-kept]
+
 点とアクセシビリティの行の文では、注釈類の改行を保ち、
 後続の構造部分と独立した注釈類行を文より 1 段深くそろえます。
 ただし、行の終わりの指令の後の改行はつなぎます。

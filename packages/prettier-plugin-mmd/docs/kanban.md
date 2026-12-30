@@ -963,9 +963,13 @@ comment line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. In `kanban`, `%% c1`, ` S`,
 `       %% c2`, `   A`, `%% c3`, the comments stand with 2, 4, and 4 characters
 of indentation, those of `S` and `A`. A comment line inside a multi-line label
-or data block is removed by mermaid.js and stays on its authored line, with
-eligible data-block margins following [Data blocks](#data-blocks). The first
-column reads better than the written indentation, for the reasons that
+or data block is removed by mermaid.js and stays on its authored line. In a data
+block that is moved (see [Data blocks](#data-blocks)) and holds no literal or
+folded scalar, whose text can hold such a line, it stands with the line of text
+after it, or with the last one, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a comment line
+with the lines around it. The first column reads better than the written
+indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 

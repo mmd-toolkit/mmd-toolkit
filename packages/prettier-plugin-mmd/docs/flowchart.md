@@ -5865,14 +5865,18 @@ data blocks: flowchart U+2029] [test: data blocks: flowchart U+2028 inside a
 value on one line] [test: data blocks: flowchart U+2029 inside a value on one
 line] [test: data blocks: swimlane U+2028 and U+2029 inside a value on one line]
 
-An indented comment line inside an eligible block moves with the other body
-lines, keeping its authored line and text. The whitespace at the start of the
-text of a comment and the runs of whitespace inside it stay as written:
+A comment line inside an eligible block with no literal or folded scalar stays
+on its authored line, with its text, and stands with the line of text after it,
+or with the last one, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a comment line
+with the lines around it. The whitespace at the start of the text of a comment
+and the runs of whitespace inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
 written, as Prettier prints `//    spaced   text` as written.
 
 [fixture: flowchart/data-blocks/comment-text-as-written] [fixture:
-data-blocks/indented-comment-line]
+data-blocks/indented-comment-line] [fixture:
+agentflow/data-blocks/comment-line-in-a-block-scalar-kept]
 
 Input
 ([data-blocks/deep-nested-yaml-input.mmd](../tests/fixtures/flowchart/data-blocks/deep-nested-yaml-input.mmd)):

@@ -6026,8 +6026,11 @@ swimlane のノードのデータブロックの値の中の U+2028 と U+2029 �
 [test: data blocks: flowchart U+2029 inside a value on one line]
 [test: data blocks: swimlane U+2028 and U+2029 inside a value on one line]
 
-移動できるブロック内の字下げしたコメント行は、ほかの本文行と一緒に動かし、
-書かれた行とテキストを保ちます。
+リテラルや折り畳みのスカラーがない対象のブロックでは、コメント行は、
+書かれた行にテキストのまま残し、その後の最初のテキストの行、
+なければ最後のテキストの行に揃えます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) は、
+コメント行を周りの行に揃えるからです。
 コメントの本文の先頭の空白と中の空白の連なりは、書かれたまま保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 それらを書かれたまま保つからです。
@@ -6035,6 +6038,7 @@ Prettier は `//    spaced   text` を書かれたまま印字します。
 
 [fixture: flowchart/data-blocks/comment-text-as-written]
 [fixture: data-blocks/indented-comment-line]
+[fixture: agentflow/data-blocks/comment-line-in-a-block-scalar-kept]
 
 入力
 ([data-blocks/deep-nested-yaml-input.mmd](../tests/fixtures/flowchart/data-blocks/deep-nested-yaml-input.mmd)):
