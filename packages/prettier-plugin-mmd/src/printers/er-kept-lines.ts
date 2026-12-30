@@ -54,6 +54,7 @@ import {
   findFirstIndex,
   findStructuralTokenEndingBefore,
   findTokenEndingBefore,
+  findStructuralToken,
   findTokensBetween,
   findTokenStartingAt,
   findTriviaAt,
@@ -64,7 +65,11 @@ import {
   skipRemoved,
   textRead,
 } from "./source.ts"
-import { expectToken, toAsciiLowerCase } from "./layout.ts"
+import {
+  expectToken,
+  putsBracesOnOwnLines,
+  toAsciiLowerCase,
+} from "./layout.ts"
 
 /** The lines that hold a `;`, of each source, found once per source. */
 const semicolonLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
@@ -670,6 +675,9 @@ function erKeptLinesWith(
   source: Source,
   percentLines: Iterable<number>,
 ): KeptLines {
+  const accessibilityStarts = new Set(
+    findAccessibilityStarts(diagramOf(source).body),
+  )
   const lines: KeptLines = {
     joined: new Set([...findErJoinedLines(source), ...percentLines]),
     verbatim: findErVerbatimLines(source),
@@ -678,7 +686,12 @@ function erKeptLinesWith(
         source,
         diagramOf(source).body,
         sharesLinesWithSemicolonOrPercents,
-      ),
+      ).filter((lineStart) => {
+        // A line that starts with another statement is indented as any line:
+        // an `accTitle` after it is not at the start of the line either way.
+        const first = findStructuralToken(source, lineStart)
+        return first !== undefined && accessibilityStarts.has(first.range[0])
+      }),
     ),
   }
   return {
@@ -1405,6 +1418,7 @@ function findAccessibilityLines(
       )
     } else if (
       isAccessibilityStatement(statement) &&
+      !startsWithBraceAlone(source, statement) &&
       holdsDirection(source, directionStatementOf(source, statement)) &&
       // A statement that the printer brings to its `:` at the first column
       // of a line of its own needs no line kept as written.
@@ -1415,6 +1429,16 @@ function findAccessibilityLines(
     }
   }
   return lines
+}
+
+/** Where the statements of `accTitle` and `accDescr` start, in subgraphs too. */
+function findAccessibilityStarts(statements: readonly ErStatement[]): number[] {
+  return statements.flatMap((statement) => {
+    if (statement.type === "ErSubgraphStatement") {
+      return findAccessibilityStarts(statement.body)
+    }
+    return isAccessibilityStatement(statement) ? [statement.range[0]] : []
+  })
 }
 
 /** The statements of `accTitle` and `accDescr`, the ones that can hold a direction. */
@@ -1429,6 +1453,22 @@ function isAccessibilityStatement(statement: ErStatement): statement is Extract<
     statement.type === "ErAccTitleStatement" ||
     statement.type === "ErAccDescrStatement" ||
     statement.type === "ErAccDescrBlockStatement"
+  )
+}
+
+/**
+ * Whether the statement is a block whose braces go on lines of their own: its
+ * first printed line is `accDescr {` alone, which holds no direction, and the
+ * lines after it are text of the block.
+ */
+function startsWithBraceAlone(source: Source, statement: ErStatement): boolean {
+  // An ER block that the parser accepts is closed.
+  return (
+    statement.type === "ErAccDescrBlockStatement" &&
+    // An ER `end` after the `}` of a description block stays on a line that
+    // holds a `;` (`keptClosingJoin`). The kept lines are being found here, so
+    // they are not asked for.
+    putsBracesOnOwnLines(source, { ...statement, closed: true }, () => false)
   )
 }
 
@@ -1473,6 +1513,7 @@ export function isDirectionBroughtToTheColon(
 ): boolean {
   return (
     isAccessibilityStatement(statement) &&
+    !startsWithBraceAlone(source, statement) &&
     holdsDirectionOnlyWhenJoined(
       source,
       directionStatementOf(source, statement),
