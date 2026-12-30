@@ -254,8 +254,8 @@ in the written line. It ignores the last `;` of a line that holds `style` and
 so `"style:#x;": 1 "b;": 2` stays one line: on two lines, the `;` of
 `"style:#x;"` would be ignored. Where a line that holds a `;` that stays cannot
 be split in this way and has a row and another statement, the body stays as
-written. So it does, as before, where a directive stands between two rows of the
-line, and where the line holds a U+2028 or a U+2029 after a `;` that mermaid.js
+written. The same holds where a directive stands between two rows of the line,
+and where the line holds a U+2028 or a U+2029 after a `;` that mermaid.js
 ignores, apart from description blocks already converted to the colon form (see
 [Semicolons](#semicolons)).
 
@@ -2036,9 +2036,10 @@ removes as a comment line without the spaces and tabs at its end, touches no
 header and no row, so one space stands before it, as in `%%{x}%% %% c`:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment after
 something on its line one space before it, and mermaid.js removes the directive,
-the space, and the comment together. Where `{`, or nothing but spaces and tabs,
-follows the `%%`, directives left out, mermaid.js does not remove the line and
-rejects it after a space, so it stays touching.
+the space, and the comment together. Read without its directives, a `%%` that a
+`{` follows, or that nothing follows once the spaces and tabs at the end of the
+line are left out, is no comment line for mermaid.js, which rejects it after a
+space, so it is printed touching.
 
 [fixture: treemap/comments/after-a-directive-on-its-line] [fixture:
 treemap/comments/bare-mark-after-a-directive-kept] [fixture:
