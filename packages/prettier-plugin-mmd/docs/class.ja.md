@@ -2697,7 +2697,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
@@ -2744,7 +2746,7 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [test: accessibility blocks: class ignored-semicolon-after-another-on-the-brace-line-kept]
 [test: accessibility blocks: class ignored-semicolon-after-another-with-the-brace-on-its-own-line]
 [test: accessibility blocks: class U+2029-after-an-ignored-semicolon-before-the-brace]
-[test: accessibility blocks: class directive-after-an-ignored-semicolon-with-no-text-on-the-brace-line-kept]
+[test: accessibility blocks: class directive-after-an-ignored-semicolon-with-no-text-on-the-brace-line-converted]
 [test: accessibility blocks: class directive-after-an-ignored-semicolon-with-text-on-the-brace-line]
 [test: accessibility blocks: class line joined by a comment line keeps its spaces]
 [test: accessibility blocks: class line joined by a comment line before the brace]
@@ -2819,8 +2821,11 @@ mermaid.js は値の文字として読むか、拒否します。
 行の唯一の `;` の後ろにディレクティブが続く場合は、
 その `;` を消してディレクティブを残します。
 mermaid.js は、その `;` のない行を読むからです。
-`;` に接するディレクティブは、スタイルに接したままにします。
-`fill:#f00;%%{x}%%` は `fill: #f00%%{x}%%` と印字します。
+`;` に接するディレクティブは、スタイルの後で行を終えることになり、
+前に空白 1 つを置きます（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
+`fill:#f00;%%{x}%%` は `fill: #f00 %%{x}%%` と印字します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]

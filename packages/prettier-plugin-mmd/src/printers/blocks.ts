@@ -67,6 +67,7 @@ import {
 import type { JoiningRegion, Source } from "./source.ts"
 import {
   findClosedDirectiveRangeStartingAt,
+  findDirectiveRangeStartingAt,
   findCoveringRange,
   findDirectiveEndingAt,
   findFirstIndex,
@@ -148,6 +149,11 @@ export interface BlockRules<Statement extends Positioned> {
   readonly omittedRanges?: readonly Range[]
   /** Attach a unit with its complete source gap instead of choosing a new line. */
   readonly writtenGapBefore?: (statement: Statement) => boolean
+  /**
+   * Attach a unit to the previous line with the gap that joined statements
+   * have, instead of choosing a new line.
+   */
+  readonly joinsPreviousLine?: (statement: Statement) => boolean
   /**
    * The unit stays on the line of the previous one in a kept line, and its gap
    * is the whitespace of a text that a version of mermaid.js draws as it is:
@@ -1226,7 +1232,7 @@ export function printBlock<Statement extends Positioned>(
       includesLineSeparator(source.text.slice(end, run.range[0]))
     )
       return run
-    const directive = findClosedDirectiveRangeStartingAt(source, run.range[0])
+    const directive = findDirectiveRangeStartingAt(source, run.range[0])
     if (
       directive === undefined ||
       !takesSpaceAtLineEnd(source, { range: directive }, after)
@@ -1858,6 +1864,9 @@ export function printBlock<Statement extends Positioned>(
       position = skipSpacesAndTabs(source, position + 1)
     const directive = findClosedDirectiveRangeStartingAt(source, position)
     let rest = directive?.[1] ?? position
+    // With no `;` before or after the directives, they are items at the end of
+    // the line, which print the space themselves.
+    let besideSemicolon = source.text[position - 1] === ";"
     for (;;) {
       rest = skipBlanks(
         source,
@@ -1873,6 +1882,7 @@ export function printBlock<Statement extends Positioned>(
           !keepsLineSemicolons(source, rest, kept.splitClosings))
       ) {
         rest++
+        besideSemicolon = true
         continue
       }
       const following = findClosedDirectiveRangeStartingAt(source, rest)
@@ -1883,6 +1893,7 @@ export function printBlock<Statement extends Positioned>(
       rules.lineEndStatementOf === undefined ||
       directive === undefined ||
       rest < to ||
+      !(besideSemicolon || source.text[rest] === ";") ||
       source.ignoredSemicolons.has(position - 1) ||
       !takesSpaceAtLineEnd(
         source,
@@ -2330,7 +2341,8 @@ export function printBlock<Statement extends Positioned>(
     const statement = statements[index]
     const end = rules.printedEnd(statement)
     const startsStretch = startsStretchAt(statement)
-    if (rules.writtenGapBefore?.(statement) === true) {
+    const keepsGap = rules.writtenGapBefore?.(statement) === true
+    if (keepsGap || rules.joinsPreviousLine?.(statement) === true) {
       // The gap is part of the unit's lexical boundary, including whitespace
       // across removed trivia. Preserve it before ordinary line selection
       // (docs/eventmodeling.md, Common boundaries).
@@ -2353,7 +2365,17 @@ export function printBlock<Statement extends Positioned>(
         ...(previous ?? { blankBefore: false }),
         doc: [
           previous?.doc ?? "",
-          printAsWritten(source, offset, printedStartOf(statement)),
+          keepsGap
+            ? printAsWritten(source, offset, printedStartOf(statement))
+            : printInlineGap(
+                source,
+                offset,
+                printedStartOf(statement),
+                { atLineStart: false, atLineEnd: false },
+                keptInlineGapEnd,
+                rules.inlineGapBefore?.(statement),
+                rules.omittedRanges,
+              ),
           printed?.doc ?? docs[index],
         ],
         endsWithWhitespace:
