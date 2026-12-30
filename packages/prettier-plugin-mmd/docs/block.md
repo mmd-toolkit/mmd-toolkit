@@ -1150,8 +1150,8 @@ styles/class-definition-comma-spaced] [fixture:
 styles/class-definition-comma-beside-directive] [fixture:
 styles/style-statement-commas-spaced] [fixture: styles/styles-with-a-directive]
 [test: U+2029 before the comma of a block classDef statement] [test: block:
-a-directive-between-two-styles-keeps-the-whitespace-and-lowers-the-colors]
-[test: block: a-directive-inside-a-style-lowers-the-colors] [test: block:
+a-directive-between-two-styles-lowers-the-colors] [test: block:
+a-directive-inside-a-style-lowers-the-colors] [test: block:
 a-color-that-a-directive-and-a-character-follow-stays] [test: block:
 a-style-that-is-all-whitespace-keeps-the-whitespace-and-lowers-the-colors]
 [test: block:
