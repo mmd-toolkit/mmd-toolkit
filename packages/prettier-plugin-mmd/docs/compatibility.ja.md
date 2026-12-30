@@ -20120,7 +20120,8 @@ xychart のタイトルで、
 次の `;` の後ろに `%%` コメントがあるとき、
 `title "style:#x"; %%{x}%%; line [1]` のように次の `;` が行の規則の無視する `;`
 であるとき、ブロックで次の `;` の後ろに何もないときは、最初の `;` を残します。
-state 図と timeline でも残し、次の行に印字します。
+state 図、timeline、treeView でも残します。
+その `;` を名前か名前の一部として読むからです。
 
 [fixture:
 xychart/statements-one-per-line/title-ignored-semicolon-before-directive-and-statement-dropped]
@@ -20146,6 +20147,10 @@ xychart/statements-one-per-line/title-ignored-semicolon-before-directive-and-dir
 sequence/comments/block-ignored-semicolon-before-directive-and-hash-comment-dropped]
 [test: xychart leaves out the semicolon that a no-break space parts from its title, before a directive and a semicolon]
 [test: xychart leaves out the semicolon before a directive that no-break spaces surround]
+[fixture:
+state/multi-line-values/accdescr-block-before-name-of-a-semicolon-and-directive-kept]
+[fixture:
+treeview/description-blocks/block-before-name-with-semicolon-and-directive-kept]
 
 [fixture: radar/semicolons/title-classdef-ignored-semicolon-dropped]
 [fixture: radar/semicolons/title-semicolon-after-spaced-style-kept]

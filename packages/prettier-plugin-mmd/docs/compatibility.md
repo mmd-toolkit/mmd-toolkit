@@ -19993,7 +19993,8 @@ only closed directives and further `;` follow the further `;` of an xychart
 title. The first `;` stays where a `%%` comment follows the further `;`, where
 the further `;` is the one that the line rule ignores, as in
 `title "style:#x"; %%{x}%%; line [1]`, where nothing follows the further `;` of
-a block, and in a state diagram and a timeline, which print it on the next line.
+a block. It stays too in a state, a timeline, and a treeView diagram, which read
+it as a name or as a part of one.
 
 [fixture:
 xychart/statements-one-per-line/title-ignored-semicolon-before-directive-and-statement-dropped]
@@ -20019,7 +20020,10 @@ xychart/statements-one-per-line/title-ignored-semicolon-before-directive-and-dir
 sequence/comments/block-ignored-semicolon-before-directive-and-hash-comment-dropped]
 [test: xychart leaves out the semicolon that a no-break space parts from its
 title, before a directive and a semicolon] [test: xychart leaves out the
-semicolon before a directive that no-break spaces surround]
+semicolon before a directive that no-break spaces surround] [fixture:
+state/multi-line-values/accdescr-block-before-name-of-a-semicolon-and-directive-kept]
+[fixture:
+treeview/description-blocks/block-before-name-with-semicolon-and-directive-kept]
 
 [fixture: radar/semicolons/title-classdef-ignored-semicolon-dropped] [fixture:
 radar/semicolons/title-semicolon-after-spaced-style-kept] [fixture:

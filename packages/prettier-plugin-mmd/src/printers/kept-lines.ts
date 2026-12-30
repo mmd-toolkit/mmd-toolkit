@@ -2232,10 +2232,9 @@ export function findTextLineSemicolons(source: Source): ReadonlySet<number> {
       // rule, may follow the `;` on its line.
       let offset = findLast(source, end)
       // A `;` ends the block, and the title of an xychart, which the printed
-      // line can end after. A timeline keeps the line of its block whole.
+      // line can end after.
       if (
-        (node.type.endsWith("AccDescrBlockStatement") &&
-          node.type !== "TimelineAccDescrBlockStatement") ||
+        node.type.endsWith("AccDescrBlockStatement") ||
         node.type === "XychartTitleStatement"
       )
         offset =
@@ -2291,11 +2290,13 @@ export function isLeftOutSemicolon(
 }
 
 /**
- * The `;` right after `node` that ends the printed line although a further `;`
- * follows it, with only closed directives, and what `isLeftOut` says is not
- * printed, between them. The line is printed so where the further `;` separates
- * statements, so that what follows it goes to a line of its own, and, for an
- * xychart title, where nothing follows the further `;`.
+ * The `;` right after `node` that separates it from what follows and ends the
+ * printed line although a further `;` follows it, with only closed directives,
+ * and what `isLeftOut` says is not printed, between them. The line is printed
+ * so where the further `;` separates statements, so that what follows it goes
+ * to a line of its own, and, for an xychart title, where nothing follows the
+ * further `;`. In a state, a timeline, and a treeView diagram the first `;` is
+ * a name or a part of one, which no line leaves out.
  */
 function findSeparatorBeforeDirectives(
   source: Source,
@@ -2316,7 +2317,8 @@ function findSeparatorBeforeDirectives(
 
   let semicolon = node.range[1]
   while (isGap(semicolon)) semicolon++
-  if (source.text[semicolon] !== ";") return undefined
+  const token = findTokenStartingAt(source, semicolon)
+  if (token?.type !== "Punctuator" || token.value !== ";") return undefined
   let position = semicolon + 1
   let holdsDirective = false
   let further: number | undefined
