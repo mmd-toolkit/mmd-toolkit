@@ -7872,14 +7872,13 @@ not show where the diagram declares no `white-space`. Where a declared
 `white-space` reaches a title or an axis format, the one space stands before the
 directive instead of after it, so that no blank is added to what is drawn:
 `title%%{init: {}}%% T` is printed `title %%{init: {}}%%T`. The directive stays
-touching in a title of a sequence diagram that holds no text or where a U+2028
-or a U+2029 follows the directive, in a `title` or an `accDescription` of a C4
-diagram that holds only directives, spaces, and tabs, and where the text of a
-title of a Venn or C4 diagram stands on a later line whose line break stays.
-Another whitespace character right after such a directive of a C4 diagram is
-what mermaid.js reads as the separator, and is printed as one space:
-`title%%{x}%%` and two no-break spaces is printed `title %%{x}%%`, a space, and
-one no-break space.
+touching in a title of a sequence diagram that holds no text, in a `title` or an
+`accDescription` of a C4 diagram that holds only directives, spaces, and tabs,
+and where the text of a title of a Venn or C4 diagram stands on a later line
+whose line break stays. Another whitespace character right after such a
+directive of a C4 diagram is what mermaid.js reads as the separator, and is
+printed as one space: `title%%{x}%%` and two no-break spaces is printed
+`title %%{x}%%`, a space, and one no-break space.
 
 [fixture: gantt/directives/touching-one-side] [fixture:
 journey/titles-and-sections/title-directive-touching-keyword-space-added]
@@ -24907,47 +24906,49 @@ comment] [test: treeview title: a directive before the separators] [test:
 treeview title: a directive between the separators] [test: treeview title: a
 directive after the separators and before the comment] [test: treeview title: a
 semicolon in the text and a comment without a semicolon] [test: treeview title:
-a comment without a semicolon after two separators] [test: pie title: two
-separators before a comment that ends in a semicolon] [test: pie title: a U+2028
-before a comment that ends in a semicolon] [test: pie title: a U+2029 before a
-comment that ends in a semicolon] [test: pie title: a U+2029 and a U+2028 before
-a comment that ends in a semicolon] [test: pie title: three spaces between a
-U+2028 and a comment that ends in a semicolon] [test: pie title: a tab between a
-U+2028 and a comment that ends in a semicolon] [test: pie title: a comment that
-ends in a semicolon touches the U+2028] [test: pie title: spaces after a comment
-that ends in a semicolon] [test: pie title: a space between the two separators
-before a comment that ends in a semicolon] [test: pie title: a comment line
-after the comment] [test: pie title: a directive line after the comment] [test:
-pie title: a statement after the comment] [test: pie title: the end of the text
-with no line break after the comment] [test: pie title: two semicolons that end
-the comment] [test: pie title: a directive before the separators] [test: pie
-title: a directive between the separators] [test: pie title: a directive after
-the separators and before the comment] [test: pie title: a semicolon in the text
-and a comment without a semicolon] [test: pie title: a comment without a
-semicolon after two separators] [test: kanban column: two separators before a
-comment that ends in a semicolon] [test: kanban card: a U+2028 before a comment
-that ends in a semicolon] [test: kanban card: three spaces between a U+2028 and
-a comment that ends in a semicolon] [test: treemap classDef: two separators
-before a comment that ends in a semicolon] [test: treemap classDef: three spaces
-between a U+2028 and a comment that ends in a semicolon] [test: treemap
-classDef: a tab between a U+2028 and a comment that ends in a semicolon] [test:
-treemap classDef two styles: two separators before a comment that ends in a
-semicolon] [test: treemap classDef without a style: two separators before a
-comment that ends in a semicolon] [test: treemap classDef: a statement after the
-comment] [test: treemap classDef: a directive before the separators] [test: pie
-accTitle: two separators before a comment that ends in a semicolon] [test: pie
-title: a directive, a U+2028, two spaces, and a comment that ends in a
-semicolon] [test: architecture title: two separators before a comment that ends
-in a semicolon] [test: cynefin title: two separators before a comment that ends
-in a semicolon] [test: gitgraph title: two separators before a comment that ends
-in a semicolon] [test: radar title: two separators before a comment that ends in
-a semicolon] [test: info title: two separators before a comment that ends in a
-semicolon] [test: packet title: two separators before a comment that ends in a
-semicolon] [test: wardley title: two separators before a comment that ends in a
-semicolon] [test: railroad title: two separators before a comment that ends in a
-semicolon] [test: a `;` before the U+2028 between two directives, a comment
-follows the last directive after two spaces, the text ends, in a title of a
-radar chart]
+a comment without a semicolon after two separators] [test: pie title: a form
+feed between a directive and a comment after a U+2028] [test: treeview title: a
+form feed between a directive and a comment after a U+2028] [test: pie title:
+two separators before a comment that ends in a semicolon] [test: pie title: a
+U+2028 before a comment that ends in a semicolon] [test: pie title: a U+2029
+before a comment that ends in a semicolon] [test: pie title: a U+2029 and a
+U+2028 before a comment that ends in a semicolon] [test: pie title: three spaces
+between a U+2028 and a comment that ends in a semicolon] [test: pie title: a tab
+between a U+2028 and a comment that ends in a semicolon] [test: pie title: a
+comment that ends in a semicolon touches the U+2028] [test: pie title: spaces
+after a comment that ends in a semicolon] [test: pie title: a space between the
+two separators before a comment that ends in a semicolon] [test: pie title: a
+comment line after the comment] [test: pie title: a directive line after the
+comment] [test: pie title: a statement after the comment] [test: pie title: the
+end of the text with no line break after the comment] [test: pie title: two
+semicolons that end the comment] [test: pie title: a directive before the
+separators] [test: pie title: a directive between the separators] [test: pie
+title: a directive after the separators and before the comment] [test: pie
+title: a semicolon in the text and a comment without a semicolon] [test: pie
+title: a comment without a semicolon after two separators] [test: kanban column:
+two separators before a comment that ends in a semicolon] [test: kanban card: a
+U+2028 before a comment that ends in a semicolon] [test: kanban card: three
+spaces between a U+2028 and a comment that ends in a semicolon] [test: treemap
+classDef: two separators before a comment that ends in a semicolon] [test:
+treemap classDef: three spaces between a U+2028 and a comment that ends in a
+semicolon] [test: treemap classDef: a tab between a U+2028 and a comment that
+ends in a semicolon] [test: treemap classDef two styles: two separators before a
+comment that ends in a semicolon] [test: treemap classDef without a style: two
+separators before a comment that ends in a semicolon] [test: treemap classDef: a
+statement after the comment] [test: treemap classDef: a directive before the
+separators] [test: pie accTitle: two separators before a comment that ends in a
+semicolon] [test: pie title: a directive, a U+2028, two spaces, and a comment
+that ends in a semicolon] [test: architecture title: two separators before a
+comment that ends in a semicolon] [test: cynefin title: two separators before a
+comment that ends in a semicolon] [test: gitgraph title: two separators before a
+comment that ends in a semicolon] [test: radar title: two separators before a
+comment that ends in a semicolon] [test: info title: two separators before a
+comment that ends in a semicolon] [test: packet title: two separators before a
+comment that ends in a semicolon] [test: wardley title: two separators before a
+comment that ends in a semicolon] [test: railroad title: two separators before a
+comment that ends in a semicolon] [test: a `;` before the U+2028 between two
+directives, a comment follows the last directive after two spaces, the text
+ends, in a title of a radar chart]
 
 A block diagram has two exceptions to the rule above. The gap after the colon of
 the head of a composite block is printed as on a plain head where a name stands

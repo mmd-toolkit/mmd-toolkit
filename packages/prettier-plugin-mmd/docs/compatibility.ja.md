@@ -8001,7 +8001,6 @@ Db のテキストの先頭に空白が増えることがあります（`T` が 
 描かれる空白が増えないように、空白 1 つをディレクティブの後ではなく前に置き、
 `title%%{init: {}}%% T` を `title %%{init: {}}%%T` と印字します。
 テキストのない sequence の図の題、
-ディレクティブの後ろに U+2028 か U+2029 が続く sequence の図の題、
 ディレクティブと空白とタブだけの C4 図の `title` と `accDescription`、
 Venn か C4 の図の題でテキストが後の行にあってその改行が残る所では、
 ディレクティブは接したままです。
@@ -24882,7 +24881,9 @@ architecture、radar、wardley の title は、
 [test: treeview title: a directive between the separators]
 [test: treeview title: a directive after the separators and before the comment]
 [test: treeview title: a semicolon in the text and a comment without a semicolon]
+[test: treeview title: a form feed between a directive and a comment after a U+2028]
 [test: treeview title: a comment without a semicolon after two separators]
+[test: pie title: a form feed between a directive and a comment after a U+2028]
 [test: pie title: two separators before a comment that ends in a semicolon]
 [test: pie title: a U+2028 before a comment that ends in a semicolon]
 [test: pie title: a U+2029 before a comment that ends in a semicolon]

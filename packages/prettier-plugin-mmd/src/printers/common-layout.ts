@@ -297,9 +297,10 @@ function spaceBeforeEndDirectives(
 }
 
 /**
- * The first offset from `offset` on that holds neither a space, a tab, a line
- * separator, nor a closed directive that mermaid.js removes, which are those
- * with no line separator in them: where a comment that follows `offset` starts.
+ * The first offset from `offset` on that holds neither whitespace that ends no
+ * line, a line separator, nor a closed directive that mermaid.js removes, which
+ * are those with no line separator in them: where a comment that follows
+ * `offset` starts.
  */
 function skipToCommentPlace(source: Source, offset: number): number {
   let position = offset
@@ -311,7 +312,7 @@ function skipToCommentPlace(source: Source, offset: number): number {
     )
       position = directive[1]
     else if (
-      isSpaceOrTab(source.text[position]) ||
+      isInlineWhitespace(source.text[position]) ||
       isLineSeparator(source.text[position])
     )
       position++

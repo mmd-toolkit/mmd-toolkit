@@ -46766,6 +46766,16 @@ describe("style semicolons", () => {
       "treeView-beta\n  title T\n  %% d\n",
     ],
     [
+      "pie title: a form feed between a directive and a comment after a U+2028",
+      'pie\ntitle \u2028 %%{x}%%\f%% c\n\u00a0\n"a": 1\n',
+      'pie\n  title \u2028 %%{x}%%\f%% c\n\u00a0\n  "a": 1\n',
+    ],
+    [
+      "treeview title: a form feed between a directive and a comment after a U+2028",
+      "treeView-beta\ntitle \u2028 %%{x}%%\f%% c\n\u00a0\n  a\n",
+      "treeView-beta\n  title \u2028 %%{x}%%\f%% c\n\u00a0\n  a\n",
+    ],
+    [
       "pie title: two separators before a comment that ends in a semicolon",
       "pie\ntitle T\u2028\u2029 %% d;\n",
       "pie\n  title T\u2028\u2029 %% d;\n",
@@ -56919,12 +56929,12 @@ describe("a no-break space beside a line break after a directive", () => {
     [
       "a sequence title with U+2028 after a directive that touches the keyword",
       "sequenceDiagram\ntitle%%{x}%%\u2028T\n",
-      "sequenceDiagram\n  title%%{x}%%\u2028T\n",
+      "sequenceDiagram\n  title %%{x}%% T\n",
     ],
     [
       "a sequence title with U+2029 after a directive that touches the keyword",
       "sequenceDiagram\ntitle%%{x}%%\u2029T\n",
-      "sequenceDiagram\n  title%%{x}%%\u2029T\n",
+      "sequenceDiagram\n  title %%{x}%% T\n",
     ],
     [
       "a C4 title keeps a no-break space at the start of the next line",
