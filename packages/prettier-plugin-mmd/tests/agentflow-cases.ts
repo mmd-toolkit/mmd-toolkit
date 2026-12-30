@@ -314,9 +314,9 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: an ignored semicolon after a name in a flow statement printed as written",
     input:
-      "agentflow-beta TB\nA[style:#x]; flow I %%{x}%% end  ;  \nend;C[style:#z];;\n",
+      "agentflow-beta TB\nA[style:#x]; flow I %%{x}%% end  ;  \nend;C[style:#z];;D\n",
     output:
-      'agentflow-beta TB\n  A["style:#x"]\n  flow I %%{x}%% end  ;  \nend;C[style:#z];;\n',
+      'agentflow-beta TB\n  A["style:#x"]\n  flow I %%{x}%% end  ;  \nend;C[style:#z];;D\n',
   },
   {
     name: "agentflow: an ignored semicolon and a comment after a name that holds a directive",
@@ -472,7 +472,7 @@ export const agentflowCases: readonly AgentflowCase[] = [
     input:
       'agentflow-beta TB\nA-->click;classDef k fill: red;style A fill: red;B:[#z];connector "";;  \nB\n',
     output:
-      'agentflow-beta TB\n  A-->click;classDef k fill: red;style A fill: red;B:[#z];connector "";; \n  B\n',
+      'agentflow-beta TB\n  A --> click;classDef k fill: red;style A fill: red;B:[#z];connector "";; \n  B\n',
   },
   {
     name: "agentflow: U+2029 before a dropped semicolon and a comment",
@@ -1229,23 +1229,29 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: a tab between an entity-shaped name end and a semicolon that a directive follows",
     input: "agentflow-beta TB\nflow Fr#ont\t;  %%{x}%%\nA --> B\nend\n",
-    output: "agentflow-beta TB\n  flow Fr#ont\t; %%{x}%%\n    A --> B\n  end\n",
+    output: "agentflow-beta TB\n  flow Fr#ont %%{x}%%\n    A --> B\n  end\n",
+  },
+  {
+    name: "agentflow: a tab between an entity-shaped name end and a semicolon that a comment follows",
+    input: "agentflow-beta TB\nflow Fr#ont\t;  %% style:#x;\nA --> B\nend\n",
+    output:
+      "agentflow-beta TB\n  flow Fr#ont\t; %% style:#x;\n    A --> B\n  end\n",
   },
   {
     name: "agentflow: no-break space between an entity-shaped name end and a semicolon that a directive follows",
     input: "agentflow-beta TB\nflow Fr#ont\u00a0;  %%{x}%%\nA --> B\nend\n",
     output:
-      "agentflow-beta TB\n  flow Fr#ont\u00a0; %%{x}%%\n    A --> B\n  end\n",
+      "agentflow-beta TB\n  flow Fr#ont\u00a0 %%{x}%%\n    A --> B\n  end\n",
   },
   {
     name: "agentflow: U+2028 between a semicolon that a directive follows and an entity-shaped name end",
     input: "agentflow-beta TB\nconnector Front#fin ;\u2028%%{x}%%\n",
-    output: "agentflow-beta TB\n  connector Front#fin ; %%{x}%%\n",
+    output: "agentflow-beta TB\n  connector Front#fin %%{x}%%\n",
   },
   {
     name: "agentflow: U+2029 between a semicolon that a directive follows and an entity-shaped name end",
     input: "agentflow-beta TB\nconnector Front#fin ;\u2029%%{x}%%\n",
-    output: "agentflow-beta TB\n  connector Front#fin ; %%{x}%%\n",
+    output: "agentflow-beta TB\n  connector Front#fin %%{x}%%\n",
   },
   {
     name: "agentflow: a no-break space before a comment that ends the label of a vertex",
@@ -1385,7 +1391,7 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: U+2028 after `end ;` of a flow on a kept line, then a directive",
     input: "agentflow-beta TB\nflow F[x;]; A --> B; end ;\u2028%%{x}%%\n",
-    output: "agentflow-beta TB\n  flow F[x;]; A --> B;\n  end ; %%{x}%%\n",
+    output: "agentflow-beta TB\n  flow F[x;]; A --> B;\n  end %%{x}%%\n",
   },
   {
     name: "agentflow: U+2028 after `end ;` of a flow on a kept line, then a second `;`",
@@ -1420,7 +1426,7 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: U+2029 after `end ;` of a flow on a kept line, then a directive",
     input: "agentflow-beta TB\nflow F[x;]; A --> B; end ;\u2029%%{x}%%\n",
-    output: "agentflow-beta TB\n  flow F[x;]; A --> B;\n  end ; %%{x}%%\n",
+    output: "agentflow-beta TB\n  flow F[x;]; A --> B;\n  end %%{x}%%\n",
   },
   {
     name: "agentflow: U+2029 after `end ;` of a flow on a kept line, then a second `;`",
@@ -1809,7 +1815,7 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: a form feed after the semicolons that end a heading line",
     input: "agentflow-beta TB\nflow F%% style:#x ;;\f\nA\nend\n",
-    output: "agentflow-beta TB\n  flow F%% style:#x ;;\n    A\n  end\n",
+    output: "agentflow-beta TB\n  flow F%% style:#x\n    A\n  end\n",
   },
   {
     name: "agentflow: no-break space before a directive and a semicolon that a statement follows",
@@ -1997,37 +2003,37 @@ export const agentflowCases: readonly AgentflowCase[] = [
   },
   {
     name: "agentflow: a semicolon that a moved flow would read as the end of an entity",
-    input: "agentflow-beta TB\nA[style:#x]; flow #x;  \nend;C[style:#z];;\n",
+    input: "agentflow-beta TB\nA[style:#x]; flow #x;  \nend;C[style:#z];;D\n",
     output:
-      'agentflow-beta TB\n  A["style:#x"]\n  flow #x  \nend;C[style:#z];;\n',
+      'agentflow-beta TB\n  A["style:#x"]\n  flow #x  \nend;C[style:#z];;D\n',
   },
   {
     name: "agentflow: a semicolon that a click id of a moved flow would take",
     input:
-      "agentflow-beta TB\nA[style:#x]; flow click x;  \nend;C[style:#z];;\n",
+      "agentflow-beta TB\nA[style:#x]; flow click x;  \nend;C[style:#z];;D\n",
     output:
-      'agentflow-beta TB\n  A["style:#x"]\n  flow click x  \nend;C[style:#z];;\n',
+      'agentflow-beta TB\n  A["style:#x"]\n  flow click x  \nend;C[style:#z];;D\n',
   },
   {
     name: "agentflow: a semicolon of a comment after a moved flow",
     input:
-      "agentflow-beta TB\nA[style:#x]; flow s %% #x;  \nend;C[style:#z];;\n",
+      "agentflow-beta TB\nA[style:#x]; flow s %% #x;  \nend;C[style:#z];;D\n",
     output:
-      'agentflow-beta TB\n  A["style:#x"]\n  flow s %% #x;  \nend;C[style:#z];;\n',
+      'agentflow-beta TB\n  A["style:#x"]\n  flow s %% #x;  \nend;C[style:#z];;D\n',
   },
   {
     name: "agentflow: a semicolon on a later line of a moved flow",
     input:
-      "agentflow-beta TB\nflow F\nA[style:#x]; connector #x;  \nend;C[style:#z];;\n",
+      "agentflow-beta TB\nflow F\nA[style:#x]; connector #x;  \nend;C[style:#z];;D\n",
     output:
-      'agentflow-beta TB\n  flow F\nA["style:#x"]; connector #x;  \nend;C[style:#z];;\n',
+      'agentflow-beta TB\n  flow F\nA["style:#x"]; connector #x;  \nend;C[style:#z];;D\n',
   },
   {
     name: "agentflow: a semicolon that a moved flow would read after a description block",
     input:
-      "agentflow-beta TB\nA[style:#x]; accDescr {%%{q}%%d} flow #x;  \nend;C[style:#z];;\n",
+      "agentflow-beta TB\nA[style:#x]; accDescr {%%{q}%%d} flow #x;  \nend;C[style:#z];;D\n",
     output:
-      'agentflow-beta TB\n  A["style:#x"]\n  accDescr: %%{q}%% d\n  flow #x  \nend;C[style:#z];;\n',
+      'agentflow-beta TB\n  A["style:#x"]\n  accDescr: %%{q}%% d\n  flow #x  \nend;C[style:#z];;D\n',
   },
   {
     name: "agentflow: a connector name that would read its semicolon after a description block takes the colon",
@@ -2439,9 +2445,9 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: a flow name that would read its semicolon after a description block without a directive",
     input:
-      "agentflow-beta TB\nA[style:#x]; accDescr {d} flow #x;  \nend;C[style:#z];;\n",
+      "agentflow-beta TB\nA[style:#x]; accDescr {d} flow #x;  \nend;C[style:#z];;D\n",
     output:
-      'agentflow-beta TB\n  A["style:#x"]\n  accDescr: d\n  flow #x  \nend;C[style:#z];;\n',
+      'agentflow-beta TB\n  A["style:#x"]\n  accDescr: d\n  flow #x  \nend;C[style:#z];;D\n',
   },
   {
     name: "agentflow: a connector name that would read its semicolon after two statements split from a description block",
@@ -2467,16 +2473,16 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: a semicolon that a click id would take after a description block",
     input:
-      "agentflow-beta TB\nA[style:#x]; accDescr {%%{b}%%d} flow click x;  \nend;C[style:#z];;\n",
+      "agentflow-beta TB\nA[style:#x]; accDescr {%%{b}%%d} flow click x;  \nend;C[style:#z];;D\n",
     output:
-      'agentflow-beta TB\n  A["style:#x"]\n  accDescr: %%{b}%% d\n  flow click x  \nend;C[style:#z];;\n',
+      'agentflow-beta TB\n  A["style:#x"]\n  accDescr: %%{b}%% d\n  flow click x  \nend;C[style:#z];;D\n',
   },
   {
     name: "agentflow: a semicolon that a moved flow name of a click and an empty string would take",
     input:
-      'agentflow-beta TB\nA[style:#x]; flow click "";  \nend;C[style:#z];;\n',
+      'agentflow-beta TB\nA[style:#x]; flow click "";  \nend;C[style:#z];;D\n',
     output:
-      'agentflow-beta TB\n  A["style:#x"]\n  flow click ""  \nend;C[style:#z];;\n',
+      'agentflow-beta TB\n  A["style:#x"]\n  flow click ""  \nend;C[style:#z];;D\n',
   },
   {
     name: "agentflow: a label over lines on a line that ends in U+00A0 after a style",

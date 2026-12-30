@@ -2578,11 +2578,6 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart TD\n  subgraph S; A[x;] --> B; end ;\u2028%% c\n",
   ],
   [
-    "U+2028 after `end ;` of a subgraph on a kept line, then a directive, in a flowchart",
-    "flowchart TD\nsubgraph S; A[x;] --> B; end ;\u2028%%{x}%%\n",
-    "flowchart TD\n  subgraph S; A[x;] --> B;\n  end ; %%{x}%%\n",
-  ],
-  [
     "U+2028 after `end ;` of a subgraph on a kept line, then a second `;`, in a flowchart",
     "flowchart TD\nsubgraph S; A[x;] --> B; end ;\u2028;\n",
     "flowchart TD\n  subgraph S; A[x;] --> B;\n  end\n",
@@ -2606,11 +2601,6 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "U+2029 after `end ;` of a subgraph on a kept line, then a comment, in a flowchart",
     "flowchart TD\nsubgraph S; A[x;] --> B; end ;\u2029%% c\n",
     "flowchart TD\n  subgraph S; A[x;] --> B; end ;\u2029%% c\n",
-  ],
-  [
-    "U+2029 after `end ;` of a subgraph on a kept line, then a directive, in a flowchart",
-    "flowchart TD\nsubgraph S; A[x;] --> B; end ;\u2029%%{x}%%\n",
-    "flowchart TD\n  subgraph S; A[x;] --> B;\n  end ; %%{x}%%\n",
   ],
   [
     "U+2029 after `end ;` of a subgraph on a kept line, then a second `;`, in a flowchart",
@@ -15674,6 +15664,16 @@ describe("a link label beside whitespace", () => {
       "agentflow label between pipes with U+00A0 after the arrow",
       "agentflow-beta TB\nA -->\u00a0|a| B\n",
       "agentflow-beta TB\n  A -- a --> B\n",
+    ],
+    [
+      "U+2028 after `end ;` of a subgraph on a kept line, then a directive, in a flowchart",
+      "flowchart TD\nsubgraph S; A[x;] --> B; end ;\u2028%%{x}%%\n",
+      "flowchart TD\n  subgraph S; A[x;] --> B;\n  end %%{x}%%\n",
+    ],
+    [
+      "U+2029 after `end ;` of a subgraph on a kept line, then a directive, in a flowchart",
+      "flowchart TD\nsubgraph S; A[x;] --> B; end ;\u2029%%{x}%%\n",
+      "flowchart TD\n  subgraph S; A[x;] --> B;\n  end %%{x}%%\n",
     ],
   ] as const)("prints %s", async (_name, input, output) => {
     await expectKept(input, output)
@@ -58232,8 +58232,13 @@ describe("a line separator on an agentflow line with semicolons", () => {
     ],
     [
       "agentflow: keeps U+2028 when only a space would hide a `;`",
+      'agentflow-beta TB\nA["style"]-->\u2028B[":#x"] --> accDescr; %%{init: {}}%%\n',
+      'agentflow-beta TB\n  A["style"] -->\u2028B[":#x"] --> accDescr; %%{init: {}}%%\n',
+    ],
+    [
+      "agentflow: joins U+2028 where the `;` before a directive is left out",
       'agentflow-beta TB\nA["style"]-->\u2028B[":#x"]; %%{init: {}}%%\n',
-      'agentflow-beta TB\n  A["style"] -->\u2028B[":#x"]; %%{init: {}}%%\n',
+      'agentflow-beta TB\n  A["style"] --> B[":#x"] %%{init: {}}%%\n',
     ],
     [
       "agentflow: keeps U+2028 between statements to keep a label's `;`",

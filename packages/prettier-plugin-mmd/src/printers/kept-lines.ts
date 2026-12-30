@@ -53,6 +53,7 @@ import {
 import { flowchartLayouts } from "./flowchart.ts"
 import {
   findDirectionTextBreaks,
+  followsWord,
   findSeparatorsAfterWords,
   isFlowchartStyleStatement,
   isStyleStatement,
@@ -61,6 +62,7 @@ import { agentflowStyleListUse, flowchartStyleListUse } from "./graph-layout.ts"
 import {
   includesLineSeparator,
   isDroppedBeforeComment,
+  isDroppedBeforeDirectives,
   printsBarePercentsBetween,
 } from "./gap.ts"
 import type { TextEdit } from "./layout.ts"
@@ -1239,6 +1241,57 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
   return lines
 }
 
+/** Whether the diagram is a flowchart, a swimlane diagram, or an agentflow. */
+function isGraphSource({ root }: Source): boolean {
+  const { type } = root.body
+  return type === "FlowchartDiagram" || type === "AgentflowDiagram"
+}
+
+/**
+ * Whether the diagram is a graph and only `;` and whitespace other than U+2028
+ * and U+2029 follow `offset` on its line, up to `end`: the printer can then leave out every `;` of the run
+ * that ends the line, so that the line rule selects no other one
+ * (docs/flowchart.md, Semicolons).
+ */
+function endsGraphLine(
+  source: Source,
+  offset: number,
+  end: number = lineEndOf(source, offset),
+): boolean {
+  if (!isGraphSource(source)) return false
+  let last = offset
+  for (let at = offset + 1; at < end; at++) {
+    const character = source.text[at]
+    if (character === ";") last = at
+    else if (!isWhitespace(character) || isLineSeparator(character)) {
+      return false
+    }
+  }
+  return (
+    isLastOnItsLine(source, last, end) && !followsKeptSeparator(source, offset)
+  )
+}
+
+/**
+ * Whether a `;` that stays before closed directives stands before the one at
+ * `offset` on its line, with only those between them, so that the line rule
+ * would ignore it without the later `;`.
+ */
+function followsKeptSeparator(source: Source, offset: number): boolean {
+  for (let at = lineStartOf(source, offset); at < offset; at++) {
+    if (
+      source.text[at] === ";" &&
+      holdsNoStatement(source, at, offset) &&
+      findTriviaBetween(source, at + 1, offset).some(
+        ({ type }) => type === "Directive",
+      ) &&
+      !isDroppedBeforeDirectives(source, at)
+    )
+      return true
+  }
+  return false
+}
+
 /**
  * Whether the `;` at `offset`, one that the line rule ignores, ends a `style`
  * or `classDef` statement right before a U+2028 or U+2029 and is left out of
@@ -1451,7 +1504,8 @@ export function findLinesWithIgnoredSemicolonNextToSemicolon(
   for (const offset of source.ignoredSemicolons)
     if (
       isNextToSemicolon(source, offset) &&
-      !endsCommonStatement(source, offset)
+      !endsCommonStatement(source, offset) &&
+      !endsGraphLine(source, offset)
     )
       lines.add(lineStartOf(source, offset))
   return lines
@@ -1862,11 +1916,12 @@ function findSeparatorBeforeCommentTerminator(
 }
 
 /**
- * Whether only hidden text, closed directives or a `%%` comment, follows the
- * ignored `;` at `offset`, the only `;` of its line, which ends a `classDef` or
- * `style` statement: without it mermaid.js reads the same text (common.md, The
- * `style` and `classDef` lines). Not in an ER diagram, where the style goes on
- * over the next line without the `;` (docs/er.md).
+ * Whether only hidden text follows the ignored `;` at `offset`, the only `;` of
+ * its line, and mermaid.js reads the same text without it (common.md, The
+ * `style` and `classDef` lines): closed directives after nodes and links in a
+ * graph, and closed directives or a `%%` comment after a `classDef` or `style`
+ * statement. Not in an ER diagram, where the style goes on over the next line
+ * without the `;` (docs/er.md).
  */
 function precedesOnlyHiddenText(source: Source, offset: number): boolean {
   const start = lineStartOf(source, offset)
@@ -1876,7 +1931,43 @@ function precedesOnlyHiddenText(source: Source, offset: number): boolean {
     source.root.body.type !== "ErDiagram" &&
     rest.startsWith("%%") &&
     source.text.slice(start, end).split(";").length === 2 &&
-    endsStyleStatement(source, offset)
+    ((isGraphSource(source) &&
+      endsVertexStatement(source, offset) &&
+      !followsWordReadWithLineBreaks(source, offset) &&
+      holdsNoStatement(source, offset, end)) ||
+      endsStyleStatement(source, offset))
+  )
+}
+
+/**
+ * Whether the text before the `;` at `offset` in a graph ends with a word after
+ * which the lexer can read a line break with the word (see
+ * `wordsReadWithLineBreaks`). The `end` that closes a block is no such word.
+ */
+export function followsWordReadWithLineBreaks(
+  source: Source,
+  offset: number,
+): boolean {
+  let end = offset
+  while (isSpaceOrTab(source.text[end - 1])) end--
+  const statement = findHoldingStatement(source, end - 1)
+  if (statement?.range[1] === end && "body" in statement) return false
+  return followsWord(
+    source,
+    offset,
+    source.root.body.type === "AgentflowDiagram"
+      ? agentflowWordsReadWithLineBreaks
+      : flowchartWordsReadWithLineBreaks,
+  )
+}
+
+/** Whether a statement of nodes and links ends before the `;` at `offset`. */
+function endsVertexStatement(source: Source, offset: number): boolean {
+  let end = offset
+  while (isSpaceOrTab(source.text[end - 1])) end--
+  const statement = findHoldingStatement(source, end - 1)
+  return (
+    statement?.range[1] === end && statement.type.endsWith("VertexStatement")
   )
 }
 
@@ -2127,7 +2218,9 @@ export function isDroppedSemicolon(
     !(
       isLastOnItsLine(source, offset, reading.endOf(offset)) ||
       isDroppedBeforeSeparator(source, offset) ||
-      (ignored.has(offset) && precedesOnlyHiddenText(source, offset))
+      (ignored.has(offset) &&
+        (precedesOnlyHiddenText(source, offset) ||
+          endsGraphLine(source, offset, reading.endOf(offset))))
     ) ||
     followsComment(source, offset) ||
     followsLineSeparator(source, offset) ||
@@ -5764,6 +5857,7 @@ function withoutDroppedSemicolons(
         (isDroppedBeforeSeparator(source, offset) ||
           ((dropsEach || styleSemicolonsOf(source).terminators.has(offset)) &&
             isDroppedSemicolon(source, offset)) ||
+          (dropsEach && isDroppedBeforeDirectives(source, offset)) ||
           (dropsEach &&
             source.root.body.type === "AgentflowDiagram" &&
             isDroppedBeforeComment(source, offset)))
