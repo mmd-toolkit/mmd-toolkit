@@ -26,6 +26,7 @@ import {
   collectDecorationWordEdits,
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
+import { isUnclosedDirective } from "./gap.ts"
 import {
   findDirectiveEndingAt,
   findTokenStartingAt,
@@ -190,7 +191,7 @@ function collectIconStartSpace(
   const [from] = line.icon.range
   // The text of the icon starts after the directives before it.
   const directive = findDirectiveEndingAt(source, from)
-  if (directive === undefined || !directive.closed) return []
+  if (directive === undefined || isUnclosedDirective(directive)) return []
   if (isWhitespace(source.text[from])) return []
   let start = directive.range[0]
   let previous = findDirectiveEndingAt(source, start)
