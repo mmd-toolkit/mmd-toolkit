@@ -133,12 +133,9 @@ function findDeclarations(
  * Where each `[` stands in the selector of a rule, that is, in the text before
  * its `{`: outside a comment, a string, and the text of a `url(` that holds no
  * string, and not written by an escape. A `[` in the value of a declaration, and
- * in a text that no `{` follows, is in no selector. Of a text that starts inside
- * a rule (`rule`), only the selectors after that rule has closed count: a rule
- * nested in the rule of a class selects among the elements inside the element
- * that has the class, where mermaid.js writes no class of the diagram. The
- * comments are read as `reading` says (`CssReading.readsStylisComments`), and a
- * `[` that both readings find is listed twice.
+ * in a text that no `{` follows, is in no selector. The comments are read as
+ * `reading` says (`CssReading.readsStylisComments`), and a `[` that both
+ * readings find is listed twice.
  */
 export function findSelectorBrackets(
   css: string,
@@ -161,10 +158,8 @@ function findBracketsOfSelectors(
 ): readonly number[] {
   const found: number[] = []
   scanCss(css, startsIn, stylis, {
-    selector(brackets, place) {
-      if (startsIn !== "rule" || !place.includes(ruleOfText)) {
-        appendItems(found, brackets)
-      }
+    selector(brackets) {
+      appendItems(found, brackets)
     },
   })
   return found
@@ -272,9 +267,9 @@ interface CssVisitor {
   declaration?(name: string, value: string, place: DeclarationPlace): void
   /**
    * The index of each `[` that opens a pair in the text before the `{` of a
-   * rule, and the blocks that the rule stands in.
+   * rule.
    */
-  selector?(brackets: readonly number[], place: DeclarationPlace): void
+  selector?(brackets: readonly number[]): void
   /** A `}` that ends a block, with the number of blocks that it stands in after it. */
   blockEnd?(depth: number): void
 }
@@ -334,7 +329,7 @@ function scanCss(
         index = readComponentValues(css, start, "", stylis, brackets)[1]
       }
     }
-    if (css[index] === "{") visitor.selector?.(brackets, openings)
+    if (css[index] === "{") visitor.selector?.(brackets)
   }
 }
 

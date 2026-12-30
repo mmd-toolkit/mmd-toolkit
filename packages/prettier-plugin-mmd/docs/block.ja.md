@@ -1283,8 +1283,8 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 を参照）。
 例外は、図の CSS が `class` 属性の値を読める図です。
 mermaid.js は連なりを属性に書きます。
-設定の `themeCSS` か `fontFamily`、
-または `classDef` の規則を閉じる `}` の後ろにある `[class*="c d"]`
+設定の `themeCSS` か `fontFamily`、または `classDef` の入れ子の規則か、
+`classDef` の規則を閉じる `}` の後ろの規則にある `[class*="c d"]`
 のようなセレクターが、2 つのテキストを区別するので、
 連なりは書かれたまま残します。
 詳しくは

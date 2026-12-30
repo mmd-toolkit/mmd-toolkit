@@ -46,7 +46,7 @@ export function canReadClassAttribute(source: Source): boolean {
     can =
       readStyleSheets(source).some(({ css, startsIn }) =>
         holdsClassSelector(css, { startsIn, readsStylisComments: true }),
-      ) || holdsSelectorInClassDefs(source, "rule", holdsClassSelector)
+      ) || holdsSelectorInClassDefs(source, holdsClassSelector)
     readsClassBySource.set(source, can)
   }
   return can
@@ -198,10 +198,7 @@ function canReadColorAttribute(source: Source, name: ColorAttribute): boolean {
     can =
       readStyleSheets(source).some(({ css, startsIn }) =>
         holds(css, { startsIn, readsStylisComments: true }),
-      ) ||
-      // A selector nested in the rule of the class selects the node with `&`,
-      // or an element inside it, and these can carry the style.
-      holdsSelectorInClassDefs(source, "sheet", holds)
+      ) || holdsSelectorInClassDefs(source, holds)
     readsColorBySource[name].set(source, can)
   }
   return can
@@ -221,19 +218,19 @@ export function holdsReadableClassText(source: Source, node: Node): boolean {
 
 /**
  * Whether a `classDef` of a block or a state diagram holds a selector that
- * `holds` looks for. Some versions that count put the styles of a class into the
- * style sheet as they are written, so what follows a `}` is a rule of its own;
- * the others reject that value or do not read the selector
- * (docs/compatibility.md, Class texts that CSS can read). Read from `rule`,
- * only the selectors after such a `}` count, and from `sheet`, those nested in
- * the rule of the class count too. The comments are read as CSS reads them and
- * not also as stylis does: a `classDef` is one line, so a `//` that stylis reads
- * as a comment hides the rest of it, and `#10;` writes a line feed only after
- * stylis has read the text.
+ * `holds` looks for. The selector of a rule nested in that of the class counts:
+ * `&` in it selects the node, and an element inside it can carry a style, while
+ * a selector such as `:is(& , …)` reaches elements that the class does not name.
+ * So does one after a `}`: some versions that count put the styles of a class
+ * into the style sheet as they are written, so what follows the `}` is a rule of
+ * its own; the others reject that value or do not read the selector
+ * (docs/compatibility.md, Class texts that CSS can read). The comments are read
+ * as CSS reads them and not also as stylis does: a `classDef` is one line, so a
+ * `//` that stylis reads as a comment hides the rest of it, and `#10;` writes a
+ * line feed only after stylis has read the text.
  */
 function holdsSelectorInClassDefs(
   source: Source,
-  startsIn: "rule" | "sheet",
   holds: (css: string, reading: CssReading) => boolean,
 ): boolean {
   let found = false
@@ -245,7 +242,7 @@ function holdsSelectorInClassDefs(
     )
       return
     found = holds(readClassDef(source, node), {
-      startsIn,
+      startsIn: "sheet",
       readsStylisComments: false,
     })
   })

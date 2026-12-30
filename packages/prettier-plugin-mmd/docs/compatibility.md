@@ -1641,6 +1641,7 @@ the result of a row names an `id`, the page held a `script` element of type
 | [block](./compatibility.md#class-texts-that-css-can-read)                                   | `%%{init: {"themeCSS": "// /*\u005cn[cla/**/ss*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nblock-beta\nA\nclass A c   d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `%%{init: {"themeCSS": "// /*\u005cn[cla/**/ss*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nblock-beta\n  A\n  class A c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [block](./compatibility.md#class-texts-that-css-can-read)                                   | `block-beta\nA\nclassDef k fill:red} // [class*="c d"] * {fill:blue\nclass A c   d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `block-beta\nA\nclassDef k fill:red} // [class*="c d"] * {fill:blue\nclass A c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 11.7.0 draws them the same; the others reject both                                                                                                                              |
 | [block](./compatibility.md#class-texts-that-css-can-read)                                   | `block-beta\nA\nclassDef k fill:red} // /* #10;[class*="c d"] * {fill:blue\nclass A c   d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `block-beta\nA\nclassDef k fill:red} // /* #10;[class*="c d"] * {fill:blue\nclass A c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 11.7.0 draws them the same; the others reject both                                                                                                                              |
+| [block](./compatibility.md#class-texts-that-css-can-read)                                   | `block-beta\nA\nclassDef k :is(& #44;[class*="c  d"]) rect {opacity:0.2!important}\nclass A k\nclass A c  d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `block-beta\nA\nclassDef k :is(& #44;[class*="c  d"]) rect {opacity:0.2!important}\nclass A k\nclass A c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently, also with `dagre`                                                                                            |
 | [block](./compatibility.md#styles-that-are-drawn-the-same)                                  | `block-beta\nA\nstyle A font-family:'a  :  b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `block-beta\nA\nstyle A font-family:'a: b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 and 11.7.0 draw them differently; the others draw them the same                                                                                                          |
 | [block](./compatibility.md#styles-that-are-drawn-the-same)                                  | `block-beta\nA\nclassDef k font-family:x,"a  :  b\nclass A k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `block-beta\nA\nclassDef k font-family:x,"a: b\nclass A k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 11.7.0 draws them differently; the others draw them the same                                                                                                                    |
 | [block](./compatibility.md#styles-that-are-drawn-the-same)                                  | `block-beta\nA\nstyle A fill:red,url(http://x  :  y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `block-beta\nA\nstyle A fill:red,url(http://x: y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 and 11.7.0 draw them differently; the others draw them the same                                                                                                          |
@@ -3940,6 +3941,7 @@ the result of a row names an `id`, the page held a `script` element of type
 | [sequence](./sequence.md#comments)                                                          | `sequenceDiagram\nA->>B: x\u00a0%% c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `sequenceDiagram\nA->>B: x%% c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
 | [sequence](./sequence.md#line-separators)                                                   | `sequenceDiagram\ntitle T\u2028# c\nparticipant A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `sequenceDiagram\ntitle T # c\nparticipant A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels, with different widths and names of the text in the accessibility tree                                                                                          |
 | [sequence](./sequence.md#line-separators)                                                   | `sequenceDiagram\ntitle T\u2028# c\nparticipant A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `sequenceDiagram\ntitle T# c\nparticipant A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | the same pixels, with different widths and names of the text in the accessibility tree                                                                                          |
+| [state](./compatibility.md#class-texts-that-css-can-read)                                   | `stateDiagram-v2\nA --> B\nclassDef k :is(& #44;[class*="c  d"]) rect {opacity:0.2!important}\nclass A k c  d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `stateDiagram-v2\nA --> B\nclassDef k :is(& #44;[class*="c  d"]) rect {opacity:0.2!important}\nclass A k c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently, also with `dagre`                                                                                            |
 | [state](./compatibility.md#colors-that-are-drawn-the-same)                                  | `stateDiagram-v2\nA --> B\nclass B c\nstyle A fill:#F9F,stroke:#ABCDEF\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `stateDiagram-v2\nA --> B\nclass B c\nstyle A fill:#f9f,stroke:#abcdef\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 rejects both; the others draw them the same                                                                                                                              |
 | [state](./compatibility.md#colors-that-are-drawn-the-same)                                  | `stateDiagram-v2\nA --> B\nclassDef c fill:#DEADBE,color:#C0FFEE\nclass B c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `stateDiagram-v2\nA --> B\nclassDef c fill:#deadbe,color:#c0ffee\nclass B c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [state](./compatibility.md#state-lines-that-older-versions-read-as-a-comment)               | `stateDiagram-v2\na%b c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `stateDiagram-v2\n  a%b\n  c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
@@ -11003,36 +11005,44 @@ These stay as written:
   and for the color of a `rect`, where the SVG differs only in the whitespace
   inside the value of its `fill` attribute, which CSS reads the same (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
-  so each is printed with one space there too, but for a run of tabs alone
-  between two characters of the text of a block, which stays as written as it
-  does without the declaration, since a block wraps. A text among them that
-  holds a tag that keeps its runs stays as written. A declaration that stands
-  directly in the rule of the figure reaches fewer texts, as the paragraph on
-  the `fontFamily` below defines.
+  so each is printed with one space there too, but for two runs that stay as
+  written as they do without the declaration: a run of tabs alone between two
+  characters of the text of a block, since a block wraps, and a run that starts
+  or ends with a tab in the class of a `class` statement of a state diagram,
+  since the tab is then part of a name. A text among them that holds a tag that
+  keeps its runs stays as written. A declaration that stands directly in the
+  rule of the figure reaches fewer texts, as the paragraph on the `fontFamily`
+  below defines.
+
+  [fixture:
+  state/whitespace-between-tokens/class-statement-class-run-white-space-collapsed]
+  [fixture:
+  state/whitespace-between-tokens/class-statement-class-tab-at-name-white-space-kept]
 
   Of the texts whose runs are otherwise printed as one space, some tags keep the
-  runs in these. The label of a block of a block diagram and the title of a
-  subgraph of a flowchart and of a flow of an agentflow diagram, which
-  mermaid.js can draw as HTML, keep them where they hold a `<pre>`, a
-  `<textarea>`, or a tag and a `style` attribute. So does the icon text of a
-  service of an architecture diagram, and the text of a message and of a note
-  and the name after `as` of a sequence diagram where it holds a `$$…$$`
-  formula, which mermaid.js draws as HTML too; these keep them also where they
-  hold a `<listing>`, an `<xmp>`, or a `<plaintext>`. The titles of the groups
-  and of the services of an architecture diagram, which mermaid.js draws as SVG
-  text and cuts at `<br>`, keep them where they hold a `<br>`. A tag here is a
-  `<` that ASCII letters follow, its name, written in either case. Some version
-  that counts draws another figure than for one space for a run inside a `<pre>`
-  of a label, of an icon text, or of a text with a formula, and beside a `<br/>`
-  in a title of an architecture diagram. A `style` attribute can declare
-  `white-space`, also after an attribute whose value holds a `>` and with a CSS
-  escape in the name of the property, so the formatter keeps the runs without
-  reading the declarations. Another tag keeps no run: the figure was the same
-  with a run and with one space in a `<b>`, an `<i>`, a `<code>`, and a `<p>` in
-  each of these texts, and beside a `<br/>` in a block label and in a title of a
-  subgraph or of a flow. In every other text a `<` is a character like any other
-  and keeps no run: the figure was the same with a run and with one space beside
-  it in every version that counts for the type, in the class of a `class`
+  runs in these. The label of a block of a block diagram, the label of a
+  namespace of a class diagram, and the title of a subgraph of a flowchart and
+  of a flow of an agentflow diagram, which mermaid.js can draw as HTML, keep
+  them where they hold a `<pre>`, a `<textarea>`, or a tag and a `style`
+  attribute. So does the icon text of a service of an architecture diagram, and
+  the text of a message and of a note and the name after `as` of a sequence
+  diagram where it holds a `$$…$$` formula, which mermaid.js draws as HTML too;
+  these keep them also where they hold a `<listing>`, an `<xmp>`, or a
+  `<plaintext>`. The titles of the groups and of the services of an architecture
+  diagram, which mermaid.js draws as SVG text and cuts at `<br>`, keep them
+  where they hold a `<br>`. A tag here is a `<` that ASCII letters follow, its
+  name, written in either case. Some version that counts draws another figure
+  than for one space for a run inside a `<pre>` of a label, of an icon text, or
+  of a text with a formula, and beside a `<br/>` in a title of an architecture
+  diagram. A `style` attribute can declare `white-space`, also after an
+  attribute whose value holds a `>` and with a CSS escape in the name of the
+  property, so the formatter keeps the runs without reading the declarations.
+  Another tag keeps no run: the figure was the same with a run and with one
+  space in a `<b>`, an `<i>`, a `<code>`, and a `<p>` in each of these texts,
+  and beside a `<br/>` in a block label, in a namespace label, and in a title of
+  a subgraph or of a flow. In every other text a `<` is a character like any
+  other and keeps no run: the figure was the same with a run and with one space
+  beside it in every version that counts for the type, in the class of a `class`
   statement of a block diagram and the color of a `rect` too, where the SVG
   differs only in the whitespace inside the value of an attribute.
 
@@ -11057,7 +11067,11 @@ These stay as written:
   sequence/whitespace-between-tokens/message-formula-bold-tag-runs-collapsed]
   [fixture: block/shapes/label-less-than-runs-collapsed] [fixture:
   block/styles/class-name-tag-runs-collapsed] [fixture:
-  sequence/whitespace-between-tokens/rect-color-tag-runs-collapsed]
+  sequence/whitespace-between-tokens/rect-color-tag-runs-collapsed] [fixture:
+  class/labels/namespace-label-tag-runs-kept] [fixture:
+  class/labels/namespace-label-textarea-tag-runs-kept] [fixture:
+  class/labels/namespace-label-style-attribute-tag-runs-kept] [fixture:
+  class/labels/namespace-label-bold-tag-runs-collapsed]
 
   [fixture: sequence/whitespace-between-tokens/html-tag-runs-collapsed]
   [fixture: sequence/whitespace-between-tokens/link-html-tag-runs-collapsed]
@@ -14216,14 +14230,21 @@ level of the settings, where a selector of the `fontFamily` stands after a `;`
 frontmatter, under `config`, or in an `init` directive; mermaid.js reads a
 directive wherever its text holds one, also in a comment line, on the line of
 the header, and between the header and the first statement. The other is a
-`classDef` of a block or a state diagram in 11.7.0: it puts the styles of a
-class into the style sheet as they are written, so a `}` closes the rule of the
-class and a selector after it is a rule of its own
+`classDef` of a block or a state diagram, whose styles mermaid.js writes into
+the rule of the class. A style can hold a rule nested in that one, whose
+selector can reach an element that the class does not name:
+`classDef k :is(& #44;[class*="c  d"]) rect {opacity:0.2!important}`, where
+`#44;` writes a `,`, reads the class of every element of the figure. 11.7.0 also
+puts the styles into the style sheet as they are written, so a `}` closes the
+rule of the class and a selector after it is a rule of its own
 (`classDef k fill:red}[class*="c d"] * {fill:blue`); the other versions that
 count reject such a value, or accept it and do not read the selector
 (`content:"}"}[class*="c d"] * {fill:blue`). Both texts were drawn with such a
-selector in each way, and the figures differed: in every version that counts for
-the `themeCSS` and for the `fontFamily`, and in 11.7.0 for the `classDef`.
+selector in the settings and in a `classDef` in each of these two places, and
+the figures differed: in every version that counts for the `themeCSS`, for the
+`fontFamily`, and for the nested rule, and in 11.7.0 for the selector after the
+`}` (see
+[Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: block/styles/class-name-runs-kept-selector-contains] [fixture:
 block/styles/class-name-runs-kept-selector-after-header] [fixture:
@@ -14235,33 +14256,31 @@ block/styles/class-name-runs-kept-class-def-closes-its-rule] [fixture:
 block/styles/class-name-runs-kept-class-def-closes-its-rule-after-string]
 [fixture:
 state/whitespace-between-tokens/class-statement-class-run-class-def-closes-its-rule]
+[fixture:
+block/styles/class-name-runs-kept-class-def-nested-selector-leaves-its-rule]
+[fixture: block/styles/class-name-runs-kept-class-def-selector-in-nested-rule]
+[fixture:
+state/whitespace-between-tokens/class-statement-class-run-class-def-nested-selector-kept]
 
-These do not reach the class attribute: a `<style>` element in a label, a
+These do not reach the class attribute: a `<style>` element in a label and a
 `style` statement of a block diagram, whose value is the `style` attribute of an
-element, and a selector in a `classDef` before the `}` that closes its rule, in
-a declaration or in a rule nested there
-(`x{fill:red} [class*="c d"] * {fill:blue`). A selector that matches every class
-text, in each of them, drew the same figure as one that matches none, so the CSS
-did not apply, and both texts were drawn the same in every version that counts
-and accepts the text. A setting of the host of mermaid.js, outside the text, is
-not read.
+element. A selector that matches every class text, in each of them, drew the
+same figure as one that matches none, so the CSS did not apply, and both texts
+were drawn the same in every version that counts and accepts the text. A setting
+of the host of mermaid.js, outside the text, is not read.
 
 [fixture: block/styles/class-name-runs-collapsed-style-element-in-label]
 [fixture: block/styles/class-name-runs-collapsed-style-closes-its-rule]
-[fixture:
-block/styles/class-name-runs-collapsed-class-def-selector-in-a-declaration]
-[fixture:
-block/styles/class-name-runs-collapsed-class-def-selector-in-nested-rule]
 
 The class texts above stay as written where a rule has an attribute selector
 that compares the value of `class`, in a style sheet of the settings or in a
-`classDef` of a block or a state diagram after the `}` that closes the rule of
-the class: `[`, the name `class` in any case, and one of the operators `=`,
-`|=`, `^=`, `$=`, and `*=`. Blanks of CSS (a space, a tab, a line feed, a
-carriage return, and a form feed) may stand between these parts, and so may a
-comment, which separates two tokens as a blank does. The namespace prefix `*|`
-or `|` may stand before the name, and a letter of the name may be an escape of
-CSS (`[\63 lass*="c d"]`). A comment inside the name splits it
+`classDef` of a block or a state diagram, in a rule nested in that of the class
+or after the `}` that closes it: `[`, the name `class` in any case, and one of
+the operators `=`, `|=`, `^=`, `$=`, and `*=`. Blanks of CSS (a space, a tab, a
+line feed, a carriage return, and a form feed) may stand between these parts,
+and so may a comment, which separates two tokens as a blank does. The namespace
+prefix `*|` or `|` may stand before the name, and a letter of the name may be an
+escape of CSS (`[\63 lass*="c d"]`). A comment inside the name splits it
 (`[cla/**/ss*="c d"]` selects another attribute, and the figure was the same for
 both texts, also on the line after `// /*`), and a no-break space (U+00A0) is no
 blank of CSS. A comment that is not closed runs to the end of the text, so a
@@ -14353,6 +14372,8 @@ block/styles/class-name-runs-kept-selector-after-comment-start-in-line-comment-a
 [fixture: block/styles/class-name-runs-collapsed-selector-in-custom-property]
 [fixture: block/styles/class-name-runs-collapsed-selector-without-a-rule]
 [fixture: block/styles/class-name-runs-collapsed-selector-in-font-family-value]
+[fixture:
+block/styles/class-name-runs-collapsed-class-def-selector-in-a-declaration]
 
 The styles of a `classDef` are read from their start as the declarations of one
 rule, as 11.7.0 writes them into the style sheet: a `;` ends each style between
@@ -14821,14 +14842,14 @@ with `[fill*="0,   0"]` in a sequence diagram and with `[stroke*="0,  0"]` in a
 hand-drawn Venn diagram (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 CSS applies to the whole figure, so the formatter looks for such selectors for
-the whole diagram: in the style sheets of the settings and, in a block diagram,
-in the styles of each `classDef`, which 11.7.0 writes into the style sheet as
-they are (see [Class texts that CSS can read](#class-texts-that-css-can-read)).
-Formatting writes no selectors, so it finds the same ones before and after
-formatting. Selectors count as they do for `class` (see
+the whole diagram: in the style sheets of the settings and, in a block or a
+state diagram, in the styles of each `classDef` (see
+[Class texts that CSS can read](#class-texts-that-css-can-read)). Formatting
+writes no selectors, so it finds the same ones before and after formatting.
+Selectors count as they do for `class` (see
 [Class texts that CSS can read](#class-texts-that-css-can-read)), with `~=` too,
-since a space after a comma can split a word. Here the selector of a rule nested
-in that of a `classDef` counts too: with `&[style*="#ABC"] { opacity: 0.2 }`,
+since a space after a comma can split a word. The selector of a rule nested in
+that of a `classDef` counts as well: with `&[style*="#ABC"] { opacity: 0.2 }`,
 some versions that count draw a block with `fill:#ABC` paler than one with
 `fill:#abc`. A selector that only asks for the attribute (`[fill]`) matches both
 forms.
@@ -14836,6 +14857,7 @@ forms.
 [fixture: block/colors/color-kept-where-a-class-definition-writes-a-selector]
 [fixture: block/colors/color-kept-where-a-class-definition-nests-a-selector]
 [fixture: state/colors/color-kept-where-a-class-definition-writes-a-selector]
+[fixture: state/colors/color-kept-where-a-class-definition-nests-a-selector]
 
 Where a selector compares `fill` by value, the formatter keeps every `rect`
 color and every `box` candidate that a browser can read as a color. A candidate
@@ -15202,7 +15224,7 @@ The lists stay without the space in these places:
 | `class`, `click`, and `linkStyle` of a flowchart and of an agentflow | rejected (see [flowchart](./flowchart.md#whitespace-between-tokens) and [agentflow](./agentflow.md#single-space-gaps)) |
 | `classDef` names of a flowchart and of an agentflow                  | `classDef a, b fill:red` gives `a` the style `b fill:red`, and `b` none: the Db differs                                |
 | `class` ids of a block diagram                                       | the id after the space gets no class: `class A, B x` leaves `B` without it                                             |
-| the classes of a `class` statement of a block and of a state diagram | `x, y` is one class with that name, as `x,y` is one class named `x,y`: the Db differs                                  |
+| the classes of a `class` statement of a block and of a state diagram | `x, y` gives the classes `x,` and `y`, and `x,y` the one class `x,y`: a `classDef y` reaches only the first            |
 | `style` ids of a state diagram                                       | `style A, B fill:red` gives `A` the style `B fill:red`: the Db differs                                                 |
 | `click` ids of a Gantt chart                                         | rejected (see [Gantt](./gantt.md#click-statements))                                                                    |
 

@@ -1254,12 +1254,13 @@ A U+2028 or U+2029 after the `,` stays where it is.
 [test: U+2028 after the comma of a state class statement] [test: U+2029 after
 the comma of a state class statement]
 
-No space is added or removed beside the `,` of the classes after the ids,
-`class A x,y`, or of the ids of a `style` statement, `style A,B fill:red`:
-`x, y` would be one class named `x, y`, and `style A, B fill:red` would give `A`
-the style `B fill:red`, so the drawing would change in every version that counts
-(see [Lists separated by commas](./compatibility.md#lists-separated-by-commas)
-and
+At a `,` of the classes after the ids, `class A x,y`, or of the ids of a `style`
+statement, `style A,B fill:red`, no space is added where none is written, and
+where spaces are written, at least one stays: `class A x, y` gives the state the
+classes `x,` and `y`, so that a `classDef y` reaches it, `class A x,y` gives it
+the one class `x,y`, and `style A, B fill:red` would give `A` the style
+`B fill:red`, so the drawing would change in every version that counts (see
+[Lists separated by commas](./compatibility.md#lists-separated-by-commas) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: whitespace-between-tokens/comma-lists-without-space-kept]

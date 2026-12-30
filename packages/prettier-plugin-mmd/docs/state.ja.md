@@ -1384,10 +1384,12 @@ whitespace-between-tokens/class-statement-class-tab-between-spaces-collapsed]
 
 ids の後ろのクラス（`class A x,y`）と、
 `style` 文の id（`style A,B fill:red`）では、
-`,` の横の空白を足すことも除くこともしません。
-`x, y` と書くと、`x, y` という名前の 1 つのクラスになり、
-`style A, B fill:red` は `A` にスタイル `B fill:red` を付けるので、
-対象にするどの版でも描画が変わります。
+`,` の横に空白が書かれていなければ足さず、
+書かれていれば少なくとも 1 つは残します。
+`class A x, y` は状態に `x,` と `y` の 2 つのクラスを付けるので、
+`classDef y` が当たり、`class A x,y` が付けるのは 1 つのクラス `x,y` です。
+`style A, B fill:red` は `A` にスタイル `B fill:red` を付けます。
+そのため、対象にするどの版でも描画が変わります。
 詳しくは [コンマで区切る一覧](./compatibility.ja.md#コンマで区切る一覧)と
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。

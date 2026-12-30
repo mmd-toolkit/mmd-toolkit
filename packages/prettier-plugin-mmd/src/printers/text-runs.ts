@@ -1877,9 +1877,10 @@ function findSlots(
 
 /**
  * Which runs stay in the text that the field `key` of the statement `node`
- * holds, for a text of a sequence diagram that mermaid.js reads instead of
- * drawing it (see `linkTextSlots`, `jsonTextSlots`, and
- * `elementIdTextSlots`).
+ * holds, where mermaid.js does not only draw that text: it reads it (see
+ * `linkTextSlots`, `jsonTextSlots`, and `elementIdTextSlots`), or a tab in it
+ * can be a character of it (see `singleTabTextSlots` and
+ * `spaceSplitTextSlots`).
  */
 function findReadRuns(node: Node, key: string): KeptRuns | undefined {
   if (linkTextSlots[node.type]?.includes(key) === true) return "link parts"
@@ -1894,11 +1895,9 @@ function findReadRuns(node: Node, key: string): KeptRuns | undefined {
 
 /**
  * Records the ranges of the texts below `node` in the fields of the slots.
- * `keeps` tells which runs stay in `node` as a text of a sequence diagram,
- * which the statement that holds it decides: the runs of tabs alone where
- * mermaid.js can wrap the text (see `canWrapText`), or the runs in the parts
- * that mermaid.js reads of a `link`, `links`, or `properties` statement, or all
- * the runs of a `details` statement (see `findReadRuns`).
+ * `keeps` tells which runs stay in the texts of `node`, which the statement that
+ * holds them decides: the runs of tabs alone where mermaid.js can wrap the text
+ * (see `canWrapText`), or those that `findReadRuns` names for its field.
  */
 function collectTexts(
   source: Source,

@@ -1668,6 +1668,7 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [block](./compatibility.ja.md#css-が読めるクラスのテキスト)                    | `%%{init: {"themeCSS": "// /*\u005cn[cla/**/ss*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nblock-beta\nA\nclass A c   d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `%%{init: {"themeCSS": "// /*\u005cn[cla/**/ss*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nblock-beta\n  A\n  class A c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [block](./compatibility.ja.md#css-が読めるクラスのテキスト)                    | `block-beta\nA\nclassDef k fill:red} // [class*="c d"] * {fill:blue\nclass A c   d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `block-beta\nA\nclassDef k fill:red} // [class*="c d"] * {fill:blue\nclass A c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 11.7.0 は同じに描く、ほかはどちらも拒否する                                                                                            |
 | [block](./compatibility.ja.md#css-が読めるクラスのテキスト)                    | `block-beta\nA\nclassDef k fill:red} // /* #10;[class*="c d"] * {fill:blue\nclass A c   d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `block-beta\nA\nclassDef k fill:red} // /* #10;[class*="c d"] * {fill:blue\nclass A c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 11.7.0 は同じに描く、ほかはどちらも拒否する                                                                                            |
+| [block](./compatibility.ja.md#css-が読めるクラスのテキスト)                    | `block-beta\nA\nclassDef k :is(& #44;[class*="c  d"]) rect {opacity:0.2!important}\nclass A k\nclass A c  d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `block-beta\nA\nclassDef k :is(& #44;[class*="c  d"]) rect {opacity:0.2!important}\nclass A k\nclass A c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く。`dagre` でも同じ                                                                 |
 | [block](./compatibility.ja.md#同じに描かれるスタイル)                          | `block-beta\nA\nstyle A font-family:'a  :  b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `block-beta\nA\nstyle A font-family:'a: b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0 は違って描く、ほかは同じに描く                                                                                          |
 | [block](./compatibility.ja.md#同じに描かれるスタイル)                          | `block-beta\nA\nclassDef k font-family:x,"a  :  b\nclass A k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `block-beta\nA\nclassDef k font-family:x,"a: b\nclass A k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 11.7.0 は違って描く、ほかは同じに描く                                                                                                  |
 | [block](./compatibility.ja.md#同じに描かれるスタイル)                          | `block-beta\nA\nstyle A fill:red,url(http://x  :  y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `block-beta\nA\nstyle A fill:red,url(http://x: y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0 は違って描く、ほかは同じに描く                                                                                          |
@@ -3967,6 +3968,7 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [sequence](./sequence.ja.md#コメント)                                          | `sequenceDiagram\nA->>B: x\u00a0%% c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `sequenceDiagram\nA->>B: x%% c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
 | [sequence](./sequence.ja.md#行区切り)                                          | `sequenceDiagram\ntitle T\u2028# c\nparticipant A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `sequenceDiagram\ntitle T # c\nparticipant A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じで、テキストの幅と、アクセシビリティツリーでのテキストの名前が違う                                                           |
 | [sequence](./sequence.ja.md#行区切り)                                          | `sequenceDiagram\ntitle T\u2028# c\nparticipant A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `sequenceDiagram\ntitle T# c\nparticipant A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じで、テキストの幅と、アクセシビリティツリーでのテキストの名前が違う                                                           |
+| [state](./compatibility.ja.md#css-が読めるクラスのテキスト)                    | `stateDiagram-v2\nA --> B\nclassDef k :is(& #44;[class*="c  d"]) rect {opacity:0.2!important}\nclass A k c  d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `stateDiagram-v2\nA --> B\nclassDef k :is(& #44;[class*="c  d"]) rect {opacity:0.2!important}\nclass A k c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く。`dagre` でも同じ                                                                 |
 | [state](./compatibility.ja.md#同じに描かれる色)                                | `stateDiagram-v2\nA --> B\nclass B c\nstyle A fill:#F9F,stroke:#ABCDEF\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `stateDiagram-v2\nA --> B\nclass B c\nstyle A fill:#f9f,stroke:#abcdef\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは同じに描く                                                                                            |
 | [state](./compatibility.ja.md#同じに描かれる色)                                | `stateDiagram-v2\nA --> B\nclassDef c fill:#DEADBE,color:#C0FFEE\nclass B c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `stateDiagram-v2\nA --> B\nclassDef c fill:#deadbe,color:#c0ffee\nclass B c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [state](./compatibility.ja.md#古い版がコメントとして読む-state-の行)           | `stateDiagram-v2\na%b c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `stateDiagram-v2\n  a%b\n  c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
@@ -11101,15 +11103,22 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   CSS は同じに読みます（詳しくは
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
   そのため、どれも宣言のある図でも空白 1 つで印字します。
-  ただし、ブロックのテキストの、2 つの文字の間にあるタブだけの連なりは、
-  ブロックが折り返されるので、宣言のない図と同じに、書かれたまま残します。
+  ただし次の 2 つの連なりは、宣言のない図と同じに、書かれたまま残します。
+  ブロックのテキストの、2 つの文字の間にあるタブだけの連なりは、
+  ブロックが折り返されるためです。
+  状態図の `class` 文のクラスの、タブで始まるか終わる連なりは、
+  そのタブが名前の一部になるためです。
   また、これらのうち連なりを保つタグを含むテキストは、書かれたまま残します。
   図の規則に直接ある宣言が届くテキストは、それより少なく、
   下の `fontFamily` の段落が定めます。
 
+  [fixture: state/whitespace-between-tokens/class-statement-class-run-white-space-collapsed]
+  [fixture: state/whitespace-between-tokens/class-statement-class-tab-at-name-white-space-kept]
+
   ほかの場合なら連なりを空白 1 つで印字するテキストのうち、次のものは、
   一部のタグがあると連なりを残します。
   mermaid.js が HTML として描くことがある、block 図のブロックのラベルと、
+  class 図の namespace のラベルと、
   flowchart の subgraph のタイトルと agentflow 図のフローのタイトルは、`<pre>`、
   `<textarea>` があるときと、タグと `style` 属性があるとき残します。
   architecture 図のサービスのアイコンのテキストと、
@@ -11129,7 +11138,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   `white-space` を宣言できるので、整形器は宣言を読まずに連なりを残します。
   ほかのタグは連なりを残しません。
   これらのテキストの `<b>`、`<i>`、`<code>`、`<p>` の中と、
-  ブロックのラベルと subgraph やフローのタイトルの `<br/>` の横では、
+  ブロックと namespace のラベル、
+  subgraph やフローのタイトルの `<br/>` の横では、
   連なりでも空白 1 つでも図は同じでした。
   ほかのすべてのテキストでは、`<` はほかの文字と同じで、連なりを残しません。
   その横が連なりでも空白 1 つでも、
@@ -11159,6 +11169,10 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: block/shapes/label-less-than-runs-collapsed]
   [fixture: block/styles/class-name-tag-runs-collapsed]
   [fixture: sequence/whitespace-between-tokens/rect-color-tag-runs-collapsed]
+  [fixture: class/labels/namespace-label-tag-runs-kept]
+  [fixture: class/labels/namespace-label-textarea-tag-runs-kept]
+  [fixture: class/labels/namespace-label-style-attribute-tag-runs-kept]
+  [fixture: class/labels/namespace-label-bold-tag-runs-collapsed]
 
   [fixture: sequence/whitespace-between-tokens/html-tag-runs-collapsed]
   [fixture: sequence/whitespace-between-tokens/link-html-tag-runs-collapsed]
@@ -14207,16 +14221,25 @@ CSS が `class` 属性に届く経路は 2 つです。
 設定は、フロントマターの `config` の下か、`init` ディレクティブに書きます。
 mermaid.js は、ディレクティブをテキストのどこにあっても読みます。
 コメント行の中でも、ヘッダーの行でも、ヘッダーと最初の文の間でも同じです。
-もう 1 つは、11.7.0 の block 図と状態図の `classDef` です。
-`classDef` は、クラスのスタイルを書かれたままスタイルシートに入れます。
+もう 1 つは、block 図と状態図の `classDef` です。
+mermaid.js は、このスタイルをクラスの規則の中に書きます。
+スタイルには、その規則に入れ子にした規則を書けて、そのセレクターは、
+クラスが指さない要素にも当たります。
+例は `classDef k :is(& #44;[class*="c  d"]) rect {opacity:0.2!important}` です。
+`#44;` は `,` を書くので、
+このセレクターは図のすべての要素の `class` を読みます。
+さらに 11.7.0 は、スタイルを書かれたままスタイルシートに入れます。
 そのため `}` がクラスの規則を閉じ、その後ろのセレクターは別の規則になります。
 例は `classDef k fill:red}[class*="c d"] * {fill:blue` です。
 対象にするほかの版は、このような値を拒否するか、
 受け付けてもセレクターを読みません。
 受け付ける値の例は `content:"}"}[class*="c d"] * {fill:blue` です。
-どちらも、このようなセレクターを付けて両方のテキストを描くと、図が違いました。
-`themeCSS` と `fontFamily` は対象にするすべての版で、
-`classDef` は 11.7.0 で違いました。
+このようなセレクターを、設定に書く形と、
+`classDef` のこの 2 つの場所に書く形で付けて、両方のテキストを描くと、
+図が違いました。
+`themeCSS`、`fontFamily`、入れ子の規則は対象にするすべての版で、
+`}` の後ろのセレクターは 11.7.0 で違いました（詳しくは
+[対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
 [fixture: block/styles/class-name-runs-kept-selector-contains]
 [fixture: block/styles/class-name-runs-kept-selector-after-header]
@@ -14227,13 +14250,13 @@ mermaid.js は、ディレクティブをテキストのどこにあっても読
 [fixture: block/styles/class-name-runs-kept-class-def-closes-its-rule]
 [fixture: block/styles/class-name-runs-kept-class-def-closes-its-rule-after-string]
 [fixture: state/whitespace-between-tokens/class-statement-class-run-class-def-closes-its-rule]
+[fixture: block/styles/class-name-runs-kept-class-def-nested-selector-leaves-its-rule]
+[fixture: block/styles/class-name-runs-kept-class-def-selector-in-nested-rule]
+[fixture: state/whitespace-between-tokens/class-statement-class-run-class-def-nested-selector-kept]
 
 次のものは `class` 属性に届きません。
-ラベルの中の `<style>` 要素、
-要素の `style` 属性になる値を持つ block 図の `style` 文、
-`classDef` の規則を閉じる `}` より前のセレクターです。
-最後のものは、宣言の中にあっても、そこに入れ子になった規則にあっても同じです。
-入れ子の例は `x{fill:red} [class*="c d"] * {fill:blue` です。
+ラベルの中の `<style>` 要素と、
+要素の `style` 属性になる値を持つ block 図の `style` 文です。
 これらのどれでも、すべてのクラスのテキストに一致するセレクターは、
 一致しないセレクターと同じ図を描いたので、CSS は効いておらず、
 テキストを受け付ける、対象にするどの版でも、両方のテキストが同じに描かれました。
@@ -14241,12 +14264,12 @@ mermaid.js を使う側の設定のうち、テキストの外にあるものは
 
 [fixture: block/styles/class-name-runs-collapsed-style-element-in-label]
 [fixture: block/styles/class-name-runs-collapsed-style-closes-its-rule]
-[fixture: block/styles/class-name-runs-collapsed-class-def-selector-in-a-declaration]
-[fixture: block/styles/class-name-runs-collapsed-class-def-selector-in-nested-rule]
 
 上のクラスのテキストは、設定が与えるスタイルシートか、
-block 図か状態図の `classDef` で、クラスの規則を閉じる `}` の後ろに、
+block 図か状態図の `classDef` に、
 `class` の値を比べる属性セレクターを持つ規則があれば、書かれたまま残します。
+`classDef` では、クラスの規則に入れ子にした規則と、
+その規則を閉じる `}` の後ろの規則を数えます。
 属性セレクターは、`[`、大文字小文字を問わない名前 `class`、演算子 `=`、`|=`、
 `^=`、`$=`、`*=` のどれかからなります。
 これらの間に、CSS の空白（空白、タブ、改行、復帰、改ページ）があってもかまわず、
@@ -14348,6 +14371,7 @@ CSS は図全体に適用されるので、
 [fixture: block/styles/class-name-runs-kept-selector-on-the-line-of-a-line-comment]
 [fixture: block/styles/class-name-runs-kept-selector-after-comment-start-in-line-comment-after-text]
 [fixture: block/styles/class-name-runs-collapsed-selector-in-property-value]
+[fixture: block/styles/class-name-runs-collapsed-class-def-selector-in-a-declaration]
 [fixture: block/styles/class-name-runs-collapsed-selector-in-custom-property]
 [fixture: block/styles/class-name-runs-collapsed-selector-without-a-rule]
 [fixture: block/styles/class-name-runs-collapsed-selector-in-font-family-value]
@@ -14865,14 +14889,14 @@ Venn 図には色関数がありません。
 色関数の空白を変えると図が変わります（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 CSS は図全体に当たるので、そうしたセレクターは図を単位に調べます。
-調べるのは設定のスタイルシートと、block 図では、各 `classDef` のスタイルです。
-11.7.0 はこれを書かれたままスタイルシートへ書きます（詳しくは
+調べるのは設定のスタイルシートと、
+block 図と状態図では各 `classDef` のスタイルです（詳しくは
 [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト) を参照）。
 整形はセレクターを書かないので、書かれた形と印字した形で答えは同じです。
 セレクターは `class` のものと同じように数えます（詳しくは
 [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト) を参照）。
 コンマの後に空白を足すと語が分かれることがあるので、`~=` も数えます。
-ここでは、`classDef` の規則に入れ子にした規則のセレクターも数えます。
+`classDef` の規則に入れ子にした規則のセレクターも数えます。
 `&[style*="#ABC"] { opacity: 0.2 }` があると、対象にする版の一部は、
 `fill:#ABC` のブロックを `fill:#abc` のブロックより薄く描きます。
 属性の有無だけを尋ねるセレクター（`[fill]`）は、どちらの形にも一致します。
@@ -14880,6 +14904,7 @@ CSS は図全体に当たるので、そうしたセレクターは図を単位�
 [fixture: block/colors/color-kept-where-a-class-definition-writes-a-selector]
 [fixture: block/colors/color-kept-where-a-class-definition-nests-a-selector]
 [fixture: state/colors/color-kept-where-a-class-definition-writes-a-selector]
+[fixture: state/colors/color-kept-where-a-class-definition-nests-a-selector]
 
 `fill` の値を比べるセレクターがあるときは、どの `rect` の色も、
 ブラウザーが色と読む `box` の候補も、すべて書かれたまま残します。
@@ -15263,7 +15288,7 @@ mermaid.js が空白を拒否するか、別のものとして読む所では、
 | flowchart と agentflow の `class`、`click`、`linkStyle` | 拒否される（[flowchart](./flowchart.ja.md#トークンの間の空白) と [agentflow](./agentflow.ja.md#single-space-gaps) を参照） |
 | flowchart と agentflow の `classDef` の名前             | `classDef a, b fill:red` は、`a` にスタイル `b fill:red` を付け、`b` には付けない。Db が違う                               |
 | block 図の `class` の id                                | 空白の後の id にはクラスが付かない。`class A, B x` は `B` にクラスを付けない                                               |
-| block 図と state 図の `class` の文のクラス              | `x, y` はその名前の 1 つのクラスで、`x,y` が `x,y` という 1 つのクラスであるのと同じ。Db が違う                            |
+| block 図と state 図の `class` の文のクラス              | `x, y` は `x,` と `y` の 2 クラス、`x,y` は 1 クラス `x,y`。`classDef y` は前者だけに当たる                                |
 | state 図の `style` の id                                | `style A, B fill:red` は `A` にスタイル `B fill:red` を付ける。Db が違う                                                   |
 | Gantt 図の `click` の id                                | 拒否される（[Gantt](./gantt.ja.md#click-文) を参照）                                                                       |
 
