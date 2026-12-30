@@ -5759,7 +5759,8 @@ flowchart LR
   }
 ```
 
-移動できる複数行ブロックでは、本文の全行を同じ数の半角空白だけ動かし、
+移動できる複数行ブロックでは、
+ディレクティブを含まないコメント行を除く本文の全行を同じ数の半角空白だけ動かし、
 文字がある最も浅い行を、ブロックを開く行の 1 段内側に置きます。
 入れ子の YAML を含む行どうしの字下げの差を保ち、内側にも外側にも動かします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
@@ -5778,6 +5779,8 @@ YAML は、普通のスカラーと引用符のスカラーの末尾の改行と
 `|+` か `>+` を持つブロックでは、`}` をテキストの後に残します。
 この 2 つはスカラーの末尾の改行をすべて保つので、
 `}` の前に改行を入れると値の改行が 1 つ増えます。
+`label: %%{x}%%|` のように、ディレクティブの後の `|` と `>` も同じです。
+mermaid.js は、ブロックを読む前にディレクティブを取り除くからです。
 
 [fixture: data-blocks/zero-and-shallow] [fixture: data-blocks/deep-nested-yaml]
 [fixture: data-blocks/closing-after-text]
@@ -5790,6 +5793,8 @@ YAML は、普通のスカラーと引用符のスカラーの末尾の改行と
 [fixture: data-blocks/closing-after-tagged-keep-text]
 [fixture: data-blocks/closing-after-keep-indicator-line]
 [fixture: data-blocks/closing-after-blank-line]
+[fixture: data-blocks/directive-before-a-literal-scalar-mark-spaces-kept]
+[fixture: data-blocks/directive-before-a-mark-that-keeps-line-breaks-kept]
 
 次の条件をすべて満たす場合だけ動かし、満たさなければ書かれた桁を保ちます。
 
@@ -6125,15 +6130,23 @@ swimlane のノードのデータブロックの値の中の U+2028 と U+2029 �
 [test: data blocks: flowchart U+2029 inside a value on one line]
 [test: data blocks: swimlane U+2028 and U+2029 inside a value on one line]
 
-移動できるブロック内の字下げしたコメント行は、ほかの本文行と一緒に動かし、
-書かれた行とテキストを保ちます。
+対象のブロックの中でディレクティブを含まないコメント行は、
+書かれた行にテキストのまま残し、その後の最初のテキストの行、
+なければ最後のテキストの行に揃えます。
+mermaid.js はブロックを読む前にその行を取り除くので、
+リテラルや折り畳みのスカラーの中でも同じです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) は、
+コメント行を周りの行に揃えるからです。
 コメントの本文の先頭の空白と中の空白の連なりは、書かれたまま保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 それらを書かれたまま保つからです。
 Prettier は `//    spaced   text` を書かれたまま印字します。
+ディレクティブを含むコメント行は、本文のほかの行と同じように動かします。
 
 [fixture: flowchart/data-blocks/comment-text-as-written]
 [fixture: data-blocks/indented-comment-line]
+[fixture: data-blocks/comment-line-in-a-block-scalar-moved]
+[fixture: data-blocks/comment-line-with-a-directive-moved-with-the-block]
 
 入力
 ([data-blocks/deep-nested-yaml-input.mmd](../tests/fixtures/flowchart/data-blocks/deep-nested-yaml-input.mmd)):

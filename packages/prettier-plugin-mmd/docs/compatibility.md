@@ -674,7 +674,7 @@ drawing shows that no version that counts needs the form.
 | [requirement](./compatibility.md#the-quotes-of-a-text)                                                                       | `text: "risk high"`                                                                                                                                                                                                                                                                                                                                                                    | `text: risk high`                                                                                                       | [3](./printed-form.md#3-a-spelling)                                                        | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                | [fixture: requirement/fields/plain-values-without-quotes]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | [requirement](./compatibility.md#requirement-lines-that-the-place-or-the-whitespace-decides)                                 | `accDescr: direction TB` or `accDescr: direction RL` at column one                                                                                                                                                                                                                                                                                                                     | the line indented by two spaces                                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw different accessible text                                                                                                          | [fixture: requirement/accessibility-statements/first-column-description-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [sequence](./sequence.md#comments)                                                                                           | `accDescr {style:#x;} A->>B: x #a;`                                                                                                                                                                                                                                                                                                                                                    | `accDescr {style:#x;}`, then the message on a line of its own                                                           | [4](./printed-form.md#forms-decided-under-rule-4)                                          | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw another description with the other form                                                        | [fixture: sequence/statements-one-per-line/comment-entity-after-a-block-with-its-own-semicolon-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| [sequence](./sequence.md#colons)                                                                                             | `A ->> B: ` (a space or a tab after the `:`)                                                                                                                                                                                                                                                                                                                                           | `A ->> B:`                                                                                                              | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 rejects a `:` with nothing after it                                                                                                                                 | [fixture: sequence/colons/whitespace-only-text]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| [sequence](./sequence.md#colons)                                                                                             | `A ->> B: ` (a space after the `:`)                                                                                                                                                                                                                                                                                                                                                    | `A ->> B:`                                                                                                              | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 rejects a `:` with nothing after it                                                                                                                                 | [fixture: sequence/colons/whitespace-only-text]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [sequence](./sequence.md#arrow-spacing)                                                                                      | `A<<->>B` printed `A<<->> B`                                                                                                                                                                                                                                                                                                                                                           | `A <<->> B`                                                                                                             | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 reads the `<<` as part of the name before it                                                                                                                        | [fixture: sequence/arrow-spacing/bidirectional-arrow-gap-before-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [sequence](./sequence.md#whitespace-between-tokens)                                                                          | `participant A @{ x }`, a data block without `:`, `,`, `;`, or `>`                                                                                                                                                                                                                                                                                                                     | `participant A@{ x }`                                                                                                   | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | 10.9.8 and 11.7.0 read the block as a part of the name of the participant, with the whitespace                                                                             | [fixture: sequence/whitespace-between-tokens/data-block-name-gap-before-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [sequence](./sequence.md#whitespace-between-tokens)                                                                          | `participant A@{ x } %% c`, with three spaces before the `%%`, a data block without `:`, `,`, `;`, or `>`, and no alias                                                                                                                                                                                                                                                                | `participant A@{ x } %% c`, with one space before the `%%`                                                              | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 and 11.7.0 read the block and the gap as a part of the name                                                                                                         | [fixture: sequence/whitespace-between-tokens/data-block-name-comment-gap-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
@@ -3658,7 +3658,7 @@ the result of a row names an `id`, the page held a `script` element of type
 | [sequence](./sequence.md#arrow-spacing)                                                     | `sequenceDiagram\n1->> 2: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `sequenceDiagram\n1->>2: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [sequence](./sequence.md#arrow-spacing)                                                     | `sequenceDiagram\ntitle->> B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | `sequenceDiagram\ntitle->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [sequence](./sequence.md#colons)                                                            | `sequenceDiagram\nA->>B: %%{init: {}}%%  \n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `sequenceDiagram\n  A ->> B: %%{init: {}}%%\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
-| [sequence](./sequence.md#colons)                                                            | `sequenceDiagram\nA->>B:\t%%{init: {}}%%  \n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `sequenceDiagram\n  A ->> B:\t%%{init: {}}%%\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
+| [sequence](./sequence.md#colons)                                                            | `sequenceDiagram\nA->>B:\t%%{init: {}}%%  \n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `sequenceDiagram\n  A ->> B: %%{init: {}}%%\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [sequence](./sequence.md#line-separators)                                                   | `sequenceDiagram\nautonumber 5\u2028# c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | ---                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | rejected by every one                                                                                                                                                           |
 | [sequence](./sequence.md#line-separators)                                                   | `sequenceDiagram\nautonumber 5\u2029# c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | ---                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | rejected by every one                                                                                                                                                           |
 | [sequence](./sequence.md#multi-line-values)                                                 | `sequenceDiagram\naccDescr {\nx  \n\n  \ny  \n}\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `sequenceDiagram\naccDescr {\nx  \n\n  \ny\n}\nA->>B: x\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
@@ -13662,6 +13662,15 @@ Wardley map that starts with a directive and a tab, and the same text without
 the directive] [test: the link text of a Wardley map that starts with a
 directive that holds a line break, and the same text without the directive]
 
+In the text of a mindmap node without a shape, a run inside the text stays after
+a directive as it stays without one: some of the versions that count draw a long
+node text with a run otherwise than with one space (see
+[Mindmap texts that are drawn the same](#mindmap-texts-that-are-drawn-the-same)),
+and the font decides which texts these are, which the formatter does not know.
+
+[test: runs after a directive at the start of the text of a mindmap node]
+[fixture: mindmap/node-text/long-text-runs-kept]
+
 A no-break space after the directive that starts the `title` of a sequence
 diagram, a C4 diagram, or a Venn diagram stays as written, as it does at the
 start of a title without a directive (see
@@ -14705,10 +14714,12 @@ colors of other places are texts of another kind and stay as written: the labels
 and the titles (a `<span>` with `style='color:#F00'` in a label is a label), the
 notes, the arguments of a call of a C4 diagram (`$bgColor="#FFF"`), the colors
 of the boxes and the rectangles of a sequence diagram (not the commas of a color
-function, see below), and the settings of the frontmatter and of the directives.
-The `classDef` of a treemap is printed so too: the versions that count draw
-`classDef zz color:#ABC` and `classDef zz color:#abc` the same where no selector
-of the settings compares their attribute (see
+function, see below; a `#` starts a comment there, unless a `;` ends a character
+reference that it opens, so `rect #FFF` holds no color), and the settings of the
+frontmatter and of the directives. The `classDef` of a treemap is printed so
+too: the versions that count draw `classDef zz color:#ABC` and
+`classDef zz color:#abc` the same where no selector of the settings compares
+their attribute (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 [Rule 3](./printed-form.md#3-a-spelling) gives lowercase hexadecimal colors here
 too, since the documentation examples write 64 colors with lowercase letters and
@@ -14737,6 +14748,7 @@ block/colors/colors-in-lower-case] [fixture:
 usecase/colors/colors-in-lower-case] [fixture:
 quadrant/colors/colors-in-lower-case] [fixture:
 venn/colors/colors-in-lower-case] [fixture: treemap/colors/colors-in-lower-case]
+[fixture: sequence/colors/rect-hex-is-a-comment]
 
 A color also keeps its case where a selector in the settings, or one that a
 `classDef` of a block diagram writes, compares by value an attribute of the
@@ -17777,17 +17789,26 @@ block is:
   out as well: mermaid.js reads the description without the whitespace at its
   ends, and such a block holds no text for it to surround. A line break inside a
   directive changes nothing of this: `accDescr { %%{x:`, a line break, and
-  `1}%% }` is printed without the two spaces. Whitespace that holds a U+2028 or
-  a U+2029 stays as written, and in a diagram type other than state only it
-  does: `accDescr {`, a U+2028, and `%%{init: {}}%% }` keeps the U+2028 and
-  leaves out the space before the `}`. A state diagram keeps such a line as
-  written as a whole, that space too (see
+  `1}%% }` is printed without the two spaces. A U+2028 or a U+2029 there is left
+  out in the same way: `accDescr {`, a U+2028, and `%%{init: {}}%% }` is printed
+  `accDescr {%%{init: {}}%%}`. It stays where taking it out would change which
+  `;` the line rule ignores: in `A[style:#x] accDescr {%%{x}%%`, a U+2028, and
+  `}; B[b;c]`, the line would then ignore the `;` of `b;c`. It also stays where
+  a space in its place would join the line with a direction line (see
+  [Line separators](./er.md#line-separators)). An empty block keeps a separator
+  in those places too. In a C4 diagram, a block that holds only directives on
+  the header line or before a boundary body keeps each U+2028 and U+2029, and
+  its other whitespace is printed as under
+  [Empty description blocks](./c4.md#empty-description-blocks). A state diagram
+  keeps such a line as written as a whole, the space too (see
   [Line separators](./state.md#line-separators)).
 
 [corpus fixture: flowchart/db-acc-descr-empty-block-keeps] [corpus fixture:
 flowchart/db-acc-descr-empty-replaces]
 
-[fixture: flowchart/accessibility-lines/empty-block-tight] [fixture:
+[fixture: flowchart/accessibility-lines/empty-block-tight] [test: requirement: a
+directive and U+2028 alone in a body] [test: flowchart: U+2028 in an empty block
+after a semicolon that the line rule would ignore] [fixture:
 flowchart/accessibility-lines/empty-block-spaced] [fixture:
 flowchart/accessibility-lines/empty-block-directive-kept] [fixture:
 flowchart/accessibility-lines/empty-block-directive-line-kept] [fixture:
@@ -17808,7 +17829,15 @@ flowchart/accessibility-lines/empty-block-directive-with-line-break-space-remove
 graph accessibility: flowchart directive-block-line-separator] [test: graph
 accessibility: flowchart directive-block-line-separator-before] [test: graph
 accessibility: flowchart directive-block-line-separator-between] [test: graph
-accessibility: flowchart directive-block-at-text-end] [fixture:
+accessibility: flowchart directive-block-at-text-end] [test: flowchart: a
+directive that holds a line break, after U+2028] [test: ER: a directive and
+U+2028 alone] [test: ER: a directive and U+2028 before a direction line] [test:
+state: a directive and U+2028 alone] [test: flowchart: a directive and U+2028
+before a semicolon that the line rule would ignore] [fixture:
+c4/empty-description-blocks/header-directive-only-spaces-kept] [fixture:
+c4/empty-description-blocks/boundary-directive-only-opener-space-kept] [test:
+c4: a directive and U+2028 alone on the header line] [test: c4: a directive and
+U+2028 alone before a boundary body] [fixture:
 architecture/description-blocks/empty-block-directive-braces] [fixture:
 block/empty-description-blocks/empty-block-directive-braces] [fixture:
 cynefin/description-blocks/empty-block-directive-braces] [fixture:
@@ -18277,20 +18306,24 @@ gitgraph/references/names-that-need-quotes] [fixture:
 gitgraph/references/reference-forms]
 
 In a quadrant chart a text is printed without quotes where it is words of ASCII
-letters that end in digits, with one space between them, whose parts may be
-joined by a single `-`, and none of the parts is `title`, `classDef`,
-`accTitle`, `accDescr`, or a word that starts with `quadrant` (in any case), and
-the text holds no `x-axis` or `y-axis`: removing the quotes from `my-x-axis` is
-rejected in every version that counts (see
+letters, digits, `_`, and `-`, with one space between them, that do not start
+with a `-`, and where no run of letters starts a unit that the lexer reads on
+its own: `title` or `classDef` that no digit or `_` follows, `quadrantChart`,
+`quadrant-1` to `quadrant-4`, `x-axis`, or `y-axis`, in any case. The name of a
+point also keeps its quotes where it ends with `accTitle` or `accDescr` with no
+letter before it, which the lexer reads as the keyword with the `:` of the
+point. The lexer reads letters, digits, `_`, and `-` one by one and joins them
+into the text again, so `a1b`, `1a`, `x_1`, and `a-` are the same texts without
+quotes. A text without quotes starts with a word, so `-a` keeps its quotes, and
+removing the quotes from `my-x-axis` is rejected in every version that counts
+(see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-The lexer reads a letter after a digit or a `_` as the start of a word again, so
-a text with a `_`, a digit in the middle of a word, a number at its start or
-after a `-`, or a `-` at its start or its end or two together stays in quotes.
 
 [fixture: quadrant/quotes/plain-texts-without-quotes] [fixture:
 quadrant/quotes/texts-with-hyphens-without-quotes] [fixture:
-quadrant/quotes/texts-that-need-quotes] [fixture: quadrant/points/string-names]
-[fixture: quadrant/axes/strings]
+quadrant/quotes/texts-that-need-quotes] [fixture:
+quadrant/quotes/texts-with-digits-and-marks-without-quotes] [fixture:
+quadrant/points/string-names] [fixture: quadrant/axes/strings]
 
 In an XY chart a text is one word of ASCII letters, digits, `_`, and `-`, with
 no space: mermaid.js drops the spaces of a text without quotes, so a text of
@@ -19744,7 +19777,8 @@ covers the change. Keep each first gap-line tail, including whitespace needed
 before LF, in those diagram types, and keep value and directive interiors whole.
 The spaces and tabs at the end of such a tail are printed otherwise where the
 document of the diagram type says so ([class](./class.md#multi-line-statements),
-[requirement](./requirement.md#multi-line-statements)). Joining comment regions,
+[requirement](./requirement.md#multi-line-statements),
+[quadrant](./quadrant.md#multi-line-statements)). Joining comment regions,
 semicolon protections and diagram-specific value boundaries still take
 precedence. A directive whose lines after the first start with `*` is the
 exception: the spaces at the start of those lines change, as
@@ -19878,9 +19912,10 @@ sequence/comments/hash-after-colon-touching-comment-kept]
 
 Formatting therefore keeps two things of a line that the rule reads: whether
 whitespace stands between the `:` and the `#`, though not how much of it, and
-which `;` the rule ignores, so two lines are not joined, and the text of a line
-with a `;` that stays moves to another line only below the header word, where
-the line is split at a description block, as said below, or where a line of an
+which `;` the rule ignores, so two lines are not joined. The text of a line with
+a `;` that stays moves to another line only below the header word, where the
+line is split at a description block, in the diagram types whose lines are
+broken between their statements, each as said below, and where a line of an
 [ER](./er.md#statements-one-per-line) or a
 [state](./state.md#statements-one-per-line) diagram is split at a closing. The
 rule reads no other whitespace, so the rest is printed by the ordinary rules,
@@ -19898,10 +19933,11 @@ it, in a title of a radar chart]
 
 Both are accepted, so only the diagram shows the change. A line that holds a `;`
 outside closed directives, other than one that separates statements, ends a
-statement, or is dropped as said below, therefore keeps its statements on it and
-its `;` where they are, whether the rule applies to it or not; the rule does not
-read the whitespace between other tokens, so that is formatted as usual. The
-semicolon line rule does not read the gaps beside a link, so
+statement, or is dropped as said below, therefore keeps its `;` where they are,
+whether the rule applies to it or not, and, outside the diagram types of the
+next paragraph, its statements on it; the rule does not read the whitespace
+between other tokens, so that is formatted as usual. The semicolon line rule
+does not read the gaps beside a link, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the link one
 space on each side for spaces and tabs while the semicolons stay in place. See
 [Statements one per line](./flowchart.md#statements-one-per-line).
@@ -19911,6 +19947,53 @@ flowchart/statements-one-per-line/compat-semicolon-in-label-without-style-kept]
 [fixture: sequence/comments/semicolon-after-comment-kept] [fixture:
 class/labels/semicolon-line-kept] [fixture:
 state/descriptions-and-labels/semicolon-line-kept]
+
+In an architecture, cynefin, eventmodeling, gitGraph, info, packet, pie, radar,
+railroad, or Wardley diagram, such a line is broken between its statements as a
+line without a `;` is, since the rule reads the same after a break there:
+`complex "x;" clear "b"` is printed with each domain and each item on a line of
+its own. A `;` that the rule ignores stays touching what it follows, at the end
+of its line, so that the rule ignores it there too: the items of
+`complex "style:#x";"B"` are printed as `"style:#x";` and `"B"` on two lines.
+Such a line keeps its statements together
+
+- where breaking it would change which `;` the rule ignores, as in
+  `complex "style:""#x;"`, where a line break between the two items would leave
+  no `#` after the `:`;
+- where a statement on it that holds no other statement is printed over several
+  lines, as one whose text holds a line break is. One that is printed on one
+  line is split off wherever it is written, and so is a rule of `railroad-beta`
+  whose calls go to lines of their own (see
+  [Long lines](./railroad.md#long-lines)). What follows a description block on
+  its line is split off too, as said below;
+- where a statement on it keeps the gap before it as written, as an
+  eventmodeling `accDescr` does (see
+  [Common boundaries](./eventmodeling.md#common-boundaries));
+- where a comment on it holds a `;`, or a `;` follows a comment on it, since the
+  rule reads those `;` with the line that the comment stands on;
+- where it holds a hidden form, except one at the end of a line of an
+  eventmodeling `gwt`, whose sections and items are split all the same (see
+  [Hidden forms](./eventmodeling.md#hidden-forms)), or where a `;` decides where
+  it ends, as said below.
+
+[fixture: eventmodeling/semicolons/native-gwt-value] [fixture:
+radar/statements-one-per-line/semicolon-line-hidden-opening-in-a-text-over-lines-kept]
+[fixture:
+railroad/statements-one-per-line/semicolon-line-ebnf-rule-over-lines-split]
+[fixture: railroad/statements-one-per-line/semicolon-line-call-split] [fixture:
+railroad/statements-one-per-line/semicolon-line-call-with-a-text-over-lines-kept]
+[fixture: radar/statements-one-per-line/semicolon-line-curve-over-lines-split]
+[fixture: eventmodeling/semicolons/semicolon-line-frame-over-lines-split]
+[fixture: cynefin/semicolons/review-semicolon-following-pair] [fixture:
+radar/statements-one-per-line/semicolon-line-broken] [fixture:
+cynefin/semicolons/semi-selected-outside-string] [fixture:
+eventmodeling/semicolons/selected-external-semicolon-preserved] [fixture:
+cynefin/semicolons/match-across-items] [corpus fixture:
+eventmodeling/gram-common-leading-semicolon-after-padding] [fixture:
+cynefin/description-blocks/semicolon-in-following-comment] [fixture:
+radar/description-blocks/semicolon-in-comment] [fixture:
+eventmodeling/semicolons/semicolon-after-comment-kept] [fixture:
+cynefin/hidden-boundaries/semicolon-hidden-body-directive]
 
 A description block that a statement follows on its line is an exception,
 outside flowchart and agentflow diagrams. A block and what follows it are two
@@ -20091,6 +20174,15 @@ cynefin/header/colon-between-unclosed-directives-kept] [fixture:
 radar/header/semicolon-line-colon-between-unclosed-directives-kept] [fixture:
 eventmodeling/header/semicolon-line-first-title-kept] [fixture:
 pie/header/semicolon-line-flag-comment-directive-kept]
+
+The first statement of a quadrant chart goes below the header too, except where
+a `;` keeps the statements of that line together and a `;` stands between the
+header and the first statement (see
+[Statements one per line](./quadrant.md#statements-one-per-line)).
+
+[fixture: quadrant/statements-one-per-line/line-rule-line-goes-below-the-header]
+[fixture:
+quadrant/statements-one-per-line/semicolon-before-a-line-rule-line-stays-on-the-header-line]
 
 Flowchart, agentflow, sequence, quadrant, and xychart diagrams separate
 statements with `;`. In the other diagram types, an ignored `;` after a closing
@@ -22615,8 +22707,49 @@ Where the text starts on a line after the `{`, the whitespace between the `{`
 and that line break is left out, also where the raw body columns stay.
 `accDescr { ` followed by a line break is printed `accDescr {`, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: its row The
-end of a line leaves no spaces or tabs at the end of the line of the `{`. A
-`%% c` or a directive after the `{` stays, with the gap before it as under
+end of a line leaves no spaces or tabs at the end of the line of the `{`.
+
+A closed directive that nothing else follows on the line of the `{`, in a block
+with text, goes to a line of its own at the level of the lines of text, and the
+whitespace before it and after it is left out, also where it holds a U+2028 or a
+U+2029. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
+form, as Prettier prints a comment after the `{` of a body on a line of its own
+inside the body. The directive stays on the line of the `{` on the header line
+of a timeline that has a direction, such as `timeline LR`, in an event modeling
+diagram, and where a statement stands before `accDescr` on its line and the line
+rule ignores a `;` of that line. A directive that text follows on the line of
+the `{` stands on the line of that text, which goes to a line of its own where
+the braces do.
+
+[fixture:
+flowchart/multi-line-values/accdescr-block-opener-directive-trailing-dropped]
+[fixture:
+flowchart/multi-line-values/accdescr-block-opener-directive-after-run-moved]
+[fixture:
+flowchart/multi-line-values/accdescr-block-opener-directive-after-tab-moved]
+[fixture:
+flowchart/multi-line-values/accdescr-block-opener-directive-moved-in-subgraph]
+[fixture:
+usecase/direction-and-accessibility/accdescr-block-opener-directive-trailing-dropped]
+[fixture: treeview/description-blocks/opener-directive-trailing-dropped]
+[fixture: pie/description-blocks/opener-directive-trailing-dropped] [fixture:
+c4/description-blocks/opener-directive-trailing-dropped] [fixture:
+agentflow/accessibility/global-description-opener-directive-trailing-dropped]
+[fixture:
+timeline/header-and-direction/description-block-opener-directive-on-the-header-line]
+[fixture: eventmodeling/description-blocks/opener-directive-kept] [fixture:
+timeline/header-and-direction/description-block-opener-directive-without-a-direction]
+[fixture: pie/description-blocks/empty-line-after-moved-directive] [fixture:
+radar/description-blocks/kept-with-a-line-break-after-the-brace] [test:
+flowchart: U+2028 before an opening-line description directive, on a line of its
+own] [test: flowchart: U+2029 before an opening-line description directive, on a
+line of its own] [test: flowchart: U+2028 after an opening-line description
+directive, on a line of its own] [test: flowchart: U+2029 after an opening-line
+description directive, on a line of its own] [test: flowchart: U+2028 before a
+directive in a subgraph]
+
+A `%% c` that follows the `{` with no U+2028 or U+2029 between them, and a
+directive that stays there, have the gap before them as under
 [Directives between tokens](#directives-between-tokens), where a run or a tab
 becomes one space; the whitespace after a directive at the end of the line is
 left out like the whitespace after the `{`. The spaces and tabs after a `%% c`
@@ -22635,27 +22768,14 @@ Before reading the description, mermaid.js removes the directive and consumes
 the remaining whitespace with the opening brace. Spaces after an opening-line
 directive are therefore outside both the directive and the description, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them as
-spaces and tabs at the end of a line. A directive after the `{` is kept on the
-line of the `{`, unless text follows it there in a block whose braces go on
-lines of their own, where it stands on the line of that text. Text on the line
-of the `{` of a block that keeps its braces is spaced as any other token. This
-holds in every diagram type that has the block. In a flowchart, the opening line
-of a block over several lines stays as written where a directive and a U+2028 or
-a U+2029 stand on it before the text.
+spaces and tabs at the end of a line. Text on the line of the `{` of a block
+that keeps its braces is spaced as any other token. This holds in every diagram
+type that has the block.
 
 [fixture: flowchart/multi-line-values/accdescr-block-opener-whitespace-dropped]
 [fixture: flowchart/multi-line-values/accdescr-block-opener-tab-dropped]
 [fixture:
-flowchart/multi-line-values/accdescr-block-opener-directive-trailing-dropped]
-[fixture:
-flowchart/multi-line-values/accdescr-block-opener-directive-run-collapsed]
-[fixture:
-flowchart/multi-line-values/accdescr-block-opener-directive-tab-collapsed]
-[fixture:
 flowchart/multi-line-values/accdescr-block-opener-percent-text-gap-collapsed]
-[fixture:
-usecase/direction-and-accessibility/accdescr-block-opener-directive-trailing-dropped]
-[fixture: treeview/description-blocks/opener-directive-trailing-dropped]
 [fixture:
 flowchart/multi-line-values/accdescr-block-opener-comment-mark-trailing-dropped]
 [fixture:
@@ -22668,16 +22788,10 @@ usecase/direction-and-accessibility/accdescr-block-opener-comment-mark-trailing-
 [fixture:
 class/multi-line-values/accdescr-block-opener-comment-mark-trailing-dropped]
 [fixture: agentflow/accessibility/global-description-opener-comment-mark]
-[fixture: pie/description-blocks/opener-directive-trailing-dropped] [fixture:
-c4/description-blocks/opener-whitespace-dropped] [fixture:
-c4/description-blocks/opener-directive-trailing-dropped] [fixture:
-agentflow/accessibility/global-description-opener-whitespace-dropped] [fixture:
-agentflow/accessibility/global-description-opener-directive-trailing-dropped]
-[test: flowchart: U+2028 before an opening-line description directive] [test:
-flowchart: U+2029 before an opening-line description directive] [test:
-flowchart: U+2028 after an opening-line description directive] [test: flowchart:
-U+2029 after an opening-line description directive] [test: a no-break space and
-a U+3000 after the comment after the opening brace of a description block]
+[fixture: c4/description-blocks/opener-whitespace-dropped] [fixture:
+agentflow/accessibility/global-description-opener-whitespace-dropped] [test: a
+no-break space and a U+3000 after the comment after the opening brace of a
+description block]
 
 In the box mode of treeview, the `{` and the `}` stand at the level of the
 statement and every line of text keeps its column, the first one included, since
@@ -24000,16 +24114,22 @@ and tabs next to the first colon are normalized; the value spelling stays intact
 apart from the lower case of ordinary `color` and `stroke-color` values, which
 [rule 3](./printed-form.md#3-a-spelling) gives because the examples of quadrant
 charts write seven colors in lower case and none otherwise (see
-[Colors that are drawn the same](#colors-that-are-drawn-the-same)). A style with
-trivia, whitespace other than ASCII spaces and tabs, a semicolon or a second
-colon, or on a protected semicolon line, keeps its interior as written. The
-suffix after a second colon is not interpreted.
+[Colors that are drawn the same](#colors-that-are-drawn-the-same)). A directive
+beside that colon stands as
+[Directives between tokens](#directives-between-tokens) says. A style with a
+comment, or with whitespace other than ASCII spaces and tabs, a semicolon, or a
+second colon outside its directives, keeps its interior as written. The suffix
+after a second colon is not interpreted. Where the line rule reads a gap beside
+the colon, the gap keeps whether it holds whitespace. Where such a gap holds a
+directive, the style keeps its interior as written.
 
 [fixture: quadrant/styles/style-colon-padding] [fixture:
 quadrant/styles/style-colon-tab-padding] [fixture:
 quadrant/styles/style-extra-colon-kept] [fixture:
-quadrant/styles/style-directive-kept] [fixture:
-quadrant/styles/style-semicolon-protected]
+quadrant/styles/style-directive-colon-gaps] [fixture:
+quadrant/styles/style-after-the-last-semicolon] [fixture:
+quadrant/styles/style-colon-read-by-line-rule] [fixture:
+quadrant/styles/style-directive-read-by-line-rule-kept]
 
 ## Block diagram lines that the whitespace or the lexer decide
 
@@ -24155,7 +24275,61 @@ line for both the description and the statement after the comment, including its
 directives. A line break printed
 [inside an empty description before a boundary body](./c4.md#empty-description-blocks)
 also separates the continuation of the call from the line of `} {` when deciding
-their indentation.
+their indentation. In a pie chart, a gitGraph, packet, architecture, radar, use
+case, cynefin, info, treemap, wardley, or railroad diagram, a comment that a
+U+2028 or a U+2029 puts on the line of the `{` of an accessibility description
+block goes to a line of its own, and what follows it is placed as under
+[Description block indentation](#description-block-indentation). It stays on the
+line of the `{` where a statement stands before `accDescr` on that line and the
+line rule ignores a `;` of the line. A comment also goes to its own line on the
+header line of a C4 diagram in a block that holds only such comments and closed
+directives (see [Empty description blocks](./c4.md#empty-description-blocks)). A
+closed directive before such a comment on that line moves with it, and the
+whitespace between the two that holds a U+2028 or a U+2029 is printed as one
+space. On the header line of a C4 diagram, that whitespace stays, as it does
+where the two are written on the next line.
+
+[test: pie: U+2028 before a comment after the brace of a description block]
+[test: gitgraph: U+2028 before a comment after the brace of a description block]
+[test: packet: U+2028 before a comment after the brace of a description block]
+[test: architecture: U+2028 before a comment after the brace of a description
+block] [test: radar: U+2028 before a comment after the brace of a description
+block] [test: usecase: U+2028 before a comment after the brace of a description
+block] [test: cynefin: U+2028 before a comment after the brace of a description
+block] [test: info: U+2028 before a comment after the brace of a description
+block] [test: treemap: U+2028 before a comment after the brace of a description
+block] [test: wardley: U+2028 before a comment after the brace of a description
+block] [test: railroad: U+2028 before a comment after the brace of a description
+block] [test: railroad: U+2028 before a comment after the brace of a description
+block on a line with an ignored semicolon] [test: pie: U+2029 before a comment
+after the brace of a description block] [test: gitgraph: U+2029 before a comment
+after the brace of a description block] [test: packet: U+2029 before a comment
+after the brace of a description block] [test: architecture: U+2029 before a
+comment after the brace of a description block] [test: radar: U+2029 before a
+comment after the brace of a description block] [test: usecase: U+2029 before a
+comment after the brace of a description block] [test: cynefin: U+2029 before a
+comment after the brace of a description block] [test: info: U+2029 before a
+comment after the brace of a description block] [test: treemap: U+2029 before a
+comment after the brace of a description block] [test: wardley: U+2029 before a
+comment after the brace of a description block] [test: railroad: U+2029 before a
+comment after the brace of a description block] [test: pie: a directive and
+U+2028 before a comment after the brace of a description block] [test: gitgraph:
+a directive and U+2028 before a comment after the brace of a description block]
+[test: packet: a directive and U+2028 before a comment after the brace of a
+description block] [test: architecture: a directive and U+2028 before a comment
+after the brace of a description block] [test: radar: a directive and U+2028
+before a comment after the brace of a description block] [test: usecase: a
+directive and U+2028 before a comment after the brace of a description block]
+[test: cynefin: a directive and U+2028 before a comment after the brace of a
+description block] [test: info: a directive and U+2028 before a comment after
+the brace of a description block] [test: treemap: a directive and U+2028 before
+a comment after the brace of a description block] [test: wardley: a directive
+and U+2028 before a comment after the brace of a description block] [test:
+railroad: a directive and U+2028 before a comment after the brace of a
+description block] [test: pie: two directives and U+2029 before a comment after
+the brace of a description block] [test: pie: spaces at the end of a comment
+that follows a directive and U+2028] [test: c4: a directive and U+2028 before a
+comment on the header line of a description block]
 
 [test: c4: ls-comment-in-empty-block-before-inline-child] [test: c4:
 ps-comment-in-second-empty-block-before-inline-child] [test: c4:
@@ -27297,19 +27471,22 @@ it keeps its arrow and is printed `Alpha --> Beta` (see
 wardley/links/link-name-dashes-glued] [fixture:
 wardley/links/link-name-dash-spaced] [fixture: wardley/links/link-long-spaced]
 
-Flow interiors keep their complete authored spelling, including empty labels,
-backslashes and continuation columns. A link's grammatical label-opening `;`
-attaches to the preceding component, and everything after it through the
-physical line end is the label: a label of whitespace only stays as written, and
-in a label with text each run of spaces and tabs, also at its ends, is printed
-as one space (see [Semicolon labels](./wardley.md#semicolon-labels)). The
-exterior spaces between names, ports and arrows separate `Source` and `Target`
-from their marks, so the names can be found without taking apart a run such as
+Flow interiors keep their empty labels, backslashes and continuation columns,
+and a run of spaces and tabs in a label on one line is printed as one space (see
+[Flows](./wardley.md#flows)). A link's grammatical label-opening `;` attaches to
+the preceding component, and everything after it through the physical line end
+is the label: a label of spaces and tabs only stays as written, and a label with
+text stands one space after the `;`, without the spaces and tabs at its ends and
+with each run inside it printed as one space (see
+[Semicolon labels](./wardley.md#semicolon-labels)). The exterior spaces between
+names, ports and arrows separate `Source` and `Target` from their marks, so the
+names can be found without taking apart a run such as
 `Source+<+' keep flow '<>Target+>` (see [Links](./wardley.md#links)). Bare `;`
-rejects, but the protected line `"style:#x"  -> "Tail";` followed by a space is
-printed as written. The shared textual-prefix protection excludes that opener;
-further semicolons protect their segment and whole crossing values/trivia. Keep
-both labels and ports even when only one affects the Db.
+rejects. In `"style:#x"  -> "Tail";` followed by a space the line rule ignores
+the `;`, so it opens no label, and the line is printed `"style:#x" -> "Tail";`.
+The shared textual-prefix protection excludes that opener; further semicolons
+protect their segment and whole crossing values/trivia. Keep both labels and
+ports even when only one affects the Db.
 
 [fixture: wardley/flows/flow-ports-and-label] [fixture:
 wardley/flows/flow-padding-escapes] [fixture:
