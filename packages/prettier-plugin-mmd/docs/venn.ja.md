@@ -205,6 +205,12 @@ venn-beta
 名前か `style` の値の末尾の `title` (大文字小文字は問いません) と、
 それに接するディレクティブ、mermaid.js が無視する `;`、
 行末の空白とタブだけで終わる場合は、そのディレクティブの行を 1 桁目に置きます。
+接する 2 つのディレクティブは間に空白を置いて印字するので、
+こうした行の 1 行目にその 2 つがあれば、
+空行の後に字下げして置きます（[空行](#blank-lines) を参照）。
+詳しくは
+[互いに接するディレクティブ](./compatibility.ja.md#互いに接するディレクティブ)
+を参照してください。
 その行のディレクティブの前に空白が付く場合（詳しくは
 [行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
 を参照）は、行はそのようには終わらないので、
@@ -232,6 +238,7 @@ indentation/directive-after-title-empty-line-and-directive-comment-line]
 mermaid.js が次に読む行が空の場合 (テキストの末尾のコメントの後を含みます) は、
 ほかの行と同じく字下げします。
 
+[fixture: indentation/touching-directives-after-set-named-title]
 [fixture: indentation/directive-after-spaced-directive-after-title]
 [fixture: indentation/empty-line-after-set-named-title]
 [fixture: indentation/directive-after-set-named-title-before-end-comment]
@@ -362,8 +369,8 @@ mermaid.js は `title`、改行を含む空白 1 文字、
 同じ隙間にシーケンス図と要求図が印字する空行を使います。
 mermaid.js はコメント行を、その前の空行とディレクティブの行ごと取り除くので、
 空行は後に続く最後のコメント行の後に置きます。
-テキストの末尾には、空行は要りません。
-互いに接するディレクティブだけの行が続き、その後にコメント行がないときも、
+`title` で終わる行の後でテキストが終わるなら、空行は要りません。
+ディレクティブ 1 つだけの行が続き、その後にコメント行がないときも、
 空行までのその行を 1 桁目に置くので ([字下げ](#indentation)を参照)、
 空行は要りません。
 
