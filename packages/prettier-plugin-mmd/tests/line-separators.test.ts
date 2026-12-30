@@ -15138,7 +15138,7 @@ describe("a line separator on a text line with a semicolon that is not printed",
     [
       "flowchart drops U+2028 after the colon of accTitle before a semicolon",
       "flowchart\naccTitle: \u2028;style:#x;\n",
-      "flowchart\n  accTitle: ;style:#x\n",
+      "flowchart TD\n  accTitle: ;style:#x\n",
     ],
     [
       "pie keeps U+2028 inside a title after a semicolon",
