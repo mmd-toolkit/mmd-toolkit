@@ -2149,6 +2149,16 @@ mermaid.js は、分割ラベル内のセミコロンと改行を、
 
 [fixture: edge-labels/pipe-label-string-kept]
 
+先頭より後に `/` を持ち、ほかは引用符のないラベルが持てる文字だけの、
+パイプの間の文字列は、引用符を外して印字します。
+形を決めるのは、
+[引用符](#引用符)と同じく [規則 3](./printed-form.ja.md#3-綴り)です。
+`A -->|"a/b"| B` は `A -->|a/b| B` と印字します。
+そのようなラベルに `%%` があるときは引用符を残します。
+引用符がないと、そのラベルは拒否されるからです。
+
+[fixture: edge-labels/pipe-label-with-slash-unquoted]
+
 閉じ引用符から離して書かれた閉じパイプも同じですが、
 [引用符](#quotes)の条件では、
 [規則 3](./printed-form.ja.md#3-綴り)が引用符なしのラベルを 2
@@ -5240,7 +5250,7 @@ agentflow-beta TB
   G[`md`]
   H -- text --> I
   H -- text --> I
-  J -->|"a/b"| K
+  J -->|a/b| K
   flow F1["title"]
     E1
   end

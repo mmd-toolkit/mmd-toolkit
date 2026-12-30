@@ -1683,6 +1683,20 @@ function linkLabelText(text: string): string | undefined {
 }
 
 /**
+ * The label of a link of an agentflow diagram between `|`: a text of
+ * `linkLabelText`, or one that also holds a `/` after its start and no `%%`,
+ * which the lexer rejects between `|` without quotes (docs/agentflow.md, Edge
+ * labels).
+ */
+function pipedAgentflowLabelText(text: string): string | undefined {
+  if (!text.includes("/")) return linkLabelText(text)
+  return text.includes("%%") ||
+    linkLabelText(text.replaceAll("/", ".")) === undefined
+    ? undefined
+    : text
+}
+
+/**
  * The title of a subgraph between brackets: a text of `labelText` in which a
  * tab counts as a space. The brackets show where the title starts and where it
  * ends, so a tab between its words needs no quotes, and the versions that count
@@ -1934,7 +1948,7 @@ const quoteRules: Readonly<
   },
   AgentflowLink: {
     label: [
-      bare(linkLabelText, { when: isPipedLabel }),
+      bare(pipedAgentflowLabelText, { when: isPipedLabel }),
       bare(solidLinkLabelText, { when: isSolidArrowLabel }),
     ],
   },

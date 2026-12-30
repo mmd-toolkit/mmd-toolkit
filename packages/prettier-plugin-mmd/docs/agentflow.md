@@ -1995,6 +1995,14 @@ the arrow and the quotes: `A  -->  |"(x  y)"|B` is printed as
 
 [fixture: edge-labels/pipe-label-string-kept]
 
+A string between pipes that holds a `/` after its start, and otherwise what a
+label without quotes holds, is printed without the quotes, as
+[rule 3](./printed-form.md#3-a-spelling) gives under [Quotes](#quotes):
+`A -->|"a/b"| B` is printed `A -->|a/b| B`. With a `%%` in such a label the
+quotes stay, since the label is rejected without them.
+
+[fixture: edge-labels/pipe-label-with-slash-unquoted]
+
 So does a closing pipe that was written apart from the closing quote, unless
 [rule 3](./printed-form.md#3-a-spelling) prints the label without quotes and
 between two arrows as under [Quotes](#quotes), since the documentation's two
@@ -4914,7 +4922,7 @@ agentflow-beta TB
   G[`md`]
   H -- text --> I
   H -- text --> I
-  J -->|"a/b"| K
+  J -->|a/b| K
   flow F1["title"]
     E1
   end
