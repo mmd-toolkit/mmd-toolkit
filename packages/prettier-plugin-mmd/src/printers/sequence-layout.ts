@@ -35,6 +35,7 @@ import {
   spansKeptBreaks,
 } from "./kept-lines.ts"
 import {
+  indentsTitleLines,
   spaceDirectivesEndingText,
   trimTextAfterKeyword,
   accessibilityRules,
@@ -177,7 +178,8 @@ export function layoutSequenceStatement(
     spansKeptBreaks(source, keptBreaks, start, end)
   if (
     keepsLineBreaks &&
-    (statement.type === "SequenceTitleStatement" ||
+    ((statement.type === "SequenceTitleStatement" &&
+      !indentsTitleLines(source, start, statement.value)) ||
       holdsJoiningRegion(source, start, end))
   ) {
     return {
@@ -187,7 +189,7 @@ export function layoutSequenceStatement(
       lineBreaks: "kept",
     }
   }
-  if (statement.type === "SequenceTitleStatement") {
+  if (statement.type === "SequenceTitleStatement" && !keepsLineBreaks) {
     return layoutTitle(source, statement)
   }
   const values = collectValueNodes(statement, sequenceValueNodeTypes)
@@ -238,6 +240,17 @@ export function layoutSequenceStatement(
       ? findNameGaps(source, statement)
       : []),
   ])
+  // A title over lines: the whitespace at the ends of its text goes, as on one
+  // line (`layoutTitle`).
+  if (statement.type === "SequenceTitleStatement")
+    trimTextAfterKeyword(
+      source,
+      atoms,
+      statement.value.range,
+      "collapsed",
+      undefined,
+      true,
+    )
   const printedAtoms = keepFirstGapLineTails(source, atoms, (from, to) =>
     gapKeepsLineBreak(source, keptBreaks, from, to),
   )

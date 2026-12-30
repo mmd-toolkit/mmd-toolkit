@@ -377,7 +377,7 @@ JavaScript では `x =`、`// c`、`1;` を 3 行で、YAML では `a:`、`# c`�
 同じ行の後ろのテキストは、コメントと一緒に取り除かれ、
 ほかのテキストの後の `%%` をコメントとして読まない図種があるからである。
 
-[fixture: journey/multi-line-statements/comment-line-inside-kept] [fixture:
+[fixture: journey/multi-line-statements/comment-line-inside-indented] [fixture:
 sequence/multi-line-statements/autonumber-directive-continuation]
 
 コメントの本文は、印の後から、先頭の空白と中の空白の連なりも含めて、

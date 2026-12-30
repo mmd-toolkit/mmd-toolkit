@@ -19496,6 +19496,33 @@ align their standalone trivia and separate closer as
 [fixture: requirement/empty-description-blocks/in-body-with-comment-line-kept]
 [fixture: requirement/empty-description-blocks/in-body-with-directive-line]
 
+It also applies to the title of a user journey, gantt chart, timeline, sequence,
+Venn, or C4 diagram whose text stands on a later line, where only comment lines
+that hold text, and no further `%%`, stand between the keyword and the text:
+`title`, `%% c`, and `T` on three lines are printed with the comment line and
+`T` one level deeper than `title`. A title with anything else between them is
+printed as the title rule of its diagram type says. So is a title where the
+frontmatter or directives of the diagram declare `white-space` for it, which
+draws the indentation (see
+[Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+
+[fixture: journey/titles-and-sections/comment-line-inside-indented] [fixture:
+gantt/titles-and-sections/comment-line-inside-indented] [fixture:
+timeline/titles-and-sections/comment-line-inside-indented] [fixture:
+sequence/title/comment-line-indented] [fixture:
+venn/title/title-comment-line-indented] [fixture:
+c4/title-and-accdescription/title-comment-separator] [fixture:
+journey/titles-and-sections/title-keyword-gap-comment-line-kept] [fixture:
+journey/titles-and-sections/title-comment-line-percent-text-kept] [fixture:
+venn/comments/percent-line-spaces-kept-in-title-over-lines] [fixture:
+venn/comments/percent-line-directive-spaces-kept] [fixture:
+journey/titles-and-sections/title-comment-line-white-space-kept] [fixture:
+gantt/titles-and-sections/title-comment-line-white-space-kept] [fixture:
+timeline/titles-and-sections/title-comment-line-white-space-kept] [fixture:
+sequence/title/title-comment-line-white-space-kept] [fixture:
+venn/title/title-comment-line-white-space-kept] [fixture:
+c4/title-and-accdescription/title-comment-line-white-space-kept]
+
 A state's separate opening brace aligns with its keyword. Callback-name
 whitespace through `(` in class remains value text.
 
@@ -21788,12 +21815,15 @@ that counts (see
 
 [fixture: sequence/multi-line-statements/comment-inside-kept]
 
-A title with a comment line between `title` and its text keeps its complete
-source instead, including value-owned indentation: the comment line is removed
-before mermaid.js reads the text, so the line after it is the title. See
+A title with a comment line between `title` and its text keeps those line breaks
+too: the comment line is removed before mermaid.js reads the text, so the line
+after it is the title. Its columns are those that
+[Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives)
+gives titles, and where it gives none, the title keeps its complete source,
+including value-owned indentation. See
 [Multi-line statements](./sequence.md#multi-line-statements).
 
-[fixture: sequence/title/comment-line-kept]
+[fixture: sequence/title/comment-line-indented]
 
 ## A line of `%%` alone
 
@@ -23318,11 +23348,13 @@ the start of an event gets after it. See
 
 - A title with a comment line, or with a directive that starts a line, between
   its keyword and text, and a section with a comment line or a directive there,
-  keeps its complete source, including value-owned padding. So does an event
-  text that goes on after a comment line: its padding is part of the text in the
-  Db, where `a :`, a comment line, and `  f` give the event `  f`, and the
-  comment line and `f` one level deeper give `    f`, though every version that
-  counts draws both the same (see
+  keeps its complete source, including value-owned padding, except a title whose
+  comment lines and text
+  [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives)
+  indents. So does an event text that goes on after a comment line: its padding
+  is part of the text in the Db, where `a :`, a comment line, and `  f` give the
+  event `  f`, and the comment line and `f` one level deeper give `    f`,
+  though every version that counts draws both the same (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
   A directive between `title` and its text on one line is placed as under
   [Directives](./flowchart.md#directives). Accessibility lines instead follow
@@ -23331,9 +23363,9 @@ the start of an event gets after it. See
   a `;` keeps its statements together (see
   [Lines that hold a `;`](#lines-that-hold-a-)).
 
-  [fixture: timeline/multi-line-statements/comment-line-inside-kept] [fixture:
-  timeline/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
-  timeline/titles-and-sections/directive-between-keyword-and-value]
+  [fixture: timeline/multi-line-statements/comment-line-inside-indented]
+  [fixture: timeline/statements-one-per-line/ignored-semicolon-line-kept]
+  [fixture: timeline/titles-and-sections/directive-between-keyword-and-value]
 
 An `accDescr` block indents later text lines by replacing only spaces and tabs
 immediately after LF. Its text and directive contents remain as written; its

@@ -38,6 +38,7 @@ import {
   normalizeCallArguments,
   spaceDirectivesEndingText,
   trimTextAfterKeyword,
+  indentsTitleLines,
   titleGapRule,
 } from "./statement-rules.ts"
 import { respellingsOf } from "./spelling.ts"
@@ -289,6 +290,8 @@ export function layoutGanttStatement(
   const keptBreaks = findKeptBreaks(source, start, end)
   const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, textEnd)
   const formatsTriviaLines =
+    (statement.type === "GanttTitleStatement" &&
+      indentsTitleLines(source, start, statement.value)) ||
     statement.type === "GanttClickStatement" ||
     statement.type === "GanttWeekdayStatement" ||
     statement.type === "GanttWeekendStatement" ||

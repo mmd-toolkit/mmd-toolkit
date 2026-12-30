@@ -50,6 +50,7 @@ import {
   collectTextEndEdits,
   trimTextAfterKeyword,
   trimmedTextEnd,
+  indentsTitleLines,
   titleGapRule,
 } from "./statement-rules.ts"
 import type { Source } from "./source.ts"
@@ -236,6 +237,8 @@ function layoutTimelineStatementUnits(
   const keptBreaks = findKeptBreaks(source, start, end)
   const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, textEnd)
   const formatsTriviaLines =
+    (statement.type === "TimelineTitleStatement" &&
+      indentsTitleLines(source, start, statement.value)) ||
     statement.type === "TimelineAccTitleStatement" ||
     statement.type === "TimelineAccDescrStatement"
   // Trivia prevents joining, but ordinary structural gaps still use atoms.

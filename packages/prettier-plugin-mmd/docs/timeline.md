@@ -1015,14 +1015,20 @@ titles-and-sections/title-white-space-frontmatter-semicolon-then-directive-kept]
 [fixture: titles-and-sections/title-blanks-after-ignored-semicolon-at-line-end]
 [fixture: titles-and-sections/title-tabs-after-ignored-semicolon-at-line-end]
 
-A value written on a later line is printed after the keyword on one line; a
-comment line between them makes the statement printed as written (see
-[Multi-line statements](#multi-line-statements)). Rules 1 to 3 give that line
-break no form, and
+A value written on a later line is printed after the keyword on one line. Rules
+1 to 3 give that line break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
-[fixture: titles-and-sections/value-on-next-line] [fixture:
-titles-and-sections/comment-line-inside-kept]
+[fixture: titles-and-sections/value-on-next-line]
+
+With a comment line between a keyword and its value, the statement keeps its
+line breaks and is printed as written (see
+[Multi-line statements](#multi-line-statements)), except a title that
+[Structural continuations around comments and directives](./compatibility.md#structural-continuations-around-comments-and-directives)
+indents: its comment lines and its text stand one level deeper than `title`.
+
+[fixture: titles-and-sections/comment-line-inside-indented] [fixture:
+titles-and-sections/title-comment-line-white-space-kept]
 
 A title whose value starts with a `#` after more than one whitespace character
 stays as written: `title` and two spaces, or a tab and a space, or a line break
@@ -1636,10 +1642,12 @@ Titles and sections, and event-text continuations, keep their original multiline
 trivia layout except where the line break after a directive is joined (see
 [Titles and sections](#titles-and-sections) and
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+The columns of a title whose text stands on a later line can change too (see
+[Titles and sections](#titles-and-sections)).
 
 [fixture: multi-line-statements/breaks-decided-one-by-one] [fixture:
 multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
-multi-line-statements/comment-line-inside-kept] [fixture:
+multi-line-statements/comment-line-inside-indented] [fixture:
 multi-line-statements/directive-inside-kept]
 
 The gap after the colon of an event stays as written where joining the lines
@@ -1677,9 +1685,10 @@ statement that holds a `;`. A semicolon in accessibility text is a text
 character, so it does not prevent joining where the line rule stays unchanged.
 Prettier prints one space after a key's colon, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that gap when
-the lines join. A title, a section, a period and an event are kept as written
-when a line break of them stays. See
-[Statements one per line](#statements-one-per-line).
+the lines join. A section, a period and an event are kept as written when a line
+break of them stays, and so is a title, except where
+[Titles and sections](#titles-and-sections) indents its comment lines and text.
+See [Statements one per line](#statements-one-per-line).
 
 [fixture: multi-line-statements/semicolon-joining-changes-kept]
 
@@ -1717,7 +1726,7 @@ timeline
 ```
 
 Input
-([multi-line-statements/comment-line-inside-kept-input.mmd](../tests/fixtures/timeline/multi-line-statements/comment-line-inside-kept-input.mmd)):
+([multi-line-statements/comment-line-inside-indented-input.mmd](../tests/fixtures/timeline/multi-line-statements/comment-line-inside-indented-input.mmd)):
 
 ```mmd
 timeline
@@ -1733,13 +1742,13 @@ a :
 ```
 
 Output
-([multi-line-statements/comment-line-inside-kept-output.mmd](../tests/fixtures/timeline/multi-line-statements/comment-line-inside-kept-output.mmd)):
+([multi-line-statements/comment-line-inside-indented-output.mmd](../tests/fixtures/timeline/multi-line-statements/comment-line-inside-indented-output.mmd)):
 
 ```mmd
 timeline
   title
-%% c
-T
+    %% c
+    T
   accTitle:
     %% d
     T

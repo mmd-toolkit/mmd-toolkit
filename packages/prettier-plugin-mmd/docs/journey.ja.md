@@ -742,13 +742,21 @@ Prettier が YAML のキーと値の間のコメント行を、値の段に印�
 [fixture: titles-and-sections/title-white-space-runs-kept]
 
 後の行に書かれた値は、キーワードの後に寄せて 1 行にします。
-間にコメント行があれば、
-文は書かれたまま印字します（[複数行の文](#複数行の文)を参照）。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: titles-and-sections/value-on-next-line]
-[fixture: titles-and-sections/comment-line-inside-kept]
+
+キーワードと値の間にコメント行があれば、文は改行を保ち、
+書かれたまま印字します（詳しくは[複数行の文](#複数行の文)を参照）。
+ただし、
+[コメントやディレクティブの前後の構造の継続行](./compatibility.ja.md#コメントやディレクティブの前後の構造の継続行)
+が字下げする title は、コメント行と本文を `title` より 1 段深く置きます。
+
+[fixture: titles-and-sections/comment-line-inside-indented]
+[fixture: titles-and-sections/title-comment-lines-indented]
+[fixture: titles-and-sections/title-comment-line-directive-white-space-kept]
+[fixture: titles-and-sections/title-comment-line-white-space-kept]
 
 値は `:`、`%`、`%%` を文字として含み、`#` で終わります。
 
@@ -1188,8 +1196,11 @@ journey では文の区切りに `;` を使えず、
 [fixture: journey/multi-line-statements/directive-star-interior-moved]
 
 title と section では、複数行の注釈類を含む配置を元のまま保ちます。
+本文が後の行にある title は、
+列が変わることがあります（詳しくは [title と section](#title-と-section)
+を参照）。
 
-[fixture: multi-line-statements/comment-line-inside-kept]
+[fixture: multi-line-statements/comment-line-inside-indented]
 [fixture: multi-line-statements/directive-inside-kept]
 
 入力
@@ -1216,7 +1227,7 @@ journey
 ```
 
 入力
-([multi-line-statements/comment-line-inside-kept-input.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-kept-input.mmd)):
+([multi-line-statements/comment-line-inside-indented-input.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-indented-input.mmd)):
 
 ```mmd
 journey
@@ -1229,13 +1240,13 @@ T
 ```
 
 出力
-([multi-line-statements/comment-line-inside-kept-output.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-kept-output.mmd)):
+([multi-line-statements/comment-line-inside-indented-output.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-indented-output.mmd)):
 
 ```mmd
 journey
   title
-%% c
-T
+    %% c
+    T
   accTitle:
     %% d
     T

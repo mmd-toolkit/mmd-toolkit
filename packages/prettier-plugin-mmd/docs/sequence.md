@@ -1591,19 +1591,26 @@ sequenceDiagram
   title: Tab
 ```
 
-A title with a comment line between its keyword and text keeps its complete
-source, including the text's indentation (see
-[Multi-line statements](#multi-line-statements)). The comment line is removed
-before mermaid.js reads the text, so the line after it is the title; printed
-after the one space, the comment would stand on the line of the keyword, and the
-next line would be read as a statement, which every version that counts rejects
-(see
+A title with a comment line between its keyword and text keeps its line breaks
+(see [Multi-line statements](#multi-line-statements)). The comment line is
+removed before mermaid.js reads the text, so the line after it is the title;
+printed after the one space, the comment would stand on the line of the keyword,
+and the next line would be read as a statement, which every version that counts
+rejects (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where only comment lines that hold text, and no further `%%`, stand there, and
+no `white-space` is declared for the title, they and the text are printed one
+level deeper than `title`, as
+[Structural continuations around comments and directives](./compatibility.md#structural-continuations-around-comments-and-directives)
+says. Otherwise the title keeps its complete source, including the text's
+indentation.
 
-[fixture: title/comment-line-kept] [fixture: title/colon-comment-line-kept]
+[fixture: title/comment-line-indented] [fixture:
+title/colon-comment-line-indented] [fixture:
+title/title-comment-line-white-space-kept]
 
 Input
-([title/comment-line-kept-input.mmd](../tests/fixtures/sequence/title/comment-line-kept-input.mmd)):
+([title/comment-line-indented-input.mmd](../tests/fixtures/sequence/title/comment-line-indented-input.mmd)):
 
 ```mmd
 sequenceDiagram
@@ -1614,13 +1621,13 @@ A->>B: x
 ```
 
 Output
-([title/comment-line-kept-output.mmd](../tests/fixtures/sequence/title/comment-line-kept-output.mmd)):
+([title/comment-line-indented-output.mmd](../tests/fixtures/sequence/title/comment-line-indented-output.mmd)):
 
 ```mmd
 sequenceDiagram
   title
-%% a comment line
-  The title
+    %% a comment line
+    The title
   A ->> B: x
 ```
 
@@ -3123,10 +3130,12 @@ multi-line-statements/comment-inside-kept] [fixture:
 multi-line-statements/autonumber-comment-continuation] [fixture:
 multi-line-statements/autonumber-directive-continuation]
 
-A title with trivia between its keyword and text keeps its complete source,
-since its text includes indentation. Joining regions also stay as written:
-mermaid.js accepts `accDescr`, U+2028, `%% c`, a line break, and `{ D }`, but
-rejects the same text with a space in place of U+2028 (see
+A title with trivia between its keyword and text keeps its line breaks. Its
+columns are those that [Title](#title) gives, and where that section indents
+nothing, it keeps its complete source, since its text includes indentation.
+Joining regions also stay as written: mermaid.js accepts `accDescr`, U+2028,
+`%% c`, a line break, and `{ D }`, but rejects the same text with a space in
+place of U+2028 (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 A message that a comment line after U+2028 joins to the next line stays as
 written, for the reason that [Line separators](#line-separators) gives. A line
@@ -3463,7 +3472,8 @@ because changing it would change the diagram or the input would be rejected:
   [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same));
 - the contents of the data block of a participant;
 - that an arrow touches a source spelled as a number or `title`;
-- a title with trivia between its keyword and text;
+- a title with trivia between its keyword and text, except where [Title](#title)
+  indents its comment lines and text;
 - a statement protected by a semicolon line or a joining comment region
   (statements that a `;` joins on the line of a participant with a data block
   are rejected when split; see

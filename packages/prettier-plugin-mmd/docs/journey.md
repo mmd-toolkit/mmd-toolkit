@@ -711,14 +711,22 @@ titles-and-sections/title-white-space-start-blanks-kept] [fixture:
 titles-and-sections/title-white-space-end-blanks-kept] [fixture:
 titles-and-sections/title-white-space-runs-kept]
 
-A value written on a later line is printed after the keyword on one line; a
-comment line between them makes the statement printed as written (see
-[Multi-line statements](#multi-line-statements)). Rules 1 to 3 give that line
-break no form, and
+A value written on a later line is printed after the keyword on one line. Rules
+1 to 3 give that line break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
-[fixture: titles-and-sections/value-on-next-line] [fixture:
-titles-and-sections/comment-line-inside-kept]
+[fixture: titles-and-sections/value-on-next-line]
+
+With a comment line between a keyword and its value, the statement keeps its
+line breaks and is printed as written (see
+[Multi-line statements](#multi-line-statements)), except a title that
+[Structural continuations around comments and directives](./compatibility.md#structural-continuations-around-comments-and-directives)
+indents: its comment lines and its text stand one level deeper than `title`.
+
+[fixture: titles-and-sections/comment-line-inside-indented] [fixture:
+titles-and-sections/title-comment-lines-indented] [fixture:
+titles-and-sections/title-comment-line-directive-white-space-kept] [fixture:
+titles-and-sections/title-comment-line-white-space-kept]
 
 The value holds `:`, `%`, and `%%` as characters, and ends at a `#`.
 
@@ -1146,9 +1154,11 @@ multi-line-statements/accessibility-trivia-continuations] [test: journey keeps a
 comment region before a description opener] [fixture:
 journey/multi-line-statements/directive-star-interior-moved]
 
-Titles and sections keep their original multiline trivia layout.
+Titles and sections keep their original multiline trivia layout. The columns of
+a title whose text stands on a later line can change (see
+[Titles and sections](#titles-and-sections)).
 
-[fixture: multi-line-statements/comment-line-inside-kept] [fixture:
+[fixture: multi-line-statements/comment-line-inside-indented] [fixture:
 multi-line-statements/directive-inside-kept]
 
 Input
@@ -1175,7 +1185,7 @@ journey
 ```
 
 Input
-([multi-line-statements/comment-line-inside-kept-input.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-kept-input.mmd)):
+([multi-line-statements/comment-line-inside-indented-input.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-indented-input.mmd)):
 
 ```mmd
 journey
@@ -1188,13 +1198,13 @@ T
 ```
 
 Output
-([multi-line-statements/comment-line-inside-kept-output.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-kept-output.mmd)):
+([multi-line-statements/comment-line-inside-indented-output.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-indented-output.mmd)):
 
 ```mmd
 journey
   title
-%% c
-T
+    %% c
+    T
   accTitle:
     %% d
     T

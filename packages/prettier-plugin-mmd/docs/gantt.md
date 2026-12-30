@@ -1099,13 +1099,18 @@ A directive between the keyword and the value stays where it is (see
 
 [fixture: titles-and-sections/directive-between-keyword-and-value]
 
-A value written on a later line is printed after the keyword on one line; a
-comment line between them makes the statement printed as written (see
-[Multi-line statements](#multi-line-statements)). Rules 1 to 3 give that line
-break no form, and
+A value written on a later line is printed after the keyword on one line. Rules
+1 to 3 give that line break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
-[fixture: titles-and-sections/comment-line-inside-kept]
+With a comment line between a keyword and its value, the statement keeps its
+line breaks and is printed as written (see
+[Multi-line statements](#multi-line-statements)), except a title that
+[Structural continuations around comments and directives](./compatibility.md#structural-continuations-around-comments-and-directives)
+indents: its comment lines and its text stand one level deeper than `title`.
+
+[fixture: titles-and-sections/comment-line-inside-indented] [fixture:
+titles-and-sections/title-comment-line-white-space-kept]
 
 Input
 ([titles-and-sections/special-characters-in-values-input.mmd](../tests/fixtures/gantt/titles-and-sections/special-characters-in-values-input.mmd)):
@@ -1937,14 +1942,15 @@ lines change, as [Directives](./flowchart.md#directives) says.
 click-statements/trivia-continuation-under-section]
 
 Titles, sections, settings and tasks keep their original multiline trivia
-layout. In a statement that formats its trivia lines, such as a click statement,
-a line break stays where joining it, with one space or with nothing, could
-change which `;` the line rule ignores, and where a `;` ends the last line; any
-other line break is joined as usual, also in a statement that holds a `;`. In a
-click statement, such a line break keeps the link: `click style`, a line break,
-and `href "x:#y;#z"` link a task `style` to a text in which `#y;` stays encoded,
-while the statement on one line links it to `x:#y#z`, in every version that
-counts (see
+layout, but the columns of a title whose text stands on a later line can change
+(see [Titles and sections](#titles-and-sections)). In a statement that formats
+its trivia lines, such as a click statement, a line break stays where joining
+it, with one space or with nothing, could change which `;` the line rule
+ignores, and where a `;` ends the last line; any other line break is joined as
+usual, also in a statement that holds a `;`. In a click statement, such a line
+break keeps the link: `click style`, a line break, and `href "x:#y;#z"` link a
+task `style` to a text in which `#y;` stays encoded, while the statement on one
+line links it to `x:#y#z`, in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The same decision applies to a `;` in another statement on its final line. A
 joining comment region that text follows on its line also keeps the original
@@ -1957,7 +1963,7 @@ rejects the same text with a space in place of U+2028 (see
 multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
 multi-line-statements/semicolon-joining-changes-kept] [fixture:
 multi-line-statements/semicolon-joining-changes-link-kept] [fixture:
-multi-line-statements/comment-line-inside-kept] [fixture:
+multi-line-statements/comment-line-inside-indented] [fixture:
 multi-line-statements/directive-inside-kept] [test: gantt keeps a comment region
 before a description opener]
 
@@ -2010,7 +2016,7 @@ gantt
 ```
 
 Input
-([multi-line-statements/comment-line-inside-kept-input.mmd](../tests/fixtures/gantt/multi-line-statements/comment-line-inside-kept-input.mmd)):
+([multi-line-statements/comment-line-inside-indented-input.mmd](../tests/fixtures/gantt/multi-line-statements/comment-line-inside-indented-input.mmd)):
 
 ```mmd
 gantt
@@ -2023,13 +2029,13 @@ monday
 ```
 
 Output
-([multi-line-statements/comment-line-inside-kept-output.mmd](../tests/fixtures/gantt/multi-line-statements/comment-line-inside-kept-output.mmd)):
+([multi-line-statements/comment-line-inside-indented-output.mmd](../tests/fixtures/gantt/multi-line-statements/comment-line-inside-indented-output.mmd)):
 
 ```mmd
 gantt
   title
-%% c
-T
+    %% c
+    T
   weekday
     %% c
     monday

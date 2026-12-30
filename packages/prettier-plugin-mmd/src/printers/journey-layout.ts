@@ -26,6 +26,7 @@ import {
 import {
   spaceDirectivesEndingText,
   accessibilityRules,
+  indentsTitleLines,
   titleGapRule,
   trimTextAfterKeyword,
 } from "./statement-rules.ts"
@@ -250,6 +251,8 @@ export function layoutJourneyStatement(
   const keptBreaks = findKeptBreaks(source, start, end)
   const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, end)
   const formatsTriviaLines =
+    (statement.type === "JourneyTitleStatement" &&
+      indentsTitleLines(source, start, statement.value)) ||
     statement.type === "JourneyAccTitleStatement" ||
     statement.type === "JourneyAccDescrStatement"
   // Trivia prevents joining, but ordinary structural gaps still use atoms.

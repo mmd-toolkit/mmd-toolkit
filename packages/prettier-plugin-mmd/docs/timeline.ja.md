@@ -1065,13 +1065,19 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 [fixture: titles-and-sections/title-tabs-after-ignored-semicolon-at-line-end]
 
 後ろの行に書かれた値は、キーワードの後ろに寄せて 1 行にします。
-間にコメント行があるときは、
-その文を書かれたまま印字します（[複数行の文](#複数行の文)を参照）。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: titles-and-sections/value-on-next-line]
-[fixture: titles-and-sections/comment-line-inside-kept]
+
+キーワードと値の間にコメント行があれば、文は改行を保ち、
+書かれたまま印字します（詳しくは[複数行の文](#複数行の文)を参照）。
+ただし、
+[コメントやディレクティブの前後の構造の継続行](./compatibility.ja.md#コメントやディレクティブの前後の構造の継続行)
+が字下げする title は、コメント行と本文を `title` より 1 段深く置きます。
+
+[fixture: titles-and-sections/comment-line-inside-indented]
+[fixture: titles-and-sections/title-comment-line-white-space-kept]
 
 値が、2 文字以上の空白に続く `#` で始まる title は、書かれたままにします。
 `title` の後に、空白 2 つか、タブと空白か、改行と字下げがあり、
@@ -1699,10 +1705,13 @@ title と section、event テキストの続きでは、
 詳しくは [title と section](#title-と-section) と
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
+本文が後の行にある title は、
+列も変わることがあります（詳しくは [title と section](#title-と-section)
+を参照）。
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 [fixture: multi-line-statements/line-rule-first-hash-after-colon-kept]
-[fixture: multi-line-statements/comment-line-inside-kept]
+[fixture: multi-line-statements/comment-line-inside-indented]
 [fixture: multi-line-statements/directive-inside-kept]
 
 event の `:` の後ろの隙間は、行をつなぐと、
@@ -1744,8 +1753,12 @@ mermaid.js が拒否するので、その空白を残します。
 Prettier は、キーの `:` の後ろに空白 1 つを置きます。
 行をつなぐときも、この空白 1 つの形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-title、section、period、event は、改行が残る場合、書かれたままにします。
-[1 行 1 文](#1-行-1-文)を参照してください。
+section、period、event は、改行が残る場合、書かれたままにします。
+title も同じです。
+ただし、
+[title と section](#title-と-section)
+の節がコメント行と本文を字下げする場合を除きます。
+詳しくは [1 行 1 文](#1-行-1-文)を参照してください。
 
 [fixture: multi-line-statements/semicolon-joining-changes-kept]
 
@@ -1783,7 +1796,7 @@ timeline
 ```
 
 入力
-([multi-line-statements/comment-line-inside-kept-input.mmd](../tests/fixtures/timeline/multi-line-statements/comment-line-inside-kept-input.mmd)):
+([multi-line-statements/comment-line-inside-indented-input.mmd](../tests/fixtures/timeline/multi-line-statements/comment-line-inside-indented-input.mmd)):
 
 ```mmd
 timeline
@@ -1799,13 +1812,13 @@ a :
 ```
 
 出力
-([multi-line-statements/comment-line-inside-kept-output.mmd](../tests/fixtures/timeline/multi-line-statements/comment-line-inside-kept-output.mmd)):
+([multi-line-statements/comment-line-inside-indented-output.mmd](../tests/fixtures/timeline/multi-line-statements/comment-line-inside-indented-output.mmd)):
 
 ```mmd
 timeline
   title
-%% c
-T
+    %% c
+    T
   accTitle:
     %% d
     T

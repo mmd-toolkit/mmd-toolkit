@@ -50,9 +50,10 @@ import {
   textRead,
 } from "./source.ts"
 import {
-  spaceDirectivesEndingText,
   accessibilityRules,
+  indentsTitleLines,
   keptTextEdits,
+  spaceDirectivesEndingText,
   trimmedTextDirectiveEdits,
   trimTextAfterKeyword,
 } from "./statement-rules.ts"
@@ -625,7 +626,10 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
     return keptAsWritten(start, end)
   if (
     statement.type === "C4AccTitleStatement" ||
-    statement.type === "C4AccDescrStatement"
+    statement.type === "C4AccDescrStatement" ||
+    (statement.type === "C4TitleStatement" &&
+      statement.value !== null &&
+      indentsTitleLines(source, start, statement.value))
   ) {
     const keptBreaks = findKeptBreaks(source, start, end)
     // Colon forms trim exterior whitespace; their structural trivia gaps
@@ -641,17 +645,30 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
       collectValueNodes(statement, c4ValueNodeTypes),
       [],
     )
+    // The whitespace at the ends of the text of a title goes, as on one line.
+    if (statement.type === "C4TitleStatement" && statement.value !== null)
+      trimTextAfterKeyword(
+        source,
+        atoms,
+        statement.value.range,
+        "collapsed",
+        undefined,
+        true,
+      )
+    let rules: AtomLayout["rules"] = new Map()
+    if (statement.value !== null)
+      rules =
+        statement.type === "C4TitleStatement"
+          ? new Map([[statement.value.range[0], "space"]])
+          : accessibilityRules(source, {
+              range: statement.range,
+              value: statement.value,
+            })
     return {
       atoms: keepFirstGapLineTails(source, atoms, (from, to) =>
         gapKeepsLineBreak(source, keptBreaks, from, to),
       ),
-      rules:
-        statement.value === null
-          ? new Map()
-          : accessibilityRules(source, {
-              range: statement.range,
-              value: statement.value,
-            }),
+      rules,
       outdented: new Set(),
       lineBreaks: "joined",
     }

@@ -19601,6 +19601,36 @@ requirement と element の本文内の空の説明ブロックも、
 [fixture: requirement/empty-description-blocks/in-body-with-comment-line-kept]
 [fixture: requirement/empty-description-blocks/in-body-with-directive-line]
 
+user journey、gantt、timeline、sequence、Venn、C4 の図の title で、
+本文が後の行にあるものにも適用します。
+ただし、キーワードと本文の間にあるのがコメント行だけで、
+どの行も先頭の `%%` の後にテキストがあり、
+そのテキストに `%%` がないものに限ります。
+`title`、`%% c`、`T` の 3 行は、
+コメント行と `T` を `title` より 1 段深く印字します。
+間にほかのものがある title は、その図種の title の規則のとおりに印字します。
+図の frontmatter か指令が title に `white-space` を宣言している場合も同じです。
+その宣言があると字下げが描かれます（詳しくは
+[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+
+[fixture: journey/titles-and-sections/comment-line-inside-indented]
+[fixture: gantt/titles-and-sections/comment-line-inside-indented]
+[fixture: timeline/titles-and-sections/comment-line-inside-indented]
+[fixture: sequence/title/comment-line-indented]
+[fixture: venn/title/title-comment-line-indented]
+[fixture: c4/title-and-accdescription/title-comment-separator]
+[fixture: journey/titles-and-sections/title-keyword-gap-comment-line-kept]
+[fixture: journey/titles-and-sections/title-comment-line-percent-text-kept]
+[fixture: venn/comments/percent-line-spaces-kept-in-title-over-lines]
+[fixture: venn/comments/percent-line-directive-spaces-kept]
+[fixture: journey/titles-and-sections/title-comment-line-white-space-kept]
+[fixture: gantt/titles-and-sections/title-comment-line-white-space-kept]
+[fixture: timeline/titles-and-sections/title-comment-line-white-space-kept]
+[fixture: sequence/title/title-comment-line-white-space-kept]
+[fixture: venn/title/title-comment-line-white-space-kept]
+[fixture: c4/title-and-accdescription/title-comment-line-white-space-kept]
+
 state の独立した開き波括弧はキーワードにそろえます。
 class の関数名から `(` までの空白は値の一部として保ちます。
 
@@ -21711,13 +21741,16 @@ Prettier は、2 行に書かれたその隙間を、2 つのものをつなぐ�
 
 [fixture: sequence/multi-line-statements/comment-inside-kept]
 
-`title` と本文の間にコメント行があるタイトルは、値に属する字下げも含め、
-全体を原文のまま残します。
+`title` と本文の間にコメント行があるタイトルも、その改行を保ちます。
 コメント行は mermaid.js がテキストを読む前に取り除かれるので、
 その次の行がタイトルになります。
+列は
+[コメントやディレクティブの前後の構造の継続行](#コメントやディレクティブの前後の構造の継続行)
+が title に与えるものです。
+それが列を与えないタイトルは、値に属する字下げも含め、全体を原文のまま残します。
 [複数行の文](./sequence.ja.md#複数行の文)を参照してください。
 
-[fixture: sequence/title/comment-line-kept]
+[fixture: sequence/title/comment-line-indented]
 
 ## `%%` だけの行
 
@@ -23288,6 +23321,9 @@ event の先頭のディレクティブの後ろに空白を足します。
 - title のキーワードと本文の間にコメント行か、行の始めに立つ指令がある場合と、
   section のキーワードと本文の間にコメント行か指令がある場合は、
   値に属する空白を含めて原文のまま残します。
+  ただし、
+  [コメントやディレクティブの前後の構造の継続行](#コメントやディレクティブの前後の構造の継続行)
+  がコメント行と本文を字下げする title を除きます。
   コメント行の後に続くイベントのテキストも同じです。
   その空白は Db のテキストの一部です。
   `a :`、コメント行、`  f` はイベント `  f` になり、
@@ -23303,7 +23339,7 @@ event の先頭のディレクティブの後ろに空白を足します。
   `;` を含む行は、
   その行の文をまとめて残します（[`;` を含む行](#-を含む行)を参照）。
 
-  [fixture: timeline/multi-line-statements/comment-line-inside-kept]
+  [fixture: timeline/multi-line-statements/comment-line-inside-indented]
   [fixture: timeline/statements-one-per-line/ignored-semicolon-line-kept]
   [fixture: timeline/titles-and-sections/directive-between-keyword-and-value]
 
