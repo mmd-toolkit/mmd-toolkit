@@ -1046,13 +1046,27 @@ The `;` before a comment on the same line is dropped in the same way.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-Where a directive that is not closed has one word after its name, the `;` that
-follows it is dropped, as in `style A fill:#f00 %%{wrap foo;`: the directive
-then also takes the line break and the whitespace after it, and every version
-that counts draws the two the same.
+Where a `;` ends a line after a directive that is not closed, with one word
+after its name, it is dropped, as in `style A fill:#f00 %%{wrap foo;`: the
+directive then also takes the line break and the whitespace after it, and every
+version that counts draws the two the same.
 
 [fixture:
 semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-dropped]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-before-a-directive-dropped]
+
+It stays where the line break can change how what follows is read:
+
+- before a line that starts, after its indentation and any directives, with a
+  `text` without targets, which only that indentation marks: without the line
+  break, the text is rejected;
+- before a line where a value holds a `;`, as the label of `set B["c:#1;d"]`
+  does: the line rule would read that line together with the line of the `;`,
+  and the label is then drawn without its `;`.
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-kept]
 
 A `;` after any other directive that is not closed is printed as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the

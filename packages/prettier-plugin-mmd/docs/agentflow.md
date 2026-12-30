@@ -3626,7 +3626,7 @@ kept-lines/acc-descr-after-a-number-before-a-member-colon-split] [corpus
 fixture: agentflow/gram-empty-description-splits-interpolate-spaces]
 
 Where a directive that is not closed, with one word after its name, stands alone
-on its line outside a subgraph, the semicolon that follows it is dropped, as in
+on its line outside a `flow`, the semicolon that follows it is dropped, as in
 `%%{wrap foo;`: the directive then also takes the line break and the whitespace
 after it, and every version that counts draws the two the same. A semicolon that
 terminates any other unclosed directive stays where written. Keep complete
