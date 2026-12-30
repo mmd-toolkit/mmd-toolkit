@@ -4496,6 +4496,15 @@ through the first token of the next node as written. This is the range needed
 for the rule to hold on the first formatting. If the separator became a space,
 the second formatting could move the label between `|`.
 
+A swimlane link also stays between two arrows where writing its label between
+`|` would change which `;` the line rule ignores (see
+[Semicolons](#semicolons)), since the two forms have their spaces at other
+places: `A["style:"]-- t -->B["#x;"]` stays.
+
+[fixture: link-label-form/swimlane-arrows-in-line-rule-semicolon-kept] [fixture:
+link-label-form/swimlane-markdown-arrows-in-line-rule-semicolon-kept] [fixture:
+link-label-form/swimlane-arrows-in-line-rule-two-links]
+
 [fixture: link-label-form/swimlane-line-break-after-arrow] [fixture:
 link-label-form/swimlane-line-break-after-ignored-semicolon] [test: swimlane
 label between two arrows with U+2028 after the closing arrow] [test: swimlane

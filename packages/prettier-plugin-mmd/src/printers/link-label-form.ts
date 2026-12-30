@@ -21,10 +21,14 @@ import { printsStatementAsWritten } from "./graph-written-statements.ts"
 import {
   findHoldingStatement,
   findKeptBreaks,
+  findSemicolonsIgnoredAfterEdits,
   gapKeepsLineBreak,
   isInsideStyleRuleStretch,
+  lineStartOf,
   printsSeparatorGapAsSpaces,
+  touchesStyleRuleStretch,
 } from "./kept-lines.ts"
+import type { TextEdit } from "./layout.ts"
 import { childrenOf, walk } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
@@ -112,6 +116,8 @@ export function findLinkLabelRespellings(
     }
   })
   const tokens = source.root.tokens
+  // The other forms chosen so far: the line rule reads a line as a whole.
+  const chosen: TextEdit[] = []
   for (const link of links) {
     let arrow: Arrow | null = null
     let opening: OpeningArrow | null = null
@@ -183,7 +189,23 @@ export function findLinkLabelRespellings(
       // Directives between the arrow and the `|` stay between the arrow that
       // opens the label and its text. Text printed as written puts no space
       // beside them, so the link keeps its written form there.
+      // Where the line rule reads in the link, no space is put beside them
+      // either, and mermaid.js can read the arrow, the directives, and the
+      // text that then touch as another arrow (`--%%{d}%%x` as `--x`).
+      // A U+2028 or a U+2029 keeps the two sides touching there too, also one
+      // that an unclosed directive takes.
       if (stretch.length > parts.length) {
+        if (
+          includesLineSeparator(
+            source.text.slice(parts[0].range[1], parts[1].range[0]),
+          ) ||
+          touchesStyleRuleStretch(
+            source,
+            stretch[0].range[0],
+            parts[3].range[1],
+          )
+        )
+          continue
         found.set(parts[0].range[0], {
           end: parts[0].range[1],
           text: arrows.opening,
@@ -196,11 +218,13 @@ export function findLinkLabelRespellings(
         })
         continue
       }
+      const respelled = `${arrows.opening} ${text} ${arrows.closing}`
+      const range: Range = [parts[0].range[0], parts[3].range[1]]
+      const edit = { range, replacement: respelled }
+      if (changesIgnoredSemicolons(source, edit, chosen)) continue
+      chosen.push(edit)
       found.delete(label.range[0])
-      found.set(parts[0].range[0], {
-        end: parts[3].range[1],
-        text: `${arrows.opening} ${text} ${arrows.closing}`,
-      })
+      found.set(range[0], { end: range[1], text: respelled })
     } else if (form === "pipes" && opening !== null) {
       // The `"` after the arrow has to stay against its `=` (`gapAfterMark`).
       if (gapAfterMark(source, arrow) === "none") continue
@@ -255,6 +279,12 @@ export function findLinkLabelRespellings(
       // of it can follow a `|`: with more, the link stays as written there,
       // and its label is still printed in its own form.
       const formattedOnly = gaps.join("").length > 1
+      const edit: TextEdit = {
+        range: [parts[0].range[0], parts[2].range[1]],
+        replacement: `${pipeArrow}|${text}|`,
+      }
+      if (changesIgnoredSemicolons(source, edit, chosen)) continue
+      chosen.push(edit)
       if (!formattedOnly) found.delete(label.range[0])
       found.set(parts[0].range[0], {
         end: parts[2].range[1],
@@ -375,6 +405,29 @@ function findWhitespaceRuns(
       textRead(source, tokens[index].range[1], token.range[0]),
     )
     .filter((gap) => gap !== "")
+}
+
+/**
+ * Whether the other form of a link, written by `edit` beside the forms in
+ * `chosen`, changes which `;` the line rule ignores: the two forms of a link
+ * have their spaces at other places (docs/flowchart.md, Link label form). Only
+ * a link on one line is compared; where its lines are joined, that step
+ * decides.
+ */
+function changesIgnoredSemicolons(
+  source: Source,
+  edit: TextEdit,
+  chosen: readonly TextEdit[],
+): boolean {
+  if (!touchesStyleRuleStretch(source, ...edit.range)) return false
+  if (source.text.slice(...edit.range).includes("\n")) return false
+  const line = lineStartOf(source, edit.range[0])
+  const others = chosen.filter(
+    ({ range }) => lineStartOf(source, range[0]) === line,
+  )
+  const before = findSemicolonsIgnoredAfterEdits(source, line, others)
+  const after = findSemicolonsIgnoredAfterEdits(source, line, [...others, edit])
+  return before.join() !== after.join()
 }
 
 /** The text of a token, or an empty text where there is no token. */

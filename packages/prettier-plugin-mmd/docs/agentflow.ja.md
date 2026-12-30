@@ -2058,12 +2058,33 @@ mermaid.js の文書の例はこの形を 2 回使い、パイプの間の形は
 [fixture: edge-labels/pipes-to-arrows-after-directive-cross]
 [fixture: edge-labels/pipes-to-arrows-after-directive-over-lines]
 
-行が書かれたまま印字される場合は、
-そこではディレクティブの横に空白を置かないので、リンクは書かれたまま残します。
-矢印とディレクティブの間の改行が保たれる場合も同じです。
+行が書かれたまま印字される場合は、リンクも書かれたまま残します。
+mermaid.js の行の規則がリンクの中を読む場合も同じです。
+詳しくは [セミコロン](./flowchart.ja.md#セミコロン) を参照してください。
+これらの場合には、ディレクティブの横に空白を置きません。
+接した矢印、ディレクティブ、文字を、
+mermaid.js が別の矢印と読むことがあるからです（`--%%{init: {}}%%x` を `--x`
+と読むなど）。
+矢印と `|` の間の改行が保たれる場合と、
+矢印と `|` の間に U+2028 か U+2029
+がある場合（閉じていないディレクティブが取り込むものも）も同じです。
 
-[fixture: edge-labels/pipes-to-arrows-after-directive-break-kept]
 [fixture: edge-labels/pipes-to-arrows-after-directive-written-line-kept]
+[fixture: edge-labels/pipes-to-arrows-after-directive-line-rule-kept]
+[fixture: edge-labels/pipes-to-arrows-after-directive-line-rule-semicolon-kept]
+[fixture: edge-labels/pipes-to-arrows-after-directive-break-kept]
+[fixture: edge-labels/pipes-to-arrows-after-directive-break-before-pipe-kept]
+[test: agentflow label between pipes with U+2028 before a directive]
+[test: agentflow label between pipes with U+2028 in an unclosed directive]
+
+2 つの形では空白の位置が違うので、ディレクティブのないラベルも、
+2 本の矢印の間に書くと行の規則が無視する `;`
+が変わる場合はパイプの間のままにします。
+`A["style:"]-->|text|B["#x;"]` は書かれたまま残ります。
+
+[fixture: edge-labels/pipes-to-arrows-line-rule-kept]
+[fixture: edge-labels/pipes-to-arrows-line-rule-same-reading]
+[fixture: edge-labels/pipes-to-arrows-line-rule-two-links]
 
 ほかのラベルは、書かれたパイプ形式か分割形式を保ちます。
 分割形式のテキストはパイプを含められ、空白だけのラベルは、
@@ -2096,8 +2117,8 @@ mermaid.js は、分割ラベル内のセミコロンと改行を、
 [fixture: edge-labels/split-pipe-content]
 [fixture: edge-labels/split-string-text-kept]
 
-パイプの間の文字列は文字を保ち、パイプは矢印と引用符に接します。
-`A  -->  |"x  y"|B` は `A -->|"x  y"| B` と印字します。
+パイプの間で引用符を保つ文字列は文字を保ち、パイプは矢印と引用符に接します。
+`A  -->  |"(x  y)"|B` は `A -->|"(x  y)"| B` と印字します。
 パイプが矢印に接する理由は、
 [矢印の前後の空白](./flowchart.ja.md#矢印の前後の空白)と同じです。
 

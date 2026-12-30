@@ -15360,6 +15360,16 @@ describe("a link label beside whitespace", () => {
       "agentflow-beta TB\n  A -- \u2028? --> B\n",
     ],
     [
+      "agentflow label between pipes with U+2028 before a directive",
+      "agentflow-beta TB\nA -->\u2028%%{x}%%|text| B\n",
+      "agentflow-beta TB\n  A -->\u2028%%{x}%%|text| B\n",
+    ],
+    [
+      "agentflow label between pipes with U+2028 in an unclosed directive",
+      "agentflow-beta TB\nA -->%%{d: {}\u2028|x| B\n",
+      "agentflow-beta TB\n  A -->%%{d: {}\u2028|x| B\n",
+    ],
+    [
       "swimlane label between two arrows before U+2028",
       "swimlane-beta TB\nA -- a\u2028 --> B\n",
       "swimlane-beta TB\n  A -- a\u2028 --> B\n",
