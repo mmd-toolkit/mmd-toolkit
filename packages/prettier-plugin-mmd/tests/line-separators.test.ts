@@ -12432,8 +12432,6 @@ const sequenceBlankTexts: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  A ->> B: \n  B->>A:\u00a0\n",
   ],
 ]
-  })
-})
 
 describe("a gitGraph header with a directive that is not closed", () => {
   it("a header colon after a directive that is not closed, before a comment with U+2028 in a gitGraph", async () => {
