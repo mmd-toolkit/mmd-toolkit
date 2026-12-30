@@ -6144,14 +6144,10 @@ mermaid.js はコメント行を字下げごと取り除くので、どの値も
 
 [fixture: multi-line-values/accdescr-block-comment-line-in-subgraph-aligned]
 
-複数行のブロックのテキストが `{` と同じ行から始まるときは、
-波括弧の内側に空白かタブが書かれていれば、空白を 1 つずつ置きます。
-空白を重ねてもテキストと波括弧の区切りは変わらず、
-余分な空白が誤って残ったように見え、タブの幅はエディターで決まるためです。
-波括弧に接したテキストは接したまま残します。
-テキストの前にある U+2028 か U+2029 を含む隙間は、空白とタブの隙間と同じに、
-空白 1 つに印字します（[行区切り](./sequence.ja.md#行区切り)）。
-閉じる波括弧の前にあるものは、書かれたまま残します。
+テキストが複数行にわたるブロックは、波括弧をそれぞれ単独の行に置きます。
+そのため、
+波括弧とその行のテキストの間の空白は印字しません（詳しくは
+[説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)を参照）。
 
 [fixture: multi-line-values/accdescr-block-text-starts-on-brace-line]
 [fixture: multi-line-values/accdescr-inline-edges-tabs]
@@ -6166,6 +6162,22 @@ mermaid.js はコメント行を字下げごと取り除くので、どの値も
 [test: U+2029 at the inline opening edge of a multiline flowchart description]
 [test: U+2028 at the inline closing edge of a multiline flowchart description]
 [test: U+2029 at the inline closing edge of a multiline flowchart description]
+
+複数行のブロックのうち、波括弧を書かれた位置に残し、
+テキストが `{` と同じ行から始まるものでは、
+波括弧の内側に空白かタブが書かれていれば、空白を 1 つずつ置きます。
+空白を重ねてもテキストと波括弧の区切りは変わらず、
+余分な空白が誤って残ったように見え、タブの幅はエディターで決まるためです。
+波括弧に接したテキストは接したまま残します。
+テキストの前にある U+2028 か U+2029 を含む隙間は、空白とタブの隙間と同じに、
+空白 1 つに印字します（[行区切り](./sequence.ja.md#行区切り)）。
+閉じる波括弧の前にあるものは、書かれたまま残します。
+
+[fixture: multi-line-values/accdescr-block-braces-kept-inside-spacing]
+[test: U+2028 before the text of a flowchart description block that keeps its braces]
+[test: U+2029 before the text of a flowchart description block that keeps its braces]
+[test: U+2028 before the closing brace of a flowchart description block that keeps its braces]
+[test: U+2029 before the closing brace of a flowchart description block that keeps its braces]
 
 1 行のブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック) に従い、
@@ -6785,6 +6797,11 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
+ただし、元は同じ行で、ヘッダーか文と次の文の間にある閉じたディレクティブは、
+独立した行に置きます。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
 文を区切っていた `;` は取り除きます。
 この形は、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
@@ -6828,7 +6845,8 @@ flowchart LR
 flowchart LR
   A --> B %%{init: {}}%%
   C
-  %%{init: {}}%% D
+  %%{init: {}}%%
+  D
 ```
 
 入力
@@ -7008,15 +7026,19 @@ direction/header-tb-subgraph-holding-an-acctitle-of-its-id-with-direction]
 [fixture: direction/statement-td-with-other-header]
 [fixture: direction/statement-values-kept]
 
-方向のない見出し（`flowchart`、`graph`、
-`flowchart-elk` だけ）は書かれたまま印字します。
+方向のない見出し（`flowchart`、`graph`、`flowchart-elk` だけ）は、
+`TD` を付けて印字します。
+文書の例はどの見出しにも向きを書き、`TD` は 58 回、
+`TB` は 4 回です（[規則 3](./printed-form.ja.md#3-綴り)）。
+`flowchart` は `flowchart TD` になります。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 の表が挙げる場合は、`TD` があるかないかで数える版が違う図を描くので、
 その見出しは書かれたまま残します。
 
-[fixture: direction/header-no-direction-kept]
-[fixture: direction/header-graph-no-direction-kept]
-[fixture: direction/header-elk-no-direction-kept]
+[fixture: direction/header-no-direction]
+[fixture: direction/header-no-direction-directive]
+[fixture: direction/header-graph-no-direction]
+[fixture: direction/header-elk-no-direction]
 [fixture: direction/header-no-direction-unlinked-subgraph-kept]
 [fixture: direction/header-graph-no-direction-unlinked-subgraph-kept]
 [fixture: direction/header-no-direction-link-from-inside-to-subgraph-id-kept]
@@ -7139,21 +7161,28 @@ direction/swimlane-statement-td-before-another-in-the-outer-subgraph]
 [fixture: direction/statement-holds-text-kept]
 
 ヘッダーの方向は、記号がキーワードに接していても空白 1 つの後に置きます。
-`graph>` は `graph >` に、`flowchart^` は `flowchart ^` と印字します。
-`TD` のような文字の方向では、空白がない形をmermaid.js は拒否するため、
-空白を残します。
+`graph>` は `graph LR` と印字します。
 ヘッダーは取る方向の前に置くキーワードなので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 その間の空白とタブを空白 1 つにします。
 その間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
-文字で書く方向の前にある U+2028 と U+2029 は、
+方向の前にある U+2028 と U+2029 は、
 空白 1 つに印字します（[行区切り](./sequence.ja.md#行区切り)）。
-記号の前にあるものは、書かれたまま残します。
 
 [fixture: direction/header-symbol-touching-spaced]
-[fixture: direction/header-symbol-beside-directive-kept]
+[fixture: direction/header-symbol-beside-directive]
 [test: U+2029 between the graph keyword and its direction]
 [test: flowchart: U+2028 between the header and its direction]
+
+記号の向きは、それが表す語で印字します。
+mermaid.js はどちらも同じに読みます。
+`<` は `RL`、`>` は `LR`、`^` は `BT`、`v` は `TB` で、
+flowchart の `v` は上のとおり `TD` になります。
+文書の例は語だけを書いています（[規則 3](./printed-form.ja.md#3-綴り)）。
+
+[fixture: direction/header-symbol-caret] [fixture: direction/header-symbol-v]
+[fixture: direction/header-symbol-v-unlinked-subgraph]
+[fixture: direction/swimlane-header-symbol]
 
 ### subgraph のヘッダー
 

@@ -6,10 +6,12 @@ import type {
   GanttStatement,
   GanttTaskStatement,
   Node,
+  Range,
 } from "@mmd-toolkit/ast"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type { MermaidAst } from "../parser.ts"
 import { alignColon } from "./colon-columns.ts"
+import { findGanttKeptLines } from "./gantt-kept-lines.ts"
 import {
   collectAtoms,
   collectValueNodes,
@@ -22,11 +24,16 @@ import {
 } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
 import {
+  isFollowedByDirectivesOnly,
+  readsSpaceAfterSettingValue,
+} from "./gap.ts"
+import {
   findKeptBreaks,
   gapKeepsLineBreak,
   holdsJoiningRegion,
   lineStartOf,
   spansKeptBreaks,
+  takesDirectivesOnOwnLine,
 } from "./kept-lines.ts"
 import { trimBlanks } from "./padded-text.ts"
 import {
@@ -49,6 +56,8 @@ import {
   isReachedByWhiteSpace,
 } from "./text-runs.ts"
 import {
+  findClosedDirectiveRangeEndingAt,
+  findClosedDirectiveRangeStartingAt,
   findTokenEndingBefore,
   findTokensBetween,
   isAtLineEnd,
@@ -120,7 +129,145 @@ export function findGanttPrintedEnd(
   statement: GanttStatement,
 ): number {
   const remainder = findBlankRemainder(source, statement)
-  return remainder === null ? statement.range[1] : remainder.end
+  if (remainder !== null) return remainder.end
+  return (
+    findDirectivesBeforeNextStatement(source, statement) ?? statement.range[1]
+  )
+}
+
+/**
+ * Where a date format, an axis format, or a tick interval ends without the
+ * directives that end it, where another statement follows on its line: they go
+ * on a line of their own (docs/gantt.md, Statements one per line). The
+ * whitespace before them is left out too, except where the whitespace beside
+ * them is part of the value (see `keepsWhitespaceBesideDirectives`). Null
+ * where they stay, as on a line that keeps its statements together (see
+ * `findGanttKeptLines`).
+ */
+function findDirectivesBeforeNextStatement(
+  source: Source,
+  statement: GanttStatement,
+): number | null {
+  if (
+    statement.type !== "GanttDateFormatStatement" &&
+    statement.type !== "GanttAxisFormatStatement" &&
+    statement.type !== "GanttTickIntervalStatement"
+  )
+    return null
+  const [start, end] = statement.range
+  // The statement ends before the last directive of the line, which may be all
+  // that follows it.
+  if (isFollowedByDirectivesOnly(source, end)) return null
+  let first: number | null = null
+  for (let position = end; ;) {
+    while (position > start && isSpaceOrTab(source.text[position - 1]))
+      position--
+    const directive = findClosedDirectiveRangeEndingAt(source, position)
+    if (directive === undefined || directive[0] < start) break
+    position = directive[0]
+    first = position
+  }
+  if (first === null || !takesDirectivesOnOwnLine(source, first)) return null
+  const kept = findGanttKeptLines(source)
+  const line = lineStartOf(source, first)
+  if (kept.joined.has(line) || kept.verbatim.has(line)) return null
+  if (keepsWhitespaceBesideDirectives(source, statement)) return first
+  let cut = first
+  while (cut > start && isSpaceOrTab(source.text[cut - 1])) cut--
+  return cut
+}
+
+/**
+ * Whether the whitespace before and after the directives that end a setting is
+ * part of its value: where the whole value is matched or compared (see
+ * `readsSpaceAfterSettingValue`), and in an axis format that a declared
+ * `white-space` draws.
+ */
+function keepsWhitespaceBesideDirectives(
+  source: Source,
+  statement: GanttStatement,
+): boolean {
+  return (
+    readsSpaceAfterSettingValue(statement) ||
+    (statement.type === "GanttAxisFormatStatement" &&
+      isReachedByWhiteSpace(source, ...statement.value.range))
+  )
+}
+
+/**
+ * The directives from `cut` to `end`, and the stretches of whitespace after and
+ * between them.
+ */
+function splitAtDirectives(
+  source: Source,
+  cut: number,
+  end: number,
+): { readonly directives: Range[]; readonly whitespace: Range[] } {
+  const directives: Range[] = []
+  const whitespace: Range[] = []
+  for (let position = cut; position < end;) {
+    const directive = findClosedDirectiveRangeStartingAt(source, position)
+    if (directive !== undefined) {
+      directives.push(directive)
+      position = directive[1]
+      continue
+    }
+    const start = position
+    while (position < end && isSpaceOrTab(source.text[position])) position++
+    whitespace.push([start, position])
+  }
+  return { directives, whitespace }
+}
+
+/**
+ * The layout of a setting whose directives go on a line of their own, with the
+ * whitespace after and between them, which is part of its value, at the end of
+ * the statement: mermaid.js reads the value as it read it with the directives
+ * in it.
+ */
+function appendValueWhitespace(
+  source: Source,
+  layout: AtomLayout,
+  cut: number,
+  end: number,
+): AtomLayout {
+  const { directives, whitespace } = splitAtDirectives(source, cut, end)
+  // A value of which nothing stands before `cut` leaves an atom with no text.
+  const atoms = layout.atoms.filter((atom) => atom.start < atom.end)
+  // Where the last atom ends before the whitespace after the keyword, as in
+  // such a date format, that space is printed before the rest.
+  const textEnd = atoms.at(-1)?.end ?? cut
+  const rules = new Map(layout.rules)
+  whitespace.forEach(([start], index) => {
+    const separated =
+      index === 0 && textEnd < cut && isSpaceOrTab(source.text[textEnd])
+    rules.set(start, separated ? "space" : "none")
+  })
+  return {
+    ...layout,
+    atoms: [
+      ...atoms,
+      ...whitespace.map(([start, stretchEnd]) => ({ start, end: stretchEnd })),
+    ],
+    rules,
+    omittedRanges: directives,
+  }
+}
+
+/**
+ * Whether the printed text of a setting whose directives go on a line of their
+ * own ends with whitespace of its value that stands after or between them.
+ */
+export function endsWithValueWhitespace(
+  source: Source,
+  statement: GanttStatement,
+): boolean {
+  const cut = findDirectivesBeforeNextStatement(source, statement)
+  return (
+    cut !== null &&
+    keepsWhitespaceBesideDirectives(source, statement) &&
+    splitAtDirectives(source, cut, statement.range[1]).whitespace.length > 0
+  )
 }
 
 /**
@@ -268,6 +415,23 @@ export function endsWithNeededWhitespace(
  *   `findColonSpaces`).
  */
 export function layoutGanttStatement(
+  source: Source,
+  statement: GanttStatement,
+  statementEnd: number,
+  colonSpaces: ReadonlyMap<GanttTaskStatement, number>,
+): AtomLayout {
+  // Directives that go on a line of their own are no part of the statement.
+  const cut = findDirectivesBeforeNextStatement(source, statement)
+  if (cut === null)
+    return layoutGanttText(source, statement, statementEnd, colonSpaces)
+  const layout = layoutGanttText(source, statement, cut, colonSpaces)
+  return keepsWhitespaceBesideDirectives(source, statement)
+    ? appendValueWhitespace(source, layout, cut, statement.range[1])
+    : layout
+}
+
+/** The layout of the text of a statement up to `end`. */
+function layoutGanttText(
   source: Source,
   statement: GanttStatement,
   end: number,
