@@ -29,6 +29,7 @@ import {
   findLinesWithOwnSemicolons,
   holdsIgnoredSemicolon,
   printsClosingOnOwnLine,
+  splitBreaksOf,
   holdsOwnSemicolonIn,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
@@ -1003,7 +1004,9 @@ function leavesStatementsWithoutSemicolon(
   leavesLine: (closingStart: number) => boolean,
 ): boolean {
   // An `end`, or a divider of a sequence diagram, that the block printer takes
-  // off the line, and what follows it, are no statements that stay with the `}`.
+  // off the line, and what follows it, are no statements that stay with the `}`,
+  // and neither are the statements that go to lines of their own as where the
+  // line holds no `;`.
   const next = findTokensBetween(
     source,
     closing + 1,
@@ -1016,7 +1019,9 @@ function leavesStatementsWithoutSemicolon(
       ?.includes(next) === true &&
     leavesLine(next.range[0])
       ? next.range[0]
-      : lineEndOf(source, closing)
+      : (splitBreaksOf(source, lineStartOf(source, closing))?.find(
+          (at) => at > closing,
+        ) ?? lineEndOf(source, closing))
   const sides = [
     // The statements after the `}` stay on a line with the `}` alone.
     {

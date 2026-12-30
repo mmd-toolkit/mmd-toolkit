@@ -1,5 +1,6 @@
 import type { KeptLines } from "./kept-lines.ts"
 import {
+  completeKeptLines,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
   joinsNextLine,
@@ -10,6 +11,22 @@ import type { Source } from "./source.ts"
 
 /** The kept lines of each source, found once per source. */
 const keptLinesBySource = new WeakMap<Source, KeptLines>()
+
+/** The kept lines of each source as `printBlock` takes them, found once. */
+const completeKeptLinesBySource = new WeakMap<Source, KeptLines>()
+
+/**
+ * The kept lines of the Gantt chart as `printBlock` takes them: what the layout
+ * asks whether a line is printed as written or with its statements together.
+ */
+export function findGanttCompleteKeptLines(source: Source): KeptLines {
+  let kept = completeKeptLinesBySource.get(source)
+  if (kept === undefined) {
+    kept = completeKeptLines(source, findGanttKeptLines(source))
+    completeKeptLinesBySource.set(source, kept)
+  }
+  return kept
+}
 
 /**
  * Finds the kept lines of a Gantt chart, whose statements stay together

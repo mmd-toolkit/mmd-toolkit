@@ -1200,6 +1200,25 @@ names-and-headings/heading-entity-gap-after-directive-before-kept-semicolon]
 [fixture:
 names-and-headings/heading-nonentity-gap-before-two-directives-and-kept-semicolons]
 
+The spaces, tabs, and form feeds after the last `;` of such a heading line are
+not printed, since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+prints none at the end of a line: `flow F%% style:#x ;;` with two spaces after
+it is printed `flow F%% style:#x ;;`, and so is a `connector` or a `global`
+heading. Where a `;` that mermaid.js reads as an empty statement follows the
+heading, as in `flow F%% style:#x ;;;`, the line is printed as written, those
+spaces and tabs included.
+
+[fixture: names-and-headings/heading-entity-gap-before-kept-semicolons-trailing]
+[fixture: names-and-headings/heading-entity-gap-before-kept-semicolons-tab]
+[test: agentflow: a form feed after the semicolons that end a heading line]
+[fixture:
+names-and-headings/heading-entity-gap-connector-before-directive-and-kept-semicolons]
+[fixture:
+names-and-headings/heading-entity-gap-global-before-kept-semicolons-trailing]
+[fixture:
+names-and-headings/heading-entity-gap-before-directive-and-three-semicolons]
+[fixture: names-and-headings/heading-three-semicolons-two-ignored-trailing]
+
 Where removing the whitespace forms no entity, the usual trimming still applies.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
 for spaces and tabs before a `;` that ends a statement, as Prettier prints `a ;`
@@ -1715,14 +1734,16 @@ tabs before a comma (Prettier prints `f(a,b)` as `f(a, b);`).
 
 [fixture: single-space-gaps/style-backslash-space-dropped]
 
-A style of a `linkStyle` that ends with `stroke:` and at least one space or tab
-stays as written, wherever the `stroke:` stands in the style (`x\:stroke: ` and
-`x: stroke: ` hold one), as in
+Outside a string and a comment, a style of a `linkStyle` that ends with
+`stroke:` and at least one space or tab keeps one space there, wherever the
+`stroke:` stands in the style (`x\:stroke: ` and `x: stroke: ` hold one), as in
 [flowchart](./flowchart.md#whitespace-between-tokens).
 
-[fixture: single-space-gaps/link-style-blank-stroke-value-kept] [fixture:
-single-space-gaps/link-style-blank-stroke-value-escaped-colon-kept] [fixture:
-single-space-gaps/link-style-blank-stroke-value-after-colon-kept]
+[fixture: single-space-gaps/link-style-blank-stroke-value-one-space] [fixture:
+single-space-gaps/link-style-blank-stroke-value-escaped-colon-one-space]
+[fixture: single-space-gaps/link-style-blank-stroke-value-after-colon-one-space]
+[fixture: single-space-gaps/link-style-blank-stroke-value-run-at-end-one-space]
+[fixture: single-space-gaps/link-style-blank-stroke-value-in-string-kept]
 
 A style of a `linkStyle` that ends with a backslash keeps whether whitespace
 stands after it, a run of whitespace becoming its first character, as in
@@ -1909,6 +1930,40 @@ printed `A -- x --> B`.
 [fixture: edge-labels/pipes-to-arrows] [fixture:
 quotes/edge-labels-with-percent]
 
+So is a label that directives separate from its arrow: the directives stand
+between the arrow that opens the label and its text, as between two arrows, so
+`A -->%%{x}%%|text| B` is printed `A -- %%{x}%% text --> B`.
+
+[fixture: edge-labels/pipes-to-arrows-after-directive] [fixture:
+edge-labels/pipes-to-arrows-after-directive-quoted] [fixture:
+edge-labels/pipes-to-arrows-after-directive-two] [fixture:
+edge-labels/pipes-to-arrows-after-directive-cross] [fixture:
+edge-labels/pipes-to-arrows-after-directive-over-lines]
+
+The link stays as written where its line is printed as written or the line rule
+of mermaid.js reads in it (see [Semicolons](./flowchart.md#semicolons)), since
+no space is put beside the directives there, and mermaid.js can read an arrow,
+directives, and a text that touch as another arrow, as `--%%{init: {}}%%x` as
+`--x`. It also stays where a line break between the arrow and the `|` is kept,
+and where a U+2028 or a U+2029 stands between the arrow and the `|`, also one
+that an unclosed directive takes.
+
+[fixture: edge-labels/pipes-to-arrows-after-directive-written-line-kept]
+[fixture: edge-labels/pipes-to-arrows-after-directive-line-rule-kept] [fixture:
+edge-labels/pipes-to-arrows-after-directive-line-rule-semicolon-kept] [fixture:
+edge-labels/pipes-to-arrows-after-directive-break-kept] [fixture:
+edge-labels/pipes-to-arrows-after-directive-break-before-pipe-kept] [test:
+agentflow label between pipes with U+2028 before a directive] [test: agentflow
+label between pipes with U+2028 in an unclosed directive]
+
+A label without directives stays between pipes too where writing it between two
+arrows would change which `;` the line rule ignores, since the two forms have
+their spaces at other places: `A["style:"]-->|text|B["#x;"]` stays.
+
+[fixture: edge-labels/pipes-to-arrows-line-rule-kept] [fixture:
+edge-labels/pipes-to-arrows-line-rule-same-reading] [fixture:
+edge-labels/pipes-to-arrows-line-rule-two-links]
+
 Any other label keeps the pipe/split form it is written in, since split text can
 contain a pipe, a label of blanks only is rejected between the arrows in every
 version that counts, and only the arrows `-->` and `--x` can have a label
@@ -1933,9 +1988,10 @@ changes the edge text in the Db, so both stay as written.
 [fixture: edge-labels/edge-label-forms] [fixture:
 edge-labels/split-pipe-content] [fixture: edge-labels/split-string-text-kept]
 
-A string between pipes keeps its text, and the pipes touch the arrow and the
-quotes: `A  -->  |"x  y"|B` is printed as `A -->|"x  y"| B`. The pipes touch the
-arrow for the reason that [Arrow spacing](./flowchart.md#arrow-spacing) gives.
+A string that keeps its quotes between pipes keeps its text, and the pipes touch
+the arrow and the quotes: `A  -->  |"(x  y)"|B` is printed as
+`A -->|"(x  y)"| B`. The pipes touch the arrow for the reason that
+[Arrow spacing](./flowchart.md#arrow-spacing) gives.
 
 [fixture: edge-labels/pipe-label-string-kept]
 

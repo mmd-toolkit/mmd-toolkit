@@ -1207,7 +1207,9 @@ as part of an HTML attribute (see
     together (a `;` that only separates statements keeps none): formatting again
     would then split them. An `end`, or an `else`, `and`, or `option` of a
     sequence diagram, that formatting puts on a line of its own is no such
-    statement.
+    statement, and neither is a statement that goes to a line of its own after
+    the block (see
+    [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-closer]
@@ -1225,7 +1227,9 @@ as part of an HTML attribute (see
     flowchart/multi-line-values/accdescr-block-braces-moved-before-moved-end]
     [fixture:
     sequence/multi-line-values/accdescr-block-braces-moved-before-moved-end]
-    [fixture: er/multi-line-values/accdescr-block-braces-kept-before-kept-end]
+    [fixture: er/multi-line-values/accdescr-block-braces-moved-before-split-end]
+    [fixture:
+    state/multi-line-values/accdescr-block-braces-moved-before-split-statement]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-before-directive-and-moved-end]
     [fixture:
