@@ -72,9 +72,9 @@ const cases: readonly MarkdownCase[] = [
   {
     name: "gitgraph Markdown: hidden-gap",
     input: '```mermaid\ngitGraph\ncommit id:%%{}%%\n"A"\n```\n',
-    output: '```mermaid\ngitGraph\n  commit id:%%{}%%\n"A"\n```\n',
+    output: '```mermaid\ngitGraph\n  commit id: %%{}%%\n"A"\n```\n',
     payloadInput: 'gitGraph\ncommit id:%%{}%%\n"A"',
-    payloadOutput: 'gitGraph\n  commit id:%%{}%%\n"A"\n',
+    payloadOutput: 'gitGraph\n  commit id: %%{}%%\n"A"\n',
     options: {},
   },
   {

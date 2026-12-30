@@ -163,15 +163,30 @@ strings, in which `\n` is a line break:
 [fixture: member-bodies/empty-whitespace-line-unified]
 
 A body without members that holds a directive keeps it: on one line, the body
-stays on the line of the class. A comment stands on a line of its own (a `%%` on
+stays on the line of the class, with one space inside each brace, and one space
+between two directives.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space inside
+the braces, as Prettier prints `{/* c */}` for braces on one line that hold only
+a comment. mermaid.js removes a directive before it reads the braces, so some of
+the versions that count reject `class A {%%{x}%%}`, as they reject `class A {}`,
+and every version that counts rejects `class C:::c {%%{x}%%}` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A space inside one brace is enough for them, and both braces get one, as
+Prettier puts a space inside both braces of `x = { y }` or inside neither. A
+directive that is not closed takes the text after it, so the whitespace that it
+takes stays as written, and no space is added before the `}`: `class F {%%{x y}`
+is printed `class F { %%{x y}`. A comment stands on a line of its own (a `%%` on
 the line of the `{` is a member), so a body with only a comment is written over
 several lines, and printed as a body; so is a body with a directive on a line of
 its own. Line breaks that only follow directives that end their lines are joined
 (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
-`class A {%%{x}%%` with `}` on the next line is printed `class A { %%{x}%%}`.
+`class A {%%{x}%%` with `}` on the next line is printed `class A { %%{x}%% }`.
 
 [fixture: member-bodies/empty-unified] [fixture:
+member-bodies/body-with-only-directives] [fixture:
+member-bodies/unclosed-directive-space-kept] [fixture:
+member-bodies/unclosed-directive-no-space-added] [fixture:
 member-bodies/comment-only-over-lines-kept] [fixture:
 member-bodies/directive-only-over-lines-kept] [fixture:
 member-bodies/empty-body-after-a-directive-at-line-end] [fixture:
@@ -289,7 +304,7 @@ classDiagram
   class C:::c { }
   class D { }
   class E { }
-  class F { %%{init: {}}%%}
+  class F { %%{init: {}}%% }
 ```
 
 ### Blank lines
@@ -2153,9 +2168,9 @@ from that `{`, and a name after directives that go on a line of their own (see
 from its own line: ``namespace `A` { %%{init: {}}%% class `B` }`` is printed
 with `%%{init: {}}%%` and `class B` on two lines inside the namespace. A name
 before a `{` is judged up to that `{`: ``class `A` { %%{init: {}}%% }`` is
-printed `class A { %%{init: {}}%%}`. The directives between a name inside a body
-and the `}` of that body are printed on a line of their own, so that name keeps
-no backquotes for them. A `}` that closes no body, such as one of a type
+printed `class A { %%{init: {}}%% }`. The directives between a name inside a
+body and the `}` of that body are printed on a line of their own, so that name
+keeps no backquotes for them. A `}` that closes no body, such as one of a type
 argument, ends no line: ``class `A`~}~ %%{init: {}}%%`` keeps its backquotes.
 
 [fixture: quotes/name-before-a-body-with-a-member-of-a-comment-mark-kept]
