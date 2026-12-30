@@ -1638,6 +1638,46 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
  */
 const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
+    "U+2029 that starts the line of an `end` and its direction statement",
+    "flowchart TB\nsubgraph f\nA\n\u2029end; x direction TB\n",
+    "flowchart TB\n  subgraph f\n    A\n  end\n  ; x direction TB\n",
+  ],
+  [
+    "a directive and U+2029 before an `end` and its direction statement",
+    "flowchart TB\nsubgraph f\nA\n%%{init: {}}%%\u2029end; x direction TB\n",
+    "flowchart TB\n  subgraph f\n    A\n    %%{init: {}}%%\n  end\n  ; x direction TB\n",
+  ],
+  [
+    "U+2029 before an `end`, a direction text, and a direction statement",
+    "flowchart TB\nsubgraph f\nA\n\u2029end accDescr {direction LR} x direction TB\n",
+    "flowchart TB\n  subgraph f\nA\n\u2029end accDescr {direction LR} x direction TB\n",
+  ],
+  [
+    "U+2028 before a direction text, an `end`, and a direction statement",
+    "flowchart TB\nsubgraph f\nA\n\u2028accDescr {direction LR}end; x direction TB\n",
+    "flowchart TB\n  subgraph f\nA\n\u2028accDescr {direction LR}end; x direction TB\n",
+  ],
+  [
+    "U+2028 between an `end` and a direction text before a direction statement",
+    "flowchart TB\nsubgraph f\nA\nend\u2028accDescr {direction LR} x direction TB\n",
+    "flowchart TB\n  subgraph f\nA\nend\u2028accDescr {direction LR} x direction TB\n",
+  ],
+  [
+    "U+2028 before a direction text in a block between an `end` and a direction statement",
+    "flowchart TB\nsubgraph f\nA\nend accDescr {a\u2028direction LR} x direction TB\n",
+    "flowchart TB\n  subgraph f\nA\nend accDescr {a\u2028direction LR} x direction TB\n",
+  ],
+  [
+    "U+2028 before an ignored `;` after a direction statement on the line of an `end`",
+    "flowchart TB\nsubgraph f\nA\nend; x direction TB\u2028style:#a;\n",
+    "flowchart TB\n  subgraph f\n    A\n  end\n  ; x direction TB\u2028style:#a;\n",
+  ],
+  [
+    "U+2028 between an `end` and the `;` of its direction statement",
+    "flowchart TB\nsubgraph f\nA\nend\u2028; x direction TB\n",
+    "flowchart TB\n  subgraph f\n    A\n  end\n  ; x direction TB\n",
+  ],
+  [
     "a form feed after the `;` before an `end` that leaves its line, in a flowchart",
     'flowchart TD\nsubgraph S\nx["style:#x;"]-->b@{ shape: rect } ;\fend;\n',
     'flowchart TD\n  subgraph S\n    x["style:#x;"] --> b@{ shape: rect };\n  end\n',
@@ -58806,6 +58846,11 @@ describe("the run before a cut directive", () => {
     '---\nconfig:\n  themeCSS: "* { white-space: pre; }"\n---\n'
 
   it.each([
+    [
+      "U+2028 and U+2029 keeps the run before a directive that they cut in an attribute value",
+      "block\nA[\"<a href='x  %%{init: {\u2028}}%%y  %%{init: {\u2029}}%%z'>c</a>\"]\n",
+      "block\n  A[\"<a href='x  %%{init: {\u2028}}%%y  %%{init: {\u2029}}%%z'>c</a>\"]\n",
+    ],
     [
       "a run before a cut directive in the accDescr: of a flowchart",
       `flowchart TD\naccDescr: T  ${cut}\n`,
