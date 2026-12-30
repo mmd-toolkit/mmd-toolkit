@@ -1479,7 +1479,7 @@ mermaid.js は同じ行に続く文を読みます。
 前の文が前の行から始まるときと、
 U+2028 か U+2029 の後のコメント行が行を本文へつなぐときは、
 その行を書かれたまま印字します（詳しくは
-[U+2028 や U+2029 の後のコメント行](./compatibility.ja.md#u2028-や-u2029-の後のコメント行)
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照）。
 
 [fixture: statements-one-per-line/continued-with-comment-line-formatted]
