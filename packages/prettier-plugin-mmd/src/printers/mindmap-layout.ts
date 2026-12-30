@@ -1,5 +1,4 @@
 import { appendItems } from "./collections.ts"
-import type { TextEdit } from "./layout.ts"
 import type {
   MindmapClassStatement,
   MindmapDiagram,
@@ -24,14 +23,10 @@ import {
   withoutIgnoredSemicolonsEnd,
   printDecoration,
   collectDecorationWordEdits,
+  collectIconWordEdits,
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
-import { isUnclosedDirective } from "./gap.ts"
-import {
-  findDirectiveEndingAt,
-  findTokenStartingAt,
-  isWhitespace,
-} from "./source.ts"
+import { findTokenStartingAt, isWhitespace } from "./source.ts"
 import { printedStretch } from "./spelling.ts"
 import { keptWithDirectiveEnd } from "./statement-rules.ts"
 
@@ -158,14 +153,9 @@ export function layoutMindmapLine(
     const wordEdits =
       line.type === "MindmapNode" || holdsReadableClassText(source, line)
         ? []
-        : collectDecorationWordEdits(
-            source,
-            line.type === "MindmapIconStatement"
-              ? line.icon.range
-              : line.cssClass.range,
-          )
-    if (line.type === "MindmapIconStatement" && wordEdits.length === 0)
-      appendItems(wordEdits, collectIconStartSpace(source, line))
+        : line.type === "MindmapIconStatement"
+          ? collectIconWordEdits(source, line.icon.range)
+          : collectDecorationWordEdits(source, line.cssClass.range)
     return line.type === "MindmapClassStatement" &&
       holdsReadableClassText(source, line)
       ? keptAsWritten(line.range[0], end)
@@ -177,31 +167,6 @@ export function layoutMindmapLine(
     outdented: new Set(),
     lineBreaks: "kept",
   }
-}
-
-/**
- * One space after the directives that start the text of an icon, where they
- * touch its first word (docs/mindmap.md, Directives).
- */
-function collectIconStartSpace(
-  source: Source,
-  line: MindmapIconStatement,
-): TextEdit[] {
-  if (holdsReadableClassText(source, line)) return []
-  const [from] = line.icon.range
-  // The text of the icon starts after the directives before it.
-  const directive = findDirectiveEndingAt(source, from)
-  if (directive === undefined || isUnclosedDirective(directive)) return []
-  if (isWhitespace(source.text[from])) return []
-  let start = directive.range[0]
-  let previous = findDirectiveEndingAt(source, start)
-  while (previous !== undefined) {
-    start = previous.range[0]
-    previous = findDirectiveEndingAt(source, start)
-  }
-  return source.text[start - 1] === "("
-    ? [{ range: [from, from], replacement: " " }]
-    : []
 }
 
 /**

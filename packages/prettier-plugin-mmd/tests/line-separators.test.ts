@@ -50723,7 +50723,7 @@ const directiveAndCommentLineExamples: readonly (readonly [
   [
     "a comment and spaces after the directive of a card",
     "kanban\n  S\n    A[x] %%{x}%%  %% c  \n",
-    "kanban\n  S\n    A[x] %%{x}%%  %% c  \n",
+    "kanban\n  S\n    A[x] %%{x}%%  %% c\n",
   ],
   [
     "a tab after the directive on the line of a column",
@@ -55705,7 +55705,7 @@ const kanbanDecorationDirectiveExamples: readonly (readonly [
   [
     "kanban icon line: a comment and spaces after the directive of a card",
     "kanban\n  S\n    A\n    ::icon(z)  %%{wrap}%%  %% c  \n",
-    "kanban\n  S\n    A\n    ::icon(z)  %%{wrap}%%  %% c  \n",
+    "kanban\n  S\n    A\n    ::icon(z)  %%{wrap}%%  %% c\n",
   ],
   [
     "kanban icon line: a no-break space before the directive of a card",

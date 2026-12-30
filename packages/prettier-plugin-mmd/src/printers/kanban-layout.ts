@@ -24,11 +24,12 @@ import {
   printDecoration,
   joinDecorationWords,
   collectDecorationWordEdits,
+  collectIconWordEdits,
   joinDecorationLines,
+  trimBlanksEnd,
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
 import {
-  isSpaceOrTab,
   findFirstIndex,
   findTokenStartingAt,
   findTriviaBetween,
@@ -221,11 +222,8 @@ function layoutKanbanText(
       // whitespace at its end, which the figure depends on (see
       // `printKanbanText`), so only a line whose text does not end with such
       // an id prints the end of its text.
-      if (holdsBareId(line.node)) return keptAsWritten(start, line.range[1])
-      // Whitespace at the end of a line goes after a data block too, where a
-      // directive keeps the rest of the line as written (docs/kanban.md,
-      // Directives).
       const end = findPrintedEnd(source, line)
+      if (holdsBareId(line.node)) return keptAsWritten(start, end)
       if (!holdsOpenDirective(source, [start, line.range[1]])) {
         return keptWithDirectiveEnd(source, start, end, "oneSpace", wordEdits)
       }
@@ -308,22 +306,24 @@ function collectKanbanWordEdits(
   node: KanbanLine["node"],
 ): readonly TextEdit[] {
   if (node.type === "KanbanIconStatement")
-    return collectDecorationWordEdits(source, node.icon.range)
+    return collectIconWordEdits(source, node.icon.range)
   if (node.type === "KanbanClassStatement")
     return collectDecorationWordEdits(source, node.cssClass.range)
   return []
 }
 
 /**
- * Where the printed line ends: before the spaces and tabs that follow a data
- * block, and at the end of the line otherwise.
+ * Where the printed line ends: before the spaces and tabs at the end of a
+ * comment or after a data block, and at the end of the line otherwise.
  */
 export function findPrintedEnd(source: Source, line: KanbanLine): number {
-  const { node } = line
-  let end = line.range[1]
-  if (node.type !== "KanbanNode" || node.data.length === 0) return end
-  while (isSpaceOrTab(source.text[end - 1])) end--
-  return source.text[end - 1] === "}" ? end : line.range[1]
+  const { node, range } = line
+  const end = range[0] + trimBlanksEnd(source.text.slice(...range)).length
+  const endsWithDataBlock =
+    node.type === "KanbanNode" && node.data.at(-1)?.range[1] === end
+  const endsWithComment =
+    findTriviaBetween(source, ...range).at(-1)?.type === "Comment"
+  return endsWithDataBlock || endsWithComment ? end : range[1]
 }
 
 /** Whether a directive that starts in `[from, to)` is not closed. */

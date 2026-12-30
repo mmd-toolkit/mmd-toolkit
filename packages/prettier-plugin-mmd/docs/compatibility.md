@@ -13976,8 +13976,11 @@ printed `a(x)`, `::icon( fa )` is printed `::icon(fa)`, `::: big ` is printed
 tabs between two words of an icon or of a class is one space: `:::big  red` with
 two spaces is printed `:::big red`, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space
-between two words of a text that is drawn the same with a run. Prettier prints
-no padding inside parentheses and none at the end of a line, so
+between two words of a text that is drawn the same with a run. Where directives
+right after the `(` of an icon touch its first word, one space is put between
+them, which mermaid.js keeps at the start of the icon: `::icon(%%{init: {}}%%x)`
+is printed `::icon(%%{init: {}}%% x)`. Prettier prints no padding inside
+parentheses and none at the end of a line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes the spaces
 and tabs just inside the parentheses of an icon and after a shape where those
 margins draw the same.
