@@ -238,12 +238,14 @@ own (see
 [fixture: statements-one-per-line/directive-after-statement]
 
 A line that holds a `;` keeps its statements together, with the whitespace
-between them formatted as anywhere else, and the `;` stays as written. The
-spaces and tabs between two statements of the line become one space, which
+between them formatted as anywhere else, and the `;` stays as written, except
+where it is split at a description block (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). The spaces and
+tabs between two statements of the line become one space, which
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives as between
 values that follow one another: Prettier prints `margin: 1px    2px;` as
-`margin: 1px 2px;` in CSS. So `accDescr { style:#x } a : 1d;` is printed as it
-is, and `accDescr { style:#x }  a : 1d;`, with two spaces, is printed with one.
+`margin: 1px 2px;` in CSS. So `accDescr { style:#x; } a : 1d;` is printed as it
+is, and `accDescr { style:#x; }  a : 1d;`, with two spaces, is printed with one.
 For a `;` inside a closed directive, see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
@@ -315,7 +317,7 @@ Input
 
 ```mmd
 gantt
-accDescr { style:#x } a : 1d;
+accDescr { style:#x; } a : 1d;
 inclusiveEndDates weekday monday
 ```
 
@@ -324,7 +326,7 @@ Output
 
 ```mmd
 gantt
-  accDescr { style:#x } a : 1d;
+  accDescr { style:#x; } a : 1d;
   inclusiveEndDates
   weekday monday
 ```
@@ -2237,13 +2239,17 @@ click-statements/call-arguments-comment-lines] [fixture:
 click-statements/call-arguments-over-lines] [fixture:
 click-statements/call-arguments-over-lines-line-rule-kept]
 
-Where whitespace was written between the `{` of a description block over lines
-and the text on its line, or between the text on the line of its `}` and the
-`}`, one space is printed there; where none was written, the text touches the
-brace. `accDescr {   a` and `b   }` are printed `accDescr { a` and `b }`, and
-`accDescr {a` and `b}` stay as they are.
+A description block with text over lines has its braces on lines of their own:
+`accDescr {   a` and `b   }` are printed `accDescr {`, `a`, `b`, and `}` on four
+lines (see
+[Description block indentation](./compatibility.md#description-block-indentation)).
+In a block that keeps its braces where they are written, one space is printed
+between a brace and the text on its line where whitespace was written there;
+where none was written, the text touches the brace.
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
+
+[fixture: whitespace-between-tokens/description-block-text-on-kept-brace-lines]
 
 [fixture:
 whitespace-between-tokens/description-block-text-on-brace-lines-directive]

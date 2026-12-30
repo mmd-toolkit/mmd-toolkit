@@ -640,12 +640,19 @@ export function printAtoms(
           (braces.closing === undefined || atom.start <= braces.closing)
         const keepsBreaks = layout.keptBreaksBefore?.has(atom.start) === true
         const blankLimit = layout.blankLineLimits?.get(atom.start)
+        // A `;` that the line rule ignores before the `}` that the layout
+        // breaks before stays on the line of the text, with the directives of
+        // its run: the rule reads it only on that line.
+        const endsTextLine =
+          atom.start === braces?.closing &&
+          gap.leading?.absentItems?.some((item) => item.isSemicolon) === true
+        const leading = endsTextLine ? null : gap.leading
         // A directive before the `}` on its line stands on a line of its own,
         // as a line of the block, and the `}` on the line after it. Its line
         // takes the empty lines of a line of the block, not those before the
         // `}`.
         const followsDirective =
-          atom.start === braces?.closing && gap.leading !== null
+          atom.start === braces?.closing && leading !== null
         const stretches = gap.lines.length + (followsDirective ? 2 : 1)
         const closedStretch =
           layout.statementEndingGapsBefore?.has(atom.start) === true
@@ -655,6 +662,26 @@ export function printAtoms(
           current = [withTrailing(current, gap.trailing)]
           currentEndsWithWhitespace = gap.trailing.endsWithWhitespace
           gapOffset = gap.trailing.range[1]
+        }
+        if (endsTextLine && gap.leading !== null) {
+          // Printed as where the `}` stays on the line, so the whitespace
+          // before such a `;` is left out; the line break after it takes a
+          // space that stands before the `}` there.
+          const absent =
+            gap.trailing === null && gap.lines.length === 0
+              ? printAbsentItems(
+                  source,
+                  previous.end,
+                  atom.start,
+                  gap.leading,
+                  layout.rules.get(atom.start),
+                )
+              : null
+          current =
+            absent === null
+              ? [withTrailing(current, gap.leading)]
+              : [current, absent.doc]
+          gapOffset = gap.leading.range[1]
         }
         for (const [index, line] of gap.lines.entries()) {
           const limit =
@@ -720,7 +747,7 @@ export function printAtoms(
           )
           // Nothing follows the directive on its line, so it takes no space
           // after it.
-          const directiveLine = beforeLineBreak(gap.leading.standingApart())
+          const directiveLine = beforeLineBreak(leading.standingApart())
           current = [directiveLine.doc]
           currentEndsWithWhitespace = directiveLine.endsWithWhitespace
         }
@@ -732,16 +759,18 @@ export function printAtoms(
           lineIndentation,
           insideBraces && atom.start !== braces?.closing,
         )
+        // A line that the layout breaks before has no written line break to
+        // copy, and takes one, as the kept lines after it do.
         currentWrittenBreak = keepsBreaks
-          ? literalBreaksBetween(
+          ? (literalBreaksBetween(
               source,
               gapOffset,
-              gap.leading?.range[0] ?? atom.start,
+              leading?.range[0] ?? atom.start,
               limit,
-            )
+            ) ?? [builders.literalline])
           : undefined
-        if (!followsDirective && gap.leading !== null)
-          current = [withLineStart(gap.leading, "")]
+        if (!followsDirective && leading !== null)
+          current = [withLineStart(leading, "")]
       } else {
         const inline = inlineAtomGap(source, layout, previous, atom, gap)
         if (inline !== null) {

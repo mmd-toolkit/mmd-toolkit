@@ -17,7 +17,7 @@ import { indentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
 import { findTokenStartingAt } from "./source.ts"
 
-const { indent } = builders
+const { dedent, indent } = builders
 
 /**
  * What differs between the diagram types whose body is a flat list of
@@ -94,6 +94,16 @@ export interface SectionedDiagram<Statement extends Node> {
    */
   readonly staysOnHeaderLine?: (source: Source, statement: Statement) => boolean
   /**
+   * Whether the statement is a block that stays on a line of the header: the
+   * line of its `{` is the header's, so its lines stand one level deeper than
+   * that line and its `}` at the header's level (docs/printed-form.md, Lines
+   * inside a block). Without it, none is.
+   */
+  readonly opensBlockOnHeaderLine?: (
+    source: Source,
+    statement: Statement,
+  ) => boolean
+  /**
    * Whether the lines inside the statement stand at the level of the next
    * statement: they are the comments and directives before a Gantt list of
    * whitespace only, which is no line that can be indented.
@@ -153,12 +163,14 @@ export function printSectionedDiagram<Statement extends Node>(
         const indentLike = likeNext
           ? (bounds.statements[index + 1] ?? statement)
           : statement
-        return printStatement(
-          source,
-          options,
-          layOut(statement),
-          deeper.has(indentLike),
-        )
+        return diagram.opensBlockOnHeaderLine?.(source, statement) === true
+          ? dedent(printLine(source, options, layOut(statement), 0))
+          : printStatement(
+              source,
+              options,
+              layOut(statement),
+              deeper.has(indentLike),
+            )
       }),
       source,
       bounds,

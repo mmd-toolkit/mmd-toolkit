@@ -624,6 +624,9 @@ mermaid.js は、テキストを読む前にそれらを取り除くので、
 その行の文を残します（[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と
 [`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 state 図では、`;` は id の文字です。
+flowchart と違って、説明ブロックの後ろに続くものは、
+別の行に移ることがあります（[`;` を含む行](./compatibility.ja.md#-を含む行)
+を参照）。
 
 [fixture: statements-one-per-line/line-with-semicolon-kept]
 [fixture: statements-one-per-line/line-with-ignored-semicolon-kept]
@@ -3699,12 +3702,12 @@ U+2028、`%% d` は、`A` と、次の行に残りを書かれたまま出力し
 そのようなブロックでも、1 つは書かれたまま残します。
 自分の `;` を持つ行の文の後で、ブロックの中の U+2028 か U+2029 だけが、
 `{}` にした行が方向の行とつながるのを止めている場合です。
-`A : x; accDescr {`、U+2028、`} direction LR` がその例です。
+`A : x; accDescr {`、U+2028、`} %% direction LR` がその例です。
 
 [test: state Unicode and tab interiors] [test: state multiline Unicode interior]
 [test: state exterior separator before a word]
 [test: state separator with comment stays written]
-[test: state: keeps U+2028 inside an empty description block after a statement on a line with a `;`]
+[test: state: prints {} for an empty description block with U+2028 before a direction on a `;` line]
 [test: state: keeps U+2028 inside an empty description block before a %% direction line on a `;` line]
 [test: state: prints {} for an empty description block with U+2028 on a `;` line without a direction]
 [test: state: prints {} for an empty description block with U+2028 after a transition]

@@ -1488,6 +1488,8 @@ export interface LineEndPlace {
   readonly statement: Node | undefined
   /** Whether the line opens a block. */
   readonly opensBlock: boolean
+  /** Whether another statement stands before the statement on the line. */
+  readonly followsStatement?: boolean
 }
 
 /**
@@ -2058,7 +2060,13 @@ function findPlaceAt(source: Source, offset: number): LineEndPlace {
   return {
     statement,
     opensBlock: !source.text.slice(statement.range[0], offset).includes("\n"),
+    followsStatement: followsTextOnLine(source, statement.range[0]),
   }
+}
+
+/** Whether text stands before `offset` on its line. */
+export function followsTextOnLine(source: Source, offset: number): boolean {
+  return source.text.slice(lineStartOf(source, offset), offset).trim() !== ""
 }
 
 /**
@@ -2169,7 +2177,7 @@ function staysAtSemicolon(source: Source, offset: number): boolean {
 function staysTouching(
   source: Source,
   item: DirectiveItem | { readonly range: Range },
-  { statement, opensBlock }: LineEndPlace,
+  { statement, opensBlock, followsStatement }: LineEndPlace,
 ): boolean {
   const [offset, end] = item.range
   const { body } = source.root
@@ -2363,15 +2371,12 @@ function staysTouching(
     case "SequenceParticipantStatement":
       return statement.data !== null && statement.alias === null
     // With the space, a period of the word `section` or `title` is read as
-    // the keyword: where its events follow on later lines, and on a line that
-    // another statement starts, which is printed as written.
+    // the keyword: where its events follow on later lines, and where another
+    // statement stands before it on the printed line.
     case "TimelinePeriodStatement":
       return (
         ["section", "title"].includes(statement.period.value.toLowerCase()) &&
-        (statement.events.length > 0 ||
-          source.text
-            .slice(lineStartOf(source, statement.range[0]), statement.range[0])
-            .trim() !== "")
+        (statement.events.length > 0 || followsStatement === true)
       )
     case "TimelineEventStatement":
       return statement.events.every((event) => event.value.trim() === "")

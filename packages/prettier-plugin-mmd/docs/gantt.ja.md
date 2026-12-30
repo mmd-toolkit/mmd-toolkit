@@ -232,12 +232,15 @@ mermaid.js が 2 つの文を読んだ所では、
 
 `;` がある行は、その文を一緒に残します。
 文の間の空白はほかと同じに整形し、`;` は書かれたまま残します。
+ただし、
+説明ブロックの所で分ける場合は別です（詳しくは
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 行の 2 つの文の間の空白とタブは、空白 1 つにします。
 続けて並ぶ値の間の空白として、
 [規則 1](./printed-form.ja.md#1-記号の横の空白) が与えます。
 Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-そのため、`accDescr { style:#x } a : 1d;` はそのまま印字し、
-空白が 2 つある `accDescr { style:#x }  a : 1d;` は、空白 1 つで印字します。
+そのため、`accDescr { style:#x; } a : 1d;` はそのまま印字し、
+空白が 2 つある `accDescr { style:#x; }  a : 1d;` は、空白 1 つで印字します。
 閉じたディレクティブの中の `;` については、
 [`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 
@@ -309,7 +312,7 @@ gantt
 
 ```mmd
 gantt
-accDescr { style:#x } a : 1d;
+accDescr { style:#x; } a : 1d;
 inclusiveEndDates weekday monday
 ```
 
@@ -318,7 +321,7 @@ inclusiveEndDates weekday monday
 
 ```mmd
 gantt
-  accDescr { style:#x } a : 1d;
+  accDescr { style:#x; } a : 1d;
   inclusiveEndDates
   weekday monday
 ```
@@ -2346,13 +2349,18 @@ Prettier は `f(\n)` の空の括弧を `f()` のように詰め、
 [fixture: click-statements/call-arguments-over-lines]
 [fixture: click-statements/call-arguments-over-lines-line-rule-kept]
 
-複数行の説明ブロックの `{` とその行のテキストの間と、
-`}` の行のテキストと `}` の間は、空白が書かれていれば空白 1 つを印字し、
+テキストが複数行にわたる説明ブロックは、波括弧をそれぞれ単独の行に置きます。
+`accDescr {   a` と `b   }` は、`accDescr {`、`a`、`b`、
+`}` の 4 行に印字します（詳しくは
+[説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)を参照）。
+波括弧を書かれた位置に残すブロックでは、
+波括弧とその行のテキストの間に空白が書かれていれば空白 1 つを印字し、
 書かれていなければテキストを波括弧に接したままにします。
-`accDescr {   a` と `b   }` は `accDescr { a` と `b }` と印字し、
-`accDescr {a` と `b}` はそのままです。
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
+
+[fixture:
+whitespace-between-tokens/description-block-text-on-kept-brace-lines]
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines-directive]
 

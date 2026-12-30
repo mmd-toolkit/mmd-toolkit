@@ -56,10 +56,10 @@ was indented with.
 
 [fixture: indentation/written-indentation-dropped]
 
-An exception is an `accTitle` or `accDescr` statement that holds a direction,
-which keeps the first column, since the lexer reads it as a title or a
-description at the first column and as a direction line after an indentation
-(see [Accessibility statements](#accessibility-statements)).
+An exception is an `accTitle` or `accDescr` statement whose first printed line
+holds a direction, which keeps the first column, since the lexer reads it as a
+title or a description at the first column and as a direction line after an
+indentation (see [Accessibility statements](#accessibility-statements)).
 
 Input
 ([indentation/nested-subgraphs-input.mmd](../tests/fixtures/er/indentation/nested-subgraphs-input.mmd)):
@@ -354,7 +354,7 @@ rule keeps as written, is formatted, and so is the line of a subgraph header
 that holds an empty description block and the line of an `accTitle` or
 `accDescr` whose text goes to the `:` and then holds `direction`, where that
 line or the line of the text holds a `;` or a `%%`; the statements of such a
-line stay together on it (see
+line stay together on it, except where it is split at a description block (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A block on it
 is printed as a block. An attribute on the line of its `{` stays there where
 that line is one of these lines, after one space, also where the source has none
@@ -660,9 +660,10 @@ attribute-spacing/comment-continuation-with-multiline-value] [fixture:
 attribute-spacing/directive-continuation-tabs]
 
 A `;` outside closed directives that stays keeps the statements of its line
-together (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)),
-but it does not keep the indentation of a continuation: the continuation of an
-attribute that holds a `;` in a string is aligned as any other.
+together, except where the line is split at a description block (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), but it does not
+keep the indentation of a continuation: the continuation of an attribute that
+holds a `;` in a string is aligned as any other.
 
 [fixture: attribute-spacing/semicolon-continuation-aligned]
 
@@ -1293,7 +1294,8 @@ of a subgraph with a dash, and a comment line after U+2028 and a statement]
 And a line that holds a kept `;` keeps its statements together: the line rule of
 mermaid.js reads the text of a line, and moving text to another line changes
 which line matches the rule and which `;` it ignores (see
-[Styles and classes](#styles-and-classes) and
+[Styles and classes](#styles-and-classes)). What follows a description block is
+the exception (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
@@ -2184,7 +2186,7 @@ is printed as any subgraph where its `end` stands on a line that does not stay
 as written and no other later line keeps it as written (see
 [Attribute blocks](#attribute-blocks)): the header stays on its line, and the
 body and `end` stand as those of any subgraph. A line that holds a `;` keeps its
-statements together there too.
+statements together there too, except where it is split at a description block.
 
 [fixture: subgraphs/written-line-end-after-a-statement] [fixture:
 subgraphs/written-line-end-after-a-block] [fixture:
@@ -3039,11 +3041,12 @@ accessibility-statements/indented-block-when-directive-takes-the-space-before-va
 [fixture:
 accessibility-statements/first-column-description-directive-over-lines-before-direction]
 [fixture: accessibility-statements/indented-when-no-direction-follows] [fixture:
-accessibility-statements/direction-text-on-later-line-indented] [corpus fixture:
-er/lex-acc-title-direction] [corpus fixture: er/lex-acc-descr-block-direction]
-[corpus fixture: er/lex-direction-lower-case] [corpus fixture:
-er/lex-direction-value-glued] [corpus fixture: er/lex-direction-value-tab]
-[corpus fixture: er/lex-direction-value-next-line]
+accessibility-statements/direction-text-on-later-line-indented] [fixture:
+accessibility-statements/block-text-moved-off-the-line-indented] [corpus
+fixture: er/lex-acc-title-direction] [corpus fixture:
+er/lex-acc-descr-block-direction] [corpus fixture: er/lex-direction-lower-case]
+[corpus fixture: er/lex-direction-value-glued] [corpus fixture:
+er/lex-direction-value-tab] [corpus fixture: er/lex-direction-value-next-line]
 
 An `accTitle:` or `accDescr:` statement that stands after another statement on
 its line takes a line of its own, as every statement does, and where its text
@@ -3073,6 +3076,42 @@ accessibility-statements/direction-text-after-closed-directive-on-the-line]
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]
 [fixture:
 accessibility-statements/direction-text-whitespace-in-the-line-formatted]
+
+The closed directives before a `}` or an `end` that starts a line, and one that
+is not closed before a closed one, are printed on the lines before it, so they
+are not on the line of a statement that follows the closing: where no `;` and no
+other `%%` stands from the closing to the end of the line on which the text of
+the statement ends, the statement takes a line of its own at the first column.
+
+[fixture: accessibility-statements/direction-text-after-directive-before-end]
+[fixture: accessibility-statements/direction-text-after-directive-before-brace]
+[fixture:
+accessibility-statements/direction-text-after-unclosed-and-closed-directives-before-end]
+[fixture:
+accessibility-statements/direction-text-after-block-text-of-a-semicolon-kept]
+[fixture:
+accessibility-statements/direction-text-after-directive-before-two-ends]
+[fixture:
+accessibility-statements/direction-text-after-directive-with-semicolon-before-end]
+[fixture:
+accessibility-statements/direction-text-of-accdescr-after-directive-before-end]
+[fixture: accessibility-statements/direction-text-after-directive-after-end]
+[fixture:
+accessibility-statements/direction-text-after-two-directives-before-end]
+[fixture:
+accessibility-statements/direction-text-after-multi-line-directive-before-end]
+[fixture:
+accessibility-statements/direction-text-after-directive-and-statement-after-end]
+[fixture:
+accessibility-statements/direction-text-after-directive-and-statement-after-brace]
+[fixture:
+accessibility-statements/direction-text-after-directive-before-attribute-type-end]
+[fixture:
+accessibility-statements/direction-text-after-unclosed-directive-before-end]
+[fixture:
+accessibility-statements/direction-text-with-comment-after-directive-before-end]
+[fixture:
+accessibility-statements/direction-text-with-semicolon-after-directive-and-end]
 
 Input
 ([accessibility-statements/text-on-next-line-joined-input.mmd](../tests/fixtures/er/accessibility-statements/text-on-next-line-joined-input.mmd)):

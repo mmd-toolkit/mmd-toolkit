@@ -15,6 +15,7 @@ import {
   endsWithSpaceOrTab,
   endsWithTitleWord,
   includesLineSeparator,
+  followsTextOnLine,
   takesSpaceAtLineEnd,
   type LineEndPlace,
   keepsEndWhitespace,
@@ -1230,10 +1231,17 @@ export function printBlock<Statement extends Positioned>(
     run: ItemRun | null,
     statement: Statement,
   ): ItemRun | null {
-    return spaced(run, rules.printedEnd(statement), {
+    return spaced(run, rules.printedEnd(statement), lineEndedAfter(statement))
+  }
+
+  /** The printed line that a directive after `statement` ends. */
+  function lineEndedAfter(statement: Statement): LineEndPlace {
+    const start = printedStartOf(statement)
+    return {
       statement: rules.lineEndStatementOf?.(statement),
       opensBlock: false,
-    })
+      followsStatement: isKept(start) && followsTextOnLine(source, start),
+    }
   }
 
   /**
@@ -1886,11 +1894,7 @@ export function printBlock<Statement extends Positioned>(
       rest < to ||
       !(besideSemicolon || source.text[rest] === ";") ||
       source.ignoredSemicolons.has(position - 1) ||
-      !takesSpaceAtLineEnd(
-        source,
-        { range: directive },
-        { statement: rules.lineEndStatementOf(last), opensBlock: false },
-      )
+      !takesSpaceAtLineEnd(source, { range: directive }, lineEndedAfter(last))
     )
       return undefined
     return position
