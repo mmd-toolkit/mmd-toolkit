@@ -1018,6 +1018,15 @@ function visitOwnSemicolons(
   }
   for (const comment of root.comments) {
     if (comment.range[1] <= range[0] || range[1] <= comment.range[0]) continue
+    // mermaid.js removes a comment line before the line rule reads the text,
+    // so the `;` of one that ends a title or an accessibility line keeps
+    // nothing on that line (see `JoiningRegion.endsValueLine`).
+    if (
+      source.joiningRegions.some(
+        (region) => region.endsValueLine && region.comment === comment,
+      )
+    )
+      continue
     visitSemicolonsIn(
       comment.range[0],
       ignoredSemicolonAtCommentEnd(source, comment.range) ?? comment.range[1],
@@ -1422,7 +1431,9 @@ export function withHiddenFormLines(
  * mermaid.js (common.md, The `style` and `classDef` lines) reads the text up
  * to the character as the line, which ends with that `;`, so with the
  * character printed as a space the line would end elsewhere, and the `;`
- * that follows it would be read otherwise.
+ * that follows it would be read otherwise. A title or an accessibility line
+ * that ends before the character is none: a line break stands in its place (see
+ * `findValueLineEnd`).
  */
 function findLinesWithSeparatorAfterIgnoredSemicolon(
   source: Source,
@@ -1432,7 +1443,11 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
   const lines = new Set<number>()
   for (const offset of source.ignoredSemicolons) {
     const line = lineStartOf(source, offset)
-    if (unjoined?.has(line) || isDroppedBeforeSeparator(source, offset))
+    if (
+      unjoined?.has(line) ||
+      isDroppedBeforeSeparator(source, offset) ||
+      findValueLineEnd(source, offset) !== undefined
+    )
       continue
     const end = lineEndOf(source, offset)
     const rest = source.text.slice(offset + 1, end)
@@ -1718,10 +1733,18 @@ export function isNextToSemicolon(source: Source, offset: number): boolean {
 
 /**
  * Whether nothing but whitespace precedes `offset` on its line: no token,
- * comment, or directive starts between the start of the line and `offset`.
+ * comment, or directive starts between the start of the line and `offset`. A
+ * line also starts where a title or an accessibility line ends before a U+2028
+ * or U+2029 (see `JoiningRegion.endsValueLine`).
  */
 export function isFirstOnItsLine(source: Source, offset: number): boolean {
-  const lineStart = lineStartOf(source, offset)
+  const lineStart = source.joiningRegions.reduce(
+    (start, region) =>
+      region.endsValueLine && start < region.start && region.start <= offset
+        ? region.start
+        : start,
+    lineStartOf(source, offset),
+  )
   return (
     findTokensBetween(source, lineStart, offset).length === 0 &&
     findTriviaBetween(source, lineStart, offset).length === 0
@@ -2810,6 +2833,8 @@ export function lineEndOf(
   return Math.min(end, separators[separator] ?? end)
 }
 
+const lineFeedsOutsideDirectivesBySource = new WeakMap<Source, number[]>()
+
 /**
  * Whether the text from `start` to `end` lies on several of the lines that
  * mermaid.js reads: a line break inside a directive ends none (see
@@ -2820,7 +2845,21 @@ export function spansLines(
   start: number,
   end: number,
 ): boolean {
-  return indexOutsideDirectives(source, "\n", start) < end
+  // A search from `start` would read the rest of a long line once for each
+  // statement on it, so the line feeds are found once.
+  let lineFeeds = lineFeedsOutsideDirectivesBySource.get(source)
+  if (lineFeeds === undefined) {
+    lineFeeds = []
+    for (
+      let at = indexOutsideDirectives(source, "\n", 0);
+      at < source.text.length;
+      at = indexOutsideDirectives(source, "\n", at + 1)
+    )
+      lineFeeds.push(at)
+    lineFeedsOutsideDirectivesBySource.set(source, lineFeeds)
+  }
+  const first = findFirstIndex(lineFeeds, (at) => at >= start)
+  return first < lineFeeds.length && lineFeeds[first] < end
 }
 
 interface LineBreaks {
@@ -3047,6 +3086,29 @@ export function findSeparatorBeforeLastComment(
       isLineSeparator(source.text[start - 1]),
   )
   return region === undefined ? undefined : region.start - 1
+}
+
+/**
+ * Where a title or an accessibility line ends after `offset`, where that is
+ * before a U+2028 or U+2029 that starts a comment line (see
+ * `JoiningRegion.endsValueLine`): a kept line ends there too, so that the
+ * comment line goes to a line of its own. The end stands before the spaces and
+ * tabs that would else end the printed line.
+ */
+export function findValueLineEnd(
+  source: Source,
+  offset: number,
+): number | undefined {
+  const separator = findSeparatorBeforeLastComment(source, offset)
+  if (
+    !source.joiningRegions.some(
+      (region) => region.endsValueLine && region.start - 1 === separator,
+    )
+  )
+    return undefined
+  let end = separator!
+  while (end > offset && isSpaceOrTab(source.text[end - 1])) end--
+  return end
 }
 
 /**
@@ -3466,22 +3528,25 @@ export function takesDirectivesOnOwnLine(
 
 /**
  * Whether the edits change which `;` the line rule ignores in the text from
- * `start` to the end of its line: one that it ignores as written is read, or
- * one that is read is ignored.
+ * `start` to the end of its line, broken before each of `lineBreaks`: one that
+ * it ignores without them is read, or one that is read is ignored.
  */
 export function editsChangeIgnoredSemicolons(
   source: Source,
   start: number,
   edits: readonly TextEdit[],
+  lineBreaks: readonly number[] = [],
 ): boolean {
-  const end = lineEndOf(source, start)
-  const written = ignoredSemicolonsIn(readSegments(source, start, end))
-  const printed = ignoredSemicolonsIn(
-    readSegments(source, start, end, { edits: edits.toSorted(compareEdits) }),
+  const without = findSemicolonsIgnoredAfterEdits(source, start, [], lineBreaks)
+  const printed = findSemicolonsIgnoredAfterEdits(
+    source,
+    start,
+    edits,
+    lineBreaks,
   )
   return (
-    printed.length !== written.length ||
-    printed.some((offset, index) => offset !== written[index])
+    printed.length !== without.length ||
+    printed.some((offset, index) => offset !== without[index])
   )
 }
 
@@ -4496,7 +4561,11 @@ export function splitsClosing(
   }
   if (kept.closingsAfterMoved?.has(closingStart)) return true
   const line = lineStartOf(source, closingStart)
-  if (!kept.joined.has(line) && !kept.verbatim.has(line)) return true
+  if (
+    (!kept.joined.has(line) && !kept.verbatim.has(line)) ||
+    kept.releases?.(closingStart) === true
+  )
+    return true
   let end = printedEnd ?? closingStart
   if (printedEnd === undefined) {
     while (

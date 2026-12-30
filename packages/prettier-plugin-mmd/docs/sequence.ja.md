@@ -1428,9 +1428,16 @@ mermaid.js は題かどうかを判定する前に、文字参照をプレース
 [fixture: colons/title-id-hash-comment]
 
 mermaid.js はテキストを両端の空白を除いて読みます。
-テキストが空のときは、`:` の後に何も置きません。
-ただし、`:` の後に、行末か整形ツールが落とす `;` まで、
-空白とタブだけがあるときは、空白を 1 文字（書かれた最初の文字）残します。
+テキストが空で `:` の後に空白があるときは、`:` の後に空白を 1 つ置き、
+続けてディレクティブを置きます。
+ディレクティブが 2 つあれば間に空白を 1 つ置き、ほかの空白は残しません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、コロンの後の空白 1 つと、
+行末に空白とタブを残さないことを与えます。
+そこにあるほかの空白は、テキストの一部ではありません。
+そのため、`:` の後のタブ、空白の連なり、ノーブレークスペースは、
+どれも空白 1 つに印字し、`A->>B:%%{init: {}}%%` の後に空白が 2 つ続く形は、
+`A ->> B: %%{init: {}}%%` と印字します。
+行末の空白 1 つは残ります。
 `A->>B: ` はテキストが空のメッセージですが、
 対象にする版の一部は `A->>B:` を拒否するからです（その版のテキストの規則は 1
 文字以上を要り、後の版の規則は要りません。
@@ -1446,12 +1453,34 @@ Chromium で解析すると、その文字のない形を、対象にする版�
 [fixture: colons/spaced] [fixture: colons/empty-text]
 [fixture: colons/whitespace-only-text]
 [fixture: colons/semicolon-after-whitespace-kept]
+[fixture: colons/directive-then-whitespace-kept]
+[test: U+00A0 as the entire text of a message]
+[test: U+3000 as the entire text of a note]
+[test: U+FEFF as the entire text of a `links` statement]
+[test: U+00A0 as the entire text of a message, with a `;` after it]
+[test: U+00A0 as the entire text of a message in a block]
 
-その空白の前で行の規則が無視する `;` は、空白を認識する前に取り除かれます。
-`:` の直後にある場合は、無視される `;` とその後の空白が一緒に残るように、
-行を書かれたまま残します。
+行を書かれたまま残すのは、次の 4 つの場合です。
+1 つ目は、`:` の後の空白に U+2028 か U+2029 がある場合です。
+2 つ目は、行の規則が無視する `;` が `:` の直後にある場合で、
+`;` とその後の空白が一緒に残るようにします。
+その空白の前のほかの位置にある、行の規則が無視する `;` は、
+空白を認識する前に取り除かれます。
+3 つ目は、`:` の前の id が `title` で、
+`:` の後に空白もタブも挟まずにディレクティブがある場合です。
+ディレクティブの前に空白を足すと、
+ディレクティブを取り除いた後の `title:` の後に空白が 2 文字残ることがあり、
+mermaid.js はそれを題として読みます。
+4 つ目は、図の終わりで、空白とタブ以外の空白文字が `:` の直後にある場合です。
+図が Markdown のコードブロックを終わらせるとき、
+Prettier はそこにある空白を取り除きますが、その文字は取り除きません。
 
 [fixture: colons/ignored-semicolon-before-empty-text-whitespace]
+[fixture: directives/title-id-space-between-directives]
+[fixture: directives/title-id-directive-after-a-tab]
+[test: U+2029 as the entire text of a `link` statement]
+[test: a space and U+2028 as the entire text of a message]
+[test: U+00A0 as the entire text of a message that ends the diagram]
 
 残した空白は、Markdown のコードブロックの最後の行の末尾では失われます。
 プラグインの印字によらず、Prettier が取り除くからです。
@@ -1459,34 +1488,6 @@ Chromium で解析すると、その文字のない形を、対象にする版�
 [Markdown のコードブロック](./compatibility.ja.md#markdown-のコードブロック)
 を参照してください。
 `mmdfmt` は残します。
-
-`:` の直後にディレクティブか、空白とタブ以外の空白文字（ノーブレークスペース、
-全角の空白、バイト順マーク、U+2028、U+2029）があり、
-テキストの位置に空白があるときは、その行を書かれたまま印字します。
-対象にする版の一部は、どの種類の空白文字でも、
-`:` の後に要る 1 文字として受け取ります。
-`A->>B:` の後にノーブレークスペースがある形は、対象にするどの版も受理し、
-`A->>B:` は一部の版が拒否します（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
-`:` の直後が空白かタブなら、それが、対象にする版の一部が要る 1 文字なので、
-行は通常どおりに印字し、残りは除きます。
-`A->>B: %%{init: {}}%%` の後に空白が 2 つ続く形は、
-`A ->> B: %%{init: {}}%%` と印字します（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
-コロンの直後の空白が、mermaid.js に要る 1 文字になります。
-ディレクティブの後の空白とタブは、Prettier が取り除く行末の空白なので、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
-
-[fixture: colons/directive-then-whitespace-kept]
-[test: U+00A0 as the entire text of a message]
-[test: U+3000 as the entire text of a note]
-[test: U+FEFF as the entire text of a `links` statement]
-[test: U+2029 as the entire text of a `link` statement]
-[test: a space and U+2028 as the entire text of a message]
-[test: U+00A0 as the entire text of a message, with a `;` after it]
-[test: U+00A0 as the entire text of a message in a block]
 
 `accTitle` の `:` の後の改行は、mermaid.js にとって空白なので、
 次の行がそのテキストになります。
@@ -3359,6 +3360,7 @@ participant と actor のデータブロックには、
 ブロックのテキストの後の `}` も、
 [データブロック](./flowchart.ja.md#データブロック)のとおり、
 独立した行に印字します。
+ブロックの中のコメント行は、同じ節のとおり、テキストの行に揃えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、ブロックが文の行で開くとき、
 その独立した `}` を開く行と同じ段に置きます。
 Prettier がブロックを閉じる行を、開く行と同じ段に印字する形です。
@@ -3388,6 +3390,7 @@ box やブロックの中の文が `end` の前にある場合が当たります
 [fixture: multi-line-values/data-use-tabs-directive-continuation-moved]
 [fixture: multi-line-values/data-use-tabs-after-end-on-line]
 [fixture: multi-line-values/data-zero-and-shallow]
+[fixture: multi-line-values/data-comment-line-moved]
 [fixture: multi-line-values/data-deep-inline-closer]
 [fixture: multi-line-values/data-block-in-block-indented]
 [fixture: multi-line-values/data-tab-statement-space-body]
