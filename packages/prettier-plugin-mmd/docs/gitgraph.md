@@ -332,7 +332,8 @@ the hidden form keeps touching it: `id:;%%{!}%%` stays.
 
 [fixture: gitgraph/hidden-yaml/option-consumed-lf] [fixture:
 gitgraph/hidden-directives/option-consumed-lf] [fixture:
-gitgraph/option-colons/semicolon-before-hidden-form-touching]
+gitgraph/option-colons/semicolon-before-hidden-form-touching] [fixture:
+gitgraph/option-colons/semicolon-in-directive-before-hidden-form]
 
 [fixture: gitgraph/option-colons/colon-commit] [fixture:
 gitgraph/option-colons/colon-order] [corpus fixture:
@@ -404,7 +405,9 @@ gitgraph/title-and-common-values/open-yaml-later-bare-message-switch] [fixture:
 gitgraph/messages/message-line-rule-kept] [fixture:
 gitgraph/messages/message-lines-read-with-the-keyword] [fixture:
 gitgraph/messages/message-lines-read-with-a-spaced-hidden-form] [fixture:
-gitgraph/messages/message-lines-read-with-a-spaced-value]
+gitgraph/messages/message-lines-read-with-a-spaced-value] [fixture:
+gitgraph/messages/message-lines-read-with-a-spaced-value-after-directive]
+[fixture: gitgraph/messages/message-lines-read-without-a-touching-gap]
 
 Input (escaped): `"gitGraph\ncommit \"bare\" msg:\"explicit\" \"last\"\n"`.
 

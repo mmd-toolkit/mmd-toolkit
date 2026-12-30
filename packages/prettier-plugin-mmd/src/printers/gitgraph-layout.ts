@@ -15,6 +15,7 @@ import {
 } from "./acc-value-join.ts"
 import { layoutCommonDescription, layoutCommonLine } from "./common-layout.ts"
 import { protectHiddenGaps } from "./hidden-forms.ts"
+import { holdsIgnoredSemicolon } from "./kept-lines.ts"
 import { findRespellings, introducedMessagesOf } from "./spelling.ts"
 import {
   collectAtoms,
@@ -29,6 +30,7 @@ import {
   findTokenStartingAt,
   isSpaceOrTab,
   isWhitespace,
+  textRead,
 } from "./source.ts"
 
 /** Written leaves retain quotes, digits and hidden source (docs/gitgraph.md). */
@@ -173,28 +175,28 @@ export function layoutGitgraphStatement(
       )
   }
   const afterColons = findHiddenAfterOptionColons(source, layout.atoms, hidden)
-  const printed = spaceBefore(
-    protectHiddenGaps(
+
+  /** The layout of `atoms` with the gaps beside hidden forms as printed. */
+  function withHiddenGaps(atoms: readonly Atom[]): AtomLayout {
+    return spaceBefore(
+      protectHiddenGaps(source, { ...layout, atoms }, hidden),
+      afterColons,
+    )
+  }
+
+  const printed = withHiddenGaps(
+    protectSemicolonPrefixes(
       source,
-      {
-        ...layout,
-        atoms: protectSemicolonPrefixes(
-          source,
-          start,
-          end,
-          layout.atoms,
-          undefined,
-          // The `msg: ` before a message puts a space before it too.
-          new Set([
-            ...introducedMessagesOf(source).keys(),
-            ...afterColons,
-            ...findAddedSpaces(source, layout),
-          ]),
-        ),
-      },
-      hidden,
+      start,
+      end,
+      layout.atoms,
+      undefined,
+      // The `msg: ` before a message puts a space before it too.
+      new Set([
+        ...introducedMessagesOf(source).keys(),
+        ...findAddedSpaces(source, withHiddenGaps(layout.atoms)),
+      ]),
     ),
-    afterColons,
   )
   return isValue ? keepValueLine(source, statement.range, printed) : printed
 }
@@ -216,25 +218,28 @@ function findHiddenAfterOptionColons(
         (atom, index) =>
           starts.has(atom.start) &&
           findTokenStartingAt(source, atoms[index].start)?.value === ":" &&
-          !source.text.slice(atoms[index].end, atom.start).includes(";"),
+          !holdsIgnoredSemicolon(source, atoms[index].end, atom.start),
       )
       .map((atom) => atom.start),
   )
 }
 
-/** The starts of the atoms that touch the one before them and take a space. */
+/**
+ * The starts of the atoms that take a space where mermaid.js reads no whitespace
+ * before them: a directive between two atoms is no whitespace, whatever it
+ * holds.
+ */
 function findAddedSpaces(
   source: Source,
-  { atoms, rules }: AtomLayout,
+  { atoms, rules, writtenGapsBefore }: AtomLayout,
 ): number[] {
   return atoms
     .slice(1)
     .filter(
       (atom, index) =>
         rules.get(atom.start) === "space" &&
-        ![...source.text.slice(atoms[index].end, atom.start)].some(
-          isWhitespace,
-        ),
+        writtenGapsBefore?.has(atom.start) !== true &&
+        ![...textRead(source, atoms[index].end, atom.start)].some(isWhitespace),
     )
     .map((atom) => atom.start)
 }
