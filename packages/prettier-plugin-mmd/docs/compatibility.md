@@ -13799,19 +13799,6 @@ Arguments also stay as written in the cases of the list below. There a comment
 line or a directive line between two arguments is indented all the same, and so
 is the line after it: the whitespace at its start is part of no argument.
 
-- Arguments with a part of which mermaid.js reads nothing but whitespace, as
-  `f(style:#x, ;,y)` has, whose `;` the line rule below leaves out.
-
-  [fixture:
-  flowchart/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
-  [fixture:
-  flowchart/whitespace-between-tokens/swimlane-callback-arguments-comment-lines-line-rule-kept]
-  [fixture:
-  class/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
-  [fixture: gantt/click-statements/call-arguments-comment-lines-line-rule-kept]
-  [fixture:
-  agentflow/click-statements/callback-arguments-comment-lines-line-rule-kept]
-
 - Arguments over lines where the line rule would ignore another `;` of the
   joined line, as for `f(style:#a,`, a line break, and `b;)`.
 

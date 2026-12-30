@@ -13773,16 +13773,6 @@ Prettier は JavaScript の配列 `[x,,y]` を `[x, , y]` と印字します。
 その次の行も字下げします。
 次の行の先頭の空白は、どの引数にも含まれないからです。
 
-- `f(style:#x, ;,y)` のように、
-  mermaid.js が空白しか読まない部分（下の行の決まりが `;`
-  を読まない）を含む引数。
-
-  [fixture: flowchart/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
-  [fixture: flowchart/whitespace-between-tokens/swimlane-callback-arguments-comment-lines-line-rule-kept]
-  [fixture: class/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
-  [fixture: gantt/click-statements/call-arguments-comment-lines-line-rule-kept]
-  [fixture: agentflow/click-statements/callback-arguments-comment-lines-line-rule-kept]
-
 - `f(style:#a,`、改行、`b;)` のように、
   つないだ行の別の `;` を行の規則が無視するようになる複数行の引数。
 
