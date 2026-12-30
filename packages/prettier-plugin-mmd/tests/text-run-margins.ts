@@ -1,5 +1,4 @@
 import type { DbSummary } from "@mmd-toolkit/tests"
-import { findAttributeValues } from "../src/printers/html-attributes.ts"
 import { restoreStrings } from "./db-restore.ts"
 import { withoutBlanks } from "./db-values.ts"
 
@@ -201,25 +200,17 @@ function withoutRepeats(path: readonly string[]): string {
   return path.filter((key, index) => key !== path[index - 1]).join(".")
 }
 
-/**
- * The text with each run of spaces and tabs replaced by one space. `html` tells
- * that mermaid.js draws the text as HTML, so that the runs in the quoted
- * attribute values of its tags stay: such a value can be the target of a link or
- * the text of a tooltip.
- */
-export function withoutRuns(text: string, html = false): string {
-  const characters = [...text]
-  const values = html ? findAttributeValues(characters) : []
+/** The text with each run of spaces and tabs replaced by one space. */
+export function withoutRuns(text: string): string {
   let collapsed = ""
   let inRun = false
-  for (const [index, character] of characters.entries()) {
-    const blank = character === " " || character === "\t"
-    if (!blank || values.some(([from, to]) => from <= index && index < to)) {
-      collapsed += character
-      inRun = false
-    } else {
+  for (const character of text) {
+    if (character === " " || character === "\t") {
       if (!inRun) collapsed += " "
       inRun = true
+    } else {
+      collapsed += character
+      inRun = false
     }
   }
   return collapsed
@@ -245,6 +236,37 @@ function isDrawnAsHtml(
 }
 
 /**
+ * How the texts of the fixtures that are drawn as HTML and hold a `<` and a
+ * quote are printed, by the text as the Db holds it as written. The runs in an
+ * attribute value of a tag stay, and which runs those can be is written out
+ * here, not found by the function that is checked.
+ */
+const printedHtmlTexts: ReadonlyMap<string, string> = new Map([
+  ["<a href='/a   b'>c   d</a>", "<a href='/a   b'>c d</a>"],
+  [
+    "a   b <a href='/c   d'>long   text</a>",
+    "a b <a href='/c   d'>long text</a>",
+  ],
+  [
+    "<a href='/a   b'   title='c   d'>e   f</a>   g",
+    "<a href='/a   b'   title='c   d'>e f</a> g",
+  ],
+  ["x='a   b' <a rel=y   z>c   d</a>", "x='a b' <a rel=y z>c d</a>"],
+  ["<\u212a ='a   b'>c   d", "<\u212a ='a b'>c d"],
+  ["style:#x <a href='a   b'>t</a>   u", "style:#x <a href='a   b'>t</a> u"],
+  ["<b>x</b>   y <a href='z   w", "<b>x</b> y <a href='z   w"],
+  ["<a href='/a   b'>c   d</a>   $$x$$", "<a href='/a   b'>c d</a> $$x$$"],
+  [
+    "$$x$$   <a href= \"p='q'   z\">t   u</a>",
+    "$$x$$ <a href= \"p='q'   z\">t u</a>",
+  ],
+  [
+    "$$x$$   <a x='='' href='p\"   q  y='z'>t   u</a>",
+    "$$x$$ <a x='='' href='p\"   q  y='z'>t u</a>",
+  ],
+])
+
+/**
  * The text with the whitespace at each end of it replaced as `withoutRuns`
  * replaces it, and the runs between its words as written.
  */
@@ -262,16 +284,12 @@ function withoutEndRuns(text: string): string {
  * whitespace at its ends. The ends are another exception
  * (keyword-text-margins.ts).
  */
-function onlyShortensRuns(
-  written: string,
-  printed: string,
-  html: boolean,
-): boolean {
+function onlyShortensRuns(written: string, printed: string): boolean {
   const before = written.match(/[\t ]+/gu) ?? []
   const after = printed.match(/[\t ]+/gu) ?? []
   return (
     written === withoutBlanks(written) &&
-    withoutRuns(written, html) === withoutRuns(printed, html) &&
+    withoutRuns(written) === withoutRuns(printed) &&
     before.length === after.length &&
     after.every((run, index) => run.length <= (before[index]?.length ?? 0))
   )
@@ -312,6 +330,14 @@ export function textRunDbForFormattingComparison(
     )
       return written
     if (!paths.has(withoutRepeats(path))) return printed
+    // Such a text is checked as a whole, since the other exceptions would take
+    // a shorter run in an attribute value too.
+    if (
+      isDrawnAsHtml(diagramType, withoutRepeats(path), written) &&
+      written.includes("<") &&
+      (written.includes("'") || written.includes('"'))
+    )
+      return printedHtmlTexts.get(written) === printed ? written : printed
     // The name of an accelerator and of a deaccelerator of a Wardley map is
     // drawn without the whitespace at its ends, which the formatter leaves out.
     // One space stays at the end after a `\` or a `=`, and in a name of
@@ -327,10 +353,9 @@ export function textRunDbForFormattingComparison(
         ? written
         : printed
     }
-    const html = isDrawnAsHtml(diagramType, withoutRepeats(path), written)
     // All the runs, or those at the ends alone, as in a block label of a
     // diagram that names `htmlLabels`.
-    if (withoutRuns(written, html) === printed) return written
+    if (withoutRuns(written) === printed) return written
     // The runs on both sides of a directive that mermaid.js removes are one run
     // in the Db, so the printed text keeps one space on each side of it.
     if (
@@ -342,7 +367,7 @@ export function textRunDbForFormattingComparison(
     if (withoutEndRuns(written) === printed) return written
     // The text that mermaid.js reads once it has removed an ignored `;` joins
     // the runs on both sides of it, each of which is printed shorter.
-    if (holdsIgnoredSemicolon && onlyShortensRuns(written, printed, html))
+    if (holdsIgnoredSemicolon && onlyShortensRuns(written, printed))
       return written
     // A text that also lost the whitespace at its ends, or kept one space at an
     // end where it had a run, gets its runs back: mermaid.js draws a text
@@ -355,8 +380,8 @@ export function textRunDbForFormattingComparison(
     const printedCore = withoutBlanks(printed)
     if (
       core === written &&
-      withoutRuns(written, html) !== written &&
-      withoutRuns(written, html) === printedCore &&
+      withoutRuns(written) !== written &&
+      withoutRuns(written) === printedCore &&
       printedCore !== printed
     )
       return (
@@ -367,7 +392,7 @@ export function textRunDbForFormattingComparison(
     return printed !== written &&
       core !== written &&
       core !== "" &&
-      withoutRuns(core, html) === withoutBlanks(printed)
+      withoutRuns(core) === withoutBlanks(printed)
       ? core
       : printed
   }) as DbSummary

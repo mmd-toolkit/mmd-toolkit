@@ -10214,33 +10214,46 @@ wardley/flows/flow-ports-and-label] [fixture: sankey/values/runs-collapsed]
 
 These stay as written:
 
-- The runs in a quoted attribute value of an HTML tag in a text that mermaid.js
-  draws as HTML: a block label, the icon text of an architecture service, and,
-  where it holds a `$$…$$` formula, the text of a message or a note of a
-  sequence diagram and the description after `as`. Such a value can be the
-  target of a link or the text of a tooltip, as in `<a href='/a   b'>`. The runs
-  elsewhere in the text are printed as above.
+- The runs that can stand in an attribute value of an HTML tag, in a text that
+  mermaid.js draws as HTML: a block label, the icon text of an architecture
+  service, and, where it holds a `$$…$$` formula, the text of a message or a
+  note of a sequence diagram and the description after `as`. Such a value can be
+  the target of a link or the text of a tooltip, as in `<a href='/a   b'>`. In
+  such a text, the runs stay from after the first `"` or `'` that follows a `=`,
+  where a `<` and an ASCII letter stand before the `=`, to the last `"` or `'`
+  of the text, or to the end of the text where no other quote follows. The
+  quotes around a block label or an icon text are no part of the text. A `;`
+  between that `<` and the letter, or between the `=` and the quote, is passed
+  over, since the line rule of mermaid.js can remove it. The runs before and
+  after that stretch are printed as above:
+  `a   b <a href='/c   d'>long   text</a>` is printed
+  `a b <a href='/c   d'>long text</a>`.
 
   [fixture: block/shapes/tag-attribute-runs] [fixture:
   architecture/label-content/tag-attribute-runs] [fixture:
-  sequence/whitespace-between-tokens/tag-attribute-runs]
+  sequence/whitespace-between-tokens/tag-attribute-runs] [fixture:
+  block/shapes/tag-attribute-runs-after-value] [fixture:
+  block/shapes/tag-attribute-runs-unclosed] [fixture:
+  block/shapes/tag-attribute-runs-no-tag] [fixture:
+  block/shapes/tag-attribute-runs-ignored-semicolon]
 
-  The tags are read as HTML reads them: a quote in an unquoted value, in a
-  comment, or in the content of an element that holds only text, such as
-  `<style>` or `<title>`, starts no value. HTML also ends a comment at `--!>`,
-  reads `<!-->` as a whole comment, and reads `</` before anything but a letter
-  as the start of a comment that ends at `>`. The tags are read without the
-  directives, which mermaid.js removes first, and a `%%{` that no word follows
-  starts none.
+  The formatter does not tell the values apart: mermaid.js rewrites `="…"` in a
+  tag to `='…'` before HTML reads the text
+  ([`cleanupText()`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/preprocess.ts#L6-L17)),
+  so which quote closes a value is decided after that rewrite, and in
+  `<a href= "p="q"   z">t</a>` the link goes to `p='q'   z`. So the runs between
+  two values stay too, which changes nothing of the figure:
+  `<a href='/a   b'   title='c   d'>e   f</a>   g` is printed
+  `<a href='/a   b'   title='c   d'>e f</a> g`. The text is read without its
+  directives, which mermaid.js removes first, and in that stretch a run before a
+  directive that a U+2028 or a U+2029 cuts stays too.
 
-  [fixture: block/shapes/tag-attribute-runs-unquoted] [fixture:
-  block/shapes/tag-attribute-runs-comment] [fixture:
-  block/shapes/tag-attribute-runs-comment-end] [fixture:
-  block/shapes/tag-attribute-runs-comment-empty] [fixture:
-  block/shapes/tag-attribute-runs-slash-comment] [fixture:
-  block/shapes/tag-attribute-runs-text-element] [fixture:
-  sequence/whitespace-between-tokens/tag-attribute-runs-directive] [fixture:
-  block/shapes/tag-attribute-runs-nameless-directive]
+  [fixture: sequence/whitespace-between-tokens/tag-attribute-runs-nested-quotes]
+  [fixture:
+  sequence/whitespace-between-tokens/tag-attribute-runs-straddling-quotes]
+  [fixture: sequence/whitespace-between-tokens/tag-attribute-runs-directive]
+  [test: U+2028 and U+2029 keeps the run before a directive that they cut in an
+  attribute value]
 
   In the other texts whose runs are printed as above, mermaid.js draws a tag as
   its characters, and the runs in its values are printed as one space too.
