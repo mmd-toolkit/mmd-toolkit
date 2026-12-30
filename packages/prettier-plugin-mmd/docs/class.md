@@ -1637,8 +1637,8 @@ it differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Another whitespace character than a space at the start of the gap, such as a
 no-break space, is treated as a tab, but a gap that holds one after the mark of
-an attribute stays as written: a version that counts draws the character, so
-that a tab in its place is drawn differently (see
+an attribute with a name stays as written: a version that counts draws the
+character, so that a tab in its place is drawn differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A gap that starts with a space is read as a space by all of them, and is printed
 as one space whatever follows it: `+ \tint x` is printed `+ int x`, and the

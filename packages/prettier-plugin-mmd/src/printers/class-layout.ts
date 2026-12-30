@@ -66,6 +66,7 @@ import {
   isWordCharacter,
   isSpaceOrTab,
   isWhitespace,
+  skipBlanks,
   skipRemoved,
   textRead,
 } from "./source.ts"
@@ -658,8 +659,7 @@ function findGapAfterVisibility(
   const mark = source.text[start]
   if (mark !== "+" && mark !== "-" && mark !== "#" && mark !== "~")
     return undefined
-  let end = start + 1
-  while (end < memberEnd && isWhitespace(source.text[end])) end++
+  const end = skipBlanks(source, start + 1, memberEnd, isWhitespace)
   const gap = source.text.slice(start + 1, end)
   if (gap === "" || gap.startsWith(" ")) return undefined
   let printedGap = "\t"
