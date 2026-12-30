@@ -747,6 +747,7 @@ function findErVerbatimLines(source: Source): ReadonlySet<number> {
   return new Set([
     ...findLinesEndedBySemicolon(source),
     ...findLinesReadByTheirPlace(source, diagramOf(source).body),
+    ...findNumberNameLines(source),
     ...findAttributeLinesWithTildes(source, diagramOf(source).body),
   ])
 }
@@ -1023,17 +1024,6 @@ function findSubgraphHeaderLines(
  * The lines of the statements that mermaid.js reads as they stand on their
  * line, which the formatter prints as written:
  *
- * - An entity statement `1` with a letter, a digit, `_`, or a quote right
- *   after it, touching, or after a directive that touches it: the next
- *   statement, or the `end` of the subgraph that it closes. `1a` is the
- *   entities `1` and `a`, while `1` and a letter on two lines, or with
- *   whitespace between them, are the cardinality `only-one` and a name
- *   (diagrams/er.md, The cardinalities, numbers, and relationship lines,
- *   rule 11), so the statements cannot be split into lines of their own
- *   (docs/er.md, Statements one per line).
- * - An entity statement named by a whole number other than `1`, with a
- *   character right after it that continues a name: `2a` is the entities
- *   `2` and `a` to the pinned lexer, and one name to a version that counts.
  * - A statement that starts with a whitespace character that is no space or
  *   tab (a U+2028, a U+2029, a U+00A0, a U+3000, and the others of
  *   `isNameWhitespace`), with following statements,
@@ -1057,7 +1047,6 @@ function findSubgraphHeaderLines(
 function findLinesReadByTheirPlace(
   source: Source,
   statements: readonly ErStatement[],
-  readsNumberNames = true,
 ): number[] {
   const lines: number[] = []
   for (const [index, statement] of statements.entries()) {
@@ -1067,9 +1056,6 @@ function findLinesReadByTheirPlace(
       index,
     )
     if (keptLine !== null) lines.push(keptLine)
-    if (readsNumberNames && isNumberNameTouching(source, statement)) {
-      lines.push(lineStartOf(source, statement.range[0]))
-    }
     if (
       becomesCommentLineOnItsOwnLine(source, statement.range[0]) ||
       startsWithSeparatorBeforeMore(source, statement)
@@ -1080,56 +1066,64 @@ function findLinesReadByTheirPlace(
       if (followsSplitKeyword(source, statement.id.range[0])) {
         lines.push(lineStartOf(source, statement.range[0]))
       }
-      appendItems(
-        lines,
-        findLinesReadByTheirPlace(source, statement.body, readsNumberNames),
-      )
+      appendItems(lines, findLinesReadByTheirPlace(source, statement.body))
     }
   }
   return lines
 }
 
 /**
- * Whether the statement is an entity named by a whole number alone that the
- * next character of its line decides (see `findLinesReadByTheirPlace`).
+ * The lines of the entity statements named by a whole number alone that mermaid.js
+ * reads as they stand on their line, which are verbatim:
+ *
+ * - An entity `1` with a letter, a digit, `_`, or a quote right after it,
+ *   touching, or after a directive that touches it: the next statement, or the
+ *   `end` of the subgraph that it closes. `1a` is the entities `1` and `a`,
+ *   while `1` and a letter on two lines, or with whitespace between them, are
+ *   the cardinality `only-one` and a name (diagrams/er.md, The cardinalities,
+ *   numbers, and relationship lines, rule 11), so the statements cannot be
+ *   split into lines of their own (docs/er.md, Statements one per line).
+ * - An entity named by another whole number, with a character right after it
+ *   that continues a name: `2a` is the entities `2` and `a` to the pinned
+ *   lexer, and one name to a version that counts.
  */
-function isNumberNameTouching(source: Source, statement: ErStatement): boolean {
-  return (
-    isNameAlone(statement) &&
-    statement.name.type === "ErIdentifier" &&
-    (statement.name.name === "1"
-      ? startsLikeRuleEleven(source, statement.range[1])
-      : isWholeNumber(statement.name.name) &&
-        continuesName(
-          source.text.charAt(skipRemoved(source, statement.range[1])),
-        ))
-  )
+function findNumberNameLines(source: Source): readonly number[] {
+  return findNodes(
+    source.root.body,
+    (node) =>
+      node.type === "ErEntityStatement" &&
+      isNameAlone(node) &&
+      node.name.type === "ErIdentifier" &&
+      (node.name.name === "1"
+        ? startsLikeRuleEleven(source, node.range[1])
+        : isWholeNumber(node.name.name) &&
+          continuesName(
+            source.text.charAt(skipRemoved(source, node.range[1])),
+          )),
+  ).map((node) => lineStartOf(source, node.range[0]))
 }
 
 /**
- * The lines without a `;` that are verbatim only for a name of
- * `isNumberNameTouching`: a
- * block that closes on such a line is printed as a block, since the statements
- * of the line stay together on it as on any line (docs/er.md, Attribute
- * blocks).
+ * The lines of `findNumberNameLines` that nothing else keeps: neither a `;`,
+ * nor another reason of `findErVerbatimLines`, nor a directive that is not
+ * closed and joins the next line to them. A block that closes on such a line is
+ * printed as a block, since the statements of the line stay together on it as
+ * on any line (docs/er.md, Attribute blocks).
  */
 function findLinesKeptForNumberNamesAlone(source: Source): ReadonlySet<number> {
   const { body } = diagramOf(source)
   const others = new Set([
     ...findLinesEndedBySemicolon(source),
-    ...findLinesReadByTheirPlace(source, body, false),
+    ...findLinesReadByTheirPlace(source, body),
     ...findAttributeLinesWithTildes(source, body),
+    ...[...source.removedLineFeeds].map((at) => lineStartOf(source, at)),
   ])
   return new Set(
-    findNodes(source.root.body, (node) =>
-      isNumberNameTouching(source, node as ErStatement),
-    )
-      .map((node) => lineStartOf(source, node.range[0]))
-      .filter(
-        (line) =>
-          !others.has(line) &&
-          !source.text.slice(line, lineEndOf(source, line)).includes(";"),
-      ),
+    findNumberNameLines(source).filter(
+      (line) =>
+        !others.has(line) &&
+        !source.text.slice(line, lineEndOf(source, line)).includes(";"),
+    ),
   )
 }
 

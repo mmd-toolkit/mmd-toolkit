@@ -3128,7 +3128,7 @@ function holdsOnlyEdgeVerbatimLines(
  * line and each opening line with its statements, and each block prints its own
  * body. A line on which such a block closes is not one of them, also where the
  * next one opens on it, so a closing line that stays as written keeps the
- * stretch.
+ * stretch, unless it is one of `printedClosingLines`.
  */
 function holdsOnlyFirstAndBodyVerbatimLines<Statement extends Positioned>(
   source: Source,

@@ -343,10 +343,16 @@ attribute-blocks/written-line-closing-brace-with-semicolon-before-next-block-kep
 attribute-blocks/written-line-closing-brace-on-the-opening-line-of-the-next-block]
 [fixture:
 attribute-blocks/written-line-block-before-a-statement-on-a-later-written-line]
+[fixture:
+attribute-blocks/written-line-closing-brace-before-spaced-number-names]
+[fixture:
+attribute-blocks/written-line-closing-brace-before-a-number-name-and-a-directive]
 
-A block whose `}` stands on a line that stays as written for another reason, as
-the line `int a List~int~ b }` does, stays as written with that line when it
-holds attributes. An empty block is printed as above.
+A block whose `}` stands on a line that stays as written for another reason
+stays as written with that line when it holds attributes, also where the line
+holds such an entity too: `int a List~int~ b }1c` stays for its `~`, and
+`}1b %%{x y` since the directive that is not closed joins the next line to it.
+An empty block is printed as above.
 
 [fixture: attribute-blocks/written-line-closing-brace] [fixture:
 attribute-blocks/written-line-empty-block-closing-brace-on-a-line-read-by-its-place]
@@ -356,6 +362,12 @@ attribute-blocks/written-line-empty-block-spaces-and-empty-line-dropped-on-a-lin
 attribute-blocks/written-line-closing-brace-after-an-attribute-on-a-kept-line]
 [fixture:
 attribute-blocks/written-line-closing-brace-after-attributes-with-tildes-kept]
+[fixture:
+attribute-blocks/written-line-closing-brace-before-a-number-name-and-an-unclosed-directive-kept]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-tildes-before-a-number-name-kept]
+[fixture:
+statements-one-per-line/number-name-before-end-with-unclosed-directive-kept]
 
 Apart from the spacing between the parts of an attribute, the attributes of a
 block whose `}` stands on such a line and a subgraph whose `end` stands on such
@@ -983,13 +995,15 @@ Directives between the number and that character change nothing, since
 mermaid.js removes the directives before it reads the text. Any other number
 that a statement follows right after, such as the `2.5` of `2.5x`, the `12` of
 `12"x"`, or the `1` of `1é`, is split from that statement. The line of such a
-kept entity keeps its whitespace as written, and the cardinalities and the line
-of a relationship on it are printed as symbols (see
-[Relationship spacing](#relationship-spacing)). A subgraph that ends on it is
-printed as any subgraph, with the statements of that line together on it (see
-[Attribute blocks](#attribute-blocks)), except where the line holds a `;`: the
-subgraph then keeps its whitespace too, from its header to its `end`, without
-the indentation of a level for its lines.
+kept entity keeps its whitespace as written where no attribute block and no
+subgraph closes on it, and the cardinalities and the line of a relationship on
+it are printed as symbols (see [Relationship spacing](#relationship-spacing)). A
+block or a subgraph that closes on it is printed as any other, with the
+statements of that line together on it and a run of whitespace between them as
+one space, so `}   1b   C` is printed `} 1b C` (see
+[Attribute blocks](#attribute-blocks)). Where the line holds a `;`, the subgraph
+keeps its whitespace too, from its header to its `end`, without the indentation
+of a level for its lines.
 
 [fixture: statements-one-per-line/number-name-then-name-kept] [fixture:
 statements-one-per-line/number-name-one-digit-kept] [fixture:
@@ -4963,13 +4977,13 @@ that line's level, as Prettier prints the lines inside a block. The attributes
 after it and the `}` are printed as usual, one level deeper and at the level of
 the statement, unless the `}` stands on a line that holds the start of a comment
 line after U+2028 or U+2029: the block then stays as written with that line, as
-it does where the `}` stands on any line that stays as written (see
-[Attribute blocks](#attribute-blocks)). Where its lines can join, an empty block
-over several lines is printed `{}` at the end of that line, whatever stands
-after the `{` (spaces, a tab, a U+2028), as any other empty block is; an empty
-block on one line stays as written with its line. An empty block written on one
-line, on a line that a comment region after U+2028 or U+2029 joins with the
-lines around it, stays as written with that line (see
+it does where the `}` stands on any other line that keeps its block as written
+(see [Attribute blocks](#attribute-blocks)). Where its lines can join, an empty
+block over several lines is printed `{}` at the end of that line, whatever
+stands after the `{` (spaces, a tab, a U+2028), as any other empty block is; an
+empty block on one line stays as written with its line. An empty block written
+on one line, on a line that a comment region after U+2028 or U+2029 joins with
+the lines around it, stays as written with that line (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
 [test: a comment line after U+2028 inside the name of an ER entity with an
@@ -5011,8 +5025,8 @@ name of an ER entity]
 An entity that stands after another statement on that line, or after a name that
 the line goes on with, is printed so too: the line up to its `{` is printed as
 written, with the gap before it, and its attributes and its `}` stand as those
-of any entity, unless its `}` stands on a line that stays as written, which
-stays with the block, as it does for an entity that starts the line.
+of any entity, unless its `}` stands on a line that keeps its block as written,
+as for an entity that starts the line.
 
 [test: an attribute block of an entity that follows another entity on the line,
 after a comment line after U+2028] [test: an attribute block of an entity after
