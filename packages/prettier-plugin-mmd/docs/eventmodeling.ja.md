@@ -2037,9 +2037,13 @@ CRLF は 1 単位、サロゲートペアは 2 単位と数えます。
 [fixture: default-size-branches/size-utf16-surrogate]
 
 50000 以上のときは、図のテキスト全体とその終わりを保ちます。
+書かれたまま残すテキストでは、綴りも変えません。
+長い綴りにすると、上限を超えるためです。
+`tf 01` にすると 50000 に届くテキストでは、`tf 1` のまま残します。
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe]
 [fixture: default-size-branches/size-at-limit-indented-comment-looking-line]
+[fixture: default-size-branches/size-below-planned-number-kept]
 
 それ未満のときは、印字する計画の長さも 50000 未満に収まる場合だけ、
 通常の整形を行い、そうでなければ図のテキスト全体とその終わりを保ちます。

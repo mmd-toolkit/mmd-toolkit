@@ -3356,6 +3356,20 @@ function isInEmptyDescriptionBlock(source: Source, token: Token): boolean {
 }
 
 /**
+ * Whether the directives that start at `directives`, between the header or a
+ * statement on their line and a statement after them, go on a line of their
+ * own: where the first of them is closed (docs/compatibility.md, Directives
+ * between two statements). The lines that keep their statements together (see
+ * `staysOnOneLine`) are not asked about.
+ */
+export function takesDirectivesOnOwnLine(
+  source: Source,
+  directives: number,
+): boolean {
+  return findClosedDirectiveRangeStartingAt(source, directives) !== undefined
+}
+
+/**
  * Whether the edits change which `;` the line rule ignores in the text from
  * `start` to the end of its line: one that it ignores as written is read, or
  * one that is read is ignored.
@@ -4428,7 +4442,7 @@ const lineBreakCandidatesBySource = new WeakMap<
  * `option`). The closings of an ER diagram and of a C4 diagram stay on a kept
  * line (see `BlockRules.keptClosingJoin`).
  */
-function findLineBreakCandidates(
+export function findLineBreakCandidates(
   source: Source,
 ): ReadonlyMap<number, readonly Token[]> {
   const cached = lineBreakCandidatesBySource.get(source)
@@ -7611,9 +7625,37 @@ export function findPrintedStatementLineStart(
   const isClosing = findLineBreakCandidates(source)
     .get(line)
     ?.some((token) => token.range[0] === start)
-  return isClosing
-    ? start
-    : Math.max(first, findDirectiveRunStart(source, start))
+  if (isClosing) return start
+  const directives = findDirectiveRunStart(source, start)
+  if (!staysOnOneLine(source, line)) {
+    // The run starts with the whitespace before its first directive.
+    let directive = directives
+    while (directive < start && isWhitespace(source.text[directive]))
+      directive++
+    if (
+      directive < start &&
+      followsStructureOnItsLine(source, directive) &&
+      takesDirectivesOnOwnLine(source, directive)
+    )
+      return start
+  }
+  return Math.max(first, directives)
+}
+
+/**
+ * Whether a token other than a `;` or a directive stands before `offset` on
+ * its line, such as the header or a statement.
+ */
+export function followsStructureOnItsLine(
+  source: Source,
+  offset: number,
+): boolean {
+  let previous = findTokenEndingBefore(source, offset)
+  while (previous?.value === ";" || previous?.type === "Directive")
+    previous = findTokenEndingBefore(source, previous.range[0])
+  return (
+    previous !== undefined && previous.range[1] > lineStartOf(source, offset)
+  )
 }
 
 /**
@@ -7866,6 +7908,27 @@ export interface SeparatorLineRules {
   readonly statements?: DiagramStatements
   readonly holdsStatements?: (node: Node) => boolean
   readonly keptClosingJoin?: string
+}
+
+/**
+ * Whether the block printer puts the closing at `closingStart` on a line of
+ * its own, with the kept lines of the diagram (see `splitsClosing`). Layout
+ * asks before the block is printed.
+ */
+export function printsClosingOnOwnLine(
+  source: Source,
+  closingStart: number,
+): boolean {
+  const { kept, keptClosingJoin } = separatorLineRulesOf(source)
+  return (
+    kept !== undefined &&
+    splitsClosing(
+      source,
+      completeKeptLines(source, kept),
+      closingStart,
+      keptClosingJoin,
+    )
+  )
 }
 
 /**

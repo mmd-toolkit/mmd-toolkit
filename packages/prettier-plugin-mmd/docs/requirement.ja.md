@@ -1446,8 +1446,10 @@ mermaid.js は同じ行に続く文を読みます。
 [fixture: statements-one-per-line/after-string-name]
 [fixture: statements-one-per-line/empty-description-blocks]
 
-2 つの文の間のディレクティブは、後ろの文と一緒に動きます。
-右側の接触か間隔は残し、左側の接触は切ります。
+1 行の 2 つの文の間にある閉じたディレクティブは、独立した行に置きます。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
 文の後の閉じていないディレクティブは、配置を書かれたまま残します。
 
 [fixture: statements-one-per-line/directive-after-statement]
@@ -2199,6 +2201,18 @@ Prettier もブロックの文をそう印字します。
 [fixture: accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]
 [fixture: accessibility-statements/direction-text-whitespace-in-the-line-formatted]
+
+行頭の `}` より前にある閉じたディレクティブと、
+閉じたディレクティブの前にある閉じていないディレクティブは、
+その閉じる行より前の行に印字します。
+そのため、閉じる語の後に続く文の行にはそのディレクティブがないものとして扱い、
+閉じる語から文の本文が終わる行の末尾までにほかの `;` も `%%` もなければ、
+その文は 1 列目の行に置きます。
+
+[fixture: accessibility-statements/direction-text-after-directive-before-brace]
+[fixture: accessibility-statements/direction-text-after-unclosed-and-closed-directives-before-brace]
+[fixture: accessibility-statements/direction-text-after-block-text-of-a-semicolon-kept]
+[fixture: accessibility-statements/direction-text-with-comment-after-directive-before-brace]
 
 入力
 ([accessibility-statements/colon-touches-keyword-input.mmd](../tests/fixtures/requirement/accessibility-statements/colon-touches-keyword-input.mmd)):

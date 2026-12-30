@@ -5993,13 +5993,9 @@ with its indentation, so no value holds it.
 
 [fixture: multi-line-values/accdescr-block-comment-line-in-subgraph-aligned]
 
-In a multiline block whose text starts on the line of the `{`, one space stands
-inside each brace where spaces or tabs were written there: extra spaces there
-add no information and look accidental, and the width of a tab depends on the
-editor. Text that touches a brace stays touching. A gap that holds a U+2028 or a
-U+2029 before the text is printed as one space, as a gap of spaces and tabs is
-(see [Line separators](./sequence.md#line-separators)), and one before the
-closing brace stays as written.
+A block with text over lines has its braces on lines of their own (see
+[Description block indentation](./compatibility.md#description-block-indentation)),
+so the whitespace between a brace and the text on its line is not printed.
 
 [fixture: multi-line-values/accdescr-block-text-starts-on-brace-line] [fixture:
 multi-line-values/accdescr-inline-edges-tabs] [fixture:
@@ -6014,6 +6010,22 @@ opening edge of a multiline flowchart description] [test: U+2029 at the inline
 opening edge of a multiline flowchart description] [test: U+2028 at the inline
 closing edge of a multiline flowchart description] [test: U+2029 at the inline
 closing edge of a multiline flowchart description]
+
+In a multiline block that keeps its braces where they are written, and whose
+text starts on the line of the `{`, one space stands inside each brace where
+spaces or tabs were written there: extra spaces there add no information and
+look accidental, and the width of a tab depends on the editor. Text that touches
+a brace stays touching. A gap that holds a U+2028 or a U+2029 before the text is
+printed as one space, as a gap of spaces and tabs is (see
+[Line separators](./sequence.md#line-separators)), and one before the closing
+brace stays as written.
+
+[fixture: multi-line-values/accdescr-block-braces-kept-inside-spacing] [test:
+U+2028 before the text of a flowchart description block that keeps its braces]
+[test: U+2029 before the text of a flowchart description block that keeps its
+braces] [test: U+2028 before the closing brace of a flowchart description block
+that keeps its braces] [test: U+2029 before the closing brace of a flowchart
+description block that keeps its braces]
 
 Blocks on one line follow
 [A description block on one line](./compatibility.md#a-description-block-on-one-line),
@@ -6591,8 +6603,10 @@ directives/content-kept]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact. The `;` that separated the statements is dropped, a form
-decided under
+break its left contact. A closed directive between the header or a statement and
+the next statement on one line stands on a line of its own instead (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
+The `;` that separated the statements is dropped, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
@@ -6634,7 +6648,8 @@ Output
 flowchart LR
   A --> B %%{init: {}}%%
   C
-  %%{init: {}}%% D
+  %%{init: {}}%%
+  D
 ```
 
 Input
@@ -6800,14 +6815,18 @@ direction/statement-td-with-other-header] [fixture:
 direction/statement-values-kept]
 
 A header without a direction (`flowchart`, `graph`, or `flowchart-elk` alone) is
-printed as written. In the cases that the table of
+printed with `TD`, as the examples of the documentation write a direction in
+every header, and `TD` 58 times against 4 for `TB`
+([rule 3](./printed-form.md#3-a-spelling)): `flowchart` becomes `flowchart TD`.
+In the cases that the table of
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 names, versions that count draw different figures with and without `TD`, so the
 header stays as written.
 
-[fixture: direction/header-no-direction-kept] [fixture:
-direction/header-graph-no-direction-kept] [fixture:
-direction/header-elk-no-direction-kept] [fixture:
+[fixture: direction/header-no-direction] [fixture:
+direction/header-no-direction-directive] [fixture:
+direction/header-graph-no-direction] [fixture:
+direction/header-elk-no-direction] [fixture:
 direction/header-no-direction-unlinked-subgraph-kept] [fixture:
 direction/header-graph-no-direction-unlinked-subgraph-kept] [fixture:
 direction/header-no-direction-link-from-inside-to-subgraph-id-kept] [fixture:
@@ -6922,20 +6941,26 @@ printed so, at the indentation of its level.
 [fixture: direction/statement-holds-text-kept]
 
 The direction of the header stands after one space, also where a symbol touched
-the keyword: `graph>` is printed `graph >`, and `flowchart^` is printed
-`flowchart ^`. A letter direction such as `TD` keeps the space because
-mermaid.js rejects the form without it. The header is a keyword before the
+the keyword: `graph>` is printed `graph LR`. The header is a keyword before the
 direction it takes; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 puts one space for spaces and tabs between them. A directive between them is
-placed as under [Directives](#directives). A U+2028 or U+2029 before a letter
+placed as under [Directives](#directives). A U+2028 or U+2029 before the
 direction is printed as one space (see
-[Line separators](./sequence.md#line-separators)), and one before a symbol stays
-where it is.
+[Line separators](./sequence.md#line-separators)).
 
 [fixture: direction/header-symbol-touching-spaced] [fixture:
-direction/header-symbol-beside-directive-kept] [test: U+2029 between the graph
+direction/header-symbol-beside-directive] [test: U+2029 between the graph
 keyword and its direction] [test: flowchart: U+2028 between the header and its
 direction]
+
+A direction symbol is printed as the word it stands for, which mermaid.js reads
+the same: `<` as `RL`, `>` as `LR`, `^` as `BT`, and `v` as `TB`, which in a
+flowchart is printed `TD` as above. The examples of the documentation write the
+words only ([rule 3](./printed-form.md#3-a-spelling)).
+
+[fixture: direction/header-symbol-caret] [fixture: direction/header-symbol-v]
+[fixture: direction/header-symbol-v-unlinked-subgraph] [fixture:
+direction/swimlane-header-symbol]
 
 ### Subgraph header
 

@@ -168,7 +168,10 @@ event の前に書かれたときは、
 [fixture: statements-one-per-line/empty-description-block-then-period]
 [fixture: statements-one-per-line/empty-description-block-then-event]
 
-行の上で 2 つの文の間にある指令は、後ろの文と一緒に移ります。
+1 行の 2 つの文の間にある閉じたディレクティブは、独立した行に置きます。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
 指令の前にある、空でない 1 行の説明ブロックは、
 [規則 3](./printed-form.md#3-a-spelling)によってコロンの形にします。
 この規則は、固定された mermaid.js の例で、
@@ -2015,13 +2018,18 @@ Prettier は、ブロックを閉じる行を、それを開く行の段に印�
 
 [fixture: whitespace-between-tokens/description-block-braces]
 
-複数行の説明ブロックの `{` とその行のテキストの間と、
-`}` の行のテキストと `}` の間は、空白が書かれていれば空白 1 つを印字し、
+テキストが複数行にわたる説明ブロックは、波括弧をそれぞれ単独の行に置きます。
+`accDescr {   a` と `b   }` は、`accDescr {`、`a`、`b`、
+`}` の 4 行に印字します（詳しくは
+[説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)を参照）。
+波括弧を書かれた位置に残すブロックでは、
+波括弧とその行のテキストの間に空白が書かれていれば空白 1 つを印字し、
 書かれていなければテキストを波括弧に接したままにします。
-`accDescr {   a` と `b   }` は `accDescr { a` と `b }` と印字し、
-`accDescr {a` と `b}` はそのままです。
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
+
+[fixture:
+whitespace-between-tokens/description-block-text-on-kept-brace-lines]
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines-directive]
 
@@ -2244,6 +2252,11 @@ Prettier は、行の中で何かの後ろに続くブロックコメントの�
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
+ただし、元は同じ行で、ヘッダーか文と次の文の間にある閉じたディレクティブは、
+独立した行に置きます。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
 指令の前にある、空でない 1 行の説明ブロックは、
 [規則 3](./printed-form.md#3-a-spelling)によってコロンの形にします。
 この規則は、固定された mermaid.js の例で、

@@ -161,7 +161,9 @@ line of its own.
 
 [fixture: statements-one-per-line/empty-description-block-then-task]
 
-A directive between two statements on a line moves with the statement after it.
+A closed directive between two statements on one line stands on a line of its
+own (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
 The nonempty one-line description block before the directive takes the colon
 form under [rule 3](./printed-form.md#3-a-spelling), which selects the spelling
 used at least twice as often as any other in the examples of the pinned
@@ -1344,13 +1346,17 @@ A description block on one line follows
 
 [fixture: whitespace-between-tokens/description-block-braces]
 
-Where whitespace was written between the `{` of a description block over lines
-and the text on its line, or between the text on the line of its `}` and the
-`}`, one space is printed there; where none was written, the text touches the
-brace. `accDescr {   a` and `b   }` are printed `accDescr { a` and `b }`, and
-`accDescr {a` and `b}` stay as they are.
+A description block with text over lines has its braces on lines of their own:
+`accDescr {   a` and `b   }` are printed `accDescr {`, `a`, `b`, and `}` on four
+lines (see
+[Description block indentation](./compatibility.md#description-block-indentation)).
+In a block that keeps its braces where they are written, one space is printed
+between a brace and the text on its line where whitespace was written there;
+where none was written, the text touches the brace.
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
+
+[fixture: whitespace-between-tokens/description-block-text-on-kept-brace-lines]
 
 [fixture:
 whitespace-between-tokens/description-block-text-on-brace-lines-directive]
@@ -1522,13 +1528,14 @@ space before it (`x = 1;/* c */` is printed `x = 1; /* c */`).
 
 [fixture: directives/line-end-touching-spaced]
 
-When formatting splits units that were on the same line, a directive in their
-gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact; where the written directive touches the header, leaving
-it there, as `journey%%{wrap}%%`, joins its marker directly to the header word.
-Where a space separates the directive from the preceding header word, or the
-directive follows a `}`, the directive moves with the following unit, keeping
-its right-side contact or separation and breaking its left contact.
+A closed directive between the header or a statement and the next statement on
+one line stands on a line of its own, also where it touches the header or a `}`:
+`journey%%{wrap}%% title T` is printed as `journey`, `%%{wrap}%%`, and `title T`
+on three lines (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
+Another directive in a gap that formatting splits, such as one that is not
+closed, moves with the following unit, keeping its right-side contact or
+separation and breaking its left contact.
 
 [fixture: journey/directives/split-directive-gap]
 
