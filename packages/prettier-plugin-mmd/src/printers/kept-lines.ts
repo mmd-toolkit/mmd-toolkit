@@ -407,7 +407,7 @@ export function holdsBoxTextAfterBlock(source: Source, line: number): boolean {
  * follows a description block, and the line breaks change no reading
  * (docs/compatibility.md, Lines that hold a `;`). Undefined otherwise.
  */
-function splitBreaksOf(
+export function splitBreaksOf(
   source: Source,
   line: number,
 ): readonly number[] | undefined {
