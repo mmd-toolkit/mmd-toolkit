@@ -18415,17 +18415,17 @@ the arrows of a solid link or a `.` between those of a dotted link
 (`A -- a---b --> B` is read as an open link from `A` to `b` with the label `a`
 and a link from `b` to `B`, and `A -- "a---b" --> B` as one link). A label of a
 link between `|` in an agentflow diagram is also printed without quotes where it
-holds a `/` after its start and no `%%` (see
-[Edge labels](./agentflow.md#edge-labels)). Any other text stays as written: a
-markdown string, a text that starts with `_`, a `/`, a `\`, a `-`, or a space, a
-text with a bracket, a `|`, a `&`, a `"`, a `;`, a `#`, a `%` other than in the
-`%%` of the label of a link, or a `<`, a text that ends with a space, and a
-label on a line that is kept whole. In an agentflow diagram a label also stays
-as written where it is the first unit of its line, as after a comment line, a
-directive on a line of its own, or a U+2028 or U+2029, since mermaid.js rejects
-a string there. The label of a link that the printer writes in the other form
-(see [The label of a link](#the-label-of-a-link)) is written without quotes in
-that form.
+holds a `/` after its start, no `%%`, and otherwise what a label without quotes
+holds (see [Edge labels](./agentflow.md#edge-labels)). Any other text stays as
+written: a markdown string, a text that starts with `_`, a `/`, a `\`, a `-`, or
+a space, a text with a bracket, a `|`, a `&`, a `"`, a `;`, a `#`, a `%` other
+than in the `%%` of the label of a link, or a `<`, a text that ends with a
+space, and a label on a line that is kept whole. In an agentflow diagram a label
+also stays as written where it is the first unit of its line, as after a comment
+line, a directive on a line of its own, or a U+2028 or U+2029, since mermaid.js
+rejects a string there. The label of a link that the printer writes in the other
+form (see [The label of a link](#the-label-of-a-link)) is written without quotes
+in that form.
 
 [fixture: flowchart/quotes/shape-labels-without-quotes] [fixture:
 flowchart/quotes/link-labels-without-quotes] [fixture:
