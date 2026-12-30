@@ -334,7 +334,7 @@ export const treemapCases: readonly TreemapCase[] = [
   {
     name: "treemap/line-terminators-and-unicode/crlf-values",
     input: 'treemap\r\n"CRLF\r\n name":3\r\naccDescr {one\r\ntwo}\r\n',
-    output: 'treemap\n  "CRLF\n name": 3\naccDescr {one\n  two}\n',
+    output: 'treemap\n  "CRLF\n name": 3\naccDescr {\n  one\n  two\n}\n',
     options: {},
   },
   {

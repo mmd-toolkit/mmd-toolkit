@@ -1478,8 +1478,9 @@ style のない `classDef` でも同じです。
 
 [test: treemap/semicolons/protected-later-atom]
 
-`accDescr {style:}accDescr{# d};  %% c` の `%% c` の前の空白 2 つが、
-次の行の字下げになるときは、その字下げを保ちます。
+`accDescr {`、改行、
+`style:}accDescr{# d};  %% c` の `%% c` の前の空白 2
+つが次の行の字下げになるときは、その字下げを保ちます。
 このときも、前の行の `accDescr {%%{init: {}}%%first}` は、
 [コロンの形](./compatibility.ja.md#1-行の説明ブロック)で
 `accDescr: %%{init: {}}%% first` と印字します。
