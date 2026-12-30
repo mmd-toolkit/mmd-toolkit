@@ -2652,6 +2652,27 @@ function spaceWithoutColon(
 }
 
 /**
+ * Where the `accTitle:` and `accDescr:` statements of the diagram start, not
+ * those with a `{ … }` block.
+ */
+const findAccessibilityStatementStarts = readOnce((diagram) => {
+  const starts = new Set<number>()
+  traverseNodes(diagram, {
+    enterNode(node) {
+      if (
+        node.type.endsWith("AccTitleStatement") ||
+        node.type.endsWith("AccDescrStatement")
+      )
+        starts.add(node.range[0])
+    },
+    leaveNode() {
+      // Only the way down is read.
+    },
+  })
+  return starts
+})
+
+/**
  * Prints the items of a gap that lies within one line, when each is a
  * directive or a `;` that the line rule ignores, and null when the run holds
  * any other item or the gap is one of those that stay as written. mermaid.js
@@ -2787,6 +2808,15 @@ export function printAbsentItems(
   // against the directive, as it stands against the text (docs/compatibility.md,
   // Lines that hold a `;`).
   const textStart = place.textStart ?? end
+  // Before an accessibility line that stays on the line of the statement before
+  // it, the whitespace after the directives is kept, as before any other text of
+  // a line (docs/er.md and docs/requirement.md, Accessibility statements).
+  const staysSpaced =
+    rule === undefined &&
+    run.spaceAfter &&
+    hasDirective &&
+    !items.some((item) => item.isSemicolon) &&
+    findAccessibilityStatementStarts(source.root).has(end)
   if (
     !place.atLineEnd &&
     (beforeLeftOutColon
@@ -2802,7 +2832,7 @@ export function printAbsentItems(
         ? !items[items.length - 1].isUnclosed &&
           !isWhitespace(source.text.charAt(textStart)) &&
           !standsAgainst(source, textStart)
-        : apart && !spaced)
+        : staysSpaced || (apart && !spaced))
   ) {
     doc.push(" ")
     spaced = true

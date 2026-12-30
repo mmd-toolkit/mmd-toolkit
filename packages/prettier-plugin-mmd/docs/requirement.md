@@ -2153,6 +2153,13 @@ accessibility-statements/direction-text-after-block-text-of-a-semicolon-kept]
 [fixture:
 accessibility-statements/direction-text-with-comment-after-directive-before-brace]
 
+The spaces and tabs between a directive and a statement that stays on the line
+of the closing are printed as one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the space
+before the directive.
+
+[fixture: accessibility-statements/directive-on-the-line-of-the-closing-spaced]
+
 Input
 ([accessibility-statements/colon-touches-keyword-input.mmd](../tests/fixtures/requirement/accessibility-statements/colon-touches-keyword-input.mmd)):
 
