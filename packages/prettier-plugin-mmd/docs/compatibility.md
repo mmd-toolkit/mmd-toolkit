@@ -18937,7 +18937,8 @@ timeline/directives/touching-each-other-period-spaced] [fixture:
 timeline/directives/touching-each-other-before-colon-spaced] [fixture:
 timeline/directives/touching-each-other-name-before-colon-spaced] [fixture:
 gantt/directives/touching-each-other-task-name-before-colon-spaced] [fixture:
-state/directives/touching-each-other-note-state-spaced] [fixture:
+gantt/directives/touching-each-other-before-a-later-directive-and-colon-spaced]
+[fixture: state/directives/touching-each-other-note-state-spaced] [fixture:
 agentflow/names-and-headings/heading-with-comment-mark-and-directive-touching-directives-ignored-semicolon-after-whitespace-dropped]
 [fixture:
 gantt/directives/touching-each-other-directive-with-line-feed-column-spaced]

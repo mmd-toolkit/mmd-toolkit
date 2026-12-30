@@ -94,6 +94,7 @@ import {
   textRead,
   findStructuralToken,
   indexOutsideDirectives,
+  skipBlanksAndDirectives,
 } from "./source.ts"
 
 const { trim } = builders
@@ -1599,22 +1600,25 @@ export function findDirectiveSpacesBeforeColon(
   const offsets: number[] = []
   /** The directives of the run that is being read, but for its first. */
   let run: number[] = []
-  let runEnd = -1
-  for (const [offset, directiveEnd] of findDirectiveRangesBetween(
-    source,
-    start,
-    end,
-  )) {
-    if (runEnd >= 0 && skipBlanksForward(source, runEnd) === offset)
-      run.push(offset)
-    else run = []
-    runEnd = directiveEnd
-    if (isColonAt(source, skipBlanksForward(source, runEnd))) {
+  const directives = findDirectiveRangesBetween(source, start, end)
+  for (const [index, [, directiveEnd]] of directives.entries()) {
+    const next = directives.at(index + 1)?.[0]
+    if (
+      next !== undefined &&
+      skipBlanksForward(source, directiveEnd) === next
+    ) {
+      run.push(next)
+      continue
+    }
+    // The name of a Gantt task ends before the last directive.
+    const following = skipBlanksAndDirectives(source, directiveEnd)
+    if (isColonAt(source, following)) {
       appendItems(
         offsets,
         run.filter((at) => takesSpaceBetweenDirectives(source, at)),
       )
     }
+    run = []
   }
   return offsets
 }

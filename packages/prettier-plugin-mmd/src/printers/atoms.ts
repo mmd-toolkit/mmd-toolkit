@@ -818,10 +818,10 @@ function printAtomText(source: Source, atom: Atom): Doc {
         )
   if (spaces.length === 0)
     return atom.doc ?? printAsWritten(source, atom.start, atom.end)
-  const edits = [
+  const edits: TextEdit[] = [
     ...(atom.edits ?? []),
-    ...spaces.map((offset) => ({
-      range: [offset, offset] as const,
+    ...spaces.map((offset): TextEdit => ({
+      range: [offset, offset],
       replacement: " ",
     })),
   ].sort((a, b) => a.range[0] - b.range[0] || a.range[1] - b.range[1])
