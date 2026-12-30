@@ -1447,6 +1447,7 @@ is printed `namespace N["a b"]`. A tag that keeps the runs and a declared
 labels/namespace-label-ends-run-collapsed] [fixture:
 labels/namespace-label-tag-runs-kept] [fixture:
 labels/namespace-label-white-space-runs-kept] [fixture:
+labels/namespace-label-white-space-nested-classdef-runs-kept] [fixture:
 labels/namespace-label-tabs-collapsed]
 
 The label in brackets of a class or a namespace has nothing between the name and

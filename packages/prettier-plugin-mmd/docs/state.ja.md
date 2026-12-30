@@ -2273,6 +2273,7 @@ mermaid.js が行末の `;` を無視するかどうかが変わるためです�
 [fixture: aliases/second-description-white-space-classdef-kept]
 [fixture: aliases/second-description-white-space-collapse-kept]
 [fixture: aliases/second-description-white-space-style-kept]
+[fixture: aliases/second-description-white-space-nested-classdef-kept]
 [test: a second description of an alias that a directive ends with blanks on a U+2028 line]
 [test: a second description of an alias with blanks around its text and a directive on a U+2028 line]
 

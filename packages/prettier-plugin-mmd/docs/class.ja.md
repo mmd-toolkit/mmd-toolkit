@@ -1628,6 +1628,7 @@ mermaid.js はラベルを同じに描くからです。
 [fixture: labels/namespace-label-ends-run-collapsed]
 [fixture: labels/namespace-label-tag-runs-kept]
 [fixture: labels/namespace-label-white-space-runs-kept]
+[fixture: labels/namespace-label-white-space-nested-classdef-runs-kept]
 [fixture: labels/namespace-label-tabs-collapsed]
 
 クラスや namespace の角括弧の間の文字列は、括弧との間に何も置きません。

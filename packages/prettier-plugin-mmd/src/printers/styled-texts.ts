@@ -17,11 +17,14 @@
  * `style` statements are written into the attribute only. A `classDef` of a
  * block diagram, an agentflow diagram, and a treemap is a rule too; a `classDef`
  * of an ER diagram is not. The elements that a diagram type writes the class
- * to are in `styleReadings` and `StyledTarget`.
+ * to are in `styleReadings` and `StyledTarget`. A `classDef` of a class or a
+ * state diagram reaches a text that formatting collapses only through a rule
+ * other than that of its class (see `declaresOutsideItsClass`).
  */
 import type {
   AgentflowName,
   BlockClassDefStatement,
+  ClassClassDefStatement,
   ErIdentifier,
   FlowchartLabel,
   Node,
@@ -34,6 +37,7 @@ import {
   declaresInOneRule,
   decodeEntities,
   findWhiteSpaceDeclarations,
+  isDirectlyInRuleOfText,
   withoutFirstSemicolon,
 } from "./css-reading.ts"
 import type { Source } from "./source.ts"
@@ -193,8 +197,10 @@ const styledTextsBySource = new WeakMap<Source, StyledTexts>()
  *   class that `:::` writes, and by a `classDef` of a class that mermaid.js
  *   gives.
  *
- * No other statement of the diagram types that have them reaches a text that
- * formatting collapses.
+ * A `classDef` of a block, class, or state diagram that declares the property
+ * in a rule other than that of its class reaches every text (see
+ * `declaresOutsideItsClass`). No other statement of the diagram types that
+ * have them reaches a text that formatting collapses.
  */
 export function findStyledTexts(source: Source): StyledTexts {
   let found = styledTextsBySource.get(source)
@@ -206,8 +212,10 @@ export function findStyledTexts(source: Source): StyledTexts {
       styledIds: new Set(),
       targets: [],
     }
+    let outside = false
     traverseNodes(source.root, {
       enterNode(node) {
+        outside ||= declaresOutsideItsClass(source, node)
         collectBlockStyles(source, node, facts)
         collectAgentflowStyles(source, node, facts)
         collectErStyles(source, node, facts)
@@ -223,11 +231,34 @@ export function findStyledTexts(source: Source): StyledTexts {
         .filter((target) => isReachedByStyles(target, facts, rules))
         .flatMap((target) => target.texts)
         .sort((a, b) => a[0] - b[0]),
-      everywhere: rules.everywhere,
+      everywhere: outside || rules.everywhere,
     }
     styledTextsBySource.set(source, found)
   }
   return found
+}
+
+/**
+ * Whether the node is a `classDef` that declares the property in a rule other
+ * than that of its class: one nested in it, or after a `}` that closes it
+ * (which 11.7.0 accepts), whose selector can select elements that the class
+ * does not name, as `:is(& , p)` selects every `p`. Where the selector reaches
+ * is not read (docs/compatibility.md, Runs of whitespace in a text that are
+ * drawn the same). mermaid.js rejects the `{` of such a rule in a `classDef` of
+ * a flowchart, an agentflow diagram, an ER diagram, and a treemap.
+ */
+function declaresOutsideItsClass(source: Source, node: Node): boolean {
+  if (
+    node.type !== "BlockClassDefStatement" &&
+    node.type !== "ClassClassDefStatement" &&
+    node.type !== "StateClassDefStatement"
+  ) {
+    return false
+  }
+  return findWhiteSpaceDeclarations(`${readClassDef(source, node)} ;`, {
+    startsIn: "rule",
+    readsStylisComments: true,
+  }).some((place) => !isDirectlyInRuleOfText(place))
 }
 
 /** Whether a `classDef` or a `style` of a target gives it the property. */
@@ -506,13 +537,15 @@ function readAsRule(
 }
 
 /**
- * The styles of a `classDef` of a block or a state diagram as the declarations
- * of the rule that mermaid.js adds to the style sheet (see `readAsRule`). Both
- * diagrams trim each style and drop its first `;`.
+ * The styles of a `classDef` of a block, class, or state diagram as the
+ * declarations of the rule that mermaid.js adds to the style sheet (see
+ * `readAsRule`). A block and a state diagram trim each style and drop its first
+ * `;`; a class diagram rejects a `;` there.
  */
 export function readClassDef(
   source: Source,
-  statement: BlockClassDefStatement | StateClassDefStatement,
+  statement:
+    BlockClassDefStatement | ClassClassDefStatement | StateClassDefStatement,
 ): string {
   return readAsRule(
     source,

@@ -24,8 +24,10 @@ import {
  * formatting collapses, when a style of theirs names `white-space`
  * (`findStyledTexts` in `styled-texts.ts`): the label of a shape of a block
  * diagram, the title of a flow of an agentflow diagram, the type of an attribute
- * of an entity of an ER diagram, and the name of a section and of a leaf of a
- * treemap.
+ * of an entity of an ER diagram, the name of a section and of a leaf of a
+ * treemap, and, for a `classDef` of a class or a state diagram, through a rule
+ * nested in that of the class, the label of a namespace and the ends of the
+ * second description of a state.
  */
 const reachesText = new Set([
   "BlockClassDefStatement",
@@ -35,6 +37,8 @@ const reachesText = new Set([
   "ErClassDefStatement",
   "ErStyleStatement",
   "TreemapClassDefStatement",
+  "ClassClassDefStatement",
+  "StateClassDefStatement",
 ])
 
 /**
@@ -60,9 +64,7 @@ const drawnTheSame = new Set([
   "FlowchartStyleStatement",
   "AgentflowLinkStyleStatement",
   "AgentflowDefaultLinkStyleStatement",
-  "ClassClassDefStatement",
   "ClassStyleStatement",
-  "StateClassDefStatement",
   "StateStyleStatement",
   "RequirementClassDefStatement",
   "RequirementStyleStatement",

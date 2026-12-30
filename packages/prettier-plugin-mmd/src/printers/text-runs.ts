@@ -999,7 +999,7 @@ function staysAsWrittenApartFromWhiteSpace(
 /**
  * Whether `white-space` can reach the text at `[start, end)`: the frontmatter or
  * a directive declares it in a rule (see `settingsDeclareWhiteSpace`), or a
- * `classDef` closes its rule and declares it in a rule of its own, which reach
+ * `classDef` declares it in a rule other than that of its class, which reach
  * every text that mermaid.js draws, or the settings declare it directly in the
  * rule of the figure and the text inherits it (see `isInheritingText`), or a
  * statement that names it reaches the text (see `findStyledTexts`). A text of an

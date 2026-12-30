@@ -312,13 +312,9 @@ function scanCss(
       const [name, nameEnd] = readName(css, index, stylis)
       index = skipSpaceAndComments(css, nameEnd, stylis)
       if (name !== "" && css[index] === ":") {
-        const [value, valueEnd] = readComponentValues(
-          css,
-          index + 1,
-          "",
-          stylis,
-          brackets,
-        )
+        const [value, valueEnd] = name.startsWith("--")
+          ? readCustomPropertyValue(css, index + 1, stylis)
+          : readComponentValues(css, index + 1, "", stylis, brackets)
         index = valueEnd
         // A `{` after the value starts a rule that the name began, as in
         // `a:hover { … }`: the text is no declaration, and its block is read.
@@ -416,6 +412,30 @@ function readName(css: string, from: number, stylis: boolean): Read {
       return [name, index]
     }
   }
+}
+
+/**
+ * The value of a custom property that stands from the index. CSS and stylis
+ * read a `{ … }` in it as a part of it, so it ends only at a `;` or a `}`
+ * outside its braces: nothing in it is a declaration or a selector.
+ */
+function readCustomPropertyValue(
+  css: string,
+  from: number,
+  stylis: boolean,
+): Read {
+  let [value, index] = readComponentValues(css, from, "", stylis, [])
+  let depth = 0
+  while (index < css.length) {
+    const character = css[index]
+    if (depth === 0 && character !== "{") break
+    if (character === "{") depth++
+    if (character === "}") depth--
+    const [rest, end] = readComponentValues(css, index + 1, "", stylis, [])
+    value += character + rest
+    index = end
+  }
+  return [value, index]
 }
 
 /**
