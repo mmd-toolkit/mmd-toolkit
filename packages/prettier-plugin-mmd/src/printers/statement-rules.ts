@@ -10,7 +10,6 @@ import {
   expectToken,
   expectValue,
   keptAsWritten,
-  printWithEdits,
   replaceInAtoms,
   spansLinesThatCannotJoin,
 } from "./layout.ts"
@@ -1473,30 +1472,12 @@ export function spaceDirectivesEndingText(
     source.text.slice(from, position).trim() === ""
   )
     return
-  // The atom of a text can hold the edits that trimmed it, and
-  // `replaceInAtoms` leaves such an atom as it is, so the space joins them.
-  const index = atoms.findIndex(
-    (atom) => atom.start < position && position < atom.end,
-  )
-  if (index === -1) return
-  const atom = atoms[index]
-  // The edits that trimmed the atom can hold the space already (see
-  // `collectTextEndEdits`).
-  if (
-    atom.edits?.some(
-      ({ range }) => range[0] === position && range[1] === position,
-    )
-  )
+  // Beside an atom that ends before the directives, the gap rule puts the space.
+  if (!atoms.some((atom) => atom.start < position && position < atom.end))
     return
-  const edits = [
-    ...(atom.edits ?? []),
-    { range: [position, position] as Range, replacement: " " },
-  ].sort((a, b) => a.range[0] - b.range[0] || a.range[1] - b.range[1])
-  atoms[index] = {
-    ...atom,
-    doc: printWithEdits(source, [atom.start, atom.end], edits),
-    edits,
-  }
+  replaceInAtoms(source, atoms, [
+    { range: [position, position], replacement: " " },
+  ])
 }
 
 /**
