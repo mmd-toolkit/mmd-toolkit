@@ -2631,10 +2631,11 @@ export interface ClosingsBeforeDirectionStatements {
  * text of the line and the closing word, mermaid.js starts a line there, which
  * is not indented. A `%%` direction statement would be a comment on a line of
  * its own. A direction text before the direction statement, which a description
- * block holds, is read as a direction statement once indented, and the line
- * rule may read a `;` that it ignores there otherwise once the line is split:
- * such a line is written as the source has it (docs/flowchart.md, Statements
- * one per line).
+ * block holds, is read as a direction statement once indented. Where the line
+ * rule ignores a `;` of the line, before or after the direction statement, a
+ * split can make the rule ignore another one or format the parts otherwise the
+ * second time. Such a line is written as the source has it (docs/flowchart.md,
+ * Statements one per line).
  */
 export function findClosingsBeforeDirectionStatements(
   source: Source,
@@ -2695,7 +2696,11 @@ function collectClosingsBeforeDirectionStatements(
       const before = textRead(source, start, statement.range[0])
       if (
         hasDirectionTextBefore(before, before.length) ||
-        holdsIgnoredSemicolon(source, start, statement.range[0])
+        holdsIgnoredSemicolon(
+          source,
+          start,
+          lineEndOf(source, statement.range[0], true),
+        )
       )
         writtenLines.push(start)
       else released.push([start, statement.range[0]])

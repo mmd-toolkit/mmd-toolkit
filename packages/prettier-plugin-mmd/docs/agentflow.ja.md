@@ -4173,9 +4173,11 @@ direction/statement-td-member-released-by-global-title]
 自分の行に置きます。
 理由は、[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)が、
 サブグラフについて述べるとおりです。
-そこと同じく、行の `direction` 文より前に、
-向きの言葉か行の規則が無視する `;` がある行は、書かれたまま残します。
+そこと同じく、行の `direction` 文より前に向きの言葉がある行と、
+行の規則が無視する `;` が `direction` 文の前か後にある行は、
+書かれたまま残します。
 
+[fixture: direction/end-before-ignored-semicolon-after-direction-kept]
 [fixture: direction/end-before-direction-after-semicolon]
 [fixture: direction/global-end-before-direction-after-semicolon]
 [fixture: direction/end-before-direction-text-block-kept]

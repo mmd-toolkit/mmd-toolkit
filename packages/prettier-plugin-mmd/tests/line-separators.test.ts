@@ -1663,6 +1663,11 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart TB\n  subgraph f\nA\nend accDescr {a\u2028direction LR} x direction TB\n",
   ],
   [
+    "U+2028 before an ignored `;` after a direction statement on the line of an `end`",
+    "flowchart TB\nsubgraph f\nA\nend; x direction TB\u2028style:#a;\n",
+    "flowchart TB\n  subgraph f\n    A\n  end\n  ; x direction TB\u2028style:#a;\n",
+  ],
+  [
     "U+2028 between an `end` and the `;` of its direction statement",
     "flowchart TB\nsubgraph f\nA\nend\u2028; x direction TB\n",
     "flowchart TB\n  subgraph f\n    A\n  end\n  ; x direction TB\n",

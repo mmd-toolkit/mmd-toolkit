@@ -256,18 +256,21 @@ U+2028 between an `end` and the `;` of its direction statement] [test: U+2029
 that starts the line of an `end` and its direction statement] [test: a directive
 and U+2029 before an `end` and its direction statement]
 
-The line is also kept as written where one of these stands before the direction
-statement on it, before the `end` or after it:
+The line is also kept as written where one of these stands on it, before the
+`end` or after it:
 
-- A direction text, which only a description block can hold there, as in
-  `accDescr {direction LR}end; x direction TB` and
+- A direction text before the direction statement, which only a description
+  block can hold there, as in `accDescr {direction LR}end; x direction TB` and
   `end accDescr {direction LR} x direction TB`: indented, mermaid.js reads it as
   a direction statement.
 - A `;` that the [line rule](../../spec/docs/common.md#style-and-classdef-lines)
-  ignores. The rule reads one line at a time, so a split changes which `;` it
-  ignores or how the parts are formatted again: split,
-  `end accDescr {style:#x;}; x direction TB` would lose the `;` inside the
-  description instead of the one after the block, and the split form of
+  ignores, before the direction statement or after it up to the next U+2028 or
+  U+2029, where a line of the rule ends. The rule reads one line at a time, so a
+  split changes which `;` it ignores or how the parts are formatted again:
+  split, `end accDescr {style:#x;}; x direction TB` would lose the `;` inside
+  the description instead of the one after the block,
+  `end accDescr {style:#x;} x direction TB;` would lose the one inside the
+  description as well, and the split form of
   `end accDescr {style:#x;} x direction TB` would change on a second formatting.
 
 [fixture: statements-one-per-line/end-after-direction-text-block-kept] [fixture:
@@ -276,11 +279,16 @@ statements-one-per-line/end-before-direction-text-block-and-semicolon-kept]
 [fixture: statements-one-per-line/end-after-ignored-semicolon-kept] [fixture:
 statements-one-per-line/end-before-ignored-semicolon-kept] [fixture:
 statements-one-per-line/end-before-ignored-semicolon-without-a-separator-kept]
-[test: U+2029 before an `end`, a direction text, and a direction statement]
-[test: U+2028 before a direction text, an `end`, and a direction statement]
-[test: U+2028 between an `end` and a direction text before a direction
-statement] [test: U+2028 before a direction text in a block between an `end` and
-a direction statement]
+[fixture:
+statements-one-per-line/end-before-ignored-semicolon-after-direction-kept]
+[fixture:
+statements-one-per-line/swimlane-end-before-ignored-semicolon-after-direction-kept]
+[test: U+2028 before an ignored `;` after a direction statement on the line of
+an `end`] [test: U+2029 before an `end`, a direction text, and a direction
+statement] [test: U+2028 before a direction text, an `end`, and a direction
+statement] [test: U+2028 between an `end` and a direction text before a
+direction statement] [test: U+2028 before a direction text in a block between an
+`end` and a direction statement]
 
 Each statement stands on a line of its own, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see

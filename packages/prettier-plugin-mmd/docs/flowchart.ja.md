@@ -267,20 +267,23 @@ direction 行はそれより前へは届きません。
 [test: U+2029 that starts the line of an `end` and its direction statement]
 [test: a directive and U+2029 before an `end` and its direction statement]
 
-行の `direction` 文より前に、`end` の前後を問わず次のどれかがある行も、
-書かれたまま残します。
+次のどれかがある行も、`end` の前後を問わず、書かれたまま残します。
 
-- 向きの言葉。
+- `direction` 文より前の向きの言葉。
   そこに置けるのは説明ブロックの中だけで、
   `accDescr {direction LR}end; x direction TB` や
   `end accDescr {direction LR} x direction TB` のような形です。
   字下げすると、mermaid.js はこれを `direction` 文として読みます。
-- [行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)が無視する
+- `direction` 文の前か後（後は、
+  行の規則の行が終わる次の U+2028 か U+2029 まで）の、
+  [行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)が無視する
   `;`。
   規則は 1 行ずつ読むので、行を分けると、無視する `;` か、
   もう一度整形したときの形が変わります。
   `end accDescr {style:#x;}; x direction TB` を分けると、
   ブロックの後の `;` ではなく説明の中の `;` が失われます。
+  `end accDescr {style:#x;} x direction TB;` を分けると、
+  説明の中の `;` も失われます。
   `end accDescr {style:#x;} x direction TB` を分けた形は、
   2 回目の整形で変わります。
 
@@ -290,6 +293,9 @@ direction 行はそれより前へは届きません。
 [fixture: statements-one-per-line/end-after-ignored-semicolon-kept]
 [fixture: statements-one-per-line/end-before-ignored-semicolon-kept]
 [fixture: statements-one-per-line/end-before-ignored-semicolon-without-a-separator-kept]
+[fixture: statements-one-per-line/end-before-ignored-semicolon-after-direction-kept]
+[fixture: statements-one-per-line/swimlane-end-before-ignored-semicolon-after-direction-kept]
+[test: U+2028 before an ignored `;` after a direction statement on the line of an `end`]
 [test: U+2029 before an `end`, a direction text, and a direction statement]
 [test: U+2028 before a direction text, an `end`, and a direction statement]
 [test: U+2028 between an `end` and a direction text before a direction statement]
