@@ -47,7 +47,7 @@ import {
   isWhitespace,
   skipBlanks,
 } from "./source.ts"
-import { findEqualRangeDash, writtenWithRespellings } from "./spelling.ts"
+import { writtenWithRespellings } from "./spelling.ts"
 import type { Respelling } from "./spelling.ts"
 import {
   declaresWhiteSpaceInStateStyles,
@@ -1899,12 +1899,6 @@ function collectTexts(
     node.type === "C4RelationshipStatement"
   ) {
     collectC4Texts(node, found)
-  }
-  if (
-    node.type === "PacketRangeBlockStatement" &&
-    findEqualRangeDash(source, node) !== undefined
-  ) {
-    found.push({ range: node.label.range, blank: false })
   }
   const { all, ends } = findSlots(source, node)
   const keptFields = keptTextSlots[node.type] ?? []

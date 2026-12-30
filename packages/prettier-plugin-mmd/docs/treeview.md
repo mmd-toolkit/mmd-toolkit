@@ -1271,6 +1271,19 @@ treeview/semicolons/rows-kept-with-a-separator-after-an-ignored-semicolon]
 [fixture:
 treeview/statements-one-per-line/review159-box-quoted-protected-semicolon]
 
+A node that follows a description block written on one line, with a character of
+a box drawing (`─`, `━`, `│`, `┃`, `└`, `┗`, `├`, or `┣`) after the block, stays
+on that line, and the block keeps its braces. mermaid.js does not look for these
+characters on the line of the block, and on a line of its own it reads them as
+branches: the name `a├── b` of `accDescr {d}"a├── b"` would become `b"`.
+
+[fixture:
+treeview/statements-one-per-line/box-character-after-description-block-kept]
+[fixture:
+treeview/statements-one-per-line/box-character-after-description-block-in-box-drawing-kept]
+[fixture:
+treeview/statements-one-per-line/box-character-after-description-block-semicolon-kept]
+
 [fixture: treeview/statements-one-per-line/review159-box-quoted-two]
 
 [fixture: treeview/statements-one-per-line/review159-box-quoted-three]

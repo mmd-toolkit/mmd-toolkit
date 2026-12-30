@@ -1446,8 +1446,10 @@ mermaid.js は同じ行に続く文を読みます。
 [fixture: statements-one-per-line/after-string-name]
 [fixture: statements-one-per-line/empty-description-blocks]
 
-2 つの文の間のディレクティブは、後ろの文と一緒に動きます。
-右側の接触か間隔は残し、左側の接触は切ります。
+1 行の 2 つの文の間にある閉じたディレクティブは、独立した行に置きます。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
 文の後の閉じていないディレクティブは、配置を書かれたまま残します。
 
 [fixture: statements-one-per-line/directive-after-statement]
@@ -1516,12 +1518,15 @@ statements-one-per-line/continued-on-ignored-semicolon-line-kept]
 [test: requirement/statements-one-per-line/continued-semicolon-class-region-then-whitespace-line-and-statement-ls]
 
 保持する `;` を含む行は、その行の文をそのまま一緒に残します。
+ただし、分けても読みが変わらない説明ブロックの所で分ける場合は別です。
+詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
 `style`、`:`、`#` がこの順に現れ、`:` と `#` の間に空白がないとき、
 mermaid.js の行の規則は `#` の後の最後の `;` を取り除きます。
 そのため、文を別の行に移すと、規則が `;` を無視しなくなったり、
 別の `;` を無視したりします。
 `a - satisfies -> "style:#x" accDescr {} e - satisfies -> f;g` では、
-2 つ目の関係の右は `fg` ですが、`f;g` が単独の行にあると、右は `f;g` です。
+ブロックに `:` の形がなく、2 つ目の関係の右は `fg` ですが、
+`f;g` が単独の行にあると、右は `f;g` です。
 そのため、そのような行の文は同じ行に残し、文の間の空白はほかと同じに整形し、
 保持する `;` は書かれたまま残します。
 スタイルの終端を削除した行では、
@@ -2196,6 +2201,20 @@ Prettier もブロックの文をそう印字します。
 [fixture: accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]
 [fixture: accessibility-statements/direction-text-whitespace-in-the-line-formatted]
+
+行頭の `}` より前にある閉じたディレクティブと、
+閉じたディレクティブの前にある閉じていないディレクティブは、
+その閉じる行より前の行に印字します。
+自分の行に移る `}` の前にある、説明ブロックのテキストも同じです。
+そのため、閉じる語の後に続く文の行にはそれらがないものとして扱い、
+閉じる語から文の本文が終わる行の末尾までにほかの `;` も `%%` もなければ、
+その文は 1 列目の行に置きます。
+
+[fixture: accessibility-statements/direction-text-after-directive-before-brace]
+[fixture: accessibility-statements/direction-text-after-unclosed-and-closed-directives-before-brace]
+[fixture: accessibility-statements/direction-text-after-block-text-of-a-semicolon-kept]
+[fixture: accessibility-statements/direction-text-after-block-with-a-semicolon-before-its-brace]
+[fixture: accessibility-statements/direction-text-with-comment-after-directive-before-brace]
 
 入力
 ([accessibility-statements/colon-touches-keyword-input.mmd](../tests/fixtures/requirement/accessibility-statements/colon-touches-keyword-input.mmd)):

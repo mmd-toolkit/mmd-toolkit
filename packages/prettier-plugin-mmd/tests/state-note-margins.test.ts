@@ -48,6 +48,12 @@ describe("state's permitted attached-note margins", () => {
         "stateDiagram-v2\n  note right of A\n    Intro\n    https://example.com\n  end note\n",
     },
     {
+      name: "a semicolon that touches the id on the header line",
+      before: "stateDiagram-v2\nnote right of A;\nfirst\n second\nend note\n",
+      after:
+        "stateDiagram-v2\n  note right of A;\n    first\n    second\n  end note\n",
+    },
+    {
       name: "a paragraph with a semicolon and a native entity",
       before: "stateDiagram-v2\nnote right of A\nPayment;\n #35;\nend note\n",
       after:
@@ -313,9 +319,9 @@ describe("state's permitted attached-note margins", () => {
         "stateDiagram\nnote right of A\n\n    Payment confirmed\n    Receipt sent\n     \n\nend note\n",
     },
     {
-      name: "a semicolon on the header line",
-      before: "stateDiagram-v2\nnote right of A;\nPayment\nend note\n",
-      after: "stateDiagram-v2\nnote right of A;\n  Payment\nend note\n",
+      name: "a semicolon that starts the text on the header line",
+      before: "stateDiagram-v2\nnote right of A ;\nPayment\nend note\n",
+      after: "stateDiagram-v2\nnote right of A ;\n  Payment\nend note\n",
     },
     {
       name: "a directive",

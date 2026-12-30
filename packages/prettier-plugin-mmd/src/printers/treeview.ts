@@ -16,6 +16,7 @@ import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
   findUnsplittableLines,
+  holdsBoxTextAfterBlock,
   becomesCommentLineOnItsOwnLine,
   lineStartOf,
   withJoinedLines,
@@ -85,10 +86,15 @@ function readTreeviewLayout(
         textReadBeforeLineRule(source, ...line.item.name.range),
       ),
   }))
+  // A line whose box characters follow a description block is kept as one with
+  // a `;` is.
+  const boxTextLines = diagram.body
+    .map((statement) => lineStartOf(source, statement.range[0]))
+    .filter((line) => holdsBoxTextAfterBlock(source, line))
   const keptLines = {
     joined: findUnsplittableLines(
       source,
-      findLinesWithOwnSemicolons(source),
+      new Set([...findLinesWithOwnSemicolons(source), ...boxTextLines]),
       statements,
     ),
     verbatim: findLinesEndedBySemicolon(source),

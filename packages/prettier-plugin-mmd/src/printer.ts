@@ -7,6 +7,7 @@ import { breakGroups } from "./printers/directive-interior.ts"
 import { formatFrontmatterYaml } from "./printers/frontmatter-yaml.ts"
 import { isPathOfType } from "./printers/paths.ts"
 import { printRoot } from "./printers/root.ts"
+import { formattingExceedsSizeLimit } from "./printers/default-size.ts"
 import {
   keepsQuoteReading,
   removeQuoteMarks,
@@ -131,10 +132,20 @@ export const mermaidPrinter: Printer<MermaidAst> = {
             utils.replaceEndOfLine(options.originalText))
       // The layout that keeps what a hidden yaml block leaves open is taken
       // where 10.9.8 reads that in another way in the normal one.
-      return document.openYaml === undefined ||
+      const chosen =
+        document.openYaml === undefined ||
         readPrintedOpenYaml(formattedText(layout)) === document.openYaml
-        ? layout
-        : print("keptOpenYaml")
+          ? layout
+          : print("keptOpenYaml")
+      // The size is that of the text as it was given, not as it was rewritten
+      // for a layout (docs/compatibility.md, The default size limit), so only
+      // the document of the text is measured, not the child of a layout.
+      return path.parent === null &&
+        formattingExceedsSizeLimit(options.originalText, () =>
+          removeQuoteMarks(formattedText(chosen), quoteMarks),
+        )
+        ? utils.replaceEndOfLine(options.originalText)
+        : chosen
     }
     // What stands before the diagram body is the same for every diagram
     // type; the body and the nodes below it go to the diagram printer.
