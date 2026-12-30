@@ -2083,13 +2083,14 @@ function followsKeptSpaceBeforeColon(source: Source, offset: number): boolean {
 }
 
 /**
- * Whether directives, and the spaces and tabs beside them, are all that stands
- * before `offset` on its line.
+ * Where the line of the comment at `offset` starts, for a comment with text
+ * after its mark that only directives, and the spaces and tabs beside them,
+ * stand before on its line: mermaid.js removes such a line.
  */
-export function followsOnlyDirectivesOnItsLine(
+function startOfDirectiveCommentLine(
   source: Source,
   offset: number,
-): boolean {
+): number | undefined {
   let position = offset
   let holdsDirective = false
   for (;;) {
@@ -2100,10 +2101,37 @@ export function followsOnlyDirectivesOnItsLine(
     position = directive.range[0]
   }
   const before = source.text[position - 1]
-  return (
-    holdsDirective &&
-    (position === 0 || before === "\n" || isLineSeparator(before))
-  )
+  let after = offset + "%%".length
+  while (isSpaceOrTab(source.text[after])) after++
+  return holdsDirective &&
+    (position === 0 || before === "\n" || isLineSeparator(before)) &&
+    !["\n", "\r", undefined].includes(source.text[after])
+    ? position
+    : undefined
+}
+
+/**
+ * The parts of the whitespace from `start` to `end`, before a row of a treemap,
+ * that its indentation supplies: all but the lines of a comment that follows
+ * only directives, which keep the space before the comment (docs/treemap.md,
+ * Carried indentation).
+ */
+export function rangesAroundDirectiveCommentLines(
+  source: Source,
+  start: number,
+  end: number,
+): Range[] {
+  const ranges: Range[] = []
+  let from = start
+  for (const item of findTriviaBetween(source, start, end)) {
+    if (item.type !== "Comment") continue
+    const lineStart = startOfDirectiveCommentLine(source, item.range[0])
+    if (lineStart === undefined) continue
+    if (from < lineStart) ranges.push([from, lineStart])
+    from = item.range[1]
+  }
+  ranges.push([from, end])
+  return ranges
 }
 
 /**
@@ -2195,7 +2223,7 @@ function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
     // Such a `%%` of a treemap follows no header and no node on its line.
     if (
       body.type === "TreemapDiagram" &&
-      followsOnlyDirectivesOnItsLine(source, offset)
+      startOfDirectiveCommentLine(source, offset) !== undefined
     )
       return false
     return !(

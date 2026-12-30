@@ -254,12 +254,16 @@ in the written line. It ignores the last `;` of a line that holds `style` and
 so `"style:#x;": 1 "b;": 2` stays one line: on two lines, the `;` of
 `"style:#x;"` would be ignored. Where a line that holds a `;` that stays cannot
 be split in this way and has a row and another statement, the body stays as
-written apart from description blocks already converted to the colon form (see
+written. So it does, as before, where a directive stands between two rows of the
+line, and where the line holds a U+2028 or a U+2029 after a `;` that mermaid.js
+ignores, apart from description blocks already converted to the colon form (see
 [Semicolons](#semicolons)).
 
 [fixture: treemap/semicolons/rows-split] [fixture:
 treemap/semicolons/rows-kept-where-a-split-drops-another] [fixture:
-treemap/semicolons/rows-split-before-a-comment-semicolon]
+treemap/semicolons/rows-split-before-a-comment-semicolon] [fixture:
+treemap/semicolons/rows-kept-with-a-directive-between] [test:
+treemap/semicolons/rows-kept-with-a-separator-after-an-ignored-semicolon]
 
 [fixture: semicolons/body-kept]
 
@@ -380,15 +384,23 @@ the end of the fraction, no `.` at the end, and a `0` before a `.` at the start
 mermaid.js takes every `,` out of the value of a leaf before it reads it, so a
 value is printed without them: `1,234.50` is `1234.5`, and `12,` is `12`.
 [Rule 3](./printed-form.md#3-a-spelling) gives this form, the digits of a number
-with no separator. Every other source span stays as written: a sign stays, and
-so do underscores, a second dot, and more than 15 digits. A large number such as
-`9007199254740993` is already in the form that
-[rule 3](./printed-form.md#3-a-spelling) gives the digits of a number, with no
-zero at its start and no separator, so its digits stay. Do not reprint its
-numeric value. mermaid.js reads a number only up to a second dot or an
-underscore, so it reads `1.2.3` as 1.2 and `1_000` as 1. Writing the number that
-it reads in place of such a spelling would take a mistake out of the text before
-its author saw it (see
+with no separator. A value stays as written where a `,` in it may be a slip for
+the decimal point: the last `,` before the point that a digit follows is not
+followed by three digits, as in `1,00`, or a digit follows a `,` after the
+point, as in `1.5,5`. mermaid.js reads them as 100 and 1.55, and writing that
+number would take the mistake out of the text before its author saw it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+
+[fixture: numbers/misplaced-comma-kept]
+
+Every other source span stays as written: a sign stays, and so do underscores, a
+second dot, and more than 15 digits. A large number such as `9007199254740993`
+is already in the form that [rule 3](./printed-form.md#3-a-spelling) gives the
+digits of a number, with no zero at its start and no separator, so its digits
+stay. Do not reprint its numeric value. mermaid.js reads a number only up to a
+second dot or an underscore, so it reads `1.2.3` as 1.2 and `1_000` as 1.
+Writing the number that it reads in place of such a spelling would take a
+mistake out of the text before its author saw it (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
 `1000`, the digits without the separator that
 [rule 3](./printed-form.md#3-a-spelling) gives, is no other way to write
@@ -1464,11 +1476,11 @@ without one, or after a bare directive line. A bare directive line holds
 directives that touch each other and nothing else: no whitespace before,
 between, or after them, and no `;`. A directive before the character, or before
 the text of an `accTitle:` line, keeps the line (see below). The directive and
-the comment are then printed on a line of their own with nothing between them,
-as an inline comment is on any line that a row follows (see
-[Comments](#comments)): `title`, a space, the character, a space, `%%{x}%%`, two
-spaces, `%% c`, a blank line, and `"A":1` print `title`, `%%{x}%%%% c`, a blank
-line, and `  "A": 1`, the same the second time.
+the comment are then printed on a line of their own with one space between them,
+as a comment after something on its line has (see [Comments](#comments)):
+`title`, a space, the character, a space, `%%{x}%%`, two spaces, `%% c`, a blank
+line, and `"A":1` print `title`, `%%{x}%% %% c`, a blank line, and `  "A": 1`,
+the same the second time.
 
 [test: treemap/title/bare-title-line-separator-directive-comment-touch] [test:
 treemap/title/bare-title-paragraph-separator-tabs-directive-comment-touch]
@@ -2016,13 +2028,21 @@ lines. This follows the row Lines inside a block of
 comments and statements the same indentation inside `if (a) { … }`, including
 across a blank line.
 
-A `%%` that follows only directives on its line touches no header and no row, so
-one space stands before it, as in `%%{x}%% %% c`:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment after
-something on its line one space before it, and mermaid.js removes the directive,
-the space, and the comment together.
+A `%%` comment with text after the `%%` that follows only directives on its line
+touches no header and no row, so one space stands before it, as in
+`%%{x}%% %% c`: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+a comment after something on its line one space before it, and mermaid.js
+removes the directive, the space, and the comment together. A `%%` with nothing
+after it is no comment to mermaid.js, which rejects it on a line of its own
+after a space, so it stays touching.
 
-[fixture: treemap/comments/after-a-directive-on-its-line]
+[fixture: treemap/comments/after-a-directive-on-its-line] [fixture:
+treemap/comments/bare-mark-after-a-directive-kept]
+
+A comment on the line of a header or of a row touches it as printed, also where
+such a line follows.
+
+[fixture: treemap/comments/line-comment-before-a-directive-comment-line]
 
 [fixture: treemap/comments/aligned-forms] [fixture:
 treemap/comments/aligned-blank-lines]

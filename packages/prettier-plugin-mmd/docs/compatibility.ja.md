@@ -8481,7 +8481,7 @@ user journey、timeline、sequence、Venn、C4）の列で示します。
 treeView ではディレクティブを 1 桁目に置き、
 ディレクティブの行をそこに置くのと同じです）。
 そこに空白があったときは、ディレクティブとコメントの間を空白 1 つにします。
-treemap と treeView を除く Langium の型と quadrant は、
+treeView を除く Langium の型と quadrant は、
 接しているときも空白 1 つにします（`%%{x}%% %% c`）。
 その後の行は通常どおりに印字します。
 文のない行は、その後でテキストが終わるものです。

@@ -11,16 +11,12 @@ import {
   lineStartOf,
   withJoinedLines,
 } from "./kept-lines.ts"
-import { followsOnlyDirectivesOnItsLine } from "./gap.ts"
+import { rangesAroundDirectiveCommentLines } from "./gap.ts"
 import { expectToken, layoutKeywordHeader } from "./layout.ts"
 import { placeLeadingDirectives } from "./indentation-lines.ts"
 import { printAsWritten, significantIndentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
-import {
-  findTokenStartingAt,
-  findTriviaBetween,
-  holdsRemoved,
-} from "./source.ts"
+import { findTokenStartingAt, holdsRemoved } from "./source.ts"
 import {
   findTreemapPrintedEnd,
   hasTrailingIndentation,
@@ -192,7 +188,7 @@ export function printTreemap(
       ]
     }),
   )
-  const relocatedWhitespace: Range[] = lines.map((line, index) => {
+  const relocatedWhitespace: Range[] = lines.flatMap((line, index) => {
     const start =
       index === 0
         ? keyword.range[1]
@@ -202,15 +198,7 @@ export function printTreemap(
             lines[index - 1].range[1],
             keptWithJoinedLines,
           )
-    // mermaid.js removes the directives and the comment of such a line with
-    // what stands between them, so no indentation is carried from before the
-    // comment (docs/treemap.md, Carried indentation).
-    const comment = findTriviaBetween(source, start, line.range[0]).findLast(
-      (item) =>
-        item.type === "Comment" &&
-        followsOnlyDirectivesOnItsLine(source, item.range[0]),
-    )
-    return [comment?.range[1] ?? start, line.range[0]]
+    return rangesAroundDirectiveCommentLines(source, start, line.range[0])
   })
   const block = printBlock(
     lines.map((line) => {

@@ -8319,24 +8319,24 @@ after `title`: `title`, the U+2028, and `%%{x}%%%% c` are printed `title` and
 `%%{x}%%%% c` on the next line (a treeView prints the directive at the first
 column, as it prints a line of a directive there), with one space between the
 directive and the comment where spaces stood there, and, in the Langium types
-but a treemap and a treeView and in a quadrant chart, where they touch too
-(`%%{x}%% %% c`), and the lines after it printed as usual. A row without a
-statement is followed by the end of the text. Where the title line stays as
-written and the text ends after it, a Gantt chart, a user journey, a timeline, a
-sequence diagram, and a Venn diagram print one space before a comment that
-touches the directive (`%%{x}%% %% c`). When a Gantt chart ends after a `title`
-line with U+2028 before a directive and a comment, the separator supplies the
-text required after the first whitespace character. Moving the directive and
-comment to another line leaves a bare `title`, which mermaid.js rejects, so the
-separator, directive, and comment stay on the title line. The table is for one
-title line and for the lines after it that its first column writes. The title
-line is `title`, a space, one U+2028 or U+2029, a space or nothing, a directive
-that holds no line break, no `;`, no U+2028, and no U+2029, and a comment that
-holds no `;`, written `%%{x}%%%% c` or `%%{x}%%  %% c  `, and nothing else. A
-title of a directive without a comment is outside this table: the first table
-above states its rows `\u2028%%{x}%%` and `\u2029%%{x}%%`, where a statement
-follows the title directly or the text ends after it, and no other form of it
-that holds a U+2028 or a U+2029.
+but a treeView and in a quadrant chart, where they touch too (`%%{x}%% %% c`),
+and the lines after it printed as usual. A row without a statement is followed
+by the end of the text. Where the title line stays as written and the text ends
+after it, a Gantt chart, a user journey, a timeline, a sequence diagram, and a
+Venn diagram print one space before a comment that touches the directive
+(`%%{x}%% %% c`). When a Gantt chart ends after a `title` line with U+2028
+before a directive and a comment, the separator supplies the text required after
+the first whitespace character. Moving the directive and comment to another line
+leaves a bare `title`, which mermaid.js rejects, so the separator, directive,
+and comment stay on the title line. The table is for one title line and for the
+lines after it that its first column writes. The title line is `title`, a space,
+one U+2028 or U+2029, a space or nothing, a directive that holds no line break,
+no `;`, no U+2028, and no U+2029, and a comment that holds no `;`, written
+`%%{x}%%%% c` or `%%{x}%%  %% c  `, and nothing else. A title of a directive
+without a comment is outside this table: the first table above states its rows
+`\u2028%%{x}%%` and `\u2029%%{x}%%`, where a statement follows the title
+directly or the text ends after it, and no other form of it that holds a U+2028
+or a U+2029.
 
 [test: pie title with U+2028 before its only directive and a statement after it]
 [test: pie title with U+2029 before its only directive and a statement after it]
