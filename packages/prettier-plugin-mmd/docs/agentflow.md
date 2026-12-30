@@ -3768,8 +3768,11 @@ and touches the node: `A -->|x.y|%%{init: {}}%%B` is printed
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A label that is printed between two arrows has the ordinary gap before its node:
 `A -->|x|%%{init: {}}%%B` is printed `A -- x --> %%{init: {}}%% B`. A directive
-after a header separator moves into the body with its following statement,
-keeping whether they touch. A line already kept under Kept lines stays together.
+after a header separator moves into the body: a closed one stands on a line of
+its own before its following statement (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)),
+and another moves with that statement, keeping whether they touch. A line
+already kept under Kept lines stays together.
 
 Moving the following statement to a line of its own follows
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
@@ -3805,7 +3808,8 @@ Output
 
 ```mmd
 agentflow-beta TB
-  %%{init: {}}%%A
+  %%{init: {}}%%
+  A
 ```
 
 A directive line before the header stands at the first column, which reads

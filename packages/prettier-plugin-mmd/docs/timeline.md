@@ -163,7 +163,9 @@ which is then an event statement (see [Event statements](#event-statements)).
 [fixture: statements-one-per-line/empty-description-block-then-period] [fixture:
 statements-one-per-line/empty-description-block-then-event]
 
-A directive between two statements on a line moves with the statement after it.
+A closed directive between two statements on one line stands on a line of its
+own (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
 The nonempty one-line description block before the directive takes the colon
 form under [rule 3](./printed-form.md#3-a-spelling), which selects the spelling
 used at least twice as often as any other in the examples of the pinned
@@ -2154,11 +2156,14 @@ space before it (`x = 1;/* c */` is printed `x = 1; /* c */`).
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact. The nonempty one-line description blocks before the
-directives take the colon form under [rule 3](./printed-form.md#3-a-spelling),
-which selects the spelling used at least twice as often as any other in the
-examples of the pinned mermaid.js: these examples use the colon three times and
-a one-line block never (see
+break its left contact. A closed directive between the header or a statement and
+the next statement on one line stands on a line of its own instead (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
+The nonempty one-line description blocks before the directives take the colon
+form under [rule 3](./printed-form.md#3-a-spelling), which selects the spelling
+used at least twice as often as any other in the examples of the pinned
+mermaid.js: these examples use the colon three times and a one-line block never
+(see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
 
 [fixture: timeline/directives/whitespace-on-both-sides-collapsed]

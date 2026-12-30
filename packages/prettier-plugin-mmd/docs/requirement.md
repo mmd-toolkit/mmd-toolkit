@@ -1393,9 +1393,10 @@ statements-one-per-line/after-closing-brace] [fixture:
 statements-one-per-line/after-string-name] [fixture:
 statements-one-per-line/empty-description-blocks]
 
-A directive between two statements stands with the statement after it: its
-right-side contact or separation stays, and its left contact is broken. A
-directive that is not closed after a statement keeps its layout as written.
+A closed directive between two statements on one line stands on a line of its
+own (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
+A directive that is not closed after a statement keeps its layout as written.
 
 [fixture: statements-one-per-line/directive-after-statement] [fixture:
 statements-one-per-line/directive-after-statement-right-touching] [fixture:

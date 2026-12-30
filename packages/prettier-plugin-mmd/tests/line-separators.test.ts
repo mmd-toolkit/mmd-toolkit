@@ -3945,7 +3945,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a line that starts with U+2028 and a name, and a directive that holds a direction",
     'erDiagram\nA\n\u2028B %%{init: {"x": "direction LR"}}%% C\n',
-    'erDiagram\n  A\n  \u2028B\n  %%{init: {"x": "direction LR"}}%% C\n',
+    'erDiagram\n  A\n  \u2028B\n  %%{init: {"x": "direction LR"}}%%\n  C\n',
   ],
   [
     "a line that starts with U+2028 and class, and one more statement",
@@ -5595,17 +5595,17 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 and a directive in the label of an ER relationship, after the text",
     "erDiagram\nA ||--o{ B : y\u2028%%{x}%% z\n",
-    "erDiagram\n  A ||--o{ B : y\u2028\n  %%{x}%% z\n",
+    "erDiagram\n  A ||--o{ B : y\u2028\n  %%{x}%%\n  z\n",
   ],
   [
     "U+2029 and a directive in the label of an ER relationship, after the text",
     "erDiagram\nA ||--o{ B : y\u2029%%{x}%% z\n",
-    "erDiagram\n  A ||--o{ B : y\u2029\n  %%{x}%% z\n",
+    "erDiagram\n  A ||--o{ B : y\u2029\n  %%{x}%%\n  z\n",
   ],
   [
     "U+2028 and a directive in the label of an ER relationship, before the text",
     "erDiagram\nA ||--o{ B : \u2028%%{x}%% y\n",
-    "erDiagram\n  A ||--o{ B : \u2028\n  %%{x}%% y\n",
+    "erDiagram\n  A ||--o{ B : \u2028\n  %%{x}%%\n  y\n",
   ],
   [
     "U+2028 and a directive in the label of an ER relationship, with nothing after the directive: the line stays as written",
@@ -5895,12 +5895,12 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a space before a U+2028 and a directive in the label of an ER relationship, text after the directive",
     "erDiagram\nA ||--o{ B : y \u2028%%{x}%% z\n",
-    "erDiagram\n  A ||--o{ B : y\n  \u2028\n  %%{x}%% z\n",
+    "erDiagram\n  A ||--o{ B : y\n  \u2028\n  %%{x}%%\n  z\n",
   ],
   [
     "a tab before a U+2028 and a directive in the label of an ER relationship, text after the directive",
     "erDiagram\nA ||--o{ B : y\t\u2028%%{x}%% z\n",
-    "erDiagram\n  A ||--o{ B : y\n  \u2028\n  %%{x}%% z\n",
+    "erDiagram\n  A ||--o{ B : y\n  \u2028\n  %%{x}%%\n  z\n",
   ],
   [
     "a space before a U+2028 and text in the label of an ER relationship",
@@ -6588,44 +6588,44 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     'erDiagram\n  subgraph S\u2029%%{x}%%["t"]\n    A\n  end\n',
   ],
   [
-    "U+2028 and a directive in the gap between an entity and another entity on its line of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next line",
+    "U+2028 and a directive in the gap between an entity and another entity on its line of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next two lines",
     "erDiagram\nA\u2028%%{x}%%  B\n",
-    "erDiagram\n  A\u2028\n  %%{x}%% B\n",
+    "erDiagram\n  A\u2028\n  %%{x}%%\n  B\n",
   ],
   [
-    "U+2029 and a directive in the gap between an entity and another entity on its line of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next line",
+    "U+2029 and a directive in the gap between an entity and another entity on its line of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next two lines",
     "erDiagram\nA\u2029%%{x}%%  B\n",
-    "erDiagram\n  A\u2029\n  %%{x}%% B\n",
+    "erDiagram\n  A\u2029\n  %%{x}%%\n  B\n",
   ],
   [
-    "U+2028 and a directive in the gap between the colons of a CSS class and its name of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next line",
+    "U+2028 and a directive in the gap between the colons of a CSS class and its name of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next two lines",
     "erDiagram\nA:::\u2028%%{x}%%  cls\n",
-    "erDiagram\n  A:::\u2028\n  %%{x}%% cls\n",
+    "erDiagram\n  A:::\u2028\n  %%{x}%%\n  cls\n",
   ],
   [
-    "U+2029 and a directive in the gap between the colons of a CSS class and its name of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next line",
+    "U+2029 and a directive in the gap between the colons of a CSS class and its name of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next two lines",
     "erDiagram\nA:::\u2029%%{x}%%  cls\n",
-    "erDiagram\n  A:::\u2029\n  %%{x}%% cls\n",
+    "erDiagram\n  A:::\u2029\n  %%{x}%%\n  cls\n",
   ],
   [
-    "U+2028 and a directive in the gap between the keyword of a title and its text of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next line",
+    "U+2028 and a directive in the gap between the keyword of a title and its text of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next two lines",
     "erDiagram\ntitle\u2028%%{x}%%  T\nA\n",
-    "erDiagram\n  title\u2028\n  %%{x}%% T\n  A\n",
+    "erDiagram\n  title\u2028\n  %%{x}%%\n  T\n  A\n",
   ],
   [
-    "U+2029 and a directive in the gap between the keyword of a title and its text of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next line",
+    "U+2029 and a directive in the gap between the keyword of a title and its text of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next two lines",
     "erDiagram\ntitle\u2029%%{x}%%  T\nA\n",
-    "erDiagram\n  title\u2029\n  %%{x}%% T\n  A\n",
+    "erDiagram\n  title\u2029\n  %%{x}%%\n  T\n  A\n",
   ],
   [
-    "U+2028 and a directive in the gap between the colon of a relationship and its label of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next line",
+    "U+2028 and a directive in the gap between the colon of a relationship and its label of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next two lines",
     "erDiagram\nA ||--o{ B :\u2028%%{x}%%  y\n",
-    "erDiagram\n  A ||--o{ B : \u2028\n  %%{x}%% y\n",
+    "erDiagram\n  A ||--o{ B : \u2028\n  %%{x}%%\n  y\n",
   ],
   [
-    "U+2029 and a directive in the gap between the colon of a relationship and its label of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next line",
+    "U+2029 and a directive in the gap between the colon of a relationship and its label of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next two lines",
     "erDiagram\nA ||--o{ B :\u2029%%{x}%%  y\n",
-    "erDiagram\n  A ||--o{ B : \u2029\n  %%{x}%% y\n",
+    "erDiagram\n  A ||--o{ B : \u2029\n  %%{x}%%\n  y\n",
   ],
   [
     "U+2028 and a directive in the gap between the keyword of a direction and its value of an ER diagram: the gap stays as written",
@@ -7265,12 +7265,12 @@ const ganttWhitespaceExamples: readonly (readonly [string, string, string])[] =
     [
       "U+00A0 after a directive after a blank list before a task at a hash",
       "gantt\ndateFormat YYYY-MM-DD\nincludes  %%{init: {}}%%\u00a0#a : 2024-01-01, 1d\nT :2024-01-01, 1d\n",
-      "gantt\n  dateFormat YYYY-MM-DD\n  includes  \n  %%{init: {}}%% #a : 2024-01-01, 1d\n  T : 2024-01-01, 1d\n",
+      "gantt\n  dateFormat YYYY-MM-DD\n  includes  \n  %%{init: {}}%%\n  #a : 2024-01-01, 1d\n  T : 2024-01-01, 1d\n",
     ],
     [
       "a directive after U+00A0 after a blank list before a task at a hash",
       "gantt\ndateFormat YYYY-MM-DD\nincludes  \u00a0%%{init: {}}%%#a : 2024-01-01, 1d\nT :2024-01-01, 1d\n",
-      "gantt\n  dateFormat YYYY-MM-DD\n  includes  \n  %%{init: {}}%%#a : 2024-01-01, 1d\n  T : 2024-01-01, 1d\n",
+      "gantt\n  dateFormat YYYY-MM-DD\n  includes  \n  %%{init: {}}%%\n  #a : 2024-01-01, 1d\n  T : 2024-01-01, 1d\n",
     ],
     [
       "U+2028 and a space at the end of a blank list at the end of its line stay",

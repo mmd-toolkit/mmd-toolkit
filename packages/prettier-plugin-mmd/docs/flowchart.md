@@ -6586,8 +6586,10 @@ directives/content-kept]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact. The `;` that separated the statements is dropped, a form
-decided under
+break its left contact. A closed directive between the header or a statement and
+the next statement on one line stands on a line of its own instead (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
+The `;` that separated the statements is dropped, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
@@ -6629,7 +6631,8 @@ Output
 flowchart LR
   A --> B %%{init: {}}%%
   C
-  %%{init: {}}%% D
+  %%{init: {}}%%
+  D
 ```
 
 Input
