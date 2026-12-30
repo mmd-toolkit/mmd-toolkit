@@ -10214,21 +10214,39 @@ wardley/flows/flow-ports-and-label] [fixture: sankey/values/runs-collapsed]
 
 These stay as written:
 
-- The runs in a quoted attribute value of an HTML tag, in every diagram type:
-  the value can be the target of a link or the text of a tooltip, as in
-  `<a href='/a   b'>`. The runs elsewhere in the text are printed as above.
+- The runs in a quoted attribute value of an HTML tag in a text that mermaid.js
+  draws as HTML: a block label, the icon text of an architecture service, and,
+  where it holds a `$$…$$` formula, the text of a message or a note of a
+  sequence diagram and the description after `as`. Such a value can be the
+  target of a link or the text of a tooltip, as in `<a href='/a   b'>`. The runs
+  elsewhere in the text are printed as above.
 
-  [fixture: architecture/label-content/tag-attribute-runs] [fixture:
-  block/shapes/tag-attribute-runs] [fixture:
-  ishikawa/node-text/tag-attribute-runs-directive] [fixture:
-  ishikawa/node-text/tag-attribute-runs-directive-in-tag] [fixture:
-  ishikawa/node-text/tag-attribute-runs-directive-in-value] [fixture:
-  ishikawa/node-text/tag-attribute-runs-directive-after-angle] [fixture:
-  journey/task-data/tag-attribute-runs] [fixture:
-  journey/titles-and-sections/tag-attribute-runs-title] [fixture:
-  sequence/whitespace-between-tokens/tag-attribute-runs] [fixture:
+  [fixture: block/shapes/tag-attribute-runs] [fixture:
+  architecture/label-content/tag-attribute-runs] [fixture:
+  sequence/whitespace-between-tokens/tag-attribute-runs]
+
+  The tags are read as HTML reads them: a quote in an unquoted value, in a
+  comment, or in the content of an element that holds only text, such as
+  `<style>` or `<title>`, starts no value. HTML also ends a comment at `--!>`,
+  reads `<!-->` as a whole comment, and reads `</` before anything but a letter
+  as the start of a comment that ends at `>`. The tags are read without the
+  directives, which mermaid.js removes first, and a `%%{` that no word follows
+  starts none.
+
+  [fixture: block/shapes/tag-attribute-runs-unquoted] [fixture:
+  block/shapes/tag-attribute-runs-comment] [fixture:
+  block/shapes/tag-attribute-runs-comment-end] [fixture:
+  block/shapes/tag-attribute-runs-comment-empty] [fixture:
+  block/shapes/tag-attribute-runs-slash-comment] [fixture:
+  block/shapes/tag-attribute-runs-text-element] [fixture:
   sequence/whitespace-between-tokens/tag-attribute-runs-directive] [fixture:
-  timeline/periods-and-events/tag-attribute-runs]
+  block/shapes/tag-attribute-runs-nameless-directive]
+
+  In the other texts whose runs are printed as above, mermaid.js draws a tag as
+  its characters, and the runs in its values are printed as one space too.
+
+  [fixture:
+  sequence/whitespace-between-tokens/tag-attribute-runs-without-formula]
 
 - The labels of packet fields written with a range whose two ends differ or with
   a count, or with a range whose two ends are the same and that has something

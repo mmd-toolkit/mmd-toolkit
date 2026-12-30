@@ -10341,22 +10341,41 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 
 次のものは、書かれたまま残します。
 
-- どの図の種類でも、HTML タグの属性の引用符つきの値にある並び。
+- mermaid.js が HTML として描くテキストにある、
+  HTML タグの属性の引用符つきの値の並び。
+  そのテキストは、block のラベル、architecture のサービスのアイコンの文字列、
+  `$$…$$` の数式を含むときの sequence 図のメッセージとノートの本文と `as`
+  の後ろの説明です。
   値はリンクの先やツールチップの文字になることがあります（例:
   `<a href='/a   b'>`）。
   テキストのほかの場所の並びは、上のとおりに印字します。
 
-  [fixture: architecture/label-content/tag-attribute-runs]
   [fixture: block/shapes/tag-attribute-runs]
-  [fixture: ishikawa/node-text/tag-attribute-runs-directive]
-  [fixture: ishikawa/node-text/tag-attribute-runs-directive-in-tag]
-  [fixture: ishikawa/node-text/tag-attribute-runs-directive-in-value]
-  [fixture: ishikawa/node-text/tag-attribute-runs-directive-after-angle]
-  [fixture: journey/task-data/tag-attribute-runs]
-  [fixture: journey/titles-and-sections/tag-attribute-runs-title]
+  [fixture: architecture/label-content/tag-attribute-runs]
   [fixture: sequence/whitespace-between-tokens/tag-attribute-runs]
+
+  タグは HTML の読み方で読みます。
+  引用符のない値の中、コメントの中、
+  `<style>` や `<title>` のように文字だけを持つ要素の中身の中の引用符は、
+  値を始めません。
+  HTML はコメントを `--!>` でも終わらせ、`<!-->` を 1 つのコメントとして読み、
+  後ろが英字でない `</` を、`>` で終わるコメントの始まりとして読みます。
+  タグは、mermaid.js が先に取り除くディレクティブを除いて読み、
+  後ろに単語が続かない `%%{` はディレクティブを始めません。
+
+  [fixture: block/shapes/tag-attribute-runs-unquoted]
+  [fixture: block/shapes/tag-attribute-runs-comment]
+  [fixture: block/shapes/tag-attribute-runs-comment-end]
+  [fixture: block/shapes/tag-attribute-runs-comment-empty]
+  [fixture: block/shapes/tag-attribute-runs-slash-comment]
+  [fixture: block/shapes/tag-attribute-runs-text-element]
   [fixture: sequence/whitespace-between-tokens/tag-attribute-runs-directive]
-  [fixture: timeline/periods-and-events/tag-attribute-runs]
+  [fixture: block/shapes/tag-attribute-runs-nameless-directive]
+
+  並びを上のとおりに印字するほかのテキストでは、
+  mermaid.js はタグを文字のまま描くので、値の中の並びも 1 つの空白で印字します。
+
+  [fixture: sequence/whitespace-between-tokens/tag-attribute-runs-without-formula]
 
 - 両端が違う範囲か個数で書いた packet のフィールドのラベルと、
   両端が同じで間に空白と `-` 以外がある範囲で書いたフィールドのラベル、

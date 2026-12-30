@@ -1,4 +1,5 @@
 import type { DbSummary } from "@mmd-toolkit/tests"
+import { findAttributeValues } from "../src/printers/html-attributes.ts"
 import { restoreStrings } from "./db-restore.ts"
 import { withoutBlanks } from "./db-values.ts"
 
@@ -201,46 +202,46 @@ function withoutRepeats(path: readonly string[]): string {
 }
 
 /**
- * The text with each run of spaces and tabs replaced by one space, except the
- * runs in a quoted attribute value of a tag, which can be the target of a link
- * or the text of a tooltip.
+ * The text with each run of spaces and tabs replaced by one space. `html` tells
+ * that mermaid.js draws the text as HTML, so that the runs in the quoted
+ * attribute values of its tags stay: such a value can be the target of a link or
+ * the text of a tooltip.
  */
-export function withoutRuns(text: string): string {
+export function withoutRuns(text: string, html = false): string {
+  const characters = [...text]
+  const values = html ? findAttributeValues(characters) : []
   let collapsed = ""
   let inRun = false
-  let inTag = false
-  /** The quote that ends the value that the character stands in. */
-  let quote = ""
-  /** The last character before this one that is no space or tab. */
-  let last = ""
-  const characters = [...text]
   for (const [index, character] of characters.entries()) {
     const blank = character === " " || character === "\t"
-    if (quote !== "") {
+    if (!blank || values.some(([from, to]) => from <= index && index < to)) {
       collapsed += character
-      if (character === quote) quote = ""
-      continue
-    }
-    if (blank) {
+      inRun = false
+    } else {
       if (!inRun) collapsed += " "
       inRun = true
-      continue
     }
-    inRun = false
-    collapsed += character
-    // HTML allows these between the `=` and the quote of a value.
-    if (["\n", "\r", "\f"].includes(character)) continue
-    if (character === "<") {
-      const next = characters[index + 1] ?? ""
-      inTag = next.toLowerCase() !== next.toUpperCase()
-    } else if (character === ">") {
-      inTag = false
-    } else if (inTag && last === "=" && ["'", '"'].includes(character)) {
-      quote = character
-    }
-    last = character
   }
   return collapsed
+}
+
+/**
+ * Whether mermaid.js draws the text at `path` of the Db as HTML: the label of a
+ * block, the icon text of an architecture service, and the text of a message, a
+ * note, or a description of a sequence diagram that holds a formula.
+ */
+function isDrawnAsHtml(
+  diagramType: string,
+  path: string,
+  text: string,
+): boolean {
+  return (
+    (diagramType === "block" && path === "root.children.label") ||
+    (diagramType === "architecture" && path === "nodes.iconText") ||
+    (diagramType === "sequence" &&
+      (path === "messages.message" || path === "actors.description") &&
+      text.includes("$$"))
+  )
 }
 
 /**
@@ -261,12 +262,16 @@ function withoutEndRuns(text: string): string {
  * whitespace at its ends. The ends are another exception
  * (keyword-text-margins.ts).
  */
-function onlyShortensRuns(written: string, printed: string): boolean {
+function onlyShortensRuns(
+  written: string,
+  printed: string,
+  html: boolean,
+): boolean {
   const before = written.match(/[\t ]+/gu) ?? []
   const after = printed.match(/[\t ]+/gu) ?? []
   return (
     written === withoutBlanks(written) &&
-    withoutRuns(written) === withoutRuns(printed) &&
+    withoutRuns(written, html) === withoutRuns(printed, html) &&
     before.length === after.length &&
     after.every((run, index) => run.length <= (before[index]?.length ?? 0))
   )
@@ -322,9 +327,10 @@ export function textRunDbForFormattingComparison(
         ? written
         : printed
     }
+    const html = isDrawnAsHtml(diagramType, withoutRepeats(path), written)
     // All the runs, or those at the ends alone, as in a block label of a
     // diagram that names `htmlLabels`.
-    if (withoutRuns(written) === printed) return written
+    if (withoutRuns(written, html) === printed) return written
     // The runs on both sides of a directive that mermaid.js removes are one run
     // in the Db, so the printed text keeps one space on each side of it.
     if (
@@ -336,7 +342,7 @@ export function textRunDbForFormattingComparison(
     if (withoutEndRuns(written) === printed) return written
     // The text that mermaid.js reads once it has removed an ignored `;` joins
     // the runs on both sides of it, each of which is printed shorter.
-    if (holdsIgnoredSemicolon && onlyShortensRuns(written, printed))
+    if (holdsIgnoredSemicolon && onlyShortensRuns(written, printed, html))
       return written
     // A text that also lost the whitespace at its ends, or kept one space at an
     // end where it had a run, gets its runs back: mermaid.js draws a text
@@ -349,8 +355,8 @@ export function textRunDbForFormattingComparison(
     const printedCore = withoutBlanks(printed)
     if (
       core === written &&
-      withoutRuns(written) !== written &&
-      withoutRuns(written) === printedCore &&
+      withoutRuns(written, html) !== written &&
+      withoutRuns(written, html) === printedCore &&
       printedCore !== printed
     )
       return (
@@ -361,7 +367,7 @@ export function textRunDbForFormattingComparison(
     return printed !== written &&
       core !== written &&
       core !== "" &&
-      withoutRuns(core) === withoutBlanks(printed)
+      withoutRuns(core, html) === withoutBlanks(printed)
       ? core
       : printed
   }) as DbSummary
