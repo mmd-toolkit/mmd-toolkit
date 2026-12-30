@@ -333,8 +333,8 @@ on three lines in JavaScript, and `a:`, `# c`, and `b` in YAML. A `%%` comment
 also needs both line breaks: the text after it on its line would be removed with
 it, and not every diagram type reads a `%%` after other text as a comment.
 
-[fixture: journey/multi-line-statements/comment-line-inside-kept] [fixture:
-sequence/multi-line-statements/autonumber-directive-continuation]
+[fixture: journey/multi-line-statements/comment-line-inside-title-indented]
+[fixture: sequence/multi-line-statements/autonumber-directive-continuation]
 
 The text of a comment, after its mark, is printed as written, with the
 whitespace at its start and the runs of whitespace inside it: Prettier prints

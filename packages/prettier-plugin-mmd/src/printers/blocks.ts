@@ -231,6 +231,11 @@ export interface BlockRules<Statement extends Positioned> {
    */
   readonly endsWithPrintedSpace?: (statement: Statement) => boolean
   /**
+   * Whether the printed text of a statement ends in the space that would stand
+   * before a comment or a directive after it, so that no other is added.
+   */
+  readonly endsWithSpaceBeforeItems?: (statement: Statement) => boolean
+  /**
    * Whether mermaid.js needs the space between a statement and a `;` that the
    * line rule ignores at the end of its line.
    */
@@ -1242,6 +1247,8 @@ export function printBlock<Statement extends Positioned>(
     run: ItemRun | null,
     statement: Statement,
   ): ItemRun | null {
+    if (rules.endsWithSpaceBeforeItems?.(statement) === true)
+      return run === null ? null : { ...run, spaceBefore: false }
     return spaced(run, rules.printedEnd(statement), lineEndedAfter(statement))
   }
 

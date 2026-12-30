@@ -1554,17 +1554,17 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
   [
     "journey: a no-break space after a directive in the data of an empty task",
     "journey\nB:   %%{x}%%\u00a0",
-    "journey\n  B:   %%{x}%%\u00a0\n",
+    "journey\n  B: %%{x}%%\n",
   ],
   [
     "journey: a no-break space between a directive and a comment in an empty task",
     "journey\nB:   %%{x}%%\u00a0# d",
-    "journey\n  B:   %%{x}%%\u00a0# d\n",
+    "journey\n  B: %%{x}%% # d\n",
   ],
   [
     "journey: U+2028 between a directive and a comment in an empty task",
     "journey\nB:   %%{x}%%\u2028# d",
-    "journey\n  B:   %%{x}%%\u2028# d\n",
+    "journey\n  B: %%{x}%% # d\n",
   ],
   [
     "gantt: a no-break space after a directive in the data of an empty task",
@@ -7663,62 +7663,82 @@ const journeyWhitespaceExamples: readonly (readonly [
   [
     "U+00A0 as the entire data of a journey task",
     "journey\nTask:\u00a0\n",
-    "journey\n  Task:\u00a0\n",
+    "journey\n  Task: \n",
   ],
   [
     "U+2028 as the entire data of a journey task",
     "journey\nTask:\u2028\n",
-    "journey\n  Task:\u2028\n",
+    "journey\n  Task: \n",
   ],
   [
     "U+2029 as the entire data of a journey task",
     "journey\nTask:\u2029\n",
-    "journey\n  Task:\u2029\n",
+    "journey\n  Task: \n",
   ],
   [
     "U+00A0 followed by spaces as the entire data of a journey task",
     "journey\nA:\u00a0   \n",
-    "journey\n  A:\u00a0   \n",
+    "journey\n  A: \n",
   ],
   [
     "a space followed by U+00A0 as the entire data of a journey task",
     "journey\nA: \u00a0\n",
-    "journey\n  A: \u00a0\n",
+    "journey\n  A: \n",
   ],
   [
     "U+3000 followed by spaces as the entire data of a journey task",
     "journey\nA:\u3000  \n",
-    "journey\n  A:\u3000  \n",
+    "journey\n  A: \n",
   ],
   [
     "U+FEFF followed by spaces as the entire data of a journey task",
     "journey\nA:\ufeff  \n",
-    "journey\n  A:\ufeff  \n",
+    "journey\n  A: \n",
   ],
   [
     "U+2028 followed by spaces as the entire data of a journey task",
     "journey\nA:\u2028  \n",
-    "journey\n  A:\u2028  \n",
+    "journey\n  A: \n",
   ],
   [
     "a tab followed by U+00A0 as the entire data of a journey task",
     "journey\nA:\t\u00a0\n",
-    "journey\n  A:\t\u00a0\n",
+    "journey\n  A: \n",
   ],
   [
     "U+00A0 followed by a comment in the data of a journey task",
     "journey\nA:\u00a0 # c\n",
-    "journey\n  A:\u00a0 # c\n",
+    "journey\n  A: # c\n",
   ],
   [
     "U+00A0 and spaces as the data of a journey task at the end of the text",
     "journey\nA:\u00a0  ",
-    "journey\n  A:\u00a0  \n",
+    "journey\n  A: \n",
   ],
   [
     "U+00A0 and spaces as the data of a journey task before another task",
     "journey\nA:\u00a0  \nB: 5\n",
-    "journey\n  A:\u00a0  \n  B: 5\n",
+    "journey\n  A: \n  B: 5\n",
+  ],
+  [
+    "U+00A0 on both sides of a directive as the data of a journey task",
+    "journey\nA:\u00a0%%{x}%%\u00a0\nB: 5\n",
+    "journey\n  A: %%{x}%%\n  B: 5\n",
+  ],
+  [
+    "U+00A0 after a directive as the data of a journey task",
+    "journey\nA: %%{x}%%\u00a0\nB: 5\n",
+    "journey\n  A: %%{x}%%\n  B: 5\n",
+  ],
+  [
+    "U+00A0 after a directive that touches the colon as the data of a journey task",
+    "journey\nA:%%{x}%%\u00a0\nB: 5\n",
+    "journey\n  A: %%{x}%%\n  B: 5\n",
+  ],
+  [
+    "U+00A0 as the title of a journey after a comment line",
+    "journey\ntitle\n%% c\n\u00a0\n",
+    "journey\n  title\n    %% c\n    \u00a0\n",
   ],
   [
     "U+00A0 before the colon of a task",
