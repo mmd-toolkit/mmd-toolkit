@@ -29,6 +29,7 @@ import {
   findLinesWithOwnSemicolons,
   holdsIgnoredSemicolon,
   printsClosingOnOwnLine,
+  statementBreaksOf,
   holdsOwnSemicolonIn,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
@@ -964,10 +965,12 @@ export function putsBracesOnOwnLines(
       findTriviaAt(source, textStart) === undefined) ||
     // Moving a brace changes which text stands on a line with it, and so which
     // `;` the line rule ignores. A `;` after the `}` that is not dropped, as on
-    // a line that holds another `;`, would leave the line of the text.
+    // a line that holds another `;`, would leave the line of the text, but not
+    // one in a statement that goes to a line of its own anyway.
     findIgnoredSemicolonsOfLine(source, closing).some(
       (offset) =>
         offset > closing &&
+        offset < findSplitStretch(source, closing)[1] &&
         (!isDroppedSemicolon(source, offset) ||
           textRead(source, lineStartOf(source, closing), closing).includes(
             ";",
@@ -983,11 +986,28 @@ export function putsBracesOnOwnLines(
     // A statement before the keyword leaves the line of the text after the `{`.
     (textRead(
       source,
-      lineStartOf(source, block.range[0]),
+      findSplitStretch(source, block.range[0])[0],
       block.range[0],
     ).trim() !== "" &&
       findIgnoredSemicolonsOfLine(source, opening.range[1]).length > 0)
   )
+}
+
+/**
+ * The stretch of the line of `offset` that stays on one line with it: a
+ * statement that goes to a line of its own starts another one (see
+ * `statementBreaksOf`).
+ */
+function findSplitStretch(
+  source: Source,
+  offset: number,
+): readonly [number, number] {
+  const line = lineStartOf(source, offset)
+  const breaks = statementBreaksOf(source, line)
+  return [
+    breaks.findLast((at) => at <= offset) ?? line,
+    breaks.find((at) => at > offset) ?? lineEndOf(source, offset),
+  ]
 }
 
 /**
@@ -1003,7 +1023,9 @@ function leavesStatementsWithoutSemicolon(
   leavesLine: (closingStart: number) => boolean,
 ): boolean {
   // An `end`, or a divider of a sequence diagram, that the block printer takes
-  // off the line, and what follows it, are no statements that stay with the `}`.
+  // off the line, and what follows it, are no statements that stay with the `}`,
+  // and neither are the statements that go to lines of their own as where the
+  // line holds no `;`.
   const next = findTokensBetween(
     source,
     closing + 1,
@@ -1016,7 +1038,7 @@ function leavesStatementsWithoutSemicolon(
       ?.includes(next) === true &&
     leavesLine(next.range[0])
       ? next.range[0]
-      : lineEndOf(source, closing)
+      : findSplitStretch(source, closing)[1]
   const sides = [
     // The statements after the `}` stay on a line with the `}` alone.
     {
@@ -1025,7 +1047,7 @@ function leavesStatementsWithoutSemicolon(
     },
     // The statements before the keyword stay on a line with the `{` alone.
     {
-      statements: [lineStartOf(source, block.range[0]), block.range[0]],
+      statements: [findSplitStretch(source, block.range[0])[0], block.range[0]],
       moved: [opening.range[1], lineEndOf(source, opening.range[1])],
     },
   ] as const

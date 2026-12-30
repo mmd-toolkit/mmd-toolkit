@@ -1178,10 +1178,10 @@ as part of an HTML attribute (see
     flowchart/multi-line-values/accdescr-block-opener-comment-mark-trailing-dropped]
 
   - a block where the line rule would ignore another `;` once a brace moves: one
-    whose keyword follows another statement on its line, with a `;` that the
-    rule ignores on the line of its `{`, and one whose `}` is followed on its
-    line by such a `;` that stays there or that comes after another `;` before
-    the `}` (see
+    whose keyword follows another statement that stays on its line, with a `;`
+    that the rule ignores on the line of its `{`, and one whose `}` is followed
+    on its line, before any statement that goes to a line of its own, by such a
+    `;` that stays there or that comes after another `;` before the `}` (see
     [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-));
 
     [fixture:
@@ -1191,6 +1191,12 @@ as part of an HTML attribute (see
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-directive]
     [fixture:
+    state/multi-line-values/accdescr-block-braces-moved-before-split-statement-with-a-semicolon]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-kept-semicolon-before-split-statement]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-after-split-statement-with-a-semicolon]
+    [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-after-directive]
 
     A block stays as written too where moving a brace would take a `;` off a
@@ -1198,16 +1204,18 @@ as part of an HTML attribute (see
     together (a `;` that only separates statements keeps none): formatting again
     would then split them. An `end`, or an `else`, `and`, or `option` of a
     sequence diagram, that formatting puts on a line of its own is no such
-    statement.
+    statement, and neither is a statement before or after the block where the
+    two go to lines of their own (see
+    [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
     [fixture:
-    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-closer]
+    flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-before-closer]
     [fixture:
     state/multi-line-values/accdescr-block-braces-kept-semicolon-after-opener]
     [fixture:
-    flowchart/multi-line-values/accdescr-block-braces-kept-separator-after-closer]
+    flowchart/multi-line-values/accdescr-block-braces-moved-separator-after-closer]
     [fixture:
-    flowchart/multi-line-values/accdescr-block-braces-kept-separator-before-keyword]
+    flowchart/multi-line-values/accdescr-block-braces-moved-separator-before-keyword]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-statement-after-closer]
     [fixture:
@@ -1216,7 +1224,11 @@ as part of an HTML attribute (see
     flowchart/multi-line-values/accdescr-block-braces-moved-before-moved-end]
     [fixture:
     sequence/multi-line-values/accdescr-block-braces-moved-before-moved-end]
-    [fixture: er/multi-line-values/accdescr-block-braces-kept-before-kept-end]
+    [fixture: er/multi-line-values/accdescr-block-braces-moved-before-split-end]
+    [fixture:
+    state/multi-line-values/accdescr-block-braces-moved-before-split-statement]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-after-split-statement]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-before-directive-and-moved-end]
     [fixture:
