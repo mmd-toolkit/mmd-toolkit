@@ -1,5 +1,5 @@
 import type { Range } from "@mmd-toolkit/ast"
-import { lineEndOf, lineStartOf } from "./kept-lines.ts"
+import { isClosingToken, lineEndOf, lineStartOf } from "./kept-lines.ts"
 import { spansLinesThatCannotJoin, toAsciiLowerCase } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
@@ -233,15 +233,33 @@ function isLineEnd(character: string): boolean {
  * text ends on, holds a `;` or a `%%`. Such a statement cannot be moved to a
  * line of its own: a `;` is read by the whole line, and a directive is kept on
  * the line of the statement, where mermaid.js removes it and leaves the
- * statement after an indentation.
+ * statement after an indentation. The directives before a `}` or an `end` that
+ * starts the line are not on that line where the last of them is closed: they
+ * are printed before the closing, whatever whitespace stands between them. A
+ * `;` before a `}` is the text of a description block, so that `}` starts no
+ * line.
  */
 export function sharesLinesWithSemicolonOrPercents(
   source: Source,
   statement: { readonly range: Range },
 ): boolean {
   const lineEnd = source.text.indexOf("\n", statement.range[1])
+  let start = lineStartOf(source, statement.range[0])
+  const first = findStructuralToken(source, start)
+  const beforeFirst =
+    first === undefined
+      ? undefined
+      : findTriviaBetween(source, start, first.range[0]).at(-1)
+  if (
+    first !== undefined &&
+    first.range[0] < statement.range[0] &&
+    isClosingToken(first) &&
+    [...textRead(source, start, first.range[0])].every(isWhitespace) &&
+    (beforeFirst?.type !== "Directive" || beforeFirst.closed)
+  )
+    start = first.range[0]
   const lines = source.text.slice(
-    lineStartOf(source, statement.range[0]),
+    start,
     lineEnd < 0 ? source.text.length : lineEnd,
   )
   return lines.includes(";") || lines.includes("%%")
