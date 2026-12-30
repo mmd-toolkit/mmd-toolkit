@@ -10176,7 +10176,15 @@ values of the links of a sankey diagram, and the strings and special sequences
 of a railroad diagram, and the `accTitle` of an architecture, C4, cynefin, info,
 packet, radar, railroad, timeline, treemap, treeView, and Wardley diagram (see
 the item on the `accTitle` below). A string of spaces and tabs only is printed
-as one space: `["   "]` is printed `[" "]`.
+as one space: `["   "]` is printed `[" "]`. The text of a direction line that
+mermaid.js does not read, which nothing draws, is printed with one space for
+each run too.
+
+[fixture: requirement/direction/text-both-sides-inner-whitespace-collapsed]
+[fixture: er/direction/text-collapsed] [fixture:
+flowchart/direction/statement-holds-text-collapsed] [fixture:
+state/whitespace-between-tokens/direction-line-text-collapsed] [corpus fixture:
+state/lex-direction-line-same-line-transition]
 
 mermaid.js draws no key of a named attribute of a C4 diagram: it holds each
 value under the name of its key, a key that names a field holds no whitespace,

@@ -840,6 +840,7 @@ export function respellingsOf(source: Source): SourceRespellings {
     findTokenRespellings(source, map)
     findHiddenOpeningRespellings(source, map)
     findDirectionStatementRespellings(source, map)
+    findDirectionTextRespellings(source, map)
     if (source.root.diagramType === "er") {
       findRelationshipRespellings(source, map)
     }
@@ -998,6 +999,42 @@ function findDirectionStatementRespellings(
       token = findStructuralToken(source, token.range[1])
     if (token !== undefined && token.range[1] <= statement.range[1])
       found.set(token.range[0], { end: token.range[1], text: "TB" })
+  }
+}
+
+/**
+ * Records one space for each run of spaces and tabs in the text of a direction
+ * line that mermaid.js does not read, outside its directives and comments
+ * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
+ * same).
+ */
+function findDirectionTextRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  for (const statement of findNodes(source.root, (node) =>
+    node.type.endsWith("DirectionStatement"),
+  )) {
+    for (const text of childrenOf(statement)) {
+      if (!text.type.endsWith("IgnoredText")) continue
+      const [start, end] = text.range
+      const triviaEnds = new Map(
+        findTriviaBetween(source, start, end).map((item) => item.range),
+      )
+      let from = start
+      while (from < end) {
+        const skipped = triviaEnds.get(from)
+        if (skipped !== undefined) {
+          from = skipped
+          continue
+        }
+        let to = from
+        while (to < end && isSpaceOrTab(source.text[to])) to++
+        const run = source.text.slice(from, to)
+        if (run !== "" && run !== " ") found.set(from, { end: to, text: " " })
+        from = Math.max(to, from + 1)
+      }
+    }
   }
 }
 

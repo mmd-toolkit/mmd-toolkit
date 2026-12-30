@@ -10301,6 +10301,14 @@ sankey 図のリンクの値、railroad 図の文字列と特殊シーケンス�
 treemap、treeView、Wardley の図の `accTitle`（下の `accTitle` の項を参照）です。
 空白とタブだけの文字列は、空白 1 つにして印字します。
 `["   "]` は `[" "]` と印字します。
+方向の行の、mermaid.js が読まないテキストは、何も描かれないので、
+同じように連なりを空白 1 つにして印字します。
+
+[fixture: requirement/direction/text-both-sides-inner-whitespace-collapsed]
+[fixture: er/direction/text-collapsed]
+[fixture: flowchart/direction/statement-holds-text-collapsed]
+[fixture: state/whitespace-between-tokens/direction-line-text-collapsed]
+[corpus fixture: state/lex-direction-line-same-line-transition]
 
 mermaid.js は C4 図の名前付き属性のキーを描きません。
 値をキーの名前で持ち、フィールドの名前になるキーは空白を含まず、

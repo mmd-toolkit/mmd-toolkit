@@ -2316,9 +2316,11 @@ erDiagram
 ### Direction
 
 A direction line is `direction` and its value, with the text that mermaid.js
-does not read before and after them. The text is kept as written. One space
-stands between it and `direction`, where they were written apart, and between
-`direction` and the value, as
+does not read before and after them. Each run of spaces and tabs inside that
+text is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+One space stands between it and `direction`, where they were written apart, and
+between `direction` and the value, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between a keyword and its text (Prettier prints `return  x` as
 `return x;`); the value keeps the case in which it is written (`lr` stays `lr`),
@@ -2327,10 +2329,10 @@ and `direction TB` differently (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: direction/spacing] [fixture: direction/text-kept] [fixture:
-direction/text-inner-whitespace-kept] [fixture:
-direction/text-both-sides-inner-whitespace-kept] [fixture: direction/case-kept]
-[fixture: direction/case-bt-rl-kept]
+[fixture: direction/spacing] [fixture: direction/text-collapsed] [fixture:
+direction/text-inner-whitespace-collapsed] [fixture:
+direction/text-both-sides-inner-whitespace-collapsed] [fixture:
+direction/case-kept] [fixture: direction/case-bt-rl-kept]
 
 A U+2028 or U+2029 between `direction` and the value is printed as that one
 space too, as
@@ -2572,7 +2574,7 @@ after U+2028 after direction, and the rest of the statement on the next line]
 rest of the statement on the next line]
 
 Input
-([direction/text-kept-input.mmd](../tests/fixtures/er/direction/text-kept-input.mmd)):
+([direction/text-collapsed-input.mmd](../tests/fixtures/er/direction/text-collapsed-input.mmd)):
 
 ```mmd
 erDiagram
@@ -2584,11 +2586,11 @@ direction LRX
 ```
 
 Output
-([direction/text-kept-output.mmd](../tests/fixtures/er/direction/text-kept-output.mmd)):
+([direction/text-collapsed-output.mmd](../tests/fixtures/er/direction/text-collapsed-output.mmd)):
 
 ```mmd
 erDiagram
-  x direction RL y  z
+  x direction RL y z
   A ||--o{ B : x direction LR
   direction LR %% c
   direction LR;

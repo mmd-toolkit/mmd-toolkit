@@ -2259,7 +2259,10 @@ erDiagram
 ### 方向
 
 方向の行は、`direction` とその値と、前後の mermaid.js が読まないテキストです。
-テキストは書かれたまま残します。
+テキストの中の空白とタブの連なりは、
+空白 1 つで印字します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
 テキストと `direction` の間（離して書かれていれば）と、
 `direction` と値の間には空白 1 つを置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
@@ -2275,9 +2278,9 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
-[fixture: direction/spacing] [fixture: direction/text-kept]
-[fixture: direction/text-inner-whitespace-kept]
-[fixture: direction/text-both-sides-inner-whitespace-kept]
+[fixture: direction/spacing] [fixture: direction/text-collapsed]
+[fixture: direction/text-inner-whitespace-collapsed]
+[fixture: direction/text-both-sides-inner-whitespace-collapsed]
 [fixture: direction/case-kept] [fixture: direction/case-bt-rl-kept]
 
 `direction` と値の間の U+2028 と U+2029 も、
@@ -2504,7 +2507,7 @@ U+2028 か U+2029 の後のコメント行がつなぐ行は、書かれたま�
 [test: an empty line after a comment line after U+2029 after direction, and the rest of the statement on the next line]
 
 入力
-([direction/text-kept-input.mmd](../tests/fixtures/er/direction/text-kept-input.mmd)):
+([direction/text-collapsed-input.mmd](../tests/fixtures/er/direction/text-collapsed-input.mmd)):
 
 ```mmd
 erDiagram
@@ -2516,11 +2519,11 @@ direction LRX
 ```
 
 出力
-([direction/text-kept-output.mmd](../tests/fixtures/er/direction/text-kept-output.mmd)):
+([direction/text-collapsed-output.mmd](../tests/fixtures/er/direction/text-collapsed-output.mmd)):
 
 ```mmd
 erDiagram
-  x direction RL y  z
+  x direction RL y z
   A ||--o{ B : x direction LR
   direction LR %% c
   direction LR;

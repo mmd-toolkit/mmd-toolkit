@@ -7111,7 +7111,7 @@ mermaid.js の文書の例は、この文に `TB` を 3 回書き、`TD` は書�
 この接続が `P` を外につなぐのは id が生成される場合だけで、
 テキストが `layout: dagre` を設定するとき、対象にする版の一部は、
 `TD` があると `S` を違って並べます。
-ほかの値と、mermaid.js が読まないテキストは、書かれたまま残します。
+ほかの値は、書かれたまま残します。
 
 [fixture: direction/statement-td-holding-spaced-titled-name-linked-by-name]
 [fixture: direction/statement-td-holding-spaced-quoted-name-linked-by-name]
@@ -7181,15 +7181,18 @@ direction/swimlane-statement-td-before-another-in-the-outer-subgraph]
 `direction` の文では、mermaid.js は `direction` の前と値の後を、
 ラベルや文字列を含みうるテキストとして読み、値の後の `;` はそのテキストに属し、
 区切りではありません。
-そのテキストは書かれたまま残し、それと `direction` の間、
-`direction` と値の間の空白は、空白 1 つにします。
+テキストの中の空白とタブの連なりは、
+空白 1 つで印字します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+それと `direction` の間、`direction` と値の間の空白は、空白 1 つにします。
 `direction` は取る値の前に置くキーワードなので、空白とタブについてのこの形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 「取るものの前に置くキーワード」の行で与えます。
 `A[direction TB]` のような行も `direction` の文で、頂点も接続も読まれず、
 そのように、その段の字下げで印字します。
 
-[fixture: direction/statement-holds-text-kept]
+[fixture: direction/statement-holds-text-collapsed]
 
 ヘッダーの方向は、記号がキーワードに接していても空白 1 つの後に置きます。
 `graph>` は `graph LR` と印字します。

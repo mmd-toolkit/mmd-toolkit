@@ -3051,8 +3051,10 @@ A line with `direction` and a value is a direction line wherever the statement
 context reads it (the first rule of that context, tried at the start of every
 line): in a body, `direction LR` is a member line, and in a namespace body it is
 rejected. mermaid.js does not read the text before `direction` and after the
-value. That text is kept as written; the whitespace between it and `direction`,
-and between `direction` and the value, becomes one space, following
+value. A run of spaces and tabs inside that text is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+and the whitespace between it and `direction`, and between `direction` and the
+value, becomes one space, following
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)'s one space for
 spaces and tabs on each side of a keyword between two things and between a
 keyword and what it takes, and text that touches the value keeps touching it.
@@ -3298,8 +3300,6 @@ spaces at the start of those lines change, as
   whitespace follows the `:` of a label on a line that holds a `;`;
 
 - a line of only whitespace after the comment of a statement, as one space;
-
-- the text of a direction line before `direction` and after its value;
 
 - a statement protected by a semicolon line or a joining comment region, apart
   from the part of a block's opening line that

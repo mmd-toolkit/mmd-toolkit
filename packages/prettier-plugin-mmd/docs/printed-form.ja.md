@@ -1124,7 +1124,7 @@ Prettier も、`{ a: 1, a: 2 }` の 2 つのプロパティ、CSS の 1 つの�
 
 [fixture: radar/source-order/duplicate-zero-resolution]
 [fixture: usecase/multiline-values-and-order/repeated-order]
-[fixture: state/whitespace-between-tokens/direction-line-text-kept]
+[fixture: state/whitespace-between-tokens/direction-line-text-collapsed]
 [fixture: wardley/component-spacing/keyword-evolve]
 [fixture: journey/empty-description-blocks/touching-kept]
 [fixture: xychart/quotes/empty-strings-where-the-grammar-takes-them]

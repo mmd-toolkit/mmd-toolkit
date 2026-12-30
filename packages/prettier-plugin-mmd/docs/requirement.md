@@ -1071,8 +1071,9 @@ requirementDiagram
 ### Direction
 
 A direction line is `direction` and its value, with the text that mermaid.js
-does not read before and after them. The text is kept as written (see
-[A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)).
+does not read before and after them. Each run of spaces and tabs inside that
+text is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 One space stands between it and `direction`, where they were written apart, and
 between `direction` and the value, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
@@ -1082,8 +1083,8 @@ the case in which they are written (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 
 [fixture: direction/spacing] [fixture: direction/spaces-around] [fixture:
-direction/text-kept] [fixture: direction/text-inner-whitespace-kept] [fixture:
-direction/text-both-sides-inner-whitespace-kept] [fixture:
+direction/text-collapsed] [fixture: direction/text-inner-whitespace-collapsed]
+[fixture: direction/text-both-sides-inner-whitespace-collapsed] [fixture:
 direction/case-one-form]
 
 A U+2028 or U+2029 between `direction` and the value is printed as that one
@@ -1335,7 +1336,7 @@ before it.
 [fixture: direction/after-relationship]
 
 Input
-([direction/text-kept-input.mmd](../tests/fixtures/requirement/direction/text-kept-input.mmd)):
+([direction/text-collapsed-input.mmd](../tests/fixtures/requirement/direction/text-collapsed-input.mmd)):
 
 ```mmd
 requirementDiagram
@@ -1346,11 +1347,11 @@ direction LRX
 ```
 
 Output
-([direction/text-kept-output.mmd](../tests/fixtures/requirement/direction/text-kept-output.mmd)):
+([direction/text-collapsed-output.mmd](../tests/fixtures/requirement/direction/text-collapsed-output.mmd)):
 
 ```mmd
 requirementDiagram
-  x direction RL y  z
+  x direction RL y z
   foo direction LR %% c
   direction LR;
   direction LRX
