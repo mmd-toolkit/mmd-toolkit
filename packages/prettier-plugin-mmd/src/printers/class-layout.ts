@@ -64,6 +64,9 @@ import {
   findTriviaBetween,
   isStructural,
   isWordCharacter,
+  isSpaceOrTab,
+  isWhitespace,
+  skipBlanksAndRemoved,
   skipRemoved,
   textRead,
 } from "./source.ts"
@@ -633,37 +636,44 @@ function findMemberStretches(source: Source, statement: Node): Atom[] {
 }
 
 /**
- * The visibility mark and the gap after it that starts with a tab, as one
- * stretch. A version that counts reads the tab after the mark of an attribute as
- * part of the name, as it reads a space, while the others trim it, so neither
- * dropping the tab nor printing a space draws the same, and the stretch is
- * printed with the tab. Every version that counts ignores the tab after the
- * mark of a method, so the stretch is the mark alone. A gap that starts with a
- * space is read as a space by all of them, and the general rule prints it. A
- * diagram whose settings set `flowchart.htmlLabels` to false can make a version
- * draw the whole gap after the mark of an attribute, which is then printed as
- * written
- * (docs/class.md, Member lines; docs/compatibility.md, Forms kept for versions
- * of mermaid.js that count).
+ * The visibility mark and the gap after it, as one stretch. A gap that starts
+ * with a space is part of the name, and the general rule prints it. Any other
+ * gap depends on the member (docs/class.md, Member lines; docs/compatibility.md,
+ * Forms kept for versions of mermaid.js that count):
+ *
+ * - After the mark of an attribute, a version that counts reads the gap as part
+ *   of the name, while the others trim it. It is printed as one tab, since
+ *   neither dropping the tab nor printing a space draws the same. A gap that
+ *   holds a whitespace character other than a space and a tab stays as written,
+ *   and so does every gap in a diagram whose settings set
+ *   `flowchart.htmlLabels` to false.
+ * - After the mark of a method, every version that counts ignores the gap, and
+ *   nothing is printed for it, unless the method has no name: without the gap
+ *   mermaid.js reads the mark as the name, so one tab is printed. The
+ *   directives in the gap follow it.
  */
-function findTabAfterVisibility(
+function findGapAfterVisibility(
   source: Source,
   member: ClassMethod | ClassAttribute,
-  values: readonly Node[],
 ): Atom | undefined {
-  const first = values.find((value) => value.range[0] >= member.range[0])
-  if (first === undefined) return undefined
-  const mark = source.text[member.range[0]]
+  const [start, memberEnd] = member.range
+  const mark = source.text[start]
   if (mark !== "+" && mark !== "-" && mark !== "#" && mark !== "~")
     return undefined
-  const gap = source.text.slice(member.range[0] + 1, first.range[0])
-  if (!gap.startsWith("\t")) return undefined
-  const keptGap = settingsDisableHtmlLabels(source) ? gap : "\t"
-  return {
-    start: member.range[0],
-    end: first.range[0],
-    doc: member.type === "ClassMethod" ? mark : `${mark}${keptGap}`,
-  }
+  const end = skipBlanksAndRemoved(source, start + 1, memberEnd, isWhitespace)
+  const gap = textRead(source, start + 1, end)
+  if (gap === "" || gap.startsWith(" ")) return undefined
+  let printedGap = "\t"
+  if (member.type === "ClassMethod") {
+    if (member.name !== null) printedGap = ""
+  } else if (settingsDisableHtmlLabels(source) || ![...gap].every(isSpaceOrTab))
+    printedGap = gap
+  // Nothing reads the gap of an attribute without a name.
+  if (member.type === "ClassAttribute" && member.name === null) printedGap = ""
+  const directives = findTriviaBetween(source, start, end)
+    .map(({ range }) => source.text.slice(...range))
+    .join("")
+  return { start, end, doc: `${mark}${printedGap}${directives}` }
 }
 
 /**
@@ -686,11 +696,12 @@ export function printClassMember(
     text.includes("\u2029") ||
     text.includes(";") ||
     findClassSemicolonLines(source).has(lineStartOf(source, start)) ||
-    findTriviaBetween(source, start, end).length > 0
+    (member.type === "ClassAttribute" &&
+      findTriviaBetween(source, start, end).length > 0)
   )
     return undefined
   const values = collectValueNodes(member, classValueNodeTypes)
-  const markGap = findTabAfterVisibility(source, member, values)
+  const markGap = findGapAfterVisibility(source, member)
   const atoms = collectAtoms(
     source,
     start,
