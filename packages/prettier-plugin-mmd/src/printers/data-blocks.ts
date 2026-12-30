@@ -1225,7 +1225,7 @@ interface DataBlockMove {
  *   alone changes the reading of the first;
  * - the whitespace at the start of each line is spaces: YAML rejects a tab
  *   there, and the lines are moved by a count of spaces;
- * - no `%%{` lies in it: a directive in the block is written as it stands;
+ * - no directive over several lines lies in it: it is written as it stands;
  * - when a line that holds text starts at the first column, none starts with
  *   `---`, `...`, or `%`: moved, the line would no longer be a document
  *   marker or a comment;
@@ -1319,11 +1319,16 @@ function planDataBlockMove(
   }
 
   /**
-   * Whether the line is a comment line that the block printer places: not in a
-   * block with a literal or folded scalar, whose text can hold such a line.
+   * Whether the line is a comment line that the block printer places. mermaid.js
+   * removes it before it reads the block, in a literal or folded scalar too,
+   * but not in an agentflow diagram of up to 50,000 characters, where the line
+   * is a part of the block (docs/agentflow.md, Metadata blocks).
    */
   function isMovedComment(index: number): boolean {
-    return scalars.length === 0 && isCommentLine(body[index], margins[index])
+    return (
+      block.type !== "AgentflowDataBlock" &&
+      isCommentLine(body[index], margins[index])
+    )
   }
 
   /** Whether the line holds text and not spaces only, and no such comment. */

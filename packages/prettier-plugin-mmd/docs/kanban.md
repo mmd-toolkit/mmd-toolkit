@@ -695,16 +695,17 @@ data-blocks/one-line-padded-long-directive-blanks] [fixture:
 data-blocks/multiline-directive-blanks-kept]
 
 Apply the safety conditions of [Data blocks](./flowchart.md#data-blocks). When a
-newline immediately follows `@{`, shift every body line by the same number of
-ASCII spaces to put the shallowest text one level inside its node. A section's
-body is two levels below the header, an item's three; nested YAML keeps its
-relative indentation. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-puts the body there, as Prettier prints the lines inside a block, and the lines
-move by the same number, since YAML reads the nesting from the indentation of
-the lines against one another. A separate `}` aligns with the node, even if it
-had no margin, and a `}` after the text of the block is printed on a line of its
-own, as [Data blocks](./flowchart.md#data-blocks) says, with the cases of
-literal and folded scalars listed there.
+newline immediately follows `@{`, shift every body line but a comment line that
+holds no directive by the same number of ASCII spaces to put the shallowest text
+one level inside its node. A section's body is two levels below the header, an
+item's three; nested YAML keeps its relative indentation.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the body there,
+as Prettier prints the lines inside a block, and the lines move by the same
+number, since YAML reads the nesting from the indentation of the lines against
+one another. A separate `}` aligns with the node, even if it had no margin, and
+a `}` after the text of the block is printed on a line of its own, as
+[Data blocks](./flowchart.md#data-blocks) says, with the cases of literal and
+folded scalars listed there.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of
 that separate closing `}` when the block opens on the node's line: the closing
 line stands at the level of the opening line, as Prettier prints the closing
@@ -964,9 +965,8 @@ Prettier prints the lines inside a block. In `kanban`, `%% c1`, ` S`,
 `       %% c2`, `   A`, `%% c3`, the comments stand with 2, 4, and 4 characters
 of indentation, those of `S` and `A`. A comment line inside a multi-line label
 or data block is removed by mermaid.js and stays on its authored line. In a data
-block that is moved (see [Data blocks](#data-blocks)) and holds no literal or
-folded scalar, whose text can hold such a line, it stands with the line of text
-after it, or with the last one, as
+block that is moved (see [Data blocks](#data-blocks)), a comment line that holds
+no directive stands with the line of text after it, or with the last one, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a comment line
 with the lines around it. The first column reads better than the written
 indentation, for the reasons that

@@ -3104,11 +3104,12 @@ mermaid.js が読み飛ばすからです。
 [fixture: multi-line-statements/next-line-split-direction-style]
 [fixture: multi-line-statements/next-line-split-direction-state]
 
-行末の空白とタブは、
-[規則 1](./printed-form.ja.md#1-記号の横の空白) のとおり取り除きます。
-そこで文法が必要とする空白は、mermaid.js が改行として読みます。
+複合状態の開きの行を除き、
+コメントやディレクティブの隣で残る改行の前の空白とタブも残します。
+mermaid.js が改行を文の中の空白として読むために要ることがあるからです。
+`A -->`、空白、コメント行、`B` は、その空白がないと拒否されます。
 
-[fixture: multi-line-statements/declaration-trivia-continuations]
+[fixture: multi-line-statements/space-before-a-line-break-kept]
 
 `accTitle:` や `accDescr:` の次行の値は、結合すると方向文になる場合、
 改行と通常の継続行の字下げを保ちます。

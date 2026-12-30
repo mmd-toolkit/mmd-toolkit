@@ -19565,7 +19565,6 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 ただし、
 [class](./class.ja.md#複数行の文) と
 [requirement](./requirement.ja.md#複数行の文)、
-[state](./state.ja.md#複数行の文)、
 [quadrant](./quadrant.ja.md#複数行の文) の図では、
 その行末の終わりの空白とタブを、それぞれの文書の定めのとおりに印字します。
 コメントで結合される領域、セミコロンの保護、図種ごとの値の境界を優先します。

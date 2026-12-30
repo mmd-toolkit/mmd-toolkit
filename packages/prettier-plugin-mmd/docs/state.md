@@ -2850,11 +2850,12 @@ multi-line-statements/next-line-split-direction-classdef] [fixture:
 multi-line-statements/next-line-split-direction-style] [fixture:
 multi-line-statements/next-line-split-direction-state]
 
-The spaces and tabs at the end of a line are left out, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) says: mermaid.js
-reads the line break as the whitespace that the grammar needs there.
+The spaces and tabs before a line break that stays beside a comment or a
+directive stay too, but not on the opening line of a composite state: mermaid.js
+can need them to read the break as whitespace inside the statement. `A -->`
+followed by a space, a comment line, and `B` is rejected without that space.
 
-[fixture: multi-line-statements/declaration-trivia-continuations]
+[fixture: multi-line-statements/space-before-a-line-break-kept]
 
 A next-line `accTitle:` or `accDescr:` value keeps its line break and the usual
 continuation indentation when joining would make a direction statement:

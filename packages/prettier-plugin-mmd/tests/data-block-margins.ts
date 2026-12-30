@@ -4,11 +4,13 @@ import { leadingSpaces } from "./db-values.ts"
 /**
  * Exposes the formatter's permitted changes of a data block without changing
  * the raw texts. The formatter moves every line of a multi-line block by the
- * same number of spaces and puts a closing `}` that stands on a line of its
- * own at the column of its statement, in spaces, puts a `}` that follows text
- * on a line of its own, prints a block of one line with one space inside each
- * end, and prints a block of one line that is too long on lines, one entry on
- * each (docs/flowchart.md, Data blocks); it also drops the spaces and tabs after
+ * same number of spaces, sets a comment line to the margin of the next line of
+ * text, except in an agentflow diagram (`commentsKeepDepth`), puts a closing
+ * `}` that stands on a line of its own at the column of its statement, in
+ * spaces, puts a `}` that follows text on a line of its own, prints a block of
+ * one line with one space inside each end, and prints a block of one line that
+ * is too long on lines, one entry on each (docs/flowchart.md, Data blocks); it
+ * also drops the spaces and tabs after
  * the `{` of a block of several lines, and in a sequence diagram (`tabsIndent`)
  * turns the tabs that indent a line into spaces (docs/sequence.md, Multi-line
  * values); it changes the spaces and tabs around the entries of a block where
@@ -23,6 +25,7 @@ export function dataBlockEmbeddedForFormattingComparison(
   before: readonly string[],
   after: readonly string[],
   tabsIndent = false,
+  commentsKeepDepth = false,
 ): readonly string[] {
   return after.map((value, index) => {
     const previous = before[index]
@@ -31,7 +34,8 @@ export function dataBlockEmbeddedForFormattingComparison(
       tabsIndent && previous.startsWith("@{")
         ? indentedWithSpaces(previous)
         : previous
-    return isAllowedMove(withSpacingOf(written, value), value)
+    return isAllowedMove(withSpacingOf(written, value), value) &&
+      !(commentsKeepDepth && movesCommentsApart(written, value))
       ? previous
       : value
   })
@@ -204,18 +208,25 @@ function isBlank(row: string): boolean {
   return leadingSpaces(row) === row.length
 }
 
+/** Whether a row is a comment line of mermaid.js, which it removes. */
+function isCommentRow(row: string): boolean {
+  const text = row.slice(marginOf(row).length)
+  return text.startsWith("%%") && text.length > 2 && !text.includes("%%{")
+}
+
 /**
  * Whether the closing `}` alone on the last row has only spaces before it, no
- * more than the shallowest row that holds text: the whitespace before it is a
- * line of the text that a literal scalar reads, so a deeper one, or one with a
- * tab, cannot be replaced by the indentation of the statement.
+ * more than the shallowest row that holds text other than a comment line: the
+ * whitespace before it is a line of the text that a literal scalar reads, so a
+ * deeper one, or one with a tab, cannot be replaced by the indentation of the
+ * statement.
  */
 function isShallowCloser(rows: readonly string[], closing: number): boolean {
   const row = rows[closing]
   const before = leadingSpaces(row)
   let shallowest = Infinity
   for (let index = 1; index < closing; index++) {
-    if (!isBlank(rows[index]))
+    if (!isBlank(rows[index]) && !isCommentRow(rows[index]))
       shallowest = Math.min(shallowest, leadingSpaces(rows[index]))
   }
   return before <= shallowest
@@ -465,6 +476,7 @@ function isAllowedMove(before: string, after: string): boolean {
   for (let index = 1; index < body; index++) {
     const written = rowsBefore[index]
     const printed = rowsAfter[index]
+    if (isCommentRow(written)) continue
     if (isBlank(written) && isBlank(printed)) continue
     if (
       isBlank(written) !== isBlank(printed) ||
@@ -477,6 +489,7 @@ function isAllowedMove(before: string, after: string): boolean {
     if (rowShift !== shift) return false
   }
   if (shift === undefined) return false
+  if (!areAllowedComments(rowsBefore, rowsAfter, body, shift)) return false
   for (let index = 1; index < body; index++) {
     const written = rowsBefore[index]
     const printed = rowsAfter[index]
@@ -485,4 +498,49 @@ function isAllowedMove(before: string, after: string): boolean {
     if (printed.length !== width) return false
   }
   return true
+}
+
+/**
+ * Whether each comment line before `body` keeps its text and is moved with the
+ * block, by `shift`, or has the margin of the next printed line of text, or of
+ * the last one where none follows.
+ */
+function areAllowedComments(
+  rowsBefore: readonly string[],
+  rowsAfter: readonly string[],
+  body: number,
+  shift: number,
+): boolean {
+  const texts = rowsAfter
+    .slice(0, body)
+    .flatMap((row, index) =>
+      index > 0 && !isBlank(row) && !isCommentRow(row) ? [index] : [],
+    )
+  return rowsBefore.slice(0, body).every((written, index) => {
+    if (index === 0 || !isCommentRow(written)) return true
+    const printed = rowsAfter[index]
+    const margin = leadingSpaces(printed)
+    const text = written.slice(marginOf(written).length)
+    if (printed.slice(margin) !== text) return false
+    const next = texts.find((line) => line > index) ?? texts.at(-1)!
+    return (
+      margin - leadingSpaces(written) === shift ||
+      margin === leadingSpaces(rowsAfter[next])
+    )
+  })
+}
+
+/**
+ * Whether a comment line of the block is moved by another number of spaces
+ * than the first line of text.
+ */
+function movesCommentsApart(before: string, after: string): boolean {
+  const rowsAfter = after.split("\n")
+  const shifts = before.split("\n").flatMap((row, index) => {
+    if (index === 0 || isBlank(row) || isSpacesThenBrace(row)) return []
+    const shift = leadingSpaces(rowsAfter[index] ?? "") - leadingSpaces(row)
+    return [{ comment: isCommentRow(row), shift }]
+  })
+  const text = shifts.find(({ comment }) => !comment)
+  return shifts.some(({ comment, shift }) => comment && shift !== text?.shift)
 }

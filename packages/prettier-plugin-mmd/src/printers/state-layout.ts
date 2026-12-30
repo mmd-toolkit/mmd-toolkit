@@ -808,18 +808,14 @@ export function layoutStateStatement(
     })
   }
   return {
-    atoms: keepFirstGapLineTails(
-      source,
-      atoms,
-      (from, to) =>
-        gapKeepsLineBreak(
-          source,
-          keptBreaks,
-          from,
-          to,
-          statementEndingGapsBefore,
-        ),
-      "",
+    atoms: keepFirstGapLineTails(source, atoms, (from, to) =>
+      gapKeepsLineBreak(
+        source,
+        keptBreaks,
+        from,
+        to,
+        statementEndingGapsBefore,
+      ),
     ),
     rules: statementRules(source, printed, inBody),
     writtenGapsBefore: new Set(

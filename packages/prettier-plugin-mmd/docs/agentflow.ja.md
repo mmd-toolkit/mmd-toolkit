@@ -2337,6 +2337,10 @@ agentflow の後の振り分けや別名解決を根拠に YAML を書き換え�
 内容だけの拒否には仕様の不透明な読みを使い、
 素の mermaid.js の拒否にはDbがありません。
 区切り記号の不備は拒否のままです。
+mermaid.js は、50,000 文字以下の図のブロックの中のコメント行を取り除きません。
+その行はブロックの一部なので、ほかの行と同じように動かします。
+
+[fixture: metadata-blocks/comment-line-moved-with-the-block]
 
 [fixture: metadata-blocks/metadata-adjacent]
 [fixture: metadata-blocks/metadata-alias-rewrite-unsafe]

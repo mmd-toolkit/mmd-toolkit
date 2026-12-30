@@ -5523,15 +5523,15 @@ flowchart LR
 ```
 
 For an eligible multiline block, move every body line by the same number of
-ASCII spaces until the shallowest line with text stands one level inside the
-line that opens the block. This preserves relative indentation, including nested
-YAML, and can move lines inward or outward.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the shallowest
-line there, as Prettier prints the lines inside a block, and the lines move by
-the same number, since YAML reads the nesting from the indentation of the lines
-against one another. A `}` alone on its line aligns with the line that opens the
-block, and a `}` after the text of the block is printed on a line of its own
-too, without the spaces and tabs before it.
+ASCII spaces (a comment line is placed as said below) until the shallowest line
+with text stands one level inside the line that opens the block. This preserves
+relative indentation, including nested YAML, and can move lines inward or
+outward. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
+shallowest line there, as Prettier prints the lines inside a block, and the
+lines move by the same number, since YAML reads the nesting from the indentation
+of the lines against one another. A `}` alone on its line aligns with the line
+that opens the block, and a `}` after the text of the block is printed on a line
+of its own too, without the spaces and tabs before it.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of
 that separate closing `}` when the block opens on the statement's line: the
 closing line stands at the level of the opening line, as Prettier prints the
@@ -5865,18 +5865,21 @@ data blocks: flowchart U+2029] [test: data blocks: flowchart U+2028 inside a
 value on one line] [test: data blocks: flowchart U+2029 inside a value on one
 line] [test: data blocks: swimlane U+2028 and U+2029 inside a value on one line]
 
-A comment line inside an eligible block with no literal or folded scalar stays
-on its authored line, with its text, and stands with the line of text after it,
-or with the last one, as
+A comment line inside an eligible block that holds no directive stays on its
+authored line, with its text, and stands with the line of text after it, or with
+the last one, also inside a literal or folded scalar, since mermaid.js removes
+it before it reads the block, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a comment line
 with the lines around it. The whitespace at the start of the text of a comment
 and the runs of whitespace inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
-written, as Prettier prints `//    spaced   text` as written.
+written, as Prettier prints `//    spaced   text` as written. A comment line
+that holds a directive moves as the other body lines do.
 
 [fixture: flowchart/data-blocks/comment-text-as-written] [fixture:
+data-blocks/comment-line-with-a-directive-moved-with-the-block] [fixture:
 data-blocks/indented-comment-line] [fixture:
-data-blocks/comment-line-in-a-block-scalar-kept]
+data-blocks/comment-line-in-a-block-scalar-moved]
 
 Input
 ([data-blocks/deep-nested-yaml-input.mmd](../tests/fixtures/flowchart/data-blocks/deep-nested-yaml-input.mmd)):
