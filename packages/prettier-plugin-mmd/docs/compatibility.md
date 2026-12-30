@@ -22074,8 +22074,10 @@ Prettier prints `f (  a  )` as `f(a);`, and one space between the parentheses
 and the return type, which are values that follow one another, as Prettier
 prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. A directive in a
 method stays where it is: mermaid.js removes it before it reads the line, so the
-gaps beside it are formatted too. Methods with ignored text, line separators or
-semicolon protection keep their source, as attributes with a directive do.
+gaps beside it are formatted too, except where it stands after spaces that
+follow the visibility mark (see [Member lines](./class.md#member-lines)).
+Methods with ignored text, line separators or semicolon protection keep their
+source, as attributes with a directive do.
 
 [fixture: class/member-lines/method-padding] [fixture:
 class/member-lines/method-values-and-classifiers-runs-kept] [fixture:
