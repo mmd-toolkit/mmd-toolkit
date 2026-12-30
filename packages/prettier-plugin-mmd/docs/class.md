@@ -1532,13 +1532,27 @@ and put one space before a nonempty return type.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these gaps for
 spaces and tabs (see
 [Class labels and member lines](./compatibility.md#class-labels-and-member-lines)).
-The one space after a visibility mark stays, since it is part of the name.
-Methods with trivia, ignored text, physical or Unicode line separators, or a
-protected semicolon line retain their complete source.
+The one space after a visibility mark stays, since it is part of the name. A
+directive in a method stays where it is, and the gaps beside it are formatted as
+the gaps beside the parts of the method are. A directive in a gap that starts
+with a tab after the visibility mark is read as part of that gap:
+`+\t%%{x}%%m()` is printed `+%%{x}%%m()`, and `+\t%%{x}%%(a)`, without a name,
+stays. Where spaces stand between the mark and a directive, both are part of the
+name, and the gaps beside the directive stay as written, as in
+`+   %%{x}%%   pay()`. Methods with ignored text, physical or Unicode line
+separators, also inside a directive, or a protected semicolon line retain their
+complete source, as attributes with a directive do.
 
 [fixture: member-lines/method-padding] [fixture:
 member-lines/method-values-and-classifiers-runs-kept] [fixture:
-member-lines/method-trivia-and-semicolon-kept]
+member-lines/method-directive-formatted] [fixture:
+member-lines/method-directive-after-tab-formatted] [fixture:
+member-lines/method-without-a-name-directive-after-tab-kept] [fixture:
+member-lines/method-directive-after-spaces-kept] [fixture:
+member-lines/method-directive-with-line-break-kept] [fixture:
+member-lines/method-directive-with-semicolon-kept] [fixture:
+member-lines/attribute-directive-after-tab-kept] [fixture:
+member-lines/method-semicolon-kept]
 
 The classifier of an attribute is a mark that modifies its text, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space
@@ -1631,6 +1645,15 @@ printed `+m()`, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 prints a mark that modifies the one thing beside it touching that thing, also in
 a diagram whose settings set `flowchart.htmlLabels` to false (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A method without a name keeps one tab there, as in `+\t(a)`: mermaid.js reads
+`+(a)` as a method with the name `+`, and some of the versions that count draw
+it differently (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Another whitespace character than a space at the start of the gap, such as a
+no-break space, is treated as a tab, but a gap that holds one after the mark of
+an attribute with a name stays as written: a version that counts draws the
+character, so that a tab in its place is drawn differently (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A gap that starts with a space is read as a space by all of them, and is printed
 as one space whatever follows it: `+ \tint x` is printed `+ int x`, and the
 figure was the same (see
@@ -1656,8 +1679,12 @@ and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: member-lines/visibility-tab-kept] [fixture:
-member-lines/html-labels-mark-run-attribute-kept] [fixture:
-member-lines/html-labels-mixed-mark-gap-kept] [fixture:
+member-lines/visibility-tab-method-without-a-name-kept] [test: visibility marks:
+a no-break space before an attribute] [test: visibility marks: a tab and a
+no-break space before an attribute] [test: visibility marks: a no-break space
+before a method] [test: visibility marks: a no-break space before a method
+without a name] [fixture: member-lines/html-labels-mark-run-attribute-kept]
+[fixture: member-lines/html-labels-mixed-mark-gap-kept] [fixture:
 member-lines/html-labels-comment-mark-gap-collapsed] [fixture:
 member-lines/uppercase-html-labels-mark-gap-collapsed] [fixture:
 member-lines/escaped-html-labels-mark-gap-kept] [fixture:
@@ -2108,13 +2135,15 @@ printer keeps the statements of a written line together where it holds a `;` of
 its own, an empty description block, or a member that starts with `%%` after its
 `{`, and such a line is judged whole: ``accDescr %%{init: {}}%% {} class `A` ``
 keeps its backquotes. On another line, a name after the `{` of a body is judged
-from that `{`: ``namespace `A` { %%{init: {}}%% class `B` }`` is printed with
-`%%{init: {}}%% class B` inside the namespace. A name before a `{` is judged up
-to that `{`: ``class `A` { %%{init: {}}%% }`` is printed
-`class A { %%{init: {}}%%}`. The directives between a name inside a body and the
-`}` of that body are printed on a line of their own, so that name keeps no
-backquotes for them. A `}` that closes no body, such as one of a type argument,
-ends no line: ``class `A`~}~ %%{init: {}}%%`` keeps its backquotes.
+from that `{`, and a name after directives that go on a line of their own (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements))
+from its own line: ``namespace `A` { %%{init: {}}%% class `B` }`` is printed
+with `%%{init: {}}%%` and `class B` on two lines inside the namespace. A name
+before a `{` is judged up to that `{`: ``class `A` { %%{init: {}}%% }`` is
+printed `class A { %%{init: {}}%%}`. The directives between a name inside a body
+and the `}` of that body are printed on a line of their own, so that name keeps
+no backquotes for them. A `}` that closes no body, such as one of a type
+argument, ends no line: ``class `A`~}~ %%{init: {}}%%`` keeps its backquotes.
 
 [fixture: quotes/name-before-a-body-with-a-member-of-a-comment-mark-kept]
 [fixture: quotes/name-after-a-namespace-brace-and-a-directive] [fixture:
