@@ -255,3 +255,18 @@ describe("configured Venn line endings", () => {
     ).toBe('venn-beta\r  set "A\r B"["L\r M"]\r    text item\r')
   })
 })
+
+describe("the link text of a Wardley map at the end of a line that ends with CR", () => {
+  // The spaces and tabs at the end of the label are removed before the line
+  // break, whatever it is (docs/wardley.md, Semicolon labels).
+  it.each([
+    ["CR LF", "\r\n"],
+    ["a lone CR", "\r"],
+  ])("%s", async (_name, lineBreak) => {
+    expect(
+      await formatMermaid(
+        `wardley-beta${lineBreak}A -> B;label \t${lineBreak}`,
+      ),
+    ).toBe("wardley-beta\n  A -> B; label\n")
+  })
+})

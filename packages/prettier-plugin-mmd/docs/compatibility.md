@@ -26779,10 +26779,11 @@ Flow interiors keep their complete authored spelling, including empty labels,
 backslashes and continuation columns. A link's grammatical label-opening `;`
 attaches to the preceding component, and everything after it through the
 physical line end is the label: a label of whitespace only stays as written, and
-in a label with text each run of spaces and tabs, also at its ends, is printed
-as one space (see [Semicolon labels](./wardley.md#semicolon-labels)). The
-exterior spaces between names, ports and arrows separate `Source` and `Target`
-from their marks, so the names can be found without taking apart a run such as
+a label with text stands one space after the `;`, without the spaces and tabs at
+its ends and with each run inside it printed as one space (see
+[Semicolon labels](./wardley.md#semicolon-labels)). The exterior spaces between
+names, ports and arrows separate `Source` and `Target` from their marks, so the
+names can be found without taking apart a run such as
 `Source+<+' keep flow '<>Target+>` (see [Links](./wardley.md#links)). Bare `;`
 rejects, but the protected line `"style:#x"  -> "Tail";` followed by a space is
 printed as written. The shared textual-prefix protection excludes that opener;

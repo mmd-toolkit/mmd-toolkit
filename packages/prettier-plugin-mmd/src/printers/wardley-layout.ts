@@ -27,6 +27,7 @@ import {
   findStructuralToken,
   findTokenStartingAt,
   findTokensBetween,
+  isSpaceOrTab,
   isStructural,
   skipRemoved,
 } from "./source.ts"
@@ -127,7 +128,44 @@ export function layoutWardleyStatement(
           layout.atoms,
           grammaticalSemicolonsOf(source),
         )
-  return protectHiddenGaps(source, { ...layout, atoms }, hidden)
+  return protectHiddenGaps(
+    source,
+    spaceLinkLabel(source, statement, { ...layout, atoms }),
+    hidden,
+  )
+}
+
+/**
+ * A link label stands one space after its `;` and loses the spaces and tabs at
+ * its ends, as a text after a `:` does. One whose value, which is without the
+ * directives, is spaces and tabs alone stays as written, since a bare `;` is
+ * rejected (docs/wardley.md, Semicolon labels).
+ */
+function spaceLinkLabel(
+  source: Source,
+  statement: WardleyStatement,
+  layout: AtomLayout,
+): AtomLayout {
+  if (
+    statement.type !== "WardleyLinkStatement" ||
+    statement.label === null ||
+    [...statement.label.value].every(isSpaceOrTab)
+  )
+    return layout
+  const [from, to] = statement.label.range
+  let start = from
+  while (isSpaceOrTab(source.text[start])) start++
+  let end = to
+  while (isSpaceOrTab(source.text[end - 1])) end--
+  return {
+    ...layout,
+    rules: new Map(layout.rules).set(start, "space"),
+    atoms: layout.atoms.map((atom) => ({
+      ...atom,
+      start: atom.start === from ? start : atom.start,
+      end: atom.end === to ? end : atom.end,
+    })),
+  }
 }
 
 /**
