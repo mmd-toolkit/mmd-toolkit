@@ -1811,8 +1811,8 @@ semicolons/kept-in-subgraph-repeated]
 
 A `;` inside a statement, which mermaid.js reads past on some lines, is kept
 where it is, and so is its line (see
-[Statements one per line](#statements-one-per-line)), except one right before
-the title of a subgraph (see [Subgraph header](#subgraph-header)).
+[Statements one per line](#statements-one-per-line)), except one before the
+title of a subgraph that [Subgraph header](#subgraph-header) drops.
 
 [fixture: semicolons/compat-ignored-semicolon-in-label] [fixture:
 semicolons/compat-ignored-semicolon-in-string]
@@ -7028,8 +7028,9 @@ spaces and tabs, as Prettier prints `x [ 0 ];` as `x[0];`.
 subgraph-header/title-touches-name] [fixture:
 subgraph-header/title-touches-name-kinds]
 
-A `;` that the line rule ignores right before the title is dropped where it is
-the only `;` of its line and no directive stands before it there: mermaid.js
+A `;` that the line rule ignores right before the title is dropped where no
+directive stands before it on its line, no U+2028 or U+2029 follows it there,
+and the rule would ignore no other `;` of the line without it: mermaid.js
 removes it before it reads the line, so `subgraph style:#x ; [T]` is printed
 `subgraph style:#x[T]`. The space and `;` before `[T]` suggest a break between
 the name and its title, although the title belongs to that name, as in a
@@ -7037,7 +7038,10 @@ the name and its title, although the title belongs to that name, as in a
 ([rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)).
 
 [fixture: subgraph-header/title-after-ignored-semicolon] [fixture:
-subgraph-header/title-after-ignored-semicolon-after-directive-kept]
+subgraph-header/title-after-ignored-semicolon-after-directive-kept] [test:
+U+2028 between an ignored `;` and the title of a subgraph] [test: U+2028 between
+a subgraph title and its bracket after an ignored `;`] [test: U+2028 within the
+text of a subgraph title after an ignored `;`]
 
 mermaid.js reads both forms the same, so nothing forces the form. The `[` of the
 label of a node touches its id, as in `A[t]`.

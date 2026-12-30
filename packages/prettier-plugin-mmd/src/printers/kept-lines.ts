@@ -2130,30 +2130,35 @@ export function isDroppedSemicolon(
 
 /**
  * Whether the `;` at `offset` stands before the title or the data block of the
- * heading of a flow, a connector, or a subgraph, is the only `;` of its line,
- * and has no directive or comment before it there: mermaid.js reads the heading
- * without one that the line rule ignores, and no other `;` can take its place
- * (docs/agentflow.md, Names and headings).
+ * heading of a flow, a connector, or a subgraph, has no directive or comment
+ * before it on its line, and can be taken out without another `;` being
+ * ignored in its place: mermaid.js reads the heading without one that the line
+ * rule ignores (docs/agentflow.md, Names and headings).
  */
 export function isBeforeHeadingSuffix(source: Source, offset: number): boolean {
+  // The statement itself, not one of its body.
+  const type = findHoldingStatement(source, offset)?.type
   let next = offset + 1
-  while (isSpaceOrTab(source.text[next])) next++
-  if (source.text[next] !== "[" && !source.text.startsWith("@{", next))
-    return false
-  // The searches stop at the neighbouring `;`, so that a long line with many
-  // of them is read once.
-  const start = lineStartOf(source, offset)
-  const following = source.text.indexOf(";", offset + 1)
+  while (
+    isInlineWhitespace(source.text[next]) ||
+    isLineSeparator(source.text[next])
+  )
+    next++
   return (
-    source.text.lastIndexOf(";", offset - 1) < start &&
-    (following === -1 || following >= lineEndOf(source, offset)) &&
-    findTriviaBetween(source, start, offset).length === 0 &&
-    nodesAt(source, offset).some(
-      ({ type }) =>
-        type === "AgentflowFlowStatement" ||
-        type === "AgentflowConnectorStatement" ||
-        type === "FlowchartSubgraphStatement",
-    )
+    (source.text[next] === "[" || source.text.startsWith("@{", next)) &&
+    (type === "FlowchartSubgraphStatement" ||
+      type === "AgentflowFlowStatement" ||
+      type === "AgentflowConnectorStatement") &&
+    findTriviaBetween(source, lineStartOf(source, offset), offset).length ===
+      0 &&
+    // A line where a U+2028 or U+2029 follows this `;` is printed as written.
+    // Before the title, the separator keeps the gap that holds the `;` as it is;
+    // in or after the title, the `;` stays, or the title would be formatted
+    // only the second time.
+    !includesLineSeparator(
+      source.text.slice(next, lineEndOf(source, offset)),
+    ) &&
+    !changesIgnoredSemicolonsWithout(source, offset)
   )
 }
 

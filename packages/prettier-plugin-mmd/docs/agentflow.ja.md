@@ -762,8 +762,7 @@ mermaid.js の文書ではデータブロックの `@{` を、
 [test: agentflow: U+2029 between a connector name and its data block]
 
 見出しのタイトルかデータブロックのすぐ前にある、行の規則が無視する `;` は、
-その行のただ 1 つの `;` であれば落とします。
-どちらも無い見出しの末尾のものと同じ扱いです。
+どちらも無い見出しの末尾のものと同じく落とします。
 mermaid.js は行を読む前にこの `;` を取り除くので、
 `connector style:#x ; [T]` は `connector style:#x["T"]` と印字します。
 `[T]` の前の空白と `;` は、名前とタイトルが切れているように見せますが、
@@ -775,22 +774,28 @@ mermaid.js は行を読む前にこの `;` を取り除くので、
 [fixture: names-and-headings/flow-title-after-ignored-semicolon]
 [fixture: names-and-headings/data-block-after-ignored-semicolon]
 [fixture: names-and-headings/title-after-ignored-semicolon-before-comment]
+[fixture: names-and-headings/title-after-ignored-semicolon-after-separator]
+[test: agentflow: a form feed between an ignored `;` and the title of a connector]
+[test: agentflow: U+00A0 between an ignored `;` and the data block of a connector]
 
-行に別の `;` があるときは、名前に付けて残します。
-`;` を取り除くと、
-行の規則が無視する `;`
-が変わることがあるためです（[Kept lines](#kept-lines)を参照）。
+それを取り除くと行の規則が行の別の `;` を無視するところでは、名前に付けて残し、
 タイトルの前の空白は、その `;` を挟んでいても除きます。
-`A-->B;connector style:#x ; [T]` は `A --> B;connector style:#x;[T]`
-と印字します。
-同じ行で `;` より前か、`;` とタイトルの間に、
-ディレクティブがあるときも残します。
+`A["style:#x"];connector c ; [T]` は、
+規則が `connector` の前の `;` を無視するようになるので、
+`A["style:#x"];connector c;[T]` と印字します。
+同じ行で `;` より前か、`;` とタイトルの間にディレクティブがあるときと、
+同じ行で `;` より後に U+2028 か U+2029 があるときも残します。
+`flow` の本体の文にある `;` は、その見出しのものではありません。
 
 [fixture: names-and-headings/title-after-ignored-semicolon-after-separator-kept]
 [fixture:
 names-and-headings/title-after-ignored-semicolon-before-directive-kept]
 [fixture:
 names-and-headings/title-after-ignored-semicolon-after-directive-kept]
+[fixture: names-and-headings/title-after-ignored-semicolon-in-a-flow-body]
+[test: agentflow: U+2028 between an ignored `;` and the title of a connector]
+[test: agentflow: U+2028 before the title of a flow after an ignored `;`]
+[test: agentflow: U+2028 within the title of a flow after an ignored `;`]
 
 タイトルもデータブロックもない通常の 1 つの部分からなる名前では、
 末尾の空白も同じように落とします。
