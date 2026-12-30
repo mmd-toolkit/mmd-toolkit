@@ -4787,6 +4787,13 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [fixture: multiline-statements-and-values/callback-name-line-break-kept]
 [fixture: multiline-statements-and-values/click-line-rule-after-id-kept]
 
+[flowchart](./flowchart.ja.md#複数行の文) と同じく、
+整形がリンクの横に足す空白で行の規則が一致しなくなる所では、改行をつなぎます。
+`A["style:"]-->`、改行、
+`|text|B["#x;"]` は `A["style:"] -- text --> B["#x;"]` と印字します。
+
+[fixture: multiline-statements-and-values/link-space-pipe-label-joined]
+
 [複数行の値](./flowchart.ja.md#複数行の値)を再利用します。
 [アクセシビリティ](#accessibility) の説明本文の字下げを除き、
 値の後続行の桁位置は文字だからです。

@@ -5055,6 +5055,25 @@ multi-line-statements/direction-line-after-direction-joined] [fixture:
 multi-line-statements/direction-line-ending-statement-kept] [fixture:
 multi-line-statements/closing-marks-after-comment-lines]
 
+The line rule reads the joined line as it is printed: without the spaces and
+tabs at the ends of the joined lines, and with the spaces that the formatter
+adds before a link and before the node after it. So a break is joined where one
+of those spaces keeps the rule from matching: `A["style:"]-->`, a line break,
+and `|text|B["#x;"]` is joined, since the space before `-->` stands between the
+`:` and the `#`. An edge id that starts as an arrow does takes no space before
+it: in `A[style:]--a@-->`, a line break, and `|"#x;"|B`, where the value with
+the `;` stands before any added space, the break stays.
+
+[fixture: multi-line-statements/link-space-pipe-label-joined] [fixture:
+multi-line-statements/link-space-before-next-node-joined] [fixture:
+multi-line-statements/link-space-edge-id-joined] [fixture:
+multi-line-statements/link-space-swimlane-joined] [fixture:
+multi-line-statements/link-space-arrow-like-edge-id-kept] [fixture:
+multi-line-statements/link-space-indented-line-kept] [fixture:
+multi-line-statements/link-space-tab-indented-line-kept] [fixture:
+multi-line-statements/link-space-trailing-space-kept] [fixture:
+multi-line-statements/link-space-trailing-tab-kept]
+
 In a `click` statement, a line that stays after its ids, as after a comment
 line, starts at the first column, since mermaid.js rejects whitespace there:
 `click A`, a comment line, and `cb` is accepted, and the same with `cb` indented

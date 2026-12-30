@@ -36,6 +36,7 @@ import {
   lineEndOf,
   lineStartOf,
   findLineFeedAfterDirective,
+  isInsideStyleRuleStretch,
 } from "./kept-lines.ts"
 import {
   findCallParentheses,
@@ -155,7 +156,7 @@ export function addLinkRules(
   rules: Map<number, GapRule>,
   closers: Set<number>,
 ): void {
-  rules.set(link.range[0], "space")
+  rules.set(link.range[0], linkStartRule(link))
   rules.set(
     link.target.range[0],
     keepsLabelBetweenBars(source, link)
@@ -170,8 +171,6 @@ export function addLinkRules(
     expectValue(at, "@")
     rules.set(at.range[0], "none")
     rules.set((link.opening ?? link.arrow).range[0], "none")
-    if (startsLikeArrow(link.id.name, link.type))
-      rules.set(link.range[0], "none")
   }
   if (link.opening !== null) {
     const label = link.label as NonNullable<GraphLink["label"]>
@@ -208,6 +207,50 @@ export function addLinkRules(
   const edge = labelEdgeRule(source, link.label)
   rules.set(link.label.range[0], labelStartRule(source, link.label, edge))
   rules.set(closing.range[0], edge)
+}
+
+/** The rule of the gap before a link. */
+function linkStartRule(link: GraphLink): "space" | "none" {
+  return link.id !== null && startsLikeArrow(link.id.name, link.type)
+    ? "none"
+    : "space"
+}
+
+const spacesAtLinkEndsBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The offsets before which the layouts of a flowchart or an agentflow diagram
+ * print a space at an end of a link where the source holds none: before the
+ * link, and before the node after it. The line rule reads the printed line, so
+ * the decision about joining the lines of a statement reads it with these
+ * spaces (docs/flowchart.md, Semicolons). They do not depend on the form that
+ * the label of the link takes. Inside a stretch of the line rule, the written
+ * gap is kept.
+ */
+export function findSpacesAddedAtLinkEnds(source: Source): ReadonlySet<number> {
+  let spaced = spacesAtLinkEndsBySource.get(source)
+  if (spaced !== undefined) return spaced
+  const rules = new Map<number, GapRule>()
+  walk(source.root.body, (node) => {
+    if (node.type !== "FlowchartLink" && node.type !== "AgentflowLink") return
+    rules.set(node.range[0], linkStartRule(node))
+    rules.set(node.target.range[0], gapAfterMark(source, node.arrow))
+  })
+  addEdgeIdAfterDataBlockRules(source, source.root.body, rules)
+  spaced = new Set(
+    [...rules]
+      .filter(
+        ([offset, rule]) =>
+          rule === "space" &&
+          // Not after whitespace, a directive, or an ignored `;`.
+          findStructuralTokenEndingBefore(source, offset)?.range[1] ===
+            offset &&
+          !isInsideStyleRuleStretch(source, offset, offset),
+      )
+      .map(([offset]) => offset),
+  )
+  spacesAtLinkEndsBySource.set(source, spaced)
+  return spaced
 }
 
 /**

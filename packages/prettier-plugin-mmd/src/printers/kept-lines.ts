@@ -57,7 +57,11 @@ import {
   isFlowchartStyleStatement,
   isStyleStatement,
 } from "./graph-kept-lines.ts"
-import { agentflowStyleListUse, flowchartStyleListUse } from "./graph-layout.ts"
+import {
+  agentflowStyleListUse,
+  findSpacesAddedAtLinkEnds,
+  flowchartStyleListUse,
+} from "./graph-layout.ts"
 import {
   includesLineSeparator,
   isDroppedBeforeComment,
@@ -5015,14 +5019,7 @@ export function joiningChangesIgnoredSemicolon(
     appendItems(segments, line.segments)
   }
   const alone = ignoredSemicolonsIn(segments)
-  // The printer prints the gap of a joined line break, with the spaces and
-  // tabs at the end of the one line and the start of the next, as the joint.
-  const printed = segments.map((segment, index) =>
-    addSpaces(
-      trimSegment(segment, index > 0, index < segments.length - 1),
-      spaced,
-    ),
-  )
+  const printed = asPrintedWhenJoined(segments, spaced, false, false)
   return (["", " "] as const).some((joint) => {
     const together = ignoredSemicolonsIn([joinSegments(printed, joint)])
     return (
@@ -5099,7 +5096,17 @@ function findKeptBreaksWithoutTildeWords(
 ): Set<number> {
   if (!spansLines(source, start, end)) return new Set()
   const kept = findBreaksBesideTrivia(source, start, end, dropsEmptyLinesBefore)
-  const lines = readStatementLines(source, start, end)
+  const spaced = findSpacesAddedAtLinkEnds(source)
+  const read = readStatementLines(source, start, end)
+  const lines = read.map((line, index) => ({
+    ...line,
+    segments: asPrintedWhenJoined(
+      line.segments,
+      spaced,
+      index > 0,
+      index < read.length - 1,
+    ),
+  }))
   // The line rule reads the printed line: with a space after every `:`, it
   // ignores no `;` of the joined line, so lines that hold none it ignores now
   // can be joined. So can lines that do not hold what the rule needs, in that
@@ -5630,6 +5637,33 @@ function cutSegments(
     })
   }
   return cut
+}
+
+/**
+ * The segments of lines to be joined, as the line rule reads them once
+ * printed. The printer prints the gap of a joined line break, with the spaces
+ * and tabs at the end of the one line and the start of the next, as the joint,
+ * so those are left out: between the segments, before the first where a line
+ * is joined before it (`joinedBefore`), and after the last likewise
+ * (`joinedAfter`). `spaced` holds the offsets before which the printer prints
+ * a space that the source does not hold.
+ */
+function asPrintedWhenJoined(
+  segments: readonly ReadableSegment[],
+  spaced: ReadonlySet<number>,
+  joinedBefore: boolean,
+  joinedAfter: boolean,
+): ReadableSegment[] {
+  return segments.map((segment, index) =>
+    addSpaces(
+      trimSegment(
+        segment,
+        joinedBefore || index > 0,
+        joinedAfter || index < segments.length - 1,
+      ),
+      spaced,
+    ),
+  )
 }
 
 /** The segment without its spaces and tabs at the start and at the end. */

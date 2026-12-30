@@ -5164,6 +5164,26 @@ multi-line-statements/direction-line-split-title-kept]
 [fixture: multi-line-statements/direction-line-ending-statement-kept]
 [fixture: multi-line-statements/closing-marks-after-comment-lines]
 
+行の規則は、つないだ行を、印字する形で読みます。
+つなぐ行の端の空白とタブを除き、
+整形がリンクの前とその後のノードの前に足す空白を入れた形です。
+そのため、その空白の 1 つで規則が一致しなくなる所では、改行をつなぎます。
+`A["style:"]-->`、改行、`|text|B["#x;"]` はつなぎます。
+`-->` の前の空白が `:` と `#` の間に立つからです。
+矢印と同じ形で始まるエッジ id の前には、空白を足しません。
+`A[style:]--a@-->`、改行、`|"#x;"|B` では、
+足す空白より前に `;` を持つ値があるので、改行は残ります。
+
+[fixture: multi-line-statements/link-space-pipe-label-joined]
+[fixture: multi-line-statements/link-space-before-next-node-joined]
+[fixture: multi-line-statements/link-space-edge-id-joined]
+[fixture: multi-line-statements/link-space-swimlane-joined]
+[fixture: multi-line-statements/link-space-arrow-like-edge-id-kept]
+[fixture: multi-line-statements/link-space-indented-line-kept]
+[fixture: multi-line-statements/link-space-tab-indented-line-kept]
+[fixture: multi-line-statements/link-space-trailing-space-kept]
+[fixture: multi-line-statements/link-space-trailing-tab-kept]
+
 `click` の文で、id より後に残る行は、コメント行の後の行のように、
 1 列目から始めます。
 そこに空白を置くと mermaid.js が拒否するからです。
