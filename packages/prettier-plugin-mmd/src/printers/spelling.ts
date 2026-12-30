@@ -309,8 +309,12 @@ function numberFormOf(
     return key === "minimum" && count === "0" && next === "*" ? "" : count
   }
   if (numberFields[node.type]?.includes(key) !== true) return undefined
-  if (node.type === "TreemapLeaf" && !isUnsigned(text)) return undefined
-  return shortestNumber(text)
+  if (node.type !== "TreemapLeaf") return shortestNumber(text)
+  // mermaid.js takes every `,` out of the value of a treemap leaf before it
+  // reads it (docs/treemap.md, Numbers).
+  if (!isUnsigned(text)) return undefined
+  const read = text.split(",").join("")
+  return shortestNumber(read) ?? (read === text ? undefined : read)
 }
 
 /** The characters in a string that another reading of it could use. */

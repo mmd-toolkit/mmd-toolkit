@@ -15681,15 +15681,15 @@ This holds for the numbers that mermaid.js reads as numbers, in these places
 only: the value of a section of a pie chart; the values of a `bar` and a `line`
 and the two ends of a range (`a --> b`) of an xychart, not the categories; the
 value of a treemap leaf, in the forms digits, digits with a `.` with or without
-a fraction, and a fraction alone (a leaf with a sign or with a `,` or a `_` in
-it stays as written); the `max`, `min`, `ticks`, and curve values of a radar
-chart; the value of a link of a sankey diagram, not a value in quotes or
-followed by text; the score of a task of a user journey; the size after the `:`
-of a Venn set, not the numbers of a `text` or of a style; and the two
-coordinates of a point of a quadrant chart and the number of its `radius` style,
-where only the zeros at the start are left out; and the counts of a railroad
-ABNF repeat, where only the zeros at the start are left out, and a lower bound
-of zero with them where the `*` follows it (see
+a fraction, and a fraction alone, once its `,` are left out (a leaf with a sign
+stays as written, and one with a `_` loses its `,` only); the `max`, `min`,
+`ticks`, and curve values of a radar chart; the value of a link of a sankey
+diagram, not a value in quotes or followed by text; the score of a task of a
+user journey; the size after the `:` of a Venn set, not the numbers of a `text`
+or of a style; and the two coordinates of a point of a quadrant chart and the
+number of its `radius` style, where only the zeros at the start are left out;
+and the counts of a railroad ABNF repeat, where only the zeros at the start are
+left out, and a lower bound of zero with them where the `*` follows it (see
 [Repeats](./railroad.md#repeats)). The Db holds a coordinate as text, so a
 change of its spelling changes the Db and not the drawing. Of the 309 numbers in
 these places in the examples, 306 are in this form and 3 (all in xychart:
@@ -26081,7 +26081,9 @@ statement over several lines remain unchanged.
 treemap/style-gaps/css-directive-tabs] [fixture:
 treemap/style-gaps/css-comment-semicolon-kept]
 
-Protected semicolon row boundaries keep the body as written.
+A line with a `;` that stays keeps the body as written only where it has a row
+and another statement and cannot give each row a line of its own (see
+[Statements one per line](./treemap.md#statements-one-per-line)).
 
 A `title`, `accTitle`, or `accDescr` statement, a line or a block, that was not
 written indented is printed at the start of its line. Of the versions that count
@@ -26128,8 +26130,8 @@ treemap/carried-indentation/whitespace-line] [fixture:
 treemap/comments/carried-space] [fixture: treemap/directives/leading] [fixture:
 treemap/semicolons/body-kept]
 
-Keep numeric source spelling, including commas, underscores, dots and precision,
-except that a plain decimal is printed in the shortest form (see
+Keep numeric source spelling, including underscores, dots and precision, except
+that a plain decimal is printed in the shortest form (see
 [Spellings that are drawn the same](#spellings-that-are-drawn-the-same));
 reprinting the numeric value can change its reading or produce rejected syntax.
 Names keep empty names, backslashes, entities, HTML and physical continuation

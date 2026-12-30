@@ -70,9 +70,16 @@ mermaid.js は、それより深く字下げした行をセクションの子と
 そのため、後の行が木の通りに読まれなくなる場合は、
 セクションを自分の行へ移します。
 移した行は自分の深さに字下げし、前に書かれた空白は印字しません。
-したがって `treemap-beta "A;"`、改行、`"B": 1` は、`treemap` の次に、
+その行が行（section か leaf）だけを持ち、
+それぞれを自分の行に置いても mermaid.js が同じ `;` を無視するなら、
+1 行のままにしません（[Statements
+one per line](#statements-one-per-line) を参照）。
+`treemap-beta "A;"`、改行、`"B": 1` は、`treemap` の次に、
 `"A;"` と `"B": 1` を 1 段下げて印字します。
-移すセクションの前のディレクティブは行の先頭に来ます。
+行を行（section と leaf）ごとに分けるときは、
+`treemap` の後のディレクティブは `treemap%%{a}%%`
+のようにヘッダーの行に残ります。
+残る行からセクションを移すときは、その前のディレクティブは行の先頭に来ます。
 その後ろの空白は、
 字下げより広くなる分を詰めます（[Directives](#directives) を参照）。
 
@@ -85,17 +92,18 @@ mermaid.js は、それより深く字下げした行をセクションの子と
 [fixture: treemap/header/two-line-section-moved-with-tab-indentation]
 [fixture: treemap/header/directive-before-a-moved-section]
 [fixture: treemap/header/directive-before-a-moved-verbatim-section]
-[fixture: treemap/header/section-kept-with-its-children]
-[fixture: treemap/header/section-kept-with-a-one-column-step]
+[fixture: treemap/header/section-moved-with-its-children]
+[fixture: treemap/header/section-moved-with-a-one-column-step]
 [fixture: treemap/header/section-kept-with-written-spaces]
-[fixture: treemap/header/two-line-section-kept-with-written-spaces]
+[fixture: treemap/header/two-line-section-moved-with-written-spaces]
 [fixture: treemap/header/section-kept-before-a-kept-description]
-[fixture: treemap/header/section-kept-before-a-kept-description-after-its-class]
-[fixture: treemap/header/two-line-section-kept-before-a-kept-description]
-[fixture: treemap/header/two-line-section-kept-before-a-later-kept-description]
+[fixture: treemap/header/section-moved-before-a-kept-description-after-its-class]
+[fixture: treemap/header/two-line-section-moved-before-a-kept-description]
+[fixture: treemap/header/two-line-section-moved-before-a-later-kept-description]
 [fixture: treemap/header/directive-before-a-kept-verbatim-section]
-[fixture: treemap/header/section-kept-before-a-touching-class]
-[fixture: treemap/header/leaf-kept]
+[fixture: treemap/header/section-moved-before-a-touching-class]
+[fixture: treemap/header/leaf-moved]
+[fixture: treemap/header/section-kept-where-a-split-drops-another-semicolon]
 
 ### Indentation
 
@@ -258,11 +266,23 @@ ER 図では属性ブロックの `}` の後の文も次の行に置きます。
 タイトルやクラスのスタイルが既に所有する文字は、1 つの値であり、
 別文にはしません。
 
-残る `;` がある行に、section か leaf と、ほかの文が並ぶときは、
-本体は書かれたまま残ります。
+残る `;` があり、行（section か leaf）だけを持つ行は、
+各行を自分の行に置いた形でも mermaid.js が書かれた行と同じ `;` を無視するなら、
+1 行に 1 つずつ置きます。
 `"a;": 1 "b": 2` がそうです。
+mermaid.js は、
+`style` と `:#` を持つ行の最後の `;` を無視します（仕様の
+[style と classDef の行](../../spec/docs/common.ja.md#style-行と-classdef-行)）。
+そのため `"style:#x;": 1 "b;": 2` は 1 行のままです。
+2 行にすると、`"style:#x;"` の `;` が無視されます。
+このように分けられない、残る `;` がある行に、section か leaf と、
+ほかの文が並ぶときは、本体は書かれたまま残ります。
 すでにコロンの形に変えた説明ブロックは別です（詳しくは、
 [セミコロン](#semicolons)を参照）。
+
+[fixture: treemap/semicolons/rows-split]
+[fixture: treemap/semicolons/rows-kept-where-a-split-drops-another]
+[fixture: treemap/semicolons/rows-split-before-a-comment-semicolon]
 
 [fixture: semicolons/body-kept]
 
@@ -310,7 +330,8 @@ Prettier は `f(a,b)` を `f(a, b);` と印字します。
 [コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方) と
 [コロンの前の空白を決める例](./compatibility.ja.md#コロンの前の空白を決める例)
 を参照してください。
-`NumericLiteral` の中のコンマは末尾も含めて数の一部として保ちます。
+値の中のコンマは、末尾のものも含めて数の一部で、
+印字しません（[Numbers](#numbers) を参照）。
 コンマやコロンの横のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置くので、
 コロンと後ろのディレクティブは空白で分かれ、`:%%` とつながりません。
@@ -337,7 +358,7 @@ Prettier は `f(a,b)` を `f(a, b);` と印字します。
 
 ```mmd
 treemap
-  "Colon": 1,234.5
+  "Colon": 1234.5
 ```
 
 ### Selectors
@@ -387,10 +408,12 @@ treemap
 先頭の `.` の前には `0` を置きます。
 `007` は `7`、`1.50` は `1.5`、`3.` は `3`、`.5` は `0.5` になります。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
+mermaid.js は leaf の値から `,` をすべて除いてから読むので、
+値は `,` なしで印字します。
+`1,234.50` は `1234.5`、`12,` は `12` になります。
+区切りのない数の桁は、[規則 3](./printed-form.ja.md#3-綴り)が与える形です。
 それ以外の原文の範囲はすべて書かれたままにします。
-符号は残します。
-区切りは残します。
-アンダースコア、2 つ目の点、15 桁を超えるものは残します。
+符号は残し、アンダースコア、2 つ目の点、15 桁を超えるものも残します。
 `9007199254740993` のような大きい数は、先頭の 0 も区切りもなく、
 数の桁について
 [規則 3](./printed-form.ja.md#3-綴り)が与える形にすでになっているので、
@@ -421,7 +444,8 @@ mermaid.js は、数を 2 つ目の点かアンダースコアの手前までし
 [fixture: treemap/numbers/shortest-form]
 [fixture: treemap/numbers/leading-zeros]
 [fixture: treemap/numbers/trailing-dot-left-out]
-[fixture: treemap/numbers/comma]
+[fixture: treemap/numbers/comma] [fixture: treemap/numbers/commas-and-zeros]
+[fixture: treemap/numbers/commas-in-a-long-value]
 
 [fixture: treemap/numbers/underscore]
 
@@ -2075,10 +2099,14 @@ treemap
 leaf の区切りと数の継続行は文にそろえます。
 ただし図種固有のコメントの前の隙間が既に字下げの連なりを持つなら、
 二つ目の連なりは足しません。
-これらの部品の隙間内の独立した注釈の印は、
+これらの部品の隙間内のコメント行は、[Comments](#comments) のとおり、
+文の桁に置きます。
+そこで行を占めるディレクティブ、`%%` だけの行、
+ディレクティブではない `%%{` の行は、
 [スタイルの隙間](#style-gaps) の class style 区切りを除き、第 1 列に置きます。
-ここのディレクティブを第 1 列に置くのは、
-mermaid.js がディレクティブだけを取り除き、その前の空白やタブは残すからです。
+字下げした `%%` だけの行は、対象にするどの版でも拒否されます。
+ディレクティブを第 1 列に置くのは、mermaid.js がディレクティブだけを取り除き、
+その前の空白やタブは残すからです。
 文と部品を字下げして印字する形では、ディレクティブも字下げすると、
 部品の間に空白だけの行が残り、対象にするどの版でも拒否されます。
 詳しくは
@@ -2099,6 +2127,10 @@ mermaid.js がディレクティブだけを取り除き、その前の空白や
 [fixture: treemap/component-newlines/number-comment]
 
 [fixture: treemap/component-newlines/leaf-inline-space]
+
+[fixture: treemap/comments/between-components]
+[fixture: treemap/comments/between-components-after-a-directive]
+[fixture: treemap/comments/between-components-percent-lines]
 
 [corpus fixture: treemap/comment-leaf-separator-indent]
 
@@ -2141,6 +2173,15 @@ Prettier は `if (a) { … }` の中の `// before child` と `b();`
 ブロックの中の行の形に従います。
 Prettier は `if (a) { … }` の中のコメントと文を、
 空行を挟んでも同じ段に下げます。
+
+行でディレクティブだけに続く `%%` は、
+見出しにも section や leaf にも接しないので、
+`%%{x}%% %% c` のように前に空白 1 つを置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+行で何かの後に来るコメントの前に空白 1 つを与え、mermaid.js はディレクティブ、
+空白、コメントをまとめて取り除きます。
+
+[fixture: treemap/comments/after-a-directive-on-its-line]
 
 [fixture: treemap/comments/aligned-forms]
 [fixture: treemap/comments/aligned-blank-lines]

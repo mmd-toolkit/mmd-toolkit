@@ -2083,6 +2083,28 @@ function followsKeptSpaceBeforeColon(source: Source, offset: number): boolean {
 }
 
 /**
+ * Whether directives, and the spaces and tabs beside them, are all that stands
+ * before `offset` on its line.
+ */
+export function followsOnlyDirectivesOnItsLine(
+  source: Source,
+  offset: number,
+): boolean {
+  let position = offset
+  let holdsDirective = false
+  for (;;) {
+    while (isSpaceOrTab(source.text[position - 1])) position--
+    const directive = findDirectiveEndingAt(source, position)
+    if (directive === undefined) break
+    holdsDirective = true
+    position = directive.range[0]
+  }
+  return (
+    holdsDirective && (position === 0 || source.text[position - 1] === "\n")
+  )
+}
+
+/**
  * Whether a line starts between `end` and the comment at `offset`, or between
  * `end` and the directives that stand right before the comment. A line break in
  * a directive starts no such line.
@@ -2168,6 +2190,12 @@ function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
     // A line that starts after the statement is printed with no space in it,
     // and a U+0085 before the comment is kept as the title is written with it.
     if (source.text[offset - 1] === "\u0085") return true
+    // Such a `%%` of a treemap follows no header and no node on its line.
+    if (
+      body.type === "TreemapDiagram" &&
+      followsOnlyDirectivesOnItsLine(source, offset)
+    )
+      return false
     return !(
       statement !== undefined &&
       !startsALineWithDirectives(

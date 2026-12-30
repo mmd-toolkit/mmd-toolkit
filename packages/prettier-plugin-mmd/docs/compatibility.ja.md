@@ -15785,9 +15785,9 @@ mermaid.js は、その文字列を `"` の間でも `'` の間でも同じに�
 XY チャートの `bar` と `line`
 の値と範囲（`a --> b`）の両端（分類は含みません）、treemap の葉の値のうち、
 数字だけの形、数字の後に `.` がある形（小数部はなくてもよい）、
-小数部だけの形（符号、`,`、`_` がある葉は書かれたままです）、
-radar チャートの `max`、`min`、`ticks` と曲線の値、
-sankey 図のリンクの値（引用符で囲まれた値や、
+小数部だけの形（`,` を除いた後の形です。符号がある葉は書かれたままで、
+`_` がある葉は `,` だけを除きます）、radar チャートの `max`、`min`、
+`ticks` と曲線の値、sankey 図のリンクの値（引用符で囲まれた値や、
 後ろにテキストがある値は含みません）、ユーザージャーニーのタスクの score、
 Venn の集合の `:` の後の大きさ（`text` や style の数は含みません）、
 quadrant 図の点の 2 つの座標と `radius` のスタイルの数です。
@@ -26162,7 +26162,10 @@ class のスタイル区切りの独立した注釈類とスタイルの継続�
 [fixture: treemap/style-gaps/css-directive-tabs]
 [fixture: treemap/style-gaps/css-comment-semicolon-kept]
 
-セミコロンが保護する行の境界は、本文の原文を保ちます。
+残る `;` がある行が本体を書かれたままにするのは、
+section か leaf とほかの文が並び、
+各行を自分の行に置けないときだけです（詳しくは、
+[Statements one per line](./treemap.md#statements-one-per-line)を参照）。
 
 字下げして書かれていない `title`、`accTitle`、
 `accDescr` の文（1 行のものもブロックも）は、行頭に置いて印字します。
@@ -26210,7 +26213,7 @@ treemap で対象にする版で同じに描かれました（詳しくは
 [fixture: treemap/comments/carried-space] [fixture: treemap/directives/leading]
 [fixture: treemap/semicolons/body-kept]
 
-数はコンマ、アンダースコア、ドット、精度を含む原文の綴りを保ちます。
+数はアンダースコア、ドット、精度を含む原文の綴りを保ちます。
 ただし、単純な十進表記は最短の形で印字します。
 [同じに描かれる綴り](#同じに描かれる綴り)を参照してください。
 数値から印字し直すと、読みが変わったり拒否される構文になったりします。

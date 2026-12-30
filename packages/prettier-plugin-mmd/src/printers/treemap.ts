@@ -6,14 +6,21 @@ import { openingLine, printBlock, printDiagramBlock } from "./blocks.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  findSemicolonsIgnoredAfterEdits,
+  lineEndOf,
   lineStartOf,
   withJoinedLines,
 } from "./kept-lines.ts"
+import { followsOnlyDirectivesOnItsLine } from "./gap.ts"
 import { expectToken, layoutKeywordHeader } from "./layout.ts"
 import { placeLeadingDirectives } from "./indentation-lines.ts"
 import { printAsWritten, significantIndentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { findTokenStartingAt, holdsRemoved } from "./source.ts"
+import {
+  findTokenStartingAt,
+  findTriviaBetween,
+  holdsRemoved,
+} from "./source.ts"
 import {
   findTreemapPrintedEnd,
   hasTrailingIndentation,
@@ -22,10 +29,55 @@ import {
   treemapPrintedDepth,
   treemapRelocatedWhitespaceStart,
   treemapStatementRange,
+  type TreemapLine,
   movesOffHeaderLine,
   withLeadingDirectives,
   findFittedDirectiveGaps,
 } from "./treemap-layout.ts"
+
+/**
+ * The lines with a `;` of their own that stay as written: all but those that
+ * hold only rows and can give each row its own line with mermaid.js ignoring
+ * the same `;` (docs/treemap.md, Statements one per line).
+ */
+function findLinesThatCannotSplit(
+  source: Source,
+  lines: readonly TreemapLine[],
+): ReadonlySet<number> {
+  const starts = lines.map((line) => line.range[0])
+  return new Set(
+    [...findLinesWithOwnSemicolons(source)].filter((line) => {
+      const end = lineEndOf(source, line)
+      const onLine = lines
+        .flatMap((item) => item.statements)
+        .filter((item) => {
+          const [from, to] = treemapStatementRange(item)
+          return from < end && to > line
+        })
+      const holdsOnlyRows =
+        onLine.length > 0 &&
+        onLine.every(
+          (item) =>
+            item.type === "TreemapSection" || item.type === "TreemapLeaf",
+        )
+      if (!holdsOnlyRows) return true
+      // Both readings count the `;` of a comment too.
+      const written = new Set(
+        findSemicolonsIgnoredAfterEdits(source, line, [], []),
+      )
+      const split = findSemicolonsIgnoredAfterEdits(
+        source,
+        line,
+        [],
+        starts.filter((start) => line < start && start < end),
+      )
+      return (
+        split.length !== written.size ||
+        split.some((offset) => !written.has(offset))
+      )
+    }),
+  )
+}
 
 /** Prints the nested section forest and named gaps in source order. */
 export function printTreemap(
@@ -45,7 +97,7 @@ export function printTreemap(
   )
   let lines = treemapLines(source, diagram, keyword.range[1])
   const kept = {
-    joined: findLinesWithOwnSemicolons(source),
+    joined: findLinesThatCannotSplit(source, lines),
     verbatim: findLinesEndedBySemicolon(source),
     ownIndentation: new Set(
       lines.map((line) => lineStartOf(source, line.range[0])),
@@ -140,17 +192,26 @@ export function printTreemap(
       ]
     }),
   )
-  const relocatedWhitespace: Range[] = lines.map((line, index) => [
-    index === 0
-      ? keyword.range[1]
-      : treemapRelocatedWhitespaceStart(
-          source,
-          lines[index - 1].statements.at(-1)!,
-          lines[index - 1].range[1],
-          keptWithJoinedLines,
-        ),
-    line.range[0],
-  ])
+  const relocatedWhitespace: Range[] = lines.map((line, index) => {
+    const start =
+      index === 0
+        ? keyword.range[1]
+        : treemapRelocatedWhitespaceStart(
+            source,
+            lines[index - 1].statements.at(-1)!,
+            lines[index - 1].range[1],
+            keptWithJoinedLines,
+          )
+    // mermaid.js removes the directives and the comment of such a line with
+    // what stands between them, so no indentation is carried from before the
+    // comment (docs/treemap.md, Carried indentation).
+    const comment = findTriviaBetween(source, start, line.range[0]).findLast(
+      (item) =>
+        item.type === "Comment" &&
+        followsOnlyDirectivesOnItsLine(source, item.range[0]),
+    )
+    return [comment?.range[1] ?? start, line.range[0]]
+  })
   const block = printBlock(
     lines.map((line) => {
       const depth = treemapPrintedDepth(source, line)
@@ -181,7 +242,17 @@ export function printTreemap(
               {
                 statement: column,
                 continuation: descriptionIndentation,
-                trivia: descriptionIndentation,
+                // A comment line between the components of a row stands
+                // where the row does.
+                trivia:
+                  statement.type === "TreemapSection" ||
+                  statement.type === "TreemapLeaf"
+                    ? column
+                    : descriptionIndentation,
+                // mermaid.js rejects an indented line of a directive, of a `%%`
+                // alone, or of a `%%{` that is no directive there
+                // (docs/treemap.md, Component newlines).
+                otherTriviaLines: descriptionIndentation,
               },
             ).doc,
           ]

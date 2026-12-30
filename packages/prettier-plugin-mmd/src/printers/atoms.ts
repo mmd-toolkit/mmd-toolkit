@@ -268,6 +268,8 @@ function stretchLimit(
 export interface StatementIndentation {
   /** Explicit trivia columns when indentation itself is grammar. */
   readonly trivia?: string
+  /** The column of a line that starts with no comment line, if not `trivia`. */
+  readonly otherTriviaLines?: string
   /** The indentation of the statement's first line. */
   readonly statement: string
   /** The indentation of its later lines, one level deeper. */
@@ -665,7 +667,11 @@ export function printAtoms(
           // is, so the level inside the braces is part of it.
           const triviaIndentation = atom.atFirstColumn
             ? ""
-            : (alignedIndentation ?? indentation.trivia)
+            : (alignedIndentation ??
+              (line.startsWithCommentLine
+                ? undefined
+                : indentation.otherTriviaLines) ??
+              indentation.trivia)
           breakCurrentLine(
             line.blankBefore && limit !== 0,
             false,
