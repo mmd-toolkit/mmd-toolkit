@@ -520,8 +520,8 @@ export function splitBreaksOf(
 /**
  * Where the statements of the line that starts at `line` start lines of their
  * own as far as a `;` decides it: as `splitBreaksOf` says, at none of them where
- * a `;` keeps the line together (see `findLinesWithOwnSemicolons`) or the line
- * rule would ignore another `;`, and at each of them otherwise.
+ * a `;` keeps the line together (see `keepsLineTogether`) or the line rule
+ * would ignore another `;`, and at each of them otherwise.
  */
 export function statementBreaksOf(
   source: Source,
@@ -529,7 +529,7 @@ export function statementBreaksOf(
 ): readonly number[] {
   const breaks = splitBreaksOf(source, line)
   if (breaks !== undefined) return breaks
-  if (findLinesWithOwnSemicolons(source).has(line)) return []
+  if (keepsLineTogether(source, line)) return []
   const { starts } = statementsByLineOf(source)
   const found = starts.slice(
     findFirstIndex(starts, (start) => start >= line),
@@ -539,6 +539,17 @@ export function statementBreaksOf(
     0
     ? found
     : []
+}
+
+/**
+ * Whether a `;` keeps the line that starts at `line` together, so that every
+ * `;` on it stays, also one that the line rule ignores at its end.
+ */
+export function keepsLineTogether(source: Source, line: number): boolean {
+  return (
+    findWordSeparatorLines(source).has(line) ||
+    findLinesWithOwnSemicolons(source).has(line)
+  )
 }
 
 /**
@@ -748,6 +759,32 @@ function statementsByLineOf(source: Source): StatementsByLine {
     ]),
   }
   statementsByLineBySource.set(source, found)
+  return found
+}
+
+const wordSeparatorLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The lines of a flowchart or an agentflow diagram that a `;` after a word
+ * that reads the line break keeps together, with every `;` they hold, also one
+ * that the line rule ignores at their end.
+ */
+function findWordSeparatorLines(source: Source): ReadonlySet<number> {
+  let found = wordSeparatorLinesBySource.get(source)
+  if (found !== undefined) return found
+  const { body } = source.root
+  found = new Set(
+    body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram"
+      ? []
+      : findSeparatorsAfterWords(
+          source,
+          body.body,
+          body.type === "FlowchartDiagram"
+            ? flowchartWordsReadWithLineBreaks
+            : agentflowWordsReadWithLineBreaks,
+        ).map(({ range }) => lineStartOf(source, range[0])),
+  )
+  wordSeparatorLinesBySource.set(source, found)
   return found
 }
 
