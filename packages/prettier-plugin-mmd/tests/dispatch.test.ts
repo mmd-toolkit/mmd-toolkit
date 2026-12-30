@@ -1,11 +1,6 @@
 import { stripVTControlCharacters } from "node:util"
 import { beforeEach, describe, expect, it, vi } from "vitest"
-import {
-  formatMarkdown,
-  formatMarkdownWithoutPlugin,
-  formatMermaid,
-  stubRoot,
-} from "./helpers.ts"
+import { formatMermaid, stubRoot } from "./helpers.ts"
 import type { AstPath, Doc } from "prettier"
 import { builders } from "prettier/doc"
 import * as prettier from "prettier"
@@ -24,10 +19,7 @@ vi.mock("@mmd-toolkit/parser", async (importOriginal) => ({
   parse,
 }))
 
-/**
- * Makes `parse` the parser's own, for the `error` pseudo-diagram, whose
- * printer prints the text as written.
- */
+/** Makes `parse` the parser's own, for the `error` pseudo-diagram. */
 async function useRealParser(): Promise<void> {
   const actual = await vi.importActual<typeof ParserModule>(
     "@mmd-toolkit/parser",
@@ -231,84 +223,7 @@ describe("dispatch to diagram printers", () => {
     expect(result.cursorOffset).toBeGreaterThanOrEqual(0)
   })
 
-  describe("the error pseudo-diagram is printed as written", () => {
-    const inputs = [
-      "error\n  %% has  \n\n\n  %% comment\n",
-      "error\n\t%% has",
-      "\n\n---\ntitle:   T\n---\nerror\n  %% has\n",
-      "%%{init: {'theme': 'dark'}}%%\nerror\n  %% has\n",
-    ]
-    it.each(inputs)("standalone file %j", async (input) => {
-      await useRealParser()
-      expect(await formatMermaid(input)).toBe(input)
-    })
-
-    it("inside Markdown list items and block quotes", async () => {
-      await useRealParser()
-      const markdown = [
-        "- item",
-        "",
-        "  ```mermaid",
-        "  error",
-        "    %% has",
-        "",
-        "    %% comment",
-        "  ```",
-        "",
-        "> ```mermaid",
-        "> error",
-        ">     %% has",
-        "> ```",
-        "",
-      ].join("\n")
-      const formatted = await formatMarkdown(markdown)
-      expect(formatted).toBe(await formatMarkdownWithoutPlugin(markdown))
-      expect(formatted).toBe(markdown)
-    })
-
-    it("inside Markdown, is left to Prettier as code it does not format", async () => {
-      await useRealParser()
-      const markdown = [
-        "- item",
-        "",
-        "  ```mermaid",
-        "  error  ",
-        "",
-        "    %% has\t",
-        "  ```",
-        "",
-      ].join("\n")
-      const formatted = await formatMarkdown(markdown)
-      expect(formatted).toBe(await formatMarkdownWithoutPlugin(markdown))
-      expect(formatted).toBe(
-        "- item\n\n  ```mermaid\n  error\n\n    %% has\n  ```\n",
-      )
-    })
-
-    it("inside Markdown, keeps blank lines at the end of the block", async () => {
-      // Prettier strips trailing line breaks from every embedded document,
-      // so the plugin declines the block instead of printing it.
-      await useRealParser()
-      const markdown = "```mermaid\nerror\n  %% has\n\n\n```\n"
-      const formatted = await formatMarkdown(markdown)
-      expect(formatted).toBe(await formatMarkdownWithoutPlugin(markdown))
-      expect(formatted).toBe(markdown)
-    })
-  })
-
-  it("prints the whole text unchanged even if the root does not cover it", async () => {
-    // A root may span only from the first to the last token.
-    const input = "\n%% leading\nerror\n  %% has\n\n%% trailing\n"
-    const first = input.indexOf("error")
-    const last = input.indexOf("has") + 3
-    parse.mockImplementation((text: string) => ({
-      ...stubRoot(text, "ErrorDiagram"),
-      range: [first, last],
-    }))
-    expect(await formatMermaid(input)).toBe(input)
-  })
-
-  describe("line endings of a document printed unchanged follow endOfLine", () => {
+  describe("line endings of an error pseudo-diagram follow endOfLine", () => {
     // Prettier normalizes line endings to "\n" before parsing and converts
     // them to `endOfLine` after printing. mermaid.js also treats "\r\n" and
     // "\r" as "\n", so the diagram does not change.

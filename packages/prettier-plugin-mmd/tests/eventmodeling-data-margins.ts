@@ -2,7 +2,7 @@ import type { EventmodelingDiagram } from "@mmd-toolkit/ast"
 import { parse } from "@mmd-toolkit/parser"
 import type { DbSummary, JsonValue } from "@mmd-toolkit/tests"
 import { isDirectiveMove } from "./data-block-margins.ts"
-import { withLineFeeds } from "./db-reading.ts"
+import { embeddedRangesOf } from "./db-reading.ts"
 import { leadingSpaces, objectOf } from "./db-values.ts"
 
 /**
@@ -50,17 +50,28 @@ export function eventmodelingEmbeddedForFormattingComparison(
   after: readonly string[],
   input?: string,
 ): readonly string[] {
-  const read = input === undefined ? undefined : readDataStatements(input)
+  const unread = input === undefined ? undefined : unreadPiecesOf(input)
   return after.map((value, index) => {
     const previous = before[index]
     return previous !== undefined &&
       (isAllowedMarginChange(previous, value) ||
-        (read !== undefined &&
-          !read.some((statement) => statement.includes(previous)) &&
-          isUndrawnBodyChange(previous, value)))
+        (unread?.[index] === true &&
+          (isUndrawnBodyChange(previous, value) ||
+            isSpacedOpening(previous, value))))
       ? previous
       : value
   })
+}
+
+/**
+ * Whether the only change is the space that a directive takes where it ends the
+ * line of the `{`.
+ */
+function isSpacedOpening(before: string, after: string): boolean {
+  if (!before.startsWith("{") || !after.startsWith("{ %%{")) return false
+  let start = 1
+  while (before[start] === " " || before[start] === "\t") start++
+  return before.slice(start) === after.slice(2)
 }
 
 /**
@@ -108,20 +119,17 @@ function isUndrawnBodyChange(before: string, after: string): boolean {
 }
 
 /**
- * The `data` statements of `input` that a frame reads, as written: for each
- * name that a frame refers to, the first declaration of that name.
+ * Which pieces of embedded data of `input`, in source order, no frame reads:
+ * those outside the first declaration of each name that a frame refers to.
  */
-function readDataStatements(input: string): readonly string[] {
-  const body = parse(input).body as EventmodelingDiagram
-  const declarations = new Map<string, string>()
+function unreadPiecesOf(input: string): readonly boolean[] {
+  const root = parse(input)
+  const declarations = new Map<string, readonly [number, number]>()
   const names: string[] = []
-  for (const statement of body.body) {
+  for (const statement of (root.body as EventmodelingDiagram).body) {
     if (statement.type === "EventmodelingDataEntityStatement") {
       const { name } = statement.name
-      if (!declarations.has(name)) {
-        const text = input.slice(...statement.range)
-        declarations.set(name, withLineFeeds(text))
-      }
+      if (!declarations.has(name)) declarations.set(name, statement.range)
     } else if (
       (statement.type === "EventmodelingTimeFrameStatement" ||
         statement.type === "EventmodelingResetFrameStatement") &&
@@ -129,7 +137,13 @@ function readDataStatements(input: string): readonly string[] {
     )
       names.push(statement.dataReference.name.name)
   }
-  return names.flatMap((name) => declarations.get(name) ?? [])
+  const read = names.map((name) => declarations.get(name))
+  return embeddedRangesOf(root).map(
+    ([start]) =>
+      !read.some(
+        (range) => range !== undefined && range[0] <= start && start < range[1],
+      ),
+  )
 }
 
 /** The start that two margins share. */
@@ -147,6 +161,10 @@ function sharedStart(margin: string, other: string): string {
  */
 function isAllowedMarginChange(before: string, after: string): boolean {
   if (before === after) return true
+  // The closer takes the line feed that ends its line, which the renderer does
+  // not read: it reads the body no further than the `}`.
+  if (before.endsWith("}") && after.endsWith("}\n"))
+    return isAllowedMarginChange(before, after.slice(0, -1))
   if (before.startsWith("%%{")) return isDirectiveMove(before, after)
   // A directive that touches the closing `}` leaves a line break after it in the
   // value, which the one space before the directive takes away.

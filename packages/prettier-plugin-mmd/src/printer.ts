@@ -6,7 +6,6 @@ import type { FormattedDocument, MermaidAst } from "./parser.ts"
 import { breakGroups } from "./printers/directive-interior.ts"
 import { formatFrontmatterYaml } from "./printers/frontmatter-yaml.ts"
 import { isPathOfType } from "./printers/paths.ts"
-import { printAsWritten } from "./printers/lines.ts"
 import { printRoot } from "./printers/root.ts"
 import {
   keepsQuoteReading,
@@ -58,7 +57,6 @@ function embed(
   const node = path.node
   if (node.type !== "Root" || node.frontmatter === null) return null
   const document = documentOf(path)
-  if (document.textRules?.printsAsWritten) return null
   const { frontmatter } = node
   return async (textToDoc, print) =>
     printRoot(
@@ -141,14 +139,6 @@ export const mermaidPrinter: Printer<MermaidAst> = {
     // What stands before the diagram body is the same for every diagram
     // type; the body and the nodes below it go to the diagram printer.
     if (isPathOfType(path, "Root")) {
-      // Of a text that is printed as written, what stands before the body is
-      // kept too.
-      if (document.textRules?.printsAsWritten === true) {
-        return [
-          printAsWritten(document.source, 0, path.node.body.range[0]),
-          path.call(print, "body"),
-        ]
-      }
       return printRoot(
         path.node,
         () => path.call(print, "body"),

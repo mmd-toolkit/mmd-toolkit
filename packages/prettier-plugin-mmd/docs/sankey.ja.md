@@ -560,12 +560,18 @@ mermaid.js に拒否されるからです。
 
 [fixture: directives/kept]
 
-値の後ろの指令は、前に空白が書かれているかを残します。
+行の終わりになる値の後ろの指令は、
+値に接していても前に空白 1 つを置きます（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
+引用符が残る欄の後ろでは、接したままにします。
+値の後ろのほかの指令は、前に空白が書かれているかを残します。
 空白があれば空白 1 つを置き、接していれば接したままにします。
 記録の始まりの指令は、記録との間に空白が書かれているかを残します。
 接していれば接したまま、空白があれば空白 1 つにします。
 
-[fixture: directives/after-the-value]
+[fixture: directives/after-the-value] [fixture:
+directives/line-end-quoted-field-touching-kept]
 [fixture: directives/at-the-start-of-a-record]
 
 コンマの隣の指令は、
@@ -612,7 +618,7 @@ e,f,3    %%{init: {}}%%
 ```mmd
 sankey
 a,b,1 %%{init: {}}%%
-c,d,2%%{init: {}}%%
+c,d,2 %%{init: {}}%%
 e,f,3 %%{init: {}}%%
 ```
 
@@ -684,6 +690,25 @@ Prettier は JavaScript、CSS、YAML、Markdown の末尾に改行を 1 つ置�
 [test: a tab at the end of the text without a line feed]
 [test: U+00A0 on a line of its own at the end of the text]
 
-テキスト末尾のコメント行は、U+00A0 も含め、文字を残します。
+コメント行は、末尾の空白類を除いて印字します。
+U+00A0、U+3000、U+2028 など、どの文字でも同じです。
+こうした文字は空白と同じように印字し
+([どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください)、行末の空白は除くからです。
+引用符つきの値の中のコメント行は、末尾を残します。
+値を書かれたまま印字するからです ([複数行の文字列](#複数行の文字列)
+を参照してください)。
+`%%` の後ろにそうした文字だけがあるときは、その文字を残します。
+後ろに何もない `%%` はコメントではなく、mermaid.js は図を拒否します。
+`%%%%{x}%%` のように、ディレクティブを除くと `%%` だけになるコメントも、
+同じ理由で末尾を残します ([`%%` だけの行](./compatibility.ja.md#-だけの行)
+を参照してください)。
 
 [test: U+00A0 at the end of the last comment line of the text]
+[test: U+3000 at the end of a comment line before a record]
+[test: U+00A0 at the end of a comment line before the header]
+[test: U+2028 at the end of a comment line before a record]
+[test: U+00A0 after a directive at the end of a comment line]
+[test: U+00A0 at the end of a comment line inside a value in quotes]
+[test: a comment line of `%%` and U+00A0]
+[fixture: comments/percent-line-directive-spaces-kept]

@@ -36,3 +36,10 @@ export function decorationWords(text: unknown): unknown {
     .filter((word) => word !== "")
     .join(" ")
 }
+
+/** The value of an icon over lines as one line, but for one that holds `%%`. */
+export function joinedIconLines(value: string): string {
+  return value.includes("%%")
+    ? value
+    : value.split("\r").join(" ").split("\n").join(" ")
+}

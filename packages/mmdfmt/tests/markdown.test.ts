@@ -718,9 +718,11 @@ describe("Code blocks in detail: a file keeps its line endings", () => {
 })
 
 describe("If you know Prettier: the rules of the plugin apply to the text of a block", () => {
-  it("leaves the error pseudo-diagram as written, as the plugin leaves it in a file", async () => {
-    const text = lines("```mermaid", "%% note", "  error  ", "```")
-    await expectFormatted(text, text)
+  it("formats the error pseudo-diagram, as the plugin formats it in a file", async () => {
+    await expectFormatted(
+      lines("```mermaid", "%% note", "  error  ", "```"),
+      lines("```mermaid", "%% note", "error", "```"),
+    )
   })
 })
 
