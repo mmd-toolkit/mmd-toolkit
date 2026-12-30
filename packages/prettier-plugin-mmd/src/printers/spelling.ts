@@ -1461,11 +1461,10 @@ function findRelationshipRespellings(
 /**
  * The offset of the `-` of a range of a packet diagram that starts and ends at
  * the same position, with nothing but whitespace and the `-` between its ends:
- * the printer writes such a range as the position alone, so that its label is
- * the label of a field written with a single position. Undefined for another
+ * the printer writes such a range as the position alone. Undefined for another
  * range.
  */
-export function findEqualRangeDash(
+function findEqualRangeDash(
   source: Source,
   range: PacketRangeBlockStatement,
 ): number | undefined {

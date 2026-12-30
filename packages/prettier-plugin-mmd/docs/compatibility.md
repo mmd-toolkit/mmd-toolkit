@@ -9991,7 +9991,7 @@ after the closing quote where the text stands in quotes.
 | the texts of a sequence diagram (a message, a note, the label of a block, the description after `as`)                                                                                                                                                                                                             | one space                 | one space                   |
 | the second description of a state alias                                                                                                                                                                                                                                                                           | one space                 | one space                   |
 | the quoted items and transition labels of a cynefin diagram, the tag of a gitGraph commit, the quoted axis ends of a quadrant chart, and the quoted names of a treemap                                                                                                                                            | one space                 | one space                   |
-| the quoted labels of an axis and a curve of a radar chart, of a block and of a one-bit field of a packet diagram, and of a set and a union of a Venn diagram, and the class name of a `class` line of a block diagram                                                                                             | one space                 | one space                   |
+| the quoted labels of an axis and a curve of a radar chart, of a block and of a field of a packet diagram, and of a set and a union of a Venn diagram, and the class name of a `class` line of a block diagram                                                                                                     | one space                 | one space                   |
 | the quoted names of the points and quadrants of a quadrant chart, the title of a group and a service and the quoted icon text of an architecture diagram, and the strings of a railroad diagram                                                                                                                   | one space                 | one space                   |
 | the title of a `box` of a sequence diagram, the labels of links and arrows of a Wardley map, and the quoted value of a sankey link                                                                                                                                                                                | one space                 | one space                   |
 | the text of a node of an ishikawa diagram                                                                                                                                                                                                                                                                         | one space                 | one space                   |
@@ -10043,6 +10043,8 @@ two, and as one once it is one space.
 
 [test: a run before a cut directive in a label of a radar axis] [test: a run
 before a cut directive in a label of a packet field of one bit] [test: a run
+before a cut directive in a label of a packet field of a range] [test: a run
+before a cut directive in a label of a packet field of a count] [test: a run
 before a cut directive in a title of an architecture service] [test: a run
 before a cut directive in a title of a box of a sequence diagram] [test: a run
 before a cut directive in a description of a state] [test: a run before a cut
@@ -10155,18 +10157,17 @@ defined below), the labels, technologies, types, and descriptions among the
 arguments of a C4 diagram, the items and the labels of the transitions of a
 Cynefin diagram, the tags of a gitGraph, the names of the tasks of a user
 journey, the periods and events of a timeline, the literals of an ishikawa
-diagram, the labels of the fields of a packet diagram that are written with a
-single position or with a range whose two ends are the same and that has only
-whitespace and the `-` between them (`0-0`, which is printed as the position
-alone), the labels of the `set`, `union`, and `text` statements of a Venn
-diagram, the links of a Wardley map and the names of its accelerators,
-deaccelerators, and evolution stages (between quotes also the spaces and tabs at
-the ends; see [Names and quotes](./wardley.md#names-and-quotes)), the names of a
-treemap, the values of the links of a sankey diagram, and the strings and
-special sequences of a railroad diagram, and the `accTitle` of an architecture,
-C4, cynefin, info, packet, radar, railroad, timeline, treemap, treeView, and
-Wardley diagram (see the item on the `accTitle` below). A string of spaces and
-tabs only is printed as one space: `["   "]` is printed `[" "]`.
+diagram, the labels of the fields of a packet diagram, whether written with a
+single position, a range, or a count, the labels of the `set`, `union`, and
+`text` statements of a Venn diagram, the links of a Wardley map and the names of
+its accelerators, deaccelerators, and evolution stages (between quotes also the
+spaces and tabs at the ends; see
+[Names and quotes](./wardley.md#names-and-quotes)), the names of a treemap, the
+values of the links of a sankey diagram, and the strings and special sequences
+of a railroad diagram, and the `accTitle` of an architecture, C4, cynefin, info,
+packet, radar, railroad, timeline, treemap, treeView, and Wardley diagram (see
+the item on the `accTitle` below). A string of spaces and tabs only is printed
+as one space: `["   "]` is printed `[" "]`.
 
 mermaid.js draws no key of a named attribute of a C4 diagram: it holds each
 value under the name of its key, a key that names a field holds no whitespace,
@@ -10206,10 +10207,14 @@ c4/argument-forms/text-places-element-runs-collapsed] [fixture:
 flowchart/accessibility-lines/swimlane-description-runs-collapsed] [fixture:
 packet/label-content/label-padding] [fixture:
 packet/label-content/label-tabs-collapsed] [fixture:
-packet/label-content/range-label-runs-kept] [fixture:
-packet/label-content/count-label-runs-kept] [fixture:
-packet/label-content/count-one-label-runs-kept] [fixture:
-packet/label-content/equal-range-label-runs] [fixture:
+packet/label-content/range-label-runs-collapsed] [fixture:
+packet/label-content/range-label-tabs-collapsed] [fixture:
+packet/label-content/count-label-runs-collapsed] [fixture:
+packet/label-content/count-one-label-runs-collapsed] [fixture:
+packet/label-content/count-label-tabs-collapsed] [fixture:
+packet/label-content/count-one-label-tabs-collapsed] [fixture:
+packet/label-content/equal-range-yaml-between-ends-label-runs-collapsed]
+[fixture: packet/label-content/equal-range-label-runs] [fixture:
 packet/label-content/equal-range-label-runs-white-space-kept] [fixture:
 packet/label-content/equal-range-label-runs-directive-kept] [fixture:
 venn/labels/union-label-runs-collapsed] [fixture:
@@ -10226,21 +10231,12 @@ wardley/flows/flow-ports-and-label] [fixture: sankey/values/runs-collapsed]
 
 These stay as written:
 
-- The labels of packet fields written with a range whose two ends differ or with
-  a count, or with a range whose two ends are the same and that has something
-  other than whitespace and the `-` between them, the labels of the arrows of an
-  architecture diagram, the ids in quotes of the `text` statements of a Venn
-  diagram, and the annotation lines after the `:` of a class name that
-  mermaid.js draws without their text (`A : <<inter   face>>` is drawn as `<>`).
+- The labels of the arrows of an architecture diagram, the ids in quotes of the
+  `text` statements of a Venn diagram, and the annotation lines after the `:` of
+  a class name that mermaid.js draws without their text (`A : <<inter   face>>`
+  is drawn as `<>`).
 
-  [fixture: packet/label-content/range-label-runs-kept] [fixture:
-  packet/label-content/range-label-tabs-kept] [fixture:
-  packet/label-content/count-label-runs-kept] [fixture:
-  packet/label-content/count-one-label-runs-kept] [fixture:
-  packet/label-content/count-label-tabs-kept] [fixture:
-  packet/label-content/count-one-label-tabs-kept] [fixture:
-  packet/label-content/equal-range-yaml-between-ends-label-runs-kept] [fixture:
-  architecture/arrow-labels/edge-label-runs-kept] [fixture:
+  [fixture: architecture/arrow-labels/edge-label-runs-kept] [fixture:
   architecture/arrow-labels/edge-label-tabs-kept] [fixture:
   venn/labels/text-label-runs-kept] [fixture: venn/labels/text-label-tabs-kept]
   [fixture: venn/labels/implicit-text-label-runs-kept] [fixture:
@@ -15330,13 +15326,13 @@ a venn label whose Db differs in a run of spaces or tabs (see
 3 pairs of a use case diagram and 2 pairs of an agentflow diagram whose Db
 differs in the whitespace of a style, and 2 pairs of a C4 diagram whose Db
 differs in a run of spaces or tabs in a text. The printer does not rewrite a
-range of a packet diagram that has a hidden YAML block between its ends, or the
-colon of a cynefin header that a `;` touches, or of a cynefin or radar header
-that the `---` of a hidden YAML block touches. A range whose ends are written
-the same and that has no hidden YAML block between them is printed as the
-position alone, also where a hidden YAML block follows it. When the pinned
-mermaid.js is updated, the examples are counted again and each kind is compared
-again.
+range of a packet diagram that has something other than whitespace and the `-`
+between its ends, such as a hidden YAML block or a directive, or the colon of a
+cynefin header that a `;` touches, or of a cynefin or radar header that the
+`---` of a hidden YAML block touches. A range whose ends are written the same
+and that has only whitespace and the `-` between them is printed as the position
+alone, also where a hidden YAML block follows it. When the pinned mermaid.js is
+updated, the examples are counted again and each kind is compared again.
 
 [fixture: packet/block-forms-and-order/equal-range-yaml-between-ends-kept]
 [fixture: packet/block-forms-and-order/equal-range-yaml-after-single] [fixture:
@@ -25977,12 +25973,12 @@ info/div-bare-before-header-ls] [test: info Markdown: rejected]
 The [packet rules](./packet.md) keep the header name as written (see
 [The names of a header](#the-names-of-a-header)) and all three block forms:
 range, single and relative, except that a range whose two ends are written the
-same is printed as a single position (see
-[Block forms and order](./packet.md#block-forms-and-order)). A relative block is
-no other spelling of a range or of a single position: it takes its start from
-the block before it, so a change there moves it, and a range or a single
-position stays where it is. Never reconstruct blocks from published rows or
-remove occurrences after the publication cap; repeated labels stay separate
+same, with only whitespace and the `-` between them, is printed as a single
+position (see [Block forms and order](./packet.md#block-forms-and-order)). A
+relative block is no other spelling of a range or of a single position: it takes
+its start from the block before it, so a change there moves it, and a range or a
+single position stays where it is. Never reconstruct blocks from published rows
+or remove occurrences after the publication cap; repeated labels stay separate
 because mermaid.js draws separate blocks at their positions, and deleting one of
 the occurrences removes a drawn block. Empty common assignments remain: deleting
 an empty title can restore an earlier title and changes the drawing. Labels

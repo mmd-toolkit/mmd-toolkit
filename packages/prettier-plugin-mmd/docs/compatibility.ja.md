@@ -10094,7 +10094,7 @@ U+2028 か U+2029 が切るディレクティブは、丸ごとは取り除か�
 | sequence diagram のテキスト（メッセージ、ノート、ブロックのラベル、`as` の後ろの説明）                                                                                                                                                                              | 空白 1 つ                 | 空白 1 つ                   |
 | state の別名の 2 つ目の説明                                                                                                                                                                                                                                         | 空白 1 つ                 | 空白 1 つ                   |
 | cynefin diagram の引用符で囲む項目と遷移のラベル、gitGraph の commit の tag、quadrant chart の引用符で囲む軸の端、treemap の引用符で囲む名前                                                                                                                        | 空白 1 つ                 | 空白 1 つ                   |
-| radar chart の軸と曲線、block diagram のブロック、packet diagram の 1 ビットの欄、Venn diagram の集合と和集合の、引用符で囲むラベル、block diagram の `class` 行のクラス名                                                                                          | 空白 1 つ                 | 空白 1 つ                   |
+| radar chart の軸と曲線、block diagram のブロック、packet diagram の欄、Venn diagram の集合と和集合の、引用符で囲むラベル、block diagram の `class` 行のクラス名                                                                                                     | 空白 1 つ                 | 空白 1 つ                   |
 | quadrant chart の点と象限の引用符で囲む名前、architecture diagram の group と service の題と引用符で囲むアイコンのテキスト、railroad diagram の文字列                                                                                                               | 空白 1 つ                 | 空白 1 つ                   |
 | sequence diagram の `box` の題、Wardley map のリンクと矢印のラベル、sankey のリンクの引用符で囲む値                                                                                                                                                                 | 空白 1 つ                 | 空白 1 つ                   |
 | ishikawa diagram のノードのテキスト                                                                                                                                                                                                                                 | 空白 1 つ                 | 空白 1 つ                   |
@@ -10159,6 +10159,8 @@ mermaid.js が名前を比べるからです。
 
 [test: a run before a cut directive in a label of a radar axis]
 [test: a run before a cut directive in a label of a packet field of one bit]
+[test: a run before a cut directive in a label of a packet field of a range]
+[test: a run before a cut directive in a label of a packet field of a count]
 [test: a run before a cut directive in a title of an architecture service]
 [test: a run before a cut directive in a title of a box of a sequence diagram]
 [test: a run before a cut directive in a description of a state]
@@ -10280,10 +10282,9 @@ ER 図の属性の型、sequence 図のテキスト（メッセージ、ノー�
 下で定めるとおり書かれたまま残します）、C4 図の引数のうち label、technology、
 type、description、Cynefin 図の項目と遷移のラベル、gitGraph の tag、
 ユーザージャーニーのタスク名、timeline の区切りと event、ishikawa 図のリテラル、
-packet 図の、位置を 1 つだけ書いたフィールドと、
-両端が同じで間が空白と `-` だけの範囲（位置だけに印字する
-`0-0`）で書いたフィールドのラベル、Venn 図の `set`、`union`、`text` のラベル、
-Wardley マップのリンクと、accelerator、deaccelerator、
+packet 図のフィールドのラベル（位置 1 つ、範囲、長さのどの書き方でも）、
+Venn 図の `set`、`union`、`text` のラベル、Wardley マップのリンクと、
+accelerator、deaccelerator、
 evolution の段階の名前（引用符の中の両端の空白とタブも。
 [名前と引用](./wardley.ja.md#名前と引用)を参照）、treemap の名前、
 sankey 図のリンクの値、railroad 図の文字列と特殊シーケンス、
@@ -10332,9 +10333,13 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 [fixture: flowchart/accessibility-lines/swimlane-description-runs-collapsed]
 [fixture: packet/label-content/label-padding]
 [fixture: packet/label-content/label-tabs-collapsed]
-[fixture: packet/label-content/range-label-runs-kept]
-[fixture: packet/label-content/count-label-runs-kept]
-[fixture: packet/label-content/count-one-label-runs-kept]
+[fixture: packet/label-content/range-label-runs-collapsed]
+[fixture: packet/label-content/range-label-tabs-collapsed]
+[fixture: packet/label-content/count-label-runs-collapsed]
+[fixture: packet/label-content/count-one-label-runs-collapsed]
+[fixture: packet/label-content/count-label-tabs-collapsed]
+[fixture: packet/label-content/count-one-label-tabs-collapsed]
+[fixture: packet/label-content/equal-range-yaml-between-ends-label-runs-collapsed]
 [fixture: packet/label-content/equal-range-label-runs]
 [fixture: packet/label-content/equal-range-label-runs-white-space-kept]
 [fixture: packet/label-content/equal-range-label-runs-directive-kept]
@@ -10353,20 +10358,11 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 
 次のものは、書かれたまま残します。
 
-- 両端が違う範囲か個数で書いた packet のフィールドのラベルと、
-  両端が同じで間に空白と `-` 以外がある範囲で書いたフィールドのラベル、
-  architecture 図の矢印のラベル、Venn 図の `text` 文の引用符つきの id、
+- architecture 図の矢印のラベル、Venn 図の `text` 文の引用符つきの id、
   クラス名の `:` の後の注釈の行のうち、
   mermaid.js がテキストを描かないもの（`A : <<inter   face>>` は `<>`
   と描きます）。
 
-  [fixture: packet/label-content/range-label-runs-kept]
-  [fixture: packet/label-content/range-label-tabs-kept]
-  [fixture: packet/label-content/count-label-runs-kept]
-  [fixture: packet/label-content/count-one-label-runs-kept]
-  [fixture: packet/label-content/count-label-tabs-kept]
-  [fixture: packet/label-content/count-one-label-tabs-kept]
-  [fixture: packet/label-content/equal-range-yaml-between-ends-label-runs-kept]
   [fixture: architecture/arrow-labels/edge-label-runs-kept]
   [fixture: architecture/arrow-labels/edge-label-tabs-kept]
   [fixture: venn/labels/text-label-runs-kept]
@@ -15393,11 +15389,12 @@ Venn のラベルの 2 対も、空白やタブの連なりで Db が異なり�
 （[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)）。
 use case 図の 3 対と agentflow 図の 2 対は、スタイルの空白で Db が異なります。
 C4 図の 2 対は、テキスト中の空白やタブの連なりで Db が異なります。
-印字は、両端の間に隠れた YAML ブロックがある packet 図の範囲と、
-`;` が接する cynefin 図の見出しのコロンと、
+印字は、
+両端の間に空白と `-` 以外のもの（隠れた YAML ブロックやディレクティブ）がある
+packet 図の範囲と、`;` が接する cynefin 図の見出しのコロンと、
 隠れた YAML ブロックの `---` が接する cynefin 図と radar
 図の見出しのコロンを書き換えません。
-両端が同じに書かれた範囲で、その間に隠れた YAML ブロックがないものは、
+両端が同じに書かれた範囲で、その間が空白と `-` だけのものは、
 隠れた YAML ブロックが後ろに続くときも、位置だけの形で印字します。
 固定している mermaid.js の版を上げるときは、例を数え直し、
 それぞれの種類を比べ直します。
@@ -26022,7 +26019,7 @@ C4 の検出、
 [packet の規則](./packet.ja.md)は、
 見出しの名前を書かれたまま保ち（[見出しの名前](#ヘッダーの名前)を参照）、
 範囲指定・単一位置指定・相対指定の 3 形式を保ちます。
-ただし、両端が同じ綴りの範囲は、
+ただし、両端が同じ綴りで、間が空白と `-` だけの範囲は、
 単一位置指定で印字します（詳しくは
 [Block forms and order](./packet.ja.md#block-forms-and-order) を参照）。
 相対指定は、範囲指定や単一位置指定の別の綴りではありません。
