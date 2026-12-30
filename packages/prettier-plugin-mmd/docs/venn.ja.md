@@ -563,8 +563,11 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 ラベルがディレクティブかコメント行を含むときは引用符で囲みませんが、
 空白は同じように落とします。
 `set A[ %%{x}%% T ]` は `set A[%%{x}%% T]` になります。
-コメント、ディレクティブ、空白だけのラベルは、書かれたまま残します。
-対象にするすべての版は `set A[%%{x}%%]` を拒否します（詳しくは
+空白を除くとラベルが空になる所では、空白を残します。
+`set A[ %%{x}%% ]` と、mermaid.js が `;` を無視する `set "style:#x"[ ; ]` は、
+書かれたまま残します。
+対象にするすべての版は、
+`set A[%%{x}%%]` と `set "style:#x"[;]` を拒否します（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 引用符で囲まないラベルが、ディレクティブを除くと `%%` で始まるときは、
@@ -608,6 +611,8 @@ U+2028 や U+2029 を含む空白は、書かれたまま残します。
 [fixture: labels/bare-label-padding-dropped]
 [fixture: labels/comment-line-label-padding-dropped]
 [fixture: labels/directive-only-label-padding-kept]
+[fixture: labels/ignored-semicolon-only-label-padding-kept]
+[fixture: labels/comment-line-only-label-padding-dropped]
 
 ラベルでは、引用符の中でも、空白とタブの連なりを空白 1 つにして印字します。
 ラベルの語と語の間の空白 1 つは、

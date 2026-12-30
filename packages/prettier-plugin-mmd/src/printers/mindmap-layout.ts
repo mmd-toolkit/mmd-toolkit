@@ -18,6 +18,7 @@ import { changesIgnoredSemicolonsWithout } from "./kept-lines.ts"
 import { expectToken, keptAsWritten } from "./layout.ts"
 import {
   isPlainLine,
+  joinDecorationLines,
   printShapeText,
   trimBlanksEnd,
   withoutIgnoredSemicolonsEnd,
@@ -82,24 +83,38 @@ export function flattenMindmap(diagram: MindmapDiagram): MindmapLine[] {
  * indentation of a node minus that of the root, which is the level of the
  * node in the Db, and the indentation of its node for an icon or a class line
  * (docs/mindmap.md, Indentation). The indentation of the root itself is no
- * part of the Db, so only these differences are kept.
+ * part of the Db. Where no child of a node has a node below it, the children
+ * stand one level of `levelWidth` characters deeper than the node: the line to
+ * a child is as thick as the indentation of its parent sets, not of the child.
+ * A child that stands after a directive on its line keeps its width, which
+ * counts the whitespace after the directive, and so do its siblings.
  */
 export function findIndentationSteps(
+  source: Source,
   diagram: MindmapDiagram,
+  levelWidth: number,
 ): ReadonlyMap<MindmapLine, number> {
   const steps = new Map<MindmapLine, number>()
   const { root } = diagram
   if (root === null) return steps
+  const leadingRuns = findLeadingDirectiveRuns(source)
 
   /** Adds the steps of a node, its decorations, and the nodes below it. */
-  function addNode(node: MindmapNode, rootIndent: number): void {
-    const step = node.indent - rootIndent
+  function addNode(node: MindmapNode, step: number, rootIndent: number): void {
     steps.set(node, step)
     for (const decoration of node.decorations) steps.set(decoration, step)
-    for (const child of node.children) addNode(child, rootIndent)
+    const isLeafGroup = node.children.every(
+      (child) => child.children.length === 0 && !leadingRuns.has(child),
+    )
+    for (const child of node.children)
+      addNode(
+        child,
+        isLeafGroup ? step + levelWidth : child.indent - rootIndent,
+        rootIndent,
+      )
   }
 
-  addNode(root, root.indent)
+  addNode(root, 0, root.indent)
   return steps
 }
 
@@ -174,6 +189,13 @@ function printMindmapText(
   line: MindmapNodeWithShape | MindmapIconStatement | MindmapClassStatement,
   end: number,
 ): string | undefined {
+  if (
+    line.type === "MindmapIconStatement" &&
+    !holdsReadableClassText(source, line)
+  ) {
+    const joined = joinDecorationLines(source, line.range, line.icon.range)
+    if (joined !== undefined) return joined
+  }
   if (!isPlainLine(source, line.range[0], end)) return undefined
   // The text of a class is the value of a `class` attribute in every version
   // that counts, and the text of an icon is in 10.9.8 and 11.7.0. The CSS of

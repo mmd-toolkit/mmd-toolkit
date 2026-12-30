@@ -364,6 +364,20 @@ mermaid.js の文書の例は、このコロンを説明に接して書きます
 を参照してください。
 そのため `Make tea : 5: Me` は `Make tea: 5: Me` と印字します。
 
+説明の中の空白とタブの連なりは、文章の 2 語の間と同じく、
+空白 1 つにします（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+Db は連なりを持ちますが、mermaid.js は連なりがなくても同じタスクを描くので、
+`Make   tea: 5` は `Make tea: 5` になります。
+名前の中のタブも、空白 1 つにします。
+ディレクティブかコメントを含む説明は、書かれたままにします。
+`white-space` を宣言する journey の説明もすべて、書かれたままにします。
+
+[fixture: task-data/description-runs-one-space]
+[fixture: task-data/description-runs-directive-kept]
+[fixture: task-data/description-runs-white-space-kept]
+[fixture: task-data/description-runs-tab-and-semicolon-one-space]
+[fixture: statements-one-per-line/ignored-semicolon-after-two-spaces-task-colon]
+
 節のどれかのタスクの名前が、コロンの前に余白（2 つ以上の空白かタブ）を持つ節は、
 Gantt 図と同じく、コロンの桁をそろえます。
 これは[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与える形です。
@@ -373,6 +387,7 @@ Gantt 図と同じく、コロンの桁をそろえます。
 節の最長の名前の後に空白 1 つを置いた桁にそろえます。
 節同士が桁を共有するのは、
 Gantt 図と同じ所です（[タスクのデータ](./gantt.ja.md#タスクのデータ)）。
+節の桁は、名前の連なりを空白 1 つにする前の、書かれた名前で決めます。
 1 つの桁を共有する名前の幅がどれも同じなら（task が 1 つの節の名前がそうです）、
 コロンは名前に付けます。
 最初の `section` より前のタスクは、それで 1 つの節です。
@@ -383,7 +398,7 @@ Gantt 図と同じ所です（[タスクのデータ](./gantt.ja.md#タスクの
 `title` は後ろに空白を足すとタイトルの文になり、
 `section` は後ろの空白が 2 つになると mermaid.js が拒否するためです。
 桁の対象にしないタスクの余白は、節の桁をそろえる理由になりません。
-名前にタブを含む節は、桁をそろえません。
+ディレクティブを含む名前のように、名前にタブが残る節は、桁をそろえません。
 Gantt 図と同じく、桁をそろえると行が `printWidth` を超える節も、そろえません。
 こうした節で、桁の対象にするタスクのどれかに余白があれば、
 桁の対象にするタスクはすべて、コロンの前の空白を書かれたままにします。
@@ -430,6 +445,7 @@ task-data/column-directive-at-description-end-padded-kept]
 [fixture: task-data/description-padding-aligned]
 [fixture: task-data/description-padding-space-tab-aligned]
 [fixture: task-data/column-shared-across-sections]
+[fixture: task-data/colon-column-shared-by-the-written-names]
 [fixture: task-data/column-one-width-touching]
 [fixture: task-data/column-keyword-name-kept]
 [fixture: task-data/column-keyword-name-with-directive-kept]
@@ -1304,7 +1320,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
