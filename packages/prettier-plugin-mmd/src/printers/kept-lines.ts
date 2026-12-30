@@ -1934,7 +1934,7 @@ export function isLeftOutSemicolon(
 function findSeparatorBeforeDirectives(
   source: Source,
   node: Node,
-  isLeftOut: (character: string | undefined) => boolean,
+  isLeftOut: (character: string) => boolean,
 ): number | undefined {
   /**
    * Whether the character at `offset` is passed over. A line break ends the
