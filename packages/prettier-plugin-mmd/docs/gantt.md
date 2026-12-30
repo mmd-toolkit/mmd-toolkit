@@ -1158,15 +1158,25 @@ spaces and tabs between the keyword and its list.
 
 [fixture: lists/space-after-keyword] [fixture: lists/on-next-line]
 
-The items keep their separators: a `,` touches the item before it and is
-followed by one space, and items that are separated by whitespace only are
-separated by one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this spacing
-for spaces and tabs, as Prettier prints `f(a,b)` as `f(a, b);` and
-`margin: 1px    2px;` as `margin: 1px 2px;`. The Db is the same for every
-separator, and the kind of separator is kept as written.
+The items are separated by one space, whether the list separates them with a
+`,`, with whitespace, or with both: mermaid.js splits the list at both alike and
+draws the same, so the list takes one form. The space is the spelling of the one
+list of two or more items in the examples of the documentation of mermaid.js, on
+its page of the Gantt syntax, which separates them with spaces; no list there
+has a `,` ([rule 3](./printed-form.md#3-a-spelling)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+several spaces and tabs between two items, as Prettier prints
+`margin: 1px    2px;` as `margin: 1px 2px;`.
 
-[fixture: lists/separators-as-written] [fixture: lists/dates-and-days]
+A list on a line that holds `style` keeps its separators: on such a line
+mermaid.js can ignore a `;` by the whitespace around it, so leaving a `,` out
+could join two items or change which `;` is ignored.
+
+[fixture: lists/separators-as-written] [fixture: lists/dates-and-days] [fixture:
+lists/mixed-separators-one-space] [fixture:
+lists/mixed-separators-beside-empty-items] [fixture:
+lists/mixed-separators-beside-a-directive] [fixture:
+lists/mixed-separators-touching-on-a-style-line-kept]
 
 The items `weekends` and the names of the seven days are printed in lower case.
 mermaid.js lowers the list before it reads it, and the examples of its
@@ -1186,8 +1196,8 @@ lists/directive-between-items] [fixture: lists/directive-in-list-runs]
 
 The `,` of an empty item is left out, since it separates nothing (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)):
-`includes ,a,` is `includes a`, and `excludes a,,b` is `excludes a, b`. A list
-of commas alone keeps one, since the statement needs a list. A directive beside
+`includes ,a,` is `includes a`, and `excludes a,,b` is `excludes a b`. A list of
+commas alone keeps one, since the statement needs a list. A directive beside
 such a `,` stays where it is. A U+2028 or U+2029 beside it is left out with it,
 so that the gap is printed once in its final form: one space, or nothing at the
 end of the line.
@@ -1351,10 +1361,10 @@ Output
 
 ```mmd
 gantt
-  excludes weekends, 2024-01-01
-  excludes weekends, 2024-01-01
+  excludes weekends 2024-01-01
+  excludes weekends 2024-01-01
   includes 2024-01-01 2024-01-02
-  excludes a, b c, d
+  excludes a b c d
 ```
 
 Input
@@ -1371,7 +1381,7 @@ Output
 
 ```mmd
 gantt
-  excludes weekends, 2024-01-01, saturday
+  excludes weekends 2024-01-01 saturday
   includes sunday 2024-02-02
 ```
 

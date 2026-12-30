@@ -857,9 +857,9 @@ const ganttListWords: ReadonlySet<string> = new Set([
 
 /**
  * Records the respellings of the lists of `includes` and `excludes`: the case
- * of a word that the examples write, and nothing for the `,` of an empty item,
- * which separates nothing (docs/gantt.md, Lists). A list of commas alone keeps
- * one, since the statement needs a list.
+ * of a word that the examples write, and nothing for a `,`, since the items are
+ * separated by spaces (docs/gantt.md, Lists). A list of commas alone keeps one,
+ * since the statement needs a list.
  */
 function findGanttListRespellings(
   source: Source,
@@ -903,7 +903,14 @@ function findGanttListRespellings(
       return separates
     })
     if (statement.items.length === 0) appendItems(kept, commas.slice(0, 1))
-    const keptStarts = new Set(kept.map(([start]) => start))
+    // The items are printed with spaces alone, unless a list has none, or the
+    // line holds `style`, where the line rule of mermaid.js reads whitespace.
+    const keepsCommas =
+      statement.items.length === 0 ||
+      source.text
+        .slice(lineStartOf(source, statement.range[0]), statement.range[1])
+        .includes("style")
+    const keptStarts = new Set(keepsCommas ? kept.map(([start]) => start) : [])
     for (const [start, end] of commas) {
       if (!keptStarts.has(start))
         found.set(start, { end, text: "", formattedOnly: true })
