@@ -59274,9 +59274,9 @@ describe("a kept line that leaves the line of a quadrant header", () => {
       "quadrantChart\n  %%{wrap}%% x-axis L\u2028%% c\n; title a:#b;c\n",
     )
   })
-  })
 })
 
+/**
  * A title or an accessibility line before a comment line that no text follows
  * (docs/compatibility.md, A comment line after U+2028 or U+2029).
  */
