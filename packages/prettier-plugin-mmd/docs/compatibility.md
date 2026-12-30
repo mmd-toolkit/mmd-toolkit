@@ -7545,16 +7545,16 @@ stands between two words stays as written: `style A fill   #f00` is printed
 the words of a style are values that follow one another, and Prettier prints
 `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. A run in parentheses stays
 as written where a selector in the settings, or one that a `classDef` of a block
-diagram writes, compares by value an attribute that holds the run (see
-[Colors that are drawn the same](#colors-that-are-drawn-the-same)). Otherwise
-CSS reads a run as one space, so the figure is the same, except where the run is
-a character of the value, and there it stays as written: inside a string (`"…"`
-or `'…'`), inside a comment (`/* … */`), inside the parentheses of `url(` but
-not at their ends, and the escape after a backslash, which CSS reads as part of
-the value: the hexadecimal digits (at most six) and the one space or tab that
-follows them, or else the next character, so that `a\   b` is printed `a\  b`,
-and `Arial\20   Black` is printed `Arial\20  Black`. A string, a comment, or
-`url(` that is not closed runs to the end of the style.
+or a state diagram writes, compares by value an attribute that holds the run
+(see [Colors that are drawn the same](#colors-that-are-drawn-the-same)).
+Otherwise CSS reads a run as one space, so the figure is the same, except where
+the run is a character of the value, and there it stays as written: inside a
+string (`"…"` or `'…'`), inside a comment (`/* … */`), inside the parentheses of
+`url(` but not at their ends, and the escape after a backslash, which CSS reads
+as part of the value: the hexadecimal digits (at most six) and the one space or
+tab that follows them, or else the next character, so that `a\   b` is printed
+`a\  b`, and `Arial\20   Black` is printed `Arial\20  Black`. A string, a
+comment, or `url(` that is not closed runs to the end of the style.
 
 [fixture: flowchart/whitespace-between-tokens/style-string-runs-kept] [fixture:
 flowchart/whitespace-between-tokens/style-backslash-run-spaced] [fixture:
@@ -10133,37 +10133,40 @@ and `quadrant-1 a    b` is printed `quadrant-1 a b`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
 between two words of such a text: Prettier prints `A   B` in a paragraph of
 Markdown as `A B`, and `<p>a   b</p>` in HTML as `<p>a b</p>`. The class names
-of a block diagram, which no text draws, are values that follow one another, and
-rule 1 gives them one space too: Prettier prints `margin: 1px    2px;` in CSS as
-`margin: 1px 2px;`. The texts are the `title` and the `accDescr` of every
-diagram type (see [Title](./eventmodeling.md#title)), except a description
-inside a subgraph or a flow that is a name of the diagram, as written or as it
-would be printed (see
+of a block diagram and of a `class` statement of a state diagram, which no text
+draws, are values that follow one another, and rule 1 gives them one space too:
+Prettier prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. In a state
+diagram, a run that starts or ends with a tab stays (see
+[Whitespace between tokens](./state.md#whitespace-between-tokens)). The texts
+are the `title` and the `accDescr` of every diagram type (see
+[Title](./eventmodeling.md#title)), except a description inside a subgraph or a
+flow that is a name of the diagram, as written or as it would be printed (see
 [Description blocks inside a subgraph or a flow](#description-blocks-inside-a-subgraph-or-a-flow)),
 and the texts that these diagram types draw without the runs: the labels of the
-groups and services and the icon texts of an architecture diagram, the labels of
-a quadrant chart and a radar chart, the shape labels, other than those of block
-arrows, of a block diagram whose settings do not set `flowchart.htmlLabels` to
-false, as defined below, the titles of the flows of an agentflow diagram with
-the exceptions below, the types of the attributes of an ER diagram, the texts of
-a sequence diagram (the messages, notes, blocks, boxes, and descriptions after
-`as`; a run of tabs alone in one that mermaid.js wraps stays as written, as
-defined below), the labels, technologies, types, and descriptions among the
-arguments of a C4 diagram, the items and the labels of the transitions of a
-Cynefin diagram, the tags of a gitGraph, the names of the tasks of a user
-journey, the periods and events of a timeline, the literals of an ishikawa
-diagram, the labels of the fields of a packet diagram that are written with a
-single position or with a range whose two ends are the same and that has only
-whitespace and the `-` between them (`0-0`, which is printed as the position
-alone), the labels of the `set`, `union`, and `text` statements of a Venn
-diagram, the links of a Wardley map and the names of its accelerators,
-deaccelerators, and evolution stages (between quotes also the spaces and tabs at
-the ends; see [Names and quotes](./wardley.md#names-and-quotes)), the names of a
-treemap, the values of the links of a sankey diagram, and the strings and
-special sequences of a railroad diagram, and the `accTitle` of an architecture,
-C4, cynefin, info, packet, radar, railroad, timeline, treemap, treeView, and
-Wardley diagram (see the item on the `accTitle` below). A string of spaces and
-tabs only is printed as one space: `["   "]` is printed `[" "]`.
+namespaces of a class diagram, the labels of the groups and services and the
+icon texts of an architecture diagram, the labels of a quadrant chart and a
+radar chart, the shape labels, other than those of block arrows, of a block
+diagram whose settings do not set `flowchart.htmlLabels` to false, as defined
+below, the titles of the flows of an agentflow diagram with the exceptions
+below, the types of the attributes of an ER diagram, the texts of a sequence
+diagram (the messages, notes, blocks, boxes, and descriptions after `as`; a run
+of tabs alone in one that mermaid.js wraps stays as written, as defined below),
+the labels, technologies, types, and descriptions among the arguments of a C4
+diagram, the items and the labels of the transitions of a Cynefin diagram, the
+tags of a gitGraph, the names of the tasks of a user journey, the periods and
+events of a timeline, the literals of an ishikawa diagram, the labels of the
+fields of a packet diagram that are written with a single position or with a
+range whose two ends are the same and that has only whitespace and the `-`
+between them (`0-0`, which is printed as the position alone), the labels of the
+`set`, `union`, and `text` statements of a Venn diagram, the links of a Wardley
+map and the names of its accelerators, deaccelerators, and evolution stages
+(between quotes also the spaces and tabs at the ends; see
+[Names and quotes](./wardley.md#names-and-quotes)), the names of a treemap, the
+values of the links of a sankey diagram, and the strings and special sequences
+of a railroad diagram, and the `accTitle` of an architecture, C4, cynefin, info,
+packet, radar, railroad, timeline, treemap, treeView, and Wardley diagram (see
+the item on the `accTitle` below). A string of spaces and tabs only is printed
+as one space: `["   "]` is printed `[" "]`.
 
 One space is the least that keeps such a string in the title of a subgraph of a
 flowchart or a swimlane diagram and of a flow of an agentflow diagram, in the
@@ -10847,11 +10850,13 @@ These stay as written:
   sequence/whitespace-between-tokens/details-directive-after-text-runs-kept]
   [fixture: sequence/whitespace-between-tokens/details-nowrap-prefix-runs-kept]
 
-- The class name of a block diagram, where the CSS of the diagram can read the
-  value of a `class` attribute (see
+- The class name of a block diagram and of a `class` statement of a state
+  diagram, where the CSS of the diagram can read the value of a `class`
+  attribute (see
   [Class texts that CSS can read](#class-texts-that-css-can-read)).
 
-  [fixture: block/styles/class-name-runs-kept-selector-contains]
+  [fixture: block/styles/class-name-runs-kept-selector-contains] [fixture:
+  state/whitespace-between-tokens/class-statement-class-run-css-kept]
 
 - A text before an ignored `;` that stands next to another `;` (see
   [A line that a `;` ends](#a-line-that-a--ends)), in a statement that is no
@@ -10986,17 +10991,17 @@ These stay as written:
   treeView, the labels of the flows and of the links of a Wardley map, the
   labels of the groups and of the services of an architecture diagram, the
   labels of the `set` and `union` statements of a Venn diagram, the class names
-  of a block diagram (mermaid.js only writes a class into the `class` attribute
-  of an element), the values of the links of a sankey diagram (mermaid.js draws
-  the number that it makes of them), the texts of the blocks of a sequence
-  diagram and the color of its `rect`, and the descriptions of the relationships
-  of a C4 diagram. The figure was the same with a run in each of them and with
-  one space, in a diagram whose settings declare `white-space`, in every version
-  that counts for the type, but for the texts of the blocks of a sequence
-  diagram, where one of the versions that count stops with an error when it
-  draws a run and draws the one space, and for the color of a `rect`, where the
-  SVG differs only in the whitespace inside the value of its `fill` attribute,
-  which CSS reads the same (see
+  of a block diagram and of a `class` statement of a state diagram (mermaid.js
+  only writes a class into the `class` attribute of an element), the values of
+  the links of a sankey diagram (mermaid.js draws the number that it makes of
+  them), the texts of the blocks of a sequence diagram and the color of its
+  `rect`, and the descriptions of the relationships of a C4 diagram. The figure
+  was the same with a run in each of them and with one space, in a diagram whose
+  settings declare `white-space`, in every version that counts for the type, but
+  for the texts of the blocks of a sequence diagram, where one of the versions
+  that count stops with an error when it draws a run and draws the one space,
+  and for the color of a `rect`, where the SVG differs only in the whitespace
+  inside the value of its `fill` attribute, which CSS reads the same (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)),
   so each is printed with one space there too, but for a run of tabs alone
   between two characters of the text of a block, which stays as written as it
@@ -13710,12 +13715,13 @@ another setting than those named. The accessible description that a `desc` gives
 was the same for both texts in the accessibility tree of Chromium (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 The SVG differs in the text of one attribute only for the class names of a block
-diagram (`class="node c   d"`) and for the arguments of a color of a sequence
-diagram (`fill="rgb(1,   2, 3)"`): the browser reads the `class` attribute as
-words, except for a selector of the CSS of the diagram that compares the whole
-value (see [Class texts that CSS can read](#class-texts-that-css-can-read)), and
-ignores whitespace in the arguments of a CSS color, like the whitespace around a
-CSS declaration, which AGENTS.md does not compare (see
+or a state diagram (`class="node c   d"`) and for the arguments of a color of a
+sequence diagram (`fill="rgb(1,   2, 3)"`): the browser reads the `class`
+attribute as words, except for a selector of the CSS of the diagram that
+compares the whole value (see
+[Class texts that CSS can read](#class-texts-that-css-can-read)), and ignores
+whitespace in the arguments of a CSS color, like the whitespace around a CSS
+declaration, which AGENTS.md does not compare (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 The two texts of `class A c   d` and `class A c d`, and of `class   A , B   c1`
 and `class A , B c1`, were also drawn with the other versions that count for a
@@ -14168,6 +14174,9 @@ version wrote was read from the SVG):
   `node default c   d flowchart-label` in 10.9.8 and 11.7.0, and
   `node c   d flowchart-label ` in the others. The spaces and tabs at the ends
   of the name are not written.
+- The class of a `class` statement of a state diagram, in every version. The
+  attribute of the node is `node c   d statediagram-state`, followed by
+  ` undefined` in 10.9.8.
 - The class of a mindmap node, in every version, with the spaces and tabs at
   both its ends: `:::   c d   ` gives
   `   c d    mindmap-node section--1 section-root` in 10.9.8 and 11.7.0, and
@@ -14207,9 +14216,9 @@ level of the settings, where a selector of the `fontFamily` stands after a `;`
 frontmatter, under `config`, or in an `init` directive; mermaid.js reads a
 directive wherever its text holds one, also in a comment line, on the line of
 the header, and between the header and the first statement. The other is a
-`classDef` of a block diagram in 11.7.0: it puts the styles of a class into the
-style sheet as they are written, so a `}` closes the rule of the class and a
-selector after it is a rule of its own
+`classDef` of a block or a state diagram in 11.7.0: it puts the styles of a
+class into the style sheet as they are written, so a `}` closes the rule of the
+class and a selector after it is a rule of its own
 (`classDef k fill:red}[class*="c d"] * {fill:blue`); the other versions that
 count reject such a value, or accept it and do not read the selector
 (`content:"}"}[class*="c d"] * {fill:blue`). Both texts were drawn with such a
@@ -14224,6 +14233,8 @@ block/styles/class-name-runs-kept-selector-in-frontmatter] [fixture:
 block/styles/class-name-runs-kept-selector-in-font-family] [fixture:
 block/styles/class-name-runs-kept-class-def-closes-its-rule] [fixture:
 block/styles/class-name-runs-kept-class-def-closes-its-rule-after-string]
+[fixture:
+state/whitespace-between-tokens/class-statement-class-run-class-def-closes-its-rule]
 
 These do not reach the class attribute: a `<style>` element in a label, a
 `style` statement of a block diagram, whose value is the `style` attribute of an
@@ -14244,21 +14255,21 @@ block/styles/class-name-runs-collapsed-class-def-selector-in-nested-rule]
 
 The class texts above stay as written where a rule has an attribute selector
 that compares the value of `class`, in a style sheet of the settings or in a
-`classDef` of a block diagram after the `}` that closes the rule of the class:
-`[`, the name `class` in any case, and one of the operators `=`, `|=`, `^=`,
-`$=`, and `*=`. Blanks of CSS (a space, a tab, a line feed, a carriage return,
-and a form feed) may stand between these parts, and so may a comment, which
-separates two tokens as a blank does. The namespace prefix `*|` or `|` may stand
-before the name, and a letter of the name may be an escape of CSS
-(`[\63 lass*="c d"]`). A comment inside the name splits it (`[cla/**/ss*="c d"]`
-selects another attribute, and the figure was the same for both texts, also on
-the line after `// /*`), and a no-break space (U+00A0) is no blank of CSS. A
-comment that is not closed runs to the end of the text, so a selector after it
-is in the comment, and a selector before it is a selector. In the `themeCSS`,
-11.7.0 reads a `//` as a comment that ends with its line, and the other versions
-that count do not, so the `/*` of `// /*` opens no comment in 11.7.0 and a
-comment that is not closed in the others. The formatter reads the settings both
-ways, as it reads a declaration of `white-space` (see
+`classDef` of a block or a state diagram after the `}` that closes the rule of
+the class: `[`, the name `class` in any case, and one of the operators `=`,
+`|=`, `^=`, `$=`, and `*=`. Blanks of CSS (a space, a tab, a line feed, a
+carriage return, and a form feed) may stand between these parts, and so may a
+comment, which separates two tokens as a blank does. The namespace prefix `*|`
+or `|` may stand before the name, and a letter of the name may be an escape of
+CSS (`[\63 lass*="c d"]`). A comment inside the name splits it
+(`[cla/**/ss*="c d"]` selects another attribute, and the figure was the same for
+both texts, also on the line after `// /*`), and a no-break space (U+00A0) is no
+blank of CSS. A comment that is not closed runs to the end of the text, so a
+selector after it is in the comment, and a selector before it is a selector. In
+the `themeCSS`, 11.7.0 reads a `//` as a comment that ends with its line, and
+the other versions that count do not, so the `/*` of `// /*` opens no comment in
+11.7.0 and a comment that is not closed in the others. The formatter reads the
+settings both ways, as it reads a declaration of `white-space` (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 and counts a selector that either reading finds. A selector on the line after
 `// /*` counts, also after a rule (`a {} // /*`) and in the frontmatter: 11.7.0
@@ -14649,9 +14660,9 @@ quadrant/colors/colors-in-lower-case] [fixture:
 venn/colors/colors-in-lower-case] [fixture: treemap/colors/colors-in-lower-case]
 
 A color also keeps its case where a selector in the settings, or one that a
-`classDef` of a block diagram writes, compares by value an attribute of the
-drawing that the color can go into (see below). In a Venn `style`, these are the
-colors of `stroke` and `fill` where the selector compares the `stroke`
+`classDef` of a block or a state diagram writes, compares by value an attribute
+of the drawing that the color can go into (see below). In a Venn `style`, these
+are the colors of `stroke` and `fill` where the selector compares the `stroke`
 attribute. The same rule applies when a value loses its quotes. Without such a
 selector, `style A fill: "#ABC"` is printed `style A fill: #abc` on the first
 pass.
@@ -14824,6 +14835,7 @@ forms.
 
 [fixture: block/colors/color-kept-where-a-class-definition-writes-a-selector]
 [fixture: block/colors/color-kept-where-a-class-definition-nests-a-selector]
+[fixture: state/colors/color-kept-where-a-class-definition-writes-a-selector]
 
 Where a selector compares `fill` by value, the formatter keeps every `rect`
 color and every `box` candidate that a browser can read as a color. A candidate

@@ -1315,7 +1315,9 @@ mermaid.js の文書は、この文の例 2 件を `,` の後ろに空白を置�
 
 `,` の前に空白が書かれていると、そこで id が終わり、残りがクラス名になります。
 `class A ,B c` は状態 `A` とクラス `,B c` です。
-その形は、`,` の後ろの空白も含めて、書かれたまま残します。
+その形は、`,` の後ろに空白があるかないかも含めて、書かれたまま残します。
+そこの空白の連なりは、下で述べるクラスの名前の間と同じく、
+空白 1 つで印字します。
 対象にするどの版でも、`class A ,B c` の `,` の前の空白を除くと、図が変わり、
 `,` の後ろに空白を足すと、
 状態 `A` の class 属性が `,B` の代わりに `,` と `B` の 2 つの class
@@ -1326,7 +1328,7 @@ mermaid.js の文書は、この文の例 2 件を `,` の後ろに空白を置�
 
 [fixture: whitespace-between-tokens/class-ids-space-before-comma-kept]
 [fixture: whitespace-between-tokens/comma-kept]
-[fixture: whitespace-between-tokens/class-ids-spaces-after-comma-kept]
+[fixture: whitespace-between-tokens/class-ids-spaces-after-comma-collapsed]
 
 `,` の後ろの改行は結ぶので、
 `class A,` と次の行の `B c` は `class A, B c` になります。
@@ -1354,13 +1356,35 @@ mermaid.js の文書は、この文の例 2 件を `,` の後ろに空白を置�
 [fixture: whitespace-between-tokens/class-ids-beside-directive-runs]
 [fixture: whitespace-between-tokens/class-ids-with-ignored-semicolon]
 
+`class` 文のクラスはノードの `class` 属性に書かれ、
+テキストとしては描かれません。
+名前の間の空白とタブの連なりは、空白 1 つで印字します。
+並んで続く値に[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+`class A alpha  beta` は `class A alpha beta` と印字します。
+タブで始まるか終わる連なりは残します。
+mermaid.js は名前を空白だけで区切るので、そのタブは隣の名前の一部になり、
+対象にする版の 11.7.0 以降は、その名前の `classDef` をノードに当てないからです。
+図の CSS が属性の値を比べるときも、
+連なりは残します（詳しくは
+[CSS が読めるクラスのテキスト](./compatibility.ja.md#css-が読めるクラスのテキスト)
+を参照）。
+
+[fixture: whitespace-between-tokens/class-statement-class-run-collapsed]
+[fixture: whitespace-between-tokens/class-statement-class-tab-at-name-kept]
+[fixture:
+whitespace-between-tokens/class-statement-class-tab-between-spaces-collapsed]
+[fixture: whitespace-between-tokens/class-statement-class-run-css-kept]
+[fixture: whitespace-between-tokens/class-statement-class-tab-after-space-kept]
+[fixture: whitespace-between-tokens/class-statement-class-run-class-def-closes-its-rule]
+
 `,` の後ろの U+2028 と U+2029 は、そのまま残します。
 
 [test: U+2028 after the comma of a state class statement]
 [test: U+2029 after the comma of a state class statement]
 
 ids の後ろのクラス（`class A x,y`）と、
-`style` 文の id（`style A,B fill:red`）は、書かれたまま印字します。
+`style` 文の id（`style A,B fill:red`）では、
+`,` の横の空白を足すことも除くこともしません。
 `x, y` と書くと、`x, y` という名前の 1 つのクラスになり、
 `style A, B fill:red` は `A` にスタイル `B fill:red` を付けるので、
 対象にするどの版でも描画が変わります。
@@ -4032,11 +4056,6 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 
   [corpus fixture: state/header-v1]
   [fixture: indentation/header-without-v2-kept] [fixture: header/spellings-kept]
-
-`class` 文の CSS クラスも書かれたまま残します。
-`class A alpha  beta` の 2 つの空白は残ります。
-
-[fixture: whitespace-between-tokens/class-statement-class-run-kept]
 
 [同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
 の表で挙げていないキーワードは、大文字小文字を保ちます。

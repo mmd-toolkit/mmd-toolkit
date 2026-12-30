@@ -27,6 +27,7 @@ import type {
   Node,
   Range,
   StringLiteral,
+  StateClassDefStatement,
 } from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
 import {
@@ -505,17 +506,18 @@ function readAsRule(
 }
 
 /**
- * The styles of a `classDef` of a block diagram as the declarations of the rule
- * that mermaid.js adds to the style sheet (see `readAsRule`).
+ * The styles of a `classDef` of a block or a state diagram as the declarations
+ * of the rule that mermaid.js adds to the style sheet (see `readAsRule`). Both
+ * diagrams trim each style and drop its first `;`.
  */
-export function readBlockClassDef(
+export function readClassDef(
   source: Source,
-  statement: BlockClassDefStatement,
+  statement: BlockClassDefStatement | StateClassDefStatement,
 ): string {
   return readAsRule(
     source,
     statement.styles,
-    styleReadings[statement.type].rule,
+    styleReadings.BlockClassDefStatement.rule,
   )
 }
 

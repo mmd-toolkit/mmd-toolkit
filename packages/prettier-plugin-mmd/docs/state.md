@@ -1195,16 +1195,17 @@ which is the form printed.
 
 Whitespace written before a `,` ends the ids, and what follows is the name of
 the class: `class A ,B c` is the state `A` with the class `,B c`. Those forms
-stay as written, with the whitespace after the `,`: in every version that
-counts, removing the whitespace before the `,` of `class A ,B c` changes the
-drawing, and adding a space after its `,` changes the SVG, since the class
-attribute of the state `A` then lists the classes `,` and `B` in place of `,B`
-(see
+stay as written, with whitespace or none after the `,`, and a run of spaces
+there is printed as one space, as between any two names of the class (see
+below): in every version that counts, removing the whitespace before the `,` of
+`class A ,B c` changes the drawing, and adding a space after its `,` changes the
+SVG, since the class attribute of the state `A` then lists the classes `,` and
+`B` in place of `,B` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: whitespace-between-tokens/class-ids-space-before-comma-kept] [fixture:
 whitespace-between-tokens/comma-kept] [fixture:
-whitespace-between-tokens/class-ids-spaces-after-comma-kept]
+whitespace-between-tokens/class-ids-spaces-after-comma-collapsed]
 
 A line break after the `,` is joined, so `class A,` and `B c` on the next line
 are printed `class A, B c`, and a directive before the `,` does not change that:
@@ -1228,16 +1229,37 @@ mermaid.js that count draw different structure and style for
 whitespace-between-tokens/class-ids-beside-directive-runs] [fixture:
 whitespace-between-tokens/class-ids-with-ignored-semicolon]
 
+The class of a `class` statement is written into the `class` attribute of the
+node, and no text draws it. A run of spaces and tabs between its names is
+printed as one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for values that
+follow one another: `class A alpha  beta` is printed `class A alpha beta`. A run
+that starts or ends with a tab stays: mermaid.js separates the names at spaces
+alone, so this tab is part of the name beside it, and 11.7.0 and later versions
+that count do not give the node the `classDef` of that name. Where the CSS of
+the diagram compares the value of the attribute, the runs stay too (see
+[Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
+
+[fixture: whitespace-between-tokens/class-statement-class-run-collapsed]
+[fixture: whitespace-between-tokens/class-statement-class-tab-at-name-kept]
+[fixture:
+whitespace-between-tokens/class-statement-class-tab-between-spaces-collapsed]
+[fixture: whitespace-between-tokens/class-statement-class-run-css-kept]
+[fixture: whitespace-between-tokens/class-statement-class-tab-after-space-kept]
+[fixture:
+whitespace-between-tokens/class-statement-class-run-class-def-closes-its-rule]
+
 A U+2028 or U+2029 after the `,` stays where it is.
 
 [test: U+2028 after the comma of a state class statement] [test: U+2029 after
 the comma of a state class statement]
 
-The classes after the ids, `class A x,y`, and the ids of a `style` statement,
-`style A,B fill:red`, are printed as written: `x, y` would be one class named
-`x, y`, and `style A, B fill:red` would give `A` the style `B fill:red`, so the
-drawing would change in every version that counts (see
-[Lists separated by commas](./compatibility.md#lists-separated-by-commas) and
+No space is added or removed beside the `,` of the classes after the ids,
+`class A x,y`, or of the ids of a `style` statement, `style A,B fill:red`:
+`x, y` would be one class named `x, y`, and `style A, B fill:red` would give `A`
+the style `B fill:red`, so the drawing would change in every version that counts
+(see [Lists separated by commas](./compatibility.md#lists-separated-by-commas)
+and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: whitespace-between-tokens/comma-lists-without-space-kept]
@@ -3771,11 +3793,6 @@ diagram or the input would be rejected:
 
   [corpus fixture: state/header-v1] [fixture:
   indentation/header-without-v2-kept] [fixture: header/spellings-kept]
-
-The CSS class of a `class` statement is kept as written too:
-`class A alpha  beta` keeps both spaces.
-
-[fixture: whitespace-between-tokens/class-statement-class-run-kept]
 
 Keywords omitted from the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)

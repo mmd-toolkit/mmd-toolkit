@@ -7649,7 +7649,7 @@ requirement の図では、`:` のあるスタイルでも、ないスタイル�
 この空白 1 つは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 スタイルの語は続けて並ぶ値で、
 Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-ただし、設定のセレクターか、block 図の `classDef` が書くセレクターが、
+ただし、設定のセレクターか、block 図と状態図の `classDef` が書くセレクターが、
 括弧の中の連なりを含む属性の値を比べるときは、
 その連なりを書かれたまま残します（詳しくは
 [同じに描かれる色](#同じに描かれる色)を参照）。
@@ -10258,9 +10258,13 @@ mermaid.js がその連なりを描かずにテキストを描く場合に、空
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier は、Markdown の段落の `A   B` を `A B` と、
 HTML の `<p>a   b</p>` を `<p>a b</p>` と印字します。
-ブロック図のクラス名は、テキストとして描かれるものではなく、並んで続く値です。
+ブロック図のクラス名と、状態図の `class` 文のクラス名は、
+テキストとして描かれるものではなく、並んで続く値です。
 規則 1 は、並んで続く値の間にも空白 1 つを与えます。
 Prettier は、CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
+状態図では、
+タブで始まるか終わる連なりは残します（詳しくは
+[トークンの間の空白](./state.ja.md#トークンの間の空白)を参照）。
 対象は、
 すべての図種の `title` と `accDescr` です（[Title](./eventmodeling.ja.md#title)
 を参照）。
@@ -10269,6 +10273,7 @@ subgraph か flow の中の説明は除きます（詳しくは
 [subgraph か flow の中の説明ブロック](#subgraph-か-flow-の中の説明ブロック)
 を参照）。
 このほかに、次の図種が連なりなしで描くテキストも対象です。
+class 図の namespace のラベル、
 architecture 図のグループとサービスのラベルとアイコンのテキスト、
 象限チャートと radar チャートのラベル、下で定義するとおり、
 設定が `flowchart.htmlLabels` を false にしないブロック図の、
@@ -10949,12 +10954,13 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: sequence/whitespace-between-tokens/details-directive-after-text-runs-kept]
   [fixture: sequence/whitespace-between-tokens/details-nowrap-prefix-runs-kept]
 
-- block 図のクラス名。
+- block 図のクラス名と、状態図の `class` 文のクラス名。
   図の CSS が `class` 属性の値を読める場合です。
   詳しくは [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト)
   を参照してください。
 
-  [fixture: block/styles/class-name-runs-kept-selector-contains]
+  [fixture: block/styles/class-name-runs-kept-selector-contains] [fixture:
+  state/whitespace-between-tokens/class-statement-class-run-css-kept]
 
 - 無視される `;` が別の `;` と隣り合うときの、その前のテキストのうち、
   title でもアクセシビリティの行でもない文のものは、変えません。
@@ -11081,7 +11087,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   Wardley マップ、cynefin 図、railroad 図、architecture 図、gitGraph、info 図、
   treeView の題と、Wardley マップのフローとリンクのラベル、
   architecture 図のグループとサービスのラベル、
-  Venn 図の `set` 文と `union` 文のラベル、block 図のクラス名（mermaid.js は、
+  Venn 図の `set` 文と `union` 文のラベル、
+  block 図のクラス名と状態図の `class` 文のクラス名（mermaid.js は、
   クラスを要素の `class` 属性に書くだけです）、
   sankey 図のリンクの値（mermaid.js は値から作った数を描きます）、
   sequence 図のブロックのテキストと `rect` の色、C4 図の関係の説明です。
@@ -13684,7 +13691,7 @@ C4 図の `textPlacement`、メッセージの `wrap:` 接頭辞、
 Chromium のアクセシビリティツリーで、`desc` が与えるアクセシブルな説明は、
 両方のテキストで同じでした（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-ブロック図のクラス名（`class="node c   d"`）と、
+ブロック図と状態図のクラス名（`class="node c   d"`）と、
 sequence 図の色の引数（`fill="rgb(1,   2, 3)"`）だけは、
 SVG の 1 つの属性のテキストが異なります。
 ブラウザーは `class` 属性を語として読みますが、
@@ -14151,6 +14158,10 @@ mermaid.js は、クラスのテキストを、中の空白とタブの連なり
   ノードの属性は、10.9.8 と 11.7.0 では `node default c   d flowchart-label`、
   ほかの版では `node c   d flowchart-label ` です。
   名前の両端の空白とタブは書かれません。
+- 状態図の `class` 文のクラス。
+  どの版でも入ります。
+  ノードの属性は `node c   d statediagram-state` で、
+  10.9.8 ではその後ろに ` undefined` が付きます。
 - mindmap のノードの class。
   どの版でも、両端の空白とタブも含めて入ります。
   `:::   c d   ` は、
@@ -14196,7 +14207,7 @@ CSS が `class` 属性に届く経路は 2 つです。
 設定は、フロントマターの `config` の下か、`init` ディレクティブに書きます。
 mermaid.js は、ディレクティブをテキストのどこにあっても読みます。
 コメント行の中でも、ヘッダーの行でも、ヘッダーと最初の文の間でも同じです。
-もう 1 つは、11.7.0 の block 図の `classDef` です。
+もう 1 つは、11.7.0 の block 図と状態図の `classDef` です。
 `classDef` は、クラスのスタイルを書かれたままスタイルシートに入れます。
 そのため `}` がクラスの規則を閉じ、その後ろのセレクターは別の規則になります。
 例は `classDef k fill:red}[class*="c d"] * {fill:blue` です。
@@ -14215,6 +14226,7 @@ mermaid.js は、ディレクティブをテキストのどこにあっても読
 [fixture: block/styles/class-name-runs-kept-selector-in-font-family]
 [fixture: block/styles/class-name-runs-kept-class-def-closes-its-rule]
 [fixture: block/styles/class-name-runs-kept-class-def-closes-its-rule-after-string]
+[fixture: state/whitespace-between-tokens/class-statement-class-run-class-def-closes-its-rule]
 
 次のものは `class` 属性に届きません。
 ラベルの中の `<style>` 要素、
@@ -14233,7 +14245,7 @@ mermaid.js を使う側の設定のうち、テキストの外にあるものは
 [fixture: block/styles/class-name-runs-collapsed-class-def-selector-in-nested-rule]
 
 上のクラスのテキストは、設定が与えるスタイルシートか、
-block 図の `classDef` でクラスの規則を閉じる `}` の後ろに、
+block 図か状態図の `classDef` で、クラスの規則を閉じる `}` の後ろに、
 `class` の値を比べる属性セレクターを持つ規則があれば、書かれたまま残します。
 属性セレクターは、`[`、大文字小文字を問わない名前 `class`、演算子 `=`、`|=`、
 `^=`、`$=`、`*=` のどれかからなります。
@@ -14663,7 +14675,7 @@ state 図の `style` も、スタイルに 2 つ目の `:` がない所では、
 [fixture: venn/colors/colors-in-lower-case]
 [fixture: treemap/colors/colors-in-lower-case]
 
-設定のセレクターか、block 図の `classDef` が書くセレクターが、
+設定のセレクターか、block 図と状態図の `classDef` が書くセレクターが、
 色が入りうる描画の属性の値を比べるときも、
 その色の大文字小文字を保ちます（後述）。
 Venn 図の `style` では、セレクターが `stroke` 属性を比べるときの、
@@ -14867,6 +14879,7 @@ CSS は図全体に当たるので、そうしたセレクターは図を単位�
 
 [fixture: block/colors/color-kept-where-a-class-definition-writes-a-selector]
 [fixture: block/colors/color-kept-where-a-class-definition-nests-a-selector]
+[fixture: state/colors/color-kept-where-a-class-definition-writes-a-selector]
 
 `fill` の値を比べるセレクターがあるときは、どの `rect` の色も、
 ブラウザーが色と読む `box` の候補も、すべて書かれたまま残します。
