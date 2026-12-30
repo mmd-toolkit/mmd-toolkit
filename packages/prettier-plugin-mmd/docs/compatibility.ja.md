@@ -19869,11 +19869,19 @@ sequence 図、timeline、Gantt チャート、
 user journey の `title` はその空白を保ち、その前の `;` も残します。
 `title style:#x;;` のように、
 その `;` を除くと規則が行の別の `;` を無視するようになるときは、`;` を残します。
-`style` が行の前の文にあるときも、その `;` より前のテキストに、
-`style` か `classDef`、`:`、`#`、`;` がこの順にすでにあるときも、残します。
+同じ行に印字する前の文の `style` か `classDef` でだけ規則が一致するときも、
+その `;` より前のテキストに、`style` か `classDef`、`:`、`#`、
+`;` がこの順にすでにあるときも、残します。
 `title style: #x; style:#y;` のように、そこで規則が一致しないときも同じです。
 文の始まりから `;` までの間に `%%` があるときと、
 `;` の後ろにコメントが続くときも同じです。
+その前の文を整形ツールが別の行に印字するときは、`;` を印字しません。
+flowchart の `style A fill:red; accTitle: a:#x;` は、`style A fill: red` と、
+次の行の `accTitle: a:#x` に印字します。
+
+[fixture:
+flowchart/statements-one-per-line/style-before-accessibility-title-split-semicolon-dropped]
+
 `;` の後ろにディレクティブがある行は、`;` のない行と同じに印字します。
 pie 図の `title style:#x;%%{x}%%` は `title style:#x %%{x}%%` と印字します。
 C4 図と use case 図が、`;` の後ろの U+2028 か U+2029 の代わりに改行を印字して、
@@ -19899,8 +19907,9 @@ semicolon]
 次の `;` が文の区切りになり、後ろの文を自分の行に印字するので、
 xychart の `title "style:#x"; %%{x}%%; line [1];` は、
 `title "style:#x" %%{x}%%` と、次の行の `line [1]` に印字します。
-xychart のタイトルで次の `;` の後ろに何もないときも同じです。
-次の `;` の後ろにコメントがあるとき、
+xychart のタイトルで、
+次の `;` の後ろに閉じたディレクティブと `;` だけが続くときも同じです。
+次の `;` の後ろに `%%` コメントがあるとき、
 `title "style:#x"; %%{x}%%; line [1]` のように次の `;` が行の規則の無視する `;`
 であるとき、ブロックで次の `;` の後ろに何もないとき、
 ブロックの行をそのまま保つ timeline では、最初の `;` を残します。

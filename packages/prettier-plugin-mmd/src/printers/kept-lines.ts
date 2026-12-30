@@ -28,7 +28,13 @@ import { c4StatementLines } from "./c4-kept-lines.ts"
 import { classStatementLines } from "./class-kept-lines.ts"
 import { findMemberBraces, findNamespaceOpening } from "./class-layout.ts"
 import { followingOf } from "./accessibility-form.ts"
-import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
+import {
+  appendItems,
+  findNodes,
+  minOf,
+  maxOf,
+  readOnceEach,
+} from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
 import {
   findMovedClosing,
@@ -1794,6 +1800,31 @@ const bodiesEndingLinesAtSeparators = new Set<Node["type"]>([
   "UsecaseDiagram",
 ])
 
+const findLastBeforeWhitespace = lastOffsetReader(isWhitespace)
+
+const findLastBeforeSpacesAndTabs = lastOffsetReader(isSpaceOrTab)
+
+/**
+ * A reader of the offset of the last character before `end` that `isLeftOut`
+ * does not tell and that is no part of a closed directive. Each statement of a
+ * line asks about the end of that line, so the characters before one end are
+ * walked once: walking them for each statement would take time in the square of
+ * the length of a line with many statements and a long stretch at its end.
+ */
+function lastOffsetReader(
+  isLeftOut: (character: string) => boolean,
+): (source: Source, end: number) => number {
+  return readOnceEach((source: Source, end: number) => {
+    let offset = end - 1
+    for (;;) {
+      while (isLeftOut(source.text[offset])) offset--
+      const directive = findClosedDirectiveRangeEndingAt(source, offset + 1)
+      if (directive === undefined) return offset
+      offset = directive[0] - 1
+    }
+  })
+}
+
 /** The `;` that `findTextLineSemicolons` found, of each source. */
 const textLineSemicolonsBySource = new WeakMap<Source, ReadonlySet<number>>()
 
@@ -1825,10 +1856,10 @@ export function findTextLineSemicolons(source: Source): ReadonlySet<number> {
         // A block after a statement on its line is printed on a line of its
         // own, which the `;` in it must not stop. A `;` that the line rule
         // reads in the line as written is part of the text and stays.
-        const last = findEndOfBlockText(source, node)
+        const last = findLastBeforeWhitespace(source, node.range[1] - 1)
         if (
-          holdsStatementBefore(source, node.range[0]) &&
           source.ignoredSemicolons.has(last) &&
+          holdsStatementBefore(source, node.range[0]) &&
           isLeftOutSemicolon(source, node.range[0], last, node.range[0])
         )
           semicolons.add(last)
@@ -1837,20 +1868,16 @@ export function findTextLineSemicolons(source: Source): ReadonlySet<number> {
       // as a line break, so the line ends there as printed. A use case
       // statement can hold that character as its last one.
       const end = bodiesEndingLinesAtSeparators.has(source.root.body.type)
-        ? semicolonSegmentEnd(source, node.range[1] - 1)
+        ? lineEndOf(source, node.range[1] - 1, true)
         : lineEndOf(source, node.range[1])
-      const isLeftOut = titlesKeepingEndWhitespace.has(node.type)
-        ? isSpaceOrTab
-        : isWhitespace
+      const keepsEnd = titlesKeepingEndWhitespace.has(node.type)
+      const isLeftOut = keepsEnd ? isSpaceOrTab : isWhitespace
+      const findLast = keepsEnd
+        ? findLastBeforeSpacesAndTabs
+        : findLastBeforeWhitespace
       // Closed directives, which mermaid.js removes before it applies the
       // rule, may follow the `;` on its line.
-      let offset = end - 1
-      for (;;) {
-        while (isLeftOut(source.text[offset])) offset--
-        const directive = findClosedDirectiveRangeEndingAt(source, offset + 1)
-        if (directive === undefined) break
-        offset = directive[0] - 1
-      }
+      let offset = findLast(source, end)
       // A `;` ends the block, and the title of an xychart, which the printed
       // line can end after. A timeline keeps the line of its block whole.
       if (
@@ -1883,20 +1910,6 @@ function holdsStatementBefore(source: Source, offset: number): boolean {
 }
 
 /**
- * The offset of the character that ends the text of the block `node`: the last
- * one before its `}` that is no whitespace and no part of a closed directive.
- */
-function findEndOfBlockText(source: Source, node: Node): number {
-  let offset = node.range[1] - 2
-  for (;;) {
-    while (isWhitespace(source.text[offset])) offset--
-    const directive = findClosedDirectiveRangeEndingAt(source, offset + 1)
-    if (directive === undefined) return offset
-    offset = directive[0] - 1
-  }
-}
-
-/**
  * Whether the `;` at `offset`, which ends the statement that starts at
  * `statementStart` on the line that starts at `lineStart`, is not printed (see
  * `findTextLineSemicolons`). The printer of a description block asks it of the
@@ -1920,7 +1933,7 @@ export function isLeftOutSemicolon(
     !followsLineSeparator(source, offset) &&
     !separatesDirectionFromValue(source, offset) &&
     !keepsStyleTerminatorBeforeComment(source, offset) &&
-    !canIgnoreSemicolon(source, lineStart, offset)
+    !canIgnoreSemicolonBefore(source, lineStart, offset)
   )
 }
 
@@ -4621,6 +4634,38 @@ export function canIgnoreSemicolon(
 ): boolean {
   const { text } = joinSegments(readSegments(source, start, end), " ")
   return styleRuleStretch(text, text.lastIndexOf(";")) !== undefined
+}
+
+/**
+ * The offset of the first `;` from `start` to the end of its line that
+ * `canIgnoreSemicolon` finds ignorable, or `Infinity`.
+ */
+const findFirstIgnorableSemicolon = readOnceEach(
+  (source: Source, start: number): number => {
+    const { text, offsets } = joinSegments(
+      readSegments(source, start, lineEndOf(source, start)),
+      " ",
+    )
+    const word = findStyleWord(text)
+    const colon = word === -1 ? -1 : text.indexOf(":", word)
+    const hash = colon === -1 ? -1 : text.indexOf("#", colon + 1)
+    const semicolon = hash === -1 ? -1 : text.indexOf(";", hash + 1)
+    return semicolon === -1 ? Infinity : offsets[semicolon]
+  },
+)
+
+/**
+ * `canIgnoreSemicolon` of the text from `start` to `offset`, read on the line
+ * of `offset` only. The line is read once, since it can hold many statements
+ * that ask.
+ */
+export function canIgnoreSemicolonBefore(
+  source: Source,
+  start: number,
+  offset: number,
+): boolean {
+  const from = Math.max(start, lineStartOf(source, offset))
+  return findFirstIgnorableSemicolon(source, from) < offset
 }
 
 /**

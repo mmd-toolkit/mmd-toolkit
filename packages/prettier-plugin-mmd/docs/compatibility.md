@@ -19761,16 +19761,23 @@ space, counts as a space does; a `title` of a sequence diagram, a timeline, a
 Gantt chart, and a user journey keeps it, and the `;` before it with it. The `;`
 stays where the rule would ignore another `;` of the line without it, as in
 `title style:#x;;`, where the rule matches only with a `style` or a `classDef`
-of an earlier statement of the line, where the text before it already holds
-`style` or `classDef`, a `:`, a `#`, and a `;` in that order, also where the
-rule reads no match there, as in `title style: #x; style:#y;`, where a `%%`
-stands between the start of the statement and the `;`, and where a comment
-follows it. With directives after the `;`, the line is printed as it is without
-the `;`: a pie `title style:#x;%%{x}%%` is printed `title style:#x %%{x}%%`. A
-comment that a C4 or a use case diagram prints on the next line, in place of a
-U+2028 or a U+2029 after the `;`, does not keep it: `accTitle: a style:#x;`,
-U+2028, and `%% c` is printed `accTitle: a style:#x` and, on the next line,
-`%% c`.
+of an earlier statement that is printed on the same line, where the text before
+it already holds `style` or `classDef`, a `:`, a `#`, and a `;` in that order,
+also where the rule reads no match there, as in `title style: #x; style:#y;`,
+where a `%%` stands between the start of the statement and the `;`, and where a
+comment follows it. Where the formatter prints that earlier statement on a line
+of its own, the `;` is not printed: `style A fill:red; accTitle: a:#x;` of a
+flowchart is printed `style A fill: red` and, on the next line,
+`accTitle: a:#x`.
+
+[fixture:
+flowchart/statements-one-per-line/style-before-accessibility-title-split-semicolon-dropped]
+
+With directives after the `;`, the line is printed as it is without the `;`: a
+pie `title style:#x;%%{x}%%` is printed `title style:#x %%{x}%%`. A comment that
+a C4 or a use case diagram prints on the next line, in place of a U+2028 or a
+U+2029 after the `;`, does not keep it: `accTitle: a style:#x;`, U+2028, and
+`%% c` is printed `accTitle: a style:#x` and, on the next line, `%% c`.
 
 [test: c4: ls-comment-after-acc-title-with-ignored-semicolon] [test: c4:
 ls-comment-after-acc-title-with-ignored-semicolon-and-no-break-space] [test: c4:

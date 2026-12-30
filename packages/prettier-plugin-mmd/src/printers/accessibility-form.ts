@@ -9,7 +9,7 @@ import {
   isIgnoredByLineRule,
   findIgnoredByLineRule,
   isLeftOutSemicolon,
-  canIgnoreSemicolon,
+  canIgnoreSemicolonBefore,
   isNextToSemicolon,
   nodesAt,
   holdsJoiningRegion,
@@ -827,7 +827,7 @@ function printedColonEdits(
       block.afterText.length === 0 &&
       !isNextToSemicolon(source, last) &&
       !ignoresReadSemicolonWithout(source, [lineStart, last]) &&
-      !canIgnoreSemicolon(source, lineStart, last)) ||
+      !canIgnoreSemicolonBefore(source, lineStart, last)) ||
       isLeftOutSemicolon(source, lineStart, last, lineStart))
   if (leavesOutSemicolon)
     ending.push({ range: [last, last + 1], replacement: "" })
