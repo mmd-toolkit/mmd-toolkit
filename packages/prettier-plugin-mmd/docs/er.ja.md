@@ -927,11 +927,19 @@ ASCII 外の文字）があれば、その行に残します。
 mermaid.js は、テキストを読む前にディレクティブを取り除くからです。
 直後に文が続くそのほかの数は、その文と分けます。
 `2.5x` の `2.5`、`12"x"` の `12`、`1é` の `1` などです。
-そうして残す実体の行は、空白を書かれたままにし、
+そうして残す実体の行は書かれたまま印字しますが、
+行の単位の間に連なる空白とタブは 1 つの空白にします。
+図は同じで、
+Prettier は 2 つの語の間に空白を 1
+つ印字するからです（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+`1a`、空白 3 つ、`B` は `1a B` と印字します。
 その行の関係のカーディナリティと線は記号で印字します。
 記号は[関係の空白](#関係の空白)にあります。
 その行で終わる subgraph も、ヘッダーから `end` まで、
-行ごとの 1 段の字下げなしで、同じように空白を書かれたままにします。
+行ごとの 1 段の字下げなしで、同じように印字します。
+
+[fixture: statements-one-per-line/number-name-spaces-kept-line]
+[fixture: statements-one-per-line/number-name-spaces-kept-subgraph]
 
 [fixture: statements-one-per-line/number-name-then-name-kept]
 [fixture: statements-one-per-line/number-name-one-digit-kept]

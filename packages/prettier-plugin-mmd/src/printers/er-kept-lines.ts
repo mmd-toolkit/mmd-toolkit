@@ -1,6 +1,7 @@
 import { appendItems } from "./collections.ts"
 import type {
   ErAccDescrBlockStatement,
+  ErEntityStatement,
   ErStatement,
   ErSubgraphStatement,
   Node,
@@ -9,6 +10,7 @@ import type {
 import type { BlockRules } from "./blocks.ts"
 import { findWrittenStretches } from "./blocks.ts"
 import { findNodes } from "./collections.ts"
+import type { Respelling } from "./spelling.ts"
 import {
   classifyErStatement,
   decideAttributeBreaks,
@@ -56,6 +58,7 @@ import {
   findTokenEndingBefore,
   findStructuralToken,
   findTokensBetween,
+  isSpaceOrTab,
   findTokenStartingAt,
   findTriviaAt,
   findTriviaBetween,
@@ -1077,16 +1080,7 @@ function findLinesReadByTheirPlace(
       index,
     )
     if (keptLine !== null) lines.push(keptLine)
-    if (
-      isNameAlone(statement) &&
-      statement.name.type === "ErIdentifier" &&
-      (statement.name.name === "1"
-        ? startsLikeRuleEleven(source, statement.range[1])
-        : isWholeNumber(statement.name.name) &&
-          continuesName(
-            source.text.charAt(skipRemoved(source, statement.range[1])),
-          ))
-    ) {
+    if (isNumberReadWithNext(source, statement)) {
       lines.push(lineStartOf(source, statement.range[0]))
     }
     if (
@@ -1103,6 +1097,69 @@ function findLinesReadByTheirPlace(
     }
   }
   return lines
+}
+
+/**
+ * Whether the statement is an entity named by a number that is read with the
+ * character right after it (see `findLinesReadByTheirPlace`).
+ */
+function isNumberReadWithNext(source: Source, statement: ErStatement): boolean {
+  return (
+    isNameAlone(statement) &&
+    statement.name.type === "ErIdentifier" &&
+    (statement.name.name === "1"
+      ? startsLikeRuleEleven(source, statement.range[1])
+      : isWholeNumber(statement.name.name) &&
+        continuesName(
+          source.text.charAt(skipRemoved(source, statement.range[1])),
+        ))
+  )
+}
+
+/** Whether the node is an entity statement. */
+function isEntityStatement(node: Node): node is ErEntityStatement {
+  return node.type === "ErEntityStatement"
+}
+
+/**
+ * Prints each run of spaces and tabs between two units of a line that stays
+ * for a number name, and of a subgraph that ends on such a line, as one space
+ * (docs/er.md, Statements one per line).
+ */
+export function findErNumberLineRespellings(
+  source: Source,
+  map: Map<number, Respelling>,
+): void {
+  const lines = new Set<number>()
+  for (const node of findNodes(source.root, isEntityStatement)) {
+    if (isNumberReadWithNext(source, node))
+      lines.add(lineStartOf(source, node.range[0]))
+  }
+  if (lines.size === 0) return
+  // Where the kept subgraphs start and end, in the order of the source.
+  const kept = findNodes(
+    source.root,
+    (node) =>
+      node.type === "ErSubgraphStatement" &&
+      lines.has(lineStartOf(source, node.range[1])),
+  ).map((node) => node.range)
+  let subgraph = 0
+  let keptEnd = 0
+  const length = source.text.length
+  const units = [
+    ...findTokensBetween(source, 0, length),
+    ...findTriviaBetween(source, 0, length),
+  ].sort((a, b) => a.range[0] - b.range[0])
+  for (let index = 1; index < units.length; index++) {
+    const from = units[index - 1].range[1]
+    const to = units[index].range[0]
+    const gap = source.text.slice(from, to)
+    if (gap === " " || gap === "" || ![...gap].every(isSpaceOrTab)) continue
+    while (subgraph < kept.length && kept[subgraph][0] <= from)
+      keptEnd = Math.max(keptEnd, kept[subgraph++][1])
+    if (from < keptEnd || lines.has(lineStartOf(source, from)))
+      map.set(from, { end: to, text: " " })
+  }
 }
 
 /**

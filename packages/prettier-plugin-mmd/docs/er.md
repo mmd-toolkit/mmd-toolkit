@@ -987,11 +987,17 @@ Directives between the number and that character change nothing, since
 mermaid.js removes the directives before it reads the text. Any other number
 that a statement follows right after, such as the `2.5` of `2.5x`, the `12` of
 `12"x"`, or the `1` of `1é`, is split from that statement. The line of such a
-kept entity keeps its whitespace as written, and the cardinalities and the line
+kept entity is printed as written, but that a run of spaces and tabs between two
+of its units is one space, which draws the same, as Prettier prints one space
+between two words ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)):
+`1a`, three spaces, and `B` are printed `1a B`. The cardinalities and the line
 of a relationship on it are printed as symbols (see
-[Relationship spacing](#relationship-spacing)). A subgraph that ends on it keeps
-its whitespace so too, from its header to its `end`, without the indentation of
-a level for its lines.
+[Relationship spacing](#relationship-spacing)). A subgraph that ends on it is
+printed so too, from its header to its `end`, without the indentation of a level
+for its lines.
+
+[fixture: statements-one-per-line/number-name-spaces-kept-line] [fixture:
+statements-one-per-line/number-name-spaces-kept-subgraph]
 
 [fixture: statements-one-per-line/number-name-then-name-kept] [fixture:
 statements-one-per-line/number-name-one-digit-kept] [fixture:
