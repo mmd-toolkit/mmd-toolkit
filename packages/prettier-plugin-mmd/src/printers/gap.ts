@@ -2099,8 +2099,10 @@ export function followsOnlyDirectivesOnItsLine(
     holdsDirective = true
     position = directive.range[0]
   }
+  const before = source.text[position - 1]
   return (
-    holdsDirective && (position === 0 || source.text[position - 1] === "\n")
+    holdsDirective &&
+    (position === 0 || before === "\n" || isLineSeparator(before))
   )
 }
 
