@@ -1990,12 +1990,15 @@ export function editsBesides(
  * Prints the replacement of each edit in place of its range, in the atom that
  * holds the range: the atom is given a replacement that leaves the rest of its
  * text as written. An edit that no atom holds whole (a gap between two atoms,
- * which a rule of its own handles), an edit in an atom that already has a
- * replacement, and one that changes nothing are left out. The atoms are those
- * of `collectAtoms` and `protectSemicolonPrefixes`. The edits of one atom are
- * applied in the order of the text; an insertion comes before an edit that
- * starts at the same offset, so that the text that the insertion goes before is
- * not printed twice. The ranges of two edits do not otherwise overlap.
+ * which a rule of its own handles), an edit in an atom that has a planned
+ * layout, and one that changes nothing are left out. The atoms are those of
+ * `collectAtoms` and `protectSemicolonPrefixes`. An atom that has the edits of
+ * an earlier call keeps them and gets the new ones beside them (see
+ * `editsBesides`): of two edits of the same text, the earlier one stands. The
+ * edits of one atom are applied in the order of the text; an insertion comes
+ * before an edit that starts at the same offset, so that the text that the
+ * insertion goes before is not printed twice. The ranges of the edits of one
+ * call do not otherwise overlap.
  */
 export function replaceInAtoms(
   source: Source,
@@ -2010,7 +2013,7 @@ export function replaceInAtoms(
     if (
       found === undefined ||
       found.start > edit.range[0] ||
-      found.doc !== undefined
+      (found.doc !== undefined && found.edits === undefined)
     )
       continue
     if (edit.replacement === source.text.slice(...edit.range)) continue
@@ -2020,7 +2023,8 @@ export function replaceInAtoms(
   }
   for (const [index, list] of byAtom) {
     const atom = atoms[index]
-    const sorted = list.sort(
+    const earlier = atom.edits ?? []
+    const sorted = [...earlier, ...editsBesides(earlier, list)].sort(
       (a, b) => a.range[0] - b.range[0] || a.range[1] - b.range[1],
     )
     atoms[index] = {

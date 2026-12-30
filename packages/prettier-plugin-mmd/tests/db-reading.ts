@@ -378,6 +378,31 @@ function droppableEntryCommasOf(
   return offsets
 }
 
+/**
+ * The offsets of the `,` before the `}` of the metadata of a use case diagram
+ * on one line, which formatting drops, also before a `;` that the line rule
+ * ignores (docs/usecase.md, Native metadata).
+ */
+function droppableMetadataCommasOf(text: string, root: Root): number[] {
+  const offsets: number[] = []
+  walk(root.body, (node) => {
+    if (node.type !== "UsecaseMetadata") return
+    const [start, end] = (node as unknown as { range: Range }).range
+    if (text.slice(start, end).includes("\n")) return
+    const last = root.tokens.findLast(
+      (token) =>
+        start <= token.range[0] &&
+        token.range[1] < end &&
+        token.value !== ";" &&
+        ![...root.comments, ...root.directives].some(
+          (item) => item.range[0] === token.range[0],
+        ),
+    )
+    if (last?.value === ",") offsets.push(last.range[0])
+  })
+  return offsets
+}
+
 /** The nodes of an accessibility description, in source order. */
 function accessibilityNodesOf(root: Root): { type: string; range: Range }[] {
   const nodes: { type: string; range: Range }[] = []
@@ -509,9 +534,10 @@ function directionsPrintedAsComments(
 /**
  * Compare authored text while allowing treeview's explicitly redrawn outer box
  * structure. Only the `;` of `droppableSemicolonsOf` and the `,` of
- * `droppableEntryCommasOf` and `droppableListCommasOf` may be removed from the
- * input. Ignore common.md's whitespace (including BOM) and frontmatter;
- * describeFrontmatterChange checks its YAML separately.
+ * `droppableMetadataCommasOf`, `droppableEntryCommasOf`, and
+ * `droppableListCommasOf` may be removed from the input. Ignore common.md's
+ * whitespace (including BOM) and frontmatter; describeFrontmatterChange checks
+ * its YAML separately.
  */
 export function writtenTextKeptUpToSeparators(
   before: string,
@@ -573,6 +599,7 @@ function matchesRespellings(
   )
   const droppable = new Set([
     ...droppableSemicolonsOf(before, beforeRoot),
+    ...droppableMetadataCommasOf(before, beforeRoot),
     ...droppableEntryCommasOf(before, beforeRoot, after),
     ...accessibility.closings,
     ...droppableListCommasOf(before, spellings),
