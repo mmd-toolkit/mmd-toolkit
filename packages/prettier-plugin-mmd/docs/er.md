@@ -1016,7 +1016,19 @@ of its units is one space, which draws the same, as Prettier prints one space
 between two words ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)):
 `1a`, three spaces, and `B` are printed `1a B`. The cardinalities and the line
 of a relationship on it are printed as symbols (see
-[Relationship spacing](#relationship-spacing)). A block or a subgraph that
+[Relationship spacing](#relationship-spacing)). A run stays as written between
+two words that stand side by side in a keyword of several words, since with one
+space mermaid.js reads the keyword (diagrams/er.md, Keywords and what follows
+them): `1a zero  or  more` names the entities `zero`, `or`, and `more`, and
+`zero or more` is a cardinality. The words are the ones that mermaid.js reads
+without directives, and the second one also counts where it only starts a word,
+as in `more-x`, since a keyword ends there too. A run beside a word that is
+printed as a relationship symbol is one space. The runs also stay on a line that
+is kept for another reason too, such as a line that holds a `;`, an attribute
+block line that a `~` keeps, a line that a comment line after U+2028 or U+2029
+joins, a line with a directive that is not closed, or the names of a `class`
+statement whose gaps stay. They stay too in a subgraph whose `end` line holds
+such a `;`, such a comment line, or such a directive. A block or a subgraph that
 closes on a line that only such entities keep is printed as any other, with the
 statements of that line together on it and a run of whitespace between them as
 one space, so `}   1b   C` is printed `} 1b C` (see
@@ -1026,7 +1038,20 @@ as written with it, the subgraph from its header to its `end`, without the
 indentation of a level for its lines.
 
 [fixture: statements-one-per-line/number-name-spaces-kept-line] [fixture:
-statements-one-per-line/number-name-spaces-kept-subgraph]
+statements-one-per-line/number-name-spaces-kept-subgraph] [fixture:
+statements-one-per-line/number-name-spaces-kept-before-keyword] [fixture:
+statements-one-per-line/number-name-spaces-kept-on-a-line-kept-otherwise]
+[fixture: statements-one-per-line/number-name-spaces-collapsed-before-a-symbol]
+[fixture:
+statements-one-per-line/number-name-spaces-kept-in-subgraph-with-semicolon]
+[fixture: statements-one-per-line/number-name-before-end-with-semicolon-kept]
+[test: the runs on a number-name line that a comment region after U+2028 joins,
+in an ER diagram] [test: the runs on a number-name line after a comment region
+that joins it, in an ER diagram] [test: the runs before the names of a `class`
+statement after U+00A0 on a number-name line, in an ER diagram] [test: a
+directive in the gap before a name of a `class` statement after U+00A0 on a
+number-name line, in an ER diagram] [test: the runs on a number-name line in a
+subgraph whose `end` line stays for U+2028, in an ER diagram]
 
 [fixture: statements-one-per-line/number-name-then-name-kept] [fixture:
 statements-one-per-line/number-name-one-digit-kept] [fixture:

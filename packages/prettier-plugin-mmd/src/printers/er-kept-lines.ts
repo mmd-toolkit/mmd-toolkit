@@ -5,6 +5,7 @@ import type {
   ErSubgraphStatement,
   Node,
   Range,
+  Token,
 } from "@mmd-toolkit/ast"
 import type { BlockRules } from "./blocks.ts"
 import { findWrittenStretches } from "./blocks.ts"
@@ -1143,27 +1144,112 @@ function findLinesKeptForNumberNamesAlone(source: Source): ReadonlySet<number> {
 }
 
 /**
+ * The words that stand side by side in a keyword of several words, which
+ * mermaid.js reads as one only with exactly one space between them
+ * (diagrams/er.md, Keywords and what follows them).
+ */
+const wordsSideBySideInKeywords: readonly (readonly [string, string])[] = [
+  ["only", "one"],
+  ["zero", "or"],
+  ["one", "or"],
+  ["or", "zero"],
+  ["or", "one"],
+  ["or", "more"],
+  ["or", "many"],
+  ["optionally", "to"],
+]
+
+/**
+ * Whether mermaid.js may read a keyword from `before` and `after` with one
+ * space between them. A keyword ends where a word does, so `more-x` starts
+ * with one.
+ */
+function mayMakeKeyword(before: string, after: string): boolean {
+  return wordsSideBySideInKeywords.some(
+    ([first, second]) =>
+      before === first &&
+      after.startsWith(second) &&
+      !isWordCharacter(after[second.length]),
+  )
+}
+
+/**
  * Prints each run of spaces and tabs between two units of a line that stays for
- * a number name alone as one space (docs/er.md, Statements one per line).
+ * a number name alone as one space, except between two words that would make a
+ * keyword (docs/er.md, Statements one per line).
  */
 export function findErNumberLineRespellings(
   source: Source,
   map: Map<number, Respelling>,
 ): void {
-  const lines = findLinesKeptForNumberNamesAlone(source)
-  if (lines.size === 0) return
-  const length = source.text.length
-  const units = [
-    ...findTokensBetween(source, 0, length),
-    ...findTriviaBetween(source, 0, length),
-  ].sort((a, b) => a.range[0] - b.range[0])
+  const numberLines = findLinesKeptForNumberNamesAlone(source)
+  if (numberLines.size === 0) return
+  const tokens = findTokensBetween(source, 0, source.text.length)
+  const trivia = findTriviaBetween(source, 0, source.text.length)
+  // The lines that stay as written for another reason too: their whitespace
+  // stays.
+  const otherwiseKept = new Set([
+    ...findErKeptLines(source).joined,
+    // The lines that a comment region after a U+2028 or a U+2029 joins, and
+    // those of a directive that is not closed.
+    ...source.joiningRegions.flatMap(({ comment, end }) => [
+      lineStartOf(source, comment.range[0]),
+      lineStartOf(source, end),
+    ]),
+    ...trivia
+      .filter((item) => item.type === "Directive" && !item.closed)
+      .map((item) => lineStartOf(source, item.range[0])),
+  ])
+  const lines = new Set(
+    [...numberLines].filter((line) => !otherwiseKept.has(line)),
+  )
+  // The subgraphs whose `end` line is one of them, in the order of the source:
+  // they are printed as written, with the lines in them.
+  const keptSubgraphs = findNodes(
+    source.root,
+    (node) =>
+      node.type === "ErSubgraphStatement" &&
+      otherwiseKept.has(lineStartOf(source, node.range[1])),
+  ).map((node) => node.range)
+  let subgraph = 0
+  let keptEnd = 0
+  const classNameGaps = findErClassNameGaps(source)
+  // mermaid.js removes directives before it reads, so the words beside a gap
+  // are the ones beside it without them.
+  const words = tokens.filter((token) => token.type !== "Directive")
+
+  /** The word of a token as mermaid.js reads it, in lower case. */
+  function readWordAt(token: Token): string {
+    return toAsciiLowerCase(textRead(source, ...token.range))
+  }
+
+  const units = [...tokens, ...trivia].sort((a, b) => a.range[0] - b.range[0])
+  let next = 0
   for (let index = 1; index < units.length; index++) {
     const from = units[index - 1].range[1]
     const to = units[index].range[0]
     const gap = source.text.slice(from, to)
     if (gap === " " || gap === "" || ![...gap].every(isSpaceOrTab)) continue
-    if (lines.has(lineStartOf(source, from)))
-      map.set(from, { end: to, text: " " })
+    while (
+      subgraph < keptSubgraphs.length &&
+      keptSubgraphs[subgraph][0] <= from
+    )
+      keptEnd = Math.max(keptEnd, keptSubgraphs[subgraph++][1])
+    if (from < keptEnd || !lines.has(lineStartOf(source, from))) continue
+    while (next < words.length && words[next].range[0] < to) next++
+    const before = words[next - 1]
+    const after = words.at(next)
+    if (after !== undefined) {
+      if (classNameGaps.has(after.range[0])) continue
+      // A word that is printed as a symbol makes no keyword.
+      if (
+        !map.has(before.range[0]) &&
+        !map.has(after.range[0]) &&
+        mayMakeKeyword(readWordAt(before), readWordAt(after))
+      )
+        continue
+    }
+    map.set(from, { end: to, text: " " })
   }
 }
 

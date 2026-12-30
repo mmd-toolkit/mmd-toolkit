@@ -7072,6 +7072,31 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n1A {\n  int x }\u2028B\n",
     "erDiagram\n  1A {\n    int x\n  }\n  \u2028B\n",
   ],
+  [
+    "the runs on a number-name line that a comment region after U+2028 joins, in an ER diagram",
+    "erDiagram\n1a   B\u2028%% c\nC\n",
+    "erDiagram\n  1a   B\u2028%% c\nC\n",
+  ],
+  [
+    "the runs on a number-name line after a comment region that joins it, in an ER diagram",
+    "erDiagram\nC\u2028%% c\n1a   B\n",
+    "erDiagram\n  C\u2028%% c\n1a   B\n",
+  ],
+  [
+    "the runs before the names of a `class` statement after U+00A0 on a number-name line, in an ER diagram",
+    "erDiagram\n\u00a0class \nA   a 1b\n",
+    "erDiagram\n  \u00a0class \nA   a 1b\n",
+  ],
+  [
+    "a directive in the gap before a name of a `class` statement after U+00A0 on a number-name line, in an ER diagram",
+    "erDiagram\n\u00a0class \nA   %%{init: {}}%%   a 1b\n",
+    "erDiagram\n  \u00a0class \nA   %%{init: {}}%%   a 1b\n",
+  ],
+  [
+    "the runs on a number-name line in a subgraph whose `end` line stays for U+2028, in an ER diagram",
+    "erDiagram\nsubgraph s\n  1a   B\nend\u2028%% c\nC\n",
+    "erDiagram\n  subgraph s\n  1a   B\nend\u2028%% c\nC\n",
+  ],
 ]
 
 /**
