@@ -99,8 +99,10 @@ const textsOfStyledDiagrams: Readonly<Record<string, readonly string[]>> = {
   Flowchart: [],
   Agentflow: [],
   Block: ["BlockClassStatement", "BlockShape"],
-  Class: ["ClassAttribute", "ClassMethod"],
-  State: [],
+  Class: ["ClassAttribute", "ClassMethod", "ClassNamespaceStatement"],
+  // The class names of a `class` statement are not drawn: mermaid.js writes
+  // them into the `class` attribute of a state.
+  State: ["StateClassStatement"],
   Er: ["ErAttribute"],
   Treemap: ["TreemapLeaf", "TreemapSection"],
   // `style item white-space:pre` was drawn on the label of a text too: mermaid.js
