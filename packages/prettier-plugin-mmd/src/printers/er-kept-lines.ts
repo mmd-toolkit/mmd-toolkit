@@ -849,7 +849,7 @@ export function erStretchRules(
     holdsStatements: (statement) => holdsErStatements(source, statement),
     // docs/er.md, Attribute blocks and Subgraphs.
     printsBlocksAroundVerbatimLines: true,
-    printedClosingLines: findLinesKeptForNumberNamesAlone(source),
+    printedClosingLines: splitNumberNameLines(source, kept).alone,
     endsStretchBefore: (statement) =>
       startsBlockAfterJoinedLine(source, statement),
   }
@@ -1119,28 +1119,56 @@ function findNumberNameLines(source: Source): readonly number[] {
   ).map((node) => lineStartOf(source, node.range[0]))
 }
 
+const numberNameLinesByKept = new WeakMap<KeptLines, NumberNameLines>()
+
+/** The lines of `splitNumberNameLines`. */
+interface NumberNameLines {
+  readonly alone: ReadonlySet<number>
+  readonly otherwiseKept: ReadonlySet<number>
+}
+
 /**
- * The lines of `findNumberNameLines` that nothing else keeps: neither a `;`,
- * nor another reason of `findErVerbatimLines`, nor a comment region or a
- * directive that is not closed and joins the next line to them. A block that
- * closes on such a line is printed as a block, since the statements of the line
- * stay together on it as on any line (docs/er.md, Attribute blocks).
+ * The lines of `findNumberNameLines` apart from the lines that something else
+ * keeps. `alone` are those of them that nothing else keeps: a block that closes
+ * on one is printed as a block, since the statements of the line stay together
+ * on it as on any line (docs/er.md, Attribute blocks), and its runs of spaces
+ * and tabs are one space. `otherwiseKept` are the lines, of a number name or
+ * not, that are kept by `kept.joined`, which holds the lines of a `;` that
+ * stays, by a reason of `findErVerbatimLines` other than a number name, or by
+ * a comment region or a directive that is not closed and joins the next line to
+ * them, and the lines of a number name that hold a `;`, which stays with them.
  */
-function findLinesKeptForNumberNamesAlone(source: Source): ReadonlySet<number> {
+function splitNumberNameLines(
+  source: Source,
+  kept: KeptLines,
+): NumberNameLines {
+  const cached = numberNameLinesByKept.get(kept)
+  if (cached !== undefined) return cached
   const { body } = diagramOf(source)
-  const others = new Set([
+  const otherwiseKept = new Set([
+    ...kept.joined,
     ...findLinesEndedBySemicolon(source),
     ...findLinesReadByTheirPlace(source, body),
     ...findAttributeLinesWithTildes(source, body),
     ...[...source.removedLineFeeds].map((at) => lineStartOf(source, at)),
+    ...source.joiningRegions.flatMap(({ comment, end }) => [
+      lineStartOf(source, comment.range[0]),
+      lineStartOf(source, end),
+    ]),
+    ...findTriviaBetween(source, 0, source.text.length)
+      .filter((item) => item.type === "Directive" && !item.closed)
+      .map((item) => lineStartOf(source, item.range[0])),
   ])
-  return new Set(
-    findNumberNameLines(source).filter(
-      (line) =>
-        !others.has(line) &&
-        !source.text.slice(line, lineEndOf(source, line)).includes(";"),
-    ),
-  )
+  const alone = new Set<number>()
+  // One search per line, however many number names it holds.
+  for (const line of new Set(findNumberNameLines(source))) {
+    if (source.text.slice(line, lineEndOf(source, line)).includes(";"))
+      otherwiseKept.add(line)
+    else if (!otherwiseKept.has(line)) alone.add(line)
+  }
+  const lines = { alone, otherwiseKept }
+  numberNameLinesByKept.set(kept, lines)
+  return lines
 }
 
 /**
@@ -1182,29 +1210,15 @@ export function findErNumberLineRespellings(
   source: Source,
   map: Map<number, Respelling>,
 ): void {
-  const numberLines = findLinesKeptForNumberNamesAlone(source)
-  if (numberLines.size === 0) return
+  const { alone, otherwiseKept } = splitNumberNameLines(
+    source,
+    findErKeptLines(source),
+  )
+  if (alone.size === 0) return
   const tokens = findTokensBetween(source, 0, source.text.length)
   const trivia = findTriviaBetween(source, 0, source.text.length)
-  // The lines that stay as written for another reason too: their whitespace
-  // stays.
-  const otherwiseKept = new Set([
-    ...findErKeptLines(source).joined,
-    // The lines that a comment region after a U+2028 or a U+2029 joins, and
-    // those of a directive that is not closed.
-    ...source.joiningRegions.flatMap(({ comment, end }) => [
-      lineStartOf(source, comment.range[0]),
-      lineStartOf(source, end),
-    ]),
-    ...trivia
-      .filter((item) => item.type === "Directive" && !item.closed)
-      .map((item) => lineStartOf(source, item.range[0])),
-  ])
-  const lines = new Set(
-    [...numberLines].filter((line) => !otherwiseKept.has(line)),
-  )
-  // The subgraphs whose `end` line is one of them, in the order of the source:
-  // they are printed as written, with the lines in them.
+  // The subgraphs whose `end` line something else keeps, in the order of the
+  // source: the runs of the lines in them stay too.
   const keptSubgraphs = findNodes(
     source.root,
     (node) =>
@@ -1235,7 +1249,7 @@ export function findErNumberLineRespellings(
       keptSubgraphs[subgraph][0] <= from
     )
       keptEnd = Math.max(keptEnd, keptSubgraphs[subgraph++][1])
-    if (from < keptEnd || !lines.has(lineStartOf(source, from))) continue
+    if (from < keptEnd || !alone.has(lineStartOf(source, from))) continue
     while (next < words.length && words[next].range[0] < to) next++
     const before = words[next - 1]
     const after = words.at(next)

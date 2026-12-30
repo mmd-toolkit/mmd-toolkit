@@ -967,8 +967,9 @@ Prettier は 2 つの語の間に空白を 1
 `;` がある行、`~` で残る属性ブロックの行、
 U+2028 か U+2029 の後のコメント行がつなぐ行、
 閉じていないディレクティブがある行、隙間が残る `class` 文の名前の前などです。
-`end` の行にそうした `;`、コメント行、
-ディレクティブがある subgraph の中でも残します。
+`end` の行がこれらの理由で残る subgraph の中でも残します。
+取り除く `;` はその理由になりません。
+`"style:#x" end;` は、subgraph の中の空白の連なりを残しません。
 そのような実体だけのために残る行で閉じるブロックと subgraph は、
 ほかと同じに印字します。
 その行の文はまとめたまま置き、文の間の空白の連なりは空白 1 つにします。
@@ -982,7 +983,17 @@ subgraph は、ヘッダーから `end` まで、行ごとの 1 段の字下げ�
 [fixture: statements-one-per-line/number-name-spaces-kept-before-keyword]
 [fixture: statements-one-per-line/number-name-spaces-kept-on-a-line-kept-otherwise]
 [fixture: statements-one-per-line/number-name-spaces-collapsed-before-a-symbol]
-[fixture: statements-one-per-line/number-name-spaces-kept-in-subgraph-with-semicolon]
+[fixture:
+statements-one-per-line/number-name-spaces-kept-in-subgraph-with-semicolon]
+[fixture:
+statements-one-per-line/number-name-spaces-kept-in-subgraph-with-tilde-end]
+[fixture:
+statements-one-per-line/number-name-closing-with-unclosed-directive-kept]
+[fixture:
+statements-one-per-line/number-name-spaces-in-subgraph-with-dropped-semicolon-end]
+[fixture:
+statements-one-per-line/number-name-spaces-kept-in-subgraph-with-number-name-semicolon-end]
+[test: the runs on a number-name line in a subgraph whose `end` line starts a statement with U+00A0, in an ER diagram]
 [fixture: statements-one-per-line/number-name-before-end-with-semicolon-kept]
 [test: the runs on a number-name line that a comment region after U+2028 joins,
 in an ER diagram] [test: the runs on a number-name line after a comment region

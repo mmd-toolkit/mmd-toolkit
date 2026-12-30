@@ -7097,6 +7097,11 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\nsubgraph s\n  1a   B\nend\u2028%% c\nC\n",
     "erDiagram\n  subgraph s\n  1a   B\nend\u2028%% c\nC\n",
   ],
+  [
+    "the runs on a number-name line in a subgraph whose `end` line starts a statement with U+00A0, in an ER diagram",
+    "erDiagram\nsubgraph S\n  1a   B\nend 1b X \u00a0class A   a\n",
+    "erDiagram\n  subgraph S\n  1a   B\nend 1b X \u00a0class A   a\n",
+  ],
 ]
 
 /**

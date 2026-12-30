@@ -1027,8 +1027,9 @@ printed as a relationship symbol is one space. The runs also stay on a line that
 is kept for another reason too, such as a line that holds a `;`, an attribute
 block line that a `~` keeps, a line that a comment line after U+2028 or U+2029
 joins, a line with a directive that is not closed, or the names of a `class`
-statement whose gaps stay. They stay too in a subgraph whose `end` line holds
-such a `;`, such a comment line, or such a directive. A block or a subgraph that
+statement whose gaps stay. They stay too in a subgraph whose `end` line is kept
+for one of these reasons. A `;` that is dropped is none of them:
+`"style:#x" end;` keeps no run of its subgraph. A block or a subgraph that
 closes on a line that only such entities keep is printed as any other, with the
 statements of that line together on it and a run of whitespace between them as
 one space, so `}   1b   C` is printed `} 1b C` (see
@@ -1044,14 +1045,24 @@ statements-one-per-line/number-name-spaces-kept-on-a-line-kept-otherwise]
 [fixture: statements-one-per-line/number-name-spaces-collapsed-before-a-symbol]
 [fixture:
 statements-one-per-line/number-name-spaces-kept-in-subgraph-with-semicolon]
-[fixture: statements-one-per-line/number-name-before-end-with-semicolon-kept]
-[test: the runs on a number-name line that a comment region after U+2028 joins,
-in an ER diagram] [test: the runs on a number-name line after a comment region
-that joins it, in an ER diagram] [test: the runs before the names of a `class`
-statement after U+00A0 on a number-name line, in an ER diagram] [test: a
-directive in the gap before a name of a `class` statement after U+00A0 on a
-number-name line, in an ER diagram] [test: the runs on a number-name line in a
-subgraph whose `end` line stays for U+2028, in an ER diagram]
+[fixture:
+statements-one-per-line/number-name-spaces-kept-in-subgraph-with-tilde-end]
+[fixture:
+statements-one-per-line/number-name-closing-with-unclosed-directive-kept]
+[fixture:
+statements-one-per-line/number-name-spaces-in-subgraph-with-dropped-semicolon-end]
+[fixture:
+statements-one-per-line/number-name-spaces-kept-in-subgraph-with-number-name-semicolon-end]
+[test: the runs on a number-name line in a subgraph whose `end` line starts a
+statement with U+00A0, in an ER diagram] [fixture:
+statements-one-per-line/number-name-before-end-with-semicolon-kept] [test: the
+runs on a number-name line that a comment region after U+2028 joins, in an ER
+diagram] [test: the runs on a number-name line after a comment region that joins
+it, in an ER diagram] [test: the runs before the names of a `class` statement
+after U+00A0 on a number-name line, in an ER diagram] [test: a directive in the
+gap before a name of a `class` statement after U+00A0 on a number-name line, in
+an ER diagram] [test: the runs on a number-name line in a subgraph whose `end`
+line stays for U+2028, in an ER diagram]
 
 [fixture: statements-one-per-line/number-name-then-name-kept] [fixture:
 statements-one-per-line/number-name-one-digit-kept] [fixture:
