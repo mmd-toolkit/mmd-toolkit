@@ -1628,18 +1628,17 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [test: treemap/title/bare-title-comment-after-line-separator-kept]
 [test: treemap/title/bare-title-comment-after-paragraph-separator-kept]
 
-`title` 行か `accTitle:` 行のテキストの後に、
-空白だけを挟んで U+2028 か U+2029 があり、
-その後にディレクティブとコメントが続くとします（テキストがないときは、
-キーワードの後が同じです）。
-コメントの後に、空行が続き（その後にディレクティブの行があっても、なくても）、
-または、ディレクティブだけの行が続き、その後に section か leaf が続くとき、
-印字側はその文字で行を終えます。
-ディレクティブだけの行は、互いに接するディレクティブだけを含み、
-前にも間にも後にも空白がなく、`;` もない行です。
-ただし、その文字の前、または `accTitle:` 行のテキストの前に、
-ディレクティブがあるときは終えません（下を参照）。
-ディレクティブとコメントは、間に空白 1 つを置き、独立した行に印字します。
+`title` 行、`accTitle:` 行、`accDescr:` 行の後、
+テキストがない行ではキーワードの後に U+2028 か U+2029 があり、
+その後にコメントがあるとします。
+コメント行のすぐ後の行に文字がないとき、印字側はその文字で行を終え、
+ディレクティブとコメントは自分の行に印字します。
+その文字の前にディレクティブがあるときや、
+`title style:#x;` のように行に `;` があるときも同じです。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+ディレクティブの後のコメントの前には空白 1 つを置きます。
 行で何かの後に来るコメントと同じです（[Comments](#comments) を参照）。
 `title`、空白、その文字、空白、`%%{x}%%`、空白 2 つ、`%% c`、空行、`"A":1` は、
 `title`、`%%{x}%% %% c`、空行、`  "A": 1` と印字し、2 回目も同じです。
@@ -1659,33 +1658,11 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [test: treemap/title/title-text-line-separator-directive-comment-touch-before-empty-line-and-indented-directive-line]
 [test: treemap/title/title-text-line-separator-directive-comment-touch-before-empty-line-and-directive-line-with-two-directives]
 [test: treemap/title/acctitle-text-paragraph-separator-directive-comment-touch-before-empty-line-and-directive-line-with-trailing-blanks]
-
-コメントの後に、section か leaf、1 つ以上のコメント行と section か leaf、
-空行とコメント行と section か leaf、空白だけの行と section か leaf、
-コメントを含むディレクティブの行と section か leaf、
-ディレクティブだけではない行（ディレクティブの前か後に空白がある、`;` がある、
-ディレクティブの間に空白がある）と section か leaf のどれかが直後に続くときは、
-行を書かれたまま残します。
-
-[test: treemap/title/title-text-line-separator-directive-comment-before-two-comment-lines-kept]
-[test: treemap/title/bare-title-line-separator-directive-comment-before-row-kept]
-[test: treemap/title/bare-title-line-separator-directive-comment-before-comment-line-kept]
-[test: treemap/title/bare-title-line-separator-directive-comment-before-empty-line-and-comment-line-kept]
-[test: treemap/title/bare-title-line-separator-directive-comment-before-whitespace-line-kept]
-[test: treemap/title/bare-title-line-separator-directive-comment-before-directive-comment-line-kept]
-[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-trailing-blanks-kept]
-[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-semicolon-kept]
-[test: treemap/title/title-text-line-separator-directive-comment-before-indented-directive-line-kept]
-[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-two-directives-kept]
-[test: treemap/title/acctitle-text-paragraph-separator-directive-comment-before-directive-line-with-trailing-blanks-kept]
-
-コメントの後に、テキストの終わり（その後に改行があってもなくても）、
-コメント行とテキストの終わり、
-ディレクティブだけの行とテキストの終わりのどれかが続くときは、
-その文字で行を終え、ディレクティブとコメントの間は空白 1 つです。
-ディレクティブだけではない行とテキストの終わりが続くときは、
-行を書かれたまま残します。
-
+[test: treemap/title/bare-title-line-separator-directive-comment-before-whitespace-line-moved]
+[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-trailing-blanks-moved]
+[test: treemap/title/title-text-line-separator-directive-comment-before-indented-directive-line-moved]
+[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-two-directives-moved]
+[test: treemap/title/acctitle-text-paragraph-separator-directive-comment-before-directive-line-with-trailing-blanks-moved]
 [test: treemap/title/title-text-line-separator-directive-comment-at-end-without-line-feed-one-space]
 [test: treemap/title/bare-title-line-separator-directive-comment-at-end-one-space]
 [test: treemap/title/bare-title-line-separator-directive-comment-before-comment-line-at-end-one-space]
@@ -1693,34 +1670,40 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-at-end-one-space]
 [test: treemap/title/acctitle-text-line-separator-directive-comment-before-directive-line-at-end-one-space]
 [test: treemap/title/bare-title-paragraph-separator-directive-comment-before-directive-line-at-end-one-space]
-[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-trailing-blanks-at-end-kept]
-[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-semicolon-at-end-kept]
-[test: treemap/title/title-text-line-separator-directive-comment-before-indented-directive-line-at-end-kept]
-[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-two-directives-at-end-kept]
-[test: treemap/title/acctitle-text-paragraph-separator-directive-comment-before-directive-line-with-semicolon-at-end-kept]
-
-その文字の前、または `accTitle:` 行のテキストの前に、
-ディレクティブがあるときは、行を終えません。
-コメントの後に空行と section か leaf が続くときは、
-コメントの前の空白を 1 つにして印字します（[Comments](#comments) を参照）。
-section か leaf が直後に続くときは、行を書かれたまま残します。
-
-[test: treemap/title/bare-title-directive-before-line-separator-comment-kept]
-[test: treemap/title/acctitle-directive-text-line-separator-directive-comment-kept]
+[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-trailing-blanks-at-end-moved]
+[test: treemap/title/title-text-line-separator-directive-comment-before-indented-directive-line-at-end-moved]
+[test: treemap/title/bare-title-directive-before-line-separator-comment-moved]
+[test: treemap/title/acctitle-directive-text-line-separator-directive-comment-moved]
 [test: treemap/title/bare-title-directive-before-line-separator-directive-comment-before-empty-line-one-space]
 [test: treemap/title/acctitle-directive-text-line-separator-directive-comment-before-empty-line-one-space]
-[test: treemap/title/bare-title-directive-before-line-separator-directive-comment-before-row-kept]
-[test: treemap/title/acctitle-directive-text-line-separator-directive-comment-before-row-kept]
 [test: treemap/title/title-text-directive-before-line-separator-directive-comment-before-empty-line-one-space]
 [test: treemap/title/title-text-directive-before-paragraph-separator-directive-comment-before-empty-line-one-space]
+[test: treemap/title/title-text-ignored-semicolon-line-separator-directive-comment-moved]
+[test: treemap/title/title-text-two-ignored-semicolons-line-separator-directive-comment-moved]
 
-行の規則が無視する `;` がその文字の前にある（`title style:#x;` など）ために、
-その行が書かれたまま残す行であるときは、後に何が続いても書かれたまま残します。
-その文字の後の空白と、ディレクティブとコメントの間の空白を保ち、
-その文字で行を終えません。
+コメントの直後に section か leaf が続くとき、またはコメント行、
+コメントを含むディレクティブの行、
+`;` を含む行の後に section か leaf が続くとき、そして、
+テキストを終える行に間に空白のある 2 つのディレクティブがあるときは、
+行を書かれたまま残します。
+section か leaf の前の U+2028 か U+2029 の代わりに空白か改行を置くと、
+そのテキストを受け付ける、対象にする版は、別の図を描きます。
+
+[test: treemap/title/title-text-line-separator-directive-comment-before-two-comment-lines-kept]
+[test: treemap/title/bare-title-line-separator-directive-comment-before-row-kept]
+[test: treemap/title/bare-title-line-separator-directive-comment-before-comment-line-kept]
+[test: treemap/title/bare-title-line-separator-directive-comment-before-empty-line-and-comment-line-kept]
+[test: treemap/title/bare-title-line-separator-directive-comment-before-directive-comment-line-kept]
+[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-semicolon-kept]
+[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-semicolon-at-end-kept]
+[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-two-directives-at-end-kept]
+[test: treemap/title/acctitle-text-paragraph-separator-directive-comment-before-directive-line-with-semicolon-at-end-kept]
+[test: treemap/title/bare-title-directive-before-line-separator-directive-comment-before-row-kept]
+[test: treemap/title/acctitle-directive-text-line-separator-directive-comment-before-row-kept]
+
 その文字の後に閉じていないディレクティブがあり、
 その後ろのテキストが語の文字で始まらず、U+2028 も U+2029 も含まないときは、
-ディレクティブがテキストの残りを取るので、同じくその文字で行を終えません。
+ディレクティブがテキストの残りを取るので、その文字で行を終えません。
 `title T`、その文字、`%%{x`、空行、`"A":1` は、`title T %%{x`、空行、
 `"A":1` と印字します。
 後ろに語があるときは、ディレクティブはその語を引数として、
@@ -1736,15 +1719,10 @@ section か leaf が直後に続くときは、行を書かれたまま残しま
 `"A":1` の前に `y` があると、タイトルは `T`、空白、その文字、空白、
 `"A":1` になります。
 
-[test: treemap/title/title-text-ignored-semicolon-line-separator-directive-comment-kept]
-[test: treemap/title/title-text-two-ignored-semicolons-line-separator-directive-comment-kept]
 [test: treemap/title/title-text-line-separator-unclosed-directive-joins-rest]
 [test: treemap/title/title-text-line-separator-unclosed-directive-word-kept]
 [test: treemap title: U+2028 after the free-text argument of a directive that is not closed, before two lines]
 [test: treemap title: U+2029 after the free-text argument of a directive that is not closed, before two lines]
-
-コメントの後がそれ以外の形のとき、たとえば空行とテキストの終わりのときや、
-空行とディレクティブだけの行のときは、ここでは述べません。
 
 空の title の次のコメント行は次の文にそろえ、title の値にはしません。
 このコメントは [規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
