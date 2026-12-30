@@ -2047,6 +2047,24 @@ mermaid.js の文書の例はこの形を 2 回使い、パイプの間の形は
 [fixture: edge-labels/pipes-to-arrows]
 [fixture: quotes/edge-labels-with-percent]
 
+矢印との間をディレクティブが隔てるラベルも、同じように印字します。
+2 本の矢印の間に書いたときと同じく、
+ディレクティブはラベルを開く矢印と文字の間に置くので、
+`A -->%%{x}%%|text| B` は `A -- %%{x}%% text --> B` と印字します。
+
+[fixture: edge-labels/pipes-to-arrows-after-directive]
+[fixture: edge-labels/pipes-to-arrows-after-directive-quoted]
+[fixture: edge-labels/pipes-to-arrows-after-directive-two]
+[fixture: edge-labels/pipes-to-arrows-after-directive-cross]
+[fixture: edge-labels/pipes-to-arrows-after-directive-over-lines]
+
+行が書かれたまま印字される場合は、
+そこではディレクティブの横に空白を置かないので、リンクは書かれたまま残します。
+矢印とディレクティブの間の改行が保たれる場合も同じです。
+
+[fixture: edge-labels/pipes-to-arrows-after-directive-break-kept]
+[fixture: edge-labels/pipes-to-arrows-after-directive-written-line-kept]
+
 ほかのラベルは、書かれたパイプ形式か分割形式を保ちます。
 分割形式のテキストはパイプを含められ、空白だけのラベルは、
 対象にするどの版でも矢印の間では拒否され、

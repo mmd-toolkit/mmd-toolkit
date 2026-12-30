@@ -93,7 +93,9 @@ type Label = AgentflowLabel | FlowchartLabel
  * a swimlane diagram, the label in the form of the diagram type: the stretch
  * from the arrow to the second `|` becomes the stretch from the opening arrow
  * to the closing arrow, or the other way round, with the arrows that mermaid.js
- * reads the same. Only whitespace lies between the tokens of the stretch.
+ * reads the same. Only whitespace lies between the tokens of the stretch;
+ * between the arrow and the `|` of an agentflow link, directives may lie too,
+ * and the label is then recorded as two stretches around them.
  * A label between `|` is written only where what follows the closing arrow
  * can follow a `|` (docs/flowchart.md, Link label form).
  */
@@ -159,7 +161,11 @@ export function findLinkLabelRespellings(
       (token) => token.range[0] >= label.range[0],
     )
     if (form === "arrows" && opening === null) {
-      const parts = tokens.slice(index - 2, index + 2)
+      // The arrow stands before the `|`, also with directives between them.
+      let arrowIndex = index - 2
+      while (tokens[arrowIndex].type === "Directive") arrowIndex--
+      const stretch = tokens.slice(arrowIndex, index + 2)
+      const parts = [stretch[0], ...stretch.slice(-3)]
       const arrows = labelledArrows[textOf(source, parts[0])]
       if (
         arrows === undefined ||
@@ -170,8 +176,24 @@ export function findLinkLabelRespellings(
         parts[0].range[0] !== arrow.range[0] ||
         textOf(source, parts[1]) !== "|" ||
         textOf(source, parts[3]) !== "|" ||
-        !isOnlyBlanksBetween(source, parts)
+        !isOnlyBlanksBetween(source, stretch)
       ) {
+        continue
+      }
+      // Directives between the arrow and the `|` stay between the arrow that
+      // opens the label and its text. Text printed as written puts no space
+      // beside them, so the link keeps its written form there.
+      if (stretch.length > parts.length) {
+        found.set(parts[0].range[0], {
+          end: parts[0].range[1],
+          text: arrows.opening,
+          formattedOnly: true,
+        })
+        found.set(parts[1].range[0], {
+          end: parts[3].range[1],
+          text: `${text} ${arrows.closing}`,
+          formattedOnly: true,
+        })
         continue
       }
       found.delete(label.range[0])

@@ -1905,6 +1905,23 @@ printed `A -- x --> B`.
 [fixture: edge-labels/pipes-to-arrows] [fixture:
 quotes/edge-labels-with-percent]
 
+So is a label that directives separate from its arrow: the directives stand
+between the arrow that opens the label and its text, as between two arrows, so
+`A -->%%{x}%%|text| B` is printed `A -- %%{x}%% text --> B`.
+
+[fixture: edge-labels/pipes-to-arrows-after-directive] [fixture:
+edge-labels/pipes-to-arrows-after-directive-quoted] [fixture:
+edge-labels/pipes-to-arrows-after-directive-two] [fixture:
+edge-labels/pipes-to-arrows-after-directive-cross] [fixture:
+edge-labels/pipes-to-arrows-after-directive-over-lines]
+
+The link stays as written where its line is printed as written, since no space
+is put beside the directives there, and where a line break between the arrow and
+the directives is kept.
+
+[fixture: edge-labels/pipes-to-arrows-after-directive-break-kept] [fixture:
+edge-labels/pipes-to-arrows-after-directive-written-line-kept]
+
 Any other label keeps the pipe/split form it is written in, since split text can
 contain a pipe, a label of blanks only is rejected between the arrows in every
 version that counts, and only the arrows `-->` and `--x` can have a label
