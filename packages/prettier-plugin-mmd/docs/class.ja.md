@@ -1836,6 +1836,13 @@ mermaid.js は `+(a)` を、名前が `+` のメソッドと読み、
 対象にする版の一部はそれを違って描くからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
+隙間の始めにある、空白でないほかの空白文字（ノーブレークスペースなど）は、
+タブと同じに扱います。
+ただし、属性の記号の後の、そのような文字を含む隙間は書かれたまま残します。
+対象にする版の一部がその文字を描き、
+タブに変えると違って描くからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 空白で始まる隙間は、対象にするどの版も空白として読み、
 後に何が続いても空白 1 つと印字します（`+ \tint x` は `+ int x` と印字します）。
 この 2 つの図は、
@@ -1866,6 +1873,10 @@ mermaid.js は `+(a)` を、名前が `+` のメソッドと読み、
 
 [fixture: member-lines/visibility-tab-kept]
 [fixture: member-lines/visibility-tab-method-without-a-name-kept]
+[test: visibility marks: a no-break space before an attribute]
+[test: visibility marks: a tab and a no-break space before an attribute]
+[test: visibility marks: a no-break space before a method]
+[test: visibility marks: a no-break space before a method without a name]
 [fixture: member-lines/html-labels-mark-run-attribute-kept]
 [fixture: member-lines/html-labels-mixed-mark-gap-kept]
 [fixture: member-lines/html-labels-comment-mark-gap-collapsed]

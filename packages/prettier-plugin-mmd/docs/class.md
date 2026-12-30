@@ -1635,6 +1635,11 @@ A method without a name keeps one tab there, as in `+\t(a)`: mermaid.js reads
 `+(a)` as a method with the name `+`, and some of the versions that count draw
 it differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Another whitespace character than a space at the start of the gap, such as a
+no-break space, is treated as a tab, but a gap that holds one after the mark of
+an attribute stays as written: a version that counts draws the character, so
+that a tab in its place is drawn differently (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A gap that starts with a space is read as a space by all of them, and is printed
 as one space whatever follows it: `+ \tint x` is printed `+ int x`, and the
 figure was the same (see
@@ -1660,9 +1665,12 @@ and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: member-lines/visibility-tab-kept] [fixture:
-member-lines/visibility-tab-method-without-a-name-kept] [fixture:
-member-lines/html-labels-mark-run-attribute-kept] [fixture:
-member-lines/html-labels-mixed-mark-gap-kept] [fixture:
+member-lines/visibility-tab-method-without-a-name-kept] [test: visibility marks:
+a no-break space before an attribute] [test: visibility marks: a tab and a
+no-break space before an attribute] [test: visibility marks: a no-break space
+before a method] [test: visibility marks: a no-break space before a method
+without a name] [fixture: member-lines/html-labels-mark-run-attribute-kept]
+[fixture: member-lines/html-labels-mixed-mark-gap-kept] [fixture:
 member-lines/html-labels-comment-mark-gap-collapsed] [fixture:
 member-lines/uppercase-html-labels-mark-gap-collapsed] [fixture:
 member-lines/escaped-html-labels-mark-gap-kept] [fixture:

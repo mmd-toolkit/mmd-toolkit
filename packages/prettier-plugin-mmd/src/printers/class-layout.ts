@@ -64,7 +64,8 @@ import {
   findTriviaBetween,
   isStructural,
   isWordCharacter,
-  skipBlanks,
+  isSpaceOrTab,
+  isWhitespace,
   skipRemoved,
   textRead,
 } from "./source.ts"
@@ -634,20 +635,22 @@ function findMemberStretches(source: Source, statement: Node): Atom[] {
 }
 
 /**
- * The visibility mark and the gap after it that starts with a tab, as one
- * stretch. A version that counts reads the tab after the mark of an attribute as
- * part of the name, as it reads a space, while the others trim it, so neither
- * dropping the tab nor printing a space draws the same, and the stretch is
- * printed with the tab. Every version that counts ignores the tab after the
- * mark of a method, so the stretch is the mark alone, unless the method has no
- * name: without the tab mermaid.js reads the mark as its name. A gap that
- * starts with a space is read as a space by all of them, and the general rule
- * prints it. A diagram whose settings set `flowchart.htmlLabels` to false can
- * make a version draw the whole gap after the mark of an attribute, which is
- * then printed as written (docs/class.md, Member lines; docs/compatibility.md,
- * Forms kept for versions of mermaid.js that count).
+ * The visibility mark and the gap after it, as one stretch. A gap that starts
+ * with a space is part of the name, and the general rule prints it. Any other
+ * gap depends on the member (docs/class.md, Member lines; docs/compatibility.md,
+ * Forms kept for versions of mermaid.js that count):
+ *
+ * - After the mark of an attribute, a version that counts reads the gap as part
+ *   of the name, while the others trim it. It is printed as one tab, since
+ *   neither dropping the tab nor printing a space draws the same. A gap that
+ *   holds a whitespace character other than a space and a tab stays as written,
+ *   and so does every gap in a diagram whose settings set
+ *   `flowchart.htmlLabels` to false.
+ * - After the mark of a method, every version that counts ignores the gap, and
+ *   nothing is printed for it, unless the method has no name: without the gap
+ *   mermaid.js reads the mark as the name, so one tab is printed.
  */
-function findTabAfterVisibility(
+function findGapAfterVisibility(
   source: Source,
   member: ClassMethod | ClassAttribute,
 ): Atom | undefined {
@@ -655,14 +658,18 @@ function findTabAfterVisibility(
   const mark = source.text[start]
   if (mark !== "+" && mark !== "-" && mark !== "#" && mark !== "~")
     return undefined
-  const end = member.name?.range[0] ?? skipBlanks(source, start + 1, memberEnd)
+  let end = start + 1
+  while (end < memberEnd && isWhitespace(source.text[end])) end++
   const gap = source.text.slice(start + 1, end)
-  if (!gap.startsWith("\t")) return undefined
-  let keptGap = "\t"
+  if (gap === "" || gap.startsWith(" ")) return undefined
+  let printedGap = "\t"
   if (member.type === "ClassMethod") {
-    if (member.name !== null) keptGap = ""
-  } else if (settingsDisableHtmlLabels(source)) keptGap = gap
-  return { start, end, doc: `${mark}${keptGap}` }
+    if (member.name !== null) printedGap = ""
+  } else if (settingsDisableHtmlLabels(source) || ![...gap].every(isSpaceOrTab))
+    printedGap = gap
+  // Nothing reads the gap of an attribute without a name.
+  if (member.type === "ClassAttribute" && member.name === null) printedGap = ""
+  return { start, end, doc: `${mark}${printedGap}` }
 }
 
 /**
@@ -689,7 +696,7 @@ export function printClassMember(
   )
     return undefined
   const values = collectValueNodes(member, classValueNodeTypes)
-  const markGap = findTabAfterVisibility(source, member)
+  const markGap = findGapAfterVisibility(source, member)
   const atoms = collectAtoms(
     source,
     start,
