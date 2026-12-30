@@ -1653,7 +1653,7 @@ Prettier は、`,` の前に空白を置かず、後ろに空白を 1 つ置き�
 `click A call f(x,,y)` は `click A call f(x, , y)`、
 `f(x, )` は `f(x,)` になります。
 引用符の中の空白は残します。
-空白だけの引数は落とします。
+空の引数は、なくさずに空のまま残します。
 関数は、引用符の中の空白を引数の一部として受け取ります。
 `click A call f(" a , b ", c)` は、両端に空白が 1 つずつと、
 `,` の前に空白が 1 つある引数を `f` に渡します。
@@ -2878,6 +2878,10 @@ U+2028 を空白に置き換えても、消しても、
 除いても図は同じに描かれ、読み手にはその文字が見えないので、
 [ないほうが読みやすい行になります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 行の後ろにコメントや別の文が続くときは残します。
+`#` で始まるタスクはこの「別の文」に当たりません。
+そのタスクは[次の行に移る](#1-行に-1-文)ので、日付書式の行はその前で終わります。
+ただし、`;` や、空白だけのタスクのデータなどのために行が書かれたまま残るときは、
+この限りではありません。
 行を終えるディレクティブは、日付書式の後ろに空白 1 つで残します。
 日付書式が `D` のときも、後ろに空白があると別の読みになるので、残します。
 日付書式として空白とディレクティブしか書かれていないときも残します。
@@ -2896,6 +2900,14 @@ U+2028 を空白に置き換えても、消しても、
 [test: Gantt: a U+2028 at the end of the date format D]
 [test: Gantt: U+2028 after a directive that touches the date format]
 [test: Gantt: U+2028 between two directives after the date format]
+[test: Gantt: U+2028 before a task at a hash after the date format]
+[test: Gantt: U+2029 before a task at a hash after the date format]
+[test: Gantt: U+2028, a directive, and a task at a hash after the date format]
+[test: Gantt: U+2028 before a task at a hash on a line that keeps its semicolon]
+[test: Gantt: U+2028 before a task at a hash whose data is whitespace only]
+[test: Gantt: U+2028 before a task at a hash on a line that a comment joins]
+[test: Gantt: U+2028, a directive over two lines, and a task at a hash]
+[test: Gantt: U+2028, an unclosed directive, and a task at a hash]
 
 mermaid.js は `%` で始まるコメント行を次の改行まで読むので、
 U+2028 と U+2029 はその行を終えません。
