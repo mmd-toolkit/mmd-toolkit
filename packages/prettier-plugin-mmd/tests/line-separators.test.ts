@@ -58847,6 +58847,11 @@ describe("the run before a cut directive", () => {
 
   it.each([
     [
+      "U+2028 and U+2029 keeps the run before a directive that they cut in an attribute value",
+      "block\nA[\"<a href='x  %%{init: {\u2028}}%%y  %%{init: {\u2029}}%%z'>c</a>\"]\n",
+      "block\n  A[\"<a href='x  %%{init: {\u2028}}%%y  %%{init: {\u2029}}%%z'>c</a>\"]\n",
+    ],
+    [
       "a run before a cut directive in the accDescr: of a flowchart",
       `flowchart TD\naccDescr: T  ${cut}\n`,
       `flowchart TD\n  accDescr: T ${cut}\n`,
