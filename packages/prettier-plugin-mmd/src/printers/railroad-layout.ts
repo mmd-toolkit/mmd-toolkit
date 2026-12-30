@@ -18,6 +18,12 @@ import { withWrittenSpellings } from "./spelling.ts"
 import { layoutCommonDescription, layoutCommonLine } from "./common-layout.ts"
 import { protectHiddenGaps } from "./hidden-forms.ts"
 import {
+  applyRailroadEdits,
+  findRailroadEdits,
+  type RailroadEdit,
+} from "./railroad-form.ts"
+import {
+  canIgnoreSemicolon,
   findPrintedLineCuts,
   findSemicolonLines,
   grammaticalSemicolonsOf,
@@ -41,7 +47,7 @@ import {
 } from "./layout.ts"
 import type { Source } from "./source.ts"
 import { indentationOf, printAsWritten, withLeading } from "./lines.ts"
-import { gapAfterMark } from "./tag-attributes.ts"
+import { findTags, gapAfterMark } from "./tag-attributes.ts"
 import { collapsedRunsAtom } from "./text-runs.ts"
 import {
   findFirstIndex,
@@ -73,6 +79,77 @@ export const railroadValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
   "RailroadSpecialSequence",
   "RailroadNumericValue",
 ])
+
+/**
+ * The text with the forms that draw the same in their one form
+ * (docs/railroad.md, Groups, Postfixes, Ebnf sequences and Calls), before
+ * anything reads its lines, or undefined where none changes.
+ */
+export function simplifyRailroadRules(source: Source): string | undefined {
+  const { body } = source.root
+  if (body.type !== "RailroadDiagram") return undefined
+  const compact = findRailroadEdits(source)
+  if (compact.size === 0) return undefined
+  const ignored = [...source.ignoredSemicolons].sort((a, b) => a - b)
+
+  /**
+   * Whether the formatter keeps the rule unspaced for the line rule: it stays
+   * as written, joining its lines would change which `;` the rule ignores, or
+   * it is printed on a line with a `;` that the rule ignores.
+   */
+  function isKeptForLineRule(rule: RailroadRule): boolean {
+    const lines = railroadRuleLines(source, rule)
+    const [first, last] = printedLineRange(source, ...rule.range)
+    const next = ignored[findFirstIndex(ignored, (offset) => offset >= first)]
+    return (
+      lines.keptAsWritten ||
+      lines.joiningChanges ||
+      (next !== undefined && next < last)
+    )
+  }
+
+  const tags = findTags(source.text, 0)
+  const edits = new Map<number, RailroadEdit>()
+  /** The offsets of the edits of the rules that an HTML tag reaches into. */
+  const assigned = new Set<number>()
+  /** Those of the rules on lines where the line rule can ignore a `;`. */
+  const apart = new Set<number>()
+  for (const [rule, ofRule] of editsByStatement(body.body, compact)) {
+    if (rule.type !== "RailroadRule" || isKeptForLineRule(rule)) continue
+    const tag = tags[findFirstIndex(tags, ({ end }) => end > rule.range[0])]
+    const tagged = tag !== undefined && tag.start < rule.range[1]
+    const styled = canIgnoreSemicolon(
+      source,
+      lineStartOf(source, rule.range[0]),
+      lineEndOf(source, rule.range[1] - 1),
+    )
+    for (const [start, edit] of ofRule) {
+      edits.set(start, edit)
+      if (tagged) assigned.add(start)
+      if (styled) apart.add(start)
+    }
+  }
+  return edits.size === 0
+    ? undefined
+    : applyRailroadEdits(source, edits, assigned, apart)
+}
+
+/** The edits that start in each statement that has one, in source order. */
+function editsByStatement(
+  statements: readonly RailroadBodyItem[],
+  edits: ReadonlyMap<number, RailroadEdit>,
+): Map<RailroadBodyItem, [number, RailroadEdit][]> {
+  const sorted = [...edits].sort(([a], [b]) => a - b)
+  const found = new Map<RailroadBodyItem, [number, RailroadEdit][]>()
+  let index = 0
+  for (const statement of statements) {
+    const inside: [number, RailroadEdit][] = []
+    while (index < sorted.length && sorted[index][0] < statement.range[1])
+      inside.push(sorted[index++])
+    if (inside.length > 0) found.set(statement, inside)
+  }
+  return found
+}
 
 /**
  * Lay out calls before deciding which lines a semicolon or hidden form keeps

@@ -7,7 +7,7 @@ import { readErrorBody } from "./error.ts"
 import { readGap } from "./gap.ts"
 import {
   readFrontmatterText,
-  startsTagInFrontmatter,
+  mayRewriteTextAfterFrontmatter,
 } from "./frontmatter-yaml.ts"
 import type { Line } from "./lines.ts"
 import {
@@ -72,10 +72,10 @@ export function printRoot(
       endsWithWhitespace: false,
     })
     offset = end
-    // The text after the frontmatter is read with a tag that starts there, so
-    // it stays as written (docs/compatibility.md, HTML tags that start in the
-    // frontmatter).
-    if (startsTagInFrontmatter(source, root.frontmatter)) {
+    // mermaid.js may read the text after the frontmatter with a tag that starts
+    // there, so it then stays as written (docs/compatibility.md, HTML tags that
+    // start in the frontmatter).
+    if (mayRewriteTextAfterFrontmatter(source, root.frontmatter)) {
       return [frontmatterDoc, printVerbatim(source, offset, source.text.length)]
     }
   }

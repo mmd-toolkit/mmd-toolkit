@@ -238,6 +238,11 @@ function printContainer(
       ...agentflowBlockRules(source, options),
       openingStatement: container,
       keepsOpeningLine: keepsContainerOpeningLine(source, headerEnd),
+      // So do the headings of a `flow` and a `global`, which open the block.
+      trimsAfterSemicolon: (last, opensBlock) =>
+        last === undefined
+          ? opensBlock
+          : last.type === "AgentflowConnectorStatement",
     },
   )
   const headerDoc = printAtoms(
@@ -312,6 +317,9 @@ function agentflowBlockRules(
       ) && agentflowLayouts.spacingChangesIgnored(source, from, to),
     neededEndAfterSemicolon: (statement) =>
       findNeededEndAfterSemicolon(source, statement),
+    // The heading of a `connector` ends at such a `;` (docs/agentflow.md,
+    // Names and headings).
+    trimsAfterSemicolon: (last) => last?.type === "AgentflowConnectorStatement",
     // A statement printed as written can start on a line that is split, whose
     // `;` mermaid.js then reads (docs/agentflow.md, Names and headings).
     writtenReplacements: (statement, stretchStart) =>

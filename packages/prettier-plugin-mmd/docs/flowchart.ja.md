@@ -2985,10 +2985,17 @@ flowchart LR
 
 ### トークンの間の空白
 
-無視される `;` を取り除いた後に空白とタブだけが残る呼び出しの引数も、
-ほかの空白だけの引数と同じく、引数リストを書かれたまま残します。
+行の規則が無視する `;` だけを持つ呼び出しの引数は空の引数で、
+空の引数と同じように空白を置きます（詳しくは、
+[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
+を参照してください）。
+`click A call f(style:#x, ; ,b)` は `click A call f(style:#x, ;, b)` と印字し、
+`f(style:#x, ; )` は `;` をその位置に残して `f(style:#x,;)` と印字します。
 
 [fixture: whitespace-between-tokens/call-blank-ignored-part]
+[fixture: whitespace-between-tokens/call-blank-ignored-last-part]
+[fixture: whitespace-between-tokens/call-blank-ignored-first-part]
+[fixture: whitespace-between-tokens/callback-arguments-comment-lines-blank-part-formatted]
 
 同じ行の中で、2 つのトークンの間にある空白とタブの連続は、空白 1 つにします。
 行を、書いた人によらず 1 つの形にするためです。
@@ -3427,9 +3434,13 @@ agentflow 図をそう読む、対象にする版はないので、
 [fixture: whitespace-between-tokens/style-backslash-space-kept]
 
 `linkStyle` のスタイルのうち、`stroke:` と、空白かタブ 1 つ以上で終わるものは、
-書かれたまま残します。
-mermaid.js はそれから矢印の頭に色を付けず、後の `stroke:` も試さないからです。
-`linkStyle 0 stroke: ,   stroke:#f00` は、
+そこに空白を 1 つ残します。
+名前と値の間のコロンの後ろに、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が置く空白です。
+mermaid.js は、空白だけの値からは長さにかかわらず矢印の頭に色を付けず、
+後の `stroke:` も試しません。
+空白がなければ、後に続くものを値として読みます。
+そのため `linkStyle 0 stroke: ,   stroke:#f00` は、
 `linkStyle 0 stroke: , stroke: #f00` と印字します。
 `stroke:` の前に何があるかは関係ありません。
 mermaid.js は、
@@ -3439,11 +3450,19 @@ mermaid.js は、
 `linkStyle 0 x: stroke: ,   stroke:#f00` は
 `linkStyle 0 x: stroke: , stroke: #f00` と印字します。
 
-[fixture: whitespace-between-tokens/link-style-blank-stroke-value-kept]
-[fixture: whitespace-between-tokens/link-style-blank-stroke-value-escaped-colon-kept]
-[fixture: whitespace-between-tokens/link-style-blank-stroke-value-after-colon-kept]
-[fixture: whitespace-between-tokens/swimlane-link-style-blank-stroke-value-escaped-colon-kept]
-[fixture: whitespace-between-tokens/swimlane-link-style-blank-stroke-value-after-colon-kept]
+[fixture: whitespace-between-tokens/link-style-blank-stroke-value-one-space]
+[fixture: whitespace-between-tokens/link-style-blank-stroke-value-escaped-colon-one-space]
+[fixture: whitespace-between-tokens/link-style-blank-stroke-value-after-colon-one-space]
+[fixture: whitespace-between-tokens/swimlane-link-style-blank-stroke-value-escaped-colon-one-space]
+[fixture: whitespace-between-tokens/swimlane-link-style-blank-stroke-value-after-colon-one-space]
+
+スタイルの文字列とコメントの中では、この空白とタブはその一部なので、
+書かれたまま残します。
+`linkStyle 0 content:'stroke:   ,x'` は変えません。
+
+[fixture: whitespace-between-tokens/link-style-blank-stroke-value-in-string-kept]
+[fixture: whitespace-between-tokens/link-style-blank-stroke-value-in-unclosed-string-at-end-kept]
+[fixture: whitespace-between-tokens/link-style-blank-stroke-value-in-unclosed-comment-at-end-kept]
 
 バックスラッシュで終わる `linkStyle` のスタイルは、
 その後に空白があるかないかを保ち、空白の連続は最初の 1 文字にします。
@@ -4576,6 +4595,17 @@ swimlane 図のリンクは、閉じ矢印と次のノードの間の改行が�
 これが、1 回目の整形でこの規則が成り立つために必要な範囲です。
 区切り文字を空白に変えると、
 2 回目の整形でラベルが `|` の間に移ることがあります。
+
+2 つの形では空白の位置が違うので、
+ラベルを `|` の間に書くと行の規則が無視する `;`
+が変わる場合も（[セミコロン](#セミコロン)を参照）、
+swimlane 図のリンクは 2 本の矢印の間のままにします。
+`A["style:"]-- t -->B["#x;"]` は書かれたまま残ります。
+
+[fixture: link-label-form/swimlane-arrows-in-line-rule-semicolon-kept]
+[fixture: link-label-form/swimlane-markdown-arrows-in-line-rule-semicolon-kept]
+[fixture: link-label-form/swimlane-markdown-emoji-arrows-in-line-rule-semicolon-kept]
+[fixture: link-label-form/swimlane-arrows-in-line-rule-two-links]
 
 [fixture: link-label-form/swimlane-line-break-after-arrow]
 [fixture: link-label-form/swimlane-line-break-after-ignored-semicolon]
@@ -6761,7 +6791,8 @@ U+2028 か U+2029 が閉じの `}%%` の直前以外にあるときも桁を保�
 [test: moves a line of a directive with the U+2029 before its closer]
 
 次の 3 つは書かれたまま印字するので、そこでは何も動きません。
-3 つ目は、その後のテキストです。
+3 つ目は、そのタグ以降のどこかに `=` があるときの、
+フロントマターの後のテキストです。
 
 - [隠れた形のあるヘッダーより前の行](./compatibility.ja.md#隠れた形のあるヘッダーより前の行)
 - [既定のサイズ上限](./eventmodeling.ja.md#default-size-branches)を超える図
@@ -8354,13 +8385,16 @@ Prettier は CSS の `a { fill: red\u00a0%% c; }`
 
 [test: keeps a no-break space before a comment at the end of a flowchart style]
 
-`linkStyle` の `stroke:` の後の空白も保ちます。
+`linkStyle` の末尾の `stroke:` の後にも、空白を 1 つ残します。
 （[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)）。
-`linkStyle default stroke: ` の後に `linkStyle 0 stroke:#f00` がある場合も、
-その空白を保ちます。
+`linkStyle default stroke: ` の後に `linkStyle 0 stroke:#f00` がある場合は、
+その空白を保ち、そこに空白とタブがいくつも続くときは 1 つにします。
 `linkStyle default x\:stroke: ` と `linkStyle default x: stroke: ` も同じです。
 
 [fixture: style-trailing-whitespace/link-style-blank-stroke-value-at-end-kept]
+[fixture: style-trailing-whitespace/link-style-blank-stroke-value-run-at-end-one-space]
+[fixture: style-trailing-whitespace/link-style-blank-stroke-value-run-before-semicolon-one-space]
+[fixture: style-trailing-whitespace/link-style-blank-stroke-value-run-before-directive-one-space]
 [fixture: style-trailing-whitespace/link-style-blank-stroke-value-escaped-colon-at-end-kept]
 [fixture: style-trailing-whitespace/link-style-blank-stroke-value-after-colon-at-end-kept]
 
@@ -8441,12 +8475,14 @@ HTML タグの中の `="..."` を書き換えます。
 [fixture: frontmatter-yaml/compat-tag-start-underscore-kept]
 [fixture: frontmatter-yaml/compat-less-than-without-tag-formatted]
 
-フロントマターの中で始まるタグがその後で終わるとき、
+フロントマターの中で始まるタグがその後で終わり、
+そのタグの `<` 以降のどこかに `=` があるとき、
 フロントマターの後のテキストは書かれたままにします。
-フロントマターに `title: <a` があり、
-本文が `flowchart LR` と次の行の `A-->B` である場合も、
-本文は書かれたまま残します。
-mermaid.js は、そのタグの最初の `>` までの値の引用符を書き換えますが、
+フロントマターに `title: <a b=` があり、
+本文が `flowchart LR` と次の行の `A-->B` である場合は、本文は書かれたまま残り、
+`title: <a` であれば整形します。
+mermaid.js は、
+そのタグの最初の `>` までの `="..."` という値の引用符を書き換えますが、
 その `>` は本文の中にあることがあります。
 仕様は、そのタグがないものとして本文を読みます。
 詳しくは
@@ -8459,6 +8495,8 @@ mermaid.js は、そのタグの最初の `>` までの値の引用符を書き�
 [fixture: frontmatter-yaml/tag-second-open-kept]
 [fixture: frontmatter-yaml/tag-open-no-gt-after-formatted]
 [fixture: frontmatter-yaml/tag-closed-by-later-line-formatted]
+[fixture: frontmatter-yaml/tag-open-no-equals-formatted]
+[fixture: frontmatter-yaml/tag-open-later-equals-kept]
 
 入力
 ([frontmatter-yaml/formatted-input.mmd](../tests/fixtures/flowchart/frontmatter-yaml/formatted-input.mmd)):
