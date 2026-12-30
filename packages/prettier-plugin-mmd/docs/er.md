@@ -2625,12 +2625,25 @@ still means `stroke-dasharray:55`, so the Db does not change. For example,
 or exterior line break that ordinarily joins does not delay this spacing until
 another formatting. A comment or a directive before the first style does not
 keep the styles from being printed so. Style interiors containing line
-separators, a comment or a directive from the first style on, and statements
-with a kept semicolon on their physical line retain the existing style layout.
-The keywords `style` and `classDef` keep the case in which they are written (see
+separators outside a directive or a comment from the first style on, a directive
+between the `,` that starts a style and its `:`, with only spaces and tabs
+around it, and statements with a kept semicolon on their physical line retain
+the existing style layout. Any other directive inside the statement does not
+keep its styles as written: the directive stays where it stands, and since
+mermaid.js reads the styles without it, their gaps are printed, except that a
+`:` keeps the whitespace around it where a directive ends the name before it,
+stands beside it, or starts the value. A directive beside a `,` between two
+styles stays there, and the gap on each side of it is printed as it is without
+the directive: `style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` is printed
+`style A fill: #f00%%{x}%%, %%{y}%% stroke: #333`. A `,` inside a directive
+separates no two styles:
+`style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` is printed
+`style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue`. The keywords `style`
+and `classDef` keep the case in which they are written (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case)).
 
-[fixture: styles-and-classes/styles-after-directive] [fixture:
+[fixture: styles-and-classes/style-comma-beside-directive] [fixture:
+styles-and-classes/styles-after-directive] [fixture:
 styles-and-classes/style-unit-padding] [fixture:
 styles-and-classes/class-def-names] [fixture: styles-and-classes/style-names]
 [fixture: styles-and-classes/class-lists] [fixture:
@@ -2638,7 +2651,7 @@ styles-and-classes/styles-as-written] [fixture:
 styles-and-classes/style-inner-whitespace-collapsed] [fixture:
 styles-and-classes/style-words-run-spaced] [fixture:
 styles-and-classes/style-words-touching-kept] [fixture:
-styles-and-classes/style-words-directive-kept]
+styles-and-classes/style-words-directive]
 
 A style that starts with the `:` is printed as any other: one space after the
 `:`, and the runs between its words as one space, as rule 1 gives for spaces and
@@ -2663,8 +2676,8 @@ as above). `style A fill:red,:b` and `style A fill:red ,  :  b` are printed
 of the empty name and `:b` is its value, so it is printed
 `style A fill: red, : :b`; where nothing follows the `:`, as in
 `style A fill:red,:`, no space is added after it. A directive between the `,`
-and the `:` leaves the statement as written, as a directive inside any other
-style does.
+and the `:`, with only spaces and tabs around it, leaves the styles of the
+statement as written.
 
 [fixture: styles-and-classes/style-colon-after-comma-touching] [fixture:
 styles-and-classes/style-colon-after-comma-spaced] [fixture:

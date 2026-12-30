@@ -1495,11 +1495,12 @@ single-space-gaps/link-style-space-before-first-fill-and-stroke-kept]
 
 A directive before the first style has a space on each side, as in
 [flowchart](./flowchart.md#whitespace-between-tokens):
-`style A %%{init: {}}%%fill:red` is printed `style A %%{init: {}}%% fill:red`,
+`style A %%{init: {}}%%fill:red` is printed `style A %%{init: {}}%% fill: red`,
 and every version that counts draws the figure the same. This follows
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have).
-Before such a `fill` or `stroke:` of a `linkStyle`, the statement stays as
-written.
+Before such a `fill` or `stroke:` of a `linkStyle`, no space is added:
+`linkStyle 0 %%{init: {}}%%fill :red` is printed
+`linkStyle 0 %%{init: {}}%%fill: red`.
 
 [fixture: single-space-gaps/style-directive-gap] [fixture:
 single-space-gaps/style-directive-before-the-styles-spaced] [fixture:
@@ -1634,8 +1635,9 @@ statement as well, in a `style`, a `classDef`, and a `linkStyle`, with link
 numbers or with `default`: `classDef k content:'a ,  b';` is printed
 `classDef k content: 'a ,  b'`, and `classDef k content:'a ,  b' %% c` is
 printed `classDef k content: 'a ,  b' %% c`. A directive inside the string or
-between the styles leaves the statement as written, as it does inside any other
-style.
+between the styles does not keep the statement as written:
+`classDef k content:'a %%{init: {}}%% ,  b'` is printed
+`classDef k content: 'a %%{init: {}}%% ,  b'`.
 
 [fixture: single-space-gaps/string-end-kept] [fixture:
 single-space-gaps/string-unclosed-kept] [fixture:
@@ -1749,11 +1751,23 @@ stays as well, and the whitespace after it goes, as in
 [fixture: single-space-gaps/class-def-colon-hex-escape-space-kept] [fixture:
 single-space-gaps/style-colon-hex-escape-space-kept]
 
-The styles of a statement stay as written where a directive or a comment stands
-inside it, before the end of its last style, where a style is all whitespace, or
-where a style holds a line break, U+2028, or U+2029, or its line holds a kept
-`;`. A directive or a comment after the last style is no part of the statement,
-which is formatted as usual (see
+The styles of a statement stay as written where a comment stands inside it,
+before the end of its last style, where a directive stands between the `,` that
+starts a style and its `:`, with only spaces and tabs around it, where a style
+is all whitespace, or where a style holds a line break, U+2028, or U+2029
+outside a directive, or its line holds a kept `;`. Any other directive inside
+the statement does not keep its styles as written: the directive stays where it
+stands, and since mermaid.js reads the styles without it, their gaps are
+printed, except that a `:` keeps the whitespace around it where a directive ends
+the name before it, stands beside it, or starts the value. A directive beside a
+`,` between two styles stays there, and the gap on each side of it is printed as
+it is without the directive: `style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` is
+printed `style A fill: #f00%%{x}%%, %%{y}%% stroke: #333`. A `,` inside a
+directive separates no two styles:
+`style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` is printed
+`style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue`. A directive or a
+comment after the last style is no part of the statement, which is formatted as
+usual (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: single-space-gaps/classdef-first-tab] [fixture:
@@ -1762,8 +1776,8 @@ single-space-gaps/style-comment-and-directive-after-last-style-formatted]
 single-space-gaps/style-first-spaces] [fixture:
 single-space-gaps/styles-inner-gaps] [fixture:
 single-space-gaps/style-comma-before-dropped] [fixture:
-single-space-gaps/style-comma-beside-directive-kept] [test: agentflow: U+2028
-before the comma of a style statement]
+single-space-gaps/style-comma-beside-directive] [test: agentflow: U+2028 before
+the comma of a style statement]
 
 A style that starts with the `:` is printed as any other: one space after the
 `:`, and the runs between its words as one space. Prettier prints one space
@@ -1790,8 +1804,8 @@ of the empty name and `:b` is its value, so it is printed
 `style A fill: red, : :b`; where nothing follows the `:`, as in
 `style A fill:red,:`, no space is added after it. A `linkStyle` prints it so
 too: `linkStyle 0 fill:red,:b` is printed `linkStyle 0 fill: red, : b`. A
-directive between the `,` and the `:` leaves the statement as written, as a
-directive inside any other style does.
+directive between the `,` and the `:`, with only spaces and tabs around it,
+leaves the styles of the statement as written.
 
 [fixture: single-space-gaps/style-colon-after-comma-touching] [fixture:
 single-space-gaps/style-colon-after-comma-spaced] [fixture:

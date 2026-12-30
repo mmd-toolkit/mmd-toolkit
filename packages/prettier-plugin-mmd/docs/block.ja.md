@@ -1021,6 +1021,7 @@ Db は変わりますが、mermaid.js が描く図は同じです。
 `fill:#F00`、U+2028、`,stroke:a`、U+2028、`b` は `#f00` と印字します。
 
 [test: U+2029 before the comma of a block classDef statement]
+[test: U+2028 before a directive before the comma of a block classDef statement]
 [test: U+2029 after the comma and before a colon in a classDef line of a block diagram]
 [test: U+2028 and U+2029 beside the comma of a block classDef statement]
 [test: U+2029 before the comma in a string of a block classDef statement]
@@ -1203,8 +1204,9 @@ block arrow がそれを書かれたまま使うからです。
 [test: a color that a space and a character follow in a class definition that a comment line breaks]
 [test: a color that a no-break space and a character follow in a class definition that a comment line breaks stays as written]
 
-文の中の最後のスタイルの終わりより前にディレクティブがあるとき、
-空白だけのスタイルがあるとき、スタイルに改行があるか、
+スタイルを始める `,` とその `:` の間に、
+周りが空白とタブだけのディレクティブがあるとき、空白だけのスタイルがあるとき、
+スタイルにディレクティブの外の改行があるか、
 行に保つ `;`
 があるとき（[複数行の文](#複数行の文)のとおりに行をつなぐ文を除きます）は、
 文のスタイルの空白を書かれたままにし、色は[色](#色)と同じに印字します。
@@ -1220,6 +1222,18 @@ block arrow がそれを書かれたまま使うからです。
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 その隙間に改行が残るときは、そこのディレクティブを理由に、
 スタイルを書かれたままにはしません（[複数行の文](#複数行の文)を参照）。
+文の中のほかのディレクティブは、スタイルを書かれたまま残す理由になりません。
+ディレクティブはその場に残し、mermaid.js はそれを除いてスタイルを読むので、
+隙間は整えて印字します。
+ただし、ディレクティブが名前を終わらせる所、`:` に接する所、値を始める所では、
+`:` の周りの空白を書かれたまま残します。
+2 つのスタイルの間の `,` に接するディレクティブはそこに残し、その両側の隙間は、
+ディレクティブがないときと同じに印字します。
+`style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` は
+`style A fill: #f00%%{x}%%, %%{y}%% stroke: #333` と印字します。
+ディレクティブの中の `,` は、スタイルを区切りません。
+`style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` は
+`style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue` と印字します。
 行の規則が `;` を残すとき（`:` と `#` の間に空白があるとき）、
 `;` はテキストの一部であり、それに接する色は、
 1 行の文でも書かれたまま残します（`classDef c fill: #F00;` です。
@@ -1247,7 +1261,7 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 [fixture: styles/class-spaces] [fixture: styles/style-commas-spaced]
 [fixture: styles/class-definition-commas-spaced]
 [fixture: styles/class-definition-comma-spaced]
-[fixture: styles/class-definition-comma-beside-directive-kept]
+[fixture: styles/class-definition-comma-beside-directive]
 [fixture: styles/style-statement-commas-spaced]
 [fixture: styles/styles-with-a-directive]
 [test: U+2029 before the comma of a block classDef statement]
@@ -1334,8 +1348,8 @@ mermaid.js は連なりを属性に書きます。
 `:b` がその値なので、`style A fill: red, : :b` と印字します。
 `style A fill:red,:` のように `:` の後ろに何もないときは、
 後ろに空白を足しません。
-`,` と `:` の間にディレクティブがあれば、
-ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+`,` と `:` の間に、周りが空白とタブだけのディレクティブがあれば、
+文のスタイルを書かれたまま残します。
 
 [fixture: styles/style-colon-after-comma-touching]
 [fixture: styles/style-colon-after-comma-spaced]
@@ -1429,8 +1443,9 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 文を終わらせる `;` は落とし、その前のスタイルも同じに読みます。
 `classDef k a:hover {color:red};` は、
 `classDef k a:hover {color:red}` と印字します。
-そのようなスタイルの中のディレクティブは、
-ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+そのようなスタイルの中のディレクティブは、文を書かれたまま残す理由になりません。
+`classDef k fill:red ,  a:hover {col%%{init: {}}%%or:red};` は
+`classDef k fill: red, a:hover {col%%{init: {}}%%or:red}` と印字します。
 
 [fixture: styles/class-def-rule-semicolon-kept]
 [fixture: styles/class-def-rule-directive-kept]
@@ -1578,7 +1593,9 @@ CSS はどちらの形でも宣言を捨てるので、画素は同じです。
 `style A content:"a ,  b" %% c` は、
 `style A content: "a ,  b" %% c` と印字します。
 文字列の中やスタイルの間にあるディレクティブは、
-ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+文を書かれたまま残す理由になりません。
+`style A content:"a ,  b",  %%{init: {}}%% fill:red` は
+`style A content: "a ,  b", %%{init: {}}%% fill: red` と印字します。
 
 [fixture: styles/style-string-end-kept]
 [fixture: styles/style-string-unclosed-kept]

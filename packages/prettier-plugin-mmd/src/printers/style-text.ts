@@ -311,7 +311,11 @@ export function trimStyle(
   let [start, end] = range
   while (start < end && isBlank(source.text[start])) start++
   while (end > start && isBlank(source.text[end - 1])) {
-    if (keepsEscapedSpace && source.text[end - 2] === "\\") break
+    if (
+      keepsEscapedSpace &&
+      source.text[previousRead(source, end - 1)] === "\\"
+    )
+      break
     end--
   }
   return [start, end]

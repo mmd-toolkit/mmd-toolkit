@@ -577,9 +577,9 @@ function stereotypeCommentGapEdits(
  * the same). A style can reach a link, as an explicit relationship id can be
  * the target of a `classDef` or a `style`, so a name that ends with `stroke`
  * keeps whether whitespace stands between it and the `:` (see
- * `addColonEdit`). A statement with a comment or a directive, a line break in
- * a style, or on a line with a `;` of its own stays as written (see
- * `styleUnitsCanCompact`).
+ * `addColonEdit`). A statement with a comment, a directive between a `,` and
+ * its `:`, a line break in a style outside a directive, or on a line with a
+ * `;` of its own stays as written (see `styleUnitsCanCompact`).
  */
 function styleColonEdits(
   source: Source,

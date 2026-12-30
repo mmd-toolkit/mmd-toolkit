@@ -1753,9 +1753,24 @@ Prettier は、CSS の文字列、コメント、`url(` の括弧の中の、語
 [fixture: classes-and-styles/declaration-order-and-repetition]
 [fixture: classes-and-styles/same-property-classdef-declarations]
 
+`style` 文と `classDef` 文の中のディレクティブはそこに残し、
+mermaid.js はディレクティブを除いて文を読むので隙間は印字します。
+ただし、ディレクティブが名前を終わらせる所、`:` に接する所、値を始める所では、
+`:` の周りの空白を書かれたまま残し、
+`style Task fill%%{init: {}}%% :red` は変えません。
+2 つの宣言の間の `,` に接するディレクティブはそこに残し、その両側の隙間は、
+ディレクティブがないときと同じに印字します。
+`style Task fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` は
+`style Task fill: #f00%%{x}%%, %%{y}%% stroke: #333` と印字します。
+ディレクティブの中の `,` は、スタイルを区切りません。
+`style Task fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` は
+`style Task fill: r%%{init: {"a":1,"b":2}}%%ed, stroke : blue` と印字します。
+
+[fixture: classes-and-styles/style-directive-beside-colon-kept]
+[fixture: classes-and-styles/style-comma-beside-directive]
+
 最後の成分の後ろの外側の水平空白だけが消えることがあります。
-保持するセミコロンを含む接頭部、
-最後のスタイルの終わりより前の文中のディレクティブ、複数行にわたる宣言は、
+保持するセミコロンを含む接頭部と、ディレクティブの外に改行のある宣言は、
 通常の一覧の配置より優先します。
 
 [fixture: classes-and-styles/class-lists]
@@ -2642,9 +2657,11 @@ Prettier がブロックの中の行をそう印字するためです。
 ヘッダーの後のディレクティブは、ヘッダーと同じ行に残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が置く行で、
 Prettier は `x = 1; // c` のように文の後に書かれたコメントをその行に残します。
-値側の隙間、CSS の名前と値の範囲、不透明な JSON は、
+値側の隙間と不透明な JSON は、
 [JSON の表](#json-tables) の余白を除いて正確に保ちます。
 独立した JSON の id、`@`、波括弧の境界も含みます。
+スタイルの隙間は、ディレクティブを含むスタイルでも、
+[Classes and styles](#classes-and-styles) のとおりに印字します。
 
 [fixture: classes-and-styles/css-name-multiline-directive]
 [fixture: json-tables/json-prefix-id-at-multiline-directive]

@@ -10335,19 +10335,19 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  classDef c fill:#f00\u2028%% c\n,stroke:#ABC;\n",
   ],
   [
-    "block: a-directive-between-two-styles-keeps-the-whitespace-and-lowers-the-colors",
+    "block: a-directive-between-two-styles-lowers-the-colors",
     "block-beta\na\nstyle a fill:#F00   %%{x}%%  ,  stroke:#ABC\n",
-    "block-beta\n  a\n  style a fill:#f00   %%{x}%%  ,  stroke:#abc\n",
+    "block-beta\n  a\n  style a fill: #f00%%{x}%%, stroke: #abc\n",
   ],
   [
     "block: a-directive-inside-a-style-lowers-the-colors",
     "block-beta\na\nstyle a fill:#F00,stroke:%%{x}%%#ABC\n",
-    "block-beta\n  a\n  style a fill:#f00,stroke:%%{x}%%#abc\n",
+    "block-beta\n  a\n  style a fill: #f00, stroke:%%{x}%%#abc\n",
   ],
   [
     "block: a-color-that-a-directive-and-a-character-follow-stays",
     "block-beta\na\nstyle a fill:#F00  ,  stroke:#ABC%%{x}%%x\n",
-    "block-beta\n  a\n  style a fill:#f00  ,  stroke:#ABC%%{x}%%x\n",
+    "block-beta\n  a\n  style a fill: #f00, stroke: #ABC%%{x}%%x\n",
   ],
   [
     "block: a-style-that-is-all-whitespace-keeps-the-whitespace-and-lowers-the-colors",
@@ -10482,7 +10482,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 before a directive before the comma of a block classDef statement",
     "block-beta\nA\nclassDef c fill:red\u2028%%{x}%%,stroke:blue\nclass A c\n",
-    "block-beta\n  A\n  classDef c fill:red\u2028%%{x}%%,stroke:blue\n  class A c\n",
+    "block-beta\n  A\n  classDef c fill: red%%{x}%%, stroke: blue\n  class A c\n",
   ],
   [
     "U+2028 before the comma and U+2029 after the colon of a style of a block classDef statement",
@@ -10537,7 +10537,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 before the comma and after a directive that holds a line break of a block classDef statement",
     "block-beta\nA\nclassDef c fill:red%%{init:\n{}}%%\u2028,stroke:blue\nclass A c\n",
-    "block-beta\n  A\n  classDef c fill:red%%{init:\n{}}%%\u2028,stroke:blue\n  class A c\n",
+    "block-beta\n  A\n  classDef c fill: red%%{init:\n{}}%%, stroke: blue\n  class A c\n",
   ],
   [
     "U+2029 after the comma of a block classDef statement at the end of the text",
@@ -11867,7 +11867,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "a style statement, a directive, and a comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nstyle a fill:#F00 %%{x}%% %% y\u2028%% c\n",
-    "block-beta\n  a\n  style a fill:#f00 %%{x}%% %% y\n  %% c\n",
+    "block-beta\n  a\n  style a fill: #f00 %%{x}%% %% y\n  %% c\n",
   ],
   [
     "a semicolon, a directive, and a semicolon after a color, to the end of the text, after a U+2028: the U+2028 stays and the color stays as written",
@@ -11907,7 +11907,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "a class definition and a directive and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nclassDef k fill:#F00 %%{x}%% %% x\u2028%% c\n",
-    "block-beta\n  a\n  classDef k fill:#f00 %%{x}%% %% x\n  %% c\n",
+    "block-beta\n  a\n  classDef k fill: #f00 %%{x}%% %% x\n  %% c\n",
   ],
   [
     "a class statement and nothing, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -57176,12 +57176,12 @@ describe("a direction line that printing a statement on one line would make", ()
     [
       "ER: joins a style where U+2028 after a directive stays before the style with the direction",
       "erDiagram\nstyle A x:y,%%{init: {}}%%\u2028\n:direction LR\n",
-      "erDiagram\n  style A x:y,%%{init: {}}%%\u2028 :direction LR\n",
+      "erDiagram\n  style A x: y,%%{init: {}}%%\u2028 : direction LR\n",
     ],
     [
       "ER: joins a style where U+2028 before a directive stays before an earlier style",
       "erDiagram\nstyle A x:y,\u2028%%{init: {}}%%a:b,\u2028\n:direction LR\n",
-      "erDiagram\n  style A x:y,\u2028%%{init: {}}%%a:b, :direction LR\n",
+      "erDiagram\n  style A x: y,\u2028%%{init: {}}%%a: b, : direction LR\n",
     ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)
@@ -57407,27 +57407,27 @@ describe("a `;` that keeps a direction and its value apart", () => {
     [
       "ER: drops the `;` of a style where U+2028 and a directive after a `,` stay",
       "erDiagram\nstyle A x:y,\u2028%%{init: {}}%%\n:direction;\nLR\n",
-      "erDiagram\n  style A x:y,\u2028%%{init: {}}%%\n    :direction\n  LR\n",
+      "erDiagram\n  style A x: y,\u2028%%{init: {}}%%\n    : direction\n  LR\n",
     ],
     [
       "ER: drops the `;` of a style where U+2029 and a directive after a `,` stay",
       "erDiagram\nstyle A x:y,\u2029%%{init: {}}%%\n:direction;\nLR\n",
-      "erDiagram\n  style A x:y,\u2029%%{init: {}}%%\n    :direction\n  LR\n",
+      "erDiagram\n  style A x: y,\u2029%%{init: {}}%%\n    : direction\n  LR\n",
     ],
     [
       "ER: drops the `;` of a classDef where U+2028 and a directive after a `,` stay",
       "erDiagram\nclassDef c x:y,\u2028%%{init: {}}%%\n:direction;\nLR\n",
-      "erDiagram\n  classDef c x:y,\u2028%%{init: {}}%%\n    :direction\n  LR\n",
+      "erDiagram\n  classDef c x: y,\u2028%%{init: {}}%%\n    : direction\n  LR\n",
     ],
     [
       "ER: drops the `;` of a style where U+2028 and a directive stay on the line of the `;`",
       "erDiagram\nstyle A x:y,\u2028%%{init: {}}%%:direction;\nLR\n",
-      "erDiagram\n  style A x:y,\u2028%%{init: {}}%%:direction\n  LR\n",
+      "erDiagram\n  style A x: y,\u2028%%{init: {}}%%: direction\n  LR\n",
     ],
     [
       "ER: drops the `;` of a style where U+2028 after a directive stays",
       "erDiagram\nstyle A x:y,%%{init: {}}%%\u2028\n:direction;\nLR\n",
-      "erDiagram\n  style A x:y,%%{init: {}}%%\u2028 :direction\n  LR\n",
+      "erDiagram\n  style A x: y,%%{init: {}}%%\u2028 : direction\n  LR\n",
     ],
     [
       "ER: drops U+2028 after a directive with the `;` on a later line",
@@ -57562,7 +57562,7 @@ describe("a `;` that keeps a direction and its value apart", () => {
     [
       "ER: drops the `;` of a style where a directive line keeps the line break before the direction",
       "erDiagram\nstyle A x:y, \n%%{x}%%\n:direction;\nLR\n",
-      "erDiagram\n  style A x:y, \n    %%{x}%%\n    :direction\n  LR\n",
+      "erDiagram\n  style A x: y, \n    %%{x}%%\n    : direction\n  LR\n",
     ],
     [
       "ER: keeps the `;` of a style after U+2028 on a line printed as written",
@@ -57684,8 +57684,8 @@ describe("an ER style `;` that is dropped on a line that keeps its styles as wri
     ],
     [
       "ER: drops U+2028 with the `;` of a classDef with a directive inside its style",
-      "erDiagram\nclassDef c fi%%{init: {}}%%ll:red\u2028;\n%% c\nB\n",
-      "erDiagram\n  classDef c fi%%{init: {}}%%ll:red\n  %% c\n  B\n",
+      "erDiagram\nclassDef c fill%%{init: {}}%%:red\u2028;\n%% c\nB\n",
+      "erDiagram\n  classDef c fill%%{init: {}}%%:red\n  %% c\n  B\n",
     ],
     [
       "ER: drops U+2028 with the `;` before an empty line that follows the comment line",

@@ -46,6 +46,7 @@ import {
   findLineFeedAfterDirective,
   holdsDirectionLineText,
   joiningChangesIgnoredSemicolon,
+  holdsIgnoredSemicolon,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Source, Trivia } from "./source.ts"
@@ -59,12 +60,14 @@ import {
   findTriviaBetween,
   hasTriviaBesidesTrailingDirectives,
   holdsRemoved,
+  previousRead,
   isAtLineEnd,
   isLineSeparator,
   isSpaceOrTab,
   isStructural,
   isWhitespace,
   skipRemoved,
+  skipBlanksAndRemoved,
   skipBlanks,
   standsAgainst,
   findClosedDirectiveRangeEndingAt,
@@ -310,7 +313,9 @@ export function printsEveryColonSpaced(
   ) {
     colons++
   }
+  // A directive can stand where a `:` is then not spaced.
   return (
+    !holdsRemoved(source, start, written[written.length - 1].range[1]) &&
     colons === written.length &&
     written.every((style) =>
       source.text.slice(style.range[0], style.range[1]).includes(":"),
@@ -320,12 +325,12 @@ export function printsEveryColonSpaced(
 }
 
 /**
- * ER and requirement discard simple same-line style-unit padding. Keep trivia,
- * physical/Unicode line boundaries and complete semicolon-sensitive lines (a
- * line that holds a `;` of its own, not one that separates statements and is
- * dropped) on their original path (diagrams/er.md and diagrams/requirement.md,
- * Style context). `ownLines` is the lines that hold such a `;`, where the caller
- * has read them.
+ * ER and requirement discard simple same-line style-unit padding. Keep
+ * comments, a directive between a `,` and its `:`, physical/Unicode line
+ * boundaries and complete semicolon-sensitive lines (a line that holds a `;` of
+ * its own, not one that separates statements and is dropped) on their original
+ * path (diagrams/er.md and diagrams/requirement.md, Style context). `ownLines`
+ * is the lines that hold such a `;`, where the caller has read them.
  */
 export function styleUnitsCanCompact(
   source: Source,
@@ -348,7 +353,8 @@ export function styleUnitsCanCompact(
       !endsWithDroppedSemicolon(source, [start, end], styles))
   return (
     styles.every((style) => {
-      const text = source.text.slice(...style.range)
+      // A line break or a separator inside a directive is none of the style.
+      const text = textRead(source, ...style.range)
       return (
         !text.includes("\n") &&
         ((!text.includes("\u2028") && !text.includes("\u2029")) ||
@@ -369,8 +375,27 @@ export function styleUnitsCanCompact(
       formatsBesideDirectiveOrSemicolon
         ? (styles.at(-1)?.range[1] ?? end)
         : end,
-    ).length === 0
+    ).every(
+      (trivia) =>
+        trivia.type === "Directive" &&
+        !standsBetweenCommaAndColon(source, trivia.range),
+    )
   )
+}
+
+/**
+ * Whether the directive at `range` stands between the `,` that starts a style
+ * and the `:` of that style, with only spaces, tabs, and other removed text
+ * around it.
+ */
+function standsBetweenCommaAndColon(source: Source, range: Range): boolean {
+  let before = previousRead(source, range[0])
+  while (isSpaceOrTab(source.text.charAt(before)))
+    before = previousRead(source, before)
+  let after = skipRemoved(source, range[1])
+  while (isSpaceOrTab(source.text.charAt(after)))
+    after = skipRemoved(source, after + 1)
+  return source.text[before] === "," && source.text[after] === ":"
 }
 
 /** What the styles of a statement reach: what stays as written follows. */
@@ -673,9 +698,9 @@ export function readStyleList(
  * so is a space after a backslash at the end of one: taking that space away
  * would make the `,` part of the style. A space after a backslash before the
  * `:` stays as well, since CSS reads the escaped space as part of the name. A
- * statement with a style that is all whitespace, with a line break, a comment
- * or a directive, or on a line with a kept `;` stays as written, as in ER (see
- * `styleUnitsCanCompact`).
+ * statement with a style that is all whitespace, with a line break outside a
+ * directive, a comment, or a directive between a `,` and its `:`, or on a line
+ * with a kept `;` stays as written, as in ER (see `styleUnitsCanCompact`).
  *
  * Returns the edits that are made in `atoms`.
  */
@@ -777,7 +802,10 @@ export function styleListEdits(
     return []
   }
   const keepsGapKinds = readsMemberText && holdsOneColon(source, from, to)
+  const isBlank = trimsSeparators ? isSpaceTabOrSeparator : isSpaceOrTab
+  // The ends of the style before the `,`, with and without its directives.
   let previousEnd = -1
+  let previousWordsEnd = -1
   let hasFillColonBefore = false
   for (let start = from, index = 0; start <= to; index++) {
     let comma = start
@@ -788,7 +816,7 @@ export function styleListEdits(
       ? [skipBlanks(source, start, comma), comma]
       : trimStyle(source, [start, comma], {
           keepsEscapedSpace: escapesComma,
-          isBlank: trimsSeparators ? isSpaceTabOrSeparator : isSpaceOrTab,
+          isBlank,
         })
     if (core[0] === core[1]) return []
     if (
@@ -799,6 +827,31 @@ export function styleListEdits(
     ) {
       core = [core[0], core[1] + 1]
     }
+    // The words of the style, without the directives at its ends: those stand
+    // in the gaps beside the `,`.
+    let [wordsStart, wordsEnd] = core
+    const directives = findTriviaBetween(source, ...core)
+    for (const { range } of directives) {
+      if (range[0] !== wordsStart) break
+      wordsStart = trimStyle(source, [range[1], core[1]], { isBlank })[0]
+    }
+    for (const { range } of directives.toReversed()) {
+      if (range[1] !== wordsEnd) break
+      wordsEnd = trimStyle(source, [wordsStart, range[0]], {
+        keepsEscapedSpace: escapesComma,
+        isBlank,
+      })[1]
+      // A space after a backslash stays, as where no directive follows it.
+      if (
+        joinsStyles &&
+        wordsEnd < range[0] &&
+        endsWithEscape(textRead(source, core[0], wordsEnd))
+      ) {
+        wordsEnd++
+      }
+    }
+    // A style of directives alone is all whitespace as mermaid.js reads it.
+    if (wordsStart >= wordsEnd) return []
     if (!keepsValue) {
       const read = readings[index]
       // A style that goes on with a string, a comment, or `url(` of the style
@@ -827,7 +880,7 @@ export function styleListEdits(
       if (collapsesWordGaps) {
         addWordGapEdits(
           source,
-          core,
+          [wordsStart, wordsEnd],
           edits,
           keptParentheses,
           joinsFormFeeds,
@@ -863,25 +916,44 @@ export function styleListEdits(
         addGapKindEdit(edits, [start, core[0]])
       } else {
         const touchesWord =
-          core[0] === start &&
-          (readsSpaceBefore(source, core[0], {
+          textRead(source, start, wordsStart) === "" &&
+          (readsSpaceBefore(source, wordsStart, {
             keepsSpaceBeforeFill,
             isLinkStyle,
           }) ||
             labelStyleNames.some((name) =>
-              source.text.startsWith(`${name}:`, core[0]),
+              startsReadWith(source, wordsStart, `${name}:`),
             ))
-        edits.push(
-          { range: [previousEnd, start - 1], replacement: "" },
-          { range: [start, core[0]], replacement: touchesWord ? "" : " " },
-        )
+        addGapEdits(source, edits, [previousWordsEnd, start - 1], "")
+        addGapEdits(source, edits, [start, wordsStart], touchesWord ? "" : " ")
       }
     }
     previousEnd = core[1]
-    hasFillColonBefore ||= source.text.slice(start, comma).includes("fill:")
+    previousWordsEnd = wordsEnd
+    hasFillColonBefore ||= textRead(source, start, comma).includes("fill:")
     start = comma + 1
   }
   return edits
+}
+
+/**
+ * Adds the edits that print the gap at `[from, to]`, beside the `,` between two
+ * styles, with `replacement`. A directive in it stays, and `replacement` is
+ * printed on each side of it, as a gap prints as its ordinary rule prints it
+ * without the directive (docs/flowchart.md, Directives).
+ */
+function addGapEdits(
+  source: Source,
+  edits: TextEdit[],
+  [from, to]: Range,
+  replacement: string,
+): void {
+  let at = from
+  for (const { range } of findTriviaBetween(source, from, to)) {
+    edits.push({ range: [at, range[0]], replacement })
+    at = range[1]
+  }
+  edits.push({ range: [at, to], replacement })
 }
 
 /**
@@ -900,9 +972,26 @@ export function readsSpaceBefore(
   }: { keepsSpaceBeforeFill: boolean; isLinkStyle: boolean },
 ): boolean {
   return (
-    (keepsSpaceBeforeFill && source.text.startsWith("fill", offset)) ||
-    (isLinkStyle && source.text.startsWith("stroke:", offset))
+    (keepsSpaceBeforeFill && startsReadWith(source, offset, "fill")) ||
+    (isLinkStyle && startsReadWith(source, offset, "stroke:"))
   )
+}
+
+/**
+ * Whether the text that mermaid.js reads from `offset` on starts with `prefix`:
+ * it removes a directive before it reads a style.
+ */
+function startsReadWith(
+  source: Source,
+  offset: number,
+  prefix: string,
+): boolean {
+  let at = skipRemoved(source, offset)
+  for (const character of prefix) {
+    if (source.text[at] !== character) return false
+    at = skipRemoved(source, at + 1)
+  }
+  return true
 }
 
 /**
@@ -939,10 +1028,9 @@ function readWithoutRules(
  * where a second `:` stands (docs/class.md, Whitespace between tokens).
  */
 function holdsOneColon(source: Source, from: number, to: number): boolean {
-  const first = source.text.indexOf(":", from)
-  if (first === -1 || first >= to) return false
-  const second = source.text.indexOf(":", first + 1)
-  return second === -1 || second >= to
+  const text = textRead(source, from, to)
+  const first = text.indexOf(":")
+  return first !== -1 && !text.includes(":", first + 1)
 }
 
 /**
@@ -2338,7 +2426,8 @@ export function findEndOfStylesBefore(
 
 /**
  * Whether the character at `offset` ends a style: a `,`, unless a backslash
- * before it escapes it where `escapesComma` is set.
+ * before it escapes it where `escapesComma` is set. A `,` of a directive ends
+ * none, since mermaid.js removes the directive before it reads the styles.
  */
 function endsStyle(
   source: Source,
@@ -2347,7 +2436,8 @@ function endsStyle(
 ): boolean {
   return (
     source.text[offset] === "," &&
-    !(escapesComma && source.text[offset - 1] === "\\")
+    !holdsRemoved(source, offset, offset + 1) &&
+    !(escapesComma && source.text[previousRead(source, offset)] === "\\")
   )
 }
 
@@ -2454,7 +2544,11 @@ export function addColonEdit(
     })
     return
   }
-  const name = source.text.slice(start, nameEnd)
+  const name = textRead(
+    source,
+    skipBlanksAndRemoved(source, start, nameEnd),
+    nameEnd,
+  )
   const spaceBeforeColon =
     nameEnd < colon &&
     ((keepsGapAfterStroke && name.endsWith("stroke")) ||
@@ -2514,10 +2608,6 @@ function findColonGap(
   colon = findStyleColon(source, start, end),
   isBlank = isSpaceOrTab,
 ): ColonGap | undefined {
-  // The colon's padding cannot replace an indivisible removed item. Keep the
-  // style as written, including escapes beside it (docs/state.md,
-  // Semicolons at the end of a style statement).
-  if (holdsRemoved(source, start, end)) return undefined
   const { text } = source
   if (colon === -1) return undefined
   // A U+2028 or U+2029 before a style is no part of its name.
@@ -2528,7 +2618,21 @@ function findColonGap(
   let nameEnd = colon
   while (nameEnd > nameStart && isBlank(text[nameEnd - 1])) nameEnd--
   if (nameEnd === nameStart && colon > nameStart) return undefined
-  const name = text.slice(nameStart, nameEnd)
+  // The colon's padding cannot replace an indivisible removed item. Where a
+  // directive ends the name, stands beside the `:`, or starts the value, or the
+  // style holds a `;` that the line rule ignores, the colon stays as written,
+  // with an escape before it (docs/state.md, Semicolons at the end of a style
+  // statement).
+  if (
+    holdsIgnoredSemicolon(source, start, end) ||
+    holdsRemoved(
+      source,
+      Math.max(nameEnd - 1, start),
+      Math.min(valueStart + 1, end),
+    )
+  )
+    return undefined
+  const name = textRead(source, nameStart, nameEnd)
   const keepsSpace =
     nameEnd < colon && (endsWithEscape(name) || endsWithHexEscape(name))
   return { nameEnd: keepsSpace ? nameEnd + 1 : nameEnd, colon, valueStart }
