@@ -2523,7 +2523,7 @@ hidden directives. A gap between such a `:` and `#` keeps whether it holds
 whitespace, and lines are not joined where joining would change that reading.
 The space before a comment (see [Comments](#comments)) is such whitespace:
 `/*style*/ r = (":"`, a line break, and `)/*#*/;` are printed as the one line
-`/*style*/ r = (":") /*#*/;`. ABNF keeps the line break between `style=(":"` and
+`/*style*/ r = ":" /*#*/;`. ABNF keeps the line break between `style=(":"` and
 `)%%{!#}%% ;`, and PEG keeps the line break between `r<-("sty%%{wrap}%%le:"` and
 `)%%{!#}%% ;`, since every version of mermaid.js that counts rejects the joined
 forms `style=(":")%%{!#}%% ;` and `r<-("sty%%{wrap}%%le:")%%{!#}%% ;`,
@@ -2539,8 +2539,8 @@ railroad/semicolons/ebnf-style-group-close]
 
 The gaps and the joins read a rule with what is printed on its line. Where EBNF
 prints `::=` as `=` (see [Assignment](#assignment)), the two `:` of `::=` do not
-count. So `style::='x', 'z> #';` is printed `style = "x", 'z> #';`, and the two
-lines `style::='z#',` and `'y';` are printed as one line, `style = 'z#', "y";`.
+count. So `style::='x', 'z> #';` is printed `style = "x" 'z> #';`, and the two
+lines `style::='z#',` and `'y';` are printed as one line, `style = 'z#' "y";`.
 
 [fixture: railroad/semicolons/ebnf-assignment-gap] [fixture:
 railroad/semicolons/ebnf-comma-gap] [fixture:
@@ -2554,7 +2554,8 @@ stand on different lines, so the second rule is printed with ordinary spaces as
 `s = 'z #';`. The comments before a rule move to its line with it, also where a
 directive stands between them and the rule, and are read there: in
 `a='x';(*style*)b=':' , 'z #';` the second line holds `style`, a `:`, and a `#`,
-so the gap before its comma stays.
+so whitespace stays between them where the comma is left out, and the line is
+printed `(*style*)b = ":" 'z #';`.
 
 [fixture: railroad/semicolons/ebnf-style-in-string] [fixture:
 railroad/semicolons/ebnf-split-rules] [fixture:
