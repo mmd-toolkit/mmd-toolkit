@@ -26,7 +26,7 @@ import {
   lineStartOf,
   spansKeptBreaks,
 } from "./kept-lines.ts"
-import { takesSpaceAtLineEnd } from "./gap.ts"
+import { includesLineSeparator, takesSpaceAtLineEnd } from "./gap.ts"
 import type { Source } from "./source.ts"
 import {
   findQuadrantKeptLines,
@@ -169,8 +169,8 @@ function withCutDirective(
   )
   const keywordEnd = atoms[0].end
   if (cut === undefined) return atoms
-  const run = [...source.text.slice(keywordEnd, cut.range[0])]
-  if (!run.every(isWhitespace) || !run.some(isLineSeparator)) return atoms
+  const run = source.text.slice(keywordEnd, cut.range[0])
+  if (![...run].every(isWhitespace) || !includesLineSeparator(run)) return atoms
   rules.set(keywordEnd, "none")
   const held = atoms.map((atom) =>
     atom.start === value.range[0] ? { ...atom, start: keywordEnd } : atom,

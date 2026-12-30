@@ -59267,6 +59267,88 @@ describe("the whitespace with a U+2028 or U+2029 before a directive of a title t
   })
 })
 
+describe("whitespace after a U+2028 or U+2029 that separates a title or an accDescription from its text", () => {
+  it("whitespace after a separator of a sequence title", async () => {
+    for (const separator of ["\u2028", "\u2029"]) {
+      for (const text of [
+        "\u00a0T",
+        "\u3000T",
+        "\fT",
+        "\u2028T",
+        "\u00a0%%{x}%% T",
+      ]) {
+        await expectKept(
+          `sequenceDiagram\ntitle${separator}${text}\nA->>B: x\n`,
+          `sequenceDiagram\n  title ${text}\n  A ->> B: x\n`,
+        )
+      }
+    }
+  })
+
+  it("whitespace after a separator of a C4 title and accDescription", async () => {
+    for (const separator of ["\u2028", "\u2029"]) {
+      for (const keyword of ["title", "accDescription"]) {
+        for (const text of ["\u00a0T", "\u3000T", "\u2028T"]) {
+          await expectKept(
+            `C4Context\n${keyword}${separator}${text}\nPerson(a, "A")\n`,
+            `C4Context\n  ${keyword} ${text}\n  Person(a, "A")\n`,
+          )
+        }
+      }
+    }
+  })
+
+  it("a title that starts with a mark after a separator", async () => {
+    for (const separator of ["\u2028", "\u2029"]) {
+      for (const text of ["!T", "-T", "(T)", "<b>T", "%a", "\u00a0!T"]) {
+        await expectKept(
+          `sequenceDiagram\ntitle${separator}${text}\nA->>B: x\n`,
+          `sequenceDiagram\n  title ${text}\n  A ->> B: x\n`,
+        )
+        await expectKept(
+          `C4Context\ntitle${separator}${text}\nPerson(a, "A")\n`,
+          `C4Context\n  title ${text}\n  Person(a, "A")\n`,
+        )
+      }
+      await expectKept(
+        `C4Context\naccDescription${separator}!T\nPerson(a, "A")\n`,
+        `C4Context\n  accDescription !T\n  Person(a, "A")\n`,
+      )
+    }
+  })
+
+  it("a separator right before a directive of a title", async () => {
+    await expectKept(
+      "sequenceDiagram\ntitle\u2028%%{x}%% T\nA->>B: x\n",
+      "sequenceDiagram\n  title\u2028%%{x}%% T\n  A ->> B: x\n",
+    )
+    await expectKept(
+      'C4Context\ntitle\u2028%%{x}%% T\nPerson(a, "A")\n',
+      'C4Context\n  title\u2028%%{x}%% T\n  Person(a, "A")\n',
+    )
+  })
+
+  it("a separator before a C4 title in which text follows a directive", async () => {
+    for (const keyword of ["title", "accDescription"]) {
+      await expectKept(
+        `C4Context\n${keyword}\u2028a %%{x}%% b\nPerson(a, "A")\n`,
+        `C4Context\n  ${keyword}\u2028a %%{x}%% b\n  Person(a, "A")\n`,
+      )
+    }
+  })
+
+  it("a title of whitespace only after a separator", async () => {
+    await expectKept(
+      "sequenceDiagram\ntitle\u2028\u00a0\nA->>B: x\n",
+      "sequenceDiagram\n  title\u2028\u00a0\n  A ->> B: x\n",
+    )
+    await expectKept(
+      'C4Context\ntitle\u2028\u00a0\nPerson(a, "A")\n',
+      'C4Context\n  title\u2028\u00a0\n  Person(a, "A")\n',
+    )
+  })
+})
+
 describe("a form feed at an end of an accDescription of a C4 diagram", () => {
   it.each([
     ["a form feed at both ends of a C4 accDescription", "\fD\f", "D"],
@@ -59280,12 +59362,52 @@ describe("a form feed at an end of an accDescription of a C4 diagram", () => {
     [
       "form feeds before a directive of a C4 accDescription",
       "\fD\f %%{x}%%",
-      "\fD\f %%{x}%%",
+      "D %%{x}%%",
     ],
     [
       "form feeds after a directive of a C4 accDescription",
       "%%{x}%% \fD\f",
-      "%%{x}%% \fD\f",
+      "%%{x}%% D",
+    ],
+    [
+      "a form feed between a C4 accDescription and a directive",
+      "D\f%%{x}%%",
+      "D %%{x}%%",
+    ],
+    [
+      "a form feed after a directive that ends a C4 accDescription",
+      "D%%{x}%%\f",
+      "D %%{x}%%",
+    ],
+    [
+      "form feeds between two directives and a C4 accDescription",
+      "\f %%{x}%% \f %%{y}%% D",
+      "%%{x}%% %%{y}%% D",
+    ],
+    [
+      "a form feed before a directive that touches the text of a C4 accDescription",
+      "\f%%{x}%%D",
+      "%%{x}%% D",
+    ],
+    [
+      "a form feed after the keyword and before a directive",
+      "\f%%{x}%% D",
+      "%%{x}%% D",
+    ],
+    [
+      "form feeds around a directive inside a C4 accDescription",
+      "D\f%%{x}%%\fE",
+      "D\f%%{x}%%\fE",
+    ],
+    [
+      "a C4 accDescription of a form feed and a directive",
+      "%%{x}%% \f",
+      "%%{x}%% \f",
+    ],
+    [
+      "a form feed before a comment after a C4 accDescription with a directive",
+      "%%{x}%% \fD\f %% c",
+      "%%{x}%% D\f %% c",
     ],
     [
       "tabs beside form feeds at both ends of a C4 accDescription",

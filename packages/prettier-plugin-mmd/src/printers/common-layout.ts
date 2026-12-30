@@ -82,6 +82,7 @@ import { singleTabTextSlots } from "./text-slots.ts"
 import { gapKeepsLineBreak } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
+  includesLineSeparator,
   isFollowedByComment,
   isSeparatedComment,
   takesSpaceAtLineEnd,
@@ -296,20 +297,17 @@ function spaceBeforeEndDirectives(
 }
 
 /**
- * Whether a comment stands at `offset`, or after spaces, tabs, line separators,
- * and the closed directives that mermaid.js removes, which are those with no
- * line separator in them.
+ * The first offset from `offset` on that holds neither a space, a tab, a line
+ * separator, nor a closed directive that mermaid.js removes, which are those
+ * with no line separator in them: where a comment that follows `offset` starts.
  */
-function isBeforeComment(source: Source, offset: number): boolean {
+function skipToCommentPlace(source: Source, offset: number): number {
   let position = offset
   while (position < source.text.length) {
     const directive = findClosedDirectiveRangeStartingAt(source, position)
     if (
       directive !== undefined &&
-      !source.text
-        .slice(...directive)
-        .split("")
-        .some(isLineSeparator)
+      !includesLineSeparator(source.text.slice(...directive))
     )
       position = directive[1]
     else if (
@@ -319,9 +317,7 @@ function isBeforeComment(source: Source, offset: number): boolean {
       position++
     else break
   }
-  return (
-    source.text.startsWith("%%", position) && source.text[position + 2] !== "{"
-  )
+  return position
 }
 
 /**
@@ -339,12 +335,22 @@ function separatorRunEdits(
 ): TextEdit[] {
   const holdsText = textRead(source, from, to).trim() !== ""
   const edits: TextEdit[] = []
+  // No comment follows a run that ends before this offset: it was looked for
+  // once from an earlier run, and each run does not read to the end again.
+  let searched = from
   let position = from
   while (position < to) {
     let end = position
     while (end < to && isWhitespace(source.text[end])) end++
-    if (source.text.slice(position, end).split("").some(isLineSeparator)) {
-      if (isBeforeComment(source, end)) return []
+    if (includesLineSeparator(source.text.slice(position, end))) {
+      if (end >= searched) {
+        searched = skipToCommentPlace(source, end)
+        if (
+          source.text.startsWith("%%", searched) &&
+          source.text[searched + 2] !== "{"
+        )
+          return []
+      }
       edits.push({ range: [position, end], replacement: " " })
     }
     const directive = findClosedDirectiveRangeStartingAt(source, end)

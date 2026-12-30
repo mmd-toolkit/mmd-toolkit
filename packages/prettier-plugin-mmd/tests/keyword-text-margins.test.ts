@@ -306,6 +306,18 @@ const kept: readonly DbPair[] = [
     before: { accDescr: " accDescr: D e" },
     after: { accDescr: " accDescr: D  e" },
   },
+  {
+    name: "a description of a C4 diagram of a form feed taken away",
+    diagramType: "c4",
+    before: { accDescr: "\f" },
+    after: { accDescr: "" },
+  },
+  {
+    name: "a description of a C4 diagram of form feeds and spaces taken away",
+    diagramType: "c4",
+    before: { accDescr: " \f \f" },
+    after: { accDescr: "" },
+  },
 ]
 
 describe("the whitespace of a keyword text that the formatter takes away", () => {

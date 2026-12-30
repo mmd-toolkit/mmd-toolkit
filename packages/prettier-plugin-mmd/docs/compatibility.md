@@ -7824,11 +7824,11 @@ chart, and at either end of its axis format because removing it changes the
 drawing (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 A form feed at either end of the `accDescription` of a C4 diagram, with the
-spaces and tabs beside it, is left out of a line with no directive, since the
-browser computes the same description without it; with a directive on the line,
-and in a description of form feeds, spaces, and tabs only, it stays. With one at
-the end of the date format of a Gantt chart, the drawing is the same, and it
-stays as written there too (see
+spaces and tabs beside it, is left out, also where directives stand before or
+after it, since the browser computes the same description without it; in a
+description of form feeds, spaces, and tabs only, and at its end where a comment
+follows on the line, it stays. With one at the end of the date format of a Gantt
+chart, the drawing is the same, and it stays as written there too (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 The title of a pie chart, a radar chart, a packet diagram, an architecture
 diagram, a gitGraph, a cynefin diagram, a treemap, a Wardley map, a treeView, an

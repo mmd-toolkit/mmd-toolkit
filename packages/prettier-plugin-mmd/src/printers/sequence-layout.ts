@@ -38,6 +38,7 @@ import {
 import {
   indentsTitleLines,
   spaceDirectivesEndingText,
+  spacedTitleSeparator,
   trimTextAfterKeyword,
   accessibilityRules,
 } from "./statement-rules.ts"
@@ -401,6 +402,7 @@ function layoutTitle(
   return {
     atoms,
     rules: new Map([[textStart, touches && keepsBlanks ? "none" : "space"]]),
+    spacedSeparatorGaps: spacedTitleSeparator(source, separator, end),
     outdented: new Set(),
     lineBreaks: "joined",
   }

@@ -20,8 +20,10 @@ import {
   layoutCompactEmptyDescriptionBlock,
   protectSemicolonPrefixes,
   replaceInAtoms,
+  editsBesides,
   spansLinesThatCannotJoin,
   spaceDescriptionOpening,
+  type TextEdit,
 } from "./layout.ts"
 import { layoutDescriptionBlockEndingInSemicolon } from "./common-layout.ts"
 import { isReachedByWhiteSpace } from "./text-runs.ts"
@@ -35,6 +37,7 @@ import {
 } from "./kept-lines.ts"
 import { findC4Adjacency } from "./c4-commas.ts"
 import type { C4Call } from "./c4-commas.ts"
+import { isFollowedByDirectivesOnly } from "./gap.ts"
 import { c4BoundaryOpening, separatorAfterBrace } from "./c4-kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
@@ -45,6 +48,7 @@ import {
   findTriviaBetween,
   hasTriviaBesidesTrailingDirectives,
   findClosedDirectiveRangeStartingAt,
+  findClosedDirectiveRangeEndingAt,
   isSpaceOrTab,
   isLineSeparator,
   isWhitespace,
@@ -53,6 +57,7 @@ import {
 import {
   accessibilityRules,
   blanksAfterEndingSeparatorEdits,
+  spacedTitleSeparator,
   runBeforeEndingSeparatorEdits,
   indentsTitleLines,
   keptTextEdits,
@@ -744,9 +749,17 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
     "a C4 title keyword",
   )
   const separator = keyword.range[1]
+  const dropsFormFeeds =
+    statement.type === "C4AccDescriptionStatement" &&
+    isFollowedByDirectivesOnly(source, end)
   if (
     hasTriviaBesidesTrailingDirectives(source, start, end) ||
-    spansLinesThatCannotJoin(source, start, end)
+    spansLinesThatCannotJoin(source, start, end) ||
+    // Form feeds beside directives are left out of the text kept as written.
+    (dropsFormFeeds &&
+      (!isAtLineEnd(source, end) ||
+        findTriviaBetween(source, start, end).length > 0) &&
+      formFeedEndEdits(source, separator, end).length > 0)
   ) {
     // The text stays as written, and the directives that start it have one
     // space on each side, except in a `title` where a declared `white-space`
@@ -767,22 +780,37 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
           source,
           statement.range,
           [separator, value.range[1]],
-          (line) => [
-            ...keywordTouchingEdits(
-              line,
-              [separator, value.range[1]],
-              showsBlanks,
-            ),
-            ...(showsBlanks
-              ? []
-              : trimmedTextDirectiveEdits(line, [separator, value.range[1]])),
-            ...(!showsBlanks && isAtLineEnd(source, end)
-              ? [
-                  ...runBeforeEndingSeparatorEdits(line, separator + 1, end),
-                  ...blanksAfterEndingSeparatorEdits(line, separator + 1, end),
-                ]
-              : []),
-          ],
+          (line) => {
+            const edits = [
+              ...keywordTouchingEdits(
+                line,
+                [separator, value.range[1]],
+                showsBlanks,
+              ),
+              ...(showsBlanks
+                ? []
+                : trimmedTextDirectiveEdits(
+                    line,
+                    [separator, value.range[1]],
+                    // A form feed that is left out parts a directive from
+                    // the text as a space does.
+                    dropsFormFeeds ? isSpaceTabOrFormFeed : undefined,
+                  )),
+              ...(!showsBlanks && isAtLineEnd(source, end)
+                ? [
+                    ...runBeforeEndingSeparatorEdits(line, separator + 1, end),
+                    ...blanksAfterEndingSeparatorEdits(
+                      line,
+                      separator + 1,
+                      end,
+                    ),
+                  ]
+                : []),
+            ]
+            if (!dropsFormFeeds) return edits
+            const formFeeds = formFeedEndEdits(line, separator, end)
+            return [...formFeeds, ...editsBesides(formFeeds, edits)]
+          },
           showsBlanks,
         ),
       )
@@ -803,13 +831,10 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
   // same text without it (docs/compatibility.md, Texts after a keyword that
   // are drawn the same).
   // A form feed at either end of an accDescription is no part of the
-  // description that the browser computes, so, on a line with no directive, it
-  // is left out with the spaces and tabs beside it (docs/c4.md, Title and
-  // accDescription).
+  // description that the browser computes, so it is left out with the spaces
+  // and tabs beside it (docs/c4.md, Title and accDescription).
   const text: Range =
-    statement.type === "C4AccDescriptionStatement" &&
-    findTriviaBetween(source, start, end).length === 0 &&
-    isAtLineEnd(source, end)
+    dropsFormFeeds && isAtLineEnd(source, end)
       ? insideFormFeeds(source, separator + 1, end)
       : [separator + 1, end]
   trimTextAfterKeyword(source, atoms, text, "collapsed", undefined, true, [
@@ -829,6 +854,7 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
   return {
     atoms,
     rules: new Map([[separator + 1, "space"]]),
+    spacedSeparatorGaps: spacedTitleSeparator(source, separator, end),
     outdented: new Set(),
     lineBreaks: "joined",
   }
@@ -869,6 +895,68 @@ function insideFormFeeds(source: Source, from: number, to: number): Range {
     source.text.slice(from, start).includes("\f") ? start : from,
     source.text.slice(end, to).includes("\f") ? end : to,
   ]
+}
+
+/**
+ * The edits that leave out the form feeds at either end of an accDescription
+ * that is kept as written, with the spaces and tabs beside them: a run at the
+ * end of the line goes, and one that a directive parts from either end, or that
+ * holds the separator, becomes one space. `from` is the end of the keyword and
+ * `to` the end of the statement. None where no form feed stands at an end, or
+ * where the description holds nothing else.
+ */
+function formFeedEndEdits(
+  source: Source,
+  from: number,
+  to: number,
+): TextEdit[] {
+  // A separator other than these characters and a directive stays.
+  const textFrom =
+    isSpaceTabOrFormFeed(source.text[from]) ||
+    findClosedDirectiveRangeStartingAt(source, from) !== undefined
+      ? from
+      : from + 1
+  const runs: Range[] = []
+  let start = textFrom
+  for (;;) {
+    const directive = findClosedDirectiveRangeStartingAt(source, start)
+    let next = directive?.[1] ?? start
+    while (next < to && isSpaceTabOrFormFeed(source.text[next])) next++
+    if (next === start) break
+    if (directive === undefined) runs.push([start, next])
+    start = directive?.[1] ?? next
+  }
+  if (start >= to) return []
+  let end = to
+  let lastDirective: Range | undefined
+  let endsWithRun = false
+  for (;;) {
+    const directive = findClosedDirectiveRangeEndingAt(source, end)
+    let previous = directive?.[0] ?? end
+    while (previous > start && isSpaceTabOrFormFeed(source.text[previous - 1]))
+      previous--
+    if (previous === end) break
+    if (directive === undefined) {
+      runs.push([previous, end])
+      endsWithRun = true
+    } else lastDirective = directive
+    end = directive?.[0] ?? previous
+  }
+  if (!runs.some((run) => source.text.slice(...run).includes("\f"))) return []
+  const edits: TextEdit[] = runs.map(([runStart, runEnd]) => ({
+    range: [runStart, runEnd],
+    replacement:
+      runStart === from
+        ? " "
+        : runStart === textFrom || (runEnd === to && isAtLineEnd(source, to))
+          ? ""
+          : " ",
+  }))
+  // A directive that touches the text takes a space, as at the end of a line,
+  // which the run after it keeps it from otherwise.
+  if (endsWithRun && lastDirective?.[0] === end)
+    edits.push({ range: [end, end], replacement: " " })
+  return edits.sort((a, b) => a.range[0] - b.range[0])
 }
 
 /** Whether the character is a space, a tab, or a form feed. */

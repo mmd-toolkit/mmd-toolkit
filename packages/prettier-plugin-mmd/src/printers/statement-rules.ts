@@ -13,7 +13,7 @@ import {
   replaceInAtoms,
   spansLinesThatCannotJoin,
 } from "./layout.ts"
-import { takesSpaceAtLineEnd } from "./gap.ts"
+import { includesLineSeparator, takesSpaceAtLineEnd } from "./gap.ts"
 import type { StyleReading } from "./style-text.ts"
 import {
   findStyleColon,
@@ -45,6 +45,7 @@ import {
   findLineFeedAfterDirective,
   holdsDirectionLineText,
   joiningChangesIgnoredSemicolon,
+  printsSeparatorGapAsSpaces,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Source, Trivia } from "./source.ts"
@@ -1580,13 +1581,15 @@ export function spaceAfterLeadingDirectivesEdits(
  * text that directives start and that more than directives and blanks follow,
  * and none of any other text, whose whitespace after the keyword stays. A colon
  * ends before a directive that touches it, so the space is put there too; a
- * directive that touches a keyword is left as it is.
+ * directive that touches a keyword is left as it is. `isBlank` says which
+ * characters are blanks there.
  */
 export function trimmedTextDirectiveEdits(
   source: Source,
   range: Range,
+  isBlank: (character: string) => boolean = isSpaceOrTab,
 ): TextEdit[] {
-  const textStart = findTextStart(source, range, isSpaceOrTab)
+  const textStart = findTextStart(source, range, isBlank)
   if (!textStart.skipsDirective || textStart.start >= range[1]) return []
   if (textStart.blanks[0]?.[0] === range[0])
     return leadingBlankEdits(source, textStart, " ")
@@ -1770,6 +1773,40 @@ export function touchingDirectiveEdits(
 }
 
 /**
+ * The `spacedSeparatorGaps` of a title or an accDescription whose separator, at
+ * `separator`, is a U+2028 or U+2029. mermaid.js reads any text there after a
+ * space as after the separator, whatever it starts with, so the separator is
+ * printed as one space, as before a word (docs/sequence.md, Line separators).
+ * It stays before a text of whitespace only, before `%%` that would then start
+ * no comment, and before a directive right after it.
+ */
+export function spacedTitleSeparator(
+  source: Source,
+  separator: number,
+  end: number,
+): ReadonlySet<number> {
+  const textStart = separator + 1
+  let first = textStart
+  while (first < end && isWhitespace(source.text.charAt(first))) first++
+  if (
+    !isLineSeparator(source.text.charAt(separator)) ||
+    first >= end ||
+    source.text.charAt(first) === ";"
+  )
+    return new Set()
+  const directive = findClosedDirectiveRangeStartingAt(source, first)
+  if (
+    directive === undefined
+      ? source.text.startsWith("%%", first)
+      : first === textStart
+  )
+    return new Set()
+  return printsSeparatorGapAsSpaces(source, separator, textStart, "x")
+    ? new Set([textStart])
+    : new Set()
+}
+
+/**
  * The rule of the gap before a title that is a node of its own: one space on
  * each side of a directive there, except where a declared `white-space` draws
  * the blanks at the start of the title, so that the directive keeps touching
@@ -1931,7 +1968,7 @@ export function collectTextEndEdits(
     // A run that holds a U+2028 or a U+2029 is one space before every one of
     // the directives, as before the only one.
     const separated = findRunStart(source, offset, position, isBlank)
-    if (source.text.slice(separated, blanks).split("").some(isLineSeparator))
+    if (includesLineSeparator(source.text.slice(separated, blanks)))
       blanks = separated
     headEnd = blanks
     if (blanks < position) {

@@ -2747,9 +2747,12 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   図種ごとの文書にあります（例:
   [Gantt の行区切り](./gantt.ja.md#行区切り文字)）。
   文のキーワードとそのテキストの間は、語の前の隙間なので印字します。
-  sequence と C4 のタイトルでも印字しますが、
-  その隙間のすぐ後のディレクティブからタイトルのテキストが始まるときは、
-  書かれたまま残します。
+  sequence と C4 のタイトルでは、テキストが何で始まっても印字します。
+  mermaid.js は、そこでは空白の後のテキストを、
+  この文字の後と同じに読むからです。
+  ただし、後に空白文字しかないとき、
+  その隙間のすぐ後のディレクティブからタイトルのテキストが始まるとき、
+  C4 の title でディレクティブの後にテキストが続くときは、書かれたまま残します。
   XY チャートのタイトルと軸のタイトルはこのテキストではなく、
   その語の前の隙間は印字します。
   state では、`accDescr` ブロックの外の語の前の隙間は書かれたまま残し、
@@ -2762,6 +2765,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   書かれたまま残します（`participant A`、U+2028、`as` は、
   空白に替えると 10.9.8 と 11.7.0 で描きが変わります）。
 
+  [test: whitespace after a separator of a sequence title]
+  [test: a title that starts with a mark after a separator]
   [test: U+2028 before a direction that a directive splits, in a class diagram, stays]
   [test: U+2028 before a class name with a direction that a directive splits stays]
   [test: U+2028 before a word that starts like direction in a class diagram]

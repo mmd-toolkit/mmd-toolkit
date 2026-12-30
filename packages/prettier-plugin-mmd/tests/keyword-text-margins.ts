@@ -180,7 +180,9 @@ function isSameText(ends: Ends, written: string, printed: string): boolean {
     // The runs of a text that lost form feeds are compared here: the functions
     // that run before do not restore them across a form feed.
     const inside = withoutOuterFormFeeds(written)
+    // A description of form feeds, spaces, and tabs only stays as written.
     return (
+      inside !== "" &&
       inside !== withoutBlanks(written) &&
       withRunsAsOneSpace(inside) === withRunsAsOneSpace(withoutBlanks(printed))
     )
