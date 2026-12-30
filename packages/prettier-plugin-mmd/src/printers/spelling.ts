@@ -9,6 +9,7 @@ import { findKeptTailStart } from "./acc-value-join.ts"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import type { Atom } from "./atoms.ts"
 import { findArrowLengthRespellings } from "./arrow-length.ts"
+import { findC4CommaRespellings } from "./c4-commas.ts"
 import { appendItems, findNodes } from "./collections.ts"
 import { findColorRespellings } from "./color-form.ts"
 import {
@@ -875,6 +876,8 @@ export function respellingsOf(source: Source): SourceRespellings {
       for (const start of map.keys()) if (start >= tailStart) map.delete(start)
     // Decide added quotes with all the other respellings in place.
     const movesOrRemovesQuotes = keepQuotesOfTags(source, map)
+    // The commas of a C4 call are decided for the printed quotes.
+    findC4CommaRespellings(source, map)
     // The blanks of a name are decided for its printed quotes.
     findDrawnNameRespellings(source, map, tailStart)
     if (source.quoteMarks !== undefined)

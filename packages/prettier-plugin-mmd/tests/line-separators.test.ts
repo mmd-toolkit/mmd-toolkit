@@ -27031,7 +27031,32 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: harmless-bare-exterior",
     "C4Context\nPerson(\t a\t,\u00a0A\ufeff,)",
-    'C4Context\n  Person(a, "A",)\n',
+    'C4Context\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: a U+2028 in the key of a named attribute",
+    'C4Context\nPerson(a,"A", $first\u2028second="V")\n',
+    'C4Context\n  Person(a, "A", $first\u2028second = "V")\n',
+  ],
+  [
+    "c4: a comma added and a trailing comma left out on a joined line",
+    'C4Context\nPerson(a,"A""B",$descr\u2028%% c\n = "D",)\n',
+    'C4Context\n  Person(a,"A","B",$descr\u2028%% c\n = "D")\n',
+  ],
+  [
+    "c4: a U+2028 between a string and the text after it",
+    'C4Context\nPerson(g,"G"\u2028H,)\n',
+    'C4Context\n  Person(g, "G", "H")\n',
+  ],
+  [
+    "c4: a no-break space between a string and the text after it",
+    'C4Context\nPerson(g,"G"\u00a0H,)\n',
+    'C4Context\n  Person(g, "G", "H")\n',
+  ],
+  [
+    "c4: a no-break space between a string and a quoted text without quotes",
+    'C4Context\nPerson(g,"G"\u00a0"x",)\n',
+    'C4Context\n  Person(g, "G",\u00a0"x",)\n',
   ],
   [
     "c4: null-tab-unit",
