@@ -20568,6 +20568,13 @@ ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
 
   [corpus fixture: flowchart/ignored-semicolon-after-directive-5072803f]
 
+  C4 図では、テキストのある説明ブロックの後のこの文字は、
+  [説明ブロック](./c4.ja.md#説明ブロック)に書くとおり、
+  改行として印字することがあります。
+
+  [test: c4: a U+2028 after a description block that holds an ignored semicolon]
+  [test: c4: a U+2029 after a description block that holds an ignored semicolon]
+
   `style` 文か `classDef` 文を終わらせ、U+2028 か U+2029 が直後に続く `;` は、
   行末の場合と同じく落とします。
   ただし、2 行目以降が `*` で始まるディレクティブは例外で、

@@ -20593,6 +20593,13 @@ written only where an item below says so. That is the case on a line that holds
 
   [corpus fixture: flowchart/ignored-semicolon-after-directive-5072803f]
 
+  In a C4 diagram, the character after a description block with a text can be
+  printed as a line break, as [Description blocks](./c4.md#description-blocks)
+  says.
+
+  [test: c4: a U+2028 after a description block that holds an ignored semicolon]
+  [test: c4: a U+2029 after a description block that holds an ignored semicolon]
+
   A `;` that ends a `style` or `classDef` statement right before the U+2028 or
   U+2029 is dropped, as at the end of a line: mermaid.js removes it before it
   reads the line, so the line is printed as the same line without the `;` is.

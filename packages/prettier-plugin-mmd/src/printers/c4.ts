@@ -62,9 +62,11 @@ function closesOnLineOf(
 }
 
 /**
- * Read a separator that starts a printed comment line as a line feed before
- * deciding what stays on either line (docs/c4.md, Comments and Empty
- * description blocks). Only gaps that the layout formats count: inside an
+ * Read a separator that the layout prints as a line break as a line feed
+ * before deciding what stays on either line: one that starts a printed comment
+ * line (docs/c4.md, Comments and Empty description blocks), and one after a
+ * description block on the line of the next statement (see
+ * `separatorAfterBlock`). Only gaps that the layout formats count: inside an
  * empty block before a boundary body, or after a description that ends its
  * unit. An empty block attached to the description keeps the gap inside it.
  */
@@ -121,7 +123,8 @@ export function breakC4DescriptionLines(
    * holds a `;` that the line rule ignores and no comment stands before that
    * statement. It is printed as a line break, so the block is judged on the
    * line that it is printed on (docs/compatibility.md, A description block on
-   * one line).
+   * one line). A line feed between the two, outside a directive, ends the line
+   * of the block already.
    */
   function separatorAfterBlock(
     block: C4Statement,
@@ -132,18 +135,20 @@ export function breakC4DescriptionLines(
     const comment =
       comments[findFirstIndex(comments, ({ range }) => range[0] >= end)]
     if (comment !== undefined && comment.range[0] < next) return undefined
+    let separator: number | undefined
     let offset = end
     while (offset < next) {
-      if (isLineSeparator(source.text[offset])) {
-        const holdsIgnored = findTokensBetween(source, start, offset).some(
-          (token) => source.ignoredSemicolons.has(token.range[0]),
-        )
-        return holdsIgnored ? offset : undefined
-      }
       // A character inside a directive is text of the directive.
-      offset = readGapElement(source, offset).end
+      const { element, end: after } = readGapElement(source, offset)
+      if (element.kind === "lineTerminator") return undefined
+      if (isLineSeparator(source.text[offset])) separator ??= offset
+      offset = after
     }
-    return undefined
+    if (separator === undefined) return undefined
+    const holdsIgnored = findTokensBetween(source, start, separator).some(
+      (token) => source.ignoredSemicolons.has(token.range[0]),
+    )
+    return holdsIgnored ? separator : undefined
   }
 
   /** Visit the same units and boundary headers that the C4 printer lays out. */

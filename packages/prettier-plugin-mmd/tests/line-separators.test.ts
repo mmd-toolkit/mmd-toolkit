@@ -58989,6 +58989,41 @@ const c4BlocksBeforeASeparator: readonly (readonly [string, string, string])[] =
       'C4Context\naccDescr {a style:#x;}\u2028\u2028Person(a, "b")\n',
       'C4Context\n  accDescr: a style:#x;\n  Person(a, "b")\n',
     ],
+    [
+      "c4: a line break before a U+2028 after such a block",
+      'C4Context\naccDescr {a style:#x;}\n\u2028Person(a, "b")\n',
+      'C4Context\n  accDescr: a style:#x;\n  Person(a, "b")\n',
+    ],
+    [
+      "c4: a line break after a U+2028 after such a block",
+      'C4Context\naccDescr {a style:#x;}\u2028\nPerson(a, "b")\n',
+      'C4Context\n  accDescr: a style:#x;\n  Person(a, "b")\n',
+    ],
+    [
+      "c4: a line break, a directive, and a U+2028 after such a block",
+      'C4Context\naccDescr {a style:#x;}\n%%{init: {}}%%\u2028Person(a, "b")\n',
+      'C4Context\n  accDescr: a style:#x;\n  %%{init: {}}%% Person(a, "b")\n',
+    ],
+    [
+      "c4: a U+2028 after a comment after such a block",
+      'C4Context\naccDescr {a style:#x;} %% c\u2028Person(a, "b")\n',
+      'C4Context\n  accDescr {a style:#x;} %% c\u2028Person(a, "b")\n',
+    ],
+    [
+      "c4: a U+2028 inside a directive after such a block",
+      'C4Context\naccDescr {a style:#x;} %%{x\u2028}%%Person(a, "b")\n',
+      'C4Context\n  accDescr {a style:#x;} %%{x\u2028}%%Person(a, "b")\n',
+    ],
+    [
+      "c4: a U+2028 after a directive that holds a line break",
+      'C4Context\naccDescr {a style:#x;} %%{x\n}%%\u2028Person(a, "b")\n',
+      'C4Context\n  accDescr: a style:#x; %%{x\n  }%%\n  Person(a, "b")\n',
+    ],
+    [
+      "c4: a U+2029 after such a block over lines",
+      'C4Context\naccDescr {\na style:#x;\nb\n}\u2029Person(a, "b")\n',
+      'C4Context\n  accDescr {\na style:#x;\nb\n}\n  Person(a, "b")\n',
+    ],
   ]
 
 describe("a C4 description block before a Unicode separator", () => {
