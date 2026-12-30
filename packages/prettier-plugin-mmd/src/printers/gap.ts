@@ -3338,7 +3338,15 @@ export function printAbsentItems(
   if (hasDirective && (place.atLineStart || place.atLineEnd)) return null
   if (isInsideStyleRuleStretch(source, start, end)) return null
   if (rule === "braced-directives" && !items.some((item) => item.isSemicolon))
-    return { doc: printBracedDirectives(source, start, end, items) }
+    return {
+      doc: printBracedDirectives(
+        source,
+        start,
+        end,
+        items,
+        place.dropsSeparators === true,
+      ),
+    }
   const written = source.text.slice(start, end)
   // A separator in the indentation after a line feed that is joined goes with it.
   const holdsLineSeparator = holdsLineSeparatorBesideItems(
@@ -4128,27 +4136,29 @@ function isInReadingBraces(diagram: Node, offset: number): boolean {
 /**
  * The directives of braces that hold nothing else: no space inside the braces
  * and one between two directives. Whitespace that holds a U+2028 or a U+2029
- * stays as written, and so does the whitespace that a directive that is not
- * closed takes: a space after it would be taken too.
+ * stays as written unless `dropsSeparators` is set, and so does the whitespace
+ * that a directive that is not closed takes: a space after it would be taken
+ * too.
  */
 function printBracedDirectives(
   source: Source,
   start: number,
   end: number,
   items: readonly AbsentItem[],
+  dropsSeparators: boolean,
 ): Doc {
   const doc: Doc[] = []
   let previousEnd = start
   for (const item of items) {
     const before = source.text.slice(previousEnd, item.range[0])
-    if (includesLineSeparator(before)) doc.push(before)
+    if (!dropsSeparators && includesLineSeparator(before)) doc.push(before)
     else if (doc.length > 0 && !isWhitespace(source.text[previousEnd - 1]))
       doc.push(" ")
     doc.push(item.doc)
     previousEnd = item.range[1]
   }
   const after = source.text.slice(previousEnd, end)
-  if (includesLineSeparator(after)) doc.push(after)
+  if (!dropsSeparators && includesLineSeparator(after)) doc.push(after)
   return doc
 }
 

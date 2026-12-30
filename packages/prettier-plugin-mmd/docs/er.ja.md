@@ -331,7 +331,6 @@ subgraph の中の `A` と `1end` は、見出しより 1 段深く印字しま�
 
 閉じたディレクティブの外にあって残る `;` を含み、
 ほかに書かれたまま残る理由がない行は整形します。
-空の description ブロックがある subgraph の見出しの行も、
 テキストを `:` に寄せると `direction` を持つ `accTitle` と `accDescr` の行で、
 その行かテキストの行に `;` か `%%` があるものも、同じです。
 そのような行の文は、行に一緒に残ります。
@@ -361,6 +360,7 @@ mermaid.js はその行を拒否します。
 属性のコメントの中やディレクティブのそばのように、
 `direction` の前に残る U+2028 や U+2029 があれば、属性はその行に残ります。
 
+[fixture: subgraphs/header-description-block-on-a-semicolon-line]
 [fixture: statements-one-per-line/semicolon-line-block-kept]
 [fixture: statements-one-per-line/semicolon-after-block-closing-before-a-directive-kept]
 [fixture: statements-one-per-line/dropped-style-semicolon-after-a-block-splits-line]
@@ -2202,9 +2202,11 @@ Prettier は、JavaScript と CSS で、ブロックの先頭と末尾の空行�
 [test: U+2029 between an ER subgraph name and its title]
 
 名前やタイトルの後、見出しの行にある空の説明ブロックは、本体の最初の文で、
-見出しの行に書かれたまま残します。
+それぞれを自分の行に置きます。
+[規則 4](./printed-form.ja.md#規則-4-で決めた形)が、
+文を 1 つずつの行に置くからです。
 
-[fixture: subgraphs/header-description-blocks-kept]
+[fixture: subgraphs/header-description-blocks-on-their-own-lines]
 [corpus fixture: er/gram-subgraph-header-blocks]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
@@ -2248,7 +2250,7 @@ erDiagram
 ```
 
 入力
-([subgraphs/header-description-blocks-kept-input.mmd](../tests/fixtures/er/subgraphs/header-description-blocks-kept-input.mmd)):
+([subgraphs/header-description-blocks-on-their-own-lines-input.mmd](../tests/fixtures/er/subgraphs/header-description-blocks-on-their-own-lines-input.mmd)):
 
 ```mmd
 erDiagram
@@ -2265,14 +2267,17 @@ end
 ```
 
 出力
-([subgraphs/header-description-blocks-kept-output.mmd](../tests/fixtures/er/subgraphs/header-description-blocks-kept-output.mmd)):
+([subgraphs/header-description-blocks-on-their-own-lines-output.mmd](../tests/fixtures/er/subgraphs/header-description-blocks-on-their-own-lines-output.mmd)):
 
 ```mmd
 erDiagram
-  subgraph S accDescr {} accDescr {}
+  subgraph S
+    accDescr {}
+    accDescr {}
     A
   end
-  subgraph T[Title] accDescr {}
+  subgraph T[Title]
+    accDescr {}
     B
   end
   subgraph U
@@ -4811,16 +4816,17 @@ multi-line-statements/color-before-spaced-semicolons-kept]
 [test: an empty line after a comment line after U+2028 between the name and the key of an attribute, and the rest of the statement on the next line]
 [test: a directive line after a comment line after U+2028 between the name and the key of an attribute, and the rest of the statement on the next line]
 
-その行にある `;` は、何であっても、その場所に残ります。
-`style` や `classDef` の文を終わらせる `;`（`Bar fill:red;`）、
+その行では、
+`style` や `classDef` の文を終わらせる `;`（`Bar fill:red;`）と文字実体の
+`;`（`Bar fill:#f00;`）は、その場所に残ります。
 コメント行の後の行に `style` と `:#` があるために行の規則が無視する `;`
-（`style fill:#f00;`）、文字実体の `;`（`Bar fill:#f00;`）のどれも同じです。
+（`style fill:#f00;`）は、ほかの行の末尾と同じく落とします。
 
 [test: a character entity at the end of an ER style statement, after a comment line after U+2028 inside its name]
 [test: a semicolon that ends an ER style statement, after a comment line after U+2028 inside its name]
 [test: a semicolon that ends an ER class definition, after a comment line after U+2028 inside its name]
-[test: a semicolon that the line rule ignores, after a comment line after U+2028 inside the name of an ER style statement]
-[test: a semicolon that the line rule ignores, after a comment line after U+2028 inside the name of an ER class definition]
+[test: no semicolon that the line rule ignores, after a comment line after U+2028 inside the name of an ER style statement]
+[test: no semicolon that the line rule ignores, after a comment line after U+2028 inside the name of an ER class definition]
 
 空でない複数行の属性ブロックを持つエンティティでは、書かれたまま印字するのは、
 ブロックを開く行で、`{` の後ろにあるものと、そこで始まる属性が続く行も含みます。
