@@ -28,6 +28,7 @@ import {
   findStructuralToken,
   findTokenStartingAt,
   isSpaceOrTab,
+  isWhitespace,
 } from "./source.ts"
 
 /** Written leaves retain quotes, digits and hidden source (docs/gitgraph.md). */
@@ -184,7 +185,11 @@ export function layoutGitgraphStatement(
           layout.atoms,
           undefined,
           // The `msg: ` before a message puts a space before it too.
-          new Set([...introducedMessagesOf(source).keys(), ...afterColons]),
+          new Set([
+            ...introducedMessagesOf(source).keys(),
+            ...afterColons,
+            ...findAddedSpaces(source, layout),
+          ]),
         ),
       },
       hidden,
@@ -210,10 +215,28 @@ function findHiddenAfterOptionColons(
       .filter(
         (atom, index) =>
           starts.has(atom.start) &&
-          findTokenStartingAt(source, atoms[index].start)?.value === ":",
+          findTokenStartingAt(source, atoms[index].start)?.value === ":" &&
+          !source.text.slice(atoms[index].end, atom.start).includes(";"),
       )
       .map((atom) => atom.start),
   )
+}
+
+/** The starts of the atoms that touch the one before them and take a space. */
+function findAddedSpaces(
+  source: Source,
+  { atoms, rules }: AtomLayout,
+): number[] {
+  return atoms
+    .slice(1)
+    .filter(
+      (atom, index) =>
+        rules.get(atom.start) === "space" &&
+        ![...source.text.slice(atoms[index].end, atom.start)].some(
+          isWhitespace,
+        ),
+    )
+    .map((atom) => atom.start)
 }
 
 /** Puts one space before each of the atoms that start at `offsets`. */

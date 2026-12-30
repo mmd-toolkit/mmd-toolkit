@@ -327,10 +327,12 @@ block or a directive, takes that one space too, since
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it as Prettier
 prints a comment after the colon of a key (`{ a:/* c */1 }` is printed
 `{ a: /* c */ 1 }`): `commit id:---`, the block on the lines below, is printed
-`commit id: ---`.
+`commit id: ---`. Where a `;` that the line rule ignores stands between them,
+the hidden form keeps touching it: `id:;%%{!}%%` stays.
 
 [fixture: gitgraph/hidden-yaml/option-consumed-lf] [fixture:
-gitgraph/hidden-directives/option-consumed-lf]
+gitgraph/hidden-directives/option-consumed-lf] [fixture:
+gitgraph/option-colons/semicolon-before-hidden-form-touching]
 
 [fixture: gitgraph/option-colons/colon-commit] [fixture:
 gitgraph/option-colons/colon-order] [corpus fixture:
@@ -392,8 +394,8 @@ say. A line printed as written keeps the bare string. So does a line where
 adding `msg:` would change which `;` mermaid.js ignores on it: in
 `commit "style:""#x"id:"a;"` the id is `a`, and with `msg:` it would be `a;`.
 What a `;` keeps as written is judged on the statement with the `msg:` that is
-added, and with the space that is added before a hidden form after the colon of
-an option, so that a second formatting changes nothing.
+added and with every space that the formatting adds, so that a second formatting
+changes nothing.
 
 [fixture: gitgraph/messages/message-forms] [fixture:
 gitgraph/messages/message-empty] [fixture:
@@ -401,7 +403,8 @@ gitgraph/messages/message-line-printed-as-written] [fixture:
 gitgraph/title-and-common-values/open-yaml-later-bare-message-switch] [fixture:
 gitgraph/messages/message-line-rule-kept] [fixture:
 gitgraph/messages/message-lines-read-with-the-keyword] [fixture:
-gitgraph/messages/message-lines-read-with-a-spaced-hidden-form]
+gitgraph/messages/message-lines-read-with-a-spaced-hidden-form] [fixture:
+gitgraph/messages/message-lines-read-with-a-spaced-value]
 
 Input (escaped): `"gitGraph\ncommit \"bare\" msg:\"explicit\" \"last\"\n"`.
 

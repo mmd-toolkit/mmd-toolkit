@@ -356,9 +356,12 @@ gitGraph
 Prettier はキーのコロンの後のコメントをそのように印字します（`{ a:/* c */1 }` は
 `{ a: /* c */ 1 }` になります）。
 `commit id:---` の下の行にブロックがある形は、`commit id: ---` と印字します。
+行の規則が無視する `;` がコロンとの間にあれば、隠れた形は `;` に接したままです。
+`id:;%%{!}%%` はそのままです。
 
 [fixture: gitgraph/hidden-yaml/option-consumed-lf]
 [fixture: gitgraph/hidden-directives/option-consumed-lf]
+[fixture: gitgraph/option-colons/semicolon-before-hidden-form-touching]
 
 [fixture: gitgraph/option-colons/colon-commit]
 [fixture: gitgraph/option-colons/colon-order]
@@ -427,7 +430,7 @@ gitGraph
 `commit "style:""#x"id:"a;"` の id は `a` ですが、
 `msg:` を足すと `a;` になります。
 `;` のために何を書かれたまま残すかは、足す `msg:` と、
-オプションのコロンの後の隠れた形の前に足す空白を含めた文で判定します。
+整形が足すすべての空白を含めた文で判定します。
 2 回目の整形で何も変わらないようにするためです。
 
 [fixture: gitgraph/messages/message-forms]
@@ -437,6 +440,7 @@ gitGraph
 [fixture: gitgraph/messages/message-line-rule-kept]
 [fixture: gitgraph/messages/message-lines-read-with-the-keyword]
 [fixture: gitgraph/messages/message-lines-read-with-a-spaced-hidden-form]
+[fixture: gitgraph/messages/message-lines-read-with-a-spaced-value]
 
 入力（エスケープ表記）:
 `"gitGraph\ncommit \"bare\" msg:\"explicit\" \"last\"\n"`
