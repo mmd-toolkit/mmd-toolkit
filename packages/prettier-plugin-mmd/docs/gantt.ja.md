@@ -1203,23 +1203,39 @@ Prettier は `return    x` を `return x;` と印字するので、
 一覧が項目を `,` で区切っていても、空白でも、両方でも、
 項目の間は空白 1 つにします。
 mermaid.js はどちらでも同じように一覧を分けて同じに描くので、形を 1 つにします。
-mermaid.js の文書の例で項目が 2 つ以上ある一覧は Gantt 構文のページの 1
-つだけで、項目を空白で区切っていて、`,` を持つ一覧はありません。
+mermaid.js の文書の例で項目が 2 つ以上ある一覧は、
+Gantt 構文のページと例のページに 1 つずつの 2 つで、
+どちらも項目を空白で区切っていて、`,` を持つ一覧はありません。
 空白はこの綴りです（[規則 3](./printed-form.ja.md#3-綴り)）。
 項目の間の複数の空白とタブは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により空白 1 つにします。
 Prettier が `margin: 1px    2px;` を `margin: 1px 2px;` と印字するのと同じです。
 
-`style` を含む行の一覧は、区切りを書かれたまま残します。
-そうした行では、mermaid.js が周りの空白によって `;` を無視することがあるので、
-`,` を外すと 2 つの項目がつながったり、
-無視される `;` が変わったりすることがあるためです。
+`;` を持つ行（その行の文は 1 行にまとめたままです。
+[1 行に 1 文](#1-行に-1-文)を参照）の一覧と、書かれたまま印字する行の一覧は、
+2 つの項目を区切る `,` を残します。
+書かれたまま印字する行では `,` の代わりの空白が入らないので、
+`a,b` が 1 つの項目 `ab` になってしまうためです。
+また、[行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)は、
+`:` と後の `#` の間に空白がないときにだけ当たるので、空白を入れると、
+無視される `;` が変わることがあります。
+そのため `excludes classDef:a,b#t: 2024-01-05, 1d;` は、そのまま印字します。
+行を整形するときは、残した `,` は前の項目に接し、後に空白を 1 つ置きます。
+Prettier が `f(a,b)` を `f(a, b);` と印字するのと同じで、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+`;` を持たず、書かれたまま印字することもない行は、印字で分かれる場合も、
+このどちらでもありません。
+`click style href "u" excludes a,b` は、
+`click style href "u"` と `excludes a b` に印字します。
 
 [fixture: lists/separators-as-written] [fixture: lists/dates-and-days]
 [fixture: lists/mixed-separators-one-space]
 [fixture: lists/mixed-separators-beside-empty-items]
 [fixture: lists/mixed-separators-beside-a-directive] [fixture:
-lists/mixed-separators-touching-on-a-style-line-kept]
+lists/mixed-separators-touching-on-a-style-line-kept] [fixture:
+lists/mixed-separators-on-a-line-printed-as-written-kept] [fixture:
+lists/mixed-separators-on-a-line-with-a-semicolon-kept] [fixture:
+lists/mixed-separators-on-a-line-without-a-semicolon]
 
 項目の `weekends` と 7 つの曜日の名前は小文字で印字します。
 mermaid.js はリストを小文字にしてから読みます。

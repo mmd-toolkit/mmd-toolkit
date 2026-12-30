@@ -1160,23 +1160,39 @@ spaces and tabs between the keyword and its list.
 
 The items are separated by one space, whether the list separates them with a
 `,`, with whitespace, or with both: mermaid.js splits the list at both alike and
-draws the same, so the list takes one form. The space is the spelling of the one
-list of two or more items in the examples of the documentation of mermaid.js, on
-its page of the Gantt syntax, which separates them with spaces; no list there
-has a `,` ([rule 3](./printed-form.md#3-a-spelling)).
+draws the same, so the list takes one form. The space is the spelling of the two
+lists of two or more items in the examples of the documentation of mermaid.js,
+on its page of the Gantt syntax and on its page of examples, which both separate
+the items with spaces; no list there has a `,`
+([rule 3](./printed-form.md#3-a-spelling)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 several spaces and tabs between two items, as Prettier prints
 `margin: 1px    2px;` as `margin: 1px 2px;`.
 
-A list on a line that holds `style` keeps its separators: on such a line
-mermaid.js can ignore a `;` by the whitespace around it, so leaving a `,` out
-could join two items or change which `;` is ignored.
+A list on a line that holds a `;`, which keeps its statements together (see
+[Statements one per line](#statements-one-per-line)), and a list on a line that
+is printed as written keep each `,` that separates two items. On a line that is
+printed as written no space takes the place of a `,`, so `a,b` would become the
+one item `ab`; and the
+[line rule](../../spec/docs/common.md#style-and-classdef-lines) matches only
+where no whitespace stands between a `:` and a later `#`, so a space could
+change which `;` it ignores. So `excludes classDef:a,b#t: 2024-01-05, 1d;` is
+printed as it is. Where the line is formatted, a `,` that is kept touches the
+item before it and is followed by one space, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, as Prettier
+prints `f(a,b)` as `f(a, b);`. A line that holds no `;` and is not printed as
+written is neither, also where the printer splits it:
+`click style href "u" excludes a,b` is printed as `click style href "u"` and
+`excludes a b`.
 
 [fixture: lists/separators-as-written] [fixture: lists/dates-and-days] [fixture:
 lists/mixed-separators-one-space] [fixture:
 lists/mixed-separators-beside-empty-items] [fixture:
 lists/mixed-separators-beside-a-directive] [fixture:
-lists/mixed-separators-touching-on-a-style-line-kept]
+lists/mixed-separators-touching-on-a-style-line-kept] [fixture:
+lists/mixed-separators-on-a-line-printed-as-written-kept] [fixture:
+lists/mixed-separators-on-a-line-with-a-semicolon-kept] [fixture:
+lists/mixed-separators-on-a-line-without-a-semicolon]
 
 The items `weekends` and the names of the seven days are printed in lower case.
 mermaid.js lowers the list before it reads it, and the examples of its

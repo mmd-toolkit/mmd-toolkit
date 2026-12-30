@@ -15,6 +15,7 @@ import {
   isDirectionRespelledAsTB,
   hasSubgraphWithoutOuterLink,
 } from "./flowchart-clusters.ts"
+import { findGanttKeptLines } from "./gantt-kept-lines.ts"
 import { includesLineSeparator } from "./gap.ts"
 import { ishikawaLines } from "./ishikawa-layout.ts"
 import { keepsRootOnHeaderLine } from "./ishikawa-kept-lines.ts"
@@ -903,13 +904,16 @@ function findGanttListRespellings(
       return separates
     })
     if (statement.items.length === 0) appendItems(kept, commas.slice(0, 1))
-    // The items are printed with spaces alone, unless a list has none, or the
-    // line holds `style`, where the line rule of mermaid.js reads whitespace.
+    // The items are printed with spaces alone, unless a list has none, or it
+    // stands on a line that stays as written, where no space would take the
+    // place of a `,` (see `findGanttKeptLines`).
     const keepsCommas =
       statement.items.length === 0 ||
-      source.text
-        .slice(lineStartOf(source, statement.range[0]), statement.range[1])
-        .includes("style")
+      commas.some(([start]) => {
+        const { joined, verbatim } = findGanttKeptLines(source)
+        const line = lineStartOf(source, start)
+        return joined.has(line) || verbatim.has(line)
+      })
     const keptStarts = new Set(keepsCommas ? kept.map(([start]) => start) : [])
     for (const [start, end] of commas) {
       if (!keptStarts.has(start))
