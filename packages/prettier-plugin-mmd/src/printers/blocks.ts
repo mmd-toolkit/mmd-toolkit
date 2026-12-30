@@ -426,6 +426,12 @@ export interface BlockRules<Statement extends Positioned> {
    */
   readonly printsBlocksAroundVerbatimLines?: boolean
   /**
+   * With `printsBlocksAroundVerbatimLines`, the verbatim lines on which a block
+   * closes that are printed as any line there: they stay as written only for
+   * statements that stay together on them.
+   */
+  readonly printedClosingLines?: ReadonlySet<number>
+  /**
    * Whether a statement that stands on a line of its own is dropped at the
    * top level, such as a `;` of its own in flowchart.
    */
@@ -3147,7 +3153,9 @@ function holdsOnlyFirstAndBodyVerbatimLines<Statement extends Positioned>(
     const checkedEnd = followsClosingOnItsLine ? bodyStart : openingStart
     if (holdsVerbatimLine(source, kept, outsideBodies, checkedEnd)) return false
     closesBlockLater = true
-    outsideBodies = closingStart
+    outsideBodies = rules.printedClosingLines?.has(closingStart)
+      ? lineEndOf(source, closingStart) + 1
+      : closingStart
   }
   return (
     closesBlockLater &&
@@ -3179,6 +3187,7 @@ export type WrittenStretchRules<Statement extends Positioned> =
       | "keptHeaders"
       | "keepsOpeningLine"
       | "printsBlocksAroundVerbatimLines"
+      | "printedClosingLines"
       | "joiningRegionsPrintedAsWritten"
       | "joiningRegionPrintedByLayout"
     >

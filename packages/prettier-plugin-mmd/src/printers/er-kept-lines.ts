@@ -825,12 +825,14 @@ export function erStretchRules(
   | "holdsStatements"
   | "endsStretchBefore"
   | "printsBlocksAroundVerbatimLines"
+  | "printedClosingLines"
 > {
   return {
     printedEnd: (statement) => printedErEnd(source, statement, kept),
     holdsStatements: (statement) => holdsErStatements(source, statement),
     // docs/er.md, Attribute blocks and Subgraphs.
     printsBlocksAroundVerbatimLines: true,
+    printedClosingLines: findLinesKeptForNumberNamesAlone(source),
     endsStretchBefore: (statement) =>
       startsBlockAfterJoinedLine(source, statement),
   }
@@ -1055,6 +1057,7 @@ function findSubgraphHeaderLines(
 function findLinesReadByTheirPlace(
   source: Source,
   statements: readonly ErStatement[],
+  readsNumberNames = true,
 ): number[] {
   const lines: number[] = []
   for (const [index, statement] of statements.entries()) {
@@ -1064,16 +1067,7 @@ function findLinesReadByTheirPlace(
       index,
     )
     if (keptLine !== null) lines.push(keptLine)
-    if (
-      isNameAlone(statement) &&
-      statement.name.type === "ErIdentifier" &&
-      (statement.name.name === "1"
-        ? startsLikeRuleEleven(source, statement.range[1])
-        : isWholeNumber(statement.name.name) &&
-          continuesName(
-            source.text.charAt(skipRemoved(source, statement.range[1])),
-          ))
-    ) {
+    if (readsNumberNames && isNumberNameTouching(source, statement)) {
       lines.push(lineStartOf(source, statement.range[0]))
     }
     if (
@@ -1086,10 +1080,57 @@ function findLinesReadByTheirPlace(
       if (followsSplitKeyword(source, statement.id.range[0])) {
         lines.push(lineStartOf(source, statement.range[0]))
       }
-      appendItems(lines, findLinesReadByTheirPlace(source, statement.body))
+      appendItems(
+        lines,
+        findLinesReadByTheirPlace(source, statement.body, readsNumberNames),
+      )
     }
   }
   return lines
+}
+
+/**
+ * Whether the statement is an entity named by a whole number alone that the
+ * next character of its line decides (see `findLinesReadByTheirPlace`).
+ */
+function isNumberNameTouching(source: Source, statement: ErStatement): boolean {
+  return (
+    isNameAlone(statement) &&
+    statement.name.type === "ErIdentifier" &&
+    (statement.name.name === "1"
+      ? startsLikeRuleEleven(source, statement.range[1])
+      : isWholeNumber(statement.name.name) &&
+        continuesName(
+          source.text.charAt(skipRemoved(source, statement.range[1])),
+        ))
+  )
+}
+
+/**
+ * The lines without a `;` that are verbatim only for a name of
+ * `isNumberNameTouching`: a
+ * block that closes on such a line is printed as a block, since the statements
+ * of the line stay together on it as on any line (docs/er.md, Attribute
+ * blocks).
+ */
+function findLinesKeptForNumberNamesAlone(source: Source): ReadonlySet<number> {
+  const { body } = diagramOf(source)
+  const others = new Set([
+    ...findLinesEndedBySemicolon(source),
+    ...findLinesReadByTheirPlace(source, body, false),
+    ...findAttributeLinesWithTildes(source, body),
+  ])
+  return new Set(
+    findNodes(source.root.body, (node) =>
+      isNumberNameTouching(source, node as ErStatement),
+    )
+      .map((node) => lineStartOf(source, node.range[0]))
+      .filter(
+        (line) =>
+          !others.has(line) &&
+          !source.text.slice(line, lineEndOf(source, line)).includes(";"),
+      ),
+  )
 }
 
 /**

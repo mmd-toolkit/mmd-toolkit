@@ -198,11 +198,12 @@ after a `{` that ends its line, between the braces, and before a `}` on a later
 line is no part of any of them. `"style:#x"; B {`, U+2029, a line break, four
 spaces, and `} A["x;y"]` are printed with the `}` after the two spaces of the
 entity, and `1a B {`, two spaces, two line breaks, and `}1b` are printed
-`1a B {`, a line break, and `}1b` with the `}` there. A subgraph whose `end`
-line stays as written is printed as written as a whole, and its lines keep their
-written indentation, only the header standing at the indentation of the block:
-the same holds for the empty blocks in its body, at any depth, with the `}` at
-the written indentation of the line where the entity starts.
+`1a B {}1b`. A subgraph whose `end` line stays as written, for another reason
+than a number name alone (below), is printed as written as a whole, and its
+lines keep their written indentation, only the header standing at the
+indentation of the block: the same holds for the empty blocks in its body, at
+any depth, with the `}` at the written indentation of the line where the entity
+starts.
 
 [test: an empty ER attribute block in a subgraph whose end line stays as
 written, with spaces after its opening brace, an empty line, and four spaces
@@ -322,19 +323,30 @@ printed by it. A `{}` without attributes on one line counts as no block here, so
 `} D {} 1b B {` is such a line too. Where another of these later lines stays as
 written, as the line of a `}` can, all of these statements stay as written, also
 a block among them whose own `}` stands on no such line. So in `1A accDescr {`,
-`t`, `} X[";"] {`, `int y`, `} 1b B {`, `int x`, and `} C[";"]`, the line of the
-`}` of `X` stays as written, and `B` stays as written with it.
+`t`, `} X[";"] {`, `int y`, `} 1b B[";"] {`, `int x`, and `} C[";"]`, the line
+of the `}` of `X` stays as written, and `B` stays as written with it.
+
+A line without a `;` that stays as written only for an entity `1` or another
+whole number with a character right after it (see
+[Statements one per line](#statements-one-per-line)) keeps no block: a block
+whose `}` or `end` stands on it is printed as any block, and the statements of
+the line stay together on it. So `A {`, a line break, `int x`, a line break, and
+`}1b` are printed with `int x` one level deeper and `}1b` at the level of the
+entity, and in a subgraph `A` and `1end` are printed one level deeper than its
+header.
 
 [fixture:
 attribute-blocks/written-line-empty-block-on-the-opening-line-of-the-next-block]
+[fixture:
+attribute-blocks/written-line-closing-brace-with-semicolon-before-next-block-kept]
 [fixture:
 attribute-blocks/written-line-closing-brace-on-the-opening-line-of-the-next-block]
 [fixture:
 attribute-blocks/written-line-block-before-a-statement-on-a-later-written-line]
 
-A block whose `}` stands on a line that stays as written, as in `A {`, a line
-break, and `}1b`, stays as written with that line when it holds attributes. An
-empty block is printed as above.
+A block whose `}` stands on a line that stays as written for another reason, as
+the line `int a List~int~ b }` does, stays as written with that line when it
+holds attributes. An empty block is printed as above.
 
 [fixture: attribute-blocks/written-line-closing-brace] [fixture:
 attribute-blocks/written-line-empty-block-closing-brace-on-a-line-read-by-its-place]
@@ -973,9 +985,11 @@ that a statement follows right after, such as the `2.5` of `2.5x`, the `12` of
 `12"x"`, or the `1` of `1é`, is split from that statement. The line of such a
 kept entity keeps its whitespace as written, and the cardinalities and the line
 of a relationship on it are printed as symbols (see
-[Relationship spacing](#relationship-spacing)). A subgraph that ends on it keeps
-its whitespace so too, from its header to its `end`, without the indentation of
-a level for its lines.
+[Relationship spacing](#relationship-spacing)). A subgraph that ends on it is
+printed as any subgraph, with the statements of that line together on it (see
+[Attribute blocks](#attribute-blocks)), except where the line holds a `;`: the
+subgraph then keeps its whitespace too, from its header to its `end`, without
+the indentation of a level for its lines.
 
 [fixture: statements-one-per-line/number-name-then-name-kept] [fixture:
 statements-one-per-line/number-name-one-digit-kept] [fixture:
