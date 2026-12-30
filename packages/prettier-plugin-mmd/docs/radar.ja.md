@@ -235,12 +235,10 @@ radar-beta
 [er](./er.ja.md#1-行に-1-文)、[gantt](./gantt.ja.md#1-行に-1-文)、
 [journey](./journey.ja.md#1-行に-1-文)も、各文を自分の行に印字します。
 ただし、ほかの規則が書かれたままにする行は別です。
-文字列の中の `;` のように、閉じたディレクティブの外にあって残る `;` がある行は、
+`;` がある行は、分けると行の規則が無視する `;` が変わる所と、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が挙げるほかの場合に、
 文を同じ行に残します。
-行の規則がその行の `;` を無視するときは、文を自分の行へ移すと、
-規則が別の `;` を無視するようになることがあります。
-詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行)と
-[セミコロン](#semicolons)にあります。
+[セミコロン](#semicolons)も参照してください。
 一つのキーワードのカンマ群は分割せず、キーワードも複製しません。
 規則 1 は、空白とタブについて、リストのカンマの前に空白を置かず、
 後に空白を 1 つ置きます（ER 図の `class A,B c` は `class A, B c` と印字し、
@@ -255,7 +253,7 @@ radar-beta
 [fixture: radar/statements-one-per-line/all-inline-kinds]
 [fixture: radar/statements-one-per-line/line-rule-semicolon-keeps-statements-together]
 [fixture:
-radar/statements-one-per-line/semicolon-line-kept]
+radar/statements-one-per-line/semicolon-line-broken]
 [fixture: radar/statements-one-per-line/dropped-ignored-semicolon-after-a-curve-splits-line]
 
 [fixture: radar/statements-one-per-line/line-owns-keywords]

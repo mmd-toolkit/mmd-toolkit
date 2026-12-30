@@ -2864,6 +2864,14 @@ multi-line-statements/next-line-split-direction-classdef] [fixture:
 multi-line-statements/next-line-split-direction-style] [fixture:
 multi-line-statements/next-line-split-direction-state]
 
+The spaces and tabs before a line break that stays beside a comment or a
+directive stay too, but not on the opening line of a composite state: mermaid.js
+can need them to read the break as whitespace inside the statement. `A -->`
+followed by a space, a comment line, and `B` is rejected without that space.
+
+[fixture: multi-line-statements/space-before-a-line-break-kept] [fixture:
+multi-line-statements/space-before-a-comment-line-after-an-opening-brace-dropped]
+
 A next-line `accTitle:` or `accDescr:` value keeps its line break and the usual
 continuation indentation when joining would make a direction statement:
 `direction` and a whitespace run followed by `TB`, `BT`, `RL` or `LR`, compared
