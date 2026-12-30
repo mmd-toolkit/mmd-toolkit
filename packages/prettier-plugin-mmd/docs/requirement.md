@@ -2139,6 +2139,20 @@ accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture:
 accessibility-statements/direction-text-whitespace-in-the-line-formatted]
 
+The closed directives before a `}` that starts a line, and one that is not
+closed before a closed one, are printed on the lines before it, so they are not
+on the line of a statement that follows the closing: where no `;` and no other
+`%%` stands from the closing to the end of the line on which the text of the
+statement ends, the statement takes a line of its own at the first column.
+
+[fixture: accessibility-statements/direction-text-after-directive-before-brace]
+[fixture:
+accessibility-statements/direction-text-after-unclosed-and-closed-directives-before-brace]
+[fixture:
+accessibility-statements/direction-text-after-block-text-of-a-semicolon-kept]
+[fixture:
+accessibility-statements/direction-text-with-comment-after-directive-before-brace]
+
 Input
 ([accessibility-statements/colon-touches-keyword-input.mmd](../tests/fixtures/requirement/accessibility-statements/colon-touches-keyword-input.mmd)):
 

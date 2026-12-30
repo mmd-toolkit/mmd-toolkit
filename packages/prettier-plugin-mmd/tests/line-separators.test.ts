@@ -3633,6 +3633,36 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     'erDiagram\n  A { List~int~ a "x\u2028;" string b "~"\n  }\n',
   ],
   [
+    "U+2028 between a directive and the closing brace before a direction title in a requirement diagram",
+    "requirementDiagram\nrequirement r {\nid: 1\n%%{init: {}}%%\u2028} accTitle:\ndirection LR\n",
+    "requirementDiagram\n  requirement r {\n    id: 1\n    %%{init: {}}%%\n  }\naccTitle: direction LR\n",
+  ],
+  [
+    "U+2029 between a directive and the closing brace before a direction title in a requirement diagram",
+    "requirementDiagram\nrequirement r {\nid: 1\n%%{init: {}}%%\u2029} accTitle:\ndirection LR\n",
+    "requirementDiagram\n  requirement r {\n    id: 1\n    %%{init: {}}%%\n  }\naccTitle: direction LR\n",
+  ],
+  [
+    "U+00A0 between a directive and the closing brace before a direction title in a requirement diagram",
+    "requirementDiagram\nrequirement r {\nid: 1\n%%{init: {}}%%\u00a0} accTitle:\ndirection LR\n",
+    "requirementDiagram\n  requirement r {\n    id: 1\n    %%{init: {}}%%\n  }\naccTitle: direction LR\n",
+  ],
+  [
+    "U+2028 between a directive and the closing brace before a direction title in an ER diagram",
+    "erDiagram\nB {\nint id\n%%{init: {}}%%\u2028} accTitle:\ndirection LR\n",
+    "erDiagram\n  B {\n    int id\n    %%{init: {}}%%\n  }\naccTitle: direction LR\n",
+  ],
+  [
+    "U+2028 before a directive and the closing brace before a direction title in a requirement diagram",
+    "requirementDiagram\nrequirement r {\nid: 1\n\u2028%%{init: {}}%% } accTitle:\ndirection LR\n",
+    "requirementDiagram\n  requirement r {\n    id: 1\n    %%{init: {}}%%\n  }\naccTitle: direction LR\n",
+  ],
+  [
+    "U+2028 before a directive and the closing end before a direction title in an ER diagram",
+    "erDiagram\nsubgraph s\nA\n\u2028%%{init: {}}%% end accTitle:\ndirection LR\n",
+    "erDiagram\n  subgraph s\n    A\n\u2028%%{init: {}}%% end accTitle:\ndirection LR\n",
+  ],
+  [
     "U+2028 between a directive and the colon of an accessibility title before a direction in an ER diagram",
     "erDiagram\nA\naccTitle%%{x}%%\u2028:\ndirection LR\n",
     "erDiagram\n  A\naccTitle%%{x}%%\u2028: direction LR\n",

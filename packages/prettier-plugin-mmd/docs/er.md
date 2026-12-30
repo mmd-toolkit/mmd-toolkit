@@ -3077,6 +3077,42 @@ accessibility-statements/direction-text-after-closed-directive-on-the-line]
 [fixture:
 accessibility-statements/direction-text-whitespace-in-the-line-formatted]
 
+The closed directives before a `}` or an `end` that starts a line, and one that
+is not closed before a closed one, are printed on the lines before it, so they
+are not on the line of a statement that follows the closing: where no `;` and no
+other `%%` stands from the closing to the end of the line on which the text of
+the statement ends, the statement takes a line of its own at the first column.
+
+[fixture: accessibility-statements/direction-text-after-directive-before-end]
+[fixture: accessibility-statements/direction-text-after-directive-before-brace]
+[fixture:
+accessibility-statements/direction-text-after-unclosed-and-closed-directives-before-end]
+[fixture:
+accessibility-statements/direction-text-after-block-text-of-a-semicolon-kept]
+[fixture:
+accessibility-statements/direction-text-after-directive-before-two-ends]
+[fixture:
+accessibility-statements/direction-text-after-directive-with-semicolon-before-end]
+[fixture:
+accessibility-statements/direction-text-of-accdescr-after-directive-before-end]
+[fixture: accessibility-statements/direction-text-after-directive-after-end]
+[fixture:
+accessibility-statements/direction-text-after-two-directives-before-end]
+[fixture:
+accessibility-statements/direction-text-after-multi-line-directive-before-end]
+[fixture:
+accessibility-statements/direction-text-after-directive-and-statement-after-end]
+[fixture:
+accessibility-statements/direction-text-after-directive-and-statement-after-brace]
+[fixture:
+accessibility-statements/direction-text-after-directive-before-attribute-type-end]
+[fixture:
+accessibility-statements/direction-text-after-unclosed-directive-before-end]
+[fixture:
+accessibility-statements/direction-text-with-comment-after-directive-before-end]
+[fixture:
+accessibility-statements/direction-text-with-semicolon-after-directive-and-end]
+
 Input
 ([accessibility-statements/text-on-next-line-joined-input.mmd](../tests/fixtures/er/accessibility-statements/text-on-next-line-joined-input.mmd)):
 
