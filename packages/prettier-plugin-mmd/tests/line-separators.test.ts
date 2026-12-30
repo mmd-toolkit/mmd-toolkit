@@ -3453,6 +3453,16 @@ const classLineSeparatorExamples: readonly (readonly [
  */
 const erExamples: readonly (readonly [string, string, string])[] = [
   [
+    "U+2028 between the braces of an empty ER block before an unclosed directive that joins the next line",
+    "erDiagram\nA {\u2028\n} %%{x y\nB\n",
+    "erDiagram\n  A {} %%{x y\nB\n",
+  ],
+  [
+    "U+00A0 before the closing brace of an empty ER block before an unclosed directive that joins the next line",
+    "erDiagram\nA {\n\u00a0} %%{x y\nB\n",
+    "erDiagram\n  A {} %%{x y\nB\n",
+  ],
+  [
     "U+2028 between two ER attributes whose types hold `~` on a line with a `;`",
     'erDiagram\nA { List~int~ a "x;"\u2028List~str~ b }\n',
     'erDiagram\n  A { List~int~ a "x;"\u2028List~str~ b\n  }\n',

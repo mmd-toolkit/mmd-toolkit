@@ -54,6 +54,7 @@ import {
   joinsIntoUnreadDirectionLine,
   lineEndOf,
   lineStartOf,
+  nodesAt,
   withDirectionBreaks,
 } from "./kept-lines.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
@@ -488,13 +489,18 @@ function emptyBlockReplacement(
   statement: ErEntityStatement,
   indentation: string,
 ): { readonly range: Range; readonly text: string } | null {
+  if (
+    !hasAttributeBlock(source, statement) ||
+    !isEmptyAttributeBlock(source, statement)
+  )
+    return null
+  // The `{}` takes the whitespace between the braces, of whatever kind.
+  if (joinsBeforeDirectiveJoinedLine(source, statement)) {
+    const { opening, closing } = findAttributeBraces(source, statement)
+    return { range: [opening.range[1], closing.range[0]], text: "" }
+  }
   const gap = findEmptyBlockClosingGap(source, statement)
   if (gap === null) return null
-  if (
-    gap.startsWithLineBreak &&
-    joinsBeforeDirectiveJoinedLine(source, statement)
-  )
-    return { range: gap.range, text: "" }
   return {
     range: gap.range,
     text: (gap.startsWithLineBreak ? "\n" : "") + indentation,
@@ -523,7 +529,13 @@ function joinsBeforeDirectiveJoinedLine(
   // The body of a block that opens on the joined line is laid out once the
   // line of the `{` is the first of the stretch, so the stretch stays written.
   const opensBlock = findTokensBetween(source, closing.range[1], end).some(
-    (token) => token.value === "{" || token.value === "subgraph",
+    ({ range }) =>
+      nodesAt(source, range[0]).some(
+        (node) =>
+          node.range[0] === range[0] &&
+          (node.type === "ErSubgraphStatement" ||
+            (node.type === "ErEntityStatement" && node.attributes !== null)),
+      ),
   )
   if (opensBlock) return false
   for (let offset = closing.range[1]; offset < end; offset++) {

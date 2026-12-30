@@ -232,6 +232,12 @@ attribute-blocks/written-line-empty-block-kept-before-a-block-on-the-joined-line
 [fixture:
 attribute-blocks/written-line-empty-block-kept-before-a-subgraph-on-the-joined-line]
 [fixture:
+attribute-blocks/written-line-empty-block-kept-before-an-uppercase-subgraph-on-the-joined-line]
+[fixture:
+attribute-blocks/written-line-empty-block-before-an-unclosed-directive-and-an-accessibility-block]
+[test: U+2028 between the braces of an empty ER block before an unclosed
+directive that joins the next line] [test: U+00A0 before the closing brace of an
+empty ER block before an unclosed directive that joins the next line] [fixture:
 attribute-blocks/written-line-empty-block-ignored-semicolon-both-lines]
 [fixture:
 attribute-blocks/written-line-empty-block-ignored-semicolon-closing-line-ends]
