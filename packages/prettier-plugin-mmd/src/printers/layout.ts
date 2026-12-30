@@ -29,7 +29,7 @@ import {
   findLinesWithOwnSemicolons,
   holdsIgnoredSemicolon,
   printsClosingOnOwnLine,
-  splitBreaksOf,
+  statementBreaksOf,
   holdsOwnSemicolonIn,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
@@ -970,7 +970,7 @@ export function putsBracesOnOwnLines(
     findIgnoredSemicolonsOfLine(source, closing).some(
       (offset) =>
         offset > closing &&
-        offset < findSplitAfter(source, closing) &&
+        offset < findSplitStretch(source, closing)[1] &&
         (!isDroppedSemicolon(source, offset) ||
           textRead(source, lineStartOf(source, closing), closing).includes(
             ";",
@@ -986,7 +986,7 @@ export function putsBracesOnOwnLines(
     // A statement before the keyword leaves the line of the text after the `{`.
     (textRead(
       source,
-      lineStartOf(source, block.range[0]),
+      findSplitStretch(source, block.range[0])[0],
       block.range[0],
     ).trim() !== "" &&
       findIgnoredSemicolonsOfLine(source, opening.range[1]).length > 0)
@@ -994,16 +994,20 @@ export function putsBracesOnOwnLines(
 }
 
 /**
- * Where what stays on the line of the `}` at `closing` ends: where the first
- * statement that goes to a line of its own starts (see `splitBreaksOf`), or the
- * end of the line.
+ * The stretch of the line of `offset` that stays on one line with it: a
+ * statement that goes to a line of its own starts another one (see
+ * `statementBreaksOf`).
  */
-function findSplitAfter(source: Source, closing: number): number {
-  return (
-    splitBreaksOf(source, lineStartOf(source, closing))?.find(
-      (at) => at > closing,
-    ) ?? lineEndOf(source, closing)
-  )
+function findSplitStretch(
+  source: Source,
+  offset: number,
+): readonly [number, number] {
+  const line = lineStartOf(source, offset)
+  const breaks = statementBreaksOf(source, line)
+  return [
+    breaks.findLast((at) => at <= offset) ?? line,
+    breaks.find((at) => at > offset) ?? lineEndOf(source, offset),
+  ]
 }
 
 /**
@@ -1034,7 +1038,7 @@ function leavesStatementsWithoutSemicolon(
       ?.includes(next) === true &&
     leavesLine(next.range[0])
       ? next.range[0]
-      : findSplitAfter(source, closing)
+      : findSplitStretch(source, closing)[1]
   const sides = [
     // The statements after the `}` stay on a line with the `}` alone.
     {
@@ -1043,7 +1047,7 @@ function leavesStatementsWithoutSemicolon(
     },
     // The statements before the keyword stay on a line with the `{` alone.
     {
-      statements: [lineStartOf(source, block.range[0]), block.range[0]],
+      statements: [findSplitStretch(source, block.range[0])[0], block.range[0]],
       moved: [opening.range[1], lineEndOf(source, opening.range[1])],
     },
   ] as const
