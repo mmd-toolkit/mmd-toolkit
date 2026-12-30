@@ -59180,6 +59180,16 @@ const c4BlocksBeforeASeparator: readonly (readonly [string, string, string])[] =
       'C4Context\n  accDescr: a style:#x;\n  %%{init: {}}%% Person(a, "b")\n',
     ],
     [
+      "c4: a U+2028 between such a block and an empty block before a statement",
+      'C4Context\naccDescr {a style:#x;}\u2028accDescr {}Person(a, "b")\n',
+      'C4Context\n  accDescr: a style:#x;\n  accDescr {}Person(a, "b")\n',
+    ],
+    [
+      "c4: a U+2028 between such a block and an empty block at the end",
+      "C4Context\naccDescr {a style:#x;}\u2028accDescr {}\n",
+      "C4Context\n  accDescr {a style:#x;}\u2028accDescr {}\n",
+    ],
+    [
       "c4: a U+2028 after a comment after such a block",
       'C4Context\naccDescr {a style:#x;} %% c\u2028Person(a, "b")\n',
       'C4Context\n  accDescr {a style:#x;} %% c\u2028Person(a, "b")\n',
