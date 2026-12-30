@@ -20016,8 +20016,10 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 そこで整形は、規則が読む行について 2 つを保ちます。
 `:` と `#` の間に空白があるかないか（数は変えることがあります）と、
 規則がどの `;` を無視するかです。
-そのため 2 つの行はつながず、残る `;` のある行のテキストが別の行に移るのは、
-下で述べるとおり、ヘッダーの語の下と、説明ブロックの所で行を分けるときだけです。
+そのため 2 つの行はつなぎません。
+残る `;` のある行のテキストが別の行に移るのは、下で述べるとおり、
+ヘッダーの語の下、説明ブロックの所で行を分けるとき、
+文の間で行を分ける図種のときだけです。
 規則はほかの空白を読まないので、残りは通常の規則で印字します。
 行に `;` が 2 つあるときも、
 規則が無視する `;` の後ろにテキストがあるときも同じです。
@@ -20034,7 +20036,8 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 どちらも受理されるので、変化は図にしか現れません。
 そのため、閉じたディレクティブの外に、文を区切る `;`、文の終わりの `;`、
 下で消すと述べる `;` 以外の `;` を含む行は、
-規則が当てはまるかどうかにかかわらず、文を行に残し、`;` をその位置に残します。
+規則が当てはまるかどうかにかかわらず、`;` をその位置に残します。
+次の段落の図以外では、文も行に残します。
 規則はほかのトークンの間の空白を読まないので、そこは通常どおり整形します。
 セミコロンの行の規則は、リンクの両側の隙間を読まないので、
 セミコロンの位置を保ったまま、リンクの両側に空白 1 つを置き、
@@ -20047,6 +20050,53 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 [fixture: sequence/comments/semicolon-after-comment-kept]
 [fixture: class/labels/semicolon-line-kept]
 [fixture: state/descriptions-and-labels/semicolon-line-kept]
+
+architecture、cynefin、eventmodeling、gitGraph、info、packet、pie、radar、
+railroad、Wardley の図では、そうした行も、
+`;` のない行と同じように文の間で分けます。
+そこで改行しても、規則の読み方は変わらないからです。
+`complex "x;" clear "b"` は、領域の語と項目を 1 つずつ別の行に印字します。
+規則が無視する `;` は、直前のものに接したまま行の終わりに残し、
+分けた後も規則が無視するようにします。
+`complex "style:#x";"B"` の項目は、`"style:#x";` と `"B"` の 2 行に印字します。
+次の行は、文をまとめて残します。
+
+- 分けると、規則が無視する `;` が変わる行。
+  たとえば `complex "style:""#x;"` は、
+  2 つの項目の間で改行すると `:` の後ろに `#` がなくなります。
+- ほかの文を中に持たない文のうち、何行にもわたって印字する文がある行。
+  本文が改行を持つ文がそうです。
+  1 行に印字する文は、何行にわたって書いても分けます。
+  呼び出しを別の行に印字する `railroad-beta`
+  の規則も分けます（[長い行](./railroad.ja.md#長い行)）。
+  説明ブロックの後ろに続くものも、下で述べるとおり分けます。
+- 直前の空白を書かれたまま保つ文がある行。
+  eventmodeling の `accDescr`
+  がそうです（[Common boundaries](./eventmodeling.ja.md#common-boundaries)）。
+- コメントの中に `;` がある行と、コメントの後に `;` がある行。
+  規則はその `;` を、コメントがある行で読むからです。
+- 隠れた形がある行と、下で述べるように `;` が行の終わりを決める行。
+  eventmodeling の `gwt` の行の終わりにある隠れた形は除きます。
+  そこでは、
+  節と項目を行に分けます（[Hidden forms](./eventmodeling.ja.md#hidden-forms)）。
+
+[fixture: eventmodeling/semicolons/native-gwt-value]
+[fixture: radar/statements-one-per-line/semicolon-line-hidden-opening-in-a-text-over-lines-kept]
+[fixture: cynefin/semicolons/review-semicolon-following-pair]
+[fixture: railroad/statements-one-per-line/semicolon-line-ebnf-rule-over-lines-split]
+[fixture: railroad/statements-one-per-line/semicolon-line-call-split]
+[fixture: railroad/statements-one-per-line/semicolon-line-call-with-a-text-over-lines-kept]
+[fixture: radar/statements-one-per-line/semicolon-line-curve-over-lines-split]
+[fixture: eventmodeling/semicolons/semicolon-line-frame-over-lines-split]
+[fixture: radar/statements-one-per-line/semicolon-line-broken]
+[fixture: cynefin/semicolons/semi-selected-outside-string]
+[fixture: eventmodeling/semicolons/selected-external-semicolon-preserved]
+[fixture: cynefin/semicolons/match-across-items]
+[corpus fixture: eventmodeling/gram-common-leading-semicolon-after-padding]
+[fixture: cynefin/description-blocks/semicolon-in-following-comment]
+[fixture: radar/description-blocks/semicolon-in-comment]
+[fixture: eventmodeling/semicolons/semicolon-after-comment-kept]
+[fixture: cynefin/hidden-boundaries/semicolon-hidden-body-directive]
 
 flowchart と agentflow の図のほかでは、
 行で文が後ろに続く説明ブロックは例外です。

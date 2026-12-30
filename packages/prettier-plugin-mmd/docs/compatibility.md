@@ -19877,9 +19877,10 @@ sequence/comments/hash-after-colon-touching-comment-kept]
 
 Formatting therefore keeps two things of a line that the rule reads: whether
 whitespace stands between the `:` and the `#`, though not how much of it, and
-which `;` the rule ignores, so two lines are not joined, and the text of a line
-with a `;` that stays moves to another line only below the header word or where
-the line is split at a description block, as said below. The rule reads no other
+which `;` the rule ignores, so two lines are not joined. The text of a line with
+a `;` that stays moves to another line only below the header word, where the
+line is split at a description block, and in the diagram types whose lines are
+broken between their statements, each as said below. The rule reads no other
 whitespace, so the rest is printed by the ordinary rules, also where the line
 holds two `;`, or text after the one that the rule ignores.
 
@@ -19895,10 +19896,11 @@ it, in a title of a radar chart]
 
 Both are accepted, so only the diagram shows the change. A line that holds a `;`
 outside closed directives, other than one that separates statements, ends a
-statement, or is dropped as said below, therefore keeps its statements on it and
-its `;` where they are, whether the rule applies to it or not; the rule does not
-read the whitespace between other tokens, so that is formatted as usual. The
-semicolon line rule does not read the gaps beside a link, so
+statement, or is dropped as said below, therefore keeps its `;` where they are,
+whether the rule applies to it or not, and, outside the diagram types of the
+next paragraph, its statements on it; the rule does not read the whitespace
+between other tokens, so that is formatted as usual. The semicolon line rule
+does not read the gaps beside a link, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the link one
 space on each side for spaces and tabs while the semicolons stay in place. See
 [Statements one per line](./flowchart.md#statements-one-per-line).
@@ -19908,6 +19910,53 @@ flowchart/statements-one-per-line/compat-semicolon-in-label-without-style-kept]
 [fixture: sequence/comments/semicolon-after-comment-kept] [fixture:
 class/labels/semicolon-line-kept] [fixture:
 state/descriptions-and-labels/semicolon-line-kept]
+
+In an architecture, cynefin, eventmodeling, gitGraph, info, packet, pie, radar,
+railroad, or Wardley diagram, such a line is broken between its statements as a
+line without a `;` is, since the rule reads the same after a break there:
+`complex "x;" clear "b"` is printed with each domain and each item on a line of
+its own. A `;` that the rule ignores stays touching what it follows, at the end
+of its line, so that the rule ignores it there too: the items of
+`complex "style:#x";"B"` are printed as `"style:#x";` and `"B"` on two lines.
+Such a line keeps its statements together
+
+- where breaking it would change which `;` the rule ignores, as in
+  `complex "style:""#x;"`, where a line break between the two items would leave
+  no `#` after the `:`;
+- where a statement on it that holds no other statement is printed over several
+  lines, as one whose text holds a line break is. One that is printed on one
+  line is split off wherever it is written, and so is a rule of `railroad-beta`
+  whose calls go to lines of their own (see
+  [Long lines](./railroad.md#long-lines)). What follows a description block on
+  its line is split off too, as said below;
+- where a statement on it keeps the gap before it as written, as an
+  eventmodeling `accDescr` does (see
+  [Common boundaries](./eventmodeling.md#common-boundaries));
+- where a comment on it holds a `;`, or a `;` follows a comment on it, since the
+  rule reads those `;` with the line that the comment stands on;
+- where it holds a hidden form, except one at the end of a line of an
+  eventmodeling `gwt`, whose sections and items are split all the same (see
+  [Hidden forms](./eventmodeling.md#hidden-forms)), or where a `;` decides where
+  it ends, as said below.
+
+[fixture: eventmodeling/semicolons/native-gwt-value] [fixture:
+radar/statements-one-per-line/semicolon-line-hidden-opening-in-a-text-over-lines-kept]
+[fixture:
+railroad/statements-one-per-line/semicolon-line-ebnf-rule-over-lines-split]
+[fixture: railroad/statements-one-per-line/semicolon-line-call-split] [fixture:
+railroad/statements-one-per-line/semicolon-line-call-with-a-text-over-lines-kept]
+[fixture: radar/statements-one-per-line/semicolon-line-curve-over-lines-split]
+[fixture: eventmodeling/semicolons/semicolon-line-frame-over-lines-split]
+[fixture: cynefin/semicolons/review-semicolon-following-pair] [fixture:
+radar/statements-one-per-line/semicolon-line-broken] [fixture:
+cynefin/semicolons/semi-selected-outside-string] [fixture:
+eventmodeling/semicolons/selected-external-semicolon-preserved] [fixture:
+cynefin/semicolons/match-across-items] [corpus fixture:
+eventmodeling/gram-common-leading-semicolon-after-padding] [fixture:
+cynefin/description-blocks/semicolon-in-following-comment] [fixture:
+radar/description-blocks/semicolon-in-comment] [fixture:
+eventmodeling/semicolons/semicolon-after-comment-kept] [fixture:
+cynefin/hidden-boundaries/semicolon-hidden-body-directive]
 
 A description block that a statement follows on its line is an exception,
 outside flowchart and agentflow diagrams. A block and what follows it are two
