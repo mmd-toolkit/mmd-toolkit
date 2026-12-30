@@ -4,7 +4,10 @@ import type { MermaidAst } from "../parser.ts"
 import type { Atom } from "./atoms.ts"
 import { maxOf } from "./collections.ts"
 import { placeInPrinted } from "./directive-interior.ts"
-import { takesSpaceBetweenDirectives } from "./gap.ts"
+import {
+  findDirectiveSpacesBeforeColon,
+  takesSpaceBetweenDirectives,
+} from "./gap.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import { lineStartOf, takesDirectivesOnOwnLine } from "./kept-lines.ts"
 import { significantIndentationWidth } from "./lines.ts"
@@ -286,6 +289,34 @@ function printedName(
   ).split("\n")
 }
 
+/**
+ * `line`, the last line of the name from `from` to the `:` at `colon`, with
+ * the spaces that are added between the directives of the name.
+ */
+function withDirectiveSpaces(
+  source: Source,
+  line: string,
+  from: number,
+  colon: number,
+): string {
+  let nameEnd = colon
+  while (nameEnd > from && isSpaceOrTab(source.text[nameEnd - 1])) nameEnd--
+  // A directive of the name may hold a line feed, which ends the printed line.
+  const lineStart = source.text.lastIndexOf("\n", nameEnd - 1) + 1
+  let spaced = line
+  // From the last one, so that a space does not move the places before it.
+  for (const offset of findDirectiveSpacesBeforeColon(
+    source,
+    from,
+    colon,
+  ).toReversed()) {
+    if (offset < lineStart) break
+    const at = line.length - (nameEnd - offset)
+    spaced = `${spaced.slice(0, at)} ${spaced.slice(at)}`
+  }
+  return spaced
+}
+
 /** The last line of a name with its text as `printed` prints it. */
 function respellName(line: string, printed: (name: string) => string): string {
   const text = line.trimStart()
@@ -342,8 +373,8 @@ export function readColonRow<Statement extends Task>(
   const name = printedName(source, from, nameEnd, indentWidth, options.tabWidth)
   // The colon stands after the last line of the name.
   const written = name[name.length - 1]
-  const lastLine =
-    printed === undefined ? written : respellName(written, printed)
+  const spaced = withDirectiveSpaces(source, written, from, colon)
+  const lastLine = printed === undefined ? spaced : respellName(spaced, printed)
   const nameWidth = widthBefore + util.getStringWidth(lastLine) - indentWidth
   const staysAsWritten = stays.verbatim.has(lineStartOf(source, task.range[0]))
   return {

@@ -279,7 +279,7 @@ export const agentflowCases: readonly AgentflowCase[] = [
     input:
       "agentflow-beta\nA[style:#x]; connector I %%{x}%% end  ; %%{y}%%%%{z}%%  \nB\n",
     output:
-      "agentflow-beta\n  A[style:#x]; connector I %%{x}%% end; %%{y}%%%%{z}%%\n  B\n",
+      "agentflow-beta\n  A[style:#x]; connector I %%{x}%% end; %%{y}%% %%{z}%%\n  B\n",
   },
   {
     name: "agentflow: spaces at the end of the text after a directive, after a name that holds a directive",
