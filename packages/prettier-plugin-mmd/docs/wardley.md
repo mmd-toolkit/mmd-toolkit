@@ -714,23 +714,37 @@ wardley-beta
 
 Attach the grammatical label-opening ; to its preceding component and print
 everything after it through the physical line end as the label of the link. The
-`;` is printed touching what precedes it (`Alpha ->Beta ;label` is printed
-`Alpha -> Beta;label`). Do not add padding or trim it: ; followed by space is
-accepted with a whitespace-only label, whereas bare ; rejects in every version
-of mermaid.js that counts (see
+`;` is printed touching what precedes it, and one space after it, without the
+spaces and tabs at the ends of the label: `Alpha ->Beta ;label` is printed
+`Alpha -> Beta; label`, and `Alpha->Beta;  label  ` the same.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it for spaces
+and tabs: Prettier prints no whitespace before a `;` and one space after one
+that has text after it on its line, as in `for (a; b; c)`, and no whitespace at
+the end of a line. A label of spaces and tabs only, directives left out, stays
+as written: `;` followed by space is accepted with a whitespace-only label,
+whereas bare ; rejects in every version of mermaid.js that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Further semicolons use shared prefix protection; native-looking forms and
-percent text remain label text. A run of spaces and tabs inside the label after
-the `;`, at its ends too, is printed as one space (see
+Where directives end the label, with only spaces and tabs after them, one space
+stands before the first of them, also where it touches the text, as before a
+directive that ends any line: `Alpha->Beta;label%%{init: {}}%%  ` is printed
+`Alpha -> Beta; label %%{init: {}}%%`. No space is added where it would stand
+between a `:` and a `#` that the line rule reads, as in `Alpha->"style:";#x;`,
+since the rule would then no longer remove the last `;` of the line (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Further
+semicolons use shared prefix protection; native-looking forms and percent text
+remain label text. A run of spaces and tabs inside the label is printed as one
+space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)):
-`Alpha->Beta;   a   b` is printed `Alpha -> Beta; a b`. A label of spaces and
-tabs only stays as written, as said above. The label of a flow follows
+`Alpha->Beta;a   b` is printed `Alpha -> Beta; a b`. The label of a flow follows
 [Flows](#flows), and the names of the components stay.
 
 [fixture: wardley/flows/flow-padding-escapes] [fixture:
 wardley/flows/flow-ports-and-label] [fixture:
 wardley/semicolon-labels/label-exterior] [fixture:
 wardley/semicolon-labels/label-runs-collapsed]
+
+[fixture: wardley/semicolon-labels/label-directive-before-end-spaces] [fixture:
+wardley/semicolon-labels/label-line-rule-colon-touching-kept]
 
 [fixture: wardley/semicolon-labels/label-whitespace]
 
@@ -747,7 +761,7 @@ Output
 
 ```mmd
 wardley-beta
-  Alpha -> Beta;; extra
+  Alpha -> Beta; ; extra
 ```
 
 ### Evolves
@@ -4379,12 +4393,12 @@ and description closers. Prettier prints no whitespace at the end of a line in
 JavaScript, CSS, and YAML, and [radar](./radar.md#trailing-whitespace),
 [pie](./pie.md#trailing-whitespace), and
 [gitgraph](./gitgraph.md#trailing-whitespace) print none after the header or a
-statement. Decide by owner: preserve link-label tails, string/flow contents,
-directives, hidden interiors, required closer padding and protected stretches;
-comments follow [Comments](#comments). A run of spaces and tabs at the end of a
-link label is printed as one space (see [Semicolon labels](#semicolon-labels)).
-Trimming every physical line rejects a whitespace-only link label in every
-version of mermaid.js that counts (see
+statement. Decide by owner: preserve link labels of spaces and tabs alone,
+string/flow contents, directives, hidden interiors, required closer padding and
+protected stretches; comments follow [Comments](#comments). The spaces and tabs
+at the end of a link label that has text are removed (see
+[Semicolon labels](#semicolon-labels)). Trimming every physical line rejects a
+whitespace-only link label in every version of mermaid.js that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A space or a tab at the end of a line inside a quoted note stays as written. A
 directive whose lines after the first start with `*` is the exception: the
@@ -4666,8 +4680,9 @@ after the last statement in JavaScript, CSS, and YAML, and
 [gitgraph](./gitgraph.md#final-newline) end a text with one newline. Header-only
 bodies, comments and closed hidden forms follow the same consistent file ending.
 Retained-prefix boundaries, protected text and required hidden closer padding
-take precedence; label padding is value text rather than an extra final blank. A
-directive that is not closed gains the final line break too.
+take precedence; the spaces of a whitespace-only link label are its value rather
+than an extra final blank. A directive that is not closed gains the final line
+break too.
 
 [corpus fixture: wardley/header-only]
 
