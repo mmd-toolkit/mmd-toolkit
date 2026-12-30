@@ -6465,10 +6465,11 @@ space, at either end of a line, as
 before a comment after something on its line (`x = a;   /*c*/` is printed
 `x = a; /*c*/`), and one between two block comments (`x = a   /*c*/   /*d*/` is
 printed `x = a; /*c*/ /*d*/`), so the unit beside a directive can be another
-directive: `A   %%{x}%%   %%{y}%%` is printed `A %%{x}%% %%{y}%%`, while
-directives that touch each other stay touching. A run that holds a U+2028 or
-U+2029 becomes one space too, beside a unit or beside another directive, with
-the same Db and the same drawing.
+directive: `A   %%{x}%%   %%{y}%%` is printed `A %%{x}%% %%{y}%%`, and so is
+`A %%{x}%%%%{y}%%` (see
+[Directives that touch each other](./compatibility.md#directives-that-touch-each-other)).
+A run that holds a U+2028 or U+2029 becomes one space too, beside a unit or
+beside another directive, with the same Db and the same drawing.
 
 [fixture: directives/line-edge-whitespace] [fixture:
 directives/line-edge-two-directives] [test: U+2028 between two directives at the

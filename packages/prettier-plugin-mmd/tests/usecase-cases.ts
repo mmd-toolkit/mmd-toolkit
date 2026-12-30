@@ -1221,7 +1221,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     input:
       "usecase-beta\naccTitle  :   Title   \u2028 %% c\n%%{y}%%%%{z}%%\nactor B\n",
     output:
-      "usecase-beta\n  accTitle: Title\n  %% c\n  %%{y}%%%%{z}%%\n  actor B\n",
+      "usecase-beta\n  accTitle: Title\n  %% c\n  %%{y}%% %%{z}%%\n  actor B\n",
     options: {},
   },
   {
