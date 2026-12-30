@@ -209,6 +209,24 @@ function isSameText(ends: Ends, written: string, printed: string): boolean {
 }
 
 /**
+ * Restores the U+2028 and U+2029 at the end of a section name that the
+ * formatter leaves out before a last comment line (docs/compatibility.md, A
+ * comment line after U+2028 or U+2029). A space or a tab of the name stays.
+ */
+export function sectionSeparatorDbForFormattingComparison(
+  before: DbSummary | null,
+  after: DbSummary | null,
+): DbSummary | null {
+  if (before === null || after === null) return after
+  return restoreStrings(before, after, (written, printed, path) => {
+    if (path.at(-1) !== "sections") return printed
+    let end = written.length
+    while (written[end - 1] === "\u2028" || written[end - 1] === "\u2029") end--
+    return written.slice(0, end) === printed ? written : printed
+  }) as DbSummary
+}
+
+/**
  * Checks the texts after a keyword of a formatted diagram even though the
  * whitespace at their ends changed. mermaid.js reads one whitespace character
  * after the keyword and keeps the rest in the Db, and draws the same text

@@ -16234,39 +16234,61 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Person(a, "A")\n  title T\u2029%% c\n',
   ],
   [
-    "a Gantt dateFormat that ends with U+2028 before a comment line at the end of the text",
-    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\ndateFormat YYYY-MM-DD\u2028%% c\n",
-    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n    dateFormat YYYY-MM-DD\u2028%% c\n",
+    "a Gantt dateFormat of D that ends with U+2028 before a comment line at the end of the text",
+    "gantt\ndateFormat D\u2028%% c\n",
+    "gantt\n  dateFormat D\u2028%% c\n",
   ],
   [
-    "a Gantt dateFormat that ends with U+2029 before a comment line at the end of the text",
-    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\ndateFormat YYYY-MM-DD\u2029%% c\n",
-    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n    dateFormat YYYY-MM-DD\u2029%% c\n",
+    "a Gantt tickInterval that ends with U+2028 before a comment line at the end of the text",
+    "gantt\ndateFormat YYYY-MM-DD\nsection S\nTask : a1, 2024-01-01, 30d\ntickInterval 1week\u2028%% c\n",
+    "gantt\n  dateFormat YYYY-MM-DD\n  section S\n    Task : a1, 2024-01-01, 30d\n    tickInterval 1week\u2028%% c\n",
   ],
   [
-    "a Gantt section name that ends with U+2028 before a comment line at the end of the text",
-    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\nsection S\u2028%% c\n",
-    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n  section S\u2028%% c\n",
-  ],
-  [
-    "a Gantt section name that ends with U+2029 before a comment line at the end of the text",
-    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\nsection S\u2029%% c\n",
-    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n  section S\u2029%% c\n",
-  ],
-  [
-    "a user journey section name that ends with U+2028 before a comment line at the end of the text",
-    "journey\nsection S\nA: 5: Me\nsection S\u2028%% c\n",
-    "journey\n  section S\n    A: 5: Me\n  section S\u2028%% c\n",
-  ],
-  [
-    "a user journey section name that ends with U+2029 before a comment line at the end of the text",
-    "journey\nsection S\nA: 5: Me\nsection S\u2029%% c\n",
-    "journey\n  section S\n    A: 5: Me\n  section S\u2029%% c\n",
+    "a Gantt tickInterval that ends with U+2029 before a comment line at the end of the text",
+    "gantt\ndateFormat YYYY-MM-DD\nsection S\nTask : a1, 2024-01-01, 30d\ntickInterval 1week\u2029%% c\n",
+    "gantt\n  dateFormat YYYY-MM-DD\n  section S\n    Task : a1, 2024-01-01, 30d\n    tickInterval 1week\u2029%% c\n",
   ],
 ]
 
 describe("a separator before a comment line that mermaid.js reads or needs", () => {
   it.each(separatorKeptExamples)("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("a U+2028 or a U+2029 before a last comment line that draws nothing", () => {
+  it.each([
+    [
+      "a Gantt dateFormat that ends with U+2028 before a comment line at the end of the text is left out",
+      "gantt\nsection S\nTask : a1, 2024-01-01, 1d\ndateFormat YYYY-MM-DD\u2028%% c\n",
+      "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n    dateFormat YYYY-MM-DD\n    %% c\n",
+    ],
+    [
+      "a Gantt dateFormat that ends with U+2029 before a comment line at the end of the text is left out",
+      "gantt\nsection S\nTask : a1, 2024-01-01, 1d\ndateFormat YYYY-MM-DD\u2029%% c\n",
+      "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n    dateFormat YYYY-MM-DD\n    %% c\n",
+    ],
+    [
+      "a Gantt section name that ends with U+2028 before a comment line at the end of the text is left out",
+      "gantt\nsection S\nTask : a1, 2024-01-01, 1d\nsection S\u2028%% c\n",
+      "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n  section S\n  %% c\n",
+    ],
+    [
+      "a Gantt section name that ends with U+2029 before a comment line at the end of the text is left out",
+      "gantt\nsection S\nTask : a1, 2024-01-01, 1d\nsection S\u2029%% c\n",
+      "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n  section S\n  %% c\n",
+    ],
+    [
+      "a user journey section name that ends with U+2028 before a comment line at the end of the text is left out",
+      "journey\nsection S\nA: 5: Me\nsection S\u2028%% c\n",
+      "journey\n  section S\n    A: 5: Me\n  section S\n  %% c\n",
+    ],
+    [
+      "a user journey section name that ends with U+2029 before a comment line at the end of the text is left out",
+      "journey\nsection S\nA: 5: Me\nsection S\u2029%% c\n",
+      "journey\n  section S\n    A: 5: Me\n  section S\n  %% c\n",
+    ],
+  ])("%s", async (_name, input, output) => {
     await expectKept(input, output)
   })
 })

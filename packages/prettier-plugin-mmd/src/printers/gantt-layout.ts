@@ -22,6 +22,7 @@ import {
 } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
 import {
+  findEndBeforeSeparatorOfLastComment,
   findKeptBreaks,
   gapKeepsLineBreak,
   holdsJoiningRegion,
@@ -120,7 +121,24 @@ export function findGanttPrintedEnd(
   statement: GanttStatement,
 ): number {
   const remainder = findBlankRemainder(source, statement)
-  return remainder === null ? statement.range[1] : remainder.end
+  if (remainder !== null) return remainder.end
+  return findSeparatedEnd(source, statement) ?? statement.range[1]
+}
+
+/**
+ * Where a section or a date format ends before the U+2028 or U+2029 that a last
+ * comment line follows. Their texts draw nothing with it, unlike a title or an
+ * axis format. A date format of `D` reads another format with it.
+ */
+function findSeparatedEnd(
+  source: Source,
+  statement: GanttStatement,
+): number | undefined {
+  return statement.type === "GanttSectionStatement" ||
+    (statement.type === "GanttDateFormatStatement" &&
+      textAfterKeyword(source, statement) !== null)
+    ? findEndBeforeSeparatorOfLastComment(source, statement.range)
+    : undefined
 }
 
 /**
@@ -270,10 +288,11 @@ export function endsWithNeededWhitespace(
 export function layoutGanttStatement(
   source: Source,
   statement: GanttStatement,
-  end: number,
+  statementEnd: number,
   colonSpaces: ReadonlyMap<GanttTaskStatement, number>,
 ): AtomLayout {
   const start = statement.range[0]
+  const end = findSeparatedEnd(source, statement) ?? statementEnd
   if (statement.type === "GanttAccDescrBlockStatement") {
     return layoutDescriptionBlock(source, statement, end, ganttValueNodeTypes)
   }

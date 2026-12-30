@@ -2472,6 +2472,32 @@ export function findSeparatorBeforeLastComment(
 }
 
 /**
+ * Where the text of a statement ends before the U+2028 and U+2029 at its end
+ * that stand before a comment line that no statement follows, for a text that
+ * draws nothing with them: the comment line then goes to a line of its own.
+ * Undefined where no such comment line follows the statement, where a
+ * directive or other text stands between, and on a line that holds a `;`
+ * (docs/compatibility.md, A comment line after U+2028 or U+2029).
+ */
+export function findEndBeforeSeparatorOfLastComment(
+  source: Source,
+  [start, end]: Range,
+): number | undefined {
+  const separator = findSeparatorBeforeLastComment(source, start)
+  if (separator === undefined || separator >= end) return undefined
+  for (let position = separator; position < end; position++) {
+    const character = source.text[position]
+    if (!isLineSeparator(character) && !isSpaceOrTab(character))
+      return undefined
+  }
+  if (source.text.slice(lineStartOf(source, start), separator).includes(";"))
+    return undefined
+  let textEnd = separator
+  while (textEnd > start && isLineSeparator(source.text[textEnd - 1])) textEnd--
+  return textEnd
+}
+
+/**
  * Whether mermaid.js reads the line that holds `offset` together with the
  * next one: a directive that is not closed, or a comment region, removes a
  * line feed of the line. Such a line is printed as written, so its parts
