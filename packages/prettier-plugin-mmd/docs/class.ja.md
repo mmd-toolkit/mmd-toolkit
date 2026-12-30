@@ -128,6 +128,11 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 `%%{init: {}}%% }` のように、行の `}` の前にあるディレクティブは、
 メンバーの行と同じく行に単独で置きます。
 Prettier は、閉じる `}` の前のコメントも、行に単独で印字します。
+閉じていないディレクティブの後では、ディレクティブが取る改行と字下げを、
+書かれたまま印字します。
+詳しくは、
+[閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+を参照してください。
 
 [fixture: member-bodies/directive-before-closing-brace-own-line]
 [fixture: member-bodies/comment-and-directives-before-closing-brace]
@@ -3101,6 +3106,11 @@ mermaid.js が行の最後の `direction` を取るからです。
 ただし、行の終わりのディレクティブの後の改行は、方向の行を除いてつなぎます。
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
+閉じていないディレクティブの後では、ディレクティブが取る改行と字下げを、
+書かれたまま印字します。
+詳しくは、
+[閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
 を参照してください。
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]

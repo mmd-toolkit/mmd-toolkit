@@ -115,7 +115,10 @@ in `%%{init: {}}%% }`, goes to a line of its own as a member line does.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the member lines
 one level deeper than the line of the class and the separate closing `}` at the
 level of the class, as Prettier prints the lines inside a block, and a comment
-before the closing `}` on a line of its own.
+before the closing `}` on a line of its own. After a directive that is not
+closed, the line breaks and the indentation that it takes are printed as written
+instead (see
+[A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
 
 [fixture: member-bodies/directive-before-closing-brace-own-line] [fixture:
 member-bodies/comment-and-directives-before-closing-brace] [fixture:
@@ -2900,6 +2903,9 @@ A line break next to a comment or a directive stays, except a line break after a
 directive that ends a line, other than on a direction line (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
 while structural continuations and intervening trivia stand one level deeper.
+After a directive that is not closed, the line breaks and the indentation that
+it takes are printed as written instead (see
+[A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 

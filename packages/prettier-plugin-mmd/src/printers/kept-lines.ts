@@ -2737,7 +2737,18 @@ export function withJoinedLines(
   joinsByRegions = true,
   printedByLayout: (region: JoiningRegion) => boolean = () => true,
 ): KeptLines {
+  const { type } = source.root.body
+  // A class and a state diagram format the lines that a directive joins as any
+  // other: only those of a region stay as written.
+  const keepsDirectiveJoins = type !== "ClassDiagram" && type !== "StateDiagram"
   const joinedLines = [...source.removedLineFeeds]
+    .filter(
+      (lineFeed) =>
+        keepsDirectiveJoins ||
+        source.joiningRegions.some(
+          (region) => region.start <= lineFeed && lineFeed < region.end,
+        ),
+    )
     .filter(
       (lineFeed) =>
         joinsByRegions ||

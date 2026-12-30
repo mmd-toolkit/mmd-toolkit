@@ -20897,23 +20897,22 @@ taken with it, line breaks included (the specification's
 next line goes on the line of the directive, as it does after a comment line
 (see
 [A comment line after U+2028 or U+2029](#a-comment-line-after-u2028-or-u2029)).
-A line that a later line goes on in this way, and that opens no block, is
-printed as written, with what stands on it, and no `;` is needed for that; only
-the whitespace that the directive takes after a word argument is left out before
-a line break and at the end of the text, as below. A line that opens a block is
-not always kept as written: `A   -->   B %%{wrap foo`, a line break,
-`;subgraph   s`, a line break, `C   -->   D`, a line break, and `end` are
-printed `A --> B %%{wrap foo`, a line break, and `;subgraph s`, with `C --> D`
-and `end` as in any subgraph. At the end of the text there is no later line, and
-the line of the directive is printed as any line, with what the directive takes
-as written: `connector X @{ a: 1 } %%{y` at the end of an `agentflow` diagram is
-printed `connector X@{ a: 1 } %%{y`.
+Outside class and state diagrams, a line that a later line goes on in this way,
+and that opens no block, is printed as written, with what stands on it, and no
+`;` is needed for that; only the whitespace that the directive takes after a
+word argument is left out before a line break and at the end of the text, as
+below. A line that opens a block is not always kept as written:
+`A   -->   B %%{wrap foo`, a line break, `;subgraph   s`, a line break,
+`C   -->   D`, a line break, and `end` are printed `A --> B %%{wrap foo`, a line
+break, and `;subgraph s`, with `C --> D` and `end` as in any subgraph. At the
+end of the text there is no later line, and the line of the directive is printed
+as any line, with what the directive takes as written:
+`connector X @{ a: 1 } %%{y` at the end of an `agentflow` diagram is printed
+`connector X@{ a: 1 } %%{y`.
 
 [fixture: flowchart/directives/compat-unclosed-directive-joins-next-line]
 [fixture: sequence/statements-one-per-line/compat-unclosed-directive-joins-line]
 [fixture:
-state/statements-one-per-line/compat-unclosed-directive-joins-next-line]
-[fixture: class/directives/compat-unclosed-directive-joins-next-line] [fixture:
 agentflow/kept-lines/flow-name-on-line-joined-by-directive-kept-as-written]
 [fixture:
 agentflow/kept-lines/flow-name-before-comment-on-line-joined-by-directive-kept-as-written]
@@ -20929,12 +20928,20 @@ U+2029, and `;participant D` is one line for the line rule, and moving
 
 [corpus fixture: sequence/ignored-semicolon-after-directive-435fa018]
 
-In a class or state diagram, a statement after such a line break is kept as it
-is written, without the indentation of its level: `state S {%%{wrap foo`, an
-empty line, and `A` keep the empty line and the `A` where they stand.
+A class and a state diagram print such a line as any other line: the drawing
+does not change, and the rules of each statement give the form.
+`A   -->   B %%{wrap foo`, a line break, and `C   -->   D` are printed
+`A --> B`, then `%%{wrap foo` on a line of its own, then `C --> D`. What the
+directive takes is printed as written, so the statement after it keeps its
+written indentation: `state S {%%{wrap foo`, an empty line, and `A  -->  B`
+indented by 2 spaces are printed `state S {`, `%%{wrap foo` at the indentation
+of the body, the empty line, and `A --> B` indented by 2 spaces.
 
-[fixture: state/composite-states/compat-unclosed-directive-joins-body-line]
-[fixture: class/member-bodies/compat-unclosed-directive-joins-body-line]
+[fixture:
+state/statements-one-per-line/compat-unclosed-directive-joins-next-line]
+[fixture: class/directives/compat-unclosed-directive-joins-next-line] [fixture:
+state/composite-states/compat-unclosed-directive-joins-body-line] [fixture:
+class/member-bodies/compat-unclosed-directive-joins-body-line]
 
 The whitespace on the line of the directive is taken with it as well, and it is
 what ends a word argument: `%%{x: w B` has the argument `w` and leaves `B` to
