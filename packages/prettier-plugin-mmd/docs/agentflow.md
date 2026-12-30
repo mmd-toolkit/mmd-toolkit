@@ -1196,6 +1196,22 @@ names-and-headings/heading-entity-gap-after-directive-before-kept-semicolon]
 [fixture:
 names-and-headings/heading-nonentity-gap-before-two-directives-and-kept-semicolons]
 
+The spaces, tabs, and form feeds after the last `;` of such a heading line are
+not printed, since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+prints none at the end of a line: `flow F%% style:#x ;;` with two spaces after
+it is printed `flow F%% style:#x ;;`, and so is a `connector` or a `global`
+heading. With three `;` the line is printed as written, those spaces and tabs
+included.
+
+[fixture: names-and-headings/heading-entity-gap-before-kept-semicolons-trailing]
+[fixture: names-and-headings/heading-entity-gap-before-kept-semicolons-tab]
+[fixture:
+names-and-headings/heading-entity-gap-connector-before-directive-and-kept-semicolons]
+[fixture:
+names-and-headings/heading-entity-gap-global-before-kept-semicolons-trailing]
+[fixture:
+names-and-headings/heading-entity-gap-before-directive-and-three-semicolons]
+
 Where removing the whitespace forms no entity, the usual trimming still applies.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
 for spaces and tabs before a `;` that ends a statement, as Prettier prints `a ;`
