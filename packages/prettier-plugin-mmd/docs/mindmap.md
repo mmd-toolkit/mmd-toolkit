@@ -1059,6 +1059,15 @@ is part of the text.
 
 [fixture: directives/between-units] [fixture: directives/inside-a-text]
 
+A directive at the start of the text of an icon has one space before the word
+that touches it (`::icon(%%{init: {}}%%x)` prints `::icon(%%{init: {}}%% x)`),
+as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: Prettier
+prints `x = [/*c*/1];` as `x = [/*c*/ 1];`. Where the CSS of the diagram can
+read the class text, the line stays as written (see
+[Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
+
+[fixture: directives/directive-at-the-start-of-an-icon-spaced]
+
 A directive right after the opener of a shape, or right before its closer, stays
 touching the bare text of the shape, and the spaces and tabs between them stay
 as written, a run of spaces and a tab included. The same holds for two

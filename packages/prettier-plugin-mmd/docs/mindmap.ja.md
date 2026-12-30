@@ -1109,6 +1109,15 @@ U+2029 があるときも、書かれたまま残ります。
 
 [fixture: directives/between-units] [fixture: directives/inside-a-text]
 
+アイコンのテキストの先頭のディレクティブと、
+それに接する語の間には空白を 1 つ置きます（`::icon(%%{init: {}}%%x)` は
+`::icon(%%{init: {}}%% x)` と印字します）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) がこの形を与えます。
+Prettier は `x = [/*c*/1];` を `x = [/*c*/ 1];` と印字するからです。
+図の CSS がクラスのテキストを読める場合、行は書かれたまま残します。
+
+[fixture: directives/directive-at-the-start-of-an-icon-spaced]
+
 形の開きの直後か閉じの直前のディレクティブは、形の裸のテキストに接したまま残し、
 ディレクティブとテキストの間の空白とタブも、空白の連なりやタブを含め、
 書かれたまま残します。

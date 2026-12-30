@@ -1237,6 +1237,13 @@ mermaid.js はディレクティブをラベルより先に取り除くので、
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 
+カードの形とデータブロックの間では、
+ディレクティブと隣のテキストは接したままです（`A[x]%%{x}%%@{ a: 1 }`）。
+データブロックを読む対象の版はすべて、どちら側の空白も拒否するからです。
+ブロックの後ろの空白とタブは、ほかの行末と同じように除きます。
+
+[fixture: directives/directive-before-a-data-block-kept]
+
 [fixture: directives/card-directive-touching-kept]
 [fixture: directives/label-leading-directive-touching-kept]
 [fixture: directives/label-trailing-directive-touching-kept]

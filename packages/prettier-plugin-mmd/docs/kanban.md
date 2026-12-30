@@ -1113,6 +1113,13 @@ which the formatter does not know, so a short label keeps it too (see
 [Labels](#labels) and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
+Between the shape of a card and its data block, a directive and the text beside
+it stay touching (`A[x]%%{x}%%@{ a: 1 }`): every version that counts that reads
+the data block rejects a space on either side. The spaces and tabs after the
+block are left out, as at the end of other lines.
+
+[fixture: directives/directive-before-a-data-block-kept]
+
 [fixture: directives/card-directive-touching-kept] [fixture:
 directives/label-leading-directive-touching-kept] [fixture:
 directives/label-trailing-directive-touching-kept] [fixture:

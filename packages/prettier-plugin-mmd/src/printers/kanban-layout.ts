@@ -28,6 +28,7 @@ import {
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
 import {
+  isSpaceOrTab,
   findFirstIndex,
   findTokenStartingAt,
   findTriviaBetween,
@@ -221,14 +222,12 @@ function layoutKanbanText(
       // `printKanbanText`), so only a line whose text does not end with such
       // an id prints the end of its text.
       if (holdsBareId(line.node)) return keptAsWritten(start, line.range[1])
+      // Whitespace at the end of a line goes after a data block too, where a
+      // directive keeps the rest of the line as written (docs/kanban.md,
+      // Directives).
+      const end = findPrintedEnd(source, line)
       if (!holdsOpenDirective(source, [start, line.range[1]])) {
-        return keptWithDirectiveEnd(
-          source,
-          start,
-          line.range[1],
-          "oneSpace",
-          wordEdits,
-        )
+        return keptWithDirectiveEnd(source, start, end, "oneSpace", wordEdits)
       }
       // A directive that is not closed takes the rest of the text: its
       // spaces and tabs at the end of the line go (docs/kanban.md, Final
@@ -313,6 +312,18 @@ function collectKanbanWordEdits(
   if (node.type === "KanbanClassStatement")
     return collectDecorationWordEdits(source, node.cssClass.range)
   return []
+}
+
+/**
+ * Where the printed line ends: before the spaces and tabs that follow a data
+ * block, and at the end of the line otherwise.
+ */
+export function findPrintedEnd(source: Source, line: KanbanLine): number {
+  const { node } = line
+  let end = line.range[1]
+  if (node.type !== "KanbanNode" || node.data.length === 0) return end
+  while (isSpaceOrTab(source.text[end - 1])) end--
+  return source.text[end - 1] === "}" ? end : line.range[1]
 }
 
 /** Whether a directive that starts in `[from, to)` is not closed. */
