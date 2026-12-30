@@ -200,11 +200,12 @@ after a `{` that ends its line, between the braces, and before a `}` on a later
 line is no part of any of them. `"style:#x"; B {`, U+2029, a line break, four
 spaces, and `} A["x;y"]` are printed with the `}` after the two spaces of the
 entity, and `1a B {`, two spaces, two line breaks, and `}1b` are printed
-`1a B {`, a line break, and `}1b` with the `}` there. A subgraph whose `end`
-line stays as written is printed as written as a whole, and its lines keep their
-written indentation, only the header standing at the indentation of the block:
-the same holds for the empty blocks in its body, at any depth, with the `}` at
-the written indentation of the line where the entity starts.
+`1a B {}1b`. A subgraph whose `end` line stays as written, for another reason
+than a number name alone (below), is printed as written as a whole, and its
+lines keep their written indentation, only the header standing at the
+indentation of the block: the same holds for the empty blocks in its body, at
+any depth, with the `}` at the written indentation of the line where the entity
+starts.
 
 [test: an empty ER attribute block in a subgraph whose end line stays as
 written, with spaces after its opening brace, an empty line, and four spaces
@@ -324,19 +325,36 @@ printed by it. A `{}` without attributes on one line counts as no block here, so
 `} D {} 1b B {` is such a line too. Where another of these later lines stays as
 written, as the line of a `}` can, all of these statements stay as written, also
 a block among them whose own `}` stands on no such line. So in `1A accDescr {`,
-`t`, `} X[";"] {`, `int y`, `} 1b B {`, `int x`, and `} C[";"]`, the line of the
-`}` of `X` stays as written, and `B` stays as written with it.
+`t`, `} X[";"] {`, `int y`, `} 1b B[";"] {`, `int x`, and `} C[";"]`, the line
+of the `}` of `X` stays as written, and `B` stays as written with it.
+
+A line without a `;` that stays as written only for an entity `1` or another
+whole number with a character right after it (see
+[Statements one per line](#statements-one-per-line)) keeps no block: a block
+whose `}` or `end` stands on it is printed as any block, and the statements of
+the line stay together on it. So `A {`, a line break, `int x`, a line break, and
+`}1b` are printed with `int x` one level deeper and `}1b` at the level of the
+entity, and in a subgraph `A` and `1end` are printed one level deeper than its
+header.
 
 [fixture:
 attribute-blocks/written-line-empty-block-on-the-opening-line-of-the-next-block]
 [fixture:
+attribute-blocks/written-line-closing-brace-with-semicolon-before-next-block-kept]
+[fixture:
 attribute-blocks/written-line-closing-brace-on-the-opening-line-of-the-next-block]
 [fixture:
 attribute-blocks/written-line-block-before-a-statement-on-a-later-written-line]
+[fixture:
+attribute-blocks/written-line-closing-brace-before-spaced-number-names]
+[fixture:
+attribute-blocks/written-line-closing-brace-before-a-number-name-and-a-directive]
 
-A block whose `}` stands on a line that stays as written, as in `A {`, a line
-break, and `}1b`, stays as written with that line when it holds attributes. An
-empty block is printed as above.
+A block whose `}` stands on a line that stays as written for another reason
+stays as written with that line when it holds attributes, also where the line
+holds such an entity too: `int a List~int~ b }1c` stays for its `~`, and
+`}1b %%{x y` since the directive that is not closed joins the next line to it.
+An empty block is printed as above.
 
 [fixture: attribute-blocks/written-line-closing-brace] [fixture:
 attribute-blocks/written-line-empty-block-closing-brace-on-a-line-read-by-its-place]
@@ -346,6 +364,12 @@ attribute-blocks/written-line-empty-block-spaces-and-empty-line-dropped-on-a-lin
 attribute-blocks/written-line-closing-brace-after-an-attribute-on-a-kept-line]
 [fixture:
 attribute-blocks/written-line-closing-brace-after-attributes-with-tildes-kept]
+[fixture:
+attribute-blocks/written-line-closing-brace-before-a-number-name-and-an-unclosed-directive-kept]
+[fixture:
+attribute-blocks/written-line-closing-brace-after-tildes-before-a-number-name-kept]
+[fixture:
+statements-one-per-line/number-name-before-end-with-unclosed-directive-kept]
 
 Apart from the spacing between the parts of an attribute, the attributes of a
 block whose `}` stands on such a line and a subgraph whose `end` stands on such
@@ -992,9 +1016,14 @@ of its units is one space, which draws the same, as Prettier prints one space
 between two words ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)):
 `1a`, three spaces, and `B` are printed `1a B`. The cardinalities and the line
 of a relationship on it are printed as symbols (see
-[Relationship spacing](#relationship-spacing)). A subgraph that ends on it is
-printed so too, from its header to its `end`, without the indentation of a level
-for its lines.
+[Relationship spacing](#relationship-spacing)). A block or a subgraph that
+closes on a line that only such entities keep is printed as any other, with the
+statements of that line together on it and a run of whitespace between them as
+one space, so `}   1b   C` is printed `} 1b C` (see
+[Attribute blocks](#attribute-blocks)). Where something else keeps the line too,
+such as a `;` or a directive that is not closed, the block or the subgraph stays
+as written with it, the subgraph from its header to its `end`, without the
+indentation of a level for its lines.
 
 [fixture: statements-one-per-line/number-name-spaces-kept-line] [fixture:
 statements-one-per-line/number-name-spaces-kept-subgraph]
@@ -1007,6 +1036,7 @@ statements-one-per-line/number-name-other-digit-then-relationship-kept]
 statements-one-per-line/number-name-before-non-ascii] [fixture:
 statements-one-per-line/number-name-in-subgraph-kept] [fixture:
 statements-one-per-line/number-name-before-end-kept] [fixture:
+statements-one-per-line/number-name-closing-subgraph-spaces-collapsed] [fixture:
 statements-one-per-line/number-name-before-directive-kept] [fixture:
 statements-one-per-line/number-name-then-name-split] [fixture:
 statements-one-per-line/number-name-one-before-non-ascii-split] [corpus fixture:
@@ -5020,14 +5050,14 @@ that line's level, as Prettier prints the lines inside a block. The attributes
 after it and the `}` are printed as usual, one level deeper and at the level of
 the statement, unless the `}` stands on a line that holds the start of a comment
 line after U+2028 or U+2029: the block then stays as written with that line, as
-it does where the `}` stands on any line that stays as written (see
-[Attribute blocks](#attribute-blocks)). Where its lines can join, an empty block
-over several lines is printed `{}` at the end of that line, whatever stands
-after the `{` (spaces, a tab, a U+2028), as any other empty block is; an empty
-block on one line stays as written with its line. An empty block written on one
-line, on a line that a comment region after U+2028 or U+2029 joins with the
-lines around it, stays as written with that line, apart from the gap before its
-`{` (see
+it does where the `}` stands on any other line that keeps its block as written
+(see [Attribute blocks](#attribute-blocks)). Where its lines can join, an empty
+block over several lines is printed `{}` at the end of that line, whatever
+stands after the `{` (spaces, a tab, a U+2028), as any other empty block is; an
+empty block on one line stays as written with its line. An empty block written
+on one line, on a line that a comment region after U+2028 or U+2029 joins with
+the lines around it, stays as written with that line, apart from the gap before
+its `{` (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
 Where a comment line after U+2028 or U+2029 joins a line of an entity statement
@@ -5106,8 +5136,7 @@ An entity that stands after another statement on that line, or after a name that
 the line goes on with, is printed so too: the line up to the end of its name,
 alias, or classes is printed as written, with the gap before the entity, and its
 attributes and its `}` stand as those of any entity, unless its `}` stands on a
-line that stays as written, which stays with the block, as it does for an entity
-that starts the line.
+line that keeps its block as written, as for an entity that starts the line.
 
 [test: an attribute block of an entity that follows another entity on the line,
 after a comment line after U+2028] [test: an attribute block of an entity after
