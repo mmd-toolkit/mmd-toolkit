@@ -414,10 +414,10 @@ function keepsBlockGeometry(item: TreeviewBodyItem): boolean {
 }
 
 /**
- * The annotations of a node that move to its line in indentation mode: each one
- * with nothing but whitespace before it, where no `##` description stands
- * earlier, which would read it as its text (docs/treeview.md, Annotation
- * lines).
+ * The annotations of a node that move to the line of the name or the annotation
+ * before them in indentation mode: each one that whitespace alone parts from it,
+ * where no `##` description stands earlier, which would read it as its text
+ * (docs/treeview.md, Annotation lines).
  */
 function findJoinableAnnotations(
   source: Source,

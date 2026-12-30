@@ -1251,7 +1251,6 @@ AST の `children` から親子を読みます。
 ノードの 1 つが `;` だけの名前か、
 ディレクティブを除くと `;`
 の後に空白かタブが続いて始まる名前である行は分けません。
-これまでどおり、
 mermaid.js が無視する `;` の後に U+2028 か U+2029 がある行も分けません。
 ディレクティブの後に `;` が来る分けた形は異なって描かれ、
 単独の `;` は自分の行のノードになるためです。
@@ -1585,12 +1584,14 @@ treeView-beta
 
 字下げモードの別行の注釈は、前にあるのが空白だけで、
 それより前に description がなく、
-寄せても mermaid.js が無視する `;` が変わらないときは、
-空白 1 個を挟んで所有ノードの行へ寄せます。
+ノードの名前から注釈までを 1 行にしても mermaid.js が無視する `;`
+が変わらないときは、空白 1 個を挟んで所有ノードの行へ寄せます。
 `root` の次の行の `:::c` は `root :::c` と印字します。
 罫線モードがノードと注釈を印字する形です。
 それ以外の別行の注釈は、その行を保ち、正の前置空白を残して所有ノードに揃えます。
 その後の注釈は、同じ条件で、その行へ寄せます。
+`;` の条件は、ここでもノードの名前から読みます。
+そのため、ノード `"style"` では、`:::a` の後の `## x:#y;` は自分の行に残ります。
 別行にある根の注釈は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 持ち主の根と同じく見出しより 1 段深く置きます。
 Prettier がブロックの中の行を同じ段に印字する形です。
@@ -1599,6 +1600,7 @@ Prettier がブロックの中の行を同じ段に印字する形です。
 [fixture: treeview/annotation-lines/later-class-after-a-comment-kept]
 [fixture: treeview/annotation-lines/later-annotation-kept-under-the-line-rule]
 [fixture: treeview/annotation-lines/later-annotations-joined-after-a-kept-one]
+[fixture: treeview/annotation-lines/later-annotation-after-a-kept-one-under-the-line-rule]
 
 罫線モードの枝付き注釈は、所有ノードの行へ、原順で空白 1 個を挟んで寄せます。
 ただし、前に description が無く、間にコメント、ディレクティブ、
@@ -2976,24 +2978,31 @@ mermaid.js は字下げしたコメント行も受理しますが、
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-ディレクティブの行にコメントがあるか、次の行がコメント行のときは、
-ディレクティブを字下げしてもしなくても、次のノードは前のノードと並びます。
+ディレクティブの行に mermaid.js が取り除くコメントがあるか、
+次の行がそのようなコメントの行のときは、ディレクティブを字下げしてもしなくても、
+次のノードは前のノードと並びます。
 このような行は、周りのコメントと同じ字下げにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 ブロックの中の行を同じ段に置くからです。
 テキストの末尾でも同じです。
+ディレクティブの後の `%%` に続くのが空白とタブだけのときは、
+その空白とタブを残します。
+mermaid.js は、改行が続く `%%` を取り除かないためです。
 ディレクティブだけではない次の行が、後に何もない `%%` を持つときは、
 後にコメント行が続いても、ディレクティブの行は第 1 列のままにします。
 字下げすると、mermaid.js はその字下げを単独の行として残し、
 テキストを拒否するためです。
 
 [fixture: treeview/comments/directive-line-before-a-bare-mark]
+[fixture: treeview/comments/mark-with-spaces-after-a-directive]
 
-行でディレクティブに続く `%%` コメントのうち、
-ディレクティブを除いた `%%` の後が `{` のものは、
-ディレクティブに接したままにします。
-mermaid.js はそのような行を取り除かず、空白の後ろに置くと拒否するためです。
+ディレクティブを除くと、後に何もないか `{` が続く `%%` を、
+mermaid.js は取り除きません。
+ディレクティブの後のそのような `%%` は、接したままにし、
+その行は第 1 列に置きます。
+その行を字下げするか、`%%` の前に空白を置くと、mermaid.js が拒否するためです。
 
+[fixture: treeview/comments/bare-mark-after-a-directive-kept]
 [fixture: treeview/comments/brace-after-a-mark-after-a-directive-kept]
 
 ノードの行のコメントは、後にディレクティブとコメントの行が続くときも、
