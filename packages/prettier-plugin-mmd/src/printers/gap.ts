@@ -3207,6 +3207,9 @@ const findAccessibilityStatementStarts = readOnce((diagram) => {
  * there is no directive, and the directives touch each other and what follows
  * them: the unit after the gap reads exactly one whitespace character, so a
  * space after the directive would leave two (docs/flowchart.md, Directives).
+ * Where it has no rule and an accessibility line follows on the line, the space
+ * written after the directives stays too (docs/er.md, Accessibility
+ * statements).
  * Where the rule is `none`, the items touch what is on both sides.
  *
  * The gap from `start` to `end` stays as written where the line rule may read
