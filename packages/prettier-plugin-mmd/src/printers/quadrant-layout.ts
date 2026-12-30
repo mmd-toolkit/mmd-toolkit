@@ -110,13 +110,8 @@ export function layoutQuadrantStatement(
   ) {
     return keptAsWritten(start, end)
   }
-  const atoms = collectAtoms(
-    source,
-    start,
-    end,
-    collectValueNodes(statement, quadrantValueNodeTypes),
-    [],
-  )
+  const values = collectValueNodes(statement, quadrantValueNodeTypes)
+  const atoms = collectAtoms(source, start, end, values, [])
   const styleStarts = new Set(
     statement.type === "QuadrantPointStatement" ||
       statement.type === "QuadrantClassDefStatement"
@@ -138,8 +133,15 @@ export function layoutQuadrantStatement(
     ]
   })
   return {
-    atoms: keepFirstGapLineTails(source, styledAtoms, (from, to) =>
-      gapKeepsLineBreak(source, keptBreaks, from, to),
+    atoms: keepFirstGapLineTails(
+      source,
+      styledAtoms,
+      (from, to) => gapKeepsLineBreak(source, keptBreaks, from, to),
+      "",
+      // mermaid.js rejects a name that a line break touches.
+      (atom) =>
+        ":[,".includes(source.text[atom.end - 1]) &&
+        !values.some((value) => value.range[1] === atom.end),
     ),
     rules,
     outdented: new Set(),

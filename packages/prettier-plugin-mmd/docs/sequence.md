@@ -3257,7 +3257,8 @@ For participant and actor data blocks, apply
 [Data blocks](./flowchart.md#data-blocks) only when exactly one body line holds
 text. Move that line one level inside the statement and align a separate `}`
 with the statement, and a `}` after the text of the block is printed on a line
-of its own, as [Data blocks](./flowchart.md#data-blocks) says.
+of its own, as [Data blocks](./flowchart.md#data-blocks) says. A comment line in
+the block stands with the line of text, as said there.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 separate closing `}` when the block opens on the statement's line: the closing
 line stands at the level of the opening line, as Prettier prints the closing
@@ -3283,6 +3284,7 @@ multi-line-values/data-use-tabs-statement-before-end-moved] [fixture:
 multi-line-values/data-use-tabs-directive-continuation-moved] [fixture:
 multi-line-values/data-use-tabs-after-end-on-line] [fixture:
 multi-line-values/data-zero-and-shallow] [fixture:
+multi-line-values/data-comment-line-moved] [fixture:
 multi-line-values/data-deep-inline-closer] [fixture:
 multi-line-values/data-block-in-block-indented] [fixture:
 multi-line-values/data-tab-statement-space-body] [fixture:

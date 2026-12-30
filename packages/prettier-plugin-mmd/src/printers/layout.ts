@@ -288,13 +288,15 @@ export function alignBlockOpeningLine(
  * continuation columns. `keepsBreak` says, for the gap from `from` to `to`,
  * whether its line break stays: a layout that joins the other line breaks
  * leaves the atoms before them whole. Where `space` is undefined, the tail is
- * kept whole, as a grammar that reads the run needs.
+ * kept whole, as a grammar that reads the run needs, and so is that of an atom
+ * for which `trims` does not hold.
  */
 export function keepFirstGapLineTails(
   source: Source,
   atoms: readonly Atom[],
   keepsBreak: (from: number, to: number) => boolean = () => true,
   space?: "" | " ",
+  trims: (atom: Atom) => boolean = () => true,
 ): Atom[] {
   return atoms.map((atom, index) => {
     const next = atoms[index + 1]
@@ -306,7 +308,7 @@ export function keepFirstGapLineTails(
         let from = end
         while (from > atom.end && isSpaceOrTab(source.text[from - 1])) from--
         const tailed = [{ ...atom, end }]
-        if (space !== undefined && from < end)
+        if (space !== undefined && from < end && trims(atom))
           replaceInAtoms(source, tailed, [
             { range: [from, end], replacement: space },
           ])

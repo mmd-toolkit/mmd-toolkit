@@ -19764,7 +19764,8 @@ covers the change. Keep each first gap-line tail, including whitespace needed
 before LF, in those diagram types, and keep value and directive interiors whole.
 The spaces and tabs at the end of such a tail are printed otherwise where the
 document of the diagram type says so ([class](./class.md#multi-line-statements),
-[requirement](./requirement.md#multi-line-statements)). Joining comment regions,
+[requirement](./requirement.md#multi-line-statements),
+[quadrant](./quadrant.md#multi-line-statements)). Joining comment regions,
 semicolon protections and diagram-specific value boundaries still take
 precedence. A directive whose lines after the first start with `*` is the
 exception: the spaces at the start of those lines change, as

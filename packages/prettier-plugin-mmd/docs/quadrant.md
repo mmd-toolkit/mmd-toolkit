@@ -996,6 +996,15 @@ other diagrams (see
 multi-line-statements/name-then-colon-on-the-next-line-joined] [fixture:
 multi-line-statements/point-with-styles-over-lines-joined]
 
+The spaces and tabs at the end of a line after a `:`, a `[`, or a `,` are left
+out, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) says. Those
+after a name stay: mermaid.js rejects a name that the line break touches. A name
+that ends in one of these marks keeps them too.
+
+[fixture: multi-line-statements/comment-line-inside-kept] [fixture:
+multi-line-statements/semicolon-joining-changes-kept] [fixture:
+multi-line-statements/comma-name-before-a-comment-kept]
+
 In points and accessibility line statements, keep the line breaks beside
 comments and beside directives that start a line, join a line break after a
 directive that ends a line (see
@@ -1005,7 +1014,8 @@ inside the statement.
 [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
 reason for that column. Preserve each first gap-line tail and complete directive
 interiors; multiline names and other value ranges stay whole. A line break next
-to a comment or a directive stays, and so does the whitespace before it, as
+to a comment or a directive stays, and so does the whitespace before it where
+the paragraph above does not leave it out, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
 [sequence](./sequence.md#multi-line-statements) keeps the whitespace before the
 first line break of each gap, which can make mermaid.js read later lines as part
