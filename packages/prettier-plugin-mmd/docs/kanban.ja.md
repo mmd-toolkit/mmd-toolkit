@@ -1237,18 +1237,6 @@ mermaid.js はディレクティブをラベルより先に取り除くので、
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 
-カードの形とデータブロックの間では、
-ディレクティブと隣のテキストは接したままです（`A[x]%%{x}%%@{ a: 1 }`）。
-データブロックを読む対象の版はすべて、どちら側の空白も拒否するからです。
-ブロックの後ろの空白とタブは、ほかの行末と同じように除きます。
-
-アイコンのテキストの先頭のディレクティブと、それに接する語の間には、
-[mindmap](./mindmap.ja.md#ディレクティブ) と同じく空白 1 つを置きます。
-`::icon(%%{init: {}}%%x)` は `::icon(%%{init: {}}%% x)` と印字します。
-
-[fixture: directives/directive-before-a-data-block-kept]
-[fixture: directives/directive-at-the-start-of-an-icon-spaced]
-
 [fixture: directives/card-directive-touching-kept]
 [fixture: directives/label-leading-directive-touching-kept]
 [fixture: directives/label-trailing-directive-touching-kept]
@@ -1280,6 +1268,19 @@ mermaid.js はディレクティブをラベルより先に取り除くので、
 [test: kanban: unicode-inline-directive-indentation]
 [test: kanban: directive-before-unicode-comment]
 [test: kanban: directive-after-unicode-comment]
+
+カードの形とデータブロックの間では、
+ディレクティブと隣のテキストは接したままです（`A[x]%%{x}%%@{ a: 1 }`）。
+データブロックを読む対象の版はすべて、どちら側の空白も拒否するからです。
+ブロックの後ろの空白とタブは、ほかの行末と同じように除きます。
+
+[fixture: directives/directive-before-a-data-block-kept]
+
+アイコンのテキストの先頭のディレクティブと、それに接する語の間には、
+[mindmap](./mindmap.ja.md#ディレクティブ) と同じく空白 1 つを置きます。
+`::icon(%%{init: {}}%%x)` は `::icon(%%{init: {}}%% x)` と印字します。
+
+[fixture: directives/directive-at-the-start-of-an-icon-spaced]
 
 単独の行のディレクティブは、単独のコメントと同じに、後ろの文の桁に揃えます。
 ヘッダーの行では、
@@ -1483,7 +1484,11 @@ U+3000、U+FEFF）か、最後のディレクティブの後に `%%` がある�
 `A[x] %%{y}%%`、U+3000、空白 2 つは、変えません。
 コメントの終わりの空白とタブだけは、ここでも除きます。
 `A[x] %%{y}%%`、空白 2 つ、`%% c`、空白 2 つは、最後の空白 2 つを除きます。
-クラスの行では `%% c` もクラスの一部なので、行をそのまま残します。
+クラスの行の `%% c` はコメントではなくクラスの一部です。
+その前の空白の連なりと各ディレクティブの前の連なりは 1 つの空白にし、
+行末の空白は残します。
+`:::c`、空白 2 つ、`%%{y}%%`、空白 2 つ、`%% c`、空白 2 つは、
+`:::c %%{y}%% %% c` と空白 2 つを印字します。
 これらの行の最初のディレクティブの前にある、
 U+2028 と U+2029 を除くそのような文字は、
 [mindmap](./mindmap.ja.md#ディレクティブ) と同じく空白 1 つにして印字します。
@@ -1506,6 +1511,8 @@ mindmap がこの隙間を空白 1 つにするのは、その文字が空白に
 `A %%{y}%%` と空白 2 つ、タブにした形は、変えません。
 カードの行の `A`、空白 2 つ、`%%{y}%%`、空白 2 つも変えません。
 
+[test: spaces at the end of a card id that goes on after a comment]
+[test: spaces at the end of a card id that goes on after a comment behind a directive]
 [test: U+2028 inside the directive that ends the text of a card]
 [test: U+2029 inside the directive that ends the text of a card]
 [test: a directive on the line of a column with a data block]

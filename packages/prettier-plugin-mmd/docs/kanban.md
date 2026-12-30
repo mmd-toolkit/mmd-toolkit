@@ -1113,18 +1113,6 @@ which the formatter does not know, so a short label keeps it too (see
 [Labels](#labels) and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-Between the shape of a card and its data block, a directive and the text beside
-it stay touching (`A[x]%%{x}%%@{ a: 1 }`): every version that counts that reads
-the data block rejects a space on either side. The spaces and tabs after the
-block are left out, as at the end of other lines.
-
-A directive at the start of the text of an icon has one space before the word
-that touches it, as in a [mindmap](./mindmap.md#directives):
-`::icon(%%{init: {}}%%x)` is printed `::icon(%%{init: {}}%% x)`.
-
-[fixture: directives/directive-before-a-data-block-kept] [fixture:
-directives/directive-at-the-start-of-an-icon-spaced]
-
 [fixture: directives/card-directive-touching-kept] [fixture:
 directives/label-leading-directive-touching-kept] [fixture:
 directives/label-trailing-directive-touching-kept] [fixture:
@@ -1156,6 +1144,19 @@ directives/db-metadata-directive] [test: kanban:
 unicode-inline-directive-indentation] [test: kanban:
 directive-before-unicode-comment] [test: kanban:
 directive-after-unicode-comment]
+
+Between the shape of a card and its data block, a directive and the text beside
+it stay touching (`A[x]%%{x}%%@{ a: 1 }`): every version that counts that reads
+the data block rejects a space on either side. The spaces and tabs after the
+block are left out, as at the end of other lines.
+
+[fixture: directives/directive-before-a-data-block-kept]
+
+A directive at the start of the text of an icon has one space before the word
+that touches it, as in a [mindmap](./mindmap.md#directives):
+`::icon(%%{init: {}}%%x)` is printed `::icon(%%{init: {}}%% x)`.
+
+[fixture: directives/directive-at-the-start-of-an-icon-spaced]
 
 A directive on a line of its own is aligned like a standalone comment, at the
 column of the statement after it. On the header line, the node moves to a line
@@ -1347,10 +1348,13 @@ directive, keep one of these lines as written, the spaces after the directive
 included: `A[x] %%{y}%%`, U+3000, and two spaces are not changed. Only the
 spaces and tabs at the end of a comment are left out there too: `A[x] %%{y}%%`,
 two spaces, `%% c`, and two spaces lose the last two spaces. On a class line the
-`%% c` is part of the class, and the line stays whole. Before the first
-directive of one of these lines, such a character other than U+2028 and U+2029
-is printed as one space, as in a [mindmap](./mindmap.md#directives): `A[x]`, a
-no-break space, and `%%{y}%%` print `A[x] %%{y}%%`.
+`%% c` is part of the class and no comment: the run before it and the run before
+each directive are one space, and the spaces at the end of the line stay, so
+`:::c`, two spaces, `%%{y}%%`, two spaces, `%% c`, and two spaces print
+`:::c %%{y}%% %% c` and the two spaces. Before the first directive of one of
+these lines, such a character other than U+2028 and U+2029 is printed as one
+space, as in a [mindmap](./mindmap.md#directives): `A[x]`, a no-break space, and
+`%%{y}%%` print `A[x] %%{y}%%`.
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 a gap of a kind that Prettier does not have the form that the other diagram
 types print for it, and a mindmap prints this gap as one space because the
@@ -1366,6 +1370,8 @@ with a bare id does, so leaving it out changes it in every version that counts:
 `A %%{y}%%` and two spaces, and the same with a tab, are not changed, and
 neither is `A`, two spaces, `%%{y}%%`, and two spaces on the line of a card.
 
+[test: spaces at the end of a card id that goes on after a comment] [test:
+spaces at the end of a card id that goes on after a comment behind a directive]
 [test: U+2028 inside the directive that ends the text of a card] [test: U+2029
 inside the directive that ends the text of a card] [test: a directive on the
 line of a column with a data block] [test: a no-break space before the directive
