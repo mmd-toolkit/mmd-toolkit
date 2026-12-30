@@ -363,14 +363,15 @@ title を独立した行にして、コメントの領域と `%%` の行を続�
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-領域の後に空行かディレクティブの行が続くとき、またはテキストが終わるときは、
-どの title とも同じく、title と領域を独立した行に移します。
-テキストのあるコメント行か、空白だけの行が続くときは、
-title と続きを書かれたまま残します。
+領域の後に空行、空白だけの行、ディレクティブの行が続くとき、
+またはテキストが終わるときは、title と領域を独立した行に移します。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+テキストのあるコメント行が続くときは、title と続きを書かれたまま残し、
 U+2028 か U+2029 で title が終わらないときは、通常どおり印字します。
-どれもこれまでどおりです。
 
-[test: pie/title/title-text-ls-comment-then-whitespace-line-kept]
+[test: pie/title/title-text-ls-comment-then-whitespace-line-moved]
 [test: pie/title/title-text-ls-comment-at-end-moved]
 [test: pie/title/title-ignored-semicolon-ls-comment-then-percent-line-kept]
 [test: pie/title/title-two-ignored-semicolons-ls-comment-then-percent-line-kept]
