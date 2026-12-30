@@ -1586,15 +1586,16 @@ Prettier prints a comma with no whitespace before it and one space after it;
 spacing for spaces and tabs beside commas between call arguments. The whitespace
 inside quotes stays. An empty part keeps the space after the `,` before it,
 except at the end of the arguments: `f(x,,y)` is printed `f(x, , y)`, and
-`f(x, )` is printed `f(x,)`; blank arguments are dropped. The function gets the
-whitespace inside quotes as part of its argument: `click A call f(" a , b ", c)`
-gives `f` an argument with a space at each end and a space before the `,`, where
-`click A call f("a, b", c)` gives it an argument without them, and
-`click A call f("Alpha  Beta")` gives it the argument `Alpha`, two spaces, and
-`Beta`, where `click A call f("Alpha Beta")` gives it one space between them. A
-run of whitespace inside an argument without quotes stays for the same reason:
-`click A call f(a  b)` gives `f` the argument `a`, two spaces, and `b`, where
-`click A call f(a b)` gives it one space between them (see
+`f(x, )` is printed `f(x,)`, where the last argument stays, empty. The function
+gets the whitespace inside quotes as part of its argument:
+`click A call f(" a , b ", c)` gives `f` an argument with a space at each end
+and a space before the `,`, where `click A call f("a, b", c)` gives it an
+argument without them, and `click A call f("Alpha  Beta")` gives it the argument
+`Alpha`, two spaces, and `Beta`, where `click A call f("Alpha Beta")` gives it
+one space between them. A run of whitespace inside an argument without quotes
+stays for the same reason: `click A call f(a  b)` gives `f` the argument `a`,
+two spaces, and `b`, where `click A call f(a b)` gives it one space between them
+(see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: click-statements/call-name-comment-line-kept] [fixture:
@@ -2752,9 +2753,13 @@ a reader does not see it, so
 [the line reads better without it](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 A directive that ends the line stays, one space after the date format. Where a
 comment or another statement follows it on the line, and in a date format of
-`D`, which is read otherwise with whitespace after it, it stays. It also stays
-where nothing but blanks and directives is written for the date format, since
-mermaid.js would read the next line as the date format without it.
+`D`, which is read otherwise with whitespace after it, it stays. A task that
+starts with `#` is no such statement: it
+[goes to a line of its own](#statements-one-per-line), so the line of the date
+format ends before it, unless that line stays as written, for its `;` or for the
+task's data of whitespace only, for example. It also stays where nothing but
+blanks and directives is written for the date format, since mermaid.js would
+read the next line as the date format without it.
 
 [test: U+2028 and spaces at the end of a title] [test: U+2029 and spaces at the
 end of a date format] [test: Gantt: a U+2028 at the end of the title] [test:
@@ -2765,7 +2770,15 @@ before a directive that ends the date format] [test: Gantt: U+2028 before two
 directives that end the date format] [test: Gantt: U+2028 after a directive that
 ends the date format] [test: Gantt: a U+2028 at the end of the date format D]
 [test: Gantt: U+2028 after a directive that touches the date format] [test:
-Gantt: U+2028 between two directives after the date format]
+Gantt: U+2028 between two directives after the date format] [test: Gantt: U+2028
+before a task at a hash after the date format] [test: Gantt: U+2029 before a
+task at a hash after the date format] [test: Gantt: U+2028, a directive, and a
+task at a hash after the date format] [test: Gantt: U+2028 before a task at a
+hash on a line that keeps its semicolon] [test: Gantt: U+2028 before a task at a
+hash whose data is whitespace only] [test: Gantt: U+2028 before a task at a hash
+on a line that a comment joins] [test: Gantt: U+2028, a directive over two
+lines, and a task at a hash] [test: Gantt: U+2028, an unclosed directive, and a
+task at a hash]
 
 mermaid.js reads a comment line that starts with `%` up to the next line feed,
 so a U+2028 or U+2029 does not end it. It removes the directives and a `%%`

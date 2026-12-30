@@ -1354,6 +1354,8 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     移すと、もう一度の整形で文が分かれるためである。
     整形が自分の行に置く `end` と、sequence の図の `else`、`and`、`option` は、
     この文に数えない。
+    ブロックの後ろで自分の行に移る文も数えない（詳しくは、
+    [`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-closer]
@@ -1372,7 +1374,9 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     [fixture:
     sequence/multi-line-values/accdescr-block-braces-moved-before-moved-end]
     [fixture:
-    er/multi-line-values/accdescr-block-braces-kept-before-kept-end] [fixture:
+    er/multi-line-values/accdescr-block-braces-moved-before-split-end] [fixture:
+    state/multi-line-values/accdescr-block-braces-moved-before-split-statement]
+    [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-before-directive-and-moved-end]
     [fixture:
     sequence/multi-line-values/accdescr-block-braces-moved-before-moved-else]

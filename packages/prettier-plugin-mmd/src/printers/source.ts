@@ -385,18 +385,20 @@ export function isAtLineEnd(source: Source, offset: number): boolean {
  * The offset of the first character from `start` on that the lexer of the
  * diagram reads and that is no space and no tab, or `end` where the range
  * holds nothing else: the spaces and tabs, and what mermaid.js removes (see
- * `Source.removed`), are passed.
+ * `Source.removed`), are passed. `isBlank` tells which characters are blanks
+ * where they are not the spaces and tabs.
  */
 export function skipBlanksAndRemoved(
   source: Source,
   start: number,
   end: number,
+  isBlank: (character: string) => boolean = isSpaceOrTab,
 ): number {
   let offset = start
   while (offset < end) {
     const read = skipRemoved(source, offset)
     if (read !== offset) offset = read
-    else if (isSpaceOrTab(source.text[offset])) offset++
+    else if (isBlank(source.text[offset])) offset++
     else break
   }
   return Math.min(offset, end)

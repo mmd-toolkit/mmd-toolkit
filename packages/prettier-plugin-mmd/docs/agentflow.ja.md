@@ -1269,6 +1269,22 @@ connector の見出しのときも同じです。
 [fixture: names-and-headings/heading-entity-gap-after-directive-before-kept-semicolon]
 [fixture: names-and-headings/heading-nonentity-gap-before-two-directives-and-kept-semicolons]
 
+このような見出し行の、最後の `;` より後の空白、タブ、改ページは印字しません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は行末に何も置かないからです。
+後ろに空白 2 つを続けた `flow F%% style:#x ;;` は `flow F%% style:#x ;;`
+と印字し、`connector` と `global` の見出しも同じです。
+`flow F%% style:#x ;;;` のように、
+mermaid.js が空の文として読む `;` が見出しの後にある行は、
+この空白とタブも含めて、書かれたまま印字します。
+
+[fixture: names-and-headings/heading-entity-gap-before-kept-semicolons-trailing]
+[fixture: names-and-headings/heading-entity-gap-before-kept-semicolons-tab]
+[test: agentflow: a form feed after the semicolons that end a heading line]
+[fixture: names-and-headings/heading-entity-gap-connector-before-directive-and-kept-semicolons]
+[fixture: names-and-headings/heading-entity-gap-global-before-kept-semicolons-trailing]
+[fixture: names-and-headings/heading-entity-gap-before-directive-and-three-semicolons]
+[fixture: names-and-headings/heading-three-semicolons-two-ignored-trailing]
+
 空白を除いてもエンティティにならない場合は、通常どおり末尾の空白を除きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
 文を終える `;` の前に空白を置かず、Prettier は `a ;` を `a;` と印字します。
@@ -1832,13 +1848,16 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 [fixture: single-space-gaps/style-backslash-space-dropped]
 
 [flowchart](./flowchart.ja.md#トークンの間の空白)と同じく、
-`linkStyle` のスタイルのうち、`stroke:` と、空白かタブ 1 つ以上で終わるものは、
+文字列とコメントの外で、`linkStyle` のスタイルのうち、`stroke:` と、
+空白かタブ 1 つ以上で終わるものは、
 スタイルの中で `stroke:` がどこにあっても（`x\:stroke: ` と `x: stroke: ` も）、
-書かれたまま残します。
+そこに空白を 1 つ残します。
 
-[fixture: single-space-gaps/link-style-blank-stroke-value-kept]
-[fixture: single-space-gaps/link-style-blank-stroke-value-escaped-colon-kept]
-[fixture: single-space-gaps/link-style-blank-stroke-value-after-colon-kept]
+[fixture: single-space-gaps/link-style-blank-stroke-value-one-space]
+[fixture: single-space-gaps/link-style-blank-stroke-value-escaped-colon-one-space]
+[fixture: single-space-gaps/link-style-blank-stroke-value-after-colon-one-space]
+[fixture: single-space-gaps/link-style-blank-stroke-value-run-at-end-one-space]
+[fixture: single-space-gaps/link-style-blank-stroke-value-in-string-kept]
 
 [flowchart](./flowchart.ja.md#トークンの間の空白)と同じく、
 バックスラッシュで終わる `linkStyle` のスタイルは、
@@ -2053,6 +2072,45 @@ mermaid.js の文書の例はこの形を 2 回使い、パイプの間の形は
 [fixture: edge-labels/pipes-to-arrows]
 [fixture: quotes/edge-labels-with-percent]
 
+矢印との間をディレクティブが隔てるラベルも、同じように印字します。
+2 本の矢印の間に書いたときと同じく、
+ディレクティブはラベルを開く矢印と文字の間に置くので、
+`A -->%%{x}%%|text| B` は `A -- %%{x}%% text --> B` と印字します。
+
+[fixture: edge-labels/pipes-to-arrows-after-directive]
+[fixture: edge-labels/pipes-to-arrows-after-directive-quoted]
+[fixture: edge-labels/pipes-to-arrows-after-directive-two]
+[fixture: edge-labels/pipes-to-arrows-after-directive-cross]
+[fixture: edge-labels/pipes-to-arrows-after-directive-over-lines]
+
+行が書かれたまま印字される場合は、リンクも書かれたまま残します。
+mermaid.js の行の規則がリンクの中を読む場合も同じです。
+詳しくは [セミコロン](./flowchart.ja.md#セミコロン) を参照してください。
+これらの場合には、ディレクティブの横に空白を置きません。
+接した矢印、ディレクティブ、文字を、
+mermaid.js が別の矢印と読むことがあるからです（`--%%{init: {}}%%x` を `--x`
+と読むなど）。
+矢印と `|` の間の改行が保たれる場合と、
+矢印と `|` の間に U+2028 か U+2029
+がある場合（閉じていないディレクティブが取り込むものも）も同じです。
+
+[fixture: edge-labels/pipes-to-arrows-after-directive-written-line-kept]
+[fixture: edge-labels/pipes-to-arrows-after-directive-line-rule-kept]
+[fixture: edge-labels/pipes-to-arrows-after-directive-line-rule-semicolon-kept]
+[fixture: edge-labels/pipes-to-arrows-after-directive-break-kept]
+[fixture: edge-labels/pipes-to-arrows-after-directive-break-before-pipe-kept]
+[test: agentflow label between pipes with U+2028 before a directive]
+[test: agentflow label between pipes with U+2028 in an unclosed directive]
+
+2 つの形では空白の位置が違うので、ディレクティブのないラベルも、
+2 本の矢印の間に書くと行の規則が無視する `;`
+が変わる場合はパイプの間のままにします。
+`A["style:"]-->|text|B["#x;"]` は書かれたまま残ります。
+
+[fixture: edge-labels/pipes-to-arrows-line-rule-kept]
+[fixture: edge-labels/pipes-to-arrows-line-rule-same-reading]
+[fixture: edge-labels/pipes-to-arrows-line-rule-two-links]
+
 ほかのラベルは、書かれたパイプ形式か分割形式を保ちます。
 分割形式のテキストはパイプを含められ、空白だけのラベルは、
 対象にするどの版でも矢印の間では拒否され、
@@ -2084,8 +2142,8 @@ mermaid.js は、分割ラベル内のセミコロンと改行を、
 [fixture: edge-labels/split-pipe-content]
 [fixture: edge-labels/split-string-text-kept]
 
-パイプの間の文字列は文字を保ち、パイプは矢印と引用符に接します。
-`A  -->  |"x  y"|B` は `A -->|"x  y"| B` と印字します。
+パイプの間で引用符を保つ文字列は文字を保ち、パイプは矢印と引用符に接します。
+`A  -->  |"(x  y)"|B` は `A -->|"(x  y)"| B` と印字します。
 パイプが矢印に接する理由は、
 [矢印の前後の空白](./flowchart.ja.md#矢印の前後の空白)と同じです。
 
