@@ -13565,6 +13565,14 @@ Wardley map that starts with a directive and a tab, and the same text without
 the directive] [test: the link text of a Wardley map that starts with a
 directive that holds a line break, and the same text without the directive]
 
+In the text of a mindmap node without a shape, a run inside the text stays after
+a directive as it stays without one: a node text that reaches its maximum width
+wraps and draws its runs, and the formatter does not know the font that decides
+it (see [Node text](./mindmap.md#node-text)).
+
+[test: runs after a directive at the start of the text of a mindmap node]
+[fixture: mindmap/node-text/long-text-runs-kept]
+
 A no-break space after the directive that starts the `title` of a sequence
 diagram, a C4 diagram, or a Venn diagram stays as written, as it does at the
 start of a title without a directive (see
@@ -14615,8 +14623,9 @@ colors of other places are texts of another kind and stay as written: the labels
 and the titles (a `<span>` with `style='color:#F00'` in a label is a label), the
 notes, the arguments of a call of a C4 diagram (`$bgColor="#FFF"`), the colors
 of the boxes and the rectangles of a sequence diagram (not the commas of a color
-function, see below), and the settings of the frontmatter and of the directives.
-The `classDef` of a treemap is printed so too: the versions that count draw
+function, see below; a `#` starts a comment there, so `rect #FFF` holds no
+color), and the settings of the frontmatter and of the directives. The
+`classDef` of a treemap is printed so too: the versions that count draw
 `classDef zz color:#ABC` and `classDef zz color:#abc` the same where no selector
 of the settings compares their attribute (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
@@ -14647,6 +14656,7 @@ block/colors/colors-in-lower-case] [fixture:
 usecase/colors/colors-in-lower-case] [fixture:
 quadrant/colors/colors-in-lower-case] [fixture:
 venn/colors/colors-in-lower-case] [fixture: treemap/colors/colors-in-lower-case]
+[fixture: sequence/colors/rect-hex-is-a-comment]
 
 A color also keeps its case where a selector in the settings, or one that a
 `classDef` of a block diagram writes, compares by value an attribute of the
