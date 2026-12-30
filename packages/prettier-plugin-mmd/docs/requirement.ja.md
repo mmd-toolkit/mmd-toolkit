@@ -2846,7 +2846,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/whitespace-on-both-sides]
 [fixture: directives/after-statement-at-end-of-line]
 
-空白を挟まないディレクティブだけの行の前の行が、
+印字して間に空白のないディレクティブだけの行の前の行が、
 引用符のない名前か値の `title` (大文字小文字は問いません) と、
 それに接するディレクティブ、その後の空白とタブだけで終わる場合は、
 そのディレクティブの行を 1 桁目に置きます。
@@ -2856,6 +2856,11 @@ mermaid.js はテキストを読む前にディレクティブとコメント行
 `title` と改行とディレクティブの行の字下げが題として読まれ、
 拒否されます
 ([文の文脈](../../spec/docs/diagrams/requirement.ja.md#文の文脈)を参照)。
+接する 2 つのディレクティブは間に空白を置いて印字するので、その 2 つがある行は、
+次の段落のとおりに印字します。
+詳しくは
+[互いに接するディレクティブ](./compatibility.ja.md#互いに接するディレクティブ)
+を参照してください。
 
 [fixture: directives/after-id-value-title]
 [fixture: directives/after-type-value-title]
@@ -2884,6 +2889,7 @@ mermaid.js は `%%` のコメント行を前の空行と一緒に取り除くの
 `style` のキーワードの行にある `title` の後も字下げします。
 どちらの場合も、mermaid.js は次の行を続けて読みません。
 
+[fixture: directives/touching-after-type-value-title]
 [fixture: directives/after-spaced-directive-after-title]
 [fixture: directives/empty-line-after-relationship-to-title]
 [fixture: directives/after-relationship-to-title-before-end-comment]
@@ -2930,11 +2936,11 @@ mermaid.js は文字列を読む前にディレクティブを除くので、
 後ろに単位が続けば前に空白を置きます (`,` と `:::` の前は除きます)。
 `requirement "%%{x}%%r%%{y}%%" {` は `requirement %%{x}%% r %%{y}%% {`
 と印字し、行末の `id: "1%%{x}%%"` は `id: 1 %%{x}%%` と印字します。
-そのような端で接するディレクティブは、
-その端に空白がある場合は間に 1 つ空白を置き、ない場合は接したままにします。
-引用符のないテキストを整形した形と同じです。
+そのような端で接するディレクティブは、引用符のないテキストと同じに印字します。
+出力で 1 つ目の前に空白があるか、1 つ目が行の先頭にあれば、
+間に空白を 1 つ置きます。
 関係の左の `"a%%{x}%%%%{y}%%"` は `a %%{x}%% %%{y}%%` と印字し、
-右の同じ名前は `a %%{x}%%%%{y}%%` と印字します。
+右の同じ名前は `a %%{x}%% %%{y}%%` と印字します。
 
 [fixture: directives/text-in-quotes] [fixture: directives/id-in-quotes]
 [fixture: directives/name-in-quotes] [fixture: directives/type-in-quotes]
