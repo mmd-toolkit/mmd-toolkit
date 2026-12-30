@@ -4,6 +4,7 @@ import type {
   QuadrantClassDefStatement,
   QuadrantPointStatement,
   QuadrantStatement,
+  QuadrantTitleStatement,
   Range,
 } from "@mmd-toolkit/ast"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
@@ -15,6 +16,7 @@ import {
   keepFirstGapLineTails,
   keptAsWritten,
   layoutDescriptionBlock,
+  replaceInAtoms,
 } from "./layout.ts"
 import {
   findKeptBreaks,
@@ -41,6 +43,7 @@ import {
   findTokensBetween,
   isStructural,
   isWhitespace,
+  isLineSeparator,
 } from "./source.ts"
 import { accessibilityRules } from "./statement-rules.ts"
 
@@ -125,14 +128,57 @@ export function layoutQuadrantStatement(
       isTextBeforeLoneArrow(statement, atom.start),
     )
   })
+  const rules = statementRules(source, statement)
   return {
-    atoms: keepFirstGapLineTails(source, styledAtoms, (from, to) =>
-      gapKeepsLineBreak(source, keptBreaks, from, to),
+    atoms: keepFirstGapLineTails(
+      source,
+      statement.type === "QuadrantTitleStatement"
+        ? withCutDirective(source, statement, styledAtoms, rules)
+        : styledAtoms,
+      (from, to) => gapKeepsLineBreak(source, keptBreaks, from, to),
     ),
-    rules: statementRules(source, statement),
+    rules,
     outdented: new Set(),
     lineBreaks: "joined",
   }
+}
+
+/**
+ * The atoms of a title whose text follows a directive that a U+2028 or a U+2029
+ * cuts, with such a character before the directive: the whitespace there is
+ * printed as one space, as in the titles of the other diagram types
+ * (docs/compatibility.md, Texts after a keyword that are drawn the same). The
+ * atom of the text starts at the end of the keyword to hold that whitespace.
+ */
+function withCutDirective(
+  source: Source,
+  statement: QuadrantTitleStatement,
+  atoms: Atom[],
+  rules: Map<number, GapRule>,
+): Atom[] {
+  const { value } = statement
+  if (value === null) return atoms
+  const cut = findTriviaBetween(
+    source,
+    statement.range[0],
+    value.range[0],
+  ).find(
+    (item) =>
+      item.type === "Directive" &&
+      isLineSeparator(source.text[item.range[1] - 1]),
+  )
+  const keywordEnd = atoms[0].end
+  if (cut === undefined) return atoms
+  const run = [...source.text.slice(keywordEnd, cut.range[0])]
+  if (!run.every(isWhitespace) || !run.some(isLineSeparator)) return atoms
+  rules.set(keywordEnd, "none")
+  const held = atoms.map((atom) =>
+    atom.start === value.range[0] ? { ...atom, start: keywordEnd } : atom,
+  )
+  replaceInAtoms(source, held, [
+    { range: [keywordEnd, cut.range[0]], replacement: " " },
+  ])
+  return held
 }
 
 /** The starts of the texts and the names of a statement. */

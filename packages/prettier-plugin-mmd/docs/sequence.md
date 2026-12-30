@@ -2425,7 +2425,6 @@ characters as escapes too (see
   `title`, U+2028, and `;`, and `title` that ends with U+2028.
 
   [test: U+2028 as the whitespace character after `title`, with a `;` after it]
-  [test: U+2029 as the whitespace character after `title`]
 
 - At the end of a title, where they are characters of the text and no spaces or
   tabs: the spaces after one are left out with the other spaces and tabs at the
@@ -2669,10 +2668,11 @@ characters as escapes too (see
   which texts it has and why their gaps stay (for example
   [Line separators of a Gantt chart](./gantt.md#line-separators)). The gap
   between the keyword of a statement and its text is a gap before a word, and is
-  printed, but for the title of a sequence diagram and of a C4 diagram, where it
-  stays as written. In an XY chart the title and the titles of the axes are no
-  such texts: a gap before their words is printed. In a state diagram a gap
-  before a word outside an `accDescr` block stays as written, where the gap
+  printed, in the title of a sequence diagram and of a C4 diagram too, but not
+  where a directive right after it starts the text of such a title: the gap
+  stays as written there. In an XY chart the title and the titles of the axes
+  are no such texts: a gap before their words is printed. In a state diagram a
+  gap before a word outside an `accDescr` block stays as written, where the gap
   before a mark is printed. The statements that stand on the line of the header
   of a timeline that has a direction stay as written, since a version that reads
   no direction draws their text as the text of a period (`timeline TD title`,

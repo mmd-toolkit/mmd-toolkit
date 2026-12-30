@@ -989,20 +989,19 @@ U+205F、U+3000、U+FEFF のどれかです。
   空白かタブと、別のディレクティブかコメントが続くときは、その文字は残り、
   その後ろからディレクティブかコメントまでの、空白とタブの連なりを、
   それぞれ空白 1 つで印字します。
-- ディレクティブの前に U+2028 か U+2029 があり、ディレクティブが互いに接して、
-  コメントが続かないときは、その文字を隣の空白とタブと合わせて空白 1 つにし、
+- ディレクティブの前に U+2028 か U+2029 があり、
+  最後のディレクティブにコメントが続かないときは、
+  その文字を隣の空白とタブと合わせて空白 1 つにし、
+  さらに続くディレクティブの前の空白とタブの連なりは空白 1 つにし、
   最後のディレクティブの後の空白とタブは除きます。
   mermaid.js はディレクティブを除いてテキストを切り詰めるため、
   空白 1 つにすると、見えない行や段落の境界を残さずにテキストと隔てられます。
 
   [test: architecture title: U+2028 before a closed directive at the end of the text]
   [test: architecture title: U+2029 before an unclosed directive at the end of the text]
+  [test: U+2028 before a directive that a space and another directive follow in a title of an architecture diagram]
+  [test: separators before the text and before the directives that end a line]
 
-- ディレクティブの前に U+2028 か U+2029 があり、
-  最後のディレクティブにコメントが続かず、
-  最初のディレクティブの後に空白かタブと別のディレクティブが続くときは、
-  その文字は残し、各ディレクティブの前の空白とタブの連なりを空白 1 つにし、
-  最後のディレクティブの後の空白とタブは除きます。
 - ディレクティブの前に U+2028 か U+2029 があり、
   最後のディレクティブの後にコメントが続くときは、
   コメント領域が次の行を結びます。
@@ -1065,10 +1064,12 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [fixture: title/title-of-directives-only]
 [test: a U+2028 inside a title or accessibility line that one directive ends]
 
-- テキストの中に U+2028 か U+2029 がある行と、
-  最初のディレクティブの前に幅のある空白か U+2028 か U+2029 がある、
-  ディレクティブだけの行のうち、最初のディレクティブより後の、
-  ディレクティブとコメントの外に、空白かタブか幅のある空白があるもの。
+- テキストの中に U+2028 か U+2029 がある行。
+  それに、ディレクティブだけの行で、最初のディレクティブの前に、
+  U+2028 も U+2029 もなく幅のある空白があるか、
+  U+2028 か U+2029 があって最後のディレクティブにコメントが続くもののうち、
+  最初のディレクティブより後の、ディレクティブとコメントの外に、
+  空白かタブか幅のある空白があるもの。
 
   [test: a U+2028 inside a title or accessibility line that two spaced directives end]
   [test: U+2028 before two spaced directives of a title or accessibility line]
@@ -1084,6 +1085,17 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 
   [fixture: title/title-of-directives-only]
   [test: a wide space in the comment of a title or accessibility line of directives only]
+
+最初のディレクティブの前に U+2028 か U+2029 があり、コメントのない、
+ディレクティブだけの行では、
+これらの文字を含む空白の連なりをそれぞれ空白 1 つにし、行末の空白を除き、
+ほかの連なりは残します。
+`title`、空白、U+2028、`%%{x}%%`、空白 2 つ、`%%{y}%%` は、`title %%{x}%%`、
+空白 2 つ、`%%{y}%%` に印字します。
+mermaid.js はそのような行の題を描かないため、
+その文字を空白に替えても描画は同じです。
+
+[test: U+2028 before two spaced directives of a title or accessibility line]
 
 最初のディレクティブの前に幅のある空白も U+2028 も U+2029 もなく、それより後の、
 ディレクティブとコメントの外に幅のある空白がある、ディレクティブだけの行は、
@@ -2306,8 +2318,13 @@ U+205F、U+3000、U+FEFF のどれかです。
 - ディレクティブの前に U+2028 か U+2029 があり、
   最後のディレクティブにコメントが続かず、
   最初のディレクティブの後に空白かタブと別のディレクティブが続くときは、
-  その文字は残し、各ディレクティブの前の空白とタブの連なりを空白 1 つにし、
+  その文字を隣の空白とタブと合わせて空白 1 つにし、
+  ほかのディレクティブの前の空白とタブの連なりも空白 1 つにし、
   最後のディレクティブの後の空白とタブは除きます。
+
+  [test: a U+2028 before two directives that spaces separate, the text ends, in an accTitle line of an architecture diagram]
+  [test: a U+2028 before two directives that spaces separate, the text ends, in an accDescr line of an architecture diagram]
+
 - テキストがディレクティブの前にあり、
   幅のある空白がディレクティブの間にあるときは、
   最後のディレクティブの後に何が続いても、行を書かれたままにします。

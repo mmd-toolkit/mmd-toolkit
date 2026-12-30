@@ -45,12 +45,15 @@ import {
   findTriviaBetween,
   hasTriviaBesidesTrailingDirectives,
   findClosedDirectiveRangeStartingAt,
+  isSpaceOrTab,
   isLineSeparator,
   isWhitespace,
   textRead,
 } from "./source.ts"
 import {
   accessibilityRules,
+  blanksAfterEndingSeparatorEdits,
+  runBeforeEndingSeparatorEdits,
   indentsTitleLines,
   keptTextEdits,
   spaceDirectivesEndingText,
@@ -711,6 +714,12 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
             ...(showsBlanks
               ? []
               : trimmedTextDirectiveEdits(line, [separator, value.range[1]])),
+            ...(!showsBlanks && isAtLineEnd(source, end)
+              ? [
+                  ...runBeforeEndingSeparatorEdits(line, separator + 1, end),
+                  ...blanksAfterEndingSeparatorEdits(line, separator + 1, end),
+                ]
+              : []),
           ],
           showsBlanks,
         ),
@@ -724,11 +733,6 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
   // it, leaves no separator to split at.
   if (findClosedDirectiveRangeStartingAt(source, separator) !== undefined)
     return keptAsWritten(start, end)
-  if (
-    source.text[separator] === "\u2028" ||
-    source.text[separator] === "\u2029"
-  )
-    return keptAsWritten(start, end)
   const atoms: Atom[] = [
     { start, end: separator },
     { start: separator + 1, end },
@@ -736,14 +740,28 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
   // The whitespace after the separator is in the Db, and mermaid.js draws the
   // same text without it (docs/compatibility.md, Texts after a keyword that
   // are drawn the same).
-  trimTextAfterKeyword(
-    source,
-    atoms,
-    [separator + 1, end],
-    "collapsed",
-    undefined,
-    true,
-  )
+  // A form feed at either end of an accDescription is no part of the
+  // description that the browser computes, so, on a line with no directive, it
+  // is left out with the spaces and tabs beside it (docs/c4.md, Title and
+  // accDescription).
+  const text: Range =
+    statement.type === "C4AccDescriptionStatement" &&
+    findTriviaBetween(source, start, end).length === 0 &&
+    isAtLineEnd(source, end)
+      ? insideFormFeeds(source, separator + 1, end)
+      : [separator + 1, end]
+  trimTextAfterKeyword(source, atoms, text, "collapsed", undefined, true, [
+    ...(text[0] > separator + 1
+      ? [{ range: [separator + 1, text[0]] as Range, replacement: "" }]
+      : []),
+    ...(text[1] < end
+      ? [{ range: [text[1], end] as Range, replacement: "" }]
+      : []),
+    // The trim leaves out the blanks after a U+2028 or U+2029 itself.
+    ...(isAtLineEnd(source, end)
+      ? runBeforeEndingSeparatorEdits(source, separator + 1, text[1])
+      : []),
+  ])
   if (isAtLineEnd(source, end))
     spaceDirectivesEndingText(source, atoms, statement, separator + 1, end)
   return {
@@ -772,4 +790,26 @@ function c4DirectionIn(text: string): boolean {
     from = text.indexOf("direction", from + 1)
   }
   return false
+}
+
+/**
+ * The text at `[from, to)` inside the form feeds at its ends and the spaces and
+ * tabs beside them, or the whole range where no form feed stands at an end or
+ * nothing but these characters stands there.
+ */
+function insideFormFeeds(source: Source, from: number, to: number): Range {
+  let start = from
+  while (start < to && isSpaceTabOrFormFeed(source.text[start])) start++
+  let end = to
+  while (end > start && isSpaceTabOrFormFeed(source.text[end - 1])) end--
+  if (start === end) return [from, to]
+  return [
+    source.text.slice(from, start).includes("\f") ? start : from,
+    source.text.slice(end, to).includes("\f") ? end : to,
+  ]
+}
+
+/** Whether the character is a space, a tab, or a form feed. */
+function isSpaceTabOrFormFeed(character: string): boolean {
+  return character === "\f" || isSpaceOrTab(character)
 }

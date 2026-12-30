@@ -1860,8 +1860,9 @@ export function leadingBlankEdits(
  * `isInlineWhitespace`, or `isWhitespace` where a U+2028 or U+2029 is a blank
  * too, so that the run before the last directive is one space whatever it
  * holds, and the line is printed the same whether or not blanks follow it. The
- * runs before the directives that come earlier hold spaces and tabs only
- * (docs/compatibility.md, Texts after a keyword that are drawn the same).
+ * runs before the directives that come earlier hold spaces and tabs only, but
+ * for one with a U+2028 or a U+2029 that `isBlank` takes (docs/compatibility.md,
+ * Texts after a keyword that are drawn the same).
  */
 export function collectTextEndEdits(
   source: Source,
@@ -1910,10 +1911,17 @@ export function collectTextEndEdits(
   let afterLastDirective = true
   let inLastPlace = endsLine
   for (;;) {
-    const isRunBlank =
-      afterLastDirective || inLastPlace ? isBlank : isSpaceOrTab
-    let blanks = position
-    while (blanks > offset && isRunBlank(source.text[blanks - 1])) blanks--
+    let blanks = findRunStart(
+      source,
+      offset,
+      position,
+      afterLastDirective || inLastPlace ? isBlank : isSpaceOrTab,
+    )
+    // A run that holds a U+2028 or a U+2029 is one space before every one of
+    // the directives, as before the only one.
+    const separated = findRunStart(source, offset, position, isBlank)
+    if (source.text.slice(separated, blanks).split("").some(isLineSeparator))
+      blanks = separated
     headEnd = blanks
     if (blanks < position) {
       // The blanks before a directive that ends the text are the run that the
@@ -2167,6 +2175,68 @@ export function findCallStretches(
   return first?.start === opening.range[0]
     ? [{ start: nameEnd, end: first.end }, ...rest]
     : [{ start: nameEnd, end: opening.range[1] }, ...argumentStretches]
+}
+
+/**
+ * The edits that print as one space the run of spaces and tabs before a U+2028
+ * or a U+2029 that ends a text, as a run inside a text is printed
+ * (docs/c4.md, Title and accDescription). The text starts at `from`, and `end`
+ * is where it ends.
+ */
+export function runBeforeEndingSeparatorEdits(
+  source: Source,
+  from: number,
+  end: number,
+): TextEdit[] {
+  const after = findEndingSeparatorEnd(source, from, end)
+  if (after === undefined) return []
+  const before = findRunStart(source, from, after - 1, isSpaceOrTab)
+  return before > from && before < after - 1
+    ? [{ range: [before, after - 1], replacement: " " }]
+    : []
+}
+
+/**
+ * The edits that leave out the spaces and tabs after a U+2028 or a U+2029 that
+ * ends a text (docs/c4.md, Title and accDescription). The text starts at
+ * `from`, and `end` is where it ends.
+ */
+export function blanksAfterEndingSeparatorEdits(
+  source: Source,
+  from: number,
+  end: number,
+): TextEdit[] {
+  const after = findEndingSeparatorEnd(source, from, end)
+  return after === undefined || after === end
+    ? []
+    : [{ range: [after, end], replacement: "" }]
+}
+
+/**
+ * The offset after the U+2028 or U+2029 that only spaces and tabs follow up to
+ * `end`, in the text that starts at `from`.
+ */
+function findEndingSeparatorEnd(
+  source: Source,
+  from: number,
+  end: number,
+): number | undefined {
+  const after = findRunStart(source, from, end, isSpaceOrTab)
+  return after > from && isLineSeparator(source.text[after - 1])
+    ? after
+    : undefined
+}
+
+/** Where the run of characters that `isBlank` takes and that ends at `end` starts. */
+function findRunStart(
+  source: Source,
+  from: number,
+  end: number,
+  isBlank: (character: string) => boolean,
+): number {
+  let start = end
+  while (start > from && isBlank(source.text[start - 1])) start--
+  return start
 }
 
 /**

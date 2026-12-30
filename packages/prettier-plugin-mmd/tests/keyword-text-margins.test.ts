@@ -43,6 +43,12 @@ const restored: readonly DbPair[] = [
     after: { title: "T", accDescr: "D" },
   },
   {
+    name: "the form feeds at both ends of the description of a C4 diagram",
+    diagramType: "c4",
+    before: { accDescr: "\f D \f " },
+    after: { accDescr: "D" },
+  },
+  {
     name: "the whitespace at the end of an event of a timeline",
     diagramType: "timeline",
     before: { tasks: [{ task: "2020 ", events: ["e   ", "f  "] }] },

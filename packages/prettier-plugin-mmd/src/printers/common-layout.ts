@@ -91,8 +91,11 @@ import {
   isSpaceOrTab,
   isStructural,
   isWhitespace,
+  skipBlanks,
   skipRemoved,
   isLineSeparator,
+  findClosedDirectiveRangeStartingAt,
+  textRead,
 } from "./source.ts"
 
 type CommonStatement = (
@@ -288,6 +291,67 @@ function spaceBeforeEndDirectives(
 }
 
 /**
+ * Whether a comment stands at `offset`, or after spaces, tabs, line separators,
+ * and the closed directives that mermaid.js removes, which are those with no
+ * line separator in them.
+ */
+function isBeforeComment(source: Source, offset: number): boolean {
+  let position = offset
+  while (position < source.text.length) {
+    const directive = findClosedDirectiveRangeStartingAt(source, position)
+    if (
+      directive !== undefined &&
+      !source.text
+        .slice(...directive)
+        .split("")
+        .some(isLineSeparator)
+    )
+      position = directive[1]
+    else if (
+      isSpaceOrTab(source.text[position]) ||
+      isLineSeparator(source.text[position])
+    )
+      position++
+    else break
+  }
+  return (
+    source.text.startsWith("%%", position) && source.text[position + 2] !== "{"
+  )
+}
+
+/**
+ * The edits that print as one space each run of whitespace in `[from, to)` that
+ * holds a U+2028 or a U+2029: every such run where only whitespace and
+ * directives stand there, and otherwise the run that starts at `from`, unless a
+ * closed directive follows it. Where a comment follows such a run, the line is
+ * one that a comment line joins, and none is returned (docs/compatibility.md, A
+ * comment line after U+2028 or U+2029).
+ */
+function separatorRunEdits(
+  source: Source,
+  from: number,
+  to: number,
+): TextEdit[] {
+  const holdsText = textRead(source, from, to).trim() !== ""
+  const edits: TextEdit[] = []
+  let position = from
+  while (position < to) {
+    let end = position
+    while (end < to && isWhitespace(source.text[end])) end++
+    if (source.text.slice(position, end).split("").some(isLineSeparator)) {
+      if (isBeforeComment(source, end)) return []
+      edits.push({ range: [position, end], replacement: " " })
+    }
+    const directive = findClosedDirectiveRangeStartingAt(source, end)
+    // Where text follows a closed directive, the run before it stays; what
+    // follows a directive that a U+2028 cuts is text itself.
+    if (holdsText) return directive === undefined ? edits : []
+    position = directive === undefined ? end + 1 : directive[1]
+  }
+  return edits
+}
+
+/**
  * The value of the title whose keyword ends at `keywordEnd`, as the printed
  * line holds it. The tree holds a directive that two or more spaces or tabs
  * lead to in the value, and one that a single one leads to before it. Where
@@ -398,7 +462,14 @@ export function layoutCommonLine(
     (statement.textAfter?.length ?? 0) === 0 &&
     endsWithDirectives(
       source,
-      [value!.range[0], tail?.semicolon ?? value!.range[1]],
+      [
+        // Whitespace before the text of a title is none of it, a U+2028 or
+        // U+2029 too.
+        isTitle
+          ? skipBlanks(source, ...value!.range, isWhitespace)
+          : value!.range[0],
+        tail?.semicolon ?? value!.range[1],
+      ],
       isSpaceOrTab,
       true,
       "ends",
@@ -478,6 +549,16 @@ export function layoutCommonLine(
       source,
       atoms,
       semicolonTailEdits(source, tail.semicolon, tail.end, isTailBlank),
+    )
+  // A U+2028 or a U+2029 before the text of a title, and among the whitespace
+  // around the directives of a title of directives only, is no part of a drawn
+  // text, so it is printed as one space with the whitespace beside it
+  // (docs/compatibility.md, Texts after a keyword that are drawn the same).
+  if (holdsTrivia && isTitle && value !== null)
+    replaceInAtoms(
+      source,
+      atoms,
+      separatorRunEdits(source, delimiter.range[1], valueEnd),
     )
   // A text that stays as written for a directive in it has one space on each
   // side of the directives that start it, as the texts of the other diagram

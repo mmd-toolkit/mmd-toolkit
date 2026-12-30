@@ -212,6 +212,16 @@ const printedAsSpaces: readonly Example[] = [
     "requirementDiagram\n  requirement r\u2028{\n  }\n",
     "requirementDiagram\n  requirement r {\n  }\n",
   ],
+  [
+    "sequence: U+2028 between the title word and its text",
+    "sequenceDiagram\n  title\u2028T\n  A ->> B: x\n",
+    "sequenceDiagram\n  title T\n  A ->> B: x\n",
+  ],
+  [
+    "c4: U+2028 between the title word and its text",
+    'C4Context\n  title\u2028T\n  Person(a, "A")\n',
+    'C4Context\n  title T\n  Person(a, "A")\n',
+  ],
 ]
 
 const keptAsWritten: readonly Example[] = [
@@ -224,16 +234,6 @@ const keptAsWritten: readonly Example[] = [
     "flowchart: U+2028 before the word that follows a directive",
     "flowchart LR\n  A -->%%{x}%%\u2028B\n",
     "flowchart LR\n  A -->%%{x}%%\u2028B\n",
-  ],
-  [
-    "sequence: U+2028 between the title word and its text",
-    "sequenceDiagram\n  title\u2028T\n  A ->> B: x\n",
-    "sequenceDiagram\n  title\u2028T\n  A ->> B: x\n",
-  ],
-  [
-    "c4: U+2028 between the title word and its text",
-    'C4Context\n  title\u2028T\n  Person(a, "A")\n',
-    'C4Context\n  title\u2028T\n  Person(a, "A")\n',
   ],
   [
     "class: U+2028 before the brace of an accDescr block",
@@ -258,7 +258,7 @@ const keptAsWritten: readonly Example[] = [
   [
     "c4: U+2028 before a title that holds direction",
     "C4Context\n  title\u2028 direction LR\n",
-    "C4Context\n  title\u2028 direction LR\n",
+    "C4Context\n  title\u2028direction LR\n",
   ],
   [
     "state: U+2028 before a string that holds direction",

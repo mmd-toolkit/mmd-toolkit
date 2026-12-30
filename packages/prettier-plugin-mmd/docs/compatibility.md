@@ -7820,17 +7820,20 @@ A form feed stays at the start of a title, at the end of the title of a Gantt
 chart, and at either end of its axis format because removing it changes the
 drawing (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-A form feed stays at either end of the `accDescription` of a C4 diagram too.
-With one at the end of the date format of a Gantt chart, the drawing is the
-same, and it stays as written there too (see
+A form feed at either end of the `accDescription` of a C4 diagram, with the
+spaces and tabs beside it, is left out of a line with no directive, since the
+browser computes the same description without it; with a directive on the line,
+and in a description of form feeds, spaces, and tabs only, it stays. With one at
+the end of the date format of a Gantt chart, the drawing is the same, and it
+stays as written there too (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 The title of a pie chart, a radar chart, a packet diagram, an architecture
 diagram, a gitGraph, a cynefin diagram, a treemap, a Wardley map, a treeView, an
 info diagram, a railroad diagram, and a quadrant chart loses the whitespace of
 the specification at its end, and at its start in every one of them but a
 quadrant chart, which keeps a U+2028 or a U+2029 at its start where a directive
-and then text follow it, and drops any other whitespace character there
-(`\u2028%%{x}%% T` in the first table below; see
+that neither character cuts and then text follow it, and drops any other
+whitespace character there (`\u2028%%{x}%% T` in the first table below; see
 [Line separators](./quadrant.md#line-separators)); a title of directives only
 loses them there in a quadrant chart too (`\u2028%%{x}%%`, the separator
 touching the directive with nothing after it, where a statement follows the
@@ -9338,16 +9341,19 @@ stands there, a U+2028 or U+2029 included: `accTitle: T`, U+2028, and `%%{x}%%`
 is printed `accTitle: T %%{x}%%`. In the diagram types named here other than
 usecase, a U+2028 or a U+2029 in that run is printed as one space with it too,
 unless a directive of the line is cut by one, as `%%{init: {`, a U+2028, and
-`}}%%` is cut, which leaves `}}%%` in the text, or a space or a tab separates
-two directives: `title T`, U+2028, and `%%{x}%%` is printed `title T %%{x}%%`,
-and so is the same line with two spaces after the directive. Where a space or a
-tab separates two directives, the character stays, each run of spaces and tabs
-before a directive is printed as one space, and the spaces and tabs after the
-last one are left out. In the diagram types named here other than usecase, a
-directive that a U+2028 or a U+2029 cuts keeps the line as written, wherever it
-stands in the line, except for the spaces and tabs right before it, which are
-printed as one space in every line but the `accTitle:` line of a pie chart or a
-gitGraph, and for those at the end of the line, which are left out (see
+`}}%%` is cut, which leaves `}}%%` in the text: `title T`, U+2028, and `%%{x}%%`
+is printed `title T %%{x}%%`, and so is the same line with two spaces after the
+directive. Where a space or a tab separates two directives, each run of spaces
+and tabs before a directive is printed as one space, a run before an earlier
+directive that holds a U+2028 or a U+2029 is one space too, and the spaces and
+tabs after the last one are left out: `title T`, U+2028, `%%{x}%%`, a space, and
+`%%{y}%%` is printed `title T %%{x}%% %%{y}%%`. In the diagram types named here
+other than usecase, a directive that a U+2028 or a U+2029 cuts keeps the line as
+written, wherever it stands in the line, except for the spaces and tabs right
+before it, which are printed as one space in every line but the `accTitle:` line
+of a pie chart or a gitGraph, for those at the end of the line, which are left
+out, and for a U+2028 or a U+2029 before such a directive at the start of a
+title, which is printed as one space with the whitespace beside it (see
 [Directives that hold a line break or a semicolon](#directives-that-hold-a-line-break-or-a-semicolon)).
 A directive that holds a line break, a `;`, or a U+2028 or U+2029 that a `}%%`
 closes is not cut, and counts as any other directive (see
@@ -9827,10 +9833,10 @@ title or an axis format that differs from the written one only by the spaces and
 tabs at its ends takes the written text, as does a date format whose text
 without them is neither blank nor `D`, and a today marker whose text without
 them is neither blank nor `off`, and so does the title and the description of a
-C4 diagram; an event of a timeline, a description of a state, and the name of a
-task of a Gantt chart, only by the spaces and tabs at their end.
-`textRunDbForFormattingComparison` in `tests/text-run-margins.ts` also restores
-the runs that the texts lose (see
+C4 diagram, the description also by the form feeds at its ends; an event of a
+timeline, a description of a state, and the name of a task of a Gantt chart,
+only by the spaces and tabs at their end. `textRunDbForFormattingComparison` in
+`tests/text-run-margins.ts` also restores the runs that the texts lose (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 and, in a period and an event of a timeline that keeps a character, the spaces
 and tabs at its ends. Any other difference, among them one in the name of a
@@ -10112,6 +10118,17 @@ at the start of a title stays in a Gantt chart, a user journey, a timeline, a
 sequence diagram, a Venn diagram, and a C4 diagram: they draw it with the title,
 and with a space in its place every version that counts draws another title (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+In the other diagram types, a U+2028 or a U+2029 before such a directive at the
+start of a title, with the whitespace beside it, is printed as one space:
+`title`, a space, U+2028, a space, `%%{init: {`, U+2028, and `}}%%%% c` is
+printed `title %%{init: {`, U+2028, and `}}%%%% c`. Every version that counts
+draws the two the same, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between a keyword and what follows it.
+
+[test: a separator before a directive that it cuts in a title of each diagram
+type]
 
 [test: pie title: a directive that a U+2028 cuts, with three spaces after it]
 [test: radar title: a directive that a U+2029 cuts, with two tabs after it]

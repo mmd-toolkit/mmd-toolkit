@@ -619,8 +619,6 @@ interface WhitespaceBeforeTheLastDirectiveRow {
   readonly separatorStartsALine?: true
   /** What a U+2028 and a U+2029 print where the line is the last statement. */
   readonly separatorAtTheEnd?: string
-  /** A tab right before the first directive, after a U+2028 or U+2029, is printed as a space. */
-  readonly separatorTabBecomesASpace?: true
 }
 
 const whitespaceBeforeTheLastDirectiveRows: readonly WhitespaceBeforeTheLastDirectiveRow[] =
@@ -682,9 +680,8 @@ const whitespaceBeforeTheLastDirectiveRows: readonly WhitespaceBeforeTheLastDire
       written: "T{w}%%{x}%% %%{y}%%",
       tab: "T %%{x}%% %%{y}%%",
       like: "as written",
-      separator: "as written",
+      separator: "T %%{x}%% %%{y}%%",
       nel: "T{w} %%{x}%% %%{y}%%",
-      separatorTabBecomesASpace: true,
     },
     {
       name: "treeview: the whitespace before the last directive, with a semicolon after it",
@@ -837,12 +834,6 @@ async function expectRunsOfOneColumn(statementAfter: boolean): Promise<void> {
         if (printed === null || printed === undefined) continue
         for (const run of columnRuns) {
           const written = row.written.replace("{w}", run)
-          const line =
-            index === 2 &&
-            row.separatorTabBecomesASpace === true &&
-            run.endsWith("\t")
-              ? written.replace(run, `${run.slice(0, -1)} `)
-              : written
           const next = !statementAfter
             ? ""
             : index === 2 && row.separatorStartsALine === true
@@ -850,7 +841,7 @@ async function expectRunsOfOneColumn(statementAfter: boolean): Promise<void> {
               : "  R\n"
           await expectDirectiveRowKept(
             `treeView-beta\n${keyword} ${written}\n${statementAfter ? "R\n" : ""}`,
-            `treeView-beta\n  ${keyword} ${printedBeforeTheLastDirective(line, printed, run)}\n${next}`,
+            `treeView-beta\n  ${keyword} ${printedBeforeTheLastDirective(written, printed, run)}\n${next}`,
           )
         }
       }

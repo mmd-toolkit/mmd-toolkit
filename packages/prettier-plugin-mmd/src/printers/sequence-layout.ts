@@ -342,8 +342,6 @@ function layoutTitle(
   )
   const keepsBlanks = isReachedByWhiteSpace(source, separator + 1, valueEnd)
   const end = keepsBlanks ? valueEnd : (dropped ?? valueEnd)
-  const keepsSeparator =
-    source.text[separator] === "\u2028" || source.text[separator] === "\u2029"
   // A directive that touches the keyword or the colon takes one space before it.
   // Where a space or a tab follows it, the text is then printed from the
   // directive on, so that the second formatting, which reads the added space as
@@ -355,16 +353,11 @@ function layoutTitle(
   ).range[1]
   // A title of blanks and directives only draws no text, and stays.
   const touches =
-    !keepsSeparator &&
     findClosedDirectiveRangeStartingAt(source, keywordEnd) !== undefined &&
     findTextStart(source, [separator, end], isWhitespace).start < end
   const movesDirectives =
     touches && !keepsBlanks && isSpaceOrTab(source.text.charAt(separator))
-  const textStart = movesDirectives
-    ? keywordEnd
-    : keepsSeparator
-      ? separator
-      : separator + 1
+  const textStart = movesDirectives ? keywordEnd : separator + 1
   const text: Atom = { start: textStart, end }
   const atoms: Atom[] = [
     {
@@ -395,23 +388,19 @@ function layoutTitle(
   // mermaid.js keeps the whitespace after the separator in the title, and
   // draws the same text without it (docs/compatibility.md, Texts after a
   // keyword that are drawn the same).
-  if (!keepsSeparator) {
-    trimTextAfterKeyword(
-      source,
-      atoms,
-      [text.start, end],
-      "collapsedBeforeEndingDirectives",
-      undefined,
-      true,
-    )
-    if (isAtLineEnd(source, end))
-      spaceDirectivesEndingText(source, atoms, statement, text.start, end)
-  }
+  trimTextAfterKeyword(
+    source,
+    atoms,
+    [text.start, end],
+    "collapsedBeforeEndingDirectives",
+    undefined,
+    true,
+  )
+  if (isAtLineEnd(source, end))
+    spaceDirectivesEndingText(source, atoms, statement, text.start, end)
   return {
     atoms,
-    rules: keepsSeparator
-      ? new Map()
-      : new Map([[textStart, touches && keepsBlanks ? "none" : "space"]]),
+    rules: new Map([[textStart, touches && keepsBlanks ? "none" : "space"]]),
     outdented: new Set(),
     lineBreaks: "joined",
   }
