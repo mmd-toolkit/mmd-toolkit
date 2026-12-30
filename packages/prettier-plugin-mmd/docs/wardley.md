@@ -724,9 +724,16 @@ the end of a line. A label of spaces and tabs only, directives left out, stays
 as written: `;` followed by space is accepted with a whitespace-only label,
 whereas bare ; rejects in every version of mermaid.js that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Further semicolons use shared prefix protection; native-looking forms and
-percent text remain label text. A run of spaces and tabs inside the label is
-printed as one space (see
+Where directives end the label, with only spaces and tabs after them, one space
+stands before the first of them, also where it touches the text, as before a
+directive that ends any line: `Alpha->Beta;label%%{init: {}}%%  ` is printed
+`Alpha -> Beta; label %%{init: {}}%%`. No space is added where it would stand
+between a `:` and a `#` that the line rule reads, as in `Alpha->"style:";#x;`,
+since the rule would then no longer remove the last `;` of the line (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Further
+semicolons use shared prefix protection; native-looking forms and percent text
+remain label text. A run of spaces and tabs inside the label is printed as one
+space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)):
 `Alpha->Beta;a   b` is printed `Alpha -> Beta; a b`. The label of a flow follows
 [Flows](#flows), and the names of the components stay.
@@ -735,6 +742,9 @@ printed as one space (see
 wardley/flows/flow-ports-and-label] [fixture:
 wardley/semicolon-labels/label-exterior] [fixture:
 wardley/semicolon-labels/label-runs-collapsed]
+
+[fixture: wardley/semicolon-labels/label-directive-before-end-spaces] [fixture:
+wardley/semicolon-labels/label-line-rule-colon-touching-kept]
 
 [fixture: wardley/semicolon-labels/label-whitespace]
 

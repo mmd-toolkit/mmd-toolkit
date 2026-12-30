@@ -27,6 +27,7 @@ import {
   findStructuralToken,
   findTokenStartingAt,
   findTokensBetween,
+  findClosedDirectiveRangeEndingAt,
   isSpaceOrTab,
   isStructural,
   skipRemoved,
@@ -137,7 +138,8 @@ export function layoutWardleyStatement(
 
 /**
  * A link label stands one space after its `;` and loses the spaces and tabs at
- * its ends, as a text after a `:` does. One whose value, which is without the
+ * its ends, as a text after a `:` does. Directives that end it stand after it
+ * as after any other line. One whose value, which is without the
  * directives, is spaces and tabs alone stays as written, since a bare `;` is
  * rejected (docs/wardley.md, Semicolon labels).
  */
@@ -156,7 +158,12 @@ function spaceLinkLabel(
   let start = from
   while (isSpaceOrTab(source.text[start])) start++
   let end = to
-  while (isSpaceOrTab(source.text[end - 1])) end--
+  for (;;) {
+    while (isSpaceOrTab(source.text[end - 1])) end--
+    const directive = findClosedDirectiveRangeEndingAt(source, end)
+    if (directive === undefined) break
+    end = directive[0]
+  }
   return {
     ...layout,
     rules: new Map(layout.rules).set(start, "space"),

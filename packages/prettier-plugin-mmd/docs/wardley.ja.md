@@ -782,6 +782,15 @@ Prettier は `for (a; b; c)` のように、`;` の前に空白を印字せず�
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+ディレクティブがラベルを終え、その後が空白とタブだけのときは、
+行を終えるほかのディレクティブと同じに、
+最初のディレクティブの前に空白 1 つを置きます（本文に接していても同じです）。
+`Alpha->Beta;label%%{init: {}}%%  ` は `Alpha -> Beta; label %%{init: {}}%%`
+になります。
+行の規則が読む `:` と `#` の間に入る空白は足しません。
+たとえば `Alpha->"style:";#x;` では、
+空白を足すと規則が行の最後の `;` を取り除かなくなります。
+詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
 後続のセミコロンには共有の前置部分保護を使います。
 図種固有の構文に見える形と `%` テキストもラベルのままです。
 ラベルの中の空白とタブの連なりは、空白 1 つにして印字します。
@@ -793,6 +802,9 @@ flow のラベルは[flow](#flow)に従い、component の名前はそのまま�
 [fixture: wardley/flows/flow-ports-and-label]
 [fixture: wardley/semicolon-labels/label-exterior]
 [fixture: wardley/semicolon-labels/label-runs-collapsed]
+
+[fixture: wardley/semicolon-labels/label-directive-before-end-spaces]
+[fixture: wardley/semicolon-labels/label-line-rule-colon-touching-kept]
 
 [fixture: wardley/semicolon-labels/label-whitespace]
 

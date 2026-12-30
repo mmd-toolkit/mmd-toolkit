@@ -269,4 +269,10 @@ describe("the link text of a Wardley map at the end of a line that ends with CR"
       ),
     ).toBe("wardley-beta\n  A -> B; label\n")
   })
+
+  it("removes them after a directive that ends the label, before CR LF", async () => {
+    expect(
+      await formatMermaid("wardley-beta\r\nA -> B;label  %%{init: {}}%%  \r\n"),
+    ).toBe("wardley-beta\n  A -> B; label %%{init: {}}%%\n")
+  })
 })
