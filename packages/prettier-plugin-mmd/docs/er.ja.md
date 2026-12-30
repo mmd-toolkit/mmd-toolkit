@@ -3031,7 +3031,8 @@ Prettier もブロックの文をそう印字します。
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]
 [fixture: accessibility-statements/direction-text-whitespace-in-the-line-formatted]
 
-行頭の `}` や `end` より前にある閉じたディレクティブは、
+行頭の `}` や `end` より前にある閉じたディレクティブと、
+閉じたディレクティブの前にある閉じていないディレクティブは、
 その閉じる行より前の行に印字します。
 そのため、閉じる語の後に続く文の行にはそのディレクティブがないものとして扱い、
 閉じる語から文の本文が終わる行の末尾までにほかの `;` も `%%` もなければ、
@@ -3039,6 +3040,8 @@ Prettier もブロックの文をそう印字します。
 
 [fixture: accessibility-statements/direction-text-after-directive-before-end]
 [fixture: accessibility-statements/direction-text-after-directive-before-brace]
+[fixture: accessibility-statements/direction-text-after-unclosed-and-closed-directives-before-end]
+[fixture: accessibility-statements/direction-text-after-block-text-of-a-semicolon-kept]
 [fixture: accessibility-statements/direction-text-after-directive-before-two-ends]
 [fixture: accessibility-statements/direction-text-after-directive-with-semicolon-before-end]
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive-before-end]
