@@ -2200,8 +2200,8 @@ Prettier もブロックの文をそう印字します。
 行頭の `}` より前にある閉じたディレクティブは、
 その閉じる行より前の行に印字します。
 そのため、閉じる語の後に続く文の行にはそのディレクティブがないものとして扱い、
-閉じる語から文の本文が終わる行の末尾までに
-ほかの `;` も `%%` もなければ、その文は 1 列目の行に置きます。
+閉じる語から文の本文が終わる行の末尾までにほかの `;` も `%%` もなければ、
+その文は 1 列目の行に置きます。
 
 [fixture: accessibility-statements/direction-text-after-directive-before-brace]
 [fixture: accessibility-statements/direction-text-with-comment-after-directive-before-brace]
