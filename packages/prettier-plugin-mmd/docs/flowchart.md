@@ -6783,14 +6783,18 @@ direction/statement-td-with-other-header] [fixture:
 direction/statement-values-kept]
 
 A header without a direction (`flowchart`, `graph`, or `flowchart-elk` alone) is
-printed as written. In the cases that the table of
+printed with `TD`, as the examples of the documentation write a direction in
+every header, and `TD` 58 times against 4 for `TB`
+([rule 3](./printed-form.md#3-a-spelling)): `flowchart` becomes `flowchart TD`.
+In the cases that the table of
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 names, versions that count draw different figures with and without `TD`, so the
 header stays as written.
 
-[fixture: direction/header-no-direction-kept] [fixture:
-direction/header-graph-no-direction-kept] [fixture:
-direction/header-elk-no-direction-kept] [fixture:
+[fixture: direction/header-no-direction] [fixture:
+direction/header-no-direction-directive] [fixture:
+direction/header-graph-no-direction] [fixture:
+direction/header-elk-no-direction] [fixture:
 direction/header-no-direction-unlinked-subgraph-kept] [fixture:
 direction/header-graph-no-direction-unlinked-subgraph-kept] [fixture:
 direction/header-no-direction-link-from-inside-to-subgraph-id-kept] [fixture:
@@ -6905,20 +6909,26 @@ printed so, at the indentation of its level.
 [fixture: direction/statement-holds-text-kept]
 
 The direction of the header stands after one space, also where a symbol touched
-the keyword: `graph>` is printed `graph >`, and `flowchart^` is printed
-`flowchart ^`. A letter direction such as `TD` keeps the space because
-mermaid.js rejects the form without it. The header is a keyword before the
+the keyword: `graph>` is printed `graph LR`. The header is a keyword before the
 direction it takes; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 puts one space for spaces and tabs between them. A directive between them is
-placed as under [Directives](#directives). A U+2028 or U+2029 before a letter
+placed as under [Directives](#directives). A U+2028 or U+2029 before the
 direction is printed as one space (see
-[Line separators](./sequence.md#line-separators)), and one before a symbol stays
-where it is.
+[Line separators](./sequence.md#line-separators)).
 
 [fixture: direction/header-symbol-touching-spaced] [fixture:
-direction/header-symbol-beside-directive-kept] [test: U+2029 between the graph
+direction/header-symbol-beside-directive] [test: U+2029 between the graph
 keyword and its direction] [test: flowchart: U+2028 between the header and its
 direction]
+
+A direction symbol is printed as the word it stands for, which mermaid.js reads
+the same: `<` as `RL`, `>` as `LR`, `^` as `BT`, and `v` as `TB`, which in a
+flowchart is printed `TD` as above. The examples of the documentation write the
+words only ([rule 3](./printed-form.md#3-a-spelling)).
+
+[fixture: direction/header-symbol-caret] [fixture: direction/header-symbol-v]
+[fixture: direction/header-symbol-v-unlinked-subgraph] [fixture:
+direction/swimlane-header-symbol]
 
 ### Subgraph header
 

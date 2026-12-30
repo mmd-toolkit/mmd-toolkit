@@ -68,8 +68,12 @@ mermaid.js が `TD` を `TB` と同じように扱うようになった版より
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 agentflowが受理する見出しは小文字の`agentflow-beta`だけです。
-方向の省略は書かれたまま印字します。
-記号の方向は書かれたまま、次の行の LR は頂点のままです。
+方向の省略は `TB` を付けて印字します。
+文書の例は `TB` を 10 回書き、省いた例はありません。
+記号の方向は、それが表す語で印字します（`<` は `RL`、`>` は `LR`、`^` は `BT`、
+`v` は `TB`）。
+文書の例は語だけを書くためです。
+次の行の LR は頂点のままです。
 見出しに続くディレクティブの後にある方向も、ほかの方向と同じに印字します。
 `TD` は `TB` になり、
 `agentflow-beta%%{init: {}}%% TD` は `agentflow-beta %%{init: {}}%% TB`
@@ -83,12 +87,14 @@ agentflowが受理する見出しは小文字の`agentflow-beta`だけです。
 [fixture: header/header-column] [fixture: header/header-direction-spelling]
 [fixture: header/header-inline-separated]
 [fixture: header/header-next-line-direction] [fixture: header/header-symbol]
+[fixture: header/header-symbol-v]
 [fixture: header/header-direction-spelling-after-directive]
+[fixture: header/header-directive-touching-absent-direction]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 見出しのキーワードと記号の方向の間の空白とタブを、空白 1 つにします。
 Prettier が `return  x` を `return x;` と印字するためです。
-`agentflow-beta<` は `agentflow-beta <` と印字します。
+`agentflow-beta<` は `agentflow-beta RL` と印字します。
 
 [fixture: header/header-symbol-touching-spaced]
 [test: agentflow: U+2028 between the header keyword and its direction]
@@ -101,7 +107,7 @@ Prettier が `return  x` を `return x;` と印字するためです。
 ([header/header-only-output.mmd](../tests/fixtures/agentflow/header/header-only-output.mmd)):
 
 ```mmd
-agentflow-beta
+agentflow-beta TB
 ```
 
 ### Indentation
@@ -4077,6 +4083,14 @@ frontmatterとディレクティブを除き、CRLFを1単位、
 詳しくは [Trailing whitespace](#trailing-whitespace) を参照してください。
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe]
+
+書かれたまま残す文では、綴りも置き換えません。
+長い綴りにすると、文が限度を越えるためです。
+`agentflow-beta<` の記号も、`B -->|yy| C` の `|` もそのままです。
+向きのない見出しは、向きを書くと文が 50000 に届く場合、向きなしで残します。
+
+[fixture: default-size-branches/size-at-limit-header-and-label-kept]
+[fixture: default-size-branches/size-below-planned-header-direction-kept]
 
 未満でも、印字計画の長さが50000未満に収まるときだけ通常配置を適用し、
 それ以外は全文と末尾を保ちます。

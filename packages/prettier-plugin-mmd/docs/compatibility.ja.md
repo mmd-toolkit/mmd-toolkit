@@ -15900,6 +15900,17 @@ flowchart のヘッダーの `TB` は、例が `TD` を 58 回、もう一方を
 [fixture: flowchart/direction/header-tb-unlinked-subgraph-kept]
 [fixture: flowchart/link-label-form/flowchart-header-both-forms-kept]
 
+方向のない見出しは、flowchart では `TB` と同じ条件で `TD` を、
+agentflow では `TB` を付けて印字します。
+記号の向きは、
+その語で印字します（[方向](./flowchart.ja.md#方向) と
+[見出し](./agentflow.ja.md#header) を参照）。
+
+[fixture: flowchart/direction/header-no-direction]
+[fixture: agentflow/header/header-only]
+[fixture: flowchart/direction/header-symbol-v]
+[fixture: agentflow/header/header-symbol-v]
+
 ### ER 図の関係
 
 関係のカーディナリティと線は、語の大文字小文字にかかわらず、
@@ -24657,6 +24668,60 @@ Prettier はプラグインがテキストを読む前にそれらを変換し�
 [test: a sequence diagram with other line endings]
 [test: a class diagram with other line endings]
 [test: a state diagram with other line endings]
+
+## 既定の大きさの上限
+
+図が `maxTextSize` (既定で UTF-16 のコード単位 50000) より長いと、
+mermaid.js は図の代わりに `Maximum text size in diagram exceeded`
+というメッセージを描きます。
+上限はサイトの設定で上げられ、図の文章からは上げられません。
+そのため、与えられたままでは 50000 単位以内の文章が、整形すると超える場合は、
+frontmatter を含めて、全体を書いたまま残します。
+
+[fixture: flowchart/indentation/default-size-at-limit-after-formatting]
+[fixture: flowchart/indentation/default-size-over-after-formatting]
+[fixture: flowchart/indentation/default-size-frontmatter-kept-with-the-diagram]
+[fixture:
+flowchart/indentation/default-size-at-limit-as-written] [fixture:
+pie/indentation/default-size-after-kept-prefix] [fixture:
+railroad/calls/default-size-written-calls-kept]
+
+長さには、frontmatter とその後の空行、directive、コメント行、
+先頭の空白を数えません。
+閉じていない directive は、引数の後の空白も含みます。
+`%%` だけの行はコメント行ではないので、数えます。
+整形した文章の最後の改行も数えます。
+Markdown のコードブロックでも、中身は改行で終わるので、同じです。
+
+[fixture: flowchart/indentation/default-size-frontmatter-not-counted] [fixture:
+flowchart/indentation/default-size-directives-not-counted] [fixture:
+flowchart/indentation/default-size-moved-directive-not-counted] [fixture:
+flowchart/indentation/default-size-comment-lines-not-counted] [fixture:
+flowchart/indentation/default-size-leading-blank-lines-not-counted] [fixture:
+flowchart/indentation/default-size-unclosed-directive-not-counted] [fixture:
+flowchart/indentation/default-size-bare-comment-mark-counted]
+[test: counts the last line break of a code block against the default size limit]
+
+与えられた時点で 50000 単位より長い文章は、
+agentflow と eventmodeling を除いて整形します。
+mermaid.js がその図を描くのは、上限を上げたサイトだけです。
+
+[fixture: flowchart/indentation/default-size-over-as-written]
+
+mermaid.js は、agentflow と eventmodeling のコメント行を残すか取り除くかも、
+長さで決めます。
+その長さはコメント行を数えます。
+この 2 つの図は、書いた図か整形した図でその長さが 50000 単位に届くと、
+図を書いたまま残します。
+agentflow の規則は、
+[agentflow の既定の大きさの分岐](./agentflow.ja.md#default-size-branches)、
+eventmodeling の規則は、
+[eventmodeling の既定の大きさの分岐](./eventmodeling.ja.md#default-size-branches)、
+にあります。
+
+[fixture: agentflow/default-size-branches/size-final-line-feed-crossing]
+[fixture:
+eventmodeling/default-size-branches/size-at-limit-indented-comment-looking-line]
 
 ## Markdown のコードブロック
 

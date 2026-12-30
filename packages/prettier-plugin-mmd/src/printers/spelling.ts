@@ -90,6 +90,18 @@ const directionSpellings: Readonly<
 }
 
 /**
+ * The words for which the direction symbols of the header of a flowchart, a
+ * swimlane diagram, and an agentflow diagram stand, which mermaid.js reads the
+ * same (docs/flowchart.md, Direction).
+ */
+const directionSymbols: Readonly<Record<string, string>> = {
+  "<": "RL",
+  ">": "LR",
+  "^": "BT",
+  v: "TB",
+}
+
+/**
  * The diagram types whose header is printed as this name, in lower case and
  * without the `-beta` that the header may have: every version that counts and
  * has the diagram reads and draws the names the same (docs/compatibility.md,
@@ -112,25 +124,59 @@ const betaHeaderNames: Readonly<Record<string, string>> = {
 }
 
 /**
- * The spelling of the direction of a header: the one that
- * `directionSpellings` gives, and `TD` for the `TB` of a flowchart without a
- * subgraph that some version that counts draws in another direction, which
- * every version that counts draws the same (docs/flowchart.md, Direction).
+ * The spelling of the direction of a header: the word for a symbol, the one
+ * that `directionSpellings` gives, and `TD` for the `TB` of a flowchart that
+ * every version that counts draws the same with `TD` (docs/flowchart.md,
+ * Direction).
  */
 function headerDirectionSpelling(
   source: Source,
   type: string,
   text: string,
 ): string | undefined {
-  if (type !== "flowchart-v2" && type !== "flowchart-elk") {
-    return directionSpellings[type]?.[text]
-  }
+  const word = directionSymbols[text] ?? text
+  const spelled = isFlowchartType(type)
+    ? word === "TB" && isHeaderTBDrawnAsTD(source)
+      ? "TD"
+      : word
+    : (directionSpellings[type]?.[word] ?? word)
+  return spelled === text ? undefined : spelled
+}
+
+/**
+ * The direction that is written into a header without one: the one that the
+ * examples in the documentation of mermaid.js write, where every version that
+ * counts draws the header the same with and without it (docs/flowchart.md,
+ * Direction; docs/agentflow.md, Header).
+ */
+function absentDirectionSpelling(source: Source): string | undefined {
   const { body } = source.root
-  return text === "TB" &&
-    body.type === "FlowchartDiagram" &&
-    !hasSubgraphWithoutOuterLink(source, body)
+  if (body.type === "AgentflowDiagram") {
+    return body.direction === null ? "TB" : undefined
+  }
+  if (body.type !== "FlowchartDiagram" || body.direction !== null) {
+    return undefined
+  }
+  return isFlowchartType(source.root.diagramType) && isHeaderTBDrawnAsTD(source)
     ? "TD"
     : undefined
+}
+
+/** A flowchart, which a swimlane diagram is not. */
+function isFlowchartType(type: string): boolean {
+  return type === "flowchart-v2" || type === "flowchart-elk"
+}
+
+/**
+ * Whether the figure of a flowchart is drawn the same with the header `TB` and
+ * with `TD` by every version that counts.
+ */
+function isHeaderTBDrawnAsTD(source: Source): boolean {
+  const { body } = source.root
+  return (
+    body.type === "FlowchartDiagram" &&
+    !hasSubgraphWithoutOuterLink(source, body)
+  )
 }
 
 /**
@@ -1101,6 +1147,7 @@ function findTokenRespellings(
       // the directives before it reads the header, so they do not separate the
       // two (docs/ishikawa.md, Header).
       const shortName = shortHeaderNames[type]
+      const absent = absentDirectionSpelling(source)
       respelled =
         shortName !== undefined &&
         toAsciiLowerCase(text).startsWith(shortName) &&
@@ -1111,7 +1158,9 @@ function findTokenRespellings(
           ? shortName
           : betaHeaderNames[type] === toAsciiLowerCase(text)
             ? betaHeaderNames[type]
-            : undefined
+            : absent === undefined
+              ? undefined
+              : `${text} ${absent}`
     } else if (token.type === "Keyword") {
       respelled =
         index === directionIndex

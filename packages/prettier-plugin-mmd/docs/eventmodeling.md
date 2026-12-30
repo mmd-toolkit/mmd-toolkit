@@ -1939,10 +1939,14 @@ default-size-branches/size-frontmatter-trivia-not-counted] [fixture:
 default-size-branches/size-directive-not-counted] [fixture:
 default-size-branches/size-utf16-surrogate]
 
-At or above 50000 retain the complete diagram text and its ending.
+At or above 50000 retain the complete diagram text and its ending. No spelling
+is replaced in a text that stays as written, since a longer spelling would take
+it across the limit: `tf 1` keeps its one digit where `tf 01` would carry the
+text to 50000.
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe] [fixture:
-default-size-branches/size-at-limit-indented-comment-looking-line]
+default-size-branches/size-at-limit-indented-comment-looking-line] [fixture:
+default-size-branches/size-below-planned-number-kept]
 
 Below it apply ordinary layout only when the planned printed measurement also
 stays strictly below 50000; otherwise retain the complete diagram and its

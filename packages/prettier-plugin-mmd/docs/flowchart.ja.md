@@ -7008,15 +7008,19 @@ direction/header-tb-subgraph-holding-an-acctitle-of-its-id-with-direction]
 [fixture: direction/statement-td-with-other-header]
 [fixture: direction/statement-values-kept]
 
-方向のない見出し（`flowchart`、`graph`、
-`flowchart-elk` だけ）は書かれたまま印字します。
+方向のない見出し（`flowchart`、`graph`、`flowchart-elk` だけ）は、
+`TD` を付けて印字します。
+文書の例はどの見出しにも向きを書き、`TD` は 58 回、
+`TB` は 4 回です（[規則 3](./printed-form.ja.md#3-綴り)）。
+`flowchart` は `flowchart TD` になります。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 の表が挙げる場合は、`TD` があるかないかで数える版が違う図を描くので、
 その見出しは書かれたまま残します。
 
-[fixture: direction/header-no-direction-kept]
-[fixture: direction/header-graph-no-direction-kept]
-[fixture: direction/header-elk-no-direction-kept]
+[fixture: direction/header-no-direction]
+[fixture: direction/header-no-direction-directive]
+[fixture: direction/header-graph-no-direction]
+[fixture: direction/header-elk-no-direction]
 [fixture: direction/header-no-direction-unlinked-subgraph-kept]
 [fixture: direction/header-graph-no-direction-unlinked-subgraph-kept]
 [fixture: direction/header-no-direction-link-from-inside-to-subgraph-id-kept]
@@ -7139,21 +7143,28 @@ direction/swimlane-statement-td-before-another-in-the-outer-subgraph]
 [fixture: direction/statement-holds-text-kept]
 
 ヘッダーの方向は、記号がキーワードに接していても空白 1 つの後に置きます。
-`graph>` は `graph >` に、`flowchart^` は `flowchart ^` と印字します。
-`TD` のような文字の方向では、空白がない形をmermaid.js は拒否するため、
-空白を残します。
+`graph>` は `graph LR` と印字します。
 ヘッダーは取る方向の前に置くキーワードなので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 その間の空白とタブを空白 1 つにします。
 その間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
-文字で書く方向の前にある U+2028 と U+2029 は、
+方向の前にある U+2028 と U+2029 は、
 空白 1 つに印字します（[行区切り](./sequence.ja.md#行区切り)）。
-記号の前にあるものは、書かれたまま残します。
 
 [fixture: direction/header-symbol-touching-spaced]
-[fixture: direction/header-symbol-beside-directive-kept]
+[fixture: direction/header-symbol-beside-directive]
 [test: U+2029 between the graph keyword and its direction]
 [test: flowchart: U+2028 between the header and its direction]
+
+記号の向きは、それが表す語で印字します。
+mermaid.js はどちらも同じに読みます。
+`<` は `RL`、`>` は `LR`、`^` は `BT`、`v` は `TB` で、
+flowchart の `v` は上のとおり `TD` になります。
+文書の例は語だけを書いています（[規則 3](./printed-form.ja.md#3-綴り)）。
+
+[fixture: direction/header-symbol-caret] [fixture: direction/header-symbol-v]
+[fixture: direction/header-symbol-v-unlinked-subgraph]
+[fixture: direction/swimlane-header-symbol]
 
 ### subgraph のヘッダー
 
