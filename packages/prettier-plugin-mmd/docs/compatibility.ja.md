@@ -7451,7 +7451,8 @@ swimlane 図と agentflow 図の `style` は、
 `classDef k a:hover {color:red};` は、`classDef k a:hover {color:red}` と、
 `classDef k fill:red,:is(span) {color:red};` は、
 `classDef k fill: red, :is(span) {color:red}` と印字します。
-そのようなスタイルの中のディレクティブは、文を書かれたまま残す理由になりません。
+`treemap` を除いて、そのようなスタイルの中のディレクティブは、
+文を書かれたまま残す理由になりません。
 `classDef k fill:red ,  a:hover {col%%{init: {}}%%or:red};` は
 `classDef k fill: red, a:hover {col%%{init: {}}%%or:red}` と印字します。
 
@@ -7826,7 +7827,8 @@ state 図の `style` で、スタイルに 2 つ目の `:` がない行では、
 [fixture: state/whitespace-between-tokens/style-colon-in-later-style-kept]
 
 次の場合は、文のスタイルを書かれたまま残します。
-スタイルが改行か、整形で取り除かない U+2028・U+2029 を含む場合、
+スタイルがディレクティブとコメントの外に、改行か、
+整形で取り除かない U+2028・U+2029 を含む場合、
 スタイルを始める `,` とその `:` の間に、
 周りが空白とタブだけのディレクティブがある場合、スタイルが全部空白の場合、
 行に自分の `;` がある場合です（[`;` を含む行](#-を含む行)を参照してください）。

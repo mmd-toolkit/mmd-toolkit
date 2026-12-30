@@ -16,6 +16,7 @@ import {
 import { takesSpaceAtLineEnd, takesSpaceBetweenDirectives } from "./gap.ts"
 import type { StyleReading } from "./style-text.ts"
 import {
+  endsStyle,
   findStyleColon,
   holdsSeparatorBesideComma,
   holdsSeparatorsAtEndsOnly,
@@ -182,6 +183,25 @@ export function styleStatementRules(
 }
 
 /**
+ * Where the atom of a style ends: its end, or, where the style ends with its
+ * `:` and directives start its value before the `,`, the end of the last of
+ * them, so that the whitespace between the `:` and them stays as written
+ * (docs/er.md, Styles and classes).
+ */
+export function findStyleAtomEnd(source: Source, style: Node): number {
+  let end = style.range[1]
+  if (source.text[end - 1] !== ":") return end
+  for (;;) {
+    const next = skipBlanks(source, end, source.text.length)
+    const trivia = findTriviaAt(source, next)
+    if (trivia?.type !== "Directive") {
+      return source.text[next] === "," ? end : style.range[1]
+    }
+    end = trivia.range[1]
+  }
+}
+
+/**
  * Keep property and value text, changing only the first colon's padding and
  * the runs of spaces and tabs between the words of a style, which are printed
  * as one space (docs/er.md and docs/requirement.md, Styles and classes). A
@@ -190,7 +210,11 @@ export function styleStatementRules(
 export function printStyleUnitSpacing(source: Source, style: Node): Doc {
   const [start, end] = style.range
   const gap = findColonGap(source, start, end)
-  if (gap === undefined) return printWordGaps(source, start, end)
+  if (gap === undefined) {
+    // The whitespace beside a `:` that stays as written stays, as
+    // `addWordGapEdits` leaves it.
+    return printWordGaps(source, start, end, findStyleColon(source, start, end))
+  }
   return [
     printWordGaps(source, start, gap.nameEnd),
     ":",
@@ -202,12 +226,18 @@ export function printStyleUnitSpacing(source: Source, style: Node): Doc {
 
 /**
  * The text at `[start, end)`, with each run of spaces and tabs that
- * `styleRunEdits` lists printed as one space.
+ * `styleRunEdits` lists printed as one space, except a run beside `colon`.
  */
-function printWordGaps(source: Source, start: number, end: number): Doc {
+function printWordGaps(
+  source: Source,
+  start: number,
+  end: number,
+  colon = -1,
+): Doc {
   const parts: Doc[] = []
   let position = start
   for (const { range, replacement } of styleRunEdits(source, start, end)) {
+    if (colon !== -1 && (range[1] === colon || range[0] === colon + 1)) continue
     parts.push(printAsWritten(source, position, range[0]), replacement)
     position = range[1]
   }
@@ -326,7 +356,8 @@ export function printsEveryColonSpaced(
 
 /**
  * ER and requirement discard simple same-line style-unit padding. Keep
- * comments, a directive between a `,` and its `:`, physical/Unicode line
+ * comments, a directive between a `,` and its `:` with only spaces and tabs
+ * around it, physical/Unicode line
  * boundaries and complete semicolon-sensitive lines (a line that holds a `;` of
  * its own, not one that separates statements and is dropped) on their original
  * path (diagrams/er.md and diagrams/requirement.md, Style context). `ownLines`
@@ -699,8 +730,9 @@ export function readStyleList(
  * would make the `,` part of the style. A space after a backslash before the
  * `:` stays as well, since CSS reads the escaped space as part of the name. A
  * statement with a style that is all whitespace, with a line break outside a
- * directive, a comment, or a directive between a `,` and its `:`, or on a line
- * with a kept `;` stays as written, as in ER (see `styleUnitsCanCompact`).
+ * directive, a comment, or a directive between a `,` and its `:` with only
+ * spaces and tabs around it, or on a line with a kept `;` stays as written, as
+ * in ER (see `styleUnitsCanCompact`).
  *
  * Returns the edits that are made in `atoms`.
  */
@@ -837,10 +869,14 @@ export function styleListEdits(
     }
     for (const { range } of directives.toReversed()) {
       if (keepsValue || range[1] !== wordsEnd) break
-      wordsEnd = trimStyle(source, [wordsStart, range[0]], {
+      const [, before] = trimStyle(source, [wordsStart, range[0]], {
         keepsEscapedSpace: escapesComma,
         isBlank,
-      })[1]
+      })
+      // A directive that starts the value stays with the words, so that the
+      // whitespace between the `:` and it stays as written.
+      if (source.text[before - 1] === ":") break
+      wordsEnd = before
       // A space after a backslash stays, as where no directive follows it.
       if (
         joinsStyles &&
@@ -2441,23 +2477,6 @@ export function findEndOfStylesBefore(
     if (directive === undefined) return position
     position = directive.range[0]
   }
-}
-
-/**
- * Whether the character at `offset` ends a style: a `,`, unless a backslash
- * before it escapes it where `escapesComma` is set. A `,` of a directive ends
- * none, since mermaid.js removes the directive before it reads the styles.
- */
-function endsStyle(
-  source: Source,
-  offset: number,
-  escapesComma: boolean,
-): boolean {
-  return (
-    source.text[offset] === "," &&
-    !holdsRemoved(source, offset, offset + 1) &&
-    !(escapesComma && source.text[previousRead(source, offset)] === "\\")
-  )
 }
 
 /**

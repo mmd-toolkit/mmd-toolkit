@@ -7361,8 +7361,8 @@ last style of the statement, with the `:` that ends its selector keeping its
 whitespace: `classDef k a:hover {color:red};` is printed
 `classDef k a:hover {color:red}`, and
 `classDef k fill:red,:is(span) {color:red};` is printed
-`classDef k fill: red, :is(span) {color:red}`. A directive inside such a style
-does not keep the statement as written:
+`classDef k fill: red, :is(span) {color:red}`. Except in `treemap`, a directive
+inside such a style does not keep the statement as written:
 `classDef k fill:red ,  a:hover {col%%{init: {}}%%or:red};` is printed
 `classDef k fill: red, a:hover {col%%{init: {}}%%or:red}`.
 
@@ -7710,12 +7710,13 @@ state/whitespace-between-tokens/style-two-colons-color-padding-dropped]
 [fixture: state/whitespace-between-tokens/style-colon-in-url-padding-dropped]
 [fixture: state/whitespace-between-tokens/style-colon-in-later-style-kept]
 
-The styles of a statement stay as written where a style holds a line break or a
-U+2028 or U+2029 that the formatter does not leave out, where a directive stands
-between the `,` that starts a style and its `:`, with only spaces and tabs
-around it, where a style is all whitespace, and where its line holds a `;` of
-its own (see [Lines that hold a `;`](#lines-that-hold-a-)). The formatter leaves
-such a character out beside the `:` of a style of a `style` statement of a state
+The styles of a statement stay as written where a style holds, outside its
+directives and comments, a line break or a U+2028 or U+2029 that the formatter
+does not leave out, where a directive stands between the `,` that starts a style
+and its `:`, with only spaces and tabs around it, where a style is all
+whitespace, and where its line holds a `;` of its own (see
+[Lines that hold a `;`](#lines-that-hold-a-)). The formatter leaves such a
+character out beside the `:` of a style of a `style` statement of a state
 diagram ([Line separators](./state.md#line-separators)), among the spaces and
 tabs at the ends of a style of a `classDef` statement of a block diagram
 ([Styles](./block.md#styles)), and where it ends the last style of a statement

@@ -81,6 +81,7 @@ import {
 import {
   addCssClassRules,
   collectTextEndEdits,
+  findStyleAtomEnd,
   normalizeStyleList,
   readStyleList,
   printsEveryColonSpaced,
@@ -755,6 +756,7 @@ export function layoutStateStatement(
     ...findFloatingNoteStretches(source, statement),
     ...findSecondDescriptionStretches(source, statement, end),
     ...findBlankDescriptionStretches(source, statement, end),
+    ...findDirectiveValueStretches(source, printedStyled),
     ...(dropped === undefined
       ? []
       : [printDroppedSemicolonTail(source, dropped)]),
@@ -1031,6 +1033,23 @@ function findBlankDescriptionStretches(
   const start = findTrailingValueStart(source, statement)
   if (start === null) return []
   return [{ start, end }]
+}
+
+/**
+ * The styles of a `style` or `classDef` statement whose value directives start,
+ * with those directives (see `findStyleAtomEnd`).
+ */
+function findDirectiveValueStretches(
+  source: Source,
+  statement: { readonly styles: readonly (Node | null)[] } | undefined,
+): Atom[] {
+  const stretches: Atom[] = []
+  for (const style of statement?.styles ?? []) {
+    if (style === null) continue
+    const end = findStyleAtomEnd(source, style)
+    if (end !== style.range[1]) stretches.push({ start: style.range[0], end })
+  }
+  return stretches
 }
 
 /**

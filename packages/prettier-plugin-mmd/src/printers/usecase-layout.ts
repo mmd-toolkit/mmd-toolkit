@@ -616,8 +616,9 @@ function stereotypeCommentGapEdits(
  * the target of a `classDef` or a `style`, so a name that ends with `stroke`
  * keeps whether whitespace stands between it and the `:` (see
  * `addColonEdit`). A statement with a comment, a directive between a `,` and
- * its `:`, a line break in a style outside a directive, or on a line with a
- * `;` of its own stays as written (see `styleUnitsCanCompact`).
+ * its `:` with only spaces and tabs around it, a line break in a style outside
+ * a directive, or on a line with a `;` of its own stays as written (see
+ * `styleUnitsCanCompact`).
  */
 function styleColonEdits(
   source: Source,

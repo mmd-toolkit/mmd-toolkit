@@ -5,6 +5,7 @@ import { characterOfEntity } from "./css-reading.ts"
 import type { Source } from "./source.ts"
 import {
   findTriviaAt,
+  holdsRemoved,
   isCssWhitespace,
   isLineSeparator,
   isSpaceOrTab,
@@ -417,6 +418,23 @@ export interface StyleReading {
 }
 
 /**
+ * Whether the character at `offset` ends a style: a `,`, unless a backslash
+ * before it escapes it where `escapesComma` is set. A `,` of a directive ends
+ * none, since mermaid.js removes the directive before it reads the styles.
+ */
+export function endsStyle(
+  source: Source,
+  offset: number,
+  escapesComma: boolean,
+): boolean {
+  return (
+    source.text[offset] === "," &&
+    !holdsRemoved(source, offset, offset + 1) &&
+    !(escapesComma && source.text[previousRead(source, offset)] === "\\")
+  )
+}
+
+/**
  * Reads the styles at `[from, to)`, which mermaid.js splits at every `,`, as
  * the style sheet reads the text that it joins them into: a `,` inside a
  * string, a comment, `url(`, parentheses, or brackets does not end the text
@@ -485,13 +503,6 @@ export function readStyles(
       continue
     }
     const character = text[position]
-    // A `,` that a backslash comes before ends the style, unless the statement
-    // reads it as part of the style (`StyleListUse.escapesComma`).
-    if (character === "\\" && text[position + 1] === ",") {
-      if (!escapesComma) endStyle(position + 1, position + 2)
-      position += 2
-      continue
-    }
     const regionEnd = endOfStyleRegion(source, position, to)
     if (regionEnd !== undefined) {
       const string = findStringIn(source, position, regionEnd)
@@ -508,7 +519,7 @@ export function readStyles(
         current.keptParentheses.push(kept.range)
       }
       for (let index = position; index < regionEnd; index++)
-        if (text[index] === ",")
+        if (endsStyle(source, index, escapesComma))
           endStyle(
             index,
             regionEnd,
@@ -548,7 +559,9 @@ export function readStyles(
       else if (nesting > 0) current.role = "inside"
       else if (!isCustomPropertyName(textRead(source, textStart, position)))
         waiting.push(current)
-    } else if (character === ",") endStyle(position, position + 1)
+    } else if (endsStyle(source, position, escapesComma)) {
+      endStyle(position, position + 1)
+    }
     position++
   }
   readings.push(current)
