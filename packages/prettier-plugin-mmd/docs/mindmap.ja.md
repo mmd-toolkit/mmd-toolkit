@@ -1034,8 +1034,8 @@ U+2000 から U+200A、U+2028、U+2029、U+202F、U+205F、U+3000、U+FEFF）も
 クラスの後では、最後のディレクティブの後のそのような文字と、
 ディレクティブの後の `%%` は書かれたまま残し、行末の空白とタブは落とします。
 `:::c`、`%%{x}%%`、U+3000、空白 2 つは、空白 2 つを除いて印字します。
-`:::c`、空白 2 つ、`%%{x}%%`、空白 2 つ、`%% c`、空白 2 つは、`:::c %%{x}%%`、
-空白 2 つ、`%% c` と印字します。
+`:::c`、空白 2 つ、`%%{x}%%`、空白 2 つ、`%% c`、空白 2 つは、
+`:::c %%{x}%% %% c` と印字します。
 U+3000 を残すのは、ノードのテキストがそれを持つからで、空白に替えると、
 対象にするどの版でも、
 別の図を描きます（詳しくは
@@ -1104,6 +1104,15 @@ U+2029 があるときも、書かれたまま残ります。
 [test: a directive that holds a U+2029 on a class line of a mindmap node]
 [test: a directive that holds a U+2028 in the text of a shape of a mindmap node]
 [test: a directive that holds a U+2029 in the text of a shape of a mindmap node]
+[test: U+3000, spaces, and U+2028 after the directive of a class line]
+[test: U+3000, spaces, and U+2029 after the directive of a class line]
+[test: %% text, spaces, and U+2028 after the directive of a class line]
+[test: spaces and U+2028 after a directive cut by U+2028 on a class line]
+[test: spaces and U+2028 that end the text after the directive of a class line]
+[test: U+2028 before the spaces after the directive of a class line]
+[test: spaces, U+2028, and a comment after the directive of a class line]
+[fixture: directives/line-end-class-line-text-after-a-directive-trimmed]
+[fixture: directives/line-end-class-line-semicolon-before-a-directive-spaced]
 
 2 つの単位の間のディレクティブは、その場に残します。
 テキストの中のディレクティブは、テキストの一部です。

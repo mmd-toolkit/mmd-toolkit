@@ -990,9 +990,9 @@ character. After a class, such a character after the last directive, and a `%%`
 after a directive, stay as written, while the spaces and tabs that end the line
 are left out: `:::c`, `%%{x}%%`, U+3000, and two spaces print without the two
 spaces, and `:::c`, two spaces, `%%{x}%%`, two spaces, `%% c`, and two spaces
-print `:::c %%{x}%%`, two spaces, and `%% c`. The U+3000 stays because the text
-of the node holds it, and with a space in its place every version that counts
-draws another figure (see
+print `:::c %%{x}%% %% c`. The U+3000 stays because the text of the node holds
+it, and with a space in its place every version that counts draws another figure
+(see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Where a directive stands between two words of a class, the spaces and tabs that
 end the line are dropped, as after a class without a directive: `:::c`,
@@ -1053,7 +1053,16 @@ directive of a bare mindmap node and of the root text] [test: a directive that
 holds a U+2028 on a class line of a mindmap node] [test: a directive that holds
 a U+2029 on a class line of a mindmap node] [test: a directive that holds a
 U+2028 in the text of a shape of a mindmap node] [test: a directive that holds a
-U+2029 in the text of a shape of a mindmap node]
+U+2029 in the text of a shape of a mindmap node] [test: U+3000, spaces, and
+U+2028 after the directive of a class line] [test: U+3000, spaces, and U+2029
+after the directive of a class line] [test: %% text, spaces, and U+2028 after
+the directive of a class line] [test: spaces and U+2028 after a directive cut by
+U+2028 on a class line] [test: spaces and U+2028 that end the text after the
+directive of a class line] [test: U+2028 before the spaces after the directive
+of a class line] [test: spaces, U+2028, and a comment after the directive of a
+class line] [fixture:
+directives/line-end-class-line-text-after-a-directive-trimmed] [fixture:
+directives/line-end-class-line-semicolon-before-a-directive-spaced]
 
 A directive between two units stays where it is, and a directive inside a text
 is part of the text.

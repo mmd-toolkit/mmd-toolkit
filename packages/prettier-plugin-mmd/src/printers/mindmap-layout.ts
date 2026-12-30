@@ -14,7 +14,12 @@ import {
   findNodeLineTextStart,
 } from "./indentation-lines.ts"
 import { changesIgnoredSemicolonsWithout } from "./kept-lines.ts"
-import { type TextEdit, expectToken, keptAsWritten } from "./layout.ts"
+import {
+  type TextEdit,
+  expectToken,
+  isLineBreak,
+  keptAsWritten,
+} from "./layout.ts"
 import {
   isPlainLine,
   joinDecorationLines,
@@ -210,7 +215,14 @@ function collectClassSpaceEdits(source: Source, [from, to]: Range): TextEdit[] {
   const directives = findTriviaBetween(source, from, to).filter(
     (item) => item.type === "Directive",
   )
-  const first = directives[0]
+  // The range of a line with no whitespace at its end stops before the
+  // directive that ends it.
+  const first =
+    directives[0] ??
+    findTriviaBetween(source, to, to + 1).find(
+      (item) =>
+        item.type === "Directive" && item.range[0] === to && item.closed,
+    )
   const textEnd = from + trimBlanksEnd(source.text.slice(from, to)).length
   if (first === undefined || directives.some((item) => item.range[1] > textEnd))
     return []
@@ -224,7 +236,10 @@ function collectClassSpaceEdits(source: Source, [from, to]: Range): TextEdit[] {
     edits.push({ range: [gapStart, first.range[0]], replacement: " " })
   // The printed end can stop before a directive of the line, which the spaces
   // then stand in front of.
-  if (textEnd < to && [undefined, "\n", "\r"].includes(source.text[to]))
+  if (
+    textEnd < to &&
+    (to === source.text.length || isLineBreak(source.text[to]))
+  )
     edits.push({ range: [textEnd, to], replacement: "" })
   return edits
 }

@@ -50112,6 +50112,41 @@ const mindmapDirectiveEndExamples: readonly (readonly [
     "mindmap\n  root\n    a[x]\n    :::c\u00a0  %%{init: {\u2028}}%%  \n",
     "mindmap\n  root\n    a[x]\n    :::c\u00a0 %%{init: {\u2028}}%%\n",
   ],
+  [
+    "U+3000, spaces, and U+2028 after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \u2028\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
+  ],
+  [
+    "U+3000, spaces, and U+2029 after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \u2029\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
+  ],
+  [
+    "%% text, spaces, and U+2028 after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%% %% c  \u2028\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%% %% c\n",
+  ],
+  [
+    "spaces and U+2028 after a directive cut by U+2028 on a class line",
+    "mindmap\n  root\n    a[x]\n    :::c  %%{init: {\u2028}}%%  \u2028\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{init: {\u2028}}%%\n",
+  ],
+  [
+    "spaces and U+2028 that end the text after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \u2028",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
+  ],
+  [
+    "U+2028 before the spaces after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\u2028  \n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
+  ],
+  [
+    "spaces, U+2028, and a comment after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \u2028%% c\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n    %% c\n",
+  ],
 ]
 
 describe("the text of a mindmap node that a directive ends", () => {
