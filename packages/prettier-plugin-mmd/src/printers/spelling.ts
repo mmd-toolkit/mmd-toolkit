@@ -727,6 +727,37 @@ function findEventmodelingPaddingRespellings(
 }
 
 /**
+ * A named entry of a radar curve takes its `:`, but for the axes named
+ * `accTitle` and `accDescr`, whose name with a `:` mermaid.js reads as the
+ * start of an accessibility line (docs/radar.md, Named entries).
+ */
+function findRadarColonRespellings(
+  source: Source,
+  map: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "RadarDiagram") return
+  for (const statement of body.body) {
+    if (statement.type !== "RadarCurveStatement") continue
+    for (const curve of statement.curves) {
+      for (const entry of curve.entries) {
+        if (entry.type !== "RadarNamedEntry") continue
+        const { name, range } = entry.axis
+        // A written `:` follows the hidden forms after the name.
+        const colonFrom = entry.textBeforeColon.at(-1)?.range[1] ?? range[1]
+        if (
+          name === "accTitle" ||
+          name === "accDescr" ||
+          findStructuralToken(source, colonFrom)?.value === ":"
+        )
+          continue
+        map.set(range[0], { end: range[1], text: `${name}:` })
+      }
+    }
+  }
+}
+
+/**
  * What the printer writes in place of a spelling that is printed in one form
  * (docs/compatibility.md, Spellings that are drawn the same): a keyword in the
  * case of the examples of the pinned mermaid.js, the direction of a header,
@@ -768,6 +799,7 @@ export function respellingsOf(source: Source): SourceRespellings {
     if (source.root.diagramType === "packet") {
       findEqualRangeRespellings(source, map)
     }
+    findRadarColonRespellings(source, map)
     if (source.root.diagramType === "stateDiagram") {
       findRightOfRespellings(source, map)
     }

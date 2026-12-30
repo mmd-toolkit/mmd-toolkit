@@ -9457,7 +9457,37 @@ const sankeyWhitespaceExamples: readonly (readonly [string, string, string])[] =
     [
       "U+00A0 at the end of the last comment line of the text",
       "sankey\na,b,1\n%% c\u00a0",
-      "sankey\na,b,1\n%% c\u00a0\n",
+      "sankey\na,b,1\n%% c\n",
+    ],
+    [
+      "U+3000 at the end of a comment line before a record",
+      "sankey\n%% c\u3000\na,b,1\n",
+      "sankey\n%% c\na,b,1\n",
+    ],
+    [
+      "U+00A0 at the end of a comment line before the header",
+      "%% c\u00a0\nsankey\na,b,1\n",
+      "%% c\nsankey\na,b,1\n",
+    ],
+    [
+      "U+2028 at the end of a comment line before a record",
+      "sankey\na,b,1\n%% c\u2028\nc,d,2\n",
+      "sankey\na,b,1\n%% c\nc,d,2\n",
+    ],
+    [
+      "U+00A0 after a directive at the end of a comment line",
+      "sankey\na,b,1\n%% c %%{x}%%\u00a0\nc,d,2\n",
+      "sankey\na,b,1\n%% c %%{x}%%\nc,d,2\n",
+    ],
+    [
+      "U+00A0 at the end of a comment line inside a value in quotes",
+      'sankey\n"a\n%% c\u00a0\nb",x,1\n',
+      'sankey\n"a\n%% c\u00a0\nb",x,1\n',
+    ],
+    [
+      "a comment line of `%%` and U+00A0",
+      "sankey\na,b,1\n%%\u00a0",
+      "sankey\na,b,1\n%%\u00a0\n",
     ],
   ]
 
