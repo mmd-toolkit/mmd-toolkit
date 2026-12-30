@@ -7791,19 +7791,19 @@ compare the SVG and the pixels before the exception stays.
 
 ## Blanks beside directives in titles and accessibility lines
 
-On a `title`, `accTitle:`, or `accDescr:` line that holds a directive or a
-comment, the whitespace before and after each directive and each comment is
-printed as one space, and the whitespace at the end of the line is left out:
-`title  T   %%{x}%%   %% c  ` is printed `title T %%{x}%% %% c`. Items that
-touch stay touching, but where the layout of a diagram type separates them, and
-in two places. Where text follows the directives that start a text, each of them
-is followed by one space: `title %%{x}%%T` is printed `title %%{x}%% T`. A `;`
-that starts that text stays against the last of them: `title %%{x}%%;T` is not
-changed. A comment that touches a directive gets one space before it where only
-directives stand before it, except on an accessibility line of a gitGraph. Where
-text stands before them too, it gets one in a radar chart, in a packet,
-architecture, cynefin, treemap, Wardley, treeView, info, or railroad diagram,
-and on the title of a gitGraph.
+In the diagram types of the table below, on a `title`, `accTitle:`, or
+`accDescr:` line that holds a directive or a comment, the whitespace before and
+after each directive and each comment is printed as one space, and the
+whitespace at the end of the line is left out: `title  T   %%{x}%%   %% c  ` is
+printed `title T %%{x}%% %% c`. Items that touch stay touching, but where the
+layout of a diagram type separates them, and in two places. Where text follows
+the directives that start a text, each of them is followed by one space:
+`title %%{x}%%T` is printed `title %%{x}%% T`. A `;` that starts that text stays
+against the last of them: `title %%{x}%%;T` is not changed. A comment that
+touches a directive gets one space before it where only directives stand before
+it, except on an accessibility line of a gitGraph. Where text stands before them
+too, it gets one in a radar chart, in a packet, architecture, cynefin, treemap,
+Wardley, treeView, info, or railroad diagram, and on the title of a gitGraph.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space,
 as beside a block comment between two things, and leaves out the whitespace at
 the end of a line. mermaid.js removes a directive and does not draw a comment,
@@ -7867,7 +7867,12 @@ of directives only]
 - it holds a U+2028 or a U+2029 that the layout of the line does not print as
   one space or leave out;
 - it holds a `;` that mermaid.js ignores;
-- a declared `white-space` reaches its text.
+- it stays as written as the value of an empty `accTitle:` or `accDescr:` before
+  it, as in a pie chart and a gitGraph (see
+  [Accessibility lines](./pie.md#accessibility-lines));
+- a declared `white-space` reaches its text. It reaches the text of no
+  `accTitle:` or `accDescr:` line, which the figure does not draw, but that of
+  the `accTitle:` of a C4 diagram, which it draws.
 
 [fixture: pie/title/title-angle-text-directive-blanks-kept] [fixture:
 gitgraph/title-and-common-values/acc-title-empty-directive-gap-kept] [test: a
@@ -7876,6 +7881,15 @@ U+2028 inside a title or accessibility line that two spaced directives end]
 gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-blanks-kept]
 [fixture:
 c4/title-and-accdescription/title-white-space-theme-css-leading-directive-kept]
+[fixture:
+pie/accessibility-lines/title-after-empty-acc-title-directive-blanks-kept]
+[fixture:
+gitgraph/title-and-common-values/acc-descr-after-empty-acc-descr-directive-blanks-kept]
+[fixture:
+pie/accessibility-lines/acc-descr-trailing-directive-white-space-theme-css-one-space]
+[fixture:
+c4/title-and-accdescription/acc-title-directive-white-space-theme-css-kept]
+[fixture: architecture/title/title-directives-white-space-theme-css-one-space]
 
 A whitespace run inside an `accTitle:` value stays where the tooltip of the
 figure shows it (see

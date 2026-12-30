@@ -46768,7 +46768,7 @@ describe("style semicolons", () => {
     [
       "pie title: a form feed between a directive and a comment after a U+2028",
       'pie\ntitle \u2028 %%{x}%%\f%% c\n\u00a0\n"a": 1\n',
-      'pie\n  title \u2028 %%{x}%%\f%% c\n\u00a0\n  "a": 1\n',
+      'pie\n  title \u2028 %%{x}%% %% c\n\u00a0\n  "a": 1\n',
     ],
     [
       "treeview title: a form feed between a directive and a comment after a U+2028",

@@ -7907,7 +7907,8 @@ SVG と画素を比べてから、例外を残します。
 
 ## 題とアクセシビリティの行のディレクティブの周りの空白
 
-`title`、`accTitle:`、`accDescr:` の行にディレクティブかコメントがあると、
+下の表の図の種類では、`title`、`accTitle:`、
+`accDescr:` の行にディレクティブかコメントがあると、
 各ディレクティブと各コメントの前後の空白は空白 1 つで印字し、
 行末の空白は除きます。
 `title  T   %%{x}%%   %% c  ` は `title T %%{x}%% %% c` と印字します。
@@ -7985,13 +7986,24 @@ pie 図のように `;` が題の文字であるときは、行はそこで終�
 - `%%{}%%` のように mermaid.js が取り除かない `%%{` の形がある。
 - 行の組版が空白 1 つにせず除きもしない U+2028 か U+2029 がある。
 - mermaid.js が無視する `;` がある。
+- その行が、前にある値のない `accTitle:` か `accDescr:` の値として、
+  書いたまま残る。
+  pie 図と gitGraph がそうです（詳しくは
+  [Accessibility lines](./pie.ja.md#accessibility-lines) を参照）。
 - 宣言された `white-space` がその文字列に届く。
+  `accTitle:` と `accDescr:` の行の文字列は図に描かれないので届きません。
+  C4 図の `accTitle:` は図に描くので届きます。
 
 [fixture: pie/title/title-angle-text-directive-blanks-kept]
 [fixture: gitgraph/title-and-common-values/acc-title-empty-directive-gap-kept]
 [test: a U+2028 inside a title or accessibility line that two spaced directives end]
 [fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-blanks-kept]
 [fixture: c4/title-and-accdescription/title-white-space-theme-css-leading-directive-kept]
+[fixture: pie/accessibility-lines/title-after-empty-acc-title-directive-blanks-kept]
+[fixture: gitgraph/title-and-common-values/acc-descr-after-empty-acc-descr-directive-blanks-kept]
+[fixture: pie/accessibility-lines/acc-descr-trailing-directive-white-space-theme-css-one-space]
+[fixture: c4/title-and-accdescription/acc-title-directive-white-space-theme-css-kept]
+[fixture: architecture/title/title-directives-white-space-theme-css-one-space]
 
 `accTitle:` の値の中の空白の連なりは、図のツールチップに現れるところでは、
 書いたままにします。

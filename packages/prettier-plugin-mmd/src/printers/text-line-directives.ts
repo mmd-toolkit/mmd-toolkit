@@ -6,6 +6,7 @@
 
 import type { Node, Range } from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
+import { isReadAsAccValueByOlderVersions } from "./acc-value-join.ts"
 import type { Atom } from "./atoms.ts"
 import { printWithEdits, type TextEdit } from "./layout.ts"
 import {
@@ -113,6 +114,12 @@ const tabAsSpaceAccTitles: ReadonlySet<string> = new Set([
 /** A title or a one-line accessibility statement: from after its keyword or colon to the end of its line. */
 interface TextLine {
   readonly range: Range
+  /**
+   * The value where the figure draws it, so that a declared `white-space` can
+   * reach it: none for an accessibility line or a description block, but for
+   * the `accTitle` of a C4 diagram, which is drawn as a text of the figure.
+   */
+  readonly drawn?: Range
   /** Where the line breaks of a block start that are not printed. */
   readonly textEnd?: number
   readonly isAcc: boolean
@@ -120,6 +127,8 @@ interface TextLine {
 }
 
 const linesOfSource = new WeakMap<Source, readonly TextLine[]>()
+/** The edits of each line that `editsOfLines` was asked for. */
+const editsOfLine = new WeakMap<TextLine, readonly TextEdit[]>()
 
 /** The atoms with the blanks of the titles and accessibility lines changed. */
 export function spaceTextLineDirectives(
@@ -130,9 +139,7 @@ export function spaceTextLineDirectives(
   if (blanks === undefined || atoms.length === 0) return atoms
   const from = atoms[0].start
   const to = atoms.at(-1)!.end
-  const edits = findTextLines(source)
-    .filter(({ range }) => range[0] < to && from < range[1])
-    .flatMap((line) => lineEdits(source, line, blanks))
+  const edits = editsOfLines(source, from, to, blanks)
   return edits.length === 0
     ? atoms
     : atoms.map((atom) => withEdits(source, atom, edits))
@@ -154,13 +161,41 @@ export function readsCommentAsText(source: Source, isAcc: boolean): boolean {
 export function holdsTextLineBlank(source: Source, offset: number): boolean {
   const blanks = lineBlanks.get(source.root.body.type)
   if (blanks === undefined) return false
-  return findTextLines(source)
-    .filter(({ range }) => range[0] <= offset && offset <= range[1])
-    .flatMap((line) => lineEdits(source, line, blanks))
-    .some(
-      ({ range: [start, end], replacement }) =>
-        start < end && end === offset && replacement === " ",
+  const edits = editsOfLines(source, offset, offset, blanks)
+  const edit = edits[findFirstIndex(edits, ({ range }) => range[1] >= offset)]
+  return (
+    edit !== undefined &&
+    edit.range[0] < offset &&
+    edit.range[1] === offset &&
+    edit.replacement === " "
+  )
+}
+
+/**
+ * The edits, in source order, of the lines that hold or touch `[from, to]`. The
+ * lines are in source order, and each is asked for from every part of it that
+ * is printed, so they are searched and their edits are kept.
+ */
+function editsOfLines(
+  source: Source,
+  from: number,
+  to: number,
+  blanks: "any" | "spaces",
+): readonly TextEdit[] {
+  const lines = findTextLines(source)
+  return lines
+    .slice(
+      findFirstIndex(lines, ({ range }) => range[1] >= from),
+      findFirstIndex(lines, ({ range }) => range[0] > to),
     )
+    .flatMap((line) => {
+      let edits = editsOfLine.get(line)
+      if (edits === undefined) {
+        edits = lineEdits(source, line, blanks)
+        editsOfLine.set(line, edits)
+      }
+      return edits
+    })
 }
 
 /**
@@ -209,6 +244,9 @@ function readTextLine(source: Source, node: Node): TextLine | null {
   const { type } = node
   const isTitle = type.endsWith("TitleStatement")
   if (!isTitle && !type.endsWith("AccDescrStatement")) return null
+  // The line that a version that counts reads as the value of an empty
+  // accessibility line before it stays as written.
+  if (isReadAsAccValueByOlderVersions(source, node)) return null
   const isAccTitle = type.endsWith("AccTitleStatement")
   const keyword = findStructuralToken(source, node.range[0])
   if (keyword === undefined) return null
@@ -226,7 +264,11 @@ function readTextLine(source: Source, node: Node): TextLine | null {
     end = directive === undefined ? end + 1 : directive[1]
   }
   const isAcc = isAccTitle || !isTitle
-  return { range: [start, end], isAcc, isAccTitle }
+  const drawn =
+    !isAcc || type === "C4AccTitleStatement"
+      ? (node as Node & { readonly value?: Node | null }).value?.range
+      : undefined
+  return { range: [start, end], drawn, isAcc, isAccTitle }
 }
 
 /**
@@ -261,7 +303,7 @@ function findSeparatingSemicolon(
 /** The edits of the blanks of one line. */
 function lineEdits(
   source: Source,
-  { range: [from, to], textEnd = to, isAcc, isAccTitle }: TextLine,
+  { range: [from, to], drawn, textEnd = to, isAcc, isAccTitle }: TextLine,
   blanks: "any" | "spaces",
 ): TextEdit[] {
   const trivia = findTriviaBetween(source, from, to)
@@ -270,15 +312,26 @@ function lineEdits(
   const read = textRead(source, from, Math.min(end, textEnd))
   const { type } = source.root.body
   const separatorRuns = findSeparatorRuns(source, trivia, from, end)
+  // Where the text starts and ends outside the items, found once: every item
+  // and every run is asked whether it stands before or after it.
+  const [textStart, textStop] = findTextSpan(source, trivia, [from, to])
+  const lastComment = trivia.findLast(({ range }) =>
+    startsComment(source, range[0]),
+  )?.range[0]
   if (
     trivia.length === 0 ||
     ["\n", "\r", "<"].some((c) => read.includes(c)) ||
     trivia.some((item) => isKeptDirective(source, item)) ||
+    // The layout of the line prints as one space, or leaves out, a run with a
+    // U+2028 or a U+2029 at the start of the text, and one that only directives
+    // and whitespace follow.
     separatorRuns.some(
-      (run) => !isPrintedAsSpace(source, trivia, run, [from, to]),
+      ([start, stop]) =>
+        start !== from &&
+        (stop < textStop || (lastComment !== undefined && lastComment >= stop)),
     ) ||
     holdsIgnoredSemicolon(source, from, to) ||
-    isReachedByWhiteSpace(source, from, to)
+    (drawn !== undefined && isReachedByWhiteSpace(source, ...drawn))
   )
     return []
   const comments = readsCommentAsText(source, isAcc)
@@ -288,22 +341,31 @@ function lineEdits(
     item.type === "Directive" ? item !== unclosed || !comments : !comments,
   )
 
-  /** Whether nothing that is drawn stands at `[start, stop)`. */
-  function holdsNothing(start: number, stop: number): boolean {
-    return holdsOnlyTrivia(source, unread, start, stop)
+  const [drawnStart, drawnStop] = findTextSpan(source, unread, [from, to])
+
+  /** Whether nothing that is drawn stands before the run or after it. */
+  function isAtEnd([start, stop]: Range): boolean {
+    return start <= drawnStart || stop >= drawnStop
   }
 
   // Whitespace other than spaces and tabs before a title is drawn in the types
   // that are the same with spaces and tabs only.
   const isBlankBesideLeading =
     blanks === "any" || isAcc ? isInlineWhitespace : isSpaceOrTab
+  const [leadingStop] = findTextSpan(
+    source,
+    trivia,
+    [from, to],
+    isBlankBesideLeading,
+  )
+  const [wideStart] = findTextSpan(source, trivia, [from, to], isSpaceOrTab)
 
   /** Whether the tooltip shows the run, so that it stays as written. */
-  function isShown([start, stop]: Range): boolean {
+  function isShown(run: Range): boolean {
+    const [start, stop] = run
     return (
       isAccTitle &&
-      !holdsNothing(from, start) &&
-      !holdsNothing(stop, to) &&
+      !isAtEnd(run) &&
       (keptAccTitleRuns.has(type) ||
         (source.text.slice(start, stop) === "\t" &&
           !tabAsSpaceAccTitles.has(type)))
@@ -318,7 +380,8 @@ function lineEdits(
         blanks === "any" &&
         start !== from &&
         source.text.startsWith("%%{", stop) &&
-        !trivia.some(({ range }) => range[1] === start),
+        trivia[findFirstIndex(trivia, ({ range }) => range[1] >= start)]
+          ?.range[1] !== start,
     )
     .map((range) => ({ range, replacement: " " }))
   // The end of the line is read as one more item after the last one.
@@ -339,8 +402,7 @@ function lineEdits(
         !isAcc &&
         titlesNotDrawn.has(type)
         ? () => true
-        : holdsNothing,
-      to,
+        : isAtEnd,
     )
     if (before !== null) runs.push(before)
     // Nothing inside a comment changes, nor after a directive that is not
@@ -352,13 +414,11 @@ function lineEdits(
       // whatever whitespace is written between.
       let next = stop
       while (next < to && isBlankBesideLeading(source.text[next])) next++
-      const isLeading = holdsOnlyTrivia(source, trivia, from, start, (c) =>
-        isBlankBesideLeading(c),
-      )
+      const isLeading = start <= leadingStop
       if (isLeading && startsComment(source, next))
         edits.push({ range: [stop, next], replacement: " " })
       else {
-        const after = findRun(source, to, stop, 1, blanks, holdsNothing, from)
+        const after = findRun(source, to, stop, 1, blanks, isAtEnd)
         if (after !== null) runs.push(after)
         // The layout of the line takes wide whitespace before a directive for
         // the start of the text, so it puts no space after such a directive.
@@ -367,8 +427,8 @@ function lineEdits(
         else if (
           blanks === "any" &&
           isLeading &&
-          holdsWideBlank(source, trivia, from, start) &&
-          !holdsOnlyTrivia(source, trivia, stop, to) &&
+          start > wideStart &&
+          stop < textStop &&
           source.text.charAt(stop) !== ";"
         )
           edits.push({ range: [stop, stop], replacement: " " })
@@ -376,8 +436,7 @@ function lineEdits(
     }
     for (const run of runs) {
       // A run beside a U+2028 or a U+2029 is printed by the layout of the line.
-      if (isShown(run) || separatorRuns.some((other) => meets(run, other)))
-        continue
+      if (isShown(run) || meetsOne(separatorRuns, run)) continue
       edits.push({ range: run, replacement: run[1] === to ? "" : " " })
     }
     if (item !== undefined && !goesOn) break
@@ -391,10 +450,7 @@ function lineEdits(
   const printedBlanks = spacedApartBodies.has(type)
     ? trivia.length
     : found.filter(({ replacement }) => replacement === " ").length
-  const keepsEnd =
-    blanks === "spaces" &&
-    holdsOnlyTrivia(source, trivia, from, to) &&
-    printedBlanks < 2
+  const keepsEnd = blanks === "spaces" && textStart === to && printedBlanks < 2
   return keepsEnd ? found.filter(({ range }) => range[1] !== to) : found
 }
 
@@ -410,19 +466,6 @@ function holdsIgnoredSemicolon(
     if (source.ignoredSemicolons.has(offset)) return true
   }
   return false
-}
-
-/**
- * Whether whitespace other than spaces and tabs stands at `[from, to)` outside
- * `trivia`.
- */
-function holdsWideBlank(
-  source: Source,
-  trivia: readonly { readonly range: Range }[],
-  from: number,
-  to: number,
-): boolean {
-  return !holdsOnlyTrivia(source, trivia, from, to, isSpaceOrTab)
 }
 
 /** Whether a comment starts at `offset`. */
@@ -447,8 +490,9 @@ function findSeparatorRuns(
   let position = from
   while (position < to) {
     const start = position
-    const item = trivia.find(({ range }) => range[0] === start)
-    if (item !== undefined) {
+    const item =
+      trivia[findFirstIndex(trivia, ({ range }) => range[0] >= start)]
+    if (item?.range[0] === start) {
       position = item.range[1]
       continue
     }
@@ -461,54 +505,41 @@ function findSeparatorRuns(
   return runs
 }
 
+/** Whether `run` overlaps or touches one of `ranges`, which are in order. */
+function meetsOne(ranges: readonly Range[], [start, stop]: Range): boolean {
+  const range = ranges[findFirstIndex(ranges, ([, end]) => end >= start)]
+  return range !== undefined && range[0] <= stop
+}
+
 /**
- * Whether the run that holds a U+2028 or a U+2029 is one that the layout of the
- * line prints as one space or leaves out: the run at the start of the text, and
- * a run that only directives and whitespace follow.
+ * Where the first character of `[from, to)` that stands outside `trivia` and
+ * that `isBlank` does not take starts, and where the last one ends, or `to` and
+ * `from` where there is none.
  */
-function isPrintedAsSpace(
+function findTextSpan(
   source: Source,
   trivia: readonly { readonly range: Range }[],
-  [start, stop]: Range,
   [from, to]: Range,
-): boolean {
-  return (
-    start === from ||
-    (holdsOnlyTrivia(source, trivia, stop, to) &&
-      !trivia.some(
-        ({ range }) => range[0] >= stop && startsComment(source, range[0]),
-      ))
-  )
-}
-
-/** Whether two ranges overlap or touch. */
-function meets(a: Range, b: Range): boolean {
-  return a[0] <= b[1] && b[0] <= a[1]
-}
-
-/**
- * Whether only whitespace and the directives and comments of `trivia` stand at
- * `[start, stop)`.
- */
-function holdsOnlyTrivia(
-  source: Source,
-  trivia: readonly { readonly range: Range }[],
-  start: number,
-  stop: number,
   isBlank: (character: string) => boolean = isWhitespace,
-): boolean {
-  /** Whether only characters that `isBlank` takes stand at `[from, to)`. */
-  function holdsBlanks(from: number, to: number): boolean {
-    return source.text.slice(from, to).split("").every(isBlank)
+): Range {
+  let first = to
+  let last = from
+  let position = from
+  let next = 0
+  while (position < to) {
+    const item = trivia.at(next)
+    if (item !== undefined && item.range[0] <= position) {
+      position = Math.max(position, item.range[1])
+      next++
+    } else {
+      if (!isBlank(source.text[position])) {
+        first = Math.min(first, position)
+        last = position + 1
+      }
+      position++
+    }
   }
-
-  let position = start
-  for (const { range } of trivia) {
-    if (range[1] <= position || range[0] >= stop) continue
-    if (!holdsBlanks(position, range[0])) return false
-    position = range[1]
-  }
-  return holdsBlanks(position, stop)
+  return [first, last]
 }
 
 /**
@@ -529,8 +560,8 @@ function isKeptDirective(
 /**
  * The run of blanks that starts at `at` and goes in `direction` up to `limit`,
  * or null where there is none. Whitespace other than spaces and tabs is in the
- * run only where the run reaches an end of the value and the drawing is the
- * same with any whitespace there.
+ * run only where the run is at an end of the value (`isAtEnd`) and the drawing
+ * is the same with any whitespace there.
  */
 function findRun(
   source: Source,
@@ -538,8 +569,7 @@ function findRun(
   at: number,
   direction: 1 | -1,
   blanks: "any" | "spaces",
-  holdsNothing: (start: number, stop: number) => boolean,
-  otherEnd: number,
+  isAtEnd: (run: Range) => boolean,
 ): Range | null {
   /** The run of the characters that `isBlank` takes, from `at`. */
   function walk(isBlank: (character: string) => boolean): Range {
@@ -553,12 +583,7 @@ function findRun(
   }
 
   const whole = walk(isInlineWhitespace)
-  const [start, stop] = whole
-  const atEnd =
-    direction === 1
-      ? holdsNothing(otherEnd, start) || holdsNothing(stop, limit)
-      : holdsNothing(limit, start) || holdsNothing(stop, otherEnd)
-  const run = blanks === "any" && atEnd ? whole : walk(isSpaceOrTab)
+  const run = blanks === "any" && isAtEnd(whole) ? whole : walk(isSpaceOrTab)
   return run[0] === run[1] ? null : run
 }
 
@@ -600,9 +625,19 @@ function withEdits(
     atom.doc !== collapseRuns(source.text.slice(atom.start, atom.end))
   )
     return atom
+  // The edits are in order and apart, so those of the atom are searched.
+  const near = edits.slice(
+    findFirstIndex(edits, ({ range }) => range[1] >= atom.start),
+    findFirstIndex(edits, ({ range }) => range[0] > atom.end),
+  )
+  const insertions = new Set(
+    (atom.edits ?? [])
+      .filter(({ range }) => range[0] === range[1])
+      .map(({ range }) => range[0]),
+  )
   // A removal of the blanks that end a line also reaches an atom that starts
   // among them; the rest of the run is in the gap before the atom.
-  const inside = edits
+  const inside = near
     .map((edit) =>
       edit.replacement === "" &&
       edit.range[0] < atom.start &&
@@ -617,16 +652,18 @@ function withEdits(
         !(
           range[0] === range[1] &&
           !startsComment(source, range[0]) &&
-          putsSpaceAt(atom, range[0])
+          // The layout of the line puts that space itself: in the gap before
+          // the atom, or by an insertion of the atom. No layout puts one before
+          // a comment that touches a directive.
+          (range[0] === atom.start || insertions.has(range[0]))
         ),
     )
   if (inside.length === 0) return atom
-  const kept = (atom.edits ?? []).filter(
-    ({ range }) =>
-      !inside.some(
-        (edit) => range[0] < edit.range[1] && edit.range[0] < range[1],
-      ),
-  )
+  const kept = (atom.edits ?? []).filter(({ range }) => {
+    const next =
+      inside[findFirstIndex(inside, (edit) => edit.range[1] > range[0])]
+    return next === undefined || next.range[0] >= range[1]
+  })
   const merged = [...kept, ...inside].sort(
     (a, b) => a.range[0] - b.range[0] || a.range[1] - b.range[1],
   )
@@ -635,18 +672,4 @@ function withEdits(
     doc: printWithEdits(source, [atom.start, atom.end], merged),
     edits: merged,
   }
-}
-
-/**
- * Whether the layout of the line puts the space before the text at `offset`
- * itself: in the gap before the atom, or by an insertion of the atom. No layout
- * puts one before a comment that touches a directive.
- */
-function putsSpaceAt(atom: Atom, offset: number): boolean {
-  return (
-    offset === atom.start ||
-    (atom.edits ?? []).some(
-      ({ range }) => range[0] === offset && range[1] === offset,
-    )
-  )
 }
