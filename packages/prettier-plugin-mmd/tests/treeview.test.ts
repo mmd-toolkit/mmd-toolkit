@@ -710,7 +710,7 @@ const whitespaceBeforeTheLastDirectiveRows: readonly WhitespaceBeforeTheLastDire
       separator: "as written",
       nel: "as written",
       separatorStartsALine: true,
-      separatorAtTheEnd: "as written",
+      separatorAtTheEnd: "T %%{x}%%\n  %% c",
     },
   ]
 
@@ -909,45 +909,46 @@ const runsBetweenTheLastDirectiveAndAComment = {
     " \u0085",
     "\t\u0085",
     "\u0085\t",
-    " \u2028",
-    "\t\u2028",
-    "  \u2028",
-    " \u2029",
-    "\t\u2029",
     "\u2028\u0085",
     "\u2028  \u0085",
     "\u2029\u0085 ",
-    "\u2028\u0085\u2028",
   ],
   /**
-   * Whitespace after the first line separator, as the last statement prints
-   * it: one space.
+   * A line separator before the comment, as the last statement prints what
+   * stands before the comment: the comment goes on a line of its own, and the
+   * separator and the blanks beside it are left out.
    */
   afterASeparator: [
-    ["\u2028 ", "\u2028 "],
-    ["\u2028  ", "\u2028 "],
-    ["\u2028\t", "\u2028 "],
-    ["\u2029 ", "\u2029 "],
-    ["\u2029  ", "\u2029 "],
-    ["\u2029\t", "\u2029 "],
-    [" \u2028  ", " \u2028 "],
-    ["\t\u2029  ", "\t\u2029 "],
-    ["\u00a0\u2028  ", "\u00a0\u2028 "],
-    ["\u0085\u2028  ", "\u0085\u2028 "],
-    ["\u2028\u00a0", "\u2028 "],
-    ["\u2028\u3000", "\u2028 "],
-    ["\u2029\u00a0", "\u2029 "],
-    ["\u2029\u3000", "\u2029 "],
+    [" \u2028", "\n  "],
+    ["\t\u2028", "\n  "],
+    ["  \u2028", "\n  "],
+    [" \u2029", "\n  "],
+    ["\t\u2029", "\n  "],
+    ["\u2028\u0085\u2028", "\u2028\u0085\n  "],
+    ["\u2028 ", "\n  "],
+    ["\u2028  ", "\n  "],
+    ["\u2028\t", "\n  "],
+    ["\u2029 ", "\n  "],
+    ["\u2029  ", "\n  "],
+    ["\u2029\t", "\n  "],
+    [" \u2028  ", "\n  "],
+    ["\t\u2029  ", "\n  "],
+    ["\u00a0\u2028  ", "\u00a0\n  "],
+    ["\u0085\u2028  ", "\u0085\n  "],
+    ["\u2028\u00a0", "\n  "],
+    ["\u2028\u3000", "\n  "],
+    ["\u2029\u00a0", "\n  "],
+    ["\u2029\u3000", "\n  "],
   ],
   /**
-   * A second line separator after whitespace, with the first one: the last
-   * statement puts the comment on a line of its own after the first one.
+   * Two line separators, with whitespace between them: the last statement puts
+   * the comment on a line of its own.
    */
   withASecondSeparator: [
-    ["\u2028\u2028", "\u2028"],
-    ["\u2028 \u2029", "\u2028"],
-    ["\u2029\u2028", "\u2029"],
-    ["\u2029\u00a0\u2028", "\u2029"],
+    "\u2028\u2028",
+    "\u2028 \u2029",
+    "\u2029\u2028",
+    "\u2029\u00a0\u2028",
   ],
 } as const
 
@@ -992,12 +993,12 @@ async function expectRunsBetweenTheLastDirectiveAndAComment(
         `treeView-beta\n  ${lineBetween(keyword, statementAfter ? run : lastStatement)}\n${statementAfter ? "R\n" : ""}`,
       )
     }
-    for (const [run, first] of withASecondSeparator) {
+    for (const run of withASecondSeparator) {
       await expectDirectiveRowKept(
         `treeView-beta\n${lineBetween(keyword, run)}\n${after}`,
         statementAfter
           ? `treeView-beta\n  ${lineBetween(keyword, run)}\nR\n`
-          : `treeView-beta\n  ${lineBetween(keyword, first).slice(0, -"%% c".length)}\n  %% c\n`,
+          : `treeView-beta\n  ${lineBetween(keyword, "\n  ")}\n`,
       )
     }
   }
@@ -1061,7 +1062,7 @@ const separatorsAroundTheLastDirective = [
   ["\u2029 \u0085", "", "T\u2029 \u0085%%{x}%% %% c\n", false],
   ["\u2028", "\u0085", "T\u2028%%{x}%%\u0085%% c\n", false],
   ["\u2028", "\u2029\u0085", "T\u2028%%{x}%%\u2029\u0085%% c\n", false],
-  ["\u2029", "\u0085\u2028  ", "T\u2029%%{x}%%\u0085\u2028 %% c\n", false],
+  ["\u2029", "\u0085\u2028  ", "T\u2029%%{x}%%\u0085\n  %% c\n", false],
 ] as const
 
 /**
@@ -1088,7 +1089,7 @@ const whatFollowsATitleWithASeparatorBeforeTheDirective = [
   {
     name: "treeview: a U+2028 or U+2029 before the last directive of a title, with a line of spaces after it, or a line of a directive alone or after a space",
     follows: ["   \n", "   \nR\n", "%%{y}%%\n", " %%{y}%%\n", " %%{y}%%\nR\n"],
-    moved: false,
+    moved: true,
   },
 ] as const
 
@@ -1197,9 +1198,15 @@ describe("the whitespace before the last directive of a title and of an accessib
         ]) {
           for (const follow of row.follows) {
             const input = `treeView-beta\n${keyword} ${text}\n${follow}`
-            // The moved form prints the text as if the separator were a line break.
+            // The moved form prints the text as if the separator were a line
+            // break. A treeView rejects that text where it ends with a line of
+            // spaces or of a directive after a space, which are left out.
             const expected = row.moved
-              ? await formatMermaid(input.split(character).join("\n"))
+              ? follow === "   \n" || follow === " %%{y}%%\n"
+                ? (await formatMermaid(
+                    input.slice(0, -follow.length).split(character).join("\n"),
+                  )) + (follow.trim() === "" ? "" : "%%{y}%%\n")
+                : await formatMermaid(input.split(character).join("\n"))
               : `treeView-beta\n  ${keyword} ${text}\n${tailsOfATitleThatStaysAsWritten[follow]}`
             await expectFormattedTitle(input, expected)
           }

@@ -9,6 +9,7 @@ import type {
   TreeviewNode,
 } from "@mmd-toolkit/ast"
 import {
+  isMetadataLine,
   treeviewBoxCharacters,
   treeviewBranchCharacters,
 } from "./treeview-characters.ts"
@@ -27,7 +28,6 @@ import {
 } from "./source.ts"
 import type { TreeviewLine, TreeviewPhysicalLine } from "./treeview-layout.ts"
 import {
-  isMetadataLine,
   isTreeviewCommonStatement,
   treeviewPhysicalLines,
 } from "./treeview-layout.ts"

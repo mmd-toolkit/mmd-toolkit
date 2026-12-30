@@ -10,6 +10,8 @@ import {
   readGap,
   beforeLineBreak,
   keepsCommentSpacing,
+  takesSpaceBetweenDirectives,
+  findDirectiveSpacesBeforeColon,
 } from "./gap.ts"
 import {
   findKeptBreaks,
@@ -21,12 +23,14 @@ import {
   findLineFeedAfterDirective,
 } from "./kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
+import { printWithEdits } from "./layout.ts"
 import type { Line } from "./lines.ts"
 import {
   lineBreakBetween,
   printAsWritten,
   printTextGap,
   withLeading,
+  withLineStart,
   withTrailing,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
@@ -522,7 +526,7 @@ export function printAtoms(
             indentation.statement,
           )
         } else current.push(printAsWritten(source, previous.end, atom.start))
-        current.push(atom.doc ?? printAsWritten(source, atom.start, atom.end))
+        current.push(printAtomText(source, atom))
         currentEndsWithWhitespace = endsWithSpaceOrTab(text)
         previous = atom
         continue
@@ -749,7 +753,7 @@ export function printAtoms(
           )
           // Nothing follows the directive on its line, so it takes no space
           // after it.
-          const directiveLine = beforeLineBreak(leading)
+          const directiveLine = beforeLineBreak(leading.standingApart())
           current = [directiveLine.doc]
           currentEndsWithWhitespace = directiveLine.endsWithWhitespace
         }
@@ -772,7 +776,7 @@ export function printAtoms(
             ) ?? [builders.literalline])
           : undefined
         if (!followsDirective && leading !== null)
-          current = [withLeading(leading, "")]
+          current = [withLineStart(leading, "")]
       } else {
         const inline = inlineAtomGap(source, layout, previous, atom, gap)
         if (inline !== null) {
@@ -799,16 +803,15 @@ export function printAtoms(
               (gap.trailing === null
                 ? gap.leading.spaceBefore
                 : gap.trailing.spaceAfter)
+            const run = spaced ? gap.leading.standingApart() : gap.leading
             const leading =
-              after === undefined
-                ? gap.leading
-                : { ...gap.leading, spaceAfter: after }
+              after === undefined ? run : { ...run, spaceAfter: after }
             current = [current, spaced ? " " : "", withLeading(leading, "")]
           }
         }
       }
     }
-    current.push(atom.doc ?? printAsWritten(source, atom.start, atom.end))
+    current.push(printAtomText(source, atom))
     currentEndsWithWhitespace = endsWithSpaceOrTab(text)
     previous = atom
   }
@@ -830,6 +833,34 @@ export function printAtoms(
     }),
     endsWithWhitespace: lines[lines.length - 1].endsWithWhitespace,
   }
+}
+
+/**
+ * What is printed for an atom: its doc, or its text, with a space between the
+ * directives that `findDirectiveSpacesBeforeColon` sets apart.
+ */
+function printAtomText(source: Source, atom: Atom): Doc {
+  // A doc without edits holds no text of the atom as written.
+  const spaces =
+    atom.doc !== undefined && atom.edits === undefined
+      ? []
+      : findDirectiveSpacesBeforeColon(source, atom.start, atom.end).filter(
+          // Some layouts have put their own space there.
+          (offset) =>
+            atom.edits?.some(
+              ({ range }) => range[0] === offset && range[1] === offset,
+            ) !== true,
+        )
+  if (spaces.length === 0)
+    return atom.doc ?? printAsWritten(source, atom.start, atom.end)
+  const edits: TextEdit[] = [
+    ...(atom.edits ?? []),
+    ...spaces.map((offset): TextEdit => ({
+      range: [offset, offset],
+      replacement: " ",
+    })),
+  ].sort((a, b) => a.range[0] - b.range[0] || a.range[1] - b.range[1])
+  return printWithEdits(source, [atom.start, atom.end], edits)
 }
 
 /** A line of a statement, and whether it starts at the statement's indentation. */
@@ -877,6 +908,10 @@ function inlineAtomGap(
   const written = source.text.slice(previous.end, atom.start)
   if (keepsSeparatorGap(source, layout, previous.end, atom))
     return { doc: written }
+  // Directives that touch each other can be parts of their own, as after the
+  // name of an agentflow heading.
+  if (written === "" && takesSpaceBetweenDirectives(source, atom.start))
+    return { doc: " ", spaced: true }
   // Inside a stretch of the line rule, keep whether whitespace was written.
   const whitespace = isInsideStyleRuleStretch(source, previous.end, atom.start)
     ? written === ""

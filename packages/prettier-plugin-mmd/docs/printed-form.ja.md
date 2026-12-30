@@ -377,7 +377,8 @@ JavaScript では `x =`、`// c`、`1;` を 3 行で、YAML では `a:`、`# c`�
 同じ行の後ろのテキストは、コメントと一緒に取り除かれ、
 ほかのテキストの後の `%%` をコメントとして読まない図種があるからである。
 
-[fixture: journey/multi-line-statements/comment-line-inside-kept] [fixture:
+[fixture: journey/multi-line-statements/comment-line-inside-title-indented]
+[fixture:
 sequence/multi-line-statements/autonumber-directive-continuation]
 
 コメントの本文は、印の後から、先頭の空白と中の空白の連なりも含めて、
@@ -1281,6 +1282,17 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
   Prettier も、同じように意味を持たない GraphQL の引数のコンマを落とす。
   コンマだけの一覧は、コンマ 1 つにする。
   文には一覧が要るからである。
+- gitGraph の commit のメッセージを裸の文字列で書いた形は、
+  `msg:` の後に印字する。
+  `commit "fix"` は `commit msg: "fix"` になる。
+  裸の文字列を受け付ける版はどれも 2 つの形を同じに描く。
+  ただし、足す `msg:` で mermaid.js がその行で無視する `;` が変わる行は別で、
+  裸の文字列のままにする（[Messages](./gitgraph.ja.md#messages) を参照）。
+  最も古い版は、
+  `msg:` の後なら受け付ける裸の文字列の一部を拒否する（詳しくは
+  [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+  を参照）。
+  予約語があると文字列が何かが分かるが、裸の文字列は id やタグに読める。
 - テキストが複数行にわたる閉じた説明ブロックは、括弧をそれぞれ単独の行に置く。
   2 行の `accDescr {first` と `second}` は、`accDescr {`、`first`、`second`、
   `}` の 4 行になり、
@@ -1426,14 +1438,6 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
   [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
   を参照）。
   語は向きを表すと分かるが、記号だけでは書きかけの印に見える。
-- gitGraph の commit のメッセージを裸の文字列で書いた形は、
-  `msg:` の後に印字する。
-  `commit "fix"` は `commit msg: "fix"` になる。
-  裸の文字列を受け付ける版はどれも 2 つの形を同じに描き、最も古い版は、
-  `msg:` の後なら受け付ける裸の文字列の一部を拒否する（詳しくは
-  [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-  を参照）。
-  予約語があると文字列が何かが分かるが、裸の文字列は id やタグに読める。
 - architecture 図の矢印の先は、線の左では `<`、右では `>` と書く。
   `a:B >--< T:b` は `a:B <--> T:b`、`a:R >-- L:b` は `a:R <-- L:b` である。
   mermaid.js は、どちら側のどちらの文字も、その端の矢じりとして読み、
