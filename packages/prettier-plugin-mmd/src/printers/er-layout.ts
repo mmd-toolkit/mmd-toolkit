@@ -43,6 +43,7 @@ import {
   spansLinesThatCannotJoin,
   toAsciiLowerCase,
 } from "./layout.ts"
+import { printAsWritten } from "./lines.ts"
 import {
   followsSplitKeyword,
   holdsAttributeTildeBefore,
@@ -67,6 +68,7 @@ import {
 import {
   findFirstIndex,
   findStructuralToken,
+  findStructuralTokenEndingBefore,
   previousRead,
   findTokenEndingBefore,
   findTokensBetween,
@@ -224,10 +226,10 @@ function keepsDirectionLineAfter(source: Source, closing: Token): boolean {
 /**
  * Whether an entity statement has an attribute block whose `}` lies on a later
  * line than its `{`, after text that a joining region cuts: mermaid.js reads
- * the text up to the `{` as one line, which is printed as written, and the
- * attributes and the `}` lie outside that line, so they are printed as the
- * block of any entity, also where the entity stands after another statement on
- * the line (docs/er.md, Multi-line statements).
+ * the text up to the `{` as one line, which is printed as written up to the gap
+ * before the `{`, and the attributes and the `}` lie outside that line, so they
+ * are printed as the block of any entity, also where the entity stands after
+ * another statement on the line (docs/er.md, Multi-line statements).
  */
 export function isBlockAfterJoinedLine(
   source: Source,
@@ -475,8 +477,8 @@ export function findSubgraphHeaderEnd(
 }
 
 /**
- * Whether a joining region joins the line that opens an attribute block, which
- * is then printed as written up to what follows its `{`.
+ * Whether a joining region joins the line that opens an attribute block, from
+ * the start of that line to the `{`.
  */
 export function opensJoinedLine(
   source: Source,
@@ -500,7 +502,17 @@ export function layoutBlockOpening(
   statement: ErEntityStatement,
   opening: Token,
 ): AtomLayout {
-  if (opensJoinedLine(source, statement, opening)) {
+  // On a line that a region joins, the name, the alias, and the classes are
+  // printed as written: the whitespace between them is inside what mermaid.js
+  // reads as one line. The gap before the `{` is no part of them, unless a
+  // region lies in it.
+  const headEnd = opensJoinedLine(source, statement, opening)
+    ? findStructuralTokenEndingBefore(source, opening.range[0])?.range[1]
+    : undefined
+  if (
+    headEnd !== undefined &&
+    holdsJoiningRegion(source, headEnd, opening.range[0])
+  ) {
     return keptAsWritten(statement.range[0], opening.range[1])
   }
   const rules = entityHeaderRules(source, statement)
@@ -513,7 +525,15 @@ export function layoutBlockOpening(
       collectValueNodes(statement, erValueNodeTypes).filter(
         (value) => value.range[1] <= opening.range[0],
       ),
-      [],
+      headEnd === undefined
+        ? []
+        : [
+            {
+              start: statement.range[0],
+              end: headEnd,
+              doc: printAsWritten(source, statement.range[0], headEnd),
+            },
+          ],
     ),
     rules,
     outdented: new Set(),
