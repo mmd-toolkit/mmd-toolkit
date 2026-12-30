@@ -6038,7 +6038,7 @@ Prettier は `//    spaced   text` を書かれたまま印字します。
 
 [fixture: flowchart/data-blocks/comment-text-as-written]
 [fixture: data-blocks/indented-comment-line]
-[fixture: agentflow/data-blocks/comment-line-in-a-block-scalar-kept]
+[fixture: data-blocks/comment-line-in-a-block-scalar-kept]
 
 入力
 ([data-blocks/deep-nested-yaml-input.mmd](../tests/fixtures/flowchart/data-blocks/deep-nested-yaml-input.mmd)):

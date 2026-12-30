@@ -5876,7 +5876,7 @@ written, as Prettier prints `//    spaced   text` as written.
 
 [fixture: flowchart/data-blocks/comment-text-as-written] [fixture:
 data-blocks/indented-comment-line] [fixture:
-agentflow/data-blocks/comment-line-in-a-block-scalar-kept]
+data-blocks/comment-line-in-a-block-scalar-kept]
 
 Input
 ([data-blocks/deep-nested-yaml-input.mmd](../tests/fixtures/flowchart/data-blocks/deep-nested-yaml-input.mmd)):
