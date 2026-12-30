@@ -6823,25 +6823,25 @@ joins a vertex or a subgraph inside it to one outside it. A subgraph has no
 direction of its own here where the first subgraph with its id, in the order of
 their `end`, has no `direction` statement, whatever a later one with that id
 holds: the pinned mermaid.js takes the direction of the first one, and a later
-one adds only its members. A subgraph that holds at any depth a member with its
-own id which no earlier subgraph has (a nested subgraph, a vertex, or another
-member that the specification counts, such as the value of an `accTitle`) is an
-exception: it has no direction of its own only where no subgraph with its id has
-a `direction` statement, since the versions that draw such a figure draw it the
-same with `TB` and with `TD`, and the others reject both. So the header stays as
-written where the flowchart has such a subgraph, and is printed `TD` otherwise:
-with no subgraph, with only subgraphs that a link joins to the outside, that
-have a direction of their own, or that are empty. The members of a subgraph are
-those that the specification defines (a vertex that an earlier subgraph has
-belongs to that one; a nested subgraph is a member of the one around it, so its
-vertices are inside both), except that the value of an `accTitle` or `accDescr`
-statement and a `;`, which the list of the specification holds too, are no node
-of the figure: a subgraph that holds only them is empty, also where a `click`
-names the same id as such a value. A link to the id of the subgraph itself, or
-from it, does not join it to the outside, and a `subgraph` in a label, an id, or
-a comment is no subgraph. A subgraph name of one word, without a title or
-quotes, after more than one whitespace character (see
-[Subgraph header](#subgraph-header)) is a generated id in this rule, as the
+one adds only its members. So the header stays as written where the flowchart
+has such a subgraph, and is printed `TD` otherwise: with no subgraph, with only
+subgraphs that a link joins to the outside, that have a direction of their own,
+or that are empty. It is printed `TD` too where some subgraph holds, at any
+depth, a member with its own id which no earlier subgraph has (a nested
+subgraph, a vertex, or another member that the specification counts, such as the
+value of an `accTitle`), as `subgraph I` does with `A --> I` inside it, whatever
+the other subgraphs of the flowchart are: every version that counts rejects such
+a figure, or draws it the same with `TB` and with `TD`. The members of a
+subgraph are those that the specification defines (a vertex that an earlier
+subgraph has belongs to that one; a nested subgraph is a member of the one
+around it, so its vertices are inside both), except that the value of an
+`accTitle` or `accDescr` statement and a `;`, which the list of the
+specification holds too, are no node of the figure: a subgraph that holds only
+them is empty, also where a `click` names the same id as such a value. A link to
+the id of the subgraph itself, or from it, does not join it to the outside, and
+a `subgraph` in a label, an id, or a comment is no subgraph. A subgraph name of
+one word, without a title or quotes, after more than one whitespace character
+(see [Subgraph header](#subgraph-header)) is a generated id in this rule, as the
 versions that draw the two headers differently read it. Every other version that
 counts draws the figure the same with the two, with the layout that each version
 uses by default and with the other one where it has two (see
@@ -6881,9 +6881,13 @@ direction/header-tb-subgraph-holding-its-id-deeper-with-direction] [fixture:
 direction/header-tb-subgraph-holding-a-vertex-of-its-id-with-direction]
 [fixture:
 direction/header-tb-subgraph-holding-an-acctitle-of-its-id-with-direction]
-[fixture: direction/header-tb-subgraph-holding-its-id-without-direction-kept]
-[fixture: direction/header-tb-subgraph-whose-id-an-earlier-one-holds-kept]
-[fixture: direction/header-tb-later-subgraph-with-a-direction-kept] [fixture:
+[fixture: direction/header-tb-subgraph-holding-its-id-without-direction]
+[fixture: direction/header-tb-subgraph-linked-from-inside-to-its-id] [fixture:
+direction/header-tb-subgraph-holding-its-id-beside-an-unlinked-one] [fixture:
+direction/header-tb-subgraph-holding-its-generated-id] [fixture:
+direction/header-elk-tb-subgraph-holding-its-id] [fixture:
+direction/header-tb-subgraph-whose-id-an-earlier-one-holds-kept] [fixture:
+direction/header-tb-later-subgraph-with-a-direction-kept] [fixture:
 direction/header-tb-earlier-subgraph-with-a-direction] [fixture:
 direction/header-tb-empty-subgraph] [fixture:
 direction/header-tb-subgraph-acc-title-only] [fixture:
@@ -6918,6 +6922,7 @@ direction/header-no-direction-unlinked-subgraph-kept] [fixture:
 direction/header-graph-no-direction-unlinked-subgraph-kept] [fixture:
 direction/header-no-direction-link-from-inside-to-subgraph-id-kept] [fixture:
 direction/header-graph-no-direction-link-from-inside-to-subgraph-id-kept]
+[fixture: direction/header-no-direction-subgraph-linked-from-inside-to-its-id]
 [fixture: direction/header-elk-no-direction-unlinked-subgraph-kept]
 
 The `TD` of a `direction` statement is printed `TB`, as the examples of the
@@ -6926,8 +6931,8 @@ documentation write `TB` in such a statement 3 times and `TD` never:
 the `TD` draws the two the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The `TD` stays where a subgraph that no link joins to the outside holds, at any
-depth, a subgraph that has no direction of its own (as said above of the header,
-without the exception for one that holds its own id, which 12.3.0 lays out
+depth, a subgraph that has no direction of its own (as said above of the header;
+that a subgraph holds its own id does not change this, since 12.3.0 lays it out
 differently there where the text sets `layout: dagre`), has a member, and that
 no link joins to the outside, since some of the versions that count lay the
 inner one out differently with `TD` than with `TB` (see
