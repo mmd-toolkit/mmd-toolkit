@@ -34,7 +34,8 @@ since: v0.1.0
 ```mmd
 %% eslint @mmd-toolkit/requirement-no-unclosed-description-block: error
 requirementDiagram
-  accDescr { x
+  accDescr {
+    x
     requirement r {
     id: 1
   }
