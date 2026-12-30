@@ -312,7 +312,8 @@ function numberFormOf(
   if (node.type !== "TreemapLeaf") return shortestNumber(text)
   // mermaid.js takes every `,` out of the value of a treemap leaf before it
   // reads it (docs/treemap.md, Numbers).
-  if (!isUnsigned(text)) return undefined
+  // A value with `_` stays as written, its `,` too.
+  if (!isUnsigned(text) || text.includes("_")) return undefined
   // A `,` that does not group thousands may be a slip for the decimal point,
   // which only its author can correct (docs/treemap.md, Numbers).
   if (hasMisplacedComma(text)) return undefined

@@ -2083,14 +2083,18 @@ function followsKeptSpaceBeforeColon(source: Source, offset: number): boolean {
 }
 
 /**
- * Where the line of the comment at `offset` starts, for a comment with text
- * after its mark that only directives, and the spaces and tabs beside them,
- * stand before on its line: mermaid.js removes such a line.
+ * Where the line of the comment at `offset` starts, where only directives, and
+ * the spaces and tabs beside them, stand before it on its line and mermaid.js
+ * removes it as a comment line once the spaces and tabs at its end are left out
+ * (see `isCommentLine`).
  */
 function startOfDirectiveCommentLine(
   source: Source,
   offset: number,
 ): number | undefined {
+  const { comments } = source.root
+  const comment =
+    comments[findFirstIndex(comments, ({ range }) => range[0] >= offset)]
   let position = offset
   let holdsDirective = false
   for (;;) {
@@ -2101,11 +2105,11 @@ function startOfDirectiveCommentLine(
     position = directive.range[0]
   }
   const before = source.text[position - 1]
-  let after = offset + "%%".length
-  while (isSpaceOrTab(source.text[after])) after++
   return holdsDirective &&
+    comment?.range[0] === offset &&
     (position === 0 || before === "\n" || isLineSeparator(before)) &&
-    !["\n", "\r", undefined].includes(source.text[after])
+    isCommentLine(source.text, source.root, comment) &&
+    !trimsToBarePercents(source, comment, isSpaceOrTab)
     ? position
     : undefined
 }
