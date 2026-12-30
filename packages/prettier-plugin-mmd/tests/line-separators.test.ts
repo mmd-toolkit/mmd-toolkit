@@ -3665,7 +3665,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 before a directive and the closing end before a direction title in an ER diagram",
     "erDiagram\nsubgraph s\nA\n\u2028%%{init: {}}%% end accTitle:\ndirection LR\n",
-    "erDiagram\n  subgraph s\n    A\n\u2028%%{init: {}}%% end accTitle:\ndirection LR\n",
+    "erDiagram\n  subgraph s\n    A\n    \u2028%%{init: {}}%% end accTitle:\ndirection LR\n",
   ],
   [
     "U+2028 between a directive and the colon of an accessibility title before a direction in an ER diagram",
@@ -4705,7 +4705,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "whitespace between the statements of a line that a comment line after U+2028 joins with the next line",
     "erDiagram\nA   ||--o{   B : x\u2028%% c\n Bar   {   int   id   }\n",
-    "erDiagram\n  A   ||--o{   B : x\u2028%% c\n Bar   {   int   id   }\n",
+    "erDiagram\n  A   ||--o{   B : x\u2028%% c\n Bar {   int   id   }\n",
   ],
   [
     "ER the quotes of the names of a relationship on a line that a comment line after U+2028 joins",
@@ -5298,39 +5298,69 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  A\u2028%% c\nBar {\n  }\u2028%% d\nQux\n",
   ],
   [
-    "two spaces before the opening brace of an entity that follows a name that a comment line cuts",
+    "one space before the opening brace, written as three spaces, of an entity that follows a name that a comment line cuts",
     "erDiagram\nA\u2028%% c\nBar Zed   {\nint id\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar Zed   {\n    int id\n  }\n",
+    "erDiagram\n  A\u2028%% c\nBar Zed {\n    int id\n  }\n",
   ],
   [
-    "two spaces before the opening brace of an empty attribute block of an entity that follows a name that a comment line cuts",
+    "one space before the opening brace, written as three spaces, of an empty attribute block of an entity that follows a name that a comment line cuts",
     "erDiagram\nA\u2028%% c\nBar Zed   {\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar Zed   {}\n",
+    "erDiagram\n  A\u2028%% c\nBar Zed {}\n",
   ],
   [
-    "a tab before the opening brace of an entity that follows a name that a comment line cuts",
+    "one space before the opening brace, written as three spaces, of an attribute block on one line of an entity that follows a name that a comment line cuts",
+    "erDiagram\nA\u2028%% c\nBar Zed   {int id}\n",
+    "erDiagram\n  A\u2028%% c\nBar Zed {int id}\n",
+  ],
+  [
+    "one space before the opening brace, written as three spaces, of an empty block on one line of an entity that follows a name that a comment line cuts",
+    "erDiagram\nA\u2028%% c\nBar Zed   {}\n",
+    "erDiagram\n  A\u2028%% c\nBar Zed {}\n",
+  ],
+  [
+    "one space before the opening brace of an empty block that stays over two lines, of an entity that follows a name that a comment line cuts",
+    "erDiagram\nA\u2028%% c\nBar Zed   {\n} %% direction RL\n",
+    "erDiagram\n  A\u2028%% c\nBar Zed {\n  } %% direction RL\n",
+  ],
+  [
+    "one space before the opening brace of an empty block whose closing line a comment line after U+2028 joins with the next line",
+    "erDiagram\nBar   {\n}\u2028%% c\n",
+    "erDiagram\n  Bar {\n  }\u2028%% c\n",
+  ],
+  [
+    "one space before the opening brace, written as three spaces, of an entity that follows a name that a comment line after U+2029 cuts",
+    "erDiagram\nA\u2029%% c\nBar Zed   {\nint id\n}\n",
+    "erDiagram\n  A\u2029%% c\nBar Zed {\n    int id\n  }\n",
+  ],
+  [
+    "an attribute block on one line, on a line that a comment line after U+2028 joins and that holds a semicolon, stays as written",
+    'erDiagram\nA\u2028%% c\nBar   {int id} B["x;y"]\n',
+    'erDiagram\n  A\u2028%% c\nBar   {int id} B["x;y"]\n',
+  ],
+  [
+    "one space before the opening brace, written as a tab, of an entity that follows a name that a comment line cuts",
     "erDiagram\nA\u2028%% c\nBar Zed\t{\nint id\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar Zed\t{\n    int id\n  }\n",
+    "erDiagram\n  A\u2028%% c\nBar Zed {\n    int id\n  }\n",
   ],
   [
-    "an alias with spaces before the opening brace of an entity that follows a name that a comment line cuts",
+    "an alias as written, with one space before the opening brace, of an entity that follows a name that a comment line cuts",
     'erDiagram\nA\u2028%% c\nBar Zed [ "x" ]   {\nint id\n}\n',
-    'erDiagram\n  A\u2028%% c\nBar Zed [ "x" ]   {\n    int id\n  }\n',
+    'erDiagram\n  A\u2028%% c\nBar Zed [ "x" ] {\n    int id\n  }\n',
   ],
   [
-    "CSS classes with spaces before the opening brace of an entity that follows a name that a comment line cuts",
+    "CSS classes as written, with one space before the opening brace, of an entity that follows a name that a comment line cuts",
     "erDiagram\nA\u2028%% c\nBar Zed ::: k , m   {\nint id\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar Zed ::: k , m   {\n    int id\n  }\n",
+    "erDiagram\n  A\u2028%% c\nBar Zed ::: k , m {\n    int id\n  }\n",
   ],
   [
-    "a directive before the opening brace of an entity that follows a name that a comment line cuts",
+    "one space between a directive and the opening brace of an entity that follows a name that a comment line cuts",
     "erDiagram\nA\u2028%% c\nBar Zed %%{init: {}}%%   {\nint id\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar Zed %%{init: {}}%%   {\n    int id\n  }\n",
+    "erDiagram\n  A\u2028%% c\nBar Zed %%{init: {}}%% {\n    int id\n  }\n",
   ],
   [
-    "two spaces before the opening brace of an entity that starts the line, after a comment line after U+2028",
+    "one space before the opening brace, written as three spaces, of an entity that starts the line, after a comment line after U+2028",
     "erDiagram\nA\u2028%% c\nBar   {\nint id\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar   {\n    int id\n  }\n",
+    "erDiagram\n  A\u2028%% c\nBar {\n    int id\n  }\n",
   ],
   [
     "an attribute that starts on the line of the opening brace and goes on over the next line, after a comment line after U+2028 inside the name of an ER entity",
@@ -7150,6 +7180,46 @@ const ganttLineSeparatorExamples: readonly (readonly [
     "Gantt: U+2028 after a directive that ends the date format",
     "gantt\ndateFormat X %%{init: {}}%%\u2028\n",
     "gantt\n  dateFormat X %%{init: {}}%%\n",
+  ],
+  [
+    "Gantt: U+2028 before a task at a hash after the date format",
+    "gantt\ndateFormat X\u2028#a : 2024-01-01, 1d\n",
+    "gantt\n  dateFormat X\n  #a : 2024-01-01, 1d\n",
+  ],
+  [
+    "Gantt: U+2029 before a task at a hash after the date format",
+    "gantt\ndateFormat X\u2029#a : 2024-01-01, 1d\n",
+    "gantt\n  dateFormat X\n  #a : 2024-01-01, 1d\n",
+  ],
+  [
+    "Gantt: U+2028, a directive, and a task at a hash after the date format",
+    "gantt\ndateFormat X\u2028%%{init: {}}%% #a : 2024-01-01, 1d\n",
+    "gantt\n  dateFormat X\n  %%{init: {}}%%\n  #a : 2024-01-01, 1d\n",
+  ],
+  [
+    "Gantt: U+2028 before a task at a hash on a line that keeps its semicolon",
+    "gantt\ndateFormat X\u2028#a : 2024-01-01, 1d; b : 1d\n",
+    "gantt\n  dateFormat X\u2028#a : 2024-01-01, 1d; b : 1d\n",
+  ],
+  [
+    "Gantt: U+2028 before a task at a hash whose data is whitespace only",
+    "gantt\ndateFormat X\u2028#a :\u00a0\n",
+    "gantt\n  dateFormat X\u2028#a :\u00a0\n",
+  ],
+  [
+    "Gantt: U+2028 before a task at a hash on a line that a comment joins",
+    "gantt\ndateFormat X\u2028#a : 1d\u2028%% c\nb : 1d\n",
+    "gantt\n  dateFormat X\u2028#a : 1d\u2028%% c\nb : 1d\n",
+  ],
+  [
+    "Gantt: U+2028, a directive over two lines, and a task at a hash",
+    "gantt\ndateFormat X\u2028%%{init:\n{}}%% #a : 2024-01-01, 1d\n",
+    "gantt\n  dateFormat X\n  %%{init:\n{}}%%\n  #a : 2024-01-01, 1d\n",
+  ],
+  [
+    "Gantt: U+2028, an unclosed directive, and a task at a hash",
+    "gantt\ndateFormat X\u2028%%{x y #a : 2024-01-01, 1d\n",
+    "gantt\n  dateFormat X\n  %%{x y #a : 2024-01-01, 1d\n",
   ],
   [
     "Gantt: a U+2028 at the end of the date format D",
@@ -14775,7 +14845,7 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "gantt: U+2028 between statements after a directive on a line that holds a `;`",
     "gantt\naccDescr {d;}%%{x}%%\u2028section s\n",
-    "gantt\n  accDescr: d;\n  %%{x}%% section s\n",
+    "gantt\n  accDescr: d;\n  %%{x}%%\n  section s\n",
   ],
   [
     "gantt: U+2028 between statements of a line that a comment line joins to the next",
@@ -14800,7 +14870,7 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "journey: U+2028 between statements after a directive on a line that holds a `;`",
     "journey\naccDescr {d;}%%{x}%%\u2028section s\n",
-    "journey\n  accDescr: d;\n  %%{x}%% section s\n",
+    "journey\n  accDescr: d;\n  %%{x}%%\n  section s\n",
   ],
   [
     "journey: U+2028 between statements of a line that a comment line joins to the next",
@@ -14825,7 +14895,7 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "timeline: U+2028 between statements after a directive on a line that holds a `;`",
     "timeline\naccDescr {d;}%%{x}%%\u2028section s\n",
-    "timeline\n  accDescr: d;\n  %%{x}%% section s\n",
+    "timeline\n  accDescr: d;\n  %%{x}%%\n  section s\n",
   ],
   [
     "timeline: U+2028 between statements of a line that a comment line joins to the next",
@@ -15418,6 +15488,16 @@ describe("a link label beside whitespace", () => {
       "agentflow label between two arrows that starts with a question mark after U+2028",
       "agentflow-beta TB\nA -- \u2028? --> B\n",
       "agentflow-beta TB\n  A -- \u2028? --> B\n",
+    ],
+    [
+      "agentflow label between pipes with U+2028 before a directive",
+      "agentflow-beta TB\nA -->\u2028%%{x}%%|text| B\n",
+      "agentflow-beta TB\n  A -->\u2028%%{x}%%|text| B\n",
+    ],
+    [
+      "agentflow label between pipes with U+2028 in an unclosed directive",
+      "agentflow-beta TB\nA -->%%{d: {}\u2028|x| B\n",
+      "agentflow-beta TB\n  A -->%%{d: {}\u2028|x| B\n",
     ],
     [
       "swimlane label between two arrows before U+2028",
@@ -48232,7 +48312,7 @@ const directiveAfterSeparatorExamples: readonly (readonly [
   [
     "railroad: a comment line of a semicolon, U+2028, a directive, two spaces, and a comment",
     'railroad-abnf-beta\n;style  kept \u2028 %%{x}%%  %% c\n\nr=( "x" );',
-    'railroad-abnf-beta\n  ;style  kept\n  %%{x}%% %% c\n\n  r = ("x");\n',
+    'railroad-abnf-beta\n  ;style  kept\n  %%{x}%% %% c\n\n  r = "x";\n',
   ],
   [
     "xychart: a line of a semicolon, U+2028, a directive, two spaces, and a comment",
@@ -48342,17 +48422,17 @@ const directiveAfterSeparatorExamples: readonly (readonly [
   [
     "railroad: a comment line of a semicolon, U+2028, a directive touching a comment",
     'railroad-abnf-beta\n;style  kept \u2028 %%{x}%%%% c\n\nr=( "x" );',
-    'railroad-abnf-beta\n  ;style  kept\n  %%{x}%% %% c\n\n  r = ("x");\n',
+    'railroad-abnf-beta\n  ;style  kept\n  %%{x}%% %% c\n\n  r = "x";\n',
   ],
   [
     "railroad: a comment line of a semicolon, U+2028, a directive, a tab, and a comment",
     'railroad-abnf-beta\n;style  kept \u2028 %%{x}%%\t%% c\n\nr=( "x" );',
-    'railroad-abnf-beta\n  ;style  kept\n  %%{x}%% %% c\n\n  r = ("x");\n',
+    'railroad-abnf-beta\n  ;style  kept\n  %%{x}%% %% c\n\n  r = "x";\n',
   ],
   [
     "railroad: a comment line of a semicolon, U+2029, a directive, two spaces, and a comment",
     'railroad-abnf-beta\n;style  kept \u2029 %%{x}%%  %% c\n\nr=( "x" );',
-    'railroad-abnf-beta\n  ;style  kept\n  %%{x}%% %% c\n\n  r = ("x");\n',
+    'railroad-abnf-beta\n  ;style  kept\n  %%{x}%% %% c\n\n  r = "x";\n',
   ],
   [
     "xychart: a line of a semicolon, U+2028, a directive touching a comment",
@@ -57149,12 +57229,12 @@ describe("a direction line that starts with %% after another statement on its li
     [
       "ER: keeps a direction line that starts with %% where a comment in the block before keeps the line before",
       "erDiagram\naccDescr {\na\u2028%% c\nx\nb} ; direction LR\u2028[direction TB]\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
-      "erDiagram\n  accDescr {\n    a\u2028%% c\nx\n    b}\n  ; direction LR [direction TB]\n  accDescr: a\n  %% direction TB\n  A ||--o{ B : x\n",
+      "erDiagram\n  accDescr {\n    a\u2028%% c\nx\n    b\n  }\n  ; direction LR [direction TB]\n  accDescr: a\n  %% direction TB\n  A ||--o{ B : x\n",
     ],
     [
       "ER: keeps a direction line that starts with %% where the line rule keeps the block before the line before",
       "erDiagram\naccDescr {\nstyle a:#x;\u2028b\nc} ; direction LR\u2028[direction TB]\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
-      "erDiagram\n  accDescr {\n    style a:#x;\u2028b\n    c}\n  ; direction LR [direction TB]\n  accDescr: a\n  %% direction TB\n  A ||--o{ B : x\n",
+      "erDiagram\n  accDescr {\n    style a:#x;\u2028b\n    c\n  }\n  ; direction LR [direction TB]\n  accDescr: a\n  %% direction TB\n  A ||--o{ B : x\n",
     ],
     [
       "ER: puts a direction line that starts with %% on a line of its own where an ignored `;` stands on a line before",
