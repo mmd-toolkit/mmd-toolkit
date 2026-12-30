@@ -35,6 +35,11 @@ const restored: readonly DbPair[] = [
     after: { title: "Sales report" },
   },
   {
+    name: "a run in an attribute value of a tag that is drawn as text",
+    before: { title: "<a href='/a   b'>x</a>" },
+    after: { title: "<a href='/a b'>x</a>" },
+  },
+  {
     name: "a run after the keyword of a dependency of a Gantt task",
     diagramType: "gantt",
     before: {
@@ -152,14 +157,10 @@ const kept: readonly DbPair[] = [
     after: { title: "a b" },
   },
   {
-    name: "a shorter run in an attribute value of a tag",
-    before: { title: "<a href='/a   b'>x</a>" },
-    after: { title: "<a href='/a b'>x</a>" },
-  },
-  {
-    name: "a shorter run in a value that a form feed stands before",
-    before: { title: "<a href=\f'/a   b'>x</a>" },
-    after: { title: "<a href=\f'/a b'>x</a>" },
+    name: "a shorter run in an attribute value of a tag of a block label",
+    diagramType: "block",
+    before: { root: { children: [{ label: "<a href='/a   b'>x</a>" }] } },
+    after: { root: { children: [{ label: "<a href='/a b'>x</a>" }] } },
   },
 ]
 
