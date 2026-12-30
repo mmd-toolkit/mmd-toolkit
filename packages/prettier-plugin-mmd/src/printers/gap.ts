@@ -332,6 +332,13 @@ export interface Gap {
    * (`BlockRules.rejectsLineRightAfter`).
    */
   readonly withDirectivesAsLine: Gap | null
+  /**
+   * In a gap within one line, the items before what follows the gap as a line
+   * of their own, where they are directives and a `;` that the line rule
+   * ignores; else null. The block printer prints it where directives stand
+   * between two statements.
+   */
+  readonly leadingLine: ItemLine | null
 }
 
 /**
@@ -523,6 +530,7 @@ export function readGap(
     whitespaceLineAfter: whitespaceLineSeen,
     semicolonLineRightAfter: lines[1].parts[0]?.separates === true,
     withDirectivesAsLine: null,
+    leadingLine: null,
   }
   if (lineRightAfter.canBeEmpty) return gap
   const afterDirectives = lineRightAfter.parts.findIndex(
@@ -908,13 +916,14 @@ function readSingleLine(
     : Math.max(line.afterLastSeparator, lastDirective)
   const before = line.parts.slice(0, split)
   const after = line.parts.slice(split)
+  const leading = toRun(source, after, line.spaceAfter)
   return {
     trailing: toRun(source, before, after.length > 0 || line.spaceAfter, {
       keepsSeparatorsBeforeItems: true,
       dropsSeparatorsBeforeComments,
     }),
     lines: [],
-    leading: toRun(source, after, line.spaceAfter),
+    leading,
     leadingDirectivesOnly: false,
     leadingStartsWithCommentLine: false,
     leadingPrintsCommentLine: false,
@@ -926,6 +935,19 @@ function readSingleLine(
     whitespaceLineAfter: false,
     semicolonLineRightAfter: false,
     withDirectivesAsLine: null,
+    leadingLine:
+      leading?.printsOnlyAbsentItems === true
+        ? {
+            ...toItemLine(
+              source,
+              { ...line, parts: after },
+              leading,
+              false,
+              false,
+            ),
+            indentation: "",
+          }
+        : null,
   }
 }
 
@@ -1424,6 +1446,8 @@ export interface LineEndPlace {
   readonly statement: Node | undefined
   /** Whether the line opens a block. */
   readonly opensBlock: boolean
+  /** Whether another statement stands before the statement on the line. */
+  readonly followsStatement?: boolean
 }
 
 /**
@@ -1549,7 +1573,13 @@ function findPlaceAt(source: Source, offset: number): LineEndPlace {
   return {
     statement,
     opensBlock: !source.text.slice(statement.range[0], offset).includes("\n"),
+    followsStatement: followsTextOnLine(source, statement.range[0]),
   }
+}
+
+/** Whether text stands before `offset` on its line. */
+export function followsTextOnLine(source: Source, offset: number): boolean {
+  return source.text.slice(lineStartOf(source, offset), offset).trim() !== ""
 }
 
 /**
@@ -1660,7 +1690,7 @@ function staysAtSemicolon(source: Source, offset: number): boolean {
 function staysTouching(
   source: Source,
   item: DirectiveItem | { readonly range: Range },
-  { statement, opensBlock }: LineEndPlace,
+  { statement, opensBlock, followsStatement }: LineEndPlace,
 ): boolean {
   const [offset, end] = item.range
   const { body } = source.root
@@ -1834,7 +1864,6 @@ function staysTouching(
     case "FlowchartClickCallbackStatement":
     case "FlowchartClickUrlStatement":
     case "GanttSectionStatement":
-    case "GanttTickIntervalStatement":
     case "JourneySectionStatement":
     case "SequenceAutonumberStatement":
     case "TimelineSectionStatement":
@@ -1847,23 +1876,20 @@ function staysTouching(
     case "GanttTodayMarkerStatement":
       return ["", "off"].includes(trimBlanks(statement.value.value))
     case "GanttDateFormatStatement":
-      // `D ` is read as another format than `D`, which draws another axis.
-      return ["", "D"].includes(statement.value.value.trim())
+    case "GanttTickIntervalStatement":
+      return readsSpaceAfterSettingValue(statement)
     case "GanttIncludesStatement":
     case "GanttExcludesStatement":
       return statement.items.length === 0
     case "SequenceParticipantStatement":
       return statement.data !== null && statement.alias === null
     // With the space, a period of the word `section` or `title` is read as
-    // the keyword: where its events follow on later lines, and on a line that
-    // another statement starts, which is printed as written.
+    // the keyword: where its events follow on later lines, and where another
+    // statement stands before it on the printed line.
     case "TimelinePeriodStatement":
       return (
         ["section", "title"].includes(statement.period.value.toLowerCase()) &&
-        (statement.events.length > 0 ||
-          source.text
-            .slice(lineStartOf(source, statement.range[0]), statement.range[0])
-            .trim() !== "")
+        (statement.events.length > 0 || followsStatement === true)
       )
     case "TimelineEventStatement":
       return statement.events.every((event) => event.value.trim() === "")
@@ -1884,6 +1910,19 @@ function staysTouching(
     default:
       return false
   }
+}
+
+/**
+ * Whether a space after the value of a Gantt setting is read as part of it and
+ * changes what is drawn, so that none is added or removed there.
+ */
+export function readsSpaceAfterSettingValue(statement: Node): boolean {
+  if (statement.type === "GanttTickIntervalStatement") return true
+  // `D ` is read as another format than `D`, which draws another axis.
+  return (
+    statement.type === "GanttDateFormatStatement" &&
+    ["", "D"].includes(statement.value.value.trim())
+  )
 }
 
 /**
@@ -3446,10 +3485,20 @@ export function includesLineSeparator(text: string): boolean {
 
 /**
  * Prints an item as written: its source text. A directive may span lines;
- * its inner lines keep their source columns.
+ * its inner lines keep their source columns. A comment of a sankey diagram
+ * loses the whitespace characters at its end (docs/sankey.md, Whitespace
+ * characters).
  */
 function printItem(source: Source, item: GapItem): Doc {
-  return replaceEndOfLine(source.text.slice(item.range[0], item.range[1]))
+  const [start] = item.range
+  let end = item.range[1]
+  if (
+    item.type === "Comment" &&
+    source.root.body.type === "SankeyDiagram" &&
+    !trimsToBarePercents(source, item)
+  )
+    while (end > start && isWhitespace(source.text[end - 1])) end--
+  return replaceEndOfLine(source.text.slice(start, end))
 }
 
 /**

@@ -10,6 +10,7 @@ import {
 } from "./gap.ts"
 import { printAsWritten } from "./lines.ts"
 import { findErTildeBreaks, separatorEndsTildeWord } from "./er-kept-lines.ts"
+import { findTimelineHeaderLineStatements } from "./timeline-header-line.ts"
 import {
   findLinesEndedBySemicolon,
   findSemicolonLines,
@@ -21,10 +22,14 @@ import {
   lineStartOf,
   semicolonSegmentEnd,
   spansLines,
+  findLineBreakCandidates,
   findLineFeedAfterDirective,
   findKeptBreaks,
   gapKeepsLineBreak,
   findLinesWithOwnSemicolons,
+  holdsIgnoredSemicolon,
+  printsClosingOnOwnLine,
+  holdsOwnSemicolonIn,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
 import { isHeldByColonForm } from "./accessibility-form.ts"
@@ -879,6 +884,175 @@ export function formatDescriptionBlock(
   return breakBeforeClosingAfterDirectives(source, block, described)
 }
 
+/** The `;` that the line rule ignores from `from` to the end of its line. */
+function findIgnoredSemicolonsOfLine(source: Source, from: number): number[] {
+  const end = lineEndOf(source, from)
+  return [...source.ignoredSemicolons].filter(
+    (offset) => from <= offset && offset < end,
+  )
+}
+
+/**
+ * Whether the braces of a closed block with text over lines go on lines of
+ * their own (docs/printed-form.md, rule 4). They stay where they are written
+ * where moving them changes what is drawn: on the header line of a timeline,
+ * where a text that starts with `%%` on the line of the `{` would become a
+ * comment, where the line rule would ignore another `;`, and where a line
+ * break would become part of a directive that is not closed. `leavesLine`
+ * says whether the block printer puts an `end` or a divider after the `}` on a
+ * line of its own.
+ */
+export function putsBracesOnOwnLines(
+  source: Source,
+  block: AccDescrBlock,
+  leavesLine: (closingStart: number) => boolean = (closingStart) =>
+    printsClosingOnOwnLine(source, closingStart),
+): boolean {
+  const closing = findAccDescrBlockClosing(source, block)
+  if (
+    closing === null ||
+    block.value === null ||
+    !textRead(source, ...block.value.range)
+      .trim()
+      .includes("\n")
+  )
+    return false
+  const keyword = expectToken(
+    findTokenStartingAt(source, block.range[0]),
+    "the description keyword",
+  )
+  const opening = expectToken(
+    findDescriptionOpening(source, keyword, block.opening),
+    "the description opener",
+  )
+  // mermaid.js removes the directives before it reads the comments, so a `%%`
+  // behind directives stands at the start of the text too.
+  let textStart = opening.range[1]
+  for (;;) {
+    // `\s` after the `{` covers more than spaces and tabs.
+    while (
+      textStart < source.text.length &&
+      source.text[textStart] !== "\n" &&
+      source.text[textStart].trim() === ""
+    )
+      textStart++
+    const trivia = findTriviaAt(source, textStart)
+    if (trivia?.type !== "Directive") break
+    textStart = trivia.range[1]
+  }
+  // What stands on the line of a directive that is not closed stays as written:
+  // a line break after its word would become part of it.
+  const touchesUnclosedDirective = findTriviaBetween(
+    source,
+    opening.range[1],
+    closing,
+  ).some(
+    (trivia) =>
+      trivia.type === "Directive" &&
+      !trivia.closed &&
+      (lineStartOf(source, trivia.range[0]) ===
+        lineStartOf(source, opening.range[1]) ||
+        lineStartOf(source, trivia.range[1]) === lineStartOf(source, closing)),
+  )
+  return !(
+    touchesUnclosedDirective ||
+    findTimelineHeaderLineStatements(source).some(
+      (statement) => statement.range[0] === block.range[0],
+    ) ||
+    (source.root.body.type !== "AgentflowDiagram" &&
+      source.text.startsWith("%%", textStart) &&
+      findTriviaAt(source, textStart) === undefined) ||
+    // Moving a brace changes which text stands on a line with it, and so which
+    // `;` the line rule ignores. A `;` after the `}` that is not dropped, as on
+    // a line that holds another `;`, would leave the line of the text.
+    findIgnoredSemicolonsOfLine(source, closing).some(
+      (offset) =>
+        offset > closing &&
+        (!isDroppedSemicolon(source, offset) ||
+          textRead(source, lineStartOf(source, closing), closing).includes(
+            ";",
+          )),
+    ) ||
+    leavesStatementsWithoutSemicolon(
+      source,
+      block,
+      opening,
+      closing,
+      leavesLine,
+    ) ||
+    // A statement before the keyword leaves the line of the text after the `{`.
+    (textRead(
+      source,
+      lineStartOf(source, block.range[0]),
+      block.range[0],
+    ).trim() !== "" &&
+      findIgnoredSemicolonsOfLine(source, opening.range[1]).length > 0)
+  )
+}
+
+/**
+ * Whether moving a brace would take a `;` off a line that holds other
+ * statements and no `;` that keeps them together: the next format would then
+ * split them (docs/compatibility.md, Lines that hold a `;`).
+ */
+function leavesStatementsWithoutSemicolon(
+  source: Source,
+  block: AccDescrBlock,
+  opening: Token,
+  closing: number,
+  leavesLine: (closingStart: number) => boolean,
+): boolean {
+  // An `end`, or a divider of a sequence diagram, that the block printer takes
+  // off the line, and what follows it, are no statements that stay with the `}`.
+  const next = findTokensBetween(
+    source,
+    closing + 1,
+    lineEndOf(source, closing),
+  ).find((token) => isStructural(source, token))
+  const afterClosing =
+    next !== undefined &&
+    findLineBreakCandidates(source)
+      .get(lineStartOf(source, next.range[0]))
+      ?.includes(next) === true &&
+    leavesLine(next.range[0])
+      ? next.range[0]
+      : lineEndOf(source, closing)
+  const sides = [
+    // The statements after the `}` stay on a line with the `}` alone.
+    {
+      statements: [closing + 1, afterClosing],
+      moved: [lineStartOf(source, closing), closing],
+    },
+    // The statements before the keyword stay on a line with the `{` alone.
+    {
+      statements: [lineStartOf(source, block.range[0]), block.range[0]],
+      moved: [opening.range[1], lineEndOf(source, opening.range[1])],
+    },
+  ] as const
+  return sides.some(({ statements: [start, end], moved: [from, to] }) => {
+    return (
+      textRead(source, start, end).trim() !== "" &&
+      // A `;` that only separates them does not keep them together.
+      !holdsOwnSemicolonIn(source, start, end) &&
+      !continuesValueWithSemicolon(source, start) &&
+      (textRead(source, from, to).includes(";") ||
+        // A `;` that the line rule ignores keeps a line together too.
+        holdsIgnoredSemicolon(source, from, to))
+    )
+  })
+}
+
+/** Whether a value begun on an earlier line brings a `;` to the one at `start`. */
+function continuesValueWithSemicolon(source: Source, start: number): boolean {
+  const { tokens } = source.root
+  const token = tokens[findFirstIndex(tokens, (item) => item.range[1] > start)]
+  return (
+    token !== undefined &&
+    token.range[0] < start &&
+    source.text.slice(start, token.range[1]).includes(";")
+  )
+}
+
 /**
  * Puts the `}` of an `accDescr` block on the line after directives that stand
  * before it with no text on their line, as where the block holds no text: they
@@ -918,7 +1092,7 @@ function breakBeforeClosingAfterDirectives(
         ? { ...atom, end: written }
         : atom,
     ),
-    breaksBefore: new Set([closing]),
+    breaksBefore: new Set([...(layout.breaksBefore ?? []), closing]),
   }
 }
 
@@ -1140,12 +1314,18 @@ export function indentDescriptionLines(
   const bodyEnd = closing ?? block.range[1]
   const atoms: Atom[] = []
   const keptBreaksBefore = new Set(layout.keptBreaksBefore)
+  const breaksBefore = new Set(layout.breaksBefore)
   const outdented = new Set(layout.outdented)
   const blankLineLimits = new Map<number, BlankLineLimit>(
     layout.blankLineLimits,
   )
+  // Where the braces go on lines of their own, the text on the line of the `{`
+  // starts a line of the block.
+  const bracesOnOwnLines = putsBracesOnOwnLines(source, block)
   const textOnOpeningLine = holdsTextOnOpeningLine(source, opening.range[1])
+  let movesOpeningLineText = bracesOnOwnLines && textOnOpeningLine
   if (closing !== null) {
+    if (bracesOnOwnLines) breaksBefore.add(closing)
     outdented.add(closing)
     // A block with no text has no empty line at its start either, as Prettier
     // prints a function body that holds only a comment.
@@ -1156,7 +1336,7 @@ export function indentDescriptionLines(
   }
   // The lines that keep their columns, by the start of their atom.
   const writtenColumns = new Map<number, string>()
-  let atBodyStart = !textOnOpeningLine
+  let atBodyStart = !textOnOpeningLine || movesOpeningLineText
   for (const atom of layout.atoms) {
     if (atom.end <= opening.range[1] || atom.start >= bodyEnd) {
       atoms.push(atom)
@@ -1173,6 +1353,16 @@ export function indentDescriptionLines(
       continue
     const trivia = findTriviaBetween(source, atom.start, atom.end)
     let start = atom.start
+    if (movesOpeningLineText && start >= opening.range[1]) {
+      while (isSpaceOrTab(source.text[start])) start++
+      breaksBefore.add(start)
+      keptBreaksBefore.add(start)
+      blankLineLimits.set(start, { first: 0, last: 1 })
+      // In the box reading the column of a line is read; this one had none.
+      if (keepsColumns) writtenColumns.set(start, "")
+      movesOpeningLineText = false
+      atBodyStart = false
+    }
     for (
       let offset = Math.max(start, opening.range[1]);
       offset < Math.min(atom.end, bodyEnd);
@@ -1224,6 +1414,7 @@ export function indentDescriptionLines(
     keptBreaksBefore,
     outdented,
     blankLineLimits,
+    breaksBefore,
     descriptionBraces: {
       opening: opening.range[0],
       ...(closing === null ? {} : { closing }),
@@ -1412,9 +1603,9 @@ export function findAccDescrBlockStretches(
     valueRange[1],
     statement.range[1],
   ).at(-1)
-  const startsLater = source.text
-    .slice(brace.range[1], valueRange[0])
-    .includes("\n")
+  // mermaid.js removes the directives, so a line feed inside one starts no line
+  // of the text.
+  const startsLater = spansLines(source, brace.range[1], valueRange[0])
   if (!startsLater && (!keepsTrailingTrivia || lastTrivia === undefined))
     return []
   return [
@@ -1803,12 +1994,15 @@ export function editsBesides(
  * Prints the replacement of each edit in place of its range, in the atom that
  * holds the range: the atom is given a replacement that leaves the rest of its
  * text as written. An edit that no atom holds whole (a gap between two atoms,
- * which a rule of its own handles), an edit in an atom that already has a
- * replacement, and one that changes nothing are left out. The atoms are those
- * of `collectAtoms` and `protectSemicolonPrefixes`. The edits of one atom are
- * applied in the order of the text; an insertion comes before an edit that
- * starts at the same offset, so that the text that the insertion goes before is
- * not printed twice. The ranges of two edits do not otherwise overlap.
+ * which a rule of its own handles), an edit in an atom that has a planned
+ * layout, and one that changes nothing are left out. The atoms are those of
+ * `collectAtoms` and `protectSemicolonPrefixes`. An atom that has the edits of
+ * an earlier call keeps them and gets the new ones beside them (see
+ * `editsBesides`): of two edits of the same text, the earlier one stands. The
+ * edits of one atom are applied in the order of the text; an insertion comes
+ * before an edit that starts at the same offset, so that the text that the
+ * insertion goes before is not printed twice. The ranges of the edits of one
+ * call do not otherwise overlap.
  */
 export function replaceInAtoms(
   source: Source,
@@ -1823,7 +2017,7 @@ export function replaceInAtoms(
     if (
       found === undefined ||
       found.start > edit.range[0] ||
-      found.doc !== undefined
+      (found.doc !== undefined && found.edits === undefined)
     )
       continue
     if (edit.replacement === source.text.slice(...edit.range)) continue
@@ -1833,7 +2027,8 @@ export function replaceInAtoms(
   }
   for (const [index, list] of byAtom) {
     const atom = atoms[index]
-    const sorted = list.sort(
+    const earlier = atom.edits ?? []
+    const sorted = [...earlier, ...editsBesides(earlier, list)].sort(
       (a, b) => a.range[0] - b.range[0] || a.range[1] - b.range[1],
     )
     atoms[index] = {
