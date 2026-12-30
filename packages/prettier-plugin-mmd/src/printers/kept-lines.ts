@@ -2808,6 +2808,68 @@ export function editsChangeSemicolons(
 }
 
 /**
+ * The lines of `kept` that stay as written: all but those that hold only rows
+ * of a treemap or a tree view and can give each row its own line with
+ * mermaid.js ignoring the same `;` (docs/treemap.md and docs/treeview.md,
+ * Statements one per line).
+ */
+export function findUnsplittableLines(
+  source: Source,
+  kept: ReadonlySet<number>,
+  statements: readonly { readonly range: Range; readonly isRow: boolean }[],
+): ReadonlySet<number> {
+  return new Set(
+    [...kept].filter((line) => {
+      const end = lineEndOf(source, line)
+      const onLine = statements.filter(
+        ({ range: [from, to] }) => from < end && to > line,
+      )
+      if (onLine.length === 0 || !onLine.every(({ isRow }) => isRow))
+        return true
+      // A directive between two rows takes the whitespace after it, which the
+      // second row needs on its own line.
+      const first = onLine[0].range[0]
+      const last = onLine.at(-1)!.range[0]
+      if (
+        source.root.directives.some(
+          ({ range }) =>
+            first < range[0] &&
+            range[0] < last &&
+            !onLine.some(
+              ({ range: [from, to] }) => from < range[0] && range[0] < to,
+            ),
+        )
+      )
+        return true
+      // A `;` between two rows would not stay with either of them.
+      for (let at = first; at < last; at++) {
+        if (
+          source.text[at] === ";" &&
+          !onLine.some(({ range }) => range[0] <= at && at < range[1])
+        )
+          return true
+      }
+      // Both readings count the `;` of a comment too.
+      const written = new Set(
+        findSemicolonsIgnoredAfterEdits(source, line, [], []),
+      )
+      const split = findSemicolonsIgnoredAfterEdits(
+        source,
+        line,
+        [],
+        onLine
+          .map(({ range }) => range[0])
+          .filter((start) => line < start && start < end),
+      )
+      return (
+        split.length !== written.size ||
+        split.some((offset) => !written.has(offset))
+      )
+    }),
+  )
+}
+
+/**
  * The offsets of the `;` that the line rule ignores in the line that starts at
  * `line` once it is spaced by `edits`. With `asLineRule`, a U+2028 or U+2029
  * inside a comment ends a segment too.

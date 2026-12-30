@@ -413,6 +413,29 @@ function keepsBlockGeometry(item: TreeviewBodyItem): boolean {
   )
 }
 
+/**
+ * The annotations of a node that move to its line in indentation mode: each one
+ * with nothing but whitespace before it, where no `##` description stands
+ * earlier, which would read it as its text (docs/treeview.md, Annotation
+ * lines).
+ */
+function findJoinableAnnotations(
+  source: Source,
+  node: TreeviewNode,
+): ReadonlySet<number> {
+  const joined = new Set<number>()
+  let previousEnd = node.name.range[1]
+  for (const annotation of node.annotations) {
+    const [start, end] = annotation.range
+    let at = previousEnd
+    while (at < start && isWhitespace(source.text[at])) at++
+    if (at === start) joined.add(start)
+    if (annotation.type === "TreeviewDescriptionAnnotation") break
+    previousEnd = end
+  }
+  return joined
+}
+
 /** Node/annotation components use compact gaps without changing value spans. */
 export function layoutTreeviewStatement(
   source: Source,
@@ -554,6 +577,9 @@ export function layoutTreeviewStatement(
           ? column
           : " ".repeat(Math.max(1, drawing.heads.get(item)!.length))
       layout = {
+        joinedBefore: boxMode
+          ? undefined
+          : findJoinableAnnotations(source, item),
         atoms: atoms.map((atom) => ({
           ...atom,
           writtenIndentation: laterAnnotations.has(atom.start)

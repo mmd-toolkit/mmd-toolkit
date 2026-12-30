@@ -2086,7 +2086,7 @@ function followsKeptSpaceBeforeColon(source: Source, offset: number): boolean {
  * Whether directives, and the spaces and tabs beside them, are all that stands
  * before `offset` on its line.
  */
-export function followsOnlyDirectivesOnItsLine(
+function followsOnlyDirectivesOnItsLine(
   source: Source,
   offset: number,
 ): boolean {
@@ -2102,6 +2102,26 @@ export function followsOnlyDirectivesOnItsLine(
   return (
     holdsDirective && (position === 0 || source.text[position - 1] === "\n")
   )
+}
+
+/**
+ * Where the whitespace carried to the next row of a treemap or a tree view can
+ * start: after the last comment from `start` to `end` that follows only
+ * directives on its line. mermaid.js removes the directives and the comment of
+ * such a line with what stands between them (docs/treemap.md, Carried
+ * indentation).
+ */
+export function afterDirectiveLineComments(
+  source: Source,
+  start: number,
+  end: number,
+): number {
+  const comment = findTriviaBetween(source, start, end).findLast(
+    (item) =>
+      item.type === "Comment" &&
+      followsOnlyDirectivesOnItsLine(source, item.range[0]),
+  )
+  return comment?.range[1] ?? start
 }
 
 /**

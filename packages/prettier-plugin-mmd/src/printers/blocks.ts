@@ -616,6 +616,13 @@ export interface BlockRules<Statement extends Positioned> {
    * indentation of a row (docs/treemap.md and docs/treeview.md, Comments).
    */
   readonly indentsOnlyCommentLines?: boolean
+  /**
+   * With `indentsOnlyCommentLines`, whether a line of directives stands at the
+   * indentation of the gap too where a comment stands on it or a comment line
+   * comes after it: mermaid.js reads the next node there as beside the node
+   * before it, indented or not (docs/treeview.md, Comments).
+   */
+  readonly indentsDirectiveLinesBeforeComments?: boolean
 }
 
 /** Where a block of statements lies in the source, and which block it is. */
@@ -1470,6 +1477,13 @@ export function printBlock<Statement extends Positioned>(
     stretchEndsWithComment = false
     let afterBareMarker = false
     const readsFromTheStart = readsWhitespace
+    const lastCommentLine =
+      gap.leading !== null &&
+      (gap.leadingStartsWithCommentLine || gap.leadingPrintsCommentLine)
+        ? gap.lines.length
+        : gap.lines.findLastIndex(
+            (line) => line.startsWithCommentLine || line.commentLinesOnly,
+          )
     for (const [index, line] of gap.lines.entries()) {
       const run = beforeLineBreak(line.run)
       const blankBefore = hasBodyLines() && line.blankBefore
@@ -1487,7 +1501,13 @@ export function printBlock<Statement extends Positioned>(
       // once they are removed, stand at the first column.
       const indentation =
         percentCommentIndentation(gap, index) ??
-        (rules.indentsOnlyCommentLines === true && !line.startsWithCommentLine
+        (rules.indentsOnlyCommentLines === true &&
+        !line.startsWithCommentLine &&
+        !(
+          rules.indentsDirectiveLinesBeforeComments === true &&
+          (line.commentLinesOnly ||
+            (line.directivesOnly && index < lastCommentLine))
+        )
           ? ""
           : undefined) ??
         keptIndentation(
@@ -2595,7 +2615,11 @@ export function printBlock<Statement extends Positioned>(
         )
       : rules.indentsOnlyCommentLines === true &&
           gap.leading !== null &&
-          !gap.leadingStartsWithCommentLine
+          !gap.leadingStartsWithCommentLine &&
+          !(
+            rules.indentsDirectiveLinesBeforeComments === true &&
+            gap.leadingPrintsCommentLine
+          )
         ? ""
         : keptIndentation(
             (gap.leadingDirectivesOnly &&

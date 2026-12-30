@@ -10,10 +10,12 @@ import {
   printDiagramBlock,
 } from "./blocks.ts"
 import { relocatedWhitespaceStart } from "./common-layout.ts"
+import { afterDirectiveLineComments } from "./gap.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  findUnsplittableLines,
   becomesCommentLineOnItsOwnLine,
   lineStartOf,
   withJoinedLines,
@@ -65,8 +67,24 @@ function readTreeviewLayout(
     "the treeview header",
   )
   const boxMode = treeviewBoxMode(source, keyword.range[1])
+  const originalLines = treeviewLines(
+    source,
+    diagram,
+    keyword.range[1],
+    boxMode,
+  )
+  const statements = originalLines.map((line) => ({
+    range: treeviewStatementRange(line.item),
+    isRow:
+      line.item.type === "TreeviewNode" &&
+      !isBareSemicolonName(source.text.slice(...line.item.name.range)),
+  }))
   const keptLines = {
-    joined: findLinesWithOwnSemicolons(source),
+    joined: findUnsplittableLines(
+      source,
+      findLinesWithOwnSemicolons(source),
+      statements,
+    ),
     verbatim: findLinesEndedBySemicolon(source),
     ownIndentation: new Set<number>(),
   }
@@ -78,12 +96,6 @@ function readTreeviewLayout(
   const { joined: ownSemicolons, verbatim } = boxMode
     ? keptLines
     : withJoinedLines(source, keptLines)
-  const originalLines = treeviewLines(
-    source,
-    diagram,
-    keyword.range[1],
-    boxMode,
-  )
   const items = originalLines.map((line) => line.item)
   const nodes = items.filter((item) => item.type === "TreeviewNode")
   const singleRootLine = nodes.every(
@@ -264,16 +276,20 @@ export function printTreeview(
       ]
     }),
   )
-  const relocatedWhitespace: Range[] = lines.map((line, index) => [
-    index === 0
-      ? keyword.range[1]
-      : relocatedWhitespaceStart(
-          source,
-          lines[index - 1].item,
-          lines[index - 1].range[1],
-        ),
-    line.range[0],
-  ])
+  const relocatedWhitespace: Range[] = lines.map((line, index) => {
+    const start =
+      index === 0
+        ? keyword.range[1]
+        : relocatedWhitespaceStart(
+            source,
+            lines[index - 1].item,
+            lines[index - 1].range[1],
+          )
+    return [
+      afterDirectiveLineComments(source, start, line.range[0]),
+      line.range[0],
+    ]
+  })
   const layouts = new Map(
     lines.map((line) => [
       line,
@@ -347,6 +363,7 @@ export function printTreeview(
         ? (drawing?.relocated ?? [])
         : relocatedWhitespace,
       indentsOnlyCommentLines: true,
+      indentsDirectiveLinesBeforeComments: true,
       extraIndentationOf: (line) => placements.get(line)!.indentation,
       joiningRegionsPrintedAsWritten: true,
       lineEndStatementOf: (line) => line.item,
@@ -385,4 +402,13 @@ export function printTreeview(
     options,
     0,
   )
+}
+
+/**
+ * Whether a name is a `;` alone, or one that starts a name after it with a
+ * space or a tab: on a line of its own it reads as a stray mark
+ * (docs/treeview.md, Statements one per line).
+ */
+function isBareSemicolonName(name: string): boolean {
+  return name === ";" || name.startsWith("; ") || name.startsWith(";\t")
 }

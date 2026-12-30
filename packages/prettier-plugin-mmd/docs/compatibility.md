@@ -26305,13 +26305,13 @@ branch at the node, as [rule 3](./printed-form.md#3-a-spelling) says of every
 branch of a box diagram. Prefixed annotations move inline in source order only
 without an earlier description or intervening shared trivia or selected
 semicolon. Swapping two prefixed class annotations changes the SVG. Swapping two
-prefixed description annotations changes the drawing. Indentation-mode
-annotation lines stay separate. After a joining comment region or removed
-directive, an annotation starting its own physical line keeps positive leading
-spaces at its owner's name column, with a minimum of one space. This keeps its
-marker separate from the preceding name even when Mermaid joins the LF. Every
-name, value, annotation occurrence, arbitrary prefix character and shared trivia
-remains authored text.
+prefixed description annotations changes the drawing. An indentation-mode
+annotation with a comment or a directive before it keeps its line. After a
+joining comment region or removed directive, an annotation starting its own
+physical line keeps positive leading spaces at its owner's name column, with a
+minimum of one space. This keeps its marker separate from the preceding name
+even when Mermaid joins the LF. Every name, value, annotation occurrence,
+arbitrary prefix character and shared trivia remains authored text.
 
 [fixture:
 treeview/decorations/review159-sole-opener-selector-line-rule-semicolon]
