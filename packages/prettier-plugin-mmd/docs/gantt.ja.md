@@ -168,7 +168,11 @@ click 文の後ろには、同じ行に次の文を続けられます。
 mermaid.js が必要とする空白 2 文字は、
 その前や間にあるディレクティブとともにキーワードの後ろに残し、
 次の文は自分の行に移します（[リスト](#リスト)を参照）。
-その 2 文字の後ろのディレクティブも、次の文の行に移します。
+その 2 文字の後ろの閉じたディレクティブは、次の文の前の独立した行に置き、
+ほかのディレクティブは次の文の行に移します。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
 `#` の前のそのほかの空白は、no-break space や U+2028 も含めてリストの一部で、
 次の文を同じ行に留める理由になりません。
 2 文字の前や間のディレクティブが改行を含むときは、
@@ -219,18 +223,24 @@ mermaid.js が 2 つの文を読んだ所では、
 [fixture: statements-one-per-line/description-block-between-statements]
 [fixture: statements-one-per-line/description-block-after-click]
 
-同じ行の 2 つの文の間のディレクティブは、後ろの文と一緒に置きます。
+1 行の 2 つの文の間にある閉じたディレクティブは、独立した行に置きます。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
 
 [fixture: statements-one-per-line/directive-after-statement]
 
 `;` がある行は、その文を一緒に残します。
 文の間の空白はほかと同じに整形し、`;` は書かれたまま残します。
+ただし、
+説明ブロックの所で分ける場合は別です（詳しくは
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 行の 2 つの文の間の空白とタブは、空白 1 つにします。
 続けて並ぶ値の間の空白として、
 [規則 1](./printed-form.ja.md#1-記号の横の空白) が与えます。
 Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-そのため、`accDescr { style:#x } a : 1d;` はそのまま印字し、
-空白が 2 つある `accDescr { style:#x }  a : 1d;` は、空白 1 つで印字します。
+そのため、`accDescr { style:#x; } a : 1d;` はそのまま印字し、
+空白が 2 つある `accDescr { style:#x; }  a : 1d;` は、空白 1 つで印字します。
 閉じたディレクティブの中の `;` については、
 [`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 
@@ -302,7 +312,7 @@ gantt
 
 ```mmd
 gantt
-accDescr { style:#x } a : 1d;
+accDescr { style:#x; } a : 1d;
 inclusiveEndDates weekday monday
 ```
 
@@ -311,7 +321,7 @@ inclusiveEndDates weekday monday
 
 ```mmd
 gantt
-  accDescr { style:#x } a : 1d;
+  accDescr { style:#x; } a : 1d;
   inclusiveEndDates
   weekday monday
 ```
@@ -1643,7 +1653,7 @@ Prettier は、`,` の前に空白を置かず、後ろに空白を 1 つ置き�
 `click A call f(x,,y)` は `click A call f(x, , y)`、
 `f(x, )` は `f(x,)` になります。
 引用符の中の空白は残します。
-空白だけの引数は落とします。
+空の引数は、なくさずに空のまま残します。
 関数は、引用符の中の空白を引数の一部として受け取ります。
 `click A call f(" a , b ", c)` は、両端に空白が 1 つずつと、
 `,` の前に空白が 1 つある引数を `f` に渡します。
@@ -2339,13 +2349,18 @@ Prettier は `f(\n)` の空の括弧を `f()` のように詰め、
 [fixture: click-statements/call-arguments-over-lines]
 [fixture: click-statements/call-arguments-over-lines-line-rule-kept]
 
-複数行の説明ブロックの `{` とその行のテキストの間と、
-`}` の行のテキストと `}` の間は、空白が書かれていれば空白 1 つを印字し、
+テキストが複数行にわたる説明ブロックは、波括弧をそれぞれ単独の行に置きます。
+`accDescr {   a` と `b   }` は、`accDescr {`、`a`、`b`、
+`}` の 4 行に印字します（詳しくは
+[説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)を参照）。
+波括弧を書かれた位置に残すブロックでは、
+波括弧とその行のテキストの間に空白が書かれていれば空白 1 つを印字し、
 書かれていなければテキストを波括弧に接したままにします。
-`accDescr {   a` と `b   }` は `accDescr { a` と `b }` と印字し、
-`accDescr {a` と `b}` はそのままです。
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
+
+[fixture:
+whitespace-between-tokens/description-block-text-on-kept-brace-lines]
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines-directive]
 
@@ -2617,14 +2632,15 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 [fixture: directives/statement-after-directive-line]
 [fixture: lists/blank-next-line-after-directive-line]
 
-元は同じ行にあった単位を別の行へ分けるときは、
-間のディレクティブを次の単位に付けます。
-書かれたディレクティブがヘッダーの語に接している場合は、
-`gantt%%{wrap}%%` のように接したまま残すと、
-ディレクティブの印がヘッダーの語に直結するためです。
-右側の接触・分離は保ち、左側の接触は切れます。
-ディレクティブが前のヘッダーの語と空白で離れている場合と、`}` の後にある場合は、
-ディレクティブを次の単位へ付け、右側の接触・分離は保ち、左側の接触は切ります。
+元は同じ行で、ヘッダーか文と次の文の間にある閉じたディレクティブは、
+ヘッダーや `}` に接していても、独立した行に置きます。
+`gantt%%{wrap}%% dateFormat YYYY-MM-DD` は、`gantt`、`%%{wrap}%%`、
+`dateFormat YYYY-MM-DD` の 3 行に印字します。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
+整形が分ける隙間のほかのディレクティブ（閉じていないものなど）は、
+次の単位に付け、右側の接触・分離は保ち、左側の接触は切ります。
 
 [fixture: gantt/directives/split-directive-gap]
 
@@ -2862,6 +2878,10 @@ U+2028 を空白に置き換えても、消しても、
 除いても図は同じに描かれ、読み手にはその文字が見えないので、
 [ないほうが読みやすい行になります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 行の後ろにコメントや別の文が続くときは残します。
+`#` で始まるタスクはこの「別の文」に当たりません。
+そのタスクは[次の行に移る](#1-行に-1-文)ので、日付書式の行はその前で終わります。
+ただし、`;` や、空白だけのタスクのデータなどのために行が書かれたまま残るときは、
+この限りではありません。
 行を終えるディレクティブは、日付書式の後ろに空白 1 つで残します。
 日付書式が `D` のときも、後ろに空白があると別の読みになるので、残します。
 日付書式として空白とディレクティブしか書かれていないときも残します。
@@ -2880,6 +2900,14 @@ U+2028 を空白に置き換えても、消しても、
 [test: Gantt: a U+2028 at the end of the date format D]
 [test: Gantt: U+2028 after a directive that touches the date format]
 [test: Gantt: U+2028 between two directives after the date format]
+[test: Gantt: U+2028 before a task at a hash after the date format]
+[test: Gantt: U+2029 before a task at a hash after the date format]
+[test: Gantt: U+2028, a directive, and a task at a hash after the date format]
+[test: Gantt: U+2028 before a task at a hash on a line that keeps its semicolon]
+[test: Gantt: U+2028 before a task at a hash whose data is whitespace only]
+[test: Gantt: U+2028 before a task at a hash on a line that a comment joins]
+[test: Gantt: U+2028, a directive over two lines, and a task at a hash]
+[test: Gantt: U+2028, an unclosed directive, and a task at a hash]
 
 mermaid.js は `%` で始まるコメント行を次の改行まで読むので、
 U+2028 と U+2029 はその行を終えません。
