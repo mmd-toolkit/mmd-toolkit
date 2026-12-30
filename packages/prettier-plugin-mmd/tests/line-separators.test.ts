@@ -14770,7 +14770,7 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "gantt: U+2028 between statements after a directive on a line that holds a `;`",
     "gantt\naccDescr {d;}%%{x}%%\u2028section s\n",
-    "gantt\n  accDescr: d;\n  %%{x}%% section s\n",
+    "gantt\n  accDescr: d;\n  %%{x}%%\n  section s\n",
   ],
   [
     "gantt: U+2028 between statements of a line that a comment line joins to the next",
@@ -14795,7 +14795,7 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "journey: U+2028 between statements after a directive on a line that holds a `;`",
     "journey\naccDescr {d;}%%{x}%%\u2028section s\n",
-    "journey\n  accDescr: d;\n  %%{x}%% section s\n",
+    "journey\n  accDescr: d;\n  %%{x}%%\n  section s\n",
   ],
   [
     "journey: U+2028 between statements of a line that a comment line joins to the next",
@@ -14820,7 +14820,7 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "timeline: U+2028 between statements after a directive on a line that holds a `;`",
     "timeline\naccDescr {d;}%%{x}%%\u2028section s\n",
-    "timeline\n  accDescr: d;\n  %%{x}%% section s\n",
+    "timeline\n  accDescr: d;\n  %%{x}%%\n  section s\n",
   ],
   [
     "timeline: U+2028 between statements of a line that a comment line joins to the next",
@@ -57144,12 +57144,12 @@ describe("a direction line that starts with %% after another statement on its li
     [
       "ER: keeps a direction line that starts with %% where a comment in the block before keeps the line before",
       "erDiagram\naccDescr {\na\u2028%% c\nx\nb} ; direction LR\u2028[direction TB]\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
-      "erDiagram\n  accDescr {\n    a\u2028%% c\nx\n    b}\n  ; direction LR [direction TB]\n  accDescr: a\n  %% direction TB\n  A ||--o{ B : x\n",
+      "erDiagram\n  accDescr {\n    a\u2028%% c\nx\n    b\n  }\n  ; direction LR [direction TB]\n  accDescr: a\n  %% direction TB\n  A ||--o{ B : x\n",
     ],
     [
       "ER: keeps a direction line that starts with %% where the line rule keeps the block before the line before",
       "erDiagram\naccDescr {\nstyle a:#x;\u2028b\nc} ; direction LR\u2028[direction TB]\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
-      "erDiagram\n  accDescr {\n    style a:#x;\u2028b\n    c}\n  ; direction LR [direction TB]\n  accDescr: a\n  %% direction TB\n  A ||--o{ B : x\n",
+      "erDiagram\n  accDescr {\n    style a:#x;\u2028b\n    c\n  }\n  ; direction LR [direction TB]\n  accDescr: a\n  %% direction TB\n  A ||--o{ B : x\n",
     ],
     [
       "ER: puts a direction line that starts with %% on a line of its own where an ignored `;` stands on a line before",
