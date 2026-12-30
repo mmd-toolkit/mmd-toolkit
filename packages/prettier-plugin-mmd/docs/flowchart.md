@@ -3613,8 +3613,8 @@ printed `style A %%{init: {}}%% fill:red`, and
 first style starts with `fill` gets no second space where mermaid.js reads one
 whitespace character in the gap, on either side of the directive: the space
 stands before the directive and the style touches it, since a space on each side
-would be read before the style, and some of the versions that count then add
-`fill:none` to the link (see
+would be read before the style, and so would one between two directives, and
+some of the versions that count then add `fill:none` to the link (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 `linkStyle 0%%{init: {}}%% fill:red` is printed
 `linkStyle 0 %%{init: {}}%%fill:red`. The first style follows one space in

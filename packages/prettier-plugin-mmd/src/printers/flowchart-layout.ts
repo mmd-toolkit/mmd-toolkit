@@ -403,13 +403,13 @@ function addLineValueRules(
  * Whether the gap before the first style of a `linkStyle` with link numbers,
  * which starts at `style`, stays as written: it holds a directive, the style
  * starts with `fill`, and mermaid.js reads no more than one whitespace
- * character in it, so that a space added on the other side of the directive
- * would be read before the style (docs/flowchart.md, Whitespace between
- * tokens).
+ * character in it, so that a space added on the other side of the directive or
+ * between two directives would be read before the style (docs/flowchart.md,
+ * Whitespace between tokens).
  */
-function keepsDirectiveGap(
+export function keepsDirectiveGap(
   source: Source,
-  statement: Exclude<FlowchartStatement, FlowchartSubgraphStatement>,
+  statement: Node,
   style: number,
 ): boolean {
   if (statement.type !== "FlowchartLinkStyleStatement") return false
