@@ -1684,14 +1684,11 @@ function linkLabelText(text: string): string | undefined {
 
 /**
  * The label of a link of an agentflow diagram between `|`: a text of
- * `linkLabelText`, or one that also holds a `/` after its start and no `%%`,
- * which the lexer rejects between `|` without quotes (docs/agentflow.md, Edge
- * labels).
+ * `linkLabelText`, or one that also holds a `/` after its start. A label with
+ * `%%` keeps its quotes there (`findLinkLabelRespellings`).
  */
 function pipedAgentflowLabelText(text: string): string | undefined {
-  if (!text.includes("/")) return linkLabelText(text)
-  return text.includes("%%") ||
-    linkLabelText(text.replaceAll("/", ".")) === undefined
+  return linkLabelText(text.replaceAll("/", ".")) === undefined
     ? undefined
     : text
 }

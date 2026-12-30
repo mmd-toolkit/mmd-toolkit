@@ -18420,12 +18420,13 @@ holds (see [Edge labels](./agentflow.md#edge-labels)). Any other text stays as
 written: a markdown string, a text that starts with `_`, a `/`, a `\`, a `-`, or
 a space, a text with a bracket, a `|`, a `&`, a `"`, a `;`, a `#`, a `%` other
 than in the `%%` of the label of a link, or a `<`, a text that ends with a
-space, and a label on a line that is kept whole. In an agentflow diagram a label
-also stays as written where it is the first unit of its line, as after a comment
-line, a directive on a line of its own, or a U+2028 or U+2029, since mermaid.js
-rejects a string there. The label of a link that the printer writes in the other
-form (see [The label of a link](#the-label-of-a-link)) is written without quotes
-in that form.
+space, a text with `%%` that stays between `|` in an agentflow diagram, and a
+label on a line that is kept whole. In an agentflow diagram a label also stays
+as written where it is the first unit of its line, as after a comment line, a
+directive on a line of its own, or a U+2028 or U+2029, since mermaid.js rejects
+a string there. The label of a link that the printer writes in the other form
+(see [The label of a link](#the-label-of-a-link)) is written without quotes in
+that form.
 
 [fixture: flowchart/quotes/shape-labels-without-quotes] [fixture:
 flowchart/quotes/link-labels-without-quotes] [fixture:
