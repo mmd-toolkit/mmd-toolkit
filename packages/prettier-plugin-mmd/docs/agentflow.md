@@ -2222,7 +2222,11 @@ flow/connector heading, with adjacency, directives, aliases, unknown/prototype
 keys, scalar/array/empty/multiline content. Agentflow's later routing and domain
 aliases do not authorize rewriting or merging the YAML. Content-only rejection
 uses the specified opaque reading; a raw rejection has no Db, and delimiter
-failures remain failures.
+failures remain failures. mermaid.js does not remove a comment line inside a
+block of a diagram of up to 50,000 characters, so the line is a part of the
+block and moves as its other lines do.
+
+[fixture: metadata-blocks/comment-line-moved-with-the-block]
 
 [fixture: metadata-blocks/metadata-adjacent] [fixture:
 metadata-blocks/metadata-alias-rewrite-unsafe] [fixture:
@@ -3979,6 +3983,19 @@ direction/statement-td-holding-flow-with-description-member] [fixture:
 direction/statement-td-holding-flow-with-description-block-member] [fixture:
 direction/statement-td-holding-flow-with-title-naming-no-node] [fixture:
 direction/statement-td-member-released-by-global-title]
+
+A `direction` statement that starts on the line of the `end` of a `flow` or a
+`global` block goes to a line of its own, for the reason that
+[Statements one per line](./flowchart.md#statements-one-per-line) gives for a
+subgraph. As there, the line is kept as written where a direction text stands
+before the direction statement on it, or where it holds a `;` that the line rule
+ignores, before the direction statement or after it.
+
+[fixture: direction/end-before-ignored-semicolon-after-direction-kept] [fixture:
+direction/end-before-direction-after-semicolon] [fixture:
+direction/global-end-before-direction-after-semicolon] [fixture:
+direction/end-before-direction-text-block-kept] [fixture:
+direction/global-end-before-direction-text-block-kept]
 
 Indentation can make a line become a direction statement before its
 accessibility text is read (see
