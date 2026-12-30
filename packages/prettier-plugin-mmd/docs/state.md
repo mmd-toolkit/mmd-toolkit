@@ -2050,13 +2050,14 @@ the drawing (see
 Where the description starts with a no-break space or another whitespace
 character that is no space or tab, or with a second `:`, which leaves it empty,
 what is written after the first `:` stays. Where a declared `white-space`
-reaches the description, or a `classDef` or a `style` of the diagram names
-`white-space` or `white-space-collapse`, the whitespace at both ends is kept as
-written, since mermaid.js draws it where the declaration reaches the
-description. Where the `:` touches a `#` on a line that the line rule may read,
-what is written after the `:` stays, since a space there changes whether
-mermaid.js ignores the `;` at the end of the line: `state "d" as A style :#x;`
-draws `#x`, and with a space `&x;`.
+reaches the description, or a `classDef` or a `style` of the diagram holds a
+style that names `white-space` in lowercase, whatever its value, or declares
+`white-space` or `white-space-collapse` with a value that can keep the runs, the
+whitespace at both ends is kept as written, since mermaid.js draws it where the
+declaration reaches the description. Where the `:` touches a `#` on a line that
+the line rule may read, what is written after the `:` stays, since a space there
+changes whether mermaid.js ignores the `;` at the end of the line:
+`state "d" as A style :#x;` draws `#x`, and with a space `&x;`.
 
 [fixture: aliases/second-description-leading-whitespace] [fixture:
 aliases/second-description-leading-tab] [fixture:
@@ -2070,6 +2071,8 @@ aliases/second-description-line-rule-colon-kept] [fixture:
 aliases/second-description-white-space-classdef-kept] [fixture:
 aliases/second-description-white-space-collapse-kept] [fixture:
 aliases/second-description-white-space-style-kept] [fixture:
+aliases/second-description-white-space-normal-kept] [fixture:
+aliases/second-description-white-space-collapse-value-collapsed] [fixture:
 aliases/second-description-white-space-nested-classdef-kept] [test: a second
 description of an alias that a directive ends with blanks on a U+2028 line]
 [test: a second description of an alias with blanks around its text and a

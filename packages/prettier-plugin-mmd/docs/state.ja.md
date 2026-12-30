@@ -2258,8 +2258,10 @@ mermaid.js は、2 つ目の説明、つまり `:` の後のテキストを、
 スペースでもタブでもない空白文字で始まるときと、
 2 つ目の `:` で始まって空になるときは、最初の `:` の後に書かれたものを残します。
 宣言した `white-space` が説明に届くときと、
-図の `classDef` か `style` が `white-space` か `white-space-collapse`
-を挙げるときは、両端の空白を書かれたまま残します。
+図の `classDef` か `style` のスタイルが `white-space`
+を小文字で値を問わず名指すか、
+連なりを残せる値で `white-space` か `white-space-collapse` を宣言するときは、
+両端の空白を書かれたまま残します。
 指定が説明に届くと、mermaid.js がその空白を描くためです。
 行の規則が読みうる行で `:` が `#` に接するときは、
 `:` の後に書かれたものを残します。
@@ -2279,6 +2281,8 @@ mermaid.js が行末の `;` を無視するかどうかが変わるためです�
 [fixture: aliases/second-description-white-space-classdef-kept]
 [fixture: aliases/second-description-white-space-collapse-kept]
 [fixture: aliases/second-description-white-space-style-kept]
+[fixture: aliases/second-description-white-space-normal-kept]
+[fixture: aliases/second-description-white-space-collapse-value-collapsed]
 [fixture: aliases/second-description-white-space-nested-classdef-kept]
 [test: a second description of an alias that a directive ends with blanks on a U+2028 line]
 [test: a second description of an alias with blanks around its text and a directive on a U+2028 line]

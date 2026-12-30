@@ -4530,6 +4530,9 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [treemap](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)        | `treemap\nclassDef kk fill:/*x\nclassDef leaf1x WHITE-SPACE:pre,a{b:c}\n"S"\n    "  alpha   beta   gamma   delta   epsilon   zeta   eta   theta   iota   kappa   lambda   mu  ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `treemap\n  classDef kk fill: /*x\n  classDef leaf1x WHITE-SPACE: pre, a{b: c}\n  "S"\n    " alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 11.8.1、11.17.2、12.0.0、12.3.0         | 11.8.1 は画素が同じで、SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む、11.17.2、12.0.0、12.3.0 は違って描く                  |
 | [treemap](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)        | `treemap\nclassDef kk url(}/*)} *{white-space:pre\n"S"\n    "  alpha   beta   gamma   delta   epsilon   zeta   eta   theta   iota   kappa   lambda   mu  ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `treemap\n  classDef kk url(}/*)} *{white-space: pre\n  "S"\n    " alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 11.8.1、11.17.2、12.0.0、12.3.0         | 11.8.1 は違って描く、ほかは同じに描く                                                                                                  |
 | [treemap](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)        | `treemap\nclassDef kk fill:red} * {white-space:pre\n"S"\n    "  alpha   beta   gamma   delta   epsilon   zeta   eta   theta   iota   kappa   lambda   mu  ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `treemap\n  classDef kk fill: red} * {white-space:pre\n  "S"\n    " alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 11.8.1、11.17.2、12.0.0、12.3.0         | 11.17.2、12.0.0、12.3.0 はどちらも拒否する、11.8.1 は違って描く                                                                        |
+| [treemap](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)        | `treemap\nclassDef zz :is(& \,*) {white-space:pre!important}\n"S"\n    "  alpha   beta  ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `treemap\n  classDef zz :is(& \,*) {white-space:pre!important}\n  "S"\n    " alpha beta ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 11.8.1、11.17.2、12.0.0、12.3.0         | 違って描く（`dagre` でも）                                                                                                             |
+| [treemap](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)        | `treemap\nclassDef zz :is(& \,*) {white-space:nowrap!important}\n"S"\n    "  alpha   beta  ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `treemap\n  classDef zz :is(& \,*) {white-space:nowrap!important}\n  "S"\n    " alpha beta ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 11.8.1、11.17.2、12.0.0、12.3.0         | 同じに描く                                                                                                                             |
+| [treemap](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)        | `treemap\nclassDef zz --x:{white-space:pre}\n"S"\n    "  alpha   beta  ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `treemap\n  classDef zz --x: {white-space:pre}\n  "S"\n    " alpha beta ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 11.8.1、11.17.2、12.0.0、12.3.0         | 同じに描く                                                                                                                             |
 | [treemap](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)        | `treemap\nclassDef leaf1x fill:red#59;;white-space:pre\n"S"\n    "  alpha   beta   gamma   delta   epsilon   zeta   eta   theta   iota   kappa   lambda   mu  ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `treemap\n  classDef leaf1x fill:red#59;;white-space:pre\n  "S"\n    " alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 11.8.1、11.17.2、12.0.0、12.3.0         | 11.8.1 は違って描く、ほかは同じに描く                                                                                                  |
 | [treemap](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)        | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\ntreemap-beta\naccDescr: Description   that contains\tenough  ordinary words to make the text long while avoiding marks that would change the   reading\n"Root"\n    "Leaf": 5\n`                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\ntreemap\naccDescr: Description that contains enough ordinary words to make the text long while avoiding marks that would change the reading\n  "Root"\n    "Leaf": 5\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.8.1、11.17.2、12.0.0、12.3.0         | 同じに描き、図の説明も同じ                                                                                                             |
 | [treemap](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)        | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\ntreemap-beta\naccDescr {\n  Description   that contains\tenough  ordinary words to make the text long while avoiding marks that would change the   reading\n}\n"Root"\n    "Leaf": 5\n`                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\ntreemap\naccDescr: Description that contains enough ordinary words to make the text long while avoiding marks that would change the reading\n  "Root"\n    "Leaf": 5\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.8.1、11.17.2、12.0.0、12.3.0         | 同じに描き、図の説明も同じ                                                                                                             |
@@ -11855,9 +11858,10 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: er/attribute-spacing/white-space-style-type-runs-kept]
   [fixture: treemap/names/white-space-classdef-runs-kept]
 
-  block、class、state 図の `classDef` は、クラスの規則のほかの規則を持てます。
-  クラスの規則の中に波かっこで入れ子にした規則と、
-  block 図と state 図の 11.7.0 では、クラスの規則を閉じる `}` の後の規則です。
+  block、class、state 図と treemap の `classDef` は、
+  クラスの規則のほかの規則を持てます。
+  クラスの規則の中に波かっこで入れ子にした規則と、block 図と state 図の 11.7.0、
+  treemap の 11.8.1 では、クラスの規則を閉じる `}` の後の規則です。
   そのセレクターは、クラスが名指さない要素も選べます。
   `:is(& #44;p)`（`#44;` は `,` を書きます）は図のすべての `p` を、
   `fill:red} * {` の `*` はすべての要素を選びます。
@@ -11865,8 +11869,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   連なりを保ちうる値で `white-space` か `white-space-collapse` を宣言すると、
   セレクターの届く先は読まないので、図のすべてのテキストに届きます。
   クラスを持たないブロックの図形のラベル、namespace のラベル、
-  状態の 2 つ目の説明の両端は、このとき書かれたままで、
-  どれも対象にする版の一部で、
+  状態の 2 つ目の説明の両端、クラスを持たない treemap の区画と葉の名前は、
+  このとき書かれたままで、どれも対象にする版の一部で、
   空白 1 つにすると違って描かれました（詳しくは
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
   連なりをまとめる値（`white-space:nowrap`）のそのような規則は数えません。
@@ -11880,19 +11884,40 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: block/shapes/white-space-nested-classdef-unclassed-shape-runs-kept]
   [fixture: class/labels/namespace-label-white-space-nested-classdef-runs-kept]
   [fixture: state/aliases/second-description-white-space-nested-classdef-kept]
+  [fixture: treemap/names/white-space-classdef-nested-rule-runs-kept]
   [fixture: block/shapes/white-space-nested-classdef-collapsing-value-runs-collapsed]
   [fixture: block/shapes/white-space-classdef-closes-its-rule-unclassed-shape-runs-kept]
   [fixture: state/aliases/second-description-white-space-classdef-closes-its-rule-kept]
   [fixture: block/shapes/white-space-classdef-custom-property-braces-runs-collapsed]
+
+  state 図の `style` と、クラスの規則のほかの規則を持たない `classDef` は、
+  整形がまとめる連なり（`accDescr` の連なりなど）のどれにも届きません。
+  連なりがあるときと空白 1 つのときで、図は同じでした。
+  そのスタイルが `white-space` を小文字で値を問わず名指すか、
+  連なりを残せる値で `white-space` か `white-space-collapse` を宣言すると、
+  ほかのときは除く、状態の 2 つ目の説明の両端は書かれたままです。
+  mermaid.js は宣言が説明に届くところでその空白を描きますが、
+  宣言がどの状態に届くかは読まないからです（詳しくは [別名](./state.ja.md#別名)
+  を参照）。
+
+  [fixture: state/aliases/second-description-white-space-classdef-kept]
+  [fixture: state/aliases/second-description-white-space-style-kept]
+  [fixture: state/aliases/second-description-white-space-normal-kept]
+  [fixture: state/aliases/second-description-white-space-collapse-value-collapsed]
+  [fixture: state/whitespace-between-tokens/white-space-classdef-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/white-space-style-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/uppercase-classdef-escape-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/entity-classdef-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/uppercase-style-escape-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/entity-style-runs-collapsed]
 
   スタイルを与えるほかの文は、どの書き方でも、整形が変えるテキストに届きません。
   テキストに連なりがあるときと空白 1 つのときで、図は同じでした。
   flowchart の `classDef`、`style`、`linkStyle`、
   `linkStyle default` （subgraph の題の両端の連なりに届きうる文です）、
   agentflow 図の `linkStyle` と `linkStyle default`（flow の題の連なり）、
-  class 図の `style` と入れ子の規則のない
-  `classDef`（メンバー名の両端の連なり）、
-  state 図の `style` と入れ子の規則のない `classDef`、
+  class 図の `style` と、
+  クラスの規則のほかの規則を持たない `classDef`（メンバー名の両端の連なり）、
   requirement 図の `classDef` と `style`（そのようなテキストがありません）、
   Venn 図の `style`（集合のラベルの連なり）、
   C4 の `UpdateElementStyle` と `UpdateRelStyle`（ラベルと説明の連なり）です。
@@ -11908,8 +11933,6 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: agentflow/containers/white-space-default-linkstyle-flow-title-runs-collapsed]
   [fixture: class/member-lines/white-space-classdef-member-runs-collapsed]
   [fixture: class/member-lines/white-space-style-member-runs-collapsed]
-  [fixture: state/whitespace-between-tokens/white-space-classdef-runs-collapsed]
-  [fixture: state/whitespace-between-tokens/white-space-style-runs-collapsed]
   [fixture: requirement/accessibility-statements/white-space-classdef-runs-collapsed]
   [fixture: requirement/accessibility-statements/white-space-style-runs-collapsed]
   [fixture: venn/labels/white-space-style-runs-collapsed]
@@ -11927,10 +11950,6 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: class/member-lines/escaped-style-member-runs-collapsed]
   [fixture: class/member-lines/entity-classdef-member-runs-collapsed]
   [fixture: class/member-lines/entity-style-member-runs-collapsed]
-  [fixture: state/whitespace-between-tokens/uppercase-classdef-escape-runs-collapsed]
-  [fixture: state/whitespace-between-tokens/entity-classdef-runs-collapsed]
-  [fixture: state/whitespace-between-tokens/uppercase-style-escape-runs-collapsed]
-  [fixture: state/whitespace-between-tokens/entity-style-runs-collapsed]
   [fixture: requirement/accessibility-statements/entity-classdef-runs-collapsed]
   [fixture: requirement/accessibility-statements/entity-style-runs-collapsed]
 
@@ -12231,7 +12250,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   `class C k`）の中の図形のラベル、どの `class` 文も届かず、
   mermaid.js もラベルの要素に与えないクラス（`edgeLabel`）の `classDef`、
   別の大文字小文字か `white-space-collapse` で名指す `style` は、
-  プロパティを宣言する入れ子の規則が `classDef` になければ（上記）届きません。
+  クラスの規則のほかの規則でプロパティを宣言する `classDef`
+  がなければ（上記）届きません。
   ラベルに連なりがあるときと空白 1 つのときで、
   対象にするどの版でも図は同じでした（詳しくは
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。

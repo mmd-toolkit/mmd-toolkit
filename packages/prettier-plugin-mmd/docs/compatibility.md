@@ -4503,6 +4503,9 @@ the result of a row names an `id`, the page held a `script` element of type
 | [treemap](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)          | `treemap\nclassDef kk fill:/*x\nclassDef leaf1x WHITE-SPACE:pre,a{b:c}\n"S"\n    "  alpha   beta   gamma   delta   epsilon   zeta   eta   theta   iota   kappa   lambda   mu  ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `treemap\n  classDef kk fill: /*x\n  classDef leaf1x WHITE-SPACE: pre, a{b: c}\n  "S"\n    " alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 11.8.1, 11.17.2, 12.0.0, and 12.3.0         | 11.8.1 draws the same pixels, with the SVG differing only in whitespace inside a CSS value, which CSS reads the same; 11.17.2, 12.0.0, and 12.3.0 draw them differently         |
 | [treemap](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)          | `treemap\nclassDef kk url(}/*)} *{white-space:pre\n"S"\n    "  alpha   beta   gamma   delta   epsilon   zeta   eta   theta   iota   kappa   lambda   mu  ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `treemap\n  classDef kk url(}/*)} *{white-space: pre\n  "S"\n    " alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 11.8.1, 11.17.2, 12.0.0, and 12.3.0         | 11.8.1 draws them differently; the others draw them the same                                                                                                                    |
 | [treemap](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)          | `treemap\nclassDef kk fill:red} * {white-space:pre\n"S"\n    "  alpha   beta   gamma   delta   epsilon   zeta   eta   theta   iota   kappa   lambda   mu  ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `treemap\n  classDef kk fill: red} * {white-space:pre\n  "S"\n    " alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 11.8.1, 11.17.2, 12.0.0, and 12.3.0         | 11.17.2, 12.0.0, and 12.3.0 reject both; 11.8.1 draws them differently                                                                                                          |
+| [treemap](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)          | `treemap\nclassDef zz :is(& \,*) {white-space:pre!important}\n"S"\n    "  alpha   beta  ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `treemap\n  classDef zz :is(& \,*) {white-space:pre!important}\n  "S"\n    " alpha beta ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 11.8.1, 11.17.2, 12.0.0, and 12.3.0         | drawn differently, also with `dagre`                                                                                                                                            |
+| [treemap](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)          | `treemap\nclassDef zz :is(& \,*) {white-space:nowrap!important}\n"S"\n    "  alpha   beta  ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `treemap\n  classDef zz :is(& \,*) {white-space:nowrap!important}\n  "S"\n    " alpha beta ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 11.8.1, 11.17.2, 12.0.0, and 12.3.0         | drawn the same                                                                                                                                                                  |
+| [treemap](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)          | `treemap\nclassDef zz --x:{white-space:pre}\n"S"\n    "  alpha   beta  ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `treemap\n  classDef zz --x: {white-space:pre}\n  "S"\n    " alpha beta ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 11.8.1, 11.17.2, 12.0.0, and 12.3.0         | drawn the same                                                                                                                                                                  |
 | [treemap](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)          | `treemap\nclassDef leaf1x fill:red#59;;white-space:pre\n"S"\n    "  alpha   beta   gamma   delta   epsilon   zeta   eta   theta   iota   kappa   lambda   mu  ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `treemap\n  classDef leaf1x fill:red#59;;white-space:pre\n  "S"\n    " alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 11.8.1, 11.17.2, 12.0.0, and 12.3.0         | 11.8.1 draws them differently; the others draw them the same                                                                                                                    |
 | [treemap](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)          | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\ntreemap-beta\naccDescr: Description   that contains\tenough  ordinary words to make the text long while avoiding marks that would change the   reading\n"Root"\n    "Leaf": 5\n`                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\ntreemap\naccDescr: Description that contains enough ordinary words to make the text long while avoiding marks that would change the reading\n  "Root"\n    "Leaf": 5\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.8.1, 11.17.2, 12.0.0, and 12.3.0         | drawn the same, with the same description of the diagram                                                                                                                        |
 | [treemap](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)          | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\ntreemap-beta\naccDescr {\n  Description   that contains\tenough  ordinary words to make the text long while avoiding marks that would change the   reading\n}\n"Root"\n    "Leaf": 5\n`                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\ntreemap\naccDescr: Description that contains enough ordinary words to make the text long while avoiding marks that would change the reading\n  "Root"\n    "Leaf": 5\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.8.1, 11.17.2, 12.0.0, and 12.3.0         | drawn the same, with the same description of the diagram                                                                                                                        |
@@ -11810,17 +11813,18 @@ These stay as written:
   er/attribute-spacing/white-space-style-type-runs-kept] [fixture:
   treemap/names/white-space-classdef-runs-kept]
 
-  A `classDef` of a block, class, or state diagram can hold rules besides that
-  of its class: nested in it in braces, or, in a block or a state diagram of
-  11.7.0, after a `}` that closes it. Their selectors can select elements that
-  the class does not name: `:is(& #44;p)`, where `#44;` writes a `,`, selects
-  every `p` of the figure, and the `*` of `fill:red} * {` every element. Where
-  such a rule declares `white-space` or `white-space-collapse` with a value that
-  can keep the runs, it reaches every text of the diagram, since where its
-  selector reaches is not read. The label of a block shape without the class,
-  the label of a namespace, and the ends of the second description of a state
-  then stay as written, and each was drawn differently with one space in some of
-  the versions that count (see
+  A `classDef` of a block, class, or state diagram or of a treemap can hold
+  rules besides that of its class: nested in it in braces, or, in a block or a
+  state diagram of 11.7.0 or a treemap of 11.8.1, after a `}` that closes it.
+  Their selectors can select elements that the class does not name:
+  `:is(& #44;p)`, where `#44;` writes a `,`, selects every `p` of the figure,
+  and the `*` of `fill:red} * {` every element. Where such a rule declares
+  `white-space` or `white-space-collapse` with a value that can keep the runs,
+  it reaches every text of the diagram, since where its selector reaches is not
+  read. The label of a block shape without the class, the label of a namespace,
+  the ends of the second description of a state, and the name of a section or a
+  leaf of a treemap without the class then stay as written, and each was drawn
+  differently with one space in some of the versions that count (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
   Such a rule whose value collapses the runs (`white-space:nowrap`) does not
   count, and neither does a `{ … }` in the value of a custom property, which CSS
@@ -11831,7 +11835,7 @@ These stay as written:
   [fixture: block/shapes/white-space-nested-classdef-unclassed-shape-runs-kept]
   [fixture: class/labels/namespace-label-white-space-nested-classdef-runs-kept]
   [fixture: state/aliases/second-description-white-space-nested-classdef-kept]
-  [fixture:
+  [fixture: treemap/names/white-space-classdef-nested-rule-runs-kept] [fixture:
   block/shapes/white-space-nested-classdef-collapsing-value-runs-collapsed]
   [fixture:
   block/shapes/white-space-classdef-closes-its-rule-unclassed-shape-runs-kept]
@@ -11840,20 +11844,43 @@ These stay as written:
   [fixture:
   block/shapes/white-space-classdef-custom-property-braces-runs-collapsed]
 
+  The `style` of a state diagram and a `classDef` of it without a rule besides
+  that of its class reach none of the runs that formatting collapses, as those
+  of an `accDescr`: the figure was the same with a run and with one space. Where
+  one of their styles names `white-space` in lowercase, whatever its value, or
+  declares `white-space` or `white-space-collapse` with a value that can keep
+  the runs, the ends of the second description of a state, which formatting
+  leaves out otherwise, stay as written: mermaid.js draws them where the
+  declaration reaches the description, and which states it reaches is not read
+  (see [Aliases](./state.md#aliases)).
+
+  [fixture: state/aliases/second-description-white-space-classdef-kept]
+  [fixture: state/aliases/second-description-white-space-style-kept] [fixture:
+  state/aliases/second-description-white-space-normal-kept] [fixture:
+  state/aliases/second-description-white-space-collapse-value-collapsed]
+  [fixture: state/whitespace-between-tokens/white-space-classdef-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/white-space-style-runs-collapsed]
+  [fixture:
+  state/whitespace-between-tokens/uppercase-classdef-escape-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/entity-classdef-runs-collapsed]
+  [fixture:
+  state/whitespace-between-tokens/uppercase-style-escape-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/entity-style-runs-collapsed]
+
   Every other statement that gives styles reaches no text that formatting
   changes, whatever its spelling: the figure was the same with a run in the text
   and with one space. They are the `classDef`, `style`, `linkStyle`, and
   `linkStyle default` of a flowchart, which could reach the runs at the ends of
   the title of a subgraph; the `linkStyle` and `linkStyle default` of an
   agentflow diagram, the runs of the title of a flow; the `style` of a class
-  diagram and a `classDef` of it without a nested rule, the runs at the ends of
-  the name of a member; the `style` of a state diagram and a `classDef` of it
-  without a nested rule, and the `classDef` and `style` of a requirement
-  diagram, which have no such text; the `style` of a Venn diagram, the runs of
-  the label of a set; and the `UpdateElementStyle` and `UpdateRelStyle` of a C4
-  diagram, the runs of its labels and descriptions. A quadrant chart takes no
-  style but `radius`, `color`, `stroke-color`, and `stroke-width`, and a use
-  case diagram draws every text as HTML, which keeps its runs.
+  diagram and a `classDef` of it without a rule besides that of its class, the
+  runs at the ends of the name of a member; the `classDef` and `style` of a
+  requirement diagram, which have no such text; the `style` of a Venn diagram,
+  the runs of the label of a set; and the `UpdateElementStyle` and
+  `UpdateRelStyle` of a C4 diagram, the runs of its labels and descriptions. A
+  quadrant chart takes no style but `radius`, `color`, `stroke-color`, and
+  `stroke-width`, and a use case diagram draws every text as HTML, which keeps
+  its runs.
 
   [fixture:
   flowchart/subgraph-header/white-space-classdef-title-end-runs-collapsed]
@@ -11869,8 +11896,6 @@ These stay as written:
   agentflow/containers/white-space-default-linkstyle-flow-title-runs-collapsed]
   [fixture: class/member-lines/white-space-classdef-member-runs-collapsed]
   [fixture: class/member-lines/white-space-style-member-runs-collapsed]
-  [fixture: state/whitespace-between-tokens/white-space-classdef-runs-collapsed]
-  [fixture: state/whitespace-between-tokens/white-space-style-runs-collapsed]
   [fixture:
   requirement/accessibility-statements/white-space-classdef-runs-collapsed]
   [fixture:
@@ -11891,13 +11916,8 @@ These stay as written:
   class/member-lines/escaped-style-member-runs-collapsed] [fixture:
   class/member-lines/entity-classdef-member-runs-collapsed] [fixture:
   class/member-lines/entity-style-member-runs-collapsed] [fixture:
-  state/whitespace-between-tokens/uppercase-classdef-escape-runs-collapsed]
-  [fixture: state/whitespace-between-tokens/entity-classdef-runs-collapsed]
-  [fixture:
-  state/whitespace-between-tokens/uppercase-style-escape-runs-collapsed]
-  [fixture: state/whitespace-between-tokens/entity-style-runs-collapsed]
-  [fixture: requirement/accessibility-statements/entity-classdef-runs-collapsed]
-  [fixture: requirement/accessibility-statements/entity-style-runs-collapsed]
+  requirement/accessibility-statements/entity-classdef-runs-collapsed] [fixture:
+  requirement/accessibility-statements/entity-style-runs-collapsed]
 
   The `classDef` of an agentflow diagram, of a treemap, and of an ER diagram,
   and the theme CSS of a C4 diagram were also drawn with the word written
@@ -12216,9 +12236,9 @@ These stay as written:
   `style` is given (`class C k` for `block:C`), a `classDef` of a class that no
   `class` statement names and that mermaid.js does not give to the element of a
   label (`edgeLabel`), and a `style` that names the property in another case or
-  as `white-space-collapse` do not count where no rule nested in a `classDef`
-  declares the property (above): the figure was the same with a run in a label
-  and with one space, in every version that counts (see
+  as `white-space-collapse` do not count where no `classDef` declares the
+  property in a rule besides that of its class (above): the figure was the same
+  with a run in a label and with one space, in every version that counts (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
   The versions that count that do not give `nodeLabel` to the element draw it
   the same with the run and without it (see

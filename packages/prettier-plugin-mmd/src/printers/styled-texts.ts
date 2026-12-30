@@ -18,8 +18,10 @@
  * block diagram, an agentflow diagram, and a treemap is a rule too; a `classDef`
  * of an ER diagram is not. The elements that a diagram type writes the class
  * to are in `styleReadings` and `StyledTarget`. A `classDef` of a class or a
- * state diagram reaches a text that formatting collapses only through a rule
- * other than that of its class (see `declaresOutsideItsClass`).
+ * state diagram reaches the runs that formatting collapses only through a rule
+ * other than that of its class (see `declaresOutsideItsClass`); the ends of the
+ * second description of a state, which formatting leaves out, any `classDef` or
+ * `style` of a state diagram can reach (see `declaresWhiteSpaceInStateStyles`).
  */
 import type {
   AgentflowName,
@@ -74,9 +76,9 @@ interface StyleReading {
 }
 
 /**
- * The statements of the tree that give styles to CSS and whose styles reach a
- * text that formatting collapses, with how each is read as a rule. The others
- * reach none (`tests/style-statements.test.ts`).
+ * The statements whose styles are followed to the texts of the class or the id
+ * that they name, with how each is read as a rule.
+ * `tests/style-statements.test.ts` places every statement that gives styles.
  */
 const styleReadings = {
   BlockClassDefStatement: {
@@ -197,10 +199,12 @@ const styledTextsBySource = new WeakMap<Source, StyledTexts>()
  *   class that `:::` writes, and by a `classDef` of a class that mermaid.js
  *   gives.
  *
- * A `classDef` of a block, class, or state diagram that declares the property
- * in a rule other than that of its class reaches every text (see
- * `declaresOutsideItsClass`). No other statement of the diagram types that
- * have them reaches a text that formatting collapses.
+ * A `classDef` of a block, class, or state diagram or of a treemap that
+ * declares the property in a rule other than that of its class reaches every
+ * text (see `declaresOutsideItsClass`). No other statement of the diagram types
+ * that have them reaches a text that formatting collapses; the ends of the
+ * second description of a state are decided by
+ * `declaresWhiteSpaceInStateStyles`.
  */
 export function findStyledTexts(source: Source): StyledTexts {
   let found = styledTextsBySource.get(source)
@@ -245,17 +249,27 @@ export function findStyledTexts(source: Source): StyledTexts {
  * does not name, as `:is(& , p)` selects every `p`. Where the selector reaches
  * is not read (docs/compatibility.md, Runs of whitespace in a text that are
  * drawn the same). mermaid.js rejects the `{` of such a rule in a `classDef` of
- * a flowchart, an agentflow diagram, an ER diagram, and a treemap.
+ * a flowchart, an agentflow diagram, and an ER diagram.
  */
 function declaresOutsideItsClass(source: Source, node: Node): boolean {
-  if (
-    node.type !== "BlockClassDefStatement" &&
-    node.type !== "ClassClassDefStatement" &&
-    node.type !== "StateClassDefStatement"
-  ) {
-    return false
+  let declarations: string
+  switch (node.type) {
+    case "BlockClassDefStatement":
+    case "ClassClassDefStatement":
+    case "StateClassDefStatement":
+      declarations = readClassDef(source, node)
+      break
+    case "TreemapClassDefStatement":
+      declarations = readAsRule(
+        source,
+        [node.style],
+        styleReadings.TreemapClassDefStatement.rule,
+      )
+      break
+    default:
+      return false
   }
-  return findWhiteSpaceDeclarations(`${readClassDef(source, node)} ;`, {
+  return findWhiteSpaceDeclarations(`${declarations} ;`, {
     startsIn: "rule",
     readsStylisComments: true,
   }).some((place) => !isDirectlyInRuleOfText(place))
@@ -322,10 +336,12 @@ function isClassOfLeafNumber(name: string, suffix: "" | "x"): boolean {
 const stateWhiteSpaceBySource = new WeakMap<Source, boolean>()
 
 /**
- * Whether a `classDef` or a `style` statement of a state diagram names
- * `white-space` or `white-space-collapse` in one of its styles. Which states it
- * reaches is not read: mermaid.js gives the elements of a state classes of its
- * own, which a `classDef` can name (docs/state.md, Aliases).
+ * Whether a `classDef` or a `style` statement of a state diagram holds a style
+ * that names `white-space` in lowercase, whatever its value, or that declares
+ * `white-space` or `white-space-collapse` with a value that can keep the runs
+ * (see `keepsRuns` of `css-reading.ts`). Which states it reaches is not read:
+ * mermaid.js gives the elements of a state classes of its own, which a
+ * `classDef` can name (docs/state.md, Aliases).
  */
 export function declaresWhiteSpaceInStateStyles(source: Source): boolean {
   let found = stateWhiteSpaceBySource.get(source)
