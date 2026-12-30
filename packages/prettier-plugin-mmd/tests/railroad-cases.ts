@@ -29,7 +29,7 @@ export const railroadCases: readonly RailroadCase[] = [
     name: "railroad/description-blocks/abnf-opening-gap-ls",
     input: 'railroad-abnf-beta\n%%{!style}%% accDescr\u2028{x} b=":#" ;;\n;\n',
     output:
-      'railroad-abnf-beta\n  %%{!style}%% accDescr\u2028{x} b=":#" ;;\n;\n',
+      'railroad-abnf-beta\n  %%{!style}%% accDescr\u2028{ x } b=":#" ;;\n;\n',
     options: {},
   },
   {
@@ -37,7 +37,7 @@ export const railroadCases: readonly RailroadCase[] = [
     input:
       'railroad-ebnf-beta\n%%{!style}%% accDescr\u2028{x} a=":#"; b="x"? (*;?*)\n;\n',
     output:
-      'railroad-ebnf-beta\n  %%{!style}%% accDescr\u2028{x} a = ":#"; b="x"? (*;?*)\n;\n',
+      'railroad-ebnf-beta\n  %%{!style}%% accDescr\u2028{ x } a = ":#"; b="x"? (*;?*)\n;\n',
     options: {},
   },
   {

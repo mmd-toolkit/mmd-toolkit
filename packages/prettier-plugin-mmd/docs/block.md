@@ -2075,8 +2075,10 @@ directives/directive-after-columns] [fixture: directives/directive-after-end]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact. A directive that is not closed after a statement keeps
-its layout as written.
+break its left contact. A closed directive between the header or a statement and
+the next statement on one line stands on a line of its own instead (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
+A directive that is not closed after a statement keeps its layout as written.
 
 [fixture: block/directives/directive-after-columns] [fixture:
 block/directives/directive-after-columns-right-touching] [fixture:

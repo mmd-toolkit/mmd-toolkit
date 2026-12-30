@@ -30,6 +30,17 @@ describe("a flowchart in a Markdown code block", () => {
     )
   })
 
+  it("counts the last line break of a code block against the default size limit", async () => {
+    // `flowchart TD`, the two spaces and the brackets of the node, and the
+    // two line breaks take 19 of the 50000 characters.
+    const label = "a".repeat(50000 - 19)
+    expect(
+      await formatTwice(`\`\`\`mermaid\nflowchart TD\nA[${label}]\n\`\`\`\n`),
+    ).toBe(`\`\`\`mermaid\nflowchart TD\n  A[${label}]\n\`\`\`\n`)
+    const over = `\`\`\`mermaid\nflowchart TD\nA[${label}a]\n\`\`\`\n`
+    expect(await formatTwice(over)).toBe(over)
+  })
+
   it("is formatted at the top level", async () => {
     expect(
       await formatTwice(
