@@ -59,10 +59,12 @@ import type {
 } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
 import { findReadData } from "./eventmodeling-layout.ts"
-import { lineEndOf } from "./kept-lines.ts"
+import { findSemicolonLines, lineEndOf } from "./kept-lines.ts"
 import { trimBlanks } from "./padded-text.ts"
 import { collapseRuns, isReachedByWhiteSpace } from "./text-runs.ts"
 import {
+  skipRemovedBeforeLineRule,
+  textReadBeforeLineRule,
   findCoveringRange,
   findClosedDirectiveRangeEndingAt,
   findClosedDirectiveRangeStartingAt,
@@ -3168,6 +3170,53 @@ function isBeforeTimelineColon(source: Source, offset: number): boolean {
 }
 
 /**
+ * Whether the U+2028 or U+2029 of the gap at `offset` stays. In a flowchart, it
+ * does where the line rule may read the text beside it on its own: the printed
+ * line holds `style` or `classDef` and a `#`. A part of the source line that is
+ * printed on another line is not read. The `;` of the rule is no test, since
+ * formatting drops one at the end of a line. Another diagram type keeps the
+ * character on every line. (docs/flowchart.md, Directives)
+ */
+function keepsSeparatorOfLine(source: Source, offset: number): boolean {
+  if (source.root.body.type !== "FlowchartDiagram") return true
+  // A line break inside a directive is removed with it, so it ends no line.
+  let lineBreak = source.text.lastIndexOf("\n", offset)
+  while (
+    lineBreak > 0 &&
+    skipRemovedBeforeLineRule(source, lineBreak) !== lineBreak
+  ) {
+    lineBreak = source.text.lastIndexOf("\n", lineBreak - 1)
+  }
+  let lineEnd = source.text.indexOf("\n", offset)
+  while (
+    lineEnd !== -1 &&
+    skipRemovedBeforeLineRule(source, lineEnd) !== lineEnd
+  ) {
+    lineEnd = source.text.indexOf("\n", lineEnd + 1)
+  }
+  // A line that keeps its statements together is read whole; the statements of
+  // another are printed on lines of their own (see `findSemicolonLines`).
+  const statement = findStatementBefore(source.root.body, offset)
+  const whole = findSemicolonLines(source).has(lineBreak + 1)
+  // The statements of the body of a header are printed below it, so its line
+  // ends where the first of them starts.
+  const owner = statement ?? source.root.body
+  const held =
+    "body" in owner && Array.isArray(owner.body) ? owner.body.at(0) : undefined
+  const end = lineEnd === -1 ? source.text.length : lineEnd
+  const text = textReadBeforeLineRule(
+    source,
+    whole || statement === undefined
+      ? lineBreak + 1
+      : Math.max(lineBreak + 1, statement.range[0]),
+    whole ? end : Math.min(end, held?.range[0] ?? owner.range[1]),
+  )
+  return (
+    text.includes("#") && (text.includes("style") || text.includes("classDef"))
+  )
+}
+
+/**
  * Prints the items of a gap that lies within one line, when each is a
  * directive or a `;` that the line rule ignores, and null when the run holds
  * any other item or the gap is one of those that stay as written. mermaid.js
@@ -3240,7 +3289,11 @@ export function printAbsentItems(
     beforeLeftOutColon && !isFollowedByComment(source, end + 1)
   if (items.some((item) => item.isSemicolon)) {
     if (holdsLineSeparator || isDiagramKeywordEnd(source, start)) return null
-  } else if (holdsLineSeparator && place.dropsSeparators !== true) {
+  } else if (
+    holdsLineSeparator &&
+    place.dropsSeparators !== true &&
+    keepsSeparatorOfLine(source, start)
+  ) {
     return {
       doc: replaceEndOfLine(
         beforeLeftOutColon

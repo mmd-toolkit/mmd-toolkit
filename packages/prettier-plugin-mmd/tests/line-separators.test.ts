@@ -2030,12 +2030,37 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 before a directive in the gap of a flowchart",
     "flowchart LR\nA\u2028%%{init: {}}%% --> B\n",
-    "flowchart LR\n  A\u2028%%{init: {}}%% --> B\n",
+    "flowchart LR\n  A %%{init: {}}%% --> B\n",
   ],
   [
     "U+2029 after a directive in the gap of a flowchart",
     "flowchart LR\nA %%{init: {}}%%\u2029--> B\n",
-    "flowchart LR\n  A %%{init: {}}%%\u2029--> B\n",
+    "flowchart LR\n  A %%{init: {}}%% --> B\n",
+  ],
+  [
+    "U+2028 beside a directive on a `style` line",
+    "flowchart LR\nA\nstyle\u2028%%{x}%% A fill:red\n",
+    "flowchart LR\n  A\n  style %%{x}%%A fill:red\n",
+  ],
+  [
+    "U+2028 beside a directive on a `classDef` line",
+    "flowchart LR\nA\nclassDef\u2028%%{x}%% c fill:red\n",
+    "flowchart LR\n  A\n  classDef %%{x}%%c fill:red\n",
+  ],
+  [
+    "U+2028 beside a directive on a `linkStyle` line",
+    "flowchart LR\nA --> B\nlinkStyle\u2028%%{x}%% 0 stroke:red\n",
+    "flowchart LR\n  A --> B\n  linkStyle %%{x}%%0 stroke:red\n",
+  ],
+  [
+    "U+2028 beside a directive on an `accTitle` line",
+    "flowchart LR\naccTitle: %%{x}%%\u2028A b\nA\n",
+    "flowchart LR\n  accTitle: %%{x}%% A b\n  A\n",
+  ],
+  [
+    "U+2028 before a directive on a line with a `style` that a directive splits",
+    "flowchart TD\nA[sty%%{x}%%le:#x]\u2028%%{x}%% --> B[p;q]\n",
+    "flowchart TD\n  A[sty%%{x}%%le:#x]\u2028%%{x}%% --> B[p;q]\n",
   ],
   [
     "U+2028 between two directives at the end of a flowchart line",
@@ -2066,6 +2091,21 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "U+2029 between a directive and a unit at the start of a flowchart line",
     "flowchart LR\n%%{x}%%\u2029A\n",
     "flowchart LR\n  %%{x}%% A\n",
+  ],
+  [
+    "U+2028 before a directive in a flowchart statement before one with a `style` and a `#`",
+    "flowchart LR\nA\u2028%%{init: {}}%% --> B; C[style #x]\n",
+    "flowchart LR\n  A %%{init: {}}%% --> B\n  C[style #x]\n",
+  ],
+  [
+    "U+2028 before a directive in a flowchart header before a statement with a `style` and a `#`",
+    "flowchart\u2028%%{x}%% LR; C[style #x]\n",
+    "flowchart %%{x}%% LR\n  C[style #x]\n",
+  ],
+  [
+    "U+2028 before a directive in a subgraph header before a statement with a `style` and a `#`",
+    "flowchart LR\nsubgraph S\u2028%%{x}%% [t]; C[style #x]\nend\n",
+    "flowchart LR\n  subgraph S%%{x}%%[t]\n    C[style #x]\n  end\n",
   ],
   [
     "U+2028 beside a directive between a `:` and a `#` of a flowchart",
@@ -5679,8 +5719,8 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "a flowchart keeps U+2028 and a directive in the gap between a node and an arrow as written",
-    "flowchart TD\nA\u2028%%{x}%%  --> B\n",
-    "flowchart TD\n  A\u2028%%{x}%%  --> B\n",
+    "flowchart TD\nA\u2028%%{x}%%  --> B[style:#x]\n",
+    "flowchart TD\n  A\u2028%%{x}%%  --> B[style:#x]\n",
   ],
   [
     "a class diagram keeps U+2028 and a directive in the gap between a class and an arrow as written",
@@ -53052,7 +53092,7 @@ const directiveAtTheStartOtherwiseExamples: readonly (readonly [
   [
     "the accDescr line of a flowchart that starts with a directive and a U+2028, and the same text without the directive",
     "flowchart LR\naccDescr: %%{x}%%\u2028A  b\nA-->B\n",
-    "flowchart LR\n  accDescr: %%{x}%%\u2028A b\n  A --> B\n",
+    "flowchart LR\n  accDescr: %%{x}%% A b\n  A --> B\n",
     "flowchart LR\naccDescr: \u2028A  b\nA-->B\n",
     "flowchart LR\n  accDescr: A b\n  A --> B\n",
   ],
@@ -53800,12 +53840,12 @@ const directiveAtTheStartFormExamples: readonly (readonly [
   [
     "a U+2028 after a directive at the start of the accDescr line of a flowchart",
     "flowchart LR\naccDescr: %%{x}%%\u2028A  b\nA-->B\n",
-    "flowchart LR\n  accDescr: %%{x}%%\u2028A b\n  A --> B\n",
+    "flowchart LR\n  accDescr: %%{x}%% A b\n  A --> B\n",
   ],
   [
     "a U+2029 after a directive at the start of the accDescr line of a flowchart",
     "flowchart LR\naccDescr: %%{x}%%\u2029A  b\nA-->B\n",
-    "flowchart LR\n  accDescr: %%{x}%%\u2029A b\n  A --> B\n",
+    "flowchart LR\n  accDescr: %%{x}%% A b\n  A --> B\n",
   ],
   [
     "no whitespace after a directive at the start of the accDescr line of a flowchart",
