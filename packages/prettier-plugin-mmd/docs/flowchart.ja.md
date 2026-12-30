@@ -4577,6 +4577,17 @@ swimlane 図のリンクは、閉じ矢印と次のノードの間の改行が�
 区切り文字を空白に変えると、
 2 回目の整形でラベルが `|` の間に移ることがあります。
 
+2 つの形では空白の位置が違うので、
+ラベルを `|` の間に書くと行の規則が無視する `;`
+が変わる場合も（[セミコロン](#セミコロン)を参照）、
+swimlane 図のリンクは 2 本の矢印の間のままにします。
+`A["style:"]-- t -->B["#x;"]` は書かれたまま残ります。
+
+[fixture: link-label-form/swimlane-arrows-in-line-rule-semicolon-kept]
+[fixture: link-label-form/swimlane-markdown-arrows-in-line-rule-semicolon-kept]
+[fixture: link-label-form/swimlane-markdown-emoji-arrows-in-line-rule-semicolon-kept]
+[fixture: link-label-form/swimlane-arrows-in-line-rule-two-links]
+
 [fixture: link-label-form/swimlane-line-break-after-arrow]
 [fixture: link-label-form/swimlane-line-break-after-ignored-semicolon]
 [test: swimlane label between two arrows with U+2028 after the closing arrow]

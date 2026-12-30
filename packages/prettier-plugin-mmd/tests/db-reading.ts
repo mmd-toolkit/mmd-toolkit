@@ -558,10 +558,19 @@ function printedFormattedRespellings(
     return { links, subgraphs }
   })
   if (written.links.length === printed.links.length) {
-    for (const [index, { opening, label }] of written.links.entries()) {
+    for (const [index, { opening, arrow, label }] of written.links.entries()) {
       const link = printed.links[index]
       if (opening !== null && link.opening === null && link.label !== null)
         offsets.add(opening.range[0])
+      // A label after directives goes between two arrows as two spellings, of
+      // the arrow and of the text from its `|` on.
+      if (opening === null && link.opening !== null) {
+        const bar = before.tokens.find(
+          (token) => token.range[0] >= arrow.range[1] && token.value === "|",
+        )
+        offsets.add(arrow.range[0])
+        if (bar !== undefined) offsets.add(bar.range[0])
+      }
       if (label?.kind === "string" && link.label?.kind === "text")
         offsets.add(label.range[0])
     }
