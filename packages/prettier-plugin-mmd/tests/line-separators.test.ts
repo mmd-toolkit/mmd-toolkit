@@ -15675,6 +15675,16 @@ describe("a link label beside whitespace", () => {
       "flowchart TD\nsubgraph S; A[x;] --> B; end ;\u2029%%{x}%%\n",
       "flowchart TD\n  subgraph S; A[x;] --> B;\n  end %%{x}%%\n",
     ],
+    [
+      "U+2028 after the `end` of a subgraph, before `;` and a directive, in a flowchart",
+      "flowchart TD\nA-->B\nsubgraph S\nA\nend\u2028; %%{x}%%\nC-->D\n",
+      "flowchart TD\n  A --> B\n  subgraph S\n    A\n  end %%{x}%%\n  C --> D\n",
+    ],
+    [
+      "U+00A0 after the `end` of a subgraph, before `;` and a directive, in a flowchart",
+      "flowchart TD\nA-->B\nsubgraph S\nA\nend\u00a0; %%{x}%%\nC-->D\n",
+      "flowchart TD\n  A --> B\n  subgraph S\n    A\n  end %%{x}%%\n  C --> D\n",
+    ],
   ] as const)("prints %s", async (_name, input, output) => {
     await expectKept(input, output)
   })

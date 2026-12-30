@@ -1660,11 +1660,16 @@ mermaid.js は、`style A`、`classDef c`、`linkStyle 0 interpolate basis` に�
 空白と改行が続く形も拒否します。
 
 文のいずれかのスタイルにテキストがあり、ブロックの最後の行でその後ろに `;`、
-空白、タブしか続かないときは、その `;` を落とします。
-`;` がなくても mermaid.js は同じものを描くためです。
+空白、タブしか続かないときは、文を終える `;` を落とします。
+その `;` がなくても mermaid.js は同じものを描くためです。
 `style A fill:red, accDescr {} ;` は `style A fill:red, accDescr {}`
 と印字します。
-落とすと行の前の方の `;` が行の規則の無視する `;` になるときは、残します。
+行の規則が無視する `;` は、一緒に落とします。
+それより後の `;` はそれぞれ 1 つの文で、subgraph ではメンバーになるので、
+そういう文と同じに印字します（[セミコロン](#セミコロン)を参照）。
+subgraph の中の `style A fill:red, accDescr {} ;;` は、
+`style A fill:red, accDescr {}` と、次の行の `;` として印字します。
+落とすと行の前の方の `;` が行の規則の無視する `;` になるときは、すべて残します。
 `linkStyle default interpolate basis accDescr {} ;` のように、
 文のどのスタイルにもテキストがないときも `;` を残します。
 `;` がないと、mermaid.js がその行を拒否するためです。
@@ -1672,6 +1677,7 @@ mermaid.js は、`style A`、`classDef c`、`linkStyle 0 interpolate basis` に�
 [fixture: statements-one-per-line/empty-style-description-semicolon-dropped]
 [fixture: statements-one-per-line/empty-style-description-semicolon-after-semicolon-kept]
 [fixture: statements-one-per-line/empty-interpolate-description-semicolon-kept]
+[fixture: statements-one-per-line/empty-style-description-two-semicolons-kept]
 
 入力
 ([statements-one-per-line/empty-style-before-block-kept-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/empty-style-before-block-kept-input.mmd)):
@@ -2504,6 +2510,8 @@ mermaid.js がそこではディレクティブの前の空白を読むからで
 [fixture: semicolons/before-directive-after-directive-kept]
 [fixture: semicolons/before-directive-after-click-kept]
 [fixture: semicolons/before-directive-after-link-style-kept]
+[fixture: semicolons/before-directive-after-default-link-style-kept]
+[fixture: semicolons/before-directive-after-default-link-style-with-styles-kept]
 [fixture: semicolons/before-directive-after-subgraph-name-kept]
 [fixture: semicolons/before-directive-after-subgraph-words-dropped]
 [fixture: semicolons/before-directive-after-word-kept]

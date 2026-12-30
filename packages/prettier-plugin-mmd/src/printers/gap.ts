@@ -838,10 +838,12 @@ function readsSpaceBeforeDirective(source: Source, offset: number): boolean {
     case "FlowchartClickCallbackStatement":
     case "FlowchartClickUrlStatement":
     case "FlowchartLinkStyleStatement":
+    case "FlowchartDefaultLinkStyleStatement":
     case "AgentflowClassStatement":
     case "AgentflowClickCallbackStatement":
     case "AgentflowClickUrlStatement":
     case "AgentflowLinkStyleStatement":
+    case "AgentflowDefaultLinkStyleStatement":
       return endsAt(statement.range[1])
     case "FlowchartSubgraphStatement": {
       const { name, title } = statement

@@ -1687,17 +1687,23 @@ mermaid.js also rejects `style A`, `classDef c`, and
 `linkStyle 0 interpolate basis`, each followed by a space and a line break.
 
 Where a style of the statement has a text and only `;`, spaces, and tabs follow
-the blocks on their last line, those `;` are dropped, since mermaid.js draws the
-same without them: `style A fill:red, accDescr {} ;` is printed
-`style A fill:red, accDescr {}`. They stay where an earlier `;` of the line
-would then be the one that the line rule ignores. Where no style of the
-statement has a text, as in `linkStyle default interpolate basis accDescr {} ;`,
-the `;` stays, since mermaid.js rejects the line without it.
+the blocks on their last line, the `;` that ends the statement is dropped, since
+mermaid.js draws the same without it: `style A fill:red, accDescr {} ;` is
+printed `style A fill:red, accDescr {}`. The `;` that the line rule ignores are
+dropped with it. Each further `;` is a statement of its own, which a subgraph
+lists as a member, and is printed as such a statement is (see
+[Semicolons](#semicolons)): inside a subgraph,
+`style A fill:red, accDescr {} ;;` is printed `style A fill:red, accDescr {}`
+and, on the next line, `;`. All stay where an earlier `;` of the line would then
+be the one that the line rule ignores. Where no style of the statement has a
+text, as in `linkStyle default interpolate basis accDescr {} ;`, the `;` stays,
+since mermaid.js rejects the line without it.
 
 [fixture: statements-one-per-line/empty-style-description-semicolon-dropped]
 [fixture:
 statements-one-per-line/empty-style-description-semicolon-after-semicolon-kept]
 [fixture: statements-one-per-line/empty-interpolate-description-semicolon-kept]
+[fixture: statements-one-per-line/empty-style-description-two-semicolons-kept]
 
 Input
 ([statements-one-per-line/empty-style-before-block-kept-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/empty-style-before-block-kept-input.mmd)):
@@ -2546,6 +2552,8 @@ semicolons/before-directive-after-class-kept] [fixture:
 semicolons/before-directive-after-directive-kept] [fixture:
 semicolons/before-directive-after-click-kept] [fixture:
 semicolons/before-directive-after-link-style-kept] [fixture:
+semicolons/before-directive-after-default-link-style-kept] [fixture:
+semicolons/before-directive-after-default-link-style-with-styles-kept] [fixture:
 semicolons/before-directive-after-subgraph-name-kept] [fixture:
 semicolons/before-directive-after-subgraph-words-dropped] [fixture:
 semicolons/before-directive-after-word-kept] [fixture:

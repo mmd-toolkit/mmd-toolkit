@@ -1252,9 +1252,9 @@ or more word characters forms the entity wherever the `#` stands (`Fr#ont`,
 flow. The whitespace before the `;` is printed as written, a tab included, since
 removing it is rejected in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Where only directives and comments follow the `;` on its line, the printer drops
-the `;` and the whitespace before it: `flow Front#fin ;  %% c` is printed
-`flow Front#fin %% c`, and `flow Front#fin ;  %%{x}%%` is printed
+Where only closed directives and comments follow the `;` on its line, the
+printer drops the `;` and the whitespace before it: `flow Front#fin ;  %% c` is
+printed `flow Front#fin %% c`, and `flow Front#fin ;  %%{x}%%` is printed
 `flow Front#fin %%{x}%%`. The statement-ending semicolon follows
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have), as in
 [flowchart](./flowchart.md#semicolons), and
@@ -3303,13 +3303,16 @@ own, where it stays a member of the `flow`.
 
 [fixture: kept-lines/description-before-statement-after-style]
 
-As there, the `;` that only spaces and tabs follow after the empty description
-blocks of a statement with a style text are dropped, and stay where no style has
-a text, as in `linkStyle default interpolate basis accDescr {} ;`, since
-mermaid.js rejects the line without it.
+As there, of the `;` that only spaces and tabs follow after the empty
+description blocks of a statement with a style text, the one that ends the
+statement is dropped, and each further `;` is printed as a statement of its own,
+which a `flow` lists as a member. They stay where no style has a text, as in
+`linkStyle default interpolate basis accDescr {} ;`, since mermaid.js rejects
+the line without it.
 
 [fixture: kept-lines/empty-style-description-semicolon-dropped] [fixture:
-kept-lines/empty-interpolate-description-semicolon-kept]
+kept-lines/empty-interpolate-description-semicolon-kept] [fixture:
+kept-lines/empty-style-description-two-semicolons-kept]
 
 As in [Statements one per line](./flowchart.md#statements-one-per-line), the
 `end` of a `flow` stays on a kept line where ending the line before it would

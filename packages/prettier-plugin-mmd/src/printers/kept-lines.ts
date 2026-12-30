@@ -1948,10 +1948,8 @@ export function followsWordReadWithLineBreaks(
   source: Source,
   offset: number,
 ): boolean {
-  let end = offset
-  while (isSpaceOrTab(source.text[end - 1])) end--
-  const statement = findHoldingStatement(source, end - 1)
-  if (statement?.range[1] === end && "body" in statement) return false
+  const statement = findStatementEndingOnLine(source, offset)
+  if (statement !== undefined && "body" in statement) return false
   return followsWord(
     source,
     offset,
@@ -1963,12 +1961,22 @@ export function followsWordReadWithLineBreaks(
 
 /** Whether a statement of nodes and links ends before the `;` at `offset`. */
 function endsVertexStatement(source: Source, offset: number): boolean {
+  const statement = findStatementEndingOnLine(source, offset)
+  return statement?.type.endsWith("VertexStatement") === true
+}
+
+/**
+ * The statement that ends on the line of `offset` with only whitespace between
+ * its end and `offset`, or undefined where no statement does. The whitespace
+ * can be any that does not end the line with a line feed, such as a U+2028,
+ * which the printer prints as a space before a `;`.
+ */
+function findStatementEndingOnLine(source: Source, offset: number) {
   let end = offset
-  while (isSpaceOrTab(source.text[end - 1])) end--
+  while (source.text[end - 1] !== "\n" && isWhitespace(source.text[end - 1]))
+    end--
   const statement = findHoldingStatement(source, end - 1)
-  return (
-    statement?.range[1] === end && statement.type.endsWith("VertexStatement")
-  )
+  return statement?.range[1] === end ? statement : undefined
 }
 
 /**

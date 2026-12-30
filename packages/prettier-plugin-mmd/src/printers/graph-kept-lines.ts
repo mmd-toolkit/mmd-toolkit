@@ -2383,10 +2383,12 @@ function findEmptyStyleChains(
  * The text without the `;` and blanks that end a line after the empty
  * description blocks of a statement whose styles are not all whitespace, or
  * `undefined` where there are none: mermaid.js draws the same without them
- * (docs/flowchart.md, Statements one per line). Where no style has a text, the
- * `;` stays, since the last unit of the statement needs it. The line keeps a
- * `;` that the line rule ignores where an earlier `;` would be ignored in its
- * place.
+ * (docs/flowchart.md, Statements one per line). Of the `;` that the line rule
+ * does not ignore, the first ends the statement, and each other is a statement
+ * of its own, which the Db of a subgraph lists: those are left after a line
+ * break. Where no style has a text, the `;` stays, since the last unit of the
+ * statement needs it. The line keeps a `;` that the line rule ignores where an
+ * earlier `;` would be ignored in its place.
  */
 export function trimSemicolonsAfterEmptyStyles(
   source: Source,
@@ -2404,14 +2406,18 @@ export function trimSemicolonsAfterEmptyStyles(
     const start = blocks[blocks.length - 1].range[1]
     let end = start
     let semicolons = 0
+    let read = 0
     let ignored = false
     while (
       isSpaceOrTab(source.text[end]) ||
       source.text[end] === ";" ||
       source.text[end] === "\r"
     ) {
-      if (source.text[end] === ";") semicolons++
-      ignored ||= source.ignoredSemicolons.has(end)
+      if (source.text[end] === ";") {
+        semicolons++
+        if (source.ignoredSemicolons.has(end)) ignored = true
+        else read++
+      }
       end++
     }
     if (
@@ -2422,6 +2428,7 @@ export function trimSemicolonsAfterEmptyStyles(
     )
       continue
     text += source.text.slice(copied, start)
+    if (read > 1) text += `\n${";".repeat(read - 1)}`
     copied = source.text[end - 1] === "\r" ? end - 1 : end
   }
   return copied === 0 ? undefined : text + source.text.slice(copied)

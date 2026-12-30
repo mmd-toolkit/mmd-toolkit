@@ -1324,7 +1324,7 @@ connector の見出しも、flow の中の flow も同じです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-同じ行で `;` の後ろにディレクティブとコメントだけがあるときは、
+同じ行で `;` の後ろに閉じたディレクティブとコメントだけがあるときは、
 `;` とその前の空白を落とします。
 `flow Front#fin ;  %% c` は `flow Front#fin %% c`、
 `flow Front#fin ;  %%{x}%%` は `flow Front#fin %%{x}%%` と印字します。
@@ -3541,13 +3541,16 @@ A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end
 [fixture: kept-lines/description-before-statement-after-style]
 
 flowchart と同じく、スタイルのテキストがある文の空の説明ブロックの後で、
-空白とタブしか続かない `;` は落とします。
+空白とタブしか続かない `;` のうち、文を終える `;` は落とします。
+それより後の `;` はそれぞれ 1 つの文として印字します。
+`flow` はそれをメンバーにします。
 `linkStyle default interpolate basis accDescr {} ;` のように、
 テキストのあるスタイルがないときは残します。
 `;` がないと、mermaid.js がその行を拒否するためです。
 
 [fixture: kept-lines/empty-style-description-semicolon-dropped]
 [fixture: kept-lines/empty-interpolate-description-semicolon-kept]
+[fixture: kept-lines/empty-style-description-two-semicolons-kept]
 
 `flow` の `end` は、その前で行を終えると、2 つの文を区切るのに要る `;` か、
 値の中の `;` を行の規則が無視する場合、まとめた行に残します。
