@@ -56584,7 +56584,7 @@ describe("a U+2028 or U+2029 beside a line break after a directive", () => {
     [
       "an empty class body",
       "classDiagram\nclass A {%%{x}%%\u2028\n}\n",
-      "classDiagram\n  class A { %%{x}%%}\n",
+      "classDiagram\n  class A { %%{x}%% }\n",
     ],
     [
       "an empty attribute block of an er entity",
@@ -56786,7 +56786,7 @@ describe("a no-break space beside a line break after a directive", () => {
     [
       "an empty class body, the no-break space before the directive",
       "classDiagram\nclass A {\u00a0%%{x}%%\n}\n",
-      "classDiagram\n  class A { %%{x}%%}\n",
+      "classDiagram\n  class A { %%{x}%% }\n",
     ],
     [
       "an eventmodeling frame, the no-break space before the directive",
