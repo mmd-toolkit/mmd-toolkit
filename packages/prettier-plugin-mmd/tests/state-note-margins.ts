@@ -262,17 +262,11 @@ function hasPlainEdges(
   const headerEnd = source.indexOf("\n", note.range[0])
   const closeStart = source.lastIndexOf("\n", closing.end.range[0] - 1) + 1
   const closerGap = source.slice(closing.end.range[1], closing.note.range[0])
-  let headerText = source.slice(note.state.range[1], headerEnd)
-  for (const directive of root.directives.toReversed()) {
-    const [start, end] = directive.range
-    if (start >= note.state.range[1] && end <= headerEnd)
-      headerText =
-        headerText.slice(0, start - note.state.range[1]) +
-        headerText.slice(end - note.state.range[1])
-  }
   return (
     note.state.range[1] <= headerEnd &&
-    headerText.trim() === "" &&
+    // Where the text starts after the header line, only whitespace, a `;`,
+    // directives, and comments follow the id on that line.
+    (note.text === null || note.text.range[0] > headerEnd) &&
     source.slice(closeStart, closing.end.range[0]).trim() === "" &&
     !closerGap.includes("\n") &&
     closerGap.trim() === "" &&
@@ -281,8 +275,8 @@ function hasPlainEdges(
 }
 
 /**
- * Whether the body stays as written: the header line holds a semicolon, or the
- * note holds a comment or a directive after its header line.
+ * Whether the body stays as written: the note holds a comment or a directive
+ * after its header line.
  */
 function isKeptAsWritten(
   source: string,
@@ -290,14 +284,11 @@ function isKeptAsWritten(
   note: StateNoteStatement,
 ): boolean {
   const headerEnd = source.indexOf("\n", note.range[0])
-  return (
-    source.slice(note.range[0], headerEnd).includes(";") ||
-    [
-      ...root.comments,
-      ...root.directives.filter((directive) => directive.range[1] > headerEnd),
-    ].some(
-      (item) => note.range[0] <= item.range[0] && item.range[0] < note.range[1],
-    )
+  return [
+    ...root.comments,
+    ...root.directives.filter((directive) => directive.range[1] > headerEnd),
+  ].some(
+    (item) => note.range[0] <= item.range[0] && item.range[0] < note.range[1],
   )
 }
 
