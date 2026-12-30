@@ -1958,6 +1958,11 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart\u2028%% c\n TD\n  A\n",
   ],
   [
+    "a comment line after U+2028 in a graph header",
+    "graph\u2028%% c\n TD\nA\n",
+    "flowchart\u2028%% c\n TD\n  A\n",
+  ],
+  [
     "a comment line after U+2029 in a flowchart header",
     "flowchart\u2029%% c\n TD\nA\n",
     "flowchart\u2029%% c\n TD\n  A\n",
@@ -2095,7 +2100,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2029 between the graph keyword and its direction",
     "graph\u2029<\nA\n",
-    "graph RL\n  A\n",
+    "flowchart RL\n  A\n",
   ],
   [
     "U+2028 before the comma of a flowchart style statement",

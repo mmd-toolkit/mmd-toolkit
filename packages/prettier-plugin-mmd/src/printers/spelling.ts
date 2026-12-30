@@ -41,6 +41,7 @@ import { findCutDirectiveGapRespellings } from "./text-runs.ts"
 import { keepQuotesOfTags, markRespelledQuotes } from "./tag-attributes.ts"
 import { collapseRuns } from "./text-runs.ts"
 import type { Source } from "./source.ts"
+import { settingsKeepHeaderName } from "./settings.ts"
 import {
   findDirectiveRangesBetween,
   findStructuralToken,
@@ -1122,6 +1123,42 @@ function isHiddenFormOfHeaderLine(
 }
 
 /**
+ * The name that the keyword of the header `text`, which ends at `end`, is
+ * printed with, or undefined where it stays as written.
+ */
+function respellHeader(
+  source: Source,
+  end: number,
+  text: string,
+): string | undefined {
+  const type = source.root.diagramType
+  // The keyword of the header stays as written, since some versions that count
+  // do not read every name of a header, except for the diagram types that every
+  // version reads and draws alike with the short name. A root that starts with
+  // `-beta` and stands on the line of the header keeps the header as written:
+  // the short name followed by it would be read as the long name, and the root
+  // would be lost. mermaid.js removes the directives before it reads the header,
+  // so they do not separate the two (docs/ishikawa.md, Header).
+  const shortName = shortHeaderNames[type]
+  if (
+    shortName !== undefined &&
+    toAsciiLowerCase(text).startsWith(shortName) &&
+    !(startsWithBetaWord(source, end) && keepsRootOnHeaderLineOf(source))
+  ) {
+    return shortName
+  }
+  if (text === "graph" && !settingsKeepHeaderName(source, "flowchart")) {
+    return "flowchart"
+  }
+  if (text === "stateDiagram" && !settingsKeepHeaderName(source, "state")) {
+    return "stateDiagram-v2"
+  }
+  return betaHeaderNames[type] === toAsciiLowerCase(text)
+    ? betaHeaderNames[type]
+    : undefined
+}
+
+/**
  * Records the respelling of the tokens that are respelled one by one: a
  * keyword, the direction of a header, the assignment of the EBNF notation, the
  * colon after the header of a cynefin, a gitGraph, or a radar diagram, and a
@@ -1211,29 +1248,9 @@ function findTokenRespellings(
     const text = source.text.slice(...token.range)
     let respelled: string | undefined
     if (token.type === "Keyword" && index === headerIndex) {
-      // The keyword of the header stays as written, since some versions that
-      // count do not read every name of a header, except for the diagram types
-      // that every version reads and draws alike with the short name.
-      // A root that starts with `-beta` and stands on the line of the header
-      // keeps the header as written: the short name followed by it would be
-      // read as the long name, and the root would be lost. mermaid.js removes
-      // the directives before it reads the header, so they do not separate the
-      // two (docs/ishikawa.md, Header).
-      const shortName = shortHeaderNames[type]
+      const name = respellHeader(source, token.range[1], text)
       const absent = absentDirectionSpelling(source)
-      respelled =
-        shortName !== undefined &&
-        toAsciiLowerCase(text).startsWith(shortName) &&
-        !(
-          startsWithBetaWord(source, token.range[1]) &&
-          keepsRootOnHeaderLineOf(source)
-        )
-          ? shortName
-          : betaHeaderNames[type] === toAsciiLowerCase(text)
-            ? betaHeaderNames[type]
-            : absent === undefined
-              ? undefined
-              : `${text} ${absent}`
+      respelled = absent === undefined ? name : `${name ?? text} ${absent}`
     } else if (token.type === "Keyword") {
       respelled =
         index === directionIndex

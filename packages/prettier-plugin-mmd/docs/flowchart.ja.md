@@ -5258,6 +5258,7 @@ CSS 宣言の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
 
 図のヘッダーや subgraph のヘッダーで、
 U+2028 や U+2029 の後にコメント行がある範囲は書かれたまま残します。
+ただし、名前 `graph` は、ここでも `flowchart` と印字します。
 mermaid.js がコメント行とその前の空白を除き、
 後続の行を前のテキストにつなぐためです。
 U+2028 や U+2029 の代わりに改行を書くと、対象にするどの版も、`flowchart`、
@@ -5267,6 +5268,7 @@ U+2028、`%% c`、` TD` の `TD` を頂点として読み、`subgraph`、U+2028�
 を参照）。
 
 [test: a comment line after U+2028 in a flowchart header]
+[test: a comment line after U+2028 in a graph header]
 [test: a comment line after U+2029 in a flowchart header]
 [test: a comment line after U+2028 in a flowchart subgraph header]
 [test: a comment line after U+2029 in a flowchart subgraph header]
@@ -7009,9 +7011,14 @@ subgraph のものです。入れ子の subgraph は外側の subgraph のメン
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-ヘッダーのキーワードも書かれたまま残します。
-詳しくは [ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)
-を参照してください。
+ヘッダーのキーワード `graph` は `flowchart` と印字します。
+ただし、テキストが `flowchart.defaultRenderer` を `dagre-wrapper` 以外にするか、
+`flowchart` を対応表でも `null` でもない値で書くとき、
+整形ツールが設定を読み落とし得るときは残します（詳しくは
+[ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)）。
+
+[fixture: direction/header-graph-renamed] [fixture:
+direction/header-graph-kept-with-renderer]
 
 [fixture: direction/header-tb-without-subgraph]
 [fixture: flowchart/direction/header-directive-before-direction-kept]
@@ -7054,7 +7061,7 @@ direction/header-tb-subgraph-holding-an-acctitle-of-its-id-with-direction]
 [fixture: direction/header-elk-tb-without-subgraph]
 [fixture: direction/header-elk-tb-unlinked-subgraph-kept]
 [fixture: direction/header-elk-tb-linked-subgraph]
-[fixture: direction/header-keyword-kept]
+[fixture: direction/header-keyword-renamed]
 [fixture: direction/statement-td-with-other-header]
 [fixture: direction/statement-values-kept]
 
@@ -7065,7 +7072,7 @@ direction/header-tb-subgraph-holding-an-acctitle-of-its-id-with-direction]
 `flowchart` は `flowchart TD` になります。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 の表が挙げる場合は、`TD` があるかないかで数える版が違う図を描くので、
-その見出しは書かれたまま残します。
+その見出しに `TD` を足しません。
 
 [fixture: direction/header-no-direction]
 [fixture: direction/header-no-direction-directive]
@@ -8627,11 +8634,9 @@ flowchart LR
 
   [fixture: arrow-spacing/ampersand-spacing-kept]
 
-- 矢印の長さ（`-->` と `--->`）と、
-  ヘッダーのキーワード（`graph` か `flowchart`）。
+- 矢印の長さ（`-->` と `--->`）。
 
   [fixture: arrow-spacing/arrow-length-kept]
-  [fixture: direction/header-keyword-kept]
 
 - ディレクティブの中身と、
   [データブロック](#データブロック)が変える所を除く `@{ ... }` の中身。
