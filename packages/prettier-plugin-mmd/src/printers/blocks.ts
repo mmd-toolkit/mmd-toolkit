@@ -30,6 +30,7 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   holdsJoiningRegion,
   findJoiningRegionEndInLine,
+  findValueLineEnd,
   isPlainPartOfLine,
   keepsLineSemicolons,
   holdsOwnSemicolonIn,
@@ -3190,6 +3191,7 @@ function extendStretch<Statement extends Positioned>(
       lineEndOf(source, stretchEnd),
       bounds.end,
       rules.diagramLineEnd?.(stretchEnd) ?? Infinity,
+      findValueLineEnd(source, stretchEnd) ?? Infinity,
     )
     const following = bounds.statements[after]
     if (

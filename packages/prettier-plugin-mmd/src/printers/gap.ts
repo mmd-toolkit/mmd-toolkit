@@ -20,6 +20,7 @@ import {
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
   findLineFeedAfterDirectionSemicolon,
+  findValueLineEnd,
   findSeparatorBeforeLastComment,
 } from "./kept-lines.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
@@ -2211,7 +2212,12 @@ function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
       statement !== undefined &&
       !startsALineWithDirectives(
         source,
-        textEndOf(source, statement),
+        // A title or an accessibility line can end before a U+2028 or U+2029
+        // that its value holds (see `findValueLineEnd`).
+        Math.min(
+          textEndOf(source, statement),
+          findValueLineEnd(source, statement.range[0]) ?? Infinity,
+        ),
         offset,
       ) &&
       (statement.type.endsWith("TitleStatement") ||
