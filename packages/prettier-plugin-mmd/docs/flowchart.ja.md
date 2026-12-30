@@ -290,6 +290,10 @@ direction 行はそれより前へは届きません。
 [fixture: statements-one-per-line/end-after-ignored-semicolon-kept]
 [fixture: statements-one-per-line/end-before-ignored-semicolon-kept]
 [fixture: statements-one-per-line/end-before-ignored-semicolon-without-a-separator-kept]
+[test: U+2029 before an `end`, a direction text, and a direction statement]
+[test: U+2028 before a direction text, an `end`, and a direction statement]
+[test: U+2028 between an `end` and a direction text before a direction statement]
+[test: U+2028 before a direction text in a block between an `end` and a direction statement]
 
 文はそれぞれ 1 行に置きます。
 この形は、

@@ -1643,6 +1643,26 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart TB\n  subgraph f\n    A\n    %%{init: {}}%%\n  end\n  ; x direction TB\n",
   ],
   [
+    "U+2029 before an `end`, a direction text, and a direction statement",
+    "flowchart TB\nsubgraph f\nA\n\u2029end accDescr {direction LR} x direction TB\n",
+    "flowchart TB\n  subgraph f\nA\n\u2029end accDescr {direction LR} x direction TB\n",
+  ],
+  [
+    "U+2028 before a direction text, an `end`, and a direction statement",
+    "flowchart TB\nsubgraph f\nA\n\u2028accDescr {direction LR}end; x direction TB\n",
+    "flowchart TB\n  subgraph f\nA\n\u2028accDescr {direction LR}end; x direction TB\n",
+  ],
+  [
+    "U+2028 between an `end` and a direction text before a direction statement",
+    "flowchart TB\nsubgraph f\nA\nend\u2028accDescr {direction LR} x direction TB\n",
+    "flowchart TB\n  subgraph f\nA\nend\u2028accDescr {direction LR} x direction TB\n",
+  ],
+  [
+    "U+2028 before a direction text in a block between an `end` and a direction statement",
+    "flowchart TB\nsubgraph f\nA\nend accDescr {a\u2028direction LR} x direction TB\n",
+    "flowchart TB\n  subgraph f\nA\nend accDescr {a\u2028direction LR} x direction TB\n",
+  ],
+  [
     "U+2028 between an `end` and the `;` of its direction statement",
     "flowchart TB\nsubgraph f\nA\nend\u2028; x direction TB\n",
     "flowchart TB\n  subgraph f\n    A\n  end\n  ; x direction TB\n",

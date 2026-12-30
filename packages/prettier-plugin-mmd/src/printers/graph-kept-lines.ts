@@ -2692,10 +2692,9 @@ function collectClosingsBeforeDirectionStatements(
           startsWithPercents(source, statement))
       )
         continue
+      const before = textRead(source, start, statement.range[0])
       if (
-        hasDirectionTextOnFirstLine(
-          textRead(source, start, statement.range[0]),
-        ) ||
+        hasDirectionTextBefore(before, before.length) ||
         holdsIgnoredSemicolon(source, start, statement.range[0])
       )
         writtenLines.push(start)
@@ -2714,6 +2713,11 @@ export function hasDirectionTextOnFirstLine(text: string): boolean {
     text[end] !== "\u2029"
   )
     end++
+  return hasDirectionTextBefore(text, end)
+}
+
+/** Whether a direction text starts before `end`. */
+function hasDirectionTextBefore(text: string, end: number): boolean {
   let start = text.indexOf(DIRECTION)
   while (start !== -1 && start < end) {
     if (findDirectionValueStart(text, start + DIRECTION.length) !== -1)
