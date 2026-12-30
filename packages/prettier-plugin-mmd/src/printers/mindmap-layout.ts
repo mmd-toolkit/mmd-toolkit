@@ -13,6 +13,7 @@ import {
   findLeadingDirectives,
   findNodeLineTextStart,
 } from "./indentation-lines.ts"
+import { takesSpaceBetweenDirectives } from "./gap.ts"
 import { changesIgnoredSemicolonsWithout } from "./kept-lines.ts"
 import { expectToken, keptAsWritten } from "./layout.ts"
 import {
@@ -25,7 +26,7 @@ import {
   collectDecorationWordEdits,
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
-import { findTokenStartingAt, isWhitespace } from "./source.ts"
+import { findTokenStartingAt, isSpaceOrTab, isWhitespace } from "./source.ts"
 import { printedStretch } from "./spelling.ts"
 import { keptWithDirectiveEnd } from "./statement-rules.ts"
 
@@ -262,9 +263,19 @@ export interface LeadingDirectiveRun {
   readonly start: number
   /**
    * The number of whitespace characters between the first directive and the
-   * text, which are indentation; the directives are not counted.
+   * text in the printed line, which are indentation; the directives are not
+   * counted.
    */
   readonly whitespaceAfter: number
+  /**
+   * The spaces printed before directives that touch each other, and the
+   * whitespace before the text that they take the place of
+   * (docs/compatibility.md, Directives that touch each other).
+   */
+  readonly replacements: readonly {
+    readonly range: Range
+    readonly text: string
+  }[]
 }
 
 const leadingDirectiveRunsBySource = new WeakMap<
@@ -326,7 +337,20 @@ function findLeadingDirectiveRun(
     }
     whitespaceAfter += gaps[index]
   }
-  return { start: content, whitespaceAfter }
+  const replacements = directives
+    .filter((directive) => takesSpaceBetweenDirectives(source, directive[0]))
+    .map(([start]) => ({ range: [start, start] as Range, text: " " }))
+  // Each space takes the column of one before the text, where one is there.
+  const added = replacements.length
+  const after = directives[directives.length - 1][1]
+  let taken = 0
+  while (taken < added && isSpaceOrTab(source.text[after + taken])) taken++
+  if (taken > 0) replacements.push({ range: [after, after + taken], text: "" })
+  return {
+    start: content,
+    whitespaceAfter: whitespaceAfter + added - taken,
+    replacements,
+  }
 }
 
 /** Whether a source is a mindmap, for the checks of the kept lines. */
