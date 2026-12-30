@@ -13624,6 +13624,18 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 
 [test: the link text of a Wardley map that starts with a directive that holds a line break, and the same text without the directive]
 
+shape のない mindmap のノードでは、テキストの中の連なりは、
+ディレクティブのないときと同じに、ディレクティブの後でも残します。
+対象にする版の一部は、連なりのある長いノードのテキストを、
+空白 1 つの形と違って描きます。
+詳しくは [同じに描かれる mindmap のテキスト](#同じに描かれる-mindmap-のテキスト)
+を参照してください。
+どのテキストがそうなるかはフォントが決め、整形器はそれを知りません。
+
+[test: runs after a directive at the start of the text of a mindmap node]
+[fixture:
+mindmap/node-text/long-text-runs-kept]
+
 sequence diagram、C4 diagram、
 Venn diagram の `title` を始めるディレクティブの後ろのノーブレークスペースは、
 ディレクティブのない title の先頭にあるときと同じに、
@@ -14720,6 +14732,9 @@ quadrant、Venn の図のスタイルの色は、小文字で印字します。
 ノート、C4 図の呼び出しの引数（`$bgColor="#FFF"`）、
 sequence 図の box と rect の色（色関数のコンマは後述）、
 フロントマターとディレクティブの設定です。
+sequence 図の `rect #FFF` は色を持ちません。
+そこの `#` は、`;` で終わる文字参照を始めるものを除いて、
+コメントの始まりだからです。
 treemap の `classDef` も同じく小文字で印字します。
 対象にする版は、設定のセレクターがその属性を比べないかぎり、
 `classDef zz color:#ABC` と `classDef zz color:#abc` を同じに描きます（詳しくは
@@ -14758,6 +14773,7 @@ state 図の `style` も、スタイルに 2 つ目の `:` がない所では、
 [fixture: quadrant/colors/colors-in-lower-case]
 [fixture: venn/colors/colors-in-lower-case]
 [fixture: treemap/colors/colors-in-lower-case]
+[fixture: sequence/colors/rect-hex-is-a-comment]
 
 設定のセレクターか、block 図の `classDef` が書くセレクターが、
 色が入りうる描画の属性の値を比べるときも、
