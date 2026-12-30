@@ -225,6 +225,71 @@ statements-one-per-line/direction-semicolon-kept-before-a-description-block-and-
 [test: flowchart: a `;` after `direction` before moved ends goes with the U+2028
 line]
 
+The `end` of a subgraph and a `direction` statement that starts on its line are
+printed on two lines, also where a `;` on the line would keep statements
+together: `end; x direction TB` is printed as `end` and `; x direction TB`,
+where the `;` belongs to the direction statement. A description block between
+the two then goes to a line of its own as well. The `end` line is indented, and
+indented, the two on one line are one direction statement to mermaid.js, so the
+subgraph stays open, which every version that counts rejects (see
+[Indentation](#indentation)). Where a U+2028 or a U+2029 stands between other
+text of the line, directives aside, and the `end`, mermaid.js starts a line
+there that is not indented, and the line is not split for this; one with no such
+text before it is left out with the indentation, and the line is split. Where
+the direction statement starts with `%%`, as in `end%% direction LR`, the line
+is kept as written, since on a line of its own the statement would be a comment.
+
+[fixture: statements-one-per-line/end-before-direction-after-semicolon]
+[fixture:
+statements-one-per-line/end-before-direction-with-accessibility-keyword]
+[fixture: statements-one-per-line/end-before-direction-without-semicolon]
+[fixture: statements-one-per-line/end-before-direction-after-directive]
+[fixture: statements-one-per-line/end-before-direction-after-description-block]
+[fixture: statements-one-per-line/ends-before-direction] [fixture:
+statements-one-per-line/end-before-direction-with-following-lines] [fixture:
+statements-one-per-line/end-before-direction-after-kept-line] [fixture:
+statements-one-per-line/swimlane-end-before-direction] [fixture:
+statements-one-per-line/end-before-percent-direction-kept] [fixture:
+statements-one-per-line/end-before-percent-direction-after-semicolon] [test:
+U+2028 after a `;` before `end` and a direction line, in a flowchart] [test:
+U+2028 between an `end` and the `;` of its direction statement] [test: U+2029
+that starts the line of an `end` and its direction statement] [test: a directive
+and U+2029 before an `end` and its direction statement]
+
+The line is also kept as written where one of these stands on it, before the
+`end` or after it:
+
+- A direction text before the direction statement, which only a description
+  block can hold there, as in `accDescr {direction LR}end; x direction TB` and
+  `end accDescr {direction LR} x direction TB`: indented, mermaid.js reads it as
+  a direction statement.
+- A `;` that the [line rule](../../spec/docs/common.md#style-and-classdef-lines)
+  ignores, before the direction statement or after it up to the next U+2028 or
+  U+2029, where a line of the rule ends. The rule reads one line at a time, so a
+  split changes which `;` it ignores or how the parts are formatted again:
+  split, `end accDescr {style:#x;}; x direction TB` would lose the `;` inside
+  the description instead of the one after the block,
+  `end accDescr {style:#x;} x direction TB;` would lose the one inside the
+  description as well, and the split form of
+  `end accDescr {style:#x;} x direction TB` would change on a second formatting.
+
+[fixture: statements-one-per-line/end-after-direction-text-block-kept] [fixture:
+statements-one-per-line/end-before-direction-text-block-kept] [fixture:
+statements-one-per-line/end-before-direction-text-block-and-semicolon-kept]
+[fixture: statements-one-per-line/end-after-ignored-semicolon-kept] [fixture:
+statements-one-per-line/end-before-ignored-semicolon-kept] [fixture:
+statements-one-per-line/end-before-ignored-semicolon-without-a-separator-kept]
+[fixture:
+statements-one-per-line/end-before-ignored-semicolon-after-direction-kept]
+[fixture:
+statements-one-per-line/swimlane-end-before-ignored-semicolon-after-direction-kept]
+[test: U+2028 before an ignored `;` after a direction statement on the line of
+an `end`] [test: U+2029 before an `end`, a direction text, and a direction
+statement] [test: U+2028 before a direction text, an `end`, and a direction
+statement] [test: U+2028 between an `end` and a direction text before a
+direction statement] [test: U+2028 before a direction text in a block between an
+`end` and a direction statement]
+
 Each statement stands on a line of its own, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A
