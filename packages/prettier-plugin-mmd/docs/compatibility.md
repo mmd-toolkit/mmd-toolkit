@@ -18276,20 +18276,24 @@ gitgraph/references/names-that-need-quotes] [fixture:
 gitgraph/references/reference-forms]
 
 In a quadrant chart a text is printed without quotes where it is words of ASCII
-letters that end in digits, with one space between them, whose parts may be
-joined by a single `-`, and none of the parts is `title`, `classDef`,
-`accTitle`, `accDescr`, or a word that starts with `quadrant` (in any case), and
-the text holds no `x-axis` or `y-axis`: removing the quotes from `my-x-axis` is
-rejected in every version that counts (see
+letters, digits, `_`, and `-`, with one space between them, that do not start
+with a `-`, and where no run of letters starts a unit that the lexer reads on
+its own: `title` or `classDef` that no digit or `_` follows, `quadrantChart`,
+`quadrant-1` to `quadrant-4`, `x-axis`, or `y-axis`, in any case. The name of a
+point also keeps its quotes where it ends with `accTitle` or `accDescr` with no
+letter before it, which the lexer reads as the keyword with the `:` of the
+point. The lexer reads letters, digits, `_`, and `-` one by one and joins them
+into the text again, so `a1b`, `1a`, `x_1`, and `a-` are the same texts without
+quotes. A text without quotes starts with a word, so `-a` keeps its quotes, and
+removing the quotes from `my-x-axis` is rejected in every version that counts
+(see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-The lexer reads a letter after a digit or a `_` as the start of a word again, so
-a text with a `_`, a digit in the middle of a word, a number at its start or
-after a `-`, or a `-` at its start or its end or two together stays in quotes.
 
 [fixture: quadrant/quotes/plain-texts-without-quotes] [fixture:
 quadrant/quotes/texts-with-hyphens-without-quotes] [fixture:
-quadrant/quotes/texts-that-need-quotes] [fixture: quadrant/points/string-names]
-[fixture: quadrant/axes/strings]
+quadrant/quotes/texts-that-need-quotes] [fixture:
+quadrant/quotes/texts-with-digits-and-marks-without-quotes] [fixture:
+quadrant/points/string-names] [fixture: quadrant/axes/strings]
 
 In an XY chart a text is one word of ASCII letters, digits, `_`, and `-`, with
 no space: mermaid.js drops the spaces of a text without quotes, so a text of
@@ -20137,6 +20141,15 @@ cynefin/header/colon-between-unclosed-directives-kept] [fixture:
 radar/header/semicolon-line-colon-between-unclosed-directives-kept] [fixture:
 eventmodeling/header/semicolon-line-first-title-kept] [fixture:
 pie/header/semicolon-line-flag-comment-directive-kept]
+
+The first statement of a quadrant chart goes below the header too, except where
+a `;` keeps the statements of that line together and a `;` stands between the
+header and the first statement (see
+[Statements one per line](./quadrant.md#statements-one-per-line)).
+
+[fixture: quadrant/statements-one-per-line/line-rule-line-goes-below-the-header]
+[fixture:
+quadrant/statements-one-per-line/semicolon-before-a-line-rule-line-stays-on-the-header-line]
 
 Flowchart, agentflow, sequence, quadrant, and xychart diagrams separate
 statements with `;`. In the other diagram types, an ignored `;` after a closing
@@ -24046,16 +24059,22 @@ and tabs next to the first colon are normalized; the value spelling stays intact
 apart from the lower case of ordinary `color` and `stroke-color` values, which
 [rule 3](./printed-form.md#3-a-spelling) gives because the examples of quadrant
 charts write seven colors in lower case and none otherwise (see
-[Colors that are drawn the same](#colors-that-are-drawn-the-same)). A style with
-trivia, whitespace other than ASCII spaces and tabs, a semicolon or a second
-colon, or on a protected semicolon line, keeps its interior as written. The
-suffix after a second colon is not interpreted.
+[Colors that are drawn the same](#colors-that-are-drawn-the-same)). A directive
+beside that colon stands as
+[Directives between tokens](#directives-between-tokens) says. A style with a
+comment, or with whitespace other than ASCII spaces and tabs, a semicolon, or a
+second colon outside its directives, keeps its interior as written. The suffix
+after a second colon is not interpreted. Where the line rule reads a gap beside
+the colon, the gap keeps whether it holds whitespace. Where such a gap holds a
+directive, the style keeps its interior as written.
 
 [fixture: quadrant/styles/style-colon-padding] [fixture:
 quadrant/styles/style-colon-tab-padding] [fixture:
 quadrant/styles/style-extra-colon-kept] [fixture:
-quadrant/styles/style-directive-kept] [fixture:
-quadrant/styles/style-semicolon-protected]
+quadrant/styles/style-directive-colon-gaps] [fixture:
+quadrant/styles/style-after-the-last-semicolon] [fixture:
+quadrant/styles/style-colon-read-by-line-rule] [fixture:
+quadrant/styles/style-directive-read-by-line-rule-kept]
 
 ## Block diagram lines that the whitespace or the lexer decide
 

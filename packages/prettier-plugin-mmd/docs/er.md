@@ -5021,17 +5021,17 @@ key of an attribute, and the rest of the statement on the next line] [test: a
 directive line after a comment line after U+2028 between the name and the key of
 an attribute, and the rest of the statement on the next line]
 
-A `;` on that line stays where it is, whatever it is: the `;` that ends a
-`style` or `classDef` statement (`Bar fill:red;`), the `;` that the line rule
-ignores because the line after the comment line has `style` and `:#`
-(`style fill:#f00;`), and the `;` of a character entity (`Bar fill:#f00;`).
+A `;` on that line stays where it is where it ends a `style` or `classDef`
+statement (`Bar fill:red;`) or a character entity (`Bar fill:#f00;`). One that
+the line rule ignores because the line after the comment line has `style` and
+`:#` (`style fill:#f00;`) is dropped, as at the end of any line.
 
 [test: a character entity at the end of an ER style statement, after a comment
 line after U+2028 inside its name] [test: a semicolon that ends an ER style
 statement, after a comment line after U+2028 inside its name] [test: a semicolon
 that ends an ER class definition, after a comment line after U+2028 inside its
-name] [test: a semicolon that the line rule ignores, after a comment line after
-U+2028 inside the name of an ER style statement] [test: a semicolon that the
+name] [test: no semicolon that the line rule ignores, after a comment line after
+U+2028 inside the name of an ER style statement] [test: no semicolon that the
 line rule ignores, after a comment line after U+2028 inside the name of an ER
 class definition]
 

@@ -4853,14 +4853,14 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  classDef A\u2028%% c\nb fill:red;\n",
   ],
   [
-    "a semicolon that the line rule ignores, after a comment line after U+2028 inside the name of an ER style statement",
+    "no semicolon that the line rule ignores, after a comment line after U+2028 inside the name of an ER style statement",
     "erDiagram\nstyle A\u2028%% c\nstyle fill:#f00;\n",
-    "erDiagram\n  style A\u2028%% c\nstyle fill:#f00;\n",
+    "erDiagram\n  style A\u2028%% c\nstyle fill:#f00\n",
   ],
   [
-    "a semicolon that the line rule ignores, after a comment line after U+2028 inside the name of an ER class definition",
+    "no semicolon that the line rule ignores, after a comment line after U+2028 inside the name of an ER class definition",
     "erDiagram\nclassDef c\u2028%% c\nstyle fill:#f00;\n",
-    "erDiagram\n  classDef c\u2028%% c\nstyle fill:#f00;\n",
+    "erDiagram\n  classDef c\u2028%% c\nstyle fill:#f00\n",
   ],
   [
     "a directive line and a comment line after a comment line after U+2028 inside the name of an ER entity",
@@ -10100,9 +10100,9 @@ const quadrantLineSeparatorExamples: readonly (readonly [
     "quadrantChart\n  classDef a\u2028%% c\nb\u2028%% d\nc color: #f00\n",
   ],
   [
-    "a semicolon that the line rule ignores, after a comment line after U+2028 inside the name of a class",
+    "no semicolon that the line rule ignores, after a comment line after U+2028 inside the name of a class",
     "quadrantChart\nclassDef a\u2028%% c\nstyle color:#f00;\n",
-    "quadrantChart\n  classDef a\u2028%% c\nstyle color:#f00;\n",
+    "quadrantChart\n  classDef a\u2028%% c\nstyle color:#f00\n",
   ],
   [
     "a comment line after U+2028 inside the name of a class, with CRLF line breaks",
@@ -59251,6 +59251,93 @@ describe("a U+2028 in a comment on a header line that holds a `;`", () => {
     ],
   ])("%s", async (_name, text) => {
     await expectKept(text, text)
+  })
+})
+
+/**
+ * The first statement of a quadrant chart that leaves the line of the header
+ * and is printed as written (docs/compatibility.md, A comment line after
+ * U+2028 or U+2029).
+ */
+describe("a first statement that leaves the line of the header as written", () => {
+  it.each([
+    [
+      "U+2028 in the first statement, which a `;` keeps together, of a quadrant chart",
+      "quadrantChart x-axis L\u2028%% c\n; title a:#b;c\n",
+      "quadrantChart\n  x-axis L\u2028%% c\n; title a:#b;c\n",
+    ],
+    [
+      "U+2029 in the first statement, which a `;` keeps together, of a quadrant chart",
+      "quadrantChart x-axis L\u2029%% c\n; title a:#b;c\n",
+      "quadrantChart\n  x-axis L\u2029%% c\n; title a:#b;c\n",
+    ],
+    [
+      "U+2028 after the first statement, which a `;` keeps together, of a quadrant chart",
+      "quadrantChart x-axis L; title a:#b;c\u2028%% c\nx\n",
+      "quadrantChart\n  x-axis L; title a:#b;c\u2028%% c\nx\n",
+    ],
+  ])("prints %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+/**
+ * A `;` that the line rule ignores at the end of a line after a statement that
+ * a comment line continues is dropped, with the blanks before it.
+ */
+describe("an ignored `;` after a statement that a comment line continues", () => {
+  it.each([
+    [
+      "flowchart",
+      "flowchart TD\nstyle A\u2028%% c\nstyle fill:#f00;\n",
+      "flowchart TD\n  style A\u2028%% c\nstyle fill:#f00\n",
+    ],
+    [
+      "swimlane",
+      "swimlane-beta TB\nstyle A\u2028%% c\nstyle fill:#f00 ;\n",
+      "swimlane-beta TB\n  style A\u2028%% c\nstyle fill:#f00\n",
+    ],
+    [
+      "class",
+      "classDiagram\nclassDef c\u2028%% c\nstyle fill:#f00;\n",
+      "classDiagram\n  classDef c\u2028%% c\nstyle fill:#f00\n",
+    ],
+    [
+      "state",
+      "stateDiagram-v2\nclassDef c\u2028%% c\nstyle fill:#f00;\n",
+      "stateDiagram-v2\n  classDef c\u2028%% c\nstyle fill:#f00\n",
+    ],
+    [
+      "block",
+      "block\nA\nstyle A\u2028%% c\nstyle fill:#f00\t;\n",
+      "block\n  A\n  style A\u2028%% c\nstyle fill:#f00\n",
+    ],
+    [
+      "quadrant",
+      "quadrantChart\nclassDef c\u2028%% c\nstyle color:#abc ;\n",
+      "quadrantChart\n  classDef c\u2028%% c\nstyle color:#abc\n",
+    ],
+    [
+      "flowchart, with one space before a directive after it,",
+      "flowchart TD\nstyle A\u2028%% c\nstyle fill:#f00 ; %%{a}%%\n",
+      "flowchart TD\n  style A\u2028%% c\nstyle fill:#f00 %%{a}%%\n",
+    ],
+  ])("is dropped in a %s diagram", async (_type, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+/**
+ * The blanks after the header are no part of the line that the first statement
+ * and a directive before it take below the header, also where that line is
+ * printed as written (docs/quadrant.md, Statements one per line).
+ */
+describe("a kept line that leaves the line of a quadrant header", () => {
+  it("starts at the directive before its first statement", async () => {
+    await expectKept(
+      "quadrantChart  %%{wrap}%% x-axis L\u2028%% c\n; title a:#b;c\n",
+      "quadrantChart\n  %%{wrap}%% x-axis L\u2028%% c\n; title a:#b;c\n",
+    )
   })
 })
 
