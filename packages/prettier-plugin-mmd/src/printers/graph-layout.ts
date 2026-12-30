@@ -185,6 +185,12 @@ export function addLinkRules(
     "the first `|` of a link label",
   )
   expectValue(opening, "|")
+  // A label after directives is printed between two arrows from its `|` on
+  // (see `findLinkLabelRespellings`), one space from the directives.
+  if (findRespellings(source).has(opening.range[0])) {
+    rules.set(opening.range[0], "space")
+    return
+  }
   rules.set(opening.range[0], "none")
   const closing = expectToken(
     findStructuralToken(source, link.label.range[1]),
@@ -214,8 +220,12 @@ export function addLinkRules(
 function keepsLabelBetweenBars(source: Source, link: GraphLink): boolean {
   if (link.label === null) return false
   if (link.opening === null) {
-    const respelling = findRespellings(source).get(link.arrow.range[0])
-    return respelling === undefined || respelling.end < link.label.range[1]
+    const respellings = findRespellings(source)
+    const respelling = respellings.get(link.arrow.range[0])
+    if (respelling !== undefined && respelling.end >= link.label.range[1])
+      return false
+    const bar = findStructuralToken(source, link.arrow.range[1])
+    return bar === undefined || !respellings.has(bar.range[0])
   }
   const respelling = findRespellings(source).get(link.opening.range[0])
   return respelling !== undefined && respelling.end >= link.arrow.range[1]
