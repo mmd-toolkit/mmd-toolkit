@@ -2455,8 +2455,16 @@ own (see [Subgraph header](#subgraph-header)).
 semicolons/touching-directive-dropped] [fixture:
 subgraph-header/blocks-touching-name-semicolon-dropped]
 
-A `;` after a directive that is not closed is printed as written, in a flowchart
-and in a swimlane diagram (see
+Where a directive that is not closed, with one word after its name, stands alone
+on its line outside a subgraph, the `;` that follows it is dropped, as in
+`%%{wrap foo;`: the directive then also takes the line break and the whitespace
+after it, and every version that counts draws the two the same.
+
+[fixture: semicolons/unclosed-directive-alone-dropped] [fixture:
+semicolons/swimlane-unclosed-directive-alone-dropped]
+
+A `;` after any other directive that is not closed is printed as written, in a
+flowchart and in a swimlane diagram (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
 `;`, what the statement before the directive takes changes in one of three ways.
 After a word argument, as in `%%{wrap foo;`, the next line goes on the

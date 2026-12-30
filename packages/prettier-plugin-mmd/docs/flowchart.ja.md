@@ -2408,8 +2408,17 @@ mermaid.js はその `;` のない行を読むので、`;` を消してディレ
 [fixture: semicolons/touching-directive-dropped]
 [fixture: subgraph-header/blocks-touching-name-semicolon-dropped]
 
-閉じていないディレクティブの後の `;` は、flowchart 図でも swimlane 図でも、
-書かれたとおりに印字します。
+名前の後に語が 1 つある閉じていないディレクティブが、
+subgraph の外で 1 行に単独で書かれていれば、
+`%%{wrap foo;` のように後に続く `;` は除きます。
+ディレクティブは改行とその後の空白も取るようになりますが、
+対象にするすべての版が、2 つの形を同じに描くためです。
+
+[fixture: semicolons/unclosed-directive-alone-dropped]
+[fixture: semicolons/swimlane-unclosed-directive-alone-dropped]
+
+それ以外の閉じていないディレクティブの後の `;` は、
+flowchart 図でも swimlane 図でも、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
 `;` を除くと、ディレクティブの前の文が取るものは、

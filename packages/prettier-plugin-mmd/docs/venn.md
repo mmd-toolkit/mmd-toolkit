@@ -1046,7 +1046,15 @@ The `;` before a comment on the same line is dropped in the same way.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-A `;` after a directive that is not closed is printed as written (see
+Where a directive that is not closed has one word after its name, the `;` that
+follows it is dropped, as in `style A fill:#f00 %%{wrap foo;`: the directive
+then also takes the line break and the whitespace after it, and every version
+that counts draws the two the same.
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-dropped]
+
+A `;` after any other directive that is not closed is printed as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
 `;`, where no word follows the name, as in `%%{wrap;`, and a word character
 follows the whitespace, what follows the next word goes on the statement before

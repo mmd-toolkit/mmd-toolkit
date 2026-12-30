@@ -3625,14 +3625,18 @@ kept-lines/acc-descr-after-a-number-separator-split] [fixture:
 kept-lines/acc-descr-after-a-number-before-a-member-colon-split] [corpus
 fixture: agentflow/gram-empty-description-splits-interpolate-spaces]
 
-A semicolon that terminates an unclosed directive stays where written. Keep
-complete values and comments when they cross a kept line, and keep U+2028/U+2029
-where they delimit the text on which the semicolon rule operates, since
-replacing U+2028 with a space changes the drawing. Agentflow's `end` and
-`global` do not consume LF, and its real comments need none of flowchart's
-handling of percent text read as a vertex.
+Where a directive that is not closed, with one word after its name, stands alone
+on its line outside a subgraph, the semicolon that follows it is dropped, as in
+`%%{wrap foo;`: the directive then also takes the line break and the whitespace
+after it, and every version that counts draws the two the same. A semicolon that
+terminates any other unclosed directive stays where written. Keep complete
+values and comments when they cross a kept line, and keep U+2028/U+2029 where
+they delimit the text on which the semicolon rule operates, since replacing
+U+2028 with a space changes the drawing. Agentflow's `end` and `global` do not
+consume LF, and its real comments need none of flowchart's handling of percent
+text read as a vertex.
 
-[fixture: kept-lines/open-directive-semicolon] [corpus fixture:
+[fixture: kept-lines/unclosed-directive-alone-dropped] [corpus fixture:
 agentflow/lex-style-trigger-ls-segment]
 
 Input (escaped): `"agentflow-beta TB\nA[Style:#x;y]"`.
@@ -3849,9 +3853,11 @@ directives/quoted-label-directive-touching-quote-kept] [fixture:
 agentflow/directives/directive-star-interior-moved]
 
 Keep the content of a directive that is not closed, and the semicolons that stop
-a directive. Name text and the padding before a label comment that the label
-goes on after override generic gap collapse. Token-internal directives remain
-specified failures; formatting never repairs accepted text or data placements.
+a directive, but the one that [Kept lines](#kept-lines) drops after a directive
+alone on its line. Name text and the padding before a label comment that the
+label goes on after override generic gap collapse. Token-internal directives
+remain specified failures; formatting never repairs accepted text or data
+placements.
 
 [fixture: directives/directive-eof]
 

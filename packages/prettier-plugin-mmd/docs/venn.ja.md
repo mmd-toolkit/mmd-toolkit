@@ -1142,7 +1142,14 @@ mermaid.js は、その `;` のない行を読むからです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
+閉じていないディレクティブの名前の後に語が 1 つあれば、
+`style A fill:#f00 %%{wrap foo;` のように後に続く `;` は除きます。
+ディレクティブは改行とその後の空白も取るようになりますが、
+対象にするすべての版が、2 つの形を同じに描くためです。
+
+[fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-dropped]
+
+それ以外の閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
 `;` を除くと、`%%{wrap;` のように名前の後に語がなく、

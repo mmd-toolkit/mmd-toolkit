@@ -1,6 +1,7 @@
 import type {
   ClassDirectionStatement,
   ClassStatement,
+  Directive,
   ErDirectionStatement,
   FlowchartDirectionStatement,
   ErStatement,
@@ -1417,7 +1418,10 @@ export function findLinesWithEndDecidedBySemicolon(
   for (const token of source.root.tokens) {
     if (token.value !== ";") continue
     const offset = token.range[0]
-    if (isAfterUnclosedDirective(source, offset))
+    if (
+      isAfterUnclosedDirective(source, offset) &&
+      !isSpareAfterUnclosedDirective(source, offset)
+    )
       lines.add(lineStartOf(source, offset))
   }
   return lines
@@ -1440,6 +1444,46 @@ export function findLinesWithIgnoredSemicolonNextToSemicolon(
     )
       lines.add(lineStartOf(source, offset))
   return lines
+}
+
+/**
+ * Whether the text is read without the `;` at `offset`, which follows a
+ * directive that is not closed, as it is read with it: the `;` ends its line,
+ * a word is the argument of the directive, and either the directive stands
+ * alone on its line (flowchart, swimlane, and agentflow diagrams) or the
+ * diagram is a venn diagram. The line break then ends what the directive takes
+ * (docs/flowchart.md and docs/venn.md, Directives).
+ */
+function isSpareAfterUnclosedDirective(
+  source: Source,
+  offset: number,
+): boolean {
+  const { type } = source.root.body
+  if (
+    type !== "FlowchartDiagram" &&
+    type !== "AgentflowDiagram" &&
+    type !== "VennDiagram"
+  )
+    return false
+  if (!isLastOnItsLine(source, offset)) return false
+  const directive = source.root.directives.find(
+    ({ range }) =>
+      range[1] <= offset && source.text.slice(range[1], offset).trim() === "",
+  )
+  if (directive === undefined || !hasWordArgument(directive)) return false
+  return (
+    type === "VennDiagram" ||
+    source.text
+      .slice(lineStartOf(source, directive.range[0]), directive.range[0])
+      .trim() === ""
+  )
+}
+
+/** Whether a directive holds one word of ASCII after its name. */
+function hasWordArgument({ name, value }: Directive): boolean {
+  let rest = value.slice(value.indexOf(name) + name.length).trim()
+  if (rest.startsWith(":")) rest = rest.slice(1).trim()
+  return rest !== "" && [...rest].every(isWordCharacter)
 }
 
 /**
