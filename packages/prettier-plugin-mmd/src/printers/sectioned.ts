@@ -79,11 +79,6 @@ export interface SectionedDiagram<Statement extends Node> {
    * `BlockRules.oneCharacterIndentation`).
    */
   readonly readsCommentsByWhitespaceBefore: boolean
-  /** See `BlockRules.endsWithPrintedSpace`. */
-  readonly endsWithPrintedSpace?: (
-    source: Source,
-    statement: Statement,
-  ) => boolean
   /**
    * Whether the whitespace before a directive on a line right after the
    * statement is read as its text (see
@@ -304,8 +299,6 @@ function statementBlockRules<Statement extends Node>(
       diagram.readsDirectiveLineWhitespaceAfter?.(source, statement) === true,
     textGapBefore: (statement) =>
       diagram.staysOnHeaderLine?.(source, statement) === true,
-    endsWithPrintedSpace: (statement) =>
-      diagram.endsWithPrintedSpace?.(source, statement) === true,
     onlyStatementOf: (statement) =>
       diagram.staysOnHeaderLine?.(source, statement) === true
         ? undefined
