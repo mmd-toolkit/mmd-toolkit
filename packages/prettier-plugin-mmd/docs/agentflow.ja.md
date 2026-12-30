@@ -4169,6 +4169,14 @@ direction/statement-td-holding-flow-with-description-block-member] [fixture:
 direction/statement-td-holding-flow-with-title-naming-no-node] [fixture:
 direction/statement-td-member-released-by-global-title]
 
+`flow` か `global` ブロックの `end` の行で始まる `direction` 文は、
+自分の行に置きます。
+理由は、[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)が、
+サブグラフについて述べるとおりです。
+
+[fixture: direction/end-before-direction-after-semicolon]
+[fixture: direction/global-end-before-direction-after-semicolon]
+
 字下げでは、アクセシビリティより先に方向文を読めます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)

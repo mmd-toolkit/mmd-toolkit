@@ -65,7 +65,7 @@ import {
   agentflowStatements,
 } from "./agentflow-layout.ts"
 import { findLineStartBetween } from "./data-blocks.ts"
-import { printsSeparator } from "./gap.ts"
+import { includesLineSeparator, printsSeparator } from "./gap.ts"
 import { changesMemberLists } from "./flowchart-clusters.ts"
 import type { MemberEffect } from "./flowchart-clusters.ts"
 import {
@@ -2607,6 +2607,57 @@ function collectDirectionStatementRanges(
       statement.type === "AgentflowDirectionStatement"
     ) {
       ranges.push(statement.range)
+    }
+  }
+  return ranges
+}
+
+/**
+ * The `KeptLines.releases` of a graph: the part of a line from the closing word
+ * of a subgraph, a flow, or a global to a direction statement that starts on
+ * the same line. mermaid.js reads an indented line of the two as one direction
+ * statement, which leaves the block open, so a `;` on that line does not keep
+ * them together. After a U+2028 or a U+2029 before the closing word, mermaid.js
+ * starts a line there, which is not indented. A direction text before the
+ * closing word, which a description block holds, keeps the line as written,
+ * since indented it is read as a direction statement (docs/flowchart.md,
+ * Statements one per line).
+ */
+export function releaseClosingsBeforeDirectionStatements(
+  source: Source,
+  statements: readonly GraphStatement[],
+): (position: number) => boolean {
+  const released = findClosingsBeforeDirectionStatements(source, statements)
+  return (position) => findCoveringRange(released, position) !== undefined
+}
+
+/** The ranges that `releaseClosingsBeforeDirectionStatements` releases. */
+function findClosingsBeforeDirectionStatements(
+  source: Source,
+  statements: readonly GraphStatement[],
+): Range[] {
+  const ranges: Range[] = []
+  let closingEnd: number | undefined
+  for (const statement of statements) {
+    if (holdsStatements(statement)) {
+      appendItems(
+        ranges,
+        findClosingsBeforeDirectionStatements(source, statement.body),
+      )
+      closingEnd = statement.range[1]
+    } else if (
+      closingEnd !== undefined &&
+      (statement.type === "FlowchartDirectionStatement" ||
+        statement.type === "AgentflowDirectionStatement") &&
+      !textRead(source, closingEnd, statement.range[0]).includes("\n")
+    ) {
+      const start = lineStartOf(source, closingEnd - 1)
+      if (
+        !includesLineSeparator(source.text.slice(start, closingEnd)) &&
+        !hasDirectionTextOnFirstLine(textRead(source, start, closingEnd))
+      ) {
+        ranges.push([start, statement.range[0]])
+      }
     }
   }
   return ranges

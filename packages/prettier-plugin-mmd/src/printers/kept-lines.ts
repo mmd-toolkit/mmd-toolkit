@@ -3856,7 +3856,11 @@ export function splitsClosing(
   }
   if (kept.closingsAfterMoved?.has(closingStart)) return true
   const line = lineStartOf(source, closingStart)
-  if (!kept.joined.has(line) && !kept.verbatim.has(line)) return true
+  if (
+    (!kept.joined.has(line) && !kept.verbatim.has(line)) ||
+    kept.releases?.(closingStart) === true
+  )
+    return true
   let end = printedEnd ?? closingStart
   if (printedEnd === undefined) {
     while (

@@ -1633,6 +1633,11 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
  */
 const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
+    "U+2028 between an `end` and the `;` of its direction statement",
+    "flowchart TB\nsubgraph f\nA\nend\u2028; x direction TB\n",
+    "flowchart TB\n  subgraph f\n    A\n  end\n  ; x direction TB\n",
+  ],
+  [
     "a form feed after the `;` before an `end` that leaves its line, in a flowchart",
     'flowchart TD\nsubgraph S\nx["style:#x;"]-->b@{ shape: rect } ;\fend;\n',
     'flowchart TD\n  subgraph S\n    x["style:#x;"] --> b@{ shape: rect };\n  end\n',

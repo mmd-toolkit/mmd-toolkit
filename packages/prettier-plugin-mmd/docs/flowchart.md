@@ -225,6 +225,33 @@ statements-one-per-line/direction-semicolon-kept-before-a-description-block-and-
 [test: flowchart: a `;` after `direction` before moved ends goes with the U+2028
 line]
 
+The `end` of a subgraph and a `direction` statement that starts on its line are
+printed on two lines, also where a `;` on the line would keep statements
+together: `end; x direction TB` is printed as `end` and `; x direction TB`,
+where the `;` belongs to the direction statement. A description block between
+the two goes to a line of its own as well. The `end` line is indented, and
+indented, the two on one line are one direction statement to mermaid.js, so the
+subgraph stays open, which every version that counts rejects (see
+[Indentation](#indentation)). Where a U+2028 or a U+2029 stands before the `end`
+on its line, mermaid.js starts a line there that is not indented, and the line
+is not split for this. Nor is a line that holds a direction text before the
+`end`, as in `accDescr {direction LR}end; x direction TB`: it is kept as
+written, since indented the description block is read as a direction statement.
+
+[fixture: statements-one-per-line/end-before-direction-after-semicolon]
+[fixture:
+statements-one-per-line/end-before-direction-with-accessibility-keyword]
+[fixture: statements-one-per-line/end-before-direction-without-semicolon]
+[fixture: statements-one-per-line/end-before-direction-after-directive]
+[fixture: statements-one-per-line/end-before-direction-after-description-block]
+[fixture: statements-one-per-line/ends-before-direction] [fixture:
+statements-one-per-line/end-before-direction-with-following-lines] [fixture:
+statements-one-per-line/end-before-direction-after-kept-line] [fixture:
+statements-one-per-line/swimlane-end-before-direction] [fixture:
+statements-one-per-line/end-after-direction-text-block-kept] [test: U+2028 after
+a `;` before `end` and a direction line, in a flowchart] [test: U+2028 between
+an `end` and the `;` of its direction statement]
+
 Each statement stands on a line of its own, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A
