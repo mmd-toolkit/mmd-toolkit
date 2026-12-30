@@ -181,7 +181,24 @@ CSS クラスの後の、空白だけの行を中に持つ本体も `{ }` にし
 [fixture: member-bodies/empty-whitespace-line-unified]
 
 メンバーがなく、ディレクティブを持つ本体は、それを残します。
-1 行なら本体をクラスの行に残します。
+1 行なら本体をクラスの行に残し、それぞれの波括弧の内側に空白を 1 つ、
+2 つのディレクティブの間に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+波括弧の内側の空白を与えません。
+Prettier は、コメントだけを持つ 1 行の波括弧を `{/* c */}` と印字します。
+mermaid.js は波括弧を読む前にディレクティブを取り除くので、
+対象の一部の版は `class A {}` と同じく `class A {%%{x}%%}` を拒否し、
+`class C:::c {%%{x}%%}` は対象の全版が拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+これらの版は片方の波括弧の内側に空白があれば受け付けますが、
+両方の内側に置きます。
+Prettier は `x = { y }` のように、空白を両方の波括弧の内側に置くか、
+どちらにも置かないためです。
+閉じていないディレクティブは後ろの文字を取り込みます。
+そのため、取り込んだ空白は書かれたまま残し、`}` の前に空白を足しません。
+`class F {%%{x y}` は `class F { %%{x y}` と印字します。
 コメントは単独の行に置くもので（`{` の行の `%%` はメンバーです）、
 コメントだけの本体は複数行に書かれ、本体として印字します。
 それだけで 1 行に立つディレクティブがある本体も、本体として印字します。
@@ -189,9 +206,12 @@ CSS クラスの後の、空白だけの行を中に持つ本体も `{ }` にし
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
-次の行に `}` がある `class A {%%{x}%%` は `class A { %%{x}%%}` と印字します。
+次の行に `}` がある `class A {%%{x}%%` は `class A { %%{x}%% }` と印字します。
 
 [fixture: member-bodies/empty-unified]
+[fixture: member-bodies/body-with-only-directives]
+[fixture: member-bodies/unclosed-directive-space-kept]
+[fixture: member-bodies/unclosed-directive-no-space-added]
 [fixture: member-bodies/comment-only-over-lines-kept]
 [fixture: member-bodies/directive-only-over-lines-kept]
 [fixture: member-bodies/empty-body-after-a-directive-at-line-end]
@@ -309,7 +329,7 @@ classDiagram
   class C:::c { }
   class D { }
   class E { }
-  class F { %%{init: {}}%%}
+  class F { %%{init: {}}%% }
 ```
 
 ### 空行
@@ -2381,7 +2401,7 @@ printer が別の行に置くので、その行の名前は数えません。
 ``namespace `A` { %%{init: {}}%% class `B` }`` は、
 namespace の中に `%%{init: {}}%%` と `class B` の 2 行で印字します。
 `{` の前の名前はその `{` まで判断します。
-``class `A` { %%{init: {}}%% }`` は `class A { %%{init: {}}%%}` と印字します。
+``class `A` { %%{init: {}}%% }`` は `class A { %%{init: {}}%% }` と印字します。
 本体の中の名前と、その本体の `}` の間のディレクティブは別の行に印字するので、
 その名前のバッククォートを残しません。
 型引数の `}` のように本体を閉じない `}` は、行を終えません。
