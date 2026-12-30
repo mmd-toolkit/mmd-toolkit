@@ -1077,8 +1077,9 @@ One space stands between it and `direction`, where they were written apart, and
 between `direction` and the value, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs on each side of a keyword between two things and between a
-keyword and what it takes; the value `lr` is printed `LR`; the other values keep
-the case in which they are written (see
+keyword and what it takes. The values `tb`, `bt`, `rl`, and `lr` are printed in
+upper case, since the examples of the documentation of mermaid.js write them
+only so, and [rule 3](./printed-form.md#3-a-spelling) takes that form (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 
 [fixture: direction/spacing] [fixture: direction/spaces-around] [fixture:
@@ -1363,6 +1364,8 @@ Input
 requirementDiagram
 DIRECTION lr
 Direction Tb
+direction bt
+direction Rl
 ```
 
 Output
@@ -1371,7 +1374,9 @@ Output
 ```mmd
 requirementDiagram
   direction LR
-  direction Tb
+  direction TB
+  direction BT
+  direction RL
 ```
 
 ### Statements one per line

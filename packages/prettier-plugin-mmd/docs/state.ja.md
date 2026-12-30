@@ -509,6 +509,7 @@ stateDiagram
 その中には、`<<choice>>`、`<<fork>>`、`<<join>>` と印字する `<<CHOICE>>`、
 `<<FORK>>`、`<<JOIN>>`、`accTitle:`、`accDescr:` と印字する `ACCTITLE:`、
 `ACCDESCR:` と、`AS`、`END`、`DIRECTION TB` があります。
+向きの値の `bt` と `rl` は `BT` と `RL` と印字します。
 右側のノートの位置 `RIGHT OF` は、例が書くとおりの `right of` と印字します。
 mermaid.js は、位置が書かれたまま `left of` のノートだけを左に描き、
 ほかのノートはすべて右に描きます。
@@ -531,6 +532,7 @@ mermaid.js は、位置が書かれたまま `left of` のノートだけを左�
 [fixture: keyword-case/pseudo-states-one-form]
 [fixture: keyword-case/accessibility-alias-direction-one-form]
 [fixture: keyword-case/note-right-of-one-form]
+[fixture: keyword-case/direction-values-one-form]
 
 入力（エスケープ表記）:
 `"stateDiagram-v2\nACCTITLE: title\nACCDESCR: description\nstate \"x\" AS y\nDIRECTION TB\nnote LEFT OF y: left\nnote RIGHT OF y: right\nnote left of y\nbody\nEND NOTE"`.

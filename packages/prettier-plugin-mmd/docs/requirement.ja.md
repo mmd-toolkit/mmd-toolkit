@@ -1152,8 +1152,9 @@ requirementDiagram
 これは [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 2 つのものの間のキーワードの両側と、
 キーワードとそれが取るものの間に空白 1 つを与えるためです。
-値の `lr` は `LR` と印字します。
-ほかの値は書かれた大文字小文字のまま残します。
+値の `tb`、`bt`、`rl`、`lr` は大文字で印字します。
+mermaid.js の文書の例は大文字だけで書くので、
+[規則 3](./printed-form.ja.md#3-綴り) がその形を取るためです。
 詳しくは [同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
 を参照してください。
 
@@ -1416,6 +1417,8 @@ requirementDiagram
 requirementDiagram
 DIRECTION lr
 Direction Tb
+direction bt
+direction Rl
 ```
 
 出力
@@ -1424,7 +1427,9 @@ Direction Tb
 ```mmd
 requirementDiagram
   direction LR
-  direction Tb
+  direction TB
+  direction BT
+  direction RL
 ```
 
 ### 1 行に 1 文
