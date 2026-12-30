@@ -39,7 +39,8 @@ Examples of **incorrect** code for this rule:
 ```mmd
 %% eslint @mmd-toolkit/er-no-unclosed-description-block: error
 erDiagram
-  accDescr { x
+  accDescr {
+    x
     A {
     string name
   }

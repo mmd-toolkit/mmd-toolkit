@@ -24,14 +24,37 @@ fixture の置き方と確かめ方は、
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-根にはこの設定の段を使い、ほかのノードは根との書かれた文字数の差を保ちます。
+根にはこの設定の段を使います。
+自身も兄弟も下にノードを持たないノードは、親より 1 段深く置きます。
+ほかのノードは、根との書かれた文字数の差を保ちます。
 
 [fixture: mindmap/indentation/tab-width-0]
 [fixture: mindmap/indentation/tab-width-0-kept]
 [fixture: mindmap/indentation/tab-width-0-leading-directive]
 [fixture: mindmap/indentation/tab-width-0-use-tabs]
 
-印字は、どの段の幅も書かれたまま残します。
+あるノードのどの子も下にノードを持たないとき、印字はその子たちを、
+ノードより 1 段深く置きます。
+子への線の太さは、子ではなくそのノードの字下げで決まります。
+mermaid.js の
+[`generateEdges`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/mindmap/mindmapDb.ts#L310-L346)
+がそうします。
+対象の全版は、2 つの形を同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+そこで、ブロックの中の行と同じく、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が 1 段を与えます。
+子は全部まとめて動かします。
+1 つだけ動かすと、次のノードの親が変わりうるからです。
+ディレクティブで始まる行の子が 1 つでもあれば、どの子も幅を保ちます。
+その字下げは、ディレクティブの後の空白も数えるためです。
+
+[fixture: indentation/leaf-children-at-one-level]
+[fixture: indentation/leaf-beside-a-directive-kept] [test:
+mindmap: a child of a root after a directive, on a line of its own after U+2028]
+
+ほかの段の幅は、書かれたまま残します。
 子を持つノードより上の段の幅を変えると、
 数える版のうちいくつかは違う絵を描きます。
 そのノードから子への線を、そのノードの字下げで決まる太さで描くためです。
@@ -48,7 +71,8 @@ fixture の置き方と確かめ方は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、根の段を与えます。
 ヘッダーは閉じる行のないブロックを開き、その中の行は 1 段深く立ちます。
 Prettier がブロックの中の行を印字する形です。
-ほかのノードは、根より書かれた文字数だけ深く置くので、level は変わりません。
+段の幅を残すノードは、根より書かれた文字数だけ深く置くので、
+level は変わりません。
 それ以上に、入力に書かれた字下げは残しません。
 
 [fixture: indentation/root-shifted-to-one-level]
@@ -62,8 +86,8 @@ Prettier がブロックの中の行を印字する形です。
 ノードの前の空白文字は、タブ、U+00A0、U+3000 も含め、どれも字下げの 1 文字で、
 数だけが意味を持ちます。
 印字は、字下げの文字をオプションの文字（空白、`useTabs` ならタブ）にし、
-文字数は変えません。
-`useTabs` では、n 文字の段の幅は n 個のタブになります。
+幅を保つ段では文字数も変えません。
+`useTabs` では、そのような n 文字の段は n 個のタブになります。
 これで、1 行の字下げが、オプションの指定する 1 種類の文字になります。
 
 [fixture: indentation/use-tabs] [fixture: indentation/characters-replaced]
@@ -106,9 +130,9 @@ mindmap
       On effectiveness<br/>and features
       On Automatic creation
         Uses
-            Creative techniques
-            Strategic planning
-            Argument mapping
+          Creative techniques
+          Strategic planning
+          Argument mapping
     Tools
       Pen and paper
       Mermaid
@@ -132,7 +156,7 @@ mindmap
 mindmap
   root((mindmap))
       Origins
-         Long history
+        Long history
       Research
 ```
 
@@ -153,15 +177,15 @@ mindmap
 mindmap
     root
       a
-        b
+          b
 ```
 
 ### ヘッダーの行の根
 
 最初のノードである根は、ヘッダーと同じ行に書けます。
 その字下げは、ヘッダーの後ろの空白の文字数で、`mindmap((x))` では 0 です。
-根は自分の行に、ヘッダーより 1 段深く置き、
-その下のノードは根からの段の幅を保ちます（[インデント](#インデント)を参照）。
+根は自分の行に、ヘッダーより 1 段深く置き、その下のノードは、
+[インデント](#インデント)の節のとおりに根から字下げします。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 [flowchart](./flowchart.ja.md#1-行に-1-文) と [ER 図](./er.ja.md#1-行に-1-文)
 も、ヘッダーの行に書かれた文をそれぞれの行に印字します。
@@ -263,7 +287,7 @@ mindmap((x))
 ```mmd
 mindmap
   ((x))
-   a
+    a
 ```
 
 ### 飾り行
@@ -357,10 +381,10 @@ mindmap
 ```mmd
 mindmap
   root
-      a
-      ::icon(fa fa-book)
-      :::big
-      b
+    a
+    ::icon(fa fa-book)
+    :::big
+    b
 ```
 
 入力
@@ -639,9 +663,15 @@ mermaid.js は、テキストを読む前にそれらを取り除くので、
 [fixture: quotes/dash-closer-after-a-directive-kept]
 [fixture: quotes/dash-opener-string-unquoted]
 
-閉じたディレクティブを含むノードのテキストは、引用符を保ちます。
+閉じたディレクティブを含むテキストも、ほかのテキストと同じく引用符を外します。
+`a["x%%{init: {}}%%y"]` は `a[x%%{init: {}}%%y]` と印字します。
+mermaid.js はディレクティブを取り除いてからテキストを読むので、
+上の条件はディレクティブを除いたテキストに当てはめ、
+ディレクティブは書かれた位置に残します。
+``"%%{init: {}}%%`x`"`` のように、
+除くと markdown 文字列になるテキストは引用符を保ちます。
 
-[fixture: directives/inside-a-text]
+[fixture: directives/inside-a-text] [fixture: directives/texts-that-need-quotes]
 
 入力
 ([quotes/labels-without-quotes-input.mmd](../tests/fixtures/mindmap/quotes/labels-without-quotes-input.mmd)):
@@ -676,14 +706,38 @@ mindmap
 ### 複数行のテキスト
 
 形のテキスト、文字列、markdown 文字列、アイコンは、複数行にまたがれます。
-対象の全版は、形のテキストの改行を空白にすると違う描き方をします。
-後の行の行頭の空白は字下げではなくテキストの一部なので、
-行は書かれたまま印字します。
+テキストの行は書かれたまま印字します。
+対象の全版は、テキストの中の改行を空白とは違う描き方をし、
+後の行の行頭の空白は字下げではなくテキストの一部です。
+長いテキストは端の空白も描くので、端の改行も空白にしません。
 その下のノードは、上の規則のとおり段の幅を保ちます。
+
+アイコンの行は、語を空白 1 つで区切った 1 行にします。
+`::icon(x`、改行、`y)` は `::icon(x y)` と印字します。
+語はクラスの並びとして読まれるので、改行は空白 1 つと同じに描かれ、
+1 行の中の連なりと同じく、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+語の間に空白 1 つを与えます（[飾り行](#飾り行) を参照）。
+`%%` を持つアイコンは、その行がアイコンのクラスになるので残します。
+U+2028 か U+2029 を持つアイコンと、図の CSS が `class` 属性を読めて、
+版がアイコンをそこに書く場合も残します。
+行をつなぐと mermaid.js が無視する `;` が変わるアイコンと（`::icon(style:#x`、
+改行、`;y)` がそうです）、
+`)` の後にコメントやディレクティブがあるアイコンも残します。
+詳しくは、
+[CSS が読めるクラスのテキスト](./compatibility.ja.md#css-が読めるクラスのテキスト)
+を参照してください。
 
 [fixture: multi-line-texts/shape-text] [fixture: multi-line-texts/string]
 [fixture: multi-line-texts/markdown-string] [fixture: multi-line-texts/icon]
-[fixture: multi-line-texts/rest-of-the-tree-shifted]
+[fixture: multi-line-texts/rest-of-the-tree-shifted] [fixture:
+multi-line-texts/icon-semicolon-kept] [fixture:
+multi-line-texts/icon-uppercase-keyword] [fixture:
+multi-line-texts/icon-percent-signs-kept] [fixture:
+multi-line-texts/icon-before-a-comment-kept] [fixture:
+multi-line-texts/icon-before-a-directive-kept] [fixture:
+multi-line-texts/icon-kept-where-css-reads-class]
+[test: mindmap: U+2028 in an icon over lines]
+[test: mindmap: U+2029 in an icon over lines]
 
 入力
 ([multi-line-texts/shape-text-input.mmd](../tests/fixtures/mindmap/multi-line-texts/shape-text-input.mmd)):
@@ -725,7 +779,7 @@ mindmap
 mindmap
   root[x
   y]
-      a[p
+    a[p
    q]
 ```
 
@@ -939,6 +993,10 @@ mindmap
 形、アイコン、クラスのある行のディレクティブは、
 両側に空白が書かれているかを残します。
 あれば空白 1 つを置き、接していれば接したままにします。
+行を終えるディレクティブは、接していても前に空白 1 つを置きます。
+ただし、図の CSS が読めるクラスの後ろなど、
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+が挙げる所は除きます。
 形の開きの直後か閉じの直前のディレクティブは、行の単位ではなく、
 形のテキストの一部として働きます。
 そこで何が残るかは、後ろの段落に書きます。
@@ -1111,10 +1169,14 @@ mermaid.js はディレクティブをテキストより先に取り除くので
 ディレクティブで始まる行は、そのディレクティブから書かれたまま印字し、
 ディレクティブの前の空白は、
 その段の幅に必要な字下げの文字数になるよう印字が決めます。
+ディレクティブの後ろの空白がその幅より広いときは、木の全体を深く置きます。
+アイコンとクラスの行の字下げは Db に入らないので、
+そのときのその行は行頭から始め、ノードは動かしません。
 
 [fixture: directives/before-a-node-on-its-line]
 [fixture: directives/before-a-node-after-spaces]
 [fixture: directives/before-the-root]
+[fixture: directives/icon-line-after-a-directive-shifts-no-node]
 
 ヘッダーの行でディレクティブの後ろに書かれた根も、同じように印字します。
 根は自分の行に移り ([ヘッダーの行の根](#ヘッダーの行の根) を参照)、
@@ -1403,7 +1465,7 @@ mermaid.js はどちらの置き方も拒否します（既知の差異
 
 U+00A0、U+3000、U+FEFF は、字句解析器にとって空白です。
 ノードの前では、どれも字下げの 1 文字で、印字は、
-その場所にオプションの字下げ文字を置き、文字数は保ちます。
+[インデント](#インデント)の節のとおりに、オプションの字下げ文字を置きます。
 形の後ろでは落とし、コメントの前では空白 1 つにします。
 ノードのテキストと形のテキストの中では、テキストの文字なので残します。
 mindmap のノードのテキストの中の NBSP（U+00A0）は、書かれたまま残します。

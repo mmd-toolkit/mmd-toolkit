@@ -110,7 +110,8 @@ title の一部で、title と一緒に残ります。
 
 文字列の中の `;` のように、閉じたディレクティブの外にあって残り、
 文を区切らない `;` がある行は、文と `;` をそのままその行に残します。
-`x-axis "a;"; y-axis b` がそうです（詳しくは、
+`x-axis "a;"; y-axis b` がそうです。
+ただし、説明ブロックの所で分ける場合は別です（詳しくは、
 [`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
@@ -128,6 +129,8 @@ mermaid.js の行の規則が読む `;` がある行では、文を動かしま�
 の[セミコロン](./flowchart.ja.md#セミコロン)を参照）。
 `;` は、書かれたままにします（詳しくは、
 [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行) を参照）。
+そのような行でも、説明ブロックの所で分ける場合は別で、
+[`;` を含む行](./compatibility.ja.md#-を含む行) のとおりです。
 `x-axis` とその値の間は、キーワードとそのキーワードが取るものの間なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 空白とタブに空白 1 つを与えます。
@@ -733,7 +736,7 @@ mermaid.js は、テキストを読む前にディレクティブを取り除く
 端の隣に空白がある場合は間に 1 つ空白を置き、ない場合は接したままにします。
 引用符のないテキストを整形した形と同じです。
 `x-axis "%%{x}%%%%{y}%%A"` は `x-axis %%{x}%% %%{y}%% A` と印字し、
-`x-axis "A%%{x}%%%%{y}%%"` は `x-axis A%%{x}%%%%{y}%%` と印字します。
+`x-axis "A%%{x}%%%%{y}%%"` は `x-axis A %%{x}%%%%{y}%%` と印字します。
 
 [fixture: quotes/points-and-axes-with-touching-directives]
 
@@ -1197,7 +1200,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
@@ -1394,8 +1399,11 @@ quadrantChart
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 隙間をディレクティブがないものとして印字し、空白がある隙間では、
 ディレクティブの両側に空白 1 つずつを置きます。
-単独の行にある指令は、後ろの文と同じ段に置き、
-行の中で 2 つの文の間にある指令は、後ろの文と一緒に動きます。
+単独の行にある指令は、後ろの文と同じ段に置きます。
+1 行の 2 つの文の間にある閉じたディレクティブは、独立した行に置きます。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 図の本文の中の独立したディレクティブ行の深さを与えます。
 Prettier がブロックの中の行をそう印字するためです。
@@ -1414,6 +1422,11 @@ Prettier がブロックの中の行をそう印字するためです。
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
+ただし、元は同じ行で、ヘッダーか文と次の文の間にある閉じたディレクティブは、
+独立した行に置きます。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
 
 [fixture: quadrant/directives/directive-between-two-statements-moves-with-the-next]
 
@@ -1590,6 +1603,10 @@ title とアクセシビリティのテキストの先頭にあり、
 [test: U+2028 alone as the second text of an axis]
 [test: U+2028 at the end of a text before a comment]
 [test: U+2028 at the end of a text before a directive]
+[test: U+2028 after a directive that touches a text]
+[test: U+00A0 and a semicolon after a directive that touches a text]
+[test: U+00A0 after the directives that touch the texts of an axis]
+[test: U+00A0 after a directive that touches the name of a point]
 [test: U+2028 at the end of a text before a semicolon]
 [test: U+2028 at the end of a text on a line that a semicolon keeps together]
 [test: U+2028 at the end of a text before a directive and a U+2028]

@@ -65,11 +65,12 @@ its line are several statements on one line. They go to lines of their own, as
 in the other diagrams (see
 [Statements one per line](./flowchart.md#statements-one-per-line)). The
 orientation of the header stays on the header's line (see
-[Header and orientation](#header-and-orientation)). A directive between two
-statements on a line moves with the statement after it. A `;` ends a statement
-as a line feed does and separates nothing once the statements are on lines of
-their own, so it is dropped, also where it stands first, twice in a row, or
-last. [Flowchart](./flowchart.md#semicolons) and
+[Header and orientation](#header-and-orientation)). A closed directive between
+two statements on one line stands on a line of its own (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
+A `;` ends a statement as a line feed does and separates nothing once the
+statements are on lines of their own, so it is dropped, also where it stands
+first, twice in a row, or last. [Flowchart](./flowchart.md#semicolons) and
 [swimlane](./flowchart.md#semicolons) diagrams drop a statement-ending or
 standalone top-level `;` too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
@@ -93,8 +94,8 @@ statements-one-per-line/directive-between-two-statements-moves-with-the-next]
 
 A line that holds a `;` outside closed directives that stays and separates no
 statements, such as one in a string, keeps its statements and its `;`, as
-`x-axis "a;" [b] y-axis c` does (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+`x-axis "a;" [b] y-axis c` does, except where it is split at a description block
+(see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
 statements-one-per-line/semicolon-inside-a-directive-split]
@@ -110,11 +111,13 @@ such a line stay on it, with the whitespace between them formatted as anywhere
 else, except the whitespace between a `:` and a later `#`, which keeps whether
 it is there (see [Semicolons](./flowchart.md#semicolons)), and the `;` stays as
 written (see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
-One space separates a title in quotes from the plot after it on such a line: the
-closing quote and the plot keyword already mark where the plot starts, so a
-wider gap adds no boundary. When such a line is the line of the header, the
-statements stay on the header's line. A `;` that the rule ignores at the end of
-the line is dropped. [Flowchart](./flowchart.md#semicolons) and
+What follows a description block on such a line is the exception, as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says. One space
+separates a title in quotes from the plot after it on such a line: the closing
+quote and the plot keyword already mark where the plot starts, so a wider gap
+adds no boundary. When such a line is the line of the header, the statements
+stay on the header's line. A `;` that the rule ignores at the end of the line is
+dropped. [Flowchart](./flowchart.md#semicolons) and
 [swimlane](./flowchart.md#semicolons) diagrams drop this final ignored `;` too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form. The line that is printed has no `;` for the rule to read, so its
@@ -883,25 +886,26 @@ a line of its own (see
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
-and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line that holds both `accDescr` and the
-`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
-or if another `;`, with only whitespace and directives between them, stands
-before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
-`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
-same holds where directives stand among that whitespace and text stands on the
-line of the `{`. The block stays as written, though, after another `;` with only
-whitespace and directives between them. Where the block does not stay as written
-and no directive follows the `;`, one space stands before the `}` where
-whitespace stood on either side of the `;`. The formatter keeps other whitespace
-at the end of a line of text, such as a no-break space, as written where the
-block keeps its braces and something other than whitespace follows it before the
-`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
-it prints it as it prints spaces and tabs there. At the end of a line of text
-other than the last, a no-break space and a U+3000 change the accessible text,
-so they stay as written.
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where such a `;` stands on
+the line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line, or if another `;`, with only
+whitespace and directives between them, stands before it. Where only whitespace
+other than a U+2028 or a U+2029 follows such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed; the same holds where directives stand
+among that whitespace and text stands on the line of the `{`. The block stays as
+written, though, after another `;` with only whitespace and directives between
+them. Where the block does not stay as written and no directive follows the `;`,
+one space stands before the `}` where whitespace stood on either side of the
+`;`. The formatter keeps other whitespace at the end of a line of text, such as
+a no-break space, as written where the block keeps its braces and something
+other than whitespace follows it before the `}`. Elsewhere, and where the only
+line of text stands on the line of the `{`, it prints it as it prints spaces and
+tabs there. At the end of a line of text other than the last, a no-break space
+and a U+3000 change the accessible text, so they stay as written.
 
 [test: accessibility blocks: xychart runs before an ignored semicolon that text
 follows] [test: accessibility blocks: xychart runs before an ignored semicolon
@@ -1309,7 +1313,9 @@ directives/directive-and-comment-on-a-line]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact.
+break its left contact. A closed directive between the header or a statement and
+the next statement on one line stands on a line of its own instead (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
 
 [fixture: xychart/directives/directive-after-the-header-then-statement]
 

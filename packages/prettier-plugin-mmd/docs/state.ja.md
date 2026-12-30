@@ -627,6 +627,9 @@ mermaid.js は、テキストを読む前にそれらを取り除くので、
 その行の文を残します（[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と
 [`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 state 図では、`;` は id の文字です。
+flowchart と違って、説明ブロックの後ろに続くものは、
+別の行に移ることがあります（[`;` を含む行](./compatibility.ja.md#-を含む行)
+を参照）。
 
 [fixture: statements-one-per-line/line-with-semicolon-kept]
 [fixture: statements-one-per-line/line-with-ignored-semicolon-kept]
@@ -2448,6 +2451,11 @@ Prettier がブロックの中の行をそう印字するためです。
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
+ただし、元は同じ行で、ヘッダーか文と次の文の間にある閉じたディレクティブは、
+独立した行に置きます。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
 
 [fixture: state/directives/split-directive-gap]
 
@@ -2665,8 +2673,12 @@ agentflow、usecase に合わせます。
 閉じていない説明ブロックの行を、開始行より 1 段深く置きます。
 Prettier が YAML の入れ子のマッピングの行を、閉じる行を設けず、
 そのキーより 1 段深く印字する形です。
+閉じていないブロックでは、最後の文字もテキストに含まれるので、
+`accDescr {a   b style:#x  ;  ;x` の空白の連なりは、
+同じテキストを持つ閉じたブロックと同じく残します。
 
 [fixture: multi-line-values/unclosed-block-aligned]
+[fixture: multi-line-values/unclosed-block-runs-before-semicolons-kept]
 
 ブロックノートの段落は、[ノート](#ノート)の限定規則に従います。
 
@@ -2745,7 +2757,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
@@ -2936,8 +2950,11 @@ Db も別のスタイルを持ちます。
 行の唯一の `;` の後ろにディレクティブが続く場合は、
 その `;` を消してディレクティブを残します。
 mermaid.js は、その `;` のない行を読むからです。
-`;` に接するディレクティブは、スタイルに接したままにします。
-`fill:#f00;%%{x}%%` は `fill: #f00%%{x}%%` と印字します。
+`;` に接するディレクティブは、スタイルの後で行を終えることになり、
+前に空白 1 つを置きます（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
+`fill:#f00;%%{x}%%` は `fill: #f00 %%{x}%%` と印字します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
@@ -3688,12 +3705,12 @@ U+2028、`%% d` は、`A` と、次の行に残りを書かれたまま出力し
 そのようなブロックでも、1 つは書かれたまま残します。
 自分の `;` を持つ行の文の後で、ブロックの中の U+2028 か U+2029 だけが、
 `{}` にした行が方向の行とつながるのを止めている場合です。
-`A : x; accDescr {`、U+2028、`} direction LR` がその例です。
+`A : x; accDescr {`、U+2028、`} %% direction LR` がその例です。
 
 [test: state Unicode and tab interiors] [test: state multiline Unicode interior]
 [test: state exterior separator before a word]
 [test: state separator with comment stays written]
-[test: state: keeps U+2028 inside an empty description block after a statement on a line with a `;`]
+[test: state: prints {} for an empty description block with U+2028 before a direction on a `;` line]
 [test: state: keeps U+2028 inside an empty description block before a %% direction line on a `;` line]
 [test: state: prints {} for an empty description block with U+2028 on a `;` line without a direction]
 [test: state: prints {} for an empty description block with U+2028 after a transition]

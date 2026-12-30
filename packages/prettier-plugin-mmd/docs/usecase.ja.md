@@ -865,6 +865,7 @@ LS、PS、NBSP は内部の内容になれます。
 [fixture: stereotypes/stereotype-plain-backslash]
 [fixture: stereotypes/directive-padding]
 [fixture: stereotypes/directive-gap-sides]
+[fixture: stereotypes/edge-directive-with-semicolon]
 [test: usecase: stereotype-unicode-exterior-padding]
 [test: usecase: stereotype-unicode-gap-sides]
 
@@ -1343,7 +1344,7 @@ usecase-beta
 コンマの後は空白 1 個、前は詰めます（`f(a,b)` を `f(a, b);` と印字します）。
 名前と値を持つ波括弧の内側は空白 1 個にします（`x = {a:1}` を `x = { a: 1 };`
 と印字します）。
-整数風の文字列、真偽値、順序、重複、独立した更新、区切り、末尾コンマを保ちます。
+整数風の文字列、真偽値、順序、重複、独立した更新、区切りを保ちます。
 キーとスカラーの引用符は、[引用符](#quotes) のとおりに印字します。
 重複は、最終的な形状を変えたり競合で拒否されたりする場合があるため保ちます。
 繰り返した `icon` を持つ `U@{icon:'x',icon:''}` を `icon: '', icon: 'x'`
@@ -1353,8 +1354,18 @@ usecase-beta
 `@ {` は拒否されるためです。
 キー、コロン、値の間には改行を入れません。
 コロンと値の間に物理改行を入れた形は、mermaid.js は拒否するためです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+1 行で印字する波括弧の最後のプロパティの後にコンマを置きません（Prettier が
+`x = {a:1,}` を `x = { a: 1 };` と印字するのと同じです）。
+そのため `@{ icon: 'x', }` は `@{ icon: "x" }` と印字します。
+数行にわたって書いた波括弧の末尾のコンマは残します。
 
-[fixture: native-metadata/metadata-inline]
+[fixture: native-metadata/metadata-inline] [fixture:
+native-metadata/metadata-newline] [fixture:
+native-metadata/trailing-comma-before-directive] [fixture:
+native-metadata/directive-before-trailing-comma]
+[fixture: native-metadata/trailing-comma-before-semicolon]
+[fixture: native-metadata/trailing-comma-in-padded-title-prefix]
 [fixture: native-metadata/metadata-key-multiline-directive]
 [fixture: native-metadata/metadata-scalar-multiline-directive]
 
@@ -1467,7 +1478,7 @@ usecase-beta
 JSON の内容を、以下の一定量の余白の移動を除いて保ちます。
 外側の json と id の隙間、および class の接尾辞を整え、
 データの前は通常の空白 1 個にします。
-`{` は `@` に接し、`json A @ {"a":1}` は `json A @{"a":1}` と印字します。
+`{` は `@` に接し、`json A @ {"a":1}` は `json A @{ "a":1 }` と印字します。
 空白があると、`@` は開くデータから離れて読めます。
 接していれば 2 つがデータの開きとして 1 つに読めて、読みやすくなります。
 詳しくは
@@ -1477,11 +1488,19 @@ JSON の内容を、以下の一定量の余白の移動を除いて保ちます
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
-`@` と `{` の間にディレクティブがある先頭部分は書かれたまま残します。
+`@` と `{` の間のディレクティブは、閉じていてもいなくても、両方に接します。
+ディレクティブを除いた形に空白がない所のディレクティブを、
+[トークンの間のディレクティブ](./compatibility.ja.md#トークンの間のディレクティブ)
+のとおりに印字するからです。
+`json A @ %%{x}%% {"a":1}` は `json A @%%{x}%%{ "a":1 }` と印字します。
 
 [fixture: json-tables/head-padding-dropped]
 [fixture: json-tables/empty-head-padding-dropped]
-[fixture: json-tables/head-beside-directive-kept]
+[fixture: json-tables/head-beside-directive-padded] [fixture:
+json-tables/head-two-directives-padded] [fixture:
+json-tables/head-directive-over-lines]
+[fixture: json-tables/head-directive-before-multiline-body]
+[fixture: json-tables/head-unclosed-directive-padded]
 [fixture: json-tables/json-prefix-id-at-multiline-directive]
 [corpus fixture: usecase/gram-json-space-after-at]
 
@@ -1544,13 +1563,15 @@ use case 図の JSON の表の文字列の中の U+2028 は、書かれたまま
 [test: data blocks: usecase CRLF]
 [test: use case: a U+2028 inside a string of a JSON table]
 
-1 行の JSON の表は、`@` と `{` の間の空白を除いて、書かれたままにします。
-`{` と `}` は JSON 自身の括弧であり、
-mermaid.js が括弧を付けて読むブロックの両端ではないので、
-[データブロック](./flowchart.ja.md#データブロック)の空白 1
-つの整形は適用しません。
+1 行の JSON の表は、両方の波括弧の内側に空白を 1 つずつ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+名前と値を持つ波括弧に与える形です（Prettier は JSON の `{"a":1}` を
+`{ "a": 1 }` と印字します）。
+`json A @{"a":1}` は `json A @{ "a":1 }` と、`@{  }` は `@{}` と印字します。
+2 つの空白の間は、1 つの JSON のテキストなので、書かれたまま残します。
 
-[fixture: json-tables/one-line-kept] [fixture: json-tables/json-opaque]
+[fixture: json-tables/one-line-padded] [fixture:
+json-tables/blank-braces-closed-up] [fixture: json-tables/json-opaque]
 [corpus fixture: usecase/gram-json-prefix-id-control]
 [fixture: json-tables/json-invalid-opaque]
 [fixture: json-tables/json-order-kept]
@@ -1605,8 +1626,11 @@ Prettier は JavaScript、CSS、YAML の行末に空白とタブを印字せず�
 行の唯一の `;` の後ろにディレクティブが続く場合は、
 その `;` を消してディレクティブを残します。
 mermaid.js は、その `;` のない行を読むからです。
-`;` に接するディレクティブは、スタイルに接したままにします。
-`fill:#f00;%%{x}%%` は `fill: #f00%%{x}%%` と印字します。
+`;` に接するディレクティブは、スタイルの後で行を終えることになり、
+前に空白 1 つを置きます（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
+`fill:#f00;%%{x}%%` は `fill: #f00 %%{x}%%` と印字します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
@@ -1826,8 +1850,11 @@ usecase-beta
 
 ### Direction and accessibility
 
-方向は `direction <書かれた値>` とし、TD と全出現を保ちます。
-最終的な方向から文を作り直しません。
+方向の文は、最後の方向にまとめず、全出現を印字します。
+`TD` は、
+[フローチャートの direction の文](./flowchart.ja.md#方向)と同じく `TB`
+と印字します。
+ドキュメントの例はこの文に `TB` を書き、`TD` を書かないためです。
 class の[ラベル](./class.ja.md#ラベル)と C4
 の[アクセシビリティの行](./c4.ja.md#アクセシビリティの行)を再利用し、
 コロンをキーワードに接し、両端の空白を除いた値の前を空白 1 個にします。
@@ -1853,6 +1880,7 @@ Db が同じになる外側の空白を、兄弟の図種と同じ形に揃え�
 次の物理行は別の文のままで、兄弟の次行の結合は取り込みません。
 空のコロン行の次の方向の文字も、値の文字ではなく独立した方向文のままです。
 
+[fixture: direction-and-accessibility/direction-td-before-directive]
 [fixture: direction-and-accessibility/title-next-direction-separate]
 [fixture: direction-and-accessibility/description-next-direction-separate]
 [fixture: direction-and-accessibility/a11y-trimmed]
@@ -2304,7 +2332,7 @@ U+2028 の後ろのディレクティブは、U+200B の後ろに空白 1 つで
 
 ```mmd
 usecase-beta
-  direction TD
+  direction TB
   A
   direction BT
   direction RL
@@ -2352,7 +2380,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とします。
 行の規則が無視する `;` の前の空白は、そこでは空白 1 つにします。
@@ -2404,8 +2434,8 @@ U+2028 や U+2029 を横の空白とともに落とします。
 [test: accessibility blocks: usecase whitespace-before-line-separators-kept]
 [test: accessibility blocks: usecase whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: usecase ignored-semicolon-on-the-brace-line-then-U+2028-kept]
-[test: accessibility blocks: usecase no-break-space-between-an-ignored-semicolon-and-a-directive-kept]
-[test: accessibility blocks: usecase ignored-semicolon-after-another-before-the-brace-on-the-brace-line-kept]
+[test: accessibility blocks: usecase no-break-space-between-an-ignored-semicolon-and-a-directive-converted]
+[test: accessibility blocks: usecase ignored-semicolon-after-another-before-the-brace-on-the-brace-line-converted]
 [test: accessibility blocks: usecase U+2029-after-an-ignored-semicolon-before-the-brace]
 [test: accessibility blocks: usecase spaces-after-a-U+2028-before-the-brace-kept]
 [test: accessibility blocks: usecase line joined by a comment line keeps its spaces]

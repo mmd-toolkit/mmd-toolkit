@@ -536,12 +536,17 @@ it would leave a line of whitespace, which mermaid.js rejects.
 
 [fixture: directives/kept]
 
-A directive after a value keeps whether whitespace is written before it: where
-it is, one space stands there, and where it touches, it keeps touching. A
-directive at the start of a record keeps whether whitespace is written between
-it and the record: touching stays touching, and whitespace becomes one space.
+A directive after a value that ends its line has one space before it, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says, also where it touches the value, except after a field that keeps its
+quotes, where it stays touching. Any other directive after a value keeps whether
+whitespace is written before it: where it is, one space stands there, and where
+it touches, it keeps touching. A directive at the start of a record keeps
+whether whitespace is written between it and the record: touching stays
+touching, and whitespace becomes one space.
 
 [fixture: directives/after-the-value] [fixture:
+directives/line-end-quoted-field-touching-kept] [fixture:
 directives/at-the-start-of-a-record]
 
 A directive next to a comma is placed as under
@@ -586,7 +591,7 @@ Output
 ```mmd
 sankey
 a,b,1 %%{init: {}}%%
-c,d,2%%{init: {}}%%
+c,d,2 %%{init: {}}%%
 e,f,3 %%{init: {}}%%
 ```
 
@@ -656,6 +661,21 @@ without a line feed] [test: U+2028 at the end of the text without a line feed]
 without a line feed] [test: a tab at the end of the text without a line feed]
 [test: U+00A0 on a line of its own at the end of the text]
 
-A comment line at the end of the text keeps its characters, a U+00A0 included.
+A comment line is printed without the whitespace at its end, whatever character
+it is, a U+00A0, a U+3000, or a U+2028. Such a character is printed as a space
+would be
+([Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)),
+and a space is left out at the end of a line. A comment line inside a value in
+quotes keeps its end, since the value is printed as written (see
+[Multi-line strings](#multi-line-strings)). A `%%` with only such a character
+after it keeps the character: `%%` with nothing after it is no comment, and
+mermaid.js rejects the diagram. A comment that is `%%` alone once its directives
+are removed, such as `%%%%{x}%%`, keeps its end for the same reason (see
+[A line of `%%` alone](./compatibility.md#a-line-of--alone)).
 
-[test: U+00A0 at the end of the last comment line of the text]
+[test: U+00A0 at the end of the last comment line of the text] [test: U+3000 at
+the end of a comment line before a record] [test: U+00A0 at the end of a comment
+line before the header] [test: U+2028 at the end of a comment line before a
+record] [test: U+00A0 after a directive at the end of a comment line] [test:
+U+00A0 at the end of a comment line inside a value in quotes] [test: a comment
+line of `%%` and U+00A0] [fixture: comments/percent-line-directive-spaces-kept]

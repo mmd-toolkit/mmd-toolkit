@@ -108,8 +108,8 @@ statements-one-per-line/empty-description-block-in-a-title-stays]
 
 A line that holds a `;` outside closed directives that stays and separates no
 statements, such as one in a string, keeps its statements and its `;`, as
-`x-axis "a;"; y-axis b` does (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+`x-axis "a;"; y-axis b` does, except where it is split at a description block
+(see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
 statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
@@ -124,11 +124,13 @@ such a line stay on it, with the whitespace between them formatted as anywhere
 else, except the whitespace between a `:` and a later `#`, which keeps whether
 it is there (see [Semicolons](./flowchart.md#semicolons)), and the `;` stays as
 written (see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
-The gap between `x-axis` and its value is that of a keyword before what it
-takes, for which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives one space for spaces and tabs. When such a line is the line of the header,
-the statements stay on the header's line. A `;` that the rule ignores at the end
-of the line is dropped. [Flowchart](./flowchart.md#semicolons) and
+What follows a description block on such a line is the exception, as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says. The gap
+between `x-axis` and its value is that of a keyword before what it takes, for
+which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+for spaces and tabs. When such a line is the line of the header, the statements
+stay on the header's line. A `;` that the rule ignores at the end of the line is
+dropped. [Flowchart](./flowchart.md#semicolons) and
 [swimlane](./flowchart.md#semicolons) diagrams drop this final ignored `;` too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form. The line that is printed has no `;` for the rule to read, so its
@@ -689,7 +691,7 @@ Directives that touch one another at an end of such a text of a point, an axis,
 or a quadrant have one space between them where the end has a space beside it,
 and stay touching where it has none, as the formatter prints them without the
 quotes: `x-axis "%%{x}%%%%{y}%%A"` is printed `x-axis %%{x}%% %%{y}%% A`, and
-`x-axis "A%%{x}%%%%{y}%%"` is printed `x-axis A%%{x}%%%%{y}%%`.
+`x-axis "A%%{x}%%%%{y}%%"` is printed `x-axis A %%{x}%%%%{y}%%`.
 
 [fixture: quotes/points-and-axes-with-touching-directives]
 
@@ -1125,25 +1127,26 @@ a line of its own (see
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
-and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line that holds both `accDescr` and the
-`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
-or if another `;`, with only whitespace and directives between them, stands
-before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
-`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
-same holds where directives stand among that whitespace and text stands on the
-line of the `{`. The block stays as written, though, after another `;` with only
-whitespace and directives between them. Where the block does not stay as written
-and no directive follows the `;`, one space stands before the `}` where
-whitespace stood on either side of the `;`. The formatter keeps other whitespace
-at the end of a line of text, such as a no-break space, as written where the
-block keeps its braces and something other than whitespace follows it before the
-`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
-it prints it as it prints spaces and tabs there. At the end of a line of text
-other than the last, a no-break space and a U+3000 change the accessible text,
-so they stay as written.
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where such a `;` stands on
+the line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line, or if another `;`, with only
+whitespace and directives between them, stands before it. Where only whitespace
+other than a U+2028 or a U+2029 follows such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed; the same holds where directives stand
+among that whitespace and text stands on the line of the `{`. The block stays as
+written, though, after another `;` with only whitespace and directives between
+them. Where the block does not stay as written and no directive follows the `;`,
+one space stands before the `}` where whitespace stood on either side of the
+`;`. The formatter keeps other whitespace at the end of a line of text, such as
+a no-break space, as written where the block keeps its braces and something
+other than whitespace follows it before the `}`. Elsewhere, and where the only
+line of text stands on the line of the `{`, it prints it as it prints spaces and
+tabs there. At the end of a line of text other than the last, a no-break space
+and a U+3000 change the accessible text, so they stay as written.
 
 [test: accessibility blocks: quadrant runs before an ignored semicolon that text
 follows] [test: accessibility blocks: quadrant runs before an ignored semicolon
@@ -1314,8 +1317,9 @@ Keep directives in their authored gaps. Within a printed line, a directive is
 placed as under [Directives](./flowchart.md#directives): the gap is printed as
 without the directive, and the directive has a space on each side where the gap
 has a space. A directive on a line of its own stands at the level of the
-statement after it, and a directive between two statements on a line moves with
-the statement after it.
+statement after it. A closed directive between two statements on one line stands
+on a line of its own (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block.
@@ -1333,7 +1337,9 @@ directives/directive-and-comment-on-a-line]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact.
+break its left contact. A closed directive between the header or a statement and
+the next statement on one line stands on a line of its own instead (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
 
 [fixture:
 quadrant/directives/directive-between-two-statements-moves-with-the-next]
@@ -1510,20 +1516,24 @@ comment at the end of the text] [test: U+2029 at the end of the x-axis before a
 comment at the end of the text] [test: U+2028 at the end of a text on a line
 that a semicolon keeps together] [test: U+2028 alone as a text] [test: U+2028
 alone as the second text of an axis] [test: U+2028 at the end of a text before a
-comment] [test: U+2028 at the end of a text before a directive] [test: U+2028 at
-the end of a text before a semicolon] [test: spaces before U+2028 between the
-words of a text] [test: spaces around U+00A0 between the words of a text] [test:
-spaces before U+2028 in a string] [test: spaces before U+2028 in a title] [test:
-U+3000 and U+FEFF at the ends of a text and a name] [test: U+2028 after a text
-in quotes] [test: U+00A0 after the strings of an axis] [test: U+2028 after a
-string that needs quotes] [test: U+2028 after a Markdown string] [test: U+2028
-after a text in quotes before a comment] [test: U+2028 after a text in quotes
-before a semicolon] [test: U+2028 between the quotes at the ends of strings]
-[test: U+2028 before a `-` at the start of a text] [test: U+FEFF before a `-` at
-the start of a name] [test: a tab and U+2029 between the words of a text] [test:
-spaces after U+2028 between the words of a text] [test: spaces beside U+2028 in
-a Markdown string] [test: spaces beside U+2028 and U+2029 in the texts of an
-axis] [test: spaces beside U+2028 in an accDescr line]
+comment] [test: U+2028 at the end of a text before a directive] [test: U+2028
+after a directive that touches a text] [test: U+00A0 and a semicolon after a
+directive that touches a text] [test: U+00A0 after the directives that touch the
+texts of an axis] [test: U+00A0 after a directive that touches the name of a
+point] [test: U+2028 at the end of a text before a semicolon] [test: spaces
+before U+2028 between the words of a text] [test: spaces around U+00A0 between
+the words of a text] [test: spaces before U+2028 in a string] [test: spaces
+before U+2028 in a title] [test: U+3000 and U+FEFF at the ends of a text and a
+name] [test: U+2028 after a text in quotes] [test: U+00A0 after the strings of
+an axis] [test: U+2028 after a string that needs quotes] [test: U+2028 after a
+Markdown string] [test: U+2028 after a text in quotes before a comment] [test:
+U+2028 after a text in quotes before a semicolon] [test: U+2028 between the
+quotes at the ends of strings] [test: U+2028 before a `-` at the start of a
+text] [test: U+FEFF before a `-` at the start of a name] [test: a tab and U+2029
+between the words of a text] [test: spaces after U+2028 between the words of a
+text] [test: spaces beside U+2028 in a Markdown string] [test: spaces beside
+U+2028 and U+2029 in the texts of an axis] [test: spaces beside U+2028 in an
+accDescr line]
 
 ### Whitespace characters
 

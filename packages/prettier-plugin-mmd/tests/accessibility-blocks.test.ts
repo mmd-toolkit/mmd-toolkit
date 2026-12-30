@@ -36,61 +36,61 @@ const cases = [
     input:
       "architecture-beta\naccDescr {\nx\u00a0\ny\u00a0}\nservice a(server)[A]\n",
     output:
-      "architecture-beta\n  accDescr {\n    x\u00a0\n    y }\n  service a(server)[A]\n",
+      "architecture-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  service a(server)[A]\n",
   },
   {
     name: "accessibility blocks: cynefin no-break-space-before-brace-one-space",
     input: "cynefin-beta\naccDescr {\nx\u00a0\ny\u00a0}\n",
-    output: "cynefin-beta\n  accDescr {\n    x\u00a0\n    y }\n",
+    output: "cynefin-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n",
   },
   {
     name: "accessibility blocks: gitgraph no-break-space-before-brace-one-space",
     input: "gitGraph\naccDescr {\nx\u00a0\ny\u00a0}\ncommit\n",
-    output: "gitGraph\n  accDescr {\n    x\u00a0\n    y }\n  commit\n",
+    output: "gitGraph\n  accDescr {\n    x\u00a0\n    y\n  }\n  commit\n",
   },
   {
     name: "accessibility blocks: info no-break-space-before-brace-one-space",
     input: "info\naccDescr {\nx\u00a0\ny\u00a0}\n",
-    output: "info\n  accDescr {\n    x\u00a0\n    y }\n",
+    output: "info\n  accDescr {\n    x\u00a0\n    y\n  }\n",
   },
   {
     name: "accessibility blocks: packet no-break-space-before-brace-one-space",
     input: 'packet-beta\naccDescr {\nx\u00a0\ny\u00a0}\n0-7: "a"\n',
-    output: 'packet-beta\n  accDescr {\n    x\u00a0\n    y }\n  0-7: "a"\n',
+    output: 'packet-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  0-7: "a"\n',
   },
   {
     name: "accessibility blocks: pie no-break-space-before-brace-one-space",
     input: 'pie\naccDescr {\nx\u00a0\ny\u00a0}\n"A": 1\n',
-    output: 'pie\n  accDescr {\n    x\u00a0\n    y }\n  "A": 1\n',
+    output: 'pie\n  accDescr {\n    x\u00a0\n    y\n  }\n  "A": 1\n',
   },
   {
     name: "accessibility blocks: radar no-break-space-before-brace-one-space",
     input: "radar-beta\naccDescr {\nx\u00a0\ny\u00a0}\naxis a\ncurve c{1}\n",
     output:
-      "radar-beta\n  accDescr {\n    x\u00a0\n    y }\n  axis a\n  curve c {1}\n",
+      "radar-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  axis a\n  curve c {1}\n",
   },
   {
     name: "accessibility blocks: railroad no-break-space-before-brace-one-space",
     input: 'railroad-beta\naccDescr {\nx\u00a0\ny\u00a0}\nr=terminal("x");\n',
     output:
-      'railroad-beta\n  accDescr {\n    x\u00a0\n    y }\n  r = terminal("x");\n',
+      'railroad-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  r = terminal("x");\n',
   },
   {
     name: "accessibility blocks: treemap no-break-space-before-brace-one-space",
     input: 'treemap-beta\naccDescr {\nx\u00a0\ny\u00a0}\n"A": 1\n',
-    output: 'treemap\naccDescr {\n  x\u00a0\n  y }\n  "A": 1\n',
+    output: 'treemap\naccDescr {\n  x\u00a0\n  y\n}\n  "A": 1\n',
   },
   {
     name: "accessibility blocks: treeview no-break-space-before-brace-one-space",
     input: 'treeView-beta\naccDescr {\nx\u00a0\ny\u00a0}\n"a"\n',
-    output: 'treeView-beta\n  accDescr {\n    x\u00a0\n    y }\n  "a"\n',
+    output: 'treeView-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  "a"\n',
   },
   {
     name: "accessibility blocks: wardley no-break-space-before-brace-one-space",
     input:
       "wardley-beta\naccDescr {\nx\u00a0\ny\u00a0}\ncomponent A [0.5, 0.5]\n",
     output:
-      "wardley-beta\n  accDescr {\n    x\u00a0\n    y }\n  component A [0.5, 0.5]\n",
+      "wardley-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  component A [0.5, 0.5]\n",
   },
   {
     name: "accessibility blocks: agentflow no-break space on the line of the brace before a directive line",
@@ -150,7 +150,7 @@ const cases = [
   {
     name: "accessibility blocks: agentflow line-separator-after-the-opening-brace",
     input: "agentflow-beta TB\naccDescr {\u2028  x\ny}\nA\n",
-    output: "agentflow-beta TB\n  accDescr { x\n    y}\n  A\n",
+    output: "agentflow-beta TB\n  accDescr {\n    x\n    y\n  }\n  A\n",
   },
   {
     name: "accessibility blocks: architecture line-separator-at-the-end-of-a-block-on-one-line",
@@ -161,7 +161,7 @@ const cases = [
     name: "accessibility blocks: architecture line-separator-after-the-opening-brace",
     input: "architecture-beta\naccDescr {\u2028  x\ny}\nservice a(server)[A]\n",
     output:
-      "architecture-beta\n  accDescr { x\n    y}\n  service a(server)[A]\n",
+      "architecture-beta\n  accDescr {\n    x\n    y\n  }\n  service a(server)[A]\n",
   },
   {
     name: "accessibility blocks: c4 line-separator-at-the-end-of-a-block-on-one-line",
@@ -171,7 +171,7 @@ const cases = [
   {
     name: "accessibility blocks: c4 line-separator-after-the-opening-brace",
     input: 'C4Context\naccDescr {\u2028  x\ny}\nPerson(a,"A")\n',
-    output: 'C4Context\n  accDescr { x\n    y}\n  Person(a, "A")\n',
+    output: 'C4Context\n  accDescr {\n    x\n    y\n  }\n  Person(a, "A")\n',
   },
   {
     name: "accessibility blocks: class line-separator-at-the-end-of-a-block-on-one-line",
@@ -181,7 +181,7 @@ const cases = [
   {
     name: "accessibility blocks: class line-separator-after-the-opening-brace",
     input: "classDiagram\naccDescr {\u2028  x\ny}\nclass A\n",
-    output: "classDiagram\n  accDescr { x\n    y}\n  class A\n",
+    output: "classDiagram\n  accDescr {\n    x\n    y\n  }\n  class A\n",
   },
   {
     name: "accessibility blocks: cynefin line-separator-at-the-end-of-a-block-on-one-line",
@@ -191,7 +191,7 @@ const cases = [
   {
     name: "accessibility blocks: cynefin line-separator-after-the-opening-brace",
     input: "cynefin-beta\naccDescr {\u2028  x\ny}\n",
-    output: "cynefin-beta\n  accDescr { x\n    y}\n",
+    output: "cynefin-beta\n  accDescr {\n    x\n    y\n  }\n",
   },
   {
     name: "accessibility blocks: er line-separator-at-the-end-of-a-block-on-one-line",
@@ -201,7 +201,7 @@ const cases = [
   {
     name: "accessibility blocks: er line-separator-after-the-opening-brace",
     input: "erDiagram\naccDescr {\u2028  x\ny}\nA\n",
-    output: "erDiagram\n  accDescr { x\n    y}\n  A\n",
+    output: "erDiagram\n  accDescr {\n    x\n    y\n  }\n  A\n",
   },
   {
     name: "accessibility blocks: flowchart line-separator-at-the-end-of-a-block-on-one-line",
@@ -211,7 +211,7 @@ const cases = [
   {
     name: "accessibility blocks: flowchart line-separator-after-the-opening-brace",
     input: "flowchart TD\naccDescr {\u2028  x\ny}\nA\n",
-    output: "flowchart TD\n  accDescr { x\n    y}\n  A\n",
+    output: "flowchart TD\n  accDescr {\n    x\n    y\n  }\n  A\n",
   },
   {
     name: "accessibility blocks: gantt line-separator-at-the-end-of-a-block-on-one-line",
@@ -221,7 +221,7 @@ const cases = [
   {
     name: "accessibility blocks: gantt line-separator-after-the-opening-brace",
     input: "gantt\naccDescr {\u2028  x\ny}\n",
-    output: "gantt\n  accDescr { x\n    y}\n",
+    output: "gantt\n  accDescr {\n    x\n    y\n  }\n",
   },
   {
     name: "accessibility blocks: gitgraph line-separator-at-the-end-of-a-block-on-one-line",
@@ -231,7 +231,7 @@ const cases = [
   {
     name: "accessibility blocks: gitgraph line-separator-after-the-opening-brace",
     input: "gitGraph\naccDescr {\u2028  x\ny}\ncommit\n",
-    output: "gitGraph\n  accDescr { x\n    y}\n  commit\n",
+    output: "gitGraph\n  accDescr {\n    x\n    y\n  }\n  commit\n",
   },
   {
     name: "accessibility blocks: info line-separator-at-the-end-of-a-block-on-one-line",
@@ -241,7 +241,7 @@ const cases = [
   {
     name: "accessibility blocks: info line-separator-after-the-opening-brace",
     input: "info\naccDescr {\u2028  x\ny}\n",
-    output: "info\n  accDescr { x\n    y}\n",
+    output: "info\n  accDescr {\n    x\n    y\n  }\n",
   },
   {
     name: "accessibility blocks: journey line-separator-at-the-end-of-a-block-on-one-line",
@@ -251,7 +251,7 @@ const cases = [
   {
     name: "accessibility blocks: journey line-separator-after-the-opening-brace",
     input: "journey\naccDescr {\u2028  x\ny}\n",
-    output: "journey\n  accDescr { x\n    y}\n",
+    output: "journey\n  accDescr {\n    x\n    y\n  }\n",
   },
   {
     name: "accessibility blocks: packet line-separator-at-the-end-of-a-block-on-one-line",
@@ -261,7 +261,7 @@ const cases = [
   {
     name: "accessibility blocks: packet line-separator-after-the-opening-brace",
     input: 'packet-beta\naccDescr {\u2028  x\ny}\n0-7: "a"\n',
-    output: 'packet-beta\n  accDescr { x\n    y}\n  0-7: "a"\n',
+    output: 'packet-beta\n  accDescr {\n    x\n    y\n  }\n  0-7: "a"\n',
   },
   {
     name: "accessibility blocks: pie line-separator-at-the-end-of-a-block-on-one-line",
@@ -271,7 +271,7 @@ const cases = [
   {
     name: "accessibility blocks: pie line-separator-after-the-opening-brace",
     input: 'pie\naccDescr {\u2028  x\ny}\n"A": 1\n',
-    output: 'pie\n  accDescr { x\n    y}\n  "A": 1\n',
+    output: 'pie\n  accDescr {\n    x\n    y\n  }\n  "A": 1\n',
   },
   {
     name: "accessibility blocks: quadrant line-separator-at-the-end-of-a-block-on-one-line",
@@ -281,7 +281,7 @@ const cases = [
   {
     name: "accessibility blocks: quadrant line-separator-after-the-opening-brace",
     input: "quadrantChart\naccDescr {\u2028  x\ny}\nquadrant-1 A\n",
-    output: "quadrantChart\n  accDescr { x\n    y}\n  quadrant-1 A\n",
+    output: "quadrantChart\n  accDescr {\n    x\n    y\n  }\n  quadrant-1 A\n",
   },
   {
     name: "accessibility blocks: radar line-separator-at-the-end-of-a-block-on-one-line",
@@ -291,7 +291,8 @@ const cases = [
   {
     name: "accessibility blocks: radar line-separator-after-the-opening-brace",
     input: "radar-beta\naccDescr {\u2028  x\ny}\naxis a\ncurve c{1}\n",
-    output: "radar-beta\n  accDescr { x\n    y}\n  axis a\n  curve c {1}\n",
+    output:
+      "radar-beta\n  accDescr {\n    x\n    y\n  }\n  axis a\n  curve c {1}\n",
   },
   {
     name: "accessibility blocks: railroad line-separator-at-the-end-of-a-block-on-one-line",
@@ -301,7 +302,8 @@ const cases = [
   {
     name: "accessibility blocks: railroad line-separator-after-the-opening-brace",
     input: 'railroad-beta\naccDescr {\u2028  x\ny}\nr=terminal("x");\n',
-    output: 'railroad-beta\n  accDescr { x\n    y}\n  r = terminal("x");\n',
+    output:
+      'railroad-beta\n  accDescr {\n    x\n    y\n  }\n  r = terminal("x");\n',
   },
   {
     name: "accessibility blocks: requirement line-separator-at-the-end-of-a-block-on-one-line",
@@ -311,7 +313,7 @@ const cases = [
   {
     name: "accessibility blocks: requirement line-separator-after-the-opening-brace",
     input: "requirementDiagram\naccDescr {\u2028  x\ny}\n",
-    output: "requirementDiagram\n  accDescr { x\n    y}\n",
+    output: "requirementDiagram\n  accDescr {\n    x\n    y\n  }\n",
   },
   {
     name: "accessibility blocks: sequence line-separator-at-the-end-of-a-block-on-one-line",
@@ -321,7 +323,7 @@ const cases = [
   {
     name: "accessibility blocks: sequence line-separator-after-the-opening-brace",
     input: "sequenceDiagram\naccDescr {\u2028  x\ny}\nA->>B: x\n",
-    output: "sequenceDiagram\n  accDescr { x\n    y}\n  A ->> B: x\n",
+    output: "sequenceDiagram\n  accDescr {\n    x\n    y\n  }\n  A ->> B: x\n",
   },
   {
     name: "accessibility blocks: state line-separator-at-the-end-of-a-block-on-one-line",
@@ -331,7 +333,7 @@ const cases = [
   {
     name: "accessibility blocks: state line-separator-after-the-opening-brace",
     input: "stateDiagram-v2\naccDescr {\u2028  x\ny}\nA\n",
-    output: "stateDiagram-v2\n  accDescr { x\n    y}\n  A\n",
+    output: "stateDiagram-v2\n  accDescr {\n    x\n    y\n  }\n  A\n",
   },
   {
     name: "accessibility blocks: timeline line-separator-at-the-end-of-a-block-on-one-line",
@@ -341,7 +343,7 @@ const cases = [
   {
     name: "accessibility blocks: timeline line-separator-after-the-opening-brace",
     input: "timeline\naccDescr {\u2028  x\ny}\n",
-    output: "timeline\n  accDescr { x\n    y}\n",
+    output: "timeline\n  accDescr {\n    x\n    y\n  }\n",
   },
   {
     name: "accessibility blocks: treemap line-separator-at-the-end-of-a-block-on-one-line",
@@ -351,7 +353,7 @@ const cases = [
   {
     name: "accessibility blocks: treemap line-separator-after-the-opening-brace",
     input: 'treemap-beta\naccDescr {\u2028  x\ny}\n"A": 1\n',
-    output: 'treemap\naccDescr { x\n  y}\n  "A": 1\n',
+    output: 'treemap\naccDescr {\n  x\n  y\n}\n  "A": 1\n',
   },
   {
     name: "accessibility blocks: treeview line-separator-at-the-end-of-a-block-on-one-line",
@@ -361,7 +363,7 @@ const cases = [
   {
     name: "accessibility blocks: treeview line-separator-after-the-opening-brace",
     input: 'treeView-beta\naccDescr {\u2028  x\ny}\n"a"\n',
-    output: 'treeView-beta\n  accDescr { x\n    y}\n  "a"\n',
+    output: 'treeView-beta\n  accDescr {\n    x\n    y\n  }\n  "a"\n',
   },
   {
     name: "accessibility blocks: usecase line-separator-at-the-end-of-a-block-on-one-line",
@@ -371,7 +373,7 @@ const cases = [
   {
     name: "accessibility blocks: usecase line-separator-after-the-opening-brace",
     input: "usecase-beta\naccDescr {\u2028  x\ny}\nA\n",
-    output: "usecase-beta\n  accDescr { x\n    y}\n  A\n",
+    output: "usecase-beta\n  accDescr {\n    x\n    y\n  }\n  A\n",
   },
   {
     name: "accessibility blocks: usecase spaces-and-tabs-before-the-brace",
@@ -391,7 +393,8 @@ const cases = [
   {
     name: "accessibility blocks: wardley line-separator-after-the-opening-brace",
     input: "wardley-beta\naccDescr {\u2028  x\ny}\ncomponent A [0.5, 0.5]\n",
-    output: "wardley-beta\n  accDescr { x\n    y}\n  component A [0.5, 0.5]\n",
+    output:
+      "wardley-beta\n  accDescr {\n    x\n    y\n  }\n  component A [0.5, 0.5]\n",
   },
   {
     name: "accessibility blocks: xychart line-separator-at-the-end-of-a-block-on-one-line",
@@ -401,7 +404,7 @@ const cases = [
   {
     name: "accessibility blocks: xychart line-separator-after-the-opening-brace",
     input: "xychart\naccDescr {\u2028  x\ny}\nline [1]\n",
-    output: "xychart\n  accDescr { x\n    y}\n  line [1]\n",
+    output: "xychart\n  accDescr {\n    x\n    y\n  }\n  line [1]\n",
   },
   {
     name: "accessibility blocks: pie directive-touching-the-end-of-a-text-printed-with-the-colon",
@@ -411,39 +414,40 @@ const cases = [
   {
     name: "accessibility blocks: pie directive-touching-a-line-of-a-block-kept",
     input: 'pie\naccDescr {D%%{x}%%\nc}\n"A": 1\n',
-    output: 'pie\n  accDescr {D%%{x}%%\n    c}\n  "A": 1\n',
+    output: 'pie\n  accDescr {\n    D%%{x}%%\n    c\n  }\n  "A": 1\n',
   },
   {
     name: "accessibility blocks: c4 no-break-space-before-brace-one-space",
     input: 'C4Context\naccDescr {\nx\u00a0\ny\u00a0}\nPerson(a,"A")\n',
-    output: 'C4Context\n  accDescr {\n    x\u00a0\n    y }\n  Person(a, "A")\n',
+    output:
+      'C4Context\n  accDescr {\n    x\u00a0\n    y\n  }\n  Person(a, "A")\n',
   },
   {
     name: "accessibility blocks: gantt no-break-space-before-brace-one-space",
     input: "gantt\naccDescr {\nx\u00a0\ny\u00a0}\n",
-    output: "gantt\n  accDescr {\n    x\u00a0\n    y }\n",
+    output: "gantt\n  accDescr {\n    x\u00a0\n    y\n  }\n",
   },
   {
     name: "accessibility blocks: journey no-break-space-before-brace-one-space",
     input: "journey\naccDescr {\nx\u00a0\ny\u00a0}\n",
-    output: "journey\n  accDescr {\n    x\u00a0\n    y }\n",
+    output: "journey\n  accDescr {\n    x\u00a0\n    y\n  }\n",
   },
   {
     name: "accessibility blocks: quadrant no-break-space-before-brace-one-space",
     input: "quadrantChart\naccDescr {\nx\u00a0\ny\u00a0}\nquadrant-1 A\n",
     output:
-      "quadrantChart\n  accDescr {\n    x\u00a0\n    y }\n  quadrant-1 A\n",
+      "quadrantChart\n  accDescr {\n    x\u00a0\n    y\n  }\n  quadrant-1 A\n",
   },
   {
     name: "accessibility blocks: requirement no-break-space-before-brace-one-space",
     input: "requirementDiagram\naccDescr {\nx\u00a0\ny\u00a0}\n",
-    output: "requirementDiagram\n  accDescr {\n    x\u00a0\n    y }\n",
+    output: "requirementDiagram\n  accDescr {\n    x\u00a0\n    y\n  }\n",
   },
   {
     name: "accessibility blocks: sequence no-break-space-before-brace-one-space",
     input: "sequenceDiagram\naccDescr {\nx\u00a0\ny\u00a0}\nA->>B: x\n",
     output:
-      "sequenceDiagram\n  accDescr {\n    x\u00a0\n    y }\n  A ->> B: x\n",
+      "sequenceDiagram\n  accDescr {\n    x\u00a0\n    y\n  }\n  A ->> B: x\n",
   },
   {
     name: "accessibility blocks: pie no-break-space-at-line-ends",
@@ -726,7 +730,7 @@ const cases = [
   {
     name: "accessibility blocks: a timeline block on the header line before a later line that a comment line joins",
     input: "timeline TD accDescr {\n a  \n   b  \n}\n p\u2028%% c\n : q\n",
-    output: "timeline TD accDescr {\n    a\n    b\n  }\n  p\u2028%% c\n : q\n",
+    output: "timeline TD accDescr {\n  a\n  b\n}\n  p\u2028%% c\n : q\n",
   },
   {
     name: "accessibility blocks: a timeline block on a header line without a direction that a comment line joins before the brace",
@@ -820,182 +824,182 @@ const cases = [
     input:
       "agentflow-beta TB\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\nA\n",
     output:
-      "agentflow-beta TB\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x  ; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  A\n",
+      "agentflow-beta TB\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x  ; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  A\n",
   },
   {
     name: "accessibility blocks: architecture whitespace-at-the-end-of-the-text",
     input:
       "architecture-beta\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\naccDescr {\ny\nstyle:#x;;  }\naccDescr {\ny\nstyle:#x;;x  }\nservice a(server)[A]\n",
     output:
-      "architecture-beta\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\n    y\n    style:#x; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n  service a(server)[A]\n",
+      "architecture-beta\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x;\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n  service a(server)[A]\n",
   },
   {
     name: "accessibility blocks: c4 whitespace-at-the-end-of-the-text",
     input:
       'C4Context\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\naccDescr { style:#x  ; }\nPerson(a, "A")\n',
     output:
-      'C4Context\n  accDescr {\ny\nstyle:#x  ;\n}\n  accDescr {\nstyle:#x  ;\n}\n  accDescr {\ny\nstyle:#x  ;}\n  accDescr {\ny\nstyle:#x  ;  %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\ny\nstyle:#x;  }\n  accDescr {\ny\nstyle:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr { style:#x; }\n  Person(a, "A")\n',
+      'C4Context\n  accDescr {\ny\nstyle:#x  ;\n}\n  accDescr: style:#x;\n  accDescr {\ny\nstyle:#x  ;}\n  accDescr {\ny\nstyle:#x  ;  %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\ny\nstyle:#x;  }\n  accDescr {\ny\nstyle:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr: style:#x;\n  Person(a, "A")\n',
   },
   {
     name: "accessibility blocks: class whitespace-at-the-end-of-the-text",
     input:
       "classDiagram\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\nclass A\n",
     output:
-      "classDiagram\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x  ; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  class A\n",
+      "classDiagram\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x;\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x  ; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  class A\n",
   },
   {
     name: "accessibility blocks: cynefin whitespace-at-the-end-of-the-text",
     input:
       "cynefin-beta\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\naccDescr {\ny\nstyle:#x;;  }\naccDescr {\ny\nstyle:#x;;x  }\n",
     output:
-      "cynefin-beta\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\n    y\n    style:#x; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n",
+      "cynefin-beta\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x;\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n",
   },
   {
     name: "accessibility blocks: er whitespace-at-the-end-of-the-text",
     input:
       "erDiagram\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\nA\n",
     output:
-      "erDiagram\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x  ; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  A\n",
+      "erDiagram\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x;\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x  ; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  A\n",
   },
   {
     name: "accessibility blocks: flowchart whitespace-at-the-end-of-the-text",
     input:
       "flowchart LR\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\nA\n",
     output:
-      "flowchart LR\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x  ; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  A\n",
+      "flowchart LR\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x  ; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  A\n",
   },
   {
     name: "accessibility blocks: gantt whitespace-at-the-end-of-the-text",
     input:
       "gantt\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\na : 1d\n",
     output:
-      "gantt\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x  ; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  a : 1d\n",
+      "gantt\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x;\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x  ; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  a : 1d\n",
   },
   {
     name: "accessibility blocks: gitgraph whitespace-at-the-end-of-the-text",
     input:
       "gitGraph\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\naccDescr {\ny\nstyle:#x;;  }\naccDescr {\ny\nstyle:#x;;x  }\ncommit\n",
     output:
-      "gitGraph\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\n    y\n    style:#x; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n  commit\n",
+      "gitGraph\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x;\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n  commit\n",
   },
   {
     name: "accessibility blocks: info whitespace-at-the-end-of-the-text",
     input:
       "info\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\naccDescr {\ny\nstyle:#x;;  }\naccDescr {\ny\nstyle:#x;;x  }\n",
     output:
-      "info\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\n    y\n    style:#x; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n",
+      "info\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x;\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n",
   },
   {
     name: "accessibility blocks: journey whitespace-at-the-end-of-the-text",
     input:
       "journey\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\na: 5: me\n",
     output:
-      "journey\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x  ; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  a: 5: me\n",
+      "journey\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x;\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x  ; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  a: 5: me\n",
   },
   {
     name: "accessibility blocks: packet whitespace-at-the-end-of-the-text",
     input:
       'packet-beta\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\naccDescr {\ny\nstyle:#x;;  }\naccDescr {\ny\nstyle:#x;;x  }\n0-7: "a"\n',
     output:
-      'packet-beta\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\n    y\n    style:#x; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n  0-7: "a"\n',
+      'packet-beta\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x;\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n  0-7: "a"\n',
   },
   {
     name: "accessibility blocks: pie whitespace-at-the-end-of-the-text",
     input:
       'pie\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\naccDescr {\ny\nstyle:#x;;  }\naccDescr {\ny\nstyle:#x;;x  }\n"a": 1\n',
     output:
-      'pie\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\n    y\n    style:#x; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n  "a": 1\n',
+      'pie\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x;\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n  "a": 1\n',
   },
   {
     name: "accessibility blocks: quadrant whitespace-at-the-end-of-the-text",
     input:
       "quadrantChart\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\nA: [0.5, 0.5]\n",
     output:
-      "quadrantChart\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x  ; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  A: [0.5, 0.5]\n",
+      "quadrantChart\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x  ; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  A: [0.5, 0.5]\n",
   },
   {
     name: "accessibility blocks: radar whitespace-at-the-end-of-the-text",
     input:
       "radar-beta\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\naxis a\ncurve c{1}\naccDescr {\ny\nstyle:#x;;  }\naccDescr {\ny\nstyle:#x;;x  }\n",
     output:
-      "radar-beta\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\n    y\n    style:#x; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  axis a\n  curve c {1}\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n",
+      "radar-beta\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x;\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  axis a\n  curve c {1}\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n",
   },
   {
     name: "accessibility blocks: railroad whitespace-at-the-end-of-the-text",
     input:
       'railroad-beta\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\naccDescr {\ny\nstyle:#x;;  }\naccDescr {\ny\nstyle:#x;;x  }\nr=terminal("x");\n',
     output:
-      'railroad-beta\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\n    y\n    style:#x; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n  r = terminal("x");\n',
+      'railroad-beta\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x;\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n  r = terminal("x");\n',
   },
   {
     name: "accessibility blocks: requirement whitespace-at-the-end-of-the-text",
     input:
       "requirementDiagram\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\nelement a {\n}\n",
     output:
-      "requirementDiagram\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x  ; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  element a {\n  }\n",
+      "requirementDiagram\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x;\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x  ; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  element a {\n  }\n",
   },
   {
     name: "accessibility blocks: sequence whitespace-at-the-end-of-the-text",
     input:
       "sequenceDiagram\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\nA->>B: x\n",
     output:
-      "sequenceDiagram\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x  ; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  A ->> B: x\n",
+      "sequenceDiagram\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x  ; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  A ->> B: x\n",
   },
   {
     name: "accessibility blocks: state whitespace-at-the-end-of-the-text",
     input:
       "stateDiagram-v2\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\nA\n",
     output:
-      "stateDiagram-v2\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x  ; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  A\n",
+      "stateDiagram-v2\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x;\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x  ; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  A\n",
   },
   {
     name: "accessibility blocks: swimlane whitespace-at-the-end-of-the-text",
     input:
       "swimlane-beta LR\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\nA\n",
     output:
-      "swimlane-beta LR\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x  ; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  A\n",
+      "swimlane-beta LR\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x  ; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  A\n",
   },
   {
     name: "accessibility blocks: timeline whitespace-at-the-end-of-the-text",
     input:
       "timeline\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\na : b\n",
     output:
-      "timeline\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x  ; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  a : b\n",
+      "timeline\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x;\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x  ; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  a : b\n",
   },
   {
     name: "accessibility blocks: treemap whitespace-at-the-end-of-the-text",
     input:
       'treemap-beta\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\naccDescr {\ny\nstyle:#x;;  }\naccDescr {\ny\nstyle:#x;;x  }\n"a": 1\n',
     output:
-      'treemap\naccDescr {\n  y\n  style:#x ;\n}\naccDescr {\n  style:#x ;\n}\naccDescr {\n  y\n  style:#x;}\naccDescr {\n  y\n  style:#x; %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\n  y\n  a\n}\naccDescr {\n  y\n  a\n}\naccDescr {\n  y\n  style:#x; }\naccDescr {\n  y\n  style:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\n  y\n  a\n}\naccDescr {\ny\nstyle:#x;;  }\naccDescr {\ny\nstyle:#x;;x  }\n  "a": 1\n',
+      'treemap\naccDescr {\n  y\n  style:#x ;\n}\naccDescr: style:#x;\naccDescr {\n  y\n  style:#x;\n}\naccDescr {\n  y\n  style:#x; %%{x}%%\n}\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\n  y\n  a\n}\naccDescr {\n  y\n  a\n}\naccDescr {\n  y\n  style:#x;\n}\naccDescr {\n  y\n  style:#x;\n}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\n  y\n  a\n}\naccDescr {\ny\nstyle:#x;;  }\naccDescr {\ny\nstyle:#x;;x  }\n  "a": 1\n',
   },
   {
     name: "accessibility blocks: treeview whitespace-at-the-end-of-the-text",
     input:
       'treeView-beta\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\naccDescr {\ny\nstyle:#x;;  }\naccDescr {\ny\nstyle:#x;;x  }\n"a"\n',
     output:
-      'treeView-beta\n  accDescr {\n    y\n    style:#x  ;\n  }\n  accDescr {\n    style:#x  ;\n  }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\n    y\n    style:#x; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n  "a"\n',
+      'treeView-beta\n  accDescr {\n    y\n    style:#x  ;\n  }\n  accDescr: style:#x;\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n  "a"\n',
   },
   {
     name: "accessibility blocks: usecase whitespace-at-the-end-of-the-text",
     input:
       "usecase-beta\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\naccDescr {\n%% c\nstyle:#x  ;\n}\naccDescr {\n%%{x}%%\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n%% c\n}\naccDescr {\nstyle:#x  ;\n%% c\n  }\naccDescr {\nstyle:#x  ;\n%% c\n\n}\naccDescr {%% c\nstyle:#x  ;\n}\naccDescr { style:#x  ;\n}\naccDescr {\ny\nstyle:#x;;  }\naccDescr {%%{x}%%\nstyle:#x  ;\n}\naccDescr {%%{x}%%%%{y}%%\nstyle:#x  ;\n}\naccDescr {%%{x}%% %%{y}%%\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n%%{x}%%\n%% c\n}\naccDescr {\nstyle:#x  ;\n\n%% c\n}\naccDescr {\nstyle:#x  ;\n%% c\n%%{x}%%\n}\naccDescr {\nstyle:#x  ;\n%%{x}%% %% c\n}\naccDescr {\nstyle:#x  ;  ;\n%% c\n}\naccDescr {\nstyle:#x  ;%%{x}%%\n%% c\n}\naccDescr {\nstyle:#x  ;y\n%% c\n}\nA\n",
     output:
-      "usecase-beta\n  accDescr {\n    y\n    style:#x  ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\n    y\n    style:#x; %%{x}%% }\n  accDescr {\n    y\n    style:#x  ;;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\n    y\n    style:#x;%%{x}%%;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    %% c\n    style:#x  ;\n  }\n  accDescr {\n    %%{x}%%\n    style:#x  ;\n  }\n  accDescr {\n    style:#x ;\n    %% c\n  }\n  accDescr {\n    style:#x  ;\n    %% c\n  }\n  accDescr {\n    style:#x  ;\n    %% c\n  }\n  accDescr {%% c\n    style:#x  ;\n  }\n  accDescr { style:#x ;\n  }\n  accDescr {\n    y\n    style:#x;; }\n  accDescr {%%{x}%%\n    style:#x ;\n  }\n  accDescr {%%{x}%%%%{y}%%\n    style:#x ;\n  }\n  accDescr {%%{x}%% %%{y}%%\n    style:#x  ;\n  }\n  accDescr {\n    style:#x ;\n    %%{x}%%\n    %% c\n  }\n  accDescr {\n    style:#x ;\n\n    %% c\n  }\n  accDescr {\n    style:#x  ;\n    %% c\n    %%{x}%%\n  }\n  accDescr {\n    style:#x ;\n    %%{x}%% %% c\n  }\n  accDescr {\n    style:#x ; ;\n    %% c\n  }\n  accDescr {\n    style:#x  ;%%{x}%%\n    %% c\n  }\n  accDescr {\n    style:#x  ;y\n    %% c\n  }\n  A\n",
+      "usecase-beta\n  accDescr {\n    y\n    style:#x  ;\n  }\n  accDescr: style:#x;\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x; %%{x}%%\n  }\n  accDescr {\n    y\n    style:#x  ;;\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;%%{x}%%;\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    %% c\n    style:#x  ;\n  }\n  accDescr {\n    %%{x}%%\n    style:#x  ;\n  }\n  accDescr {\n    style:#x ;\n    %% c\n  }\n  accDescr {\n    style:#x  ;\n    %% c\n  }\n  accDescr {\n    style:#x  ;\n    %% c\n  }\n  accDescr {%% c\n    style:#x  ;\n  }\n  accDescr: style:#x;\n  accDescr {\n    y\n    style:#x;;\n  }\n  accDescr {%%{x}%%\n    style:#x ;\n  }\n  accDescr {%%{x}%%%%{y}%%\n    style:#x ;\n  }\n  accDescr {%%{x}%% %%{y}%%\n    style:#x  ;\n  }\n  accDescr {\n    style:#x ;\n    %%{x}%%\n    %% c\n  }\n  accDescr {\n    style:#x ;\n\n    %% c\n  }\n  accDescr {\n    style:#x  ;\n    %% c\n    %%{x}%%\n  }\n  accDescr {\n    style:#x ;\n    %%{x}%% %% c\n  }\n  accDescr {\n    style:#x ; ;\n    %% c\n  }\n  accDescr {\n    style:#x  ;%%{x}%%\n    %% c\n  }\n  accDescr {\n    style:#x  ;y\n    %% c\n  }\n  A\n",
   },
   {
     name: "accessibility blocks: wardley whitespace-at-the-end-of-the-text",
     input:
       "wardley-beta\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\naccDescr {\ny\nstyle:#x;;  }\naccDescr {\ny\nstyle:#x;;x  }\ncomponent A [0.5, 0.5]\n",
     output:
-      "wardley-beta\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\n    y\n    style:#x; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n  component A [0.5, 0.5]\n",
+      "wardley-beta\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x;\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\ny\nstyle:#x;;  }\n  accDescr {\ny\nstyle:#x;;x  }\n  component A [0.5, 0.5]\n",
   },
   {
     name: "accessibility blocks: xychart whitespace-at-the-end-of-the-text",
     input:
       "xychart-beta\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\nline [1]\n",
     output:
-      "xychart-beta\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr {\n    style:#x ;\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x  ; %%{x}%% }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x; }\n  accDescr {\n    y\n    style:#x;}\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  line [1]\n",
+      "xychart-beta\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x  ; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  line [1]\n",
   },
   {
     name: "accessibility blocks: treeview no-break-space-at-line-ends",
@@ -1239,7 +1243,8 @@ const cases = [
   {
     name: "accessibility blocks: er ls-before-a-string-before-a-direction-on-the-next-line-converted",
     input: 'erDiagram\naccDescr {\u2028"heading"\ndirection LR}\nA\n',
-    output: 'erDiagram\n  accDescr { "heading"\n    direction LR}\n  A\n',
+    output:
+      'erDiagram\n  accDescr {\n    "heading"\n    direction LR\n  }\n  A\n',
   },
   {
     name: "accessibility blocks: flowchart direction-before-a-value-past-a-printed-semicolon-converted",
@@ -1364,8 +1369,8 @@ const cases = [
   },
   {
     name: "accessibility blocks: agentflow direction-directive-at-the-first-column-converted",
-    input: "agentflow-beta\naccDescr {%%{x}%%direction}\nLR\n",
-    output: "agentflow-beta\naccDescr: %%{x}%%direction\nLR\n",
+    input: "agentflow-beta TB\naccDescr {%%{x}%%direction}\nLR\n",
+    output: "agentflow-beta TB\naccDescr: %%{x}%%direction\nLR\n",
   },
   {
     name: "accessibility blocks: er direction-directive-after-an-indentation-kept",
@@ -1424,7 +1429,7 @@ const cases = [
   {
     name: "accessibility blocks: er ls-twice-before-a-direction-statement-on-its-line",
     input: "erDiagram\naccDescr {\u2028x\u2028} direction LR;\nA",
-    output: "erDiagram\n  accDescr {\u2028x\u2028} direction LR;\n  A\n",
+    output: "erDiagram\n  accDescr: x\n  direction LR;\n  A\n",
   },
   {
     name: "accessibility blocks: c4 block-cr-close",
@@ -1451,223 +1456,218 @@ const cases = [
   {
     name: "accessibility blocks: pie no-break-space-after-ignored-semicolon-blanks-dropped",
     input: 'pie\naccDescr { a style:#x  ;\u00a0}\n"A": 1\n',
-    output: 'pie\n  accDescr { a style:#x; }\n  "A": 1\n',
+    output: 'pie\n  accDescr: a style:#x;\n  "A": 1\n',
   },
   {
     name: "accessibility blocks: pie no-break-space-before-ignored-semicolon-dropped",
     input: 'pie\naccDescr { a style:#x \u00a0 ;}\n"A": 1\n',
-    output: 'pie\n  accDescr { a style:#x;}\n  "A": 1\n',
+    output: 'pie\n  accDescr: a style:#x;\n  "A": 1\n',
   },
   {
     name: "accessibility blocks: gitgraph no-break-space-after-ignored-semicolon-blanks-dropped",
     input: "gitGraph\naccDescr { a style:#x  ;\u00a0}\ncommit\n",
-    output: "gitGraph\n  accDescr { a style:#x; }\n  commit\n",
+    output: "gitGraph\n  accDescr: a style:#x;\n  commit\n",
   },
   {
     name: "accessibility blocks: gitgraph no-break-space-before-ignored-semicolon-dropped",
     input: "gitGraph\naccDescr { a style:#x \u00a0 ;}\ncommit\n",
-    output: "gitGraph\n  accDescr { a style:#x;}\n  commit\n",
+    output: "gitGraph\n  accDescr: a style:#x;\n  commit\n",
   },
   {
     name: "accessibility blocks: c4 no-break-space-after-ignored-semicolon-blanks-dropped",
     input: 'C4Context\naccDescr { a style:#x  ;\u00a0}\nPerson(a,"A")\n',
-    output: 'C4Context\n  accDescr { a style:#x; }\n  Person(a, "A")\n',
+    output: 'C4Context\n  accDescr: a style:#x;\n  Person(a, "A")\n',
   },
   {
     name: "accessibility blocks: c4 no-break-space-before-ignored-semicolon-dropped",
     input: 'C4Context\naccDescr { a style:#x \u00a0 ;}\nPerson(a,"A")\n',
-    output: 'C4Context\n  accDescr { a style:#x;}\n  Person(a, "A")\n',
+    output: 'C4Context\n  accDescr: a style:#x;\n  Person(a, "A")\n',
   },
   {
     name: "accessibility blocks: cynefin no-break-space-after-ignored-semicolon-blanks-dropped",
     input: "cynefin-beta\naccDescr { a style:#x  ;\u00a0}\n",
-    output: "cynefin-beta\n  accDescr { a style:#x; }\n",
+    output: "cynefin-beta\n  accDescr: a style:#x;\n",
   },
   {
     name: "accessibility blocks: cynefin no-break-space-before-ignored-semicolon-dropped",
     input: "cynefin-beta\naccDescr { a style:#x \u00a0 ;}\n",
-    output: "cynefin-beta\n  accDescr { a style:#x;}\n",
+    output: "cynefin-beta\n  accDescr: a style:#x;\n",
   },
   {
     name: "accessibility blocks: usecase no-break-space-after-ignored-semicolon-blanks-dropped",
     input: "usecase-beta\naccDescr { a style:#x  ;\u00a0}\nA\n",
-    output: "usecase-beta\n  accDescr { a style:#x; }\n  A\n",
+    output: "usecase-beta\n  accDescr: a style:#x;\n  A\n",
   },
   {
     name: "accessibility blocks: usecase no-break-space-before-ignored-semicolon-dropped",
     input: "usecase-beta\naccDescr { a style:#x \u00a0 ;}\nA\n",
-    output: "usecase-beta\n  accDescr { a style:#x;}\n  A\n",
+    output: "usecase-beta\n  accDescr: a style:#x;\n  A\n",
   },
   {
     name: "accessibility blocks: architecture no-break-space-after-ignored-semicolon-blanks-dropped",
     input:
       "architecture-beta\naccDescr { a style:#x  ;\u00a0}\nservice a(server)[A]\n",
     output:
-      "architecture-beta\n  accDescr { a style:#x; }\n  service a(server)[A]\n",
+      "architecture-beta\n  accDescr: a style:#x;\n  service a(server)[A]\n",
   },
   {
     name: "accessibility blocks: architecture no-break-space-before-ignored-semicolon-dropped",
     input:
       "architecture-beta\naccDescr { a style:#x \u00a0 ;}\nservice a(server)[A]\n",
     output:
-      "architecture-beta\n  accDescr { a style:#x;}\n  service a(server)[A]\n",
+      "architecture-beta\n  accDescr: a style:#x;\n  service a(server)[A]\n",
   },
   {
     name: "accessibility blocks: info no-break-space-after-ignored-semicolon-blanks-dropped",
     input: "info\naccDescr { a style:#x  ;\u00a0}\n",
-    output: "info\n  accDescr { a style:#x; }\n",
+    output: "info\n  accDescr: a style:#x;\n",
   },
   {
     name: "accessibility blocks: info no-break-space-before-ignored-semicolon-dropped",
     input: "info\naccDescr { a style:#x \u00a0 ;}\n",
-    output: "info\n  accDescr { a style:#x;}\n",
+    output: "info\n  accDescr: a style:#x;\n",
   },
   {
     name: "accessibility blocks: packet no-break-space-after-ignored-semicolon-blanks-dropped",
     input: 'packet-beta\naccDescr { a style:#x  ;\u00a0}\n0-7: "a"\n',
-    output: 'packet-beta\n  accDescr { a style:#x; }\n  0-7: "a"\n',
+    output: 'packet-beta\n  accDescr: a style:#x;\n  0-7: "a"\n',
   },
   {
     name: "accessibility blocks: packet no-break-space-before-ignored-semicolon-dropped",
     input: 'packet-beta\naccDescr { a style:#x \u00a0 ;}\n0-7: "a"\n',
-    output: 'packet-beta\n  accDescr { a style:#x;}\n  0-7: "a"\n',
+    output: 'packet-beta\n  accDescr: a style:#x;\n  0-7: "a"\n',
   },
   {
     name: "accessibility blocks: radar no-break-space-after-ignored-semicolon-blanks-dropped",
     input: "radar-beta\naccDescr { a style:#x  ;\u00a0}\naxis a\ncurve c{1}\n",
-    output: "radar-beta\n  accDescr { a style:#x; }\n  axis a\n  curve c {1}\n",
+    output: "radar-beta\n  accDescr: a style:#x;\n  axis a\n  curve c {1}\n",
   },
   {
     name: "accessibility blocks: radar no-break-space-before-ignored-semicolon-dropped",
     input: "radar-beta\naccDescr { a style:#x \u00a0 ;}\naxis a\ncurve c{1}\n",
-    output: "radar-beta\n  accDescr { a style:#x;}\n  axis a\n  curve c {1}\n",
+    output: "radar-beta\n  accDescr: a style:#x;\n  axis a\n  curve c {1}\n",
   },
   {
     name: "accessibility blocks: treemap no-break-space-after-ignored-semicolon-blanks-dropped",
     input: 'treemap-beta\naccDescr { a style:#x  ;\u00a0}\n"A": 1\n',
-    output: 'treemap\naccDescr { a style:#x; }\n  "A": 1\n',
+    output: 'treemap\naccDescr: a style:#x;\n  "A": 1\n',
   },
   {
     name: "accessibility blocks: treemap no-break-space-before-ignored-semicolon-dropped",
     input: 'treemap-beta\naccDescr { a style:#x \u00a0 ;}\n"A": 1\n',
-    output: 'treemap\naccDescr { a style:#x;}\n  "A": 1\n',
+    output: 'treemap\naccDescr: a style:#x;\n  "A": 1\n',
   },
   {
     name: "accessibility blocks: treeview no-break-space-after-ignored-semicolon-blanks-dropped",
     input: 'treeView-beta\naccDescr { a style:#x  ;\u00a0}\n"a"\n',
-    output: 'treeView-beta\n  accDescr { a style:#x; }\n  "a"\n',
+    output: 'treeView-beta\n  accDescr: a style:#x;\n  "a"\n',
   },
   {
     name: "accessibility blocks: treeview no-break-space-before-ignored-semicolon-dropped",
     input: 'treeView-beta\naccDescr { a style:#x \u00a0 ;}\n"a"\n',
-    output: 'treeView-beta\n  accDescr { a style:#x;}\n  "a"\n',
+    output: 'treeView-beta\n  accDescr: a style:#x;\n  "a"\n',
   },
   {
     name: "accessibility blocks: pie ideographic-space-after-ignored-semicolon-blanks-dropped",
     input: 'pie\naccDescr { a style:#x  ;\u3000}\n"A": 1\n',
-    output: 'pie\n  accDescr { a style:#x; }\n  "A": 1\n',
+    output: 'pie\n  accDescr: a style:#x;\n  "A": 1\n',
   },
   {
     name: "accessibility blocks: pie ideographic-space-before-ignored-semicolon-dropped",
     input: 'pie\naccDescr { a style:#x \u3000 ;}\n"A": 1\n',
-    output: 'pie\n  accDescr { a style:#x;}\n  "A": 1\n',
+    output: 'pie\n  accDescr: a style:#x;\n  "A": 1\n',
   },
   {
     name: "accessibility blocks: pie vertical-tab-after-ignored-semicolon-blanks-dropped",
     input: 'pie\naccDescr { a style:#x  ;\u000b}\n"A": 1\n',
-    output: 'pie\n  accDescr { a style:#x; }\n  "A": 1\n',
+    output: 'pie\n  accDescr: a style:#x;\n  "A": 1\n',
   },
   {
     name: "accessibility blocks: pie vertical-tab-before-ignored-semicolon-dropped",
     input: 'pie\naccDescr { a style:#x \u000b ;}\n"A": 1\n',
-    output: 'pie\n  accDescr { a style:#x;}\n  "A": 1\n',
+    output: 'pie\n  accDescr: a style:#x;\n  "A": 1\n',
   },
   {
     name: "accessibility blocks: pie form-feed-after-ignored-semicolon-blanks-dropped",
     input: 'pie\naccDescr { a style:#x  ;\f}\n"A": 1\n',
-    output: 'pie\n  accDescr { a style:#x; }\n  "A": 1\n',
+    output: 'pie\n  accDescr: a style:#x;\n  "A": 1\n',
   },
   {
     name: "accessibility blocks: pie form-feed-before-ignored-semicolon-dropped",
     input: 'pie\naccDescr { a style:#x \f ;}\n"A": 1\n',
-    output: 'pie\n  accDescr { a style:#x;}\n  "A": 1\n',
+    output: 'pie\n  accDescr: a style:#x;\n  "A": 1\n',
   },
   {
     name: "accessibility blocks: pie byte-order-mark-after-ignored-semicolon-blanks-dropped",
     input: 'pie\naccDescr { a style:#x  ;\ufeff}\n"A": 1\n',
-    output: 'pie\n  accDescr { a style:#x; }\n  "A": 1\n',
+    output: 'pie\n  accDescr: a style:#x;\n  "A": 1\n',
   },
   {
     name: "accessibility blocks: pie byte-order-mark-before-ignored-semicolon-dropped",
     input: 'pie\naccDescr { a style:#x \ufeff ;}\n"A": 1\n',
-    output: 'pie\n  accDescr { a style:#x;}\n  "A": 1\n',
+    output: 'pie\n  accDescr: a style:#x;\n  "A": 1\n',
   },
   {
-    name: "accessibility blocks: pie no-break-space-between-ignored-semicolon-and-directive-kept",
+    name: "accessibility blocks: pie no-break-space-between-ignored-semicolon-and-directive-converted",
     input: 'pie\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\n"A": 1\n',
-    output: 'pie\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n  "A": 1\n',
+    output: 'pie\n  accDescr: a b style:#x; %%{x}%%\n  "A": 1\n',
   },
   {
-    name: "accessibility blocks: gitgraph no-break-space-between-ignored-semicolon-and-directive-kept",
+    name: "accessibility blocks: gitgraph no-break-space-between-ignored-semicolon-and-directive-converted",
     input: "gitGraph\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\ncommit\n",
-    output:
-      "gitGraph\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n  commit\n",
+    output: "gitGraph\n  accDescr: a b style:#x; %%{x}%%\n  commit\n",
   },
   {
-    name: "accessibility blocks: c4 no-break-space-between-ignored-semicolon-and-directive-kept",
+    name: "accessibility blocks: c4 no-break-space-between-ignored-semicolon-and-directive-converted",
     input:
       'C4Context\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\nPerson(a,"A")\n',
-    output:
-      'C4Context\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n  Person(a, "A")\n',
+    output: 'C4Context\n  accDescr: a b style:#x; %%{x}%%\n  Person(a, "A")\n',
   },
   {
-    name: "accessibility blocks: cynefin no-break-space-between-ignored-semicolon-and-directive-kept",
+    name: "accessibility blocks: cynefin no-break-space-between-ignored-semicolon-and-directive-converted",
     input: "cynefin-beta\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\n",
-    output: "cynefin-beta\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n",
+    output: "cynefin-beta\n  accDescr: a b style:#x; %%{x}%%\n",
   },
   {
-    name: "accessibility blocks: usecase no-break-space-between-ignored-semicolon-and-directive-kept",
+    name: "accessibility blocks: usecase no-break-space-between-ignored-semicolon-and-directive-converted",
     input: "usecase-beta\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\nA\n",
-    output:
-      "usecase-beta\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n  A\n",
+    output: "usecase-beta\n  accDescr: a b style:#x; %%{x}%%\n  A\n",
   },
   {
-    name: "accessibility blocks: architecture no-break-space-between-ignored-semicolon-and-directive-kept",
+    name: "accessibility blocks: architecture no-break-space-between-ignored-semicolon-and-directive-converted",
     input:
       "architecture-beta\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\nservice a(server)[A]\n",
     output:
-      "architecture-beta\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n  service a(server)[A]\n",
+      "architecture-beta\n  accDescr: a b style:#x; %%{x}%%\n  service a(server)[A]\n",
   },
   {
-    name: "accessibility blocks: info no-break-space-between-ignored-semicolon-and-directive-kept",
+    name: "accessibility blocks: info no-break-space-between-ignored-semicolon-and-directive-converted",
     input: "info\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\n",
-    output: "info\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n",
+    output: "info\n  accDescr: a b style:#x; %%{x}%%\n",
   },
   {
-    name: "accessibility blocks: packet no-break-space-between-ignored-semicolon-and-directive-kept",
+    name: "accessibility blocks: packet no-break-space-between-ignored-semicolon-and-directive-converted",
     input:
       'packet-beta\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\n0-7: "a"\n',
-    output:
-      'packet-beta\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n  0-7: "a"\n',
+    output: 'packet-beta\n  accDescr: a b style:#x; %%{x}%%\n  0-7: "a"\n',
   },
   {
-    name: "accessibility blocks: radar no-break-space-between-ignored-semicolon-and-directive-kept",
+    name: "accessibility blocks: radar no-break-space-between-ignored-semicolon-and-directive-converted",
     input:
       "radar-beta\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\naxis a\ncurve c{1}\n",
     output:
-      "radar-beta\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n  axis a\n  curve c {1}\n",
+      "radar-beta\n  accDescr: a b style:#x; %%{x}%%\n  axis a\n  curve c {1}\n",
   },
   {
-    name: "accessibility blocks: treemap no-break-space-between-ignored-semicolon-and-directive-kept",
+    name: "accessibility blocks: treemap no-break-space-between-ignored-semicolon-and-directive-converted",
     input:
       'treemap-beta\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\n"A": 1\n',
-    output: 'treemap\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\n  "A": 1\n',
+    output: 'treemap\naccDescr: a b style:#x; %%{x}%%\n  "A": 1\n',
   },
   {
-    name: "accessibility blocks: treeview no-break-space-between-ignored-semicolon-and-directive-kept",
+    name: "accessibility blocks: treeview no-break-space-between-ignored-semicolon-and-directive-converted",
     input: 'treeView-beta\naccDescr { a   b style:#x  ;\u00a0%%{x}%% }\n"a"\n',
-    output:
-      'treeView-beta\n  accDescr { a   b style:#x  ;\u00a0%%{x}%% }\n  "a"\n',
+    output: 'treeView-beta\n  accDescr: a b style:#x; %%{x}%%\n  "a"\n',
   },
   {
     name: "pie one-line block padded at once after a U+2028",
@@ -1709,7 +1709,7 @@ const cases = [
   {
     name: "accessibility blocks: class ignored-semicolon-after-another-with-the-brace-on-its-own-line",
     input: "classDiagram\naccDescr\n{a style:#x  ;  ;\n}\n",
-    output: "classDiagram\n  accDescr\n    {a style:#x ; ;\n    }\n",
+    output: "classDiagram\n  accDescr: a style:#x ;;\n",
   },
   {
     name: "accessibility blocks: treeview ignored-semicolon-on-the-brace-line-then-U+2028-kept",
@@ -1724,7 +1724,7 @@ const cases = [
   {
     name: "accessibility blocks: treeview ignored-semicolon-after-another-with-the-brace-on-its-own-line",
     input: "treeView-beta\naccDescr\n{a style:#x  ;  ;\n}\n",
-    output: "treeView-beta\n  accDescr {a style:#x  ;  ;\n  }\n",
+    output: "treeView-beta\n  accDescr: a style:#x ;;\n",
   },
   {
     name: "accessibility blocks: usecase ignored-semicolon-on-the-brace-line-then-U+2028-kept",
@@ -1737,14 +1737,14 @@ const cases = [
     output: "classDiagram\n  accDescr {a style:#x  ;  \u2029}\n",
   },
   {
-    name: "accessibility blocks: class directive-after-an-ignored-semicolon-with-no-text-on-the-brace-line-kept",
+    name: "accessibility blocks: class directive-after-an-ignored-semicolon-with-no-text-on-the-brace-line-converted",
     input: "classDiagram\naccDescr {\na style:#x  ; %%{x}%%}\n",
-    output: "classDiagram\n  accDescr {\n    a style:#x  ; %%{x}%%}\n",
+    output: "classDiagram\n  accDescr: a style:#x; %%{x}%%\n",
   },
   {
     name: "accessibility blocks: class directive-after-an-ignored-semicolon-with-text-on-the-brace-line",
     input: "classDiagram\naccDescr {x\na style:#x  ; %%{x}%%}\n",
-    output: "classDiagram\n  accDescr {x\n    a style:#x; %%{x}%%}\n",
+    output: "classDiagram\n  accDescr {\n    x\n    a style:#x; %%{x}%%\n  }\n",
   },
   {
     name: "accessibility blocks: pie U+2029-after-an-ignored-semicolon-before-the-brace-kept",
@@ -1754,32 +1754,32 @@ const cases = [
   {
     name: "accessibility blocks: pie spaces-after-a-U+2028-before-the-brace-kept",
     input: "pie\naccDescr {\nb\nc\u2028  }\n",
-    output: "pie\n  accDescr {\n    b\n    c\u2028  }\n",
+    output: "pie\n  accDescr {\n    b\n    c\n  }\n",
   },
   {
-    name: "accessibility blocks: pie no-break-space-between-an-ignored-semicolon-and-a-directive-kept",
+    name: "accessibility blocks: pie no-break-space-between-an-ignored-semicolon-and-a-directive-converted",
     input: "pie\naccDescr {a style:#x  ;\u00a0%%{x}%%}\n",
-    output: "pie\n  accDescr {a style:#x  ;\u00a0%%{x}%%}\n",
+    output: "pie\n  accDescr: a style:#x; %%{x}%%\n",
   },
   {
-    name: "accessibility blocks: treeview no-break-space-between-an-ignored-semicolon-and-a-directive-kept",
+    name: "accessibility blocks: treeview no-break-space-between-an-ignored-semicolon-and-a-directive-converted",
     input: "treeView-beta\naccDescr {a style:#x  ;\u00a0%%{x}%%}\n",
-    output: "treeView-beta\n  accDescr {a style:#x  ;\u00a0%%{x}%%}\n",
+    output: "treeView-beta\n  accDescr: a style:#x; %%{x}%%\n",
   },
   {
-    name: "accessibility blocks: c4 no-break-space-between-an-ignored-semicolon-and-a-directive-kept",
+    name: "accessibility blocks: c4 no-break-space-between-an-ignored-semicolon-and-a-directive-converted",
     input: "C4Context\naccDescr {a style:#x  ;\u00a0%%{x}%%}\n",
-    output: "C4Context\n  accDescr {a style:#x  ;\u00a0%%{x}%%}\n",
+    output: "C4Context\n  accDescr: a style:#x; %%{x}%%\n",
   },
   {
-    name: "accessibility blocks: usecase no-break-space-between-an-ignored-semicolon-and-a-directive-kept",
+    name: "accessibility blocks: usecase no-break-space-between-an-ignored-semicolon-and-a-directive-converted",
     input: "usecase-beta\naccDescr {a style:#x  ;\u00a0%%{x}%%}\n",
-    output: "usecase-beta\n  accDescr {a style:#x  ;\u00a0%%{x}%%}\n",
+    output: "usecase-beta\n  accDescr: a style:#x; %%{x}%%\n",
   },
   {
-    name: "accessibility blocks: usecase ignored-semicolon-after-another-before-the-brace-on-the-brace-line-kept",
+    name: "accessibility blocks: usecase ignored-semicolon-after-another-before-the-brace-on-the-brace-line-converted",
     input: "usecase-beta\naccDescr {a style:#x  ;  ;  }\n",
-    output: "usecase-beta\n  accDescr {a style:#x  ;  ;  }\n",
+    output: "usecase-beta\n  accDescr: a style:#x ;;\n",
   },
   {
     name: "accessibility blocks: usecase U+2029-after-an-ignored-semicolon-before-the-brace",
@@ -1825,6 +1825,21 @@ describe("accessibility blocks", () => {
   it.each(cases)("$name", async ({ input, output }) => {
     await expectFormatted(input, output)
   })
+
+  // The whitespace after the `{` is part of the opener, so a `%%` after it
+  // starts the text and would start a comment on a line of its own.
+  it.each([
+    { name: "a no-break space", space: "\u00a0" },
+    { name: "an ideographic space", space: "\u3000" },
+  ])(
+    "keeps the braces around a text that starts with %% after $name",
+    async ({ space }) => {
+      await expectFormatted(
+        `flowchart LR\naccDescr {${space}%% c\nx}\nA\n`,
+        "flowchart LR\n  accDescr { %% c\n    x}\n  A\n",
+      )
+    },
+  )
 })
 
 /**
@@ -1940,42 +1955,42 @@ const semicolonBlockCases: readonly {
   {
     name: "accessibility blocks: U+3000 between an ignored semicolon and the closing brace",
     written: "accDescr { a style:#x  ;\u3000}",
-    printed: "accDescr { a style:#x; }",
+    printed: "accDescr: a style:#x;",
   },
   {
     name: "accessibility blocks: U+3000 between the text and an ignored semicolon",
     written: "accDescr { a style:#x \u3000 ;}",
-    printed: "accDescr { a style:#x;}",
+    printed: "accDescr: a style:#x;",
   },
   {
     name: "accessibility blocks: a vertical tab between an ignored semicolon and the closing brace",
     written: "accDescr { a style:#x  ;\u000b}",
-    printed: "accDescr { a style:#x; }",
+    printed: "accDescr: a style:#x;",
   },
   {
     name: "accessibility blocks: a vertical tab between the text and an ignored semicolon",
     written: "accDescr { a style:#x \u000b ;}",
-    printed: "accDescr { a style:#x;}",
+    printed: "accDescr: a style:#x;",
   },
   {
     name: "accessibility blocks: a form feed between an ignored semicolon and the closing brace",
     written: "accDescr { a style:#x  ;\f}",
-    printed: "accDescr { a style:#x; }",
+    printed: "accDescr: a style:#x;",
   },
   {
     name: "accessibility blocks: a form feed between the text and an ignored semicolon",
     written: "accDescr { a style:#x \f ;}",
-    printed: "accDescr { a style:#x;}",
+    printed: "accDescr: a style:#x;",
   },
   {
     name: "accessibility blocks: U+FEFF between an ignored semicolon and the closing brace",
     written: "accDescr { a style:#x  ;\ufeff}",
-    printed: "accDescr { a style:#x; }",
+    printed: "accDescr: a style:#x;",
   },
   {
     name: "accessibility blocks: U+FEFF between the text and an ignored semicolon",
     written: "accDescr { a style:#x \ufeff ;}",
-    printed: "accDescr { a style:#x;}",
+    printed: "accDescr: a style:#x;",
   },
 ]
 
@@ -2050,15 +2065,6 @@ const openingLineSpaceTypes: ReadonlySet<string> = new Set([
   "xychart",
 ])
 
-/**
- * The diagram types that print one space in a run before an ignored `;` that
- * only a directive follows, before a `}` on the next line.
- */
-const runsBeforeDirectiveCollapsedTypes: ReadonlySet<string> = new Set([
-  "agentflow",
-  ...openingLineSpaceTypes,
-])
-
 /** The indentation of a statement of the body: a treemap has none. */
 function statementIndent(diagram: string): string {
   return diagram === "treemap" ? "" : "  "
@@ -2099,9 +2105,12 @@ describe("whitespace at the end of a line and before an ignored semicolon", () =
     async (diagram, header) => {
       const indent = statementIndent(diagram)
       const space = openingLineSpaceTypes.has(diagram) ? "" : "\u00a0"
+      // Only an agentflow diagram reads the comment line as text of the block.
+      const opening =
+        diagram === "agentflow" ? `{\n${indent}  x${space}` : `{x${space}`
       await expectFormatted(
         `${header}\naccDescr {x\u00a0\n%% c\n}\n`,
-        `${header}\n${indent}accDescr {x${space}\n${indent}  %% c\n${indent}}\n`,
+        `${header}\n${indent}accDescr ${opening}\n${indent}  %% c\n${indent}}\n`,
       )
     },
   )
@@ -2149,27 +2158,24 @@ describe("whitespace at the end of a line and before an ignored semicolon", () =
     "accessibility blocks: %s runs before an ignored semicolon in a text of two lines",
     async (diagram, header) => {
       const indent = statementIndent(diagram)
-      // A C4 block that holds a `;` keeps its later lines as written.
-      const second = diagram === "c4" ? "" : `${indent}  `
+      // A C4 block that holds a `;` keeps its later lines and its braces as
+      // written.
+      const printed =
+        diagram === "c4"
+          ? "{a   b style:#x  ; c\nd}"
+          : `{\n${indent}  a   b style:#x  ; c\n${indent}  d\n${indent}}`
       await expectFormatted(
         `${header}\naccDescr {a   b style:#x  ; c\nd}\n`,
-        `${header}\n${indent}accDescr {a   b style:#x  ; c\n${second}d}\n`,
+        `${header}\n${indent}accDescr ${printed}\n`,
       )
     },
   )
   it.each(lineEndTypes)(
     "accessibility blocks: %s runs before an ignored semicolon that only a directive follows",
     async (diagram, header) => {
-      const indent = statementIndent(diagram)
-      const written = "a   b style:#x  ;"
-      const printed = runsBeforeDirectiveCollapsedTypes.has(diagram)
-        ? "a b style:#x ;"
-        : written
-      // A C4 block that holds a `;` keeps its later lines as written.
-      const closing = diagram === "c4" ? "" : indent
       await expectFormatted(
-        `${header}\naccDescr {${written} %%{init: {}}%%\n}\n`,
-        `${header}\n${indent}accDescr {${printed} %%{init: {}}%%\n${closing}}\n`,
+        `${header}\naccDescr {a   b style:#x  ; %%{init: {}}%%\n}\n`,
+        `${header}\n${statementIndent(diagram)}accDescr: a b style:#x; %%{init: {}}%%\n`,
       )
     },
   )

@@ -49,7 +49,8 @@ stateDiagram-v2
 ```mmd
 %% eslint @mmd-toolkit/state-no-unclosed-description-block: error
 stateDiagram-v2
-  accDescr { x
+  accDescr {
+    x
     state B {
     C
   }

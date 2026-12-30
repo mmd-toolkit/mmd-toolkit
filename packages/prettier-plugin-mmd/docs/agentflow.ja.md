@@ -68,24 +68,33 @@ mermaid.js が `TD` を `TB` と同じように扱うようになった版より
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 agentflowが受理する見出しは小文字の`agentflow-beta`だけです。
-方向の省略は書かれたまま印字します。
-記号の方向は書かれたまま、次の行の LR は頂点のままです。
+方向の省略は `TB` を付けて印字します。
+文書の例は `TB` を 10 回書き、省いた例はありません。
+記号の方向は、それが表す語で印字します（`<` は `RL`、`>` は `LR`、`^` は `BT`、
+`v` は `TB`）。
+文書の例は語だけを書くためです。
+次の行の LR は頂点のままです。
 見出しに続くディレクティブの後にある方向も、ほかの方向と同じに印字します。
 `TD` は `TB` になり、
 `agentflow-beta%%{init: {}}%% TD` は `agentflow-beta %%{init: {}}%% TB`
 になります。
 通常の後続文は本文へ移し、ディレクティブの付着はディレクティブの節に従います。
-見出しの末尾に接し、後ろに方向がないディレクティブは、接したまま保ちます。
+見出しの行を終えるディレクティブは、
+前に空白 1 つを置きます（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
 
 [fixture: header/header-column] [fixture: header/header-direction-spelling]
 [fixture: header/header-inline-separated]
 [fixture: header/header-next-line-direction] [fixture: header/header-symbol]
+[fixture: header/header-symbol-v]
 [fixture: header/header-direction-spelling-after-directive]
+[fixture: header/header-directive-touching-absent-direction]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 見出しのキーワードと記号の方向の間の空白とタブを、空白 1 つにします。
 Prettier が `return  x` を `return x;` と印字するためです。
-`agentflow-beta<` は `agentflow-beta <` と印字します。
+`agentflow-beta<` は `agentflow-beta RL` と印字します。
 
 [fixture: header/header-symbol-touching-spaced]
 [test: agentflow: U+2028 between the header keyword and its direction]
@@ -98,7 +107,7 @@ Prettier が `return  x` を `return x;` と印字するためです。
 ([header/header-only-output.mmd](../tests/fixtures/agentflow/header/header-only-output.mmd)):
 
 ```mmd
-agentflow-beta
+agentflow-beta TB
 ```
 
 ### Indentation
@@ -782,9 +791,12 @@ Prettier は、
 ディレクティブを含む名前は、末尾まで書かれたまま残しますが、
 単語の間にディレクティブを持つ名前は、
 末尾のディレクティブの手前まで書かれたまま残します。
-末尾のディレクティブは、単位の後のディレクティブと同じように置きます。
-前に空白が書かれていれば最初のものの前を空白 1 つにし、
-書かれていなければ接したままにします。
+末尾のディレクティブは、
+単位の後のディレクティブと同じように置きます（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
+最初のものの前は空白 1 つにします。
+ただし `connector` の名前の後では、空白が書かれていなければ接したままにします。
 最後のものの後の空白は、落とします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 行末の空白とタブを除くからです。
@@ -2582,7 +2594,7 @@ mermaid.js が名前や click の id の後ろに空白を必要とする所で�
 mermaid.js はそこにコンテナの要素を読まず、ブロックは自分の行に印字するので、
 そこでは `;` が要素になります。
 `flow T["Title"]accDescr {};%%{init: {}}%%` は、`flow T["Title"]` と、
-次の行の `accDescr {}%%{init: {}}%%` に印字します。
+次の行の `accDescr {} %%{init: {}}%%` に印字します。
 行の規則があっても、このような行は保ちません。
 `flow E["style:#x"]accDescr {};accDescr {};end` は 4 行に印字します。
 自分の行にあるブロックの後の `;` や 2 つ目の `;` のように、
@@ -2768,9 +2780,12 @@ agentflow では、行を書かれたまま読んだときか、
 U+2028 と U+2029 をそれぞれ空白 1 つに替えて読んだときに、
 行の規則が `;` を無視する場合も、
 文の中の区切りを残します（[行区切り](./sequence.ja.md#行区切り)を参照）。
+説明ブロックの `{` が行の終わりに来る所では、
+その後ろの区切りの代わりに改行を書きます。
 
 [test: agentflow: keeps U+2028 when the written line has an ignored `;`]
 [test: agentflow: keeps U+2028 when only a space would hide a `;`]
+[test: agentflow: drops U+2028 after the `{` of a block whose first line has an ignored `;`]
 
 [flowchart](./flowchart.ja.md#セミコロン) と同じく、
 行に残る `flow` と `global` の `end` の前には、
@@ -4006,8 +4021,12 @@ Prettier がブロックの中の行をそう印字するためです。
 を参照）。
 2 つの矢印の間に印字するラベルの後のノードには、通常の隙間があります。
 `A -->|x|%%{init: {}}%%B` は `A -- x --> %%{init: {}}%% B` と印字します。
-見出しの区切りの後のディレクティブは、後続文との接触の有無を保ち、
-本文へ移します。
+見出しの区切りの後のディレクティブは、本文へ移します。
+閉じたものは、後続文の前の自分の行に置きます。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
+ほかのものは、後続文との接触の有無を保って、その文と一緒に移します。
 行の保持ですでに保つ行は分けません。
 
 後続の文を自分の行に移すのは、
@@ -4044,7 +4063,8 @@ Prettier がブロックの中の行をそう印字するためです。
 
 ```mmd
 agentflow-beta TB
-  %%{init: {}}%%A
+  %%{init: {}}%%
+  A
 ```
 
 ヘッダーより前の指令の行は、1 列目に置きます。
@@ -4071,6 +4091,14 @@ frontmatterとディレクティブを除き、CRLFを1単位、
 詳しくは [Trailing whitespace](#trailing-whitespace) を参照してください。
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe]
+
+書かれたまま残す文では、綴りも置き換えません。
+長い綴りにすると、文が限度を越えるためです。
+`agentflow-beta<` の記号も、`B -->|yy| C` の `|` もそのままです。
+向きのない見出しは、向きを書くと文が 50000 に届く場合、向きなしで残します。
+
+[fixture: default-size-branches/size-at-limit-header-and-label-kept]
+[fixture: default-size-branches/size-below-planned-header-direction-kept]
 
 未満でも、印字計画の長さが50000未満に収まるときだけ通常配置を適用し、
 それ以外は全文と末尾を保ちます。
@@ -4635,7 +4663,9 @@ U+2028 と U+2029 はテキストの行を終わらせないので、本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。

@@ -55,6 +55,7 @@ import type {
 } from "./layout.ts"
 import {
   collectAtoms,
+  editsBesides,
   expectToken,
   findAccDescrBlockClosing,
   findDescriptionOpening,
@@ -70,11 +71,11 @@ import {
 } from "./statement-rules.ts"
 import {
   collapsedRunsAtom,
-  editsBesides,
   findSemicolonTail,
   findTextEnd,
   semicolonEndedTextEdits,
   semicolonTailEdits,
+  blockSemicolonEndedTextEdits,
 } from "./text-runs.ts"
 import { singleTabTextSlots } from "./text-slots.ts"
 import { gapKeepsLineBreak } from "./kept-lines.ts"
@@ -621,8 +622,8 @@ export function layoutDescriptionBlockEndingInSemicolon(
     textEnd,
   })
   // An atom can already hold the edits of the runs before a directive that
-  // ends a line of the block, and `replaceInAtoms` leaves such an atom as it
-  // is, so they are applied again below, with the edits of the `;`.
+  // ends a line of the block. The edits of the `;` go before them where they
+  // meet, so they are taken out and applied again below, after those.
   const earlier = layout.atoms.flatMap((atom) => atom.edits ?? [])
   const atoms = layout.atoms.map((atom) => {
     if (atom.edits === undefined) return atom
@@ -637,28 +638,15 @@ export function layoutDescriptionBlockEndingInSemicolon(
     findDescriptionOpening(source, keyword, options.opening),
     "the description opener",
   )
-  // Whitespace of any kind between the text and the `;` is left out, as it is
-  // in a line, whose text the tree ends before it.
-  let gapStart = semicolon
-  while (
-    gapStart > value.range[0] &&
-    isInlineWhitespace(source.text[gapStart - 1])
-  )
-    gapStart--
-  const gap: TextEdit[] =
-    gapStart > value.range[0] && gapStart < semicolon
-      ? [{ range: [gapStart, semicolon], replacement: "" }]
-      : []
   // The text starts after the `{`, so that a directive before its first word is
   // among its marks, as it is in a line (docs/compatibility.md, Runs of
   // whitespace in a text that are drawn the same).
-  const edits = [
-    ...gap,
-    ...editsBesides(
-      gap,
-      semicolonEndedTextEdits(source, brace.range[1], textEnd, true),
-    ),
-  ]
+  const edits = blockSemicolonEndedTextEdits(
+    source,
+    value.range[0],
+    brace.range[1],
+    textEnd,
+  )
   replaceInAtoms(source, atoms, [...edits, ...editsBesides(edits, earlier)])
   return { ...layout, atoms }
 }
