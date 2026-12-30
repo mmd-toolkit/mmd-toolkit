@@ -1512,11 +1512,6 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  title T  \u2028\n  A ->> B: x\n",
   ],
   [
-    "U+00A0 as the entire text of a message",
-    "sequenceDiagram\nA->>B:\u00a0\n",
-    "sequenceDiagram\n  A->>B:\u00a0\n",
-  ],
-  [
     "U+00A0 before end after a message to title, a comment and a semicolon",
     "sequenceDiagram\nloop x\nA->>title:\n%% c\n;\n\u00a0end",
     "sequenceDiagram\n  loop x\n    A ->> title:\n    %% c\n\n  end\n",
@@ -1535,11 +1530,6 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 before a comment line after a message to title",
     "sequenceDiagram\nA->>title:\u2028%% c\n# h\nB->>A:y\n",
     "sequenceDiagram\n  A->>title:\u2028%% c\n# h\n  B ->> A: y\n",
-  ],
-  [
-    "U+00A0 after a message to title before a directive",
-    "sequenceDiagram\nA->>title:\u00a0\n%%{y}%%",
-    "sequenceDiagram\n  A->>title:\u00a0\n  %%{y}%%\n",
   ],
   [
     "a task named section, a no-break space, and a directive",
@@ -1577,16 +1567,6 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "gantt\n  a :   %%{x}%%\u2028\n",
   ],
   [
-    "U+3000 as the entire text of a note",
-    "sequenceDiagram\nNote left of A:\u3000\n",
-    "sequenceDiagram\n  Note left of A:\u3000\n",
-  ],
-  [
-    "U+FEFF as the entire text of a `links` statement",
-    "sequenceDiagram\nlinks A:\ufeff\n",
-    "sequenceDiagram\n  links A:\ufeff\n",
-  ],
-  [
     "U+2029 as the entire text of a `link` statement",
     "sequenceDiagram\nlink A:\u2029\n",
     "sequenceDiagram\n  link A:\u2029\n",
@@ -1595,16 +1575,6 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "a space and U+2028 as the entire text of a message",
     "sequenceDiagram\nA->>B: \u2028\n",
     "sequenceDiagram\n  A->>B: \u2028\n",
-  ],
-  [
-    "U+00A0 as the entire text of a message, with a `;` after it",
-    "sequenceDiagram\nA->>B:\u00a0;C->>D:x\n",
-    "sequenceDiagram\n  A->>B:\u00a0;C->>D:x\n",
-  ],
-  [
-    "U+00A0 as the entire text of a message in a block",
-    "sequenceDiagram\nalt a\nA->>B:\u00a0\nend\n",
-    "sequenceDiagram\n  alt a\n    A->>B:\u00a0\n  end\n",
   ],
   [
     "a run of tabs in a wrapped text before a `#` comment after U+2028 or U+2029",
@@ -12460,6 +12430,49 @@ describe("a state diagram with a semicolon that a line keeps", () => {
   )
 })
 
+/**
+ * Whitespace other than a space and a tab that is the whole text after a `:`,
+ * without a U+2028 or a U+2029, is printed as one space, except at the end of
+ * the diagram (docs/sequence.md, Colons).
+ */
+const sequenceBlankTexts: readonly (readonly [string, string, string])[] = [
+  [
+    "U+00A0 as the entire text of a message",
+    "sequenceDiagram\nA->>B:\u00a0\nB->>A: y\n",
+    "sequenceDiagram\n  A ->> B: \n  B ->> A: y\n",
+  ],
+  [
+    "U+00A0 after a message to title before a directive",
+    "sequenceDiagram\nA->>title:\u00a0\n%%{y}%%",
+    "sequenceDiagram\n  A ->> title: \n  %%{y}%%\n",
+  ],
+  [
+    "U+3000 as the entire text of a note",
+    "sequenceDiagram\nNote left of A:\u3000\nB->>A: y\n",
+    "sequenceDiagram\n  Note left of A: \n  B ->> A: y\n",
+  ],
+  [
+    "U+FEFF as the entire text of a `links` statement",
+    "sequenceDiagram\nlinks A:\ufeff\nB->>A: y\n",
+    "sequenceDiagram\n  links A: \n  B ->> A: y\n",
+  ],
+  [
+    "U+00A0 as the entire text of a message, with a `;` after it",
+    "sequenceDiagram\nA->>B:\u00a0;C->>D:x\n",
+    "sequenceDiagram\n  A ->> B: \n  C ->> D: x\n",
+  ],
+  [
+    "U+00A0 as the entire text of a message in a block",
+    "sequenceDiagram\nalt a\nA->>B:\u00a0\nend\n",
+    "sequenceDiagram\n  alt a\n    A ->> B: \n  end\n",
+  ],
+  [
+    "U+00A0 as the entire text of a message that ends the diagram",
+    "sequenceDiagram\nA->>B:\u00a0\nB->>A:\u00a0\n",
+    "sequenceDiagram\n  A ->> B: \n  B->>A:\u00a0\n",
+  ],
+]
+
 describe("a gitGraph header with a directive that is not closed", () => {
   it("a header colon after a directive that is not closed, before a comment with U+2028 in a gitGraph", async () => {
     await expectKept(
@@ -12480,6 +12493,13 @@ describe("a sequence diagram with a line separator", () => {
   it.each(sequenceExamples)("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
   })
+
+  it.each(sequenceBlankTexts)(
+    "prints %s as one space",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
 })
 
 /**
