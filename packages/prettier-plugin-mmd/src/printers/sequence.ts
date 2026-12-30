@@ -293,6 +293,7 @@ function sequenceBlockRules(
   depth: number,
 ): BlockRules<SequenceStatement> {
   return {
+    keepsOpeningDirectiveSpacing: true,
     indentationAfterTitle: indentationOf(options, depth),
     lineEndStatementOf: (statement) => statement,
     kept: findSequenceKeptLines(source),

@@ -164,6 +164,18 @@ statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
 fixture: sequence/tokens-ignored-semicolon-in-message-id] [fixture:
 statements-one-per-line/line-with-ignored-semicolon-kept]
 
+Where such a line is the line of the header, the directives between the header
+and the first statement keep their spacing. Whitespace written after the last
+one stays as one space: `sequenceDiagram %%{wrap}%% A->>B: a  style:#b;;` is
+printed `sequenceDiagram %%{wrap}%% A ->> B: a style:#b;;`, as a directive
+within a printed line is placed (see [Directives](#directives)). Where the last
+one touches the statement, what stands between the header and the statement
+stays as written, as in `sequenceDiagram %%{x}%% %%{y}%%A->>B: a style:#b;;`.
+
+[fixture: directives/header-line-before-a-kept-statement] [fixture:
+directives/header-line-before-a-description-block] [fixture:
+directives/header-line-directive-touching-a-kept-statement]
+
 A line also keeps its statements where a directive parts a `;` of a value from
 the rest of the value and the line rule would ignore that `;` in a printed line
 that held the statement of the value and ended after the `;`:

@@ -164,6 +164,21 @@ flowchart と同じく、その行の文と、`;` を残します。
 [corpus fixture: sequence/tokens-ignored-semicolon-in-message-id]
 [fixture: statements-one-per-line/line-with-ignored-semicolon-kept]
 
+その行がヘッダーの行のときは、
+ヘッダーと最初の文の間のディレクティブの空白の取り方を保ちます。
+最後のディレクティブの後ろに書いた空白は、空白 1 つとして残します。
+`sequenceDiagram %%{wrap}%% A->>B: a  style:#b;;` は
+`sequenceDiagram %%{wrap}%% A ->> B: a style:#b;;` と印字します。
+印字する行の中のディレクティブの置き方と同じです。
+[ディレクティブ](#ディレクティブ)を参照してください。
+最後のディレクティブが文に接しているときは、
+ヘッダーと文の間を書かれたまま残します。
+`sequenceDiagram %%{x}%% %%{y}%%A->>B: a style:#b;;` がそうです。
+
+[fixture: directives/header-line-before-a-kept-statement]
+[fixture: directives/header-line-before-a-description-block]
+[fixture: directives/header-line-directive-touching-a-kept-statement]
+
 値の `;` がディレクティブで残りの値から切り離されていて、その値の文を持ち、
 その `;` で終わる行に印字すると行の規則がその `;` を無視するときも、
 行の文は残します。

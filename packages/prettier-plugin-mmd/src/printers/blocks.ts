@@ -69,6 +69,7 @@ import {
 } from "./lines.ts"
 import type { JoiningRegion, Source } from "./source.ts"
 import {
+  findDirectiveRangesBetween,
   findClosedDirectiveRangeStartingAt,
   findDirectiveRangeStartingAt,
   findCoveringRange,
@@ -313,6 +314,13 @@ export interface BlockRules<Statement extends Positioned> {
    * that ends on the same line can still be formatted.
    */
   readonly keepsOpeningLine?: boolean | "verbatim"
+  /**
+   * Whether directives before a statement that is formatted on the line of the
+   * header keep the spacing around them: whitespace after the last one stays as
+   * one space, and a gap where it touches the statement stays as written
+   * (docs/sequence.md, Statements one per line).
+   */
+  readonly keepsOpeningDirectiveSpacing?: boolean
   /**
    * Whether a kept line whose last statement is `last` ends at a `;` that the
    * line rule ignores, without the whitespace after it, as after an agentflow
@@ -1954,6 +1962,24 @@ export function printBlock<Statement extends Positioned>(
   }
 
   /**
+   * How the last directive stands before `end`, where the gap from `start` holds
+   * directives and whitespace only: after whitespace or touching what follows.
+   */
+  function spacingAfterDirectives(
+    start: number,
+    end: number,
+  ): "spaced" | "touching" | undefined {
+    let position = start
+    for (const [from, to] of findDirectiveRangesBetween(source, start, end)) {
+      if (source.text.slice(position, from).trim() !== "") return undefined
+      position = to
+    }
+    if (position === start || source.text.slice(position, end).trim() !== "")
+      return undefined
+    return position < end ? "spaced" : "touching"
+  }
+
+  /**
    * Prints a stretch: as written, with the spellings that are printed in one
    * form (see `writtenWithRespellings`), when one of its lines is verbatim or
    * it holds a statement that holds statements, and otherwise its statements
@@ -2098,6 +2124,12 @@ export function printBlock<Statement extends Positioned>(
     for (const [index, statement] of isWrittenBeforeBlock
       ? []
       : covered.entries()) {
+      const openingDirectives =
+        rules.keepsOpeningDirectiveSpacing === true &&
+        followsOpening &&
+        position === stretch.start
+          ? spacingAfterDirectives(position, printedStartOf(statement))
+          : undefined
       const textGap =
         rules.textGapBefore?.(statement) === true
           ? printTextGap(source, position, printedStartOf(statement))
@@ -2106,7 +2138,7 @@ export function printBlock<Statement extends Positioned>(
         rules.writtenGapBefore?.(statement) === true
           ? printAsWritten(source, position, printedStartOf(statement))
           : (textGap ??
-              (separated.has(statement)
+              (separated.has(statement) || openingDirectives === "touching"
                 ? printAsWritten(source, position, printedStartOf(statement))
                 : printInlineGap(
                     source,
@@ -2120,7 +2152,9 @@ export function printBlock<Statement extends Positioned>(
                       splitClosings: kept.splitClosings,
                     },
                     keptInlineGapEnd,
-                    rules.inlineGapBefore?.(statement),
+                    openingDirectives === "spaced"
+                      ? "space"
+                      : rules.inlineGapBefore?.(statement),
                     rules.omittedRanges,
                   ))),
         (index === covered.length - 1
