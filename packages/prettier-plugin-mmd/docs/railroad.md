@@ -956,9 +956,10 @@ line makes a line grow with every nested call (the rule `expression` of the IR
 example in the documentation of the pinned mermaid.js is then 126 columns), and
 one argument per line gives each level of the figure one level of indentation,
 as a `subgraph` inside a `subgraph` stands one level deeper. That example writes
-both forms: of its 12 calls of these five constructors that take a call as an
-argument, 5 are written on one line, 5 with one argument per line, and 2 with
-the inner call right after the `(` of the outer one. Add no trailing commas.
+these two forms and a third: of its 12 calls of these five constructors that
+take a call as an argument, 5 are written on one line, 5 with one argument per
+line, and 2 with the inner call right after the `(` of the outer one, where two
+levels of the figure share one level of indentation. Add no trailing commas.
 Every version that counts rejects a comma with no argument after it in an IR
 call (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
