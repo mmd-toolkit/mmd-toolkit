@@ -180,6 +180,11 @@ mermaid.js が拒否します。
 `}` の後の方向の行がその行に残るときも、行を離したままにします。
 向きを決める `%% direction RL` がその例です。
 方向の行は、置かれた行の全体を取るので、つないだ行では実体が消えます。
+閉じていないディレクティブが `}` の後にあると、次の行も閉じる行につながり、
+ディレクティブを書かれたまま残して、ブロックの行はほかと同じようにつながります。
+ただし、つながった行で属性ブロックかサブグラフが始まるときは、
+ブロックは 2 行のまま残ります。
+`{}` にすると、そこで始まる本体は次の整形で初めて整えられるからです。
 `{}` にすると、ブロックより前の属性の `~` の語が伸びる所でも、
 行を離したままにします（[複数行の文](#複数行の文)を参照）。
 行を離したままにするとき、波括弧の間に空白とタブと改行だけがあれば、
@@ -223,6 +228,10 @@ mermaid.js が拒否します。
 [test: an empty ER attribute block in a subgraph whose end line stays as written, after a directive over two lines]
 [test: an empty ER attribute block in a subgraph whose end line stays as written, after a comment line that joins its line to the line before]
 [test: an empty ER attribute block in a subgraph whose end line stays as written, and U+00A0 before the closing brace]
+[fixture: attribute-blocks/written-line-empty-block-before-an-unclosed-directive]
+[fixture: attribute-blocks/written-line-empty-block-before-an-unclosed-directive-in-a-subgraph]
+[fixture: attribute-blocks/written-line-empty-block-kept-before-a-block-on-the-joined-line]
+[fixture: attribute-blocks/written-line-empty-block-kept-before-a-subgraph-on-the-joined-line]
 [fixture: attribute-blocks/written-line-empty-block-ignored-semicolon-both-lines]
 [fixture: attribute-blocks/written-line-empty-block-ignored-semicolon-closing-line-ends]
 [fixture: attribute-blocks/written-line-empty-block-ignored-semicolon-in-subgraph]

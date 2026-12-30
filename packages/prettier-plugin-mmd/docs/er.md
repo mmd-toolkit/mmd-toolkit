@@ -172,16 +172,20 @@ does not, and the lines join: `A["x;~y"] B {`, a line break, and `}` are
 `A["x;~y"] B {}`. The lines stay apart too where a direction line after the `}`
 stays on that line, as `%% direction RL` does where it gives the direction: a
 direction line takes the whole line that it stands on, so the joined line would
-lose the entity. They stay apart too where `{}` would make a `~` word of an
-attribute before the block run on (see
-[Multi-line statements](#multi-line-statements)). Where the lines stay apart and
-only spaces, tabs, and line feeds stand between the braces, the line up to its
-`{` is printed as the opening line of any block is, then one line break and the
-`}` at the indentation of the entity: whitespace after a `{` that ends its line
-and empty lines between the braces draw nothing, and Prettier prints neither
-beside the braces of an empty block that was written over lines (a CSS rule
-written as `a {`, two spaces, two empty lines, and `}` is printed as `a {` and
-`}` on the next line;
+lose the entity. An unclosed directive after the `}` also joins the next line to
+the closing line, and the lines of the block join there as elsewhere, the
+directive staying as written, except where an attribute block or a subgraph
+opens on the joined line: the block then keeps its two lines, since with `{}`
+the body that opens there would be laid out only by the next formatting. They
+stay apart too where `{}` would make a `~` word of an attribute before the block
+run on (see [Multi-line statements](#multi-line-statements)). Where the lines
+stay apart and only spaces, tabs, and line feeds stand between the braces, the
+line up to its `{` is printed as the opening line of any block is, then one line
+break and the `}` at the indentation of the entity: whitespace after a `{` that
+ends its line and empty lines between the braces draw nothing, and Prettier
+prints neither beside the braces of an empty block that was written over lines
+(a CSS rule written as `a {`, two spaces, two empty lines, and `}` is printed as
+`a {` and `}` on the next line;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), and the `}` stands
 at the level of the line that opens the block, as under
 [Indentation](#indentation). Where a whitespace character that is no space or
@@ -219,6 +223,14 @@ stays as written, and U+00A0 before the closing brace] [test: an empty ER
 attribute block in a subgraph whose end line stays as written, after a directive
 over two lines] [test: an empty ER attribute block in a subgraph whose end line
 stays as written, after a comment line that joins its line to the line before]
+[fixture:
+attribute-blocks/written-line-empty-block-before-an-unclosed-directive]
+[fixture:
+attribute-blocks/written-line-empty-block-before-an-unclosed-directive-in-a-subgraph]
+[fixture:
+attribute-blocks/written-line-empty-block-kept-before-a-block-on-the-joined-line]
+[fixture:
+attribute-blocks/written-line-empty-block-kept-before-a-subgraph-on-the-joined-line]
 [fixture:
 attribute-blocks/written-line-empty-block-ignored-semicolon-both-lines]
 [fixture:

@@ -62,6 +62,7 @@ import { narrowPath } from "./paths.ts"
 import type { Source } from "./source.ts"
 import {
   findStructuralTokenEndingBefore,
+  findTokensBetween,
   findTokenStartingAt,
   findTriviaBetween,
   isSpaceOrTab,
@@ -488,12 +489,47 @@ function emptyBlockReplacement(
   indentation: string,
 ): { readonly range: Range; readonly text: string } | null {
   const gap = findEmptyBlockClosingGap(source, statement)
-  return gap === null
-    ? null
-    : {
-        range: gap.range,
-        text: (gap.startsWithLineBreak ? "\n" : "") + indentation,
-      }
+  if (gap === null) return null
+  if (
+    gap.startsWithLineBreak &&
+    joinsBeforeDirectiveJoinedLine(source, statement)
+  )
+    return { range: gap.range, text: "" }
+  return {
+    range: gap.range,
+    text: (gap.startsWithLineBreak ? "\n" : "") + indentation,
+  }
+}
+
+/**
+ * Whether the two lines of an empty block become `{}` in a stretch that is
+ * printed as written because a directive after the `}` takes the line feed of
+ * its line: the joined line is read the same beside the directive, which stays
+ * where it was written (docs/er.md, Attribute blocks).
+ */
+function joinsBeforeDirectiveJoinedLine(
+  source: Source,
+  statement: ErEntityStatement,
+): boolean {
+  if (keepsEmptyBlockLines(source, statement)) return false
+  const { opening, closing } = findAttributeBraces(source, statement)
+  const { verbatim } = findErKeptLines(source)
+  if (
+    verbatim.has(lineStartOf(source, opening.range[0])) ||
+    verbatim.has(lineStartOf(source, closing.range[0]))
+  )
+    return false
+  const end = lineEndOf(source, closing.range[0])
+  // The body of a block that opens on the joined line is laid out once the
+  // line of the `{` is the first of the stretch, so the stretch stays written.
+  const opensBlock = findTokensBetween(source, closing.range[1], end).some(
+    (token) => token.value === "{" || token.value === "subgraph",
+  )
+  if (opensBlock) return false
+  for (let offset = closing.range[1]; offset < end; offset++) {
+    if (source.removedLineFeeds.has(offset)) return true
+  }
+  return false
 }
 
 /**
