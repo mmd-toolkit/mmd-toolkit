@@ -5450,15 +5450,19 @@ as a syntax error and leaves it unchanged.
 
 [corpus fixture: flowchart/html-tag-starts-in-frontmatter]
 
-When a tag starts in the frontmatter and ends after it, the plugin keeps the
-text after the frontmatter as written, because a text printed from the tree can
-change what mermaid.js reads there. The tags are found as the specification
-finds them: a `<` and a word character, then everything up to the first `>`, and
-the search goes on after that `>`. For example, an ER diagram with `title: <a`
-in the frontmatter and the body `"b="c">d"` is accepted by each version that
-counts for ER diagrams, with the one entity `b='c'>d`. The specification reads
-three entities, `"b="`, `c`, and `">d"`, and the text printed from them, one on
-each line, was rejected by each version that counts for ER diagrams (see
+When a tag starts in the frontmatter and ends after it, and a `=` stands
+anywhere from its `<` on, the plugin keeps the text after the frontmatter as
+written, because a text printed from the tree can change what mermaid.js reads
+there. With no `=` there is no `="` for mermaid.js to rewrite, in the written or
+the printed text, since the formatter adds no `=`, and the text is formatted.
+The formatter moves parts of a statement, so a `=` after the tag counts too. The
+tags are found as the specification finds them: a `<` and a word character, then
+everything up to the first `>`, and the search goes on after that `>`. For
+example, an ER diagram with `title: <a` in the frontmatter and the body
+`"b="c">d"` is accepted by each version that counts for ER diagrams, with the
+one entity `b='c'>d`. The specification reads three entities, `"b="`, `c`, and
+`">d"`, and the text printed from them, one on each line, was rejected by each
+version that counts for ER diagrams (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: er/div-html-tag-starts-in-frontmatter-name]
@@ -5473,7 +5477,9 @@ flowchart/frontmatter-yaml/tag-open-ends-in-comment-kept] [fixture:
 flowchart/frontmatter-yaml/tag-open-ends-in-directive-kept] [fixture:
 flowchart/frontmatter-yaml/tag-second-open-kept] [fixture:
 flowchart/frontmatter-yaml/tag-open-no-gt-after-formatted] [fixture:
-flowchart/frontmatter-yaml/tag-closed-by-later-line-formatted]
+flowchart/frontmatter-yaml/tag-closed-by-later-line-formatted] [fixture:
+flowchart/frontmatter-yaml/tag-open-no-equals-formatted] [fixture:
+flowchart/frontmatter-yaml/tag-open-later-equals-kept]
 
 ### `click` only starts a click statement
 

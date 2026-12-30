@@ -8411,12 +8411,14 @@ HTML タグの中の `="..."` を書き換えます。
 [fixture: frontmatter-yaml/compat-tag-start-underscore-kept]
 [fixture: frontmatter-yaml/compat-less-than-without-tag-formatted]
 
-フロントマターの中で始まるタグがその後で終わるとき、
+フロントマターの中で始まるタグがその後で終わり、
+そのタグの `<` 以降のどこかに `=` があるとき、
 フロントマターの後のテキストは書かれたままにします。
-フロントマターに `title: <a` があり、
-本文が `flowchart LR` と次の行の `A-->B` である場合も、
-本文は書かれたまま残します。
-mermaid.js は、そのタグの最初の `>` までの値の引用符を書き換えますが、
+フロントマターに `title: <a b=` があり、
+本文が `flowchart LR` と次の行の `A-->B` である場合は、本文は書かれたまま残り、
+`title: <a` であれば整形します。
+mermaid.js は、
+そのタグの最初の `>` までの `="..."` という値の引用符を書き換えますが、
 その `>` は本文の中にあることがあります。
 仕様は、そのタグがないものとして本文を読みます。
 詳しくは
@@ -8429,6 +8431,8 @@ mermaid.js は、そのタグの最初の `>` までの値の引用符を書き�
 [fixture: frontmatter-yaml/tag-second-open-kept]
 [fixture: frontmatter-yaml/tag-open-no-gt-after-formatted]
 [fixture: frontmatter-yaml/tag-closed-by-later-line-formatted]
+[fixture: frontmatter-yaml/tag-open-no-equals-formatted]
+[fixture: frontmatter-yaml/tag-open-later-equals-kept]
 
 入力
 ([frontmatter-yaml/formatted-input.mmd](../tests/fixtures/flowchart/frontmatter-yaml/formatted-input.mmd)):

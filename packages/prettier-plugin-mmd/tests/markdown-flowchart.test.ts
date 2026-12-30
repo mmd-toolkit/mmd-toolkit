@@ -80,9 +80,9 @@ describe("a flowchart in a Markdown code block", () => {
     // docs/compatibility.md, HTML tags that start in the frontmatter
     expect(
       await formatTwice(
-        "```mermaid\n---\ntitle: <a\n---\nflowchart LR\nA-->B\n```\n",
+        "```mermaid\n---\ntitle: <a b=\n---\nflowchart LR\nA-->B\n```\n",
       ),
-    ).toBe("```mermaid\n---\ntitle: <a\n---\nflowchart LR\nA-->B\n```\n")
+    ).toBe("```mermaid\n---\ntitle: <a b=\n---\nflowchart LR\nA-->B\n```\n")
   })
 
   it("keeps whitespace at the end of a line inside the block", async () => {
