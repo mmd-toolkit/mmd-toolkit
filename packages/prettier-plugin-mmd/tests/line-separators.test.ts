@@ -231,6 +231,31 @@ const examples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  A\n  style A fill: #F00\u00a0ab\n",
   ],
   [
+    "Gantt: a section name that is U+2028 alone before a last comment line",
+    "gantt\nsection \u2028%% c\n",
+    "gantt\n  section \u2028%% c\n",
+  ],
+  [
+    "Gantt: a date format that is U+2028 alone before a last comment line",
+    "gantt\ndateFormat \u2028%% c\n",
+    "gantt\n  dateFormat \u2028%% c\n",
+  ],
+  [
+    "journey: a section name that is U+2028 alone before a last comment line",
+    "journey\nsection \u2028%% c\n",
+    "journey\n  section \u2028%% c\n",
+  ],
+  [
+    "Gantt: a section name that is a directive and U+2028 before a last comment line",
+    "gantt\nsection %%{x}%% \u2028%% c\n",
+    "gantt\n  section %%{x}%% \u2028%% c\n",
+  ],
+  [
+    "Gantt: a directive before the space of a section name that is U+2028 alone",
+    "gantt\nsection%%{init: {}}%% \u2028%% c\n",
+    "gantt\n  section %%{init: {}}%%\u2028%% c\n",
+  ],
+  [
     "state: U+2028 and a line break before a last comment line",
     "stateDiagram-v2\nA\u2028\n%% c\n",
     "stateDiagram-v2\n  A\n  %% c\n",

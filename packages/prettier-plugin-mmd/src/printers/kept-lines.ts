@@ -85,6 +85,7 @@ import {
   layoutStateStatement,
 } from "./state-layout.ts"
 import type { JoiningRegion, Source } from "./source.ts"
+import { isSpaceTabOrSeparator } from "./style-text.ts"
 import {
   findCommentEndingAt,
   findDirectiveEndingAt,
@@ -2461,14 +2462,23 @@ export function findSeparatorBeforeLastComment(
   offset: number,
 ): number | undefined {
   const lineEnd = lineEndOf(source, offset)
-  const region = source.joiningRegions.find(
-    ({ start, hasTextAfter }) =>
-      !hasTextAfter &&
-      offset < start &&
-      start <= lineEnd &&
-      isLineSeparator(source.text[start - 1]),
-  )
-  return region === undefined ? undefined : region.start - 1
+  const regions = source.joiningRegions
+  // The regions are in source order: find the first one after `offset` by
+  // halving, since a chart asks this for every section.
+  let low = 0
+  let high = regions.length
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2)
+    if (regions[middle].start <= offset) low = middle + 1
+    else high = middle
+  }
+  for (let at = low; at < regions.length; at++) {
+    const { start, hasTextAfter } = regions[at]
+    if (start > lineEnd) break
+    if (!hasTextAfter && isLineSeparator(source.text[start - 1]))
+      return start - 1
+  }
+  return undefined
 }
 
 /**
@@ -2494,7 +2504,12 @@ export function findEndBeforeSeparatorOfLastComment(
     return undefined
   let textEnd = separator
   while (textEnd > start && isLineSeparator(source.text[textEnd - 1])) textEnd--
-  return textEnd
+  // Without a text after the keyword, mermaid.js rejects the statement.
+  const read = [...textRead(source, start, textEnd)]
+  const keywordEnd = read.findIndex(isSpaceTabOrSeparator)
+  const holdsText =
+    keywordEnd !== -1 && !read.slice(keywordEnd).every(isSpaceTabOrSeparator)
+  return holdsText ? textEnd : undefined
 }
 
 /**

@@ -13187,6 +13187,7 @@ Venn diagram の `title` について `white-space` を宣言する図では、
 [test: runs after a directive and a tab in the accDescr line of an ishikawa diagram]
 [test: runs after a directive and a no-break space in the accDescr line of an ishikawa diagram]
 [test: runs after a directive and U+2028 in the accDescr line of an ishikawa diagram]
+[test: Gantt: a directive before the space of a section name that is U+2028 alone]
 [test: runs after a directive and nothing in the accDescr line of an ishikawa diagram]
 [test: runs after a directive and a second directive after a space in the accDescr line of an ishikawa diagram]
 [test: runs after a directive and a second directive that touches it in the accDescr line of an ishikawa diagram]
@@ -23999,6 +24000,9 @@ flowchart と swimlane の図では、コメント行のすぐ次の行より後
 コメント行とその後の各行を、普通の行と同じように置きます。
 block 図の終わりの `style a fill:#F00`、U+2028、`%% c` は、
 `style a fill: #f00` と、次の行の `%% c` に印字します。
+区画名や日付書式として、スペース、タブ、U+2028、U+2029、
+ディレクティブしか書かれていないときは、除くと mermaid.js が文を拒否するので、
+その文字を残します。
 エディターは U+2028 や U+2029 を、何も表示しないか改行として表示するので、
 その後のコメントは、文の行の上の、
 読み手がコメントを探さない所に置かれることになります。
@@ -24010,8 +24014,7 @@ Gantt と Venn 図のタイトルの終わり、
 Gantt の `axisFormat` と `todayMarker` の値の終わりの U+2028 と U+2029 は、
 改行か空白に替えると対象にするどの版も描画が変わるため、残します。
 Gantt の `tickInterval` の値の終わりでは、
-mermaid.js がその文字とコメントを値の一部として読み、
-値が目盛りの間隔になりません。
+mermaid.js がその文字を値の一部として読み、値が目盛りの間隔になりません。
 改行に替えると図がその間隔を使い、対象にするどの版も描画が変わるため、残します。
 C4 図の `accDescription` のテキストの終わりでは、改行か空白に替えると、
 対象にするどの版も図のアクセシブルな説明が変わるため、行を書かれたまま残します。
@@ -24150,6 +24153,10 @@ mermaid.js が U+2028 と U+2029 をタイトルの文字として読みます�
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
+[test: Gantt: a section name that is U+2028 alone before a last comment line]
+[test: Gantt: a date format that is U+2028 alone before a last comment line]
+[test: journey: a section name that is U+2028 alone before a last comment line]
+[test: Gantt: a section name that is a directive and U+2028 before a last comment line]
 [test: a Gantt dateFormat that ends with U+2028 before a comment line at the end of the text is left out]
 [test: a Gantt dateFormat that ends with U+2029 before a comment line at the end of the text is left out]
 [test: a Gantt section name that ends with U+2028 before a comment line at the end of the text is left out]
