@@ -3445,6 +3445,7 @@ each run of spaces and tabs beside it is one space:
 [fixture: whitespace-between-tokens/link-style-blank-stroke-value-one-space]
 [fixture:
 whitespace-between-tokens/link-style-blank-stroke-value-with-directive-one-space]
+[fixture: whitespace-between-tokens/link-style-blank-stroke-value-directive]
 [fixture:
 whitespace-between-tokens/link-style-blank-stroke-value-escaped-colon-one-space]
 [fixture:
@@ -3453,13 +3454,6 @@ whitespace-between-tokens/link-style-blank-stroke-value-after-colon-one-space]
 whitespace-between-tokens/swimlane-link-style-blank-stroke-value-escaped-colon-one-space]
 [fixture:
 whitespace-between-tokens/swimlane-link-style-blank-stroke-value-after-colon-one-space]
-
-Where directives alone make the value before a `,`, the whitespace between the
-`:` and them, and between them, stays as written, and spaces and tabs after the
-last one become one space there: `linkStyle 0 stroke:  %%{x}%%  ,stroke:#f00` is
-printed `linkStyle 0 stroke:  %%{x}%% ,stroke: #f00`.
-
-[fixture: whitespace-between-tokens/link-style-blank-stroke-value-directive]
 
 In a string or a comment of a style these spaces and tabs are characters of it
 and stay as written: `linkStyle 0 content:'stroke:   ,x'` is unchanged.

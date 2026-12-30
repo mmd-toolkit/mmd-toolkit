@@ -3456,18 +3456,11 @@ mermaid.js は、
 
 [fixture: whitespace-between-tokens/link-style-blank-stroke-value-one-space]
 [fixture: whitespace-between-tokens/link-style-blank-stroke-value-with-directive-one-space]
+[fixture: whitespace-between-tokens/link-style-blank-stroke-value-directive]
 [fixture: whitespace-between-tokens/link-style-blank-stroke-value-escaped-colon-one-space]
 [fixture: whitespace-between-tokens/link-style-blank-stroke-value-after-colon-one-space]
 [fixture: whitespace-between-tokens/swimlane-link-style-blank-stroke-value-escaped-colon-one-space]
 [fixture: whitespace-between-tokens/swimlane-link-style-blank-stroke-value-after-colon-one-space]
-
-`,` の前の値がディレクティブだけの所では、`:` とディレクティブの間の空白と、
-ディレクティブどうしの間の空白は書かれたまま残し、
-最後のディレクティブの後の空白とタブは空白 1 つにします。
-`linkStyle 0 stroke:  %%{x}%%  ,stroke:#f00` は
-`linkStyle 0 stroke:  %%{x}%% ,stroke: #f00` と印字します。
-
-[fixture: whitespace-between-tokens/link-style-blank-stroke-value-directive]
 
 スタイルの文字列とコメントの中では、この空白とタブはその一部なので、
 書かれたまま残します。
