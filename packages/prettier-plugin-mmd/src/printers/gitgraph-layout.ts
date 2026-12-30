@@ -15,7 +15,11 @@ import {
 } from "./acc-value-join.ts"
 import { layoutCommonDescription, layoutCommonLine } from "./common-layout.ts"
 import { protectHiddenGaps } from "./hidden-forms.ts"
-import { findRespellings } from "./spelling.ts"
+import {
+  holdsIgnoredSemicolon,
+  isInsideStyleRuleStretch,
+} from "./kept-lines.ts"
+import { findRespellings, introducedMessagesOf } from "./spelling.ts"
 import {
   collectAtoms,
   collectValueNodes,
@@ -28,6 +32,8 @@ import {
   findStructuralToken,
   findTokenStartingAt,
   isSpaceOrTab,
+  isWhitespace,
+  textRead,
 } from "./source.ts"
 
 /** Written leaves retain quotes, digits and hidden source (docs/gitgraph.md). */
@@ -171,15 +177,88 @@ export function layoutGitgraphStatement(
         `prettier-plugin-mmd: unknown gitgraph item ${JSON.stringify(statement satisfies never)}`,
       )
   }
-  const printed = protectHiddenGaps(
-    source,
-    {
-      ...layout,
-      atoms: protectSemicolonPrefixes(source, start, end, layout.atoms),
-    },
-    hidden,
+  const afterColons = findHiddenAfterOptionColons(source, layout.atoms, hidden)
+
+  /** The layout of `atoms` with the gaps beside hidden forms as printed. */
+  function withHiddenGaps(atoms: readonly Atom[]): AtomLayout {
+    return spaceBefore(
+      protectHiddenGaps(source, { ...layout, atoms }, hidden),
+      afterColons,
+    )
+  }
+
+  const printed = withHiddenGaps(
+    protectSemicolonPrefixes(
+      source,
+      start,
+      end,
+      layout.atoms,
+      undefined,
+      // The `msg: ` before a message puts a space before it too.
+      new Set([
+        ...introducedMessagesOf(source).keys(),
+        ...findAddedSpaces(source, withHiddenGaps(layout.atoms)),
+      ]),
+    ),
   )
   return isValue ? keepValueLine(source, statement.range, printed) : printed
+}
+
+/**
+ * The starts of the hidden forms after the colon of an option, which take the
+ * one space that a value takes there (docs/gitgraph.md, Option colons).
+ */
+function findHiddenAfterOptionColons(
+  source: Source,
+  atoms: readonly Atom[],
+  hidden: readonly GitgraphIgnoredText[],
+): ReadonlySet<number> {
+  const starts = new Set(hidden.map((item) => item.range[0]))
+  return new Set(
+    atoms
+      .slice(1)
+      .filter(
+        (atom, index) =>
+          starts.has(atom.start) &&
+          findTokenStartingAt(source, atoms[index].start)?.value === ":" &&
+          !holdsIgnoredSemicolon(source, atoms[index].end, atom.start),
+      )
+      .map((atom) => atom.start),
+  )
+}
+
+/**
+ * The starts of the atoms that take a space where mermaid.js reads no whitespace
+ * before them: a directive between two atoms is no whitespace, whatever it
+ * holds. Atoms that touch where the line rule reads stay so (see
+ * `isInsideStyleRuleStretch`).
+ */
+function findAddedSpaces(
+  source: Source,
+  { atoms, rules, writtenGapsBefore }: AtomLayout,
+): number[] {
+  return atoms
+    .slice(1)
+    .filter(
+      (atom, index) =>
+        rules.get(atom.start) === "space" &&
+        writtenGapsBefore?.has(atom.start) !== true &&
+        ![...textRead(source, atoms[index].end, atom.start)].some(
+          isWhitespace,
+        ) &&
+        !isInsideStyleRuleStretch(source, atoms[index].end, atom.start),
+    )
+    .map((atom) => atom.start)
+}
+
+/** Puts one space before each of the atoms that start at `offsets`. */
+function spaceBefore(
+  layout: AtomLayout,
+  offsets: ReadonlySet<number>,
+): AtomLayout {
+  const rules = new Map(layout.rules)
+  for (const offset of offsets) rules.set(offset, "space")
+  return { ...layout, rules }
 }
 
 /**
