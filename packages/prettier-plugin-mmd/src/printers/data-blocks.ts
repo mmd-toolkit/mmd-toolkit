@@ -25,6 +25,7 @@ import {
   findTriviaBetween,
   isSpaceOrTab,
   isWhitespace,
+  textRead,
 } from "./source.ts"
 
 const { conditionalGroup, literalline, literallineWithoutBreakParent } =
@@ -1296,7 +1297,15 @@ function planDataBlockMove(
   while (indents(last[closing])) closing++
   const alone = last.slice(closing) === "}"
   const body = rows.slice(1, alone ? -1 : undefined)
-  const scalars = blockScalarIndicators(body)
+  // mermaid.js removes the directives before it reads the block, so an
+  // indicator can follow one.
+  const scalars = blockScalarIndicators(
+    textRead(
+      source,
+      source.text.indexOf("\n", block.range[0]) + 1,
+      block.range[1],
+    ).split("\n"),
+  )
   const closesAlone =
     alone || !scalars.some((indicator) => indicator.includes("+"))
   const leavesRow = !alone && closesAlone
@@ -1374,9 +1383,10 @@ function planDataBlockMove(
 }
 
 /**
- * The block printed with every line moved by the same number of spaces, so
- * that the shallowest line that holds text stands one level inside the
- * statement, and its closing `}`, where it stands on a line of its own, at
+ * The block printed with every line but the comment lines that stand with a line
+ * of text (see `DataBlockMove.movedComments`) moved by the same number of
+ * spaces, so that the shallowest line that holds text stands one level inside
+ * the statement, and its closing `}`, where it stands on a line of its own, at
  * the column of the statement, in spaces. The lines stay literal lines: a
  * literal block scalar reads their trailing whitespace. `column` is that of the
  * line of the `{`, where the `}` goes; the lines go one level inside it.

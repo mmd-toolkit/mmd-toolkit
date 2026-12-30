@@ -973,7 +973,8 @@ indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
-[fixture: data-blocks/indented-comment-line]
+[fixture: data-blocks/indented-comment-line] [fixture:
+data-blocks/directive-before-a-literal-scalar-mark-spaces-kept]
 
 A diagram comment that is followed by an empty line, by another comment, or by a
 U+2028 or U+2029 that ends it or stands before the last line feed of the gap

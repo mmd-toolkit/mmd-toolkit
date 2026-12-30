@@ -1083,6 +1083,7 @@ Prettier がブロックの中の行をそう印字するためです。
 コメント行を周りの行に揃えるからです。
 
 [fixture: data-blocks/indented-comment-line]
+[fixture: data-blocks/directive-before-a-literal-scalar-mark-spaces-kept]
 
 空行、別のコメント、そのコメントを終える U+2028 か U+2029、
 隙間の最後の改行より前にある U+2028 か U+2029 が続く図のコメントは、

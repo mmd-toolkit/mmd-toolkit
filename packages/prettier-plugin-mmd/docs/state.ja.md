@@ -3109,7 +3109,8 @@ mermaid.js が読み飛ばすからです。
 mermaid.js が改行を文の中の空白として読むために要ることがあるからです。
 `A -->`、空白、コメント行、`B` は、その空白がないと拒否されます。
 
-[fixture: multi-line-statements/space-before-a-line-break-kept]
+[fixture: multi-line-statements/space-before-a-line-break-kept] [fixture:
+multi-line-statements/space-before-a-comment-line-after-an-opening-brace-dropped]
 
 `accTitle:` や `accDescr:` の次行の値は、結合すると方向文になる場合、
 改行と通常の継続行の字下げを保ちます。

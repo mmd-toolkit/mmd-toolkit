@@ -5541,7 +5541,8 @@ literal or folded scalar (`|` or `>`), the spaces and tabs before the `}` stay
 at the end of the line of the text, since they can be a part of the scalar. In a
 block that holds `|+` or `>+`, the `}` stays after the text: these keep every
 line break at the end of the scalar, and a line break before the `}` would be
-one more.
+one more. A `|` or a `>` after a directive counts too, as in `label: %%{x}%%|`,
+since mermaid.js removes the directive before it reads the block.
 
 [fixture: data-blocks/zero-and-shallow] [fixture: data-blocks/deep-nested-yaml]
 [fixture: data-blocks/closing-after-text] [fixture:
@@ -5553,7 +5554,9 @@ data-blocks/closing-after-strip-text] [fixture:
 data-blocks/closing-after-keep-text] [fixture:
 data-blocks/closing-after-tagged-keep-text] [fixture:
 data-blocks/closing-after-keep-indicator-line] [fixture:
-data-blocks/closing-after-blank-line]
+data-blocks/closing-after-blank-line] [fixture:
+data-blocks/directive-before-a-literal-scalar-mark-spaces-kept] [fixture:
+data-blocks/directive-before-a-mark-that-keeps-line-breaks-kept]
 
 Move a block only when all these conditions hold; otherwise keep its columns as
 written:

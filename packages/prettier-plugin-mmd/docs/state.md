@@ -2855,7 +2855,8 @@ directive stay too, but not on the opening line of a composite state: mermaid.js
 can need them to read the break as whitespace inside the statement. `A -->`
 followed by a space, a comment line, and `B` is rejected without that space.
 
-[fixture: multi-line-statements/space-before-a-line-break-kept]
+[fixture: multi-line-statements/space-before-a-line-break-kept] [fixture:
+multi-line-statements/space-before-a-comment-line-after-an-opening-brace-dropped]
 
 A next-line `accTitle:` or `accDescr:` value keeps its line break and the usual
 continuation indentation when joining would make a direction statement:

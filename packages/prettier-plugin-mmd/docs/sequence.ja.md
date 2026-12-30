@@ -3336,6 +3336,7 @@ participant と actor のデータブロックには、
 ブロックのテキストの後の `}` も、
 [データブロック](./flowchart.ja.md#データブロック)のとおり、
 独立した行に印字します。
+ブロックの中のコメント行は、同じ節のとおり、テキストの行に揃えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、ブロックが文の行で開くとき、
 その独立した `}` を開く行と同じ段に置きます。
 Prettier がブロックを閉じる行を、開く行と同じ段に印字する形です。
@@ -3365,6 +3366,7 @@ box やブロックの中の文が `end` の前にある場合が当たります
 [fixture: multi-line-values/data-use-tabs-directive-continuation-moved]
 [fixture: multi-line-values/data-use-tabs-after-end-on-line]
 [fixture: multi-line-values/data-zero-and-shallow]
+[fixture: multi-line-values/data-comment-line-moved]
 [fixture: multi-line-values/data-deep-inline-closer]
 [fixture: multi-line-values/data-block-in-block-indented]
 [fixture: multi-line-values/data-tab-statement-space-body]
