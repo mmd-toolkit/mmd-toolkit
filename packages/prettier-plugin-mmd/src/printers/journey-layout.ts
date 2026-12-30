@@ -232,7 +232,8 @@ export function endsWithNeededWhitespace(statement: JourneyStatement): boolean {
  * - A statement written over several lines stands on one line where the
  *   lexer reads the line break as whitespace, which it does only right after
  *   a keyword (diagrams/journey.md, The statement context). Accessibility
- *   line trivia keeps its breaks with ordinary continuation columns; titles,
+ *   line trivia keeps its breaks with ordinary continuation columns, and so
+ *   does a title after comment lines (see `indentsTitleLines`); other titles,
  *   sections and protected regions keep their original layout
  *   (docs/journey.md, Multi-line statements).
  * - The rules of the gaps are those of docs/journey.md: Task data, Titles and

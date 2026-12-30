@@ -19581,13 +19581,17 @@ It also applies to the title of a user journey, gantt chart, timeline, sequence,
 Venn, or C4 diagram whose text stands on a later line, where only comment lines
 that hold text, and no further `%%`, stand between the keyword and the text:
 `title`, `%% c`, and `T` on three lines are printed with the comment line and
-`T` one level deeper than `title`. A title with anything else between them is
-printed as the title rule of its diagram type says. So is a title where the
-frontmatter or directives of the diagram declare `white-space` for it, which
+`T` one level deeper than `title`, and so are they with empty lines beside the
+comment lines. A title with anything else between them is printed as the title
+rule of its diagram type says. So is a C4 title whose text is a direction (see
+[Title and accDescription](./c4.md#title-and-accdescription)), and a title where
+the frontmatter or directives of the diagram declare `white-space` for it, which
 draws the indentation (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: journey/titles-and-sections/comment-line-inside-indented] [fixture:
+journey/titles-and-sections/title-comment-and-empty-lines-indented] [fixture:
+c4/title-and-accdescription/title-comment-line-before-direction-kept] [fixture:
 gantt/titles-and-sections/comment-line-inside-indented] [fixture:
 timeline/titles-and-sections/comment-line-inside-indented] [fixture:
 sequence/title/comment-line-indented] [fixture:
@@ -23587,9 +23591,9 @@ the start of an event gets after it. See
   a `;` keeps its statements together, except where it is split at a description
   block (see [Lines that hold a `;`](#lines-that-hold-a-)).
 
-  [fixture: timeline/multi-line-statements/comment-line-inside-indented]
-  [fixture: timeline/statements-one-per-line/ignored-semicolon-line-kept]
-  [fixture: timeline/titles-and-sections/directive-between-keyword-and-value]
+[fixture: timeline/multi-line-statements/comment-line-inside-indented] [fixture:
+timeline/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
+timeline/titles-and-sections/directive-between-keyword-and-value]
 
 An `accDescr` block indents later text lines by replacing only spaces and tabs
 immediately after LF. Its text and directive contents remain as written; its

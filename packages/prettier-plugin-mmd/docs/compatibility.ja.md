@@ -19695,13 +19695,18 @@ user journey、gantt、timeline、sequence、Venn、C4 の図の title で、
 そのテキストに `%%` がないものに限ります。
 `title`、`%% c`、`T` の 3 行は、
 コメント行と `T` を `title` より 1 段深く印字します。
+コメント行の前後に空行があっても同じです。
 間にほかのものがある title は、その図種の title の規則のとおりに印字します。
+本文が direction の形である C4 の title も同じです（詳しくは
+[title と accDescription](./c4.ja.md#title-と-accdescription)を参照）。
 図の frontmatter か指令が title に `white-space` を宣言している場合も同じです。
 その宣言があると字下げが描かれます（詳しくは
 [同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
 を参照）。
 
 [fixture: journey/titles-and-sections/comment-line-inside-indented]
+[fixture: journey/titles-and-sections/title-comment-and-empty-lines-indented]
+[fixture: c4/title-and-accdescription/title-comment-line-before-direction-kept]
 [fixture: gantt/titles-and-sections/comment-line-inside-indented]
 [fixture: timeline/titles-and-sections/comment-line-inside-indented]
 [fixture: sequence/title/comment-line-indented]

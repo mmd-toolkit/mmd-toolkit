@@ -695,10 +695,11 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
   ) {
     const keptBreaks = findKeptBreaks(source, start, end)
     // Colon forms trim exterior whitespace; their structural trivia gaps
-    // can align while retained LF still shields direction text. Native
-    // title forms below instead own their additional separator whitespace
-    // (diagrams/c4.md, Title and accessibility contexts; docs/c4.md,
-    // Accessibility lines and Direction rejection).
+    // can align while retained LF still shields direction text. So can those
+    // of a title that `indentsTitleLines` names; the other title forms below
+    // own their additional separator whitespace (diagrams/c4.md, Title and
+    // accessibility contexts; docs/c4.md, Accessibility lines and Direction
+    // rejection).
     if (holdsJoiningRegion(source, start, end)) return keptAsWritten(start, end)
     const atoms = collectAtoms(
       source,
