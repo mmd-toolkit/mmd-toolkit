@@ -1939,10 +1939,14 @@ default-size-branches/size-frontmatter-trivia-not-counted] [fixture:
 default-size-branches/size-directive-not-counted] [fixture:
 default-size-branches/size-utf16-surrogate]
 
-At or above 50000 retain the complete diagram text and its ending.
+At or above 50000 retain the complete diagram text and its ending. No spelling
+is replaced in a text that stays as written, since a longer spelling would take
+it across the limit: `tf 1` keeps its one digit where `tf 01` would carry the
+text to 50000.
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe] [fixture:
-default-size-branches/size-at-limit-indented-comment-looking-line]
+default-size-branches/size-at-limit-indented-comment-looking-line] [fixture:
+default-size-branches/size-below-planned-number-kept]
 
 Below it apply ordinary layout only when the planned printed measurement also
 stays strictly below 50000; otherwise retain the complete diagram and its
@@ -2091,13 +2095,13 @@ A line that holds a `;` outside closed directives that stays is broken between
 its statements, except where
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) keeps them
 together: `tf 01 evt Alpha "style:#x" ;rf 02 cmd Beta` is printed on two lines,
-with the `;` at the end of the first. A statement that is printed over several
-lines is such an exception: `accDescr {x`, a line break, and `y;}` stay with
-`tf 17 evt End` on one line. For a `;` inside a closed directive, see
+with the `;` at the end of the first, and `accDescr {x`, a line break, and
+`y;} tf 17 evt End` are printed with `tf 17 evt End` on a line of its own. For a
+`;` inside a closed directive, see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture:
-eventmodeling/semicolons/description-block-end-line-keeps-next-statement]
+eventmodeling/semicolons/description-block-end-line-splits-next-statement]
 [fixture:
 eventmodeling/semicolons/dropped-ignored-semicolon-after-inline-data-splits-line]
 [fixture: eventmodeling/semicolons/native-gwt-value]

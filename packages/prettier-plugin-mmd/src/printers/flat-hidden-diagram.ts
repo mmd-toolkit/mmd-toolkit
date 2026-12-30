@@ -21,7 +21,7 @@ import {
 import type { DiagramPrinter } from "./index.ts"
 import {
   findLinesWithOwnSemicolons,
-  findSemicolonsIgnoredAfterEdits,
+  findSemicolonsReadOtherwise,
   isAfterUnclosedDirective,
   lineEndOf,
   lineStartOf,
@@ -257,7 +257,7 @@ export function createFlatHiddenDiagramPrinter<
           )
         : findLinesWithOwnSemicolons(source).has(headerLine) &&
           !withHiddenFormLines(source, new Set(), allHidden).has(headerLine)) &&
-      !breaksChangeIgnoredSemicolons(source, headerLine, splitColon?.offset, [
+      keepsIgnoredSemicolons(source, headerLine, splitColon?.offset, [
         headerTextEnd,
         firstItem.range[0],
       ]) &&
@@ -280,7 +280,7 @@ export function createFlatHiddenDiagramPrinter<
         !holdsLaterStart(line, end) ||
         (keepingLines[keeping]?.[0] ?? Infinity) < end ||
         holdsSemicolonAfterComment(source, line, end) ||
-        breaksChangeIgnoredSemicolons(source, line, undefined, lineBreaks)
+        !keepsIgnoredSemicolons(source, line, undefined, lineBreaks)
       )
         semicolonLines.add(line)
       else brokenLines.add(line)
@@ -818,39 +818,6 @@ function holdsSemicolonAfterComment(
 }
 
 /**
- * Whether the line breaks before `lineBreaks` change which `;` the line rule
- * ignores on the line that starts at `line`, from which the `:` at `colon` is
- * left out.
- */
-function breaksChangeIgnoredSemicolons(
-  source: Source,
-  line: number,
-  colon: number | undefined,
-  lineBreaks: readonly number[],
-): boolean {
-  const edits: readonly TextEdit[] =
-    colon === undefined ? [] : [{ range: [colon, colon + 1], replacement: "" }]
-  const unbroken = findSemicolonsIgnoredAfterEdits(
-    source,
-    line,
-    edits,
-    [],
-    true,
-  )
-  const broken = findSemicolonsIgnoredAfterEdits(
-    source,
-    line,
-    edits,
-    lineBreaks,
-    true,
-  )
-  return (
-    broken.length !== unbroken.length ||
-    broken.some((offset, index) => offset !== unbroken[index])
-  )
-}
-
-/**
  * Whether a line that is kept as written starts after `start` and before `end`,
  * where there is an `end`.
  */
@@ -1044,6 +1011,23 @@ function textBesideDirectives(printed: Doc): string {
     rest = rest.slice(0, open) + (close < 0 ? "" : rest.slice(close + 3))
   }
   return rest
+}
+
+/**
+ * Whether the line breaks before `lineBreaks` change no `;` that the line rule
+ * ignores on the line that starts at `line`, from which the `:` at `colon` is
+ * left out.
+ */
+function keepsIgnoredSemicolons(
+  source: Source,
+  line: number,
+  colon: number | undefined,
+  lineBreaks: readonly number[],
+): boolean {
+  const edits: readonly TextEdit[] =
+    colon === undefined ? [] : [{ range: [colon, colon + 1], replacement: "" }]
+  const changed = findSemicolonsReadOtherwise(source, line, edits, lineBreaks)
+  return changed.ignored.length === 0 && changed.read.length === 0
 }
 
 /**
