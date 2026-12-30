@@ -16474,8 +16474,11 @@ Prettier は JavaScript の `if (a) {\n\nx();\n}` を、
 [fixture: gitgraph/header/header-bt]
 
 コロンの後のディレクティブに `---` が続くときは、コロンを残します。
-そのディレクティブが閉じておらず、
-後ろの行に文かコメントかディレクティブがあるときも残します。
+そのディレクティブが閉じておらず、空行と、
+ほかの閉じていないディレクティブを除いて、
+後に最初に来るのが文か閉じたディレクティブであるときも残します。
+後に最初に来るのがコメントであるときと、何もないときは、
+ヘッダーにつながる文がないので、コロンを除きます。
 `---` の前と、
 閉じていないディレクティブの後で最初の空行でない行が文であるときは、
 コロンつきのテキストを読む対象の版のどれもが、
@@ -16484,7 +16487,13 @@ Prettier は JavaScript の `if (a) {\n\nx();\n}` を、
 [fixture: gitgraph/header/colon-directive-before-hidden-yaml-kept] [fixture:
 gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept]
 [fixture: gitgraph/header/header-colon-unclosed-directive-blank-line-kept]
-[fixture: gitgraph/header/header-colon-unclosed-directive-comment-kept]
+[fixture: gitgraph/header/header-colon-unclosed-directive-comment-removed]
+[fixture: gitgraph/header/header-colon-unclosed-directive-blank-and-comment-removed]
+[fixture: gitgraph/header/header-colon-unclosed-directives-and-comment-removed]
+[fixture: gitgraph/header/header-colon-unclosed-directive-end-removed]
+[test: a header colon after a directive that is not closed, before a comment
+with U+2028 in a gitGraph] [test: a header colon after a directive that is not
+closed, before a comment with U+2029 in a gitGraph]
 [fixture: gitgraph/header/header-colon-unclosed-directive-directive-line-kept]
 
 cynefin 図、gitGraph 図、radar 図で、隠れた形がヘッダーの行に残す最初の文は、
