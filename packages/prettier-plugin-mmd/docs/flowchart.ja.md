@@ -3427,9 +3427,13 @@ agentflow 図をそう読む、対象にする版はないので、
 [fixture: whitespace-between-tokens/style-backslash-space-kept]
 
 `linkStyle` のスタイルのうち、`stroke:` と、空白かタブ 1 つ以上で終わるものは、
-書かれたまま残します。
-mermaid.js はそれから矢印の頭に色を付けず、後の `stroke:` も試さないからです。
-`linkStyle 0 stroke: ,   stroke:#f00` は、
+そこに空白を 1 つ残します。
+名前と値の間のコロンの後ろに、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が置く空白です。
+mermaid.js は、空白だけの値からは長さにかかわらず矢印の頭に色を付けず、
+後の `stroke:` も試しません。
+空白がなければ、後に続くものを値として読みます。
+そのため `linkStyle 0 stroke: ,   stroke:#f00` は、
 `linkStyle 0 stroke: , stroke: #f00` と印字します。
 `stroke:` の前に何があるかは関係ありません。
 mermaid.js は、
@@ -3439,11 +3443,19 @@ mermaid.js は、
 `linkStyle 0 x: stroke: ,   stroke:#f00` は
 `linkStyle 0 x: stroke: , stroke: #f00` と印字します。
 
-[fixture: whitespace-between-tokens/link-style-blank-stroke-value-kept]
-[fixture: whitespace-between-tokens/link-style-blank-stroke-value-escaped-colon-kept]
-[fixture: whitespace-between-tokens/link-style-blank-stroke-value-after-colon-kept]
-[fixture: whitespace-between-tokens/swimlane-link-style-blank-stroke-value-escaped-colon-kept]
-[fixture: whitespace-between-tokens/swimlane-link-style-blank-stroke-value-after-colon-kept]
+[fixture: whitespace-between-tokens/link-style-blank-stroke-value-one-space]
+[fixture: whitespace-between-tokens/link-style-blank-stroke-value-escaped-colon-one-space]
+[fixture: whitespace-between-tokens/link-style-blank-stroke-value-after-colon-one-space]
+[fixture: whitespace-between-tokens/swimlane-link-style-blank-stroke-value-escaped-colon-one-space]
+[fixture: whitespace-between-tokens/swimlane-link-style-blank-stroke-value-after-colon-one-space]
+
+スタイルの文字列とコメントの中では、この空白とタブはその一部なので、
+書かれたまま残します。
+`linkStyle 0 content:'stroke:   ,x'` は変えません。
+
+[fixture: whitespace-between-tokens/link-style-blank-stroke-value-in-string-kept]
+[fixture: whitespace-between-tokens/link-style-blank-stroke-value-in-unclosed-string-at-end-kept]
+[fixture: whitespace-between-tokens/link-style-blank-stroke-value-in-unclosed-comment-at-end-kept]
 
 バックスラッシュで終わる `linkStyle` のスタイルは、
 その後に空白があるかないかを保ち、空白の連続は最初の 1 文字にします。
@@ -8324,13 +8336,16 @@ Prettier は CSS の `a { fill: red\u00a0%% c; }`
 
 [test: keeps a no-break space before a comment at the end of a flowchart style]
 
-`linkStyle` の `stroke:` の後の空白も保ちます。
+`linkStyle` の末尾の `stroke:` の後にも、空白を 1 つ残します。
 （[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)）。
-`linkStyle default stroke: ` の後に `linkStyle 0 stroke:#f00` がある場合も、
-その空白を保ちます。
+`linkStyle default stroke: ` の後に `linkStyle 0 stroke:#f00` がある場合は、
+その空白を保ち、そこに空白とタブがいくつも続くときは 1 つにします。
 `linkStyle default x\:stroke: ` と `linkStyle default x: stroke: ` も同じです。
 
 [fixture: style-trailing-whitespace/link-style-blank-stroke-value-at-end-kept]
+[fixture: style-trailing-whitespace/link-style-blank-stroke-value-run-at-end-one-space]
+[fixture: style-trailing-whitespace/link-style-blank-stroke-value-run-before-semicolon-one-space]
+[fixture: style-trailing-whitespace/link-style-blank-stroke-value-run-before-directive-one-space]
 [fixture: style-trailing-whitespace/link-style-blank-stroke-value-escaped-colon-at-end-kept]
 [fixture: style-trailing-whitespace/link-style-blank-stroke-value-after-colon-at-end-kept]
 

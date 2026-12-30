@@ -1826,13 +1826,16 @@ Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ�
 [fixture: single-space-gaps/style-backslash-space-dropped]
 
 [flowchart](./flowchart.ja.md#トークンの間の空白)と同じく、
-`linkStyle` のスタイルのうち、`stroke:` と、空白かタブ 1 つ以上で終わるものは、
+文字列とコメントの外で、`linkStyle` のスタイルのうち、`stroke:` と、
+空白かタブ 1 つ以上で終わるものは、
 スタイルの中で `stroke:` がどこにあっても（`x\:stroke: ` と `x: stroke: ` も）、
-書かれたまま残します。
+そこに空白を 1 つ残します。
 
-[fixture: single-space-gaps/link-style-blank-stroke-value-kept]
-[fixture: single-space-gaps/link-style-blank-stroke-value-escaped-colon-kept]
-[fixture: single-space-gaps/link-style-blank-stroke-value-after-colon-kept]
+[fixture: single-space-gaps/link-style-blank-stroke-value-one-space]
+[fixture: single-space-gaps/link-style-blank-stroke-value-escaped-colon-one-space]
+[fixture: single-space-gaps/link-style-blank-stroke-value-after-colon-one-space]
+[fixture: single-space-gaps/link-style-blank-stroke-value-run-at-end-one-space]
+[fixture: single-space-gaps/link-style-blank-stroke-value-in-string-kept]
 
 [flowchart](./flowchart.ja.md#トークンの間の空白)と同じく、
 バックスラッシュで終わる `linkStyle` のスタイルは、

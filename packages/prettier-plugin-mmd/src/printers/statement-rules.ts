@@ -23,6 +23,7 @@ import {
   holdsSeparatorsBesideColonOnly,
   isSpaceTabOrSeparator,
   isHexDigit,
+  isInStyleRegion,
   readStyles,
   trimStyle,
   paddingBeforeParenthesisEdit,
@@ -609,9 +610,9 @@ export function readStyleList(
  *   of a link and the characters after it up to a `;`, and draws no colour
  *   where they are whitespace only: the next `stroke:` is not tried. So a
  *   style with a name that ends with `stroke` and a value of spaces and tabs
- *   only stays as written (see `hasBlankStrokeValue`), with the whitespace of
- *   its value, which reaches up to the `,` after it. The gap after that `,`
- *   follows the rules above.
+ *   only keeps that value, as one space (see `hasBlankStrokeValue` and
+ *   `blankValueEdit`), and the value reaches up to the `,` after it. The gap
+ *   after that `,` follows the rules above.
  *
  * `fillOfLabel` is set for a `linkStyle` of a flowchart. Some versions that
  * count make the style of the label of a link from the styles of the link and
@@ -799,7 +800,9 @@ export function styleListEdits(
     ) {
       core = [core[0], core[1] + 1]
     }
-    if (!keepsValue) {
+    if (keepsValue) {
+      appendItems(edits, blankValueEdits(source, from, comma))
+    } else {
       const read = readings[index]
       // A style that goes on with a string, a comment, or `url(` of the style
       // before it is read once, from where that string, comment, or `url(`
@@ -881,7 +884,33 @@ export function styleListEdits(
     hasFillColonBefore ||= source.text.slice(start, comma).includes("fill:")
     start = comma + 1
   }
+  // The blank value that ends a `linkStyle` has its whitespace after the range
+  // of the statement (see `findStyleStatementEnd`).
+  if (isLinkStyle) {
+    const end = skipBlanks(source, to, source.text.length)
+    if (hasBlankStrokeValue(textRead(source, last.range[0], end))) {
+      appendItems(edits, blankValueEdits(source, from, end))
+    }
+  }
   return edits
+}
+
+/**
+ * The edit that prints the spaces and tabs of a blank value that ends at `end`
+ * as one space (rule 1): mermaid.js reads the value as blank with one space as
+ * with more. In a string or a comment of the styles, which start at `from`,
+ * they are characters of it and stay.
+ */
+function blankValueEdits(
+  source: Source,
+  from: number,
+  end: number,
+): readonly TextEdit[] {
+  let start = end
+  while (isSpaceOrTab(source.text[start - 1])) start--
+  return isInStyleRegion(source, from, start, end)
+    ? []
+    : [{ range: [start, end], replacement: " " }]
 }
 
 /**

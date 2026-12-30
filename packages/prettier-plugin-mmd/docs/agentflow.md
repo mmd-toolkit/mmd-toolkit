@@ -1711,14 +1711,16 @@ tabs before a comma (Prettier prints `f(a,b)` as `f(a, b);`).
 
 [fixture: single-space-gaps/style-backslash-space-dropped]
 
-A style of a `linkStyle` that ends with `stroke:` and at least one space or tab
-stays as written, wherever the `stroke:` stands in the style (`x\:stroke: ` and
-`x: stroke: ` hold one), as in
+Outside a string and a comment, a style of a `linkStyle` that ends with
+`stroke:` and at least one space or tab keeps one space there, wherever the
+`stroke:` stands in the style (`x\:stroke: ` and `x: stroke: ` hold one), as in
 [flowchart](./flowchart.md#whitespace-between-tokens).
 
-[fixture: single-space-gaps/link-style-blank-stroke-value-kept] [fixture:
-single-space-gaps/link-style-blank-stroke-value-escaped-colon-kept] [fixture:
-single-space-gaps/link-style-blank-stroke-value-after-colon-kept]
+[fixture: single-space-gaps/link-style-blank-stroke-value-one-space] [fixture:
+single-space-gaps/link-style-blank-stroke-value-escaped-colon-one-space]
+[fixture: single-space-gaps/link-style-blank-stroke-value-after-colon-one-space]
+[fixture: single-space-gaps/link-style-blank-stroke-value-run-at-end-one-space]
+[fixture: single-space-gaps/link-style-blank-stroke-value-in-string-kept]
 
 A style of a `linkStyle` that ends with a backslash keeps whether whitespace
 stands after it, a run of whitespace becoming its first character, as in
