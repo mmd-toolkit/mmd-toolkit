@@ -3507,7 +3507,9 @@ whitespace-between-tokens/style-comma-beside-directive-kept] [fixture:
 whitespace-between-tokens/style-comma-with-kept-semicolon-kept] [fixture:
 whitespace-between-tokens/string-comma-directive-kept] [fixture:
 whitespace-between-tokens/swimlane-string-comma-directive-kept] [fixture:
-whitespace-between-tokens/style-directive-before-the-styles]
+whitespace-between-tokens/style-directive-before-the-styles] [fixture:
+whitespace-between-tokens/link-style-directive-before-the-styles] [fixture:
+whitespace-between-tokens/swimlane-link-style-directive-before-the-styles-kept]
 
 The first whitespace after the digits of a hexadecimal escape before the `:`
 stays as well, and the whitespace after it goes, as before any `:`:
@@ -3540,7 +3542,15 @@ directive before the first style has a space on each side, as in any gap of one
 space (see [Directives](#directives)): `style A %%{init: {}}%%fill:red` is
 printed `style A %%{init: {}}%% fill:red`, and
 `classDef c %%{init: {}}%%fill:red` is printed
-`classDef c %%{init: {}}%% fill:red`. The first style follows one space in
+`classDef c %%{init: {}}%% fill:red`. A `linkStyle` with link numbers whose
+first style starts with `fill` gets no second space where mermaid.js reads one
+whitespace character in the gap, on either side of the directive: the space
+stands before the directive and the style touches it, since a space on each side
+would be read before the style, and some of the versions that count then add
+`fill:none` to the link (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+`linkStyle 0%%{init: {}}%% fill:red` is printed
+`linkStyle 0 %%{init: {}}%%fill:red`. The first style follows one space in
 [ER](./er.md#styles-and-classes) and
 [requirement](./requirement.md#styles-and-classes) diagrams, and
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives

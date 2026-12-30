@@ -3521,6 +3521,9 @@ flowchart と swimlane では、U+2028 と U+2029 より前にある、
 [fixture: whitespace-between-tokens/string-comma-directive-kept]
 [fixture: whitespace-between-tokens/swimlane-string-comma-directive-kept]
 [fixture: whitespace-between-tokens/style-directive-before-the-styles]
+[fixture: whitespace-between-tokens/link-style-directive-before-the-styles]
+[fixture:
+whitespace-between-tokens/swimlane-link-style-directive-before-the-styles-kept]
 
 同じく、16 進のエスケープの数字の後ろで `:` の前にある最初の空白も残し、
 その後ろの空白は、ほかの `:` の前と同じく除きます。
@@ -3560,6 +3563,16 @@ mermaid.js の文の規則が読むものなので、空白 1 つにします。
 `style A %%{init: {}}%% fill:red` と印字し、
 `classDef c %%{init: {}}%%fill:red` は、
 `classDef c %%{init: {}}%% fill:red` と印字します。
+リンク番号のある `linkStyle` で最初のスタイルが `fill` で始まる場合に、
+隙間で mermaid.js が読む空白が 1 文字なら、2 つ目の空白は足しません。
+ディレクティブのどちらの側にあっても同じで、空白はディレクティブの前に置き、
+スタイルはディレクティブに接します。
+両側に空白を置くとスタイルの前の空白として読まれ、
+数えるバージョンの一部がリンクに `fill:none` を足すからです。
+どの版かは、次の表にあります。
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)。
+`linkStyle 0%%{init: {}}%% fill:red` は、
+`linkStyle 0 %%{init: {}}%%fill:red` と印字します。
 最初のスタイルの前は、
 [ER](./er.ja.md#スタイルとクラス) と
 [requirement](./requirement.ja.md#スタイルとクラス) の図でも空白 1 つです。
