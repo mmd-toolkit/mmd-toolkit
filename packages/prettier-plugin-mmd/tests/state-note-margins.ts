@@ -262,20 +262,11 @@ function hasPlainEdges(
   const headerEnd = source.indexOf("\n", note.range[0])
   const closeStart = source.lastIndexOf("\n", closing.end.range[0] - 1) + 1
   const closerGap = source.slice(closing.end.range[1], closing.note.range[0])
-  let headerText = source.slice(note.state.range[1], headerEnd)
-  for (const directive of root.directives.toReversed()) {
-    const [start, end] = directive.range
-    if (start >= note.state.range[1] && end <= headerEnd)
-      headerText =
-        headerText.slice(0, start - note.state.range[1]) +
-        headerText.slice(end - note.state.range[1])
-  }
   return (
     note.state.range[1] <= headerEnd &&
-    // The text starts after the header line, so a `;` that follows the id on
-    // that line is no part of it.
+    // Where the text starts after the header line, only whitespace, a `;`,
+    // directives, and comments follow the id on that line.
     (note.text === null || note.text.range[0] > headerEnd) &&
-    headerText.split(";").join("").trim() === "" &&
     source.slice(closeStart, closing.end.range[0]).trim() === "" &&
     !closerGap.includes("\n") &&
     closerGap.trim() === "" &&

@@ -1852,6 +1852,7 @@ it where [A line of `%%` alone](./compatibility.md#a-line-of--alone) keeps them.
 notes/over-lines-directive-on-header-line] [fixture:
 notes/header-directive-before-id-spaces-dropped] [fixture:
 notes/header-directive-before-id-comment-body-spaces-dropped] [fixture:
+notes/header-comment-line-before-id-spaces-dropped] [fixture:
 notes/over-lines-end-note-indentation-set] [fixture:
 notes/over-lines-in-composite] [fixture: notes/over-lines-empty-lines-kept]
 
