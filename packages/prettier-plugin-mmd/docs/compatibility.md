@@ -10166,17 +10166,18 @@ defined below), the labels, technologies, types, and descriptions among the
 arguments of a C4 diagram, the items and the labels of the transitions of a
 Cynefin diagram, the tags of a gitGraph, the names of the tasks of a user
 journey, the periods and events of a timeline, the literals of an ishikawa
-diagram, the labels of the fields of a packet diagram, whether written with a
-single position, a range, or a count, the labels of the `set`, `union`, and
-`text` statements of a Venn diagram, the links of a Wardley map and the names of
-its accelerators, deaccelerators, and evolution stages (between quotes also the
-spaces and tabs at the ends; see
-[Names and quotes](./wardley.md#names-and-quotes)), the names of a treemap, the
-values of the links of a sankey diagram, and the strings and special sequences
-of a railroad diagram, and the `accTitle` of an architecture, C4, cynefin, info,
-packet, radar, railroad, timeline, treemap, treeView, and Wardley diagram (see
-the item on the `accTitle` below). A string of spaces and tabs only is printed
-as one space: `["   "]` is printed `[" "]`.
+diagram, the annotations after the `:` of a class name that mermaid.js reads as
+HTML tags (see [Member lines](./class.md#member-lines)), the labels of the
+fields of a packet diagram, whether written with a single position, a range, or
+a count, the labels of the `set`, `union`, and `text` statements of a Venn
+diagram, the links of a Wardley map and the names of its accelerators,
+deaccelerators, and evolution stages (between quotes also the spaces and tabs at
+the ends; see [Names and quotes](./wardley.md#names-and-quotes)), the names of a
+treemap, the values of the links of a sankey diagram, and the strings and
+special sequences of a railroad diagram, and the `accTitle` of an architecture,
+C4, cynefin, info, packet, radar, railroad, timeline, treemap, treeView, and
+Wardley diagram (see the item on the `accTitle` below). A string of spaces and
+tabs only is printed as one space: `["   "]` is printed `[" "]`.
 
 mermaid.js draws no key of a named attribute of a C4 diagram: it holds each
 value under the name of its key, a key that names a field holds no whitespace,
@@ -10237,21 +10238,19 @@ ishikawa/node-text/values-spacing-unsafe] [fixture:
 venn/labels/set-label-runs-collapsed] [fixture:
 venn/labels/text-bracket-label-runs-collapsed] [fixture:
 wardley/flows/flow-ports-and-label] [fixture: sankey/values/runs-collapsed]
+[fixture: class/member-lines/colon-annotation-runs-collapsed] [fixture:
+class/member-lines/colon-annotation-tabs-collapsed]
 
 These stay as written:
 
 - The labels of the arrows of an architecture diagram, the ids in quotes of the
-  `text` statements of a Venn diagram, and the annotation lines after the `:` of
-  a class name that mermaid.js draws without their text (`A : <<inter   face>>`
-  is drawn as `<>`).
+  `text` statements of a Venn diagram.
 
   [fixture: architecture/arrow-labels/edge-label-runs-kept] [fixture:
   architecture/arrow-labels/edge-label-tabs-kept] [fixture:
   venn/labels/text-label-runs-kept] [fixture: venn/labels/text-label-tabs-kept]
   [fixture: venn/labels/implicit-text-label-runs-kept] [fixture:
-  venn/labels/implicit-text-label-tabs-kept] [fixture:
-  class/member-lines/colon-annotation-runs-kept] [fixture:
-  class/member-lines/colon-annotation-tabs-kept]
+  venn/labels/implicit-text-label-tabs-kept]
 
 - A run of tabs alone, or a tab between two spaces, in the title of a group or a
   service of an architecture diagram, which mermaid.js splits at single spaces

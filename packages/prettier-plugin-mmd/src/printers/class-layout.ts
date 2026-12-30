@@ -7,6 +7,7 @@ import type {
   ClassName,
   ClassNamespaceStatement,
   ClassRelationStatement,
+  ClassMemberStatement,
   ClassStatement,
   Node,
   StringLiteral,
@@ -43,7 +44,9 @@ import {
   walk,
 } from "./layout.ts"
 import type { Source } from "./source.ts"
-import { appendItems } from "./collections.ts"
+import { appendItems, findNodes } from "./collections.ts"
+import type { Respelling } from "./spelling.ts"
+import { isAsciiLetter } from "./text-runs.ts"
 import {
   addCssClassRules,
   endOfJoinedStyle,
@@ -1162,4 +1165,57 @@ function addLabelRules(
   const semicolonLines = findClassSemicolonLines(source)
   if (semicolonLines.has(lineStartOf(source, colon.range[0]))) return
   rules.set(text.range[0], "space")
+}
+
+/**
+ * Prints each run of spaces and tabs in an annotation after a `:` that
+ * mermaid.js reads as an HTML tag, `<<x   y>>`, as one space (docs/class.md,
+ * Member lines).
+ */
+export function findClassTagAnnotationRespellings(
+  source: Source,
+  map: Map<number, Respelling>,
+): void {
+  for (const node of findNodes(source.root, isMemberStatement)) {
+    const { member } = node
+    if (member?.type !== "ClassAnnotation" || member.name === null) continue
+    const [start, end] = member.name.range
+    const name = source.text.slice(start, end)
+    if (start !== member.range[0] + 2 || !isTagLike(name)) continue
+    let from = start
+    while (from < end) {
+      let to = from
+      while (to < end && isSpaceOrTab(source.text[to])) to++
+      const run = source.text.slice(from, to)
+      if (run !== "" && run !== " ") map.set(from, { end: to, text: " " })
+      from = Math.max(to, from + 1)
+    }
+  }
+}
+
+/** Whether the node is a statement of a member after a class name. */
+function isMemberStatement(node: Node): node is ClassMemberStatement {
+  return node.type === "ClassMemberStatement"
+}
+
+/**
+ * Whether the text starts with an ASCII letter and holds only ASCII letters,
+ * digits, `-`, spaces, and tabs: the name and the attributes of a tag.
+ */
+function isTagLike(text: string): boolean {
+  return (
+    isLetterOfEitherCase(text.charAt(0)) &&
+    [...text].every(
+      (character) =>
+        isLetterOfEitherCase(character) ||
+        (character >= "0" && character <= "9") ||
+        character === "-" ||
+        isSpaceOrTab(character),
+    )
+  )
+}
+
+/** Whether the character is an ASCII letter, in lower or upper case. */
+function isLetterOfEitherCase(character: string): boolean {
+  return isAsciiLetter(character) || (character >= "A" && character <= "Z")
 }

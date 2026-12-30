@@ -921,7 +921,7 @@ function holdsStyleAttribute(lower: string): boolean {
 }
 
 /** Whether `character` is an ASCII letter in lower case. */
-function isAsciiLetter(character: string): boolean {
+export function isAsciiLetter(character: string): boolean {
   return character >= "a" && character <= "z"
 }
 

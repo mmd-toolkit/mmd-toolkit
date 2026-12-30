@@ -10291,6 +10291,8 @@ ER 図の属性の型、sequence 図のテキスト（メッセージ、ノー�
 下で定めるとおり書かれたまま残します）、C4 図の引数のうち label、technology、
 type、description、Cynefin 図の項目と遷移のラベル、gitGraph の tag、
 ユーザージャーニーのタスク名、timeline の区切りと event、ishikawa 図のリテラル、
+クラス名の `:` の後の注釈のうち mermaid.js が HTML
+のタグとして読むもの（[メンバーの行](./class.ja.md#メンバーの行)を参照）、
 packet 図のフィールドのラベル（位置 1 つ、範囲、長さのどの書き方でも）、
 Venn 図の `set`、`union`、`text` のラベル、Wardley マップのリンクと、
 accelerator、deaccelerator、
@@ -10364,13 +10366,12 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 [fixture: venn/labels/text-bracket-label-runs-collapsed]
 [fixture: wardley/flows/flow-ports-and-label]
 [fixture: sankey/values/runs-collapsed]
+[fixture: class/member-lines/colon-annotation-runs-collapsed]
+[fixture: class/member-lines/colon-annotation-tabs-collapsed]
 
 次のものは、書かれたまま残します。
 
-- architecture 図の矢印のラベル、Venn 図の `text` 文の引用符つきの id、
-  クラス名の `:` の後の注釈の行のうち、
-  mermaid.js がテキストを描かないもの（`A : <<inter   face>>` は `<>`
-  と描きます）。
+- architecture 図の矢印のラベルと、Venn 図の `text` 文の引用符つきの id。
 
   [fixture: architecture/arrow-labels/edge-label-runs-kept]
   [fixture: architecture/arrow-labels/edge-label-tabs-kept]
@@ -10378,8 +10379,6 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: venn/labels/text-label-tabs-kept]
   [fixture: venn/labels/implicit-text-label-runs-kept]
   [fixture: venn/labels/implicit-text-label-tabs-kept]
-  [fixture: class/member-lines/colon-annotation-runs-kept]
-  [fixture: class/member-lines/colon-annotation-tabs-kept]
 
 - architecture 図のグループとサービスの題の、タブだけの連続と、
   空白にはさまれたタブ。

@@ -10,6 +10,7 @@ import { visitorKeys } from "@mmd-toolkit/parser"
 import type { Atom } from "./atoms.ts"
 import { findArrowLengthRespellings } from "./arrow-length.ts"
 import { findC4CommaRespellings } from "./c4-commas.ts"
+import { findClassTagAnnotationRespellings } from "./class-layout.ts"
 import { appendItems, findNodes } from "./collections.ts"
 import { findColorRespellings } from "./color-form.ts"
 import {
@@ -845,6 +846,9 @@ export function respellingsOf(source: Source): SourceRespellings {
     }
     if (source.root.diagramType === "packet") {
       findEqualRangeRespellings(source, map)
+    }
+    if (source.root.diagramType === "classDiagram") {
+      findClassTagAnnotationRespellings(source, map)
     }
     findRadarColonRespellings(source, map)
     if (source.root.diagramType === "stateDiagram") {
