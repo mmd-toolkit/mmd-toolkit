@@ -6,6 +6,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import { appendItems } from "./collections.ts"
 import { findAlignedColons } from "./timeline-columns.ts"
+import { findDirectiveSpacesBeforeColon } from "./gap.ts"
 import type { TimelineColon } from "./timeline-columns.ts"
 import { lineStartOf } from "./kept-lines.ts"
 import { toAsciiLowerCase } from "./layout.ts"
@@ -94,6 +95,15 @@ export function readTimelineSpacing(source: Source): TimelineReading {
       if (content === null) continue
       changed.add(node.range[0])
       appendItems(own, textEdits(source, node, content, index === 0, statement))
+    }
+    // The spaces between the directives of a text, which the columns count.
+    if (!isVerbatim) {
+      for (const offset of findDirectiveSpacesBeforeColon(
+        source,
+        ...statement.range,
+      )) {
+        own.push({ range: [offset, offset], replacement: " " })
+      }
     }
     /** The first colon of the period, where later lines stand under it. */
     let anchor: (TimelineColon["anchor"] & { lineStart: number }) | null = null
