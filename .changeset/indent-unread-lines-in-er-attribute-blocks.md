@@ -7,4 +7,4 @@ Indent the lines of a run of empty pairs of backquotes in the block of an
 those lines, and print empty lines that follow one another as one. Earlier
 versions printed such a run as written, since mermaid.js does not read it, which
 left its lines at other columns than the attributes. Now only the blanks inside
-a comment or a directive of the run stay as written.
+a directive of the run and after a bare `%%` stay as written.

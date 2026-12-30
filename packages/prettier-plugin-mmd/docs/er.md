@@ -456,14 +456,15 @@ run of such text with only whitespace between the units is one item. Each line
 of such a run stands at the depth of the block, the spaces and tabs at the end
 of a line are dropped, and empty lines that follow one another are one, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for the lines
-inside a block. The blanks of a line that starts or ends inside a comment or a
-directive are part of that and stay as written: `%%` with a space after it is a
-comment, and `%%` alone is not.
+inside a block. The blanks of a line that starts or ends inside a directive are
+part of that and stay as written, and so do the blanks after a `%%` with nothing
+else: `%%` with a space after it is a comment, and `%%` alone is not.
 
 [fixture: attribute-blocks/ignored-text-own-line] [fixture:
 attribute-blocks/ignored-text-run-kept] [fixture:
 attribute-blocks/ignored-text-run-lines] [fixture:
 attribute-blocks/ignored-text-run-with-comment] [fixture:
+attribute-blocks/ignored-text-run-with-comment-blanks-dropped] [fixture:
 attribute-blocks/ignored-text-run-with-directive] [fixture:
 attribute-blocks/ignored-text-run-blank-lines] [corpus fixture:
 er/gram-empty-backquotes-between-attributes] [corpus fixture:

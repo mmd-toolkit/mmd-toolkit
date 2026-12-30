@@ -46,6 +46,7 @@ import {
   layoutErStatement,
   layoutSubgraphOpening,
 } from "./er-layout.ts"
+import { keepsEndWhitespace } from "./gap.ts"
 import { expectToken, layoutKeywordHeader } from "./layout.ts"
 import {
   holdsJoiningRegion,
@@ -579,8 +580,8 @@ function depthOf(path: AstPath<MermaidAst>): number {
  * An item of an attribute block that mermaid.js does not read, as written, with
  * each of its lines at the depth of the block, `indentation`, and without the
  * spaces and tabs that end it. The blanks of a line that starts or ends inside
- * a comment or a directive are part of that and stay (docs/er.md, Attribute
- * blocks).
+ * a directive are part of that and stay, and so do those that make a `%%` alone
+ * a comment (docs/er.md, Attribute blocks).
  */
 function printIgnoredText(
   source: Source,
@@ -598,7 +599,10 @@ function printIgnoredText(
       ({ range }) => range[0] < from && from < range[1],
     )
     const endsInside = trivia.some(
-      ({ range }) => range[0] < lineEnd && lineEnd <= range[1],
+      (item) =>
+        item.range[0] < lineEnd &&
+        (lineEnd < item.range[1] ||
+          (lineEnd === item.range[1] && keepsEndWhitespace(source, item))),
     )
     let text = startsInside ? line : trimBlanksStart(line)
     if (!endsInside) text = trimBlanksEnd(text)

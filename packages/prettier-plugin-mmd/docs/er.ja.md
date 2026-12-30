@@ -411,14 +411,16 @@ mermaid.js が読まないテキスト、つまり間に何もない 2 つのバ
 続く空行は 1 つにします。
 ブロックの中の行について
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えるとおりです。
-コメントかディレクティブの中で始まる行や、中で終わる行の空白は、
-それの一部なので、書かれたままにします。
+ディレクティブの中で始まる行や、中で終わる行の空白は、それの一部なので、
+書かれたままにします。
+ほかに何もない `%%` の後の空白も、書かれたままにします。
 `%%` の後に空白があるとコメントで、`%%` だけではコメントではありません。
 
 [fixture: attribute-blocks/ignored-text-own-line]
 [fixture: attribute-blocks/ignored-text-run-kept]
 [fixture: attribute-blocks/ignored-text-run-lines]
 [fixture: attribute-blocks/ignored-text-run-with-comment]
+[fixture: attribute-blocks/ignored-text-run-with-comment-blanks-dropped]
 [fixture: attribute-blocks/ignored-text-run-with-directive]
 [fixture: attribute-blocks/ignored-text-run-blank-lines]
 [corpus fixture: er/gram-empty-backquotes-between-attributes]
