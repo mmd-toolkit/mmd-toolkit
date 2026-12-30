@@ -4,6 +4,7 @@ import { findColonSpaces } from "./gantt-alignment.ts"
 import { findGanttKeptLines } from "./gantt-kept-lines.ts"
 import {
   findBlankRemainder,
+  endsWithValueWhitespace,
   findGanttPrintedEnd,
   layoutGanttStatement,
 } from "./gantt-layout.ts"
@@ -42,6 +43,7 @@ const ganttDiagram: SectionedDiagram<GanttStatement> = {
   layoutUnaligned: (source, statement) =>
     layoutGanttStatement(source, statement, statement.range[1], new Map()),
   readsCommentsByWhitespaceBefore: true,
+  endsWithPrintedSpace: endsWithValueWhitespace,
   indentsLikeNext: (source, statement) =>
     (findBlankRemainder(source, statement)?.start ?? 0) > statement.range[1],
 }

@@ -71,11 +71,11 @@ const cases: readonly MarkdownCase[] = [
     input:
       '- item\n\n  ```mermaid\n  railroad-ebnf-beta\n  accDescr {\n   first\n     continuation\n  }\n  r::=( "fenced" );\n  ```\n',
     output:
-      '- item\n\n  ```mermaid\n  railroad-ebnf-beta\n    accDescr {\n      first\n      continuation\n    }\n    r = ("fenced");\n  ```\n',
+      '- item\n\n  ```mermaid\n  railroad-ebnf-beta\n    accDescr {\n      first\n      continuation\n    }\n    r = "fenced";\n  ```\n',
     payloadInput:
       'railroad-ebnf-beta\naccDescr {\n first\n   continuation\n}\nr::=( "fenced" );',
     payloadOutput:
-      'railroad-ebnf-beta\n  accDescr {\n    first\n    continuation\n  }\n  r = ("fenced");\n',
+      'railroad-ebnf-beta\n  accDescr {\n    first\n    continuation\n  }\n  r = "fenced";\n',
     options: {},
   },
   {
@@ -83,17 +83,17 @@ const cases: readonly MarkdownCase[] = [
     input:
       '> ```mmd\n> railroad-abnf-beta\n> r=2*4 ("first\n>    continuation");\n> ```\n',
     output:
-      '> ```mmd\n> railroad-abnf-beta\n>   r = 2*4("first\n>    continuation");\n> ```\n',
+      '> ```mmd\n> railroad-abnf-beta\n>   r = 2*4"first\n>    continuation";\n> ```\n',
     payloadInput: 'railroad-abnf-beta\nr=2*4 ("first\n   continuation");',
-    payloadOutput: 'railroad-abnf-beta\n  r = 2*4("first\n   continuation");\n',
+    payloadOutput: 'railroad-abnf-beta\n  r = 2*4"first\n   continuation";\n',
     options: {},
   },
   {
     name: "railroad Markdown: peg-zero",
     input: '```mermaid\nrailroad-peg-beta\nr<- & ( "fenced" ) +;\n```\n',
-    output: '```mermaid\nrailroad-peg-beta\nr <- &("fenced")+;\n```\n',
+    output: '```mermaid\nrailroad-peg-beta\nr <- &"fenced"+;\n```\n',
     payloadInput: 'railroad-peg-beta\nr<- & ( "fenced" ) +;',
-    payloadOutput: 'railroad-peg-beta\nr <- &("fenced")+;\n',
+    payloadOutput: 'railroad-peg-beta\nr <- &"fenced"+;\n',
     options: { tabWidth: 0 },
   },
   {

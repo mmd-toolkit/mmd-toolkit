@@ -108,8 +108,8 @@ statements-one-per-line/empty-description-block-in-a-title-stays]
 
 A line that holds a `;` outside closed directives that stays and separates no
 statements, such as one in a string, keeps its statements and its `;`, as
-`x-axis "a;"; y-axis b` does (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+`x-axis "a;"; y-axis b` does, except where it is split at a description block
+(see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
 statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
@@ -124,11 +124,13 @@ such a line stay on it, with the whitespace between them formatted as anywhere
 else, except the whitespace between a `:` and a later `#`, which keeps whether
 it is there (see [Semicolons](./flowchart.md#semicolons)), and the `;` stays as
 written (see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
-The gap between `x-axis` and its value is that of a keyword before what it
-takes, for which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives one space for spaces and tabs. When such a line is the line of the header,
-the statements stay on the header's line. A `;` that the rule ignores at the end
-of the line is dropped. [Flowchart](./flowchart.md#semicolons) and
+What follows a description block on such a line is the exception, as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says. The gap
+between `x-axis` and its value is that of a keyword before what it takes, for
+which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+for spaces and tabs. When such a line is the line of the header, the statements
+stay on the header's line. A `;` that the rule ignores at the end of the line is
+dropped. [Flowchart](./flowchart.md#semicolons) and
 [swimlane](./flowchart.md#semicolons) diagrams drop this final ignored `;` too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form. The line that is printed has no `;` for the rule to read, so its
@@ -1325,8 +1327,9 @@ Keep directives in their authored gaps. Within a printed line, a directive is
 placed as under [Directives](./flowchart.md#directives): the gap is printed as
 without the directive, and the directive has a space on each side where the gap
 has a space. A directive on a line of its own stands at the level of the
-statement after it, and a directive between two statements on a line moves with
-the statement after it.
+statement after it. A closed directive between two statements on one line stands
+on a line of its own (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block.
@@ -1344,7 +1347,9 @@ directives/directive-and-comment-on-a-line]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact.
+break its left contact. A closed directive between the header or a statement and
+the next statement on one line stands on a line of its own instead (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
 
 [fixture:
 quadrant/directives/directive-between-two-statements-moves-with-the-next]

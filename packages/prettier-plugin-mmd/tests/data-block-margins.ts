@@ -234,7 +234,8 @@ function isShallowCloser(rows: readonly string[], closing: number): boolean {
 
 /**
  * Whether `after` is the block `before` of one line with the spaces and tabs
- * at the ends of its inside replaced by one space each: `@{ ` and ` }` around
+ * at the ends of its inside replaced by one space each: `@{ ` (see `openerOf`
+ * for the head with directives) and ` }` around
  * the same inside, which holds something other than spaces and tabs, or, for a
  * block of nothing but spaces and tabs, `@{}`, and `@{ }` in a sequence
  * diagram. The formatter leaves a block as written that touches another block,
@@ -242,8 +243,9 @@ function isShallowCloser(rows: readonly string[], closing: number): boolean {
  * type that is not padded.
  */
 function isPaddedOneLine(before: string, after: string): boolean {
-  if (!before.startsWith("@{") || !before.endsWith("}")) return false
-  const inside = before.slice(2, -1)
+  const head = openerOf(before)
+  if (head === undefined || !before.endsWith("}")) return false
+  const inside = before.slice(head.end, -1)
   // Blocks that the formatter leaves as written: with a separator inside, and
   // with a document marker or a directive mark of YAML at the first column of
   // what mermaid.js reads, which a space before it would turn into a string.
@@ -260,8 +262,8 @@ function isPaddedOneLine(before: string, after: string): boolean {
   while (end > start && (inside[end - 1] === " " || inside[end - 1] === "\t"))
     end--
   return start < end
-    ? after === `@{ ${inside.slice(start, end)} }`
-    : after === "@{}" || after === "@{ }"
+    ? after === `${head.opener} ${inside.slice(start, end)} }`
+    : after === `${head.opener}}` || after === "@{ }"
 }
 
 /** The text without the directives, `%%{` to the next `}%%`, that it holds. */
@@ -383,16 +385,30 @@ function endOfSpaced(
 }
 
 /**
- * The block with the spaces and tabs removed between the `@` and the `{` of
- * its head, which the formatter drops from the JSON table of a use case
- * diagram (docs/usecase.md, JSON tables). A block with a directive is left
- * as it is, since the formatter leaves it as written.
+ * The `@`, the directives, and the `{` that open a block, with nothing else
+ * between them, and the offset after the `{`; undefined where anything but
+ * spaces, tabs, and directives stands between the `@` and the `{`. A directive
+ * that is not closed ends before the `{`. The
+ * formatter prints the head of a JSON table of a use case diagram so
+ * (docs/usecase.md, JSON tables).
  */
-function withoutHeadPadding(block: string): string {
-  if (!block.startsWith("@") || block.includes("%%{")) return block
-  let brace = "@".length
-  while (block[brace] === " " || block[brace] === "\t") brace++
-  return block[brace] === "{" ? `@${block.slice(brace)}` : block
+function openerOf(block: string): { opener: string; end: number } | undefined {
+  if (!block.startsWith("@")) return undefined
+  let opener = "@"
+  let position = afterSpacesAndTabs(block, "@".length)
+  while (block.startsWith("%%{", position)) {
+    const close = block.indexOf("}%%", position)
+    const end =
+      close === -1
+        ? block.indexOf("{", position + "%%{".length)
+        : close + "}%%".length
+    if (end === -1) return undefined
+    opener += block.slice(position, end).trimEnd()
+    position = afterSpacesAndTabs(block, end)
+  }
+  return block[position] === "{"
+    ? { opener: `${opener}{`, end: position + 1 }
+    : undefined
 }
 
 /**
@@ -446,8 +462,9 @@ function marginOf(line: string): string {
 function isAllowedMove(before: string, after: string): boolean {
   if (before === after) return true
   if (before.startsWith("%%{")) return isDirectiveMove(before, after)
-  const head = withoutHeadPadding(before)
-  if (head !== before) return isAllowedMove(head, after)
+  const head = openerOf(before)
+  if (head !== undefined && head.opener.length !== head.end)
+    return isAllowedMove(head.opener + before.slice(head.end), after)
   if (!before.includes("\n") && !after.includes("\n"))
     return isPaddedOneLine(before, after)
   if (splitSeparatorOffsets(before, after) !== undefined) return true
