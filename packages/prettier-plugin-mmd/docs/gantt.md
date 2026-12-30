@@ -171,11 +171,14 @@ statements-one-per-line/today-marker-then-task-at-semicolon-line-kept]
 A list of whitespace only ends at a `#` too. The two whitespace characters that
 mermaid.js needs stay after the keyword (see [Lists](#lists)), with the
 directives before and between them, and the next statement goes to a line of its
-own. The directives after those two characters go to the line of that statement.
-Other whitespace before the `#`, such as a no-break space or a U+2028, is part
-of the list and does not keep the next statement on the line. Where a directive
-before or between the two characters holds a line break, the line is printed as
-written from the `includes` or `excludes` statement on.
+own. A closed directive after those two characters goes on a line of its own
+before that statement (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)),
+and another goes to the line of that statement. Other whitespace before the `#`,
+such as a no-break space or a U+2028, is part of the list and does not keep the
+next statement on the line. Where a directive before or between the two
+characters holds a line break, the line is printed as written from the
+`includes` or `excludes` statement on.
 
 [fixture: statements-one-per-line/blank-list-then-task-at-hash] [fixture:
 statements-one-per-line/blank-excludes-list-with-spaces-then-task-at-hash]
@@ -228,17 +231,21 @@ statements-one-per-line/empty-description-blocks-adjacent] [fixture:
 statements-one-per-line/description-block-between-statements] [fixture:
 statements-one-per-line/description-block-after-click]
 
-A directive between two statements on a line moves with the statement after it.
+A closed directive between two statements on one line stands on a line of its
+own (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
 
 [fixture: statements-one-per-line/directive-after-statement]
 
 A line that holds a `;` keeps its statements together, with the whitespace
-between them formatted as anywhere else, and the `;` stays as written. The
-spaces and tabs between two statements of the line become one space, which
+between them formatted as anywhere else, and the `;` stays as written, except
+where it is split at a description block (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). The spaces and
+tabs between two statements of the line become one space, which
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives as between
 values that follow one another: Prettier prints `margin: 1px    2px;` as
-`margin: 1px 2px;` in CSS. So `accDescr { style:#x } a : 1d;` is printed as it
-is, and `accDescr { style:#x }  a : 1d;`, with two spaces, is printed with one.
+`margin: 1px 2px;` in CSS. So `accDescr { style:#x; } a : 1d;` is printed as it
+is, and `accDescr { style:#x; }  a : 1d;`, with two spaces, is printed with one.
 For a `;` inside a closed directive, see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
@@ -310,7 +317,7 @@ Input
 
 ```mmd
 gantt
-accDescr { style:#x } a : 1d;
+accDescr { style:#x; } a : 1d;
 inclusiveEndDates weekday monday
 ```
 
@@ -319,7 +326,7 @@ Output
 
 ```mmd
 gantt
-  accDescr { style:#x } a : 1d;
+  accDescr { style:#x; } a : 1d;
   inclusiveEndDates
   weekday monday
 ```
@@ -2506,13 +2513,14 @@ directives/after-statement-at-end-of-line] [fixture:
 directives/statement-after-directive-line] [fixture:
 lists/blank-next-line-after-directive-line]
 
-When formatting splits units that were on the same line, a directive in their
-gap moves with the following unit; where the written directive touches the
-header, leaving it there, as `gantt%%{wrap}%%`, joins its marker directly to the
-header word. Keep its right-side contact or separation; break its left contact.
-Where a space separates the directive from the preceding header word, or the
-directive follows a `}`, the directive moves with the following unit, keeping
-its right-side contact or separation and breaking its left contact.
+A closed directive between the header or a statement and the next statement on
+one line stands on a line of its own, also where it touches the header or a `}`:
+`gantt%%{wrap}%% dateFormat YYYY-MM-DD` is printed as `gantt`, `%%{wrap}%%`, and
+`dateFormat YYYY-MM-DD` on three lines (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
+Another directive in a gap that formatting splits, such as one that is not
+closed, moves with the following unit, keeping its right-side contact or
+separation and breaking its left contact.
 
 [fixture: gantt/directives/split-directive-gap]
 

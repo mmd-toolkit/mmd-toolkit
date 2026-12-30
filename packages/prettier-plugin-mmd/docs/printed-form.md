@@ -1250,9 +1250,9 @@ Until it does, the document of the diagram type says what it prints.
   there. A directive sets options of the whole diagram, and on the line of a
   statement it reads as a note on that statement. Rule 1 gives no form: Prettier
   prints a block comment between two statements before the second in JavaScript
-  and after the first in CSS. The formatter prints it so in architecture,
-  cynefin, eventmodeling, gitGraph, info, packet, pie, radar, railroad, and
-  Wardley diagrams.
+  and after the first in CSS. The formatter prints it so in every diagram type
+  but treemap, treeView, and Venn diagrams (see
+  [Directives between two statements](./compatibility.md#directives-between-two-statements)).
 - In the list of a `class` statement of an agentflow diagram, an empty item is
   left out with its comma: `class ,A,,B, c` is `class A,B c`. Such a comma
   separates nothing, and Prettier leaves it out of the arguments of GraphQL,

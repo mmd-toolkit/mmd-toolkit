@@ -1402,8 +1402,10 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
   規則 1 は形を与えない。
   Prettier は、2 つの文の間のブロックコメントを、JavaScript では後の文の前に、
   CSS では前の文の後に印字する。
-  整形器は、architecture、cynefin、eventmodeling、gitGraph、info、packet、pie、
-  radar、railroad、Wardley の図ではこの形を印字します。
+  整形器は、treemap、treeView、Venn 図を除くすべての図種で、この形を印字します。
+  詳しくは
+  [2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+  を参照してください。
 - agentflow 図の `class` 文の一覧では、空の項目をそのコンマごと落とす。
   `class ,A,,B, c` は `class A,B c` になる。
   このようなコンマは何も区切っていない。

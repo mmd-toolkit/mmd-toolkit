@@ -1369,8 +1369,8 @@ const cases = [
   },
   {
     name: "accessibility blocks: agentflow direction-directive-at-the-first-column-converted",
-    input: "agentflow-beta\naccDescr {%%{x}%%direction}\nLR\n",
-    output: "agentflow-beta\naccDescr: %%{x}%%direction\nLR\n",
+    input: "agentflow-beta TB\naccDescr {%%{x}%%direction}\nLR\n",
+    output: "agentflow-beta TB\naccDescr: %%{x}%%direction\nLR\n",
   },
   {
     name: "accessibility blocks: er direction-directive-after-an-indentation-kept",
@@ -1429,7 +1429,7 @@ const cases = [
   {
     name: "accessibility blocks: er ls-twice-before-a-direction-statement-on-its-line",
     input: "erDiagram\naccDescr {\u2028x\u2028} direction LR;\nA",
-    output: "erDiagram\n  accDescr {\u2028x\u2028} direction LR;\n  A\n",
+    output: "erDiagram\n  accDescr: x\n  direction LR;\n  A\n",
   },
   {
     name: "accessibility blocks: c4 block-cr-close",
