@@ -424,6 +424,12 @@ export const treemapCases: readonly TreemapCase[] = [
     options: {},
   },
   {
+    name: "treemap/semicolons/rows-kept-with-a-separator-after-an-ignored-semicolon",
+    input: 'treemap\n"style:#x;\u2028a":1 "b":2\n',
+    output: 'treemap\n"style:#x;\u2028a":1 "b":2\n',
+    options: {},
+  },
+  {
     name: "treemap/semicolons/protected-later-atom",
     input: 'treemap\n"Protected"\n:3\n:::zz\nclassDef zz color:#red;;',
     output: 'treemap\n  "Protected": 3:::zz\n  classDef zz color:#red;;\n',

@@ -277,12 +277,16 @@ mermaid.js は、
 2 行にすると、`"style:#x;"` の `;` が無視されます。
 このように分けられない、残る `;` がある行に、section か leaf と、
 ほかの文が並ぶときは、本体は書かれたまま残ります。
+これまでどおり、行の 2 つの項目の間にディレクティブがある場合と、
+mermaid.js が無視する `;` の後に U+2028 か U+2029 がある場合も同じです。
 すでにコロンの形に変えた説明ブロックは別です（詳しくは、
 [セミコロン](#semicolons)を参照）。
 
 [fixture: treemap/semicolons/rows-split]
 [fixture: treemap/semicolons/rows-kept-where-a-split-drops-another]
 [fixture: treemap/semicolons/rows-split-before-a-comment-semicolon]
+[fixture: treemap/semicolons/rows-kept-with-a-directive-between]
+[test: treemap/semicolons/rows-kept-with-a-separator-after-an-ignored-semicolon]
 
 [fixture: semicolons/body-kept]
 
@@ -331,7 +335,7 @@ Prettier は `f(a,b)` を `f(a, b);` と印字します。
 [コロンの前の空白を決める例](./compatibility.ja.md#コロンの前の空白を決める例)
 を参照してください。
 値の中のコンマは、末尾のものも含めて数の一部で、
-印字しません（[Numbers](#numbers) を参照）。
+[Numbers](#numbers) が値を書かれたままにする場合を除いて、印字しません。
 コンマやコロンの横のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置くので、
 コロンと後ろのディレクティブは空白で分かれ、`:%%` とつながりません。
@@ -409,11 +413,24 @@ treemap
 `007` は `7`、`1.50` は `1.5`、`3.` は `3`、`.5` は `0.5` になります。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 mermaid.js は leaf の値から `,` をすべて除いてから読むので、
-値は `,` なしで印字します。
+`_` のない値は `,` なしで印字します。
 `1,234.50` は `1234.5`、`12,` は `12` になります。
 区切りのない数の桁は、[規則 3](./printed-form.ja.md#3-綴り)が与える形です。
+`,` が小数点の書き間違いかもしれない値は、書かれたままにします。
+`1,00` のように、
+小数点より前で後に数字がある最後の `,` の後が 3 桁でないものと、
+`1.5,5` のように小数点より後の `,` の後に数字があるものです。
+mermaid.js はこれらを 100 と 1.55 と読みます。
+その数に書き換えると、作者が気づく前に書き間違いが消えるので、書き換えません。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+
+[fixture: numbers/misplaced-comma-kept]
+
 それ以外の原文の範囲はすべて書かれたままにします。
-符号は残し、アンダースコア、2 つ目の点、15 桁を超えるものも残します。
+符号は残し、2 つ目の点、15 桁を超えるもの、
+アンダースコアを含む値（その `,` も含めて）も残します。
 `9007199254740993` のような大きい数は、先頭の 0 も区切りもなく、
 数の桁について
 [規則 3](./printed-form.ja.md#3-綴り)が与える形にすでになっているので、
@@ -1621,11 +1638,10 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 前にも間にも後にも空白がなく、`;` もない行です。
 ただし、その文字の前、または `accTitle:` 行のテキストの前に、
 ディレクティブがあるときは終えません（下を参照）。
-ディレクティブとコメントは、間に何も置かず、独立した行に印字します。
-section か leaf が後に続くインラインコメントは、
-どの行でもそうだからです（[Comments](#comments) を参照）。
+ディレクティブとコメントは、間に空白 1 つを置き、独立した行に印字します。
+行で何かの後に来るコメントと同じです（[Comments](#comments) を参照）。
 `title`、空白、その文字、空白、`%%{x}%%`、空白 2 つ、`%% c`、空行、`"A":1` は、
-`title`、`%%{x}%%%% c`、空行、`  "A": 1` と印字し、2 回目も同じです。
+`title`、`%%{x}%% %% c`、空行、`  "A": 1` と印字し、2 回目も同じです。
 
 [test: treemap/title/bare-title-line-separator-directive-comment-touch]
 [test: treemap/title/bare-title-paragraph-separator-tabs-directive-comment-touch]
@@ -2166,22 +2182,32 @@ Prettier は `if (a) { … }` の中の `// before child` と `b();`
 [fixture: treemap/comments/aligned-depths]
 [fixture: treemap/comments/standalone] [fixture: treemap/comments/aligned-final]
 
-`%% text`、`%%!`、`%%!x`、`%%%`、`%%` の後が空白の行、`%% {x}` は、
-そろえるコメント行です。
+`%% text`、`%%!`、`%%!x`、`%%%`、`%% {x}` は、そろえるコメント行です。
+`%%` の後が空白とタブだけの行は、後に何もない `%%` と同じく 1 列目に印字します。
 連続するコメント行は、空行を挟んでも同じ桁にそろえます。
 これは [規則 1](./printed-form.ja.md#1-記号の横の空白)の、
 ブロックの中の行の形に従います。
 Prettier は `if (a) { … }` の中のコメントと文を、
 空行を挟んでも同じ段に下げます。
 
-行でディレクティブだけに続く `%%` は、
+行でディレクティブだけに続き、
+行末の空白とタブを除いても mermaid.js がコメント行として取り除くコメントは、
 見出しにも section や leaf にも接しないので、
 `%%{x}%% %% c` のように前に空白 1 つを置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 行で何かの後に来るコメントの前に空白 1 つを与え、mermaid.js はディレクティブ、
 空白、コメントをまとめて取り除きます。
+ディレクティブを除いた `%%` の後が `{` か、空白とタブだけの行は、
+mermaid.js が取り除かず、空白の後ろに置くと拒否するので、接したままにします。
 
 [fixture: treemap/comments/after-a-directive-on-its-line]
+[fixture: treemap/comments/bare-mark-after-a-directive-kept]
+[fixture: treemap/comments/brace-after-a-mark-after-a-directive-kept]
+
+見出しや section、leaf の行のコメントは、後にそのような行が続くときも、
+接して印字します。
+
+[fixture: treemap/comments/line-comment-before-a-directive-comment-line]
 
 [fixture: treemap/comments/aligned-forms]
 [fixture: treemap/comments/aligned-blank-lines]

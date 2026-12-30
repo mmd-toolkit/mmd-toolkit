@@ -312,9 +312,37 @@ function numberFormOf(
   if (node.type !== "TreemapLeaf") return shortestNumber(text)
   // mermaid.js takes every `,` out of the value of a treemap leaf before it
   // reads it (docs/treemap.md, Numbers).
-  if (!isUnsigned(text)) return undefined
+  // A value with `_` stays as written, its `,` too.
+  if (!isUnsigned(text) || text.includes("_")) return undefined
+  // A `,` that does not group thousands may be a slip for the decimal point,
+  // which only its author can correct (docs/treemap.md, Numbers).
+  if (hasMisplacedComma(text)) return undefined
   const read = text.split(",").join("")
   return shortestNumber(read) ?? (read === text ? undefined : read)
+}
+
+/**
+ * Whether a `,` of a treemap value stands where no thousands are grouped: the
+ * last group before the point has not three digits, or a digit follows a `,`
+ * after the point. A `,` with no digit after it groups nothing.
+ */
+function hasMisplacedComma(text: string): boolean {
+  const point = text.indexOf(".")
+  if (point !== -1 && withoutTrailingCommas(text.slice(point)).includes(",")) {
+    return true
+  }
+  const whole = withoutTrailingCommas(
+    point === -1 ? text : text.slice(0, point),
+  )
+  const lastComma = whole.lastIndexOf(",")
+  return lastComma !== -1 && whole.length - lastComma - 1 !== 3
+}
+
+/** `text` without the `,` at its end. */
+function withoutTrailingCommas(text: string): string {
+  let end = text.length
+  while (text[end - 1] === ",") end--
+  return text.slice(0, end)
 }
 
 /** The characters in a string that another reading of it could use. */

@@ -10,7 +10,7 @@ import {
   lineStartOf,
   withJoinedLines,
 } from "./kept-lines.ts"
-import { afterDirectiveLineComments } from "./gap.ts"
+import { rangesAroundDirectiveCommentLines } from "./gap.ts"
 import { expectToken, layoutKeywordHeader } from "./layout.ts"
 import { placeLeadingDirectives } from "./indentation-lines.ts"
 import { printAsWritten, significantIndentationOf } from "./lines.ts"
@@ -151,7 +151,7 @@ export function printTreemap(
       ]
     }),
   )
-  const relocatedWhitespace: Range[] = lines.map((line, index) => {
+  const relocatedWhitespace: Range[] = lines.flatMap((line, index) => {
     const start =
       index === 0
         ? keyword.range[1]
@@ -161,10 +161,7 @@ export function printTreemap(
             lines[index - 1].range[1],
             keptWithJoinedLines,
           )
-    return [
-      afterDirectiveLineComments(source, start, line.range[0]),
-      line.range[0],
-    ]
+    return rangesAroundDirectiveCommentLines(source, start, line.range[0])
   })
   const block = printBlock(
     lines.map((line) => {

@@ -2083,13 +2083,18 @@ function followsKeptSpaceBeforeColon(source: Source, offset: number): boolean {
 }
 
 /**
- * Whether directives, and the spaces and tabs beside them, are all that stands
- * before `offset` on its line.
+ * Where the line of the comment at `offset` starts, where only directives, and the spaces and
+ * tabs beside them, stand before it on its line and mermaid.js removes it as a
+ * comment line once the spaces and tabs at its end are left out (see
+ * `isCommentLine`).
  */
-function followsOnlyDirectivesOnItsLine(
+function startOfDirectiveCommentLine(
   source: Source,
   offset: number,
-): boolean {
+): number | undefined {
+  const { comments } = source.root
+  const comment =
+    comments[findFirstIndex(comments, ({ range }) => range[0] >= offset)]
   let position = offset
   let holdsDirective = false
   for (;;) {
@@ -2100,30 +2105,37 @@ function followsOnlyDirectivesOnItsLine(
     position = directive.range[0]
   }
   const before = source.text[position - 1]
-  return (
-    holdsDirective &&
-    (position === 0 || before === "\n" || isLineSeparator(before))
-  )
+  return holdsDirective &&
+    comment?.range[0] === offset &&
+    (position === 0 || before === "\n" || isLineSeparator(before)) &&
+    isCommentLine(source.text, source.root, comment) &&
+    !trimsToBarePercents(source, comment, isSpaceOrTab)
+    ? position
+    : undefined
 }
 
 /**
- * Where the whitespace carried to the next row of a treemap or a tree view can
- * start: after the last comment from `start` to `end` that follows only
- * directives on its line. mermaid.js removes the directives and the comment of
- * such a line with what stands between them (docs/treemap.md, Carried
- * indentation).
+ * The parts of the whitespace from `start` to `end`, before a row of a treemap
+ * or a tree view, that its indentation supplies: all but the lines of a comment
+ * that follows only directives, which keep the space before the comment
+ * (docs/treemap.md, Carried indentation).
  */
-export function afterDirectiveLineComments(
+export function rangesAroundDirectiveCommentLines(
   source: Source,
   start: number,
   end: number,
-): number {
-  const comment = findTriviaBetween(source, start, end).findLast(
-    (item) =>
-      item.type === "Comment" &&
-      followsOnlyDirectivesOnItsLine(source, item.range[0]),
-  )
-  return comment?.range[1] ?? start
+): Range[] {
+  const ranges: Range[] = []
+  let from = start
+  for (const item of findTriviaBetween(source, start, end)) {
+    if (item.type !== "Comment") continue
+    const lineStart = startOfDirectiveCommentLine(source, item.range[0])
+    if (lineStart === undefined) continue
+    if (from < lineStart) ranges.push([from, lineStart])
+    from = item.range[1]
+  }
+  ranges.push([from, end])
+  return ranges
 }
 
 /**
@@ -2215,7 +2227,7 @@ function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
     // Such a `%%` of a treemap follows no header and no node on its line.
     if (
       body.type === "TreemapDiagram" &&
-      followsOnlyDirectivesOnItsLine(source, offset)
+      startOfDirectiveCommentLine(source, offset) !== undefined
     )
       return false
     return !(
