@@ -3770,7 +3770,7 @@ function changedRailroadSemicolons(
  * directive contents, description delimiters, quote kinds, `::=` for `=`, and
  * the ordinary spacing of texts are not compared (docs/railroad.md, Semicolons).
  */
-function readsAsWritten(source: Source, printed: string): boolean {
+export function readsAsWritten(source: Source, printed: string): boolean {
   let root: Root
   try {
     root = parse(printed)
@@ -5983,9 +5983,12 @@ function readSegments(
       if (edit.replacement === "\n") endSegment()
       else {
         text += edit.replacement
-        for (const character of edit.replacement)
+        // One offset for each UTF-16 unit, as the positions in `text` count.
+        for (let unit = 0; unit < edit.replacement.length; unit++)
           offsets.push(
-            character === ":" ? source.text.indexOf(":", offset) : -1,
+            edit.replacement[unit] === ":"
+              ? source.text.indexOf(":", offset)
+              : -1,
           )
       }
       nextEdit++

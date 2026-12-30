@@ -756,6 +756,7 @@ periods-and-events/title-word-with-directive-then-directive-and-comment-lines]
 [fixture: periods-and-events/title-word-with-directive-then-comment-and-directive-lines]
 [fixture: periods-and-events/section-word-with-directive-after-header-block-then-directive-line]
 [fixture: periods-and-events/section-word-with-directive-on-semicolon-line-then-directive-line]
+[fixture: periods-and-events/section-word-with-directive-after-one-line-block-then-directive-line]
 
 その語の区切りは、後の行に出来事を持てます。
 mermaid.js はテキストを読む前に、`%%` の後に文字があるコメント行を、
