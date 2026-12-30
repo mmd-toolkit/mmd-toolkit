@@ -318,6 +318,16 @@ export interface BlockRules<Statement extends Positioned> {
    */
   readonly keepsOpeningLine?: boolean | "verbatim"
   /**
+   * Whether a kept line whose last statement is `last` ends at a `;` that the
+   * line rule ignores, without the whitespace after it, as after an agentflow
+   * heading (docs/agentflow.md, Names and headings). `opensBlock` says that
+   * the line is the one that opens the block.
+   */
+  readonly trimsAfterSemicolon?: (
+    last: Statement | undefined,
+    opensBlock: boolean,
+  ) => boolean
+  /**
    * Whether no direction line keeps a U+2028 or U+2029 between the statements,
    * as between the attributes of an ER entity: mermaid.js reads none inside
    * the block, and `keepsOpeningLine` takes the attributes off the line of the
@@ -2023,7 +2033,9 @@ export function printBlock<Statement extends Positioned>(
       // A class diagram keeps the whitespace in the value of its style.
       if (
         !source.root.diagramType.startsWith("class") &&
-        covered.some(isStyleOrClassDef)
+        (covered.some(isStyleOrClassDef) ||
+          rules.trimsAfterSemicolon?.(last, stretch.start === bounds.start) ===
+            true)
       ) {
         const neededEnd =
           last === undefined ? undefined : rules.neededEndAfterSemicolon?.(last)
