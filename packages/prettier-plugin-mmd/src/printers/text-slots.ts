@@ -55,6 +55,8 @@ export const textSlots: TextSlots = {
   // ishikawa
   IshikawaNode: ["text"],
   // packet
+  PacketRangeBlockStatement: ["label"],
+  PacketRelativeBlockStatement: ["label"],
   PacketSingleBlockStatement: ["label"],
   // radar
   RadarAxis: ["label"],

@@ -49,6 +49,7 @@ agentflow-beta TB
     B --> C
 ```
 
+<!-- prettier-ignore -->
 ```mmd
 %% eslint @mmd-toolkit/agentflow-no-unclosed-description-block: error
 agentflow-beta TB
