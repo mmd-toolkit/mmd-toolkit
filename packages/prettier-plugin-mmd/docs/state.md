@@ -600,11 +600,25 @@ description block can go to lines of their own, as
 [fixture: statements-one-per-line/line-with-semicolon-kept] [fixture:
 statements-one-per-line/line-with-ignored-semicolon-kept]
 
-The `}` of a composite state on such a line, with a statement after it on the
-line, stays on the line: it would otherwise go to a line of its own and leave
-the statement on a line without the `;`.
+A line on which the `}` of a composite state follows other text of the printed
+line, as the `}` of an empty one does on the line of its `{`, is split where the
+rule can ignore no `;` of it, however it is broken: the line holds no `style` or
+`classDef` followed by a `:`, a `#`, and a `;`. mermaid.js then reads every `;`
+of the new lines as it reads it on the one line, so the line is printed as a
+line without a `;`, with the `}` and each statement on a line of its own, as
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives.
 
-[fixture: statements-one-per-line/line-with-semicolon-closing-brace-kept]
+[fixture: statements-one-per-line/line-with-semicolon-split-at-closing-brace]
+[fixture: statements-one-per-line/line-with-semicolon-split-at-empty-block]
+[fixture:
+statements-one-per-line/line-with-semicolon-split-at-closing-brace-of-an-alias]
+
+Where the rule can ignore a `;` of the line, the `}` with a statement after it
+stays on the line: it would otherwise go to a line of its own and leave the
+statement on a line without the `;`.
+
+[fixture:
+statements-one-per-line/line-with-ignored-semicolon-closing-brace-kept]
 
 Input
 ([statements-one-per-line/split-input.mmd](../tests/fixtures/state/statements-one-per-line/split-input.mmd)):

@@ -349,7 +349,9 @@ const ownSemicolonLinesByReading = new WeakMap<
  * last on their line. Required terminators do not protect ordinary layout,
  * but every selected semicolon remains protected. Native comment marks are
  * grammatical punctuation; their contents still count. In text-only diagram
- * types every nongrammatical `;` token counts (see `semicolonRulesOf`).
+ * types every nongrammatical `;` token counts (see `semicolonRulesOf`). A
+ * line that is split at a closing is none of these lines (see
+ * `removeLinesSplitAtClosing`).
  *
  * The line rule (common.md, `style` and `classDef` lines) ignores the last
  * `;` of a line that matches it, and it reads the text of the line. Removing
@@ -724,7 +726,88 @@ function findLinesHoldingSemicolons(
     (offset) => lines.add(lineStartOf(source, offset)),
     reading,
   )
+  removeLinesSplitAtClosing(source, lines)
   return lines
+}
+
+/**
+ * Whether the first `{` token of the statement that starts at `start` stands
+ * on the line that starts at `line`.
+ */
+function opensOnLine(source: Source, start: number, line: number): boolean {
+  const { tokens } = source.root
+  let index = findFirstIndex(tokens, (token) => token.range[0] >= start)
+  while (index < tokens.length && tokens[index].value !== "{") index++
+  const brace = tokens[index]
+  return brace !== undefined && lineStartOf(source, brace.range[0]) === line
+}
+
+/**
+ * Removes from `lines` those of an ER or a state diagram that are split at a
+ * closing: a `}` or an `end` of a block follows other text on the printed line,
+ * and the line rule can ignore no `;` of it. The closing and each statement of
+ * such a line go to lines of their own (docs/er.md and docs/state.md,
+ * Statements one per line). An ER line with a `~` after a `}` stays: some
+ * versions that count read an attribute word that holds a `~` across the `}`.
+ */
+function removeLinesSplitAtClosing(source: Source, lines: Set<number>): void {
+  const { type } = source.root.body
+  if (lines.size === 0) return
+  if (type !== "ErDiagram" && type !== "StateDiagram") return
+  const split = new Set<number>()
+  // The lines that stay, since a `~` follows a `}` of theirs.
+  const held = new Set<number>()
+  // A line is read once, however many closings it holds: what `canIgnoreSemicolon`
+  // says of it, and where its last `~` stands.
+  const ignorable = new Map<string, boolean>()
+  const lastTildes = new Map<number, number>()
+  for (const node of nodesOf(source)) {
+    if (
+      node.type !== "StateCompositeStatement" &&
+      node.type !== "StateAliasDefinitionStatement" &&
+      node.type !== "ErSubgraphStatement" &&
+      node.type !== "ErEntityStatement"
+    )
+      continue
+    // An entity statement that ends with no `}` has no attribute block.
+    const closing = findTokenEndingBefore(source, node.range[1])
+    if (closing?.value !== "}" && closing?.value !== "end") continue
+    const start = closing.range[0]
+    const lineStart = lineStartOf(source, start)
+    // An empty block is printed as `{}` on the line of its `{`.
+    const before = findStructuralTokenEndingBefore(source, start)
+    const opening = before?.value === "{" ? before.range[0] : undefined
+    const first = lineStartOf(source, opening ?? start)
+    if (!lines.has(first) && !lines.has(lineStart)) continue
+    // `isFirstOnItsLine` reads all that precedes on the line, so it is asked
+    // only where no token does.
+    if (
+      opening === undefined &&
+      (findTokenEndingBefore(source, start)?.range[1] ?? 0) <= lineStart &&
+      isFirstOnItsLine(source, start)
+    )
+      continue
+    const end = lineEndOf(source, start)
+    // A `{` on a line below the start of its statement joins that line.
+    const from =
+      closing.value === "}" && opensOnLine(source, node.range[0], first)
+        ? lineStartOf(source, node.range[0])
+        : first
+    const key = `${from} ${end}`
+    const ignores = ignorable.get(key) ?? canIgnoreSemicolon(source, from, end)
+    ignorable.set(key, ignores)
+    if (ignores) continue
+    const lastTilde =
+      lastTildes.get(end) ??
+      lineStart + source.text.slice(lineStart, end).lastIndexOf("~")
+    lastTildes.set(end, lastTilde)
+    const holds =
+      type === "ErDiagram" && closing.value === "}" && lastTilde >= start
+    const found = holds ? held : split
+    found.add(first)
+    found.add(lineStart)
+  }
+  for (const line of split) if (!held.has(line)) lines.delete(line)
 }
 
 /**

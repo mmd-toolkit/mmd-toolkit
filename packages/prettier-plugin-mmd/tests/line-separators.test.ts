@@ -3499,13 +3499,13 @@ const classLineSeparatorExamples: readonly (readonly [
 const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 between two ER attributes whose types hold `~` on a line with a `;`",
-    'erDiagram\nA { List~int~ a "x;"\u2028List~str~ b }\n',
-    'erDiagram\n  A { List~int~ a "x;"\u2028List~str~ b\n  }\n',
+    'erDiagram\n"style:#x" A { List~int~ a "x;"\u2028List~str~ b }\n',
+    'erDiagram\n  "style:#x" A { List~int~ a "x;"\u2028List~str~ b }\n',
   ],
   [
     "U+2029 between two ER attributes whose types hold `~` on a line with a `;`",
-    'erDiagram\nA { List~int~ a "x;"\u2029List~str~ b }\n',
-    'erDiagram\n  A { List~int~ a "x;"\u2029List~str~ b\n  }\n',
+    'erDiagram\n"style:#x" A { List~int~ a "x;"\u2029List~str~ b }\n',
+    'erDiagram\n  "style:#x" A { List~int~ a "x;"\u2029List~str~ b }\n',
   ],
   [
     "U+2028 between two ER attributes of a block over several lines whose types hold `~`",
@@ -3514,8 +3514,8 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 before an ER attribute comment that is one `~` after a type with `~`",
-    'erDiagram\nA { List~int~ a "x;"\u2028string b "~" }\n',
-    'erDiagram\n  A { List~int~ a "x;"\u2028string b "~"\n  }\n',
+    'erDiagram\n"style:#x" A { List~int~ a "x;"\u2028string b "~" }\n',
+    'erDiagram\n  "style:#x" A { List~int~ a "x;"\u2028string b "~" }\n',
   ],
   [
     "U+2028 after the `{` of an ER block that a `~` word of an earlier block reaches",
@@ -3559,8 +3559,8 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 before an empty accDescr block over lines that a `~` word of an ER block reaches",
-    'erDiagram\nA { List~int~ a "x;" } accDescr {\u2028\n} accTitle: x~\n',
-    'erDiagram\n  A { List~int~ a "x;" } accDescr {}\n  accTitle: x~\n',
+    'erDiagram\n"style:#x" A { List~int~ a "x;" } accDescr {\u2028\n} accTitle: x~\n',
+    'erDiagram\n  "style:#x" A { List~int~ a "x;" } accDescr {\u2028\n}\n  accTitle: x~\n',
   ],
   [
     "U+2028 in an ER attribute over lines whose last line holds a `;` and a later `~`",
@@ -3604,23 +3604,23 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 before the colon of an accTitle whose value on the next line holds `~`",
-    'erDiagram\nA { List~int~ a "x;" } accTitle\u2028:\nx~\n',
-    'erDiagram\n  A { List~int~ a "x;" } accTitle\u2028: x~\n',
+    'erDiagram\n"style:#x" A { List~int~ a "x;" } accTitle\u2028:\nx~\n',
+    'erDiagram\n  "style:#x" A { List~int~ a "x;" } accTitle\u2028:\nx~\n',
   ],
   [
     "U+2029 inside an empty attribute block before a `~` on its closing line",
-    'erDiagram\nAC {\nVec~c~ a\n"p;" } BC {\u2029\n} accTitle: tail~;\n',
-    'erDiagram\n  AC {\n    Vec~c~ a "p;" } BC {\u2029\n  } accTitle: tail~;\n',
+    'erDiagram\n"style:#x" AC {\nVec~c~ a\n"p;" } BC {\u2029\n} accTitle: tail~;\n',
+    'erDiagram\n  "style:#x"\n  AC {\n    Vec~c~ a "p;" } BC {\u2029\n  } accTitle: tail~;\n',
   ],
   [
     "U+2029 in an ER attribute before a direction line that takes `~`",
     'erDiagram\nZ {\nSet~item~\u2029name\n"k;" } direction\nLR ignored~\n',
-    'erDiagram\n  Z {\n    Set~item~\u2029name "k;" } direction LR ignored~\n',
+    'erDiagram\n  Z {\n    Set~item~ name "k;"\n  }\n  direction LR ignored~\n',
   ],
   [
     "U+2028 in an ER attribute before an accDescr block with braces on lines of their own that holds `~`",
-    'erDiagram\nYY { Vec~z~\u2028a "p;" } accDescr\n{\nbody~\n}\n',
-    'erDiagram\n  YY { Vec~z~\u2028a "p;" } accDescr: body~\n',
+    'erDiagram\n"style:#x" YY { Vec~z~\u2028a "p;" } accDescr\n{\nbody~\n}\n',
+    'erDiagram\n  "style:#x" YY { Vec~z~\u2028a "p;" } accDescr\n    {\n      body~\n    }\n',
   ],
   [
     "U+2028 around the text of an accDescr block that a `~` word of an ER block reaches",
@@ -3639,8 +3639,8 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 after an ER type with `~` that no `~` follows",
-    'erDiagram\nA { List~int~ a "x;"\u2028string b }\n',
-    'erDiagram\n  A { List~int~ a "x;" string b\n  }\n',
+    'erDiagram\n"style:#x" A { List~int~ a "x;"\u2028string b }\n',
+    'erDiagram\n  "style:#x" A { List~int~ a "x;"\u2028string b }\n',
   ],
   [
     "U+2028 before an ER statement that the printer moves off the line of a `~` word",
@@ -3649,13 +3649,13 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 before an ER attribute whose only later `~` is in a directive",
-    'erDiagram\nA { List~int~ a "x;"\u2028string b %%{x~}%% }\n',
-    'erDiagram\n  A { List~int~ a "x;" string b %%{x~}%%\n  }\n',
+    'erDiagram\n"style:#x" A { List~int~ a "x;"\u2028string b %%{x~}%% }\n',
+    'erDiagram\n  "style:#x" A { List~int~ a "x;"\u2028string b %%{x~}%% }\n',
   ],
   [
     "U+2028 after an ER entity name in quotes with `~` outside a block",
-    'erDiagram\n"left~" {\u2028List~str~ b "x;" }\n',
-    'erDiagram\n  "left~" { List~str~ b "x;"\n  }\n',
+    'erDiagram\n"style:#x" "left~" {\u2028List~str~ b "x;" }\n',
+    'erDiagram\n  "style:#x" "left~" {\u2028List~str~ b "x;"\n  }\n',
   ],
   [
     "U+2028 in a direction statement on the line of an ER type with `~`",
@@ -3669,13 +3669,13 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 after a U+2028 in an ER attribute name that ends a `~` word",
-    'erDiagram\nA { List~int~ a\u2028c "x;"\u2028string b "~" }\n',
-    'erDiagram\n  A { List~int~ a\u2028c "x;" string b "~"\n  }\n',
+    'erDiagram\n"style:#x" A { List~int~ a\u2028c "x;"\u2028string b "~" }\n',
+    'erDiagram\n  "style:#x" A { List~int~ a\u2028c "x;" string b "~"\n  }\n',
   ],
   [
     "U+2028 after a U+2028 in an ER attribute comment that ends a `~` word",
-    'erDiagram\nA { List~int~ a "x\u2028;"\u2028string b "~" }\n',
-    'erDiagram\n  A { List~int~ a "x\u2028;" string b "~"\n  }\n',
+    'erDiagram\n"style:#x" A { List~int~ a "x\u2028;"\u2028string b "~" }\n',
+    'erDiagram\n  "style:#x" A { List~int~ a "x\u2028;" string b "~"\n  }\n',
   ],
   [
     "U+2028 between a directive and the closing brace before a direction title in a requirement diagram",
@@ -5033,9 +5033,9 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  accDescr:\u2028%% c\n\n   D\n",
   ],
   [
-    "an empty ER attribute block that stays over several lines with U+00A0 after its opening brace",
+    "an empty ER attribute block that stays over several lines, whose U+00A0 after its opening brace is dropped",
     'erDiagram\n"style:#x"; B {\u00a0\n} A["x;y"]\n',
-    'erDiagram\n  "style:#x"; B {\u00a0\n  } A["x;y"]\n',
+    'erDiagram\n  "style:#x"; B {\n  } A["x;y"]\n',
   ],
   [
     "an empty ER attribute block that stays over several lines with U+2028 after its opening brace",
@@ -5043,9 +5043,9 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     'erDiagram\n  "style:#x"; B {\u2028\n  } A["x;y"]\n',
   ],
   [
-    "an empty ER attribute block that stays over several lines with a U+00A0 line between its braces",
+    "an empty ER attribute block that stays over several lines, whose U+00A0 line between its braces is dropped",
     'erDiagram\n"style:#x"; B {\n\u00a0\n} A["x;y"]\n',
-    'erDiagram\n  "style:#x"; B {\n\u00a0\n  } A["x;y"]\n',
+    'erDiagram\n  "style:#x"; B {\n  } A["x;y"]\n',
   ],
   [
     "an empty ER attribute block that stays over several lines with U+2029 after its opening brace, after a semicolon that the line rule ignores",
@@ -5170,12 +5170,12 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "the end of an ER subgraph after a closing brace that moves to its own line, that U+2028 follows",
     'erDiagram\nsubgraph S\nA { string x "a;b" } end\u2028\n',
-    'erDiagram\n  subgraph S\n    A { string x "a;b"\n    }\n  end\u2028\n',
+    'erDiagram\n  subgraph S\n    A {\n      string x "a;b"\n    }\n  end\u2028\n',
   ],
   [
     "the end of an ER subgraph after a closing brace that moves to its own line, that U+2029 follows",
     'erDiagram\nsubgraph S\nA { string x "a;b" } end\u2029\n',
-    'erDiagram\n  subgraph S\n    A { string x "a;b"\n    }\n  end\u2029\n',
+    'erDiagram\n  subgraph S\n    A {\n      string x "a;b"\n    }\n  end\u2029\n',
   ],
   [
     "a dropped semicolon after the end of an ER subgraph that U+00A0 follows",
@@ -5374,8 +5374,8 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "an attribute block on one line, on a line that a comment line after U+2028 joins and that holds a semicolon, stays as written",
-    'erDiagram\nA\u2028%% c\nBar   {int id} B["x;y"]\n',
-    'erDiagram\n  A\u2028%% c\nBar   {int id} B["x;y"]\n',
+    'erDiagram\nA\u2028%% c\nBar   {int id} B["style:#x;y"]\n',
+    'erDiagram\n  A\u2028%% c\nBar   {int id} B["style:#x;y"]\n',
   ],
   [
     "one space before the opening brace, written as a tab, of an entity that follows a name that a comment line cuts",
@@ -57358,17 +57358,17 @@ describe("a direction line that printing a statement on one line would make", ()
     [
       "ER: puts an attribute on a line of its own where the line of its `{` would be a direction line",
       'erDiagram\nA {\u2028int id "direction LR;"\u2028}\n',
-      'erDiagram\n  A {\n    int id "direction LR;"\u2028\n  }\n',
+      'erDiagram\n  A {\n    int id "direction LR;"\n  }\n',
     ],
     [
       "ER: moves two attributes off the line of their `{` where the second would make a direction line",
       'erDiagram\nA {\u2028int a "x;"\u2028int b "direction LR"\u2028}\n',
-      'erDiagram\n  A {\n    int a "x;" int b "direction LR"\u2028\n  }\n',
+      'erDiagram\n  A {\n    int a "x;"\n    int b "direction LR"\n  }\n',
     ],
     [
       "ER: keeps an attribute on the line of its `{` where U+2028 in its comment stops the direction line",
-      'erDiagram\nA {int a "x\u2028direction LR;"\u2028}\n',
-      'erDiagram\n  A { int a "x\u2028direction LR;"\u2028\n  }\n',
+      'erDiagram\n"style:#x"; A {int a "x\u2028direction LR;"\u2028}\n',
+      'erDiagram\n  "style:#x"; A {int a "x\u2028direction LR;"\u2028}\n',
     ],
     [
       "ER: keeps a classDef over lines as written before a lower case direction value",
@@ -57377,18 +57377,18 @@ describe("a direction line that printing a statement on one line would make", ()
     ],
     [
       "ER: keeps an attribute on the line of its `{` where U+2028 after a directive stays",
-      'erDiagram\nA {%%{init: {}}%%\u2028int id "direction LR;"\u2028}\n',
-      'erDiagram\n  A { %%{init: {}}%%\u2028int id "direction LR;"\u2028\n  }\n',
+      'erDiagram\n"style:#x"; A {%%{init: {}}%%\u2028int id "direction LR;"\u2028}\n',
+      'erDiagram\n  "style:#x"; A {%%{init: {}}%%\u2028int id "direction LR;"\u2028}\n',
     ],
     [
       "ER: keeps an attribute on the line of its `{` where U+2028 before a directive stays",
-      'erDiagram\nA {\u2028%%{init: {}}%%int id "direction LR;"\u2028}\n',
-      'erDiagram\n  A {\u2028%%{init: {}}%%int id "direction LR;"\u2028\n  }\n',
+      'erDiagram\n"style:#x"; A {\u2028%%{init: {}}%%int id "direction LR;"\u2028}\n',
+      'erDiagram\n  "style:#x"; A {\u2028%%{init: {}}%%int id "direction LR;"\u2028}\n',
     ],
     [
       "ER: keeps two attributes on the line of their `{` where U+2028 before a directive between them stays",
-      'erDiagram\nA {\u2028int a "x"\u2028%%{init: {}}%%int id "direction LR;"\u2028}\n',
-      'erDiagram\n  A { int a "x"\u2028%%{init: {}}%%int id "direction LR;"\u2028\n  }\n',
+      'erDiagram\n"style:#x"; A {\u2028int a "x"\u2028%%{init: {}}%%int id "direction LR;"\u2028}\n',
+      'erDiagram\n  "style:#x"; A {\u2028int a "x"\u2028%%{init: {}}%%int id "direction LR;"\u2028}\n',
     ],
     [
       "ER: drops the U+2028 of two attribute lines where a space leaves the line rule the same `;`",
@@ -57402,8 +57402,8 @@ describe("a direction line that printing a statement on one line would make", ()
     ],
     [
       "ER: puts a space between two attributes after the line of `{` where the second starts with `*`",
-      'erDiagram\nA {\u2028int a "x;"\u2028*int b "direction LR"\u2028}\n',
-      'erDiagram\n  A {\n    int a "x;" *int b "direction LR"\u2028\n  }\n',
+      'erDiagram\n"style:#x"; A {\u2028int a "x;"\u2028*int b "direction LR"\u2028}\n',
+      'erDiagram\n  "style:#x"; A {\u2028int a "x;"\u2028*int b "direction LR"\u2028}\n',
     ],
     [
       "requirement: keeps U+2028 between a relationship with a `;` and a direction line",
