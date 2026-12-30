@@ -21,6 +21,7 @@ import {
   toAsciiLowerCase,
   walk,
   replaceInAtoms,
+  type TextEdit,
 } from "./layout.ts"
 import { holdsNameLikeDataBlock } from "./sequence-name-blocks.ts"
 import type { SequenceSimpleStatement } from "./sequence-statements.ts"
@@ -42,6 +43,7 @@ import {
 } from "./statement-rules.ts"
 import type { Source } from "./source.ts"
 import {
+  findClosedDirectiveRangeStartingAt,
   findStructuralToken,
   findTokenStartingAt,
   findTriviaAt,
@@ -51,7 +53,7 @@ import {
   isWhitespace,
   skipRemoved,
 } from "./source.ts"
-import { isReachedByWhiteSpace } from "./text-runs.ts"
+import { findTextStart, isReachedByWhiteSpace } from "./text-runs.ts"
 
 /**
  * The node types of a sequence diagram whose text is a value, printed as
@@ -342,8 +344,50 @@ function layoutTitle(
   const end = keepsBlanks ? valueEnd : (dropped ?? valueEnd)
   const keepsSeparator =
     source.text[separator] === "\u2028" || source.text[separator] === "\u2029"
-  const text: Atom = { start: keepsSeparator ? separator : separator + 1, end }
-  const atoms: Atom[] = [{ start: statement.range[0], end: separator }, text]
+  // A directive that touches the keyword or the colon takes one space before it.
+  // Where a space or a tab follows it, the text is then printed from the
+  // directive on, so that the second formatting, which reads the added space as
+  // the separator, finds the same text (docs/compatibility.md, Texts after a
+  // keyword that are drawn the same).
+  const keywordEnd = expectToken(
+    findTokenStartingAt(source, statement.range[0]),
+    "the keyword of a title",
+  ).range[1]
+  // A title of blanks and directives only draws no text, and stays.
+  const touches =
+    !keepsSeparator &&
+    findClosedDirectiveRangeStartingAt(source, keywordEnd) !== undefined &&
+    findTextStart(source, [separator, end], isWhitespace).start < end
+  const movesDirectives =
+    touches && !keepsBlanks && isSpaceOrTab(source.text.charAt(separator))
+  const textStart = movesDirectives
+    ? keywordEnd
+    : keepsSeparator
+      ? separator
+      : separator + 1
+  const text: Atom = { start: textStart, end }
+  const atoms: Atom[] = [
+    {
+      start: statement.range[0],
+      end: movesDirectives ? keywordEnd : separator,
+    },
+    text,
+  ]
+  // Over a line break, each directive before it takes its space where it is.
+  // Where the blanks are drawn, only the first one does: its space takes the
+  // place of the one whitespace character that is left out.
+  if (touches && !movesDirectives) {
+    const spaces: TextEdit[] = []
+    for (
+      let directive = findClosedDirectiveRangeStartingAt(source, keywordEnd);
+      directive !== undefined && directive[0] < separator;
+      directive = findClosedDirectiveRangeStartingAt(source, directive[1])
+    ) {
+      spaces.push({ range: [directive[0], directive[0]], replacement: " " })
+      if (keepsBlanks) break
+    }
+    replaceInAtoms(source, atoms, spaces)
+  }
   if (keepsBlanks && dropped !== undefined)
     replaceInAtoms(source, atoms, [
       { range: [dropped, dropped + 1], replacement: "" },
@@ -365,7 +409,9 @@ function layoutTitle(
   }
   return {
     atoms,
-    rules: keepsSeparator ? new Map() : new Map([[text.start, "space"]]),
+    rules: keepsSeparator
+      ? new Map()
+      : new Map([[textStart, touches && keepsBlanks ? "none" : "space"]]),
     outdented: new Set(),
     lineBreaks: "joined",
   }

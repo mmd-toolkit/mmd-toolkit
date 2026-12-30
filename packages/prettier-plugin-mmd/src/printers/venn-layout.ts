@@ -14,6 +14,7 @@ import type { TextEdit } from "./layout.ts"
 import { isReachedByWhiteSpace } from "./text-runs.ts"
 import {
   keptTextEdits,
+  keywordTouchingEdits,
   spaceAfterLeadingDirectivesEdits,
   trimTextAfterKeyword,
   indentsTitleLines,
@@ -191,6 +192,7 @@ export function layoutVennStatement(
     const textFrom = expectToken(findStructuralToken(source, start), "`title`")
       .range[1]
     const { value } = statement
+    const showsBlanks = isReachedByWhiteSpace(source, ...value.range)
     replaceInAtoms(
       source,
       atoms,
@@ -198,9 +200,15 @@ export function layoutVennStatement(
         source,
         statement.range,
         [textFrom, value.range[1]],
-        (line) =>
-          spaceAfterLeadingDirectivesEdits(line, [textFrom, value.range[1]]),
-        isReachedByWhiteSpace(source, ...value.range),
+        (line) => [
+          ...keywordTouchingEdits(
+            line,
+            [textFrom, value.range[1]],
+            showsBlanks,
+          ),
+          ...spaceAfterLeadingDirectivesEdits(line, [textFrom, value.range[1]]),
+        ],
+        showsBlanks,
       ),
     )
     return { ...keptAsWritten(start, end), atoms }

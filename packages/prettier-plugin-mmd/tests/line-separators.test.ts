@@ -9021,9 +9021,9 @@ const timelineLineSeparatorExamples: readonly (readonly [
     "timeline\n  title\u2028%%%%{x}%%\n",
   ],
   [
-    "a directive after %% after a U+2028 that starts a description block",
+    "a directive after %% after a U+2028 that is left out of a description block",
     "timeline\naccDescr {\u2028%%%%{x}%%\n}\n",
-    "timeline\n  accDescr: %%%%{x}%%\n",
+    "timeline\n  accDescr: %% %%{x}%%\n",
   ],
   [
     "a directive after %% after a U+2028 that follows a brace in a text",
@@ -9031,9 +9031,9 @@ const timelineLineSeparatorExamples: readonly (readonly [
     "timeline\n  accDescr: a {\u2028%%%%{x}%%\n",
   ],
   [
-    "a directive after %% after a U+2028 on the line after accTitle",
+    "a directive after %% after a U+2028 that is left out after accTitle",
     "timeline\naccTitle:\n\u2028%%%%{x}%%\n",
-    "timeline\n  accTitle: %%%%{x}%%\n",
+    "timeline\n  accTitle: %% %%{x}%%\n",
   ],
   [
     "a directive after %% in a description block that is printed on one line",
@@ -58402,12 +58402,12 @@ describe("a directive that follows whitespace after the colon of an accessibilit
     [
       "U+2028 and a comment that nothing follows after a directive that touches the colon of an accTitle line of a use case diagram",
       "usecase-beta\naccTitle:%%{x}%%\u2028%% c\n",
-      "usecase-beta\n  accTitle:%%{x}%%\n  %% c\n",
+      "usecase-beta\n  accTitle: %%{x}%%\n  %% c\n",
     ],
     [
       "U+2028 between two directives that are all an accTitle line of a use case diagram holds",
       "usecase-beta\naccTitle:%%{x}%%\u2028%%{y}%%\nactor A\n",
-      "usecase-beta\n  accTitle:%%{x}%% %%{y}%%\n  actor A\n",
+      "usecase-beta\n  accTitle: %%{x}%% %%{y}%%\n  actor A\n",
     ],
     [
       "a space and U+2028 that a comment line starts after following a directive that touches the colon of an accTitle line of a use case diagram",
@@ -58514,7 +58514,7 @@ describe("a directive that touches the colon of an accessibility line of a use c
     [
       "U+2028 after a directive that is all an accTitle line of a use case diagram holds",
       "usecase-beta\naccTitle:%%{x}%%\u2028\nactor A\n",
-      "usecase-beta\n  accTitle:%%{x}%%\n  actor A\n",
+      "usecase-beta\n  accTitle: %%{x}%%\n  actor A\n",
     ],
   ])("%s", async (_name, input, output) => {
     await expectKept(input, output)

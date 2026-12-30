@@ -1493,12 +1493,18 @@ mermaid.js that counts rejects a line of `title` alone (see
 
 [fixture: title/title-blank-kept]
 
-A directive between the keyword and the one whitespace character after it stays
-against the keyword: `title%%{init: {}}%% U` and `title:%%{init: {}}%% V` are
-not changed. A directive after that character is part of the text, and the
-spaces and tabs at the start of the text join the one space after the keyword,
-and those between the directive and the rest of the text are printed as one
-space, but not where the frontmatter or directives of the diagram declare
+A directive between the keyword and the one whitespace character after it takes
+one space before it: `title%%{init: {}}%% U` is printed
+`title %%{init: {}}%% U`, and `title:%%{init: {}}%% V` is printed
+`title: %%{init: {}}%% V`. Where the frontmatter or directives of the diagram
+declare `white-space` for the title, that whitespace character is left out
+instead: `title%%{init: {}}%% U` is printed `title %%{init: {}}%%U`; of several
+directives that touch there, only the first takes the space. A title of
+directives and whitespace only stays as written. A directive after that
+character is part of the text, and the spaces and tabs at the start of the text
+join the one space after the keyword, and those between the directive and the
+rest of the text are printed as one space, but not where the frontmatter or
+directives of the diagram declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 for the title, which draws them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
@@ -1509,8 +1515,14 @@ the text, and Prettier prints one space on each side of a block comment between
 two things (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
-[fixture: title/directive-after-keyword-kept] [fixture:
-title/title-white-space-directive-start-blanks-kept] [fixture:
+[fixture: title/directive-touching-keyword-space-added] [fixture:
+title/directives-touching-keyword-runs-collapsed] [fixture:
+title/directives-touching-keyword-line-break-spaced] [fixture:
+title/directive-touching-keyword-blank-title-kept] [fixture:
+title/title-white-space-directive-touching-keyword-space-moved] [fixture:
+title/title-white-space-directives-touching-keyword-one-space-moved] [fixture:
+title/title-white-space-directives-touching-keyword-line-break-one-space-moved]
+[fixture: title/title-white-space-directive-start-blanks-kept] [fixture:
 title/title-white-space-directive-touching-text-kept]
 
 mermaid.js reads one whitespace character after the keyword, which may be a line

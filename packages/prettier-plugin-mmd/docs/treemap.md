@@ -1403,18 +1403,20 @@ title/inline-directive-contact-kept]
 A `title` with no text, written with whitespace before a directive or a comment
 on its line, is printed with one space before the first of them, whether the
 whitespace is one character or more, a tab, or, before a directive, a space and
-a U+2028 or U+2029 (a title of whitespace only is a bare `title`), and with none
-where nothing is written between the keyword and the directive: `title`, a
-space, and `%%{init: {}}%%` is printed as it is, and `title`, three spaces, and
-`%%{init: {}}%%` as the first. The U+2028 or U+2029 before a directive goes
-because an editor may draw it as nothing, as a glyph, or as a line break, and
-the character hides a boundary between the title and its directive that one
-space does not. A U+2028 or U+2029 before a comment that joins the next line
-(`title`, two spaces, the character, and `%% c`, with a row after it) keeps the
-line as written, as the comment starts after the character: every version that
-counts reads the row after the comment as the text of the title, so the title is
-`"A":1` and there is no leaf, while with one space before the comment the title
-is empty and the row is a leaf (see
+a U+2028 or U+2029 (a title of whitespace only is a bare `title`). A directive
+that touches the keyword takes the space too, but not where a comment follows on
+the line: `title%%{init: {}}%%` is printed `title %%{init: {}}%%`, and
+`title%%{x}%% %% c` is not changed. `title`, a space, and `%%{init: {}}%%` is
+printed as it is, and `title`, three spaces, and `%%{init: {}}%%` the same way.
+The U+2028 or U+2029 before a directive goes because an editor may draw it as
+nothing, as a glyph, or as a line break, and the character hides a boundary
+between the title and its directive that one space does not. A U+2028 or U+2029
+before a comment that joins the next line (`title`, two spaces, the character,
+and `%% c`, with a row after it) keeps the line as written, as the comment
+starts after the character: every version that counts reads the row after the
+comment as the text of the title, so the title is `"A":1` and there is no leaf,
+while with one space before the comment the title is empty and the row is a leaf
+(see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The one whitespace character after the keyword is part of the keyword to
 mermaid.js, so a title with no text ends at its keyword, and that character is a

@@ -7844,17 +7844,23 @@ that a title loses according to the tables below, at its end or before a
 directive, is lost where a statement follows the title directly or the text ends
 after it (see the nine rows named before the first table).
 
-In a Gantt chart, a user journey, and a timeline, a directive that touches
-`title`, as in `title%%{init: {}}%% T`, gets one space before it:
-`title %%{init: {}}%% T`; so does one that touches `dateFormat` or `axisFormat`
-in a Gantt chart. mermaid.js removes the directive, so where one space or tab
-follows the directive, the text in the Db gains a space at its start (` T` for
-`T`), a difference of the Db that the drawing does not show where the diagram
-declares no `white-space`. Where a declared `white-space` reaches a title or an
-axis format, the one space stands before the directive instead of after it, so
-that no blank is added to what is drawn: `title%%{init: {}}%% T` is printed
-`title %%{init: {}}%%T`. In a sequence, Venn, or C4 diagram, the directive stays
-touching `title`, and in a C4 diagram `accDescription` too.
+In a Gantt chart, a user journey, a timeline, and a sequence, Venn, or C4
+diagram, a directive that touches `title`, as in `title%%{init: {}}%% T`, gets
+one space before it: `title %%{init: {}}%% T`; so does one that touches the `:`
+of `title:` in a sequence diagram, `accDescription` in a C4 diagram, and
+`dateFormat` or `axisFormat` in a Gantt chart.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the space, as
+beside a block comment between two things. mermaid.js removes the directive, so
+where one space or tab follows the directive, the text in the Db can gain a
+space at its start (` T` for `T`), a difference of the Db that the drawing does
+not show where the diagram declares no `white-space`. Where a declared
+`white-space` reaches a title or an axis format, the one space stands before the
+directive instead of after it, so that no blank is added to what is drawn:
+`title%%{init: {}}%% T` is printed `title %%{init: {}}%%T`. The directive stays
+touching in a title of a sequence diagram that holds no text, in a `title` or an
+`accDescription` of a C4 diagram that holds only directives and whitespace, and
+where the text of a title of a Venn or C4 diagram stands on a later line whose
+line break stays.
 
 [fixture: gantt/directives/touching-one-side] [fixture:
 journey/titles-and-sections/title-directive-touching-keyword-space-added]
@@ -7867,9 +7873,18 @@ gantt/directives/axis-format-white-space-touching-keyword-space-moved] [fixture:
 journey/titles-and-sections/title-white-space-touching-keyword-space-moved]
 [fixture:
 timeline/titles-and-sections/title-white-space-touching-keyword-space-moved]
-[fixture: sequence/title/directive-after-keyword-kept] [fixture:
-venn/title/title-directive-touching-keyword-kept] [fixture:
-c4/title-and-accdescription/keyword-directive-touching-kept]
+[fixture: sequence/title/directive-touching-keyword-space-added] [fixture:
+sequence/title/directives-touching-keyword-runs-collapsed] [fixture:
+sequence/title/directives-touching-keyword-line-break-spaced] [fixture:
+sequence/title/directive-touching-keyword-blank-title-kept] [fixture:
+sequence/title/title-white-space-directive-touching-keyword-space-moved]
+[fixture:
+sequence/title/title-white-space-directives-touching-keyword-one-space-moved]
+[fixture:
+sequence/title/title-white-space-directives-touching-keyword-line-break-one-space-moved]
+[fixture: venn/title/title-directive-touching-keyword-space-added] [fixture:
+c4/title-and-accdescription/keyword-directive-touching-space-added] [test: a C4
+title keeps a no-break space at the start of the next line]
 
 A diagram whose frontmatter or directives declare
 [`white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same) draws the
@@ -18928,6 +18943,28 @@ packet field, and a `[`, which take no whitespace on that side: rule 1 prints a
 comment beside such a mark without one, as `x = [/*c*/1];` is printed
 `x = [/*c*/ 1];`.
 
+In gitGraph, quadrant chart, railroad, treemap, treeView, and use case diagrams,
+the directive that touches the keyword or the `:` of a title or an accessibility
+line with no text takes that space too, since mermaid.js draws the same with it:
+`title%%{x}%%` is printed `title %%{x}%%`, and `accTitle:%%{x}%%` is printed
+`accTitle: %%{x}%%`. Where a comment follows on the line, as in
+`title%%{x}%% %% c`, the line stays as written.
+
+[fixture:
+gitgraph/title-and-common-values/bare-lines-directive-touching-space-added]
+[fixture:
+gitgraph/title-and-common-values/bare-title-directive-touching-comment-kept]
+[fixture:
+quadrant/titles-and-accessibility-statements/bare-title-directive-touching-space-added]
+[fixture: railroad/title/bare-title-directive-touching-space-added] [fixture:
+railroad/accessibility-lines/bare-lines-directive-touching-space-added]
+[fixture: treemap/title/bare-title-directive-touching] [fixture:
+treemap/accessibility-lines/bare-lines-directive-touching-space-added] [fixture:
+treeview/title/bare-title-directive-touching] [fixture:
+treeview/accessibility-lines/bare-lines-directive-touching-space-added]
+[fixture:
+usecase/direction-and-accessibility/acctitle-directive-alone-touching-colon-space-added]
+
 After the line that opens a subgraph, a directive keeps touching the id of the
 subgraph or the `]` of its title, as the table says, and takes the space after a
 name of several words. Where spaces or tabs follow the directive at the end of a
@@ -19045,7 +19082,7 @@ the space is rejected, or is read otherwise and drawn otherwise.
 | Gantt                                        | the name of a `section`, the value of `tickInterval`, `off` of `todayMarker`, and `D` of `dateFormat`                                                                                                                                      | is read into the value: a section whose name ends with the space is drawn apart from a section of the same name without it, `tickInterval` draws the default ticks, `todayMarker` draws the line of today, and `dateFormat` reads another format, which draws another axis | [fixture: gantt/directives/line-end-value-touching-kept] [fixture: gantt/directives/line-end-section-run-kept] [fixture: gantt/directives/line-end-tick-interval-run-kept] [fixture: gantt/directives/line-end-today-marker-run-kept] [fixture: gantt/directives/line-end-date-format-d-touching-kept]                                                                                                                            |
 | Gantt                                        | `title`, `section`, `dateFormat`, `axisFormat`, `tickInterval`, `todayMarker`, `excludes`, and `includes` with no text on their line, and `click` and its id where the rest of the statement stands on the next line                       | is rejected                                                                                                                                                                                                                                                                | [fixture: gantt/directives/keyword-before-next-line-joined]                                                                                                                                                                                                                                                                                                                                                                       |
 | Gantt                                        | the format of `axisFormat`, where `white-space` is declared for the labels of the axis                                                                                                                                                     | is drawn as a part of each label, which moves                                                                                                                                                                                                                              | [fixture: gantt/directives/line-end-axis-format-white-space-touching-kept]                                                                                                                                                                                                                                                                                                                                                        |
-| gitGraph                                     | the header before a statement on a later line; the end of a statement                                                                                                                                                                      | is rejected by some of the versions that count (see [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count))                                                                                                                  | [fixture: gitgraph/global-directives/header-touching-kept] [fixture: gitgraph/global-directives/header-colon-touching-kept] [fixture: gitgraph/global-directives/line-end-touching-kept]                                                                                                                                                                                                                                          |
+| gitGraph                                     | the header before a statement on a later line; the end of a statement other than a title or an accessibility line with no text                                                                                                             | is rejected by some of the versions that count (see [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count))                                                                                                                  | [fixture: gitgraph/global-directives/header-touching-kept] [fixture: gitgraph/global-directives/header-colon-touching-kept] [fixture: gitgraph/global-directives/line-end-touching-kept]                                                                                                                                                                                                                                          |
 | ishikawa, kanban, mindmap, sankey            | the header                                                                                                                                                                                                                                 | is rejected before a line of a node or of a link                                                                                                                                                                                                                           | [fixture: ishikawa/inline-directives/header-touching-kept] [fixture: kanban/directives/header-touching-kept] [fixture: mindmap/directives/header-touching-kept] [fixture: sankey/directives/header-touching-kept]                                                                                                                                                                                                                 |
 | requirement, treemap, treeView               | the header                                                                                                                                                                                                                                 | is rejected, also at the end of the text                                                                                                                                                                                                                                   | [fixture: requirement/directives/line-end-touching-kept] [fixture: requirement/directives/header-only-touching-kept] [fixture: treeview/directives/header-touching-kept] [fixture: treeview/directives/header-only-touching-kept] [fixture: treemap/directives/header-touching-kept] [fixture: treemap/directives/header-only-touching-kept]                                                                                      |
 | journey                                      | the name of a `section`                                                                                                                                                                                                                    | is read into the name, and the section is drawn apart from a section of the same name without the space                                                                                                                                                                    | [fixture: journey/directives/line-end-value-touching-kept]                                                                                                                                                                                                                                                                                                                                                                        |
@@ -19085,8 +19122,9 @@ row, the `linkStyle` rows, and the Venn row above name the places where the
 space does more.
 
 A directive right after a `%%` stays touching in every diagram type where only
-whitespace, line breaks, and directives stand between the `%%` and a U+2028, a
-U+2029, or the start of the text that holds the `%%`.
+whitespace, line breaks, and directives stand between the `%%` and a U+2028 or a
+U+2029 that is printed, or the start of a text that is no title and no
+accessibility text.
 
 After a U+2028 or a U+2029, a space would make the `%%` a comment that
 mermaid.js removes, and a text that is drawn then loses the `%%` in the drawing.
@@ -19094,9 +19132,8 @@ mermaid.js removes, and a text that is drawn then loses the `%%` in the drawing.
 [test: a directive after %% that follows a U+2028] [test: a directive after %%
 that follows a U+2029] [test: a directive after %% that a directive and a space
 separate from a U+2028] [test: a directive after %% after a U+2028 that starts a
-title] [test: a directive after %% after a U+2028 that starts a description
-block] [test: a directive after %% after a U+2028 that follows a brace in a
-text] [test: a directive after %% after a U+2028 on the line after accTitle]
+title] [test: a directive after %% after a U+2028 that follows a brace in a
+text]
 
 At the start of a line of a flowchart or a swimlane, a space removes the node
 `%%` in every version that counts.
@@ -19113,11 +19150,30 @@ as where no statement follows.
 [fixture: pie/accessibility-lines/percent-signs-on-value-line-kept] [fixture:
 pie/accessibility-lines/percent-signs-on-value-line-at-text-end-kept]
 
-At the other starts of a text, as in `title %%%%{x}%%`, the directive stays
-touching too.
+Where the `%%` starts another text, as a message of a sequence diagram does, the
+directive stays touching too.
 
-[fixture: gantt/directives/line-end-percent-signs-after-title-line-break-kept]
-[fixture: gantt/directives/line-end-percent-signs-after-block-line-break-kept]
+[fixture: sequence/directives/line-end-percent-signs-starting-message-kept]
+
+In a title and in an accessibility line, the directive takes the space also
+where the `%%` starts the text, since mermaid.js draws the same with it:
+`title %%%%{x}%%` is printed `title %% %%{x}%%`, and `accDescr {%%%%{x}%%}`,
+which is printed as a line with a `:`, `accDescr: %% %%{x}%%`. A U+2028 or a
+U+2029 that starts an accessibility text is left out, and the directive takes
+the space there too.
+
+[fixture: gantt/directives/line-end-percent-signs-after-title-line-break-spaced]
+[fixture: gantt/directives/line-end-percent-signs-after-block-line-break-spaced]
+[fixture: c4/directives/line-end-percent-signs-starting-title-spaced] [fixture:
+c4/directives/line-end-percent-signs-starting-acc-description-spaced] [fixture:
+flowchart/directives/line-end-percent-signs-starting-acctitle-spaced] [fixture:
+flowchart/directives/line-end-swimlane-percent-signs-starting-accdescr-spaced]
+[fixture: journey/directives/line-end-percent-signs-starting-title-spaced]
+[fixture: sequence/directives/line-end-percent-signs-starting-title-spaced]
+[fixture: timeline/directives/line-end-percent-signs-starting-title-spaced]
+[test: a directive after %% after a U+2028 that is left out of a description
+block] [test: a directive after %% after a U+2028 that is left out after
+accTitle]
 
 Where a character of the text stands before the `%%`, in a diagram type where
 the `%%` is part of the text, the drawing is the same with the space, so the
@@ -19285,7 +19341,7 @@ after the directive]
 
 The line that results is printed as a statement written on one line: the blanks
 at its end are dropped, so that `title%%{init: {}}%%` with `T` and spaces on the
-next line is printed `title%%{init: {}}%% T`, and the runs of whitespace in the
+next line is printed `title %%{init: {}}%% T`, and the runs of whitespace in the
 title of a C4 or venn diagram and in a C4 `accDescription` are printed as that
 line prints them, so that `U   V` on the next line is printed `U V`.
 

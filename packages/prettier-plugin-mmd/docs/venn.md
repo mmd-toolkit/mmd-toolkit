@@ -1263,7 +1263,7 @@ A directive that starts the next line keeps the two lines apart: `title`, LF,
 and `  %%{wrap}%% T` stay as they are. A line break after a directive that
 touches `title` is joined (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
-`title%%{wrap}%%`, LF, and `  T` is printed `title%%{wrap}%% T`. Where
+`title%%{wrap}%%`, LF, and `  T` is printed `title %%{wrap}%% T`. Where
 `white-space` is declared for the title, the spaces and tabs that start the next
 line are part of the title, so they are kept after the directive.
 
@@ -1314,13 +1314,14 @@ A directive in such a title can keep some of these gaps as written. Where a
 directive stands after the `;` with text after it, nothing after the `;` on its
 line is changed, the spaces and tabs at the end of the line included, as in
 `title ;  %%{x}%%  T  %%{y}%%  `; the paragraphs below on the directives and
-`%%` text of a title do not apply to that part. Where a directive touches
-`title`, the gap between that directive and the `;` is not changed, as in
-`title%%{x}%%  ;T`. Where a directive ends right before the `;`, the gap after
-the `;` is not changed, as in `title %%{x}%%;   T`.
+`%%` text of a title do not apply to that part. A directive that touches `title`
+takes one space before it, and the spaces and tabs after it are printed as one
+space: `title%%{x}%%  ;T` is printed `title %%{x}%% ;T`. Where a directive ends
+right before the `;`, the gap after the `;` is not changed, as in
+`title %%{x}%%;   T`.
 
 [fixture: venn/title/ignored-semicolon-directive-before-text-kept] [fixture:
-venn/title/ignored-semicolon-directive-touching-keyword-kept] [fixture:
+venn/title/ignored-semicolon-directive-touching-keyword-space-added] [fixture:
 venn/title/ignored-semicolon-directive-touching-semicolon-kept]
 
 Unless the frontmatter or directives of the diagram declare `white-space` for
@@ -1365,9 +1366,9 @@ directives only stay as written (`title T %%{x}%% U` and two spaces is not
 changed). The spaces after a directive that starts the title are printed as one
 space (`title %%{x}%%  T  ` is printed `title %%{x}%% T`), as the Venn column of
 the first table gives, except in the gaps that stay as written beside a `;` that
-the line rule ignores, as above: `title ;%%{x}%%   T` and `title%%{x}%%  ;T` are
-not changed. A directive that starts the title and is not closed can take line
-breaks and the first word of the next line as its argument (see
+the line rule ignores, as above: `title ;%%{x}%%   T` is not changed. A
+directive that starts the title and is not closed can take line breaks and the
+first word of the next line as its argument (see
 [Directives](../../spec/docs/common.md#directives)), so no space is added after
 it, and a line that the title continues on keeps its column: in `title %%{x`
 followed by a line `set A`, the directive takes `set` and the title is `A`, and

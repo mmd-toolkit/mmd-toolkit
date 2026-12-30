@@ -68,6 +68,7 @@ import {
   skipBlanks,
   standsAgainst,
   findClosedDirectiveRangeEndingAt,
+  findClosedDirectiveRangeStartingAt,
   textRead,
 } from "./source.ts"
 
@@ -1613,6 +1614,35 @@ export function trimmedTextDirectiveEdits(
     { range: [range[0], range[0]], replacement: " " },
     ...leadingBlankEdits(source, textStart, " "),
   ]
+}
+
+/**
+ * The edits for a text that starts with a closed directive that touches its
+ * keyword at `range[0]`, which more than directives and blanks follow on the
+ * line: one space is put before that directive, and each directive that starts
+ * the text is followed by one space. Where `drawsBlanks`, a declared
+ * `white-space` shows the blanks of the text, and the blank after the directive
+ * goes instead, so that mermaid.js reads the same text (docs/compatibility.md,
+ * Texts after a keyword that are drawn the same).
+ */
+export function keywordTouchingEdits(
+  source: Source,
+  range: Range,
+  drawsBlanks: boolean,
+): TextEdit[] {
+  const [from, to] = range
+  if (findClosedDirectiveRangeStartingAt(source, from) === undefined) return []
+  const textStart = findTextStart(source, range, isSpaceOrTab)
+  // A text on a later line stays against the keyword, since its line break
+  // stays.
+  if (textStart.start >= to || "\r\n".includes(source.text[textStart.start]))
+    return []
+  const space: TextEdit = { range: [from, from], replacement: " " }
+  if (!drawsBlanks) return [space, ...leadingBlankEdits(source, textStart, " ")]
+  const blank = textStart.blanks.at(0)
+  return blank === undefined
+    ? []
+    : [space, { range: [blank[0], blank[0] + 1], replacement: "" }]
 }
 
 /**

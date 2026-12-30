@@ -54,6 +54,7 @@ import {
   indentsTitleLines,
   keptTextEdits,
   spaceDirectivesEndingText,
+  keywordTouchingEdits,
   trimmedTextDirectiveEdits,
   trimTextAfterKeyword,
 } from "./statement-rules.ts"
@@ -701,10 +702,16 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
           source,
           statement.range,
           [separator, value.range[1]],
-          (line) =>
-            showsBlanks
+          (line) => [
+            ...keywordTouchingEdits(
+              line,
+              [separator, value.range[1]],
+              showsBlanks,
+            ),
+            ...(showsBlanks
               ? []
-              : trimmedTextDirectiveEdits(line, [separator, value.range[1]]),
+              : trimmedTextDirectiveEdits(line, [separator, value.range[1]])),
+          ],
           showsBlanks,
         ),
       )

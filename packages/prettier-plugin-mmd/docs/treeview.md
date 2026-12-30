@@ -2325,15 +2325,17 @@ treeview/title/title-quoted-next]
 A `title` with no text, written with whitespace before a directive or a comment
 on its line, is printed with one space before the first of them, whether the
 whitespace is one character or more, a tab, or, before a directive, a space and
-a U+2028 or U+2029 (a title of whitespace only is a bare `title`), and with none
-where nothing is written between the keyword and the directive: `title`, a
-space, and `%%{init: {}}%%` is printed as it is, and `title`, three spaces, and
-`%%{init: {}}%%` as the first. A U+2028 or U+2029 before a comment that joins
-the next line (`title`, two spaces, the character, and `%% c`, with a row after
-it) keeps the line as written, since replacing U+2028 with an ASCII space
-changes the drawing. The one whitespace character after the keyword is part of
-the keyword to mermaid.js, so a title with no text ends at its keyword, and that
-character is a gap of the line like the whitespace after a title with text.
+a U+2028 or U+2029 (a title of whitespace only is a bare `title`). A directive
+that touches the keyword takes the space too, but not where a comment follows on
+the line: `title%%{init: {}}%%` is printed `title %%{init: {}}%%`, and
+`title%%{x}%% %% c` is not changed. `title`, a space, and `%%{init: {}}%%` is
+printed as it is, and `title`, three spaces, and `%%{init: {}}%%` the same way.
+A U+2028 or U+2029 before a comment that joins the next line (`title`, two
+spaces, the character, and `%% c`, with a row after it) keeps the line as
+written, since replacing U+2028 with an ASCII space changes the drawing. The one
+whitespace character after the keyword is part of the keyword to mermaid.js, so
+a title with no text ends at its keyword, and that character is a gap of the
+line like the whitespace after a title with text.
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as

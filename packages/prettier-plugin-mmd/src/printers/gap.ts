@@ -45,6 +45,7 @@ import { isKeywordWord } from "./timeline-layout.ts"
 import {
   childrenOf,
   collectValueNodes,
+  expectToken,
   toAsciiLowerCase,
   walk,
 } from "./layout.ts"
@@ -63,6 +64,7 @@ import { collapseRuns, isReachedByWhiteSpace } from "./text-runs.ts"
 import {
   findCoveringRange,
   findClosedDirectiveRangeEndingAt,
+  findClosedDirectiveRangeStartingAt,
   findCommentEndingAt,
   findDirectiveEndingAt,
   findDirectiveRangeStartingAt,
@@ -1438,13 +1440,15 @@ export interface LineEndPlace {
 
 /**
  * Whether the directive at `offset` follows a `%%` with only whitespace, line
- * breaks, and directives between the `%%` and a U+2028, a U+2029, or the start
- * of the text that holds the `%%`. Such a directive stays touching
- * (docs/compatibility.md, Directives at the end of a line).
+ * breaks, and directives between the `%%` and a U+2028 or U+2029 that is
+ * printed, or, unless `inTextLine`, the start of the text that holds the `%%`.
+ * Such a directive stays touching (docs/compatibility.md, Directives at the end
+ * of a line).
  */
 export function followsLeadingPercents(
   source: Source,
   offset: number,
+  inTextLine: boolean = isPercentsOfTextLine(source, offset),
 ): boolean {
   // A `%%` that closes a directive is none of its own.
   if (
@@ -1457,12 +1461,54 @@ export function followsLeadingPercents(
     const directive = findClosedDirectiveRangeEndingAt(source, position)
     const before = source.text[position - 1]
     if (directive !== undefined) position = directive[0]
-    else if (before === "\u2028" || before === "\u2029") return true
+    else if (before === "\u2028" || before === "\u2029")
+      return !isLeftOutSeparator(source, position - 1)
     else if (before !== undefined && isWhitespace(before)) position--
     else break
   }
+  if (inTextLine) return false
   const text = findTextNodeAt(source, offset - 2)
   return text === undefined || position <= text.range[0]
+}
+
+/**
+ * Whether the printer leaves out the U+2028 or U+2029 at `offset`, which starts
+ * the text of an accessibility line or of a description block: only whitespace
+ * and directives stand between it and the `:` or the `{`.
+ */
+function isLeftOutSeparator(source: Source, offset: number): boolean {
+  const statement = findStatementBefore(source.root.body, offset)
+  if (statement?.type.includes("Acc") !== true) return false
+  const keyword = expectToken(
+    findStructuralToken(source, statement.range[0]),
+    "an accessibility keyword",
+  )
+  const opening = expectToken(
+    findStructuralToken(source, keyword.range[1]),
+    "the `:` or the `{` of an accessibility statement",
+  )
+  let position = offset
+  for (;;) {
+    const directive = findClosedDirectiveRangeEndingAt(source, position)
+    const before = source.text[position - 1]
+    if (directive !== undefined) position = directive[0]
+    else if (before !== undefined && isWhitespace(before)) position--
+    else return position === opening.range[1]
+  }
+}
+
+/**
+ * Whether the `%%` before `offset` is in a title or a one-line accessibility
+ * line, the `accDescription` of a C4 diagram too, where the space changes
+ * nothing that is drawn, also where the `%%` starts the text.
+ */
+function isPercentsOfTextLine(source: Source, offset: number): boolean {
+  const statement = findStatementBefore(source.root.body, offset)
+  return (
+    statement !== undefined &&
+    (isTextLine(statement) || statement.type === "C4AccDescriptionStatement") &&
+    statement.range[1] >= offset
+  )
 }
 
 /** The node without children that holds `offset`. */
@@ -1500,7 +1546,8 @@ export function takesSpaceAfterRewrittenText(
 ): boolean {
   return (
     (isLeftOut || !source.ignoredSemicolons.has(item.range[0] - 1)) &&
-    !followsLeadingPercents(source, item.range[0])
+    // The line that is printed with the `:` is an accessibility line.
+    !followsLeadingPercents(source, item.range[0], true)
   )
 }
 
@@ -1520,6 +1567,10 @@ export function takesSpaceAtLineEnd(
   const before = source.text[offset - 1]
   if (before === undefined || isWhitespace(before)) return false
   if (followsLeadingPercents(source, offset)) return false
+  // What follows such a line on the same line in the source is printed on the
+  // next line, but for a comment.
+  if (place === undefined && endsBareTextLine(source, offset))
+    return !isFollowedByCommentOnLine(source, end)
   // A block printer asks only for the directives that end a printed line.
   // Without it, the line stays as the source has it, with what stands before the
   // item beside it. The directives before it are asked first: that holds for all
@@ -1533,6 +1584,37 @@ export function takesSpaceAtLineEnd(
   )
     return false
   return !staysTouching(source, item, place ?? findPlaceAt(source, offset))
+}
+
+/**
+ * The diagram types where `staysTouching` does not give the space before a
+ * directive that touches the keyword or the colon of a title or an
+ * accessibility line with no text, which is printed there all the same
+ * (docs/compatibility.md, Directives at the end of a line).
+ */
+const bareTextLineSpacedBodies: ReadonlySet<string> = new Set([
+  "GitgraphDiagram",
+  "UsecaseDiagram",
+])
+
+/**
+ * Whether `offset` ends the keyword or the colon of a title or an accessibility
+ * line with no text, in a diagram of `bareTextLineSpacedBodies`. The value of
+ * such a line holds the blanks after the directives that touch it, where there
+ * are some.
+ */
+function endsBareTextLine(source: Source, offset: number): boolean {
+  if (!bareTextLineSpacedBodies.has(source.root.body.type)) return false
+  const statement = findStatementBefore(source.root.body, offset)
+  return (
+    statement !== undefined &&
+    isTextLine(statement) &&
+    (source.text[offset - 1] === ":" ||
+      source.text.slice(offset - "title".length, offset) === "title") &&
+    "value" in statement &&
+    (statement.value === null ||
+      (statement.value as { value: string }).value.trim() === "")
+  )
 }
 
 /** The printed line that a directive at `offset` ends. */
@@ -1817,14 +1899,6 @@ function staysTouching(
         before === '"' &&
         findRespellings(source).get(statement.value.range[0]) === undefined
       )
-    // A directive that touches the `:` of an accessibility line stays touching
-    // (docs/usecase.md, Accessibility lines). Another `:` ends a text.
-    case "UsecaseAccTitleStatement":
-    case "UsecaseAccDescrStatement":
-      return (
-        before === ":" &&
-        (statement.value === null || statement.value.range[0] >= offset)
-      )
     // With the space, an empty second description after the `:` draws an empty
     // paragraph. A second description is drawn with its ends where
     // `white-space` is declared.
@@ -2002,6 +2076,22 @@ function isFollowedByComment(source: Source, offset: number): boolean {
         !source.text.startsWith("%%{", position)
       )
     position = range[1]
+  }
+}
+
+/**
+ * Whether a comment follows `offset` on the line that is printed: only spaces,
+ * tabs, and directives stand before it, so that no U+2028 or U+2029 puts it on
+ * the next line.
+ */
+function isFollowedByCommentOnLine(source: Source, offset: number): boolean {
+  let position = offset
+  for (;;) {
+    while (isSpaceOrTab(source.text[position])) position++
+    const directive = findClosedDirectiveRangeStartingAt(source, position)
+    if (directive === undefined)
+      return findTriviaAt(source, position)?.type === "Comment"
+    position = directive[1]
   }
 }
 
