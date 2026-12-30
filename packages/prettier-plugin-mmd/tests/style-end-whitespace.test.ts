@@ -738,13 +738,13 @@ const closingsAfterKeptStyleLines: readonly Case[] = [
   ],
   [
     "such a `;` in a `global` of an agentflow diagram",
-    "agentflow-beta\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nflow S\naccDescr %%{x}%%{style:#x}accDescr {};end\n",
-    "agentflow-beta\n  global\n    accDescr {\n};classDef c fill:red\u000b\n  end\n  flow S\n    accDescr %%{x}%%: style:#x\n    accDescr {}\n    ;\n  end\n",
+    "agentflow-beta TB\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nflow S\naccDescr %%{x}%%{style:#x}accDescr {};end\n",
+    "agentflow-beta TB\n  global\n    accDescr {\n};classDef c fill:red\u000b\n  end\n  flow S\n    accDescr %%{x}%%: style:#x\n    accDescr {}\n    ;\n  end\n",
   ],
   [
     "such a `;` of a `global` in a `flow` printed as written",
-    'agentflow-beta\nflow Outer["Outer"]\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nend;Z[style:#z;];Y[w;]\nflow S\naccDescr %%{x}%%{style:#x}accDescr {};end\n',
-    'agentflow-beta\n  flow Outer["Outer"]\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nend;Z[style:#z;];Y[w;]\n  flow S\naccDescr %%{x}%%{style:#x}accDescr {};end\n',
+    'agentflow-beta TB\nflow Outer["Outer"]\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nend;Z[style:#z;];Y[w;]\nflow S\naccDescr %%{x}%%{style:#x}accDescr {};end\n',
+    'agentflow-beta TB\n  flow Outer["Outer"]\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nend;Z[style:#z;];Y[w;]\n  flow S\naccDescr %%{x}%%{style:#x}accDescr {};end\n',
   ],
   [
     "a subgraph that follows a stretch printed as written on its last line",

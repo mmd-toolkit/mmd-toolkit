@@ -611,10 +611,8 @@ drawing shows that no version that counts needs the form.
 | [C4](./compatibility.md#c4-argument-units-and-physical-lines)                                                                | a line of spaces after a comment on the header, on the opening line of a boundary, or on its `}`, before another statement                                                                                                                                                                                                                                                             | the line empty, or none at the start of a block                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                | [fixture: c4/header/comment-after-header-recovery] [fixture: c4/boundary-bodies/comment-after-open-recovery] [fixture: c4/boundary-bodies/closer-comment]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | [C4](./c4.md#line-rule-and-semicolons)                                                                                       | `Person(a, "style:","#x;")`                                                                                                                                                                                                                                                                                                                                                            | `Person(a, "style:", "#x;")`                                                                                            | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [fixture: c4/line-rule-and-semicolons/stretch-gap-touching-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | [C4](./c4.md#line-rule-and-semicolons)                                                                                       | `Person(a, "style:" , "#x;")`                                                                                                                                                                                                                                                                                                                                                          | `Person(a, "style:", "#x;")`                                                                                            | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [fixture: c4/line-rule-and-semicolons/stretch-gap-spaced-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| [C4](./c4.md#quotes)                                                                                                         | `Person("d" "D")`                                                                                                                                                                                                                                                                                                                                                                      | `Person(d "D")`                                                                                                         | [3](./printed-form.md#3-a-spelling)                                                        | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 reject the other form                                                                               | [fixture: c4/quotes/names-before-a-gap-as-written]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [C4](./c4.md#quotes)                                                                                                         | `Person("f")`                                                                                                                                                                                                                                                                                                                                                                          | `Person(f)`                                                                                                             | [3](./printed-form.md#3-a-spelling)                                                        | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 reject the other form                                                                               | [fixture: c4/quotes/names-before-a-gap-as-written]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [C4](./c4.md#quotes)                                                                                                         | `Person(a, He said "hi", "D")`                                                                                                                                                                                                                                                                                                                                                         | `Person(a, "He said "hi"", "D")`                                                                                        | [3](./printed-form.md#3-a-spelling)                                                        | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                                     | [fixture: c4/quotes/texts-that-stay-without-quotes]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| [C4](./c4.md#quotes)                                                                                                         | `"G"<tab>H`, a text after a quoted text and a tab                                                                                                                                                                                                                                                                                                                                      | `"G"<tab>"H"`                                                                                                           | [3](./printed-form.md#3-a-spelling)                                                        | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                                     | [fixture: c4/quotes/texts-that-stay-without-quotes]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | [C4](./c4.md#quotes)                                                                                                         | `E` at the start of its line in `Person(d,`, a line break, `E, "F",)`                                                                                                                                                                                                                                                                                                                  | `"E"`                                                                                                                   | [3](./printed-form.md#3-a-spelling)                                                        | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                                     | [fixture: c4/quotes/texts-that-stay-without-quotes]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | [C4](./compatibility.md#a-comment-line-after-u2028-or-u2029)                                                                 | `accDescription D`, U+2028 or U+2029, and a comment line at the end of the text                                                                                                                                                                                                                                                                                                        | a line break or a space in place of the separator                                                                       | [comment line](#a-comment-line-after-u2028-or-u2029)                                       | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 give another accessible description with either form                                                 | [test: a C4 accDescription that ends with U+2028 before a comment line at the end of the text] [test: a C4 accDescription that ends with U+2029 before a comment line at the end of the text]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [C4](./c4.md#argument-forms)                                                                                                 | a run of spaces or tabs in the label, the technology, or the description of an element, `Person(a, "x  y")`, with `white-space` declared                                                                                                                                                                                                                                               | the run as one space                                                                                                    | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 and 11.7.0 draw the other form differently                                                                                                                          | [fixture: c4/argument-forms/white-space-theme-css-runs-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -5954,18 +5952,19 @@ and tabs between it and the text before it on its line. One between the `{` and
 the text on the line of the `{` stands between two parts of the statement, and
 is printed as spaces and tabs are where
 [Line separators](./sequence.md#line-separators) prints it so, before a mark or
-a word: `accDescr {`, a U+2028, two spaces, `x`, a line break, and `y}` are
-printed `accDescr { x`, a line break, and an indented `y}`. It also stays where
-that line holds a `;` that the line rule ignores, so `accDescr {`, a U+2028, two
-spaces, and `a style:#x  ; c}` keeps it. A C4 block that holds a `;` can stay as
-written as a whole, as [Description blocks](./c4.md#description-blocks) says, so
-`accDescr {`, a U+2028, two spaces, `a ;`, a line break, and `c}` keeps it.
-Where the block is printed with the colon, one before or after the text is
-dropped, since mermaid.js removes the whitespace at both ends of the text:
-`accDescr {x y`, two spaces, a U+2028, and `}` are printed `accDescr: x y`. Only
-one between a directive and the text after it stays as written:
-`accDescr {%%{x}%%`, a U+2028, and `a}` are printed `accDescr: %%{x}%%`, the
-U+2028, and `a`.
+a word. Where the braces go on lines of their own, it is left out with the other
+whitespace there: `accDescr {`, a U+2028, two spaces, `x`, a line break, and
+`y}` are printed `accDescr {`, `x`, `y`, and `}` on four lines. It also stays
+where that line holds a `;` that the line rule ignores, so `accDescr {`, a
+U+2028, two spaces, and `a style:#x  ; c}` keeps it. A C4 block that holds a `;`
+can stay as written as a whole, as
+[Description blocks](./c4.md#description-blocks) says, so `accDescr {`, a
+U+2028, two spaces, `a ;`, a line break, and `c}` keeps it. Where the block is
+printed with the colon, one before or after the text is dropped, since
+mermaid.js removes the whitespace at both ends of the text: `accDescr {x y`, two
+spaces, a U+2028, and `}` are printed `accDescr: x y`. Only one between a
+directive and the text after it stays as written: `accDescr {%%{x}%%`, a U+2028,
+and `a}` are printed `accDescr: %%{x}%%`, the U+2028, and `a`.
 
 [test: accessibility blocks: class runs before an ignored semicolon that text
 follows] [test: accessibility blocks: class runs before an ignored semicolon in
@@ -6012,7 +6011,11 @@ block stays as written: after another `;` in some diagram types, and in the C4
 blocks that stay as written for a `;` (see
 [Description blocks](./c4.md#description-blocks)). The rules of each diagram
 type say what stands before the `}`, and what a directive or another `;`
-changes.
+changes. Where the `}` of a block goes to a line of its own, such a `;` stays at
+the end of the line of the text.
+
+[fixture:
+flowchart/multi-line-values/accdescr-block-braces-space-before-semicolon-dropped]
 
 [test: accessibility blocks: flowchart whitespace-at-the-end-of-the-text] [test:
 accessibility blocks: pie whitespace-at-the-end-of-the-text] [test:
@@ -9986,7 +9989,7 @@ after the closing quote where the text stands in quotes.
 | the texts of a sequence diagram (a message, a note, the label of a block, the description after `as`)                                                                                                                                                                                                             | one space                 | one space                   |
 | the second description of a state alias                                                                                                                                                                                                                                                                           | one space                 | one space                   |
 | the quoted items and transition labels of a cynefin diagram, the tag of a gitGraph commit, the quoted axis ends of a quadrant chart, and the quoted names of a treemap                                                                                                                                            | one space                 | one space                   |
-| the quoted labels of an axis and a curve of a radar chart, of a block and of a one-bit field of a packet diagram, and of a set and a union of a Venn diagram, and the class name of a `class` line of a block diagram                                                                                             | one space                 | one space                   |
+| the quoted labels of an axis and a curve of a radar chart, of a block and of a field of a packet diagram, and of a set and a union of a Venn diagram, and the class name of a `class` line of a block diagram                                                                                                     | one space                 | one space                   |
 | the quoted names of the points and quadrants of a quadrant chart, the title of a group and a service and the quoted icon text of an architecture diagram, and the strings of a railroad diagram                                                                                                                   | one space                 | one space                   |
 | the title of a `box` of a sequence diagram, the labels of links and arrows of a Wardley map, and the quoted value of a sankey link                                                                                                                                                                                | one space                 | one space                   |
 | the text of a node of an ishikawa diagram                                                                                                                                                                                                                                                                         | one space                 | one space                   |
@@ -10038,6 +10041,8 @@ two, and as one once it is one space.
 
 [test: a run before a cut directive in a label of a radar axis] [test: a run
 before a cut directive in a label of a packet field of one bit] [test: a run
+before a cut directive in a label of a packet field of a range] [test: a run
+before a cut directive in a label of a packet field of a count] [test: a run
 before a cut directive in a title of an architecture service] [test: a run
 before a cut directive in a title of a box of a sequence diagram] [test: a run
 before a cut directive in a description of a state] [test: a run before a cut
@@ -10150,18 +10155,26 @@ defined below), the labels, technologies, types, and descriptions among the
 arguments of a C4 diagram, the items and the labels of the transitions of a
 Cynefin diagram, the tags of a gitGraph, the names of the tasks of a user
 journey, the periods and events of a timeline, the literals of an ishikawa
-diagram, the labels of the fields of a packet diagram that are written with a
-single position or with a range whose two ends are the same and that has only
-whitespace and the `-` between them (`0-0`, which is printed as the position
-alone), the labels of the `set`, `union`, and `text` statements of a Venn
-diagram, the links of a Wardley map and the names of its accelerators,
-deaccelerators, and evolution stages (between quotes also the spaces and tabs at
-the ends; see [Names and quotes](./wardley.md#names-and-quotes)), the names of a
-treemap, the values of the links of a sankey diagram, and the strings and
-special sequences of a railroad diagram, and the `accTitle` of an architecture,
-C4, cynefin, info, packet, radar, railroad, timeline, treemap, treeView, and
-Wardley diagram (see the item on the `accTitle` below). A string of spaces and
-tabs only is printed as one space: `["   "]` is printed `[" "]`.
+diagram, the labels of the fields of a packet diagram, whether written with a
+single position, a range, or a count, the labels of the `set`, `union`, and
+`text` statements of a Venn diagram, the links of a Wardley map and the names of
+its accelerators, deaccelerators, and evolution stages (between quotes also the
+spaces and tabs at the ends; see
+[Names and quotes](./wardley.md#names-and-quotes)), the names of a treemap, the
+values of the links of a sankey diagram, and the strings and special sequences
+of a railroad diagram, and the `accTitle` of an architecture, C4, cynefin, info,
+packet, radar, railroad, timeline, treemap, treeView, and Wardley diagram (see
+the item on the `accTitle` below). A string of spaces and tabs only is printed
+as one space: `["   "]` is printed `[" "]`.
+
+mermaid.js draws no key of a named attribute of a C4 diagram: it holds each
+value under the name of its key, a key that names a field holds no whitespace,
+and nothing reads the value of any other key. A run in a key is therefore
+printed as one space, and a line that starts inside a key takes the indentation
+of a continuation line (see [Named attributes](./c4.md#named-attributes)).
+
+[fixture: c4/named-attributes/key-runs-one-space] [fixture:
+c4/named-attributes/key-lines-indented]
 
 One space is the least that keeps such a string in the title of a subgraph of a
 flowchart or a swimlane diagram and of a flow of an agentflow diagram, in the
@@ -10192,10 +10205,14 @@ c4/argument-forms/text-places-element-runs-collapsed] [fixture:
 flowchart/accessibility-lines/swimlane-description-runs-collapsed] [fixture:
 packet/label-content/label-padding] [fixture:
 packet/label-content/label-tabs-collapsed] [fixture:
-packet/label-content/range-label-runs-kept] [fixture:
-packet/label-content/count-label-runs-kept] [fixture:
-packet/label-content/count-one-label-runs-kept] [fixture:
-packet/label-content/equal-range-label-runs] [fixture:
+packet/label-content/range-label-runs-collapsed] [fixture:
+packet/label-content/range-label-tabs-collapsed] [fixture:
+packet/label-content/count-label-runs-collapsed] [fixture:
+packet/label-content/count-one-label-runs-collapsed] [fixture:
+packet/label-content/count-label-tabs-collapsed] [fixture:
+packet/label-content/count-one-label-tabs-collapsed] [fixture:
+packet/label-content/equal-range-yaml-between-ends-label-runs-collapsed]
+[fixture: packet/label-content/equal-range-label-runs] [fixture:
 packet/label-content/equal-range-label-runs-white-space-kept] [fixture:
 packet/label-content/equal-range-label-runs-directive-kept] [fixture:
 venn/labels/union-label-runs-collapsed] [fixture:
@@ -10212,21 +10229,12 @@ wardley/flows/flow-ports-and-label] [fixture: sankey/values/runs-collapsed]
 
 These stay as written:
 
-- The labels of packet fields written with a range whose two ends differ or with
-  a count, or with a range whose two ends are the same and that has something
-  other than whitespace and the `-` between them, the labels of the arrows of an
-  architecture diagram, the ids in quotes of the `text` statements of a Venn
-  diagram, and the annotation lines after the `:` of a class name that
-  mermaid.js draws without their text (`A : <<inter   face>>` is drawn as `<>`).
+- The labels of the arrows of an architecture diagram, the ids in quotes of the
+  `text` statements of a Venn diagram, and the annotation lines after the `:` of
+  a class name that mermaid.js draws without their text (`A : <<inter   face>>`
+  is drawn as `<>`).
 
-  [fixture: packet/label-content/range-label-runs-kept] [fixture:
-  packet/label-content/range-label-tabs-kept] [fixture:
-  packet/label-content/count-label-runs-kept] [fixture:
-  packet/label-content/count-one-label-runs-kept] [fixture:
-  packet/label-content/count-label-tabs-kept] [fixture:
-  packet/label-content/count-one-label-tabs-kept] [fixture:
-  packet/label-content/equal-range-yaml-between-ends-label-runs-kept] [fixture:
-  architecture/arrow-labels/edge-label-runs-kept] [fixture:
+  [fixture: architecture/arrow-labels/edge-label-runs-kept] [fixture:
   architecture/arrow-labels/edge-label-tabs-kept] [fixture:
   venn/labels/text-label-runs-kept] [fixture: venn/labels/text-label-tabs-kept]
   [fixture: venn/labels/implicit-text-label-runs-kept] [fixture:
@@ -15321,13 +15329,13 @@ a venn label whose Db differs in a run of spaces or tabs (see
 3 pairs of a use case diagram and 2 pairs of an agentflow diagram whose Db
 differs in the whitespace of a style, and 2 pairs of a C4 diagram whose Db
 differs in a run of spaces or tabs in a text. The printer does not rewrite a
-range of a packet diagram that has a hidden YAML block between its ends, or the
-colon of a cynefin header that a `;` touches, or of a cynefin or radar header
-that the `---` of a hidden YAML block touches. A range whose ends are written
-the same and that has no hidden YAML block between them is printed as the
-position alone, also where a hidden YAML block follows it. When the pinned
-mermaid.js is updated, the examples are counted again and each kind is compared
-again.
+range of a packet diagram that has something other than whitespace and the `-`
+between its ends, such as a hidden YAML block or a directive, or the colon of a
+cynefin header that a `;` touches, or of a cynefin or radar header that the
+`---` of a hidden YAML block touches. A range whose ends are written the same
+and that has only whitespace and the `-` between them is printed as the position
+alone, also where a hidden YAML block follows it. When the pinned mermaid.js is
+updated, the examples are counted again and each kind is compared again.
 
 [fixture: packet/block-forms-and-order/equal-range-yaml-between-ends-kept]
 [fixture: packet/block-forms-and-order/equal-range-yaml-after-single] [fixture:
@@ -15788,6 +15796,15 @@ outside makes some version that counts draw `TB` and `TD` differently (see
 [fixture: flowchart/direction/header-tb-without-subgraph] [fixture:
 flowchart/direction/header-tb-unlinked-subgraph-kept] [fixture:
 flowchart/link-label-form/flowchart-header-both-forms-kept]
+
+A header without a direction is printed with `TD` in a flowchart, under the same
+condition as `TB`, and with `TB` in an agentflow diagram, and a direction symbol
+is printed as its word (see [Direction](./flowchart.md#direction) and
+[Header](./agentflow.md#header)).
+
+[fixture: flowchart/direction/header-no-direction] [fixture:
+agentflow/header/header-only] [fixture: flowchart/direction/header-symbol-v]
+[fixture: agentflow/header/header-symbol-v]
 
 ### The relationships of an ER diagram
 
@@ -18312,22 +18329,21 @@ follows them right away and the text without quotes is read the same, as
 [Quotes](./c4.md#quotes) says; the label, the technology, the type, and the
 description of an element are printed in quotes. An argument without quotes runs
 to the next `,`, and mermaid.js reads a string only after ASCII spaces, so an
-alias that a space, a tab, a line break, or another string follows, and the last
-argument of a call (which without quotes takes the `)` into its text), stay in
-quotes, and a text that holds a `"` or a line break, that stands after a string
-with a tab, a line break, or a space other than the ASCII space between them or
-at the start of its line, or that is not followed by a `,` on its line, stays
-without them; a tab or another space after a `,` or a `(` is replaced by one
-space and does not stop it. The description of a node and of a relationship, the
-arguments of `RelIndex` after the index and the two ends, the sprite, the tags,
-the link, and the tags that stand at the third place of `Enterprise_Boundary`,
-`System_Boundary`, and `Container_Boundary` stand in quotes where the label of
-an element would. The settings of an update are written as named attributes in
-the examples, or not at all, and stay as written, and so does a named attribute,
-whose value is a string in every form and whose key holds the quotes. For a bare
-color pair such as `UpdateElementStyle(a, red, white,)`, keeping both colors
-bare shows their shared role; adding quotes to only `red` would make two
-settings of the same kind look different (see [Quotes](./c4.md#quotes)).
+alias that a space, a tab, or a line break follows, and the last argument of a
+call (which without quotes takes the `)` into its text), stay in quotes, and a
+text that holds a `"` or a line break, that stands at the start of its line, or
+that is not followed by a `,` on its line, stays without them; a tab or another
+space after a `,` or a `(` is replaced by one space and does not stop it. The
+description of a node and of a relationship, the arguments of `RelIndex` after
+the index and the two ends, the sprite, the tags, the link, and the tags that
+stand at the third place of `Enterprise_Boundary`, `System_Boundary`, and
+`Container_Boundary` stand in quotes where the label of an element would. The
+settings of an update are written as named attributes in the examples, or not at
+all, and stay as written, and so does a named attribute, whose value is a string
+in every form and whose key holds the quotes. For a bare color pair such as
+`UpdateElementStyle(a, red, white,)`, keeping both colors bare shows their
+shared role; adding quotes to only `red` would make two settings of the same
+kind look different (see [Quotes](./c4.md#quotes)).
 
 [fixture: c4/quotes/style-colors-as-written]
 
@@ -19151,6 +19167,73 @@ gitgraph/hidden-yaml/header-closer-directive-before-left-out-colon-spaced]
 [corpus fixture: xychart/div-title-digit-after-axis-trailing-space] [corpus
 fixture: xychart/div-title-digit-after-quoted-axis-title-trailing-space] [corpus
 fixture: xychart/div-title-digit-after-axis-space-and-directive]
+
+## Directives between two statements
+
+In a diagram of any type but treemap, treeView, and Venn diagrams, a closed
+directive between the header and a statement, or between two statements, on one
+line stands on a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says.
+So does one between the line that opens a body and its first statement, and one
+between two attributes of an entity in an ER diagram.
+
+[fixture: flowchart/directives/same-line-as-statements] [fixture:
+gantt/statements-one-per-line/directive-after-statement] [fixture:
+state/composite-states/split-directive-in-body] [fixture:
+er/attribute-spacing/directive-between-attributes-on-a-line] [fixture:
+sequence/directives/split-directive-gap]
+
+A directive before a `;` that separates statements is not between them: it ends
+the line of the statement before it, and the `;` becomes the line break. A
+directive after that `;` is between them.
+
+[fixture:
+flowchart/statements-one-per-line/separated-by-semicolons-meets-others]
+[fixture:
+sequence/statements-one-per-line/directive-and-space-after-semicolon-before-statement]
+
+No line of only a directive is made before the first node of a mindmap, a kanban
+board, or an ishikawa diagram, since mermaid.js rejects one there. The documents
+of [mindmap](./mindmap.md#root-on-header-line), [kanban](./kanban.md#header),
+and [ishikawa](./ishikawa.md#root-on-header-line) say what is printed there.
+
+Where the statements of a line stay on one line, the directives between them
+stay there too, as on a line of a Gantt chart that holds a `;` (see
+[Lines that hold a `;`](#lines-that-hold-a-)).
+
+[fixture: gantt/directives/directive-kept-on-a-semicolon-line] [fixture:
+gantt/directives/directive-after-a-tick-interval-kept-on-a-semicolon-line]
+[fixture:
+gantt/directives/directive-after-an-axis-format-kept-on-a-semicolon-line]
+
+A date format, an axis format, and a tick interval of a Gantt chart that such a
+directive follows are printed without it and without the whitespace before it.
+
+[fixture: gantt/directives/directive-after-an-axis-format] [fixture:
+gantt/directives/directive-after-a-date-format]
+
+Where the whitespace beside such a directive is part of the value, it stays:
+what stands before the directive and after it ends the line of the value, so
+that mermaid.js reads the value as before. It is part of a tick interval, which
+is matched whole, of a date format of `D` or of whitespace only, and of an axis
+format whose spaces a declared `white-space` draws (see
+[Settings](./gantt.md#settings)).
+
+[fixture: gantt/directives/directive-touching-a-tick-interval] [fixture:
+gantt/directives/directive-touching-a-tick-interval-before-a-space] [fixture:
+gantt/directives/directive-after-a-tick-interval-before-a-space] [fixture:
+gantt/directives/directives-after-a-tick-interval] [fixture:
+gantt/directives/directive-after-the-date-format-d] [fixture:
+gantt/directives/directive-after-a-blank-date-format] [fixture:
+gantt/directives/directive-after-the-keyword-of-a-blank-date-format] [fixture:
+gantt/directives/directive-after-an-axis-format-with-white-space]
+
+Where only directives follow such a setting on its line, no statement stands
+after them, so none of this applies: they end the line, and are printed as
+[Directives at the end of a line](#directives-at-the-end-of-a-line) says.
+
+[fixture: gantt/directives/directives-ending-a-tick-interval-line] [fixture:
+gantt/directives/directives-ending-a-blank-date-format-line]
 
 ## Line breaks after a directive
 
@@ -22255,6 +22338,16 @@ do in a block that holds nothing else.
 mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it.
 
+Text written on the line of the `{`, and a `}` written after the text, go to
+lines of their own where the text is over lines: `accDescr {first` and `second}`
+are printed `accDescr {`, `first`, `second`, and `}`.
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) gives
+this form and names the blocks that keep their braces where they are written.
+
+[fixture: gantt/whitespace-between-tokens/description-block-text-on-brace-lines]
+[fixture:
+flowchart/multi-line-values/block-text-on-opening-line-then-directive-line-with-closer]
+
 Where only directives stand before the `}` on its line, they make a line of the
 block at that level, and the `}` goes to the line after it, except where the
 block holds only directives and that line is joined to the line before it, as
@@ -22351,7 +22444,9 @@ the remaining whitespace with the opening brace. Spaces after an opening-line
 directive are therefore outside both the directive and the description, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them as
 spaces and tabs at the end of a line. A directive after the `{` is kept on the
-line of the `{`. Text on the line of the `{` is spaced as any other token. This
+line of the `{`, unless text follows it there in a block whose braces go on
+lines of their own, where it stands on the line of that text. Text on the line
+of the `{` of a block that keeps its braces is spaced as any other token. This
 holds in every diagram type that has the block. In a flowchart, the opening line
 of a block over several lines stays as written where a directive and a U+2028 or
 a U+2029 stand on it before the text.
@@ -24863,6 +24958,53 @@ with line feeds.
 with other line endings] [test: a class diagram with other line endings] [test:
 a state diagram with other line endings]
 
+## The default size limit
+
+Where a diagram is longer than `maxTextSize`, 50000 UTF-16 code units by
+default, mermaid.js draws the message `Maximum text size in diagram exceeded`
+instead of its figure. A site can raise the limit, and the text of a diagram
+cannot. So where a text is within 50000 units as it is given and would be longer
+once formatted, the whole text is kept as written, the frontmatter included.
+
+[fixture: flowchart/indentation/default-size-at-limit-after-formatting]
+[fixture: flowchart/indentation/default-size-over-after-formatting] [fixture:
+flowchart/indentation/default-size-frontmatter-kept-with-the-diagram] [fixture:
+flowchart/indentation/default-size-at-limit-as-written] [fixture:
+pie/indentation/default-size-after-kept-prefix] [fixture:
+railroad/calls/default-size-written-calls-kept]
+
+The length is counted without the frontmatter and the blank lines after it, the
+directives, the comment lines, and the whitespace at the start. An unclosed
+directive also takes the whitespace after its argument. A line that holds `%%`
+and nothing else is no comment line, and it is counted. So is the line break at
+the end of the formatted text, also in a code block of Markdown, whose content
+ends with one.
+
+[fixture: flowchart/indentation/default-size-frontmatter-not-counted] [fixture:
+flowchart/indentation/default-size-directives-not-counted] [fixture:
+flowchart/indentation/default-size-moved-directive-not-counted] [fixture:
+flowchart/indentation/default-size-comment-lines-not-counted] [fixture:
+flowchart/indentation/default-size-leading-blank-lines-not-counted] [fixture:
+flowchart/indentation/default-size-unclosed-directive-not-counted] [fixture:
+flowchart/indentation/default-size-bare-comment-mark-counted] [test: counts the
+last line break of a code block against the default size limit]
+
+A text that is longer than 50000 units as it is given is formatted, except in
+agentflow and eventmodeling: mermaid.js draws it only on a site that raises the
+limit.
+
+[fixture: flowchart/indentation/default-size-over-as-written]
+
+mermaid.js also keeps or removes the comment lines of agentflow and
+eventmodeling by a length, one that counts them. Those two keep the diagram as
+written where that length reaches 50000 units, as written or as formatted (see
+[Agentflow default size branches](./agentflow.md#default-size-branches) and
+[Eventmodeling default size branches](./eventmodeling.md#default-size-branches)).
+
+[fixture: agentflow/default-size-branches/size-final-line-feed-crossing]
+[fixture:
+eventmodeling/default-size-branches/size-at-limit-indented-comment-looking-line]
+
 ## Markdown code blocks
 
 Prettier removes whitespace at the end of the last line of every code block in
@@ -25025,7 +25167,8 @@ kanban: comment-ls-split-count] [test: a kanban diagram with other line endings]
 ## C4 argument units and physical lines
 
 C4 keeps every written argument unit and slot, including nulls, empty strings,
-ignored indices and sprites, excess arguments, and adjacent units. Bare and
+ignored indices and sprites, excess arguments, and adjacent units, between which
+a comma is added (see [Argument spacing](./c4.md#argument-spacing)). Bare and
 quoted forms are printed as [The quotes of a text](#the-quotes-of-a-text) says;
 a non-ASCII-space prefix before a bare quote or `$` stays because it selects
 bare lexing. A whitespace-only unit after a quoted argument remains a unit. See
@@ -25035,8 +25178,10 @@ the [C4 rules](./c4.md).
 c4/empty-entries/named-null-slots] [fixture: c4/number-like-text/excess-kept]
 [test: c4: tab-before-quote] [test: c4: bare-dollar-prefix]
 
-Ordinary named-attribute gaps format as `$key = "value"`, keeping key and quoted
-contents intact. The `=` gives the named attribute its value, so
+Ordinary named-attribute gaps format as `$key = "value"`, keeping the quoted
+contents intact and the key but for its whitespace (see
+[Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+The `=` gives the named attribute its value, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space on
 each side for spaces and tabs, as Prettier prints JavaScript
 `function f(a=1) {}` as `function f(a = 1) {}`.
@@ -25463,15 +25608,17 @@ usecase/frontmatter-yaml/frontmatter-zero]
 Native `@{...}` metadata is parsed and validated syntax: only structural
 whitespace and the quotes of keys and scalars change, the quotes as
 [Quotes](./usecase.md#quotes) says (`'icon' : 'person'` is printed
-`icon: "person"`), with all written separators, order and duplicates retained,
-and the empty lines as [Native metadata](./usecase.md#native-metadata) says.
-Reordering the repeated `icon` of `U@{icon:'x',icon:''}` changes the drawing.
-JSON table data is opaque, including its number/escape spelling and property
-order, but the `{` of its head touches the `@`; eligible margins follow
-[JSON tables](./usecase.md#json-tables). Swapping two properties of a JSON table
-changes the drawing. Formatting fixtures without supplied effects use the shared
-null Db comparison and written-source check; the corpus uses recorded effects
-where available. The padding of a CSS declaration around its first colon follows
+`icon: "person"`). Written separators, order and duplicates are retained, except
+a trailing comma of braces printed on one line, and the empty lines are printed
+as [Native metadata](./usecase.md#native-metadata) says. Reordering the repeated
+`icon` of `U@{icon:'x',icon:''}` changes the drawing. JSON table data is opaque,
+including its number/escape spelling and property order, but the `{` of its head
+touches the `@` and its braces on one line have one space inside; eligible
+margins follow [JSON tables](./usecase.md#json-tables). Swapping two properties
+of a JSON table changes the drawing. Formatting fixtures without supplied
+effects use the shared null Db comparison and written-source check; the corpus
+uses recorded effects where available. The padding of a CSS declaration around
+its first colon follows
 [Styles that are drawn the same](#styles-that-are-drawn-the-same); the runs in a
 declaration are printed as one space as well. A run between the words of a
 usecase CSS declaration becomes one space.
@@ -25564,13 +25711,18 @@ usecase/stereotypes/final-gt] [fixture: usecase/stereotypes/attribute-final-gt]
 Except for padding kept with U+2028 or U+2029 (see
 [Stereotypes](./usecase.md#stereotypes)), the whitespace beside a directive
 (`%%{x}%%`) is printed as the table below gives. A directive before the `<<` has
-a space on each side. After the `<<`, a run before the directive becomes one
-space, and the whitespace after the directive is left out where none stood
-before the directive, and stays where some stood. Before the `>>`, a run after
-the directive becomes one space, and the whitespace before the directive is
-normally left out where none stood after the directive, and stays where some
-stood. Inside the text, the whitespace beside a directive stays. The versions
-that count draw the written and the printed forms the same (see
+a space on each side. A directive at an end of the text of the stereotype
+touches the `<<` or `>>` and the text, as
+[Directives between tokens](#directives-between-tokens) prints a directive where
+the form without it has no space. Inside the text, the whitespace beside a
+directive stays. Where the stereotype holds, outside its directives, a U+2028, a
+U+2029, or a `;` that the line rule ignores, the whitespace beside a directive
+at an end stays apart from this: after the `<<`, a run before the directive
+becomes one space, and the whitespace after the directive is left out where none
+stood before it, and stays where some stood; before the `>>`, a run after the
+directive becomes one space, and the whitespace before it is normally left out
+where none stood after it, and stays where some stood. The versions that count
+draw the written and the printed forms the same (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 In `<< role key="staff" > end %%{x}%%>>`, only the space after `<<` keeps the
@@ -25584,10 +25736,9 @@ directive touches `>>`, one space stands before the directive, as in
 usecase/stereotypes/attribute-before-gt-and-directive] [fixture:
 usecase/stereotypes/final-gt-before-directive]
 
-Where whitespace separates a directive at one end from its delimiter, the
-padding at the other end also keeps one space if it had any. For example,
-`<<  %%{x}%% role key="staff" >>` becomes `<< %%{x}%% role key="staff" >>`, and
-`<< role key="staff" %%{x}%%  >>` becomes `<< role key="staff" %%{x}%% >>`.
+For example, `<<  %%{x}%% role key="staff" >>` is printed
+`<<%%{x}%%role key="staff">>`, and `<< role key="staff" %%{x}%%  >>` is printed
+`<< role key="staff"%%{x}%%>>`.
 
 [fixture: usecase/stereotypes/attribute-leading-directive] [fixture:
 usecase/stereotypes/attribute-padded-directive]
@@ -25613,21 +25764,21 @@ text of the values that hold it is printed as in a statement without a region
 | `U <<%%{x}%%s>>`       | `U <<%%{x}%%s>>`      |
 | `U <<%%{x}%% s>>`      | `U <<%%{x}%%s>>`      |
 | `U <<%%{x}%%  s>>`     | `U <<%%{x}%%s>>`      |
-| `U << %%{x}%%s>>`      | `U << %%{x}%%s>>`     |
-| `U << %%{x}%% s>>`     | `U << %%{x}%% s>>`    |
-| `U << %%{x}%%  s>>`    | `U << %%{x}%%  s>>`   |
-| `U <<  %%{x}%%s>>`     | `U << %%{x}%%s>>`     |
-| `U <<  %%{x}%% s>>`    | `U << %%{x}%% s>>`    |
-| `U <<  %%{x}%%  s>>`   | `U << %%{x}%%  s>>`   |
+| `U << %%{x}%%s>>`      | `U <<%%{x}%%s>>`      |
+| `U << %%{x}%% s>>`     | `U <<%%{x}%%s>>`      |
+| `U << %%{x}%%  s>>`    | `U <<%%{x}%%s>>`      |
+| `U <<  %%{x}%%s>>`     | `U <<%%{x}%%s>>`      |
+| `U <<  %%{x}%% s>>`    | `U <<%%{x}%%s>>`      |
+| `U <<  %%{x}%%  s>>`   | `U <<%%{x}%%s>>`      |
 | `U <<s%%{x}%%>>`       | `U <<s%%{x}%%>>`      |
-| `U <<s%%{x}%% >>`      | `U <<s%%{x}%% >>`     |
-| `U <<s%%{x}%%  >>`     | `U <<s%%{x}%% >>`     |
+| `U <<s%%{x}%% >>`      | `U <<s%%{x}%%>>`      |
+| `U <<s%%{x}%%  >>`     | `U <<s%%{x}%%>>`      |
 | `U <<s %%{x}%%>>`      | `U <<s%%{x}%%>>`      |
-| `U <<s %%{x}%% >>`     | `U <<s %%{x}%% >>`    |
-| `U <<s %%{x}%%  >>`    | `U <<s %%{x}%% >>`    |
+| `U <<s %%{x}%% >>`     | `U <<s%%{x}%%>>`      |
+| `U <<s %%{x}%%  >>`    | `U <<s%%{x}%%>>`      |
 | `U <<s  %%{x}%%>>`     | `U <<s%%{x}%%>>`      |
-| `U <<s  %%{x}%% >>`    | `U <<s  %%{x}%% >>`   |
-| `U <<s  %%{x}%%  >>`   | `U <<s  %%{x}%% >>`   |
+| `U <<s  %%{x}%% >>`    | `U <<s%%{x}%%>>`      |
+| `U <<s  %%{x}%%  >>`   | `U <<s%%{x}%%>>`      |
 | `U <<a%%{x}%%b>>`      | `U <<a%%{x}%%b>>`     |
 | `U <<a%%{x}%% b>>`     | `U <<a%%{x}%% b>>`    |
 | `U <<a%%{x}%%  b>>`    | `U <<a%%{x}%%  b>>`   |
@@ -25637,8 +25788,8 @@ text of the values that hold it is printed as in a statement without a region
 | `U <<a  %%{x}%%b>>`    | `U <<a  %%{x}%%b>>`   |
 | `U <<a  %%{x}%% b>>`   | `U <<a  %%{x}%% b>>`  |
 | `U <<a  %%{x}%%  b>>`  | `U <<a  %%{x}%%  b>>` |
-| `U <<s\t%%{x}%%\t>>`   | `U <<s\t%%{x}%% >>`   |
-| `U <<\t%%{x}%%\ts>>`   | `U << %%{x}%%\ts>>`   |
+| `U <<s\t%%{x}%%\t>>`   | `U <<s%%{x}%%>>`      |
+| `U <<\t%%{x}%%\ts>>`   | `U <<%%{x}%%s>>`      |
 | `U\t%%{x}%%\t<<s>>`    | `U %%{x}%% <<s>>`     |
 
 [fixture: usecase/stereotypes/stereotype-padding] [fixture:
@@ -25798,8 +25949,10 @@ gitgraph/global-directives/directive-sides] [fixture:
 gitgraph/semicolons/semicolon-cross-trigger]
 
 Common title/accessibility line edges compact, but never take a value from the
-next physical line. Shared description-block layout keeps interior brace
-contacts, empty blocks and trivia, and aligns ordinary body indentation under
+next physical line. Shared description-block layout puts the braces of a block
+with text over lines on lines of their own, keeps interior brace contacts where
+the braces stay, keeps empty blocks and trivia, and aligns ordinary body
+indentation under
 [Description block indentation](#description-block-indentation). Physical EOL,
 BOM and final newline use the shared host path. Markdown trims final payload
 padding; spaces and tabs after a hidden form inside the payload stay only where
@@ -25907,12 +26060,12 @@ info/div-bare-before-header-ls] [test: info Markdown: rejected]
 The [packet rules](./packet.md) keep the header name as written (see
 [The names of a header](#the-names-of-a-header)) and all three block forms:
 range, single and relative, except that a range whose two ends are written the
-same is printed as a single position (see
-[Block forms and order](./packet.md#block-forms-and-order)). A relative block is
-no other spelling of a range or of a single position: it takes its start from
-the block before it, so a change there moves it, and a range or a single
-position stays where it is. Never reconstruct blocks from published rows or
-remove occurrences after the publication cap; repeated labels stay separate
+same, with only whitespace and the `-` between them, is printed as a single
+position (see [Block forms and order](./packet.md#block-forms-and-order)). A
+relative block is no other spelling of a range or of a single position: it takes
+its start from the block before it, so a change there moves it, and a range or a
+single position stays where it is. Never reconstruct blocks from published rows
+or remove occurrences after the publication cap; repeated labels stay separate
 because mermaid.js draws separate blocks at their positions, and deleting one of
 the occurrences removes a drawn block. Empty common assignments remain: deleting
 an empty title can restore an earlier title and changes the drawing. Labels

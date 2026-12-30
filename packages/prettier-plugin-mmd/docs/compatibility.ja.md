@@ -636,10 +636,8 @@ railroad、swimlane、agentflow、use case。
 | [C4](./compatibility.ja.md#c4-の引数の単位と物理行)                                                                      | 後に文が続く、見出し、境界を開く行、閉じる `}` の行のコメントの後の、空白だけの行                                                                                                                                                                                                                                                | 空にした行。ブロックの最初では行なし                                               | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                                           | [fixture: c4/header/comment-after-header-recovery] [fixture: c4/boundary-bodies/comment-after-open-recovery] [fixture: c4/boundary-bodies/closer-comment]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | [C4](./c4.ja.md#行規則とセミコロン)                                                                                      | `Person(a, "style:","#x;")`                                                                                                                                                                                                                                                                                                      | `Person(a, "style:", "#x;")`                                                       | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [fixture: c4/line-rule-and-semicolons/stretch-gap-touching-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | [C4](./c4.ja.md#行規則とセミコロン)                                                                                      | `Person(a, "style:" , "#x;")`                                                                                                                                                                                                                                                                                                    | `Person(a, "style:", "#x;")`                                                       | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [fixture: c4/line-rule-and-semicolons/stretch-gap-spaced-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
-| [C4](./c4.ja.md#quotes)                                                                                                  | `Person("d" "D")`                                                                                                                                                                                                                                                                                                                | `Person(d "D")`                                                                    | [3](./printed-form.ja.md#3-綴り)                                             | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                                           | [fixture: c4/quotes/names-before-a-gap-as-written]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [C4](./c4.ja.md#quotes)                                                                                                  | `Person("f")`                                                                                                                                                                                                                                                                                                                    | `Person(f)`                                                                        | [3](./printed-form.ja.md#3-綴り)                                             | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                                           | [fixture: c4/quotes/names-before-a-gap-as-written]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [C4](./c4.ja.md#quotes)                                                                                                  | `Person(a, He said "hi", "D")`                                                                                                                                                                                                                                                                                                   | `Person(a, "He said "hi"", "D")`                                                   | [3](./printed-form.ja.md#3-綴り)                                             | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [fixture: c4/quotes/texts-that-stay-without-quotes]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| [C4](./c4.ja.md#quotes)                                                                                                  | `"G"<tab>H`。引用符のテキストとタブの後のテキスト                                                                                                                                                                                                                                                                                | `"G"<tab>"H"`                                                                      | [3](./printed-form.ja.md#3-綴り)                                             | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [fixture: c4/quotes/texts-that-stay-without-quotes]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | [C4](./c4.ja.md#quotes)                                                                                                  | `Person(d,`、改行、`E, "F",)` の、行の先頭の `E`                                                                                                                                                                                                                                                                                 | `"E"`                                                                              | [3](./printed-form.ja.md#3-綴り)                                             | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [fixture: c4/quotes/texts-that-stay-without-quotes]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | [C4](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)                                                              | `accDescription D`、U+2028 か U+2029、テキストの終わりのコメント行                                                                                                                                                                                                                                                               | 区切りの代わりの改行か空白                                                         | [コメント行](#u2028-か-u2029-の後のコメント行)                               | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は、どちらの形でもアクセシブルな説明が変わる                                                                       | [test: a C4 accDescription that ends with U+2028 before a comment line at the end of the text] [test: a C4 accDescription that ends with U+2029 before a comment line at the end of the text]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [C4](./c4.ja.md#引数の形)                                                                                                | 要素のラベル、技術、説明の中の空白かタブの連なり、`Person(a, "x  y")`、`white-space` を宣言する図で                                                                                                                                                                                                                              | 連なりを空白 1 つにした形                                                          | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 10.9.8 と 11.7.0 がもう一方の形を違って描く                                                                                                                            | [fixture: c4/argument-forms/white-space-theme-css-runs-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
@@ -6005,8 +6003,9 @@ mermaid.js はディレクティブを除くので、その連なりは説明の
 `{` の行で `{` と本文の間にあるものは、文の 2 つの部分の間にあるので、
 [行区切り](./sequence.ja.md#行区切り)が空白やタブと同じに印字するところ、
 つまり記号や語の前では、そのように印字します。
-`accDescr {`、U+2028、空白 2 つ、`x`、改行、`y}` は、`accDescr { x`、改行、
-字下げした `y}` と印字します。
+括弧を単独の行に置くところでは、そこのほかの空白とともに落とします。
+`accDescr {`、U+2028、空白 2 つ、`x`、改行、`y}` は、`accDescr {`、`x`、`y`、
+`}` の 4 行に印字します。
 その行に、行の規則が無視する `;` があるところでも残るので、`accDescr {`、
 U+2028、空白 2 つ、`a style:#x  ; c}` では残ります。
 `;` を含む C4 のブロックは、
@@ -6066,6 +6065,9 @@ C4 で `;` のために書かれたまま残すブロックです。
 C4 については[説明ブロック](./c4.ja.md#説明ブロック)を参照してください。
 `}` の前に何が来るか、ディレクティブやもう 1 つの `;` があるとどうなるかは、
 各図種の規則に書いています。
+ブロックの `}` が単独の行に移るときも、そうした `;` は本文の行の末尾に残ります。
+
+[fixture: flowchart/multi-line-values/accdescr-block-braces-space-before-semicolon-dropped]
 
 [test: accessibility blocks: flowchart whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: pie whitespace-at-the-end-of-the-text]
@@ -10090,7 +10092,7 @@ U+2028 か U+2029 が切るディレクティブは、丸ごとは取り除か�
 | sequence diagram のテキスト（メッセージ、ノート、ブロックのラベル、`as` の後ろの説明）                                                                                                                                                                              | 空白 1 つ                 | 空白 1 つ                   |
 | state の別名の 2 つ目の説明                                                                                                                                                                                                                                         | 空白 1 つ                 | 空白 1 つ                   |
 | cynefin diagram の引用符で囲む項目と遷移のラベル、gitGraph の commit の tag、quadrant chart の引用符で囲む軸の端、treemap の引用符で囲む名前                                                                                                                        | 空白 1 つ                 | 空白 1 つ                   |
-| radar chart の軸と曲線、block diagram のブロック、packet diagram の 1 ビットの欄、Venn diagram の集合と和集合の、引用符で囲むラベル、block diagram の `class` 行のクラス名                                                                                          | 空白 1 つ                 | 空白 1 つ                   |
+| radar chart の軸と曲線、block diagram のブロック、packet diagram の欄、Venn diagram の集合と和集合の、引用符で囲むラベル、block diagram の `class` 行のクラス名                                                                                                     | 空白 1 つ                 | 空白 1 つ                   |
 | quadrant chart の点と象限の引用符で囲む名前、architecture diagram の group と service の題と引用符で囲むアイコンのテキスト、railroad diagram の文字列                                                                                                               | 空白 1 つ                 | 空白 1 つ                   |
 | sequence diagram の `box` の題、Wardley map のリンクと矢印のラベル、sankey のリンクの引用符で囲む値                                                                                                                                                                 | 空白 1 つ                 | 空白 1 つ                   |
 | ishikawa diagram のノードのテキスト                                                                                                                                                                                                                                 | 空白 1 つ                 | 空白 1 つ                   |
@@ -10155,6 +10157,8 @@ mermaid.js が名前を比べるからです。
 
 [test: a run before a cut directive in a label of a radar axis]
 [test: a run before a cut directive in a label of a packet field of one bit]
+[test: a run before a cut directive in a label of a packet field of a range]
+[test: a run before a cut directive in a label of a packet field of a count]
 [test: a run before a cut directive in a title of an architecture service]
 [test: a run before a cut directive in a title of a box of a sequence diagram]
 [test: a run before a cut directive in a description of a state]
@@ -10276,10 +10280,9 @@ ER 図の属性の型、sequence 図のテキスト（メッセージ、ノー�
 下で定めるとおり書かれたまま残します）、C4 図の引数のうち label、technology、
 type、description、Cynefin 図の項目と遷移のラベル、gitGraph の tag、
 ユーザージャーニーのタスク名、timeline の区切りと event、ishikawa 図のリテラル、
-packet 図の、位置を 1 つだけ書いたフィールドと、
-両端が同じで間が空白と `-` だけの範囲（位置だけに印字する
-`0-0`）で書いたフィールドのラベル、Venn 図の `set`、`union`、`text` のラベル、
-Wardley マップのリンクと、accelerator、deaccelerator、
+packet 図のフィールドのラベル（位置 1 つ、範囲、長さのどの書き方でも）、
+Venn 図の `set`、`union`、`text` のラベル、Wardley マップのリンクと、
+accelerator、deaccelerator、
 evolution の段階の名前（引用符の中の両端の空白とタブも。
 [名前と引用](./wardley.ja.md#名前と引用)を参照）、treemap の名前、
 sankey 図のリンクの値、railroad 図の文字列と特殊シーケンス、
@@ -10287,6 +10290,16 @@ sankey 図のリンクの値、railroad 図の文字列と特殊シーケンス�
 treemap、treeView、Wardley の図の `accTitle`（下の `accTitle` の項を参照）です。
 空白とタブだけの文字列は、空白 1 つにして印字します。
 `["   "]` は `[" "]` と印字します。
+
+mermaid.js は C4 図の名前付き属性のキーを描きません。
+値をキーの名前で持ち、フィールドの名前になるキーは空白を含まず、
+ほかのキーの値は何にも読まれません。
+そのため、キーの中の連なりは空白 1 つにして印字し、
+キーの中で始まる行は継続行の字下げにします（詳しくは
+[名前付き属性](./c4.ja.md#名前付き属性)を参照）。
+
+[fixture: c4/named-attributes/key-runs-one-space]
+[fixture: c4/named-attributes/key-lines-indented]
 
 flowchart と swimlane 図の subgraph の題、agentflow 図の flow の題、
 ブロック図の形のラベルと複合ブロックの題、quadrant chart の文字列、
@@ -10318,9 +10331,13 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 [fixture: flowchart/accessibility-lines/swimlane-description-runs-collapsed]
 [fixture: packet/label-content/label-padding]
 [fixture: packet/label-content/label-tabs-collapsed]
-[fixture: packet/label-content/range-label-runs-kept]
-[fixture: packet/label-content/count-label-runs-kept]
-[fixture: packet/label-content/count-one-label-runs-kept]
+[fixture: packet/label-content/range-label-runs-collapsed]
+[fixture: packet/label-content/range-label-tabs-collapsed]
+[fixture: packet/label-content/count-label-runs-collapsed]
+[fixture: packet/label-content/count-one-label-runs-collapsed]
+[fixture: packet/label-content/count-label-tabs-collapsed]
+[fixture: packet/label-content/count-one-label-tabs-collapsed]
+[fixture: packet/label-content/equal-range-yaml-between-ends-label-runs-collapsed]
 [fixture: packet/label-content/equal-range-label-runs]
 [fixture: packet/label-content/equal-range-label-runs-white-space-kept]
 [fixture: packet/label-content/equal-range-label-runs-directive-kept]
@@ -10339,20 +10356,11 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 
 次のものは、書かれたまま残します。
 
-- 両端が違う範囲か個数で書いた packet のフィールドのラベルと、
-  両端が同じで間に空白と `-` 以外がある範囲で書いたフィールドのラベル、
-  architecture 図の矢印のラベル、Venn 図の `text` 文の引用符つきの id、
+- architecture 図の矢印のラベル、Venn 図の `text` 文の引用符つきの id、
   クラス名の `:` の後の注釈の行のうち、
   mermaid.js がテキストを描かないもの（`A : <<inter   face>>` は `<>`
   と描きます）。
 
-  [fixture: packet/label-content/range-label-runs-kept]
-  [fixture: packet/label-content/range-label-tabs-kept]
-  [fixture: packet/label-content/count-label-runs-kept]
-  [fixture: packet/label-content/count-one-label-runs-kept]
-  [fixture: packet/label-content/count-label-tabs-kept]
-  [fixture: packet/label-content/count-one-label-tabs-kept]
-  [fixture: packet/label-content/equal-range-yaml-between-ends-label-runs-kept]
   [fixture: architecture/arrow-labels/edge-label-runs-kept]
   [fixture: architecture/arrow-labels/edge-label-tabs-kept]
   [fixture: venn/labels/text-label-runs-kept]
@@ -15383,11 +15391,12 @@ Venn のラベルの 2 対も、空白やタブの連なりで Db が異なり�
 （[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)）。
 use case 図の 3 対と agentflow 図の 2 対は、スタイルの空白で Db が異なります。
 C4 図の 2 対は、テキスト中の空白やタブの連なりで Db が異なります。
-印字は、両端の間に隠れた YAML ブロックがある packet 図の範囲と、
-`;` が接する cynefin 図の見出しのコロンと、
+印字は、
+両端の間に空白と `-` 以外のもの（隠れた YAML ブロックやディレクティブ）がある
+packet 図の範囲と、`;` が接する cynefin 図の見出しのコロンと、
 隠れた YAML ブロックの `---` が接する cynefin 図と radar
 図の見出しのコロンを書き換えません。
-両端が同じに書かれた範囲で、その間に隠れた YAML ブロックがないものは、
+両端が同じに書かれた範囲で、その間が空白と `-` だけのものは、
 隠れた YAML ブロックが後ろに続くときも、位置だけの形で印字します。
 固定している mermaid.js の版を上げるときは、例を数え直し、
 それぞれの種類を比べ直します。
@@ -15901,6 +15910,17 @@ flowchart のヘッダーの `TB` は、例が `TD` を 58 回、もう一方を
 [fixture: flowchart/direction/header-tb-without-subgraph]
 [fixture: flowchart/direction/header-tb-unlinked-subgraph-kept]
 [fixture: flowchart/link-label-form/flowchart-header-both-forms-kept]
+
+方向のない見出しは、flowchart では `TB` と同じ条件で `TD` を、
+agentflow では `TB` を付けて印字します。
+記号の向きは、
+その語で印字します（[方向](./flowchart.ja.md#方向) と
+[見出し](./agentflow.ja.md#header) を参照）。
+
+[fixture: flowchart/direction/header-no-direction]
+[fixture: agentflow/header/header-only]
+[fixture: flowchart/direction/header-symbol-v]
+[fixture: agentflow/header/header-symbol-v]
 
 ### ER 図の関係
 
@@ -18325,11 +18345,10 @@ C4 図では、要素や境界の alias と、関係や `UpdateRelStyle` の両�
 引用符なしで印字します（[Quotes](./c4.ja.md#quotes)）。
 label、technology、type、要素の description は、引用符で囲んで印字します。
 引用符のない引数は次の `,` まで続き、
-mermaid.js は ASCII の空白の後でだけ文字列を読むため、空白、タブ、改行、
-別の文字列が後に続く alias と、呼び出しの最後の引数は引用符を残します。
+mermaid.js は ASCII の空白の後でだけ文字列を読むため、空白、タブ、
+改行が後に続く alias と、呼び出しの最後の引数は引用符を残します。
 最後の引数は、引用符がないと `)` をテキストに取り込むためです。
-`"` や改行を含むテキスト、文字列の後にタブ、改行、
-ASCII の空白以外の空白を挟んで立つテキスト、行の頭にあるテキスト、
+`"` や改行を含むテキスト、行の頭にあるテキスト、
 同じ行の後ろに `,` がないテキストは、引用符なしのまま残します。
 `,` や `(` の後のタブやほかの空白は空白 1 つに置き換えるので、
 引用符を付けるのを妨げません。
@@ -19260,6 +19279,76 @@ mermaid.js が、`x-axis` の題の後の空白を、
 [corpus fixture: xychart/div-title-digit-after-axis-trailing-space]
 [corpus fixture: xychart/div-title-digit-after-quoted-axis-title-trailing-space]
 [corpus fixture: xychart/div-title-digit-after-axis-space-and-directive]
+
+## 2 つの文の間のディレクティブ
+
+treemap、treeView、Venn 図を除くどの図種でも、元は同じ行で、
+ヘッダーと文の間か 2 つの文の間にある閉じたディレクティブは、
+独立した行に置きます。
+詳しくは [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)
+を参照してください。
+本体を開く行と最初の文の間のものと、
+ER 図のエンティティの 2 つの属性の間のものも同じです。
+
+[fixture: flowchart/directives/same-line-as-statements] [fixture:
+gantt/statements-one-per-line/directive-after-statement] [fixture:
+state/composite-states/split-directive-in-body] [fixture:
+er/attribute-spacing/directive-between-attributes-on-a-line] [fixture:
+sequence/directives/split-directive-gap]
+
+文を区切る `;` の前のディレクティブは、文の間にはありません。
+前の文の行末に残り、`;` が改行になります。
+その `;` の後のディレクティブは、文の間にあります。
+
+[fixture:
+flowchart/statements-one-per-line/separated-by-semicolons-meets-others]
+[fixture:
+sequence/statements-one-per-line/directive-and-space-after-semicolon-before-statement]
+
+mindmap、kanban、ishikawa の図では、
+最初のノードの前にディレクティブだけの行を作りません。
+そこでは mermaid.js がその行を拒否するためです。
+そこに何を印字するかは、[mindmap](./mindmap.ja.md#ヘッダーの行の根)、
+[kanban](./kanban.ja.md#ヘッダー)、
+[ishikawa](./ishikawa.ja.md#root-on-header-line) の文書が述べています。
+
+行の文がまとまって 1 行に残る所では、間のディレクティブもそこに残ります。
+`;` を持つ Gantt の行がそうです（[`;` を含む行](#-を含む行) を参照）。
+
+[fixture: gantt/directives/directive-kept-on-a-semicolon-line]
+[fixture: gantt/directives/directive-after-a-tick-interval-kept-on-a-semicolon-line]
+[fixture: gantt/directives/directive-after-an-axis-format-kept-on-a-semicolon-line]
+
+Gantt の date format、axis format、
+tick interval の後にこのディレクティブがあるときは、ディレクティブと、
+その前の空白を含めずに印字します。
+
+[fixture: gantt/directives/directive-after-an-axis-format] [fixture:
+gantt/directives/directive-after-a-date-format]
+
+ディレクティブの隣の空白が値の一部であるときは、その空白を残します。
+ディレクティブの前と後の空白を値の行の末尾に置くので、
+mermaid.js が読む値は変わりません。
+全体が照合される tick interval、`D` か空白だけの date format、
+宣言した `white-space` がその空白を描く axis format では、
+空白は値の一部です（[設定](./gantt.ja.md#設定) を参照）。
+
+[fixture: gantt/directives/directive-touching-a-tick-interval] [fixture:
+gantt/directives/directive-touching-a-tick-interval-before-a-space] [fixture:
+gantt/directives/directive-after-a-tick-interval-before-a-space] [fixture:
+gantt/directives/directives-after-a-tick-interval] [fixture:
+gantt/directives/directive-after-the-date-format-d] [fixture:
+gantt/directives/directive-after-a-blank-date-format] [fixture:
+gantt/directives/directive-after-the-keyword-of-a-blank-date-format] [fixture:
+gantt/directives/directive-after-an-axis-format-with-white-space]
+
+そのような設定と同じ行で、後にディレクティブしかないときは、後に文がないので、
+これは当てはまりません。
+ディレクティブは行の終わりのものとして、
+[行の終わりのディレクティブ](#行の終わりのディレクティブ)のとおりに印字します。
+
+[fixture: gantt/directives/directives-ending-a-tick-interval-line]
+[fixture: gantt/directives/directives-ending-a-blank-date-format-line]
 
 ## ディレクティブの後の改行
 
@@ -22190,6 +22279,17 @@ C4 では、`;` を持つブロックの一部が、
 mermaid.js はこれらの行を字下げなしで読むので、これらはブロックの中の行で、
 それを開く行より 1 段深く置くからです。
 
+本文が複数行にわたるブロックでは、`{` の行に書いた本文と、
+本文の後に書いた `}` は、それぞれ単独の行に移します。
+`accDescr {first` と `second}` は、`accDescr {`、`first`、`second`、
+`}` と印字します。
+この形と、括弧を書かれた位置に残すブロックは、
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)が定めます。
+
+[fixture: gantt/whitespace-between-tokens/description-block-text-on-brace-lines]
+[fixture:
+flowchart/multi-line-values/block-text-on-opening-line-then-directive-line-with-closer]
+
 行の `}` の前にディレクティブだけがある場合は、
 それをブロックの 1 行としてその段に置き、`}` は次の行に置きます。
 ただし、ブロックがディレクティブだけを持ち、
@@ -22290,7 +22390,10 @@ mermaid.js は、説明を読む前にディレクティブを除き、
 行末の空白とタブとして除き、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 この形を与えます。
 `{` の後のディレクティブは `{` の行に残します。
-`{` の行にある本文は、ほかのトークンと同じように空白を整えます。
+ただし、括弧を単独の行に置くブロックで、その行の後ろに本文が続くときは、
+本文と同じ行に置きます。
+括弧を残すブロックで `{` の行にある本文は、
+ほかのトークンと同じように空白を整えます。
 これは、このブロックを持つすべての図種に適用します。
 flowchart では、複数行のブロックの開始行のうち、
 テキストより前にディレクティブと、U+2028 か U+2029 があるものは、
@@ -24803,6 +24906,60 @@ Prettier はプラグインがテキストを読む前にそれらを変換し�
 [test: a class diagram with other line endings]
 [test: a state diagram with other line endings]
 
+## 既定の大きさの上限
+
+図が `maxTextSize` (既定で UTF-16 のコード単位 50000) より長いと、
+mermaid.js は図の代わりに `Maximum text size in diagram exceeded`
+というメッセージを描きます。
+上限はサイトの設定で上げられ、図の文章からは上げられません。
+そのため、与えられたままでは 50000 単位以内の文章が、整形すると超える場合は、
+frontmatter を含めて、全体を書いたまま残します。
+
+[fixture: flowchart/indentation/default-size-at-limit-after-formatting]
+[fixture: flowchart/indentation/default-size-over-after-formatting]
+[fixture: flowchart/indentation/default-size-frontmatter-kept-with-the-diagram]
+[fixture:
+flowchart/indentation/default-size-at-limit-as-written] [fixture:
+pie/indentation/default-size-after-kept-prefix] [fixture:
+railroad/calls/default-size-written-calls-kept]
+
+長さには、frontmatter とその後の空行、directive、コメント行、
+先頭の空白を数えません。
+閉じていない directive は、引数の後の空白も含みます。
+`%%` だけの行はコメント行ではないので、数えます。
+整形した文章の最後の改行も数えます。
+Markdown のコードブロックでも、中身は改行で終わるので、同じです。
+
+[fixture: flowchart/indentation/default-size-frontmatter-not-counted] [fixture:
+flowchart/indentation/default-size-directives-not-counted] [fixture:
+flowchart/indentation/default-size-moved-directive-not-counted] [fixture:
+flowchart/indentation/default-size-comment-lines-not-counted] [fixture:
+flowchart/indentation/default-size-leading-blank-lines-not-counted] [fixture:
+flowchart/indentation/default-size-unclosed-directive-not-counted] [fixture:
+flowchart/indentation/default-size-bare-comment-mark-counted]
+[test: counts the last line break of a code block against the default size limit]
+
+与えられた時点で 50000 単位より長い文章は、
+agentflow と eventmodeling を除いて整形します。
+mermaid.js がその図を描くのは、上限を上げたサイトだけです。
+
+[fixture: flowchart/indentation/default-size-over-as-written]
+
+mermaid.js は、agentflow と eventmodeling のコメント行を残すか取り除くかも、
+長さで決めます。
+その長さはコメント行を数えます。
+この 2 つの図は、書いた図か整形した図でその長さが 50000 単位に届くと、
+図を書いたまま残します。
+agentflow の規則は、
+[agentflow の既定の大きさの分岐](./agentflow.ja.md#default-size-branches)、
+eventmodeling の規則は、
+[eventmodeling の既定の大きさの分岐](./eventmodeling.ja.md#default-size-branches)、
+にあります。
+
+[fixture: agentflow/default-size-branches/size-final-line-feed-crossing]
+[fixture:
+eventmodeling/default-size-branches/size-at-limit-indented-comment-looking-line]
+
 ## Markdown のコードブロック
 
 Prettier は、
@@ -24977,6 +25134,8 @@ CR・LF の変換は他図種と共通の設定に従います。
 
 C4 は書かれた引数の単位と位置をすべて保ちます。
 空項目、空文字列、使われない添字と sprite、余分な引数、隣接する単位も対象です。
+隣接する単位の間には、
+コンマを加えます（[引数の空白](./c4.ja.md#引数の空白)を参照）。
 裸と引用符付きの形は、
 [テキストの引用符](#テキストの引用符)のとおりに印字します。
 裸の引用符または `$` の前の、ASCII の空白文字以外の前置きも保ちます。
@@ -24989,7 +25148,11 @@ C4 は書かれた引数の単位と位置をすべて保ちます。
 [fixture: c4/number-like-text/excess-kept] [test: c4: tab-before-quote]
 [test: c4: bare-dollar-prefix]
 
-名前付き属性の通常の間隔は `$key = "value"` とし、キーと引用符の中身は保ちます。
+名前付き属性の通常の間隔は `$key = "value"` とし、引用符の中身と、
+空白を除くキーの綴りは保ちます。
+キーの中の空白については
+[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
 `=` は名前付き属性に値を与えるので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 両側の空白とタブを空白 1 つにします。
@@ -25441,11 +25604,12 @@ mermaid.js は `A --order` の `--o` を矢印、`rder` をその端点として
 変えるのは構造の空白と、キーとスカラーの引用符だけです。
 引用符は [Quotes](./usecase.ja.md#quotes) のとおりに印字し、
 `'icon' : 'person'` は `icon: "person"` になります。
-書かれた区切り、順序、重複は、すべて保ちます。
+書かれた区切り、順序、重複は保ちます。
+ただし、1 行に印字する波括弧の末尾のコンマは残しません。
 空行は [Native metadata](./usecase.ja.md#native-metadata) のとおりに印字します。
 繰り返した `icon` を持つ `U@{icon:'x',icon:''}` を入れ替えると、図が変わります。
 JSON の表データは不透明で、数とエスケープの綴り、プロパティの順序も含みますが、
-先頭部分の `{` は `@` に接し、
+先頭部分の `{` は `@` に接し、1 行の波括弧の内側には空白を 1 つ置きます。
 対象となる余白は [JSON の表](./usecase.ja.md#json-tables) に従います。
 JSON の表の 2 つのプロパティを入れ替えると、図が変わります。
 効果を渡さない整形テストケースでは、共有の Db 比較を `null` とし、
@@ -25552,13 +25716,21 @@ U+2028 や U+2029 と一緒に残す余白を除き、
 ディレクティブ（`%%{x}%%`）の隣の空白は、下の表のとおりに印字します。
 詳しくは [Stereotypes](./usecase.ja.md#stereotypes) を参照してください。
 `<<` の前のディレクティブは、前後に空白 1 つずつを置きます。
+ステレオタイプのテキストの端にあるディレクティブは、
+`<<` か `>>` とテキストの両方に接します。
+ディレクティブを除いた形に空白がない所のディレクティブを、
+[トークンの間のディレクティブ](./compatibility.ja.md#トークンの間のディレクティブ)
+のとおりに印字するからです。
+テキストの中では、ディレクティブの隣の空白は残します。
+ステレオタイプが、ディレクティブの外に U+2028、U+2029、
+行末の決まりが無視する `;` のどれかを持つときは、
+端のディレクティブの隣の空白を、これと違って次のように残します。
 `<<` の後では、ディレクティブの前の空白の連なりは空白 1 つになり、
 ディレクティブの後の空白は、ディレクティブの前に空白がなければ除き、
 あれば残します。
 `>>` の前では、ディレクティブの後の空白の連なりは空白 1 つになり、
 ディレクティブの前の空白は、通常、ディレクティブの後に空白がなければ除き、
 あれば残します。
-テキストの中では、ディレクティブの隣の空白は残します。
 対象にする版は、
 書かれた形と印字した形を同じに描きます（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
@@ -25575,12 +25747,9 @@ mermaid.js はディレクティブを取り除いてから `>>` を探すため
 [fixture: usecase/stereotypes/attribute-before-gt-and-directive]
 [fixture: usecase/stereotypes/final-gt-before-directive]
 
-一方の端でディレクティブと区切り記号の間に空白があるときは、
-反対の端にも余白があれば空白を 1 つ残します。
 たとえば、
-`<<  %%{x}%% role key="staff" >>` は `<< %%{x}%% role key="staff" >>` に、
-`<< role key="staff" %%{x}%%  >>` は `<< role key="staff" %%{x}%% >>`
-になります。
+`<<  %%{x}%% role key="staff" >>` は `<<%%{x}%%role key="staff">>` に、
+`<< role key="staff" %%{x}%%  >>` は `<< role key="staff"%%{x}%%>>` になります。
 
 [fixture: usecase/stereotypes/attribute-leading-directive]
 [fixture: usecase/stereotypes/attribute-padded-directive]
@@ -25608,21 +25777,21 @@ mermaid.js はディレクティブを取り除いてから `>>` を探すため
 | `U <<%%{x}%%s>>`          | `U <<%%{x}%%s>>`      |
 | `U <<%%{x}%% s>>`         | `U <<%%{x}%%s>>`      |
 | `U <<%%{x}%%  s>>`        | `U <<%%{x}%%s>>`      |
-| `U << %%{x}%%s>>`         | `U << %%{x}%%s>>`     |
-| `U << %%{x}%% s>>`        | `U << %%{x}%% s>>`    |
-| `U << %%{x}%%  s>>`       | `U << %%{x}%%  s>>`   |
-| `U <<  %%{x}%%s>>`        | `U << %%{x}%%s>>`     |
-| `U <<  %%{x}%% s>>`       | `U << %%{x}%% s>>`    |
-| `U <<  %%{x}%%  s>>`      | `U << %%{x}%%  s>>`   |
+| `U << %%{x}%%s>>`         | `U <<%%{x}%%s>>`      |
+| `U << %%{x}%% s>>`        | `U <<%%{x}%%s>>`      |
+| `U << %%{x}%%  s>>`       | `U <<%%{x}%%s>>`      |
+| `U <<  %%{x}%%s>>`        | `U <<%%{x}%%s>>`      |
+| `U <<  %%{x}%% s>>`       | `U <<%%{x}%%s>>`      |
+| `U <<  %%{x}%%  s>>`      | `U <<%%{x}%%s>>`      |
 | `U <<s%%{x}%%>>`          | `U <<s%%{x}%%>>`      |
-| `U <<s%%{x}%% >>`         | `U <<s%%{x}%% >>`     |
-| `U <<s%%{x}%%  >>`        | `U <<s%%{x}%% >>`     |
+| `U <<s%%{x}%% >>`         | `U <<s%%{x}%%>>`      |
+| `U <<s%%{x}%%  >>`        | `U <<s%%{x}%%>>`      |
 | `U <<s %%{x}%%>>`         | `U <<s%%{x}%%>>`      |
-| `U <<s %%{x}%% >>`        | `U <<s %%{x}%% >>`    |
-| `U <<s %%{x}%%  >>`       | `U <<s %%{x}%% >>`    |
+| `U <<s %%{x}%% >>`        | `U <<s%%{x}%%>>`      |
+| `U <<s %%{x}%%  >>`       | `U <<s%%{x}%%>>`      |
 | `U <<s  %%{x}%%>>`        | `U <<s%%{x}%%>>`      |
-| `U <<s  %%{x}%% >>`       | `U <<s  %%{x}%% >>`   |
-| `U <<s  %%{x}%%  >>`      | `U <<s  %%{x}%% >>`   |
+| `U <<s  %%{x}%% >>`       | `U <<s%%{x}%%>>`      |
+| `U <<s  %%{x}%%  >>`      | `U <<s%%{x}%%>>`      |
 | `U <<a%%{x}%%b>>`         | `U <<a%%{x}%%b>>`     |
 | `U <<a%%{x}%% b>>`        | `U <<a%%{x}%% b>>`    |
 | `U <<a%%{x}%%  b>>`       | `U <<a%%{x}%%  b>>`   |
@@ -25632,8 +25801,8 @@ mermaid.js はディレクティブを取り除いてから `>>` を探すため
 | `U <<a  %%{x}%%b>>`       | `U <<a  %%{x}%%b>>`   |
 | `U <<a  %%{x}%% b>>`      | `U <<a  %%{x}%% b>>`  |
 | `U <<a  %%{x}%%  b>>`     | `U <<a  %%{x}%%  b>>` |
-| `U <<s\t%%{x}%%\t>>`      | `U <<s\t%%{x}%% >>`   |
-| `U <<\t%%{x}%%\ts>>`      | `U << %%{x}%%\ts>>`   |
+| `U <<s\t%%{x}%%\t>>`      | `U <<s%%{x}%%>>`      |
+| `U <<\t%%{x}%%\ts>>`      | `U <<%%{x}%%s>>`      |
 | `U\t%%{x}%%\t<<s>>`       | `U %%{x}%% <<s>>`     |
 
 [fixture: usecase/stereotypes/stereotype-padding]
@@ -25812,7 +25981,8 @@ cherry-pick の空のタグは既定のタグを抑止することがあり、
 
 共通の title とアクセシビリティの行の外端は詰めますが、
 次の物理行から値を取り込みません。
-共通の説明ブロック配置は、内側の波括弧の接触、空 block、注釈類を保ち、
+共通の説明ブロック配置は、本文が複数行のブロックの波括弧を単独の行に置き、
+波括弧を残すところでは内側の波括弧の接触を保ち、空 block と注釈類を保ち、
 普通の本文の字下げは
 [説明ブロックの字下げ](#説明ブロックの字下げ)に従ってそろえます。
 物理改行・BOM・終端改行は共通の埋め込み先の経路です。
@@ -25938,7 +26108,7 @@ C4 の検出、
 [packet の規則](./packet.ja.md)は、
 見出しの名前を書かれたまま保ち（[見出しの名前](#ヘッダーの名前)を参照）、
 範囲指定・単一位置指定・相対指定の 3 形式を保ちます。
-ただし、両端が同じ綴りの範囲は、
+ただし、両端が同じ綴りで、間が空白と `-` だけの範囲は、
 単一位置指定で印字します（詳しくは
 [Block forms and order](./packet.ja.md#block-forms-and-order) を参照）。
 相対指定は、範囲指定や単一位置指定の別の綴りではありません。

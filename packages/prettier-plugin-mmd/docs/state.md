@@ -2227,7 +2227,9 @@ directives/after-statement] [fixture: directives/whitespace-on-each-side]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact.
+break its left contact. A closed directive between the header or a statement and
+the next statement on one line stands on a line of its own instead (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
 
 [fixture: state/directives/split-directive-gap]
 

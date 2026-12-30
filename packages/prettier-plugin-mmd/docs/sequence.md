@@ -1710,15 +1710,18 @@ on a line before it does not keep a `#` touching the `:` on the new line (see
 counts and `x:#59;` is kept. A `}` of a data block that goes from its row to a
 line of its own starts a line too: `participant A@{`, `style} as x:# y;` is
 printed with `} as x: # y;`. Where the [data block](#multi-line-values) stays as
-written, the `style` on the row of its `}` counts. A directive that stands
-between the `;` and the statement is printed on the line of the statement, so
-`participant A;%%{a;}%% participant B as style:#x;` keeps `style:#x;`.
-Statements that stay on one line are read together:
-`A->>B: style#59;;participant C as y:#z;` keeps `y:#z;`. Where the rule ignores
-no `;` after the `#`, as in `A->>B: style#59;;participant C as y:#z` or in
-`A->>B: x:# y; style`, one space is printed. A line break ends the line also
-inside a directive: `participant A as x:#y %%{a:`, a line break, and
-`"style;"}%%` is printed with `x: #y`.
+written, the `style` on the row of its `}` counts. A closed directive between
+the `;` and the statement goes on a line of its own (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)),
+and the statement after it is read alone:
+`participant A;%%{a;}%% participant B as style:#x;` keeps `style:#x;`, since the
+rule ignores the `;` at its end. Statements that stay on one line are read
+together: `A->>B: style#59;;participant C as y:#z;` keeps `y:#z;`. Where the
+rule ignores no `;` after the `#`, as in
+`A->>B: style#59;;participant C as y:#z` or in `A->>B: x:# y; style`, one space
+is printed. A line break ends the line also inside a directive:
+`participant A as x:#y %%{a:`, a line break, and `"style;"}%%` is printed with
+`x: #y`.
 
 [fixture: comments/hash-after-colon-after-separator-spaced] [fixture:
 comments/hash-after-colon-after-separator-before-semicolon-kept] [fixture:
@@ -2999,7 +3002,9 @@ statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact.
+break its left contact. A closed directive between the header or a statement and
+the next statement on one line stands on a line of its own instead (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
 
 [fixture: sequence/directives/split-directive-gap]
 
