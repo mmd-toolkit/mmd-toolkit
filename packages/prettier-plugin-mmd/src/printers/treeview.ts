@@ -10,7 +10,7 @@ import {
   printDiagramBlock,
 } from "./blocks.ts"
 import { relocatedWhitespaceStart } from "./common-layout.ts"
-import { afterDirectiveLineComments } from "./gap.ts"
+import { rangesAroundDirectiveCommentLines } from "./gap.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
@@ -27,7 +27,11 @@ import {
 } from "./indentation-lines.ts"
 import { printAsWritten, significantIndentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { endBeforeTakenWhitespace, findTokenStartingAt } from "./source.ts"
+import {
+  endBeforeTakenWhitespace,
+  findTokenStartingAt,
+  textReadBeforeLineRule,
+} from "./source.ts"
 import type { TreeviewBoxPlan } from "./treeview-box.ts"
 import { planTreeviewBox } from "./treeview-box.ts"
 import type { TreeviewLine } from "./treeview-layout.ts"
@@ -77,7 +81,9 @@ function readTreeviewLayout(
     range: treeviewStatementRange(line.item),
     isRow:
       line.item.type === "TreeviewNode" &&
-      !isBareSemicolonName(source.text.slice(...line.item.name.range)),
+      !isBareSemicolonName(
+        textReadBeforeLineRule(source, ...line.item.name.range),
+      ),
   }))
   const keptLines = {
     joined: findUnsplittableLines(
@@ -276,7 +282,7 @@ export function printTreeview(
       ]
     }),
   )
-  const relocatedWhitespace: Range[] = lines.map((line, index) => {
+  const relocatedWhitespace: Range[] = lines.flatMap((line, index) => {
     const start =
       index === 0
         ? keyword.range[1]
@@ -285,10 +291,7 @@ export function printTreeview(
             lines[index - 1].item,
             lines[index - 1].range[1],
           )
-    return [
-      afterDirectiveLineComments(source, start, line.range[0]),
-      line.range[0],
-    ]
+    return rangesAroundDirectiveCommentLines(source, start, line.range[0])
   })
   const layouts = new Map(
     lines.map((line) => [

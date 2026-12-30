@@ -1252,10 +1252,11 @@ in Branch prefixes.
 
 A line that holds a `;` of its own and only nodes is split like any other where
 the line rule ignores the same `;` once each node has its own line. It stays
-whole where a directive or a `;` stands between two of its nodes, and where one
-of the nodes is a `;` alone or a name that starts with `;` and a space or a tab:
-the split form with a `;` after the directive is drawn differently, and a bare
-`;` would stand as a node on a line of its own.
+whole where a `;` stands between two of its nodes, also after a directive, where
+one of the nodes is a `;` alone or, without its directives, a name that starts
+with `;` and a space or a tab, and, as before, where a U+2028 or U+2029 follows
+a `;` that mermaid.js ignores: the split form with a `;` after the directive is
+drawn differently, and a bare `;` would stand as a node on a line of its own.
 
 [fixture:
 treeview/statements-one-per-line/review159-box-quoted-line-rule-semicolon]
@@ -1264,6 +1265,10 @@ treeview/semicolons/box-rows-split-after-a-directive-line] [fixture:
 treeview/semicolons/box-rows-split-with-a-directive-in-a-name] [fixture:
 treeview/semicolons/box-rows-split-before-a-name-that-starts-with-a-semicolon]
 [fixture: treeview/semicolons/rows-kept-with-a-directive-between] [fixture:
+treeview/semicolons/rows-split-with-a-directive-between] [fixture:
+treeview/semicolons/rows-kept-before-a-semicolon-name-with-a-directive] [test:
+treeview/semicolons/rows-kept-with-a-separator-after-an-ignored-semicolon]
+[fixture:
 treeview/statements-one-per-line/review159-box-quoted-protected-semicolon]
 
 [fixture: treeview/statements-one-per-line/review159-box-quoted-two]
@@ -1592,17 +1597,21 @@ treeView-beta
 ### Annotation lines
 
 In indentation mode move an annotation of a later line onto its owner's line,
-with one separating space, where only whitespace stands before it on the node
-and no earlier description does: `root` with `:::c` on the next line prints as
-`root :::c`, the form that box mode prints for a node and its annotation. Every
-other later-line annotation keeps its line and is aligned with its owner,
-retaining positive leading whitespace. For a root's later-line annotation,
+with one separating space, where only whitespace stands before it on the node,
+no earlier description does, and the move keeps the `;` that mermaid.js ignores:
+`root` with `:::c` on the next line prints as `root :::c`, the form that box
+mode prints for a node and its annotation. Every other later-line annotation
+keeps its line and is aligned with its owner, retaining positive leading
+whitespace; the annotations after such a one join its line under the same
+conditions. For a root's later-line annotation,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this alignment
 one level below the header, as Prettier prints all lines inside a block at that
 level.
 
 [fixture: treeview/annotation-lines/later-annotations-joined] [fixture:
-treeview/annotation-lines/later-class-after-a-comment-kept]
+treeview/annotation-lines/later-class-after-a-comment-kept] [fixture:
+treeview/annotation-lines/later-annotation-kept-under-the-line-rule] [fixture:
+treeview/annotation-lines/later-annotations-joined-after-a-kept-one]
 
 In box mode move a branch-prefixed annotation onto its owner's line, in source
 order with one separating space, only when no earlier description and no
@@ -2889,8 +2898,9 @@ across a blank line.
 treeview/comments/aligned-depths] [fixture: treeview/comments/aligned-final]
 [fixture: treeview/comments/aligned-blank-lines]
 
-The aligned forms include `%% text`, `%%!`, `%%!x`, `%%%`, `%%` followed by
-spaces, and `%% {x}`.
+The aligned forms include `%% text`, `%%!`, `%%!x`, `%%%`, and `%% {x}`. A `%%`
+followed only by spaces and tabs is printed as a `%%` with nothing after it is,
+at column one.
 
 [fixture: treeview/comments/aligned-forms] [fixture:
 treeview/comments/comment-mark-spliced-directive]
@@ -2931,7 +2941,23 @@ A comment on the line of the directive, or a comment line after it, keeps the
 next node beside the node before it whether the directive is indented or not.
 Such a line is indented like the comments around it, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) indents the lines
-inside a block alike, also at the end of the text.
+inside a block alike, also at the end of the text. A directive line stays at
+column one where the next line that is not of directives alone holds a `%%` with
+nothing after it, also where a comment line follows later: mermaid.js then keeps
+the indentation of the directive line as a line of its own and rejects the text.
+
+[fixture: treeview/comments/directive-line-before-a-bare-mark]
+
+A `%%` comment after directives on its line, where `{` follows the `%%`,
+directives left out, keeps touching the directive: mermaid.js does not remove
+such a line and rejects it after a space.
+
+[fixture: treeview/comments/brace-after-a-mark-after-a-directive-kept]
+
+A comment on the line of a node touches it as printed, also where a line of a
+directive and a comment follows.
+
+[fixture: treeview/comments/line-comment-before-a-directive-comment-line]
 
 [fixture: treeview/comments/after-a-directive-on-its-line] [fixture:
 treeview/comments/directive-lines-before-a-comment-line] [fixture:

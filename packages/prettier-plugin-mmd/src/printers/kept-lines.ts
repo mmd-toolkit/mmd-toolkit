@@ -2826,21 +2826,8 @@ export function findUnsplittableLines(
       )
       if (onLine.length === 0 || !onLine.every(({ isRow }) => isRow))
         return true
-      // A directive between two rows takes the whitespace after it, which the
-      // second row needs on its own line.
       const first = onLine[0].range[0]
       const last = onLine.at(-1)!.range[0]
-      if (
-        source.root.directives.some(
-          ({ range }) =>
-            first < range[0] &&
-            range[0] < last &&
-            !onLine.some(
-              ({ range: [from, to] }) => from < range[0] && range[0] < to,
-            ),
-        )
-      )
-        return true
       // A `;` between two rows would not stay with either of them.
       for (let at = first; at < last; at++) {
         if (

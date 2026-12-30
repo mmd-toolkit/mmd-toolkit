@@ -1183,6 +1183,17 @@ export function printBlock<Statement extends Positioned>(
 
   /**
    * Whether only lines of directives lie between the line `index` of a gap
+   * and a line with a `%%` that is no comment to mermaid.js.
+   */
+  function isFollowedByBareMarker(gap: Gap, index: number): boolean {
+    const following = gap.lines
+      .slice(index + 1)
+      .find((line) => !line.directivesOnly)
+    return following?.bareMarker === true
+  }
+
+  /**
+   * Whether only lines of directives lie between the line `index` of a gap
    * and a line with a comment that starts with `%%{`.
    */
   function isFollowedByPercentBrace(gap: Gap, index: number): boolean {
@@ -1506,7 +1517,9 @@ export function printBlock<Statement extends Positioned>(
         !(
           rules.indentsDirectiveLinesBeforeComments === true &&
           (line.commentLinesOnly ||
-            (line.directivesOnly && index < lastCommentLine))
+            (line.directivesOnly &&
+              index < lastCommentLine &&
+              !isFollowedByBareMarker(gap, index)))
         )
           ? ""
           : undefined) ??

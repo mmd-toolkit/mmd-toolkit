@@ -1247,9 +1247,12 @@ AST の `children` から親子を読みます。
 行が自分の `;` を持ち、ノードだけを持つときは、
 ノードごとに行を分けても行の規則が同じ `;` を無視するなら、
 ほかの行と同じように分けます。
-2 つのノードの間にディレクティブか `;` がある行と、
+2 つのノードの間に `;` がある行（ディレクティブの後でも）と、
 ノードの 1 つが `;` だけの名前か、
-`;` の後に空白かタブが続いて始まる名前である行は分けません。
+ディレクティブを除くと `;`
+の後に空白かタブが続いて始まる名前である行は分けません。
+これまでどおり、
+mermaid.js が無視する `;` の後に U+2028 か U+2029 がある行も分けません。
 ディレクティブの後に `;` が来る分けた形は異なって描かれ、
 単独の `;` は自分の行のノードになるためです。
 
@@ -1259,6 +1262,9 @@ AST の `children` から親子を読みます。
 [fixture: treeview/semicolons/box-rows-split-with-a-directive-in-a-name]
 [fixture: treeview/semicolons/box-rows-split-before-a-name-that-starts-with-a-semicolon]
 [fixture: treeview/semicolons/rows-kept-with-a-directive-between]
+[fixture: treeview/semicolons/rows-split-with-a-directive-between]
+[fixture: treeview/semicolons/rows-kept-before-a-semicolon-name-with-a-directive]
+[test: treeview/semicolons/rows-kept-with-a-separator-after-an-ignored-semicolon]
 [fixture: treeview/statements-one-per-line/review159-box-quoted-protected-semicolon]
 
 [fixture: treeview/statements-one-per-line/review159-box-quoted-two]
@@ -1578,17 +1584,21 @@ treeView-beta
 ### Annotation lines
 
 字下げモードの別行の注釈は、前にあるのが空白だけで、
-それより前に description がないときは、
+それより前に description がなく、
+寄せても mermaid.js が無視する `;` が変わらないときは、
 空白 1 個を挟んで所有ノードの行へ寄せます。
 `root` の次の行の `:::c` は `root :::c` と印字します。
 罫線モードがノードと注釈を印字する形です。
 それ以外の別行の注釈は、その行を保ち、正の前置空白を残して所有ノードに揃えます。
+その後の注釈は、同じ条件で、その行へ寄せます。
 別行にある根の注釈は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 持ち主の根と同じく見出しより 1 段深く置きます。
 Prettier がブロックの中の行を同じ段に印字する形です。
 
 [fixture: treeview/annotation-lines/later-annotations-joined]
 [fixture: treeview/annotation-lines/later-class-after-a-comment-kept]
+[fixture: treeview/annotation-lines/later-annotation-kept-under-the-line-rule]
+[fixture: treeview/annotation-lines/later-annotations-joined-after-a-kept-one]
 
 罫線モードの枝付き注釈は、所有ノードの行へ、原順で空白 1 個を挟んで寄せます。
 ただし、前に description が無く、間にコメント、ディレクティブ、
@@ -2924,8 +2934,8 @@ Prettier は `if (a) { … }` の中で、空行を挟んでも、
 [fixture: treeview/comments/aligned-final]
 [fixture: treeview/comments/aligned-blank-lines]
 
-`%% text`、`%%!`、`%%!x`、`%%%`、`%%` の後が空白の行、`%% {x}` は、
-そろえるコメント行です。
+`%% text`、`%%!`、`%%!x`、`%%%`、`%% {x}` は、そろえるコメント行です。
+`%%` の後が空白とタブだけの行は、後に何もない `%%` と同じく 1 列目に印字します。
 
 [fixture: treeview/comments/aligned-forms]
 [fixture: treeview/comments/comment-mark-spliced-directive]
@@ -2972,6 +2982,24 @@ mermaid.js は字下げしたコメント行も受理しますが、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 ブロックの中の行を同じ段に置くからです。
 テキストの末尾でも同じです。
+ディレクティブだけではない次の行が、後に何もない `%%` を持つときは、
+後にコメント行が続いても、ディレクティブの行は第 1 列のままにします。
+字下げすると、mermaid.js はその字下げを単独の行として残し、
+テキストを拒否するためです。
+
+[fixture: treeview/comments/directive-line-before-a-bare-mark]
+
+行でディレクティブに続く `%%` コメントのうち、
+ディレクティブを除いた `%%` の後が `{` のものは、
+ディレクティブに接したままにします。
+mermaid.js はそのような行を取り除かず、空白の後ろに置くと拒否するためです。
+
+[fixture: treeview/comments/brace-after-a-mark-after-a-directive-kept]
+
+ノードの行のコメントは、後にディレクティブとコメントの行が続くときも、
+接して印字します。
+
+[fixture: treeview/comments/line-comment-before-a-directive-comment-line]
 
 [fixture: treeview/comments/after-a-directive-on-its-line]
 [fixture: treeview/comments/directive-lines-before-a-comment-line]
