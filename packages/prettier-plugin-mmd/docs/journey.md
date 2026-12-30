@@ -161,7 +161,9 @@ line of its own.
 
 [fixture: statements-one-per-line/empty-description-block-then-task]
 
-A directive between two statements on a line moves with the statement after it.
+A closed directive between two statements on one line stands on a line of its
+own (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
 The nonempty one-line description block before the directive takes the colon
 form under [rule 3](./printed-form.md#3-a-spelling), which selects the spelling
 used at least twice as often as any other in the examples of the pinned
@@ -174,11 +176,14 @@ mermaid.js: these examples use the colon three times and a one-line block never
 A line that holds a `;` keeps its statements together: the line rule of
 mermaid.js removes the last `;` of a line that holds `style` and, after it, a
 `:` and a `#` with no whitespace between them, and moving a statement to a line
-of its own makes the rule stop ignoring a `;`, or ignore another. After
-`accDescr { style:#x }`, `A;B: 5` is the task `AB`, while `A;B: 5` on a line of
-its own is rejected, since the `;` ends the task text and is taken by no rule.
-So the statements of such a line stay on it, with the whitespace between them
-formatted as anywhere else, and the `;` stays as written; one space separates a
+of its own makes the rule stop ignoring a `;`, or ignore another. A line split
+at a description block is the exception, where mermaid.js reads the new lines as
+the one line: `accDescr { style:#x } A;B: 5`, where `A;B: 5` is the task `AB`,
+is printed `accDescr: style:#x` and `AB: 5`. After `accDescr { style:#x; }`,
+`A;B: 5` is the task `AB` too, but on lines of their own the rule would remove
+the `;` of the description instead, and reject the `;` of the task. So the
+statements of such a line stay on it, with the whitespace between them formatted
+as anywhere else, and the `;` stays as written; one space separates a
 description block from the following task because the closing `}` already shows
 where the task starts, and a wider gap adds no boundary. For a `;` inside a
 closed directive, see
@@ -187,7 +192,7 @@ closed directive, see
 [fixture: statements-one-per-line/ignored-semicolon-line-kept] [fixture:
 statements-one-per-line/protected-description-task-gap]
 
-In `accDescr { style:#x } A ; : 5`, `A ; : 5` becomes `A;: 5`:
+In `accDescr { style:#x; } A ; : 5`, `A ; : 5` becomes `A;: 5`:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the first task
 colon its touching form for spaces and tabs by step 3 of
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is), which says
@@ -355,6 +360,20 @@ under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 So `Make tea : 5: Me` is printed `Make tea: 5: Me`.
 
+A run of spaces and tabs inside the description is printed as one space, as
+between two words of a text
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)): the Db keeps the
+run, and mermaid.js draws the task without it, so `Make   tea: 5` is
+`Make tea: 5`, and a tab in the name is one space too. A description that holds
+a directive or a comment stays as written, and so does every description of a
+journey that declares `white-space`.
+
+[fixture: task-data/description-runs-one-space] [fixture:
+task-data/description-runs-directive-kept] [fixture:
+task-data/description-runs-white-space-kept] [fixture:
+task-data/description-runs-tab-and-semicolon-one-space] [fixture:
+statements-one-per-line/ignored-semicolon-after-two-spaces-task-colon]
+
 Where the name of a task of a section has padding before its colon (more than
 one space, or a tab), the colons of the section are lined up as those of a Gantt
 chart are, by
@@ -362,19 +381,21 @@ chart are, by
 [Padding that lines a column up](./printed-form.md#padding-that-lines-a-column-up)):
 the printer puts them one space after the longest name of the section, whether
 they were in one column or not, and sections share a column as those of a Gantt
-chart do ([Task data](./gantt.md#task-data)). Where the names that share a
-column all have one width, as the one name of a section of one task has, the
-colons touch them. The tasks before the first `section` are a section. A task is
-left out of the column where it runs over lines, also by a U+2028 or a U+2029,
-where a directive stands before it on its line or at the end of its description,
-and where its description, read without its directives and the whitespace at its
-end, is `title` or `section` (a space after `title` makes the line a title
-statement, and mermaid.js rejects `section` followed by two spaces); its padding
-does not make the colons of its section be lined up. A section where a name
-holds a tab is not lined up, and neither is one where lining the colons up would
-make a line longer than `printWidth`, as in a Gantt chart: where a task of the
-column of such a section has padding, every task of that column keeps the
-whitespace before its colon as written.
+chart do ([Task data](./gantt.md#task-data)), the column of a section being the
+one that its names are written in, before their runs are printed as one space.
+Where the names that share a column all have one width, as the one name of a
+section of one task has, the colons touch them. The tasks before the first
+`section` are a section. A task is left out of the column where it runs over
+lines, also by a U+2028 or a U+2029, where a directive stands before it on its
+line or at the end of its description, and where its description, read without
+its directives and the whitespace at its end, is `title` or `section` (a space
+after `title` makes the line a title statement, and mermaid.js rejects `section`
+followed by two spaces); its padding does not make the colons of its section be
+lined up. A section where a name keeps a tab, as one that holds a directive
+does, is not lined up, and neither is one where lining the colons up would make
+a line longer than `printWidth`, as in a Gantt chart: where a task of the column
+of such a section has padding, every task of that column keeps the whitespace
+before its colon as written.
 
 A task that is left out of the column keeps the whitespace before its colon
 where it is padding. One space there is left out, and so is one in a section
@@ -415,6 +436,7 @@ task-data/colon-touches-description] [fixture:
 task-data/description-padding-aligned] [fixture:
 task-data/description-padding-space-tab-aligned] [fixture:
 task-data/column-shared-across-sections] [fixture:
+task-data/colon-column-shared-by-the-written-names] [fixture:
 task-data/column-one-width-touching] [fixture:
 task-data/column-keyword-name-kept] [fixture:
 task-data/column-keyword-name-with-directive-kept] [test: a task named section,
@@ -1247,25 +1269,26 @@ a line of its own (see
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
-and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line that holds both `accDescr` and the
-`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
-or if another `;`, with only whitespace and directives between them, stands
-before it. Where only whitespace other than a U+2028 or a U+2029 follows such a
-`;` up to a `}` on its line, the whitespace before the `;` is not printed; the
-same holds where directives stand among that whitespace and text stands on the
-line of the `{`. The block stays as written, though, after another `;` with only
-whitespace and directives between them. Where the block does not stay as written
-and no directive follows the `;`, one space stands before the `}` where
-whitespace stood on either side of the `;`. The formatter keeps other whitespace
-at the end of a line of text, such as a no-break space, as written where the
-block keeps its braces and something other than whitespace follows it before the
-`}`. Elsewhere, and where the only line of text stands on the line of the `{`,
-it prints it as it prints spaces and tabs there. At the end of a line of text
-other than the last, a no-break space and a U+3000 change the accessible text,
-so they stay as written.
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where such a `;` stands on
+the line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line, or if another `;`, with only
+whitespace and directives between them, stands before it. Where only whitespace
+other than a U+2028 or a U+2029 follows such a `;` up to a `}` on its line, the
+whitespace before the `;` is not printed; the same holds where directives stand
+among that whitespace and text stands on the line of the `{`. The block stays as
+written, though, after another `;` with only whitespace and directives between
+them. Where the block does not stay as written and no directive follows the `;`,
+one space stands before the `}` where whitespace stood on either side of the
+`;`. The formatter keeps other whitespace at the end of a line of text, such as
+a no-break space, as written where the block keeps its braces and something
+other than whitespace follows it before the `}`. Elsewhere, and where the only
+line of text stands on the line of the `{`, it prints it as it prints spaces and
+tabs there. At the end of a line of text other than the last, a no-break space
+and a U+3000 change the accessible text, so they stay as written.
 
 [test: accessibility blocks: journey runs before an ignored semicolon that text
 follows] [test: accessibility blocks: journey runs before an ignored semicolon
@@ -1323,13 +1346,17 @@ A description block on one line follows
 
 [fixture: whitespace-between-tokens/description-block-braces]
 
-Where whitespace was written between the `{` of a description block over lines
-and the text on its line, or between the text on the line of its `}` and the
-`}`, one space is printed there; where none was written, the text touches the
-brace. `accDescr {   a` and `b   }` are printed `accDescr { a` and `b }`, and
-`accDescr {a` and `b}` stay as they are.
+A description block with text over lines has its braces on lines of their own:
+`accDescr {   a` and `b   }` are printed `accDescr {`, `a`, `b`, and `}` on four
+lines (see
+[Description block indentation](./compatibility.md#description-block-indentation)).
+In a block that keeps its braces where they are written, one space is printed
+between a brace and the text on its line where whitespace was written there;
+where none was written, the text touches the brace.
 
 [fixture: whitespace-between-tokens/description-block-text-on-brace-lines]
+
+[fixture: whitespace-between-tokens/description-block-text-on-kept-brace-lines]
 
 [fixture:
 whitespace-between-tokens/description-block-text-on-brace-lines-directive]
@@ -1501,13 +1528,14 @@ space before it (`x = 1;/* c */` is printed `x = 1; /* c */`).
 
 [fixture: directives/line-end-touching-spaced]
 
-When formatting splits units that were on the same line, a directive in their
-gap moves with the following unit. Keep its right-side contact or separation;
-break its left contact; where the written directive touches the header, leaving
-it there, as `journey%%{wrap}%%`, joins its marker directly to the header word.
-Where a space separates the directive from the preceding header word, or the
-directive follows a `}`, the directive moves with the following unit, keeping
-its right-side contact or separation and breaking its left contact.
+A closed directive between the header or a statement and the next statement on
+one line stands on a line of its own, also where it touches the header or a `}`:
+`journey%%{wrap}%% title T` is printed as `journey`, `%%{wrap}%%`, and `title T`
+on three lines (see
+[Directives between two statements](./compatibility.md#directives-between-two-statements)).
+Another directive in a gap that formatting splits, such as one that is not
+closed, moves with the following unit, keeping its right-side contact or
+separation and breaking its left contact.
 
 [fixture: journey/directives/split-directive-gap]
 

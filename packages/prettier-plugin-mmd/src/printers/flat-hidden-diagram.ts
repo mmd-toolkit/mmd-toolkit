@@ -21,8 +21,9 @@ import {
 import type { DiagramPrinter } from "./index.ts"
 import {
   findLinesWithOwnSemicolons,
-  findSemicolonsIgnoredAfterEdits,
+  findSemicolonsReadOtherwise,
   isAfterUnclosedDirective,
+  lineEndOf,
   lineStartOf,
   spansLines,
   withHiddenFormLines,
@@ -33,6 +34,7 @@ import type { Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
   findFirstIndex,
+  findTriviaBetween,
   isHiddenForm,
   isSpaceOrTab,
   isWhitespace,
@@ -81,6 +83,16 @@ interface FlatHiddenLayouts<Diagram extends Node, Statement extends Node> {
   readonly keptTailStart?: (source: Source) => number | undefined
   /** Whether the statement written on the line of the header stays on it. */
   readonly keepsHeaderLine?: (source: Source, diagram: Diagram) => boolean
+  /**
+   * Whether the first statement moves off the header line also where a hidden
+   * form or a `;` follows it there; a form before it on that line keeps it.
+   */
+  readonly splitsHeaderLineBeforeForms?: boolean
+  /**
+   * Whether the lines of this statement's body are split although they end in a
+   * hidden form, which stays behind the text that it follows.
+   */
+  readonly splitsHiddenLines?: (item: Statement) => boolean
   /** Keep the complete source gap attached to this unit, including its LF. */
   readonly writtenGapBefore?: (source: Source, statement: Statement) => boolean
   /**
@@ -95,8 +107,6 @@ interface FlatHiddenLayouts<Diagram extends Node, Statement extends Node> {
   readonly acceptsNoLineEnd?: (statement: Statement) => boolean
   /** Forms at the end of a child header, which precede its body. */
   readonly headerSuffixes?: (statement: Statement) => readonly Node[]
-  /** A value closer can consume LF outside its range, like a hidden closer. */
-  readonly retainsClosingBoundary?: (statement: Statement) => boolean
   /** Forms owned before a child header are printed by the containing body. */
   readonly prefixes?: (statement: Statement) => readonly Statement[]
   /** Trailing forms can belong to the last member of a grouped statement. */
@@ -176,6 +186,8 @@ export function createFlatHiddenDiagramPrinter<
     // a child cannot remove its parent's protection on the next formatting
     // (docs/cynefin.md, Hidden boundaries).
     const allHidden: Node[] = []
+    /** The forms in bodies whose lines are split (`splitsHiddenLines`). */
+    const bodyForms: Node[] = []
     const headerForms: Node[] = []
     collectBodyHidden(items)
     const everyForm = [...allHidden, ...headerForms]
@@ -183,7 +195,11 @@ export function createFlatHiddenDiagramPrinter<
       byEnd: new Map(everyForm.map((item) => [item.range[1], item])),
       byStart: new Map(everyForm.map((item) => [item.range[0], item])),
     }
-    const hiddenKept = findHiddenKeptLines(source, allHidden)
+    const splitHidden = findSplitForms(source, bodyForms)
+    const hiddenKept = findHiddenKeptLines(
+      source,
+      allHidden.filter((form) => !splitHidden.has(form)),
+    )
     const kept =
       layouts.keepsHeaderLine?.(source, diagram) === true
         ? {
@@ -229,9 +245,16 @@ export function createFlatHiddenDiagramPrinter<
       firstItem !== undefined &&
       source.keepsHeaderLineWhole !== true &&
       !spansLines(source, headerTextEnd, firstItem.range[0]) &&
-      findLinesWithOwnSemicolons(source).has(headerLine) &&
-      !withHiddenFormLines(source, new Set(), allHidden).has(headerLine) &&
-      !breaksChangeIgnoredSemicolons(source, headerLine, splitColon?.offset, [
+      (layouts.splitsHeaderLineBeforeForms === true
+        ? !isHiddenForm(firstItem) &&
+          allHidden.every(
+            (form) =>
+              lineStartOf(source, form.range[0]) !== headerLine ||
+              form.range[0] >= firstItem.range[0],
+          )
+        : findLinesWithOwnSemicolons(source).has(headerLine) &&
+          !withHiddenFormLines(source, new Set(), allHidden).has(headerLine)) &&
+      keepsIgnoredSemicolons(source, headerLine, splitColon?.offset, [
         headerTextEnd,
         firstItem.range[0],
       ]) &&
@@ -402,14 +425,23 @@ export function createFlatHiddenDiagramPrinter<
     }
 
     /** Only authored body boundaries join lines; inner component gaps do not. */
-    function collectBodyHidden(body: readonly Statement[]): void {
+    function collectBodyHidden(
+      body: readonly Statement[],
+      splits = false,
+    ): void {
       for (const item of body) {
+        const collected = allHidden.length
         appendItems(headerForms, layouts.headerSuffixes?.(item) ?? [])
         appendItems(allHidden, layouts.prefixes?.(item) ?? [])
         if (item.type === layouts.ignoredType) allHidden.push(item)
         appendItems(allHidden, layouts.suffixes?.(item) ?? item.textAfter ?? [])
+        if (splits) appendItems(bodyForms, allHidden.slice(collected))
         const selected = layouts.statement(source, item, options)
-        if ("body" in selected) collectBodyHidden(selected.body)
+        if ("body" in selected)
+          collectBodyHidden(
+            selected.body,
+            splits || layouts.splitsHiddenLines?.(item) === true,
+          )
       }
     }
 
@@ -514,15 +546,6 @@ export function createFlatHiddenDiagramPrinter<
         }
       }
       const hiddenEnds = new Set(hidden.map((item) => item.range[1]))
-      for (const item of body)
-        if (layouts.retainsClosingBoundary?.(item) === true) {
-          const boundaryEnd = findLayoutEnd(statements.get(item)!)
-          if (
-            boundaryEnd < source.text.length &&
-            isWhitespace(source.text[boundaryEnd])
-          )
-            hiddenEnds.add(boundaryEnd)
-        }
       const rules = hiddenBlockRules(
         source,
         hiddenEnds,
@@ -594,14 +617,20 @@ export function createFlatHiddenDiagramPrinter<
           },
           writtenGapBefore: (item) => {
             const statement = bodyStatements.get(item)
-            return (
-              statement !== undefined &&
-              (layouts.writtenGapBefore?.(source, statement) === true ||
-                (rangeEnded &&
-                  statement === body[0] &&
-                  (layouts.prefixes?.(statement).length ?? 0) > 0))
-            )
+            if (statement === undefined) return false
+            if (layouts.writtenGapBefore?.(source, statement) === true)
+              return true
+            if (!rangeEnded || statement !== body[0]) return false
+            // The lines of split forms are laid out as other lines are.
+            const prefix = layouts.prefixes?.(statement).at(-1)
+            return prefix !== undefined && !splitHidden.has(prefix)
           },
+          // A split form stays behind the text that it follows on its line.
+          joinsPreviousLine: (item) =>
+            splitHidden.has(item) &&
+            source.text
+              .slice(lineStartOf(source, item.range[0]), item.range[0])
+              .trim() !== "",
           inlineGapBefore,
           holdsStatements: (item) => nested.has(item),
           ...(isTopLevel && splitsHeaderLine
@@ -640,39 +669,6 @@ function findLeftOutColonBefore(
     touches: findRunStart(source, statement.range[0], false) - 1 === colon,
     followsDirective: findDirectiveEndingAt(source, before) !== undefined,
   }
-}
-
-/**
- * Whether the line breaks before `lineBreaks` change which `;` the line rule
- * ignores on the line that starts at `line`, from which the `:` at `colon` is
- * left out.
- */
-function breaksChangeIgnoredSemicolons(
-  source: Source,
-  line: number,
-  colon: number | undefined,
-  lineBreaks: readonly number[],
-): boolean {
-  const edits: readonly TextEdit[] =
-    colon === undefined ? [] : [{ range: [colon, colon + 1], replacement: "" }]
-  const unbroken = findSemicolonsIgnoredAfterEdits(
-    source,
-    line,
-    edits,
-    [],
-    true,
-  )
-  const broken = findSemicolonsIgnoredAfterEdits(
-    source,
-    line,
-    edits,
-    lineBreaks,
-    true,
-  )
-  return (
-    broken.length !== unbroken.length ||
-    broken.some((offset, index) => offset !== unbroken[index])
-  )
 }
 
 /**
@@ -826,4 +822,52 @@ function textBesideDirectives(printed: Doc): string {
     rest = rest.slice(0, open) + (close < 0 ? "" : rest.slice(close + 3))
   }
   return rest
+}
+
+/**
+ * Whether the line breaks before `lineBreaks` change no `;` that the line rule
+ * ignores on the line that starts at `line`, from which the `:` at `colon` is
+ * left out.
+ */
+function keepsIgnoredSemicolons(
+  source: Source,
+  line: number,
+  colon: number | undefined,
+  lineBreaks: readonly number[],
+): boolean {
+  const edits: readonly TextEdit[] =
+    colon === undefined ? [] : [{ range: [colon, colon + 1], replacement: "" }]
+  const changed = findSemicolonsReadOtherwise(source, line, edits, lineBreaks)
+  return changed.ignored.length === 0 && changed.read.length === 0
+}
+
+/**
+ * Of the forms in bodies whose lines are split, those that no statement follows
+ * on their line; comments, directives, and other such forms may follow. A form
+ * that a statement follows keeps the line whole.
+ */
+function findSplitForms(
+  source: Source,
+  forms: readonly Node[],
+): ReadonlySet<Node> {
+  const split = new Set<Node>()
+  const splitEnds = new Map<number, number>()
+  // Right to left, so that a form that follows is decided first.
+  for (const form of forms.toSorted((a, b) => b.range[0] - a.range[0])) {
+    const end = lineEndOf(source, form.range[1])
+    let read = form.range[1]
+    const trivia = findTriviaBetween(source, read, end)
+    let next = 0
+    while (read < end) {
+      if (isSpaceOrTab(source.text[read])) read++
+      else if (trivia[next]?.range[0] === read) read = trivia[next++].range[1]
+      else if (splitEnds.has(read)) read = splitEnds.get(read)!
+      else break
+      while (next < trivia.length && trivia[next].range[0] < read) next++
+    }
+    if (source.text.slice(read, lineEndOf(source, read)).trim() !== "") continue
+    split.add(form)
+    splitEnds.set(form.range[0], form.range[1])
+  }
+  return split
 }

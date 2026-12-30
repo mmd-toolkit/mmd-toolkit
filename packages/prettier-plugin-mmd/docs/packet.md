@@ -128,17 +128,13 @@ with equal ends (see
 [Spellings that are drawn the same](./compatibility.md#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
 A range with something other than whitespace and the `-` between its ends is not
 printed as the position alone: a hidden YAML block there stays as written, and a
-directive is placed as under [Directives](./flowchart.md#directives). The label
-of a range that is printed as the position alone is printed as the label of a
-field written with a single position (see [Label content](#label-content)), so
-that a second formatting, which reads the position alone, changes nothing.
+directive is placed as under [Directives](./flowchart.md#directives). The range
+dash has no space beside it, so a directive there touches both units (see
+[Directives between tokens](./compatibility.md#directives-between-tokens)).
 
 [fixture: packet/block-forms-and-order/equal-range-single] [fixture:
 packet/block-forms-and-order/equal-range-yaml-between-ends-kept] [fixture:
 packet/block-forms-and-order/equal-range-yaml-after-single] [fixture:
-packet/label-content/equal-range-label-runs] [fixture:
-packet/label-content/equal-range-label-runs-white-space-kept] [fixture:
-packet/label-content/equal-range-label-runs-directive-kept] [fixture:
 packet/range-dash/directive-beside-dash] [fixture:
 packet/range-dash/dash-global-after]
 
@@ -252,17 +248,31 @@ none writes one (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
 A directive in the gap after the colon has a space on each side, as under
 [Directives between tokens](./compatibility.md#directives-between-tokens):
-`0:  %%{wrap}%%  "A"` is printed `0: %%{wrap}%% "A"`. A hidden form keeps the
-boundaries of its gap. For `0%%{!before}%% :%%{!after}%% "Gap"`, the space
-before `:` stays, since some of the versions of mermaid.js that count reject
-`0%%{!before}%%:%%{!after}%% "Gap"` (see
+`0:  %%{wrap}%%  "A"` is printed `0: %%{wrap}%% "A"`. A hidden directive in that
+gap takes the space before it as well, and so does a directive that follows it
+where the hidden one and the label are on one line:
+`0:%%{!owner}%%%%{wrap}%% "A"` is printed `0: %%{!owner}%% %%{wrap}%% "A"`.
+Where a line break stands between them, what follows the hidden directive stays
+as written. Hidden directives that touch one another are one form, which stays
+as written: `0:%%{!a}%%%%{!b}%% "A"` is printed `0: %%{!a}%%%%{!b}%% "A"`.
+Elsewhere a hidden form keeps the boundaries of its gap. For
+`0%%{!before}%% :%%{!after}%% "Gap"`, the space before `:` stays, since some of
+the versions of mermaid.js that count reject `0%%{!before}%%:%%{!after}%% "Gap"`
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: packet/block-colons/colon-compact]
 
 [fixture: packet/block-colons/lined-up-colons]
 
-[fixture: packet/block-colons/colon-hidden]
+[fixture: packet/block-colons/colon-hidden] [fixture:
+packet/block-colons/colon-hidden-directive-touching] [fixture:
+packet/block-colons/colon-hidden-directive-joined-opener] [fixture:
+packet/block-colons/colon-directive-before-hidden-directive] [fixture:
+packet/block-colons/colon-directive-after-hidden-directive] [fixture:
+packet/block-colons/colon-directive-after-hidden-directive-line-break] [fixture:
+packet/block-colons/colon-directive-between-hidden-directives] [fixture:
+packet/block-colons/colon-hidden-directives-touching]
 
 [fixture: packet/block-colons/colon-global-after]
 
@@ -317,29 +327,21 @@ packet
 
 Keep label padding, escapes, HTML, entities and hidden-looking text as the
 complete source range, including internal common trivia. A run of spaces and
-tabs inside the label of a field written with a single position is printed as
-one space (see
+tabs inside the label of a field is printed as one space, however the field is
+written: by a single position, a range, or a count (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: packet/label-content/label-padding] [fixture:
-packet/label-content/label-tabs-collapsed]
-
-Runs of spaces and tabs inside the label of a field written with a range whose
-two ends differ, or with a count, are kept as written. A range whose two ends
-are the same is printed as a single position, and its label is printed as the
-label of a single position, unless something other than whitespace and the `-`
-stands between its ends: that range is not printed as a single position, and its
-label stays as written (see [Block forms and order](#block-forms-and-order)).
-
-[fixture: packet/label-content/range-label-runs-kept] [fixture:
-packet/label-content/range-label-tabs-kept] [fixture:
-packet/label-content/count-label-runs-kept] [fixture:
-packet/label-content/count-one-label-runs-kept] [fixture:
-packet/label-content/count-label-tabs-kept] [fixture:
-packet/label-content/count-one-label-tabs-kept] [fixture:
+packet/label-content/label-tabs-collapsed] [fixture:
+packet/label-content/range-label-runs-collapsed] [fixture:
+packet/label-content/range-label-tabs-collapsed] [fixture:
+packet/label-content/count-label-runs-collapsed] [fixture:
+packet/label-content/count-one-label-runs-collapsed] [fixture:
+packet/label-content/count-label-tabs-collapsed] [fixture:
+packet/label-content/count-one-label-tabs-collapsed] [fixture:
 packet/label-content/equal-range-label-runs] [fixture:
-packet/label-content/equal-range-yaml-between-ends-label-runs-kept] [fixture:
-packet/label-content/range-directive-label-runs-kept]
+packet/label-content/equal-range-yaml-between-ends-label-runs-collapsed]
+[fixture: packet/label-content/range-directive-label-runs-collapsed]
 
 Decoding entity text in a label changes the SVG; decoding HTML entity text
 changes the drawing. Physical line endings alone follow the shared host policy.
@@ -558,33 +560,34 @@ a line of its own (see
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
-and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line that holds both `accDescr` and the
-`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
-or if another `;`, with only whitespace and directives between them, stands
-before it. Where only whitespace and directives follow such a `;` up to a `}` on
-its line, the whitespace before the `;` is not printed. The block stays as
-written, though, after another `;` with only whitespace and directives between
-them, and where a U+2028 or a U+2029 follows the `;`, or a whitespace character
-other than a space or a tab stands between the `;` and a directive after it. The
-block also stays as written where the line of the `}` holds a `;` that the line
-rule ignores after another `;` with only whitespace and directives between them.
-Where the block does not stay as written and no U+2028 or U+2029 stands in the
-whitespace before the `}`, one space stands before the `}` where whitespace
-stood before it, and none where none did. The formatter keeps other whitespace
-at the end of a line of text, such as a no-break space, as written where the
-block keeps its braces and something other than whitespace follows it before the
-`}`. Elsewhere it prints it as it prints spaces and tabs there. Rule 1 keeps the
-line breaks between the lines of text.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
-among the lines of text, as it does for the statements of a block: a run of them
-is one empty line, and none stands at the start or at the end of the block, as
-Prettier prints the statements of a function body. The spaces and tabs at the
-end of the last line of text are dropped where the closer stands on a line of
-its own and printed as one space where the closer follows on that same line. A
-separate `}` aligns with the line that holds the `{`.
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where such a `;` stands on
+the line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line, or if another `;`, with only
+whitespace and directives between them, stands before it. Where only whitespace
+and directives follow such a `;` up to a `}` on its line, the whitespace before
+the `;` is not printed. The block stays as written, though, after another `;`
+with only whitespace and directives between them, and where a U+2028 or a U+2029
+follows the `;`, or a whitespace character other than a space or a tab stands
+between the `;` and a directive after it. The block also stays as written where
+the line of the `}` holds a `;` that the line rule ignores after another `;`
+with only whitespace and directives between them. Where the block does not stay
+as written and no U+2028 or U+2029 stands in the whitespace before the `}`, one
+space stands before the `}` where whitespace stood before it, and none where
+none did. The formatter keeps other whitespace at the end of a line of text,
+such as a no-break space, as written where the block keeps its braces and
+something other than whitespace follows it before the `}`. Elsewhere it prints
+it as it prints spaces and tabs there. Rule 1 keeps the line breaks between the
+lines of text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+the empty lines among the lines of text, as it does for the statements of a
+block: a run of them is one empty line, and none stands at the start or at the
+end of the block, as Prettier prints the statements of a function body. The
+spaces and tabs at the end of the last line of text are dropped where the closer
+stands on a line of its own and printed as one space where the closer follows on
+that same line. A separate `}` aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -881,12 +884,13 @@ opaque count
 
 Apply the same shared source/boundary preservation to directive-kind
 PacketIgnoredText, distinct from Root directives. Keep all range/single/relative
-interior gaps, seven statement suffix kinds, header contact and body forms after
-visible EOL. Keep arbitrary/multiline bodies, later qualifying closers, multiple
-forms and global cuts. The space after the last hidden form of a statement stays
-where another statement follows on the next line: without it the hidden form
-takes the line break, and some of the versions that count reject the next
-statement (see
+interior gaps, except the gap after the colon (see
+[Block colons](#block-colons)), seven statement suffix kinds, header contact and
+body forms after visible EOL. Keep arbitrary/multiline bodies, later qualifying
+closers, multiple forms and global cuts. The space after the last hidden form of
+a statement stays where another statement follows on the next line: without it
+the hidden form takes the line break, and some of the versions that count reject
+the next statement (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 This is one of the places where mermaid.js decides against the whitespace of
 rule 1 (see
@@ -938,7 +942,7 @@ Output
 
 ```mmd
 packet
-  0%%{!d}%% -%%{!e}%% 1%%{!c}%% :%%{!l}%% "Dgaps"
+  0%%{!d}%% -%%{!e}%% 1%%{!c}%% : %%{!l}%% "Dgaps"
 ```
 
 ### Retained prefix

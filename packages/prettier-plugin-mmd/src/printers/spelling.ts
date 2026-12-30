@@ -9,6 +9,7 @@ import { findKeptTailStart } from "./acc-value-join.ts"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import type { Atom } from "./atoms.ts"
 import { findArrowLengthRespellings } from "./arrow-length.ts"
+import { findC4CommaRespellings } from "./c4-commas.ts"
 import { appendItems, findNodes } from "./collections.ts"
 import { findColorRespellings } from "./color-form.ts"
 import {
@@ -42,8 +43,8 @@ import type { Source } from "./source.ts"
 import {
   findDirectiveRangesBetween,
   findStructuralToken,
-  findTokenStartingAt,
   findTokensBetween,
+  findTokenStartingAt,
   findTriviaAt,
   findTriviaBetween,
   indexOutsideDirectives,
@@ -90,6 +91,18 @@ const directionSpellings: Readonly<
 }
 
 /**
+ * The words for which the direction symbols of the header of a flowchart, a
+ * swimlane diagram, and an agentflow diagram stand, which mermaid.js reads the
+ * same (docs/flowchart.md, Direction).
+ */
+const directionSymbols: Readonly<Record<string, string>> = {
+  "<": "RL",
+  ">": "LR",
+  "^": "BT",
+  v: "TB",
+}
+
+/**
  * The diagram types whose header is printed as this name, in lower case and
  * without the `-beta` that the header may have: every version that counts and
  * has the diagram reads and draws the names the same (docs/compatibility.md,
@@ -112,25 +125,59 @@ const betaHeaderNames: Readonly<Record<string, string>> = {
 }
 
 /**
- * The spelling of the direction of a header: the one that
- * `directionSpellings` gives, and `TD` for the `TB` of a flowchart without a
- * subgraph that some version that counts draws in another direction, which
- * every version that counts draws the same (docs/flowchart.md, Direction).
+ * The spelling of the direction of a header: the word for a symbol, the one
+ * that `directionSpellings` gives, and `TD` for the `TB` of a flowchart that
+ * every version that counts draws the same with `TD` (docs/flowchart.md,
+ * Direction).
  */
 function headerDirectionSpelling(
   source: Source,
   type: string,
   text: string,
 ): string | undefined {
-  if (type !== "flowchart-v2" && type !== "flowchart-elk") {
-    return directionSpellings[type]?.[text]
-  }
+  const word = directionSymbols[text] ?? text
+  const spelled = isFlowchartType(type)
+    ? word === "TB" && isHeaderTBDrawnAsTD(source)
+      ? "TD"
+      : word
+    : (directionSpellings[type]?.[word] ?? word)
+  return spelled === text ? undefined : spelled
+}
+
+/**
+ * The direction that is written into a header without one: the one that the
+ * examples in the documentation of mermaid.js write, where every version that
+ * counts draws the header the same with and without it (docs/flowchart.md,
+ * Direction; docs/agentflow.md, Header).
+ */
+function absentDirectionSpelling(source: Source): string | undefined {
   const { body } = source.root
-  return text === "TB" &&
-    body.type === "FlowchartDiagram" &&
-    !hasSubgraphWithoutOuterLink(source, body)
+  if (body.type === "AgentflowDiagram") {
+    return body.direction === null ? "TB" : undefined
+  }
+  if (body.type !== "FlowchartDiagram" || body.direction !== null) {
+    return undefined
+  }
+  return isFlowchartType(source.root.diagramType) && isHeaderTBDrawnAsTD(source)
     ? "TD"
     : undefined
+}
+
+/** A flowchart, which a swimlane diagram is not. */
+function isFlowchartType(type: string): boolean {
+  return type === "flowchart-v2" || type === "flowchart-elk"
+}
+
+/**
+ * Whether the figure of a flowchart is drawn the same with the header `TB` and
+ * with `TD` by every version that counts.
+ */
+function isHeaderTBDrawnAsTD(source: Source): boolean {
+  const { body } = source.root
+  return (
+    body.type === "FlowchartDiagram" &&
+    !hasSubgraphWithoutOuterLink(source, body)
+  )
 }
 
 /**
@@ -727,6 +774,37 @@ function findEventmodelingPaddingRespellings(
 }
 
 /**
+ * A named entry of a radar curve takes its `:`, but for the axes named
+ * `accTitle` and `accDescr`, whose name with a `:` mermaid.js reads as the
+ * start of an accessibility line (docs/radar.md, Named entries).
+ */
+function findRadarColonRespellings(
+  source: Source,
+  map: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "RadarDiagram") return
+  for (const statement of body.body) {
+    if (statement.type !== "RadarCurveStatement") continue
+    for (const curve of statement.curves) {
+      for (const entry of curve.entries) {
+        if (entry.type !== "RadarNamedEntry") continue
+        const { name, range } = entry.axis
+        // A written `:` follows the hidden forms after the name.
+        const colonFrom = entry.textBeforeColon.at(-1)?.range[1] ?? range[1]
+        if (
+          name === "accTitle" ||
+          name === "accDescr" ||
+          findStructuralToken(source, colonFrom)?.value === ":"
+        )
+          continue
+        map.set(range[0], { end: range[1], text: `${name}:` })
+      }
+    }
+  }
+}
+
+/**
  * What the printer writes in place of a spelling that is printed in one form
  * (docs/compatibility.md, Spellings that are drawn the same): a keyword in the
  * case of the examples of the pinned mermaid.js, the direction of a header,
@@ -768,6 +846,7 @@ export function respellingsOf(source: Source): SourceRespellings {
     if (source.root.diagramType === "packet") {
       findEqualRangeRespellings(source, map)
     }
+    findRadarColonRespellings(source, map)
     if (source.root.diagramType === "stateDiagram") {
       findRightOfRespellings(source, map)
     }
@@ -790,6 +869,7 @@ export function respellingsOf(source: Source): SourceRespellings {
     findGanttListRespellings(source, map)
     findAgentflowClassListRespellings(source, map)
     findCutDirectiveGapRespellings(source, map)
+    findArchitectureMarkerRespellings(source, map)
     // No spelling is replaced in the text that is kept to its end (see
     // `findKeptTailStart`).
     const tailStart = findKeptTailStart(source)
@@ -797,6 +877,8 @@ export function respellingsOf(source: Source): SourceRespellings {
       for (const start of map.keys()) if (start >= tailStart) map.delete(start)
     // Decide added quotes with all the other respellings in place.
     const movesOrRemovesQuotes = keepQuotesOfTags(source, map)
+    // The commas of a C4 call are decided for the printed quotes.
+    findC4CommaRespellings(source, map)
     // The blanks of a name are decided for its printed quotes.
     findDrawnNameRespellings(source, map, tailStart)
     if (source.quoteMarks !== undefined)
@@ -917,7 +999,8 @@ function recordEmptyItemCommas(
 }
 
 /**
- * Records `TB` for the `TD` of a direction statement of a flowchart, a
+ * Records `TB` for the `TD` of a direction statement: of a use case diagram
+ * (docs/usecase.md, Direction and accessibility), and of a flowchart, a
  * swimlane diagram, and an agentflow diagram, except where some versions that
  * count draw the two differently (docs/flowchart.md, Direction).
  */
@@ -929,26 +1012,60 @@ function findDirectionStatementRespellings(
     source.root,
     (node) =>
       node.type === "FlowchartDirectionStatement" ||
-      node.type === "AgentflowDirectionStatement",
+      node.type === "AgentflowDirectionStatement" ||
+      node.type === "UsecaseDirectionStatement",
   )
   if (statements.length === 0) return
   for (const statement of statements) {
-    if (
-      (statement.type !== "FlowchartDirectionStatement" &&
-        statement.type !== "AgentflowDirectionStatement") ||
-      !isDirectionRespelledAsTB(source, statement)
-    )
-      continue
+    const respelled =
+      statement.type === "UsecaseDirectionStatement"
+        ? statement.direction === "TD"
+        : (statement.type === "FlowchartDirectionStatement" ||
+            statement.type === "AgentflowDirectionStatement") &&
+          isDirectionRespelledAsTB(source, statement)
+    if (!respelled) continue
     // The value is the first token `TD` after the text that mermaid.js does
     // not read before the statement, which can be `TD` itself.
     let token = findStructuralToken(
       source,
-      statement.textBefore?.range[1] ?? statement.range[0],
+      ("textBefore" in statement
+        ? statement.textBefore?.range[1]
+        : undefined) ?? statement.range[0],
     )
     while (token !== undefined && token.value !== "TD")
       token = findStructuralToken(source, token.range[1])
     if (token !== undefined && token.range[1] <= statement.range[1])
       found.set(token.range[0], { end: token.range[1], text: "TB" })
+  }
+}
+
+/**
+ * Records `<` for the marker at the start of an architecture edge and `>` for
+ * the one at its end, however each is written: mermaid.js reads only whether a
+ * marker is there (docs/architecture.md, Arrow lines).
+ */
+function findArchitectureMarkerRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "ArchitectureDiagram") return
+  for (const statement of body.body) {
+    if (statement.type !== "ArchitectureEdgeStatement") continue
+    let pastLine = false
+    for (const { type, range } of findTokensBetween(
+      source,
+      ...statement.arrow.range,
+    )) {
+      // The title and the hidden forms of the arrow are `RawText`; only its
+      // own marks are `Punctuator`s.
+      if (type !== "Punctuator") continue
+      const written = source.text.slice(...range)
+      if (written.startsWith("-")) pastLine = true
+      if (written !== "<" && written !== ">") continue
+      const text = pastLine ? ">" : "<"
+      if (written !== text) found.set(range[0], { end: range[1], text })
+    }
   }
 }
 
@@ -1076,6 +1193,7 @@ function findTokenRespellings(
       // the directives before it reads the header, so they do not separate the
       // two (docs/ishikawa.md, Header).
       const shortName = shortHeaderNames[type]
+      const absent = absentDirectionSpelling(source)
       respelled =
         shortName !== undefined &&
         toAsciiLowerCase(text).startsWith(shortName) &&
@@ -1086,7 +1204,9 @@ function findTokenRespellings(
           ? shortName
           : betaHeaderNames[type] === toAsciiLowerCase(text)
             ? betaHeaderNames[type]
-            : undefined
+            : absent === undefined
+              ? undefined
+              : `${text} ${absent}`
     } else if (token.type === "Keyword") {
       respelled =
         index === directionIndex
@@ -1379,11 +1499,10 @@ function findRelationshipRespellings(
 /**
  * The offset of the `-` of a range of a packet diagram that starts and ends at
  * the same position, with nothing but whitespace and the `-` between its ends:
- * the printer writes such a range as the position alone, so that its label is
- * the label of a field written with a single position. Undefined for another
+ * the printer writes such a range as the position alone. Undefined for another
  * range.
  */
-export function findEqualRangeDash(
+function findEqualRangeDash(
   source: Source,
   range: PacketRangeBlockStatement,
 ): number | undefined {

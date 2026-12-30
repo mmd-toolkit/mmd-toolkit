@@ -14,6 +14,7 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  holdsBoxTextAfterBlock,
   becomesCommentLineOnItsOwnLine,
   lineStartOf,
   withJoinedLines,
@@ -65,8 +66,13 @@ function readTreeviewLayout(
     "the treeview header",
   )
   const boxMode = treeviewBoxMode(source, keyword.range[1])
+  // A line whose box characters follow a description block is kept as one with
+  // a `;` is.
+  const boxTextLines = diagram.body
+    .map((statement) => lineStartOf(source, statement.range[0]))
+    .filter((line) => holdsBoxTextAfterBlock(source, line))
   const keptLines = {
-    joined: findLinesWithOwnSemicolons(source),
+    joined: new Set([...findLinesWithOwnSemicolons(source), ...boxTextLines]),
     verbatim: findLinesEndedBySemicolon(source),
     ownIndentation: new Set<number>(),
   }
@@ -349,6 +355,7 @@ export function printTreeview(
       indentsOnlyCommentLines: true,
       extraIndentationOf: (line) => placements.get(line)!.indentation,
       joiningRegionsPrintedAsWritten: true,
+      lineEndStatementOf: (line) => line.item,
       printedEnd: (line) =>
         layouts.get(line) === undefined
           ? line.range[1]

@@ -6,10 +6,10 @@ import { appendItems, minOf } from "./collections.ts"
 import type { FillOfLabel } from "./flowchart-link-styles.ts"
 import type { TextEdit } from "./layout.ts"
 import {
+  editsBesides,
   expectToken,
   expectValue,
   keptAsWritten,
-  printWithEdits,
   replaceInAtoms,
   spansLinesThatCannotJoin,
 } from "./layout.ts"
@@ -34,7 +34,6 @@ import {
   staysAsWritten,
   findTextStart,
   type TextStart,
-  editsBesides,
 } from "./text-runs.ts"
 import {
   findLinesWithOwnSemicolons,
@@ -1143,6 +1142,11 @@ export interface LineEndRules {
   readonly isDroppedAtLineEnd?: (character: string) => boolean
   readonly runs: Extract<TextRuns, "kept" | "collapsedWithoutLeadingDirectives">
   readonly gapBeforePlace?: "oneSpace" | "likeRuns"
+  /**
+   * The line keeps a `;` of its own, so that no space is added before the
+   * directives that end it (docs/ishikawa.md, Line rule and kept lines).
+   */
+  readonly keepsTouching?: boolean
 }
 
 /**
@@ -1179,6 +1183,7 @@ export function collectLineEndEdits(
     isDroppedAtLineEnd = isBlank,
     runs,
     gapBeforePlace,
+    keepsTouching = false,
   }: LineEndRules,
   editsEnd: number = to,
 ): TextEdit[] | null {
@@ -1189,23 +1194,29 @@ export function collectLineEndEdits(
     endsWithDirectives(source, text, isBlank, false, "removed")
   )
     return collectTextEndEdits(source, start, editsEnd, runs, false, isBlank)
+  if (!endsWithPlaceAfterText(source, text, isBlank, isDroppedAtLineEnd))
+    return null
+  const { placeStart, afterPlace, headEnd } = findPlace(source, text, isBlank)
   if (
-    gapBeforePlace !== undefined &&
-    endsWithPlaceAfterText(
-      source,
-      text,
-      isBlank,
-      isDroppedAtLineEnd,
-      gapBeforePlace,
-    )
+    gapBeforePlace === "oneSpace" ||
+    (gapBeforePlace === "likeRuns" && !staysAsWritten(source, start, headEnd))
   )
     return collectPlaceEdits(
       source,
       [start, editsEnd],
       collapsesBeforeEnd(runs, skipsDirective),
       isBlank,
+      keepsTouching,
     )
-  return null
+  // Another text stays as written but for the space before the directives that
+  // touch it, which the line without the blanks after them has too (see
+  // `takesSpaceAtLineEnd`).
+  if (headEnd !== placeStart || keepsTouching) return null
+  const space = lineEndDirectiveEdits(source, placeStart, afterPlace)
+  if (space.length === 0) return null
+  return afterPlace < editsEnd
+    ? [...space, { range: [afterPlace, editsEnd], replacement: "" }]
+    : space
 }
 
 /** Whether only blanks stand between `to` and the end of its line. */
@@ -1277,11 +1288,7 @@ function findPlace(
  * whitespace has the place after its text, and the gap before it is printed as
  * one space, which the line with the whitespace must print too (see
  * `collectPlaceEdits`). The text before the place, and the directives in it
- * that whitespace separates from the place, stay as written. With
- * `gapBeforePlace` `"likeRuns"`, a text that stays as written (see
- * `staysAsWritten`) is not accepted: the line without the blanks after it
- * prints the gap before the place as the rule of the texts reaches it, and that
- * rule does not reach such a text (see `LineEndRules`). The place is the end of
+ * that whitespace separates from the place, stay as written. The place is the end of
  * the text where a `;` that the line rule ignores follows it, as it is where
  * the line ends there (see `endsLineOrAtIgnoredSemicolon`): the tree holds that
  * `;` in the value where blanks follow the last directive, and leaves it out
@@ -1292,7 +1299,6 @@ function endsWithPlaceAfterText(
   [from, to]: Range,
   isBlank: (character: string) => boolean,
   isDroppedAtLineEnd: (character: string) => boolean,
-  gapBeforePlace: "oneSpace" | "likeRuns",
 ): boolean {
   if (!endsLineOrAtIgnoredSemicolon(source, to, isDroppedAtLineEnd))
     return false
@@ -1301,9 +1307,7 @@ function endsWithPlaceAfterText(
     [from, to],
     isBlank,
   )
-  if (placeStart === afterPlace) return false
-  if (headEnd <= from) return false
-  return gapBeforePlace === "oneSpace" || !staysAsWritten(source, from, headEnd)
+  return placeStart !== afterPlace && headEnd > from
 }
 
 /**
@@ -1315,12 +1319,14 @@ function endsWithPlaceAfterText(
  * place are printed as one space too, which the collapse of the runs in the
  * texts prints for the same text when the place stands after it, and which it
  * does not reach while the place is in the text (see `collapsesBeforeEnd`).
+ * `keepsTouching` is that of `LineEndRules`.
  */
 function collectPlaceEdits(
   source: Source,
   range: Range,
   collapsesRuns: boolean,
   isBlank: (character: string) => boolean,
+  keepsTouching: boolean,
 ): TextEdit[] {
   const [from, to] = range
   const { placeStart, afterPlace, headEnd } = findPlace(source, range, isBlank)
@@ -1328,6 +1334,8 @@ function collectPlaceEdits(
   if (afterPlace < to) edits.push({ range: [afterPlace, to], replacement: "" })
   if (headEnd < placeStart)
     edits.push({ range: [headEnd, placeStart], replacement: " " })
+  else if (!keepsTouching)
+    appendItems(edits, lineEndDirectiveEdits(source, placeStart, afterPlace))
   const { blanks } = findTextEnd(source, from, headEnd)
   if (blanks !== null) edits.push({ range: blanks, replacement: "" })
   if (collapsesRuns) appendItems(edits, collapseRunEdits(source, from, headEnd))
@@ -1368,16 +1376,24 @@ export function keptWithDirectiveEnd(
   }
   if (edits.length === 0) return layout
   const endStart = minOf(edits.map((edit) => edit.range[0]))
-  const atoms: Atom[] = [
-    { start, end: endStart },
-    { start: endStart, end },
-  ]
+  // Each atom takes its own edits, so that a space put where the two meet
+  // goes to the second.
+  const sorted = [...textEdits, ...edits].sort(
+    (a, b) => a.range[0] - b.range[0],
+  )
+  const head: Atom[] = [{ start, end: endStart }]
   replaceInAtoms(
     source,
-    atoms,
-    [...textEdits, ...edits].sort((a, b) => a.range[0] - b.range[0]),
+    head,
+    sorted.filter((edit) => edit.range[0] < endStart),
   )
-  return { ...layout, atoms }
+  const tail: Atom[] = [{ start: endStart, end }]
+  replaceInAtoms(
+    source,
+    tail,
+    sorted.filter((edit) => edit.range[0] >= endStart),
+  )
+  return { ...layout, atoms: [...head, ...tail] }
 }
 
 /** The text from `start` to `end` as written, but for `edits`. */
@@ -1455,22 +1471,12 @@ export function spaceDirectivesEndingText(
     source.text.slice(from, position).trim() === ""
   )
     return
-  // The atom of a text can hold the edits that trimmed it, and
-  // `replaceInAtoms` leaves such an atom as it is, so the space joins them.
-  const index = atoms.findIndex(
-    (atom) => atom.start < position && position <= atom.end,
-  )
-  if (index === -1) return
-  const atom = atoms[index]
-  const edits = [
-    ...(atom.edits ?? []),
-    { range: [position, position] as Range, replacement: " " },
-  ].sort((a, b) => a.range[0] - b.range[0] || a.range[1] - b.range[1])
-  atoms[index] = {
-    ...atom,
-    doc: printWithEdits(source, [atom.start, atom.end], edits),
-    edits,
-  }
+  // Beside an atom that ends before the directives, the gap rule puts the space.
+  if (!atoms.some((atom) => atom.start < position && position < atom.end))
+    return
+  replaceInAtoms(source, atoms, [
+    { range: [position, position], replacement: " " },
+  ])
 }
 
 /**
@@ -1525,7 +1531,18 @@ export function trimTextAfterKeyword(
     edits,
     collectTextEndEdits(source, start, to, runs, skipsDirective, isBlank),
   )
-  appendItems(edits, besides)
+  // A space that `besides` puts where the end of the text has one already is
+  // one space (see `collectTextEndEdits`).
+  appendItems(
+    edits,
+    besides.filter(
+      (other) =>
+        !edits.some(
+          ({ range }) =>
+            range[0] === other.range[0] && range[1] === other.range[1],
+        ),
+    ),
+  )
   replaceInAtoms(source, atoms, edits)
 }
 
@@ -1849,7 +1866,36 @@ export function collectTextEndEdits(
   if (collapsesRuns && (position !== to || collapsesWholeText)) {
     appendItems(edits, collapseRunEdits(source, offset, headEnd))
   }
-  return edits
+  // The directives that end the line take one space where they touch what
+  // precedes them, also where blanks that are left out follow them.
+  let printedEnd = to
+  while (printedEnd > offset && isBlank(source.text[printedEnd - 1]))
+    printedEnd--
+  let first = printedEnd
+  for (
+    let directive = findDirectiveEndingAt(source, first);
+    directive !== undefined && directive.range[0] > offset;
+    directive = findDirectiveEndingAt(source, first)
+  ) {
+    first = directive.range[0]
+  }
+  if (first < printedEnd)
+    appendItems(edits, lineEndDirectiveEdits(source, first, printedEnd))
+  return edits.sort((a, b) => a.range[0] - b.range[0])
+}
+
+/**
+ * The space before the directives in `[first, end)`, which end a printed line,
+ * where they touch what precedes them and `takesSpaceAtLineEnd`.
+ */
+function lineEndDirectiveEdits(
+  source: Source,
+  first: number,
+  end: number,
+): TextEdit[] {
+  return takesSpaceAtLineEnd(source, { range: [first, end] })
+    ? [{ range: [first, first], replacement: " " }]
+    : []
 }
 
 /** Whether `character` is dropped at the ends of a call argument. */

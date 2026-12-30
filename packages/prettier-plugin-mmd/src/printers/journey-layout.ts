@@ -9,6 +9,7 @@ import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
   collectAtoms,
   collectValueNodes,
+  editsBesides,
   keepFirstGapLineTails,
   keptAsWritten,
   layoutDescriptionBlock,
@@ -28,10 +29,13 @@ import {
   titleGapRule,
   trimTextAfterKeyword,
 } from "./statement-rules.ts"
-import { alignColon } from "./colon-columns.ts"
-import { isNamedByKeyword } from "./journey-alignment.ts"
+import { colonEdits } from "./colon-columns.ts"
+import {
+  collapsesDescriptionRuns,
+  isNamedByKeyword,
+} from "./journey-alignment.ts"
 import type { JourneyColons } from "./journey-alignment.ts"
-import { semicolonTailEdits } from "./text-runs.ts"
+import { semicolonTailEdits, spaceRunEdits } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findClosedDirectiveRangeEndingAt,
@@ -295,10 +299,17 @@ export function layoutJourneyStatement(
     replaceInAtoms(source, atoms, titleTailEdits(source, from, titleTail))
   }
   if (statement.type === "JourneyTaskStatement") {
-    if (colons.spaces.has(statement))
-      alignColon(source, statement, atoms, colons.spaces)
-    else if (!colons.asWritten.has(statement))
-      dropDescriptionBlanks(source, statement, atoms)
+    const colonChanges = colons.spaces.has(statement)
+      ? colonEdits(source, statement, colons.spaces)
+      : colons.asWritten.has(statement)
+        ? []
+        : descriptionBlankEdits(source, statement, atoms)
+    // A run that the edits of the colon remove or replace is left to them.
+    const runs = editsBesides(
+      colonChanges,
+      descriptionRunEdits(source, statement),
+    )
+    replaceInAtoms(source, atoms, [...runs, ...colonChanges])
   }
   const remainder = findBlankRemainder(source, statement)
   if (remainder !== null) atoms.push(remainder)
@@ -339,11 +350,11 @@ function countDescriptionBlanks(
  * tab, in a description of whitespace only, and in a description that holds a
  * directive and does not end with one.
  */
-function dropDescriptionBlanks(
+function descriptionBlankEdits(
   source: Source,
   task: JourneyTaskStatement,
   atoms: Atom[],
-): void {
+): TextEdit[] {
   const [from, to] = task.description.range
   const blanks = countDescriptionBlanks(source, task)
   const contentEnd = to - blanks
@@ -354,7 +365,7 @@ function dropDescriptionBlanks(
   while (end > from && isSpaceOrTab(source.text[end - 1])) end--
   let directive = findClosedDirectiveRangeEndingAt(source, end)
   if (directive !== undefined && directive[0] > from) {
-    if (isNamedByKeyword(source, from, nameEnd)) return
+    if (isNamedByKeyword(source, from, nameEnd)) return []
     const spacings: TextEdit[] =
       end < nameEnd ? [{ range: [end, nameEnd], replacement: "" }] : []
     while (directive !== undefined && directive[0] > from) {
@@ -368,8 +379,7 @@ function dropDescriptionBlanks(
     // description, so that the spaces between them can be set.
     const index = atoms.findIndex((atom) => atom.start === from)
     atoms[index] = { ...atoms[index], end: nameEnd }
-    replaceInAtoms(source, atoms, spacings)
-    return
+    return spacings
   }
   if (
     blanks === 0 ||
@@ -377,7 +387,7 @@ function dropDescriptionBlanks(
     isWhitespace(source.text[contentEnd - 1]) ||
     findTriviaBetween(source, from, to + 1).length > 0
   ) {
-    return
+    return []
   }
   const edits: TextEdit[] = [{ range: [contentEnd, to], replacement: "" }]
   // A `;` that the line rule ignores at the end of the description is read as
@@ -397,7 +407,18 @@ function dropDescriptionBlanks(
         replacement: "",
       })
   }
-  replaceInAtoms(source, atoms, edits)
+  return edits
+}
+
+/** The edits of the runs inside the description of a task. */
+function descriptionRunEdits(
+  source: Source,
+  task: JourneyTaskStatement,
+): TextEdit[] {
+  if (!collapsesDescriptionRuns(source, task)) return []
+  const [from, to] = task.description.range
+  const end = to - countDescriptionBlanks(source, task)
+  return spaceRunEdits(source, from, end)
 }
 
 /** The gap rules of a statement, by the start of the atom after the gap. */

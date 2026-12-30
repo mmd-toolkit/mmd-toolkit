@@ -228,7 +228,6 @@ export function layoutVennStatement(
   ) {
     trimBracketedText(source, atoms, statement.label.range, {
       keepsLeading: startsWithPercentSigns(source, statement.label.range),
-      dropsBesideTrivia: true,
     })
   }
   if (statement.type === "VennTitleStatement") {

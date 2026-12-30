@@ -16,7 +16,12 @@ import {
 } from "./attribute-selectors.ts"
 import { isGeneratedSubgraphId } from "./flowchart-clusters.ts"
 import type { TextEdit } from "./layout.ts"
-import { isLineBreak, printWithEdits, replaceInAtoms } from "./layout.ts"
+import {
+  editsBesides,
+  isLineBreak,
+  printWithEdits,
+  replaceInAtoms,
+} from "./layout.ts"
 import { printAsWritten } from "./lines.ts"
 import { holdsKeptMemberText } from "./member-descriptions.ts"
 import { findJsonStrings, findLinkParts } from "./sequence-read-text.ts"
@@ -32,15 +37,17 @@ import {
   findClosedDirectiveRangeStartingAt,
   findCoveringRange,
   findDirectiveEndingAt,
+  findDirectiveRangesBetween,
   findTriviaAt,
   findTriviaBetween,
+  isInlineWhitespace,
   holdsRemoved,
   isLineSeparator,
   isSpaceOrTab,
   isWhitespace,
   skipBlanks,
 } from "./source.ts"
-import { findEqualRangeDash, writtenWithRespellings } from "./spelling.ts"
+import { writtenWithRespellings } from "./spelling.ts"
 import type { Respelling } from "./spelling.ts"
 import {
   declaresWhiteSpaceInStateStyles,
@@ -164,6 +171,26 @@ function replaceRuns(
  */
 export function collapseRuns(text: string): string {
   return replaceRuns([...text], () => false)
+}
+
+/**
+ * The edits that print each run of spaces and tabs from `start` to `end` as one
+ * space, as `collapseRuns` does for a text.
+ */
+export function spaceRunEdits(
+  source: Source,
+  start: number,
+  end: number,
+): TextEdit[] {
+  const edits: TextEdit[] = []
+  for (let position = start; position < end;) {
+    let next = position
+    while (isSpaceOrTab(source.text[next])) next++
+    if (next > position && source.text.slice(position, next) !== " ")
+      edits.push({ range: [position, next], replacement: " " })
+    position = Math.max(next, position + 1)
+  }
+  return edits
 }
 
 /**
@@ -575,22 +602,6 @@ export function isTextLine(statement: { readonly type?: string }): boolean {
 }
 
 /**
- * The edits of `added` that reach no range that an edit of `edits` replaces.
- */
-export function editsBesides(
-  edits: readonly TextEdit[],
-  added: readonly TextEdit[],
-): TextEdit[] {
-  return added.filter(
-    (edit) =>
-      !edits.some(
-        (other) =>
-          other.range[0] < edit.range[1] && edit.range[0] < other.range[1],
-      ),
-  )
-}
-
-/**
  * The edits that print a text at `[start, end)` that a `;` that the line rule
  * ignores may end (see `findTextEnd`): the blanks before the `;` and what
  * stands after it as `ignoredSemicolonEdits` says, and the runs of spaces and
@@ -613,6 +624,32 @@ export function semicolonEndedTextEdits(
       end,
       collapsesRuns ? "all" : "beforeEnd",
     ),
+  ]
+}
+
+/**
+ * The edits of `semicolonEndedTextEdits` for the text of a description block at
+ * `[textStart, end)`, whose value starts at `valueStart`. Whitespace of any kind
+ * between the text and the `;` is left out, as it is in a line, whose text the
+ * tree ends before it.
+ */
+export function blockSemicolonEndedTextEdits(
+  source: Source,
+  valueStart: number,
+  textStart: number,
+  end: number,
+): TextEdit[] {
+  const { semicolon } = findTextEnd(source, valueStart, end)
+  let gapStart = semicolon ?? valueStart
+  while (gapStart > valueStart && isInlineWhitespace(source.text[gapStart - 1]))
+    gapStart--
+  const gap: TextEdit[] =
+    semicolon !== null && gapStart > valueStart && gapStart < semicolon
+      ? [{ range: [gapStart, semicolon], replacement: "" }]
+      : []
+  return [
+    ...gap,
+    ...editsBesides(gap, semicolonEndedTextEdits(source, textStart, end, true)),
   ]
 }
 
@@ -788,14 +825,14 @@ function readRunsOfText(
   // The runs of a description that can name what a subgraph holds stay.
   if (holdsKeptMemberText(source, start, end))
     return { textEnd, headEnd, keeps: true, keepsHead: false, cut: [] }
-  const text = source.text.slice(start, textEnd)
   const keepsHead =
     holdsRemovedBesidesSemicolons(source, start, headEnd) ||
     findTriviaBetween(source, start, headEnd).length > 0
   const keepsCharacters =
     keepsRunsByTag(source, start, textEnd) ||
     (!apartFromWhiteSpace && isReachedByWhiteSpace(source, start, textEnd)) ||
-    [...text].some(
+    // A line break inside a directive that ends the text is none of the text.
+    [...source.text.slice(start, headEnd)].some(
       (character) =>
         character === "\n" ||
         character === "\r" ||
@@ -1154,7 +1191,12 @@ export function collapseRunEdits(
   )
   if (keeps && !keepsHead) return []
   const edits: TextEdit[] = []
-  const directiveEnds = new Map(cut)
+  // A directive that ends the text is printed as written, as one inside the
+  // head is, where the runs are kept.
+  const directiveEnds = new Map([
+    ...cut,
+    ...findDirectiveRangesBetween(source, headEnd, textEnd),
+  ])
   const texts = findTexts(source)
   const covering = findCoveringRange(texts.ranges, start, textEnd)
   const keepsSingleTabs =
@@ -1857,12 +1899,6 @@ function collectTexts(
     node.type === "C4RelationshipStatement"
   ) {
     collectC4Texts(node, found)
-  }
-  if (
-    node.type === "PacketRangeBlockStatement" &&
-    findEqualRangeDash(source, node) !== undefined
-  ) {
-    found.push({ range: node.label.range, blank: false })
   }
   const { all, ends } = findSlots(source, node)
   const keptFields = keptTextSlots[node.type] ?? []
