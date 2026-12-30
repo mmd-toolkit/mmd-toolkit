@@ -1085,8 +1085,8 @@ line, the whitespace after such a name is printed as written:
 `connector I %%{x}%% end ; %%{y}%%`, `connector I %%{x}%% end ; %% style:#x;`,
 and `connector style:#%%{x}%% end; %% c`. The exception is an ignored `;` that
 the printer puts against the name so that an earlier `;` stays read (see above):
-`A[style:#x]-->direction; connector I %%{x}%% end  ;` followed by two spaces is
-printed `A[style:#x] --> direction; connector I %%{x}%% end;`. Where a `;` that
+`A[style:#x]-->click; connector I %%{x}%% end  ;` followed by two spaces is
+printed `A[style:#x] --> click; connector I %%{x}%% end;`. Where a `;` that
 separates statements as written is dropped after such a name, the spaces and
 tabs before it stay. Where the directive stands apart from the keyword and only
 `;` that the printer drops stand between those spaces and tabs and a comment,
@@ -3574,13 +3574,16 @@ before a statement and the last `end`] [test: agentflow: U+2029 after the `;`
 after the inner `end` of nested flows, before a statement and the last `end`]
 
 Keep a separating semicolon after a statement or name ending in `accTitle`,
-`accDescr`, `direction`, `click`, `call` or `href`, and after any id ending in
-`direction`, also where only the digits of a number, a `v` and a `*`, or a
-string stand before the word, as in `A --> 1click`, `A --> v*click`, and
-`flow "a"click`, but not where the word is part of a longer id, as in
-`A --> a-click`: in every version that counts, a line break in place of the
-separating semicolon changes the drawing of `A --> direction; TB` and of
-`accTitle ; :`, and `call` and `B` on lines of their own are rejected (see
+`accDescr`, `click`, `call` or `href`, and, where a direction value (`TB`, `BT`,
+`RL`, `LR`, or `TD`) is the next text after it, after one ending in `direction`,
+since with a line break there mermaid.js would read a direction line. Without a
+value, `A --> direction; B` puts `B` on a line of its own. The `;` is kept also
+where only the digits of a number, a `v` and a `*`, or a string stand before the
+word, as in `A --> 1click`, `A --> v*click`, and `flow "a"click`, but not where
+the word is part of a longer id, as in `A --> a-click`: in every version that
+counts, a line break in place of the separating semicolon changes the drawing of
+`A --> direction; TB` and of `accTitle ; :`, and `call` and `B` on lines of
+their own are rejected (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 After the digits of a number, `accTitle` and `accDescr` keep it only where the
 next statement starts with `:`: `A --> 1accDescr;:` stays on one line, and
@@ -3603,6 +3606,7 @@ only and adds `fill:none` to the link, and with the block on a line of its own
 the link takes the fill that `themeCSS` gives the links.
 
 [fixture: kept-lines/word-separator-kept] [fixture:
+kept-lines/direction-before-other-text] [fixture:
 kept-lines/word-after-a-number-separator-kept] [fixture:
 kept-lines/word-after-a-v-separator-kept] [fixture:
 kept-lines/word-after-a-string-separator-kept] [fixture:

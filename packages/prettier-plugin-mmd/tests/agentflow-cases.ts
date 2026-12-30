@@ -503,9 +503,9 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: a kept ignored semicolon after a directive and end",
     input:
-      "agentflow-beta TB\nA[style:#x]-->direction; connector I %%{x}%% end  ;  \nB\n",
+      "agentflow-beta TB\nA[style:#x]-->click; connector I %%{x}%% end  ;  \nB\n",
     output:
-      "agentflow-beta TB\n  A[style:#x] --> direction; connector I %%{x}%% end;\n  B\n",
+      "agentflow-beta TB\n  A[style:#x] --> click; connector I %%{x}%% end;\n  B\n",
   },
   {
     name: "agentflow: a directive before a name and an ignored semicolon on a spaced line",

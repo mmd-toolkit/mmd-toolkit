@@ -37,6 +37,7 @@ import {
   findSemicolonsReadAfterEdits,
   editsChangeIgnoredSemicolons,
   findDirectionValueEnd,
+  precedesDirectionValue,
   gapsInMatchingRuns,
   holdsKeptSemicolon,
   isDroppedBeforeSeparator,
@@ -857,6 +858,16 @@ export function findSeparatorsAfterWords(
     const separator = tokens[after]
     if (separator?.value === ";") {
       const followsDirection = lastText.text.endsWith(DIRECTION)
+      // `direction` reads a line break only where a value follows it.
+      if (
+        followsDirection &&
+        !precedesDirectionValue(source, separator.range[0], {
+          values: DIRECTION_VALUES,
+          ignoresCase: false,
+        })
+      ) {
+        continue
+      }
       separators.push({
         range: separator.range,
         followsDirection,

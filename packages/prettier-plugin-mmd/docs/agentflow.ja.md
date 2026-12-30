@@ -1149,8 +1149,8 @@ id の連なりの中（`Front-end`、`Front9end`、
 `connector style:#%%{x}%% end; %% c` がその例です。
 例外は、手前の `;` が読まれたままになるように、整形ツールが名前に付ける、
 行の規則が無視する `;` です（上を参照）。
-`A[style:#x]-->direction; connector I %%{x}%% end  ;` の後に空白が 2 つ続くと、
-`A[style:#x] --> direction; connector I %%{x}%% end;` と印字します。
+`A[style:#x]-->click; connector I %%{x}%% end  ;` の後に空白が 2 つ続くと、
+`A[style:#x] --> click; connector I %%{x}%% end;` と印字します。
 このような名前の後で、書かれたまま文を区切る `;` を落とすときは、
 その前のスペースとタブを残します。
 ディレクティブがキーワードから離れていて、そのスペースとタブとコメントの間に、
@@ -3810,8 +3810,12 @@ Agentflow の `end` は、スペースとタブだけを取り、改行は取り
 [test: agentflow: U+2029 after the `end` of a flow on a kept line, then a statement]
 [test: agentflow: U+2029 after the `end` of a flow on a kept line, then a line break and a statement]
 
-文か名前がaccTitle/accDescr/direction/click/call/hrefで終わる場合と、
-IDがdirectionで終わる場合は、その後の区切りセミコロンを保ちます。
+文か名前が `accTitle`、`accDescr`、`click`、`call`、`href` で終わる場合は、
+その後の区切りセミコロンを保ちます。
+`direction` で終わる場合は、次の文字列が方向の値 (`TB`、`BT`、`RL`、`LR`、
+`TD`) のときだけ保ちます。
+そこで改行すると、mermaid.js は方向の行として読むためです。
+値が続かない `A --> direction; B` は、`B` を自分の行に置きます。
 `A --> 1click`、`A --> v*click`、`flow "a"click` のように、語の前に数の数字、
 `v` と `*`、文字列だけがある場合も同じですが、
 `A --> a-click` のように語がより長い id の一部である場合は違います。
@@ -3845,6 +3849,7 @@ mermaid.js はブロックの後の空白を空白だけの style と読み、
 `themeCSS` がリンクに与える塗りがそのリンクに付きます。
 
 [fixture: kept-lines/word-separator-kept]
+[fixture: kept-lines/direction-before-other-text]
 [fixture: kept-lines/word-after-a-number-separator-kept]
 [fixture: kept-lines/word-after-a-v-separator-kept]
 [fixture: kept-lines/word-after-a-string-separator-kept]

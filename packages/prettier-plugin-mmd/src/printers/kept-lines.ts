@@ -7751,6 +7751,26 @@ export function holdsDirectionLineText(
   return false
 }
 
+/**
+ * Whether a direction value follows the `;` at `offset`, past whitespace, more
+ * `;`, and what mermaid.js removes: with a line break in place of the `;`, a
+ * `direction` before it is then read as a direction line.
+ */
+export function precedesDirectionValue(
+  source: Source,
+  offset: number,
+  rule: Pick<DirectionLineRule, "values" | "ignoresCase">,
+): boolean {
+  let position = skipRemoved(source, offset + 1)
+  while (
+    position < source.text.length &&
+    (isWhitespace(source.text[position]) || source.text[position] === ";")
+  ) {
+    position = skipRemoved(source, position + 1)
+  }
+  return findDirectionValueAt(source, position, rule) !== undefined
+}
+
 /** Where a direction value of the rule that starts at `position` ends. */
 function findDirectionValueAt(
   source: Source,

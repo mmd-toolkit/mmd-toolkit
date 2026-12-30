@@ -203,25 +203,30 @@ word. The ignored statement-ending `;` is dropped, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
-[fixture: statements-one-per-line/word-before-ignored-semicolon]
+[fixture: statements-one-per-line/word-before-ignored-semicolon] [fixture:
+statements-one-per-line/value-word-before-ignored-semicolon]
 
-The same holds for a `;` after `accTitle`, `accDescr`, or `direction`, at the
-end of a statement or of a subgraph name, that the rule ignores only once an
-`end` after it goes to a line of its own, with only whitespace between the two:
-in `x["style:#y"]; w-->direction; end;` in a subgraph, the line is split at the
+The same holds for a `;` after `accTitle` or `accDescr`, at the end of a
+statement or of a subgraph name, that the rule ignores only once an `end` after
+it goes to a line of its own, with only whitespace between the two: in
+`x["style:#y"]; w-->accTitle; end;` in a subgraph, the line is split at the
 first formatting. Where a directive or an empty description block stands between
 them, the line keeps its statements together.
 
-[fixture: statements-one-per-line/direction-semicolon-before-a-moved-end]
 [fixture: statements-one-per-line/acctitle-semicolon-before-a-moved-end]
 [fixture: statements-one-per-line/accdescr-semicolon-before-a-moved-end]
+
+A `;` after `direction` goes before an `end` too, since `end` is no direction
+value, also where a directive or an empty description block stands between them.
+
+[fixture: statements-one-per-line/direction-semicolon-before-a-moved-end]
 [fixture: statements-one-per-line/direction-semicolon-before-three-moved-ends]
 [fixture:
 statements-one-per-line/direction-semicolon-of-a-subgraph-name-before-a-moved-end]
 [fixture:
-statements-one-per-line/direction-semicolon-kept-before-a-directive-and-a-moved-end]
+statements-one-per-line/direction-semicolon-before-a-directive-and-a-moved-end]
 [fixture:
-statements-one-per-line/direction-semicolon-kept-before-a-description-block-and-a-moved-end]
+statements-one-per-line/direction-semicolon-before-a-description-block-and-a-moved-end]
 [test: flowchart: a `;` after `direction` before moved ends goes with the U+2028
 line]
 
@@ -1483,15 +1488,19 @@ flowchart LR
 ```
 
 A line also keeps its statements together and its `;` in place when a statement
-on it ends with one of the ids `accTitle`, `accDescr`, `direction`, `click`,
-`call`, or `href`, or with an id that ends with `direction`, and a `;` separates
-it from the next statement, also where the id is the end of a link, as in
-`A-->call;`. A word after a number, or after a `v` and a `*`, counts too: in
-`A-->1click`, `A--x1click`, and `A-->v*click` the digits, the `v`, and the `*`
-are units of their own, so `click` before a line break is the keyword.
-`accTitle` and `accDescr` after a number count only where the next statement
-starts with `:`, since they read a line break only before a `:` or a `{`, and no
-statement starts with `{`: `A-->1accDescr;:` stays on one line, and
+on it ends with one of the ids `accTitle`, `accDescr`, `click`, `call`, or
+`href`, and a `;` separates it from the next statement, also where the id is the
+end of a link, as in `A-->call;`. So does a statement that ends with the id
+`direction`, or with an id that ends with `direction`, where a direction value
+(`TB`, `BT`, `RL`, `LR`, or `TD`) is the next text after the `;`: with a line
+break there, mermaid.js would read the two lines as a direction line. Where no
+value follows, the statements go to lines of their own, as `A-->direction;B` is
+printed `A --> direction` and `B`. A word after a number, or after a `v` and a
+`*`, counts too: in `A-->1click`, `A--x1click`, and `A-->v*click` the digits,
+the `v`, and the `*` are units of their own, so `click` before a line break is
+the keyword. `accTitle` and `accDescr` after a number count only where the next
+statement starts with `:`, since they read a line break only before a `:` or a
+`{`, and no statement starts with `{`: `A-->1accDescr;:` stays on one line, and
 `A-->1accDescr;B` is split. Inside an `accTitle:` or `accDescr:` value they do
 not count, since mermaid.js reads the value to the end of its line. In a
 subgraph, the second `;` of `A-->1accDescr;;:` is an empty statement, which
@@ -1505,7 +1514,8 @@ of one id, and the line is split. Outside a subgraph, where the second `;` is
 dropped, `A-->1accDescr;;:` stays on one line.
 
 [fixture: statements-one-per-line/semicolon-after-word-between-others-kept]
-[fixture: statements-one-per-line/semicolon-after-link-to-word-kept] [fixture:
+[fixture: statements-one-per-line/direction-before-other-text] [fixture:
+statements-one-per-line/semicolon-after-link-to-word-kept] [fixture:
 statements-one-per-line/semicolon-after-word-not-at-end-split] [fixture:
 statements-one-per-line/semicolon-after-word-before-a-moved-end-kept] [fixture:
 statements-one-per-line/semicolon-after-word-after-a-number-kept] [fixture:
@@ -1683,12 +1693,14 @@ stays. A name is read in the units of a statement, where `click`, `call`, and
 `href` are keywords with the whitespace after them, a line feed included, as
 after the id of a vertex (see
 [The statement context](../../spec/docs/diagrams/flowchart.md#the-statement-context)).
-The other words of the list, `accTitle`, `accDescr`, and `direction`, are there
-because the list is shared with the text of a statement, and keeping a `;` there
-changes nothing that mermaid.js reads.
+The other words of the list, `accTitle` and `accDescr`, are there because the
+list is shared with the text of a statement, and keeping a `;` there changes
+nothing that mermaid.js reads. A `;` after a name that ends with `direction`
+stays only where a direction value follows it, as after an id.
 
-[fixture: statements-one-per-line/semicolon-after-name-word-kept] [corpus
-fixture: flowchart/name-semicolon-whitespace-0c9483e4] [corpus fixture:
+[fixture: statements-one-per-line/semicolon-after-name-word-kept] [fixture:
+statements-one-per-line/direction-name-before-value] [corpus fixture:
+flowchart/name-semicolon-whitespace-0c9483e4] [corpus fixture:
 flowchart/name-semicolon-whitespace-0fd5a434] [corpus fixture:
 flowchart/name-semicolon-whitespace-05fd0f99] [corpus fixture:
 flowchart/lex-click-keyword-line-feed] [corpus fixture:
