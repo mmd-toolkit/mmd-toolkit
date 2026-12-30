@@ -266,13 +266,18 @@ function statementBlockRules<Statement extends Node>(
   options: ParserOptions<MermaidAst>,
   deeper: ReadonlySet<Statement>,
 ): BlockRules<Statement> {
+  /** Whether the printed line ends with the space that stands for its data. */
+  function endsWithPrintedSpace(statement: Statement): boolean {
+    return diagram.endsWithPrintedSpace?.(source, statement) === true
+  }
+
   return {
     kept: diagram.keptLines(source),
     lineEndStatementOf: (statement) => statement,
     printedEnd: (statement) => diagram.printedEnd(source, statement),
     holdsStatements: () => false,
-    endsWithPrintedSpace: (statement) =>
-      diagram.endsWithPrintedSpace?.(source, statement) === true,
+    endsWithPrintedSpace,
+    endsWithSpaceBeforeItems: endsWithPrintedSpace,
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
