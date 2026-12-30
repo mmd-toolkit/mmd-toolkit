@@ -6570,7 +6570,8 @@ Nothing moves in the following three, which are printed as written:
 - a diagram over the
   [default size limit](./eventmodeling.md#default-size-branches)
 - what follows a
-  [frontmatter that opens an HTML tag](./compatibility.md#html-tags-that-start-in-the-frontmatter)
+  [frontmatter that opens an HTML tag](./compatibility.md#html-tags-that-start-in-the-frontmatter),
+  where a `=` stands from that tag on
 
 The body that a treemap or a treeView keeps as written is not among them.
 mermaid.js takes such a directive out whole before it reads the body, so moving
@@ -8118,19 +8119,22 @@ frontmatter-yaml/compat-tag-start-underscore-kept] [fixture:
 frontmatter-yaml/compat-less-than-without-tag-formatted]
 
 The text after the frontmatter is kept as written when a tag starts in the
-frontmatter and ends after it, since mermaid.js rewrites the quotes of a value
-in that tag up to its first `>`, which can lie in the text, while the
-specification reads the text without that tag (see
+frontmatter and ends after it, and a `=` stands anywhere from its `<` on, since
+mermaid.js rewrites the quotes of a value written `="..."` in that tag up to its
+first `>`, which can lie in the text, while the specification reads the text
+without that tag (see
 [HTML tags that start in the frontmatter](./compatibility.md#html-tags-that-start-in-the-frontmatter)).
-The body `flowchart LR` followed by `A-->B` with `title: <a` in the frontmatter
-is kept as written.
+The body `flowchart LR` followed by `A-->B` with `title: <a b=` in the
+frontmatter is kept as written; with `title: <a`, it is formatted.
 
 [fixture: frontmatter-yaml/tag-open-into-body-kept] [fixture:
 frontmatter-yaml/tag-open-ends-in-comment-kept] [fixture:
 frontmatter-yaml/tag-open-ends-in-directive-kept] [fixture:
 frontmatter-yaml/tag-second-open-kept] [fixture:
 frontmatter-yaml/tag-open-no-gt-after-formatted] [fixture:
-frontmatter-yaml/tag-closed-by-later-line-formatted]
+frontmatter-yaml/tag-closed-by-later-line-formatted] [fixture:
+frontmatter-yaml/tag-open-no-equals-formatted] [fixture:
+frontmatter-yaml/tag-open-later-equals-kept]
 
 Input
 ([frontmatter-yaml/formatted-input.mmd](../tests/fixtures/flowchart/frontmatter-yaml/formatted-input.mmd)):

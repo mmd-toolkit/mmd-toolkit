@@ -6778,7 +6778,8 @@ U+2028 か U+2029 が閉じの `}%%` の直前以外にあるときも桁を保�
 [test: moves a line of a directive with the U+2029 before its closer]
 
 次の 3 つは書かれたまま印字するので、そこでは何も動きません。
-3 つ目は、その後のテキストです。
+3 つ目は、そのタグ以降のどこかに `=` があるときの、
+フロントマターの後のテキストです。
 
 - [隠れた形のあるヘッダーより前の行](./compatibility.ja.md#隠れた形のあるヘッダーより前の行)
 - [既定のサイズ上限](./eventmodeling.ja.md#default-size-branches)を超える図
@@ -8458,12 +8459,14 @@ HTML タグの中の `="..."` を書き換えます。
 [fixture: frontmatter-yaml/compat-tag-start-underscore-kept]
 [fixture: frontmatter-yaml/compat-less-than-without-tag-formatted]
 
-フロントマターの中で始まるタグがその後で終わるとき、
+フロントマターの中で始まるタグがその後で終わり、
+そのタグの `<` 以降のどこかに `=` があるとき、
 フロントマターの後のテキストは書かれたままにします。
-フロントマターに `title: <a` があり、
-本文が `flowchart LR` と次の行の `A-->B` である場合も、
-本文は書かれたまま残します。
-mermaid.js は、そのタグの最初の `>` までの値の引用符を書き換えますが、
+フロントマターに `title: <a b=` があり、
+本文が `flowchart LR` と次の行の `A-->B` である場合は、本文は書かれたまま残り、
+`title: <a` であれば整形します。
+mermaid.js は、
+そのタグの最初の `>` までの `="..."` という値の引用符を書き換えますが、
 その `>` は本文の中にあることがあります。
 仕様は、そのタグがないものとして本文を読みます。
 詳しくは
@@ -8476,6 +8479,8 @@ mermaid.js は、そのタグの最初の `>` までの値の引用符を書き�
 [fixture: frontmatter-yaml/tag-second-open-kept]
 [fixture: frontmatter-yaml/tag-open-no-gt-after-formatted]
 [fixture: frontmatter-yaml/tag-closed-by-later-line-formatted]
+[fixture: frontmatter-yaml/tag-open-no-equals-formatted]
+[fixture: frontmatter-yaml/tag-open-later-equals-kept]
 
 入力
 ([frontmatter-yaml/formatted-input.mmd](../tests/fixtures/flowchart/frontmatter-yaml/formatted-input.mmd)):

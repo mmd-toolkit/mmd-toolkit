@@ -5489,9 +5489,14 @@ mermaid.js はラベル `b='c'>d` として受理します。
 
 [corpus fixture: flowchart/html-tag-starts-in-frontmatter]
 
-フロントマターの中で始まるタグがその後で終わるとき、
+フロントマターの中で始まるタグがその後で終わり、
+そのタグの `<` 以降のどこかに `=` があるとき、
 プラグインはフロントマターの後のテキストを書かれたままにします。
 木から印字したテキストは、そこで mermaid.js の読みを変えることがあるためです。
+`=` がなければ、書かれたテキストにも印字したテキストにも、
+mermaid.js が書き換える `="` はありません。
+整形ツールは `=` を足さないので、そのテキストは整形します。
+整形ツールは文の一部を動かすことがあるため、タグより後の `=` も数えます。
 タグは仕様と同じ手順で探します。
 `<` と単語文字、そこから最初の `>` までを 1 つのタグとし、
 その `>` の後から探しを続けます。
@@ -5518,6 +5523,8 @@ ER 図で対象にする版のどれも拒否しました。
 [fixture: flowchart/frontmatter-yaml/tag-second-open-kept]
 [fixture: flowchart/frontmatter-yaml/tag-open-no-gt-after-formatted]
 [fixture: flowchart/frontmatter-yaml/tag-closed-by-later-line-formatted]
+[fixture: flowchart/frontmatter-yaml/tag-open-no-equals-formatted]
+[fixture: flowchart/frontmatter-yaml/tag-open-later-equals-kept]
 
 ### `click` は click 文だけを始める
 
