@@ -186,7 +186,11 @@ venn-beta
 A line of only directives stands at the first column instead where a line before
 it ends with `title`, in any letter case, as a name or at the end of a `style`
 value, with nothing after it but directives that touch it, a `;` that mermaid.js
-ignores, and spaces and tabs. Where a directive on that line gets one space
+ignores, and spaces and tabs. Two directives that touch are printed with a space
+between them (see
+[Directives that touch each other](./compatibility.md#directives-that-touch-each-other)),
+so where the first of these lines holds them, it is indented after an empty line
+(see [Blank lines](#blank-lines)). Where a directive on that line gets one space
 before it, as
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
 says, the word no longer ends the line that way, and the lines after it are
@@ -214,7 +218,8 @@ The line is indented as any other where a directive on the line of `title` has
 whitespace before it, or where the line that mermaid.js then reads is empty,
 also after a comment at the end of the text.
 
-[fixture: indentation/directive-after-spaced-directive-after-title] [fixture:
+[fixture: indentation/touching-directives-after-set-named-title] [fixture:
+indentation/directive-after-spaced-directive-after-title] [fixture:
 indentation/empty-line-after-set-named-title] [fixture:
 indentation/directive-after-set-named-title-before-end-comment] [fixture:
 indentation/directive-after-set-named-title] [fixture:
@@ -336,9 +341,10 @@ diagram is rejected or takes a title.
 the empty line that sequence and requirement diagrams print for the same gap.
 mermaid.js removes a comment line together with the empty lines and the lines of
 directives before it, so the empty line stands after the last comment line that
-follows. No empty line is needed at the end of the text, or before lines of
-directives that touch each other and that no comment line follows, which stand
-at the first column up to an empty line (see [Indentation](#indentation)).
+follows. No empty line is needed where the text ends after the line that ends
+with `title`, or before lines of one directive each that no comment line
+follows, which stand at the first column up to an empty line (see
+[Indentation](#indentation)).
 
 [fixture: venn/blank-lines/title-as-set-name] [fixture:
 venn/blank-lines/uppercase-title-as-set-name] [fixture:

@@ -281,7 +281,7 @@ export const agentflowCases: readonly AgentflowCase[] = [
     input:
       "agentflow-beta TB\nA[style:#x]; connector I %%{x}%% end  ; %%{y}%%%%{z}%%  \nB\n",
     output:
-      "agentflow-beta TB\n  A[style:#x]; connector I %%{x}%% end; %%{y}%%%%{z}%%\n  B\n",
+      "agentflow-beta TB\n  A[style:#x]; connector I %%{x}%% end; %%{y}%% %%{z}%%\n  B\n",
   },
   {
     name: "agentflow: spaces at the end of the text after a directive, after a name that holds a directive",
@@ -583,7 +583,7 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: two directives before end and a semicolon",
     input: "agentflow-beta TB\nconnector %%{x}%% %%{y}%% end  ;%% c\nB\n",
-    output: "agentflow-beta TB\n  connector %%{x}%%%%{y}%%end%% c\n  B\n",
+    output: "agentflow-beta TB\n  connector %%{x}%% %%{y}%%end%% c\n  B\n",
   },
   {
     name: "agentflow: a directive before a flow named end",
