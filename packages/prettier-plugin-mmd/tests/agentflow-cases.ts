@@ -1810,6 +1810,11 @@ export const agentflowCases: readonly AgentflowCase[] = [
     output: "agentflow-beta TB\n  connector click A \u00a0%%{init: {}}%%\n",
   },
   {
+    name: "agentflow: a form feed after the semicolons that end a heading line",
+    input: "agentflow-beta TB\nflow F%% style:#x ;;\f\nA\nend\n",
+    output: "agentflow-beta TB\n  flow F%% style:#x ;;\n    A\n  end\n",
+  },
+  {
     name: "agentflow: no-break space before a directive and a semicolon that a statement follows",
     input: "agentflow-beta TB\nconnector click A \u00a0%%{init: {}}%% ;\nB\n",
     output:

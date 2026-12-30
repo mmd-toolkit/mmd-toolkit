@@ -566,6 +566,8 @@ drawing shows that no version that counts needs the form.
 | [ishikawa](./compatibility.md#a-line-that-a--ends)                                                                           | `accTitle: t %%{wrap foo;` and `accDescr: t %%{wrap foo;`, each as the last line of the text, after a line that holds a node                                                                                                                                                                                                                                                           | the `;` removed, so that the text of the node ends at the directive                                                     | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | every version that counts: 11.13.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                             | [fixture: sequence/statements-one-per-line/compat-unclosed-directive-at-end-title-semicolon-kept] [fixture: sequence/statements-one-per-line/compat-unclosed-directive-at-end-description-semicolon-kept] [fixture: ishikawa/line-rule-and-kept-lines/compat-unclosed-directive-at-end-title-semicolon-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | [class](./class.md#member-lines)                                                                                             | a run of spaces or tabs between the words of an attribute line, or in the name, the parameters, or the return type of a method, `+alpha  beta`                                                                                                                                                                                                                                         | the run as one space, `+alpha beta`                                                                                     | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 11.7.0 and 11.17.2 draw the other form differently when the text is long; 10.9.8, 11.7.0, and 11.17.2 draw it differently with `flowchart.htmlLabels: false`               | [fixture: class/member-lines/long-attribute-runs-kept] [fixture: class/member-lines/long-method-runs-kept] [fixture: class/member-lines/name-tabs-kept] [fixture: class/member-lines/return-type-runs-kept] [fixture: class/member-lines/long-return-type-runs-kept] [fixture: class/member-lines/return-type-html-labels-false-runs-kept] [fixture: class/member-lines/return-type-tabs-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | [class](./class.md#member-lines)                                                                                             | `+<tab>int x`, the tab after the mark of an attribute                                                                                                                                                                                                                                                                                                                                  | `+ int x`                                                                                                               | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                                                                        | [fixture: class/member-lines/visibility-tab-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| [class](./class.md#member-lines)                                                                                             | `+<tab>(a)`, the tab after the mark of a method without a name                                                                                                                                                                                                                                                                                                                         | `+(a)`                                                                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                                                                        | [fixture: class/member-lines/visibility-tab-method-without-a-name-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| [class](./class.md#member-lines)                                                                                             | `+<U+00A0>x`, a gap after the mark of an attribute with a name that holds a whitespace character other than a space and a tab                                                                                                                                                                                                                                                          | `+<tab>x`                                                                                                               | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 draws the other form differently                                                                                                                                    | [test: visibility marks: a no-break space before an attribute]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | [class](./class.md#member-lines)                                                                                             | `+ <tab>int x`, a gap after an attribute mark that starts with a space and holds a tab or a longer run, with `white-space` declared or `flowchart.htmlLabels: false`                                                                                                                                                                                                                   | `+ int x`                                                                                                               | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 draws the other form differently                                                                                                                                    | [fixture: class/member-lines/html-labels-mark-run-attribute-kept] [fixture: class/member-lines/html-labels-mixed-mark-gap-kept] [fixture: class/member-lines/white-space-theme-css-attribute-mark-gap-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | [class](./class.md#whitespace-between-tokens)                                                                                | `style A a:hover {color:red}`, `style A :is(span) {color:red}`                                                                                                                                                                                                                                                                                                                         | `style A a: hover {color:red}`, `style A : is(span) {color:red}`                                                        | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                                                                                | [fixture: class/whitespace-between-tokens/style-rule-colon-touching-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | [class](./class.md#whitespace-between-tokens)                                                                                | `style A a :hover {color:red}`                                                                                                                                                                                                                                                                                                                                                         | `style A a: hover {color:red}`                                                                                          | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                                                                                | [fixture: class/whitespace-between-tokens/style-rule-first-style-spaced]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -5446,15 +5448,19 @@ as a syntax error and leaves it unchanged.
 
 [corpus fixture: flowchart/html-tag-starts-in-frontmatter]
 
-When a tag starts in the frontmatter and ends after it, the plugin keeps the
-text after the frontmatter as written, because a text printed from the tree can
-change what mermaid.js reads there. The tags are found as the specification
-finds them: a `<` and a word character, then everything up to the first `>`, and
-the search goes on after that `>`. For example, an ER diagram with `title: <a`
-in the frontmatter and the body `"b="c">d"` is accepted by each version that
-counts for ER diagrams, with the one entity `b='c'>d`. The specification reads
-three entities, `"b="`, `c`, and `">d"`, and the text printed from them, one on
-each line, was rejected by each version that counts for ER diagrams (see
+When a tag starts in the frontmatter and ends after it, and a `=` stands
+anywhere from its `<` on, the plugin keeps the text after the frontmatter as
+written, because a text printed from the tree can change what mermaid.js reads
+there. With no `=` there is no `="` for mermaid.js to rewrite, in the written or
+the printed text, since the formatter adds no `=`, and the text is formatted.
+The formatter moves parts of a statement, so a `=` after the tag counts too. The
+tags are found as the specification finds them: a `<` and a word character, then
+everything up to the first `>`, and the search goes on after that `>`. For
+example, an ER diagram with `title: <a` in the frontmatter and the body
+`"b="c">d"` is accepted by each version that counts for ER diagrams, with the
+one entity `b='c'>d`. The specification reads three entities, `"b="`, `c`, and
+`">d"`, and the text printed from them, one on each line, was rejected by each
+version that counts for ER diagrams (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: er/div-html-tag-starts-in-frontmatter-name]
@@ -5469,7 +5475,9 @@ flowchart/frontmatter-yaml/tag-open-ends-in-comment-kept] [fixture:
 flowchart/frontmatter-yaml/tag-open-ends-in-directive-kept] [fixture:
 flowchart/frontmatter-yaml/tag-second-open-kept] [fixture:
 flowchart/frontmatter-yaml/tag-open-no-gt-after-formatted] [fixture:
-flowchart/frontmatter-yaml/tag-closed-by-later-line-formatted]
+flowchart/frontmatter-yaml/tag-closed-by-later-line-formatted] [fixture:
+flowchart/frontmatter-yaml/tag-open-no-equals-formatted] [fixture:
+flowchart/frontmatter-yaml/tag-open-later-equals-kept]
 
 ### `click` only starts a click statement
 
@@ -6853,9 +6861,10 @@ flowchart, draw `linkStyle 0 x\:stroke: ,stroke:#f00` and
 `linkStyle 0 x: stroke: ,stroke:#f00` differently from the forms without the
 whitespace after their `stroke:` (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-So a style of a `linkStyle` that ends with `stroke:` and at least one space or
-tab stays as written, with its whitespace, also at the end of the statement,
-where the whitespace at the end of a style statement is dropped otherwise (see
+So outside a string and a comment, a style of a `linkStyle` that ends with
+`stroke:` and at least one space or tab keeps one space there, also at the end
+of the statement, where the whitespace at the end of a style statement is
+dropped otherwise (see
 [Style trailing whitespace](./flowchart.md#style-trailing-whitespace)). A style
 after it that starts with `stroke:` follows the rule above for such a style:
 `linkStyle 0 stroke: ,stroke:#f00` is printed
@@ -6865,26 +6874,26 @@ after it that starts with `stroke:` follows the rule above for such a style:
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 [fixture:
-flowchart/whitespace-between-tokens/link-style-blank-stroke-value-kept]
+flowchart/whitespace-between-tokens/link-style-blank-stroke-value-one-space]
 [fixture:
 flowchart/style-trailing-whitespace/link-style-blank-stroke-value-at-end-kept]
-[fixture: agentflow/single-space-gaps/link-style-blank-stroke-value-kept]
+[fixture: agentflow/single-space-gaps/link-style-blank-stroke-value-one-space]
 [fixture:
-flowchart/whitespace-between-tokens/link-style-blank-stroke-value-escaped-colon-kept]
+flowchart/whitespace-between-tokens/link-style-blank-stroke-value-escaped-colon-one-space]
 [fixture:
-flowchart/whitespace-between-tokens/link-style-blank-stroke-value-after-colon-kept]
+flowchart/whitespace-between-tokens/link-style-blank-stroke-value-after-colon-one-space]
 [fixture:
-flowchart/whitespace-between-tokens/swimlane-link-style-blank-stroke-value-escaped-colon-kept]
+flowchart/whitespace-between-tokens/swimlane-link-style-blank-stroke-value-escaped-colon-one-space]
 [fixture:
-flowchart/whitespace-between-tokens/swimlane-link-style-blank-stroke-value-after-colon-kept]
+flowchart/whitespace-between-tokens/swimlane-link-style-blank-stroke-value-after-colon-one-space]
 [fixture:
 flowchart/style-trailing-whitespace/link-style-blank-stroke-value-escaped-colon-at-end-kept]
 [fixture:
 flowchart/style-trailing-whitespace/link-style-blank-stroke-value-after-colon-at-end-kept]
 [fixture:
-agentflow/single-space-gaps/link-style-blank-stroke-value-escaped-colon-kept]
+agentflow/single-space-gaps/link-style-blank-stroke-value-escaped-colon-one-space]
 [fixture:
-agentflow/single-space-gaps/link-style-blank-stroke-value-after-colon-kept]
+agentflow/single-space-gaps/link-style-blank-stroke-value-after-colon-one-space]
 
 A backslash escapes a `,` in the `classDef` of flowchart, swimlane, agentflow,
 and treemap diagrams, and in the `classDef` and the `style` of a usecase
@@ -13766,7 +13775,8 @@ with one space after it: `click A call f(  "x" ,y ,   z  )` is printed
 whitespace beside a `,` inside quotes. An empty part has the space after the `,`
 before it like any other part, except at the end of the arguments, where nothing
 stands before the `)`: `f(x,,y)` is printed `f(x, , y)`, `f(,x)` is printed
-`f(, x)`, and `f(x, )` is printed `f(x,)`.
+`f(, x)`, and `f(x, )` is printed `f(x,)`. A part that holds only a `;` that the
+line rule ignores is empty too: `f(style:#x, ; )` is printed `f(style:#x,;)`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this, as
 Prettier prints the array `[x,,y]` of JavaScript as `[x, , y]`. A line break at
 the start or the end of an argument is joined with the spaces and tabs there:
@@ -13782,7 +13792,12 @@ a directive anywhere else stay as written: inside an argument, beside other text
 on its line, or with another whitespace character, such as a U+00A0 that
 mermaid.js trims from an argument, between it and the `,` or the parenthesis.
 
+[fixture: flowchart/whitespace-between-tokens/call-blank-ignored-last-part]
 [fixture:
+flowchart/whitespace-between-tokens/swimlane-call-blank-ignored-last-part]
+[fixture: agentflow/click-statements/call-blank-ignored-last-part] [fixture:
+class/whitespace-between-tokens/call-blank-ignored-last-part] [fixture:
+gantt/click-statements/call-blank-ignored-last-part] [fixture:
 flowchart/whitespace-between-tokens/second-call-arguments-comment-lines]
 [fixture:
 flowchart/whitespace-between-tokens/swimlane-second-call-arguments-comment-lines]
@@ -13809,19 +13824,6 @@ between a comma and a comment line of a Gantt call]
 Arguments also stay as written in the cases of the list below. There a comment
 line or a directive line between two arguments is indented all the same, and so
 is the line after it: the whitespace at its start is part of no argument.
-
-- Arguments with a part of which mermaid.js reads nothing but whitespace, as
-  `f(style:#x, ;,y)` has, whose `;` the line rule below leaves out.
-
-  [fixture:
-  flowchart/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
-  [fixture:
-  flowchart/whitespace-between-tokens/swimlane-callback-arguments-comment-lines-line-rule-kept]
-  [fixture:
-  class/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
-  [fixture: gantt/click-statements/call-arguments-comment-lines-line-rule-kept]
-  [fixture:
-  agentflow/click-statements/callback-arguments-comment-lines-line-rule-kept]
 
 - Arguments over lines where the line rule would ignore another `;` of the
   joined line, as for `f(style:#a,`, a line break, and `b;)`.
@@ -19015,6 +19017,9 @@ gitgraph/global-directives/header-after-retained-yaml-touching-kept] [fixture:
 pie/hidden-directives/hidden-title-eof] [fixture:
 packet/relative-plus/plus-line-end-kept] [fixture:
 radar/hidden-boundaries/line-end-bracket-kept] [fixture:
+railroad/global-directives/line-end-directive-spaced] [fixture:
+railroad/global-directives/rule-end-touching-kept] [fixture:
+railroad/global-directives/line-end-bracket-spaced] [fixture:
 pie/directives-and-semicolons/block-line-end-directive-spaced] [fixture:
 flowchart/directives/line-end-block-touching-spaced] [fixture:
 agentflow/directives/line-end-flow-name-spaced] [fixture:
@@ -22288,12 +22293,19 @@ before a nonempty return type.
 spaces and tabs: no whitespace before the `(` and inside the parentheses, as
 Prettier prints `f (  a  )` as `f(a);`, and one space between the parentheses
 and the return type, which are values that follow one another, as Prettier
-prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. Methods with trivia,
-ignored text, line separators or semicolon protection keep their source.
+prints `margin: 1px    2px;` in CSS as `margin: 1px 2px;`. A directive in a
+method stays where it is: mermaid.js removes it before it reads the line, so the
+gaps beside it are formatted too, except where it stands after spaces that
+follow the visibility mark (see [Member lines](./class.md#member-lines)).
+Methods with ignored text, line separators or semicolon protection keep their
+source, as attributes with a directive do.
 
 [fixture: class/member-lines/method-padding] [fixture:
 class/member-lines/method-values-and-classifiers-runs-kept] [fixture:
-class/member-lines/method-trivia-and-semicolon-kept] [fixture:
+class/member-lines/method-directive-formatted] [fixture:
+class/member-lines/method-directive-after-tab-formatted] [fixture:
+class/member-lines/attribute-directive-after-tab-kept] [fixture:
+class/member-lines/method-semicolon-kept] [fixture:
 class/member-lines/runs-kept] [fixture: class/generic-types/kept]
 
 A label of only whitespace keeps the whitespace after its `:`, at the end of its
@@ -23943,8 +23955,11 @@ a composite state, or an entity before the comment region, and the `}` of the
 block stands on a later line that mermaid.js reads apart from it, the part of
 the line up to the `{` is formatted as the opening line of any block is:
 `class   A {`, U+2028, `%% c`, a line break, `   +x`, a line break, and `}` is
-printed `class A {`, with the rest of the line as written. The spaces and tabs
-at the end of the last line of text of an accessibility description block are
+printed `class A {`, with the rest of the line as written. In an ER diagram, the
+gap before the `{` of an entity's block is one space on such a line, also where
+the comment region stands before the entity on it (see
+[Multi-line statements](./er.md#multi-line-statements)). The spaces and tabs at
+the end of the last line of text of an accessibility description block are
 dropped on such a line too where only whitespace follows up to a `}` on a line
 of its own, except in a flowchart and a swimlane diagram, and in a timeline with
 a direction for a block that starts on the header line or on the line where such
@@ -24010,20 +24025,21 @@ comment that such a comment line cuts is printed as written as well (see
 [Line separators](./sequence.md#line-separators)). The same holds where the
 region lies inside a name, in an ER diagram and in a quadrant chart. In an ER
 diagram, the block of an entity on such a line is the one part whose whitespace
-is not kept as written to its end: the line up to the `{` stays as written, as
-does what follows the `{` on its line in a nonempty block, and the attributes
-after it and the `}` stand as those of any entity, unless the `}` stands on a
-line that holds the start of such a comment line (see
-[ER](./er.md#multi-line-statements)). For the attributes and closing line that
-are printed normally, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-puts the attributes one level deeper than the entity line and its closing `}` at
-that line's level, as Prettier prints the lines inside a block. In a use case
-diagram, where the line after the region holds text, which the region joins to
-what stands before it, the whitespace of the statement outside the region and
-the text of the values that hold it is printed as in a statement without a
-region (see [Comments](./usecase.md#comments)). Where the comment line is inside
-the value of an actor's or a use case's stereotype, the whitespace between the
-U+2028 or U+2029 and the comment line is printed as one space (see
+is not kept as written to its end: the line up to the `{` stays as written,
+apart from the gap before the `{`, as does what follows the `{` on its line in a
+nonempty block, and the attributes after it and the `}` stand as those of any
+entity, unless the `}` stands on a line that holds the start of such a comment
+line (see [ER](./er.md#multi-line-statements)). For the attributes and closing
+line that are printed normally,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the attributes
+one level deeper than the entity line and its closing `}` at that line's level,
+as Prettier prints the lines inside a block. In a use case diagram, where the
+line after the region holds text, which the region joins to what stands before
+it, the whitespace of the statement outside the region and the text of the
+values that hold it is printed as in a statement without a region (see
+[Comments](./usecase.md#comments)). Where the comment line is inside the value
+of an actor's or a use case's stereotype, the whitespace between the U+2028 or
+U+2029 and the comment line is printed as one space (see
 [Stereotypes](./usecase.md#stereotypes)). In an ishikawa diagram, the
 indentation of a node on such a line is decided as that of any node, counted
 with the U+2028 or U+2029, since it decides the parent of the node (see
@@ -24564,13 +24580,13 @@ state diagram is printed in lower case]
 attribute block over several lines] [test: an attribute block of an entity that
 follows another entity on the line, after a comment line after U+2028] [test: an
 attribute block of an entity that follows a name that a comment line cuts, and a
-comment line after U+2028 after its closing brace] [test: two spaces before the
-opening brace of an entity that follows a name that a comment line cuts] [test:
-a comment line after U+2028 inside the name of an ER entity] [test: a comment
-line after U+2029 inside the name of an ER entity] [test: a comment line after
-U+2028 inside the name of an ER entity that follows a name in quotes] [test: a
-comment line after U+2028 inside the name of a class] [test: a comment line
-after U+2029 inside the name of a class]
+comment line after U+2028 after its closing brace] [test: one space before the
+opening brace, written as three spaces, of an entity that follows a name that a
+comment line cuts] [test: a comment line after U+2028 inside the name of an ER
+entity] [test: a comment line after U+2029 inside the name of an ER entity]
+[test: a comment line after U+2028 inside the name of an ER entity that follows
+a name in quotes] [test: a comment line after U+2028 inside the name of a class]
+[test: a comment line after U+2029 inside the name of a class]
 
 The printers of kanban, treemap, treeView, and of the diagram types pie, info,
 gitgraph, packet, architecture, radar, wardley, railroad, and cynefin lay a line
@@ -26773,16 +26789,18 @@ final-bare-padding] [test: treeview Markdown: rejected]
 ## Railroad dialects and authored values
 
 The [railroad rules](./railroad.md) preserve the selected IR, EBNF, ABNF or PEG
-header, EBNF optional commas and expression structure, and print the EBNF `::=`
-as `=` where the [semicolon check](./railroad.md#semicolons) allows it (see
+header, the dialect's expression structure, and print the EBNF `::=` as `=`
+where the [semicolon check](./railroad.md#semicolons) allows it (see
 [Other spellings of a keyword or of a punctuation mark](#other-spellings-of-a-keyword-or-of-a-punctuation-mark)).
-Singleton calls and groups remain even where their normalized Dbs are equal.
-Keep every rule, alternative, repeated metadata assignment and empty reset in
-source order. Swapping two IR rules, two EBNF rules, two EBNF alternatives, or
-two arguments of an IR `choice` call changes the drawing. Swapping two
-`accTitle` lines, two `accDescr` lines, or two `accDescr` blocks changes the
-accessible text. The comparison Db excludes body titles; that does not permit
-dropping their contents.
+Forms of an expression that draw the same are printed in one (see
+[Groups](./railroad.md#groups), [Postfixes](./railroad.md#postfixes),
+[Ebnf sequences](./railroad.md#ebnf-sequences), and
+[Calls](./railroad.md#calls)). Keep every rule, alternative, repeated metadata
+assignment and empty reset in source order. Swapping two IR rules, two EBNF
+rules, two EBNF alternatives, or two arguments of an IR `choice` call changes
+the drawing. Swapping two `accTitle` lines, two `accDescr` lines, or two
+`accDescr` blocks changes the accessible text. The comparison Db excludes body
+titles; that does not permit dropping their contents.
 
 [fixture: railroad/assignment/ebnf-spellings] [fixture:
 railroad/assignment/ebnf-colons-needed] [fixture: railroad/ebnf-sequences/mixed]
