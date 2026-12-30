@@ -619,6 +619,9 @@ that a `classDef` or a `style` reaches, some of the versions of mermaid.js that
 count draw the runs between the words, so collapsing them changes the drawing
 (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A label that holds one of some HTML tags, such as a `<pre>`, keeps its runs as
+well, and so does the value of an attribute of a tag, such as an `href` (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: shapes/label-runs-collapsed] [fixture:
 shapes/block-arrow-label-runs-collapsed] [fixture:

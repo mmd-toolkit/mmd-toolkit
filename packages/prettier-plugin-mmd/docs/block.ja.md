@@ -668,6 +668,11 @@ mermaid.js はそのスタイルを矢印の側に付けます。
 空白 1 つにすると図が変わります（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
+`<pre>` など一部の HTML のタグを持つラベルと、`href` などのタグの属性の値も、
+連なりを残します。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
 
 [fixture: shapes/label-runs-collapsed]
 [fixture: shapes/block-arrow-label-runs-collapsed]
