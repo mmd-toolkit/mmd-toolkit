@@ -1195,6 +1195,8 @@ as part of an HTML attribute (see
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-on-a-line-that-does-not-split]
     [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-in-a-later-block]
+    [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-directive]
     [fixture:
     agentflow/multiline-statements-and-values/accdescr-block-braces-moved-before-a-click-id-that-ends-with-a-word]

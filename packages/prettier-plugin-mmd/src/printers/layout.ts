@@ -21,6 +21,7 @@ import {
   joinsDescriptionIntoDirectionLine,
   lineEndOf,
   lineStartOf,
+  nodesAt,
   semicolonSegmentEnd,
   spansLines,
   findLineBreakCandidates,
@@ -973,7 +974,11 @@ export function putsBracesOnOwnLines(
         offset > closing &&
         offset < findSplitStretch(source, closing)[1] &&
         (!isDroppedSemicolon(source, offset) ||
-          keepsLineTogether(source, lineStartOf(source, offset))),
+          keepsLineTogether(source, lineStartOf(source, offset)) ||
+          // One in the text of a later block is never dropped.
+          nodesAt(source, offset).some(({ type }) =>
+            type.endsWith("AccDescrBlockStatement"),
+          )),
     ) ||
     leavesStatementsWithoutSemicolon(
       source,

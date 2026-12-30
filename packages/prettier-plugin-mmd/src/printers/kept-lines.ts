@@ -27,7 +27,11 @@ import { findContentStart, holdsVerbatimLine } from "./blocks.ts"
 import { c4StatementLines } from "./c4-kept-lines.ts"
 import { classStatementLines } from "./class-kept-lines.ts"
 import { findMemberBraces, findNamespaceOpening } from "./class-layout.ts"
-import { followingOf, forEachNode } from "./accessibility-form.ts"
+import {
+  followingOf,
+  forEachNode,
+  takesColonForDirective,
+} from "./accessibility-form.ts"
 import { findStatementAfter } from "./accessibility-lines.ts"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
@@ -1026,10 +1030,40 @@ function visitOwnSemicolons(
       rules.kind === "required" ||
       !isLast(offset) ||
       (comment !== undefined &&
-        !staysIgnoredAlone(source, offset, comment.range[0]))
+        !staysIgnoredAlone(source, offset, comment.range[0])) ||
+      isReadWhereBlockMoves(source, offset)
     )
       visit(offset)
   }
+}
+
+/**
+ * Whether the `;` at `offset`, which the line rule ignores, stands in a
+ * description block on the line where the block starts and would be read if the
+ * block started a line of its own (docs/compatibility.md, Lines that hold a
+ * `;`). Not where a flowchart or an agentflow diagram closes, on this line, a
+ * block that takes the `:` for a directive: what follows it moves, and the `;`
+ * is left out (see `decideMovedSemicolons` in `accessibility-form.ts`).
+ */
+function isReadWhereBlockMoves(source: Source, offset: number): boolean {
+  const block = nodesAt(source, offset).find(({ type }) =>
+    type.endsWith("AccDescrBlockStatement"),
+  )
+  if (block === undefined) return false
+  const line = lineStartOf(source, offset)
+  if (line !== lineStartOf(source, block.range[0])) return false
+  const { type } = source.root.body
+  if (
+    (type === "FlowchartDiagram" || type === "AgentflowDiagram") &&
+    nodesAt(source, line).some(
+      (node) =>
+        node.type.endsWith("AccDescrBlockStatement") &&
+        node.range[0] < line &&
+        takesColonForDirective(source, node),
+    )
+  )
+    return false
+  return !isIgnoredByLineRule(source, offset, block.range[0])
 }
 
 /**
