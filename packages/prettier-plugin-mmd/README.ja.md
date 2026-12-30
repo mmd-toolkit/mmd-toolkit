@@ -142,11 +142,6 @@ flowchart LR
   flowchart では、`click` は予約語です。
   `A-->|x""|B` のように、トークンの間に空の文字列がある場合もそうです。
   一覧は [docs/compatibility.ja.md](./docs/compatibility.ja.md) にあります。
-- `error` という語と、
-  その周りのコメント・ディレクティブ・改行だけでできたテキストは変えません。
-  mermaid.js はこれを `error` 擬似図として読みます。
-  ただし、改行コードは `endOfLine` に従います。
-  Markdown では、Prettier に任せます。
 
 ## 保証と制限
 

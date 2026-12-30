@@ -1,15 +1,13 @@
 import type { DbSummary } from "@mmd-toolkit/tests"
-import { decorationWords, objectOf, withoutBlanks } from "./db-values.ts"
+import {
+  decorationWords,
+  joinedIconLines,
+  objectOf,
+  withoutBlanks,
+} from "./db-values.ts"
 
 /** The diagram types whose card texts the formatter prints with fewer blanks. */
 export const kanbanTextDiagramTypes: ReadonlySet<string> = new Set(["kanban"])
-
-/** The value of an icon over lines as one line, but for one that holds `%%`. */
-function joinedLines(value: string): string {
-  return value.includes("%%")
-    ? value
-    : value.split("\r").join(" ").split("\n").join(" ")
-}
 
 /**
  * Checks the texts of the nodes of a formatted kanban board even though the
@@ -45,7 +43,7 @@ export function kanbanDbForFormattingComparison(
       if (
         typeof writtenIcon === "string" &&
         typeof printedIcon === "string" &&
-        decorationWords(joinedLines(writtenIcon)) ===
+        decorationWords(joinedIconLines(writtenIcon)) ===
           decorationWords(printedIcon)
       )
         restored.icon = writtenIcon

@@ -3452,10 +3452,20 @@ export function includesLineSeparator(text: string): boolean {
 
 /**
  * Prints an item as written: its source text. A directive may span lines;
- * its inner lines keep their source columns.
+ * its inner lines keep their source columns. A comment of a sankey diagram
+ * loses the whitespace characters at its end (docs/sankey.md, Whitespace
+ * characters).
  */
 function printItem(source: Source, item: GapItem): Doc {
-  return replaceEndOfLine(source.text.slice(item.range[0], item.range[1]))
+  const [start] = item.range
+  let end = item.range[1]
+  if (
+    item.type === "Comment" &&
+    source.root.body.type === "SankeyDiagram" &&
+    !trimsToBarePercents(source, item)
+  )
+    while (end > start && isWhitespace(source.text[end - 1])) end--
+  return replaceEndOfLine(source.text.slice(start, end))
 }
 
 /**
