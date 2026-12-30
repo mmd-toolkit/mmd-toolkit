@@ -611,7 +611,7 @@ export function readStyleList(
  *   where they are whitespace only: the next `stroke:` is not tried. So a
  *   style with a name that ends with `stroke` and a value of spaces and tabs
  *   only keeps that value, as one space (see `hasBlankStrokeValue` and
- *   `blankValueEdit`), and the value reaches up to the `,` after it. The gap
+ *   `blankValueEdits`), and the value reaches up to the `,` after it. The gap
  *   after that `,` follows the rules above.
  *
  * `fillOfLabel` is set for a `linkStyle` of a flowchart. Some versions that
