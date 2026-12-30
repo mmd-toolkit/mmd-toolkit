@@ -2242,10 +2242,13 @@ export function findTextLineSemicolons(source: Source): ReadonlySet<number> {
       }
       // C4 and use case end a line at a U+2028 or U+2029, which they can print
       // as a line break, so the line ends there as printed. A use case
-      // statement can hold that character as its last one.
-      const end = bodiesEndingLinesAtSeparators.has(source.root.body.type)
-        ? lineEndOf(source, node.range[1] - 1, true)
-        : lineEndOf(source, node.range[1])
+      // statement can hold that character as its last one. In every type the
+      // line ends before a comment line that goes to a line of its own.
+      const end =
+        findSeparatorBeforeLastComment(source, start) ??
+        (bodiesEndingLinesAtSeparators.has(source.root.body.type)
+          ? lineEndOf(source, node.range[1] - 1, true)
+          : lineEndOf(source, node.range[1]))
       const keepsEnd = titlesKeepingEndWhitespace.has(node.type)
       const isLeftOut = keepsEnd ? isSpaceOrTab : isWhitespace
       const findLast = keepsEnd
