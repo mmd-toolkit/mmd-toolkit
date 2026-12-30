@@ -1633,6 +1633,16 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
  */
 const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
+    "U+2029 that starts the line of an `end` and its direction statement",
+    "flowchart TB\nsubgraph f\nA\n\u2029end; x direction TB\n",
+    "flowchart TB\n  subgraph f\n    A\n  end\n  ; x direction TB\n",
+  ],
+  [
+    "a directive and U+2029 before an `end` and its direction statement",
+    "flowchart TB\nsubgraph f\nA\n%%{init: {}}%%\u2029end; x direction TB\n",
+    "flowchart TB\n  subgraph f\n    A\n    %%{init: {}}%%\n  end\n  ; x direction TB\n",
+  ],
+  [
     "U+2028 between an `end` and the `;` of its direction statement",
     "flowchart TB\nsubgraph f\nA\nend\u2028; x direction TB\n",
     "flowchart TB\n  subgraph f\n    A\n  end\n  ; x direction TB\n",

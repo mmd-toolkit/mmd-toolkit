@@ -18,7 +18,7 @@ import {
 } from "./kept-lines.ts"
 import {
   findDirectionTextLines,
-  releaseClosingsBeforeDirectionStatements,
+  findClosingsBeforeDirectionStatements,
   findLinesBeforeDirectionStatement,
   findSeparatorsAfterWords,
   completeGraphKeptLines,
@@ -133,12 +133,14 @@ export function findAgentflowKeptLines(
     ...findLinesAfterEmptyStyle(source, statements),
   ])
     joined.add(line)
+  const closings = findClosingsBeforeDirectionStatements(source, statements)
+  for (const line of closings.writtenLines) directionText.add(line)
   const verbatim = new Set([
     ...directionText,
     ...findStyleLinesWithLineSeparators(source, statements),
     ...findLinesEndedBySemicolon(source),
   ])
-  const releases = releaseClosingsBeforeDirectionStatements(source, statements)
+  const { releases } = closings
   const movedRuns = joinBlocksBeforeMemberSemicolons(
     source,
     { joined, verbatim, ownIndentation: new Set(directionText), releases },

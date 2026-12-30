@@ -229,14 +229,15 @@ The `end` of a subgraph and a `direction` statement that starts on its line are
 printed on two lines, also where a `;` on the line would keep statements
 together: `end; x direction TB` is printed as `end` and `; x direction TB`,
 where the `;` belongs to the direction statement. A description block between
-the two goes to a line of its own as well. The `end` line is indented, and
+the two then goes to a line of its own as well. The `end` line is indented, and
 indented, the two on one line are one direction statement to mermaid.js, so the
 subgraph stays open, which every version that counts rejects (see
-[Indentation](#indentation)). Where a U+2028 or a U+2029 stands before the `end`
-on its line, mermaid.js starts a line there that is not indented, and the line
-is not split for this. Nor is a line that holds a direction text before the
-`end`, as in `accDescr {direction LR}end; x direction TB`: it is kept as
-written, since indented the description block is read as a direction statement.
+[Indentation](#indentation)). Where a U+2028 or a U+2029 stands between other
+text of the line, directives aside, and the `end`, mermaid.js starts a line
+there that is not indented, and the line is not split for this; one with no such
+text before it is left out with the indentation, and the line is split. Where
+the direction statement starts with `%%`, as in `end%% direction LR`, the line
+is kept as written, since on a line of its own the statement would be a comment.
 
 [fixture: statements-one-per-line/end-before-direction-after-semicolon]
 [fixture:
@@ -248,9 +249,33 @@ statements-one-per-line/end-before-direction-with-accessibility-keyword]
 statements-one-per-line/end-before-direction-with-following-lines] [fixture:
 statements-one-per-line/end-before-direction-after-kept-line] [fixture:
 statements-one-per-line/swimlane-end-before-direction] [fixture:
-statements-one-per-line/end-after-direction-text-block-kept] [test: U+2028 after
-a `;` before `end` and a direction line, in a flowchart] [test: U+2028 between
-an `end` and the `;` of its direction statement]
+statements-one-per-line/end-before-percent-direction-kept] [fixture:
+statements-one-per-line/end-before-percent-direction-after-semicolon] [test:
+U+2028 after a `;` before `end` and a direction line, in a flowchart] [test:
+U+2028 between an `end` and the `;` of its direction statement] [test: U+2029
+that starts the line of an `end` and its direction statement] [test: a directive
+and U+2029 before an `end` and its direction statement]
+
+The line is also kept as written where one of these stands before the direction
+statement on it, before the `end` or after it:
+
+- A direction text, which only a description block can hold there, as in
+  `accDescr {direction LR}end; x direction TB` and
+  `end accDescr {direction LR} x direction TB`: indented, mermaid.js reads it as
+  a direction statement.
+- A `;` that the [line rule](../../spec/docs/common.md#style-and-classdef-lines)
+  ignores. The rule reads one line at a time, so a split changes which `;` it
+  ignores or how the parts are formatted again: split,
+  `end accDescr {style:#x;}; x direction TB` would lose the `;` inside the
+  description instead of the one after the block, and the split form of
+  `end accDescr {style:#x;} x direction TB` would change on a second formatting.
+
+[fixture: statements-one-per-line/end-after-direction-text-block-kept] [fixture:
+statements-one-per-line/end-before-direction-text-block-kept] [fixture:
+statements-one-per-line/end-before-direction-text-block-and-semicolon-kept]
+[fixture: statements-one-per-line/end-after-ignored-semicolon-kept] [fixture:
+statements-one-per-line/end-before-ignored-semicolon-kept] [fixture:
+statements-one-per-line/end-before-ignored-semicolon-without-a-separator-kept]
 
 Each statement stands on a line of its own, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see

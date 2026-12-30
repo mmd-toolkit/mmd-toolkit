@@ -51,7 +51,7 @@ import {
   findLinesAfterEmptyStyle,
   findLinesWithIgnoredSemicolonsInValues,
   findDirectionTextLines,
-  releaseClosingsBeforeDirectionStatements,
+  findClosingsBeforeDirectionStatements,
   findLinesBeforeDirectionStatement,
   textOfLastNode,
   findWordEnd,
@@ -125,14 +125,16 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
     ...findLinesAfterEmptyStyle(source, statements),
   ])
     joined.add(line)
+  const closings = findClosingsBeforeDirectionStatements(source, statements)
   const verbatim = new Set([
     ...directionText,
+    ...closings.writtenLines,
     ...findStyleLinesWithLineSeparators(source, statements),
     ...findLinesEndedBySemicolon(source),
     ...findLinesOfPercentStatements(source, statements),
   ])
-  const ownIndentation = new Set(directionText)
-  const releases = releaseClosingsBeforeDirectionStatements(source, statements)
+  const ownIndentation = new Set([...directionText, ...closings.writtenLines])
+  const { releases } = closings
   const kept = { joined, verbatim, ownIndentation, releases }
   // A nested header can keep the line of its parent's separator.
   const headerBlocks = new Map<FlowchartSubgraphStatement, number | "move">()

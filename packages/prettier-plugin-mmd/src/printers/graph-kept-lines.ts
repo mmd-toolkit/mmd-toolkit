@@ -38,6 +38,7 @@ import {
   editsChangeIgnoredSemicolons,
   findDirectionValueEnd,
   gapsInMatchingRuns,
+  holdsIgnoredSemicolon,
   holdsKeptSemicolon,
   isDroppedBeforeSeparator,
   isIgnoredByLineRule,
@@ -52,6 +53,7 @@ import {
   lineStartOf,
   splitsClosing,
   isLastOnItsLine,
+  startsWithPercents,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import type { TextEdit } from "./layout.ts"
@@ -2612,55 +2614,94 @@ function collectDirectionStatementRanges(
   return ranges
 }
 
-/**
- * The `KeptLines.releases` of a graph: the part of a line from the closing word
- * of a subgraph, a flow, or a global to a direction statement that starts on
- * the same line. mermaid.js reads an indented line of the two as one direction
- * statement, which leaves the block open, so a `;` on that line does not keep
- * them together. After a U+2028 or a U+2029 before the closing word, mermaid.js
- * starts a line there, which is not indented. A direction text before the
- * closing word, which a description block holds, keeps the line as written,
- * since indented it is read as a direction statement (docs/flowchart.md,
- * Statements one per line).
- */
-export function releaseClosingsBeforeDirectionStatements(
-  source: Source,
-  statements: readonly GraphStatement[],
-): (position: number) => boolean {
-  const released = findClosingsBeforeDirectionStatements(source, statements)
-  return (position) => findCoveringRange(released, position) !== undefined
+/** What the printer does with a line of a closing and a direction statement. */
+export interface ClosingsBeforeDirectionStatements {
+  /** `KeptLines.releases` for the lines that are split. */
+  readonly releases: (position: number) => boolean
+  /** The lines that stay as written, with their indentation. */
+  readonly writtenLines: readonly number[]
 }
 
-/** The ranges that `releaseClosingsBeforeDirectionStatements` releases. */
-function findClosingsBeforeDirectionStatements(
+/**
+ * Where a direction statement starts on the line of the closing word of a
+ * subgraph, a flow, or a global. mermaid.js reads an indented line of the two
+ * as one direction statement, which leaves the block open, so the part of the
+ * line up to the direction statement is released: a `;` on that line does not
+ * keep the two together. After a U+2028 or a U+2029 that stands between other
+ * text of the line and the closing word, mermaid.js starts a line there, which
+ * is not indented. A `%%` direction statement would be a comment on a line of
+ * its own. A direction text before the direction statement, which a description
+ * block holds, is read as a direction statement once indented, and the line
+ * rule may read a `;` that it ignores there otherwise once the line is split:
+ * such a line is written as the source has it (docs/flowchart.md, Statements
+ * one per line).
+ */
+export function findClosingsBeforeDirectionStatements(
   source: Source,
   statements: readonly GraphStatement[],
-): Range[] {
-  const ranges: Range[] = []
+): ClosingsBeforeDirectionStatements {
+  const released: Range[] = []
+  const writtenLines: number[] = []
+  collectClosingsBeforeDirectionStatements(
+    source,
+    statements,
+    released,
+    writtenLines,
+  )
+  return {
+    releases: (position) => findCoveringRange(released, position) !== undefined,
+    writtenLines,
+  }
+}
+
+/** The lists of `findClosingsBeforeDirectionStatements`, at every depth. */
+function collectClosingsBeforeDirectionStatements(
+  source: Source,
+  statements: readonly GraphStatement[],
+  released: Range[],
+  writtenLines: number[],
+): void {
   let closingEnd: number | undefined
   for (const statement of statements) {
     if (holdsStatements(statement)) {
-      appendItems(
-        ranges,
-        findClosingsBeforeDirectionStatements(source, statement.body),
+      collectClosingsBeforeDirectionStatements(
+        source,
+        statement.body,
+        released,
+        writtenLines,
       )
       closingEnd = statement.range[1]
     } else if (
       closingEnd !== undefined &&
       (statement.type === "FlowchartDirectionStatement" ||
-        statement.type === "AgentflowDirectionStatement") &&
-      !textRead(source, closingEnd, statement.range[0]).includes("\n")
+        statement.type === "AgentflowDirectionStatement")
     ) {
+      if (textRead(source, closingEnd, statement.range[0]).includes("\n")) {
+        // No later statement stands on the line of this closing either.
+        closingEnd = undefined
+        continue
+      }
       const start = lineStartOf(source, closingEnd - 1)
       if (
-        !includesLineSeparator(source.text.slice(start, closingEnd)) &&
-        !hasDirectionTextOnFirstLine(textRead(source, start, closingEnd))
-      ) {
-        ranges.push([start, statement.range[0]])
-      }
+        // One with no text of the line before it, directives aside, is left
+        // out with the indentation.
+        includesLineSeparator(
+          textRead(source, start, closingEnd).trimStart(),
+        ) ||
+        (statement.type === "FlowchartDirectionStatement" &&
+          startsWithPercents(source, statement))
+      )
+        continue
+      if (
+        hasDirectionTextOnFirstLine(
+          textRead(source, start, statement.range[0]),
+        ) ||
+        holdsIgnoredSemicolon(source, start, statement.range[0])
+      )
+        writtenLines.push(start)
+      else released.push([start, statement.range[0]])
     }
   }
-  return ranges
 }
 
 /** The graph direction rule's keyword must begin before the first segment ends. */

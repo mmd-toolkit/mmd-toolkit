@@ -238,17 +238,18 @@ direction 行はそれより前へは届きません。
 行の `;` が文をまとめる所でも分けます。
 `end; x direction TB` は `end` と `; x direction TB` に印字し、
 この `;` は `direction` 文の一部です。
-2 つの間の説明ブロックも、自分の行に置きます。
+その場合、2 つの間の説明ブロックも自分の行に置きます。
 `end` の行は字下げします。
 字下げすると、
 1 行に並んだ 2 つは mermaid.js にとって 1 つの `direction` 文になり、
 サブグラフが閉じないので、
 対象の版はどれも拒否します（[字下げ](#字下げ)を参照）。
-行の中で `end` の前に U+2028 か U+2029 がある所では、
-mermaid.js はそこから字下げのない行を始めるので、このためには分けません。
-`accDescr {direction LR}end; x direction TB` のように、
-`end` の前に向きの言葉がある行も分けず、書かれたまま残します。
-字下げすると、説明ブロックが `direction` 文として読まれるためです。
+ディレクティブを除く行のほかの文字と `end` の間に U+2028 か U+2029
+がある所では、mermaid.js はそこから字下げのない行を始めるので、
+このためには分けません。
+前にそうした文字がないものは字下げと一緒に取り除かれるので、行を分けます。
+`end%% direction LR` のように `direction` 文が `%%` で始まる所では、
+単独の行に置くと文がコメントになるので、行を書かれたまま残します。
 
 [fixture: statements-one-per-line/end-before-direction-after-semicolon]
 [fixture: statements-one-per-line/end-before-direction-with-accessibility-keyword]
@@ -259,9 +260,36 @@ mermaid.js はそこから字下げのない行を始めるので、このため
 [fixture: statements-one-per-line/end-before-direction-with-following-lines]
 [fixture: statements-one-per-line/end-before-direction-after-kept-line]
 [fixture: statements-one-per-line/swimlane-end-before-direction]
-[fixture: statements-one-per-line/end-after-direction-text-block-kept]
+[fixture: statements-one-per-line/end-before-percent-direction-kept]
+[fixture: statements-one-per-line/end-before-percent-direction-after-semicolon]
 [test: U+2028 after a `;` before `end` and a direction line, in a flowchart]
 [test: U+2028 between an `end` and the `;` of its direction statement]
+[test: U+2029 that starts the line of an `end` and its direction statement]
+[test: a directive and U+2029 before an `end` and its direction statement]
+
+行の `direction` 文より前に、`end` の前後を問わず次のどれかがある行も、
+書かれたまま残します。
+
+- 向きの言葉。
+  そこに置けるのは説明ブロックの中だけで、
+  `accDescr {direction LR}end; x direction TB` や
+  `end accDescr {direction LR} x direction TB` のような形です。
+  字下げすると、mermaid.js はこれを `direction` 文として読みます。
+- [行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)が無視する
+  `;`。
+  規則は 1 行ずつ読むので、行を分けると、無視する `;` か、
+  もう一度整形したときの形が変わります。
+  `end accDescr {style:#x;}; x direction TB` を分けると、
+  ブロックの後の `;` ではなく説明の中の `;` が失われます。
+  `end accDescr {style:#x;} x direction TB` を分けた形は、
+  2 回目の整形で変わります。
+
+[fixture: statements-one-per-line/end-after-direction-text-block-kept]
+[fixture: statements-one-per-line/end-before-direction-text-block-kept]
+[fixture: statements-one-per-line/end-before-direction-text-block-and-semicolon-kept]
+[fixture: statements-one-per-line/end-after-ignored-semicolon-kept]
+[fixture: statements-one-per-line/end-before-ignored-semicolon-kept]
+[fixture: statements-one-per-line/end-before-ignored-semicolon-without-a-separator-kept]
 
 文はそれぞれ 1 行に置きます。
 この形は、
