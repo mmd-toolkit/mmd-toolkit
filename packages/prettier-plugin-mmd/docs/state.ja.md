@@ -624,6 +624,9 @@ mermaid.js は、テキストを読む前にそれらを取り除くので、
 その行の文を残します（[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と
 [`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 state 図では、`;` は id の文字です。
+flowchart と違って、説明ブロックの後ろに続くものは、
+別の行に移ることがあります（[`;` を含む行](./compatibility.ja.md#-を含む行)
+を参照）。
 
 [fixture: statements-one-per-line/line-with-semicolon-kept]
 [fixture: statements-one-per-line/line-with-ignored-semicolon-kept]
@@ -1803,8 +1806,7 @@ mermaid.js は複数行のノートの本文の両端の空白を除くので、
 本文の前後にある空白だけの行の空白とタブ、本文の最後の行の行末の空白とタブは、
 何も描きません。
 本文が 1 行の見出しの次の行から始まり、`end note` が自分の行にあり、
-ノートにコメントがなく、ディレクティブがヘッダ行にしかなく、
-`;` がヘッダ行にないときは、
+ノートにコメントがなく、ディレクティブがヘッダ行にしかないときは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がそれらを落とします。
 前後の空白だけの行は空の行に印字し、最後の行は最後の文字で終えます。
 
@@ -1994,10 +1996,11 @@ stateDiagram-v2
 [fixture: notes/prose-closer-comment] [fixture: notes/prose-header-directive]
 
 ノートにコメントか保護された結合領域がある場合と、
-ヘッダ行より後にディレクティブがある場合と、ヘッダ行に `;` がある場合は、
-本文全体を原文のまま保ちます。
+ヘッダ行より後にディレクティブがある場合は、本文全体を原文のまま保ちます。
 ヘッダ行のディレクティブは、この限りではありません。
 mermaid.js はノートを読む前にそれを取り除くからです。
+ヘッダ行で id の後にあって本文を始めない `;` も、この限りではありません。
+その `;` は id の一部であるか、行の規則で無視されます。
 `;` を含む本文は、その `;` がセミコロンで終わる文字参照のものでも、
 ほかの本文と同じにそろえます。
 `x;y` は、余白がどうであっても、ヘッダより 1 段深く印字します。
@@ -2008,7 +2011,8 @@ mermaid.js はノートを読む前にそれを取り除くからです。
 [fixture: notes/over-lines-directive-on-header-line-end-spaces]
 [fixture: notes/one-line-body-with-semicolon-aligned]
 [fixture: notes/several-line-body-with-semicolon-aligned]
-[fixture: notes/header-line-semicolon-kept]
+[fixture: notes/header-line-semicolon-aligned]
+[fixture: notes/header-ignored-semicolon]
 [corpus fixture: state/tokens-note-block-ignored-semicolon]
 
 上記の先頭行の余白を除き、空行で分かれた段落、ブロック構文、
@@ -2065,6 +2069,9 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: notes/over-lines] [fixture: notes/over-lines-first-line-column-kept]
 [fixture: notes/over-lines-text-ends-trimmed]
 [fixture: notes/over-lines-directive-on-header-line]
+[fixture: notes/header-directive-before-id-spaces-dropped]
+[fixture: notes/header-directive-before-id-comment-body-spaces-dropped]
+[fixture: notes/header-comment-line-before-id-spaces-dropped]
 [fixture: notes/over-lines-end-note-indentation-set]
 [fixture: notes/over-lines-in-composite]
 [fixture: notes/over-lines-empty-lines-kept]
@@ -2087,6 +2094,7 @@ Mermaid が余白を除くのはその行だけです。
 Prettier がブロックの中の行をそう印字するためです。
 
 [fixture: notes/over-lines-text-on-id-line-kept]
+[fixture: notes/header-line-semicolon-after-space-kept]
 
 id の後の `%%` はコメントではありません。
 mermaid.js はそれを本文の始まりとして読みます。
@@ -2471,6 +2479,11 @@ Prettier がブロックの中の行をそう印字するためです。
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
+ただし、元は同じ行で、ヘッダーか文と次の文の間にある閉じたディレクティブは、
+独立した行に置きます。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
 
 [fixture: state/directives/split-directive-gap]
 
@@ -3720,12 +3733,12 @@ U+2028、`%% d` は、`A` と、次の行に残りを書かれたまま出力し
 そのようなブロックでも、1 つは書かれたまま残します。
 自分の `;` を持つ行の文の後で、ブロックの中の U+2028 か U+2029 だけが、
 `{}` にした行が方向の行とつながるのを止めている場合です。
-`A : x; accDescr {`、U+2028、`} direction LR` がその例です。
+`A : x; accDescr {`、U+2028、`} %% direction LR` がその例です。
 
 [test: state Unicode and tab interiors] [test: state multiline Unicode interior]
 [test: state exterior separator before a word]
 [test: state separator with comment stays written]
-[test: state: keeps U+2028 inside an empty description block after a statement on a line with a `;`]
+[test: state: prints {} for an empty description block with U+2028 before a direction on a `;` line]
 [test: state: keeps U+2028 inside an empty description block before a %% direction line on a `;` line]
 [test: state: prints {} for an empty description block with U+2028 on a `;` line without a direction]
 [test: state: prints {} for an empty description block with U+2028 after a transition]

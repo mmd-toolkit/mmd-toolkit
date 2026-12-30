@@ -44,6 +44,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import { parse, visitorKeys } from "@mmd-toolkit/parser"
 import { significantIndentationWidth } from "../src/printers/lines.ts"
+import { simplifyRailroadRules } from "../src/printers/railroad-layout.ts"
 import { splitSeparatorOffsets } from "./data-block-margins.ts"
 
 /** Whether a node is a data block, whose written text is embedded data. */
@@ -254,15 +255,88 @@ const styleStatementTypes: ReadonlySet<string> = new Set([
 ])
 
 /**
+ * The offsets of the `;` that the line rule removes from the line that starts
+ * at `line` (common.md, `style` and `classDef` lines). The rule is written
+ * here, apart from the printer, since the tree has no token for such a `;`
+ * in a comment.
+ */
+function lineRuleSemicolonsOf(
+  text: string,
+  root: Root,
+  line: number,
+): number[] {
+  const removed: number[] = []
+  let segment: number[] = []
+  for (let at = line; at <= text.length; at++) {
+    // A directive is removed before the rule, the line breaks in it included.
+    if (isInDirective(root, at)) continue
+    const lineEnds = at === text.length || text[at] === "\n"
+    if (!lineEnds && !["\r", "\u2028", "\u2029"].includes(text[at])) {
+      segment.push(at)
+      continue
+    }
+    for (const keyword of ["style", "classDef"]) {
+      const rest = segment.filter((offset) => !removed.includes(offset))
+      const read = rest.map((offset) => text[offset]).join("")
+      const found = read.indexOf(keyword)
+      if (found === -1) continue
+      // A `:` after the keyword, then a `#` with no whitespace between them.
+      let afterColon = false
+      for (let i = found + keyword.length; i < read.length; i++) {
+        if (read[i] === "#" && afterColon) {
+          const last = read.lastIndexOf(";")
+          if (last > i) removed.push(rest[last])
+          break
+        }
+        if (read[i] === ":") afterColon = true
+        else if (read[i].trim() === "") afterColon = false
+      }
+    }
+    segment = []
+    if (lineEnds) break
+  }
+  return removed
+}
+
+/** Whether the character at `offset` is a part of a directive. */
+function isInDirective(root: Root, offset: number): boolean {
+  return root.directives.some(
+    ({ range: [from, to] }) => from <= offset && offset < to,
+  )
+}
+
+/**
+ * The offsets of the `;` that the line rule removes from the lines where a
+ * description block ends.
+ */
+function ignoredSemicolonsOnBlockLines(text: string, root: Root): number[] {
+  const lines = new Set<number>()
+  walk(root.body, (node) => {
+    if (!node.type.endsWith("AccDescrBlockStatement")) return
+    const { range } = node as unknown as { range: Range }
+    let start = range[1]
+    while (
+      start > 0 &&
+      (text[start - 1] !== "\n" || isInDirective(root, start - 1))
+    )
+      start--
+    lines.add(start)
+  })
+  return [...lines].flatMap((line) => lineRuleSemicolonsOf(text, root, line))
+}
+
+/**
  * The offsets of the `;` of a text that formatting may drop: every `;` in a
  * diagram of `semicolonSeparatorDiagramTypes`, and in the others the `;` that
  * the line rule ignores right after a `classDef` or `style` statement, and the
- * last character of such a statement, and in a mindmap the `;` that the line
- * rule ignores between the text of a node and its shape (docs/mindmap.md, Node
- * text). Every other `;`, including grammatical punctuation and text, stays.
+ * last character of such a statement, those that the line rule ignores on a
+ * line where a description block ends (docs/compatibility.md, Lines that hold
+ * a `;`), and in a mindmap the `;` that the line rule ignores between the text
+ * of a node and its shape (docs/mindmap.md, Node text). Every other `;`,
+ * including grammatical punctuation and text, stays.
  */
 function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
-  const offsets = new Set<number>()
+  const offsets = new Set(ignoredSemicolonsOnBlockLines(text, root))
   if (semicolonSeparatorDiagramTypes.has(root.body.type)) {
     for (const token of root.tokens) {
       if (token.value === ";") offsets.add(token.range[0])
@@ -378,6 +452,31 @@ function droppableEntryCommasOf(
   return offsets
 }
 
+/**
+ * The offsets of the `,` before the `}` of the metadata of a use case diagram
+ * on one line, which formatting drops, also before a `;` that the line rule
+ * ignores (docs/usecase.md, Native metadata).
+ */
+function droppableMetadataCommasOf(text: string, root: Root): number[] {
+  const offsets: number[] = []
+  walk(root.body, (node) => {
+    if (node.type !== "UsecaseMetadata") return
+    const [start, end] = (node as unknown as { range: Range }).range
+    if (text.slice(start, end).includes("\n")) return
+    const last = root.tokens.findLast(
+      (token) =>
+        start <= token.range[0] &&
+        token.range[1] < end &&
+        token.value !== ";" &&
+        ![...root.comments, ...root.directives].some(
+          (item) => item.range[0] === token.range[0],
+        ),
+    )
+    if (last?.value === ",") offsets.push(last.range[0])
+  })
+  return offsets
+}
+
 /** The nodes of an accessibility description, in source order. */
 function accessibilityNodesOf(root: Root): { type: string; range: Range }[] {
   const nodes: { type: string; range: Range }[] = []
@@ -459,10 +558,19 @@ function printedFormattedRespellings(
     return { links, subgraphs }
   })
   if (written.links.length === printed.links.length) {
-    for (const [index, { opening, label }] of written.links.entries()) {
+    for (const [index, { opening, arrow, label }] of written.links.entries()) {
       const link = printed.links[index]
       if (opening !== null && link.opening === null && link.label !== null)
         offsets.add(opening.range[0])
+      // A label after directives goes between two arrows as two spellings, of
+      // the arrow and of the text from its `|` on.
+      if (opening === null && link.opening !== null) {
+        const bar = before.tokens.find(
+          (token) => token.range[0] >= arrow.range[1] && token.value === "|",
+        )
+        offsets.add(arrow.range[0])
+        if (bar !== undefined) offsets.add(bar.range[0])
+      }
       if (label?.kind === "string" && link.label?.kind === "text")
         offsets.add(label.range[0])
     }
@@ -509,9 +617,10 @@ function directionsPrintedAsComments(
 /**
  * Compare authored text while allowing treeview's explicitly redrawn outer box
  * structure. Only the `;` of `droppableSemicolonsOf` and the `,` of
- * `droppableEntryCommasOf` and `droppableListCommasOf` may be removed from the
- * input. Ignore common.md's whitespace (including BOM) and frontmatter;
- * describeFrontmatterChange checks its YAML separately.
+ * `droppableMetadataCommasOf`, `droppableEntryCommasOf`, and
+ * `droppableListCommasOf` may be removed from the input. Ignore common.md's
+ * whitespace (including BOM) and frontmatter; describeFrontmatterChange checks
+ * its YAML separately.
  */
 export function writtenTextKeptUpToSeparators(
   before: string,
@@ -519,10 +628,18 @@ export function writtenTextKeptUpToSeparators(
 ): boolean {
   // A diagram whose `"` no layout reads as written is printed as written.
   if (after === before) return true
-  const beforeRoot = parse(before)
-  const afterRoot = parse(after)
+  // The forms of a railroad rule that draw the same are compared in their one
+  // form, which the formatter writes (docs/railroad.md).
+  const [written, printed] = [before, after].map((text) => {
+    const root = parse(text)
+    return root.body.type === "RailroadDiagram"
+      ? (simplifyRailroadRules(createSource(text, root)) ?? text)
+      : text
+  })
+  const beforeRoot = parse(written)
+  const afterRoot = parse(printed)
   const source = createSource(
-    before,
+    written,
     beforeRoot,
     diagramTextRules[beforeRoot.body.type]?.keepsCommentLines,
   )
@@ -530,11 +647,11 @@ export function writtenTextKeptUpToSeparators(
   // of the sets of two layouts does not count as keeping the written text.
   return [source, { ...source, keepsOpenYaml: true }].some(
     (layout) =>
-      matchesRespellings(layout, after, afterRoot) ||
+      matchesRespellings(layout, printed, afterRoot) ||
       (respellingsOf(layout).movesOrRemovesQuotes &&
         matchesRespellings(
           { ...layout, keepsWrittenQuotes: true },
-          after,
+          printed,
           afterRoot,
         )),
   )
@@ -573,6 +690,7 @@ function matchesRespellings(
   )
   const droppable = new Set([
     ...droppableSemicolonsOf(before, beforeRoot),
+    ...droppableMetadataCommasOf(before, beforeRoot),
     ...droppableEntryCommasOf(before, beforeRoot, after),
     ...accessibility.closings,
     ...droppableListCommasOf(before, spellings),
