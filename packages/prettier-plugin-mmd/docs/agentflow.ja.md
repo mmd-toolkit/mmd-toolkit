@@ -1267,13 +1267,17 @@ connector の見出しのときも同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は行末に何も置かないからです。
 後ろに空白 2 つを続けた `flow F%% style:#x ;;` は `flow F%% style:#x ;;`
 と印字し、`connector` と `global` の見出しも同じです。
-`;` が 3 つの行は、この空白とタブも含めて、書かれたまま印字します。
+`flow F%% style:#x ;;;` のように、
+mermaid.js が空の文として読む `;` が見出しの後にある行は、
+この空白とタブも含めて、書かれたまま印字します。
 
 [fixture: names-and-headings/heading-entity-gap-before-kept-semicolons-trailing]
 [fixture: names-and-headings/heading-entity-gap-before-kept-semicolons-tab]
+[test: agentflow: a form feed after the semicolons that end a heading line]
 [fixture: names-and-headings/heading-entity-gap-connector-before-directive-and-kept-semicolons]
 [fixture: names-and-headings/heading-entity-gap-global-before-kept-semicolons-trailing]
 [fixture: names-and-headings/heading-entity-gap-before-directive-and-three-semicolons]
+[fixture: names-and-headings/heading-three-semicolons-two-ignored-trailing]
 
 空白を除いてもエンティティにならない場合は、通常どおり末尾の空白を除きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、

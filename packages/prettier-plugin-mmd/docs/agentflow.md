@@ -1200,17 +1200,20 @@ The spaces, tabs, and form feeds after the last `;` of such a heading line are
 not printed, since [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 prints none at the end of a line: `flow F%% style:#x ;;` with two spaces after
 it is printed `flow F%% style:#x ;;`, and so is a `connector` or a `global`
-heading. With three `;` the line is printed as written, those spaces and tabs
-included.
+heading. Where a `;` that mermaid.js reads as an empty statement follows the
+heading, as in `flow F%% style:#x ;;;`, the line is printed as written, those
+spaces and tabs included.
 
 [fixture: names-and-headings/heading-entity-gap-before-kept-semicolons-trailing]
 [fixture: names-and-headings/heading-entity-gap-before-kept-semicolons-tab]
+[test: agentflow: a form feed after the semicolons that end a heading line]
 [fixture:
 names-and-headings/heading-entity-gap-connector-before-directive-and-kept-semicolons]
 [fixture:
 names-and-headings/heading-entity-gap-global-before-kept-semicolons-trailing]
 [fixture:
 names-and-headings/heading-entity-gap-before-directive-and-three-semicolons]
+[fixture: names-and-headings/heading-three-semicolons-two-ignored-trailing]
 
 Where removing the whitespace forms no entity, the usual trimming still applies.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no whitespace
