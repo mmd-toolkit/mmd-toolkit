@@ -1,9 +1,5 @@
 import type {
   AgentflowName,
-  C4BoundaryStatement,
-  C4ElementStatement,
-  C4RelationshipStatement,
-  C4UpdateStatement,
   ClassDiagram,
   ClassName,
   ClassNamespaceStatement,
@@ -14,6 +10,8 @@ import type {
   KanbanShape,
 } from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
+import { addsC4Comma, findC4Adjacency } from "./c4-commas.ts"
+import type { C4Call } from "./c4-commas.ts"
 import { findNodes } from "./collections.ts"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
 import { c4BoundaryBraces, movesC4BoundaryBrace } from "./c4-layout.ts"
@@ -43,6 +41,8 @@ import {
   lineStartOf,
   findKeptBreaks,
   staysOnOneLine,
+  followsStructureOnItsLine,
+  takesDirectivesOnOwnLine,
 } from "./kept-lines.ts"
 import { shortestNumber } from "./number-form.ts"
 import {
@@ -1766,13 +1766,6 @@ function hasOnePart(node: Node): boolean {
   return (node as AgentflowName).parts.length === 1
 }
 
-/** The statements of a C4 diagram that are calls with arguments. */
-type C4Call =
-  | C4BoundaryStatement
-  | C4ElementStatement
-  | C4RelationshipStatement
-  | C4UpdateStatement
-
 /**
  * What a value of the arguments of a C4 statement is, from its keyword and its
  * place (`c4ArgumentFields`): the field there, `""` after the listed ones,
@@ -1848,12 +1841,22 @@ function c4Text(text: string): string | undefined {
 }
 
 /**
- * Whether a name in quotes of a C4 call is not followed by a `,` right away:
- * a text without quotes would take a space after it into its value, and a
- * string after it into its text, where the string is a unit of its own.
+ * Whether a name in quotes of a C4 call is not followed by a `,` right away,
+ * in the text as written or as the printer adds one (`findC4Adjacency`): a
+ * text without quotes would take a space after it into its value.
  */
-function c4NameIsNotBeforeComma(_before: string, after: string): boolean {
-  return !after.startsWith(",")
+function c4NameIsNotBeforeComma(
+  _before: string,
+  after: string,
+  source: Source,
+  _start: number,
+  stringEnd: number,
+  node: Node,
+): boolean {
+  return (
+    !after.startsWith(",") &&
+    !findC4Adjacency(source, node as C4Call).ends.has(stringEnd)
+  )
 }
 
 /**
@@ -1866,12 +1869,23 @@ function c4NameIsNotBeforeComma(_before: string, after: string): boolean {
  * and none before a `,` that follows a text without quotes, and writes any
  * other gap as it is (docs/c4.md, Argument spacing).
  */
-function c4TextIsNotBetweenCommas(before: string, after: string): boolean {
+function c4TextIsNotBetweenCommas(
+  before: string,
+  after: string,
+  source: Source,
+  start: number,
+  _stringEnd: number,
+  node: Node,
+): boolean {
   let gap = before.length
   while (gap > 0 && isInlineWhitespace(before[gap - 1])) gap--
   const previous = before[gap - 1]
   let next = 0
   while (next < after.length && isInlineWhitespace(after[next])) next++
+  // Where the printer adds the comma before the text, it writes one space
+  // after it, in place of what stands there.
+  if (findC4Adjacency(source, node as C4Call).starts.has(start))
+    return after[next] !== ","
   return (
     after[next] !== "," ||
     previous === undefined ||
@@ -2275,7 +2289,7 @@ function findLineStarts(source: Source): ReadonlySet<number> {
  */
 function findUnkeptPrintedLine(source: Source, offset: number): Range {
   let start = lineStartOf(source, offset)
-  const end = lineEndOf(source, offset)
+  let end = lineEndOf(source, offset)
   const stays = staysOnOneLine(source, start)
   const diagram = source.root.body
   const first = "body" in diagram ? diagram.body[0] : undefined
@@ -2288,6 +2302,8 @@ function findUnkeptPrintedLine(source: Source, offset: number): Range {
     !keptByHiddenForm(source, start)
   )
     start = first.range[0]
+  if (!stays && !keptByHiddenForm(source, lineStartOf(source, offset)))
+    [start, end] = cutAtDirectivesBetween(source, [start, end], offset)
   for (const token of findTokensBetween(source, start, end)) {
     if (!isStructural(source, token)) continue
     const { value, range } = token
@@ -2305,6 +2321,54 @@ function findUnkeptPrintedLine(source: Source, offset: number): Range {
       return [start, findDirectiveRunStart(source, range[0])]
   }
   return [start, end]
+}
+
+/**
+ * The part of the line `[start, end]` that holds `offset`, cut where the
+ * printer puts directives between two statements on a line of their own (see
+ * `takesDirectivesOnOwnLine`).
+ */
+function cutAtDirectivesBetween(
+  source: Source,
+  [start, end]: Range,
+  offset: number,
+): Range {
+  let from = start
+  for (const directive of source.root.directives) {
+    const [directiveStart] = directive.range
+    if (directiveStart <= from || directiveStart >= end) continue
+    const next = findTokensBetween(source, directiveStart, end).find(
+      (token) => token.type !== "Directive",
+    )
+    if (
+      next === undefined ||
+      !findStatementStarts(source).has(next.range[0]) ||
+      !followsStructureOnItsLine(source, directiveStart) ||
+      !takesDirectivesOnOwnLine(source, directiveStart)
+    )
+      continue
+    if (next.range[0] <= offset) from = next.range[0]
+    else if (directiveStart > offset) return [from, directiveStart]
+  }
+  return [from, end]
+}
+
+const statementStartsOfSources = new WeakMap<Source, ReadonlySet<number>>()
+
+/** Where the statements of each body start, found once for a source. */
+function findStatementStarts(source: Source): ReadonlySet<number> {
+  let starts = statementStartsOfSources.get(source)
+  if (starts === undefined) {
+    starts = new Set(
+      findNodes(source.root.body, () => true).flatMap((node) =>
+        "body" in node && Array.isArray(node.body)
+          ? node.body.map((statement: Node) => statement.range[0])
+          : [],
+      ),
+    )
+    statementStartsOfSources.set(source, starts)
+  }
+  return starts
 }
 
 /**
@@ -2788,7 +2852,10 @@ function respell(
   const textEnd = rule.wrapped === undefined ? stringEnd : end
   const lineEnd = lineEndOf(source, textEnd)
   const next = skipBlanksAndRemoved(source, textEnd, lineEnd)
-  const after = next < lineEnd ? source.text[next] : undefined
+  // A comma that is added after a C4 argument is what stands next, in place of
+  // the character written there.
+  const nextCharacter = next < lineEnd ? source.text[next] : undefined
+  const after = addsC4Comma(source, node, stringEnd) ? "," : nextCharacter
   // The brackets of a shape of a board or of a mind map bound its text, so no
   // gap of the line stands at its ends, and the directives stay as written.
   if (

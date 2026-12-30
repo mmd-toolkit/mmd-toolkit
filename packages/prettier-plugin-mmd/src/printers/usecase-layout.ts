@@ -43,6 +43,7 @@ import { layoutDescriptionBlockEndingInSemicolon } from "./common-layout.ts"
 import type { Source } from "./source.ts"
 import {
   findClosedDirectiveRangeEndingAt,
+  findClosedDirectiveRangeStartingAt,
   findDirectiveRangeEndingAt,
   findDirectiveRangeStartingAt,
   findDirectiveEndingAt,
@@ -205,6 +206,7 @@ export function layoutUsecaseStatement(
   const kept: Atom[] = []
   const stereotypes: StereotypeLayout[] = []
   const titlePads: Range[] = []
+  const trailingCommas: TextEdit[] = []
 
   /** Adds one node's structural rules, excluding a boundary's body. */
   function visit(node: Node): void {
@@ -225,6 +227,7 @@ export function layoutUsecaseStatement(
           outdented,
           keptBreaksBefore,
           blankLineLimits,
+          trailingCommas,
         )
         break
       default:
@@ -398,6 +401,7 @@ export function layoutUsecaseStatement(
     statement.type === "UsecaseStyleStatement"
   )
     replaceInAtoms(source, atoms, styleColonEdits(source, statement, end))
+  const omittedRanges = omitTrailingCommas(source, atoms, trailingCommas)
   const semicolonEdits = new Map<number, TextEdit>()
   // A stereotype that no `;` prefix holds is printed as its trimmed text.
   for (const { value, range, semicolonGaps, touchesCloser } of stereotypes) {
@@ -448,6 +452,7 @@ export function layoutUsecaseStatement(
   }
   const layout: AtomLayout = {
     atoms,
+    omittedRanges,
     rules,
     outdented,
     joinedBefore,
@@ -467,6 +472,36 @@ export function layoutUsecaseStatement(
     if (!writtenGapsBefore.has(closer)) edits.push(edit)
   replaceInAtoms(source, atoms, edits)
   return { ...layout, writtenGapsBefore }
+}
+
+/**
+ * Takes each trailing comma that is left out from the atoms, and returns the
+ * ranges to leave out of the gaps, so that the gap from the value to the `}`
+ * is read as if no comma were written. A comma that a `;` prefix holds is
+ * removed inside the prefix.
+ */
+function omitTrailingCommas(
+  source: Source,
+  atoms: Atom[],
+  commas: readonly TextEdit[],
+): Range[] {
+  const omitted: Range[] = []
+  const inPrefixes: TextEdit[] = []
+  for (const comma of commas) {
+    const index = atoms.findIndex(
+      (atom) =>
+        !atom.protectedPrefix &&
+        atom.start === comma.range[0] &&
+        atom.end === comma.range[1],
+    )
+    if (index === -1) inPrefixes.push(comma)
+    else {
+      atoms.splice(index, 1)
+      omitted.push(comma.range)
+    }
+  }
+  replaceInAtoms(source, atoms, inPrefixes)
+  return omitted
 }
 
 /**
@@ -997,6 +1032,56 @@ function trimmingChangesStereotypeQuotes(
   )
 }
 
+/**
+ * Whether an ignored `;`, or a line break that no directive holds, stands
+ * between two offsets.
+ */
+function holdsSemicolonOrLineBreak(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  let position = from
+  while (position < to) {
+    const directive = findDirectiveRangeStartingAt(source, position)
+    if (directive !== undefined) {
+      position = directive[1]
+      continue
+    }
+    const character = source.text[position]
+    if (
+      source.ignoredSemicolons.has(position) ||
+      character === "\n" ||
+      character === "\r" ||
+      isLineSeparator(character)
+    )
+      return true
+    position++
+  }
+  return false
+}
+
+/**
+ * The range of a stereotype text without the closed directives at its ends and
+ * the whitespace beside them that is no line break.
+ */
+function withoutEdgeDirectives(source: Source, [start, end]: Range): Range {
+  let from = start
+  for (;;) {
+    const directive = findClosedDirectiveRangeStartingAt(source, from)
+    if (directive === undefined) break
+    from = skipBlanks(source, directive[1], end, isInlineWhitespace)
+  }
+  let to = end
+  for (;;) {
+    const directive = findClosedDirectiveRangeEndingAt(source, to)
+    if (directive === undefined || directive[0] < from) break
+    to = directive[0]
+    while (to > from && isInlineWhitespace(source.text[to - 1])) to--
+  }
+  return [from, to]
+}
+
 /** ER's compact shapes/suffixes and class's statement-annotation spacing. */
 function addElementRules(
   source: Source,
@@ -1033,22 +1118,32 @@ function addElementRules(
     )
     // One space stands before the `<<` (docs/usecase.md, Stereotypes).
     rules.set(opening.range[0], "space")
-    // A directive at an end of the text is part of the text, and the
-    // whitespace beside it keeps its written side. A comment line follows
-    // the ordinary padding rule (docs/usecase.md, Stereotypes).
-    const edgeDirective = findTriviaBetween(source, ...trimmed).some(
-      (item) =>
-        item.type === "Directive" &&
-        (item.range[0] === trimmed[0] || item.range[1] === trimmed[1]),
+    // A directive at an end of the text is not printed as part of it, so that
+    // the gap rules make it touch both sides (docs/usecase.md, Stereotypes).
+    // In a stereotype that has an ignored `;` or a line break outside its
+    // directives it stays a part of the text, and the whitespace beside it
+    // keeps its written side. A comment line follows the ordinary padding rule.
+    const keepsSides = holdsSemicolonOrLineBreak(
+      source,
+      opening.range[1],
+      closing.range[0],
     )
+    const text = keepsSides ? trimmed : withoutEdgeDirectives(source, trimmed)
+    const edgeDirective =
+      keepsSides &&
+      findTriviaBetween(source, ...trimmed).some(
+        (item) =>
+          item.type === "Directive" &&
+          (item.range[0] === trimmed[0] || item.range[1] === trimmed[1]),
+      )
     const interior: Range = [stereotype.range[0], closing.range[0]]
     if (trimmingChangesStereotypeQuotes(source, interior, trimmed[0]))
-      rules.set(trimmed[0], "space")
-    else if (!edgeDirective) rules.set(trimmed[0], "none")
+      rules.set(text[0], "space")
+    else if (!edgeDirective) rules.set(text[0], "none")
     const semicolonGaps = gapsAfterLeadingSemicolons(
       source,
       stereotype.range[0],
-      trimmed,
+      text,
       rules,
     )
     for (const [, start] of semicolonGaps) joinedBefore.add(start)
@@ -1057,14 +1152,14 @@ function addElementRules(
     // directives and ignored semicolons first (diagrams/usecase.md, Stereotype
     // context). The gap's own layout keeps it, also beside one of those.
     const trimsEnd =
-      !edgeDirective && source.text[previousRead(source, trimmed[1])] !== ">"
+      !edgeDirective && source.text[previousRead(source, text[1])] !== ">"
     if (trimsEnd) rules.set(closing.range[0], "none")
     // Only inline whitespace disappears before a trailing directive
     // (printAbsentItems). Follow directives only if they will touch the text.
     let after = stereotype.range[1]
     if (
       after < closing.range[0] &&
-      skipBlanks(source, trimmed[1], after, isInlineWhitespace) === after
+      skipBlanks(source, text[1], after, isInlineWhitespace) === after
     ) {
       while (
         after < closing.range[0] &&
@@ -1074,7 +1169,7 @@ function addElementRules(
     }
     stereotypes.push({
       value: stereotype,
-      range: trimmed,
+      range: text,
       closer: closing.range[0],
       semicolonGaps,
       // A `;` already outside the value or a gap that the line rule keeps
@@ -1082,9 +1177,9 @@ function addElementRules(
       touchesCloser:
         trimsEnd &&
         after === closing.range[0] &&
-        !isInsideStyleRuleStretch(source, trimmed[1], closing.range[0]),
+        !isInsideStyleRuleStretch(source, text[1], closing.range[0]),
     })
-    joinedBefore.add(trimmed[0])
+    joinedBefore.add(text[0])
     joinedBefore.add(closing.range[0])
   }
   addClassListRules(source, element.classes, element.range[0], rules)
@@ -1164,6 +1259,7 @@ function addMetadataRules(
   outdented: Set<number>,
   keptBreaksBefore: Set<number>,
   blankLineLimits: Map<number, BlankLineLimit>,
+  trailingCommas: TextEdit[],
 ): void {
   rules.set(metadata.range[0], "none")
   const tokens = findTokensBetween(source, ...metadata.range).filter((token) =>
@@ -1196,4 +1292,12 @@ function addMetadataRules(
     })
     if (token.value === ",") rules.set(token.range[0], "none")
   }
+  // Metadata printed on one line ends without a comma, as Prettier prints an
+  // object on one line (docs/usecase.md, Native metadata).
+  const last = tokens.at(-2)
+  if (
+    last?.value === "," &&
+    !source.text.slice(...metadata.range).includes("\n")
+  )
+    trailingCommas.push({ range: last.range, replacement: "" })
 }

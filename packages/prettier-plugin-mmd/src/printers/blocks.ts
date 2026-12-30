@@ -15,6 +15,7 @@ import {
   endsWithSpaceOrTab,
   endsWithTitleWord,
   includesLineSeparator,
+  followsTextOnLine,
   takesSpaceAtLineEnd,
   type LineEndPlace,
   keepsEndWhitespace,
@@ -35,6 +36,7 @@ import {
   keepsTrailingLineSeparators,
   lineEndOf,
   lineStartOf,
+  takesDirectivesOnOwnLine,
   splitsClosing,
   printedIgnoredSemicolonsOf,
   completeKeptLines,
@@ -88,23 +90,6 @@ import { isTextLine } from "./text-runs.ts"
 
 const { indent } = builders
 const { replaceEndOfLine } = utils
-
-/**
- * The diagram types that print a directive between two statements, or between
- * the header and a statement, on a line of its own.
- */
-const directiveOwnLineBodies: ReadonlySet<string> = new Set([
-  "ArchitectureDiagram",
-  "CynefinDiagram",
-  "EventmodelingDiagram",
-  "GitgraphDiagram",
-  "InfoDiagram",
-  "PacketDiagram",
-  "PieDiagram",
-  "RadarDiagram",
-  "RailroadDiagram",
-  "WardleyDiagram",
-])
 
 /**
  * What the printing of a block needs of a statement: where it lies in the
@@ -1248,10 +1233,17 @@ export function printBlock<Statement extends Positioned>(
     run: ItemRun | null,
     statement: Statement,
   ): ItemRun | null {
-    return spaced(run, rules.printedEnd(statement), {
+    return spaced(run, rules.printedEnd(statement), lineEndedAfter(statement))
+  }
+
+  /** The printed line that a directive after `statement` ends. */
+  function lineEndedAfter(statement: Statement): LineEndPlace {
+    const start = printedStartOf(statement)
+    return {
       statement: rules.lineEndStatementOf?.(statement),
       opensBlock: false,
-    })
+      followsStatement: isKept(start) && followsTextOnLine(source, start),
+    }
   }
 
   /**
@@ -1540,20 +1532,27 @@ export function printBlock<Statement extends Positioned>(
   }
 
   /**
-   * Whether the items before a statement are directives that stand between it
-   * and the header or a statement on one line, where they are printed on a line
-   * of their own (docs/printed-form.md, Forms decided under rule 4).
+   * The gap before a statement, with the directives between it and the header
+   * or a statement on one line on a line of their own (docs/compatibility.md,
+   * Directives between two statements).
    */
-  function standsBetweenStatements(gap: Gap): boolean {
-    return (
-      directiveOwnLineBodies.has(source.root.body.type) &&
-      !gap.breaksLine &&
-      gap.leading !== null &&
-      gap.leading.printsOnlyAbsentItems &&
-      !gap.leading.startsWithIgnoredSemicolon &&
-      findClosedDirectiveRangeStartingAt(source, gap.leading.range[0]) !==
-        undefined
+  function withDirectivesBetweenStatementsAsLine(gap: Gap): Gap {
+    const { leading, leadingLine } = gap
+    if (
+      leading === null ||
+      leadingLine === null ||
+      leading.startsWithIgnoredSemicolon ||
+      !takesDirectivesOnOwnLine(source, leading.range[0])
     )
+      return gap
+    return {
+      ...gap,
+      lines: [leadingLine],
+      leading: null,
+      leadingLine: null,
+      leadingDirectivesOnly: false,
+      breaksLine: true,
+    }
   }
 
   /** Whether a comment ends the text of a stretch that ends at `end`. */
@@ -1897,11 +1896,7 @@ export function printBlock<Statement extends Positioned>(
       rest < to ||
       !(besideSemicolon || source.text[rest] === ";") ||
       source.ignoredSemicolons.has(position - 1) ||
-      !takesSpaceAtLineEnd(
-        source,
-        { range: directive },
-        { statement: rules.lineEndStatementOf(last), opensBlock: false },
-      )
+      !takesSpaceAtLineEnd(source, { range: directive }, lineEndedAfter(last))
     )
       return undefined
     return position
@@ -2435,7 +2430,7 @@ export function printBlock<Statement extends Positioned>(
           ? {}
           : { writtenBreakBefore: triviaBreak }
         : { writtenBreakBefore: printKeptGap(offset, keptEnd) }
-    const gap = directivesAsLineAfterRejecting(
+    const readBefore = directivesAsLineAfterRejecting(
       readGap(source, keptEnd === undefined ? offset : start, start, false, {
         indentationAfterTitle,
         keepsInlineDirectivesWithPrevious:
@@ -2446,6 +2441,14 @@ export function printBlock<Statement extends Positioned>(
       }),
       index,
     )
+    // The directives stay with a stretch that keeps its line, but not where the
+    // stretch leaves the line of the header.
+    const leavesHeaderLine =
+      lines.length === 0 && rules.keepsOpeningLine === false
+    const gap =
+      startsStretch && !leavesHeaderLine
+        ? readBefore
+        : withDirectivesBetweenStatementsAsLine(readBefore)
     const atFirstColumn = startsAtFirstColumnRightAfter(
       gap,
       index,
@@ -2457,29 +2460,19 @@ export function printBlock<Statement extends Positioned>(
       const writtenIndentation = atFirstColumn
         ? ""
         : rules.writtenIndentationOf?.(statement)
-      const directiveLine = standsBetweenStatements(gap) ? gap.leading : null
       const blankBefore =
         rules.blankBeforeStatement?.(statement, gap) ??
         (hasBodyLines() && gap.blankAfter)
-      if (directiveLine !== null) {
-        pushLine({
-          doc: beforeLineBreak(directiveLine).doc,
-          ...writtenBreak,
-          blankBefore,
-          endsWithWhitespace: false,
-          ...itemLineFacts(directiveLine, false, true),
-        })
-      }
       pushLine({
         doc: withLeading(
-          directiveLine === null ? gap.leading : null,
+          gap.leading,
           accessibilityLineOf(statement) ?? docs[index],
         ),
-        ...(directiveLine === null ? writtenBreak : {}),
+        ...writtenBreak,
         ...(writtenIndentation === undefined ? {} : { writtenIndentation }),
         statement,
         endsAtTitleWord: endsAtTitleWordAt(end),
-        blankBefore: directiveLine === null && blankBefore,
+        blankBefore,
         endsWithWhitespace:
           rules.endsWithPrintedSpace?.(statement) === true ||
           endsWithSpaceOrTab(source.text.slice(printedStartOf(statement), end)),
@@ -2502,33 +2495,15 @@ export function printBlock<Statement extends Positioned>(
         rules.diagramLineEnd?.(offset) === offset ||
         kept.releases?.(offset) === true) &&
       gap.leading === null
-    // Where the statement leaves the line of the header, the directives between
-    // the two stand on a line of their own, as before a statement of a line
-    // without a `;`.
-    const directiveLine =
-      lines.length === 0 &&
-      rules.keepsOpeningLine === false &&
-      standsBetweenStatements(gap)
-        ? gap.leading
-        : null
-    if (directiveLine !== null)
-      pushLine({
-        doc: beforeLineBreak(directiveLine).doc,
-        ...writtenBreak,
-        blankBefore: false,
-        endsWithWhitespace: false,
-        ...itemLineFacts(directiveLine, false, true),
-      })
     pushLine({
       ...line,
-      ...(directiveLine === null ? writtenBreak : {}),
+      ...writtenBreak,
       statement,
       stopsTitle: startsWithKeptSemicolon(start),
-      doc: withLeading(directiveLine === null ? gap.leading : null, line.doc),
+      doc: withLeading(gap.leading, line.doc),
       blankBefore:
-        directiveLine === null &&
-        (rules.blankBeforeStatement?.(statement, gap) ??
-          (hasBodyLines() && gap.blankAfter)),
+        rules.blankBeforeStatement?.(statement, gap) ??
+        (hasBodyLines() && gap.blankAfter),
       ...(atFirstColumn
         ? { writtenIndentation: "" }
         : keepsIndentation
