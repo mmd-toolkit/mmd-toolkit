@@ -27,7 +27,11 @@ import { findContentStart, holdsVerbatimLine } from "./blocks.ts"
 import { c4StatementLines } from "./c4-kept-lines.ts"
 import { classStatementLines } from "./class-kept-lines.ts"
 import { findMemberBraces, findNamespaceOpening } from "./class-layout.ts"
-import { followingOf, forEachNode } from "./accessibility-form.ts"
+import {
+  followingOf,
+  forEachNode,
+  takesColonForDirective,
+} from "./accessibility-form.ts"
 import { findStatementAfter } from "./accessibility-lines.ts"
 import { appendItems, findNodes, minOf, maxOf } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
@@ -479,8 +483,8 @@ export function splitBreaksOf(
 /**
  * Where the statements of the line that starts at `line` start lines of their
  * own as far as a `;` decides it: as `splitBreaksOf` says, at none of them where
- * a `;` keeps the line together (see `findLinesWithOwnSemicolons`) or the line
- * rule would ignore another `;`, and at each of them otherwise.
+ * a `;` keeps the line together (see `keepsLineTogether`) or the line rule
+ * would ignore another `;`, and at each of them otherwise.
  */
 export function statementBreaksOf(
   source: Source,
@@ -488,7 +492,7 @@ export function statementBreaksOf(
 ): readonly number[] {
   const breaks = splitBreaksOf(source, line)
   if (breaks !== undefined) return breaks
-  if (findLinesWithOwnSemicolons(source).has(line)) return []
+  if (keepsLineTogether(source, line)) return []
   const { starts } = statementsByLineOf(source)
   const found = starts.slice(
     findFirstIndex(starts, (start) => start >= line),
@@ -498,6 +502,17 @@ export function statementBreaksOf(
     0
     ? found
     : []
+}
+
+/**
+ * Whether a `;` keeps the line that starts at `line` together, so that every
+ * `;` on it stays, also one that the line rule ignores at its end.
+ */
+export function keepsLineTogether(source: Source, line: number): boolean {
+  return (
+    findWordSeparatorLines(source).has(line) ||
+    findLinesWithOwnSemicolons(source).has(line)
+  )
 }
 
 /**
@@ -700,6 +715,32 @@ function statementsByLineOf(source: Source): StatementsByLine {
   return found
 }
 
+const wordSeparatorLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The lines of a flowchart or an agentflow diagram that a `;` after a word
+ * that reads the line break keeps together, with every `;` they hold, also one
+ * that the line rule ignores at their end.
+ */
+function findWordSeparatorLines(source: Source): ReadonlySet<number> {
+  let found = wordSeparatorLinesBySource.get(source)
+  if (found !== undefined) return found
+  const { body } = source.root
+  found = new Set(
+    body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram"
+      ? []
+      : findSeparatorsAfterWords(
+          source,
+          body.body,
+          body.type === "FlowchartDiagram"
+            ? flowchartWordsReadWithLineBreaks
+            : agentflowWordsReadWithLineBreaks,
+        ).map(({ range }) => lineStartOf(source, range[0])),
+  )
+  wordSeparatorLinesBySource.set(source, found)
+  return found
+}
+
 /**
  * The fields of the tree whose elements are printed one to a line. The `items`
  * of a node are so only where they are items of a list, as of a cynefin domain.
@@ -859,10 +900,40 @@ function visitOwnSemicolons(
       rules.kind === "required" ||
       !isLast(offset) ||
       (comment !== undefined &&
-        !staysIgnoredAlone(source, offset, comment.range[0]))
+        !staysIgnoredAlone(source, offset, comment.range[0])) ||
+      isReadWhereBlockMoves(source, offset)
     )
       visit(offset)
   }
+}
+
+/**
+ * Whether the `;` at `offset`, which the line rule ignores, stands in a
+ * description block on the line where the block starts and would be read if the
+ * block started a line of its own (docs/compatibility.md, Lines that hold a
+ * `;`). Not where a flowchart or an agentflow diagram closes, on this line, a
+ * block that takes the `:` for a directive: what follows it moves, and the `;`
+ * is left out (see `decideMovedSemicolons` in `accessibility-form.ts`).
+ */
+function isReadWhereBlockMoves(source: Source, offset: number): boolean {
+  const block = nodesAt(source, offset).find(({ type }) =>
+    type.endsWith("AccDescrBlockStatement"),
+  )
+  if (block === undefined) return false
+  const line = lineStartOf(source, offset)
+  if (line !== lineStartOf(source, block.range[0])) return false
+  const { type } = source.root.body
+  if (
+    (type === "FlowchartDiagram" || type === "AgentflowDiagram") &&
+    nodesAt(source, line).some(
+      (node) =>
+        node.type.endsWith("AccDescrBlockStatement") &&
+        node.range[0] < line &&
+        takesColonForDirective(source, node),
+    )
+  )
+    return false
+  return !isIgnoredByLineRule(source, offset, block.range[0])
 }
 
 /**
