@@ -13755,7 +13755,8 @@ with one space after it: `click A call f(  "x" ,y ,   z  )` is printed
 whitespace beside a `,` inside quotes. An empty part has the space after the `,`
 before it like any other part, except at the end of the arguments, where nothing
 stands before the `)`: `f(x,,y)` is printed `f(x, , y)`, `f(,x)` is printed
-`f(, x)`, and `f(x, )` is printed `f(x,)`.
+`f(, x)`, and `f(x, )` is printed `f(x,)`. A part that holds only a `;` that the
+line rule ignores is empty too: `f(style:#x, ; )` is printed `f(style:#x,;)`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this, as
 Prettier prints the array `[x,,y]` of JavaScript as `[x, , y]`. A line break at
 the start or the end of an argument is joined with the spaces and tabs there:
@@ -13771,7 +13772,12 @@ a directive anywhere else stay as written: inside an argument, beside other text
 on its line, or with another whitespace character, such as a U+00A0 that
 mermaid.js trims from an argument, between it and the `,` or the parenthesis.
 
+[fixture: flowchart/whitespace-between-tokens/call-blank-ignored-last-part]
 [fixture:
+flowchart/whitespace-between-tokens/swimlane-call-blank-ignored-last-part]
+[fixture: agentflow/click-statements/call-blank-ignored-last-part] [fixture:
+class/whitespace-between-tokens/call-blank-ignored-last-part] [fixture:
+gantt/click-statements/call-blank-ignored-last-part] [fixture:
 flowchart/whitespace-between-tokens/second-call-arguments-comment-lines]
 [fixture:
 flowchart/whitespace-between-tokens/swimlane-second-call-arguments-comment-lines]

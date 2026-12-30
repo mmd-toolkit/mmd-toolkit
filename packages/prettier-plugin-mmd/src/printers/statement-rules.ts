@@ -2188,8 +2188,7 @@ export function normalizeCallArguments(
     while (to > from && isTrimmedFromArgument(text[to - 1])) to--
     return [from, to]
   })
-  // A single empty part is no list: `f( )` passes a blank argument, and `f()`
-  // the id.
+  // A single empty part is no list: nothing stands between the parentheses.
   if (trimmed.length === 1 && trimmed[0][0] === trimmed[0][1]) return
   const edits: TextEdit[] = []
   const [offset] = range
