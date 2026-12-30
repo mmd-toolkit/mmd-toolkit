@@ -7995,9 +7995,14 @@ Db のテキストの先頭に空白が増えることがあります（`T` が 
 描かれる空白が増えないように、空白 1 つをディレクティブの後ではなく前に置き、
 `title%%{init: {}}%% T` を `title %%{init: {}}%%T` と印字します。
 テキストのない sequence の図の題、
-ディレクティブと空白だけの C4 図の `title` と `accDescription`、
+ディレクティブの後ろに U+2028 か U+2029 が続く sequence の図の題、
+ディレクティブと空白とタブだけの C4 図の `title` と `accDescription`、
 Venn か C4 の図の題でテキストが後の行にあってその改行が残る所では、
 ディレクティブは接したままです。
+C4 図でそのディレクティブのすぐ後ろにあるほかの空白文字は、
+mermaid.js が区切りとして読むので、空白 1 つで印字します。
+`title%%{x}%%` とノーブレークスペース 2 つは、`title %%{x}%%`、空白、
+ノーブレークスペース 1 つになります。
 
 [fixture: gantt/directives/touching-one-side]
 [fixture: journey/titles-and-sections/title-directive-touching-keyword-space-added]
@@ -8021,6 +8026,10 @@ timeline/titles-and-sections/title-white-space-touching-keyword-space-moved]
 [fixture: venn/title/title-directive-touching-keyword-space-added]
 [fixture: c4/title-and-accdescription/keyword-directive-touching-space-added]
 [test: a C4 title keeps a no-break space at the start of the next line]
+[test: a C4 title of a directive and two no-break spaces]
+[test: a C4 accDescription of a directive and two no-break spaces]
+[test: a sequence title with U+2028 after a directive that touches the keyword]
+[test: a sequence title with U+2029 after a directive that touches the keyword]
 
 フロントマターかディレクティブが
 [`white-space`](#同じに描かれるテキスト中の空白の連なり) を宣言する図は、
@@ -19071,8 +19080,14 @@ gitGraph、quadrant chart、railroad、treemap、treeView、use case の図で�
 mermaid.js が同じものを描くためです。
 `title%%{x}%%` は `title %%{x}%%` と印字し、
 `accTitle:%%{x}%%` は `accTitle: %%{x}%%` と印字します。
-`title%%{x}%% %% c` のように同じ行にコメントが続くときは、
-行を書かれたまま残します。
+gitGraph の `title%%{x}%% %% c` のように同じ行にコメントが続くときは、gitGraph、
+railroad、treemap、treeView の図では行を書かれたまま残します。
+quadrant chart と use case の図では、この `%% c` はコメントではなく、
+題やアクセシビリティの行のテキストです。
+キーワードか `:` の後の空白を印字し、
+テキストは最後のディレクティブのすぐ後ろに置きます。
+quadrant chart の `title%%{x}%% %% c` は `title %%{x}%%%% c` に、
+use case の図の `accTitle:%%{x}%% %% c` は `accTitle: %%{x}%%%% c` になります。
 対象の最も古い版が、上にある値のないアクセシビリティの行の値として読む行も、
 書かれたまま残します。
 gitGraph の `accTitle:%%{x}%%` の下の `accDescr:%%{x}%% %%{y}%%`
@@ -19085,6 +19100,8 @@ gitGraph の `accTitle:%%{x}%%` の下の `accDescr:%%{x}%% %%{y}%%`
 [fixture: gitgraph/title-and-common-values/bare-line-read-as-value-separated-directives-kept]
 [fixture: gitgraph/title-and-common-values/bare-title-directive-touching-comment-kept]
 [fixture: gitgraph/title-and-common-values/bare-lines-separated-directives-comment-kept]
+[fixture: quadrant/titles-and-accessibility-statements/title-directive-touching-percent-text]
+[fixture: usecase/direction-and-accessibility/acc-title-directive-touching-percent-text]
 [fixture: quadrant/titles-and-accessibility-statements/bare-title-directive-touching-space-added]
 [fixture: railroad/title/bare-title-directive-touching-space-added]
 [fixture: railroad/accessibility-lines/bare-lines-directive-touching-space-added]

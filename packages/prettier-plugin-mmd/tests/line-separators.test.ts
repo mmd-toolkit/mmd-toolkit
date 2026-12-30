@@ -56903,6 +56903,26 @@ describe("a no-break space beside a line break after a directive", () => {
       'C4Context\n  %%{init: {"themeCSS": "text { white-space: pre }"}}%%\n  title %%{x}%% T\n',
     ],
     [
+      "a C4 title of a directive and two no-break spaces",
+      "C4Context\ntitle%%{x}%%\u00a0\u00a0\n",
+      "C4Context\n  title %%{x}%% \u00a0\n",
+    ],
+    [
+      "a C4 accDescription of a directive and two no-break spaces",
+      "C4Context\naccDescription%%{x}%%\u00a0\u00a0\n",
+      "C4Context\n  accDescription %%{x}%% \u00a0\n",
+    ],
+    [
+      "a sequence title with U+2028 after a directive that touches the keyword",
+      "sequenceDiagram\ntitle%%{x}%%\u2028T\n",
+      "sequenceDiagram\n  title%%{x}%%\u2028T\n",
+    ],
+    [
+      "a sequence title with U+2029 after a directive that touches the keyword",
+      "sequenceDiagram\ntitle%%{x}%%\u2029T\n",
+      "sequenceDiagram\n  title%%{x}%%\u2029T\n",
+    ],
+    [
       "a C4 title keeps a no-break space at the start of the next line",
       "C4Context\ntitle%%{x}%%\n\u00a0hi\n",
       "C4Context\n  title%%{x}%%\n\u00a0hi\n",

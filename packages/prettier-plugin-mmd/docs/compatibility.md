@@ -7869,10 +7869,14 @@ not show where the diagram declares no `white-space`. Where a declared
 `white-space` reaches a title or an axis format, the one space stands before the
 directive instead of after it, so that no blank is added to what is drawn:
 `title%%{init: {}}%% T` is printed `title %%{init: {}}%%T`. The directive stays
-touching in a title of a sequence diagram that holds no text, in a `title` or an
-`accDescription` of a C4 diagram that holds only directives and whitespace, and
-where the text of a title of a Venn or C4 diagram stands on a later line whose
-line break stays.
+touching in a title of a sequence diagram that holds no text or where a U+2028
+or a U+2029 follows the directive, in a `title` or an `accDescription` of a C4
+diagram that holds only directives, spaces, and tabs, and where the text of a
+title of a Venn or C4 diagram stands on a later line whose line break stays.
+Another whitespace character right after such a directive of a C4 diagram is
+what mermaid.js reads as the separator, and is printed as one space:
+`title%%{x}%%` and two no-break spaces is printed `title %%{x}%%`, a space, and
+one no-break space.
 
 [fixture: gantt/directives/touching-one-side] [fixture:
 journey/titles-and-sections/title-directive-touching-keyword-space-added]
@@ -7896,7 +7900,11 @@ sequence/title/title-white-space-directives-touching-keyword-one-space-moved]
 sequence/title/title-white-space-directives-touching-keyword-line-break-one-space-moved]
 [fixture: venn/title/title-directive-touching-keyword-space-added] [fixture:
 c4/title-and-accdescription/keyword-directive-touching-space-added] [test: a C4
-title keeps a no-break space at the start of the next line]
+title keeps a no-break space at the start of the next line] [test: a C4 title of
+a directive and two no-break spaces] [test: a C4 accDescription of a directive
+and two no-break spaces] [test: a sequence title with U+2028 after a directive
+that touches the keyword] [test: a sequence title with U+2029 after a directive
+that touches the keyword]
 
 A diagram whose frontmatter or directives declare
 [`white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same) draws the
@@ -18964,10 +18972,16 @@ the directive that touches the keyword or the `:` of a title or an accessibility
 line with no text takes that space too, since mermaid.js draws the same with it:
 `title%%{x}%%` is printed `title %%{x}%%`, and `accTitle:%%{x}%%` is printed
 `accTitle: %%{x}%%`. Where a comment follows on the line, as in
-`title%%{x}%% %% c`, the line stays as written, and so does the line that the
-oldest version that counts reads as the value of an empty accessibility line
-above it, as the `accDescr:%%{x}%% %%{y}%%` of a gitGraph under
-`accTitle:%%{x}%%` (see
+`title%%{x}%% %% c` of a gitGraph, gitGraph, railroad, treemap, and treeView
+diagrams keep the line as written. In quadrant charts and use case diagrams that
+`%% c` is no comment but the text of the title or of the accessibility line: the
+space after the keyword or the `:` is printed, and the text directly after the
+last directive. `title%%{x}%% %% c` of a quadrant chart is printed
+`title %%{x}%%%% c`, and `accTitle:%%{x}%% %% c` of a use case diagram is
+printed `accTitle: %%{x}%%%% c`. A line that the oldest version that counts
+reads as the value of an empty accessibility line above it, as the
+`accDescr:%%{x}%% %%{y}%%` of a gitGraph under `accTitle:%%{x}%%`, stays as
+written too (see
 [Accessibility lines that the oldest version reads to the end](#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
 
 [fixture:
@@ -18980,6 +18994,10 @@ gitgraph/title-and-common-values/bare-line-read-as-value-separated-directives-ke
 gitgraph/title-and-common-values/bare-title-directive-touching-comment-kept]
 [fixture:
 gitgraph/title-and-common-values/bare-lines-separated-directives-comment-kept]
+[fixture:
+quadrant/titles-and-accessibility-statements/title-directive-touching-percent-text]
+[fixture:
+usecase/direction-and-accessibility/acc-title-directive-touching-percent-text]
 [fixture:
 quadrant/titles-and-accessibility-statements/bare-title-directive-touching-space-added]
 [fixture: railroad/title/bare-title-directive-touching-space-added] [fixture:
