@@ -738,57 +738,72 @@ function gitgraphReference(text: string): string | undefined {
 }
 
 /**
- * The words of a quadrant chart that its lexer reads as a unit of its own at
- * the start of a word, in lower case: a word of a text that is one of the
- * first four, or starts with `quadrant` (the header and `quadrant-1` to
- * `quadrant-4`), would be read as the unit.
- */
-const quadrantReserved: ReadonlySet<string> = new Set([
-  "title",
-  "classdef",
-  "acctitle",
-  "accdescr",
-])
-
-/**
  * A text of a quadrant chart that the lexer reads whole without quotes: words
- * of ASCII letters that end with digits, with one space between them, whose
- * parts may be joined by a single `-` or `_`, none of the parts a word that the
- * lexer reads as a unit of its own (a `-` and a `_` end a word, so a part after
- * one starts a word again), and no `x-axis` or `y-axis`, which the lexer reads
- * across the `-`. A letter after a digit would start a word again, so none
- * follows one.
+ * of ASCII letters, digits, `_`, and `-`, with one space between them, that do
+ * not start with a `-`, and in which no run of letters starts a unit of its own
+ * (docs/compatibility.md, The quotes of a text). The words, digits, and `_`
+ * that the lexer reads one by one are joined into the text again.
  */
 function quadrantLabel(text: string): string | undefined {
+  // Lowercased once, so that the check of every run of letters stays linear.
   const lower = text.toLowerCase()
-  return !lower.includes("x-axis") &&
-    !lower.includes("y-axis") &&
-    text.split(" ").every((word) =>
-      word.split("-").every((dashed) =>
-        dashed.split("_").every((part) => {
-          const letters = [...part].findIndex(
-            (character) => character >= "0" && character <= "9",
-          )
-          const head = letters === -1 ? part : part.slice(0, letters)
-          const tail = letters === -1 ? "" : part.slice(letters)
-          return (
-            head !== "" &&
-            [...head].every(
-              (character) =>
-                (character >= "a" && character <= "z") ||
-                (character >= "A" && character <= "Z"),
-            ) &&
-            [...tail].every(
-              (character) => character >= "0" && character <= "9",
-            ) &&
-            !quadrantReserved.has(part.toLowerCase()) &&
-            !part.toLowerCase().startsWith("quadrant")
-          )
-        }),
-      ),
+  return !text.startsWith("-") &&
+    text
+      .split(" ")
+      .every(
+        (word) =>
+          word !== "" &&
+          [...word].every(
+            (character) => isWordCharacter(character) || character === "-",
+          ),
+      ) &&
+    ![...text].some(
+      (character, index) =>
+        isLetter(character) &&
+        !isLetter(text[index - 1]) &&
+        startsQuadrantUnit(lower, index),
     )
     ? text
     : undefined
+}
+
+/**
+ * Whether the lexer of a quadrant chart reads the start of a run of letters, at
+ * `index` of the lowercased text, as a unit of its own: `title` and `classdef`
+ * where no letter, digit, or `_` follows them, and `quadrantchart`,
+ * `quadrant-1` to `quadrant-4`, `x-axis`, and `y-axis`.
+ */
+function startsQuadrantUnit(lower: string, index: number): boolean {
+  return (
+    ["title", "classdef"].some(
+      (word) =>
+        lower.startsWith(word, index) &&
+        !isWordCharacter(lower[index + word.length]),
+    ) ||
+    [
+      "quadrantchart",
+      "x-axis",
+      "y-axis",
+      "quadrant-1",
+      "quadrant-2",
+      "quadrant-3",
+      "quadrant-4",
+    ].some((word) => lower.startsWith(word, index))
+  )
+}
+
+/**
+ * The name of a point of a quadrant chart: a text that also does not end with
+ * `accTitle` or `accDescr`, which the lexer reads as the keyword with the `:`
+ * of the point.
+ */
+function quadrantName(text: string): string | undefined {
+  const lower = text.toLowerCase()
+  return ["acctitle", "accdescr"].some(
+    (word) => lower.endsWith(word) && !isLetter(lower.at(-word.length - 1)),
+  )
+    ? undefined
+    : quadrantLabel(text)
 }
 
 /**
@@ -1997,7 +2012,7 @@ const quoteRules: Readonly<
     end: bare(quadrantLabel),
     start: bare(quadrantLabel),
   },
-  QuadrantPointStatement: { name: bare(quadrantLabel) },
+  QuadrantPointStatement: { name: bare(quadrantName) },
   QuadrantQuadrantStatement: { text: bare(quadrantLabel) },
   UsecaseActor: {
     label: [

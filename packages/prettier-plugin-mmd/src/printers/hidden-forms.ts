@@ -37,13 +37,10 @@ const { literalline } = builders
 export function findHiddenKeptLines(
   source: Source,
   hidden: readonly Node[],
+  semicolonLines: ReadonlySet<number> = findLinesWithOwnSemicolons(source),
 ): KeptLines {
   return {
-    joined: withHiddenFormLines(
-      source,
-      findLinesWithOwnSemicolons(source),
-      hidden,
-    ),
+    joined: withHiddenFormLines(source, semicolonLines, hidden),
     verbatim: findLinesEndedBySemicolon(source),
     ownIndentation: new Set(),
   }

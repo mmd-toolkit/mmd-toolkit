@@ -376,8 +376,7 @@ block whose `}` stands on such a line and a subgraph whose `end` stands on such
 a line are kept as written.
 
 A line that holds a `;` outside closed directives that stays, and that no other
-rule keeps as written, is formatted, and so is the line of a subgraph header
-that holds an empty description block and the line of an `accTitle` or
+rule keeps as written, is formatted, and so is the line of an `accTitle` or
 `accDescr` whose text goes to the `:` and then holds `direction`, where that
 line or the line of the text holds a `;` or a `%%`; the statements of such a
 line stay together on it, except where it is split at a description block (see
@@ -401,7 +400,8 @@ with the attribute on a line of its own. A U+2028 or a U+2029 that stays before
 `direction`, as in the comment of an attribute or beside a directive, keeps the
 attributes there.
 
-[fixture: statements-one-per-line/semicolon-line-block-kept] [fixture:
+[fixture: subgraphs/header-description-block-on-a-semicolon-line] [fixture:
+statements-one-per-line/semicolon-line-block-kept] [fixture:
 statements-one-per-line/semicolon-after-block-closing-before-a-directive-kept]
 [fixture:
 statements-one-per-line/dropped-style-semicolon-after-a-block-splits-line]
@@ -2264,11 +2264,12 @@ the versions that count draw a different figure (see
 an ER subgraph name and its title]
 
 Empty description blocks that follow the name or the title on the line of the
-header are the first statements of the body, and stay on the line of the header,
-as written.
+header are the first statements of the body, and each stands on a line of its
+own: [rule 4](./printed-form.md#forms-decided-under-rule-4) puts each statement
+on a line of its own.
 
-[fixture: subgraphs/header-description-blocks-kept] [corpus fixture:
-er/gram-subgraph-header-blocks]
+[fixture: subgraphs/header-description-blocks-on-their-own-lines] [corpus
+fixture: er/gram-subgraph-header-blocks]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts comments and
 directives on lines of their own in a subgraph one level deeper than its
@@ -2310,7 +2311,7 @@ erDiagram
 ```
 
 Input
-([subgraphs/header-description-blocks-kept-input.mmd](../tests/fixtures/er/subgraphs/header-description-blocks-kept-input.mmd)):
+([subgraphs/header-description-blocks-on-their-own-lines-input.mmd](../tests/fixtures/er/subgraphs/header-description-blocks-on-their-own-lines-input.mmd)):
 
 ```mmd
 erDiagram
@@ -2327,14 +2328,17 @@ end
 ```
 
 Output
-([subgraphs/header-description-blocks-kept-output.mmd](../tests/fixtures/er/subgraphs/header-description-blocks-kept-output.mmd)):
+([subgraphs/header-description-blocks-on-their-own-lines-output.mmd](../tests/fixtures/er/subgraphs/header-description-blocks-on-their-own-lines-output.mmd)):
 
 ```mmd
 erDiagram
-  subgraph S accDescr {} accDescr {}
+  subgraph S
+    accDescr {}
+    accDescr {}
     A
   end
-  subgraph T[Title] accDescr {}
+  subgraph T[Title]
+    accDescr {}
     B
   end
   subgraph U
@@ -5024,17 +5028,17 @@ key of an attribute, and the rest of the statement on the next line] [test: a
 directive line after a comment line after U+2028 between the name and the key of
 an attribute, and the rest of the statement on the next line]
 
-A `;` on that line stays where it is, whatever it is: the `;` that ends a
-`style` or `classDef` statement (`Bar fill:red;`), the `;` that the line rule
-ignores because the line after the comment line has `style` and `:#`
-(`style fill:#f00;`), and the `;` of a character entity (`Bar fill:#f00;`).
+A `;` on that line stays where it is where it ends a `style` or `classDef`
+statement (`Bar fill:red;`) or a character entity (`Bar fill:#f00;`). One that
+the line rule ignores because the line after the comment line has `style` and
+`:#` (`style fill:#f00;`) is dropped, as at the end of any line.
 
 [test: a character entity at the end of an ER style statement, after a comment
 line after U+2028 inside its name] [test: a semicolon that ends an ER style
 statement, after a comment line after U+2028 inside its name] [test: a semicolon
 that ends an ER class definition, after a comment line after U+2028 inside its
-name] [test: a semicolon that the line rule ignores, after a comment line after
-U+2028 inside the name of an ER style statement] [test: a semicolon that the
+name] [test: no semicolon that the line rule ignores, after a comment line after
+U+2028 inside the name of an ER style statement] [test: no semicolon that the
 line rule ignores, after a comment line after U+2028 inside the name of an ER
 class definition]
 

@@ -2222,7 +2222,11 @@ flow/connector heading, with adjacency, directives, aliases, unknown/prototype
 keys, scalar/array/empty/multiline content. Agentflow's later routing and domain
 aliases do not authorize rewriting or merging the YAML. Content-only rejection
 uses the specified opaque reading; a raw rejection has no Db, and delimiter
-failures remain failures.
+failures remain failures. mermaid.js does not remove a comment line inside a
+block of a diagram of up to 50,000 characters, so the line is a part of the
+block and moves as its other lines do.
+
+[fixture: metadata-blocks/comment-line-moved-with-the-block]
 
 [fixture: metadata-blocks/metadata-adjacent] [fixture:
 metadata-blocks/metadata-alias-rewrite-unsafe] [fixture:

@@ -26,6 +26,7 @@ import {
   findTriviaBetween,
   isSpaceOrTab,
   isWhitespace,
+  textRead,
 } from "./source.ts"
 
 const { conditionalGroup, literalline, literallineWithoutBreakParent } =
@@ -716,6 +717,15 @@ function holdsOnlyDirectives(
   return true
 }
 
+/**
+ * Whether the line, from its margin on, is a comment of mermaid.js: `%%` and
+ * more text, and no directive, which mermaid.js removes first.
+ */
+function isCommentLine(row: string, margin: number): boolean {
+  const text = row.slice(margin)
+  return text.startsWith("%%") && text.length > 2 && !text.includes("%%{")
+}
+
 /** Whether a text starts with a YAML document marker or directive mark. */
 function startsWithYamlMark(text: string): boolean {
   return (
@@ -1212,6 +1222,8 @@ interface DataBlockMove {
   readonly closesAlone: boolean
   /** Whether the `}` follows text as written and goes to a line of its own. */
   readonly leavesRow: boolean
+  /** The comment lines that stand with a line of text. */
+  readonly movedComments: ReadonlySet<number>
 }
 
 /**
@@ -1231,7 +1243,7 @@ interface DataBlockMove {
  *   alone changes the reading of the first;
  * - the whitespace at the start of each line is spaces: YAML rejects a tab
  *   there, and the lines are moved by a count of spaces;
- * - no `%%{` lies in it: a directive in the block is written as it stands;
+ * - no directive over several lines lies in it: it is written as it stands;
  * - when a line that holds text starts at the first column, none starts with
  *   `---`, `...`, or `%`: moved, the line would no longer be a document
  *   marker or a comment;
@@ -1308,7 +1320,15 @@ function planDataBlockMove(
   while (indents(last[closing])) closing++
   const alone = last.slice(closing) === "}"
   const body = rows.slice(1, alone ? -1 : undefined)
-  const scalars = blockScalarIndicators(body)
+  // mermaid.js removes the directives before it reads the block, so an
+  // indicator can follow one.
+  const scalars = blockScalarIndicators(
+    textRead(
+      source,
+      source.text.indexOf("\n", block.range[0]) + 1,
+      block.range[1],
+    ).split("\n"),
+  )
   const closesAlone =
     alone || !scalars.some((indicator) => indicator.includes("+"))
   const leavesRow = !alone && closesAlone
@@ -1330,9 +1350,22 @@ function planDataBlockMove(
     margins.push(margin)
   }
 
-  /** Whether the line holds text and not spaces only. */
+  /**
+   * Whether the line is a comment line that the block printer places. mermaid.js
+   * removes it before it reads the block, in a literal or folded scalar too,
+   * but not in an agentflow diagram of up to 50,000 characters, where the line
+   * is a part of the block (docs/agentflow.md, Metadata blocks).
+   */
+  function isMovedComment(index: number): boolean {
+    return (
+      block.type !== "AgentflowDataBlock" &&
+      isCommentLine(body[index], margins[index])
+    )
+  }
+
+  /** Whether the line holds text and not spaces only, and no such comment. */
   function holdsText(index: number): boolean {
-    return body[index].length > margins[index]
+    return body[index].length > margins[index] && !isMovedComment(index)
   }
 
   const textLines = body.flatMap((_, index) =>
@@ -1367,13 +1400,17 @@ function planDataBlockMove(
     spaced,
     closesAlone,
     leavesRow,
+    movedComments: new Set(
+      body.flatMap((_, index) => (isMovedComment(index) ? [index] : [])),
+    ),
   }
 }
 
 /**
- * The block printed with every line moved by the same number of spaces, so
- * that the shallowest line that holds text stands one level inside the
- * statement, and its closing `}`, where it stands on a line of its own, at
+ * The block printed with every line but the comment lines that stand with a line
+ * of text (see `DataBlockMove.movedComments`) moved by the same number of
+ * spaces, so that the shallowest line that holds text stands one level inside
+ * the statement, and its closing `}`, where it stands on a line of its own, at
  * the column of the statement, in spaces. The lines stay literal lines: a
  * literal block scalar reads their trailing whitespace. `column` is that of the
  * line of the `{`, where the `}` goes; the lines go one level inside it.
@@ -1392,7 +1429,18 @@ function moveDataBlock(
   // indentation of a literal block scalar; one that the shift leaves without
   // width becomes empty, as does an empty line. Where `spaced` holds the lines,
   // there is no such scalar, and a line without text is empty.
+
+  /** The margin of the line of text that a comment line stands with. */
+  function commentMargin(index: number): number {
+    const next = textLines.find((line) => line > index)
+    return margins[next ?? textLines[textLines.length - 1]]
+  }
+
   const moved = body.map((row, index) => {
+    if (plan.movedComments.has(index))
+      return (
+        " ".repeat(commentMargin(index) + shift) + row.slice(margins[index])
+      )
     if (holdsText.has(index))
       return (
         " ".repeat(margins[index] + shift) +
