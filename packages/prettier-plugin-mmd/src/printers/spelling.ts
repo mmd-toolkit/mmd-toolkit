@@ -941,7 +941,9 @@ function findGanttListRespellings(
       if (token.value === ",") commas.push(token.range)
     }
     // A comma separates something where an item follows it and one stands
-    // before it, after the comma that was kept last.
+    // before it, after the comma that was kept last. One right after a directive
+    // that is not closed stays also where it separates nothing: without it the
+    // directive would take the text after it.
     let itemIndex = 0
     let separated = 0
     const kept = commas.filter(([start]) => {
@@ -950,13 +952,14 @@ function findGanttListRespellings(
         itemIndex++
       const separates = itemIndex > separated && itemIndex < items.length
       if (separates) separated = itemIndex
-      return separates
+      return separates || isAfterUnclosedDirective(source, start)
     })
-    if (statement.items.length === 0) appendItems(kept, commas.slice(0, 1))
+    if (statement.items.length === 0 && kept.length === 0)
+      appendItems(kept, commas.slice(0, 1))
     // The items are printed with spaces alone, unless a list has none, it
     // stands on a line that holds a `;` or stays as written (see
     // `findGanttKeptLines`), or a directive that is not closed stands right
-    // before a `,`: without the `,` it would take the item after it.
+    // before a `,`.
     const keepsCommas =
       statement.items.length === 0 ||
       commas.some(([start]) => {

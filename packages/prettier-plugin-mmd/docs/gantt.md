@@ -1187,6 +1187,7 @@ change which `;` it ignores. So `excludes classDef:a,b#t: 2024-01-05, 1d;` is
 printed as it is. A list with a `,` right after a directive that is not closed
 keeps them too, since the directive would take the item after the `,`: in
 `excludes a,b %%{x` and `c,d` on the next line, the directive ends with the `c`.
+That `,` stays also where it separates no two items, as in `excludes %%{x c,b`.
 Where the line is formatted, a `,` that is kept touches the item before it and
 is followed by one space, which
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, as Prettier
@@ -1204,7 +1205,9 @@ lists/mixed-separators-touching-on-a-style-line-kept] [fixture:
 lists/mixed-separators-on-a-line-printed-as-written-kept] [fixture:
 lists/mixed-separators-on-a-line-with-a-semicolon-kept] [fixture:
 lists/mixed-separators-on-a-line-without-a-semicolon] [fixture:
-lists/mixed-separators-after-an-unclosed-directive-kept]
+lists/mixed-separators-after-an-unclosed-directive-kept] [fixture:
+lists/first-separator-after-an-unclosed-directive-kept] [fixture:
+lists/last-separator-after-an-unclosed-directive-kept]
 
 The items `weekends` and the names of the seven days are printed in lower case.
 mermaid.js lowers the list before it reads it, and the examples of its

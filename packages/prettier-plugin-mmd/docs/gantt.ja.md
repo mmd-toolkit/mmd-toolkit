@@ -1233,6 +1233,7 @@ Prettier が `margin: 1px    2px;` を `margin: 1px 2px;` と印字するのと�
 閉じていないディレクティブのすぐ後に `,` がある一覧も、`,` を残します。
 `,` がなければ、ディレクティブが後の項目を取り込むためです。
 `excludes a,b %%{x` と次の行の `c,d` では、ディレクティブは `c` で終わります。
+この `,` は、`excludes %%{x c,b` のように 2 つの項目を区切らない所でも残します。
 行を整形するときは、残した `,` は前の項目に接し、後に空白を 1 つ置きます。
 Prettier が `f(a,b)` を `f(a, b);` と印字するのと同じで、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
@@ -1252,6 +1253,8 @@ lists/mixed-separators-on-a-line-printed-as-written-kept] [fixture:
 lists/mixed-separators-on-a-line-with-a-semicolon-kept] [fixture:
 lists/mixed-separators-on-a-line-without-a-semicolon]
 [fixture: lists/mixed-separators-after-an-unclosed-directive-kept]
+[fixture: lists/first-separator-after-an-unclosed-directive-kept]
+[fixture: lists/last-separator-after-an-unclosed-directive-kept]
 
 項目の `weekends` と 7 つの曜日の名前は小文字で印字します。
 mermaid.js はリストを小文字にしてから読みます。
