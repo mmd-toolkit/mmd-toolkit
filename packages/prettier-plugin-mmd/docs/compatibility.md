@@ -6531,7 +6531,9 @@ formatted, for the `classDef` of a treemap and for the `style` and the
 pair (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 Where a comment or a directive follows the character on the line of the style,
-the formatter keeps the character (see
+the formatter keeps the character, except where it touches both the style of a
+`classDef`, or of a `style` on entities without attributes, and one closed
+directive that ends the line, and no comment follows (see
 [Semicolons at the end of a style statement](./er.md#semicolons-at-the-end-of-a-style-statement)).
 For a `style` on an entity with attributes, the SVG that mermaid.js draws holds
 the character in the style attribute of groups around the entity box where a
@@ -6539,12 +6541,12 @@ comment or a directive follows it, and the SVG of the text without it does not
 (`style A fill:red`, a U+2028, and `%%{x}%%`). For a `style` on an entity
 without attributes, and for a `classDef`, the texts with and without the
 character draw the same SVG where the text ends after the comment or the
-directive, and those of such a `style` also where a directive and a statement
-follow. With a comment and a statement on the next line, mermaid.js removes the
-comment with its line break and reads the statement as part of the style
-(`style A fill:red`, a U+2028, `%% d`, a line break, and `B` draw no entity
-`B`), so the text without the character, with the comment on a line of its own,
-is drawn differently (see
+directive, and also where the character touches both the style and one directive
+that ends the line, and a statement follows with no comment before it. With a
+comment and a statement on the next line, mermaid.js removes the comment with
+its line break and reads the statement as part of the style (`style A fill:red`,
+a U+2028, `%% d`, a line break, and `B` draw no entity `B`), so the text without
+the character, with the comment on a line of its own, is drawn differently (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 ## Styles that are drawn the same
