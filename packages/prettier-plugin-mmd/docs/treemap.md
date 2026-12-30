@@ -1435,19 +1435,19 @@ treemap/title/bare-title-directive-spaces-and-line-separator] [test:
 treemap/title/bare-title-comment-after-line-separator-kept] [test:
 treemap/title/bare-title-comment-after-paragraph-separator-kept]
 
-A U+2028 or U+2029 after the text of a `title` or `accTitle:` line, or after the
-keyword where it has no text, with only whitespace before it, and a directive
-and a comment after it, ends the line for the printer where a row follows the
-comment after an empty line, with a directive line after the empty line or
-without one, or after a bare directive line. A bare directive line holds
-directives that touch each other and nothing else: no whitespace before,
-between, or after them, and no `;`. A directive before the character, or before
-the text of an `accTitle:` line, keeps the line (see below). The directive and
-the comment are then printed on a line of their own with nothing between them,
-as an inline comment is on any line that a row follows (see
-[Comments](#comments)): `title`, a space, the character, a space, `%%{x}%%`, two
-spaces, `%% c`, a blank line, and `"A":1` print `title`, `%%{x}%%%% c`, a blank
-line, and `  "A": 1`, the same the second time.
+A U+2028 or U+2029 after a `title`, an `accTitle:` line, or an `accDescr:` line,
+or after the keyword where the line has no text, with a comment after it, ends
+the line where no line that holds text stands right after the comment lines: the
+directives and the comment are printed on lines of their own, also where a
+directive stands before the character or a `;` on the line, as in
+`title style:#x;` (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+Where a row follows later, the comment stands against a directive before it, as
+an inline comment does on any line that a row follows, and where the text ends
+after it, one space stands before it (see [Comments](#comments)): `title`, a
+space, the character, a space, `%%{x}%%`, two spaces, `%% c`, a blank line, and
+`"A":1` print `title`, `%%{x}%%%% c`, a blank line, and `  "A": 1`, the same the
+second time.
 
 [test: treemap/title/bare-title-line-separator-directive-comment-touch] [test:
 treemap/title/bare-title-paragraph-separator-tabs-directive-comment-touch]
@@ -1473,44 +1473,16 @@ treemap/title/title-text-line-separator-directive-comment-touch-before-empty-lin
 treemap/title/title-text-line-separator-directive-comment-touch-before-empty-line-and-directive-line-with-two-directives]
 [test:
 treemap/title/acctitle-text-paragraph-separator-directive-comment-touch-before-empty-line-and-directive-line-with-trailing-blanks]
-
-The line stays as written where the comment is followed directly by a row, by
-one comment line or more and a row, by an empty line, a comment line, and a row,
-by a line of whitespace only and a row, by a directive line that holds a comment
-and a row, or by a directive line that is not bare and a row: one with
-whitespace before or after a directive, a `;`, or whitespace between two
-directives. A space or a line break in place of the U+2028 or U+2029 before a
-row draws another figure, in the versions that count that accept the text.
-
 [test:
-treemap/title/title-text-line-separator-directive-comment-before-two-comment-lines-kept]
+treemap/title/bare-title-line-separator-directive-comment-before-whitespace-line-moved]
 [test:
-treemap/title/bare-title-line-separator-directive-comment-before-row-kept]
+treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-trailing-blanks-moved]
 [test:
-treemap/title/bare-title-line-separator-directive-comment-before-comment-line-kept]
+treemap/title/title-text-line-separator-directive-comment-before-indented-directive-line-moved]
 [test:
-treemap/title/bare-title-line-separator-directive-comment-before-empty-line-and-comment-line-kept]
+treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-two-directives-moved]
 [test:
-treemap/title/bare-title-line-separator-directive-comment-before-whitespace-line-kept]
-[test:
-treemap/title/bare-title-line-separator-directive-comment-before-directive-comment-line-kept]
-[test:
-treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-trailing-blanks-kept]
-[test:
-treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-semicolon-kept]
-[test:
-treemap/title/title-text-line-separator-directive-comment-before-indented-directive-line-kept]
-[test:
-treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-two-directives-kept]
-[test:
-treemap/title/acctitle-text-paragraph-separator-directive-comment-before-directive-line-with-trailing-blanks-kept]
-
-Where the comment is followed by the end of the text, with or without a line
-feed after it, by a comment line and the end of the text, or by a bare directive
-line and the end of the text, the line breaks at the character, and the
-directive and the comment have one space between them. A directive line that is
-not bare and the end of the text keep the line as written.
-
+treemap/title/acctitle-text-paragraph-separator-directive-comment-before-directive-line-with-trailing-blanks-moved]
 [test:
 treemap/title/title-text-line-separator-directive-comment-at-end-without-line-feed-one-space]
 [test:
@@ -1526,68 +1498,73 @@ treemap/title/acctitle-text-line-separator-directive-comment-before-directive-li
 [test:
 treemap/title/bare-title-paragraph-separator-directive-comment-before-directive-line-at-end-one-space]
 [test:
-treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-trailing-blanks-at-end-kept]
+treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-trailing-blanks-at-end-moved]
 [test:
-treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-semicolon-at-end-kept]
+treemap/title/title-text-line-separator-directive-comment-before-indented-directive-line-at-end-moved]
+[test: treemap/title/bare-title-directive-before-line-separator-comment-moved]
 [test:
-treemap/title/title-text-line-separator-directive-comment-before-indented-directive-line-at-end-kept]
-[test:
-treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-two-directives-at-end-kept]
-[test:
-treemap/title/acctitle-text-paragraph-separator-directive-comment-before-directive-line-with-semicolon-at-end-kept]
-
-A directive before the character, or before the text of an `accTitle:` line,
-does not break the line. Where an empty line and a row follow the comment, the
-whitespace before the comment is printed as one space, as on any line (see
-[Comments](#comments)), and where a row follows it directly the line stays as
-written.
-
-[test: treemap/title/bare-title-directive-before-line-separator-comment-kept]
-[test:
-treemap/title/acctitle-directive-text-line-separator-directive-comment-kept]
+treemap/title/acctitle-directive-text-line-separator-directive-comment-moved]
 [test:
 treemap/title/bare-title-directive-before-line-separator-directive-comment-before-empty-line-one-space]
 [test:
 treemap/title/acctitle-directive-text-line-separator-directive-comment-before-empty-line-one-space]
 [test:
-treemap/title/bare-title-directive-before-line-separator-directive-comment-before-row-kept]
-[test:
-treemap/title/acctitle-directive-text-line-separator-directive-comment-before-row-kept]
-[test:
 treemap/title/title-text-directive-before-line-separator-directive-comment-before-empty-line-one-space]
 [test:
 treemap/title/title-text-directive-before-paragraph-separator-directive-comment-before-empty-line-one-space]
+[test:
+treemap/title/title-text-ignored-semicolon-line-separator-directive-comment-moved]
+[test:
+treemap/title/title-text-two-ignored-semicolons-line-separator-directive-comment-moved]
 
-A line that is a kept line, because a `;` that the line rule ignores comes
-before the character, as in `title style:#x;`, stays as written whatever
-follows: the whitespace after the character and between the directive and the
-comment is kept, and the line is not broken at the character. A directive that
-is not closed after the character takes the rest of the text where the text
-after it does not start with a word character and holds no U+2028 or U+2029, so
-the line is not broken at the character either: `title T`, the character,
-`%%{x`, a blank line, and `"A":1` print `title T %%{x`, a blank line, and
-`"A":1`. Where a word follows, the directive takes that word as its argument and
-the whitespace after it, and where a U+2028 or U+2029 stops the other text, the
-directive takes the character as whitespace; either way the text after it goes
-on the line of the title (see
+The line stays as written where a row follows the comment directly, or after
+comment lines, lines of directives that hold a comment, or lines that hold a
+`;`, and where the text ends with a line that holds two directives with
+whitespace between them. A space or a line break in place of the U+2028 or
+U+2029 before a row draws another figure, in the versions that count that accept
+the text.
+
+[test:
+treemap/title/title-text-line-separator-directive-comment-before-two-comment-lines-kept]
+[test:
+treemap/title/bare-title-line-separator-directive-comment-before-row-kept]
+[test:
+treemap/title/bare-title-line-separator-directive-comment-before-comment-line-kept]
+[test:
+treemap/title/bare-title-line-separator-directive-comment-before-empty-line-and-comment-line-kept]
+[test:
+treemap/title/bare-title-line-separator-directive-comment-before-directive-comment-line-kept]
+[test:
+treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-semicolon-kept]
+[test:
+treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-semicolon-at-end-kept]
+[test:
+treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-two-directives-at-end-kept]
+[test:
+treemap/title/acctitle-text-paragraph-separator-directive-comment-before-directive-line-with-semicolon-at-end-kept]
+[test:
+treemap/title/bare-title-directive-before-line-separator-directive-comment-before-row-kept]
+[test:
+treemap/title/acctitle-directive-text-line-separator-directive-comment-before-row-kept]
+
+A directive that is not closed after the character takes the rest of the text
+where the text after it does not start with a word character and holds no U+2028
+or U+2029, so the line is not broken at the character either: `title T`, the
+character, `%%{x`, a blank line, and `"A":1` print `title T %%{x`, a blank line,
+and `"A":1`. Where a word follows, the directive takes that word as its argument
+and the whitespace after it, and where a U+2028 or U+2029 stops the other text,
+the directive takes the character as whitespace; either way the text after it
+goes on the line of the title (see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)),
 so mermaid.js keeps the whitespace around the character in the title, and the
 line stays as written: with `y` before `"A":1`, the title is `T`, a space, the
 character, a space, and `"A":1`.
 
-[test:
-treemap/title/title-text-ignored-semicolon-line-separator-directive-comment-kept]
-[test:
-treemap/title/title-text-two-ignored-semicolons-line-separator-directive-comment-kept]
 [test: treemap/title/title-text-line-separator-unclosed-directive-joins-rest]
 [test: treemap/title/title-text-line-separator-unclosed-directive-word-kept]
 [test: treemap title: U+2028 after the free-text argument of a directive that is
 not closed, before two lines] [test: treemap title: U+2029 after the free-text
 argument of a directive that is not closed, before two lines]
-
-The other ways in which the comment can be followed, such as an empty line and
-the end of the text, or an empty line and a bare directive line, are not stated
-here.
 
 A comment line after an empty title aligns with the next statement without
 becoming the title's value. The comment follows
