@@ -716,10 +716,13 @@ name, as in the string: `"A%%{init: {}}%%"` is printed `A%%{init: {}}%%`.
 quotes/point-with-a-directive-at-its-end]
 
 Directives that touch one another at an end of such a text of a point, an axis,
-or a quadrant have one space between them where the end has a space beside it,
-and stay touching where it has none, as the formatter prints them without the
-quotes: `x-axis "%%{x}%%%%{y}%%A"` is printed `x-axis %%{x}%% %%{y}%% A`, and
-`x-axis "A%%{x}%%%%{y}%%"` is printed `x-axis A %%{x}%%%%{y}%%`.
+or a quadrant are printed as without the quotes: with one space between them
+where the first of them stands after a space in the output or starts its line
+(see
+[Directives that touch each other](./compatibility.md#directives-that-touch-each-other)).
+`x-axis "%%{x}%%%%{y}%%A"` is printed `x-axis %%{x}%% %%{y}%% A` and
+`x-axis "A%%{x}%%%%{y}%%"` is printed `x-axis A %%{x}%% %%{y}%%`, while the
+point `"D%%{x}%%%%{y}%%": [0.1, 0.2]` is printed `D%%{x}%%%%{y}%%: [0.1, 0.2]`.
 
 [fixture: quotes/points-and-axes-with-touching-directives]
 
