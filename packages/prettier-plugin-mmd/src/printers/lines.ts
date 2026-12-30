@@ -313,6 +313,14 @@ export function withTrailing(doc: Doc, run: ItemRun | null): Doc {
   return [doc, run.spaceBefore ? " " : "", run.doc]
 }
 
+/**
+ * `withLeading` for items that start a printed line: the line start stands
+ * before the run also where nothing does in the source.
+ */
+export function withLineStart(run: ItemRun | null, doc: Doc): Doc {
+  return withLeading(run?.standingApart() ?? null, doc)
+}
+
 /** Prints items that stand before `doc` on its line. */
 export function withLeading(run: ItemRun | null, doc: Doc): Doc {
   if (run === null) return doc
