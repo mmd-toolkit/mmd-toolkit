@@ -18,6 +18,7 @@ import {
 } from "./kept-lines.ts"
 import {
   findDirectionTextLines,
+  findClosingsBeforeDirectionStatements,
   findLinesBeforeDirectionStatement,
   findSeparatorsAfterWords,
   completeGraphKeptLines,
@@ -132,14 +133,17 @@ export function findAgentflowKeptLines(
     ...findLinesAfterEmptyStyle(source, statements),
   ])
     joined.add(line)
+  const closings = findClosingsBeforeDirectionStatements(source, statements)
+  for (const line of closings.writtenLines) directionText.add(line)
   const verbatim = new Set([
     ...directionText,
     ...findStyleLinesWithLineSeparators(source, statements),
     ...findLinesEndedBySemicolon(source),
   ])
+  const { releases } = closings
   const movedRuns = joinBlocksBeforeMemberSemicolons(
     source,
-    { joined, verbatim, ownIndentation: new Set(directionText) },
+    { joined, verbatim, ownIndentation: new Set(directionText), releases },
     joined,
   )
   const beforeDirection = findLinesBeforeDirectionStatement(
@@ -150,6 +154,7 @@ export function findAgentflowKeptLines(
   const kept: KeptLines = {
     joined,
     verbatim,
+    releases,
     ownIndentation: new Set([...directionText, ...beforeDirection]),
   }
   // Cached before the member effects are counted, since that asks for it: where

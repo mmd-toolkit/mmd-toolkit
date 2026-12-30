@@ -75,6 +75,7 @@ describe("formatting fixtures", () => {
               writtenBefore,
               writtenAfter,
               fixture.id.startsWith("sequence/"),
+              fixture.id.startsWith("agentflow/"),
             ),
       ).toEqual(writtenBefore)
       expect(

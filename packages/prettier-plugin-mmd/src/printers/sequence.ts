@@ -298,6 +298,10 @@ function sequenceBlockRules(
     lineEndStatementOf: (statement) => statement,
     kept: findSequenceKeptLines(source),
     printedEnd: (statement) => findSequencePrintedEnd(source, statement),
+    // The whitespace character that stays after a `:` with no text is printed
+    // as a space, also where another character is written.
+    endsWithPrintedSpace: (statement) =>
+      findColonWhitespaceEnd(source, statement) !== null,
     holdsStatements,
     writtenIndentationOf: writtenIndentationRule(
       source,

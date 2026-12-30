@@ -29,10 +29,10 @@ const extendedEndsBySource = new WeakMap<Source, ReadonlyMap<number, number>>()
  * `findStatementsThatEndWithUnitsThatReadNoWhitespace`). Their statements are
  * formatted and stay together, over the `;` that follow on the lines after
  * them (see `printedEndAfterSemicolons`). Printed as written are the lines of
- * a statement with an empty text whose `:` is followed by whitespace that is
- * more than a run of spaces and tabs (see `readsItsColonWhitespace`), and,
- * where they hold a U+2028 or U+2029, the lines of a statement that ends with
- * a unit that reads no whitespace.
+ * a statement with an empty text whose `:` is followed by whitespace in one of
+ * the cases that keep it (see `readsItsColonWhitespace`), and, where they hold
+ * a U+2028 or U+2029, the lines of a statement that ends with a unit that reads
+ * no whitespace.
  */
 export function findSequenceKeptLines(source: Source): KeptLines {
   const cached = keptLinesBySource.get(source)
