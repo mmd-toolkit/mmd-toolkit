@@ -585,15 +585,15 @@ reads it
 ([section 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form)). Keep
 tabs as tab stops in the alignment padding, since where a tab reaches depends on
 the tab width of the editor, and use Prettier's display width for the remaining
-text, including wide characters. Count the period's written text, including a
-directive inside it, since that is what the printer displays. A `;` before the
-first colon that the line rule does not ignore is a character of the period and
-counts in its width: in `2020 ; : a style:#y;`, where the rule ignores the last
-`;`, the period is `2020 ;`. A `;` that the rule ignores there follows a
-description block on its line, which goes to a line of its own with the `;` left
-out, so it takes no width. Where such a line stays whole, the colons of the
-later lines stand at the column that the first colon would have if the period
-began the line, with the indentation of the statement before it (see
+text, including wide characters. Count the period as it is printed, a directive
+inside it included. A `;` before the first colon that the line rule does not
+ignore is a character of the period and counts in its width: in
+`2020 ; : a style:#y;`, where the rule ignores the last `;`, the period is
+`2020 ;`. A `;` that the rule ignores there follows a description block on its
+line, which goes to a line of its own with the `;` left out, so it takes no
+width. Where such a line stays whole, the colons of the later lines stand at the
+column that the first colon would have if the period began the line, with the
+indentation of the statement before it (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). The configured
 indentation still applies at `tabWidth: 0`.
 
