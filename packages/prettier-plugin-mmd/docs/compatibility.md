@@ -10287,36 +10287,37 @@ These stay as written:
   `a   b <a href='/c   d'>long   text</a>` is printed
   `a b <a href='/c   d'>long text</a>`.
 
-[fixture: block/shapes/tag-attribute-runs] [fixture:
-architecture/label-content/tag-attribute-runs] [fixture:
-sequence/whitespace-between-tokens/tag-attribute-runs] [fixture:
-block/shapes/tag-attribute-runs-after-value] [fixture:
-block/shapes/tag-attribute-runs-unclosed] [fixture:
-block/shapes/tag-attribute-runs-no-tag] [fixture:
-block/shapes/tag-attribute-runs-ignored-semicolon]
+  [fixture: block/shapes/tag-attribute-runs] [fixture:
+  architecture/label-content/tag-attribute-runs] [fixture:
+  sequence/whitespace-between-tokens/tag-attribute-runs] [fixture:
+  block/shapes/tag-attribute-runs-after-value] [fixture:
+  block/shapes/tag-attribute-runs-unclosed] [fixture:
+  block/shapes/tag-attribute-runs-no-tag] [fixture:
+  block/shapes/tag-attribute-runs-ignored-semicolon]
 
-The formatter does not tell the values apart: mermaid.js rewrites `="…"` in a
-tag to `='…'` before HTML reads the text
-([`cleanupText()`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/preprocess.ts#L6-L17)),
-so which quote closes a value is decided after that rewrite, and in
-`<a href= "p="q"   z">t</a>` the link goes to `p='q'   z`. So the runs between
-two values stay too, which changes nothing of the figure:
-`<a href='/a   b'   title='c   d'>e   f</a>   g` is printed
-`<a href='/a   b'   title='c   d'>e f</a> g`. The text is read without its
-directives, which mermaid.js removes first, and in that stretch a run before a
-directive that a U+2028 or a U+2029 cuts stays too.
+  The formatter does not tell the values apart: mermaid.js rewrites `="…"` in a
+  tag to `='…'` before HTML reads the text
+  ([`cleanupText()`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/preprocess.ts#L6-L17)),
+  so which quote closes a value is decided after that rewrite, and in
+  `<a href= "p="q"   z">t</a>` the link goes to `p='q'   z`. So the runs between
+  two values stay too, which changes nothing of the figure:
+  `<a href='/a   b'   title='c   d'>e   f</a>   g` is printed
+  `<a href='/a   b'   title='c   d'>e f</a> g`. The text is read without its
+  directives, which mermaid.js removes first, and in that stretch a run before a
+  directive that a U+2028 or a U+2029 cuts stays too.
 
-[fixture: sequence/whitespace-between-tokens/tag-attribute-runs-nested-quotes]
-[fixture:
-sequence/whitespace-between-tokens/tag-attribute-runs-straddling-quotes]
-[fixture: sequence/whitespace-between-tokens/tag-attribute-runs-directive]
-[test: U+2028 and U+2029 keeps the run before a directive that they cut in an
-attribute value]
+  [fixture: sequence/whitespace-between-tokens/tag-attribute-runs-nested-quotes]
+  [fixture:
+  sequence/whitespace-between-tokens/tag-attribute-runs-straddling-quotes]
+  [fixture: sequence/whitespace-between-tokens/tag-attribute-runs-directive]
+  [test: U+2028 and U+2029 keeps the run before a directive that they cut in an
+  attribute value]
 
-In the other texts whose runs are printed as above, mermaid.js draws a tag as
-its characters, and the runs in its values are printed as one space too.
+  In the other texts whose runs are printed as above, mermaid.js draws a tag as
+  its characters, and the runs in its values are printed as one space too.
 
-[fixture: sequence/whitespace-between-tokens/tag-attribute-runs-without-formula]
+  [fixture:
+  sequence/whitespace-between-tokens/tag-attribute-runs-without-formula]
 
 - The labels of the arrows of an architecture diagram, the ids in quotes of the
   `text` statements of a Venn diagram, and the annotation lines after the `:` of
@@ -23912,9 +23913,9 @@ the start of an event gets after it. See
   a `;` keeps its statements together, except where it is split at a description
   block (see [Lines that hold a `;`](#lines-that-hold-a-)).
 
-[fixture: timeline/multi-line-statements/comment-line-inside-indented] [fixture:
-timeline/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
-timeline/titles-and-sections/directive-between-keyword-and-value]
+  [fixture: timeline/multi-line-statements/comment-line-inside-indented]
+  [fixture: timeline/statements-one-per-line/ignored-semicolon-line-kept]
+  [fixture: timeline/titles-and-sections/directive-between-keyword-and-value]
 
 An `accDescr` block indents later text lines by replacing only spaces and tabs
 immediately after LF. Its text and directive contents remain as written; its
