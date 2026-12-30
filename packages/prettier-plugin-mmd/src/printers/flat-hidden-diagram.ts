@@ -33,6 +33,7 @@ import { findOpenString, indentationOf, printAsWritten } from "./lines.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
+  findDirectiveRangesBetween,
   findFirstIndex,
   findTriviaAt,
   findTokensBetween,
@@ -1003,12 +1004,22 @@ function staysOverLines(
   range: Range,
   layout: AtomLayout,
 ): boolean {
-  return (
-    spansLines(source, ...range) &&
-    textBesideDirectives(
-      printAtoms(source, layout, { statement: "", continuation: "" }).doc,
-    ).includes("\n")
-  )
+  if (!spansLines(source, ...range)) return false
+  const printed = printAtoms(source, layout, {
+    statement: "",
+    continuation: "",
+  }).doc
+  let inDirectives = 0
+  for (const [start, end] of findDirectiveRangesBetween(source, ...range))
+    inDirectives += countLineFeeds(
+      source.text.slice(start, Math.min(end, range[1])),
+    )
+  return countLineFeeds(printDoc(printed)) > inDirectives
+}
+
+/** How many line feeds a text holds. */
+function countLineFeeds(text: string): number {
+  return text.split("\n").length - 1
 }
 
 /** Whether a token or a comment of the statement at `range` holds lines. */

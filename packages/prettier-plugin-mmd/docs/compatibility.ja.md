@@ -19765,7 +19765,12 @@ railroad、Wardley の図では、そうした行も、
 - コメントの中に `;` がある行と、コメントの後に `;` がある行。
   規則はその `;` を、コメントがある行で読むからです。
 - 隠れた形がある行と、下で述べるように `;` が行の終わりを決める行。
+  eventmodeling の `gwt` の行の終わりにある隠れた形は除きます。
+  そこでは、
+  節と項目を行に分けます（[Hidden forms](./eventmodeling.ja.md#hidden-forms)）。
 
+[fixture: eventmodeling/semicolons/native-gwt-value]
+[fixture: radar/statements-one-per-line/semicolon-line-hidden-opening-in-a-text-over-lines-kept]
 [fixture: cynefin/semicolons/review-semicolon-following-pair]
 [fixture: railroad/statements-one-per-line/semicolon-line-ebnf-rule-over-lines-split]
 [fixture: railroad/statements-one-per-line/semicolon-line-call-split]

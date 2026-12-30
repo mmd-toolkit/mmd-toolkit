@@ -19649,9 +19649,13 @@ Such a line keeps its statements together
   [Common boundaries](./eventmodeling.md#common-boundaries));
 - where a comment on it holds a `;`, or a `;` follows a comment on it, since the
   rule reads those `;` with the line that the comment stands on;
-- where it holds a hidden form, or where a `;` decides where it ends, as said
-  below.
+- where it holds a hidden form, except one at the end of a line of an
+  eventmodeling `gwt`, whose sections and items are split all the same (see
+  [Hidden forms](./eventmodeling.md#hidden-forms)), or where a `;` decides where
+  it ends, as said below.
 
+[fixture: eventmodeling/semicolons/native-gwt-value] [fixture:
+radar/statements-one-per-line/semicolon-line-hidden-opening-in-a-text-over-lines-kept]
 [fixture:
 railroad/statements-one-per-line/semicolon-line-ebnf-rule-over-lines-split]
 [fixture: railroad/statements-one-per-line/semicolon-line-call-split] [fixture:

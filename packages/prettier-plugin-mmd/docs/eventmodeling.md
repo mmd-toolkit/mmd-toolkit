@@ -2091,9 +2091,9 @@ A line that holds a `;` outside closed directives that stays is broken between
 its statements, except where
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) keeps them
 together: `tf 01 evt Alpha "style:#x" ;rf 02 cmd Beta` is printed on two lines,
-with the `;` at the end of the first. A statement over several lines is such an
-exception: `accDescr {x`, a line break, and `y;}` stay with `tf 17 evt End` on
-one line. For a `;` inside a closed directive, see
+with the `;` at the end of the first. A statement that is printed over several
+lines is such an exception: `accDescr {x`, a line break, and `y;}` stay with
+`tf 17 evt End` on one line. For a `;` inside a closed directive, see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture:
