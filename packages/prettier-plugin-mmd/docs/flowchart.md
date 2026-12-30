@@ -6831,17 +6831,19 @@ depth, a member with its own id which no earlier subgraph has (a nested
 subgraph, a vertex, or another member that the specification counts, such as the
 value of an `accTitle`), as `subgraph I` does with `A --> I` inside it, whatever
 the other subgraphs of the flowchart are: every version that counts rejects such
-a figure, or draws it the same with `TB` and with `TD`. The members of a
-subgraph are those that the specification defines (a vertex that an earlier
-subgraph has belongs to that one; a nested subgraph is a member of the one
-around it, so its vertices are inside both), except that the value of an
-`accTitle` or `accDescr` statement and a `;`, which the list of the
-specification holds too, are no node of the figure: a subgraph that holds only
-them is empty, also where a `click` names the same id as such a value. A link to
-the id of the subgraph itself, or from it, does not join it to the outside, and
-a `subgraph` in a label, an id, or a comment is no subgraph. A subgraph name of
-one word, without a title or quotes, after more than one whitespace character
-(see [Subgraph header](#subgraph-header)) is a generated id in this rule, as the
+a figure, or draws it the same with `TB` and with `TD`. A name or a value that
+writes an entity (`#amp;`) and one that writes the characters that mermaid.js
+puts in its place (`ﬂ°amp¶ß`) are the same id here. The members of a subgraph
+are those that the specification defines (a vertex that an earlier subgraph has
+belongs to that one; a nested subgraph is a member of the one around it, so its
+vertices are inside both), except that the value of an `accTitle` or `accDescr`
+statement and a `;`, which the list of the specification holds too, are no node
+of the figure: a subgraph that holds only them is empty, also where a `click`
+names the same id as such a value. A link to the id of the subgraph itself, or
+from it, does not join it to the outside, and a `subgraph` in a label, an id, or
+a comment is no subgraph. A subgraph name of one word, without a title or
+quotes, after more than one whitespace character (see
+[Subgraph header](#subgraph-header)) is a generated id in this rule, as the
 versions that draw the two headers differently read it. Every other version that
 counts draws the figure the same with the two, with the layout that each version
 uses by default and with the other one where it has two (see
@@ -6885,6 +6887,8 @@ direction/header-tb-subgraph-holding-an-acctitle-of-its-id-with-direction]
 [fixture: direction/header-tb-subgraph-linked-from-inside-to-its-id] [fixture:
 direction/header-tb-subgraph-holding-its-id-beside-an-unlinked-one] [fixture:
 direction/header-tb-subgraph-holding-its-generated-id] [fixture:
+direction/header-tb-subgraph-holding-its-id-as-an-entity] [fixture:
+direction/header-tb-entity-value-in-two-spellings-kept] [fixture:
 direction/header-elk-tb-subgraph-holding-its-id] [fixture:
 direction/header-tb-subgraph-whose-id-an-earlier-one-holds-kept] [fixture:
 direction/header-tb-later-subgraph-with-a-direction-kept] [fixture:

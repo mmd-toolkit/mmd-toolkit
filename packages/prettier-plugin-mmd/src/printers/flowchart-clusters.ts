@@ -14,6 +14,7 @@ import type {
 import { appendItems, findNodes } from "./collections.ts"
 import { hasSpaceAroundBlocks } from "./flowchart-kept-lines.ts"
 import { startsWithPercents } from "./kept-lines.ts"
+import { asPlaceholders } from "./member-descriptions.ts"
 import type { Source } from "./source.ts"
 import { findStructuralToken, isWhitespace, textRead } from "./source.ts"
 
@@ -199,7 +200,13 @@ function idsWithoutDirection(
 function idsHoldingThemselves(
   clusters: readonly Cluster[],
 ): ReadonlySet<string> {
-  const merged = withMembersLeftOut(clusters, true)
+  // mermaid.js compares the names and the values with their entities replaced.
+  const read = clusters.map((item) => ({
+    ...item,
+    id: asPlaceholders(item.id),
+    members: item.members.map(asPlaceholders),
+  }))
+  const merged = withMembersLeftOut(read, true)
   const children = new Map(merged.map((item) => [item.id, item.members]))
   return new Set(
     merged

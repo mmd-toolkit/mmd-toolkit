@@ -7058,6 +7058,9 @@ subgraph がない場合、外と接続でつながる subgraph だけの場合�
 ほかの subgraph がどうであっても同じです。
 対象にする版はすべて、そのような図を受け付けないか、
 `TB` と `TD` で同じに描くからです。
+文字実体（`#amp;`）を書いた名前や値と、
+mermaid.js がその代わりに置く文字（`ﬂ°amp¶ß`）を書いた名前や値は、
+ここでは同じ id です。
 subgraph のメンバーは仕様が定めるものです（前の subgraph が持つ頂点はその
 subgraph のものです。入れ子の subgraph は外側の subgraph のメンバーなので、
 その中の頂点は両方の中にあります）。
@@ -7116,6 +7119,8 @@ direction/header-tb-subgraph-holding-an-acctitle-of-its-id-with-direction]
 [fixture: direction/header-tb-subgraph-linked-from-inside-to-its-id]
 [fixture: direction/header-tb-subgraph-holding-its-id-beside-an-unlinked-one]
 [fixture: direction/header-tb-subgraph-holding-its-generated-id]
+[fixture: direction/header-tb-subgraph-holding-its-id-as-an-entity]
+[fixture: direction/header-tb-entity-value-in-two-spellings-kept]
 [fixture: direction/header-elk-tb-subgraph-holding-its-id]
 [fixture: direction/header-tb-subgraph-whose-id-an-earlier-one-holds-kept]
 [fixture: direction/header-tb-later-subgraph-with-a-direction-kept]
