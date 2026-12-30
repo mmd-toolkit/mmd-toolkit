@@ -715,14 +715,30 @@ the name is part of it and no comment, so the `@{` touches that name as well:
 names-and-headings/heading-percent-text-trailing-dropped] [test: agentflow:
 U+2029 between a connector name and its data block]
 
-Whitespace before the title is trimmed through a `;` that the line rule ignores:
-`connector style:#x ; [T]` is printed `connector style:#x;[T]`. Prettier prints
-no whitespace before the `[` of an index (`x [ 0 ];` is printed `x[0];`), so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the `[` of a
-title no space before it for spaces and tabs. The semicolon keeps its written
-place against the name.
+A `;` that the line rule ignores right before the title or the data block of a
+heading is dropped where it is the only `;` of its line, as one that ends a
+heading without them is: mermaid.js removes it before it reads the line, so
+`connector style:#x ; [T]` is printed `connector style:#x["T"]`. The space and
+`;` before `[T]` suggest a break between the name and its title, although the
+title belongs to that name, as in a [mindmap](./mindmap.md#node-text)
+([rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)).
 
-[fixture: names-and-headings/title-after-ignored-semicolon]
+[fixture: names-and-headings/title-after-ignored-semicolon] [fixture:
+names-and-headings/flow-title-after-ignored-semicolon] [fixture:
+names-and-headings/data-block-after-ignored-semicolon] [fixture:
+names-and-headings/title-after-ignored-semicolon-before-comment]
+
+With another `;` on the line, it stays against the name, since removing a `;`
+can change which one the line rule ignores (see [Kept lines](#kept-lines)), and
+the whitespace before the title is trimmed through it:
+`A-->B;connector style:#x ; [T]` is printed `A --> B;connector style:#x;[T]`. It
+also stays where a directive stands before it on its line or between it and the
+title.
+
+[fixture: names-and-headings/title-after-ignored-semicolon-after-separator-kept]
+[fixture:
+names-and-headings/title-after-ignored-semicolon-before-directive-kept]
+[fixture: names-and-headings/title-after-ignored-semicolon-after-directive-kept]
 
 The whitespace at the end of an ordinary single-part name that has neither a
 title nor a data block is dropped in the same way: `flow F` followed by two

@@ -2104,7 +2104,9 @@ export function isDroppedSemicolon(
     !(
       isLastOnItsLine(source, offset, reading.endOf(offset)) ||
       isDroppedBeforeSeparator(source, offset) ||
-      (ignored.has(offset) && precedesOnlyHiddenText(source, offset))
+      (ignored.has(offset) &&
+        (precedesOnlyHiddenText(source, offset) ||
+          isBeforeHeadingSuffix(source, offset)))
     ) ||
     followsComment(source, offset) ||
     followsLineSeparator(source, offset) ||
@@ -2124,6 +2126,35 @@ export function isDroppedSemicolon(
     )
   }
   return kind === "text" && styleSemicolonsOf(source).terminators.has(offset)
+}
+
+/**
+ * Whether the `;` at `offset` stands before the title or the data block of the
+ * heading of a flow, a connector, or a subgraph, is the only `;` of its line,
+ * and has no directive or comment before it there: mermaid.js reads the heading
+ * without one that the line rule ignores, and no other `;` can take its place
+ * (docs/agentflow.md, Names and headings).
+ */
+export function isBeforeHeadingSuffix(source: Source, offset: number): boolean {
+  let next = offset + 1
+  while (isSpaceOrTab(source.text[next])) next++
+  if (source.text[next] !== "[" && !source.text.startsWith("@{", next))
+    return false
+  // The searches stop at the neighbouring `;`, so that a long line with many
+  // of them is read once.
+  const start = lineStartOf(source, offset)
+  const following = source.text.indexOf(";", offset + 1)
+  return (
+    source.text.lastIndexOf(";", offset - 1) < start &&
+    (following === -1 || following >= lineEndOf(source, offset)) &&
+    findTriviaBetween(source, start, offset).length === 0 &&
+    nodesAt(source, offset).some(
+      ({ type }) =>
+        type === "AgentflowFlowStatement" ||
+        type === "AgentflowConnectorStatement" ||
+        type === "FlowchartSubgraphStatement",
+    )
+  )
 }
 
 /** Whether a comment ends at `offset`. */
