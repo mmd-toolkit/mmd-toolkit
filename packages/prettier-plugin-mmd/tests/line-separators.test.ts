@@ -7177,6 +7177,46 @@ const ganttLineSeparatorExamples: readonly (readonly [
     "gantt\n  dateFormat X %%{init: {}}%%\n",
   ],
   [
+    "Gantt: U+2028 before a task at a hash after the date format",
+    "gantt\ndateFormat X\u2028#a : 2024-01-01, 1d\n",
+    "gantt\n  dateFormat X\n  #a : 2024-01-01, 1d\n",
+  ],
+  [
+    "Gantt: U+2029 before a task at a hash after the date format",
+    "gantt\ndateFormat X\u2029#a : 2024-01-01, 1d\n",
+    "gantt\n  dateFormat X\n  #a : 2024-01-01, 1d\n",
+  ],
+  [
+    "Gantt: U+2028, a directive, and a task at a hash after the date format",
+    "gantt\ndateFormat X\u2028%%{init: {}}%% #a : 2024-01-01, 1d\n",
+    "gantt\n  dateFormat X %%{init: {}}%%\n  #a : 2024-01-01, 1d\n",
+  ],
+  [
+    "Gantt: U+2028 before a task at a hash on a line that keeps its semicolon",
+    "gantt\ndateFormat X\u2028#a : 2024-01-01, 1d; b : 1d\n",
+    "gantt\n  dateFormat X\u2028#a : 2024-01-01, 1d; b : 1d\n",
+  ],
+  [
+    "Gantt: U+2028 before a task at a hash whose data is whitespace only",
+    "gantt\ndateFormat X\u2028#a :\u00a0\n",
+    "gantt\n  dateFormat X\u2028#a :\u00a0\n",
+  ],
+  [
+    "Gantt: U+2028 before a task at a hash on a line that a comment joins",
+    "gantt\ndateFormat X\u2028#a : 1d\u2028%% c\nb : 1d\n",
+    "gantt\n  dateFormat X\u2028#a : 1d\u2028%% c\nb : 1d\n",
+  ],
+  [
+    "Gantt: U+2028, a directive over two lines, and a task at a hash",
+    "gantt\ndateFormat X\u2028%%{init:\n{}}%% #a : 2024-01-01, 1d\n",
+    "gantt\n  dateFormat X %%{init:\n{}}%%\n  #a : 2024-01-01, 1d\n",
+  ],
+  [
+    "Gantt: U+2028, an unclosed directive, and a task at a hash",
+    "gantt\ndateFormat X\u2028%%{x y #a : 2024-01-01, 1d\n",
+    "gantt\n  dateFormat X\n  %%{x y #a : 2024-01-01, 1d\n",
+  ],
+  [
     "Gantt: a U+2028 at the end of the date format D",
     "gantt\ndateFormat D\u2028\n",
     "gantt\n  dateFormat D\u2028\n",
