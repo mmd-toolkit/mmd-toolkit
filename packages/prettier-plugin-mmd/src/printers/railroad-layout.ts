@@ -6,10 +6,7 @@ import type {
   RailroadExpressionMember,
   RailroadIgnoredText,
   RailroadRule,
-  Range,
-  Root,
 } from "@mmd-toolkit/ast"
-import { parse } from "@mmd-toolkit/parser"
 import type { Doc, ParserOptions } from "prettier"
 import { builders, printer } from "prettier/doc"
 import type { MermaidAst } from "../parser.ts"
@@ -26,6 +23,7 @@ import {
   type RailroadEdit,
 } from "./railroad-form.ts"
 import {
+  canIgnoreSemicolon,
   findPrintedLineCuts,
   findSemicolonLines,
   grammaticalSemicolonsOf,
@@ -34,7 +32,6 @@ import {
   joiningChangesIgnoredSemicolon,
   lineEndOf,
   neededKeeps,
-  readsAsWritten,
   printedBodyReadsAsWritten,
   touchesStyleRuleStretch,
 } from "./kept-lines.ts"
@@ -48,13 +45,9 @@ import {
   protectSemicolonPrefixes,
   walk,
 } from "./layout.ts"
-import { createSource, type Source } from "./source.ts"
+import type { Source } from "./source.ts"
 import { indentationOf, printAsWritten, withLeading } from "./lines.ts"
-import {
-  findTags,
-  gapAfterMark,
-  readAttributeQuotes,
-} from "./tag-attributes.ts"
+import { findTags, gapAfterMark } from "./tag-attributes.ts"
 import { collapsedRunsAtom } from "./text-runs.ts"
 import {
   findFirstIndex,
@@ -87,15 +80,6 @@ export const railroadValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
   "RailroadNumericValue",
 ])
 
-/** The statements that share their lines, and the text of those lines. */
-interface RailroadLineGroup {
-  readonly statements: readonly RailroadBodyItem[]
-  readonly range: Range
-}
-
-/** How a rule is printed: in its one form, or as far as it reads the same. */
-type RailroadRuleForm = "compact" | "marks left out" | "as written"
-
 /**
  * The text with the forms that draw the same in their one form
  * (docs/railroad.md, Groups, Postfixes, Ebnf sequences and Calls), before
@@ -104,261 +88,50 @@ type RailroadRuleForm = "compact" | "marks left out" | "as written"
 export function simplifyRailroadRules(source: Source): string | undefined {
   const { body } = source.root
   if (body.type !== "RailroadDiagram") return undefined
-  const compact = findRailroadEdits(source, true)
+  const compact = findRailroadEdits(source)
   if (compact.size === 0) return undefined
-  const compactOfRule = editsByStatement(body.body, compact)
-  const marksOfRule = editsByStatement(
-    body.body,
-    findRailroadEdits(source, false),
-  )
-  const { value: header, range } = expectToken(
-    findTokensBetween(source, body.range[0], source.text.length).find(
-      ({ type }) => type === "Keyword",
-    ),
-    "the railroad header",
-  )
-  const tags = findTags(source.text, 0)
-  const pairs = findAttributeQuotePairs(source.text, tags)
-  /** The rules in an HTML tag whose lines the printer formats. */
-  const spaced = new Set<RailroadBodyItem>()
-  // The line rule reads one line at a time, so the rules are decided for each
-  // group of statements that share their lines, and the time grows with the
-  // number of groups, not with its square.
-  const formOfRule = new Map(
-    findRailroadLineGroups(source, body.body, range[1]).flatMap(chooseForms),
-  )
-  if ([...formOfRule.values()].every((form) => form === "as written"))
-    return undefined
-  return printLines([0, source.text.length], formOfRule)
-
-  /** The text in the range with each rule in the form that `forms` gives. */
-  function printLines(
-    lines: Range,
-    forms: ReadonlyMap<RailroadBodyItem, RailroadRuleForm>,
-  ): string {
-    const edits = new Map<number, RailroadEdit>()
-    const assigned = new Set<number>()
-    for (const [rule, form] of forms) {
-      if (form === "as written") continue
-      const chosen = form === "compact" ? compactOfRule : marksOfRule
-      for (const [start, edit] of chosen.get(rule) ?? []) {
-        edits.set(start, edit)
-        if (spaced.has(rule)) assigned.add(start)
-      }
-    }
-    return applyRailroadEdits(source, edits, lines, assigned)
-  }
+  const ignored = [...source.ignoredSemicolons].sort((a, b) => a - b)
 
   /**
-   * The form of each rule of the group that has another one than written, read
-   * in the lines of the group alone, inside the HTML tags that reach into them.
-   * Where the line rule ignores no `;` on the lines, a rule in a tag is read
-   * with a space after its `=`, so a quote does not touch it there; the lines
-   * that the line rule keeps, and a rule that stays as written, are read as
-   * they stand.
+   * Whether the formatter keeps the rule unspaced for the line rule: it stays
+   * as written, joining its lines would change which `;` the rule ignores, or
+   * it is printed on a line with a `;` that the rule ignores.
    */
-  function chooseForms({
-    statements,
-    range: lines,
-  }: RailroadLineGroup): [RailroadBodyItem, RailroadRuleForm][] {
-    const rules = statements.filter((rule) => compactOfRule.has(rule))
-    if (rules.length === 0) return []
-    const before = tagAround(tags, pairs, lines[0])
-    const after = tagAround(tags, pairs, lines[1])
-    const opening = before === "outside" ? "" : `%% <a${before}\n`
-    const closing =
-      after === "outside" ? "" : `\n%% ${after === "" ? "" : '"'}>`
-
-    /** The text as the header reads it, inside the tags that reach into it. */
-    function read(text: string): string {
-      return `${opening}${header}${text}${closing}`
-    }
-
-    const written = read(source.text.slice(...lines))
-    const root = parseWhereReadable(written)
-    if (root === undefined) return []
-    const flags = ignoredSemicolonFlags(written, root)
-    if (!flags.includes(true)) {
-      for (const rule of rules) {
-        if (
-          rule.type === "RailroadRule" &&
-          isReachedByTag(tags, rule.range) &&
-          !railroadRuleLines(source, rule).keptAsWritten
-        )
-          spaced.add(rule)
-      }
-    }
-
-    // Leaving out a mark can put a space where the line rule reads none, which
-    // changes which `;` it ignores; such a rule stays as written. Taking a line
-    // break out can change what is read, which the text that keeps every line
-    // break shows (docs/railroad.md, Semicolons).
-    const values = valuesOf(root)
-    const asWritten = neededKeeps(rules, (kept) =>
-      holdsSameReading(flags, values, printGroup(kept, new Set(rules))),
+  function isKeptForLineRule(rule: RailroadRule): boolean {
+    const lines = railroadRuleLines(source, rule)
+    const [first, last] = printedLineRange(source, ...rule.range)
+    const next = ignored[findFirstIndex(ignored, (offset) => offset >= first)]
+    return (
+      lines.keptAsWritten ||
+      lines.joiningChanges ||
+      (next !== undefined && next < last)
     )
-    const marksLeftOut = printGroup(asWritten, new Set(rules))
-    const unjoined = createSource(marksLeftOut, parse(marksLeftOut))
-    const unbroken = neededKeeps(rules, (kept) =>
-      readsAsWritten(unjoined, printGroup(asWritten, kept)),
+  }
+
+  const tags = findTags(source.text, 0)
+  const edits = new Map<number, RailroadEdit>()
+  /** The offsets of the edits of the rules that an HTML tag reaches into. */
+  const assigned = new Set<number>()
+  /** Those of the rules on lines where the line rule can ignore a `;`. */
+  const apart = new Set<number>()
+  for (const [rule, ofRule] of editsByStatement(body.body, compact)) {
+    if (rule.type !== "RailroadRule" || isKeptForLineRule(rule)) continue
+    const tag = tags[findFirstIndex(tags, ({ end }) => end > rule.range[0])]
+    const tagged = tag !== undefined && tag.start < rule.range[1]
+    const styled = canIgnoreSemicolon(
+      source,
+      lineStartOf(source, rule.range[0]),
+      lineEndOf(source, rule.range[1] - 1),
     )
-    return [...formsOf(asWritten, unbroken)]
-
-    /** The lines of the group with its rules in these forms, as they are read. */
-    function printGroup(
-      whole: ReadonlySet<RailroadBodyItem>,
-      unbrokenRules: ReadonlySet<RailroadBodyItem>,
-    ): string {
-      return read(printLines(lines, formsOf(whole, unbrokenRules)))
-    }
-
-    /** The rules of the first set stay as written, those of the second unbroken. */
-    function formsOf(
-      whole: ReadonlySet<RailroadBodyItem>,
-      unbrokenRules: ReadonlySet<RailroadBodyItem>,
-    ): Map<RailroadBodyItem, RailroadRuleForm> {
-      return new Map(
-        rules.map((rule) => {
-          if (whole.has(rule)) return [rule, "as written"]
-          return [rule, unbrokenRules.has(rule) ? "marks left out" : "compact"]
-        }),
-      )
+    for (const [start, edit] of ofRule) {
+      edits.set(start, edit)
+      if (tagged) assigned.add(start)
+      if (styled) apart.add(start)
     }
   }
-}
-
-/** Whether one of the HTML tags and the range have a character in common. */
-function isReachedByTag(
-  tags: ReturnType<typeof findTags>,
-  [start, end]: Range,
-): boolean {
-  const index = findFirstIndex(tags, (tag) => tag.end > start)
-  return index < tags.length && tags[index].start < end
-}
-
-/** The pairs of quotes that mermaid.js reads as `'` in the tags, in order. */
-function findAttributeQuotePairs(
-  text: string,
-  tags: ReturnType<typeof findTags>,
-): Range[] {
-  const pairs: Range[] = []
-  for (const tag of tags) {
-    readAttributeQuotes(text, tag, (opening, closing) => {
-      pairs.push([opening, closing])
-    })
-  }
-  return pairs
-}
-
-/**
- * Where the offset stands among the HTML tags: outside, inside one, or inside
- * one with a `="` that waits for its closing quote there, given as `="`.
- */
-function tagAround(
-  tags: ReturnType<typeof findTags>,
-  pairs: readonly Range[],
-  offset: number,
-): "outside" | "" | '="' {
-  const index = findFirstIndex(tags, ({ end }) => end > offset)
-  if (index === tags.length || tags[index].start >= offset) return "outside"
-  const pair = findFirstIndex(pairs, ([, closing]) => closing >= offset)
-  return pair < pairs.length && pairs[pair][0] < offset ? '="' : ""
-}
-
-/**
- * The statements of the diagram by the lines that they share. A group ends
- * before the line break ahead of the line that its next statement starts on, so
- * that the text of each reads after the keyword of the header.
- */
-function findRailroadLineGroups(
-  source: Source,
-  statements: readonly RailroadBodyItem[],
-  headerEnd: number,
-): RailroadLineGroup[] {
-  const groups: RailroadLineGroup[] = []
-  let first = 0
-  let start = headerEnd
-  for (let index = 1; index < statements.length; index++) {
-    const lineBreak = lineStartOf(source, statements[index].range[0]) - 1
-    if (lineBreak < statements[index - 1].range[1]) continue
-    groups.push({
-      statements: statements.slice(first, index),
-      range: [start, lineBreak],
-    })
-    first = index
-    start = lineBreak
-  }
-  groups.push({
-    statements: statements.slice(first),
-    range: [start, source.text.length],
-  })
-  return groups
-}
-
-/** The tree of the text, or undefined where the text is no diagram. */
-function parseWhereReadable(text: string): Root | undefined {
-  try {
-    return parse(text)
-  } catch (error) {
-    if (error instanceof Error && error.name === "ParseError") return undefined
-    throw error
-  }
-}
-
-/**
- * Whether `text` has the values of `values`, and the line rule ignores the `;`
- * of it that `flags` say.
- */
-function holdsSameReading(
-  flags: readonly boolean[],
-  values: readonly string[],
-  text: string,
-): boolean {
-  const root = parseWhereReadable(text)
-  if (root === undefined) return false
-  const read = ignoredSemicolonFlags(text, root)
-  const readValues = valuesOf(root)
-  return (
-    read.length === flags.length &&
-    read.every((flag, index) => flag === flags[index]) &&
-    readValues.length === values.length &&
-    readValues.every((value, index) => value === values[index])
-  )
-}
-
-/**
- * The names, strings, and numbers of the rules in turn, which no mark that is
- * left out changes.
- */
-function valuesOf({ body }: Root): string[] {
-  if (body.type !== "RailroadDiagram") return []
-  return collectValueNodes(body, railroadValueNodeTypes).flatMap((node) => {
-    switch (node.type) {
-      case "Identifier":
-        return [`${node.type} ${node.name}`]
-      case "StringLiteral":
-      case "NumericLiteral":
-      case "RailroadLiteral":
-      case "RailroadSpecialSequence":
-      case "RailroadNumericValue":
-        return [`${node.type} ${node.value}`]
-      default:
-        return []
-    }
-  })
-}
-
-/** For each `;` of the text in turn, whether the line rule ignores it. */
-function ignoredSemicolonFlags(text: string, { tokens }: Root): boolean[] {
-  const ignored = new Set(
-    tokens
-      .filter(({ type }) => type === "IgnoredSemicolon")
-      .map(({ range }) => range[0]),
-  )
-  const flags: boolean[] = []
-  for (let at = text.indexOf(";"); at >= 0; at = text.indexOf(";", at + 1))
-    flags.push(ignored.has(at))
-  return flags
+  return edits.size === 0
+    ? undefined
+    : applyRailroadEdits(source, edits, assigned, apart)
 }
 
 /** The edits that start in each statement that has one, in source order. */

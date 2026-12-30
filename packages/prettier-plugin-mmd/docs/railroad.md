@@ -530,18 +530,18 @@ parentheses that another mark applies to, as in `(g+)*`. Parentheses around a
 sequence, a choice, or an exception stay, unless an EBNF `?` turns them into
 brackets (see [Postfixes](#postfixes)), and so do parentheses with a comment or
 a directive between one of them and what they hold. The whitespace inside the
-parentheses goes with them. A rule keeps its line breaks, and still loses the
-marks, where taking a line break out would change what is read, as where the
-line rule would then ignore a `;` that starts a comment, and stays as written
-where leaving out a mark would change which `;` the line rule ignores (see
-[Semicolons](#semicolons)). Where the line breaks stay, a line that held only
-such marks goes with them. Inside an HTML tag, such as the one from the string
-`"<a"` of one rule to the `">"` of a later one, mermaid.js reads the quotes of
-`="..."` otherwise. Where the line rule ignores no `;` on a line, its rules are
-read with a space after the `=`, so their marks are left out there too. A line
-with a `;` that the line rule ignores stays unspaced, such as
-`style=(":#a'b'c");;`, and a rule on it stays as written where leaving out its
-marks would change what is read.
+parentheses goes with them. The forms that this section,
+[Postfixes](#postfixes), [Ebnf sequences](#ebnf-sequences) and [Calls](#calls)
+give are printed only in a rule that the formatter spaces. A rule that stays
+unspaced for the line rule keeps its marks and its line breaks, for the reason
+that keeps it unspaced (see [Semicolons](#semicolons)): it is kept as written,
+joining its lines would change which `;` the line rule ignores, or it is printed
+on a line with a `;` that the line rule ignores, such as `style=(":#a'b'c");;`.
+Inside an HTML tag, such as the one from the string `"<a"` of one rule to the
+`">"` of a later one, mermaid.js reads the quotes of `="..."` otherwise, so the
+space after the `=` of a spaced rule is written before its marks are left out.
+In the same way, where a line can hold a `;` that the line rule ignores, a space
+stays where whitespace goes with a mark, so that no `:` and `#` come to touch.
 
 [fixture: railroad/groups/abnf-delimiters]
 
@@ -561,7 +561,7 @@ marks would change what is read.
 railroad/groups/ebnf-kept-under-mark] [fixture:
 railroad/groups/peg-predicate-kept] [fixture:
 railroad/semicolons/abnf-line-break-kept-before-comment] [fixture:
-railroad/semicolons/abnf-line-of-marks-left-out] [fixture:
+railroad/semicolons/abnf-line-of-marks-kept] [fixture:
 railroad/semicolons/abnf-comment-of-marks] [fixture:
 railroad/semicolons/abnf-adjacent-strings] [fixture:
 railroad/semicolons/ebnf-adjacent-names-kept] [fixture:
@@ -571,6 +571,10 @@ railroad/groups/ebnf-tag-over-line-partners] [fixture:
 railroad/groups/ebnf-tag-over-kept-line] [fixture:
 railroad/groups/ebnf-tag-kept-line-strings] [fixture:
 railroad/groups/ebnf-tag-style-word-partner] [fixture:
+railroad/groups/ebnf-tag-rule-after-kept-line] [fixture:
+railroad/groups/ebnf-kept-line-after-rule] [fixture:
+railroad/groups/ebnf-space-kept-between-colon-and-hash] [fixture:
+railroad/groups/ebnf-space-kept-before-hash-rule] [fixture:
 railroad/groups/ebnf-directives-before-header]
 
 Input (escaped):
@@ -3060,7 +3064,7 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  accDescr { style:#x } r = "a;b" "tail";;
+  accDescr { style:#x } r = "a;b", "tail";;
 ```
 
 Input (escaped):
@@ -3103,7 +3107,8 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  style = ":" %%{!#}%% ;
+  style = (":"
+  )%%{!#}%% ;
 ```
 
 Input (escaped): `"railroad-beta\n   r=terminal(\"a;b\");"`.
@@ -3153,7 +3158,8 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  %%{!style}%% r = ":" %%{!#}%% ;
+  %%{!style}%% r = (":"
+  )%%{!#}%% ;
 ```
 
 Input (escaped): `"railroad-peg-beta\n%%{!style}%% r<-(\":\"\n)%%{!#}%% ;"`.
@@ -3163,7 +3169,8 @@ Output
 
 ```mmd
 railroad-peg-beta
-  %%{!style}%% r <- ":" %%{!#}%% ;
+  %%{!style}%% r <- (":"
+  )%%{!#}%% ;
 ```
 
 Input (escaped): `"railroad-beta\n/*x\nstyle*/r=terminal(\":\"\n)/*#*/;"`.
@@ -3271,7 +3278,8 @@ Output
 
 ```mmd
 railroad-peg-beta
-  r <- "sty%%{wrap}%%le:" %%{!#}%% ;
+  r <- ("sty%%{wrap}%%le:"
+  )%%{!#}%% ;
 ```
 
 Input (escaped): `"railroad-ebnf-beta\nr=?style:#?\n;"`.
@@ -3314,7 +3322,8 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  style = ":" %%{!#}%% ; c
+  style = (":"
+  )%%{!#}%% ; c
 ;
 ```
 

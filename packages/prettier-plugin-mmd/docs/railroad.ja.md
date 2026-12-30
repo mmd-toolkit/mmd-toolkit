@@ -564,17 +564,18 @@ EBNF の `?`
 が角括弧にする場合（[後置演算子](#後置演算子)を参照）を除いて残ります。
 括弧と中身の間にコメントやディレクティブがある括弧も残ります。
 括弧の内側の空白は、括弧と一緒に外します。
-改行を外すと読まれる内容が変わる規則では、記号だけを外して改行を残します。
-行の規則がコメントを始める `;` を無視するようになる場合がそれです。
-記号を外すと行の規則が無視する `;` が変わる規則は、
-書かれたままです（[セミコロン](#セミコロン)を参照）。
-改行を残す規則でも、外す記号だけの行は、記号と一緒に外します。
+この節と、[後置演算子](#後置演算子)、EBNF の並び、呼出しの節の 1 つの形は、
+整形器が空白を置く規則にだけ印字します。
+行の規則のために詰めて残る規則は、詰めて残る理由のとおり、
+記号も改行もそのまま残します（[セミコロン](#セミコロン)を参照）。
+書かれたまま残る規則、行を結合すると行の規則が無視する `;` が変わる規則、
+`style=(":#a'b'c");;` のように行の規則が無視する `;`
+のある行に印字される規則です。
 ある規則の文字列 `"<a"` から後の規則の `">"` までのような HTML のタグの中では、
-mermaid.js は `="..."` の引用符を別の読み方で読みます。
-行の規則が `;` を 1 つも無視しない行の規則は、
-`=` の後ろに空白を置いた形で読むので、そこでも記号を外します。
-行の規則が無視する `;` のある行は、`style=(":#a'b'c");;` のように詰めて残り、
-記号を外すと読まれる内容が変わる規則は、書かれたままです。
+mermaid.js は `="..."` の引用符を別の読み方で読むので、
+空白を置く規則の記号を外すときは `=` の後ろの空白も書きます。
+同じように、行の規則が `;` を無視できる行では、
+記号と一緒に空白が消える所に空白を 1 つ残し、`:` と `#` が接しないようにします。
 
 [fixture: railroad/groups/abnf-delimiters]
 
@@ -594,7 +595,7 @@ mermaid.js は `="..."` の引用符を別の読み方で読みます。
 [fixture: railroad/groups/ebnf-kept-under-mark]
 [fixture: railroad/groups/peg-predicate-kept]
 [fixture: railroad/semicolons/abnf-line-break-kept-before-comment]
-[fixture: railroad/semicolons/abnf-line-of-marks-left-out]
+[fixture: railroad/semicolons/abnf-line-of-marks-kept]
 [fixture: railroad/semicolons/abnf-comment-of-marks]
 [fixture: railroad/semicolons/abnf-adjacent-strings]
 [fixture: railroad/semicolons/ebnf-adjacent-names-kept]
@@ -604,6 +605,10 @@ mermaid.js は `="..."` の引用符を別の読み方で読みます。
 [fixture: railroad/groups/ebnf-tag-over-kept-line]
 [fixture: railroad/groups/ebnf-tag-kept-line-strings]
 [fixture: railroad/groups/ebnf-tag-style-word-partner]
+[fixture: railroad/groups/ebnf-tag-rule-after-kept-line]
+[fixture: railroad/groups/ebnf-kept-line-after-rule]
+[fixture: railroad/groups/ebnf-space-kept-between-colon-and-hash]
+[fixture: railroad/groups/ebnf-space-kept-before-hash-rule]
 [fixture: railroad/groups/ebnf-directives-before-header]
 
 入力（エスケープ表記）:
@@ -3186,7 +3191,7 @@ railroad-beta
 
 ```mmd
 railroad-ebnf-beta
-  accDescr { style:#x } r = "a;b" "tail";;
+  accDescr { style:#x } r = "a;b", "tail";;
 ```
 
 入力（エスケープ表記）:
@@ -3229,7 +3234,8 @@ railroad-beta
 
 ```mmd
 railroad-abnf-beta
-  style = ":" %%{!#}%% ;
+  style = (":"
+  )%%{!#}%% ;
 ```
 
 入力（エスケープ表記）: `"railroad-beta\n   r=terminal(\"a;b\");"`。
@@ -3280,7 +3286,8 @@ railroad-ebnf-beta
 
 ```mmd
 railroad-abnf-beta
-  %%{!style}%% r = ":" %%{!#}%% ;
+  %%{!style}%% r = (":"
+  )%%{!#}%% ;
 ```
 
 入力（エスケープ表記）:
@@ -3291,7 +3298,8 @@ railroad-abnf-beta
 
 ```mmd
 railroad-peg-beta
-  %%{!style}%% r <- ":" %%{!#}%% ;
+  %%{!style}%% r <- (":"
+  )%%{!#}%% ;
 ```
 
 入力（エスケープ表記）:
@@ -3406,7 +3414,8 @@ railroad-abnf-beta
 
 ```mmd
 railroad-peg-beta
-  r <- "sty%%{wrap}%%le:" %%{!#}%% ;
+  r <- ("sty%%{wrap}%%le:"
+  )%%{!#}%% ;
 ```
 
 入力（エスケープ表記）: `"railroad-ebnf-beta\nr=?style:#?\n;"`。
@@ -3449,7 +3458,8 @@ railroad-abnf-beta
 
 ```mmd
 railroad-abnf-beta
-  style = ":" %%{!#}%% ; c
+  style = (":"
+  )%%{!#}%% ; c
 ;
 ```
 

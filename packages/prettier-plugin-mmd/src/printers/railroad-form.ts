@@ -1,4 +1,4 @@
-import type { Node, RailroadExpression, Range } from "@mmd-toolkit/ast"
+import type { Node, RailroadExpression } from "@mmd-toolkit/ast"
 import { omittedEbnfColonsOf } from "./kept-lines.ts"
 import { childrenOf } from "./layout.ts"
 import type { Source } from "./source.ts"
@@ -43,14 +43,12 @@ const operatorTypes: ReadonlySet<Node["type"]> = new Set([
  * form (docs/railroad.md, Groups, Postfixes, Ebnf sequences and Calls), by
  * the offset where each starts: a group around one term, the commas of an EBNF
  * sequence, the EBNF `x?` and `{x}`, and an IR `sequence` or `choice` of one
- * argument. With `compact`, the whitespace between a mark that goes and what it
- * holds goes with it; without it an edit changes marks alone and every line
- * break stays. A form with a comment, a directive or a hidden form between a
+ * argument. The whitespace between a mark that goes and what it holds goes with
+ * it. A form with a comment, a directive or a hidden form between a
  * mark that would go and what it holds stays.
  */
 export function findRailroadEdits(
   source: Source,
-  compact: boolean,
 ): ReadonlyMap<number, RailroadEdit> {
   const found = new Map<number, RailroadEdit>()
   const ebnf = source.root.diagramType === "railroadEbnf"
@@ -134,8 +132,8 @@ export function findRailroadEdits(
           hasBareEdges(node, element) &&
           standsAlone(element, context)
         ) {
-          remove(node.range[0], compact ? element.range[0] : node.range[0] + 1)
-          remove(compact ? element.range[1] : node.range[1] - 1, node.range[1])
+          remove(node.range[0], element.range[0])
+          remove(element.range[1], node.range[1])
         }
         break
       }
@@ -173,7 +171,7 @@ export function findRailroadEdits(
       bracketed.add(element)
       replace(start, start + 1, `${bracketsAt(start)}[`)
       replace(end - 1, end, "]")
-      remove(compact ? end : mark, mark + 1)
+      remove(end, mark + 1)
       return
     }
     // The `[` stands before the first value or delimiter of the operand.
@@ -233,8 +231,7 @@ export function findRailroadEdits(
         !isBlank(comma.range[1], next.range[0])
       )
         continue
-      if (compact) replace(previous.range[1], next.range[0], " ")
-      else remove(comma.range[0], comma.range[1])
+      replace(previous.range[1], next.range[0], " ")
     }
   }
 
@@ -250,14 +247,8 @@ export function findRailroadEdits(
       !isBlank(argument.range[1], end - 1)
     )
       return
-    if (compact) {
-      remove(start, argument.range[0])
-      remove(argument.range[1], end)
-      return
-    }
-    remove(start, keywordEnd)
-    remove(opening, opening + 1)
-    remove(end - 1, end)
+    remove(start, argument.range[0])
+    remove(argument.range[1], end)
   }
 
   const { body } = source.root
@@ -270,36 +261,40 @@ export function findRailroadEdits(
 }
 
 /**
- * The source in the range with the edits applied. Where a mark that is left out stood
+ * The source with the edits applied. Where a mark that is left out stood
  * between two characters that would be read as one, a space keeps them apart,
  * and so does one between a `=` and a quote where the mark starts at an offset
- * of `assigned`, as the printer spaces the `=` of that line. A line that held
- * only marks that are left out goes with them.
+ * of `assigned`: the printer spaces that `=`, and without the space the two
+ * would pair as `="` in the HTML tag around them. Where a mark of `apart` goes
+ * with whitespace, a space stays in its place, so that no `:` and `#` come to
+ * stand without whitespace between them, as the line rule reads them.
  */
 export function applyRailroadEdits(
   source: Source,
   edits: ReadonlyMap<number, RailroadEdit>,
-  [start, end]: Range,
   assigned: ReadonlySet<number>,
+  apart: ReadonlySet<number>,
 ): string {
   let text = ""
-  let at = start
+  let at = 0
   let leftOut = false
   let spacesAssignment = false
+  let keepsSpace = false
 
   /** Add the next piece of the text. */
   function add(piece: string): void {
     if (piece === "") return
-    if (leftOut && endsLine(piece)) text = withoutBlankLine(text)
     if (
       leftOut &&
       (needsSpace(text, piece) ||
+        (keepsSpace && !isSpaced(text, piece)) ||
         (spacesAssignment && text.endsWith("=") && piece.startsWith('"')))
     )
       text += " "
     text += piece
     leftOut = false
     spacesAssignment = false
+    keepsSpace = false
   }
 
   for (const [from, edit] of [...edits].sort(([a], [b]) => a - b)) {
@@ -307,25 +302,23 @@ export function applyRailroadEdits(
     if (edit.text === "") {
       leftOut = true
       spacesAssignment ||= assigned.has(from)
+      const removed = source.text.slice(from, edit.end)
+      keepsSpace ||= apart.has(from) && holdsWhitespace(removed)
     } else add(edit.text)
     at = edit.end
   }
-  add(source.text.slice(at, end))
+  add(source.text.slice(at))
   return text
 }
 
-/** Whether only spaces and tabs stand before the line break of `text`. */
-function endsLine(text: string): boolean {
-  const lineBreak = text.indexOf("\n")
-  return lineBreak >= 0 && text.slice(0, lineBreak).trim() === ""
+/** Whether one of the characters of the text is whitespace. */
+function holdsWhitespace(text: string): boolean {
+  return [...text].some((character) => character.trim() === "")
 }
 
-/** The text without its last line, and the break before it, if it is blank. */
-function withoutBlankLine(text: string): string {
-  const lineBreak = text.lastIndexOf("\n")
-  return lineBreak >= 0 && text.slice(lineBreak).trim() === ""
-    ? text.slice(0, lineBreak)
-    : text
+/** Whether whitespace already stands where `next` follows `text`. */
+function isSpaced(text: string, next: string): boolean {
+  return holdsWhitespace(text.slice(-1)) || holdsWhitespace(next.slice(0, 1))
 }
 
 /** Whether `next` would be read with what `text` ends in without a space. */

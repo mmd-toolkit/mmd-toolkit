@@ -37,7 +37,7 @@ export const railroadCases: readonly RailroadCase[] = [
     input:
       'railroad-ebnf-beta\n%%{!style}%% accDescr\u2028{x} a=":#"; b="x"? (*;?*)\n;\n',
     output:
-      'railroad-ebnf-beta\n  %%{!style}%% accDescr {x} a = ":#"; b=["x"] (*;?*)\n;\n',
+      'railroad-ebnf-beta\n  %%{!style}%% accDescr {x} a = ":#"; b="x"? (*;?*)\n;\n',
     options: {},
   },
   {
