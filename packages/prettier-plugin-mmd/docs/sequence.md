@@ -2591,44 +2591,44 @@ characters as escapes too (see
   before the title of the y-axis] [test: xychart drops U+2028 before the title
   of a plot] [test: sequence drops U+2028 before a colon when the next message
   moves with its comment] [test: sequence drops U+2029 in an accTitle split from
-  a message] [test: sequence keeps U+2028 when a semicolon in the accTitle keeps
-  the statements together] [test: sequence prints a space for U+2028 before an
-  alias when the accTitle moves to another line] [test: sequence prints a space
-  for U+2028 after the comma of a note when the accDescr moves to another line]
-  [test: sequence prints a space for U+2028 in a loop header split from its
-  body] [test: sequence prints a space for U+2029 in a section header split from
-  its body] [test: sequence keeps U+2029 in a box header with a semicolon after
-  a comment] [test: agentflow prints a space for U+2029 after the arrow of a
-  link] [test: agentflow drops U+2028 before the title of a flow] [test:
-  agentflow prints a space for U+2029 after connector] [test: agentflow prints a
-  space for U+2028 before the tooltip of a callback] [test: agentflow prints a
-  space for U+2029 before the tooltip of a URL] [test: agentflow prints a space
-  for U+2028 before the direction value] [test: class prints a space for U+2028
-  after style] [test: class prints a space for U+2029 between class names]
-  [test: er drops U+2029 before the first style] [test: er prints a space for
-  U+2028 after classDef] [test: block prints a space for U+2029 after style]
-  [test: block prints a space for U+2028 before the first style of a classDef]
-  [test: state keeps U+2028 on a style line printed as written] [test: xychart
-  drops U+2029 where the semicolon before a directive is not printed] [test:
-  quadrant keeps U+2029 when a semicolon and directive stay with the first
-  point] [test: xychart keeps U+2028 before a plot title that continues after a
-  semicolon and a line break] [test: sequence prints a space for U+2028 when a
-  directive stays with the loop header] [test: sequence keeps U+2028 before the
-  colon of a message with a semicolon after its comment] [test: agentflow prints
-  a space for U+2028 in the diagram header split from a vertex] [test: agentflow
-  drops U+2028 before the title of a flow split from its body] [test: agentflow
-  prints a space for U+2029 when a connector name ends with a semicolon and
-  spaces] [test: class prints a space for U+2029 when a directive holds a
-  semicolon and the style loses its own] [test: class prints a space for U+2029
-  when only a directive holds a semicolon] [test: state keeps U+2029 before the
-  colon of a description whose semicolon stays] [test: class keeps U+2029 when
-  an empty description block keeps the line and a directive holds a semicolon]
-  [test: sequence drops U+2028 before a colon when end moves with its comment]
-  [test: sequence drops U+2029 before a colon when else moves with its comment]
-  [test: sequence keeps U+2028 before a colon when the comment keeps end on the
-  message line] [test: agentflow prints a space for U+2028 after the arrow when
-  end moves with its comment] [test: agentflow drops U+2028 before the title of
-  an empty flow when end moves]
+  a message] [test: sequence prints a space for U+2028 when a semicolon in the
+  accTitle keeps the statements together] [test: sequence prints a space for
+  U+2028 before an alias when the accTitle moves to another line] [test:
+  sequence prints a space for U+2028 after the comma of a note when the accDescr
+  moves to another line] [test: sequence prints a space for U+2028 in a loop
+  header split from its body] [test: sequence prints a space for U+2029 in a
+  section header split from its body] [test: sequence keeps U+2029 in a box
+  header with a semicolon after a comment] [test: agentflow prints a space for
+  U+2029 after the arrow of a link] [test: agentflow drops U+2028 before the
+  title of a flow] [test: agentflow prints a space for U+2029 after connector]
+  [test: agentflow prints a space for U+2028 before the tooltip of a callback]
+  [test: agentflow prints a space for U+2029 before the tooltip of a URL] [test:
+  agentflow prints a space for U+2028 before the direction value] [test: class
+  prints a space for U+2028 after style] [test: class prints a space for U+2029
+  between class names] [test: er drops U+2029 before the first style] [test: er
+  prints a space for U+2028 after classDef] [test: block prints a space for
+  U+2029 after style] [test: block prints a space for U+2028 before the first
+  style of a classDef] [test: state keeps U+2028 on a style line printed as
+  written] [test: xychart drops U+2029 where the semicolon before a directive is
+  not printed] [test: quadrant keeps U+2029 when a semicolon and directive stay
+  with the first point] [test: xychart keeps U+2028 before a plot title that
+  continues after a semicolon and a line break] [test: sequence prints a space
+  for U+2028 when a directive stays with the loop header] [test: sequence keeps
+  U+2028 before the colon of a message with a semicolon after its comment]
+  [test: agentflow prints a space for U+2028 in the diagram header split from a
+  vertex] [test: agentflow drops U+2028 before the title of a flow split from
+  its body] [test: agentflow prints a space for U+2029 when a connector name
+  ends with a semicolon and spaces] [test: class prints a space for U+2029 when
+  a directive holds a semicolon and the style loses its own] [test: class prints
+  a space for U+2029 when only a directive holds a semicolon] [test: state keeps
+  U+2029 before the colon of a description whose semicolon stays] [test: class
+  keeps U+2029 when an empty description block keeps the line and a directive
+  holds a semicolon] [test: sequence drops U+2028 before a colon when end moves
+  with its comment] [test: sequence drops U+2029 before a colon when else moves
+  with its comment] [test: sequence keeps U+2028 before a colon when the comment
+  keeps end on the message line] [test: agentflow prints a space for U+2028
+  after the arrow when end moves with its comment] [test: agentflow drops U+2028
+  before the title of an empty flow when end moves]
 
   The `classDef` statement of a state diagram stays as written, and so does a
   gap inside the styles of a `classDef` or `style` statement of a class or a
@@ -2866,13 +2866,13 @@ characters as escapes too (see
   U+2029 after the colon of accDescr] [test: quadrant keeps U+2029 with two
   semicolons] [test: xychart drops U+2029 at the start of a title before a plot]
   [test: quadrant drops U+2029 at the start of a title after a form feed] [test:
-  quadrant keeps U+2029 with a semicolon in the title] [test: quadrant keeps
-  U+2029 with a statement after the semicolon] [test: quadrant keeps U+2029 with
-  a comment after the semicolon] [test: quadrant keeps U+2029 before a
-  separating semicolon that stays] [test: xychart keeps U+2029 before a title
-  that ends on a later line] [test: agentflow keeps U+2029 in a link before a
-  semicolon of a string] [test: agentflow keeps U+2029 in a link after a click
-  word] [test: class keeps U+2029 and the semicolon of accTitle]
+  quadrant drops U+2029 at the start of a title with a semicolon] [test:
+  quadrant keeps U+2029 with a statement after the semicolon] [test: quadrant
+  keeps U+2029 with a comment after the semicolon] [test: quadrant keeps U+2029
+  before a separating semicolon that stays] [test: xychart keeps U+2029 before a
+  title that ends on a later line] [test: agentflow keeps U+2029 in a link
+  before a semicolon of a string] [test: agentflow keeps U+2029 in a link after
+  a click word] [test: class keeps U+2029 and the semicolon of accTitle]
 
 - On a line that holds a `;` that the line rule ignores and, after it, a U+2028
   or U+2029: the line rule reads the text up to the character as the line, so

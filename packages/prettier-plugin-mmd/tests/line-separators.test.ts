@@ -15066,9 +15066,29 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "quadrantChart\n  title style:#x\n",
     ],
     [
-      "quadrant keeps U+2029 with a semicolon in the title",
+      "quadrant drops U+2029 at the start of a title with a semicolon",
       "quadrantChart\ntitle \u2029a;style:#x;\n",
-      "quadrantChart\n  title \u2029a;style:#x;\n",
+      "quadrantChart\n  title a;style:#x\n",
+    ],
+    [
+      "pie drops U+2028 at the start of a title with a semicolon",
+      "pie\ntitle \u2028a;style:#x;\n",
+      "pie\n  title a;style:#x\n",
+    ],
+    [
+      "pie drops U+2028 after the colon of accTitle before a semicolon",
+      "pie\naccTitle: \u2028;style:#x;\n",
+      "pie\n  accTitle: ;style:#x\n",
+    ],
+    [
+      "flowchart drops U+2028 after the colon of accTitle before a semicolon",
+      "flowchart\naccTitle: \u2028;style:#x;\n",
+      "flowchart\n  accTitle: ;style:#x\n",
+    ],
+    [
+      "pie keeps U+2028 inside a title after a semicolon",
+      "pie\ntitle a;\u2028style:#x;\n",
+      "pie\n  title a;\u2028style:#x\n",
     ],
     [
       "quadrant keeps U+2029 with two semicolons",
@@ -15186,9 +15206,9 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "sequenceDiagram\n  A ->> B: x\n  accTitle: style:#x\n",
     ],
     [
-      "sequence keeps U+2028 when a semicolon in the accTitle keeps the statements together",
+      "sequence prints a space for U+2028 when a semicolon in the accTitle keeps the statements together",
       "sequenceDiagram\nA->>B\u2028: foo; accTitle: a;style:#x;\n",
-      "sequenceDiagram\n  A ->> B\u2028: foo; accTitle: a;style:#x;\n",
+      "sequenceDiagram\n  A ->> B: foo; accTitle: a;style:#x\n",
     ],
     [
       "sequence prints a space for U+2028 before an alias when the accTitle moves to another line",
@@ -27572,6 +27592,31 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     "c4: ls-comment-after-description-with-ignored-semicolon",
     'C4Context\naccDescr { style:#x; }\u2028%% c\nSystem(a,"A")\n',
     'C4Context\n  accDescr: style:#x\n  %% c\n  System(a, "A")\n',
+  ],
+  [
+    "c4: ls-comment-after-acc-title-with-ignored-semicolon",
+    "C4Context\naccTitle: style:#x;\u2028 %% c\n",
+    "C4Context\n  accTitle: style:#x\n  %% c\n",
+  ],
+  [
+    "c4: ls-comment-after-acc-title-with-ignored-semicolon-and-no-break-space",
+    "C4Context\naccTitle: style:#x;\u00a0\u2028%% c\n",
+    "C4Context\n  accTitle: style:#x\n  %% c\n",
+  ],
+  [
+    "c4: ls-comment-after-acc-descr-with-runs-and-ignored-semicolon",
+    "C4Context\naccDescr: a   b style:#x;\u2029%% c\n",
+    "C4Context\n  accDescr: a b style:#x\n  %% c\n",
+  ],
+  [
+    "c4: ls-directive-and-comment-after-acc-title-with-ignored-semicolon",
+    "C4Context\naccTitle: style:#x;\u2028 %%{x}%%\n%% c\n",
+    "C4Context\n  accTitle: style:#x %%{x}%%\n  %% c\n",
+  ],
+  [
+    "c4: ls-comment-and-call-after-acc-title-with-ignored-semicolon",
+    'C4Context\naccTitle: style:#x;\u2028%% c\nPerson(a,"A")\n',
+    'C4Context\n  accTitle: style:#x;\u2028%% c\nPerson(a,"A")\n',
   ],
   [
     "c4: ls-comment-after-description-semicolon",

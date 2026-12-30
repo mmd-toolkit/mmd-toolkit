@@ -19869,12 +19869,28 @@ sequence 図、timeline、Gantt チャート、
 user journey の `title` はその空白を保ち、その前の `;` も残します。
 `title style:#x;;` のように、
 その `;` を除くと規則が行の別の `;` を無視するようになるときは、`;` を残します。
-`style` が行の前の文にあるときも、
-行のこの `;` より前に別の `;` と U+2028 か U+2029 があるときも、残します。
+`style` が行の前の文にあるときも、その `;` より前のテキストに、
+`style` か `classDef`、`:`、`#`、`;` がこの順にすでにあるときも、残します。
+`title style: #x; style:#y;` のように、そこで規則が一致しないときも同じです。
 文の始まりから `;` までの間に `%%` があるときと、
 `;` の後ろにコメントが続くときも同じです。
 `;` の後ろにディレクティブがある行は、`;` のない行と同じに印字します。
 pie 図の `title style:#x;%%{x}%%` は `title style:#x %%{x}%%` と印字します。
+C4 図と use case 図が、`;` の後ろの U+2028 か U+2029 の代わりに改行を印字して、
+コメントを次の行に置くときは、そのコメントがあっても `;` を除きます。
+`accTitle: a style:#x;`、U+2028、`%% c` は、`accTitle: a style:#x` と、
+次の行の `%% c` に印字します。
+
+[test: c4: ls-comment-after-acc-title-with-ignored-semicolon]
+[test: c4: ls-comment-after-acc-title-with-ignored-semicolon-and-no-break-space]
+[test: c4:
+ls-comment-after-acc-descr-with-runs-and-ignored-semicolon] [test: c4:
+ls-directive-and-comment-after-acc-title-with-ignored-semicolon] [test: c4:
+ls-comment-and-call-after-acc-title-with-ignored-semicolon] [test: usecase:
+U+2028, a comment that ends in a semicolon, and an empty line after an accDescr
+line whose text holds an ignored semicolon] [test: usecase: spaces, U+2028, a
+comment, and an empty line after an accTitle line whose text holds an ignored
+semicolon]
 
 そのブロックの `}` の直後の `;` や、xychart のタイトルの後ろの `;` が、
 閉じたディレクティブだけを挟んで次の `;` に続くときも、
@@ -19928,8 +19944,12 @@ sequence/comments/block-ignored-semicolon-before-directive-and-hash-comment-drop
 [fixture: pie/directives-and-semicolons/title-ignored-semicolon-then-comment]
 [fixture: er/accessibility-statements/block-text-after-the-brace-line-ignored-semicolon-dropped]
 [fixture: timeline/accessibility-statements/block-brace-on-its-own-line-ignored-semicolon-kept]
-[test: quadrant keeps U+2029 with a semicolon in the title]
-[test: sequence keeps U+2028 when a semicolon in the accTitle keeps the statements together]
+[test: quadrant drops U+2029 at the start of a title with a semicolon]
+[test: sequence prints a space for U+2028 when a semicolon in the accTitle keeps the statements together]
+[test: pie drops U+2028 at the start of a title with a semicolon]
+[test: pie drops U+2028 after the colon of accTitle before a semicolon]
+[test: flowchart drops U+2028 after the colon of accTitle before a semicolon]
+[test: pie keeps U+2028 inside a title after a semicolon]
 [test: c4: ls-comment-after-description-semicolon]
 [test: a no-break space after the `;` that the line rule ignores at the end of a title of a pie chart]
 [test: a no-break space after the `;` that the line rule ignores at the end of a title of a sequence diagram]

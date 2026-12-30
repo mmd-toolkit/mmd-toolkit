@@ -19763,11 +19763,24 @@ stays where the rule would ignore another `;` of the line without it, as in
 `title style:#x;;`, where the rule matches only with a `style` or a `classDef`
 of an earlier statement of the line, where the text before it already holds
 `style` or `classDef`, a `:`, a `#`, and a `;` in that order, also where the
-rule reads no match there, as in `title style: #x; style:#y;`, where the line
-holds another `;` and a U+2028 or a U+2029 before this one, where a `%%` stands
-between the start of the statement and the `;`, and where a comment follows it.
-With directives after the `;`, the line is printed as it is without the `;`: a
-pie `title style:#x;%%{x}%%` is printed `title style:#x %%{x}%%`.
+rule reads no match there, as in `title style: #x; style:#y;`, where a `%%`
+stands between the start of the statement and the `;`, and where a comment
+follows it. With directives after the `;`, the line is printed as it is without
+the `;`: a pie `title style:#x;%%{x}%%` is printed `title style:#x %%{x}%%`. A
+comment that a C4 or a use case diagram prints on the next line, in place of a
+U+2028 or a U+2029 after the `;`, does not keep it: `accTitle: a style:#x;`,
+U+2028, and `%% c` is printed `accTitle: a style:#x` and, on the next line,
+`%% c`.
+
+[test: c4: ls-comment-after-acc-title-with-ignored-semicolon] [test: c4:
+ls-comment-after-acc-title-with-ignored-semicolon-and-no-break-space] [test: c4:
+ls-comment-after-acc-descr-with-runs-and-ignored-semicolon] [test: c4:
+ls-directive-and-comment-after-acc-title-with-ignored-semicolon] [test: c4:
+ls-comment-and-call-after-acc-title-with-ignored-semicolon] [test: usecase:
+U+2028, a comment that ends in a semicolon, and an empty line after an accDescr
+line whose text holds an ignored semicolon] [test: usecase: spaces, U+2028, a
+comment, and an empty line after an accTitle line whose text holds an ignored
+semicolon]
 
 The `;` right after the `}` of such a block, or after the title of an xychart,
 that only closed directives part from a further `;` is left out too where the
@@ -19825,12 +19838,16 @@ journey/titles-and-sections/title-directive-before-ignored-semicolon-after-hash]
 er/accessibility-statements/block-text-after-the-brace-line-ignored-semicolon-dropped]
 [fixture:
 timeline/accessibility-statements/block-brace-on-its-own-line-ignored-semicolon-kept]
-[test: quadrant keeps U+2029 with a semicolon in the title] [test: sequence
-keeps U+2028 when a semicolon in the accTitle keeps the statements together]
-[test: c4: ls-comment-after-description-semicolon] [test: a no-break space after
-the `;` that the line rule ignores at the end of a title of a pie chart] [test:
-a no-break space after the `;` that the line rule ignores at the end of a title
-of a sequence diagram] [test: a no-break space after the `;` that the line rule
+[test: quadrant drops U+2029 at the start of a title with a semicolon] [test:
+sequence prints a space for U+2028 when a semicolon in the accTitle keeps the
+statements together] [test: pie drops U+2028 at the start of a title with a
+semicolon] [test: pie drops U+2028 after the colon of accTitle before a
+semicolon] [test: flowchart drops U+2028 after the colon of accTitle before a
+semicolon] [test: pie keeps U+2028 inside a title after a semicolon] [test: c4:
+ls-comment-after-description-semicolon] [test: a no-break space after the `;`
+that the line rule ignores at the end of a title of a pie chart] [test: a
+no-break space after the `;` that the line rule ignores at the end of a title of
+a sequence diagram] [test: a no-break space after the `;` that the line rule
 ignores at the end of a title of a timeline] [test: a no-break space after the
 `;` that the line rule ignores at the end of a title of a Gantt chart] [test: a
 no-break space after the `;` that the line rule ignores at the end of a title of

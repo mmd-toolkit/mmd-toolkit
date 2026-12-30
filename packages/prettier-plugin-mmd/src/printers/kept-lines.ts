@@ -1788,6 +1788,12 @@ const titlesKeepingEndWhitespace = new Set<Node["type"]>([
   "TimelineTitleStatement",
 ])
 
+/** The diagram types whose lines a U+2028 or U+2029 ends. */
+const bodiesEndingLinesAtSeparators = new Set<Node["type"]>([
+  "C4Diagram",
+  "UsecaseDiagram",
+])
+
 /** The `;` that `findTextLineSemicolons` found, of each source. */
 const textLineSemicolonsBySource = new WeakMap<Source, ReadonlySet<number>>()
 
@@ -1827,12 +1833,12 @@ export function findTextLineSemicolons(source: Source): ReadonlySet<number> {
         )
           semicolons.add(last)
       }
-      // C4 prints the U+2028 or U+2029 after its block as a line break, so the
-      // line ends there as printed.
-      const end =
-        node.type === "C4AccDescrBlockStatement"
-          ? findSeparatorOrLineEnd(source, node.range[1])
-          : lineEndOf(source, node.range[1])
+      // C4 and use case end a line at a U+2028 or U+2029, which they can print
+      // as a line break, so the line ends there as printed. A use case
+      // statement can hold that character as its last one.
+      const end = bodiesEndingLinesAtSeparators.has(source.root.body.type)
+        ? semicolonSegmentEnd(source, node.range[1] - 1)
+        : lineEndOf(source, node.range[1])
       const isLeftOut = titlesKeepingEndWhitespace.has(node.type)
         ? isSpaceOrTab
         : isWhitespace
@@ -1912,9 +1918,6 @@ export function isLeftOutSemicolon(
       readSegments(source, statementStart, offset + 1),
     ).includes(offset) &&
     !followsLineSeparator(source, offset) &&
-    // A line with another `;` and a U+2028 or U+2029 is read as written only
-    // for the sake of this `;`, so it stays.
-    !hasSemicolonAndSeparator(source.text.slice(lineStart, offset)) &&
     !separatesDirectionFromValue(source, offset) &&
     !keepsStyleTerminatorBeforeComment(source, offset) &&
     !canIgnoreSemicolon(source, lineStart, offset)
@@ -1978,24 +1981,6 @@ function endsOnTheLineOfItsText(block: string): boolean {
     .slice(block.indexOf("{") + 1)
     .trimStart()
     .includes("\n")
-}
-
-/** Where the line at `offset` ends, a U+2028 or U+2029 ending it too. */
-function findSeparatorOrLineEnd(source: Source, offset: number): number {
-  let end = offset
-  while (
-    end < source.text.length &&
-    !"\n\r\u2028\u2029".includes(source.text[end])
-  )
-    end++
-  return end
-}
-
-/** Whether `text` holds a `;` and a U+2028 or U+2029. */
-function hasSemicolonAndSeparator(text: string): boolean {
-  return (
-    text.includes(";") && (text.includes("\u2028") || text.includes("\u2029"))
-  )
 }
 
 /** Whether a comment ends at `offset`. */
@@ -5518,6 +5503,7 @@ function withoutDroppedSemicolons(
       if (
         source.text[offset] === ";" &&
         (isDroppedBeforeSeparator(source, offset) ||
+          findTextLineSemicolons(source).has(offset) ||
           ((dropsEach || styleSemicolonsOf(source).terminators.has(offset)) &&
             isDroppedSemicolon(source, offset)) ||
           (dropsEach &&
