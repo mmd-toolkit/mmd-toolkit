@@ -202,8 +202,9 @@ export function layoutContainerHeader(
         )
       }
     } else if (!trivia.some((item) => item.range[0] >= nameStart)) {
-      // At the end of the heading only the spaces and tabs go: U+2028 and
-      // U+2029 are characters of the text there.
+      nameEnd = findNameEndAtLineEnd(source, nameStart, nameEnd)
+      // Elsewhere only the spaces and tabs go: U+2028 and U+2029 are characters
+      // of the text there.
       // An ignored `;` goes with the spaces and tabs around it, unless it
       // stays. The spaces and tabs before an unclosed directive stay where no
       // such `;` is among them (docs/agentflow.md, Names and headings).
@@ -492,6 +493,31 @@ function findDirectivesClosingLine(
       findTriviaBetween(source, start, position).length === 0)
     ? closing
     : []
+}
+
+/**
+ * The end of the name of a flow or a connector that runs from `start` to `end`,
+ * without the whitespace at it where only whitespace follows on the line: a
+ * U+2028 or a U+2029 there reads as a space does (docs/agentflow.md, Names and
+ * headings). A name of whitespace only keeps its end.
+ */
+export function findNameEndAtLineEnd(
+  source: Source,
+  start: number,
+  end: number,
+): number {
+  // Only the whitespace after the name is read, so that many names on a line
+  // do not each read the rest of it.
+  let next = end
+  while (
+    next < source.text.length &&
+    source.text[next] !== "\n" &&
+    isWhitespace(source.text[next])
+  )
+    next++
+  if (next < source.text.length && source.text[next] !== "\n") return end
+  const trimmed = source.text.slice(start, end).trimEnd()
+  return trimmed === "" ? end : start + trimmed.length
 }
 
 /**

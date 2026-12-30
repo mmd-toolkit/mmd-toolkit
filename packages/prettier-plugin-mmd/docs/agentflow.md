@@ -732,14 +732,17 @@ said above. Names with directives, names of several parts and names of
 whitespace only follow the rules above. A `%%` that touches the name is part of
 it and no comment, so such a name is an ordinary one: `flow F%% c` followed by
 two spaces is printed `flow F%% c`. At the end of an ordinary name, U+2028 and
-U+2029 are characters of the name, and spaces before either remain inside the
-name. Spaces and tabs after it stand at the end of the printed line or before a
-`;` that stays on that line, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them: in
-`A-->click;connector F`, two spaces, U+2028, two spaces, and `;B`, the two
-spaces after U+2028 go. A name that holds a directive between its words stays as
-written up to the directives at its end. Those stand as directives after a unit
-do, as
+U+2029 are characters of the name to mermaid.js. One that only whitespace
+follows on its line is left out with the whitespace before it, as
+[section 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives
+for such a character at the end of a line: `flow F` followed by two spaces and
+U+2028 is printed `flow F`. Elsewhere it stays, and spaces before it remain
+inside the name. Spaces and tabs after it stand before a `;` that stays on that
+line, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
+them: in `A-->click;connector F`, two spaces, U+2028, two spaces, and `;B`, the
+two spaces after U+2028 go. A name that holds a directive between its words
+stays as written up to the directives at its end. Those stand as directives
+after a unit do, as
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
 says: with one space before the first, except after the name of a `connector`,
 where they keep touching where no whitespace was written, and the whitespace
@@ -757,7 +760,8 @@ followed by two spaces is printed `accDescr: style:#x` and
 space before the `;`, after the `;`.
 
 [test: agentflow: U+2028 and spaces at the end of a flow name] [test: agentflow:
-U+2029 and spaces at the end of a connector name] [test: agentflow: spaces after
+U+2029 and spaces at the end of a connector name] [test: agentflow: U+2028
+ending a connector name at the end of the text] [test: agentflow: spaces after
 U+2028 at the end of a name before a kept separator] [fixture:
 trailing-whitespace/trailing-name-dropped] [fixture:
 containers/end-name-not-greedy] [fixture:

@@ -1132,7 +1132,7 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: U+2029 after the name of a flow in quotes",
     input: 'agentflow-beta TB\nflow "F"\u2029\nA\nend\n',
-    output: 'agentflow-beta TB\n  flow "F"\u2029\n    A\n  end\n',
+    output: "agentflow-beta TB\n  flow F\n    A\n  end\n",
   },
   {
     name: "agentflow: U+2029 between the name of a flow in quotes and its title",
@@ -1163,12 +1163,17 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: U+2028 and spaces at the end of a flow name",
     input: "agentflow-beta TB\nflow F  \u2028  \nA\nend\n",
-    output: "agentflow-beta TB\n  flow F  \u2028\n    A\n  end\n",
+    output: "agentflow-beta TB\n  flow F\n    A\n  end\n",
   },
   {
     name: "agentflow: U+2029 and spaces at the end of a connector name",
     input: "agentflow-beta TB\nconnector F  \u2029  \n",
-    output: "agentflow-beta TB\n  connector F  \u2029\n",
+    output: "agentflow-beta TB\n  connector F\n",
+  },
+  {
+    name: "agentflow: U+2028 ending a connector name at the end of the text",
+    input: "agentflow-beta TB\nconnector F \u2028",
+    output: "agentflow-beta TB\n  connector F\n",
   },
   {
     name: "agentflow: U+2028 after the keyword at the end of a flow name before a semicolon and a comment",

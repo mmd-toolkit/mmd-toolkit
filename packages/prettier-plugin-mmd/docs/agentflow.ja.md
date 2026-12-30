@@ -781,10 +781,13 @@ Prettier は、
 名前に接する `%%` は名前の一部でコメントではないので、
 その名前は通常の名前と同じです（`flow F%% c` の後ろに空白が 2 つあれば
 `flow F%% c` と印字します）。
-通常の名前の末尾では、U+2028 と U+2029 は名前の文字で、
-その文字の前の空白は名前の内側に残ります。
-その文字の後の空白やタブは、印字する行の末尾か、
-その行に残る `;` の前にあるので、
+通常の名前の末尾の U+2028 と U+2029 は、mermaid.js にとっては名前の文字です。
+その行で後ろに空白しかないものは、前の空白と一緒に落とします。
+行末のそのような文字について
+[4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)が定める形です。
+`flow F` の後ろに空白 2 つと U+2028 があれば `flow F` と印字します。
+それ以外の所では残し、その文字の前の空白は名前の内側に残ります。
+その文字の後の空白やタブは、その行に残る `;` の前にあるので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が落とします。
 たとえば `A-->click;connector F`、空白 2 つ、U+2028、空白 2 つ、
 `;B` の順のテキストでは、U+2028 の後の空白 2 つを落とします。
@@ -815,6 +818,7 @@ Prettier は、
 
 [test: agentflow: U+2028 and spaces at the end of a flow name]
 [test: agentflow: U+2029 and spaces at the end of a connector name]
+[test: agentflow: U+2028 ending a connector name at the end of the text]
 [test: agentflow: spaces after U+2028 at the end of a name before a kept separator]
 [fixture: trailing-whitespace/trailing-name-dropped]
 [fixture: containers/end-name-not-greedy]
