@@ -2348,7 +2348,11 @@ erDiagram
 A direction line is `direction` and its value, with the text that mermaid.js
 does not read before and after them. Each run of spaces and tabs inside that
 text is printed as one space (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+except a run between two `"`, which stays as written: a version that counts
+reads the line as entities, so `"x   y" direction TB` names the entity `x   y`
+there, which with one space can be the name of another entity (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 One space stands between it and `direction`, where they were written apart, and
 between `direction` and the value, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
@@ -2359,9 +2363,9 @@ and `direction TB` differently (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: direction/spacing] [fixture: direction/text-collapsed] [fixture:
-direction/text-inner-whitespace-collapsed] [fixture:
-direction/text-both-sides-inner-whitespace-collapsed] [fixture:
+[fixture: direction/spacing] [fixture: direction/text-quoted-run-kept] [fixture:
+direction/text-collapsed] [fixture: direction/text-inner-whitespace-collapsed]
+[fixture: direction/text-both-sides-inner-whitespace-collapsed] [fixture:
 direction/case-kept] [fixture: direction/case-bt-rl-kept]
 
 A U+2028 or U+2029 between `direction` and the value is printed as that one

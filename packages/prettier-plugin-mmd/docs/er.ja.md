@@ -2288,6 +2288,13 @@ erDiagram
 空白 1 つで印字します（詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照）。
+ただし、2 つの `"` の間の連なりは書かれたまま残します。
+対象にする版の一部は、その行をエンティティとして読みます。
+`"x   y" direction TB` は、そこではエンティティ `x   y` の名前になり、
+空白 1 つにすると、別のエンティティの名前と同じになることがあります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 テキストと `direction` の間（離して書かれていれば）と、
 `direction` と値の間には空白 1 つを置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
@@ -2303,7 +2310,8 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
-[fixture: direction/spacing] [fixture: direction/text-collapsed]
+[fixture: direction/spacing] [fixture: direction/text-quoted-run-kept]
+[fixture: direction/text-collapsed]
 [fixture: direction/text-inner-whitespace-collapsed]
 [fixture: direction/text-both-sides-inner-whitespace-collapsed]
 [fixture: direction/case-kept] [fixture: direction/case-bt-rl-kept]

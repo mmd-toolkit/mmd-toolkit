@@ -1072,7 +1072,9 @@ function findDirectionStatementRespellings(
  * Records one space for each run of spaces and tabs in the text of a direction
  * line that mermaid.js does not read, outside its directives and comments
  * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
- * same).
+ * same). The oldest version that counts reads the line of an ER diagram as
+ * entities, so a run between two `"` is part of a name there and stays
+ * (docs/er.md, Direction).
  */
 function findDirectionTextRespellings(
   source: Source,
@@ -1081,8 +1083,9 @@ function findDirectionTextRespellings(
   for (const statement of findNodes(source.root, (node) =>
     node.type.endsWith("DirectionStatement"),
   )) {
+    const holdsNames = statement.type === "ErDirectionStatement"
+    let isQuoted = false
     for (const text of childrenOf(statement)) {
-      if (!text.type.endsWith("IgnoredText")) continue
       const [start, end] = text.range
       const triviaEnds = new Map(
         findTriviaBetween(source, start, end).map((item) => item.range),
@@ -1094,10 +1097,12 @@ function findDirectionTextRespellings(
           from = skipped
           continue
         }
+        if (source.text[from] === '"') isQuoted = !isQuoted
         let to = from
         while (to < end && isSpaceOrTab(source.text[to])) to++
         const run = source.text.slice(from, to)
-        if (run !== "" && run !== " ") found.set(from, { end: to, text: " " })
+        if (run !== "" && run !== " " && !(holdsNames && isQuoted))
+          found.set(from, { end: to, text: " " })
         from = Math.max(to, from + 1)
       }
     }
