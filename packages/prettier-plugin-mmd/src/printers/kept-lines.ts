@@ -7753,8 +7753,8 @@ export function holdsDirectionLineText(
 
 /**
  * Whether a direction value follows the `;` at `offset`, past whitespace, more
- * `;`, and what mermaid.js removes: with a line break in place of the `;`, a
- * `direction` before it is then read as a direction line.
+ * `;`, and what mermaid.js removes: with a line break in place of these `;`, a
+ * `direction` before them is then read as a direction line.
  */
 export function precedesDirectionValue(
   source: Source,

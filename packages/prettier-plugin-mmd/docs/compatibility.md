@@ -5705,11 +5705,11 @@ and
 A `;` after such a word separates two statements, and a line break in its place
 would not: `accTitle ; :` is the vertices `accTitle` and `:`, while `accTitle`
 and `:` on two lines is an accessibility title. So when a statement ends with
-one of these ids, or with an id that ends with `direction` (a direction line
-takes `direction` after any run of characters), and a `;` separates it from the
-next one, the statements stay on the line and the `;` stays in place; the
-whitespace within the statements is formatted as usual. See
-[Statements one per line](./flowchart.md#statements-one-per-line).
+one of these ids, or with an id that ends with `direction` before a direction
+such as `TB` (a direction line takes `direction` after any run of characters),
+and a `;` separates it from the next one, the statements stay on the line and
+the `;` stays in place; the whitespace within the statements is formatted as
+usual. See [Statements one per line](./flowchart.md#statements-one-per-line).
 
 [fixture: flowchart/statements-one-per-line/semicolon-after-word-kept] [fixture:
 flowchart/statements-one-per-line/semicolon-after-link-to-word-kept] [corpus
