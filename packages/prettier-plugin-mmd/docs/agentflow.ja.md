@@ -781,16 +781,22 @@ Prettier は、
 名前に接する `%%` は名前の一部でコメントではないので、
 その名前は通常の名前と同じです（`flow F%% c` の後ろに空白が 2 つあれば
 `flow F%% c` と印字します）。
-通常の名前の末尾の U+2028 と U+2029 は、mermaid.js にとっては名前の文字です。
-その行で後ろに空白しかないものは、前の空白と一緒に落とします。
+通常の名前の末尾にある、空白でもタブでもない空白文字（U+2028、U+2029、
+ノーブレークスペースなど）は、書かれた名前の一部です。
+その行で名前の後ろに何も印字されないときは、前後の空白と一緒に落とします。
 行末のそのような文字について
 [4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)が定める形です。
-`flow F` の後ろに空白 2 つと U+2028 があれば `flow F` と印字します。
+`flow F` の後ろに空白 2 つと U+2028 があれば `flow F` と印字し、
+`connector s` の後ろにノーブレークスペースと行末の `;` があれば `connector s`
+と印字します。
 それ以外の所では残し、その文字の前の空白は名前の内側に残ります。
 その文字の後の空白やタブは、その行に残る `;` の前にあるので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が落とします。
 たとえば `A-->click;connector F`、空白 2 つ、U+2028、空白 2 つ、
 `;B` の順のテキストでは、U+2028 の後の空白 2 つを落とします。
+その空白文字は、行の規則が無視する `;` の後ろにあるときも、
+`;` と一緒に残します。
+この文字がないと、行を文に分けるのが 2 回目の整形になるからです。
 ディレクティブを含む名前は、末尾まで書かれたまま残しますが、
 単語の間にディレクティブを持つ名前は、
 末尾のディレクティブの手前まで書かれたまま残します。
@@ -819,6 +825,16 @@ Prettier は、
 [test: agentflow: U+2028 and spaces at the end of a flow name]
 [test: agentflow: U+2029 and spaces at the end of a connector name]
 [test: agentflow: U+2028 ending a connector name at the end of the text]
+[test: agentflow: U+00A0 before a dropped `;` after a quoted connector name]
+[test: agentflow: U+3000 before two `;` after a connector name]
+[test: agentflow: U+FEFF before a `;` after the quoted name of a flow]
+[test: agentflow: a vertical tab before a `;` at the end of the text]
+[test: agentflow: U+00A0 before a `;` that a statement follows]
+[test: agentflow: U+00A0 before a `;` that a comment follows]
+[test: agentflow: U+00A0 before a `;` on a line with a style word]
+[test: agentflow: U+00A0 before the dropped `;` that spaces follow, after a style word]
+[test: agentflow: U+00A0 after an ignored `;` at the end of a connector name]
+[test: agentflow: U+00A0 at the end of a name on a kept line, before a `;` and a statement]
 [test: agentflow: spaces after U+2028 at the end of a name before a kept separator]
 [fixture: trailing-whitespace/trailing-name-dropped]
 [fixture: containers/end-name-not-greedy]

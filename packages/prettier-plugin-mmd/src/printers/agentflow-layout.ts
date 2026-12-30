@@ -214,6 +214,9 @@ export function layoutContainerHeader(
         isBeforeUnclosedDirective(source, name.range[1])
       if (!staysAsWritten) nameEnd = before.end
       appendItems(keptSemicolons, before.kept)
+      // Whitespace that stood before a dropped `;` ends the name now.
+      if (!staysAsWritten && before.kept.length === 0)
+        nameEnd = findNameEndAtLineEnd(source, nameStart, nameEnd)
       // A retained separator must stay apart from an entity-shaped name end:
       // removing the gap would form an entity (common.md, Entities;
       // docs/agentflow.md, Names and headings). The directives after the name
@@ -497,27 +500,28 @@ function findDirectivesClosingLine(
 
 /**
  * The end of the name of a flow or a connector that runs from `start` to `end`,
- * without the whitespace at it where only whitespace follows on the line: a
- * U+2028 or a U+2029 there reads as a space does (docs/agentflow.md, Names and
- * headings). A name of whitespace only keeps its end.
+ * without the whitespace at it where nothing is printed after the name on its
+ * line: a U+2028 or a U+2029 there reads as a space does (docs/agentflow.md,
+ * Names and headings). A name of whitespace only keeps its end.
  */
 export function findNameEndAtLineEnd(
   source: Source,
   start: number,
   end: number,
 ): number {
-  // Only the whitespace after the name is read, so that many names on a line
-  // do not each read the rest of it.
-  let next = end
-  while (
-    next < source.text.length &&
-    source.text[next] !== "\n" &&
-    isWhitespace(source.text[next])
+  const textEnd = start + source.text.slice(start, end).trimEnd().length
+  // The line after the name is read only where there is whitespace to leave
+  // out, so that many names on a line do not each read the rest of it.
+  if (textEnd === start || textEnd === end) return end
+  // Whitespace other than spaces and tabs after a `;` that the line rule ignores
+  // keeps the `;` from the end of its line: without that whitespace, the line
+  // would be split only the second time.
+  if (
+    source.ignoredSemicolons.has(textEnd - 1) &&
+    ![...source.text.slice(textEnd, end)].every(isSpaceOrTab)
   )
-    next++
-  if (next < source.text.length && source.text[next] !== "\n") return end
-  const trimmed = source.text.slice(start, end).trimEnd()
-  return trimmed === "" ? end : start + trimmed.length
+    return end
+  return readNameGap(source, end) === null ? textEnd : end
 }
 
 /**

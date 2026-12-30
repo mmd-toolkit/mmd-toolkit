@@ -10,6 +10,56 @@ export interface AgentflowCase {
 
 export const agentflowCases: readonly AgentflowCase[] = [
   {
+    name: "agentflow: U+00A0 before a dropped `;` after a quoted connector name",
+    input: 'agentflow-beta TB\nconnector "s"\u00a0;\nB\n',
+    output: "agentflow-beta TB\n  connector s\n  B\n",
+  },
+  {
+    name: "agentflow: U+3000 before two `;` after a connector name",
+    input: "agentflow-beta TB\nconnector s\u3000;;\n",
+    output: "agentflow-beta TB\n  connector s\n",
+  },
+  {
+    name: "agentflow: U+FEFF before a `;` after the quoted name of a flow",
+    input: 'agentflow-beta TB\nflow "s"\ufeff;\nA\nend\n',
+    output: "agentflow-beta TB\n  flow s\n    A\n  end\n",
+  },
+  {
+    name: "agentflow: a vertical tab before a `;` at the end of the text",
+    input: "agentflow-beta TB\nconnector s\u000b;",
+    output: "agentflow-beta TB\n  connector s\n",
+  },
+  {
+    name: "agentflow: U+00A0 before a `;` that a statement follows",
+    input: "agentflow-beta TB\nconnector s\u00a0;B\n",
+    output: "agentflow-beta TB\n  connector s\n  B\n",
+  },
+  {
+    name: "agentflow: U+00A0 before a `;` that a comment follows",
+    input: "agentflow-beta TB\nconnector s\u00a0; %% c\nB\n",
+    output: "agentflow-beta TB\n  connector s\u00a0 %% c\n  B\n",
+  },
+  {
+    name: "agentflow: U+00A0 before a `;` on a line with a style word",
+    input: 'agentflow-beta TB\nA[style:#x]; connector "s"\u00a0;\n',
+    output: 'agentflow-beta TB\n  A["style:#x"]\n  connector s\n',
+  },
+  {
+    name: "agentflow: U+00A0 before the dropped `;` that spaces follow, after a style word",
+    input: "agentflow-beta TB\nA[style:#x]; connector s\u00a0;  \n",
+    output: 'agentflow-beta TB\n  A["style:#x"]\n  connector s\n',
+  },
+  {
+    name: "agentflow: U+00A0 after an ignored `;` at the end of a connector name",
+    input: "agentflow-beta TB\nA[style:#x]; connector s;\u00a0\n",
+    output: "agentflow-beta TB\n  A[style:#x]; connector s;\u00a0\n",
+  },
+  {
+    name: "agentflow: U+00A0 at the end of a name on a kept line, before a `;` and a statement",
+    input: "agentflow-beta TB\nA-->click;connector F\u00a0;B\n",
+    output: "agentflow-beta TB\n  A --> click;connector F\u00a0;B\n",
+  },
+  {
     name: "agentflow: a U+2028 before the text of a description block after a style word",
     input: 'agentflow-beta TB\nA["style;"];accDescr {\u2028 :#x;}\n',
     output: 'agentflow-beta TB\n  A["style;"];accDescr {\u2028 :#x;}\n',
