@@ -867,16 +867,19 @@ export function styleListEdits(
       if (range[0] !== wordsStart) break
       wordsStart = trimStyle(source, [range[1], core[1]], { isBlank })[0]
     }
-    for (const { range } of directives.toReversed()) {
+    // A value of directives alone stays with the words, so that the whitespace
+    // between the `:` and the directives, and between them, stays as written.
+    const isDirectiveValue =
+      directives.length > 0 &&
+      textRead(source, ...core)
+        .trimEnd()
+        .endsWith(":")
+    for (const { range } of isDirectiveValue ? [] : directives.toReversed()) {
       if (keepsValue || range[1] !== wordsEnd) break
-      const [, before] = trimStyle(source, [wordsStart, range[0]], {
+      wordsEnd = trimStyle(source, [wordsStart, range[0]], {
         keepsEscapedSpace: escapesComma,
         isBlank,
-      })
-      // A directive that starts the value stays with the words, so that the
-      // whitespace between the `:` and it stays as written.
-      if (source.text[before - 1] === ":") break
-      wordsEnd = before
+      })[1]
       // A space after a backslash stays, as where no directive follows it.
       if (
         joinsStyles &&

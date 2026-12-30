@@ -756,7 +756,6 @@ export function layoutStateStatement(
     ...findFloatingNoteStretches(source, statement),
     ...findSecondDescriptionStretches(source, statement, end),
     ...findBlankDescriptionStretches(source, statement, end),
-    ...findDirectiveValueStretches(source, printedStyled),
     ...(dropped === undefined
       ? []
       : [printDroppedSemicolonTail(source, dropped)]),
@@ -765,18 +764,23 @@ export function layoutStateStatement(
     statement.type === "StateDirectionStatement"
       ? keepsDirectionStatementBreak(source, statement)
       : exposesDirectionLine(source, statement, readEnd, keptBreaks, inBody)
+  const directiveValues = findDirectiveValueStretches(source, printedStyled)
+  const directiveValueStarts = new Set(
+    directiveValues.map((stretch) => stretch.start),
+  )
   const atoms = collectAtoms(
     source,
     start,
     end,
     collectValueNodes(printed, stateValueNodeTypes).filter(
       (value) =>
+        !directiveValueStarts.has(value.range[0]) &&
         !kept.some(
           (stretch) =>
             stretch.start <= value.range[0] && value.range[1] <= stretch.end,
         ),
     ),
-    kept,
+    [...kept, ...directiveValues],
   )
   replaceInAtoms(source, atoms, secondDescriptionEdits(source, statement, end))
   if (
