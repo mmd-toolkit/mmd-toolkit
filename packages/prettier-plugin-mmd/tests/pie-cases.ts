@@ -394,9 +394,9 @@ export const pieCases: readonly PieCase[] = [
     options: {},
   },
   {
-    name: "pie/title/title-text-ls-comment-then-whitespace-line-kept",
+    name: "pie/title/title-text-ls-comment-then-whitespace-line-moved",
     input: 'pie\ntitle T\u2028%% c\n \t\n"A":1\n',
-    output: 'pie\n  title T\u2028%% c\n \t\n  "A": 1\n',
+    output: 'pie\n  title T\n  %% c\n\n  "A": 1\n',
     options: {},
   },
   {

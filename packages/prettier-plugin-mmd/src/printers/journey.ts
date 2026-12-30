@@ -3,6 +3,7 @@ import type { MermaidAst } from "../parser.ts"
 import { findJourneyColons } from "./journey-alignment.ts"
 import { findJourneyKeptLines } from "./journey-kept-lines.ts"
 import {
+  findBlankRemainder,
   findJourneyPrintedEnd,
   layoutJourneyStatement,
 } from "./journey-layout.ts"
@@ -19,6 +20,8 @@ const journeyDiagram: SectionedDiagram<JourneyStatement> = {
   isSection: (statement) => statement.type === "JourneySectionStatement",
   keptLines: findJourneyKeptLines,
   printedEnd: findJourneyPrintedEnd,
+  endsWithPrintedSpace: (source, statement) =>
+    findBlankRemainder(source, statement)?.doc === " ",
   layoutHeader: layoutKeywordHeader,
   layoutStatement: (source, statement, end, options, stays, lineOf) =>
     layoutJourneyStatement(
