@@ -1,0 +1,11 @@
+gitGraph
+  commit
+  commit id%%{x}%%%%{y}%%: "a"
+  commit tag%%{x}%%%%{y}%%: "t"
+  commit type%%{x}%%%%{y}%%: HIGHLIGHT
+  commit msg%%{x}%%%%{y}%%: "m"
+  branch b order%%{x}%%%%{y}%%: 1
+  commit id: "c"
+  checkout main
+  merge b id%%{x}%%%%{y}%%: "d" tag%%{x}%%%%{y}%%: "u" type%%{x}%%%%{y}%%: REVERSE
+  cherry-pick id%%{x}%%%%{y}%%: "c" tag%%{x}%%%%{y}%%: "v"

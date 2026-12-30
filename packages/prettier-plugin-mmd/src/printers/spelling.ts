@@ -20,6 +20,7 @@ import { includesLineSeparator } from "./gap.ts"
 import { ishikawaLines } from "./ishikawa-layout.ts"
 import { keepsRootOnHeaderLine } from "./ishikawa-kept-lines.ts"
 import {
+  editsChangeIgnoredSemicolons,
   editsChangeSemicolons,
   isAfterUnclosedDirective,
   joinsNextLine,
@@ -40,6 +41,7 @@ import { findCutDirectiveGapRespellings } from "./text-runs.ts"
 import { keepQuotesOfTags, markRespelledQuotes } from "./tag-attributes.ts"
 import { collapseRuns } from "./text-runs.ts"
 import type { Source } from "./source.ts"
+import { settingsKeepHeaderName } from "./settings.ts"
 import {
   findDirectiveRangesBetween,
   findStructuralToken,
@@ -869,6 +871,7 @@ export function respellingsOf(source: Source): SourceRespellings {
     findGanttListRespellings(source, map)
     findAgentflowClassListRespellings(source, map)
     findCutDirectiveGapRespellings(source, map)
+    findBareMessageRespellings(source, map)
     findArchitectureMarkerRespellings(source, map)
     // No spelling is replaced in the text that is kept to its end (see
     // `findKeptTailStart`).
@@ -890,6 +893,69 @@ export function respellingsOf(source: Source): SourceRespellings {
     }
     respellingsOfSource.set(source, found)
   }
+  return found
+}
+
+/** Records `msg:` before each message that `introducedMessagesOf` lists. */
+function findBareMessageRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  for (const [start, end] of introducedMessagesOf(source)) {
+    const written = found.get(start)?.text ?? source.text.slice(start, end)
+    found.set(start, { end, text: `msg: ${written}`, formattedOnly: true })
+  }
+}
+
+/** The messages that `introducedMessagesOf` lists, of each source. */
+const introducedMessages = new WeakMap<Source, ReadonlyMap<number, number>>()
+
+/**
+ * The commit messages of a gitGraph written as a bare string before which
+ * `msg:` is printed, which says what the string is (docs/printed-form.md,
+ * Forms decided under rule 4), as the end of each by its start. A line keeps
+ * its bare strings where the line rule would ignore another `;` on it with
+ * `msg:` added (docs/gitgraph.md, Messages).
+ */
+export function introducedMessagesOf(
+  source: Source,
+): ReadonlyMap<number, number> {
+  let found = introducedMessages.get(source)
+  if (found !== undefined) return found
+  const { body } = source.root
+  const lines = new Map<number, Range[]>()
+  if (body.type === "GitgraphDiagram") {
+    for (const statement of body.body) {
+      if (statement.type !== "GitgraphCommitStatement") continue
+      for (const option of statement.options) {
+        if (
+          option.type !== "GitgraphMessageOption" ||
+          option.keyword !== null
+        ) {
+          continue
+        }
+        const line = lineStartOf(source, option.value.range[0])
+        const values = lines.get(line)
+        if (values === undefined) lines.set(line, [option.value.range])
+        else values.push(option.value.range)
+      }
+    }
+  }
+  found = new Map(
+    [...lines].flatMap(([line, values]) =>
+      editsChangeIgnoredSemicolons(
+        source,
+        line,
+        values.map(([start]) => ({
+          range: [start, start],
+          replacement: "msg: ",
+        })),
+      )
+        ? []
+        : values,
+    ),
+  )
+  introducedMessages.set(source, found)
   return found
 }
 
@@ -1095,6 +1161,42 @@ function isHiddenFormOfHeaderLine(
 }
 
 /**
+ * The name that the keyword of the header `text`, which ends at `end`, is
+ * printed with, or undefined where it stays as written.
+ */
+function respellHeader(
+  source: Source,
+  end: number,
+  text: string,
+): string | undefined {
+  const type = source.root.diagramType
+  // The keyword of the header stays as written, since some versions that count
+  // do not read every name of a header, except for the diagram types that every
+  // version reads and draws alike with the short name. A root that starts with
+  // `-beta` and stands on the line of the header keeps the header as written:
+  // the short name followed by it would be read as the long name, and the root
+  // would be lost. mermaid.js removes the directives before it reads the header,
+  // so they do not separate the two (docs/ishikawa.md, Header).
+  const shortName = shortHeaderNames[type]
+  if (
+    shortName !== undefined &&
+    toAsciiLowerCase(text).startsWith(shortName) &&
+    !(startsWithBetaWord(source, end) && keepsRootOnHeaderLineOf(source))
+  ) {
+    return shortName
+  }
+  if (text === "graph" && !settingsKeepHeaderName(source, "flowchart")) {
+    return "flowchart"
+  }
+  if (text === "stateDiagram" && !settingsKeepHeaderName(source, "state")) {
+    return "stateDiagram-v2"
+  }
+  return betaHeaderNames[type] === toAsciiLowerCase(text)
+    ? betaHeaderNames[type]
+    : undefined
+}
+
+/**
  * Records the respelling of the tokens that are respelled one by one: a
  * keyword, the direction of a header, the assignment of the EBNF notation, the
  * colon after the header of a cynefin, a gitGraph, or a radar diagram, and a
@@ -1184,29 +1286,9 @@ function findTokenRespellings(
     const text = source.text.slice(...token.range)
     let respelled: string | undefined
     if (token.type === "Keyword" && index === headerIndex) {
-      // The keyword of the header stays as written, since some versions that
-      // count do not read every name of a header, except for the diagram types
-      // that every version reads and draws alike with the short name.
-      // A root that starts with `-beta` and stands on the line of the header
-      // keeps the header as written: the short name followed by it would be
-      // read as the long name, and the root would be lost. mermaid.js removes
-      // the directives before it reads the header, so they do not separate the
-      // two (docs/ishikawa.md, Header).
-      const shortName = shortHeaderNames[type]
+      const name = respellHeader(source, token.range[1], text)
       const absent = absentDirectionSpelling(source)
-      respelled =
-        shortName !== undefined &&
-        toAsciiLowerCase(text).startsWith(shortName) &&
-        !(
-          startsWithBetaWord(source, token.range[1]) &&
-          keepsRootOnHeaderLineOf(source)
-        )
-          ? shortName
-          : betaHeaderNames[type] === toAsciiLowerCase(text)
-            ? betaHeaderNames[type]
-            : absent === undefined
-              ? undefined
-              : `${text} ${absent}`
+      respelled = absent === undefined ? name : `${name ?? text} ${absent}`
     } else if (token.type === "Keyword") {
       respelled =
         index === directionIndex
@@ -1276,15 +1358,22 @@ function isTouchedAfter(source: Source, offset: number): boolean {
 }
 
 /**
- * Whether a comment is the first thing after the offset in a radar or cynefin
- * diagram, the directives that are not closed left out: no statement would
- * join the header, so its colon needs no keeping. A cynefin header before a
- * comment that holds a U+2028 or a U+2029 is rejected without the colon by
- * some versions that count (docs/compatibility.md, The colon after a header).
+ * Whether a comment is the first thing after the offset in a radar, cynefin,
+ * or gitGraph diagram, the directives that are not closed left out: no
+ * statement would join the header, so its colon needs no keeping. A cynefin
+ * header before a comment that holds a U+2028 or a U+2029 is rejected without
+ * the colon by some versions that count (docs/compatibility.md, The colon after
+ * a header).
  */
 function isCommentNext(source: Source, offset: number): boolean {
   const type = source.root.body.type
-  if (type !== "RadarDiagram" && type !== "CynefinDiagram") return false
+  if (
+    type !== "RadarDiagram" &&
+    type !== "CynefinDiagram" &&
+    type !== "GitgraphDiagram"
+  ) {
+    return false
+  }
   let position = offset
   while (position < source.text.length) {
     const item = findTriviaAt(source, position)
