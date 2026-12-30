@@ -1386,10 +1386,14 @@ function layoutNoteOverLines(
         ? lines
         : [atom],
     ),
-    // Whitespace before a directive on the header line stays.
+    // Whitespace before a directive between the id and the text stays.
     rules:
       text === null ||
-      findTriviaBetween(source, statement.range[0], text.start).length > 0
+      findTriviaBetween(
+        source,
+        statement.state?.range[1] ?? statement.range[0],
+        text.start,
+      ).length > 0
         ? new Map()
         : new Map([[text.start, "none"]]),
     outdented: new Set([endKeyword.range[0]]),
@@ -1412,7 +1416,6 @@ function noteTextLines(
   if (
     source.text[text.start] !== "\n" ||
     source.text.slice(statement.range[0], text.start).includes("\n") ||
-    source.text.slice(statement.range[0], text.start).includes(";") ||
     // mermaid.js removes a directive on the header line, so the body is read
     // as without it.
     findTriviaBetween(source, text.start, statement.range[1]).length > 0 ||
@@ -1425,11 +1428,17 @@ function noteTextLines(
     settingsDeclareWhiteSpace(source) === "everywhere"
       ? null
       : paragraphNoteTextLines(source, text, indentation)
-  return withoutOuterNoteSpaces(
+  const lines = withoutOuterNoteSpaces(
     source,
     text,
     paragraph ?? firstNoteTextLine(source, text, indentation) ?? [text],
   )
+  // An empty atom at the line break after the header bounds the gap after the
+  // id there, so that a `;` that the line rule ignores in that gap is printed
+  // against the id, as before a kept body.
+  return lines[0]?.start === text.start
+    ? lines
+    : [{ start: text.start, end: text.start }, ...lines]
 }
 
 /**
