@@ -233,7 +233,8 @@ id が `;` の subgraph がある図の話です。
 `;` と `end` の間が空白だけなら同じです。
 サブグラフの中の `x["style:#y"]; w-->accTitle; end;` では、
 1 回目の整形で行を分けます。
-間にディレクティブか空の説明ブロックがある所では、行はまとめたままにします。
+`end` と `direction` の後の `;` の間に、
+ディレクティブか空の説明ブロックがある所では、行はまとめたままにします。
 
 [fixture: statements-one-per-line/acctitle-semicolon-before-a-moved-end]
 [fixture: statements-one-per-line/accdescr-semicolon-before-a-moved-end]
@@ -1490,10 +1491,9 @@ mermaid.js は `a-click`、`a*click`、
 残る `;` は、値の中のものか、改行を読み取る語の後のものです。
 `x["style:#x;"]-->accDescr; end;` がその例です。
 残る `;` がない `B["style:#x"]-->accDescr;end;` では、文ごとに行を分けます。
-その `;` の後にディレクティブがあれば、`;` は残り、`end` だけを移します。
-`x["style:#y"]-->accDescr; %%{a}%% end;` がその例です。
-数の後の `B["style:#x"]-->1accDescr;end;` では、
-mermaid.js はそこで語を読まないので、同じく `end` を移します。
+`x["style:#y"]-->accDescr; %%{a}%% end;` のように、
+その `;` の後にディレクティブがあっても、
+`B["style:#x"]-->1accDescr;end;` のように数の後でも同じです。
 
 [fixture: statements-one-per-line/end-kept-after-word]
 [fixture: statements-one-per-line/end-kept-after-number-and-word]
@@ -1573,7 +1573,7 @@ flowchart LR
   I[style:#x;] --> J; --> L
 ```
 
-文が id `accTitle`、`accDescr`、`click`、`call`、`href` のどれかで終わり、
+文が id `click`、`call`、`href` のどれかで終わり、
 次の文との間を `;` が区切るときも、文を行にまとめ、`;` をその位置に残します。
 id が `A-->call;` のようにリンクの末尾にあるときも同じです。
 文が id `direction` か `direction` で終わる id で終わり、
@@ -1585,10 +1585,10 @@ id が `A-->call;` のようにリンクの末尾にあるときも同じです�
 `v` と `*` の後の語も同じです。
 `A-->1click`、`A--x1click`、`A-->v*click` の数字、`v`、`*` は、
 それだけで 1 つの単位になるので、改行の前の `click` はキーワードです。
-数の後の `accTitle` と `accDescr` は、次の文が `:` で始まるときだけ数えます。
+`accTitle` と `accDescr` は、次の文が `:` で始まるときだけ数えます。
 この 2 語が改行を読み取るのは `:` か `{` の前だけで、
 `{` で始まる文はないためです。
-`A-->1accDescr;:` は 1 行のままにし、`A-->1accDescr;B` は行を分けます。
+`A-->accDescr;:` は 1 行のままにし、`A-->accDescr;B` は行を分けます。
 `accTitle:` と `accDescr:` の値の中では数えません。
 mermaid.js は値を行末まで読むからです。
 id が `;` の subgraph がある図では、
@@ -1635,6 +1635,7 @@ subgraph の外のように 2 つ目の `;` が落ちるところでは、
 [fixture: statements-one-per-line/semicolon-after-accessibility-title-value-ending-in-a-word-split]
 [fixture: statements-one-per-line/semicolon-after-accessibility-description-value-before-directive-split]
 [fixture: statements-one-per-line/semicolon-after-word-before-a-dropped-semicolon-in-a-subgraph]
+[fixture: statements-one-per-line/semicolon-after-accessibility-word-split]
 [test: flowchart: keeps the ; after 1accDescr with U+2028 after it]
 [test: flowchart: keeps the ; after 1accDescr with U+2029 after it]
 [fixture: statements-one-per-line/semicolon-after-id-ending-in-a-word-split]
@@ -1784,9 +1785,8 @@ flowchart LR
 文では（[文の文脈](../../spec/docs/diagrams/flowchart.ja.md#文の文脈)を参照）、
 頂点の id の後と同じく、`click`、`call`、`href` は、
 改行を含む空白が後に続くとキーワードになります。
-一覧のほかの単語 `accTitle`、`accDescr` は、
-文のテキストと一覧を共用しているために入っています。
-そこで `;` を残しても、mermaid.js が読むものは変わりません。
+`accTitle` と `accDescr` の後では、文の後と同じく、
+`:` が続くときだけ `;` を保ちます。
 `direction` で終わる名前の後の `;` は、id の後と同じく、
 方向の値が続くときだけ残ります。
 
@@ -1808,9 +1808,10 @@ mermaid.js はテキストを読む前にディレクティブを取り除くか
 
 [fixture: statements-one-per-line/semicolon-after-word-cut-by-directive-kept]
 
-`accTitle` で終わる名前の後の `;` は独立した文として、
-subgraph 内の単独の行に置きます。
-subgraph のメンバーの 1 つだからです。
+名前が `accTitle` で終わる `subgraph` の行の後で、
+単独の行にある `;` は subgraph の空の文で、
+ほかのそのような `;` と同じように残すか取り除きます。
+詳しくは [セミコロン](#セミコロン)を参照してください。
 
 [fixture: statements-one-per-line/name-followed-by-empty-statement]
 

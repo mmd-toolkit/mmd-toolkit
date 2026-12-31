@@ -221,7 +221,7 @@ statement or of a subgraph name, that the rule ignores only once an `end` after
 it goes to a line of its own, with only whitespace between the two: in
 `x["style:#y"]; w-->accTitle; end;` in a subgraph, the line is split at the
 first formatting. Where a directive or an empty description block stands between
-them, the line keeps its statements together.
+an `end` and the `;` after `direction`, the line keeps its statements together.
 
 [fixture: statements-one-per-line/acctitle-semicolon-before-a-moved-end]
 [fixture: statements-one-per-line/accdescr-semicolon-before-a-moved-end]
@@ -1489,11 +1489,9 @@ printed with `a-click` and `end` on lines of their own, without the `;`.
 moves after them. With an earlier `;` of the line that stays, one in a value or
 one after a word that reads the line break, as in
 `x["style:#x;"]-->accDescr; end;`, the line stays joined. Without one, as in
-`B["style:#x"]-->accDescr;end;`, the statements go to lines of their own. A
-directive after that `;` on the line keeps it, so only `end` moves, as in
-`x["style:#y"]-->accDescr; %%{a}%% end;`. After a number, as in
-`B["style:#x"]-->1accDescr;end;`, mermaid.js reads no word there, and `end`
-moves as well.
+`B["style:#x"]-->accDescr;end;`, the statements go to lines of their own, also
+with a directive after that `;`, as in `x["style:#y"]-->accDescr; %%{a}%% end;`,
+and after a number, as in `B["style:#x"]-->1accDescr;end;`.
 
 [fixture: statements-one-per-line/end-kept-after-word] [fixture:
 statements-one-per-line/end-kept-after-number-and-word] [fixture:
@@ -1581,20 +1579,20 @@ flowchart LR
 ```
 
 A line also keeps its statements together and its `;` in place when a statement
-on it ends with one of the ids `accTitle`, `accDescr`, `click`, `call`, or
-`href`, and a `;` separates it from the next statement, also where the id is the
-end of a link, as in `A-->call;`. So does a statement that ends with the id
-`direction`, or with an id that ends with `direction`, where a direction value
-(`TB`, `BT`, `RL`, `LR`, or `TD`) is the next text after the `;`: with a line
-break there, mermaid.js would read the two lines as a direction line. Where no
-value follows, the statements go to lines of their own, as `A-->direction;B` is
-printed `A --> direction` and `B`. A word after a number, or after a `v` and a
-`*`, counts too: in `A-->1click`, `A--x1click`, and `A-->v*click` the digits,
-the `v`, and the `*` are units of their own, so `click` before a line break is
-the keyword. `accTitle` and `accDescr` after a number count only where the next
-statement starts with `:`, since they read a line break only before a `:` or a
-`{`, and no statement starts with `{`: `A-->1accDescr;:` stays on one line, and
-`A-->1accDescr;B` is split. Inside an `accTitle:` or `accDescr:` value they do
+on it ends with one of the ids `click`, `call`, or `href`, and a `;` separates
+it from the next statement, also where the id is the end of a link, as in
+`A-->call;`. So does a statement that ends with the id `direction`, or with an
+id that ends with `direction`, where a direction value (`TB`, `BT`, `RL`, `LR`,
+or `TD`) is the next text after the `;`: with a line break there, mermaid.js
+would read the two lines as a direction line. Where no value follows, the
+statements go to lines of their own, as `A-->direction;B` is printed
+`A --> direction` and `B`. A word after a number, or after a `v` and a `*`,
+counts too: in `A-->1click`, `A--x1click`, and `A-->v*click` the digits, the
+`v`, and the `*` are units of their own, so `click` before a line break is the
+keyword. `accTitle` and `accDescr` count only where the next statement starts
+with `:`, since they read a line break only before a `:` or a `{`, and no
+statement starts with `{`: `A-->accDescr;:` stays on one line, and
+`A-->accDescr;B` is split. Inside an `accTitle:` or `accDescr:` value they do
 not count, since mermaid.js reads the value to the end of its line. In a
 subgraph of a diagram where a subgraph has the id `;` (see
 [Semicolons](#semicolons)), the second `;` of `A-->1accDescr;;:` is an empty
@@ -1672,6 +1670,7 @@ statements-one-per-line/semicolon-after-accessibility-description-value-before-d
 [test: flowchart: keeps the ; after 1accDescr with U+2028 after it] [test:
 flowchart: keeps the ; after 1accDescr with U+2029 after it] [fixture:
 statements-one-per-line/semicolon-after-word-before-a-dropped-semicolon-in-a-subgraph]
+[fixture: statements-one-per-line/semicolon-after-accessibility-word-split]
 
 mermaid.js reads the whitespace after these words, line breaks included, with
 the word: `accTitle ; :` is the vertices `accTitle` and `:`, while `accTitle`
@@ -1808,10 +1807,9 @@ stays. A name is read in the units of a statement, where `click`, `call`, and
 `href` are keywords with the whitespace after them, a line feed included, as
 after the id of a vertex (see
 [The statement context](../../spec/docs/diagrams/flowchart.md#the-statement-context)).
-The other words of the list, `accTitle` and `accDescr`, are there because the
-list is shared with the text of a statement, and keeping a `;` there changes
-nothing that mermaid.js reads. A `;` after a name that ends with `direction`
-stays only where a direction value follows it, as after an id.
+`accTitle` and `accDescr` keep it only where a `:` follows, as after a
+statement. A `;` after a name that ends with `direction` stays only where a
+direction value follows it, as after an id.
 
 [fixture: statements-one-per-line/semicolon-after-name-word-kept] [fixture:
 statements-one-per-line/direction-name-before-value] [corpus fixture:
@@ -1831,8 +1829,9 @@ directives before it reads the text.
 
 [fixture: statements-one-per-line/semicolon-after-word-cut-by-directive-kept]
 
-A `;` after a name ending in `accTitle` is a statement of its own and stands on
-its own line inside the subgraph, since it is one of the subgraph's members.
+A `;` on a line of its own after a `subgraph` line whose name ends in `accTitle`
+is an empty statement of the subgraph, and goes or stays as any such `;` does
+(see [Semicolons](#semicolons)).
 
 [fixture: statements-one-per-line/name-followed-by-empty-statement]
 

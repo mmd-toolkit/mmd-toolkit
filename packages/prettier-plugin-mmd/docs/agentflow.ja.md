@@ -3981,7 +3981,7 @@ Agentflow の `end` は、スペースとタブだけを取り、改行は取り
 [test: agentflow: U+2029 after the `end` of a flow on a kept line, then a statement]
 [test: agentflow: U+2029 after the `end` of a flow on a kept line, then a line break and a statement]
 
-文か名前が `accTitle`、`accDescr`、`click`、`call`、`href` で終わる場合は、
+文か名前が `click`、`call`、`href` で終わる場合は、
 その後の区切りセミコロンを保ちます。
 `direction` で終わる場合は、次の文字列が方向の値 (`TB`、`BT`、`RL`、`LR`、
 `TD`) のときだけ保ちます。
@@ -3991,13 +3991,14 @@ Agentflow の `end` は、スペースとタブだけを取り、改行は取り
 `v` と `*`、文字列だけがある場合も同じですが、
 `A --> a-click` のように語がより長い id の一部である場合は違います。
 対象にするどの版でも、区切りセミコロンを改行に置き換えると、
-`A --> direction; TB` と `accTitle ; :` は図が変わり、
+`A --> direction; TB` は図が変わり、
 `call` と `B` を別々の行に置いた形は拒否されるためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-数の後の `accTitle` と `accDescr` では、次の文が `:` で始まるときだけ保ちます。
-`A --> 1accDescr;:` は 1 行のままにし、`A --> 1accDescr; B` は行を分けます。
+`accTitle` と `accDescr` の後では、次の文が `:` で始まるときだけ保ちます。
+`accTitle ; :` は、そこを改行にすると図が変わるためです。
+`A --> accDescr;:` は 1 行のままにし、`A --> accDescr; B` は行を分けます。
 `accTitle:` と `accDescr:` の値の中では数えません。
 mermaid.js は値を行末まで読むからです。
 id が `;` の subgraph か flow がある図では、
@@ -4020,6 +4021,7 @@ mermaid.js はブロックの後の空白を空白だけの style と読み、
 ブロックを別の行にすると、
 `themeCSS` がリンクに与える塗りがそのリンクに付きます。
 
+[fixture: kept-lines/accessibility-word-separator-split]
 [fixture: kept-lines/word-separator-kept]
 [fixture: kept-lines/direction-before-other-text]
 [fixture: kept-lines/word-after-a-number-separator-kept]

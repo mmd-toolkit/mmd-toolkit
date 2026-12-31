@@ -104,7 +104,6 @@ import {
   findTriviaBetween,
   textRead,
   findTokenEndingBefore,
-  isDigit,
 } from "./source.ts"
 
 export type GraphStatement = FlowchartStatement | AgentflowStatement
@@ -677,11 +676,11 @@ function holdsOtherSemicolon(
  * statement context), so `directiondirection ; TB` is two vertices, while
  * `directiondirection` and `TB` on two lines is a direction statement.
  * `fill:click` and `v*click` end with a `click` unit; `xclick`, `x-click`, and
- * `_click` do not. After a number, as in `1accDescr`, `accTitle` and
- * `accDescr` take the line break only where a `:` follows the text, which ends
- * at `end`: with the lines `1accDescr` and `B` the line break ends a statement
- * as the `;` did. Nor do they take it inside an `accTitle:` or `accDescr:`
- * value, which mermaid.js reads to the end of its line.
+ * `_click` do not. `accTitle` and `accDescr` take the line break only where a
+ * `:` follows the text, which ends at `end`: with the lines `accTitle` and `B`
+ * the line break ends a statement as the `;` did. Nor do they take it inside an
+ * `accTitle:` or `accDescr:` value, which mermaid.js reads to the end of its
+ * line.
  */
 export function endsWithWordReadWithLineBreaks(
   source: Source,
@@ -694,7 +693,6 @@ export function endsWithWordReadWithLineBreaks(
     if (!endsWithLastUnit(source, last, word)) return false
     return (
       (word !== "accTitle" && word !== "accDescr") ||
-      !isDigit(last.text[last.text.length - word.length - 1]) ||
       (!nodesAt(source, end - 1).some(isAccessibilityLineStatement) &&
         isFollowedByColon(source, end))
     )
