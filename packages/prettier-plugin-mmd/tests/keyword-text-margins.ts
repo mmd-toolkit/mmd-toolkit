@@ -1,3 +1,4 @@
+import type { Root } from "@mmd-toolkit/ast"
 import type { DbSummary } from "@mmd-toolkit/tests"
 import { restoreStrings } from "./db-restore.ts"
 import { withoutBlanks } from "./db-values.ts"
@@ -206,6 +207,67 @@ function isSameText(ends: Ends, written: string, printed: string): boolean {
     printed === written ||
     (written === withoutTrailingBlanks(written) && printed === `${written} `)
   )
+}
+
+/** The text without the U+2028 and U+2029 at its end. */
+function withoutSeparatorsAtEnd(text: string): string {
+  let end = text.length
+  while (text[end - 1] === "\u2028" || text[end - 1] === "\u2029") end--
+  return text.slice(0, end)
+}
+
+/**
+ * Restores the U+2028 and U+2029 at the end of the last section name or date
+ * format that the formatter leaves out before a last comment line
+ * (docs/compatibility.md, A comment line after U+2028 or U+2029). The section
+ * or the date format has to be the last statement of the written text, with
+ * comments and no directive after it. A space or a tab of it stays. A date
+ * format that holds more than blanks is restored with the texts after a keyword.
+ */
+export function lastTextSeparatorDbForFormattingComparison(
+  before: DbSummary | null,
+  after: DbSummary | null,
+  { body, comments, directives }: Root,
+): DbSummary | null {
+  if (before === null || after === null) return after
+  if (body.type !== "GanttDiagram" && body.type !== "JourneyDiagram")
+    return after
+  const statement = body.body.at(-1)
+  if (
+    statement?.type !== "GanttSectionStatement" &&
+    statement?.type !== "JourneySectionStatement" &&
+    statement?.type !== "GanttDateFormatStatement"
+  )
+    return after
+  const [, textEnd] = statement.range
+  // The tree also holds a directive that is written in a comment.
+  if (
+    !comments.some(({ range }) => range[0] >= textEnd) ||
+    directives.some(
+      ({ range: [from, to] }) =>
+        from >= textEnd &&
+        !comments.some(({ range }) => range[0] <= from && to <= range[1]),
+    )
+  )
+    return after
+  if (statement.type === "GanttDateFormatStatement") {
+    const format = before.dateFormat
+    // The `D` alone is another format than with a character after it.
+    return typeof format === "string" &&
+      after.dateFormat !== "D" &&
+      withoutSeparatorsAtEnd(format) === after.dateFormat
+      ? { ...after, dateFormat: format }
+      : after
+  }
+  const written = before.sections
+  const printed = after.sections
+  if (!Array.isArray(written) || !Array.isArray(printed)) return after
+  const name = written.at(-1)
+  if (typeof name !== "string" || written.length !== printed.length)
+    return after
+  return withoutSeparatorsAtEnd(name) === printed.at(-1)
+    ? { ...after, sections: [...printed.slice(0, -1), name] }
+    : after
 }
 
 /**

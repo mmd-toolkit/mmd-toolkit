@@ -133,12 +133,9 @@ function findDeclarations(
  * Where each `[` stands in the selector of a rule, that is, in the text before
  * its `{`: outside a comment, a string, and the text of a `url(` that holds no
  * string, and not written by an escape. A `[` in the value of a declaration, and
- * in a text that no `{` follows, is in no selector. Of a text that starts inside
- * a rule (`rule`), only the selectors after that rule has closed count: a rule
- * nested in the rule of a class selects among the elements inside the element
- * that has the class, where mermaid.js writes no class of the diagram. The
- * comments are read as `reading` says (`CssReading.readsStylisComments`), and a
- * `[` that both readings find is listed twice.
+ * in a text that no `{` follows, is in no selector. The comments are read as
+ * `reading` says (`CssReading.readsStylisComments`), and a `[` that both
+ * readings find is listed twice.
  */
 export function findSelectorBrackets(
   css: string,
@@ -161,10 +158,8 @@ function findBracketsOfSelectors(
 ): readonly number[] {
   const found: number[] = []
   scanCss(css, startsIn, stylis, {
-    selector(brackets, place) {
-      if (startsIn !== "rule" || !place.includes(ruleOfText)) {
-        appendItems(found, brackets)
-      }
+    selector(brackets) {
+      appendItems(found, brackets)
     },
   })
   return found
@@ -272,9 +267,9 @@ interface CssVisitor {
   declaration?(name: string, value: string, place: DeclarationPlace): void
   /**
    * The index of each `[` that opens a pair in the text before the `{` of a
-   * rule, and the blocks that the rule stands in.
+   * rule.
    */
-  selector?(brackets: readonly number[], place: DeclarationPlace): void
+  selector?(brackets: readonly number[]): void
   /** A `}` that ends a block, with the number of blocks that it stands in after it. */
   blockEnd?(depth: number): void
 }
@@ -317,13 +312,9 @@ function scanCss(
       const [name, nameEnd] = readName(css, index, stylis)
       index = skipSpaceAndComments(css, nameEnd, stylis)
       if (name !== "" && css[index] === ":") {
-        const [value, valueEnd] = readComponentValues(
-          css,
-          index + 1,
-          "",
-          stylis,
-          brackets,
-        )
+        const [value, valueEnd] = name.startsWith("--")
+          ? readCustomPropertyValue(css, index + 1, stylis)
+          : readComponentValues(css, index + 1, "", stylis, brackets)
         index = valueEnd
         // A `{` after the value starts a rule that the name began, as in
         // `a:hover { … }`: the text is no declaration, and its block is read.
@@ -334,7 +325,7 @@ function scanCss(
         index = readComponentValues(css, start, "", stylis, brackets)[1]
       }
     }
-    if (css[index] === "{") visitor.selector?.(brackets, openings)
+    if (css[index] === "{") visitor.selector?.(brackets)
   }
 }
 
@@ -421,6 +412,30 @@ function readName(css: string, from: number, stylis: boolean): Read {
       return [name, index]
     }
   }
+}
+
+/**
+ * The value of a custom property that stands from the index. CSS and stylis
+ * read a `{ … }` in it as a part of it, so it ends only at a `;` or a `}`
+ * outside its braces: nothing in it is a declaration or a selector.
+ */
+function readCustomPropertyValue(
+  css: string,
+  from: number,
+  stylis: boolean,
+): Read {
+  let [value, index] = readComponentValues(css, from, "", stylis, [])
+  let depth = 0
+  while (index < css.length) {
+    const character = css[index]
+    if (depth === 0 && character !== "{") break
+    if (character === "{") depth++
+    if (character === "}") depth--
+    const [rest, end] = readComponentValues(css, index + 1, "", stylis, [])
+    value += character + rest
+    index = end
+  }
+  return [value, index]
 }
 
 /**

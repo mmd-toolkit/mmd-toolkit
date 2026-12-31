@@ -2636,7 +2636,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   Wardley、railroad、treeView の図の `title`、`accTitle:`、`accDescr:` と、
   use case 図と agentflow 図の `accTitle:`、`accDescr:` は例外です。
   このキーワードの後の隙間は、ほかの隙間と同じく印字します。
-  `title`、空白、U+2029、`style:#x;` は `title style:#x;` と印字します。
+  `title`、空白、U+2029、`style:#x;` は `title style:#x` と印字します。
 
   [test: a separator after the keyword of a title or an accessibility line with a `;` that the line rule ignores]
 
