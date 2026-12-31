@@ -750,7 +750,7 @@ export function printAccessibilityLine(
   if (
     keepsBracesAfterSeparator(
       source,
-      statement,
+      statement.range,
       stretch?.start ?? statement.range[0],
     )
   ) {
@@ -1062,21 +1062,21 @@ export function printDescriptionBeforeSemicolon(
 }
 
 /**
- * Whether the block `statement` keeps its braces for a `;` that separates
- * statements before it on its printed line, which starts at `start`: the line
- * rule ignores a `;` of the text, and the braces show that this one separates
- * nothing (docs/compatibility.md, A description block on one line).
+ * Whether the description block at `block` keeps its braces for a `;` that
+ * separates statements before it on its printed line, which starts at `start`:
+ * the line rule ignores a `;` of the text, and the braces show that this one
+ * separates nothing (docs/compatibility.md, A description block on one line).
  */
 function keepsBracesAfterSeparator(
   source: Source,
-  statement: Positioned,
+  block: readonly [number, number],
   start: number,
 ): boolean {
   return (
-    findTokensBetween(source, ...statement.range).some(
+    findTokensBetween(source, ...block).some(
       (token) => token.type === "IgnoredSemicolon",
     ) &&
-    findTokensBetween(source, start, statement.range[0]).some(
+    findTokensBetween(source, start, block[0]).some(
       (token) => token.type === "Punctuator" && token.value === ";",
     )
   )
@@ -1164,7 +1164,7 @@ export function descriptionFormOf(
       bodyTypesEndingKeywordLineAtColon.has(source.root.body.type)) ||
     // An added line break ends the line of the separator.
     (!(joiningChanges && !keepsBreak) &&
-      keepsBracesAfterSeparator(source, statement, start))
+      keepsBracesAfterSeparator(source, statement.range, start))
   // A line that the line rule reads is split after a block too, where the
   // `;` that it then reads can be left out (docs/compatibility.md, Lines that
   // hold a `;`). A graph decides this with its members.

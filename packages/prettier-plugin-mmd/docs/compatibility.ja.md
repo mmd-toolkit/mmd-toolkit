@@ -6149,8 +6149,8 @@ Chromium が改行ではなく本文の文字として読むので、書かれ�
 `accDescr {`、U+2028、空白 2 つ、`x`、改行、`y}` は、`accDescr {`、`x`、`y`、
 `}` の 4 行に印字します。
 その行に、行の規則が無視する `;` があるところでも残るので、
-flowchart の行 `A; accDescr {`、U+2028、空白 2 つ、`a style:#x  ; c}`
-では残ります。
+flowchart の行 `A; accDescr {`、U+2028、空白 2 つ、
+`a style:#x  ; c}` では残ります。
 `;` を含む C4 のブロックは、
 [説明ブロック](./c4.ja.md#説明ブロック)が述べるとおり、
 全体が書かれたまま残ることがあるので、`accDescr {`、U+2028、空白 2 つ、`a ;`、
@@ -18006,11 +18006,12 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   flowchart の `A; accDescr {`、`style:#x;y`、`}` の 3 行のように、
   整形ツールがブロックの前で行を分けるところでは、
   ブロックをコロンの形で印字します。
-  その区切りがなければ、`accDescr {style:#x;y}` は `accDescr: style:#x;y`
-  と印字します。
+  その区切りがなければ、
+  `accDescr {style:#x;y}` は `accDescr: style:#x;y` と印字します。
   規則は、そこから同じ `;` を無視します。
-  文字列の中の `;` は何も区切らないので、ER の図の
-  `A["a;b"] accDescr {style:#x;y}` のブロックも、コロンの形で印字します。
+  文字列の中の `;` は何も区切らないので、
+  ER の図の `A["a;b"] accDescr {style:#x;y}` のブロックも、
+  コロンの形で印字します。
 
   [fixture: flowchart/accessibility-lines/block-text-semicolon-after-plain-text-converted]
   [fixture: flowchart/accessibility-lines/block-semicolon-after-statement-separator-extent-kept]
