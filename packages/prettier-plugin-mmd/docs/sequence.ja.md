@@ -2599,8 +2599,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   このためには残しません。
   空白にすると、ER 図と requirement 図の `accDescr {`、U+2028、
   `"direction LR"}` は、数える版の一部で違う図になります。
-  行の規則が無視する `;` のために 1 行のまま残る `accDescr {`、U+2028、
-  `style:#x} direction LR;;` は、flowchart と agentflow の図で、
+  行の規則が無視する `;` のために 1 行のまま残る `A; accDescr {`、U+2028、
+  `style:#x} direction LR;;C` は、flowchart と agentflow の図で、
   数えるすべての版で違う図になります。
   flowchart は、そのようなテキストを含み、方向の文でない行を、
   丸ごと書かれたまま残します（[字下げ](./flowchart.ja.md#字下げ)）。
@@ -2637,7 +2637,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   Wardley、railroad、treeView の図の `title`、`accTitle:`、`accDescr:` と、
   use case 図と agentflow 図の `accTitle:`、`accDescr:` は例外です。
   このキーワードの後の隙間は、ほかの隙間と同じく印字します。
-  `title`、空白、U+2029、`style:#x;` は `title style:#x;` と印字します。
+  `title`、空白、U+2029、`style:#x;` は `title style:#x` と印字します。
 
   [test: a separator after the keyword of a title or an accessibility line with a `;` that the line rule ignores]
 
