@@ -6729,12 +6729,69 @@ flowchart line] [test: U+2028 between a directive and a unit at the start of a
 flowchart line] [test: U+2029 between a directive and a unit at the start of a
 flowchart line]
 
-A gap between two units that holds a U+2028 or U+2029 stays as written, since
-replacing the character would join the two segments that the line rule reads.
+A gap between two units that holds a U+2028 or U+2029, in a statement of which a
+line keeps its statements together for a `;` (see [Semicolons](#semicolons)),
+stays as written where the diagram, read without the directives, holds `style`
+or `classDef` and a `#`, or where it holds `%%}%%`. The whole diagram is asked,
+not the line, since what is printed on such a line depends on other statements.
+In a diagram that holds neither, the line rule ignores nothing and `%%}%%` takes
+nothing, so the rules above print the gap. The lines of a subgraph header or of
+the header of the diagram end with the one that holds the last character of the
+header.
+
+[test: U+2028 before a directive on a kept flowchart line that a subgraph header
+follows] [test: U+2028 before a directive on a kept flowchart line that a
+subgraph header starts] [test: U+2028 before an init directive after a percent
+brace sequence in a statement before on a kept flowchart line]
+
+In another statement the character stays where the statement, read without the
+directives, holds `style` or `classDef` and a `#`, since replacing the character
+can join two segments that mermaid.js reads apart there: the line rule can then
+ignore a `;` of the joined line. The condition is wider than the rule, which
+also needs a `:` and a `;`: formatting drops a `;` at the end of a line, so a
+condition on the `;` would print the gap otherwise the second time. The
+statement is read whole, from its first line to its last: one that the source
+writes on several lines can be printed on one, though not where comment lines
+stand in it, and the body of a description block moves below its `{`, so a
+condition on one line of the source would print the gap otherwise the second
+time. A statement that is printed on another line, as one after a `;` or below a
+header can be, is not read.
+
+[test: U+2028 beside a directive between a `:` and a `#` of a flowchart] [test:
+U+2028 before a directive in a flowchart statement before one with a `style` and
+a `#`] [test: U+2028 before a directive in a flowchart header before a statement
+with a `style` and a `#`] [test: U+2028 before a directive in a subgraph header
+before a statement with a `style` and a `#`] [test: a flowchart keeps U+2028 and
+a directive in the gap between a node and an arrow as written] [test: U+2028
+before a directive on a line with a `style` that a directive splits] [test:
+U+2028 before a directive in a flowchart statement that the source breaks before
+its second label] [test: U+2028 before a directive in a flowchart statement that
+the source breaks before its arrow] [test: U+2028 before a directive in a
+description block of a flowchart]
+
+It also stays where the statement holds `%%}%%` before it. Before mermaid.js
+reads the directives, it removes such a `%%` with the rest of its line, only
+where a line with text follows and no U+2028 or U+2029 stands between the `%%`
+and the line break, so replacing the character would let it remove an init
+directive that stands behind it. Whether a line follows is not asked: formatting
+drops a line of `;`, so a condition on it would print the gap otherwise the
+second time.
+
+[test: U+2028 before an init directive on a flowchart line that holds a percent
+brace sequence] [test: U+2028 before an init directive behind a percent brace
+sequence on a flowchart line that a line of semicolons follows] [test: U+2028
+before an init directive that a percent brace sequence follows on a flowchart
+line]
+
+Elsewhere the rules above print the gap, since nothing there is read by the
+segment.
 
 [test: U+2028 before a directive in the gap of a flowchart] [test: U+2029 after
-a directive in the gap of a flowchart] [test: U+2028 beside a directive between
-a `:` and a `#` of a flowchart]
+a directive in the gap of a flowchart] [test: U+2028 beside a directive on a
+`style` line] [test: U+2028 beside a directive on a `classDef` line] [test:
+U+2028 beside a directive on a `linkStyle` line] [test: U+2028 beside a
+directive on an `accTitle` line] [test: a U+2028 after a directive at the start
+of the accDescr line of a flowchart]
 
 A `;` that the line rule ignores (see [Semicolons](#semicolons)) in the gap of a
 directive stays in the order written, and the space of the rule stands before

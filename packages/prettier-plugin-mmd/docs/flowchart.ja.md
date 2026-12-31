@@ -6949,12 +6949,70 @@ Db も描画も同じです。
 [test: U+2028 between a directive and a unit at the start of a flowchart line]
 [test: U+2029 between a directive and a unit at the start of a flowchart line]
 
-2 つの単位の間にある、U+2028 か U+2029 を含む隙間は、書かれたまま残します。
-その文字を置き換えると、行の規則が読む 2 つの区間をつないでしまうからです。
+2 つのものの間の隙間に U+2028 か U+2029 があり、
+その文のどれかの行が `;`
+のために文をまとめて残す行（[セミコロン](#セミコロン)を参照）のときは、
+図の全体を調べます。
+ディレクティブを除いて読んで `style` か `classDef` と `#` があるか、
+`%%}%%` があれば、隙間は書かれたまま残します。
+行ではなく図の全体を調べるのは、
+そのような行に何が印字されるかがほかの文で決まるからです。
+どちらもない図では、行の規則は何も無視せず、`%%}%%` は何も取り除かないので、
+上の決まりで隙間を印字します。
+subgraph の見出しと図の見出しの行は、見出しの最後の文字がある行までです。
+
+[test: U+2028 before a directive on a kept flowchart line that a subgraph header follows]
+[test: U+2028 before a directive on a kept flowchart line that a subgraph header starts]
+[test: U+2028 before an init directive after a percent brace sequence in a statement before on a kept flowchart line]
+
+そのほかの文では、
+ディレクティブを除いて読んで `style` か `classDef` と `#` があれば、
+文字を残します。
+そこで文字を置き換えると、mermaid.js が別々に読む 2 つの区間がつながり、
+行の規則がつないだ行の `;` を無視することがあるからです。
+この条件は、規則より広くしています。
+規則には `:` と `;` も要りますが、整形は行末の `;` を落とすので、
+`;` を条件にすると、2 回目の整形で隙間の印字が変わるからです。
+文は最初の行から最後の行まで丸ごと読みます。
+元の文章が何行かに分けて書いた文は、
+中にコメント行がなければ 1 行に印字することがあり、
+説明ブロックの本文は `{` の下の行へ移すので、元の 1 行だけを条件にすると、
+2 回目の整形で隙間の印字が変わるからです。
+`;` の後の文や見出しの下の文のように、別の行に印字される文は読みません。
+
+[test: U+2028 beside a directive between a `:` and a `#` of a flowchart]
+[test: U+2028 before a directive in a flowchart statement before one with a `style` and a `#`]
+[test: U+2028 before a directive in a flowchart header before a statement with a `style` and a `#`]
+[test: U+2028 before a directive in a subgraph header before a statement with a `style` and a `#`]
+[test: a flowchart keeps U+2028 and a directive in the gap between a node and an arrow as written]
+[test: U+2028 before a directive on a line with a `style` that a directive splits]
+[test: U+2028 before a directive in a flowchart statement that the source breaks before its second label]
+[test: U+2028 before a directive in a flowchart statement that the source breaks before its arrow]
+[test: U+2028 before a directive in a description block of a flowchart]
+
+文の中で、文字より前に `%%}%%` があるときも残します。
+mermaid.js はディレクティブを読む前に、
+そのような `%%` を行の残りと一緒に取り除きます。
+取り除くのは、後ろに文字のある行が続き、
+`%%` と改行の間に U+2028 と U+2029 がないときだけなので、文字を置き換えると、
+後ろにある init ディレクティブが取り除かれるからです。
+後ろに行が続くかどうかは見ません。
+整形は `;` だけの行を落とすので、それを条件にすると、
+2 回目の整形で隙間の形が変わります。
+
+[test: U+2028 before an init directive on a flowchart line that holds a percent brace sequence]
+[test: U+2028 before an init directive behind a percent brace sequence on a flowchart line that a line of semicolons follows]
+[test: U+2028 before an init directive that a percent brace sequence follows on a flowchart line]
+
+それ以外では、区間で読み分けるものがないので、上の決まりで隙間を印字します。
 
 [test: U+2028 before a directive in the gap of a flowchart]
 [test: U+2029 after a directive in the gap of a flowchart]
-[test: U+2028 beside a directive between a `:` and a `#` of a flowchart]
+[test: U+2028 beside a directive on a `style` line]
+[test: U+2028 beside a directive on a `classDef` line]
+[test: U+2028 beside a directive on a `linkStyle` line]
+[test: U+2028 beside a directive on an `accTitle` line]
+[test: a U+2028 after a directive at the start of the accDescr line of a flowchart]
 
 ディレクティブの隙間に行の規則が無視する `;` があれば、
 `;` とディレクティブは書かれた順のままにし、
