@@ -3209,7 +3209,7 @@ const findTitleAndAccessibilityStarts = readOnce((diagram) => {
  * them: the unit after the gap reads exactly one whitespace character, so a
  * space after the directive would leave two (docs/flowchart.md, Directives).
  * Where it has no rule and a title or an accessibility statement follows on the
- * line, the space written after the directives stays too (docs/flowchart.md,
+ * line, the space written after the directives stays too (docs/sequence.md,
  * Directives; docs/er.md, Accessibility statements).
  * Where the rule is `none`, the items touch what is on both sides.
  *
@@ -3375,7 +3375,7 @@ export function printAbsentItems(
   const textStart = place.textStart ?? end
   // Before a title or an accessibility statement that stays on the line of what
   // is before it, the whitespace after the directives is kept, as before any
-  // other text of a line (docs/flowchart.md, Directives; docs/er.md and
+  // other text of a line (docs/sequence.md, Directives; docs/er.md and
   // docs/requirement.md, Accessibility statements).
   const staysSpaced =
     rule === undefined &&
