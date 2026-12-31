@@ -21189,7 +21189,11 @@ directive, keep such a `;` where it is a unit of the statement.
 er/semicolons-at-the-end-of-a-style-statement/directive-after-whitespace-before-unit-kept]
 
 At the end of a statement, a `;` after a directive that is not closed is printed
-as written, and so is an ignored `;` beside another `;`. The documents of
+as written, and so is an ignored `;` beside another `;`. In a venn diagram, the
+`;` that ends a style statement at the end of a line is dropped where the
+directive has one word after its name, unless the line break can change how what
+follows is read (see
+[Venn](./venn.md#semicolons-at-the-end-of-a-style-statement)). The documents of
 [block](./block.md#semicolons-at-the-end-of-a-style-statement),
 [class](./class.md#semicolons-at-the-end-of-a-style-statement),
 [ER](./er.md#semicolons-at-the-end-of-a-style-statement),

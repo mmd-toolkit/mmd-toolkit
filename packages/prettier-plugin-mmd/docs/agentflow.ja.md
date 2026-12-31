@@ -3941,14 +3941,19 @@ mermaid.js はブロックの後の空白を空白だけの style と読み、
 [fixture: kept-lines/acc-descr-after-a-number-before-a-member-colon-split]
 [corpus fixture: agentflow/gram-empty-description-splits-interpolate-spaces]
 
-未閉鎖ディレクティブを終えるセミコロンは元の位置に保ちます。
+名前の後に語が 1 つある未閉鎖ディレクティブが、
+`flow` と `global` の外で 1 行に単独で書かれていれば、
+`%%{wrap foo;` のように後に続くセミコロンは除きます。
+ディレクティブは改行とその後の空白も取るようになりますが、
+対象にするすべての版が、2 つの形を同じに描くためです。
+それ以外の未閉鎖ディレクティブを終えるセミコロンは元の位置に保ちます。
 保つ行をまたぐ値とコメントは分断しません。
 セミコロンの規則が見る文字をU+2028/U+2029が区切る位置も保ちます。
 U+2028 をスペースに置き換えると、図が変わるためです。
 agentflowのendとglobalはLFを取らず、実コメントには、
 flowchartが頂点として読むパーセント文字の扱いを適用しません。
 
-[fixture: kept-lines/open-directive-semicolon]
+[fixture: kept-lines/unclosed-directive-alone-dropped]
 [corpus fixture: agentflow/lex-style-trigger-ls-segment]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA[Style:#x;y]"`。
@@ -4182,6 +4187,9 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: agentflow/directives/directive-star-interior-moved]
 
 閉じていないディレクティブの中身と、ディレクティブを止めるセミコロンを保ちます。
+ただし、
+単独の行のディレクティブの後で [行の保持](#kept-lines)
+が除くセミコロンは別です。
 名前の文字と、ラベルが続くラベルコメントの前の空白が一般規則に優先します。
 トークン内のディレクティブは仕様の拒否のままで、
 受理する文字やデータを修復しません。

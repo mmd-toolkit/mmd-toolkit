@@ -1,6 +1,7 @@
 import type {
   ClassDirectionStatement,
   ClassStatement,
+  Directive,
   ErDirectionStatement,
   FlowchartDirectionStatement,
   ErStatement,
@@ -13,6 +14,7 @@ import type {
   StateDiagram,
   StateDirectionStatement,
   StateStatement,
+  VennDiagram,
 } from "@mmd-toolkit/ast"
 import { parse } from "@mmd-toolkit/parser"
 import {
@@ -90,6 +92,7 @@ import type { JoiningRegion, Source } from "./source.ts"
 import {
   findCommentEndingAt,
   findDirectiveEndingAt,
+  findDirectiveStartingAt,
   findDirectiveRunStart,
   isHeldByComment,
   findDirectiveRangeStartingAt,
@@ -1407,7 +1410,9 @@ function holdsSeparatorsOnlyAtItsEnd(
  * line rule ignores, on a line that holds
  *
  * - a `;` after a directive that is not closed, with only whitespace between
- *   them: without it, the directive takes the line break and the next line;
+ *   them: without it, the directive takes the line break and the next line,
+ *   except where the text is read alike so (see
+ *   `isSpareAfterUnclosedDirective`);
  * - a `;` that the line rule ignores, with only whitespace and directives
  *   between it and another `;`: without the last `;`, the one before it is the
  *   one that the rule ignores;
@@ -1463,7 +1468,10 @@ export function findLinesWithEndDecidedBySemicolon(
   for (const token of source.root.tokens) {
     if (token.value !== ";") continue
     const offset = token.range[0]
-    if (isAfterUnclosedDirective(source, offset))
+    if (
+      isAfterUnclosedDirective(source, offset) &&
+      !isSpareAfterUnclosedDirective(source, offset)
+    )
       lines.add(lineStartOf(source, offset))
   }
   return lines
@@ -1486,6 +1494,104 @@ export function findLinesWithIgnoredSemicolonNextToSemicolon(
     )
       lines.add(lineStartOf(source, offset))
   return lines
+}
+
+/**
+ * Whether the text is read without the `;` at `offset`, which follows a
+ * directive that is not closed, as it is read with it: the `;` ends its line, a
+ * word is the argument of the directive, and either the directive stands alone
+ * on its line (flowchart, swimlane, and agentflow diagrams) or the diagram is a
+ * venn diagram that reads what follows alike without the line break
+ * (docs/flowchart.md, Semicolons; docs/venn.md, Semicolons at the end of a
+ * style statement).
+ */
+function isSpareAfterUnclosedDirective(
+  source: Source,
+  offset: number,
+): boolean {
+  const diagram = source.root.body
+  if (
+    diagram.type !== "FlowchartDiagram" &&
+    diagram.type !== "AgentflowDiagram" &&
+    diagram.type !== "VennDiagram"
+  )
+    return false
+  if (!isLastOnItsLine(source, offset)) return false
+  const directive = source.root.directives.find(
+    ({ range }) =>
+      range[1] <= offset && source.text.slice(range[1], offset).trim() === "",
+  )
+  if (directive === undefined || !hasWordArgument(directive)) return false
+  if (diagram.type === "VennDiagram")
+    return isReadAlikeWithoutLineBreak(source, diagram, offset)
+  return (
+    source.text
+      .slice(lineStartOf(source, directive.range[0]), directive.range[0])
+      .trim() === ""
+  )
+}
+
+/**
+ * Whether a venn diagram reads what follows the `;` at `offset` alike on the
+ * line of the `;`, where the text without the `;` puts it. It does not where
+ * what follows is a `text` without targets, which only the indentation at the
+ * start of a line marks, nor where a value on that line holds a `;`, which the
+ * line rule would then read on the line of the `;` (docs/venn.md, Semicolons at
+ * the end of a style statement).
+ */
+function isReadAlikeWithoutLineBreak(
+  source: Source,
+  diagram: VennDiagram,
+  offset: number,
+): boolean {
+  // A word `title` that ends the line takes what follows as its title.
+  const last = findTokensBetween(source, lineStartOf(source, offset), offset)
+    .filter(
+      (token) =>
+        token.type !== "Directive" && token.type !== "IgnoredSemicolon",
+    )
+    .at(-1)
+  if (last?.value.toLowerCase() === "title") return false
+  const { length } = source.text
+  const next = skipBlanks(source, offset + 1, length, isWhitespace)
+  // The directives that start there leave no line of their own either: a
+  // closed one takes nothing after it, and one that is not closed takes the
+  // whitespace after it too.
+  let read = next
+  for (
+    let directive = findDirectiveStartingAt(source, read);
+    directive !== undefined;
+    directive = findDirectiveStartingAt(source, read)
+  ) {
+    read = skipBlanks(
+      source,
+      directive.range[1],
+      length,
+      directive.closed ? isSpaceOrTab : isWhitespace,
+    )
+  }
+  if (
+    diagram.body.some(
+      (statement) =>
+        statement.range[0] === read &&
+        statement.type === "VennTextStatement" &&
+        statement.targets === null,
+    )
+  )
+    return false
+  return findTokensBetween(source, next, lineEndOf(source, read)).every(
+    (token) =>
+      token.type === "IgnoredSemicolon" ||
+      token.type === "Directive" ||
+      !token.value.includes(";"),
+  )
+}
+
+/** Whether a directive holds one word of ASCII after its name. */
+function hasWordArgument({ name, value }: Directive): boolean {
+  let rest = value.slice(value.indexOf(name) + name.length).trim()
+  if (rest.startsWith(":")) rest = rest.slice(1).trim()
+  return rest !== "" && [...rest].every(isWordCharacter)
 }
 
 /**
