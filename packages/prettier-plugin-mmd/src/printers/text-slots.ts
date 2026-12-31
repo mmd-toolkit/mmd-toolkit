@@ -49,6 +49,7 @@ export const textSlots: TextSlots = {
   // block
   BlockClassStatement: ["cssClass"],
   BlockShape: ["label"],
+  BlockArrowShape: ["label"],
   // architecture
   ArchitectureGroupStatement: ["title"],
   ArchitectureServiceStatement: ["icon", "title"],
@@ -238,17 +239,21 @@ export const unreachedTextSlots: TextSlots = {
 
 /**
  * The tags of a text that keep its runs: a tag of one of `names`, and, with
- * `whiteSpace`, a tag that declares `white-space`.
+ * `whiteSpace`, a tag that declares `white-space`. `html` tells that
+ * mermaid.js draws the text as HTML, so that an attribute value of a tag can be
+ * the target of a link or the text of a tooltip.
  */
 export interface KeepingTags {
   readonly names: readonly string[]
   readonly styleAttribute: boolean
+  readonly html: boolean
 }
 
 /** The tags that keep the runs of a label that is drawn as HTML. */
 const labelTags: KeepingTags = {
   names: ["pre", "textarea"],
   styleAttribute: true,
+  html: true,
 }
 
 /**
@@ -258,13 +263,18 @@ const labelTags: KeepingTags = {
 const preformattedTags: KeepingTags = {
   names: ["pre", "textarea", "listing", "xmp", "plaintext"],
   styleAttribute: true,
+  html: true,
 }
 
 /**
  * The tag that keeps the runs beside it in a text that mermaid.js draws as SVG
  * text and breaks at `<br>`.
  */
-const lineBreakTags: KeepingTags = { names: ["br"], styleAttribute: false }
+const lineBreakTags: KeepingTags = {
+  names: ["br"],
+  styleAttribute: false,
+  html: false,
+}
 
 type TagSlots = Readonly<Record<string, Readonly<Record<string, KeepingTags>>>>
 
@@ -282,6 +292,7 @@ export const tagTextSlots: TagSlots = {
     title: lineBreakTags,
   },
   BlockShape: { label: labelTags },
+  BlockArrowShape: { label: labelTags },
 }
 
 /**
