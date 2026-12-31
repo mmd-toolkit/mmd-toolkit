@@ -568,14 +568,16 @@ function hasOwnSemicolon(
 /**
  * Whether the `;` of an empty statement in a block can show in the figure.
  * mermaid.js lists it among the members of a subgraph or a flow, and draws
- * something for it only where a subgraph or a flow has the id `;`
- * (docs/flowchart.md, Semicolons, and docs/agentflow.md, Semicolons).
+ * something for it only where a subgraph, a flow, or a node has the id `;`, as
+ * the node of an agentflow `connector` can (docs/flowchart.md, Semicolons, and
+ * docs/agentflow.md, Semicolons).
  */
 export function drawsSemicolonMembers(source: Source): boolean {
   const { body } = source.root
   if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
     return true
-  return factsOf(source, body, "name").clusters.some(({ id }) => id === ";")
+  const { clusters, vertices } = factsOf(source, body, "name")
+  return vertices.has(";") || clusters.some(({ id }) => id === ";")
 }
 
 /**

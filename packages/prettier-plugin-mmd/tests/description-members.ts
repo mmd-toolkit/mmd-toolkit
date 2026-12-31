@@ -42,8 +42,8 @@ function asOneSpelling(text: string): string {
 }
 
 /**
- * Whether a member is the `;` of an empty statement that no subgraph or flow is
- * named after, which mermaid.js draws nothing for.
+ * Whether a member is the `;` of an empty statement while no node, subgraph, or
+ * flow has the id `;`, so that mermaid.js draws nothing for it.
  */
 function isUndrawnSemicolon(member: JsonValue, names: Set<JsonValue>): boolean {
   return member === ";" && !names.has(member)
@@ -218,9 +218,9 @@ function drawnMembers(nodes: JsonValue, names: Set<JsonValue>): JsonValue {
 
 /**
  * Restores the `;` members of a subgraph or a flow that the formatter drops
- * with their statements where no subgraph or flow has the id `;`: mermaid.js
- * draws nothing for such a member (docs/flowchart.md and docs/agentflow.md,
- * Semicolons).
+ * with their statements where no subgraph, flow, or connector has the id `;`:
+ * mermaid.js draws nothing for such a member (docs/flowchart.md and
+ * docs/agentflow.md, Semicolons).
  */
 export function semicolonMemberDbForFormattingComparison(
   before: DbSummary | null,

@@ -233,8 +233,6 @@ id が `;` の subgraph がある図の話です。
 `;` と `end` の間が空白だけなら同じです。
 サブグラフの中の `x["style:#y"]; w-->accTitle; end;` では、
 1 回目の整形で行を分けます。
-`end` と `direction` の後の `;` の間に、
-ディレクティブか空の説明ブロックがある所では、行はまとめたままにします。
 
 [fixture: statements-one-per-line/acctitle-semicolon-before-a-moved-end]
 [fixture: statements-one-per-line/accdescr-semicolon-before-a-moved-end]
@@ -1429,9 +1427,8 @@ id が `;` の subgraph がある図では、サブグラフの本文でも、
 `C-->D`、`end`、`class R review-`、`C-->D.` の後がそうです。
 `accDescr` の位置で別の単位が始まる `C-->1`、`C-->D:`、`C-->default*`、
 `click B href "u"` の後では、`end` を移します。
-ブロックが別の行になる `a-click; accDescr {}` の後では、`end` を移します。
-`accDescr; accDescr {}` の後でも、その前に値の `;` がなくても `end` を移します。
-空のブロックの前の `;` は、2 回目の整形でも残るからです。
+ブロックが別の行になる `a-click; accDescr {}` と `accDescr; accDescr {}`
+の後では、`end` を移します。
 `end` を移すと、そのようなブロックの前で行を終える `;` は無視されるようになり、
 整形は無視されるほかの `;` と同じ形で、1 回目に印字します。
 `B["style:#x"]-->click;` の後の `C-->D ; accDescr {} end;` と
@@ -1812,8 +1809,13 @@ mermaid.js はテキストを読む前にディレクティブを取り除くか
 単独の行にある `;` は subgraph の空の文で、
 ほかのそのような `;` と同じように残すか取り除きます。
 詳しくは [セミコロン](#セミコロン)を参照してください。
+次の行が `:` で始まる `subgraph a accTitle`、`;`、`:x` でも残します。
+`;` がないと、
+mermaid.js は `accTitle` とその行をアクセシビリティのタイトルとして読み、
+テキストを拒否します。
 
 [fixture: statements-one-per-line/name-followed-by-empty-statement]
+[fixture: statements-one-per-line/name-followed-by-empty-statement-and-colon-kept]
 
 入力
 ([statements-one-per-line/semicolon-after-end-name-kept-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/semicolon-after-end-name-kept-input.mmd)):
@@ -1942,7 +1944,9 @@ id が `;` の subgraph がある図の話です。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 swimlane 図で残す理由になるのは、
-どのメンバーも後に続けない `hasOwnProperty` の後に続くことになる場合だけです。
+どのメンバーも後に続けない `hasOwnProperty` の後に続くことになる場合と、
+説明ブロックが 2 つある行を分けるとそのメンバーが加わる場合だけです（詳しくは
+[1 行に 1 文](#1-行に-1-文)を参照）。
 
 [fixture: semicolons/end-moved-after-a-lost-member-semicolon]
 [fixture: statements-one-per-line/empty-description-split-in-a-swimlane]
@@ -2581,7 +2585,10 @@ mermaid.js がそこではディレクティブの前の空白を読むからで
 
 [1 行に 1 文](#1-行に-1-文)の語のうち、
 後ろの `;` が行をまとめたままにする語で終わる文や名前の後でも残します。
-`A --> accDescr; %%{init: {}}%%` がその例です。
+`A --> href; %%{init: {}}%%` がその例です。
+`accTitle` と `accDescr` の後で残すのは、次の文が `:` で始まる所だけです。
+次の行が `B` の `A --> accDescr; %%{init: {}}%%` は、
+`A --> accDescr %%{init: {}}%%` と印字します。
 
 [fixture: semicolons/before-trailing-directive]
 [fixture: semicolons/touching-directive-dropped]
@@ -2597,6 +2604,7 @@ mermaid.js がそこではディレクティブの前の空白を読むからで
 [fixture: semicolons/before-directive-after-subgraph-name-kept]
 [fixture: semicolons/before-directive-after-subgraph-words-dropped]
 [fixture: semicolons/before-directive-after-word-kept]
+[fixture: semicolons/before-directive-after-accessibility-word]
 [fixture: semicolons/before-directive-after-description-block-dropped]
 
 名前の後に語が 1 つある閉じていないディレクティブが、

@@ -106,7 +106,7 @@ export const agentflowLayouts: GraphLayouts<AgentflowStatement> =
  * Each statement stands on a line of its own, one level deeper than the
  * header or the `flow` or `global` line that contains it. The `;` that separate
  * statements are dropped, and so are EmptyStatements, at the top level and in
- * flow and global bodies; the bodies keep them where a subgraph or a flow has
+ * flow and global bodies; the bodies keep them where a flow or a connector has
  * the id `;` (docs/agentflow.md, Semicolons). Comments and directives on their
  * own stand at the level of the statements around them. Runs of empty lines
  * become one, and empty lines at the start and the end of a block are dropped.

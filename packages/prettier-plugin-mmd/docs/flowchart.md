@@ -220,8 +220,7 @@ The same holds for a `;` after `accTitle` or `accDescr`, at the end of a
 statement or of a subgraph name, that the rule ignores only once an `end` after
 it goes to a line of its own, with only whitespace between the two: in
 `x["style:#y"]; w-->accTitle; end;` in a subgraph, the line is split at the
-first formatting. Where a directive or an empty description block stands between
-an `end` and the `;` after `direction`, the line keeps its statements together.
+first formatting.
 
 [fixture: statements-one-per-line/acctitle-semicolon-before-a-moved-end]
 [fixture: statements-one-per-line/accdescr-semicolon-before-a-moved-end]
@@ -1403,13 +1402,12 @@ the text without the `;` after `"u"`. Where the `;` touches the block, it is
 needed if the text before it and `accDescr` would be read as one id or name
 without it, as after `C-->D`, `end`, `class R review-`, or `C-->D.`, and `end`
 moves where a unit still starts at `accDescr`, as after `C-->1`, `C-->D:`,
-`C-->default*`, or `click B href "u"`. `end` moves after `a-click; accDescr {}`,
-where the block takes a line of its own, and after `accDescr; accDescr {}`, also
-with no `;` of a value before it, since a second formatting keeps the `;` before
-an empty block. Once `end` moves, a `;` that ends its line before such a block
-is ignored, and formatting prints it at once as any ignored `;`:
-`C-->D ; accDescr {} end;` and `C-->D;%%{init: {}}%% accDescr {} end;` after
-`B["style:#x"]-->click;` are split too.
+`C-->default*`, or `click B href "u"`. `end` moves after `a-click; accDescr {}`
+and after `accDescr; accDescr {}`, where the block takes a line of its own. Once
+`end` moves, a `;` that ends its line before such a block is ignored, and
+formatting prints it at once as any ignored `;`: `C-->D ; accDescr {} end;` and
+`C-->D;%%{init: {}}%% accDescr {} end;` after `B["style:#x"]-->click;` are split
+too.
 
 [fixture:
 statements-one-per-line/end-moves-before-empty-description-after-spaced-semicolon]
@@ -1831,9 +1829,12 @@ directives before it reads the text.
 
 A `;` on a line of its own after a `subgraph` line whose name ends in `accTitle`
 is an empty statement of the subgraph, and goes or stays as any such `;` does
-(see [Semicolons](#semicolons)).
+(see [Semicolons](#semicolons)). It stays too where the next line starts with
+`:`, as in `subgraph a accTitle`, `;`, and `:x`: without it, mermaid.js reads
+`accTitle` and that line as an accessibility title and rejects the text.
 
-[fixture: statements-one-per-line/name-followed-by-empty-statement]
+[fixture: statements-one-per-line/name-followed-by-empty-statement] [fixture:
+statements-one-per-line/name-followed-by-empty-statement-and-colon-kept]
 
 Input
 ([statements-one-per-line/semicolon-after-end-name-kept-input.mmd](../tests/fixtures/flowchart/statements-one-per-line/semicolon-after-end-name-kept-input.mmd)):
@@ -1953,7 +1954,9 @@ as this document says, since some of the versions that count reject a diagram
 with such a member (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 In a swimlane diagram it keeps them only where it would follow the member
-`hasOwnProperty`, which no member may follow.
+`hasOwnProperty`, which no member may follow, and where a split of a line with
+two description blocks would add it, as
+[Statements one per line](#statements-one-per-line) says.
 
 [fixture: semicolons/end-moved-after-a-lost-member-semicolon] [fixture:
 statements-one-per-line/empty-description-split-in-a-swimlane]
@@ -2610,8 +2613,10 @@ in brackets or with a name of one word and no title. A directive between the
 statement and that `;` does not change this, as in
 `class A c%%{x}%%; %%{init: {}}%%`. It also stays after a statement or name that
 ends in one of the words of [Statements one per line](#statements-one-per-line)
-after which a `;` keeps its line together, as in
-`A --> accDescr; %%{init: {}}%%`.
+after which a `;` keeps its line together, as in `A --> href; %%{init: {}}%%`.
+After `accTitle` and `accDescr` that is only where the next statement starts
+with `:`, so `A --> accDescr; %%{init: {}}%%` before a line `B` is printed
+`A --> accDescr %%{init: {}}%%`.
 
 [fixture: semicolons/before-trailing-directive] [fixture:
 semicolons/touching-directive-dropped] [fixture:
@@ -2627,6 +2632,7 @@ semicolons/before-directive-after-default-link-style-with-styles-kept] [fixture:
 semicolons/before-directive-after-subgraph-name-kept] [fixture:
 semicolons/before-directive-after-subgraph-words-dropped] [fixture:
 semicolons/before-directive-after-word-kept] [fixture:
+semicolons/before-directive-after-accessibility-word] [fixture:
 semicolons/before-directive-after-description-block-dropped]
 
 Where a directive that is not closed, with one word after its name, stands alone

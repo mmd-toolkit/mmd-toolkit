@@ -17644,7 +17644,7 @@ C4 では、コメントの前の U+2028 や U+2029 を改行として印字す�
 `a` の後で行を分けると、後のブロックが `style` のない行に移ります。
 すると、mermaid.js は `end` の前で無視していた `;` を読みます。
 サブグラフや `flow` では `;` がメンバーに加わります。
-id が `;` の subgraph や flow がない図でも、行はそのままです。
+id が `;` の subgraph、flow、connector がない図でも、行はそのままです。
 
 [fixture: flowchart/statements-one-per-line/adjacent-descriptions-before-end]
 [fixture: flowchart/statements-one-per-line/swimlane-adjacent-descriptions-before-end]
@@ -23353,8 +23353,9 @@ agentflow 図の `flow` と `global` の本文の中では、mermaid.js は、
 [agentflow](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/agentflow/agentflowDb.ts#L1187-L1265)
 にあります。
 メンバーが何かを描くのは、ノード、subgraph、flow の名前であるときだけです。
-`;` がそうした名前になれるのは、`subgraph ";"` のように、
-subgraph か flow の id としてだけです。
+`;` がそうした名前になれるのは、次の場合だけです。
+`subgraph ";"` のような subgraph か flow の id と、
+`connector ";"` のような agentflow 図の `connector` のノードの id です。
 そのため、id が `;` のものがないときは、トップレベルの `;` と同じように、
 整形ツールはこうした `;`
 を落とします（[flowchart](./flowchart.ja.md#セミコロン)、
@@ -23363,8 +23364,8 @@ subgraph か flow の id としてだけです。
 描画は同じで、
 [確かめ方と、Db を変える整形](./printed-form.ja.md#確かめ方とdb-を変える整形)
 が定める種類の例外です。
-subgraph か flow の id が `;` のときは、
-`;` を持つものの中にその subgraph か flow が描かれるので、こうした `;` は、
+subgraph、flow、connector のどれかの id が `;` のときは、
+`;` を持つものの中にそれが描かれることがあるので、こうした `;` は、
 どれもそれだけの行に残します（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
@@ -23373,7 +23374,8 @@ flowchart/semicolons/dropped-in-subgraph-swimlane] [fixture:
 agentflow/semicolons/dropped-in-flow] [fixture:
 agentflow/semicolons/dropped-in-global] [fixture:
 flowchart/semicolons/kept-in-subgraph] [fixture:
-agentflow/semicolons/semicolons-flow]
+agentflow/semicolons/semicolons-flow] [fixture:
+agentflow/semicolons/kept-beside-a-connector-id]
 
 ## キーワードの綴りの state の id
 
