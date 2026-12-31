@@ -1,6 +1,6 @@
 import type { Doc, ParserOptions } from "prettier"
 import { builders, utils } from "prettier/doc"
-import type { Node, StringLiteral } from "@mmd-toolkit/ast"
+import type { Node, Range, StringLiteral } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { ItemRun } from "./gap.ts"
 import { readGapElement } from "./gap.ts"
@@ -9,6 +9,7 @@ import { childrenOf, walk } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
   endBeforeTakenWhitespace,
+  findCoveringRange,
   findFirstIndex,
   findTokenAt,
   findTokensBetween,
@@ -264,9 +265,12 @@ export function printWrittenLines(
   let previous = withoutTrailingBlanks(source, first, lineBreak)
   const parts: Doc[] = [replaceEndOfLine(previous)]
   const openerAt = openerReader(source, start, end)
-  const firstLineEnd = lineBreak
+  // Where each line so far starts, and how many levels it takes.
+  const lineStarts = [start]
+  const levels = [0]
   for (const [index, writtenLine] of later.entries()) {
-    const nextBreak = source.text.indexOf("\n", lineBreak + 1)
+    const lineStart = lineBreak + 1
+    const nextBreak = source.text.indexOf("\n", lineStart)
     // The end of the last line is what follows the statement.
     const line =
       index === later.length - 1
@@ -275,22 +279,30 @@ export function printWrittenLines(
     let from = 0
     while (isSpaceOrTab(line[from])) from++
     const rest = line.slice(from)
+    let level = 1
     // Prettier removes the whitespace before a `hardline`, so after a line
     // that ends with some the next one keeps its column.
     if (
       rest === "" ||
       previous.endsWith(" ") ||
       previous.endsWith("\t") ||
-      isCovered(source, lineBreak)
+      isCovered(source, lineBreak) ||
+      isColumnOfValue(source, lineStart, from)
     )
       parts.push(literalline, replaceEndOfLine(line))
-    else if (
-      isOnlySemicolons(rest) ||
-      (startsWithClosing(rest) &&
-        (openerAt(lineBreak + 1 + from) ?? start) < firstLineEnd)
-    )
-      parts.push(hardline, replaceEndOfLine(rest))
-    else parts.push(indent([hardline, replaceEndOfLine(rest)]))
+    else {
+      // A line of `;` stands with the first line, and a closing with the line
+      // that opens its bracket.
+      if (isOnlySemicolons(rest)) level = 0
+      else if (startsWithClosing(rest)) {
+        const opener = openerAt(lineStart + from) ?? start
+        level = levels[findFirstIndex(lineStarts, (at) => at > opener) - 1]
+      }
+      const printed = [hardline, replaceEndOfLine(rest)]
+      parts.push(level === 0 ? printed : indent(printed))
+    }
+    lineStarts.push(lineStart)
+    levels.push(level)
     previous = line
     lineBreak = nextBreak
   }
@@ -343,12 +355,11 @@ function openerReader(
   let next = 0
   return (at) => {
     for (; next < tokens.length && tokens[next].range[0] < at; next++) {
-      const [from, to] = tokens[next].range
-      const text = source.text.slice(from, to)
+      const { value: text, range } = tokens[next]
       if (![...text].every((char) => bracketMarks.includes(char))) continue
       for (const char of text) {
         // A `>` alone opens the asymmetric shape of a flowchart, `A>one]`.
-        if (text === ">" || "([{".includes(char)) openers.push(from)
+        if (text === ">" || "([{".includes(char)) openers.push(range[0])
         else if (")]}".includes(char)) openers.pop()
       }
     }
@@ -404,8 +415,13 @@ function isStatementWithSemicolon(
   if (statementEnd === undefined || statementEnd > end) return false
   // The range can hold more than the statement, as the lines that stay whole do.
   let at = statementEnd
-  while (at < end && isSeparator(source.text[at])) at++
-  return at === end
+  while (at < end) {
+    const trivia = findTriviaAt(source, at)
+    if (trivia !== undefined) at = trivia.range[1]
+    else if (isSeparator(source.text[at])) at++
+    else return false
+  }
+  return true
 }
 
 /** Whether `char` can follow a statement without being another one. */
@@ -413,7 +429,56 @@ function isSeparator(char: string): boolean {
   return char === ";" || char === "\r" || char === "\n" || isSpaceOrTab(char)
 }
 
-const leafRanges = new WeakMap<Source, readonly (readonly [number, number])[]>()
+/**
+ * The statements whose values hold the blanks that they start with, so that a
+ * value on a line of its own takes the whole line.
+ */
+const columnValueStatements = new Set([
+  "C4TitleStatement",
+  "GanttAxisFormatStatement",
+  "GanttDateFormatStatement",
+  "GanttSectionStatement",
+  "GanttTickIntervalStatement",
+  "GanttTitleStatement",
+  "GanttTodayMarkerStatement",
+  "JourneySectionStatement",
+  "JourneyTitleStatement",
+  "SequenceTitleStatement",
+  "TimelineEventStatement",
+  "TimelinePeriodStatement",
+  "TimelineSectionStatement",
+  "TimelineTitleStatement",
+])
+
+/**
+ * The nodes, other than statements, that hold no other node: their ranges in
+ * source order. And where the values of `columnValueStatements` start.
+ */
+interface Leaves {
+  readonly ranges: readonly Range[]
+  readonly valueStarts: ReadonlySet<number>
+}
+
+const leavesBySource = new WeakMap<Source, Leaves>()
+
+/** The leaves of `source`, found once. */
+function leavesOf(source: Source): Leaves {
+  let leaves = leavesBySource.get(source)
+  if (leaves === undefined) {
+    const ranges: Range[] = []
+    const valueStarts = new Set<number>()
+    walk(source.root.body, (node) => {
+      if (columnValueStatements.has(node.type))
+        for (const value of childrenOf(node)) valueStarts.add(value.range[0])
+      if (node.type.endsWith("Statement") || node.type.endsWith("Rule")) return
+      if (childrenOf(node).length === 0) ranges.push(node.range)
+    })
+    ranges.sort(([a], [b]) => a - b)
+    leaves = { ranges, valueStarts }
+    leavesBySource.set(source, leaves)
+  }
+  return leaves
+}
 
 /**
  * Whether a token, a comment, a directive, or a node inside a statement that
@@ -421,40 +486,27 @@ const leafRanges = new WeakMap<Source, readonly (readonly [number, number])[]>()
  * one, can go over lines also where a comment stands in its value.
  */
 function isCovered(source: Source, at: number): boolean {
-  let values = leafRanges.get(source)
-  if (values === undefined) {
-    values = findLeafRanges(source)
-    leafRanges.set(source, values)
-  }
   return (
     findTokenAt(source, at) !== undefined ||
     findTriviaAt(source, at) !== undefined ||
-    isInRanges(values, at)
+    findCoveringRange(leavesOf(source).ranges, at) !== undefined
   )
 }
 
-/** Whether one of `ranges`, apart and in source order, holds the offset `at`. */
-function isInRanges(
-  ranges: readonly (readonly [number, number])[],
-  at: number,
-): boolean {
-  const range = ranges[findFirstIndex(ranges, ([, end]) => end > at)]
-  return range !== undefined && range[0] <= at
-}
-
 /**
- * The ranges of the nodes, other than statements, that hold no other node, in
- * source order.
+ * Whether the column of the line that starts at `lineStart`, with `from` blanks,
+ * is part of a value: the value starts with the line, as a title does after
+ * `title` and a line break, or holds the blanks.
  */
-function findLeafRanges(
+function isColumnOfValue(
   source: Source,
-): readonly (readonly [number, number])[] {
-  const leaves: (readonly [number, number])[] = []
-  walk(source.root.body, (node) => {
-    if (node.type.endsWith("Statement") || node.type.endsWith("Rule")) return
-    if (childrenOf(node).length === 0) leaves.push(node.range)
-  })
-  return leaves.sort(([a], [b]) => a - b)
+  lineStart: number,
+  from: number,
+): boolean {
+  return (
+    leavesOf(source).valueStarts.has(lineStart) ||
+    (from > 0 && isCovered(source, lineStart))
+  )
 }
 
 /**
