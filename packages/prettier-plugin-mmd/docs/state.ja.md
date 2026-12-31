@@ -639,11 +639,26 @@ flowchart と違って、説明ブロックの後ろに続くものは、
 [fixture: statements-one-per-line/line-with-semicolon-kept]
 [fixture: statements-one-per-line/line-with-ignored-semicolon-kept]
 
-そのような行にある複合状態の `}` が、行の上で後ろに文を従えているときは、
-`}` を行に残します。
+複合状態の `}` が印字した行の上でほかのテキストの後ろに続く行は（空の複合状態の
+`}` は、`{` の行に続きます）、
+行の規則がその行のどの `;` も無視できないときに分けます。
+行をどこで改めても無視できないというのは、行に `style` か `classDef`、
+その後の `:`、`#`、`;` がそろっていないことです。
+そのとき mermaid.js は、新しい行のどの `;` も、1 行のときと同じように読みます。
+そこで、その行は `;` のない行と同じように印字し、
+各 `}` と各文を別の行に置きます。
+ただし、空の複合状態の `}` は `{` の行に残ります。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) が与える形です。
+
+[fixture: statements-one-per-line/line-with-semicolon-split-at-closing-brace]
+[fixture: statements-one-per-line/line-with-semicolon-split-at-empty-block]
+[fixture:
+statements-one-per-line/line-with-semicolon-split-at-closing-brace-of-an-alias]
+
+規則が行の `;` を無視できるときは、後ろに文がある `}` を行に残します。
 単独の行に移すと、文が `;` のない行に残ってしまうからです。
 
-[fixture: statements-one-per-line/line-with-semicolon-closing-brace-kept]
+[fixture: statements-one-per-line/line-with-ignored-semicolon-closing-brace-kept]
 
 入力
 ([statements-one-per-line/split-input.mmd](../tests/fixtures/state/statements-one-per-line/split-input.mmd)):
