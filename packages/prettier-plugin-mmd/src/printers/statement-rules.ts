@@ -791,7 +791,9 @@ export function normalizeStyleList(
  * The edits of all the lists, in source order, without those that overlap an
  * edit of an earlier list.
  */
-function withoutOverlaps(...lists: readonly TextEdit[][]): TextEdit[] {
+function withoutOverlaps(
+  ...lists: readonly (readonly TextEdit[])[]
+): TextEdit[] {
   const edits: TextEdit[] = []
   for (const list of lists)
     appendItems(

@@ -3289,7 +3289,7 @@ export function keepsStyleEndCharacter(
  */
 export function findStyleEndTail(
   source: Source,
-  statement: Node,
+  statement: Pick<Node, "type" | "range">,
 ): StyleEndTail | undefined {
   const keeps = styleEndCharactersKept.get(statement.type)
   if (keeps === undefined) return undefined
