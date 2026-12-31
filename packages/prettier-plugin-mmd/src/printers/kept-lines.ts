@@ -513,6 +513,14 @@ function followsIgnoredSemicolon(
 }
 
 /**
+ * `findSplitBreaks` for each line of a source, found once, since every text of
+ * the line asks; null stands for undefined, which would not be held.
+ */
+const splitBreaks = readOnceEach(
+  (source: Source, line: number) => findSplitBreaks(source, line) ?? null,
+)
+
+/**
  * Where the statements of the line that starts at `line` go to lines of their
  * own as where it holds no `;`, the offsets that start those lines: a statement
  * follows a description block, or, in a flowchart or an agentflow diagram, a
@@ -526,14 +534,6 @@ export function splitBreaksOf(
 ): readonly number[] | undefined {
   return splitBreaks(source, line) ?? undefined
 }
-
-/**
- * `findSplitBreaks` for each line of a source, found once, since every text of
- * the line asks; null stands for undefined, which would not be held.
- */
-const splitBreaks = readOnceEach(
-  (source: Source, line: number) => findSplitBreaks(source, line) ?? null,
-)
 
 /** What `splitBreaksOf` returns, found anew. */
 function findSplitBreaks(
