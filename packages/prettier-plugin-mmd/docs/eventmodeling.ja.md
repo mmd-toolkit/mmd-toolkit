@@ -2194,9 +2194,6 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-その行で始まる子の本体は、独立した行へ移しません。
-移すと、mermaid.js が別の `;` を無視することがあるためです。
-詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 文法上のセミコロンがないため `verbatimStyleLines` は `false` です。
 `style` や `classDef` だけでは行全体を固定しません。
 
@@ -2224,7 +2221,7 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 
 [fixture: eventmodeling/semicolons/no-grammar-semicolon-style-word-line-formats]
 
-[fixture: eventmodeling/semicolons/gwt-protected-opening-kept]
+[fixture: eventmodeling/semicolons/gwt-block-comment-semicolon-split]
 
 [fixture: eventmodeling/semicolons/metadata-across-selected-semicolon-gap-exact]
 

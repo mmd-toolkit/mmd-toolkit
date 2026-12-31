@@ -20105,7 +20105,8 @@ railroad、Wardley の図では、そうした行も、
 `complex "style:#x";"B"` の項目は、`"style:#x";` と `"B"` の 2 行に印字します。
 次の行は、文をまとめて残します。
 
-- 分けると、規則が無視する `;` が変わる行。
+- 分けると（後ろに続くものと一緒に移るコメントの前で分ける場合も）、
+  規則が無視する `;` が変わる行。
   たとえば `complex "style:""#x;"` は、
   2 つの項目の間で改行すると `:` の後ろに `#` がなくなります。
 - ほかの文を中に持たない文のうち、何行にもわたって印字する文がある行。
@@ -20117,8 +20118,11 @@ railroad、Wardley の図では、そうした行も、
 - 直前の空白を書かれたまま保つ文がある行。
   eventmodeling の `accDescr`
   がそうです（[Common boundaries](./eventmodeling.ja.md#common-boundaries)）。
-- コメントの中に `;` がある行と、コメントの後に `;` がある行。
-  規則はその `;` を、コメントがある行で読むからです。
+- `%%` コメントに `;` があり、図に `style` か `classDef` と `#` がある行。
+  これらがなければ、規則はどの `;` も無視しません。
+  規則がそこでどの `;` を無視するかは、印字される空白と、
+  省かれる見出しの `:` にもより、整形はその行へほかの文を移したり、
+  そこから出したりします。
 - 隠れた形がある行と、下で述べるように `;` が行の終わりを決める行。
   eventmodeling の `gwt` の行の終わりにある隠れた形は除きます。
   そこでは、
@@ -20140,6 +20144,11 @@ railroad、Wardley の図では、そうした行も、
 [fixture: cynefin/description-blocks/semicolon-in-following-comment]
 [fixture: radar/description-blocks/semicolon-in-comment]
 [fixture: eventmodeling/semicolons/semicolon-after-comment-kept]
+[fixture: eventmodeling/semicolons/gwt-comment-semicolon-split]
+[fixture: eventmodeling/semicolons/comment-inside-statement-semicolon-kept]
+[fixture: eventmodeling/semicolons/gwt-comment-line-semicolon-split]
+[fixture: eventmodeling/semicolons/gwt-comment-semicolon-after-style-kept]
+[fixture: eventmodeling/semicolons/gwt-comment-line-semicolon-with-style-kept]
 [fixture: cynefin/hidden-boundaries/semicolon-hidden-body-directive]
 
 flowchart と agentflow の図のほかでは、
@@ -27990,7 +27999,7 @@ GWT の節・項目は範囲で終わる共有の本文経路を使います。
 
 [fixture: eventmodeling/comments/mixed-directive-order]
 [fixture: eventmodeling/comments/slash-comment-before-frame-kept]
-[fixture: eventmodeling/semicolons/gwt-protected-opening-kept]
+[fixture: eventmodeling/semicolons/gwt-block-comment-semicolon-split]
 [fixture: eventmodeling/semicolons/no-grammar-semicolon-style-word-line-formats]
 [fixture: eventmodeling/global-directives/directive-follows-split-next-gwt-item]
 [test: eventmodeling/comments/native-line-comment-ls-stays-content]
