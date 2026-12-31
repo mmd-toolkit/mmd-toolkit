@@ -17,6 +17,7 @@ import {
   includesLineSeparator,
   followsTextOnLine,
   takesSpaceAtLineEnd,
+  isUnclosedDirective,
   type LineEndPlace,
   keepsEndWhitespace,
   leavesWhitespaceOnly,
@@ -24,7 +25,6 @@ import {
   readGap,
   readGapElement,
   beforeLineBreak,
-  isUnclosedDirective,
 } from "./gap.ts"
 import { separatorEndsTildeWord } from "./er-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
@@ -1576,6 +1576,9 @@ export function printBlock<Statement extends Positioned>(
       leading === null ||
       leadingLine === null ||
       leading.startsWithIgnoredSemicolon ||
+      // Directives that take a line break are printed with what they take,
+      // which a line of their own leaves out.
+      endsTakingLineBreak(leading) ||
       !takesDirectivesOnOwnLine(source, leading.range[0]) ||
       (rules.keepsUnclosedDirectivesWithNext === true &&
         findTriviaBetween(source, ...leading.range).some(isUnclosedDirective))
@@ -1589,6 +1592,18 @@ export function printBlock<Statement extends Positioned>(
       leadingDirectivesOnly: false,
       breaksLine: true,
     }
+  }
+
+  /**
+   * Whether the run ends with a directive that is not closed and takes a line
+   * break.
+   */
+  function endsTakingLineBreak({ printedParts }: ItemRun): boolean {
+    const last = printedParts.at(-1)!.item
+    return (
+      isUnclosedDirective(last) &&
+      source.text.slice(...last.range).includes("\n")
+    )
   }
 
   /** Whether a comment ends the text of a stretch that ends at `end`. */
@@ -2207,11 +2222,11 @@ export function printBlock<Statement extends Positioned>(
           atLineStart: false,
           atLineEnd,
           splitClosings: kept.splitClosings,
-          // A C4 block printed as `accDescr: text` already ends in a text
-          // line for its ignored `;` (docs/c4.md, Line rule and semicolons).
+          // A block printed as `accDescr: text` already ends in a text line
+          // for its ignored `;` (docs/compatibility.md, Lines that hold a
+          // `;`).
           followsTextLine:
-            (source.root.body.type === "C4Diagram" &&
-              descriptionLine !== undefined) ||
+            descriptionLine !== undefined ||
             (last !== undefined &&
               isTextLine(rules.onlyStatementOf?.(last)?.statement ?? last)),
         },

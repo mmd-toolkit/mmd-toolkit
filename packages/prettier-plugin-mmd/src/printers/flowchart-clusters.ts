@@ -14,6 +14,7 @@ import type {
 import { appendItems, findNodes } from "./collections.ts"
 import { hasSpaceAroundBlocks } from "./flowchart-kept-lines.ts"
 import { startsWithPercents } from "./kept-lines.ts"
+import { asPlaceholders } from "./member-descriptions.ts"
 import type { Source } from "./source.ts"
 import { findStructuralToken, isWhitespace, textRead } from "./source.ts"
 
@@ -58,9 +59,11 @@ interface Facts {
  * where the figure is `TB` and in `TB` where it is not, so the figure drawn with
  * `TB` and with `TD` differs there (docs/flowchart.md, Direction;
  * docs/compatibility.md, Forms kept for versions of mermaid.js that count). A
- * link to the id of the subgraph does not join the subgraph to the outside, and
- * a link from a vertex inside it to its id is counted as no link to the
- * outside, as the layout of the first of those versions counts it.
+ * link to the id of the subgraph does not join the subgraph to the outside.
+ *
+ * False where some subgraph holds its own id (`idsHoldingThemselves`), whatever
+ * the others are: every version that counts rejects such a figure or draws it
+ * the same with `TB` and with `TD`.
  *
  * The members of a subgraph and its id follow the specification (diagrams/
  * flowchart.md, Subgraph members), except that the list of the specification
@@ -74,17 +77,12 @@ export function hasSubgraphWithoutOuterLink(
   diagram: FlowchartDiagram,
 ): boolean {
   const facts = factsOf(source, diagram)
+  if (idsHoldingThemselves(facts.clusters).size > 0) return false
   const clusters = figureClusters(facts)
   const children = new Map(clusters.map((item) => [item.id, item.members]))
   const undirected = idsWithoutDirection(facts.clusters, diagram.type)
-  const holdsItself = idsHoldingThemselves(facts.clusters)
   return clusters.some((cluster) => {
     if (cluster.members.length === 0 || !undirected.has(cluster.id))
-      return false
-    // The versions that draw a subgraph that holds its own id draw it alike with
-    // the header `TD` and `TB`, and the others reject both: there a `direction`
-    // statement of any subgraph with the id counts.
-    if (cluster.directions.length > 0 && holdsItself.has(cluster.id))
       return false
     const inside = descendantsOf(cluster.id, children)
     return !facts.links.some(
@@ -202,7 +200,13 @@ function idsWithoutDirection(
 function idsHoldingThemselves(
   clusters: readonly Cluster[],
 ): ReadonlySet<string> {
-  const merged = withMembersLeftOut(clusters, true)
+  // mermaid.js compares the names and the values with their entities replaced.
+  const read = clusters.map((item) => ({
+    ...item,
+    id: asPlaceholders(item.id),
+    members: item.members.map(asPlaceholders),
+  }))
+  const merged = withMembersLeftOut(read, true)
   const children = new Map(merged.map((item) => [item.id, item.members]))
   return new Set(
     merged
