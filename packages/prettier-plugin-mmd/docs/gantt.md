@@ -1086,6 +1086,8 @@ titles-and-sections/section-names-written-apart-after-comment-lines-kept]
 titles-and-sections/section-names-alike-but-read-apart-once-indented-kept]
 [fixture:
 titles-and-sections/section-name-after-comment-line-under-unread-settings-kept]
+[fixture:
+titles-and-sections/section-name-after-comment-line-under-a-list-of-theme-css-in-a-directive-kept]
 [test: a Gantt section name on a later line beside one of the same name whose
 lines a comment line joins] [fixture:
 titles-and-sections/title-trailing-dropped-section-kept] [fixture:
@@ -1993,6 +1995,8 @@ multi-line-statements/title-starting-with-hash-after-comment-line-indented]
 [fixture: multi-line-statements/axis-format-after-comment-line-white-space-kept]
 [fixture:
 multi-line-statements/title-after-comment-line-under-unread-settings-kept]
+[fixture:
+multi-line-statements/title-after-comment-line-under-a-list-of-theme-css-kept]
 [fixture: multi-line-statements/title-of-blanks-after-comment-line-kept]
 [fixture: multi-line-statements/date-format-d-after-comment-line-kept]
 
