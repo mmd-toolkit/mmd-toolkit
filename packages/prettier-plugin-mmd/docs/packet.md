@@ -877,7 +877,7 @@ packet
   +---
 opaque count
 ---
-2: "Ycount"
+    2: "Ycount"
 ```
 
 ### Hidden directives
@@ -897,6 +897,17 @@ rule 1 (see
 [Where mermaid.js decides against the whitespace](./printed-form.md#where-mermaidjs-decides-against-the-whitespace)).
 Glued nonqualifying or unclosed forms can remain native Comments: adding a
 boundary could change their classification.
+
+A line after a hidden form of either kind that continues the statement is
+indented one level deeper than the statement, as Prettier indents the line that
+continues a statement after a comment at the end of a line
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)); mermaid.js does
+not read this indentation. A form that follows the statement is not such a line.
+A line is indented so also where it starts with a directive or a comment; the
+lines inside one that holds a line break stay as written.
+
+[fixture: packet/hidden-directives/continuation-directive-indented] [fixture:
+packet/hidden-directives/continuation-indented]
 
 [fixture: packet/hidden-directives/hidden-all-range-gaps]
 
