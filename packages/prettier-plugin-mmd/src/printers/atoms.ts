@@ -914,7 +914,8 @@ function inlineAtomGap(
   // name of an agentflow heading.
   if (written === "" && takesSpaceBetweenDirectives(source, atom.start))
     return { doc: " ", spaced: true }
-  // Inside a stretch of the line rule, keep whether whitespace was written.
+  // Inside a stretch of the line rule, keep whether whitespace was written,
+  // but for a gap of `spacedInRuleStretches` that the rule does not need so.
   const keepsWritten = keepsRuleStretchWhitespace(
     source,
     previous.end,

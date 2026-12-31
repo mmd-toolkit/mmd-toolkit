@@ -512,15 +512,18 @@ for spaces and tabs after a comma (see
 [The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
 No space is added, though, where the line rule of mermaid.js can need the
 characters around the `,` to touch: where the line holds `style` or `classDef`,
-a `:`, a `#`, and a `;` after them in that order, and a `:` before the `,` and a
-`#` after it have no whitespace from the one to the other. In
-`a<["style:"]>(x,down)b["#y;"]` mermaid.js ignores the `;`, which it would read
-with a space after the `,`, so `(x,down)` stays. In
+a `:`, a `#`, and after them a `;` that is printed, in that order, and a `:`
+before the `,` and a `#` after it have no whitespace from the one to the other.
+In `a<["style:"]>(x,down)b["#y;"]` mermaid.js ignores the `;`, which it would
+read with a space after the `,`, so `(x,down)` stays. In
 `a<["style:"]>(x,down)  b["#y;"]` the spaces before `b` already part the `:`
-from the `#`, and it is printed `a<["style:"]>(x, down) b["#y;"]`.
+from the `#`, and it is printed `a<["style:"]>(x, down) b["#y;"]`. In
+`block:a<["style:"]>(x,down)b["#y"] end;` the only `;` ends the `end` and is
+left out, so the space is added.
 
 [fixture: shapes/block-arrow-comma-on-kept-line] [fixture:
-shapes/block-arrow-comma-between-touching-colon-and-hash]
+shapes/block-arrow-comma-between-touching-colon-and-hash] [fixture:
+shapes/block-arrow-comma-before-a-semicolon-left-out]
 
 A U+2028 or U+2029 before the `)`, before the `,`, or after the `(` of the
 directions is a character of the direction beside it: mermaid.js reads another

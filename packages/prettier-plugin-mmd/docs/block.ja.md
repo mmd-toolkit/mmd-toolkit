@@ -548,16 +548,19 @@ mermaid.js は向きの後の空白と、
 を参照してください。
 ただし、mermaid.js の行の規則が、
 `,` の前後の文字が接していることを必要としうる所では、空白を足しません。
-行に `style` か `classDef`、`:`、`#`、`;` がこの順にあり、
+行に `style` か `classDef`、`:`、`#`、印字に残る `;` がこの順にあり、
 `,` の前の `:` と後の `#` の間に空白がない所です。
 `a<["style:"]>(x,down)b["#y;"]` では mermaid.js は `;` を無視しますが、
 `,` の後に空白があると `;` を読むので、`(x,down)` はそのままです。
 `a<["style:"]>(x,down)  b["#y;"]` では、
 `b` の前の空白が `:` と `#` をすでに分けているので、
 `a<["style:"]>(x, down) b["#y;"]` と印字します。
+`block:a<["style:"]>(x,down)b["#y"] end;` では、
+ただ 1 つの `;` は `end` を終わらせるもので印字に残らないので、空白を足します。
 
 [fixture: shapes/block-arrow-comma-on-kept-line]
 [fixture: shapes/block-arrow-comma-between-touching-colon-and-hash]
+[fixture: shapes/block-arrow-comma-before-a-semicolon-left-out]
 
 方向の `)` の前、`,` の前、`(` の後にある U+2028 と U+2029 は、
 隣の方向の文字です。
