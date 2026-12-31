@@ -16354,13 +16354,19 @@ agentflow で `-->` を 26 回、`-.-` を 7 回、usecase で `-->` を 49 回�
 で描く）名前の場合です。
 整形ツールが設定を読み落とすかもしれないテキスト（読み込めない frontmatter、
 または `%%}%%` を含む行）でも、数を保ちます。
-矢印の長さは、辺の `minlen` として配置に渡ります
-（[`agentflowDb`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/agentflow/agentflowDb.ts#L1873)、
-[`usecaseDb`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/usecase/usecaseDb.ts#L478)）。
-dagre はそれを持つ辺を受け取り
-（[dagre の配置](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/layout-algorithms/dagre/index.js#L759)）、
-ELK は、そこから作った配置の指定なしで辺を受け取ります
-（[ELK の配置](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/layout-algorithms/elk/render.ts#L1153-L1158)）。
+矢印の長さは、辺の `minlen` として配置に渡ります。
+agentflow 図で渡すのは
+[`agentflowDb`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/agentflow/agentflowDb.ts#L1873)
+です。
+usecase 図で渡すのは
+[`usecaseDb`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/usecase/usecaseDb.ts#L478)
+です。
+dagre は、
+それを持つ辺を受け取ります（詳しくは
+[dagre の配置](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/layout-algorithms/dagre/index.js#L759)）。
+ELK は、
+そこから作った配置の指定なしで辺を受け取ります（詳しくは
+[ELK の配置](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/layout-algorithms/elk/render.ts#L1153-L1158)）。
 この 2 図種の対象にする版はすべて、`A---->B` と `A-->B` を、既定の配置、
 `swimlane`、`elk`、`elk.stress`、`elk.force`、`elk.mrtree`、`elk.box`、
 `elk.rectpacking` では同じに描き、`dagre`、`elk.sporeOverlap`、
