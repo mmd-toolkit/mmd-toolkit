@@ -52,7 +52,7 @@ gantt
 %% eslint @mmd-toolkit/gantt-no-unknown-exclude: error
 gantt
   dateFormat YYYY-MM-DD
-  excludes sat, sun
+  excludes sat sun
   Design : 2024-01-05, 3d
 ```
 
@@ -70,7 +70,7 @@ gantt
 %% eslint @mmd-toolkit/gantt-no-unknown-exclude: error
 gantt
   dateFormat YYYY-MM-DD
-  excludes saturday, sunday, 2024-01-08
+  excludes saturday sunday 2024-01-08
   Design : 2024-01-05, 3d
 ```
 

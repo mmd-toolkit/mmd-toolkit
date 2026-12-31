@@ -156,13 +156,24 @@ statements, such as one that the line rule of mermaid.js ignores, keeps its
 statements and its `;`, as in a flowchart, except where it is split at a
 description block (see
 [Statements one per line](./flowchart.md#statements-one-per-line) and
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Where such a
+line is the line of the header, the statements still go below the header,
+together: `sequenceDiagram title: style:#c;d;` is printed as `sequenceDiagram`
+and `title: style:#c;d;` on the next line. The whitespace right after the header
+is not printed there, a U+2028 and a no-break space included: the statement, or
+a directive before it, starts that line at its indentation.
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
+statements-one-per-line/semicolon-line-after-the-header-moved] [fixture:
 statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
 [corpus fixture: sequence/tokens-ignored-semicolon-in-participant-id] [corpus
 fixture: sequence/tokens-ignored-semicolon-in-message-id] [fixture:
-statements-one-per-line/line-with-ignored-semicolon-kept]
+statements-one-per-line/line-with-ignored-semicolon-kept] [test: a statement of
+a kept sequence line without the U+2028 before it] [test: a statement of a kept
+sequence line without the no-break space before it] [test: a directive of a kept
+sequence line without the U+2028 before it] [test: a statement of a kept
+sequence line with the U+2028 that follows a directive] [test: a statement of a
+sequence line that an unclosed directive keeps, without the U+2028 before it]
 
 A line also keeps its statements where a directive parts a `;` of a value from
 the rest of the value and the line rule would ignore that `;` in a printed line
@@ -2675,11 +2686,11 @@ characters as escapes too (see
   U+2028 after the arrow when end moves with its comment] [test: agentflow drops
   U+2028 before the title of an empty flow when end moves]
 
-  The `classDef` statement of a state diagram stays as written, and so does a
-  gap inside the styles of a `classDef` or `style` statement of a class or a
-  block diagram, except beside a `,` of the styles of a block diagram `classDef`
-  (see [Styles](./block.md#styles)): inside a style, a space in place of the
-  character draws another figure in some of the versions that count (see
+  A gap inside the styles of a `classDef` or `style` statement of a class or a
+  block diagram stays as written, except beside a `,` of the styles of a block
+  diagram `classDef` (see [Styles](./block.md#styles)): inside a style, a space
+  in place of the character draws another figure in some of the versions that
+  count (see
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
   The other gaps of those statements of class and block diagrams are printed as
   any other. The gaps of a statement, a member, a padding, or a line that the
@@ -2687,9 +2698,9 @@ characters as escapes too (see
   connection of a sequence diagram (see [Arrow spacing](#arrow-spacing)), before
   the `)` of the directions of a block arrow (see [Shapes](./block.md#shapes)),
   and before a `:` that follows a `,` in a `style`, `classDef`, or `linkStyle`
-  statement of a flowchart, swimlane, or agentflow diagram. A `style` statement
-  of a state diagram is printed as [Line separators](./state.md#line-separators)
-  says.
+  statement of a flowchart, swimlane, or agentflow diagram. A `classDef` or a
+  `style` statement of a state diagram is printed as
+  [Line separators](./state.md#line-separators) says.
 
   The gaps between the words of a text stay as written: each diagram type says
   which texts it has and why their gaps stay (for example
@@ -2745,133 +2756,134 @@ characters as escapes too (see
   state statement with a direction in a composite state is a space] [test:
   U+2028 before the colon of a state after a direction line that no later value
   changes is a space] [test: U+2028 before the string of a flowchart accTitle
-  line with a direction stays] [test: U+2028 before the colon of a C4 accTitle
-  line with a direction stays] [test: U+2028 before the bracket of a class label
-  with a direction stays] [test: U+2028 before the colon of a line of a state
-  after its direction line] [test: U+2028 before the colon of an accTitle line
-  of an ER diagram with direction and a value] [test: U+2028 before the colon of
-  an accTitle line of a requirement diagram with direction and a value] [test:
-  U+2028 before the comment of an ER attribute that holds direction and a value]
-  [test: U+2028 between an id and an arrow] [test: U+2029 between an arrow and
-  an id] [test: U+2028 between an id and `as`] [test: U+2028 between the closing
-  quote and the bracket of a flowchart label] [test: U+2028 before the `:::` of
-  a class] [test: U+2028 before the string of a Gantt click statement] [test:
-  U+2028 before the second colon of a task] [test: U+2028 before the string of
-  the title of a quadrant chart] [test: U+2028 before the string of an accTitle
-  line of a requirement diagram] [test: U+2028 before the bracket of a plot]
-  [test: U+2028 between an id and its shape] [test: U+2028 before the colon of
-  an accTitle line of a C4 diagram] [test: U+2028 before the comment of an ER
-  attribute] [test: U+2028 before the colon of a message of a sequence diagram]
-  [test: U+2028 before the bracket of a state statement] [test: U+2028 before
-  the second colon of an event of a timeline] [test: agentflow: U+2028 inside
-  the brackets of a flow title] [test: flowchart: U+2029 between the callback
-  and the tooltip of a click without call] [test: U+2028 after the string of a
-  flowchart click statement with a string over lines] [test: U+2028 before a
-  style rule of a timeline stays, since the line rule cuts the rule at it]
-  [test: U+2028 before a brace of an accDescr block of a class diagram stays]
-  [test: U+2029 before a brace of an accDescr block of a requirement diagram
-  stays] [test: U+2028 before a word after a class name stays] [test: U+2028
-  before the data block of a participant of a sequence diagram stays] [test:
-  U+2028 between the flow word and the name of an agentflow] [test: a tab before
-  U+2028 before the bracket of a flowchart label] [test: a no-break space before
-  U+2028 before the bracket of a flowchart label] [test: U+3000 before U+2028
-  before the bracket of a flowchart label] [test: a vertical tab before U+2028
-  before the bracket of a flowchart label] [test: a form feed before U+2028
-  before the bracket of a flowchart label] [test: U+FEFF before U+2028 before
-  the bracket of a flowchart label] [test: U+2002 before U+2028 before the
-  bracket of a flowchart label] [test: a tab after U+2028 before the bracket of
-  a flowchart label] [test: a no-break space after U+2028 before the bracket of
-  a flowchart label] [test: U+3000 after U+2028 before the bracket of a
-  flowchart label] [test: a vertical tab after U+2028 before the bracket of a
-  flowchart label] [test: a form feed after U+2028 before the bracket of a
-  flowchart label] [test: U+FEFF after U+2028 before the bracket of a flowchart
-  label] [test: U+2002 after U+2028 before the bracket of a flowchart label]
-  [test: a tab before U+2028 before the colon of a message of a sequence
-  diagram] [test: a no-break space before U+2028 before the colon of a message
-  of a sequence diagram] [test: U+3000 before U+2028 before the colon of a
-  message of a sequence diagram] [test: a vertical tab before U+2028 before the
-  colon of a message of a sequence diagram] [test: a form feed before U+2028
-  before the colon of a message of a sequence diagram] [test: U+FEFF before
-  U+2028 before the colon of a message of a sequence diagram] [test: U+2002
+  line with a direction is a space] [test: U+2028 before the colon of a C4
+  accTitle line with a direction stays] [test: U+2028 before the bracket of a
+  class label with a direction stays] [test: U+2028 before the colon of a line
+  of a state after its direction line] [test: U+2028 before the colon of an
+  accTitle line of an ER diagram with direction and a value] [test: U+2028
+  before the colon of an accTitle line of a requirement diagram with direction
+  and a value] [test: U+2028 before the comment of an ER attribute that holds
+  direction and a value] [test: U+2028 between an id and an arrow] [test: U+2029
+  between an arrow and an id] [test: U+2028 between an id and `as`] [test:
+  U+2028 between the closing quote and the bracket of a flowchart label] [test:
+  U+2028 before the `:::` of a class] [test: U+2028 before the string of a Gantt
+  click statement] [test: U+2028 before the second colon of a task] [test:
+  U+2028 before the string of the title of a quadrant chart] [test: U+2028
+  before the string of an accTitle line of a requirement diagram] [test: U+2028
+  before the bracket of a plot] [test: U+2028 between an id and its shape]
+  [test: U+2028 before the colon of an accTitle line of a C4 diagram] [test:
+  U+2028 before the comment of an ER attribute] [test: U+2028 before the colon
+  of a message of a sequence diagram] [test: U+2028 before the bracket of a
+  state statement] [test: U+2028 before the second colon of an event of a
+  timeline] [test: agentflow: U+2028 inside the brackets of a flow title] [test:
+  flowchart: U+2029 between the callback and the tooltip of a click without
+  call] [test: U+2028 after the string of a flowchart click statement with a
+  string over lines] [test: U+2028 before a style rule of a timeline stays,
+  since the line rule cuts the rule at it] [test: U+2028 before a brace of an
+  accDescr block of a class diagram stays] [test: U+2029 before a brace of an
+  accDescr block of a requirement diagram stays] [test: U+2028 before a word
+  after a class name stays] [test: U+2028 before the data block of a participant
+  of a sequence diagram stays] [test: U+2028 between the flow word and the name
+  of an agentflow] [test: a tab before U+2028 before the bracket of a flowchart
+  label] [test: a no-break space before U+2028 before the bracket of a flowchart
+  label] [test: U+3000 before U+2028 before the bracket of a flowchart label]
+  [test: a vertical tab before U+2028 before the bracket of a flowchart label]
+  [test: a form feed before U+2028 before the bracket of a flowchart label]
+  [test: U+FEFF before U+2028 before the bracket of a flowchart label] [test:
+  U+2002 before U+2028 before the bracket of a flowchart label] [test: a tab
+  after U+2028 before the bracket of a flowchart label] [test: a no-break space
+  after U+2028 before the bracket of a flowchart label] [test: U+3000 after
+  U+2028 before the bracket of a flowchart label] [test: a vertical tab after
+  U+2028 before the bracket of a flowchart label] [test: a form feed after
+  U+2028 before the bracket of a flowchart label] [test: U+FEFF after U+2028
+  before the bracket of a flowchart label] [test: U+2002 after U+2028 before the
+  bracket of a flowchart label] [test: a tab before U+2028 before the colon of a
+  message of a sequence diagram] [test: a no-break space before U+2028 before
+  the colon of a message of a sequence diagram] [test: U+3000 before U+2028
+  before the colon of a message of a sequence diagram] [test: a vertical tab
   before U+2028 before the colon of a message of a sequence diagram] [test: a
-  tab after U+2028 before the colon of a message of a sequence diagram] [test: a
-  no-break space after U+2028 before the colon of a message of a sequence
-  diagram] [test: U+3000 after U+2028 before the colon of a message of a
-  sequence diagram] [test: a vertical tab after U+2028 before the colon of a
-  message of a sequence diagram] [test: a form feed after U+2028 before the
-  colon of a message of a sequence diagram] [test: U+FEFF after U+2028 before
-  the colon of a message of a sequence diagram] [test: U+2002 after U+2028
-  before the colon of a message of a sequence diagram] [test: U+2029 between an
-  id and its shape of a block diagram] [test: U+2029 before the bar of the label
-  of a flowchart edge] [test: U+2029 before the colon of a width of a block
-  diagram] [test: U+2029 before the colon of an item of a requirement] [test:
-  U+2028 before the tooltip of a click] [test: tabs beside U+2028 before the
-  tooltip of a click] [test: no-break spaces beside U+2028 before the tooltip of
-  a click] [test: U+2028 and a space between an id and its shape of a block
-  diagram] [test: U+2028 and a space before the bar of the label of a flowchart
-  edge] [test: U+2028 and spaces between the parentheses of a blank flowchart
-  callback] [test: U+2029 and a space before the bracket of a flowchart label]
-  [test: U+2029 and a space before the colon of a message of a sequence diagram]
-  [test: a tab beside U+2029 before the tooltip of a click] [test: no-break
-  spaces beside U+2029 before the tooltip of a click] [test: U+3000 beside
-  U+2028 before the tooltip of a click] [test: U+2028 before the colon in a
-  classDef line of a state stays] [test: U+2029 before the colon in a classDef
-  line of a class diagram stays] [test: flowchart: U+2028 between the header and
-  its direction] [test: sequence: U+2028 between the title word and its text]
-  [test: c4: U+2028 between the title word and its text] [test: flowchart:
-  U+2028 between an arrow and an id] [test: flowchart: U+2028 between a keyword
-  and an id] [test: agentflow: U+2028 between the flow word and its id] [test:
-  block: U+2028 between an arrow and an id] [test: c4: U+2028 between the colon
-  of an accTitle line and its text] [test: class: U+2028 between the class word
-  and a name] [test: er: U+2028 between the colon of an accDescr line and its
-  text] [test: gantt: U+2028 between the title word and its text] [test:
-  journey: U+2028 between the title word and its text] [test: quadrant: U+2028
-  between the title word and its text] [test: requirement: U+2028 between the
-  colon of an accTitle line and its text] [test: sequence: U+2028 between the
-  actor word and an id] [test: swimlane: U+2028 between the subgraph word and
-  its id] [test: timeline: U+2028 between the title word and its text] [test:
-  flowchart: U+2029 between an arrow and an id] [test: flowchart: U+2028 with a
-  space before it between an arrow and an id] [test: flowchart: U+2028 with a
-  space after it between an arrow and an id] [test: flowchart: U+2028 with a tab
-  on each side between an arrow and an id] [test: flowchart: U+2028 and a
-  no-break space between an arrow and an id] [test: flowchart: two U+2028
-  between an arrow and an id] [test: flowchart: U+2028 before an id that starts
-  with a digit] [test: flowchart: U+2028 before an id that starts with an
-  underscore] [test: flowchart: U+2028 before an id that starts with a letter
-  that is no ASCII letter] [test: flowchart: U+2028 before an id that starts
-  with a Japanese character] [test: sequence: U+2028 before an as that has an
-  alias after it] [test: sequence: U+2028 after an as] [test: flowchart: U+2028
-  before a word, with a directive in the gap] [test: flowchart: U+2028 before
-  the word that follows a directive] [test: class: U+2028 before the brace of an
-  accDescr block] [test: block: U+2028 in a classDef line, before a declaration]
-  [test: class: U+2028 on a line that holds direction] [test: flowchart: U+2028
-  before a text that holds direction] [test: er: U+2028 between direction and
-  its value] [test: requirement: U+2028 before the brace of a requirement]
-  [test: requirement: U+2028 between direction and its value] [test: U+2028
-  between the value of direction and a text in a class diagram] [test: U+2028
-  between the value of direction and a text in a flowchart subgraph] [test:
-  U+2028 between the value of direction and a text in an ER diagram] [test:
-  U+2028 between the value of direction and a text in a requirement diagram]
-  [test: c4: U+2028 before a title that holds direction] [test: state: U+2028
-  before a string that holds direction] [test: state: U+2028 before a word]
-  [test: state: U+2028 between an arrow and an id] [test: gantt: U+2028 between
-  two words of a title] [test: sequence: U+2028 between two words of the text of
-  a message] [test: timeline: U+2028 between two words of a title] [test:
-  timeline: U+2028 in a title on the line of the header] [test: timeline: U+2028
-  between the direction and a title on the line of the header] [test: sequence:
-  U+2028 before an as that ends a participant] [test: sequence: U+2028 before an
-  as that ends an actor] [test: timeline: U+2028 before the word of a style
-  line, where the line rule cuts the rule] [test: accessibility blocks:
-  requirement ls-before-direction-string-kept] [test: accessibility blocks: er
-  ps-before-direction-string-kept] [test: accessibility blocks: flowchart
+  form feed before U+2028 before the colon of a message of a sequence diagram]
+  [test: U+FEFF before U+2028 before the colon of a message of a sequence
+  diagram] [test: U+2002 before U+2028 before the colon of a message of a
+  sequence diagram] [test: a tab after U+2028 before the colon of a message of a
+  sequence diagram] [test: a no-break space after U+2028 before the colon of a
+  message of a sequence diagram] [test: U+3000 after U+2028 before the colon of
+  a message of a sequence diagram] [test: a vertical tab after U+2028 before the
+  colon of a message of a sequence diagram] [test: a form feed after U+2028
+  before the colon of a message of a sequence diagram] [test: U+FEFF after
+  U+2028 before the colon of a message of a sequence diagram] [test: U+2002
+  after U+2028 before the colon of a message of a sequence diagram] [test:
+  U+2029 between an id and its shape of a block diagram] [test: U+2029 before
+  the bar of the label of a flowchart edge] [test: U+2029 before the colon of a
+  width of a block diagram] [test: U+2029 before the colon of an item of a
+  requirement] [test: U+2028 before the tooltip of a click] [test: tabs beside
+  U+2028 before the tooltip of a click] [test: no-break spaces beside U+2028
+  before the tooltip of a click] [test: U+2028 and a space between an id and its
+  shape of a block diagram] [test: U+2028 and a space before the bar of the
+  label of a flowchart edge] [test: U+2028 and spaces between the parentheses of
+  a blank flowchart callback] [test: U+2029 and a space before the bracket of a
+  flowchart label] [test: U+2029 and a space before the colon of a message of a
+  sequence diagram] [test: a tab beside U+2029 before the tooltip of a click]
+  [test: no-break spaces beside U+2029 before the tooltip of a click] [test:
+  U+3000 beside U+2028 before the tooltip of a click] [test: U+2028 before a
+  colon that follows a comma in a classDef line of a state] [test: U+2029 before
+  the colon in a classDef line of a class diagram stays] [test: flowchart:
+  U+2028 between the header and its direction] [test: sequence: U+2028 between
+  the title word and its text] [test: c4: U+2028 between the title word and its
+  text] [test: flowchart: U+2028 between an arrow and an id] [test: flowchart:
+  U+2028 between a keyword and an id] [test: agentflow: U+2028 between the flow
+  word and its id] [test: block: U+2028 between an arrow and an id] [test: c4:
+  U+2028 between the colon of an accTitle line and its text] [test: class:
+  U+2028 between the class word and a name] [test: er: U+2028 between the colon
+  of an accDescr line and its text] [test: gantt: U+2028 between the title word
+  and its text] [test: journey: U+2028 between the title word and its text]
+  [test: quadrant: U+2028 between the title word and its text] [test:
+  requirement: U+2028 between the colon of an accTitle line and its text] [test:
+  sequence: U+2028 between the actor word and an id] [test: swimlane: U+2028
+  between the subgraph word and its id] [test: timeline: U+2028 between the
+  title word and its text] [test: flowchart: U+2029 between an arrow and an id]
+  [test: flowchart: U+2028 with a space before it between an arrow and an id]
+  [test: flowchart: U+2028 with a space after it between an arrow and an id]
+  [test: flowchart: U+2028 with a tab on each side between an arrow and an id]
+  [test: flowchart: U+2028 and a no-break space between an arrow and an id]
+  [test: flowchart: two U+2028 between an arrow and an id] [test: flowchart:
+  U+2028 before an id that starts with a digit] [test: flowchart: U+2028 before
+  an id that starts with an underscore] [test: flowchart: U+2028 before an id
+  that starts with a letter that is no ASCII letter] [test: flowchart: U+2028
+  before an id that starts with a Japanese character] [test: sequence: U+2028
+  before an as that has an alias after it] [test: sequence: U+2028 after an as]
+  [test: flowchart: U+2028 before a word, with a directive in the gap] [test:
+  flowchart: U+2028 before the word that follows a directive] [test: class:
+  U+2028 before the brace of an accDescr block] [test: block: U+2028 in a
+  classDef line, before a declaration] [test: class: U+2028 on a line that holds
+  direction] [test: flowchart: U+2028 before a text that holds direction] [test:
+  er: U+2028 between direction and its value] [test: requirement: U+2028 before
+  the brace of a requirement] [test: requirement: U+2028 between direction and
+  its value] [test: U+2028 between the value of direction and a text in a class
+  diagram] [test: U+2028 between the value of direction and a text in a
+  flowchart subgraph] [test: U+2028 between the value of direction and a text in
+  an ER diagram] [test: U+2028 between the value of direction and a text in a
+  requirement diagram] [test: c4: U+2028 before a title that holds direction]
+  [test: state: U+2028 before a string that holds direction] [test: state:
+  U+2028 before a word] [test: state: U+2028 between an arrow and an id] [test:
+  gantt: U+2028 between two words of a title] [test: sequence: U+2028 between
+  two words of the text of a message] [test: timeline: U+2028 between two words
+  of a title] [test: timeline: U+2028 in a title on the line of the header]
+  [test: timeline: U+2028 between the direction and a title on the line of the
+  header] [test: sequence: U+2028 before an as that ends a participant] [test:
+  sequence: U+2028 before an as that ends an actor] [test: timeline: U+2028
+  before the word of a style line, where the line rule cuts the rule] [test:
+  accessibility blocks: requirement ls-before-direction-string-kept] [test:
+  accessibility blocks: er ps-before-direction-string-kept] [test: accessibility
+  blocks: flowchart ls-before-a-direction-statement-on-its-line-kept] [test:
+  accessibility blocks: agentflow
   ls-before-a-direction-statement-on-its-line-kept] [test: accessibility blocks:
-  agentflow ls-before-a-direction-statement-on-its-line-kept] [test:
-  accessibility blocks: requirement ls-after-a-directive-before-direction-kept]
-  [test: accessibility blocks: requirement
-  ls-on-a-later-line-before-direction-kept] [test: accessibility blocks: er
-  ls-before-a-direction-statement-that-moves-converted] [test: accessibility
-  blocks: er ls-before-a-word-and-a-direction-statement-that-moves-converted]
-  [test: accessibility blocks: flowchart
+  requirement ls-after-a-directive-before-direction-kept] [test: accessibility
+  blocks: requirement ls-on-a-later-line-before-direction-kept] [test:
+  accessibility blocks: er ls-before-a-direction-statement-that-moves-converted]
+  [test: accessibility blocks: er
+  ls-before-a-word-and-a-direction-statement-that-moves-converted] [test:
+  accessibility blocks: flowchart
   ls-before-a-word-and-a-direction-statement-that-moves-converted] [test:
   accessibility blocks: requirement
   ls-before-a-word-and-a-direction-statement-that-moves-converted] [test:
