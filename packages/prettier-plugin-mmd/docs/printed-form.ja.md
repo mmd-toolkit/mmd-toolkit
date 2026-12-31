@@ -1194,7 +1194,9 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
 
 - 文はそれぞれ自分の行に置く。
   `;` で区切って 1 行に書いた文は、行に分ける。
-- 文の終わりの `;` は取り除き、トップレベルでそれだけで置かれた `;` も取り除く。
+- 文の終わりの `;` は取り除き、トップレベルでそれだけで置かれた `;` と、
+  subgraph や flow の中でそれだけで置かれ、
+  mermaid.js が何も描かない `;` も取り除く。
 - Prettier の `printWidth` オプションにかかわらず、行を折り返さない。
 - Gantt 図では、`weekday`、`weekend`、`includes`、`excludes` の曜日名を、
   どれも小文字で印字する。
@@ -1624,6 +1626,11 @@ Db を変えても描くものを変えない整形は、例外とする。
   同じ subgraph か flow のもの、前の subgraph か flow のもの、
   または `global` の本文のものと同じになったメンバーが載らないこと。
   [subgraph か flow の中の説明ブロック](./compatibility.ja.md#subgraph-か-flow-の中の説明ブロック)
+  が定める。
+- flowchart、swimlane、agentflow の各図で、
+  subgraph か flow がメンバーに載せる `;`。
+  id が `;` の subgraph も flow もないときは、取り除く。
+  [subgraph か flow の中のセミコロン](./compatibility.ja.md#subgraph-か-flow-の中のセミコロン)
   が定める。
 - mermaid.js が取り除いて描く文章の中の、空白とタブの連なり。
   タイトル、アクセシビリティの説明、

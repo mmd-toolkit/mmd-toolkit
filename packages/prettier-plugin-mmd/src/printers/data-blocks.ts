@@ -104,6 +104,8 @@ export interface DiagramStatements {
    * as `BlockRules.isDroppedAtTopLevel` says: nothing is printed for it.
    */
   readonly isDroppedAtTopLevel: (statement: Node) => boolean
+  /** `BlockRules.dropsInBlocks` of the diagram. */
+  readonly dropsInBlocks?: boolean
   /** Whether a comment alone lets the printer drop a preceding separator. */
   readonly dropsSeparatorsBeforeComments?: boolean
 }
@@ -130,9 +132,9 @@ interface StatementStretches {
   /**
    * The offsets, in order, where the things start that the whitespace at the
    * start of a line is written for: a statement, the head of a list, and the
-   * `end` of a container. A statement that the printer drops at the top level
-   * is not one: nothing is printed for it, at any depth. The printer puts each
-   * of them at the start of a line.
+   * `end` of a container. A statement that the printer drops is not one:
+   * nothing is printed for it, at any depth. The printer puts each of them at
+   * the start of a line.
    */
   readonly starts: readonly number[]
 }
@@ -162,7 +164,8 @@ export function statementStretchesOf(
       starts.add(list.head)
       for (const statement of list.statements) {
         if (
-          holder !== source.root.body ||
+          (holder !== source.root.body &&
+            diagramStatements.dropsInBlocks !== true) ||
           !diagramStatements.isDroppedAtTopLevel(statement)
         )
           starts.add(statement.range[0])
@@ -245,10 +248,10 @@ export function readPrintedRunAfter(
  * as written. Anything else that a line can start with, the rest of a
  * statement from an earlier line, of a directive, or of a comment, or a kind
  * that is not listed, is a thing the whitespace was not written for, and the
- * statement is moved. So is a `;` of its own that the printer drops at the top
- * level: nothing is printed for it, so the whitespace before it is written for
- * no depth. The line is the physical line, since a directive that runs over
- * lines holds the rest of it. The statement is deeper than the first thing in
+ * statement is moved. So is a `;` of its own that the printer drops: nothing is
+ * printed for it, so the whitespace before it is written for no depth. The line
+ * is the physical line, since a directive that runs over lines holds the rest
+ * of it. The statement is deeper than the first thing in
  * `subgraph s; A@{`, where the header comes first, and shallower in
  * `B; end; A@{`, where the statement `B` inside the container comes first; the
  * printer then puts the statement on a line of its own at its own depth. The

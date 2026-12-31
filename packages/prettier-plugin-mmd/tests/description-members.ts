@@ -41,7 +41,18 @@ function asOneSpelling(text: string): string {
     .replaceAll('"', "'")
 }
 
-/** The members that are names of the diagram or come from no description. */
+/**
+ * Whether a member is the `;` of an empty statement that no subgraph or flow is
+ * named after, which mermaid.js draws nothing for.
+ */
+function isUndrawnSemicolon(member: JsonValue, names: Set<JsonValue>): boolean {
+  return member === ";" && !names.has(member)
+}
+
+/**
+ * The members that are names of the diagram or come from no description, but
+ * for a `;` that draws nothing.
+ */
 function comparedMembers(
   nodes: JsonValue | undefined,
   names: Set<JsonValue>,
@@ -52,7 +63,8 @@ function comparedMembers(
         (member) =>
           names.has(member) ||
           typeof member !== "string" ||
-          !descriptions.has(asOneSpelling(member)),
+          (!isUndrawnSemicolon(member, names) &&
+            !descriptions.has(asOneSpelling(member))),
       )
     : nodes
 }
@@ -189,6 +201,50 @@ export function descriptionMemberDbForFormattingComparison(
         isDeepStrictEqual(
           comparedMembers(writtenNodes, names, writtenTexts),
           comparedMembers(nodes, names, printedTexts),
+        )
+        ? { ...objectOf(item), nodes: writtenNodes }
+        : item
+    })
+  }
+  return restored
+}
+
+/** The members of a list without the `;` that draw nothing. */
+function drawnMembers(nodes: JsonValue, names: Set<JsonValue>): JsonValue {
+  return Array.isArray(nodes)
+    ? nodes.filter((member) => !isUndrawnSemicolon(member, names))
+    : nodes
+}
+
+/**
+ * Restores the `;` members of a subgraph or a flow that the formatter drops
+ * with their statements where no subgraph or flow has the id `;`: mermaid.js
+ * draws nothing for such a member (docs/flowchart.md and docs/agentflow.md,
+ * Semicolons).
+ */
+export function semicolonMemberDbForFormattingComparison(
+  before: DbSummary | null,
+  after: DbSummary | null,
+): DbSummary | null {
+  const written = objectOf(before ?? undefined)
+  const printed = objectOf(after ?? undefined)
+  if (before === null || written === undefined || printed === undefined)
+    return after
+  const names = namesOf(before)
+  const restored = { ...printed }
+  for (const list of ["subgraphs", "subGraphs"]) {
+    const from = written[list]
+    const to = printed[list]
+    if (!Array.isArray(from) || !Array.isArray(to) || from.length !== to.length)
+      continue
+    restored[list] = to.map((item, index) => {
+      const nodes = objectOf(item)?.nodes
+      const writtenNodes = objectOf(from[index])?.nodes
+      return nodes !== undefined &&
+        writtenNodes !== undefined &&
+        isDeepStrictEqual(
+          drawnMembers(writtenNodes, names),
+          drawnMembers(nodes, names),
         )
         ? { ...objectOf(item), nodes: writtenNodes }
         : item

@@ -201,6 +201,12 @@ form decided under
 
 ### Statements one per line
 
+What this section says of the lines and the spacing that a `;` member keeps is
+about a diagram where a subgraph has the id `;`. For other diagrams,
+[Semicolons](#semicolons) says which of them are still kept.
+
+[fixture: statements-one-per-line/split-with-a-dropped-semicolon]
+
 A `;` that the line rule ignores after a word does not separate it from the next
 surviving `;`: only that surviving separator determines the line kept with the
 word. The ignored statement-ending `;` is dropped, a form decided under
@@ -922,7 +928,8 @@ is the next text on the lines below. With `TB` there, losing the `;` would turn
 the two lines into a direction statement. An empty line, a comment line, or a
 `;` that the printer drops, on a line of its own or as in `;TB`, makes no
 difference before the value. A `;` that is printed keeps the value apart: one in
-a subgraph, and one that starts a line kept together, as in `;TB-->click;`.
+a subgraph where a subgraph has the id `;` (see [Semicolons](#semicolons)), and
+one that starts a line kept together, as in `;TB-->click;`.
 
 [fixture: statements-one-per-line/label-gap-before-separator] [fixture:
 statements-one-per-line/label-gap-before-second-separator] [fixture:
@@ -1235,13 +1242,15 @@ applies to each line separately. In
 `A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};`, the first
 line ends in `accDescr: %%{init: {}}%% # a`. The second block is now on a line
 without `style`, so the two `;` around it are separate statements. At the top
-level they drop, leaving `accDescr: d`. In a subgraph each `;` goes on a line of
-its own, with `accDescr: d` between them, whether the blocks were in the body or
-on the header line after `subgraph s["x:"];`.
+level they drop, leaving `accDescr: d`. In a subgraph of a diagram where a
+subgraph has the id `;`, each `;` goes on a line of its own, with `accDescr: d`
+between them, whether the blocks were in the body or on the header line after
+`subgraph s["x:"];`. In any other subgraph they drop as at the top level.
 
 [fixture: statements-one-per-line/two-descriptions-after-label] [fixture:
 statements-one-per-line/two-descriptions-in-body] [fixture:
-statements-one-per-line/two-descriptions-on-header]
+statements-one-per-line/two-descriptions-on-header] [fixture:
+statements-one-per-line/two-descriptions-in-a-subgraph-with-dropped-semicolons]
 
 The second block takes the colon too where the line rule still ignores its `;`
 on its own line. `A-->click;B["style:"];accDescr{%%{init: {}}%%# a}` followed by
@@ -1587,15 +1596,16 @@ statement starts with `:`, since they read a line break only before a `:` or a
 `{`, and no statement starts with `{`: `A-->1accDescr;:` stays on one line, and
 `A-->1accDescr;B` is split. Inside an `accTitle:` or `accDescr:` value they do
 not count, since mermaid.js reads the value to the end of its line. In a
-subgraph, the second `;` of `A-->1accDescr;;:` is an empty statement, which
-stays printed, so the next statement does not start with `:` and the line is
-split. So is `A-->1accDescr;%%{x}%%;:` outside a subgraph: the directive between
-the two `;` stays on the line of the word, and so does the `;` before it. A
-directive on a later line does not, so the first `;` that mermaid.js reads after
-the word stays, whatever stands before the directive on its line. In
-`A-->a&1click`, `A-->a-click`, `A-->_click`, and `A-->xv*click` the word is part
-of one id, and the line is split. Outside a subgraph, where the second `;` is
-dropped, `A-->1accDescr;;:` stays on one line.
+subgraph of a diagram where a subgraph has the id `;` (see
+[Semicolons](#semicolons)), the second `;` of `A-->1accDescr;;:` is an empty
+statement, which stays printed, so the next statement does not start with `:`
+and the line is split. So is `A-->1accDescr;%%{x}%%;:` outside a subgraph: the
+directive between the two `;` stays on the line of the word, and so does the `;`
+before it. A directive on a later line does not, so the first `;` that
+mermaid.js reads after the word stays, whatever stands before the directive on
+its line. In `A-->a&1click`, `A-->a-click`, `A-->_click`, and `A-->xv*click` the
+word is part of one id, and the line is split. Where the second `;` is dropped,
+as outside a subgraph, `A-->1accDescr;;:` stays on one line.
 
 [fixture: statements-one-per-line/semicolon-after-word-between-others-kept]
 [fixture: statements-one-per-line/direction-before-other-text] [fixture:
@@ -1660,7 +1670,8 @@ statements-one-per-line/semicolon-after-accessibility-title-value-ending-in-a-wo
 [fixture:
 statements-one-per-line/semicolon-after-accessibility-description-value-before-directive-split]
 [test: flowchart: keeps the ; after 1accDescr with U+2028 after it] [test:
-flowchart: keeps the ; after 1accDescr with U+2029 after it]
+flowchart: keeps the ; after 1accDescr with U+2029 after it] [fixture:
+statements-one-per-line/semicolon-after-word-before-a-dropped-semicolon-in-a-subgraph]
 
 mermaid.js reads the whitespace after these words, line breaks included, with
 the word: `accTitle ; :` is the vertices `accTitle` and `:`, while `accTitle`
@@ -1718,12 +1729,13 @@ mermaid.js draws the same without it: `style A fill:red, accDescr {} ;` is
 printed `style A fill:red, accDescr {}`. The `;` that the line rule ignores are
 dropped with it. Each further `;` is a statement of its own, which a subgraph
 lists as a member, and is printed as such a statement is (see
-[Semicolons](#semicolons)): inside a subgraph,
-`style A fill:red, accDescr {} ;;` is printed `style A fill:red, accDescr {}`
-and, on the next line, `;`. All stay where an earlier `;` of the line would then
-be the one that the line rule ignores. Where no style of the statement has a
-text, as in `linkStyle default interpolate basis accDescr {} ;`, the `;` stays,
-since mermaid.js rejects the line without it.
+[Semicolons](#semicolons)): inside a subgraph of a diagram that also has
+`subgraph ";"`, `style A fill:red, accDescr {} ;;` is printed
+`style A fill:red, accDescr {}` and, on the next line, `;`. All stay where an
+earlier `;` of the line would then be the one that the line rule ignores. Where
+no style of the statement has a text, as in
+`linkStyle default interpolate basis accDescr {} ;`, the `;` stays, since
+mermaid.js rejects the line without it.
 
 [fixture: statements-one-per-line/empty-style-description-semicolon-dropped]
 [fixture:
@@ -1909,20 +1921,43 @@ flowchart LR
 ### Semicolons
 
 A `;` at the end of a statement is dropped, and so is a `;` that stands alone at
-the top level, a form decided under
+the top level or in a subgraph, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+mermaid.js lists such a `;` in a subgraph among its members and draws nothing
+for it (see
+[Semicolons inside a subgraph or a flow](./compatibility.md#semicolons-inside-a-subgraph-or-a-flow)).
 
 [fixture: semicolons/alone-between-empty-lines-removed] [fixture:
 semicolons/alone-between-comments-removed] [fixture:
-semicolons/before-empty-description-block-removed]
+semicolons/before-empty-description-block-removed] [fixture:
+semicolons/dropped-in-subgraph] [fixture:
+semicolons/dropped-in-subgraph-own-line] [fixture:
+semicolons/dropped-in-subgraph-with-directive] [fixture:
+semicolons/dropped-in-subgraph-repeated] [fixture:
+semicolons/dropped-in-subgraph-swimlane]
 
-Inside a subgraph, a `;` that is a statement of its own is kept on a line of its
-own: mermaid.js lists it among the members of the subgraph.
+A subgraph whose id is `;`, as in `subgraph ";"`, is drawn inside a subgraph
+that lists a `;` among its members. In a diagram that has one, a `;` that is a
+statement of its own in a subgraph is therefore kept on a line of its own.
 
-[fixture: semicolons/kept-in-subgraph-own-line] [fixture:
+[fixture: semicolons/kept-in-subgraph] [fixture:
+semicolons/kept-in-subgraph-own-line] [fixture:
 semicolons/kept-in-subgraph-with-directive] [fixture:
 semicolons/kept-in-subgraph-repeated]
+
+What this document says of a `;` that is, or would become, a member of a
+subgraph is about a diagram where a subgraph has the id `;`. In any other
+diagram, a `;` that formatting would take from the members keeps no line as
+written and no spacing. One that formatting would add keeps them in a flowchart
+as this document says, since some of the versions that count reject a diagram
+with such a member (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+In a swimlane diagram it keeps them only where it would follow the member
+`hasOwnProperty`, which no member may follow.
+
+[fixture: semicolons/end-moved-after-a-lost-member-semicolon] [fixture:
+statements-one-per-line/empty-description-split-in-a-swimlane]
 
 A `;` inside a statement, which mermaid.js reads past on some lines, is kept
 where it is, and so is its line (see
@@ -2238,14 +2273,16 @@ on its line, the inner `end` goes to a line of its own, as the outer `end` does
 where nothing follows it: `subgraph F; subgraph G; A[x;] --> B; end end` is
 printed with each `end` on a line of its own, one level apart, and so are three
 subgraphs. A `;` that stands alone between them is a statement of the subgraph
-around it, so it is printed on a line of its own after the inner `end`, as on
-any line: `end ; end` is printed as `end`, `;`, and `end` on three lines. An
-`end` that a statement follows on its line stays with that statement, and with a
-closing that stands between them: `end end ; C` stays as it is. A closing that
-stands after the statement goes to a line of its own where nothing follows it:
-in `subgraph F; subgraph G; A[x;] --> B; end; C; end` only the last `end` does.
-Where only closings and a `;` that stands alone follow, the closings and that
-`;` go to lines of their own as a form decided under
+around it, so where a subgraph has the id `;` it is printed on a line of its own
+after the inner `end`, as on any line: `end ; end` is printed as `end`, `;`, and
+`end` on three lines. In any other diagram it is dropped, and the two `end`
+stand on two lines. An `end` that a statement follows on its line stays with
+that statement, and with a closing that stands between them: `end end ; C` stays
+as it is. A closing that stands after the statement goes to a line of its own
+where nothing follows it: in `subgraph F; subgraph G; A[x;] --> B; end; C; end`
+only the last `end` does. Where only closings and a `;` that stands alone
+follow, the closings, and that `;` where it stays, go to lines of their own as a
+form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)), and
 each closing stands at the level of the block it closes under
@@ -2286,7 +2323,7 @@ semicolons/nested-closings-statement-between-closings-empty-line-after-last-end]
 [test: U+2028 after the `;` after the inner `end` of nested subgraphs, before a
 statement and the last `end`, in a flowchart] [test: U+2029 after the `;` after
 the inner `end` of nested subgraphs, before a statement and the last `end`, in a
-flowchart]
+flowchart] [fixture: semicolons/dropped-between-nested-closings]
 
 A U+2028 or U+2029 ends a segment that mermaid.js reads on its own (see the
 specification's
@@ -2972,6 +3009,8 @@ flowchart LR
       A;;
     end;
   end
+subgraph ";"
+end
 ```
 
 Output
@@ -2985,6 +3024,8 @@ flowchart LR
       ;
     end
     ;
+  end
+  subgraph ";"
   end
 ```
 
@@ -5989,19 +6030,21 @@ data-blocks/use-tabs-label-continuation-moved] [fixture:
 data-blocks/use-tabs-description-block-closer-moved] [fixture:
 data-blocks/use-tabs-directive-continuation-moved]
 
-A `;` of its own that the printer drops at the top level (see
-[Semicolons](#semicolons)) is no statement that counts either: nothing is
+A `;` of its own that the printer drops, at the top level or in a subgraph (see
+[Semicolons](#semicolons)), is no statement that counts either: nothing is
 printed for it, so the whitespace before it is written for no depth, and the
 statement after it on its line is moved, to the depth that rule 1 gives any
 statement, as `A@{ … }` is after `C` and a line `; A@{ … }`, also where a
 directive stands before the `;` or between the `;` and the statement. A `;` of
-its own inside a subgraph is a statement that the printer keeps, on a line of
-its own at the depth of the statements of the subgraph, and it counts.
+its own that the printer keeps, as one in a subgraph where a subgraph has the id
+`;`, counts: it stands on a line of its own at the depth of the statements of
+the subgraph.
 
 [fixture: data-blocks/use-tabs-dropped-semicolon-moved] [fixture:
 data-blocks/use-tabs-directive-before-dropped-semicolon-moved] [fixture:
 data-blocks/use-tabs-directive-after-dropped-semicolon-moved] [fixture:
-data-blocks/use-tabs-after-semicolon-in-subgraph-on-line]
+data-blocks/use-tabs-after-semicolon-in-subgraph-on-line] [fixture:
+data-blocks/use-tabs-after-kept-semicolon-in-subgraph-on-line]
 
 Where the printer must set the indentation of the node line itself, the lines of
 the block move with it, as without `useTabs`, indented with spaces: the header
@@ -7204,6 +7247,12 @@ words only ([rule 3](./printed-form.md#3-a-spelling)).
 direction/swimlane-header-symbol]
 
 ### Subgraph header
+
+In a swimlane diagram where no subgraph has the id `;`, no `;` member keeps a
+block with the header: the block stands on a line of its own where this section
+would keep it there for one (see [Semicolons](#semicolons)).
+
+[fixture: subgraph-header/block-moved-in-a-swimlane]
 
 The whitespace inside the brackets of the title is dropped, as for the label of
 a shape (see [Label inner whitespace](#label-inner-whitespace)):

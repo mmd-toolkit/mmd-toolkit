@@ -2334,8 +2334,8 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 after the `;` of a `global` block on a line that stays for a flow block",
-    'agentflow-beta TB\nglobal\nZ accDescr {\n};\u2028flow F["F"]accDescr {\n};A[";"]\nend\nend\n',
-    'agentflow-beta TB\n  global\n    Z accDescr {\n    }; flow F["F"]accDescr {\n      };A[";"]\n    end\n  end\n',
+    'agentflow-beta TB\nglobal\nZ accDescr {\n};\u2028flow F["F"]accDescr {\n};A[";"]\nend\nend\nflow ";"\nend\n',
+    'agentflow-beta TB\n  global\n    Z accDescr {\n    }; flow F["F"]accDescr {\n      };A[";"]\n    end\n  end\n  flow ";"\n  end\n',
   ],
   [
     "agentflow: a statement, U+2028, a comment, an empty line, and a line of a semicolon",
@@ -2499,13 +2499,13 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "the line rule at U+2029 after a semicolon between two moved flowchart ends",
-    'flowchart TD\nsubgraph O;subgraph I;B["style"];\u2028C[":#x;"];end;\u2029end\n',
-    'flowchart TD\n  subgraph O;subgraph I;B["style"];\u2028C[":#x;"];\n    end\n    ;\n  end\n',
+    'flowchart TD\nsubgraph O;subgraph I;B["style"];\u2028C[":#x;"];end;\u2029end\nsubgraph ";"\nend\n',
+    'flowchart TD\n  subgraph O;subgraph I;B["style"];\u2028C[":#x;"];\n    end\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "the line rule at U+2028 after a semicolon between two moved swimlane ends",
-    'swimlane-beta LR\nsubgraph O;subgraph I;B["style"];\u2028C[":#x;"];end;\u2028end\n',
-    'swimlane-beta LR\n  subgraph O;subgraph I;B["style"];\u2028C[":#x;"];\n    end\n    ;\n  end\n',
+    'swimlane-beta LR\nsubgraph O;subgraph I;B["style"];\u2028C[":#x;"];end;\u2028end\nsubgraph ";"\nend\n',
+    'swimlane-beta LR\n  subgraph O;subgraph I;B["style"];\u2028C[":#x;"];\n    end\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "the line rule at U+2028 before the colon of accTitle alone on its line",
@@ -2594,13 +2594,13 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 on a line where only the `;` before two `end`s would be ignored with a space, in a flowchart",
-    'flowchart TD\nsubgraph T;subgraph S;B["style"];\u2028C[":#x;"];end;end\n',
-    'flowchart TD\n  subgraph T;subgraph S;B["style"];\u2028C[":#x;"];\n    end\n    ;\n  end\n',
+    'flowchart TD\nsubgraph T;subgraph S;B["style"];\u2028C[":#x;"];end;end\nsubgraph ";"\nend\n',
+    'flowchart TD\n  subgraph T;subgraph S;B["style"];\u2028C[":#x;"];\n    end\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "U+2028 on a line where only the `;` of a subgraph header before `end` would be ignored with a space, in a flowchart",
-    'flowchart TD\nsubgraph S;B["style"];\u2028subgraph ":#x;";end;end\n',
-    'flowchart TD\n  subgraph S;B["style"];\u2028subgraph ":#x;";\n    end\n    ;\n  end\n',
+    'flowchart TD\nsubgraph S;B["style"];\u2028subgraph ":#x;";end;end\nsubgraph ";"\nend\n',
+    'flowchart TD\n  subgraph S;B["style"];\u2028subgraph ":#x;";\n    end\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "U+2028 on a line where a `;` that a statement follows after `end` would be ignored with a space, in a flowchart",
@@ -2704,13 +2704,13 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 after the `;` between two `end` of nested subgraphs on a kept line, in a flowchart",
-    "flowchart TD\nsubgraph F; subgraph G; A[x;] --> B; end ;\u2028end\n",
-    "flowchart TD\n  subgraph F; subgraph G; A[x;] --> B;\n    end\n    ;\n  end\n",
+    'flowchart TD\nsubgraph F; subgraph G; A[x;] --> B; end ;\u2028end\nsubgraph ";"\nend\n',
+    'flowchart TD\n  subgraph F; subgraph G; A[x;] --> B;\n    end\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "U+2028 after a space after the `;` between two `end` of nested subgraphs on a kept line, in a flowchart",
-    "flowchart TD\nsubgraph F; subgraph G; A[x;] --> B; end ; \u2028end\n",
-    "flowchart TD\n  subgraph F; subgraph G; A[x;] --> B;\n    end\n    ;\n  end\n",
+    'flowchart TD\nsubgraph F; subgraph G; A[x;] --> B; end ; \u2028end\nsubgraph ";"\nend\n',
+    'flowchart TD\n  subgraph F; subgraph G; A[x;] --> B;\n    end\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "U+2028 after two `end` of nested subgraphs on a kept line, in a flowchart",
@@ -2724,13 +2724,13 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2029 after the `;` between two `end` of nested subgraphs on a kept line, in a flowchart",
-    "flowchart TD\nsubgraph F; subgraph G; A[x;] --> B; end ;\u2029end\n",
-    "flowchart TD\n  subgraph F; subgraph G; A[x;] --> B;\n    end\n    ;\n  end\n",
+    'flowchart TD\nsubgraph F; subgraph G; A[x;] --> B; end ;\u2029end\nsubgraph ";"\nend\n',
+    'flowchart TD\n  subgraph F; subgraph G; A[x;] --> B;\n    end\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "U+2029 after a space after the `;` between two `end` of nested subgraphs on a kept line, in a flowchart",
-    "flowchart TD\nsubgraph F; subgraph G; A[x;] --> B; end ; \u2029end\n",
-    "flowchart TD\n  subgraph F; subgraph G; A[x;] --> B;\n    end\n    ;\n  end\n",
+    'flowchart TD\nsubgraph F; subgraph G; A[x;] --> B; end ; \u2029end\nsubgraph ";"\nend\n',
+    'flowchart TD\n  subgraph F; subgraph G; A[x;] --> B;\n    end\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "U+2029 after two `end` of nested subgraphs on a kept line, in a flowchart",
@@ -2804,28 +2804,28 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 after a `;` that follows the styles of a line in a subgraph, in a flowchart",
-    "flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2028\nend\n",
-    "flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+    'flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2028\nend\nsubgraph ";"\nend\n',
+    'flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "U+2028 before a `;` that follows the styles of a line in a subgraph, in a flowchart",
-    "flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n\u2028;\nend\n",
-    "flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+    'flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n\u2028;\nend\nsubgraph ";"\nend\n',
+    'flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "U+2029 after a `;` that follows the styles of a line in a subgraph, in a flowchart",
-    "flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2029\nend\n",
-    "flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+    'flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2029\nend\nsubgraph ";"\nend\n',
+    'flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "U+2029 before a `;` that follows the styles of a line in a subgraph, in a flowchart",
-    "flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n\u2029;\nend\n",
-    "flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+    'flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n\u2029;\nend\nsubgraph ";"\nend\n',
+    'flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "U+2028 after a `;` that follows the styles of a line in a flow",
-    "agentflow-beta LR\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2028\nend\n",
-    "agentflow-beta LR\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+    'agentflow-beta LR\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2028\nend\nflow ";"\nend\n',
+    'agentflow-beta LR\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n  flow ";"\n  end\n',
   ],
   [
     "U+2028 after a `;` before a direction line, in a flowchart",

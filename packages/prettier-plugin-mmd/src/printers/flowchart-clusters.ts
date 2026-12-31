@@ -566,6 +566,19 @@ function hasOwnSemicolon(
 }
 
 /**
+ * Whether the `;` of an empty statement in a block can show in the figure.
+ * mermaid.js lists it among the members of a subgraph or a flow, and draws
+ * something for it only where a subgraph or a flow has the id `;`
+ * (docs/flowchart.md, Semicolons, and docs/agentflow.md, Semicolons).
+ */
+export function drawsSemicolonMembers(source: Source): boolean {
+  const { body } = source.root
+  if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
+    return true
+  return factsOf(source, body, "name").clusters.some(({ id }) => id === ";")
+}
+
+/**
  * Whether 10.9.8 draws a diagram by which `subgraph` statement of an id gives
  * its `;` member. It does where a subgraph has the id `;`; without one, 10.9.8
  * rejects a diagram with such a member. 10.9.8 has no swimlane.
@@ -687,7 +700,12 @@ export function changesMemberLists(
 /**
  * The members that mermaid.js lists in each subgraph or flow, written out as
  * one text, as they are without the statements that the `effects` lose and with
- * an empty statement for each `;` that they gain. It takes the members of a
+ * an empty statement for each `;` that they gain. Where no `;` member draws
+ * (`drawsSemicolonMembers`), the statements that are lost stay in the lists:
+ * only a gain can then change what is drawn, since 10.9.8 rejects a flowchart
+ * with a new one, and in a swimlane or an agentflow diagram no `;` is listed
+ * (docs/flowchart.md, Semicolons, and docs/agentflow.md, Semicolons). It takes
+ * the members of a
  * `global` block out of every flow, a subgraph or a flow does not list its own
  * id or a member that one closed before it has, and the statements of one id
  * give their members to one subgraph or flow (db-from-tree/flowchart.md and
@@ -721,6 +739,12 @@ function writeMemberLists(
     if (others === undefined) gainedByBlock.set(block, [added])
     else others.push(added)
   }
+  const showsSemicolons = drawsSemicolonMembers(source)
+  // 10.9.8 rejects a diagram with a new `;` member, and it has no swimlane and
+  // no agentflow.
+  const countsSemicolons =
+    showsSemicolons ||
+    (body.type === "FlowchartDiagram" && source.root.diagramType !== "swimlane")
   let rejected = false
 
   /** The members that the statements of a block give it. */
@@ -734,7 +758,9 @@ function writeMemberLists(
     const members: string[] = []
     let isClosed = false
     for (const item of items) {
-      if (lost.has(item.start)) continue
+      // What is lost is the `;` of an empty statement, which is nothing lost
+      // where no such `;` draws.
+      if (showsSemicolons && lost.has(item.start)) continue
       // `addGlobal` puts a string in a set and refuses nothing.
       rejected ||=
         block.type !== "AgentflowGlobalStatement" &&
@@ -743,7 +769,12 @@ function writeMemberLists(
       isClosed ||= item.members.some(
         (member) => member.trim() === "hasOwnProperty",
       )
-      appendItems(members, item.members)
+      appendItems(
+        members,
+        countsSemicolons
+          ? item.members
+          : item.members.filter((member) => member !== ";"),
+      )
     }
     return members
   }
