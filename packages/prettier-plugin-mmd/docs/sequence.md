@@ -2559,8 +2559,8 @@ characters as escapes too (see
   for this where a line break, a U+2028, or a U+2029 stands before the `{`, past
   which the direction line does not reach. With a space, `accDescr {`, U+2028,
   and `"direction LR"}` is drawn differently by some of the versions that count
-  in an ER and a requirement diagram, and `accDescr {`, U+2028, and
-  `style:#x} direction LR;;`, a line that stays whole for the `;` that the line
+  in an ER and a requirement diagram, and `A; accDescr {`, U+2028, and
+  `style:#x} direction LR;;C`, a line that stays whole for the `;` that the line
   rule ignores, by every version that counts in a flowchart and an agentflow
   diagram. A flowchart keeps as a whole a line that holds such a text and is not
   a direction statement (see [Indentation](./flowchart.md#indentation)). A gap
@@ -2592,7 +2592,7 @@ characters as escapes too (see
   gitGraph, or an info, packet, architecture, Cynefin, Wardley, railroad, or
   treeView diagram, and of `accTitle:` or `accDescr:` in a use case or an
   agentflow diagram, is an exception: the gap after it is printed as any other,
-  so `title`, a space, U+2029, and `style:#x;` is printed `title style:#x;`.
+  so `title`, a space, U+2029, and `style:#x;` is printed `title style:#x`.
 
   [test: a separator after the keyword of a title or an accessibility line with
   a `;` that the line rule ignores]
