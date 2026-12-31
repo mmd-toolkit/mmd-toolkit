@@ -193,6 +193,15 @@ export function layoutContainerHeader(
       } else {
         while (nameEnd > nameStart && isWhitespace(source.text[nameEnd - 1]))
           nameEnd--
+        // A `;` that the line rule ignores is no text of the name, so that the
+        // directives before it end the name, as they do once it stands apart.
+        const before = readNameBeforeIgnoredSemicolons(
+          source,
+          nameStart,
+          nameEnd,
+        )
+        nameEnd = before.end
+        appendItems(keptSemicolons, before.kept)
         endingDirectives = endsOnItsLine
           ? findEndingDirectives(source, nameStart, nameEnd)
           : []
