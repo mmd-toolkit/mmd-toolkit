@@ -1608,11 +1608,8 @@ export function isLastOnItsLine(
   lineEnd: number = lineEndOf(source, offset),
 ): boolean {
   return (
-    // Only the part of a token on this line counts: a text of a block can
-    // start right after the `;` and go on over later lines.
     findTokensBetween(source, offset + 1, lineEnd).every(
-      ({ range }) =>
-        source.text.slice(range[0], Math.min(range[1], lineEnd)).trim() === "",
+      (token) => source.text.slice(...token.range).trim() === "",
     ) &&
     findTriviaBetween(source, offset + 1, lineEnd).length === 0 &&
     !statementContinuesAfter(source, offset)
@@ -8285,11 +8282,7 @@ function joiningChangesLineRuleReading(
     )
       return true
     if (rule === undefined || ignored.length === 0) return false
-    const dropped = new Set(ignored)
-    let read = ""
-    for (let index = 0; index < joined.text.length; index++)
-      if (!dropped.has(joined.offsets[index])) read += joined.text[index]
-    return holdsDirectionIn(read, rule)
+    return holdsDirectionIn(withoutOffsets(joined, new Set(ignored)).text, rule)
   })
 }
 
