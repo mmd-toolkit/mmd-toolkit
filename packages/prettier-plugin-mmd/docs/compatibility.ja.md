@@ -21321,6 +21321,26 @@ ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
   [test: ishikawa: unclosed-directive-before-u2028-between-semicolons-kept]
   [test: ishikawa: unclosed-directive-before-u2029-between-semicolons-kept]
 
+  このための行は、まるごとは残しません。
+  落とすと行の規則が無視するほかの `;` が変わる `;` を残し、
+  行の文はほかの行と同じく整形します。
+  整形するとその `;` を決めるものが動く行は、書かれたまま残します。
+  `;` の後に文がある行、説明ブロックがある行、後の行で終わる文がある行は、
+  整形で行に分かれることがあります。
+  `:` と `#` の間に空白なしで `;` がある行は、その後に空白が入ります。
+
+  [fixture:
+  sequence/statements-one-per-line/ignored-semicolon-next-to-semicolon-after-directive-before-end-kept]
+  [fixture:
+  railroad/semicolons/ebnf-adjacent-semicolons-after-description-block-kept]
+  [fixture:
+  agentflow/semicolons/adjacent-semicolons-on-line-with-semicolon-between-colon-and-hash-kept]
+  [fixture:
+  flowchart/semicolons/adjacent-semicolons-on-subgraph-header-line-kept]
+  [fixture:
+  flowchart/semicolons/adjacent-semicolons-after-separator-kept] [fixture:
+  flowchart/semicolons/adjacent-semicolons-in-one-line-subgraph-kept]
+
 - 行の規則が無視する `;` と、その後の U+2028 か U+2029。
   行の規則は、その文字の手前までを行として読むので、文字はそのまま残します。
   空白にすると、行が別の所で終わります。

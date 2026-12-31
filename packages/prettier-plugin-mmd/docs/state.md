@@ -3817,8 +3817,7 @@ diagram or the input would be rejected:
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
   formats;
 
-  [fixture:
-  statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
+  [fixture: statements-one-per-line/compat-unclosed-directive-semicolon-kept]
 
 - the whitespace before the first line break of a gap containing trivia;
 

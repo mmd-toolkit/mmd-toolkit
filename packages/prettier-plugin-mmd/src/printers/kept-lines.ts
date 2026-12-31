@@ -134,6 +134,7 @@ import {
   findCoveringRange,
   type JoiningRegion,
   type Source,
+  withoutClosedDirectives,
 } from "./source.ts"
 import { styleListEdits } from "./statement-rules.ts"
 import { collapseRuns } from "./text-runs.ts"
@@ -1715,7 +1716,8 @@ function holdsSeparatorsOnlyAtItsEnd(
  *   `isSpareAfterUnclosedDirective`);
  * - a `;` that the line rule ignores, with only whitespace and directives
  *   between it and another `;`: without the last `;`, the one before it is the
- *   one that the rule ignores;
+ *   one that the rule ignores. Such a line keeps its statements together only
+ *   where `findLinesThatMoveIgnoredSemicolon` takes it;
  * - a `;` that the line rule ignores and, after it, a U+2028 or U+2029: the
  *   rule reads the text up to the character as the line, so the `;` that ends
  *   it is another one when the character is printed as a space.
@@ -1742,8 +1744,7 @@ export function findLinesEndedBySemicolon(
   const lines = new Set(
     findLinesWithEndDecidedBySemicolon(source, trimmedLines, unjoined),
   )
-  for (const line of findLinesWithIgnoredSemicolonNextToSemicolon(source))
-    lines.add(line)
+  for (const line of findLinesThatMoveIgnoredSemicolon(source)) lines.add(line)
   return lines
 }
 
@@ -1780,8 +1781,10 @@ export function findLinesWithEndDecidedBySemicolon(
 /**
  * The lines that hold a `;` that the line rule ignores with only whitespace and
  * directives between it and another `;` before it: without the last `;`, the
- * one before it is the one that the rule ignores, so a printer that can drop
- * the `;` drops none on the line (see `findLinesEndedBySemicolon`).
+ * one before it is the one that the rule ignores, so a printer keeps the `;`
+ * whose removal changes that (see `isDroppedSemicolon`), and keeps the whole
+ * line where formatting moves what decides it
+ * (see `findLinesThatMoveIgnoredSemicolon`).
  */
 export function findLinesWithIgnoredSemicolonNextToSemicolon(
   source: Source,
@@ -2585,6 +2588,11 @@ export function isDroppedSemicolon(
   // Gaps ask about every item: a comment or a directive is answered here,
   // without reading its line.
   if (source.text[offset] !== ";") return false
+  if (
+    adjacentIgnoredLinesOf(source).has(lineStartOf(source, offset)) &&
+    changesIgnoredSemicolonsWithout(source, offset)
+  )
+    return false
   if (isLeftByMovedBlocks(source, offset)) return true
   const { ignored } = reading
   if (
@@ -2647,6 +2655,90 @@ export function isBeforeHeadingSuffix(source: Source, offset: number): boolean {
     ) &&
     !changesIgnoredSemicolonsWithout(source, offset)
   )
+}
+
+const adjacentIgnoredLines = new WeakMap<Source, ReadonlySet<number>>()
+
+/** `findLinesWithIgnoredSemicolonNextToSemicolon`, read once. */
+function adjacentIgnoredLinesOf(source: Source): ReadonlySet<number> {
+  let lines = adjacentIgnoredLines.get(source)
+  if (lines === undefined) {
+    lines = findLinesWithIgnoredSemicolonNextToSemicolon(source)
+    adjacentIgnoredLines.set(source, lines)
+  }
+  return lines
+}
+
+/**
+ * The lines of `findLinesWithIgnoredSemicolonNextToSemicolon` where formatting
+ * moves what decides which `;` the line rule ignores, so their statements stay
+ * as written: a line with a description block or a statement that ends on a
+ * later line, one where the rule would ignore other `;` once the statements
+ * after a `;` start lines of their own, and one with a `;` between a `:` and a
+ * `#` with no whitespace, where a space goes after that `;`.
+ */
+function findLinesThatMoveIgnoredSemicolon(source: Source): readonly number[] {
+  const lines = [...adjacentIgnoredLinesOf(source)]
+  if (lines.length === 0) return lines
+  const moved = new Set(statementsByLineOf(source).blockEnds.keys())
+  const splits = new Map<number, number[]>()
+  forEachNode(source.root.body, (node) => {
+    if (!node.type.endsWith("Statement")) return
+    const [start, end] = node.range
+    const line = lineStartOf(source, start)
+    if (end > lineEndOf(source, line)) moved.add(line)
+    const before = withoutClosedDirectives(source, line, start).trimEnd()
+    if (!before.endsWith(";")) return
+    const starts = splits.get(line)
+    if (starts === undefined) splits.set(line, [start])
+    else starts.push(start)
+  })
+  return lines.filter(
+    (line) =>
+      moved.has(line) ||
+      changesIgnoredSemicolonsSplit(source, line, splits.get(line) ?? []) ||
+      holdsSemicolonBetweenColonAndHash(
+        source.text.slice(line, lineEndOf(source, line)),
+      ),
+  )
+}
+
+/**
+ * Whether the line rule ignores other `;` once a line starts at each of
+ * `starts`, offsets in order on the line that starts at `line`.
+ */
+function changesIgnoredSemicolonsSplit(
+  source: Source,
+  line: number,
+  starts: readonly number[],
+): boolean {
+  if (starts.length === 0) return false
+  const bounds = [line, ...starts, lineEndOf(source, line)]
+  return bounds.slice(1).some((end, index) => {
+    const from = bounds[index]
+    const ignored = ignoredSemicolonsIn(readSegments(source, from, end)).filter(
+      (offset) => offset >= 0,
+    )
+    const before = [...source.ignoredSemicolons].filter(
+      (offset) => from <= offset && offset < end,
+    )
+    return (
+      ignored.length !== before.length ||
+      ignored.some((offset) => !source.ignoredSemicolons.has(offset))
+    )
+  })
+}
+
+/** Whether a `;` stands between a `:` and a `#` of one run without blanks. */
+function holdsSemicolonBetweenColonAndHash(text: string): boolean {
+  return text
+    .replaceAll("\t", " ")
+    .split(" ")
+    .some((run) => {
+      const colon = run.indexOf(":")
+      const semicolon = run.indexOf(";", colon)
+      return colon >= 0 && semicolon >= 0 && run.lastIndexOf("#") > semicolon
+    })
 }
 
 /** Whether a comment ends at `offset`. */

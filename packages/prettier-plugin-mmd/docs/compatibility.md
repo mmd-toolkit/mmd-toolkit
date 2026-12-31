@@ -21295,6 +21295,25 @@ the case on a line that holds
   unclosed-directive-before-u2028-between-semicolons-kept] [test: ishikawa:
   unclosed-directive-before-u2029-between-semicolons-kept]
 
+  Such a line is not kept whole for this: the `;` stays whose removal would
+  change which other `;` the rule ignores, and the statements on the line are
+  formatted as on any line. The line stays as written where formatting moves
+  what decides that `;`: where formatting can split it, since it holds a
+  statement after a `;`, a description block, or a statement that ends on a
+  later line, and where a `;` stands between a `:` and a `#` with no whitespace,
+  after which a space would go.
+
+  [fixture:
+  sequence/statements-one-per-line/ignored-semicolon-next-to-semicolon-after-directive-before-end-kept]
+  [fixture:
+  railroad/semicolons/ebnf-adjacent-semicolons-after-description-block-kept]
+  [fixture:
+  agentflow/semicolons/adjacent-semicolons-on-line-with-semicolon-between-colon-and-hash-kept]
+  [fixture:
+  flowchart/semicolons/adjacent-semicolons-on-subgraph-header-line-kept]
+  [fixture: flowchart/semicolons/adjacent-semicolons-after-separator-kept]
+  [fixture: flowchart/semicolons/adjacent-semicolons-in-one-line-subgraph-kept]
+
 - a `;` that the line rule ignores and, after it, a U+2028 or U+2029. The rule
   reads the text up to the character as the line, so the character stays where
   it is, and printed as a space it would end the line elsewhere. In a flowchart,

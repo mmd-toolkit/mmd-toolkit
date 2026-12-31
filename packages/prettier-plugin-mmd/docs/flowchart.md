@@ -2727,7 +2727,8 @@ forms too, where the directive takes the same text with the `;` and without it:
 `style A fill:red %%{wrap;` at the end of the text or before one word, and a
 directive with a free-text argument: `linkStyle 0 stroke:red %%{init: {}  ;` at
 the end of the text and `A %%{init: {}  ;` before a line that holds a statement.
-An ignored `;` next to another `;` is printed as written too.
+An ignored `;` next to another `;` stays too (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: semicolons/unclosed-directive-argument-style-at-end-kept] [fixture:
 semicolons/unclosed-directive-no-argument-at-end-kept] [fixture:

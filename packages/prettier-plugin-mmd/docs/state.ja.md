@@ -4089,7 +4089,7 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
   [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
   が整形する部分は除きます。
 
-  [fixture: statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
+  [fixture: statements-one-per-line/compat-unclosed-directive-semicolon-kept]
 
 - 注釈を含む隙間の最初の改行の前の空白。
 

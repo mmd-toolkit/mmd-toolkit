@@ -1216,7 +1216,7 @@ block arrow がそれを書かれたまま使うからです。
 [fixture: styles/style-label-styles-kept]
 [fixture: styles/style-color-plain-node-alone-kept]
 [test: block: a-color-before-a-semicolon-that-the-line-rule-ignores-stays-in-a-style-that-holds-two-semicolons]
-[test: a color before a semicolon, a space, and a semicolon in a style statement of one line stays as written]
+[test: a color before two semicolons with a space between them in a style statement of one line, printed without the space]
 [test: a color before two semicolons in a class definition of one line stays as written]
 [test: a color, without the semicolon after it that the line rule ignores, before a directive, in a style statement of one line]
 [test: a color, without the semicolon after it that the line rule ignores, before a directive, in a class definition of one line]

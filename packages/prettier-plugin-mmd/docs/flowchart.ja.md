@@ -2674,7 +2674,8 @@ flowchart 図でも swimlane 図でも、書かれたとおりに印字します
 自由なテキストの引数を持つ、
 テキストの末尾の `linkStyle 0 stroke:red %%{init: {}  ;` と、
 文のある行の前の `A %%{init: {}  ;` の形です。
-別の `;` に接する無視される `;` も同じです。
+別の `;` に接する無視される `;` も残ります（詳しくは
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 
 [fixture: semicolons/unclosed-directive-argument-style-at-end-kept]
 [fixture: semicolons/unclosed-directive-no-argument-at-end-kept]
