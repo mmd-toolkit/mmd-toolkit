@@ -16,7 +16,7 @@ import {
   keepFirstGapLineTails,
   keptAsWritten,
   layoutDescriptionBlock,
-  replaceInAtoms,
+  printWithEdits,
 } from "./layout.ts"
 import {
   findKeptBreaks,
@@ -183,13 +183,24 @@ function withCutDirective(
   const run = source.text.slice(keywordEnd, cut.range[0])
   if (![...run].every(isWhitespace) || !includesLineSeparator(run)) return atoms
   rules.set(keywordEnd, "none")
-  const held = atoms.map((atom) =>
-    atom.start === value.range[0] ? { ...atom, start: keywordEnd } : atom,
-  )
-  replaceInAtoms(source, held, [
-    { range: [keywordEnd, cut.range[0]], replacement: " " },
-  ])
-  return held
+  return atoms.map((atom) => {
+    if (atom.start !== value.range[0]) return atom
+    // The runs inside the text are read before the atom starts to hold what
+    // stands before the text.
+    const [text] = collapseTextAtoms(source, [atom])
+    return {
+      ...atom,
+      start: keywordEnd,
+      doc: [
+        printWithEdits(
+          source,
+          [keywordEnd, atom.start],
+          [{ range: [keywordEnd, cut.range[0]], replacement: " " }],
+        ),
+        text.doc ?? writtenWithRespellings(source, atom.start, atom.end),
+      ],
+    }
+  })
 }
 
 /** The starts of the texts and the names of a statement. */

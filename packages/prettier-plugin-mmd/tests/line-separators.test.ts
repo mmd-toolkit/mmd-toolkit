@@ -952,9 +952,14 @@ const semicolonExamples: readonly (readonly [string, string, string])[] = [
  */
 const sequenceExamples: readonly (readonly [string, string, string])[] = [
   [
+    "a title with U+2028 before percent signs that end the line",
+    "sequenceDiagram\ntitle\u2028%%\nA->>B: x\n",
+    "sequenceDiagram\n  title\u2028%%\n  A ->> B: x\n",
+  ],
+  [
     "a title with U+2029 after a directive that touches the keyword, where white-space is declared",
     '%%{init: {"themeCSS": "* { white-space: pre; }"}}%%\nsequenceDiagram\ntitle%%{x}%%\u2029T\n',
-    '%%{init: {"themeCSS": "* { white-space: pre; }"}}%%\nsequenceDiagram\n  title%%{x}%%\u2029T\n',
+    '%%{init: {"themeCSS": "* { white-space: pre; }"}}%%\nsequenceDiagram\n  title %%{x}%%T\n',
   ],
   [
     "a directive after %% after a U+2029 and a line break that are left out after accTitle of a sequence diagram",
@@ -1639,7 +1644,7 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
   [
     "a title with U+2028 after a directive that touches the keyword, where white-space is declared",
     '%%{init: {"themeCSS": "* { white-space: pre; }"}}%%\nsequenceDiagram\ntitle%%{x}%%\u2028T\n',
-    '%%{init: {"themeCSS": "* { white-space: pre; }"}}%%\nsequenceDiagram\n  title%%{x}%%\u2028T\n',
+    '%%{init: {"themeCSS": "* { white-space: pre; }"}}%%\nsequenceDiagram\n  title %%{x}%%T\n',
   ],
 ]
 
@@ -10128,6 +10133,16 @@ const quadrantLineSeparatorExamples: readonly (readonly [
     "U+3000 and U+FEFF at the ends of a text and a name",
     "quadrantChart\nquadrant-1 \u3000A\ufeff\n\ufeffB\u3000: [0.3, 0.6]\n",
     "quadrantChart\n  quadrant-1 A\n  B: [0.3, 0.6]\n",
+  ],
+  [
+    "U+2028 before a directive that a U+2028 cuts, with two spaces inside the title",
+    "quadrantChart\ntitle \u2028 %%{init: {\u2028}}%% a  b\nx-axis A\n",
+    "quadrantChart\n  title %%{init: {\u2028}}%% a b\n  x-axis A\n",
+  ],
+  [
+    "U+2028 before a directive that a U+2028 cuts, with a tab inside the title",
+    "quadrantChart\ntitle \u2028%%{init: {\u2028}}%% a\tb\n",
+    "quadrantChart\n  title %%{init: {\u2028}}%% a b\n",
   ],
   [
     "U+2028 before the directive of a title of directives only at the end of the text",
@@ -18670,6 +18685,11 @@ const architectureDirectiveEndExamples: readonly (readonly [
   string,
   string,
 ])[] = [
+  [
+    "architecture title: a no-break space and U+2028 before a directive that another follows",
+    "title T\u00a0\u2028%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
+  ],
   [
     "a no-break space after the last directive of a title of an architecture diagram",
     "title T  %%{x}%%\u00a0",
@@ -27304,6 +27324,16 @@ describe("a comment after the directives that end the title or the value of an a
 
 /** C4 lexical whitespace can be a bare prefix or a value character. */
 const c4Examples: readonly (readonly [string, string, string])[] = [
+  [
+    "c4: title-ls-before-percent-signs-ending-the-line",
+    'C4Context\ntitle\u2028%%\nPerson(a,"A")\n',
+    'C4Context\n  title\u2028%%\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: acc-description-ls-before-percent-signs-ending-the-line",
+    'C4Context\naccDescription\u2028%%\nPerson(a,"A")\n',
+    'C4Context\n  accDescription\u2028%%\n  Person(a, "A")\n',
+  ],
   [
     "a directive after %% after a U+2029 and a line break that are left out after accTitle of a C4 diagram",
     "C4Context\naccTitle:\n\u2029%%%%{x}%%\n",

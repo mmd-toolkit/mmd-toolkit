@@ -1577,8 +1577,8 @@ sequenceDiagram
 `title%%{init: {}}%% U` を `title %%{init: {}}%%U` と印字します。
 そこでディレクティブがいくつか続いて接する場合、
 空白を置くのは最初のディレクティブの前だけです。
-ただし、その 1 文字が U+2028 か U+2029 のときは、どちらもせず、
-ディレクティブは接したまま、その文字も残します。
+その 1 文字が U+2028 か U+2029 のときも、空白と同じに扱います。
+ただし、[行区切り](#行区切り)の節が残す所は除きます。
 ディレクティブと空白だけのタイトルは、書かれたまま残します。
 その 1 文字の後のディレクティブはテキストの一部で、
 テキストの先頭の空白とタブは、キーワードの後の空白 1 つに合わせ、
@@ -2754,7 +2754,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   sequence と C4 のタイトルでは、テキストが何で始まっても印字します。
   mermaid.js は、そこでは空白の後のテキストを、
   この文字の後と同じに読むからです。
-  ただし、後に空白文字しかないとき、
+  ただし、後に空白文字しかないとき、後にあるのが行を終える `%%` のとき、
   その隙間のすぐ後のディレクティブからタイトルのテキストが始まるとき、
   C4 の title でディレクティブの後にテキストが続くときは、書かれたまま残します。
   XY チャートのタイトルと軸のタイトルはこのテキストではなく、
@@ -2771,6 +2771,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
 
   [test: whitespace after a separator of a sequence title]
   [test: a title that starts with a mark after a separator]
+  [test: a title with U+2028 before percent signs that end the line]
   [test: U+2028 before a direction that a directive splits, in a class diagram, stays]
   [test: U+2028 before a class name with a direction that a directive splits stays]
   [test: U+2028 before a word that starts like direction in a class diagram]

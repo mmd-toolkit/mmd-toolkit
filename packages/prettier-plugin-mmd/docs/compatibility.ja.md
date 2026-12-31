@@ -9563,7 +9563,7 @@ usecase 以外の、ここに挙げた図種で、
 `title T`、U+00A0、`%%{x}%%`、`%%{y}%%` は `title T %%{x}%%%%{y}%%` と印字し、
 最後の後に空白とタブがあってもなくても同じです。
 空白かタブをはさんで別のディレクティブが続くディレクティブの前の連なりは、
-空白とタブ以外の空白を書かれたままにします。
+U+2028 も U+2029 も含まなければ、空白とタブ以外の空白を書かれたままにします。
 U+0085 は mermaid.js にとって空白ではないので、書かれたままです。
 `title T`、U+00A0、`%%{x}%%`、空白、`%%{y}%%` は、そのまま印字します。
 
@@ -9738,6 +9738,7 @@ pie と radar の図では、そこにある U+00A0 は、
 [test: railroad title: a closed directive that holds a U+2028, two spaces before it and two spaces after it]
 [test: pie title: a closed directive that holds a U+2028, two spaces before it and nothing after it]
 [test: radar title: a closed directive that holds a U+2029, U+00A0 before it and nothing after it]
+[test: architecture title: a no-break space and U+2028 before a directive that another follows]
 
 mermaid.js はキーワードの後の空白 1 文字を読み、残りを Db に残すので、
 印字したテキストの Db は、書かれたテキストの Db と違いますが、

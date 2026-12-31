@@ -9423,9 +9423,10 @@ stays as written, with the spaces and tabs after it: `title T`, a space,
 other count as one directive: `title T`, U+00A0, `%%{x}%%`, and `%%{y}%%` is
 printed `title T %%{x}%%%%{y}%%`, with or without spaces and tabs after the
 last. The run before a directive that another directive follows after a space or
-a tab keeps whitespace other than spaces and tabs as written, and so does
-U+0085, which is no whitespace to mermaid.js: `title T`, U+00A0, `%%{x}%%`, a
-space, and `%%{y}%%` is printed as it is.
+a tab, where it holds no U+2028 and no U+2029, keeps whitespace other than
+spaces and tabs as written, and so does U+0085, which is no whitespace to
+mermaid.js: `title T`, U+00A0, `%%{x}%%`, a space, and `%%{y}%%` is printed as
+it is.
 
 The diagram types named here are those that this paragraph changes. In the
 recorded pairs, mermaid.js draws the text of their lines the same with the
@@ -9586,7 +9587,8 @@ it and two spaces after it] [test: railroad title: a closed directive that holds
 a U+2028, two spaces before it and two spaces after it] [test: pie title: a
 closed directive that holds a U+2028, two spaces before it and nothing after it]
 [test: radar title: a closed directive that holds a U+2029, U+00A0 before it and
-nothing after it]
+nothing after it] [test: architecture title: a no-break space and U+2028 before
+a directive that another follows]
 
 mermaid.js reads one whitespace character after the keyword and keeps the rest
 in the Db, so the Db of the printed text differs from the Db of the written
