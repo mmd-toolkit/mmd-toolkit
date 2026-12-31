@@ -233,7 +233,7 @@ independently. A directive that touches the header stays attached to it (see
 [Standalone directives](#standalone-directives)). Comments and directives in a
 rootless body use the same body level.
 
-[fixture: ishikawa/standalone-directives/directive-header-touch-root]
+[fixture: ishikawa/standalone-directives/header-touching-directive]
 
 [fixture: ishikawa/root-indentation/rootless-comment] [fixture:
 ishikawa/root-indentation/rootless-directives]
@@ -474,7 +474,10 @@ and the directive stay on the line of the header.
 [fixture: ishikawa/standalone-directives/directive-header-touch-root] [fixture:
 ishikawa/standalone-directives/header-directive-touching-root] [fixture:
 ishikawa/standalone-directives/header-two-directives-touching-root] [fixture:
-ishikawa/standalone-directives/header-root-touching-directive-kept]
+ishikawa/standalone-directives/header-touching-directive-then-directive-touching-root]
+[fixture: ishikawa/standalone-directives/header-root-touching-directive-kept]
+[fixture:
+ishikawa/standalone-directives/header-directive-touching-root-irregular-kept]
 
 Without a same-line root, directives and comments keep their header attachment,
 including specified `div-` inputs.

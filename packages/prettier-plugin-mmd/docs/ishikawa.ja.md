@@ -248,7 +248,7 @@ Prettier がブロックの中の行を印字する形です。
 を参照）。
 根のない本文のコメントとディレクティブも、同じ本文の深さを使います。
 
-[fixture: ishikawa/standalone-directives/directive-header-touch-root]
+[fixture: ishikawa/standalone-directives/header-touching-directive]
 
 [fixture: ishikawa/root-indentation/rootless-comment]
 [fixture: ishikawa/root-indentation/rootless-directives]
@@ -498,7 +498,9 @@ Prettier にない種類の隙間を、ほかの図がその隙間に印字す�
 [fixture: ishikawa/standalone-directives/directive-header-touch-root]
 [fixture: ishikawa/standalone-directives/header-directive-touching-root]
 [fixture: ishikawa/standalone-directives/header-two-directives-touching-root]
+[fixture: ishikawa/standalone-directives/header-touching-directive-then-directive-touching-root]
 [fixture: ishikawa/standalone-directives/header-root-touching-directive-kept]
+[fixture: ishikawa/standalone-directives/header-directive-touching-root-irregular-kept]
 
 同じ行に根がなければ、ディレクティブとコメントは見出しとの接続を保ちます。
 仕様の `div-` 入力も同じです。
