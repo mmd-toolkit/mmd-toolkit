@@ -4239,15 +4239,31 @@ export function changesIgnoredSemicolonsWithout(
   source: Source,
   offset: number,
 ): boolean {
-  const first = lineStartOf(source, offset)
-  const end = lineEndOf(source, offset)
-  const removed = new Set([offset])
-  const segments = readSegments(source, first, end).map((segment) =>
-    withoutOffsets(segment, removed),
+  return changesIgnoredSemicolonsAsOneLine(
+    source,
+    offset,
+    lineEndOf(source, offset),
+    new Set([offset]),
   )
+}
+
+/**
+ * Whether the line rule ignores other `;` in the text from the start of the
+ * line of `start` to `end`, read as one line without the characters at the
+ * offsets in `leftOut`, than it ignores there as written.
+ */
+export function changesIgnoredSemicolonsAsOneLine(
+  source: Source,
+  start: number,
+  end: number,
+  leftOut: ReadonlySet<number>,
+): boolean {
+  const first = lineStartOf(source, start)
+  // A U+2028 or a U+2029 that is left out ends no segment.
+  const segments = readSegments(source, first, end, { omitted: leftOut })
   const ignored = ignoredSemicolonsIn(segments).filter((other) => other >= 0)
   const before = [...source.ignoredSemicolons].filter(
-    (other) => other !== offset && first <= other && other < end,
+    (other) => !leftOut.has(other) && first <= other && other < end,
   )
   return (
     ignored.length !== before.length ||

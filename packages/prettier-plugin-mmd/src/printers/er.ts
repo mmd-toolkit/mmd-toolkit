@@ -28,6 +28,7 @@ import {
   isDirectionBroughtToTheColon,
   printedErEnd,
   startsBlockAfterJoinedLine,
+  findLinesKeptOnlyForNumberNames,
   followsSplitKeyword,
 } from "./er-kept-lines.ts"
 import {
@@ -49,6 +50,8 @@ import {
 import { keepsEndWhitespace } from "./gap.ts"
 import { expectToken, layoutKeywordHeader } from "./layout.ts"
 import {
+  changesIgnoredSemicolonsAsOneLine,
+  changesIgnoredSemicolonsWithout,
   holdsJoiningRegion,
   isDroppedSemicolon,
   joinsIntoUnreadDirectionLine,
@@ -312,7 +315,7 @@ function printAttributeBlock(
     depth,
   )
   if (isEmptyAttributeBlock(source, statement)) {
-    return [opened, closing.value]
+    return [opened, emptyBlockSemicolons(source, statement), closing.value]
   }
   const block = printBlock<ErAttribute | ErIgnoredText>(
     narrowPath(path, statement.type).map(print, "attributes"),
@@ -480,6 +483,29 @@ function openingGapReplacement(
 }
 
 /**
+ * What the `{}` of an empty attribute block holds: the `;` between the braces
+ * that the line rule ignores, where taking them out would make it ignore
+ * another `;` of their line, and nothing otherwise (docs/er.md, Attribute
+ * blocks).
+ */
+function emptyBlockSemicolons(
+  source: Source,
+  statement: ErEntityStatement,
+): string {
+  const { opening, closing } = findAttributeBraces(source, statement)
+  const semicolons = findTokensBetween(
+    source,
+    opening.range[1],
+    closing.range[0],
+  )
+  return semicolons.some(({ range }) =>
+    changesIgnoredSemicolonsWithout(source, range[0]),
+  )
+    ? ";".repeat(semicolons.length)
+    : ""
+}
+
+/**
  * The closing gap of an empty block at the indentation of its entity, whether
  * the kept stretch covers the entity or a subgraph that holds it (docs/er.md,
  * Attribute blocks).
@@ -497,7 +523,10 @@ function emptyBlockReplacement(
   // The `{}` takes the whitespace between the braces, of whatever kind.
   if (joinsBeforeDirectiveJoinedLine(source, statement)) {
     const { opening, closing } = findAttributeBraces(source, statement)
-    return { range: [opening.range[1], closing.range[0]], text: "" }
+    return {
+      range: [opening.range[1], closing.range[0]],
+      text: emptyBlockSemicolons(source, statement),
+    }
   }
   const gap = findEmptyBlockClosingGap(source, statement)
   if (gap === null) return null
@@ -520,11 +549,12 @@ function joinsBeforeDirectiveJoinedLine(
   if (keepsEmptyBlockLines(source, statement)) return false
   const { opening, closing } = findAttributeBraces(source, statement)
   const { verbatim } = findErKeptLines(source)
-  if (
-    verbatim.has(lineStartOf(source, opening.range[0])) ||
-    verbatim.has(lineStartOf(source, closing.range[0]))
-  )
-    return false
+  const forNumberNames = findLinesKeptOnlyForNumberNames(source)
+  const staysWritten = [opening, closing].some(({ range }) => {
+    const line = lineStartOf(source, range[0])
+    return verbatim.has(line) && !forNumberNames.has(line)
+  })
+  if (staysWritten) return false
   const end = lineEndOf(source, closing.range[0])
   // The body of a block that opens on the joined line is laid out once the
   // line of the `{` is the first of the stretch, so the stretch stays written.
@@ -538,6 +568,17 @@ function joinsBeforeDirectiveJoinedLine(
       ),
   )
   if (opensBlock) return false
+  // The joined line holds the next line too, so the line rule can ignore
+  // another `;` in it than in the written lines. It is read without what the
+  // `{}` takes: everything between the braces but the `;` that it keeps.
+  const keepsSemicolons = emptyBlockSemicolons(source, statement) !== ""
+  const leftOut = new Set<number>()
+  for (let offset = opening.range[1]; offset < closing.range[0]; offset++) {
+    if (!keepsSemicolons || source.text.charAt(offset) !== ";")
+      leftOut.add(offset)
+  }
+  if (changesIgnoredSemicolonsAsOneLine(source, opening.range[0], end, leftOut))
+    return false
   for (let offset = closing.range[1]; offset < end; offset++) {
     if (source.removedLineFeeds.has(offset)) return true
   }
