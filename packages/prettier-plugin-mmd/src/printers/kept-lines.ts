@@ -2933,12 +2933,12 @@ function findEndBeforeSemicolons(source: Source, [start, end]: Range): number {
 
 /**
  * Whether the printer puts a space after every `:` from `start` to `end`, where
- * a `;` of the line stays: it prints the styles, which a line break or a
- * comment in one of them keeps it from (`styleTextsCanCompact`), and so does a
- * U+2028 or a U+2029 anywhere on its lines as written, beside a `;` that stays
- * also where a state or a block diagram otherwise takes it away; and each `:`
- * is the one that ends the name of its style (see `findStyleColon`), with no
- * directive beside it.
+ * a `;` of the line stays: it prints the styles, which a comment in one of them
+ * keeps it from (`styleTextsCanCompact`), and so does a line break in the
+ * statement or a U+2028 or a U+2029 anywhere on its line as written, beside a
+ * `;` that stays also where a state or a block diagram otherwise takes it away;
+ * and each `:` is the one that ends the name of its style (see
+ * `findStyleColon`), with no directive beside it.
  */
 function spacesEveryColon(
   source: Source,
@@ -2947,13 +2947,14 @@ function spacesEveryColon(
   styles: readonly Node[],
 ): boolean {
   const { text } = source
-  // The printer asks `mayIgnoreKeptSemicolon` of these lines, which this side
-  // cannot ask, since that asks which `;` go: it takes any such character there,
-  // one of a directive or of another statement included.
+  // Whether the printer keeps a line break of the statement, and what it asks
+  // `mayIgnoreKeptSemicolon` of these lines, depends on which `;` go, which
+  // this side is asked for: so it takes every line break, and any such
+  // character there, one of a directive or of another statement included.
+  const lines = text.slice(...findStatementLines(source, start, end))
   if (
-    includesLineSeparator(
-      text.slice(...findStatementLines(source, start, end)),
-    ) ||
+    lines.includes("\n") ||
+    includesLineSeparator(lines) ||
     !styleTextsCanCompact(
       source,
       styles,

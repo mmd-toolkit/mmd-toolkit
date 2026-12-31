@@ -1804,8 +1804,13 @@ mermaid.js は、その `;` のない行を読むからです。
 この `;` を消した形とは違う図になるからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
+何行かにわたる文では、スタイルを書かれたとおりに印字するので、
+残る `;` が 1 つでもあれば、すべての `;` を残します。
+1 つだけ消すと、次は残った `;` を行の規則が無視するからです（`style`、
+コメント行、`A x:a,mystyle:red,stroke:#333;;`）。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-after-a-comment-line-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/semicolon-of-a-value-kept]
 
 閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。

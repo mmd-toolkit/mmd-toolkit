@@ -1626,8 +1626,13 @@ printed `style A stroke: #333, fill: red;`. The first `;` of
 so they are printed `classDef c fill: #f00;` and `style A fill: #f00;`, which
 draw another figure than the forms without the `;` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A statement over several lines, whose styles are printed as written, keeps every
+`;` where one of them stays: the rule would ignore that one next, as in `style`,
+a comment line, and `A x:a,mystyle:red,stroke:#333;;`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-after-a-comment-line-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/semicolon-of-a-value-kept]
 
 A `;` after a directive that is not closed is printed as written (see
