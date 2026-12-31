@@ -24931,6 +24931,8 @@ mermaid.js は、そこの空白を 2 つの文の間の空白として読むか
 ただし、ER 図、ishikawa 図、kanban ボード、mindmap、timeline、treemap、
 treeView では、mermaid.js がその空白を別のものとして読むので、字下げしません。
 コメント行の後のほかの行は字下げしません。
+ブロックを閉じる行も、コメント行で前の行か後の行とつながるときは、
+ブロックを中の文ごと書かれたまま残します。
 次の行を字下げするときは、整形するコメント行と同じく、
 コメント行の末尾の空白とタブを落とします。
 sequence 図で、コメント行をテキストの中に持つメッセージと note は、
@@ -25062,7 +25064,19 @@ C4 図の見出しの行では、次の行に書いた場合と同じく、そ�
 [test: indents the body of a block that is closed by `end;`]
 [test: indents the body of a block whose closing line holds a statement]
 [test: indents the body of a composite state that is closed by `};`]
+[test: indents such a state whose comment line stands in its body]
+[test: indents it where a space stands before the `;`]
+[test: indents a composite state closed by `};` inside another]
+[test: indents a composite state inside one closed by `};`]
+[test: indents two composite states that are both closed by `};`]
+[test: indents the closing line of a subgraph whose header line a comment line joins]
+[test: indents such a subgraph after U+2029]
+[test: indents such a subgraph of a swimlane diagram]
+[test: indents the body of a subgraph whose closing line holds a statement]
 [test: formats a block whose closing line a comment line joins]
+[test: formats a block whose closing line a comment line joins to the next]
+[test: keeps a block whose closing line a comment line joins to the line before, where the characters stay]
+[test: keeps a block whose closing line a comment line joins to the next, where the characters stay]
 [test: keeps the line that also holds a comment line outside a text]
 [test: c4: ls-comment-in-empty-block-before-inline-child]
 [test: c4: ps-comment-in-second-empty-block-before-inline-child]

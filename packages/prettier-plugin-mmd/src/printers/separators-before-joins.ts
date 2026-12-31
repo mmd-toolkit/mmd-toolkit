@@ -226,10 +226,10 @@ const styleLineTypes: ReadonlySet<string> = new Set([
  * The text with the U+2028 and U+2029 beside comments written as line breaks,
  * where the text reads the same so (docs/compatibility.md, A comment line
  * after U+2028 or U+2029): before a comment line, and after a comment that the
- * character ends. One at the end of a line is left out. One inside a name or a value stays, since the name or the
- * value goes on over the comment line, and so does one that a version that
- * counts reads otherwise (see `findReadsOverBreak`). Undefined where no
- * character is written so.
+ * character ends. One at the end of a line is left out. One inside a name or a
+ * value stays, since the name or the value goes on over the comment line, and
+ * so does one that a version that counts reads otherwise (see
+ * `findReadsOverBreak`). Undefined where no character is written so.
  */
 export function breakSeparatorsBesideComments(
   source: Source,
