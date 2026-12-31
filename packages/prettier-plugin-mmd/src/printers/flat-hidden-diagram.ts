@@ -280,7 +280,11 @@ export function createFlatHiddenDiagramPrinter<
         !holdsLaterStart(line, end) ||
         (keepingLines[keeping]?.[0] ?? Infinity) < end ||
         holdsSemicolonAfterComment(source, line, end) ||
-        !keepsIgnoredSemicolons(source, line, undefined, lineBreaks)
+        // Whether a comment moves to the next line is not known yet, so both
+        // places of the break are judged.
+        ![lineBreaks, withCommentStarts(source, line, end, lineBreaks)].every(
+          (at) => keepsIgnoredSemicolons(source, line, undefined, at),
+        )
       )
         semicolonLines.add(line)
       else brokenLines.add(line)
@@ -362,7 +366,14 @@ export function createFlatHiddenDiagramPrinter<
             ),
           }
         : printedLayout,
-      { statement: "", continuation: "" },
+      {
+        statement: "",
+        // A header of one line holds no continuation.
+        continuation:
+          (printedLayout.continuationGapsBefore?.size ?? 0) > 0
+            ? indentationOf(options, 1)
+            : "",
+      },
     )
     const opening = openingLine(printedHeader.doc, block, false)
     // Judge the line without its colon after directives are removed, rather
@@ -801,22 +812,43 @@ function findLeftOutColonBefore(
 }
 
 /**
- * Whether a comment on the line from `line` to `end` holds a `;`, or a `;`
- * follows it: whether the line rule takes that `;` from the comment depends on
- * the line that the comment stands on.
+ * Whether a `%%` comment on the line from `line` to `end` holds a `;` in a text
+ * with `style` or `classDef` and a `#`, without which the line rule ignores no
+ * `;`. Which `;` it ignores there also depends on the gaps as printed and on a
+ * `:` of the header that is left out, which are not read yet. The whole text is
+ * read, since formatting moves other statements onto and off that line.
  */
 function holdsSemicolonAfterComment(
   source: Source,
   line: number,
   end: number,
 ): boolean {
-  const comment = findTriviaBetween(source, line, end).find(
-    (item) => item.type === "Comment",
-  )
   return (
-    comment !== undefined &&
-    source.text.slice(comment.range[0], end).includes(";")
+    (source.text.includes("style") || source.text.includes("classDef")) &&
+    source.text.includes("#") &&
+    findTriviaBetween(source, line, end).some(
+      (item) =>
+        item.type === "Comment" &&
+        source.text.startsWith("%%", item.range[0]) &&
+        source.text.slice(item.range[0], end).includes(";"),
+    )
   )
+}
+
+/**
+ * `lineBreaks` with the offsets where the comments from `line` to `end` start:
+ * a comment goes to the next line with what follows it.
+ */
+function withCommentStarts(
+  source: Source,
+  line: number,
+  end: number,
+  lineBreaks: readonly number[],
+): readonly number[] {
+  const starts = findTriviaBetween(source, line, end)
+    .filter((item) => item.type === "Comment")
+    .map((item) => item.range[0])
+  return [...new Set([...lineBreaks, ...starts])].sort((a, b) => a - b)
 }
 
 /**

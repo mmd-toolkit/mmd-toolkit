@@ -50,6 +50,7 @@ treemap
 
 Examples of **correct** code for this rule:
 
+<!-- prettier-ignore -->
 ```mmd
 %% eslint @mmd-toolkit/treemap-no-invalid-value: error
 treemap

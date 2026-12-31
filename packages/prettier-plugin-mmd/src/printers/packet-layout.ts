@@ -107,6 +107,7 @@ export function layoutPacketStatement(
       atoms: protectSemicolonPrefixes(source, start, end, layout.atoms),
     },
     hidden,
+    true,
   )
   if (!("textBeforeLabel" in statement)) return protectedLayout
   // A hidden directive after the `:` takes the space that a directive takes
