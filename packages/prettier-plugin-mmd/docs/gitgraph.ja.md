@@ -65,6 +65,16 @@ mermaid.js はコロンのない `gitGraph LR` を拒否するためです。
 with U+2028 in a gitGraph] [test: a header colon after a directive that is not
 closed, before a comment with U+2029 in a gitGraph]
 
+文が次の行に移る場合、
+その前の閉じていないディレクティブはヘッダーの行に残るので、
+文の後ろのコメントの前には空白を 1 つ置きます。
+`gitGraph%%{x y:title a }%% b` は `gitGraph%%{x y:` と、
+次の行の `title a } %% b` に印字します。
+`accTitle:` と `accDescr:` の行では、
+下に書くとおりコメントは接したままです（[Comments](#comments)を参照）。
+
+[fixture: gitgraph/header/comment-after-statement-after-unclosed-directive-spaced]
+
 隠れた YAML ブロックが前にあるコロンは、通常は除きます。
 `gitGraph ---`、ブロック、`--- :` は、
 `---` のままコロンなしで印字します（詳しくは

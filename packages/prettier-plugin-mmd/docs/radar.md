@@ -112,6 +112,13 @@ printed `radar-beta %%{x}%% %%{%%{y}%%z`.
 
 [fixture: radar/header/colon-before-percent-brace-comment-dropped]
 
+Where a statement goes to the next line, a directive that is not closed before
+it stays on the line of the header, so a comment after the statement gets its
+space: `radar-beta%%{x y:title a }%% b` is printed `radar-beta%%{x y:`, then
+`title a } %% b` on the next line.
+
+[fixture: radar/header/comment-after-statement-after-unclosed-directive-spaced]
+
 [fixture: radar/header/colon-after-unclosed-directive-kept] [fixture:
 radar/header/colon-removed] [fixture:
 radar/header/colon-unclosed-directive-kept] [fixture:

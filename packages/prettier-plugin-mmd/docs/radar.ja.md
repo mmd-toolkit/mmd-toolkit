@@ -128,6 +128,14 @@ mermaid.js はディレクティブを読む前に取り除くので、
 
 [fixture: radar/header/colon-before-percent-brace-comment-dropped]
 
+文が次の行に移る場合、
+その前の閉じていないディレクティブはヘッダーの行に残るので、
+文の後ろのコメントの前には空白を 1 つ置きます。
+`radar-beta%%{x y:title a }%% b` は `radar-beta%%{x y:` と、
+次の行の `title a } %% b` に印字します。
+
+[fixture: radar/header/comment-after-statement-after-unclosed-directive-spaced]
+
 [fixture: radar/header/colon-after-unclosed-directive-kept]
 [fixture: radar/header/colon-removed]
 [fixture: radar/header/colon-unclosed-directive-kept]

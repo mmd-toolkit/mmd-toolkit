@@ -3245,13 +3245,32 @@ function findStatementHeldBefore(row: Node, offset: number): Node | undefined {
 }
 
 /**
+ * Whether a statement begins between `from` and `to` that the printer starts on
+ * a line of its own, as after the `:` of a header. These diagrams write one
+ * after their header (docs/radar.md, Header).
+ */
+function startsPrintedLineBetween(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  const { body } = source.root
+  return (
+    (body.type === "CynefinDiagram" ||
+      body.type === "GitgraphDiagram" ||
+      body.type === "RadarDiagram") &&
+    body.body.some(({ range }) => range[0] >= from && range[0] < to)
+  )
+}
+
+/**
  * Whether a comment that starts at `commentStart` belongs to a directive before
  * it: one that holds a U+2028 or a U+2029 and holds the comment or ends there,
- * or one that is not closed on the same line, with no closed directive between
- * the two. Such a comment stays as written, since it can be the closing mark of
- * the directive (`%%{init: {` U+2028 `}}%%`) or text of the shape that the
- * directive stands in. A colon that is left out before the comment does not part
- * the two in the printed text.
+ * or one that is not closed on the same printed line, with no closed directive
+ * between the two. Such a comment stays as written, since it can be the closing
+ * mark of the directive (`%%{init: {` U+2028 `}}%%`) or text of the shape that
+ * the directive stands in. A colon that is left out before the comment does not
+ * part the two in the printed text.
  */
 function belongsToDirective(source: Source, commentStart: number): boolean {
   const offset = isLeftOutColon(source, commentStart - 1)
@@ -3269,7 +3288,8 @@ function belongsToDirective(source: Source, commentStart: number): boolean {
   return (
     before !== undefined &&
     !before.closed &&
-    !source.text.slice(before.range[1], offset).includes("\n")
+    !source.text.slice(before.range[1], offset).includes("\n") &&
+    !startsPrintedLineBetween(source, before.range[1], offset)
   )
 }
 

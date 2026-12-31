@@ -46,6 +46,14 @@ cynefin/header/colon-unclosed-directive-kept] [fixture:
 cynefin/header/colon-directive-before-hidden-yaml-kept] [fixture:
 cynefin/header/colon-before-directives-for-ignored-semicolon-kept]
 
+Where a statement goes to the next line, a directive that is not closed before
+it stays on the line of the header, so a comment after the statement gets its
+space: `cynefin-beta%%{x y:title a }%% b` is printed `cynefin-beta%%{x y:`, then
+`title a } %% b` on the next line.
+
+[fixture:
+cynefin/header/comment-after-statement-after-unclosed-directive-spaced]
+
 Where no statement follows on the line, a colon that is left out changes nothing
 around it: the directives and comments beside it are printed as on the line that
 never had the colon. So `cynefin-beta%%{x}%%:%% c` is printed
