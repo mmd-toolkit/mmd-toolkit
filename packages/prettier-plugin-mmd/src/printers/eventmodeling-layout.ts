@@ -55,6 +55,7 @@ import {
   findTokenStartingAt,
   findTokensBetween,
   findTriviaBetween,
+  isCssWhitespace,
   isSpaceOrTab,
   isWhitespace,
   findDirectiveRangeStartingAt,
@@ -282,8 +283,8 @@ function holdsLineRuleTrigger(text: string): boolean {
  * mermaid.js reads the keyword and the braces into the description, which a
  * browser reads with each run as one space (docs/eventmodeling.md,
  * Description blocks). Directives that nothing else follows on the line of the
- * `{` go on a line of their own, which adds a line break to the run that
- * follows them.
+ * `{` go on a line of their own, which adds a line break before them and
+ * replaces no other character.
  */
 function formatDescriptionBlock(
   source: Source,
@@ -296,12 +297,22 @@ function formatDescriptionBlock(
   // The specification reads such a block only with its `}`.
   const block = { range: statement.range, value: statement.value, closed: true }
   const moved = findItemsForOwnLine(source, block, open + 1)
-  // Where the directives start, when only spaces and tabs stand before them.
-  let ownLine =
+  // Where the line break goes that puts the directives on a line of their own:
+  // before the spaces and tabs that end what stands between the `{` and them.
+  // The rest of it stays on the line of the `{`, since the description holds it.
+  // Where a character stands among or after them that a browser does not read
+  // as whitespace, they stay: the description holds it, and mermaid.js drops it
+  // where a line break comes before it.
+  let breakAt =
     moved !== undefined &&
-    [...text.slice(open + 1, moved.start)].every(isSpaceOrTab)
+    [...textRead(source, moved.start, moved.lineFeed)].every(
+      (character) => isCssWhitespace(character) || character === "\r",
+    )
       ? moved.start
       : undefined
+  if (breakAt !== undefined) {
+    while (isSpaceOrTab(text[breakAt - 1])) breakAt--
+  }
 
   // Between the keyword and the brace, a directive keeps the whole of it as
   // written, and so does a diagram that the line rule can read.
@@ -312,10 +323,10 @@ function formatDescriptionBlock(
       keepsDescriptionHeads(source, body))
   let result = keepsHead ? text.slice(start, open) : ""
   for (let position = keepsHead ? open : start; position < end;) {
-    if (ownLine !== undefined && position === open + 1) {
+    if (moved !== undefined && position === breakAt) {
       result += `\n${indent}`
-      position = ownLine
-      ownLine = undefined
+      position = moved.start
+      breakAt = undefined
       continue
     }
     const directive = findDirectiveRangeAt(source, position)

@@ -53,7 +53,7 @@ function writtenName(node: Node): string | undefined {
  * The text with each entity as its placeholder, which is what mermaid.js
  * compares (common.md, Entities).
  */
-function asPlaceholders(text: string): string {
+export function asPlaceholders(text: string): string {
   let read = ""
   let from = 0
   for (let at = text.indexOf("#"); at !== -1; at = text.indexOf("#", at + 1)) {

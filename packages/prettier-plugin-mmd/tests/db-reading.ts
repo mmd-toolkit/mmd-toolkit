@@ -38,6 +38,7 @@ import type {
   FlowchartSubgraphStatement,
   GitgraphMessageOption,
   Frontmatter,
+  ErEntityStatement,
   MindmapNode,
   Range,
   TreeviewBranchPrefix,
@@ -333,10 +334,12 @@ function ignoredSemicolonsOnBlockLines(text: string, root: Root): number[] {
  * last character of such a statement, those that the line rule ignores on a
  * line where a description block ends (docs/compatibility.md, Lines that hold
  * a `;`), in a mindmap the `;` that the line rule ignores between the text of
- * a node and its shape (docs/mindmap.md, Node text), and in every diagram the
- * `;` that the line rule ignores at the end of a line of a description block
- * (docs/compatibility.md, A `;` at the end of a line of a description block).
- * Every other `;`, including grammatical punctuation and text, stays.
+ * a node and its shape (docs/mindmap.md, Node text), in an ER diagram the `;`
+ * that it ignores between the braces of an empty attribute block (docs/er.md,
+ * Attribute blocks), and in every diagram the `;` that the line rule ignores at
+ * the end of a line of a description block (docs/compatibility.md, A `;` at the
+ * end of a line of a description block). Every other `;`, including grammatical
+ * punctuation and text, stays.
  */
 function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
   const offsets = new Set(ignoredSemicolonsOnBlockLines(text, root))
@@ -347,8 +350,20 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
     return offsets
   }
   const beforeShapes: Range[] = []
+  const insideEmptyBlocks: Range[] = []
   const ends = new Set<number>()
   walk(root.body, (node) => {
+    if (node.type === "ErEntityStatement") {
+      const { attributes, range } = node as ErEntityStatement
+      const opening =
+        attributes?.length === 0
+          ? root.tokens.findLast(
+              (token) => token.value === "{" && token.range[0] < range[1],
+            )
+          : undefined
+      if (opening !== undefined)
+        insideEmptyBlocks.push([opening.range[1], range[1]])
+    }
     if (node.type === "MindmapNode") {
       const { id, shape } = node as MindmapNode
       if (id !== null && shape !== null)
@@ -382,7 +397,11 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
   for (const token of root.tokens) {
     if (token.type !== "IgnoredSemicolon") continue
     const [start] = token.range
-    if (beforeShapes.some(([from, to]) => from <= start && start < to)) {
+    if (
+      [...beforeShapes, ...insideEmptyBlocks].some(
+        ([from, to]) => from <= start && start < to,
+      )
+    ) {
       offsets.add(start)
       continue
     }

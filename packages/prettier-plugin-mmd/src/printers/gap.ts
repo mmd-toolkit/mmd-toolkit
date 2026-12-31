@@ -10,6 +10,7 @@ import { traverseNodes } from "@mmd-toolkit/parser"
 import type { Doc } from "prettier"
 import { builders, utils } from "prettier/doc"
 import { isLeftByMovedBlocks } from "./flowchart-kept-lines.ts"
+import { keepsDirectiveGap } from "./flowchart-layout.ts"
 import {
   isBraceReadWithComment,
   lineStartOf,
@@ -18,6 +19,7 @@ import {
   findPrintedStatementLineStart,
   spaceChangesIgnoredSemicolons,
   isInsideStyleRuleStretch,
+  keepsRuleStretchWhitespace,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
   findLineFeedAfterDirectionSemicolon,
@@ -1894,6 +1896,17 @@ function spacesRunAt(source: Source, first: Range, apart: boolean): boolean {
         offset < preceding.range[1]))
   )
     return false
+  // A second space in the gap before a first style `fill` would be read before
+  // the style.
+  if (preceding?.type === "FlowchartLinkStyleStatement") {
+    const style = preceding.styles[0]?.range[0]
+    if (
+      style !== undefined &&
+      offset < style &&
+      keepsDirectiveGap(source, preceding, style)
+    )
+      return false
+  }
   if (body.type === "ClassDiagram") {
     // mermaid.js rejects two spaces after `note`, and a line of whitespace
     // after a bare `%%` (docs/compatibility.md, Directives that touch each
@@ -2639,6 +2652,62 @@ function followsKeptSpaceBeforeColon(source: Source, offset: number): boolean {
 }
 
 /**
+ * Where the line of the comment at `offset` starts, where only directives, and
+ * the spaces and tabs beside them, stand before it on its line and mermaid.js
+ * removes it as a comment line once the spaces and tabs at its end are left out
+ * (see `isCommentLine`).
+ */
+function startOfDirectiveCommentLine(
+  source: Source,
+  offset: number,
+): number | undefined {
+  const { comments } = source.root
+  const comment =
+    comments[findFirstIndex(comments, ({ range }) => range[0] >= offset)]
+  let position = offset
+  let holdsDirective = false
+  for (;;) {
+    while (isSpaceOrTab(source.text[position - 1])) position--
+    const directive = findDirectiveEndingAt(source, position)
+    if (directive === undefined) break
+    holdsDirective = true
+    position = directive.range[0]
+  }
+  const before = source.text[position - 1]
+  return holdsDirective &&
+    comment?.range[0] === offset &&
+    (position === 0 || before === "\n" || isLineSeparator(before)) &&
+    isCommentLine(source.text, source.root, comment) &&
+    !trimsToBarePercents(source, comment, isSpaceOrTab)
+    ? position
+    : undefined
+}
+
+/**
+ * The parts of the whitespace from `start` to `end`, before a row of a treemap,
+ * that its indentation supplies: all but the lines of a comment that follows
+ * only directives, which keep the space before the comment (docs/treemap.md,
+ * Carried indentation).
+ */
+export function rangesAroundDirectiveCommentLines(
+  source: Source,
+  start: number,
+  end: number,
+): Range[] {
+  const ranges: Range[] = []
+  let from = start
+  for (const item of findTriviaBetween(source, start, end)) {
+    if (item.type !== "Comment") continue
+    const lineStart = startOfDirectiveCommentLine(source, item.range[0])
+    if (lineStart === undefined) continue
+    if (from < lineStart) ranges.push([from, lineStart])
+    from = item.range[1]
+  }
+  ranges.push([from, end])
+  return ranges
+}
+
+/**
  * Whether a line starts between `end` and the comment at `offset`, or between
  * `end` and the directives that stand right before the comment. A line break in
  * a directive starts no such line.
@@ -2724,6 +2793,12 @@ function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
     // A line that starts after the statement is printed with no space in it,
     // and a U+0085 before the comment is kept as the title is written with it.
     if (source.text[offset - 1] === "\u0085") return true
+    // Such a `%%` of a treemap follows no header and no node on its line.
+    if (
+      body.type === "TreemapDiagram" &&
+      startOfDirectiveCommentLine(source, offset) !== undefined
+    )
+      return false
     return !(
       statement !== undefined &&
       !startsALineWithDirectives(
@@ -3183,6 +3258,27 @@ function isBeforeTimelineColon(source: Source, offset: number): boolean {
 }
 
 /**
+ * Where the `accTitle:` and `accDescr:` statements of the diagram start, not
+ * those with a `{ … }` block.
+ */
+const findAccessibilityStatementStarts = readOnce((diagram) => {
+  const starts = new Set<number>()
+  traverseNodes(diagram, {
+    enterNode(node) {
+      if (
+        node.type.endsWith("AccTitleStatement") ||
+        node.type.endsWith("AccDescrStatement")
+      )
+        starts.add(node.range[0])
+    },
+    leaveNode() {
+      // Only the way down is read.
+    },
+  })
+  return starts
+})
+
+/**
  * Prints the items of a gap that lies within one line, when each is a
  * directive or a `;` that the line rule ignores, and null when the run holds
  * any other item or the gap is one of those that stay as written. mermaid.js
@@ -3201,10 +3297,13 @@ function isBeforeTimelineColon(source: Source, offset: number): boolean {
  * there is no directive, and the directives touch each other and what follows
  * them: the unit after the gap reads exactly one whitespace character, so a
  * space after the directive would leave two (docs/flowchart.md, Directives).
+ * Where it has no rule and an accessibility line follows on the line, the space
+ * written after the directives stays too (docs/er.md, Accessibility
+ * statements).
  * Where the rule is `none`, the items touch what is on both sides.
  *
  * The gap from `start` to `end` stays as written where the line rule may read
- * its whitespace (see `isInsideStyleRuleStretch`; null), and where it holds a
+ * its whitespace (see `keepsRuleStretchWhitespace`; null), and where it holds a
  * U+2028 or U+2029, which ends the segment that the line rule reads, so that
  * replacing it would change which `;` the rule ignores (the gap itself, if it
  * holds directives only, with the spaces of the text without the colon before a
@@ -3230,6 +3329,8 @@ export function printAbsentItems(
     readonly textStart?: number
     /** Whether the U+2028 and U+2029 of the gap are left out. */
     readonly dropsSeparators?: boolean
+    /** Whether the gap takes its space also in a stretch of the line rule. */
+    readonly spacedInRuleStretch?: boolean
   } = {
     atLineStart: false,
     atLineEnd: false,
@@ -3239,7 +3340,9 @@ export function printAbsentItems(
   if (items === null) return null
   const hasDirective = items.some((item) => !item.isSemicolon)
   if (hasDirective && (place.atLineStart || place.atLineEnd)) return null
-  if (isInsideStyleRuleStretch(source, start, end)) return null
+  const spacedInStretch = place.spacedInRuleStretch === true
+  if (keepsRuleStretchWhitespace(source, start, end, spacedInStretch))
+    return null
   if (rule === "braced-directives" && !items.some((item) => item.isSemicolon))
     return {
       doc: printBracedDirectives(
@@ -3304,6 +3407,10 @@ export function printAbsentItems(
     source.text[start - 1] !== ";"
   const doc: Doc[] = []
   const spacesEach = rule === "space"
+  // Whether the gap holds one space as a whole, so that its directives touch
+  // each other. Before the colon of a timeline, mermaid.js draws the period or
+  // the event without the whitespace at its end.
+  const holdsOneSpace = rule === "single" && !isBeforeTimelineColon(source, end)
   let spaced = false
   // A `;` that the line rule ignores stays, and so do the spaces written before
   // it (see `spacesRunAt`).
@@ -3333,13 +3440,20 @@ export function printAbsentItems(
       spaced = true
       moved = !isWhitespace(source.text.charAt(item.range[0] - 1))
     }
+    // The whitespace written between a closed directive and one that is not
+    // closed is one space.
+    else if (
+      !holdsOneSpace &&
+      item.isUnclosed &&
+      followsClosed &&
+      isWhitespace(source.text.charAt(item.range[0] - 1))
+    )
+      doc.push(" ")
     // Directives that no whitespace parts in the printed text. Where mermaid.js
     // reads exactly one whitespace character, they stay touching.
-    // Before the colon of a timeline, mermaid.js draws the period or the event
-    // without the whitespace at its end.
     else if (
       !touchesBefore &&
-      (rule !== "single" || isBeforeTimelineColon(source, end)) &&
+      !holdsOneSpace &&
       !item.isSemicolon &&
       !item.isUnclosed &&
       (followsClosed
@@ -3371,6 +3485,15 @@ export function printAbsentItems(
   // against the directive, as it stands against the text (docs/compatibility.md,
   // Lines that hold a `;`).
   const textStart = place.textStart ?? end
+  // Before an accessibility line that stays on the line of the statement before
+  // it, the whitespace after the directives is kept, as before any other text of
+  // a line (docs/er.md and docs/requirement.md, Accessibility statements).
+  const staysSpaced =
+    rule === undefined &&
+    run.spaceAfter &&
+    hasDirective &&
+    !items.some((item) => item.isSemicolon) &&
+    findAccessibilityStatementStarts(source.root).has(end)
   if (
     !place.atLineEnd &&
     (beforeLeftOutColon
@@ -3387,7 +3510,7 @@ export function printAbsentItems(
         ? !items[items.length - 1].isUnclosed &&
           !isWhitespace(source.text.charAt(textStart)) &&
           !standsAgainst(source, textStart)
-        : apart && !spaced)
+        : staysSpaced || (apart && !spaced))
   ) {
     doc.push(" ")
     spaced = true

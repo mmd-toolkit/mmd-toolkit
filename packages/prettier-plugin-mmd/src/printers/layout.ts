@@ -30,7 +30,7 @@ import {
   editsChangeIgnoredSemicolons,
   findLinesWithOwnSemicolons,
   printsClosingOnOwnLine,
-  splitBreaksOf,
+  statementBreaksOf,
   holdsOwnSemicolonIn,
   holdsJoiningRegion,
   isIgnoredByLineRule,
@@ -41,6 +41,7 @@ import { holdsKeptMemberText } from "./member-descriptions.ts"
 import type { Source, Trivia } from "./source.ts"
 import {
   findClosedDirectiveRangeStartingAt,
+  isInlineWhitespace,
   isLineSeparator,
   findCoveringRange,
   findDirectiveRangeAt,
@@ -1057,10 +1058,12 @@ export function putsBracesOnOwnLines(
       findTriviaAt(source, textStart) === undefined) ||
     // Moving a brace changes which text stands on a line with it, and so which
     // `;` the line rule ignores. A `;` after the `}` that is not dropped, as on
-    // a line that holds another `;`, would leave the line of the text.
+    // a line that holds another `;`, would leave the line of the text, but not
+    // one in a statement that goes to a line of its own anyway.
     findIgnoredSemicolonsOfLine(source, closing).some(
       (offset) =>
         offset > closing &&
+        offset < findSplitStretch(source, closing)[1] &&
         (!isDroppedSemicolon(source, offset) ||
           textRead(source, lineStartOf(source, closing), closing).includes(
             ";",
@@ -1098,19 +1101,37 @@ function isOnTimelineHeaderLine(source: Source, block: AccDescrBlock): boolean {
 }
 
 /**
- * Whether a statement stands before the keyword on its line and the line rule
- * ignores a `;` on the line of `from`: the lines stay as they are there.
+ * Whether a statement stays before the keyword on its line and the line rule
+ * ignores a `;` on the line of `from`: the lines stay as they are there. A
+ * statement that goes to a line of its own does not count.
  */
 function followsIgnoredSemicolon(
   source: Source,
   block: AccDescrBlock,
   from: number,
 ): boolean {
-  const start = lineStartOf(source, block.range[0])
+  const [start] = findSplitStretch(source, block.range[0])
   return (
     textRead(source, start, block.range[0]).trim() !== "" &&
     holdsPrintedIgnoredSemicolon(source, from, lineEndOf(source, from))
   )
+}
+
+/**
+ * The stretch of the line of `offset` that stays on one line with it: a
+ * statement that goes to a line of its own starts another one (see
+ * `statementBreaksOf`).
+ */
+function findSplitStretch(
+  source: Source,
+  offset: number,
+): readonly [number, number] {
+  const line = lineStartOf(source, offset)
+  const breaks = statementBreaksOf(source, line)
+  return [
+    breaks.findLast((at) => at <= offset) ?? line,
+    breaks.find((at) => at > offset) ?? lineEndOf(source, offset),
+  ]
 }
 
 /**
@@ -1141,9 +1162,7 @@ function leavesStatementsWithoutSemicolon(
       ?.includes(next) === true &&
     leavesLine(next.range[0])
       ? next.range[0]
-      : (splitBreaksOf(source, lineStartOf(source, closing))?.find(
-          (at) => at > closing,
-        ) ?? lineEndOf(source, closing))
+      : findSplitStretch(source, closing)[1]
   const sides = [
     // The statements after the `}` stay on a line with the `}` alone.
     {
@@ -1152,7 +1171,7 @@ function leavesStatementsWithoutSemicolon(
     },
     // The statements before the keyword stay on a line with the `{` alone.
     {
-      statements: [lineStartOf(source, block.range[0]), block.range[0]],
+      statements: [findSplitStretch(source, block.range[0])[0], block.range[0]],
       moved: [opening.range[1], lineEndOf(source, opening.range[1])],
     },
   ] as const
@@ -1370,11 +1389,11 @@ function findBlanksLeftOutBefore(
   const endsText = source.text.slice(offset + 1, bodyEnd).trim() === ""
   let after = offset + 1
   while (isLineEndBlank(source, source.text[after])) after++
-  if (!endsText && isWithinLineWhitespace(source.text[after])) return offset
+  if (!endsText && isInlineWhitespace(source.text[after])) return offset
   let from = offset
   while (
     endsText
-      ? isWithinLineWhitespace(source.text[from - 1])
+      ? isInlineWhitespace(source.text[from - 1])
       : isLineEndBlank(source, source.text[from - 1])
   )
     from--
@@ -1390,21 +1409,11 @@ function findBlanksLeftOutBefore(
 function findLineEndAfterSemicolon(source: Source, offset: number): number {
   let after = offset + 1
   for (;;) {
-    while (isWithinLineWhitespace(source.text[after])) after++
+    while (isInlineWhitespace(source.text[after])) after++
     const directive = findClosedDirectiveRangeStartingAt(source, after)
     if (directive === undefined) return after
     after = directive[1]
   }
-}
-
-/** Whether `character` is whitespace that ends no line. */
-function isWithinLineWhitespace(character: string | undefined): boolean {
-  return (
-    character !== undefined &&
-    character !== "\n" &&
-    !isLineSeparator(character) &&
-    character.trim() === ""
-  )
 }
 
 /**
@@ -1441,18 +1450,14 @@ function endsBlockLine(source: Source, offset: number): boolean {
 /**
  * Whether the line rule ignores the `;` at `offset` and would ignore no other
  * `;` of its line without it: it takes the last one that stands after what it
- * looks for, so the nearest `;` before decides. One that the rule already
- * ignores stands before a U+2028 or a U+2029, which ends what the rule reads.
+ * looks for, so the nearest `;` before decides.
  */
 function isAloneIgnoredSemicolon(source: Source, offset: number): boolean {
   if (!source.ignoredSemicolons.has(offset)) return false
   const start = lineStartOf(source, offset)
   for (let earlier = offset - 1; earlier >= start; earlier--) {
     if (textRead(source, earlier, earlier + 1) === ";")
-      return (
-        source.ignoredSemicolons.has(earlier) ||
-        !isIgnoredByLineRule(source, earlier, start, earlier + 1)
-      )
+      return !isIgnoredByLineRule(source, earlier, start, earlier + 1)
   }
   return true
 }
@@ -1719,6 +1724,9 @@ export function findItemsForOwnLine(
       separated ||= isLineSeparator(source.text[position])
       position++
     }
+    // A block whose `}` a comment takes ends before that comment: what stands
+    // after its end is printed as what follows the statement.
+    if (position >= block.range[1]) break
     const directive = findClosedDirectiveRangeStartingAt(source, position)
     const item = findTriviaAt(source, position)
     let to: number
