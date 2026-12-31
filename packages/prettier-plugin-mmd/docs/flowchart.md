@@ -111,17 +111,29 @@ flowchart LR
 ```
 
 A line that holds `direction` followed by whitespace and `TB`, `BT`, `RL`, `LR`,
-or `TD`, but is not a direction statement, is kept as written, with its
-indentation. Every version of mermaid.js that counts reads an indented line that
-holds such a text as a direction statement: `accTitle: t;direction TB` is an
-accessibility title, and the same line indented is the direction `TB` (see
+or `TD`, but is not a direction statement, keeps its indentation. Every version
+of mermaid.js that counts reads an indented line that holds such a text as a
+direction statement: `accTitle: t;direction TB` is an accessibility title, and
+the same line indented is the direction `TB` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where an `accTitle` or `accDescr:` statement starts such a line and ends on it,
+the line is otherwise formatted as that statement is on any line:
+`accTitle :   t;direction TB` is printed `accTitle: t;direction TB`. Any other
+such line is kept as written.
 
-[fixture: indentation/direction-text-values-kept] [fixture:
+[fixture: indentation/direction-title-gaps-formatted] [fixture:
+indentation/direction-title-with-directive-formatted] [fixture:
+indentation/swimlane-direction-title-gaps-formatted] [fixture:
+indentation/direction-text-split-by-a-directive-kept] [fixture:
+indentation/direction-text-split-by-ignored-semicolon-kept] [fixture:
+indentation/direction-text-value-after-comment-line-kept] [fixture:
+indentation/direction-text-values-kept] [fixture:
 indentation/direction-text-with-directive-kept] [fixture:
 indentation/acc-descr-block-direction-text-kept] [fixture:
 indentation/direction-text-kept] [fixture:
-indentation/accessibility-title-direction-text-kept]
+indentation/accessibility-title-direction-text-kept] [test: a flowchart title
+with a direction text and a no-break space before its colon] [test: a flowchart
+title with a U+2028 before its direction text]
 
 Input
 ([indentation/direction-text-kept-input.mmd](../tests/fixtures/flowchart/indentation/direction-text-kept-input.mmd)):
@@ -362,16 +374,28 @@ the `;` goes with the split, since it only separates them.
 A `;` inside a statement or a comment, as in `A[x;]`, in `accTitle: a;b`, or in
 `%% c;d`, does not keep a line together: the line is split at its separating `;`
 where mermaid.js reads the split lines the same, so `A[x;]; B-->C` is printed
-`A[x;]` and `B --> C`. Where splitting would change which `;` mermaid.js
-ignores, the line keeps its statements and its `;`, which stay where they are,
-keeping whether whitespace was written on each side of them, a run of whitespace
-becoming one space. In `E[style:#x;];F[y;]`, mermaid.js ignores the `;` after
-`y`, and on a line of its own it would ignore the one after `x`. An `end` that
-closes a subgraph on such a line can still go to a line of its own, and a `;`
-after it be dropped, as [Semicolons](#semicolons) says. This is about a `;`
-outside closed directives; for one inside them, see
+`A[x;]` and `B --> C`. Each printed line is then formatted as where it is
+written by itself: on one that still holds a `;`, a text in quotes keeps them,
+so `C["y"] --> D[x;]; B` is printed `C["y"] --> D[x;]` and `B`. Where splitting
+would change which `;` mermaid.js ignores, the line keeps its statements and its
+`;`, which stay where they are, keeping whether whitespace was written on each
+side of them, a run of whitespace becoming one space. In `E[style:#x;];F[y;]`,
+mermaid.js ignores the `;` after `y`, and on a line of its own it would ignore
+the one after `x`. A line is not split either where an ignored `;` stands
+between two statements that would go to two lines:
+`A-->B;C[style:#x]; accDescr {}` keeps its statements, as
+`C[style:#x]; accDescr {}` written by itself does. An `end` that closes a
+subgraph on such a line can still go to a line of its own, and a `;` after it be
+dropped, as [Semicolons](#semicolons) says. This is about a `;` outside closed
+directives; for one inside them, see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
+[fixture:
+statements-one-per-line/split-line-that-holds-a-semicolon-keeps-quotes]
+[fixture:
+statements-one-per-line/line-with-ignored-semicolon-before-a-description-block-kept]
+[fixture:
+statements-one-per-line/line-with-ignored-semicolon-before-a-directive-and-a-description-block-kept]
 [fixture:
 statements-one-per-line/statements-before-a-subgraph-with-a-name-over-lines-split]
 [fixture:
@@ -2771,13 +2795,21 @@ of a line, as follows.
 
 Where only `;`s and whitespace other than U+2028 and U+2029 follow to the end of
 the line, all of them are dropped, the one that the line rule ignores among
-them: `A[style:#x];;` is printed `A[style:#x]`. Without any `;` the rule ignores
-none, and the end of the line ends the statement as the `;` did. They stay where
-a `;` before them on the line stays before a directive, since the rule would
-then ignore that one: `click A "https://style:#x"; %%{init: {}}%% ;` is not
-changed.
+them: `A[style:#x];;` is printed `A[style:#x]`. The end of the line ends the
+statement as the `;` did, and where the line holds no other `;`, the rule then
+ignores none. They are dropped on a line with a `;` in a text too, also where
+that line is split: `A[x;]; B[style:#x];;;` is printed `A[x;]` and
+`B[style:#x]`. In a subgraph, one of them that is a statement of its own stays,
+as said above: there, `B[style:#x];;;` is printed `B[style:#x]` and `;`. They
+stay too where the rule would then ignore another `;`: one in a text, as in
+`B[style:#x] --> A[x;];;`, or one before them on the line that stays before a
+directive, as in `click A "https://style:#x"; %%{init: {}}%% ;`.
 
-[fixture: semicolons/run-at-line-end-dropped] [fixture:
+[fixture: semicolons/run-in-a-subgraph-keeps-its-member] [fixture:
+semicolons/run-at-line-end-dropped] [fixture:
+semicolons/run-after-a-text-semicolon-dropped] [fixture:
+semicolons/run-at-the-end-of-a-split-line-dropped] [fixture:
+semicolons/run-read-otherwise-without-it-kept] [fixture:
 semicolons/run-with-blanks-at-line-end-dropped] [fixture:
 semicolons/before-directive-and-ignored-after-click-kept]
 
@@ -4994,22 +5026,24 @@ tabs, and line breaks, including before a value read from the next line.
 
 [fixture: accessibility-lines/next-line-semicolon-joined]
 
-Direction-text lines keep their written text, line breaks and indentation under
-[Indentation](#indentation), and other documented kept-line reasons still take
-priority. Joining `accTitle:direction`, a comment line, and `TB` into the one
-line `accTitle: direction TB` changes the Db: the written text has the title
+Direction-text lines keep their text, line breaks and indentation under
+[Indentation](#indentation), apart from a line that an accessibility statement
+starts and ends on, which is formatted apart from its indentation as that
+section says, and other documented kept-line reasons still take priority.
+Joining `accTitle:direction`, a comment line, and `TB` into the one line
+`accTitle: direction TB` changes the Db: the written text has the title
 `direction` and a vertex `TB`, and the joined text has the title `direction TB`;
 the figures differ too: every version that counts draws another figure for the
 joined text (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-[fixture: accessibility-lines/direction-text-kept] [fixture:
+[fixture: accessibility-lines/direction-text-column-kept] [fixture:
 accessibility-lines/next-line-direction-kept] [fixture:
 accessibility-lines/direction-text-after-comment-kept]
 
 Configured indentation, including its minimum at `tabWidth: 0` and `useTabs`,
 applies to ordinary lines; those options also retain these exceptions.
-`accTitle : direction LR` stays unindented, since every version of mermaid.js
+`accTitle: direction LR` stays unindented, since every version of mermaid.js
 that counts reads it indented as the direction `LR` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -6720,12 +6754,69 @@ flowchart line] [test: U+2028 between a directive and a unit at the start of a
 flowchart line] [test: U+2029 between a directive and a unit at the start of a
 flowchart line]
 
-A gap between two units that holds a U+2028 or U+2029 stays as written, since
-replacing the character would join the two segments that the line rule reads.
+A gap between two units that holds a U+2028 or U+2029, in a statement of which a
+line keeps its statements together for a `;` (see [Semicolons](#semicolons)),
+stays as written where the diagram, read without the directives, holds `style`
+or `classDef` and a `#`, or where it holds `%%}%%`. The whole diagram is asked,
+not the line, since what is printed on such a line depends on other statements.
+In a diagram that holds neither, the line rule ignores nothing and `%%}%%` takes
+nothing, so the rules above print the gap. The lines of a subgraph header or of
+the header of the diagram end with the one that holds the last character of the
+header.
+
+[test: U+2028 before a directive on a kept flowchart line that a subgraph header
+follows] [test: U+2028 before a directive on a kept flowchart line that a
+subgraph header starts] [test: U+2028 before an init directive after a percent
+brace sequence in a statement before on a kept flowchart line]
+
+In another statement the character stays where the statement, read without the
+directives, holds `style` or `classDef` and a `#`, since replacing the character
+can join two segments that mermaid.js reads apart there: the line rule can then
+ignore a `;` of the joined line. The condition is wider than the rule, which
+also needs a `:` and a `;`: formatting drops a `;` at the end of a line, so a
+condition on the `;` would print the gap otherwise the second time. The
+statement is read whole, from its first line to its last: one that the source
+writes on several lines can be printed on one, though not where comment lines
+stand in it, and the body of a description block moves below its `{`, so a
+condition on one line of the source would print the gap otherwise the second
+time. A statement that is printed on another line, as one after a `;` or below a
+header can be, is not read.
+
+[test: U+2028 beside a directive between a `:` and a `#` of a flowchart] [test:
+U+2028 before a directive in a flowchart statement before one with a `style` and
+a `#`] [test: U+2028 before a directive in a flowchart header before a statement
+with a `style` and a `#`] [test: U+2028 before a directive in a subgraph header
+before a statement with a `style` and a `#`] [test: a flowchart keeps U+2028 and
+a directive in the gap between a node and an arrow as written] [test: U+2028
+before a directive on a line with a `style` that a directive splits] [test:
+U+2028 before a directive in a flowchart statement that the source breaks before
+its second label] [test: U+2028 before a directive in a flowchart statement that
+the source breaks before its arrow] [test: U+2028 before a directive in a
+description block of a flowchart]
+
+It also stays where the statement holds `%%}%%` before it. Before mermaid.js
+reads the directives, it removes such a `%%` with the rest of its line, only
+where a line with text follows and no U+2028 or U+2029 stands between the `%%`
+and the line break, so replacing the character would let it remove an init
+directive that stands behind it. Whether a line follows is not asked: formatting
+drops a line of `;`, so a condition on it would print the gap otherwise the
+second time.
+
+[test: U+2028 before an init directive on a flowchart line that holds a percent
+brace sequence] [test: U+2028 before an init directive behind a percent brace
+sequence on a flowchart line that a line of semicolons follows] [test: U+2028
+before an init directive that a percent brace sequence follows on a flowchart
+line]
+
+Elsewhere the rules above print the gap, since nothing there is read by the
+segment.
 
 [test: U+2028 before a directive in the gap of a flowchart] [test: U+2029 after
-a directive in the gap of a flowchart] [test: U+2028 beside a directive between
-a `:` and a `#` of a flowchart]
+a directive in the gap of a flowchart] [test: U+2028 beside a directive on a
+`style` line] [test: U+2028 beside a directive on a `classDef` line] [test:
+U+2028 beside a directive on a `linkStyle` line] [test: U+2028 beside a
+directive on an `accTitle` line] [test: a U+2028 after a directive at the start
+of the accDescr line of a flowchart]
 
 A `;` that the line rule ignores (see [Semicolons](#semicolons)) in the gap of a
 directive stays in the order written, and the space of the rule stands before

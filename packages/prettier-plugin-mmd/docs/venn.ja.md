@@ -1440,6 +1440,13 @@ title に `white-space` が宣言されているときは、
 [fixture: venn/title/title-directive-before-newline-white-space]
 [fixture: venn/title/title-directive-after-newline-kept]
 
+`title` と本文の間にコメント行があるときは、行を分けたままにします。
+[コメントやディレクティブの前後の構造の継続行](./compatibility.ja.md#コメントやディレクティブの前後の構造の継続行)
+が字下げする title は、コメント行と本文を `title` より 1 段深く印字します。
+
+[fixture: venn/title/title-comment-line-indented]
+[fixture: venn/title/title-comment-line-white-space-kept]
+
 半角空白とタブだけのタイトルは、書かれたままにします。
 `title` の後に空白 2 個、タブ、空白 1 個が続くタイトルは、
 対象にする版の mermaid.js はすべて、`title` だけの行を拒否するため、
