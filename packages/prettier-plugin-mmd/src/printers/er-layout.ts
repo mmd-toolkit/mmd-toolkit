@@ -14,6 +14,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
+import { gapEditsOnLine } from "./atoms.ts"
 import {
   findKeptBreaks,
   findStyleTerminator,
@@ -49,7 +50,6 @@ import {
   holdsAttributeTildeBefore,
   isDirectionBroughtToTheColon,
   isErLineKept,
-  isInsideToken,
   gapEndsTildeWord,
 } from "./er-kept-lines.ts"
 import { sharesLinesWithSemicolonOrPercents } from "./accessibility-lines.ts"
@@ -192,24 +192,6 @@ function findStartReadWithBrace(
   return start
 }
 
-/**
- * The offsets of the spaces and tabs between the units from `start` to `end`.
- * The printer adds some of them and takes out others, so a text that is read
- * without any of them is read alike before and after formatting.
- */
-function findBlanksBetweenUnits(
-  source: Source,
-  start: number,
-  end: number,
-): Set<number> {
-  const blanks = new Set<number>()
-  for (let offset = start; offset < end; offset++) {
-    if (isSpaceOrTab(source.text[offset]) && !isInsideToken(source, offset))
-      blanks.add(offset)
-  }
-  return blanks
-}
-
 /** An entity statement with an empty attribute block, and its braces. */
 type EmptyBlock = ReturnType<typeof findAttributeBraces> & {
   readonly statement: ErEntityStatement
@@ -222,16 +204,16 @@ type EmptyBlock = ReturnType<typeof findAttributeBraces> & {
  */
 function groupBlocksByPrintedLine(
   source: Source,
-  diagram: Node,
+  statements: readonly ErStatement[],
 ): EmptyBlock[][] {
-  const statements = findNodes(
-    diagram,
-    (node): node is ErEntityStatement =>
-      node.type === "ErEntityStatement" && node.attributes?.length === 0,
-  )
   const lines: EmptyBlock[][] = []
   for (const statement of statements) {
-    if (!isEmptyAttributeBlock(source, statement)) continue
+    if (
+      statement.type !== "ErEntityStatement" ||
+      !isEmptyAttributeBlock(source, statement)
+    ) {
+      continue
+    }
     const block = { statement, ...findAttributeBraces(source, statement) }
     const line = lines.at(-1)
     const previous = line?.at(-1)
@@ -249,16 +231,100 @@ function groupBlocksByPrintedLine(
 }
 
 /**
+ * The spacing that the printer gives the statements from `start` to `end`,
+ * where the empty attribute blocks `blocks` are printed as `{}`: the offsets
+ * before which it adds a space, and those of the spaces and tabs that it takes
+ * out, in the gaps of the statements and between the braces.
+ */
+function findPrintedSpacing(
+  source: Source,
+  statements: readonly ErStatement[],
+  blocks: readonly EmptyBlock[],
+  start: number,
+  end: number,
+): { readonly spaced: Set<number>; readonly unspaced: Set<number> } {
+  const spaced = new Set<number>()
+  const unspaced = new Set<number>()
+
+  /** Adds the spaces and tabs from `from` to `to` to those taken out. */
+  function takeOut(from: number, to: number): void {
+    for (let offset = from; offset < to; offset++) {
+      if (isSpaceOrTab(source.text[offset])) unspaced.add(offset)
+    }
+  }
+
+  for (const { opening, closing } of blocks) {
+    takeOut(opening.range[1], closing.range[0])
+  }
+  // The statements are in source order, and the one before the first that
+  // starts from `start` on can reach into the text.
+  const first = findFirstIndex(statements, ({ range }) => range[0] >= start)
+  for (let index = Math.max(first - 1, 0); index < statements.length; index++) {
+    const statement = statements[index]
+    const [from, to] = statement.range
+    if (from >= end) break
+    if (to <= start) continue
+    const layout = layoutOnPrintedLine(source, statement)
+    for (
+      let line = lineStartOf(source, Math.max(start, from));
+      line < Math.min(end, to);
+      line = lineEndOf(source, line) + 1
+    ) {
+      for (const { range, replacement } of gapEditsOnLine(
+        source,
+        layout,
+        line,
+      )) {
+        if (replacement === "") takeOut(...range)
+        else if (range[0] === range[1]) spaced.add(range[1])
+      }
+    }
+  }
+  return { spaced, unspaced }
+}
+
+/**
+ * The layout of the part of a statement that can stand on a line with other
+ * statements: the line that opens a subgraph or an attribute block, or the
+ * whole statement.
+ */
+function layoutOnPrintedLine(
+  source: Source,
+  statement: ErStatement,
+): AtomLayout {
+  const classified = classifyErStatement(statement)
+  if (classified.kind === "subgraph") {
+    return layoutSubgraphOpening(
+      source,
+      classified.statement,
+      findSubgraphHeaderEnd(source, classified.statement),
+    )
+  }
+  if (
+    classified.kind === "entity" &&
+    hasAttributeBlock(source, classified.statement)
+  ) {
+    return layoutBlockOpening(
+      source,
+      classified.statement,
+      findAttributeBraces(source, classified.statement).opening,
+    )
+  }
+  return layoutErStatement(source, classified.statement, statement.range[1])
+}
+
+/**
  * The statements of one printed line whose empty attribute block stays over its
  * lines because, printed as that line, the line rule of mermaid.js would ignore
  * another `;`. The line is read from `findStartReadWithBrace` to the end of the
- * line of the last `}`, with the space that is printed before the `{` of each
- * block that stands over lines, and without the whitespace between its units,
- * some of which the printer takes out and some of which it adds
- * (`spansLinesThatCannotJoin`, the one decision about joining lines).
+ * line of the last `}`, with the spacing that the printer gives it (see
+ * `findPrintedSpacing`) and with the space before the `{` of each block that
+ * stands over lines (`spansLinesThatCannotJoin`, the one decision about
+ * joining lines).
  */
 function findBlocksKeptByLineRule(
   source: Source,
+  statements: readonly ErStatement[],
   blocks: readonly EmptyBlock[],
 ): ErEntityStatement[] {
   const overLines = blocks.filter(({ opening, closing }) =>
@@ -273,23 +339,36 @@ function findBlocksKeptByLineRule(
     first.opening.range[0],
   )
   const end = blocks[blocks.length - 1].closing.range[1]
+  const { spaced, unspaced } = findPrintedSpacing(
+    source,
+    statements,
+    blocks,
+    start,
+    lineEndOf(source, end - 1),
+  )
+  for (const { opening } of overLines) spaced.add(opening.range[0])
   const changes = spansLinesThatCannotJoin(source, start, end, {
     // The blocks hold no comment or directive, and those around them stay.
     ignoresTrivia: true,
-    spaced: new Set(overLines.map(({ opening }) => opening.range[0])),
-    unspaced: findBlanksBetweenUnits(source, start, lineEndOf(source, end - 1)),
+    spaced,
+    unspaced,
   })
   return changes ? overLines.map(({ statement }) => statement) : []
 }
 
 /** `findBlocksKeptByLineRule` of every printed line, found once for a diagram. */
 const findStatementsKeptByLineRule = readOnceEach(
-  (source: Source, diagram: Node): ReadonlySet<ErEntityStatement> =>
-    new Set(
-      groupBlocksByPrintedLine(source, diagram).flatMap((blocks) =>
-        findBlocksKeptByLineRule(source, blocks),
+  (source: Source, diagram: Node): ReadonlySet<ErEntityStatement> => {
+    const statements = findNodes(
+      diagram,
+      (node): node is ErStatement => classifyErStatement(node) !== null,
+    )
+    return new Set(
+      groupBlocksByPrintedLine(source, statements).flatMap((blocks) =>
+        findBlocksKeptByLineRule(source, statements, blocks),
       ),
-    ),
+    )
+  },
 )
 
 /**

@@ -189,13 +189,21 @@ mermaid.js が拒否します。
 ディレクティブやコメント行と一緒に除かれる区切りは、区切りになりません。
 `A["style:#x"] {`、改行、`} B["a;b"]` は、
 つなぐと規則が `a;b` の `;` を無視して、その別名が変わります。
-整形ツールは `{` の前に空白を足し、ほかの空白を取るので、つないだ行は、
-`}` の後ろも含めて、単位の間の空白を除いて読みます。
+つないだ行は、`}` の後ろも含めて、単位の間の空白を、
+整形ツールが印字するとおりにして読みます。
+整形ツールは `{` の前に空白を足し、取る空白もあります。
 `"style:" [ "#x" ] {`、改行、`} B["a;b"]` は、
 つないだ行 `"style:"["#x"] {} B["a;b"]` がその `;` を失うので、
 行を離したままにします。
-詰めるブロックの `{` の前に印字する空白は前後を分けるので、`A["style:"]{`、
+残る空白は、そのまま読みます。
+`A["style"] {`、改行、`} B ||--o{ C : "#x;"` は、
+関係の `:` の後ろの空白が残るので、
+`A["style"] {} B ||--o{ C : "#x;"` になります。
+詰めるブロックの `{` の前に印字する空白も前後を分けるので、`A["style:"]{`、
 改行、`}B["#x;"]` は `A["style:"] {}B["#x;"]` になります。
+文字列の中の U+2028 と U+2029 も、その場所に残って前後を分けます。
+`A["style:#x"] {`、改行、`}B["a;b"]` は、その別名の `;` の前に U+2028 があれば、
+行をつなぎます。
 `}` の行が書かれたまま残り、次の空のブロックの `{` を持つときは、
 そうして続くブロックをまとめて判定します。
 `"style:#x" {`、改行、`}1B {`、改行、`}1C["a;b"]` は、
@@ -310,6 +318,12 @@ mermaid.js が拒否します。
 [fixture: attribute-blocks/written-line-empty-block-trigger-across-units-on-a-kept-line]
 [fixture: attribute-blocks/written-line-empty-block-trigger-that-closing-up-makes]
 [fixture: attribute-blocks/written-line-empty-block-joined-where-the-space-parts]
+[fixture:
+attribute-blocks/written-line-empty-block-joined-where-a-space-after-a-colon-stays]
+[fixture:
+attribute-blocks/written-line-empty-block-joined-where-a-space-between-entities-stays]
+[test: an empty ER attribute block printed on one line where U+2028 in a string
+after it parts the rule]
 [fixture: attribute-blocks/written-line-empty-block-trigger-that-closing-up-makes-after-the-brace]
 [fixture: attribute-blocks/written-line-empty-block-trigger-across-blocks-on-one-line]
 [fixture: attribute-blocks/written-line-empty-block-trigger-across-blocks-on-a-split-line]
@@ -1361,11 +1375,24 @@ mermaid.js の行の規則は行のテキストを読み、テキストを別の
 ただし、空のブロックの `}` は `{` の行に残ります。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) が与える形です。
 `A { int a "x;y" } C` は、`A` のブロックと、その次の行の `C` になります。
+`{` の行に `;` がなく、文を一緒に残す理由がほかにもないときは、
+そのブロックの文より前の文は別の行へ移るので、読みません。
+`A["style:#x"] B {`、改行、`}C["a;b"]` は、`A["style:#x"]`、`B {}`、
+`C["a;b"]` を 1 行ずつ印字します。
+数字で始まる名前は文を一緒に残すので、その前の文も読みます。
+`"style:#x" 1A {`、改行、`} B["a;b"]` は、行を離したままにします。
 
 [fixture: statements-one-per-line/split-at-closing-brace-on-a-semicolon-line]
 [fixture: statements-one-per-line/split-at-end-on-a-semicolon-line]
 [fixture: statements-one-per-line/split-at-end-after-a-directive-on-a-semicolon-line]
 [fixture: statements-one-per-line/split-at-empty-block-on-a-semicolon-line]
+[fixture:
+statements-one-per-line/split-at-empty-block-after-a-statement-that-moves]
+[fixture:
+statements-one-per-line/split-at-empty-block-after-an-empty-block-that-moves]
+[fixture:
+statements-one-per-line/empty-block-after-a-statement-on-a-semicolon-line-kept]
+[fixture: attribute-blocks/written-line-empty-block-trigger-on-a-kept-line]
 [fixture: statements-one-per-line/split-at-closing-brace-at-end-of-text-on-a-semicolon-line]
 [fixture: statements-one-per-line/line-rule-semicolon-line-closing-brace-kept]
 
@@ -2937,7 +2964,9 @@ erDiagram
 [行の規則](./compatibility.ja.md#-を含む行)は、`accDescr {style:#x};` でも、
 それを
 [コロンを使う 1 行の形](./compatibility.ja.md#1-行の説明ブロック)で印字した
-`accDescr: style:#x;` でも、`;` を無視します。
+`accDescr: style:#x;` でも、`;` を無視し、
+整形ツールはこのブロックを `;` のない `accDescr: style:#x`
+と印字します（詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行)）。
 `A["style:"]accDescr{# d};` では、
 `accDescr:` の後の空白で `style:` の `:` と `#` が離れ、説明に `;` が入ります。
 そこで、行全体を書かれたままにします。

@@ -50,6 +50,7 @@ import {
 } from "./accessibility-lines.ts"
 import type { Source } from "./source.ts"
 import {
+  isInsideToken,
   findCoveringRange,
   findFirstIndex,
   findStructuralTokenEndingBefore,
@@ -202,13 +203,6 @@ interface TildeWords {
 
 /** The `~` words of each source, found once per source. */
 const tildeWordsBySource = new WeakMap<Source, TildeWords>()
-
-/** Whether a token of the tree covers the character at `offset`. */
-export function isInsideToken(source: Source, offset: number): boolean {
-  const { tokens } = source.root
-  const token = tokens[findFirstIndex(tokens, ({ range }) => range[1] > offset)]
-  return token !== undefined && token.range[0] <= offset
-}
 
 /**
  * The first of the sorted `offsets` at or after `offset`, or the length of the
@@ -753,7 +747,7 @@ function findErJoinedLines(source: Source): ReadonlySet<number> {
 }
 
 /** The lines of an ER diagram that are printed as written. */
-function findErVerbatimLines(source: Source): ReadonlySet<number> {
+export function findErVerbatimLines(source: Source): ReadonlySet<number> {
   return new Set([
     ...findLinesEndedBySemicolon(source),
     ...findLinesReadByTheirPlace(source, diagramOf(source).body),
