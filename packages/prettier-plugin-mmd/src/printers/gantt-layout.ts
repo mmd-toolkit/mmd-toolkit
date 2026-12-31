@@ -919,11 +919,11 @@ function findGapsBesideLeftOutCommas(
 }
 
 /**
- * The rules of a list of `includes` or `excludes`: the first item stands after
- * one space, a `,` touches what is before it, and an item stands after one
- * space, also after a `,` (docs/gantt.md, Lists). Nothing stands before the
- * place of a `,` that is left out. A list of whitespace only keeps its
- * separator and one character (see `findBlankRemainder`).
+ * The rules of a list of `includes` or `excludes`: what is printed first after
+ * the keyword stands after one space, a `,` touches the item before it, and an
+ * item stands after one space, also after a `,` (docs/gantt.md, Lists). Nothing
+ * stands before the place of a `,` that is left out. A list of whitespace only
+ * keeps its separator and one character (see `findBlankRemainder`).
  */
 function listRules(
   source: Source,
@@ -937,6 +937,7 @@ function listRules(
   // the space. Where a directive stands before it, the gap before it does (see
   // `findGanttListRespellings`).
   let afterDirective = false
+  let isFirstPrinted = true
   for (const [index, atom] of atoms.slice(1).entries()) {
     const holdsDirective = source.text
       .slice(atoms[index].end, atom.start)
@@ -952,7 +953,7 @@ function listRules(
       continue
     } else if (afterDirective) {
       rules.set(atom.start, holdsDirective ? "after" : "none")
-    } else if (itemStarts.has(atom.start) || index === 0) {
+    } else if (itemStarts.has(atom.start) || isFirstPrinted) {
       rules.set(atom.start, "space")
     } else {
       const token = expectToken(
@@ -963,6 +964,7 @@ function listRules(
       rules.set(atom.start, "none")
     }
     afterDirective = false
+    isFirstPrinted = false
   }
   return rules
 }

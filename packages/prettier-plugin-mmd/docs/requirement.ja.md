@@ -461,6 +461,16 @@ mermaid.js は `"r"` と `r` を同じ名前として読み、
 字句解析器は、文字列に続く空白と、その後の改行をまとめて空白として読みます。
 しかし引用符のない名前は空白を取り込むので、その後の改行を、
 対象にするどの版も拒否します。
+`class` 文は語の間で残る最初の改行まではスタイルの文脈で読まれ、
+そこでは引用符のない名前は空白を取り込まないので、それより前の名前は、
+改行を理由に引用符を残しません。
+
+[test: cut element: a name before a class line keeps its quotes]
+[test: cut requirement: a name before a class line keeps its quotes after U+2029]
+[test: cut relationship: a name that ends the first line keeps its quotes]
+[test: cut shorthand: a name that ends the first line keeps its quotes]
+[test: cut class statement: a name that ends a later line keeps its quotes]
+[test: cut class statement: first-line name loses its quotes]
 
 [fixture: names/names-before-kept-line-breaks-in-quotes]
 [test: requirement: a name before a directive line that holds U+2028
@@ -729,12 +739,16 @@ mermaid.js は、
 引用符で囲まれたクラスが平易な 1 語なら、引用符なしで印字します。
 詳しくは [テキストの引用符](./compatibility.ja.md#テキストの引用符)
 を参照してください。
-requirement や element の `:::` の後のクラスは、名前と同じく、
+requirement、element、名前とクラスの文の `:::` の後のクラスと、`class` 文の、
+語の間で残る最初の改行より後のクラスは、名前と同じく、
 文が保つ改行がクラスの後に続き、間に空白、ディレクティブ、
 コメントしかない場合は引用符を保ちます（[名前](#名前)を参照）。
 
 [fixture: class-lists/quoted-names-and-classes]
 [fixture: class-lists/classes-before-kept-line-breaks-in-quotes]
+[test: cut class list: a class of an element that ends its line keeps its quotes]
+[test: cut shorthand list: a class that ends a line keeps its quotes]
+[test: cut class statement: a class that ends a later line keeps its quotes]
 
 引用符のないクラスの 1 文字目より後ろの `%%` と `;` は、
 引用符のない名前と同じく、クラスの文字です。
@@ -949,8 +963,8 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 `:b` がその値なので、`style r fill: red, : :b` と印字します。
 `style r fill:red,:` のように `:` の後ろに何もないときは、
 後ろに空白を足しません。
-`,` と `:` の間にディレクティブがあれば、
-ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+`,` と `:` の間に、周りが空白とタブだけのディレクティブがあれば、
+文のスタイルを書かれたまま残します。
 
 [fixture: styles-and-classes/style-colon-after-comma-touching]
 [fixture: styles-and-classes/style-colon-after-comma-spaced]
@@ -958,10 +972,24 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [fixture: styles-and-classes/style-colon-after-comma-directive-kept]
 
 通常はつなげる見出しや外側の改行があっても、最初の整形で同じ間隔にします。
-スタイル内部の改行区切り、所有する注釈類、
+ディレクティブとコメントの外にあるスタイル内部の改行区切り、コメント、
+スタイルを始める `,` とその `:` の間の、周りが空白とタブだけのディレクティブ、
 同じ物理行に保持するセミコロンがある場合は、既存のスタイルの配置を保ちます。
+文の中のほかのディレクティブは、スタイルを書かれたまま残す理由になりません。
+ディレクティブはその場に残し、mermaid.js はそれを除いてスタイルを読むので、
+隙間は整えて印字します。
+ただし、ディレクティブが名前を終わらせる所、`:` に接する所、値を始める所では、
+`:` の周りの空白を書かれたまま残します。
+2 つのスタイルの間の `,` に接するディレクティブはそこに残し、その両側の隙間は、
+ディレクティブがないときと同じに印字します。
+`style r fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` は
+`style r fill: #f00%%{x}%%, %%{y}%% stroke: #333` と印字します。
+ディレクティブの中の `,` は、スタイルを区切りません。
+`style r fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` は
+`style r fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue` と印字します。
 キーワード `style` と `classDef` は、書かれた大文字小文字を保ちます。
 
+[fixture: styles-and-classes/style-comma-beside-directive]
 [fixture: styles-and-classes/style-unit-padding]
 [fixture: styles-and-classes/class-def-names]
 [fixture: styles-and-classes/style-names]
@@ -969,7 +997,7 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [fixture: styles-and-classes/styles-as-written]
 [fixture: styles-and-classes/style-words-run-spaced]
 [fixture: styles-and-classes/style-words-touching-kept]
-[fixture: styles-and-classes/style-words-directive-kept]
+[fixture: styles-and-classes/style-words-directive]
 [fixture: styles-and-classes/trailing-whitespace-dropped]
 [fixture: styles-and-classes/keyword-case-kept]
 [fixture: styles-and-classes/keyword-case-semicolon-line-kept]
@@ -1022,6 +1050,48 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 
 [fixture: styles-and-classes/class-over-lines-kept]
+
+残る最初の改行より後の名前は文の文脈で読み、
+そこでは空白が前にない改行が文を終わらせます。
+そのため、最初の改行より後で残す改行の前に空白かタブがあれば、
+空白を 1 つ残します。
+同じ行のディレクティブの前に空白があるときは、それが残るので足しません。
+同じ理由で、残る最初の改行の直後には空行を印字しません。
+コメント行が続くときは、その最後の行の直後に印字しません。
+それより後の空行は残します。
+コメント行の前の空行は、mermaid.js がその行と一緒に取り除くので、残します。
+ディレクティブの行の後の空行も残します。
+ディレクティブを取り除くと残る字下げが、続く改行を一緒に取り込むためです。
+ディレクティブの行の次がコメント行なら、
+この字下げはコメント行と一緒に取り除かれるので、その後の空行も印字しません。
+
+[fixture: styles-and-classes/class-over-lines-space-before-break-kept] [fixture:
+styles-and-classes/class-over-lines-space-after-comma-kept] [fixture:
+styles-and-classes/class-over-lines-space-after-directive-kept] [fixture:
+styles-and-classes/class-over-lines-space-before-empty-line-kept] [fixture:
+styles-and-classes/class-over-lines-space-before-directive-only] [fixture:
+styles-and-classes/class-over-lines-empty-line-after-first-break-left-out]
+[fixture: styles-and-classes/class-over-lines-empty-line-after-comment-left-out]
+[fixture:
+styles-and-classes/class-over-lines-empty-line-after-comment-in-joined-left-out]
+[fixture:
+styles-and-classes/class-over-lines-empty-line-after-later-leaving-break-left-out]
+[fixture:
+styles-and-classes/class-over-lines-empty-line-after-later-comment-kept]
+[fixture: styles-and-classes/class-over-lines-empty-line-after-directive-joined]
+[fixture:
+styles-and-classes/class-over-lines-empty-line-after-directive-line-kept]
+[fixture:
+styles-and-classes/class-over-lines-empty-line-after-directive-and-comment-left-out]
+[fixture: styles-and-classes/class-over-lines-empty-line-before-comment-kept]
+[test:
+requirementDiagram: U+2028 and a line break between the names of a class
+statement]
+
+そこでは、1 つ目の並びの最後の名前は引用符を残します。
+引用符がないと、後ろのクラスまで名前に含めてしまうからです。
+
+[fixture: styles-and-classes/class-over-lines-last-name-keeps-quotes]
 
 ディレクティブを含む名前は `style-word` ではありません。
 style の文脈では、単位の中のディレクティブを拒否するからです。
@@ -1152,8 +1222,9 @@ requirementDiagram
 これは [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 2 つのものの間のキーワードの両側と、
 キーワードとそれが取るものの間に空白 1 つを与えるためです。
-値の `lr` は `LR` と印字します。
-ほかの値は書かれた大文字小文字のまま残します。
+値の `tb`、`bt`、`rl`、`lr` は大文字で印字します。
+mermaid.js の文書の例は大文字だけで書くので、
+[規則 3](./printed-form.ja.md#3-綴り) がその形を取るためです。
 詳しくは [同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
 を参照してください。
 
@@ -1416,6 +1487,8 @@ requirementDiagram
 requirementDiagram
 DIRECTION lr
 Direction Tb
+direction bt
+direction Rl
 ```
 
 出力
@@ -1424,7 +1497,9 @@ Direction Tb
 ```mmd
 requirementDiagram
   direction LR
-  direction Tb
+  direction TB
+  direction BT
+  direction RL
 ```
 
 ### 1 行に 1 文
@@ -2037,9 +2112,13 @@ mermaid.js は説明から行送り後の字下げを除きます。
 ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
 ブロックの頭にも終わりにも空行を置きません。
 Prettier が関数本体の文を印字する形です。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白、タブ、フォームフィードは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードは、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -2049,14 +2128,14 @@ Prettier が関数本体の文を印字する形です。
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の空白、
+タブ、フォームフィードの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
-U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
-行末の空白とタブを残します。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、行末の空白、
+タブ、フォームフィードを残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -2085,7 +2164,9 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+テキストの行末の、空白、タブ、
+フォームフィードでない空白文字（たとえば no-break space）を、
+書かれたまま残します。
 ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
 空白やタブがその位置にあるときと同じ形で印字します。
 最後でないテキスト行の行末では、no-break space と U+3000 は、
@@ -2215,6 +2296,13 @@ Prettier もブロックの文をそう印字します。
 [fixture: accessibility-statements/direction-text-after-block-text-of-a-semicolon-kept]
 [fixture: accessibility-statements/direction-text-after-block-with-a-semicolon-before-its-brace]
 [fixture: accessibility-statements/direction-text-with-comment-after-directive-before-brace]
+
+閉じる語と同じ行に残る文と、その前のディレクティブの間の空白とタブは、
+空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブの前の空白と同じく後の空白も保つためです。
+
+[fixture: accessibility-statements/directive-on-the-line-of-the-closing-spaced]
 
 入力
 ([accessibility-statements/colon-touches-keyword-input.mmd](../tests/fixtures/requirement/accessibility-statements/colon-touches-keyword-input.mmd)):
@@ -3315,15 +3403,21 @@ U+2028 か U+2029 の後のコメント行が途中で切る文は、
 を参照してください。
 コメント行の後に何も続かないとき（テキストの終わりなど）は、
 文とコメント行をほかと同じに印字します。
-切られた文の中で、行を終え、文の残りが後の行にある、引用符つきの名前は、
+切られた文の中で、行を終え、文の残りが後の行にある、引用符つきの名前とクラスは、
 引用符を残します。
-引用符がないと名前が改行を越えて続き、
-mermaid.js がそのテキストを拒否するからです。
+ただし `class` 文では、単位の間にある、
+残る最初の改行より前のものは残しません（詳しくは
+[クラスの並び](#クラスの並び)を参照）。
+引用符がないと改行を越えて続き、mermaid.js がそのテキストを拒否するからです。
 それ以外の引用符つきの名前は、ほかの場所と同じに印字します。
 `"e" {` は `e {` と、`"e" :::c {` は `e :::c {` と印字し、
 関係の終わりの名前は引用符を付けずに印字します。
 コメント行の後にあり、その行に含まれない文は、ほかの文と同じに印字します。
 
+[test: cut body: a name before the brace loses its quotes]
+[test: cut element: a name before a class line keeps its quotes]
+[test: cut class list: a class of an element that ends its line keeps its quotes]
+[test: cut class statement: first-line name loses its quotes]
 [test: requirement: U+2028, a directive, a comment, and an empty line inside the line of an element, with its name in quotes on a later line]
 [test: requirement: U+2028, a directive, a comment, and a directive line inside the line of an element, with its name in quotes on a later line]
 [test: requirement: U+2028, a directive, a comment, and an empty line after the string and the class of a style statement]
