@@ -18,6 +18,7 @@ import {
   findPrintedStatementLineStart,
   spaceChangesIgnoredSemicolons,
   isInsideStyleRuleStretch,
+  keepsRuleStretchWhitespace,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
   findLineFeedAfterDirectionSemicolon,
@@ -3275,7 +3276,7 @@ const findAccessibilityStatementStarts = readOnce((diagram) => {
  * Where the rule is `none`, the items touch what is on both sides.
  *
  * The gap from `start` to `end` stays as written where the line rule may read
- * its whitespace (see `isInsideStyleRuleStretch`; null), and where it holds a
+ * its whitespace (see `keepsRuleStretchWhitespace`; null), and where it holds a
  * U+2028 or U+2029, which ends the segment that the line rule reads, so that
  * replacing it would change which `;` the rule ignores (the gap itself, if it
  * holds directives only, with the spaces of the text without the colon before a
@@ -3301,6 +3302,8 @@ export function printAbsentItems(
     readonly textStart?: number
     /** Whether the U+2028 and U+2029 of the gap are left out. */
     readonly dropsSeparators?: boolean
+    /** Whether the gap takes its space also in a stretch of the line rule. */
+    readonly spacedInRuleStretch?: boolean
   } = {
     atLineStart: false,
     atLineEnd: false,
@@ -3310,7 +3313,9 @@ export function printAbsentItems(
   if (items === null) return null
   const hasDirective = items.some((item) => !item.isSemicolon)
   if (hasDirective && (place.atLineStart || place.atLineEnd)) return null
-  if (isInsideStyleRuleStretch(source, start, end)) return null
+  const spacedInStretch = place.spacedInRuleStretch === true
+  if (keepsRuleStretchWhitespace(source, start, end, spacedInStretch))
+    return null
   if (rule === "braced-directives" && !items.some((item) => item.isSemicolon))
     return {
       doc: printBracedDirectives(
