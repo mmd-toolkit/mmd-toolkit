@@ -5078,6 +5078,9 @@ mermaid.js はどちらの形のタイトルも同じテキストとして読み
 `flow "C" %% note` と `flow "C"%% note` は `flow C %% note` と印字します。
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
+[fixture: quotes/names-with-letters-and-keyword-units]
+[fixture: quotes/names-with-runs-without-quotes]
+[fixture: quotes/link-labels-starting-with-underscore]
 [fixture: quotes/connector-titles-in-quotes]
 [fixture: quotes/connector-titles-as-written]
 [fixture: quotes/names-and-titles-before-a-comment]

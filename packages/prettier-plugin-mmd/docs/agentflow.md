@@ -4759,9 +4759,11 @@ comment and mermaid.js reads the same name: `flow "C" %% note` and
 `flow "C"%% note` are printed `flow C %% note`.
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
-[fixture: quotes/connector-titles-in-quotes] [fixture:
-quotes/connector-titles-as-written] [fixture:
-quotes/names-and-titles-before-a-comment] [fixture:
+[fixture: quotes/names-with-letters-and-keyword-units] [fixture:
+quotes/names-with-runs-without-quotes] [fixture:
+quotes/link-labels-starting-with-underscore] [fixture:
+quotes/connector-titles-in-quotes] [fixture: quotes/connector-titles-as-written]
+[fixture: quotes/names-and-titles-before-a-comment] [fixture:
 quotes/name-touching-comment] [fixture: quotes/title-equals-after-tag-kept]
 
 The title of a flow and the label of a shape are printed in quotes in the same
