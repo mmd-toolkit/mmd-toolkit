@@ -2643,6 +2643,7 @@ mermaid.js does not read.
 [fixture: semicolons/line-rule-comment-read] [fixture:
 semicolons/line-rule-comment-after-tab-read] [fixture:
 semicolons/line-rule-comment-in-label-read] [fixture:
+semicolons/line-rule-comment-at-the-start-of-the-text] [fixture:
 semicolons/line-rule-comment-after-open-directive-read] [fixture:
 semicolons/line-rule-comment-after-connector-end-read]
 

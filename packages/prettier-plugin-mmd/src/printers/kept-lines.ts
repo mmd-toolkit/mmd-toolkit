@@ -5462,7 +5462,7 @@ function findSpacedComment(
 ): number | undefined {
   if (source.root.body.type !== "AgentflowDiagram") return undefined
   for (const { range } of source.root.comments) {
-    if (!isWhitespace(source.text[range[0] - 1])) continue
+    if (range[0] === 0 || !isWhitespace(source.text[range[0] - 1])) continue
     const index = offsets.indexOf(range[0])
     if (index !== -1) return index
   }
