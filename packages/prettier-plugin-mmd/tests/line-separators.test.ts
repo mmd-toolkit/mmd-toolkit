@@ -15721,8 +15721,8 @@ describe("a flowchart with a line separator", () => {
 })
 
 /**
- * A comment on the line of the `{` can take the `}`: the block then ends at its
- * `{`, and the comment is what follows the statement, printed once.
+ * A comment on the line of the `{` can take the `}`: the block then ends before
+ * the comment, which is what follows the statement and is printed once.
  */
 describe("a description block whose closing brace a comment takes", () => {
   it.each([
@@ -15745,6 +15745,16 @@ describe("a description block whose closing brace a comment takes", () => {
       "sequence: with two directives",
       "sequenceDiagram\naccDescr {\u2028%%%%{x}%%%%{y}%%}\n",
       "sequenceDiagram\n  accDescr {\n    %%%%{x}%%%%{y}%%}\n",
+    ],
+    [
+      "sequence: with no directive",
+      "sequenceDiagram\naccDescr {\u2028%% c}\n",
+      "sequenceDiagram\n  accDescr {\n    %% c}\n",
+    ],
+    [
+      "sequence: with a directive beside the `{`",
+      "sequenceDiagram\naccDescr { %%{x}%%\u2028%% c}\n",
+      "sequenceDiagram\n  accDescr { %%{x}%%\n    %% c}\n",
     ],
     [
       "flowchart: after U+2028",
