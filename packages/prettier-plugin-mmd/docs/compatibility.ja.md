@@ -19530,19 +19530,33 @@ kanban/directives/line-end-class-line-trailing-blanks-spaced]
 空白がそれ以上のことをする所は、表に挙げています。
 ER の行と `linkStyle` の行が、その所です。
 
-`%%` の直後のディレクティブは、`%%` と、印字される U+2028 か U+2029、
-または title でもアクセシビリティのテキストでもないテキストの始まりとの間に、
-空白、改行、ディレクティブしかない所では、どの図の種類でも接したままにします。
+`%%` の直後のディレクティブは、どの図の種類でも、
+`%%` が行の始まりに印字される所か、間に空白とディレクティブだけを挟んで、
+印字される U+2028 か U+2029 の後に印字される所では、接したままにします。
+`%%` が title
+でもアクセシビリティのテキストでもないテキストを始める所も同じです。
+`%%` が行の始まりに印字されるのは、コメントの後と、残る改行の後です。
+残る改行は、Gantt の `accTitle:`、改行、`%%{y}%%%%%%{x}%%` の改行がその例です。
+ディレクティブの後の改行がつながれる所では、
+`%%` の後のディレクティブは空白を取り、`accTitle: %%{y}%%`、改行、
+`%%%%{x}%%` は `accTitle: %%{y}%%%% %%{x}%%` と印字します。
 
-U+2028 か U+2029 の後で空白を置くと、
-`%%` は mermaid.js が取り除くコメントになり、
-描かれるテキストではその `%%` が描画から消えます。
-
+[fixture: gantt/directives/line-end-percent-signs-after-comment-line-kept]
+[fixture: gantt/directives/line-end-percent-signs-after-title-comment-line-kept]
+[fixture: flowchart/directives/line-end-percent-signs-after-comment-line-kept]
+[fixture: gantt/directives/line-end-percent-signs-after-directive-line-break-kept]
+[fixture: gantt/directives/line-end-percent-signs-after-joined-line-break-spaced]
+[test: a directive after %% after a line break that a directive keeps after accTitle]
 [test: a directive after %% that follows a U+2028]
 [test: a directive after %% that follows a U+2029]
 [test: a directive after %% that a directive and a space separate from a U+2028]
 [test: a directive after %% after a U+2028 that starts a title]
 [test: a directive after %% after a U+2028 that follows a brace in a text]
+
+そこで空白を置くと、`%%` は mermaid.js が取り除くコメントになります。
+描かれるテキストではその `%%` が描画から消え、
+mermaid.js が次の文を title
+やアクセシビリティのテキストとして読むことがあります。
 
 flowchart と swimlane の行の始まりで空白を置くと、
 数える版のすべてでノード `%%` が消えます。
@@ -19563,14 +19577,13 @@ sequence の図のメッセージのように、`%%` がほかのテキストを
 
 [fixture: sequence/directives/line-end-percent-signs-starting-message-kept]
 
-title とアクセシビリティの行では、`%%` がテキストを始める所でも、
+title とアクセシビリティの行では、
+`%%` がキーワードか `:` の行でテキストを始める所でも、
 ディレクティブは空白を取ります。
 mermaid.js が同じものを描くためです。
 `title %%%%{x}%%` は `title %% %%{x}%%` と印字し、
 `:` の行に直して印字する `accDescr {%%%%{x}%%}` は `accDescr: %% %%{x}%%`
 と印字します。
-アクセシビリティのテキストを始める U+2028 か U+2029 は取り除くので、
-そこでもディレクティブは空白を取ります。
 
 [fixture: gantt/directives/line-end-percent-signs-after-title-line-break-spaced]
 [fixture: gantt/directives/line-end-percent-signs-after-block-line-break-spaced]
@@ -19581,8 +19594,43 @@ mermaid.js が同じものを描くためです。
 [fixture: journey/directives/line-end-percent-signs-starting-title-spaced]
 [fixture: sequence/directives/line-end-percent-signs-starting-title-spaced]
 [fixture: timeline/directives/line-end-percent-signs-starting-title-spaced]
+
+アクセシビリティのテキストを始める U+2028 か U+2029 は、次の所では取り除き、
+ディレクティブはそこでも空白を取ります。
+`:` の行に直して印字する説明ブロックと、
+テキストの前にディレクティブがない flowchart、swimlane、
+agentflow の `accTitle:` か `accDescr:` の行と、state 以外の図で、
+テキストの前に改行があってディレクティブがない所です。
+
 [test: a directive after %% after a U+2028 that is left out of a description block]
 [test: a directive after %% after a U+2028 that is left out after accTitle]
+[test: a directive after %% after a U+2028 that a joined flowchart line leaves out]
+[test: a directive after %% after a U+2028 that a joined swimlane line leaves out]
+[test: a directive after %% after a U+2028 that a joined agentflow line leaves out]
+[test: a directive after %% after a U+2029 and a line break that are left out after accTitle of a class diagram]
+[test: a directive after %% after a U+2029 and a line break that are left out after accTitle of an ER diagram]
+[test: a directive after %% after a U+2029 and a line break that are left out after accTitle of a gantt chart]
+[test: a directive after %% after a U+2029 and a line break that are left out after accTitle of a journey]
+[test: a directive after %% after a U+2029 and a line break that are left out after accTitle of a requirement diagram]
+[test: a directive after %% after a U+2029 and a line break that are left out after accTitle of an XY chart]
+[test: a directive after %% after a U+2029 and a line break that are left out after accTitle of a quadrant chart]
+[test: a directive after %% after a U+2029 and a line break that are left out after accTitle of a sequence diagram]
+[test: a directive after %% after a U+2029 and a line break that are left out after accTitle of a C4 diagram]
+[test: a directive after %% after a U+2029 and a line break that are left out after accTitle of a timeline]
+[test: a directive after %% after a U+2029 that is left out of a description block]
+[test: a directive after %% after a U+2029 and a line break that are left out after accTitle of a flowchart]
+[test: a directive after %% after a U+2029 and a line break that are left out after accTitle of a swimlane]
+[test: a directive after %% after a U+2028 that a joined flowchart accDescr line leaves out]
+[test: a directive after %% after a U+2029 that a joined flowchart line leaves out]
+
+Gantt の `accTitle: `、U+2028、`%%%%{x}%%` のように、
+その文字が印字される所では、ディレクティブは接したままにします。
+
+[test: a directive after %% after a U+2028 that is printed after accTitle]
+[test: a directive after %% after a U+2028 that is printed after accTitle of a sequence diagram]
+[test: a directive after %% after a U+2028 that a directive keeps in a flowchart line]
+[test: c4: percent-signs-after-ls-starting-acc-description]
+[test: a state diagram: a directive after %% after a U+2028 and a line break that stay]
 
 `%%` の前にテキストの文字があり、`%%` が本文の一部になる図の種類では、
 空白を置いても描画は同じなので、ディレクティブは空白を取ります。

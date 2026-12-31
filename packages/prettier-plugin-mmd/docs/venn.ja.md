@@ -1442,12 +1442,18 @@ mermaid.js が `;` を除いた行を読むためです。
 `title` に接するディレクティブは前に空白 1 つを置き、
 後の空白とタブは空白 1 つで印字します。
 `title%%{x}%%  ;T` は `title %%{x}%% ;T` と印字します。
+フロントマターかディレクティブが `white-space`
+をタイトルについて宣言する図では、その空白とタブは描かれるので、
+最初の 1 つをディレクティブの前の空白に回して、残りは保ちます。
+`;` の前に空白が 3 つある `title%%{x}%%   ;T` は、そこを 2 つにして印字します。
 ディレクティブが `;` のすぐ前で終わる場合は、`title %%{x}%%;   T` のように、
 `;` の後の隙間を変えません。
 
 [fixture: venn/title/ignored-semicolon-directive-before-text-kept]
 [fixture: venn/title/ignored-semicolon-directive-touching-keyword-space-added]
 [fixture: venn/title/ignored-semicolon-directive-touching-semicolon-kept]
+[fixture: venn/title/ignored-semicolon-white-space-directive-touching-keyword-one-space-moved]
+[fixture: venn/title/ignored-semicolon-white-space-frontmatter-directive-touching-keyword-one-tab-moved]
 
 フロントマターもディレクティブも `white-space`
 をタイトルについて宣言しない図では、

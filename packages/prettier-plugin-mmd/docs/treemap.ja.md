@@ -1582,6 +1582,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [fixture: title/bare-title-directive-spaces]
 [fixture: title/bare-title-directive-tab]
 [fixture: title/bare-title-directive-touching]
+[fixture: title/bare-title-directive-touching-comment-kept]
 [fixture: title/bare-title-comment-spaces]
 [fixture: title/bare-title-unclosed-directive-spaces]
 [test: treemap/title/bare-title-directive-space-and-line-separator]

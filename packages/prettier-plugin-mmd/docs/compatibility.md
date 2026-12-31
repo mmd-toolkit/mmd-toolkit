@@ -19403,19 +19403,33 @@ the end of its last style, which the comparison does not take (see
 row, the `linkStyle` rows, and the Venn row above name the places where the
 space does more.
 
-A directive right after a `%%` stays touching in every diagram type where only
-whitespace, line breaks, and directives stand between the `%%` and a U+2028 or a
-U+2029 that is printed, or the start of a text that is no title and no
-accessibility text.
+A directive right after a `%%` stays touching in every diagram type in two
+cases: where the `%%` is printed at the start of a line, or after a printed
+U+2028 or U+2029 with only whitespace and directives between; and where the `%%`
+starts a text that is no title and no accessibility text. The `%%` is printed at
+the start of a line after a comment, and after a line break that stays, as in
+`accTitle:`, a line break, and `%%{y}%%%%%%{x}%%` of a Gantt chart. Where the
+line break after a directive is joined, the directive after the `%%` takes the
+space: `accTitle: %%{y}%%`, a line break, and `%%%%{x}%%` is printed
+`accTitle: %%{y}%%%% %%{x}%%`.
 
-After a U+2028 or a U+2029, a space would make the `%%` a comment that
-mermaid.js removes, and a text that is drawn then loses the `%%` in the drawing.
-
+[fixture: gantt/directives/line-end-percent-signs-after-comment-line-kept]
+[fixture: gantt/directives/line-end-percent-signs-after-title-comment-line-kept]
+[fixture: flowchart/directives/line-end-percent-signs-after-comment-line-kept]
+[fixture:
+gantt/directives/line-end-percent-signs-after-directive-line-break-kept]
+[fixture:
+gantt/directives/line-end-percent-signs-after-joined-line-break-spaced] [test: a
+directive after %% after a line break that a directive keeps after accTitle]
 [test: a directive after %% that follows a U+2028] [test: a directive after %%
 that follows a U+2029] [test: a directive after %% that a directive and a space
 separate from a U+2028] [test: a directive after %% after a U+2028 that starts a
 title] [test: a directive after %% after a U+2028 that follows a brace in a
 text]
+
+There a space would make the `%%` a comment that mermaid.js removes. A text that
+is drawn then loses the `%%` in the drawing, and mermaid.js can read the next
+statement as a title or an accessibility text.
 
 At the start of a line of a flowchart or a swimlane, a space removes the node
 `%%` in every version that counts.
@@ -19438,11 +19452,10 @@ directive stays touching too.
 [fixture: sequence/directives/line-end-percent-signs-starting-message-kept]
 
 In a title and in an accessibility line, the directive takes the space also
-where the `%%` starts the text, since mermaid.js draws the same with it:
-`title %%%%{x}%%` is printed `title %% %%{x}%%`, and `accDescr {%%%%{x}%%}`,
-which is printed as a line with a `:`, `accDescr: %% %%{x}%%`. A U+2028 or a
-U+2029 that starts an accessibility text is left out, and the directive takes
-the space there too.
+where the `%%` starts the text on the line of the keyword or the `:`, since
+mermaid.js draws the same with it: `title %%%%{x}%%` is printed
+`title %% %%{x}%%`, and `accDescr {%%%%{x}%%}`, which is printed as a line with
+a `:`, `accDescr: %% %%{x}%%`.
 
 [fixture: gantt/directives/line-end-percent-signs-after-title-line-break-spaced]
 [fixture: gantt/directives/line-end-percent-signs-after-block-line-break-spaced]
@@ -19453,9 +19466,50 @@ flowchart/directives/line-end-swimlane-percent-signs-starting-accdescr-spaced]
 [fixture: journey/directives/line-end-percent-signs-starting-title-spaced]
 [fixture: sequence/directives/line-end-percent-signs-starting-title-spaced]
 [fixture: timeline/directives/line-end-percent-signs-starting-title-spaced]
+
+A U+2028 or a U+2029 that starts an accessibility text is left out in these
+places, and the directive takes the space there too: in a description block that
+is printed as a line with a `:`; in an `accTitle:` or `accDescr:` line of a
+flowchart, a swimlane, or an agentflow diagram with no directive before its
+text; and, in a diagram other than a state diagram, where a line break and no
+directive stands before the text.
+
 [test: a directive after %% after a U+2028 that is left out of a description
 block] [test: a directive after %% after a U+2028 that is left out after
-accTitle]
+accTitle] [test: a directive after %% after a U+2028 that a joined flowchart
+line leaves out] [test: a directive after %% after a U+2028 that a joined
+swimlane line leaves out] [test: a directive after %% after a U+2028 that a
+joined agentflow line leaves out] [test: a directive after %% after a U+2029 and
+a line break that are left out after accTitle of a class diagram] [test: a
+directive after %% after a U+2029 and a line break that are left out after
+accTitle of an ER diagram] [test: a directive after %% after a U+2029 and a line
+break that are left out after accTitle of a gantt chart] [test: a directive
+after %% after a U+2029 and a line break that are left out after accTitle of a
+journey] [test: a directive after %% after a U+2029 and a line break that are
+left out after accTitle of a requirement diagram] [test: a directive after %%
+after a U+2029 and a line break that are left out after accTitle of an XY chart]
+[test: a directive after %% after a U+2029 and a line break that are left out
+after accTitle of a quadrant chart] [test: a directive after %% after a U+2029
+and a line break that are left out after accTitle of a sequence diagram] [test:
+a directive after %% after a U+2029 and a line break that are left out after
+accTitle of a C4 diagram] [test: a directive after %% after a U+2029 and a line
+break that are left out after accTitle of a timeline] [test: a directive after
+%% after a U+2029 that is left out of a description block] [test: a directive
+after %% after a U+2029 and a line break that are left out after accTitle of a
+flowchart] [test: a directive after %% after a U+2029 and a line break that are
+left out after accTitle of a swimlane] [test: a directive after %% after a
+U+2028 that a joined flowchart accDescr line leaves out] [test: a directive
+after %% after a U+2029 that a joined flowchart line leaves out]
+
+Where the character is printed, as in `accTitle: `, a U+2028, and `%%%%{x}%%` of
+a Gantt chart, the directive stays touching.
+
+[test: a directive after %% after a U+2028 that is printed after accTitle]
+[test: a directive after %% after a U+2028 that is printed after accTitle of a
+sequence diagram] [test: a directive after %% after a U+2028 that a directive
+keeps in a flowchart line] [test: c4:
+percent-signs-after-ls-starting-acc-description] [test: a state diagram: a
+directive after %% after a U+2028 and a line break that stay]
 
 Where a character of the text stands before the `%%`, in a diagram type where
 the `%%` is part of the text, the drawing is the same with the space, so the

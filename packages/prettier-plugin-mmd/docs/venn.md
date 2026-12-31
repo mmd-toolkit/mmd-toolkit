@@ -1320,13 +1320,19 @@ line is changed, the spaces and tabs at the end of the line included, as in
 `title ;  %%{x}%%  T  %%{y}%%  `; the paragraphs below on the directives and
 `%%` text of a title do not apply to that part. A directive that touches `title`
 takes one space before it, and the spaces and tabs after it are printed as one
-space: `title%%{x}%%  ;T` is printed `title %%{x}%% ;T`. Where a directive ends
-right before the `;`, the gap after the `;` is not changed, as in
-`title %%{x}%%;   T`.
+space: `title%%{x}%%  ;T` is printed `title %%{x}%% ;T`. Where the frontmatter
+or directives of the diagram declare `white-space` for the title, those spaces
+and tabs are drawn: the first of them is left out for the space before the
+directive, and the others stay, so that `title%%{x}%%   ;T`, with three spaces
+before the `;`, is printed with two there. Where a directive ends right before
+the `;`, the gap after the `;` is not changed, as in `title %%{x}%%;   T`.
 
 [fixture: venn/title/ignored-semicolon-directive-before-text-kept] [fixture:
 venn/title/ignored-semicolon-directive-touching-keyword-space-added] [fixture:
-venn/title/ignored-semicolon-directive-touching-semicolon-kept]
+venn/title/ignored-semicolon-directive-touching-semicolon-kept] [fixture:
+venn/title/ignored-semicolon-white-space-directive-touching-keyword-one-space-moved]
+[fixture:
+venn/title/ignored-semicolon-white-space-frontmatter-directive-touching-keyword-one-tab-moved]
 
 Unless the frontmatter or directives of the diagram declare `white-space` for
 the title, a title that ends with directives and then spaces and tabs is printed

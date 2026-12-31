@@ -1495,12 +1495,13 @@ one space before it: `title%%{init: {}}%% U` is printed
 `title: %%{init: {}}%% V`. Where the frontmatter or directives of the diagram
 declare `white-space` for the title, that whitespace character is left out
 instead: `title%%{init: {}}%% U` is printed `title %%{init: {}}%%U`; of several
-directives that touch there, only the first takes the space. A title of
-directives and whitespace only stays as written. A directive after that
-character is part of the text, and the spaces and tabs at the start of the text
-join the one space after the keyword, and those between the directive and the
-rest of the text are printed as one space, but not where the frontmatter or
-directives of the diagram declare
+directives that touch there, only the first takes the space. Neither is so where
+that character is a U+2028 or a U+2029: the directive stays touching and the
+character stays. A title of directives and whitespace only stays as written. A
+directive after that character is part of the text, and the spaces and tabs at
+the start of the text join the one space after the keyword, and those between
+the directive and the rest of the text are printed as one space, but not where
+the frontmatter or directives of the diagram declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 for the title, which draws them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
@@ -1519,7 +1520,12 @@ title/title-white-space-directive-touching-keyword-space-moved] [fixture:
 title/title-white-space-directives-touching-keyword-one-space-moved] [fixture:
 title/title-white-space-directives-touching-keyword-line-break-one-space-moved]
 [fixture: title/title-white-space-directive-start-blanks-kept] [fixture:
-title/title-white-space-directive-touching-text-kept]
+title/title-white-space-directive-touching-text-kept] [test: a sequence title
+with U+2028 after a directive that touches the keyword] [test: a sequence title
+with U+2029 after a directive that touches the keyword] [test: a title with
+U+2028 after a directive that touches the keyword, where white-space is
+declared] [test: a title with U+2029 after a directive that touches the keyword,
+where white-space is declared]
 
 mermaid.js reads one whitespace character after the keyword, which may be a line
 break, and keeps everything after it in the title, the whitespace at its start

@@ -1577,6 +1577,8 @@ sequenceDiagram
 `title%%{init: {}}%% U` を `title %%{init: {}}%%U` と印字します。
 そこでディレクティブがいくつか続いて接する場合、
 空白を置くのは最初のディレクティブの前だけです。
+ただし、その 1 文字が U+2028 か U+2029 のときは、どちらもせず、
+ディレクティブは接したまま、その文字も残します。
 ディレクティブと空白だけのタイトルは、書かれたまま残します。
 その 1 文字の後のディレクティブはテキストの一部で、
 テキストの先頭の空白とタブは、キーワードの後の空白 1 つに合わせ、
@@ -1607,6 +1609,10 @@ sequenceDiagram
 [fixture: title/title-white-space-directives-touching-keyword-line-break-one-space-moved]
 [fixture: title/title-white-space-directive-start-blanks-kept]
 [fixture: title/title-white-space-directive-touching-text-kept]
+[test: a sequence title with U+2028 after a directive that touches the keyword]
+[test: a sequence title with U+2029 after a directive that touches the keyword]
+[test: a title with U+2028 after a directive that touches the keyword, where white-space is declared]
+[test: a title with U+2029 after a directive that touches the keyword, where white-space is declared]
 
 mermaid.js はキーワードの後の空白 1 文字を読み、それは改行でもよく、
 その後のすべてを、先頭と末尾の空白も含めてタイトルに入れ、
