@@ -113,9 +113,54 @@ const cases = [
     output: "C4Context\n  accDescr {x\u00a0\n    %%{init: {}}%%\n  } %% c\n",
   },
   {
-    name: "accessibility blocks: pie line-separator-kept-on-a-line-with-an-ignored-semicolon",
+    name: "accessibility blocks: flowchart line-separator-kept-after-a-separator-with-an-ignored-semicolon",
+    input: "flowchart LR\nA; accDescr {\u2028  a style:#x  ; c}\n",
+    output: "flowchart LR\n  A; accDescr {\u2028  a style:#x ; c}\n",
+  },
+  {
+    name: "accessibility blocks: pie line-separator-before-a-text-with-an-ignored-semicolon-dropped",
     input: "pie\naccDescr {\u2028  a style:#x  ; c}\n",
-    output: "pie\n  accDescr {\u2028  a style:#x ; c}\n",
+    output: "pie\n  accDescr: a style:#x ; c\n",
+  },
+  {
+    name: "accessibility blocks: flowchart ignored semicolon in the text after a separator keeps the braces",
+    input: "flowchart TD\nA; accDescr {style:#x;y}\n",
+    output: "flowchart TD\n  A; accDescr {style:#x;y}\n",
+  },
+  {
+    name: "accessibility blocks: flowchart ignored semicolon in a block over lines whose separator ends the line before",
+    input: "flowchart TD\nA; accDescr {\nstyle:#x;y\n}\n",
+    output: "flowchart TD\n  A\n  accDescr: style:#x;y\n",
+  },
+  {
+    name: "accessibility blocks: sequence ignored semicolon in a block over lines whose separator ends the line before",
+    input: "sequenceDiagram\nparticipant A; accDescr {\nstyle:#x;y\n}\n",
+    output: "sequenceDiagram\n  participant A\n  accDescr: style:#x;y\n",
+  },
+  {
+    name: "accessibility blocks: flowchart ignored semicolon in a text with a directive after a separator",
+    input: "flowchart TD\nA; accDescr {%%{x}%%style:#x;y}\n",
+    output: "flowchart TD\n  A; accDescr {%%{x}%%style:#x;y}\n",
+  },
+  {
+    name: "accessibility blocks: er ignored semicolon in the text after a semicolon in a string",
+    input: 'erDiagram\nA["a;b"] accDescr {style:#x;y}\n',
+    output: 'erDiagram\n  A["a;b"] accDescr: style:#x;y\n',
+  },
+  {
+    name: "accessibility blocks: pie ignored semicolon in a text with a directive",
+    input: "pie\naccDescr {style:#x;%%{init: {}}%%y}\n",
+    output: "pie\n  accDescr: style:#x;%%{init: {}}%%y\n",
+  },
+  {
+    name: "accessibility blocks: pie ignored semicolon in a text at the end of the diagram text",
+    input: "pie\n\naccDescr {style:#x;y}",
+    output: "pie\n  accDescr: style:#x;y\n",
+  },
+  {
+    name: "accessibility blocks: pie ignored semicolon in a text before a comment",
+    input: "pie\naccDescr {style:#x;y} %% c\n",
+    output: "pie\n  accDescr {style:#x;y} %% c\n",
   },
   {
     name: "accessibility blocks: pie line-separator-between-a-directive-and-the-text-kept",
@@ -2266,11 +2311,20 @@ describe("whitespace at the end of a line and before an ignored semicolon", () =
     },
   )
   it.each(lineEndTypes)(
+    "accessibility blocks: %s ignored semicolon inside the text of one line",
+    async (diagram, header) => {
+      await expectFormatted(
+        `${header}\naccDescr {style:#x;y}\n`,
+        `${header}\n${statementIndent(diagram)}accDescr: style:#x;y\n`,
+      )
+    },
+  )
+  it.each(lineEndTypes)(
     "accessibility blocks: %s runs before an ignored semicolon that text follows",
     async (diagram, header) => {
       await expectFormatted(
         `${header}\naccDescr {a   b style:#x  ; c}\n`,
-        `${header}\n${statementIndent(diagram)}accDescr {a b style:#x ; c}\n`,
+        `${header}\n${statementIndent(diagram)}accDescr: a b style:#x ; c\n`,
       )
     },
   )

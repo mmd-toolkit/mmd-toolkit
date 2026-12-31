@@ -6148,8 +6148,9 @@ Chromium が改行ではなく本文の文字として読むので、書かれ�
 括弧を単独の行に置くところでは、そこのほかの空白とともに落とします。
 `accDescr {`、U+2028、空白 2 つ、`x`、改行、`y}` は、`accDescr {`、`x`、`y`、
 `}` の 4 行に印字します。
-その行に、行の規則が無視する `;` があるところでも残るので、`accDescr {`、
-U+2028、空白 2 つ、`a style:#x  ; c}` では残ります。
+その行に、行の規則が無視する `;` があるところでも残るので、
+flowchart の行 `A; accDescr {`、U+2028、空白 2 つ、`a style:#x  ; c}`
+では残ります。
 `;` を含む C4 のブロックは、
 [説明ブロック](./c4.ja.md#説明ブロック)が述べるとおり、
 全体が書かれたまま残ることがあるので、`accDescr {`、U+2028、空白 2 つ、`a ;`、
@@ -6168,7 +6169,8 @@ mermaid.js は本文の両端の空白を取り除くので、
 [test: accessibility blocks: pie runs before an ignored semicolon in a text of two lines]
 [test: accessibility blocks: pie runs before an ignored semicolon that only a directive follows]
 [fixture: pie/description-blocks/block-run-before-ignored-semicolon]
-[test: accessibility blocks: pie line-separator-kept-on-a-line-with-an-ignored-semicolon]
+[test: accessibility blocks: flowchart line-separator-kept-after-a-separator-with-an-ignored-semicolon]
+[test: accessibility blocks: pie line-separator-before-a-text-with-an-ignored-semicolon-dropped]
 [test: accessibility blocks: c4 line-separator-after-the-brace-of-a-block-with-a-semicolon]
 [test: accessibility blocks: state line-separator-before-a-brace-in-the-text-converted]
 [test: accessibility blocks: state line-separator-before-a-directive-after-the-text-converted]
@@ -16897,9 +16899,9 @@ pie 図では、`accDescr {a%%{init: {}}%%b}` のアクセシブルな説明は�
 `accDescr: a b style:#x ; %%{x}%%;` と印字します。
 この文の空白は、スペース、タブ、no-break space、U+3000、垂直タブ、改ページ、
 U+FEFF のことで、改行（LF、CR）、U+2028、U+2029 は含みません。
-本文の末尾の `;` より前に、行の規則が無視する別の `;` があるブロックは、
-波括弧を残し、末尾の `;` は落とします。
-`accDescr {classDef:#x;style:#y;}` は `accDescr {classDef:#x;style:#y}`
+本文の末尾の `;` より前に、行の規則が無視する別の `;` があるときも、
+末尾の `;` は落とします。
+`accDescr {classDef:#x;style:#y;}` は `accDescr: classDef:#x;style:#y`
 と印字します。
 
 本文の末尾の `;` の後ろに U+2028 か U+2029 があり、
@@ -16990,7 +16992,7 @@ U+FEFF のことで、改行（LF、CR）、U+2028、U+2029 は含みません�
 [fixture: sequence/multi-line-values/block-ignored-semicolon-after-end-converted]
 [fixture: sequence/multi-line-values/block-ending-semicolon-on-header-line-converted]
 [fixture: er/accessibility-statements/block-ignored-semicolon-after-a-statement-converted]
-[fixture: pie/description-blocks/block-two-ignored-semicolons-one-line-kept]
+[fixture: pie/description-blocks/block-two-ignored-semicolons-one-line-converted]
 [fixture: c4/description-blocks/semicolon-in-a-directive-after-the-brace-padded]
 
 ブロックは、`:` を使う形が U+2028 か U+2029 を落とし、
@@ -17980,7 +17982,6 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 
   [fixture: er/accessibility-statements/block-text-semicolon-after-style-text-statement-after-brace]
   [fixture: er/accessibility-statements/block-text-semicolon-after-style-text-no-following-statement]
-  [fixture: er/accessibility-statements/block-text-semicolon-after-style-text-on-opening-line]
   [fixture: er/accessibility-statements/block-text-semicolon-after-style-text-on-closing-line]
   [fixture: flowchart/accessibility-lines/block-text-semicolon-after-style-text-kept]
   [fixture: state/multi-line-values/block-last-line-ended-by-semicolon-kept]
@@ -17999,12 +18000,32 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   この形は、AGENTS.md の項目 4 が、
   同じ図を描くほかの形より読みにくい形を与える規則について定めるとおり、
   [規則 3](./printed-form.ja.md#3-綴り)の形を訂正するものです。
+  行の規則が本文の `;` を無視し、印字する行のブロックの前に、
+  文を区切る `;` があるところでは、`A; accDescr {style:#x;y}` のように、
+  同じく波かっこを残します。
+  flowchart の `A; accDescr {`、`style:#x;y`、`}` の 3 行のように、
+  整形ツールがブロックの前で行を分けるところでは、
+  ブロックをコロンの形で印字します。
+  その区切りがなければ、`accDescr {style:#x;y}` は `accDescr: style:#x;y`
+  と印字します。
+  規則は、そこから同じ `;` を無視します。
+  文字列の中の `;` は何も区切らないので、ER の図の
+  `A["a;b"] accDescr {style:#x;y}` のブロックも、コロンの形で印字します。
 
   [fixture: flowchart/accessibility-lines/block-text-semicolon-after-plain-text-converted]
   [fixture: flowchart/accessibility-lines/block-semicolon-after-statement-separator-extent-kept]
   [fixture: er/accessibility-statements/block-text-semicolon-after-style-text-on-separate-printed-line-statement-after-brace]
   [fixture: er/accessibility-statements/block-text-semicolon-after-style-text-on-separate-printed-line-no-following-statement]
   [fixture: er/accessibility-statements/block-text-semicolon-after-style-text-on-separate-printed-line-on-closing-line]
+  [fixture: er/accessibility-statements/block-text-semicolon-after-style-text-on-opening-line]
+  [test: accessibility blocks: pie ignored semicolon inside the text of one line]
+  [test: accessibility blocks: flowchart ignored semicolon in the text after a separator keeps the braces]
+  [test: accessibility blocks: er ignored semicolon in the text after a semicolon in a string]
+  [test: accessibility blocks: pie ignored semicolon in a text with a directive]
+  [test: accessibility blocks: pie ignored semicolon in a text at the end of the diagram text]
+  [test: accessibility blocks: flowchart ignored semicolon in a block over lines whose separator ends the line before]
+  [test: accessibility blocks: sequence ignored semicolon in a block over lines whose separator ends the line before]
+  [test: accessibility blocks: flowchart ignored semicolon in a text with a directive after a separator]
 
 - architecture、cynefin、gitGraph、info、packet、pie、radar、railroad、treemap、
   treeView、wardley の図で、本文に `%%`、U+2028、U+2029 がある場合です。

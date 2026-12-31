@@ -369,6 +369,8 @@ function readBlockText(
   )
   const firstToken = inner.findIndex((token) => token.type === "RawText")
   const lastToken = inner.findLastIndex((token) => token.type === "RawText")
+  // A `;` that the line rule ignores inside the text is a character of it, as
+  // the rule reads the same `;` with the text after the `:`.
   if (
     open < 1 ||
     close === undefined ||
@@ -379,7 +381,8 @@ function readBlockText(
       (token, at) =>
         token.type !== "RawText" &&
         token.type !== "Directive" &&
-        !(at === last && isIgnoredInBlock(token)),
+        !(at === last && isIgnoredInBlock(token)) &&
+        !(token.type === "IgnoredSemicolon" && first < at && at < last),
     ) ||
     parts.slice(1, open).some((token) => token.type !== "Directive") ||
     inner[firstToken].range[0] !== value.range[0] ||
@@ -744,6 +747,15 @@ export function printAccessibilityLine(
   ) {
     return undefined
   }
+  if (
+    keepsBracesAfterSeparator(
+      source,
+      statement,
+      stretch?.start ?? statement.range[0],
+    )
+  ) {
+    return undefined
+  }
   // Keep the block where joining its lines changes the ignored `;` or the
   // end of its last line. Include only preceding statements that stay on its
   // printed line, since the line rule reads them too (docs/compatibility.md,
@@ -1050,6 +1062,27 @@ export function printDescriptionBeforeSemicolon(
 }
 
 /**
+ * Whether the block `statement` keeps its braces for a `;` that separates
+ * statements before it on its printed line, which starts at `start`: the line
+ * rule ignores a `;` of the text, and the braces show that this one separates
+ * nothing (docs/compatibility.md, A description block on one line).
+ */
+function keepsBracesAfterSeparator(
+  source: Source,
+  statement: Positioned,
+  start: number,
+): boolean {
+  return (
+    findTokensBetween(source, ...statement.range).some(
+      (token) => token.type === "IgnoredSemicolon",
+    ) &&
+    findTokensBetween(source, start, statement.range[0]).some(
+      (token) => token.type === "Punctuator" && token.value === ";",
+    )
+  )
+}
+
+/**
  * The `;` that the line rule ignores after the description block `statement`,
  * which keeps its braces over several lines, where only spaces and tabs follow
  * it up to `end`, the closing of the enclosing block, which moves off the line.
@@ -1127,7 +1160,11 @@ export function descriptionFormOf(
     ) &&
     joiningChangesIgnoredSemicolon(source, from, end)
   const staysKept =
-    keepsBreak && bodyTypesEndingKeywordLineAtColon.has(source.root.body.type)
+    (keepsBreak &&
+      bodyTypesEndingKeywordLineAtColon.has(source.root.body.type)) ||
+    // An added line break ends the line of the separator.
+    (!(joiningChanges && !keepsBreak) &&
+      keepsBracesAfterSeparator(source, statement, start))
   // A line that the line rule reads is split after a block too, where the
   // `;` that it then reads can be left out (docs/compatibility.md, Lines that
   // hold a `;`). A graph decides this with its members.
