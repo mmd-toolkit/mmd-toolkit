@@ -241,13 +241,13 @@ const keepsSecondSemicolon: readonly Case[] = [
 const dropsAfterSecondSemicolon: readonly Case[] = [
   [
     "the style of a flowchart",
-    "flowchart LR\nA-->B\nstyle A fill:#f00 ;%%{init: {}}%%;@\n",
-    "flowchart LR\n  A --> B\n  style A fill:#f00 ;%%{init: {}}%%;\n",
+    "flowchart LR\nA-->click;style A fill:#f00 ;%%{init: {}}%%;@\n",
+    "flowchart LR\n  A --> click;style A fill: #f00 ;%%{init: {}}%%;\n",
   ],
   [
     "the classDef of a flowchart",
-    "flowchart LR\nA-->B\nclassDef k fill:#f00 ;%%{init: {}}%%;@\n",
-    "flowchart LR\n  A --> B\n  classDef k fill:#f00 ;%%{init: {}}%%;\n",
+    "flowchart LR\nA-->click;classDef k fill:#f00 ;%%{init: {}}%%;@\n",
+    "flowchart LR\n  A --> click;classDef k fill: #f00 ;%%{init: {}}%%;\n",
   ],
 ]
 
