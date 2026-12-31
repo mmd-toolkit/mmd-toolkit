@@ -17,7 +17,7 @@ import {
   findKeptBreaks,
   gapHasKeptBreak,
   gapKeepsLineBreak,
-  isInsideStyleRuleStretch,
+  keepsRuleStretchWhitespace,
   lineStartOf,
   printsSeparatorGapAsSpaces,
   findLineFeedAfterDirective,
@@ -119,6 +119,12 @@ export type LineBreakRule = "kept" | "joined"
 
 /** The atoms of a statement in source order, and the rules for their gaps. */
 export interface AtomLayout {
+  /**
+   * The starts of the atoms before which the space of their rule is added also
+   * inside a stretch of the line rule, where no `:` and `#` touch across the
+   * gap (see `keepsRuleStretchWhitespace`).
+   */
+  readonly spacedInRuleStretches?: ReadonlySet<number>
   /**
    * The starts of the atoms that start a line of their own, also where the
    * source has no line break before them.
@@ -895,6 +901,8 @@ function inlineAtomGap(
         atLineEnd: false,
         textStart,
         dropsSeparators: layout.droppedSeparatorGaps?.has(atom.start) === true,
+        spacedInRuleStretch:
+          layout.spacedInRuleStretches?.has(atom.start) === true,
       },
     )
   }
@@ -907,7 +915,13 @@ function inlineAtomGap(
   if (written === "" && takesSpaceBetweenDirectives(source, atom.start))
     return { doc: " ", spaced: true }
   // Inside a stretch of the line rule, keep whether whitespace was written.
-  const whitespace = isInsideStyleRuleStretch(source, previous.end, atom.start)
+  const keepsWritten = keepsRuleStretchWhitespace(
+    source,
+    previous.end,
+    atom.start,
+    layout.spacedInRuleStretches?.has(atom.start) === true,
+  )
+  const whitespace = keepsWritten
     ? written === ""
       ? ""
       : " "

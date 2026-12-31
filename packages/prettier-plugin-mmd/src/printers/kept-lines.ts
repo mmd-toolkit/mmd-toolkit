@@ -3055,6 +3055,72 @@ export function isInsideStyleRuleStretch(
   )
 }
 
+const touchingColonHashRunsBySource = new WeakMap<
+  Source,
+  readonly (readonly [number, number])[]
+>()
+
+/**
+ * Whether the gap from `start` to `end` keeps whether it holds whitespace for
+ * the line rule: it lies in a stretch of the rule (see
+ * `isInsideStyleRuleStretch`). Where `spaced` says that the gap takes its space
+ * also there, it keeps it only while a `:` before it and a `#` after it touch
+ * each other through characters that are no whitespace, in the line as the rule
+ * reads it: a space there would part them, and can change which `;` the rule
+ * ignores; elsewhere in a stretch it changes nothing.
+ */
+export function keepsRuleStretchWhitespace(
+  source: Source,
+  start: number,
+  end: number,
+  spaced: boolean,
+): boolean {
+  if (!isInsideStyleRuleStretch(source, start, end)) return false
+  if (!spaced) return true
+  let runs = touchingColonHashRunsBySource.get(source)
+  if (runs === undefined) {
+    runs = findTouchingColonHashRuns(source)
+    touchingColonHashRunsBySource.set(source, runs)
+  }
+  // The runs do not overlap and stand in the order of the text.
+  const run = runs.at(findFirstIndex(runs, ([, hash]) => hash >= end))
+  return run !== undefined && run[0] < end
+}
+
+/**
+ * The first `:` and the last `#` after it of each run of characters that are no
+ * whitespace, in the lines that hold a `;`.
+ */
+function findTouchingColonHashRuns(
+  source: Source,
+): readonly (readonly [number, number])[] {
+  const runs: (readonly [number, number])[] = []
+  for (let start = 0; start <= source.text.length;) {
+    const end = lineEndOf(source, start)
+    const segments = source.text.slice(start, end).includes(";")
+      ? readSegments(source, start, end, { asLineRule: true })
+      : []
+    for (const { text, offsets } of segments) {
+      let colon = -1
+      let hash = -1
+      for (let index = 0; index <= text.length; index++) {
+        const character = text.charAt(index)
+        if (character === "" || isWhitespace(character)) {
+          if (hash !== -1) runs.push([offsets[colon], offsets[hash]])
+          colon = -1
+          hash = -1
+        } else if (character === ":" && colon === -1) {
+          colon = index
+        } else if (character === "#" && colon !== -1) {
+          hash = index
+        }
+      }
+    }
+    start = end + 1
+  }
+  return runs
+}
+
 /**
  * Whether a stretch of the line rule (see `isInsideStyleRuleStretch`) lies in
  * part between `start` and `end`. `lineFrom` is where the printed line of

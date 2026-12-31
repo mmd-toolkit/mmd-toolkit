@@ -18,6 +18,7 @@ import {
   findPrintedStatementLineStart,
   spaceChangesIgnoredSemicolons,
   isInsideStyleRuleStretch,
+  keepsRuleStretchWhitespace,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
   findLineFeedAfterDirectionSemicolon,
@@ -3215,6 +3216,8 @@ export function printAbsentItems(
     readonly textStart?: number
     /** Whether the U+2028 and U+2029 of the gap are left out. */
     readonly dropsSeparators?: boolean
+    /** Whether the gap takes its space also in a stretch of the line rule. */
+    readonly spacedInRuleStretch?: boolean
   } = {
     atLineStart: false,
     atLineEnd: false,
@@ -3224,7 +3227,9 @@ export function printAbsentItems(
   if (items === null) return null
   const hasDirective = items.some((item) => !item.isSemicolon)
   if (hasDirective && (place.atLineStart || place.atLineEnd)) return null
-  if (isInsideStyleRuleStretch(source, start, end)) return null
+  const spacedInStretch = place.spacedInRuleStretch === true
+  if (keepsRuleStretchWhitespace(source, start, end, spacedInStretch))
+    return null
   if (rule === "braced-directives" && !items.some((item) => item.isSemicolon))
     return {
       doc: printBracedDirectives(
