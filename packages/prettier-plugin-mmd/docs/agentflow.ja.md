@@ -807,10 +807,16 @@ names-and-headings/title-after-ignored-semicolon-after-directive-kept]
 名前に接する `%%` は名前の一部でコメントではないので、
 その名前は通常の名前と同じです（`flow F%% c` の後ろに空白が 2 つあれば
 `flow F%% c` と印字します）。
-通常の名前の末尾では、U+2028 と U+2029 は名前の文字で、
-その文字の前の空白は名前の内側に残ります。
-その文字の後の空白やタブは、印字する行の末尾か、
-その行に残る `;` の前にあるので、
+通常の名前の末尾にある、空白でもタブでもない空白文字（U+2028、U+2029、
+ノーブレークスペースなど）は、書かれた名前の一部です。
+その行で名前の後ろに何も印字されないときは、前後の空白と一緒に落とします。
+行末のそのような文字について
+[4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)が定める形です。
+`flow F` の後ろに空白 2 つと U+2028 があれば `flow F` と印字し、
+`connector s` の後ろにノーブレークスペースと行末の `;` があれば `connector s`
+と印字します。
+それ以外の所では残し、その文字の前の空白は名前の内側に残ります。
+その文字の後の空白やタブは、その行に残る `;` の前にあるので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が落とします。
 たとえば `A-->click;connector F`、空白 2 つ、U+2028、空白 2 つ、
 `;B` の順のテキストでは、U+2028 の後の空白 2 つを落とします。
@@ -841,6 +847,17 @@ names-and-headings/title-after-ignored-semicolon-after-directive-kept]
 
 [test: agentflow: U+2028 and spaces at the end of a flow name]
 [test: agentflow: U+2029 and spaces at the end of a connector name]
+[test: agentflow: U+2028 ending a connector name at the end of the text]
+[test: agentflow: U+00A0 before a dropped `;` after a quoted connector name]
+[test: agentflow: U+3000 before two `;` after a connector name]
+[test: agentflow: U+FEFF before a `;` after the quoted name of a flow]
+[test: agentflow: a vertical tab before a `;` at the end of the text]
+[test: agentflow: U+00A0 before a `;` that a statement follows]
+[test: agentflow: U+00A0 before a `;` that a comment follows]
+[test: agentflow: U+00A0 before a `;` on a line with a style word]
+[test: agentflow: U+00A0 before the dropped `;` that spaces follow, after a style word]
+[test: agentflow: U+00A0 after an ignored `;` in the name of a connector alone on its line]
+[test: agentflow: U+00A0 at the end of a name on a kept line, before a `;` and a statement]
 [test: agentflow: spaces after U+2028 at the end of a name before a kept separator]
 [fixture: trailing-whitespace/trailing-name-dropped]
 [fixture: containers/end-name-not-greedy]
@@ -3001,7 +3018,7 @@ flow の題や名前やデータの文字になります。
 
 `flow` や `connector` の名前の後で行の規則が無視する行末の `;` だけでは、
 文を同じ行にまとめません。
-後ろの空白で `;` が名前の範囲に入っても、名前の文字にはならないためです。
+後ろの空白文字で `;` が名前の範囲に入っても、名前の文字にはならないためです。
 `A[style:#x]; connector x%%{y}%%;` の後に空白が 2 つ続くときは、
 最初の `;` が改行に変わるので、最後の `;` も落とせます。
 `A["style:#x"]` と `connector x%%{y}%%` の 2 行に印字します。
@@ -3012,6 +3029,7 @@ flow の題や名前やデータの文字になります。
 [fixture: kept-lines/ignored-semicolon-after-connector-name-at-end-of-text]
 [fixture: kept-lines/ignored-semicolon-after-flow-name-ending-in-directive]
 [fixture: kept-lines/ignored-semicolon-after-empty-connector-name]
+[test: agentflow: U+00A0 after an ignored `;` at the end of a connector name]
 
 [フローチャート](./flowchart.ja.md#1-行に-1-文)と同じく、
 文をまとめた行全体の空白を整える前と後で、
