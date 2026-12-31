@@ -501,14 +501,14 @@ const examples: readonly (readonly [string, string, string])[] = [
     'stateDiagram-v2\n  state\u2028"direction LR" as A\n',
   ],
   [
-    "U+2029 before the colon in a classDef line of a state stays",
+    "U+2029 before a colon that follows a comma in a classDef line of a state",
     "stateDiagram-v2\nA\nclassDef c fill:red,\u2029:b\n",
-    "stateDiagram-v2\n  A\n  classDef c fill:red,\u2029:b\n",
+    "stateDiagram-v2\n  A\n  classDef c fill: red, : b\n",
   ],
   [
-    "U+2028 before the colon in a classDef line of a state stays",
+    "U+2028 before a colon that follows a comma in a classDef line of a state",
     "stateDiagram-v2\nA\nclassDef c fill:red,\u2028:b\n",
-    "stateDiagram-v2\n  A\n  classDef c fill:red,\u2028:b\n",
+    "stateDiagram-v2\n  A\n  classDef c fill: red, : b\n",
   ],
   [
     "U+2029 before the colon in a classDef line of a class diagram stays",
@@ -588,12 +588,27 @@ const examples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 before the comma of a state classDef statement",
     "stateDiagram-v2\nstate A\nclassDef c fill:#f00\u2028 ,color:white\n",
-    "stateDiagram-v2\n  state A\n  classDef c fill:#f00\u2028 ,color:white\n",
+    "stateDiagram-v2\n  state A\n  classDef c fill: #f00, color: white\n",
   ],
   [
     "U+2029 after the comma of a state classDef statement",
     "stateDiagram-v2\nstate A\nclassDef c fill:#f00 ,\u2029color:white\n",
-    "stateDiagram-v2\n  state A\n  classDef c fill:#f00 ,\u2029color:white\n",
+    "stateDiagram-v2\n  state A\n  classDef c fill: #f00, color: white\n",
+  ],
+  [
+    "U+2028 before the comma and a direction keyword of a state classDef statement",
+    "stateDiagram-v2\nclassDef c fill:red\u2028,direction LR\nA\n",
+    "stateDiagram-v2\n  classDef c fill:red\u2028,direction LR\n  A\n",
+  ],
+  [
+    "U+2028 before a comma in a string of a state classDef statement",
+    'stateDiagram-v2\nclassDef c content:"a\u2028,b",color:red\nA\n',
+    'stateDiagram-v2\n  classDef c content:"a\u2028,b",color:red\n  A\n',
+  ],
+  [
+    "U+2028 before the comma and at the end of a state classDef statement",
+    "stateDiagram-v2\nclassDef c fill:red\u2028,stroke:blue\u2028\nA\n",
+    "stateDiagram-v2\n  classDef c fill:red\u2028,stroke:blue\u2028\n  A\n",
   ],
   [
     "a second description of an alias with spaces after a U+2028",
@@ -56734,7 +56749,7 @@ const styleColonAfterCommaExamples: readonly (readonly [
   [
     "state U+2029 after a comma",
     "stateDiagram-v2\nA\nclassDef k fill:red,\u2029:b\nstyle A fill:red,\u2029:b\n",
-    "stateDiagram-v2\n  A\n  classDef k fill:red,\u2029:b\n  style A fill: red, : b\n",
+    "stateDiagram-v2\n  A\n  classDef k fill: red, : b\n  style A fill: red, : b\n",
   ],
   [
     "state U+00A0 after a comma",

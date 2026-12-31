@@ -33,8 +33,10 @@ import {
   styleUnitsCanCompact,
 } from "./statement-rules.ts"
 import {
+  holdsSeparatorsAtEndsOnly,
   holdsSeparatorsBesideColonOnly,
   readsStyleAsDescription,
+  type StyleReading,
 } from "./style-text.ts"
 import {
   findFirstIndex,
@@ -176,7 +178,7 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
   const lines = new Set<number>()
   // The stretches of description blocks whose separators keep no line.
   const descriptionStretches: Range[] = []
-  const classDefLines = new Set<number>()
+  const classDefLines = new Map<number, StateClassDefStatement>()
   const styleLines = new Map<number, StateStyleStatement>()
   // A description with a text is printed as in the other diagram types,
   // whose layout decides what a separator in its block is printed as. Empty
@@ -185,7 +187,7 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
   // Multi-line values).
   walk(source.root.body, (node) => {
     if (node.type === "StateClassDefStatement")
-      classDefLines.add(lineStartOf(source, node.range[0]))
+      classDefLines.set(lineStartOf(source, node.range[0]), node)
     if (node.type === "StateStyleStatement") {
       let line = lineStartOf(source, node.range[0])
       while (line < node.range[1]) {
@@ -224,8 +226,9 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
         line,
         offset,
         styleLines.get(line),
+        classDefLines.get(line),
       )
-      if (gapEnd === undefined || classDefLines.has(line)) lines.add(line)
+      if (gapEnd === undefined) lines.add(line)
       else offset = gapEnd
     }
   }
@@ -274,6 +277,10 @@ function findSeparatorsBeforeLastComments(source: Source): readonly Range[] {
  * Before a mark or a word, no text may end at the separator for the lexer
  * (`readsAcrossGap`).
  *
+ * On the line of a `classDef` statement, only a gap beside a `,` between two of
+ * its styles is printed so, since mermaid.js takes the whitespace at the ends of
+ * each style away and draws the other places differently.
+ *
  * See docs/state.md, Line separators.
  */
 function separatorGapReadAsSpacesEnd(
@@ -281,6 +288,7 @@ function separatorGapReadAsSpacesEnd(
   line: number,
   offset: number,
   style: StateStyleStatement | undefined,
+  classDef: StateClassDefStatement | undefined,
 ): number | undefined {
   const { start, end } = findSeparatorGapAround(
     source,
@@ -291,6 +299,15 @@ function separatorGapReadAsSpacesEnd(
   if (separatorsDecideLineRule(source, end)) return undefined
   const next = source.text.charAt(end)
   const before = source.text.slice(line, start).trim()
+  if (classDef !== undefined) {
+    const comma = source.text.charAt(end) === "," ? end : start - 1
+    return source.text.charAt(comma) === "," &&
+      standsBeforeStyleComma(source, classDef, comma) &&
+      !holdsDirectionLine(source, end) &&
+      !readsAcrossGap(source, before, end)
+      ? end
+      : undefined
+  }
   const value = style?.styles.find(
     (item) =>
       item !== null && item.range[0] <= offset && offset < item.range[1],
@@ -365,31 +382,67 @@ export function printsStyleCommas(
       styles,
       spansKeptBreaks(source, keptBreaks, start, end) &&
         !linesHoldKeptSemicolon(source, start, end),
-      isStyle ? holdsSeparatorsBesideColonOnly : undefined,
+      isStyle ? holdsSeparatorsBesideColonOnly : holdsSeparatorsAtEndsOnly,
     ) && !(isStyle && readsStyleAsDescription(source, styles))
   )
 }
 
+/** The styles of a statement whose commas the printer spaces, and their readings. */
+interface PrintedStyles {
+  readonly styles: readonly StateLiteral[]
+  readonly readings: readonly StyleReading[]
+}
+
+// Read once for each statement: a line can hold many separators, and both
+// readings walk the whole statement.
+const printedStylesByStatement = new WeakMap<
+  StateClassDefStatement | StateStyleStatement,
+  PrintedStyles
+>()
+
+/** Reads the styles of a statement, none where its commas stay as written. */
+function readPrintedStyles(
+  source: Source,
+  statement: StateClassDefStatement | StateStyleStatement,
+): PrintedStyles {
+  const known = printedStylesByStatement.get(statement)
+  if (known !== undefined) return known
+  const styles = statement.styles.filter((item) => item !== null)
+  const printed =
+    styles.length === statement.styles.length &&
+    styles.length > 0 &&
+    printsStyleCommas(source, statement, styles)
+      ? {
+          styles,
+          readings: readStyleList(source, statement.type, styles),
+        }
+      : { styles: [], readings: [] }
+  printedStylesByStatement.set(statement, printed)
+  return printed
+}
+
 /**
- * Whether the `,` at `comma` stands between two styles of `style` where the
- * printer removes the whitespace before it: every style is there, the line
- * holds two `:` at least (see `readsStyleAsDescription`), and no string,
- * comment, `url(`, or parentheses kept for an attribute hold the `,`.
+ * Whether the `,` at `comma` stands between two styles of a `classDef` or a
+ * `style` statement where the printer removes the whitespace before it: every
+ * style is there, the line holds two `:` at least (see
+ * `readsStyleAsDescription`), and no string, comment, `url(`, or parentheses
+ * kept for an attribute hold the `,`.
  */
 export function standsBeforeStyleComma(
   source: Source,
-  style: StateStyleStatement,
+  style: StateClassDefStatement | StateStyleStatement,
   comma: number,
 ): boolean {
-  const styles = style.styles.filter((item) => item !== null)
+  const { styles, readings } = readPrintedStyles(source, style)
+  const next = findFirstIndex(styles, (item) => item.range[0] > comma)
+  const previous = styles[next - 1]
   if (
-    styles.length !== style.styles.length ||
-    styles.length === 0 ||
-    !printsStyleCommas(source, style, styles)
-  )
+    previous === undefined ||
+    findStructuralToken(source, previous.range[1])?.range[0] !== comma
+  ) {
     return false
-  const next = styles.findIndex((item) => item.range[0] > comma)
-  const reading = readStyleList(source, style.type, styles)[next]
+  }
+  const reading = readings[next]
   return (
     reading !== undefined &&
     !reading.startsInString &&
@@ -416,9 +469,13 @@ function standsInText(source: Source, offset: number): boolean {
  */
 function readsAcrossGap(source: Source, before: string, end: number): boolean {
   if (before === "") return false
-  const rest = toAsciiLowerCase(source.text.slice(end, lineEndOf(source, end)))
+  const rest = source.text.slice(end, lineEndOf(source, end))
+  // A line can hold many separators, so the rest of it is put in lower case
+  // only where a mark can stand in it.
+  const lowered =
+    rest.includes("<<") || rest.includes("[[") ? toAsciiLowerCase(rest) : ""
   return (
-    pseudostateMarks.some((mark) => rest.includes(mark)) ||
+    pseudostateMarks.some((mark) => lowered.includes(mark)) ||
     (rest.includes("{") && countNames(before) >= 2)
   )
 }

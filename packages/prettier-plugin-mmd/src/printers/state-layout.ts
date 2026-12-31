@@ -802,6 +802,7 @@ export function layoutStateStatement(
       joinsFormFeeds: printedStyled.type === "StateClassDefStatement",
       readsRules: printedStyled.type === "StateClassDefStatement",
       readsSeparators: printedStyled.type === "StateStyleStatement",
+      trimsSeparators: printedStyled.type === "StateClassDefStatement",
       keepsParenthesisPadding:
         printedStyled.type === "StateStyleStatement" &&
         readsStyleAsDescription(source, printedStyled.styles),
@@ -1848,14 +1849,19 @@ function findCommasInKeptRegions(
 }
 
 /**
- * The `,` of a `style` statement before which a U+2028 or U+2029 goes away with
- * the spaces there (see `standsBeforeStyleComma`).
+ * The `,` of a `classDef` or `style` statement before which a U+2028 or U+2029
+ * goes away with the spaces there (see `standsBeforeStyleComma`).
  */
 function findSpacedStyleCommas(
   source: Source,
   statement: StateStatement,
 ): ReadonlySet<number> {
-  if (statement.type !== "StateStyleStatement") return new Set()
+  if (
+    statement.type !== "StateClassDefStatement" &&
+    statement.type !== "StateStyleStatement"
+  ) {
+    return new Set()
+  }
   const commas = statement.styles
     .slice(0, -1)
     .flatMap((style) => (style === null ? [] : [style.range[1]]))

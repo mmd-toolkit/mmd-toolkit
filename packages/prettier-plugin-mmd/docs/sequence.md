@@ -2770,17 +2770,17 @@ characters as escapes too (see
   [test: U+2029 and a space before the colon of a message of a sequence diagram]
   [test: a tab beside U+2029 before the tooltip of a click] [test: no-break
   spaces beside U+2029 before the tooltip of a click] [test: U+3000 beside
-  U+2028 before the tooltip of a click] [test: U+2028 before the colon in a
-  classDef line of a state stays] [test: U+2029 before the colon in a classDef
-  line of a class diagram stays] [test: flowchart: U+2028 between the header and
-  its direction] [test: sequence: U+2028 between the title word and its text]
-  [test: c4: U+2028 between the title word and its text] [test: flowchart:
-  U+2028 between an arrow and an id] [test: flowchart: U+2028 between a keyword
-  and an id] [test: agentflow: U+2028 between the flow word and its id] [test:
-  block: U+2028 between an arrow and an id] [test: c4: U+2028 between the colon
-  of an accTitle line and its text] [test: class: U+2028 between the class word
-  and a name] [test: er: U+2028 between the colon of an accDescr line and its
-  text] [test: gantt: U+2028 between the title word and its text] [test:
+  U+2028 before the tooltip of a click] [test: U+2028 before a colon that
+  follows a comma in a classDef line of a state] [test: U+2029 before the colon
+  in a classDef line of a class diagram stays] [test: flowchart: U+2028 between
+  the header and its direction] [test: sequence: U+2028 between the title word
+  and its text] [test: c4: U+2028 between the title word and its text] [test:
+  flowchart: U+2028 between an arrow and an id] [test: flowchart: U+2028 between
+  a keyword and an id] [test: agentflow: U+2028 between the flow word and its
+  id] [test: block: U+2028 between an arrow and an id] [test: c4: U+2028 between
+  the colon of an accTitle line and its text] [test: class: U+2028 between the
+  class word and a name] [test: er: U+2028 between the colon of an accDescr line
+  and its text] [test: gantt: U+2028 between the title word and its text] [test:
   journey: U+2028 between the title word and its text] [test: quadrant: U+2028
   between the title word and its text] [test: requirement: U+2028 between the
   colon of an accTitle line and its text] [test: sequence: U+2028 between the

@@ -2852,7 +2852,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: a tab beside U+2029 before the tooltip of a click]
   [test: no-break spaces beside U+2029 before the tooltip of a click]
   [test: U+3000 beside U+2028 before the tooltip of a click]
-  [test: U+2028 before the colon in a classDef line of a state stays]
+  [test: U+2028 before a colon that follows a comma in a classDef line of a state]
   [test: U+2029 before the colon in a classDef line of a class diagram stays]
   [test: flowchart: U+2028 between the header and its direction]
   [test: sequence: U+2028 between the title word and its text]
