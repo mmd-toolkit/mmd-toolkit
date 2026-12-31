@@ -2703,9 +2703,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   `{` の前と波かっこの中の区切りは除きます。
   `A`、U+2028、`: a`、U+2028、` b` は、
   書かれたまま残ります（[行区切り文字](./state.ja.md#行区切り文字)）。
-  state の `classDef` 文は、書かれたまま残します。
   class と block の図の `classDef` 文と `style` 文の、
-  スタイルの中の隙間も残します。
+  スタイルの中の隙間は残します。
   ただし、
   block 図の `classDef` のスタイルの `,` の横は除きます（詳しくは
   [スタイル](./block.ja.md#スタイル)を参照してください）。
@@ -2721,7 +2720,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   block の矢印の方向の `)` の前（[形](./block.ja.md#形)）と、flowchart、
   swimlane、agentflow の `style`、`classDef`、`linkStyle` 文の、
   `,` に続く `:` の前がそうです。
-  state の `style` 文は、
+  state の `classDef` 文と `style` 文は、
   [行区切り文字](./state.ja.md#行区切り文字)が述べるとおりに印字します。
 
   テキストの語と語の間の隙間は、書かれたまま残します。

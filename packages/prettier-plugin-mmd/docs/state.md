@@ -3519,7 +3519,8 @@ the ends of each style away (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)):
 `classDef c fill:#f00`, U+2028, and `,stroke:#00f` is printed
 `classDef c fill: #f00, stroke: #00f`. The statement stays as written all the
-same where its line holds one of those characters in another place, or a
+same where its line holds one of those characters in another place, where a
+pseudostate mark or a `{` follows the character on the line, or where a
 direction line, as described next, could start after it. mermaid.js reads
 `direction` in any case, followed by whitespace, which a line break or a comment
 line may make, and then by `TB`, `BT`, `RL`, or `LR`, also as the start of a
@@ -3621,24 +3622,26 @@ line of a state] [test: U+2029 before the bracket of a state after an arrow]
 U+2028 before the colon of a state] [test: two U+2028 before marks on a line of
 a state] [test: U+2028 at the start of a line before the bracket of a state]
 [test: U+2028 before a mark and U+2028 before a word on a line of a state stays]
-[test: tabs beside U+2028 before the bracket of a state after an arrow] [test:
-no-break spaces beside U+2028 before the bracket of a state after an arrow]
-[test: U+3000 beside U+2028 before the bracket of a state after an arrow] [test:
-spaces beside U+2028 before the bracket of a state after an arrow] [test: spaces
-beside U+2029 before the colon of a state] [test: tabs beside U+2029 before the
-colon of a state] [test: no-break spaces beside U+2029 before the string after
-the state keyword] [test: two U+2028 before the marks of one line of a state]
-[test: U+2028 before the colon of a state with a word that ends in direction]
-[test: U+2028 before the colon of a state with direction as a word that no
-direction value follows] [test: U+2029 before the colon of a transition of a
-state with direction at the end of the text] [test: U+2029 before the colon of a
-style that follows a comma in a style statement of a state] [test: U+2028 before
-the colon of a state with direction in a longer word] [test: U+2028 before the
-string after the state keyword with a word that ends in direction] [test: U+2028
-before the bracket of a state after an arrow with direction as a word that no
-direction value follows] [test: U+2028 before the colon of a state with
-direction and its value on the next line] [test: U+2028 before the colon of a
-state with direction and its value after a comment line] [test: U+2028 before
+[test: U+2028 before the comma and a pseudostate mark of a state classDef
+statement] [test: U+2028 before the comma and a `{` of a state classDef
+statement] [test: tabs beside U+2028 before the bracket of a state after an
+arrow] [test: no-break spaces beside U+2028 before the bracket of a state after
+an arrow] [test: U+3000 beside U+2028 before the bracket of a state after an
+arrow] [test: spaces beside U+2028 before the bracket of a state after an arrow]
+[test: spaces beside U+2029 before the colon of a state] [test: tabs beside
+U+2029 before the colon of a state] [test: no-break spaces beside U+2029 before
+the string after the state keyword] [test: two U+2028 before the marks of one
+line of a state] [test: U+2028 before the colon of a state with a word that ends
+in direction] [test: U+2028 before the colon of a state with direction as a word
+that no direction value follows] [test: U+2029 before the colon of a transition
+of a state with direction at the end of the text] [test: U+2029 before the colon
+of a style that follows a comma in a style statement of a state] [test: U+2028
+before the colon of a state with direction in a longer word] [test: U+2028
+before the string after the state keyword with a word that ends in direction]
+[test: U+2028 before the bracket of a state after an arrow with direction as a
+word that no direction value follows] [test: U+2028 before the colon of a state
+with direction and its value on the next line] [test: U+2028 before the colon of
+a state with direction and its value after a comment line] [test: U+2028 before
 the colon of a state with direction in capitals] [test: U+2028 before the colon
 of a state with a tab between direction and its value] [test: U+2029 before the
 colon in a classDef line of a state, with a colour after a comma] [test: U+2029

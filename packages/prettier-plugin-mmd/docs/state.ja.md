@@ -3759,6 +3759,7 @@ mermaid.js が、
 `classDef c fill:#f00`、U+2028、
 `,stroke:#00f` は `classDef c fill: #f00, stroke: #00f` と印字します。
 その行のほかの場所にその文字があるときや、
+行のその文字の後ろに擬似状態の印か `{` があるときや、
 次に述べる direction 行がその後から始まりうるときは、書かれたまま残します。
 mermaid.js は、大文字小文字を問わない `direction` の後に、空白と `TB`、`BT`、
 `RL`、`LR` が続くものを、方向の行として読みます。
@@ -3876,6 +3877,8 @@ mermaid.js はこの空白を取り除きます。
 [test: two U+2028 before marks on a line of a state]
 [test: U+2028 at the start of a line before the bracket of a state]
 [test: U+2028 before a mark and U+2028 before a word on a line of a state stays]
+[test: U+2028 before the comma and a pseudostate mark of a state classDef statement]
+[test: U+2028 before the comma and a `{` of a state classDef statement]
 [test: state: U+2028 before a word]
 [test: state: U+2028 between an arrow and an id]
 [test: state: U+2028 before the name of a composite state]

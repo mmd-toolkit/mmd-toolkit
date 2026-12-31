@@ -611,6 +611,16 @@ const examples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  classDef c fill:red\u2028,stroke:blue\u2028\n  A\n",
   ],
   [
+    "U+2028 before the comma and a pseudostate mark of a state classDef statement",
+    "stateDiagram-v2\nclassDef c fill:red\u2028,content:<<fork>>\nA\n",
+    "stateDiagram-v2\n  classDef c fill:red\u2028,content:<<fork>>\n  A\n",
+  ],
+  [
+    "U+2028 before the comma and a `{` of a state classDef statement",
+    "stateDiagram-v2\nclassDef c fill:red\u2028,stroke:blue{\nA\n",
+    "stateDiagram-v2\n  classDef c fill:red\u2028,stroke:blue{\n  A\n",
+  ],
+  [
     "a second description of an alias with spaces after a U+2028",
     'stateDiagram-v2\nstate "d" as A : x  \u2028  \nB\n',
     'stateDiagram-v2\n  state "d" as A : x  \u2028\n  B\n',
@@ -12434,6 +12444,27 @@ describe("a state diagram with a line separator", () => {
       await expectKept(input, output)
     },
   )
+})
+
+describe("a state diagram with many line separators on one line", () => {
+  // Each takes longer than the time limit of a test where the line is read again
+  // for every separator.
+  it.each([
+    [
+      "U+2028 before the commas of a classDef statement",
+      `classDef c ${"a:b\u2028,".repeat(8000)}c:<<x\n`,
+      `  classDef c ${"a: b, ".repeat(8000)}c: <<x\n`,
+    ],
+    [
+      "U+2028 before the colon of a style statement",
+      `A\nstyle A fill${"\u2028".repeat(8000)}:#f00\n`,
+      "  A\n  style A fill: #f00\n",
+    ],
+  ])("formats %s", async (_name, body, printed) => {
+    expect(await format(`stateDiagram-v2\n${body}`)).toBe(
+      `stateDiagram-v2\n${printed}`,
+    )
+  })
 })
 
 describe("a state diagram with a semicolon that a line keeps", () => {
