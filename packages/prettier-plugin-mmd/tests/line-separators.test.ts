@@ -3633,6 +3633,11 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  x direction\u2028LR direction TB\n  A ||--|| B : r\n  C {\n  } %% direction TB\n",
   ],
   [
+    "U+2028 before a joined line break inside quotes on an ER direction line",
+    'erDiagram\n"x direction\u2028\nLR"  y"z"\n',
+    'erDiagram\n  "x direction LR" y"z"\n',
+  ],
+  [
     "U+2029 inside an empty attribute block before a `~` on its closing line",
     'erDiagram\nAC {\nVec~c~ a\n"p;" } BC {\u2029\n} accTitle: tail~;\n',
     'erDiagram\n  AC {\n    Vec~c~ a "p;" } BC {\u2029\n  } accTitle: tail~;\n',

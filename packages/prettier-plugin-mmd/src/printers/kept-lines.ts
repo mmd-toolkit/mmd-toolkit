@@ -6537,7 +6537,7 @@ function spacedDirection(
       kept,
     ) ||
     written().some(([start, end]) => start <= from && to <= end) ||
-    isInQuotedDirectionName(source, statement, from, to) ||
+    isInQuotedDirectionName(source, statement, from, to, kept) ||
     staysBeforeValue(source, range, keyword.range[1], value.range[0], false)
   ) {
     return direction
@@ -7286,12 +7286,47 @@ function endsDirectionList(source: Source, statement: Node): boolean {
 }
 
 /**
+ * Whether one line would let a direction statement take a later line
+ * (`takesLaterLine`), would split its direction line
+ * (`splitsDirectionOnOneLine`), or would give the diagram another direction.
+ * Only the last statement of a list gives the direction.
+ */
+function changesOnOneLine(
+  source: Source,
+  statement: PercentDirectionStatement | ClassDirectionStatement,
+): boolean {
+  return (
+    takesLaterLine(source, statement) ||
+    splitsDirectionOnOneLine(source, statement) ||
+    (endsDirectionList(source, statement) &&
+      directionOnOneLine(source, statement) !== undefined)
+  )
+}
+
+/**
+ * Whether the line break before the value of an ER direction statement stays in
+ * print: what keeps it on a line of its own (`keepsLineBreakOf`), what one line
+ * would change (`changesOnOneLine`), or a `~` word. The quotes of the statement
+ * are read by this, also while the kept lines are found, which give `kept`.
+ */
+export function keepsDirectionValueBreak(
+  source: Source,
+  statement: ErDirectionStatement,
+  kept?: KeptLines,
+): boolean {
+  const [from, to] = directionValueGap(source, statement)
+  return (
+    keepsLineBreakOf(source, statement.range, from, to) ||
+    changesOnOneLine(source, statement) ||
+    findErTildeBreaks(source, from, to, kept).length > 0
+  )
+}
+
+/**
  * Whether the statement is a direction statement whose line breaks stay, since
- * one line would let it take a later line (`takesLaterLine`), would split its
- * direction line (`splitsDirectionOnOneLine`), or would give the diagram
- * another direction (docs/class.md, Multi-line statements; docs/er.md
- * and docs/requirement.md, Direction). Only the last statement of a list gives
- * the direction. A statement that is printed as a comment takes nothing.
+ * one line would change what it gives (`changesOnOneLine`; docs/class.md,
+ * Multi-line statements; docs/er.md and docs/requirement.md, Direction). A
+ * statement that is printed as a comment takes nothing.
  */
 export function keepsDirectionBreaks(
   source: Source,
@@ -7301,10 +7336,7 @@ export function keepsDirectionBreaks(
     (statement.type === "ClassDirectionStatement" ||
       statement.type === "ErDirectionStatement" ||
       statement.type === "RequirementDirectionStatement") &&
-    (takesLaterLine(source, statement) ||
-      splitsDirectionOnOneLine(source, statement) ||
-      (endsDirectionList(source, statement) &&
-        directionOnOneLine(source, statement) !== undefined)) &&
+    changesOnOneLine(source, statement) &&
     !isPrintedAsComment(source, statement)
   )
 }

@@ -2314,6 +2314,11 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 対象にする版の一部が、名前の一部として読むためです。
 `"x   direction TB   y"` は書かれたまま印字します。
 そこにある改行は、名前が改行を含めないので、`"` の外の改行と同じように扱います。
+2 つの `"` は、印字した 1 行の中のものです。
+つなぐ改行の前の `"` と後の `"` は 1 行の 2 つです。
+コメント行が間にある所のように改行が残る場合は、そうではありません。
+このため、`"x direction`、改行、
+`LR"  y"z"` は `"x direction LR" y"z"` と印字し、`y` の前は空白 1 つにします。
 
 [fixture: direction/quoted-gaps-kept]
 [fixture: direction/quoted-gaps-beside-a-directive-kept]
@@ -2324,6 +2329,13 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [test: U+2028 after the value inside quotes on an ER direction line before a later direction line]
 [test: U+2028 before the value inside quotes on an ER direction line before a later direction line]
 [fixture: direction/unclosed-quote-collapsed]
+[fixture: direction/quoted-pair-over-a-joined-line-break]
+[fixture: direction/quoted-pair-over-a-joined-line-break-in-a-subgraph]
+[fixture: direction/quoted-pairs-apart-over-a-comment-line]
+[fixture: direction/quoted-pairs-apart-over-a-directive]
+[fixture: direction/quoted-pairs-apart-before-a-later-direction]
+[fixture: direction/quoted-pairs-apart-for-a-tilde-word]
+[test: U+2028 before a joined line break inside quotes on an ER direction line]
 
 [fixture: direction/spacing] [fixture: direction/text-quoted-run-kept]
 [fixture: direction/text-collapsed]

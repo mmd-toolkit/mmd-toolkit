@@ -2366,7 +2366,11 @@ and `direction TB` differently (see
 Between two `"`, the whitespace beside `direction` and beside the value stays as
 written, since a version that counts reads it as a part of the name:
 `"x   direction TB   y"` is printed as written. A line break there is treated as
-one outside two `"`, since no name holds one.
+one outside two `"`, since no name holds one. The two `"` are those of one
+printed line: where a line break is joined, a `"` before it and one after it are
+two of a line, and where it stays, as beside a comment line, they are not. So
+`"x direction`, a line break, and `LR"  y"z"` are printed
+`"x direction LR" y"z"`, with one space before `y`.
 
 [fixture: direction/quoted-gaps-kept] [fixture:
 direction/quoted-gaps-beside-a-directive-kept] [fixture:
@@ -2376,7 +2380,14 @@ direction/gaps-outside-quotes-collapsed] [test: U+2028 between quotes before the
 value inside quotes in an ER diagram] [test: U+2028 after the value inside
 quotes on an ER direction line before a later direction line] [test: U+2028
 before the value inside quotes on an ER direction line before a later direction
-line] [fixture: direction/unclosed-quote-collapsed]
+line] [fixture: direction/unclosed-quote-collapsed] [fixture:
+direction/quoted-pair-over-a-joined-line-break] [fixture:
+direction/quoted-pair-over-a-joined-line-break-in-a-subgraph] [fixture:
+direction/quoted-pairs-apart-over-a-comment-line] [fixture:
+direction/quoted-pairs-apart-over-a-directive] [fixture:
+direction/quoted-pairs-apart-before-a-later-direction] [fixture:
+direction/quoted-pairs-apart-for-a-tilde-word] [test: U+2028 before a joined
+line break inside quotes on an ER direction line]
 
 [fixture: direction/spacing] [fixture: direction/text-quoted-run-kept] [fixture:
 direction/text-collapsed] [fixture: direction/text-inner-whitespace-collapsed]

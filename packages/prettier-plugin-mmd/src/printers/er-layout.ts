@@ -17,6 +17,7 @@ import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
   findKeptBreaks,
+  keepsDirectionValueBreak,
   findStyleTerminator,
   gapKeepsLineBreak,
   findSeparatorDroppedWithTerminator,
@@ -31,6 +32,7 @@ import {
   spansKeptBreaks,
   keepsBreakBetweenBraces,
   spansLines,
+  type KeptLines,
 } from "./kept-lines.ts"
 import {
   collectAtoms,
@@ -80,6 +82,7 @@ import {
   isStructural,
   isWhitespace,
   findCoveringRange,
+  textRead,
 } from "./source.ts"
 
 /**
@@ -689,45 +692,76 @@ export function layoutErStatement(
 }
 
 /**
- * The stretches from a `"` through the next one on a direction line of an ER
+ * The stretches from a `"` through the next one of a direction line of an ER
  * diagram. The oldest version that counts reads the line as entities, so what
- * such a pair holds is part of a name there. A name holds no line break, and a
- * `"` that no other closes starts none (docs/er.md, Direction).
+ * such a pair holds is part of a name there. A name holds no line break, so a
+ * line break ends the reading of one where `endsAtLineBreaks`, as one that
+ * stays in print does. A `"` that no other closes starts none
+ * (docs/er.md, Direction).
  */
-const findQuotedNames = readOnceEach(
-  (source: Source, statement: Node): readonly Range[] => {
-    const names: Range[] = []
-    let opening: number | undefined
-    for (let at = statement.range[0]; at < statement.range[1]; at++) {
-      if (findCoveringRange(source.removed, at) !== undefined) continue
-      const character = source.text.charAt(at)
-      if (character === "\n") opening = undefined
-      else if (character !== '"') continue
-      else if (opening === undefined) opening = at
-      else {
-        names.push([opening, at + 1])
-        opening = undefined
-      }
+function pairQuotes(
+  source: Source,
+  statement: Node,
+  endsAtLineBreaks: boolean,
+): readonly Range[] {
+  const names: Range[] = []
+  let opening: number | undefined
+  for (let at = statement.range[0]; at < statement.range[1]; at++) {
+    if (findCoveringRange(source.removed, at) !== undefined) continue
+    const character = source.text.charAt(at)
+    if (character === "\n") {
+      if (endsAtLineBreaks) opening = undefined
+    } else if (character !== '"') continue
+    else if (opening === undefined) opening = at
+    else {
+      names.push([opening, at + 1])
+      opening = undefined
     }
-    return names
-  },
-)
+  }
+  return names
+}
+
+/** The pairs of `pairQuotes` with the line breaks joined, and with them kept. */
+const findQuotedNames = readOnceEach((source: Source, statement: Node) => ({
+  joined: pairQuotes(source, statement, false),
+  apart: pairQuotes(source, statement, true),
+}))
+
+/** Whether one of `names` holds the stretch from `from` to `to` inside it. */
+function holdsStretch(
+  names: readonly Range[],
+  from: number,
+  to: number,
+): boolean {
+  return names.some(([start, end]) => start < from && to < end)
+}
 
 /**
  * Whether the stretch from `from` to `to` of `statement` is part of a name, so
  * that it stays as written: false on any line but a direction line of an ER
- * diagram (see `findQuotedNames`).
+ * diagram, and for a stretch that holds a line break, which no name does. The
+ * pairs are those of the printed line: whether its line break stays is asked
+ * only where that decides, with the kept lines of `kept` where they are still
+ * being found.
  */
 export function isInQuotedDirectionName(
   source: Source,
   statement: Node,
   from: number,
   to: number,
+  kept?: KeptLines,
 ): boolean {
-  if (statement.type !== "ErDirectionStatement") return false
-  return findQuotedNames(source, statement).some(
-    ([start, end]) => start < from && to < end,
+  if (
+    statement.type !== "ErDirectionStatement" ||
+    textRead(source, from, to).includes("\n")
   )
+    return false
+  const { joined, apart } = findQuotedNames(source, statement)
+  const whereJoined = holdsStretch(joined, from, to)
+  return whereJoined !== holdsStretch(apart, from, to) &&
+    keepsDirectionValueBreak(source, statement, kept)
+    ? !whereJoined
+    : whereJoined
 }
 
 /** The gaps of a direction line that are part of a name. */
