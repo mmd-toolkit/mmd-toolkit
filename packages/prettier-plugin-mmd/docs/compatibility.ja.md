@@ -10455,6 +10455,8 @@ mermaid.js が折り返すものの、タブだけの連なりは、
 下で定めるとおり書かれたまま残します）、C4 図の引数のうち label、technology、
 type、description、Cynefin 図の項目と遷移のラベル、gitGraph の tag、
 ユーザージャーニーのタスク名、timeline の区切りと event、ishikawa 図のリテラル、
+クラス名の `:` の後の注釈のうち mermaid.js が HTML
+のタグとして読むもの（[メンバーの行](./class.ja.md#メンバーの行)を参照）、
 packet 図のフィールドのラベル（位置 1 つ、範囲、長さのどの書き方でも）、
 Venn 図の `set`、`union`、`text` のラベル、Wardley マップのリンクと、
 accelerator、deaccelerator、
@@ -10528,6 +10530,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 [fixture: venn/labels/text-bracket-label-runs-collapsed]
 [fixture: wardley/flows/flow-ports-and-label]
 [fixture: sankey/values/runs-collapsed]
+[fixture: class/member-lines/colon-annotation-runs-collapsed]
+[fixture: class/member-lines/colon-annotation-tabs-collapsed]
 
 次のものは、書かれたまま残します。
 
@@ -10582,10 +10586,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 
   [fixture: sequence/whitespace-between-tokens/tag-attribute-runs-without-formula]
 
-- architecture 図の矢印のラベル、Venn 図の `text` 文の引用符つきの id、
-  クラス名の `:` の後の注釈の行のうち、
-  mermaid.js がテキストを描かないもの（`A : <<inter   face>>` は `<>`
-  と描きます）。
+- architecture 図の矢印のラベルと、Venn 図の `text` 文の引用符つきの id。
 
   [fixture: architecture/arrow-labels/edge-label-runs-kept]
   [fixture: architecture/arrow-labels/edge-label-tabs-kept]
@@ -10593,8 +10594,6 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: venn/labels/text-label-tabs-kept]
   [fixture: venn/labels/implicit-text-label-runs-kept]
   [fixture: venn/labels/implicit-text-label-tabs-kept]
-  [fixture: class/member-lines/colon-annotation-runs-kept]
-  [fixture: class/member-lines/colon-annotation-tabs-kept]
 
 - architecture 図のグループとサービスの題の、タブだけの連続と、
   空白にはさまれたタブ。
@@ -20742,9 +20741,12 @@ xychart の `title "style:#x"; %%{x}%%; line [1];` は、
 `title "style:#x" %%{x}%%` と、次の行の `line [1]` に印字します。
 xychart のタイトルで、
 次の `;` の後ろに閉じたディレクティブと `;` だけが続くときも同じです。
-次の `;` の後ろに `%%` コメントがあるとき、
-`title "style:#x"; %%{x}%%; line [1]` のように次の `;` が行の規則の無視する `;`
-であるとき、ブロックで次の `;` の後ろに何もないときは、最初の `;` を残します。
+flowchart、swimlane、agentflow の図は行を終える `;` を除くので、
+ブロックで次の `;` の後ろに何もないときも同じです。
+次の `;` の後ろに `%%` コメントがあるときは、最初の `;` を残します。
+`title "style:#x"; %%{x}%%; line [1]` のように、次の `;` の後ろに文があり、
+ほかの `;` がないときも、行の規則が次の `;` を無視するので残します。
+ほかの図の種類のブロックで、次の `;` の後ろに何もないときも残します。
 state 図、timeline、treeView でも残します。
 その `;` を名前か名前の一部として読むからです。
 
@@ -20761,7 +20763,13 @@ flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-s
 [fixture:
 flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-last-statement-kept]
 [fixture:
-flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-semicolon-kept]
+flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-semicolon-dropped]
+[fixture:
+flowchart/statements-one-per-line/swimlane-block-ignored-semicolon-before-directive-and-semicolon-dropped]
+[fixture:
+agentflow/semicolons/block-ignored-semicolon-before-directive-and-semicolon-dropped]
+[fixture:
+sequence/statements-one-per-line/block-ignored-semicolon-before-directive-and-semicolon-kept]
 [fixture:
 timeline/accessibility-statements/block-ignored-semicolon-before-directive-and-statement-kept]
 [fixture:

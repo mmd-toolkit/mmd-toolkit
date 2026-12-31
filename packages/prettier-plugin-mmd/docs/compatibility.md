@@ -10322,11 +10322,13 @@ stays as written, as defined below), the labels, technologies, types, and
 descriptions among the arguments of a C4 diagram, the items and the labels of
 the transitions of a Cynefin diagram, the tags of a gitGraph, the names of the
 tasks of a user journey, the periods and events of a timeline, the literals of
-an ishikawa diagram, the labels of the fields of a packet diagram, whether
-written with a single position, a range, or a count, the labels of the `set`,
-`union`, and `text` statements of a Venn diagram, the links of a Wardley map and
-the names of its accelerators, deaccelerators, and evolution stages (between
-quotes also the spaces and tabs at the ends; see
+an ishikawa diagram, the annotations after the `:` of a class name that
+mermaid.js reads as HTML tags (see [Member lines](./class.md#member-lines)), the
+labels of the fields of a packet diagram, whether written with a single
+position, a range, or a count, the labels of the `set`, `union`, and `text`
+statements of a Venn diagram, the links of a Wardley map and the names of its
+accelerators, deaccelerators, and evolution stages (between quotes also the
+spaces and tabs at the ends; see
 [Names and quotes](./wardley.md#names-and-quotes)), the names of a treemap, the
 values of the links of a sankey diagram, and the strings and special sequences
 of a railroad diagram, and the `accTitle` of an architecture, C4, cynefin, info,
@@ -10393,6 +10395,8 @@ ishikawa/node-text/values-spacing-unsafe] [fixture:
 venn/labels/set-label-runs-collapsed] [fixture:
 venn/labels/text-bracket-label-runs-collapsed] [fixture:
 wardley/flows/flow-ports-and-label] [fixture: sankey/values/runs-collapsed]
+[fixture: class/member-lines/colon-annotation-runs-collapsed] [fixture:
+class/member-lines/colon-annotation-tabs-collapsed]
 
 These stay as written:
 
@@ -10445,17 +10449,13 @@ These stay as written:
   sequence/whitespace-between-tokens/tag-attribute-runs-without-formula]
 
 - The labels of the arrows of an architecture diagram, the ids in quotes of the
-  `text` statements of a Venn diagram, and the annotation lines after the `:` of
-  a class name that mermaid.js draws without their text (`A : <<inter   face>>`
-  is drawn as `<>`).
+  `text` statements of a Venn diagram.
 
-[fixture: architecture/arrow-labels/edge-label-runs-kept] [fixture:
-architecture/arrow-labels/edge-label-tabs-kept] [fixture:
-venn/labels/text-label-runs-kept] [fixture: venn/labels/text-label-tabs-kept]
-[fixture: venn/labels/implicit-text-label-runs-kept] [fixture:
-venn/labels/implicit-text-label-tabs-kept] [fixture:
-class/member-lines/colon-annotation-runs-kept] [fixture:
-class/member-lines/colon-annotation-tabs-kept]
+  [fixture: architecture/arrow-labels/edge-label-runs-kept] [fixture:
+  architecture/arrow-labels/edge-label-tabs-kept] [fixture:
+  venn/labels/text-label-runs-kept] [fixture: venn/labels/text-label-tabs-kept]
+  [fixture: venn/labels/implicit-text-label-runs-kept] [fixture:
+  venn/labels/implicit-text-label-tabs-kept]
 
 - A run of tabs alone, or a tab between two spaces, in the title of a group or a
   service of an architecture diagram, which mermaid.js splits at single spaces
@@ -20569,11 +20569,13 @@ ends a statement, and what follows it is printed on a line of its own, so
 `title "style:#x"; %%{x}%%; line [1];` of an xychart is printed
 `title "style:#x" %%{x}%%` and, on the next line, `line [1]`. It does too where
 only closed directives and further `;` follow the further `;` of an xychart
-title. The first `;` stays where a `%%` comment follows the further `;`, where
-the further `;` is the one that the line rule ignores, as in
-`title "style:#x"; %%{x}%%; line [1]`, where nothing follows the further `;` of
-a block. It stays too in a state, a timeline, and a treeView diagram, which read
-it as a name or as a part of one.
+title, or nothing follows the one of a block in a flowchart, a swimlane, or an
+agentflow diagram, where a `;` that ends a line is dropped. The first `;` stays
+where a `%%` comment follows the further `;`, where a statement follows it and
+no other `;` does, so that the line rule ignores it, as in
+`title "style:#x"; %%{x}%%; line [1]`, and where nothing follows the further `;`
+of a block in another diagram type. It stays too in a state, a timeline, and a
+treeView diagram, which read it as a name or as a part of one.
 
 [fixture:
 xychart/statements-one-per-line/title-ignored-semicolon-before-directive-and-statement-dropped]
@@ -20588,7 +20590,13 @@ flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-s
 [fixture:
 flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-last-statement-kept]
 [fixture:
-flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-semicolon-kept]
+flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-semicolon-dropped]
+[fixture:
+flowchart/statements-one-per-line/swimlane-block-ignored-semicolon-before-directive-and-semicolon-dropped]
+[fixture:
+agentflow/semicolons/block-ignored-semicolon-before-directive-and-semicolon-dropped]
+[fixture:
+sequence/statements-one-per-line/block-ignored-semicolon-before-directive-and-semicolon-kept]
 [fixture:
 timeline/accessibility-statements/block-ignored-semicolon-before-directive-and-statement-kept]
 [fixture:
