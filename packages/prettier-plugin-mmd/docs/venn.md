@@ -1431,9 +1431,8 @@ venn/title/title-white-space-frontmatter-comment-mark-tab-gap-kept] [fixture:
 venn/title/title-unclosed-directive-then-next-line-kept]
 
 A title whose text stands on a later line after a `;` that the line rule ignores
-stays as written, with the `;` and the indentation of that line: every version
-that counts that accepts the input draws the whitespace before the text as part
-of the title.
+stays as written, with the `;` and the indentation of that line: the lexer
+rejects the title printed with the text indented.
 
 [fixture: venn/title/ignored-semicolon-before-text-on-next-line-kept]
 
