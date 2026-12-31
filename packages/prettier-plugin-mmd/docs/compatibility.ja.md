@@ -6053,6 +6053,27 @@ U+2000 から U+200A、U+202F、U+205F、U+FEFF が、あるときも、
 [test: accessibility blocks: er spaces-before-a-directive-on-a-joined-line-kept]
 [test: accessibility blocks: er form-feeds-before-a-directive-on-a-joined-line-kept]
 [test: accessibility blocks: architecture no-break-spaces-before-a-directive-on-a-joined-line-kept]
+[test: accessibility blocks: er line joined to that of the brace by a comment line]
+[test: accessibility blocks: c4 line joined to that of the brace by a comment line]
+[test: accessibility blocks: er tabs-and-wide-spaces-on-a-line-joined-to-the-brace-left-out]
+[test: accessibility blocks: er earlier-line-spaces-on-a-block-joined-to-the-brace-kept]
+[test: accessibility blocks: er whitespace-line-after-a-line-joined-to-the-brace-kept]
+[test: accessibility blocks: er comment-line-last-on-the-line-of-the-brace-trimmed]
+[test: accessibility blocks: er spaces-before-a-line-separator-before-the-brace-left-out]
+[test: accessibility blocks: er spaces-after-an-ignored-semicolon-before-the-brace-left-out]
+[test: accessibility blocks: er spaces-after-a-directive-before-the-brace-left-out]
+[test: accessibility blocks: er spaces-after-an-unclosed-directive-before-the-brace-left-out]
+[test: accessibility blocks: er spaces-before-a-brace-that-a-statement-follows-left-out]
+[test: accessibility blocks: er spaces-before-a-brace-on-the-line-of-the-text-kept]
+[test: accessibility blocks: er spaces-on-a-joined-line-in-a-subgraph-left-out]
+[test: accessibility blocks: sequence spaces-on-a-joined-line-in-a-loop-left-out]
+[test: accessibility blocks: er spaces-on-a-joined-line-of-a-block-on-the-header-line-left-out]
+[test: accessibility blocks: timeline spaces-on-a-joined-line-after-a-direction-left-out]
+[test: accessibility blocks: timeline spaces-on-a-joined-line-of-a-header-line-block-without-a-direction-left-out]
+[test: accessibility blocks: timeline spaces-on-a-joined-line-of-a-header-line-block-kept]
+[test: accessibility blocks: c4 semicolon-block-joined-to-the-brace-kept]
+[test: accessibility blocks: flowchart spaces-on-a-line-joined-to-the-brace-kept]
+[test: accessibility blocks: swimlane spaces-on-a-line-joined-to-the-brace-kept]
 
 固定した版の Db が空白を持つ図種（表の 2 列目。
 mermaid.js はテキスト全体の両端の空白を取り除き、
@@ -17507,6 +17528,10 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 [test: accessibility blocks: pie form-feed-before-ignored-semicolon-dropped]
 [test: accessibility blocks: pie byte-order-mark-after-ignored-semicolon-blanks-dropped]
 [test: accessibility blocks: pie byte-order-mark-before-ignored-semicolon-dropped]
+[fixture: treeview/description-blocks/block-spaced-directive]
+[fixture: treeview/description-blocks/block-spaced-directives-comment]
+[fixture: treemap/description-blocks/block-spaced-directive]
+[fixture: treemap/description-blocks/block-spaced-directives-comment]
 
 コロンの形で印字し、同じ行の後に文が続かないブロックの `}` の後に、
 行の規則が無視する `;` がある所では、コロンの形で書いた行の後と同じく、
@@ -19956,6 +19981,9 @@ state 図では、次の所です。
 空の複合状態の、`}` がある行です。
 [行区切り文字](./state.ja.md#行区切り文字)が、
 スペースやタブと同じに印字する所です。
+C4、class、ER、Gantt、journey、quadrant、requirement、sequence、timeline、
+XY chart の `accTitle` と `accDescr` の行では、
+改行の後のこの文字は字下げなので印字せず、その改行もつなぎます。
 ER 図では、`~` の語が改行を越えて伸びる所で、
 ディレクティブの後の改行を残します。
 詳しくは [複数行の文](./er.ja.md#複数行の文) を参照してください。
@@ -19989,6 +20017,32 @@ ER 図では、`~` の語が改行を越えて伸びる所で、
 [test: an empty composite state, the separator before the brace]
 [test: a state description, the separator before the colon]
 [test: the brace after a state name keeps the separator and the line break]
+[test: a C4 accTitle, the value after a directive and a U+2028 line]
+[test: a C4 accDescr, the value after a directive and a U+2029 line]
+[test: a class accTitle, the value after a directive and a U+2028 line]
+[test: a class accDescr, the value after a directive and a U+2029 line]
+[test: an er accTitle, the value after a directive and a U+2028 line]
+[test: an er accDescr, the value after a directive and a U+2029 line]
+[test: a gantt accTitle, the value after a directive and a U+2028 line]
+[test: a gantt accDescr, the value after a directive and a U+2029 line]
+[test: a journey accTitle, the value after a directive and a U+2028 line]
+[test: a journey accDescr, the value after a directive and a U+2029 line]
+[test: a quadrant accTitle, the value after a directive and a U+2028 line]
+[test: a quadrant accDescr, the value after a directive and a U+2029 line]
+[test: a requirement accTitle, the value after a directive and a U+2028 line]
+[test: a requirement accDescr, the value after a directive and a U+2029 line]
+[test: a sequence diagram accTitle, the value after a directive and a U+2028 line]
+[test: a sequence diagram accDescr, the value after a directive and a U+2029 line]
+[test: a timeline accTitle, the value after a directive and a U+2028 line]
+[test: a timeline accDescr, the value after a directive and a U+2029 line]
+[test: an xychart accTitle, the value after a directive and a U+2028 line]
+[test: an xychart accDescr, the value after a directive and a U+2029 line]
+[test: a gantt accTitle, a `%%` value after a directive and a U+2028 line]
+[test: a sequence diagram accDescr, a `%%` value after a directive and a U+2028 line]
+[test: a gantt accTitle, the separator after a directive on the value line]
+[test: a gantt accTitle keeps the separator before the line feed]
+[test: a gantt accTitle keeps an empty line before the value]
+[test: a gantt accTitle keeps a comment line after the separator]
 
 `radar-beta` の軸の名前のように、
 `accDescr` ブロックの行のブロックより前に `style` や `classDef` があり、
@@ -24942,7 +24996,8 @@ ER 図では、そうした行の entity のブロックの `{` の前の隙間�
 空白 1 つにします（[複数行の文](./er.ja.md#複数行の文)を参照）。
 そうした行でも、独立した行の `}` まで空白しか続かないときは、
 アクセシビリティの説明ブロックの、本文の最後の行の末尾の空白とタブは落とします。
-ただし、flowchart と swimlane、そして方向を持つ timeline で、見出しの行か、
+ただし、flowchart と swimlane のブロック、C4 の図の `;` を含むブロック、
+そして方向を持つ timeline で、見出しの行か、
 そうしたブロックが終わる行で始まるブロックは除きます。
 詳しくは [説明ブロックの行末の空白](#説明ブロックの行末の空白)と
 [ヘッダーと方向](./timeline.ja.md#ヘッダーと方向)を参照してください。
