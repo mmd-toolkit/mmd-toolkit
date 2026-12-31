@@ -2579,7 +2579,7 @@ characters as escapes too (see
   architecture, Cynefin, Wardley, railroad, or treeView diagram, and of
   `accTitle:` or `accDescr:` in a use case or an agentflow diagram, is an
   exception: the gap after it is printed as any other, so `title`, a space,
-  U+2029, and `style:#x;` is printed `title style:#x;`.
+  U+2029, and `style:#x;` is printed `title style:#x`.
 
   [test: a separator after the keyword of a title or an accessibility line with
   a `;` that the line rule ignores]
