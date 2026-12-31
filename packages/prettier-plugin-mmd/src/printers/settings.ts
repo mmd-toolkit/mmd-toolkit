@@ -472,9 +472,9 @@ function writesList(config: unknown, key: string): boolean {
  * Whether mermaid.js can read settings that are not read here: the frontmatter
  * cannot be loaded here, where some versions of mermaid.js load a key such as
  * `[flowchart]`, or the text holds `%%}%%`, which mermaid.js removes with the
- * rest of its line before it reads the arguments of the directives. What
- * follows the line is not looked at: the printer can drop it, such as a `;`,
- * and a second formatting would then answer otherwise.
+ * rest of its line, where text follows that line, before it reads the arguments
+ * of the directives. Whether text follows is not looked at: the printer can
+ * drop it, such as a `;`, and a second formatting would then answer otherwise.
  */
 function mayMisreadSettings(source: Source): boolean {
   if (source.text.includes("%%}%%")) return true

@@ -2076,9 +2076,10 @@ agentflowの矢印は`-->`、`--x`、`-.-`とその延長形だけです。
 
 [fixture: arrows/arrow-cap-spelling]
 [fixture: arrows/arrow-length-change-shortened]
-[fixture: arrows/arrow-lengths-long-label-between-pipes] [fixture: arrows/arrow-lengths]
-[fixture: arrows/edge-id] [fixture: arrows/marker-letter-vertex]
-[fixture: arrows/three-kinds] [fixture: arrows/directive-beside-arrow]
+[fixture: arrows/arrow-lengths-long-label-between-pipes]
+[fixture: arrows/arrow-lengths] [fixture: arrows/edge-id]
+[fixture: arrows/marker-letter-vertex] [fixture: arrows/three-kinds]
+[fixture: arrows/directive-beside-arrow]
 
 データブロックの後の辺IDは、ブロックに接します。
 vertex 文は、矢印が読む空白を除き、データブロックの後に空白を取りません。

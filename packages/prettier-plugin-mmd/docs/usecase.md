@@ -1055,7 +1055,7 @@ endpoints, the same kind of mark as Prettier's binary `+`;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs on each side. A solid arrow is printed with two dashes, as the
 examples in the documentation of mermaid.js write it, unless the text selects a
-layout that reads the length (see
+layout that reads the length or the formatter may miss such a setting (see
 [The length of an arrow](./compatibility.md#the-length-of-an-arrow)); direction,
 marker, and the dots of a dotted arrow stay. Semantic operators print
 `..> : include` and `..> : extend`, with one space before and after the colon
@@ -1076,11 +1076,12 @@ relationship changes the drawing. Direction and marker stay as written because
 changing them changes the drawing, with either layout. The dash count of a solid
 arrow is printed as two (`A---->B` becomes `A --> B`, and `A -- "word" ---- B`
 becomes `A -- "word" -- B`), except in a text that selects a layout that reads
-it (see [The length of an arrow](./compatibility.md#the-length-of-an-arrow)),
-where those forms are drawn apart (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-`A<--B` printed as `B --> A` changes the order of source and target. The `o` and
-`x` markers stay as written because replacing them with another marker or a
+it, where those forms are drawn apart (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+and in a text in which the formatter may miss such a setting (see
+[The length of an arrow](./compatibility.md#the-length-of-an-arrow)). `A<--B`
+printed as `B --> A` changes the order of source and target. The `o` and `x`
+markers stay as written because replacing them with another marker or a
 markerless arrow changes the drawing, with either layout.
 
 [corpus fixture: usecase/db-arrows]

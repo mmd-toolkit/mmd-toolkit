@@ -23,9 +23,10 @@ const endMarks: Readonly<Record<string, string>> = {
  * mermaid.js draws (docs/compatibility.md, Spellings that are drawn the
  * same): the arrow of a block diagram in its shortest form, and the arrow
  * between the two texts of an axis of a quadrant chart, and, unless the settings
- * select a layout that reads it, the arrow of an agentflow diagram and the
- * solid arrow of a use case diagram as the examples write them. Not the length
- * of the arrow of a flowchart, which asks for a link that spans more ranks.
+ * select a layout that reads it or may be missed, the arrow of an agentflow
+ * diagram and the solid arrow of a use case diagram as the examples write them.
+ * Not the length of the arrow of a flowchart, which asks for a link that spans
+ * more ranks.
  */
 export function findArrowLengthRespellings(
   source: Source,

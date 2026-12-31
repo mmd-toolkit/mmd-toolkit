@@ -16344,16 +16344,16 @@ agentflow 図の矢印と usecase 図の実線の矢印は、例が書く長さ�
 `-->`、`--x`、`-.-` と、
 usecase の矢印のマーカーの横のダッシュ 2
 つです（[規則 3](./printed-form.ja.md#3-綴り)。例は、
-agentflow で `-->` を 26 回、`-.-` を 7 回、
-usecase で `-->` を 49 回、`--->` を 2 回書きます）。
+agentflow で `-->` を 26 回、`-.-` を 7 回、usecase で `-->` を 49 回、
+`--->` を 2 回書きます）。
 長さを読む配置は長い矢印を違う形に描くので、
 そういう配置を選ぶテキストでは数を保ちます。
 `agentflow` か `usecase` の下の `layout` があればそれ、
 なければ最上位の `layout` が、`dagre`、`elk.sporeOverlap`、
-または `elk.layered` のように mermaid.js が登録していない（dagre で描く）
-名前の場合です。
-整形ツールが設定を読み落とすかもしれないテキスト
-（読み込めない frontmatter、または `%%}%%` を含む行）でも、数を保ちます。
+または `elk.layered` のように mermaid.js が登録していない（dagre
+で描く）名前の場合です。
+整形ツールが設定を読み落とすかもしれないテキスト（読み込めない frontmatter、
+または `%%}%%` を含む行）でも、数を保ちます。
 矢印の長さは、辺の `minlen` として配置に渡ります
 （[`agentflowDb`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/agentflow/agentflowDb.ts#L1873)、
 [`usecaseDb`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/usecase/usecaseDb.ts#L478)）。
@@ -16363,8 +16363,8 @@ ELK は、そこから作った配置の指定なしで辺を受け取ります
 （[ELK の配置](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/layout-algorithms/elk/render.ts#L1153-L1158)）。
 この 2 図種の対象にする版はすべて、`A---->B` と `A-->B` を、既定の配置、
 `swimlane`、`elk`、`elk.stress`、`elk.force`、`elk.mrtree`、`elk.box`、
-`elk.rectpacking` では同じに描き、`dagre`、`elk.sporeOverlap`、`elk.layered`
-では違って描きました（詳しくは
+`elk.rectpacking` では同じに描き、`dagre`、`elk.sporeOverlap`、
+`elk.layered` では違って描きました（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録)）。
 テキストの外で設定した配置は読みません（詳しくは
 [形を決めるもの](./printed-form.ja.md#形を決めるもの)）。
@@ -19255,9 +19255,9 @@ mermaid.js は配列の要素を設定に重ねて読むためです。
 整形ツールが設定を読み落とし得るテキストも、名前を保ちます。
 frontmatter を読み込めないもの（キー `[flowchart]` を持つものなどで、
 対象にする版の一部はこれを `flowchart` と読みます）と、
-`%%}%%` を含むもの（mermaid.js は、
+`%%}%%` を含むもの（mermaid.js は、その行の後にテキストが続くとき、
 ディレクティブを読む前に、そこから行の終わりまでを取り除きます）です。
-その行の後に何があるかは見ません。
+テキストが続くかどうかは見ません。
 `;` のように、整形で消えることがあるためです。
 
 [fixture: flowchart/direction/header-graph-renamed]
