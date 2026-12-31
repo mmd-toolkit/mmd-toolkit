@@ -60289,3 +60289,16 @@ describe("a U+2028 in a comment on a line where a statement follows a descriptio
     await expectKept(input, expected)
   })
 })
+
+/**
+ * The blanks of a class line give way to the space that a gap with a line
+ * separator is printed as (docs/mindmap.md, Directives).
+ */
+describe("a mindmap class line before a line separator and a directive", () => {
+  it("prints one space", async () => {
+    await expectKept(
+      "mindmap\n  A\n:::c \u2028%%{x}%%\u3000  \n",
+      "mindmap\n  A\n  :::c %%{x}%%\n",
+    )
+  })
+})
