@@ -2063,16 +2063,25 @@ export function collectTextEndEdits(
   let printedEnd = to
   while (printedEnd > offset && isBlank(source.text[printedEnd - 1]))
     printedEnd--
+  // Each run of directives that only blanks part from the end takes them: once
+  // the blanks at the end are left out, a later formatting reads an earlier run
+  // as the last one.
   let first = printedEnd
-  for (
-    let directive = findDirectiveEndingAt(source, first);
-    directive !== undefined && directive.range[0] > offset;
-    directive = findDirectiveEndingAt(source, first)
-  ) {
-    first = directive.range[0]
-  }
-  if (first < printedEnd)
+  for (;;) {
+    for (
+      let directive = findDirectiveEndingAt(source, first);
+      directive !== undefined && directive.range[0] > offset;
+      directive = findDirectiveEndingAt(source, first)
+    ) {
+      first = directive.range[0]
+    }
+    if (first === printedEnd) break
     appendItems(edits, lineEndDirectiveEdits(source, first, printedEnd))
+    printedEnd = first
+    while (printedEnd > offset && isBlank(source.text[printedEnd - 1]))
+      printedEnd--
+    first = printedEnd
+  }
   return edits.sort((a, b) => a.range[0] - b.range[0])
 }
 
