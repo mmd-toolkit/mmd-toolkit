@@ -1208,9 +1208,9 @@ The run is printed as one space also where the settings declare `white-space`
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The exception is a diagram whose CSS can read the value of a `class` attribute:
 mermaid.js writes the run into the attribute, a selector such as
-`[class*="c d"]` in the `themeCSS` or the `fontFamily` of the settings, or after
-the `}` that closes the rule of a `classDef`, tells the two texts apart, and the
-run stays as written (see
+`[class*="c d"]` in the `themeCSS` or the `fontFamily` of the settings, or in a
+`classDef`, in a rule nested in that of the class or after the `}` that closes
+it, tells the two texts apart, and the run stays as written (see
 [Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
 The spaces and tabs at the ends of the class name are dropped in every case,
 since mermaid.js does not write them into the attribute.
