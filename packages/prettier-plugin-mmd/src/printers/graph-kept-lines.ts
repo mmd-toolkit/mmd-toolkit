@@ -54,6 +54,8 @@ import {
   splitsClosing,
   isLastOnItsLine,
   startsWithPercents,
+  findLinesWithOwnSemicolons,
+  findSemicolonsIgnoredBeforeMovedClosings,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import type { TextEdit } from "./layout.ts"
@@ -75,7 +77,11 @@ import {
   valueNodeTypes as flowchartValueNodeTypes,
   isOneWord,
 } from "./flowchart-layout.ts"
-import { keptHeaderSpace } from "./flowchart-kept-lines.ts"
+import {
+  keptHeaderSpace,
+  wordsReadWithLineBreaks,
+} from "./flowchart-kept-lines.ts"
+import { agentflowWordsReadWithLineBreaks } from "./agentflow-kept-lines.ts"
 import {
   AGENTFLOW_KEYWORDS,
   endsWithUnit,
@@ -1335,7 +1341,8 @@ export function trimLineEndsAfterTitleSemicolons(
 /**
  * The statement whose printed value holds the `;` at `offset`. The values are
  * the leaves that the layouts print as written, so a data block counts on a
- * flow heading too, and a `;` of a block body is in no value. Spaces after an
+ * flow heading too, and the text of a description block, which the block holds
+ * itself. A `;` of a subgraph or flow body is in no value. Spaces after an
  * ignored `;` at the end of an agentflow name can put it in the name's range.
  * It is no part of the name's text, so it does not keep the statements
  * together (docs/agentflow.md, Kept lines).
@@ -1343,6 +1350,7 @@ export function trimLineEndsAfterTitleSemicolons(
 function findValueHolder(source: Source, offset: number): Node | undefined {
   const nodes = nodesAt(source, offset)
   const [value, parent] = nodes
+  if (value?.type.endsWith("AccDescrBlockStatement") === true) return value
   if (
     value === undefined ||
     !(
@@ -1359,11 +1367,56 @@ function findValueHolder(source: Source, offset: number): Node | undefined {
   return nodes.find((node) => node.type.endsWith("Statement"))
 }
 
+/** The lines of each graph that a `;` joins, found once per source. */
+const semicolonLinesBySource = new WeakMap<Source, SemicolonLines>()
+
+/** The lines of a graph that a `;` joins, and the `;` after words on them. */
+interface SemicolonLines {
+  readonly lines: ReadonlySet<number>
+  readonly separators: readonly WordSeparator[]
+}
+
+/**
+ * The lines of a flowchart or an agentflow diagram that a `;` joins whatever
+ * the layouts of the statements decide (docs/flowchart.md, Semicolons;
+ * docs/agentflow.md, Kept lines). The kept lines of the printers and where a
+ * statement starts a line of its own (`statementBreaksOf`) both ask here.
+ */
+export function findLinesJoinedBySemicolons(source: Source): SemicolonLines {
+  const cached = semicolonLinesBySource.get(source)
+  if (cached !== undefined) return cached
+  const { body }: Root = source.root
+  if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram") {
+    throw new Error("prettier-plugin-mmd: joined lines of a non-graph")
+  }
+  const ignored = findSemicolonsIgnoredBeforeMovedClosings(source)
+  const separators = findSeparatorsAfterWords(
+    source,
+    body.body,
+    body.type === "AgentflowDiagram"
+      ? agentflowWordsReadWithLineBreaks
+      : wordsReadWithLineBreaks,
+  ).filter(
+    ({ range, endsAtLineBreak }) => !(endsAtLineBreak && ignored.has(range[0])),
+  )
+  const found = {
+    lines: new Set([
+      ...findLinesWithOwnSemicolons(source),
+      ...findLinesWithIgnoredSemicolonsInValues(source),
+      ...separators.map(({ range }) => lineStartOf(source, range[0])),
+      ...findLinesAfterEmptyStyle(source, body.body),
+    ]),
+    separators,
+  }
+  semicolonLinesBySource.set(source, found)
+  return found
+}
+
 /**
  * The lines with an ignored `;` inside a value that would be read if the line
  * were split before the statement of that value: a string, a markdown string,
- * the text of an edge, or a title that goes on to the next line holds the `;`,
- * and the `style` or `classDef` that makes the rule ignore it stands in an
+ * the text of an edge, or a title that goes on to the next line, or the text of
+ * a description block holds the `;`, and the `style` or `classDef` that makes the rule ignore it stands in an
  * earlier statement (docs/flowchart.md, Statements one per line;
  * docs/agentflow.md, Kept lines).
  */

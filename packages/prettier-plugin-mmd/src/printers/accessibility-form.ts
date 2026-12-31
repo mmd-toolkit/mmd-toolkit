@@ -1059,29 +1059,6 @@ export function findSemicolonBeforeMovedClosing(
   return [semicolon, semicolon + 1]
 }
 
-/** Whether a directive stands before the `{` or the text of the block. */
-function holdsDirectiveBeforeText(block: DescriptionBlockParts): boolean {
-  return block.beforeBrace.length > 0 || block.beforeText.length > 0
-}
-
-/**
- * Whether the block of `statement` takes the `:` for a directive before its `{`
- * or its text, which it does where the text stands on one line.
- */
-export function takesColonForDirective(
-  source: Source,
-  statement: Node,
-): boolean {
-  const block = readDescriptionBlock(source, statement, [])
-  if (block === undefined || !holdsDirectiveBeforeText(block)) return false
-  // The lines that keep a `;` are being found, so they are not asked for.
-  const opening = source.text.indexOf(
-    "{",
-    (block.beforeBrace.at(-1) ?? block.keyword).range[1],
-  )
-  return !holdsLineBreak(textRead(source, opening, block.close.range[1]))
-}
-
 /**
  * Choose the colon form together with the line break it entails. A directive
  * before the text or a closing that moves needs the colon before layout. An
@@ -1100,7 +1077,7 @@ export function descriptionFormOf(
 ): DescriptionForm | undefined {
   const block = readDescriptionBlock(source, statement, [])
   if (block === undefined) return undefined
-  const directive = holdsDirectiveBeforeText(block)
+  const directive = block.beforeBrace.length > 0 || block.beforeText.length > 0
   const semicolon = ignoredAfterBlock(source, statement.range[1])
   const overLines = holdsLineBreak(
     readOnOneLine(source, block, statement.range, percentLines),
