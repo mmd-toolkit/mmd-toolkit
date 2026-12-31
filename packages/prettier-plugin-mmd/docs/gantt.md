@@ -2759,7 +2759,9 @@ format ends before it, unless that line stays as written, for its `;` or for the
 task's data of whitespace only, for example. In a date format of `D`, which is
 read otherwise with whitespace after it, it stays. It also stays where nothing
 but blanks and directives is written for the date format, since mermaid.js would
-read the next line as the date format without it.
+read the next line as the date format without it; before such a comment line, it
+is left out after a second space or tab, which mermaid.js then reads as the date
+format.
 
 [test: U+2028 and spaces at the end of a title] [test: U+2029 and spaces at the
 end of a date format] [test: Gantt: a U+2028 at the end of the title] [test:

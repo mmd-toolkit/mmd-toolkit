@@ -7959,7 +7959,7 @@ C4 図の説明 `accDescription` も同じです。
 空白とタブ以外の空白文字も書かれたままです。
 ただし、行がそこで終わる日付書式の末尾の U+2028 と U+2029 は除きます。
 日付書式が `D` のときと、
-日付書式として空白とディレクティブしか書かれていないときは、残します。
+空白とディレクティブしか書かれていない日付書式の一部では、残します。
 詳しくは[行区切り文字](./gantt.ja.md#行区切り文字)を参照してください。
 記録にあるのは、Gantt、Venn、timeline、user journey、sequence、
 C4 の title の両端の改行しない空白と U+3000、軸の書式の末尾の改行しない空白、
@@ -24489,9 +24489,10 @@ flowchart と swimlane の図では、コメント行のすぐ次の行より後
 コメント行とその後の各行を、普通の行と同じように置きます。
 block 図の終わりの `style a fill:#F00`、U+2028、`%% c` は、
 `style a fill: #f00` と、次の行の `%% c` に印字します。
-区画名や日付書式として、スペース、タブ、U+2028、U+2029、
-ディレクティブしか書かれていないときは、除くと mermaid.js が文を拒否するので、
-その文字を残します。
+区画か日付書式のキーワードに続く空白 1 文字と、U+2028 か U+2029 の間に、
+ディレクティブしかないとき (`section`、空白 1 つ、U+2028 など) は、
+除くと mermaid.js が文を拒否するので、その文字を残します。
+そこに 2 つ目の空白かタブがあれば、除きます。
 エディターは U+2028 や U+2029 を、何も表示しないか改行として表示するので、
 その後のコメントは、文の行の上の、
 読み手がコメントを探さない所に置かれることになります。
@@ -24655,13 +24656,26 @@ mermaid.js が U+2028 と U+2029 をタイトルの文字として読みます�
 [test: journey: a no-break space after `section` and U+2028 before a last comment line]
 [test: Gantt: a section name with a directive inside before a last comment line]
 [test: Gantt: a section name before a last comment line and a directive]
-[test: a Gantt dateFormat that ends with U+2028 before a comment line at the end of the text is left out]
-[test: a Gantt dateFormat that ends with U+2029 before a comment line at the end of the text is left out]
-[test: a Gantt section name that ends with U+2028 before a comment line at the end of the text is left out]
-[test: a Gantt section name that ends with U+2029 before a comment line at the end of the text is left out]
-[test: a user journey section name that ends with U+2028 before a comment line at the end of the text is left out]
-[test: a user journey section name that ends with U+2029 before a comment line at the end of the text is left out]
+[test: a Gantt dateFormat loses a U+2028 at its end before a comment line at the end of the text]
+[test: a Gantt dateFormat loses a U+2029 at its end before a comment line at the end of the text]
+[test: a Gantt section name loses a U+2028 at its end before a comment line at the end of the text]
+[test: a Gantt section name loses a U+2029 at its end before a comment line at the end of the text]
+[test: a user journey section name loses a U+2028 at its end before a comment line at the end of the text]
+[test: a user journey section name loses a U+2029 at its end before a comment line at the end of the text]
 [test: a Gantt dateFormat of D that ends with U+2028 before a comment line at the end of the text]
+[test: Gantt: a section name that holds a `;` before a last comment line]
+[test: a Gantt section name on the line after `section` loses a U+2028 at its end]
+[test: a Gantt date format on the line after `dateFormat` loses a U+2028 at its end]
+[test: a user journey section name on the line after `section` loses a U+2029 at its end]
+[test: a Gantt section name after a header directive that holds a `;` is followed by no U+2028]
+[test: a Gantt section name that ends with a directive that holds a `;` is followed by no U+2028]
+[test: a Gantt section after an accessibility description block that holds a `;` is followed by no U+2028]
+[test: a user journey section after an accessibility description block that holds a `;` is followed by no U+2028]
+[test: a Gantt section name that is a space after `section` and a space loses the U+2028]
+[test: a Gantt section name that is a tab after `section` and a space loses the U+2028]
+[test: a Gantt date format that is a space after `dateFormat` and a space loses the U+2028]
+[test: a user journey section name that is a space after `section` and a space loses the U+2028]
+[test: a Gantt section name that is a directive between two spaces loses the U+2028]
 [test: block: style-ls-before-a-comment-at-the-end-of-the-text-is-dropped]
 [test: block: style-ls-before-two-comment-lines-at-the-end-of-the-text-is-dropped]
 [test: block: style-ls-before-a-comment-line-and-an-empty-line-at-the-end-is-dropped]

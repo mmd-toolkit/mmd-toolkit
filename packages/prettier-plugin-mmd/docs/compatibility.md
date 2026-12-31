@@ -7840,8 +7840,8 @@ cuts (see
 and so does a text of spaces and tabs only. A no-break space, U+3000, or another
 whitespace character that is no space or tab at the start or at the end of the
 text stays too, but for a U+2028 or U+2029 at the end of a date format whose
-line ends there, which is left out, except in a date format of `D` or where
-nothing but blanks and directives is written for it (see
+line ends there, which is left out, except in a date format of `D` and in some
+date formats of nothing but blanks and directives (see
 [Line separators](./gantt.md#line-separators)). The records hold a no-break
 space and U+3000 at each end of the title of a Gantt chart, a Venn diagram, a
 timeline, a user journey, a sequence diagram, and a C4 diagram, a no-break space
@@ -24465,32 +24465,34 @@ Where the comment line goes to a line of its own, the U+2028 or U+2029 before it
 is left out, and the comment line and each line after it stand as on a plain
 line: `style a fill:#F00`, a U+2028, and `%% c` at the end of a block diagram
 are printed `style a fill: #f00` and, on the next line, `%% c`. Where nothing
-but spaces, tabs, U+2028, U+2029, and directives is written for the name of a
-section or for a date format, the character stays, since mermaid.js rejects the
-statement without it. An editor shows a U+2028 or U+2029 as nothing or as a line
-break, so a comment after one, on the line of a statement, stands where a reader
-does not look for a comment; on a line of its own, it reads as the comment line
-it is. This form corrects the form of keeping such a line as written, as
-AGENTS.md (item 4) says of a rule whose form reads worse than another form that
-draws the same. At the end of the title of a Gantt chart or of a Venn diagram,
-and at the end of the value of `axisFormat` or of `todayMarker` of a Gantt
-chart, U+2028 and U+2029 stay because a line break or a space in their place
-changes the drawing in every version that counts. At the end of the value of
-`tickInterval` of a Gantt chart, they stay because mermaid.js reads the
-character as a part of the value, which is then no interval: a line break in
-their place gives the chart that interval, which changes the drawing in every
-version that counts. At the end of the text of `accDescription` of a C4 diagram,
-they stay because a line break or a space in their place changes the accessible
-description of the figure in every version that counts: the description keeps
-the U+2028 or U+2029 at its end, and with a space it holds the comment too. At
-the end of the name of a section of a user journey they stay where an empty line
-and a statement follow the comment line, because a line break or a space in
-their place changes the drawing in every version that counts; in a Gantt chart
-they stay there where an earlier section has the name that the line break
-leaves, as `section S` after `section S`, for the same reason; in a timeline
-they stay for the same reason at the end of the text where an earlier section
-has that name, and where an empty line and a statement follow a name that is a
-word wider than the line, as twenty `W` are (see
+but directives stands between the one whitespace character that follows the
+keyword of a section or of a date format and the U+2028 or U+2029, as in
+`section`, one space, and U+2028, the character stays, since mermaid.js rejects
+the statement without it; with a second space or tab there, it is left out. An
+editor shows a U+2028 or U+2029 as nothing or as a line break, so a comment
+after one, on the line of a statement, stands where a reader does not look for a
+comment; on a line of its own, it reads as the comment line it is. This form
+corrects the form of keeping such a line as written, as AGENTS.md (item 4) says
+of a rule whose form reads worse than another form that draws the same. At the
+end of the title of a Gantt chart or of a Venn diagram, and at the end of the
+value of `axisFormat` or of `todayMarker` of a Gantt chart, U+2028 and U+2029
+stay because a line break or a space in their place changes the drawing in every
+version that counts. At the end of the value of `tickInterval` of a Gantt chart,
+they stay because mermaid.js reads the character as a part of the value, which
+is then no interval: a line break in their place gives the chart that interval,
+which changes the drawing in every version that counts. At the end of the text
+of `accDescription` of a C4 diagram, they stay because a line break or a space
+in their place changes the accessible description of the figure in every version
+that counts: the description keeps the U+2028 or U+2029 at its end, and with a
+space it holds the comment too. At the end of the name of a section of a user
+journey they stay where an empty line and a statement follow the comment line,
+because a line break or a space in their place changes the drawing in every
+version that counts; in a Gantt chart they stay there where an earlier section
+has the name that the line break leaves, as `section S` after `section S`, for
+the same reason; in a timeline they stay for the same reason at the end of the
+text where an earlier section has that name, and where an empty line and a
+statement follow a name that is a word wider than the line, as twenty `W` are
+(see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 U+2028 and U+2029 stay at the end of the title, a period, or an event of a
 timeline because a space in their place changes the drawing in every version
@@ -24600,16 +24602,31 @@ Gantt: a no-break space after `dateFormat` and U+2028 before a last comment
 line] [test: journey: a no-break space after `section` and U+2028 before a last
 comment line] [test: Gantt: a section name with a directive inside before a last
 comment line] [test: Gantt: a section name before a last comment line and a
-directive] [test: a Gantt dateFormat that ends with U+2028 before a comment line
-at the end of the text is left out] [test: a Gantt dateFormat that ends with
-U+2029 before a comment line at the end of the text is left out] [test: a Gantt
-section name that ends with U+2028 before a comment line at the end of the text
-is left out] [test: a Gantt section name that ends with U+2029 before a comment
-line at the end of the text is left out] [test: a user journey section name that
-ends with U+2028 before a comment line at the end of the text is left out]
-[test: a user journey section name that ends with U+2029 before a comment line
-at the end of the text is left out] [test: a Gantt dateFormat of D that ends
-with U+2028 before a comment line at the end of the text] [test: block:
+directive] [test: a Gantt dateFormat loses a U+2028 at its end before a comment
+line at the end of the text] [test: a Gantt dateFormat loses a U+2029 at its end
+before a comment line at the end of the text] [test: a Gantt section name loses
+a U+2028 at its end before a comment line at the end of the text] [test: a Gantt
+section name loses a U+2029 at its end before a comment line at the end of the
+text] [test: a user journey section name loses a U+2028 at its end before a
+comment line at the end of the text] [test: a user journey section name loses a
+U+2029 at its end before a comment line at the end of the text] [test: a Gantt
+dateFormat of D that ends with U+2028 before a comment line at the end of the
+text] [test: Gantt: a section name that holds a `;` before a last comment line]
+[test: a Gantt section name on the line after `section` loses a U+2028 at its
+end] [test: a Gantt date format on the line after `dateFormat` loses a U+2028 at
+its end] [test: a user journey section name on the line after `section` loses a
+U+2029 at its end] [test: a Gantt section name after a header directive that
+holds a `;` is followed by no U+2028] [test: a Gantt section name that ends with
+a directive that holds a `;` is followed by no U+2028] [test: a Gantt section
+after an accessibility description block that holds a `;` is followed by no
+U+2028] [test: a user journey section after an accessibility description block
+that holds a `;` is followed by no U+2028] [test: a Gantt section name that is a
+space after `section` and a space loses the U+2028] [test: a Gantt section name
+that is a tab after `section` and a space loses the U+2028] [test: a Gantt date
+format that is a space after `dateFormat` and a space loses the U+2028] [test: a
+user journey section name that is a space after `section` and a space loses the
+U+2028] [test: a Gantt section name that is a directive between two spaces loses
+the U+2028] [test: block:
 style-ls-before-a-comment-at-the-end-of-the-text-is-dropped] [test: block:
 style-ls-before-two-comment-lines-at-the-end-of-the-text-is-dropped] [test:
 block: style-ls-before-a-comment-line-and-an-empty-line-at-the-end-is-dropped]

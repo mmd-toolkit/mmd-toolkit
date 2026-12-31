@@ -86,6 +86,15 @@ describe("the kinds of exception that restore a Db", () => {
     ).toEqual(["compatibility.md#a-comment-line-after-u2028-or-u2029"])
   })
 
+  it("restores a date format of one space before a last comment line", () => {
+    expect(
+      kindsOf(
+        "gantt\ndateFormat  \u2028%% c\n",
+        "gantt\n  dateFormat  \n  %% c\n",
+      ),
+    ).toEqual(["compatibility.md#a-comment-line-after-u2028-or-u2029"])
+  })
+
   it("names none for a text whose Db does not change", () => {
     expect(
       kindsOf("flowchart LR\n  A --> B\n", "flowchart LR\n  A --> B\n"),

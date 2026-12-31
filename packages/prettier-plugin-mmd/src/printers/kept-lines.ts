@@ -2861,38 +2861,33 @@ export function findSeparatorBeforeLastComment(
  * that stand before a comment line that no statement follows, for a text that
  * draws nothing with them: the comment line then goes to a line of its own.
  * Undefined where no such comment line follows the statement, where a
- * directive or other text stands between, and on a line that holds a `;`
- * (docs/compatibility.md, A comment line after U+2028 or U+2029).
+ * directive or other text stands between, and where mermaid.js rejects the
+ * statement without the characters (docs/compatibility.md, A comment line
+ * after U+2028 or U+2029). A line that a `;` keeps is printed as written
+ * (see `findLinesWithOwnSemicolons`).
  */
 export function findEndBeforeSeparatorOfLastComment(
   source: Source,
   [start, end]: Range,
 ): number | undefined {
-  const separator = findSeparatorBeforeLastComment(source, start)
+  // The value may start on a later line than the statement.
+  const separator = findSeparatorBeforeLastComment(
+    source,
+    lineStartOf(source, end),
+  )
   if (separator === undefined || separator >= end) return undefined
   for (let position = separator; position < end; position++) {
     const character = source.text[position]
     if (!isLineSeparator(character) && !isSpaceOrTab(character))
       return undefined
   }
-  if (source.text.slice(lineStartOf(source, start), separator).includes(";"))
-    return undefined
   let textEnd = separator
   while (textEnd > start && isLineSeparator(source.text[textEnd - 1])) textEnd--
-  // Without a text after the keyword, mermaid.js rejects the statement. The
-  // keyword takes one whitespace character. Of what follows, spaces, tabs,
-  // U+2028, and U+2029 are no text, and any other character is, such as a
-  // no-break space.
+  // The keyword takes one whitespace character, and mermaid.js rejects the
+  // statement where nothing that it reads is left after that one.
   const read = [...textRead(source, start, textEnd)]
   const keywordEnd = read.findIndex(isWhitespace)
-  const holdsText =
-    keywordEnd !== -1 &&
-    !read
-      .slice(keywordEnd + 1)
-      .every(
-        (character) => isSpaceOrTab(character) || isLineSeparator(character),
-      )
-  return holdsText ? textEnd : undefined
+  return keywordEnd !== -1 && read.length > keywordEnd + 1 ? textEnd : undefined
 }
 
 /**

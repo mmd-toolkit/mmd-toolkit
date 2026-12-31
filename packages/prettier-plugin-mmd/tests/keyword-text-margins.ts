@@ -209,14 +209,22 @@ function isSameText(ends: Ends, written: string, printed: string): boolean {
   )
 }
 
+/** The text without the U+2028 and U+2029 at its end. */
+function withoutSeparatorsAtEnd(text: string): string {
+  let end = text.length
+  while (text[end - 1] === "\u2028" || text[end - 1] === "\u2029") end--
+  return text.slice(0, end)
+}
+
 /**
- * Restores the U+2028 and U+2029 at the end of the last section name that the
- * formatter leaves out before a last comment line (docs/compatibility.md, A
- * comment line after U+2028 or U+2029). The section has to be the last
- * statement of the written text, with comments and no directive after it. A
- * space or a tab of the name stays.
+ * Restores the U+2028 and U+2029 at the end of the last section name or date
+ * format that the formatter leaves out before a last comment line
+ * (docs/compatibility.md, A comment line after U+2028 or U+2029). The section
+ * or the date format has to be the last statement of the written text, with
+ * comments and no directive after it. A space or a tab of it stays. A date
+ * format that holds more than blanks is restored with the texts after a keyword.
  */
-export function sectionSeparatorDbForFormattingComparison(
+export function lastTextSeparatorDbForFormattingComparison(
   before: DbSummary | null,
   after: DbSummary | null,
   { body, comments, directives }: Root,
@@ -227,29 +235,35 @@ export function sectionSeparatorDbForFormattingComparison(
   const statement = body.body.at(-1)
   if (
     statement?.type !== "GanttSectionStatement" &&
-    statement?.type !== "JourneySectionStatement"
+    statement?.type !== "JourneySectionStatement" &&
+    statement?.type !== "GanttDateFormatStatement"
   )
     return after
-  const [, sectionEnd] = statement.range
+  const [, textEnd] = statement.range
   // The tree also holds a directive that is written in a comment.
   if (
-    !comments.some(({ range }) => range[0] >= sectionEnd) ||
+    !comments.some(({ range }) => range[0] >= textEnd) ||
     directives.some(
       ({ range: [from, to] }) =>
-        from >= sectionEnd &&
+        from >= textEnd &&
         !comments.some(({ range }) => range[0] <= from && to <= range[1]),
     )
   )
     return after
+  if (statement.type === "GanttDateFormatStatement") {
+    const format = before.dateFormat
+    return typeof format === "string" &&
+      withoutSeparatorsAtEnd(format) === after.dateFormat
+      ? { ...after, dateFormat: format }
+      : after
+  }
   const written = before.sections
   const printed = after.sections
   if (!Array.isArray(written) || !Array.isArray(printed)) return after
   const name = written.at(-1)
   if (typeof name !== "string" || written.length !== printed.length)
     return after
-  let end = name.length
-  while (name[end - 1] === "\u2028" || name[end - 1] === "\u2029") end--
-  return name.slice(0, end) === printed.at(-1)
+  return withoutSeparatorsAtEnd(name) === printed.at(-1)
     ? { ...after, sections: [...printed.slice(0, -1), name] }
     : after
 }
