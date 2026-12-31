@@ -52,6 +52,7 @@ import {
   findContinuedTextStart,
   isIndentation,
 } from "./statement-rules.ts"
+import { mayMisreadSettings } from "./settings.ts"
 import { respellingsOf } from "./spelling.ts"
 import type { Source } from "./source.ts"
 import {
@@ -700,10 +701,12 @@ function findContinuedValue(
       (token) => token.value === ";",
     ) ||
     value.value.trim() === "" ||
-    // The drawing shows the indentation that a declared `white-space` reaches.
-    // The date format is not drawn.
+    // The drawing shows the indentation that a declared `white-space` reaches,
+    // which settings that are not read here may declare. The date format is not
+    // drawn.
     (statement.type !== "GanttDateFormatStatement" &&
-      isReachedByWhiteSpace(source, ...value.range)) ||
+      (mayMisreadSettings(source) ||
+        isReachedByWhiteSpace(source, ...value.range))) ||
     // The statement is printed as written.
     holdsJoiningRegion(source, ...statement.range)
   )
@@ -714,10 +717,10 @@ function findContinuedValue(
 /**
  * Whether the indentation of a section name on a later line would change which
  * tasks share a section: the chart groups the tasks by the names of their
- * sections (docs/gantt.md, Titles and sections). It would where another
- * section that holds a task has the same name apart from the spaces and tabs at
- * its start, and is not written the same way on a later line, which the
- * indentation changes alike.
+ * sections (docs/gantt.md, Titles and sections). The sections that hold a task
+ * and have the same name apart from the spaces and tabs at its start are
+ * indented together, and only where each of them can be and two of them read
+ * the same name before exactly where they do after.
  */
 function changesSectionGroups(
   source: Source,
@@ -733,12 +736,41 @@ function changesSectionGroups(
       holdingTasks.add(current)
   }
   if (!holdingTasks.has(section)) return false
-  const name = section.name.value
-  return [...holdingTasks].some(
-    (other) =>
-      trimBlanksStart(other.name.value) === trimBlanksStart(name) &&
-      (other.name.value !== name || !isOnLaterLine(source, other)),
-  )
+  const name = trimBlanksStart(section.name.value)
+  // The name that each written name gives once indented, and the reverse: the
+  // indentation is the same for all, so the rest of the name is compared.
+  const indented = new Map<string, string>()
+  const written = new Map<string, string>()
+  for (const other of holdingTasks) {
+    if (trimBlanksStart(other.name.value) !== name) continue
+    if (!isOnLaterLine(source, other)) return true
+    const read = readIndentedName(source, other)
+    if (
+      (indented.get(other.name.value) ?? read) !== read ||
+      (written.get(read) ?? other.name.value) !== other.name.value
+    )
+      return true
+    indented.set(other.name.value, read)
+    written.set(read, other.name.value)
+  }
+  return false
+}
+
+/**
+ * The name of a section on a later line as mermaid.js reads it once indented,
+ * but for the indentation, which replaces the spaces and tabs that start the
+ * line of the name. Where the name starts after a directive on its line, the
+ * whitespace after the directive stays part of it.
+ */
+function readIndentedName(
+  source: Source,
+  { name }: GanttSectionStatement,
+): string {
+  const [from] = name.range
+  if (source.text[from - 1] !== "\n") return name.value
+  let start = from
+  while (isSpaceOrTab(source.text[start])) start++
+  return name.value.slice(start - from)
 }
 
 /**

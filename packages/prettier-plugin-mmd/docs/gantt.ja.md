@@ -1103,14 +1103,18 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 その行とコメント行を 1 段内側に印字します。
 字下げは名前の先頭の空白で、描画には現れず、
 タスクは前と同じようにセクションを分け合います。
-タスクを持つ別のセクションが、先頭の空白とタブを除くと同じ名前の場合は、
-行を書かれたままにします。
-ただし、その名前が同じ書き方で、同じく字下げされる場合は除きます。
+タスクを持ち、先頭の空白とタブを除くと同じ名前を持つセクションは、
+まとめて字下げするか、どれも字下げしません。
+それぞれが字下げでき、同じ名前だった 2 つは同じ名前のままで、
+違う名前だった 2 つは違う名前のままになる場合を除き、行を書かれたままにします。
 mermaid.js はタスクを名前でまとめるので、
-字下げすると 2 つのセクションが 1 つになるか、1 つが分かれて、
+そうしないと 2 つのセクションが 1 つになるか、1 つが分かれて、
 別の図になるからです。
-宣言された `white-space` が名前に届く場合も、字下げが描画に現れるので、
-書かれたままにします。
+名前がディレクティブで始まる場合、字下げはその前に入り、
+ディレクティブの後の空白は名前の一部のまま残ります。
+宣言された `white-space` が名前に届く場合と、読み込めない frontmatter のように、
+ここで読まない設定を mermaid.js が読むかもしれない場合も、
+字下げが描画に現れることがあるので、書かれたままにします。
 半角空白とタブだけのタイトルは、書かれたままにします。
 後ろに何もない `title` は、対象にする版のどれもが拒否します。
 詳しくは
@@ -1127,6 +1131,8 @@ mermaid.js はタスクを名前でまとめるので、
 [fixture: titles-and-sections/section-name-that-another-section-has-after-comment-line-kept]
 [fixture: titles-and-sections/section-names-written-apart-after-comment-lines-kept]
 [fixture: titles-and-sections/section-name-after-comment-line-white-space-kept]
+[fixture: titles-and-sections/section-names-alike-but-read-apart-once-indented-kept]
+[fixture: titles-and-sections/section-name-after-comment-line-under-unread-settings-kept]
 [test: a Gantt section name on a later line beside one of the same name whose lines a comment line joins]
 [fixture: titles-and-sections/title-trailing-dropped-section-kept]
 [fixture: titles-and-sections/one-space-after-keyword]
@@ -2054,7 +2060,8 @@ accTitle の行と同じく 1 段深く印字します。
 値は、前に書かれた空白を除いて印字します。
 行がどう書かれていても、字下げが同じになるようにするためです。
 値がディレクティブで始まる場合も同じです。
-宣言された `white-space` が届く title と axisFormat は、
+宣言された `white-space` が届くか、
+ここで読まない設定を通じて届くかもしれない title と axisFormat は、
 字下げが描画に現れるので、行を書かれたままにします。
 空白だけの値も、字下げするテキストがないので、書かれたままにします。
 `D` の dateFormat も行を書かれたままにします。
@@ -2068,6 +2075,7 @@ accTitle の行と同じく 1 段深く印字します。
 [fixture: multi-line-statements/axis-format-after-comment-line-indented]
 [fixture: multi-line-statements/title-after-comment-line-white-space-kept]
 [fixture: multi-line-statements/axis-format-after-comment-line-white-space-kept]
+[fixture: multi-line-statements/title-after-comment-line-under-unread-settings-kept]
 [fixture: multi-line-statements/title-of-blanks-after-comment-line-kept]
 [fixture: multi-line-statements/date-format-d-after-comment-line-kept]
 

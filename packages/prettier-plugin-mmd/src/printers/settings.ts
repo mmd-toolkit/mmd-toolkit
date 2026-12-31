@@ -474,7 +474,7 @@ function writesList(config: unknown, key: string): boolean {
  * `[flowchart]`, or a line holds `%%}%%`, which mermaid.js removes with the
  * rest of the line before it reads the arguments of the directives.
  */
-function mayMisreadSettings(source: Source): boolean {
+export function mayMisreadSettings(source: Source): boolean {
   if (findRemovedRanges(source.text).length > 0) return true
   try {
     loadFrontmatter(source)

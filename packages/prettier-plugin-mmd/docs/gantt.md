@@ -1053,14 +1053,19 @@ apart, and as one section once it is left out (see
 `section  A` after `section A` stays so. A name that stands below `section`,
 after a comment line, is printed with that line and the comment line one level
 inside: the indentation is whitespace at the start of the name, which the
-drawing does not show, and the tasks share their sections as before. Its lines
-stay as written where another section that holds a task has the same name apart
-from the spaces and tabs at its start, unless that name is written the same way
-and is indented too: mermaid.js groups the tasks by the names, so the
-indentation would join two sections or part one, which draws another chart. They
-stay too where a declared `white-space` reaches the name, since the drawing then
-shows the indentation. A title of spaces and tabs only stays as written. Every
-version that counts rejects `title` with nothing after it (see
+drawing does not show, and the tasks share their sections as before. The
+sections that hold a task and have the same name apart from the spaces and tabs
+at its start are indented together or not at all: their lines stay as written
+unless each of them can be indented and two of them that had one name still have
+one, and two that had different names still differ. mermaid.js groups the tasks
+by the names, so anything else would join two sections or part one, which draws
+another chart. The indentation stands before a directive that starts a name, and
+the whitespace after that directive stays part of the name. The lines stay too
+where a declared `white-space` reaches the name, or where mermaid.js may read
+settings that are not read here, as from a frontmatter that cannot be loaded,
+since the drawing may then show the indentation. A title of spaces and tabs only
+stays as written. Every version that counts rejects `title` with nothing after
+it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: titles-and-sections/title-white-space-directive-touching-text-kept]
@@ -1077,6 +1082,10 @@ titles-and-sections/section-name-that-another-section-has-after-comment-line-kep
 [fixture:
 titles-and-sections/section-names-written-apart-after-comment-lines-kept]
 [fixture: titles-and-sections/section-name-after-comment-line-white-space-kept]
+[fixture:
+titles-and-sections/section-names-alike-but-read-apart-once-indented-kept]
+[fixture:
+titles-and-sections/section-name-after-comment-line-under-unread-settings-kept]
 [test: a Gantt section name on a later line beside one of the same name whose
 lines a comment line joins] [fixture:
 titles-and-sections/title-trailing-dropped-section-kept] [fixture:
@@ -1968,10 +1977,11 @@ start of the value, which the drawing does not show
 The value is printed without the whitespace that was written before it, so that
 the indentation is the same however the line was written, also where the value
 starts with a directive. A title or an axis format that a declared `white-space`
-reaches keeps its lines as written, since the drawing shows the indentation
-there, and so does a value of whitespace only, which has no text to indent. A
-date format of `D` keeps its lines too: with whitespace before it, it reads
-another format, which draws another axis in 11.17.2 and later.
+reaches, or may reach through settings that are not read here, keeps its lines
+as written, since the drawing shows the indentation there, and so does a value
+of whitespace only, which has no text to indent. A date format of `D` keeps its
+lines too: with whitespace before it, it reads another format, which draws
+another axis in 11.17.2 and later.
 
 [fixture: multi-line-statements/title-after-comment-line-indented] [fixture:
 multi-line-statements/indented-title-after-comment-line-stable] [fixture:
@@ -1981,6 +1991,8 @@ multi-line-statements/title-starting-with-hash-after-comment-line-indented]
 [fixture: multi-line-statements/axis-format-after-comment-line-indented]
 [fixture: multi-line-statements/title-after-comment-line-white-space-kept]
 [fixture: multi-line-statements/axis-format-after-comment-line-white-space-kept]
+[fixture:
+multi-line-statements/title-after-comment-line-under-unread-settings-kept]
 [fixture: multi-line-statements/title-of-blanks-after-comment-line-kept]
 [fixture: multi-line-statements/date-format-d-after-comment-line-kept]
 
