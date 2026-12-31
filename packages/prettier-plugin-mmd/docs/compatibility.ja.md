@@ -19981,7 +19981,10 @@ state 図では、次の所です。
 空の複合状態の、`}` がある行です。
 [行区切り文字](./state.ja.md#行区切り文字)が、
 スペースやタブと同じに印字する所です。
-state 図を除き、改行の後のこの文字は字下げなので印字せず、その改行もつなぎます。
+state 図を除き、改行の後のこの文字は、値に含まれなければ字下げなので印字せず、
+その改行もつなぎます。
+sequence 図の `title%%{init: {}}%%`、改行、U+2028、`x` では、
+この文字がタイトルに含まれるので、文字も改行も残します。
 `autonumber 5 %%{init: {}}%%`、改行、U+2028、`2` は、
 `autonumber 5 %%{init: {}}%%2` と印字します。
 flowchart、swimlane、agentflow の図では、`style`、`classDef`、
@@ -20061,9 +20064,13 @@ ER 図では、`~` の語が改行を越えて伸びる所で、
 [test: an agentflow link, the separator before the line break]
 [test: a link in a flowchart subgraph, the separator before the line break]
 [test: a flowchart style keeps the separator before the line break]
+[test: a flowchart linkStyle keeps the separator before the line break]
 [test: an agentflow classDef keeps the separator before the line break]
 [test: a flowchart style keeps the separator at the end of the statement]
 [test: a sequence autonumber keeps a U+2028 inside a directive]
+[test: an er attribute, a key after a directive and a U+2028 line]
+[test: a sequence title keeps a U+2028 after the line break as its text]
+[test: a sequence autonumber keeps a U+2029 inside a directive]
 [test: a flowchart link keeps a U+2028 inside a directive]
 [test: a flowchart accTitle keeps a U+2028 inside a directive]
 [test: an eventmodeling frame keeps a U+2028 inside a directive]

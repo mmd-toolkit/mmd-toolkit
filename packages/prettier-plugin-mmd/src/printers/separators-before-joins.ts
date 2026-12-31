@@ -23,7 +23,7 @@ import { findRewrittenBodyOpenings } from "./state-layout.ts"
  * gap whose line feed is joined after a directive (docs/compatibility.md, Line
  * breaks after a directive). In the statements named by
  * `readsSeparatorAsSpace` the printer prints such a separator as a space, and
- * in every diagram type it prints none that indents the line after the line
+ * outside a state diagram it prints none that indents the line after the line
  * feed (see `findUnprintedSeparators`), so the line feed has to be joined
  * already in the first formatting. Also each one before a `{` whose line the
  * printer writes anew from its start (see `findRewrittenBodyOpenings`).
@@ -132,8 +132,8 @@ function findUnprintedSeparators(source: Source): readonly number[] {
 
 /**
  * The starts of the gaps of a flowchart or an agentflow diagram where a
- * separator before the line feed is left as written: those after a statement,
- * where no line is joined, and those inside a `style`, `classDef`, or
+ * separator before the line feed is left as written: those that start at the end
+ * of a statement, where no line is joined, and those inside a `style`, `classDef`, or
  * `linkStyle` statement, which keeps its line breaks.
  */
 function findGapsThatKeepThem(source: Source): ReadonlySet<number> {

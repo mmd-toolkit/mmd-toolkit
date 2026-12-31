@@ -57875,6 +57875,26 @@ describe("a U+2028 or U+2029 beside a line break after a directive", () => {
       "flowchart TD\n  style A fill:#f9f %%{x}%%\u2028\n  B --> C\n",
     ],
     [
+      "a flowchart linkStyle keeps the separator before the line break",
+      "flowchart\nA --> B\nlinkStyle 0 stroke:red %%{x}%%\u2028\nstroke-width:2px\n",
+      "flowchart TD\n  A --> B\n  linkStyle 0 stroke:red %%{x}%%\u2028\n  stroke-width:2px\n",
+    ],
+    [
+      "an er attribute, a key after a directive and a U+2028 line",
+      "erDiagram\nA {\n  string x %%{x}%%\n\u2028PK\n}\n",
+      "erDiagram\n  A {\n    string x %%{x}%% PK\n  }\n",
+    ],
+    [
+      "a sequence title keeps a U+2028 after the line break as its text",
+      "sequenceDiagram\ntitle%%{x}%%\n\u2028x\n",
+      "sequenceDiagram\n  title%%{x}%%\n\u2028x\n",
+    ],
+    [
+      "a sequence autonumber keeps a U+2029 inside a directive",
+      "sequenceDiagram\nautonumber 5 %%{init:\n{}\u2029}%%\n2\n",
+      "sequenceDiagram\n  autonumber 5 %%{init:\n{}\u2029}%%2\n",
+    ],
+    [
       "a sequence autonumber keeps a U+2028 inside a directive",
       "sequenceDiagram\nautonumber 5 %%{init:\n{}\u2028}%%\n2\n",
       "sequenceDiagram\n  autonumber 5 %%{init:\n{}\u2028}%%2\n",
