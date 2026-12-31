@@ -2581,4 +2581,9 @@ export const agentflowCases: readonly AgentflowCase[] = [
     input: "agentflow-beta TB\nA[\nT\n]; classDef c fill:red\u00a0\n",
     output: "agentflow-beta TB\n  A[\nT\n]; classDef c fill:red\u00a0\n",
   },
+  {
+    name: "agentflow: U+00A0 before a comment that holds a `#` and a `;` after a style",
+    input: "agentflow-beta TB\nA[style:]-->B\u00a0%% #x;\n",
+    output: "agentflow-beta TB\n  A[style:] --> B %% #x;\n",
+  },
 ]

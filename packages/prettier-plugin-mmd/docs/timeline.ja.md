@@ -1736,6 +1736,9 @@ mermaid.js は section の名前を比べるので、字下げすると別の名
 [test: a comment beside a separator: a timeline title after a comment line is indented once]
 [test: a comment beside a separator: a timeline title on a later line than its keyword is joined to it]
 [test: a comment beside a separator: a timeline title that starts with a directive on a later line is indented once]
+[fixture: titles-and-sections/title-comment-line-before-hash-kept]
+[fixture: titles-and-sections/title-comment-line-before-line-start-hash-kept]
+[fixture: titles-and-sections/title-comment-line-before-hash-at-end-of-text-kept]
 
 event の `:` の後ろの隙間は、行をつなぐと、
 行の規則が無視する `;` が変わる所では、改行でも U+2028 でもコメント行でも、

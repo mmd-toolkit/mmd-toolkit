@@ -732,7 +732,12 @@ break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: titles-and-sections/value-on-next-line] [fixture:
-titles-and-sections/comment-line-inside-title-indented]
+titles-and-sections/comment-line-inside-title-indented] [fixture:
+titles-and-sections/title-comment-lines-indented] [fixture:
+titles-and-sections/title-comment-and-empty-lines-indented] [fixture:
+titles-and-sections/title-comment-line-percent-text-indented] [fixture:
+titles-and-sections/title-comment-line-directive-white-space-kept] [fixture:
+titles-and-sections/title-comment-line-white-space-kept]
 
 The value holds `:`, `%`, and `%%` as characters, and ends at a `#`.
 

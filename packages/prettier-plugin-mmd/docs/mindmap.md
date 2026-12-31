@@ -451,10 +451,12 @@ node-text/space-before-a-shape-on-a-line-with-a-directive-kept] [fixture:
 node-text/space-before-a-shape-on-a-line-with-a-line-break-kept]
 
 A `;` between the id and the shape that the line rule of mermaid.js ignores
-stays with the whitespace before it where the rule would ignore another `;` of
-the line without it, and the whitespace after it goes as the space before a
-shape does: `style:#a;b ; [x]` is printed `style:#a;b ;[x]`. mermaid.js ignores
-the last `;` of a line that holds `style:#` (the specification's
+stays where the rule would ignore another `;` of the line without it. The spaces
+and tabs on both sides of it go, as the space before a shape does, since the id
+of a node with a shape is not drawn (see
+[Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)):
+`style:#a;b ; [x]` is printed `style:#a;b;[x]`. mermaid.js ignores the last `;`
+of a line that holds `style:#` (the specification's
 [`style` and `classDef` lines](../../spec/docs/common.md#style-and-classdef-lines)),
 so `style:#a;b[x]`, the line without that `;`, has the id `style:#ab`.
 
