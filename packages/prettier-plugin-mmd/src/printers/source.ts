@@ -259,6 +259,37 @@ export function isCssWhitespace(character: string): boolean {
   return isSpaceOrTab(character) || character === "\u000c"
 }
 
+/**
+ * The diagram types whose Db holds no whitespace at the end of a line of a
+ * description block, of any kind, and whose figure is the same in every version
+ * that counts without it (docs/compatibility.md, Whitespace at the end of a
+ * line of a description block).
+ */
+const bodiesWithoutLineEndWhitespace: ReadonlySet<string> = new Set([
+  "ArchitectureDiagram",
+  "CynefinDiagram",
+  "InfoDiagram",
+  "PacketDiagram",
+  "RadarDiagram",
+  "RailroadDiagram",
+  "TreemapDiagram",
+  "TreeviewDiagram",
+  "WardleyDiagram",
+])
+
+/**
+ * Whether `character` is left out at the end of a line of a description block:
+ * a space, a tab, or a form feed, and in the types above every whitespace
+ * character but those that end a line.
+ */
+export function isLineEndBlank(source: Source, character: string): boolean {
+  return (
+    isCssWhitespace(character) ||
+    (bodiesWithoutLineEndWhitespace.has(source.root.body.type) &&
+      isInlineWhitespace(character))
+  )
+}
+
 /** Whether a character is U+2028 or U+2029. */
 export function isLineSeparator(character: string | undefined): boolean {
   return character === "\u2028" || character === "\u2029"
