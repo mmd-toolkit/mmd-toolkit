@@ -169,8 +169,8 @@ export function placeLeadingDirectives(
 } {
   // Directives that touch each other take one space, which the indentation
   // before the first one gives up (docs/compatibility.md, Directives that touch
-  // each other). One that is not closed takes the whitespace after it, so the
-  // next one does not touch it.
+  // each other). One that is not closed would take the added space, and a
+  // second format would add another.
   const spaced = leading.gaps.map((gap, index) =>
     index < leading.gaps.length - 1 &&
     gap === 0 &&
