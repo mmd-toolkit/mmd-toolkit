@@ -2086,10 +2086,8 @@ indentation. The leading space of ` accDescr: style:#x;` after
 `eventmodeling data D {`, `x` and `}` stays, since every version of mermaid.js
 that counts rejects the line without that space (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Keep a child body's opening edge on the protected line too, so a second
-formatting cannot split it differently. This grammar has no grammatical
-semicolon, so `verbatimStyleLines` is false: a `style` or `classDef` word alone
-does not freeze the whole line.
+This grammar has no grammatical semicolon, so `verbatimStyleLines` is false: a
+`style` or `classDef` word alone does not freeze the whole line.
 
 A line that holds a `;` outside closed directives that stays is broken between
 its statements, except where
@@ -2116,7 +2114,7 @@ eventmodeling/semicolons/dropped-ignored-semicolon-after-inline-data-splits-line
 
 [fixture: eventmodeling/semicolons/no-grammar-semicolon-style-word-line-formats]
 
-[fixture: eventmodeling/semicolons/gwt-protected-opening-kept]
+[fixture: eventmodeling/semicolons/gwt-block-comment-semicolon-split]
 
 [fixture: eventmodeling/semicolons/metadata-across-selected-semicolon-gap-exact]
 
