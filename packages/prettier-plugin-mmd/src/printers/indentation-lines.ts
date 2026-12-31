@@ -1,4 +1,5 @@
 import type { Doc } from "prettier"
+import { keepsDirectivesTouching } from "./gap.ts"
 import { lineEndOf, lineStartOf } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Range } from "@mmd-toolkit/ast"
@@ -169,7 +170,11 @@ export function placeLeadingDirectives(
   // before the first one gives up (docs/compatibility.md, Directives that touch
   // each other).
   const spaced = leading.gaps.map((gap, index) =>
-    index < leading.gaps.length - 1 && gap === 0 ? 1 : gap,
+    index < leading.gaps.length - 1 &&
+    gap === 0 &&
+    !keepsDirectivesTouching(source, leading.directives[index + 1][0])
+      ? 1
+      : gap,
   )
   const gaps = fitDirectiveGaps(spaced, column)
   const written = gaps.reduce((sum, gap) => sum + gap, 0)

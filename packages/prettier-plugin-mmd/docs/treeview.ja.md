@@ -1369,6 +1369,8 @@ SVG が変わります。
 
 [fixture: treeview/statements-one-per-line/review159-split-directives-touching]
 
+[fixture: treeview/statements-one-per-line/touching-directives-between-rows-stay-touching]
+
 [fixture: treeview/statements-one-per-line/review159-split-directives-spaced]
 
 [fixture: treeview/statements-one-per-line/review159-split-directives-three]
@@ -1425,6 +1427,8 @@ SVG が変わります。
 
 [fixture: treeview/statements-one-per-line/box-directive-before-an-unclosed-one-touches]
 [fixture: treeview/statements-one-per-line/box-directive-before-an-unclosed-one-and-a-carried-run]
+[fixture: treeview/statements-one-per-line/touching-directives-before-an-unclosed-one-stay-touching]
+[fixture: treeview/statements-one-per-line/box-touching-directives-before-an-unclosed-one-stay-touching]
 
 [fixture: treeview/statements-one-per-line/review159-split-directive-selected-semicolon]
 
@@ -2126,10 +2130,10 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 | `%%{x}%%  T\u0085`         | `%%{x}%% T\u0085`   | `%%{x}%% T\u0085`     | `%%{x}%% T\u0085`   |
 | `%%{x}%%  %%{y}%%  T  `    | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T` |
 | `%%{x}%%  %%{y}%%  T`      | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
-| `%%{x}%%%%{y}%%  T  `      | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T` |
+| `%%{x}%%%%{y}%%  T  `      | `%%{x}%%%%{y}%% T`  | `%%{x}%%%%{y}%% T  `  | `%%{x}%%%%{y}%% T`  |
 | `%%{x}%%  %%{y}%%T  `      | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T` |
 | `%%{x}%% %%{y}%%T`         | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
-| `%%{x}%%%%{y}%%T`          | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
+| `%%{x}%%%%{y}%%T`          | `%%{x}%%%%{y}%% T`  | `%%{x}%%%%{y}%% T`    | `%%{x}%%%%{y}%% T`  |
 | `%%{x}%%  `                | 書かれたまま        | 書かれたまま          | 書かれたまま        |
 | `%%{x}%%\t`                | 書かれたまま        | 書かれたまま          | 書かれたまま        |
 | `%%{x}%%  %%{y}%%  `       | 書かれたまま        | 書かれたまま          | 書かれたまま        |
@@ -2147,13 +2151,18 @@ U+3000、U+2003、U+0085、U+2028、U+2029、`;`、
 `accTitle:` と `accDescr:` の行も、そこではディレクティブの後を空白 1 つにし、
 末尾の空白は残します。
 ディレクティブ 2 つで始まり、その後にテキストが続く title とこれらの行は、
-2 つの間と 2 つ目の後ろに空白を 1 つずつ置きます。
+2 つ目の後ろに空白を 1 つ置き、2 つの間に空白があるときは、
+そこにも 1 つ置きます。
+接したディレクティブは、接したままにします。
+詳しくは
+[互いに接するディレクティブ](./compatibility.ja.md#互いに接するディレクティブ)
+を参照してください。
 2 つの間に空白があるときは、
 末尾の空白が残ります（`title %%{x}%%  %%{y}%%  T  ` は
 `title %%{x}%% %%{y}%% T  ` と印字します）。
 2 つが接しているとき、
 title は末尾の空白を除き（`title %%{x}%%%%{y}%%  T  ` は
-`title %%{x}%% %%{y}%% T` と印字します）、
+`title %%{x}%%%%{y}%% T` と印字します）、
 `accTitle:` と `accDescr:` の行は残します。
 ディレクティブは、キーワードとテキストの間のブロックコメントで、Prettier は、
 2 つのものの間のブロックコメントの両側に空白を 1 つずつ印字します。

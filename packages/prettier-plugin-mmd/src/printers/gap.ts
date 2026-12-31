@@ -66,6 +66,7 @@ import {
   findCoveringRange,
   findClosedDirectiveRangeEndingAt,
   findClosedDirectiveRangeStartingAt,
+  findDirectiveStartingAt,
   findCommentEndingAt,
   findDirectiveEndingAt,
   findDirectiveRangeStartingAt,
@@ -1671,7 +1672,24 @@ export function takesSpaceBetweenDirectives(
   return (
     findClosedDirectiveRangeStartingAt(source, offset) !== undefined &&
     findPreviousTouchingDirective(source, offset) !== undefined &&
+    !keepsDirectivesTouching(source, offset) &&
     isSpacedRun(source, offset, apart)
+  )
+}
+
+/**
+ * Whether the directive at `offset` touches a closed one and no space is added
+ * between them, wherever they stand: a treeView counts such a space in its
+ * indentation (docs/compatibility.md, Directives that touch each other).
+ */
+export function keepsDirectivesTouching(
+  source: Source,
+  offset: number,
+): boolean {
+  return (
+    source.root.body.type === "TreeviewDiagram" &&
+    findDirectiveStartingAt(source, offset) !== undefined &&
+    findPreviousTouchingDirective(source, offset) !== undefined
   )
 }
 
@@ -1705,6 +1723,7 @@ function takesSpaceInRun(
   const previous = findPreviousDirectiveOfRun(source, offset)
   return (
     previous !== undefined &&
+    !keepsDirectivesTouching(source, offset) &&
     ((keepsWritten && previous[1] < offset) ||
       isSpacedRun(source, offset, apart))
   )
@@ -3313,6 +3332,7 @@ export function printAbsentItems(
     if (
       !item.isSemicolon &&
       !endsWithTaken &&
+      !keepsDirectivesTouching(source, item.range[0]) &&
       (rule === "after"
         ? printedDirective
         : (apart && (spacesEach || !spaced)) ||
@@ -4044,7 +4064,11 @@ function printBracedDirectives(
   for (const item of items) {
     const before = source.text.slice(previousEnd, item.range[0])
     if (!dropsSeparators && includesLineSeparator(before)) doc.push(before)
-    else if (doc.length > 0 && !isWhitespace(source.text[previousEnd - 1]))
+    else if (
+      doc.length > 0 &&
+      !isWhitespace(source.text[previousEnd - 1]) &&
+      !keepsDirectivesTouching(source, item.range[0])
+    )
       doc.push(" ")
     doc.push(item.doc)
     previousEnd = item.range[1]
