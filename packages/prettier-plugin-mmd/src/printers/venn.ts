@@ -22,7 +22,6 @@ import {
   significantIndentationOf,
   printAsWritten,
 } from "./lines.ts"
-import { indentsTitleLines } from "./statement-rules.ts"
 import type { Source } from "./source.ts"
 import {
   findTokenEndingBefore,
@@ -42,6 +41,7 @@ import {
   isExplicitVennTextUnit,
   isImplicitVennUnit,
   layoutVennStatement,
+  indentsVennTitle,
 } from "./venn-layout.ts"
 
 const { indent } = builders
@@ -89,7 +89,7 @@ export function printVenn(
    */
   function indentTitleLines(statement: VennStatement, doc: Doc): Doc {
     return statement.type === "VennTitleStatement" &&
-      indentsTitleLines(source, statement.range[0], statement.value)
+      indentsVennTitle(source, statement)
       ? indent(doc)
       : doc
   }

@@ -1899,11 +1899,27 @@ export function indentsTitleLines(
   start: number,
   title: Node,
 ): boolean {
-  if (!source.text.slice(start, title.range[0]).includes("\n")) return false
-  const items = findTriviaBetween(source, start, title.range[0])
   return (
-    items.length > 0 &&
-    items.every((item) => {
+    source.text.slice(start, title.range[0]).includes("\n") &&
+    findTriviaBetween(source, start, title.range[0]).length > 0 &&
+    holdsTextToIndent(source, start, title)
+  )
+}
+
+/**
+ * Whether the text of the title statement that starts at `start` can stand one
+ * level deeper on a later line: nothing but comment lines that hold text, and no
+ * further `%%`, stands between the keyword and the text beside whitespace and
+ * `;`, the value holds text outside directives, and no `white-space` is
+ * declared.
+ */
+export function holdsTextToIndent(
+  source: Source,
+  start: number,
+  title: Node,
+): boolean {
+  return (
+    findTriviaBetween(source, start, title.range[0]).every((item) => {
       const text = source.text.slice(item.range[0] + 2, item.range[1]).trim()
       return item.type === "Comment" && text !== "" && !text.includes("%%")
     }) &&
