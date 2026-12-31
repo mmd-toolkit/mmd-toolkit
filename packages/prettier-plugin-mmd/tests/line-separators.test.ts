@@ -686,6 +686,21 @@ const examples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  A\n  style A x:a\u2028,mystyle:red,stroke:#333;;\n",
   ],
   [
+    "U+2028 in a directive between the styles of a block classDef keeps the styles beside a `;` that stays",
+    "block-beta\nA\nclassDef c x:a,%%{x\u2028}%%stroke:#333;;\n",
+    "block-beta\n  A\n  classDef c x:a,%%{x\u2028}%%stroke:#333;;\n",
+  ],
+  [
+    "U+2028 in a statement before a block classDef on its line keeps the styles beside a `;` that stays",
+    'block-beta\nB["a\u2028b"] classDef c x:a,stroke:#333;;\n',
+    'block-beta\n  B["a\u2028b"] classDef c x:a,stroke:#333;;\n',
+  ],
+  [
+    "U+2028 in a directive between the styles of an ER classDef keeps the styles beside a `;` that stays",
+    "erDiagram\nA\nclassDef c x:a,%%{x\u2028}%%stroke:#333;;\n",
+    "erDiagram\n  A\n  classDef c x:a,%%{x\u2028}%%stroke:#333;;\n",
+  ],
+  [
     "U+2028 before the comma of a state classDef statement",
     "stateDiagram-v2\nstate A\nclassDef c fill:#f00\u2028 ,color:white\n",
     "stateDiagram-v2\n  state A\n  classDef c fill:#f00\u2028 ,color:white\n",

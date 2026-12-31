@@ -6608,12 +6608,14 @@ stand between them. `classDef c x\:#f00;;`, `classDef c x:a:#f00;;`, and
 `classDef c /*:*/#f00;;` in a block diagram are printed as written, since
 without the last `;` the line rule would ignore the one before it. No `:` takes
 a space, either, where a style holds a line break, as `style A x:a `, a line
-break, and `b,mystyle:red,stroke:#333;;` in an ER diagram, or where the
-statement holds a U+2028 or a U+2029, also one that a state or a block diagram
-otherwise takes away: `classDef c x:a`, a U+2028, and
-`b,mystyle:red,stroke:#333;;` in a block diagram are printed as written. All of
-them stay where another `;` of the line stands before the end of the styles,
-except that one right before a U+2028 or U+2029 is still dropped as
+break, and `b,mystyle:red,stroke:#333;;` in an ER diagram, or where a line of
+the statement holds a U+2028 or a U+2029: also one that a state or a block
+diagram otherwise takes away, as in `classDef c x:a`, a U+2028, and
+`b,mystyle:red,stroke:#333;;` in a block diagram, and one in a directive or in
+another statement of the line, as in `B["a`, a U+2028, and
+`b"] classDef c x:a,stroke:#333;;`. Both are printed as written. All of them
+stay where another `;` of the line stands before the end of the styles, except
+that one right before a U+2028 or U+2029 is still dropped as
 [Lines that hold a `;`](#lines-that-hold-a-) says. Where a U+2028 or a U+2029
 stands between two of these `;`, they go only where they are two, no comment or
 directive stands between them, nothing but whitespace follows the second on its
@@ -6687,7 +6689,11 @@ stays] [test: U+2028 inside a style of a block style keeps the styles beside a
 `;` that stays] [test: U+2028 at the end of a style of a block classDef keeps
 the styles beside a `;` that stays] [test: U+2028 beside the colon of a state
 style keeps the styles beside a `;` that stays] [test: U+2028 after a style of
-an ER style keeps the styles beside a `;` that stays]
+an ER style keeps the styles beside a `;` that stays] [test: U+2028 in a
+directive between the styles of a block classDef keeps the styles beside a `;`
+that stays] [test: U+2028 in a statement before a block classDef on its line
+keeps the styles beside a `;` that stays] [test: U+2028 in a directive between
+the styles of an ER classDef keeps the styles beside a `;` that stays]
 
 The line rule of mermaid.js removes the last `;` of a `style` or `classDef` line
 (see [Lines that hold a `;`](#lines-that-hold-a-)), and mermaid.js removes a

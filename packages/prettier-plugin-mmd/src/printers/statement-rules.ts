@@ -52,6 +52,7 @@ import {
   findLineFeedAfterDirective,
   holdsDirectionLineText,
   mayIgnoreKeptSemicolon,
+  findStatementLines,
   joiningChangesIgnoredSemicolon,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
@@ -383,11 +384,7 @@ export function styleUnitsCanCompact(
   // ignores a `;`: elsewhere the spaces that the printer adds change nothing.
   // One that the printer drops from the end of the statement is none.
   const keptSemicolonCounts =
-    mayIgnoreKeptSemicolon(
-      source,
-      lineStartOf(source, start),
-      lineEndOf(source, end),
-    ) &&
+    mayIgnoreKeptSemicolon(source, ...findStatementLines(source, start, end)) &&
     !(
       formatsBesideDirectiveOrSemicolon &&
       endsWithDroppedSemicolon(source, [start, end], styles)

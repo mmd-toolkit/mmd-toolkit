@@ -2826,6 +2826,19 @@ function endsLineInWhitespaceWithout(
 }
 
 /**
+ * The lines as written that hold a statement from `start` to `end`, whose `;`
+ * and characters decide whether its styles are printed (see
+ * `styleUnitsCanCompact` and `spacesEveryColon`).
+ */
+export function findStatementLines(
+  source: Source,
+  start: number,
+  end: number,
+): Range {
+  return [lineStartOf(source, start), lineEndOf(source, end)]
+}
+
+/**
  * Where the style at `[start, end)` ends without the `;` and the whitespace
  * that its range holds at its end.
  */
@@ -2844,10 +2857,10 @@ function findEndBeforeSemicolons(source: Source, [start, end]: Range): number {
  * Whether the printer puts a space after every `:` from `start` to `end`, where
  * a `;` of the line stays: it prints the styles, which a line break or a
  * comment in one of them keeps it from (`styleTextsCanCompact`), and so does a
- * U+2028 or a U+2029 anywhere in the statement, beside a `;` that stays also
- * where a state or a block diagram otherwise takes it away; and each `:` is the
- * one that ends the name of its style (see `findStyleColon`), with no directive
- * beside it.
+ * U+2028 or a U+2029 anywhere on its lines as written, beside a `;` that stays
+ * also where a state or a block diagram otherwise takes it away; and each `:`
+ * is the one that ends the name of its style (see `findStyleColon`), with no
+ * directive beside it.
  */
 function spacesEveryColon(
   source: Source,
@@ -2856,10 +2869,13 @@ function spacesEveryColon(
   styles: readonly Node[],
 ): boolean {
   const { text } = source
-  // A U+2028 or a U+2029 can stand between two styles too, outside the text of
-  // both.
+  // The printer asks `mayIgnoreKeptSemicolon` of these lines, which this side
+  // cannot ask, since that asks which `;` go: it takes any such character there,
+  // one of a directive or of another statement included.
   if (
-    includesLineSeparator(textRead(source, start, end)) ||
+    includesLineSeparator(
+      text.slice(...findStatementLines(source, start, end)),
+    ) ||
     !styleTextsCanCompact(
       source,
       styles,
