@@ -15832,6 +15832,62 @@ describe("a flowchart with a line separator", () => {
   })
 })
 
+/**
+ * A comment on the line of the `{` can take the `}`: the block then ends before
+ * the comment, which is what follows the statement and is printed once.
+ */
+describe("a description block whose closing brace a comment takes", () => {
+  it.each([
+    [
+      "sequence: after U+2028",
+      "sequenceDiagram\naccDescr {\u2028%%%%{x}%%}\n",
+      "sequenceDiagram\n  accDescr {\n    %%%%{x}%%}\n",
+    ],
+    [
+      "sequence: after U+2029",
+      "sequenceDiagram\naccDescr {\u2029%%%%{x}%%}\n",
+      "sequenceDiagram\n  accDescr {\n    %%%%{x}%%}\n",
+    ],
+    [
+      "sequence: with U+2028 before the `}` too",
+      "sequenceDiagram\naccDescr {\u2028%%%%{x}%%\u2028}\n",
+      "sequenceDiagram\n  accDescr {\n    %%%%{x}%%\u2028}\n",
+    ],
+    [
+      "sequence: with two directives",
+      "sequenceDiagram\naccDescr {\u2028%%%%{x}%%%%{y}%%}\n",
+      "sequenceDiagram\n  accDescr {\n    %%%%{x}%%%%{y}%%}\n",
+    ],
+    [
+      "sequence: with no directive",
+      "sequenceDiagram\naccDescr {\u2028%% c}\n",
+      "sequenceDiagram\n  accDescr {\n    %% c}\n",
+    ],
+    [
+      "sequence: with a directive beside the `{`",
+      "sequenceDiagram\naccDescr { %%{x}%%\u2028%% c}\n",
+      "sequenceDiagram\n  accDescr { %%{x}%%\n    %% c}\n",
+    ],
+    [
+      "flowchart: after U+2028",
+      "flowchart TD\naccDescr {\u2028%%%%{x}%%}\n",
+      "flowchart TD\n  accDescr {\n    %%%%{x}%%}\n",
+    ],
+    [
+      "state: after U+2028",
+      "stateDiagram-v2\naccDescr {\u2028%%%%{x}%%}\n",
+      "stateDiagram-v2\n  accDescr {\n    %%%%{x}%%}\n",
+    ],
+    [
+      "XY chart: after U+2028",
+      "xychart\naccDescr {\u2028%%%%{x}%%}\n",
+      "xychart\n  accDescr {\n    %%%%{x}%%}\n",
+    ],
+  ])("prints the comment once, %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
 describe("a block that ends with a line separator after its closing word", () => {
   it.each(droppedExamples)("drops %s", async (_name, input, output) => {
     await expectKept(input, output)
