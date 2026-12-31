@@ -20084,15 +20084,15 @@ align their standalone trivia and separate closer as
 [fixture: requirement/empty-description-blocks/in-body-with-directive-line]
 
 It also applies to the title of a gantt chart, a sequence, Venn, or C4 diagram
-whose text stands on a later line, where only comment lines that hold
-text, and no further `%%`, stand between the keyword and the text: `title`,
-`%% c`, and `T` on three lines are printed with the comment line and `T` one
-level deeper than `title`, and so are they with empty lines beside the comment
-lines. A title with anything else between them is printed as the title rule of
-its diagram type says. So is a title whose value holds only whitespace and
-directives, which stays written, a C4 title whose text is a direction (see
-[Title and accDescription](./c4.md#title-and-accdescription)), and a title where the
-frontmatter or directives of the diagram declare `white-space` for it, which
+whose text stands on a later line, where only comment lines that hold text, and
+no further `%%`, stand between the keyword and the text: `title`, `%% c`, and
+`T` on three lines are printed with the comment line and `T` one level deeper
+than `title`, and so are they with empty lines beside the comment lines. A title
+with anything else between them is printed as the title rule of its diagram type
+says. So is a title whose value holds only whitespace and directives, which
+stays written, a C4 title whose text is a direction (see
+[Title and accDescription](./c4.md#title-and-accdescription)), and a title where
+the frontmatter or directives of the diagram declare `white-space` for it, which
 draws the indentation (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The titles of a user journey and of a timeline are indented also where something
