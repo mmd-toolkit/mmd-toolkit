@@ -20742,9 +20742,12 @@ xychart の `title "style:#x"; %%{x}%%; line [1];` は、
 `title "style:#x" %%{x}%%` と、次の行の `line [1]` に印字します。
 xychart のタイトルで、
 次の `;` の後ろに閉じたディレクティブと `;` だけが続くときも同じです。
+flowchart、swimlane、agentflow の図は行を終える `;` を除くので、
+ブロックで次の `;` の後ろに何もないときも同じです。
 次の `;` の後ろに `%%` コメントがあるとき、
 `title "style:#x"; %%{x}%%; line [1]` のように次の `;` が行の規則の無視する `;`
-であるとき、ブロックで次の `;` の後ろに何もないときは、最初の `;` を残します。
+であるときは、最初の `;` を残します。
+ほかの図の種類のブロックで、次の `;` の後ろに何もないときも残します。
 state 図、timeline、treeView でも残します。
 その `;` を名前か名前の一部として読むからです。
 
@@ -20761,7 +20764,11 @@ flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-s
 [fixture:
 flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-last-statement-kept]
 [fixture:
-flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-semicolon-kept]
+flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-semicolon-dropped]
+[fixture:
+agentflow/semicolons/block-ignored-semicolon-before-directive-and-semicolon-dropped]
+[fixture:
+sequence/statements-one-per-line/block-ignored-semicolon-before-directive-and-semicolon-kept]
 [fixture:
 timeline/accessibility-statements/block-ignored-semicolon-before-directive-and-statement-kept]
 [fixture:
