@@ -30,6 +30,7 @@ import {
   type PercentDirectionStatement,
   directionValueGap,
   isDirectionPrintedOverLines,
+  findSemicolonsReadAfter,
 } from "./kept-lines.ts"
 import {
   findErPercentDirectionLines,
@@ -39,7 +40,7 @@ import { findRequirementPercentDirectionLines } from "./requirement-kept-lines.t
 import type { Positioned } from "./blocks.ts"
 import { findStatePercentDirectionLines } from "./state-kept-lines.ts"
 import { findFlowchartPercentDirectionLines } from "./flowchart-kept-lines.ts"
-import { appendItems, readOnce } from "./collections.ts"
+import { appendItems, findNodes, readOnce } from "./collections.ts"
 import {
   type GraphLayouts,
   type GraphStatement,
@@ -1186,6 +1187,37 @@ export function descriptionFormOf(
   return { edits: colonEdits(source, block), print: "joined" }
 }
 
+/**
+ * Whether the colon of `block`, left to the layouts, would have the line rule
+ * read the `;` after an earlier block of the line, which the layout of that
+ * block takes for ignored: the block is then written with the colon before
+ * layout (docs/flowchart.md, Statements one per line). `spacing` holds what the
+ * layouts change before the block, and `colon` what the colon changes. Where
+ * the spacing changes what the rule reads, both are left to the layouts, which
+ * judge them together.
+ */
+function readsSemicolonAfterEarlierBlock(
+  source: Source,
+  block: Node,
+  spacing: readonly TextEdit[],
+  colon: readonly TextEdit[],
+): boolean {
+  const [start] = block.range
+  const line = lineStartOf(source, start)
+  const read = findSemicolonsReadAfter(source, line, colon)
+  if (read.length === 0) return false
+  const spacedRead = findSemicolonsReadAfter(source, line, [
+    ...spacing,
+    ...colon,
+  ])
+  if (spacedRead.join() !== read.join()) return false
+  return findNodes(source.root.body, isDescriptionBlock).some((earlier) => {
+    if (earlier.range[1] > start) return false
+    const semicolon = ignoredAfterBlock(source, earlier.range[1])
+    return semicolon !== undefined && read.includes(semicolon)
+  })
+}
+
 const splitAfterBlocksBySource = new WeakMap<Source, ReadonlySet<number>>()
 
 /**
@@ -1454,7 +1486,18 @@ export function prepareDescriptionBlocksAndCynefinLines(
     const changes = changesOn(line)
     const form = descriptionFormOf(source, node, changes.start, kept)
     if (form === undefined) return
-    const { print, semicolon } = form
+    const { semicolon } = form
+    const print =
+      form.print === "joined" &&
+      graph !== undefined &&
+      readsSemicolonAfterEarlierBlock(
+        source,
+        node,
+        graph.editsBefore(source, node.range[0]),
+        form.edits,
+      )
+        ? "rewrite"
+        : form.print
     if (
       print === "rewrite" ||
       (semicolon !== undefined &&
@@ -1466,7 +1509,14 @@ export function prepareDescriptionBlocksAndCynefinLines(
         appendItems(changes.spacing, graph.editsBefore(source, node.range[0]))
       appendItems(changes.spacing, form.edits)
     }
-    addBlockRewrite(source, line, changes, node, form, graph?.editsOnSplitLine)
+    addBlockRewrite(
+      source,
+      line,
+      changes,
+      node,
+      { ...form, print },
+      graph?.editsOnSplitLine,
+    )
     if (form.leavesSemicolonsOut === true && form.split !== undefined)
       splitsToRead.push(form.split)
     const splitLine = lineStartOf(source, changes.start)

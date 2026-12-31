@@ -1175,6 +1175,22 @@ statements-one-per-line/block-opening-gap-before-text-directive] [fixture:
 statements-one-per-line/block-opening-gap-with-style] [fixture:
 statements-one-per-line/block-opening-gap-with-label]
 
+The space in `accDescr: # d` can also end the match that makes the line rule
+ignore the `;` after an earlier block of the line. The earlier block is then
+printed as that block is printed where the `;` is read: in
+`A-->click;classDef k fill:#f00,stroke:red;style A fill:red;accDescr {a:};accDescr{# d};`,
+the space lets the rule read the `;` after `{a:}`, and the first block is padded
+to `accDescr { a: }`, also with a directive between that block and its `;`.
+Where spacing elsewhere on the line also changes what the rule reads, the two
+are judged together:
+`A-->click;classDef k fill:red;style A fill:red;B:[ #z];accDescr {a:};accDescr{# d};`
+is printed with `B:[#z]`, `accDescr { a: }`, and `accDescr: # d`.
+
+[fixture: accessibility-lines/block-padded-before-a-converted-block] [fixture:
+accessibility-lines/swimlane-block-padded-before-a-converted-block] [fixture:
+accessibility-lines/block-padded-past-a-directive-before-a-converted-block]
+[fixture: accessibility-lines/block-padded-where-spacing-changes-the-semicolons]
+
 With `C["q:"];accDescr%%{wrap}%%{# d};` after `B:[ #z]` on that line, the
 directive puts the colon on the line before the label is spaced. The `;` would
 already be part of the description at that point, so keep the line as written.

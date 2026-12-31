@@ -5099,6 +5099,30 @@ export function joiningChangesIgnoredSemicolon(
 }
 
 /**
+ * The `;` of the line that starts at `start` that the line rule ignores as
+ * written and reads once `edits`, which keep them, are made.
+ */
+export function findSemicolonsReadAfter(
+  source: Source,
+  start: number,
+  edits: readonly TextEdit[],
+): readonly number[] {
+  const end = lineEndOf(source, start)
+  const printed = new Set(
+    ignoredSemicolonsIn(
+      readSegments(source, start, end, {
+        edits: edits.toSorted(compareEdits),
+      }),
+    ),
+  )
+  return ignoredSemicolonsIn(readSegments(source, start, end)).filter(
+    (offset) =>
+      !printed.has(offset) &&
+      !edits.some(({ range }) => range[0] <= offset && offset < range[1]),
+  )
+}
+
+/**
  * The line feeds of the statement from `start` to `end` that stay next to a
  * comment or a directive (see `findKeptBreaks`). They are read from the source
  * alone, not from the line rule, so that `separatesDirectionFromValue` can ask
