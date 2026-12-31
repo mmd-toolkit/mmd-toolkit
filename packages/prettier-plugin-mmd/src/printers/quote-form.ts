@@ -33,6 +33,7 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   findCommentAfter,
   holdsJoiningRegion,
+  keepsOwnSemicolonIn,
   isFollowedByComment,
   printsSeparatorGapAsSpaces,
   gapKeepsLineBreak,
@@ -41,6 +42,7 @@ import {
   lineEndOf,
   lineStartOf,
   findKeptBreaks,
+  splitBreaksOf,
   staysOnOneLine,
   followsStructureOnItsLine,
   takesDirectivesOnOwnLine,
@@ -2289,7 +2291,29 @@ function isKept(source: Source, offset: number): boolean {
             kept.ownIndentation?.has(line) !== true &&
             keptForDirectiveSemicolons(source, line, offset)
           )) ||
-        kept.verbatim.has(line)) || joinsNextLine(source, offset)
+        kept.verbatim.has(line) ||
+        holdsSemicolonAfterSplit(source, line, offset)) ||
+    joinsNextLine(source, offset)
+  )
+}
+
+/**
+ * Whether the line that starts at `line` goes to several lines (see
+ * `splitBreaksOf`) and the one of them that holds `offset` keeps a `;` of its
+ * own, so that its texts are printed as on that line written by itself.
+ */
+function holdsSemicolonAfterSplit(
+  source: Source,
+  line: number,
+  offset: number,
+): boolean {
+  const breaks = splitBreaksOf(source, line)
+  if (breaks === undefined) return false
+  const next = findFirstIndex(breaks, (at) => at > offset)
+  return keepsOwnSemicolonIn(
+    source,
+    next === 0 ? line : breaks[next - 1],
+    breaks[next] ?? lineEndOf(source, line),
   )
 }
 

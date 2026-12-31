@@ -457,12 +457,59 @@ function isDroppedBeforeBreak(
 }
 
 /**
+ * The offsets of the `;` of the run of two or more that ends the line, up to
+ * `end`, where the printer drops the run (see `endsGraphLine`), and none
+ * otherwise. The run starts after the last of `tokens` that is no `;`, and
+ * outside comments and directives. The `;` that the line rule ignores is no
+ * token, so the characters are read.
+ */
+function findLineEndRun(
+  source: Source,
+  tokens: readonly Token[],
+  end: number,
+): ReadonlySet<number> {
+  const run = new Set<number>()
+  let first = end
+  const from = tokens.findLast((token) => token.value !== ";")?.range[1] ?? end
+  for (let at = end - 1; at >= from; at--) {
+    const character = source.text[at]
+    if (character === ";" && findTriviaAt(source, at) === undefined) {
+      run.add(at)
+      first = at
+    } else if (!isWhitespace(character) || isLineSeparator(character)) break
+  }
+  // A single `;` is decided with those that stand before a break.
+  return run.size > 1 &&
+    endsGraphLine(source, first, end) &&
+    !followsComment(source, first) &&
+    !followsLineSeparator(source, first) &&
+    !separatesDirectionFromValue(source, first)
+    ? run
+    : new Set()
+}
+
+/**
+ * Whether the last of `tokens` that ends at or before `offset`, directives
+ * apart, is a `;` that the line rule ignores.
+ */
+function followsIgnoredSemicolon(
+  source: Source,
+  tokens: readonly Token[],
+  offset: number,
+): boolean {
+  const before = tokens.findLast(
+    ({ type, range }) => type !== "Directive" && range[1] <= offset,
+  )
+  return before !== undefined && source.ignoredSemicolons.has(before.range[0])
+}
+
+/**
  * Where the statements of the line that starts at `line` go to lines of their
  * own as where it holds no `;`, the offsets that start those lines: a statement
  * follows a description block, or, in a flowchart or an agentflow diagram, a
- * `;` separates two statements, and the line breaks change no reading
- * (docs/compatibility.md, Lines that hold a `;`). Undefined otherwise, and on
- * the `unsplitLines`.
+ * `;` separates two statements or a run of `;` that the printer drops ends the
+ * line, and the line breaks change no reading (docs/compatibility.md, Lines
+ * that hold a `;`). Undefined otherwise, and on the `unsplitLines`.
  */
 export function splitBreaksOf(
   source: Source,
@@ -494,32 +541,56 @@ export function splitBreaksOf(
     while (at < end && isWhitespace(source.text[at])) at++
     if (at < end) found.add(at)
   }
-  const breaks = [...found].sort((a, b) => a - b)
+  const tokens = findTokensBetween(source, line, end)
+  const run = findLineEndRun(source, tokens, end)
+  const breaks = [...found].filter((at) => !run.has(at)).sort((a, b) => a - b)
+  // Two statements written alone on a line with a `;` that the rule ignores
+  // between them stay on it: a line break there would leave the `;` at the end
+  // of a line, or at the start of the next one, where it is read otherwise.
+  if (breaks.some((at) => followsIgnoredSemicolon(source, tokens, at)))
+    return undefined
   if (
     following === undefined &&
+    run.size === 0 &&
     !breaks.some((at) => textRead(source, line, at).trimEnd().endsWith(";"))
   )
     return undefined
   // The printer drops a `;` that only ends what goes to a line of its own, and
-  // the line rule may then ignore another one.
-  const tokens = findTokensBetween(source, line, end)
-  const drops = tokens
-    .filter((token) =>
-      isDroppedBeforeBreak(
-        source,
-        token,
-        breaks[findFirstIndex(breaks, (at) => at > token.range[0])] ?? end,
-      ),
-    )
-    .map(({ range }) => ({ range, replacement: "" }))
+  // those of a run that ends the line, and the line rule may then ignore
+  // another one.
+  const drops = [
+    ...tokens
+      .filter(
+        (token) =>
+          !run.has(token.range[0]) &&
+          isDroppedBeforeBreak(
+            source,
+            token,
+            breaks[findFirstIndex(breaks, (at) => at > token.range[0])] ?? end,
+          ),
+      )
+      .map(({ range }) => range),
+    ...[...run].map((at): Range => [at, at + 1]),
+  ]
+    .sort(([a], [b]) => a - b)
+    .map((range) => ({ range, replacement: "" }))
   // Where `;` separate statements, the one after `end` is dropped wherever the
   // `end` goes, so it may as well be read.
   const separates = semicolonRulesOf(source).kind === "separators"
-  const leftOut = findSemicolonsToLeaveOutOnSplit(source, line, [], breaks)
+  // A run that ends the line goes whatever the breaks are, so where the line
+  // has one, the reading is compared with every drop made.
+  const leftOut = findSemicolonsToLeaveOutOnSplit(
+    source,
+    line,
+    run.size > 0 ? drops : [],
+    breaks,
+    [],
+  )
   const dropped = new Set(drops.map(({ range }) => range[0]))
   const splits =
     leftOut !== undefined &&
     leftOut.every((at) => {
+      if (run.has(at)) return true
       const before =
         tokens[findFirstIndex(tokens, ({ range }) => range[0] >= at) - 1]
       return (
@@ -1054,6 +1125,33 @@ export function holdsOwnSemicolonIn(
     },
     reading,
     countsCutValues,
+  )
+  return found
+}
+
+/**
+ * Whether the line that is printed from `start` to `end`, a part of a line that
+ * is split (see `splitBreaksOf`), keeps a `;` of the kind that
+ * `holdsOwnSemicolonIn` finds: one that the printer drops is not on the printed
+ * line.
+ */
+export function keepsOwnSemicolonIn(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  let found = false
+  visitOwnSemicolons(
+    source,
+    [start, end],
+    (offset) =>
+      findTokensBetween(source, offset + 1, end).every(
+        (token) => source.text.slice(...token.range).trim() === "",
+      ) && findTriviaBetween(source, offset + 1, end).length === 0,
+    (offset) => {
+      found ||= !isDroppedSemicolon(source, offset)
+    },
+    printedReadingOf(source),
   )
   return found
 }

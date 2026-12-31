@@ -2982,6 +2982,12 @@ agentflow-beta TB
 mermaid.js が分けた行を同じに読む場合だけです。
 そうでない行は、`E[style:#x;];F[y;]` のように、
 文とセミコロンを同じ行に保ちます。
+分けた行は、それぞれ単独で書かれた行と同じに整形します。
+`A[x;]; C[y]` は `A[x;]` と `C["y"]` に印字し、
+`;` が残る行のラベルは書かれたままです。
+フローチャートと同じく、
+2 行に分かれる 2 つの文の間に無視される `;`
+がある行は分けません（`A-->B;C[style:#x]; accDescr {}` など）。
 コロンと後続の`#`の間の空白の有無も保ちます。
 その文字が無視するセミコロンを選ぶためです。
 通常のトークン間の隙間は整形します。
@@ -2991,6 +2997,8 @@ mermaid.js が分けた行を同じに読む場合だけです。
 この末尾の無視セミコロンを落とすので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
+[fixture: kept-lines/split-lines-formatted-as-written-alone] [fixture:
+kept-lines/line-with-ignored-semicolon-before-a-description-block-kept]
 [fixture: kept-lines/line-rule-kept] [fixture: kept-lines/line-rule-colon-space]
 [fixture: kept-lines/line-rule-safe-terminal]
 [fixture: kept-lines/line-rule-shift-unsafe]

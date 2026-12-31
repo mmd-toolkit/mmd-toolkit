@@ -2776,15 +2776,21 @@ Reuse [Statements one per line](./flowchart.md#statements-one-per-line) and
 a semicolon can change which one Mermaid ignores. A line is therefore split at
 its separating `;` only where mermaid.js reads the split lines the same;
 otherwise it keeps all its statements and semicolons together, as
-`E[style:#x;];F[y;]` does. The presence of whitespace between a colon and a
-later `#` is kept, since those characters select the ignored semicolon. Ordinary
-token gaps still format. A sole terminal ignored semicolon can drop when no
-other candidate remains. [Flowchart](./flowchart.md#semicolons) and
-[swimlane](./flowchart.md#semicolons) diagrams drop this terminal ignored
-semicolon too;
+`E[style:#x;];F[y;]` does. Each line of a split line is formatted as where it is
+written by itself: `A[x;]; C[y]` is printed `A[x;]` and `C["y"]`, the label on
+the line that still holds a `;` staying as written. As in a flowchart, a line is
+not split where an ignored `;` stands between two statements that would go to
+two lines, as in `A-->B;C[style:#x]; accDescr {}`. The presence of whitespace
+between a colon and a later `#` is kept, since those characters select the
+ignored semicolon. Ordinary token gaps still format. A sole terminal ignored
+semicolon can drop when no other candidate remains.
+[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
+diagrams drop this terminal ignored semicolon too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form.
 
+[fixture: kept-lines/split-lines-formatted-as-written-alone] [fixture:
+kept-lines/line-with-ignored-semicolon-before-a-description-block-kept]
 [fixture: kept-lines/line-rule-kept] [fixture: kept-lines/line-rule-colon-space]
 [fixture: kept-lines/line-rule-safe-terminal] [fixture:
 kept-lines/line-rule-shift-unsafe] [fixture: kept-lines/line-rule-two-passes]

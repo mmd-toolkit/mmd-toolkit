@@ -362,16 +362,28 @@ the `;` goes with the split, since it only separates them.
 A `;` inside a statement or a comment, as in `A[x;]`, in `accTitle: a;b`, or in
 `%% c;d`, does not keep a line together: the line is split at its separating `;`
 where mermaid.js reads the split lines the same, so `A[x;]; B-->C` is printed
-`A[x;]` and `B --> C`. Where splitting would change which `;` mermaid.js
-ignores, the line keeps its statements and its `;`, which stay where they are,
-keeping whether whitespace was written on each side of them, a run of whitespace
-becoming one space. In `E[style:#x;];F[y;]`, mermaid.js ignores the `;` after
-`y`, and on a line of its own it would ignore the one after `x`. An `end` that
-closes a subgraph on such a line can still go to a line of its own, and a `;`
-after it be dropped, as [Semicolons](#semicolons) says. This is about a `;`
-outside closed directives; for one inside them, see
+`A[x;]` and `B --> C`. Each printed line is then formatted as where it is
+written by itself: on one that still holds a `;`, a text in quotes keeps them,
+so `C["y"] --> D[x;]; B` is printed `C["y"] --> D[x;]` and `B`. Where splitting
+would change which `;` mermaid.js ignores, the line keeps its statements and its
+`;`, which stay where they are, keeping whether whitespace was written on each
+side of them, a run of whitespace becoming one space. In `E[style:#x;];F[y;]`,
+mermaid.js ignores the `;` after `y`, and on a line of its own it would ignore
+the one after `x`. A line is not split either where an ignored `;` stands
+between two statements that would go to two lines:
+`A-->B;C[style:#x]; accDescr {}` keeps its statements, as
+`C[style:#x]; accDescr {}` written by itself does. An `end` that closes a
+subgraph on such a line can still go to a line of its own, and a `;` after it be
+dropped, as [Semicolons](#semicolons) says. This is about a `;` outside closed
+directives; for one inside them, see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
+[fixture:
+statements-one-per-line/split-line-that-holds-a-semicolon-keeps-quotes]
+[fixture:
+statements-one-per-line/line-with-ignored-semicolon-before-a-description-block-kept]
+[fixture:
+statements-one-per-line/line-with-ignored-semicolon-before-a-directive-and-a-description-block-kept]
 [fixture:
 statements-one-per-line/statements-before-a-subgraph-with-a-name-over-lines-split]
 [fixture:
@@ -2771,13 +2783,21 @@ of a line, as follows.
 
 Where only `;`s and whitespace other than U+2028 and U+2029 follow to the end of
 the line, all of them are dropped, the one that the line rule ignores among
-them: `A[style:#x];;` is printed `A[style:#x]`. Without any `;` the rule ignores
-none, and the end of the line ends the statement as the `;` did. They stay where
-a `;` before them on the line stays before a directive, since the rule would
-then ignore that one: `click A "https://style:#x"; %%{init: {}}%% ;` is not
-changed.
+them: `A[style:#x];;` is printed `A[style:#x]`. The end of the line ends the
+statement as the `;` did, and where the line holds no other `;`, the rule then
+ignores none. They are dropped on a line with a `;` in a text too, also where
+that line is split: `A[x;]; B[style:#x];;;` is printed `A[x;]` and
+`B[style:#x]`. In a subgraph, one of them that is a statement of its own stays,
+as said above: there, `B[style:#x];;;` is printed `B[style:#x]` and `;`. They
+stay too where the rule would then ignore another `;`: one in a text, as in
+`B[style:#x] --> A[x;];;`, or one before them on the line that stays before a
+directive, as in `click A "https://style:#x"; %%{init: {}}%% ;`.
 
-[fixture: semicolons/run-at-line-end-dropped] [fixture:
+[fixture: semicolons/run-in-a-subgraph-keeps-its-member] [fixture:
+semicolons/run-at-line-end-dropped] [fixture:
+semicolons/run-after-a-text-semicolon-dropped] [fixture:
+semicolons/run-at-the-end-of-a-split-line-dropped] [fixture:
+semicolons/run-read-otherwise-without-it-kept] [fixture:
 semicolons/run-with-blanks-at-line-end-dropped] [fixture:
 semicolons/before-directive-and-ignored-after-click-kept]
 

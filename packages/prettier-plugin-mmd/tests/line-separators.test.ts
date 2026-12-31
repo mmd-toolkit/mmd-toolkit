@@ -59023,12 +59023,12 @@ describe("a line separator on an agentflow line with semicolons", () => {
     [
       "agentflow: prints a space for U+2028 without `style` or `classDef`",
       'agentflow-beta TB\naccDescr {\u2028 a};B["b;x:"]-->C[#z];\n',
-      'agentflow-beta TB\n  accDescr: a\n  B["b;x:"] --> C["#z"]\n',
+      'agentflow-beta TB\n  accDescr: a\n  B["b;x:"] --> C[#z]\n',
     ],
     [
       "agentflow: prints a space for U+2028 when `:` precedes `style`",
       'agentflow-beta TB\naccDescr {\u2028 a};B["b;:style"]-->C[#z];\n',
-      'agentflow-beta TB\n  accDescr: a\n  B["b;:style"] --> C["#z"]\n',
+      'agentflow-beta TB\n  accDescr: a\n  B["b;:style"] --> C[#z]\n',
     ],
     [
       "agentflow: drops U+2028 when the statements move to separate lines",
