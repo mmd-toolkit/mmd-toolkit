@@ -7298,6 +7298,8 @@ mermaid.js の文書の例は `TD` を 58 回、`TB` を 4 回書くからです
 HTML のタグの中の `="v"` と `='v'` は、同じとみます。
 mermaid.js が HTML の属性の引用符を `'` に書き換えるからです（詳しくは
 [HTML 属性の引用符](../../spec/docs/common.ja.md#html-属性の引用符)）。
+タグは本文の全体から探すので、コメント行や後の `-->` のように、
+id の外で始まることも閉じることもあります。
 したがって、そのような subgraph がある flowchart では、
 ヘッダーを書かれたまま残し、ほかは `TD` と印字します。
 subgraph がない場合、外と接続でつながる subgraph だけの場合、
@@ -7349,6 +7351,8 @@ direction/header-graph-kept-with-renderer]
 [fixture: direction/header-td-kept]
 [fixture: direction/header-tb-subgraph-id-written-as-placeholder-kept]
 [fixture: direction/header-tb-subgraph-id-attribute-quotes-kept]
+[fixture: direction/header-tb-subgraph-id-quotes-in-tag-from-comment-kept]
+[fixture: direction/header-tb-subgraph-id-quotes-in-tag-closed-by-arrow-kept]
 [fixture: direction/header-tb-subgraph-id-quotes-outside-tag-kept]
 [fixture: direction/header-tb-subgraph-id-quotes-outside-tag-nested-kept]
 [fixture: direction/header-tb-subgraph-acc-title-of-vertex-id-kept]

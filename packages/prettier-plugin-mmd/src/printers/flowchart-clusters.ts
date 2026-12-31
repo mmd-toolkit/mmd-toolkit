@@ -10,6 +10,7 @@ import type {
   FlowchartStatement,
   FlowchartSubgraphStatement,
   FlowchartVertexGroup,
+  Node,
 } from "@mmd-toolkit/ast"
 import { appendItems, findNodes } from "./collections.ts"
 import { hasSpaceAroundBlocks } from "./flowchart-kept-lines.ts"
@@ -18,10 +19,11 @@ import type { Source } from "./source.ts"
 import { asPlaceholders } from "./member-descriptions.ts"
 import {
   findStructuralToken,
+  findTriviaAt,
   isWhitespace,
-  isWordCharacter,
   textRead,
 } from "./source.ts"
+import { findQuotesReadAsSingle } from "./tag-attributes.ts"
 
 /**
  * The id that a version that counts gives a subgraph whose one-word name,
@@ -295,42 +297,40 @@ export function directionsTaken(source: Source): ReadonlySet<number> {
 }
 
 /**
- * An id or a member as mermaid.js compares it: each entity as its placeholder
- * (member-descriptions.ts, asPlaceholders), and each `="v"` of an HTML tag as
- * `='v'`.
+ * An id or a member as mermaid.js compares it: the value of `node` with each
+ * entity as its placeholder (member-descriptions.ts, asPlaceholders), and each
+ * `"` that mermaid.js reads as `'` in an HTML tag as `'`. The tag can start
+ * and end outside the node (common.md of the specification, HTML attribute
+ * quotes).
  */
-function asComparedId(id: string): string {
-  return asPlaceholders(withSingleQuotedAttributes(id))
+function asComparedId(source: Source, node: Node, value: string): string {
+  return asPlaceholders(asQuotesAreRead(source, node, value))
 }
 
 /**
- * The text with each `="v"` inside an HTML tag as `='v'`, as mermaid.js writes
- * it before the text is read (docs/common.md of the specification, HTML
- * attribute quotes). A `"` outside a tag stays.
+ * The value of `node` with the quotes as mermaid.js reads them. The `"` of
+ * the value are those of the node outside its comments and directives, in
+ * order, without the two delimiters of a string.
  */
-function withSingleQuotedAttributes(text: string): string {
-  const characters = text.split("")
-  let open = text.indexOf("<")
-  while (open !== -1) {
-    let nameEnd = open + 1
-    while (isWordCharacter(text.charAt(nameEnd))) nameEnd++
-    if (nameEnd === open + 1) {
-      open = text.indexOf("<", nameEnd)
-      continue
-    }
-    const close = text.indexOf(">", nameEnd)
-    if (close === -1) break
-    let start = text.indexOf('="', nameEnd)
-    while (start !== -1 && start < close) {
-      const end = text.indexOf('"', start + 2)
-      if (end === -1 || end >= close) break
-      characters[start + 1] = "'"
-      characters[end] = "'"
-      start = text.indexOf('="', end + 1)
-    }
-    open = text.indexOf("<", close + 1)
+function asQuotesAreRead(source: Source, node: Node, value: string): string {
+  if (!value.includes('"')) return value
+  const written: number[] = []
+  const [start, end] = node.range
+  for (let offset = start; offset < end; offset++) {
+    if (
+      source.text[offset] === '"' &&
+      findTriviaAt(source, offset) === undefined
+    )
+      written.push(offset)
   }
-  return characters.join("")
+  const parts = value.split('"')
+  const inValue =
+    written.length === parts.length + 1 ? written.slice(1, -1) : written
+  const single = findQuotesReadAsSingle(source)
+  return parts.reduce(
+    (read, part, index) =>
+      `${read}${single.has(inValue[index - 1]) ? "'" : '"'}${part}`,
+  )
 }
 
 /**
@@ -377,7 +377,7 @@ function factsOf(
     collectMembers(source, diagram.body, false, facts, spacedNameId)
   } else {
     const global = new Set<string>()
-    collectFlowMembers(diagram.body, facts, global)
+    collectFlowMembers(source, diagram.body, facts, global)
     // mermaid.js takes the members of a `global` block out of every flow.
     for (const [index, cluster] of facts.clusters.entries()) {
       facts.clusters[index] = {
@@ -418,7 +418,7 @@ export function namesSubgraphId(
     }
   }
   for (const { name } of headers) {
-    const id = asComparedId(name.value.trim())
+    const id = asComparedId(source, name, name.value).trim()
     if (vertices.has(id) || otherIds.has(id) || (names.get(id) ?? 0) > 1)
       return true
   }
@@ -514,7 +514,7 @@ function findFlowMembers(
   const [first] = statements
   if (first === undefined) return []
   const facts = factsBefore(source, first.range[0])
-  const members = collectFlowMembers(statements, facts, new Set())
+  const members = collectFlowMembers(source, statements, facts, new Set())
   return members.filter((member) => member.trim() !== "")
 }
 
@@ -852,12 +852,13 @@ function collectMembers(
     switch (statement.type) {
       case "FlowchartVertexStatement": {
         for (const link of statement.links) {
-          if (link.id !== null) facts.otherIds.add(asComparedId(link.id.name))
+          if (link.id !== null)
+            facts.otherIds.add(asComparedId(source, link.id, link.id.name))
         }
         const groups = [
           statement.first,
           ...statement.links.map((link) => link.target),
-        ].map((group) => collectVertexGroup(group, facts))
+        ].map((group) => collectVertexGroup(source, group, facts))
         for (const [index, group] of groups.entries()) {
           const next = groups[index + 1]
           if (next === undefined) continue
@@ -872,24 +873,30 @@ function collectMembers(
         members.push(collectSubgraph(source, statement, facts, spacedNameId))
         break
       case "FlowchartStyleStatement":
-        facts.vertices.add(asComparedId(statement.id.name))
+        facts.vertices.add(
+          asComparedId(source, statement.id, statement.id.name),
+        )
         break
       case "FlowchartClassStatement":
         for (const id of statement.ids) {
-          if (id !== null) facts.vertices.add(asComparedId(id.name))
+          if (id !== null) facts.vertices.add(asComparedId(source, id, id.name))
         }
         break
       case "FlowchartClickCallbackStatement":
       case "FlowchartClickUrlStatement":
         for (const id of statement.ids) {
-          if (id !== null) facts.otherIds.add(asComparedId(id.name))
+          if (id !== null) facts.otherIds.add(asComparedId(source, id, id.name))
         }
         break
       case "FlowchartAccTitleStatement":
       case "FlowchartAccDescrStatement":
       case "FlowchartAccDescrBlockStatement":
         if (statement.value !== null) {
-          const value = asComparedId(statement.value.value)
+          const value = asComparedId(
+            source,
+            statement.value,
+            statement.value.value,
+          )
           members.push(value)
           // Only a subgraph takes the value as a member. It can name a
           // subgraph without naming a vertex (docs/flowchart.md, Subgraph header).
@@ -912,12 +919,13 @@ function collectMembers(
  * flowchart.md, Vertex statements).
  */
 function collectVertexGroup(
+  source: Source,
   group: FlowchartVertexGroup,
   facts: Facts,
 ): string[] {
   const ids: string[] = []
   for (const vertex of group.vertices) {
-    const id = asComparedId(vertex.id.name)
+    const id = asComparedId(source, vertex.id, vertex.id.name)
     ids.push(id)
     facts.vertices.add(id)
     if (vertex.cssClass !== null && id.includes(",")) {
@@ -934,6 +942,7 @@ function collectVertexGroup(
  * `global` block go to `global`.
  */
 function collectFlowMembers(
+  source: Source,
   statements: readonly AgentflowStatement[],
   facts: Facts,
   global: Set<string>,
@@ -946,7 +955,9 @@ function collectFlowMembers(
           statement.first,
           ...statement.links.map((link) => link.target),
         ].map((group) =>
-          group.vertices.map((vertex) => asComparedId(vertex.id.name)),
+          group.vertices.map((vertex) =>
+            asComparedId(source, vertex.id, vertex.id.name),
+          ),
         )
         for (const group of groups) {
           for (const id of group) facts.vertices.add(id)
@@ -962,26 +973,35 @@ function collectFlowMembers(
         break
       }
       case "AgentflowFlowStatement":
-        members.push(collectFlow(statement, facts, global))
+        members.push(collectFlow(source, statement, facts, global))
         break
       case "AgentflowConnectorStatement": {
-        const id = nameText(statement.name)
+        const id = nameText(source, statement.name)
         facts.vertices.add(id)
         members.push(id)
         break
       }
       case "AgentflowGlobalStatement":
-        for (const id of collectFlowMembers(statement.body, facts, global))
+        for (const id of collectFlowMembers(
+          source,
+          statement.body,
+          facts,
+          global,
+        ))
           global.add(id)
         break
       case "AgentflowStyleStatement":
-        facts.vertices.add(asComparedId(statement.id.name))
+        facts.vertices.add(
+          asComparedId(source, statement.id, statement.id.name),
+        )
         break
       case "AgentflowAccTitleStatement":
       case "AgentflowAccDescrStatement":
       case "AgentflowAccDescrBlockStatement":
         if (statement.value !== null)
-          members.push(asComparedId(statement.value.value))
+          members.push(
+            asComparedId(source, statement.value, statement.value.value),
+          )
         break
       case "AgentflowEmptyStatement":
         members.push(";")
@@ -995,15 +1015,16 @@ function collectFlowMembers(
 
 /** Records a flow after its body, and returns its id. */
 function collectFlow(
+  source: Source,
   statement: AgentflowFlowStatement,
   facts: Facts,
   global: Set<string>,
 ): string {
-  const members = collectFlowMembers(statement.body, facts, global)
+  const members = collectFlowMembers(source, statement.body, facts, global)
   const id =
     statement.name === null
       ? `subGraph${facts.clusters.length}`
-      : nameText(statement.name)
+      : nameText(source, statement.name)
   facts.clusters.push({
     id,
     members,
@@ -1016,12 +1037,16 @@ function collectFlow(
 }
 
 /** The text of the name of a flow or a connector, without the whitespace at its ends. */
-function nameText(name: AgentflowName): string {
+function nameText(source: Source, name: AgentflowName): string {
   const text = name.parts
-    .map((part) => (part.type === "AgentflowLabel" ? part.value : ""))
+    .map((part) =>
+      part.type === "AgentflowLabel"
+        ? asQuotesAreRead(source, part, part.value)
+        : "",
+    )
     .join("")
     .trim()
-  return asComparedId(text)
+  return asPlaceholders(text)
 }
 
 /** Whether `member` is the id of the flow, from its name or generated. */
@@ -1054,7 +1079,7 @@ function collectSubgraph(
     spacedNameId,
   )
   const id = subgraphId(source, statement, facts.clusters.length, spacedNameId)
-  const name = asComparedId(statement.name.value.trim())
+  const name = asComparedId(source, statement.name, statement.name.value).trim()
   facts.names.set(name, (facts.names.get(name) ?? 0) + 1)
   facts.clusters.push({
     id,
@@ -1087,7 +1112,7 @@ function subgraphId(
         hasSpaceBeforeOneWordName(source, statement)) ||
       hasSpaceAroundBlocks(source, statement))
     ? `subGraph${closed}`
-    : asComparedId(text.trim())
+    : asComparedId(source, statement.name, text).trim()
 }
 
 /**

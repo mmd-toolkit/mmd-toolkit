@@ -7061,26 +7061,28 @@ with each entity as the text that it puts in its place (see
 [Entities](../../spec/docs/common.md#entities)). Inside an HTML tag, `="v"` and
 `='v'` are taken as the same, since mermaid.js writes the quotes of an HTML
 attribute as `'` (see
-[HTML attribute quotes](../../spec/docs/common.md#html-attribute-quotes)). So
-the header stays as written where the flowchart has such a subgraph, and is
-printed `TD` otherwise: with no subgraph, with only subgraphs that a link joins
-to the outside, that have a direction of their own, or that are empty. It is
-printed `TD` too where some subgraph holds, at any depth, a member with its own
-id which no earlier subgraph has (a nested subgraph, a vertex, or another member
-that the specification counts, such as the value of an `accTitle`), as
-`subgraph I` does with `A --> I` inside it, whatever the other subgraphs of the
-flowchart are: every version that counts rejects such a figure, or draws it the
-same with `TB` and with `TD`. The members of a subgraph are those that the
-specification defines (a vertex that an earlier subgraph has belongs to that
-one; a nested subgraph is a member of the one around it, so its vertices are
-inside both), except that the value of an `accTitle` or `accDescr` statement and
-a `;`, which the list of the specification holds too, are no node of the figure:
-a subgraph that holds only them is empty, also where a `click` names the same id
-as such a value, unless the value is also the id of a vertex or of a subgraph of
-the flowchart, which the subgraph then holds. A link to the id of the subgraph
-itself, or from it, does not join it to the outside, and a `subgraph` in a
-label, an id, or a comment is no subgraph. A subgraph name of one word, without
-a title or quotes, after more than one whitespace character (see
+[HTML attribute quotes](../../spec/docs/common.md#html-attribute-quotes)). The
+tag is found in the whole text, so it can start and end outside the id, as in a
+comment line or at a later `-->`. So the header stays as written where the
+flowchart has such a subgraph, and is printed `TD` otherwise: with no subgraph,
+with only subgraphs that a link joins to the outside, that have a direction of
+their own, or that are empty. It is printed `TD` too where some subgraph holds,
+at any depth, a member with its own id which no earlier subgraph has (a nested
+subgraph, a vertex, or another member that the specification counts, such as the
+value of an `accTitle`), as `subgraph I` does with `A --> I` inside it, whatever
+the other subgraphs of the flowchart are: every version that counts rejects such
+a figure, or draws it the same with `TB` and with `TD`. The members of a
+subgraph are those that the specification defines (a vertex that an earlier
+subgraph has belongs to that one; a nested subgraph is a member of the one
+around it, so its vertices are inside both), except that the value of an
+`accTitle` or `accDescr` statement and a `;`, which the list of the
+specification holds too, are no node of the figure: a subgraph that holds only
+them is empty, also where a `click` names the same id as such a value, unless
+the value is also the id of a vertex or of a subgraph of the flowchart, which
+the subgraph then holds. A link to the id of the subgraph itself, or from it,
+does not join it to the outside, and a `subgraph` in a label, an id, or a
+comment is no subgraph. A subgraph name of one word, without a title or quotes,
+after more than one whitespace character (see
 [Subgraph header](#subgraph-header)) is a generated id in this rule, as the
 versions that draw the two headers differently read it. Every other version that
 counts draws the figure the same with the two, with the layout that each version
@@ -7106,6 +7108,8 @@ direction/header-tb-with-direction-statement] [fixture:
 direction/header-td-kept] [fixture: direction/header-tb-unlinked-subgraph-kept]
 [fixture: direction/header-tb-subgraph-id-written-as-placeholder-kept] [fixture:
 direction/header-tb-subgraph-id-attribute-quotes-kept] [fixture:
+direction/header-tb-subgraph-id-quotes-in-tag-from-comment-kept] [fixture:
+direction/header-tb-subgraph-id-quotes-in-tag-closed-by-arrow-kept] [fixture:
 direction/header-tb-subgraph-id-quotes-outside-tag-kept] [fixture:
 direction/header-tb-subgraph-id-quotes-outside-tag-nested-kept] [fixture:
 direction/header-tb-subgraph-acc-title-of-vertex-id-kept] [fixture:
