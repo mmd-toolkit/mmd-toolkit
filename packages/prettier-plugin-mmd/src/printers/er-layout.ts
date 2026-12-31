@@ -80,6 +80,7 @@ import {
   isSpaceOrTab,
   isStructural,
   isWhitespace,
+  isWordCharacter,
   findCoveringRange,
   textRead,
 } from "./source.ts"
@@ -702,11 +703,49 @@ export function layoutErStatement(
 }
 
 /**
+ * The pairs of `"` of an ER diagram that can be names, as far as the pairs are
+ * known, and where that ends. The oldest version that counts reads a name or a
+ * role from one `"` through the next, across lines, while only words,
+ * whitespace, and such pairs stand before it. Anything else can take a `"` in a
+ * way that is not followed here (an `accTitle` value, a `~` type, a tag whose
+ * quotes are rewritten), so nothing is known from there on.
+ */
+const findKnownQuotes = readOnceEach(
+  (
+    source: Source,
+    diagram: Node,
+  ): { readonly end: number; readonly pairs: readonly Range[] } => {
+    const pairs: Range[] = []
+    let open: number | undefined
+    for (let at = diagram.range[0]; at < diagram.range[1]; at++) {
+      if (findCoveringRange(source.removed, at) !== undefined) continue
+      const character = source.text.charAt(at)
+      if (character === '"') {
+        if (open === undefined) open = at
+        else {
+          // Only a pair on one line can be a name.
+          if (!textRead(source, open, at).includes("\n"))
+            pairs.push([open, at + 1])
+          open = undefined
+        }
+      } else if (
+        character === "<" ||
+        (open === undefined &&
+          !isWordCharacter(character) &&
+          !isWhitespace(character))
+      )
+        return { end: open ?? at, pairs }
+    }
+    return { end: open ?? diagram.range[1], pairs }
+  },
+)
+
+/**
  * The stretch from the first `"` that is read of a direction line of an ER
  * diagram through its last, an empty one where it has none. The oldest version
  * that counts reads the line as entities, so every name that it reads there
- * lies in this stretch, and which `"` starts one depends on the text before it
- * (docs/er.md, Direction).
+ * lies in this stretch, also where the pairs are not known (docs/er.md,
+ * Direction).
  */
 const findQuotedNames = readOnceEach(
   (source: Source, statement: Node): Range => {
@@ -742,6 +781,9 @@ export function isInQuotedDirectionName(
     textRead(source, from, to).includes("\n")
   )
     return false
+  const known = findKnownQuotes(source, source.root.body)
+  if (to <= known.end)
+    return findCoveringRange(known.pairs, from, to) !== undefined
   const [start, end] = findQuotedNames(source, statement)
   return start < from && to < end
 }

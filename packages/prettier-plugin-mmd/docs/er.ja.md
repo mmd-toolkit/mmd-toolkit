@@ -2405,14 +2405,14 @@ erDiagram
 空白 1 つで印字します（詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照）。
-ただし、行の最初の `"` から最後の `"` までの間の連なりは書かれたまま残します。
+ただし、引用符で書いた名前の一部になりうる連なりは、書かれたまま残します。
 対象にする版の一部は、その行をエンティティとして読みます。
 `"x   y" direction TB` は、そこではエンティティ `x   y` の名前になり、
 空白 1 つにすると、別のエンティティの名前と同じになることがあります。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-その外では、テキストと `direction` の間（離して書かれていれば）と、
+それ以外では、テキストと `direction` の間（離して書かれていれば）と、
 `direction` と値の間には空白 1 つを置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 `direction` とその値の間の空白とタブを、空白 1 つにします。
@@ -2427,26 +2427,38 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
-行の最初の `"` から最後の `"` までの間では、
-`direction` の横と値の横の空白も書かれたまま残します。
-10.9.8 がこの範囲で名前を読み、どの `"` が名前を始めるかは、
-前のテキストによって変わるためです。
-`"` の組からは、どの並びが名前の中にあるかが分かりません。
-`"x   direction TB   y"` は書かれたまま印字します。
-`"a   b"   direction   TB   "c"` のような、名前と名前の間の連なりも同じです。
-そこにある改行は、名前が改行を含めないので、外の改行と同じように扱います。
+連なりが名前の一部になりうるのは、1 行の中の `"` の組の 2 つの間にあるときです。
+`direction` の横と値の横の空白も同じです。
+10.9.8 は、`"` から次の `"` までを名前か役として読み、
+名前は改行を含まないためです。
+組が分かるのは、図の始めからその連なりまでに、単語と空白と `"` の組しかなく、
+そこに `<` がないときです。
+ほかのテキストは、`"` を別の読み方で取れます。
+`accTitle` の値、`~` で書く型、10.9.8 が引用符を書き換えるタグがその例です。
+ディレクティブとコメントの中の `"` は数えません。
+このため、`"x   direction TB   y"` は書かれたまま印字し、
+`erDiagram` の行のすぐ後の `"a   b"   direction   TB   "c"` は
+`"a   b" direction TB "c"` と印字します。
+組が分からないときは、
+行の最初の `"` から最後の `"` までの連なりをすべて残します。
+そこでは、組からは、どの連なりが名前の中にあるかが分からないためです。
+`A ||--|| B : r` の後の `"a   b"   direction   TB   "c"` は、
+書かれたまま印字します。
+連なりの中の改行は、引用符の外の改行と同じように扱います。
 改行は、この範囲を切りません。
 対象にする版の一部では、引用符で囲んだ役が改行を含み、
 行の終わりの `"` を取れるためです。
 `B : "x direction`、コメント行、`TB" "a   b"` では `a   b` が名前なので、
 その中の空白の並びは残ります。
-このため、`"x direction`、改行、
-`LR"  y"z"` は `"x direction LR"  y"z"` と印字します。
 
 [fixture: direction/quoted-gaps-kept]
 [fixture: direction/quoted-gaps-beside-a-directive-kept]
 [fixture: direction/quoted-line-break-joined]
 [fixture: direction/quoted-name-after-a-quote-that-starts-none-kept]
+[fixture: direction/quoted-gaps-after-quoted-lines-collapsed]
+[fixture: direction/quoted-gaps-after-other-text-kept]
+[fixture: direction/quoted-gaps-after-a-tag-mark-kept]
+[fixture: direction/quote-in-a-directive-or-a-comment-not-counted]
 [fixture: direction/gaps-outside-quotes-collapsed]
 [test: U+2028 between quotes before the `direction` of an ER direction line]
 [test: U+2028 between direction and its value inside quotes in an ER diagram]
@@ -2470,7 +2482,7 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: direction/text-both-sides-inner-whitespace-collapsed]
 [fixture: direction/case-kept] [fixture: direction/case-bt-rl-kept]
 
-この範囲の外では、`direction` と値の間の U+2028 と U+2029 も、
+残さない連なりでは、`direction` と値の間の U+2028 と U+2029 も、
 [行区切り](./sequence.ja.md#行区切り)の節が残す所を除いて、
 その 1 つの空白として印字します。
 [4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)が、
