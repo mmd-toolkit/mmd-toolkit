@@ -2569,8 +2569,10 @@ directive after a space ends the statement (see
 click-statements/erased-click-in-flow-with-trailing-whitespace-then-semicolon-line-then-statement]
 
 The line rule reads the text of a `%%` comment in the middle of a line, which an
-agentflow accepts, but not a directive: `A[style:]-->B %% #x;` keeps its arrow
-tight, while `C[style:]-->D %%{init:{"x":"#;"}}%%` is spaced as any other line.
+agentflow accepts, but not a directive: `E[style:]-->F[f]%% #x;` keeps its arrow
+tight. Where a space or a tab stands before the comment, it already separates
+the `:` from a `#` of the comment, so `A[style:]-->B %% #x;` is spaced as any
+other line, and so is `C[style:]-->D %%{init:{"x":"#;"}}%%`.
 
 [fixture: semicolons/line-rule-comment-read]
 
