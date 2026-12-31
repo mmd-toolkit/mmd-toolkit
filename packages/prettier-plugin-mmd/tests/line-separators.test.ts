@@ -50992,9 +50992,24 @@ const directiveAndCommentLineExamples: readonly (readonly [
     "kanban\n  S\n    A[x] %%{x}%%\u2028\n",
   ],
   [
+    "spaces at the end of a card id that goes on after a comment",
+    "kanban\n  S\n    A\u2028%% c\n    B  \n",
+    "kanban\n  S\n    A\u2028%% c\n    B  \n",
+  ],
+  [
+    "spaces at the end of a card id that goes on after a comment behind a directive",
+    "kanban\n  S\n    %%{wrap}%% A\u2028%% c\n    B  \n",
+    "kanban\n  S\n   %%{wrap}%% A\u2028%% c\n    B  \n",
+  ],
+  [
+    "spaces after a shape whose text goes on after a comment behind a directive",
+    "kanban\n  S\n    %%{wrap}%% A[x\u2028%% c\n    y]  \n",
+    "kanban\n  S\n   %%{wrap}%% A[x\u2028%% c\n    y]\n",
+  ],
+  [
     "a comment and spaces after the directive of a card",
     "kanban\n  S\n    A[x] %%{x}%%  %% c  \n",
-    "kanban\n  S\n    A[x] %%{x}%%  %% c  \n",
+    "kanban\n  S\n    A[x] %%{x}%%  %% c\n",
   ],
   [
     "a tab after the directive on the line of a column",
@@ -56223,7 +56238,7 @@ const kanbanDecorationDirectiveExamples: readonly (readonly [
   [
     "kanban icon line: a comment and spaces after the directive of a card",
     "kanban\n  S\n    A\n    ::icon(z)  %%{wrap}%%  %% c  \n",
-    "kanban\n  S\n    A\n    ::icon(z)  %%{wrap}%%  %% c  \n",
+    "kanban\n  S\n    A\n    ::icon(z)  %%{wrap}%%  %% c\n",
   ],
   [
     "kanban icon line: a no-break space before the directive of a card",
