@@ -561,7 +561,10 @@ export function layoutTreeviewStatement(
     ...layout,
     rules,
     joinedBefore,
-    omittedRanges: omitted,
+    // With what the layout of a description block leaves out.
+    omittedRanges: [...(layout.omittedRanges ?? []), ...omitted].sort(
+      (a, b) => a[0] - b[0],
+    ),
     atoms: protectSemicolonPrefixes(
       source,
       drawing === undefined ? start : treeviewContentStart(source, item),

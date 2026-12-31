@@ -1338,8 +1338,10 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
 
   - 括弧を移すと、行の規則が無視する `;` が変わるブロック。
     キーワードがほかの文と同じ行で後に続き、
-    `{` の行に無視される `;` があるものと、
-    `}` の行で `}` の後に無視される `;` があって、それがその場に残るか、
+    `{` の行に無視される `;` があるもの（ブロックが落とす `;` を除く。
+    [説明ブロックの行末の `;`](./compatibility.ja.md#説明ブロックの行末の-)
+    を参照）と、`}` の行で `}` の後に無視される `;` があって、
+    それがその場に残るか、
     `}` より前の別の `;` の後にあるものである（詳しくは
     [`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 
@@ -1354,7 +1356,7 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
 
     括弧を移すと、ほかの文のある行から `;` がなくなり、
     その行に文をまとめておく `;` がほかにないブロックも、書かれたまま残す。
-    文を区切るだけの `;` は、文をまとめておかない。
+    文を区切るだけの `;` と、ブロックが落とす `;` は、文をまとめておかない。
     移すと、もう一度の整形で文が分かれるためである。
     整形が自分の行に置く `end` と、sequence の図の `else`、`and`、`option` は、
     この文に数えない。
@@ -1362,7 +1364,9 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     [`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 
     [fixture:
-    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-closer]
+    flowchart/multi-line-values/accdescr-block-braces-kept-text-semicolon-before-closer]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-ignored-semicolon-before-closer]
     [fixture:
     state/multi-line-values/accdescr-block-braces-kept-semicolon-after-opener]
     [fixture:

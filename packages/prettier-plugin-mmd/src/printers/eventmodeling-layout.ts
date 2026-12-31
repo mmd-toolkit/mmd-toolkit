@@ -32,6 +32,7 @@ import {
   collectAtoms,
   collectValueNodes,
   expectToken,
+  findItemsForOwnLine,
   keptAsWritten,
   layoutKeywordHeader,
   protectSemicolonPrefixes,
@@ -187,8 +188,7 @@ function layoutCommonStatement(
   if (statement.type === "EventmodelingAccDescrBlockStatement") {
     const text = formatDescriptionBlock(
       source,
-      start,
-      end,
+      statement,
       indentationOf(options, 1),
     )
     if (text !== source.text.slice(start, end))
@@ -281,16 +281,33 @@ function holdsLineRuleTrigger(text: string): boolean {
  * of whitespace is replaced only by another run, never written or dropped:
  * mermaid.js reads the keyword and the braces into the description, which a
  * browser reads with each run as one space (docs/eventmodeling.md,
- * Description blocks).
+ * Description blocks). Directives that nothing else follows on the line of the
+ * `{` go on a line of their own, which adds a line break to the run that
+ * follows them.
  */
 function formatDescriptionBlock(
   source: Source,
-  start: number,
-  end: number,
+  statement: EventmodelingAccDescrBlockStatement,
   indent: string,
 ): string {
   const { text } = source
+  const [start, end] = statement.range
   const open = openingBraceOf(source, start, end)
+  const moved = findItemsForOwnLine(
+    source,
+    {
+      range: statement.range,
+      value: statement.value,
+      closed: statement.closed ?? true,
+    },
+    open + 1,
+  )
+  // Where the directives start, when only spaces and tabs stand before them.
+  let ownLine =
+    moved !== undefined &&
+    [...text.slice(open + 1, moved.start)].every(isSpaceOrTab)
+      ? moved.start
+      : undefined
 
   // Between the keyword and the brace, a directive keeps the whole of it as
   // written, and so does a diagram that the line rule can read.
@@ -301,6 +318,12 @@ function formatDescriptionBlock(
       keepsDescriptionHeads(source, body))
   let result = keepsHead ? text.slice(start, open) : ""
   for (let position = keepsHead ? open : start; position < end;) {
+    if (ownLine !== undefined && position === open + 1) {
+      result += `\n${indent}`
+      position = ownLine
+      ownLine = undefined
+      continue
+    }
     const directive = findDirectiveRangeAt(source, position)
     if (directive !== undefined) {
       result += text.slice(position, directive[1])

@@ -332,9 +332,11 @@ function ignoredSemicolonsOnBlockLines(text: string, root: Root): number[] {
  * the line rule ignores right after a `classDef` or `style` statement, and the
  * last character of such a statement, those that the line rule ignores on a
  * line where a description block ends (docs/compatibility.md, Lines that hold
- * a `;`), and in a mindmap the `;` that the line rule ignores between the text
- * of a node and its shape (docs/mindmap.md, Node text). Every other `;`,
- * including grammatical punctuation and text, stays.
+ * a `;`), in a mindmap the `;` that the line rule ignores between the text of
+ * a node and its shape (docs/mindmap.md, Node text), and in every diagram the
+ * `;` that the line rule ignores at the end of a line of a description block
+ * (docs/compatibility.md, A `;` at the end of a line of a description block).
+ * Every other `;`, including grammatical punctuation and text, stays.
  */
 function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
   const offsets = new Set(ignoredSemicolonsOnBlockLines(text, root))
@@ -365,6 +367,12 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
     if (text[range[1] - 1] === ";") offsets.add(range[1] - 1)
   })
 
+  /** The directive that starts at `start`. */
+  function directiveStartingAt(start: number): Range | undefined {
+    return root.directives.find((candidate) => candidate.range[0] === start)
+      ?.range
+  }
+
   /** The directive that ends at `end`. */
   function directiveEndingAt(end: number): Range | undefined {
     return root.directives.find((candidate) => candidate.range[1] === end)
@@ -388,8 +396,34 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
     }
     if (ends.has(position) || closesBlock(token.range[0]))
       offsets.add(token.range[0])
+    const block = descriptionLineEndedBy(token.range[0])
+    if (block === undefined) continue
+    offsets.add(token.range[0])
+    // Of two `;` around the `}`, the one that stays can be written as either.
+    if (text[block[1]] === ";") offsets.add(block[1])
   }
   return offsets
+
+  /**
+   * The `accDescr` block in which the `;` at `offset` has only whitespace and
+   * directives before the end of its line or the `}`.
+   */
+  function descriptionLineEndedBy(offset: number): Range | undefined {
+    const block = accessibilityNodesOf(root).find(
+      ({ range }) => range[0] <= offset && offset < range[1],
+    )?.range
+    if (block === undefined || !text.slice(block[0], offset).includes("{"))
+      return undefined
+    let position = offset + 1
+    for (;;) {
+      const directive = directiveStartingAt(position)
+      if (directive !== undefined) position = directive[1]
+      else if (text[position] !== "\n" && text[position]?.trim() === "")
+        position++
+      else break
+    }
+    return text[position] === "\n" || text[position] === "}" ? block : undefined
+  }
 
   /** Whether the token is written as the closing of a block. */
   function isClosing({ value }: Root["tokens"][number]): boolean {

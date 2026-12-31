@@ -1469,6 +1469,24 @@ eventmodeling/description-blocks/description-closer-column-normalized-by-setter]
 
 [fixture: eventmodeling/description-blocks/description-slash-yaml-are-content]
 
+Closed directives that nothing else follows on the line of the `{` of a block
+that holds text go on a line of their own, also where they touch the `{`, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it in the other
+diagram types (see
+[Description block indentation](./compatibility.md#description-block-indentation)).
+mermaid.js removes a directive, so this too changes only the whitespace that the
+description holds between the `{` and the text. A U+2028 or a U+2029 between the
+`{` and such a directive keeps it on the line of the `{`: the description holds
+that character, and in its place the browser computes a different description.
+
+[fixture: eventmodeling/description-blocks/opener-directive-own-line] [fixture:
+eventmodeling/global-directives/header-acc-descr-block-touching-directive-own-line]
+[fixture: eventmodeling/description-blocks/opener-directive-before-text]
+[fixture:
+eventmodeling/description-blocks/opener-directive-in-a-block-without-text]
+[test: eventmodeling: keeps U+2028 before an opening-line description directive]
+[test: eventmodeling: keeps U+2029 before an opening-line description directive]
+
 [corpus fixture: eventmodeling/gram-description-block-empty-after-removal]
 
 [corpus fixture: eventmodeling/common-description-repeat]

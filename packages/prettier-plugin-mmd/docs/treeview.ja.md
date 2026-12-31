@@ -2586,11 +2586,11 @@ treeView-beta
 Prettier が `x = { }` を `x = {}` と印字するのと同じで、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 行の規則が無視する `;` もテキストではありません。
-書かれた `;` があるために縮められないときは、
-`;` を残して空のブロックの配置にします。
-同じ行の手前にある説明のブロックは、その行に残します。
-2 つのブロックを別の行にすると `;` が説明の文字になり、
-対象にするどの版でも図のアクセシビリティの説明が変わります。
+その `;` を落とすところでは（詳しくは
+[説明ブロックの行末の `;`](./compatibility.ja.md#説明ブロックの行末の-)
+を参照）、それを除いた空のブロックとして印字するので、
+`accDescr {style:#x}accDescr { ; }` は、
+`accDescr: style:#x` と `accDescr {}` の 2 行になります。
 
 [fixture: description-blocks/block-empty]
 [fixture: description-blocks/block-ignored-semicolon-interior]
@@ -2831,30 +2831,16 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
-行の規則が無視する `;` の前の空白とタブは、
+行の規則が無視する `;` の前の空白とタブは、`;` が残るところでは、
 テキストのほかの連なりと同じに印字します。
-ただし、テキストの末尾については、後で述べる例外があります。
-コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+`;` を落とすところは
+[説明ブロックの行末の `;`](./compatibility.ja.md#説明ブロックの行末の-)
+が述べます。
 コロンの形になるブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
-独立した行の `}` まで空白しか続かないところでは、
-U+2028 や U+2029 を横の空白とともに落とします。
-行の規則が無視する `;` が `accDescr` と `{` のある行にあるときは、
-同じ行でその後に U+2028 か U+2029 があるか、
-空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
-ブロックを書かれたまま残します。
-行の規則が無視する `;` の行の `}` まで、
-空白とディレクティブしか続かないところでは、`;` の前の空白を印字しません。
-ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときと、
-その `;` の後に U+2028 か U+2029 があるときと、
-`;` とその後のディレクティブの間に空白とタブ以外の空白文字があるときは、
-ブロックを書かれたまま残します。
-また、`}` の行に、行の規則が無視する `;` があり、
-その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときも、
-ブロックを書かれたまま残します。
-ブロックを書かれたまま残さず、`}` の前の空白に U+2028 も U+2029 もないとき、
-`}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
-なければ入れません。
+コロンの形で印字しないブロックでは、テキストの末尾で、
+独立した行の `}` まで空白しか続かないところの U+2028 や U+2029
+を横の空白とともに落とします。
 
 [test: accessibility blocks: treeview runs before an ignored semicolon that text follows]
 [test: accessibility blocks: treeview runs before an ignored semicolon in a text of two lines]
@@ -2877,10 +2863,10 @@ U+2028 や U+2029 を横の空白とともに落とします。
 [test: accessibility blocks: treeview no-break-space-before-brace-one-space]
 [test: accessibility blocks: treeview whitespace-before-line-separators-kept]
 [test: accessibility blocks: treeview whitespace-at-the-end-of-the-text]
-[test: accessibility blocks: treeview ignored-semicolon-on-the-brace-line-then-U+2028-kept]
-[test: accessibility blocks: treeview ignored-semicolon-after-another-on-the-brace-line-kept]
+[test: accessibility blocks: treeview ignored-semicolon-on-the-brace-line-then-U+2028-dropped]
+[test: accessibility blocks: treeview ignored-semicolon-after-another-on-the-brace-line-converted]
 [test: accessibility blocks: treeview ignored-semicolon-after-another-with-the-brace-on-its-own-line]
-[test: accessibility blocks: treeview no-break-space-between-an-ignored-semicolon-and-a-directive-converted]
+[test: accessibility blocks: treeview no-break-space-between-an-ignored-semicolon-and-a-directive-dropped]
 [test: accessibility blocks: treeview line joined by a comment line keeps its spaces]
 [test: accessibility blocks: treeview line joined by a comment line before the brace]
 

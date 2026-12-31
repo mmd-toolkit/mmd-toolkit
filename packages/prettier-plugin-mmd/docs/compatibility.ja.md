@@ -978,7 +978,6 @@ railroad、swimlane、agentflow、use case。
 | [Wardley](./wardley.ja.md#hidden-の境界)                                                                                 | `component Space [0.3, 0.6]%%{!end}%%` 後の空白、LF、次の component                                                                                                                                                                                                                                                              | 同じ 2 行で末尾空白なし                                                            | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 11.14.0、11.17.2、12.0.0、12.3.0 が空白のない形を拒否する                                                                                                  | [fixture: wardley/hidden-boundaries/hidden-closing-space]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | [Wardley](./compatibility.ja.md#テキストの引用符)                                                                        | `component "A"---`                                                                                                                                                                                                                                                                                                               | `component A---`                                                                   | [3](./printed-form.ja.md#3-綴り)                                             | 11.17.2、12.0.0、12.3.0 が、もう一方の形を拒否する                                                                                                                     | [fixture: wardley/names-and-quotes/name-touching-a-hidden-yaml-block-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [Wardley](./wardley.ja.md#名前と引用)                                                                                    | 矢印のない辺の 2 つの名前 `"A" "B"`                                                                                                                                                                                                                                                                                              | `A B`                                                                              | [3](./printed-form.ja.md#3-綴り)                                             | 対象の全版: 11.14.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                                                  | [corpus fixture: wardley/db-bare-link]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| [treeView](./treeview.ja.md#description-blocks)                                                                          | `accDescr {style:#x}accDescr { ; }` の 2 つのブロックを 1 行に置く形                                                                                                                                                                                                                                                             | 2 つのブロックを別の行にする形                                                     | [2](./printed-form.ja.md#2-prettier-にない種類の隙間)                        | 対象の全版: 11.14.0、11.17.2、12.0.0、12.3.0 は別のアクセシビリティの説明にします                                                                                      | [fixture: treeview/description-blocks/block-ignored-semicolon-interior]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [treeView](./treeview.ja.md#names)                                                                                       | 引用符つきの `"name"`                                                                                                                                                                                                                                                                                                            | `name`                                                                             | [3](./printed-form.ja.md#3-綴り)                                             | 11.14.0 が、引用符で囲んだ名前だけを読む                                                                                                                               | [fixture: treeview/names/quoted-name-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [treeView](./treeview.ja.md#comments)                                                                                    | 字下げで書いた木の 2 つのノードの間で、行に一つだけあり、次の行がコメント行でない、1 桁目の独立したディレクティブ                                                                                                                                                                                                                | ディレクティブを 1 段深くした形                                                    | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 11.14.0、11.17.2、12.0.0、12.3.0 はもう一方の形で次のノードを子として読むか、title の後で拒否する                                                          | [fixture: treeview/comments/standalone-directive-column-one]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | [treeView](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)                                                   | ノードのテキストの `T`、空白 2 つ、`%%{init: {`、U+2028 か U+2029、`}}%%`                                                                                                                                                                                                                                                        | ディレクティブの前を空白 1 つにした同じ形                                          | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 11.17.2、12.0.0、12.3.0 は、ラベルを `T  }}%%` と描き、図の幅は 89.6 px で、空白 1 つのとき 84.8 px                                                                    | [test: the text of a treeView node with a directive that holds a line break or a semicolon]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -6134,7 +6133,9 @@ mermaid.js はディレクティブを除くので、その連なりは説明の
 ただし、コロンの形で印字するブロックは、その行の決まりに従います。
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
-ただし、テキストの末尾については、図の種類の規則の文書が述べる形になります。
+ただし、
+`;` を落とすところは [説明ブロックの行末の `;`](#説明ブロックの行末の-) が述べ、
+テキストの末尾については、図の種類の規則の文書が述べる形になります。
 本文の途中にある U+2028 と U+2029 は、
 Chromium が改行ではなく本文の文字として読むので、書かれたまま残ります。
 代わりに空白を置くと、図が説明を出すところでは、
@@ -6168,7 +6169,7 @@ mermaid.js は本文の両端の空白を取り除くので、
 [test: accessibility blocks: pie runs before an ignored semicolon that only a directive follows]
 [fixture: pie/description-blocks/block-run-before-ignored-semicolon]
 [test: accessibility blocks: pie line-separator-kept-on-a-line-with-an-ignored-semicolon]
-[test: accessibility blocks: c4 line-separator-kept-in-a-block-over-lines-with-a-semicolon]
+[test: accessibility blocks: c4 line-separator-after-the-brace-of-a-block-with-a-semicolon]
 [test: accessibility blocks: state line-separator-before-a-brace-in-the-text-converted]
 [test: accessibility blocks: state line-separator-before-a-directive-after-the-text-converted]
 [test: accessibility blocks: state line-separators-before-and-inside-the-text-converted]
@@ -6183,40 +6184,34 @@ mermaid.js は本文の両端の空白を取り除くので、
 コロンの形になるブロックは、
 [1 行の説明ブロック](#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
-U+2028 や U+2029 を横の空白とともに落とし、
-行の規則が無視する `;` の前の空白は空白 1 つにします。
-ただし C4 と treeView の図と、ブロックの中でその `;` の行より前の行にテキスト、
-コメント、ディレクティブのどれかがあるユースケース図では、書かれたまま残します。
+U+2028 や U+2029 を横の空白とともに落とします。
+ユースケース図の複数行のブロックで、本文の終わりに `;` が 2 つあるときは、
+ブロックの中でその `;` の行より前の行にテキスト、コメント、
+ディレクティブのどれかがあれば、その前の空白を書かれたまま残します。
 `{` の直後に空白を挟まず続けて書いたディレクティブは、ここでは数えません。
-そういう行が前にないユースケース図では、`;` の行で `;` の後が空白と `;` だけで、
+そういう行が前になければ、`;` の行の後に何もないところと、
 その後の行がコメント行、ディレクティブ行、空行だけで、
-その最後がコメントのある行で、`}` がそのすぐ次の行の先頭にあるところでも、
+その最後がコメントのある行で、`}` がそのすぐ次の行の先頭にあるところでは、
 空白 1 つにします。
 最後のコメント行と `}` の間にディレクティブ行か空行があるときは、
 書かれたまま残します。
-そうした `;` が `accDescr` と `{` のある行にあるときは、
-同じ行でその後に U+2028 か U+2029 があるか、
-空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
-ブロックを書かれたまま残します。
-その `;` の行の `}` まで U+2028 と U+2029 以外の空白しか続かないところでは、
-`;` の前の空白を印字しません。
-ただし、ブロックを書かれたまま残すところは除きます。
-一部の図種でもう 1 つの `;` が前にあるブロックや、
-C4 で `;` のために書かれたまま残すブロックです。
-C4 については[説明ブロック](./c4.ja.md#説明ブロック)を参照してください。
+行の規則が無視する `;` が `accDescr` と `{` のある行にあるときは、
+同じ行でその後に U+2028 か U+2029 があって、
+ブロックの本文かディレクティブが続くか、
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があって、
+その `;` が `{` と `}` を持つ行にあれば、ブロックを書かれたまま残します。
+どの `;` を落とすかは [説明ブロックの行末の `;`](#説明ブロックの行末の-)
+が述べます。
 `}` の前に何が来るか、ディレクティブやもう 1 つの `;` があるとどうなるかは、
 各図種の規則に書いています。
-ブロックの `}` が単独の行に移るときも、そうした `;` は本文の行の末尾に残ります。
-
-[fixture: flowchart/multi-line-values/accdescr-block-braces-space-before-semicolon-dropped]
 
 [test: accessibility blocks: flowchart whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: pie whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: c4 whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: treeview whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: usecase whitespace-at-the-end-of-the-text]
-[test: accessibility blocks: class ignored-semicolon-on-the-brace-line-then-U+2028-kept]
-[test: accessibility blocks: class ignored-semicolon-after-another-on-the-brace-line-kept]
+[test: accessibility blocks: class ignored-semicolon-on-the-brace-line-then-U+2028-dropped]
+[test: accessibility blocks: class ignored-semicolon-after-another-on-the-brace-line-converted]
 [test: accessibility blocks: class ignored-semicolon-after-another-with-the-brace-on-its-own-line]
 [test: accessibility blocks: class U+2029-after-an-ignored-semicolon-before-the-brace]
 
@@ -6297,6 +6292,73 @@ eventmodeling 図も表にありません。
 そのブロックの形は、
 行末も含めて [Description blocks](./eventmodeling.ja.md#description-blocks)
 がすべて定めます。
+
+## 説明ブロックの行末の `;`
+
+mermaid.js の行の規則は、`style` か `classDef` を持つ行の最後の `;` を、
+[セミコロン](./flowchart.ja.md#セミコロン) が述べるとおりに、
+図を読む前に取り除きます。
+その `;` が説明ブロック（`accDescr { … }`）の本文の行を終えるか、
+`}` の前の本文を終え、後ろに閉じたディレクティブと空白しかないときは、
+整形器はそれを落とします。
+1 行のブロックでも同じで、
+`accDescr {style:#x ;}` は `accDescr: style:#x` と印字します。
+その前の空白のうち、行末で落とす空白は、`;` と一緒に落とします。
+最後でないテキスト行で、
+no-break space のように行末に残る空白が `;` の後に続くときは、
+`;` の前の空白も残ります。
+図、アクセシブルなテキスト、Db は、`;` がなくても同じで、
+文を終える `;` と同じに落とします（詳しくは
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形) を参照）。
+
+[fixture:
+flowchart/multi-line-values/accdescr-block-semicolon-at-line-end-dropped]
+[fixture:
+flowchart/multi-line-values/accdescr-block-semicolon-after-content-semicolon-dropped]
+[fixture:
+flowchart/multi-line-values/accdescr-block-semicolon-after-statement-dropped]
+[fixture:
+flowchart/multi-line-values/accdescr-block-one-line-semicolon-after-content-semicolon-dropped]
+[fixture:
+flowchart/multi-line-values/accdescr-block-braces-space-before-semicolon-dropped]
+[fixture: pie/description-blocks/block-ignored-semicolon-runs-collapsed] [test:
+accessibility blocks: flowchart a no-break space after an ignored semicolon at
+the end of a line]
+[test: block semicolon: the `}` that touches the `;` touches the text]
+
+次の所では、`;` を残します。
+
+- その `;` を落とすと、行の規則が行の別の `;` を取り除き、
+  読まれる本文が変わる所。
+  取り除かれる `;` の前の空白だけを落とします。
+  複数行のブロックの行末の `x style:#x ; ;` は `x style:#x ;;` と印字します。
+
+  [fixture:
+  flowchart/multi-line-values/accdescr-block-two-semicolons-at-line-end-kept]
+  [fixture:
+  flowchart/multi-line-values/accdescr-block-semicolon-after-label-semicolon-kept]
+  [fixture: pie/description-blocks/block-two-semicolons-blanks-between]
+
+- 後ろに U+2028 か U+2029 があり、その文字の後ろに、本文の行、ディレクティブ、
+  コメントのような、空白と `}` 以外のものが続く所。
+
+  [test: block semicolon: U+2028 before a line of text keeps the `;`]
+  [test: block semicolon: U+2028 before a directive keeps the `;`]
+  [test: block semicolon: left out after a U+2028 on a line where an earlier one stays]
+
+- 書かれたまま印字する行。
+  たとえば、行の規則が取り除くもう 1 つの `;` が U+2028 の前に残り、
+  同じ行に `}` がある所では、`style:#x;`、U+2028、`style:#y;}` が、
+  書かれたまま残ります。
+
+  [test: block semicolon: a line of the `}` with an earlier ignored `;` stays as written]
+
+- C4 の、見出しか境界の呼び出しと本体の間のブロック。
+  書かれたまま残ります（詳しくは [説明ブロック](./c4.ja.md#説明ブロック)
+  を参照）。
+- eventmodeling 図。
+  すべての `;` を残します（詳しくは
+  [Semicolons](./eventmodeling.ja.md#semicolons) を参照）。
 
 ## 隠れた形の後の空白とタブ
 
@@ -16800,50 +16862,22 @@ U+FEFF、U+2028、U+2029）を含んでよく、本文の空白とタブの連�
 コメントが続くので波括弧を残すブロックでも、連なりは空白 1 つで印字します。
 gitGraph 図と C4 図では、
 `accDescr { a   b } %% c` を `accDescr { a b } %% c` と印字します。
-1 行に書いたブロックのうち、ブロック自身が持つ内容から、
-行の規則が無視する `;` で本文が終わるものも、
-同じ本文をコロンの形で書いた場合と同じに、
-コロンの形で印字します（詳しくは [`;` を含む行](#-を含む行)を参照）。
-本文とその `;` の間の空白は印字せず、
-本文の中のスペースとタブの連なりはスペース 1 つにします。
-`;` は行の末尾に残します。
-ただし、flowchart、agentflow、sequence 図、quadrant チャート、XY チャート、
-swimlane 図では `;` が文を区切るので、行を終える `;` は、
-[flowchart](./flowchart.ja.md#セミコロン)が文末の `;` を除くのと同じに除きます。
-この 6 つの図種では、その `;` を除くと行の規則が本文の `;` を無視するときは、
-`;` を残します。
-`accDescr { style:#x y;z; }` は `accDescr: style:#x y;z;` と印字します。
-また、同じ行でブロックの前に文か図のヘッダーがあるときは、
-波括弧を残します（flowchart の `A; accDescr {style:#x;}` と、
-`sequenceDiagram accDescr {style:#x;}`）。
-コロンの形ではそこで `;` を除くことになり、
-2 回目の整形が文を別々の行に分けるためです。
-この文と次の文以降の空白は、スペース、タブ、no-break space、U+3000、垂直タブ、
-改ページ、U+FEFF のことで、改行（LF、CR）、U+2028、U+2029 は含みません。
+本文の終わりの、行の規則が無視する `;` は落とし、
+ブロックはそれを除いた同じブロックと同じに印字します（詳しくは
+[説明ブロックの行末の `;`](#説明ブロックの行末の-) を参照）。
+`accDescr { a   b style:#x  ; }` は `accDescr: a b style:#x` と印字します。
 図種を挙げない所では、この段落と次の 2 段落の例は pie チャートのものです。
-`accDescr { a   b style:#x  ; }` は `accDescr: a b style:#x;` と印字し、
-flowchart では `accDescr: a b style:#x` と印字します。
-その `;` の後ろにあるものは、行の本文の後ろと同じに印字します。
-ディレクティブは、原文で `;` との間に空白があれば `;` の後ろにスペース 1 つで、
-なければ `;` に接して印字し、2 つ目以降のディレクティブも、
-直前のディレクティブに対して同じに置きます。
+その `;` の後ろのディレクティブは、本文の後ろのものと同じに置きます。
 `accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` は
-`accDescr: a b style:#x; %%{x}%% %%{y}%%` と、
-`accDescr { a style:#x ;%%{x}%% }` は `accDescr: a style:#x;%%{x}%%` と、
-`accDescr {a style:#x  ;}` は `accDescr: a style:#x;` と印字します。
-`;` の後ろのディレクティブが改行や `;` を含むときも、同じに置きます。
+`accDescr: a b style:#x %%{x}%% %%{y}%%` と、
+`accDescr { a style:#x ;%%{x}%% }` は `accDescr: a style:#x %%{x}%%` と、
+`accDescr {  %%{x}%%  a   b style:#x  ;  %%{y}%% }` は
+`accDescr: %%{x}%% a b style:#x %%{y}%%` と印字します。
+改行や `;` を含むディレクティブも、同じに置きます。
 `accDescr { a   b style:#x  ; %%{x`、改行、
-`}%% }` は `accDescr: a b style:#x; %%{x`、改行、`}%%` と、
+`}%% }` は `accDescr: a b style:#x %%{x`、改行、`}%%` と、
 `accDescr { a   b style:#x  ; %%{init: {"a": "b;c"}}%% }` は
-`accDescr: a b style:#x; %%{init: {"a": "b;c"}}%%` と印字します。
-そこの no-break space は、空白と同じに扱うほうが本文が読みやすいので、
-そう扱います（詳しくは
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-を参照）。
-`accDescr { a style:#x  ;` と no-break space と `}` は `accDescr: a style:#x;`
-と印字し、`accDescr { a style:#x` と no-break space と `;}` も同じで、
-`accDescr { a   b style:#x  ;` と no-break space と `%%{x}%% }` は
-`accDescr: a b style:#x; %%{x}%%` と印字します。
+`accDescr: a b style:#x %%{init: {"a": "b;c"}}%%` と印字します。
 ディレクティブはその位置に残し、ブロックは、
 同じ本文をコロンの形で書いた場合と同じに印字します。
 本文の中のディレクティブの隣の空白は説明の一部なので、
@@ -16854,51 +16888,31 @@ pie 図では、`accDescr {a%%{init: {}}%%b}` のアクセシブルな説明は�
 ほかの版で `a` と `b` の間に空白が 2 つになります（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
-行の規則が無視する `;` で本文が終わるブロックには、上の文が扱わない形があり、
-整形ツールは次のように印字します。
-本文の中のディレクティブは、行と同じく本文の連なりを残し、
-`;` の前の空白は印字しません。
-`accDescr { a   b %%{x}%% c style:#x  ; }` は
-`accDescr: a   b %%{x}%% c style:#x;` と印字します。
-本文と `;` の間にあり、両側がスペースとタブだけのディレクティブは、行と同じく、
-本文の末尾のディレクティブです。
-本文の連なりはスペース 1 つになり、ディレクティブは、
-原文で本文との間に空白があれば本文の後ろにスペース 1 つで置き、
-ディレクティブの中身は書かれたままで、`;` はそれに接します。
-`accDescr { a   b style:#x  %%{x}%%  ; }` は `accDescr: a b style:#x %%{x}%%;`
-と、
-`accDescr { a   b style:#x  %%{x}%%  ;  %%{y}%% }` は
-`accDescr: a b style:#x %%{x}%%; %%{y}%%` と、
-`accDescr { a   b style:#x  %%{x`、改行、
-`}%% ; }` は `accDescr: a b style:#x %%{x`、改行、`}%%;` と印字します。
-本文の最初の語の前にディレクティブがある形も、
-本文の連なりはスペース 1 つにします。
-`accDescr {  %%{x}%%  a   b style:#x  ;  %%{y}%% }` は
-`accDescr: %%{x}%% a b style:#x; %%{y}%%` と印字します。
-無視される `;` の前に、空白かディレクティブだけを挟んである別の `;` は、
-本文の文字です。
+その `;` を除くと行の規則が本文の別の `;` を無視するときは、
+最後の `;` を残します。
+`accDescr { style:#x y;z; }` は `accDescr: style:#x y;z;` と印字します。
+空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときも、残します。
 `accDescr { a   b style:#x  ;  ; }` は `accDescr: a b style:#x ;;` と、
 `accDescr { a   b style:#x  ;  %%{x}%%  ; }` は
 `accDescr: a b style:#x ; %%{x}%%;` と印字します。
+この文の空白は、スペース、タブ、no-break space、U+3000、垂直タブ、改ページ、
+U+FEFF のことで、改行（LF、CR）、U+2028、U+2029 は含みません。
+本文の末尾の `;` より前に、行の規則が無視する別の `;` があるブロックは、
+波括弧を残し、末尾の `;` は落とします。
+`accDescr {classDef:#x;style:#y;}` は `accDescr {classDef:#x;style:#y}`
+と印字します。
 
-本文の末尾の `;` より前に、行の規則が無視する別の `;` があるブロックも、
-波括弧を残します。
-`accDescr {classDef:#x;style:#y;}` がその例です。
-
-`;` と `}` の間に U+2028 か U+2029 があるブロックは、
-その `;` が本文を終わらせず、
-本文の連なりと `;` の前の空白も含めて書かれたままにします。
-そのほかに何があっても、行の規則はその文字までを行として読み、
-行がその `;` で終わるので、文字をスペースにして印字すると、
+本文の末尾の `;` の後ろに U+2028 か U+2029 があり、
+その文字の後ろにディレクティブか本文が続くときは、その `;` を残し、
+ブロックを本文の連なりと `;` の前の空白も含めて書かれたままにします。
+`accDescr { a   b style:#x  ;`、U+2028、` %%{x}%% }` がその例です。
+行の規則はその文字までを行として読み、行がその `;` で終わるので、
+文字をスペースにして印字すると、
 ほかの場所で行が終わってしまいます（詳しくは
 [`;` が終わらせる行](#-が終わらせる行)を参照）。
-`accDescr { a   b style:#x  ;` と U+2028 と `}` がその例で、
-U+2029 でも同じです。
-`;` と文字の間にディレクティブがあるときも、文字の後ろにあるときも、
-スペースがその隣にあるときも同じです。
-`accDescr { a   b style:#x  ;`、U+2028、` %%{x}%% }`、
-`accDescr { a   b style:#x  ;  %%{x}%%`、U+2028、`}`、
-`accDescr {   a   b style:#x  ;`、U+2028、`  }` がその例です。
+その文字と `}` の間に空白しかないときは、文字は `;` とともに落とします。
+`accDescr {   a   b style:#x  ;`、U+2028、
+`  }` は `accDescr: a b style:#x` と印字します。
 
 [fixture: pie/description-blocks/block-directive-before-text-ignored-semicolon-then-directive]
 [fixture: gitgraph/title-and-common-values/block-directive-before-text-ignored-semicolon-then-directive]
@@ -16933,17 +16947,17 @@ U+2029 でも同じです。
 [fixture: radar/semicolons/block-two-semicolons-directive-between]
 [fixture: treemap/semicolons/block-two-semicolons-directive-between]
 [fixture: treeview/semicolons/block-two-semicolons-directive-between]
-[test: accessibility blocks: pie no-break-space-between-ignored-semicolon-and-directive-converted]
-[test: accessibility blocks: gitgraph no-break-space-between-ignored-semicolon-and-directive-converted]
-[test: accessibility blocks: c4 no-break-space-between-ignored-semicolon-and-directive-converted]
-[test: accessibility blocks: cynefin no-break-space-between-ignored-semicolon-and-directive-converted]
-[test: accessibility blocks: usecase no-break-space-between-ignored-semicolon-and-directive-converted]
-[test: accessibility blocks: architecture no-break-space-between-ignored-semicolon-and-directive-converted]
-[test: accessibility blocks: info no-break-space-between-ignored-semicolon-and-directive-converted]
-[test: accessibility blocks: packet no-break-space-between-ignored-semicolon-and-directive-converted]
-[test: accessibility blocks: radar no-break-space-between-ignored-semicolon-and-directive-converted]
-[test: accessibility blocks: treemap no-break-space-between-ignored-semicolon-and-directive-converted]
-[test: accessibility blocks: treeview no-break-space-between-ignored-semicolon-and-directive-converted]
+[test: accessibility blocks: pie no-break-space-between-ignored-semicolon-and-directive-dropped]
+[test: accessibility blocks: gitgraph no-break-space-between-ignored-semicolon-and-directive-dropped]
+[test: accessibility blocks: c4 no-break-space-between-ignored-semicolon-and-directive-dropped]
+[test: accessibility blocks: cynefin no-break-space-between-ignored-semicolon-and-directive-dropped]
+[test: accessibility blocks: usecase no-break-space-between-ignored-semicolon-and-directive-dropped]
+[test: accessibility blocks: architecture no-break-space-between-ignored-semicolon-and-directive-dropped]
+[test: accessibility blocks: info no-break-space-between-ignored-semicolon-and-directive-dropped]
+[test: accessibility blocks: packet no-break-space-between-ignored-semicolon-and-directive-dropped]
+[test: accessibility blocks: radar no-break-space-between-ignored-semicolon-and-directive-dropped]
+[test: accessibility blocks: treemap no-break-space-between-ignored-semicolon-and-directive-dropped]
+[test: accessibility blocks: treeview no-break-space-between-ignored-semicolon-and-directive-dropped]
 [test: accessibility blocks: U+2028 between an ignored semicolon and the closing brace]
 [test: accessibility blocks: U+2029 between an ignored semicolon and the closing brace]
 [test: accessibility blocks: U+2028 between an ignored semicolon and a directive]
@@ -16972,9 +16986,9 @@ U+2029 でも同じです。
 [fixture: xychart/accessibility-statements/block-ignored-semicolon-dropped]
 [fixture: pie/description-blocks/block-multiline-directive-before-ignored-semicolon-converted]
 [fixture: flowchart/accessibility-lines/block-ignored-semicolon-kept-after-another-in-the-text]
-[fixture: flowchart/accessibility-lines/block-ignored-semicolon-after-a-statement-kept]
-[fixture: sequence/multi-line-values/block-ignored-semicolon-after-end-kept]
-[fixture: sequence/multi-line-values/block-ending-semicolon-on-header-line-kept]
+[fixture: flowchart/accessibility-lines/block-ignored-semicolon-after-a-statement-converted]
+[fixture: sequence/multi-line-values/block-ignored-semicolon-after-end-converted]
+[fixture: sequence/multi-line-values/block-ending-semicolon-on-header-line-converted]
 [fixture: er/accessibility-statements/block-ignored-semicolon-after-a-statement-converted]
 [fixture: pie/description-blocks/block-two-ignored-semicolons-one-line-kept]
 [fixture: c4/description-blocks/semicolon-in-a-directive-after-the-brace-padded]
@@ -17264,17 +17278,17 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 [fixture: radar/semicolons/block-ignored-semicolon-then-two-directives-runs-collapsed]
 [fixture: treemap/semicolons/block-ignored-semicolon-then-two-directives-runs-collapsed]
 [fixture: treeview/semicolons/block-ignored-semicolon-then-two-directives-runs-collapsed]
-[fixture: pie/description-blocks/block-ignored-semicolon-touching-directive-kept]
-[fixture: gitgraph/title-and-common-values/block-ignored-semicolon-touching-directive-kept]
-[fixture: c4/description-blocks/acc-block-ignored-semicolon-touching-directive-kept]
-[fixture: cynefin/description-blocks/block-ignored-semicolon-touching-directive-kept]
-[fixture: usecase/direction-and-accessibility/block-ignored-semicolon-touching-directive-kept]
-[fixture: architecture/semicolons/block-ignored-semicolon-touching-directive-kept]
-[fixture: info/semicolons/block-ignored-semicolon-touching-directive-kept]
-[fixture: packet/semicolons/block-ignored-semicolon-touching-directive-kept]
-[fixture: radar/semicolons/block-ignored-semicolon-touching-directive-kept]
-[fixture: treemap/semicolons/block-ignored-semicolon-touching-directive-kept]
-[fixture: treeview/semicolons/block-ignored-semicolon-touching-directive-kept]
+[fixture: pie/description-blocks/block-ignored-semicolon-touching-directive-formatted]
+[fixture: gitgraph/title-and-common-values/block-ignored-semicolon-touching-directive-formatted]
+[fixture: c4/description-blocks/acc-block-ignored-semicolon-touching-directive-formatted]
+[fixture: cynefin/description-blocks/block-ignored-semicolon-touching-directive-formatted]
+[fixture: usecase/direction-and-accessibility/block-ignored-semicolon-touching-directive-formatted]
+[fixture: architecture/semicolons/block-ignored-semicolon-touching-directive-formatted]
+[fixture: info/semicolons/block-ignored-semicolon-touching-directive-formatted]
+[fixture: packet/semicolons/block-ignored-semicolon-touching-directive-formatted]
+[fixture: radar/semicolons/block-ignored-semicolon-touching-directive-formatted]
+[fixture: treemap/semicolons/block-ignored-semicolon-touching-directive-formatted]
+[fixture: treeview/semicolons/block-ignored-semicolon-touching-directive-formatted]
 [fixture: pie/description-blocks/block-ignored-semicolon-touching-brace-blanks-dropped]
 [fixture: gitgraph/title-and-common-values/block-ignored-semicolon-touching-brace-blanks-dropped]
 [fixture: c4/description-blocks/acc-block-ignored-semicolon-touching-brace-blanks-dropped]
@@ -17286,8 +17300,8 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 [fixture: radar/semicolons/block-ignored-semicolon-touching-brace-blanks-dropped]
 [fixture: treemap/semicolons/block-ignored-semicolon-touching-brace-blanks-dropped]
 [fixture: treeview/semicolons/block-ignored-semicolon-touching-brace-blanks-dropped]
-[fixture: wardley/semicolons/block-ignored-semicolon-line-converted]
-[fixture: railroad/semicolons/block-ignored-semicolon-line-converted]
+[fixture: wardley/semicolons/block-ignored-semicolon-line-formatted]
+[fixture: railroad/semicolons/block-ignored-semicolon-line-formatted]
 [test: accessibility blocks: pie no-break-space-after-ignored-semicolon-blanks-dropped]
 [test: accessibility blocks: pie no-break-space-before-ignored-semicolon-dropped]
 [test: accessibility blocks: gitgraph no-break-space-after-ignored-semicolon-blanks-dropped]
@@ -17878,9 +17892,9 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   [行区切り文字](./er.ja.md#行区切り文字)を参照してください）。
   空のブロックも、これらの所では区切り文字を残します。
   C4 図の、見出しの行と boundary の本体の前にある、
-  ディレクティブだけのブロックは、U+2028 と U+2029 を残し、
-  そのほかの空白は
-  [空の説明ブロック](./c4.ja.md#空の説明ブロック)のとおりに印字します。
+  ディレクティブだけのブロックは、
+  U+2028 と U+2029 を残します（詳しくは
+  [空の説明ブロック](./c4.ja.md#空の説明ブロック)を参照してください）。
   state 図は、そのような行を、
   その空白も含めて全体を書かれたまま残します（詳しくは
   [行区切り文字](./state.ja.md#行区切り文字)を参照してください）。
@@ -17913,8 +17927,8 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 [test: ER: a directive and U+2028 before a direction line]
 [test: state: a directive and U+2028 alone]
 [test: flowchart: a directive and U+2028 before a semicolon that the line rule would ignore]
-[fixture: c4/empty-description-blocks/header-directive-only-spaces-kept]
-[fixture: c4/empty-description-blocks/boundary-directive-only-opener-space-kept]
+[fixture: c4/empty-description-blocks/header-directive-only-spaces-dropped]
+[fixture: c4/empty-description-blocks/boundary-directive-only-spaces-dropped]
 [test: c4: a directive and U+2028 alone on the header line]
 [test: c4: a directive and U+2028 alone before a boundary body]
 [fixture: architecture/description-blocks/empty-block-directive-braces]
@@ -22785,8 +22799,11 @@ class 図では、コメントとディレクティブだけを持つブロッ�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
 Prettier は、本体の `{` の後のコメントを、本体の中の単独の行に印字するためです。
 `timeline LR` のように向きを持つ timeline の見出しの行と、
-event modeling の図と、`accDescr` の行の前に文があり、
-行の規則がその行の `;` を無視する所では、ディレクティブは `{` の行に残ります。
+`accDescr` の行の前に文があり、行の規則がその行の `;` を無視する所では、
+ディレクティブは `{` の行に残ります。
+event modeling の図では、説明が U+2028 と U+2029 を持つので、
+この 2
+つは残します（[説明ブロック](./eventmodeling.ja.md#description-blocks)を参照）。
 `{` の行でテキストが後に続くディレクティブは、そのテキストの行に置きます。
 括弧を単独の行に置くブロックでは、そのテキストの行も単独の行になります。
 
@@ -22800,7 +22817,7 @@ event modeling の図と、`accDescr` の行の前に文があり、
 [fixture: c4/description-blocks/opener-directive-trailing-dropped]
 [fixture: agentflow/accessibility/global-description-opener-directive-trailing-dropped]
 [fixture: timeline/header-and-direction/description-block-opener-directive-on-the-header-line]
-[fixture: eventmodeling/description-blocks/opener-directive-kept]
+[fixture: eventmodeling/description-blocks/opener-directive-own-line]
 [fixture: timeline/header-and-direction/description-block-opener-directive-without-a-direction]
 [fixture: pie/description-blocks/empty-line-after-moved-directive]
 [fixture: radar/description-blocks/kept-with-a-line-break-after-the-brace]

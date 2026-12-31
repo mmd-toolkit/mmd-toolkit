@@ -2493,18 +2493,20 @@ U+2028 before a swimlane label when style moves to another line] [test: U+2028
 before a style statement that moves to another line]
 
 A U+2028 or U+2029 after the `{` of a description block stays on a line whose
-statements stay together, as above. In a block that goes on over lines it also
-stays where the line rule ignores a `;` on the line of the `{`. An `end` that
-moves to a line of its own, and what follows it, do not belong to that line.
+statements stay together, as above, and not because the line rule ignores a `;`
+on that line. An `end` that moves to a line of its own, and what follows it, do
+not belong to that line.
 
-[test: flowchart: keeps U+2028 after the `{` on a line with an ignored `;`]
-[test: swimlane: keeps U+2028 after the `{` on a line with an ignored `;`]
-[test: flowchart: keeps U+2029 after the `{` on a line with an ignored `;`]
-[test: flowchart: keeps U+2028 after the `{` with a space after the ignored `;`]
-[test: flowchart: prints U+2028 after the `{` as a space without an ignored `;`]
-[test: flowchart: keeps U+2028 after the `{` on a line that is not split] [test:
-flowchart: keeps U+2028 after the `{` before spaces around an arrow] [test:
-flowchart: reads the line of the `{` only up to an `end` that moves]
+[test: flowchart: keeps U+2028 after the `{` on a line that keeps its statements
+and an ignored `;`] [test: flowchart: leaves out U+2028 after the `{` with the
+`;` that ends its line] [test: swimlane: leaves out U+2028 after the `{` with
+the `;` that ends its line] [test: flowchart: leaves out U+2029 after the `{`
+with the `;` that ends its line] [test: flowchart: leaves out U+2028 after the
+`{` with a space after the `;` that ends its line] [test: flowchart: prints
+U+2028 after the `{` as a space without an ignored `;`] [test: flowchart: keeps
+U+2028 after the `{` on a line that is not split] [test: flowchart: keeps U+2028
+after the `{` before spaces around an arrow] [test: flowchart: reads the line of
+the `{` only up to an `end` that moves]
 
 A `;` at the end of a statement is kept too when a directive follows it on the
 same line: without the `;`, the whitespace before the directive would be read as
@@ -4997,27 +4999,18 @@ its lines, as a statement with such a comment line does (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
-the text are, with the exceptions at the end of the text below. At the end of
-the text of a block that is not printed with the colon there are exceptions (see
+the text are where the `;` stays;
+[A `;` at the end of a line of a description block](./compatibility.md#a--at-the-end-of-a-line-of-a-description-block)
+says where it is left out. At the end of the text of a block that is not printed
+with the colon, where only whitespace follows up to a `}` on a line of its own,
+a U+2028 or a U+2029 is dropped with the whitespace beside it (see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
-Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
-U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
-that the line rule ignores is printed as one space. Where such a `;` stands on
-the line that holds both `accDescr` and the `{`, the block stays as written if a
-U+2028 or a U+2029 follows it on that line, or if another `;`, with only
-whitespace and directives between them, stands before it. Where only whitespace
-other than a U+2028 or a U+2029 follows such a `;` up to a `}` on its line, the
-whitespace before the `;` is not printed; the same holds where directives stand
-among that whitespace and text stands on the line of the `{`. The block stays as
-written, though, after another `;` with only whitespace and directives between
-them. Where the block does not stay as written and no directive follows the `;`,
-one space stands before the `}` where whitespace stood on either side of the
-`;`. The formatter keeps a whitespace character other than a space, a tab, or a
-form feed at the end of a line of text, such as a no-break space, as written
-where the block keeps its braces and something other than whitespace follows it
-before the `}`. Elsewhere, and where the only line of text stands on the line of
-the `{`, it prints it as it prints spaces and tabs there. At the end of a line
-of text other than the last, a no-break space and a U+3000 change the accessible
+The formatter keeps a whitespace character other than a space, a tab, or a form
+feed at the end of a line of text, such as a no-break space, as written where
+the block keeps its braces and something other than whitespace follows it before
+the `}`. Elsewhere, and where the only line of text stands on the line of the
+`{`, it prints it as it prints spaces and tabs there. At the end of a line of
+text other than the last, a no-break space and a U+3000 change the accessible
 text, so they stay as written.
 
 [test: accessibility blocks: flowchart runs before an ignored semicolon that

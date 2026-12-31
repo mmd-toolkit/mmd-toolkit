@@ -953,7 +953,6 @@ drawing shows that no version that counts needs the form.
 | [Wardley](./wardley.md#hidden-boundaries)                                                                                    | `component Space [0.3, 0.6]%%{!end}%%` with a space before LF and a next component                                                                                                                                                                                                                                                                                                     | the same lines without that space                                                                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 11.14.0, 11.17.2, 12.0.0, 12.3.0 reject the form without the space                                                                              | [fixture: wardley/hidden-boundaries/hidden-closing-space]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | [Wardley](./compatibility.md#the-quotes-of-a-text)                                                                           | `component "A"---`                                                                                                                                                                                                                                                                                                                                                                     | `component A---`                                                                                                        | [3](./printed-form.md#3-a-spelling)                                                        | 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                                                           | [fixture: wardley/names-and-quotes/name-touching-a-hidden-yaml-block-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [Wardley](./wardley.md#names-and-quotes)                                                                                     | `"A" "B"`, two names of a link without an arrow                                                                                                                                                                                                                                                                                                                                        | `A B`                                                                                                                   | [3](./printed-form.md#3-a-spelling)                                                        | every version that counts: 11.14.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                       | [corpus fixture: wardley/db-bare-link]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| [treeView](./treeview.md#description-blocks)                                                                                 | the two blocks of `accDescr {style:#x}accDescr { ; }` on one line                                                                                                                                                                                                                                                                                                                      | the two blocks on lines of their own                                                                                    | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | every version that counts: 11.14.0, 11.17.2, 12.0.0 and 12.3.0 give another accessible description with the other form                                                     | [fixture: treeview/description-blocks/block-ignored-semicolon-interior]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [treeView](./treeview.md#names)                                                                                              | `"name"` in quotes                                                                                                                                                                                                                                                                                                                                                                     | `name`                                                                                                                  | [3](./printed-form.md#3-a-spelling)                                                        | 11.14.0 reads a name in quotes only                                                                                                                                        | [fixture: treeview/names/quoted-name-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [treeView](./treeview.md#comments)                                                                                           | a standalone directive at column one between two nodes of a tree written with indentation, alone on its line and before no comment line                                                                                                                                                                                                                                                | the directive one level in                                                                                              | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 11.14.0, 11.17.2, 12.0.0 and 12.3.0 read the next node as a child in the other form, or reject it after a title                                 | [fixture: treeview/comments/standalone-directive-column-one]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | [treeView](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)                                              | `T`, two spaces, and `%%{init: {`, a U+2028 or a U+2029, and `}}%%` as the text of a node                                                                                                                                                                                                                                                                                              | the same with one space before the directive                                                                            | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 11.17.2, 12.0.0 and 12.3.0 draw the label `T  }}%%` and a figure 89.6 px wide, and 84.8 px wide with one space                                                             | [test: the text of a treeView node with a directive that holds a line break or a semicolon]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -5931,10 +5930,9 @@ figure shows no description. In architecture, Cynefin, info, packet, radar,
 railroad, treemap, treeView, and Wardley diagrams it drops every other
 whitespace character there too, but U+2028 and U+2029, for the same reason:
 mermaid.js removes all of that whitespace from the value, so the Db holds none
-of it. Some C4 blocks that hold a `;` stay as written, though (see
-[Description blocks](./c4.md#description-blocks)). A line of text that a comment
-line after U+2028 or U+2029 joins to the line before it keeps them, except where
-only whitespace follows up to a `}` on a line of its own (see
+of it. A line of text that a comment line after U+2028 or U+2029 joins to the
+line before it keeps them, except where only whitespace follows up to a `}` on a
+line of its own (see
 [A comment line after U+2028 or U+2029](#a-comment-line-after-u2028-or-u2029)).
 A flowchart and a swimlane diagram keep the whole block as written there, so
 they keep them before such a `}` too (see
@@ -6079,11 +6077,14 @@ so the run is whitespace at the end of a line of the description, and the figure
 and the accessible text are the same with one space. A directive that touches
 the text stays touching it; a block that is printed with the colon follows the
 rules of that line instead. The spaces and tabs before a `;` that the line rule
-ignores are printed as the other runs of the text are, except at the end of the
-text, where the rules documents of the diagram types say what is printed. A
-U+2028 or a U+2029 between parts of the text stays as written, since Chromium
-reads it as a character of the text and not as a line break: with a space in its
-place the description differs, wherever the figure shows one (see
+ignores are printed as the other runs of the text are, except where the `;` ends
+its line, as
+[A `;` at the end of a line of a description block](#a--at-the-end-of-a-line-of-a-description-block)
+states, and at the end of the text, where the rules documents of the diagram
+types say what is printed. A U+2028 or a U+2029 between parts of the text stays
+as written, since Chromium reads it as a character of the text and not as a line
+break: with a space in its place the description differs, wherever the figure
+shows one (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 The spaces and tabs between it and the text before it on its line stay as
 written. One between the `{` and the text on the line of the `{` stands between
@@ -6092,12 +6093,9 @@ two parts of the statement, and is printed as spaces and tabs are where
 a word. Where the braces go on lines of their own, it is left out with the other
 whitespace there: `accDescr {`, a U+2028, two spaces, `x`, a line break, and
 `y}` are printed `accDescr {`, `x`, `y`, and `}` on four lines. It also stays
-where that line holds a `;` that the line rule ignores, so `accDescr {`, a
-U+2028, two spaces, and `a style:#x  ; c}` keeps it. A C4 block that holds a `;`
-can stay as written as a whole, as
-[Description blocks](./c4.md#description-blocks) says, so `accDescr {`, a
-U+2028, two spaces, `a ;`, a line break, and `c}` keeps it. Where the block is
-printed with the colon, one before or after the text is dropped, since
+where that line holds a `;` that the line rule ignores and that stays there, so
+`accDescr {`, a U+2028, two spaces, and `a style:#x ; c}` keeps it. Where the
+block is printed with the colon, one before or after the text is dropped, since
 mermaid.js removes the whitespace at both ends of the text: `accDescr {x y`, two
 spaces, a U+2028, and `}` are printed `accDescr: x y`. Only one between a
 directive and the text after it stays as written: `accDescr {%%{x}%%`, a U+2028,
@@ -6113,7 +6111,7 @@ blocks: pie runs before an ignored semicolon that only a directive follows]
 [fixture: pie/description-blocks/block-run-before-ignored-semicolon] [test:
 accessibility blocks: pie
 line-separator-kept-on-a-line-with-an-ignored-semicolon] [test: accessibility
-blocks: c4 line-separator-kept-in-a-block-over-lines-with-a-semicolon] [test:
+blocks: c4 line-separator-after-the-brace-of-a-block-with-a-semicolon] [test:
 accessibility blocks: state line-separator-before-a-brace-in-the-text-converted]
 [test: accessibility blocks: state
 line-separator-before-a-directive-after-the-text-converted] [test: accessibility
@@ -6129,50 +6127,42 @@ At the end of the text of a block that is not printed with the colon there are
 exceptions (see
 [A description block on one line](#a-description-block-on-one-line)). Where only
 whitespace follows up to a `}` on a line of its own, a U+2028 or a U+2029 is
-dropped with the whitespace beside it, and the whitespace before a `;` that the
-line rule ignores is printed as one space, except in a C4 or treeView diagram,
-and in a use case diagram where a line of the block before that of the `;` holds
-text, a comment, or a directive, where it stays as written. Directives written
-right after the `{`, with no whitespace between them, are not counted there. In
-a use case diagram with no such line before it, it is one space too where only
-whitespace and `;` follow the `;` on its line, only comment lines, directive
-lines, and empty lines follow that line, the last of them holds a comment, and
-the `}` stands at the start of the line right after it. A directive line or an
-empty line between the last comment line and the `}` keeps it as written there.
-Where such a `;` stands on the line that holds both `accDescr` and the `{`, the
-block stays as written if a U+2028 or a U+2029 follows it on that line, or if
-another `;`, with only whitespace and directives between them, stands before it.
-Where only whitespace other than a U+2028 or a U+2029 follows such a `;` up to a
-`}` on its line, the whitespace before the `;` is not printed, except where the
-block stays as written: after another `;` in some diagram types, and in the C4
-blocks that stay as written for a `;` (see
-[Description blocks](./c4.md#description-blocks)). The rules of each diagram
-type say what stands before the `}`, and what a directive or another `;`
-changes. Where the `}` of a block goes to a line of its own, such a `;` stays at
-the end of the line of the text.
-
-[fixture:
-flowchart/multi-line-values/accdescr-block-braces-space-before-semicolon-dropped]
+dropped with the whitespace beside it. Where two `;` end the text of a block
+over several lines in a use case diagram, the whitespace before them is printed
+as one space where no line of the block before theirs holds text, a comment, or
+a directive, and either nothing follows their line, or only comment lines,
+directive lines, and empty lines follow it, the last of them holds a comment,
+and the `}` stands at the start of the line right after it. Directives written
+right after the `{`, with no whitespace between them, are not counted there. A
+directive line or an empty line between the last comment line and the `}` keeps
+the whitespace as written. Where a `;` that the line rule ignores stands on the
+line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line with text or a directive of the block
+after it, or if another `;`, with only whitespace and directives between them,
+stands before it on a line that holds the `{` and the `}`.
+[A `;` at the end of a line of a description block](#a--at-the-end-of-a-line-of-a-description-block)
+states which `;` is left out, and the rules of each diagram type say what stands
+before the `}`, and what a directive or another `;` changes.
 
 [test: accessibility blocks: flowchart whitespace-at-the-end-of-the-text] [test:
 accessibility blocks: pie whitespace-at-the-end-of-the-text] [test:
 accessibility blocks: c4 whitespace-at-the-end-of-the-text] [test: accessibility
 blocks: treeview whitespace-at-the-end-of-the-text] [test: accessibility blocks:
 usecase whitespace-at-the-end-of-the-text] [test: accessibility blocks: class
-ignored-semicolon-on-the-brace-line-then-U+2028-kept] [test: accessibility
-blocks: class ignored-semicolon-after-another-on-the-brace-line-kept] [test:
+ignored-semicolon-on-the-brace-line-then-U+2028-dropped] [test: accessibility
+blocks: class ignored-semicolon-after-another-on-the-brace-line-converted] [test:
 accessibility blocks: class
 ignored-semicolon-after-another-with-the-brace-on-its-own-line] [test:
 accessibility blocks: class U+2029-after-an-ignored-semicolon-before-the-brace]
 
-| Place                                                                   | Written                                                     | Printed                       |
-| ----------------------------------------------------------------------- | ----------------------------------------------------------- | ----------------------------- |
-| Before a directive that closes on the line, after the text              | `x`, two spaces, and `%%{init: {}}%%`                       | `x %%{init: {}}%%`            |
-| After a directive that closes on the line, at the end of the line       | `x`, a space, `%%{init: {}}%%`, and two spaces              | without the two spaces        |
-| After a `;` that the line rule ignores, at the end of the line          | `style:#x;` and two spaces, and `style:#x;;` and two spaces | without the two spaces        |
-| Before a `;` that the line rule ignores, with text after it on its line | `style:#x`, two spaces, and `; z`                           | as the other runs of the text |
-| At the end of the text on the line of the `{`                           | `accDescr {x` and two spaces                                | `accDescr {x`                 |
-| Before a U+2028 or a U+2029                                             | `a`, two spaces, a U+2028, and `b`                          | as written                    |
+| Place                                                                   | Written                                        | Printed                       |
+| ----------------------------------------------------------------------- | ---------------------------------------------- | ----------------------------- |
+| Before a directive that closes on the line, after the text              | `x`, two spaces, and `%%{init: {}}%%`          | `x %%{init: {}}%%`            |
+| After a directive that closes on the line, at the end of the line       | `x`, a space, `%%{init: {}}%%`, and two spaces | without the two spaces        |
+| After a `;` that the line rule ignores, at the end of the line          | `style:#x;;` and two spaces                    | without the two spaces        |
+| Before a `;` that the line rule ignores, with text after it on its line | `style:#x`, two spaces, and `; z`              | as the other runs of the text |
+| At the end of the text on the line of the `{`                           | `accDescr {x` and two spaces                   | `accDescr {x`                 |
+| Before a U+2028 or a U+2029                                             | `a`, two spaces, a U+2028, and `b`             | as written                    |
 
 [fixture: er/accessibility-statements/block-opening-text-run-before-directive]
 [test: accessibility blocks: er run-before-directive-on-a-separator-line]
@@ -6240,6 +6230,69 @@ A diagram type that has no such block, or whose block mermaid.js rejects in
 every version that counts, is not in the table. An eventmodeling diagram is not
 in it either: [Description blocks](./eventmodeling.md#description-blocks) gives
 the whole form of its block, the ends of its lines included.
+
+## A `;` at the end of a line of a description block
+
+The line rule of mermaid.js removes the last `;` of a line that holds `style` or
+`classDef` in the way [Semicolons](./flowchart.md#semicolons) describes, before
+it reads the diagram. Where that `;` ends a line of the text of a description
+block (`accDescr { … }`), or ends the text before the `}`, with nothing after it
+but closed directives and whitespace, the formatter leaves it out, in a block on
+one line too: `accDescr {style:#x ;}` is printed `accDescr: style:#x`. The
+whitespace before it that is dropped at the end of a line goes with it. Where a
+whitespace character that stays at the end of a line, such as a no-break space,
+follows the `;` on a line of text other than the last, the whitespace before the
+`;` stays with it. The figure, its accessible texts, and the Db are the same
+without the `;`, and it is dropped as a `;` that ends a statement is (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
+
+[fixture:
+flowchart/multi-line-values/accdescr-block-semicolon-at-line-end-dropped]
+[fixture:
+flowchart/multi-line-values/accdescr-block-semicolon-after-content-semicolon-dropped]
+[fixture:
+flowchart/multi-line-values/accdescr-block-semicolon-after-statement-dropped]
+[fixture:
+flowchart/multi-line-values/accdescr-block-one-line-semicolon-after-content-semicolon-dropped]
+[fixture:
+flowchart/multi-line-values/accdescr-block-braces-space-before-semicolon-dropped]
+[fixture: pie/description-blocks/block-ignored-semicolon-runs-collapsed] [test:
+accessibility blocks: flowchart a no-break space after an ignored semicolon at
+the end of a line] [test: block semicolon: the `}` that touches the `;` touches
+the text]
+
+The `;` stays in these places:
+
+- Where the line rule would remove another `;` of the line without it, so that
+  another text would be read. Only the whitespace before the `;` that the rule
+  removes is left out: `x style:#x ; ;` at the end of a line of a block over
+  several lines is printed `x style:#x ;;`.
+
+  [fixture:
+  flowchart/multi-line-values/accdescr-block-two-semicolons-at-line-end-kept]
+  [fixture:
+  flowchart/multi-line-values/accdescr-block-semicolon-after-label-semicolon-kept]
+  [fixture: pie/description-blocks/block-two-semicolons-blanks-between]
+
+- Where a U+2028 or a U+2029 follows it and something other than whitespace and
+  the `}` follows that character, such as a line of text, a directive, or a
+  comment.
+
+  [test: block semicolon: U+2028 before a line of text keeps the `;`] [test:
+  block semicolon: U+2028 before a directive keeps the `;`] [test: block
+  semicolon: left out after a U+2028 on a line where an earlier one stays]
+
+- On a line that is printed as written, such as the line of the `}` where
+  another `;` that the rule removes stays before a U+2028: `style:#x;`, a
+  U+2028, and `style:#y;}` stay as written.
+
+  [test: block semicolon: a line of the `}` with an earlier ignored `;` stays as
+  written]
+
+- In a C4 block between the header or a boundary call and its body, which stays
+  as written (see [Description blocks](./c4.md#description-blocks)).
+- In an eventmodeling diagram, which keeps every `;` (see
+  [Semicolons](./eventmodeling.md#semicolons)).
 
 ## Spaces and tabs after a hidden form
 
@@ -16631,92 +16684,52 @@ U+2029), and a run of spaces and tabs in it is printed by the rule of
 whatever follows the `}` on its line: a block that keeps its braces because a
 comment follows it is printed with the run as one space,
 `accDescr { a   b } %% c` as `accDescr { a b } %% c` in a gitGraph and a C4
-diagram. A block written on one line whose text ends with a `;` that the line
-rule ignores for what the block itself holds is printed in the form with the
-colon too, as the same text written with the colon is (see
-[Lines that hold a `;`](#lines-that-hold-a-)): the whitespace between the text
-and that `;` is not printed, and a run of spaces and tabs in the text is one
-space. The `;` stays at the end of the line, except in a flowchart, an
-agentflow, a sequence diagram, a quadrant chart, an XY chart, and a swimlane
-diagram, where a `;` separates statements and one that ends the line is left
-out, as [flowchart](./flowchart.md#semicolons) drops a statement-ending `;`. In
-those six diagram types the `;` stays where without it the line rule would
-ignore a `;` of the text (`accDescr { style:#x y;z; }` is printed
-`accDescr: style:#x y;z;`), and the block keeps its braces where a statement or
-the header of the diagram stands before it on its line
-(`A; accDescr {style:#x;}` in a flowchart, and
-`sequenceDiagram accDescr {style:#x;}`): the form with the colon would drop the
-`;` there, and a second formatting would then put the statements on lines of
-their own. The whitespace of this sentence and of the next ones is a space, a
-tab, a no-break space, U+3000, a vertical tab, a form feed, or U+FEFF; a line
-feed, a carriage return, U+2028, and U+2029 are none of it. Where no diagram
-type is named, the examples of this paragraph and of the next two are of a pie
-chart. `accDescr { a   b style:#x  ; }` is printed `accDescr: a b style:#x;`,
-and `accDescr: a b style:#x` in a flowchart. What stands after that `;` is
-printed as it is after the text of a line: a directive is one space after the
-`;` where the source has whitespace there, and touches it where it has none, and
-each directive after the first is placed the same way after the one before it:
+diagram. A `;` that the line rule ignores at the end of the text is left out, so
+that the block is printed as the same block without it (see
+[A `;` at the end of a line of a description block](#a--at-the-end-of-a-line-of-a-description-block)):
+`accDescr { a   b style:#x  ; }` is printed `accDescr: a b style:#x`. Where no
+diagram type is named, the examples of this paragraph and of the next two are of
+a pie chart. A directive after that `;` is placed as one after the text is:
 `accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` is printed
-`accDescr: a b style:#x; %%{x}%% %%{y}%%`, `accDescr { a style:#x ;%%{x}%% }` is
-printed `accDescr: a style:#x;%%{x}%%`, and `accDescr {a style:#x  ;}` is
-printed `accDescr: a style:#x;`. A directive after the `;` that holds a line
-break or a `;` is placed the same way: `accDescr { a   b style:#x  ; %%{x`, a
-line break, and `}%% }` is printed `accDescr: a b style:#x; %%{x`, a line break,
-and `}%%`, and `accDescr { a   b style:#x  ; %%{init: {"a": "b;c"}}%% }` is
-printed `accDescr: a b style:#x; %%{init: {"a": "b;c"}}%%`. A no-break space is
-treated there as a space is, since the text then reads better (see
-[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)):
-`accDescr { a style:#x  ;` followed by a no-break space and `}` is printed
-`accDescr: a style:#x;`, as is `accDescr { a style:#x`, a no-break space, and
-`;}`, and `accDescr { a   b style:#x  ;`, a no-break space, and `%%{x}%% }` is
-printed `accDescr: a b style:#x; %%{x}%%`. A directive stays where it is, and
-the block is printed as the same text written with the colon is. The whitespace
-beside a directive inside the text is part of the description, so a directive
-that touches the text on both sides stays so: in a pie chart,
+`accDescr: a b style:#x %%{x}%% %%{y}%%`, `accDescr { a style:#x ;%%{x}%% }` is
+printed `accDescr: a style:#x %%{x}%%`, and
+`accDescr {  %%{x}%%  a   b style:#x  ;  %%{y}%% }` is printed
+`accDescr: %%{x}%% a b style:#x %%{y}%%`. A directive that holds a line break or
+a `;` is placed the same way: `accDescr { a   b style:#x  ; %%{x`, a line break,
+and `}%% }` is printed `accDescr: a b style:#x %%{x`, a line break, and `}%%`,
+and `accDescr { a   b style:#x  ; %%{init: {"a": "b;c"}}%% }` is printed
+`accDescr: a b style:#x %%{init: {"a": "b;c"}}%%`. A directive stays where it
+is, and the block is printed as the same text written with the colon is. The
+whitespace beside a directive inside the text is part of the description, so a
+directive that touches the text on both sides stays so: in a pie chart,
 `accDescr {a%%{init: {}}%%b}` has the accessible description `ab` in every
 version that counts, and the same block with a space on each side of the
 directive has `a b` in some of the versions that count, and `a` and `b` with two
 spaces between them in the others (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
-A block with a `;` that the line rule ignores at the end of its text has forms
-that the sentences above leave out, and the formatter prints them as follows. A
-directive inside the text keeps the runs of the text as they are, as it does in
-a line, and the whitespace before the `;` is not printed:
-`accDescr { a   b %%{x}%% c style:#x  ; }` is printed
-`accDescr: a   b %%{x}%% c style:#x;`. A directive that stands between the text
-and the `;`, with only spaces and tabs around it, is a directive at the end of
-the text, as it is in a line: the runs of the text are one space, the directive
-is one space after the text where the source has whitespace there, its own text
-stays as written, and the `;` touches it.
-`accDescr { a   b style:#x  %%{x}%%  ; }` is printed
-`accDescr: a b style:#x %%{x}%%;`,
-`accDescr { a   b style:#x  %%{x}%%  ;  %%{y}%% }` is printed
-`accDescr: a b style:#x %%{x}%%; %%{y}%%`, and
-`accDescr { a   b style:#x  %%{x`, a line break, and `}%% ; }` is printed
-`accDescr: a b style:#x %%{x`, a line break, and `}%%;`. With a directive before
-the first word of the text, the runs of the text are one space too:
-`accDescr {  %%{x}%%  a   b style:#x  ;  %%{y}%% }` is printed
-`accDescr: %%{x}%% a b style:#x; %%{y}%%`. Another `;` before the ignored one,
-with only whitespace and directives between them, is a character of the text:
-`accDescr { a   b style:#x  ;  ; }` is printed `accDescr: a b style:#x ;;`, and
-`accDescr { a   b style:#x  ;  %%{x}%%  ; }` is printed
-`accDescr: a b style:#x ; %%{x}%%;`.
+Where the line rule would ignore another `;` of the text without the one that
+ends it, that last `;` stays: `accDescr { style:#x y;z; }` is printed
+`accDescr: style:#x y;z;`. So it does after another `;` with only whitespace and
+directives between them: `accDescr { a   b style:#x  ;  ; }` is printed
+`accDescr: a b style:#x ;;`, and `accDescr { a   b style:#x  ;  %%{x}%%  ; }` is
+printed `accDescr: a b style:#x ; %%{x}%%;`. The whitespace of this sentence is
+a space, a tab, a no-break space, U+3000, a vertical tab, a form feed, or
+U+FEFF; a line feed, a carriage return, U+2028, and U+2029 are none of it. A
+block whose text holds another `;` that the line rule ignores, before the one
+that ends it, keeps its braces, and the one that ends it is left out:
+`accDescr {classDef:#x;style:#y;}` is printed `accDescr {classDef:#x;style:#y}`.
 
-A block whose text holds another `;` that the line rule ignores, before the one
-that ends it, keeps its braces too: `accDescr {classDef:#x;style:#y;}`.
-
-The `;` does not end the text, and the block stays as written with the runs of
-the text and the whitespace before the `;`, where a U+2028 or U+2029 stands
-between the `;` and the `}`. Whatever else stands there, the line rule reads the
-text up to that character as the line, which ends with that `;`, so that the
+Where a U+2028 or a U+2029 follows the `;` that ends the text, and a directive
+or text of the block follows that character, the `;` stays, and the block stays
+as written with the runs of the text and the whitespace before the `;`:
+`accDescr { a   b style:#x  ;`, U+2028, and ` %%{x}%% }`. The line rule reads
+the text up to that character as the line, which ends with that `;`, so that the
 character printed as a space would end the line elsewhere (see
-[A line that a `;` ends](#a-line-that-a--ends)): `accDescr { a   b style:#x  ;`
-followed by U+2028 and `}`, and the same with U+2029. The same holds where a
-directive stands between the `;` and the character, or after it, and where
-spaces stand beside it: `accDescr { a   b style:#x  ;`, U+2028, ` %%{x}%% }`,
-`accDescr { a   b style:#x  ;  %%{x}%%`, U+2028, and `}`, and
-`accDescr {   a   b style:#x  ;`, U+2028, and `  }`.
+[A line that a `;` ends](#a-line-that-a--ends)). Where only whitespace stands
+between the character and the `}`, the character is dropped with the `;`:
+`accDescr {   a   b style:#x  ;`, U+2028, and `  }` is printed
+`accDescr: a b style:#x`.
 
 [fixture:
 pie/description-blocks/block-directive-before-text-ignored-semicolon-then-directive]
@@ -16763,27 +16776,27 @@ packet/semicolons/block-two-semicolons-directive-between] [fixture:
 radar/semicolons/block-two-semicolons-directive-between] [fixture:
 treemap/semicolons/block-two-semicolons-directive-between] [fixture:
 treeview/semicolons/block-two-semicolons-directive-between] [test: accessibility
-blocks: pie no-break-space-between-ignored-semicolon-and-directive-converted]
+blocks: pie no-break-space-between-ignored-semicolon-and-directive-dropped]
 [test: accessibility blocks: gitgraph
-no-break-space-between-ignored-semicolon-and-directive-converted] [test:
+no-break-space-between-ignored-semicolon-and-directive-dropped] [test:
 accessibility blocks: c4
-no-break-space-between-ignored-semicolon-and-directive-converted] [test:
+no-break-space-between-ignored-semicolon-and-directive-dropped] [test:
 accessibility blocks: cynefin
-no-break-space-between-ignored-semicolon-and-directive-converted] [test:
+no-break-space-between-ignored-semicolon-and-directive-dropped] [test:
 accessibility blocks: usecase
-no-break-space-between-ignored-semicolon-and-directive-converted] [test:
+no-break-space-between-ignored-semicolon-and-directive-dropped] [test:
 accessibility blocks: architecture
-no-break-space-between-ignored-semicolon-and-directive-converted] [test:
+no-break-space-between-ignored-semicolon-and-directive-dropped] [test:
 accessibility blocks: info
-no-break-space-between-ignored-semicolon-and-directive-converted] [test:
+no-break-space-between-ignored-semicolon-and-directive-dropped] [test:
 accessibility blocks: packet
-no-break-space-between-ignored-semicolon-and-directive-converted] [test:
+no-break-space-between-ignored-semicolon-and-directive-dropped] [test:
 accessibility blocks: radar
-no-break-space-between-ignored-semicolon-and-directive-converted] [test:
+no-break-space-between-ignored-semicolon-and-directive-dropped] [test:
 accessibility blocks: treemap
-no-break-space-between-ignored-semicolon-and-directive-converted] [test:
+no-break-space-between-ignored-semicolon-and-directive-dropped] [test:
 accessibility blocks: treeview
-no-break-space-between-ignored-semicolon-and-directive-converted] [test:
+no-break-space-between-ignored-semicolon-and-directive-dropped] [test:
 accessibility blocks: U+2028 between an ignored semicolon and the closing brace]
 [test: accessibility blocks: U+2029 between an ignored semicolon and the closing
 brace] [test: accessibility blocks: U+2028 between an ignored semicolon and a
@@ -16817,9 +16830,11 @@ pie/description-blocks/block-multiline-directive-before-ignored-semicolon-conver
 [fixture:
 flowchart/accessibility-lines/block-ignored-semicolon-kept-after-another-in-the-text]
 [fixture:
-flowchart/accessibility-lines/block-ignored-semicolon-after-a-statement-kept]
-[fixture: sequence/multi-line-values/block-ignored-semicolon-after-end-kept]
-[fixture: sequence/multi-line-values/block-ending-semicolon-on-header-line-kept]
+flowchart/accessibility-lines/block-ignored-semicolon-after-a-statement-converted]
+[fixture:
+sequence/multi-line-values/block-ignored-semicolon-after-end-converted]
+[fixture:
+sequence/multi-line-values/block-ending-semicolon-on-header-line-converted]
 [fixture:
 er/accessibility-statements/block-ignored-semicolon-after-a-statement-converted]
 [fixture: pie/description-blocks/block-two-ignored-semicolons-one-line-kept]
@@ -17224,22 +17239,25 @@ treemap/semicolons/block-ignored-semicolon-then-two-directives-runs-collapsed]
 [fixture:
 treeview/semicolons/block-ignored-semicolon-then-two-directives-runs-collapsed]
 [fixture:
-pie/description-blocks/block-ignored-semicolon-touching-directive-kept]
+pie/description-blocks/block-ignored-semicolon-touching-directive-formatted]
 [fixture:
-gitgraph/title-and-common-values/block-ignored-semicolon-touching-directive-kept]
+gitgraph/title-and-common-values/block-ignored-semicolon-touching-directive-formatted]
 [fixture:
-c4/description-blocks/acc-block-ignored-semicolon-touching-directive-kept]
+c4/description-blocks/acc-block-ignored-semicolon-touching-directive-formatted]
 [fixture:
-cynefin/description-blocks/block-ignored-semicolon-touching-directive-kept]
+cynefin/description-blocks/block-ignored-semicolon-touching-directive-formatted]
 [fixture:
-usecase/direction-and-accessibility/block-ignored-semicolon-touching-directive-kept]
+usecase/direction-and-accessibility/block-ignored-semicolon-touching-directive-formatted]
 [fixture:
-architecture/semicolons/block-ignored-semicolon-touching-directive-kept]
-[fixture: info/semicolons/block-ignored-semicolon-touching-directive-kept]
-[fixture: packet/semicolons/block-ignored-semicolon-touching-directive-kept]
-[fixture: radar/semicolons/block-ignored-semicolon-touching-directive-kept]
-[fixture: treemap/semicolons/block-ignored-semicolon-touching-directive-kept]
-[fixture: treeview/semicolons/block-ignored-semicolon-touching-directive-kept]
+architecture/semicolons/block-ignored-semicolon-touching-directive-formatted]
+[fixture: info/semicolons/block-ignored-semicolon-touching-directive-formatted]
+[fixture:
+packet/semicolons/block-ignored-semicolon-touching-directive-formatted]
+[fixture: radar/semicolons/block-ignored-semicolon-touching-directive-formatted]
+[fixture:
+treemap/semicolons/block-ignored-semicolon-touching-directive-formatted]
+[fixture:
+treeview/semicolons/block-ignored-semicolon-touching-directive-formatted]
 [fixture:
 pie/description-blocks/block-ignored-semicolon-touching-brace-blanks-dropped]
 [fixture:
@@ -17261,8 +17279,8 @@ radar/semicolons/block-ignored-semicolon-touching-brace-blanks-dropped]
 treemap/semicolons/block-ignored-semicolon-touching-brace-blanks-dropped]
 [fixture:
 treeview/semicolons/block-ignored-semicolon-touching-brace-blanks-dropped]
-[fixture: wardley/semicolons/block-ignored-semicolon-line-converted] [fixture:
-railroad/semicolons/block-ignored-semicolon-line-converted] [test: accessibility
+[fixture: wardley/semicolons/block-ignored-semicolon-line-formatted] [fixture:
+railroad/semicolons/block-ignored-semicolon-line-formatted] [test: accessibility
 blocks: pie no-break-space-after-ignored-semicolon-blanks-dropped] [test:
 accessibility blocks: pie no-break-space-before-ignored-semicolon-dropped]
 [test: accessibility blocks: gitgraph
@@ -17891,9 +17909,8 @@ block is:
   a space in its place would join the line with a direction line (see
   [Line separators](./er.md#line-separators)). An empty block keeps a separator
   in those places too. In a C4 diagram, a block that holds only directives on
-  the header line or before a boundary body keeps each U+2028 and U+2029, and
-  its other whitespace is printed as under
-  [Empty description blocks](./c4.md#empty-description-blocks). A state diagram
+  the header line or before a boundary body keeps each U+2028 and U+2029 (see
+  [Empty description blocks](./c4.md#empty-description-blocks)). A state diagram
   keeps such a line as written as a whole, the space too (see
   [Line separators](./state.md#line-separators)).
 
@@ -17928,10 +17945,10 @@ directive that holds a line break, after U+2028] [test: ER: a directive and
 U+2028 alone] [test: ER: a directive and U+2028 before a direction line] [test:
 state: a directive and U+2028 alone] [test: flowchart: a directive and U+2028
 before a semicolon that the line rule would ignore] [fixture:
-c4/empty-description-blocks/header-directive-only-spaces-kept] [fixture:
-c4/empty-description-blocks/boundary-directive-only-opener-space-kept] [test:
-c4: a directive and U+2028 alone on the header line] [test: c4: a directive and
-U+2028 alone before a boundary body] [fixture:
+c4/empty-description-blocks/header-directive-only-spaces-dropped] [fixture:
+c4/empty-description-blocks/boundary-directive-only-spaces-dropped] [test: c4: a
+directive and U+2028 alone on the header line] [test: c4: a directive and U+2028
+alone before a boundary body] [fixture:
 architecture/description-blocks/empty-block-directive-braces] [fixture:
 block/empty-description-blocks/empty-block-directive-braces] [fixture:
 cynefin/description-blocks/empty-block-directive-braces] [fixture:
@@ -22807,11 +22824,12 @@ whitespace before it and after it is left out, also where it holds a U+2028 or a
 U+2029. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
 form, as Prettier prints a comment after the `{` of a body on a line of its own
 inside the body. The directive stays on the line of the `{` on the header line
-of a timeline that has a direction, such as `timeline LR`, in an event modeling
-diagram, and where a statement stands before `accDescr` on its line and the line
-rule ignores a `;` of that line. A directive that text follows on the line of
-the `{` stands on the line of that text, which goes to a line of its own where
-the braces do.
+of a timeline that has a direction, such as `timeline LR`, and where a statement
+stands before `accDescr` on its line and the line rule ignores a `;` of that
+line. In an event modeling diagram, whose description holds them, a U+2028 and a
+U+2029 stay (see [Description blocks](./eventmodeling.md#description-blocks)). A
+directive that text follows on the line of the `{` stands on the line of that
+text, which goes to a line of its own where the braces do.
 
 [fixture:
 flowchart/multi-line-values/accdescr-block-opener-directive-trailing-dropped]
@@ -22829,7 +22847,7 @@ c4/description-blocks/opener-directive-trailing-dropped] [fixture:
 agentflow/accessibility/global-description-opener-directive-trailing-dropped]
 [fixture:
 timeline/header-and-direction/description-block-opener-directive-on-the-header-line]
-[fixture: eventmodeling/description-blocks/opener-directive-kept] [fixture:
+[fixture: eventmodeling/description-blocks/opener-directive-own-line] [fixture:
 timeline/header-and-direction/description-block-opener-directive-without-a-direction]
 [fixture: pie/description-blocks/empty-line-after-moved-directive] [fixture:
 radar/description-blocks/kept-with-a-line-break-after-the-brace] [test:

@@ -1801,26 +1801,17 @@ ends, every block among them stays as written, so they keep them before such a
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
-the text are, with the exceptions at the end of the text below. At the end of
-the text of a block that is not printed with the colon there are exceptions (see
+the text are where the `;` stays;
+[A `;` at the end of a line of a description block](./compatibility.md#a--at-the-end-of-a-line-of-a-description-block)
+says where it is left out. At the end of the text of a block that is not printed
+with the colon, where only whitespace follows up to a `}` on a line of its own,
+a U+2028 or a U+2029 is dropped with the whitespace beside it (see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
-Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
-U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
-that the line rule ignores is printed as one space. Where such a `;` stands on
-the line that holds both `accDescr` and the `{`, the block stays as written if a
-U+2028 or a U+2029 follows it on that line, or if another `;`, with only
-whitespace and directives between them, stands before it. Where only whitespace
-other than a U+2028 or a U+2029 follows such a `;` up to a `}` on its line, the
-whitespace before the `;` is not printed; the same holds where directives stand
-among that whitespace and text stands on the line of the `{`. The block stays as
-written, though, after another `;` with only whitespace and directives between
-them. Where the block does not stay as written and no directive follows the `;`,
-one space stands before the `}` where whitespace stood on either side of the
-`;`. The formatter keeps a whitespace character other than a space, a tab, or a
-form feed at the end of a line of text, such as a no-break space, as written
-where the block keeps its braces and something other than whitespace follows it
-before the `}`. Elsewhere, and where the only line of text stands on the line of
-the `{`, it prints it as it prints spaces and tabs there. Rule 1 keeps the line
+The formatter keeps a whitespace character other than a space, a tab, or a form
+feed at the end of a line of text, such as a no-break space, as written where
+the block keeps its braces and something other than whitespace follows it before
+the `}`. Elsewhere, and where the only line of text stands on the line of the
+`{`, it prints it as it prints spaces and tabs there. Rule 1 keeps the line
 breaks between the lines of text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
@@ -2347,7 +2338,7 @@ instead, as on a [line that holds a `;`](./compatibility.md#lines-that-hold-a-),
 the gap between two of them is printed as one space, and stays as written where
 a space would change which `;` the line rule ignores or where it holds a
 directive. A line that is printed as written keeps its gaps too:
-`accDescr {style:#x;}` followed by U+2028 and `section s` stays as it is. A
+`accDescr {style:#x;;}` followed by U+2028 and `section s` stays as it is. A
 comment line after U+2028 or U+2029 can join its line to the next, and those
 lines are kept as written (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).

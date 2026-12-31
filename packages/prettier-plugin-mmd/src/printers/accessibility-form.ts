@@ -53,6 +53,7 @@ import { addsCynefinSpaceBefore } from "./cynefin-layout.ts"
 import type { Source } from "./source.ts"
 import {
   diagramBodiesWithSeparatingSemicolons,
+  findClosedDirectiveRangeStartingAt,
   findDirectiveRangesBetween,
   findFirstIndex,
   findTokensBetween,
@@ -73,7 +74,11 @@ import {
   findKeptTailStart,
   isReadAsAccValueByOlderVersions,
 } from "./acc-value-join.ts"
-import { type TextEdit, spansLinesThatCannotJoin } from "./layout.ts"
+import {
+  type TextEdit,
+  isLeftOutBlockSemicolon,
+  spansLinesThatCannotJoin,
+} from "./layout.ts"
 import { printedToken } from "./spelling.ts"
 import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
 import { treeviewBoxCharacters } from "./treeview-characters.ts"
@@ -296,9 +301,20 @@ function readBlockText(
     return undefined
   }
   const { value } = statement
+  // A `;` that the block leaves out is no part of the text either.
+  const skipped = [
+    ...omitted,
+    ...findTokensBetween(source, ...statement.range)
+      .filter(
+        (token) =>
+          token.type === "IgnoredSemicolon" &&
+          isLeftOutBlockSemicolon(source, token.range[0]),
+      )
+      .map((token) => token.range),
+  ]
   const tokens = source.root.tokens.filter(
     (token) =>
-      !omitted.some(
+      !skipped.some(
         (range) => range[0] <= token.range[0] && token.range[1] <= range[1],
       ),
   )
@@ -386,7 +402,7 @@ function readBlockText(
             source,
             run[at - 1].range[1],
             token.range[0],
-            omitted,
+            skipped,
           ),
       ),
     ) ||
@@ -837,8 +853,11 @@ function printedColonEdits(
   // spaces it at the end of a line.
   from = block.value[1]
   for (const [index, token] of block.afterText.entries()) {
+    // A `;` that is left out is taken as absent.
+    let before = token.range[0] - 1
+    if (isLeftOutBlockSemicolon(source, before)) before--
     const space =
-      isWhitespace(source.text[token.range[0] - 1]) ||
+      isWhitespace(source.text[before]) ||
       (index === 0 && takesSpaceAfterRewrittenText(source, token))
     edits.push({ range: [from, token.range[0]], replacement: space ? " " : "" })
     from = token.range[1]
@@ -1265,8 +1284,38 @@ function colonEdits(source: Source, block: DescriptionBlockParts): TextEdit[] {
   return [
     ...edits,
     { range: [gapStart, textStart], replacement: ": " },
+    ...leftOutSemicolonEdits(source, block.value[1], textEnd),
     { range: [textEnd, block.close.range[1]], replacement: "" },
   ]
+}
+
+/**
+ * Takes out each `;` that the block leaves out (`isLeftOutBlockSemicolon`)
+ * between `start` and `end`, among the directives after the text, with the
+ * whitespace before it.
+ */
+function leftOutSemicolonEdits(
+  source: Source,
+  start: number,
+  end: number,
+): TextEdit[] {
+  return findTokensBetween(source, start, end)
+    .filter(
+      (token) =>
+        token.type === "IgnoredSemicolon" &&
+        isLeftOutBlockSemicolon(source, token.range[0]),
+    )
+    .map((token) => {
+      const [offset, after] = token.range
+      let from = offset
+      while (isWhitespace(source.text[from - 1])) from--
+      // Before a directive that touches the `;`, the whitespace before the `;`
+      // is one space, as it is before the directive without it.
+      const separates =
+        from < offset &&
+        findClosedDirectiveRangeStartingAt(source, after) !== undefined
+      return { range: [from, after], replacement: separates ? " " : "" }
+    })
 }
 
 /** Spacing to compare for a line and the part to write before layout. */

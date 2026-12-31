@@ -2448,13 +2448,14 @@ swimlane では `A -->|a| B`
 
 説明ブロックの `{` の後の U+2028 と U+2029 も、上に書いたとおり、
 文が同じ行に残る行では残ります。
-行をまたぐブロックでは、`{` の行で行の規則が `;` を無視するときも残ります。
+行の規則がその行の `;` を無視することは、残す理由になりません。
 別の行に移る `end` とその後は、その行に含めません。
 
-[test: flowchart: keeps U+2028 after the `{` on a line with an ignored `;`]
-[test: swimlane: keeps U+2028 after the `{` on a line with an ignored `;`]
-[test: flowchart: keeps U+2029 after the `{` on a line with an ignored `;`]
-[test: flowchart: keeps U+2028 after the `{` with a space after the ignored `;`]
+[test: flowchart: keeps U+2028 after the `{` on a line that keeps its statements and an ignored `;`]
+[test: flowchart: leaves out U+2028 after the `{` with the `;` that ends its line]
+[test: swimlane: leaves out U+2028 after the `{` with the `;` that ends its line]
+[test: flowchart: leaves out U+2029 after the `{` with the `;` that ends its line]
+[test: flowchart: leaves out U+2028 after the `{` with a space after the `;` that ends its line]
 [test: flowchart: prints U+2028 after the `{` as a space without an ignored `;`]
 [test: flowchart: keeps U+2028 after the `{` on a line that is not split]
 [test: flowchart: keeps U+2028 after the `{` before spaces around an arrow]
@@ -5102,26 +5103,16 @@ U+2028 と U+2029 はテキストの行を終わらせないので、本文の�
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
-行の規則が無視する `;` の前の空白とタブは、
+行の規則が無視する `;` の前の空白とタブは、`;` が残るところでは、
 テキストのほかの連なりと同じに印字します。
-ただし、テキストの末尾については、後で述べる例外があります。
-コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+`;` を落とすところは
+[説明ブロックの行末の `;`](./compatibility.ja.md#説明ブロックの行末の-)
+が述べます。
+コロンの形で印字しないブロックでは、テキストの末尾で、
+独立した行の `}` まで空白しか続かないところの U+2028 や U+2029 を、
+横の空白とともに落とします。
 コロンの形になるブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
-独立した行の `}` まで空白しか続かないところでは、
-U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
-空白 1 つにします。
-その `;` が `accDescr` と `{` のある行にあるときは、
-同じ行でその後に U+2028 か U+2029 があるか、
-空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
-ブロックを書かれたまま残します。
-その `;` の行の `}` まで U+2028 と U+2029 以外の空白しか続かないところでは、
-`;` の前の空白を印字しません。
-その空白の間にディレクティブがあっても、`{` の行にテキストがあれば同じです。
-ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
-ブロックを書かれたまま残します。
-ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
-`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
 テキストの行末の、空白、タブ、
 フォームフィードでない空白文字（たとえば no-break space）を、

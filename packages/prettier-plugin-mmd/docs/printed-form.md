@@ -1188,9 +1188,11 @@ as part of an HTML attribute (see
 
   - a block where the line rule would ignore another `;` once a brace moves: one
     whose keyword follows another statement on its line, with a `;` that the
-    rule ignores on the line of its `{`, and one whose `}` is followed on its
-    line by such a `;` that stays there or that comes after another `;` before
-    the `}` (see
+    rule ignores on the line of its `{`, other than one that the block leaves
+    out (see
+    [A `;` at the end of a line of a description block](./compatibility.md#a--at-the-end-of-a-line-of-a-description-block)),
+    and one whose `}` is followed on its line by such a `;` that stays there or
+    that comes after another `;` before the `}` (see
     [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-));
 
     [fixture:
@@ -1204,15 +1206,17 @@ as part of an HTML attribute (see
 
     A block stays as written too where moving a brace would take a `;` off a
     line that holds other statements and no `;` of its own that keeps them
-    together (a `;` that only separates statements keeps none): formatting again
-    would then split them. An `end`, or an `else`, `and`, or `option` of a
-    sequence diagram, that formatting puts on a line of its own is no such
-    statement, and neither is a statement that goes to a line of its own after
-    the block (see
+    together (a `;` that only separates statements keeps none, and neither does
+    a `;` that the block leaves out): formatting again would then split them. An
+    `end`, or an `else`, `and`, or `option` of a sequence diagram, that
+    formatting puts on a line of its own is no such statement, and neither is a
+    statement that goes to a line of its own after the block (see
     [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
     [fixture:
-    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-closer]
+    flowchart/multi-line-values/accdescr-block-braces-kept-text-semicolon-before-closer]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-ignored-semicolon-before-closer]
     [fixture:
     state/multi-line-values/accdescr-block-braces-kept-semicolon-after-opener]
     [fixture:

@@ -1549,6 +1549,25 @@ eventmodeling/description-blocks/description-whitespace-only-spaces-one-space]
 
 [fixture: eventmodeling/description-blocks/description-slash-yaml-are-content]
 
+テキストを持つブロックで、`{` の行にほかに何も続かない閉じたディレクティブは、
+`{` に接していても、単独の行に移します。
+他の図種と同じく、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+この形を与えます（詳しくは
+[説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)を参照）。
+mermaid.js はディレクティブを取り除くので、
+これも `{` とテキストの間で説明が持つ空白だけが変わります。
+`{` とディレクティブの間に U+2028 か U+2029 があるときは、
+ディレクティブは `{` の行に残ります。
+説明がその文字を持っていて、置き換えるとブラウザが別の説明を計算するためです。
+
+[fixture: eventmodeling/description-blocks/opener-directive-own-line] [fixture:
+eventmodeling/global-directives/header-acc-descr-block-touching-directive-own-line]
+[fixture: eventmodeling/description-blocks/opener-directive-before-text]
+[fixture:
+eventmodeling/description-blocks/opener-directive-in-a-block-without-text]
+[test: eventmodeling: keeps U+2028 before an opening-line description directive]
+[test: eventmodeling: keeps U+2029 before an opening-line description directive]
+
 [corpus fixture: eventmodeling/gram-description-block-empty-after-removal]
 
 [corpus fixture: eventmodeling/common-description-repeat]
