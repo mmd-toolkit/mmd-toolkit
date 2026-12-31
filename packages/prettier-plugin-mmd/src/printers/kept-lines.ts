@@ -119,7 +119,6 @@ import {
   skipRemoved,
   startsMark,
   textRead,
-  findCoveringRange,
   type JoiningRegion,
   type Source,
 } from "./source.ts"
@@ -740,59 +739,20 @@ function findOpeningBrace(source: Source, start: number): number | undefined {
   return tokens[index]?.range[0]
 }
 
-/** The offsets of those of `characters` that mermaid.js reads. */
-function findReadOffsets(source: Source, characters: string): number[] {
-  const offsets: number[] = []
-  for (let offset = 0; offset < source.text.length; offset++) {
-    if (
-      characters.includes(source.text.charAt(offset)) &&
-      findCoveringRange(source.removed, offset) === undefined
-    )
-      offsets.push(offset)
-  }
-  return offsets
-}
-
-/**
- * Whether 10.9.8 reads an attribute word across the `}` at `closing` of the
- * block that opens at `opening`: it reads a word from any unit of a block
- * through the last `~` of the line, where the line holds another before that
- * one. A U+2028 and a U+2029 end the line, as a line feed does.
- */
-function holdsTildeWordAcross(
-  tildes: readonly number[],
-  lineEnds: readonly number[],
-  opening: number,
-  closing: number,
-): boolean {
-  const next = findFirstIndex(lineEnds, (at) => at > closing)
-  const start = Math.max(opening, lineEnds[next - 1] ?? 0)
-  const end = lineEnds[next] ?? Infinity
-  const last = findFirstIndex(tildes, (at) => at >= end) - 1
-  return tildes[last] > closing && tildes[last - 1] > start
-}
-
 /**
  * Removes from `lines` those of an ER or a state diagram that are split at a
  * closing: a `}` or an `end` of a block follows other text on the printed line,
  * and the line rule can ignore no `;` of it. The closing and each statement of
  * such a line go to lines of their own (docs/er.md and docs/state.md,
  * Statements one per line); an empty block stays `{}` on the line of its `{`.
- * An ER line on which a version that counts reads an attribute word across a
- * `}` stays (see `holdsTildeWordAcross`).
  */
 function removeLinesSplitAtClosing(source: Source, lines: Set<number>): void {
   const { type } = source.root.body
   if (lines.size === 0) return
   if (type !== "ErDiagram" && type !== "StateDiagram") return
   const split = new Set<number>()
-  // The lines that stay for an attribute word across a `}` of theirs.
-  const held = new Set<number>()
   // A line is read once, however many closings it holds.
   const ignorable = new Map<string, boolean>()
-  const tildes = type === "ErDiagram" ? findReadOffsets(source, "~") : []
-  const lineEnds =
-    tildes.length > 1 ? findReadOffsets(source, "\n\u2028\u2029") : []
   for (const node of nodesOf(source)) {
     if (
       node.type !== "StateCompositeStatement" &&
@@ -833,18 +793,10 @@ function removeLinesSplitAtClosing(source: Source, lines: Set<number>): void {
     const ignores = ignorable.get(key) ?? canIgnoreSemicolon(source, from, end)
     ignorable.set(key, ignores)
     if (ignores) continue
-    // A word ends with its line, so only a `;` on the line of the `}` keeps
-    // that line. Any other line of the `}` is printed by the ordinary rules,
-    // and keeping the line of the `{` for it would not last a second pass.
-    const holds =
-      brace !== undefined &&
-      lines.has(lineStart) &&
-      holdsTildeWordAcross(tildes, lineEnds, brace, start)
-    const found = holds ? held : split
-    found.add(first)
-    found.add(lineStart)
+    split.add(first)
+    split.add(lineStart)
   }
-  for (const line of split) if (!held.has(line)) lines.delete(line)
+  for (const line of split) lines.delete(line)
 }
 
 /**

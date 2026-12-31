@@ -740,6 +740,67 @@ function findClosingsAfterMoved(
   return moved
 }
 
+const wordAcrossLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The lines of the closings that a `~` word runs across, by line start offset.
+ * The oldest versions that count read an attribute word from any unit of a
+ * block through the last `~` before a line break, U+2028, or U+2029
+ * (diagrams/er.md, The attribute block context), so such a word runs across a
+ * `}` where that `~` follows it and another stands before that one, after the
+ * `{` or the start of the line, outside a comment that runs on from a line
+ * above. A change anywhere on such a line can change the word, so it is printed
+ * as written (docs/er.md, Statements one per line).
+ */
+export function findWordAcrossLines(source: Source): ReadonlySet<number> {
+  const cached = wordAcrossLinesBySource.get(source)
+  if (cached !== undefined) return cached
+  // Other diagram types ask too, for the description blocks they read.
+  if (source.root.body.type !== "ErDiagram") return new Set()
+  const tildes: number[] = []
+  const lineEnds: number[] = []
+  for (let offset = 0; offset < source.text.length; offset++) {
+    const character = source.text.charAt(offset)
+    if (findCoveringRange(source.removed, offset) !== undefined) continue
+    if (character === "~") tildes.push(offset)
+    else if (character === "\n" || isLineSeparator(character))
+      lineEnds.push(offset)
+  }
+  const lines = new Set<number>()
+  for (const statement of findNodes(
+    source.root,
+    (node) => node.type === "ErEntityStatement",
+  )) {
+    if (statement.attributes === null) continue
+    const { opening, closing } = findAttributeBraces(source, statement)
+    const at = closing.range[0]
+    const next = findFirstIndex(lineEnds, (lineEnd) => lineEnd > at)
+    const lineStart = lineEnds[next - 1] ?? 0
+    // No word starts inside a comment: the one that runs on into this line
+    // holds its `~`.
+    const running = statement.attributes.find(
+      (item) =>
+        item.type === "ErAttribute" &&
+        item.comment !== null &&
+        item.comment.range[0] < lineStart &&
+        item.comment.range[1] > lineStart,
+    )
+    const start = Math.max(
+      opening.range[0],
+      running?.type === "ErAttribute" && running.comment !== null
+        ? running.comment.range[1] - 1
+        : lineStart,
+    )
+    const end = lineEnds[next] ?? source.text.length
+    const last = findFirstIndex(tildes, (tilde) => tilde >= end) - 1
+    if (tildes[last] > at && tildes[last - 1] > start) {
+      lines.add(lineStartOf(source, at))
+    }
+  }
+  wordAcrossLinesBySource.set(source, lines)
+  return lines
+}
+
 /** The joined lines, without those of the direction statements. */
 function findErJoinedLines(source: Source): ReadonlySet<number> {
   return new Set([
@@ -759,6 +820,7 @@ function findErVerbatimLines(source: Source): ReadonlySet<number> {
     ...findLinesReadByTheirPlace(source, diagramOf(source).body),
     ...findNumberNameLines(source),
     ...findAttributeLinesWithTildes(source, diagramOf(source).body),
+    ...findWordAcrossLines(source),
   ])
 }
 

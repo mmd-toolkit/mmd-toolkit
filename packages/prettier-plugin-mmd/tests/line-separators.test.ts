@@ -3535,7 +3535,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 in an ER attribute over lines whose last line holds a `;` and a later `~`",
     'erDiagram\nA {\nList~int~\u2028a\n"x;" } B { List~k~ b }\n',
-    'erDiagram\n  A {\n    List~int~\u2028a "x;" } B { List~k~ b\n  }\n',
+    'erDiagram\n  A {\nList~int~\u2028a\n"x;" } B { List~k~ b }\n',
   ],
   [
     "U+2028 in an ER attribute over lines before an accTitle with `~` on its last line",
@@ -3586,6 +3586,11 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "U+2029 between two `~` after a `}` on a line with a `;`",
     'erDiagram\nA { int a "x;y" } "b~c"\u2029"d~e"\n',
     'erDiagram\n  A {\n    int a "x;y"\n  }\n  "b~c"\n  \u2029\n  "d~e"\n',
+  ],
+  [
+    "U+2028 between two `~` after a `}` on a line without a `;`",
+    'erDiagram\nA { int a "x" } "b~c"\u2028"d~e"\n',
+    'erDiagram\n  A {\n    int a "x"\n  }\n  "b~c"\n  \u2028\n  "d~e"\n',
   ],
   [
     "U+2029 inside an empty attribute block before a `~` on its closing line",

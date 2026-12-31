@@ -34,6 +34,7 @@ import {
 import {
   findErPercentDirectionLines,
   gapEndsTildeWord,
+  findWordAcrossLines,
 } from "./er-kept-lines.ts"
 import { findRequirementPercentDirectionLines } from "./requirement-kept-lines.ts"
 import type { Positioned } from "./blocks.ts"
@@ -231,7 +232,9 @@ export function readDescriptionBlock(
       lineStartOf(source, statement.range[0]),
     ) ||
     isReadAsAccValueByOlderVersions(source, statement) ||
-    precedesSeparatorOfCommentLine(source, statement.range[1])
+    precedesSeparatorOfCommentLine(source, statement.range[1]) ||
+    // On a line that a `~` word runs across, the word holds the block.
+    findWordAcrossLines(source).has(lineStartOf(source, statement.range[0]))
   ) {
     return undefined
   }
