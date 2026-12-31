@@ -146,6 +146,18 @@ mermaid.js はそこの空行を文の終わりと読み、`{` を拒否する�
 [test: U+2028 on a line before the empty body of a state]
 [test: rejects an empty line after the comment on a state name before its body]
 
+そこにディレクティブの行を印字し、
+段の字下げが空のとき (`tabWidth: 0` で `useTabs` がないとき) は、
+ディレクティブの前に空白を 1 つ印字します。
+空白がないと、
+互いに接するディレクティブの行は上の空行になるからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+
+[fixture: composite-states/directive-line-before-body-zero-width] [fixture:
+composite-states/directive-line-after-comment-before-body-zero-width]
+[fixture: composite-states/directive-line-before-body-zero-width-tabs]
+
 名前の行の末尾にディレクティブがあるときは、空白とタブだけの行や、
 U+2028 か U+2029 だけの行が間にあっても、`{` の行を名前の行につなぎます。
 `{` と同じ行でその前に別のディレクティブがあるときも同じです。
@@ -1088,12 +1100,16 @@ U+2028 と U+2029 より前にある、ディレクティブを始めない `%%`
 [fixture: whitespace-between-tokens/style-directive-run-collapsed]
 
 スタイルの間の U+2028 と U+2029 は、その場所に残します。
-ただし、`style` 文で `,` と、その後のスタイルの間にあるものは、
-空白とタブと同じに印字します。
-ただし、[行区切り文字](#行区切り文字)が残す所は除きます。
+ただし、`classDef` 文と `style` 文の、
+2 つのスタイルの間の `,` に隣り合うものは、空白とタブと同じに印字します。
+文字列、コメント、`url(`、属性のために残す括弧が持つ `,` は除きます。
+[行区切り文字](#行区切り文字)が残す所は除きます。
 
 [test: U+2028 before the comma of a state classDef statement]
 [test: U+2029 after the comma of a state classDef statement]
+[test: U+2028 before the comma and a direction keyword of a state classDef statement]
+[test: U+2028 before a comma in a string of a state classDef statement]
+[test: U+2028 before the comma and at the end of a state classDef statement]
 [test: U+2029 before the colon of a style that follows a comma in a style statement of a state]
 
 `""` の前に空白が書かれているかどうかは保ちます。
@@ -3829,6 +3845,18 @@ U+2028、`%% d` は、`A` と、次の行に残りを書かれたまま出力し
 `state`、U+2028、`X {` は `state X {` に印字します。
 U+2028 だけの行は空行に、U+2028 が続く `}` は `}` に印字します。
 `classDef` 文は、書かれたまま残します。
+ただし、2 つのスタイルの間の `,` に隣り合う U+2028 と U+2029 は、
+空白とタブと同じに印字します。
+文字列、コメント、`url(`、属性のために残す括弧が持つ `,` は除きます。
+mermaid.js が、
+各スタイルの両端の空白を取り除くためです（詳しくは
+[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
+を参照）。
+`classDef c fill:#f00`、U+2028、
+`,stroke:#00f` は `classDef c fill: #f00, stroke: #00f` と印字します。
+その行のほかの場所にその文字があるときや、
+行のその文字の後ろに擬似状態の印か `{` があるときや、
+次に述べる direction 行がその後から始まりうるときは、書かれたまま残します。
 mermaid.js は、大文字小文字を問わない `direction` の後に、空白と `TB`、`BT`、
 `RL`、`LR` が続くものを、方向の行として読みます。
 空白は改行やコメント行でもかまいません。
@@ -3938,13 +3966,15 @@ mermaid.js はこの空白を取り除きます。
 [test: U+2029 before the string after the state keyword]
 [test: U+2028 before the colon of a line of a state that holds direction stays]
 [test: U+2028 before the string of a state statement that holds direction stays]
-[test: U+2029 before the colon in a classDef line of a state stays]
+[test: U+2029 before a colon that follows a comma in a classDef line of a state]
 [test: U+2029 before the bracket of a state after an arrow]
 [test: spaces beside U+2028 before the colon of a state]
 [test: tabs beside U+2028 before the colon of a state]
 [test: two U+2028 before marks on a line of a state]
 [test: U+2028 at the start of a line before the bracket of a state]
 [test: U+2028 before a mark and U+2028 before a word on a line of a state stays]
+[test: U+2028 before the comma and a pseudostate mark of a state classDef statement]
+[test: U+2028 before the comma and a `{` of a state classDef statement]
 [test: state: U+2028 before a word]
 [test: state: U+2028 between an arrow and an id]
 [test: state: U+2028 before the name of a composite state]
@@ -3983,7 +4013,7 @@ mermaid.js はこの空白を取り除きます。
 [test: U+2029 before the first style of a style statement of a state]
 [test: U+2029 before a word of a style statement that a version draws as a description]
 [test: U+2029 at the start of a line before the bracket of a state]
-[test: U+2028 before the colon in a classDef line of a state stays]
+[test: U+2028 before a colon that follows a comma in a classDef line of a state]
 [test: a line that holds only U+2028] [test: U+2028 at the start of a line
 before a mark after a transition] [test: U+2028 before a fork mark in brackets
 stays] [test: U+2028 before a choice mark in brackets stays] [test: U+2028 at
