@@ -8749,6 +8749,21 @@ const mindmapLineSeparatorExamples: readonly (readonly [
     "mindmap%%{init: {}}%%%%{init: {}}%%\n  %% c\n  root\n    a\n",
   ],
   [
+    "mindmap: two directives that touch on the header line before U+2028, a comment line, and a root with a node below it",
+    "mindmap  %%{init: {}}%%%%{init: {}}%%R\u2028%% c\n tail\n    A\n",
+    "mindmap\n%%{init: {}}%% %%{init: {}}%% R\u2028%% c\n tail\n    A\n",
+  ],
+  [
+    "mindmap: a directive after two spaces on the header line before U+2028, a comment line, and a root with a node below it",
+    "mindmap  %%{init: {}}%%R\u2028%% c\n tail\n    A\n",
+    "mindmap  %%{init: {}}%%R\u2028%% c\n tail\n    A\n",
+  ],
+  [
+    "mindmap: a directive after one space on the header line before U+2028, a comment line, and a root with a node below it",
+    "mindmap %%{init: {}}%%R\u2028%% c\n tail\n    A\n",
+    "mindmap\n %%{init: {}}%% R\u2028%% c\n tail\n    A\n",
+  ],
+  [
     "mindmap: a directive after U+00A0 on the header line before U+2028, a comment line, and a root with a node below it",
     "mindmap\u00a0%%{init: {}}%%\u2028%% c\n   root\n      a\n",
     "mindmap%%{init: {}}%%\n  %% c\n  root\n    a\n",

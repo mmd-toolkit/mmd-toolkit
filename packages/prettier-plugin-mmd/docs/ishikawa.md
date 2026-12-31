@@ -508,16 +508,16 @@ A comment that follows a directive on its line with no text between them
 (`%%{x}%% %% c  d`) is a comment on a line of a directive, not a literal: the
 run inside the comment stays as written.
 
-On a line of directives with no text, and on the header line, a gap of
-whitespace between two directives, or between the last directive and a comment,
-is printed as one space, whatever the whitespace is (spaces, tabs, a no-break
-space, U+3000, U+2028, U+2029, and the other whitespace of the specification):
-`%%{x}%%  %% c  d` is printed `%%{x}%% %% c  d`, and so are `%%{x}%%`, a U+3000,
-and `%% c  d`, and `%%{x}%%  %%{y}%%` is printed `%%{x}%% %%{y}%%`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
-spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. Two directives that touch have
-one space between them too (see
+On a line of directives with no text, and on a header line on which no root
+stays, a gap of whitespace between two directives, or between the last directive
+and a comment, is printed as one space, whatever the whitespace is (spaces,
+tabs, a no-break space, U+3000, U+2028, U+2029, and the other whitespace of the
+specification): `%%{x}%%  %% c  d` is printed `%%{x}%% %% c  d`, and so are
+`%%{x}%%`, a U+3000, and `%% c  d`, and `%%{x}%%  %%{y}%%` is printed
+`%%{x}%% %%{y}%%`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives one space for spaces and tabs before a comment that stands after something
+on its line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. Two directives
+that touch have one space between them too (see
 [Directives that touch each other](./compatibility.md#directives-that-touch-each-other)).
 A comment that touches a directive has one space before it too. The one
 exception is the header line: where a gap holds a U+2028 or a U+2029 and a

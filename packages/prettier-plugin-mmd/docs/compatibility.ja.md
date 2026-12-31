@@ -19485,12 +19485,11 @@ mermaid.js は、テキストを読む前にディレクティブを取り除き
 Prettier は、接した 2 つのブロックコメントを、JavaScript でも CSS でも、
 `/*a*//*b*/` を `/*a*/ /*b*/` のように空白を置いて印字するので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
-接した 2 つのディレクティブの間に空白 1 つを与えます。
+接した 2 つのディレクティブの間に、1 つ目が閉じていれば空白 1 つを与えます。
 この空白は、1 つ目が出力で空白の後ろに立つか、行の始めに立つ所で印字します。
-ただし、kanban、ishikawa、treemap、
-treeView の行の始めにある 1 つ目が閉じていないときは、接したままにします。
-閉じていないディレクティブは足した空白を取り込むので、
-2 回目の整形でもう 1 つ足されるためです。
+ただし、根が残る ishikawa 図の見出しの行では、隙間は書かれたままです。
+[Standalone directives](./ishikawa.ja.md#standalone-directives)
+を参照してください。
 行末の `A%%{x}%%%%{y}%%` は `A %%{x}%% %%{y}%%` と印字します。
 1 つ目のディレクティブの前の空白は、
 [行の終わりのディレクティブ](#行の終わりのディレクティブ)のとおりです。
@@ -19502,6 +19501,7 @@ mindmap、kanban、ishikawa 図、treemap のノードの文字の前では、
 [fixture: flowchart/directives/touching-each-other-spaced] [fixture:
 flowchart/directives/touching-each-other-between-statements] [fixture:
 mindmap/directives/touching-each-other-before-text-spaced] [fixture:
+mindmap/root-on-header-line/touching-directives-moved-spaced] [fixture:
 kanban/directives/touching-each-other-before-text-spaced] [fixture:
 kanban/directives/touching-each-other-before-text-unindented-spaced] [fixture:
 venn/directives/touching-each-other-before-statement-spaced] [fixture:
@@ -19514,8 +19514,33 @@ ishikawa/inline-directives/touching-each-other-use-tabs-spaced] [fixture:
 treeview/directives/touching-each-other-use-tabs-spaced] [fixture:
 treemap/directives/touching-each-other-use-tabs-spaced] [fixture:
 pie/directives-and-semicolons/touching-each-other-header-line-spaced] [fixture:
+ishikawa/standalone-directives/header-two-touching-directives-touching-root-irregular-kept]
+[fixture:
 er/directives/touching-each-other-between-statements-spaced] [fixture:
 railroad/global-directives/touching-each-other-call-arguments-spaced]
+
+閉じていないディレクティブは後ろの空白を取り込むので、その後ろに書いた空白は、
+そのディレクティブの一部になり、2 つの間の空白になりません。
+kanban、ishikawa、treemap、treeView の行の始めでは、
+2 回目の整形でもう 1 つ足されます。
+そのため、次のディレクティブの前に空白を置くのは、
+その場所の規則が置く所だけです。
+それは、文の単位の間と行末です。
+[トークンの間のディレクティブ](#トークンの間のディレクティブ)と
+[行の終わりのディレクティブ](#行の終わりのディレクティブ)を参照してください。
+flowchart の `A %%{wrap x%%{y}%% --> B` は `A %%{wrap x %%{y}%% --> B`
+と印字します。
+ほかの所では接したままです。
+文が後に続く行の始めの `%%{wrap x%%{y}%% A --> B`、kanban の札の後ろ、
+mindmap の形のないノードの後ろが、その例です。
+
+[fixture: flowchart/directives/unclosed-directive-touching-another-between-units-spaced]
+[fixture: flowchart/directives/unclosed-directive-touching-another-at-a-line-end-spaced]
+[fixture: flowchart/directives/unclosed-directive-touching-another-at-a-line-start-kept]
+[fixture: kanban/directives/unclosed-directive-touching-another-at-a-line-start-kept]
+[fixture: ishikawa/inline-directives/unclosed-directive-touching-another-at-a-line-start-kept]
+[fixture: kanban/directives/unclosed-directive-touching-another-after-a-card-kept]
+[fixture: mindmap/directives/unclosed-directive-touching-another-after-a-node-kept]
 
 空白が値に読まれても、mermaid.js が同じ図を描く所では、
 ディレクティブの間も空けます。

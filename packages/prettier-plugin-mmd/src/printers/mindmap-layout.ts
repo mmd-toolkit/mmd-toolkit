@@ -341,6 +341,11 @@ export interface LeadingDirectiveRun {
    */
   readonly whitespaceAfter: number
   /**
+   * How many characters wider the indentation of the line prints than it is
+   * written, by the spaces of `replacements`.
+   */
+  readonly widening: number
+  /**
    * The spaces printed before directives that touch each other, and the
    * whitespace before the text that they take the place of
    * (docs/compatibility.md, Directives that touch each other).
@@ -378,10 +383,15 @@ export function findLeadingDirectiveRuns(
   return runs
 }
 
-/** The directives that start the line of a node, or null for any other line. */
-function findLeadingDirectiveRun(
+/**
+ * The directives that start the line of a node, or null for any other line.
+ * With `startsPrintedLine`, they start the printed line also where the source
+ * has the header keyword before them, as those of a root that leaves that line.
+ */
+export function findLeadingDirectiveRun(
   source: Source,
   line: MindmapLine,
+  startsPrintedLine = false,
 ): LeadingDirectiveRun | null {
   // The root may stand on the line of the header, whose text starts after the
   // keyword.
@@ -402,29 +412,51 @@ function findLeadingDirectiveRun(
     line.range[0],
   )
   if (directives.length === 0 || directives[0][0] !== content) return null
+  // A root that stays on the line of the header does not start that line.
+  const startsLine =
+    startsPrintedLine ||
+    findNodeLineTextStart(source, line.range[0]) >= keyword.range[1]
   let whitespaceAfter = 0
+  let writtenAfter = 0
   const replacements: { range: Range; text: string }[] = []
   for (const [index, directive] of directives.entries()) {
     const gapEnd = directive[1] + gaps[index]
     for (let offset = directive[1]; offset < gapEnd; offset++) {
       if (!isWhitespace(source.text[offset])) return null
     }
-    // One space stands after each closed directive (rule 1 of
-    // docs/printed-form.md); between two that touch, where
+    // One space stands after each closed directive of a line that starts with
+    // one (rule 1 of docs/printed-form.md); between two that touch, where
     // `takesSpaceBetweenDirectives`.
     // Other whitespace than spaces and tabs stays as written.
     const next = directives[index + 1]
     const spaced =
       findClosedDirectiveRangeStartingAt(source, directive[0]) !== undefined &&
       [...source.text.slice(directive[1], gapEnd)].every(isSpaceOrTab) &&
-      (gaps[index] > 0 ||
-        next === undefined ||
-        takesSpaceBetweenDirectives(source, next[0]))
+      ((startsLine && (gaps[index] > 0 || next === undefined)) ||
+        (next !== undefined &&
+          takesSpaceBetweenDirectives(source, next[0], startsPrintedLine)))
     if (spaced && source.text.slice(directive[1], gapEnd) !== " ")
       replacements.push({ range: [directive[1], gapEnd], text: " " })
     whitespaceAfter += spaced ? 1 : gaps[index]
+    writtenAfter += gaps[index]
   }
-  return { start: content, whitespaceAfter, replacements }
+  // A line that the directives do not start is printed as written, so each
+  // added space takes the column of one before the text, where one is there.
+  if (!startsLine) {
+    const added = replacements.length
+    const after = directives[directives.length - 1][1]
+    let taken = 0
+    while (taken < added && isSpaceOrTab(source.text[after + taken])) taken++
+    if (taken > 0)
+      replacements.push({ range: [after, after + taken], text: "" })
+    whitespaceAfter -= taken
+  }
+  return {
+    start: content,
+    whitespaceAfter,
+    widening: whitespaceAfter - writtenAfter,
+    replacements,
+  }
 }
 
 /** Whether a source is a mindmap, for the checks of the kept lines. */
