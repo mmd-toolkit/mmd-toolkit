@@ -2403,6 +2403,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: formats a message in a loop up to its text]
   [test: formats a message that activates its target up to its text]
   [test: sequence/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-block]
+  [test: keeps the text whose `wrap:` a comment line joins to what follows]
+  [test: keeps such a text of a note]
   [test: a `#` comment after U+2028, which joins no lines]
   [test: a `%%` comment line after U+2028, which joins the next line]
   [test: a `%%` comment line after U+2028 after a message with one space, which joins the next line]
@@ -2648,7 +2650,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   Wardley、railroad、treeView の図の `title`、`accTitle:`、`accDescr:` と、
   use case 図と agentflow 図の `accTitle:`、`accDescr:` は例外です。
   このキーワードの後の隙間は、ほかの隙間と同じく印字します。
-  `title`、空白、U+2029、`style:#x;` は `title style:#x;` と印字します。
+  `title`、空白、U+2029、`style:#x;` は `title style:#x` と印字します。
 
   [test: a separator after the keyword of a title or an accessibility line with a `;` that the line rule ignores]
 

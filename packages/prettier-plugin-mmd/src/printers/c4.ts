@@ -1,4 +1,5 @@
 import type { AstPath, Doc, ParserOptions } from "prettier"
+import { builders } from "prettier/doc"
 import type {
   C4BoundaryStatement,
   C4Diagram,
@@ -27,6 +28,7 @@ import {
   findC4DirectiveEndEdits,
 } from "./c4-kept-lines.ts"
 import {
+  findCommentBeforeStatement,
   lineStartOf,
   semicolonSegmentEnd,
   styleRuleStretchEnd,
@@ -183,6 +185,8 @@ export function printC4(
   )
 }
 
+const { hardline } = builders
+
 /** Prints a statement's layout at its structural depth. */
 function printLine(
   source: Source,
@@ -194,6 +198,27 @@ function printLine(
     statement: indentationOf(options, depth),
     continuation: indentationOf(options, depth + 1),
   }).doc
+}
+
+/**
+ * The gap between two statements of a unit. A statement that starts the line
+ * after a comment line that joins the two takes the indentation of the block
+ * (docs/compatibility.md, A comment line after U+2028 or U+2029).
+ */
+function printGapInUnit(source: Source, start: number, end: number): Doc {
+  if (!source.text.slice(start, end).includes("\n")) {
+    return printInlineGap(
+      source,
+      start,
+      end,
+      { atLineStart: false, atLineEnd: false },
+      (offset) => styleRuleStretchEnd(source, offset),
+    )
+  }
+  const comment = findCommentBeforeStatement(source, end)
+  return comment === undefined
+    ? printAsWritten(source, start, end)
+    : [printAsWritten(source, start, comment.range[1]), hardline]
 }
 
 /** Recurses only through boundary bodies; null blocks remain statements. */
@@ -213,17 +238,7 @@ function printStatements(
         const before =
           previous === undefined
             ? ""
-            : source.text
-                  .slice(previous.range[1], statement.range[0])
-                  .includes("\n")
-              ? printAsWritten(source, previous.range[1], statement.range[0])
-              : printInlineGap(
-                  source,
-                  previous.range[1],
-                  statement.range[0],
-                  { atLineStart: false, atLineEnd: false },
-                  (start) => styleRuleStretchEnd(source, start),
-                )
+            : printGapInUnit(source, previous.range[1], statement.range[0])
         const classified = classifyC4Statement(statement)
         // The last statement of a line that holds an empty block and a block
         // before it (`accDescr {}accDescr {D}`) is printed with the colon too.
