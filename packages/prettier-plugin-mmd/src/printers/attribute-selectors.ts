@@ -123,24 +123,31 @@ export function canReadStyleColor(
   return attributes.some((name) => canReadColorAttribute(source, name))
 }
 
-/** Whether a data block of the diagram names both an `icon` and a `form`. */
+/**
+ * Whether the data blocks of the diagram name both an `icon` and a `form`.
+ * mermaid.js lays the blocks of one node over each other, so the two may stand
+ * in different blocks. YAML reads escapes in a key, so a block with a `\` may
+ * name either.
+ */
 const holdsIconShape = readOnce((diagram) => {
-  let found = false
+  let icon = false
+  let form = false
   traverseNodes(diagram, {
     enterNode(node) {
       if (
-        (node.type === "FlowchartDataBlock" ||
-          node.type === "AgentflowDataBlock") &&
-        node.value.includes("icon") &&
-        node.value.includes("form")
+        node.type !== "FlowchartDataBlock" &&
+        node.type !== "AgentflowDataBlock"
       )
-        found = true
+        return
+      const escaped = node.value.includes("\\")
+      icon ||= escaped || node.value.includes("icon")
+      form ||= escaped || node.value.includes("form")
     },
     leaveNode() {
       // The blocks are read on the way down.
     },
   })
-  return found
+  return icon && form
 })
 
 /**

@@ -696,6 +696,8 @@ venn-beta
 どの `style` でも `stroke` の値を書かれたまま残し、
 テキストが look を `handDrawn` にするときは `fill` の値も残します。
 その見た目では、どちらも輪郭の色になり得ます。
+整形ツールが設定を読み落とすかもしれないテキスト（読み込めない frontmatter、
+または `%%}%%` を含む行）は、その見た目にするものとして扱います。
 セレクターは、`#ABC` と `#abc` を区別でき、色関数の空白も読めます。
 CSS は図全体に当たり、整形はセレクターを書かないので、
 書かれた形と印字した形で答えは同じです（詳しくは
@@ -707,6 +709,8 @@ CSS は図全体に当たり、整形はセレクターを書かないので、
 [fixture: colors/function-kept-with-an-entity-in-the-name]
 [fixture: colors/hex-colors-kept-where-css-reads-stroke]
 [fixture: colors/function-spaced-where-css-reads-fill]
+[fixture: colors/colors-kept-where-css-reads-stroke-with-an-unloaded-frontmatter]
+[fixture: colors/colors-kept-where-css-reads-stroke-with-a-removed-line]
 
 上で残す値を除き、
 16 進色は mermaid.js の文書の例と Prettier の CSS 整形と同じく、

@@ -3492,12 +3492,16 @@ mermaid.js は先頭だけを読むので、`fill-opacity` で始まるスタイ
 その見た目では、`stroke:` の前に空白を足すと、
 対象にする版の一部で SVG が変わるからです。
 ほかの見た目では図が同じなので、1 つの形で印字します。
+整形ツールが設定を読み落とすかもしれないテキスト（読み込めない frontmatter、
+または `%%}%%` を含む行）は、その見た目にするものとして扱います。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
 [fixture: whitespace-between-tokens/link-style-stroke-after-comma-spaced]
 [fixture: whitespace-between-tokens/link-style-stroke-after-comma-hand-drawn-kept]
+[fixture: whitespace-between-tokens/link-style-stroke-after-comma-unloaded-frontmatter-kept]
+[fixture: whitespace-between-tokens/link-style-stroke-after-comma-removed-line-kept]
 
 この文のほかのスタイルと `linkStyle default` は、1 つの形で印字します。
 
@@ -8330,6 +8334,8 @@ flowchart と swimlane 図の `style`、`classDef`、
 [fixture: colors/colors-lowercased-where-css-reads-stroke-in-the-classic-look]
 [fixture:
 colors/colors-kept-where-css-reads-stroke-in-the-hand-drawn-look]
+[fixture: colors/colors-kept-where-css-reads-stroke-with-an-unloaded-frontmatter]
+[fixture: colors/colors-kept-where-css-reads-stroke-with-a-removed-line]
 [fixture: colors/colors-kept-where-css-reads-fill]
 [fixture: colors/swimlane-colors-kept-where-css-reads-fill]
 

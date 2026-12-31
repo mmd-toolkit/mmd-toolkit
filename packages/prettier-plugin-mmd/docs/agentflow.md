@@ -1756,9 +1756,13 @@ In a text that sets the look to `handDrawn`, a `linkStyle`, with link numbers or
 `default`, keeps it for a style that starts with `stroke:` too, since adding a
 space before `stroke:` changes the SVG in every version that counts there (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A text of which the formatter may miss a setting (frontmatter that it cannot
+load, or a line that holds `%%}%%`) counts as one that sets it.
 
 [fixture: single-space-gaps/link-style-stroke-after-comma-spaced] [fixture:
-single-space-gaps/link-style-stroke-after-comma-hand-drawn-kept]
+single-space-gaps/link-style-stroke-after-comma-hand-drawn-kept] [fixture:
+single-space-gaps/link-style-stroke-after-comma-unloaded-frontmatter-kept]
+[fixture: single-space-gaps/link-style-stroke-after-comma-removed-line-kept]
 
 The other styles of such a statement, and `linkStyle default`, use the one form
 (see

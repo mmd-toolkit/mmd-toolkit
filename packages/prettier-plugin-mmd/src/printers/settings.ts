@@ -555,7 +555,8 @@ export function settingsSelectArrowLengths(
 /**
  * Whether the settings select dagre for the diagrams under `key`: the `layout`
  * under `key` where it has one, and the `layout` at the top level otherwise, is
- * `dagre` or a name that mermaid.js does not register and draws with dagre
+ * `dagre` or a name that mermaid.js does not register and draws with dagre, or
+ * whether settings may be missed (see `mayMisreadSettings`)
  * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
  * same).
  */
@@ -564,8 +565,9 @@ export function settingsSelectDagre(
   key: "agentflow" | "flowchart",
 ): boolean {
   return (
-    settingsSelectArrowLengths(source, key) &&
-    findLayout(source, key) !== "elk.sporeOverlap"
+    mayMisreadSettings(source) ||
+    (settingsSelectArrowLengths(source, key) &&
+      findLayout(source, key) !== "elk.sporeOverlap")
   )
 }
 
@@ -586,13 +588,24 @@ const lookKeys: Readonly<Partial<Record<string, string>>> = {
 }
 
 /**
+ * The key of the section of the settings that mermaid.js reads for the diagram.
+ * A swimlane diagram, whose tree is that of a flowchart, has its own.
+ */
+function findSectionKey(source: Source): string | undefined {
+  const { diagramType, body } = source.root
+  return diagramType === "swimlane" ? diagramType : lookKeys[body.type]
+}
+
+/**
  * Whether the settings set the look to `handDrawn`, at the top level or under
- * the key of the diagram type, which 12.0.0 and later read first
+ * the key of the diagram type, which 12.0.0 and later read first, or whether
+ * settings may be missed (see `mayMisreadSettings`)
  * (docs/compatibility.md, Colors that are drawn the same).
  */
 export function settingsDrawByHand(source: Source): boolean {
+  if (mayMisreadSettings(source)) return true
   const configuration = findConfiguration(source)
-  const section = configuration[lookKeys[source.root.body.type] ?? ""]
+  const section = configuration[findSectionKey(source) ?? ""]
   return (
     configuration.look === "handDrawn" ||
     (isMapping(section) && section.look === "handDrawn")
