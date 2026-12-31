@@ -55,6 +55,7 @@ import {
   findStatementBefore,
   isDroppedBeforeComment,
   isUnclosedDirective,
+  findGapLineEnd,
   readGapElement,
   takesSpaceAtLineEnd,
 } from "./gap.ts"
@@ -1609,6 +1610,10 @@ function readNameGap(
     offset,
     lineEnd,
   )
+  // A title or a data block can follow the name before the next statement. No
+  // run of a gap holds it, and the answer is that of a line that is not kept.
+  if (findGapLineEnd(source, offset, next ?? lineEnd) === undefined)
+    return undefined
   return readInlineRun(source, offset, next ?? lineEnd, {
     atLineStart: false,
     atLineEnd: next === undefined,

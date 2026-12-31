@@ -798,6 +798,8 @@ names-and-headings/title-after-ignored-semicolon-before-directive-kept]
 [fixture:
 names-and-headings/title-after-ignored-semicolon-after-directive-kept] [fixture:
 names-and-headings/title-after-spaced-ignored-semicolon-after-directive]
+[fixture: names-and-headings/title-after-spaced-ignored-semicolon-after-a-quoted-name]
+[fixture: names-and-headings/title-after-touching-ignored-semicolon-after-a-quoted-name]
 [fixture: semicolons/ignored-after-a-directive-of-a-name]
 [fixture: names-and-headings/title-after-ignored-semicolon-in-a-flow-body]
 [test: agentflow: U+2028 between an ignored `;` and the title of a connector]

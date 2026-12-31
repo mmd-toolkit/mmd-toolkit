@@ -692,11 +692,16 @@ export function readRunOnItsLine(
 
 /**
  * The end of the gap from `offset` to the end of its line, with the line
- * terminator; undefined where the line holds other text.
+ * terminator, or to `limit` where that comes first; undefined where other text
+ * stands there.
  */
-function findGapLineEnd(source: Source, offset: number): number | undefined {
+export function findGapLineEnd(
+  source: Source,
+  offset: number,
+  limit: number = source.text.length,
+): number | undefined {
   let end = offset
-  while (end < source.text.length) {
+  while (end < limit) {
     const element = readGapElement(source, end)
     if (element.element.kind === "text") return undefined
     end = element.end
