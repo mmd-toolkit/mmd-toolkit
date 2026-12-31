@@ -20090,12 +20090,9 @@ block of the line printed with the `:`. Such are these lines:
 - The `;` to leave out stands in a text that mermaid.js does not read, which
   stays as written.
 - The `;` to leave out stands in a description block, on the line where the
-  block starts and no other description block stands before it, as in
+  block starts, and the line is not split after a block before it, as in
   `participant Z@{ "style": "x:#y" };accDescr {a;` of a sequence diagram with
   `b}` on the next line, and in `title style; accDescr {a:#x;` of an XY chart.
-  In a flowchart or an agentflow diagram, a block before it on the line changes
-  this only where that block takes the `:` for a directive before its `{` or its
-  text.
 - A statement would start with `%%`, and so be a comment on a line of its own,
   as `%% direction` after `accDescr { x; }` in a requirement diagram.
 - A `;` would have to be left out, and no description block of the line is
@@ -20123,9 +20120,9 @@ sequence/statements-one-per-line/description-block-that-holds-the-style-split]
 [fixture:
 sequence/statements-one-per-line/ignored-semicolon-in-a-second-block-left-out]
 [fixture:
-flowchart/statements-one-per-line/description-block-after-another-with-an-ignored-semicolon-kept]
+sequence/statements-one-per-line/description-block-after-a-block-over-lines-with-an-ignored-semicolon-kept]
 [fixture:
-flowchart/statements-one-per-line/description-block-after-a-directive-in-a-block-over-lines-kept]
+sequence/statements-one-per-line/description-blocks-kept-where-the-break-would-drop-a-separator]
 [fixture: journey/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
 gantt/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
 er/statements-one-per-line/semicolon-line-subgraph-end-after-description-block-kept]

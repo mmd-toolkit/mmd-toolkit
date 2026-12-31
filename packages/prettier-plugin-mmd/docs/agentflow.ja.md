@@ -2901,12 +2901,14 @@ mermaid.js が分けた行を同じに読む場合だけです。
 文をまとめて残します。
 そのとき `;` は、次の行に続く文字列、Markdown 文字列、辺のテキスト、
 flow の題や名前やデータの文字になります。
+説明ブロックの文章の文字になるときも同じです。
 値自身の文字で規則が `;` を無視するときは、
 その `;` のために文をまとめることはしません。
 `B-->C;A["style:#x;` の次の行に `y"]` が続くと行を分けます。
 `A-->click;B["style:#x;` の次の行に `y"]` が続くときは、`click` があるので、
 まとめたまま残します。
 
+[fixture: kept-lines/description-block-with-an-ignored-semicolon-in-its-text-kept]
 [fixture: kept-lines/ignored-semicolon-in-string-after-click]
 [fixture: kept-lines/ignored-semicolon-in-string]
 [fixture: kept-lines/ignored-semicolon-in-markdown-string]
