@@ -3618,6 +3618,21 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     'erDiagram\n  "x direction\u2028TB   y" ||--|| Z : r\n',
   ],
   [
+    "U+2028 after the value inside quotes on an ER direction line before a later direction line",
+    'erDiagram\n"x direction LR\u2028" direction TB\nA ||--|| B : r\nC {\n} %% direction TB\n',
+    'erDiagram\n  "x direction LR\u2028" direction TB\n  A ||--|| B : r\n  C {\n  } %% direction TB\n',
+  ],
+  [
+    "U+2028 before the value inside quotes on an ER direction line before a later direction line",
+    'erDiagram\n"x direction\u2028LR direction TB"\nA ||--|| B : r\nC {\n} %% direction TB\n',
+    'erDiagram\n  "x direction\u2028LR direction TB"\n  A ||--|| B : r\n  C {\n  } %% direction TB\n',
+  ],
+  [
+    "U+2028 before the value of an ER direction line with a later direction, before a later direction comment",
+    "erDiagram\nx direction\u2028LR direction TB\nA ||--|| B : r\nC {\n} %% direction TB\n",
+    "erDiagram\n  x direction\u2028LR direction TB\n  A ||--|| B : r\n  C {\n  } %% direction TB\n",
+  ],
+  [
     "U+2029 inside an empty attribute block before a `~` on its closing line",
     'erDiagram\nAC {\nVec~c~ a\n"p;" } BC {\u2029\n} accTitle: tail~;\n',
     'erDiagram\n  AC {\n    Vec~c~ a "p;" } BC {\u2029\n  } accTitle: tail~;\n',

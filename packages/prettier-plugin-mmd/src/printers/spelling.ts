@@ -12,6 +12,7 @@ import { findArrowLengthRespellings } from "./arrow-length.ts"
 import { findC4CommaRespellings } from "./c4-commas.ts"
 import { appendItems, findNodes } from "./collections.ts"
 import { findColorRespellings } from "./color-form.ts"
+import { isInQuotedDirectionName } from "./er-layout.ts"
 import {
   isDirectionRespelledAsTB,
   hasSubgraphWithoutOuterLink,
@@ -1083,8 +1084,6 @@ function findDirectionTextRespellings(
   for (const statement of findNodes(source.root, (node) =>
     node.type.endsWith("DirectionStatement"),
   )) {
-    const holdsNames = statement.type === "ErDirectionStatement"
-    let isQuoted = false
     for (const text of childrenOf(statement)) {
       const [start, end] = text.range
       const triviaEnds = new Map(
@@ -1097,11 +1096,14 @@ function findDirectionTextRespellings(
           from = skipped
           continue
         }
-        if (source.text[from] === '"') isQuoted = !isQuoted
         let to = from
         while (to < end && isSpaceOrTab(source.text[to])) to++
         const run = source.text.slice(from, to)
-        if (run !== "" && run !== " " && !(holdsNames && isQuoted))
+        if (
+          run !== "" &&
+          run !== " " &&
+          !isInQuotedDirectionName(source, statement, from, to)
+        )
           found.set(from, { end: to, text: " " })
         from = Math.max(to, from + 1)
       }

@@ -2373,7 +2373,10 @@ direction/quoted-gaps-beside-a-directive-kept] [fixture:
 direction/quoted-line-break-joined] [fixture:
 direction/gaps-outside-quotes-collapsed] [test: U+2028 between quotes before the
 `direction` of an ER direction line] [test: U+2028 between direction and its
-value inside quotes in an ER diagram]
+value inside quotes in an ER diagram] [test: U+2028 after the value inside
+quotes on an ER direction line before a later direction line] [test: U+2028
+before the value inside quotes on an ER direction line before a later direction
+line] [fixture: direction/unclosed-quote-collapsed]
 
 [fixture: direction/spacing] [fixture: direction/text-quoted-run-kept] [fixture:
 direction/text-collapsed] [fixture: direction/text-inner-whitespace-collapsed]
@@ -2398,23 +2401,24 @@ space in place of the character, `direction LR`, U+2028, and `[direction TB]`
 would give the direction `TB`.
 
 [test: U+2028 in a direction line before a value that is tried first, in an ER
-diagram] [test: U+2029 in a direction line before a value that is tried first,
-in an ER diagram] [test: U+2028 in a direction line before `BT`, in an ER
-diagram] [test: U+2028 in a direction line before `RL`, in an ER diagram] [test:
-U+2028 in a direction line before a value in lower case, in an ER diagram]
-[test: U+2028 in a direction line before a `direction` whose value stands after
-another U+2028, in an ER diagram] [test: U+2028 in a direction line before a
-`direction` that holds a directive, in an ER diagram] [test: U+2028 in a
-direction line before a value that is tried later, in an ER diagram] [test:
-U+2028 in a direction line before the same value, in an ER diagram] [test:
-U+2028 in a direction line before a value past the next U+2028, in an ER
-diagram] [test: U+2028 in a direction line before a `direction` whose value
-stands after a U+2029, in an ER diagram] [test: U+2028 in a direction line
-before a value past the next U+2029, in an ER diagram] [test: U+2028 in a
-direction line before a value past the next line break, in an ER diagram] [test:
-U+2028 in a direction line of a subgraph before a value that is tried first, in
-an ER diagram] [test: U+2028 in a direction line before a `direction` whose
-value stands after a line break, in an ER diagram]
+diagram] [test: U+2028 before the value of an ER direction line with a later
+direction, before a later direction comment] [test: U+2029 in a direction line
+before a value that is tried first, in an ER diagram] [test: U+2028 in a
+direction line before `BT`, in an ER diagram] [test: U+2028 in a direction line
+before `RL`, in an ER diagram] [test: U+2028 in a direction line before a value
+in lower case, in an ER diagram] [test: U+2028 in a direction line before a
+`direction` whose value stands after another U+2028, in an ER diagram] [test:
+U+2028 in a direction line before a `direction` that holds a directive, in an ER
+diagram] [test: U+2028 in a direction line before a value that is tried later,
+in an ER diagram] [test: U+2028 in a direction line before the same value, in an
+ER diagram] [test: U+2028 in a direction line before a value past the next
+U+2028, in an ER diagram] [test: U+2028 in a direction line before a `direction`
+whose value stands after a U+2029, in an ER diagram] [test: U+2028 in a
+direction line before a value past the next U+2029, in an ER diagram] [test:
+U+2028 in a direction line before a value past the next line break, in an ER
+diagram] [test: U+2028 in a direction line of a subgraph before a value that is
+tried first, in an ER diagram] [test: U+2028 in a direction line before a
+`direction` whose value stands after a line break, in an ER diagram]
 
 The value of a direction line is taken where no other direction line follows it
 among the statements of the diagram, or of the subgraph that holds it, not

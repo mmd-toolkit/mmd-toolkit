@@ -53,7 +53,7 @@ import {
   gapEndsTildeWord,
 } from "./er-kept-lines.ts"
 import { sharesLinesWithSemicolonOrPercents } from "./accessibility-lines.ts"
-import { findNodes, readOnce } from "./collections.ts"
+import { findNodes, readOnce, readOnceEach } from "./collections.ts"
 import type { Source } from "./source.ts"
 import { isWordKeptAfterNumber, printedToken } from "./spelling.ts"
 import {
@@ -79,7 +79,7 @@ import {
   isSpaceOrTab,
   isStructural,
   isWhitespace,
-  textRead,
+  findCoveringRange,
 } from "./source.ts"
 
 /**
@@ -689,27 +689,59 @@ export function layoutErStatement(
 }
 
 /**
- * The gaps of a direction line that stand between two `"` on one line: those
- * after a text before `direction` that holds an odd number of them. The oldest
- * version that counts reads the line as entities, so such a gap is part of a
- * name there; a name holds no line break (docs/er.md, Direction).
+ * The stretches from a `"` through the next one on a direction line of an ER
+ * diagram. The oldest version that counts reads the line as entities, so what
+ * such a pair holds is part of a name there. A name holds no line break, and a
+ * `"` that no other closes starts none (docs/er.md, Direction).
  */
+const findQuotedNames = readOnceEach(
+  (source: Source, statement: Node): readonly Range[] => {
+    const names: Range[] = []
+    let opening: number | undefined
+    for (let at = statement.range[0]; at < statement.range[1]; at++) {
+      if (findCoveringRange(source.removed, at) !== undefined) continue
+      const character = source.text.charAt(at)
+      if (character === "\n") opening = undefined
+      else if (character !== '"') continue
+      else if (opening === undefined) opening = at
+      else {
+        names.push([opening, at + 1])
+        opening = undefined
+      }
+    }
+    return names
+  },
+)
+
+/**
+ * Whether the stretch from `from` to `to` of `statement` is part of a name, so
+ * that it stays as written: false on any line but a direction line of an ER
+ * diagram (see `findQuotedNames`).
+ */
+export function isInQuotedDirectionName(
+  source: Source,
+  statement: Node,
+  from: number,
+  to: number,
+): boolean {
+  if (statement.type !== "ErDirectionStatement") return false
+  return findQuotedNames(source, statement).some(
+    ([start, end]) => start < from && to < end,
+  )
+}
+
+/** The gaps of a direction line that are part of a name. */
 function quotedDirectionGaps(
   source: Source,
-  { textBefore }: ErDirectionStatement,
+  statement: ErDirectionStatement,
   atoms: readonly Atom[],
 ): ReadonlySet<number> {
-  const quoted =
-    textBefore !== null &&
-    textRead(source, ...textBefore.range).split('"').length % 2 === 0
-  if (!quoted) return new Set()
   // The first atom is the text before `direction`.
   return new Set(
     atoms
       .slice(1)
-      .filter(
-        ({ start }, index) =>
-          !textRead(source, atoms[index].end, start).includes("\n"),
+      .filter(({ start }, index) =>
+        isInQuotedDirectionName(source, statement, atoms[index].end, start),
       )
       .map(({ start }) => start),
   )

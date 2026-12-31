@@ -2321,6 +2321,9 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: direction/gaps-outside-quotes-collapsed]
 [test: U+2028 between quotes before the `direction` of an ER direction line]
 [test: U+2028 between direction and its value inside quotes in an ER diagram]
+[test: U+2028 after the value inside quotes on an ER direction line before a later direction line]
+[test: U+2028 before the value inside quotes on an ER direction line before a later direction line]
+[fixture: direction/unclosed-quote-collapsed]
 
 [fixture: direction/spacing] [fixture: direction/text-quoted-run-kept]
 [fixture: direction/text-collapsed]
@@ -2347,6 +2350,7 @@ mermaid.js は大文字小文字を区別せず、`TB`、`BT`、`RL`、`LR` の�
 `[direction TB]` は向きが `TB` になります。
 
 [test: U+2028 in a direction line before a value that is tried first, in an ER diagram]
+[test: U+2028 before the value of an ER direction line with a later direction, before a later direction comment]
 [test: U+2029 in a direction line before a value that is tried first, in an ER diagram]
 [test: U+2028 in a direction line before `BT`, in an ER diagram]
 [test: U+2028 in a direction line before `RL`, in an ER diagram]
