@@ -501,9 +501,8 @@ export function splitBreaksOf(
 /**
  * Where the statements of the line that starts at `line` start lines of their
  * own as far as a `;` decides it: as `splitBreaksOf` says, at none of them where
- * a `;` keeps the line together (see `findLinesJoinedBySemicolons` for a graph
- * and `findLinesWithOwnSemicolons` for the others) or the line rule would ignore
- * another `;`, and at each of them otherwise.
+ * a `;` keeps the line together (see `keepsLineTogether`) or the line rule
+ * would ignore another `;`, and at each of them otherwise.
  */
 export function statementBreaksOf(
   source: Source,
@@ -511,12 +510,7 @@ export function statementBreaksOf(
 ): readonly number[] {
   const breaks = splitBreaksOf(source, line)
   if (breaks !== undefined) return breaks
-  const { type } = source.root.body
-  const together =
-    type === "FlowchartDiagram" || type === "AgentflowDiagram"
-      ? findLinesJoinedBySemicolons(source).lines
-      : findLinesWithOwnSemicolons(source)
-  if (together.has(line)) return []
+  if (keepsLineTogether(source, line)) return []
   const { starts } = statementsByLineOf(source)
   const found = starts.slice(
     findFirstIndex(starts, (start) => start >= line),
@@ -526,6 +520,17 @@ export function statementBreaksOf(
     0
     ? found
     : []
+}
+
+/**
+ * Whether a `;` keeps the line that starts at `line` together, so that every
+ * `;` on it stays, also one that the line rule ignores at its end.
+ */
+export function keepsLineTogether(source: Source, line: number): boolean {
+  const { type } = source.root.body
+  return type === "FlowchartDiagram" || type === "AgentflowDiagram"
+    ? findLinesJoinedBySemicolons(source).lines.has(line)
+    : findLinesWithOwnSemicolons(source).has(line)
 }
 
 /**
@@ -1017,10 +1022,34 @@ function visitOwnSemicolons(
       rules.kind === "required" ||
       !isLast(offset) ||
       (comment !== undefined &&
-        !staysIgnoredAlone(source, offset, comment.range[0]))
+        !staysIgnoredAlone(source, offset, comment.range[0])) ||
+      isReadWhereBlockMoves(source, offset)
     )
       found(offset)
   }
+}
+
+/**
+ * Whether the `;` at `offset`, which the line rule ignores, stands in a
+ * description block on the line where the block starts and would be read if the
+ * block started a line of its own (docs/compatibility.md, Lines that hold a
+ * `;`). A flowchart or an agentflow diagram holds such a line by the value that
+ * the block is (see `findLinesWithIgnoredSemicolonsInValues`).
+ */
+function isReadWhereBlockMoves(source: Source, offset: number): boolean {
+  const block = nodesAt(source, offset).find(({ type }) =>
+    type.endsWith("AccDescrBlockStatement"),
+  )
+  const { type } = source.root.body
+  if (
+    block === undefined ||
+    type === "FlowchartDiagram" ||
+    type === "AgentflowDiagram"
+  )
+    return false
+  const line = lineStartOf(source, offset)
+  if (line !== lineStartOf(source, block.range[0])) return false
+  return !isIgnoredByLineRule(source, offset, block.range[0])
 }
 
 /**
