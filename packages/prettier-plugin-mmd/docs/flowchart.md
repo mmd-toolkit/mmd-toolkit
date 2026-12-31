@@ -1721,8 +1721,8 @@ lists as a member, and is printed as such a statement is (see
 `style A fill:red, accDescr {} ;;` is printed `style A fill: red, accDescr {}`
 and, on the next line, `;`. All stay where an earlier `;` of the line, with the
 styles as printed, would then be the one that the line rule ignores. The rule
-asks for a `#` right after a `:`, so a space that the formatter prints there
-lets the `;` be dropped:
+asks that no whitespace stand between a `:` and a later `#`, so a space that the
+formatter prints after the `:` lets the `;` be dropped:
 `style B fill:#f00,stroke:red;style A fill:red, accDescr {} ;` is printed
 `style B fill: #f00, stroke: red;style A fill: red, accDescr {}`. Where no style
 of the statement has a text, as in

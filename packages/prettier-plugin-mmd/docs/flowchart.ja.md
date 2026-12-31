@@ -1696,8 +1696,8 @@ subgraph の中の `style A fill:red, accDescr {} ;;` は、
 `style A fill: red, accDescr {}` と、次の行の `;` として印字します。
 落とすと、印字する形のスタイルでも、
 行の前の方の `;` が行の規則の無視する `;` になるときは、すべて残します。
-規則は `:` のすぐ後ろの `#` を探すので、整形器がそこに空白を印字すれば、
-`;` を落とせます。
+規則は、`:` と後ろの `#` の間に空白がないことを求めるので、
+整形器が `:` の後に空白を印字すれば、`;` を落とせます。
 `style B fill:#f00,stroke:red;style A fill:red, accDescr {} ;` は
 `style B fill: #f00, stroke: red;style A fill: red, accDescr {}` と印字します。
 `linkStyle default interpolate basis accDescr {} ;` のように、

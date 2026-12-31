@@ -142,6 +142,7 @@ import {
   endsWithEscape,
   endsWithHexEscape,
   styleListEdits,
+  styleTextsCanCompact,
 } from "./statement-rules.ts"
 import { endOfStyleRegion } from "./style-text.ts"
 import { collapseRuns, isTextLine } from "./text-runs.ts"
@@ -2648,14 +2649,7 @@ function findStyleLineSemicolons(source: Source): ReadonlySet<number> {
     const last = styles.at(-1)
     if (last === undefined) continue
     const [start] = node.range
-    // Where the last style ends without the `;` and the whitespace that its
-    // range holds.
-    let end = last.range[1]
-    while (
-      end > last.range[0] &&
-      (text[end - 1] === ";" || isWhitespace(text.charAt(end - 1)))
-    )
-      end--
+    let end = findEndBeforeSemicolons(source, last.range)
     // The `,` of the empty styles after it are part of the styles.
     for (let at = end; at < node.range[1]; at++) {
       if (text[at] === ",") end = at + 1
@@ -2832,9 +2826,28 @@ function endsLineInWhitespaceWithout(
 }
 
 /**
- * Whether the printer puts a space after every `:` from `start` to `end`: each
- * is the one that ends the name of its style (see `findStyleColon`), with no
- * directive beside it.
+ * Where the style at `[start, end)` ends without the `;` and the whitespace
+ * that its range holds at its end.
+ */
+function findEndBeforeSemicolons(source: Source, [start, end]: Range): number {
+  const { text } = source
+  let textEnd = end
+  while (
+    textEnd > start &&
+    (text[textEnd - 1] === ";" || isWhitespace(text.charAt(textEnd - 1)))
+  )
+    textEnd--
+  return textEnd
+}
+
+/**
+ * Whether the printer puts a space after every `:` from `start` to `end`, where
+ * a `;` of the line stays: it prints the styles, which a line break or a
+ * comment in one of them keeps it from (`styleTextsCanCompact`), and so does a
+ * U+2028 or a U+2029 anywhere in the statement, beside a `;` that stays also
+ * where a state or a block diagram otherwise takes it away; and each `:` is the
+ * one that ends the name of its style (see `findStyleColon`), with no directive
+ * beside it.
  */
 function spacesEveryColon(
   source: Source,
@@ -2843,6 +2856,18 @@ function spacesEveryColon(
   styles: readonly Node[],
 ): boolean {
   const { text } = source
+  // A U+2028 or a U+2029 can stand between two styles too, outside the text of
+  // both.
+  if (
+    includesLineSeparator(textRead(source, start, end)) ||
+    !styleTextsCanCompact(
+      source,
+      styles,
+      [styles.at(0)?.range[0] ?? start, styles.at(-1)?.range[1] ?? end],
+      (range) => findEndBeforeSemicolons(source, range),
+    )
+  )
+    return false
   const spaced = new Set<number>()
   // The styles are walked as one text: a `,` separates two of them, but a
   // string or a comment can span it.

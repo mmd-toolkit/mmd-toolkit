@@ -6668,6 +6668,12 @@ block 図と state 図の `style` が図のスタイルに入れる `;` も残�
 block 図の `classDef c x\:#f00;;`、`classDef c x:a:#f00;;`、
 `classDef c /*:*/#f00;;` は書かれたとおりに印字します。
 最後の `;` を除くと、行の規則がその前の `;` を無視するからです。
+スタイルが改行を含むとき（ER 図の `style A x:a `、改行、
+`b,mystyle:red,stroke:#333;;`）と、文が U+2028 か U+2029 を含むときも、
+どの `:` にも空白を印字しません。
+state 図や block 図がほかでは取り去る位置のものでも同じで、
+block 図の `classDef c x:a`、U+2028、
+`b,mystyle:red,stroke:#333;;` は書かれたとおりに印字します。
 スタイルの終わりより前に、行にほかの `;` があれば、どれも残します。
 ただし、U+2028 か U+2029 の直前の `;` は、
 この場合も [`;` を含む行](#-を含む行)のとおり落とします。
@@ -6725,6 +6731,12 @@ before U+2028 and a comment]
 [fixture: block/semicolons-at-the-end-of-a-style-statement/semicolon-of-a-value-kept]
 [fixture: state/semicolons-at-the-end-of-a-style-statement/semicolon-of-a-value-kept]
 [fixture: er/colors/color-word-over-ignored-semicolon]
+[fixture: er/semicolons-at-the-end-of-a-style-statement/line-break-in-a-style-kept]
+[test: U+2028 inside a style of a block classDef keeps the styles beside a `;` that stays]
+[test: U+2028 inside a style of a block style keeps the styles beside a `;` that stays]
+[test: U+2028 at the end of a style of a block classDef keeps the styles beside a `;` that stays]
+[test: U+2028 beside the colon of a state style keeps the styles beside a `;` that stays]
+[test: U+2028 after a style of an ER style keeps the styles beside a `;` that stays]
 
 mermaid.js の line rule は、`style` と `classDef` の行の最後の `;` を取り除き、
 指令も取り除きます。

@@ -661,6 +661,31 @@ const examples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  state A {\n    state a\u2028b   <<fork>>\n  }\n",
   ],
   [
+    "U+2028 inside a style of a block classDef keeps the styles beside a `;` that stays",
+    "block-beta\nA\nclassDef c x:a\u2028b,mystyle:red,stroke:#333;;\n",
+    "block-beta\n  A\n  classDef c x:a\u2028b,mystyle:red,stroke:#333;;\n",
+  ],
+  [
+    "U+2028 inside a style of a block style keeps the styles beside a `;` that stays",
+    "block-beta\nA\nstyle A x:a\u2028b,mystyle:red,stroke:#333;;\n",
+    "block-beta\n  A\n  style A x:a\u2028b,mystyle:red,stroke:#333;;\n",
+  ],
+  [
+    "U+2028 at the end of a style of a block classDef keeps the styles beside a `;` that stays",
+    "block-beta\nA\nclassDef c x:a\u2028,mystyle:red,stroke:#333;;\n",
+    "block-beta\n  A\n  classDef c x:a\u2028,mystyle:red,stroke:#333;;\n",
+  ],
+  [
+    "U+2028 beside the colon of a state style keeps the styles beside a `;` that stays",
+    "stateDiagram-v2\nA\nstyle A x:\u2028a,mystyle:red,stroke:#333;;\n",
+    "stateDiagram-v2\n  A\n  style A x:\u2028a,mystyle:red,stroke:#333;;\n",
+  ],
+  [
+    "U+2028 after a style of an ER style keeps the styles beside a `;` that stays",
+    "erDiagram\nA\nstyle A x:a\u2028,mystyle:red,stroke:#333;;\n",
+    "erDiagram\n  A\n  style A x:a\u2028,mystyle:red,stroke:#333;;\n",
+  ],
+  [
     "U+2028 before the comma of a state classDef statement",
     "stateDiagram-v2\nstate A\nclassDef c fill:#f00\u2028 ,color:white\n",
     "stateDiagram-v2\n  state A\n  classDef c fill:#f00\u2028 ,color:white\n",

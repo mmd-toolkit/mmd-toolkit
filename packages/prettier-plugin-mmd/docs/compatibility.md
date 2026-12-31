@@ -6606,9 +6606,14 @@ the name of its style, as a second one, one that a backslash stands before, or
 one in a comment, and one that a directive stands beside, also where spaces
 stand between them. `classDef c x\:#f00;;`, `classDef c x:a:#f00;;`, and
 `classDef c /*:*/#f00;;` in a block diagram are printed as written, since
-without the last `;` the line rule would ignore the one before it. All of them
-stay where another `;` of the line stands before the end of the styles, except
-that one right before a U+2028 or U+2029 is still dropped as
+without the last `;` the line rule would ignore the one before it. No `:` takes
+a space, either, where a style holds a line break, as `style A x:a `, a line
+break, and `b,mystyle:red,stroke:#333;;` in an ER diagram, or where the
+statement holds a U+2028 or a U+2029, also one that a state or a block diagram
+otherwise takes away: `classDef c x:a`, a U+2028, and
+`b,mystyle:red,stroke:#333;;` in a block diagram are printed as written. All of
+them stay where another `;` of the line stands before the end of the styles,
+except that one right before a U+2028 or U+2029 is still dropped as
 [Lines that hold a `;`](#lines-that-hold-a-) says. Where a U+2028 or a U+2029
 stands between two of these `;`, they go only where they are two, no comment or
 directive stands between them, nothing but whitespace follows the second on its
@@ -6675,7 +6680,14 @@ flowchart/style-trailing-whitespace/ignored-semicolon-after-empty-style-before-c
 block/semicolons-at-the-end-of-a-style-statement/semicolon-of-a-value-kept]
 [fixture:
 state/semicolons-at-the-end-of-a-style-statement/semicolon-of-a-value-kept]
-[fixture: er/colors/color-word-over-ignored-semicolon]
+[fixture: er/colors/color-word-over-ignored-semicolon] [fixture:
+er/semicolons-at-the-end-of-a-style-statement/line-break-in-a-style-kept] [test:
+U+2028 inside a style of a block classDef keeps the styles beside a `;` that
+stays] [test: U+2028 inside a style of a block style keeps the styles beside a
+`;` that stays] [test: U+2028 at the end of a style of a block classDef keeps
+the styles beside a `;` that stays] [test: U+2028 beside the colon of a state
+style keeps the styles beside a `;` that stays] [test: U+2028 after a style of
+an ER style keeps the styles beside a `;` that stays]
 
 The line rule of mermaid.js removes the last `;` of a `style` or `classDef` line
 (see [Lines that hold a `;`](#lines-that-hold-a-)), and mermaid.js removes a
