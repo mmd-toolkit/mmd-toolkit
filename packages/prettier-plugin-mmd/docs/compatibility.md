@@ -24783,7 +24783,10 @@ text:
   11.7.0, without subgraphs, reads with the character as one name; on the header
   line of a timeline with a direction, which 10.9.8 and 11.7.0 read as periods;
   after a directive that follows the header keyword on the header line of an
-  ishikawa diagram or a mindmap, where a line break is rejected; and after a
+  ishikawa diagram, or of a mindmap whose root stays on that line, where a line
+  break is rejected (where the root of a mindmap moves to a line of its own, the
+  directive touches the keyword and the character is printed as a line break:
+  see [Root on header line](./mindmap.md#root-on-header-line)); and after a
   `style`, `classDef`, or `linkStyle` statement on its line in an agentflow,
   block, class, or flowchart diagram, or after a backtick that nothing closes in
   a class diagram, which mermaid.js reads over the character. A block diagram
@@ -24821,37 +24824,47 @@ comment beside a separator: a title that holds one does not keep the
 accessibility title after it] [test: a comment beside a separator: a message
 with an empty text keeps it] [test: a comment beside a separator: the end of an
 ER subgraph keeps it] [test: a comment beside a separator: the header line of a
-timeline with a direction keeps it] [test: a comment beside a separator: an
-ishikawa header with a directive keeps it] [test: mindmap: a directive on the
-header line before U+2028, a comment line, and the root] [test: a comment beside
-a separator: a line with a backtick that nothing closes keeps it] [test:
-flowchart: a style, U+2028, a comment line, and a line of U+00A0 before a node:
-the U+2028 stays] [test: flowchart: a style, U+2028, a comment line, and a line
-of U+2028 before a node: the U+2028 stays] [test: class: a style, U+2028, a
-comment line, and a line of U+00A0 before a class statement: the U+2028 stays]
-[test: flowchart: a style, U+2028, a comment line, and a line of a space before
-a node: the U+2028 stays] [test: flowchart: a class definition, U+2028, a
-comment line, and a line of a space before a node: the U+2028 stays] [test:
-flowchart: a link style, U+2028, a comment line, and a line of a space before a
-node: the U+2028 stays] [test: class: a style, U+2028, a comment line, and a
-line of a space before a class statement: the U+2028 stays] [test: class: a
-class definition, U+2028, a comment line, and a line of a space before a class
-statement: the U+2028 stays] [test: flowchart: a style, U+2028, a comment line,
-and a line of a tab before a node: the U+2028 stays] [test: flowchart: a class
-definition, U+2028, a comment line, and a line of a tab before a node: the
-U+2028 stays] [test: flowchart: a link style, U+2028, a comment line, and a line
-of a tab before a node: the U+2028 stays] [test: class: a style, U+2028, a
-comment line, and a line of a tab before a class statement: the U+2028 stays]
-[test: class: a class definition, U+2028, a comment line, and a line of a tab
-before a class statement: the U+2028 stays] [test: flowchart: a subgraph header,
-U+2028, a comment line, and an empty line before its node: the U+2028 stays]
-[test: does not count a quote in a comment line after U+2028] [test: a comment
-beside a separator: one that would read the text otherwise keeps them all, of an
-er diagram] [test: a comment beside a separator: a relation whose label would be
-rejected keeps them all, of a class diagram] [test: U+2028 after a comment
-inside a type tag, before its next part, of an eventmodeling diagram] [test:
-U+2029 after a comment inside a type tag, before its next part, of an
-eventmodeling diagram]
+timeline with a direction keeps it] [test: a comment beside a separator: a
+mindmap header with a directive over two lines keeps it] [test: a comment beside
+a separator: an ishikawa header with a directive over two lines keeps it] [test:
+a comment beside a separator: the header line of a timeline with a directive
+over two lines keeps it] [test: a comment beside a separator: the end of an ER
+subgraph before an ignored `;` keeps it] [test: a comment beside a separator:
+the end of an ER subgraph before a space and an ignored `;` keeps it] [test: a
+comment beside a separator: a message with an empty text before an ignored `;`
+keeps it] [test: a comment beside a separator: the header line of a timeline
+before an ignored `;` keeps it] [test: mindmap: a directive spaced from the
+header keyword before U+2028, a comment line, and a root with a node below it]
+[test: a comment beside a separator: an ishikawa header with a directive keeps
+it] [test: mindmap: a directive on the header line before U+2028, a comment
+line, and the root] [test: a comment beside a separator: a line with a backtick
+that nothing closes keeps it] [test: flowchart: a style, U+2028, a comment line,
+and a line of U+00A0 before a node: the U+2028 stays] [test: flowchart: a style,
+U+2028, a comment line, and a line of U+2028 before a node: the U+2028 stays]
+[test: class: a style, U+2028, a comment line, and a line of U+00A0 before a
+class statement: the U+2028 stays] [test: flowchart: a style, U+2028, a comment
+line, and a line of a space before a node: the U+2028 stays] [test: flowchart: a
+class definition, U+2028, a comment line, and a line of a space before a node:
+the U+2028 stays] [test: flowchart: a link style, U+2028, a comment line, and a
+line of a space before a node: the U+2028 stays] [test: class: a style, U+2028,
+a comment line, and a line of a space before a class statement: the U+2028
+stays] [test: class: a class definition, U+2028, a comment line, and a line of a
+space before a class statement: the U+2028 stays] [test: flowchart: a style,
+U+2028, a comment line, and a line of a tab before a node: the U+2028 stays]
+[test: flowchart: a class definition, U+2028, a comment line, and a line of a
+tab before a node: the U+2028 stays] [test: flowchart: a link style, U+2028, a
+comment line, and a line of a tab before a node: the U+2028 stays] [test: class:
+a style, U+2028, a comment line, and a line of a tab before a class statement:
+the U+2028 stays] [test: class: a class definition, U+2028, a comment line, and
+a line of a tab before a class statement: the U+2028 stays] [test: flowchart: a
+subgraph header, U+2028, a comment line, and an empty line before its node: the
+U+2028 stays] [test: does not count a quote in a comment line after U+2028]
+[test: a comment beside a separator: one that would read the text otherwise
+keeps them all, of an er diagram] [test: a comment beside a separator: a
+relation whose label would be rejected keeps them all, of a class diagram]
+[test: U+2028 after a comment inside a type tag, before its next part, of an
+eventmodeling diagram] [test: U+2029 after a comment inside a type tag, before
+its next part, of an eventmodeling diagram]
 
 A line that mermaid.js reads this way runs over several lines of the source.
 Where the U+2028 or U+2029 before the comment line stays, no name or value holds

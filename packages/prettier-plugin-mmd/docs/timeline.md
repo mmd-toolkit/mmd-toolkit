@@ -1669,7 +1669,11 @@ multi-line-statements/comment-line-before-indented-event] [fixture:
 multi-line-statements/comment-line-before-directive-event-indented] [fixture:
 multi-line-statements/comment-line-before-event-white-space-indented] [fixture:
 multi-line-statements/comment-line-inside-title-white-space-kept] [fixture:
-multi-line-statements/comment-line-inside-title-whitespace-kept]
+multi-line-statements/comment-line-inside-title-whitespace-kept] [test: a
+comment beside a separator: a timeline title after a comment line is indented
+once] [test: a comment beside a separator: a timeline title on a later line than
+its keyword is joined to it] [test: a comment beside a separator: a timeline
+title that starts with a directive on a later line is indented once]
 
 The gap after the colon of an event stays as written where joining the lines
 changes which `;` the line rule ignores, whether the gap holds a line break, a

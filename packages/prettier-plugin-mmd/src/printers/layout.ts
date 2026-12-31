@@ -136,10 +136,20 @@ export function collectAtoms(
     )
       texts.push(range)
   }
+  // Such a piece starts where the value that is given starts, where the printer
+  // cuts off what the printed line has of its own at its start, as the
+  // indentation of a title on a later line than its keyword.
+  const cuts = new Map(
+    texts.length === 0 ? [] : values.map(({ range }) => [range[1], range]),
+  )
+  const pieces = texts.map((text) => {
+    const cut = cuts.get(text[1])
+    return cut !== undefined && text[0] < cut[0] ? cut : text
+  })
   for (const value of [
-    ...texts.map((range) => ({ type: "text", range })),
+    ...pieces.map((range) => ({ type: "text", range })),
     ...values.filter((node) => {
-      const text = findRangeAround(texts, node.range[0])
+      const text = findRangeAround(pieces, node.range[0])
       return text === undefined || text[1] < node.range[1]
     }),
   ]) {
