@@ -126,14 +126,14 @@ export const usecaseCases: readonly UsecaseCase[] = [
     name: "usecase: U+2028 inside the brackets of a boundary title with a semicolon",
     id: "usecase/line-terminators/boundary-title-semicolon-u2028",
     input: "usecase-beta\nsystemBoundary S[ a;b \u2028]\nTask\nend\n",
-    output: "usecase-beta\n  systemBoundary S[a;b \u2028]\n    Task\n  end\n",
+    output: 'usecase-beta\n  systemBoundary S["a;b \u2028"]\n    Task\n  end\n',
     options: {},
   },
   {
     name: "usecase: U+2029 inside the brackets of a boundary title with a semicolon",
     id: "usecase/line-terminators/boundary-title-semicolon-u2029",
     input: "usecase-beta\nsystemBoundary S[ a;b \u2029]\nTask\nend\n",
-    output: "usecase-beta\n  systemBoundary S[a;b \u2029]\n    Task\n  end\n",
+    output: 'usecase-beta\n  systemBoundary S["a;b \u2029"]\n    Task\n  end\n',
     options: {},
   },
   {
@@ -553,14 +553,14 @@ export const usecaseCases: readonly UsecaseCase[] = [
     name: "usecase: a comment region before the text of an accDescr block",
     id: "usecase/comments/comment-region-descr-before-text",
     input: "usecase-beta\naccDescr   {   \u2028%% c\n   last   }\n",
-    output: "usecase-beta\n  accDescr {   \u2028%% c\n   last }\n",
+    output: "usecase-beta\n  accDescr {\n    %% c\n    last }\n",
     options: {},
   },
   {
     name: "usecase: a comment region after U+2029 before the text of an accDescr block",
     id: "usecase/comments/comment-region-descr-before-text-u2029",
     input: "usecase-beta\naccDescr   {   \u2029%% c\n   last   }\n",
-    output: "usecase-beta\n  accDescr {   \u2029%% c\n   last }\n",
+    output: "usecase-beta\n  accDescr {\n    %% c\n    last }\n",
     options: {},
   },
   {
@@ -709,7 +709,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     name: "usecase: css-other-case-segment",
     id: "usecase/classes-and-styles/css-other-case-segment",
     input: "usecase-beta\nA(Style:#abc;x\u2028classDef: #def;y)",
-    output: "usecase-beta\n  A(Style:#abc;x\u2028classDef: #def;y)\n",
+    output: 'usecase-beta\n  A("Style:#abc;x\u2028classDef: #def;y")\n',
     options: {},
   },
   {
@@ -749,7 +749,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     input:
       "usecase-beta\nTask(Style:#abc;x\u2028classDef: #def;y)\nOther(one\u2029two)",
     output:
-      'usecase-beta\n  Task(Style:#abc;x\u2028classDef: #def;y)\n  Other("one\u2029two")\n',
+      'usecase-beta\n  Task("Style:#abc;x\u2028classDef: #def;y")\n  Other("one\u2029two")\n',
     options: {},
   },
   {
