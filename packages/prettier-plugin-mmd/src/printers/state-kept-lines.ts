@@ -9,6 +9,7 @@ import type {
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findPercentDirectionLines,
+  isDroppedWithStyleLine,
   findKeptBreaks,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
@@ -218,6 +219,15 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
         ([start, end]) => start <= offset && offset < end,
       )
     ) {
+      // A separator before a `;` that goes with its style line goes with it.
+      let next = offset + 1
+      while (
+        next < source.text.length &&
+        isWhitespace(source.text.charAt(next))
+      )
+        next++
+      if (source.text[next] === ";" && isDroppedWithStyleLine(source, next))
+        continue
       const line = lineStartOf(source, offset)
       const gapEnd = separatorGapReadAsSpacesEnd(
         source,

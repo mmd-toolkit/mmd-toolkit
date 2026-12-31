@@ -20,10 +20,14 @@ import { holdsDirection } from "./accessibility-lines.ts"
 import { findWrittenWhitespaceEnd } from "./gap.ts"
 import { findClassSemicolonLines } from "./class-kept-lines.ts"
 import {
+  findStyleEndTail,
+  findStyleEndStretches,
   findKeptBreaks,
   gapKeepsLineBreak,
   holdsJoiningRegion,
   lineStartOf,
+  lineEndOf,
+  findDroppedStyleSemicolonEdits,
   printsSeparatorGapAsSpaces,
   spansKeptBreaks,
   keepsBreakBetweenBraces,
@@ -360,6 +364,11 @@ export function layoutClassStatement(
     ...findMemberStretches(source, statement),
     ...findBlankLabelStretches(source, statement),
     ...findOpenNameStretches(source, statement),
+    // `normalizeStyleList` prints the end of a style statement in this.
+    ...findStyleEndStretches(source, statement).map((stretch) => ({
+      start: stretch.start,
+      end: stretch.end,
+    })),
   ]
   const parentheses =
     statement.type === "ClassCallbackStatement"
@@ -524,9 +533,11 @@ export function findClassPrintedEnd(
     statement.type === "ClassClassDefStatement"
       ? statement.styles.at(-1)
       : undefined
-  return lastStyle
-    ? Math.max(statement.range[1], endOfJoinedStyle(source, lastStyle.range))
-    : statement.range[1]
+  return Math.max(
+    statement.range[1],
+    findStyleEndTail(source, statement)?.end ??
+      (lastStyle ? endOfJoinedStyle(source, lastStyle.range) : 0),
+  )
 }
 
 /**
@@ -1148,7 +1159,8 @@ function spaceAfterName(
  * the last `;` of a line where a `:` is followed by text without whitespace
  * up to a `#`, after the text `style`: `styleA fill:#f00;` is the member
  * `#f00` of the class `styleAfill`, while in `styleA fill: #f00;` the rule
- * does not match, and the `;` is part of the member.
+ * does not match, and the `;` is part of the member. A line of which a `;` is
+ * dropped takes the space (see `findDroppedStyleSemicolonEdits`).
  */
 function addLabelRules(
   source: Source,
@@ -1160,7 +1172,14 @@ function addLabelRules(
   const colon = findStructuralToken(source, name.range[1])
   if (colon?.value !== ":" || colon.range[0] >= text.range[0]) return
   rules.set(colon.range[0], spaceAfterName(source, name, colon.range[0]))
-  const semicolonLines = findClassSemicolonLines(source)
-  if (semicolonLines.has(lineStartOf(source, colon.range[0]))) return
+  const line = lineStartOf(source, colon.range[0])
+  // Where a `;` of the line is dropped with it, the rule must not match the
+  // line that is printed.
+  if (
+    findClassSemicolonLines(source).has(line) &&
+    findDroppedStyleSemicolonEdits(source, [line, lineEndOf(source, line)])
+      .length === 0
+  )
+    return
   rules.set(text.range[0], "space")
 }

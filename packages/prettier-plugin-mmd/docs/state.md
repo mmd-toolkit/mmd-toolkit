@@ -953,9 +953,9 @@ whitespace-between-tokens/style-colon-escaped-space-kept] [fixture:
 whitespace-between-tokens/style-colon-escaped-space-run-dropped]
 
 The styles of a statement stay as written where a directive stands between the
-`,` that starts a style and its `:`, with only spaces and tabs around it, where
-a style is all whitespace, or where a style holds a line break outside a
-directive or its line holds a kept `;`, unless its lines are joined as
+`,` that starts a style and its `:`, with only spaces and tabs around it, or
+where a style holds a line break outside a directive or the line rule ignores a
+`;` of its line that stays, unless its lines are joined as
 [Multi-line statements](#multi-line-statements) says. Any other directive inside
 the statement does not keep its styles as written: the directive stays where it
 stands, and since mermaid.js reads the styles without it, their gaps are
@@ -1239,10 +1239,8 @@ option changes the drawing.
 
 A directive in the gap after the `,` is placed as under
 [Directives](#directives), and a `;` that the line rule ignores keeps its line
-as written. `style A fill:#f00;;` stays, since some of the versions of
-mermaid.js that count draw different structure and style for
-`style A fill: #f00;;` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+as written, except where it ends a style (see
+[Semicolons at the end of a style statement](#semicolons-at-the-end-of-a-style-statement)).
 
 [fixture: whitespace-between-tokens/class-ids-beside-directive] [fixture:
 whitespace-between-tokens/class-ids-beside-directive-runs] [fixture:
@@ -2683,10 +2681,10 @@ it as a state of its own (see
 [fixture:
 semicolons-at-the-end-of-a-style-statement/style-text-terminator-one-property]
 
-Keep `classDef c fill:red;;`, `classDef c ;` and `style A fill : #f00;`; they do
-not meet these conditions. In `classDef c ;`, the semicolon stays because
-dropping it changes the SVG in every version that counts where a state has the
-class (see
+The `;` of `classDef c fill:red;;`, `classDef c ;` and `style A fill : #f00;`
+stay; these do not meet the conditions. In `classDef c ;`, the semicolon stays
+because dropping it changes the SVG in every version that counts where a state
+has the class (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 In `style A fill : #f00;`, mermaid.js reads the `#` and the `;` as an escaped
 character, so the style that the Db holds, and the drawing, differ from those of
@@ -2724,17 +2722,24 @@ says: `fill:#f00;%%{x}%%` is printed `fill: #f00 %%{x}%%`.
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
 
-Following `%%` text on the same line also keeps it; here it is part of the
-style.
+`%%` text that follows the `;` on the same line is part of the style, and the
+`;` is dropped all the same.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-An ignored `;` beside another `;` is kept: `classDef c fill:#f00;;` and
-`style A fill:#f00;;` draw another figure than `classDef c fill: #f00` and
-`style A fill: #f00`, the form without them (see
+In a `classDef`, a `;` beside an ignored one after the last style goes with it,
+unless it ends an entity, or a comment follows that it keeps out of the style. A
+`style` keeps a `;` that the rule does not ignore, since it is part of the style
+of the figure: `classDef c stroke:#333,fill:red;;` is printed
+`classDef c stroke: #333, fill: red`, and `style A stroke:#333,fill:red;;` is
+printed `style A stroke: #333, fill: red;`. The first `;` of
+`classDef c fill:#f00;;` and of `style A fill:#f00;;` ends the entity `#f00;`,
+so they are printed `classDef c fill: #f00;` and `style A fill: #f00;`, which
+draw another figure than the forms without the `;` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/semicolon-of-a-value-kept]
 
 A `;` after a directive that is not closed is printed as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
@@ -2812,10 +2817,16 @@ form names (see
 A `;` that the line rule ignores and that ends the statement right before the
 U+2028 or U+2029 is dropped where no comment line follows the character (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)); any other `;`
-there is printed as written.
+there is printed as written, but for one after the character that ends the line
+of a `classDef`, where the line rule ignores the `;` before the character and no
+comment or directive stands between the two: `classDef c fill:#f00;`, U+2028,
+and `;` are printed `classDef c fill: #f00` (see
+[Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)).
 
-[test: style semicolons: state before U+2028] [test: style semicolons: state
-before U+2029]
+[test: keeps the `;` of a stateDiagram-v2 classDef around a directive and
+U+2028] [test: formats the styles of a pair of `;` around U+2028 after the
+classDef of a state diagram] [test: style semicolons: state before U+2028]
+[test: style semicolons: state before U+2029]
 
 A closed directive between the statement and an ignored terminator is kept while
 the `;` is dropped.

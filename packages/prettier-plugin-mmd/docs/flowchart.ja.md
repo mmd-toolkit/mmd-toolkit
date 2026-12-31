@@ -763,10 +763,10 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 [fixture: statements-one-per-line/end-kept-beside-block-kept-on-header-line]
 [fixture: statements-one-per-line/end-kept-beside-line-kept-for-a-directive]
 [fixture: statements-one-per-line/end-kept-beside-inner-subgraph-printed-as-written]
-[test: a subgraph whose line with a description block is printed as written]
-[test: a `;` that becomes a member on a line kept for a style]
+[test: a subgraph whose style a description block follows]
+[test: a `;` that becomes a member where a style follows it]
 [test: such a `;` in a subgraph inside another]
-[test: a subgraph that follows a stretch printed as written on its last line]
+[test: a subgraph that follows a line of several statements on its last line]
 
 このように、`end` を移すとメンバーが失われる所では、
 `;` が行に残る理由 (本文のある説明ブロック、id が `;` のサブグラフ、
@@ -954,7 +954,6 @@ subgraph の中の `;` と、
 [fixture:
 statements-one-per-line/style-before-ignored-semicolon-on-swimlane-kept-line-kept]
 [fixture: statements-one-per-line/style-color-before-ignored-semicolon]
-[test: U+2028 after the ignored `;` of a flowchart style on a kept line]
 [test: U+2028 before a flowchart style on a kept line whose `;` is ignored]
 
 `style` の規則が数えるのは、`style` より後ろにあり、
@@ -3567,8 +3566,9 @@ CSS はバックスラッシュの後の文字を、名前の文字として読�
 バックスラッシュの後の空白に続く空白は、キーの `:` の前の空白なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブを取り除きます。
 スタイルを始める `,` とその `:` の間に、
-周りが空白とタブだけのディレクティブがあるとき、空白だけのスタイルがあるとき、
-スタイルにディレクティブの外の改行があるか、行に保つ `;` があるときは、
+周りが空白とタブだけのディレクティブがあるときと、
+スタイルにディレクティブの外の改行があるか、
+行に行の規則が無視して残る `;` があるときは、
 文のスタイルを書かれたまま残します。
 文の中のほかのディレクティブは、スタイルを書かれたまま残す理由になりません。
 ディレクティブはその場に残し、mermaid.js はそれを除いてスタイルを読むので、
@@ -8454,8 +8454,8 @@ mermaid.js はそれらを最後のスタイルの末尾に残すので、
 を参照してください）。
 テストは、CSS が空白として読む末尾の空白、タブ、
 改ページを除いたスタイルを比べます。
-末尾にあるノーブレークスペースなど、ほかの種類の空白は残し、
-その行を書かれたままにします。
+末尾にあるノーブレークスペースなど、ほかの種類の空白は、
+ほかと同じに印字するスタイルの後に残します。
 詳しくは [スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)
 を参照してください。
 

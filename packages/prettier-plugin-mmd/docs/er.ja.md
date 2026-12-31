@@ -2607,8 +2607,10 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 通常はつなげる見出しや外側の改行があっても、最初の整形で同じ間隔にします。
 最初の style の前のコメントやディレクティブは、この形の印字を妨げません。
 スタイル内部のディレクティブの外の改行区切り、最初の style 以降のコメント、
-スタイルを始める `,` とその `:` の間の、周りが空白とタブだけのディレクティブ、
-同じ物理行に保持するセミコロンがある場合は、既存のスタイルの配置を保ちます。
+スタイルを始める `,` とその `:` の間の、
+周りが空白とタブだけのディレクティブがある場合と、
+行の規則が残る `;` を無視する物理行にある文では、
+既存のスタイルの配置を保ちます。
 文の中のほかのディレクティブは、スタイルを書かれたまま残す理由になりません。
 ディレクティブはその場に残し、mermaid.js はそれを除いてスタイルを読むので、
 隙間は整えて印字します。
@@ -4027,7 +4029,6 @@ line]
 
 そのディレクティブのどれかの前に空白があるときは、
 その間の内容と `;` を書かれたまま残します。
-文はスタイルも書かれたまま残します。
 `;` がないと、mermaid.js はその空白をスタイルの一部として読みます。
 対象にする版の一部は、別の図を描きます。
 詳しくは次の節を参照してください。
@@ -4043,8 +4044,8 @@ semicolons-at-the-end-of-a-style-statement/directive-after-whitespace-before-uni
 [fixture:
 semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-after-a-hex-color-kept]
 
-同じ行でセミコロンの後にディレクティブが続く場合は、`;` に接していても、
-`;` を保ちます。
+同じ行で `;` の後にディレクティブが続く場合は、`;` に接していても、
+`;` を消してディレクティブを残します。
 ディレクティブの前に空白があると、ディレクティブの後の改行は、
 最後の style の末尾に空白があるときと同じく、style の続きになります。
 詳しくは [スタイルとクラス](#スタイルとクラス) を参照してください。
@@ -4059,10 +4060,13 @@ semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-after-a
 [corpus fixture: er/lex-classdef-ignored-semicolon-then-text]
 [corpus fixture: er/tokens-closed-directive-end-of-classdef-line]
 
-無視される `;` が別の `;` の隣にある場合は、残します。
-`;` を外した `classDef c fill: #f00` と `style A fill: #f00` は、
-`classDef c fill:#f00;;` と `style A fill:#f00;;`
-とは違う図になるからです（詳しくは
+最後のスタイルの後で、無視される `;` の隣にある `;` は、一緒に消します。
+ただし、実体参照を終えるものと、
+後に続くコメントをスタイルの外に保つものは残します。
+`classDef c fill:#f00;;` と `style A fill:#f00;;` の最初の `;` は実体参照
+`#f00;` を終えるので、
+`classDef c fill: #f00;` と `style A fill: #f00;` と印字します。
+この `;` を消した形とは違う図になるからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 
@@ -4175,12 +4179,19 @@ mermaid.js はそこで方向の行を読まないからです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
+U+2028 か U+2029 の前の `;` は、その文字の後で行が終わるときは、
+文字と一緒に落とします。
+`style A fill:#f00;` と U+2028 は `style A fill: #f00` と印字します。
+同じ行で文字の後に文が続くときや、`;` の後に、文字の前でも後でも、
+コメントかディレクティブがあるときは、`;` は書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
 
 [test: style semicolons: er before U+2028]
 [test: style semicolons: er before U+2029]
+[test: keeps the `;` of the ER line of a style before U+2028 and a comment]
+[test: keeps the `;` of the ER line of a style before U+2028 and a directive]
+[test: keeps the `;` of the ER line of a style before a directive, U+2028, and a comment]
 
 文と無視される終端の間にある閉じたディレクティブは残し、`;` は削除します。
 
@@ -4229,10 +4240,8 @@ mermaid.js はコメント行を、
 間にそのほかの空白があるときも同じで、どちらもない文として印字します。
 `style A fill:red`、U+2028、`;` は、後ろに文、コメント行、
 テキストの終わりのどれが続いても、`style A fill: red` と印字します。
-引用符の中の `;` が行の文をまとめて残すときのように、
-文がスタイルを書かれたまま残す行でも同じです。
-そのような行では、`;` が終えない style は、コメント行の前でも、
-その文字を残します。
+引用符の中の `;` が行の文をまとめて残すときも同じで、
+そこでも `;` が終えない style は、ほかの行と同じくその文字を落とします。
 
 `;` とコメント行の間の指令の行は、コメント行とともに取り除かれるので、
 何も変えません。
@@ -4245,10 +4254,10 @@ mermaid.js はコメント行を、
 [test: ER: drops U+2029 with the `;` on a kept line before a comment line at the end of the text]
 [test: ER: prints a space for U+2028 after classDef on a kept line whose `;` it drops]
 [test: ER: prints a space for U+2028 after classDef on a kept line whose `;` it drops with U+2029]
-[test: ER: keeps U+2029 at the end of a style without `;` on a line that a quoted `;` keeps together]
-[test: ER: prints U+2029 at the end of a style once before a comment line]
-[test: ER: prints U+2028 at the end of a classDef once before a comment line]
-[test: ER: prints U+2029 at the end of a style once before an empty line and a comment line]
+[test: ER: drops U+2029 at the end of a style without `;` on a line that a quoted `;` keeps together]
+[test: ER: drops U+2029 at the end of a style before a comment line]
+[test: ER: drops U+2028 at the end of a classDef before a comment line]
+[test: ER: drops U+2029 at the end of a style before an empty line and a comment line]
 [fixture: semicolons-at-the-end-of-a-style-statement/comment-and-directive-controls]
 [test: ER direct comments] [test: ER two comment lines]
 [test: ER empty lines before comments] [test: ER directives on comment lines]

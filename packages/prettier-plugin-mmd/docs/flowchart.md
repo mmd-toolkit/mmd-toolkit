@@ -769,10 +769,10 @@ statements-one-per-line/end-kept-after-header-semicolon-on-header-line]
 [fixture: statements-one-per-line/end-kept-beside-line-kept-for-a-directive]
 [fixture:
 statements-one-per-line/end-kept-beside-inner-subgraph-printed-as-written]
-[test: a subgraph whose line with a description block is printed as written]
-[test: a `;` that becomes a member on a line kept for a style] [test: such a `;`
-in a subgraph inside another] [test: a subgraph that follows a stretch printed
-as written on its last line]
+[test: a subgraph whose style a description block follows] [test: a `;` that
+becomes a member where a style follows it] [test: such a `;` in a subgraph
+inside another] [test: a subgraph that follows a line of several statements on
+its last line]
 
 So the `end` of a subgraph stays on its line where moving it would take a
 member, whatever keeps the `;` on the line: a description block with a text, a
@@ -962,8 +962,7 @@ statements-one-per-line/style-before-ignored-semicolon-on-kept-line-kept]
 [fixture:
 statements-one-per-line/style-before-ignored-semicolon-on-swimlane-kept-line-kept]
 [fixture: statements-one-per-line/style-color-before-ignored-semicolon] [test:
-U+2028 after the ignored `;` of a flowchart style on a kept line] [test: U+2028
-before a flowchart style on a kept line whose `;` is ignored]
+U+2028 before a flowchart style on a kept line whose `;` is ignored]
 
 The rule for `style` counts only a `:` after `style` that reaches a `#` without
 whitespace before the `;`. The rule for `classDef` does the same after
@@ -3556,8 +3555,8 @@ whitespace after the space that follows the backslash is a gap before a key
 colon, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
 for spaces and tabs. The styles of a statement stay as written where a directive
 stands between the `,` that starts a style and its `:`, with only spaces and
-tabs around it, where a style is all whitespace, or where a style holds a line
-break outside a directive or its line holds a kept `;`. Any other directive
+tabs around it, or where a style holds a line break outside a directive or its
+line holds a `;` that the line rule ignores and that stays. Any other directive
 inside the statement does not keep its styles as written: the directive stays
 where it stands, and since mermaid.js reads the styles without it, their gaps
 are printed, except that a `:` keeps the whitespace around it where a directive
@@ -8121,7 +8120,7 @@ that change what mermaid.js stores (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same));
 the tests compare styles without the spaces, tabs, and form feeds at their end,
 which CSS reads as whitespace. Whitespace of another kind at the end, such as a
-no-break space, stays, and the line is printed as written (see
+no-break space, stays after the styles, which are printed as elsewhere (see
 [Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)).
 
 [test: keeps whitespace other than a space and a tab at the end of a style]

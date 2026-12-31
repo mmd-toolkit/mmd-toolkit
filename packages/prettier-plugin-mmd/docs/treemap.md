@@ -538,11 +538,14 @@ The line break after a directive that ends a line is joined (see
 
 The line breaks of a `classDef` stay, also after a directive that ends a line,
 where mermaid.js would ignore in the joined line a `;` that the printer keeps.
-In `classDef`, a line break, and `zz fill:#f00;`, mermaid.js reads `#f00;` as an
-entity, and the class has no color. In `classDef zz fill:#f00;` the line rule
-ignores the `;`, and every version that counts draws the class red, so the two
-lines stay as written. The `;` of `zz fill:#f00 ;` is one that the printer
-drops, so these lines are joined.
+Whether it would is judged on the line as printed, with the space that the
+printer adds after a `:`. `classDef`, a line break, and `zz fill:#f00;` are
+printed `classDef zz fill: #f00;`: mermaid.js reads `#f00;` as an entity on the
+two lines, and after the space the line rule does not read the `;`. In
+`classDef`, a line break, and `zz a:b:#f00 ; classDef yy color:red` the printer
+adds no space before the `#`, so the two lines stay as written. The `;` of
+`zz fill:#f00 ;` is one that the printer keeps with the space before it, and the
+lines are joined.
 
 [fixture: treemap/style-gaps/directive-at-line-end-semicolon-kept] [fixture:
 treemap/style-gaps/class-def-line-break-entity-kept] [fixture:
@@ -552,12 +555,8 @@ treemap/style-gaps/class-def-line-break-entity-blank-line-kept] [fixture:
 treemap/style-gaps/class-def-line-break-dropped-semicolon-joined] [fixture:
 treemap/style-gaps/directive-at-line-end-dropped-semicolon-joined]
 
-Whether the joined line ignores the `;` is judged on the line as printed, with
-the space that the printer adds after a `:`. `classDef`, a line break, and
-`zz fill:#f00,color:blue ; classDef yy color:red` is printed
-`classDef zz fill: #f00, color: blue; classDef yy color:red`. In
-`zz a:b:#f00 ; classDef yy color:red` the printer adds no space before the `#`,
-so the two lines stay as written.
+`classDef`, a line break, and `zz fill:#f00,color:blue ; classDef yy color:red`
+are printed `classDef zz fill: #f00, color: blue; classDef yy color: red`.
 
 [fixture:
 treemap/style-gaps/class-def-line-break-colors-spaced-semicolon-joined]
@@ -918,10 +917,11 @@ whitespace (a no-break space or a vertical tab, for instance) is among the
 whitespace at the end. That character ends the last style: a space or a line
 break in its place changes what CSS reads (`color:red` followed by a no-break
 space writes no rule for the class, and `font-family:Arial` followed by one
-names another family). The form feeds beside it stay: the spaces and tabs after
-the last such character are dropped as at the end of any style, and a run of
-them before it is one space. Before a `%%` that starts no directive on the same
-line, a run of spaces, tabs, and form feeds is printed as one space (see
+names another family). The form feeds beside it are treated as spaces and tabs
+are: the spaces, tabs, and form feeds after the last such character are dropped
+as at the end of any style, and a run of them before it is one space. Before a
+`%%` that starts no directive on the same line, a run of spaces, tabs, and form
+feeds is printed as one space (see
 [Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between two words of a style, as Prettier prints CSS
@@ -930,8 +930,8 @@ words of the style that holds them (`classDef zz fill:red   %% c` is printed
 `classDef zz fill: red %% c`).
 
 [test: leaves out a form feed at the end of a style that CSS reads as
-whitespace] [test: keeps a form feed beside a character that CSS does not read
-as whitespace at the end of the classDef of a treemap] [test: prints a form feed
+whitespace] [test: keeps a character that CSS does not read as whitespace among
+form feeds at the end of the classDef of a treemap] [test: prints a form feed
 before a comment as one space]
 
 A `,` that a backslash escapes is part of its style, the quotes of a string and
@@ -946,15 +946,16 @@ parentheses of `url(` in CSS as written.
 [fixture: treemap/styles/string-runs-kept]
 
 The style stays as written where printing it could change more than the
-whitespace around the names and the values. A style that holds a `;`, or that
-has a directive or a comment inside it, stays (a `%%` that starts no directive,
-after the last style and before any U+2028 or U+2029, does not keep it: it is
-part of that style, and the statement is formatted as usual, see
+whitespace around the names and the values. A style that has a directive or a
+comment inside it stays, and so does one that holds a `;` that stays on a line
+where the line rule ignores one (a `%%` that starts no directive, after the last
+style and before any U+2028 or U+2029, does not keep it: it is part of that
+style, and the statement is formatted as usual, see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
-So does a style of a statement that starts on a line that holds a `#` and a `;`
-that the formatter keeps: the line rule of mermaid.js reads the whitespace
-between a `:` and a later `#`, and a second formatting must find the same text.
-The `;` that the line rule ignores at the end of such a line stays too (see
+So does a style of a statement on a line where the line rule ignores a `;` that
+the formatter keeps: the line rule of mermaid.js reads the whitespace between a
+`:` and a later `#`, and a second formatting must find the same text. The `;`
+that the line rule ignores at the end of such a line stays too (see
 [Semicolons](#semicolons)): `classDef zz a:1 ; classDef yy color:#00f;` is
 printed as written, where a space after the `:` of `color` would make mermaid.js
 read `#00f;` as an entity.
@@ -986,24 +987,30 @@ Elsewhere a directive or a kept `;` does not change how the style is printed:
 `classDef aa fill:red;%%{init: {}}%%` is printed
 `classDef aa fill: red;%%{init: {}}%%`. A directive at the end of a style is no
 part of it. Spaces, tabs, and form feeds after a directive at the end of that
-line are dropped like the whitespace at the end of other lines, unless a
-character that CSS does not read as whitespace is in the whitespace at the end
-of the style, before or after the directive: all the whitespace after the
-directive then stays as written. The spacing inside a style that stays is as
-written. The whitespace that separates the style from the name of the class is
-not part of the style (see [Style gaps](#style-gaps)).
+line are dropped like the whitespace at the end of other lines. Where a
+character that CSS does not read as whitespace follows the directive, the
+spaces, tabs, and form feeds before the last such character are one space, and
+those after it are dropped. Where such a character stands only before the
+directive, the whitespace after the directive stays as written. The spacing
+inside a style that stays is as written. The whitespace that separates the style
+from the name of the class is not part of the style (see
+[Style gaps](#style-gaps)).
 
 [fixture: treemap/styles/class-def-comment-mark-after-last-style-formatted]
 [fixture: treemap/styles/class-def-percent-text-spaced] [fixture:
 treemap/styles/written] [fixture: treemap/styles/directive-line-formatted]
 [fixture: treemap/styles/directive-trailing-whitespace] [fixture:
-semicolons/protected-class-column] [test: leaves out the whitespace after a
-directive at the end of the classDef of a treemap] [test: keeps the whitespace
-after a directive at the end of the classDef of a treemap where a character that
-CSS does not read as whitespace is among it or before the directive]
+semicolons/class-column-formatted] [test: leaves out the whitespace after a
+directive at the end of the classDef of a treemap] [test: keeps a character that
+CSS does not read as whitespace beside a directive at the end of the classDef of
+a treemap]
 
-The styles of a `classDef` with an empty style before the first comma, between
-two commas, or after the last one are printed as written.
+An empty style before the first `,`, between two of them, or after the last one
+is printed as any other, with no space before the `,` and one after it, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints an empty
+element of a list: `classDef zz fill : #f00,,stroke : #00f` is printed
+`classDef zz fill: #f00, , stroke: #00f`. No space is written after the last
+`,`.
 
 [fixture: treemap/styles/leading-empty-entry-kept] [fixture:
 treemap/styles/empty-entry-kept] [fixture: treemap/styles/written]
@@ -1016,7 +1023,7 @@ Output
 
 ```mmd
 treemap
-  classDef zz color:red , fill:blue,stroke:rgb(1\,2\,3),
+  classDef zz color: red, fill: blue, stroke: rgb(1\,2\,3),
 ```
 
 ### Colors
@@ -1075,9 +1082,12 @@ it, as [flowchart](./flowchart.md#semicolons) drops a statement-ending `;`. This
 holds for the `;` that is a unit of the statement, as in
 `classDef zz fill:red;`, and for the last `;` that the
 [line rule of mermaid.js](../../spec/docs/common.md#style-and-classdef-lines)
-ignores, as in `classDef zz color:#f00;`. Where the line rule ignores this `;`
-and an earlier `;` of the line stays, as the paragraphs below describe, this one
-stays with it.
+ignores, as in `classDef zz color:#f00;`. The `;` right after the style that the
+line rule does not ignore goes with it, unless it ends an entity or a comment
+follows: `classDef zz a:#b ;;` is printed `classDef zz a: #b`, and
+`classDef zz color:#f00;;`, whose first `;` ends an entity, is printed
+`classDef zz color: #f00;`. Where an earlier `;` of the line stands before the
+end of the style and stays, the ignored one stays with it.
 
 [fixture: semicolons/class-terminator-dropped] [fixture:
 semicolons/class-terminator-hash-dropped] [fixture:
@@ -1118,10 +1128,9 @@ such character. Thus `classDef zz fill:red`, U+00A0, `;` is printed
 `classDef zz fill: red`, U+00A0, and `classDef zz fill:red`, U+2028, a space,
 `;` is printed `classDef zz fill: red`, U+2028. A U+2028 or U+2029 at the end of
 a style does not keep the styles as written: they are printed as at any other
-end of a line, and the character stays with the spaces and tabs beside it as
-written, so `classDef zz fill:red` with U+2028 after it is printed
-`classDef zz fill: red` with the U+2028. A line with such a character after a
-`;` that the line rule ignores keeps the `;` too.
+end of a line, and the character stays, with one space for the spaces, tabs, and
+form feeds before it and without those after it, so `classDef zz fill:red` with
+U+2028 after it is printed `classDef zz fill: red` with the U+2028.
 
 [test: treemap spaces and tabs after U+2028 or U+2029 go with the dropped
 terminator] [test: treemap/line-terminators-and-unicode/unicode-values] [test:
@@ -1129,7 +1138,7 @@ treemap/semicolons/class-terminator-unicode-space-before-kept] [test: treemap
 style terminators dropped and whitespace that CSS does not read kept] [test:
 treemap style terminators dropped and U+2028 and U+2029 kept before statements]
 [test: keeps whitespace other than a space and a tab at the end of a style]
-[test: keeps the whitespace after a `;` and after a directive that the line rule
+[test: keeps the character after a `;` and after a directive that the line rule
 removes]
 
 Spaces, tabs, and form feeds after a `;` that the line rule ignores belong to
@@ -1182,15 +1191,12 @@ in every version that counts (see
 That `;` also stays when a directive follows it on its line or stands right
 before it, with or without whitespace between. A `;` also stays when it is part
 of the style, as in `classDef zz fill: #f00;`, where `#f00;` is an entity, and
-when another `;` is beside it, with a directive between the two or not:
-`classDef zz color:#f00;;` draws another figure than `classDef zz color: #f00`,
-the form without them (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Where it is part of the style, as in `classDef zz fill: #f00;`, dropping it
-changes the SVG: the `<style>` of `fill: #f00` holds a rule of the class that
-the `<style>` of `fill: #f00;` does not, and the `style` attribute of the leaf
-holds `#f00` for `classDef zz fill #f00` where it holds `&f00;` for
-`classDef zz fill #f00;`.
+when another `;` that the line rule does not ignore is beside it, with a
+directive between the two or not. Where it is part of the style, as in
+`classDef zz fill: #f00;`, dropping it changes the SVG: the `<style>` of
+`fill: #f00` holds a rule of the class that the `<style>` of `fill: #f00;` does
+not, and the `style` attribute of the leaf holds `#f00` for
+`classDef zz fill #f00` where it holds `&f00;` for `classDef zz fill #f00;`.
 
 [fixture: semicolons/class-terminator-beside-hash-kept] [fixture:
 semicolons/class-terminator-comment-kept] [fixture:
@@ -1201,16 +1207,12 @@ semicolons/class-terminator-beside-semicolon-kept] [fixture:
 semicolons/class-terminator-beside-semicolon-directive-kept] [fixture:
 semicolons/class-terminator-touching-directive-kept]
 
-It stays too after a U+2028 or U+2029 and then a comment line. The character is
-no whitespace of the line rule and the comment line is removed, so the character
-is part of the style: with it, the `<style>` of the SVG that every version of
-mermaid.js that counts draws holds no rule of the class that CSS reads, and
-without it every one holds the rule, so it stays (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Dropping the `;` alone draws the same in every version that counts (see
+A `;` that the line rule ignores after a U+2028 or U+2029 and then a comment
+line is dropped, and the character and the comment line stay: every version that
+counts draws the same without the `;` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
-[test: treemap/semicolons/class-terminator-after-separator-and-comment-kept]
+[test: treemap/semicolons/class-terminator-after-separator-and-comment-dropped]
 
 The `;` stays too, with the character, where a U+2028 or U+2029 stands before
 it, with whitespace between them if any, and a comment line follows its line,
@@ -1281,35 +1283,36 @@ is printed at its planned column.
 
 [fixture: semicolons/class-terminator-comment-row-indented-kept]
 
-Where no `;` before it ends the statement, a `;` that the line rule ignores,
-followed by text on its line, makes that text part of the style, so its
-whitespace stays: `classDef zz a:#b ; %% c` keeps its line.
+Where no `;` before it ends the statement, `%%` text that follows a `;` that the
+line rule ignores is part of the style. That `;` is dropped like any other, and
+the text stays: `classDef zz a:#b ; %% c` is printed `classDef zz a: #b %% c`.
 
 [fixture: semicolons/class-terminator-ignored-text-after-kept]
 
 Keep every other authored semicolon: selected ignored semicolons, a `;` beside
-another `;`, and value characters. A segment that holds a kept `;` is formatted
-as anywhere else, except where formatting could change which `;` the line rule
-ignores. The rule reads a segment from the first `:` after `style` or `classDef`
-to the last `#` before its last kept `;`, with no whitespace between the `:` and
-the `#` (see [Semicolons](./flowchart.md#semicolons)), so the gaps and the
-padding inside that stretch keep whether they hold whitespace, a run becoming
-one space, and the rest of the segment follows the ordinary rules of this
-diagram. A name with whitespace between its `:` and its `#`, such as
-`"style:  #red;inside"`, holds no stretch, and the run there becomes one space
-as in any other name (see [Names](#names)). Text that no part of the layout
-holds stays as written. A statement over several lines whose lines, joined with
-one space or with nothing, could change which `;` the line rule ignores keeps
-the text of each segment, up to its last kept `;`, as written; any other
-statement over several lines is formatted like one on a single line, with the
-one-space gap before a non-null style that
+another `;` that the line rule does not ignore, and value characters. A segment
+that holds a kept `;` is formatted as anywhere else, except where formatting
+could change which `;` the line rule ignores. The rule reads a segment from the
+first `:` after `style` or `classDef` to the last `#` before its last kept `;`,
+with no whitespace between the `:` and the `#` (see
+[Semicolons](./flowchart.md#semicolons)), so the gaps and the padding inside
+that stretch keep whether they hold whitespace, a run becoming one space, and
+the rest of the segment follows the ordinary rules of this diagram. A name with
+whitespace between its `:` and its `#`, such as `"style:  #red;inside"`, holds
+no stretch, and the run there becomes one space as in any other name (see
+[Names](#names)). Text that no part of the layout holds stays as written. A
+statement over several lines whose lines, joined with one space or with nothing,
+could change which `;` the line rule ignores keeps the text of each segment, up
+to its last kept `;`, as written; any other statement over several lines is
+formatted like one on a single line, with the one-space gap before a non-null
+style that
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) takes
 from [flowchart](./flowchart.md#whitespace-between-tokens) and
 [ER](./er.md#styles-and-classes) diagrams.
 
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/no-stretch-formatted] [fixture: semicolons/name-colon-run-hash]
-[fixture: semicolons/protected-class-column] [fixture:
+[fixture: semicolons/class-column-formatted] [fixture:
 semicolons/style-gap-joined]
 
 Protected segments of a statement over several lines retain their source
@@ -1331,7 +1334,7 @@ the body's indentation takes precedence over ordinary line and spacing choices.
 
 [fixture: treemap/semicolons/multiline-columns]
 
-[fixture: treemap/semicolons/protected-class-column]
+[fixture: treemap/semicolons/class-column-formatted]
 
 [fixture: treemap/semicolons/protected-class-zero]
 
@@ -1360,12 +1363,11 @@ and those before the last directive each become one space, giving
 Input (escaped): `"treemap\nclassDef zz\n   color:#navy;;"`.
 
 Output
-([semicolons/protected-class-column-output.mmd](../tests/fixtures/treemap/semicolons/protected-class-column-output.mmd)):
+([semicolons/class-column-formatted-output.mmd](../tests/fixtures/treemap/semicolons/class-column-formatted-output.mmd)):
 
 ```mmd
 treemap
-  classDef zz
-   color:#navy;;
+  classDef zz color: #navy;
 ```
 
 ### Title

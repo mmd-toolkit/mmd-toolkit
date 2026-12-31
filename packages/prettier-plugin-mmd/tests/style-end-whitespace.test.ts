@@ -1,8 +1,8 @@
 /**
  * Formats a `style`, `classDef`, or `linkStyle` statement whose end is followed
  * by whitespace. Where mermaid.js keeps the character in the value of the last
- * style, so that the figure changes without it, the whitespace stays and the
- * line is printed as written: a no-break space, U+3000, a vertical tab, and a
+ * style, so that the figure changes without it, the character stays at the end
+ * of the printed line: a no-break space, U+3000, a vertical tab, and a
  * byte order mark in a class diagram, a flowchart, the `classDef` of a treemap,
  * and the `classDef` and the `linkStyle` of an agentflow diagram, and a
  * vertical tab and a form feed in the `classDef` of an ER diagram. The whitespace also counts after a `;` that the line rule of
@@ -27,47 +27,47 @@ const unusualWhitespace: readonly (readonly [string, string])[] = [
 /** A statement, as written with `@` at its end, and as printed when `@` stays. */
 type Case = readonly [title: string, input: string, kept: string]
 
-/** The statements that keep a no-break space, U+3000, a vertical tab, and a byte order mark, and print the line as written. */
-const printsLineAsWritten: readonly Case[] = [
+/** The statements that keep a no-break space, U+3000, a vertical tab, and a byte order mark at the end of the printed line. */
+const printsAfterStyles: readonly Case[] = [
   [
     "the style of a class diagram",
     "classDiagram\nclass A\nstyle A fill:red@\n",
-    "classDiagram\n  class A\n  style A fill:red@\n",
+    "classDiagram\n  class A\n  style A fill: red@\n",
   ],
   [
     "the classDef of a class diagram",
     "classDiagram\nclass A:::k\nclassDef k fill:red ,stroke:#333@\n",
-    "classDiagram\n  class A:::k\n  classDef k fill:red ,stroke:#333@\n",
+    "classDiagram\n  class A:::k\n  classDef k fill: red, stroke: #333@\n",
   ],
   [
     "the linkStyle of a flowchart",
     "flowchart LR\nA-->B\nlinkStyle 0 stroke:#f00@\n",
-    "flowchart LR\n  A --> B\n  linkStyle 0 stroke:#f00@\n",
+    "flowchart LR\n  A --> B\n  linkStyle 0 stroke: #f00@\n",
   ],
   [
     "the default linkStyle of a flowchart",
     "flowchart LR\nA-->B\nlinkStyle default stroke:#f00@\n",
-    "flowchart LR\n  A --> B\n  linkStyle default stroke:#f00@\n",
+    "flowchart LR\n  A --> B\n  linkStyle default stroke: #f00@\n",
   ],
   [
     "the classDef of an agentflow diagram",
     "agentflow-beta TB\nflow F\nA:::ka\nend\nclassDef ka fill:#f00@\n",
-    "agentflow-beta TB\n  flow F\n    A:::ka\n  end\n  classDef ka fill:#f00@\n",
+    "agentflow-beta TB\n  flow F\n    A:::ka\n  end\n  classDef ka fill: #f00@\n",
   ],
   [
     "the style of a flowchart",
     "flowchart LR\nA-->B\nstyle A fill:#f00@\n",
-    "flowchart LR\n  A --> B\n  style A fill:#f00@\n",
+    "flowchart LR\n  A --> B\n  style A fill: #f00@\n",
   ],
   [
     "the classDef of a flowchart",
     "flowchart LR\nA-->B\nclassDef k fill:#f00@\n",
-    "flowchart LR\n  A --> B\n  classDef k fill:#f00@\n",
+    "flowchart LR\n  A --> B\n  classDef k fill: #f00@\n",
   ],
   [
     "the linkStyle of an agentflow diagram",
     "agentflow-beta TB\nflow F\nA\nB\nA --> B\nend\nlinkStyle 0 stroke:#f00@\n",
-    "agentflow-beta TB\n  flow F\n    A\n    B\n    A --> B\n  end\n  linkStyle 0 stroke:#f00@\n",
+    "agentflow-beta TB\n  flow F\n    A\n    B\n    A --> B\n  end\n  linkStyle 0 stroke: #f00@\n",
   ],
 ]
 
@@ -87,7 +87,7 @@ const keepsCharactersInTreemap: readonly Case[] = [
 
 /** The statements that keep a no-break space, U+3000, a vertical tab, and a byte order mark. */
 const keepsCharacters: readonly Case[] = [
-  ...printsLineAsWritten,
+  ...printsAfterStyles,
   ...keepsCharactersInTreemap,
 ]
 
@@ -101,42 +101,42 @@ const keepsCharactersAfterIgnoredText: readonly Case[] = [
   [
     "a `;` after the style of a class diagram",
     "classDiagram\nclass A\nstyle A fill:#f00;@\n",
-    "classDiagram\n  class A\n  style A fill:#f00;@\n",
+    "classDiagram\n  class A\n  style A fill: #f00@\n",
   ],
   [
     "a directive after the style of a class diagram",
     "classDiagram\nclass A\nstyle A fill:red %%{init: {}}%%@\n",
-    "classDiagram\n  class A\n  style A fill:red %%{init: {}}%%@\n",
+    "classDiagram\n  class A\n  style A fill: red %%{init: {}}%%@\n",
   ],
   [
     "a `;` after the style of a flowchart",
     "flowchart LR\nA-->B\nstyle A fill:#f00;@\n",
-    "flowchart LR\n  A --> B\n  style A fill:#f00;@\n",
+    "flowchart LR\n  A --> B\n  style A fill: #f00@\n",
   ],
   [
     "a directive and a `;` after the style of a flowchart",
     "flowchart LR\nA-->B\nstyle A fill:#f00 %%{init: {}}%%;@\n",
-    "flowchart LR\n  A --> B\n  style A fill:#f00 %%{init: {}}%%;@\n",
+    "flowchart LR\n  A --> B\n  style A fill: #f00 %%{init: {}}%%@\n",
   ],
   [
     "a `;` and a directive after the classDef of an agentflow diagram",
     "agentflow-beta TB\nflow F\nA:::ka\nend\nclassDef ka fill:#f00; %%{init: {}}%%@\n",
-    "agentflow-beta TB\n  flow F\n    A:::ka\n  end\n  classDef ka fill:#f00; %%{init: {}}%%@\n",
+    "agentflow-beta TB\n  flow F\n    A:::ka\n  end\n  classDef ka fill: #f00 %%{init: {}}%%@\n",
   ],
   [
     "a `;` and a directive after the classDef of a flowchart",
     "flowchart LR\nA-->B\nclassDef k fill:#f00; %%{init: {}}%%@\n",
-    "flowchart LR\n  A --> B\n  classDef k fill:#f00; %%{init: {}}%%@\n",
+    "flowchart LR\n  A --> B\n  classDef k fill: #f00 %%{init: {}}%%@\n",
   ],
   [
     "a directive after the linkStyle of a flowchart",
     "flowchart LR\nA-->B\nlinkStyle 0 stroke:#f00 %%{init: {}}%%@\n",
-    "flowchart LR\n  A --> B\n  linkStyle 0 stroke:#f00 %%{init: {}}%%@\n",
+    "flowchart LR\n  A --> B\n  linkStyle 0 stroke: #f00 %%{init: {}}%%@\n",
   ],
   [
     "a `;` after the classDef of a treemap",
     'treemap\nclassDef kk fill:#f00;@\n"A"\n',
-    'treemap\n  classDef kk fill:#f00;@\n  "A"\n',
+    'treemap\n  classDef kk fill: #f00@\n  "A"\n',
   ],
 ]
 
@@ -237,12 +237,12 @@ const dropsAfterSecondSemicolon: readonly Case[] = [
   [
     "the style of a flowchart",
     "flowchart LR\nA-->B\nstyle A fill:#f00 ;%%{init: {}}%%;@\n",
-    "flowchart LR\n  A --> B\n  style A fill:#f00 ;%%{init: {}}%%;\n",
+    "flowchart LR\n  A --> B\n  style A fill: #f00 ;%%{init: {}}%%\n",
   ],
   [
     "the classDef of a flowchart",
     "flowchart LR\nA-->B\nclassDef k fill:#f00 ;%%{init: {}}%%;@\n",
-    "flowchart LR\n  A --> B\n  classDef k fill:#f00 ;%%{init: {}}%%;\n",
+    "flowchart LR\n  A --> B\n  classDef k fill: #f00 ;%%{init: {}}%%\n",
   ],
 ]
 
@@ -333,7 +333,7 @@ describe("the whitespace at the end of a style", () => {
     }
   })
 
-  it("keeps the whitespace after a `;` and after a directive that the line rule removes", async () => {
+  it("keeps the character after a `;` and after a directive that the line rule removes", async () => {
     for (const [name, character] of unusualWhitespace) {
       for (const [title, input, output] of keepsCharactersAfterIgnoredText) {
         const formatted = await formatMermaid(input.replace("@", character))
@@ -460,16 +460,16 @@ describe("the whitespace at the end of a style", () => {
     }
   })
 
-  it("keeps the whitespace after the character in a line that stays as written", async () => {
+  it("leaves out the spaces and tabs after the character", async () => {
     for (const [name, character] of unusualWhitespace) {
       const written = `${character} \t `
       for (const [title, input, output] of [
-        ...printsLineAsWritten,
+        ...printsAfterStyles,
         ...keepsCharactersAfterIgnoredText,
       ]) {
         const formatted = await formatMermaid(input.replace("@", written))
         expect(formatted, `${name} and blanks at the end of ${title}`).toBe(
-          output.replace("@", written),
+          output.replace("@", character),
         )
       }
     }
@@ -498,7 +498,7 @@ describe("the whitespace at the end of a style", () => {
     }
   })
 
-  it("leaves out the whitespace after the last `;` of a flowchart line that holds another `;` that stays", async () => {
+  it("leaves out the last `;` of a flowchart line that holds another `;` that stays", async () => {
     for (const blanks of [" ", "\t", " \t ", "\u000c"]) {
       for (const [title, input, output] of dropsAfterSecondSemicolon) {
         const formatted = await formatMermaid(input.replace("@", blanks))
@@ -522,16 +522,16 @@ describe("the whitespace at the end of a style", () => {
     }
   })
 
-  it("keeps a form feed beside a character that CSS does not read as whitespace at the end of the classDef of a treemap", async () => {
-    // The spaces and tabs after the last such character are left out as at the
-    // end of any style, and a run before it is one space.
+  it("keeps a character that CSS does not read as whitespace among form feeds at the end of the classDef of a treemap", async () => {
+    // The spaces, tabs, and form feeds after the last such character are left
+    // out as at the end of any style, and a run before it is one space.
     for (const [blanks, kept] of [
-      ["\u00a0\f", "\u00a0\f"],
-      ["\f\u00a0", "\f\u00a0"],
-      ["\u000b\f", "\u000b\f"],
-      [" \u000b\f", " \u000b\f"],
+      ["\u00a0\f", "\u00a0"],
+      ["\f\u00a0", " \u00a0"],
+      ["\u000b\f", "\u000b"],
+      [" \u000b\f", " \u000b"],
       ["\u00a0 \t", "\u00a0"],
-      ["\u00a0\f \t", "\u00a0\f"],
+      ["\u00a0\f \t", "\u00a0"],
       ["\t\u00a0", " \u00a0"],
     ]) {
       const formatted = await formatMermaid(
@@ -544,38 +544,38 @@ describe("the whitespace at the end of a style", () => {
     }
   })
 
-  it("keeps the whitespace after a directive at the end of the classDef of a treemap where a character that CSS does not read as whitespace is among it or before the directive", async () => {
-    for (const [before, after] of [
-      ["", "\u00a0\f"],
-      ["", "\f\u00a0"],
-      ["", " \u000b "],
-      ["", "\u00a0  "],
-      ["", "  \u00a0"],
-      ["\u00a0", "  "],
-      ["\u000b", "\f"],
+  it("keeps a character that CSS does not read as whitespace beside a directive at the end of the classDef of a treemap", async () => {
+    for (const [before, after, kept] of [
+      ["", "\u00a0\f", "\u00a0"],
+      ["", "\f\u00a0", " \u00a0"],
+      ["", " \u000b ", " \u000b"],
+      ["", "\u00a0  ", "\u00a0"],
+      ["", "  \u00a0", " \u00a0"],
+      ["\u00a0", "  ", "  "],
+      ["\u000b", "\f", "\f"],
     ]) {
       const written = `treemap\nclassDef kk fill:red${before} %%{init: {}}%%${after}\n"A"\n`
       const formatted = await formatMermaid(written)
       expect(formatted, JSON.stringify([before, after])).toBe(
-        `treemap\n  classDef kk fill: red${before} %%{init: {}}%%${after}\n  "A"\n`,
+        `treemap\n  classDef kk fill: red${before} %%{init: {}}%%${kept}\n  "A"\n`,
       )
       expect(await formatMermaid(formatted), "treemap twice").toBe(formatted)
     }
   })
 
-  it("keeps a form feed beside a character that CSS does not read as whitespace in a line that stays as written", async () => {
-    for (const written of [
-      "\u00a0\f",
-      "\f\u00a0",
-      "\u000b\f",
-      " \f\u3000 \f",
+  it("keeps a character that CSS does not read as whitespace among form feeds after the styles", async () => {
+    for (const [written, kept] of [
+      ["\u00a0\f", "\u00a0"],
+      ["\f\u00a0", " \u00a0"],
+      ["\u000b\f", "\u000b"],
+      [" \f\u3000 \f", " \u3000"],
     ]) {
-      for (const [title, input, output] of printsLineAsWritten) {
+      for (const [title, input, output] of printsAfterStyles) {
         const formatted = await formatMermaid(input.replace("@", written))
         expect(
           formatted,
           `${JSON.stringify(written)} at the end of ${title}`,
-        ).toBe(output.replace("@", written))
+        ).toBe(output.replace("@", kept))
       }
     }
   })
@@ -710,46 +710,46 @@ describe("style ends before directives", () => {
 })
 
 /**
- * A closing `end` after a line that is printed as written for the whitespace at
- * the end of a style. It moves only where the members stay, with the `;` that
+ * A closing `end` after a style that ends in a character that CSS does not read
+ * as whitespace. A closing moves only where the members stay, with the `;` that
  * become members once the text is printed (docs/flowchart.md, Statements one
  * per line, and docs/agentflow.md, Kept lines).
  */
-const closingsAfterKeptStyleLines: readonly Case[] = [
+const closingsAfterUnusualStyleEnds: readonly Case[] = [
   [
-    "a subgraph whose line with a description block is printed as written",
+    "a subgraph whose style a description block follows",
     'flowchart LR\nsubgraph P\nA-->click;\nend\nsubgraph S\nstyle A fill:red\u00a0accDescr {\n};A-->click;\nend\nsubgraph S\nA["style:#x"]-->click;; %%{init: {}}%% end;\n',
-    'flowchart LR\n  subgraph P\n    A --> click;\n  end\n  subgraph S\n    style A fill:red\u00a0accDescr {\n};A-->click;\n  end\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%% end;\n',
+    'flowchart LR\n  subgraph P\n    A --> click;\n  end\n  subgraph S\n    style A fill: red\u00a0\n    accDescr {};A --> click;\n  end\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%%\n  end\n',
   ],
   [
-    "a `;` that becomes a member on a line kept for a style",
+    "a `;` that becomes a member where a style follows it",
     'flowchart LR\nsubgraph P\nA-->click;\nend\nsubgraph "S"accDescr {\n};style A fill:red\u000b\nend\nsubgraph S\nA["style:#x"]-->click;; %%{init: {}}%% end;\n',
-    'flowchart LR\n  subgraph P\n    A --> click;\n  end\n  subgraph S\n    accDescr {\n};style A fill:red\u000b\n  end\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%%\n  end\n',
+    'flowchart LR\n  subgraph P\n    A --> click;\n  end\n  subgraph S\n    accDescr {}\n    style A fill: red\u000b\n  end\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%% end;\n',
   ],
   [
     "such a `;` in a subgraph inside another",
     'flowchart LR\nsubgraph P\nA-->click;\nend\nsubgraph O\nsubgraph "S"accDescr {\n};style A fill:red\u000b\nend\nend\nsubgraph S\nA["style:#x"]-->click;; %%{init: {}}%% end;\n',
-    'flowchart LR\n  subgraph P\n    A --> click;\n  end\n  subgraph O\n    subgraph S\n      accDescr {\n};style A fill:red\u000b\n    end\n  end\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%%\n  end\n',
+    'flowchart LR\n  subgraph P\n    A --> click;\n  end\n  subgraph O\n    subgraph S\n      accDescr {}\n      style A fill: red\u000b\n    end\n  end\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%% end;\n',
   ],
   [
     "such a `;` in a `global` of an agentflow diagram",
     "agentflow-beta TB\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nflow S\naccDescr %%{x}%%{style:#x}accDescr {};end\n",
-    "agentflow-beta TB\n  global\n    accDescr {\n};classDef c fill:red\u000b\n  end\n  flow S\n    accDescr %%{x}%%: style:#x\n    accDescr {}\n    ;\n  end\n",
+    "agentflow-beta TB\n  global\n    accDescr {}\n    classDef c fill: red\u000b\n  end\n  flow S\naccDescr %%{x}%%{style:#x}accDescr {};end\n",
   ],
   [
-    "such a `;` of a `global` in a `flow` printed as written",
+    "such a `;` of a `global` in a `flow`",
     'agentflow-beta TB\nflow Outer["Outer"]\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nend;Z[style:#z;]\nflow S\naccDescr %%{x}%%{style:#x}accDescr {};end\n',
-    'agentflow-beta TB\n  flow Outer["Outer"]\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nend;Z[style:#z;]\n  flow S\naccDescr %%{x}%%{style:#x}accDescr {};end\n',
+    'agentflow-beta TB\n  flow Outer["Outer"]\n    global\n      accDescr {}\n      classDef c fill: red\u000b\n    end\n  end;Z[style:#z;]\n  flow S\naccDescr %%{x}%%{style:#x}accDescr {};end\n',
   ],
   [
-    "a subgraph that follows a stretch printed as written on its last line",
+    "a subgraph that follows a line of several statements on its last line",
     'flowchart TB\nsubgraph S\nA["style:#x"]-->click;; %%{init: {}}%% end;\nsubgraph P\nstyle A fill:red\u00a0\nB[";"];end;subgraph S\nA accDescr {\n};C[";"];end\n',
-    'flowchart TB\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%% end;\n  subgraph P\nstyle A fill:red\u00a0\nB[";"];end;subgraph S\nA accDescr {\n};C[";"];end\n',
+    'flowchart TB\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%%\n  end\n  subgraph P\n    style A fill: red\u00a0\n    B[";"]; end;subgraph S\n    A\n    accDescr {};C[";"];\n  end\n',
   ],
 ]
 
-describe("a closing after a line kept for the end of a style", () => {
-  it.each(closingsAfterKeptStyleLines)("%s", async (_name, input, output) => {
+describe("a closing after a style that ends in such a character", () => {
+  it.each(closingsAfterUnusualStyleEnds)("%s", async (_name, input, output) => {
     const formatted = await formatMermaid(input)
     expect(formatted).toBe(output)
     expect(await formatMermaid(formatted)).toBe(formatted)
@@ -767,7 +767,7 @@ it("a block whose move would give a member to another subgraph stays, with the c
     'flowchart TB\nsubgraph S accDescr {};\nA accDescr {\n};B[";"]\nstyle A fill:red\u00a0\nC[";"];end\nsubgraph S\nD["style:#x"]-->click;; %%{init: {}}%% end;\n'
   const formatted = await formatMermaid(input)
   expect(formatted).toBe(
-    'flowchart TB\n  subgraph S accDescr {};\n    A accDescr {\n    };B[";"]\n    style A fill:red\u00a0\n    C[";"];\n  end\n  subgraph S\n    D["style:#x"] --> click;; %%{init: {}}%% end;\n',
+    'flowchart TB\n  subgraph S accDescr {};\n    A accDescr {\n    };B[";"]\n    style A fill: red\u00a0\n    C[";"];\n  end\n  subgraph S\n    D["style:#x"] --> click;; %%{init: {}}%% end;\n',
   )
   expect(await formatMermaid(formatted)).toBe(formatted)
   const embedded = defaultEmbedded()
@@ -776,4 +776,162 @@ it("a block whose move would give a member to another subgraph stays, with the c
   expect(dbForFormattingComparison(before, after, input, formatted)).toEqual(
     before,
   )
+})
+
+describe("styles that stand beside separators", () => {
+  it.each([
+    [
+      "formats the styles of an empty style between two styles",
+      "flowchart LR\n  A\n  classDef c fill:#f00 , ,stroke:#333\n",
+      "flowchart LR\n  A\n  classDef c fill: #f00, , stroke: #333\n",
+    ],
+    [
+      "formats the styles of a `;` that the line rule ignores before a comment on its line",
+      "flowchart LR\n  A\n  classDef c fill:#f00; %% c\n",
+      "flowchart LR\n  A\n  classDef c fill: #f00 %% c\n",
+    ],
+    [
+      "formats the styles of a pair of `;` around U+2028 after the classDef of a block diagram",
+      "block-beta\n  A\n  classDef c fill:#f00;\u2028;\n  class A c\n",
+      "block-beta\n  A\n  classDef c fill: #f00\n  class A c\n",
+    ],
+    [
+      "formats the styles of a pair of `;` around U+2028 after the classDef of a state diagram",
+      "stateDiagram-v2\n  A\n  classDef c fill:#f00;\u2028;\n  class A c\n",
+      "stateDiagram-v2\n  A\n  classDef c fill: #f00\n  class A c\n",
+    ],
+  ])("%s", async (_name, input, output) => {
+    const formatted = await formatMermaid(input)
+    expect(formatted).toBe(output)
+    expect(await formatMermaid(formatted)).toBe(formatted)
+    const embedded = defaultEmbedded()
+    const before = dbOfText(input, embedded)
+    const after = dbOfText(formatted, embedded)
+    expect(dbForFormattingComparison(before, after, input, formatted)).toEqual(
+      before,
+    )
+  })
+
+  it.each([
+    [
+      "keeps a `;` on each side of U+2028 after the `style` of a block diagram",
+      "block-beta\n  A\n  style A fill:#f00;\u2028;\n",
+    ],
+    [
+      "keeps a `;` on each side of U+2028 after the `style` of a state diagram",
+      "stateDiagram-v2\n  A\n  style A fill:#f00;\u2028;\n",
+    ],
+    [
+      "keeps a `;` on each side of U+2028 after a classDef that three `;` follow",
+      "block-beta\n  A\n  classDef c fill:#f00;;\u2028;\n",
+    ],
+  ])("%s", async (_name, input) => {
+    expect(await formatMermaid(input)).toBe(input)
+  })
+
+  it.each([
+    [
+      "keeps the `;` of the ER line of a style before U+2028 and a comment",
+      "erDiagram\n  A\n  style A fill:#f00;\u2028%% c\n",
+    ],
+    [
+      "keeps the `;` of the ER line of a classDef before U+2028 and a comment",
+      "erDiagram\n  A\n  classDef c fill:#f00;\u2028 %% c\n",
+    ],
+    [
+      "keeps the `;` of the ER line of a style before U+2028 and a directive",
+      "erDiagram\n  A\n  style A fill:#f00;\u2028%%{init: {}}%%\n",
+    ],
+    [
+      "keeps the `;` of the ER line of a style before a directive, U+2028, and a comment",
+      "erDiagram\n  A\n  style A fill:#f00;%%{init: {}}%%\u2028%% c\n",
+    ],
+    [
+      "keeps the `;` of the ER line of a style of an entity with attributes before U+2028 and a comment",
+      "erDiagram\n  A {\n    int a\n  }\n  style A fill:#f00;\u2028%% c\n",
+    ],
+  ])("%s", async (_name, input) => {
+    expect(await formatMermaid(input)).toBe(input)
+  })
+
+  it.each([
+    [
+      "keeps the `;` of a block-beta classDef around a directive and U+2028",
+      "block-beta",
+    ],
+    [
+      "keeps the `;` of a stateDiagram-v2 classDef around a directive and U+2028",
+      "stateDiagram-v2",
+    ],
+  ])("%s", async (_name, header) => {
+    const input = `${header}\n  A\n  classDef c fill:#f00;%%{init: {}}%%\u2028;\n`
+    expect(await formatMermaid(input)).toBe(input)
+  })
+
+  it.each([
+    [
+      "keeps both `;` of a block-beta classDef whose colon a backslash escapes",
+      "block-beta",
+    ],
+    [
+      "keeps both `;` of a stateDiagram-v2 classDef whose colon a backslash escapes",
+      "stateDiagram-v2",
+    ],
+  ])("%s", async (_name, header) => {
+    const input = `${header}\n  A\n  classDef c x\\:#f00;;\n`
+    expect(await formatMermaid(input)).toBe(input)
+  })
+
+  it.each([
+    [
+      "keeps the space that a backslash escapes before a no-break space in a flowchart",
+      "flowchart LR\n  A",
+    ],
+    [
+      "keeps the space that a backslash escapes before a no-break space in a class diagram",
+      "classDiagram\n  class A",
+    ],
+  ])("%s", async (_name, header) => {
+    const input = `${header}\n  style A fill:red\\  \u00a0\n`
+    const output = `${header}\n  style A fill: red\\  \u00a0\n`
+    const formatted = await formatMermaid(input)
+    expect(formatted).toBe(output)
+    expect(await formatMermaid(formatted)).toBe(formatted)
+  })
+
+  it.each([
+    [
+      "counts two backslashes before a space as no escape in a flowchart",
+      "flowchart LR\n  A",
+    ],
+    [
+      "counts two backslashes before a space as no escape in a class diagram",
+      "classDiagram\n  class A",
+    ],
+  ])("%s", async (_name, header) => {
+    const input = `${header}\n  style A fill:red\\\\  \u00a0\n`
+    const output = `${header}\n  style A fill: red\\\\ \u00a0\n`
+    const formatted = await formatMermaid(input)
+    expect(formatted).toBe(output)
+    expect(await formatMermaid(formatted)).toBe(formatted)
+  })
+
+  it.each([
+    [
+      "drops only the first `;` around U+2028 after a flowchart style",
+      "flowchart LR",
+    ],
+    [
+      "drops only the first `;` around U+2028 after a swimlane style",
+      "swimlane-beta LR",
+    ],
+    [
+      "drops only the first `;` around U+2028 after an agentflow style",
+      "agentflow-beta TB",
+    ],
+  ])("%s", async (_name, header) => {
+    expect(
+      await formatMermaid(`${header}\n  A\n  style A fill:#f00;\u2028;\n`),
+    ).toBe(`${header}\n  A\n  style A fill:#f00\u2028;\n`)
+  })
 })

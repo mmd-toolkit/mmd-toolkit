@@ -1,4 +1,5 @@
 import type { Doc } from "prettier"
+import { builders } from "prettier/doc"
 import { appendItems } from "./collections.ts"
 import type {
   Node,
@@ -32,8 +33,11 @@ import {
 import { holdsVerbatimLine } from "./blocks.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
+  findStyleEndTail,
   endingSemicolonOf,
   isDroppedSemicolon,
+  isDroppedWithStyleLine,
+  mayIgnoreKeptSemicolon,
   keepsStyleEndCharacter,
   lineEndOf,
   lineStartOf,
@@ -44,17 +48,20 @@ import {
   endsEntityName,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
-import type { Source } from "./source.ts"
+import type { Source, Trivia } from "./source.ts"
 import {
   findDirectiveEndingAt,
   findTokenStartingAt,
   findTriviaBetween,
   isLineSeparator,
+  isSpaceOrTab,
   isWhitespace,
   skipBlanks,
   textRead,
 } from "./source.ts"
 import { normalizeStyleList } from "./statement-rules.ts"
+
+const { hardline } = builders
 
 /** Authored leaves preserve names, numeric spelling, selectors and styles. */
 export const treemapValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
@@ -488,6 +495,7 @@ function printStyleBeforeKeptSemicolon(
   const semicolon = endingSemicolonOf(source, statement.range, style)
   if (
     semicolon === undefined ||
+    isDroppedWithStyleLine(source, semicolon) ||
     !staysForEarlierSemicolon(source, semicolon, source.ignoredSemicolons)
   )
     return undefined
@@ -521,26 +529,89 @@ function printStyleBeforeKeptSemicolon(
 function findTrimmedStyleStretches(
   source: Source,
   statement: TreemapBodyItem,
+  column: string,
 ): Atom[] {
   if (statement.type !== "TreemapClassDefStatement" || statement.style === null)
     return []
   const [start] = statement.style.range
   const end = statement.range[1]
+  // The style is printed as in a statement that ends before the whitespace that
+  // a character `findStyleEndTail` selects stands in.
+  const tail = findStyleEndTail(source, statement)
+  if (tail !== undefined) {
+    const style: Atom[] = [{ start, end: tail.start }]
+    normalizeTreemapStyle(source, style, statement, tail.start)
+    return [
+      {
+        start,
+        end: Math.max(end, tail.end),
+        doc: [
+          style[0].doc ?? printAsWritten(source, start, tail.start),
+          tail.text,
+        ],
+      },
+    ]
+  }
   const kept = printStyleBeforeKeptSemicolon(source, statement, statement.style)
   if (kept !== undefined) return [{ start, end, doc: kept }]
   const styleEnd = findTreemapStyleEnd(source, statement)
   if (styleEnd === undefined) return []
   // The style is printed as in a statement without that `;` (see
   // `normalizeTreemapStyle`), so that a second formatting finds the same text.
-  const style: Atom[] = [{ start, end: styleEnd }]
-  normalizeTreemapStyle(source, style, statement, styleEnd)
+  const { contentEnd, comments } = splitTrailingCommentLines(
+    source,
+    statement.style,
+    styleEnd,
+  )
+  const style: Atom[] = [{ start, end: contentEnd }]
+  normalizeTreemapStyle(source, style, statement, contentEnd)
   return [
     {
       start,
       end,
-      doc: style[0].doc ?? printAsWritten(source, start, styleEnd),
+      doc: [
+        style[0].doc ?? printAsWritten(source, start, contentEnd),
+        ...comments.map(({ range }) => [
+          hardline,
+          column,
+          printAsWritten(source, ...range),
+        ]),
+      ],
     },
   ]
+}
+
+/**
+ * The comment lines at the end of a style that stand before the dropped `;`,
+ * and where the text before them ends. The style holds them, and without the
+ * `;` they are comment lines after the statement, so they are printed as those
+ * are (docs/treemap.md, Semicolons).
+ */
+function splitTrailingCommentLines(
+  source: Source,
+  style: Node,
+  styleEnd: number,
+): { contentEnd: number; comments: readonly Trivia[] } {
+  const comments: Trivia[] = []
+  let contentEnd = styleEnd
+  const found = findTriviaBetween(source, style.range[0], styleEnd)
+  for (const trivia of found.toReversed()) {
+    const [from, to] = trivia.range
+    let lineStart = from
+    while (isSpaceOrTab(source.text.charAt(lineStart - 1))) lineStart--
+    // Only a comment that starts its line is a comment line.
+    if (
+      trivia.type !== "Comment" ||
+      source.text.slice(to, contentEnd).trim() !== "" ||
+      !"\r\n".includes(source.text.charAt(lineStart - 1))
+    )
+      break
+    comments.unshift(trivia)
+    contentEnd = lineStart
+    // A U+2028 before the line feed stays, at the end of the style.
+    while (" \t\r\n".includes(source.text.charAt(contentEnd - 1))) contentEnd--
+  }
+  return { contentEnd, comments }
 }
 
 /**
@@ -626,7 +697,7 @@ export function layoutTreemapStatement(
     case "TreemapSection":
     case "TreemapLeaf":
     case "TreemapClassDefStatement": {
-      const dropped = findTrimmedStyleStretches(source, statement)
+      const dropped = findTrimmedStyleStretches(source, statement, column)
       const atoms = collectAtoms(
         source,
         start,
@@ -713,15 +784,27 @@ export function layoutTreemapStatement(
         `prettier-plugin-mmd: unknown treemap item ${JSON.stringify(statement satisfies never)}`,
       )
   }
+  const laidOut = layout.atoms.map((atom) =>
+    layout.outdented.has(atom.start)
+      ? { ...atom, writtenIndentation: column }
+      : atom,
+  )
+  // The spaces that are added to the styles of a `classDef`, with which the
+  // line rule can read its lines as joined.
+  const spaced = new Set(
+    statement.type === "TreemapClassDefStatement"
+      ? normalizeTreemapStyle(source, [...laidOut], statement)
+          .filter((edit) => edit.replacement.endsWith(" "))
+          .map((edit) => edit.range[1])
+      : [],
+  )
   const atoms = protectSemicolonPrefixes(
     source,
     start,
     end,
-    layout.atoms.map((atom) =>
-      layout.outdented.has(atom.start)
-        ? { ...atom, writtenIndentation: column }
-        : atom,
-    ),
+    laidOut,
+    undefined,
+    spaced,
   )
   // mermaid.js splits the style at the commas that no backslash escapes, and
   // takes the whitespace around the name and the value of each style away
@@ -731,15 +814,10 @@ export function layoutTreemapStatement(
   // diagram types (docs/treemap.md, Styles; docs/compatibility.md, Styles that
   // are drawn the same).
   if (statement.type === "TreemapClassDefStatement") {
-    const edits = normalizeTreemapStyle(source, atoms, statement)
+    normalizeTreemapStyle(source, atoms, statement)
     // A `classDef` stays as written where the line that would be printed, with
     // the spaces that are added, makes mermaid.js ignore a `;` that the printer
     // keeps otherwise than its lines do (docs/treemap.md, Style gaps).
-    const spaced = new Set(
-      edits
-        .filter((edit) => edit.replacement.endsWith(" "))
-        .map((edit) => edit.range[1]),
-    )
     if (
       holdsKeptSemicolon(source, start, end) &&
       spansLinesThatCannotJoin(source, start, end, {
@@ -794,13 +872,11 @@ function findStylesEnd(source: Source, [start, end]: Range): number {
  * takes the whitespace around the name and the value of each style away before
  * it draws, except in the selector of a rule and in a string that holds a `,`,
  * which stays as written (docs/treemap.md, Styles; docs/compatibility.md,
- * Styles that are drawn the same). An empty style between two commas, or after
- * the last one, stays as written (see `normalizeStyleList`), and so does a
- * style that holds a `;`, or that has a comment or a directive on its line:
- * they may take part in the line rule, and a second formatting must find the
- * same. `styleEnd` is where the style ends before a dropped suffix (see
- * `findTrimmedStyleStretches`), so that the whitespace and the `;` that are
- * dropped decide nothing.
+ * Styles that are drawn the same). A style stays as written where it holds a
+ * comment or a directive, or a `;` that stays on a line where the line rule may
+ * read it, since a second formatting must find the same. `styleEnd` is where
+ * the style ends before a dropped suffix (see `findTrimmedStyleStretches`), so
+ * that the whitespace and the `;` that are dropped decide nothing.
  */
 function normalizeTreemapStyle(
   source: Source,
@@ -814,8 +890,14 @@ function normalizeTreemapStyle(
   // holds one in the style where something follows it, as a `;` does.
   const stylesEnd = findStylesEnd(source, style.range)
   const range: Range = [style.range[0], Math.min(styleEnd, stylesEnd)]
+  // A `;` that stays matters only where the line rule ignores one of the line.
   if (
-    source.text.slice(...range).includes(";") ||
+    (holdsKeptSemicolon(source, ...range) &&
+      mayIgnoreKeptSemicolon(
+        source,
+        lineStartOf(source, range[0]),
+        lineEndOf(source, range[1]),
+      )) ||
     findTriviaBetween(source, ...range).length > 0
   )
     return []

@@ -83,6 +83,7 @@ import {
   collectTextEndEdits,
   findStyleAtomEnd,
   normalizeStyleList,
+  findStyleListRange,
   readStyleList,
   printsEveryColonSpaced,
   findEndOfStylesBefore,
@@ -1804,25 +1805,44 @@ function addStyleCommaRules(
 ): void {
   const styles = statement.styles.filter((style) => style !== null)
   if (
-    styles.length !== statement.styles.length ||
-    !printsStyleCommas(source, statement, styles)
+    styles.length === 0 ||
+    !printsStyleCommas(source, statement, styles) ||
+    // `findCommasInKeptRegions` reads no list with an empty style.
+    (styles.length !== statement.styles.length &&
+      readStyleList(source, statement.type, styles).some(
+        (read) => read.startsInKeptRegion,
+      ))
   ) {
     return
   }
   const kept = new Set(
     findCommasInKeptRegions(source, statement).map(
-      ({ styleStart }) => styleStart,
+      ({ comma }) => comma.range[0],
     ),
   )
-  for (let index = 1; index < styles.length; index++) {
-    if (kept.has(styles[index].range[0])) continue
-    const comma = expectToken(
-      findStructuralToken(source, styles[index - 1].range[1]),
-      "the comma between styles",
+  const [from, to] = findStyleListRange(source, statement, styles)
+  let previousCommaEnd: number | undefined
+  for (const token of findTokensBetween(source, from, to)) {
+    if (
+      token.value !== "," ||
+      !isStructural(source, token) ||
+      styles.some(
+        ({ range }) => range[0] <= token.range[0] && token.range[1] <= range[1],
+      )
     )
-    expectValue(comma, ",")
-    rules.set(comma.range[0], "none")
-    rules.set(styles[index].range[0], "space")
+      continue
+    const [start, end] = token.range
+    const followsComma =
+      previousCommaEnd !== undefined &&
+      findStructuralToken(source, previousCommaEnd)?.range[0] === start
+    previousCommaEnd = end
+    if (kept.has(start)) continue
+    // A `,` touches the style before it, and stands after one space where the
+    // style before it is empty; what follows a `,` stands after one space.
+    if (start > from) rules.set(start, followsComma ? "space" : "none")
+    const next = findStructuralToken(source, end)
+    if (next !== undefined && next.range[0] < to)
+      rules.set(next.range[0], "space")
   }
 }
 

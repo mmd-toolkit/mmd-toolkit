@@ -983,18 +983,19 @@ for its title, and the spaces would change the title. So the printer touches
 only a function of the form that every browser reads: `rgb(` with three
 arguments and `rgba(` with four (`rgb(10%,20,30)` is no color), `hsl(` with
 three and `hsla(` with four, the first of an `hsl` a number and the second and
-the third a percentage, all in lower case. The exceptions are a number that ends
-in a dot (`rgb(5.,2,3)`), which no browser reads, a fraction in a numeric
-channel of an `rgb` (`rgb(1.5,2,3)`), which some browsers do not read, and a
-percentage as the alpha value of an `rgba` or an `hsla` (`rgba(1,2,3,50%)`), for
-which browser-compat-data records no first version. In a `rect`, which has no
-title, the printer touches these as well, and in a `box` they stay as written.
-`box rgb(33,66,99) Team (x)` stays as written, since the pattern of mermaid.js
-reads up to the last `)`, and so do `box RGB(33,66,99) Team`,
-`box rgb (33,66,99) Team`, and a `rect` with more text than the function. Spaces
-and tabs before a comma, immediately after the opening `(`, and immediately
-before the closing `)` of a function that gets these spaces are dropped:
-`rect rgb( 191 ,223,255 )` is printed `rect rgb(191, 223, 255)`.
+the third a percentage, all with the name in lower case. The exceptions are a
+number that ends in a dot (`rgb(5.,2,3)`), which no browser reads, a fraction in
+a numeric channel of an `rgb` (`rgb(1.5,2,3)`), which some browsers do not read,
+and a percentage as the alpha value of an `rgba` or an `hsla`
+(`rgba(1,2,3,50%)`), for which browser-compat-data records no first version. In
+a `rect`, which has no title, the printer touches these as well, and a function
+whose name is written in capitals (`RGB(1,2,3)`), which CSS reads in any case;
+in a `box` they all stay as written. `box rgb(33,66,99) Team (x)` stays as
+written, since the pattern of mermaid.js reads up to the last `)`, and so do
+`box RGB(33,66,99) Team`, `box rgb (33,66,99) Team`, and a `rect` with more text
+than the function. Spaces and tabs before a comma, immediately after the opening
+`(`, and immediately before the closing `)` of a function that gets these spaces
+are dropped: `rect rgb( 191 ,223,255 )` is printed `rect rgb(191, 223, 255)`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space there,
 as Prettier prints `f( a , b )` as `f(a, b);`. A directive there touches both
 units, and after a comma it stands between two spaces (see
@@ -2957,8 +2958,8 @@ Prettier prints the lines inside a block. A directive within a printed line is
 placed as in a flowchart: the gap is printed as without the directive, and the
 directive has a space on each side where the gap has a space. The gaps of the
 color function of a `rect` or of a `box` are such gaps (see [Colors](#colors)).
-In a function that stays as written, such as one in capitals (`RGB(`), the
-directive stays as written with it.
+In a function that stays as written, such as one in capitals in a `box`
+(`RGB(`), the directive stays as written with it.
 
 [fixture: directives/kept] [fixture: directives/section-edges-kept] [fixture:
 directives/whitespace-on-each-side] [fixture: directives/touching-kept]

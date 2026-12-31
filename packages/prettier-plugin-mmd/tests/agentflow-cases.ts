@@ -210,9 +210,9 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: spaces after a blank flow name on a line printed as written",
     input:
-      "agentflow-beta TB\nclassDef c fill:#abc\u00a0; flow ;    \nB\nend\n",
+      "agentflow-beta TB\nclassDef c fill:#abc\u00a0;; flow     \nB\nend\n",
     output:
-      "agentflow-beta TB\n  classDef c fill:#abc\u00a0; flow ;    \n    B\n  end\n",
+      "agentflow-beta TB\n  classDef c fill:#abc\u00a0;; flow     \n    B\n  end\n",
   },
   {
     name: "agentflow: click id before taken EOF whitespace",
@@ -260,7 +260,7 @@ export const agentflowCases: readonly AgentflowCase[] = [
     input:
       "agentflow-beta TB\nflow F%%{s}%%G  ; classDef c fill:red\u00a0\nB\nend\n",
     output:
-      "agentflow-beta TB\n  flow F%%{s}%%G  ; classDef c fill:red\u00a0\n    B\n  end\n",
+      "agentflow-beta TB\n  flow F%%{s}%%G\n    classDef c fill: red\u00a0\n    B\n  end\n",
   },
   {
     name: "agentflow: spaces at the end of a line after a directive, after a connector name that ends in end",
@@ -458,9 +458,15 @@ export const agentflowCases: readonly AgentflowCase[] = [
   },
   {
     name: "agentflow: styles before a flow heading on a line printed as written",
+    input: "agentflow-beta TB\nclassDef c fill:#abc\u00a0;; flow F  \nB\nend\n",
+    output:
+      "agentflow-beta TB\n  classDef c fill:#abc\u00a0;; flow F\n    B\n  end\n",
+  },
+  {
+    name: "agentflow: styles that end in a no-break space before a flow heading",
     input: "agentflow-beta TB\nclassDef c fill:#abc\u00a0; flow F;  \nB\nend\n",
     output:
-      "agentflow-beta TB\n  classDef c fill:#abc\u00a0; flow F;\n    B\n  end\n",
+      "agentflow-beta TB\n  classDef c fill: #abc\u00a0\n  flow F\n    B\n  end\n",
   },
   {
     name: "agentflow: a blank connector name before a dropped semicolon and a comment",
@@ -2483,11 +2489,11 @@ export const agentflowCases: readonly AgentflowCase[] = [
     input:
       "agentflow-beta TB\nconnector c [\nT\n]; classDef k fill:red\u00a0\n",
     output:
-      "agentflow-beta TB\n  connector c [\nT\n]; classDef k fill:red\u00a0\n",
+      'agentflow-beta TB\n  connector c["T"]\n  classDef k fill: red\u00a0\n',
   },
   {
     name: "agentflow: a shape label over lines on a line that ends in U+00A0 after a style",
     input: "agentflow-beta TB\nA[\nT\n]; classDef c fill:red\u00a0\n",
-    output: "agentflow-beta TB\n  A[\nT\n]; classDef c fill:red\u00a0\n",
+    output: 'agentflow-beta TB\n  A["T"]\n  classDef c fill: red\u00a0\n',
   },
 ]

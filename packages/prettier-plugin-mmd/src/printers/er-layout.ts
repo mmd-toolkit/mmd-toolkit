@@ -26,6 +26,8 @@ import {
   isFirstOnItsLine,
   joinsIntoUnreadDirectionLine,
   lineEndOf,
+  findDroppedStyleSemicolonEdits,
+  findEndBeforeDroppedStyleSemicolons,
   lineStartOf,
   spansKeptBreaks,
   keepsBreakBetweenBraces,
@@ -40,6 +42,7 @@ import {
   keepFirstGapLineTails,
   keptAsWritten,
   layoutDescriptionBlock,
+  replaceInAtoms,
   spansLinesThatCannotJoin,
   toAsciiLowerCase,
 } from "./layout.ts"
@@ -589,7 +592,19 @@ export function layoutErStatement(
     separator < 0
       ? (findDirectivesEndBeforeDroppedSemicolon(source, statement) ?? end)
       : separator
-  const styles = withoutDroppedSeparator(source, written, statement.range[1])
+  // The `;` that go with the line at the end of a style are no part of what is
+  // printed of it.
+  const styles = withoutDroppedSeparator(
+    source,
+    written,
+    statement.range[1],
+  ).map((style) => ({
+    ...style,
+    range: [
+      style.range[0],
+      findEndBeforeDroppedStyleSemicolons(source, style.range),
+    ] as Range,
+  }))
   const printsColonsSpaced = printsEveryColonSpaced(
     source,
     start,
@@ -627,12 +642,19 @@ export function layoutErStatement(
     return keptAsWritten(start, end)
   }
   const kept = findKeptStretches(source, statement)
+  // A `;` that goes with its line can stand in a value, where no gap drops it.
+  const semicolons = findDroppedStyleSemicolonEdits(source, [start, end])
   // A statement with a kept line break and a `;` keeps its styles as written:
   // printing them changes whether joining its lines is safe, so a second pass
   // would join them. Without a `;`, the line rule ignores nothing, and the
   // line breaks beside comments and directives are kept either way.
   const printsStyles =
     styles.length > 0 &&
+    semicolons.every((edit) =>
+      styles.every(
+        ({ range }) => edit.range[1] <= range[0] || range[1] <= edit.range[0],
+      ),
+    ) &&
     (!keepsLineBreaks || !holdsKeptSemicolon(source, start, end)) &&
     // Lines that are joined because the printed colons are spaced need them
     // spaced; a comment or a directive before the first style, or between two
@@ -674,6 +696,7 @@ export function layoutErStatement(
     ),
     kept,
   )
+  replaceInAtoms(source, atoms, semicolons)
   const rules = statementRules(source, statement, printsStyles)
   if (statement.type === "ErClassStatement")
     keepKeywordDashTouching(source, atoms, rules)

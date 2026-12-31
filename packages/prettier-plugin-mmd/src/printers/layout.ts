@@ -15,6 +15,7 @@ import {
   findLinesEndedBySemicolon,
   findSemicolonLines,
   isDroppedSemicolon,
+  isDroppedWithStyleLine,
   isInsideStyleRuleStretch,
   joiningChangesIgnoredSemicolon,
   joinsDescriptionIntoDirectionLine,
@@ -1746,6 +1747,7 @@ export function protectSemicolonPrefixes(
   end: number,
   atoms: readonly Atom[],
   structuralSemicolons: ReadonlySet<number> = new Set(),
+  // The offsets before which the printer prints a space that it adds.
   spaced: ReadonlySet<number> = new Set(),
 ): Atom[] {
   if (joiningChangesIgnoredSemicolon(source, start, end, spaced)) {
@@ -1782,6 +1784,10 @@ function findLastKeptSemicolonIn(
 ): number {
   const segment = source.text.slice(position, stop)
   let index = segment.lastIndexOf(";")
+  // The spacing of a style line that loses its `;` changes nothing that the
+  // line rule reads (see `isDroppedWithStyleLine`).
+  if (index !== -1 && isDroppedWithStyleLine(source, position + index))
+    return -1
   while (
     index !== -1 &&
     (findDirectiveRangeAt(source, position + index) !== undefined ||

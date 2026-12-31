@@ -894,13 +894,13 @@ A header or exterior line break that ordinarily joins does not delay this
 spacing until another formatting. Style interiors containing line separators
 outside a directive or a comment, comments, a directive between the `,` that
 starts a style and its `:`, with only spaces and tabs around it, and statements
-with a kept semicolon on their physical line retain the existing style layout.
-Any other directive inside the statement does not keep its styles as written:
-the directive stays where it stands, and since mermaid.js reads the styles
-without it, their gaps are printed, except that a `:` keeps the whitespace
-around it where a directive ends the name before it, stands beside it, or starts
-the value. A directive beside a `,` between two styles stays there, and the gap
-on each side of it is printed as it is without the directive:
+on a physical line where the line rule ignores a `;` that stays retain the
+existing style layout. Any other directive inside the statement does not keep
+its styles as written: the directive stays where it stands, and since mermaid.js
+reads the styles without it, their gaps are printed, except that a `:` keeps the
+whitespace around it where a directive ends the name before it, stands beside
+it, or starts the value. A directive beside a `,` between two styles stays
+there, and the gap on each side of it is printed as it is without the directive:
 `style r fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` is printed
 `style r fill: #f00%%{x}%%, %%{y}%% stroke: #333`. A `,` inside a directive
 separates no two styles:

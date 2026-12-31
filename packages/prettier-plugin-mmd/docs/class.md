@@ -678,13 +678,13 @@ whitespace-between-tokens/class-def-backslash-at-end-kept] [fixture:
 whitespace-between-tokens/class-def-before-class-backslash-space-kept]
 
 The styles of a statement stay as written where a directive stands between the
-`,` that starts a style and its `:`, with only spaces and tabs around it, where
-a style is all whitespace, or where a style holds a line break outside a
-directive or its line holds a kept `;`. Any other directive inside the statement
-does not keep its styles as written: the directive stays where it stands, and
-since mermaid.js reads the styles without it, their gaps are printed, except
-that a `:` keeps the whitespace around it where a directive ends the name before
-it, stands beside it, or starts the value. A directive beside a `,` between two
+`,` that starts a style and its `:`, with only spaces and tabs around it, or
+where a style holds a line break outside a directive or the line rule ignores a
+`;` of its line that stays. Any other directive inside the statement does not
+keep its styles as written: the directive stays where it stands, and since
+mermaid.js reads the styles without it, their gaps are printed, except that a
+`:` keeps the whitespace around it where a directive ends the name before it,
+stands beside it, or starts the value. A directive beside a `,` between two
 styles stays there, and the gap on each side of it is printed as it is without
 the directive: `style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` is printed
 `style A fill: #f00%%{x}%%, %%{y}%% stroke: #333`. A `,` inside a directive
@@ -706,10 +706,10 @@ A `%%` that no `:` of the statement precedes is a comment, and the run before it
 is printed as one space, with the text after it as written
 (`style A fill  %%  c  #f00` is printed `style A fill %%  c  #f00`, and
 `style A fill  %%  c:d  e`, whose `:` follows the `%%`, is printed
-`style A fill %%  c:d  e`). A line that holds a kept `;` stays as written, since
-`style A fill:#f00;color:white;` with the spacing of rule 1,
-`style A fill: #f00; color: white;`, is rejected in every version that counts
-(see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+`style A fill %%  c:d  e`). A line where the line rule ignores a `;` that stays
+is kept as written, since `style A fill:#f00;color:white;` with the spacing of
+rule 1, `style A fill: #f00; color: white;`, is rejected in every version that
+counts (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: whitespace-between-tokens/style-comma-before-dropped] [fixture:
 whitespace-between-tokens/style-directive-before-the-styles]
@@ -1526,17 +1526,22 @@ example is written as strings, in which `\n` is a line break:
 
 [fixture: labels/blank-kept] [fixture: labels/blank-tab-kept]
 
-On a line that holds a `;`, whether whitespace follows the `:` of a label is
-kept as written. The line rule of mermaid.js ignores the last `;` of a line
-where the text `style` comes before a `:` that is followed by text without
+On a line that holds a `;` that stays, whether whitespace follows the `:` of a
+label is kept as written. The line rule of mermaid.js ignores the last `;` of a
+line where the text `style` comes before a `:` that is followed by text without
 whitespace up to a `#` (see
-[Statements one per line](./flowchart.md#statements-one-per-line)).
-`styleA fill:#f00;` adds the member `#f00` to the class `styleAfill`, and a
-space after the `:` would make the `;` part of the member.
+[Statements one per line](./flowchart.md#statements-one-per-line)), so a space
+after the `:` would make that `;` part of the member: `styleA fill:#f00;x` is
+printed `styleA fill :#f00;x`. Where the `;` ends the line, it is left out (see
+[Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)),
+and a space is written after the `:`: `styleA fill:#f00;` adds the member `#f00`
+to the class `styleAfill`, and is printed `styleA fill : #f00`. In
+`styleA fill: #f00;` the `;` is part of the member and stays.
 
 [fixture: labels/semicolon-line-kept] [fixture:
 labels/semicolon-line-with-directive-kept] [fixture:
-directives/ignored-semicolon-next-to-another-kept]
+directives/ignored-semicolon-next-to-another-kept] [fixture:
+labels/semicolon-inside-label-kept]
 
 Input
 ([labels/semicolon-line-kept-input.mmd](../tests/fixtures/class/labels/semicolon-line-kept-input.mmd)):
@@ -1552,7 +1557,7 @@ Output
 
 ```mmd
 classDiagram
-  styleA fill :#f00;
+  styleA fill : #f00
   styleA fill : #f00;
 ```
 
@@ -2016,10 +2021,15 @@ classDiagram
 A line that dropping a `;` would change the `;` that the line rule ignores in is
 printed as written: a `;` after a directive that a word argument ends
 (`%%{wrap foo;`) and an ignored `;` next to another `;` (see
-[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Where such
+`;` end a line with styles, they are dropped as
+[Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)
+says: `styleA fill:#f00;;` is printed `styleA fill : #f00;`, and
+`styleA fill:#f00;;x` keeps both.
 
 [fixture: directives/semicolon-after-word-argument-directive-kept] [fixture:
-directives/ignored-semicolon-next-to-another-kept]
+directives/ignored-semicolon-next-to-another-kept] [fixture:
+labels/semicolon-inside-label-kept]
 
 A directive with a free-text argument that is not closed runs to the end of the
 text, unless a U+2028 or U+2029 stops it first (see
@@ -2633,14 +2643,16 @@ says: `fill:#f00;%%{x}%%` is printed `fill: #f00 %%{x}%%`.
 [fixture:
 semicolons-at-the-end-of-a-style-statement/style-after-empty-block-directive-after-terminator-dropped]
 
-Following `%%` text on the same line also keeps it; here it is part of the
-style.
+`%%` text that follows the `;` on the same line is part of the style, and the
+`;` is dropped all the same.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-An ignored `;` beside another `;` is kept: `classDef c fill:#f00;;` and
-`style A fill:#f00;;` draw another figure than `classDef c fill: #f00` and
-`style A fill: #f00`, the form without them (see
+A `;` beside an ignored one after the last style goes with it, unless it ends an
+entity, or a comment follows that it keeps out of the style. The first `;` of
+`classDef c fill:#f00;;` and of `style A fill:#f00;;` ends the entity `#f00;`,
+so they are printed `classDef c fill: #f00;` and `style A fill: #f00;`, which
+draw another figure than the forms without the `;` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]

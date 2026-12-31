@@ -14,6 +14,7 @@ import {
   isBraceReadWithComment,
   lineStartOf,
   isDroppedSemicolon,
+  isDroppedWithStyleLine,
   isFirstOnItsLine,
   findPrintedStatementLineStart,
   spaceChangesIgnoredSemicolons,
@@ -1199,8 +1200,11 @@ function scanLines(
     )
     switch (element.kind) {
       case "item":
+        // A `;` that goes with a style line goes also where the line keeps
+        // its others.
         if (
-          !keepsSeparators &&
+          (!keepsSeparators ||
+            isDroppedWithStyleLine(source, element.item.range[0])) &&
           isDroppedSemicolon(source, element.item.range[0])
         ) {
           addPart(element.item, true)
@@ -2160,6 +2164,8 @@ function followsDirective(source: Source, offset: number): boolean {
  * (docs/compatibility.md, Lines that hold a `;`).
  */
 function staysAtSemicolon(source: Source, offset: number): boolean {
+  // A `;` that goes with a style line is not on the printed line.
+  if (isDroppedWithStyleLine(source, offset - 1)) return false
   if (source.ignoredSemicolons.has(offset - 1)) return true
   if (source.text[offset - 1] !== ";") return false
   const statement = findStatementBefore(source.root.body, offset)

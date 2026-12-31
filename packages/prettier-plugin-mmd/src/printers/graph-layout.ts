@@ -30,6 +30,7 @@ import {
   walk,
 } from "./layout.ts"
 import type { KeptLines } from "./kept-lines.ts"
+import { findStyleEndTail } from "./kept-lines.ts"
 import {
   holdsJoiningRegion,
   holdsNoStatement,
@@ -545,6 +546,8 @@ export function findStyleStatementEnd(
   source: Source,
   statement: Node & { readonly styles: readonly (Node | null)[] },
 ): number {
+  const styleEnd = findStyleEndTail(source, statement)
+  if (styleEnd !== undefined) return Math.max(statement.range[1], styleEnd.end)
   const last = expectToken(
     findTokenEndingBefore(source, statement.range[1]),
     "the end of a style statement",

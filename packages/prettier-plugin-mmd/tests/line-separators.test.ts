@@ -165,7 +165,7 @@ const colorWordsAsRead: readonly (readonly [string, string, string])[] = [
   [
     "flowchart color before U+00A0 and semicolon",
     "flowchart TD\nA\nstyle A color:#C0FFEE\u00a0;\n",
-    "flowchart TD\n  A\n  style A color:#C0FFEE\u00a0;\n",
+    "flowchart TD\n  A\n  style A color: #C0FFEE\u00a0\n",
   ],
   [
     "swimlane color before U+2028 and semicolon",
@@ -180,7 +180,7 @@ const colorWordsAsRead: readonly (readonly [string, string, string])[] = [
   [
     "swimlane color before U+00A0 and semicolon",
     "swimlane-beta TB\nA\nstyle A color:#C0FFEE\u00a0;\n",
-    "swimlane-beta TB\n  A\n  style A color:#C0FFEE\u00a0;\n",
+    "swimlane-beta TB\n  A\n  style A color: #C0FFEE\u00a0\n",
   ],
   [
     "agentflow color before U+2028 and semicolon",
@@ -1740,12 +1740,12 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+00A0 after a flowchart style before a description block",
     "flowchart TB\nA-->click;style A fill:#f00,stroke:red\u00a0;accDescr {d};\n",
-    "flowchart TD\n  A-->click;style A fill:#f00,stroke:red\u00a0;accDescr {d};\n",
+    "flowchart TD\n  A --> click;style A fill:#f00,stroke:red\u00a0;accDescr: d;\n",
   ],
   [
     "U+00A0 after a style before a subgraph header with a description block",
     "flowchart TD\nA-->click;style A fill:#f00,stroke:red\u00a0;subgraph s;accDescr {d};\nend\n",
-    "flowchart TD\n  A-->click;style A fill:#f00,stroke:red\u00a0;subgraph s;accDescr {d};\n  end\n",
+    "flowchart TD\n  A --> click;style A fill:#f00,stroke:red\u00a0;subgraph s;accDescr: d;\n  end\n",
   ],
   [
     "U+2029 after the ignored `;` of an agentflow style on a kept line",
@@ -1755,7 +1755,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 after the ignored `;` of a flowchart style on a kept line",
     "flowchart TD\nA-->click;style A fill:#f00;\u2028\n",
-    "flowchart TD\n  A-->click;style A fill:#f00\u2028\n",
+    "flowchart TD\n  A --> click;style A fill: #f00\u2028\n",
   ],
   [
     "flowchart LS semicolon inside block",
@@ -3140,7 +3140,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 before a `style` statement whose `;` printing drops before the next U+2028",
     "flowchart TD\nA-->click;\u2028style A fill:#f00;\u2028\n",
-    "flowchart TD\n  A-->click;\u2028style A fill:#f00\u2028\n",
+    "flowchart TD\n  A --> click; style A fill: #f00\u2028\n",
   ],
   [
     "U+2028 before a label that holds U+2029 between two `;` after `style:#`",
@@ -10520,14 +10520,14 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a fill: #f00, stroke: #ABC%%{x}%%x\n",
   ],
   [
-    "block: a-style-that-is-all-whitespace-keeps-the-whitespace-and-lowers-the-colors",
+    "block: a-style-that-is-all-whitespace-is-printed-as-an-empty-style-and-lowers-the-colors",
     "block-beta\na\nclassDef c fill:#F00 ,   ,  stroke:#ABC\n",
-    "block-beta\n  a\n  classDef c fill:#f00 ,   ,  stroke:#abc\n",
+    "block-beta\n  a\n  classDef c fill: #f00, , stroke: #abc\n",
   ],
   [
     "block: a-color-before-a-semicolon-that-the-line-rule-ignores-stays-in-a-style-that-holds-two-semicolons",
     "block-beta\na\nstyle a fill:#F00 ,  stroke:#ABC;;\n",
-    "block-beta\n  a\n  style a fill:#f00 ,  stroke:#ABC;;\n",
+    "block-beta\n  a\n  style a fill: #f00, stroke: #ABC;\n",
   ],
   [
     "block: a-run-of-spaces-after-a-comma-in-a-classdef-that-whitespace-and-a-comment-line-break-stays",
@@ -10667,12 +10667,12 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 after a color before an empty style of a block classDef statement",
     "block-beta\nA\nclassDef c fill:#F00\u2028, ,stroke:blue\nclass A c\n",
-    "block-beta\n  A\n  classDef c fill:#f00\u2028, ,stroke:blue\n  class A c\n",
+    "block-beta\n  A\n  classDef c fill: #f00, , stroke: blue\n  class A c\n",
   ],
   [
     "U+2028 after a color before two commas of a block classDef statement",
     "block-beta\nA\nclassDef c fill:#F00\u2028,,stroke:blue\nclass A c\n",
-    "block-beta\n  A\n  classDef c fill:#f00\u2028,,stroke:blue\n  class A c\n",
+    "block-beta\n  A\n  classDef c fill: #f00, , stroke: blue\n  class A c\n",
   ],
   [
     "U+2028 after a color of a block classDef statement with a comma in url(",
@@ -10772,7 +10772,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "a color before a semicolon that the line rule ignores, a comment after it, in a style statement of one line",
     "block-beta\na\nstyle a fill:#F00,  stroke:#ABC;  %% c\n",
-    "block-beta\n  a\n  style a fill:#f00,  stroke:#abc;  %% c\n",
+    "block-beta\n  a\n  style a fill: #f00, stroke: #abc %% c\n",
   ],
   [
     "a color before a semicolon that the line rule ignores, a directive after it, in a class definition that a comment line breaks",
@@ -10802,22 +10802,22 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "a color that a semicolon touches before a U+2028 and a comment line in a style statement, nothing after the comment line",
     "block-beta\na\nstyle a fill:#F00;\u2028%% c\n",
-    "block-beta\n  a\n  style a fill:#f00;\u2028%% c\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n",
   ],
   [
     "a color that a semicolon touches before a U+2028 and a comment line in a style statement, a second comment line after the comment line",
     "block-beta\na\nstyle a fill:#F00;\u2028%% c\n%% d\n",
-    "block-beta\n  a\n  style a fill:#f00;\u2028%% c\n  %% d\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n  %% d\n",
   ],
   [
     "a color that a semicolon touches before a U+2028 and a comment line in a style statement, an empty line after the comment line",
     "block-beta\na\nstyle a fill:#F00;\u2028%% c\n\n",
-    "block-beta\n  a\n  style a fill:#f00;\u2028%% c\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n",
   ],
   [
     "a color that a semicolon touches before a U+2028 and a comment line in a style statement, a whitespace-only line after the comment line",
     "block-beta\na\nstyle a fill:#F00;\u2028%% c\n  \n",
-    "block-beta\n  a\n  style a fill:#f00;\u2028%% c\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n",
   ],
   [
     "a color that a semicolon touches before a U+2028 and a comment line in a style statement, a directive line after the comment line",
@@ -10842,7 +10842,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "a color that a semicolon touches before a U+2028 and a comment line in a class definition, nothing after the comment line",
     "block-beta\na\nclassDef c fill:#F00;\u2028%% c\n",
-    "block-beta\n  a\n  classDef c fill:#f00;\u2028%% c\n",
+    "block-beta\n  a\n  classDef c fill: #f00\n  %% c\n",
   ],
   [
     "a color that a semicolon touches before a U+2028 and a comment line in a class definition, a statement after the comment line",
@@ -10852,7 +10852,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "a color that a semicolon touches before a U+2029 and a comment line in a style statement, nothing after the comment line",
     "block-beta\na\nstyle a fill:#F00;\u2029%% c\n",
-    "block-beta\n  a\n  style a fill:#f00;\u2029%% c\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n",
   ],
   [
     "a color that a semicolon touches before a U+2028 and a comment line in a style statement, and a second style statement after the comment line",
@@ -10862,12 +10862,12 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "a color before a semicolon, a space, and a semicolon in a style statement of one line stays as written",
     "block-beta\na\nstyle a fill:#F00 ,  stroke:#ABC; ;\n",
-    "block-beta\n  a\n  style a fill:#f00 ,  stroke:#ABC; ;\n",
+    "block-beta\n  a\n  style a fill: #f00, stroke: #ABC;\n",
   ],
   [
     "a color before two semicolons in a class definition of one line stays as written",
     "block-beta\na\nclassDef c fill:#F00,stroke:#ABC;;\n",
-    "block-beta\n  a\n  classDef c fill:#f00,stroke:#ABC;;\n",
+    "block-beta\n  a\n  classDef c fill: #f00, stroke: #ABC;\n",
   ],
   [
     "a directive line after two comment lines, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped",
@@ -11237,12 +11237,12 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "a color that a semicolon that the line rule keeps touches in a style statement of one line stays as written, and the color before a comma is printed in lower case",
     "block-beta\na\nstyle a fill: #F00,stroke: #ABC;\n",
-    "block-beta\n  a\n  style a fill: #f00,stroke: #ABC;\n",
+    "block-beta\n  a\n  style a fill: #f00, stroke: #ABC;\n",
   ],
   [
     "a color that a semicolon that the line rule keeps touches in a style statement of one line stays as written, with a directive after it",
     "block-beta\na\nstyle a fill: #F00,stroke: #ABC;  %%{x}%%\n",
-    "block-beta\n  a\n  style a fill: #f00,stroke: #ABC; %%{x}%%\n",
+    "block-beta\n  a\n  style a fill: #f00, stroke: #ABC; %%{x}%%\n",
   ],
   [
     "a color that a semicolon that the line rule keeps touches in a class definition that a line break joins stays as written",
@@ -11257,7 +11257,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "a tab between a color and the semicolon that the line rule keeps in a class definition of one line, the color is printed in lower case",
     "block-beta\na\nclassDef c fill: #F00\t;\n",
-    "block-beta\n  a\n  classDef c fill: #f00\t;\n",
+    "block-beta\n  a\n  classDef c fill: #f00 ;\n",
   ],
   [
     "a form feed between a color and the semicolon that the line rule keeps in a class definition of one line, the color is printed in lower case",
@@ -11295,9 +11295,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef k fill: #f00\n  %% c\n  %% e\n  %%{y}%%\n  %% d\n",
   ],
   [
-    "a comment line, a directive line, and a comment line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 stays and the color is in lower case",
+    "a comment line, a directive line, and a comment line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 is dropped and the color is in lower case",
     "block-beta\na\nstyle a fill:#F00;\u2028%% c\n%% e\n%%{y}%%\n%% d\n",
-    "block-beta\n  a\n  style a fill:#f00;\u2028%% c\n  %% e\n  %%{y}%%\n  %% d\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n  %% e\n  %%{y}%%\n  %% d\n",
   ],
   [
     "an empty line, a directive line, and a comment line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped",
@@ -11310,9 +11310,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef k fill: #f00\n  %% c\n\n  %%{y}%%\n  %% d\n",
   ],
   [
-    "an empty line, a directive line, and a comment line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 stays and the color is in lower case",
+    "an empty line, a directive line, and a comment line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 is dropped and the color is in lower case",
     "block-beta\na\nstyle a fill:#F00;\u2028%% c\n\n%%{y}%%\n%% d\n",
-    "block-beta\n  a\n  style a fill:#f00;\u2028%% c\n\n  %%{y}%%\n  %% d\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n\n  %%{y}%%\n  %% d\n",
   ],
   [
     "a directive line, an empty line, and a comment line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped",
@@ -11325,9 +11325,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef k fill: #f00\n  %% c\n  %%{y}%%\n\n  %% d\n",
   ],
   [
-    "a directive line, an empty line, and a comment line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 stays and the color is in lower case",
+    "a directive line, an empty line, and a comment line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 is dropped and the color is in lower case",
     "block-beta\na\nstyle a fill:#F00;\u2028%% c\n%%{y}%%\n\n%% d\n",
-    "block-beta\n  a\n  style a fill:#f00;\u2028%% c\n  %%{y}%%\n\n  %% d\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n  %%{y}%%\n\n  %% d\n",
   ],
   [
     "two directive lines and a comment line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped",
@@ -11340,9 +11340,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef k fill: #f00\n  %% c\n  %%{y}%%\n  %%{z}%%\n  %% d\n",
   ],
   [
-    "two directive lines and a comment line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 stays and the color is in lower case",
+    "two directive lines and a comment line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 is dropped and the color is in lower case",
     "block-beta\na\nstyle a fill:#F00;\u2028%% c\n%%{y}%%\n%%{z}%%\n%% d\n",
-    "block-beta\n  a\n  style a fill:#f00;\u2028%% c\n  %%{y}%%\n  %%{z}%%\n  %% d\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n  %%{y}%%\n  %%{z}%%\n  %% d\n",
   ],
   [
     "U+0085 before a comma in a class definition that a comment line breaks, the color stays as written",
@@ -11415,9 +11415,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef k fill: #f00\n  %% c\n  %%{y}%% %% d\n",
   ],
   [
-    "a directive and a comment that touches it on a line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 stays and the color is in lower case",
+    "a directive and a comment that touches it on a line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 is dropped and the color is in lower case",
     "block-beta\na\nstyle a fill:#F00;\u2028%% c\n%%{y}%%%% d\n",
-    "block-beta\n  a\n  style a fill:#f00;\u2028%% c\n  %%{y}%% %% d\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n  %%{y}%% %% d\n",
   ],
   [
     "a directive and a comment after spaces on a line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped",
@@ -11430,9 +11430,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef k fill: #f00\n  %% c\n  %%{y}%% %% d\n",
   ],
   [
-    "a directive and a comment after spaces on a line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 stays and the color is in lower case",
+    "a directive and a comment after spaces on a line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 is dropped and the color is in lower case",
     "block-beta\na\nstyle a fill:#F00;\u2028%% c\n%%{y}%%  %% d\n",
-    "block-beta\n  a\n  style a fill:#f00;\u2028%% c\n  %%{y}%% %% d\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n  %%{y}%% %% d\n",
   ],
   [
     "a comment line that holds a directive, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped",
@@ -11445,9 +11445,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef k fill: #f00\n  %% c\n  %% d%%{y}%%\n",
   ],
   [
-    "a comment line that holds a directive, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 stays and the color is in lower case",
+    "a comment line that holds a directive, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 is dropped and the color is in lower case",
     "block-beta\na\nstyle a fill:#F00;\u2028%% c\n%% d%%{y}%%\n",
-    "block-beta\n  a\n  style a fill:#f00;\u2028%% c\n  %% d%%{y}%%\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n  %% d%%{y}%%\n",
   ],
   [
     "a comment line, a directive line, and a statement, after a style statement and a U+2028: the U+2028 stays and the color is in lower case",
@@ -11485,9 +11485,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef k fill:#F00;;\u2029%% c\n",
   ],
   [
-    "a space between the semicolon and the U+2028, to the end of the text, the U+2028 stays and the color is in lower case",
+    "a space between the semicolon and the U+2028, to the end of the text, the U+2028 is dropped and the color is in lower case",
     "block-beta\na\nstyle a fill:#F00; \u2028%% c\n",
-    "block-beta\n  a\n  style a fill:#f00; \u2028%% c\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n",
   ],
   [
     "a space between the semicolon and the U+2028, a statement follows, the U+2028 stays and the color is in lower case",
@@ -11505,9 +11505,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a fill:#f00;\f\u2028%% c\nb\n",
   ],
   [
-    "a vertical tab between the semicolon and the U+2028, to the end of the text, the U+2028 stays and the color is in lower case",
+    "a vertical tab between the semicolon and the U+2028, to the end of the text, the U+2028 is dropped and the color is in lower case",
     "block-beta\na\nstyle a fill:#F00;\u000b\u2028%% c\n",
-    "block-beta\n  a\n  style a fill:#f00;\u000b\u2028%% c\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n",
   ],
   [
     "a vertical tab between the semicolon and the U+2028, a statement follows, the U+2028 stays and the color is as written",
@@ -11515,9 +11515,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a fill:#F00;\u000b\u2028%% c\nb\n",
   ],
   [
-    "a no-break space between the semicolon and the U+2028, to the end of the text, the U+2028 stays and the color is in lower case",
+    "a no-break space between the semicolon and the U+2028, to the end of the text, the U+2028 is dropped and the color is in lower case",
     "block-beta\na\nstyle a fill:#F00;\u00a0\u2028%% c\n",
-    "block-beta\n  a\n  style a fill:#f00;\u00a0\u2028%% c\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n",
   ],
   [
     "a no-break space between the semicolon and the U+2028, a statement follows, the U+2028 stays and the color is as written",
@@ -11605,14 +11605,14 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a stroke-width:2px;\u2028%% c\n",
   ],
   [
-    "a semicolon that a space separates from the color, to the end of the text, after a style statement and a U+2028: the U+2028 and the line stay as written",
+    "a semicolon that a space separates from the color, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped",
     "block-beta\na\nstyle a fill:#F00 ;\u2028%% c\n",
-    "block-beta\n  a\n  style a fill:#f00 ;\u2028%% c\n",
+    "block-beta\n  a\n  style a fill: #f00\n  %% c\n",
   ],
   [
-    "a semicolon after a color and a character, to the end of the text, after a style statement and a U+2028: the U+2028 and the line stay as written",
+    "a semicolon after a color and a character, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped",
     "block-beta\na\nstyle a fill:#F00 x;\u2028%% c\n",
-    "block-beta\n  a\n  style a fill:#f00 x;\u2028%% c\n",
+    "block-beta\n  a\n  style a fill: #f00 x\n  %% c\n",
   ],
   [
     "a semicolon and a character after a value that is no color, to the end of the text, after a style statement and a U+2028: the U+2028 and the line stay as written",
@@ -11750,14 +11750,14 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a fill: #f00 %%{x;y}%%\n  %% c\n",
   ],
   [
-    "a semicolon inside a comment after a style, to the end of the text, after a U+2028: the U+2028 stays",
+    "a semicolon inside a comment after a style, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nstyle a fill:#F00 %% x;\u2028%% c\n",
-    "block-beta\n  a\n  style a fill:#f00 %% x;\u2028%% c\n",
+    "block-beta\n  a\n  style a fill: #f00 %% x\n  %% c\n",
   ],
   [
-    "a semicolon inside a comment after a directive after a style, to the end of the text, after a U+2028: the U+2028 stays",
+    "a semicolon inside a comment after a directive after a style, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nstyle a fill:#F00 %%{x}%% %% y;\u2028%% c\n",
-    "block-beta\n  a\n  style a fill:#f00 %%{x}%% %% y;\u2028%% c\n",
+    "block-beta\n  a\n  style a fill: #f00 %%{x}%% %% y\n  %% c\n",
   ],
   [
     "a semicolon inside a directive after a node, to the end of the text, after a U+2028: the comment goes to a line of its own",
@@ -11815,14 +11815,14 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a fill:#F00;x\u2028%% c\n",
   ],
   [
-    "a semicolon that a comment touches the line rule keeps, to the end of the text, after a style statement and a U+2028: the color stays as written",
+    "a semicolon that a comment touches, to the end of the text, after a style statement and a U+2028: the color stays as written",
     "block-beta\na\nstyle a fill:#F00;%% x\u2028%% c\n",
-    "block-beta\n  a\n  style a fill:#F00;%% x\u2028%% c\n",
+    "block-beta\n  a\n  style a fill: #F00%% x\n  %% c\n",
   ],
   [
-    "a semicolon that a directive and a comment touches the line rule keeps, to the end of the text, after a style statement and a U+2028: the color stays as written",
+    "a semicolon that a directive and a comment touches, to the end of the text, after a style statement and a U+2028: the color stays as written",
     "block-beta\na\nstyle a fill:#F00;%%{y}%%%% x\u2028%% c\n",
-    "block-beta\n  a\n  style a fill:#F00;%%{y}%%%% x\u2028%% c\n",
+    "block-beta\n  a\n  style a fill: #F00%%{y}%%%% x\n  %% c\n",
   ],
   [
     "a semicolon that a vertical tab and a character touches the line rule keeps, to the end of the text, after a style statement and a U+2028: the color stays as written",
@@ -11847,7 +11847,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "a semicolon that only a directive touches, to the end of the text, the color is in lower case",
     "block-beta\na\nstyle a fill:#F00;%%{y}%%\u2028%% c\n",
-    "block-beta\n  a\n  style a fill:#f00;%%{y}%%\u2028%% c\n",
+    "block-beta\n  a\n  style a fill: #f00 %%{y}%%\n  %% c\n",
   ],
   [
     "a semicolon that only a directive touches, a statement follows right after the comment line, the color stays as written",
@@ -11872,7 +11872,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "a semicolon after a color and a comment after spaces, to the end of the text, the color is in lower case",
     "block-beta\na\nstyle a fill:#F00;  %% x\u2028%% c\n",
-    "block-beta\n  a\n  style a fill:#f00;  %% x\u2028%% c\n",
+    "block-beta\n  a\n  style a fill: #f00 %% x\n  %% c\n",
   ],
   [
     "the end of a composite block and a semicolon, to the end of the text, after a U+2028: the whole composite stays as written",
@@ -12045,9 +12045,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a fill:#F00;%%{y}%%;\u2028%% c\n",
   ],
   [
-    "a semicolon, a vertical tab, and a comment after a color, to the end of the text, after a U+2028: the U+2028 stays and the color stays as written",
+    "a semicolon, a vertical tab, and a comment after a color, to the end of the text, after a U+2028: the U+2028 is dropped and the color stays as written",
     "block-beta\na\nstyle a fill:#F00;\u000b%% x\u2028%% c\n",
-    "block-beta\n  a\n  style a fill:#F00;\u000b%% x\u2028%% c\n",
+    "block-beta\n  a\n  style a fill: #F00\u000b%% x\n  %% c\n",
   ],
   [
     "the head of a composite block and a comment that touches it, a statement follows the comment line, after a U+2028: the U+2028 stays and the head is formatted",
@@ -16092,22 +16092,22 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
   [
     "a class style that ends with U+2028 before a comment line at the end of the text",
     "classDiagram\nclass A\nstyle A fill:#F00\u2028%% c\n",
-    "classDiagram\n  class A\n  style A fill:#F00\u2028%% c\n",
+    "classDiagram\n  class A\n  style A fill: #F00\u2028%% c\n",
   ],
   [
     "a class style that ends with U+2029 before a comment line at the end of the text",
     "classDiagram\nclass A\nstyle A fill:#F00\u2029%% c\n",
-    "classDiagram\n  class A\n  style A fill:#F00\u2029%% c\n",
+    "classDiagram\n  class A\n  style A fill: #F00\u2029%% c\n",
   ],
   [
     "a flowchart style that ends with U+2028 before a comment line at the end of the text",
     "flowchart LR\nA\nstyle A fill:#F00\u2028%% c\n",
-    "flowchart LR\n  A\n  style A fill:#F00\u2028%% c\n",
+    "flowchart LR\n  A\n  style A fill: #F00\u2028%% c\n",
   ],
   [
     "a flowchart style that ends with U+2029 before a comment line at the end of the text",
     "flowchart LR\nA\nstyle A fill:#F00\u2029%% c\n",
-    "flowchart LR\n  A\n  style A fill:#F00\u2029%% c\n",
+    "flowchart LR\n  A\n  style A fill: #F00\u2029%% c\n",
   ],
   [
     "a treemap title, U+2028, a comment line, and a line of whitespace only at the end of the text",
@@ -16127,7 +16127,7 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
   [
     "a class style that ends with U+2028 before a comment line, an empty line, and a statement",
     "classDiagram\nclass A\nstyle A fill:#F00\u2028%% c\n\nclass B\n",
-    "classDiagram\n  class A\n  style A fill:#F00\u2028%% c\n\n  class B\n",
+    "classDiagram\n  class A\n  style A fill: #F00\u2028%% c\n\n  class B\n",
   ],
   [
     "a flowchart style that ends with U+2028 before a comment line and a directive line at the end of the text",
@@ -16142,17 +16142,17 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
   [
     "a flowchart style that ends with U+2028 before a comment line, an empty line, and a statement",
     "flowchart LR\nA\nstyle A fill:#F00\u2028%% c\n\nB\n",
-    "flowchart LR\n  A\n  style A fill:#F00\u2028%% c\n\n  B\n",
+    "flowchart LR\n  A\n  style A fill: #F00\u2028%% c\n\n  B\n",
   ],
   [
     "a swimlane style that ends with U+2028 before a comment line at the end of the text",
     "swimlane-beta TB\nA\nstyle A fill:#F00\u2028%% c\n",
-    "swimlane-beta TB\n  A\n  style A fill:#F00\u2028%% c\n",
+    "swimlane-beta TB\n  A\n  style A fill: #F00\u2028%% c\n",
   ],
   [
     "a swimlane style that ends with U+2029 before a comment line at the end of the text",
     "swimlane-beta TB\nA\nstyle A fill:#F00\u2029%% c\n",
-    "swimlane-beta TB\n  A\n  style A fill:#F00\u2029%% c\n",
+    "swimlane-beta TB\n  A\n  style A fill: #F00\u2029%% c\n",
   ],
   [
     "a swimlane style that ends with U+2028 before a comment line and a directive line at the end of the text",
@@ -16167,7 +16167,7 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
   [
     "a swimlane style that ends with U+2028 before a comment line, an empty line, and a statement",
     "swimlane-beta TB\nA\nstyle A fill:#F00\u2028%% c\n\nB\n",
-    "swimlane-beta TB\n  A\n  style A fill:#F00\u2028%% c\n\n  B\n",
+    "swimlane-beta TB\n  A\n  style A fill: #F00\u2028%% c\n\n  B\n",
   ],
   [
     "a treemap classDef that ends with U+2028 before a comment line at the end of the text",
@@ -16297,132 +16297,132 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
   [
     "a class classDef that ends with U+2028 before a comment line at the end of the text",
     "classDiagram\nclass A:::k\nclassDef k fill:#F00\u2028%% c\n",
-    "classDiagram\n  class A:::k\n  classDef k fill:#F00\u2028%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k fill: #F00\u2028%% c\n",
   ],
   [
     "a class classDef that ends with U+2029 before a comment line at the end of the text",
     "classDiagram\nclass A:::k\nclassDef k fill:#F00\u2029%% c\n",
-    "classDiagram\n  class A:::k\n  classDef k fill:#F00\u2029%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k fill: #F00\u2029%% c\n",
   ],
   [
     "a flowchart classDef that ends with U+2028 before a comment line at the end of the text",
     "flowchart LR\nA:::k\nclassDef k fill:#F00\u2028%% c\n",
-    "flowchart LR\n  A:::k\n  classDef k fill:#F00\u2028%% c\n",
+    "flowchart LR\n  A:::k\n  classDef k fill: #F00\u2028%% c\n",
   ],
   [
     "a flowchart classDef that ends with U+2029 before a comment line at the end of the text",
     "flowchart LR\nA:::k\nclassDef k fill:#F00\u2029%% c\n",
-    "flowchart LR\n  A:::k\n  classDef k fill:#F00\u2029%% c\n",
+    "flowchart LR\n  A:::k\n  classDef k fill: #F00\u2029%% c\n",
   ],
   [
     "a flowchart linkStyle that ends with U+2028 before a comment line at the end of the text",
     "flowchart LR\nA --> B\nlinkStyle 0 stroke:#F00\u2028%% c\n",
-    "flowchart LR\n  A --> B\n  linkStyle 0 stroke:#F00\u2028%% c\n",
+    "flowchart LR\n  A --> B\n  linkStyle 0 stroke: #F00\u2028%% c\n",
   ],
   [
     "a flowchart linkStyle that ends with U+2029 before a comment line at the end of the text",
     "flowchart LR\nA --> B\nlinkStyle 0 stroke:#F00\u2029%% c\n",
-    "flowchart LR\n  A --> B\n  linkStyle 0 stroke:#F00\u2029%% c\n",
+    "flowchart LR\n  A --> B\n  linkStyle 0 stroke: #F00\u2029%% c\n",
   ],
   [
     "a class style of a stroke that ends with U+2028 before a comment line at the end of the text",
     "classDiagram\nclass A\nstyle A stroke:#F00\u2028%% c\n",
-    "classDiagram\n  class A\n  style A stroke:#F00\u2028%% c\n",
+    "classDiagram\n  class A\n  style A stroke: #F00\u2028%% c\n",
   ],
   [
     "a class style of a stroke that ends with U+2029 before a comment line at the end of the text",
     "classDiagram\nclass A\nstyle A stroke:#F00\u2029%% c\n",
-    "classDiagram\n  class A\n  style A stroke:#F00\u2029%% c\n",
+    "classDiagram\n  class A\n  style A stroke: #F00\u2029%% c\n",
   ],
   [
     "a class style of a color that ends with U+2028 before a comment line at the end of the text",
     "classDiagram\nclass A\nstyle A color:#F00\u2028%% c\n",
-    "classDiagram\n  class A\n  style A color:#F00\u2028%% c\n",
+    "classDiagram\n  class A\n  style A color: #F00\u2028%% c\n",
   ],
   [
     "a class style of a color that ends with U+2029 before a comment line at the end of the text",
     "classDiagram\nclass A\nstyle A color:#F00\u2029%% c\n",
-    "classDiagram\n  class A\n  style A color:#F00\u2029%% c\n",
+    "classDiagram\n  class A\n  style A color: #F00\u2029%% c\n",
   ],
   [
     "a flowchart linkStyle of a color that ends with U+2028 before a comment line at the end of the text",
     "flowchart LR\nA -->|x| B\nlinkStyle 0 color:#F00\u2028%% c\n",
-    "flowchart LR\n  A -->|x| B\n  linkStyle 0 color:#F00\u2028%% c\n",
+    "flowchart LR\n  A -->|x| B\n  linkStyle 0 color: #F00\u2028%% c\n",
   ],
   [
     "a flowchart linkStyle of a color that ends with U+2029 before a comment line at the end of the text",
     "flowchart LR\nA -->|x| B\nlinkStyle 0 color:#F00\u2029%% c\n",
-    "flowchart LR\n  A -->|x| B\n  linkStyle 0 color:#F00\u2029%% c\n",
+    "flowchart LR\n  A -->|x| B\n  linkStyle 0 color: #F00\u2029%% c\n",
   ],
   [
     "a class style of a stroke width that ends with U+2028 before a comment line at the end of the text",
     "classDiagram\nclass A\nstyle A fill:#0F0,stroke-width:4px\u2028%% c\n",
-    "classDiagram\n  class A\n  style A fill:#0f0,stroke-width:4px\u2028%% c\n",
+    "classDiagram\n  class A\n  style A fill: #0f0, stroke-width: 4px\u2028%% c\n",
   ],
   [
     "a class style of a stroke width that ends with U+2029 before a comment line at the end of the text",
     "classDiagram\nclass A\nstyle A fill:#0F0,stroke-width:4px\u2029%% c\n",
-    "classDiagram\n  class A\n  style A fill:#0f0,stroke-width:4px\u2029%% c\n",
+    "classDiagram\n  class A\n  style A fill: #0f0, stroke-width: 4px\u2029%% c\n",
   ],
   [
     "a class classDef of a stroke that ends with U+2028 before a comment line at the end of the text",
     "classDiagram\nclass A:::k\nclassDef k stroke:#F00\u2028%% c\n",
-    "classDiagram\n  class A:::k\n  classDef k stroke:#F00\u2028%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k stroke: #F00\u2028%% c\n",
   ],
   [
     "a class classDef of a stroke that ends with U+2029 before a comment line at the end of the text",
     "classDiagram\nclass A:::k\nclassDef k stroke:#F00\u2029%% c\n",
-    "classDiagram\n  class A:::k\n  classDef k stroke:#F00\u2029%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k stroke: #F00\u2029%% c\n",
   ],
   [
     "a class classDef of a stroke width that ends with U+2028 before a comment line at the end of the text",
     "classDiagram\nclass A:::k\nclassDef k fill:#0F0,stroke-width:4px\u2028%% c\n",
-    "classDiagram\n  class A:::k\n  classDef k fill:#0F0,stroke-width:4px\u2028%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k fill: #0F0, stroke-width: 4px\u2028%% c\n",
   ],
   [
     "a class classDef of a stroke width that ends with U+2029 before a comment line at the end of the text",
     "classDiagram\nclass A:::k\nclassDef k fill:#0F0,stroke-width:4px\u2029%% c\n",
-    "classDiagram\n  class A:::k\n  classDef k fill:#0F0,stroke-width:4px\u2029%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k fill: #0F0, stroke-width: 4px\u2029%% c\n",
   ],
   [
     "a class classDef of a color that ends with U+2028 before a comment line at the end of the text",
     "classDiagram\nclass A:::k\nclassDef k color:#F00\u2028%% c\n",
-    "classDiagram\n  class A:::k\n  classDef k color:#F00\u2028%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k color: #F00\u2028%% c\n",
   ],
   [
     "a class classDef of a color that ends with U+2029 before a comment line at the end of the text",
     "classDiagram\nclass A:::k\nclassDef k color:#F00\u2029%% c\n",
-    "classDiagram\n  class A:::k\n  classDef k color:#F00\u2029%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k color: #F00\u2029%% c\n",
   ],
   [
     "a class classDef of a fill and a color that ends with U+2028 before a comment line at the end of the text",
     "classDiagram\nclass A:::k\nclassDef k fill:#0F0,color:#F00\u2028%% c\n",
-    "classDiagram\n  class A:::k\n  classDef k fill:#0F0,color:#F00\u2028%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k fill: #0F0, color: #F00\u2028%% c\n",
   ],
   [
     "a class classDef of a fill and a color that ends with U+2029 before a comment line at the end of the text",
     "classDiagram\nclass A:::k\nclassDef k fill:#0F0,color:#F00\u2029%% c\n",
-    "classDiagram\n  class A:::k\n  classDef k fill:#0F0,color:#F00\u2029%% c\n",
+    "classDiagram\n  class A:::k\n  classDef k fill: #0F0, color: #F00\u2029%% c\n",
   ],
   [
     "a flowchart linkStyle of a stroke width that ends with U+2028 before a comment line at the end of the text",
     "flowchart LR\nA --> B\nlinkStyle 0 stroke-width:4px\u2028%% c\n",
-    "flowchart LR\n  A --> B\n  linkStyle 0 stroke-width:4px\u2028%% c\n",
+    "flowchart LR\n  A --> B\n  linkStyle 0 stroke-width: 4px\u2028%% c\n",
   ],
   [
     "a flowchart linkStyle of a stroke width that ends with U+2029 before a comment line at the end of the text",
     "flowchart LR\nA --> B\nlinkStyle 0 stroke-width:4px\u2029%% c\n",
-    "flowchart LR\n  A --> B\n  linkStyle 0 stroke-width:4px\u2029%% c\n",
+    "flowchart LR\n  A --> B\n  linkStyle 0 stroke-width: 4px\u2029%% c\n",
   ],
   [
     "a flowchart linkStyle of a fill that ends with U+2028 before a comment line at the end of the text",
     "flowchart LR\nA --> B\nA --> C\nlinkStyle 0 fill:#F00\u2028%% c\n",
-    "flowchart LR\n  A --> B\n  A --> C\n  linkStyle 0 fill:#F00\u2028%% c\n",
+    "flowchart LR\n  A --> B\n  A --> C\n  linkStyle 0 fill: #F00\u2028%% c\n",
   ],
   [
     "a flowchart linkStyle of a fill that ends with U+2029 before a comment line at the end of the text",
     "flowchart LR\nA --> B\nA --> C\nlinkStyle 0 fill:#F00\u2029%% c\n",
-    "flowchart LR\n  A --> B\n  A --> C\n  linkStyle 0 fill:#F00\u2029%% c\n",
+    "flowchart LR\n  A --> B\n  A --> C\n  linkStyle 0 fill: #F00\u2029%% c\n",
   ],
   [
     "a user journey title that ends with U+2029 before a comment line at the end of the text",
@@ -46454,12 +46454,12 @@ describe("style semicolons", () => {
     [
       "flowchart whitespace after a line feed after U+2028 is no text of the style",
       "flowchart LR\nA --> B\nstyle A fill:red\u2028\n\u00a0;\n%% c\n",
-      "flowchart LR\n  A --> B\n  style A fill:red\u2028\n  %% c\n",
+      "flowchart LR\n  A --> B\n  style A fill: red\u2028\n  %% c\n",
     ],
     [
       "flowchart whitespace after U+2028 on the line of the style keeps the terminator before a comment line at the end of the text",
       "flowchart LR\nA --> B\nstyle A fill:red\u2028\u00a0\n;\n%% c\n",
-      "flowchart LR\n  A --> B\n  style A fill:red\u2028\u00a0\n  ;\n  %% c\n",
+      "flowchart LR\n  A --> B\n  style A fill: red\u2028\u00a0\n  ;\n  %% c\n",
     ],
     [
       "treemap directive and comment lines after a style terminator that follows U+2028",
@@ -46969,7 +46969,7 @@ describe("style semicolons", () => {
     [
       "ER whitespace other than spaces and tabs after the character keeps the terminator",
       "erDiagram\nA\nstyle A fill:coral\u2028\u00a0;\n%% c\nx\nclassDef c fill:coral \u2029\u00a0;\n%% c\ny\n",
-      "erDiagram\n  A\n  style A fill:coral\u2028\u00a0;\n  %% c\n  x\n  classDef c fill:coral \u2029\u00a0;\n  %% c\n  y\n",
+      "erDiagram\n  A\n  style A fill:coral\u2028\u00a0;\n  %% c\n  x\n  classDef c fill: coral \u2029\u00a0;\n  %% c\n  y\n",
     ],
     [
       "ER a vertical tab after U+2028 is no text of the style before a comment line at the end of the text",
@@ -47014,12 +47014,12 @@ describe("style semicolons", () => {
     [
       "flowchart directive before a comment on the same line",
       "flowchart LR\nA --> B\nstyle A fill:coral\u2028\n;\n%%{init: {}}%% %% c\nx\n",
-      "flowchart LR\n  A --> B\n  style A fill:coral\u2028\n  ;\n  %%{init: {}}%% %% c\n  x\n",
+      "flowchart LR\n  A --> B\n  style A fill: coral\u2028\n  ;\n  %%{init: {}}%% %% c\n  x\n",
     ],
     [
       "swimlane directive before a comment on the same line",
       "swimlane-beta TB\nsubgraph L\nA --> B\nend\nstyle A fill:coral\u2028\n;\n%%{init: {}}%% %% c\nx\n",
-      "swimlane-beta TB\n  subgraph L\n    A --> B\n  end\n  style A fill:coral\u2028\n  ;\n  %%{init: {}}%% %% c\n  x\n",
+      "swimlane-beta TB\n  subgraph L\n    A --> B\n  end\n  style A fill: coral\u2028\n  ;\n  %%{init: {}}%% %% c\n  x\n",
     ],
     [
       "ER direct comments",
@@ -47054,12 +47054,12 @@ describe("style semicolons", () => {
     [
       "flowchart LF before terminator and comments",
       "flowchart LR\nA --> B\nstyle A fill:coral\u2028\n;\n%% c\nx\nstyle A fill:coral\u2028\n;\n%% c\n%% d\ny\nstyle A fill:coral\u2028\n;\n\n%% c\nz\nstyle A fill:coral\u2028\n;\n%% c %%{init: {}}%%\nu\nstyle A fill:coral\u2028\n;\n %% c\nv\nstyle A fill:coral\u2028\n;\n%% c\n w\n",
-      "flowchart LR\n  A --> B\n  style A fill:coral\u2028\n  ;\n  %% c\n  x\n  style A fill:coral\u2028\n  ;\n  %% c\n  %% d\n  y\n  style A fill:coral\u2028\n  ;\n\n  %% c\n  z\n  style A fill:coral\u2028\n  ;\n  %% c %%{init: {}}%%\n  u\n  style A fill:coral\u2028\n  ;\n  %% c\n  v\n  style A fill:coral\u2028\n  ;\n  %% c\n  w\n",
+      "flowchart LR\n  A --> B\n  style A fill: coral\u2028\n  ;\n  %% c\n  x\n  style A fill: coral\u2028\n  ;\n  %% c\n  %% d\n  y\n  style A fill: coral\u2028\n  ;\n\n  %% c\n  z\n  style A fill: coral\u2028\n  ;\n  %% c %%{init: {}}%%\n  u\n  style A fill: coral\u2028\n  ;\n  %% c\n  v\n  style A fill: coral\u2028\n  ;\n  %% c\n  w\n",
     ],
     [
       "swimlane LF before terminator and comments",
       "swimlane-beta TB\nsubgraph L\nA --> B\nend\nstyle A fill:coral\u2028\n;\n%% c\nx\nstyle A fill:coral\u2028\n;\n%% c\n%% d\ny\nstyle A fill:coral\u2028\n;\n\n%% c\nz\nstyle A fill:coral\u2028\n;\n%% c %%{init: {}}%%\nu\nstyle A fill:coral\u2028\n;\n %% c\nv\nstyle A fill:coral\u2028\n;\n%% c\n w\n",
-      "swimlane-beta TB\n  subgraph L\n    A --> B\n  end\n  style A fill:coral\u2028\n  ;\n  %% c\n  x\n  style A fill:coral\u2028\n  ;\n  %% c\n  %% d\n  y\n  style A fill:coral\u2028\n  ;\n\n  %% c\n  z\n  style A fill:coral\u2028\n  ;\n  %% c %%{init: {}}%%\n  u\n  style A fill:coral\u2028\n  ;\n  %% c\n  v\n  style A fill:coral\u2028\n  ;\n  %% c\n  w\n",
+      "swimlane-beta TB\n  subgraph L\n    A --> B\n  end\n  style A fill: coral\u2028\n  ;\n  %% c\n  x\n  style A fill: coral\u2028\n  ;\n  %% c\n  %% d\n  y\n  style A fill: coral\u2028\n  ;\n\n  %% c\n  z\n  style A fill: coral\u2028\n  ;\n  %% c %%{init: {}}%%\n  u\n  style A fill: coral\u2028\n  ;\n  %% c\n  v\n  style A fill: coral\u2028\n  ;\n  %% c\n  w\n",
     ],
     [
       "ER directive lines, direct statements, NBSP controls",
@@ -47439,22 +47439,22 @@ describe("style semicolons", () => {
     [
       "flowchart directive, direct, NBSP and bare percent controls",
       "flowchart LR\nA --> B\nstyle A fill:coral\u2028\n;\n%%{init: {}}%%\nx\nstyle A fill:coral\u2028\n;\ny\nstyle A fill:coral\u00a0;\n%% c\nz\nstyle A fill:coral\u2028\n;\n%%\nu\n",
-      "flowchart LR\n  A --> B\n  style A fill:coral\u2028\n  %%{init: {}}%%\n  x\n  style A fill:coral\u2028\n  y\n  style A fill:coral\u00a0;\n  %% c\n  z\n  style A fill:coral\u2028\n  %%\n  u\n",
+      "flowchart LR\n  A --> B\n  style A fill: coral\u2028\n  %%{init: {}}%%\n  x\n  style A fill: coral\u2028\n  y\n  style A fill: coral\u00a0\n  %% c\n  z\n  style A fill: coral\u2028\n  %%\n  u\n",
     ],
     [
       "flowchart comment at EOF control",
       "flowchart LR\nA --> B\nstyle A fill:coral\u2028\n;\n%% c\n",
-      "flowchart LR\n  A --> B\n  style A fill:coral\u2028\n  %% c\n",
+      "flowchart LR\n  A --> B\n  style A fill: coral\u2028\n  %% c\n",
     ],
     [
       "swimlane directive, direct and NBSP controls",
       "swimlane-beta TB\nsubgraph L\nA --> B\nend\nstyle A fill:coral\u2028\n;\n%%{init: {}}%%\nx\nstyle A fill:coral\u2028\n;\ny\nstyle A fill:coral\u00a0;\n%% c\nz\n",
-      "swimlane-beta TB\n  subgraph L\n    A --> B\n  end\n  style A fill:coral\u2028\n  %%{init: {}}%%\n  x\n  style A fill:coral\u2028\n  y\n  style A fill:coral\u00a0;\n  %% c\n  z\n",
+      "swimlane-beta TB\n  subgraph L\n    A --> B\n  end\n  style A fill: coral\u2028\n  %%{init: {}}%%\n  x\n  style A fill: coral\u2028\n  y\n  style A fill: coral\u00a0\n  %% c\n  z\n",
     ],
     [
       "swimlane comment at EOF control",
       "swimlane-beta TB\nsubgraph L\nA --> B\nend\nstyle A fill:coral\u2028\n;\n%% c\n",
-      "swimlane-beta TB\n  subgraph L\n    A --> B\n  end\n  style A fill:coral\u2028\n  %% c\n",
+      "swimlane-beta TB\n  subgraph L\n    A --> B\n  end\n  style A fill: coral\u2028\n  %% c\n",
     ],
     [
       "ER tab and whitespace-only line before a comment",
@@ -47464,12 +47464,12 @@ describe("style semicolons", () => {
     [
       "style semicolons: class before U+2028",
       "classDiagram\nclass A\nstyle A fill:#f00;\u2028\n",
-      "classDiagram\n  class A\n  style A fill:#f00\u2028\n",
+      "classDiagram\n  class A\n  style A fill: #f00\u2028\n",
     ],
     [
       "style semicolons: class before U+2029",
       "classDiagram\nclass A\nstyle A fill:#f00;\u2029\n",
-      "classDiagram\n  class A\n  style A fill:#f00\u2029\n",
+      "classDiagram\n  class A\n  style A fill: #f00\u2029\n",
     ],
     [
       "style semicolons: state before U+2028",
@@ -47489,22 +47489,22 @@ describe("style semicolons", () => {
     [
       "style semicolons: er before U+2028",
       "erDiagram\nstyle A fill:#f00;\u2028\n",
-      "erDiagram\n  style A fill:#f00;\u2028\n",
+      "erDiagram\n  style A fill: #f00\n",
     ],
     [
       "style semicolons: er before U+2029",
       "erDiagram\nstyle A fill:#f00;\u2029\n",
-      "erDiagram\n  style A fill:#f00;\u2029\n",
+      "erDiagram\n  style A fill: #f00\n",
     ],
     [
       "style semicolons: requirement before U+2028",
       "requirementDiagram\nclassDef c fill:#f00%%{wrap;\u2028\n",
-      "requirementDiagram\n  classDef c fill:#f00 %%{wrap;\u2028\n",
+      "requirementDiagram\n  classDef c fill: #f00 %%{wrap;\u2028\n",
     ],
     [
       "style semicolons: requirement before U+2029",
       "requirementDiagram\nclassDef c fill:#f00%%{wrap;\u2029\n",
-      "requirementDiagram\n  classDef c fill:#f00 %%{wrap;\u2029\n",
+      "requirementDiagram\n  classDef c fill: #f00 %%{wrap;\u2029\n",
     ],
     [
       "style semicolons: block before U+2028",
@@ -47544,12 +47544,12 @@ describe("style semicolons", () => {
     [
       "style semicolons: usecase before U+2028",
       "usecase-beta\nA\nclassDef c fill:#f00%%{wrap;\u2028\n",
-      "usecase-beta\n  A\n  classDef c fill:#f00 %%{wrap;\u2028\n",
+      "usecase-beta\n  A\n  classDef c fill: #f00 %%{wrap;\u2028\n",
     ],
     [
       "style semicolons: usecase before U+2029",
       "usecase-beta\nA\nclassDef c fill:#f00%%{wrap;\u2029\n",
-      "usecase-beta\n  A\n  classDef c fill:#f00 %%{wrap;\u2029\n",
+      "usecase-beta\n  A\n  classDef c fill: #f00 %%{wrap;\u2029\n",
     ],
     [
       "style semicolons: block, a `;` after a `;` and U+2028 or U+2029",
@@ -47559,7 +47559,7 @@ describe("style semicolons", () => {
     [
       "style semicolons: block, a `;` and U+2028 or U+2029 at the end of a line",
       "block-beta\nA\nstyle A fill:red;\u2028\nB\nstyle A fill:red;\u2029\n",
-      "block-beta\n  A\n  style A fill:red;\u2028\n  B\n  style A fill:red;\u2029\n",
+      "block-beta\n  A\n  style A fill: red;\u2028\n  B\n  style A fill: red;\u2029\n",
     ],
     [
       "style semicolons: block, a `;` and U+2028 or U+2029 before a statement or a `;` on the same line",
@@ -47569,7 +47569,7 @@ describe("style semicolons", () => {
     [
       "style semicolons: state, a `;` and U+2028 or U+2029 at the end of a line or before a statement on the same line",
       "stateDiagram-v2\nA\nstyle A fill:red;\u2028\nB\nstyle A fill:red;\u2029\nstyle A fill:red;\u2028C\nstyle A fill:red;\u2029D\n",
-      "stateDiagram-v2\n  A\n  style A fill:red;\u2028\n  B\n  style A fill:red;\u2029\n  style A fill:red;\u2028C\n  style A fill:red;\u2029D\n",
+      "stateDiagram-v2\n  A\n  style A fill: red;\u2028\n  B\n  style A fill: red;\u2029\n  style A fill:red;\u2028C\n  style A fill:red;\u2029D\n",
     ],
     [
       "style semicolons: state, a `;` and U+2028 or U+2029 before a `;`",
@@ -47699,27 +47699,27 @@ describe("style semicolons", () => {
     [
       "style semicolons: state style, U+2028 at the end of the text",
       "stateDiagram-v2\nA\nstyle A fill:red;\u2028",
-      "stateDiagram-v2\n  A\n  style A fill:red;\u2028\n",
+      "stateDiagram-v2\n  A\n  style A fill: red;\u2028\n",
     ],
     [
       "style semicolons: state style, U+2029 at the end of the text",
       "stateDiagram-v2\nA\nstyle A fill:red;\u2029",
-      "stateDiagram-v2\n  A\n  style A fill:red;\u2029\n",
+      "stateDiagram-v2\n  A\n  style A fill: red;\u2029\n",
     ],
     [
       "style semicolons: block style, U+2028 at the end of the text",
       "block-beta\nA\nstyle A fill:red;\u2028",
-      "block-beta\n  A\n  style A fill:red;\u2028\n",
+      "block-beta\n  A\n  style A fill: red;\u2028\n",
     ],
     [
       "style semicolons: block style, U+2029 at the end of the text",
       "block-beta\nA\nstyle A fill:red;\u2029",
-      "block-beta\n  A\n  style A fill:red;\u2029\n",
+      "block-beta\n  A\n  style A fill: red;\u2029\n",
     ],
     [
       "style semicolons: state CRLF terminator",
       "stateDiagram-v2\r\nstyle A fill:red ;\r\n",
-      "stateDiagram-v2\n  style A fill:red ;\n",
+      "stateDiagram-v2\n  style A fill: red ;\n",
     ],
     [
       "style semicolons: state trailing tab",
@@ -57007,12 +57007,12 @@ describe("lines that lose a `;` or a line when they are printed", () => {
     [
       "er name: a `;` in a quoted name",
       'erDiagram\n"A;style:#x" classDef\u2028c fill:red;\n',
-      'erDiagram\n  "A;style:#x" classDef c fill:red\n',
+      'erDiagram\n  "A;style:#x" classDef c fill: red\n',
     ],
     [
       "er alias: a `;` in an alias",
       'erDiagram\nA["a;style:#x"] classDef\u2028c fill:red;\n',
-      'erDiagram\n  A["a;style:#x"] classDef c fill:red\n',
+      'erDiagram\n  A["a;style:#x"] classDef c fill: red\n',
     ],
     [
       "namespaces on one line",
@@ -57639,7 +57639,7 @@ describe("a `;` that keeps a direction and its value apart", () => {
     [
       "ER: keeps the `;` of a style whose directive holds U+2028",
       "erDiagram\nstyle A %%{init: {}\u2028}%%x:direction;\nLR\n",
-      "erDiagram\n  style A %%{init: {}\u2028}%% x:direction;\n  LR\n",
+      "erDiagram\n  style A %%{init: {}\u2028}%% x: direction;\n  LR\n",
     ],
     [
       "ER: drops the `;` of a style where U+2028 and a directive after a `,` stay",
@@ -57674,27 +57674,27 @@ describe("a `;` that keeps a direction and its value apart", () => {
     [
       "ER: keeps the `;` of a style where the statement before it holds U+2028",
       "erDiagram\nA\u2028\nstyle B x:y,:direction;\nLR\n",
-      "erDiagram\n  A\u2028\n  style B x:y,:direction;\n  LR\n",
+      "erDiagram\n  A\u2028\n  style B x: y, : direction;\n  LR\n",
     ],
     [
       "ER: keeps the `;` of a style before a lower case direction value",
       "erDiagram\nstyle A x:y,:DIRECTION;\nlr\n",
-      "erDiagram\n  style A x:y,:DIRECTION;\n  lr\n",
+      "erDiagram\n  style A x: y, : DIRECTION;\n  lr\n",
     ],
     [
       "state: keeps the `;` of a classDef before a lower case direction value",
       "stateDiagram-v2\nclassDef c x:y,:direction;\nlr\n",
-      "stateDiagram-v2\n  classDef c x:y,:direction;\n  lr\n",
+      "stateDiagram-v2\n  classDef c x: y, : direction;\n  lr\n",
     ],
     [
       "ER: keeps the `;` of a style between a direction and its value",
       "erDiagram\nstyle A x:y,:direction;\nLR\n",
-      "erDiagram\n  style A x:y,:direction;\n  LR\n",
+      "erDiagram\n  style A x: y, : direction;\n  LR\n",
     ],
     [
       "ER: keeps the `;` of a style that ends with direction after U+2028 after a `,`",
       "erDiagram\nstyle A x:y,\u2028:direction;\nLR\n",
-      "erDiagram\n  style A x:y, :direction;\n  LR\n",
+      "erDiagram\n  style A x: y, : direction;\n  LR\n",
     ],
     [
       "ER: keeps the `;` of a classDef with U+2028 between the direction and the `;`",
@@ -57704,27 +57704,27 @@ describe("a `;` that keeps a direction and its value apart", () => {
     [
       "ER: keeps the `;` of a style with a space before it between a direction and its value",
       "erDiagram\nstyle A x:y,:direction ;\nLR\n",
-      "erDiagram\n  style A x:y,:direction ;\n  LR\n",
+      "erDiagram\n  style A x: y, : direction ;\n  LR\n",
     ],
     [
       "ER: keeps the `;` of a style with a directive before it between a direction and its value",
       "erDiagram\nstyle A x:y,:direction%%{init: {}}%%;\nLR\n",
-      "erDiagram\n  style A x:y,:direction%%{init: {}}%%;\n  LR\n",
+      "erDiagram\n  style A x: y, : direction%%{init: {}}%%;\n  LR\n",
     ],
     [
       "ER: keeps the `;` of a style before empty lines and a direction value",
       "erDiagram\nstyle A x:y,:direction;\n\nLR\n",
-      "erDiagram\n  style A x:y,:direction;\n\n  LR\n",
+      "erDiagram\n  style A x: y, : direction;\n\n  LR\n",
     ],
     [
       "ER: keeps the `;` of a style before a comment line and a direction value",
       "erDiagram\nstyle A x:y,:direction;\n%% c\nLR\n",
-      "erDiagram\n  style A x:y,:direction;\n  %% c\n  LR\n",
+      "erDiagram\n  style A x: y, : direction;\n  %% c\n  LR\n",
     ],
     [
       "state: keeps the `;` of a classDef between a direction and its value",
       "stateDiagram-v2\nclassDef c x:y,:direction;\nLR\n",
-      "stateDiagram-v2\n  classDef c x:y,:direction;\n  LR\n",
+      "stateDiagram-v2\n  classDef c x: y, : direction;\n  LR\n",
     ],
     [
       "ER: drops the `;` of a style where U+2028 inside a style stops the direction line",
@@ -57744,7 +57744,7 @@ describe("a `;` that keeps a direction and its value apart", () => {
     [
       "state: keeps the line break of a style after a state outside every body",
       "stateDiagram-v2\nstate A; { style s1\ndirection LR,fill:blue\n}\n",
-      "stateDiagram-v2\n  state A; { style s1\n      direction LR,fill:blue\n  }\n",
+      "stateDiagram-v2\n  state A; { style s1\n      direction LR,fill: blue\n  }\n",
     ],
     [
       "state: keeps the line break of a state statement after a state outside every body",
@@ -57809,22 +57809,22 @@ describe("a `;` that keeps a direction and its value apart", () => {
     [
       "ER: keeps the `;` of a style with U+2028 before the first style",
       "erDiagram\nstyle A \u2028x:direction;\nLR\n",
-      "erDiagram\n  style A x:direction;\n  LR\n",
+      "erDiagram\n  style A x: direction;\n  LR\n",
     ],
     [
       "ER: keeps the `;` of a classDef with U+2028 before the first style",
       "erDiagram\nclassDef c \u2028x:direction;\nLR\n",
-      "erDiagram\n  classDef c x:direction;\n  LR\n",
+      "erDiagram\n  classDef c x: direction;\n  LR\n",
     ],
     [
       "ER: keeps the `;` of a style with U+2028 after style",
       "erDiagram\nstyle\u2028A x:direction;\nLR\n",
-      "erDiagram\n  style A x:direction;\n  LR\n",
+      "erDiagram\n  style A x: direction;\n  LR\n",
     ],
     [
       "ER: keeps the `;` of a style with U+2028 before the first style on a line that a quoted `;` keeps together",
       'erDiagram\n"n;m" style n \u2028x:direction;\nLR\n',
-      'erDiagram\n  "n;m" style n x:direction;\n  LR\n',
+      'erDiagram\n  "n;m" style n x: direction;\n  LR\n',
     ],
     [
       "ER: drops the `;` of a style where a directive before U+2028 before the first style stays",
@@ -57856,19 +57856,19 @@ describe("a direction line that starts with %% beside description blocks with a 
 describe("an ER style that ends with a line separator on a line that a `;` keeps together", () => {
   it.each([
     [
-      "ER: prints U+2029 at the end of a style once before a comment line",
+      "ER: drops U+2029 at the end of a style before a comment line",
       'erDiagram\n"n;m" style n fill:red\u2029\n%% c\n',
-      'erDiagram\n  "n;m" style n fill:red\u2029\n  %% c\n',
+      'erDiagram\n  "n;m" style n fill: red\n  %% c\n',
     ],
     [
-      "ER: prints U+2028 at the end of a classDef once before a comment line",
+      "ER: drops U+2028 at the end of a classDef before a comment line",
       'erDiagram\n"n;m" classDef n fill:red\u2028\n%% c\n',
-      'erDiagram\n  "n;m" classDef n fill:red\u2028\n  %% c\n',
+      'erDiagram\n  "n;m" classDef n fill: red\n  %% c\n',
     ],
     [
-      "ER: prints U+2029 at the end of a style once before an empty line and a comment line",
+      "ER: drops U+2029 at the end of a style before an empty line and a comment line",
       'erDiagram\n"n;m" style n fill:red\u2029\n\n%% c\n',
-      'erDiagram\n  "n;m" style n fill:red\u2029\n\n  %% c\n',
+      'erDiagram\n  "n;m" style n fill: red\n\n  %% c\n',
     ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)
@@ -57895,7 +57895,7 @@ describe("whitespace before the `;` that ends an ER style", () => {
     [
       "ER: keeps a no-break space after a directive and the `;` of a style",
       "erDiagram\nA\nstyle A fill:red%%{a}%%\u00a0;\nB\n",
-      "erDiagram\n  A\n  style A fill:red%%{a}%%\u00a0;\n  B\n",
+      "erDiagram\n  A\n  style A fill: red%%{a}%%\u00a0;\n  B\n",
     ],
     [
       "ER: keeps U+2028 after a directive and the `;` of a style on the same line",
@@ -57912,7 +57912,7 @@ describe("an ER style `;` that is dropped on a line that keeps its styles as wri
     [
       "ER: drops U+2028 with the `;` of a style on a line that a quoted `;` keeps together",
       'erDiagram\n"A;B" style A fill:red\u2028;\n%% c\nB\n',
-      'erDiagram\n  "A;B" style A fill:red\n  %% c\n  B\n',
+      'erDiagram\n  "A;B" style A fill: red\n  %% c\n  B\n',
     ],
     [
       "ER: drops U+2029 with the `;` of a classDef whose style holds another U+2028",
@@ -57927,32 +57927,32 @@ describe("an ER style `;` that is dropped on a line that keeps its styles as wri
     [
       "ER: drops U+2028 with the `;` before an empty line that follows the comment line",
       'erDiagram\n"A;B" classDef c fill:red\u2028;\n%% c\n\nB\n',
-      'erDiagram\n  "A;B" classDef c fill:red\n  %% c\n\n  B\n',
+      'erDiagram\n  "A;B" classDef c fill: red\n  %% c\n\n  B\n',
     ],
     [
       "ER: drops U+2029 with the `;` on a kept line without a comment line",
       'erDiagram\n"A;B" classDef c fill:red\u2029;\nB\n',
-      'erDiagram\n  "A;B" classDef c fill:red\n  B\n',
+      'erDiagram\n  "A;B" classDef c fill: red\n  B\n',
     ],
     [
       "ER: drops U+2029 with the `;` on a kept line before a comment line at the end of the text",
       'erDiagram\n"A;B" classDef c fill:red\u2029;\n%% c\n',
-      'erDiagram\n  "A;B" classDef c fill:red\n  %% c\n',
+      'erDiagram\n  "A;B" classDef c fill: red\n  %% c\n',
     ],
     [
       "ER: prints a space for U+2028 after classDef on a kept line whose `;` it drops",
       'erDiagram\n"A;style:#x" classDef\u2028c fill:red;\nB\n',
-      'erDiagram\n  "A;style:#x" classDef c fill:red\n  B\n',
+      'erDiagram\n  "A;style:#x" classDef c fill: red\n  B\n',
     ],
     [
       "ER: prints a space for U+2028 after classDef on a kept line whose `;` it drops with U+2029",
       'erDiagram\n"A;style:#x" classDef\u2028c fill:red\u2029;\n%% c\nB\n',
-      'erDiagram\n  "A;style:#x" classDef c fill:red\n  %% c\n  B\n',
+      'erDiagram\n  "A;style:#x" classDef c fill: red\n  %% c\n  B\n',
     ],
     [
-      "ER: keeps U+2029 at the end of a style without `;` on a line that a quoted `;` keeps together",
+      "ER: drops U+2029 at the end of a style without `;` on a line that a quoted `;` keeps together",
       'erDiagram\n"A;B" classDef c fill:red\u2029\nB\n',
-      'erDiagram\n  "A;B" classDef c fill:red\u2029\n  B\n',
+      'erDiagram\n  "A;B" classDef c fill: red\n  B\n',
     ],
     [
       "ER: keeps U+2029 at the end of a comment line before the `;` that a style statement drops",

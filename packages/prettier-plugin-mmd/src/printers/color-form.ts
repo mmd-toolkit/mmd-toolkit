@@ -3,15 +3,17 @@ import { canReadStyleColor, findAttributeColor } from "./attribute-selectors.ts"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import { answerAboutColor, findColorFunctionCommas } from "./color-reading.ts"
 import { findWrittenWhitespaceEnd } from "./gap.ts"
+import { toAsciiLowerCase } from "./layout.ts"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
 import { findClassKeptLines } from "./class-kept-lines.ts"
 import { findFlowchartKeptLines } from "./flowchart-kept-lines.ts"
 import {
+  findEndBeforeDroppedStyleSemicolons,
+  findStyleEndTail,
   keepsTrailingLineSeparators,
   lineEndOf,
   lineStartOf,
   withJoinedLines,
-  withUnusualStyleEnds,
 } from "./kept-lines.ts"
 import { findDroppedSeparator } from "./er-layout.ts"
 import { findTreemapStyleEnd } from "./treemap-layout.ts"
@@ -110,7 +112,8 @@ function findColorFunctionRespellings(
     return
   const { offsetOf } = readDiagramText(source)
   const readStart = textRead(source, 0, start).length
-  const commas = findColorFunctionCommas(text)
+  // CSS reads the name of a function in any case.
+  const commas = findColorFunctionCommas(toAsciiLowerCase(text))
   if (commas === null) return
 
   /** Whether the character of the text read at an index is a space or a tab. */
@@ -160,7 +163,8 @@ function styleColorEnd(
   style: Node,
   isLast: boolean,
 ): number {
-  const end = style.range[1]
+  // The `;` that go with a style line are not printed.
+  const end = findEndBeforeDroppedStyleSemicolons(source, style.range)
   // State removes a literal semicolon before trimming its Db style. An
   // entity's semicolon stays part of the color word; whitespace before the
   // semicolon or the line rule prevents it from ending an entity.
@@ -188,6 +192,10 @@ function styleColorEnd(
     const separator = findDroppedSeparator(source, style, statement.range[1])
     if (separator >= 0) return separator
   }
+  // The characters that end such a statement are printed, so they follow the
+  // color.
+  const tail = isLast ? findStyleEndTail(source, statement) : undefined
+  if (tail !== undefined) return tail.end
   const { body } = source.root
   const plan =
     body.type === "FlowchartDiagram"
@@ -201,7 +209,7 @@ function styleColorEnd(
   const readEnd = findWrittenWhitespaceEnd(source, end)
   // Padding before another comma is still printed with that style.
   if (!isLast) return readEnd
-  const kept = withUnusualStyleEnds(source, withJoinedLines(source, plan))
+  const kept = withJoinedLines(source, plan)
   const line = lineStartOf(source, end)
   const printedEnd =
     kept.verbatim.has(line) ||
