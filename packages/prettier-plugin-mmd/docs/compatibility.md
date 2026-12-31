@@ -20622,8 +20622,9 @@ and the first of them stays before it, as on a line without a `;`:
 does a line that is printed as written: `xychart x-axis ["style:#x"];;` is
 printed as `xychart` and `x-axis ["style:#x"];;` on the next line. A description
 block that is the first of them has its braces placed as those of a `pie` above.
-A `;` between the header and that block goes below with it, and the braces then
-stay where they are written, since the block does not start its line:
+Where the text of that block holds a `;` that keeps its line, a `;` between the
+header and the block goes below with it, and the braces of a block over several
+lines stay where they are written, since the block does not start its line:
 `sequenceDiagram; accDescr {a;` with `b}` on the next line is printed as
 `sequenceDiagram`, `; accDescr {a;`, and `b}`.
 
