@@ -24854,6 +24854,9 @@ flowchart と swimlane の文の矢印の直前と直後は、文が次の行に
 [printed-form の 4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)
 を参照）。
 数える版のすべてが、この 2 つを同じに描きます。
+[`;` を含む行](#-を含む行) の決まりで、文ごと 1 行に残す `;` がある行は、
+分けません。
+`A`、U+2028、`%% c`、`--> B["#65;"]` では、文字が残ります。
 整形は止まりません。
 ここでの空行は、空白とタブだけの行です。
 U+00A0 などの別の文字の行は、空行ではありません。
@@ -24898,6 +24901,12 @@ mermaid.js は、次の行の文字を、空白とタブも含めて、
 [test: block: a node, U+2028, a comment line, a directive line, and an empty line before a node: the U+2028 is dropped]
 [test: flowchart: a subgraph header, U+2028, a comment line, and an empty line before its node: the U+2028 stays]
 [test: flowchart: a node, U+2028, a comment line, an empty line, and the arrow that goes on the statement: the U+2028 is dropped]
+[test: flowchart: a comment line after the label after an arrow]
+[test: flowchart: a comment line before the id of a link]
+[test: flowchart: a comment line before the id of a link after a chain]
+[test: flowchart: a comment line before the id of a link with a text]
+[test: swimlane: a comment line after the label after an arrow]
+[test: flowchart: a comment line before an arrow on a line that holds a `;` in a label]
 [test: swimlane link before U+2028 and a comment line]
 [test: does not count a quote in a comment line after U+2028]
 [test: a directive line after a comment line after U+2028, and the rest of an edge on the next line, in a flowchart]

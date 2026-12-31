@@ -1524,17 +1524,9 @@ function findCommentRegions(
       root,
       (type) => type === "FlowchartArrow" || type === "FlowchartOpeningArrow",
     )
-    // An arrow, with the id before it, and the vertices that it leads to start
-    // a part of a statement, and what stands after an arrow is another one.
-    const starts = new Set(
-      [
-        ...arrows,
-        ...findNodeRanges(
-          root,
-          (type) => type === "FlowchartLink" || type === "FlowchartVertexGroup",
-        ),
-      ].map(([start]) => start),
-    )
+    // A statement can go on right before an arrow and right after one. Before
+    // the id of a link and after the label after an arrow it cannot.
+    const starts = new Set(arrows.map(([start]) => start))
     const ends = new Set(arrows.map(([, end]) => end))
     // The comments and directives beside a region are no part of its place.
     const read = root.tokens.filter(

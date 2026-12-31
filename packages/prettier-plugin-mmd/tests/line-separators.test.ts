@@ -60069,6 +60069,41 @@ describe("a sequence note with a comment line in its text", () => {
 describe("a comment line beside an arrow of a flowchart statement", () => {
   it.each([
     [
+      "flowchart: a comment line after the label after an arrow",
+      "flowchart LR\nA -->|t|\u2028%% c\nB\n",
+      "flowchart LR\n  A -->|t|\u2028%% c\nB\n",
+    ],
+    [
+      "flowchart: a comment line before the id of a link",
+      "flowchart LR\nA\u2028%% c\ne1@-->B\n",
+      "flowchart LR\n  A\u2028%% c\ne1@-->B\n",
+    ],
+    [
+      "flowchart: a comment line before the id of a link after a chain",
+      "flowchart LR\nA --> B\u2028%% c\ne2@--> C\n",
+      "flowchart LR\n  A --> B\u2028%% c\ne2@--> C\n",
+    ],
+    [
+      "flowchart: a comment line before the id of a link with a text",
+      "flowchart LR\nA\u2028%% c\ne1@-- t --> B\n",
+      "flowchart LR\n  A\u2028%% c\ne1@-- t --> B\n",
+    ],
+    [
+      "swimlane: a comment line after the label after an arrow",
+      "swimlane-beta\nA -->|t|\u2028%% c\nB\n",
+      "swimlane-beta\n  A -->|t|\u2028%% c\nB\n",
+    ],
+    [
+      "flowchart: a comment line before an arrow on a line that holds a `;` in a label",
+      'flowchart LR\nA\u2028%% c\n--> B["#65;"]\n',
+      'flowchart LR\n  A\u2028%% c\n--> B["#65;"]\n',
+    ],
+  ])("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+
+  it.each([
+    [
       "flowchart: a comment line between the id of a link and its arrow",
       "flowchart LR\nA e1@\u2028%% c\n-->B\n",
       "flowchart LR\n  A e1@\n    %% c\n    --> B\n",

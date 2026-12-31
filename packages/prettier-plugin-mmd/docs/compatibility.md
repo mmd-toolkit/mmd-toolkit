@@ -24809,12 +24809,14 @@ over lines, the comment line stands on a line of its own wherever the statement
 goes: `A`, U+2028, `%% c`, and `--> B` are printed `A`, `%% c`, and `--> B` on
 three lines, as with a line break in place of the character (see
 [section 4 of the printed-form document](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Every version that counts draws the two the same. The formatter does not stop.
-An empty line here is a line of only spaces and tabs. A line of another
-character, such as U+00A0, is none. After a line that ends with a value that is
-written as text, such as the styles of a `style`, only a line with no character
-is an empty line: mermaid.js can read the characters of the next line, spaces
-and tabs too, as part of the value.
+Every version that counts draws the two the same. Where the line holds a `;`
+that [Lines that hold a `;`](#lines-that-hold-a-) keeps with its statements on
+it, the line is not split: in `A`, U+2028, `%% c`, and `--> B["#65;"]`, the
+character stays. The formatter does not stop. An empty line here is a line of
+only spaces and tabs. A line of another character, such as U+00A0, is none.
+After a line that ends with a value that is written as text, such as the styles
+of a `style`, only a line with no character is an empty line: mermaid.js can
+read the characters of the next line, spaces and tabs too, as part of the value.
 
 [test: kanban: a section with a `;` in its text, U+2028, a comment, and an empty
 line] [test: kanban: a section with a `;` in its text, U+2028, and a comment at
@@ -24868,15 +24870,20 @@ line, and an empty line before a node: the U+2028 is dropped] [test: flowchart:
 a subgraph header, U+2028, a comment line, and an empty line before its node:
 the U+2028 stays] [test: flowchart: a node, U+2028, a comment line, an empty
 line, and the arrow that goes on the statement: the U+2028 is dropped] [test:
-swimlane link before U+2028 and a comment line] [test: does not count a quote in
-a comment line after U+2028] [test: a directive line after a comment line after
-U+2028, and the rest of an edge on the next line, in a flowchart] [test:
-flowchart: a comment line between the id of a link and its arrow] [test:
-flowchart: a comment line between an arrow and the label after it] [test:
-flowchart: two comment lines before an arrow] [test: flowchart: a comment line
-between the opening arrow of a link and its text] [test: flowchart: a comment
-line between the text of a link and its closing arrow] [test: swimlane: a
-comment line after an arrow and U+2029]
+flowchart: a comment line after the label after an arrow] [test: flowchart: a
+comment line before the id of a link] [test: flowchart: a comment line before
+the id of a link after a chain] [test: flowchart: a comment line before the id
+of a link with a text] [test: swimlane: a comment line after the label after an
+arrow] [test: flowchart: a comment line before an arrow on a line that holds a
+`;` in a label] [test: swimlane link before U+2028 and a comment line] [test:
+does not count a quote in a comment line after U+2028] [test: a directive line
+after a comment line after U+2028, and the rest of an edge on the next line, in
+a flowchart] [test: flowchart: a comment line between the id of a link and its
+arrow] [test: flowchart: a comment line between an arrow and the label after it]
+[test: flowchart: two comment lines before an arrow] [test: flowchart: a comment
+line between the opening arrow of a link and its text] [test: flowchart: a
+comment line between the text of a link and its closing arrow] [test: swimlane:
+a comment line after an arrow and U+2029]
 
 In a flowchart and a swimlane diagram, a `;` that stands on a later line than
 the one right after the comment lines, at the end of the text, keeps no line:
