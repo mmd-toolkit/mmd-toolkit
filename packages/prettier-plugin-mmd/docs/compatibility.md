@@ -24888,14 +24888,15 @@ comment line that starts a statement is indented as any statement is, since
 mermaid.js reads the whitespace there as the space between two statements,
 except in an ER diagram, an ishikawa diagram, a kanban board, a mindmap, a
 timeline, a treemap, and a treeView, where it reads that whitespace as something
-else. No other line after the comment line is indented. Where a comment line
-also joins the line that closes a block to the line before it or to the line
-after it, the block is kept as written, with the statements in it. Where the
-line after the comment line is indented, the spaces and tabs at the end of the
-comment line are dropped, as on a comment line that is formatted. In a sequence
-diagram, a message or a note whose text holds the comment line is formatted up
-to its text, unless the same line holds a comment line that is in no such text
-(see [Line separators](./sequence.md#line-separators)). The exception is a `#`
+else. No other line after the comment line is indented. Where the U+2028 or
+U+2029 also stays before a comment line that joins the line closing a block to
+the line before it or to the line after it, the block is kept as written, with
+the statements in it. Where the line after the comment line is indented, the
+spaces and tabs at the end of the comment line are dropped, as on a comment line
+that is formatted. In a sequence diagram, a message or a note whose text holds
+the comment line is formatted up to its text, unless the same line holds a
+comment line that is in no such text (see
+[Line separators](./sequence.md#line-separators)). The exception is a `#`
 comment of a state diagram that what follows can stand apart from, which is
 printed on lines of its own (see [Line separators](./state.md#line-separators)).
 The exception for the seven diagram types is made for what that whitespace is.
