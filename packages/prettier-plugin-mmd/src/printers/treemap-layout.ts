@@ -19,7 +19,11 @@ import {
 } from "./common-layout.ts"
 import { readGapElement } from "./gap.ts"
 import type { LeadingDirectives } from "./indentation-lines.ts"
-import { findLeadingDirectives, fitDirectiveGaps } from "./indentation-lines.ts"
+import {
+  findLeadingDirectives,
+  fitDirectiveGaps,
+  spacedDirectiveGaps,
+} from "./indentation-lines.ts"
 import {
   type TextEdit,
   collectAtoms,
@@ -357,11 +361,13 @@ export function withLeadingDirectives(
  * line, as in a line that is laid out (docs/treemap.md, Header).
  */
 export function findFittedDirectiveGaps(
-  { directives, gaps, textStart }: LeadingDirectives,
+  source: Source,
+  leading: LeadingDirectives,
   column: number,
   character: string,
 ): { readonly range: Range; readonly text: string }[] {
-  const fitted = fitDirectiveGaps(gaps, column)
+  const { directives, textStart } = leading
+  const fitted = fitDirectiveGaps(spacedDirectiveGaps(source, leading), column)
   return directives.map(([, end], index) => ({
     range: [end, directives[index + 1]?.[0] ?? textStart],
     text: character.repeat(fitted[index]),

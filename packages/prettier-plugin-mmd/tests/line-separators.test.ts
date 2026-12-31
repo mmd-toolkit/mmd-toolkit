@@ -303,7 +303,7 @@ const examples: readonly (readonly [string, string, string])[] = [
   [
     "state: U+2028 before a directive before a `{` that moves to the name",
     "stateDiagram-v2\nstate X\n\u2028%%{x}%%{ A\n}\n",
-    "stateDiagram-v2\n  state X\n  %%{x}%%{\n    A\n  }\n",
+    "stateDiagram-v2\n  state X\n  %%{x}%% {\n    A\n  }\n",
   ],
   [
     "state: U+2028 before a `{` after a comment line",
@@ -8531,7 +8531,7 @@ const mindmapLineSeparatorExamples: readonly (readonly [
   [
     "mindmap: a root that a comment line joins to the header line, at the indentation that a line with a directive gives it",
     "mindmap\u2028%% c\n root\n      a\n %%{init: {}}%%          b\n",
-    "mindmap\u2028%% c\n root\n      a\n %%{init: {}}%%          b\n",
+    "mindmap\u2028%% c\n root\n      a\n          %%{init: {}}%% b\n",
   ],
   [
     "mindmap: a directive spaced from the header keyword before U+2028, a comment line, and a root with a node below it",
@@ -8606,7 +8606,7 @@ const mindmapLineSeparatorExamples: readonly (readonly [
   [
     "mindmap: a child of a root after a directive, on a line of its own after U+2028",
     "mindmap\n  %%{init: {}}%%R[x] %% c\u2028    A\n",
-    "mindmap\n  %%{init: {}}%%R[x] %% c\n    A\n",
+    "mindmap\n %%{init: {}}%% R[x] %% c\n    A\n",
   ],
   [
     "U+2028 after a comment after an icon",
@@ -8753,7 +8753,7 @@ const mindmapLineSeparatorExamples: readonly (readonly [
   [
     "mindmap: icon-words-before-a-directive-line",
     "mindmap\nRoot[x]\n::icon(a  b)%% c\u2028%%{init: {}}%%Child[y]\n",
-    "mindmap\n  Root[x]\n  ::icon(a b) %% c\n   %%{init: {}}%%Child[y]\n",
+    "mindmap\n  Root[x]\n  ::icon(a b) %% c\n  %%{init: {}}%% Child[y]\n",
   ],
   [
     "mindmap: comment-space-before-a-directive-line",
@@ -8768,17 +8768,17 @@ const mindmapLineSeparatorExamples: readonly (readonly [
   [
     "U+2029 before a directive that touches the text",
     "mindmap\nR[x]%% c\u2029%%{init: {}}%%C\n",
-    "mindmap\n  R[x] %% c\n   %%{init: {}}%%C\n",
+    "mindmap\n  R[x] %% c\n  %%{init: {}}%% C\n",
   ],
   [
     "U+2028 and whitespace before and after a directive",
     "mindmap\nR[x]%% c\u2028   %%{init: {}}%%   C\n",
-    "mindmap\n  R[x] %% c\n      %%{init: {}}%%   C\n",
+    "mindmap\n  R[x] %% c\n        %%{init: {}}%% C\n",
   ],
   [
     "U+2028 before two directives",
     "mindmap\nR[x]%% c\u2028%%{a}%% %%{b}%%  C\n",
-    "mindmap\n  R[x] %% c\n   %%{a}%% %%{b}%%  C\n",
+    "mindmap\n  R[x] %% c\n    %%{a}%% %%{b}%% C\n",
   ],
   [
     "U+2028 before a directive and an icon",
@@ -8793,7 +8793,7 @@ const mindmapLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 before a directive in a deeper line",
     "mindmap\n  R\n    A[x]%% c\u2028%%{x}%%     B\n",
-    "mindmap\n  R\n    A[x] %% c\n %%{x}%%     B\n",
+    "mindmap\n  R\n    A[x] %% c\n     %%{x}%% B\n",
   ],
   [
     "U+2028 after a selected semicolon before a directive",
@@ -15234,7 +15234,7 @@ describe("a line separator on a text line with a semicolon that is not printed",
     [
       "quadrant drops U+2029 at the start of a title after a directive",
       "quadrantChart\n%%{x}%%title \u2029style:#x;\n",
-      "quadrantChart\n  %%{x}%%title style:#x\n",
+      "quadrantChart\n  %%{x}%% title style:#x\n",
     ],
     [
       "quadrant drops U+2029 after the colon of accTitle",
@@ -15489,12 +15489,12 @@ describe("a line separator on a text line with a semicolon that is not printed",
     [
       "class prints a space for U+2029 when a directive holds a semicolon and the style loses its own",
       'classDiagram\n%%{init: {"themeCSS":";"}}%%classDef c,\u2029d style:#x;\n',
-      'classDiagram\n  %%{init: {"themeCSS":";"}}%%classDef c, d style: #x\n',
+      'classDiagram\n  %%{init: {"themeCSS":";"}}%% classDef c, d style: #x\n',
     ],
     [
       "class prints a space for U+2029 when only a directive holds a semicolon",
       'classDiagram\n%%{init: {"themeCSS":";"}}%%classDef c,\u2029d style:#x\n',
-      'classDiagram\n  %%{init: {"themeCSS":";"}}%%classDef c, d style: #x\n',
+      'classDiagram\n  %%{init: {"themeCSS":";"}}%% classDef c, d style: #x\n',
     ],
     [
       "er drops U+2029 before the first style",
@@ -16778,7 +16778,7 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
     [
       "kanban: unicode-inline-directive-indentation",
       "kanban\n S\n\u00a0%%{init: {}}%%\t\u3000A\n",
-      "kanban\n  S\n  %%{init: {}}%%  A\n",
+      "kanban\n  S\n   %%{init: {}}%% A\n",
     ],
     [
       "kanban: directive-before-unicode-comment",
@@ -16788,7 +16788,7 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
     [
       "kanban: directive-after-unicode-comment",
       "kanban\n S[x]%% c\u2029 %%{init: {}}%%  A\n",
-      "kanban\n  S[x] %% c\u2029 %%{init: {}}%%  A\n",
+      "kanban\n  S[x] %% c\u2029  %%{init: {}}%% A\n",
     ],
     [
       "kanban: comment-ls-then-item-on-semicolon-line",
@@ -16808,7 +16808,7 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
     [
       "kanban: semicolon-line-comment-ps-then-directive-line",
       "kanban\n S[x]%% c;\u2029 %%{init: {}}%%  T\n",
-      "kanban\n  S[x] %% c;\u2029 %%{init: {}}%%  T\n",
+      "kanban\n  S[x] %% c;\u2029  %%{init: {}}%% T\n",
     ],
     [
       "kanban: semicolon-line-comment-ls-then-empty-line",
@@ -27837,7 +27837,7 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ps-directive-line-then-touching-prefix",
     'C4Context\naccDescr { style:#x };\u2029%% c\n  %%{x}%%\n%%{y}%%Person(a,"A")\n',
-    'C4Context\n  accDescr: style:#x;\n  %% c\n  %%{x}%%\n  %%{y}%%Person(a, "A")\n',
+    'C4Context\n  accDescr: style:#x;\n  %% c\n  %%{x}%%\n  %%{y}%% Person(a, "A")\n',
   ],
   [
     "c4: ls-directive-line-then-prefix-containing-ls",
@@ -53054,18 +53054,18 @@ const directiveAtTheStartOtherwiseExamples: readonly (readonly [
     'pie\n  accDescr: A b\n  "a": 1\n',
   ],
   [
-    "the text of a mindmap node that starts with a directive and a tab, and the same text without the directive",
-    "mindmap\n  root\n    %%{x}%%\tA  b\n",
-    "mindmap\n  root\n    %%{x}%%\tA  b\n",
-    "mindmap\n  root\n    \tA  b\n",
-    "mindmap\n  root\n    A  b\n",
-  ],
-  [
     "the text of a mindmap node that starts with a directive and a no-break space, and the same text without the directive",
     "mindmap\n  root\n    %%{x}%%\u00a0A  b\n",
     "mindmap\n  root\n    %%{x}%%\u00a0A  b\n",
     "mindmap\n  root\n    \u00a0A  b\n",
     "mindmap\n  root\n    A  b\n",
+  ],
+  [
+    "mindmap: an icon line after a directive and no-break spaces wider than its node",
+    "mindmap\n  root\n    a\n%%{x}%%\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0::icon(x)\n",
+    "mindmap\n  root\n    a\n%%{x}%%\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0::icon(x)\n",
+    "mindmap\n  root\n    a\n\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0\u00a0::icon(x)\n",
+    "mindmap\n  root\n    a\n    ::icon(x)\n",
   ],
   [
     "the text of a mindmap node that starts with a directive and a U+2028, and the same text without the directive",
@@ -53660,7 +53660,7 @@ const directiveAtTheStartFormExamples: readonly (readonly [
   [
     "two spaces after a directive at the start of the text of an ishikawa literal",
     "ishikawa\n  R\n    %%{x}%%  A  b\n",
-    "ishikawa\n  R\n  %%{x}%%  A b\n",
+    "ishikawa\n  R\n   %%{x}%% A b\n",
   ],
   [
     "a tab after a directive at the start of the text of an ishikawa literal",
@@ -53685,7 +53685,7 @@ const directiveAtTheStartFormExamples: readonly (readonly [
   [
     "no whitespace after a directive at the start of the text of an ishikawa literal",
     "ishikawa\n  R\n    %%{x}%%A  b\n",
-    "ishikawa\n  R\n    %%{x}%%A b\n",
+    "ishikawa\n  R\n   %%{x}%% A b\n",
   ],
   [
     "two directives with a space between them at the start of the text of an ishikawa literal",
@@ -53695,7 +53695,7 @@ const directiveAtTheStartFormExamples: readonly (readonly [
   [
     "two directives that touch at the start of the text of an ishikawa literal",
     "ishikawa\n  R\n    %%{x}%%%%{y}%%A  b\n",
-    "ishikawa\n  R\n   %%{x}%% %%{y}%%A b\n",
+    "ishikawa\n  R\n  %%{x}%% %%{y}%% A b\n",
   ],
   [
     "a directive that holds a line break at the start of the text of an ishikawa literal",
@@ -53710,7 +53710,7 @@ const directiveAtTheStartFormExamples: readonly (readonly [
   [
     "two spaces after a directive at the start of the text of a kanban card",
     "kanban\n  S\n    %%{x}%%  A  b\n",
-    "kanban\n  S\n  %%{x}%%  A  b\n",
+    "kanban\n  S\n   %%{x}%% A  b\n",
   ],
   [
     "a tab after a directive at the start of the text of a kanban card",
@@ -53735,7 +53735,7 @@ const directiveAtTheStartFormExamples: readonly (readonly [
   [
     "no whitespace after a directive at the start of the text of a kanban card",
     "kanban\n  S\n    %%{x}%%A  b\n",
-    "kanban\n  S\n    %%{x}%%A  b\n",
+    "kanban\n  S\n   %%{x}%% A  b\n",
   ],
   [
     "two directives with a space between them at the start of the text of a kanban card",
@@ -53745,7 +53745,7 @@ const directiveAtTheStartFormExamples: readonly (readonly [
   [
     "two directives that touch at the start of the text of a kanban card",
     "kanban\n  S\n    %%{x}%%%%{y}%%A  b\n",
-    "kanban\n  S\n   %%{x}%% %%{y}%%A  b\n",
+    "kanban\n  S\n  %%{x}%% %%{y}%% A  b\n",
   ],
   [
     "a directive that holds a line break at the start of the text of a kanban card",
@@ -53760,7 +53760,7 @@ const directiveAtTheStartFormExamples: readonly (readonly [
   [
     "two spaces after a directive at the start of the text of a treeView node",
     "treeView-beta\nR\n  %%{x}%%  A  b\n",
-    "treeView-beta\n  R\n  %%{x}%%  A  b\n",
+    "treeView-beta\n  R\n   %%{x}%% A  b\n",
   ],
   [
     "a tab after a directive at the start of the text of a treeView node",
@@ -53785,7 +53785,7 @@ const directiveAtTheStartFormExamples: readonly (readonly [
   [
     "no whitespace after a directive at the start of the text of a treeView node",
     "treeView-beta\nR\n  %%{x}%%A  b\n",
-    "treeView-beta\n  R\n    %%{x}%%A  b\n",
+    "treeView-beta\n  R\n   %%{x}%% A  b\n",
   ],
   [
     "two directives with a space between them at the start of the text of a treeView node",
@@ -53795,7 +53795,7 @@ const directiveAtTheStartFormExamples: readonly (readonly [
   [
     "two directives that touch at the start of the text of a treeView node",
     "treeView-beta\nR\n  %%{x}%%%%{y}%%A  b\n",
-    "treeView-beta\n  R\n   %%{x}%% %%{y}%%A  b\n",
+    "treeView-beta\n  R\n  %%{x}%% %%{y}%% A  b\n",
   ],
   [
     "a directive that holds a line break at the start of the text of a treeView node",
@@ -53980,7 +53980,7 @@ const directiveAtTheStartFormExamples: readonly (readonly [
   [
     "no whitespace after a directive at the start of a member of a class diagram",
     "classDiagram\nclass A {\n  %%{x}%%+x  y\n}\n",
-    "classDiagram\n  class A {\n    %%{x}%%+x  y\n  }\n",
+    "classDiagram\n  class A {\n    %%{x}%% +x  y\n  }\n",
   ],
   [
     "two directives with a space between them at the start of a member of a class diagram",
@@ -53990,7 +53990,7 @@ const directiveAtTheStartFormExamples: readonly (readonly [
   [
     "two directives that touch at the start of a member of a class diagram",
     "classDiagram\nclass A {\n  %%{x}%%%%{y}%%+x  y\n}\n",
-    "classDiagram\n  class A {\n    %%{x}%% %%{y}%%+x  y\n  }\n",
+    "classDiagram\n  class A {\n    %%{x}%% %%{y}%% +x  y\n  }\n",
   ],
   [
     "a directive that holds a line break at the start of a member of a class diagram",
@@ -58825,12 +58825,12 @@ describe("a directive that follows whitespace after the colon of an accessibilit
     [
       "a line break before two directives after the colon of an accTitle line of a use case diagram",
       "usecase-beta\naccTitle:\n%%{x}%%%%{y}%%T\nactor A\n",
-      "usecase-beta\n  accTitle:\n  %%{x}%% %%{y}%%T\n  actor A\n",
+      "usecase-beta\n  accTitle:\n  %%{x}%% %%{y}%% T\n  actor A\n",
     ],
     [
       "a line break before a directive after the colon of an accDescr line of a use case diagram",
       "usecase-beta\naccDescr:\n%%{x}%%T\nactor A\n",
-      "usecase-beta\n  accDescr:\n  %%{x}%%T\n  actor A\n",
+      "usecase-beta\n  accDescr:\n  %%{x}%% T\n  actor A\n",
     ],
     [
       "U+2028, a line break, a directive, and a comment that nothing follows after the colon of an accTitle line of a use case diagram",

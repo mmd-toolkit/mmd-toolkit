@@ -42,6 +42,8 @@ export interface Line {
    * indented as its block (see `findDirectionTextLines`).
    */
   readonly writtenIndentation?: string
+  /** Whether the line is a stretch of the source that is printed as written. */
+  readonly asWritten?: boolean
   /**
    * Whether the empty line before it holds one space, which a line of only
    * whitespace in the source stands for (see `BlockRules`). Such a line
@@ -314,17 +316,42 @@ export function withTrailing(doc: Doc, run: ItemRun | null): Doc {
 }
 
 /**
+ * The space between a run of items and a text that follows it on its line.
+ * `atFirstColumn` says that the line stands at the first column since
+ * mermaid.js rejects whitespace before it, which a space after a directive
+ * that starts it would be too.
+ */
+export function spaceAfterLeading(
+  run: ItemRun,
+  atFirstColumn: boolean,
+): string {
+  return run.spaceAfter || (!atFirstColumn && run.takesSpaceBeforeText)
+    ? " "
+    : ""
+}
+
+/**
  * `withLeading` for items that start a printed line: the line start stands
  * before the run also where nothing does in the source.
  */
-export function withLineStart(run: ItemRun | null, doc: Doc): Doc {
-  return withLeading(run?.standingApart() ?? null, doc)
+export function withLineStart(
+  run: ItemRun | null,
+  doc: Doc,
+  atFirstColumn = false,
+): Doc {
+  return withLeading(run?.standingApart() ?? null, doc, atFirstColumn)
 }
 
 /** Prints items that stand before `doc` on its line. */
-export function withLeading(run: ItemRun | null, doc: Doc): Doc {
+export function withLeading(
+  run: ItemRun | null,
+  doc: Doc,
+  atFirstColumn = false,
+): Doc {
   if (run === null) return doc
-  return [run.doc, run.spaceAfter ? " " : "", doc]
+  // Where `doc` is empty, the caller prints what follows, and only the space of
+  // the source counts, as at the first column.
+  return [run.doc, spaceAfterLeading(run, atFirstColumn || doc === ""), doc]
 }
 
 // The tree does not change while printing. Find its open string once rather

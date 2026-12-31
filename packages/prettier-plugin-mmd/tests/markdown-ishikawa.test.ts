@@ -74,8 +74,8 @@ const cases: readonly MarkdownCase[] = [
     input: "```mermaid\nishikawa%%{wrap}%% R\n   %%{a}%%  A\n      B\n```\n",
     options: {},
     payloadInput: "ishikawa%%{wrap}%% R\n   %%{a}%%  A\n      B",
-    output: "```mermaid\nishikawa%%{wrap}%%\n  R\n  %%{a}%%  A\n      B\n```\n",
-    payloadOutput: "ishikawa%%{wrap}%%\n  R\n  %%{a}%%  A\n      B\n",
+    output: "```mermaid\nishikawa%%{wrap}%%\n  R\n   %%{a}%% A\n      B\n```\n",
+    payloadOutput: "ishikawa%%{wrap}%%\n  R\n   %%{a}%% A\n      B\n",
     rejected: false,
   },
   {

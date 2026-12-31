@@ -22,6 +22,7 @@ import {
 import { expectToken, findLayoutEnd, layoutKeywordHeader } from "./layout.ts"
 import {
   type LeadingDirectives,
+  indentationOfKeptLine,
   placeLeadingDirectives,
 } from "./indentation-lines.ts"
 import { printAsWritten, significantIndentationOf } from "./lines.ts"
@@ -229,7 +230,11 @@ export function printTreeview(
   const lines = drawing?.lines ?? originalLines
   const placements = new Map<
     TreeviewLine,
-    { readonly indentation: string; readonly head: Doc }
+    {
+      readonly indentation: string
+      readonly head: Doc
+      readonly keptIndentation?: string
+    }
   >(
     lines.map((line, index) => {
       const previous = lines[index - 1]
@@ -374,7 +379,8 @@ export function printTreeview(
       keepsDirectiveLinesUnindented: false,
       keepsTrailingWhitespaceInKeptTrivia: true,
       writtenIndentationOf: (line) => placements.get(line)!.indentation,
-      keptIndentationOf: (line) => placements.get(line)!.indentation,
+      keptIndentationOf: (line, asWritten) =>
+        indentationOfKeptLine(placements.get(line)!, asWritten),
     },
   )
   return printDiagramBlock(

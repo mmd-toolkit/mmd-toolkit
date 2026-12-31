@@ -26,7 +26,12 @@ import {
   collectDecorationWordEdits,
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
-import { findTokenStartingAt, isSpaceOrTab, isWhitespace } from "./source.ts"
+import {
+  findClosedDirectiveRangeStartingAt,
+  findTokenStartingAt,
+  isSpaceOrTab,
+  isWhitespace,
+} from "./source.ts"
 import { printedStretch } from "./spelling.ts"
 import { keptWithDirectiveEnd } from "./statement-rules.ts"
 
@@ -330,27 +335,28 @@ function findLeadingDirectiveRun(
   )
   if (directives.length === 0 || directives[0][0] !== content) return null
   let whitespaceAfter = 0
+  const replacements: { range: Range; text: string }[] = []
   for (const [index, directive] of directives.entries()) {
     const gapEnd = directive[1] + gaps[index]
     for (let offset = directive[1]; offset < gapEnd; offset++) {
       if (!isWhitespace(source.text[offset])) return null
     }
-    whitespaceAfter += gaps[index]
+    // One space stands after each closed directive (rule 1 of
+    // docs/printed-form.md); between two that touch, where
+    // `takesSpaceBetweenDirectives`.
+    // Other whitespace than spaces and tabs stays as written.
+    const next = directives[index + 1]
+    const spaced =
+      findClosedDirectiveRangeStartingAt(source, directive[0]) !== undefined &&
+      [...source.text.slice(directive[1], gapEnd)].every(isSpaceOrTab) &&
+      (gaps[index] > 0 ||
+        next === undefined ||
+        takesSpaceBetweenDirectives(source, next[0]))
+    if (spaced && source.text.slice(directive[1], gapEnd) !== " ")
+      replacements.push({ range: [directive[1], gapEnd], text: " " })
+    whitespaceAfter += spaced ? 1 : gaps[index]
   }
-  const replacements = directives
-    .filter((directive) => takesSpaceBetweenDirectives(source, directive[0]))
-    .map(([start]) => ({ range: [start, start] as Range, text: " " }))
-  // Each space takes the column of one before the text, where one is there.
-  const added = replacements.length
-  const after = directives[directives.length - 1][1]
-  let taken = 0
-  while (taken < added && isSpaceOrTab(source.text[after + taken])) taken++
-  if (taken > 0) replacements.push({ range: [after, after + taken], text: "" })
-  return {
-    start: content,
-    whitespaceAfter: whitespaceAfter + added - taken,
-    replacements,
-  }
+  return { start: content, whitespaceAfter, replacements }
 }
 
 /** Whether a source is a mindmap, for the checks of the kept lines. */

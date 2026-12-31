@@ -136,6 +136,8 @@ Prettier が YAML の入れ子の対応の行を印字する形です。
 空白の 1 段は `Math.max(1, tabWidth)` 文字です。
 `tabWidth: 0` でも 1 文字以上にします。
 `useTabs` では 1 段にタブを 1 つ使います。
+そのときも、行の始めのディレクティブの後ろの空白 1 文字は、
+コメントの横と同じく空白です。
 段の幅を 0 にすると、
 対象にするどの版でも図が変わります（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -427,7 +429,10 @@ Prettier は `root:\n # c\n child: 1\n # tail\n` のコメントと子の行を�
 
 [fixture: ishikawa/standalone-directives/directives-align]
 
-見出しの前に接するディレクティブは接したままにします。
+見出しに接してその前に立つディレクティブの後ろには、
+行の先頭について
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)が述べるとおり、
+空白 1 つを置きます。
 
 [fixture: ishikawa/standalone-directives/directive-before-header-glued]
 
@@ -556,7 +561,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 ([standalone-directives/directive-before-header-glued-output.mmd](../tests/fixtures/ishikawa/standalone-directives/directive-before-header-glued-output.mmd)):
 
 ```mmd
-%%{init: {}}%%ishikawa
+%%{init: {}}%% ishikawa
   R
 ```
 
@@ -669,15 +674,20 @@ U+2028 か U+2029 が切るディレクティブの前の空白は、
 
 先頭のディレクティブの隙間は、節点の深さによる字下げに数えます。
 ディレクティブの文字自体と、取り除かれる共通コメント領域は数えません。
-隙間は収まる間は保ち、超える分は最後の隙間から順に短くします。
-残りを最初のディレクティブの前に、設定の文字で補います。
+閉じたディレクティブの後ろには、後ろのものに接していたときも、
+字下げの 1 文字を置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ブロックコメントの横に空白 1 つを与えるのと同じです。
+字下げにこれらの文字が収まらないときは、最後の隙間から順に短くします。
+残りは最初のディレクティブの前に、設定の文字で置きます。
 複数行の内容と継続列は保ちます。
-書かれた字下げを保つ図（[字下げ](#indentation)）では、
-代わりに書かれた文字数を保ちます。
+書かれたまま印字する行（[字下げ](#indentation)）は隙間を保ち、
+最初のディレクティブの前の字下げは、書かれた隙間を数えます。
 
 [fixture: ishikawa/inline-directives/directive-leading]
 [fixture: ishikawa/inline-directives/directive-leading-wide]
 [fixture: ishikawa/inline-directives/directive-two-leading]
+[fixture: ishikawa/inline-directives/directive-leading-semicolon-text]
 [fixture: ishikawa/inline-directives/directive-multiline-join]
 [test: ishikawa: ls-comment-leading-directives]
 [test: ishikawa: ps-comment-leading-directive-kept-zero]

@@ -3154,7 +3154,13 @@ mermaid.js はディレクティブを除き、両側のテキストをつなげ
 に従って新しく作るディレクティブだけの行へ移すディレクティブの間は例外です。
 単位を行に分けるときは次の単位に付け、右の境界を保ちます。
 独立したディレクティブは第 1 列です。
-行頭の字下げ単位では、後ろの隙間を収まるだけ残し、超過を最後の隙間から短くし、
+行頭の字下げ単位では、閉じたディレクティブの後ろに、
+後ろのものに接していたときも、字下げの 1 文字を置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ブロックコメントの横に空白 1 つを与えるのと同じです。
+スペースでもタブでもない空白は名前の始まりなので、
+それに接するディレクティブは接したままです。
+字下げに収まらないときは、最後の隙間から順に短くし、
 残りの字下げを最初のディレクティブの前に置きます。
 前の行の連なりを重ねず、割り当て済みの字下げを保つためです。
 複数行の内部、値の中の形と EOF の未完のディレクティブは原文のままです。
@@ -3162,10 +3168,12 @@ mermaid.js はディレクティブを除き、両側のテキストをつなげ
 [fixture: treeview/directives/name-directive-touching-text-kept]
 [fixture: treeview/directives/name-directive-then-space-text-kept]
 [fixture: treeview/directives/name-space-then-directive-touching-text-kept]
+[fixture: treeview/directives/directive-leading-semicolon-name]
 
-`useTabs` のときは、
-行頭の字下げ単位の保つ隙間も補う字下げもすべてタブで印字します。
-その単位の各文字は種類を問わず一つと数えるためです（[タブ](#tabs) を参照）。
+`useTabs` のときは、行頭の字下げ単位の補う字下げをタブで印字し、
+ディレクティブの後ろの空白 1 文字は、コメントの横と同じく空白にします。
+その単位の各文字は種類を問わず一つと数えるので（[タブ](#tabs) を参照）、
+深さは変わりません。
 
 [fixture: treeview/directives/directive-leading-use-tabs]
 [fixture: treeview/directives/before-unprefixed-box-root]

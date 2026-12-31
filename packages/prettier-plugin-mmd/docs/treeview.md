@@ -3100,18 +3100,25 @@ separation on each side, except between directives moved to a new directive-only
 line as described in [Statements one per line](#statements-one-per-line). When
 units split, attach the directive to the following unit and retain its right
 boundary. Standalone directives use column one. For a leading indentation unit,
-keep following gaps while they fit, shorten excess from the last gap, then
-supply the remaining indentation before the first directive. This preserves the
-assigned indent without duplicating earlier carried runs. Multiline interiors,
-value-owned forms and unfinished EOF directives remain written.
+one character of that indentation stands after each closed directive, also where
+the directive touched what follows it, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+beside a block comment; a directive that touches whitespace other than a space
+or a tab, which begins the name, keeps touching it. These characters are
+shortened from the last gap backwards where the indentation does not hold them,
+and the remaining indentation stands before the first directive. This preserves
+the assigned indent without duplicating earlier carried runs. Multiline
+interiors, value-owned forms and unfinished EOF directives remain written.
 
 [fixture: treeview/directives/name-directive-touching-text-kept] [fixture:
 treeview/directives/name-directive-then-space-text-kept] [fixture:
-treeview/directives/name-space-then-directive-touching-text-kept]
+treeview/directives/name-space-then-directive-touching-text-kept] [fixture:
+treeview/directives/directive-leading-semicolon-name]
 
-With useTabs, the retained gaps and the supplied indentation of a leading
-indentation unit are all printed as tabs: each character of that unit counts
-once whatever its kind (see [Tabs](#tabs)).
+With useTabs, the supplied indentation of a leading indentation unit is printed
+as tabs, and the one whitespace character after a directive is a space, as
+beside a comment. Each character of that unit counts once whatever its kind (see
+[Tabs](#tabs)), so the level is the same.
 
 [fixture: treeview/directives/directive-leading-use-tabs] [fixture:
 treeview/directives/before-unprefixed-box-root]

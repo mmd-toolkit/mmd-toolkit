@@ -100,7 +100,8 @@ default, one tab with `useTabs`. Every whitespace character before a node is one
 character of its indentation, a tab, a U+00A0, a U+3000, and a U+FEFF included
 (see [Whitespace characters](#whitespace-characters)), and the printer writes
 only the characters of the options, so the indentation of every line is of one
-kind of character.
+kind of character. Only the one whitespace character after a directive that
+starts a line is a space also with `useTabs`, as beside a comment.
 
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs] [test:
 kanban: tab-one-space] [test: kanban: indent-whitespace-kind] [test: kanban:
@@ -537,10 +538,11 @@ icons-and-classes/class-and-icon-padding-dropped-where-css-reads-class]
 
 A class line with a directive anywhere on it (`::: hot %%{x}%%`,
 `::: h%%{x}%%ot`, `%%{x}%%::: hot`) is printed as written (see
-[Directives](#directives)), except that a run of spaces and tabs between two
-words of the class is one space, on both sides of a directive between them too
-(`::: a  %%{x}%%  b` is printed `::: a %%{x}%% b`), and that the end of a class
-line that ends with a directive is printed as
+[Directives](#directives)), except that one space stands after a directive that
+starts the line (`%%{x}%%::: hot` is printed `%%{x}%% ::: hot`), that a run of
+spaces and tabs between two words of the class is one space, on both sides of a
+directive between them too (`::: a  %%{x}%%  b` is printed `::: a %%{x}%% b`),
+and that the end of a class line that ends with a directive is printed as
 [Trailing whitespace](#trailing-whitespace) says: `::: hot  %%{x}%%  ` is
 printed `::: hot %%{x}%%`. Where a directive stands between two words of the
 class, the spaces and tabs that end the line are dropped too. The runs between
@@ -1080,20 +1082,20 @@ kanban
 
 mermaid.js removes a directive before it reads the indentation and the text, so
 the whitespace on both sides of a directive is part of the indentation of the
-node line, or of its text. A line with a directive on it, an inline directive
-line, is therefore printed as written from its first directive, with the
-directive and the gaps beside it, and the indentation is the printer's: all the
-whitespace before the text of the node is its indentation, the whitespace after
-a directive included, and a directive is not counted, so the line has the
-indentation of its role, like any other line. The printer writes the whitespace
-before the first directive, keeps the whitespace after each directive as many
-characters as it was while the whole fits, and shortens it, from the last
-directive back, when it does not. In `kanban`, ` S`, and
-`      %%{init: {}}%%  A`, the node `A` is an item and is indented by 8
-characters, 6 before the directive and 2 after it; it gets 4, 2 before the
-directive and the 2 after it. In `    %%{a}%%  %%{b}%%   A` the gaps are 2 and 3
-and `A` gets 4, so the last gap is shortened to 2, and nothing stands before the
-first directive. A directive between two units of a line
+node line, or of its text. All the whitespace before the text of a node is its
+indentation, the whitespace after a directive included, and a directive is not
+counted, so a line that starts with directives has the indentation of its role,
+like any other line. One character of that indentation stands after each closed
+directive, also where the directive touched what follows it, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+beside a block comment, and the rest of it stands before the first directive.
+Where the indentation does not hold these characters, they are left out from the
+last directive back. In `kanban`, ` S`, and `      %%{init: {}}%%  A`, the node
+`A` is an item and gets 4 characters, 3 before the directive and 1 after it. In
+`    %%{a}%%  %%{b}%%   A`, `A` gets 4, 2 before the first directive and 1 after
+each. The whitespace beside a directive further on in such a line, an inline
+directive line, is part of the text of the node, so the rest of the line is
+printed as written. A directive between two units of a line
 (`A  %%{init: {}}%%  B[x]`), between data blocks, inside an id, an icon, a
 class, or a markdown label, a directive that is not closed, and its line joins
 stay exactly as written, but for the whitespace at the ends of lines after a
@@ -1137,6 +1139,7 @@ directive that opens the shape of a kanban label] [fixture:
 trailing-whitespace/directives-bare-id-kept] [fixture:
 directives/leading-directive-kept] [fixture:
 directives/leading-directive-with-semicolon] [fixture:
+directives/leading-directive-before-semicolon-text] [fixture:
 directives/two-leading-directives] [fixture:
 directives/leading-directive-then-empty-data] [fixture:
 directives/leading-directive-before-icon] [fixture:
@@ -1152,11 +1155,12 @@ directive-after-unicode-comment]
 
 A directive on a line of its own is aligned like a standalone comment, at the
 column of the statement after it. On the header line, the node moves to a line
-of its own with everything after `kanban`, the directive included, and the line
-is printed as written from the first directive or node
-(`kanban %%{init: {}}%%  S[x]` prints `kanban` and `%%{init: {}}%%  S[x]`). A
-directive before the header stands at the first column. The first column reads
-better than the written indentation, for the reasons that
+of its own with everything after `kanban`, the directive included, and that line
+is printed from the first directive or node as another line is
+(`kanban %%{init: {}}%%  S[x]` prints `kanban` and `%%{init: {}}%% S[x]`, after
+one space of indentation). A directive before the header stands at the first
+column. The first column reads better than the written indentation, for the
+reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
@@ -1200,7 +1204,7 @@ Output
 ```mmd
 kanban
   S
-  %%{init: {}}%%  A
+   %%{init: {}}%% A
 ```
 
 The interior of a directive stays as written under
@@ -1234,19 +1238,21 @@ line-rule-and-kept-lines/line-rule-two-semicolons]
 
 So a line that holds a `;` outside closed directives is a kept line: the text of
 its node, and the comment or the directive on the line, stay as written, with
-the gaps between them and the whitespace between a `:` and a `#`. This holds
-wherever that `;` stands: in an id (`astyle:#x;y`), a label, an icon
-(`::icon(style:#x;y)`), a class, a data block, or a comment, and it holds
-whether the rule applies to the line or not. A `;` inside a closed directive
-makes no kept line, since mermaid.js removes the directive before it reads the
-line: in `a[x]    %%{a;}%%`, the gap becomes one space. A `style` that is in
-upper case (`aStyle`), a `:` and a `#` with whitespace between them
-(`style: #x;`), no `#`, or a `;` on another line of a multi-line label do not
-make the rule apply, and the text is kept all the same. The `;` changes none of
-what stays: the text of a node stays as written on a line with no `;` too (see
-[Shapes](#shapes), [Labels](#labels), and [Quotes](#quotes)), and so does the
-text after a node on its line, such as `A ::icon(x)`, which is part of one node
-(see [Icons and classes](#icons-and-classes)).
+the gaps between them and the whitespace between a `:` and a `#`, except that
+one space stands after a directive that starts the line (see
+[Directives](#directives)). This holds wherever that `;` stands: in an id
+(`astyle:#x;y`), a label, an icon (`::icon(style:#x;y)`), a class, a data block,
+or a comment, and it holds whether the rule applies to the line or not. A `;`
+inside a closed directive makes no kept line, since mermaid.js removes the
+directive before it reads the line: in `a[x]    %%{a;}%%`, the gap becomes one
+space. A `style` that is in upper case (`aStyle`), a `:` and a `#` with
+whitespace between them (`style: #x;`), no `#`, or a `;` on another line of a
+multi-line label do not make the rule apply, and the text is kept all the same.
+The `;` changes none of what stays: the text of a node stays as written on a
+line with no `;` too (see [Shapes](#shapes), [Labels](#labels), and
+[Quotes](#quotes)), and so does the text after a node on its line, such as
+`A ::icon(x)`, which is part of one node (see
+[Icons and classes](#icons-and-classes)).
 
 [fixture: line-rule-and-kept-lines/style-segment] [fixture:
 line-rule-and-kept-lines/directive-semicolon-gap-not-kept] [fixture:

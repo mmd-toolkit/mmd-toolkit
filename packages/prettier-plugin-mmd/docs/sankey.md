@@ -541,9 +541,10 @@ A directive after a value that ends its line has one space before it, as
 says, also where it touches the value, except after a field that keeps its
 quotes, where it stays touching. Any other directive after a value keeps whether
 whitespace is written before it: where it is, one space stands there, and where
-it touches, it keeps touching. A directive at the start of a record keeps
-whether whitespace is written between it and the record: touching stays
-touching, and whitespace becomes one space.
+it touches, it keeps touching. A directive at the start of a record has one
+space between it and the record, also where the two touch, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+beside a block comment: `%%{init: {}}%%a,b,1` is printed `%%{init: {}}%% a,b,1`.
 
 [fixture: directives/after-the-value] [fixture:
 directives/line-end-quoted-field-touching-kept] [fixture:

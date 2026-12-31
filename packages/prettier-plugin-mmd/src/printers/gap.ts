@@ -160,6 +160,13 @@ export interface ItemRun {
   readonly startsWithIgnoredSemicolon: boolean
   /** Whether the source had whitespace or a `;` after the last item. */
   readonly spaceAfter: boolean
+  /**
+   * Whether one space stands between the run and a text that follows it on its
+   * line (rule 1 of docs/printed-form.md): the run ends with a directive, holds
+   * none that is not closed, and neither a `;`, nor whitespace other than a
+   * space or a tab, nor a string of a Sankey diagram follows it.
+   */
+  readonly takesSpaceBeforeText: boolean
   /** Whether the source had whitespace between two of the printed items. */
   readonly spaceWithin: boolean
   /**
@@ -1471,6 +1478,13 @@ function toRun(
     startsWithIgnoredSemicolon:
       (firstPrinted as Part).item.type === "IgnoredSemicolon",
     spaceAfter: spaceAfter || spacePending,
+    takesSpaceBeforeText:
+      printed.item.type === "Directive" &&
+      !printedParts.some(({ item }) => isUnclosedDirective(item)) &&
+      source.text.charAt(printed.item.range[1]) !== ";" &&
+      !isFormlessWhitespace(source.text.charAt(printed.item.range[1])) &&
+      !wouldIndentVennText(source, printed.item.range[1]) &&
+      !startsSankeyString(source, printed.item.range[1]),
     spaceWithin,
     separators,
     absentItems: parts.every(isAbsentItem)
@@ -1936,11 +1950,7 @@ function spacesRunAt(source: Source, first: Range, apart: boolean): boolean {
     )
       return false
     // In a Venn diagram, a line of a text stays at the first column.
-    return (
-      endsLine ||
-      offset !== lineStart ||
-      findStatementBefore(body, after + 1)?.type !== "VennTextStatement"
-    )
+    return endsLine || offset !== lineStart || !isAtVennText(source, after)
   }
   // A run that already stands apart from what precedes it takes the space; one
   // that touches it does where its first directive takes one before it.
@@ -3000,6 +3010,47 @@ function followsEventModelMark(source: Source, offset: number): boolean {
     offset > statement.entityIdentifier.range[0] &&
     offset < statement.entityIdentifier.range[1] &&
     source.text[offset - 1] === "."
+  )
+}
+
+/**
+ * Whether `character` is whitespace that rule 1 of docs/printed-form.md gives
+ * no form, as a no-break space that a diagram type reads as the start of a
+ * text: a directive keeps touching it.
+ */
+export function isFormlessWhitespace(character: string): boolean {
+  return isWhitespace(character) && !isSpaceOrTab(character)
+}
+
+/**
+ * Whether a space at `end`, where a directive ends, would indent a text
+ * statement of a Venn diagram whose line has no indentation, which makes it a
+ * text of the set above it (docs/venn.md, Indentation).
+ */
+function wouldIndentVennText(source: Source, end: number): boolean {
+  return (
+    isAtVennText(source, end) &&
+    textRead(source, lineStartOf(source, end), end) === ""
+  )
+}
+
+/**
+ * Whether the last statement that starts at or before `offset` is a text of a
+ * Venn diagram.
+ */
+function isAtVennText(source: Source, offset: number): boolean {
+  const statement = findStatementBefore(source.root.body, offset + 1)
+  return statement?.type === "VennTextStatement"
+}
+
+/**
+ * Whether a string of a Sankey diagram starts at `offset`: mermaid.js rejects a
+ * space before it (docs/compatibility.md, Sankey lines that the characters or
+ * the quotes decide).
+ */
+function startsSankeyString(source: Source, offset: number): boolean {
+  return (
+    source.root.body.type === "SankeyDiagram" && source.text[offset] === '"'
   )
 }
 

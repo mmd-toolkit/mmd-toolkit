@@ -124,8 +124,9 @@ ishikawa/root-indentation/root-zero-alternative] [fixture:
 ishikawa/root-on-header-line/header-root-kept]
 
 Spaces use `Math.max(1, tabWidth)` characters per step, including `tabWidth: 0`;
-`useTabs` uses one tab per step. Using a zero-width indentation step changes the
-drawing in every version that counts (see
+`useTabs` uses one tab per step; the one whitespace character after a directive
+that starts a line is a space also then, as beside a comment. Using a zero-width
+indentation step changes the drawing in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: ishikawa/indentation/indent-four] [fixture:
@@ -405,7 +406,8 @@ Swapping two `init` directives that set the same option changes the drawing.
 
 [fixture: ishikawa/standalone-directives/directives-align]
 
-A directive glued before the header stays glued.
+A directive that touches the header after it has one space after it, as
+[Directives](./flowchart.md#directives) gives at the start of a line.
 
 [fixture: ishikawa/standalone-directives/directive-before-header-glued]
 
@@ -536,7 +538,7 @@ Output
 ([standalone-directives/directive-before-header-glued-output.mmd](../tests/fixtures/ishikawa/standalone-directives/directive-before-header-glued-output.mmd)):
 
 ```mmd
-%%{init: {}}%%ishikawa
+%%{init: {}}%% ishikawa
   R
 ```
 
@@ -644,16 +646,21 @@ ishikawa/inline-directives/white-space-theme-css-directive-leading-runs-kept]
 ishikawa/inline-directives/white-space-theme-css-directive-end-runs-kept]
 
 Leading directive gaps instead count toward the node's chosen depth indentation,
-excluding directive characters and removed common comment regions: retain the
-gaps while they fit, shorten from the last gap backwards when necessary, and
-supply the remainder before the first directive using configured characters.
-This keeps multiline contents and continuation columns. Where the written
-indentation is kept ([Indentation](#indentation)), the gaps keep the number of
-characters written instead.
+excluding directive characters and removed common comment regions. One character
+of that indentation stands after each closed directive, also where the directive
+touched what follows it, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+beside a block comment. Where the indentation does not hold these characters,
+they are shortened from the last gap backwards. The remainder stands before the
+first directive, in configured characters. This keeps multiline contents and
+continuation columns. A line that is printed as written
+([Indentation](#indentation)) keeps its gaps, and the indentation before its
+first directive counts them as written.
 
 [fixture: ishikawa/inline-directives/directive-leading] [fixture:
 ishikawa/inline-directives/directive-leading-wide] [fixture:
 ishikawa/inline-directives/directive-two-leading] [fixture:
+ishikawa/inline-directives/directive-leading-semicolon-text] [fixture:
 ishikawa/inline-directives/directive-multiline-join] [test: ishikawa:
 ls-comment-leading-directives] [test: ishikawa:
 ps-comment-leading-directive-kept-zero] [test: ishikawa:

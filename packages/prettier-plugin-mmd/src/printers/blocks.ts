@@ -530,7 +530,10 @@ export interface BlockRules<Statement extends Positioned> {
    * written before the stretch is the indentation, also where the stretch
    * starts at a directive that stands before the statement on its line.
    */
-  readonly keptIndentationOf?: (statement: Statement) => string | undefined
+  readonly keptIndentationOf?: (
+    statement: Statement,
+    asWritten: boolean,
+  ) => string | undefined
   /**
    * Whether the whitespace before a directive on a line of its own, in the
    * gap after the statement, may be read as text of the statement: the line
@@ -2069,6 +2072,7 @@ export function printBlock<Statement extends Positioned>(
       if (written.trimEnd() !== written) spacedWrittenEnd = stretch.end
       return {
         doc: replaceEndOfLine(written),
+        asWritten: true,
         blankBefore: false,
         endsWithWhitespace: endsWithSpaceOrTab(written),
         endsAtTitleWord:
@@ -2495,6 +2499,7 @@ export function printBlock<Statement extends Positioned>(
         doc: withLineStart(
           gap.leading,
           accessibilityLineOf(statement) ?? docs[index],
+          atFirstColumn,
         ),
         ...writtenBreak,
         ...(writtenIndentation === undefined ? {} : { writtenIndentation }),
@@ -2528,7 +2533,7 @@ export function printBlock<Statement extends Positioned>(
       ...writtenBreak,
       statement,
       stopsTitle: startsWithKeptSemicolon(start),
-      doc: withLineStart(gap.leading, line.doc),
+      doc: withLineStart(gap.leading, line.doc, atFirstColumn),
       blankBefore:
         rules.blankBeforeStatement?.(statement, gap) ??
         (hasBodyLines() && gap.blankAfter),
@@ -2537,7 +2542,7 @@ export function printBlock<Statement extends Positioned>(
         : keepsIndentation
           ? {
               writtenIndentation:
-                rules.keptIndentationOf?.(statement) ??
+                rules.keptIndentationOf?.(statement, line.asWritten === true) ??
                 source.text.slice(lineStart, start),
             }
           : {}),
@@ -3002,7 +3007,11 @@ export function readInlineRun(
       place.followsTextLine === true
         ? run.docWithSemicolonsAgainstItems
         : run.doc,
-    spaceAfter: run.spaceAfter && !place.atLineEnd,
+    // At the start of a line, a directive that touches the text after it takes
+    // the space of rule 1 (docs/printed-form.md).
+    spaceAfter:
+      !place.atLineEnd &&
+      (run.spaceAfter || (place.atLineStart && run.takesSpaceBeforeText)),
   }
 }
 

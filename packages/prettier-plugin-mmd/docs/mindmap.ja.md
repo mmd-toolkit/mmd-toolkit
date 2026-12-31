@@ -89,6 +89,8 @@ level は変わりません。
 幅を保つ段では文字数も変えません。
 `useTabs` では、そのような n 文字の段は n 個のタブになります。
 これで、1 行の字下げが、オプションの指定する 1 種類の文字になります。
+行の始めのディレクティブの後ろの空白 1 文字だけは、コメントの横と同じく、
+`useTabs` でも空白です。
 
 [fixture: indentation/use-tabs] [fixture: indentation/characters-replaced]
 
@@ -1166,8 +1168,12 @@ mermaid.js はディレクティブをテキストより先に取り除くので
 [test: mindmap: U+2028 after the free-text argument of a directive that is not closed, before two lines]
 [test: mindmap: U+2029 after the free-text argument of a directive that is not closed, before two lines]
 
-ディレクティブで始まる行は、そのディレクティブから書かれたまま印字し、
-ディレクティブの前の空白は、
+ディレクティブで始まる行では、テキストの前の閉じたディレクティブの後ろに、
+後ろのものに接していたときも、空白 1 つを置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ブロックコメントの横に与える空白と同じです。
+空白とタブ以外の文字を含む隙間は、書かれたまま残します。
+行はテキストから書かれたまま印字し、最初のディレクティブの前の空白は、
 その段の幅に必要な字下げの文字数になるよう印字が決めます。
 ディレクティブの後ろの空白がその幅より広いときは、木の全体を深く置きます。
 アイコンとクラスの行の字下げは Db に入らないので、
@@ -1177,10 +1183,11 @@ mermaid.js はディレクティブをテキストより先に取り除くので
 [fixture: directives/before-a-node-after-spaces]
 [fixture: directives/before-the-root]
 [fixture: directives/icon-line-after-a-directive-shifts-no-node]
+[fixture: directives/before-a-node-that-starts-with-a-semicolon]
+[test: mindmap: an icon line after a directive and no-break spaces wider than its node]
 
 ヘッダーの行でディレクティブの後ろに書かれた根も、同じように印字します。
-根は自分の行に移り ([ヘッダーの行の根](#ヘッダーの行の根) を参照)、
-ディレクティブから後ろは書かれたまま印字します。
+根は自分の行に移ります ([ヘッダーの行の根](#ヘッダーの行の根) を参照)。
 
 [fixture: directives/root-on-header-line-spaced] [fixture:
 directives/root-on-header-line-touching] [fixture:
@@ -1404,8 +1411,9 @@ comment-space-before-a-directive-line]
 区切り文字の後ろの行頭にあるディレクティブは、
 他の行と同じ行頭のディレクティブです（[ディレクティブ](#ディレクティブ)
 を参照）。
-その行はディレクティブから書かれたまま印字し、
-ディレクティブの前の空白は印字が決めます。
+その行は、テキストから書かれたまま印字し、
+閉じたディレクティブの後ろに空白 1 つを置き、
+最初のディレクティブの前の空白は印字が決めます。
 区切り文字と、ディレクティブの後ろの空白は、ノードの字下げの文字で、
 ディレクティブは字下げの文字ではありません。
 そのためディレクティブの前の空白は、段の幅が求める字下げから、

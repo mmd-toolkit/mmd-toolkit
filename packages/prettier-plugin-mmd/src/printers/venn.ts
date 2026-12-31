@@ -22,6 +22,7 @@ import {
 } from "./lines.ts"
 import type { Source } from "./source.ts"
 import {
+  findClosedDirectiveRangeStartingAt,
   findTokenEndingBefore,
   findTokenStartingAt,
   findTokensBetween,
@@ -154,15 +155,30 @@ function blockRules(
       : step
   }
 
-  /** Indentation before the first directive, after accounting for all its gaps. */
-  function leadingIndentation(unit: VennUnit): string | undefined {
+  /**
+   * Indentation before the first directive, after accounting for all its gaps.
+   * `asWritten` says that the line is printed as written, and so is the start
+   * of a line up to a `;` that it keeps: a directive that touches the unit there
+   * gets no space after it.
+   */
+  function leadingIndentation(
+    unit: VennUnit,
+    asWritten: boolean,
+  ): string | undefined {
     const start = lineStartOf(source, unit.range[0])
     const leading = findTriviaBetween(source, start, unit.range[0])
     if (leading.length === 0) return undefined
-    const hasMarkerGap = leading.some((item, index) => {
-      const next = leading[index + 1]?.range[0] ?? unit.range[0]
-      return next > item.range[1]
-    })
+    // The space after a closed directive is a marker gap too.
+    const spaces = !asWritten && vennKeptPrefixEnd(source, start) === start
+    const last = leading[leading.length - 1]
+    const hasMarkerGap =
+      (spaces &&
+        findClosedDirectiveRangeStartingAt(source, last.range[0]) !==
+          undefined) ||
+      leading.some((item, index) => {
+        const next = leading[index + 1]?.range[0] ?? unit.range[0]
+        return next > item.range[1]
+      })
     return isImplicitVennUnit(unit) && hasMarkerGap
       ? indentationOf(options, 1)
       : indentationOfUnit(unit)
@@ -206,9 +222,9 @@ function blockRules(
     // A leading directive's gaps already supply a positive marker. Preserve
     // them and choose only the whitespace before the first directive
     // (diagrams/venn.md, Text and implicit text mode; docs/venn.md, Directives).
-    writtenIndentationOf: leadingIndentation,
-    keptIndentationOf: (unit) =>
-      leadingIndentation(unit) ?? indentationOfUnit(unit),
+    writtenIndentationOf: (unit) => leadingIndentation(unit, false),
+    keptIndentationOf: (unit, asWritten) =>
+      leadingIndentation(unit, asWritten) ?? indentationOfUnit(unit),
     diagramLineEnd: (offset) => vennDiagramLineEnd(source, offset),
     keptInlineGapEnd: (start) => vennKeptPrefixEnd(source, start),
     keptGapEnd: (start, end, before) =>

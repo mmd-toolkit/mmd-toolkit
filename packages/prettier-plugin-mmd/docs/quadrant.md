@@ -710,10 +710,13 @@ quotes/texts-with-digits-and-marks-without-quotes]
 The text of a point that holds a closed directive loses its quotes too, since
 mermaid.js removes the directive before it reads the text: `"x%%{init: {}}%%y"`
 is printed `x%%{init: {}}%%y`. A directive at the end of the text touches the
-name, as in the string: `"A%%{init: {}}%%"` is printed `A%%{init: {}}%%`.
+name, as in the string: `"A%%{init: {}}%%"` is printed `A%%{init: {}}%%`. A
+directive at the start of the text then starts the line of the point, and has
+one space after it: `"%%{init: {}}%%A"` is printed `%%{init: {}}%% A`.
 
 [fixture: quotes/point-with-a-closed-directive] [fixture:
-quotes/point-with-a-directive-at-its-end]
+quotes/point-with-a-directive-at-its-end] [fixture:
+quotes/point-with-a-directive-at-its-start]
 
 Directives that touch one another at an end of such a text of a point, an axis,
 or a quadrant are printed as without the quotes: with one space between them

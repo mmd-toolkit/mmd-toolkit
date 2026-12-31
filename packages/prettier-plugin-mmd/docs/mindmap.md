@@ -80,7 +80,9 @@ tab, a U+00A0, and a U+3000 included, and only their number counts. The printer
 writes the character of the options, a space, or a tab with `useTabs`, and a
 step that it keeps has the same number of characters: with `useTabs`, such a
 step of n characters is n tabs. This keeps the indentation of every line to one
-kind of character, the one that the options say.
+kind of character, the one that the options say. Only the one whitespace
+character after a directive that starts a line is a space also with `useTabs`,
+as beside a comment.
 
 [fixture: indentation/use-tabs] [fixture: indentation/characters-replaced]
 
@@ -1112,21 +1114,26 @@ the free-text argument of a directive that is not closed, before two lines]
 [test: mindmap: U+2029 after the free-text argument of a directive that is not
 closed, before two lines]
 
-A line that starts with a directive is printed as written from that directive,
-and the printer decides the whitespace before the directive, so that the node
-has as many characters of indentation as the level of its step requires. Where
-the whitespace after the directive is wider than that, the whole tree stands
-deeper. The indentation of an icon or a class line is no part of the Db, so such
-a line starts at the first column there and moves no node.
+In a line that starts with a directive, one space stands after each closed
+directive before the text, also where the directive touched what follows it, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives beside a block
+comment; a gap that holds a character other than a space or a tab stays as
+written. The line is printed as written from the text, and the printer decides
+the whitespace before the first directive, so that the node has as many
+characters of indentation as the level of its step requires. Where the
+whitespace after the directive is wider than that, the whole tree stands deeper.
+The indentation of an icon or a class line is no part of the Db, so such a line
+starts at the first column there and moves no node.
 
 [fixture: directives/before-a-node-on-its-line] [fixture:
 directives/before-a-node-after-spaces] [fixture: directives/before-the-root]
-[fixture: directives/icon-line-after-a-directive-shifts-no-node]
+[fixture: directives/icon-line-after-a-directive-shifts-no-node] [fixture:
+directives/before-a-node-that-starts-with-a-semicolon] [test: mindmap: an icon
+line after a directive and no-break spaces wider than its node]
 
 A root written after a directive on the line of the header is printed the same
 way: it goes to a line of its own (see
-[Root on header line](#root-on-header-line)), printed as written from the
-directive.
+[Root on header line](#root-on-header-line)).
 
 [fixture: directives/root-on-header-line-spaced] [fixture:
 directives/root-on-header-line-touching] [fixture:
@@ -1336,20 +1343,20 @@ padded-quoted-text-after-a-split] [test: mindmap:
 shapeless-text-separator-after-a-split]
 
 A directive at the start of the line after the separator is the directive of a
-line like any other (see [Directives](#directives)): the line is printed as
-written from the directive, and the printer decides the whitespace before it.
-The separator and the whitespace after the directive are characters of the
-indentation of the node, and the directive is not, so the whitespace before the
-directive makes up what the step requires beyond the whitespace after it, and
-the separator itself is written as the line break. `R[x] %% c`, U+2028, and
-`%%{init: {}}%% C` print `C` with 4 characters of indentation, 3 before the
-directive and 1 after it, since `R` has 2 and the step is 2. It makes no
-difference whether whitespace stands between the separator and the directive or
-between the directive and the text, whether the text touches the directive,
-whether a second directive, an icon, a class, or a `;` that the line rule
-ignores is there, how deep the line is, and which options are set. A separator
-after the comment of such a node starts the next line in the same way, and the
-lines after it are indented as before.
+line like any other (see [Directives](#directives)): the line is printed from
+the text as written, with one space after each closed directive, and the printer
+decides the whitespace before the first. The separator and the space after the
+directive are characters of the indentation of the node, and the directive is
+not, so the whitespace before the directive makes up what the step requires
+beyond the space after it, and the separator itself is written as the line
+break. `R[x] %% c`, U+2028, and `%%{init: {}}%% C` print `C` with 4 characters
+of indentation, 3 before the directive and 1 after it, since `R` has 2 and the
+step is 2. It makes no difference whether whitespace stands between the
+separator and the directive or between the directive and the text, whether the
+text touches the directive, whether a second directive, an icon, a class, or a
+`;` that the line rule ignores is there, how deep the line is, and which options
+are set. A separator after the comment of such a node starts the next line in
+the same way, and the lines after it are indented as before.
 
 [test: U+2028 before a directive that starts the line] [test: U+2029 before a
 directive that touches the text] [test: U+2028 and whitespace before and after a
