@@ -5992,6 +5992,36 @@ line that a comment line joins before the brace] [test: accessibility blocks: er
 spaces-before-a-directive-on-a-joined-line-kept] [test: accessibility blocks: er
 form-feeds-before-a-directive-on-a-joined-line-kept] [test: accessibility
 blocks: architecture no-break-spaces-before-a-directive-on-a-joined-line-kept]
+[test: accessibility blocks: er line joined to that of the brace by a comment
+line] [test: accessibility blocks: c4 line joined to that of the brace by a
+comment line] [test: accessibility blocks: er
+tabs-and-wide-spaces-on-a-line-joined-to-the-brace-left-out] [test:
+accessibility blocks: er
+earlier-line-spaces-on-a-block-joined-to-the-brace-kept] [test: accessibility
+blocks: er whitespace-line-after-a-line-joined-to-the-brace-kept] [test:
+accessibility blocks: er comment-line-last-on-the-line-of-the-brace-trimmed]
+[test: accessibility blocks: er
+spaces-before-a-line-separator-before-the-brace-left-out] [test: accessibility
+blocks: er spaces-after-an-ignored-semicolon-before-the-brace-left-out] [test:
+accessibility blocks: er spaces-after-a-directive-before-the-brace-left-out]
+[test: accessibility blocks: er
+spaces-after-an-unclosed-directive-before-the-brace-left-out] [test:
+accessibility blocks: er
+spaces-before-a-brace-that-a-statement-follows-left-out] [test: accessibility
+blocks: er spaces-before-a-brace-on-the-line-of-the-text-kept] [test:
+accessibility blocks: er spaces-on-a-joined-line-in-a-subgraph-left-out] [test:
+accessibility blocks: sequence spaces-on-a-joined-line-in-a-loop-left-out]
+[test: accessibility blocks: er
+spaces-on-a-joined-line-of-a-block-on-the-header-line-left-out] [test:
+accessibility blocks: timeline
+spaces-on-a-joined-line-after-a-direction-left-out] [test: accessibility blocks:
+timeline
+spaces-on-a-joined-line-of-a-header-line-block-without-a-direction-left-out]
+[test: accessibility blocks: timeline
+spaces-on-a-joined-line-of-a-header-line-block-kept] [test: accessibility
+blocks: c4 semicolon-block-joined-to-the-brace-kept] [test: accessibility
+blocks: flowchart spaces-on-a-line-joined-to-the-brace-kept] [test:
+accessibility blocks: swimlane spaces-on-a-line-joined-to-the-brace-kept]
 
 Where the Db of the pinned version holds the whitespace (the second column of
 the table: mermaid.js removes the whitespace at the ends of the whole text, and
@@ -24890,9 +24920,9 @@ the comment region stands before the entity on it (see
 [Multi-line statements](./er.md#multi-line-statements)). The spaces and tabs at
 the end of the last line of text of an accessibility description block are
 dropped on such a line too where only whitespace follows up to a `}` on a line
-of its own, except in a flowchart and a swimlane diagram, and in a timeline with
-a direction for a block that starts on the header line or on the line where such
-a block ends (see
+of its own, except in a flowchart and a swimlane diagram, in a C4 diagram for a
+block that holds a `;`, and in a timeline with a direction for a block that
+starts on the header line or on the line where such a block ends (see
 [Whitespace at the end of a line of a description block](#whitespace-at-the-end-of-a-line-of-a-description-block)
 and [Header and direction](./timeline.md#header-and-direction)). A mindmap root
 on the line of the header moves to a line of its own where keeping it there

@@ -6053,6 +6053,27 @@ U+2000 から U+200A、U+202F、U+205F、U+FEFF が、あるときも、
 [test: accessibility blocks: er spaces-before-a-directive-on-a-joined-line-kept]
 [test: accessibility blocks: er form-feeds-before-a-directive-on-a-joined-line-kept]
 [test: accessibility blocks: architecture no-break-spaces-before-a-directive-on-a-joined-line-kept]
+[test: accessibility blocks: er line joined to that of the brace by a comment line]
+[test: accessibility blocks: c4 line joined to that of the brace by a comment line]
+[test: accessibility blocks: er tabs-and-wide-spaces-on-a-line-joined-to-the-brace-left-out]
+[test: accessibility blocks: er earlier-line-spaces-on-a-block-joined-to-the-brace-kept]
+[test: accessibility blocks: er whitespace-line-after-a-line-joined-to-the-brace-kept]
+[test: accessibility blocks: er comment-line-last-on-the-line-of-the-brace-trimmed]
+[test: accessibility blocks: er spaces-before-a-line-separator-before-the-brace-left-out]
+[test: accessibility blocks: er spaces-after-an-ignored-semicolon-before-the-brace-left-out]
+[test: accessibility blocks: er spaces-after-a-directive-before-the-brace-left-out]
+[test: accessibility blocks: er spaces-after-an-unclosed-directive-before-the-brace-left-out]
+[test: accessibility blocks: er spaces-before-a-brace-that-a-statement-follows-left-out]
+[test: accessibility blocks: er spaces-before-a-brace-on-the-line-of-the-text-kept]
+[test: accessibility blocks: er spaces-on-a-joined-line-in-a-subgraph-left-out]
+[test: accessibility blocks: sequence spaces-on-a-joined-line-in-a-loop-left-out]
+[test: accessibility blocks: er spaces-on-a-joined-line-of-a-block-on-the-header-line-left-out]
+[test: accessibility blocks: timeline spaces-on-a-joined-line-after-a-direction-left-out]
+[test: accessibility blocks: timeline spaces-on-a-joined-line-of-a-header-line-block-without-a-direction-left-out]
+[test: accessibility blocks: timeline spaces-on-a-joined-line-of-a-header-line-block-kept]
+[test: accessibility blocks: c4 semicolon-block-joined-to-the-brace-kept]
+[test: accessibility blocks: flowchart spaces-on-a-line-joined-to-the-brace-kept]
+[test: accessibility blocks: swimlane spaces-on-a-line-joined-to-the-brace-kept]
 
 固定した版の Db が空白を持つ図種（表の 2 列目。
 mermaid.js はテキスト全体の両端の空白を取り除き、
@@ -24957,7 +24978,8 @@ ER 図では、そうした行の entity のブロックの `{` の前の隙間�
 空白 1 つにします（[複数行の文](./er.ja.md#複数行の文)を参照）。
 そうした行でも、独立した行の `}` まで空白しか続かないときは、
 アクセシビリティの説明ブロックの、本文の最後の行の末尾の空白とタブは落とします。
-ただし、flowchart と swimlane、そして方向を持つ timeline で、見出しの行か、
+ただし、flowchart と swimlane のブロック、C4 の図の `;` を含むブロック、
+そして方向を持つ timeline で、見出しの行か、
 そうしたブロックが終わる行で始まるブロックは除きます。
 詳しくは [説明ブロックの行末の空白](#説明ブロックの行末の空白)と
 [ヘッダーと方向](./timeline.ja.md#ヘッダーと方向)を参照してください。
