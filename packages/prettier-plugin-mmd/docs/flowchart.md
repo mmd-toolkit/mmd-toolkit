@@ -3437,11 +3437,17 @@ In a text that sets the look to `handDrawn`, a `linkStyle`, with link numbers or
 whitespace before `stroke:` changes the SVG in some of the versions that count
 there (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
-with another look the figure is the same, and the one form is printed.
+with another look the figure is the same, and the one form is printed. A text of
+which the formatter may miss a setting (frontmatter that it cannot load, or a
+line that holds `%%}%%`) counts as one that sets it.
 
 [fixture: whitespace-between-tokens/link-style-stroke-after-comma-spaced]
 [fixture:
 whitespace-between-tokens/link-style-stroke-after-comma-hand-drawn-kept]
+[fixture:
+whitespace-between-tokens/link-style-stroke-after-comma-unloaded-frontmatter-kept]
+[fixture:
+whitespace-between-tokens/link-style-stroke-after-comma-removed-line-kept]
 
 The other styles of such a statement, and `linkStyle default`, use the one form.
 

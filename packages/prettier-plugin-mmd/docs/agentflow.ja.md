@@ -1854,9 +1854,13 @@ mermaid.js は先頭だけを読むので、`fill-opacity` も含みます。
 対象にするどの版でも SVG が変わるからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
+整形ツールが設定を読み落とすかもしれないテキスト（読み込めない frontmatter、
+または `%%}%%` を含む行）は、その見た目にするものとして扱います。
 
 [fixture: single-space-gaps/link-style-stroke-after-comma-spaced]
 [fixture: single-space-gaps/link-style-stroke-after-comma-hand-drawn-kept]
+[fixture: single-space-gaps/link-style-stroke-after-comma-unloaded-frontmatter-kept]
+[fixture: single-space-gaps/link-style-stroke-after-comma-removed-line-kept]
 
 この文のほかのスタイルと `linkStyle default` は、1 つの形で印字します。
 Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ置きます。
