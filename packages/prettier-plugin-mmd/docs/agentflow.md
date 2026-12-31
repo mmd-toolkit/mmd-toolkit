@@ -3116,7 +3116,9 @@ As in [a flowchart](./flowchart.md#statements-one-per-line), where the `:` of a
 converted block makes the line rule read the `;` after an earlier block of the
 line, the earlier block is printed as it is where that `;` is read.
 
-[fixture: accessibility/block-padded-before-a-converted-block]
+[fixture: accessibility/block-padded-before-a-converted-block] [fixture:
+accessibility/block-padded-past-a-directive-before-a-converted-block] [fixture:
+accessibility/block-padded-where-spacing-changes-the-semicolons]
 
 As in [a flowchart](./flowchart.md#statements-one-per-line), where the
 statements of a line stay on one line, as after a `click`, the blocks that have

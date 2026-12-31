@@ -5099,25 +5099,16 @@ export function joiningChangesIgnoredSemicolon(
 }
 
 /**
- * The `;` of the line that starts at `start` that the line rule ignores as
- * written and reads once `edits`, which keep them, are made.
+ * The `;` of `findSemicolonsReadAfterEdits` that `edits` keep: one that they
+ * replace is no longer there to be read.
  */
-export function findSemicolonsReadAfter(
+export function findKeptSemicolonsReadAfterEdits(
   source: Source,
   start: number,
   edits: readonly TextEdit[],
 ): readonly number[] {
-  const end = lineEndOf(source, start)
-  const printed = new Set(
-    ignoredSemicolonsIn(
-      readSegments(source, start, end, {
-        edits: edits.toSorted(compareEdits),
-      }),
-    ),
-  )
-  return ignoredSemicolonsIn(readSegments(source, start, end)).filter(
+  return [...findSemicolonsReadAfterEdits(source, start, edits)].filter(
     (offset) =>
-      !printed.has(offset) &&
       !edits.some(({ range }) => range[0] <= offset && offset < range[1]),
   )
 }

@@ -30,7 +30,7 @@ import {
   type PercentDirectionStatement,
   directionValueGap,
   isDirectionPrintedOverLines,
-  findSemicolonsReadAfter,
+  findKeptSemicolonsReadAfterEdits,
 } from "./kept-lines.ts"
 import {
   findErPercentDirectionLines,
@@ -270,6 +270,11 @@ function precedesSeparatorOfCommentLine(source: Source, end: number): boolean {
     )
   )
 }
+
+/** The description blocks of a diagram, in source order. */
+const findDescriptionBlocks = readOnce((diagram) =>
+  findNodes(diagram, isDescriptionBlock),
+)
 
 /** The ignored `;` immediately after the block, past any directives. */
 function ignoredAfterBlock(source: Source, end: number): number | undefined {
@@ -1204,18 +1209,23 @@ function readsSemicolonAfterEarlierBlock(
 ): boolean {
   const [start] = block.range
   const line = lineStartOf(source, start)
-  const read = findSemicolonsReadAfter(source, line, colon)
+  const read = findKeptSemicolonsReadAfterEdits(source, line, colon)
   if (read.length === 0) return false
-  const spacedRead = findSemicolonsReadAfter(source, line, [
+  const spacedRead = findKeptSemicolonsReadAfterEdits(source, line, [
     ...spacing,
     ...colon,
   ])
   if (spacedRead.join() !== read.join()) return false
-  return findNodes(source.root.body, isDescriptionBlock).some((earlier) => {
-    if (earlier.range[1] > start) return false
-    const semicolon = ignoredAfterBlock(source, earlier.range[1])
-    return semicolon !== undefined && read.includes(semicolon)
-  })
+  const blocks = findDescriptionBlocks(source.root)
+  return blocks
+    .slice(
+      findFirstIndex(blocks, ({ range }) => range[1] > line),
+      findFirstIndex(blocks, ({ range }) => range[1] > start),
+    )
+    .some((earlier) => {
+      const semicolon = ignoredAfterBlock(source, earlier.range[1])
+      return semicolon !== undefined && read.includes(semicolon)
+    })
 }
 
 const splitAfterBlocksBySource = new WeakMap<Source, ReadonlySet<number>>()
