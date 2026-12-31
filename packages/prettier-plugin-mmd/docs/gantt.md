@@ -1194,10 +1194,12 @@ lists/directive-between-items] [fixture: lists/directive-in-list-runs]
 The `,` of an empty item is left out, since it separates nothing (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)):
 `includes ,a,` is `includes a`, and `excludes a,,b` is `excludes a, b`. A list
-of commas alone keeps one, since the statement needs a list. A directive beside
-such a `,` stays where it is. A U+2028 or U+2029 beside it is left out with it,
-so that the gap is printed once in its final form: one space, or nothing at the
-end of the line.
+of commas alone keeps one, since the statement needs a list. A `,` that ends a
+directive that is not closed stays, since without it the directive takes the
+item after it: `excludes a,%%{x y,b` is `excludes a,%%{x y, b`. A directive
+beside such a `,` stays where it is. A U+2028 or U+2029 beside it is left out
+with it, so that the gap is printed once in its final form: one space, or
+nothing at the end of the line.
 
 [test: U+2028 between two commas of a list, the second left out] [test: U+2029
 between two commas of a list, the second left out] [test: U+2028 before a comma
@@ -1206,7 +1208,8 @@ list of commas only] [test: U+2028 before a directive between two commas of a
 list]
 
 [fixture: lists/empty-items-left-out] [fixture:
-lists/empty-items-beside-directives]
+lists/empty-items-beside-directives] [fixture:
+lists/empty-items-beside-unclosed-directives]
 
 The whitespace at the end of a list is dropped unless it is the whole list text.
 Prettier removes the spaces and tabs at the end of a line.

@@ -1282,6 +1282,14 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
   Prettier も、同じように意味を持たない GraphQL の引数のコンマを落とす。
   コンマだけの一覧は、コンマ 1 つにする。
   文には一覧が要るからである。
+  閉じていないディレクティブを終わらせるコンマは残す。
+- agentflow 図の `class` 文の一覧では、空の項目をそのコンマごと落とす。
+  `class ,A,,B, c` は `class A,B c` になる。
+  このようなコンマは何も区切っていない。
+  Prettier も、同じように意味を持たない GraphQL の引数のコンマを落とす。
+  コンマだけの一覧は、コンマ 1 つにする。
+  文には一覧が要るからである。
+  閉じていないディレクティブを終わらせるコンマは残す。
 - gitGraph の commit のメッセージを裸の文字列で書いた形は、
   `msg:` の後に印字する。
   `commit "fix"` は `commit msg: "fix"` になる。
@@ -1337,12 +1345,13 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     flowchart/multi-line-values/accdescr-block-opener-comment-mark-trailing-dropped]
 
   - 括弧を移すと、行の規則が無視する `;` が変わるブロック。
-    キーワードがほかの文と同じ行で後に続き、
+    キーワードが、同じ行に残るほかの文の後に続き、
     `{` の行に無視される `;` があるもの（ブロックが落とす `;` を除く。
     [説明ブロックの行末の `;`](./compatibility.ja.md#説明ブロックの行末の-)
     を参照）と、`}` の行で `}` の後に無視される `;` があって、
-    それがその場に残るか、
-    `}` より前の別の `;` の後にあるものである（詳しくは
+    それがその場に残るか、`}` より前の別の `;` の後にあるものである。
+    `}` の後の `;` は、
+    自分の行に移る文より前にあるものだけを数える（詳しくは
     [`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 
     [fixture:
@@ -1352,7 +1361,21 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-directive]
     [fixture:
+    state/multi-line-values/accdescr-block-braces-moved-before-split-statement-with-a-semicolon]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-kept-semicolon-before-split-statement]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-after-split-statement-with-a-semicolon]
+    [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-after-directive]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-after-a-block-whose-line-does-not-split]
+    [fixture:
+    agentflow/multiline-statements-and-values/accdescr-block-braces-kept-after-a-block-whose-line-does-not-split]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-after-a-statement-a-word-keeps]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-after-an-empty-style-before-empty-blocks]
 
     括弧を移すと、ほかの文のある行から `;` がなくなり、
     その行に文をまとめておく `;` がほかにないブロックも、書かれたまま残す。
@@ -1360,7 +1383,7 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     移すと、もう一度の整形で文が分かれるためである。
     整形が自分の行に置く `end` と、sequence の図の `else`、`and`、`option` は、
     この文に数えない。
-    ブロックの後ろで自分の行に移る文も数えない（詳しくは、
+    ブロックの前か後ろの文は、ブロックと別の行に分かれるなら数えない（詳しくは、
     [`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 
     [fixture:
@@ -1384,6 +1407,8 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     [fixture:
     er/multi-line-values/accdescr-block-braces-moved-before-split-end] [fixture:
     state/multi-line-values/accdescr-block-braces-moved-before-split-statement]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-after-split-statement]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-before-directive-and-moved-end]
     [fixture:
@@ -1426,12 +1451,6 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
   詳しくは
   [2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
   を参照してください。
-- agentflow 図の `class` 文の一覧では、空の項目をそのコンマごと落とす。
-  `class ,A,,B, c` は `class A,B c` になる。
-  このようなコンマは何も区切っていない。
-  Prettier も、同じように意味を持たない GraphQL の引数のコンマを落とす。
-  コンマだけの一覧は、コンマ 1 つにする。
-  文には一覧が要るからである。
 - agentflow 図のヘッダの `<` と `^` は、
   agentflow のヘッダの例がどれも語を書かない向きである。
   この 2 つは、`>` と `v` を規則 3 が `LR` と `TB` にするのと同じく、

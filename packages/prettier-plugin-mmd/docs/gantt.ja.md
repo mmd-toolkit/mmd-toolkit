@@ -1243,7 +1243,10 @@ mermaid.js はリストを小文字にしてから読みます。
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照）。
 `includes ,a,` は `includes a`、`excludes a,,b` は `excludes a, b` になります。
 `,` だけのリストは、文にリストが要るので 1 つ残します。
-その `,` の横のディレクティブは、その位置に残ります。
+閉じていないディレクティブを終わらせる `,` は残します。
+除くと、ディレクティブが次の項目を取り込むためです。
+`excludes a,%%{x y,b` は `excludes a,%%{x y, b` になります。
+除く `,` の横のディレクティブは、その位置に残ります。
 横にある U+2028 と U+2029 は、`,` と一緒に除きます。
 隙間を 1 回目で最後の形（空白 1 つ、行末なら何もなし）にするためです。
 
@@ -1255,6 +1258,7 @@ mermaid.js はリストを小文字にしてから読みます。
 
 [fixture: lists/empty-items-left-out]
 [fixture: lists/empty-items-beside-directives]
+[fixture: lists/empty-items-beside-unclosed-directives]
 
 リスト全体が空白だけの場合を除き、リストの末尾の空白は落とします。
 Prettier は、行末の空白とタブを落とすので、
