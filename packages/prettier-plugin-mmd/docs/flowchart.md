@@ -225,6 +225,71 @@ statements-one-per-line/direction-semicolon-kept-before-a-description-block-and-
 [test: flowchart: a `;` after `direction` before moved ends goes with the U+2028
 line]
 
+The `end` of a subgraph and a `direction` statement that starts on its line are
+printed on two lines, also where a `;` on the line would keep statements
+together: `end; x direction TB` is printed as `end` and `; x direction TB`,
+where the `;` belongs to the direction statement. A description block between
+the two then goes to a line of its own as well. The `end` line is indented, and
+indented, the two on one line are one direction statement to mermaid.js, so the
+subgraph stays open, which every version that counts rejects (see
+[Indentation](#indentation)). Where a U+2028 or a U+2029 stands between other
+text of the line, directives aside, and the `end`, mermaid.js starts a line
+there that is not indented, and the line is not split for this; one with no such
+text before it is left out with the indentation, and the line is split. Where
+the direction statement starts with `%%`, as in `end%% direction LR`, the line
+is kept as written, since on a line of its own the statement would be a comment.
+
+[fixture: statements-one-per-line/end-before-direction-after-semicolon]
+[fixture:
+statements-one-per-line/end-before-direction-with-accessibility-keyword]
+[fixture: statements-one-per-line/end-before-direction-without-semicolon]
+[fixture: statements-one-per-line/end-before-direction-after-directive]
+[fixture: statements-one-per-line/end-before-direction-after-description-block]
+[fixture: statements-one-per-line/ends-before-direction] [fixture:
+statements-one-per-line/end-before-direction-with-following-lines] [fixture:
+statements-one-per-line/end-before-direction-after-kept-line] [fixture:
+statements-one-per-line/swimlane-end-before-direction] [fixture:
+statements-one-per-line/end-before-percent-direction-kept] [fixture:
+statements-one-per-line/end-before-percent-direction-after-semicolon] [test:
+U+2028 after a `;` before `end` and a direction line, in a flowchart] [test:
+U+2028 between an `end` and the `;` of its direction statement] [test: U+2029
+that starts the line of an `end` and its direction statement] [test: a directive
+and U+2029 before an `end` and its direction statement]
+
+The line is also kept as written where one of these stands on it, before the
+`end` or after it:
+
+- A direction text before the direction statement, which only a description
+  block can hold there, as in `accDescr {direction LR}end; x direction TB` and
+  `end accDescr {direction LR} x direction TB`: indented, mermaid.js reads it as
+  a direction statement.
+- A `;` that the [line rule](../../spec/docs/common.md#style-and-classdef-lines)
+  ignores, before the direction statement or after it up to the next U+2028 or
+  U+2029, where a line of the rule ends. The rule reads one line at a time, so a
+  split changes which `;` it ignores or how the parts are formatted again:
+  split, `end accDescr {style:#x;}; x direction TB` would lose the `;` inside
+  the description instead of the one after the block,
+  `end accDescr {style:#x;} x direction TB;` would lose the one inside the
+  description as well, and the split form of
+  `end accDescr {style:#x;} x direction TB` would change on a second formatting.
+
+[fixture: statements-one-per-line/end-after-direction-text-block-kept] [fixture:
+statements-one-per-line/end-before-direction-text-block-kept] [fixture:
+statements-one-per-line/end-before-direction-text-block-and-semicolon-kept]
+[fixture: statements-one-per-line/end-after-ignored-semicolon-kept] [fixture:
+statements-one-per-line/end-before-ignored-semicolon-kept] [fixture:
+statements-one-per-line/end-before-ignored-semicolon-without-a-separator-kept]
+[fixture:
+statements-one-per-line/end-before-ignored-semicolon-after-direction-kept]
+[fixture:
+statements-one-per-line/swimlane-end-before-ignored-semicolon-after-direction-kept]
+[test: U+2028 before an ignored `;` after a direction statement on the line of
+an `end`] [test: U+2029 before an `end`, a direction text, and a direction
+statement] [test: U+2028 before a direction text, an `end`, and a direction
+statement] [test: U+2028 between an `end` and a direction text before a
+direction statement] [test: U+2028 before a direction text in a block between an
+`end` and a direction statement]
+
 Each statement stands on a line of its own, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A
@@ -5150,17 +5215,18 @@ statement with a string over lines] [test: U+2029 after the string of a
 flowchart click statement with a string over lines]
 
 A diagram header or subgraph header with a comment line after U+2028 or U+2029
-keeps that span as written: mermaid.js removes the comment line and its
-preceding whitespace and joins the continuation to the preceding text. With a
-line break in place of the U+2028 or U+2029, every version that counts reads the
-`TD` of `flowchart`, U+2028, `%% c`, and ` TD` as a vertex, and draws no diagram
-for `subgraph`, U+2028, `%% c`, and ` S` (see
+keeps that span as written, except for the name `graph`, which is printed
+`flowchart` there too: mermaid.js removes the comment line and its preceding
+whitespace and joins the continuation to the preceding text. With a line break
+in place of the U+2028 or U+2029, every version that counts reads the `TD` of
+`flowchart`, U+2028, `%% c`, and ` TD` as a vertex, and draws no diagram for
+`subgraph`, U+2028, `%% c`, and ` S` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: a comment line after U+2028 in a flowchart header] [test: a comment line
-after U+2029 in a flowchart header] [test: a comment line after U+2028 in a
-flowchart subgraph header] [test: a comment line after U+2029 in a flowchart
-subgraph header]
+after U+2028 in a graph header] [test: a comment line after U+2029 in a
+flowchart header] [test: a comment line after U+2028 in a flowchart subgraph
+header] [test: a comment line after U+2029 in a flowchart subgraph header]
 
 A statement with such a comment line keeps its span as written, from its start
 to its end, for the same reason (see
@@ -5553,15 +5619,15 @@ flowchart LR
 ```
 
 For an eligible multiline block, move every body line by the same number of
-ASCII spaces until the shallowest line with text stands one level inside the
-line that opens the block. This preserves relative indentation, including nested
-YAML, and can move lines inward or outward.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the shallowest
-line there, as Prettier prints the lines inside a block, and the lines move by
-the same number, since YAML reads the nesting from the indentation of the lines
-against one another. A `}` alone on its line aligns with the line that opens the
-block, and a `}` after the text of the block is printed on a line of its own
-too, without the spaces and tabs before it.
+ASCII spaces (a comment line is placed as said below) until the shallowest line
+with text stands one level inside the line that opens the block. This preserves
+relative indentation, including nested YAML, and can move lines inward or
+outward. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
+shallowest line there, as Prettier prints the lines inside a block, and the
+lines move by the same number, since YAML reads the nesting from the indentation
+of the lines against one another. A `}` alone on its line aligns with the line
+that opens the block, and a `}` after the text of the block is printed on a line
+of its own too, without the spaces and tabs before it.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of
 that separate closing `}` when the block opens on the statement's line: the
 closing line stands at the level of the opening line, as Prettier prints the
@@ -5571,7 +5637,8 @@ literal or folded scalar (`|` or `>`), the spaces and tabs before the `}` stay
 at the end of the line of the text, since they can be a part of the scalar. In a
 block that holds `|+` or `>+`, the `}` stays after the text: these keep every
 line break at the end of the scalar, and a line break before the `}` would be
-one more.
+one more. A `|` or a `>` after a directive counts too, as in `label: %%{x}%%|`,
+since mermaid.js removes the directive before it reads the block.
 
 [fixture: data-blocks/zero-and-shallow] [fixture: data-blocks/deep-nested-yaml]
 [fixture: data-blocks/closing-after-text] [fixture:
@@ -5583,7 +5650,9 @@ data-blocks/closing-after-strip-text] [fixture:
 data-blocks/closing-after-keep-text] [fixture:
 data-blocks/closing-after-tagged-keep-text] [fixture:
 data-blocks/closing-after-keep-indicator-line] [fixture:
-data-blocks/closing-after-blank-line]
+data-blocks/closing-after-blank-line] [fixture:
+data-blocks/directive-before-a-literal-scalar-mark-spaces-kept] [fixture:
+data-blocks/directive-before-a-mark-that-keeps-line-breaks-kept]
 
 Move a block only when all these conditions hold; otherwise keep its columns as
 written:
@@ -5895,14 +5964,21 @@ data blocks: flowchart U+2029] [test: data blocks: flowchart U+2028 inside a
 value on one line] [test: data blocks: flowchart U+2029 inside a value on one
 line] [test: data blocks: swimlane U+2028 and U+2029 inside a value on one line]
 
-An indented comment line inside an eligible block moves with the other body
-lines, keeping its authored line and text. The whitespace at the start of the
-text of a comment and the runs of whitespace inside it stay as written:
+A comment line inside an eligible block that holds no directive stays on its
+authored line, with its text, and stands with the line of text after it, or with
+the last one, also inside a literal or folded scalar, since mermaid.js removes
+it before it reads the block, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a comment line
+with the lines around it. The whitespace at the start of the text of a comment
+and the runs of whitespace inside it stay as written:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps them as
-written, as Prettier prints `//    spaced   text` as written.
+written, as Prettier prints `//    spaced   text` as written. A comment line
+that holds a directive moves as the other body lines do.
 
 [fixture: flowchart/data-blocks/comment-text-as-written] [fixture:
-data-blocks/indented-comment-line]
+data-blocks/comment-line-with-a-directive-moved-with-the-block] [fixture:
+data-blocks/indented-comment-line] [fixture:
+data-blocks/comment-line-in-a-block-scalar-moved]
 
 Input
 ([data-blocks/deep-nested-yaml-input.mmd](../tests/fixtures/flowchart/data-blocks/deep-nested-yaml-input.mmd)):
@@ -6465,10 +6541,11 @@ space, at either end of a line, as
 before a comment after something on its line (`x = a;   /*c*/` is printed
 `x = a; /*c*/`), and one between two block comments (`x = a   /*c*/   /*d*/` is
 printed `x = a; /*c*/ /*d*/`), so the unit beside a directive can be another
-directive: `A   %%{x}%%   %%{y}%%` is printed `A %%{x}%% %%{y}%%`, while
-directives that touch each other stay touching. A run that holds a U+2028 or
-U+2029 becomes one space too, beside a unit or beside another directive, with
-the same Db and the same drawing.
+directive: `A   %%{x}%%   %%{y}%%` is printed `A %%{x}%% %%{y}%%`, and so is
+`A %%{x}%%%%{y}%%` (see
+[Directives that touch each other](./compatibility.md#directives-that-touch-each-other)).
+A run that holds a U+2028 or U+2029 becomes one space too, beside a unit or
+beside another directive, with the same Db and the same drawing.
 
 [fixture: directives/line-edge-whitespace] [fixture:
 directives/line-edge-two-directives] [test: U+2028 between two directives at the
@@ -6782,8 +6859,14 @@ uses by default and with the other one where it has two (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count),
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-The header keyword is kept as written too (see
+The header keyword `graph` is printed `flowchart`, unless the text sets
+`flowchart.defaultRenderer` to a value other than `dagre-wrapper` or writes
+`flowchart` as a value that is neither a mapping nor `null`, or the formatter
+may miss its settings (see
 [The names of a header](./compatibility.md#the-names-of-a-header)).
+
+[fixture: direction/header-graph-renamed] [fixture:
+direction/header-graph-kept-with-renderer]
 
 [fixture: direction/header-tb-without-subgraph] [fixture:
 flowchart/direction/header-directive-before-direction-kept] [fixture:
@@ -6824,7 +6907,7 @@ direction/header-tb-subgraph-member-of-earlier-kept] [fixture:
 direction/header-elk-tb-without-subgraph] [fixture:
 direction/header-elk-tb-unlinked-subgraph-kept] [fixture:
 direction/header-elk-tb-linked-subgraph] [fixture:
-direction/header-keyword-kept] [fixture:
+direction/header-keyword-renamed] [fixture:
 direction/statement-td-with-other-header] [fixture:
 direction/statement-values-kept]
 
@@ -6835,7 +6918,7 @@ every header, and `TD` 58 times against 4 for `TB`
 In the cases that the table of
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 names, versions that count draw different figures with and without `TD`, so the
-header stays as written.
+header is given no `TD`.
 
 [fixture: direction/header-no-direction] [fixture:
 direction/header-no-direction-directive] [fixture:
@@ -8285,11 +8368,9 @@ diagram or the input would be rejected:
 
   [fixture: arrow-spacing/ampersand-spacing-kept]
 
-- the length of an arrow (`-->` and `--->`), and the header keyword (`graph` or
-  `flowchart`);
+- the length of an arrow (`-->` and `--->`);
 
-  [fixture: arrow-spacing/arrow-length-kept] [fixture:
-  direction/header-keyword-kept]
+  [fixture: arrow-spacing/arrow-length-kept]
 
 - the content of directives and, apart from what [Data blocks](#data-blocks)
   changes, of `@{ ... }` blocks, which the parser does not read;

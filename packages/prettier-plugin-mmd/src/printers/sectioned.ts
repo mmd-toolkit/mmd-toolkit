@@ -37,6 +37,15 @@ export interface SectionedDiagram<Statement extends Node> {
   /** Where the printed text of a statement ends (see `BlockRules`). */
   readonly printedEnd: (source: Source, statement: Statement) => number
   /**
+   * Whether the printed line of a statement ends with a space where the source
+   * ends it with another whitespace character (see
+   * `BlockRules.endsWithPrintedSpace`). Without it, no statement does.
+   */
+  readonly endsWithPrintedSpace?: (
+    source: Source,
+    statement: Statement,
+  ) => boolean
+  /**
    * The layout of the line of the header: the keyword, and what the header
    * holds after it, such as a direction.
    */
@@ -70,11 +79,6 @@ export interface SectionedDiagram<Statement extends Node> {
    * `BlockRules.oneCharacterIndentation`).
    */
   readonly readsCommentsByWhitespaceBefore: boolean
-  /** See `BlockRules.endsWithPrintedSpace`. */
-  readonly endsWithPrintedSpace?: (
-    source: Source,
-    statement: Statement,
-  ) => boolean
   /**
    * Whether the whitespace before a directive on a line right after the
    * statement is read as its text (see
@@ -274,11 +278,18 @@ function statementBlockRules<Statement extends Node>(
   options: ParserOptions<MermaidAst>,
   deeper: ReadonlySet<Statement>,
 ): BlockRules<Statement> {
+  /** Whether the printed line ends with the space that stands for its data. */
+  function endsWithPrintedSpace(statement: Statement): boolean {
+    return diagram.endsWithPrintedSpace?.(source, statement) === true
+  }
+
   return {
     kept: diagram.keptLines(source),
     lineEndStatementOf: (statement) => statement,
     printedEnd: (statement) => diagram.printedEnd(source, statement),
     holdsStatements: () => false,
+    endsWithPrintedSpace,
+    endsWithSpaceBeforeItems: endsWithPrintedSpace,
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
@@ -288,8 +299,6 @@ function statementBlockRules<Statement extends Node>(
       diagram.readsDirectiveLineWhitespaceAfter?.(source, statement) === true,
     textGapBefore: (statement) =>
       diagram.staysOnHeaderLine?.(source, statement) === true,
-    endsWithPrintedSpace: (statement) =>
-      diagram.endsWithPrintedSpace?.(source, statement) === true,
     onlyStatementOf: (statement) =>
       diagram.staysOnHeaderLine?.(source, statement) === true
         ? undefined
