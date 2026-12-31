@@ -21295,8 +21295,8 @@ ER の属性ブロックの開始波括弧の前を空白 1 つにし、セミ�
 そのため、次の行は、コメント行の後と同じく、
 ディレクティブの行の続きになります（詳しくは、
 [U+2028 か U+2029 の後のコメント行](#u2028-か-u2029-の後のコメント行) を参照）。
-後の行がこうして続き、ブロックを開かない行は、その上にあるものごと、
-書かれたまま印字します。
+class 図と state 図を除き、後の行がこうして続き、ブロックを開かない行は、
+その上にあるものごと、書かれたまま印字します。
 そのために `;` は要りません。
 ただし、語の引数の後にディレクティブが取る空白は、下で述べるとおり、
 改行の前とテキストの末尾では落とします。
@@ -21311,8 +21311,6 @@ ER の属性ブロックの開始波括弧の前を空白 1 つにし、セミ�
 
 [fixture: flowchart/directives/compat-unclosed-directive-joins-next-line]
 [fixture: sequence/statements-one-per-line/compat-unclosed-directive-joins-line]
-[fixture: state/statements-one-per-line/compat-unclosed-directive-joins-next-line]
-[fixture: class/directives/compat-unclosed-directive-joins-next-line]
 [fixture: agentflow/kept-lines/flow-name-on-line-joined-by-directive-kept-as-written]
 [fixture: agentflow/kept-lines/flow-name-before-comment-on-line-joined-by-directive-kept-as-written]
 [corpus fixture: common/directive-word-argument-unclosed-next-line]
@@ -21327,12 +21325,37 @@ ER の属性ブロックの開始波括弧の前を空白 1 つにし、セミ�
 
 [corpus fixture: sequence/ignored-semicolon-after-directive-435fa018]
 
-class 図と state 図では、その行送りの後の文は、その段の字下げをせず、
-書かれたまま残します。
-`state S {%%{wrap foo`、空行、`A` は、空行と `A` がその位置に残ります。
+class 図と state 図では、このような行もほかの行と同じように印字します。
+図は変わらず、形はそれぞれの文の決まりが与えるためです。
+state 図の `A   -->   B %%{wrap foo`、改行、`C   -->   D` は、`A --> B`、
+単独の行の `%%{wrap foo`、`C --> D` になります。
+ディレクティブが取るものは書かれたまま印字するので、
+その後の文は書かれた字下げを保ちます。
+`state S {%%{wrap foo`、空行、空白 2 つで字下げした `A  -->  B` は、
+`state S {`、本体の字下げの `%%{wrap foo`、空行、
+空白 2 つで字下げした `A --> B` になります。
 
+[fixture: state/statements-one-per-line/compat-unclosed-directive-joins-next-line]
+[fixture: class/directives/compat-unclosed-directive-joins-next-line]
 [fixture: state/composite-states/compat-unclosed-directive-joins-body-line]
 [fixture: class/member-bodies/compat-unclosed-directive-joins-body-line]
+
+このような行の名前の引用符は、ほかの行と同じように決めます。
+閉じたディレクティブと、その後の閉じていないディレクティブの間に書いた空白は、
+[互いに接するディレクティブ](#互いに接するディレクティブ)の間と同じく、
+空白 1 つになります。
+2 つの語の間の隙間全体を空白 1 つにする所（gantt 図の `section` の後や、
+quadrant chart の `classDef` の後）で、
+最初のディレクティブの前に空白を書いていないときは、
+その空白 1 つを最初のディレクティブの前に印字し、
+2 つのディレクティブは接します。
+`section%%{x}%% %%{y: w S` は `section %%{x}%%%%{y: w S` と印字します。
+
+[fixture: class/member-bodies/compat-unclosed-directive-after-quoted-name]
+[fixture: state/statements-one-per-line/compat-closed-and-unclosed-directive-own-line-spaced]
+[fixture: state/statements-one-per-line/compat-closed-and-unclosed-directive-line-end-spaced]
+[fixture: quadrant/directives/compat-closed-and-unclosed-directive-after-class-def]
+[fixture: gantt/directives/compat-closed-and-unclosed-directive-after-section]
 
 同じ行の空白も、ディレクティブと一緒に取られ、語の引数を終わらせます。
 `%%{x: w B` の引数は `w` で、`B` は図に残ります。

@@ -3398,7 +3398,13 @@ mermaid.js が行を読む前にディレクティブを取り除くので、数
 `classDef c`、コメント行、`fill:red;` は、
 最後の行を `fill: red` として印字します。
 複数行のノートの段落の余白は、[ノート](#ノート)の限定規則に従います。
+閉じていないディレクティブの後では、ディレクティブが取る改行と字下げを、
+書かれたまま印字します。
+詳しくは、
+[閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+を参照してください。
 
+[fixture: multi-line-statements/unclosed-directive-line-break-kept]
 [fixture: multi-line-statements/accdescr-text-runs-collapsed]
 [fixture: multi-line-statements/acctitle-text-runs-kept]
 [fixture: multi-line-statements/description-text-runs-kept]

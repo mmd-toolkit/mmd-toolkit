@@ -3375,6 +3375,10 @@ export function printAbsentItems(
     source.text[start - 1] !== ";"
   const doc: Doc[] = []
   const spacesEach = rule === "space"
+  // Whether the gap holds one space as a whole, so that its directives touch
+  // each other. Before the colon of a timeline, mermaid.js draws the period or
+  // the event without the whitespace at its end.
+  const holdsOneSpace = rule === "single" && !isBeforeTimelineColon(source, end)
   let spaced = false
   // A `;` that the line rule ignores stays, and so do the spaces written before
   // it (see `spacesRunAt`).
@@ -3404,13 +3408,20 @@ export function printAbsentItems(
       spaced = true
       moved = !isWhitespace(source.text.charAt(item.range[0] - 1))
     }
+    // The whitespace written between a closed directive and one that is not
+    // closed is one space.
+    else if (
+      !holdsOneSpace &&
+      item.isUnclosed &&
+      followsClosed &&
+      isWhitespace(source.text.charAt(item.range[0] - 1))
+    )
+      doc.push(" ")
     // Directives that no whitespace parts in the printed text. Where mermaid.js
     // reads exactly one whitespace character, they stay touching.
-    // Before the colon of a timeline, mermaid.js draws the period or the event
-    // without the whitespace at its end.
     else if (
       !touchesBefore &&
-      (rule !== "single" || isBeforeTimelineColon(source, end)) &&
+      !holdsOneSpace &&
       !item.isSemicolon &&
       !item.isUnclosed &&
       (followsClosed

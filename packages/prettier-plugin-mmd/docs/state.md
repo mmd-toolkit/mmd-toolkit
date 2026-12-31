@@ -3156,9 +3156,12 @@ is dropped does not count (see
 [Semicolons at the end of a style statement](#semicolons-at-the-end-of-a-style-statement)):
 `classDef c`, a comment line, and `fill:red;` are printed with `fill: red` on
 the last line. Multiline note paragraph margins follow the limited
-[Notes](#notes) rule.
+[Notes](#notes) rule. After a directive that is not closed, the line breaks and
+the indentation that it takes are printed as written instead (see
+[A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
 
-[fixture: multi-line-statements/accdescr-text-runs-collapsed] [fixture:
+[fixture: multi-line-statements/unclosed-directive-line-break-kept] [fixture:
+multi-line-statements/accdescr-text-runs-collapsed] [fixture:
 multi-line-statements/acctitle-text-runs-kept] [fixture:
 multi-line-statements/description-text-runs-kept] [fixture:
 multi-line-statements/transition-label-runs-kept] [fixture:

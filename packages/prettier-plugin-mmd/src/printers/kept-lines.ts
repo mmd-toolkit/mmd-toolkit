@@ -2949,7 +2949,7 @@ export function withJoinedLines(
   joinsByRegions = true,
   printedByLayout: (region: JoiningRegion) => boolean = () => true,
 ): KeptLines {
-  const joinedLines = [...source.removedLineFeeds]
+  const joinedLines = findJoiningLineFeeds(source)
     .filter(
       (lineFeed) =>
         joinsByRegions ||
@@ -3060,14 +3060,30 @@ export function findValueLineEnd(
 }
 
 /**
- * Whether mermaid.js reads the line that holds `offset` together with the
- * next one: a directive that is not closed, or a comment region, removes a
- * line feed of the line. Such a line is printed as written, so its parts
+ * The line feeds that mermaid.js removes and that keep their lines as
+ * written: those of a comment region, and those of a directive that is not
+ * closed, except in a class and a state diagram, which format the lines that
+ * a directive joins as any other.
+ */
+function findJoiningLineFeeds(source: Source): number[] {
+  const { type } = source.root.body
+  const lineFeeds = [...source.removedLineFeeds]
+  if (type !== "ClassDiagram" && type !== "StateDiagram") return lineFeeds
+  return lineFeeds.filter((lineFeed) =>
+    source.joiningRegions.some(
+      (region) => region.start <= lineFeed && lineFeed < region.end,
+    ),
+  )
+}
+
+/**
+ * Whether the line that holds `offset` is printed as written for a line feed
+ * of it that mermaid.js removes (see `findJoiningLineFeeds`), so its parts
  * cannot move to a line of their own.
  */
 export function joinsNextLine(source: Source, offset: number): boolean {
   const line = lineStartOf(source, offset)
-  return [...source.removedLineFeeds].some(
+  return findJoiningLineFeeds(source).some(
     (lineFeed) => lineStartOf(source, lineFeed) === line,
   )
 }

@@ -17,6 +17,7 @@ import {
   includesLineSeparator,
   followsTextOnLine,
   takesSpaceAtLineEnd,
+  isUnclosedDirective,
   type LineEndPlace,
   keepsEndWhitespace,
   leavesWhitespaceOnly,
@@ -1566,6 +1567,9 @@ export function printBlock<Statement extends Positioned>(
       leading === null ||
       leadingLine === null ||
       leading.startsWithIgnoredSemicolon ||
+      // Directives that take a line break are printed with what they take,
+      // which a line of their own leaves out.
+      endsTakingLineBreak(leading) ||
       !takesDirectivesOnOwnLine(source, leading.range[0])
     )
       return gap
@@ -1577,6 +1581,18 @@ export function printBlock<Statement extends Positioned>(
       leadingDirectivesOnly: false,
       breaksLine: true,
     }
+  }
+
+  /**
+   * Whether the run ends with a directive that is not closed and takes a line
+   * break.
+   */
+  function endsTakingLineBreak({ printedParts }: ItemRun): boolean {
+    const last = printedParts.at(-1)!.item
+    return (
+      isUnclosedDirective(last) &&
+      source.text.slice(...last.range).includes("\n")
+    )
   }
 
   /** Whether a comment ends the text of a stretch that ends at `end`. */
