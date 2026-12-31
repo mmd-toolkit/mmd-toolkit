@@ -22,6 +22,7 @@ import { ishikawaLines } from "./ishikawa-layout.ts"
 import { keepsRootOnHeaderLine } from "./ishikawa-kept-lines.ts"
 import {
   editsChangeIgnoredSemicolons,
+  findTextLineSemicolons,
   editsChangeSemicolons,
   isAfterUnclosedDirective,
   joinsNextLine,
@@ -396,7 +397,7 @@ function withoutTrailingCommas(text: string): string {
 }
 
 /** The characters in a string that another reading of it could use. */
-const quoteSensitive = "'\"\n\r\u2028\u2029`&#<"
+const quoteSensitive = "'\"\n\r\u2028\u2029`#<"
 
 interface SourceRespellings {
   readonly byStart: ReadonlyMap<number, Respelling>
@@ -901,6 +902,8 @@ export function respellingsOf(source: Source): SourceRespellings {
     findEventmodelingPaddingRespellings(source, map)
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
+    for (const offset of findTextLineSemicolons(source))
+      map.set(offset, { end: offset + 1, text: "" })
     findGanttListRespellings(source, map)
     findAgentflowClassListRespellings(source, map)
     findCutDirectiveGapRespellings(source, map)

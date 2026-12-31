@@ -1464,10 +1464,10 @@ printed by the other rules: `A { int a "x;y" } "b~c"` is split. So is a line
 where no `}` follows the last `~`, as `A { int a } "b~c~d"`, since the versions
 that read such a word reject the text as written. A `~` in a directive, which
 mermaid.js removes before it reads, is not counted, nor is one in an attribute
-comment that runs on from a line above, and a U+2028 or a U+2029 ends a line
-here as a line feed does. A `"` that a `~` word of its own line holds starts no
-such comment, so in `A { int a "x ~y~`, a line break, and
-`z~" } accDescr: b~c d }`, the `~` of the second line are counted.
+comment that runs over lines, and a U+2028 or a U+2029 ends a line here as a
+line feed does. A `"` that a `~` word of its own line holds starts no such
+comment, so in `A { int a "x ~y~`, a line break, and `z~" } accDescr: b~c d }`,
+the `~` of the second line are counted.
 
 [fixture:
 statements-one-per-line/split-at-closing-brace-before-a-single-tilde-on-a-semicolon-line]
@@ -1484,6 +1484,8 @@ statements-one-per-line/split-at-closing-brace-before-tildes-that-no-brace-follo
 statements-one-per-line/tilde-after-a-quote-that-a-tilde-word-holds-kept]
 [fixture:
 statements-one-per-line/split-at-closing-brace-after-a-comment-past-a-tilde-word]
+[fixture:
+statements-one-per-line/split-at-closing-brace-after-tildes-in-comments-over-lines]
 [test: U+2028 between two `~` after a `}` on a line with a `;`] [test: U+2029
 between two `~` after a `}` on a line with a `;`] [test: U+2028 between two `~`
 after a `}` on a line without a `;`]
@@ -3013,9 +3015,12 @@ erDiagram
 The [line rule](./compatibility.md#lines-that-hold-a-) ignores the `;` in
 `accDescr {style:#x};` both as written and in the
 [one-line colon form](./compatibility.md#a-description-block-on-one-line)
-`accDescr: style:#x;`. In `A["style:"]accDescr{# d};`, the space after
-`accDescr:` would separate the `:` of `style:` from the `#` and add the `;` to
-the description. The whole line stays as written.
+`accDescr: style:#x;`, and the formatter prints the block as
+`accDescr: style:#x`, without it (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). In
+`A["style:"]accDescr{# d};`, the space after `accDescr:` would separate the `:`
+of `style:` from the `#` and add the `;` to the description. The whole line
+stays as written.
 
 [fixture: accessibility-statements/block-trailing-ignored-semicolon] [fixture:
 accessibility-statements/block-opening-gap]

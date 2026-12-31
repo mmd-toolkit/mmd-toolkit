@@ -24,8 +24,12 @@ import {
  * formatting collapses, when a style of theirs names `white-space`
  * (`findStyledTexts` in `styled-texts.ts`): the label of a shape of a block
  * diagram, the title of a flow of an agentflow diagram, the type of an attribute
- * of an entity of an ER diagram, and the name of a section and of a leaf of a
- * treemap.
+ * of an entity of an ER diagram, the name of a section and of a leaf of a
+ * treemap, and the ends of the second description of a state, by any
+ * `classDef` or `style` of a state diagram. A `classDef` of a block, class, or
+ * state diagram or of a treemap also reaches, through a rule other than that of
+ * its class, the texts that its class does not name, as the label of a
+ * namespace.
  */
 const reachesText = new Set([
   "BlockClassDefStatement",
@@ -35,6 +39,9 @@ const reachesText = new Set([
   "ErClassDefStatement",
   "ErStyleStatement",
   "TreemapClassDefStatement",
+  "ClassClassDefStatement",
+  "StateClassDefStatement",
+  "StateStyleStatement",
 ])
 
 /**
@@ -60,10 +67,7 @@ const drawnTheSame = new Set([
   "FlowchartStyleStatement",
   "AgentflowLinkStyleStatement",
   "AgentflowDefaultLinkStyleStatement",
-  "ClassClassDefStatement",
   "ClassStyleStatement",
-  "StateClassDefStatement",
-  "StateStyleStatement",
   "RequirementClassDefStatement",
   "RequirementStyleStatement",
   "VennStyleStatement",
@@ -99,8 +103,10 @@ const textsOfStyledDiagrams: Readonly<Record<string, readonly string[]>> = {
   Flowchart: [],
   Agentflow: [],
   Block: ["BlockArrowShape", "BlockClassStatement", "BlockShape"],
-  Class: ["ClassAttribute", "ClassMethod"],
-  State: [],
+  Class: ["ClassAttribute", "ClassMethod", "ClassNamespaceStatement"],
+  // The class names of a `class` statement are not drawn: mermaid.js writes
+  // them into the `class` attribute of a state.
+  State: ["StateClassStatement"],
   Er: ["ErAttribute"],
   Treemap: ["TreemapLeaf", "TreemapSection"],
   // `style item white-space:pre` was drawn on the label of a text too: mermaid.js

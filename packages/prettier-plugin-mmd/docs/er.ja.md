@@ -1378,7 +1378,7 @@ statements-one-per-line/tilde-after-closing-line-of-a-block-on-a-semicolon-line-
 `A { int a } "b~c~d"` のように、最後の `~` より後ろに `}` がない行も分けます。
 そのような語を読む版は、書かれたままの文を拒否するためです。
 mermaid.js が読む前に取り除くディレクティブの中の `~` は数えません。
-前の行から続く属性のコメントの中の `~` も数えません。
+行をまたぐ属性のコメントの中の `~` も数えません。
 U+2028 と U+2029 は、ここでは改行と同じく行を終えます。
 自分の行の `~` の語の中にある `"` は、そのようなコメントを始めません。
 このため、`A { int a "x ~y~`、改行、`z~" } accDescr: b~c d }` では、
@@ -1396,6 +1396,7 @@ statements-one-per-line/tilde-in-a-comment-over-a-line-break-before-closing-brac
 [fixture: statements-one-per-line/split-at-closing-brace-before-tildes-that-no-brace-follows]
 [fixture: statements-one-per-line/tilde-after-a-quote-that-a-tilde-word-holds-kept]
 [fixture: statements-one-per-line/split-at-closing-brace-after-a-comment-past-a-tilde-word]
+[fixture: statements-one-per-line/split-at-closing-brace-after-tildes-in-comments-over-lines]
 [test: U+2028 between two `~` after a `}` on a line with a `;`]
 [test: U+2029 between two `~` after a `}` on a line with a `;`]
 [test: U+2028 between two `~` after a `}` on a line without a `;`]
@@ -2939,7 +2940,9 @@ erDiagram
 [行の規則](./compatibility.ja.md#-を含む行)は、`accDescr {style:#x};` でも、
 それを
 [コロンを使う 1 行の形](./compatibility.ja.md#1-行の説明ブロック)で印字した
-`accDescr: style:#x;` でも、`;` を無視します。
+`accDescr: style:#x;` でも、`;` を無視し、
+整形ツールはこのブロックを `;` のない `accDescr: style:#x`
+と印字します（詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行)）。
 `A["style:"]accDescr{# d};` では、
 `accDescr:` の後の空白で `style:` の `:` と `#` が離れ、説明に `;` が入ります。
 そこで、行全体を書かれたままにします。

@@ -777,18 +777,15 @@ export function findWordAcrossLines(source: Source): ReadonlySet<number> {
     if (statement.attributes === null) continue
     const { opening, closing } = findAttributeBraces(source, statement)
     const at = closing.range[0]
-    const next = findFirstIndex(lineEnds, (lineEnd) => lineEnd > at)
-    const lineStart = lineEnds[next - 1] ?? 0
-    // No word starts inside a comment: the one that runs on into this line
-    // holds its `~`. A `"` that a word of its own line holds starts none.
+    // No word starts inside a comment: the one that runs over lines holds its
+    // `~`. A `"` that a word of its own line holds starts none.
     let from = opening.range[0]
     for (const item of statement.attributes) {
       if (item.type !== "ErAttribute" || item.comment === null) continue
       const [start, end] = item.comment.range
       if (
-        start < lineStart &&
-        end > lineStart &&
-        findWordAcross(tildes, lineEnds, opening.range[0], start) === undefined
+        start < lineStartOf(source, end - 1) &&
+        findWordAcross(tildes, lineEnds, from, start) === undefined
       )
         from = end - 1
     }

@@ -2677,6 +2677,10 @@
   > of a requirement or a state diagram is printed in upper case, as in
   > `direction BT`.
 
+  > **NOTE:**\
+  > Overturned in the next release: a string between `'` that holds a `&` is
+  > printed between `"` too, as in `terminal("a&b")`.
+
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the `:` and the text of a one-line `note` in `stateDiagram` with one space
   before the `:` and one after it where mermaid.js drops them:
   `note right of A: x` becomes `note right of A : x`. mermaid.js reads the same

@@ -1216,45 +1216,44 @@ ends a title of an architecture diagram] [test: a semicolon and U+2028 before
 the directive that ends a title of an architecture diagram] [test: a semicolon
 and U+2029 before the directive that ends a title of an architecture diagram]
 [test: a semicolon and a tab before the directive that ends a title of an
-architecture diagram] [test: released output that the document does not state: a
-semicolon that the line rule ignores and spaces before the directive that ends a
-title of an architecture diagram] [test: a semicolon that the line rule ignores
-before the directive of a title of an architecture diagram, spaces after it]
-[test: a semicolon before the directive of a title of an architecture diagram, a
-space and a comment after it] [test: a semicolon and spaces before a directive
-that a comment touches in a title of an architecture diagram] [test: a comment
-that ends with a semicolon after the last directive of a title of an
-architecture diagram] [test: a comment that has a space before its semicolon
-after the last directive of a title of an architecture diagram] [test: a comment
-that starts with a semicolon after the last directive of a title of an
-architecture diagram] [test: a semicolon inside the directive that ends a title,
-spaces after it, of an architecture diagram] [test: a semicolon inside the
-directive that ends a title, spaces and a comment after it, of an architecture
-diagram] [test: a semicolon inside the directive that ends a title, a space and
-a comment after it, of an architecture diagram] [test: a semicolon inside the
-last of two directives that end a title, spaces after it, of an architecture
-diagram] [test: a semicolon inside the first of two directives that end a title,
-spaces between them, of an architecture diagram] [test: a semicolon inside the
-first of two directives that end a title, a space between them, of an
-architecture diagram] [test: a semicolon inside the only directive that ends a
-title, spaces before it, of an architecture diagram] [test: a semicolon inside
-the last of two directives that end a title, spaces before both, of an
-architecture diagram] [test: a semicolon inside a directive that a comment
-touches in a title, spaces before the directive, of an architecture diagram]
-[test: a semicolon inside the first of two directives that touch in a title,
-spaces before them, of an architecture diagram] [test: a semicolon inside the
-directive that ends a title, a no-break space before it, of an architecture
-diagram] [test: a semicolon inside the directive that ends a title, U+2028
-before it, of an architecture diagram] [test: a semicolon in the text, two
-directives with spaces between them, a title, of an architecture diagram] [test:
-a semicolon in the text, two directives with a space between them, a title, of
-an architecture diagram] [test: a semicolon and a space before two directives
-with spaces between them, a title, of an architecture diagram] [test: a
-semicolon in the text, two directives with a tab between them, a title, of an
-architecture diagram] [test: a semicolon in the text, two directives that touch,
-spaces before them, a title, of an architecture diagram] [test: a semicolon that
-touches two directives in a title, of an architecture diagram] [test: a
-semicolon that touches the second of two directives in a title, of an
+architecture diagram] [test: a semicolon that the line rule ignores and spaces
+before the directive that ends a title of an architecture diagram] [test: a
+semicolon that the line rule ignores before the directive of a title of an
+architecture diagram, spaces after it] [test: a semicolon before the directive
+of a title of an architecture diagram, a space and a comment after it] [test: a
+semicolon and spaces before a directive that a comment touches in a title of an
+architecture diagram] [test: a comment that ends with a semicolon after the last
+directive of a title of an architecture diagram] [test: a comment that has a
+space before its semicolon after the last directive of a title of an
+architecture diagram] [test: a comment that starts with a semicolon after the
+last directive of a title of an architecture diagram] [test: a semicolon inside
+the directive that ends a title, spaces after it, of an architecture diagram]
+[test: a semicolon inside the directive that ends a title, spaces and a comment
+after it, of an architecture diagram] [test: a semicolon inside the directive
+that ends a title, a space and a comment after it, of an architecture diagram]
+[test: a semicolon inside the last of two directives that end a title, spaces
+after it, of an architecture diagram] [test: a semicolon inside the first of two
+directives that end a title, spaces between them, of an architecture diagram]
+[test: a semicolon inside the first of two directives that end a title, a space
+between them, of an architecture diagram] [test: a semicolon inside the only
+directive that ends a title, spaces before it, of an architecture diagram]
+[test: a semicolon inside the last of two directives that end a title, spaces
+before both, of an architecture diagram] [test: a semicolon inside a directive
+that a comment touches in a title, spaces before the directive, of an
+architecture diagram] [test: a semicolon inside the first of two directives that
+touch in a title, spaces before them, of an architecture diagram] [test: a
+semicolon inside the directive that ends a title, a no-break space before it, of
+an architecture diagram] [test: a semicolon inside the directive that ends a
+title, U+2028 before it, of an architecture diagram] [test: a semicolon in the
+text, two directives with spaces between them, a title, of an architecture
+diagram] [test: a semicolon in the text, two directives with a space between
+them, a title, of an architecture diagram] [test: a semicolon and a space before
+two directives with spaces between them, a title, of an architecture diagram]
+[test: a semicolon in the text, two directives with a tab between them, a title,
+of an architecture diagram] [test: a semicolon in the text, two directives that
+touch, spaces before them, a title, of an architecture diagram] [test: a
+semicolon that touches two directives in a title, of an architecture diagram]
+[test: a semicolon that touches the second of two directives in a title, of an
 architecture diagram] [test: a semicolon that touches the first of two
 directives in a title, of an architecture diagram] [test: a semicolon between
 two directives in a title, spaces around it, of an architecture diagram] [test:
@@ -1293,30 +1292,29 @@ the semicolon that the line rule ignores, in a title of an architecture diagram]
 after them, in a title of an architecture diagram] [test: released output that
 the document does not state: text and a semicolon after the semicolon that the
 line rule does not ignore, spaces and a directive after them, in a title of an
-architecture diagram] [test: released output that the document does not state: a
-tab and a directive after the semicolon that the line rule ignores, in a title
+architecture diagram] [test: a tab and a directive after the semicolon that the
+line rule ignores, in a title of an architecture diagram] [test: a no-break
+space and a directive after the semicolon that the line rule ignores, in a title
 of an architecture diagram] [test: released output that the document does not
-state: a no-break space and a directive after the semicolon that the line rule
-ignores, in a title of an architecture diagram] [test: released output that the
-document does not state: spaces and a directive that a comment touches after the
-semicolon that the line rule ignores, in a title of an architecture diagram]
-[test: spaces and two directives with spaces between them after the semicolon
-that the line rule ignores, in a title of an architecture diagram] [test: a
-semicolon at the end of a title with whitespace around its text, of an
-architecture diagram] [test: a semicolon in the text of a title, spaces and a
-directive after it, of an architecture diagram] [test: spaces around a semicolon
-in the text of a title, a directive after it, of an architecture diagram] [test:
-U+000B between two directives, spaces after the last, in a title of an
-architecture diagram] [test: U+000B after the last directive and spaces of a
-title of an architecture diagram] [test: U+000C between two directives, spaces
-after the last, in a title of an architecture diagram] [test: U+000C after the
-last directive and spaces of a title of an architecture diagram] [test: a
-no-break space after the last directive and spaces of a title of an architecture
-diagram] [test: U+1680 between two directives, spaces after the last, in a title
-of an architecture diagram] [test: U+1680 after the last directive and spaces of
-a title of an architecture diagram] [test: U+2000 between two directives, spaces
-after the last, in a title of an architecture diagram] [test: U+2000 after the
-last directive and spaces of a title of an architecture diagram] [test: U+2001
+state: spaces and a directive that a comment touches after the semicolon that
+the line rule ignores, in a title of an architecture diagram] [test: spaces and
+two directives with spaces between them after the semicolon that the line rule
+ignores, in a title of an architecture diagram] [test: a semicolon at the end of
+a title with whitespace around its text, of an architecture diagram] [test: a
+semicolon in the text of a title, spaces and a directive after it, of an
+architecture diagram] [test: spaces around a semicolon in the text of a title, a
+directive after it, of an architecture diagram] [test: U+000B between two
+directives, spaces after the last, in a title of an architecture diagram] [test:
+U+000B after the last directive and spaces of a title of an architecture
+diagram] [test: U+000C between two directives, spaces after the last, in a title
+of an architecture diagram] [test: U+000C after the last directive and spaces of
+a title of an architecture diagram] [test: a no-break space after the last
+directive and spaces of a title of an architecture diagram] [test: U+1680
+between two directives, spaces after the last, in a title of an architecture
+diagram] [test: U+1680 after the last directive and spaces of a title of an
+architecture diagram] [test: U+2000 between two directives, spaces after the
+last, in a title of an architecture diagram] [test: U+2000 after the last
+directive and spaces of a title of an architecture diagram] [test: U+2001
 between two directives, spaces after the last, in a title of an architecture
 diagram] [test: U+2001 after the last directive and spaces of a title of an
 architecture diagram] [test: U+2002 between two directives, spaces after the
@@ -3092,21 +3090,20 @@ semicolon that the line rule ignores, spaces and a directive after them, in an
 accDescr line of an architecture diagram] [test: U+2029 and a directive after
 the semicolon that the line rule ignores, in an accTitle line of an architecture
 diagram] [test: U+2028 and a directive after the semicolon that the line rule
-ignores, in an accDescr line of an architecture diagram] [test: released output
-that the document does not state: spaces and a directive after the semicolon
-that the line rule ignores, in an accDescr line of an architecture diagram]
-[test: released output that the document does not state: a no-break space and a
+ignores, in an accDescr line of an architecture diagram] [test: spaces and a
 directive after the semicolon that the line rule ignores, in an accDescr line of
-an architecture diagram] [test: a tab before the text of a title that ends with
-a semicolon, of an architecture diagram] [test: spaces before the text of an
-accTitle line that ends with a semicolon, of an architecture diagram] [test: no
-gap before the text of an accTitle line that ends with a semicolon, of an
-architecture diagram] [test: a tab before the text of an accDescr line that ends
-with a semicolon, of an architecture diagram] [test: the gap before the colon of
-an accTitle line that ends with a semicolon, of an architecture diagram] [test:
-the gap before the colon of an accDescr line with a semicolon inside the last of
-two directives, of an architecture diagram] [test: U+000B before the directive
-that ends an accTitle line of an architecture diagram] [test: U+000B before a
+an architecture diagram] [test: a no-break space and a directive after the
+semicolon that the line rule ignores, in an accDescr line of an architecture
+diagram] [test: a tab before the text of a title that ends with a semicolon, of
+an architecture diagram] [test: spaces before the text of an accTitle line that
+ends with a semicolon, of an architecture diagram] [test: no gap before the text
+of an accTitle line that ends with a semicolon, of an architecture diagram]
+[test: a tab before the text of an accDescr line that ends with a semicolon, of
+an architecture diagram] [test: the gap before the colon of an accTitle line
+that ends with a semicolon, of an architecture diagram] [test: the gap before
+the colon of an accDescr line with a semicolon inside the last of two
+directives, of an architecture diagram] [test: U+000B before the directive that
+ends an accTitle line of an architecture diagram] [test: U+000B before a
 directive that a space and a comment follow in an accDescr line of an
 architecture diagram] [test: U+000B after the last directive of an accTitle line
 of an architecture diagram] [test: U+000B after the last directive and spaces of
@@ -4805,7 +4802,7 @@ architecture-beta
 
 ### Semicolons
 
-Keep every authored semicolon but the one after a `}` that
+Keep every authored semicolon except those that
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) drops. A segment
 that holds a kept `;` is formatted as anywhere else, except where formatting
 could change which `;` the line rule ignores. The rule reads a segment from the
@@ -4830,7 +4827,7 @@ semicolons/no-stretch-formatted] [fixture: semicolons/crossing-comment]
 A title or an accessibility line to which the line rule applies is printed by
 the ordinary rules, as
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says
-(`title a   b   style:#x;` is printed `title a b style:#x;`).
+(`title a   b   style:#x;` is printed `title a b style:#x`).
 
 [test: nothing after the `;` that the line rule ignores in a title, runs before
 it, of an architecture diagram] [test: a run inside the stretch of the line
