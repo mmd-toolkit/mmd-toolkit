@@ -2278,6 +2278,22 @@ railroad-peg-beta
 先読み条件と適用先の隙間を保ちます。
 本文の開始記号は字下げできますが、内部と閉じ記号は元の列を保ちます。
 
+hidden form のどちらでも、その後で文が続く行は、文より 1 段深く字下げします。
+Prettier が、行末のコメントの後で文が続く行を、
+字下げするのと同じです（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+mermaid.js はこの字下げを読みません。
+文の後ろに付いた hidden form は、そのような行ではありません。
+ディレクティブやコメントで始まる行も、同じように字下げします。
+改行を含むディレクティブやコメントの中の行は、書かれたまま残します。
+呼出しの中の行は、呼出しの深さで字下げします。
+セミコロンのために書かれたまま残す文は、行の字下げも残します。
+
+[fixture: railroad/hidden-forms/continuation-directive-indented]
+[fixture: railroad/hidden-forms/continuation-block-comment-indented]
+[fixture: railroad/hidden-forms/continuation-indented]
+[fixture: railroad/hidden-forms/continuation-in-call]
+[fixture: railroad/hidden-forms/continuation-kept-in-kept-statement]
+
 呼出しの中の hidden form は、書かれたときに隣にあった引数のそばに残します。
 行末にあれば行末に残し、引数の前に書かれていれば、その引数の行の先頭に置きます。
 複数行の呼出しは、引数を 1 行に 1 つ印字します。
@@ -3465,7 +3481,7 @@ railroad-beta
 ```mmd
 railroad-abnf-beta
   style = ":" %%{!#}%% ; c
-;
+    ;
 ```
 
 入力（エスケープ表記）: `"railroad-abnf-beta\nstyle=(\":\"\n)%%{!#}%% ; c\n;"`。
@@ -3477,7 +3493,7 @@ railroad-abnf-beta
 railroad-abnf-beta
   style = (":"
   )%%{!#}%% ; c
-;
+    ;
 ```
 
 入力（エスケープ表記）:

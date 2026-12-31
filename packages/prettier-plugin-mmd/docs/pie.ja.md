@@ -1110,10 +1110,10 @@ pie
   "Yaml"---
 not: [yaml
 ---
-:---
+    :---
 ignored
 ---
-7
+    7
 ```
 
 ### Hidden directives
@@ -1129,6 +1129,24 @@ ignored
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
+
+hidden form のどちらでも、その後で文が続く行は、文より 1 段深く字下げします。
+Prettier が、行末のコメントの後で文が続く行を、
+字下げするのと同じです（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+mermaid.js はこの字下げを読みません。
+文の後ろに付いた hidden form は、そのような行ではありません。
+ディレクティブやコメントで始まる行も、同じように字下げします。
+改行を含むディレクティブやコメントの中の行は、書かれたまま残します。
+
+[fixture: pie/hidden-directives/continuation-directive-indented]
+[fixture: pie/hidden-directives/continuation-directive-at-first-column-indented]
+[fixture: pie/hidden-directives/continuation-directive-over-lines-indented]
+[fixture: pie/hidden-directives/continuation-comment-line-indented]
+[fixture: pie/hidden-directives/continuation-indented]
+
+`showData` より前の hidden form の後にある見出しの行も、そのような行です。
+
+[fixture: pie/hidden-directives/header-continuation-indented]
 
 [fixture: pie/hidden-directives/empty-title-suffix-kept]
 
@@ -1195,7 +1213,7 @@ EOF の閉じた形には共有の最後の LF を加えられます。
 ```mmd
 pie
   "Hidden": %%{}%%
-7
+    7
 ```
 
 ### Comments

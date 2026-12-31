@@ -34,10 +34,12 @@ import {
   withTrailing,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
+import { appendItems } from "./collections.ts"
 import {
   findFirstIndex,
   isSeparatorGapCharacter,
   isSpaceOrTab,
+  findTriviaBetween,
   textReadBeforeLineRule,
 } from "./source.ts"
 import { mergeRespelledAtoms, writtenWithRespellings } from "./spelling.ts"
@@ -237,6 +239,12 @@ export interface AtomLayout {
   /** Align these atoms after retained hidden LF, outside the hidden source. */
   readonly alignedGapsBefore?: ReadonlySet<number>
   /**
+   * The starts of the atoms after a hidden form whose new line, where the gap
+   * holds a line break, is one level deeper than the statement
+   * (docs/pie.md, docs/packet.md and docs/railroad.md, Hidden forms).
+   */
+  readonly continuationGapsBefore?: ReadonlySet<number>
+  /**
    * Whether a line that a comment region joins to the line before it starts at
    * the first column, as written, and not at the indentation of the trivia: the
    * whitespace before it is part of the text that the line before it ends
@@ -425,6 +433,39 @@ export function keepsLineBreakBefore(
 }
 
 /**
+ * The gap from `start` to `end` as written, except that each of its lines is
+ * indented by `indentation`, also a line that starts with a directive or a
+ * comment. An empty line and the lines inside a directive or a comment stay.
+ */
+function indentedLines(
+  source: Source,
+  start: number,
+  end: number,
+  indentation: string,
+): Doc[] {
+  const trivia = findTriviaBetween(source, start, end)
+  const printed: Doc[] = []
+  let from = start
+  for (
+    let lineBreak = source.text.indexOf("\n", start);
+    lineBreak !== -1 && lineBreak < end;
+    lineBreak = source.text.indexOf("\n", lineBreak + 1)
+  ) {
+    if (
+      trivia.some(({ range }) => range[0] <= lineBreak && lineBreak < range[1])
+    )
+      continue
+    let position = lineBreak + 1
+    while (isSpaceOrTab(source.text.charAt(position))) position++
+    if ("\r\n".includes(source.text.charAt(position))) continue
+    printed.push(printAsWritten(source, from, lineBreak + 1), indentation)
+    from = position
+  }
+  printed.push(printAsWritten(source, from, end))
+  return printed
+}
+
+/**
  * Prints atoms with the gaps between them.
  *
  * Within a line, a run of whitespace becomes one space, or what the gap's
@@ -510,22 +551,39 @@ export function printAtoms(
         textGap === null &&
         layout.writtenGapsBefore?.has(atom.start) === true
       ) {
-        // An explicitly aligned atom after a hidden form keeps the consumed
-        // LF and closer padding, while its new line uses the statement depth
-        // (docs/cynefin.md, Hidden forms). Other hidden gaps remain exact.
-        const lastBreak = source.text.lastIndexOf("\n", atom.start - 1)
-        if (
-          layout.alignedGapsBefore?.has(atom.start) === true &&
-          lastBreak >= previous.end &&
-          [...source.text.slice(lastBreak + 1, atom.start)].every(
-            (character) => character === " " || character === "\t",
+        // A new line after a hidden form keeps the consumed LF and closer
+        // padding. An aligned atom uses the statement depth there
+        // (docs/cynefin.md, Hidden forms), and each line of a continuation one
+        // level more. Other hidden gaps remain exact.
+        const depth =
+          layout.alignedGapsBefore?.has(atom.start) === true
+            ? indentation.statement
+            : undefined
+        if (layout.continuationGapsBefore?.has(atom.start) === true) {
+          appendItems(
+            current,
+            indentedLines(
+              source,
+              previous.end,
+              atom.start,
+              indentation.continuation,
+            ),
           )
-        ) {
-          current.push(
-            printAsWritten(source, previous.end, lastBreak + 1),
-            indentation.statement,
-          )
-        } else current.push(printAsWritten(source, previous.end, atom.start))
+        } else {
+          const lastBreak = source.text.lastIndexOf("\n", atom.start - 1)
+          if (
+            depth !== undefined &&
+            lastBreak >= previous.end &&
+            [...source.text.slice(lastBreak + 1, atom.start)].every(
+              (character) => character === " " || character === "\t",
+            )
+          ) {
+            current.push(
+              printAsWritten(source, previous.end, lastBreak + 1),
+              depth,
+            )
+          } else current.push(printAsWritten(source, previous.end, atom.start))
+        }
         current.push(printAtomText(source, atom))
         currentEndsWithWhitespace = endsWithSpaceOrTab(text)
         previous = atom

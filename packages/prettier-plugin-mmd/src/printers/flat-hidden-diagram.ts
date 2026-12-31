@@ -364,7 +364,14 @@ export function createFlatHiddenDiagramPrinter<
             ),
           }
         : printedLayout,
-      { statement: "", continuation: "" },
+      {
+        statement: "",
+        // A header of one line holds no continuation.
+        continuation:
+          (printedLayout.continuationGapsBefore?.size ?? 0) > 0
+            ? indentationOf(options, 1)
+            : "",
+      },
     )
     const opening = openingLine(printedHeader.doc, block, false)
     // Judge the line without its colon after directives are removed, rather
