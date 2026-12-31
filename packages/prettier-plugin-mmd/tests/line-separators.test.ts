@@ -650,6 +650,11 @@ const examples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\nA\u2028--> B\n",
     "stateDiagram-v2\n  A\u2028--> B\n",
   ],
+  [
+    "a state diagram: a directive after %% after a U+2028 and a line break that stay",
+    "stateDiagram-v2\naccTitle: \u2028\n%%%%{x}%%\n",
+    "stateDiagram-v2\n  accTitle: \u2028\n%%%%{x}%%\n",
+  ],
 ]
 
 /**
@@ -946,6 +951,21 @@ const semicolonExamples: readonly (readonly [string, string, string])[] = [
  *   that it needs after the `:`, and the printer would drop it.
  */
 const sequenceExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "a title with U+2028 before percent signs that end the line",
+    "sequenceDiagram\ntitle\u2028%%\nA->>B: x\n",
+    "sequenceDiagram\n  title\u2028%%\n  A ->> B: x\n",
+  ],
+  [
+    "a title with U+2029 after a directive that touches the keyword, where white-space is declared",
+    '%%{init: {"themeCSS": "* { white-space: pre; }"}}%%\nsequenceDiagram\ntitle%%{x}%%\u2029T\n',
+    '%%{init: {"themeCSS": "* { white-space: pre; }"}}%%\nsequenceDiagram\n  title %%{x}%%T\n',
+  ],
+  [
+    "a directive after %% after a U+2029 and a line break that are left out after accTitle of a sequence diagram",
+    "sequenceDiagram\naccTitle:\n\u2029%%%%{x}%%\n",
+    "sequenceDiagram\n  accTitle: %% %%{x}%%\n",
+  ],
   [
     "a diagram comment joined past a closed directive that holds U+2028",
     "sequenceDiagram\n# native\u2028%% first\n%% middle\n%%{x:\u2028}%%%% last\nremainder\nAlice->>Bob: x\n",
@@ -1616,6 +1636,16 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\nloop a  b\u2028c  style:#b;;\nA ->> B: x\nend\n",
     "sequenceDiagram\n  loop a  b\u2028c  style:#b;;\n    A ->> B: x\n  end\n",
   ],
+  [
+    "a directive after %% after a U+2028 that is printed after accTitle of a sequence diagram",
+    "sequenceDiagram\naccTitle: \u2028%%%%{x}%%\nAlice->>Bob: x\n",
+    "sequenceDiagram\n  accTitle: \u2028%%%%{x}%%\n  Alice ->> Bob: x\n",
+  ],
+  [
+    "a title with U+2028 after a directive that touches the keyword, where white-space is declared",
+    '%%{init: {"themeCSS": "* { white-space: pre; }"}}%%\nsequenceDiagram\ntitle%%{x}%%\u2028T\n',
+    '%%{init: {"themeCSS": "* { white-space: pre; }"}}%%\nsequenceDiagram\n  title %%{x}%%T\n',
+  ],
 ]
 
 /**
@@ -1632,6 +1662,26 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
  *   the `;` ends it.
  */
 const flowchartExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "a directive after %% after a U+2029 and a line break that are left out after accTitle of a flowchart",
+    "flowchart LR\naccTitle:\n\u2029%%%%{x}%%\n",
+    "flowchart LR\n  accTitle: %% %%{x}%%\n",
+  ],
+  [
+    "a directive after %% after a U+2029 and a line break that are left out after accTitle of a swimlane",
+    "swimlane-beta LR\naccTitle:\n\u2029%%%%{x}%%\n",
+    "swimlane-beta LR\n  accTitle: %% %%{x}%%\n",
+  ],
+  [
+    "a directive after %% after a U+2028 that a joined flowchart accDescr line leaves out",
+    "flowchart LR\naccDescr: \u2028%%%%{x}%%\n",
+    "flowchart LR\n  accDescr: %% %%{x}%%\n",
+  ],
+  [
+    "a directive after %% after a U+2029 that a joined flowchart line leaves out",
+    "flowchart LR\naccTitle: \u2029%%%%{x}%%\n",
+    "flowchart LR\n  accTitle: %% %%{x}%%\n",
+  ],
   [
     "U+2029 that starts the line of an `end` and its direction statement",
     "flowchart TB\nsubgraph f\nA\n\u2029end; x direction TB\n",
@@ -3192,6 +3242,26 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     'flowchart TD\naccDescr {style\u2028:#x;a;}\u2028C["d"]\n',
     'flowchart TD\n  accDescr {style\u2028:#x;a;} C["d"]\n',
   ],
+  [
+    "a directive after %% after a U+2028 that a joined flowchart line leaves out",
+    "flowchart LR\naccTitle: \u2028%%%%{x}%%\n",
+    "flowchart LR\n  accTitle: %% %%{x}%%\n",
+  ],
+  [
+    "a directive after %% after a U+2028 that a joined swimlane line leaves out",
+    "swimlane-beta TB\naccTitle: \u2028%%%%{x}%%\n",
+    "swimlane-beta TB\n  accTitle: %% %%{x}%%\n",
+  ],
+  [
+    "a directive after %% after a U+2028 that a joined agentflow line leaves out",
+    "agentflow-beta TB\naccTitle: \u2028%%%%{x}%%\n",
+    "agentflow-beta TB\n  accTitle: %% %%{x}%%\n",
+  ],
+  [
+    "a directive after %% after a U+2028 that a directive keeps in a flowchart line",
+    "flowchart LR\naccTitle: \u2028%%{y}%%%%%%{x}%%\n",
+    "flowchart LR\n  accTitle: \u2028%%{y}%%%%%%{x}%%\n",
+  ],
 ]
 
 /**
@@ -3254,6 +3324,11 @@ const classLineSeparatorExamples: readonly (readonly [
   string,
   string,
 ])[] = [
+  [
+    "a directive after %% after a U+2029 and a line break that are left out after accTitle of a class diagram",
+    "classDiagram\naccTitle:\n\u2029%%%%{x}%%\n",
+    "classDiagram\n  accTitle: %% %%{x}%%\n",
+  ],
   [
     "U+2028 between a partly backquoted class name and the `:` of its label",
     "classDiagram\na`ccTitle`\u2028: x\n",
@@ -3492,6 +3567,11 @@ const classLineSeparatorExamples: readonly (readonly [
  * one is printed as written (docs/er.md, Line separators).
  */
 const erExamples: readonly (readonly [string, string, string])[] = [
+  [
+    "a directive after %% after a U+2029 and a line break that are left out after accTitle of an ER diagram",
+    "erDiagram\naccTitle:\n\u2029%%%%{x}%%\n",
+    "erDiagram\n  accTitle: %% %%{x}%%\n",
+  ],
   [
     "U+2028 between two ER attributes whose types hold `~` on a line with a `;`",
     'erDiagram\nA { List~int~ a "x;"\u2028List~str~ b }\n',
@@ -7082,6 +7162,11 @@ const ganttLineSeparatorExamples: readonly (readonly [
   string,
 ])[] = [
   [
+    "a directive after %% after a U+2029 and a line break that are left out after accTitle of a gantt chart",
+    "gantt\naccTitle:\n\u2029%%%%{x}%%\n",
+    "gantt\n  accTitle: %% %%{x}%%\n",
+  ],
+  [
     "U+2028 between the header and a statement",
     "gantt\u2028title T\n",
     "gantt\n  title T\n",
@@ -7366,6 +7451,16 @@ const ganttLineSeparatorExamples: readonly (readonly [
     `gantt\na      :a1, 1d\u2028\n${"b".repeat(69)} :x\n`,
     `gantt\n  a${" ".repeat(69)}: a1, 1d\n  ${"b".repeat(69)} : x\n`,
   ],
+  [
+    "a directive after %% after a U+2028 that is printed after accTitle",
+    "gantt\naccTitle: \u2028%%%%{x}%%\nsection S\n",
+    "gantt\n  accTitle: \u2028%%%%{x}%%\n  section S\n",
+  ],
+  [
+    "a directive after %% after a line break that a directive keeps after accTitle",
+    "gantt\naccTitle:\n\u2028%%{y}%%%%%%{x}%%\nsection S\n",
+    "gantt\n  accTitle:\n    %%{y}%%%%%%{x}%%\n  section S\n",
+  ],
 ]
 
 /**
@@ -7586,6 +7681,11 @@ const journeyLineSeparatorExamples: readonly (readonly [
   string,
   string,
 ])[] = [
+  [
+    "a directive after %% after a U+2029 and a line break that are left out after accTitle of a journey",
+    "journey\naccTitle:\n\u2029%%%%{x}%%\n",
+    "journey\n  accTitle: %% %%{x}%%\n",
+  ],
   [
     "U+2028 between the header and a statement",
     "journey\u2028title T\n",
@@ -7859,6 +7959,11 @@ const requirementLineSeparatorExamples: readonly (readonly [
   string,
   string,
 ])[] = [
+  [
+    "a directive after %% after a U+2029 and a line break that are left out after accTitle of a requirement diagram",
+    "requirementDiagram\naccTitle:\n\u2029%%%%{x}%%\n",
+    "requirementDiagram\n  accTitle: %% %%{x}%%\n",
+  ],
   [
     "U+2028 between a directive and the colon of an accessibility title before a direction in a requirement diagram",
     "requirementDiagram\nelement a {\n}\naccTitle%%{x}%%\u2028:\ndirection LR\n",
@@ -9151,6 +9256,16 @@ const timelineLineSeparatorExamples: readonly (readonly [
   string,
 ])[] = [
   [
+    "a directive after %% after a U+2029 and a line break that are left out after accTitle of a timeline",
+    "timeline\naccTitle:\n\u2029%%%%{x}%%\n",
+    "timeline\n  accTitle: %% %%{x}%%\n",
+  ],
+  [
+    "a directive after %% after a U+2029 that is left out of a description block",
+    "timeline\naccDescr {\u2029%%%%{x}%%\n}\n",
+    "timeline\n  accDescr: %% %%{x}%%\n",
+  ],
+  [
     "a directive after %% that a directive and a space separate from a U+2028",
     "timeline\nA\u2028%%{y}%% %%%%{x}%%\nB\n",
     "timeline\n  A\u2028%%{y}%% %%%%{x}%%\n  B\n",
@@ -9639,6 +9754,11 @@ const xychartLineSeparatorExamples: readonly (readonly [
   string,
 ])[] = [
   [
+    "a directive after %% after a U+2029 and a line break that are left out after accTitle of an XY chart",
+    "xychart\naccTitle:\n\u2029%%%%{x}%%\n",
+    "xychart\n  accTitle: %% %%{x}%%\n",
+  ],
+  [
     "xychart/multi-line-statements/header-comment-region-ls",
     "xychart-beta\u2028%% orientation\n horizontal\n",
     "xychart-beta\u2028%% orientation\n horizontal\n",
@@ -9809,6 +9929,11 @@ const quadrantLineSeparatorExamples: readonly (readonly [
   string,
   string,
 ])[] = [
+  [
+    "a directive after %% after a U+2029 and a line break that are left out after accTitle of a quadrant chart",
+    "quadrantChart\naccTitle:\n\u2029%%%%{x}%%\n",
+    "quadrantChart\n  accTitle: %% %%{x}%%\n",
+  ],
   [
     "U+2028 after a text in quotes",
     'quadrantChart\nquadrant-1 "A"\u2028\n',
@@ -10008,6 +10133,16 @@ const quadrantLineSeparatorExamples: readonly (readonly [
     "U+3000 and U+FEFF at the ends of a text and a name",
     "quadrantChart\nquadrant-1 \u3000A\ufeff\n\ufeffB\u3000: [0.3, 0.6]\n",
     "quadrantChart\n  quadrant-1 A\n  B: [0.3, 0.6]\n",
+  ],
+  [
+    "U+2028 before a directive that a U+2028 cuts, with two spaces inside the title",
+    "quadrantChart\ntitle \u2028 %%{init: {\u2028}}%% a  b\nx-axis A\n",
+    "quadrantChart\n  title %%{init: {\u2028}}%% a b\n  x-axis A\n",
+  ],
+  [
+    "U+2028 before a directive that a U+2028 cuts, with a tab inside the title",
+    "quadrantChart\ntitle \u2028%%{init: {\u2028}}%% a\tb\n",
+    "quadrantChart\n  title %%{init: {\u2028}}%% a b\n",
   ],
   [
     "U+2028 before the directive of a title of directives only at the end of the text",
@@ -18550,6 +18685,11 @@ const architectureDirectiveEndExamples: readonly (readonly [
   string,
   string,
 ])[] = [
+  [
+    "architecture title: a no-break space and U+2028 before a directive that another follows",
+    "title T\u00a0\u2028%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
+  ],
   [
     "a no-break space after the last directive of a title of an architecture diagram",
     "title T  %%{x}%%\u00a0",
@@ -27185,6 +27325,21 @@ describe("a comment after the directives that end the title or the value of an a
 /** C4 lexical whitespace can be a bare prefix or a value character. */
 const c4Examples: readonly (readonly [string, string, string])[] = [
   [
+    "c4: title-ls-before-percent-signs-ending-the-line",
+    'C4Context\ntitle\u2028%%\nPerson(a,"A")\n',
+    'C4Context\n  title\u2028%%\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: acc-description-ls-before-percent-signs-ending-the-line",
+    'C4Context\naccDescription\u2028%%\nPerson(a,"A")\n',
+    'C4Context\n  accDescription\u2028%%\n  Person(a, "A")\n',
+  ],
+  [
+    "a directive after %% after a U+2029 and a line break that are left out after accTitle of a C4 diagram",
+    "C4Context\naccTitle:\n\u2029%%%%{x}%%\n",
+    "C4Context\n  accTitle: %% %%{x}%%\n",
+  ],
+  [
     "c4: empty-header-opener-tab",
     'C4Context accDescr \t{\n%% keep\n}\nPerson(a,"A")\n',
     'C4Context accDescr {\n  %% keep\n}\n  Person(a, "A")\n',
@@ -28543,6 +28698,11 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     "c4: no-break-space-after-description-directive",
     'C4Context\naccDescr:%%{x}%%\u00a0\nSystem(a,"A")\n',
     'C4Context\n  accDescr:%%{x}%%\u00a0\n    System(a,"A")\n',
+  ],
+  [
+    "c4: percent-signs-after-ls-starting-acc-description",
+    "C4Context\naccDescription \u2028%%%%{x}%%\n",
+    "C4Context\n  accDescription \u2028%%%%{x}%%\n",
   ],
 ]
 

@@ -1577,6 +1577,8 @@ sequenceDiagram
 `title%%{init: {}}%% U` を `title %%{init: {}}%%U` と印字します。
 そこでディレクティブがいくつか続いて接する場合、
 空白を置くのは最初のディレクティブの前だけです。
+その 1 文字が U+2028 か U+2029 のときも、空白と同じに扱います。
+ただし、[行区切り](#行区切り)の節が残す所は除きます。
 ディレクティブと空白だけのタイトルは、書かれたまま残します。
 その 1 文字の後のディレクティブはテキストの一部で、
 テキストの先頭の空白とタブは、キーワードの後の空白 1 つに合わせ、
@@ -1607,6 +1609,10 @@ sequenceDiagram
 [fixture: title/title-white-space-directives-touching-keyword-line-break-one-space-moved]
 [fixture: title/title-white-space-directive-start-blanks-kept]
 [fixture: title/title-white-space-directive-touching-text-kept]
+[test: a sequence title with U+2028 after a directive that touches the keyword]
+[test: a sequence title with U+2029 after a directive that touches the keyword]
+[test: a title with U+2028 after a directive that touches the keyword, where white-space is declared]
+[test: a title with U+2029 after a directive that touches the keyword, where white-space is declared]
 
 mermaid.js はキーワードの後の空白 1 文字を読み、それは改行でもよく、
 その後のすべてを、先頭と末尾の空白も含めてタイトルに入れ、
@@ -1697,11 +1703,8 @@ sequenceDiagram
 対象にするどの版も拒否します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-そこにあるのがコメント行だけで、どの行も先頭の `%%` の後にテキストがあり、
-そのテキストに `%%` がなく、title に `white-space` が宣言されていなければ、
-そのコメント行と本文を `title` より 1 段深く印字します（詳しくは
 [コメントやディレクティブの前後の構造の継続行](./compatibility.ja.md#コメントやディレクティブの前後の構造の継続行)
-を参照）。
+が字下げする title は、コメント行と本文を `title` より 1 段深く置きます。
 それ以外の title は、本文の字下げを含めて原文をすべて保ちます。
 
 [fixture: title/comment-line-indented]
@@ -2751,7 +2754,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   sequence と C4 のタイトルでは、テキストが何で始まっても印字します。
   mermaid.js は、そこでは空白の後のテキストを、
   この文字の後と同じに読むからです。
-  ただし、後に空白文字しかないとき、
+  ただし、後に空白文字しかないとき、後にあるのが行を終える `%%` のとき、
   その隙間のすぐ後のディレクティブからタイトルのテキストが始まるとき、
   C4 の title でディレクティブの後にテキストが続くときは、書かれたまま残します。
   XY チャートのタイトルと軸のタイトルはこのテキストではなく、
@@ -2768,6 +2771,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
 
   [test: whitespace after a separator of a sequence title]
   [test: a title that starts with a mark after a separator]
+  [test: a title with U+2028 before percent signs that end the line]
   [test: U+2028 before a direction that a directive splits, in a class diagram, stays]
   [test: U+2028 before a class name with a direction that a directive splits stays]
   [test: U+2028 before a word that starts like direction in a class diagram]

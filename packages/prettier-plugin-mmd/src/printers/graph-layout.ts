@@ -29,6 +29,8 @@ import {
   spansLinesThatCannotJoin,
   walk,
 } from "./layout.ts"
+import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
+import { findFlowchartKeptLines } from "./flowchart-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   holdsJoiningRegion,
@@ -636,6 +638,32 @@ export function layoutGraphAccessibility(
     default:
       return null
   }
+}
+
+/**
+ * Whether `layoutGraphAccessibility` joins the line of `statement`, an
+ * `accTitle:` or `accDescr:` line of a flowchart or an agentflow diagram, which
+ * leaves out a U+2028 or a U+2029 between its `:` and its text.
+ */
+export function joinsGraphAccessibilityLine(
+  source: Source,
+  statement: { readonly type: string; readonly range: Range },
+): boolean {
+  let kept: KeptLines
+  switch (statement.type) {
+    case "AgentflowAccTitleStatement":
+    case "AgentflowAccDescrStatement":
+      kept = findAgentflowKeptLines(source)
+      break
+    case "FlowchartAccTitleStatement":
+    case "FlowchartAccDescrStatement":
+      kept = findFlowchartKeptLines(source)
+      break
+    default:
+      return false
+  }
+  const [start, end] = statement.range
+  return !keepsGraphAccessibility(source, start, end, kept)
 }
 
 /**

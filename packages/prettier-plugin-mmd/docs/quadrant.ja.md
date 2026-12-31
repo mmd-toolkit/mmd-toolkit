@@ -1633,6 +1633,8 @@ U+2028 か U+2029 が切るディレクティブの前のものは残しませ�
 [test: U+2028 in an accessibility text] [test: U+2028 in a string]
 [test: U+2028 around the arrow of an axis] [test: U+2028 in the name of a class]
 [test: U+2028 at the start of a title] [test: U+2029 at the start of a title]
+[test: U+2028 before a directive that a U+2028 cuts, with two spaces inside the title]
+[test: U+2028 before a directive that a U+2028 cuts, with a tab inside the title]
 [test: U+2028 before the directive of a title of directives only]
 [test: U+2029 before the directive of a title of directives only]
 [test: a whitespace character that is no space or tab at the start of a title, in each group]

@@ -1495,12 +1495,14 @@ one space before it: `title%%{init: {}}%% U` is printed
 `title: %%{init: {}}%% V`. Where the frontmatter or directives of the diagram
 declare `white-space` for the title, that whitespace character is left out
 instead: `title%%{init: {}}%% U` is printed `title %%{init: {}}%%U`; of several
-directives that touch there, only the first takes the space. A title of
-directives and whitespace only stays as written. A directive after that
-character is part of the text, and the spaces and tabs at the start of the text
-join the one space after the keyword, and those between the directive and the
-rest of the text are printed as one space, but not where the frontmatter or
-directives of the diagram declare
+directives that touch there, only the first takes the space. Where that
+character is a U+2028 or a U+2029, it is treated as a space there, except where
+[Line separators](#line-separators) keeps it. A title of directives and
+whitespace only stays as written. A directive after that character is part of
+the text, and the spaces and tabs at the start of the text join the one space
+after the keyword, and those between the directive and the rest of the text are
+printed as one space, but not where the frontmatter or directives of the diagram
+declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 for the title, which draws them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)):
@@ -1519,7 +1521,12 @@ title/title-white-space-directive-touching-keyword-space-moved] [fixture:
 title/title-white-space-directives-touching-keyword-one-space-moved] [fixture:
 title/title-white-space-directives-touching-keyword-line-break-one-space-moved]
 [fixture: title/title-white-space-directive-start-blanks-kept] [fixture:
-title/title-white-space-directive-touching-text-kept]
+title/title-white-space-directive-touching-text-kept] [test: a sequence title
+with U+2028 after a directive that touches the keyword] [test: a sequence title
+with U+2029 after a directive that touches the keyword] [test: a title with
+U+2028 after a directive that touches the keyword, where white-space is
+declared] [test: a title with U+2029 after a directive that touches the keyword,
+where white-space is declared]
 
 mermaid.js reads one whitespace character after the keyword, which may be a line
 break, and keeps everything after it in the title, the whitespace at its start
@@ -1606,12 +1613,10 @@ printed after the one space, the comment would stand on the line of the keyword,
 and the next line would be read as a statement, which every version that counts
 rejects (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where only comment lines that hold text, and no further `%%`, stand there, and
-no `white-space` is declared for the title, they and the text are printed one
-level deeper than `title`, as
+Except for a title that
 [Structural continuations around comments and directives](./compatibility.md#structural-continuations-around-comments-and-directives)
-says. Otherwise the title keeps its complete source, including the text's
-indentation.
+indents, whose comment lines and text stand one level deeper than `title`, the
+title keeps its complete source, including the text's indentation.
 
 [fixture: title/comment-line-indented] [fixture:
 title/colon-comment-line-indented] [fixture:
@@ -2681,20 +2686,22 @@ characters as escapes too (see
   printed. In the title of a sequence diagram and of a C4 diagram it is printed
   whatever the text starts with, since mermaid.js reads the text there after a
   space as after the character. It stays as written where only whitespace
-  follows it, where a directive right after it starts the text of such a title,
-  and where text follows a directive in the title of a C4 diagram. In an XY
-  chart the title and the titles of the axes are no such texts: a gap before
-  their words is printed. In a state diagram a gap before a word outside an
-  `accDescr` block stays as written, where the gap before a mark is printed. The
-  statements that stand on the line of the header of a timeline that has a
-  direction stay as written, since a version that reads no direction draws their
-  text as the text of a period (`timeline TD title`, U+2028, and `T` is drawn
-  differently with a space in 10.9.8 and 11.7.0), and so does the word `as` that
-  ends a participant or an actor of a sequence diagram (`participant A`, U+2028,
-  and `as` is drawn differently with a space in 10.9.8 and 11.7.0).
+  follows it, where what follows it is a `%%` that ends the line, where a
+  directive right after it starts the text of such a title, and where text
+  follows a directive in the title of a C4 diagram. In an XY chart the title and
+  the titles of the axes are no such texts: a gap before their words is printed.
+  In a state diagram a gap before a word outside an `accDescr` block stays as
+  written, where the gap before a mark is printed. The statements that stand on
+  the line of the header of a timeline that has a direction stay as written,
+  since a version that reads no direction draws their text as the text of a
+  period (`timeline TD title`, U+2028, and `T` is drawn differently with a space
+  in 10.9.8 and 11.7.0), and so does the word `as` that ends a participant or an
+  actor of a sequence diagram (`participant A`, U+2028, and `as` is drawn
+  differently with a space in 10.9.8 and 11.7.0).
 
   [test: whitespace after a separator of a sequence title] [test: a title that
-  starts with a mark after a separator] [test: U+2028 before a direction that a
+  starts with a mark after a separator] [test: a title with U+2028 before
+  percent signs that end the line] [test: U+2028 before a direction that a
   directive splits, in a class diagram, stays] [test: U+2028 before a class name
   with a direction that a directive splits stays] [test: U+2028 before a word
   that starts like direction in a class diagram] [test: U+2028 before a word

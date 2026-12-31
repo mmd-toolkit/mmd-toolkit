@@ -9524,9 +9524,10 @@ stays as written, with the spaces and tabs after it: `title T`, a space,
 other count as one directive: `title T`, U+00A0, `%%{x}%%`, and `%%{y}%%` is
 printed `title T %%{x}%%%%{y}%%`, with or without spaces and tabs after the
 last. The run before a directive that another directive follows after a space or
-a tab keeps whitespace other than spaces and tabs as written, and so does
-U+0085, which is no whitespace to mermaid.js: `title T`, U+00A0, `%%{x}%%`, a
-space, and `%%{y}%%` is printed as it is.
+a tab, where it holds no U+2028 and no U+2029, keeps whitespace other than
+spaces and tabs as written, and so does U+0085, which is no whitespace to
+mermaid.js: `title T`, U+00A0, `%%{x}%%`, a space, and `%%{y}%%` is printed as
+it is.
 
 The diagram types named here are those that this paragraph changes. In the
 recorded pairs, mermaid.js draws the text of their lines the same with the
@@ -9687,7 +9688,8 @@ it and two spaces after it] [test: railroad title: a closed directive that holds
 a U+2028, two spaces before it and two spaces after it] [test: pie title: a
 closed directive that holds a U+2028, two spaces before it and nothing after it]
 [test: radar title: a closed directive that holds a U+2029, U+00A0 before it and
-nothing after it]
+nothing after it] [test: architecture title: a no-break space and U+2028 before
+a directive that another follows]
 
 mermaid.js reads one whitespace character after the keyword and keeps the rest
 in the Db, so the Db of the printed text differs from the Db of the written
@@ -19526,19 +19528,33 @@ the end of its last style, which the comparison does not take (see
 row, the `linkStyle` rows, and the Venn row above name the places where the
 space does more.
 
-A directive right after a `%%` stays touching in every diagram type where only
-whitespace, line breaks, and directives stand between the `%%` and a U+2028 or a
-U+2029 that is printed, or the start of a text that is no title and no
-accessibility text.
+A directive right after a `%%` stays touching in every diagram type in two
+cases: where the `%%` is printed at the start of a line, or after a printed
+U+2028 or U+2029 with only whitespace and directives between; and where the `%%`
+starts a text that is no title and no accessibility text. The `%%` is printed at
+the start of a line after a comment, and after a line break that stays, as in
+`accTitle:`, a line break, and `%%{y}%%%%%%{x}%%` of a Gantt chart. Where the
+line break after a directive is joined, the directive after the `%%` takes the
+space: `accTitle: %%{y}%%`, a line break, and `%%%%{x}%%` is printed
+`accTitle: %%{y}%%%% %%{x}%%`.
 
-After a U+2028 or a U+2029, a space would make the `%%` a comment that
-mermaid.js removes, and a text that is drawn then loses the `%%` in the drawing.
-
+[fixture: gantt/directives/line-end-percent-signs-after-comment-line-kept]
+[fixture: gantt/directives/line-end-percent-signs-after-title-comment-line-kept]
+[fixture: flowchart/directives/line-end-percent-signs-after-comment-line-kept]
+[fixture:
+gantt/directives/line-end-percent-signs-after-directive-line-break-kept]
+[fixture:
+gantt/directives/line-end-percent-signs-after-joined-line-break-spaced] [test: a
+directive after %% after a line break that a directive keeps after accTitle]
 [test: a directive after %% that follows a U+2028] [test: a directive after %%
 that follows a U+2029] [test: a directive after %% that a directive and a space
 separate from a U+2028] [test: a directive after %% after a U+2028 that starts a
 title] [test: a directive after %% after a U+2028 that follows a brace in a
 text]
+
+There a space would make the `%%` a comment that mermaid.js removes. A text that
+is drawn then loses the `%%` in the drawing, and mermaid.js can read the next
+statement as a title or an accessibility text.
 
 At the start of a line of a flowchart or a swimlane, a space removes the node
 `%%` in every version that counts.
@@ -19561,11 +19577,10 @@ directive stays touching too.
 [fixture: sequence/directives/line-end-percent-signs-starting-message-kept]
 
 In a title and in an accessibility line, the directive takes the space also
-where the `%%` starts the text, since mermaid.js draws the same with it:
-`title %%%%{x}%%` is printed `title %% %%{x}%%`, and `accDescr {%%%%{x}%%}`,
-which is printed as a line with a `:`, `accDescr: %% %%{x}%%`. A U+2028 or a
-U+2029 that starts an accessibility text is left out, and the directive takes
-the space there too.
+where the `%%` starts the text on the line of the keyword or the `:`, since
+mermaid.js draws the same with it: `title %%%%{x}%%` is printed
+`title %% %%{x}%%`, and `accDescr {%%%%{x}%%}`, which is printed as a line with
+a `:`, `accDescr: %% %%{x}%%`.
 
 [fixture: gantt/directives/line-end-percent-signs-after-title-line-break-spaced]
 [fixture: gantt/directives/line-end-percent-signs-after-block-line-break-spaced]
@@ -19576,9 +19591,50 @@ flowchart/directives/line-end-swimlane-percent-signs-starting-accdescr-spaced]
 [fixture: journey/directives/line-end-percent-signs-starting-title-spaced]
 [fixture: sequence/directives/line-end-percent-signs-starting-title-spaced]
 [fixture: timeline/directives/line-end-percent-signs-starting-title-spaced]
+
+A U+2028 or a U+2029 that starts an accessibility text is left out in these
+places, and the directive takes the space there too: in a description block that
+is printed as a line with a `:`; in an `accTitle:` or `accDescr:` line of a
+flowchart, a swimlane, or an agentflow diagram with no directive before its
+text; and, in a diagram other than a state diagram, where a line break and no
+directive stands before the text.
+
 [test: a directive after %% after a U+2028 that is left out of a description
 block] [test: a directive after %% after a U+2028 that is left out after
-accTitle]
+accTitle] [test: a directive after %% after a U+2028 that a joined flowchart
+line leaves out] [test: a directive after %% after a U+2028 that a joined
+swimlane line leaves out] [test: a directive after %% after a U+2028 that a
+joined agentflow line leaves out] [test: a directive after %% after a U+2029 and
+a line break that are left out after accTitle of a class diagram] [test: a
+directive after %% after a U+2029 and a line break that are left out after
+accTitle of an ER diagram] [test: a directive after %% after a U+2029 and a line
+break that are left out after accTitle of a gantt chart] [test: a directive
+after %% after a U+2029 and a line break that are left out after accTitle of a
+journey] [test: a directive after %% after a U+2029 and a line break that are
+left out after accTitle of a requirement diagram] [test: a directive after %%
+after a U+2029 and a line break that are left out after accTitle of an XY chart]
+[test: a directive after %% after a U+2029 and a line break that are left out
+after accTitle of a quadrant chart] [test: a directive after %% after a U+2029
+and a line break that are left out after accTitle of a sequence diagram] [test:
+a directive after %% after a U+2029 and a line break that are left out after
+accTitle of a C4 diagram] [test: a directive after %% after a U+2029 and a line
+break that are left out after accTitle of a timeline] [test: a directive after
+%% after a U+2029 that is left out of a description block] [test: a directive
+after %% after a U+2029 and a line break that are left out after accTitle of a
+flowchart] [test: a directive after %% after a U+2029 and a line break that are
+left out after accTitle of a swimlane] [test: a directive after %% after a
+U+2028 that a joined flowchart accDescr line leaves out] [test: a directive
+after %% after a U+2029 that a joined flowchart line leaves out]
+
+Where the character is printed, as in `accTitle: `, a U+2028, and `%%%%{x}%%` of
+a Gantt chart, the directive stays touching.
+
+[test: a directive after %% after a U+2028 that is printed after accTitle]
+[test: a directive after %% after a U+2028 that is printed after accTitle of a
+sequence diagram] [test: a directive after %% after a U+2028 that a directive
+keeps in a flowchart line] [test: c4:
+percent-signs-after-ls-starting-acc-description] [test: a state diagram: a
+directive after %% after a U+2028 and a line break that stay]
 
 Where a character of the text stands before the `%%`, in a diagram type where
 the `%%` is part of the text, the drawing is the same with the space, so the
@@ -20031,9 +20087,12 @@ text, and no further `%%`, stand between the keyword and the text: `title`,
 `%% c`, and `T` on three lines are printed with the comment line and `T` one
 level deeper than `title`, and so are they with empty lines beside the comment
 lines. A title with anything else between them is printed as the title rule of
-its diagram type says. So is a C4 title whose text is a direction (see
-[Title and accDescription](./c4.md#title-and-accdescription)), and a title where
-the frontmatter or directives of the diagram declare `white-space` for it, which
+its diagram type says. So is a title whose value holds only whitespace and
+directives, which stays written, a C4 title whose text is a direction (see
+[Title and accDescription](./c4.md#title-and-accdescription)), a timeline title
+that starts with a `#` after more than one whitespace character (see
+[Titles and sections](./timeline.md#titles-and-sections)), and a title where the
+frontmatter or directives of the diagram declare `white-space` for it, which
 draws the indentation (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The title of a user journey is indented also where something else stands between
@@ -20041,6 +20100,7 @@ them (see [Multi-line statements](./journey.md#multi-line-statements)).
 
 [fixture: gantt/titles-and-sections/title-comment-and-empty-lines-indented]
 [fixture: c4/title-and-accdescription/title-comment-line-before-direction-kept]
+[fixture: timeline/titles-and-sections/title-comment-line-before-hash-kept]
 [fixture: gantt/titles-and-sections/comment-line-inside-indented] [fixture:
 timeline/titles-and-sections/comment-line-inside-indented] [fixture:
 sequence/title/comment-line-indented] [fixture:
@@ -20053,7 +20113,14 @@ gantt/titles-and-sections/title-comment-line-white-space-kept] [fixture:
 timeline/titles-and-sections/title-comment-line-white-space-kept] [fixture:
 sequence/title/title-comment-line-white-space-kept] [fixture:
 venn/title/title-comment-line-white-space-kept] [fixture:
-c4/title-and-accdescription/title-comment-line-white-space-kept]
+c4/title-and-accdescription/title-comment-line-white-space-kept] [fixture:
+venn/title/title-comment-line-blank-value-kept] [fixture:
+gantt/titles-and-sections/title-comment-line-blank-and-directive-value-kept]
+[fixture: venn/title/title-comment-and-empty-lines-indented] [fixture:
+gantt/titles-and-sections/title-comment-line-white-space-directive-kept]
+[fixture:
+c4/title-and-accdescription/title-comment-line-trailing-blanks-dropped]
+[fixture: sequence/title/comment-line-trailing-blanks-dropped]
 
 A state's separate opening brace aligns with its keyword. Callback-name
 whitespace through `(` in class remains value text.
@@ -20071,8 +20138,9 @@ The same rule covers Gantt click/calendar/list/accessibility structure, journey
 and timeline accessibility lines, quadrant points and accessibility, block
 structure, and XY chart headers, axes, plots and accessibility. It does not
 reindent literal text: Gantt settings/tasks/titles/sections, journey and
-timeline titles/sections, and timeline events retain their value-owned padding.
-Multiline labels and quoted values keep their internal columns.
+timeline titles/sections, and timeline events retain their value-owned padding,
+except in a title that is indented as above. Multiline labels and quoted values
+keep their internal columns.
 
 [fixture: gantt/multi-line-statements/structural-trivia-continuations] [fixture:
 journey/multi-line-statements/accessibility-trivia-continuations] [fixture:
