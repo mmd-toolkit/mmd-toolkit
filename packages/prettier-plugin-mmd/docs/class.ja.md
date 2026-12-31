@@ -1659,6 +1659,22 @@ sequence 図では `:` を前のものに接して書きます（詳しくは、
 [fixture: labels/acc-block-runs-collapsed] [fixture: labels/acctitle-runs-kept]
 [test: class accTitle runs beside U+2028, U+2029, and U+00A0]
 
+namespace のラベルの中の空白とタブの連なりは、両端のものも含めて、
+空白 1 つで印字します。
+mermaid.js はラベルを同じに描くからです。
+`namespace N["a  b"]` は `namespace N["a b"]` と印字します。
+連なりを保つタグと、
+宣言された `white-space` があるときは残します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+
+[fixture: labels/namespace-label-run-collapsed]
+[fixture: labels/namespace-label-ends-run-collapsed]
+[fixture: labels/namespace-label-tag-runs-kept]
+[fixture: labels/namespace-label-white-space-runs-kept]
+[fixture: labels/namespace-label-white-space-nested-classdef-runs-kept]
+[fixture: labels/namespace-label-tabs-collapsed]
+
 クラスや namespace の角括弧の間の文字列は、括弧との間に何も置きません。
 名前と `[` の間にも何も置きません。
 `namespace Auth ["x"]` は `namespace Auth["x"]` に、
@@ -3580,11 +3596,6 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
   を参照してください。
 
   [fixture: indentation/header-v2-kept]
-
-namespace のラベルも書かれたまま残します。
-`namespace N["alpha  beta"]` の 2 つの空白は残ります。
-
-[fixture: whitespace-between-tokens/namespace-label-run-kept]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。

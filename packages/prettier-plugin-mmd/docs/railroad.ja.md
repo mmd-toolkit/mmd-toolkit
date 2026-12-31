@@ -920,7 +920,7 @@ mermaid.js は IR の空の引用引数を値として読み、空呼出しを�
 
 IR、EBNF、PEG は両方の引用符とバックスラッシュエスケープを認めます。
 `'` で囲んだ文字列は `"` で囲んで印字しますが、内容に `'`、`"`、改行、U+2028、
-U+2029、バッククォート、`&`、`#`、`<` が含まれる場合は書かれたままにします。
+U+2029、バッククォート、`#`、`<` が含まれる場合は書かれたままにします。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `singleQuote` は読みません。
 ABNF は二重引用符だけを認め、バックスラッシュを普通の文字として読みます。
@@ -1903,7 +1903,7 @@ Prettier はそのコメントを括弧の中へ移すので、この隙間の�
 引数前のコメントは、その引数の通常の区切りの後に置き、
 引数まで空白1つを置きます。
 コンマや閉じ括弧の前のコメントは、前に空白 1 つ、後ろに空白なしで置きます。
-閉じ括弧は独立した行に置きます。
+複数行で印字する呼出しの閉じ括弧は、独立した行に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -1919,6 +1919,15 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [fixture: railroad/comments/ir-call-inline-spacing]
 
 [fixture: railroad/comments/ir-block-comments-after-gap-breaks]
+[fixture: railroad/comments/ir-two-comment-lines-before-closing]
+[fixture: railroad/comments/ir-percent-line-and-comment-before-closing]
+[fixture: railroad/comments/ir-closed-directive-and-comment-before-closing]
+[fixture: railroad/comments/ir-hidden-directive-before-closing]
+
+閉じていないディレクティブは後ろのテキストを改行も含めて取り込みます。
+それが最後の引数より下の行にあるときは、`)` との間に改行を足しません。
+
+[fixture: railroad/comments/ir-unclosed-directive-before-the-closing-kept]
 
 [fixture: railroad/comments/ir-call-constructor-nested]
 
@@ -2638,7 +2647,7 @@ IR の呼出しを引数の行へ配置した後の行で決めます。
 
 [fixture: railroad/semicolons/ir-rule-after-expanded-call]
 [fixture: railroad/semicolons/ir-rule-after-expanded-and-leaf-calls]
-[fixture: railroad/semicolons/ir-rule-after-call-that-keeps-its-closing]
+[fixture: railroad/semicolons/ir-rule-after-call-whose-closing-takes-a-line]
 
 引数の行に分けると読みが変わる規則は、この判断では分けず、ほかの規則は分けます。
 文字列の引用符は、ほかの呼出しと同じように決めます。
