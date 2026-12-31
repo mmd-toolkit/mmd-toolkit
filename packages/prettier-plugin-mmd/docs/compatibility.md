@@ -16827,15 +16827,14 @@ would drop the `;` there, and a second formatting would then put the statements
 on lines of their own. Where a flowchart, an agentflow, or a swimlane diagram
 splits the line before the block, as in `A; accDescr {style:#x;}`, the block
 stands on a line of its own and is printed `accDescr: style:#x`. In an ER
-diagram, a block that stands after a statement on its line
-goes to a line of its own, and its `;` is left out there too:
-`A accDescr {style:#x;}` is printed `A` and, on the next line,
-`accDescr: style:#x`. Where the line rule reads that `;` as a character of the
-text, the block stays as written: `A accDescr {style:#x;} style B fill:red;`,
-whose last `;` is the one that the rule ignores. In a sequence diagram, a
-quadrant chart, and an XY chart, a block written right after the header on its
-line goes below the header (see Statements one per line of
-[sequence](./sequence.md#statements-one-per-line) and of
+diagram, a block that stands after a statement on its line goes to a line of its
+own, and its `;` is left out there too: `A accDescr {style:#x;}` is printed `A`
+and, on the next line, `accDescr: style:#x`. Where the line rule reads that `;`
+as a character of the text, the block stays as written:
+`A accDescr {style:#x;} style B fill:red;`, whose last `;` is the one that the
+rule ignores. In a sequence diagram, a quadrant chart, and an XY chart, a block
+written right after the header on its line goes below the header (see Statements
+one per line of [sequence](./sequence.md#statements-one-per-line) and of
 [quadrant](./quadrant.md#statements-one-per-line)), and takes there the form
 that it takes on a line of its own: `sequenceDiagram accDescr {style:#x;}` is
 printed as `sequenceDiagram` and `accDescr: style:#x` on the next line. In
