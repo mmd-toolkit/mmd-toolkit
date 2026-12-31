@@ -62,14 +62,15 @@ with mermaid.js ignoring the same `;` (see
 [Statements one per line](#statements-one-per-line)), it does not stay one line:
 `treemap-beta "A;"`, a line break, and `"B": 1` is printed `treemap`, then
 `"A;"` and `"B": 1` one step in. Closed directives before the first row stand on
-a line of their own between the header and the row, touching each other, as
+a line of their own between the header and the row, touching each other, where
+no directive that is not closed stands between the same two, as
 [Directives between two statements](./compatibility.md#directives-between-two-statements)
-says. One that is not closed stays on the line of the header and takes the line
-break after it, as in `treemap%%{wrap x`, which leaves a row right after it
-without an indentation. Where a later row would then not be read as the tree has
-it, the section moves, with the directives before it at the start of its line,
-and the whitespace after them is shortened where it is wider than that
-indentation (see [Directives](#directives)).
+says. One that is not closed stays on the line of the header, with the closed
+ones there, and takes the line break after it, as in `treemap%%{wrap x`, which
+leaves a row right after it without an indentation. Where a later row would then
+not be read as the tree has it, the section moves, with the directives before it
+at the start of its line, and the whitespace after them is shortened where it is
+wider than that indentation (see [Directives](#directives)).
 
 [fixture: treemap/header/section-moved-before-a-root] [fixture:
 treemap/header/touching-section-moved] [fixture:

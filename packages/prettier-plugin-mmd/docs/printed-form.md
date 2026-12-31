@@ -1281,8 +1281,8 @@ as part of an HTML attribute (see
     flowchart/multi-line-values/accdescr-block-braces-kept-unclosed-directive-on-opening-line]
 
 - In every diagram type, a closed directive between two statements on one line,
-  or between the header and a statement after it on its line, which no directive
-  that is not closed follows on that line, stands on a line of its own:
+  or between the header and a statement after it on its line, stands on a line
+  of its own where no directive that is not closed stands between the same two:
   `C %%{init: {}}%% D` in an ER diagram is the three lines `C`,
   `%%{init: {}}%%`, and `D`. In a mindmap, a kanban board, and an ishikawa
   diagram, mermaid.js rejects such a line before the first node, so the
