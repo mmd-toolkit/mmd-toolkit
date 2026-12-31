@@ -156,7 +156,10 @@ export function layoutBlockHeader(
  *   continuations align; the lines of an `accDescr { ... }` block are
  *   lines of its text: keep their breaks and align their safe indentation
  *   (docs/sequence.md, Multi-line statements).
- * - A title is laid out by `layoutTitle`.
+ * - A title without a line break that is kept is laid out by `layoutTitle`.
+ *   One that keeps a line break stays as written, or, where
+ *   `indentsTitleLines` names it, is laid out like any statement over several
+ *   lines.
  * - A message has one space before and after its arrow (docs/sequence.md,
  *   Arrow spacing).
  * - A `:` before a text touches what comes before it and has one space

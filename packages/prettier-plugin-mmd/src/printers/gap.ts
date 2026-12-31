@@ -24,6 +24,7 @@ import {
   findLineFeedAfterDirectionSemicolon,
   findValueLineEnd,
   findSeparatorBeforeLastComment,
+  findLineFeedAfterDirective,
 } from "./kept-lines.ts"
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
@@ -61,7 +62,9 @@ import type {
 } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
 import { findReadData } from "./eventmodeling-layout.ts"
+import { joinsGraphAccessibilityLine } from "./graph-layout.ts"
 import { lineEndOf } from "./kept-lines.ts"
+import { findStateKeptLines } from "./state-kept-lines.ts"
 import { trimBlanks } from "./padded-text.ts"
 import { collapseRuns, isReachedByWhiteSpace } from "./text-runs.ts"
 import {
@@ -1506,15 +1509,17 @@ export interface LineEndPlace {
 
 /**
  * Whether the directive at `offset` follows a `%%` with only whitespace, line
- * breaks, and directives between the `%%` and a U+2028 or U+2029 that is
- * printed, or, unless `inTextLine`, the start of the text that holds the `%%`.
- * Such a directive stays touching (docs/compatibility.md, Directives at the end
- * of a line).
+ * breaks, and directives between the `%%` and a comment, a line break, a U+2028,
+ * or a U+2029 that is printed, or, unless `inTextLine`, the start of the text
+ * that holds the `%%`. Such a directive stays touching (docs/compatibility.md,
+ * Directives at the end of a line). `isJoined` says that the printer puts the
+ * text on the line of the `:`, whatever stands before it.
  */
 export function followsLeadingPercents(
   source: Source,
   offset: number,
   inTextLine: boolean = isPercentsOfTextLine(source, offset),
+  isJoined = false,
 ): boolean {
   // A `%%` that closes a directive is none of its own.
   if (
@@ -1524,51 +1529,93 @@ export function followsLeadingPercents(
     return false
   let position = offset - 2
   for (;;) {
+    // A comment ends its line, so the `%%` starts a printed line.
+    if (findCommentEndingAt(source, position) !== undefined) return true
     const directive = findClosedDirectiveRangeEndingAt(source, position)
     const before = source.text[position - 1]
     if (directive !== undefined) position = directive[0]
-    else if (before === "\u2028" || before === "\u2029")
-      return !isLeftOutSeparator(source, position - 1)
     else if (before !== undefined && isWhitespace(before)) position--
     else break
   }
-  if (inTextLine) return false
   const text = findTextNodeAt(source, offset - 2)
-  return text === undefined || position <= text.range[0]
+  const startsText = text === undefined || position <= text.range[0]
+  if (
+    !(isJoined && startsText) &&
+    staysAtLineStart(source, position, offset - 2)
+  )
+    return true
+  return !inTextLine && startsText
 }
 
 /**
- * Whether the printer leaves out the U+2028 or U+2029 at `offset`, which starts
- * the text of an accessibility line or of a description block: only whitespace
- * and directives stand between it and the `:` or the `{`.
+ * Whether the `%%` at `end` is printed at the start of a line, or after a U+2028
+ * or a U+2029, where only whitespace and directives stand from `start` to it.
+ * mermaid.js reads a `%% ` there as the start of a comment.
  */
-function isLeftOutSeparator(source: Source, offset: number): boolean {
-  const statement = findStatementBefore(source.root.body, offset)
-  if (
-    statement === undefined ||
-    !(
-      isAccessibilityStatement(statement) ||
-      statement.type.endsWith("AccDescrBlockStatement") ||
-      statement.type === "C4AccDescriptionStatement"
+function staysAtLineStart(source: Source, start: number, end: number): boolean {
+  const written = textRead(source, start, end)
+  const holdsLineBreak = written.includes("\n")
+  const holdsDirective =
+    findDirectiveRangesBetween(source, start, end).length > 0
+  if (includesLineSeparator(written))
+    return (
+      holdsDirective || !leavesOutSeparators(source, start, end, holdsLineBreak)
     )
+  return (
+    holdsLineBreak &&
+    holdsDirective &&
+    findLineFeedAfterDirective(source, start, end) === undefined
   )
+}
+
+/**
+ * Whether the printer leaves out the U+2028 and U+2029 in the whitespace from
+ * `start`, the start of a text, to `end`: that of an accessibility line that
+ * starts after its `:`. A line break there is joined and takes them with it,
+ * but not where a state diagram prints a line with one as written; on one line
+ * only the joined line of a graph leaves them out.
+ */
+function leavesOutSeparators(
+  source: Source,
+  start: number,
+  end: number,
+  holdsLineBreak: boolean,
+): boolean {
+  const statement = findStatementBefore(source.root.body, start)
+  if (statement === undefined || !isAccessibilityStatement(statement))
     return false
   const keyword = expectToken(
     findStructuralToken(source, statement.range[0]),
     "an accessibility keyword",
   )
-  const opening = expectToken(
+  const colon = expectToken(
     findStructuralToken(source, keyword.range[1]),
-    "the `:` or the `{` of an accessibility statement",
+    "the `:` of an accessibility statement",
   )
-  let position = offset
-  for (;;) {
-    const directive = findClosedDirectiveRangeEndingAt(source, position)
-    const before = source.text[position - 1]
-    if (directive !== undefined) position = directive[0]
-    else if (before !== undefined && isWhitespace(before)) position--
-    else return position === opening.range[1]
-  }
+  if (colon.range[1] !== start) return false
+  return holdsLineBreak
+    ? !holdsStateVerbatimLine(source, start, end)
+    : joinsGraphAccessibilityLine(source, statement)
+}
+
+/**
+ * Whether a state diagram prints a line from that of `start` to that of `end`
+ * as written (see `findStateKeptLines`).
+ */
+function holdsStateVerbatimLine(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  if (source.root.body.type !== "StateDiagram") return false
+  const { verbatim } = findStateKeptLines(source)
+  for (
+    let line = lineStartOf(source, start);
+    line <= end;
+    line = lineEndOf(source, line) + 1
+  )
+    if (verbatim.has(line)) return true
+  return false
 }
 
 /**
@@ -1620,8 +1667,9 @@ export function takesSpaceAfterRewrittenText(
 ): boolean {
   return (
     (isLeftOut || !source.ignoredSemicolons.has(item.range[0] - 1)) &&
-    // The line that is printed with the `:` is an accessibility line.
-    !followsLeadingPercents(source, item.range[0], true)
+    // The text is printed on the line of the `:`, as that of an accessibility
+    // line.
+    !followsLeadingPercents(source, item.range[0], true, true)
   )
 }
 
