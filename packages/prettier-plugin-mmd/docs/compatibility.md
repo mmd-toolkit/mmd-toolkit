@@ -21143,13 +21143,20 @@ class/member-bodies/compat-unclosed-directive-joins-body-line]
 The quotes of a name on such a line are decided as on any line. The whitespace
 written between a closed directive and the one that is not closed after it is
 printed as one space, as between
-[two directives that touch each other](#directives-that-touch-each-other).
+[two directives that touch each other](#directives-that-touch-each-other). Where
+the text between two words takes one space as a whole, as after `section` in a
+Gantt chart and after `classDef` in a quadrant chart, the one space stands
+before the first directive and the two directives touch:
+`section%%{x}%% %%{y: w S` is printed `section %%{x}%%%%{y: w S`.
 
 [fixture: class/member-bodies/compat-unclosed-directive-after-quoted-name]
 [fixture:
 state/statements-one-per-line/compat-closed-and-unclosed-directive-own-line-spaced]
 [fixture:
 state/statements-one-per-line/compat-closed-and-unclosed-directive-line-end-spaced]
+[fixture:
+quadrant/directives/compat-closed-and-unclosed-directive-after-class-def]
+[fixture: gantt/directives/compat-closed-and-unclosed-directive-after-section]
 
 The whitespace on the line of the directive is taken with it as well, and it is
 what ends a word argument: `%%{x: w B` has the argument `w` and leaves `B` to

@@ -21158,10 +21158,16 @@ state 図の `A   -->   B %%{wrap foo`、改行、`C   -->   D` は、`A --> B`�
 閉じたディレクティブと、その後の閉じていないディレクティブの間に書いた空白は、
 [互いに接するディレクティブ](#互いに接するディレクティブ)の間と同じく、
 空白 1 つになります。
+2 つの語の間の隙間全体を空白 1 つにする所（gantt 図の `section` の後や、
+quadrant chart の `classDef` の後）では、
+その空白 1 つが最初のディレクティブの前に立ち、2 つのディレクティブは接します。
+`section%%{x}%% %%{y: w S` は `section %%{x}%%%%{y: w S` と印字します。
 
 [fixture: class/member-bodies/compat-unclosed-directive-after-quoted-name]
 [fixture: state/statements-one-per-line/compat-closed-and-unclosed-directive-own-line-spaced]
 [fixture: state/statements-one-per-line/compat-closed-and-unclosed-directive-line-end-spaced]
+[fixture: quadrant/directives/compat-closed-and-unclosed-directive-after-class-def]
+[fixture: gantt/directives/compat-closed-and-unclosed-directive-after-section]
 
 同じ行の空白も、ディレクティブと一緒に取られ、語の引数を終わらせます。
 `%%{x: w B` の引数は `w` で、`B` は図に残ります。
