@@ -794,9 +794,6 @@ Prettier は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が落とします。
 たとえば `A-->click;connector F`、空白 2 つ、U+2028、空白 2 つ、
 `;B` の順のテキストでは、U+2028 の後の空白 2 つを落とします。
-その空白文字は、行の規則が無視する `;` の後ろにあるときも、
-`;` と一緒に残します。
-この文字がないと、行を文に分けるのが 2 回目の整形になるからです。
 ディレクティブを含む名前は、末尾まで書かれたまま残しますが、
 単語の間にディレクティブを持つ名前は、
 末尾のディレクティブの手前まで書かれたまま残します。
@@ -833,7 +830,7 @@ Prettier は、
 [test: agentflow: U+00A0 before a `;` that a comment follows]
 [test: agentflow: U+00A0 before a `;` on a line with a style word]
 [test: agentflow: U+00A0 before the dropped `;` that spaces follow, after a style word]
-[test: agentflow: U+00A0 after an ignored `;` at the end of a connector name]
+[test: agentflow: U+00A0 after an ignored `;` in the name of a connector alone on its line]
 [test: agentflow: U+00A0 at the end of a name on a kept line, before a `;` and a statement]
 [test: agentflow: spaces after U+2028 at the end of a name before a kept separator]
 [fixture: trailing-whitespace/trailing-name-dropped]
@@ -2947,7 +2944,7 @@ flow の題や名前やデータの文字になります。
 
 `flow` や `connector` の名前の後で行の規則が無視する行末の `;` だけでは、
 文を同じ行にまとめません。
-後ろの空白で `;` が名前の範囲に入っても、名前の文字にはならないためです。
+後ろの空白文字で `;` が名前の範囲に入っても、名前の文字にはならないためです。
 `A[style:#x]; connector x%%{y}%%;` の後に空白が 2 つ続くときは、
 最初の `;` が改行に変わるので、最後の `;` も落とせます。
 `A["style:#x"]` と `connector x%%{y}%%` の 2 行に印字します。
@@ -2958,6 +2955,7 @@ flow の題や名前やデータの文字になります。
 [fixture: kept-lines/ignored-semicolon-after-connector-name-at-end-of-text]
 [fixture: kept-lines/ignored-semicolon-after-flow-name-ending-in-directive]
 [fixture: kept-lines/ignored-semicolon-after-empty-connector-name]
+[test: agentflow: U+00A0 after an ignored `;` at the end of a connector name]
 
 [フローチャート](./flowchart.ja.md#1-行に-1-文)と同じく、
 文をまとめた行全体の空白を整える前と後で、

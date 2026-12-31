@@ -52,7 +52,12 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: U+00A0 after an ignored `;` at the end of a connector name",
     input: "agentflow-beta TB\nA[style:#x]; connector s;\u00a0\n",
-    output: "agentflow-beta TB\n  A[style:#x]; connector s;\u00a0\n",
+    output: 'agentflow-beta TB\n  A["style:#x"]\n  connector s\n',
+  },
+  {
+    name: "agentflow: U+00A0 after an ignored `;` in the name of a connector alone on its line",
+    input: "agentflow-beta TB\nconnector style:#x;\u00a0\nB\n",
+    output: "agentflow-beta TB\n  connector style:#x\n  B\n",
   },
   {
     name: "agentflow: U+00A0 at the end of a name on a kept line, before a `;` and a statement",

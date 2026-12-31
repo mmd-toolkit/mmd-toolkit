@@ -513,14 +513,6 @@ export function findNameEndAtLineEnd(
   // The line after the name is read only where there is whitespace to leave
   // out, so that many names on a line do not each read the rest of it.
   if (textEnd === start || textEnd === end) return end
-  // Whitespace other than spaces and tabs after a `;` that the line rule ignores
-  // keeps the `;` from the end of its line: without that whitespace, the line
-  // would be split only the second time.
-  if (
-    source.ignoredSemicolons.has(textEnd - 1) &&
-    ![...source.text.slice(textEnd, end)].every(isSpaceOrTab)
-  )
-    return end
   return readNameGap(source, end) === null ? textEnd : end
 }
 

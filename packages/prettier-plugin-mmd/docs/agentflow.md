@@ -743,11 +743,9 @@ spaces before it remain inside the name. Spaces and tabs after it stand before a
 `;` that stays on that line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them: in
 `A-->click;connector F`, two spaces, U+2028, two spaces, and `;B`, the two
-spaces after U+2028 go. The whitespace also stays, with the `;`, after a `;`
-that the line rule ignores: without it, only a second formatting would split the
-line into its statements. A name that holds a directive between its words stays
-as written up to the directives at its end. Those stand as directives after a
-unit do, as
+spaces after U+2028 go. A name that holds a directive between its words stays as
+written up to the directives at its end. Those stand as directives after a unit
+do, as
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
 says: with one space before the first, except after the name of a `connector`,
 where they keep touching where no whitespace was written, and the whitespace
@@ -774,10 +772,10 @@ of the text] [test: agentflow: U+00A0 before a `;` that a statement follows]
 [test: agentflow: U+00A0 before a `;` that a comment follows] [test: agentflow:
 U+00A0 before a `;` on a line with a style word] [test: agentflow: U+00A0 before
 the dropped `;` that spaces follow, after a style word] [test: agentflow: U+00A0
-after an ignored `;` at the end of a connector name] [test: agentflow: U+00A0 at
-the end of a name on a kept line, before a `;` and a statement] [test:
-agentflow: spaces after U+2028 at the end of a name before a kept separator]
-[fixture: trailing-whitespace/trailing-name-dropped] [fixture:
+after an ignored `;` in the name of a connector alone on its line] [test:
+agentflow: U+00A0 at the end of a name on a kept line, before a `;` and a
+statement] [test: agentflow: spaces after U+2028 at the end of a name before a
+kept separator] [fixture: trailing-whitespace/trailing-name-dropped] [fixture:
 containers/end-name-not-greedy] [fixture:
 names-and-headings/heading-percent-text-trailing-dropped] [fixture:
 names-and-headings/heading-word-gap-before-semicolon] [fixture:
@@ -2740,8 +2738,8 @@ as any other.
 [test: agentflow: a style before U+2028 and a flow heading]
 
 An ignored `;` that ends a line after a `flow` or `connector` name does not by
-itself keep the statements together. Even when spaces after it put it in the
-range of the name, it adds no character to the name. In
+itself keep the statements together. Even when whitespace after it puts it in
+the range of the name, it adds no character to the name. In
 `A[style:#x]; connector x%%{y}%%;` followed by two spaces, the line break
 replaces the first `;`, so the last `;` can go too. The two lines are
 `A["style:#x"]` and `connector x%%{y}%%`.
@@ -2751,7 +2749,8 @@ replaces the first `;`, so the last `;` can go too. The two lines are
 kept-lines/ignored-semicolon-after-connector-with-inner-directive] [fixture:
 kept-lines/ignored-semicolon-after-connector-name-at-end-of-text] [fixture:
 kept-lines/ignored-semicolon-after-flow-name-ending-in-directive] [fixture:
-kept-lines/ignored-semicolon-after-empty-connector-name]
+kept-lines/ignored-semicolon-after-empty-connector-name] [test: agentflow:
+U+00A0 after an ignored `;` at the end of a connector name]
 
 As in [a flowchart](./flowchart.md#statements-one-per-line), the formatter
 compares which `;` the line rule ignores before and after spacing a whole kept
