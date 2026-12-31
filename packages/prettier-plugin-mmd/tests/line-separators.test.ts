@@ -59735,3 +59735,14 @@ describe("a U+2028 in a comment on a line where a statement follows a descriptio
     await expectKept(input, expected)
   })
 })
+
+/**
+ * A statement that a `;` keeps as written is indented also where a text of it
+ * is replaced on the way (docs/compatibility.md, A line that a `;` ends).
+ */
+it("state: later lines of a statement kept for a ; after a line separator", async () => {
+  await expectKept(
+    'stateDiagram-v2\nstate "a;\u2028c" as\n s : d\n',
+    'stateDiagram-v2\n  state "a;\u2028c" as\n    s : d\n',
+  )
+})

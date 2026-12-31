@@ -21206,8 +21206,13 @@ ER の属性ブロックの開始波括弧の前を空白 1 つにし、セミ�
 
 `;` のために書かれたまま残る文で、ほかの文を含まず、複数行にわたるものも、
 複数行の文の字下げは受けます。
-2 行目以降のうちトークンの間から始まる行は、最初の行より 1 段深く、
-`}` か `)` で始まる行は最初の行の段に印字します。
+2 行目以降のうちトークンの間から始まる行は、最初の行より 1 段深く印字します。
+`;` だけの行は、最初の行の段に置きます。
+閉じる記号（`}`、`)`、`]`、`/]`、`\]`）で始まる行も、
+その括弧が最初の行で開いていれば、最初の行の段に置きます。
+後の行で開いた括弧は、その行と同じ 1 段深い位置で閉じます。
+トークン、コメント、ディレクティブの外にある行末の空白とタブは、
+ほかの行と同じく落とします。
 改行とすべての `;` は残るので、行の規則が無視する `;` は変わらず、
 図も同じなので、ほかの桁にする理由はありません。
 段は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
@@ -21219,10 +21224,19 @@ railroad の規則、radar の曲線、timeline の期間、
 [fixture: radar/multi-line-statements/semicolon-terminal-line-beside-directive-holding-semicolon]
 [fixture: timeline/multi-line-statements/line-rule-first-hash-after-colon-kept]
 [fixture: flowchart/semicolons/ignored-semicolon-before-value-on-next-line-kept]
+[fixture:
+flowchart/semicolons/ignored-semicolon-closers-of-shapes-at-the-statement-level]
+[fixture:
+flowchart/semicolons/ignored-semicolon-blanks-ending-earlier-lines-dropped]
+[fixture:
+railroad/semicolons/ebnf-closer-and-lone-terminator-at-the-rule-level]
+[fixture: railroad/semicolons/ebnf-nested-closer-at-its-opener-level] [fixture:
+flowchart/semicolons/ignored-semicolon-closer-of-a-shape-opened-on-a-later-line]
+[test: state: later lines of a statement kept for a ; after a line separator]
 
 トークン、文字列、コメント、ディレクティブの中の行は、桁がテキストの一部なので、
 桁を保ちます。
-空白かタブで終わる行の次の行も保ちます。
+そうしたテキストの一部である空白かタブで終わる行の次の行も保ちます。
 Venn 図の `title;` の次の行も保ちます。
 入力を受け付ける、数えるすべての版が、その行を動かすと別の図を描くからです。
 `accDescr` のブロックとノートの行にはそれぞれの規則があり、

@@ -5,11 +5,14 @@ import type { MermaidAst } from "../parser.ts"
 import type { ItemRun } from "./gap.ts"
 import { readGapElement } from "./gap.ts"
 import { holdsKeptSemicolon } from "./kept-lines.ts"
-import { walk } from "./layout.ts"
+import { childrenOf, walk } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
   endBeforeTakenWhitespace,
   findFirstIndex,
+  findTokenAt,
+  findTokensBetween,
+  findTriviaAt,
   isSpaceOrTab,
   isWhitespace,
 } from "./source.ts"
@@ -257,10 +260,18 @@ export function printWrittenLines(
   if (!isStatementWithSemicolon(source, start, end))
     return replaceEndOfLine(written)
   const [first, ...later] = written.split("\n")
-  const parts: Doc[] = [replaceEndOfLine(first)]
-  let previous = first
   let lineBreak = source.text.indexOf("\n", start)
-  for (const line of later) {
+  let previous = withoutTrailingBlanks(source, first, lineBreak)
+  const parts: Doc[] = [replaceEndOfLine(previous)]
+  const openerAt = openerReader(source, start, end)
+  const firstLineEnd = lineBreak
+  for (const [index, writtenLine] of later.entries()) {
+    const nextBreak = source.text.indexOf("\n", lineBreak + 1)
+    // The end of the last line is what follows the statement.
+    const line =
+      index === later.length - 1
+        ? writtenLine
+        : withoutTrailingBlanks(source, writtenLine, nextBreak)
     let from = 0
     while (isSpaceOrTab(line[from])) from++
     const rest = line.slice(from)
@@ -273,13 +284,76 @@ export function printWrittenLines(
       isCovered(source, lineBreak)
     )
       parts.push(literalline, replaceEndOfLine(line))
-    else if (rest.startsWith("}") || rest.startsWith(")"))
+    else if (
+      isOnlySemicolons(rest) ||
+      (startsWithClosing(rest) &&
+        (openerAt(lineBreak + 1 + from) ?? start) < firstLineEnd)
+    )
       parts.push(hardline, replaceEndOfLine(rest))
     else parts.push(indent([hardline, replaceEndOfLine(rest)]))
     previous = line
-    lineBreak = source.text.indexOf("\n", lineBreak + 1)
+    lineBreak = nextBreak
   }
   return parts
+}
+
+/**
+ * `line`, which ends at the line feed at `lineBreak`, without the spaces and
+ * tabs at its end that no token, comment, or directive holds.
+ */
+function withoutTrailingBlanks(
+  source: Source,
+  line: string,
+  lineBreak: number,
+): string {
+  let length = line.length
+  let at = lineBreak - 1
+  while (isSpaceOrTab(line[length - 1]) && !isCovered(source, at)) {
+    length--
+    at--
+  }
+  return line.slice(0, length)
+}
+
+/** Whether a line holds only `;` and the blanks between them. */
+function isOnlySemicolons(rest: string): boolean {
+  return [...rest].every((char) => char === ";" || isSpaceOrTab(char))
+}
+
+/** Whether a line starts with a mark that closes a bracket. */
+function startsWithClosing(rest: string): boolean {
+  return ["}", ")", "]", "/]", "\\]"].some((mark) => rest.startsWith(mark))
+}
+
+/** The characters of a token that only opens or closes brackets. */
+const bracketMarks = "()[]{}<>/\\@"
+
+/**
+ * Reads the brackets of the tokens of `[start, end)` as far as the offset that
+ * it is asked about, which only grows: where the bracket that a closing there
+ * closes is opened, or undefined where no token opens one.
+ */
+function openerReader(
+  source: Source,
+  start: number,
+  end: number,
+): (at: number) => number | undefined {
+  const tokens = findTokensBetween(source, start, end)
+  const openers: number[] = []
+  let next = 0
+  return (at) => {
+    for (; next < tokens.length && tokens[next].range[0] < at; next++) {
+      const [from, to] = tokens[next].range
+      const text = source.text.slice(from, to)
+      if (![...text].every((char) => bracketMarks.includes(char))) continue
+      for (const char of text) {
+        // A `>` alone opens the asymmetric shape of a flowchart, `A>one]`.
+        if (text === ">" || "([{".includes(char)) openers.push(from)
+        else if (")]}".includes(char)) openers.pop()
+      }
+    }
+    return openers.at(-1)
+  }
 }
 
 /** The statements that hold no other statement, by start: where each ends. */
@@ -347,43 +421,40 @@ const leafRanges = new WeakMap<Source, readonly (readonly [number, number])[]>()
  * one, can go over lines also where a comment stands in its value.
  */
 function isCovered(source: Source, at: number): boolean {
-  const { tokens, comments, directives } = source.root
   let values = leafRanges.get(source)
   if (values === undefined) {
     values = findLeafRanges(source)
     leafRanges.set(source, values)
   }
   return (
-    isInOneOf(tokens, at) ||
-    isInOneOf(comments, at) ||
-    isInOneOf(directives, at) ||
-    values.some(([start, end]) => start <= at && at < end)
+    findTokenAt(source, at) !== undefined ||
+    findTriviaAt(source, at) !== undefined ||
+    isInRanges(values, at)
   )
 }
 
-/** Whether one of `items`, which are in source order, holds the offset `at`. */
-function isInOneOf(
-  items: readonly { readonly range: readonly [number, number] }[],
+/** Whether one of `ranges`, apart and in source order, holds the offset `at`. */
+function isInRanges(
+  ranges: readonly (readonly [number, number])[],
   at: number,
 ): boolean {
-  const item = items[findFirstIndex(items, ({ range }) => range[1] > at)]
-  return item !== undefined && item.range[0] <= at
+  const range = ranges[findFirstIndex(ranges, ([, end]) => end > at)]
+  return range !== undefined && range[0] <= at
 }
 
-/** The ranges of the nodes, other than statements, that hold no other node. */
+/**
+ * The ranges of the nodes, other than statements, that hold no other node, in
+ * source order.
+ */
 function findLeafRanges(
   source: Source,
 ): readonly (readonly [number, number])[] {
   const leaves: (readonly [number, number])[] = []
   walk(source.root.body, (node) => {
     if (node.type.endsWith("Statement") || node.type.endsWith("Rule")) return
-    let isLeaf = true
-    walk(node, () => {
-      isLeaf = false
-    })
-    if (isLeaf) leaves.push(node.range)
+    if (childrenOf(node).length === 0) leaves.push(node.range)
   })
-  return leaves
+  return leaves.sort(([a], [b]) => a - b)
 }
 
 /**

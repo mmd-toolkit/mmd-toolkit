@@ -2066,7 +2066,7 @@ export function printBlock<Statement extends Positioned>(
       }
       if (written.trimEnd() !== written) spacedWrittenEnd = stretch.end
       return {
-        doc: printWrittenLines(source, position, stretch.end, written),
+        doc: printWrittenLines(source, stretch.start, stretch.end, written),
         blankBefore: false,
         endsWithWhitespace: endsWithSpaceOrTab(written),
         endsAtTitleWord:

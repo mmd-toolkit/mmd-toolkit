@@ -21181,8 +21181,12 @@ See [Statements one per line](./flowchart.md#statements-one-per-line).
 A statement that stays as written for a `;`, holds no other statement, and is
 written over lines still takes the indentation of a statement over lines: each
 later line that starts between two tokens is printed one level deeper than the
-first, and a line that starts with `}` or `)` at the level of the first. The
-line breaks and every `;` stay, so the line rule ignores the same `;`, and the
+first. A line that holds only `;` takes the level of the first line. So does a
+line that starts with a closing mark (`}`, `)`, `]`, `/]`, or `\]`) whose
+bracket is opened on the first line; one opened on a later line closes one level
+deeper, where that line stands. The spaces and tabs that end a line outside a
+token, a comment, or a directive are left out, as on other lines. The line
+breaks and every `;` stay, so the line rule ignores the same `;`, and the
 drawing is the same, so no other column has a reason;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level, as
 Prettier prints the later lines of a statement. A railroad rule, a radar curve,
@@ -21193,13 +21197,21 @@ printed so.
 radar/multi-line-statements/semicolon-terminal-line-beside-directive-holding-semicolon]
 [fixture: timeline/multi-line-statements/line-rule-first-hash-after-colon-kept]
 [fixture: flowchart/semicolons/ignored-semicolon-before-value-on-next-line-kept]
+[fixture:
+flowchart/semicolons/ignored-semicolon-closers-of-shapes-at-the-statement-level]
+[fixture:
+flowchart/semicolons/ignored-semicolon-blanks-ending-earlier-lines-dropped]
+[fixture: railroad/semicolons/ebnf-closer-and-lone-terminator-at-the-rule-level]
+[fixture: railroad/semicolons/ebnf-nested-closer-at-its-opener-level] [fixture:
+flowchart/semicolons/ignored-semicolon-closer-of-a-shape-opened-on-a-later-line]
+[test: state: later lines of a statement kept for a ; after a line separator]
 
 A later line keeps its column inside a token, a string, a comment, or a
 directive, where the column is part of the text, and after a line that ends with
-spaces or tabs. The line after `title;` in a Venn diagram keeps it too, since
-every version that counts that accepts the input draws another figure where that
-line moves. The lines of an `accDescr` block and of a note follow their own
-rules, and a treemap reads the columns of its lines.
+spaces or tabs that are part of such a text. The line after `title;` in a Venn
+diagram keeps it too, since every version that counts that accepts the input
+draws another figure where that line moves. The lines of an `accDescr` block and
+of a note follow their own rules, and a treemap reads the columns of its lines.
 
 [fixture: venn/title/ignored-semicolon-before-text-on-next-line-kept] [fixture:
 flowchart/semicolons/ignored-semicolon-before-end-text-on-next-line-kept]
