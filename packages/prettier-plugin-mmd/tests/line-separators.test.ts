@@ -55605,6 +55605,11 @@ describe("description blocks that hold directives after the opening brace", () =
       "info\n  accDescr {\n    %% c\n    x\n  }\n",
     ],
     [
+      "railroad: U+2028 before a comment after a block whose ignored `;` is left out",
+      "railroad-beta\naccDescr {style:#x;} accDescr {\u2028%% c\na\n}\n",
+      "railroad-beta\n  accDescr: style:#x\n  accDescr {\n    %% c\n    a\n  }\n",
+    ],
+    [
       "treemap: U+2028 before a comment after the brace of a description block",
       'treemap-beta\naccDescr {\u2028%% c\nx\n}\n"a": 1\n',
       'treemap\naccDescr {\n  %% c\n  x\n}\n  "a": 1\n',

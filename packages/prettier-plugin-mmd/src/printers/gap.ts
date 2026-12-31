@@ -52,7 +52,7 @@ import { classContinuesOnNextLine } from "./requirement-layout.ts"
 import { treeviewStatementRead } from "./treeview.ts"
 import { isKeywordWord } from "./timeline-layout.ts"
 import {
-  isLeftOutBlockSemicolon,
+  isPrintedIgnoredSemicolon,
   childrenOf,
   collectValueNodes,
   toAsciiLowerCase,
@@ -1679,20 +1679,6 @@ function findLeafNodeAt(node: Node, offset: number): Node | undefined {
 }
 
 /**
- * Whether a `;` that the line rule ignores ends right before `offset` and is
- * printed; one that a description block leaves out is taken as absent.
- */
-function followsPrintedIgnoredSemicolon(
-  source: Source,
-  offset: number,
-): boolean {
-  return (
-    source.ignoredSemicolons.has(offset - 1) &&
-    !isLeftOutBlockSemicolon(source, offset - 1)
-  )
-}
-
-/**
  * Whether one space stands before `item`, a directive that touches the text of
  * a description block which is printed with the `:`, in a diagram type that
  * prints one before it on such a line, so that a second format does not add it
@@ -1703,7 +1689,7 @@ export function takesSpaceAfterRewrittenText(
   item: { readonly range: Range },
 ): boolean {
   return (
-    !followsPrintedIgnoredSemicolon(source, item.range[0]) &&
+    !isPrintedIgnoredSemicolon(source, item.range[0] - 1) &&
     !followsLeadingPercents(source, item.range[0])
   )
 }
@@ -2323,7 +2309,7 @@ function followsDirective(source: Source, offset: number): boolean {
 function staysAtSemicolon(source: Source, offset: number): boolean {
   // Where the `;` is left out, the item follows the text before it.
   if (findTextLineSemicolons(source).has(offset - 1)) return false
-  if (followsPrintedIgnoredSemicolon(source, offset)) return true
+  if (isPrintedIgnoredSemicolon(source, offset - 1)) return true
   if (source.text[offset - 1] !== ";") return false
   const statement = findStatementBefore(source.root.body, offset)
   return (

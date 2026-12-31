@@ -6261,11 +6261,14 @@ it reads the diagram. Where that `;` ends a line of the text of a description
 block (`accDescr { … }`), or ends the text before the `}`, with nothing after it
 but closed directives and whitespace, the formatter leaves it out, in a block on
 one line too: `accDescr {style:#x ;}` is printed `accDescr: style:#x`. The
-whitespace before it that is dropped at the end of a line goes with it. Where a
-whitespace character that stays at the end of a line, such as a no-break space,
-follows the `;` on a line of text other than the last, the whitespace before the
-`;` stays with it. The figure, its accessible texts, and the Db are the same
-without the `;`, and it is dropped as a `;` that ends a statement is (see
+whitespace before it that is dropped at the end of a line goes with it. Where
+the rule removes both of two `;` that end a line, as after `style` and
+`classDef`, both are left out: `accDescr {style classDef:#x;;}` is printed
+`accDescr: style classDef:#x`. Where a whitespace character that stays at the
+end of a line, such as a no-break space, follows the `;` on a line of text other
+than the last, the whitespace before the `;` stays with it. The figure, its
+accessible texts, and the Db are the same without the `;`, and it is dropped as
+a `;` that ends a statement is (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture:
@@ -6278,6 +6281,9 @@ flowchart/multi-line-values/accdescr-block-semicolon-after-statement-dropped]
 flowchart/multi-line-values/accdescr-block-one-line-semicolon-after-content-semicolon-dropped]
 [fixture:
 flowchart/multi-line-values/accdescr-block-braces-space-before-semicolon-dropped]
+[fixture:
+flowchart/multi-line-values/accdescr-block-two-removed-semicolons-dropped]
+[fixture: pie/description-blocks/block-one-line-two-removed-semicolons-dropped]
 [fixture: pie/description-blocks/block-ignored-semicolon-runs-collapsed] [test:
 accessibility blocks: flowchart a no-break space after an ignored semicolon at
 the end of a line] [test: block semicolon: the `}` that touches the `;` touches
@@ -6506,11 +6512,13 @@ gitgraph/hidden-directives/commit-hidden-run] [fixture:
 gitgraph/header/hidden-before-direction]
 
 The same holds before the next statement or a comment on the line of the form,
-where no `;` that the line rule ignores stands before the form on that line;
-after such a `;` they stay as written. The `}` of a wardley pipeline that
-follows the form on its line, after such spaces or tabs, is printed on a line of
-its own, as a `}` stands elsewhere (see [Pipeline](./wardley.md#pipeline)).
+where no `;` that the line rule ignores and that is printed stands before the
+form on that line; after such a `;` they stay as written. The `}` of a wardley
+pipeline that follows the form on its line, after such spaces or tabs, is
+printed on a line of its own, as a `}` stands elsewhere (see
+[Pipeline](./wardley.md#pipeline)).
 
+[fixture: pie/description-blocks/block-left-out-semicolon-comment-gap-one-space]
 [fixture: architecture/hidden-forms/statement-after-closing-line-one-space]
 [fixture: cynefin/hidden-forms/statement-after-closing-line-one-space] [fixture:
 eventmodeling/hidden-forms/statement-after-closing-line-one-space] [fixture:
@@ -23222,10 +23230,11 @@ form, as Prettier prints a comment after the `{` of a body on a line of its own
 inside the body. The directive stays on the line of the `{` on the header line
 of a timeline that has a direction, such as `timeline LR`, and where a statement
 stands before `accDescr` on its line and the line rule ignores a `;` of that
-line. In an event modeling diagram, whose description holds them, a U+2028 and a
-U+2029 stay (see [Description blocks](./eventmodeling.md#description-blocks)). A
-directive that text follows on the line of the `{` stands on the line of that
-text, which goes to a line of its own where the braces do.
+line that is printed. In an event modeling diagram, whose description holds
+them, a U+2028 and a U+2029 stay (see
+[Description blocks](./eventmodeling.md#description-blocks)). A directive that
+text follows on the line of the `{` stands on the line of that text, which goes
+to a line of its own where the braces do.
 
 [fixture:
 flowchart/multi-line-values/accdescr-block-opener-directive-trailing-dropped]
@@ -23235,6 +23244,8 @@ flowchart/multi-line-values/accdescr-block-opener-directive-after-run-moved]
 flowchart/multi-line-values/accdescr-block-opener-directive-after-tab-moved]
 [fixture:
 flowchart/multi-line-values/accdescr-block-opener-directive-moved-in-subgraph]
+[fixture:
+flowchart/multi-line-values/accdescr-block-opener-directive-moved-after-a-left-out-semicolon]
 [fixture:
 usecase/direction-and-accessibility/accdescr-block-opener-directive-trailing-dropped]
 [fixture: treeview/description-blocks/opener-directive-trailing-dropped]
@@ -24794,15 +24805,17 @@ U+2028 or a U+2029 puts on the line of the `{` of an accessibility description
 block goes to a line of its own, and what follows it is placed as under
 [Description block indentation](#description-block-indentation). It stays on the
 line of the `{` where a statement stands before `accDescr` on that line and the
-line rule ignores a `;` of the line. A comment also goes to its own line on the
-header line of a C4 diagram in a block that holds only such comments and closed
-directives (see [Empty description blocks](./c4.md#empty-description-blocks)). A
-closed directive before such a comment on that line moves with it, and the
-whitespace between the two that holds a U+2028 or a U+2029 is printed as one
-space. On the header line of a C4 diagram, that whitespace stays, as it does
-where the two are written on the next line.
+line rule ignores a `;` of the line that is printed. A comment also goes to its
+own line on the header line of a C4 diagram in a block that holds only such
+comments and closed directives (see
+[Empty description blocks](./c4.md#empty-description-blocks)). A closed
+directive before such a comment on that line moves with it, and the whitespace
+between the two that holds a U+2028 or a U+2029 is printed as one space. On the
+header line of a C4 diagram, that whitespace stays, as it does where the two are
+written on the next line.
 
-[test: pie: U+2028 before a comment after the brace of a description block]
+[test: railroad: U+2028 before a comment after a block whose ignored `;` is left
+out] [test: pie: U+2028 before a comment after the brace of a description block]
 [test: gitgraph: U+2028 before a comment after the brace of a description block]
 [test: packet: U+2028 before a comment after the brace of a description block]
 [test: architecture: U+2028 before a comment after the brace of a description

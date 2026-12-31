@@ -283,8 +283,8 @@ function holdsLineRuleTrigger(text: string): boolean {
  * mermaid.js reads the keyword and the braces into the description, which a
  * browser reads with each run as one space (docs/eventmodeling.md,
  * Description blocks). Directives that nothing else follows on the line of the
- * `{` go on a line of their own, which adds a line break before them and
- * replaces no other character.
+ * `{` go on a line of their own: a line break and the indentation take the
+ * place of the spaces and tabs before them, and of no other character.
  */
 function formatDescriptionBlock(
   source: Source,

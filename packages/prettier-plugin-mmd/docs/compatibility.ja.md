@@ -6322,6 +6322,9 @@ mermaid.js の行の規則は、`style` か `classDef` を持つ行の最後の 
 1 行のブロックでも同じで、
 `accDescr {style:#x ;}` は `accDescr: style:#x` と印字します。
 その前の空白のうち、行末で落とす空白は、`;` と一緒に落とします。
+`style` と `classDef` の後のように、
+行を終える 2 つの `;` を規則が両方とも取り除く所では、2 つとも落とします。
+`accDescr {style classDef:#x;;}` は `accDescr: style classDef:#x` と印字します。
 最後でないテキスト行で、
 no-break space のように行末に残る空白が `;` の後に続くときは、
 `;` の前の空白も残ります。
@@ -6339,6 +6342,9 @@ flowchart/multi-line-values/accdescr-block-semicolon-after-statement-dropped]
 flowchart/multi-line-values/accdescr-block-one-line-semicolon-after-content-semicolon-dropped]
 [fixture:
 flowchart/multi-line-values/accdescr-block-braces-space-before-semicolon-dropped]
+[fixture:
+flowchart/multi-line-values/accdescr-block-two-removed-semicolons-dropped]
+[fixture: pie/description-blocks/block-one-line-two-removed-semicolons-dropped]
 [fixture: pie/description-blocks/block-ignored-semicolon-runs-collapsed] [test:
 accessibility blocks: flowchart a no-break space after an ignored semicolon at
 the end of a line]
@@ -6555,12 +6561,14 @@ radar の図の `axis` のように次の文を同じ行に続けて印字でき
 [fixture: gitgraph/header/hidden-before-direction]
 
 形の行で続く次の文かコメントの前も同じです。
-ただし、その行で形より前に行末の決まりが無視する `;` があるときは、
+ただし、その行で形より前に、行末の決まりが無視して印字に残る `;` があるときは、
 書かれたまま残します。
 形の行で空白かタブの後に続く wardley のパイプラインを閉じる `}` は、
 ほかの所の `}` と同じく、
 自分の行に印字します（[pipeline](./wardley.ja.md#pipeline)を参照）。
 
+[fixture:
+pie/description-blocks/block-left-out-semicolon-comment-gap-one-space]
 [fixture: architecture/hidden-forms/statement-after-closing-line-one-space]
 [fixture: cynefin/hidden-forms/statement-after-closing-line-one-space]
 [fixture: eventmodeling/hidden-forms/statement-after-closing-line-one-space]
@@ -23202,7 +23210,8 @@ class 図では、コメントとディレクティブだけを持つブロッ�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
 Prettier は、本体の `{` の後のコメントを、本体の中の単独の行に印字するためです。
 `timeline LR` のように向きを持つ timeline の見出しの行と、
-`accDescr` の行の前に文があり、行の規則がその行の `;` を無視する所では、
+`accDescr` の行の前に文があり、
+行の規則がその行の印字に残る `;` を無視する所では、
 ディレクティブは `{` の行に残ります。
 event modeling の図では、説明が U+2028 と U+2029 を持つので、
 この 2
@@ -23214,6 +23223,8 @@ event modeling の図では、説明が U+2028 と U+2029 を持つので、
 [fixture: flowchart/multi-line-values/accdescr-block-opener-directive-after-run-moved]
 [fixture: flowchart/multi-line-values/accdescr-block-opener-directive-after-tab-moved]
 [fixture: flowchart/multi-line-values/accdescr-block-opener-directive-moved-in-subgraph]
+[fixture:
+flowchart/multi-line-values/accdescr-block-opener-directive-moved-after-a-left-out-semicolon]
 [fixture: usecase/direction-and-accessibility/accdescr-block-opener-directive-trailing-dropped]
 [fixture: treeview/description-blocks/opener-directive-trailing-dropped]
 [fixture: pie/description-blocks/opener-directive-trailing-dropped]
@@ -24859,7 +24870,8 @@ U+2028 か U+2029 がアクセシビリティの説明ブロックの `{` の行
 単独の行に移します。
 その後に続くものは、
 [説明ブロックの字下げ](#説明ブロックの字下げ)のとおりに置きます。
-`accDescr` の行の前に文があり、行の規則がその行の `;` を無視する所では、
+`accDescr` の行の前に文があり、
+行の規則がその行の印字に残る `;` を無視する所では、
 コメントは `{` の行に残ります。
 コメントと閉じたディレクティブだけを持つブロックでは、
 C4 図の見出しの行のコメントも同じです（詳しくは
@@ -24868,6 +24880,8 @@ C4 図の見出しの行のコメントも同じです（詳しくは
 2 つの間の U+2028 か U+2029 を含む空白は、空白 1 つにします。
 C4 図の見出しの行では、次の行に書いた場合と同じく、その空白は残ります。
 
+[test: railroad: U+2028 before a comment after a block whose ignored `;` is
+left out]
 [test: pie: U+2028 before a comment after the brace of a description block]
 [test: gitgraph: U+2028 before a comment after the brace of a description block]
 [test: packet: U+2028 before a comment after the brace of a description block]
