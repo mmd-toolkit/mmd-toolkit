@@ -55,6 +55,7 @@ import {
 import { sharesLinesWithSemicolonOrPercents } from "./accessibility-lines.ts"
 import { findNodes, readOnce, readOnceEach } from "./collections.ts"
 import type { Source } from "./source.ts"
+import { findQuotesReadAsSingle } from "./tag-attributes.ts"
 import { isWordKeptAfterNumber, printedToken } from "./spelling.ts"
 import {
   accessibilityRules,
@@ -703,42 +704,70 @@ export function layoutErStatement(
 }
 
 /**
- * The pairs of `"` of an ER diagram that can be names, as far as the pairs are
- * known, and where that ends. The oldest version that counts reads a name or a
- * role from one `"` through the next, across lines, while only words,
- * whitespace, and such pairs stand before it. Anything else can take a `"` in a
- * way that is not followed here (an `accTitle` value, a `~` type, a tag whose
- * quotes are rewritten), so nothing is known from there on.
+ * The pairs of `"` of the direction lines of an ER diagram whose pairs are
+ * known. The oldest version that counts reads such a line as entities and pairs
+ * its `"` from its start, unless a `"` of an earlier line is still open there.
+ * Two things can leave one open: a direction line, whose `accDescr {`, for one,
+ * can take one `"` of a pair, and an attribute that holds a `~` and a `"`, whose
+ * text up to a `~` that version reads as one word. So the pairs are known up to
+ * the first such attribute, or the first direction line that holds anything but
+ * words, whitespace, and whole pairs.
  */
-const findKnownQuotes = readOnceEach(
-  (
-    source: Source,
-    diagram: Node,
-  ): { readonly end: number; readonly pairs: readonly Range[] } => {
-    const pairs: Range[] = []
-    let open: number | undefined
-    for (let at = diagram.range[0]; at < diagram.range[1]; at++) {
-      if (findCoveringRange(source.removed, at) !== undefined) continue
-      const character = source.text.charAt(at)
-      if (character === '"') {
-        if (open === undefined) open = at
-        else {
-          // Only a pair on one line can be a name.
-          if (!textRead(source, open, at).includes("\n"))
-            pairs.push([open, at + 1])
-          open = undefined
-        }
-      } else if (
-        character === "<" ||
-        (open === undefined &&
-          !isWordCharacter(character) &&
-          !isWhitespace(character))
-      )
-        return { end: open ?? at, pairs }
+const findKnownPairs = readOnceEach(
+  (source: Source, diagram: Node): ReadonlyMap<Node, readonly Range[]> => {
+    const single = findQuotesReadAsSingle(source)
+    const known = new Map<Node, readonly Range[]>()
+    for (const found of findNodes(
+      diagram,
+      (node) =>
+        node.type === "ErDirectionStatement" || node.type === "ErAttribute",
+    )) {
+      if (found.type === "ErAttribute") {
+        const text = textRead(source, ...found.range)
+        if (text.includes("~") && text.includes('"')) break
+        continue
+      }
+      const pairs = readWholePairs(source, found, single)
+      if (pairs === undefined) break
+      known.set(found, pairs)
     }
-    return { end: open ?? diagram.range[1], pairs }
+    return known
   },
 )
+
+/**
+ * The pairs of `"` on one line of a statement, read from its start, where it is
+ * made of words, whitespace, and pairs of `"` alone; undefined elsewhere. A
+ * pair that holds a line break is no name. A `"` of `single` is read as `'` and
+ * pairs with none.
+ */
+function readWholePairs(
+  source: Source,
+  statement: Node,
+  single: ReadonlySet<number>,
+): readonly Range[] | undefined {
+  const pairs: Range[] = []
+  let open: number | undefined
+  for (let at = statement.range[0]; at < statement.range[1]; at++) {
+    if (findCoveringRange(source.removed, at) !== undefined) continue
+    const character = source.text.charAt(at)
+    if (character === '"' && !single.has(at)) {
+      if (open === undefined) open = at
+      else {
+        if (!textRead(source, open, at).includes("\n"))
+          pairs.push([open, at + 1])
+        open = undefined
+      }
+    } else if (
+      open === undefined &&
+      !isWordCharacter(character) &&
+      !isWhitespace(character)
+    ) {
+      return undefined
+    }
+  }
+  return open === undefined ? pairs : undefined
+}
 
 /**
  * The stretch from the first `"` that is read of a direction line of an ER
@@ -781,9 +810,9 @@ export function isInQuotedDirectionName(
     textRead(source, from, to).includes("\n")
   )
     return false
-  const known = findKnownQuotes(source, source.root.body)
-  if (to <= known.end)
-    return findCoveringRange(known.pairs, from, to) !== undefined
+  const pairs = findKnownPairs(source, source.root.body).get(statement)
+  if (pairs !== undefined)
+    return findCoveringRange(pairs, from, to) !== undefined
   const [start, end] = findQuotedNames(source, statement)
   return start < from && to < end
 }
