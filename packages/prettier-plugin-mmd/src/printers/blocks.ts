@@ -1978,21 +1978,24 @@ export function printBlock<Statement extends Positioned>(
    * The gaps of a kept line from `from` to `to` that are the indentation of a
    * statement: from the end of a comment to the statement that starts the line
    * after it (see `findCommentBeforeStatement`), where the line of the comment
-   * starts in the kept line.
+   * starts in the kept line. `extraIndentation` is what the statement takes
+   * beyond the indentation of the block (`BlockRules.extraIndentationOf`).
    */
   function findIndentationsAfterComments(
     covered: readonly Statement[],
     from: number,
     to: number,
-  ): Range[] {
-    const found: Range[] = []
+  ): { readonly gap: Range; readonly extraIndentation: string }[] {
+    const found: { readonly gap: Range; readonly extraIndentation: string }[] =
+      []
     for (const statement of covered) {
+      const extraIndentation = rules.extraIndentationOf?.(statement) ?? ""
       for (const start of rules.statementStartsOf?.(statement) ?? [
         printedStartOf(statement),
       ]) {
         const comment = findCommentBeforeStatement(source, start)
         if (comment !== undefined && from <= comment.range[0] && start <= to)
-          found.push([comment.range[1], start])
+          found.push({ gap: [comment.range[1], start], extraIndentation })
       }
     }
     return found
@@ -2030,10 +2033,14 @@ export function printBlock<Statement extends Positioned>(
 
       /** Adds the text up to `to`, without the indentations on the way. */
       function writeUpTo(to: number): void {
-        while (indentations.length > 0 && indentations[0][1] <= to) {
-          const [commentEnd, start] = indentations.shift()!
+        while (indentations.length > 0 && indentations[0].gap[1] <= to) {
+          const {
+            gap: [commentEnd, start],
+            extraIndentation,
+          } = indentations.shift()!
           written += writtenWithRespellings(source, position, commentEnd)
           indented.push(written.length)
+          written += extraIndentation
           position = start
         }
         written += writtenWithRespellings(source, position, to)

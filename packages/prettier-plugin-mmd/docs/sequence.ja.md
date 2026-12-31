@@ -2363,7 +2363,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   詳しくは
   [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
   を参照してください。
-  コメント行の次の行は字下げしません。
+  メッセージのテキストが続く行は字下げしません。
   mermaid.js はその行をメッセージのテキストとして読み、対象にするどの版も、
   隙間を広く描くからです（詳しくは
   [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -2399,6 +2399,10 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
 
   [test: a `%%` comment line after U+2028, which joins the next line]
   [test: formats what stands before the text of a note that holds a comment line]
+  [test: formats a message after another one on its line, up to its text]
+  [test: formats a message in a loop up to its text]
+  [test: formats a message that activates its target up to its text]
+  [test: sequence/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-block]
   [test: a `#` comment after U+2028, which joins no lines]
   [test: a `%%` comment line after U+2028, which joins the next line]
   [test: a `%%` comment line after U+2028 after a message with one space, which joins the next line]

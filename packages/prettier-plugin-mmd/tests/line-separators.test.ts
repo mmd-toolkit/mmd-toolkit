@@ -59736,10 +59736,6 @@ describe("a U+2028 in a comment on a line where a statement follows a descriptio
   })
 })
 
-/**
- * A note whose text holds a comment line that joins lines (docs/sequence.md,
- * Line separators).
- */
 describe("a sequence message after another comment line on its line", () => {
   it("keeps the line that also holds a comment line outside a text", async () => {
     await expectKept(
@@ -59756,13 +59752,57 @@ describe("statements after comment lines that join lines", () => {
       "flowchart LR\n  A -->\u2028%% c\n   B;\u2028%% c\n  C\n",
     )
   })
+
+  it.each([
+    [
+      "keeps the depth of a gantt task in a section",
+      "gantt\n  section s\n    accDescr {}\u2028%% c\n    b :a2, 2024-01-01, 1d\n",
+      "gantt\n  section s\n    accDescr {}\u2028%% c\n    b :a2, 2024-01-01, 1d\n",
+    ],
+    [
+      "keeps the depth of a journey task in a section",
+      "journey\n  section s\n    accDescr {}\u2028%% c\n    b: 4: Me\n",
+      "journey\n  section s\n    accDescr {}\u2028%% c\n    b: 4: Me\n",
+    ],
+    [
+      "drops the spaces and tabs at the end of the comment line",
+      "classDiagram\naccDescr {}\u2028%% c \t\n   class A\n",
+      "classDiagram\n  accDescr {}\u2028%% c\n  class A\n",
+    ],
+  ])("%s", async (_name, input, expected) => {
+    await expectKept(input, expected)
+  })
 })
 
+/**
+ * A note whose text holds a comment line that joins lines (docs/sequence.md,
+ * Line separators).
+ */
 describe("a sequence note with a comment line in its text", () => {
   it("formats what stands before the text of a note that holds a comment line", async () => {
     await expectKept(
       "sequenceDiagram\nNote over A:   x\u2028%% c\n  y\n",
       "sequenceDiagram\n  Note over A: x\u2028%% c\n  y\n",
     )
+  })
+
+  it.each([
+    [
+      "formats a message after another one on its line, up to its text",
+      "sequenceDiagram\nA->>B:   x;C->>D:   y\u2028%% c\n z\n",
+      "sequenceDiagram\n  A ->> B: x\n  C ->> D: y\u2028%% c\n z\n",
+    ],
+    [
+      "formats a message in a loop up to its text",
+      "sequenceDiagram\nloop L\nA->>B:   x\u2028%% c\n y\nend\n",
+      "sequenceDiagram\n  loop L\n    A ->> B: x\u2028%% c\n y\n  end\n",
+    ],
+    [
+      "formats a message that activates its target up to its text",
+      "sequenceDiagram\nA->>+B:   x\u2028%% c\n y\n",
+      "sequenceDiagram\n  A ->> +B: x\u2028%% c\n y\n",
+    ],
+  ])("%s", async (_name, input, expected) => {
+    await expectKept(input, expected)
   })
 })

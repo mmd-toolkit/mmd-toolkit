@@ -24283,9 +24283,12 @@ mermaid.js は、そこの空白を 2 つの文の間の空白として読むか
 ただし、ER 図、ishikawa 図、kanban ボード、mindmap、timeline、treemap、
 treeView では、mermaid.js がその空白を別のものとして読むので、字下げしません。
 コメント行の後のほかの行は字下げしません。
+次の行を字下げするときは、整形するコメント行と同じく、
+コメント行の末尾の空白とタブを落とします。
 sequence 図で、コメント行をテキストの中に持つメッセージと note は、
-テキストの前までを整形します（詳しくは、
-[行区切り](./sequence.ja.md#行区切り) を参照）。
+テキストの前までを整形します。
+ただし、同じ行に、そのようなテキストの中にないコメント行があるときは、
+整形しません（詳しくは、[行区切り](./sequence.ja.md#行区切り) を参照）。
 ただし、状態図の `#` コメントで後ろのものを離して印字できるときは例外で、
 行を分けて印字します（[行区切り文字](./state.ja.md#行区切り文字)
 を参照してください）。
@@ -24399,6 +24402,10 @@ C4 図の見出しの行では、次の行に書いた場合と同じく、そ�
 [test: a line separator and a comment line after the closing brace of a description block that starts on the line of the timeline header, before a period]
 [corpus fixture: er/lex-end-line-separator-comment-line]
 [test: class/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: keeps the depth of a gantt task in a section]
+[test: keeps the depth of a journey task in a section]
+[test: drops the spaces and tabs at the end of the comment line]
+[test: keeps the line that also holds a comment line outside a text]
 [test: c4: ls-comment-in-empty-block-before-inline-child]
 [test: c4: ps-comment-in-second-empty-block-before-inline-child]
 [test: c4: ls-comment-after-description-with-leading-directive]
@@ -24485,8 +24492,8 @@ U+2028 か U+2029 とコメント行の間に空白を 1 つ置きます。
 
 [test: block/shapes/comment-region-keeps-the-directions-of-a-block-arrow]
 [test: er/accessibility-statements/comment-region-keeps-the-text-line]
-[test: block/indentation/comment-region-keeps-a-joined-statement-line]
-[test: block/indentation/comment-region-keeps-a-joined-line-in-a-composite]
+[test: block/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: block/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-composite]
 [test: er/indentation/comment-region-keeps-a-joined-statement-line]
 [test: er/indentation/comment-region-keeps-a-joined-line-in-a-subgraph]
 [test: c4/indentation/comment-region-indents-the-statement-after-a-joined-line]

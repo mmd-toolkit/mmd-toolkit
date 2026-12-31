@@ -2330,8 +2330,8 @@ characters as escapes too (see
   as written, but for the indentation of a statement that starts a line after
   the comment line (see
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
-  The line after the comment line takes no indentation: mermaid.js reads it into
-  the text of the message, which every version that counts draws with a wider
+  A line that continues the text of a message takes no indentation: mermaid.js
+  reads it into that text, which every version that counts draws with a wider
   gap (see
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
   A `#` comment is no comment line: it joins no line. U+2028 or U+2029 before it
@@ -2359,6 +2359,10 @@ characters as escapes too (see
 
   [test: a `%%` comment line after U+2028, which joins the next line] [test:
   formats what stands before the text of a note that holds a comment line]
+  [test: formats a message after another one on its line, up to its text] [test:
+  formats a message in a loop up to its text] [test: formats a message that
+  activates its target up to its text] [test:
+  sequence/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-block]
   [test: a `#` comment after U+2028, which joins no lines] [test: a `%%` comment
   line after U+2028, which joins the next line] [test: a `%%` comment line after
   U+2028 after a message with one space, which joins the next line] [test: a

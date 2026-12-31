@@ -36,14 +36,14 @@ describe("structural trivia boundaries", () => {
       output: "erDiagram\n  accTitle:\u2028%% c\n   T\n",
     },
     {
-      name: "block/indentation/comment-region-keeps-a-joined-statement-line",
+      name: "block/indentation/comment-region-indents-the-statement-after-a-joined-line",
       input: "block-beta\nA\u2028%% c\n   B\n",
-      output: "block-beta\n  A\u2028%% c\n   B\n",
+      output: "block-beta\n  A\u2028%% c\n  B\n",
     },
     {
-      name: "block/indentation/comment-region-keeps-a-joined-line-in-a-composite",
+      name: "block/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-composite",
       input: "block-beta\nblock:G\nA\u2028%% c\n   B\nend\n",
-      output: "block-beta\n  block: G\n    A\u2028%% c\n   B\n  end\n",
+      output: "block-beta\n  block: G\n    A\u2028%% c\n    B\n  end\n",
     },
     {
       name: "er/indentation/comment-region-keeps-a-joined-statement-line",

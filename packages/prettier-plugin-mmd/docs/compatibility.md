@@ -24233,8 +24233,11 @@ line that starts a statement is indented as any statement is, since mermaid.js
 reads the whitespace there as the space between two statements, except in an ER
 diagram, an ishikawa diagram, a kanban board, a mindmap, a timeline, a treemap,
 and a treeView, where it reads that whitespace as something else. No other line
-after the comment line is indented. In a sequence diagram, a message or a note
-whose text holds the comment line is formatted up to its text (see
+after the comment line is indented. Where the line after the comment line is
+indented, the spaces and tabs at the end of the comment line are dropped, as on
+a comment line that is formatted. In a sequence diagram, a message or a note
+whose text holds the comment line is formatted up to its text, unless the same
+line holds a comment line that is in no such text (see
 [Line separators](./sequence.md#line-separators)). The exception is a `#`
 comment of a state diagram that what follows can stand apart from, which is
 printed on lines of its own (see [Line separators](./state.md#line-separators)).
@@ -24342,7 +24345,10 @@ comment on the header line of a description block]
 description block that starts on the line of the timeline header, before a
 period] [corpus fixture: er/lex-end-line-separator-comment-line] [test:
 class/indentation/comment-region-indents-the-statement-after-a-joined-line]
-[test: c4: ls-comment-in-empty-block-before-inline-child] [test: c4:
+[test: keeps the depth of a gantt task in a section] [test: keeps the depth of a
+journey task in a section] [test: drops the spaces and tabs at the end of the
+comment line] [test: keeps the line that also holds a comment line outside a
+text] [test: c4: ls-comment-in-empty-block-before-inline-child] [test: c4:
 ps-comment-in-second-empty-block-before-inline-child] [test: c4:
 ls-comment-after-description-with-leading-directive] [test: c4:
 ls-comment-after-description-text-on-next-line] [test: c4:
@@ -24423,9 +24429,10 @@ spaces around it] [test: ishikawa: joining-region-does-not-count-indentation]
 
 [test: block/shapes/comment-region-keeps-the-directions-of-a-block-arrow] [test:
 er/accessibility-statements/comment-region-keeps-the-text-line] [test:
-block/indentation/comment-region-keeps-a-joined-statement-line] [test:
-block/indentation/comment-region-keeps-a-joined-line-in-a-composite] [test:
-er/indentation/comment-region-keeps-a-joined-statement-line] [test:
+block/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test:
+block/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-composite]
+[test: er/indentation/comment-region-keeps-a-joined-statement-line] [test:
 er/indentation/comment-region-keeps-a-joined-line-in-a-subgraph] [test:
 c4/indentation/comment-region-indents-the-statement-after-a-joined-line] [test:
 class/indentation/comment-region-indents-the-statement-after-a-joined-line]
