@@ -52,6 +52,7 @@ import {
   findTriviaAt,
   findTriviaBetween,
   isBracketPadding,
+  isLineEndBlank,
   isSpaceOrTab,
   isStructural,
   isWhitespace,
@@ -1290,7 +1291,7 @@ function spaceBeforeLineEndDirectives(
     bodyEnd,
   )) {
     let from = offset
-    while (isSpaceOrTab(source.text[from - 1])) from--
+    while (isLineEndBlank(source, source.text[from - 1])) from--
     if (
       from === offset ||
       // Indentation is set by the alignment of the lines.
@@ -1299,8 +1300,16 @@ function spaceBeforeLineEndDirectives(
       holdsKeptMemberText(source, from, offset) ||
       source.text.slice(from, offset) === " " ||
       !endsLineWithDirectives(source, offset, bodyEnd) ||
-      // As where blanks end a line (`endWithoutSpacesAndTabs`).
-      holdsLineSeparator(source, offset)
+      // As where blanks end a line (`endWithoutLineEndBlanks`). A comment line
+      // before the first text of the block joins it to nothing: what stands
+      // before that comment line is left out, so the lines join no more.
+      holdsJoiningRegion(
+        source,
+        lineStartOf(source, offset),
+        lineEndOf(source, offset),
+        ({ comment }) =>
+          textRead(source, opening.range[1], comment.range[0]).trim() !== "",
+      )
     )
       continue
     edits.push({ range: [from, offset], replacement: " " })
@@ -1316,17 +1325,9 @@ function spaceBeforeLineEndDirectives(
   return { ...layout, atoms }
 }
 
-/** Whether the line that holds `offset` holds a U+2028 or a U+2029. */
-function holdsLineSeparator(source: Source, offset: number): boolean {
-  const start = source.text.lastIndexOf("\n", offset) + 1
-  const end = source.text.indexOf("\n", offset)
-  const line = source.text.slice(start, end === -1 ? undefined : end)
-  return line.includes("\u2028") || line.includes("\u2029")
-}
-
 /**
- * Whether closed directives, with spaces and tabs between them, fill the line
- * from `offset` to its end or to `bodyEnd`.
+ * Whether closed directives, with such blanks between them, fill the line from
+ * `offset` to its end or to `bodyEnd`.
  */
 function endsLineWithDirectives(
   source: Source,
@@ -1338,7 +1339,7 @@ function endsLineWithDirectives(
     const range = findClosedDirectiveRangeStartingAt(source, position)
     if (range === undefined) return false
     position = range[1]
-    while (isSpaceOrTab(source.text[position])) position++
+    while (isLineEndBlank(source, source.text[position])) position++
     if (position >= bodyEnd || source.text[position] === "\n") return true
   }
 }
@@ -1529,6 +1530,9 @@ function findItemsForOwnLine(
       separated ||= isLineSeparator(source.text[position])
       position++
     }
+    // A block whose `}` a comment takes ends before that comment: what stands
+    // after its end is printed as what follows the statement.
+    if (position >= block.range[1]) break
     const directive = findClosedDirectiveRangeStartingAt(source, position)
     const item = findTriviaAt(source, position)
     let to: number
@@ -1682,7 +1686,7 @@ export function indentDescriptionLines(
         const end =
           offset === moved?.lineFeed
             ? moved.end
-            : endWithoutSpacesAndTabs(source, trivia, start, offset)
+            : endWithoutLineEndBlanks(source, trivia, start, offset)
         if (start < end) atoms.push({ start, end })
       }
       start = offset + 1
@@ -1778,20 +1782,19 @@ function dropSpacesAfterComments(
  * tabs at its end, where they are no part of a comment or a directive
  * (docs/printed-form.md, Lines inside a block).
  */
-function endWithoutSpacesAndTabs(
+function endWithoutLineEndBlanks(
   source: Source,
   trivia: readonly { range: Range }[],
   start: number,
   end: number,
 ): number {
-  const line = source.text.slice(start, end)
-  // A line that holds a U+2028 or a U+2029 stays as written: mermaid.js reads
-  // it as one line with them in it.
-  if (line.includes("\u2028") || line.includes("\u2029")) return end
+  // A line that a comment line joins to the line before it stays as written
+  // (docs/compatibility.md, A comment line after U+2028 or U+2029).
+  if (holdsJoiningRegion(source, start, end)) return end
   let trimmed = end
   while (
     trimmed > start &&
-    isSpaceOrTab(source.text[trimmed - 1]) &&
+    isLineEndBlank(source, source.text[trimmed - 1]) &&
     !holdsEndOf(trivia, trimmed)
   )
     trimmed--

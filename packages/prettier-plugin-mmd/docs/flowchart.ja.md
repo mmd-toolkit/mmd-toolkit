@@ -1200,6 +1200,22 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [fixture: statements-one-per-line/block-opening-gap-with-style]
 [fixture: statements-one-per-line/block-opening-gap-with-label]
 
+`accDescr: # d` の空白で行の規則の一致が切れて、
+行の手前のブロックの後の `;` が無視されなくなることもあります。
+手前のブロックは、その `;` が読まれる行と同じ形で印字します。
+`A-->click;classDef k fill:#f00,stroke:red;style A fill:red;accDescr {a:};accDescr{# d};`
+では、空白が入ると `{a:}` の後の `;` が読まれるので、
+最初のブロックに空白を入れて `accDescr { a: }` にします。
+そのブロックと `;` の間にディレクティブがあっても同じです。
+行のほかの所の空白の変更でも規則の読みが変わるときは、合わせて判定します。
+`A-->click;classDef k fill:red;style A fill:red;B:[ #z];accDescr {a:};accDescr{# d};`
+は、`B:[#z]`、`accDescr { a: }`、`accDescr: # d` の形で印字します。
+
+[fixture: accessibility-lines/block-padded-before-a-converted-block]
+[fixture: accessibility-lines/swimlane-block-padded-before-a-converted-block]
+[fixture: accessibility-lines/block-padded-past-a-directive-before-a-converted-block]
+[fixture: accessibility-lines/block-padded-where-spacing-changes-the-semicolons]
+
 この行の `B:[ #z]` に `C["q:"];accDescr%%{wrap}%%{# d};` が続くときは、
 ディレクティブがあるためラベルの空白を整える前にコロンに書き換えます。
 その時点で `;` が説明に入ってしまうので、行を書かれたままにします。
@@ -2486,14 +2502,18 @@ swimlane では `A -->|a| B`
 
 説明ブロックの `{` の後の U+2028 と U+2029 も、上に書いたとおり、
 文が同じ行に残る行では残ります。
-行をまたぐブロックでは、`{` の行で行の規則が `;` を無視するときも残ります。
+行をまたぐブロックでは、`{` の行の各区切りを空白に替えるか取り除いて読むと、
+行の規則が無視する `;` が変わるときも残ります。
+`accDescr {style`、U+2028、`:#x;` は、
+空白に替えると規則が `;` を無視するようになります。
 別の行に移る `end` とその後は、その行に含めません。
 
-[test: flowchart: keeps U+2028 after the `{` on a line with an ignored `;`]
-[test: swimlane: keeps U+2028 after the `{` on a line with an ignored `;`]
-[test: flowchart: keeps U+2029 after the `{` on a line with an ignored `;`]
-[test: flowchart: keeps U+2028 after the `{` with a space after the ignored `;`]
+[test: flowchart: prints U+2028 after the `{` as a space on a line with an ignored `;`]
+[test: swimlane: prints U+2028 after the `{` as a space on a line with an ignored `;`]
+[test: flowchart: prints U+2029 after the `{` as a space on a line with an ignored `;`]
+[test: flowchart: prints U+2028 after the `{` as a space with a space after the ignored `;`]
 [test: flowchart: prints U+2028 after the `{` as a space without an ignored `;`]
+[test: flowchart: keeps U+2028 after the `{` on a line that a space would change]
 [test: flowchart: keeps U+2028 after the `{` on a line that is not split]
 [test: flowchart: keeps U+2028 after the `{` before spaces around an arrow]
 [test: flowchart: reads the line of the `{` only up to an `end` that moves]
@@ -5176,9 +5196,13 @@ flowchart LR
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白、タブ、フォームフィードは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードは、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -5188,8 +5212,8 @@ flowchart LR
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の空白、
+タブ、フォームフィードの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
@@ -5222,7 +5246,9 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+テキストの行末の、空白、タブ、
+フォームフィードでない空白文字（たとえば no-break space）を、
+書かれたまま残します。
 ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
 空白やタブがその位置にあるときと同じ形で印字します。
 最後でないテキスト行の行末では、no-break space と U+3000 は、
@@ -7162,18 +7188,21 @@ mermaid.js の文書の例は `TD` を 58 回、`TB` を 4 回書くからです
 同じ id の後の subgraph が何を持っていても変わりません。
 固定版の mermaid.js は最初のものの向きを取り、
 後の subgraph はメンバーを足すだけだからです。
-自分の id を何段目かに持つ subgraph は例外です。
-前の subgraph が持っていない、
-同じ id のメンバーを持つ場合がそうです（入れ子の subgraph、頂点、
-`accTitle` の値のような、仕様が数えるほかのメンバー）。
-そのような subgraph に自分の向きがないのは、
-同じ id のどの subgraph にも `direction` の文がないときだけです。
-その図を描く版は `TB` と `TD` で同じに描き、
-ほかの版はどちらも受け付けないからです。
 したがって、そのような subgraph がある flowchart では、
 ヘッダーを書かれたまま残し、ほかは `TD` と印字します。
 subgraph がない場合、外と接続でつながる subgraph だけの場合、
 自分の向きがある場合、空の場合です。
+どれかの subgraph が、何段目かに、
+前の subgraph が持っていない自分と同じ id のメンバーを持つときも `TD`
+と印字します。
+入れ子の subgraph、頂点、`accTitle` の値のような、仕様が数えるメンバーで、
+`subgraph I` の中に `A --> I` と書くと `I` がそうなります。
+ほかの subgraph がどうであっても同じです。
+対象にする版はすべて、そのような図を受け付けないか、
+`TB` と `TD` で同じに描くからです。
+文字実体（`#amp;`）を書いた名前や値と、
+mermaid.js がその代わりに置く文字（`ﬂ°amp¶ß`）を書いた名前や値は、
+ここでは同じ id です。
 subgraph のメンバーは仕様が定めるものです（前の subgraph が持つ頂点はその
 subgraph のものです。入れ子の subgraph は外側の subgraph のメンバーなので、
 その中の頂点は両方の中にあります）。
@@ -7228,7 +7257,13 @@ direction/header-graph-kept-with-renderer]
 direction/header-tb-subgraph-holding-a-vertex-of-its-id-with-direction]
 [fixture:
 direction/header-tb-subgraph-holding-an-acctitle-of-its-id-with-direction]
-[fixture: direction/header-tb-subgraph-holding-its-id-without-direction-kept]
+[fixture: direction/header-tb-subgraph-holding-its-id-without-direction]
+[fixture: direction/header-tb-subgraph-linked-from-inside-to-its-id]
+[fixture: direction/header-tb-subgraph-holding-its-id-beside-an-unlinked-one]
+[fixture: direction/header-tb-subgraph-holding-its-generated-id]
+[fixture: direction/header-tb-subgraph-holding-its-id-as-an-entity]
+[fixture: direction/header-tb-entity-value-in-two-spellings-kept]
+[fixture: direction/header-elk-tb-subgraph-holding-its-id]
 [fixture: direction/header-tb-subgraph-whose-id-an-earlier-one-holds-kept]
 [fixture: direction/header-tb-later-subgraph-with-a-direction-kept]
 [fixture: direction/header-tb-earlier-subgraph-with-a-direction]
@@ -7265,6 +7300,7 @@ direction/header-tb-subgraph-holding-an-acctitle-of-its-id-with-direction]
 [fixture: direction/header-graph-no-direction-unlinked-subgraph-kept]
 [fixture: direction/header-no-direction-link-from-inside-to-subgraph-id-kept]
 [fixture: direction/header-graph-no-direction-link-from-inside-to-subgraph-id-kept]
+[fixture: direction/header-no-direction-subgraph-linked-from-inside-to-its-id]
 [fixture: direction/header-elk-no-direction-unlinked-subgraph-kept]
 
 `direction` の文の `TD` は `TB` と印字します。
@@ -7276,7 +7312,7 @@ mermaid.js の文書の例は、この文に `TB` を 3 回書き、`TD` は書�
 外とつながらない subgraph の中に、何段目であっても、
 (ヘッダーについて上に書いた意味で) 自分の向きがなく、メンバーがあり、
 外とつながらない subgraph があるときは、`TD` のまま残します。
-ここでの自分の向きがないことには、自分の id を持つ subgraph の例外を当てません。
+subgraph が自分の id を持っていても変わりません。
 テキストが `layout: dagre` を設定するとき、12.3.0 が、
 ここではそれを違って並べるからです。
 対象にする版の一部は、`TD` と `TB` で内側を違って並べます。

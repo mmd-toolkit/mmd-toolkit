@@ -24,6 +24,11 @@ const restored: readonly DbPair[] = [
     after: { accDescr: "x\n\ny" },
   },
   {
+    name: "a form feed printed as one space before a directive",
+    before: { accDescr: "x\f\ny" },
+    after: { accDescr: "x \ny" },
+  },
+  {
     name: "a run inside a line besides the spaces at its end",
     before: { accDescr: "x  y  \nz" },
     after: { accDescr: "x y\nz" },

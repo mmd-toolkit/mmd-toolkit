@@ -2918,16 +2918,19 @@ id は、`#x;` のような実体参照を変換せず、書かれたとおり�
 [test: U+2028 in a direction statement after a kept U+2028 before its value, in an agentflow diagram]
 [test: U+2028 in a direction statement after a line break in a directive before its value, in an agentflow diagram]
 
-agentflow では、行を書かれたまま読んだときか、
-U+2028 と U+2029 をそれぞれ空白 1 つに替えて読んだときに、
-行の規則が `;` を無視する場合も、
+agentflow では、ほかの図と同じく、区切りが分ける部分を 1 行として読むと、
+行の規則が無視する `;` が変わる場合と、方向の行ができる場合にも、
 文の中の区切りを残します（[行区切り](./sequence.ja.md#行区切り)を参照）。
 説明ブロックの `{` が行の終わりに来る所では、
 その後ろの区切りの代わりに改行を書きます。
 
-[test: agentflow: keeps U+2028 when the written line has an ignored `;`]
 [test: agentflow: keeps U+2028 when only a space would hide a `;`]
 [test: agentflow: drops U+2028 after the `{` of a block whose first line has an ignored `;`]
+
+flowchart と同じく、文が同じ行に残る行でも、
+区切りを残します（[セミコロン](./flowchart.ja.md#セミコロン)を参照）。
+
+[test: agentflow: keeps U+2028 when the written line has an ignored `;`]
 
 [flowchart](./flowchart.ja.md#セミコロン) と同じく、
 行に残る `flow` と `global` の `end` の前には、
@@ -3423,6 +3426,15 @@ flow がすでに `;` のメンバーを持つ場合も分けます。
 [fixture: kept-lines/style-before-description-block]
 [fixture: kept-lines/block-opening-gap]
 [fixture: kept-lines/block-opening-gap-before-brace-directive]
+
+[flowchart](./flowchart.ja.md#1-行に-1-文) と同じく、
+コロンで印字するブロックの `:` によって、
+行の手前のブロックの後の `;` を行の規則が読むようになる所では、
+手前のブロックを、その `;` が読まれる行と同じ形で印字します。
+
+[fixture: accessibility/block-padded-before-a-converted-block]
+[fixture: accessibility/block-padded-past-a-directive-before-a-converted-block]
+[fixture: accessibility/block-padded-where-spacing-changes-the-semicolons]
 
 [flowchart](./flowchart.ja.md#1-行に-1-文) と同じく、
 `click` の後のように文が 1 行にまとまったままの行では、
@@ -4839,9 +4851,13 @@ agentflow-beta TB
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白、タブ、フォームフィードは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードは、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -4851,8 +4867,8 @@ agentflow-beta TB
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の空白、
+タブ、フォームフィードの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
@@ -4881,7 +4897,9 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+テキストの行末の、空白、タブ、
+フォームフィードでない空白文字（たとえば no-break space）を、
+書かれたまま残します。
 ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
 空白やタブがその位置にあるときと同じ形で印字します。
 最後でないテキスト行の行末では、no-break space と U+3000 は、

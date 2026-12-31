@@ -1183,6 +1183,22 @@ statements-one-per-line/block-opening-gap-before-text-directive] [fixture:
 statements-one-per-line/block-opening-gap-with-style] [fixture:
 statements-one-per-line/block-opening-gap-with-label]
 
+The space in `accDescr: # d` can also end the match that makes the line rule
+ignore the `;` after an earlier block of the line. The earlier block is then
+printed as that block is printed where the `;` is read: in
+`A-->click;classDef k fill:#f00,stroke:red;style A fill:red;accDescr {a:};accDescr{# d};`,
+the space lets the rule read the `;` after `{a:}`, and the first block is padded
+to `accDescr { a: }`, also with a directive between that block and its `;`.
+Where spacing elsewhere on the line also changes what the rule reads, the two
+are judged together:
+`A-->click;classDef k fill:red;style A fill:red;B:[ #z];accDescr {a:};accDescr{# d};`
+is printed with `B:[#z]`, `accDescr { a: }`, and `accDescr: # d`.
+
+[fixture: accessibility-lines/block-padded-before-a-converted-block] [fixture:
+accessibility-lines/swimlane-block-padded-before-a-converted-block] [fixture:
+accessibility-lines/block-padded-past-a-directive-before-a-converted-block]
+[fixture: accessibility-lines/block-padded-where-spacing-changes-the-semicolons]
+
 With `C["q:"];accDescr%%{wrap}%%{# d};` after `B:[ #z]` on that line, the
 directive puts the colon on the line before the label is spaced. The `;` would
 already be part of the description at that point, so keep the line as written.
@@ -2529,17 +2545,22 @@ before a style statement that moves to another line]
 
 A U+2028 or U+2029 after the `{` of a description block stays on a line whose
 statements stay together, as above. In a block that goes on over lines it also
-stays where the line rule ignores a `;` on the line of the `{`. An `end` that
-moves to a line of its own, and what follows it, do not belong to that line.
+stays where reading the line of the `{` as one, with a space or with nothing in
+place of each of them, would change which `;` the line rule ignores: in
+`accDescr {style`, U+2028, and `:#x;`, a space would let the rule ignore the
+`;`. An `end` that moves to a line of its own, and what follows it, do not
+belong to that line.
 
-[test: flowchart: keeps U+2028 after the `{` on a line with an ignored `;`]
-[test: swimlane: keeps U+2028 after the `{` on a line with an ignored `;`]
-[test: flowchart: keeps U+2029 after the `{` on a line with an ignored `;`]
-[test: flowchart: keeps U+2028 after the `{` with a space after the ignored `;`]
-[test: flowchart: prints U+2028 after the `{` as a space without an ignored `;`]
-[test: flowchart: keeps U+2028 after the `{` on a line that is not split] [test:
-flowchart: keeps U+2028 after the `{` before spaces around an arrow] [test:
-flowchart: reads the line of the `{` only up to an `end` that moves]
+[test: flowchart: prints U+2028 after the `{` as a space on a line with an
+ignored `;`] [test: swimlane: prints U+2028 after the `{` as a space on a line
+with an ignored `;`] [test: flowchart: prints U+2029 after the `{` as a space on
+a line with an ignored `;`] [test: flowchart: prints U+2028 after the `{` as a
+space with a space after the ignored `;`] [test: flowchart: prints U+2028 after
+the `{` as a space without an ignored `;`] [test: flowchart: keeps U+2028 after
+the `{` on a line that a space would change] [test: flowchart: keeps U+2028
+after the `{` on a line that is not split] [test: flowchart: keeps U+2028 after
+the `{` before spaces around an arrow] [test: flowchart: reads the line of the
+`{` only up to an `end` that moves]
 
 A `;` that separates statements and that only closed directives follow on its
 line is dropped too, and the directives stay, with one space before them where
@@ -5069,22 +5090,25 @@ flowchart LR
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-The spaces and tabs at the end of a line of text are dropped, as the row The end
-of a line of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
-since the figure of every version that counts is the same without them (see
+The spaces, tabs, and form feeds at the end of a line of text are dropped, since
+the figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where the Db of the pinned version holds them at the end of a line, the change
-is an exception of the kind that
+Spaces and tabs are dropped as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, and a form
+feed is printed as a space is there, as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says. Where the Db of the pinned version holds them at the end of a line, the
+change is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. A run of spaces and tabs before a closed directive that only other
-directives or the `}` of the block follow on its line becomes one space, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. A U+2028 or a U+2029 does not end
-a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line. Where a comment
-line follows a U+2028 or a U+2029 that stands after text on its line, the whole
-block stays as written, with the spaces and tabs at the end of each of its
-lines, as a statement with such a comment line does (see
+defines. A run of spaces, tabs, and form feeds before a closed directive that
+only other directives or the `}` of the block follow on its line becomes one
+space, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one
+space before a comment after something on its line. A U+2028 or a U+2029 does
+not end a line of the text, so one between parts of the text stays as written,
+with the spaces and tabs between it and the text before it on its line. Where a
+comment line follows a U+2028 or a U+2029 that stands after text on its line,
+the whole block stays as written, with the spaces and tabs at the end of each of
+its lines, as a statement with such a comment line does (see
 [Multi-line statements](#multi-line-statements)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
@@ -5104,12 +5128,13 @@ among that whitespace and text stands on the line of the `{`. The block stays as
 written, though, after another `;` with only whitespace and directives between
 them. Where the block does not stay as written and no directive follows the `;`,
 one space stands before the `}` where whitespace stood on either side of the
-`;`. The formatter keeps other whitespace at the end of a line of text, such as
-a no-break space, as written where the block keeps its braces and something
-other than whitespace follows it before the `}`. Elsewhere, and where the only
-line of text stands on the line of the `{`, it prints it as it prints spaces and
-tabs there. At the end of a line of text other than the last, a no-break space
-and a U+3000 change the accessible text, so they stay as written.
+`;`. The formatter keeps a whitespace character other than a space, a tab, or a
+form feed at the end of a line of text, such as a no-break space, as written
+where the block keeps its braces and something other than whitespace follows it
+before the `}`. Elsewhere, and where the only line of text stands on the line of
+the `{`, it prints it as it prints spaces and tabs there. At the end of a line
+of text other than the last, a no-break space and a U+3000 change the accessible
+text, so they stay as written.
 
 [test: accessibility blocks: flowchart runs before an ignored semicolon that
 text follows] [test: accessibility blocks: flowchart runs before an ignored
@@ -6928,16 +6953,18 @@ joins a vertex or a subgraph inside it to one outside it. A subgraph has no
 direction of its own here where the first subgraph with its id, in the order of
 their `end`, has no `direction` statement, whatever a later one with that id
 holds: the pinned mermaid.js takes the direction of the first one, and a later
-one adds only its members. A subgraph that holds at any depth a member with its
-own id which no earlier subgraph has (a nested subgraph, a vertex, or another
-member that the specification counts, such as the value of an `accTitle`) is an
-exception: it has no direction of its own only where no subgraph with its id has
-a `direction` statement, since the versions that draw such a figure draw it the
-same with `TB` and with `TD`, and the others reject both. So the header stays as
-written where the flowchart has such a subgraph, and is printed `TD` otherwise:
-with no subgraph, with only subgraphs that a link joins to the outside, that
-have a direction of their own, or that are empty. The members of a subgraph are
-those that the specification defines (a vertex that an earlier subgraph has
+one adds only its members. So the header stays as written where the flowchart
+has such a subgraph, and is printed `TD` otherwise: with no subgraph, with only
+subgraphs that a link joins to the outside, that have a direction of their own,
+or that are empty. It is printed `TD` too where some subgraph holds, at any
+depth, a member with its own id which no earlier subgraph has (a nested
+subgraph, a vertex, or another member that the specification counts, such as the
+value of an `accTitle`), as `subgraph I` does with `A --> I` inside it, whatever
+the other subgraphs of the flowchart are: every version that counts rejects such
+a figure, or draws it the same with `TB` and with `TD`. A name or a value that
+writes an entity (`#amp;`) and one that writes the characters that mermaid.js
+puts in its place (`ﬂ°amp¶ß`) are the same id here. The members of a subgraph
+are those that the specification defines (a vertex that an earlier subgraph has
 belongs to that one; a nested subgraph is a member of the one around it, so its
 vertices are inside both), except that the value of an `accTitle` or `accDescr`
 statement and a `;`, which the list of the specification holds too, are no node
@@ -6986,9 +7013,15 @@ direction/header-tb-subgraph-holding-its-id-deeper-with-direction] [fixture:
 direction/header-tb-subgraph-holding-a-vertex-of-its-id-with-direction]
 [fixture:
 direction/header-tb-subgraph-holding-an-acctitle-of-its-id-with-direction]
-[fixture: direction/header-tb-subgraph-holding-its-id-without-direction-kept]
-[fixture: direction/header-tb-subgraph-whose-id-an-earlier-one-holds-kept]
-[fixture: direction/header-tb-later-subgraph-with-a-direction-kept] [fixture:
+[fixture: direction/header-tb-subgraph-holding-its-id-without-direction]
+[fixture: direction/header-tb-subgraph-linked-from-inside-to-its-id] [fixture:
+direction/header-tb-subgraph-holding-its-id-beside-an-unlinked-one] [fixture:
+direction/header-tb-subgraph-holding-its-generated-id] [fixture:
+direction/header-tb-subgraph-holding-its-id-as-an-entity] [fixture:
+direction/header-tb-entity-value-in-two-spellings-kept] [fixture:
+direction/header-elk-tb-subgraph-holding-its-id] [fixture:
+direction/header-tb-subgraph-whose-id-an-earlier-one-holds-kept] [fixture:
+direction/header-tb-later-subgraph-with-a-direction-kept] [fixture:
 direction/header-tb-earlier-subgraph-with-a-direction] [fixture:
 direction/header-tb-empty-subgraph] [fixture:
 direction/header-tb-subgraph-acc-title-only] [fixture:
@@ -7023,6 +7056,7 @@ direction/header-no-direction-unlinked-subgraph-kept] [fixture:
 direction/header-graph-no-direction-unlinked-subgraph-kept] [fixture:
 direction/header-no-direction-link-from-inside-to-subgraph-id-kept] [fixture:
 direction/header-graph-no-direction-link-from-inside-to-subgraph-id-kept]
+[fixture: direction/header-no-direction-subgraph-linked-from-inside-to-its-id]
 [fixture: direction/header-elk-no-direction-unlinked-subgraph-kept]
 
 The `TD` of a `direction` statement is printed `TB`, as the examples of the
@@ -7031,8 +7065,8 @@ documentation write `TB` in such a statement 3 times and `TD` never:
 the `TD` draws the two the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The `TD` stays where a subgraph that no link joins to the outside holds, at any
-depth, a subgraph that has no direction of its own (as said above of the header,
-without the exception for one that holds its own id, which 12.3.0 lays out
+depth, a subgraph that has no direction of its own (as said above of the header;
+that a subgraph holds its own id does not change this, since 12.3.0 lays it out
 differently there where the text sets `layout: dagre`), has a member, and that
 no link joins to the outside, since some of the versions that count lay the
 inner one out differently with `TD` than with `TB` (see
