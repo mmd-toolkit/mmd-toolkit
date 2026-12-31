@@ -125,7 +125,10 @@ mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、そ�
 引用符付きのタイトルとその後のプロットの間を空白 1 つにします。
 閉じる引用符とプロットのキーワードがすでにプロットの始まりを示すので、
 それより広い隙間は境界を示すために要りません。
-その行がヘッダーの行であるときは、文はヘッダーの行に残ります。
+その行がヘッダーの行であるときも、文はまとめて、ヘッダーの下の 1 行に移します。
+どちらでも規則が無視する `;` は同じだからです。
+`xychart title "style:#c;d" line [1];` は、`xychart` と、
+次の行の `title "style:#c;d" line [1];` に印字します。
 行の末尾にある、規則が無視する `;` は落とします。
 [フローチャート](./flowchart.ja.md#セミコロン)と
 [スイムレーン](./flowchart.ja.md#セミコロン)でも、
@@ -139,7 +142,7 @@ mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、そ�
 [fixture: statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together]
 [fixture: statements-one-per-line/line-rule-title-plot-gap-one-space]
-[fixture: statements-one-per-line/line-rule-line-after-the-header-kept-together]
+[fixture: statements-one-per-line/line-rule-line-after-the-header-moved]
 [fixture: statements-one-per-line/line-rule-line-gap-between-colon-and-hash-touching-kept]
 [fixture: statements-one-per-line/line-rule-line-gap-between-colon-and-hash-becomes-one-space]
 

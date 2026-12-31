@@ -16095,14 +16095,14 @@ after `%%{%%{wrap}%%style:#k}%%`, `cynefin-beta:%%{wrap}%%;complex` is printed
 without it, a `;` would follow the header word once mermaid.js has removed the
 directives, since mermaid.js then reads no diagram type: after the same
 directive, `cynefin-beta:%%{wrap}%%;`, `cynefin-beta:%%{wrap:x ;complex`, and
-`cynefin-beta:%%{wrap}%%;complex` before the line `"style:#x;;"` are not
-changed. The space also keeps the header word apart from the statement where the
-directive is not closed and the statement stays on the line of the header, as
-where a hidden form keeps the line:
+`cynefin-beta:%%{wrap}%%;complex` before the line `"classDef style:#x";;` are
+not changed. The space also keeps the header word apart from the statement where
+the directive is not closed and the statement stays on the line of the header,
+as where a hidden form keeps the line:
 `cynefin-beta%%{wrap:x: %%{wrap}%%complex "style:#x;" %%{{x}}%%` is printed
 `cynefin-beta %%{wrap:x %%{wrap}%% complex "style:#x;" %%{{x}}%%`, and
 `cynefin-beta%%{x y: %%{wrap}%%complex "A;" %%{{x}}%%` before the line
-`"style:#x;;"` is printed with
+`"classDef style:#x";;` is printed with
 `cynefin-beta %%{x y %%{wrap}%%complex "A;" %%{{x}}%%`. The whitespace after a
 directive that is not closed is printed as written. Where none is written, and
 no comment follows the colon, a closed directive after it takes one space before
@@ -16550,26 +16550,35 @@ ignore a `;` of the text (`accDescr { style:#x y;z; }` is printed
 `accDescr: style:#x y;z;`), and the block keeps its braces where a statement or
 the header of the diagram stands before it on its line
 (`A; accDescr {style:#x;}` in a flowchart, and
-`sequenceDiagram accDescr {style:#x;}`): the form with the colon would drop the
+`quadrantChart; accDescr {style:#x;}`): the form with the colon would drop the
 `;` there, and a second formatting would then put the statements on lines of
-their own. The whitespace of this sentence and of the next ones is a space, a
-tab, a no-break space, U+3000, a vertical tab, a form feed, or U+FEFF; a line
-feed, a carriage return, U+2028, and U+2029 are none of it. Where no diagram
-type is named, the examples of this paragraph and of the next two are of a pie
-chart. `accDescr { a   b style:#x  ; }` is printed `accDescr: a b style:#x;`,
-and `accDescr: a b style:#x` in a flowchart. What stands after that `;` is
-printed as it is after the text of a line: a directive is one space after the
-`;` where the source has whitespace there, and touches it where it has none, and
-each directive after the first is placed the same way after the one before it:
-`accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` is printed
-`accDescr: a b style:#x; %%{x}%% %%{y}%%`, `accDescr { a style:#x ;%%{x}%% }` is
-printed `accDescr: a style:#x;%%{x}%%`, and `accDescr {a style:#x  ;}` is
-printed `accDescr: a style:#x;`. A directive after the `;` that holds a line
-break or a `;` is placed the same way: `accDescr { a   b style:#x  ; %%{x`, a
-line break, and `}%% }` is printed `accDescr: a b style:#x; %%{x`, a line break,
-and `}%%`, and `accDescr { a   b style:#x  ; %%{init: {"a": "b;c"}}%% }` is
-printed `accDescr: a b style:#x; %%{init: {"a": "b;c"}}%%`. A no-break space is
-treated there as a space is, since the text then reads better (see
+their own. In a sequence diagram, a quadrant chart, and an XY chart, a block
+written right after the header on its line goes below the header (see Statements
+one per line of [sequence](./sequence.md#statements-one-per-line) and of
+[quadrant](./quadrant.md#statements-one-per-line)), and takes there the form
+that it takes on a line of its own: `sequenceDiagram accDescr {style:#x;}` is
+printed as `sequenceDiagram` and `accDescr: style:#x` on the next line. In
+`sequenceDiagram; accDescr {style:#x;}` the `;` stays before the block, which
+keeps its braces, as a block does that follows an `xychart` written a second
+time on its line. The whitespace of this sentence and of the next ones is a
+space, a tab, a no-break space, U+3000, a vertical tab, a form feed, or U+FEFF;
+a line feed, a carriage return, U+2028, and U+2029 are none of it. Where no
+diagram type is named, the examples of this paragraph and of the next two are of
+a pie chart. `accDescr { a   b style:#x  ; }` is printed
+`accDescr: a b style:#x;`, and `accDescr: a b style:#x` in a flowchart. What
+stands after that `;` is printed as it is after the text of a line: a directive
+is one space after the `;` where the source has whitespace there, and touches it
+where it has none, and each directive after the first is placed the same way
+after the one before it: `accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` is
+printed `accDescr: a b style:#x; %%{x}%% %%{y}%%`,
+`accDescr { a style:#x ;%%{x}%% }` is printed `accDescr: a style:#x;%%{x}%%`,
+and `accDescr {a style:#x  ;}` is printed `accDescr: a style:#x;`. A directive
+after the `;` that holds a line break or a `;` is placed the same way:
+`accDescr { a   b style:#x  ; %%{x`, a line break, and `}%% }` is printed
+`accDescr: a b style:#x; %%{x`, a line break, and `}%%`, and
+`accDescr { a   b style:#x  ; %%{init: {"a": "b;c"}}%% }` is printed
+`accDescr: a b style:#x; %%{init: {"a": "b;c"}}%%`. A no-break space is treated
+there as a space is, since the text then reads better (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)):
 `accDescr { a style:#x  ;` followed by a no-break space and `}` is printed
 `accDescr: a style:#x;`, as is `accDescr { a style:#x`, a no-break space, and
@@ -16724,7 +16733,22 @@ flowchart/accessibility-lines/block-ignored-semicolon-kept-after-another-in-the-
 [fixture:
 flowchart/accessibility-lines/block-ignored-semicolon-after-a-statement-kept]
 [fixture: sequence/multi-line-values/block-ignored-semicolon-after-end-kept]
-[fixture: sequence/multi-line-values/block-ending-semicolon-on-header-line-kept]
+[fixture:
+sequence/multi-line-values/block-ending-semicolon-on-header-line-moved]
+[fixture:
+xychart/accessibility-statements/block-ending-semicolon-on-header-line-moved]
+[fixture:
+sequence/multi-line-values/block-ending-semicolon-after-a-header-semicolon-kept]
+[fixture:
+xychart/accessibility-statements/block-ending-semicolon-after-a-second-header-kept]
+[fixture:
+quadrant/titles-and-accessibility-statements/block-ending-semicolon-after-a-header-semicolon-kept]
+[fixture:
+quadrant/titles-and-accessibility-statements/block-ending-semicolon-on-header-line-moved]
+[fixture:
+quadrant/titles-and-accessibility-statements/block-ending-semicolon-over-lines-on-header-line-moved]
+[fixture:
+quadrant/titles-and-accessibility-statements/block-ending-semicolon-after-a-header-directive-moved]
 [fixture:
 er/accessibility-statements/block-ignored-semicolon-after-a-statement-converted]
 [fixture: pie/description-blocks/block-two-ignored-semicolons-one-line-kept]
@@ -20149,11 +20173,24 @@ radar/header/semicolon-line-colon-after-closed-directive-removed] [fixture:
 cynefin/header/semicolon-line-colon-before-closed-directive-removed] [fixture:
 pie/header/semicolon-line-unclosed-directive-after-show-data-moved]
 
+The statements written on the header line of a sequence diagram or an XY chart
+go below the header too, unless the line break would change which `;` the rule
+ignores. They stay together on their line, and a directive between the header
+and the first of them stays before it, as on a line without a `;`:
+`sequenceDiagram %%{init: {}}%% title: style:#c;d;` is printed as
+`sequenceDiagram` and `%%{init: {}}%% title: style:#c;d;` on the next line.
+
+[fixture:
+sequence/statements-one-per-line/semicolon-line-after-the-header-moved]
+[fixture:
+sequence/statements-one-per-line/semicolon-line-after-the-header-directive-moved]
+[fixture: xychart/statements-one-per-line/line-rule-line-after-the-header-moved]
+
 The statement stays on the line of the header in these cases:
 
 - The line break would change which `;` the rule ignores, as where what
   mermaid.js leaves of a directive before the header holds `style` and `:#`:
-  `%%{%%{wrap}%%style:#k}%% radar-beta axis b["#x;;"]` is not changed.
+  `%%{%%{wrap}%%style:#k}%% radar-beta axis b["classDef:#x"];;` is not changed.
 - A hidden form keeps the line (see
   [Hidden boundaries](./cynefin.md#hidden-boundaries)).
 - A line break would leave the header word joined to what follows once
@@ -20860,9 +20897,10 @@ directive that is not closed ends where the scan of the specification's
 [Where a directive is](../../spec/docs/common.md#where-a-directive-is) ends,
 which a `;` after it changes. A line is printed as written, with its statements
 on it, in every diagram type that can drop a `;` on it, when dropping one would
-change one of those two things. An ishikawa diagram and the `accTitle:` and
-`accDescr:` lines of a use case diagram never drop a `;`, and keep a line as
-written only where an item below says so. That is the case on a line that holds
+change one of those two things. An ishikawa diagram, a sankey diagram, and the
+`accTitle:` and `accDescr:` lines of a use case diagram never drop a `;`, and
+keep a line as written only where an item below says so. That is the case on a
+line that holds
 
 - a `;` written after the name or the argument of a directive that is not
   closed, with only whitespace between them, where the text without the `;` is
@@ -21006,15 +21044,20 @@ written only where an item below says so. That is the case on a line that holds
   before the lines `set A` and `set B` in every version that counts, and draws
   the text without the `;`.
 
-- a `;` that the line rule ignores, with only whitespace and directives between
-  it and another `;`. The directives are removed first, so the two are next to
-  each other for the rule, which ignores only the last `;` of the line: dropping
-  the last one makes the one before it the ignored one, and a message text
-  `style:#x`, with `;;` after a directive, changes into `style:`. An ishikawa
-  diagram and the `accTitle:` and `accDescr:` lines of a use case diagram print
-  every `;`, so they have nothing to protect, and print the text before the last
-  `;` as any text that ends there is printed where only spaces, tabs, and
-  directives follow the last `;` (see
+- a `;` that the line rule ignores outside a string, with only whitespace and
+  directives between it and another `;`. The directives are removed first, so
+  the two are next to each other for the rule, which ignores only the last `;`
+  of the line: dropping the last one makes the one before it the ignored one,
+  and a message text `style:#x`, with `;;` after a directive, changes into
+  `style:`. In a string, the `;` that the rule ignores and the `;` beside it are
+  the text of the string, which is printed as written, so the line is formatted
+  as any other: `0:"style x fill:#f00;;"` in a packet diagram is printed
+  `0: "style x fill:#f00;;"`. A sankey diagram prints every `;`, so it has
+  nothing to protect, and formats such a line as any other: `a , style:#x , 1;;`
+  is printed `a,style:#x,1;;`. An ishikawa diagram and the `accTitle:` and
+  `accDescr:` lines of a use case diagram print every `;`, so they have nothing
+  to protect, and print the text before the last `;` as any text that ends there
+  is printed where only spaces, tabs, and directives follow the last `;` (see
   [Line rule and kept lines](./ishikawa.md#line-rule-and-kept-lines) and
   [Direction and accessibility](./usecase.md#direction-and-accessibility)):
   `title a   b style:#x  ;  ;` in an ishikawa diagram is printed
@@ -21031,6 +21074,9 @@ written only where an item below says so. That is the case on a line that holds
   not change that, and neither does a `;` that ends the directive where no
   U+2028 or U+2029 stands before it.
 
+  [fixture: packet/semicolons/semicolons-trigger] [fixture:
+  sankey/commas/semicolons-next-to-each-other-formatted] [fixture:
+  flowchart/statements-one-per-line/compat-string-semicolons-formatted]
   [fixture:
   sequence/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
   [fixture:
@@ -23863,14 +23909,12 @@ value. Formatting changes little. See [Indentation](./sankey.md#indentation) and
   whitespace beside a comma between the `:` and the `#` changes the drawing in
   every version that counts (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
-  so a comma between them keeps whether whitespace is around it, and a line that
-  dropping a `;` would change the end of is printed as written. Where there is
+  so a comma between them keeps whether whitespace is around it. Where there is
   whitespace, it is one space.
 
   [fixture: sankey/commas/style-line-colon-and-hash-in-two-fields-kept]
   [fixture: sankey/commas/style-line-spaces-between-colon-and-hash-become-one]
-  [fixture: sankey/commas/semicolon-ends-the-line-kept] [fixture:
-  flowchart/semicolons/style-line-gap-between-colon-and-hash-kept]
+  [fixture: flowchart/semicolons/style-line-gap-between-colon-and-hash-kept]
 
 - A field of spaces only, which is a field with an empty text, is printed as one
   space, and a value of spaces only before another record ends its line with

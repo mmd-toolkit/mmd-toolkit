@@ -157,8 +157,12 @@ flowchart と同じく、その行の文と、`;` を残します。
 ただし、説明ブロックの所で分ける場合は別です。
 詳しくは [1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と
 [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
+そのような行がヘッダーの行であるときも、文はまとめてヘッダーの下に移します。
+`sequenceDiagram title: style:#c;d;` は、`sequenceDiagram` と、
+次の行の `title: style:#c;d;` に印字します。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
+[fixture: statements-one-per-line/semicolon-line-after-the-header-moved]
 [fixture: statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
 [corpus fixture: sequence/tokens-ignored-semicolon-in-participant-id]
 [corpus fixture: sequence/tokens-ignored-semicolon-in-message-id]

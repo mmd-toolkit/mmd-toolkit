@@ -1,4 +1,5 @@
 import type { AstPath, Doc, ParserOptions } from "prettier"
+import { splitsKeptHeaderLine } from "./kept-lines.ts"
 import type { MermaidAst } from "../parser.ts"
 import type { AtomLayout } from "./atoms.ts"
 import { printAtoms } from "./atoms.ts"
@@ -61,7 +62,14 @@ export function printXychart(
       end: source.text.length,
       isTopLevel: true,
     },
-    statementBlockRules(source),
+    splitsKeptHeaderLine(
+      source,
+      findXychartKeptLines(source),
+      findLayoutEnd(headerLayout),
+      statements[0]?.range[0] ?? source.text.length,
+    )
+      ? { ...statementBlockRules(source), keepsOpeningLine: false }
+      : statementBlockRules(source),
   )
   const header = openingLine(
     printLine(source, options, headerLayout, 0),

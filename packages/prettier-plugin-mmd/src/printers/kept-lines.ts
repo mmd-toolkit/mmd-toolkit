@@ -65,7 +65,10 @@ import {
 } from "./gap.ts"
 import type { TextEdit } from "./layout.ts"
 import { toAsciiLowerCase, spansLinesThatCannotJoin } from "./layout.ts"
-import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
+import {
+  findQuadrantKeptLines,
+  leavesSemicolonLine,
+} from "./quadrant-kept-lines.ts"
 import {
   findRequirementKeptLines,
   isRequirementLineKept,
@@ -95,6 +98,7 @@ import {
   findFirstIndex,
   findTextEndBefore,
   findTriviaAt,
+  findStructuralToken,
   findStructuralTokenEndingBefore,
   findTokenEndingBefore,
   findTokenStartingAt,
@@ -1414,7 +1418,8 @@ export function findLinesEndedBySemicolon(
 /**
  * The lines of `findLinesEndedBySemicolon` where a `;` decides where the line
  * ends, which the first and the third item of its list name. A printer that
- * never drops a `;`, as those of an ishikawa and a use case diagram, has no
+ * never drops a `;`, as those of an ishikawa, a sankey, and a use case
+ * diagram, has no
  * reason to print a line as written for the second item: it protects a `;` that
  * dropping would make another `;` the ignored one, and such a printer keeps
  * both of them. Such a printer may keep a line as written for another reason,
@@ -1439,6 +1444,26 @@ export function findLinesWithEndDecidedBySemicolon(
 }
 
 /**
+ * The `;` that the line rule ignores inside a string: it cuts the string, so
+ * the `;`, with those next to it, stand between two of its fragments.
+ */
+function findSemicolonsInStrings(source: Source): ReadonlySet<number> {
+  const found = new Set<number>()
+  let afterFragment = false
+  let run: number[] = []
+  for (const { type, range } of source.root.tokens) {
+    if (type === "IgnoredSemicolon") {
+      if (afterFragment) run.push(range[0])
+      continue
+    }
+    if (type === "StringFragment") for (const offset of run) found.add(offset)
+    run = []
+    afterFragment = type === "StringFragment"
+  }
+  return found
+}
+
+/**
  * The lines that hold a `;` that the line rule ignores with only whitespace and
  * directives between it and another `;` before it: without the last `;`, the
  * one before it is the one that the rule ignores, so a printer that can drop
@@ -1447,11 +1472,14 @@ export function findLinesWithEndDecidedBySemicolon(
 export function findLinesWithIgnoredSemicolonNextToSemicolon(
   source: Source,
 ): ReadonlySet<number> {
+  const inStrings = findSemicolonsInStrings(source)
   const lines = new Set<number>()
   for (const offset of source.ignoredSemicolons)
     if (
       isNextToSemicolon(source, offset) &&
-      !endsCommonStatement(source, offset)
+      !endsCommonStatement(source, offset) &&
+      // No printer drops a `;` of a string.
+      !inStrings.has(offset)
     )
       lines.add(lineStartOf(source, offset))
   return lines
@@ -2609,6 +2637,93 @@ export function lineEndOf(
 }
 
 const lineFeedsOutsideDirectivesBySource = new WeakMap<Source, number[]>()
+
+/**
+ * Whether the line breaks before `lineBreaks` change no `;` that the line rule
+ * ignores on the line that starts at `line`, from which the `:` at `colon` is
+ * left out.
+ */
+export function keepsIgnoredSemicolons(
+  source: Source,
+  line: number,
+  colon: number | undefined,
+  lineBreaks: readonly number[],
+): boolean {
+  const edits: readonly TextEdit[] =
+    colon === undefined ? [] : [{ range: [colon, colon + 1], replacement: "" }]
+  const changed = findSemicolonsReadOtherwise(source, line, edits, lineBreaks)
+  return changed.ignored.length === 0 && changed.read.length === 0
+}
+
+/**
+ * Whether the statement that shares the line of the header, which ends at
+ * `headerEnd`, starts a line of its own although that line keeps its
+ * statements together: mermaid.js ignores the same `;` with the line break
+ * after the header as without it (docs/compatibility.md, Lines that hold a
+ * `;`). `firstStart` is where the statement starts.
+ */
+export function splitsKeptHeaderLine(
+  source: Source,
+  kept: KeptLines,
+  headerEnd: number,
+  firstStart: number,
+): boolean {
+  const line = lineStartOf(source, headerEnd - 1)
+  return (
+    kept.joined.has(line) &&
+    !kept.verbatim.has(line) &&
+    !spansLines(source, headerEnd, firstStart) &&
+    keepsIgnoredSemicolons(source, line, undefined, [headerEnd, firstStart])
+  )
+}
+
+/**
+ * Whether the statement that starts at `start` is the first of a sequence
+ * diagram, a quadrant chart, or an XY chart, written on the line of the header,
+ * and goes below the header (see `splitsKeptHeaderLine`, and for a quadrant
+ * chart `leavesSemicolonLine`).
+ */
+export function movesBelowHeader(source: Source, start: number): boolean {
+  const { body } = source.root
+  if (
+    body.type !== "SequenceDiagram" &&
+    body.type !== "QuadrantDiagram" &&
+    body.type !== "XychartDiagram"
+  )
+    return false
+  if (body.body[0]?.range[0] !== start) return false
+  const header = findTokensBetween(source, lineStartOf(source, start), start)
+    .filter((token) => token.type !== "Directive")
+    .at(-1)
+  // The statement must follow the header of the diagram. A `;` that stays
+  // between them keeps standing before it, and a header written again is a
+  // statement.
+  const headerEnd =
+    body.type === "XychartDiagram"
+      ? body.headers[0].range[1]
+      : findStructuralToken(source, body.range[0])?.range[1]
+  if (header === undefined || header.range[1] !== headerEnd) return false
+  const kept =
+    body.type === "SequenceDiagram"
+      ? findSequenceKeptLines(source)
+      : body.type === "QuadrantDiagram"
+        ? findQuadrantKeptLines(source)
+        : findXychartKeptLines(source)
+  const line = lineStartOf(source, header.range[0])
+  // The printer of a quadrant chart asks this of the first statement, also on a
+  // line that holds what is printed as written.
+  if (
+    body.type === "QuadrantDiagram" &&
+    leavesSemicolonLine(source, headerEnd, body.body[0])
+  )
+    return true
+  return (
+    !kept.verbatim.has(line) &&
+    (!kept.joined.has(line) ||
+      (body.type !== "QuadrantDiagram" &&
+        splitsKeptHeaderLine(source, kept, headerEnd, start)))
+  )
+}
 
 /**
  * Whether the text from `start` to `end` lies on several of the lines that
@@ -5104,7 +5219,7 @@ export function joiningChangesIgnoredSemicolon(
  * alone, not from the line rule, so that `separatesDirectionFromValue` can ask
  * them while the `;` of the statement are being decided.
  */
-function findBreaksBesideTrivia(
+export function findBreaksBesideTrivia(
   source: Source,
   start: number,
   end: number,

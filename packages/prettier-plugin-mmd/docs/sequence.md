@@ -156,9 +156,13 @@ statements, such as one that the line rule of mermaid.js ignores, keeps its
 statements and its `;`, as in a flowchart, except where it is split at a
 description block (see
 [Statements one per line](./flowchart.md#statements-one-per-line) and
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Where such a
+line is the line of the header, the statements still go below the header,
+together: `sequenceDiagram title: style:#c;d;` is printed as `sequenceDiagram`
+and `title: style:#c;d;` on the next line.
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
+statements-one-per-line/semicolon-line-after-the-header-moved] [fixture:
 statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
 [corpus fixture: sequence/tokens-ignored-semicolon-in-participant-id] [corpus
 fixture: sequence/tokens-ignored-semicolon-in-message-id] [fixture:

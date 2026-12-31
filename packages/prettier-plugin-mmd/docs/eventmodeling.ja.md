@@ -2164,10 +2164,14 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 その範囲の隙間と余白は空白の有無を保ち、空白の連続は空白 1 つにします。
 範囲の外は、この図種の通常の規則に従います。
 どの部分の配置も持たないテキストは、書かれたまま残します。
-複数行にわたる文の行を空白 1 つか何も挟まずにつなぐと、
-行の規則が無視する `;` が変わりうる場合は、各区間の頭から最後の保つ `;` までを、
-書かれたまま残します。
-それ以外の複数行の文は、1 行の文と同じように整形します。
+つなげてよい改行、つまり横にコメントもディレクティブもない改行か、
+行を終えるディレクティブの後の改行を持つ複数行の文で、
+行を空白 1 つか何も挟まずにつなぐと、行の規則が無視する `;` が変わりうる場合は、
+各区間の頭から最後の保つ `;` までを、書かれたまま残します。
+そのような改行がない文を含む、それ以外の複数行の文は、
+1 行の文と同じように整形します。
+`tf 01 evt /*style:*/` と次の行の `/*#x;*/ Alpha` は、コメントが改行を保つので、
+2 行目を 1 段深くします。
 行の規則が無視する `;` は mermaid.js が除くため、
 その両側のトークンが接していれば 1 つのトークンになります。
 `;` の後の隙間は空白の有無を保ち、`/*style:#x*/;title` は書かれたまま残します。
@@ -2177,6 +2181,10 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 [fixture: semicolons/ignored-semicolon-touches-next-atom]
 [fixture: semicolons/no-stretch-formatted]
 [fixture: semicolons/protected-gwt-title-hidden-gap-remains-zero]
+[fixture: long-lines/later-line-after-a-comment-holding-the-semicolon-indented]
+[fixture: long-lines/later-line-written-deeper-holding-a-semicolon-indented]
+[fixture: long-lines/later-line-after-a-semicolon-comment-line-indented]
+[fixture: long-lines/later-line-of-a-joinable-semicolon-statement-kept]
 
 `;` を持つ説明ブロックも [Description blocks](#description-blocks) の形です。
 最初の保護された本文行は所属の段に揃え、内容と後続列は書かれたままです。
@@ -2366,10 +2374,9 @@ mermaid.js は上の文の一部として読みます。
   そのような文は書かれたまま印字します。
   詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
   を参照してください。
-- 行を空白 1 つか何も挟まずにつなぐと、行の規則が無視する `;` が変わりうる文で、
+- [Semicolons](#semicolons) が区間を書かれたまま残す文で、
   U+2028 や U+2029 があればそれより前に、なければ行のどこかに `;` を含む行です。
-  そのような文は、各区間の頭から最後の保つ `;` までを、
-  書かれたまま残すからです（[Semicolons](#semicolons)を参照）。
+  区間は、頭から最後の保つ `;` までです。
 
 構造上の分割を加えるのは決定済みの GWT 節・項目配置です。
 値、隠れた形、メタデータ、保護境界の内容は、
@@ -2395,11 +2402,10 @@ mermaid.js は上の文の一部として読みます。
 [fixture: eventmodeling/hidden-forms/gwt-required-source-and-given-hidden-gaps]
 [fixture: eventmodeling/hidden-forms/hidden-gwt-clause-item-owners]
 [fixture: eventmodeling/declarations-and-notes/entity-slash-comment-over-lines]
-[fixture: eventmodeling/long-lines/later-line-of-a-joined-semicolon-stretch-kept]
-[fixture: eventmodeling/long-lines/later-line-holding-a-semicolon-deeper]
-[fixture: eventmodeling/long-lines/later-line-after-a-joined-semicolon-stretch-deeper]
+[fixture: eventmodeling/long-lines/later-line-of-a-joinable-semicolon-statement-kept]
+[fixture: eventmodeling/long-lines/later-line-after-a-directive-of-a-semicolon-statement-kept]
 [test: a later line after a `%%` comment after U+2028 inside a statement of an eventmodeling diagram stands one level deeper]
-[test: a later line whose `;` follows U+2028 in an eventmodeling statement that joining could change stands one level deeper]
+[test: a later line after a comment, before U+2028, in an eventmodeling statement with `style:` and a `;` on lines of their own stands one level deeper]
 [fixture:
 eventmodeling/declarations-and-notes/header-inline-multiline-directive]
 [fixture:
@@ -2415,10 +2421,11 @@ eventmodeling/long-lines/later-lines-before-an-unclosed-directive-and-a-semicolo
 [fixture:
 eventmodeling/long-lines/later-lines-of-a-statement-with-a-directive-between-semicolons-kept]
 [fixture: eventmodeling/long-lines/later-lines-of-a-statement-with-semicolons-apart-deeper]
-[test: a later line whose `;` comes before U+2028 in an eventmodeling statement that joining could change stays where it is written]
+[test: a line of an eventmodeling statement that joining could change, before U+2028, stays where it is written]
 [test: an eventmodeling statement with a `;` that the line rule ignores and U+2028 after it is printed as written]
 [test: an eventmodeling statement with a `;` that the line rule ignores and U+2029 after it is printed as written]
-[test: a later line whose `;` comes before U+2029 in an eventmodeling statement that joining could change stays where it is written]
+[test: a later line after a comment, whose `;` comes before U+2028, stands one level deeper in an eventmodeling statement]
+[test: a later line after a comment, whose `;` comes before U+2029, stands one level deeper in an eventmodeling statement]
 
 [fixture: eventmodeling/long-lines/safe-structural-wrapping-alternate]
 

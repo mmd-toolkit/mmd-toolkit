@@ -19,7 +19,7 @@ import {
   printClosedBlock,
   printDiagramBlock,
 } from "./blocks.ts"
-import { nodesAt } from "./kept-lines.ts"
+import { splitsKeptHeaderLine, nodesAt } from "./kept-lines.ts"
 import { expectToken } from "./layout.ts"
 import { narrowPath } from "./paths.ts"
 import type { Line } from "./lines.ts"
@@ -135,6 +135,7 @@ function printDiagram(
     "the header keyword",
   )
   const headerEnd = keyword.range[1]
+  const rules = sequenceBlockRules(source, options, 1)
   const block = printBlock(
     narrowPath(path, diagram.type).map(print, "body"),
     source,
@@ -144,7 +145,14 @@ function printDiagram(
       end: source.text.length,
       isTopLevel: true,
     },
-    sequenceBlockRules(source, options, 1),
+    splitsKeptHeaderLine(
+      source,
+      findSequenceKeptLines(source),
+      headerEnd,
+      diagram.body[0]?.range[0] ?? source.text.length,
+    )
+      ? { ...rules, keepsOpeningLine: false }
+      : rules,
   )
   const header = openingLine(
     printAtoms(source, layoutSequenceHeader(source, keyword), {

@@ -18159,10 +18159,10 @@ describe("the whitespace beside a comment of an eventmodeling diagram", () => {
 /**
  * The later lines of an eventmodeling statement where a U+2028 decides whether
  * a rule keeps them as written: a line that a `%%` comment after U+2028 joins,
- * and a line whose `;` follows U+2028, stand one level deeper; a line whose `;`
- * comes before U+2028 in a statement that joining could change, and a
- * statement with a `;` that the line rule ignores and U+2028 after it, stay as
- * written (docs/eventmodeling.md, Long lines).
+ * and the lines that comments keep apart, stand one level deeper; a line of a
+ * statement that joining could change, and a statement with a `;` that the line
+ * rule ignores and U+2028 after it, stay as written
+ * (docs/eventmodeling.md, Long lines and Semicolons).
  */
 describe("the later lines of an eventmodeling statement with a U+2028 or U+2029", () => {
   it("a later line after a `%%` comment after U+2028 inside a statement of an eventmodeling diagram stands one level deeper", async () => {
@@ -18171,16 +18171,22 @@ describe("the later lines of an eventmodeling statement with a U+2028 or U+2029"
       "eventmodeling\ntf 01 %% c\n  evt Alpha\n",
     )
   })
-  it("a later line whose `;` follows U+2028 in an eventmodeling statement that joining could change stands one level deeper", async () => {
+  it("a later line after a comment, before U+2028, in an eventmodeling statement with `style:` and a `;` on lines of their own stands one level deeper", async () => {
     await expectKept(
       "eventmodeling\ntf 01 evt /*style:*/\n/*#x;*/\nAlpha\u2028/*#y;*/ ->> 02\n",
-      "eventmodeling\ntf 01 evt /*style:*/\n/*#x;*/\n  Alpha\u2028/*#y;*/ ->> 02\n",
+      "eventmodeling\ntf 01 evt /*style:*/\n  /*#x;*/\n  Alpha /*#y;*/ ->> 02\n",
     )
   })
-  it("a later line whose `;` comes before U+2028 in an eventmodeling statement that joining could change stays where it is written", async () => {
+  it("a later line after a comment, whose `;` comes before U+2028, stands one level deeper in an eventmodeling statement", async () => {
     await expectKept(
       "eventmodeling\ntf 01 evt /*style:*/\n/*#x;*/ Alpha\u2028/*y*/ ->> 02\n",
-      "eventmodeling\ntf 01 evt /*style:*/\n/*#x;*/ Alpha /*y*/ ->> 02\n",
+      "eventmodeling\ntf 01 evt /*style:*/\n  /*#x;*/ Alpha /*y*/ ->> 02\n",
+    )
+  })
+  it("a line of an eventmodeling statement that joining could change, before U+2028, stays where it is written", async () => {
+    await expectKept(
+      "eventmodeling\ntf 01 evt style\n   {:#x;}\u2028\n",
+      "eventmodeling\ntf 01 evt style\n   {:#x;}\u2028\n",
     )
   })
   it("an eventmodeling statement with a `;` that the line rule ignores and U+2028 after it is printed as written", async () => {
@@ -18195,10 +18201,10 @@ describe("the later lines of an eventmodeling statement with a U+2028 or U+2029"
       'eventmodeling\ntf 01\n   evt\n%% c\n   Alpha "style:#x" ;\u2029\n',
     )
   })
-  it("a later line whose `;` comes before U+2029 in an eventmodeling statement that joining could change stays where it is written", async () => {
+  it("a later line after a comment, whose `;` comes before U+2029, stands one level deeper in an eventmodeling statement", async () => {
     await expectKept(
       "eventmodeling\ntf 01 evt /*style:*/\n/*#x;*/ Alpha\u2029/*y*/ ->> 02\n",
-      "eventmodeling\ntf 01 evt /*style:*/\n/*#x;*/ Alpha /*y*/ ->> 02\n",
+      "eventmodeling\ntf 01 evt /*style:*/\n  /*#x;*/ Alpha /*y*/ ->> 02\n",
     )
   })
 })

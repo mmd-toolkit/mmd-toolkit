@@ -577,7 +577,15 @@ function layoutComponents(
   const protectedLayout = protectHiddenGaps(
     source,
     {
-      atoms: protectSemicolonPrefixes(source, start, end, atoms),
+      atoms: protectSemicolonPrefixes(
+        source,
+        start,
+        end,
+        atoms,
+        new Set(),
+        new Set(),
+        true,
+      ),
       rules,
       commentSpaces,
       outdented: new Set(),

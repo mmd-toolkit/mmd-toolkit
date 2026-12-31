@@ -116,8 +116,10 @@ What follows a description block on such a line is the exception, as
 separates a title in quotes from the plot after it on such a line: the closing
 quote and the plot keyword already mark where the plot starts, so a wider gap
 adds no boundary. When such a line is the line of the header, the statements
-stay on the header's line. A `;` that the rule ignores at the end of the line is
-dropped. [Flowchart](./flowchart.md#semicolons) and
+still go below the header, on one line together, since the rule ignores the same
+`;` either way: `xychart title "style:#c;d" line [1];` is printed as `xychart`
+and `title "style:#c;d" line [1];` on the next line. A `;` that the rule ignores
+at the end of the line is dropped. [Flowchart](./flowchart.md#semicolons) and
 [swimlane](./flowchart.md#semicolons) diagrams drop this final ignored `;` too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form. The line that is printed has no `;` for the rule to read, so its
@@ -130,7 +132,7 @@ tabs between values that follow one another.
 statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together] [fixture:
 statements-one-per-line/line-rule-title-plot-gap-one-space] [fixture:
-statements-one-per-line/line-rule-line-after-the-header-kept-together] [fixture:
+statements-one-per-line/line-rule-line-after-the-header-moved] [fixture:
 statements-one-per-line/line-rule-line-gap-between-colon-and-hash-touching-kept]
 [fixture:
 statements-one-per-line/line-rule-line-gap-between-colon-and-hash-becomes-one-space]

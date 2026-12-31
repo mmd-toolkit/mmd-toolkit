@@ -16262,14 +16262,16 @@ mermaid.js がディレクティブを取り除いた後に `;` がヘッダー�
 そのとき mermaid.js は図の種類を読み取れないためです。
 同じディレクティブの後では、`cynefin-beta:%%{wrap}%%;`、
 `cynefin-beta:%%{wrap:x ;complex`、
-`"style:#x;;"` の行の前の `cynefin-beta:%%{wrap}%%;complex` は変わりません。
+`"classDef style:#x";;` の行の前の `cynefin-beta:%%{wrap}%%;complex`
+は変わりません。
 この空白は、ディレクティブが閉じていなくて、
 隠れた形が行を保つときのように文がヘッダーの行に残るときも、
 ヘッダーの語と文を離します。
 `cynefin-beta%%{wrap:x: %%{wrap}%%complex "style:#x;" %%{{x}}%%` は
 `cynefin-beta %%{wrap:x %%{wrap}%% complex "style:#x;" %%{{x}}%%` と印字します。
-`"style:#x;;"` の行の前の `cynefin-beta%%{x y: %%{wrap}%%complex "A;" %%{{x}}%%`
-は `cynefin-beta %%{x y %%{wrap}%%complex "A;" %%{{x}}%%` と印字します。
+`"classDef style:#x";;` の行の前の
+`cynefin-beta%%{x y: %%{wrap}%%complex "A;" %%{{x}}%%` は
+`cynefin-beta %%{x y %%{wrap}%%complex "A;" %%{{x}}%%` と印字します。
 閉じていないディレクティブの後ろの空白は、書かれたまま印字します。
 空白が書かれておらず、コロンの後にコメントも続かなければ、
 次の閉じたディレクティブの前に空白を 1 つ置きます。
@@ -16717,9 +16719,20 @@ swimlane 図では `;` が文を区切るので、行を終える `;` は、
 `accDescr { style:#x y;z; }` は `accDescr: style:#x y;z;` と印字します。
 また、同じ行でブロックの前に文か図のヘッダーがあるときは、
 波括弧を残します（flowchart の `A; accDescr {style:#x;}` と、
-`sequenceDiagram accDescr {style:#x;}`）。
+`quadrantChart; accDescr {style:#x;}`）。
 コロンの形ではそこで `;` を除くことになり、
 2 回目の整形が文を別々の行に分けるためです。
+sequence 図、quadrant チャート、XY チャートでは、
+ヘッダーの行でヘッダーの直後に書いたブロックは、ヘッダーの下に移り、
+そこでは自分の行に書いたときと同じ形で印字します。
+ヘッダーの下に移ることは、
+[sequence の 1 行に 1 文](./sequence.ja.md#1-行に-1-文)と、
+[quadrant の 1 行 1 文](./quadrant.ja.md#1-行-1-文)にあります。
+`sequenceDiagram accDescr {style:#x;}` は、`sequenceDiagram` と、
+次の行の `accDescr: style:#x` に印字します。
+`sequenceDiagram; accDescr {style:#x;}` は `;` がブロックの前に残り、
+波括弧も残ります。
+2 つ目の `xychart` の後に、同じ行で書いたブロックも波括弧が残ります。
 この文と次の文以降の空白は、スペース、タブ、no-break space、U+3000、垂直タブ、
 改ページ、U+FEFF のことで、改行（LF、CR）、U+2028、U+2029 は含みません。
 図種を挙げない所では、この段落と次の 2 段落の例は pie チャートのものです。
@@ -16876,7 +16889,15 @@ U+2029 でも同じです。
 [fixture: flowchart/accessibility-lines/block-ignored-semicolon-kept-after-another-in-the-text]
 [fixture: flowchart/accessibility-lines/block-ignored-semicolon-after-a-statement-kept]
 [fixture: sequence/multi-line-values/block-ignored-semicolon-after-end-kept]
-[fixture: sequence/multi-line-values/block-ending-semicolon-on-header-line-kept]
+[fixture: sequence/multi-line-values/block-ending-semicolon-on-header-line-moved]
+[fixture: xychart/accessibility-statements/block-ending-semicolon-on-header-line-moved]
+[fixture: sequence/multi-line-values/block-ending-semicolon-after-a-header-semicolon-kept]
+[fixture: xychart/accessibility-statements/block-ending-semicolon-after-a-second-header-kept]
+[fixture:
+quadrant/titles-and-accessibility-statements/block-ending-semicolon-after-a-header-semicolon-kept]
+[fixture: quadrant/titles-and-accessibility-statements/block-ending-semicolon-on-header-line-moved]
+[fixture: quadrant/titles-and-accessibility-statements/block-ending-semicolon-over-lines-on-header-line-moved]
+[fixture: quadrant/titles-and-accessibility-statements/block-ending-semicolon-after-a-header-directive-moved]
 [fixture: er/accessibility-statements/block-ignored-semicolon-after-a-statement-converted]
 [fixture: pie/description-blocks/block-two-ignored-semicolons-one-line-kept]
 [fixture: c4/description-blocks/semicolon-in-a-directive-after-the-brace-padded]
@@ -20310,12 +20331,23 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 [fixture: cynefin/header/semicolon-line-colon-before-closed-directive-removed]
 [fixture: pie/header/semicolon-line-unclosed-directive-after-show-data-moved]
 
+sequence 図と XY chart のヘッダーの行に書いた文も、
+改行で規則が無視する `;` が変わらなければ、ヘッダーの下に移します。
+文は 1 行にまとめたままにし、ヘッダーと最初の文の間のディレクティブは、
+`;` のない行と同じく、その文の前に置きます。
+`sequenceDiagram %%{init: {}}%% title: style:#c;d;` は、`sequenceDiagram` と、
+次の行の `%%{init: {}}%% title: style:#c;d;` に印字します。
+
+[fixture: sequence/statements-one-per-line/semicolon-line-after-the-header-moved]
+[fixture: sequence/statements-one-per-line/semicolon-line-after-the-header-directive-moved]
+[fixture: xychart/statements-one-per-line/line-rule-line-after-the-header-moved]
+
 次の場合、文はヘッダーの行に残ります。
 
 - 改行すると、規則が無視する `;` が変わる場合。
   ヘッダーの前のディレクティブから mermaid.js が取り残すものに `style` と `:#`
   がある場合がそうで、
-  `%%{%%{wrap}%%style:#k}%% radar-beta axis b["#x;;"]` は変えません。
+  `%%{%%{wrap}%%style:#k}%% radar-beta axis b["classDef:#x"];;` は変えません。
 - 隠れた形がその行を保つ場合（詳しくは
   [Hidden boundaries](./cynefin.ja.md#hidden-boundaries) を参照）。
 - 改行すると、mermaid.js がディレクティブを取り除いた後に、
@@ -20906,7 +20938,7 @@ style に接するディレクティブでも同じで、この場合、
 の走査が終わる所で終わり、その後の `;` がそれを変えます。
 行の上の `;` を落とすと、その 2 つのどちらかが変わるときは、
 `;` を落とせるすべての図種で、行を、行の上にある文ごと、書かれたまま印字します。
-ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
+ishikawa 図と sankey 図、use case 図の `accTitle:` と `accDescr:` の行は、
 `;` を決して落とさず、次の項目が述べるときだけ、行を書かれたまま印字します。
 次のものがある行です。
 
@@ -21033,13 +21065,20 @@ ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
   `set A` と `set B` の行の前の `title t %%{wrap foo;` と `title t %%{wrap;`
   を対象の全版で拒否し、`;` を除いた文章は描きます。
 
-- 空白とディレクティブだけを挟んで、別の `;` に接している、
+- 文字列の外にあって、空白とディレクティブだけを挟んで別の `;` に接している、
   行の規則が無視する `;`。
   ディレクティブが先に取り除かれるので、規則にとって 2 つは隣り合い、
   規則が無視するのは行の最後の `;` だけです。
   最後の `;` を落とすと、その前の `;` が無視されるものになり、
   ディレクティブの後に `;;` があるメッセージのテキスト `style:#x` が、
   `style:` に変わります。
+  文字列の中では、規則が無視する `;` も隣の `;` も文字列のテキストで、
+  文字列は書かれたまま印字するので、行はほかの行と同じように整形します。
+  packet 図の `0:"style x fill:#f00;;"` は、
+  `0: "style x fill:#f00;;"` と印字します。
+  sankey 図はすべての `;` を印字するので、守るものがなく、
+  そのような行もほかの行と同じように整形します。
+  `a , style:#x , 1;;` は `a,style:#x,1;;` と印字します。
   ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
   すべての `;` を印字するので、守るものがありません。
   最後の `;` の後ろにスペースとタブとディレクティブしかないとき、
@@ -21067,6 +21106,9 @@ ishikawa 図と、use case 図の `accTitle:` と `accDescr:` の行は、
   ディレクティブがあっても、同じです。
   U+2028 も U+2029 もなく、`;` がディレクティブを終わらせる形も同じです。
 
+  [fixture: packet/semicolons/semicolons-trigger]
+  [fixture: sankey/commas/semicolons-next-to-each-other-formatted]
+  [fixture: flowchart/statements-one-per-line/compat-string-semicolons-formatted]
   [fixture: sequence/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
   [fixture: flowchart/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
   [fixture: state/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
@@ -23890,11 +23932,9 @@ mermaid.js は sankey 図を CSV として読みます。
   詳しくは
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
   を参照してください。
-  `;` を落とすと行の終わりが変わる行は、書かれたまま印字します。
 
   [fixture: sankey/commas/style-line-colon-and-hash-in-two-fields-kept]
   [fixture: sankey/commas/style-line-spaces-between-colon-and-hash-become-one]
-  [fixture: sankey/commas/semicolon-ends-the-line-kept]
   [fixture: flowchart/semicolons/style-line-gap-between-colon-and-hash-kept]
 
 - 空白だけの欄は、テキストが空の欄なので、空白 1 つで印字します。
