@@ -523,13 +523,14 @@ const lengthlessLayouts: ReadonlySet<unknown> = new Set([
  * Whether the settings select a layout that reads the length of a link: the
  * `layout` under `key` where it has one, and the `layout` at the top level
  * otherwise, is dagre, `elk.sporeOverlap`, or a name that mermaid.js does not
- * register and draws with dagre (docs/compatibility.md, The length of an
- * arrow).
+ * register and draws with dagre, or where settings may be missed (see
+ * `mayMisreadSettings`) (docs/compatibility.md, The length of an arrow).
  */
 export function settingsSelectArrowLengths(
   source: Source,
   key: "agentflow" | "usecase",
 ): boolean {
+  if (mayMisreadSettings(source)) return true
   const configuration = findConfiguration(source)
   const settings = configuration[key]
   const layout = isMapping(settings)

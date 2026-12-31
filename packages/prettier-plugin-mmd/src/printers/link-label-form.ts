@@ -230,8 +230,7 @@ export function findLinkLabelRespellings(
       if (gapAfterMark(source, arrow) === "none") continue
       const parts = tokens.slice(index - 1, index + 2)
       const openingText = textOf(source, parts[0])
-      const closingText =
-        found.get(arrow.range[0])?.text ?? textOf(source, parts[2])
+      const closingText = textOf(source, parts[2])
       const pipeArrow = Object.keys(labelledArrows).find(
         (candidate) =>
           labelledArrows[candidate].opening === openingText &&

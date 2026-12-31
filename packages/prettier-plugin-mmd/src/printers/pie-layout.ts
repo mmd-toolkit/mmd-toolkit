@@ -78,6 +78,7 @@ export function layoutPieHeader(
       lineBreaks: "kept",
     },
     diagram.textBeforeShowData,
+    true,
   )
   const form = diagram.textBeforeShowData.at(-1)
   if (!diagram.showData || form === undefined) return layout
@@ -207,6 +208,7 @@ export function layoutPieStatement(
       atoms: protectSemicolonPrefixes(source, start, end, layout.atoms),
     },
     hidden,
+    true,
   )
   return isValue ? keepValueLine(source, statement.range, printed) : printed
 }

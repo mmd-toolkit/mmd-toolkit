@@ -316,7 +316,12 @@ function restoreByDiagramType(
   if (arrowLengthDiagramTypes.has(type))
     restored(
       "compatibility.md#the-length-of-an-arrow",
-      arrowLengthDbForFormattingComparison(before, compared, type),
+      arrowLengthDbForFormattingComparison(
+        before,
+        compared,
+        type,
+        beforeSource,
+      ),
     )
   if (directionStatementDiagramTypes.has(type))
     restored(
