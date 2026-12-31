@@ -2348,11 +2348,14 @@ export function normalizeCallArguments(
     (edit) => findTriviaBetween(source, ...edit.range).length === 0,
   )
 
-  /** Whether the line feed stays in the arguments, as between quotes. */
+  /**
+   * Whether the line feed stays: one of the arguments, or of a text that is
+   * printed as written, as a callback name over lines, that no edit replaces.
+   */
   function keeps(lineFeed: number): boolean {
     return (
-      range[0] <= lineFeed &&
-      lineFeed < range[1] &&
+      ((range[0] <= lineFeed && lineFeed < range[1]) ||
+        atoms.some(({ start, end }) => start <= lineFeed && lineFeed < end)) &&
       !applied.some(
         ({ range: [from, to] }) => from <= lineFeed && lineFeed < to,
       )

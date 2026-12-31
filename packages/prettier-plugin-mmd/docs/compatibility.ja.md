@@ -14113,6 +14113,8 @@ Prettier は JavaScript の配列 `[x,,y]` を `[x, , y]` と印字します。
   引数の中の改行は印字する行にも残るので、`f(style,`、改行、
   `a:#x;` と `style:#y;` の 2 行からなる引用符の中のテキスト、と書いた引数も、
   書かれたまま残します。
+  複数行で書かれた callback 名の改行も残るので、
+  その前にある `style` は引数と同じ行になりません。
 
   [fixture: flowchart/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
   [fixture: flowchart/whitespace-between-tokens/swimlane-callback-arguments-comment-lines-line-rule-kept]
@@ -14125,6 +14127,7 @@ Prettier は JavaScript の配列 `[x,,y]` を `[x, , y]` と印字します。
   [fixture: gantt/click-statements/call-arguments-quoted-line-break-line-rule-kept]
   [fixture: agentflow/click-statements/callback-arguments-quoted-line-break-line-rule-kept]
   [fixture: flowchart/whitespace-between-tokens/callback-arguments-quoted-line-break-before-colon-joined]
+  [fixture: flowchart/whitespace-between-tokens/callback-name-over-lines-arguments-joined]
 
 - class 図で、つないだ行が `direction` と値を持つことになる複数行の引数。
   mermaid.js はその行を向きの行として読みます。
