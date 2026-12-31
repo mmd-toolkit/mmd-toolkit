@@ -17507,6 +17507,10 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 [test: accessibility blocks: pie form-feed-before-ignored-semicolon-dropped]
 [test: accessibility blocks: pie byte-order-mark-after-ignored-semicolon-blanks-dropped]
 [test: accessibility blocks: pie byte-order-mark-before-ignored-semicolon-dropped]
+[fixture: treeview/description-blocks/block-spaced-directive]
+[fixture: treeview/description-blocks/block-spaced-directives-comment]
+[fixture: treemap/description-blocks/block-spaced-directive]
+[fixture: treemap/description-blocks/block-spaced-directives-comment]
 
 コロンの形で印字し、同じ行の後に文が続かないブロックの `}` の後に、
 行の規則が無視する `;` がある所では、コロンの形で書いた行の後と同じく、
