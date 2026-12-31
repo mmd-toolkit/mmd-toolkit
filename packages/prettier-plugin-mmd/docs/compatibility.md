@@ -19393,12 +19393,26 @@ fixture: xychart/div-title-digit-after-axis-space-and-directive]
 
 ## Directives between two statements
 
-In a diagram of any type but treemap, treeView, and Venn diagrams, a closed
-directive between the header and a statement, or between two statements, on one
-line stands on a line of its own, as
+A closed directive between the header and a statement, or between two
+statements, on one line, which no directive that is not closed follows on that
+line, stands on a line of its own, as
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says.
 So does one between the line that opens a body and its first statement, and one
-between two attributes of an entity in an ER diagram.
+between two attributes of an entity in an ER diagram. In a treemap, and in a
+treeView diagram read by indentation, the line of the directive starts at the
+first column, since mermaid.js rejects an indented one there. Several directives
+on that line touch each other, since it rejects a space between them there too.
+
+[fixture: treemap/directives/split-directive-between-rows] [fixture:
+treemap/directives/split-directive-before-a-child] [fixture:
+treemap/directives/split-directives-between-rows] [fixture:
+treemap/directives/split-directive-after-the-header] [fixture:
+treeview/statements-one-per-line/split-directive-on-own-line] [fixture:
+treeview/statements-one-per-line/split-directives-on-own-line] [fixture:
+venn/directives/header-directive-spaced] [fixture:
+venn/directives/declaration-trailing-directive] [fixture:
+venn/directives/closed-directive-before-an-unclosed-one] [fixture:
+treemap/directives/closed-before-unclosed-directive-between-rows-kept]
 
 [fixture: flowchart/directives/same-line-as-statements] [fixture:
 gantt/statements-one-per-line/directive-after-statement] [fixture:

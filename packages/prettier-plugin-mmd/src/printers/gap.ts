@@ -421,7 +421,7 @@ export function readGap(
   keepsSeparators: boolean,
   options: {
     readonly endsText?: boolean
-    readonly keepsInlineDirectivesWithPrevious?: boolean
+    readonly keepsInlineDirectivesWithPrevious?: boolean | "unclosed"
     readonly dropsSeparatorsBeforeComments?: boolean
     /** Disjoint source-ordered ranges supplied by the planned indentation. */
     readonly relocatedWhitespace?: readonly Range[]
@@ -933,11 +933,15 @@ function readSingleLine(
   source: Source,
   line: ScannedLine,
   endsText: boolean,
-  keepsInlineDirectivesWithPrevious: boolean,
+  keepsInlineDirectivesWithPrevious: boolean | "unclosed",
   dropsSeparatorsBeforeComments: boolean,
 ): Gap {
+  const keepsWithPrevious =
+    keepsInlineDirectivesWithPrevious === "unclosed"
+      ? isUnclosedDirective
+      : (item: GapItem) => item.type === "Directive"
   const lastDirective = keepsInlineDirectivesWithPrevious
-    ? line.parts.findLastIndex((part) => part.item.type === "Directive") + 1
+    ? line.parts.findLastIndex(({ item }) => keepsWithPrevious(item)) + 1
     : 0
   const split = endsText
     ? line.parts.length

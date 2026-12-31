@@ -9,12 +9,7 @@ import {
   lineStartOf,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
-import {
-  findTokensBetween,
-  holdsRemoved,
-  isCommentLine,
-  isStructural,
-} from "./source.ts"
+import { findTokensBetween, holdsRemoved, isCommentLine } from "./source.ts"
 
 /**
  * Venn has no separating semicolons. A swallowed header fragment also
@@ -25,21 +20,6 @@ export function findVennKeptLines(source: Source): KeptLines {
   if (diagram.type !== "VennDiagram")
     throw new Error("prettier-plugin-mmd: kept lines of a non-venn diagram")
   const joined = new Set(findLinesWithOwnSemicolons(source))
-  // A directive touching a following statement cannot move to another line
-  // without losing that relation. Keep its authored line when another
-  // statement or the header precedes it (docs/venn.md, Directives).
-  for (const directive of source.root.directives) {
-    const line = lineStartOf(source, directive.range[0])
-    if (
-      diagram.body.some(
-        (statement) => statement.range[0] === directive.range[1],
-      ) &&
-      findTokensBetween(source, line, directive.range[0]).some((token) =>
-        isStructural(source, token),
-      )
-    )
-      joined.add(line)
-  }
   const first = diagram.body[0]
   if (
     first?.type === "VennIgnoredText" &&

@@ -476,11 +476,13 @@ export interface BlockRules<Statement extends Positioned> {
   readonly keepsDirectiveLinesUnindented: boolean
   /**
    * Whether directives between same-line statements remain with the previous
-   * statement when they split into separate lines (docs/venn.md, Directives).
-   * A directive touching the following statement instead requires that line
-   * to be joined by the diagram's kept-line rules.
+   * statement when they split into separate lines; with `"unclosed"`, only up
+   * to the last directive that is not closed, which takes what follows it
+   * (docs/compatibility.md, Directives between two statements). Where a
+   * directive that touches the following statement has to keep touching it, the
+   * diagram's kept-line rules join that line.
    */
-  readonly keepsInlineDirectivesWithPrevious?: boolean
+  readonly keepsInlineDirectivesWithPrevious?: boolean | "unclosed"
   /** Whether separator semicolons before real comments can be dropped. */
   readonly dropsSeparatorsBeforeComments?: boolean
   /**

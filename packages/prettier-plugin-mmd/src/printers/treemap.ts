@@ -13,7 +13,8 @@ import { expectToken, layoutKeywordHeader } from "./layout.ts"
 import { placeLeadingDirectives } from "./indentation-lines.ts"
 import { printAsWritten, significantIndentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { findTokenStartingAt, holdsRemoved } from "./source.ts"
+import { findTokenStartingAt, findTriviaBetween } from "./source.ts"
+import { isUnclosedDirective } from "./gap.ts"
 import {
   findTreemapPrintedEnd,
   hasTrailingIndentation,
@@ -76,11 +77,12 @@ export function printTreemap(
             keptWithJoinedLines.verbatim.has(
               lineStartOf(source, treemapStatementRange(item)[0]),
             ) ||
-            // A directive between two rows of a line takes the whitespace
-            // after it, which is the indentation of the second row.
+            // A directive that is not closed between two rows of a line takes
+            // the whitespace after its argument, which is the indentation of
+            // the second row.
             ((other.type === "TreemapSection" ||
               other.type === "TreemapLeaf") &&
-              holdsRemoved(
+              findTriviaBetween(
                 source,
                 Math.min(
                   treemapStatementRange(item)[1],
@@ -90,7 +92,7 @@ export function printTreemap(
                   treemapStatementRange(item)[0],
                   treemapStatementRange(other)[0],
                 ),
-              ))),
+              ).some(isUnclosedDirective))),
       ),
   )
   // A description line kept as written can supply the next row's indentation
@@ -226,7 +228,7 @@ export function printTreemap(
       joiningRegionsPrintedAsWritten: true,
       keepsWhitespaceLineAfterComment: false,
       keepsDirectiveLinesUnindented: false,
-      keepsInlineDirectivesWithPrevious: true,
+      keepsInlineDirectivesWithPrevious: "unclosed",
       keepsTrailingWhitespaceInKeptTrivia: true,
       writtenIndentationOf: (line) => placements.get(line)!.indentation,
       keptIndentationOf: (line) => placements.get(line)!.indentation,

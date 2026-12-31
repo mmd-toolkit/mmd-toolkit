@@ -19538,13 +19538,28 @@ mermaid.js が、`x-axis` の題の後の空白を、
 
 ## 2 つの文の間のディレクティブ
 
-treemap、treeView、Venn 図を除くどの図種でも、元は同じ行で、
-ヘッダーと文の間か 2 つの文の間にある閉じたディレクティブは、
-独立した行に置きます。
+元は同じ行で、ヘッダーと文の間か 2 つの文の間にある閉じたディレクティブは、
+その行の後ろに閉じていないディレクティブがなければ、独立した行に置きます。
 詳しくは [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)
 を参照してください。
 本体を開く行と最初の文の間のものと、
 ER 図のエンティティの 2 つの属性の間のものも同じです。
+treemap と、字下げで読む treeView 図では、
+ディレクティブの行は第 1 列から始めます。
+そこでは mermaid.js が字下げした行を拒否するためです。
+その行の複数のディレクティブは接して並べます。
+間に空白を置いた行も拒否するためです。
+
+[fixture: treemap/directives/split-directive-between-rows]
+[fixture: treemap/directives/split-directive-before-a-child]
+[fixture: treemap/directives/split-directives-between-rows]
+[fixture: treemap/directives/split-directive-after-the-header]
+[fixture: treeview/statements-one-per-line/split-directive-on-own-line]
+[fixture: treeview/statements-one-per-line/split-directives-on-own-line]
+[fixture: venn/directives/header-directive-spaced]
+[fixture: venn/directives/declaration-trailing-directive]
+[fixture: venn/directives/closed-directive-before-an-unclosed-one]
+[fixture: treemap/directives/closed-before-unclosed-directive-between-rows-kept]
 
 [fixture: flowchart/directives/same-line-as-statements] [fixture:
 gantt/statements-one-per-line/directive-after-statement] [fixture:

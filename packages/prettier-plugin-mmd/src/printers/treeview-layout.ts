@@ -358,16 +358,33 @@ export function treeviewLines(
         ? findLeadingDirectives(source, from, start)
         : null
     const precedingEnd = previousEnd
+    // In indentation mode, closed directives between two statements on one
+    // line go on a line of their own at column one, where mermaid.js reads
+    // them as written (docs/compatibility.md, Directives between two
+    // statements).
+    const [directive] = findTriviaBetween(source, precedingEnd, start)
+    const splits =
+      !boxMode &&
+      precedingEnd > headerEnd &&
+      directive !== undefined &&
+      directive.type === "Directive" &&
+      directive.closed &&
+      lineStartOf(source, directive.range[0]) ===
+        lineStartOf(source, precedingEnd - 1)
     previousEnd = range[1]
     lines.push({
-      range: [leading?.directives[0]?.[0] ?? start, range[1]],
+      range: [
+        splits ? start : (leading?.directives[0]?.[0] ?? start),
+        range[1],
+      ],
       item,
       depth: ancestors.length + 1,
       ancestors,
       hasNextSibling,
-      leading:
-        leading !== null &&
-        lineStartOf(source, from) === lineStartOf(source, precedingEnd - 1)
+      leading: splits
+        ? null
+        : leading !== null &&
+            lineStartOf(source, from) === lineStartOf(source, precedingEnd - 1)
           ? { ...leading, gaps: leading.gaps.map((gap) => Math.min(1, gap)) }
           : leading,
     })
