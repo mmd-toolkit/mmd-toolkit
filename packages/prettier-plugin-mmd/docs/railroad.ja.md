@@ -3205,7 +3205,7 @@ railroad-ebnf-beta
 ```mmd
 railroad-abnf-beta
   r="first" ; content; protected
- "last";
+    "last";
 ```
 
 入力（エスケープ表記）:

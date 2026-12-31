@@ -3079,7 +3079,7 @@ Output
 ```mmd
 railroad-abnf-beta
   r="first" ; content; protected
- "last";
+    "last";
 ```
 
 Input (escaped):

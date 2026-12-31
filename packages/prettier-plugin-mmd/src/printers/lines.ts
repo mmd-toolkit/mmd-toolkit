@@ -4,6 +4,7 @@ import type { Node, StringLiteral } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { ItemRun } from "./gap.ts"
 import { readGapElement } from "./gap.ts"
+import { holdsKeptSemicolon } from "./kept-lines.ts"
 import { walk } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
@@ -267,7 +268,8 @@ export function printWrittenLines(
     // that ends with some the next one keeps its column.
     if (
       rest === "" ||
-      isSpaceOrTab(previous.at(-1)) ||
+      previous.endsWith(" ") ||
+      previous.endsWith("\t") ||
       isCovered(source, lineBreak)
     )
       parts.push(literalline, replaceEndOfLine(line))
@@ -284,11 +286,11 @@ export function printWrittenLines(
 const simpleStatements = new WeakMap<Source, ReadonlyMap<number, number>>()
 
 /**
- * Whether `[start, end)` starts with a statement that holds no other one, has
- * a `;`, and whose later lines can take another column. A treemap reads the
- * columns, mermaid.js draws another figure where the line after a `title;` of
- * a Venn diagram moves, and the lines of an `accDescr` block and of a note have
- * rules of their own.
+ * Whether `[start, end)` starts with a statement that holds no other one, has a
+ * `;` that stays, and whose later lines can take another column. A treemap
+ * reads the columns, mermaid.js draws another figure where the line after a
+ * `title;` of a Venn diagram moves, and the lines of an `accDescr` block and of
+ * a note have rules of their own.
  */
 function isStatementWithSemicolon(
   source: Source,
@@ -298,11 +300,8 @@ function isStatementWithSemicolon(
   if (!source.text.slice(start, end).includes("\n")) return false
   // The `;` that keeps the statement can stand after it on its last line.
   const lineBreak = source.text.indexOf("\n", end)
-  const lines = source.text.slice(
-    start,
-    lineBreak < 0 ? source.text.length : lineBreak,
-  )
-  if (!lines.includes(";")) return false
+  const lineEnd = lineBreak < 0 ? source.text.length : lineBreak
+  if (!holdsKeptSemicolon(source, start, lineEnd)) return false
   let found = simpleStatements.get(source)
   if (found === undefined) {
     const statements: Node[] = []
@@ -355,11 +354,20 @@ function isCovered(source: Source, at: number): boolean {
     leafRanges.set(source, values)
   }
   return (
-    [tokens, comments, directives].some((items) => {
-      const index = findFirstIndex(items, (item) => item.range[1] > at)
-      return index < items.length && items[index].range[0] <= at
-    }) || values.some(([start, end]) => start <= at && at < end)
+    isInOneOf(tokens, at) ||
+    isInOneOf(comments, at) ||
+    isInOneOf(directives, at) ||
+    values.some(([start, end]) => start <= at && at < end)
   )
+}
+
+/** Whether one of `items`, which are in source order, holds the offset `at`. */
+function isInOneOf(
+  items: readonly { readonly range: readonly [number, number] }[],
+  at: number,
+): boolean {
+  const item = items[findFirstIndex(items, ({ range }) => range[1] > at)]
+  return item !== undefined && item.range[0] <= at
 }
 
 /** The ranges of the nodes, other than statements, that hold no other node. */
