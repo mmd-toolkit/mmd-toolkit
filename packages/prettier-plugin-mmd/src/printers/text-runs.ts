@@ -15,6 +15,7 @@ import {
   findAttributeColor,
 } from "./attribute-selectors.ts"
 import { isGeneratedSubgraphId } from "./flowchart-clusters.ts"
+import { findTextLineSemicolons } from "./kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
 import {
   editsBesides,
@@ -659,7 +660,8 @@ export interface TextStart {
  * nothing does, so a layout that decides how the text is printed on the text
  * alone, `[range[0], semicolon)`, prints the line the same with and without
  * the whitespace at its end (docs/compatibility.md, Lines that hold a `;`).
- * Null where no such `;` ends the text.
+ * Null where no such `;` ends the text, or where it is not printed (see
+ * `findTextLineSemicolons`).
  */
 export function findSemicolonTail(
   source: Source,
@@ -667,7 +669,11 @@ export function findSemicolonTail(
   isBlank: (character: string) => boolean = isSpaceOrTab,
 ): { readonly semicolon: number; readonly end: number } | null {
   const { semicolon } = findTextEnd(source, from, to, isBlank)
-  return semicolon === null ? null : { semicolon, end: to }
+  // A `;` that is left out is followed by nothing that is printed apart: the
+  // line is printed as the line without it.
+  return semicolon === null || findTextLineSemicolons(source).has(semicolon)
+    ? null
+    : { semicolon, end: to }
 }
 
 /**

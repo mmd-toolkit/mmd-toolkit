@@ -755,13 +755,16 @@ Prettier は行末に空白とタブを残しません。
 ただし、値の中の空白とタブの連なりは空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 コメントやディレクティブを挟んでも、次の物理行から値を取りません。
-題やアクセシビリティの行のテキストの後の `;` は残します。
+題やアクセシビリティの行のテキストの後の `;` は、
+テキストがその `;` を持つときは残します。
 mermaid.js の行の規則がその行に働かないとき、
 たとえば `title T;` や `title T;;` だけの行では、テキストがその `;` を持ち、
 あるときとないときで、固定した版の Db も、描かれるテキストも違います。
 規則が働く行は [`;` を含む行](./compatibility.ja.md#-を含む行)にあります。
 規則がその行に働くとき、`;` が 1 つなら、規則がそれを無視し、
-テキストは持ちませんが、それでも残します（`title style:#red;`）。
+テキストは持たないので、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が定めるとおりに除きます。
+たとえば `title style:#red;` は `title style:#red` と印字します。
 `;` が 2 つ続くと、規則が最後の `;` を無視し、
 1 つ除くと別の `;` を無視するようになります。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)にあります。
@@ -943,7 +946,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [fixture: radar/title/title-directive-semicolon-kept]
 [fixture: radar/title/title-two-semicolons-kept]
 [fixture: radar/semicolons/released-output-not-stated-semicolon-selected-kept]
-[fixture: radar/semicolons/title-single-ignored-semicolon-kept]
+[fixture: radar/semicolons/title-single-ignored-semicolon-dropped]
 [test: a no-break space after the last directive of a title of a radar chart]
 [test: U+3000 after the last directive of a title of a radar chart]
 [test: U+2028 after the last directive of a title of a radar chart]
@@ -1095,7 +1098,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: a semicolon and U+2028 before the directive that ends a title of a radar chart]
 [test: a semicolon and U+2029 before the directive that ends a title of a radar chart]
 [test: a semicolon and a tab before the directive that ends a title of a radar chart]
-[test: released output that the document does not state: a semicolon that the line rule ignores and spaces before the directive that ends a title of a radar chart]
+[test: a semicolon that the line rule ignores and spaces before the directive that ends a title of a radar chart]
 [test: a semicolon that the line rule ignores before the directive of a title of a radar chart, spaces after it]
 [test: a semicolon before the directive of a title of a radar chart, a space and a comment after it]
 [test: a semicolon and spaces before a directive that a comment touches in a title of a radar chart]
@@ -1142,8 +1145,8 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: U+2028, a directive and spaces after the semicolon that the line rule ignores, in a title of a radar chart]
 [test: two semicolons that the line rule does not ignore, spaces and a directive after them, in a title of a radar chart]
 [test: released output that the document does not state: text and a semicolon after the semicolon that the line rule does not ignore, spaces and a directive after them, in a title of a radar chart]
-[test: released output that the document does not state: a tab and a directive after the semicolon that the line rule ignores, in a title of a radar chart]
-[test: released output that the document does not state: a no-break space and a directive after the semicolon that the line rule ignores, in a title of a radar chart]
+[test: a tab and a directive after the semicolon that the line rule ignores, in a title of a radar chart]
+[test: a no-break space and a directive after the semicolon that the line rule ignores, in a title of a radar chart]
 [test: released output that the document does not state: spaces and a directive that a comment touches after the semicolon that the line rule ignores, in a title of a radar chart]
 [test: spaces and two directives with spaces between them after the semicolon that the line rule ignores, in a title of a radar chart]
 [test: a semicolon at the end of a title with whitespace around its text, of a radar chart]
@@ -2049,14 +2052,17 @@ Prettier は、`a = 1;` と空白 3 つを `a = 1;` と印字します。
 [fixture: radar/accessibility-lines/acc-title-single-tab-kept]
 
 コロン後の波括弧は行値のままです。
-題やアクセシビリティの行のテキストの後の `;` は残します。
+題やアクセシビリティの行のテキストの後の `;` は、
+テキストがその `;` を持つときは残します。
 mermaid.js の行の規則がその行に働かないとき、
 たとえば `accTitle: a;` や `accTitle: a;;` だけの行では、
 テキストがその `;` を持ち、あるときとないときで、固定した版の Db も、
 描かれるテキストも違います。
 規則が働く行は [`;` を含む行](./compatibility.ja.md#-を含む行)にあります。
 規則がその行に働くとき、`;` が 1 つなら、規則がそれを無視し、
-テキストは持ちませんが、それでも残します（`accTitle: style:#red;`）。
+テキストは持たないので、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が定めるとおりに除きます。
+たとえば `accTitle: style:#red;` は `accTitle: style:#red` と印字します。
 `;` が 2 つ続くと、規則が最後の `;` を無視し、
 1 つ除くと別の `;` を無視するようになります。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)にあります。
@@ -2199,9 +2205,9 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [fixture: radar/accessibility-lines/accdescr-lone-semicolon-kept]
 [fixture: radar/accessibility-lines/accdescr-directive-semicolon-kept]
 [fixture: radar/accessibility-lines/accdescr-two-semicolons-kept]
-[fixture: radar/accessibility-lines/acctitle-selected-semicolon-kept]
+[fixture: radar/accessibility-lines/acctitle-selected-semicolon-dropped]
 [fixture: radar/accessibility-lines/released-output-not-stated-acctitle-selected-two-semicolons-kept]
-[fixture: radar/accessibility-lines/accdescr-selected-semicolon-kept]
+[fixture: radar/accessibility-lines/accdescr-selected-semicolon-dropped]
 [fixture: radar/accessibility-lines/released-output-not-stated-accdescr-selected-two-semicolons-kept]
 [test: a no-break space after the last directive of an accTitle line of a radar chart]
 [test: a no-break space before the directive that ends an accTitle line of a radar chart]
@@ -2291,8 +2297,8 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [test: a second semicolon touching the semicolon that the line rule ignores, spaces and a directive after them, in an accDescr line of a radar chart]
 [test: U+2029 and a directive after the semicolon that the line rule ignores, in an accTitle line of a radar chart]
 [test: U+2028 and a directive after the semicolon that the line rule ignores, in an accDescr line of a radar chart]
-[test: released output that the document does not state: spaces and a directive after the semicolon that the line rule ignores, in an accDescr line of a radar chart]
-[test: released output that the document does not state: a no-break space and a directive after the semicolon that the line rule ignores, in an accDescr line of a radar chart]
+[test: spaces and a directive after the semicolon that the line rule ignores, in an accDescr line of a radar chart]
+[test: a no-break space and a directive after the semicolon that the line rule ignores, in an accDescr line of a radar chart]
 [test: a tab before the text of a title that ends with a semicolon, of a radar chart]
 [test: spaces before the text of an accTitle line that ends with a semicolon, of a radar chart]
 [test: no gap before the text of an accTitle line that ends with a semicolon, of a radar chart]
@@ -3497,8 +3503,8 @@ radar-beta
 ### Semicolons
 
 書かれたセミコロンは、
-[`;` を含む行](./compatibility.ja.md#-を含む行)が消すと述べる `}`
-の後ろのものを除いて、すべて保ちます。
+[`;` を含む行](./compatibility.ja.md#-を含む行)が消すと述べるものを除いて、
+すべて保ちます。
 保つ `;` を含む区間は、行の規則が無視する `;` が整形で変わる所を除き、
 ほかの場所と同じように整形します。
 この規則は、[セミコロン](./flowchart.ja.md#セミコロン)のとおり、
@@ -3520,7 +3526,7 @@ radar-beta
 
 行の規則が働く題かアクセシビリティの行は、
 [`;` を含む行](./compatibility.ja.md#-を含む行)の述べるとおり、
-通常の規則で印字します（`title a   b   style:#x;` は `title a b style:#x;`
+通常の規則で印字します（`title a   b   style:#x;` は `title a b style:#x`
 になります）。
 `title a   b   style:#x;  %% c` は `title a b style:#x; %% c` と印字します。
 題の中の連なりを空白 1 つにし、コメントの前の隙間も空白 1 つで印字します。
