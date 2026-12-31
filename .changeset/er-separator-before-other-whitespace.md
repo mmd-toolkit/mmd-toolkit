@@ -1,5 +1,5 @@
 ---
-"prettier-plugin-mmd": patch
+"prettier-plugin-mmd": minor
 ---
 
 Drop a U+2028 or U+2029 together with the `;` of an `erDiagram` `classDef`, or

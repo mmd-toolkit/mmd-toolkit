@@ -1,5 +1,5 @@
 ---
-"prettier-plugin-mmd": patch
+"prettier-plugin-mmd": minor
 ---
 
 Print one space for a U+2028 or U+2029 between a directive and a comment on the

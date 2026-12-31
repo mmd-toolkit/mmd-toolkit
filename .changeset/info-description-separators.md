@@ -1,5 +1,5 @@
 ---
-"prettier-plugin-mmd": patch
+"prettier-plugin-mmd": minor
 ---
 
 Print a line break for a U+2028 or U+2029 inside an `accDescr { }` block of an

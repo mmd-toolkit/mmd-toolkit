@@ -1,5 +1,5 @@
 ---
-"prettier-plugin-mmd": patch
+"prettier-plugin-mmd": minor
 ---
 
 Leave no line or paragraph separator (U+2028, U+2029) on a line of whitespace,
