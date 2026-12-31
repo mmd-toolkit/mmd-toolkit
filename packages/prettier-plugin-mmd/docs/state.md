@@ -1232,16 +1232,17 @@ which is the form printed.
 
 Whitespace written before a `,` ends the ids, and what follows is the name of
 the class: `class A ,B c` is the state `A` with the class `,B c`. Those forms
-stay as written, with the whitespace after the `,`: in every version that
-counts, removing the whitespace before the `,` of `class A ,B c` changes the
-drawing, and adding a space after its `,` changes the SVG, since the class
-attribute of the state `A` then lists the classes `,` and `B` in place of `,B`
-(see
+stay as written, with whitespace or none after the `,`, and a run of spaces
+there is printed as one space, as between any two names of the class (see
+below): in every version that counts, removing the whitespace before the `,` of
+`class A ,B c` changes the drawing, and adding a space after its `,` changes the
+SVG, since the class attribute of the state `A` then lists the classes `,` and
+`B` in place of `,B` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: whitespace-between-tokens/class-ids-space-before-comma-kept] [fixture:
 whitespace-between-tokens/comma-kept] [fixture:
-whitespace-between-tokens/class-ids-spaces-after-comma-kept]
+whitespace-between-tokens/class-ids-spaces-after-comma-collapsed]
 
 A line break after the `,` is joined, so `class A,` and `B c` on the next line
 are printed `class A, B c`, and a directive before the `,` does not change that:
@@ -1265,15 +1266,37 @@ mermaid.js that count draw different structure and style for
 whitespace-between-tokens/class-ids-beside-directive-runs] [fixture:
 whitespace-between-tokens/class-ids-with-ignored-semicolon]
 
+The class of a `class` statement is written into the `class` attribute of the
+node, and no text draws it. A run of spaces and tabs between its names is
+printed as one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for values that
+follow one another: `class A alpha  beta` is printed `class A alpha beta`. A run
+that starts or ends with a tab stays: mermaid.js separates the names at spaces
+alone, so this tab is part of the name beside it, and 11.7.0 and later versions
+that count do not give the node the `classDef` of that name. Where the CSS of
+the diagram compares the value of the attribute, the runs stay too (see
+[Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
+
+[fixture: whitespace-between-tokens/class-statement-class-run-collapsed]
+[fixture: whitespace-between-tokens/class-statement-class-tab-at-name-kept]
+[fixture:
+whitespace-between-tokens/class-statement-class-tab-between-spaces-collapsed]
+[fixture: whitespace-between-tokens/class-statement-class-run-css-kept]
+[fixture: whitespace-between-tokens/class-statement-class-tab-after-space-kept]
+[fixture:
+whitespace-between-tokens/class-statement-class-run-class-def-closes-its-rule]
+
 A U+2028 or U+2029 after the `,` stays where it is.
 
 [test: U+2028 after the comma of a state class statement] [test: U+2029 after
 the comma of a state class statement]
 
-The classes after the ids, `class A x,y`, and the ids of a `style` statement,
-`style A,B fill:red`, are printed as written: `x, y` would be one class named
-`x, y`, and `style A, B fill:red` would give `A` the style `B fill:red`, so the
-drawing would change in every version that counts (see
+At a `,` of the classes after the ids, `class A x,y`, or of the ids of a `style`
+statement, `style A,B fill:red`, no space is added where none is written, and
+where spaces are written, at least one stays: `class A x, y` gives the state the
+classes `x,` and `y`, so that a `classDef y` reaches it, `class A x,y` gives it
+the one class `x,y`, and `style A, B fill:red` would give `A` the style
+`B fill:red`, so the drawing would change in every version that counts (see
 [Lists separated by commas](./compatibility.md#lists-separated-by-commas) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -1453,7 +1476,10 @@ Where whitespace is written between the two, it is printed as one space:
 `A :  %% c` becomes `A: %% c`. Inside such a body, also in a nested one and
 after a `--`, every version that counts draws the touching form as the form with
 one space, so the space is added there: `A :%% c` in the body of `state C {` is
-printed `A: %% c`.
+printed `A: %% c`. A body that opens in the rest of a line that some versions
+read as a comment (see below) is none to those versions, so the touching form
+stays inside it too: after `%x state X {`, the line `A:%% c` is printed
+`A:%% c`.
 
 [fixture: descriptions-and-labels/percent-after-colon-touching] [fixture:
 descriptions-and-labels/percent-after-label-colon-touching] [fixture:
@@ -1466,7 +1492,8 @@ descriptions-and-labels/percent-after-colon-and-directive-in-composite]
 [fixture: descriptions-and-labels/percent-after-label-colon-in-composite]
 [fixture: descriptions-and-labels/percent-after-colon-in-nested-composite]
 [fixture: descriptions-and-labels/percent-after-colon-in-concurrency-region]
-[fixture: descriptions-and-labels/percent-after-colon-in-alias-body]
+[fixture: descriptions-and-labels/percent-after-colon-in-alias-body] [fixture:
+descriptions-and-labels/several-descriptions-commented-composite-over-lines-runs-kept]
 
 The `:` of a description after a class spelled as a keyword stays touching it:
 `A:::style:x` becomes `A:::style: x`, because some of the versions that count
@@ -1505,11 +1532,12 @@ that leaves out a description that starts with a `%%` that touches its `:`,
 which mermaid.js 10.9.8 and 11.7.0 read as a comment, and the descriptions on a
 line of the top level from a statement that starts with a `%` word on, since
 some of the versions that count read the rest of that line as a comment (a line
-break inside a directive ends no line there, and the body of a composite state
-that opens on such a line is read with it). It also leaves out the string of an
-alias definition whose id a `%%` comment follows on its line, since mermaid.js
-10.9.8 to 11.14.0 read the comment as a part of the id. It leaves out the
-strings of an alias definition whose id is `[*]` too: each composite state and
+break inside a directive ends no line there, and a body that opens on such a
+line is none to those versions, so the lines after it are judged as lines
+outside a body). It also leaves out the string of an alias definition whose id a
+`%%` comment follows on its line, since mermaid.js 10.9.8 to 11.14.0 read the
+comment as a part of the id. It leaves out both the string and the description
+after `:` of an alias definition whose id is `[*]`: each composite state and
 region has a state of its own of that id, and the formatter does not tell them
 apart.
 
@@ -1529,6 +1557,8 @@ aliases/description-string-runs-collapsed] [fixture:
 descriptions-and-labels/several-descriptions-html-labels-false-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-style-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-attribute-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-equals-before-tag-runs-collapsed]
 [fixture: descriptions-and-labels/several-descriptions-formula-runs-kept]
 [fixture:
 descriptions-and-labels/several-descriptions-percent-after-colon-runs-kept]
@@ -1538,7 +1568,15 @@ descriptions-and-labels/several-descriptions-percent-word-directive-line-runs-ke
 descriptions-and-labels/several-descriptions-percent-word-directive-line-alias-runs-kept]
 [fixture:
 descriptions-and-labels/several-descriptions-commented-composite-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-commented-composite-over-lines-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-commented-alias-body-over-lines-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-commented-composite-percent-word-inside-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-start-alias-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-start-alias-second-description-runs-kept]
 [fixture:
 descriptions-and-labels/several-descriptions-percent-word-line-runs-kept]
 [fixture: aliases/description-string-followed-by-comment-runs-kept] [fixture:
@@ -2122,12 +2160,14 @@ Where the description starts with a no-break space or another whitespace
 character that is no space or tab, what is written between the `:` and that
 character stays. Where it starts with a second `:`, which leaves it empty, what
 is written after the first `:` stays. Where a declared `white-space` reaches the
-description, or a `classDef` or a `style` of the diagram names `white-space` or
-`white-space-collapse`, the whitespace at both ends is kept as written, since
-mermaid.js draws it where the declaration reaches the description. Where the `:`
-touches a `#` on a line that the line rule may read, what is written after the
-`:` stays, since a space there changes whether mermaid.js ignores the `;` at the
-end of the line: `state "d" as A style :#x;` draws `#x`, and with a space `&x;`.
+description, or a `classDef` or a `style` of the diagram holds a style that
+names `white-space` in lowercase, whatever its value, or declares `white-space`
+or `white-space-collapse` with a value that can keep the runs, the whitespace at
+both ends is kept as written, since mermaid.js draws it where the declaration
+reaches the description. Where the `:` touches a `#` on a line that the line
+rule may read, what is written after the `:` stays, since a space there changes
+whether mermaid.js ignores the `;` at the end of the line:
+`state "d" as A style :#x;` draws `#x`, and with a space `&x;`.
 
 [fixture: aliases/runs-of-two-states-with-one-description-each-kept] [fixture:
 aliases/runs-of-an-alias-and-a-description-line-collapsed]
@@ -2143,10 +2183,13 @@ second description of a state with an alias] [fixture:
 aliases/second-description-line-rule-colon-kept] [fixture:
 aliases/second-description-white-space-classdef-kept] [fixture:
 aliases/second-description-white-space-collapse-kept] [fixture:
-aliases/second-description-white-space-style-kept] [test: a second description
-of an alias that a directive ends with blanks on a U+2028 line] [test: a second
-description of an alias with blanks around its text and a directive on a U+2028
-line]
+aliases/second-description-white-space-style-kept] [fixture:
+aliases/second-description-white-space-normal-kept] [fixture:
+aliases/second-description-white-space-collapse-value-collapsed] [fixture:
+aliases/second-description-white-space-nested-classdef-kept] [test: a second
+description of an alias that a directive ends with blanks on a U+2028 line]
+[test: a second description of an alias with blanks around its text and a
+directive on a U+2028 line]
 
 In a state that has two or more descriptions, counted as
 [Descriptions and labels](#descriptions-and-labels) says, each run of spaces and
@@ -3895,11 +3938,6 @@ diagram or the input would be rejected:
 
   [corpus fixture: state/lex-direction-line-same-line-transition] [fixture:
   whitespace-between-tokens/direction-line-text-kept]
-
-The CSS class of a `class` statement is kept as written too:
-`class A alpha  beta` keeps both spaces.
-
-[fixture: whitespace-between-tokens/class-statement-class-run-kept]
 
 Keywords omitted from the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)

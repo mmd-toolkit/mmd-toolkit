@@ -1355,7 +1355,9 @@ mermaid.js の文書は、この文の例 2 件を `,` の後ろに空白を置�
 
 `,` の前に空白が書かれていると、そこで id が終わり、残りがクラス名になります。
 `class A ,B c` は状態 `A` とクラス `,B c` です。
-その形は、`,` の後ろの空白も含めて、書かれたまま残します。
+その形は、`,` の後ろに空白があるかないかも含めて、書かれたまま残します。
+そこの空白の連なりは、下で述べるクラスの名前の間と同じく、
+空白 1 つで印字します。
 対象にするどの版でも、`class A ,B c` の `,` の前の空白を除くと、図が変わり、
 `,` の後ろに空白を足すと、
 状態 `A` の class 属性が `,B` の代わりに `,` と `B` の 2 つの class
@@ -1366,7 +1368,7 @@ mermaid.js の文書は、この文の例 2 件を `,` の後ろに空白を置�
 
 [fixture: whitespace-between-tokens/class-ids-space-before-comma-kept]
 [fixture: whitespace-between-tokens/comma-kept]
-[fixture: whitespace-between-tokens/class-ids-spaces-after-comma-kept]
+[fixture: whitespace-between-tokens/class-ids-spaces-after-comma-collapsed]
 
 `,` の後ろの改行は結ぶので、
 `class A,` と次の行の `B c` は `class A, B c` になります。
@@ -1394,16 +1396,40 @@ mermaid.js の文書は、この文の例 2 件を `,` の後ろに空白を置�
 [fixture: whitespace-between-tokens/class-ids-beside-directive-runs]
 [fixture: whitespace-between-tokens/class-ids-with-ignored-semicolon]
 
+`class` 文のクラスはノードの `class` 属性に書かれ、
+テキストとしては描かれません。
+名前の間の空白とタブの連なりは、空白 1 つで印字します。
+並んで続く値に[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+`class A alpha  beta` は `class A alpha beta` と印字します。
+タブで始まるか終わる連なりは残します。
+mermaid.js は名前を空白だけで区切るので、そのタブは隣の名前の一部になり、
+対象にする版の 11.7.0 以降は、その名前の `classDef` をノードに当てないからです。
+図の CSS が属性の値を比べるときも、
+連なりは残します（詳しくは
+[CSS が読めるクラスのテキスト](./compatibility.ja.md#css-が読めるクラスのテキスト)
+を参照）。
+
+[fixture: whitespace-between-tokens/class-statement-class-run-collapsed]
+[fixture: whitespace-between-tokens/class-statement-class-tab-at-name-kept]
+[fixture:
+whitespace-between-tokens/class-statement-class-tab-between-spaces-collapsed]
+[fixture: whitespace-between-tokens/class-statement-class-run-css-kept]
+[fixture: whitespace-between-tokens/class-statement-class-tab-after-space-kept]
+[fixture: whitespace-between-tokens/class-statement-class-run-class-def-closes-its-rule]
+
 `,` の後ろの U+2028 と U+2029 は、そのまま残します。
 
 [test: U+2028 after the comma of a state class statement]
 [test: U+2029 after the comma of a state class statement]
 
 ids の後ろのクラス（`class A x,y`）と、
-`style` 文の id（`style A,B fill:red`）は、書かれたまま印字します。
-`x, y` と書くと、`x, y` という名前の 1 つのクラスになり、
-`style A, B fill:red` は `A` にスタイル `B fill:red` を付けるので、
-対象にするどの版でも描画が変わります。
+`style` 文の id（`style A,B fill:red`）では、
+`,` の横に空白が書かれていなければ足さず、
+書かれていれば少なくとも 1 つは残します。
+`class A x, y` は状態に `x,` と `y` の 2 つのクラスを付けるので、
+`classDef y` が当たり、`class A x,y` が付けるのは 1 つのクラス `x,y` です。
+`style A, B fill:red` は `A` にスタイル `B fill:red` を付けます。
+そのため、対象にするどの版でも描画が変わります。
 詳しくは [コンマで区切る一覧](./compatibility.ja.md#コンマで区切る一覧)と
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -1603,6 +1629,9 @@ mermaid.js 10.9.8 と 11.7.0 は、
 こうした本体の中 (入れ子の本体や `--` の後も含みます) では、対象にするどの版も、
 接した形を空白 1 つの形と同じに描くので、空白を足します。
 `state C {` の本体の `A :%% c` は `A: %% c` と印字します。
+一部の版がコメントとして読む行の残り（後述）で開く本体は、
+それらの版には本体ではないので、その中でも接した形を保ちます。
+`%x state X {` の後の行 `A:%% c` は `A:%% c` のままです。
 
 [fixture: descriptions-and-labels/percent-after-colon-touching]
 [fixture: descriptions-and-labels/percent-after-label-colon-touching]
@@ -1616,6 +1645,7 @@ mermaid.js 10.9.8 と 11.7.0 は、
 [fixture: descriptions-and-labels/percent-after-colon-in-nested-composite]
 [fixture: descriptions-and-labels/percent-after-colon-in-concurrency-region]
 [fixture: descriptions-and-labels/percent-after-colon-in-alias-body]
+[fixture: descriptions-and-labels/several-descriptions-commented-composite-over-lines-runs-kept]
 
 キーワードと同じつづりのクラスの後の説明の `:` は、接したまま残します。
 `A:::style:x` は `A:::style: x` になります。
@@ -1660,10 +1690,12 @@ mermaid.js 10.9.8 と 11.7.0 がコメントとして読むので除きます。
 対象にする版の一部がその行の残りをコメントとして読むので、
 その文の説明も含めて除きます。
 この行は、ディレクティブの中の改行では終わりません。
-その行で開く複合状態の本体も、同じように読まれます。
+その行で開く本体は、それらの版には本体ではないので、
+後の行は本体の外の行と同じように調べます。
 同じ行で id の後に `%%` コメントが続く別名の定義の文字列も除きます。
 mermaid.js 10.9.8 から 11.14.0 は、そのコメントを id の一部として読むからです。
-id が `[*]` の別名の定義の文字列も除きます。
+id が `[*]` の別名の定義は、
+文字列と `:` の後の説明の両方を除きます。
 その id の状態は複合状態と領域ごとに別にあり、整形はそれを区別しないからです。
 
 テキストが `flowchart.htmlLabels` を `false` にするときは、連なりを残します。
@@ -1684,12 +1716,17 @@ frontmatter かディレクティブが `white-space` か `white-space-collapse`
 [fixture: descriptions-and-labels/several-descriptions-html-labels-false-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-style-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-attribute-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-equals-before-tag-runs-collapsed]
 [fixture: descriptions-and-labels/several-descriptions-formula-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-percent-after-colon-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-percent-word-directive-line-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-percent-word-directive-line-alias-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-commented-composite-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-commented-composite-over-lines-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-commented-alias-body-over-lines-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-commented-composite-percent-word-inside-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-start-alias-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-start-alias-second-description-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-percent-word-line-runs-kept]
 [fixture: aliases/description-string-followed-by-comment-runs-kept]
 [fixture: aliases/description-string-after-percent-word-runs-kept]
@@ -2322,8 +2359,10 @@ mermaid.js は、2 つ目の説明、つまり `:` の後のテキストを、
 `:` とその文字の間に書かれたものを残します。
 2 つ目の `:` で始まって空になるときは、最初の `:` の後に書かれたものを残します。
 宣言した `white-space` が説明に届くときと、
-図の `classDef` か `style` が `white-space` か `white-space-collapse`
-を挙げるときは、両端の空白を書かれたまま残します。
+図の `classDef` か `style` のスタイルが `white-space`
+を小文字で値を問わず名指すか、
+連なりを残せる値で `white-space` か `white-space-collapse` を宣言するときは、
+両端の空白を書かれたまま残します。
 指定が説明に届くと、mermaid.js がその空白を描くためです。
 行の規則が読みうる行で `:` が `#` に接するときは、
 `:` の後に書かれたものを残します。
@@ -2346,6 +2385,9 @@ mermaid.js が行末の `;` を無視するかどうかが変わるためです�
 [fixture: aliases/second-description-white-space-classdef-kept]
 [fixture: aliases/second-description-white-space-collapse-kept]
 [fixture: aliases/second-description-white-space-style-kept]
+[fixture: aliases/second-description-white-space-normal-kept]
+[fixture: aliases/second-description-white-space-collapse-value-collapsed]
+[fixture: aliases/second-description-white-space-nested-classdef-kept]
 [test: a second description of an alias that a directive ends with blanks on a U+2028 line]
 [test: a second description of an alias with blanks around its text and a directive on a U+2028 line]
 
@@ -4158,11 +4200,6 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 
   [corpus fixture: state/lex-direction-line-same-line-transition]
   [fixture: whitespace-between-tokens/direction-line-text-kept]
-
-`class` 文の CSS クラスも書かれたまま残します。
-`class A alpha  beta` の 2 つの空白は残ります。
-
-[fixture: whitespace-between-tokens/class-statement-class-run-kept]
 
 [同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
 の表で挙げていないキーワードは、大文字小文字を保ちます。

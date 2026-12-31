@@ -15,7 +15,7 @@ import {
   findAttributeColor,
 } from "./attribute-selectors.ts"
 import { isGeneratedSubgraphId } from "./flowchart-clusters.ts"
-import { lineStartOf } from "./kept-lines.ts"
+import { findTextLineSemicolons } from "./kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
 import {
   editsBesides,
@@ -54,7 +54,7 @@ import { writtenWithRespellings } from "./spelling.ts"
 import type { Respelling } from "./spelling.ts"
 import {
   findCommentAfterAliasId,
-  startsWithPercentWord,
+  findCommentedRests,
   startsWithTouchingPercents,
 } from "./state-older-readings.ts"
 import {
@@ -66,6 +66,7 @@ import {
   accessibilityTextSlots,
   cutDirectiveTextSlots,
   singleTabTextSlots,
+  spaceSplitTextSlots,
   blankTextSlots,
   c4ArgumentFields,
   c4NameFields,
@@ -298,6 +299,19 @@ function collapseRunsKeepingSingleTabs(text: string): string {
 }
 
 /**
+ * The text with each run of spaces and tabs replaced by one space, except a run
+ * that starts or ends with a tab. mermaid.js separates the words of such a text
+ * at spaces alone, so that this tab is a character of the word that it touches.
+ */
+function collapseRunsKeepingTabsAtWords(text: string): string {
+  const characters = [...text]
+  return replaceRuns(
+    characters,
+    (start, end) => characters[start] === "\t" || characters[end - 1] === "\t",
+  )
+}
+
+/**
  * The text with each run of spaces and tabs replaced by one space, except the
  * runs inside the parts that `findParts` finds in it. mermaid.js reads the text
  * of a `link`, `links`, or `properties` statement instead of drawing it, and a
@@ -369,6 +383,7 @@ interface CollapseOptions {
   readonly endsDrawnTheSame?: boolean
   readonly tabs?: boolean
   readonly singleTabs?: boolean
+  readonly tabsAtWords?: boolean
   readonly inParts?: ReadParts
   readonly keptHead?: number
 }
@@ -398,6 +413,7 @@ function findCollapse(
   if (options.tabs === true)
     return (text) => collapseRunsKeepingTabs(text, html)
   if (options.singleTabs === true) return collapseRunsKeepingSingleTabs
+  if (options.tabsAtWords === true) return collapseRunsKeepingTabsAtWords
   if (options.inParts === "link parts")
     return (text) => collapseRunsOutsideParts(text, findLinkParts)
   if (options.inParts === "JSON strings")
@@ -666,7 +682,8 @@ export interface TextStart {
  * nothing does, so a layout that decides how the text is printed on the text
  * alone, `[range[0], semicolon)`, prints the line the same with and without
  * the whitespace at its end (docs/compatibility.md, Lines that hold a `;`).
- * Null where no such `;` ends the text.
+ * Null where no such `;` ends the text, or where it is not printed (see
+ * `findTextLineSemicolons`).
  */
 export function findSemicolonTail(
   source: Source,
@@ -674,7 +691,11 @@ export function findSemicolonTail(
   isBlank: (character: string) => boolean = isSpaceOrTab,
 ): { readonly semicolon: number; readonly end: number } | null {
   const { semicolon } = findTextEnd(source, from, to, isBlank)
-  return semicolon === null ? null : { semicolon, end: to }
+  // A `;` that is left out is followed by nothing that is printed apart: the
+  // line is printed as the line without it.
+  return semicolon === null || findTextLineSemicolons(source).has(semicolon)
+    ? null
+    : { semicolon, end: to }
 }
 
 /**
@@ -980,10 +1001,7 @@ function collectStateDescriptions(source: Source, found: FoundText[]): void {
     return
   }
   const descriptions = new Map<string, { count: number; ranges: Range[] }>()
-  // How many composite states and alias definitions with a body hold the node.
-  let bodies = 0
-  // The start of the line whose rest the oldest versions read as a comment.
-  let commentLine = -1
+  const commented = findCommentedRests(source)
 
   /** Counts `text` as a description of the state `name`. */
   function add(name: string, text: Node): void {
@@ -1000,30 +1018,16 @@ function collectStateDescriptions(source: Source, found: FoundText[]): void {
    * Whether every version that counts reads the description at `range` as one.
    */
   function isReadAsDescription(range: Range): boolean {
-    // A composite state that opens in the rest of such a line is a comment too.
-    if (isInCommentedRest(range[0])) return false
-    return bodies > 0 || !startsWithTouchingPercents(source, range)
-  }
-
-  /**
-   * Whether `offset` is on a line after a statement that starts with a `%`
-   * word, or in that statement.
-   */
-  function isInCommentedRest(offset: number): boolean {
-    return lineStartOf(source, offset) === commentLine
+    // A statement in a commented rest of a line is a comment to some versions.
+    if (commented.holds(range[0])) return false
+    return (
+      commented.isInOpenedBody(range[0]) ||
+      !startsWithTouchingPercents(source, range)
+    )
   }
 
   traverseNodes(source.root, {
     enterNode(node) {
-      if (isStateBody(node)) bodies++
-      if (
-        bodies === 0 &&
-        (node.type === "StateDefinitionStatement" ||
-          node.type === "StateTransitionStatement") &&
-        startsWithPercentWord(source, node)
-      ) {
-        commentLine = lineStartOf(source, node.range[0])
-      }
       if (
         node.type === "StateDefinitionStatement" &&
         node.description !== null &&
@@ -1038,7 +1042,7 @@ function collectStateDescriptions(source: Source, found: FoundText[]): void {
         node.id.value !== "[*]" &&
         // The oldest versions read a comment after the id as a part of it.
         findCommentAfterAliasId(source, node) === null &&
-        !isInCommentedRest(node.range[0])
+        !commented.holds(node.range[0])
       ) {
         // A string of only whitespace gives no description by itself.
         if (node.description.value.trim() !== "")
@@ -1047,8 +1051,8 @@ function collectStateDescriptions(source: Source, found: FoundText[]): void {
           add(node.id.value, node.secondDescription)
       }
     },
-    leaveNode(node) {
-      if (isStateBody(node)) bodies--
+    leaveNode() {
+      // Only the way down is read.
     },
   })
   for (const { count, ranges } of descriptions.values()) {
@@ -1060,22 +1064,14 @@ function collectStateDescriptions(source: Source, found: FoundText[]): void {
   }
 }
 
-/** Whether the node is a statement of a state diagram with a body. */
-function isStateBody(node: Node): boolean {
-  return (
-    (node.type === "StateCompositeStatement" ||
-      node.type === "StateAliasDefinitionStatement") &&
-    node.body !== null
-  )
-}
-
 /**
  * Whether the text holds a tag and, after its start, a `=`: a value of an
  * attribute, such as the target of a link, is read with its whitespace.
  */
 function holdsTagWithValue(source: Source, [start, end]: Range): boolean {
   const text = source.text.slice(start, end)
-  return holdsTagStart(text) && text.includes("=", text.indexOf("<"))
+  const tag = findTagStart(text)
+  return tag !== -1 && text.includes("=", tag)
 }
 
 /**
@@ -1199,11 +1195,8 @@ function holdsFormula(source: Source, [start, end]: Range): boolean {
   return opening !== -1 && text.lastIndexOf("$$") >= opening + 2
 }
 
-/**
- * Whether the text holds a `<` that starts a tag as HTML reads it: one that an
- * ASCII letter, `/`, `!`, or `?` follows.
- */
-function holdsTagStart(text: string): boolean {
+/** Where the first `<` that may start a tag stands in the text, and -1 without one. */
+function findTagStart(text: string): number {
   for (
     let index = text.indexOf("<");
     index !== -1;
@@ -1211,9 +1204,17 @@ function holdsTagStart(text: string): boolean {
   ) {
     const next = text.charAt(index + 1)
     if (isAsciiLetter(next.toLowerCase()) || ["/", "!", "?"].includes(next))
-      return true
+      return index
   }
-  return false
+  return -1
+}
+
+/**
+ * Whether the text holds a `<` that starts a tag as HTML reads it: one that an
+ * ASCII letter, `/`, `!`, or `?` follows.
+ */
+function holdsTagStart(text: string): boolean {
+  return findTagStart(text) !== -1
 }
 
 /**
@@ -1250,7 +1251,7 @@ function staysAsWrittenApartFromWhiteSpace(
 /**
  * Whether `white-space` can reach the text at `[start, end)`: the frontmatter or
  * a directive declares it in a rule (see `settingsDeclareWhiteSpace`), or a
- * `classDef` closes its rule and declares it in a rule of its own, which reach
+ * `classDef` declares it in a rule other than that of its class, which reach
  * every text that mermaid.js draws, or the settings declare it directly in the
  * rule of the figure and the text inherits it (see `isInheritingText`), or a
  * statement that names it reaches the text (see `findStyledTexts`). A text of an
@@ -1765,12 +1766,14 @@ type ReadParts = "link parts" | "JSON strings"
  * between its words, so that only the runs at the ends are printed as one space
  * (`"between words"`), the runs of tabs alone, so that every other run is
  * printed as one space (`"tabs"`), a tab that stands alone (`"single tabs"`,
- * see `singleTabTextSlots`), those inside the parts that mermaid.js reads
+ * see `singleTabTextSlots`), those that start or end with a tab (`"tabs at
+ * words"`, see `spaceSplitTextSlots`), those inside the parts that mermaid.js reads
  * (see `ReadParts`), so that every other run is printed as one space, or all of
  * them (`"all"`), as in the text of a `details` statement, which mermaid.js
  * reads as the `id` of an element of the page.
  */
-type KeptRuns = "between words" | "tabs" | "single tabs" | "all" | ReadParts
+type KeptRuns =
+  "between words" | "tabs" | "single tabs" | "tabs at words" | "all" | ReadParts
 
 /** A text found in the tree: its range, and what decides how it is collapsed. */
 interface FoundText {
@@ -2158,9 +2161,10 @@ function findSlots(
 
 /**
  * Which runs stay in the text that the field `key` of the statement `node`
- * holds, for a text of a sequence diagram that mermaid.js reads instead of
- * drawing it (see `linkTextSlots`, `jsonTextSlots`, and
- * `elementIdTextSlots`).
+ * holds, where mermaid.js does not only draw that text: it reads it (see
+ * `linkTextSlots`, `jsonTextSlots`, and `elementIdTextSlots`), or a tab in it
+ * can be a character of it (see `singleTabTextSlots` and
+ * `spaceSplitTextSlots`).
  */
 function findReadRuns(node: Node, key: string): KeptRuns | undefined {
   if (linkTextSlots[node.type]?.includes(key) === true) return "link parts"
@@ -2168,6 +2172,8 @@ function findReadRuns(node: Node, key: string): KeptRuns | undefined {
   if (elementIdTextSlots[node.type]?.includes(key) === true) return "all"
   if (singleTabTextSlots[node.type]?.includes(key) === true)
     return "single tabs"
+  if (spaceSplitTextSlots[node.type]?.includes(key) === true)
+    return "tabs at words"
   return undefined
 }
 
@@ -2187,11 +2193,9 @@ function describeTags(
 
 /**
  * Records the ranges of the texts below `node` in the fields of the slots.
- * `keeps` tells which runs stay in `node` as a text of a sequence diagram,
- * which the statement that holds it decides: the runs of tabs alone where
- * mermaid.js can wrap the text (see `canWrapText`), or the runs in the parts
- * that mermaid.js reads of a `link`, `links`, or `properties` statement, or all
- * the runs of a `details` statement (see `findReadRuns`).
+ * `keeps` tells which runs stay in the texts of `node`, which the statement that
+ * holds them decides: the runs of tabs alone where mermaid.js can wrap the text
+ * (see `canWrapText`), or those that `findReadRuns` names for its field.
  */
 function collectTexts(
   source: Source,
@@ -2394,6 +2398,7 @@ export function collapseTextAtoms(
           endsDrawnTheSame: texts.endsDrawnTheSame.has(text[0]),
           tabs: kept === "tabs",
           singleTabs: kept === "single tabs",
+          tabsAtWords: kept === "tabs at words",
           inParts:
             kept === "link parts" || kept === "JSON strings" ? kept : undefined,
           keptHead: texts.keptHeads.get(text[0]),
