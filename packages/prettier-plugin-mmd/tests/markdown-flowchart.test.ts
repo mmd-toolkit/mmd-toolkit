@@ -102,18 +102,18 @@ describe("a flowchart in a Markdown code block", () => {
         "```mermaid\nflowchart LR\n%% \nA\nstyle A fill:#f00, \nB\n```\n",
       ),
     ).toBe(
-      "```mermaid\nflowchart LR\n  %% \n  A\n  style A fill:#f00, \n  B\n```\n",
+      "```mermaid\nflowchart LR\n  %% \n  A\n  style A fill: #f00, \n  B\n```\n",
     )
   })
 
   // A known limitation: Prettier's Markdown printer removes whitespace at the
   // end of the last line of every code block, with or without this plugin.
-  // mermaid.js rejects `style A fill:#f00,`, which it accepts with the space.
+  // mermaid.js rejects `style A fill: #f00,`, which it accepts with the space.
   it("loses whitespace at the end of its last line, as without the plugin", async () => {
     const markdown =
-      "```mermaid\nflowchart LR\n  A\n  style A fill:#f00, \n```\n"
+      "```mermaid\nflowchart LR\n  A\n  style A fill: #f00, \n```\n"
     const expected =
-      "```mermaid\nflowchart LR\n  A\n  style A fill:#f00,\n```\n"
+      "```mermaid\nflowchart LR\n  A\n  style A fill: #f00,\n```\n"
     expect(await formatMarkdownWithoutPlugin(markdown)).toBe(expected)
     expect(await formatMarkdown(markdown)).toBe(expected)
   })

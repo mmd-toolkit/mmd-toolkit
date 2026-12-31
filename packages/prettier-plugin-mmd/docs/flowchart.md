@@ -8354,8 +8354,9 @@ The whitespace is at the ends of lines, so the examples are written as strings,
 in which `\n` is a line break:
 `"flowchart LR\n  A --> B\n  style A fill:#f00   \n"` is printed as
 `"flowchart LR\n  A --> B\n  style A fill: #f00\n"`, while
-`"flowchart LR\n  A\n  style A fill:#f00, \n"` is printed as it is (the fixtures
-`removed` and `whitespace-only-value-kept` are in the
+`"flowchart LR\n  A\n  style A fill:#f00, \n"` is printed as
+`"flowchart LR\n  A\n  style A fill: #f00, \n"` (the fixtures `removed` and
+`whitespace-only-value-kept` are in the
 [folder](../tests/fixtures/flowchart/style-trailing-whitespace)).
 
 ### Frontmatter YAML

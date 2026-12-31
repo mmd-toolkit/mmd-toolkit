@@ -8701,8 +8701,9 @@ mermaid.js が無視する `;` の後の、空白だけのスタイルも同じ�
 空白が行末にあるので、例は、`\n` を改行とする文字列で書きます。
 `"flowchart LR\n  A --> B\n  style A fill:#f00   \n"` は
 `"flowchart LR\n  A --> B\n  style A fill: #f00\n"` と印字し、
-`"flowchart LR\n  A\n  style A fill:#f00, \n"` はそのまま印字します（fixture
-`removed` と `whitespace-only-value-kept` は
+`"flowchart LR\n  A\n  style A fill:#f00, \n"` は
+`"flowchart LR\n  A\n  style A fill: #f00, \n"` と印字します（fixture `removed`
+と `whitespace-only-value-kept` は
 [フォルダー](../tests/fixtures/flowchart/style-trailing-whitespace)
 にあります）。
 

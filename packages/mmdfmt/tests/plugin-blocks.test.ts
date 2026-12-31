@@ -121,13 +121,13 @@ describe("If you know Prettier: two results differ from the plugin in Markdown",
       plugins: [plugin],
     })
     const byTool = await formatMarkdown(text, {}, "output")
-    expect(byPrettier).toContain("  style A fill:#f00,\n")
+    expect(byPrettier).toContain("  style A fill: #f00,\n")
     expect(byTool).toEqual({
       text: lines(
         "```mermaid",
         "flowchart LR",
         "  A",
-        "  style A fill:#f00, ",
+        "  style A fill: #f00, ",
         "```",
       ),
       diagnostics: [],
