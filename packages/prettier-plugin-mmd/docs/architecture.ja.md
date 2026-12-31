@@ -1285,7 +1285,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: a semicolon and U+2028 before the directive that ends a title of an architecture diagram]
 [test: a semicolon and U+2029 before the directive that ends a title of an architecture diagram]
 [test: a semicolon and a tab before the directive that ends a title of an architecture diagram]
-[test: released output that the document does not state: a semicolon that the line rule ignores and spaces before the directive that ends a title of an architecture diagram]
+[test: a semicolon that the line rule ignores and spaces before the directive that ends a title of an architecture diagram]
 [test: a semicolon that the line rule ignores before the directive of a title of an architecture diagram, spaces after it]
 [test: a semicolon before the directive of a title of an architecture diagram, a space and a comment after it]
 [test: a semicolon and spaces before a directive that a comment touches in a title of an architecture diagram]
@@ -1332,8 +1332,8 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: U+2028, a directive and spaces after the semicolon that the line rule ignores, in a title of an architecture diagram]
 [test: two semicolons that the line rule does not ignore, spaces and a directive after them, in a title of an architecture diagram]
 [test: released output that the document does not state: text and a semicolon after the semicolon that the line rule does not ignore, spaces and a directive after them, in a title of an architecture diagram]
-[test: released output that the document does not state: a tab and a directive after the semicolon that the line rule ignores, in a title of an architecture diagram]
-[test: released output that the document does not state: a no-break space and a directive after the semicolon that the line rule ignores, in a title of an architecture diagram]
+[test: a tab and a directive after the semicolon that the line rule ignores, in a title of an architecture diagram]
+[test: a no-break space and a directive after the semicolon that the line rule ignores, in a title of an architecture diagram]
 [test: released output that the document does not state: spaces and a directive that a comment touches after the semicolon that the line rule ignores, in a title of an architecture diagram]
 [test: spaces and two directives with spaces between them after the semicolon that the line rule ignores, in a title of an architecture diagram]
 [test: a semicolon at the end of a title with whitespace around its text, of an architecture diagram]
@@ -2485,8 +2485,8 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [test: a second semicolon touching the semicolon that the line rule ignores, spaces and a directive after them, in an accDescr line of an architecture diagram]
 [test: U+2029 and a directive after the semicolon that the line rule ignores, in an accTitle line of an architecture diagram]
 [test: U+2028 and a directive after the semicolon that the line rule ignores, in an accDescr line of an architecture diagram]
-[test: released output that the document does not state: spaces and a directive after the semicolon that the line rule ignores, in an accDescr line of an architecture diagram]
-[test: released output that the document does not state: a no-break space and a directive after the semicolon that the line rule ignores, in an accDescr line of an architecture diagram]
+[test: spaces and a directive after the semicolon that the line rule ignores, in an accDescr line of an architecture diagram]
+[test: a no-break space and a directive after the semicolon that the line rule ignores, in an accDescr line of an architecture diagram]
 [test: a tab before the text of a title that ends with a semicolon, of an architecture diagram]
 [test: spaces before the text of an accTitle line that ends with a semicolon, of an architecture diagram]
 [test: no gap before the text of an accTitle line that ends with a semicolon, of an architecture diagram]
@@ -3855,8 +3855,8 @@ architecture-beta
 ### Semicolons
 
 作者のセミコロンは、
-[`;` を含む行](./compatibility.ja.md#-を含む行)が消すと述べる `}`
-の後ろのものを除いて、すべて保ちます。
+[`;` を含む行](./compatibility.ja.md#-を含む行)が消すと述べるものを除いて、
+すべて保ちます。
 保つ `;` を含む区間は、行の規則が無視する `;` が整形で変わる所を除き、
 ほかの場所と同じように整形します。
 この規則は、[セミコロン](./flowchart.ja.md#セミコロン)のとおり、
@@ -3882,7 +3882,7 @@ architecture-beta
 
 行の規則が働く題かアクセシビリティの行は、
 [`;` を含む行](./compatibility.ja.md#-を含む行)の述べるとおり、
-通常の規則で印字します（`title a   b   style:#x;` は `title a b style:#x;`
+通常の規則で印字します（`title a   b   style:#x;` は `title a b style:#x`
 になります）。
 
 [test: nothing after the `;` that the line rule ignores in a title, runs before it, of an architecture diagram]

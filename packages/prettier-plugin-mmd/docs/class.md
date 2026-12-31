@@ -1472,6 +1472,19 @@ the run in the title that the browser shows as a tooltip (see
 labels/acc-block-runs-collapsed] [fixture: labels/acctitle-runs-kept] [test:
 class accTitle runs beside U+2028, U+2029, and U+00A0]
 
+A run of spaces and tabs in the label of a namespace is printed as one space, at
+its ends too, since mermaid.js draws the label the same: `namespace N["a  b"]`
+is printed `namespace N["a b"]`. A tag that keeps the runs and a declared
+`white-space` keep them (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+
+[fixture: labels/namespace-label-run-collapsed] [fixture:
+labels/namespace-label-ends-run-collapsed] [fixture:
+labels/namespace-label-tag-runs-kept] [fixture:
+labels/namespace-label-white-space-runs-kept] [fixture:
+labels/namespace-label-white-space-nested-classdef-runs-kept] [fixture:
+labels/namespace-label-tabs-collapsed]
+
 The label in brackets of a class or a namespace has nothing between the name and
 the `[`, and nothing between the brackets and the string: `namespace Auth ["x"]`
 is printed `namespace Auth["x"]`, `namespace Auth[ "x" ]` is printed
@@ -3348,11 +3361,6 @@ spaces at the start of those lines change, as
   [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
   [fixture: indentation/header-v2-kept]
-
-The label of a namespace is kept as written too: `namespace N["alpha  beta"]`
-keeps both spaces.
-
-[fixture: whitespace-between-tokens/namespace-label-run-kept]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as

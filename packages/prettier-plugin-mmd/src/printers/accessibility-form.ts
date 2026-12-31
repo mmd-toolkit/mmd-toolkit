@@ -10,7 +10,6 @@ import {
   findSemicolonsToLeaveOutOnSplit,
   findLinesEndedBySemicolon,
   holdsOwnSemicolonIn,
-  findIgnoredByLineRule,
   isIgnoredByLineRule,
   isNextToSemicolon,
   nodesAt,
@@ -83,7 +82,10 @@ import {
 import { printedToken } from "./spelling.ts"
 import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
 import { treeviewBoxCharacters } from "./treeview-characters.ts"
-import { takesSpaceAfterRewrittenText } from "./gap.ts"
+import {
+  isDroppedBeforeDirectives,
+  takesSpaceAfterRewrittenText,
+} from "./gap.ts"
 import { leadingBlankEdits } from "./statement-rules.ts"
 import { blockSemicolonEndedTextEdits, findTextStart } from "./text-runs.ts"
 
@@ -803,18 +805,6 @@ function printColonForm(source: Source, block: DescriptionBlockParts): string {
 }
 
 /**
- * Whether the line rule, reading `range` without what follows it, ignores a
- * `;` there that it reads as written: the one before an ignored `;` that ends
- * the text of a block, once that `;` is dropped (docs/flowchart.md,
- * Semicolons).
- */
-function ignoresReadSemicolonWithout(source: Source, range: Range): boolean {
-  return findIgnoredByLineRule(source, range).some(
-    (semicolon) => !source.ignoredSemicolons.has(semicolon),
-  )
-}
-
-/**
  * The printed colon form, as edits of the gaps so that the line rule still
  * sees each directive and semicolon at its source offset. A treemap can keep
  * its body as written, so its rewritten blocks need this spacing even when
@@ -844,24 +834,14 @@ function printedColonEdits(
     appendItems(edits, leadingBlankEdits(source, textStart, " "))
   }
   // A text that a `;` that the line rule ignores ends is printed as that of a
-  // line is (see `blockSemicolonEndedTextEdits`). Where a `;` separates statements,
-  // a line drops such a `;` at its end, and so does this form
-  // (docs/flowchart.md, Semicolons).
+  // line is (see `blockSemicolonEndedTextEdits`). A `;` that the block leaves
+  // out is no part of the value (see `readBlockText`).
   const ending = blockSemicolonEndedTextEdits(
     source,
     block.value[0],
     block.value[0],
     block.value[1],
   )
-  const last = block.value[1] - 1
-  if (
-    diagramBodiesWithSeparatingSemicolons.has(source.root.body.type) &&
-    block.afterText.length === 0 &&
-    source.ignoredSemicolons.has(last) &&
-    !isNextToSemicolon(source, last) &&
-    !ignoresReadSemicolonWithout(source, [block.keyword.range[0], last])
-  )
-    ending.push({ range: [last, last + 1], replacement: "" })
   appendItems(
     edits,
     ending.toSorted((first, second) => first.range[0] - second.range[0]),
@@ -909,6 +889,7 @@ function holdsKeptSemicolonAfter(source: Source, end: number): boolean {
       end <= token.range[0] &&
       token.range[1] <= limit &&
       !source.ignoredSemicolons.has(token.range[0]) &&
+      !isDroppedBeforeDirectives(source, token.range[0]) &&
       findTriviaBetween(source, token.range[1], lineEnd).length > 0 &&
       findStatementAfter(source, token.range[1]) === undefined &&
       !isEmptyStatementInBlock(source, token.range),
