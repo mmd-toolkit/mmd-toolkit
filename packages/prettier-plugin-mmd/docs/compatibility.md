@@ -21178,6 +21178,38 @@ a semicolon that the line rule ignores and U+2028]
 
 See [Statements one per line](./flowchart.md#statements-one-per-line).
 
+A statement that stays as written for a `;`, holds no other statement, and is
+written over lines still takes the indentation of a statement over lines: each
+later line that starts between two tokens is printed one level deeper than the
+first, and a line that starts with `}` or `)` at the level of the first. The
+line breaks and every `;` stay, so the line rule ignores the same `;`, and the
+drawing is the same, so no other column has a reason;
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level, as
+Prettier prints the later lines of a statement. A railroad rule, a radar curve,
+a timeline period, and an `accTitle:` whose value stands on the next line are
+printed so.
+
+[fixture: railroad/semicolons/abnf-protected-multiline-indent] [fixture:
+radar/multi-line-statements/semicolon-terminal-line-beside-directive-holding-semicolon]
+[fixture: timeline/multi-line-statements/line-rule-first-hash-after-colon-kept]
+[fixture: flowchart/semicolons/ignored-semicolon-before-value-on-next-line-kept]
+
+A later line keeps its column inside a token, a string, a comment, or a
+directive, where the column is part of the text, and after a line that ends with
+spaces or tabs. The line after `title;` in a Venn diagram keeps it too, since
+every version that counts that accepts the input draws another figure where that
+line moves. The lines of an `accDescr` block and of a note follow their own
+rules, and a treemap reads the columns of its lines.
+
+[fixture: venn/title/ignored-semicolon-before-text-on-next-line-kept] [fixture:
+flowchart/semicolons/ignored-semicolon-before-end-text-on-next-line-kept]
+[fixture:
+radar/multi-line-statements/semicolon-terminal-line-after-line-ending-in-space]
+[fixture:
+radar/multi-line-statements/semicolon-terminal-line-after-directive-over-lines]
+[fixture: railroad/semicolons/ir-comment-lines-kept-in-protected-rule] [corpus
+fixture: railroad/lex-string-line-separator-comment-line-line-rule-after]
+
 ## A line that a directive that is not closed joins
 
 The whitespace that follows the argument of a directive that is not closed is
@@ -26672,10 +26704,10 @@ other statements. Only the header's own hidden forms use the header-edge
 exception. Keep the retained prefix so ignored YAML does not become effective
 frontmatter; safe real frontmatter alone uses guarded YAML formatting. All
 authored semicolons but those that [Lines that hold a `;`](#lines-that-hold-a-)
-drops or leaves out stay under shared segment protection, preserving
-continuation columns without added indentation inside each protected segment,
-including a semicolon on the last line of a multiline statement: joining a
-style-like label to it can change another statement's value.
+drops or leaves out stay under shared segment protection, with later lines
+indented as [A line that a `;` ends](#a-line-that-a--ends) says, including a
+semicolon on the last line of a multiline statement: joining a style-like label
+to it can change another statement's value.
 
 [fixture: radar/title/title-edge-trim] [fixture:
 radar/description-blocks/block-empty-fixed] [fixture:
@@ -27267,11 +27299,11 @@ terminator must meet LF or EOF immediately. Every rule's required visible `;`
 stays attached where safe. Ordinary IR rules retain semicolons inside values
 without freezing their layout; every other authored semicolon stays under shared
 segment protection, including crossing values. Each protected segment's first
-line uses one body step, matching other flat diagrams; its later lines keep
-their written columns. A directive whose lines after the first start with `*` is
-the exception: the spaces at the start of those lines change, as
-[Directives](./flowchart.md#directives) says. A railroad line that holds a `;`
-follows [Lines that hold a `;`](#lines-that-hold-a-). In
+line uses one body step, matching other flat diagrams; its later lines follow
+[A line that a `;` ends](#a-line-that-a--ends). A directive whose lines after
+the first start with `*` is the exception: the spaces at the start of those
+lines change, as [Directives](./flowchart.md#directives) says. A railroad line
+that holds a `;` follows [Lines that hold a `;`](#lines-that-hold-a-). In
 `accDescr { style:#x; } r = 2;*4"tail"` followed by a line of a `;`, the form
 that the rules give, with the description in the form with a colon (see
 [Description blocks](./railroad.md#description-blocks)) and the statement on a

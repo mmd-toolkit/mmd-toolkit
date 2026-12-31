@@ -1,6 +1,6 @@
 import type { Doc, ParserOptions } from "prettier"
 import { builders, utils } from "prettier/doc"
-import type { StringLiteral } from "@mmd-toolkit/ast"
+import type { Node, StringLiteral } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { ItemRun } from "./gap.ts"
 import { readGapElement } from "./gap.ts"
@@ -8,12 +8,13 @@ import { walk } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
   endBeforeTakenWhitespace,
+  findFirstIndex,
   isSpaceOrTab,
   isWhitespace,
 } from "./source.ts"
 import { writtenWithRespellings } from "./spelling.ts"
 
-const { align, hardline, literalline } = builders
+const { align, hardline, indent, literalline } = builders
 const { mapDoc, replaceEndOfLine } = utils
 
 /** One printed line. */
@@ -223,14 +224,158 @@ export function significantIndentationOf(
 /**
  * Prints the source between two offsets as written, with the spellings that
  * are printed in one form replaced (docs/compatibility.md, Spellings that are
- * drawn the same). Its inner lines keep their source columns.
+ * drawn the same). Its inner lines keep their source columns, but for the
+ * later lines of a statement that a `;` keeps as written (docs/compatibility.md,
+ * A line that a `;` ends).
  */
 export function printAsWritten(
   source: Source,
   start: number,
   end: number,
 ): Doc {
-  return replaceEndOfLine(writtenWithRespellings(source, start, end))
+  return printWrittenLines(
+    source,
+    start,
+    end,
+    writtenWithRespellings(source, start, end),
+  )
+}
+
+/**
+ * The lines of `written`, the text printed for `[start, end)`, which stays as
+ * written. The later lines of one statement that a `;` keeps take the
+ * indentation of a statement over lines (docs/compatibility.md, "A line that a
+ * `;` ends").
+ */
+export function printWrittenLines(
+  source: Source,
+  start: number,
+  end: number,
+  written: string,
+): Doc {
+  if (!isStatementWithSemicolon(source, start, end))
+    return replaceEndOfLine(written)
+  const [first, ...later] = written.split("\n")
+  const parts: Doc[] = [replaceEndOfLine(first)]
+  let previous = first
+  let lineBreak = source.text.indexOf("\n", start)
+  for (const line of later) {
+    let from = 0
+    while (isSpaceOrTab(line[from])) from++
+    const rest = line.slice(from)
+    // Prettier removes the whitespace before a `hardline`, so after a line
+    // that ends with some the next one keeps its column.
+    if (
+      rest === "" ||
+      isSpaceOrTab(previous.at(-1)) ||
+      isCovered(source, lineBreak)
+    )
+      parts.push(literalline, replaceEndOfLine(line))
+    else if (rest.startsWith("}") || rest.startsWith(")"))
+      parts.push(hardline, replaceEndOfLine(rest))
+    else parts.push(indent([hardline, replaceEndOfLine(rest)]))
+    previous = line
+    lineBreak = source.text.indexOf("\n", lineBreak + 1)
+  }
+  return parts
+}
+
+/** The statements that hold no other statement, by start: where each ends. */
+const simpleStatements = new WeakMap<Source, ReadonlyMap<number, number>>()
+
+/**
+ * Whether `[start, end)` starts with a statement that holds no other one, has
+ * a `;`, and whose later lines can take another column. A treemap reads the
+ * columns, mermaid.js draws another figure where the line after a `title;` of
+ * a Venn diagram moves, and the lines of an `accDescr` block and of a note have
+ * rules of their own.
+ */
+function isStatementWithSemicolon(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  if (!source.text.slice(start, end).includes("\n")) return false
+  // The `;` that keeps the statement can stand after it on its last line.
+  const lineBreak = source.text.indexOf("\n", end)
+  const lines = source.text.slice(
+    start,
+    lineBreak < 0 ? source.text.length : lineBreak,
+  )
+  if (!lines.includes(";")) return false
+  let found = simpleStatements.get(source)
+  if (found === undefined) {
+    const statements: Node[] = []
+    walk(source.root.body, (node) => {
+      if (node.type.endsWith("Statement") || node.type.endsWith("Rule"))
+        statements.push(node)
+    })
+    const starts = statements.map((node) => node.range[0]).sort((a, b) => a - b)
+    found = new Map(
+      statements
+        .filter(({ type, range }) => {
+          const next = starts[findFirstIndex(starts, (at) => at > range[0])]
+          return (
+            !type.startsWith("Treemap") &&
+            type !== "VennTitleStatement" &&
+            !type.endsWith("AccDescrBlockStatement") &&
+            !type.endsWith("NoteStatement") &&
+            (next === undefined || next >= range[1])
+          )
+        })
+        .map((node) => node.range),
+    )
+    simpleStatements.set(source, found)
+  }
+  const statementEnd = found.get(start)
+  if (statementEnd === undefined || statementEnd > end) return false
+  // The range can hold more than the statement, as the lines that stay whole do.
+  let at = statementEnd
+  while (at < end && isSeparator(source.text[at])) at++
+  return at === end
+}
+
+/** Whether `char` can follow a statement without being another one. */
+function isSeparator(char: string): boolean {
+  return char === ";" || char === "\r" || char === "\n" || isSpaceOrTab(char)
+}
+
+const leafRanges = new WeakMap<Source, readonly (readonly [number, number])[]>()
+
+/**
+ * Whether a token, a comment, a directive, or a node inside a statement that
+ * holds no other node holds the character at `at`. Such a node, a string for
+ * one, can go over lines also where a comment stands in its value.
+ */
+function isCovered(source: Source, at: number): boolean {
+  const { tokens, comments, directives } = source.root
+  let values = leafRanges.get(source)
+  if (values === undefined) {
+    values = findLeafRanges(source)
+    leafRanges.set(source, values)
+  }
+  return (
+    [tokens, comments, directives].some((items) => {
+      const index = findFirstIndex(items, (item) => item.range[1] > at)
+      return index < items.length && items[index].range[0] <= at
+    }) || values.some(([start, end]) => start <= at && at < end)
+  )
+}
+
+/** The ranges of the nodes, other than statements, that hold no other node. */
+function findLeafRanges(
+  source: Source,
+): readonly (readonly [number, number])[] {
+  const leaves: (readonly [number, number])[] = []
+  walk(source.root.body, (node) => {
+    if (node.type.endsWith("Statement") || node.type.endsWith("Rule")) return
+    let isLeaf = true
+    walk(node, () => {
+      isLeaf = false
+    })
+    if (isLeaf) leaves.push(node.range)
+  })
+  return leaves
 }
 
 /**

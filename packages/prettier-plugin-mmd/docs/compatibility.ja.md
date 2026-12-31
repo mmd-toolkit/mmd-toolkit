@@ -21204,6 +21204,37 @@ ER の属性ブロックの開始波括弧の前を空白 1 つにし、セミ�
 
 [1 行に 1 文](./flowchart.ja.md#1-行に-1-文)を参照してください。
 
+`;` のために書かれたまま残る文で、ほかの文を含まず、複数行にわたるものも、
+複数行の文の字下げは受けます。
+2 行目以降のうちトークンの間から始まる行は、最初の行より 1 段深く、
+`}` か `)` で始まる行は最初の行の段に印字します。
+改行とすべての `;` は残るので、行の規則が無視する `;` は変わらず、
+図も同じなので、ほかの桁にする理由はありません。
+段は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+Prettier が文の 2 行目以降を印字する形です。
+railroad の規則、radar の曲線、timeline の期間、
+値が次の行にある `accTitle:` は、このように印字します。
+
+[fixture: railroad/semicolons/abnf-protected-multiline-indent]
+[fixture: radar/multi-line-statements/semicolon-terminal-line-beside-directive-holding-semicolon]
+[fixture: timeline/multi-line-statements/line-rule-first-hash-after-colon-kept]
+[fixture: flowchart/semicolons/ignored-semicolon-before-value-on-next-line-kept]
+
+トークン、文字列、コメント、ディレクティブの中の行は、桁がテキストの一部なので、
+桁を保ちます。
+空白かタブで終わる行の次の行も保ちます。
+Venn 図の `title;` の次の行も保ちます。
+入力を受け付ける、数えるすべての版が、その行を動かすと別の図を描くからです。
+`accDescr` のブロックとノートの行にはそれぞれの規則があり、
+treemap は行の桁を読みます。
+
+[fixture: venn/title/ignored-semicolon-before-text-on-next-line-kept]
+[fixture: flowchart/semicolons/ignored-semicolon-before-end-text-on-next-line-kept]
+[fixture: radar/multi-line-statements/semicolon-terminal-line-after-line-ending-in-space]
+[fixture: radar/multi-line-statements/semicolon-terminal-line-after-directive-over-lines]
+[fixture: railroad/semicolons/ir-comment-lines-kept-in-protected-rule]
+[corpus fixture: railroad/lex-string-line-separator-comment-line-line-rule-after]
+
 ## 閉じていないディレクティブがつなぐ行
 
 閉じていないディレクティブの引数の後の空白は、行送りも含めて、
@@ -26780,7 +26811,7 @@ radar 図の最小値は最大値を超えてもかまいません。
 安全な実際のフロントマターだけ保護つき YAML 整形を使います。
 セミコロンは、[`;` を含む行](#-を含む行)が消すか除くと述べるものを除いて、
 すべて共有の文字区間の保護下に残します。
-保護区間内に字下げを足さず、継続列を保ちます。
+2 行目以降の字下げは [`;` が終わらせる行](#-が終わらせる行)に従います。
 複数行の文の終端行のセミコロンも同じです。
 style に似たラベルと結合すると、別の文の値が変わりうるためです。
 
@@ -27424,7 +27455,7 @@ LS と PS は図固有の行コメントの内容として保ちます。
 通常の IR 規則は、値の中のセミコロンによって配置を固定しません。
 その他のセミコロンは共有の区間保護に従い、交差する値も保ちます。
 保護した区間の最初の行は他の平坦な図種と同じく本文の1段に揃え、
-2行目以降は書かれた列を保ちます。
+2行目以降は [`;` が終わらせる行](#-が終わらせる行)に従います。
 railroad の `;` を含む行は [`;` を含む行](#-を含む行)に従います。
 `accDescr { style:#x; } r = 2;*4"tail"` と `;` だけの行について、
 規則が与える形は、説明をコロンの形にし、

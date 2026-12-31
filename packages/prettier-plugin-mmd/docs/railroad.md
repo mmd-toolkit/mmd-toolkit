@@ -110,8 +110,9 @@ structural closer or terminator aligns with the statement.
 reason for the column of the continuation lines. Nested IR calls use their
 argument levels as described in [Long lines](#long-lines). Other written value
 columns, hidden interiors and the hidden forms of a retained prefix keep their
-own columns. Semicolon-protected segments start at one body step; their later
-lines keep their written columns because these belong to the protected text.
+own columns. Semicolon-protected segments start at one body step, and their
+later lines follow
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the first line
 that step, as Prettier prints the lines inside a block.
 
@@ -2488,8 +2489,9 @@ without preventing structural call layout. Other semicolons protect their source
 segment through whole crossing values/trivia. Align each protected segment's
 first line to one body step, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for the lines
-inside a block; its later lines retain their written columns with no added
-indentation. Columns have no grammatical meaning on the first line.
+inside a block; its later lines follow
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends). Columns have
+no grammatical meaning on the first line.
 
 [fixture: railroad/long-lines/ir-semicolon-kept]
 
