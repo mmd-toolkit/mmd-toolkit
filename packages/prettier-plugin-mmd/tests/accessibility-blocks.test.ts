@@ -36,12 +36,12 @@ const cases = [
     input:
       "architecture-beta\naccDescr {\nx\u00a0\ny\u00a0}\nservice a(server)[A]\n",
     output:
-      "architecture-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  service a(server)[A]\n",
+      "architecture-beta\n  accDescr {\n    x\n    y\n  }\n  service a(server)[A]\n",
   },
   {
     name: "accessibility blocks: cynefin no-break-space-before-brace-one-space",
     input: "cynefin-beta\naccDescr {\nx\u00a0\ny\u00a0}\n",
-    output: "cynefin-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n",
+    output: "cynefin-beta\n  accDescr {\n    x\n    y\n  }\n",
   },
   {
     name: "accessibility blocks: gitgraph no-break-space-before-brace-one-space",
@@ -51,12 +51,12 @@ const cases = [
   {
     name: "accessibility blocks: info no-break-space-before-brace-one-space",
     input: "info\naccDescr {\nx\u00a0\ny\u00a0}\n",
-    output: "info\n  accDescr {\n    x\u00a0\n    y\n  }\n",
+    output: "info\n  accDescr {\n    x\n    y\n  }\n",
   },
   {
     name: "accessibility blocks: packet no-break-space-before-brace-one-space",
     input: 'packet-beta\naccDescr {\nx\u00a0\ny\u00a0}\n0-7: "a"\n',
-    output: 'packet-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  0-7: "a"\n',
+    output: 'packet-beta\n  accDescr {\n    x\n    y\n  }\n  0-7: "a"\n',
   },
   {
     name: "accessibility blocks: pie no-break-space-before-brace-one-space",
@@ -67,30 +67,30 @@ const cases = [
     name: "accessibility blocks: radar no-break-space-before-brace-one-space",
     input: "radar-beta\naccDescr {\nx\u00a0\ny\u00a0}\naxis a\ncurve c{1}\n",
     output:
-      "radar-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  axis a\n  curve c {1}\n",
+      "radar-beta\n  accDescr {\n    x\n    y\n  }\n  axis a\n  curve c {1}\n",
   },
   {
     name: "accessibility blocks: railroad no-break-space-before-brace-one-space",
     input: 'railroad-beta\naccDescr {\nx\u00a0\ny\u00a0}\nr=terminal("x");\n',
     output:
-      'railroad-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  r = terminal("x");\n',
+      'railroad-beta\n  accDescr {\n    x\n    y\n  }\n  r = terminal("x");\n',
   },
   {
     name: "accessibility blocks: treemap no-break-space-before-brace-one-space",
     input: 'treemap-beta\naccDescr {\nx\u00a0\ny\u00a0}\n"A": 1\n',
-    output: 'treemap\naccDescr {\n  x\u00a0\n  y\n}\n  "A": 1\n',
+    output: 'treemap\naccDescr {\n  x\n  y\n}\n  "A": 1\n',
   },
   {
     name: "accessibility blocks: treeview no-break-space-before-brace-one-space",
     input: 'treeView-beta\naccDescr {\nx\u00a0\ny\u00a0}\n"a"\n',
-    output: 'treeView-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  "a"\n',
+    output: 'treeView-beta\n  accDescr {\n    x\n    y\n  }\n  "a"\n',
   },
   {
     name: "accessibility blocks: wardley no-break-space-before-brace-one-space",
     input:
       "wardley-beta\naccDescr {\nx\u00a0\ny\u00a0}\ncomponent A [0.5, 0.5]\n",
     output:
-      "wardley-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  component A [0.5, 0.5]\n",
+      "wardley-beta\n  accDescr {\n    x\n    y\n  }\n  component A [0.5, 0.5]\n",
   },
   {
     name: "accessibility blocks: agentflow no-break space on the line of the brace before a directive line",
@@ -113,9 +113,14 @@ const cases = [
     output: "C4Context\n  accDescr {x\u00a0\n    %%{init: {}}%%\n  } %% c\n",
   },
   {
-    name: "accessibility blocks: pie line-separator-kept-on-a-line-with-an-ignored-semicolon",
+    name: "accessibility blocks: pie line-separator-before-an-ignored-semicolon-converted",
     input: "pie\naccDescr {\u2028  a style:#x  ; c}\n",
-    output: "pie\n  accDescr {\u2028  a style:#x ; c}\n",
+    output: "pie\n  accDescr { a style:#x ; c}\n",
+  },
+  {
+    name: "accessibility blocks: pie line-separator-that-a-space-would-make-the-line-rule-read-kept",
+    input: "pie\naccDescr {style\u2028:#x ; c}\n",
+    output: "pie\n  accDescr {style\u2028:#x ; c}\n",
   },
   {
     name: "accessibility blocks: pie line-separator-between-a-directive-and-the-text-kept",
@@ -488,7 +493,7 @@ const cases = [
     input:
       "architecture-beta\naccDescr {\nx\u00a0\ny\u00a0\n}\nservice a(server)[A]\n",
     output:
-      "architecture-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  service a(server)[A]\n",
+      "architecture-beta\n  accDescr {\n    x\n    y\n  }\n  service a(server)[A]\n",
   },
   {
     name: "accessibility blocks: architecture whitespace-before-line-separators-kept",
@@ -500,7 +505,7 @@ const cases = [
   {
     name: "accessibility blocks: cynefin no-break-space-at-line-ends",
     input: "cynefin-beta\naccDescr {\nx\u00a0\ny\u00a0\n}\n",
-    output: "cynefin-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n",
+    output: "cynefin-beta\n  accDescr {\n    x\n    y\n  }\n",
   },
   {
     name: "accessibility blocks: cynefin whitespace-before-line-separators-kept",
@@ -512,7 +517,7 @@ const cases = [
   {
     name: "accessibility blocks: info no-break-space-at-line-ends",
     input: "info\naccDescr {\nx\u00a0\ny\u00a0\n}\n",
-    output: "info\n  accDescr {\n    x\u00a0\n    y\n  }\n",
+    output: "info\n  accDescr {\n    x\n    y\n  }\n",
   },
   {
     name: "accessibility blocks: info whitespace-before-line-separators-kept",
@@ -523,7 +528,7 @@ const cases = [
   {
     name: "accessibility blocks: packet no-break-space-at-line-ends",
     input: 'packet-beta\naccDescr {\nx\u00a0\ny\u00a0\n}\n0-7: "a"\n',
-    output: 'packet-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  0-7: "a"\n',
+    output: 'packet-beta\n  accDescr {\n    x\n    y\n  }\n  0-7: "a"\n',
   },
   {
     name: "accessibility blocks: packet whitespace-before-line-separators-kept",
@@ -536,7 +541,7 @@ const cases = [
     name: "accessibility blocks: radar no-break-space-at-line-ends",
     input: "radar-beta\naccDescr {\nx\u00a0\ny\u00a0\n}\naxis a\ncurve c{1}\n",
     output:
-      "radar-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  axis a\n  curve c {1}\n",
+      "radar-beta\n  accDescr {\n    x\n    y\n  }\n  axis a\n  curve c {1}\n",
   },
   {
     name: "accessibility blocks: radar whitespace-before-line-separators-kept",
@@ -549,7 +554,7 @@ const cases = [
     name: "accessibility blocks: railroad no-break-space-at-line-ends",
     input: 'railroad-beta\naccDescr {\nx\u00a0\ny\u00a0\n}\nr=terminal("x");\n',
     output:
-      'railroad-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  r = terminal("x");\n',
+      'railroad-beta\n  accDescr {\n    x\n    y\n  }\n  r = terminal("x");\n',
   },
   {
     name: "accessibility blocks: railroad whitespace-before-line-separators-kept",
@@ -563,7 +568,7 @@ const cases = [
     input:
       "wardley-beta\naccDescr {\nx\u00a0\ny\u00a0\n}\ncomponent A [0.5, 0.5]\n",
     output:
-      "wardley-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  component A [0.5, 0.5]\n",
+      "wardley-beta\n  accDescr {\n    x\n    y\n  }\n  component A [0.5, 0.5]\n",
   },
   {
     name: "accessibility blocks: wardley whitespace-before-line-separators-kept",
@@ -622,11 +627,11 @@ const cases = [
       "erDiagram\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n  A\n",
   },
   {
-    name: "accessibility blocks: er run-before-directive-on-a-separator-line-kept",
+    name: "accessibility blocks: er run-before-directive-on-a-separator-line",
     input:
       "erDiagram\naccDescr {\na\u2028b  %%{init: {}}%%\nc  %%{init: {}}%%\u2029\nd\n}\nA\n",
     output:
-      "erDiagram\n  accDescr {\n    a\u2028b  %%{init: {}}%%\n    c  %%{init: {}}%%\u2029\n    d\n  }\n  A\n",
+      "erDiagram\n  accDescr {\n    a\u2028b %%{init: {}}%%\n    c  %%{init: {}}%%\u2029\n    d\n  }\n  A\n",
   },
   {
     name: "accessibility blocks: flowchart no-break-space-at-line-ends",
@@ -810,7 +815,7 @@ const cases = [
   {
     name: "accessibility blocks: treemap no-break-space-at-line-ends",
     input: 'treemap-beta\naccDescr {\nx\u00a0\ny\u00a0\n}\n"A": 1\n',
-    output: 'treemap\naccDescr {\n  x\u00a0\n  y\n}\n  "A": 1\n',
+    output: 'treemap\naccDescr {\n  x\n  y\n}\n  "A": 1\n',
   },
   {
     name: "accessibility blocks: treemap whitespace-before-line-separators-kept",
@@ -1004,7 +1009,7 @@ const cases = [
   {
     name: "accessibility blocks: treeview no-break-space-at-line-ends",
     input: 'treeView-beta\naccDescr {\nx\u00a0\ny\u00a0\n}\n"a"\n',
-    output: 'treeView-beta\n  accDescr {\n    x\u00a0\n    y\n  }\n  "a"\n',
+    output: 'treeView-beta\n  accDescr {\n    x\n    y\n  }\n  "a"\n',
   },
   {
     name: "accessibility blocks: treeview whitespace-before-line-separators-kept",
@@ -1803,6 +1808,67 @@ const cases = [
     output:
       "agentflow-beta TB\n  flow S\n    accDescr {\n      b %%{x}%%\n      a\n    }\n  end\n",
   },
+  {
+    name: "accessibility blocks: flowchart form-feed-in-a-member-that-would-become-a-name-kept",
+    input:
+      'flowchart LR\nsubgraph "a\n      b"[T]\nx\nend\nsubgraph S\naccDescr {\na\f\nb\n}\nend\n',
+    output:
+      'flowchart LR\n  subgraph "a\n      b"[T]\n    x\n  end\n  subgraph S\n    accDescr {\n      a\f\nb\n    }\n  end\n',
+  },
+  {
+    name: "accessibility blocks: agentflow form-feed-in-a-member-that-would-become-a-name-kept",
+    input:
+      'agentflow-beta TB\nflow "a\n      b"\n  x\nend\nflow S\n  accDescr {\n  a\f\n  b\n  }\nend\n',
+    output:
+      'agentflow-beta TB\n  flow "a\n      b"\n    x\n  end\n  flow S\n    accDescr {\n      a\f\n  b\n    }\n  end\n',
+  },
+  {
+    name: "accessibility blocks: flowchart form-feed-in-a-member-that-names-nothing-left-out",
+    input: "flowchart LR\nsubgraph S\naccDescr {\na\f\nb\n}\nend\n",
+    output:
+      "flowchart LR\n  subgraph S\n    accDescr {\n      a\n      b\n    }\n  end\n",
+  },
+  {
+    name: "accessibility blocks: er spaces-before-a-directive-on-a-joined-line-kept",
+    input: "erDiagram\naccDescr {\nx\u2028%% c\ny  %%{init: {}}%%\nz\n}\nA\n",
+    output:
+      "erDiagram\n  accDescr {\n    x\u2028%% c\ny  %%{init: {}}%%\n    z\n  }\n  A\n",
+  },
+  {
+    name: "accessibility blocks: er form-feeds-before-a-directive-on-a-joined-line-kept",
+    input: "erDiagram\naccDescr {\nx\u2028%% c\ny\f\f%%{init: {}}%%\nz\n}\nA\n",
+    output:
+      "erDiagram\n  accDescr {\n    x\u2028%% c\ny\f\f%%{init: {}}%%\n    z\n  }\n  A\n",
+  },
+  {
+    name: "accessibility blocks: architecture no-break-spaces-before-a-directive-on-a-joined-line-kept",
+    input:
+      "architecture-beta\naccDescr {\nx\u2028%% c\ny\u00a0\u00a0%%{init: {}}%%\nz\n}\n",
+    output:
+      "architecture-beta\n  accDescr {\n    x\u2028%% c\ny\u00a0\u00a0%%{init: {}}%%\n    z\n  }\n",
+  },
+  {
+    name: "accessibility blocks: er form-feed-before-a-directive-one-space",
+    input: "erDiagram\naccDescr {\nx\f%%{init: {}}%%\ny\n}\nA\n",
+    output: "erDiagram\n  accDescr {\n    x %%{init: {}}%%\n    y\n  }\n  A\n",
+  },
+  {
+    name: "accessibility blocks: architecture other-whitespace-at-line-ends-left-out",
+    input:
+      "architecture-beta\naccDescr {\na\u3000\nb\u000b\nc\u1680\nd\u2000\ne\u2001\nf\u2002\ng\u2003\nh\u2004\ni\u2005\nj\u2006\nk\u2007\nl\u2008\nm\u2009\nn\u200a\no\u202f\np\u205f\nq\ufeff\nr\n}\n",
+    output:
+      "architecture-beta\n  accDescr {\n    a\n    b\n    c\n    d\n    e\n    f\n    g\n    h\n    i\n    j\n    k\n    l\n    m\n    n\n    o\n    p\n    q\n    r\n  }\n",
+  },
+  {
+    name: "accessibility blocks: flowchart spaces-at-the-end-of-a-line-with-a-line-separator-left-out",
+    input: "flowchart TD\naccDescr {\nx\u2028y  \nz\n}\nA\n",
+    output: "flowchart TD\n  accDescr {\n    x\u2028y\n    z\n  }\n  A\n",
+  },
+  {
+    name: "accessibility blocks: pie comment-line-right-after-the-brace-then-one-space",
+    input: "pie\naccDescr {\u2028%% c\ny  %%{init: {}}%%\nz\n}\n",
+    output: "pie\n  accDescr {\n    %% c\n    y %%{init: {}}%%\n    z\n  }\n",
+  },
 ]
 
 /** Formats the input to the output, again to the same, with the Db kept. */
@@ -2065,13 +2131,36 @@ const openingLineSpaceTypes: ReadonlySet<string> = new Set([
   "xychart",
 ])
 
+/**
+ * The diagram types that leave out every whitespace character but U+2028 and
+ * U+2029 at the end of a line of a description block.
+ */
+const everySpaceDroppedTypes: ReadonlySet<string> = new Set([
+  "architecture",
+  "cynefin",
+  "info",
+  "packet",
+  "radar",
+  "railroad",
+  "treemap",
+  "treeview",
+  "wardley",
+])
+
+const keptSpaceTypes = lineEndTypes.filter(
+  ([diagram]) => !everySpaceDroppedTypes.has(diagram),
+)
+const droppedSpaceTypes = lineEndTypes.filter(([diagram]) =>
+  everySpaceDroppedTypes.has(diagram),
+)
+
 /** The indentation of a statement of the body: a treemap has none. */
 function statementIndent(diagram: string): string {
   return diagram === "treemap" ? "" : "  "
 }
 
 describe("whitespace at the end of a line and before an ignored semicolon", () => {
-  it.each(lineEndTypes)(
+  it.each(keptSpaceTypes)(
     "accessibility blocks: %s no-break space before a comment line stays",
     async (diagram, header) => {
       const indent = statementIndent(diagram)
@@ -2081,13 +2170,33 @@ describe("whitespace at the end of a line and before an ignored semicolon", () =
       )
     },
   )
-  it.each(lineEndTypes)(
+  it.each(keptSpaceTypes)(
     "accessibility blocks: %s no-break space before a directive line after text stays",
     async (diagram, header) => {
       const indent = statementIndent(diagram)
       await expectFormatted(
         `${header}\naccDescr {\nb\nx\u00a0\n%%{init: {}}%%\n}\n`,
         `${header}\n${indent}accDescr {\n${indent}  b\n${indent}  x\u00a0\n${indent}  %%{init: {}}%%\n${indent}}\n`,
+      )
+    },
+  )
+  it.each(droppedSpaceTypes)(
+    "accessibility blocks: %s no-break space before a comment line is left out",
+    async (diagram, header) => {
+      const indent = statementIndent(diagram)
+      await expectFormatted(
+        `${header}\naccDescr {\nx\u00a0\n%% c\n}\n`,
+        `${header}\n${indent}accDescr {\n${indent}  x\n${indent}  %% c\n${indent}}\n`,
+      )
+    },
+  )
+  it.each(droppedSpaceTypes)(
+    "accessibility blocks: %s no-break space before a directive line after text is left out",
+    async (diagram, header) => {
+      const indent = statementIndent(diagram)
+      await expectFormatted(
+        `${header}\naccDescr {\nb\nx\u00a0\n%%{init: {}}%%\n}\n`,
+        `${header}\n${indent}accDescr {\n${indent}  b\n${indent}  x\n${indent}  %%{init: {}}%%\n${indent}}\n`,
       )
     },
   )
@@ -2104,7 +2213,11 @@ describe("whitespace at the end of a line and before an ignored semicolon", () =
     "accessibility blocks: %s no-break space on the line of the brace before a comment line",
     async (diagram, header) => {
       const indent = statementIndent(diagram)
-      const space = openingLineSpaceTypes.has(diagram) ? "" : "\u00a0"
+      const space =
+        openingLineSpaceTypes.has(diagram) ||
+        everySpaceDroppedTypes.has(diagram)
+          ? ""
+          : "\u00a0"
       // Only an agentflow diagram reads the comment line as text of the block.
       const opening =
         diagram === "agentflow" ? `{\n${indent}  x${space}` : `{x${space}`

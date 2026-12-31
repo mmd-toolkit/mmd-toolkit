@@ -231,6 +231,81 @@ const examples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  A\n  style A fill: #F00\u00a0ab\n",
   ],
   [
+    "Gantt: a section name that is U+2028 alone before a last comment line",
+    "gantt\nsection \u2028%% c\n",
+    "gantt\n  section \u2028%% c\n",
+  ],
+  [
+    "Gantt: a date format that is U+2028 alone before a last comment line",
+    "gantt\ndateFormat \u2028%% c\n",
+    "gantt\n  dateFormat \u2028%% c\n",
+  ],
+  [
+    "journey: a section name that is U+2028 alone before a last comment line",
+    "journey\nsection \u2028%% c\n",
+    "journey\n  section \u2028%% c\n",
+  ],
+  [
+    "Gantt: a section name that is a directive and U+2028 before a last comment line",
+    "gantt\nsection %%{x}%%\u2028%% c\n",
+    "gantt\n  section %%{x}%%\u2028%% c\n",
+  ],
+  [
+    "Gantt: a section name that holds a `;` before a last comment line",
+    "gantt\nsection a;b\u2028%% c\n",
+    "gantt\n  section a;b\u2028%% c\n",
+  ],
+  [
+    "Gantt: a section name that is a no-break space and U+2028 before a last comment line",
+    "gantt\nsection \u00a0\u2028%% c\n",
+    "gantt\n  section \u00a0\n  %% c\n",
+  ],
+  [
+    "Gantt: a date format that is a no-break space and U+2028 before a last comment line",
+    "gantt\ndateFormat \u00a0\u2028%% c\n",
+    "gantt\n  dateFormat \u00a0\n  %% c\n",
+  ],
+  [
+    "Gantt: a section name that is a form feed and U+2028 before a last comment line",
+    "gantt\nsection \u000c\u2028%% c\n",
+    "gantt\n  section \u000c\n  %% c\n",
+  ],
+  [
+    "journey: a section name that is a no-break space and U+2028 before a last comment line",
+    "journey\nsection \u00a0\u2028%% c\n",
+    "journey\n  section \u00a0\n  %% c\n",
+  ],
+  [
+    "Gantt: a no-break space after `section` and U+2028 before a last comment line",
+    "gantt\nsection\u00a0S\u2028%% c\n",
+    "gantt\n  section S\n  %% c\n",
+  ],
+  [
+    "Gantt: a no-break space after `dateFormat` and U+2028 before a last comment line",
+    "gantt\ndateFormat\u00a0YYYY-MM-DD\u2028%% c\n",
+    "gantt\n  dateFormat YYYY-MM-DD\n  %% c\n",
+  ],
+  [
+    "journey: a no-break space after `section` and U+2028 before a last comment line",
+    "journey\nsection\u00a0S\u2028%% c\n",
+    "journey\n  section S\n  %% c\n",
+  ],
+  [
+    "Gantt: a section name with a directive inside before a last comment line",
+    "gantt\nsection S%%{x}%%T\u2028%% c\n",
+    "gantt\n  section S%%{x}%%T\n  %% c\n",
+  ],
+  [
+    "Gantt: a section name before a last comment line and a directive",
+    "gantt\nsection S\u2028%% c\n%%{init: {}}%%\n",
+    "gantt\n  section S\u2028%% c\n%%{init: {}}%%\n",
+  ],
+  [
+    "Gantt: a directive before the space of a section name that is U+2028 alone",
+    "gantt\nsection%%{init: {}}%% \u2028%% c\n",
+    "gantt\n  section %%{init: {}}%%\u2028%% c\n",
+  ],
+  [
     "state: U+2028 and a line break before a last comment line",
     "stateDiagram-v2\nA\u2028\n%% c\n",
     "stateDiagram-v2\n  A\n  %% c\n",
@@ -1633,6 +1708,21 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
  */
 const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
+    "U+2028 between an ignored `;` and the title of a subgraph",
+    "flowchart TD\nsubgraph style:#x ;\u2028[T]\nA\nend\n",
+    "flowchart TD\n  subgraph style:#x ;\u2028[T]\n    A\n  end\n",
+  ],
+  [
+    "U+2028 within the text of a subgraph title after an ignored `;`",
+    "flowchart TD\nsubgraph style:#x ;[T\u2028U]\nA\nend\n",
+    "flowchart TD\n  subgraph style:#x;[T\u2028U]\n    A\n  end\n",
+  ],
+  [
+    "U+2028 between a subgraph title and its bracket after an ignored `;`",
+    "flowchart TD\nsubgraph style:#x ;[T\u2028]\nA\nend\n",
+    "flowchart TD\n  subgraph style:#x;[T\u2028]\n    A\n  end\n",
+  ],
+  [
     "U+2029 that starts the line of an `end` and its direction statement",
     "flowchart TB\nsubgraph f\nA\n\u2029end; x direction TB\n",
     "flowchart TB\n  subgraph f\n    A\n  end\n  ; x direction TB\n",
@@ -2573,11 +2663,6 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart TD\n  subgraph S; A[x;] --> B; end ;\u2028%% c\n",
   ],
   [
-    "U+2028 after `end ;` of a subgraph on a kept line, then a directive, in a flowchart",
-    "flowchart TD\nsubgraph S; A[x;] --> B; end ;\u2028%%{x}%%\n",
-    "flowchart TD\n  subgraph S; A[x;] --> B;\n  end ; %%{x}%%\n",
-  ],
-  [
     "U+2028 after `end ;` of a subgraph on a kept line, then a second `;`, in a flowchart",
     "flowchart TD\nsubgraph S; A[x;] --> B; end ;\u2028;\n",
     "flowchart TD\n  subgraph S; A[x;] --> B;\n  end\n",
@@ -2601,11 +2686,6 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "U+2029 after `end ;` of a subgraph on a kept line, then a comment, in a flowchart",
     "flowchart TD\nsubgraph S; A[x;] --> B; end ;\u2029%% c\n",
     "flowchart TD\n  subgraph S; A[x;] --> B; end ;\u2029%% c\n",
-  ],
-  [
-    "U+2029 after `end ;` of a subgraph on a kept line, then a directive, in a flowchart",
-    "flowchart TD\nsubgraph S; A[x;] --> B; end ;\u2029%%{x}%%\n",
-    "flowchart TD\n  subgraph S; A[x;] --> B;\n  end ; %%{x}%%\n",
   ],
   [
     "U+2029 after `end ;` of a subgraph on a kept line, then a second `;`, in a flowchart",
@@ -3493,14 +3573,44 @@ const classLineSeparatorExamples: readonly (readonly [
  */
 const erExamples: readonly (readonly [string, string, string])[] = [
   [
+    "U+2028 between the braces of an empty ER block before an unclosed directive that joins a line with a `;`",
+    'erDiagram\nA["style:#x"] {\u2028\n} %%{x y\nB["a;b"]\n',
+    'erDiagram\n  A["style:#x"] {\u2028\n  } %%{x y\nB["a;b"]\n',
+  ],
+  [
+    "U+2029 between the braces of an empty ER block before an unclosed directive that joins the next line",
+    "erDiagram\nA {\u2029\n} %%{x y\nB\n",
+    "erDiagram\n  A {} %%{x y\nB\n",
+  ],
+  [
+    "a name that a comment line after U+2028 cuts before `subgraph`, on the line that an unclosed directive joins to an empty ER block",
+    "erDiagram\nA {\n} %%{x y\nB\u2028%% c\nsubgraph\n",
+    "erDiagram\n  A {} %%{x y\nB\u2028%% c\nsubgraph\n",
+  ],
+  [
+    "U+2028 between the braces of an empty ER block before an unclosed directive that joins the next line",
+    "erDiagram\nA {\u2028\n} %%{x y\nB\n",
+    "erDiagram\n  A {} %%{x y\nB\n",
+  ],
+  [
+    "U+00A0 before the closing brace of an empty ER block before an unclosed directive that joins the next line",
+    "erDiagram\nA {\n\u00a0} %%{x y\nB\n",
+    "erDiagram\n  A {} %%{x y\nB\n",
+  ],
+  [
+    "the lines of an empty ER block before a statement and a comment after U+2028 that joins the next line",
+    "erDiagram\nA {\n} B\u2028%% c\nC\n",
+    "erDiagram\n  A {\n  } B\u2028%% c\nC\n",
+  ],
+  [
     "U+2028 between two ER attributes whose types hold `~` on a line with a `;`",
-    'erDiagram\nA { List~int~ a "x;"\u2028List~str~ b }\n',
-    'erDiagram\n  A { List~int~ a "x;"\u2028List~str~ b\n  }\n',
+    'erDiagram\n"style:#x" A { List~int~ a "x;"\u2028List~str~ b }\n',
+    'erDiagram\n  "style:#x" A { List~int~ a "x;"\u2028List~str~ b }\n',
   ],
   [
     "U+2029 between two ER attributes whose types hold `~` on a line with a `;`",
-    'erDiagram\nA { List~int~ a "x;"\u2029List~str~ b }\n',
-    'erDiagram\n  A { List~int~ a "x;"\u2029List~str~ b\n  }\n',
+    'erDiagram\n"style:#x" A { List~int~ a "x;"\u2029List~str~ b }\n',
+    'erDiagram\n  "style:#x" A { List~int~ a "x;"\u2029List~str~ b }\n',
   ],
   [
     "U+2028 between two ER attributes of a block over several lines whose types hold `~`",
@@ -3509,13 +3619,13 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 before an ER attribute comment that is one `~` after a type with `~`",
-    'erDiagram\nA { List~int~ a "x;"\u2028string b "~" }\n',
-    'erDiagram\n  A { List~int~ a "x;"\u2028string b "~"\n  }\n',
+    'erDiagram\n"style:#x" A { List~int~ a "x;"\u2028string b "~" }\n',
+    'erDiagram\n  "style:#x" A { List~int~ a "x;"\u2028string b "~" }\n',
   ],
   [
     "U+2028 after the `{` of an ER block that a `~` word of an earlier block reaches",
-    'erDiagram\nA { List~int~ a "x;" } B {\u2028List~str~ b }\n',
-    'erDiagram\n  A { List~int~ a "x;" } B {\u2028List~str~ b\n  }\n',
+    'erDiagram\nA { List~int~ a "style:#x;" } B {\u2028List~str~ b }\n',
+    'erDiagram\n  A { List~int~ a "style:#x;" } B {\u2028List~str~ b }\n',
   ],
   [
     "U+2028 after an ER attribute type with `~` on a line that is not kept",
@@ -3524,13 +3634,13 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 before the colon of an accTitle that a `~` word of an ER block reaches",
-    'erDiagram\nA { List~int~ a "x;" } accTitle\u2028: x~ b }\n',
-    'erDiagram\n  A { List~int~ a "x;" } accTitle\u2028: x~ b }\n',
+    'erDiagram\nA { List~int~ a "style:#x;" } accTitle\u2028: x~ b }\n',
+    'erDiagram\n  A { List~int~ a "style:#x;" } accTitle\u2028: x~ b }\n',
   ],
   [
     "U+2028 after the colon of an accTitle that a `~` word of an ER block reaches",
-    'erDiagram\nA { List~int~ a "x;" } accTitle:\u2028x~ b }\n',
-    'erDiagram\n  A { List~int~ a "x;" } accTitle:\u2028x~ b }\n',
+    'erDiagram\nA { List~int~ a "style:#x;" } accTitle:\u2028x~ b }\n',
+    'erDiagram\n  A { List~int~ a "style:#x;" } accTitle:\u2028x~ b }\n',
   ],
   [
     "U+2028 in an empty accDescr block that a `~` word of an ER block reaches",
@@ -3554,8 +3664,8 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 before an empty accDescr block over lines that a `~` word of an ER block reaches",
-    'erDiagram\nA { List~int~ a "x;" } accDescr {\u2028\n} accTitle: x~\n',
-    'erDiagram\n  A { List~int~ a "x;" } accDescr {}\n  accTitle: x~\n',
+    'erDiagram\n"style:#x" A { List~int~ a "x;" } accDescr {\u2028\n} accTitle: x~\n',
+    'erDiagram\n  "style:#x" A { List~int~ a "x;" } accDescr {\u2028\n}\n  accTitle: x~\n',
   ],
   [
     "U+2028 in an ER attribute over lines whose last line holds a `;` and a later `~`",
@@ -3564,8 +3674,8 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 in an ER attribute over lines before an accTitle with `~` on its last line",
-    'erDiagram\nA {\nList~int~\u2028a\n"x;" } accTitle: y~\n',
-    'erDiagram\n  A {\n    List~int~\u2028a "x;" } accTitle: y~\n',
+    'erDiagram\nA {\nList~int~\u2028a\n"style:#x;" } accTitle: y~\n',
+    'erDiagram\n  A {\n    List~int~\u2028a "style:#x;" } accTitle: y~\n',
   ],
   [
     "U+2028 in an ER attribute before a later attribute over lines that holds `~`",
@@ -3599,28 +3709,38 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 before the colon of an accTitle whose value on the next line holds `~`",
-    'erDiagram\nA { List~int~ a "x;" } accTitle\u2028:\nx~\n',
-    'erDiagram\n  A { List~int~ a "x;" } accTitle\u2028: x~\n',
+    'erDiagram\n"style:#x" A { List~int~ a "x;" } accTitle\u2028:\nx~\n',
+    'erDiagram\n  "style:#x" A { List~int~ a "x;" } accTitle\u2028:\nx~\n',
+  ],
+  [
+    "U+2028 between two `~` after a `}` on a line with a `;`",
+    'erDiagram\nA { int a "x;y" } "b~c"\u2028"d~e"\n',
+    'erDiagram\n  A {\n    int a "x;y"\n  }\n  "b~c"\n  \u2028\n  "d~e"\n',
+  ],
+  [
+    "U+2029 between two `~` after a `}` on a line with a `;`",
+    'erDiagram\nA { int a "x;y" } "b~c"\u2029"d~e"\n',
+    'erDiagram\n  A {\n    int a "x;y"\n  }\n  "b~c"\n  \u2029\n  "d~e"\n',
   ],
   [
     "U+2029 inside an empty attribute block before a `~` on its closing line",
-    'erDiagram\nAC {\nVec~c~ a\n"p;" } BC {\u2029\n} accTitle: tail~;\n',
-    'erDiagram\n  AC {\n    Vec~c~ a "p;" } BC {\u2029\n  } accTitle: tail~;\n',
+    'erDiagram\n"style:#x" AC {\nVec~c~ a\n"style:#p;" } BC {\u2029\n} accTitle: tail~;\n',
+    'erDiagram\n  "style:#x"\n  AC {\nVec~c~ a\n"style:#p;" } BC {\u2029\n  } accTitle: tail~;\n',
   ],
   [
     "U+2029 in an ER attribute before a direction line that takes `~`",
     'erDiagram\nZ {\nSet~item~\u2029name\n"k;" } direction\nLR ignored~\n',
-    'erDiagram\n  Z {\n    Set~item~\u2029name "k;" } direction LR ignored~\n',
+    'erDiagram\n  Z {\n    Set~item~ name "k;"\n  }\n  direction LR ignored~\n',
   ],
   [
     "U+2028 in an ER attribute before an accDescr block with braces on lines of their own that holds `~`",
-    'erDiagram\nYY { Vec~z~\u2028a "p;" } accDescr\n{\nbody~\n}\n',
-    'erDiagram\n  YY { Vec~z~\u2028a "p;" } accDescr: body~\n',
+    'erDiagram\n"style:#x" YY { Vec~z~\u2028a "p;" } accDescr\n{\nbody~\n}\n',
+    'erDiagram\n  "style:#x" YY { Vec~z~\u2028a "p;" } accDescr\n    {\n      body~\n    }\n',
   ],
   [
     "U+2028 around the text of an accDescr block that a `~` word of an ER block reaches",
-    'erDiagram\nA { List~int~ a "x;" } accDescr {\u2028b~\u2028}\n',
-    'erDiagram\n  A { List~int~ a "x;" } accDescr {\u2028b~\u2028}\n',
+    'erDiagram\nA { List~int~ a "style:#x;" } accDescr {\u2028b~\u2028}\n',
+    'erDiagram\n  A { List~int~ a "style:#x;" } accDescr {\u2028b~\u2028}\n',
   ],
   [
     "U+2028 after the brace of an ER accDescr block with a text over two lines",
@@ -3634,8 +3754,8 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 after an ER type with `~` that no `~` follows",
-    'erDiagram\nA { List~int~ a "x;"\u2028string b }\n',
-    'erDiagram\n  A { List~int~ a "x;" string b\n  }\n',
+    'erDiagram\n"style:#x" A { List~int~ a "x;"\u2028string b }\n',
+    'erDiagram\n  "style:#x" A { List~int~ a "x;"\u2028string b }\n',
   ],
   [
     "U+2028 before an ER statement that the printer moves off the line of a `~` word",
@@ -3644,33 +3764,33 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 before an ER attribute whose only later `~` is in a directive",
-    'erDiagram\nA { List~int~ a "x;"\u2028string b %%{x~}%% }\n',
-    'erDiagram\n  A { List~int~ a "x;" string b %%{x~}%%\n  }\n',
+    'erDiagram\n"style:#x" A { List~int~ a "x;"\u2028string b %%{x~}%% }\n',
+    'erDiagram\n  "style:#x" A { List~int~ a "x;"\u2028string b %%{x~}%% }\n',
   ],
   [
     "U+2028 after an ER entity name in quotes with `~` outside a block",
-    'erDiagram\n"left~" {\u2028List~str~ b "x;" }\n',
-    'erDiagram\n  "left~" { List~str~ b "x;"\n  }\n',
+    'erDiagram\n"style:#x" "left~" {\u2028List~str~ b "x;" }\n',
+    'erDiagram\n  "style:#x" "left~" {\u2028List~str~ b "x;"\n  }\n',
   ],
   [
     "U+2028 in a direction statement on the line of an ER type with `~`",
-    'erDiagram\nA {\nList~int~ a "x;" } direction LR\u2028[direction TB] ~\naccDescr {\na} %% direction TB\n',
-    'erDiagram\n  A {\n    List~int~ a "x;" } direction LR\u2028[direction TB] ~\n  accDescr {\n    a} %% direction TB\n',
+    'erDiagram\nA {\nList~int~ a "style:#x;" } direction LR\u2028[direction TB] ~\naccDescr {\na} %% direction TB\n',
+    'erDiagram\n  A {\nList~int~ a "style:#x;" } direction LR\u2028[direction TB] ~\n  accDescr {\n    a} %% direction TB\n',
   ],
   [
     "U+2028 after an ER attribute comment with `~` after a space",
-    'erDiagram\nA { int a "left ~;" } B {\u2028List~str~ b }\n',
-    'erDiagram\n  A { int a "left ~;" } B { List~str~ b\n  }\n',
+    'erDiagram\nA { int a "style:#left ~;" } B {\u2028List~str~ b }\n',
+    'erDiagram\n  A { int a "style:#left ~;" } B {\u2028List~str~ b }\n',
   ],
   [
     "U+2028 after a U+2028 in an ER attribute name that ends a `~` word",
-    'erDiagram\nA { List~int~ a\u2028c "x;"\u2028string b "~" }\n',
-    'erDiagram\n  A { List~int~ a\u2028c "x;" string b "~"\n  }\n',
+    'erDiagram\n"style:#x" A { List~int~ a\u2028c "x;"\u2028string b "~" }\n',
+    'erDiagram\n  "style:#x" A { List~int~ a\u2028c "x;" string b "~"\n  }\n',
   ],
   [
     "U+2028 after a U+2028 in an ER attribute comment that ends a `~` word",
-    'erDiagram\nA { List~int~ a "x\u2028;"\u2028string b "~" }\n',
-    'erDiagram\n  A { List~int~ a "x\u2028;" string b "~"\n  }\n',
+    'erDiagram\n"style:#x" A { List~int~ a "x\u2028;"\u2028string b "~" }\n',
+    'erDiagram\n  "style:#x" A { List~int~ a "x\u2028;" string b "~"\n  }\n',
   ],
   [
     "U+2028 between a directive and the closing brace before a direction title in a requirement diagram",
@@ -5028,9 +5148,9 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  accDescr:\u2028%% c\n\n   D\n",
   ],
   [
-    "an empty ER attribute block that stays over several lines with U+00A0 after its opening brace",
+    "an empty ER attribute block that stays over several lines, whose U+00A0 after its opening brace is dropped",
     'erDiagram\n"style:#x"; B {\u00a0\n} A["x;y"]\n',
-    'erDiagram\n  "style:#x"; B {\u00a0\n  } A["x;y"]\n',
+    'erDiagram\n  "style:#x"; B {\n  } A["x;y"]\n',
   ],
   [
     "an empty ER attribute block that stays over several lines with U+2028 after its opening brace",
@@ -5038,9 +5158,9 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     'erDiagram\n  "style:#x"; B {\u2028\n  } A["x;y"]\n',
   ],
   [
-    "an empty ER attribute block that stays over several lines with a U+00A0 line between its braces",
+    "an empty ER attribute block that stays over several lines, whose U+00A0 line between its braces is dropped",
     'erDiagram\n"style:#x"; B {\n\u00a0\n} A["x;y"]\n',
-    'erDiagram\n  "style:#x"; B {\n\u00a0\n  } A["x;y"]\n',
+    'erDiagram\n  "style:#x"; B {\n  } A["x;y"]\n',
   ],
   [
     "an empty ER attribute block that stays over several lines with U+2029 after its opening brace, after a semicolon that the line rule ignores",
@@ -5165,12 +5285,12 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "the end of an ER subgraph after a closing brace that moves to its own line, that U+2028 follows",
     'erDiagram\nsubgraph S\nA { string x "a;b" } end\u2028\n',
-    'erDiagram\n  subgraph S\n    A { string x "a;b"\n    }\n  end\u2028\n',
+    'erDiagram\n  subgraph S\n    A {\n      string x "a;b"\n    }\n  end\u2028\n',
   ],
   [
     "the end of an ER subgraph after a closing brace that moves to its own line, that U+2029 follows",
     'erDiagram\nsubgraph S\nA { string x "a;b" } end\u2029\n',
-    'erDiagram\n  subgraph S\n    A { string x "a;b"\n    }\n  end\u2029\n',
+    'erDiagram\n  subgraph S\n    A {\n      string x "a;b"\n    }\n  end\u2029\n',
   ],
   [
     "a dropped semicolon after the end of an ER subgraph that U+00A0 follows",
@@ -5369,8 +5489,8 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "an attribute block on one line, on a line that a comment line after U+2028 joins and that holds a semicolon, stays as written",
-    'erDiagram\nA\u2028%% c\nBar   {int id} B["x;y"]\n',
-    'erDiagram\n  A\u2028%% c\nBar   {int id} B["x;y"]\n',
+    'erDiagram\nA\u2028%% c\nBar   {int id} B["style:#x;y"]\n',
+    'erDiagram\n  A\u2028%% c\nBar   {int id} B["style:#x;y"]\n',
   ],
   [
     "one space before the opening brace, written as a tab, of an entity that follows a name that a comment line cuts",
@@ -8060,6 +8180,61 @@ const requirementLineSeparatorExamples: readonly (readonly [
     'requirementDiagram\n  element \u2028 %% c\n \t\n"e" \n:::c {\n  }\n',
   ],
   [
+    "cut element: a name before a class line keeps its quotes",
+    'requirementDiagram\nelement "e" \n:::c\u2028%% c\n {\n}\n',
+    'requirementDiagram\n  element "e" \n:::c\u2028%% c\n {\n  }\n',
+  ],
+  [
+    "cut requirement: a name before a class line keeps its quotes after U+2029",
+    'requirementDiagram\nrequirement "r" \n:::c\u2029%% c\n {\n}\n',
+    'requirementDiagram\n  requirement "r" \n:::c\u2029%% c\n {\n  }\n',
+  ],
+  [
+    "cut class list: a class of an element that ends its line keeps its quotes",
+    'requirementDiagram\nelement e:::"c" \n,d\u2028%% c\n {\n}\n',
+    'requirementDiagram\n  element e:::"c" \n,d\u2028%% c\n {\n  }\n',
+  ],
+  [
+    "cut relationship: a name that ends the first line keeps its quotes",
+    'requirementDiagram\n"a" \n- satisfies ->\u2028%% c\n b\n',
+    'requirementDiagram\n  "a" \n- satisfies ->\u2028%% c\n b\n',
+  ],
+  [
+    "cut shorthand: a name that ends the first line keeps its quotes",
+    'requirementDiagram\n"r" \n:::c,\u2028%% c\n d\n',
+    'requirementDiagram\n  "r" \n:::c,\u2028%% c\n d\n',
+  ],
+  [
+    "cut shorthand list: a class that ends a line keeps its quotes",
+    'requirementDiagram\nr:::"c" \n,d\u2028%% c\n ,e\n',
+    'requirementDiagram\n  r:::"c" \n,d\u2028%% c\n ,e\n',
+  ],
+  [
+    "cut class statement: a class that ends a later line keeps its quotes",
+    'requirementDiagram\nclass a \n"b" \n,c\u2028%% c\n ,d\n',
+    'requirementDiagram\n  class a \n"b" \n,c\u2028%% c\n ,d\n',
+  ],
+  [
+    "cut class statement: a name that ends a later line keeps its quotes",
+    'requirementDiagram\nclass a,\n"b" \n c,d\u2028%% c\n ,e\n',
+    'requirementDiagram\n  class a,\n"b" \n c,d\u2028%% c\n ,e\n',
+  ],
+  [
+    "cut class statement: first-line name loses its quotes",
+    'requirementDiagram\nclass "a" \nb\u2028%% c\n,d\n',
+    "requirementDiagram\n  class a \nb\u2028%% c\n,d\n",
+  ],
+  [
+    "cut body: a name before the brace loses its quotes",
+    'requirementDiagram\nelement "e" \n{\ntype: a\u2028%% c\n\n}\n',
+    "requirementDiagram\n  element e {\n    type: a\u2028%% c\n\n  }\n",
+  ],
+  [
+    "requirementDiagram: U+2028 and a line break between the names of a class statement",
+    'requirementDiagram\nclass a\n"b"\u2028\n,c.d\n',
+    'requirementDiagram\n  class a\n    "b"\u2028\n    , c.d\n',
+  ],
+  [
     "requirement: U+2028, a directive, a comment, and an empty line after the string and the class of a style statement",
     'requirementDiagram\nstyle r fill:red "r"\n:::c \u2028 %%{x}%%  %% c  \n\nclass r c "r"\n- satisfies -> b\n',
     'requirementDiagram\n  style r fill:red "r"\n:::c \u2028 %%{x}%%  %% c  \n\n  class r c\n  r - satisfies -> b\n',
@@ -9092,6 +9267,13 @@ async function expectKept(
   ).toEqual(dbBefore)
 }
 
+it("ER a classDef that no semicolon ends drops the U+2029 before a directive over two lines that touches it", async () => {
+  await expectKept(
+    "erDiagram\nA\nclass A c\nclassDef c fill:red\u2029%%{x\n}%%\n",
+    "erDiagram\n  A\n  class A c\n  classDef c fill: red%%{x\n  }%%\n",
+  )
+})
+
 it("blanks after the blocks of a subgraph line that a click names", async () => {
   for (const blank of ["\u00a0", "\u2028", "\u2029"]) {
     await expectKept(
@@ -9128,6 +9310,11 @@ it("flowchart description block before a removed comment after U+2029", async ()
  */
 describe("characters inside comment text", () => {
   it.each([
+    [
+      "timeline: a header that a comment line after U+2028 joins to a period",
+      "timeline\u2028%% c\n2020 : a\n",
+      "timeline\u2028%% c\n2020 : a\n",
+    ],
     [
       "pie: comment-interior-nbsp-bom",
       'pie\n%% c\u00a0\ufeff d\n"A":1\n',
@@ -10500,19 +10687,19 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  classDef c fill:#f00\u2028%% c\n,stroke:#ABC;\n",
   ],
   [
-    "block: a-directive-between-two-styles-keeps-the-whitespace-and-lowers-the-colors",
+    "block: a-directive-between-two-styles-lowers-the-colors",
     "block-beta\na\nstyle a fill:#F00   %%{x}%%  ,  stroke:#ABC\n",
-    "block-beta\n  a\n  style a fill:#f00   %%{x}%%  ,  stroke:#abc\n",
+    "block-beta\n  a\n  style a fill: #f00%%{x}%%, stroke: #abc\n",
   ],
   [
     "block: a-directive-inside-a-style-lowers-the-colors",
     "block-beta\na\nstyle a fill:#F00,stroke:%%{x}%%#ABC\n",
-    "block-beta\n  a\n  style a fill:#f00,stroke:%%{x}%%#abc\n",
+    "block-beta\n  a\n  style a fill: #f00, stroke:%%{x}%%#abc\n",
   ],
   [
     "block: a-color-that-a-directive-and-a-character-follow-stays",
     "block-beta\na\nstyle a fill:#F00  ,  stroke:#ABC%%{x}%%x\n",
-    "block-beta\n  a\n  style a fill:#f00  ,  stroke:#ABC%%{x}%%x\n",
+    "block-beta\n  a\n  style a fill: #f00, stroke: #ABC%%{x}%%x\n",
   ],
   [
     "block: a-style-that-is-all-whitespace-keeps-the-whitespace-and-lowers-the-colors",
@@ -10647,7 +10834,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 before a directive before the comma of a block classDef statement",
     "block-beta\nA\nclassDef c fill:red\u2028%%{x}%%,stroke:blue\nclass A c\n",
-    "block-beta\n  A\n  classDef c fill:red\u2028%%{x}%%,stroke:blue\n  class A c\n",
+    "block-beta\n  A\n  classDef c fill: red%%{x}%%, stroke: blue\n  class A c\n",
   ],
   [
     "U+2028 before the comma and U+2029 after the colon of a style of a block classDef statement",
@@ -10702,7 +10889,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 before the comma and after a directive that holds a line break of a block classDef statement",
     "block-beta\nA\nclassDef c fill:red%%{init:\n{}}%%\u2028,stroke:blue\nclass A c\n",
-    "block-beta\n  A\n  classDef c fill:red%%{init:\n{}}%%\u2028,stroke:blue\n  class A c\n",
+    "block-beta\n  A\n  classDef c fill: red%%{init:\n{}}%%, stroke: blue\n  class A c\n",
   ],
   [
     "U+2029 after the comma of a block classDef statement at the end of the text",
@@ -12032,7 +12219,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "a style statement, a directive, and a comment, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nstyle a fill:#F00 %%{x}%% %% y\u2028%% c\n",
-    "block-beta\n  a\n  style a fill:#f00 %%{x}%% %% y\n  %% c\n",
+    "block-beta\n  a\n  style a fill: #f00 %%{x}%% %% y\n  %% c\n",
   ],
   [
     "a semicolon, a directive, and a semicolon after a color, to the end of the text, after a U+2028: the U+2028 stays and the color stays as written",
@@ -12072,7 +12259,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "a class definition and a directive and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nclassDef k fill:#F00 %%{x}%% %% x\u2028%% c\n",
-    "block-beta\n  a\n  classDef k fill:#f00 %%{x}%% %% x\n  %% c\n",
+    "block-beta\n  a\n  classDef k fill: #f00 %%{x}%% %% x\n  %% c\n",
   ],
   [
     "a class statement and nothing, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -13759,11 +13946,6 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     'flowchart TD\n  A; subgraph S["style\u2029:#x;"]\n    B\n  end\n',
   ],
   [
-    "U+2028 between two statements of an eventmodeling diagram, before a comment that holds a line break",
-    "eventmodeling\ntf 01 evt A\u2028rf 02 cmd B /*style:#x;\n;*/\n",
-    "eventmodeling\ntf 01 evt A rf 02 cmd B /*style:#x;\n;*/\n",
-  ],
-  [
     "state: U+2028 between accDescr and its block",
     "stateDiagram-v2\naccDescr\u2028{a}\nA --> B\n",
     "stateDiagram-v2\n  accDescr: a\n  A --> B\n",
@@ -13863,6 +14045,16 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     'requirementDiagram\nrequirement "a b"\u2028{\nid: 1\n}',
     "requirementDiagram\n  requirement a b {\n    id: 1\n  }\n",
   ],
+  [
+    "U+2029 before the colon of a sequence message on a line with an ignored semicolon",
+    "sequenceDiagram\nA->>B\u2029: style x:#f00;\n",
+    "sequenceDiagram\n  A ->> B: style x:#f00;\n",
+  ],
+  [
+    "U+2028 before the colon of a sequence message on a line with an ignored semicolon",
+    "sequenceDiagram\nA->>B\u2028: style x:#f00;\n",
+    "sequenceDiagram\n  A ->> B: style x:#f00;\n",
+  ],
 ]
 
 /**
@@ -13871,8 +14063,8 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
  * the brace of a requirement body after a directive or a comment, or with a
  * directive between it and the brace, one before the mark of a line
  * of a state diagram that reads `direction` as a word, and one in a `classDef`
- * or a `style` statement of a state diagram (docs/sequence.md, Line separators
- * before a mark).
+ * statement, or inside the styles of a `style` statement, of a state diagram
+ * (docs/sequence.md, Line separators before a mark).
  */
 const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
   [
@@ -13924,16 +14116,6 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
     "U+2029 before the bracket of a class label whose semicolon the line rule would then ignore stays",
     'classDiagram\nclass style\u2029["a:#f;b"]\n',
     'classDiagram\n  class style\u2029["a:#f;b"]\n',
-  ],
-  [
-    "U+2029 before the colon of a sequence message on a line with an ignored semicolon stays",
-    "sequenceDiagram\nA->>B\u2029: style x:#f00;\n",
-    "sequenceDiagram\n  A ->> B\u2029: style x:#f00;\n",
-  ],
-  [
-    "U+2028 before the colon of a sequence message on a line with an ignored semicolon stays",
-    "sequenceDiagram\nA->>B\u2028: style x:#f00;\n",
-    "sequenceDiagram\n  A ->> B\u2028: style x:#f00;\n",
   ],
   [
     "U+2028 before the string of a state statement with a direction in a composite state is a space",
@@ -15213,6 +15395,11 @@ const betweenStatementsExamples: readonly (readonly [
     "erDiagram\nA {\n}\u2029B {\n}\n",
     "erDiagram\n  A {}\n  \u2029B {}\n",
   ],
+  [
+    "eventmodeling: U+2028 between two statements, before a comment that holds a line break",
+    "eventmodeling\ntf 01 evt A\u2028rf 02 cmd B /*style:#x;\n;*/\n",
+    "eventmodeling\ntf 01 evt A\nrf 02 cmd B /*style:#x;\n;*/\n",
+  ],
 ]
 
 describe("a line separator between two statements", () => {
@@ -15292,7 +15479,7 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "quadrantChart\n  title style:#x\n",
     ],
     [
-      "quadrant drops U+2029 at the start of a title with a semicolon",
+      "quadrant prints U+2029 with a semicolon in the title as a space",
       "quadrantChart\ntitle \u2029a;style:#x;\n",
       "quadrantChart\n  title a;style:#x\n",
     ],
@@ -15317,19 +15504,19 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "pie\n  title a;\u2028style:#x\n",
     ],
     [
-      "quadrant keeps U+2029 with two semicolons",
+      "quadrant prints U+2029 with two semicolons as a space",
       "quadrantChart\ntitle \u2029style:#x;;\n",
-      "quadrantChart\n  title \u2029style:#x;;\n",
+      "quadrantChart\n  title style:#x;;\n",
     ],
     [
-      "quadrant keeps U+2029 with a statement after the semicolon",
+      "quadrant prints U+2029 with a statement after the semicolon as a space",
       "quadrantChart\ntitle \u2029style:#x; accTitle: a\n",
-      "quadrantChart\n  title \u2029style:#x; accTitle: a\n",
+      "quadrantChart\n  title style:#x; accTitle: a\n",
     ],
     [
-      "quadrant keeps U+2029 with a comment after the semicolon",
+      "quadrant prints U+2029 with a comment after the semicolon as a space",
       "quadrantChart\ntitle \u2029style:#x; %% c\n",
-      "quadrantChart\n  title \u2029style:#x; %% c\n",
+      "quadrantChart\n  title style:#x; %% c\n",
     ],
     [
       "quadrant keeps U+2029 before a separating semicolon that stays",
@@ -15347,7 +15534,7 @@ describe("a line separator on a text line with a semicolon that is not printed",
       'xychart\n  title "style:#x" %%{x}%%\n  line [1]\n',
     ],
     [
-      "xychart drops U+2029 where the semicolon before a directive is not printed",
+      "xychart prints U+2029 as a space where a semicolon and directive follow the title",
       'xychart\ntitle \u2029"style:#x"; %%{init: {}}%%; line [1];\n',
       'xychart\n  title "style:#x" %%{init: {}}%%\n  line [1]\n',
     ],
@@ -15357,19 +15544,19 @@ describe("a line separator on a text line with a semicolon that is not printed",
       'quadrantChart\n  "style:#x"\u2029: [0.3, 0.6]; %%{init: {}}%%\n  b: [0.1, 0.2]\n',
     ],
     [
-      "xychart keeps U+2029 before a title that ends on a later line",
+      "xychart prints U+2029 before a title that ends on a later line as a space",
       'xychart\ntitle \u2029"style:#x;\ny"\nline [1]\n',
-      'xychart\n  title \u2029"style:#x;\ny"\n  line [1]\n',
+      'xychart\n  title "style:#x;\ny"\n  line [1]\n',
     ],
     [
-      "xychart keeps U+2028 before a plot title that continues after a semicolon and a line break",
+      "xychart prints U+2028 as a space before a plot title that continues after a semicolon and a line break",
       'xychart\nline \u2028"style:#x;\ny" [1]\n',
-      'xychart\n  line \u2028"style:#x;\ny" [1]\n',
+      'xychart\n  line "style:#x;\ny" [1]\n',
     ],
     [
-      "agentflow keeps U+2029 in a link before a semicolon of a string",
+      "agentflow prints U+2029 in a link before a semicolon of a string as a space",
       'agentflow-beta TB\nA-->\u2029B["style:#x;\ny"]\n',
-      'agentflow-beta TB\n  A -->\u2029B["style:#x;\ny"]\n',
+      'agentflow-beta TB\n  A --> B["style:#x;\ny"]\n',
     ],
     [
       "agentflow keeps U+2029 in a link after a click word",
@@ -15377,7 +15564,7 @@ describe("a line separator on a text line with a semicolon that is not printed",
       'agentflow-beta TB\n  A --> click;B -->\u2029C["style:#x"];\n',
     ],
     [
-      "class keeps U+2029 and the semicolon of accTitle",
+      "class prints U+2029 as a space and keeps the semicolon of accTitle",
       "classDiagram\naccTitle: \u2029style:#x;\n",
       "classDiagram\n  accTitle: style:#x\n",
     ],
@@ -15422,9 +15609,9 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "sequenceDiagram\n  alt x\n    A ->> B: #35;;\n  else # style:#x;\n  end\n",
     ],
     [
-      "sequence keeps U+2028 before a colon when the comment keeps end on the message line",
+      "sequence prints U+2028 before a colon as a space when the comment keeps end on the message line",
       "sequenceDiagram\nloop x\nA->>B\u2028: style:#x;; end #a;\n",
-      "sequenceDiagram\n  loop x\n    A ->> B\u2028: style:#x;; end #a;\n",
+      "sequenceDiagram\n  loop x\n    A ->> B: style:#x;; end #a;\n",
     ],
     [
       "sequence drops U+2029 in an accTitle split from a message",
@@ -15432,7 +15619,7 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "sequenceDiagram\n  A ->> B: x\n  accTitle: style:#x\n",
     ],
     [
-      "sequence prints a space for U+2028 when a semicolon in the accTitle keeps the statements together",
+      "sequence prints U+2028 as a space when a semicolon in the accTitle keeps the statements together",
       "sequenceDiagram\nA->>B\u2028: foo; accTitle: a;style:#x;\n",
       "sequenceDiagram\n  A ->> B: foo; accTitle: a;style:#x\n",
     ],
@@ -15462,14 +15649,14 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "sequenceDiagram\n  par x\n    accDescr: style:#x\n  end\n",
     ],
     [
-      "sequence keeps U+2029 in a box header with a semicolon after a comment",
+      "sequence prints U+2029 in a box header with a semicolon after a comment as a space",
       "sequenceDiagram\nbox\u2029style:#x;\nparticipant A\nend\n",
-      "sequenceDiagram\n  box\u2029style:#x;\n    participant A\n  end\n",
+      "sequenceDiagram\n  box style:#x;\n    participant A\n  end\n",
     ],
     [
-      "sequence keeps U+2028 before the colon of a message with a semicolon after its comment",
+      "sequence prints U+2028 before the colon of a message with a semicolon after its comment as a space",
       "sequenceDiagram\nA->>B\u2028: x # style:#x;\n",
-      "sequenceDiagram\n  A ->> B\u2028: x # style:#x;\n",
+      "sequenceDiagram\n  A ->> B: x # style:#x;\n",
     ],
     [
       "agentflow prints a space for U+2028 in the diagram header split from a vertex",
@@ -15537,9 +15724,9 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "classDiagram\n  classDef c, d style: #x\n",
     ],
     [
-      "class keeps U+2029 when an empty description block keeps the line and a directive holds a semicolon",
+      "class prints U+2029 as a space when an empty description block keeps the line and a directive holds a semicolon",
       'classDiagram\naccDescr {} %%{init: {"themeCSS":";"}}%%classDef c,\u2029d fill:style:#x;\n',
-      'classDiagram\n  accDescr {} %%{init: {"themeCSS":";"}}%%classDef c,\u2029d fill: style:#x;\n',
+      'classDiagram\n  accDescr {} %%{init: {"themeCSS":";"}}%%classDef c, d fill: style:#x;\n',
     ],
     [
       "class prints a space for U+2029 when a directive holds a semicolon and the style loses its own",
@@ -15572,14 +15759,14 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "block\n  classDef c style: #x\n",
     ],
     [
-      "state keeps U+2028 on a style line printed as written",
+      "state prints U+2028 on a style line as a space",
       "stateDiagram-v2\nstyle\u2028A style:#x;\n",
-      "stateDiagram-v2\n  style\u2028A style:#x;\n",
+      "stateDiagram-v2\n  style A style: #x\n",
     ],
     [
-      "state keeps U+2029 before the colon of a description whose semicolon stays",
+      "state prints U+2029 before the colon of a description whose semicolon stays as a space",
       "stateDiagram-v2\nA\u2029: style:#x;\n",
-      "stateDiagram-v2\n  A\u2029: style:#x;\n",
+      "stateDiagram-v2\n  A: style:#x;\n",
     ],
   ])("%s", async (_name, input, output) => {
     await expectKept(input, output)
@@ -15750,6 +15937,26 @@ describe("a link label beside whitespace", () => {
       "agentflow-beta TB\nA -->\u00a0|a| B\n",
       "agentflow-beta TB\n  A -- a --> B\n",
     ],
+    [
+      "U+2028 after `end ;` of a subgraph on a kept line, then a directive, in a flowchart",
+      "flowchart TD\nsubgraph S; A[x;] --> B; end ;\u2028%%{x}%%\n",
+      "flowchart TD\n  subgraph S; A[x;] --> B;\n  end %%{x}%%\n",
+    ],
+    [
+      "U+2029 after `end ;` of a subgraph on a kept line, then a directive, in a flowchart",
+      "flowchart TD\nsubgraph S; A[x;] --> B; end ;\u2029%%{x}%%\n",
+      "flowchart TD\n  subgraph S; A[x;] --> B;\n  end %%{x}%%\n",
+    ],
+    [
+      "U+2028 after the `end` of a subgraph, before `;` and a directive, in a flowchart",
+      "flowchart TD\nA-->B\nsubgraph S\nA\nend\u2028; %%{x}%%\nC-->D\n",
+      "flowchart TD\n  A --> B\n  subgraph S\n    A\n  end %%{x}%%\n  C --> D\n",
+    ],
+    [
+      "U+00A0 after the `end` of a subgraph, before `;` and a directive, in a flowchart",
+      "flowchart TD\nA-->B\nsubgraph S\nA\nend\u00a0; %%{x}%%\nC-->D\n",
+      "flowchart TD\n  A --> B\n  subgraph S\n    A\n  end %%{x}%%\n  C --> D\n",
+    ],
   ] as const)("prints %s", async (_name, input, output) => {
     await expectKept(input, output)
   })
@@ -15772,6 +15979,62 @@ describe("a flowchart with a line separator", () => {
       "flowchart LR\nsubgraph S\naccDescr %%{b}%%\n\u2028{} direction TB\nend\n",
       "flowchart LR\n  subgraph S\n    accDescr %%{b}%% {}\n    direction TB\n  end\n",
     )
+  })
+})
+
+/**
+ * A comment on the line of the `{` can take the `}`: the block then ends before
+ * the comment, which is what follows the statement and is printed once.
+ */
+describe("a description block whose closing brace a comment takes", () => {
+  it.each([
+    [
+      "sequence: after U+2028",
+      "sequenceDiagram\naccDescr {\u2028%%%%{x}%%}\n",
+      "sequenceDiagram\n  accDescr {\n    %%%%{x}%%}\n",
+    ],
+    [
+      "sequence: after U+2029",
+      "sequenceDiagram\naccDescr {\u2029%%%%{x}%%}\n",
+      "sequenceDiagram\n  accDescr {\n    %%%%{x}%%}\n",
+    ],
+    [
+      "sequence: with U+2028 before the `}` too",
+      "sequenceDiagram\naccDescr {\u2028%%%%{x}%%\u2028}\n",
+      "sequenceDiagram\n  accDescr {\n    %%%%{x}%%\u2028}\n",
+    ],
+    [
+      "sequence: with two directives",
+      "sequenceDiagram\naccDescr {\u2028%%%%{x}%%%%{y}%%}\n",
+      "sequenceDiagram\n  accDescr {\n    %%%%{x}%%%%{y}%%}\n",
+    ],
+    [
+      "sequence: with no directive",
+      "sequenceDiagram\naccDescr {\u2028%% c}\n",
+      "sequenceDiagram\n  accDescr {\n    %% c}\n",
+    ],
+    [
+      "sequence: with a directive beside the `{`",
+      "sequenceDiagram\naccDescr { %%{x}%%\u2028%% c}\n",
+      "sequenceDiagram\n  accDescr { %%{x}%%\n    %% c}\n",
+    ],
+    [
+      "flowchart: after U+2028",
+      "flowchart TD\naccDescr {\u2028%%%%{x}%%}\n",
+      "flowchart TD\n  accDescr {\n    %%%%{x}%%}\n",
+    ],
+    [
+      "state: after U+2028",
+      "stateDiagram-v2\naccDescr {\u2028%%%%{x}%%}\n",
+      "stateDiagram-v2\n  accDescr {\n    %%%%{x}%%}\n",
+    ],
+    [
+      "XY chart: after U+2028",
+      "xychart\naccDescr {\u2028%%%%{x}%%}\n",
+      "xychart\n  accDescr {\n    %%%%{x}%%}\n",
+    ],
+  ])("prints the comment once, %s", async (_name, input, output) => {
+    await expectKept(input, output)
   })
 })
 
@@ -16525,39 +16788,121 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Person(a, "A")\n  title T\u2029%% c\n',
   ],
   [
-    "a Gantt dateFormat that ends with U+2028 before a comment line at the end of the text",
-    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\ndateFormat YYYY-MM-DD\u2028%% c\n",
-    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n    dateFormat YYYY-MM-DD\u2028%% c\n",
+    "a Gantt dateFormat of D that ends with U+2028 before a comment line at the end of the text",
+    "gantt\ndateFormat D\u2028%% c\n",
+    "gantt\n  dateFormat D\u2028%% c\n",
   ],
   [
-    "a Gantt dateFormat that ends with U+2029 before a comment line at the end of the text",
-    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\ndateFormat YYYY-MM-DD\u2029%% c\n",
-    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n    dateFormat YYYY-MM-DD\u2029%% c\n",
+    "a Gantt tickInterval that ends with U+2028 before a comment line at the end of the text",
+    "gantt\ndateFormat YYYY-MM-DD\nsection S\nTask : a1, 2024-01-01, 30d\ntickInterval 1week\u2028%% c\n",
+    "gantt\n  dateFormat YYYY-MM-DD\n  section S\n    Task : a1, 2024-01-01, 30d\n    tickInterval 1week\u2028%% c\n",
   ],
   [
-    "a Gantt section name that ends with U+2028 before a comment line at the end of the text",
-    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\nsection S\u2028%% c\n",
-    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n  section S\u2028%% c\n",
-  ],
-  [
-    "a Gantt section name that ends with U+2029 before a comment line at the end of the text",
-    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\nsection S\u2029%% c\n",
-    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n  section S\u2029%% c\n",
-  ],
-  [
-    "a user journey section name that ends with U+2028 before a comment line at the end of the text",
-    "journey\nsection S\nA: 5: Me\nsection S\u2028%% c\n",
-    "journey\n  section S\n    A: 5: Me\n  section S\u2028%% c\n",
-  ],
-  [
-    "a user journey section name that ends with U+2029 before a comment line at the end of the text",
-    "journey\nsection S\nA: 5: Me\nsection S\u2029%% c\n",
-    "journey\n  section S\n    A: 5: Me\n  section S\u2029%% c\n",
+    "a Gantt tickInterval that ends with U+2029 before a comment line at the end of the text",
+    "gantt\ndateFormat YYYY-MM-DD\nsection S\nTask : a1, 2024-01-01, 30d\ntickInterval 1week\u2029%% c\n",
+    "gantt\n  dateFormat YYYY-MM-DD\n  section S\n    Task : a1, 2024-01-01, 30d\n    tickInterval 1week\u2029%% c\n",
   ],
 ]
 
 describe("a separator before a comment line that mermaid.js reads or needs", () => {
   it.each(separatorKeptExamples)("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("a U+2028 or a U+2029 before a last comment line that draws nothing", () => {
+  it.each([
+    [
+      "a Gantt dateFormat loses a U+2028 at its end before a comment line at the end of the text",
+      "gantt\nsection S\nTask : a1, 2024-01-01, 1d\ndateFormat YYYY-MM-DD\u2028%% c\n",
+      "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n    dateFormat YYYY-MM-DD\n    %% c\n",
+    ],
+    [
+      "a Gantt dateFormat loses a U+2029 at its end before a comment line at the end of the text",
+      "gantt\nsection S\nTask : a1, 2024-01-01, 1d\ndateFormat YYYY-MM-DD\u2029%% c\n",
+      "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n    dateFormat YYYY-MM-DD\n    %% c\n",
+    ],
+    [
+      "a Gantt section name loses a U+2028 at its end before a comment line at the end of the text",
+      "gantt\nsection S\nTask : a1, 2024-01-01, 1d\nsection S\u2028%% c\n",
+      "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n  section S\n  %% c\n",
+    ],
+    [
+      "a Gantt section name loses a U+2029 at its end before a comment line at the end of the text",
+      "gantt\nsection S\nTask : a1, 2024-01-01, 1d\nsection S\u2029%% c\n",
+      "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n  section S\n  %% c\n",
+    ],
+    [
+      "a user journey section name loses a U+2028 at its end before a comment line at the end of the text",
+      "journey\nsection S\nA: 5: Me\nsection S\u2028%% c\n",
+      "journey\n  section S\n    A: 5: Me\n  section S\n  %% c\n",
+    ],
+    [
+      "a user journey section name loses a U+2029 at its end before a comment line at the end of the text",
+      "journey\nsection S\nA: 5: Me\nsection S\u2029%% c\n",
+      "journey\n  section S\n    A: 5: Me\n  section S\n  %% c\n",
+    ],
+    [
+      "a Gantt section name on the line after `section` loses a U+2028 at its end",
+      "gantt\nsection\nS\u2028%% c\n",
+      "gantt\n  section S\n  %% c\n",
+    ],
+    [
+      "a Gantt date format on the line after `dateFormat` loses a U+2028 at its end",
+      "gantt\ndateFormat\nYYYY-MM-DD\u2028%% c\n",
+      "gantt\n  dateFormat YYYY-MM-DD\n  %% c\n",
+    ],
+    [
+      "a user journey section name on the line after `section` loses a U+2029 at its end",
+      "journey\nsection\nS\u2029%% c\n",
+      "journey\n  section S\n  %% c\n",
+    ],
+    [
+      "a Gantt section name after a header directive that holds a `;` is followed by no U+2028",
+      'gantt %%{init: {"themeCSS":";"}}%% section S\u2028%% c\n',
+      'gantt\n  %%{init: {"themeCSS":";"}}%%\n  section S\n  %% c\n',
+    ],
+    [
+      "a Gantt section name that ends with a directive that holds a `;` is followed by no U+2028",
+      "gantt\nsection S%%{x;}%%\u2028%% c\n",
+      "gantt\n  section S%%{x;}%%\n  %% c\n",
+    ],
+    [
+      "a Gantt section after an accessibility description block that holds a `;` is followed by no U+2028",
+      "gantt\naccDescr { a; } section S\u2028%% c\n",
+      "gantt\n  accDescr: a;\n  section S\n  %% c\n",
+    ],
+    [
+      "a user journey section after an accessibility description block that holds a `;` is followed by no U+2028",
+      "journey\naccDescr { a; } section S\u2028%% c\n",
+      "journey\n  accDescr: a;\n  section S\n  %% c\n",
+    ],
+    [
+      "a Gantt section name that is a space after `section` and a space loses the U+2028",
+      "gantt\nsection  \u2028%% c\n",
+      "gantt\n  section  \n  %% c\n",
+    ],
+    [
+      "a Gantt section name that is a tab after `section` and a space loses the U+2028",
+      "gantt\nsection \t\u2028%% c\n",
+      "gantt\n  section \t\n  %% c\n",
+    ],
+    [
+      "a Gantt date format that is a space after `dateFormat` and a space loses the U+2028",
+      "gantt\ndateFormat  \u2028%% c\n",
+      "gantt\n  dateFormat  \n  %% c\n",
+    ],
+    [
+      "a user journey section name that is a space after `section` and a space loses the U+2028",
+      "journey\nsection  \u2028%% c\n",
+      "journey\n  section  \n  %% c\n",
+    ],
+    [
+      "a Gantt section name that is a directive between two spaces loses the U+2028",
+      "gantt\nsection %%{x}%% \u2028%% c\n",
+      "gantt\n  section %%{x}%% \n  %% c\n",
+    ],
+  ])("%s", async (_name, input, output) => {
     await expectKept(input, output)
   })
 })
@@ -47207,6 +47552,46 @@ describe("style semicolons", () => {
       "erDiagram\n  A\n  style A fill: red\n  %%{init: {}}%%\n  x\n",
     ],
     [
+      "ER a style that no semicolon ends is printed without the U+2028 before a directive that touches it and ends its line, before a statement",
+      "erDiagram\nA\nstyle A fill:red\u2028%%{x}%%\nB\n",
+      "erDiagram\n  A\n  style A fill: red%%{x}%%\n  B\n",
+    ],
+    [
+      "ER a style that no semicolon ends is printed without two U+2028 or U+2029 before a directive that touches them at the end of the text",
+      "erDiagram\nA\nstyle A fill:red\u2029\u2028%%{x}%%\n",
+      "erDiagram\n  A\n  style A fill: red%%{x}%%\n",
+    ],
+    [
+      "ER a classDef of an entity with attributes drops the U+2028 before a directive that touches it",
+      "erDiagram\nA {\nstring x\n}\nclass A c\nclassDef c fill:red\u2028%%{x}%%\nB\n",
+      "erDiagram\n  A {\n    string x\n  }\n  class A c\n  classDef c fill: red%%{x}%%\n  B\n",
+    ],
+    [
+      "ER a style of an entity with attributes keeps the U+2028 before a directive that touches it",
+      "erDiagram\nA {\nstring x\n}\nstyle A fill:red\u2028%%{x}%%\n",
+      "erDiagram\n  A {\n    string x\n  }\n  style A fill:red\u2028%%{x}%%\n",
+    ],
+    [
+      "ER a classDef keeps the U+2028 before a directive that touches it and a comment after the directive",
+      "erDiagram\nA\nclass A c\nclassDef c fill:red\u2028%%{x}%%\n%% c\n",
+      "erDiagram\n  A\n  class A c\n  classDef c fill:red\u2028%%{x}%%\n  %% c\n",
+    ],
+    [
+      "ER a classDef keeps the U+2028 before a directive that touches it and spaces after the directive",
+      "erDiagram\nA\nclass A c\nclassDef c fill:red\u2028%%{x}%% \nB\n",
+      "erDiagram\n  A\n  class A c\n  classDef c fill:red\u2028%%{x}%% \nB\n",
+    ],
+    [
+      "ER a style keeps the U+2028 before a directive that touches it where a no-break space stands before the U+2028",
+      "erDiagram\nA\nstyle A fill:red\u00a0\u2028%%{x}%%\nB\n",
+      "erDiagram\n  A\n  style A fill:red\u00a0\u2028%%{x}%%\n  B\n",
+    ],
+    [
+      "ER a classDef keeps the U+2028 before two directives that a space separates",
+      "erDiagram\nA\nclass A c\nclassDef c fill:red\u2028%%{x}%% %%{y}%%\nB\n",
+      "erDiagram\n  A\n  class A c\n  classDef c fill:red\u2028%%{x}%% %%{y}%%\nB\n",
+    ],
+    [
       "ER a style that no semicolon ends keeps the U+2028 that ends it before a comment line and a statement",
       "erDiagram\nA\nstyle A fill:red\u2028\n%% c\nx\n",
       "erDiagram\n  A\n  style A fill:red\u2028\n%% c\nx\n",
@@ -47257,9 +47642,9 @@ describe("style semicolons", () => {
       "erDiagram\n  A {\n    string x\n  }\n  style A fill:red\u2028%% d\n",
     ],
     [
-      "ER a classDef on an entity with attributes keeps the U+2028 that a directive follows at the end of the text",
+      "ER a classDef on an entity with attributes drops the U+2028 that a directive follows at the end of the text",
       "erDiagram\nA {\nstring x\n}\nclass A c\nclassDef c fill:red\u2028%%{x}%%\n",
-      "erDiagram\n  A {\n    string x\n  }\n  class A c\n  classDef c fill:red\u2028%%{x}%%\n",
+      "erDiagram\n  A {\n    string x\n  }\n  class A c\n  classDef c fill: red%%{x}%%\n",
     ],
     [
       "ER a style that no semicolon ends keeps the U+2028 that whitespace and a directive follow on its line",
@@ -47267,9 +47652,9 @@ describe("style semicolons", () => {
       "erDiagram\n  A\n  style A fill:red\u2028 %%{init: {}}%%\n  %% c\n",
     ],
     [
-      "ER a style that no semicolon ends keeps the U+2028 that a directive touches",
+      "ER a style that no semicolon ends drops the U+2028 that a directive touches",
       "erDiagram\nA\nstyle A fill:red\u2028%%{init: {}}%%\nx\n",
-      "erDiagram\n  A\n  style A fill:red\u2028%%{init: {}}%%\n  x\n",
+      "erDiagram\n  A\n  style A fill: red%%{init: {}}%%\n  x\n",
     ],
     [
       "ER a style that no semicolon ends keeps the U+2028 that a directive touches before a comment line",
@@ -47287,9 +47672,9 @@ describe("style semicolons", () => {
       "erDiagram\n  A\n  style A fill:red\u2028\u2029%%{init: {}}%%\n  %% d\n",
     ],
     [
-      "ER a style that no semicolon ends keeps the two characters that a directive touches where a directive line follows",
+      "ER a style that no semicolon ends drops the two characters that a directive touches where a directive line follows",
       "erDiagram\nA\nstyle A fill:red\u2028\u2029%%{init: {}}%%\n%%{init: {}}%%\n",
-      "erDiagram\n  A\n  style A fill:red\u2028\u2029%%{init: {}}%%\n  %%{init: {}}%%\n",
+      "erDiagram\n  A\n  style A fill: red%%{init: {}}%%\n  %%{init: {}}%%\n",
     ],
     [
       "ER a style that no semicolon ends keeps two U+2028 or U+2029 that a comment touches",
@@ -47332,14 +47717,14 @@ describe("style semicolons", () => {
       "erDiagram\n  A\n  style A fill   :red , stroke  :   blue\u2028\u2029 %% d\n",
     ],
     [
-      "ER a style that no semicolon ends keeps the two characters that a directive touches where the text ends",
+      "ER a style that no semicolon ends drops the two characters that a directive touches where the text ends",
       "erDiagram\nA\nstyle A fill:red\u2028\u2029%%{init: {}}%%\n",
-      "erDiagram\n  A\n  style A fill:red\u2028\u2029%%{init: {}}%%\n",
+      "erDiagram\n  A\n  style A fill: red%%{init: {}}%%\n",
     ],
     [
-      "ER a style that no semicolon ends keeps the two characters that a directive touches where a statement follows",
+      "ER a style that no semicolon ends drops the two characters that a directive touches where a statement follows",
       "erDiagram\nA\nstyle A fill:red\u2028\u2029%%{init: {}}%%\nx\n",
-      "erDiagram\n  A\n  style A fill:red\u2028\u2029%%{init: {}}%%\n  x\n",
+      "erDiagram\n  A\n  style A fill: red%%{init: {}}%%\n  x\n",
     ],
     [
       "ER a style that no semicolon ends keeps the two characters that a directive touches where a directive line and then a comment line follow",
@@ -47347,14 +47732,14 @@ describe("style semicolons", () => {
       "erDiagram\n  A\n  style A fill:red\u2028\u2029%%{init: {}}%%\n  %%{init: {}}%%\n  %% d\n",
     ],
     [
-      "ER a style that no semicolon ends keeps the two characters that a directive touches where a directive line and then a statement follow",
+      "ER a style that no semicolon ends drops the two characters that a directive touches where a directive line and then a statement follow",
       "erDiagram\nA\nstyle A fill:red\u2028\u2029%%{init: {}}%%\n%%{init: {}}%%\nx\n",
-      "erDiagram\n  A\n  style A fill:red\u2028\u2029%%{init: {}}%%\n  %%{init: {}}%%\n  x\n",
+      "erDiagram\n  A\n  style A fill: red%%{init: {}}%%\n  %%{init: {}}%%\n  x\n",
     ],
     [
-      "ER a classDef that no semicolon ends keeps the U+2029 that a directive touches",
+      "ER a classDef that no semicolon ends drops the U+2029 that a directive touches",
       "erDiagram\nA:::k\nclassDef k fill:red\u2029%%{init: {}}%%\nx\n",
-      "erDiagram\n  A:::k\n  classDef k fill:red\u2029%%{init: {}}%%\n  x\n",
+      "erDiagram\n  A:::k\n  classDef k fill: red%%{init: {}}%%\n  x\n",
     ],
     [
       "ER a style that no semicolon ends keeps two U+2028 or U+2029 that a comment with a semicolon follows on its line",
@@ -47849,7 +48234,7 @@ describe("style semicolons", () => {
     [
       "ER a style that no semicolon ends prints the runs between its parts as one space where a directive follows the U+2028 on its line and a statement follows",
       "erDiagram\nA\nstyle   A   fill:red,   stroke:#ABC\u2028%%{x}%%\nB\n",
-      "erDiagram\n  A\n  style A fill:red, stroke:#abc\u2028%%{x}%%\n  B\n",
+      "erDiagram\n  A\n  style A fill: red, stroke: #abc%%{x}%%\n  B\n",
     ],
   ])("%s", async (_title, input, expected) => {
     const output = await format(input)
@@ -50441,12 +50826,57 @@ const mindmapDirectiveEndExamples: readonly (readonly [
   [
     "U+3000 and spaces after the directive of a mindmap node with a class",
     "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \n",
-    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
   ],
   [
     "U+3000 between two directives of a mindmap node with a class",
     "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000%%{y}%%  \n",
-    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000%%{y}%%  \n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000%%{y}%%\n",
+  ],
+  [
+    "word runs and the spaces after U+3000 on a class line at once",
+    "mindmap\n  root\n    a[x]\n    :::c  d  %%{x}%%\u3000  \n",
+    "mindmap\n  root\n    a[x]\n    :::c d %%{x}%%\u3000\n",
+  ],
+  [
+    "one space between U+00A0 and a directive cut by U+2028 on a class line",
+    "mindmap\n  root\n    a[x]\n    :::c\u00a0  %%{init: {\u2028}}%%  \n",
+    "mindmap\n  root\n    a[x]\n    :::c\u00a0 %%{init: {\u2028}}%%\n",
+  ],
+  [
+    "U+3000, spaces, and U+2028 after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \u2028\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
+  ],
+  [
+    "U+3000, spaces, and U+2029 after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \u2029\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
+  ],
+  [
+    "%% text, spaces, and U+2028 after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%% %% c  \u2028\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%% %% c\n",
+  ],
+  [
+    "spaces and U+2028 after a directive cut by U+2028 on a class line",
+    "mindmap\n  root\n    a[x]\n    :::c  %%{init: {\u2028}}%%  \u2028\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{init: {\u2028}}%%\n",
+  ],
+  [
+    "spaces and U+2028 that end the text after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \u2028",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
+  ],
+  [
+    "U+2028 before the spaces after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\u2028  \n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
+  ],
+  [
+    "spaces, U+2028, and a comment after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \u2028%% c\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n    %% c\n",
   ],
 ]
 
@@ -51067,9 +51497,24 @@ const directiveAndCommentLineExamples: readonly (readonly [
     "kanban\n  S\n    A[x] %%{x}%%\u2028\n",
   ],
   [
+    "spaces at the end of a card id that goes on after a comment",
+    "kanban\n  S\n    A\u2028%% c\n    B  \n",
+    "kanban\n  S\n    A\u2028%% c\n    B  \n",
+  ],
+  [
+    "spaces at the end of a card id that goes on after a comment behind a directive",
+    "kanban\n  S\n    %%{wrap}%% A\u2028%% c\n    B  \n",
+    "kanban\n  S\n   %%{wrap}%% A\u2028%% c\n    B  \n",
+  ],
+  [
+    "spaces after a shape whose text goes on after a comment behind a directive",
+    "kanban\n  S\n    %%{wrap}%% A[x\u2028%% c\n    y]  \n",
+    "kanban\n  S\n   %%{wrap}%% A[x\u2028%% c\n    y]\n",
+  ],
+  [
     "a comment and spaces after the directive of a card",
     "kanban\n  S\n    A[x] %%{x}%%  %% c  \n",
-    "kanban\n  S\n    A[x] %%{x}%%  %% c  \n",
+    "kanban\n  S\n    A[x] %%{x}%%  %% c\n",
   ],
   [
     "a tab after the directive on the line of a column",
@@ -52054,21 +52499,22 @@ describe("the last line that holds a U+2028 or a U+2029 beside whitespace after 
 
 /**
  * A directive that holds a U+2028 or a U+2029 is rejected everywhere in a
- * mindmap but on a class line, where the line stays as written (docs/mindmap.md,
- * Directives).
+ * mindmap but on a class line, where the spaces and tabs before the first
+ * directive become one space and those at the end of the line are left out
+ * (docs/mindmap.md, Directives).
  */
 const mindmapClassLineForms = [
-  ":::c  {d}  ",
-  ":::c  {d}",
-  ":::c{d}",
-  ":::c{d}  ",
-  ":::c\t{d}\t",
-  ":::c  {d}\u00a0",
-  ":::c  {d}  %% c  ",
-  ":::c  {d}%% c",
-  ":::c  {d}  %%{y}%%  ",
-  ":::c  %%{y}%%  {d}  ",
-  ":::c  {d} d",
+  [":::c  {d}  ", ":::c {d}"],
+  [":::c  {d}", ":::c {d}"],
+  [":::c{d}", ":::c{d}"],
+  [":::c{d}  ", ":::c{d}"],
+  [":::c\t{d}\t", ":::c {d}"],
+  [":::c  {d}\u00a0", ":::c {d}\u00a0"],
+  [":::c  {d}  %% c  ", ":::c {d}  %% c"],
+  [":::c  {d}%% c", ":::c {d}%% c"],
+  [":::c  {d}  %%{y}%%  ", ":::c {d}  %%{y}%%"],
+  [":::c  %%{y}%%  {d}  ", ":::c %%{y}%%  {d}"],
+  [":::c  {d} d", ":::c {d} d"],
 ] as const
 
 const mindmapClassLineContexts = [
@@ -52081,24 +52527,26 @@ const mindmapClassLineContexts = [
 describe("a directive that holds a line separator on a class line of a mindmap node", () => {
   it("a directive that holds a U+2028 on a class line of a mindmap node", async () => {
     for (const context of mindmapClassLineContexts) {
-      for (const form of mindmapClassLineForms) {
-        const text = context.replace(
-          "{line}",
-          form.replace("{d}", "%%{init: {\u2028}}%%"),
+      for (const [form, printed] of mindmapClassLineForms) {
+        const directive = "%%{init: {\u2028}}%%"
+        const text = context.replace("{line}", form.replace("{d}", directive))
+        await expectKept(
+          text,
+          context.replace("{line}", printed.replace("{d}", directive)),
         )
-        await expectKept(text, text)
       }
     }
   })
 
   it("a directive that holds a U+2029 on a class line of a mindmap node", async () => {
     for (const context of mindmapClassLineContexts) {
-      for (const form of mindmapClassLineForms) {
-        const text = context.replace(
-          "{line}",
-          form.replace("{d}", "%%{init: {\u2029}}%%"),
+      for (const [form, printed] of mindmapClassLineForms) {
+        const directive = "%%{init: {\u2029}}%%"
+        const text = context.replace("{line}", form.replace("{d}", directive))
+        await expectKept(
+          text,
+          context.replace("{line}", printed.replace("{d}", directive)),
         )
-        await expectKept(text, text)
       }
     }
   })
@@ -52988,6 +53436,16 @@ const directiveAtTheStartExamples: readonly (readonly [
     "classDiagram\nA --> B : %%{x}%% A  b\n",
     "classDiagram\n  A --> B : %%{x}%% A  b\n",
   ],
+  [
+    "runs after a directive that holds a line break at the start of the accDescr line of a use case diagram",
+    "usecase-beta\naccDescr: %%{init: {\n}}%% A  b\nactor A\n",
+    "usecase-beta\n  accDescr: %%{init: {\n}}%% A b\n  actor A\n",
+  ],
+  [
+    "runs after a directive that holds a line break at the start of the link text of a Wardley map",
+    "wardley-beta\ncomponent A [0.5, 0.5]\ncomponent B [0.4, 0.4]\nA -> B; %%{init: {\n}}%% A  b\n",
+    "wardley-beta\n  component A [0.5, 0.5]\n  component B [0.4, 0.4]\n  A -> B; %%{init: {\n}}%% A b\n",
+  ],
 ]
 
 describe("the runs after a directive at the start of a text", () => {
@@ -53386,13 +53844,6 @@ const directiveAtTheStartOtherwiseExamples: readonly (readonly [
     "usecase-beta\n  accDescr: A b\n  actor A\n",
   ],
   [
-    "the accDescr line of a use case diagram that starts with a directive that holds a line break, and the same text without the directive",
-    "usecase-beta\naccDescr: %%{init: {\n}}%% A  b\nactor A\n",
-    "usecase-beta\n  accDescr: %%{init: {\n}}%% A  b\n  actor A\n",
-    "usecase-beta\naccDescr:  A  b\nactor A\n",
-    "usecase-beta\n  accDescr: A b\n  actor A\n",
-  ],
-  [
     "the link text of a Wardley map that starts with a directive and two spaces, and the same text without the directive",
     "wardley-beta\ncomponent A [0.5, 0.5]\ncomponent B [0.4, 0.4]\nA -> B; %%{x}%%  A  b\n",
     "wardley-beta\n  component A [0.5, 0.5]\n  component B [0.4, 0.4]\n  A -> B; %%{x}%%  A b\n",
@@ -53404,13 +53855,6 @@ const directiveAtTheStartOtherwiseExamples: readonly (readonly [
     "wardley-beta\ncomponent A [0.5, 0.5]\ncomponent B [0.4, 0.4]\nA -> B; %%{x}%%\tA  b\n",
     "wardley-beta\n  component A [0.5, 0.5]\n  component B [0.4, 0.4]\n  A -> B; %%{x}%%\tA b\n",
     "wardley-beta\ncomponent A [0.5, 0.5]\ncomponent B [0.4, 0.4]\nA -> B; \tA  b\n",
-    "wardley-beta\n  component A [0.5, 0.5]\n  component B [0.4, 0.4]\n  A -> B; A b\n",
-  ],
-  [
-    "the link text of a Wardley map that starts with a directive that holds a line break, and the same text without the directive",
-    "wardley-beta\ncomponent A [0.5, 0.5]\ncomponent B [0.4, 0.4]\nA -> B; %%{init: {\n}}%% A  b\n",
-    "wardley-beta\n  component A [0.5, 0.5]\n  component B [0.4, 0.4]\n  A -> B; %%{init: {\n}}%% A  b\n",
-    "wardley-beta\ncomponent A [0.5, 0.5]\ncomponent B [0.4, 0.4]\nA -> B;  A  b\n",
     "wardley-beta\n  component A [0.5, 0.5]\n  component B [0.4, 0.4]\n  A -> B; A b\n",
   ],
 ]
@@ -54651,17 +55095,17 @@ const keptLineCommentRegionExamples: readonly (readonly [
   [
     "treemap: a title that ends with a `;`, a space, U+2028, a directive, two spaces, a comment, and an empty line",
     'treemap\ntitle T; \u2028 %%{x}%%  %% c\n\n"A":1\n',
-    'treemap\ntitle T;\n%%{x}%%%% c\n\n  "A": 1\n',
+    'treemap\ntitle T;\n%%{x}%% %% c\n\n  "A": 1\n',
   ],
   [
     "treemap: a title that ends with a `;`, a space, U+2029, a directive, two spaces, a comment, and an empty line",
     'treemap\ntitle T; \u2029 %%{x}%%  %% c\n\n"A":1\n',
-    'treemap\ntitle T;\n%%{x}%%%% c\n\n  "A": 1\n',
+    'treemap\ntitle T;\n%%{x}%% %% c\n\n  "A": 1\n',
   ],
   [
     "treemap: an accTitle that ends with a `;`, U+2028, a directive, two spaces, a comment, and an empty line",
     'treemap\naccTitle: T;\u2028%%{x}%%  %% c\n\n"A":1\n',
-    'treemap\naccTitle: T;\n%%{x}%%%% c\n\n  "A": 1\n',
+    'treemap\naccTitle: T;\n%%{x}%% %% c\n\n  "A": 1\n',
   ],
   [
     "treemap: a title with a `;` inside, U+2028, a directive, three spaces, and a comment",
@@ -55735,10 +56179,10 @@ describe("a no-break space and a U+3000 at the end of a line of a description bl
 })
 
 /**
- * A form feed at the end of a line of text of a description block stays as written in every diagram
+ * A form feed at the end of a line of text of a description block is left out in every diagram
  * type of the table (docs/compatibility.md, Whitespace at the end of a line of a description block).
  */
-describe("a form feed at the end of a line of a description block", () => {
+describe("a form feed at the end of a line of a description block is left out", () => {
   const formFeedLineEndExamples: readonly (readonly [
     string,
     string,
@@ -55747,135 +56191,135 @@ describe("a form feed at the end of a line of a description block", () => {
     [
       "gitGraph: a form feed",
       "gitGraph\naccDescr {\nx\f\n\n  \ny  \n}\ncommit\n",
-      "gitGraph\n  accDescr {\n    x\f\n\n    y\n  }\n  commit\n",
+      "gitGraph\n  accDescr {\n    x\n\n    y\n  }\n  commit\n",
     ],
     [
       "pie: a form feed",
       'pie\naccDescr {\nx\f\n\n  \ny  \n}\n"A": 1\n',
-      'pie\n  accDescr {\n    x\f\n\n    y\n  }\n  "A": 1\n',
+      'pie\n  accDescr {\n    x\n\n    y\n  }\n  "A": 1\n',
     ],
     [
       "agentflow: a form feed",
       "agentflow-beta TB\naccDescr {\nx\f\n\n  \ny  \n}\nA\n",
-      "agentflow-beta TB\n  accDescr {\n    x\f\n\n    y\n  }\n  A\n",
+      "agentflow-beta TB\n  accDescr {\n    x\n\n    y\n  }\n  A\n",
     ],
     [
       "C4: a form feed",
       'C4Context\naccDescr {\nx\f\n\n  \ny  \n}\nPerson(a,"A")\n',
-      'C4Context\n  accDescr {\n    x\f\n\n    y\n  }\n  Person(a, "A")\n',
+      'C4Context\n  accDescr {\n    x\n\n    y\n  }\n  Person(a, "A")\n',
     ],
     [
       "class: a form feed",
       "classDiagram\naccDescr {\nx\f\n\n  \ny  \n}\nclass A\n",
-      "classDiagram\n  accDescr {\n    x\f\n\n    y\n  }\n  class A\n",
+      "classDiagram\n  accDescr {\n    x\n\n    y\n  }\n  class A\n",
     ],
     [
       "ER: a form feed",
       "erDiagram\naccDescr {\nx\f\n\n  \ny  \n}\n",
-      "erDiagram\n  accDescr {\n    x\f\n\n    y\n  }\n",
+      "erDiagram\n  accDescr {\n    x\n\n    y\n  }\n",
     ],
     [
       "flowchart: a form feed",
       "flowchart TD\naccDescr {\nx\f\n\n  \ny  \n}\nA\n",
-      "flowchart TD\n  accDescr {\n    x\f\n\n    y\n  }\n  A\n",
+      "flowchart TD\n  accDescr {\n    x\n\n    y\n  }\n  A\n",
     ],
     [
       "Gantt: a form feed",
       "gantt\naccDescr {\nx\f\n\n  \ny  \n}\n",
-      "gantt\n  accDescr {\n    x\f\n\n    y\n  }\n",
+      "gantt\n  accDescr {\n    x\n\n    y\n  }\n",
     ],
     [
       "journey: a form feed",
       "journey\naccDescr {\nx\f\ny  \n}\n",
-      "journey\n  accDescr {\n    x\f\n    y\n  }\n",
+      "journey\n  accDescr {\n    x\n    y\n  }\n",
     ],
     [
       "quadrant: a form feed",
       "quadrantChart\naccDescr {\nx\f\ny  \n}\n",
-      "quadrantChart\n  accDescr {\n    x\f\n    y\n  }\n",
+      "quadrantChart\n  accDescr {\n    x\n    y\n  }\n",
     ],
     [
       "requirement: a form feed",
       "requirementDiagram\naccDescr {\nx\f\n\n  \ny  \n}\n",
-      "requirementDiagram\n  accDescr {\n    x\f\n\n    y\n  }\n",
+      "requirementDiagram\n  accDescr {\n    x\n\n    y\n  }\n",
     ],
     [
       "sequence: a form feed",
       "sequenceDiagram\naccDescr {\nx\f\n\n  \ny  \n}\nA->>B: x\n",
-      "sequenceDiagram\n  accDescr {\n    x\f\n\n    y\n  }\n  A ->> B: x\n",
+      "sequenceDiagram\n  accDescr {\n    x\n\n    y\n  }\n  A ->> B: x\n",
     ],
     [
       "state: a form feed",
       "stateDiagram-v2\naccDescr {\nx\f\n\n  \ny  \n}\nA\n",
-      "stateDiagram-v2\n  accDescr {\n    x\f\n\n    y\n  }\n  A\n",
+      "stateDiagram-v2\n  accDescr {\n    x\n\n    y\n  }\n  A\n",
     ],
     [
       "swimlane: a form feed",
       "swimlane-beta TB\naccDescr {\nx\f\n\n  \ny  \n}\nA-->B\n",
-      "swimlane-beta TB\n  accDescr {\n    x\f\n\n    y\n  }\n  A --> B\n",
+      "swimlane-beta TB\n  accDescr {\n    x\n\n    y\n  }\n  A --> B\n",
     ],
     [
       "timeline: a form feed",
       "timeline\naccDescr {\nx\f\n\n  \ny  \n}\n",
-      "timeline\n  accDescr {\n    x\f\n\n    y\n  }\n",
+      "timeline\n  accDescr {\n    x\n\n    y\n  }\n",
     ],
     [
       "usecase: a form feed",
       "usecase-beta\naccDescr {\nx\f\n\n  \ny  \n}\nactor A\n",
-      "usecase-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  actor A\n",
+      "usecase-beta\n  accDescr {\n    x\n\n    y\n  }\n  actor A\n",
     ],
     [
       "xychart: a form feed",
       "xychart\naccDescr {\nx\f\n\n  \ny  \n}\nline [1]\n",
-      "xychart\n  accDescr {\n    x\f\n\n    y\n  }\n  line [1]\n",
+      "xychart\n  accDescr {\n    x\n\n    y\n  }\n  line [1]\n",
     ],
     [
       "architecture: a form feed",
       "architecture-beta\naccDescr {\nx\f\n\n  \ny  \n}\nservice a(server)[A]\n",
-      "architecture-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  service a(server)[A]\n",
+      "architecture-beta\n  accDescr {\n    x\n\n    y\n  }\n  service a(server)[A]\n",
     ],
     [
       "Cynefin: a form feed",
       "cynefin-beta\naccDescr {\nx\f\n\n  \ny  \n}\n",
-      "cynefin-beta\n  accDescr {\n    x\f\n\n    y\n  }\n",
+      "cynefin-beta\n  accDescr {\n    x\n\n    y\n  }\n",
     ],
     [
       "info: a form feed",
       "info\naccDescr {\nx\f\n\n  \ny  \n}\n",
-      "info\n  accDescr {\n    x\f\n\n    y\n  }\n",
+      "info\n  accDescr {\n    x\n\n    y\n  }\n",
     ],
     [
       "packet: a form feed",
       'packet-beta\naccDescr {\nx\f\n\n  \ny  \n}\n0-7: "a"\n',
-      'packet-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  0-7: "a"\n',
+      'packet-beta\n  accDescr {\n    x\n\n    y\n  }\n  0-7: "a"\n',
     ],
     [
       "radar: a form feed",
       "radar-beta\naccDescr {\nx\f\n\n  \ny  \n}\naxis a\ncurve c{1}\n",
-      "radar-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  axis a\n  curve c {1}\n",
+      "radar-beta\n  accDescr {\n    x\n\n    y\n  }\n  axis a\n  curve c {1}\n",
     ],
     [
       "railroad: a form feed",
       'railroad-beta\naccDescr {\nx\f\n\n  \ny  \n}\nr=terminal("x");\n',
-      'railroad-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  r = terminal("x");\n',
+      'railroad-beta\n  accDescr {\n    x\n\n    y\n  }\n  r = terminal("x");\n',
     ],
     [
       "treemap: a form feed",
       'treemap-beta\naccDescr {\nx\f\n\n  \ny  \n}\n"A": 1\n',
-      'treemap\naccDescr {\n  x\f\n\n  y\n}\n  "A": 1\n',
+      'treemap\naccDescr {\n  x\n\n  y\n}\n  "A": 1\n',
     ],
     [
       "treeView: a form feed",
       'treeView-beta\naccDescr {\nx\f\n\n  \ny  \n}\n"a"\n',
-      'treeView-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  "a"\n',
+      'treeView-beta\n  accDescr {\n    x\n\n    y\n  }\n  "a"\n',
     ],
     [
       "Wardley: a form feed",
       "wardley-beta\naccDescr {\nx\f\n\n  \ny  \n}\ncomponent A [0.5, 0.5]\n",
-      "wardley-beta\n  accDescr {\n    x\f\n\n    y\n  }\n  component A [0.5, 0.5]\n",
+      "wardley-beta\n  accDescr {\n    x\n\n    y\n  }\n  component A [0.5, 0.5]\n",
     ],
   ]
-  it("a form feed at the end of a line of a description block", async () => {
+  it("a form feed at the end of a line of a description block is left out", async () => {
     for (const [, input, output] of formFeedLineEndExamples)
       await expectKept(input, output)
   })
@@ -56298,7 +56742,7 @@ const kanbanDecorationDirectiveExamples: readonly (readonly [
   [
     "kanban icon line: a comment and spaces after the directive of a card",
     "kanban\n  S\n    A\n    ::icon(z)  %%{wrap}%%  %% c  \n",
-    "kanban\n  S\n    A\n    ::icon(z)  %%{wrap}%%  %% c  \n",
+    "kanban\n  S\n    A\n    ::icon(z)  %%{wrap}%%  %% c\n",
   ],
   [
     "kanban icon line: a no-break space before the directive of a card",
@@ -57113,23 +57557,23 @@ describe("a directive that touches the `{` of an ER attribute block, before a li
   it.each([
     [
       "U+2028 after the directive",
-      'erDiagram\n  T {%%{x}%%\u2028int a} A["x;y"]\n',
-      'erDiagram\n  T { %%{x}%%\u2028int a } A["x;y"]\n',
+      'erDiagram\n  T {%%{x}%%\u2028int a} A["style:#x;y"]\n',
+      'erDiagram\n  T { %%{x}%%\u2028int a } A["style:#x;y"]\n',
     ],
     [
       "U+2029 after the directive",
-      'erDiagram\n  T {%%{x}%%\u2029int a} A["x;y"]\n',
-      'erDiagram\n  T { %%{x}%%\u2029int a } A["x;y"]\n',
+      'erDiagram\n  T {%%{x}%%\u2029int a} A["style:#x;y"]\n',
+      'erDiagram\n  T { %%{x}%%\u2029int a } A["style:#x;y"]\n',
     ],
     [
       "a space and U+2028 after the directive",
-      'erDiagram\n  T {%%{x}%% \u2028int a} A["x;y"]\n',
-      'erDiagram\n  T { %%{x}%% \u2028int a } A["x;y"]\n',
+      'erDiagram\n  T {%%{x}%% \u2028int a} A["style:#x;y"]\n',
+      'erDiagram\n  T { %%{x}%% \u2028int a } A["style:#x;y"]\n',
     ],
     [
       "U+2028 and a tab after the directive",
-      'erDiagram\n  T {%%{x}%%\u2028\tint a} A["x;y"]\n',
-      'erDiagram\n  T { %%{x}%%\u2028\tint a } A["x;y"]\n',
+      'erDiagram\n  T {%%{x}%%\u2028\tint a} A["style:#x;y"]\n',
+      'erDiagram\n  T { %%{x}%%\u2028\tint a } A["style:#x;y"]\n',
     ],
   ])("puts one space after the `{`: %s", async (_name, input, output) => {
     await expectKept(input, output)
@@ -57314,22 +57758,22 @@ it("does not count a quote in a comment line after U+2028", async () => {
 describe("a line separator after the `{` of a flowchart description block", () => {
   it.each([
     [
-      "flowchart: keeps U+2028 after the `{` on a line with an ignored `;`",
+      "flowchart: prints U+2028 after the `{` as a space on a line with an ignored `;`",
       "flowchart LR\naccDescr {\u2028  a style:#x  ;\nc}\n",
       "flowchart LR\n  accDescr {\n    a style:#x  ;\n    c\n  }\n",
     ],
     [
-      "swimlane: keeps U+2028 after the `{` on a line with an ignored `;`",
+      "swimlane: prints U+2028 after the `{` as a space on a line with an ignored `;`",
       "swimlane-beta LR\naccDescr {\u2028  a style:#x  ;\nc}\n",
       "swimlane-beta LR\n  accDescr {\n    a style:#x  ;\n    c\n  }\n",
     ],
     [
-      "flowchart: keeps U+2029 after the `{` on a line with an ignored `;`",
+      "flowchart: prints U+2029 after the `{` as a space on a line with an ignored `;`",
       "flowchart LR\naccDescr {\u2029  a style:#x  ;\nc}\n",
       "flowchart LR\n  accDescr {\n    a style:#x  ;\n    c\n  }\n",
     ],
     [
-      "flowchart: keeps U+2028 after the `{` with a space after the ignored `;`",
+      "flowchart: prints U+2028 after the `{` as a space with a space after the ignored `;`",
       "flowchart LR\naccDescr {\u2028  a style:#x  ; \nc}\n",
       "flowchart LR\n  accDescr {\n    a style:#x  ;\n    c\n  }\n",
     ],
@@ -57337,6 +57781,11 @@ describe("a line separator after the `{` of a flowchart description block", () =
       "flowchart: prints U+2028 after the `{` as a space without an ignored `;`",
       "flowchart LR\naccDescr {\u2028  a  ;\nc}\n",
       "flowchart LR\n  accDescr {\n    a  ;\n    c\n  }\n",
+    ],
+    [
+      "flowchart: keeps U+2028 after the `{` on a line that a space would change",
+      "flowchart LR\naccDescr {style\u2028:#x;\nc}\n",
+      "flowchart LR\n  accDescr {\n    style\u2028:#x;\n    c\n  }\n",
     ],
     [
       "flowchart: keeps U+2028 after the `{` on a line that is not split",
@@ -57714,17 +58163,17 @@ describe("a direction line that printing a statement on one line would make", ()
     [
       "ER: puts an attribute on a line of its own where the line of its `{` would be a direction line",
       'erDiagram\nA {\u2028int id "direction LR;"\u2028}\n',
-      'erDiagram\n  A {\n    int id "direction LR;"\u2028\n  }\n',
+      'erDiagram\n  A {\n    int id "direction LR;"\n  }\n',
     ],
     [
       "ER: moves two attributes off the line of their `{` where the second would make a direction line",
       'erDiagram\nA {\u2028int a "x;"\u2028int b "direction LR"\u2028}\n',
-      'erDiagram\n  A {\n    int a "x;" int b "direction LR"\u2028\n  }\n',
+      'erDiagram\n  A {\n    int a "x;"\n    int b "direction LR"\n  }\n',
     ],
     [
       "ER: keeps an attribute on the line of its `{` where U+2028 in its comment stops the direction line",
-      'erDiagram\nA {int a "x\u2028direction LR;"\u2028}\n',
-      'erDiagram\n  A { int a "x\u2028direction LR;"\u2028\n  }\n',
+      'erDiagram\n"style:#x"; A {int a "x\u2028direction LR;"\u2028}\n',
+      'erDiagram\n  "style:#x"; A {int a "x\u2028direction LR;"\u2028}\n',
     ],
     [
       "ER: keeps a classDef over lines as written before a lower case direction value",
@@ -57733,18 +58182,18 @@ describe("a direction line that printing a statement on one line would make", ()
     ],
     [
       "ER: keeps an attribute on the line of its `{` where U+2028 after a directive stays",
-      'erDiagram\nA {%%{init: {}}%%\u2028int id "direction LR;"\u2028}\n',
-      'erDiagram\n  A { %%{init: {}}%%\u2028int id "direction LR;"\u2028\n  }\n',
+      'erDiagram\n"style:#x"; A {%%{init: {}}%%\u2028int id "direction LR;"\u2028}\n',
+      'erDiagram\n  "style:#x"; A {%%{init: {}}%%\u2028int id "direction LR;"\u2028}\n',
     ],
     [
       "ER: keeps an attribute on the line of its `{` where U+2028 before a directive stays",
-      'erDiagram\nA {\u2028%%{init: {}}%%int id "direction LR;"\u2028}\n',
-      'erDiagram\n  A {\u2028%%{init: {}}%%int id "direction LR;"\u2028\n  }\n',
+      'erDiagram\n"style:#x"; A {\u2028%%{init: {}}%%int id "direction LR;"\u2028}\n',
+      'erDiagram\n  "style:#x"; A {\u2028%%{init: {}}%%int id "direction LR;"\u2028}\n',
     ],
     [
       "ER: keeps two attributes on the line of their `{` where U+2028 before a directive between them stays",
-      'erDiagram\nA {\u2028int a "x"\u2028%%{init: {}}%%int id "direction LR;"\u2028}\n',
-      'erDiagram\n  A { int a "x"\u2028%%{init: {}}%%int id "direction LR;"\u2028\n  }\n',
+      'erDiagram\n"style:#x"; A {\u2028int a "x"\u2028%%{init: {}}%%int id "direction LR;"\u2028}\n',
+      'erDiagram\n  "style:#x"; A {\u2028int a "x"\u2028%%{init: {}}%%int id "direction LR;"\u2028}\n',
     ],
     [
       "ER: drops the U+2028 of two attribute lines where a space leaves the line rule the same `;`",
@@ -57758,8 +58207,8 @@ describe("a direction line that printing a statement on one line would make", ()
     ],
     [
       "ER: puts a space between two attributes after the line of `{` where the second starts with `*`",
-      'erDiagram\nA {\u2028int a "x;"\u2028*int b "direction LR"\u2028}\n',
-      'erDiagram\n  A {\n    int a "x;" *int b "direction LR"\u2028\n  }\n',
+      'erDiagram\n"style:#x"; A {\u2028int a "x;"\u2028*int b "direction LR"\u2028}\n',
+      'erDiagram\n  "style:#x"; A {\u2028int a "x;"\u2028*int b "direction LR"\u2028}\n',
     ],
     [
       "requirement: keeps U+2028 between a relationship with a `;` and a direction line",
@@ -57769,12 +58218,12 @@ describe("a direction line that printing a statement on one line would make", ()
     [
       "ER: joins a style where U+2028 after a directive stays before the style with the direction",
       "erDiagram\nstyle A x:y,%%{init: {}}%%\u2028\n:direction LR\n",
-      "erDiagram\n  style A x:y,%%{init: {}}%%\u2028 :direction LR\n",
+      "erDiagram\n  style A x: y,%%{init: {}}%%\u2028 : direction LR\n",
     ],
     [
       "ER: joins a style where U+2028 before a directive stays before an earlier style",
       "erDiagram\nstyle A x:y,\u2028%%{init: {}}%%a:b,\u2028\n:direction LR\n",
-      "erDiagram\n  style A x:y,\u2028%%{init: {}}%%a:b, :direction LR\n",
+      "erDiagram\n  style A x: y,\u2028%%{init: {}}%%a: b, : direction LR\n",
     ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)
@@ -58000,27 +58449,27 @@ describe("a `;` that keeps a direction and its value apart", () => {
     [
       "ER: drops the `;` of a style where U+2028 and a directive after a `,` stay",
       "erDiagram\nstyle A x:y,\u2028%%{init: {}}%%\n:direction;\nLR\n",
-      "erDiagram\n  style A x:y,\u2028%%{init: {}}%%\n    :direction\n  LR\n",
+      "erDiagram\n  style A x: y,\u2028%%{init: {}}%%\n    : direction\n  LR\n",
     ],
     [
       "ER: drops the `;` of a style where U+2029 and a directive after a `,` stay",
       "erDiagram\nstyle A x:y,\u2029%%{init: {}}%%\n:direction;\nLR\n",
-      "erDiagram\n  style A x:y,\u2029%%{init: {}}%%\n    :direction\n  LR\n",
+      "erDiagram\n  style A x: y,\u2029%%{init: {}}%%\n    : direction\n  LR\n",
     ],
     [
       "ER: drops the `;` of a classDef where U+2028 and a directive after a `,` stay",
       "erDiagram\nclassDef c x:y,\u2028%%{init: {}}%%\n:direction;\nLR\n",
-      "erDiagram\n  classDef c x:y,\u2028%%{init: {}}%%\n    :direction\n  LR\n",
+      "erDiagram\n  classDef c x: y,\u2028%%{init: {}}%%\n    : direction\n  LR\n",
     ],
     [
       "ER: drops the `;` of a style where U+2028 and a directive stay on the line of the `;`",
       "erDiagram\nstyle A x:y,\u2028%%{init: {}}%%:direction;\nLR\n",
-      "erDiagram\n  style A x:y,\u2028%%{init: {}}%%:direction\n  LR\n",
+      "erDiagram\n  style A x: y,\u2028%%{init: {}}%%: direction\n  LR\n",
     ],
     [
       "ER: drops the `;` of a style where U+2028 after a directive stays",
       "erDiagram\nstyle A x:y,%%{init: {}}%%\u2028\n:direction;\nLR\n",
-      "erDiagram\n  style A x:y,%%{init: {}}%%\u2028 :direction\n  LR\n",
+      "erDiagram\n  style A x: y,%%{init: {}}%%\u2028 : direction\n  LR\n",
     ],
     [
       "ER: drops U+2028 after a directive with the `;` on a later line",
@@ -58155,7 +58604,7 @@ describe("a `;` that keeps a direction and its value apart", () => {
     [
       "ER: drops the `;` of a style where a directive line keeps the line break before the direction",
       "erDiagram\nstyle A x:y, \n%%{x}%%\n:direction;\nLR\n",
-      "erDiagram\n  style A x:y, \n    %%{x}%%\n    :direction\n  LR\n",
+      "erDiagram\n  style A x: y, \n    %%{x}%%\n    : direction\n  LR\n",
     ],
     [
       "ER: keeps the `;` of a style after U+2028 on a line printed as written",
@@ -58277,8 +58726,8 @@ describe("an ER style `;` that is dropped on a line that keeps its styles as wri
     ],
     [
       "ER: drops U+2028 with the `;` of a classDef with a directive inside its style",
-      "erDiagram\nclassDef c fi%%{init: {}}%%ll:red\u2028;\n%% c\nB\n",
-      "erDiagram\n  classDef c fi%%{init: {}}%%ll:red\n  %% c\n  B\n",
+      "erDiagram\nclassDef c fill%%{init: {}}%%:red\u2028;\n%% c\nB\n",
+      "erDiagram\n  classDef c fill%%{init: {}}%%:red\n  %% c\n  B\n",
     ],
     [
       "ER: drops U+2028 with the `;` before an empty line that follows the comment line",
@@ -58588,8 +59037,13 @@ describe("a line separator on an agentflow line with semicolons", () => {
     ],
     [
       "agentflow: keeps U+2028 when only a space would hide a `;`",
+      'agentflow-beta TB\nA["style"]-->\u2028B[":#x"] --> accDescr; %%{init: {}}%%\n',
+      'agentflow-beta TB\n  A["style"] -->\u2028B[":#x"] --> accDescr; %%{init: {}}%%\n',
+    ],
+    [
+      "agentflow: joins U+2028 where the `;` before a directive is left out",
       'agentflow-beta TB\nA["style"]-->\u2028B[":#x"]; %%{init: {}}%%\n',
-      'agentflow-beta TB\n  A["style"] -->\u2028B[":#x"]; %%{init: {}}%%\n',
+      'agentflow-beta TB\n  A["style"] --> B[":#x"] %%{init: {}}%%\n',
     ],
     [
       "agentflow: keeps U+2028 between statements to keep a label's `;`",
@@ -59804,7 +60258,7 @@ const valueLineBeforeACommentLineExamples: readonly (readonly [
   [
     "a title or an accessibility line before a comment line that no text follows: a treemap title that ends in an ignored `;`",
     'treemap\ntitle style:#x; \u2028 %%{x}%%  %% c\n\n"A":1\n',
-    'treemap\ntitle style:#x\n%%{x}%%%% c\n\n  "A": 1\n',
+    'treemap\ntitle style:#x\n%%{x}%% %% c\n\n  "A": 1\n',
   ],
   [
     "a title or an accessibility line before a comment line that no text follows: a treeView keeps the line before two directives with whitespace between them",
@@ -59870,6 +60324,26 @@ const valueLineBeforeACommentLineExamples: readonly (readonly [
     "a title or an accessibility line before a comment line that no text follows: a treeView with a vertical line only is not one of box lines",
     'treeView-beta\ntitle T\u2028%% c\n%%{x}%% %%{y}%%\n│\n"R"\n',
     'treeView-beta\n  title T\n  %% c\n%%{x}%%%%{y}%%\n  │\n  "R"\n',
+  ],
+  [
+    "a title or an accessibility line before a comment line that no text follows: a treeView prints one space before a directive that stays on its title line",
+    "treeView-beta\ntitle \u2028 %%{x}%%\n%% c\n\u00a0\n  a\n",
+    "treeView-beta\n  title %%{x}%%\n  %% c\n\n  a\n",
+  ],
+  [
+    "a title or an accessibility line before a comment line that no text follows: a treeView prints one space before a directive that stays on its accTitle line",
+    "treeView-beta\naccTitle: \u2028 %%{x}%%\n%% c\n  \n  a\n",
+    "treeView-beta\n  accTitle: %%{x}%%\n  %% c\n\n  a\n",
+  ],
+  [
+    "a title or an accessibility line before a comment line that no text follows: a treeView prints one space before a directive that a no-break space after the character precedes",
+    "treeView-beta\ntitle T\u2028\u00a0%%{x}%%\n%% c\n\u00a0\n  a\n",
+    "treeView-beta\n  title T %%{x}%%\n  %% c\n\n  a\n",
+  ],
+  [
+    "a title or an accessibility line before a comment line that no text follows: a treemap prints one space before each directive that stays on its title line",
+    'treemap\ntitle T \u2029 %%{x}%%\u2028%%{y}%%\n%% c\n  \n"A":1\n',
+    'treemap\ntitle T %%{x}%% %%{y}%%\n  %% c\n\n  "A": 1\n',
   ],
 ]
 

@@ -997,6 +997,8 @@ mindmap
 ただし、図の CSS が読めるクラスの後ろなど、
 [行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
 が挙げる所は除きます。
+アイコンのテキストの先頭のディレクティブは、下で述べるとおり、
+接していても後ろに空白 1 つを置きます。
 形の開きの直後か閉じの直前のディレクティブは、行の単位ではなく、
 形のテキストの一部として働きます。
 そこで何が残るかは、後ろの段落に書きます。
@@ -1018,10 +1020,11 @@ mermaid.js は、U+2028 か U+2029 が切るディレクティブを、mindmap �
 クラスの行のほかでは拒否します（`a[t %%{init: {`、U+2028、
 `}}%% u]` は変えません。形のテキストは書かれたまま残るので、`a[  t %%{init: {`、
 U+2028、`}}%% u  ]` の中の空白も変えません。[形](#形)を参照）。
-クラスの行では、ディレクティブの前後に何があっても（空白、タブ、U+00A0、
-`%%` のテキスト、別のディレクティブ、テキスト）、
-行を書かれたまま残します（`:::c`、空白 2 つ、`%%{init: {`、U+2028、`}}%%`、
-空白 2 つは変えません）。
+クラスの行では、最初のディレクティブの前の空白とタブを空白 1 つにして、
+行末の空白とタブを落とします。
+どちらも `class` 属性の空白でしかないためです。
+`:::c`、空白 2 つ、`%%{init: {`、U+2028、`}}%%`、空白 2 つは、
+`:::c %%{init: {`、U+2028、`}}%%` と印字します。
 形かアイコンの後では、最後のディレクティブの後の、
 空白でもタブでもない空白文字（U+000B、U+000C、改行しない空白、U+1680、
 U+2000 から U+200A、U+2028、U+2029、U+202F、U+205F、U+3000、U+FEFF）も除き、
@@ -1030,11 +1033,11 @@ U+2000 から U+200A、U+2028、U+2029、U+202F、U+205F、U+3000、U+FEFF）も
 `%%{x}%%` も同じです）。
 形かアイコンの後の改行しない空白を空白にするのは、空白に見えて、
 別の文字であることを読み手が見分けられないためです。
-クラスの後では、最後のディレクティブの後にそのような文字があるときと、
-ディレクティブの後に `%%` があるときは、ディレクティブの後の空白を含め、
-行は書かれたまま残ります。
-`:::c`、`%%{x}%%`、U+3000、空白 2 つは、変えません。
-`:::c`、空白 2 つ、`%%{x}%%`、空白 2 つ、`%% c`、空白 2 つも、変えません。
+クラスの後では、最後のディレクティブの後のそのような文字と、
+ディレクティブの後の `%%` は書かれたまま残し、行末の空白とタブは落とします。
+`:::c`、`%%{x}%%`、U+3000、空白 2 つは、空白 2 つを除いて印字します。
+`:::c`、空白 2 つ、`%%{x}%%`、空白 2 つ、`%% c`、空白 2 つは、
+`:::c %%{x}%% %% c` と印字します。
 U+3000 を残すのは、ノードのテキストがそれを持つからで、空白に替えると、
 対象にするどの版でも、
 別の図を描きます（詳しくは
@@ -1103,11 +1106,30 @@ U+2029 があるときも、書かれたまま残ります。
 [test: a directive that holds a U+2029 on a class line of a mindmap node]
 [test: a directive that holds a U+2028 in the text of a shape of a mindmap node]
 [test: a directive that holds a U+2029 in the text of a shape of a mindmap node]
+[test: U+3000, spaces, and U+2028 after the directive of a class line]
+[test: U+3000, spaces, and U+2029 after the directive of a class line]
+[test: %% text, spaces, and U+2028 after the directive of a class line]
+[test: spaces and U+2028 after a directive cut by U+2028 on a class line]
+[test: spaces and U+2028 that end the text after the directive of a class line]
+[test: U+2028 before the spaces after the directive of a class line]
+[test: spaces, U+2028, and a comment after the directive of a class line]
+[fixture: directives/line-end-class-line-text-after-a-directive-trimmed]
+[fixture: directives/line-end-class-line-semicolon-before-a-directive-spaced]
 
 2 つの単位の間のディレクティブは、その場に残します。
 テキストの中のディレクティブは、テキストの一部です。
 
 [fixture: directives/between-units] [fixture: directives/inside-a-text]
+
+アイコンのテキストの先頭のディレクティブと、
+それに接する語の間には空白を 1 つ置きます（`::icon(%%{init: {}}%%x)` は
+`::icon(%%{init: {}}%% x)` と印字します）。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) がこの形を与えます。
+Prettier は `x = [/*c*/1];` を `x = [/*c*/ 1];` と印字するからです。
+図の CSS がクラスのテキストを読める場合、行は書かれたまま残します。
+
+[fixture: directives/directive-at-the-start-of-an-icon-spaced]
+[fixture: directives/directive-at-the-start-of-an-icon-with-a-run-spaced]
 
 形の開きの直後か閉じの直前のディレクティブは、形の裸のテキストに接したまま残し、
 ディレクティブとテキストの間の空白とタブも、空白の連なりやタブを含め、

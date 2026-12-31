@@ -61,6 +61,7 @@ import {
   accessibilityTextSlots,
   cutDirectiveTextSlots,
   singleTabTextSlots,
+  spaceSplitTextSlots,
   blankTextSlots,
   c4ArgumentFields,
   c4NameFields,
@@ -292,6 +293,19 @@ function collapseRunsKeepingSingleTabs(text: string): string {
 }
 
 /**
+ * The text with each run of spaces and tabs replaced by one space, except a run
+ * that starts or ends with a tab. mermaid.js separates the words of such a text
+ * at spaces alone, so that this tab is a character of the word that it touches.
+ */
+function collapseRunsKeepingTabsAtWords(text: string): string {
+  const characters = [...text]
+  return replaceRuns(
+    characters,
+    (start, end) => characters[start] === "\t" || characters[end - 1] === "\t",
+  )
+}
+
+/**
  * The text with each run of spaces and tabs replaced by one space, except the
  * runs inside the parts that `findParts` finds in it. mermaid.js reads the text
  * of a `link`, `links`, or `properties` statement instead of drawing it, and a
@@ -363,6 +377,7 @@ interface CollapseOptions {
   readonly endsDrawnTheSame?: boolean
   readonly tabs?: boolean
   readonly singleTabs?: boolean
+  readonly tabsAtWords?: boolean
   readonly inParts?: ReadParts
   readonly keptHead?: number
 }
@@ -392,6 +407,7 @@ function findCollapse(
   if (options.tabs === true)
     return (text) => collapseRunsKeepingTabs(text, html)
   if (options.singleTabs === true) return collapseRunsKeepingSingleTabs
+  if (options.tabsAtWords === true) return collapseRunsKeepingTabsAtWords
   if (options.inParts === "link parts")
     return (text) => collapseRunsOutsideParts(text, findLinkParts)
   if (options.inParts === "JSON strings")
@@ -883,6 +899,26 @@ function holdsRemovedBesidesSemicolons(
 }
 
 /**
+ * The text at `[start, end)` without its closed directives: mermaid.js removes
+ * them before it reads the text, so a line break inside one is no line break of
+ * the text.
+ */
+function withoutClosedDirectives(
+  source: Source,
+  start: number,
+  end: number,
+): string {
+  let read = ""
+  let position = start
+  for (const item of findTriviaBetween(source, start, end)) {
+    if (item.type !== "Directive" || !item.closed) continue
+    read += source.text.slice(position, item.range[0])
+    position = item.range[1]
+  }
+  return read + source.text.slice(position, end)
+}
+
+/**
  * What decides the runs of the text at `[start, end)`, which a `;` that the
  * line rule ignores may end (see `findTextEnd`): where the text ends, where its
  * head ends, and whether the text keeps its runs as written. The head is the
@@ -919,8 +955,7 @@ function readRunsOfText(
   const keepsCharacters =
     keepsRunsByTag(source, start, textEnd) ||
     (!apartFromWhiteSpace && isReachedByWhiteSpace(source, start, textEnd)) ||
-    // A line break inside a directive that ends the text is none of the text.
-    [...source.text.slice(start, headEnd)].some(
+    [...withoutClosedDirectives(source, start, headEnd)].some(
       (character) =>
         character === "\n" ||
         character === "\r" ||
@@ -1111,7 +1146,7 @@ function staysAsWrittenApartFromWhiteSpace(
 /**
  * Whether `white-space` can reach the text at `[start, end)`: the frontmatter or
  * a directive declares it in a rule (see `settingsDeclareWhiteSpace`), or a
- * `classDef` closes its rule and declares it in a rule of its own, which reach
+ * `classDef` declares it in a rule other than that of its class, which reach
  * every text that mermaid.js draws, or the settings declare it directly in the
  * rule of the figure and the text inherits it (see `isInheritingText`), or a
  * statement that names it reaches the text (see `findStyledTexts`). A text of an
@@ -1626,12 +1661,14 @@ type ReadParts = "link parts" | "JSON strings"
  * between its words, so that only the runs at the ends are printed as one space
  * (`"between words"`), the runs of tabs alone, so that every other run is
  * printed as one space (`"tabs"`), a tab that stands alone (`"single tabs"`,
- * see `singleTabTextSlots`), those inside the parts that mermaid.js reads
+ * see `singleTabTextSlots`), those that start or end with a tab (`"tabs at
+ * words"`, see `spaceSplitTextSlots`), those inside the parts that mermaid.js reads
  * (see `ReadParts`), so that every other run is printed as one space, or all of
  * them (`"all"`), as in the text of a `details` statement, which mermaid.js
  * reads as the `id` of an element of the page.
  */
-type KeptRuns = "between words" | "tabs" | "single tabs" | "all" | ReadParts
+type KeptRuns =
+  "between words" | "tabs" | "single tabs" | "tabs at words" | "all" | ReadParts
 
 /** A text found in the tree: its range, and what decides how it is collapsed. */
 interface FoundText {
@@ -1801,9 +1838,11 @@ function findTexts(source: Source): Texts {
         unreachedOnly.push(range)
       } else if (
         (ranges.length === 0 || range[0] >= ranges[ranges.length - 1][1]) &&
-        !source.text
-          .slice(range[0], findTextEnd(source, range[0], range[1]).end)
-          .includes("\n")
+        !withoutClosedDirectives(
+          source,
+          range[0],
+          findTextEnd(source, range[0], range[1]).end,
+        ).includes("\n")
       ) {
         ranges.push(range)
         if (blank) blanks.add(range[0])
@@ -2008,16 +2047,18 @@ function findSlots(
   const all = textSlots[node.type] ?? []
   const ends = endTextSlots[node.type] ?? []
   if (!settingsDisableHtmlLabels(source)) return { all, ends }
-  if (node.type === "BlockShape") return { all: [], ends: all }
+  if (node.type === "BlockShape" || node.type === "BlockArrowShape")
+    return { all: [], ends: all }
   if (node.type === "ClassAttribute") return { all, ends: [] }
   return { all, ends }
 }
 
 /**
  * Which runs stay in the text that the field `key` of the statement `node`
- * holds, for a text of a sequence diagram that mermaid.js reads instead of
- * drawing it (see `linkTextSlots`, `jsonTextSlots`, and
- * `elementIdTextSlots`).
+ * holds, where mermaid.js does not only draw that text: it reads it (see
+ * `linkTextSlots`, `jsonTextSlots`, and `elementIdTextSlots`), or a tab in it
+ * can be a character of it (see `singleTabTextSlots` and
+ * `spaceSplitTextSlots`).
  */
 function findReadRuns(node: Node, key: string): KeptRuns | undefined {
   if (linkTextSlots[node.type]?.includes(key) === true) return "link parts"
@@ -2025,6 +2066,8 @@ function findReadRuns(node: Node, key: string): KeptRuns | undefined {
   if (elementIdTextSlots[node.type]?.includes(key) === true) return "all"
   if (singleTabTextSlots[node.type]?.includes(key) === true)
     return "single tabs"
+  if (spaceSplitTextSlots[node.type]?.includes(key) === true)
+    return "tabs at words"
   return undefined
 }
 
@@ -2044,11 +2087,9 @@ function describeTags(
 
 /**
  * Records the ranges of the texts below `node` in the fields of the slots.
- * `keeps` tells which runs stay in `node` as a text of a sequence diagram,
- * which the statement that holds it decides: the runs of tabs alone where
- * mermaid.js can wrap the text (see `canWrapText`), or the runs in the parts
- * that mermaid.js reads of a `link`, `links`, or `properties` statement, or all
- * the runs of a `details` statement (see `findReadRuns`).
+ * `keeps` tells which runs stay in the texts of `node`, which the statement that
+ * holds them decides: the runs of tabs alone where mermaid.js can wrap the text
+ * (see `canWrapText`), or those that `findReadRuns` names for its field.
  */
 function collectTexts(
   source: Source,
@@ -2251,6 +2292,7 @@ export function collapseTextAtoms(
           endsDrawnTheSame: texts.endsDrawnTheSame.has(text[0]),
           tabs: kept === "tabs",
           singleTabs: kept === "single tabs",
+          tabsAtWords: kept === "tabs at words",
           inParts:
             kept === "link parts" || kept === "JSON strings" ? kept : undefined,
           keptHead: texts.keptHeads.get(text[0]),

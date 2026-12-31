@@ -24,7 +24,9 @@ import {
   printDecoration,
   joinDecorationWords,
   collectDecorationWordEdits,
+  collectIconWordEdits,
   joinDecorationLines,
+  trimBlanksEnd,
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
 import {
@@ -220,15 +222,10 @@ function layoutKanbanText(
       // whitespace at its end, which the figure depends on (see
       // `printKanbanText`), so only a line whose text does not end with such
       // an id prints the end of its text.
-      if (holdsBareId(line.node)) return keptAsWritten(start, line.range[1])
+      const end = findPrintedEnd(source, line)
+      if (holdsBareId(line.node)) return keptAsWritten(start, end)
       if (!holdsOpenDirective(source, [start, line.range[1]])) {
-        return keptWithDirectiveEnd(
-          source,
-          start,
-          line.range[1],
-          "oneSpace",
-          wordEdits,
-        )
+        return keptWithDirectiveEnd(source, start, end, "oneSpace", wordEdits)
       }
       // A directive that is not closed takes the rest of the text: its
       // spaces and tabs at the end of the line go (docs/kanban.md, Final
@@ -309,10 +306,27 @@ function collectKanbanWordEdits(
   node: KanbanLine["node"],
 ): readonly TextEdit[] {
   if (node.type === "KanbanIconStatement")
-    return collectDecorationWordEdits(source, node.icon.range)
+    return collectIconWordEdits(source, node.icon.range)
   if (node.type === "KanbanClassStatement")
     return collectDecorationWordEdits(source, node.cssClass.range)
   return []
+}
+
+/**
+ * Where the printed line ends: before the spaces and tabs at the end of a line
+ * that holds a comment or that ends in a data block, and at the end of the line
+ * otherwise. An id with no shape can go on after a comment that it holds, over a
+ * U+2028, and the spaces at its end are drawn.
+ */
+export function findPrintedEnd(source: Source, line: KanbanLine): number {
+  const { node, range } = line
+  const end = range[0] + trimBlanksEnd(source.text.slice(...range)).length
+  const endsWithDataBlock =
+    node.type === "KanbanNode" && node.data.at(-1)?.range[1] === end
+  const last = findTriviaBetween(source, ...range).at(-1)
+  const endsWithComment =
+    last?.type === "Comment" && (last.range[1] >= end || !holdsBareId(node))
+  return endsWithDataBlock || endsWithComment ? end : range[1]
 }
 
 /** Whether a directive that starts in `[from, to)` is not closed. */
