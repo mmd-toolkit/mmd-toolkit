@@ -3581,6 +3581,20 @@ whitespace-between-tokens/link-style-directive-touching-a-divided-fill]
 whitespace-between-tokens/swimlane-link-style-directive-before-the-styles-kept]
 [fixture: whitespace-between-tokens/link-style-directive-before-stroke]
 [fixture: whitespace-between-tokens/swimlane-link-style-directive-before-stroke]
+[fixture: whitespace-between-tokens/default-link-style-directive-before-stroke]
+[fixture:
+whitespace-between-tokens/swimlane-default-link-style-directive-before-stroke]
+[fixture: whitespace-between-tokens/link-style-run-before-stroke] [fixture:
+whitespace-between-tokens/link-style-run-before-stroke-without-look] [fixture:
+whitespace-between-tokens/default-link-style-run-before-stroke] [fixture:
+whitespace-between-tokens/swimlane-link-style-run-before-stroke] [fixture:
+whitespace-between-tokens/link-style-run-before-fill] [fixture:
+whitespace-between-tokens/default-link-style-run-before-fill] [fixture:
+whitespace-between-tokens/link-style-tab-before-stroke] [fixture:
+whitespace-between-tokens/link-style-run-after-interpolate] [fixture:
+whitespace-between-tokens/link-style-run-and-directive-before-stroke] [fixture:
+whitespace-between-tokens/link-style-divided-stroke-with-numbers] [fixture:
+whitespace-between-tokens/swimlane-link-style-divided-fill]
 
 The first whitespace after the digits of a hexadecimal escape before the `:`
 stays as well, and the whitespace after it goes, as before any `:`:
@@ -3608,7 +3622,8 @@ the exception, kept as written (see [Direction](#direction)).
 whitespace-between-tokens/subgraph-quoted-name-runs-kept]
 
 In a `style`, `linkStyle`, or `classDef` statement, the whitespace before the
-first style, which the statement rule of mermaid.js reads, becomes one space. A
+first style, which the statement rule of mermaid.js reads, becomes one space,
+but for the run before a first style of a `linkStyle` that is described below. A
 directive before the first style has a space on each side, as in any gap of one
 space (see [Directives](#directives)): `style A %%{init: {}}%%fill:red` is
 printed `style A %%{init: {}}%% fill:red`, and
@@ -3626,8 +3641,15 @@ add `fill:none` to the link (see
 also where a directive divides that word, is printed so in any `linkStyle`,
 numbered or `default`: with the `handDrawn` look, a space read before it takes
 the colour of the arrowhead away in some of the versions that count.
-`linkStyle default %%{init: {}}%%stroke:red` stays as written. The first style
-follows one space in [ER](./er.md#styles-and-classes) and
+`linkStyle default %%{init: {}}%%stroke:red` stays as written. For the same
+reason, a run of two or more whitespace characters before a `fill` after link
+numbers, or, where the text sets the look to `handDrawn`, before a `stroke:`,
+stays as written: mermaid.js reads the characters after the first one as a part
+of the style, and `linkStyle 0  stroke:red` stays. With a directive in such a
+run, the directive gets the one space on each side that it has elsewhere, which
+is read as two characters too. A single tab there is drawn as a space is, and is
+printed as one space. The first style follows one space in
+[ER](./er.md#styles-and-classes) and
 [requirement](./requirement.md#styles-and-classes) diagrams, and
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the same first-style gap here. A run of spaces and tabs between the words of a

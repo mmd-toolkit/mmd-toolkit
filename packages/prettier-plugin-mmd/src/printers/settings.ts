@@ -451,6 +451,14 @@ export function settingsDisableHtmlLabels(source: Source): boolean {
 }
 
 /**
+ * Whether the settings set the look `handDrawn`, under which mermaid.js reads
+ * the styles of a link for the colour of its arrowheads.
+ */
+export function settingsSetHandDrawn(source: Source): boolean {
+  return findConfiguration(source).look === "handDrawn"
+}
+
+/**
  * Whether an init directive leaves a `config` for mermaid.js to move under the
  * name of the diagram type: only a directive that stands alone does (see
  * `readDirectiveSettings`).

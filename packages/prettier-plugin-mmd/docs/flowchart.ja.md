@@ -3595,6 +3595,19 @@ flowchart と swimlane では、U+2028 と U+2029 より前にある、
 whitespace-between-tokens/swimlane-link-style-directive-before-the-styles-kept]
 [fixture: whitespace-between-tokens/link-style-directive-before-stroke]
 [fixture: whitespace-between-tokens/swimlane-link-style-directive-before-stroke]
+[fixture: whitespace-between-tokens/default-link-style-directive-before-stroke]
+[fixture: whitespace-between-tokens/swimlane-default-link-style-directive-before-stroke]
+[fixture: whitespace-between-tokens/link-style-run-before-stroke]
+[fixture: whitespace-between-tokens/link-style-run-before-stroke-without-look]
+[fixture: whitespace-between-tokens/default-link-style-run-before-stroke]
+[fixture: whitespace-between-tokens/swimlane-link-style-run-before-stroke]
+[fixture: whitespace-between-tokens/link-style-run-before-fill]
+[fixture: whitespace-between-tokens/default-link-style-run-before-fill]
+[fixture: whitespace-between-tokens/link-style-tab-before-stroke]
+[fixture: whitespace-between-tokens/link-style-run-after-interpolate]
+[fixture: whitespace-between-tokens/link-style-run-and-directive-before-stroke]
+[fixture: whitespace-between-tokens/link-style-divided-stroke-with-numbers]
+[fixture: whitespace-between-tokens/swimlane-link-style-divided-fill]
 
 同じく、16 進のエスケープの数字の後ろで `:` の前にある最初の空白も残し、
 その後ろの空白は、ほかの `:` の前と同じく除きます。
@@ -3628,6 +3641,7 @@ U+2028 と U+2029 は、その場所に残します。
 
 `style`・`linkStyle`・`classDef` の文では、最初のスタイルの前の空白は、
 mermaid.js の文の規則が読むものなので、空白 1 つにします。
+ただし、後で述べる `linkStyle` の最初のスタイルの前の連なりは除きます。
 最初のスタイルの前のディレクティブは、空白 1 つの隙間と同じに、
 両側に空白を 1 つずつ置きます（[ディレクティブ](#ディレクティブ)を参照）。
 `style A %%{init: {}}%%fill:red` は、
@@ -3652,6 +3666,16 @@ mermaid.js の文の規則が読むものなので、空白 1 つにします。
 見た目が `handDrawn` のとき、その前の空白が読まれると、
 数えるバージョンの一部が矢じりの色を落とすからです。
 `linkStyle default %%{init: {}}%%stroke:red` は書かれたまま残ります。
+同じ理由で、リンク番号の後の `fill` の前と、
+テキストが見た目を `handDrawn` にするときの `stroke:` の前にある
+2 文字以上の空白は、
+書かれたまま残します。
+mermaid.js が 2 文字目からをスタイルの一部として読むからで、
+`linkStyle 0  stroke:red` はそのままです。
+そのような連なりにディレクティブがあるときは、
+ほかの所と同じく両側に空白を 1 つずつ置きます。
+これも 2 文字として読まれます。
+そこにあるタブ 1 文字は空白と同じに描かれるので、空白 1 つで印字します。
 最初のスタイルの前は、
 [ER](./er.ja.md#スタイルとクラス) と
 [requirement](./requirement.ja.md#スタイルとクラス) の図でも空白 1 つです。
