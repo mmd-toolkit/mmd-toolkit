@@ -68,8 +68,9 @@ import {
 import {
   classContinuesOnNextLine,
   findBlockBraces,
+  findLineFeedGaps,
   findStatementKeptBreaks,
-  joinsClassStatement,
+  keepsEveryRequirementBreak,
 } from "./requirement-layout.ts"
 import { findSankeyKeptLines } from "./sankey-kept-lines.ts"
 import type { Source } from "./source.ts"
@@ -223,7 +224,8 @@ function directiveTextWithoutQuotes(
  * The range of the printed line that holds the text from `start` to `end` of
  * the statement `node` of a requirement or quadrant diagram: the statement
  * joins its lines, but for the line breaks that it keeps (see
- * `findKeptBreaks`).
+ * `findKeptBreaks`), or all of them where it keeps every one (see
+ * `keepsEveryRequirementBreak`).
  */
 function findPrintedLine(
   source: Source,
@@ -233,9 +235,15 @@ function findPrintedLine(
 ): Range {
   let from = lineStartOf(source, node.range[0])
   let to = lineEndOf(source, node.range[1] - 1)
-  for (const lineFeed of findStatementKeptBreaks(source, node)) {
-    if (lineFeed < start) from = Math.max(from, lineFeed + 1)
-    else if (lineFeed >= end) to = Math.min(to, lineFeed)
+  const breaks = keepsEveryRequirementBreak(source, node)
+    ? findLineFeedGaps(source, node)
+    : [...findStatementKeptBreaks(source, node)].map((lineFeed): Range => [
+        lineFeed,
+        lineFeed + 1,
+      ])
+  for (const [breakStart, breakEnd] of breaks) {
+    if (breakEnd <= start) from = Math.max(from, breakEnd)
+    else if (breakStart >= end) to = Math.min(to, breakStart)
   }
   return [from, to]
 }
@@ -256,8 +264,10 @@ function findPrintedLine(
  * between two units, where a word takes no space. A statement that a comment
  * region cuts is printed as written, a block up to its `{`, and so keeps every
  * line feed there (docs/requirement.md, Line separators), as does a `class`
- * statement that cannot be joined. A line feed of a region that joins lines is
- * not one that mermaid.js reads.
+ * statement that cannot be joined and a statement that a string after a style
+ * starts and whose line breaks stay (docs/requirement.md, Statements one per
+ * line). A line feed of a region that joins lines is not one that mermaid.js
+ * reads.
  */
 function runsOnUnquoted(
   _before: string,
@@ -275,8 +285,7 @@ function runsOnUnquoted(
       : to
   const keepsEveryBreak =
     holdsJoiningRegion(source, from, writtenEnd) ||
-    (node.type === "RequirementClassStatement" &&
-      !joinsClassStatement(source, node))
+    keepsEveryRequirementBreak(source, node)
   if (node.type === "RequirementClassStatement") {
     if (!classContinuesOnNextLine(source, node, keepsEveryBreak, start))
       return false

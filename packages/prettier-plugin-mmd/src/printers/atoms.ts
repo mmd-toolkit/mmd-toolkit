@@ -160,6 +160,8 @@ export interface AtomLayout {
    * level deeper, such as the `}` that closes an `accDescr` block.
    */
   readonly outdented: ReadonlySet<number>
+  /** Whether comment lines inside the statement start at its indentation too. */
+  readonly triviaAtStatementIndentation?: boolean
   /**
    * The `{` and the `}` of an `accDescr` block. A `{` that starts a line of
    * its own stands at the level of its line, and the `}` stands at that level
@@ -211,7 +213,7 @@ export interface AtomLayout {
    * directives, or, where the gap has no such line, right after the line before
    * the gap: the lines that follow are empty once mermaid.js removes their
    * directives, and the atom comes after them (docs/state.md, Composite
-   * states; docs/requirement.md, Styles and classes).
+   * states; docs/requirement.md, Styles and classes, and Blank lines).
    */
   readonly statementEndingGapsBefore?: ReadonlySet<number>
   /** Exact gaps after hidden forms, including a consumed LF outside the node. */
@@ -766,7 +768,9 @@ export function printAtoms(
               (line.startsWithCommentLine
                 ? undefined
                 : indentation.otherTriviaLines) ??
-              indentation.trivia)
+              (layout.triviaAtStatementIndentation === true
+                ? indentation.statement
+                : indentation.trivia))
           breakCurrentLine(
             line.blankBefore && limit !== 0,
             false,

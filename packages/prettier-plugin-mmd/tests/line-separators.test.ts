@@ -8322,7 +8322,7 @@ const requirementLineSeparatorExamples: readonly (readonly [
   [
     "requirement: U+2028 and a comment before an ignored semicolon after the string of a style statement",
     'requirementDiagram\nstyle r fill:#f00 "r";\n:::c\u2028 %% c',
-    'requirementDiagram\n  style r fill:#f00 "r";\n:::c\n  %% c\n',
+    'requirementDiagram\n  style r fill:#f00 "r";\n  :::c\n  %% c\n',
   ],
   [
     "requirement: U+2028, a directive, a comment, and an empty line after a block, with a name in quotes after them",
