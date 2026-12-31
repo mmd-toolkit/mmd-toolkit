@@ -12480,16 +12480,22 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   `cluster`、`clusters`、`cluster-label`、`nodeLabel`、`nodes`、
   `root` がそれで、これらの `classDef` は、
   `class` 文なしにすべての flow に届きます。
-  `nodes` を要素に与えるのは dagre の配置だけなので、
+  `nodes` を要素に与えるのは dagre の配置だけなので、`class` 文がなければ、
   このクラスが flow に届くのは、dagre を選ぶテキストだけです。
   `agentflow` の下の `layout` があればそれ、なければ最上位の `layout` が、
   `dagre` か、mermaid.js が登録していない名前の場合です。
-  ほかの配置では、対象にするどの版も、
+  整形ツールが設定を読み落とすかもしれないテキスト（読み込めない frontmatter、
+  または `%%}%%` を含む行）は、dagre を選ぶものとして扱います。
+  `class` 文がなければ、ほかの配置では、対象にするどの版も、
   空白の連なりと空白 1 つを同じ図に描きます（詳しくは
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+  `class` 文で `nodes` を与えた flow は、どの配置でも連なりを保ちます。
 
   [fixture: agentflow/containers/white-space-classdef-nodes-flow-title-runs-collapsed]
   [fixture: agentflow/containers/white-space-classdef-nodes-dagre-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-classdef-nodes-unloaded-frontmatter-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-classdef-nodes-removed-line-flow-title-runs-kept]
+  [fixture: agentflow/containers/white-space-class-statement-nodes-flow-title-runs-kept]
 
   プロパティを名指さない 2 つ目の `classDef` は、1 つ目を取り消しません。
   クラス `default` はどの flow にも届かず、
