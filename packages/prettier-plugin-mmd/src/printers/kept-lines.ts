@@ -23,7 +23,7 @@ import {
 } from "./agentflow-kept-lines.ts"
 import { agentflowLayouts } from "./agentflow.ts"
 import { agentflowStatements, keepsNameTerminator } from "./agentflow-layout.ts"
-import { keepsLineBreakBefore, type AtomLayout } from "./atoms.ts"
+import { keepsLineBreakBefore, type Atom, type AtomLayout } from "./atoms.ts"
 import { findBlockKeptLines } from "./block-kept-lines.ts"
 import { findContentStart, holdsVerbatimLine } from "./blocks.ts"
 import { c4StatementLines } from "./c4-kept-lines.ts"
@@ -135,6 +135,7 @@ import {
   findCoveringRange,
   type JoiningRegion,
   type Source,
+  isInsideToken,
 } from "./source.ts"
 import { styleListEdits } from "./statement-rules.ts"
 import { collapseRuns, isTextLine } from "./text-runs.ts"
@@ -6012,6 +6013,7 @@ function findKeptBreaksWithoutTildeWords(
   dropsEmptyLinesBefore?: ReadonlySet<number>,
   spaced?: ReadonlySet<number>,
   stayingBreaks: readonly number[] = [],
+  printed?: readonly Atom[],
 ): Set<number> {
   if (!spansLines(source, start, end)) return new Set()
   // The breaks that stay whatever the `;` say are found first: lines on two
@@ -6032,6 +6034,16 @@ function findKeptBreaksWithoutTildeWords(
   )
     fixed.add(last)
   const kept = new Set(fixed)
+  // A line break inside a token stays in the printed text too, unless the
+  // printer writes something in its place, so no line is read across it.
+  const separating = new Set(fixed)
+  for (const { breakBefore } of lines.slice(1)) {
+    if (
+      isInsideToken(source, breakBefore!) &&
+      (printed === undefined || isPrintedAsWritten(printed, breakBefore!))
+    )
+      separating.add(breakBefore!)
+  }
   // The line rule reads the printed line: with a space after every `:`, it
   // ignores no `;` of the joined line, so lines that hold none it ignores now
   // can be joined. So can lines that do not hold what the rule needs, in that
@@ -6049,7 +6061,7 @@ function findKeptBreaksWithoutTildeWords(
   // one before it.
   const groups = [lineGroup(lines[0])]
   for (const line of ignoresNoneWhenJoined ? [] : lines.slice(1)) {
-    if (fixed.has(line.breakBefore!)) {
+    if (separating.has(line.breakBefore!)) {
       groups.push(lineGroup(line))
       continue
     }
@@ -6074,7 +6086,7 @@ function findKeptBreaksWithoutTildeWords(
       continue
     }
     top.alone = expected
-    while (joinsPreviousGroup(groups, fixed)) {
+    while (joinsPreviousGroup(groups, separating)) {
       kept.delete(groups.pop()!.breakBefore!)
     }
   }
@@ -6111,15 +6123,15 @@ function ignoresExactly(
 
 /**
  * Whether the last of `groups` joins the one before it, which then takes its
- * lines. None does across a break that `fixed` holds.
+ * lines. None does across a break that `separating` holds.
  */
 function joinsPreviousGroup(
   groups: readonly LineGroup[],
-  fixed: ReadonlySet<number>,
+  separating: ReadonlySet<number>,
 ): boolean {
   if (groups.length < 2) return false
   const top = groups.at(-1)!
-  if (fixed.has(top.breakBefore!)) return false
+  if (separating.has(top.breakBefore!)) return false
   const previous = groups.at(-2)!
   const expected = [...previous.alone, ...top.alone]
   const merged = joints.map((joint, index) => {
@@ -6149,6 +6161,7 @@ export function findKeptBreaks(
   printsColonsSpaced = false,
   dropsEmptyLinesBefore?: ReadonlySet<number>,
   spaced?: ReadonlySet<number>,
+  printed?: readonly Atom[],
 ): ReadonlySet<number> {
   return findKeptBreaksWithoutTildeWords(
     source,
@@ -6161,6 +6174,17 @@ export function findKeptBreaks(
       ...findErTildeBreaks(source, start, end),
       ...findDirectionTextBreaks(source, start, end),
     ],
+    printed,
+  )
+}
+
+/** Whether one of `atoms` prints the character at `offset` as written. */
+function isPrintedAsWritten(atoms: readonly Atom[], offset: number): boolean {
+  const atom = atoms[findFirstIndex(atoms, ({ end }) => end > offset)]
+  return (
+    atom !== undefined &&
+    atom.start <= offset &&
+    !atom.edits?.some(({ range }) => range[0] <= offset && offset < range[1])
   )
 }
 

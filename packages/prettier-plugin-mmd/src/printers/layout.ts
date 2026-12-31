@@ -251,6 +251,7 @@ export function alignBlockOpeningLine(
           layout.printsColonsSpaced,
           layout.statementEndingGapsBefore,
           layout.printedSpaces,
+          layout.atoms,
         )
       : undefined
   for (let index = layout.atoms.length - 1; index > 0; index--) {
