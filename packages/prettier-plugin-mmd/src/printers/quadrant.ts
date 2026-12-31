@@ -47,17 +47,19 @@ export function printQuadrant(
   )
   const headerLayout = layoutKeywordHeader(source, keyword)
   const headerEnd = findLayoutEnd(headerLayout)
-  const keepsOpeningLine = !leavesSemicolonLine(
-    source,
-    headerEnd,
-    diagram.body.at(0),
-  )
+  const first = diagram.body.at(0)
+  const leavesHeaderLine = leavesSemicolonLine(source, headerEnd, first)
+  // The statements are laid out for the lines that are printed.
+  const printedSource =
+    first !== undefined && leavesHeaderLine
+      ? { ...source, printedBreaks: [first.range[0]] }
+      : source
   const block = printBlock(
     diagram.body.map((statement) =>
       printLine(
-        source,
+        printedSource,
         options,
-        layoutQuadrantStatement(source, statement, statement.range[1]),
+        layoutQuadrantStatement(printedSource, statement, statement.range[1]),
         1,
       ),
     ),
@@ -68,7 +70,7 @@ export function printQuadrant(
       end: source.text.length,
       isTopLevel: true,
     },
-    { ...statementBlockRules(source), keepsOpeningLine },
+    { ...statementBlockRules(source), keepsOpeningLine: !leavesHeaderLine },
   )
   const header = openingLine(
     printLine(source, options, headerLayout, 0),
