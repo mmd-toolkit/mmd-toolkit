@@ -639,11 +639,26 @@ flowchart と違って、説明ブロックの後ろに続くものは、
 [fixture: statements-one-per-line/line-with-semicolon-kept]
 [fixture: statements-one-per-line/line-with-ignored-semicolon-kept]
 
-そのような行にある複合状態の `}` が、行の上で後ろに文を従えているときは、
-`}` を行に残します。
+複合状態の `}` が印字した行の上でほかのテキストの後ろに続く行は（空の複合状態の
+`}` は、`{` の行に続きます）、
+行の規則がその行のどの `;` も無視できないときに分けます。
+行をどこで改めても無視できないというのは、行に `style` か `classDef`、
+その後の `:`、`#`、`;` がそろっていないことです。
+そのとき mermaid.js は、新しい行のどの `;` も、1 行のときと同じように読みます。
+そこで、その行は `;` のない行と同じように印字し、
+各 `}` と各文を別の行に置きます。
+ただし、空の複合状態の `}` は `{` の行に残ります。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) が与える形です。
+
+[fixture: statements-one-per-line/line-with-semicolon-split-at-closing-brace]
+[fixture: statements-one-per-line/line-with-semicolon-split-at-empty-block]
+[fixture:
+statements-one-per-line/line-with-semicolon-split-at-closing-brace-of-an-alias]
+
+規則が行の `;` を無視できるときは、後ろに文がある `}` を行に残します。
 単独の行に移すと、文が `;` のない行に残ってしまうからです。
 
-[fixture: statements-one-per-line/line-with-semicolon-closing-brace-kept]
+[fixture: statements-one-per-line/line-with-ignored-semicolon-closing-brace-kept]
 
 入力
 ([statements-one-per-line/split-input.mmd](../tests/fixtures/state/statements-one-per-line/split-input.mmd)):
@@ -1340,7 +1355,9 @@ mermaid.js の文書は、この文の例 2 件を `,` の後ろに空白を置�
 
 `,` の前に空白が書かれていると、そこで id が終わり、残りがクラス名になります。
 `class A ,B c` は状態 `A` とクラス `,B c` です。
-その形は、`,` の後ろの空白も含めて、書かれたまま残します。
+その形は、`,` の後ろに空白があるかないかも含めて、書かれたまま残します。
+そこの空白の連なりは、下で述べるクラスの名前の間と同じく、
+空白 1 つで印字します。
 対象にするどの版でも、`class A ,B c` の `,` の前の空白を除くと、図が変わり、
 `,` の後ろに空白を足すと、
 状態 `A` の class 属性が `,B` の代わりに `,` と `B` の 2 つの class
@@ -1351,7 +1368,7 @@ mermaid.js の文書は、この文の例 2 件を `,` の後ろに空白を置�
 
 [fixture: whitespace-between-tokens/class-ids-space-before-comma-kept]
 [fixture: whitespace-between-tokens/comma-kept]
-[fixture: whitespace-between-tokens/class-ids-spaces-after-comma-kept]
+[fixture: whitespace-between-tokens/class-ids-spaces-after-comma-collapsed]
 
 `,` の後ろの改行は結ぶので、
 `class A,` と次の行の `B c` は `class A, B c` になります。
@@ -1379,16 +1396,40 @@ mermaid.js の文書は、この文の例 2 件を `,` の後ろに空白を置�
 [fixture: whitespace-between-tokens/class-ids-beside-directive-runs]
 [fixture: whitespace-between-tokens/class-ids-with-ignored-semicolon]
 
+`class` 文のクラスはノードの `class` 属性に書かれ、
+テキストとしては描かれません。
+名前の間の空白とタブの連なりは、空白 1 つで印字します。
+並んで続く値に[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+`class A alpha  beta` は `class A alpha beta` と印字します。
+タブで始まるか終わる連なりは残します。
+mermaid.js は名前を空白だけで区切るので、そのタブは隣の名前の一部になり、
+対象にする版の 11.7.0 以降は、その名前の `classDef` をノードに当てないからです。
+図の CSS が属性の値を比べるときも、
+連なりは残します（詳しくは
+[CSS が読めるクラスのテキスト](./compatibility.ja.md#css-が読めるクラスのテキスト)
+を参照）。
+
+[fixture: whitespace-between-tokens/class-statement-class-run-collapsed]
+[fixture: whitespace-between-tokens/class-statement-class-tab-at-name-kept]
+[fixture:
+whitespace-between-tokens/class-statement-class-tab-between-spaces-collapsed]
+[fixture: whitespace-between-tokens/class-statement-class-run-css-kept]
+[fixture: whitespace-between-tokens/class-statement-class-tab-after-space-kept]
+[fixture: whitespace-between-tokens/class-statement-class-run-class-def-closes-its-rule]
+
 `,` の後ろの U+2028 と U+2029 は、そのまま残します。
 
 [test: U+2028 after the comma of a state class statement]
 [test: U+2029 after the comma of a state class statement]
 
 ids の後ろのクラス（`class A x,y`）と、
-`style` 文の id（`style A,B fill:red`）は、書かれたまま印字します。
-`x, y` と書くと、`x, y` という名前の 1 つのクラスになり、
-`style A, B fill:red` は `A` にスタイル `B fill:red` を付けるので、
-対象にするどの版でも描画が変わります。
+`style` 文の id（`style A,B fill:red`）では、
+`,` の横に空白が書かれていなければ足さず、
+書かれていれば少なくとも 1 つは残します。
+`class A x, y` は状態に `x,` と `y` の 2 つのクラスを付けるので、
+`classDef y` が当たり、`class A x,y` が付けるのは 1 つのクラス `x,y` です。
+`style A, B fill:red` は `A` にスタイル `B fill:red` を付けます。
+そのため、対象にするどの版でも描画が変わります。
 詳しくは [コンマで区切る一覧](./compatibility.ja.md#コンマで区切る一覧)と
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -2248,8 +2289,10 @@ mermaid.js は、2 つ目の説明、つまり `:` の後のテキストを、
 スペースでもタブでもない空白文字で始まるときと、
 2 つ目の `:` で始まって空になるときは、最初の `:` の後に書かれたものを残します。
 宣言した `white-space` が説明に届くときと、
-図の `classDef` か `style` が `white-space` か `white-space-collapse`
-を挙げるときは、両端の空白を書かれたまま残します。
+図の `classDef` か `style` のスタイルが `white-space`
+を小文字で値を問わず名指すか、
+連なりを残せる値で `white-space` か `white-space-collapse` を宣言するときは、
+両端の空白を書かれたまま残します。
 指定が説明に届くと、mermaid.js がその空白を描くためです。
 行の規則が読みうる行で `:` が `#` に接するときは、
 `:` の後に書かれたものを残します。
@@ -2269,6 +2312,9 @@ mermaid.js が行末の `;` を無視するかどうかが変わるためです�
 [fixture: aliases/second-description-white-space-classdef-kept]
 [fixture: aliases/second-description-white-space-collapse-kept]
 [fixture: aliases/second-description-white-space-style-kept]
+[fixture: aliases/second-description-white-space-normal-kept]
+[fixture: aliases/second-description-white-space-collapse-value-collapsed]
+[fixture: aliases/second-description-white-space-nested-classdef-kept]
 [test: a second description of an alias that a directive ends with blanks on a U+2028 line]
 [test: a second description of an alias with blanks around its text and a directive on a U+2028 line]
 
@@ -2751,9 +2797,13 @@ stateDiagram-v2
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白、タブ、フォームフィードは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードは、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -2763,14 +2813,14 @@ stateDiagram-v2
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の空白、
+タブ、フォームフィードの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
-U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
-行末の空白とタブを残します。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、行末の空白、
+タブ、フォームフィードを残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -2799,7 +2849,9 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+テキストの行末の、空白、タブ、
+フォームフィードでない空白文字（たとえば no-break space）を、
+書かれたまま残します。
 ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
 空白やタブがその位置にあるときと同じ形で印字します。
 最後でないテキスト行の行末では、no-break space と U+3000 は、
@@ -4076,11 +4128,6 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 
   [corpus fixture: state/lex-direction-line-same-line-transition]
   [fixture: whitespace-between-tokens/direction-line-text-kept]
-
-`class` 文の CSS クラスも書かれたまま残します。
-`class A alpha  beta` の 2 つの空白は残ります。
-
-[fixture: whitespace-between-tokens/class-statement-class-run-kept]
 
 [同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
 の表で挙げていないキーワードは、大文字小文字を保ちます。
