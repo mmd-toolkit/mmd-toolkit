@@ -51,6 +51,7 @@ treemap
 
 この規則に**従う**コードの例:
 
+<!-- prettier-ignore -->
 ```mmd
 %% eslint @mmd-toolkit/treemap-no-invalid-value: error
 treemap

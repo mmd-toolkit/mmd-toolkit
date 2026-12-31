@@ -1,6 +1,10 @@
 import type { Node, Range, VennStatement } from "@mmd-toolkit/ast"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
-import { holdsKeptSemicolon, lineStartOf } from "./kept-lines.ts"
+import {
+  holdsKeptSemicolon,
+  keepsLineSemicolons,
+  lineStartOf,
+} from "./kept-lines.ts"
 import {
   collectAtoms,
   collectValueNodes,
@@ -292,8 +296,12 @@ export function layoutVennStatement(
   // A `;` on the printed line is read by the line rule of mermaid.js, which
   // ignores it or not by whether whitespace lies between a `:` and a `#`: the
   // gap after the colon of a property or of a size keeps whether it holds
-  // whitespace (docs/venn.md, Style properties and Line rule and kept lines).
-  const keepsColonGap = holdsKeptSemicolon(source, start, printedLineEnd)
+  // whitespace. Whether a `;` stays is decided for the whole line, so a `;`
+  // that would be dropped alone stays where another one on the line stays
+  // (docs/venn.md, Style properties and Line rule and kept lines).
+  const keepsColonGap =
+    source.text.slice(start, printedLineEnd).includes(";") &&
+    keepsLineSemicolons(source, start)
   // A `;` between `title` and its text is one that the line rule ignores, and
   // the whitespace beside it can be part of the title (docs/venn.md, Title).
   const textAfterSemicolon =

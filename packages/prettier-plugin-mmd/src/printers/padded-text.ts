@@ -4,6 +4,7 @@ import type { TextEdit } from "./layout.ts"
 import { isLineBreak } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
+  findClosedDirectiveRangeEndingAt,
   findClosedDirectiveRangeStartingAt,
   findDirectiveRangeStartingAt,
   isSpaceOrTab,
@@ -178,6 +179,27 @@ export function printDecoration(
     text +
     source.text.slice(inner[1], whole[1])
   )
+}
+
+/**
+ * The edits of `collectDecorationWordEdits` for the icon at `range`, with one
+ * space between the directives right after the `(` and the first word that they
+ * touch (docs/compatibility.md, Mindmap texts that are drawn the same).
+ */
+export function collectIconWordEdits(source: Source, range: Range): TextEdit[] {
+  const [from] = range
+  const edits = collectDecorationWordEdits(source, range)
+  let start = from
+  let directive = findClosedDirectiveRangeEndingAt(source, start)
+  while (directive !== undefined) {
+    start = directive[0]
+    directive = findClosedDirectiveRangeEndingAt(source, start)
+  }
+  return start < from &&
+    source.text[start - 1] === "(" &&
+    !isWhitespace(source.text[from])
+    ? [{ range: [from, from], replacement: " " }, ...edits]
+    : edits
 }
 
 /**

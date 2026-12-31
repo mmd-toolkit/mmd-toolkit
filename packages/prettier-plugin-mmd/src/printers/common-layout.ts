@@ -107,6 +107,7 @@ import {
   isLineSeparator,
   findClosedDirectiveRangeStartingAt,
   textRead,
+  isSeparatorGapCharacter,
 } from "./source.ts"
 
 type CommonStatement = (
@@ -269,7 +270,7 @@ export function commonValueTextEnd(
  * run starts after the last of those items (docs/treemap.md and
  * docs/treeview.md, Title). A title or an accessibility line that ends before a
  * U+2028 or U+2029 (see `findValueLineEnd`) has the run start there, as at a
- * line break.
+ * line break, or after the directives that follow the character.
  */
 export function relocatedWhitespaceStart(
   source: Source,
@@ -277,14 +278,17 @@ export function relocatedWhitespaceStart(
   end: number,
 ): number {
   const valueLineEnd = findValueLineEnd(source, statement.range[0])
-  if (valueLineEnd !== undefined && valueLineEnd < end) return valueLineEnd
-  if (!statement.type.endsWith("TitleStatement")) return end
-  let position = end
-  let after = end
+  const endsAtSeparator = valueLineEnd !== undefined && valueLineEnd < end
+  if (!endsAtSeparator && !statement.type.endsWith("TitleStatement")) return end
+  const isBlank = endsAtSeparator ? isSeparatorGapCharacter : isSpaceOrTab
+  let position = endsAtSeparator ? valueLineEnd : end
+  let after = position
   for (;;) {
-    while (isSpaceOrTab(source.text.charAt(position))) position++
+    while (isBlank(source.text.charAt(position))) position++
     const item = findTriviaBetween(source, position, position + 1)[0]
-    if (item === undefined) return after
+    // A comment after the character goes on a line of its own.
+    if (item === undefined || (endsAtSeparator && item.type !== "Directive"))
+      return after
     position = item.range[1]
     after = position
   }
