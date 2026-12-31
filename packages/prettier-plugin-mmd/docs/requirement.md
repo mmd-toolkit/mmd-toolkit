@@ -2158,6 +2158,13 @@ lines.
 [fixture: accessibility-statements/first-column-kept] [fixture:
 accessibility-statements/first-column-description-kept]
 
+A directive that starts such a line at the first column stays touching the
+statement, and two directives that touch stay touching each other, since a space
+before the statement indents its line.
+
+[fixture:
+accessibility-statements/direction-text-after-directives-at-line-start-kept]
+
 A text written on a later line is brought to the `:`, so `accTitle:`, a line
 break, and `direction LR` are printed `accTitle: direction LR` at the first
 column, also where `accTitle:` was written after an indentation: indenting

@@ -2977,9 +2977,12 @@ erDiagram
 The [line rule](./compatibility.md#lines-that-hold-a-) ignores the `;` in
 `accDescr {style:#x};` both as written and in the
 [one-line colon form](./compatibility.md#a-description-block-on-one-line)
-`accDescr: style:#x;`. In `A["style:"]accDescr{# d};`, the space after
-`accDescr:` would separate the `:` of `style:` from the `#` and add the `;` to
-the description. The whole line stays as written.
+`accDescr: style:#x;`, and the formatter prints the block as
+`accDescr: style:#x`, without it (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). In
+`A["style:"]accDescr{# d};`, the space after `accDescr:` would separate the `:`
+of `style:` from the `#` and add the `;` to the description. The whole line
+stays as written.
 
 [fixture: accessibility-statements/block-trailing-ignored-semicolon] [fixture:
 accessibility-statements/block-opening-gap]
@@ -3246,18 +3249,22 @@ Where the line that such a statement starts on, or the line of its text, holds a
 line is formatted as usual, so `A    accTitle:` is `A accTitle:`. A line that
 starts with `accTitle` or `accDescr`, also after a directive, keeps its
 indentation as written, since at the first column `accTitle: direction LR` is a
-title and after an indentation it is a direction line. A line that starts with
-another statement is indented as any line: an `accTitle` or `accDescr` after it
-is not at the start of the line either way. A `;` is read with the whole line,
-and a directive is printed on the line of its statement, where mermaid.js
-removes it and reads a statement that follows it as one after an indentation. A
-directive that stands before the statement on its line is printed once, whether
-it is a directive that is not closed, which takes the next line, or a closed
-directive on the same line.
+title and after an indentation it is a direction line. So a directive that
+starts such a line at the first column stays touching the statement, and two
+directives that touch stay touching each other. A line that starts with another
+statement is indented as any line: an `accTitle` or `accDescr` after it is not
+at the start of the line either way. A `;` is read with the whole line, and a
+directive is printed on the line of its statement, where mermaid.js removes it
+and reads a statement that follows it as one after an indentation. A directive
+that stands before the statement on its line is printed once, whether it is a
+directive that is not closed, which takes the next line, or a closed directive
+on the same line.
 
 [fixture: accessibility-statements/direction-text-after-unclosed-directive]
 [fixture:
 accessibility-statements/direction-text-after-directive-at-line-start-kept]
+[fixture:
+accessibility-statements/direction-text-after-touching-directives-at-line-start-kept]
 [fixture:
 accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture:

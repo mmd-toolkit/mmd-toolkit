@@ -497,8 +497,9 @@ Prettier にない種類の隙間を、ほかの図がその隙間に印字す�
 根の本文に接するディレクティブは、根と一緒に見出しの下の行へ移します。
 これは、ディレクティブがないときに根を下へ移すのと、同じ形です。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、この形を与えます。
-節点の字下げを保つ図（[字下げ](#indentation)）では、
-根とディレクティブは見出しの行に残します。
+節点の字下げを保つ図（[字下げ](#indentation)）では、根は見出しの行に残します。
+その行の根の前と、各ディレクティブの後ろの空白の文字数は、書かれたままです。
+mermaid.js が、そのすべてを根の字下げに数えるためです。
 
 [fixture: ishikawa/standalone-directives/directive-header-touch-root]
 [fixture: ishikawa/standalone-directives/header-directive-touching-root]
@@ -506,6 +507,11 @@ Prettier にない種類の隙間を、ほかの図がその隙間に印字す�
 [fixture: ishikawa/standalone-directives/header-touching-directive-then-directive-touching-root]
 [fixture: ishikawa/standalone-directives/header-root-touching-directive-kept]
 [fixture: ishikawa/standalone-directives/header-directive-touching-root-irregular-kept]
+[fixture: ishikawa/standalone-directives/header-two-separated-directives-touching-root-irregular-kept]
+[fixture: ishikawa/standalone-directives/header-two-touching-directives-touching-root-irregular-kept]
+[fixture: ishikawa/standalone-directives/header-three-directives-touching-root-irregular-kept]
+[fixture: ishikawa/standalone-directives/header-two-directives-before-root-irregular-kept]
+[fixture: ishikawa/standalone-directives/header-two-separated-directives-touching-root-irregular-use-tabs-kept]
 
 同じ行に根がなければ、ディレクティブとコメントは見出しとの接続を保ちます。
 仕様の `div-` 入力も同じです。

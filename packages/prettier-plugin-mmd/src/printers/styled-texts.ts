@@ -19,22 +19,29 @@
  * `style` statements are written into the attribute only. A `classDef` of a
  * block diagram, an agentflow diagram, and a treemap is a rule too; a `classDef`
  * of an ER diagram is not. The elements that a diagram type writes the class
- * to are in `styleReadings` and `StyledTarget`.
+ * to are in `styleReadings` and `StyledTarget`. A `classDef` of a class or a
+ * state diagram reaches the runs that formatting collapses only through a rule
+ * other than that of its class (see `declaresOutsideItsClass`); the ends of the
+ * second description of a state, which formatting leaves out, any `classDef` or
+ * `style` of a state diagram can reach (see `declaresWhiteSpaceInStateStyles`).
  */
 import type {
   AgentflowName,
   BlockClassDefStatement,
+  ClassClassDefStatement,
   ErIdentifier,
   FlowchartLabel,
   Node,
   Range,
   StringLiteral,
+  StateClassDefStatement,
 } from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
 import {
   declaresInOneRule,
   decodeEntities,
   findWhiteSpaceDeclarations,
+  isDirectlyInRuleOfText,
   withoutFirstSemicolon,
 } from "./css-reading.ts"
 import type { Source } from "./source.ts"
@@ -71,9 +78,9 @@ interface StyleReading {
 }
 
 /**
- * The statements of the tree that give styles to CSS and whose styles reach a
- * text that formatting collapses, with how each is read as a rule. The others
- * reach none (`tests/style-statements.test.ts`).
+ * The statements whose styles are followed to the texts of the class or the id
+ * that they name, with how each is read as a rule.
+ * `tests/style-statements.test.ts` places every statement that gives styles.
  */
 const styleReadings = {
   BlockClassDefStatement: {
@@ -203,8 +210,12 @@ const styledTextsBySource = new WeakMap<Source, StyledTexts>()
  *   class that `:::` writes, and by a `classDef` of a class that mermaid.js
  *   gives.
  *
- * No other statement of the diagram types that have them reaches a text that
- * formatting collapses.
+ * A `classDef` of a block, class, or state diagram or of a treemap that
+ * declares the property in a rule other than that of its class reaches every
+ * text (see `declaresOutsideItsClass`). No other statement of the diagram types
+ * that have them reaches a text that formatting collapses; the ends of the
+ * second description of a state are decided by
+ * `declaresWhiteSpaceInStateStyles`.
  */
 export function findStyledTexts(source: Source): StyledTexts {
   let found = styledTextsBySource.get(source)
@@ -217,8 +228,10 @@ export function findStyledTexts(source: Source): StyledTexts {
       labelStyledIds: new Set(),
       targets: [],
     }
+    let outside = false
     traverseNodes(source.root, {
       enterNode(node) {
+        outside ||= declaresOutsideItsClass(source, node)
         collectBlockStyles(source, node, facts)
         collectAgentflowStyles(source, node, facts)
         collectErStyles(source, node, facts)
@@ -234,11 +247,45 @@ export function findStyledTexts(source: Source): StyledTexts {
         .filter((target) => isReachedByStyles(target, facts, rules))
         .flatMap((target) => target.texts)
         .sort((a, b) => a[0] - b[0]),
-      everywhere: rules.everywhere,
+      everywhere: outside || rules.everywhere,
     }
     styledTextsBySource.set(source, found)
   }
   return found
+}
+
+/**
+ * Whether the node is a `classDef` that declares the property in a rule other
+ * than that of its class: one nested in it, or after a `}` that closes it
+ * (which some of the versions that count accept), whose selector can select
+ * elements that the class does not name, as `:is(& , p)` selects every `p`.
+ * Where the selector reaches is not read (docs/compatibility.md, Runs of
+ * whitespace in a text that are drawn the same). mermaid.js rejects the `{` of
+ * such a rule in a `classDef` of a flowchart, an agentflow diagram, and an ER
+ * diagram.
+ */
+function declaresOutsideItsClass(source: Source, node: Node): boolean {
+  let declarations: string
+  switch (node.type) {
+    case "BlockClassDefStatement":
+    case "ClassClassDefStatement":
+    case "StateClassDefStatement":
+      declarations = readClassDef(source, node)
+      break
+    case "TreemapClassDefStatement":
+      declarations = readAsRule(
+        source,
+        [node.style],
+        styleReadings.TreemapClassDefStatement.rule,
+      )
+      break
+    default:
+      return false
+  }
+  return findWhiteSpaceDeclarations(`${declarations} ;`, {
+    startsIn: "rule",
+    readsStylisComments: true,
+  }).some((place) => !isDirectlyInRuleOfText(place))
 }
 
 /** Whether a `classDef` or a `style` of a target gives it the property. */
@@ -304,10 +351,12 @@ function isClassOfLeafNumber(name: string, suffix: "" | "x"): boolean {
 const stateWhiteSpaceBySource = new WeakMap<Source, boolean>()
 
 /**
- * Whether a `classDef` or a `style` statement of a state diagram names
- * `white-space` or `white-space-collapse` in one of its styles. Which states it
- * reaches is not read: mermaid.js gives the elements of a state classes of its
- * own, which a `classDef` can name (docs/state.md, Aliases).
+ * Whether a `classDef` or a `style` statement of a state diagram holds a style
+ * that names `white-space` in lowercase, whatever its value, or that declares
+ * `white-space` or `white-space-collapse` with a value that can keep the runs
+ * (see `keepsRuns` of `css-reading.ts`). Which states it reaches is not read:
+ * mermaid.js gives the elements of a state classes of its own, which a
+ * `classDef` can name (docs/state.md, Aliases).
  */
 export function declaresWhiteSpaceInStateStyles(source: Source): boolean {
   let found = stateWhiteSpaceBySource.get(source)
@@ -545,17 +594,20 @@ function readAsRule(
 }
 
 /**
- * The styles of a `classDef` of a block diagram as the declarations of the rule
- * that mermaid.js adds to the style sheet (see `readAsRule`).
+ * The styles of a `classDef` of a block, class, or state diagram as the
+ * declarations of the rule that mermaid.js adds to the style sheet (see
+ * `readAsRule`). A block and a state diagram trim each style and drop its first
+ * `;`; a class diagram rejects a `;` there.
  */
-export function readBlockClassDef(
+export function readClassDef(
   source: Source,
-  statement: BlockClassDefStatement,
+  statement:
+    BlockClassDefStatement | ClassClassDefStatement | StateClassDefStatement,
 ): string {
   return readAsRule(
     source,
     statement.styles,
-    styleReadings[statement.type].rule,
+    styleReadings.BlockClassDefStatement.rule,
   )
 }
 

@@ -471,7 +471,9 @@ A directive touching root text moves with the root to the line below the header,
 as the root moves below it without a directive
 ([rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)).
 Where the nodes keep their indentation ([Indentation](#indentation)), the root
-and the directive stay on the line of the header.
+stays on the line of the header, and the number of whitespace characters before
+it and after each directive on that line stays as written, since mermaid.js
+counts all of them in the indentation of the root.
 
 [fixture: ishikawa/standalone-directives/directive-header-touch-root] [fixture:
 ishikawa/standalone-directives/header-directive-touching-root] [fixture:
@@ -480,6 +482,16 @@ ishikawa/standalone-directives/header-touching-directive-then-directive-touching
 [fixture: ishikawa/standalone-directives/header-root-touching-directive-kept]
 [fixture:
 ishikawa/standalone-directives/header-directive-touching-root-irregular-kept]
+[fixture:
+ishikawa/standalone-directives/header-two-separated-directives-touching-root-irregular-kept]
+[fixture:
+ishikawa/standalone-directives/header-two-touching-directives-touching-root-irregular-kept]
+[fixture:
+ishikawa/standalone-directives/header-three-directives-touching-root-irregular-kept]
+[fixture:
+ishikawa/standalone-directives/header-two-directives-before-root-irregular-kept]
+[fixture:
+ishikawa/standalone-directives/header-two-separated-directives-touching-root-irregular-use-tabs-kept]
 
 Without a same-line root, directives and comments keep their header attachment,
 including specified `div-` inputs.

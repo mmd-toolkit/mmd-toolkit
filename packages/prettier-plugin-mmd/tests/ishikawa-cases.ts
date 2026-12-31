@@ -304,7 +304,7 @@ export const ishikawaCases: readonly IshikawaCase[] = [
     rule: "line-separators",
     name: "ishikawa: ls-comment-kept-indentation-directive-tabs",
     input: "ishikawa\nR\n  A\n B\n  C\n%%{}%%\u2028%%{x}%% D\n",
-    output: "ishikawa\nR\n  A\n B\n  C\n\t\t%%{}%%\n\t%%{x}%%\tD\n",
+    output: "ishikawa\nR\n  A\n B\n  C\n\t\t%%{}%%\n\t%%{x}%% D\n",
     options: { useTabs: true },
     rejected: false,
   },

@@ -142,21 +142,20 @@ export function findLeadingDirectives(
  * one space after each closed directive, which the indentation before the first
  * one gives up, as far as it holds them (rule 1 of docs/printed-form.md). A
  * directive that touches whitespace that the rule gives no form keeps touching
- * it, and so do the directives that `keepsDirectivesTouching` names. Where the
- * directives stand after the header on its line, the last one keeps the gap
- * after it as written, since the rule is about the start of a line.
+ * it, and so do the directives that `keepsDirectivesTouching` names. With
+ * `followsHeader`, the directives stand after the header on its line, and every
+ * gap stays as written: the rule is about the start of a line, and mermaid.js
+ * counts all the whitespace there in the indentation of the root.
  */
 export function spacedDirectiveGaps(
   source: Source,
   { directives, gaps }: LeadingDirectives,
   followsHeader = false,
 ): number[] {
+  if (followsHeader) return [...gaps]
   return gaps.map((gap, index) => {
     const [start, end] = directives[index]
-    if (
-      (followsHeader && index === gaps.length - 1) ||
-      findClosedDirectiveRangeStartingAt(source, start) === undefined
-    )
+    if (findClosedDirectiveRangeStartingAt(source, start) === undefined)
       return gap
     // A gap is printed with the characters of the indentation, whatever it
     // holds, so only a directive that touches keeps what it touches.

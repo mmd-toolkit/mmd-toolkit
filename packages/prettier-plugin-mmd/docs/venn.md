@@ -1505,8 +1505,8 @@ alike, because every version that counts rejects the text without that step (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 A closed directive on a header or statement line, with no directive that is not
-closed after it on the line, stands on a line of its own when the following
-statement moves to a new line, as
+closed between it and the following statement, stands on a line of its own when
+that statement moves to a new line, as
 [Directives between two statements](./compatibility.md#directives-between-two-statements)
 says, also where it touches that statement. Statements that stay together on a
 line keep the directives between them. A line that holds a `;` that stays also
@@ -1514,8 +1514,8 @@ stays on the header line with the directive before its first statement, since no
 text of such a line moves to another line (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A directive
 that is not closed stays with the preceding text when the following statement
-moves, and so do the directives before it on the line; it then ends the line,
-and has one space before it, as
+moves, and so do the directives between the two; it then ends the line, and has
+one space before it, as
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
 says. The whitespace after its argument is taken with it, also on a line that
 follows a protected comment gap, so it stays where text follows it on the line:

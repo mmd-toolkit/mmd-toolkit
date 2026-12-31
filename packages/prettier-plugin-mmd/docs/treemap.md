@@ -65,11 +65,11 @@ with mermaid.js ignoring the same `;` (see
 a line of their own between the header and the row, touching each other, as
 [Directives between two statements](./compatibility.md#directives-between-two-statements)
 says. One that is not closed stays on the line of the header and takes the line
-break after it, as in `treemap%%{wrap x`, which leaves the row without an
-indentation. Where a later row would then not be read as the tree has it, the
-section moves, with the directives before it at the start of its line, and the
-whitespace after them is shortened where it is wider than that indentation (see
-[Directives](#directives)).
+break after it, as in `treemap%%{wrap x`, which leaves a row right after it
+without an indentation. Where a later row would then not be read as the tree has
+it, the section moves, with the directives before it at the start of its line,
+and the whitespace after them is shortened where it is wider than that
+indentation (see [Directives](#directives)).
 
 [fixture: treemap/header/section-moved-before-a-root] [fixture:
 treemap/header/touching-section-moved] [fixture:
@@ -85,7 +85,17 @@ treemap/header/unclosed-directive-before-a-moved-section] [fixture:
 treemap/header/unclosed-directive-before-a-section-of-one-line-moved] [fixture:
 treemap/header/unclosed-directive-before-a-section-with-a-child-kept] [fixture:
 treemap/header/closed-then-unclosed-directive-before-a-moved-section] [fixture:
-treemap/header/section-moved-with-its-children] [fixture:
+treemap/header/unclosed-then-closed-directive-before-a-section] [fixture:
+treemap/header/unclosed-closed-and-unclosed-directives-before-a-moved-section]
+[fixture:
+treemap/header/unclosed-directive-before-a-section-moved-with-tab-indentation]
+[fixture:
+treemap/header/closed-then-unclosed-directive-before-a-section-moved-with-tab-indentation]
+[fixture:
+treemap/header/closed-then-unclosed-directive-with-semicolons-before-a-moved-verbatim-section]
+[fixture:
+treemap/header/unclosed-directive-before-a-section-and-an-accessibility-line]
+[fixture: treemap/header/section-moved-with-its-children] [fixture:
 treemap/header/section-moved-with-a-one-column-step] [fixture:
 treemap/header/section-kept-with-written-spaces] [fixture:
 treemap/header/two-line-section-moved-with-written-spaces] [fixture:
@@ -477,7 +487,7 @@ Removing HTML from a name, or replacing an entity by the text it decodes to,
 changes the name that mermaid.js stores. A pair of percent signs inside a quoted
 name is name text too, and treating it as a comment would change the name or
 leave the string unclosed. A name between `'` is printed between `"`, unless it
-holds a `'`, a `"`, a line break, a backquote, `&`, `#`, or `<` (see
+holds a `'`, a `"`, a line break, a backquote, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. [Rule 3](./printed-form.md#3-a-spelling) gives
 the `"`: the examples in the documentation of mermaid.js write 408 of the 409

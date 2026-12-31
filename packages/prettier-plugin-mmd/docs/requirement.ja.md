@@ -2230,6 +2230,12 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: accessibility-statements/first-column-kept]
 [fixture: accessibility-statements/first-column-description-kept]
 
+そのような行を 1 列目で始めるディレクティブは、文に接したままにし、
+互いに接した 2 つのディレクティブも接したままにします。
+文の前の空白は、その行の字下げになるためです。
+
+[fixture: accessibility-statements/direction-text-after-directives-at-line-start-kept]
+
 後の行に書かれたテキストは `:` の後ろに寄せるので、`accTitle:`、改行、
 `direction LR` は、`accTitle:` が字下げの後に書かれていた場合も、
 1 桁目の `accTitle: direction LR` として印字します。
