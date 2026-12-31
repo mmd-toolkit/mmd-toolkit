@@ -2961,8 +2961,9 @@ treeview/comments/mark-with-spaces-after-a-directive]
 
 mermaid.js does not remove a `%%` that, directives left out, nothing or a `{`
 follows. After a directive, such a `%%` keeps touching it and the line stays at
-column one: mermaid.js rejects the line where it is indented or a space stands
-before the `%%`.
+column one: where the line is indented or a space stands before the `%%`,
+mermaid.js reads the next node as a child of the node before it, or rejects the
+text where no node follows.
 
 [fixture: treeview/comments/bare-mark-after-a-directive-kept] [fixture:
 treeview/comments/brace-after-a-mark-after-a-directive-kept]

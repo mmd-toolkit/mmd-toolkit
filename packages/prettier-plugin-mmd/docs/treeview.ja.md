@@ -3008,7 +3008,9 @@ mermaid.js は、改行が続く `%%` を取り除かないためです。
 mermaid.js は取り除きません。
 ディレクティブの後のそのような `%%` は、接したままにし、
 その行は第 1 列に置きます。
-その行を字下げするか、`%%` の前に空白を置くと、mermaid.js が拒否するためです。
+その行を字下げするか、`%%` の前に空白を置くと、
+mermaid.js は次のノードを前のノードの子として読み、
+ノードが続かないときはテキストを拒否するためです。
 
 [fixture: treeview/comments/bare-mark-after-a-directive-kept]
 [fixture: treeview/comments/brace-after-a-mark-after-a-directive-kept]
