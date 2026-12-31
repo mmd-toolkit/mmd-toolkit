@@ -98,7 +98,7 @@ const keepsEveryText = new Set([
 const textsOfStyledDiagrams: Readonly<Record<string, readonly string[]>> = {
   Flowchart: [],
   Agentflow: [],
-  Block: ["BlockClassStatement", "BlockShape"],
+  Block: ["BlockArrowShape", "BlockClassStatement", "BlockShape"],
   Class: ["ClassAttribute", "ClassMethod"],
   State: [],
   Er: ["ErAttribute"],

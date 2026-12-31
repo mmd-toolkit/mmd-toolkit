@@ -71,9 +71,9 @@ const cases: readonly MarkdownCase[] = [
   {
     name: "packet Markdown: hidden-gap",
     input: '```mermaid\npacket\n+%%{!}%%\n2:"Gap host"\n```\n',
-    output: '```mermaid\npacket\n  +%%{!}%%\n2: "Gap host"\n```\n',
+    output: '```mermaid\npacket\n  +%%{!}%%\n    2: "Gap host"\n```\n',
     payloadInput: 'packet\n+%%{!}%%\n2:"Gap host"',
-    payloadOutput: 'packet\n  +%%{!}%%\n2: "Gap host"\n',
+    payloadOutput: 'packet\n  +%%{!}%%\n    2: "Gap host"\n',
     options: {},
   },
   {

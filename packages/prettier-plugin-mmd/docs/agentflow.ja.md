@@ -761,15 +761,41 @@ mermaid.js の文書ではデータブロックの `@{` を、
 [fixture: names-and-headings/heading-percent-text-trailing-dropped]
 [test: agentflow: U+2029 between a connector name and its data block]
 
-タイトルの前の空白は、行の規則が無視する `;` を挟んでいても除きます。
-`connector style:#x ; [T]` は `connector style:#x;[T]` と印字します。
-Prettier は、
-添字の `[` の前に空白を置かずに印字する（`x [ 0 ];` を `x[0];`
-と印字する）ので、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-タイトルの `[` の前の空白とタブを除く形を与えます。
-セミコロンは、名前との位置関係を保ちます。
+見出しのタイトルかデータブロックのすぐ前にある、行の規則が無視する `;` は、
+どちらも無い見出しの末尾のものと同じく落とします。
+mermaid.js は行を読む前にこの `;` を取り除くので、
+`connector style:#x ; [T]` は `connector style:#x["T"]` と印字します。
+`[T]` の前の空白と `;` は、名前とタイトルが切れているように見せますが、
+タイトルはその名前のものです。
+[mindmap](./mindmap.ja.md#ノードのテキスト)
+と同じ扱いです（[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)）。
 
 [fixture: names-and-headings/title-after-ignored-semicolon]
+[fixture: names-and-headings/flow-title-after-ignored-semicolon]
+[fixture: names-and-headings/data-block-after-ignored-semicolon]
+[fixture: names-and-headings/title-after-ignored-semicolon-before-comment]
+[fixture: names-and-headings/title-after-ignored-semicolon-after-separator]
+[test: agentflow: a form feed between an ignored `;` and the title of a connector]
+[test: agentflow: U+00A0 between an ignored `;` and the data block of a connector]
+
+それを取り除くと行の規則が行の別の `;` を無視するところでは、名前に付けて残し、
+タイトルの前の空白は、その `;` を挟んでいても除きます。
+`A["style:#x"];connector c ; [T]` は、
+規則が `connector` の前の `;` を無視するようになるので、
+`A["style:#x"];connector c;[T]` と印字します。
+同じ行で `;` より前か、`;` とタイトルの間にディレクティブがあるときと、
+同じ行で `;` より後に U+2028 か U+2029 があるときも残します。
+`flow` の本体の文にある `;` は、その見出しのものではありません。
+
+[fixture: names-and-headings/title-after-ignored-semicolon-after-separator-kept]
+[fixture:
+names-and-headings/title-after-ignored-semicolon-before-directive-kept]
+[fixture:
+names-and-headings/title-after-ignored-semicolon-after-directive-kept]
+[fixture: names-and-headings/title-after-ignored-semicolon-in-a-flow-body]
+[test: agentflow: U+2028 between an ignored `;` and the title of a connector]
+[test: agentflow: U+2028 before the title of a flow after an ignored `;`]
+[test: agentflow: U+2028 within the title of a flow after an ignored `;`]
 
 タイトルもデータブロックもない通常の 1 つの部分からなる名前では、
 末尾の空白も同じように落とします。
@@ -1149,8 +1175,8 @@ id の連なりの中（`Front-end`、`Front9end`、
 `connector style:#%%{x}%% end; %% c` がその例です。
 例外は、手前の `;` が読まれたままになるように、整形ツールが名前に付ける、
 行の規則が無視する `;` です（上を参照）。
-`A[style:#x]-->direction; connector I %%{x}%% end  ;` の後に空白が 2 つ続くと、
-`A[style:#x] --> direction; connector I %%{x}%% end;` と印字します。
+`A[style:#x]-->click; connector I %%{x}%% end  ;` の後に空白が 2 つ続くと、
+`A[style:#x] --> click; connector I %%{x}%% end;` と印字します。
 このような名前の後で、書かれたまま文を区切る `;` を落とすときは、
 その前のスペースとタブを残します。
 ディレクティブがキーワードから離れていて、そのスペースとタブとコメントの間に、
@@ -1602,11 +1628,13 @@ flowchart は同じ隙間に空白を 1 つ印字します。
 最初のスタイルの前のディレクティブは、
 [flowchart](./flowchart.ja.md#トークンの間の空白)と同じに、
 両側に空白を 1 つ置きます。
-`style A %%{init: {}}%%fill:red` は `style A %%{init: {}}%% fill:red`
+`style A %%{init: {}}%%fill:red` は `style A %%{init: {}}%% fill: red`
 になります。
 数える版はすべて、同じ図を描きます。
 これは [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
-`linkStyle` のそういう `fill` や `stroke:` の前では、文は書かれたままにします。
+`linkStyle` のそういう `fill` や `stroke:` の前では、空白を足しません。
+`linkStyle 0 %%{init: {}}%%fill :red` は `linkStyle 0 %%{init: {}}%%fill: red`
+と印字します。
 
 [fixture: single-space-gaps/style-directive-gap]
 [fixture: single-space-gaps/style-directive-before-the-styles-spaced]
@@ -1770,7 +1798,9 @@ mermaid.js は、そのような `,` を、リンクの `style` 属性では `;`
 `classDef k content:'a ,  b' %% c` は `classDef k content: 'a ,  b' %% c`
 と印字します。
 文字列の中やスタイルの間にあるディレクティブは、
-ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+文を書かれたまま残す理由になりません。
+`classDef k content:'a %%{init: {}}%% ,  b'` は
+`classDef k content: 'a %%{init: {}}%% ,  b'` と印字します。
 
 [fixture: single-space-gaps/string-end-kept]
 [fixture: single-space-gaps/string-unclosed-kept]
@@ -1902,9 +1932,23 @@ CSS はバックスラッシュの後の文字を、名前の文字として読�
 [fixture: single-space-gaps/class-def-colon-hex-escape-space-kept]
 [fixture: single-space-gaps/style-colon-hex-escape-space-kept]
 
-最後のスタイルの終わりより前にディレクティブやコメントがある文、
-空白だけのスタイルがある文、スタイルに改行か U+2028・U+2029 があるか、
+最後のスタイルの終わりより前にコメントがある文、
+スタイルを始める `,` とその `:` の間に、
+周りが空白とタブだけのディレクティブがある文、空白だけのスタイルがある文、
+スタイルにディレクティブの外の改行か U+2028・U+2029 があるか、
 行に保つ `;` がある文は、スタイルを書かれたままにします。
+文の中のほかのディレクティブは、スタイルを書かれたまま残す理由になりません。
+ディレクティブはその場に残し、mermaid.js はそれを除いてスタイルを読むので、
+隙間は整えて印字します。
+ただし、ディレクティブが名前を終わらせる所、`:` に接する所、値を始める所では、
+`:` の周りの空白を書かれたまま残します。
+2 つのスタイルの間の `,` に接するディレクティブはそこに残し、その両側の隙間は、
+ディレクティブがないときと同じに印字します。
+`style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` は
+`style A fill: #f00%%{x}%%, %%{y}%% stroke: #333` と印字します。
+ディレクティブの中の `,` は、スタイルを区切りません。
+`style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` は
+`style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue` と印字します。
 最後のスタイルの後ろのコメントやディレクティブは文の一部ではなく、
 文は普通に整形します（詳しくは
 [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
@@ -1916,7 +1960,7 @@ CSS はバックスラッシュの後の文字を、名前の文字として読�
 [fixture: single-space-gaps/style-first-spaces]
 [fixture: single-space-gaps/styles-inner-gaps]
 [fixture: single-space-gaps/style-comma-before-dropped]
-[fixture: single-space-gaps/style-comma-beside-directive-kept]
+[fixture: single-space-gaps/style-comma-beside-directive]
 [test: agentflow: U+2028 before the comma of a style statement]
 
 `:` で始まるスタイルも、ほかのスタイルと同じく、`:` の後ろに空白を 1 つ置き、
@@ -1951,8 +1995,8 @@ Prettier は、CSS のコロンの後ろに空白を 1 つ置くので、
 後ろに空白を足しません。
 `linkStyle` も同じで、
 `linkStyle 0 fill:red,:b` は `linkStyle 0 fill: red, : b` と印字します。
-`,` と `:` の間にディレクティブがあれば、
-ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+`,` と `:` の間に、周りが空白とタブだけのディレクティブがあれば、
+文のスタイルを書かれたまま残します。
 
 [fixture: single-space-gaps/style-colon-after-comma-touching]
 [fixture: single-space-gaps/style-colon-after-comma-spaced]
@@ -2160,6 +2204,16 @@ mermaid.js は、分割ラベル内のセミコロンと改行を、
 
 [fixture: edge-labels/pipe-label-string-kept]
 
+先頭より後に `/` を持ち、ほかは引用符のないラベルが持てる文字だけの、
+パイプの間の文字列は、引用符を外して印字します。
+形を決めるのは、
+[引用符](#quotes)と同じく [規則 3](./printed-form.ja.md#3-綴り)です。
+`A -->|"a/b"| B` は `A -->|a/b| B` と印字します。
+そのようなラベルに `%%` があるときは引用符を残します。
+引用符がないと、そのラベルは拒否されるからです。
+
+[fixture: edge-labels/pipe-label-with-slash-unquoted]
+
 閉じ引用符から離して書かれた閉じパイプも同じですが、
 [引用符](#quotes)の条件では、
 [規則 3](./printed-form.ja.md#3-綴り)が引用符なしのラベルを 2
@@ -2349,12 +2403,21 @@ agentflow-beta TB
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-ID、形、:::、データの接触、プロパティのIdentifier、
-実際のコンマ区切りリストの穴と空の両端、コンマを含む単一ID、
+ID、形、:::、データの接触、プロパティのIdentifier、コンマを含む単一ID、
 出現と順序を保ちます。
-`class` のリストは、空の項目の隣でも、
-`,` の後に空白を置きません（`class ,A,,B, c`）。
+`class` のリストは `,` の後に空白を置きません。
 詳しくは [Single space gaps](#single-space-gaps) を参照してください。
+このリストの空の項目は、コンマと一緒に落とします。
+`class ,A,,B, c` は `class A,B c` と印字します。
+そのコンマは何も区切らず、agentflow の図を読む mermaid.js のすべての版が、
+2 つの書き方を同じに描きます（詳しくは
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)
+を参照してください）。
+コンマだけのリストは、文がリストを要るので、コンマ 1 つになります。
+`class ,, c` は `class , c` と印字します。
+閉じていないディレクティブを終わらせるコンマは残します。
+落とすと、ディレクティブが次の ID を取り込むためです。
+`class A,%%{x y,B c` は書かれたまま印字します。
 ID とその class をつなぐ `:::` は、接して印字します。
 クラスは文が 1 つの頂点を指す仕方の一部で、`:::` は名前の中のコロンだからです。
 詳しくは
@@ -2382,6 +2445,10 @@ mermaid.js は `class A, c` を `class A c` と同じに読み、
 
 [fixture: vertices-and-lists/class-list-holes]
 [fixture: vertices-and-lists/class-list-holes-between-and-at-ends]
+[fixture: vertices-and-lists/class-list-commas-alone]
+[fixture: vertices-and-lists/class-list-holes-beside-directives]
+[fixture: vertices-and-lists/class-list-holes-beside-unclosed-directives]
+[fixture: vertices-and-lists/class-list-holes-before-a-semicolon]
 [fixture: vertices-and-lists/class-id-no-comma-added]
 [fixture: vertices-and-lists/groups-suffixes]
 [fixture: vertices-and-lists/comma-vertex-id]
@@ -2412,6 +2479,10 @@ agentflow の後の振り分けや別名解決を根拠に YAML を書き換え�
 内容だけの拒否には仕様の不透明な読みを使い、
 素の mermaid.js の拒否にはDbがありません。
 区切り記号の不備は拒否のままです。
+mermaid.js は、50,000 文字以下の図のブロックの中のコメント行を取り除きません。
+その行はブロックの一部なので、ほかの行と同じように動かします。
+
+[fixture: metadata-blocks/comment-line-moved-with-the-block]
 
 [fixture: metadata-blocks/metadata-adjacent]
 [fixture: metadata-blocks/metadata-alias-rewrite-unsafe]
@@ -3852,8 +3923,12 @@ Agentflow の `end` は、スペースとタブだけを取り、改行は取り
 [test: agentflow: U+2029 after the `end` of a flow on a kept line, then a statement]
 [test: agentflow: U+2029 after the `end` of a flow on a kept line, then a line break and a statement]
 
-文か名前がaccTitle/accDescr/direction/click/call/hrefで終わる場合と、
-IDがdirectionで終わる場合は、その後の区切りセミコロンを保ちます。
+文か名前が `accTitle`、`accDescr`、`click`、`call`、`href` で終わる場合は、
+その後の区切りセミコロンを保ちます。
+`direction` で終わる場合は、次の文字列が方向の値 (`TB`、`BT`、`RL`、`LR`、
+`TD`) のときだけ保ちます。
+そこで改行すると、mermaid.js は方向の行として読むためです。
+値が続かない `A --> direction; B` は、`B` を自分の行に置きます。
 `A --> 1click`、`A --> v*click`、`flow "a"click` のように、語の前に数の数字、
 `v` と `*`、文字列だけがある場合も同じですが、
 `A --> a-click` のように語がより長い id の一部である場合は違います。
@@ -3887,6 +3962,7 @@ mermaid.js はブロックの後の空白を空白だけの style と読み、
 `themeCSS` がリンクに与える塗りがそのリンクに付きます。
 
 [fixture: kept-lines/word-separator-kept]
+[fixture: kept-lines/direction-before-other-text]
 [fixture: kept-lines/word-after-a-number-separator-kept]
 [fixture: kept-lines/word-after-a-v-separator-kept]
 [fixture: kept-lines/word-after-a-string-separator-kept]
@@ -3907,14 +3983,19 @@ mermaid.js はブロックの後の空白を空白だけの style と読み、
 [fixture: kept-lines/acc-descr-after-a-number-before-a-member-colon-split]
 [corpus fixture: agentflow/gram-empty-description-splits-interpolate-spaces]
 
-未閉鎖ディレクティブを終えるセミコロンは元の位置に保ちます。
+名前の後に語が 1 つある未閉鎖ディレクティブが、
+`flow` と `global` の外で 1 行に単独で書かれていれば、
+`%%{wrap foo;` のように後に続くセミコロンは除きます。
+ディレクティブは改行とその後の空白も取るようになりますが、
+対象にするすべての版が、2 つの形を同じに描くためです。
+それ以外の未閉鎖ディレクティブを終えるセミコロンは元の位置に保ちます。
 保つ行をまたぐ値とコメントは分断しません。
 セミコロンの規則が見る文字をU+2028/U+2029が区切る位置も保ちます。
 U+2028 をスペースに置き換えると、図が変わるためです。
 agentflowのendとglobalはLFを取らず、実コメントには、
 flowchartが頂点として読むパーセント文字の扱いを適用しません。
 
-[fixture: kept-lines/open-directive-semicolon]
+[fixture: kept-lines/unclosed-directive-alone-dropped]
 [corpus fixture: agentflow/lex-style-trigger-ls-segment]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nA[Style:#x;y]"`。
@@ -4148,6 +4229,9 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: agentflow/directives/directive-star-interior-moved]
 
 閉じていないディレクティブの中身と、ディレクティブを止めるセミコロンを保ちます。
+ただし、
+単独の行のディレクティブの後で [行の保持](#kept-lines)
+が除くセミコロンは別です。
 名前の文字と、ラベルが続くラベルコメントの前の空白が一般規則に優先します。
 トークン内のディレクティブは仕様の拒否のままで、
 受理する文字やデータを修復しません。
@@ -5298,7 +5382,7 @@ agentflow-beta TB
   G[`md`]
   H -- text --> I
   H -- text --> I
-  J -->|"a/b"| K
+  J -->|a/b| K
   flow F1["title"]
     E1
   end
