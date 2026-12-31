@@ -60,6 +60,7 @@ import {
   addClassListRules,
   classStatementRules,
   directionRules,
+  findStyleAtomEnd,
   printStyleUnitSpacing,
   styleStatementRules,
   styleUnitsCanCompact,
@@ -648,12 +649,19 @@ export function layoutErStatement(
         styles,
       ))
   if (printsStyles)
-    for (const [index, style] of styles.entries())
+    for (const [index, style] of styles.entries()) {
+      const unitEnd = findStyleAtomEnd(source, written[index])
       kept.push({
         start: style.range[0],
-        end: written[index].range[1],
-        doc: printStyleUnitSpacing(source, style),
+        end: unitEnd,
+        doc: [
+          printStyleUnitSpacing(source, style),
+          unitEnd === written[index].range[1]
+            ? ""
+            : printAsWritten(source, written[index].range[1], unitEnd),
+        ],
       })
+    }
   const atoms = collectAtoms(
     source,
     start,
