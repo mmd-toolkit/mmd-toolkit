@@ -17,6 +17,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { AtomLayout, GapRule } from "./atoms.ts"
+import { printAsWritten } from "./lines.ts"
 import {
   findKeptBreaks,
   gapKeepsLineBreak,
@@ -36,6 +37,7 @@ import {
   collectValueNodes,
   expectToken,
   expectValue,
+  dropSeparatorsBesideDirectives,
   indentDescriptionLines,
   keepFirstGapLineTails,
   keptAsWritten,
@@ -58,6 +60,7 @@ import {
   addClassListRules,
   classStatementRules,
   directionRules,
+  findStyleAtomEnd,
   printStyleUnitSpacing,
   styleStatementRules,
   styleUnitsCanCompact,
@@ -252,12 +255,18 @@ export function layoutBodyItem(
       source,
       start,
       end,
-      () =>
-        indentDescriptionLines(
+      () => {
+        const block = { range: item.range, value: null, closed: true }
+        return dropSeparatorsBesideDirectives(
           source,
-          { range: item.range, value: null, closed: true },
-          layoutEmptyDescriptionBlock(source, start, end, true),
-        ),
+          block,
+          indentDescriptionLines(
+            source,
+            block,
+            layoutEmptyDescriptionBlock(source, start, end, true),
+          ),
+        )
+      },
     )
   }
   const keptBreaks = findKeptBreaks(source, start, end)
@@ -361,8 +370,8 @@ export function layoutRequirementStatement(
     (statement.type === "RequirementStyleStatement" ||
       statement.type === "RequirementClassDefStatement") &&
     !keepsLineBreaks &&
-    // A `;` that the printer keeps matters only on a line with a `#`; a
-    // directive in the statement leaves its styles as written.
+    // A `;` that the printer keeps matters only on a line with a `#`, and on
+    // any line of a statement that holds a directive or a comment.
     styleUnitsCanCompact(
       source,
       start,
@@ -377,11 +386,19 @@ export function layoutRequirementStatement(
     start,
     end,
     collectValueNodes(statement, requirementValueNodeTypes),
-    styles.map((style) => ({
-      start: style.range[0],
-      end: style.range[1],
-      doc: printStyleUnitSpacing(source, style),
-    })),
+    styles.map((style) => {
+      const unitEnd = findStyleAtomEnd(source, style)
+      return {
+        start: style.range[0],
+        end: unitEnd,
+        doc: [
+          printStyleUnitSpacing(source, style),
+          unitEnd === style.range[1]
+            ? ""
+            : printAsWritten(source, style.range[1], unitEnd),
+        ],
+      }
+    }),
   )
   const continued = isContinuedStatement(source, statement)
   const keepsEveryBreak = keepsEveryRequirementBreak(source, statement)

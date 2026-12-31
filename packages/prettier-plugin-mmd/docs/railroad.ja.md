@@ -920,7 +920,7 @@ mermaid.js は IR の空の引用引数を値として読み、空呼出しを�
 
 IR、EBNF、PEG は両方の引用符とバックスラッシュエスケープを認めます。
 `'` で囲んだ文字列は `"` で囲んで印字しますが、内容に `'`、`"`、改行、U+2028、
-U+2029、バッククォート、`&`、`#`、`<` が含まれる場合は書かれたままにします。
+U+2029、バッククォート、`#`、`<` が含まれる場合は書かれたままにします。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `singleQuote` は読みません。
 ABNF は二重引用符だけを認め、バックスラッシュを普通の文字として読みます。
@@ -1005,6 +1005,23 @@ railroad-peg-beta
 閉じ括弧は呼出しと同じ段に置きます。
 短い呼出しや要素が1つの形も含め、すべての入れ子の呼出しに適用します。
 `printWidth` や元の空白による改行には依存しません。
+行は折り返しません。
+詳しくは
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
+そのため、短いことを理由に呼出しを 1 行に残すことはしません。
+残すには何桁までかという境目が要り、それを与える規則がないからです。
+幅によらない形のうち、すべて 1 行にすると、
+入れ子の呼出しが増えるたびに行が長くなります。
+固定した版の mermaid.js の文書にある IR の例の規則 `expression` は、
+126 桁になります。
+引数を 1 行に 1 つ置くと、
+`subgraph` の中の `subgraph` が 1 段深くなるのと同じく、
+図の 1 段が字下げの 1 段になります。
+その例は、この 2 つの形と、もう 1 つの形を書いています。
+この 5 つのコンストラクタの呼出しで、引数に呼出しを持つ 12 個のうち、
+1 行に書いたものが 5、引数を 1 行に 1 つ置いたものが 5、
+内側の呼出しを外側の `(` の直後に続けたものが 2 です。
+最後の形では、図の 2 段が字下げの 1 段になります。
 末尾コンマは加えません。
 対象にするどの版も、
 後ろに引数がない IR 呼出しのコンマを拒否するので（詳しくは
@@ -1621,9 +1638,13 @@ Db で LF 後の字下げが取り除かれるためです。
 `accDescr` ブロック内の行は、
 [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
 に従って出力します。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白文字は、U+2028 と U+2029 のほかは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードや no-break space のような文字は、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -1633,14 +1654,14 @@ Db で LF 後の字下げが取り除かれるためです。
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の、
+上で落とす空白文字の連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
 U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
-行末の空白とタブを残します。
+行末の空白文字を残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -1673,9 +1694,6 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ブロックを書かれたまま残さず、`}` の前の空白に U+2028 も U+2029 もないとき、
 `}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
 なければ入れません。
-整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
-ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
 規則 1 は、テキストの行の間の改行を残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。
@@ -1697,8 +1715,8 @@ Prettier がブロックを閉じる行を印字する形です。
 [test: accessibility blocks: railroad runs before an ignored semicolon that text follows]
 [test: accessibility blocks: railroad runs before an ignored semicolon in a text of two lines]
 [test: accessibility blocks: railroad runs before an ignored semicolon that only a directive follows]
-[test: accessibility blocks: railroad no-break space before a comment line stays]
-[test: accessibility blocks: railroad no-break space before a directive line after text stays]
+[test: accessibility blocks: railroad no-break space before a comment line is left out]
+[test: accessibility blocks: railroad no-break space before a directive line after text is left out]
 [test: accessibility blocks: railroad no-break space in a block printed with the colon is left out]
 [test: accessibility blocks: railroad no-break space on the line of the brace before a comment line]
 [fixture: railroad/description-blocks/block-run-before-ignored-semicolon]
@@ -1900,7 +1918,7 @@ Prettier はそのコメントを括弧の中へ移すので、この隙間の�
 引数前のコメントは、その引数の通常の区切りの後に置き、
 引数まで空白1つを置きます。
 コンマや閉じ括弧の前のコメントは、前に空白 1 つ、後ろに空白なしで置きます。
-閉じ括弧は独立した行に置きます。
+複数行で印字する呼出しの閉じ括弧は、独立した行に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -1916,6 +1934,15 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [fixture: railroad/comments/ir-call-inline-spacing]
 
 [fixture: railroad/comments/ir-block-comments-after-gap-breaks]
+[fixture: railroad/comments/ir-two-comment-lines-before-closing]
+[fixture: railroad/comments/ir-percent-line-and-comment-before-closing]
+[fixture: railroad/comments/ir-closed-directive-and-comment-before-closing]
+[fixture: railroad/comments/ir-hidden-directive-before-closing]
+
+閉じていないディレクティブは後ろのテキストを改行も含めて取り込みます。
+それが最後の引数より下の行にあるときは、`)` との間に改行を足しません。
+
+[fixture: railroad/comments/ir-unclosed-directive-before-the-closing-kept]
 
 [fixture: railroad/comments/ir-call-constructor-nested]
 
@@ -2260,6 +2287,22 @@ railroad-peg-beta
 規則、呼び出し、リスト構成要素、group、後置演算子、例外、repeat と基本式、
 先読み条件と適用先の隙間を保ちます。
 本文の開始記号は字下げできますが、内部と閉じ記号は元の列を保ちます。
+
+hidden form のどちらでも、その後で文が続く行は、文より 1 段深く字下げします。
+Prettier が、行末のコメントの後で文が続く行を、
+字下げするのと同じです（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+mermaid.js はこの字下げを読みません。
+文の後ろに付いた hidden form は、そのような行ではありません。
+ディレクティブやコメントで始まる行も、同じように字下げします。
+改行を含むディレクティブやコメントの中の行は、書かれたまま残します。
+呼出しの中の行は、呼出しの深さで字下げします。
+セミコロンのために書かれたまま残す文は、行の字下げも残します。
+
+[fixture: railroad/hidden-forms/continuation-directive-indented]
+[fixture: railroad/hidden-forms/continuation-block-comment-indented]
+[fixture: railroad/hidden-forms/continuation-indented]
+[fixture: railroad/hidden-forms/continuation-in-call]
+[fixture: railroad/hidden-forms/continuation-kept-in-kept-statement]
 
 呼出しの中の hidden form は、書かれたときに隣にあった引数のそばに残します。
 行末にあれば行末に残し、引数の前に書かれていれば、その引数の行の先頭に置きます。
@@ -2619,7 +2662,7 @@ IR の呼出しを引数の行へ配置した後の行で決めます。
 
 [fixture: railroad/semicolons/ir-rule-after-expanded-call]
 [fixture: railroad/semicolons/ir-rule-after-expanded-and-leaf-calls]
-[fixture: railroad/semicolons/ir-rule-after-call-that-keeps-its-closing]
+[fixture: railroad/semicolons/ir-rule-after-call-whose-closing-takes-a-line]
 
 引数の行に分けると読みが変わる規則は、この判断では分けず、ほかの規則は分けます。
 文字列の引用符は、ほかの呼出しと同じように決めます。
@@ -3448,7 +3491,7 @@ railroad-beta
 ```mmd
 railroad-abnf-beta
   style = ":" %%{!#}%% ; c
-;
+    ;
 ```
 
 入力（エスケープ表記）: `"railroad-abnf-beta\nstyle=(\":\"\n)%%{!#}%% ; c\n;"`。
@@ -3460,7 +3503,7 @@ railroad-abnf-beta
 railroad-abnf-beta
   style = (":"
   )%%{!#}%% ; c
-;
+    ;
 ```
 
 入力（エスケープ表記）:

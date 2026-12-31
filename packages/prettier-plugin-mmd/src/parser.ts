@@ -10,7 +10,10 @@ import {
 import { agentflowLayouts } from "./printers/agentflow.ts"
 import { breakC4DescriptionLines } from "./printers/c4.ts"
 import { flowchartLayouts } from "./printers/flowchart.ts"
-import { trimLineEndsAfterTitleSemicolons } from "./printers/graph-kept-lines.ts"
+import {
+  trimLineEndsAfterTitleSemicolons,
+  trimSemicolonsAfterEmptyStyles,
+} from "./printers/graph-kept-lines.ts"
 import {
   breakRailroadCallLines,
   simplifyRailroadRules,
@@ -132,10 +135,14 @@ function prepareDocument(
     document,
     trimLineEndsAfterTitleSemicolons(document.source),
   )
+  const chained = readAgain(
+    titled,
+    trimSemicolonsAfterEmptyStyles(titled.source),
+  )
   // A separator beside a line feed that is joined after a directive is printed
   // as a space, so the document is read again with it written so
   // (docs/compatibility.md, Line breaks after a directive).
-  const spaced = readAgain(titled, spaceSeparatorsBeforeJoins(titled.source))
+  const spaced = readAgain(chained, spaceSeparatorsBeforeJoins(chained.source))
   // Read the line ends that C4 prints before deciding which descriptions
   // end their line, including those rewritten before layout.
   const broken = readAgain(

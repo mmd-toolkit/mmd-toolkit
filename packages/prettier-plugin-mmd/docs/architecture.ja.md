@@ -1285,7 +1285,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: a semicolon and U+2028 before the directive that ends a title of an architecture diagram]
 [test: a semicolon and U+2029 before the directive that ends a title of an architecture diagram]
 [test: a semicolon and a tab before the directive that ends a title of an architecture diagram]
-[test: released output that the document does not state: a semicolon that the line rule ignores and spaces before the directive that ends a title of an architecture diagram]
+[test: a semicolon that the line rule ignores and spaces before the directive that ends a title of an architecture diagram]
 [test: a semicolon that the line rule ignores before the directive of a title of an architecture diagram, spaces after it]
 [test: a semicolon before the directive of a title of an architecture diagram, a space and a comment after it]
 [test: a semicolon and spaces before a directive that a comment touches in a title of an architecture diagram]
@@ -1332,8 +1332,8 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: U+2028, a directive and spaces after the semicolon that the line rule ignores, in a title of an architecture diagram]
 [test: two semicolons that the line rule does not ignore, spaces and a directive after them, in a title of an architecture diagram]
 [test: released output that the document does not state: text and a semicolon after the semicolon that the line rule does not ignore, spaces and a directive after them, in a title of an architecture diagram]
-[test: released output that the document does not state: a tab and a directive after the semicolon that the line rule ignores, in a title of an architecture diagram]
-[test: released output that the document does not state: a no-break space and a directive after the semicolon that the line rule ignores, in a title of an architecture diagram]
+[test: a tab and a directive after the semicolon that the line rule ignores, in a title of an architecture diagram]
+[test: a no-break space and a directive after the semicolon that the line rule ignores, in a title of an architecture diagram]
 [test: released output that the document does not state: spaces and a directive that a comment touches after the semicolon that the line rule ignores, in a title of an architecture diagram]
 [test: spaces and two directives with spaces between them after the semicolon that the line rule ignores, in a title of an architecture diagram]
 [test: a semicolon at the end of a title with whitespace around its text, of an architecture diagram]
@@ -2485,8 +2485,8 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [test: a second semicolon touching the semicolon that the line rule ignores, spaces and a directive after them, in an accDescr line of an architecture diagram]
 [test: U+2029 and a directive after the semicolon that the line rule ignores, in an accTitle line of an architecture diagram]
 [test: U+2028 and a directive after the semicolon that the line rule ignores, in an accDescr line of an architecture diagram]
-[test: released output that the document does not state: spaces and a directive after the semicolon that the line rule ignores, in an accDescr line of an architecture diagram]
-[test: released output that the document does not state: a no-break space and a directive after the semicolon that the line rule ignores, in an accDescr line of an architecture diagram]
+[test: spaces and a directive after the semicolon that the line rule ignores, in an accDescr line of an architecture diagram]
+[test: a no-break space and a directive after the semicolon that the line rule ignores, in an accDescr line of an architecture diagram]
 [test: a tab before the text of a title that ends with a semicolon, of an architecture diagram]
 [test: spaces before the text of an accTitle line that ends with a semicolon, of an architecture diagram]
 [test: no gap before the text of an accTitle line that ends with a semicolon, of an architecture diagram]
@@ -3166,9 +3166,13 @@ Db で LF 後の字下げが取り除かれるためです。
 `accDescr` ブロック内の行は、
 [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
 に従って出力します。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白文字は、U+2028 と U+2029 のほかは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードや no-break space のような文字は、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -3178,14 +3182,14 @@ Db で LF 後の字下げが取り除かれるためです。
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の、
+上で落とす空白文字の連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
 U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
-行末の空白とタブを残します。
+行末の空白文字を残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -3218,9 +3222,6 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ブロックを書かれたまま残さず、`}` の前の空白に U+2028 も U+2029 もないとき、
 `}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
 なければ入れません。
-整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
-ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
 最後のテキスト行の行末の空白とタブは、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 説明ブロックの本文の行とコメント行の段は、規則 1 が与えます。
@@ -3257,8 +3258,8 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [test: accessibility blocks: architecture runs before an ignored semicolon that text follows]
 [test: accessibility blocks: architecture runs before an ignored semicolon in a text of two lines]
 [test: accessibility blocks: architecture runs before an ignored semicolon that only a directive follows]
-[test: accessibility blocks: architecture no-break space before a comment line stays]
-[test: accessibility blocks: architecture no-break space before a directive line after text stays]
+[test: accessibility blocks: architecture no-break space before a comment line is left out]
+[test: accessibility blocks: architecture no-break space before a directive line after text is left out]
 [test: accessibility blocks: architecture no-break space in a block printed with the colon is left out]
 [test: accessibility blocks: architecture no-break space on the line of the brace before a comment line]
 [fixture: architecture/description-blocks/block-run-before-ignored-semicolon]
@@ -3869,8 +3870,8 @@ architecture-beta
 ### Semicolons
 
 作者のセミコロンは、
-[`;` を含む行](./compatibility.ja.md#-を含む行)が消すと述べる `}`
-の後ろのものを除いて、すべて保ちます。
+[`;` を含む行](./compatibility.ja.md#-を含む行)が消すと述べるものを除いて、
+すべて保ちます。
 保つ `;` を含む区間は、行の規則が無視する `;` が整形で変わる所を除き、
 ほかの場所と同じように整形します。
 この規則は、[セミコロン](./flowchart.ja.md#セミコロン)のとおり、
@@ -3896,7 +3897,7 @@ architecture-beta
 
 行の規則が働く題かアクセシビリティの行は、
 [`;` を含む行](./compatibility.ja.md#-を含む行)の述べるとおり、
-通常の規則で印字します（`title a   b   style:#x;` は `title a b style:#x;`
+通常の規則で印字します（`title a   b   style:#x;` は `title a b style:#x`
 になります）。
 
 [test: nothing after the `;` that the line rule ignores in a title, runs before it, of an architecture diagram]
