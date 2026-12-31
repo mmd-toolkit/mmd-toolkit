@@ -3412,6 +3412,15 @@ flow がすでに `;` のメンバーを持つ場合も分けます。
 [fixture: kept-lines/block-opening-gap-before-brace-directive]
 
 [flowchart](./flowchart.ja.md#1-行に-1-文) と同じく、
+コロンで印字するブロックの `:` によって、
+行の手前のブロックの後の `;` を行の規則が読むようになる所では、
+手前のブロックを、その `;` が読まれる行と同じ形で印字します。
+
+[fixture: accessibility/block-padded-before-a-converted-block]
+[fixture: accessibility/block-padded-past-a-directive-before-a-converted-block]
+[fixture: accessibility/block-padded-where-spacing-changes-the-semicolons]
+
+[flowchart](./flowchart.ja.md#1-行に-1-文) と同じく、
 `click` の後のように文が 1 行にまとまったままの行では、
 `{` の前か文の前にディレクティブのあるブロックをまとめて判定します。
 `A-->click;accDescr {%%{b}%%style:#x} accDescr {%%{c}%%d};` は、

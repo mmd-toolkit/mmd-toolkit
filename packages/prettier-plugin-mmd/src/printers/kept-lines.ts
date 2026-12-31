@@ -5331,6 +5331,21 @@ export function joiningChangesIgnoredSemicolon(
 }
 
 /**
+ * The `;` of `findSemicolonsReadAfterEdits` that `edits` keep: one that they
+ * replace is no longer there to be read.
+ */
+export function findKeptSemicolonsReadAfterEdits(
+  source: Source,
+  start: number,
+  edits: readonly TextEdit[],
+): readonly number[] {
+  return [...findSemicolonsReadAfterEdits(source, start, edits)].filter(
+    (offset) =>
+      !edits.some(({ range }) => range[0] <= offset && offset < range[1]),
+  )
+}
+
+/**
  * The line feeds of the statement from `start` to `end` that stay next to a
  * comment or a directive (see `findKeptBreaks`). They are read from the source
  * alone, not from the line rule, so that `separatesDirectionFromValue` can ask

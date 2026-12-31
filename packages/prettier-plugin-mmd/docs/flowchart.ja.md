@@ -1196,6 +1196,22 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 [fixture: statements-one-per-line/block-opening-gap-with-style]
 [fixture: statements-one-per-line/block-opening-gap-with-label]
 
+`accDescr: # d` の空白で行の規則の一致が切れて、
+行の手前のブロックの後の `;` が無視されなくなることもあります。
+手前のブロックは、その `;` が読まれる行と同じ形で印字します。
+`A-->click;classDef k fill:#f00,stroke:red;style A fill:red;accDescr {a:};accDescr{# d};`
+では、空白が入ると `{a:}` の後の `;` が読まれるので、
+最初のブロックに空白を入れて `accDescr { a: }` にします。
+そのブロックと `;` の間にディレクティブがあっても同じです。
+行のほかの所の空白の変更でも規則の読みが変わるときは、合わせて判定します。
+`A-->click;classDef k fill:red;style A fill:red;B:[ #z];accDescr {a:};accDescr{# d};`
+は、`B:[#z]`、`accDescr { a: }`、`accDescr: # d` の形で印字します。
+
+[fixture: accessibility-lines/block-padded-before-a-converted-block]
+[fixture: accessibility-lines/swimlane-block-padded-before-a-converted-block]
+[fixture: accessibility-lines/block-padded-past-a-directive-before-a-converted-block]
+[fixture: accessibility-lines/block-padded-where-spacing-changes-the-semicolons]
+
 この行の `B:[ #z]` に `C["q:"];accDescr%%{wrap}%%{# d};` が続くときは、
 ディレクティブがあるためラベルの空白を整える前にコロンに書き換えます。
 その時点で `;` が説明に入ってしまうので、行を書かれたままにします。
