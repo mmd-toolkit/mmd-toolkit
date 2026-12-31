@@ -957,13 +957,14 @@ whitespace is written on each side of it: where it is, one space stands there,
 and where it touches, it keeps touching. A directive that ends the line has one
 space before it also where it touches, except at the places that
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
-names, such as after a class that the CSS of the diagram can read. A directive
-right after the opener of a shape or right before its closer is no unit of the
-line but takes part in the text of the shape, and the paragraph on it below says
-what stays there. The directives that end the text of a shape, of an icon, or of
-a class are printed with one space before each that has spaces or tabs before
-it, and the spaces and tabs after the last one are left out, whatever the spaces
-and tabs at the end of the line (see
+names, such as after a class that the CSS of the diagram can read, and one at
+the start of the text of an icon has one space after it, as said below. A
+directive right after the opener of a shape or right before its closer is no
+unit of the line but takes part in the text of the shape, and the paragraph on
+it below says what stays there. The directives that end the text of a shape, of
+an icon, or of a class are printed with one space before each that has spaces or
+tabs before it, and the spaces and tabs after the last one are left out,
+whatever the spaces and tabs at the end of the line (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 A directive is a mark of the kind of a block comment, and Prettier prints a
 block comment that follows something on its line with one space before it and
@@ -975,23 +976,24 @@ and tabs after the last one. mermaid.js rejects a directive that a U+2028 or a
 U+2029 cuts everywhere in a mindmap but after a character of the text of a shape
 (`a[t %%{init: {`, a U+2028, and `}}%% u]` are not changed, and neither are the
 spaces inside `a[  t %%{init: {`, a U+2028, and `}}%% u  ]`, since the text of a
-shape stays as written, see [Shapes](#shapes)) and on a class line, where the
-line stays as written, whatever stands before and after the directive (spaces, a
-tab, a no-break space, `%%` text, another directive, or text): `:::c`, two
-spaces, `%%{init: {`, a U+2028, `}}%%`, and two spaces are not changed. After a
-shape or an icon, a whitespace character that is no space or tab (U+000B,
-U+000C, a no-break space, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F,
-U+205F, U+3000, or U+FEFF) after the last directive is left out too, and before
-the first directive it is printed as one space (`a[t]`, a no-break space, and
-`%%{x}%%` print `a[t] %%{x}%%`, and so do `::icon(fa)`, a U+2003, and
-`%%{x}%%`); a no-break space there is printed as a space because it looks like
-one and a reader cannot see that it is another character. After a class, such a
-character after the last directive, and a `%%` after a directive, keep the line
-as written, the spaces after the directive included: `:::c`, `%%{x}%%`, U+3000,
-and two spaces are not changed, and neither is `:::c`, two spaces, `%%{x}%%`,
-two spaces, `%% c`, and two spaces. The U+3000 stays because the text of the
-node holds it, and with a space in its place every version that counts draws
-another figure (see
+shape stays as written, see [Shapes](#shapes)) and on a class line. There the
+spaces and tabs before the first directive become one space and those that end
+the line are left out, since they are only whitespace of the `class` attribute:
+`:::c`, two spaces, `%%{init: {`, a U+2028, `}}%%`, and two spaces print
+`:::c %%{init: {`, a U+2028, and `}}%%`. After a shape or an icon, a whitespace
+character that is no space or tab (U+000B, U+000C, a no-break space, U+1680,
+U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000, or U+FEFF) after the
+last directive is left out too, and before the first directive it is printed as
+one space (`a[t]`, a no-break space, and `%%{x}%%` print `a[t] %%{x}%%`, and so
+do `::icon(fa)`, a U+2003, and `%%{x}%%`); a no-break space there is printed as
+a space because it looks like one and a reader cannot see that it is another
+character. After a class, such a character after the last directive, and a `%%`
+after a directive, stay as written, while the spaces and tabs that end the line
+are left out: `:::c`, `%%{x}%%`, U+3000, and two spaces print without the two
+spaces, and `:::c`, two spaces, `%%{x}%%`, two spaces, `%% c`, and two spaces
+print `:::c %%{x}%% %% c`. The U+3000 stays because the text of the node holds
+it, and with a space in its place every version that counts draws another figure
+(see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Where a directive stands between two words of a class, the spaces and tabs that
 end the line are dropped, as after a class without a directive: `:::c`,
@@ -1052,12 +1054,31 @@ directive of a bare mindmap node and of the root text] [test: a directive that
 holds a U+2028 on a class line of a mindmap node] [test: a directive that holds
 a U+2029 on a class line of a mindmap node] [test: a directive that holds a
 U+2028 in the text of a shape of a mindmap node] [test: a directive that holds a
-U+2029 in the text of a shape of a mindmap node]
+U+2029 in the text of a shape of a mindmap node] [test: U+3000, spaces, and
+U+2028 after the directive of a class line] [test: U+3000, spaces, and U+2029
+after the directive of a class line] [test: %% text, spaces, and U+2028 after
+the directive of a class line] [test: spaces and U+2028 after a directive cut by
+U+2028 on a class line] [test: spaces and U+2028 that end the text after the
+directive of a class line] [test: U+2028 before the spaces after the directive
+of a class line] [test: spaces, U+2028, and a comment after the directive of a
+class line] [fixture:
+directives/line-end-class-line-text-after-a-directive-trimmed] [fixture:
+directives/line-end-class-line-semicolon-before-a-directive-spaced]
 
 A directive between two units stays where it is, and a directive inside a text
 is part of the text.
 
 [fixture: directives/between-units] [fixture: directives/inside-a-text]
+
+A directive at the start of the text of an icon has one space before the word
+that touches it (`::icon(%%{init: {}}%%x)` prints `::icon(%%{init: {}}%% x)`),
+as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: Prettier
+prints `x = [/*c*/1];` as `x = [/*c*/ 1];`. Where the CSS of the diagram can
+read the class text, the line stays as written (see
+[Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
+
+[fixture: directives/directive-at-the-start-of-an-icon-spaced] [fixture:
+directives/directive-at-the-start-of-an-icon-with-a-run-spaced]
 
 A directive right after the opener of a shape, or right before its closer, stays
 touching the bare text of the shape, and the spaces and tabs between them stay

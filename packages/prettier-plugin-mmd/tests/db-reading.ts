@@ -38,6 +38,7 @@ import type {
   FlowchartSubgraphStatement,
   GitgraphMessageOption,
   Frontmatter,
+  ErEntityStatement,
   MindmapNode,
   Range,
   TreeviewBranchPrefix,
@@ -332,9 +333,11 @@ function ignoredSemicolonsOnBlockLines(text: string, root: Root): number[] {
  * the line rule ignores right after a `classDef` or `style` statement, and the
  * last character of such a statement, those that the line rule ignores on a
  * line where a description block ends (docs/compatibility.md, Lines that hold
- * a `;`), and in a mindmap the `;` that the line rule ignores between the text
- * of a node and its shape (docs/mindmap.md, Node text). Every other `;`,
- * including grammatical punctuation and text, stays.
+ * a `;`), in a mindmap the `;` that the line rule ignores between the text of
+ * a node and its shape (docs/mindmap.md, Node text), and in an ER diagram the
+ * `;` that it ignores between the braces of an empty attribute block
+ * (docs/er.md, Attribute blocks). Every other `;`, including grammatical
+ * punctuation and text, stays.
  */
 function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
   const offsets = new Set(ignoredSemicolonsOnBlockLines(text, root))
@@ -345,8 +348,20 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
     return offsets
   }
   const beforeShapes: Range[] = []
+  const insideEmptyBlocks: Range[] = []
   const ends = new Set<number>()
   walk(root.body, (node) => {
+    if (node.type === "ErEntityStatement") {
+      const { attributes, range } = node as ErEntityStatement
+      const opening =
+        attributes?.length === 0
+          ? root.tokens.findLast(
+              (token) => token.value === "{" && token.range[0] < range[1],
+            )
+          : undefined
+      if (opening !== undefined)
+        insideEmptyBlocks.push([opening.range[1], range[1]])
+    }
     if (node.type === "MindmapNode") {
       const { id, shape } = node as MindmapNode
       if (id !== null && shape !== null)
@@ -374,7 +389,11 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
   for (const token of root.tokens) {
     if (token.type !== "IgnoredSemicolon") continue
     const [start] = token.range
-    if (beforeShapes.some(([from, to]) => from <= start && start < to)) {
+    if (
+      [...beforeShapes, ...insideEmptyBlocks].some(
+        ([from, to]) => from <= start && start < to,
+      )
+    ) {
       offsets.add(start)
       continue
     }
@@ -494,9 +513,10 @@ function accessibilityNodesOf(root: Root): { type: string; range: Range }[] {
 /**
  * The offsets of the `{` and of the `}` of the accessibility descriptions
  * written between `{` and `}` on one line that the formatted text has in the
- * form `accDescr: text`. The descriptions of the two texts are paired by their
- * order, as formatting keeps their order (docs/compatibility.md, Spellings
- * that are drawn the same).
+ * form `accDescr: text`, and of the `;` that the line rule ignores and that
+ * ends their text, which that form leaves out as a line does. The descriptions
+ * of the two texts are paired by their order, as formatting keeps their order
+ * (docs/compatibility.md, Spellings that are drawn the same).
  */
 function convertedAccessibilityBlocksOf(
   before: Root,
@@ -504,14 +524,17 @@ function convertedAccessibilityBlocksOf(
 ): {
   readonly openings: ReadonlySet<number>
   readonly closings: ReadonlySet<number>
+  readonly semicolons: ReadonlySet<number>
 } {
   const openings = new Set<number>()
   const closings = new Set<number>()
+  const semicolons = new Set<number>()
   const [written, printed] = [
     accessibilityNodesOf(before),
     accessibilityNodesOf(after),
   ]
-  if (written.length !== printed.length) return { openings, closings }
+  if (written.length !== printed.length)
+    return { openings, closings, semicolons }
   for (const [index, node] of written.entries()) {
     if (
       !node.type.endsWith("AccDescrBlockStatement") ||
@@ -527,9 +550,23 @@ function convertedAccessibilityBlocksOf(
     if (braces.length === 2) {
       openings.add(braces[0].range[0])
       closings.add(braces[1].range[0])
+      const last = before.tokens.findLast(
+        (token) =>
+          token.type !== "Directive" &&
+          token.value.trim() !== "" &&
+          token.range[1] <= braces[1].range[0],
+      )
+      // Where a comment follows the `}` on its line, the `;` stays.
+      const isCommented = before.comments.some(
+        ({ range, loc }) =>
+          range[0] >= braces[1].range[1] &&
+          loc.start.line === braces[1].loc.end.line,
+      )
+      if (!isCommented && last?.type === "IgnoredSemicolon")
+        semicolons.add(last.range[0])
     }
   }
-  return { openings, closings }
+  return { openings, closings, semicolons }
 }
 
 /**
@@ -714,6 +751,7 @@ function matchesRespellings(
     ...droppableMetadataCommasOf(before, beforeRoot),
     ...droppableEntryCommasOf(before, beforeRoot, after),
     ...accessibility.closings,
+    ...accessibility.semicolons,
     ...droppableListCommasOf(before, spellings),
   ])
   const [input, output] = [before, after].map((text, side) => {

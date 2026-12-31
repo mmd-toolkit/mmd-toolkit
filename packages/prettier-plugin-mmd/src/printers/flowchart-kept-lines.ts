@@ -20,11 +20,9 @@ import type { GraphKeptLines } from "./graph-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
-  findLinesWithOwnSemicolons,
   createGraphJoinedLines,
   lineEndOf,
   lineStartOf,
-  findSemicolonsIgnoredBeforeMovedClosings,
   startsWithPercents,
 } from "./kept-lines.ts"
 import {
@@ -46,10 +44,7 @@ import {
 
 import {
   findStyleLinesWithLineSeparators,
-  findSeparatorsAfterWords,
   completeGraphKeptLines,
-  findLinesAfterEmptyStyle,
-  findLinesWithIgnoredSemicolonsInValues,
   findDirectionTextLines,
   findClosingsBeforeDirectionStatements,
   findDirectionTitleLines,
@@ -62,6 +57,7 @@ import {
   holdsStatements,
   addsMemberAfterMovedBlock,
   joinBlocksBeforeMemberSemicolons,
+  findLinesJoinedBySemicolons,
 } from "./graph-kept-lines.ts"
 
 /** Placement of the blocks is shared by the line and name printers. */
@@ -112,22 +108,9 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
   const statements = root.body.body
   const directionText = findDirectionTextLines(source, statements)
   const directionTitles = findDirectionTitleLines(source, directionText)
-  const ignored = findSemicolonsIgnoredBeforeMovedClosings(source)
-  const separators = findSeparatorsAfterWords(
-    source,
-    statements,
-    wordsReadWithLineBreaks,
-  ).filter(
-    ({ range, endsAtLineBreak }) => !(endsAtLineBreak && ignored.has(range[0])),
-  )
-  for (const line of [
-    ...findLinesWithOwnSemicolons(source),
-    ...findLinesWithIgnoredSemicolonsInValues(source),
-    ...separators.map(({ range }) => lineStartOf(source, range[0])),
-    ...findLinesAfterEmptyStyle(source, statements),
-    ...directionTitles,
-  ])
-    joined.add(line)
+  const { lines: semicolonLines, separators } =
+    findLinesJoinedBySemicolons(source)
+  for (const line of [...semicolonLines, ...directionTitles]) joined.add(line)
   const closings = findClosingsBeforeDirectionStatements(source, statements)
   const verbatim = new Set([
     ...[...directionText].filter((line) => !directionTitles.has(line)),
