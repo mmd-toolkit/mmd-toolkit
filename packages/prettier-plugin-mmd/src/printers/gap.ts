@@ -3246,11 +3246,12 @@ function isBeforeTimelineColon(source: Source, offset: number): boolean {
 
 /**
  * Whether the U+2028 or U+2029 of the gap at `offset` stays. In a flowchart, it
- * stays where mermaid.js may read otherwise without it (see
- * `holdsWhatReadsByTheSegment`): in the statement, or, where a line of the
- * statement is kept together for a `;` (see `findSemicolonLines`), anywhere in
- * the diagram, since what is printed on such a line depends on other
- * statements. A statement is read whole, also where the source writes it on
+ * stays where mermaid.js may read otherwise without it: where the statement
+ * holds what the line rule reads (see `holdsLineRuleText`) or, before the
+ * character, a `%%}%%` (see `holdsPercentBrace`), or, where a line of the
+ * statement is kept together for a `;` (see `findSemicolonLines`), where either
+ * stands anywhere in the diagram, since what is printed on such a line depends
+ * on other statements. A statement is read whole, also where the source writes it on
  * several lines, and one with a body up to the end of its header. Another
  * diagram type keeps the character on every line.
  * (docs/flowchart.md, Directives)
@@ -3269,7 +3270,10 @@ function keepsSeparatorOfLine(source: Source, offset: number): boolean {
   ) {
     if (kept.has(line)) return diagramReadsBySegment(source)
   }
-  return holdsWhatReadsByTheSegment(source, from, end)
+  return (
+    holdsPercentBrace(source, from, offset) ||
+    holdsLineRuleText(source, from, end)
+  )
 }
 
 /**
@@ -3286,7 +3290,7 @@ function findOwnEnd(
   if (!("body" in owner) || !Array.isArray(owner.body)) return owner.range[1]
   let position =
     owner.body.at(0)?.range[0] ??
-    (statement === undefined || statement === null
+    (statement === undefined
       ? source.text.length
       : statement.range[1] - "end".length)
   for (;;) {
@@ -3300,33 +3304,38 @@ function findOwnEnd(
 /** Whether the diagram of each source holds what is read by the segment. */
 const readBySegment = new WeakMap<Source, boolean>()
 
-/** `holdsWhatReadsByTheSegment` for the whole diagram, found once. */
+/**
+ * Whether the diagram holds a `%%}%%` or what the line rule reads, found once.
+ */
 function diagramReadsBySegment(source: Source): boolean {
   let holds = readBySegment.get(source)
   if (holds === undefined) {
-    holds = holdsWhatReadsByTheSegment(
-      source,
-      source.root.body.range[0],
-      source.text.length,
-    )
+    const [from] = source.root.body.range
+    const to = source.text.length
+    holds =
+      holdsPercentBrace(source, from, to) || holdsLineRuleText(source, from, to)
     readBySegment.set(source, holds)
   }
   return holds
 }
 
 /**
- * Whether the text at `[from, to)` holds what mermaid.js reads by the segment
- * between line separators: `style` or `classDef` and a `#`, read without the
- * directives, or `%%}%%`, which takes the rest of its line before they are
- * read. The `;` of the line rule is no test, since formatting drops one at the
- * end of a line.
+ * Whether a `%%}%%` stands in `[from, to)`. mermaid.js removes its `%%` with
+ * the rest of the line before it reads the directives, up to a U+2028 or
+ * U+2029, and only where a line with text follows. That line is not asked for,
+ * since formatting drops a line of `;`.
  */
-function holdsWhatReadsByTheSegment(
-  source: Source,
-  from: number,
-  to: number,
-): boolean {
-  if (source.text.slice(from, to).includes("%%}%%")) return true
+function holdsPercentBrace(source: Source, from: number, to: number): boolean {
+  return source.text.slice(from, to).includes("%%}%%")
+}
+
+/**
+ * Whether the text at `[from, to)`, read without the directives, holds `style`
+ * or `classDef` and a `#`, which the line rule reads by the segment between
+ * line separators. The `;` of the rule is no test, since formatting drops one
+ * at the end of a line.
+ */
+function holdsLineRuleText(source: Source, from: number, to: number): boolean {
   const text = textReadBeforeLineRule(source, from, to)
   return (
     text.includes("#") && (text.includes("style") || text.includes("classDef"))

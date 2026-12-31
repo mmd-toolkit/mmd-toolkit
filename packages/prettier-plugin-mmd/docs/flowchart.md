@@ -6679,14 +6679,19 @@ its second label] [test: U+2028 before a directive in a flowchart statement that
 the source breaks before its arrow] [test: U+2028 before a directive in a
 description block of a flowchart]
 
-It also stays where the statement holds `%%}%%`. Before mermaid.js reads the
-directives, it removes such a `%%` with the rest of its line, only where a line
-with text follows and no U+2028 or U+2029 stands between the `%%` and the line
-break, so replacing the character would let it remove an init directive that
-stands behind it.
+It also stays where the statement holds `%%}%%` before it. Before mermaid.js
+reads the directives, it removes such a `%%` with the rest of its line, only
+where a line with text follows and no U+2028 or U+2029 stands between the `%%`
+and the line break, so replacing the character would let it remove an init
+directive that stands behind it. Whether a line follows is not asked: formatting
+drops a line of `;`, so a condition on it would print the gap otherwise the
+second time.
 
 [test: U+2028 before an init directive on a flowchart line that holds a percent
-brace sequence]
+brace sequence] [test: U+2028 before an init directive behind a percent brace
+sequence on a flowchart line that a line of semicolons follows] [test: U+2028
+before an init directive that a percent brace sequence follows on a flowchart
+line]
 
 Elsewhere the rules above print the gap, since nothing there is read by the
 segment.

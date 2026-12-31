@@ -2108,6 +2108,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     'flowchart LR\n  A["%%}%%"]\u2028%%{init: {"theme":"dark"}}%% --> B\n  C\n',
   ],
   [
+    "U+2028 before an init directive behind a percent brace sequence on a flowchart line that a line of semicolons follows",
+    'flowchart LR\nA["%%}%%"]\u2028%%{init: {"theme":"dark"}}%% --> B\n;\n',
+    'flowchart LR\n  A["%%}%%"]\u2028%%{init: {"theme":"dark"}}%% --> B\n',
+  ],
+  [
+    "U+2028 before an init directive that a percent brace sequence follows on a flowchart line",
+    'flowchart LR\nA\u2028%%{init: {"theme":"dark"}}%% --> B["%%}%%"]\nC\n',
+    'flowchart LR\n  A %%{init: {"theme":"dark"}}%% --> B["%%}%%"]\n  C\n',
+  ],
+  [
     "U+2028 before an init directive after a percent brace sequence in a statement before on a kept flowchart line",
     'flowchart LR\nA["%%}%%;"]; B -->\nC\u2028%%{init: {"theme":"dark"}}%% --> D\nE\n',
     'flowchart LR\n  A["%%}%%;"]; B --> C\u2028%%{init: {"theme":"dark"}}%% --> D\n  E\n',
