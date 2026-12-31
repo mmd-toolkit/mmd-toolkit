@@ -2351,6 +2351,11 @@
   would not hold or read the description the same, such as a text over several
   lines.
 
+  > **NOTE:**\
+  > Overturned in the next release: a name or a label on a line of a `usecase`
+  > diagram that holds a `;` takes the same quotes as on another line, as in
+  > `Other -- "a;b" --> Third`.
+
 - [#76](https://github.com/mmd-toolkit/mmd-toolkit/pull/76) [`c7830a9`](https://github.com/mmd-toolkit/mmd-toolkit/commit/c7830a99f39f4984c6742f2161ea227f1d94240f) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print a text with or without quotes in the form that the examples in the
   documentation of mermaid.js use at least twice as often, in `sankey`, `er`,
   `requirement`, `wardley`, `gitgraph`, `quadrant`, `xychart`, `venn`, `usecase`,
@@ -2670,6 +2675,11 @@
   > Overturned in the next release: the header of a flowchart is
   > printed with its direction, as in `flowchart TD`, where that does not
   > change what is drawn.
+
+  > **NOTE:**\
+  > Overturned in the next release: the value of a `direction` statement
+  > of a requirement or a state diagram is printed in upper case, as in
+  > `direction BT`.
 
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the `:` and the text of a one-line `note` in `stateDiagram` with one space
   before the `:` and one after it where mermaid.js drops them:
