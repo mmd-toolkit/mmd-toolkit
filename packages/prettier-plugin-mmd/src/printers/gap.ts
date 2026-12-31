@@ -12,6 +12,7 @@ import { builders, utils } from "prettier/doc"
 import { isLeftByMovedBlocks } from "./flowchart-kept-lines.ts"
 import { isOneWord, keepsDirectiveGap } from "./flowchart-layout.ts"
 import {
+  findTextLineSemicolons,
   isBraceReadWithComment,
   lineStartOf,
   isDroppedSemicolon,
@@ -114,14 +115,15 @@ const wardleyNameTypes: ReadonlySet<Node["type"]> = new Set([
 /**
  * What a gap prints: comments, directives, and the tokens that the grammar
  * reads past. The tree lists comments, and directives as tokens, but places
- * them in no node (see `Trivia`). The other tokens are the `;` that the
- * line rule ignores (`ignoredSemicolons`): no node contains them. A caller
- * can also supply complete opaque AST nodes for retained source forms. All
- * items are printed as written. The whitespace around them is that of the
- * ordinary rule of the gap, as if they were not there, when each is a
- * directive or a `;` that the line rule ignores (see `printAbsentItems`), and
- * otherwise the whitespace that the source has on each side of each, with
- * nothing where it has none (docs/flowchart.md, Directives and Semicolons).
+ * them in no node (see `Trivia`). The other tokens are the `;` that the line
+ * rule ignores (`ignoredSemicolons`): no node contains them. A caller can also
+ * supply complete opaque AST nodes for retained source forms. All items are
+ * printed as written, except a `;` that `findTextLineSemicolons` leaves out.
+ * The whitespace around them is that of the ordinary rule of the gap, as if
+ * they were not there, when each is a directive or a `;` that the line rule
+ * ignores (see `printAbsentItems`), and otherwise the whitespace that the
+ * source has on each side of each, with nothing where it has none
+ * (docs/flowchart.md, Directives and Semicolons).
  */
 export type GapItem = Trivia | Token | Node
 
@@ -402,10 +404,11 @@ interface ScannedLine {
  * diagram comment that a comment line cuts, with text after the comment line,
  * is one comment here (see `createSource`).
  *
- * A `;` that the line rule ignores is an item, printed as written. A `;`
- * that separates statements is dropped and counts as whitespace
- * (docs/flowchart.md, Semicolons), unless `keepsSeparators` is set, as on a
- * line that is kept together, where it is printed as written like an item.
+ * A `;` that the line rule ignores is an item, printed as written unless
+ * `findTextLineSemicolons` leaves it out. A `;` that separates statements is
+ * dropped and counts as whitespace (docs/flowchart.md, Semicolons), unless
+ * `keepsSeparators` is set, as on a line that is kept together, where it is
+ * printed as written like an item.
  *
  * With `endsText`, the gap ends the text: what stands after the last line
  * terminator, when the text has none after it, is on the line of what comes
@@ -1112,7 +1115,8 @@ function readSingleLine(
  * - `separator`: a `;` that separates statements, other than one that
  *   starts where a comment ends. A comment ends before a `;` only where
  *   the line rule ignores it, and no characters of the comment follow it
- *   (ast.md, Comment), so that `;` is an item, printed as written: with the
+ *   (ast.md, Comment), so that `;` is an item, printed as written unless
+ *   `findTextLineSemicolons` leaves it out: with the
  *   whitespace after it, the `;` lies inside the comment, and a `;` that was
  *   dropped would make a second formatting differ from the first.
  * - `lineTerminator`: a line feed.
@@ -1504,6 +1508,12 @@ function toRun(
       part.spaceBefore ||
       isTouchingComment(source, part.item) ||
       isTouchingDirective(source, part.item, apart)
+    // A `;` that is left out is no item of the line: what touches it stays
+    // touching.
+    if (findTextLineSemicolons(source).has(part.item.range[0])) {
+      spacePending = space
+      continue
+    }
     if (startsDirectiveRun(source, part.item))
       apart = space || (printed === undefined && options.standsApart === true)
     if (
@@ -1671,14 +1681,17 @@ function findLeafNodeAt(node: Node, offset: number): Node | undefined {
  * Whether one space stands before `item`, a directive that touches the text of
  * a description block which is printed with the `:`, in a diagram type that
  * prints one before it on such a line, so that a second format does not add it
- * (docs/compatibility.md, Directives at the end of a line).
+ * (docs/compatibility.md, Directives at the end of a line). A directive that
+ * touches a `;` stays touching it, unless `isLeftOut` says that the `;` is not
+ * printed, so that the directive follows the text.
  */
 export function takesSpaceAfterRewrittenText(
   source: Source,
   item: { readonly range: Range },
+  isLeftOut: boolean,
 ): boolean {
   return (
-    !source.ignoredSemicolons.has(item.range[0] - 1) &&
+    (isLeftOut || !source.ignoredSemicolons.has(item.range[0] - 1)) &&
     !followsLeadingPercents(source, item.range[0])
   )
 }
@@ -2296,6 +2309,8 @@ function followsDirective(source: Source, offset: number): boolean {
  * (docs/compatibility.md, Lines that hold a `;`).
  */
 function staysAtSemicolon(source: Source, offset: number): boolean {
+  // Where the `;` is left out, the item follows the text before it.
+  if (findTextLineSemicolons(source).has(offset - 1)) return false
   if (source.ignoredSemicolons.has(offset - 1)) return true
   if (source.text[offset - 1] !== ";") return false
   const statement = findStatementBefore(source.root.body, offset)
@@ -4346,7 +4361,18 @@ function printItem(source: Source, item: GapItem): Doc {
     !trimsToBarePercents(source, item)
   )
     while (end > start && isWhitespace(source.text[end - 1])) end--
-  return replaceEndOfLine(source.text.slice(start, end))
+  // A comment that a `#` starts holds the `;` that is not printed at the end of
+  // a title line, and a directive may follow it there (see
+  // `findTextLineSemicolons`).
+  const semicolons = findTextLineSemicolons(source)
+  let text = ""
+  let from = start
+  for (let offset = start; offset < end; offset++) {
+    if (!semicolons.has(offset)) continue
+    text += source.text.slice(from, offset)
+    from = offset + 1
+  }
+  return replaceEndOfLine(text + source.text.slice(from, end))
 }
 
 /**

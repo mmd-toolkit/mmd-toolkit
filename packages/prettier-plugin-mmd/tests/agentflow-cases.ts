@@ -10,6 +10,61 @@ export interface AgentflowCase {
 
 export const agentflowCases: readonly AgentflowCase[] = [
   {
+    name: "agentflow: U+00A0 before a dropped `;` after a quoted connector name",
+    input: 'agentflow-beta TB\nconnector "s"\u00a0;\nB\n',
+    output: "agentflow-beta TB\n  connector s\n  B\n",
+  },
+  {
+    name: "agentflow: U+3000 before two `;` after a connector name",
+    input: "agentflow-beta TB\nconnector s\u3000;;\n",
+    output: "agentflow-beta TB\n  connector s\n",
+  },
+  {
+    name: "agentflow: U+FEFF before a `;` after the quoted name of a flow",
+    input: 'agentflow-beta TB\nflow "s"\ufeff;\nA\nend\n',
+    output: "agentflow-beta TB\n  flow s\n    A\n  end\n",
+  },
+  {
+    name: "agentflow: a vertical tab before a `;` at the end of the text",
+    input: "agentflow-beta TB\nconnector s\u000b;",
+    output: "agentflow-beta TB\n  connector s\n",
+  },
+  {
+    name: "agentflow: U+00A0 before a `;` that a statement follows",
+    input: "agentflow-beta TB\nconnector s\u00a0;B\n",
+    output: "agentflow-beta TB\n  connector s\n  B\n",
+  },
+  {
+    name: "agentflow: U+00A0 before a `;` that a comment follows",
+    input: "agentflow-beta TB\nconnector s\u00a0; %% c\nB\n",
+    output: "agentflow-beta TB\n  connector s\u00a0 %% c\n  B\n",
+  },
+  {
+    name: "agentflow: U+00A0 before a `;` on a line with a style word",
+    input: 'agentflow-beta TB\nA[style:#x]; connector "s"\u00a0;\n',
+    output: 'agentflow-beta TB\n  A["style:#x"]\n  connector s\n',
+  },
+  {
+    name: "agentflow: U+00A0 before the dropped `;` that spaces follow, after a style word",
+    input: "agentflow-beta TB\nA[style:#x]; connector s\u00a0;  \n",
+    output: 'agentflow-beta TB\n  A["style:#x"]\n  connector s\n',
+  },
+  {
+    name: "agentflow: U+00A0 after an ignored `;` at the end of a connector name",
+    input: "agentflow-beta TB\nA[style:#x]; connector s;\u00a0\n",
+    output: 'agentflow-beta TB\n  A["style:#x"]\n  connector s\n',
+  },
+  {
+    name: "agentflow: U+00A0 after an ignored `;` in the name of a connector alone on its line",
+    input: "agentflow-beta TB\nconnector style:#x;\u00a0\nB\n",
+    output: "agentflow-beta TB\n  connector style:#x\n  B\n",
+  },
+  {
+    name: "agentflow: U+00A0 at the end of a name on a kept line, before a `;` and a statement",
+    input: "agentflow-beta TB\nA-->click;connector F\u00a0;B\n",
+    output: "agentflow-beta TB\n  A --> click;connector F\u00a0;B\n",
+  },
+  {
     name: "agentflow: a form feed between an ignored `;` and the title of a connector",
     input: "agentflow-beta TB\nconnector style:#x ;\f[T]\n",
     output: 'agentflow-beta TB\n  connector style:#x["T"]\n',
@@ -1157,7 +1212,7 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: U+2029 after the name of a flow in quotes",
     input: 'agentflow-beta TB\nflow "F"\u2029\nA\nend\n',
-    output: 'agentflow-beta TB\n  flow "F"\u2029\n    A\n  end\n',
+    output: "agentflow-beta TB\n  flow F\n    A\n  end\n",
   },
   {
     name: "agentflow: U+2029 between the name of a flow in quotes and its title",
@@ -1188,12 +1243,17 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: U+2028 and spaces at the end of a flow name",
     input: "agentflow-beta TB\nflow F  \u2028  \nA\nend\n",
-    output: "agentflow-beta TB\n  flow F  \u2028\n    A\n  end\n",
+    output: "agentflow-beta TB\n  flow F\n    A\n  end\n",
   },
   {
     name: "agentflow: U+2029 and spaces at the end of a connector name",
     input: "agentflow-beta TB\nconnector F  \u2029  \n",
-    output: "agentflow-beta TB\n  connector F  \u2029\n",
+    output: "agentflow-beta TB\n  connector F\n",
+  },
+  {
+    name: "agentflow: U+2028 ending a connector name at the end of the text",
+    input: "agentflow-beta TB\nconnector F \u2028",
+    output: "agentflow-beta TB\n  connector F\n",
   },
   {
     name: "agentflow: U+2028 after the keyword at the end of a flow name before a semicolon and a comment",

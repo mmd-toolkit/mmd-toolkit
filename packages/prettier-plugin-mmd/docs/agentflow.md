@@ -756,9 +756,15 @@ spaces is printed `flow F`, and so is `flow F ;` followed by a line, where the
 said above. Names with directives, names of several parts and names of
 whitespace only follow the rules above. A `%%` that touches the name is part of
 it and no comment, so such a name is an ordinary one: `flow F%% c` followed by
-two spaces is printed `flow F%% c`. At the end of an ordinary name, U+2028 and
-U+2029 are characters of the name, and spaces before either remain inside the
-name. Spaces and tabs after it stand at the end of the printed line or before a
+two spaces is printed `flow F%% c`. At the end of an ordinary name, whitespace
+that is no space or tab, such as U+2028, U+2029, or a no-break space, is part of
+the name as written. Where nothing is printed after the name on its line, it is
+left out with the whitespace around it, as
+[section 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives
+for such a character at the end of a line: `flow F` followed by two spaces and
+U+2028 is printed `flow F`, and `connector s` followed by a no-break space and a
+`;` at the end of its line is printed `connector s`. Elsewhere it stays, and
+spaces before it remain inside the name. Spaces and tabs after it stand before a
 `;` that stays on that line, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them: in
 `A-->click;connector F`, two spaces, U+2028, two spaces, and `;B`, the two
@@ -782,9 +788,19 @@ followed by two spaces is printed `accDescr: style:#x` and
 space before the `;`, after the `;`.
 
 [test: agentflow: U+2028 and spaces at the end of a flow name] [test: agentflow:
-U+2029 and spaces at the end of a connector name] [test: agentflow: spaces after
-U+2028 at the end of a name before a kept separator] [fixture:
-trailing-whitespace/trailing-name-dropped] [fixture:
+U+2029 and spaces at the end of a connector name] [test: agentflow: U+2028
+ending a connector name at the end of the text] [test: agentflow: U+00A0 before
+a dropped `;` after a quoted connector name] [test: agentflow: U+3000 before two
+`;` after a connector name] [test: agentflow: U+FEFF before a `;` after the
+quoted name of a flow] [test: agentflow: a vertical tab before a `;` at the end
+of the text] [test: agentflow: U+00A0 before a `;` that a statement follows]
+[test: agentflow: U+00A0 before a `;` that a comment follows] [test: agentflow:
+U+00A0 before a `;` on a line with a style word] [test: agentflow: U+00A0 before
+the dropped `;` that spaces follow, after a style word] [test: agentflow: U+00A0
+after an ignored `;` in the name of a connector alone on its line] [test:
+agentflow: U+00A0 at the end of a name on a kept line, before a `;` and a
+statement] [test: agentflow: spaces after U+2028 at the end of a name before a
+kept separator] [fixture: trailing-whitespace/trailing-name-dropped] [fixture:
 containers/end-name-not-greedy] [fixture:
 names-and-headings/heading-percent-text-trailing-dropped] [fixture:
 names-and-headings/heading-word-gap-before-semicolon] [fixture:
@@ -2816,8 +2832,8 @@ as any other.
 [test: agentflow: a style before U+2028 and a flow heading]
 
 An ignored `;` that ends a line after a `flow` or `connector` name does not by
-itself keep the statements together. Even when spaces after it put it in the
-range of the name, it adds no character to the name. In
+itself keep the statements together. Even when whitespace after it puts it in
+the range of the name, it adds no character to the name. In
 `A[style:#x]; connector x%%{y}%%;` followed by two spaces, the line break
 replaces the first `;`, so the last `;` can go too. The two lines are
 `A["style:#x"]` and `connector x%%{y}%%`.
@@ -2827,7 +2843,8 @@ replaces the first `;`, so the last `;` can go too. The two lines are
 kept-lines/ignored-semicolon-after-connector-with-inner-directive] [fixture:
 kept-lines/ignored-semicolon-after-connector-name-at-end-of-text] [fixture:
 kept-lines/ignored-semicolon-after-flow-name-ending-in-directive] [fixture:
-kept-lines/ignored-semicolon-after-empty-connector-name]
+kept-lines/ignored-semicolon-after-empty-connector-name] [test: agentflow:
+U+00A0 after an ignored `;` at the end of a connector name]
 
 As in [a flowchart](./flowchart.md#statements-one-per-line), the formatter
 compares which `;` the line rule ignores before and after spacing a whole kept

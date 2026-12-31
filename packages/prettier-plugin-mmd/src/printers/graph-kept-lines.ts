@@ -1369,9 +1369,9 @@ export function trimLineEndsAfterTitleSemicolons(
 /**
  * The statement whose printed value holds the `;` at `offset`. The values are
  * the leaves that the layouts print as written, so a data block counts on a
- * flow heading too, and a `;` of a block body is in no value. Spaces after an
- * ignored `;` at the end of an agentflow name can put it in the name's range.
- * It is no part of the name's text, so it does not keep the statements
+ * flow heading too, and a `;` of a block body is in no value. Whitespace after
+ * an ignored `;` at the end of an agentflow name can put it in the name's
+ * range. It is no part of the name's text, so it does not keep the statements
  * together (docs/agentflow.md, Kept lines).
  */
 function findValueHolder(source: Source, offset: number): Node | undefined {
@@ -1387,7 +1387,7 @@ function findValueHolder(source: Source, offset: number): Node | undefined {
     return undefined
   if (
     parent?.type === "AgentflowName" &&
-    findSemicolonTail(source, value.range)?.semicolon === offset
+    findSemicolonTail(source, value.range, isWhitespace)?.semicolon === offset
   )
     return undefined
   return nodes.find((node) => node.type.endsWith("Statement"))
