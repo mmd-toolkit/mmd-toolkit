@@ -20283,6 +20283,8 @@ user journey と timeline の title は、
 間にほかのものがあっても字下げします（詳しくは user journey の
 [複数行の文](./journey.ja.md#複数行の文)と timeline の
 [複数行の文](./timeline.ja.md#複数行の文)を参照）。
+ここで読まない設定を mermaid.js が読むかもしれない場合の gantt の title
+も同じです（[タイトルとセクション](./gantt.ja.md#タイトルとセクション)を参照）。
 
 [fixture: gantt/titles-and-sections/title-comment-and-empty-lines-indented]
 [fixture: c4/title-and-accdescription/title-comment-line-before-direction-kept]
@@ -20322,7 +20324,7 @@ block の構造、XY チャートのヘッダー・軸・plot・アクセシビ�
 値として書かれた文字は字下げし直しません。
 Gantt の task・section・title と、journey と timeline の section、
 ここに挙げる値以外の Gantt の設定は、値に属する空白を保ちます。
-上で述べた、字下げする Gantt の title は除きます。
+ここで述べるとおりに字下げする Gantt の title と section の名前は除きます。
 キーワードより後の行にある journey と timeline の title と、
 コメント行の後の timeline の event と、
 コメント行の後の Gantt の `dateFormat`・`axisFormat` の値と section の名前は、

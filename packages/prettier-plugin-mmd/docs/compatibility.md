@@ -20126,7 +20126,9 @@ draws the indentation (see
 The titles of a user journey and of a timeline are indented also where something
 else stands between them (see
 [Multi-line statements](./journey.md#multi-line-statements) and
-[Multi-line statements](./timeline.md#multi-line-statements)).
+[Multi-line statements](./timeline.md#multi-line-statements)). A gantt title
+also stays where mermaid.js may read settings that are not read here (see
+[Titles and sections](./gantt.md#titles-and-sections)).
 
 [fixture: gantt/titles-and-sections/title-comment-and-empty-lines-indented]
 [fixture: c4/title-and-accdescription/title-comment-line-before-direction-kept]
@@ -20166,11 +20168,12 @@ and timeline accessibility lines, quadrant points and accessibility, block
 structure, and XY chart headers, axes, plots and accessibility. It does not
 reindent literal text: Gantt tasks, sections and titles and journey and timeline
 sections retain their value-owned padding, as do the settings of a Gantt chart
-other than the values named here, except in a Gantt title that is indented as
-above. A journey or timeline title on a later line than its keyword, a timeline
-event after a comment line, and the value of a `dateFormat` or `axisFormat`
-statement or a section name of a Gantt chart after a comment line are indented,
-as [Journey](./journey.md), [Timeline](./timeline.md#multi-line-statements), and
+other than the values named here, except in a Gantt title or section name that
+is indented as said here. A journey or timeline title on a later line than its
+keyword, a timeline event after a comment line, and the value of a `dateFormat`
+or `axisFormat` statement or a section name of a Gantt chart after a comment
+line are indented, as [Journey](./journey.md),
+[Timeline](./timeline.md#multi-line-statements), and
 [Gantt](./gantt.md#multi-line-statements) say. Multiline labels and quoted
 values keep their internal columns.
 
