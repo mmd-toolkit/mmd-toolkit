@@ -2138,13 +2138,13 @@ U+0085 at the end, which stays; a U+0085 after the directive has the one space
 before it. An `accTitle:` or `accDescr:` line has one space after the directive
 there too, but where a no-break space, a U+3000, or a U+2003 stands after the
 directive, which stays as written. It loses the spaces and tabs at its end, and
-keeps a no-break space, a U+2028, and a U+0085 there. A title or such a line
-that starts with two directives and holds text after them has one space between
-them and one after the second, and loses the spaces and tabs at its end, whether
-or not the two touch (`title %%{x}%%%%{y}%%  T  ` is printed
-`title %%{x}%% %%{y}%% T`). The directive is a block comment between the keyword
-and the text, and Prettier prints one space on each side of a block comment
-between two things (see
+keeps any other character there, such as a no-break space, a U+3000, a U+2028,
+and a U+0085. A title or such a line that starts with two directives and holds
+text after them has one space between them and one after the second, and loses
+the spaces and tabs at its end, whether or not the two touch
+(`title %%{x}%%%%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T`). The
+directive is a block comment between the keyword and the text, and Prettier
+prints one space on each side of a block comment between two things (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 A title of directives and spaces or a tab only keeps the whitespace between its
 directives as written, and loses the whitespace at its end.
@@ -2181,15 +2181,13 @@ directive, and in the last row between the directive and a comment. The columns
 are the characters it is: a tab; a no-break space or another whitespace
 character that is no space, tab, or line separator (U+000B, U+000C, U+1680,
 U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF); a U+2028 or a U+2029; and
-a U+0085, which is no whitespace of the specification. A dash marks a form that
-the first pass prints one way and the second pass another, which has no form
-here.
+a U+0085, which is no whitespace of the specification.
 
 | Written after the keyword | A tab               | A no-break space and the like | U+2028, U+2029     | U+0085                    |
 | ------------------------- | ------------------- | ----------------------------- | ------------------ | ------------------------- |
 | `T{w}%%{x}%%`             | `T %%{x}%%`         | `T %%{x}%%`                   | `T %%{x}%%`        | `T\u0085 %%{x}%%`         |
-| `T{w}%%{x}%%  `           | `T %%{x}%%`         | –                             | `T %%{x}%%`        | `T\u0085 %%{x}%%`         |
-| `T{w}%%{x}%%\t`           | `T %%{x}%%`         | –                             | `T %%{x}%%`        | `T\u0085 %%{x}%%`         |
+| `T{w}%%{x}%%  `           | `T %%{x}%%`         | `T %%{x}%%`                   | `T %%{x}%%`        | `T\u0085 %%{x}%%`         |
+| `T{w}%%{x}%%\t`           | `T %%{x}%%`         | `T %%{x}%%`                   | `T %%{x}%%`        | `T\u0085 %%{x}%%`         |
 | `T{w}%%{x}%%%% c`         | `T %%{x}%% %% c`    | `T %%{x}%% %% c`              | as written         | `T\u0085%%{x}%% %% c`     |
 | `T{w}%%{x}%% %% c`        | `T %%{x}%% %% c`    | as written                    | as written         | as written                |
 | `T{w}%%{x}%%%%{y}%%`      | `T %%{x}%%%%{y}%%`  | `T %%{x}%%%%{y}%%`            | `T %%{x}%%%%{y}%%` | `T\u0085 %%{x}%%%%{y}%%`  |
@@ -2254,14 +2252,11 @@ and `T`, a no-break space, a tab, and `%%{x}%% %% c` are printed `T`, a no-break
 space, a space, and `%%{x}%% %% c`). In all three lines the whole run becomes
 one space where the column of its other characters prints one space, as the
 paragraph above gives for a run of one column, and the run stays as written
-before a `;` and before text. A run that holds a tab and a character of the
-column of the no-break space has no printed form where spaces or a tab follow
-the last directive, which the table marks with a dash. A tab before a U+0085
-stays in an `accTitle:` line, and a tab after it becomes one space. An
-`accDescr:` line with a tab before a U+0085 is printed as a title is
-(`accDescr: T`, a tab, and U+0085 are printed `accDescr: T`, a space, and
-U+0085): its Db has the tab where the printed line has a space, which mermaid.js
-draws the same (see
+before a `;` and before text. A tab before a U+0085 stays in an `accTitle:`
+line, and a tab after it becomes one space. An `accDescr:` line with a tab
+before a U+0085 is printed as a title is (`accDescr: T`, a tab, and U+0085 are
+printed `accDescr: T`, a space, and U+0085): its Db has the tab where the
+printed line has a space, which mermaid.js draws the same (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 Between the last directive and a comment, with no U+2028 or U+2029 before the
