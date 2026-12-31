@@ -2295,7 +2295,7 @@ erDiagram
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-テキストと `direction` の間（離して書かれていれば）と、
+2 つの `"` の外では、テキストと `direction` の間（離して書かれていれば）と、
 `direction` と値の間には空白 1 つを置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 `direction` とその値の間の空白とタブを、空白 1 つにします。
@@ -2310,13 +2310,25 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
+2 つの `"` の間では、`direction` の横と値の横の空白は書かれたまま残します。
+対象にする版の一部が、名前の一部として読むためです。
+`"x   direction TB   y"` は書かれたまま印字します。
+そこにある改行は、名前が改行を含めないので、`"` の外の改行と同じように扱います。
+
+[fixture: direction/quoted-gaps-kept]
+[fixture: direction/quoted-gaps-beside-a-directive-kept]
+[fixture: direction/quoted-line-break-joined]
+[fixture: direction/gaps-outside-quotes-collapsed]
+[test: U+2028 between quotes before the `direction` of an ER direction line]
+[test: U+2028 between direction and its value inside quotes in an ER diagram]
+
 [fixture: direction/spacing] [fixture: direction/text-quoted-run-kept]
 [fixture: direction/text-collapsed]
 [fixture: direction/text-inner-whitespace-collapsed]
 [fixture: direction/text-both-sides-inner-whitespace-collapsed]
 [fixture: direction/case-kept] [fixture: direction/case-bt-rl-kept]
 
-`direction` と値の間の U+2028 と U+2029 も、
+2 つの `"` の外では、`direction` と値の間の U+2028 と U+2029 も、
 [行区切り](./sequence.ja.md#行区切り)の節が残す所を除いて、
 その 1 つの空白として印字します。
 [4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)が、

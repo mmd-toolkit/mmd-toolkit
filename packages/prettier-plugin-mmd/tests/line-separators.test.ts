@@ -3608,6 +3608,16 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     'erDiagram\n  A { List~int~ a "x;" } accTitle\u2028: x~\n',
   ],
   [
+    "U+2028 between quotes before the `direction` of an ER direction line",
+    'erDiagram\n"x\u2028direction TB   y" ||--|| Z : r\n',
+    'erDiagram\n  "x\u2028direction TB   y" ||--|| Z : r\n',
+  ],
+  [
+    "U+2028 between direction and its value inside quotes in an ER diagram",
+    'erDiagram\n"x direction\u2028TB   y" ||--|| Z : r\n',
+    'erDiagram\n  "x direction\u2028TB   y" ||--|| Z : r\n',
+  ],
+  [
     "U+2029 inside an empty attribute block before a `~` on its closing line",
     'erDiagram\nAC {\nVec~c~ a\n"p;" } BC {\u2029\n} accTitle: tail~;\n',
     'erDiagram\n  AC {\n    Vec~c~ a "p;" } BC {\u2029\n  } accTitle: tail~;\n',

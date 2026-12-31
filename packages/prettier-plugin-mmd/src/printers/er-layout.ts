@@ -1,6 +1,7 @@
 import type {
   ErAttribute,
   ErClassDefStatement,
+  ErDirectionStatement,
   ErEntityReference,
   ErEntityStatement,
   ErLiteral,
@@ -78,6 +79,7 @@ import {
   isSpaceOrTab,
   isStructural,
   isWhitespace,
+  textRead,
 } from "./source.ts"
 
 /**
@@ -680,8 +682,37 @@ export function layoutErStatement(
     writtenGapsBefore:
       statement.type === "ErClassStatement"
         ? ignoredKeywordGaps(source, atoms)
-        : undefined,
+        : statement.type === "ErDirectionStatement"
+          ? quotedDirectionGaps(source, statement, atoms)
+          : undefined,
   }
+}
+
+/**
+ * The gaps of a direction line that stand between two `"` on one line: those
+ * after a text before `direction` that holds an odd number of them. The oldest
+ * version that counts reads the line as entities, so such a gap is part of a
+ * name there; a name holds no line break (docs/er.md, Direction).
+ */
+function quotedDirectionGaps(
+  source: Source,
+  { textBefore }: ErDirectionStatement,
+  atoms: readonly Atom[],
+): ReadonlySet<number> {
+  const quoted =
+    textBefore !== null &&
+    textRead(source, ...textBefore.range).split('"').length % 2 === 0
+  if (!quoted) return new Set()
+  // The first atom is the text before `direction`.
+  return new Set(
+    atoms
+      .slice(1)
+      .filter(
+        ({ start }, index) =>
+          !textRead(source, atoms[index].end, start).includes("\n"),
+      )
+      .map(({ start }) => start),
+  )
 }
 
 /**

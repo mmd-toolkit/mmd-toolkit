@@ -2353,8 +2353,8 @@ except a run between two `"`, which stays as written: a version that counts
 reads the line as entities, so `"x   y" direction TB` names the entity `x   y`
 there, which with one space can be the name of another entity (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-One space stands between it and `direction`, where they were written apart, and
-between `direction` and the value, as
+Outside two `"`, one space stands between it and `direction`, where they were
+written apart, and between `direction` and the value, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between a keyword and its text (Prettier prints `return  x` as
 `return x;`); the value keeps the case in which it is written (`lr` stays `lr`),
@@ -2363,13 +2363,25 @@ and `direction TB` differently (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
+Between two `"`, the whitespace beside `direction` and beside the value stays as
+written, since a version that counts reads it as a part of the name:
+`"x   direction TB   y"` is printed as written. A line break there is treated as
+one outside two `"`, since no name holds one.
+
+[fixture: direction/quoted-gaps-kept] [fixture:
+direction/quoted-gaps-beside-a-directive-kept] [fixture:
+direction/quoted-line-break-joined] [fixture:
+direction/gaps-outside-quotes-collapsed] [test: U+2028 between quotes before the
+`direction` of an ER direction line] [test: U+2028 between direction and its
+value inside quotes in an ER diagram]
+
 [fixture: direction/spacing] [fixture: direction/text-quoted-run-kept] [fixture:
 direction/text-collapsed] [fixture: direction/text-inner-whitespace-collapsed]
 [fixture: direction/text-both-sides-inner-whitespace-collapsed] [fixture:
 direction/case-kept] [fixture: direction/case-bt-rl-kept]
 
-A U+2028 or U+2029 between `direction` and the value is printed as that one
-space too, as
+Outside two `"`, a U+2028 or U+2029 between `direction` and the value is printed
+as that one space too, as
 [section 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives a
 whitespace character between two units, except where
 [Line separators](./sequence.md#line-separators) keeps it.
