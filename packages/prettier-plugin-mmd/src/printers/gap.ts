@@ -2871,7 +2871,10 @@ function followsTreeDescriptionLine(source: Source, offset: number): boolean {
  * is printed as an `accDescr:` line (see `printAccessibilityLine`). A block
  * that keeps its braces is rejected with a space after the `}`.
  */
-function printsDescriptionLine(source: Source, statement: Node): boolean {
+export function printsDescriptionLine(
+  source: Source,
+  statement: Node,
+): boolean {
   if (!statement.type.endsWith("AccDescrBlockStatement")) return false
   const read =
     source.root.body.type === "TreeviewDiagram"

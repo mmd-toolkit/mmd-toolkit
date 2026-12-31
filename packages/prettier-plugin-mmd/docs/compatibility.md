@@ -17454,7 +17454,11 @@ accessibility blocks: pie vertical-tab-after-ignored-semicolon-blanks-dropped]
 form-feed-after-ignored-semicolon-blanks-dropped] [test: accessibility blocks:
 pie form-feed-before-ignored-semicolon-dropped] [test: accessibility blocks: pie
 byte-order-mark-after-ignored-semicolon-blanks-dropped] [test: accessibility
-blocks: pie byte-order-mark-before-ignored-semicolon-dropped]
+blocks: pie byte-order-mark-before-ignored-semicolon-dropped] [fixture:
+treeview/description-blocks/block-spaced-directive] [fixture:
+treeview/description-blocks/block-spaced-directives-comment] [fixture:
+treemap/description-blocks/block-spaced-directive] [fixture:
+treemap/description-blocks/block-spaced-directives-comment]
 
 Where the ignored `;` follows the `}` of a block that is printed with the colon
 and that no statement follows on the same line, it stands against the text, as
