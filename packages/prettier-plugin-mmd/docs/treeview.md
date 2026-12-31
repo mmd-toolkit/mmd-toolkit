@@ -1250,8 +1250,26 @@ Retain the body when shared source row boundaries or changed value tabs, tails
 or newly exposed leading Unicode whitespace prevent safe splitting, as described
 in Branch prefixes.
 
+A line that holds a `;` of its own and only nodes is split like any other where
+the line rule ignores the same `;` once each node has its own line. It stays
+whole where a `;` stands between two of its nodes, also after a directive, where
+one of the nodes is a `;` alone or, without its directives, a name that starts
+with `;` and a space or a tab, and where a U+2028 or U+2029 follows a `;` that
+mermaid.js ignores: the split form with a `;` after the directive is drawn
+differently, and a bare `;` would stand as a node on a line of its own.
+
 [fixture:
 treeview/statements-one-per-line/review159-box-quoted-line-rule-semicolon]
+[fixture: treeview/semicolons/box-rows-split] [fixture:
+treeview/semicolons/box-rows-split-after-a-directive-line] [fixture:
+treeview/semicolons/box-rows-split-with-a-directive-in-a-name] [fixture:
+treeview/semicolons/box-rows-split-before-a-name-that-starts-with-a-semicolon]
+[fixture: treeview/semicolons/rows-kept-with-a-directive-between] [fixture:
+treeview/semicolons/rows-split-with-a-directive-between] [fixture:
+treeview/semicolons/rows-kept-before-a-semicolon-name-with-a-directive] [test:
+treeview/semicolons/rows-kept-with-a-separator-after-an-ignored-semicolon]
+[fixture:
+treeview/statements-one-per-line/review159-box-quoted-protected-semicolon]
 
 A node that follows a description block written on one line, with a character of
 a box drawing (`─`, `━`, `│`, `┃`, `└`, `┗`, `├`, or `┣`) after the block, stays
@@ -1417,12 +1435,12 @@ treeview/statements-one-per-line/review159-split-directive-empty-block]
 [fixture:
 treeview/statements-one-per-line/review159-split-directives-empty-block]
 
-Keep the existing body-retention conditions for selected or unselected
-semicolons and unsafe LS/PS-leading values. Comment regions held inside a value
-stay in that value while an intervening directive before it takes the separate
-line. In indentation mode keep the existing placement of a leading directive
-with its node. In indentation mode, a directive in the gap of units that
-formatting splits moves with the following unit, keeps its right-side contact or
+Keep the body where a `;` keeps its line whole, as above, and where a value
+leads with U+2028 or U+2029 once split. Comment regions held inside a value stay
+in that value while an intervening directive before it takes the separate line.
+In indentation mode keep the existing placement of a leading directive with its
+node. In indentation mode, a directive in the gap of units that formatting
+splits moves with the following unit, keeps its right-side contact or
 separation, and breaks its left contact. In box mode a directive that leaves a
 split gap stands alone on a line at column one, and does not touch the prefix of
 the next unit as in indentation mode: a prefix that crosses a directive makes
@@ -1591,23 +1609,39 @@ treeView-beta
 
 ### Annotation lines
 
-In indentation mode keep later-line annotations separate and align them with
-their owner, retaining positive leading whitespace. For a root's later-line
-annotation, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-this alignment one level below the header, as Prettier prints all lines inside a
-block at that level. In box mode move a branch-prefixed annotation onto its
-owner's line, in source order with one separating space, only when no earlier
-description and no intervening comment, directive, selected semicolon or comment
-region prevents it. Retain the whole body otherwise, including when joining
-exposes a branch in a value, changes value tabs or loses box mode. An annotation
-moved after an existing `##` description would be read as description text; a
-comment between it and the node must keep its place. When an annotation starts a
-retained physical line after a joining comment region or removed directive,
-align its leading spaces with the owner's name column, with a minimum of one
-space. That positive width is required for Mermaid to read class, icon and
-description markers as annotations rather than name text, even when the physical
-LF disappears from its logical line. A truly separate indentation-only logical
-line in a box diagram is rejected. Joining removes a false child branch: an
+In indentation mode move an annotation of a later line onto its owner's line,
+with one separating space, where only whitespace stands before it on the node,
+no earlier description does, and mermaid.js ignores the same `;` with the text
+from the name of the node to the annotation on one line: `root` with `:::c` on
+the next line prints as `root :::c`, the form that box mode prints for a node
+and its annotation. Every other later-line annotation keeps its line and is
+aligned with its owner, retaining positive leading whitespace; an annotation
+after such a one joins its line under the same conditions, also there with the
+`;` read from the name of the node, so `## x:#y;` after `:::a` stays on its line
+under a node `"style"`. For a root's later-line annotation,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this alignment
+one level below the header, as Prettier prints all lines inside a block at that
+level.
+
+[fixture: treeview/annotation-lines/later-annotations-joined] [fixture:
+treeview/annotation-lines/later-class-after-a-comment-kept] [fixture:
+treeview/annotation-lines/later-annotation-kept-under-the-line-rule] [fixture:
+treeview/annotation-lines/later-annotations-joined-after-a-kept-one] [fixture:
+treeview/annotation-lines/later-annotation-after-a-kept-one-under-the-line-rule]
+
+In box mode move a branch-prefixed annotation onto its owner's line, in source
+order with one separating space, only when no earlier description and no
+intervening comment, directive, selected semicolon or comment region prevents
+it. Retain the whole body otherwise, including when joining exposes a branch in
+a value, changes value tabs or loses box mode. An annotation moved after an
+existing `##` description would be read as description text; a comment between
+it and the node must keep its place. When an annotation starts a retained
+physical line after a joining comment region or removed directive, align its
+leading spaces with the owner's name column, with a minimum of one space. That
+positive width is required for Mermaid to read class, icon and description
+markers as annotations rather than name text, even when the physical LF
+disappears from its logical line. A truly separate indentation-only logical line
+in a box diagram is rejected. Joining removes a false child branch: an
 annotation on its own line needs a branch in a box diagram, although it adds no
 child node; replacing it with a vertical guide creates a vertical-bar node.
 Preserve all repeated classes, icons and descriptions. Swapping two
@@ -1724,8 +1758,7 @@ Output
 ```mmd
 treeView-beta
   "head
- tail"
-  :::X
+ tail" :::X
 ```
 
 [fixture: treeview/annotation-lines/box-redraw-repeat-prefixed-annotations-kept]
@@ -2847,8 +2880,9 @@ across a blank line.
 treeview/comments/aligned-depths] [fixture: treeview/comments/aligned-final]
 [fixture: treeview/comments/aligned-blank-lines]
 
-The aligned forms include `%% text`, `%%!`, `%%!x`, `%%%`, `%%` followed by
-spaces, and `%% {x}`.
+The aligned forms include `%% text`, `%%!`, `%%!x`, `%%%`, and `%% {x}`. A line
+of a `%%` followed only by spaces and tabs is printed as a `%%` with nothing
+after it is, at column one.
 
 [fixture: treeview/comments/aligned-forms] [fixture:
 treeview/comments/comment-mark-spliced-directive]
@@ -2885,9 +2919,38 @@ indented, alone on its line and with no comment line after it, every version
 that counts reads the next node as a child of the node before it, also after an
 empty line, or rejects the text where no node follows (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A comment on the line of the directive, or a comment line after it, keeps the
-next node beside the node before it whether the directive is indented or not.
-Keep this distinction in mixed runs and at EOF.
+A comment that mermaid.js removes, on the line of the directive or on the line
+after it, keeps the next node beside the node before it whether the directive is
+indented or not. Such a line is indented like the comments around it, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) indents the lines
+inside a block alike, also at the end of the text. A `%%` after a directive
+keeps the spaces and tabs that alone follow it, since mermaid.js removes no `%%`
+that a line break follows. A directive line stays at column one where the next
+line that is not of directives alone holds a `%%` with nothing after it, also
+where a comment line follows later: mermaid.js then keeps the indentation of the
+directive line as a line of its own and rejects the text.
+
+[fixture: treeview/comments/directive-line-before-a-bare-mark] [fixture:
+treeview/comments/mark-with-spaces-after-a-directive]
+
+mermaid.js does not remove a `%%` that, directives left out, nothing or a `{`
+follows. After a directive, such a `%%` keeps touching it and the line stays at
+column one: where the line is indented or a space stands before the `%%`,
+mermaid.js reads the next node as a child of the node before it, or rejects the
+text where no node follows.
+
+[fixture: treeview/comments/bare-mark-after-a-directive-kept] [fixture:
+treeview/comments/brace-after-a-mark-after-a-directive-kept]
+
+A comment on the line of a node touches it as printed, also where a line of a
+directive and a comment follows.
+
+[fixture: treeview/comments/line-comment-before-a-directive-comment-line]
+
+[fixture: treeview/comments/after-a-directive-on-its-line] [fixture:
+treeview/comments/directive-lines-before-a-comment-line] [fixture:
+treeview/comments/directive-comment-at-the-end-without-a-line-feed] [fixture:
+treeview/comments/directive-line-before-a-directive-comment-line]
 
 [fixture: treeview/comments/standalone-directive-empty-line-after] [fixture:
 treeview/comments/standalone-directive-comment-on-its-line] [fixture:
@@ -3073,11 +3136,12 @@ the classes, the icon, and the `##` of the description, is placed as under
 separation on each side, except between directives moved to a new directive-only
 line as described in [Statements one per line](#statements-one-per-line). When
 units split, attach the directive to the following unit and retain its right
-boundary. Standalone directives use column one. For a leading indentation unit,
-keep following gaps while they fit, shorten excess from the last gap, then
-supply the remaining indentation before the first directive. This preserves the
-assigned indent without duplicating earlier carried runs. Multiline interiors,
-value-owned forms and unfinished EOF directives remain written.
+boundary. Standalone directives use column one, except those that
+[Comments](#comments) indents. For a leading indentation unit, keep following
+gaps while they fit, shorten excess from the last gap, then supply the remaining
+indentation before the first directive. This preserves the assigned indent
+without duplicating earlier carried runs. Multiline interiors, value-owned forms
+and unfinished EOF directives remain written.
 
 [fixture: treeview/directives/name-directive-touching-text-kept] [fixture:
 treeview/directives/name-directive-then-space-text-kept] [fixture:
@@ -3526,15 +3590,19 @@ a branch-line tail already excluded from the value is removed rather than
 carried. A branch-line tail lies outside both the value and the indentation
 carried to the next node, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes its spaces
-and tabs as whitespace at the end of the line. Adding a branch that would newly
-trim an owned tail retains the body. A no-break space or a U+3000 at the end of
-a name belongs to the name, so a branch would change the figure: in some of the
-versions that count, `├── a` followed by `b` and a no-break space is drawn
-differently from `├── a` followed by `└── b` and a no-break space, and likewise
-with a U+3000 (see
+and tabs as whitespace at the end of the line. Spaces and tabs are dropped also
+where a branch is added to the line. Adding a branch that would newly trim
+another whitespace character that a value owns retains the body. A no-break
+space or a U+3000 at the end of a name belongs to the name, so a branch would
+change the figure: in some of the versions that count, `├── a` followed by `b`
+and a no-break space is drawn differently from `├── a` followed by `└── b` and a
+no-break space, and likewise with a U+3000 (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 This avoids confusing value text with structural padding; significant fixture
 tails are not shown in code blocks.
+
+[fixture: treeview/trailing-whitespace/box-spaces-and-tabs-dropped] [fixture:
+treeview/trailing-whitespace/box-quoted-interior-space-kept]
 
 [fixture: treeview/trailing-whitespace/trailing-bare-dropped]
 
@@ -3611,9 +3679,10 @@ tails are not shown in code blocks.
 ### Long lines
 
 Do not wrap at printWidth. Nodes, annotations, descriptions and common values
-keep authored line breaks. A line break inside a quoted name stays, since some
-of the versions that count draw it as spaces that the name keeps, where the name
-with one space in its place is drawn narrower (see
+keep authored line breaks, except the annotations that
+[Annotation lines](#annotation-lines) moves. A line break inside a quoted name
+stays, since some of the versions that count draw it as spaces that the name
+keeps, where the name with one space in its place is drawn narrower (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Breaking a bare node name onto two lines changes the drawing.
 
@@ -3800,10 +3869,11 @@ treeview/line-terminators-and-unicode/branch-added-name-line-separator-directive
 
 Keep every authored node, name, annotation, common assignment and shared trivia
 in source order, including duplicates, empty values and overwritten assignments,
-with standalone directives at column one: for `treeView-beta`, a comment line,
-`%%{x}%%`, and `R` on successive lines, every version that counts that accepts
-the written text rejects the text when the directive is indented two spaces with
-the comment and the node (see
+with standalone directives at column one, except those that
+[Comments](#comments) indents: for `treeView-beta`, a comment line, `%%{x}%%`,
+and `R` on successive lines, every version that counts that accepts the written
+text rejects the text when the directive is indented two spaces with the comment
+and the node (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 See [Comments](#comments) for the column-one rule. Repeated names stay in source
 order and a duplicate stays, because swapping two sibling names changes the

@@ -90,6 +90,7 @@ import {
   includesLineSeparator,
   isFollowedByComment,
   isSeparatedComment,
+  printsDescriptionLine,
   takesSpaceAtLineEnd,
 } from "./gap.ts"
 import {
@@ -280,7 +281,12 @@ export function relocatedWhitespaceStart(
 ): number {
   const valueLineEnd = findValueLineEnd(source, statement.range[0])
   const endsAtSeparator = valueLineEnd !== undefined && valueLineEnd < end
-  if (!endsAtSeparator && !statement.type.endsWith("TitleStatement")) return end
+  if (
+    !endsAtSeparator &&
+    !statement.type.endsWith("TitleStatement") &&
+    !printsDescriptionLine(source, statement)
+  )
+    return end
   const isBlank = endsAtSeparator ? isSeparatorGapCharacter : isSpaceOrTab
   let position = endsAtSeparator ? valueLineEnd : end
   let after = position

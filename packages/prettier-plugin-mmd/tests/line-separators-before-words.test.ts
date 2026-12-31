@@ -222,19 +222,19 @@ const printedAsSpaces: readonly Example[] = [
     'C4Context\n  title\u2028T\n  Person(a, "A")\n',
     'C4Context\n  title T\n  Person(a, "A")\n',
   ],
-]
-
-const keptAsWritten: readonly Example[] = [
   [
     "flowchart: U+2028 before a word, with a directive in the gap",
     "flowchart LR\n  A -->\u2028%%{x}%%B\n",
-    "flowchart LR\n  A -->\u2028%%{x}%%B\n",
+    "flowchart LR\n  A --> %%{x}%% B\n",
   ],
   [
     "flowchart: U+2028 before the word that follows a directive",
     "flowchart LR\n  A -->%%{x}%%\u2028B\n",
-    "flowchart LR\n  A -->%%{x}%%\u2028B\n",
+    "flowchart LR\n  A --> %%{x}%% B\n",
   ],
+]
+
+const keptAsWritten: readonly Example[] = [
   [
     "class: U+2028 before the brace of an accDescr block",
     "classDiagram\n  accDescr\u2028{ direction RL }\n",

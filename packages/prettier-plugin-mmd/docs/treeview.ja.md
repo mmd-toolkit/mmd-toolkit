@@ -1244,7 +1244,27 @@ AST の `children` から親子を読みます。
 新しく露出する先頭の Unicode 空白が安全な行分けを妨げる図は、
 枝の前置部分に従って本文を保ちます。
 
+行が自分の `;` を持ち、ノードだけを持つときは、
+ノードごとに行を分けても行の規則が同じ `;` を無視するなら、
+ほかの行と同じように分けます。
+2 つのノードの間に `;` がある行（ディレクティブの後でも）と、
+ノードの 1 つが `;` だけの名前か、
+ディレクティブを除くと `;`
+の後に空白かタブが続いて始まる名前である行は分けません。
+mermaid.js が無視する `;` の後に U+2028 か U+2029 がある行も分けません。
+ディレクティブの後に `;` が来る分けた形は異なって描かれ、
+単独の `;` は自分の行のノードになるためです。
+
 [fixture: treeview/statements-one-per-line/review159-box-quoted-line-rule-semicolon]
+[fixture: treeview/semicolons/box-rows-split]
+[fixture: treeview/semicolons/box-rows-split-after-a-directive-line]
+[fixture: treeview/semicolons/box-rows-split-with-a-directive-in-a-name]
+[fixture: treeview/semicolons/box-rows-split-before-a-name-that-starts-with-a-semicolon]
+[fixture: treeview/semicolons/rows-kept-with-a-directive-between]
+[fixture: treeview/semicolons/rows-split-with-a-directive-between]
+[fixture: treeview/semicolons/rows-kept-before-a-semicolon-name-with-a-directive]
+[test: treeview/semicolons/rows-kept-with-a-separator-after-an-ignored-semicolon]
+[fixture: treeview/statements-one-per-line/review159-box-quoted-protected-semicolon]
 
 1 行で書いた説明ブロックの後ろに続くノードで、ブロックの後ろに罫線の文字（`─`、
 `━`、`│`、`┃`、`└`、`┗`、`├`、`┣`）があるものは、その行に残し、
@@ -1575,11 +1595,26 @@ treeView-beta
 
 ### Annotation lines
 
-字下げモードの別行の注釈は、その行を保ち、
-正の前置空白を残して所有ノードに揃えます。
+字下げモードの別行の注釈は、前にあるのが空白だけで、
+それより前に description がなく、
+ノードの名前から注釈までを 1 行にしても mermaid.js が無視する `;`
+が変わらないときは、空白 1 個を挟んで所有ノードの行へ寄せます。
+`root` の次の行の `:::c` は `root :::c` と印字します。
+罫線モードがノードと注釈を印字する形です。
+それ以外の別行の注釈は、その行を保ち、正の前置空白を残して所有ノードに揃えます。
+その後の注釈は、同じ条件で、その行へ寄せます。
+`;` の条件は、ここでもノードの名前から読みます。
+そのため、ノード `"style"` では、`:::a` の後の `## x:#y;` は自分の行に残ります。
 別行にある根の注釈は、[規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 持ち主の根と同じく見出しより 1 段深く置きます。
 Prettier がブロックの中の行を同じ段に印字する形です。
+
+[fixture: treeview/annotation-lines/later-annotations-joined]
+[fixture: treeview/annotation-lines/later-class-after-a-comment-kept]
+[fixture: treeview/annotation-lines/later-annotation-kept-under-the-line-rule]
+[fixture: treeview/annotation-lines/later-annotations-joined-after-a-kept-one]
+[fixture: treeview/annotation-lines/later-annotation-after-a-kept-one-under-the-line-rule]
+
 罫線モードの枝付き注釈は、所有ノードの行へ、原順で空白 1 個を挟んで寄せます。
 ただし、前に description が無く、間にコメント、ディレクティブ、
 選ばれるセミコロンやコメント領域が無い場合だけです。
@@ -1708,8 +1743,7 @@ class、icon と description の反復はすべて残します。
 ```mmd
 treeView-beta
   "head
- tail"
-  :::X
+ tail" :::X
 ```
 
 [fixture: treeview/annotation-lines/box-redraw-repeat-prefixed-annotations-kept]
@@ -2880,8 +2914,8 @@ Prettier は `if (a) { … }` の中で、空行を挟んでも、
 [fixture: treeview/comments/aligned-final]
 [fixture: treeview/comments/aligned-blank-lines]
 
-`%% text`、`%%!`、`%%!x`、`%%%`、`%%` の後が空白の行、`%% {x}` は、
-そろえるコメント行です。
+`%% text`、`%%!`、`%%!x`、`%%%`、`%% {x}` は、そろえるコメント行です。
+`%%` の後が空白とタブだけの行は、後に何もない `%%` と同じく 1 列目に印字します。
 
 [fixture: treeview/comments/aligned-forms]
 [fixture: treeview/comments/comment-mark-spliced-directive]
@@ -2922,9 +2956,44 @@ mermaid.js は字下げしたコメント行も受理しますが、
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-ディレクティブの行にコメントがあるか、次の行がコメント行のときは、
-ディレクティブを字下げしてもしなくても、次のノードは前のノードと並びます。
-混在する列と末尾でも、この区別を保ちます。
+ディレクティブの行に mermaid.js が取り除くコメントがあるか、
+次の行がそのようなコメントの行のときは、ディレクティブを字下げしてもしなくても、
+次のノードは前のノードと並びます。
+このような行は、周りのコメントと同じ字下げにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ブロックの中の行を同じ段に置くからです。
+テキストの末尾でも同じです。
+ディレクティブの後の `%%` に続くのが空白とタブだけのときは、
+その空白とタブを残します。
+mermaid.js は、改行が続く `%%` を取り除かないためです。
+ディレクティブだけではない次の行が、後に何もない `%%` を持つときは、
+後にコメント行が続いても、ディレクティブの行は第 1 列のままにします。
+字下げすると、mermaid.js はその字下げを単独の行として残し、
+テキストを拒否するためです。
+
+[fixture: treeview/comments/directive-line-before-a-bare-mark]
+[fixture: treeview/comments/mark-with-spaces-after-a-directive]
+
+ディレクティブを除くと、後に何もないか `{` が続く `%%` を、
+mermaid.js は取り除きません。
+ディレクティブの後のそのような `%%` は、接したままにし、
+その行は第 1 列に置きます。
+その行を字下げするか、`%%` の前に空白を置くと、
+mermaid.js は次のノードを前のノードの子として読み、
+ノードが続かないときはテキストを拒否するためです。
+
+[fixture: treeview/comments/bare-mark-after-a-directive-kept]
+[fixture: treeview/comments/brace-after-a-mark-after-a-directive-kept]
+
+ノードの行のコメントは、後にディレクティブとコメントの行が続くときも、
+接して印字します。
+
+[fixture: treeview/comments/line-comment-before-a-directive-comment-line]
+
+[fixture: treeview/comments/after-a-directive-on-its-line]
+[fixture: treeview/comments/directive-lines-before-a-comment-line]
+[fixture: treeview/comments/directive-comment-at-the-end-without-a-line-feed]
+[fixture: treeview/comments/directive-line-before-a-directive-comment-line]
 
 [fixture: treeview/comments/standalone-directive-empty-line-after]
 [fixture: treeview/comments/standalone-directive-comment-on-its-line]
@@ -3125,6 +3194,7 @@ mermaid.js はディレクティブを除き、両側のテキストをつなげ
 に従って新しく作るディレクティブだけの行へ移すディレクティブの間は例外です。
 単位を行に分けるときは次の単位に付け、右の境界を保ちます。
 独立したディレクティブは第 1 列です。
+ただし、[Comments](#comments) が字下げするものは除きます。
 行頭の字下げ単位では、後ろの隙間を収まるだけ残し、超過を最後の隙間から短くし、
 残りの字下げを最初のディレクティブの前に置きます。
 前の行の連なりを重ねず、割り当て済みの字下げを保つためです。
@@ -3588,7 +3658,8 @@ U+2028 か U+2029 を含み、`}%%` が閉じるディレクティブは、丸�
 枝行の末尾の空白は、値にも次のノードへ持ち越す字下げにも含まれないので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 その空白とタブを行末の空白として除きます。
-枝の追加で値の末尾の空白が新たに除かれる図は本文を保ちます。
+行に枝を付ける場合も、空白とタブは除きます。
+枝の追加で、値が持つほかの空白文字が新たに除かれる図は本文を保ちます。
 名前の終わりにあるノーブレークスペースや U+3000 は名前の一部なので、
 枝を付けると図が変わります。
 対象にする版の一部では、`├── a` の次の、ノーブレークスペースの付いた `b` と、
@@ -3599,6 +3670,9 @@ U+3000 でも同じです。
 を参照してください。
 値と構造の余白を混同しないためです。
 有意な fixture の末尾はコードブロックには示しません。
+
+[fixture: treeview/trailing-whitespace/box-spaces-and-tabs-dropped]
+[fixture: treeview/trailing-whitespace/box-quoted-interior-space-kept]
 
 [fixture: treeview/trailing-whitespace/trailing-bare-dropped]
 
@@ -3676,6 +3750,7 @@ U+3000 でも同じです。
 
 `printWidth` で折り返しません。
 ノード、注釈、description と共通値は書かれた改行を保ちます。
+ただし、[Annotation lines](#annotation-lines) で寄せる注釈は除きます。
 引用符で囲んだ名前の中の改行は、書かれたまま残します。
 数える版の一部は、改行を名前が保つ空白として描き、
 空白 1 つを置いた名前より広く描くからです。
@@ -3853,8 +3928,8 @@ U+1680 では絵も変わります。
 ### Source order
 
 ノード、名前、注釈、共通の代入と共有の付随要素は、重複、
-空値と上書きも含めて全出現を原順に保ち、
-独立したディレクティブは第 1 列に置きます。
+空値と上書きも含めて全出現を原順に保ち、独立したディレクティブは、
+[Comments](#comments) が字下げするものを除き、第 1 列に置きます。
 `treeView-beta`、コメント行、`%%{x}%%`、`R` が順に並ぶ入力では、
 コメントとノードに合わせてディレクティブを空白 2 つで字下げすると、
 書かれた形を受理する版がどれも拒否するためです。

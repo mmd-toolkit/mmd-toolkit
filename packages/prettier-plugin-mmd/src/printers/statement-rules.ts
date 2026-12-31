@@ -749,13 +749,15 @@ export function normalizeStyleList(
   use: StyleListUse = {},
 ): readonly TextEdit[] {
   // An insertion at the edge of an atom is the business of the gap rules.
-  const applied = styleListEdits(source, statement, use).filter((edit) =>
-    atoms.some((atom) =>
-      edit.range[0] === edit.range[1]
-        ? atom.start < edit.range[0] && edit.range[0] < atom.end
-        : atom.start <= edit.range[0] && edit.range[1] <= atom.end,
-    ),
-  )
+  const applied = styleListEdits(source, statement, use).filter((edit) => {
+    const [from, to] = edit.range
+    // The atoms are in source order and do not overlap.
+    const atom = atoms.at(findFirstIndex(atoms, (item) => item.end >= to))
+    if (atom === undefined) return false
+    return from === to
+      ? atom.start < from && from < atom.end
+      : atom.start <= from && to <= atom.end
+  })
   replaceInAtoms(source, atoms, applied)
   return applied
 }
@@ -2174,16 +2176,25 @@ export function collectTextEndEdits(
   let printedEnd = to
   while (printedEnd > offset && isBlank(source.text[printedEnd - 1]))
     printedEnd--
+  // Each run of directives that only blanks part from the end takes them: once
+  // the blanks at the end are left out, a later formatting reads an earlier run
+  // as the last one.
   let first = printedEnd
-  for (
-    let directive = findDirectiveEndingAt(source, first);
-    directive !== undefined && directive.range[0] > offset;
-    directive = findDirectiveEndingAt(source, first)
-  ) {
-    first = directive.range[0]
-  }
-  if (first < printedEnd)
+  for (;;) {
+    for (
+      let directive = findDirectiveEndingAt(source, first);
+      directive !== undefined && directive.range[0] > offset;
+      directive = findDirectiveEndingAt(source, first)
+    ) {
+      first = directive.range[0]
+    }
+    if (first === printedEnd) break
     appendItems(edits, lineEndDirectiveEdits(source, first, printedEnd))
+    printedEnd = first
+    while (printedEnd > offset && isBlank(source.text[printedEnd - 1]))
+      printedEnd--
+    first = printedEnd
+  }
   return edits.sort((a, b) => a.range[0] - b.range[0])
 }
 

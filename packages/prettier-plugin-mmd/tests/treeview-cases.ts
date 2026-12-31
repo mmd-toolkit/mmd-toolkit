@@ -10,6 +10,12 @@ interface TreeviewCase {
 
 export const treeviewCases: readonly TreeviewCase[] = [
   {
+    name: "treeview/semicolons/rows-kept-with-a-separator-after-an-ignored-semicolon",
+    input: 'treeView-beta\n"style:#x;\u2028a" "b"\n',
+    output: 'treeView-beta\n"style:#x;\u2028a" "b"\n',
+    options: {},
+  },
+  {
     name: "treeview/title/directive-end-two-spaces",
     input: "treeView-beta\ntitle T  %%{x}%%  \nR\n",
     output: "treeView-beta\n  title T %%{x}%%\n  R\n",
