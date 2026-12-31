@@ -3793,19 +3793,17 @@ mermaid.js の文の規則が読むものなので、空白 1 つにします。
 番号付きと `default` のどちらの `linkStyle` でも同じように印字します。
 その見た目では、その前の空白が読まれると、
 数えるバージョンの一部が矢じりの色を落とすからです。
-整形ツールが設定を読み落とすかもしれないテキスト
-（読み込めない frontmatter、または `%%}%%` を含む行）も、
-その見た目のテキストとして扱います。
+整形ツールが設定を読み落とすかもしれないテキスト（読み込めない frontmatter、
+または `%%}%%` を含む行）も、その見た目のテキストとして扱います。
 そうしたテキストでは `linkStyle default %%{init: {}}%%stroke:red` は
 `linkStyle default %%{init: {}}%%stroke: red` と印字し、
-ほかのテキストでは `linkStyle default %%{init: {}}%% stroke: red`
-と印字します。
+ほかのテキストでは `linkStyle default %%{init: {}}%% stroke: red` と印字します。
 同じ理由で、リンク番号の後の `fill` の前と、
 テキストが見た目を `handDrawn` にするときの `stroke:` の前にある 2
 文字以上の空白は、書かれたまま残します。
 mermaid.js が 2 文字目からをスタイルの一部として読むからで、
-そうしたテキストの `linkStyle 0  stroke:red` は
-`linkStyle 0  stroke: red` と印字します。
+そうしたテキストの `linkStyle 0  stroke:red` は `linkStyle 0  stroke: red`
+と印字します。
 そのような連なりにディレクティブがあるときは、
 ほかの所と同じく両側に空白を 1 つずつ置きます。
 これも 2 文字として読まれます。

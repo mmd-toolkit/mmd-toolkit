@@ -19088,8 +19088,9 @@ under another key for `stateDiagram-v2`. A text whose settings the formatter may
 miss keeps its name as well: one whose frontmatter it cannot load, such as one
 with the key `[flowchart]`, which some of the versions that count read as
 `flowchart`, and one that holds `%%}%%`, since mermaid.js removes the text from
-there to the end of its line before it reads the directives. What follows that
-line is not looked at, since a formatting can drop it, such as a `;`.
+there to the end of its line before it reads the directives, where text follows
+that line. Whether text follows is not looked at, since a formatting can drop
+it, such as a `;`.
 
 [fixture: flowchart/direction/header-graph-renamed] [fixture:
 flowchart/direction/header-graph-kept-with-renderer] [fixture:

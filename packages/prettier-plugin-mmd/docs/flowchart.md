@@ -3770,7 +3770,7 @@ printed `linkStyle default %%{init: {}}%%stroke: red`, and in any other
 two or more whitespace characters before a `fill` after link numbers, or, where
 the text sets the look to `handDrawn`, before a `stroke:`, stays as written:
 mermaid.js reads the characters after the first one as a part of the style, and
-in such a text `linkStyle 0 stroke:red` is printed `linkStyle 0  stroke: red`.
+in such a text `linkStyle 0  stroke:red` is printed `linkStyle 0  stroke: red`.
 With a directive in such a run, the directive gets the one space on each side
 that it has elsewhere, which is read as two characters too. A single tab there
 is drawn as a space is, and is printed as one space. The first style follows one
