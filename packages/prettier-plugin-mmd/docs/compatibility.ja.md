@@ -24861,8 +24861,11 @@ AGENTS.md の 4 は、同じに描かれるほかの形より読みにくい形�
   ER の subgraph の `end` の後では、subgraph のない 11.7.0 が、
   この文字ごと 1 つの名前と読みます。
   方向を持つ timeline のヘッダーの行は、10.9.8 と 11.7.0 が期間と読みます。
-  mindmap のヘッダーの行で、キーワードの後のディレクティブより後では、
-  改行は拒否されます。
+  根がヘッダーの行に残る mindmap のヘッダーの行で、
+  キーワードの後のディレクティブより後では、
+  改行は拒否されます (mindmap の根が別の行へ移るときは、
+  ディレクティブがキーワードに接し、この文字は改行として印字されます。
+  [ヘッダーの行の根](./mindmap.ja.md#ヘッダーの行の根)を参照)。
   agentflow、block、class、flowchart の図の `style`、`classDef`、
   `linkStyle` の文より後の同じ行と、class 図の閉じていないバッククォートの後は、
   mermaid.js がこの文字を越えて読みます。
@@ -24898,6 +24901,13 @@ class 図で、関係のラベルが、関係の後のコメント行より後�
 [test: a comment beside a separator: a message with an empty text keeps it]
 [test: a comment beside a separator: the end of an ER subgraph keeps it]
 [test: a comment beside a separator: the header line of a timeline with a direction keeps it]
+[test: a comment beside a separator: a mindmap header with a directive over two lines keeps it]
+[test: a comment beside a separator: the header line of a timeline with a directive over two lines keeps it]
+[test: a comment beside a separator: the end of an ER subgraph before an ignored `;` keeps it]
+[test: a comment beside a separator: the end of an ER subgraph before a space and an ignored `;` keeps it]
+[test: a comment beside a separator: a message with an empty text before an ignored `;` keeps it]
+[test: a comment beside a separator: the header line of a timeline before an ignored `;` keeps it]
+[test: mindmap: a directive spaced from the header keyword before U+2028, a comment line, and a root with a node below it]
 [test: mindmap: a directive on the header line before U+2028, a comment line, and the root]
 [test: a comment beside a separator: a line with a backtick that nothing closes keeps it]
 [test: flowchart: a style, U+2028, a comment line, and a line of U+00A0 before a node: the U+2028 stays]

@@ -526,9 +526,10 @@ divergence
 as the corpus fixture `ishikawa/div-header-space-directive-node` shows.
 
 [test: a comment beside a separator: an ishikawa header with a directive is
-formatted] [test: a comment that holds a U+2028 or a U+2029 after a directive on
-the header line of an ishikawa diagram] [test: ishikawa:
-comment-line-after-a-directive-kept] [test: ishikawa:
+formatted] [test: a comment beside a separator: an ishikawa header with a
+directive over two lines is formatted] [test: a comment that holds a U+2028 or a
+U+2029 after a directive on the header line of an ishikawa diagram] [test:
+ishikawa: comment-line-after-a-directive-kept] [test: ishikawa:
 comment-line-after-a-directive-gap-collapsed] [test: ishikawa:
 comment-line-after-a-directive-tab-gap-collapsed] [test: ishikawa:
 comment-line-touching-a-directive-spaced] [test: a whitespace character between
