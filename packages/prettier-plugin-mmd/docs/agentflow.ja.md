@@ -783,15 +783,24 @@ mermaid.js は行を読む前にこの `;` を取り除くので、
 `A["style:#x"];connector c ; [T]` は、
 規則が `connector` の前の `;` を無視するようになるので、
 `A["style:#x"];connector c;[T]` と印字します。
-同じ行で `;` より前か、`;` とタイトルの間にディレクティブがあるときと、
-同じ行で `;` より後に U+2028 か U+2029 があるときも残します。
+同じ行で `;` より前にディレクティブがあるときも残し、`;` は前のものに、
+タイトルとデータブロックは `;` に付けます。
+`connector style:#x %%{a}%% ; [T]` は `connector style:#x %%{a}%%;[T]`
+と印字します。
+`;` とタイトルの間にディレクティブがあるときと、
+同じ行で `;` より後に U+2028 か U+2029 があるときは、
+`;` を前後の空白とともに残します。
 `flow` の本体の文にある `;` は、その見出しのものではありません。
 
 [fixture: names-and-headings/title-after-ignored-semicolon-after-separator-kept]
 [fixture:
 names-and-headings/title-after-ignored-semicolon-before-directive-kept]
 [fixture:
-names-and-headings/title-after-ignored-semicolon-after-directive-kept]
+names-and-headings/title-after-ignored-semicolon-after-directive-kept] [fixture:
+names-and-headings/title-after-spaced-ignored-semicolon-after-directive]
+[fixture: names-and-headings/title-after-spaced-ignored-semicolon-after-a-quoted-name]
+[fixture: names-and-headings/title-after-touching-ignored-semicolon-after-a-quoted-name]
+[fixture: semicolons/ignored-after-a-directive-of-a-name]
 [fixture: names-and-headings/title-after-ignored-semicolon-in-a-flow-body]
 [test: agentflow: U+2028 between an ignored `;` and the title of a connector]
 [test: agentflow: U+2028 before the title of a flow after an ignored `;`]
