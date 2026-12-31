@@ -3230,6 +3230,27 @@ function isBeforeTimelineColon(source: Source, offset: number): boolean {
 }
 
 /**
+ * Where the `accTitle:` and `accDescr:` statements of the diagram start, not
+ * those with a `{ … }` block.
+ */
+const findAccessibilityStatementStarts = readOnce((diagram) => {
+  const starts = new Set<number>()
+  traverseNodes(diagram, {
+    enterNode(node) {
+      if (
+        node.type.endsWith("AccTitleStatement") ||
+        node.type.endsWith("AccDescrStatement")
+      )
+        starts.add(node.range[0])
+    },
+    leaveNode() {
+      // Only the way down is read.
+    },
+  })
+  return starts
+})
+
+/**
  * Prints the items of a gap that lies within one line, when each is a
  * directive or a `;` that the line rule ignores, and null when the run holds
  * any other item or the gap is one of those that stay as written. mermaid.js
@@ -3248,6 +3269,9 @@ function isBeforeTimelineColon(source: Source, offset: number): boolean {
  * there is no directive, and the directives touch each other and what follows
  * them: the unit after the gap reads exactly one whitespace character, so a
  * space after the directive would leave two (docs/flowchart.md, Directives).
+ * Where it has no rule and an accessibility line follows on the line, the space
+ * written after the directives stays too (docs/er.md, Accessibility
+ * statements).
  * Where the rule is `none`, the items touch what is on both sides.
  *
  * The gap from `start` to `end` stays as written where the line rule may read
@@ -3418,6 +3442,15 @@ export function printAbsentItems(
   // against the directive, as it stands against the text (docs/compatibility.md,
   // Lines that hold a `;`).
   const textStart = place.textStart ?? end
+  // Before an accessibility line that stays on the line of the statement before
+  // it, the whitespace after the directives is kept, as before any other text of
+  // a line (docs/er.md and docs/requirement.md, Accessibility statements).
+  const staysSpaced =
+    rule === undefined &&
+    run.spaceAfter &&
+    hasDirective &&
+    !items.some((item) => item.isSemicolon) &&
+    findAccessibilityStatementStarts(source.root).has(end)
   if (
     !place.atLineEnd &&
     (beforeLeftOutColon
@@ -3434,7 +3467,7 @@ export function printAbsentItems(
         ? !items[items.length - 1].isUnclosed &&
           !isWhitespace(source.text.charAt(textStart)) &&
           !standsAgainst(source, textStart)
-        : apart && !spaced)
+        : staysSpaced || (apart && !spaced))
   ) {
     doc.push(" ")
     spaced = true

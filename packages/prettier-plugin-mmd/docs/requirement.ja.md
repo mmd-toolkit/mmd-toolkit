@@ -2235,6 +2235,13 @@ Prettier もブロックの文をそう印字します。
 [fixture: accessibility-statements/direction-text-after-block-with-a-semicolon-before-its-brace]
 [fixture: accessibility-statements/direction-text-with-comment-after-directive-before-brace]
 
+閉じる語と同じ行に残る文と、その前のディレクティブの間の空白とタブは、
+空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブの前の空白と同じく後の空白も保つためです。
+
+[fixture: accessibility-statements/directive-on-the-line-of-the-closing-spaced]
+
 入力
 ([accessibility-statements/colon-touches-keyword-input.mmd](../tests/fixtures/requirement/accessibility-statements/colon-touches-keyword-input.mmd)):
 
