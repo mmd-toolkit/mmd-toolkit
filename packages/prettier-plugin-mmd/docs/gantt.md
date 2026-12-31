@@ -1106,7 +1106,8 @@ A directive between the keyword and the value stays where it is (see
 [fixture: titles-and-sections/directive-between-keyword-and-value]
 
 A value written on a later line is printed after the keyword on one line; a
-comment line between them makes the statement printed as written (see
+comment line between them makes the statement keep its lines, with only the
+comment line moved to the column of the value (see
 [Multi-line statements](#multi-line-statements)). Rules 1 to 3 give that line
 break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
@@ -1944,12 +1945,13 @@ lines change, as [Directives](./flowchart.md#directives) says.
 click-statements/trivia-continuation-under-section]
 
 Titles, sections, settings and tasks keep their original multiline trivia
-layout. In a statement that formats its trivia lines, such as a click statement,
-a line break stays where joining it, with one space or with nothing, could
-change which `;` the line rule ignores, and where a `;` ends the last line; any
-other line break is joined as usual, also in a statement that holds a `;`. In a
-click statement, such a line break keeps the link: `click style`, a line break,
-and `href "x:#y;#z"` link a task `style` to a text in which `#y;` stays encoded,
+layout, but for the column of a comment line, described below. In a statement
+that formats its trivia lines, such as a click statement, a line break stays
+where joining it, with one space or with nothing, could change which `;` the
+line rule ignores, and where a `;` ends the last line; any other line break is
+joined as usual, also in a statement that holds a `;`. In a click statement,
+such a line break keeps the link: `click style`, a line break, and
+`href "x:#y;#z"` link a task `style` to a text in which `#y;` stays encoded,
 while the statement on one line links it to `x:#y#z`, in every version that
 counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -1968,15 +1970,23 @@ multi-line-statements/comment-line-inside-kept] [fixture:
 multi-line-statements/directive-inside-kept] [test: gantt keeps a comment region
 before a description opener]
 
+A line that starts with `%%`, after spaces and tabs, in a statement that keeps
+its lines stands at the column of the line after it; a comment after a directive
+on its line stays where it is. mermaid.js removes the comment line with the
+whitespace before it, while the whitespace before a value stays part of the
+value, so the value keeps its column, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the comment line
+at the level of the line after it, as Prettier prints a comment line between a
+key and its value in YAML at the level of the value.
+
+[fixture: multi-line-statements/comment-line-at-value-column] [fixture:
+multi-line-statements/comment-after-a-directive-kept]
+
 A `tickInterval` whose value stands on a line after a comment line keeps the
 spaces and tabs before the value as written, and does not put the value one
 level inside as the value of a `weekday` stands. `tickInterval` is read as a
 whole, so the whitespace that one level inside puts before the value turns its
-ticks into the default ones (see [Settings](#settings)). A comment line before
-the value that has the same indentation as the value, none included, stays there
-with it: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts such a
-comment line at the level of the line after it, as Prettier prints a comment
-line between a key and its value in YAML at the level of the value.
+ticks into the default ones (see [Settings](#settings)).
 
 [fixture: multi-line-statements/tick-interval-comment-continuation-kept]
 [fixture:

@@ -1151,8 +1151,8 @@ Prettier が YAML のキーと値の間のコメント行を、値の段に印�
 [fixture: titles-and-sections/directive-between-keyword-and-value]
 
 後の行に書かれた値は、キーワードの後に寄せて 1 行にします。
-間にコメント行があれば、
-文は書かれたまま印字します（[複数行の文](#複数行の文)を参照）。
+間にコメント行があれば、文は行の分け方を保ち、
+コメント行だけを値の列に移します（[複数行の文](#複数行の文)を参照）。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
@@ -2029,6 +2029,7 @@ click、weekday/weekend、includes/excludes、アクセシビリティの行の�
 [fixture: click-statements/trivia-continuation-under-section]
 
 title、section、設定、タスクでは、複数行の注釈類を含む配置を元のまま保ちます。
+ただし、下に述べるコメント行の列は変わります。
 click 文などの注釈類行を整形する文では、改行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合と、最後の行を `;` が終える場合は、
 その改行を残します。
@@ -2059,16 +2060,23 @@ click 文では、この改行がリンク先を保ちます。
 [fixture: multi-line-statements/directive-inside-kept]
 [test: gantt keeps a comment region before a description opener]
 
+行を保つ文の中で、空白とタブの後に `%%` で始まる行は、
+直後の行と同じ列に置きます。
+行のディレクティブの後にあるコメントは、そのままにします。
+mermaid.js はコメント行を前の空白ごと取り除きますが、
+値の前の空白は値の一部として残るので、値の列は変えず、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)
+がコメント行を直後の行の段に置きます。
+Prettier が YAML のキーと値の間のコメント行を、値の段に印字するのと同じです。
+
+[fixture: multi-line-statements/comment-line-at-value-column]
+[fixture: multi-line-statements/comment-after-a-directive-kept]
+
 `tickInterval` の値がコメント行の後の行にあるときは、
 値の前の半角空白とタブを書かれたまま残します。
 `weekday` の値のように 1 段内側には置きません。
 `tickInterval` は全体で 1 つとして読まれ、1 段内側に置くと値の前に付く空白で、
 目盛りの線が既定のものになるからです（[設定](#設定)を参照）。
-値と同じ字下げ（字下げなしを含む）で値の前に書いたコメント行も、
-値と一緒にそこに残します。
-[決め方 1](./printed-form.ja.md#1-記号の横の空白) は、
-そのコメント行を直後の行と同じ段に置きます。
-Prettier が YAML のキーと値の間のコメント行を、値の段に印字するのと同じです。
 
 [fixture: multi-line-statements/tick-interval-comment-continuation-kept]
 [fixture: multi-line-statements/tick-interval-indented-comment-continuation-kept]

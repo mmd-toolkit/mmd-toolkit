@@ -400,6 +400,40 @@ export function endsWithNeededWhitespace(
 }
 
 /**
+ * What puts each comment line of a statement kept in its lines, from `start` to
+ * `end`, at the column of the line after it that is no comment line
+ * (docs/gantt.md, Multi-line statements). mermaid.js removes a comment line
+ * with the whitespace before it, but the whitespace before a value stays part
+ * of the value, so the comment line moves and not the value.
+ */
+function commentColumnEdits(
+  source: Source,
+  start: number,
+  end: number,
+): TextEdit[] {
+  const edits: TextEdit[] = []
+  let waiting: Range[] = []
+  for (
+    let line = source.text.indexOf("\n", start) + 1;
+    line > 0 && line < end;
+    line = source.text.indexOf("\n", line) + 1
+  ) {
+    let first = line
+    while (isSpaceOrTab(source.text.charAt(first))) first++
+    const comment = source.root.comments.find((item) => item.range[0] === first)
+    if (comment !== undefined && source.text.startsWith("%%", first)) {
+      waiting.push([line, first])
+      continue
+    }
+    if (isAtLineEnd(source, first)) continue
+    const replacement = source.text.slice(line, first)
+    for (const range of waiting) edits.push({ range, replacement })
+    waiting = []
+  }
+  return edits
+}
+
+/**
  * The layout of a statement, from its start to `end` (the end of its range).
  *
  * - A statement written over several lines stands on one line where the
@@ -463,12 +497,16 @@ function layoutGanttText(
     statement.type === "GanttAccDescrStatement"
   // Trivia prevents joining, but ordinary structural gaps still use atoms.
   // Value columns, semicolon lines and removed-line regions stay written.
+  const joins = holdsJoiningRegion(source, start, end)
   if (
-    (keepsLineBreaks &&
-      (!formatsTriviaLines || holdsJoiningRegion(source, start, end))) ||
+    (keepsLineBreaks && (!formatsTriviaLines || joins)) ||
     holdsCaseIgnoredSeparator(source, statement, end)
   ) {
-    return keptAsWritten(start, end)
+    const atoms: Atom[] = [{ start, end }]
+    if (!joins) {
+      replaceInAtoms(source, atoms, commentColumnEdits(source, start, end))
+    }
+    return { ...keptAsWritten(start, end), atoms }
   }
   const call = statement.type === "GanttClickStatement" ? statement.call : null
   const parentheses =
