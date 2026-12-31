@@ -290,13 +290,16 @@ export function holdsSeparatorsBesideColonOnly(
 ): boolean {
   const { text } = source
   const colon = findStyleColon(source, start, end)
+  // The gap that stands beside the `:`, found once for all the separators.
+  let from = colon
+  let to = colon + 1
+  if (colon !== -1) {
+    while (isSpaceTabOrSeparator(text.charAt(from - 1))) from--
+    while (isSpaceTabOrSeparator(text.charAt(to))) to++
+  }
   for (let offset = start; offset < end; offset++) {
     if (!isLineSeparator(text[offset])) continue
-    if (colon === -1) return false
-    const step = offset < colon ? 1 : -1
-    let position = offset + step
-    while (isSpaceTabOrSeparator(text.charAt(position))) position += step
-    if (position !== colon) return false
+    if (colon === -1 || offset < from || offset >= to) return false
   }
   return true
 }
