@@ -156,13 +156,24 @@ statements, such as one that the line rule of mermaid.js ignores, keeps its
 statements and its `;`, as in a flowchart, except where it is split at a
 description block (see
 [Statements one per line](./flowchart.md#statements-one-per-line) and
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Where such a
+line is the line of the header, the statements still go below the header,
+together: `sequenceDiagram title: style:#c;d;` is printed as `sequenceDiagram`
+and `title: style:#c;d;` on the next line. The whitespace right after the header
+is not printed there, a U+2028 and a no-break space included: the statement, or
+a directive before it, starts that line at its indentation.
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
+statements-one-per-line/semicolon-line-after-the-header-moved] [fixture:
 statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
 [corpus fixture: sequence/tokens-ignored-semicolon-in-participant-id] [corpus
 fixture: sequence/tokens-ignored-semicolon-in-message-id] [fixture:
-statements-one-per-line/line-with-ignored-semicolon-kept]
+statements-one-per-line/line-with-ignored-semicolon-kept] [test: a statement of
+a kept sequence line without the U+2028 before it] [test: a statement of a kept
+sequence line without the no-break space before it] [test: a directive of a kept
+sequence line without the U+2028 before it] [test: a statement of a kept
+sequence line with the U+2028 that follows a directive] [test: a statement of a
+sequence line that an unclosed directive keeps, without the U+2028 before it]
 
 A line also keeps its statements where a directive parts a `;` of a value from
 the rest of the value and the line rule would ignore that `;` in a printed line
@@ -2666,11 +2677,11 @@ characters as escapes too (see
   U+2028 after the arrow when end moves with its comment] [test: agentflow drops
   U+2028 before the title of an empty flow when end moves]
 
-  The `classDef` statement of a state diagram stays as written, and so does a
-  gap inside the styles of a `classDef` or `style` statement of a class or a
-  block diagram, except beside a `,` of the styles of a block diagram `classDef`
-  (see [Styles](./block.md#styles)): inside a style, a space in place of the
-  character draws another figure in some of the versions that count (see
+  A gap inside the styles of a `classDef` or `style` statement of a class or a
+  block diagram stays as written, except beside a `,` of the styles of a block
+  diagram `classDef` (see [Styles](./block.md#styles)): inside a style, a space
+  in place of the character draws another figure in some of the versions that
+  count (see
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
   The other gaps of those statements of class and block diagrams are printed as
   any other. The gaps of a statement, a member, a padding, or a line that the
@@ -2678,9 +2689,9 @@ characters as escapes too (see
   connection of a sequence diagram (see [Arrow spacing](#arrow-spacing)), before
   the `)` of the directions of a block arrow (see [Shapes](./block.md#shapes)),
   and before a `:` that follows a `,` in a `style`, `classDef`, or `linkStyle`
-  statement of a flowchart, swimlane, or agentflow diagram. A `style` statement
-  of a state diagram is printed as [Line separators](./state.md#line-separators)
-  says.
+  statement of a flowchart, swimlane, or agentflow diagram. A `classDef` or a
+  `style` statement of a state diagram is printed as
+  [Line separators](./state.md#line-separators) says.
 
   The gaps between the words of a text stay as written: each diagram type says
   which texts it has and why their gaps stay (for example
@@ -2726,11 +2737,11 @@ characters as escapes too (see
   subgraph] [test: U+2028 before the string of a state statement with a
   direction in a composite state is a space] [test: U+2028 before the colon of a
   state after a direction line that no later value changes is a space] [test:
-  U+2028 before the string of a flowchart accTitle line with a direction stays]
-  [test: U+2028 before the colon of a C4 accTitle line with a direction stays]
-  [test: U+2028 before the bracket of a class label with a direction stays]
-  [test: U+2028 before the colon of a line of a state after its direction line]
-  [test: U+2028 before the colon of an accTitle line of an ER diagram with
+  U+2028 before the string of a flowchart accTitle line with a direction is a
+  space] [test: U+2028 before the colon of a C4 accTitle line with a direction
+  stays] [test: U+2028 before the bracket of a class label with a direction
+  stays] [test: U+2028 before the colon of a line of a state after its direction
+  line] [test: U+2028 before the colon of an accTitle line of an ER diagram with
   direction and a value] [test: U+2028 before the colon of an accTitle line of a
   requirement diagram with direction and a value] [test: U+2028 before the
   comment of an ER attribute that holds direction and a value] [test: U+2028
@@ -2796,17 +2807,17 @@ characters as escapes too (see
   [test: U+2029 and a space before the colon of a message of a sequence diagram]
   [test: a tab beside U+2029 before the tooltip of a click] [test: no-break
   spaces beside U+2029 before the tooltip of a click] [test: U+3000 beside
-  U+2028 before the tooltip of a click] [test: U+2028 before the colon in a
-  classDef line of a state stays] [test: U+2029 before the colon in a classDef
-  line of a class diagram stays] [test: flowchart: U+2028 between the header and
-  its direction] [test: sequence: U+2028 between the title word and its text]
-  [test: c4: U+2028 between the title word and its text] [test: flowchart:
-  U+2028 between an arrow and an id] [test: flowchart: U+2028 between a keyword
-  and an id] [test: agentflow: U+2028 between the flow word and its id] [test:
-  block: U+2028 between an arrow and an id] [test: c4: U+2028 between the colon
-  of an accTitle line and its text] [test: class: U+2028 between the class word
-  and a name] [test: er: U+2028 between the colon of an accDescr line and its
-  text] [test: gantt: U+2028 between the title word and its text] [test:
+  U+2028 before the tooltip of a click] [test: U+2028 before a colon that
+  follows a comma in a classDef line of a state] [test: U+2029 before the colon
+  in a classDef line of a class diagram stays] [test: flowchart: U+2028 between
+  the header and its direction] [test: sequence: U+2028 between the title word
+  and its text] [test: c4: U+2028 between the title word and its text] [test:
+  flowchart: U+2028 between an arrow and an id] [test: flowchart: U+2028 between
+  a keyword and an id] [test: agentflow: U+2028 between the flow word and its
+  id] [test: block: U+2028 between an arrow and an id] [test: c4: U+2028 between
+  the colon of an accTitle line and its text] [test: class: U+2028 between the
+  class word and a name] [test: er: U+2028 between the colon of an accDescr line
+  and its text] [test: gantt: U+2028 between the title word and its text] [test:
   journey: U+2028 between the title word and its text] [test: quadrant: U+2028
   between the title word and its text] [test: requirement: U+2028 between the
   colon of an accTitle line and its text] [test: sequence: U+2028 between the

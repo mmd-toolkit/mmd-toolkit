@@ -482,6 +482,21 @@ export function layoutC4Call(
       rules.set(atom.start, "space")
       continue
     }
+    // A `;` that the line rule ignores between a named key or value and what
+    // is beside it, other than `=`, touches it: mermaid.js reads neither the
+    // `;` nor whitespace there (docs/c4.md, Named attributes).
+    if (
+      namedGap &&
+      !breaksLine &&
+      before !== "=" &&
+      text !== "=" &&
+      (source.ignoredSemicolons.has(atom.start) ||
+        source.ignoredSemicolons.has(previous.start)) &&
+      findTriviaBetween(source, previous.end, atom.start).length === 0
+    ) {
+      rules.set(atom.start, "none")
+      continue
+    }
     const keepsPhysicalLine = breaksLine && !afterCall && !namedGap
     const keepsCommaGap =
       beforeComma && !bareEnds.has(previous.end) && before !== "("
