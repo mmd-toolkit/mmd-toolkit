@@ -60,6 +60,7 @@ import {
   addClassListRules,
   classStatementRules,
   directionRules,
+  findStyleAtomEnd,
   printStyleUnitSpacing,
   styleStatementRules,
   styleUnitsCanCompact,
@@ -359,51 +360,68 @@ function keepKeywordDashTouching(
 }
 
 /**
- * The words that stand side by side in a keyword of several words, which
- * mermaid.js reads as one only with exactly one space between them
- * (diagrams/er.md, Keywords and what follows them).
+ * The keywords of several words, which mermaid.js reads only with exactly one
+ * space between the words (diagrams/er.md, Keywords and what follows them).
  */
-const wordsSideBySideInKeywords: readonly (readonly [string, string])[] = [
+const keywordsOfSeveralWords: readonly (readonly string[])[] = [
   ["only", "one"],
-  ["zero", "or"],
-  ["one", "or"],
-  ["or", "zero"],
-  ["or", "one"],
-  ["or", "more"],
-  ["or", "many"],
+  ["one", "or", "zero"],
+  ["one", "or", "more"],
+  ["one", "or", "many"],
+  ["zero", "or", "one"],
+  ["zero", "or", "more"],
+  ["zero", "or", "many"],
   ["optionally", "to"],
 ]
 
-/**
- * Whether mermaid.js may read a keyword from `before` and `after` with one
- * space between them. A keyword ends where a word does, so `more-x` starts
- * with one.
- */
-export function mayMakeKeyword(before: string, after: string): boolean {
-  return wordsSideBySideInKeywords.some(
-    ([first, second]) =>
-      before === first &&
-      after.startsWith(second) &&
-      !isWordCharacter(after[second.length]),
-  )
-}
+/** The tokens that mermaid.js reads: it removes the directives. */
+const findReadTokens = readOnce((source: Source) =>
+  findTokensBetween(source, 0, source.text.length).filter(
+    (token) => token.type !== "Directive",
+  ),
+)
 
 /**
- * Whether one space before the unit at `start` may make a keyword of it and the
- * word before it, so that the written gap stays there (docs/er.md, Statements
- * one per line and Subgraphs). mermaid.js removes directives before it reads,
- * so both words are read without them.
+ * Whether one space before the unit at `start` may complete a keyword of
+ * several words, whose other words have nothing but spaces and tabs between
+ * them, so that the written gap stays there (docs/er.md, Statements one per
+ * line and Subgraphs). mermaid.js removes directives before it reads, so the
+ * words are read without them. A keyword ends where a word does, so `more-x`
+ * starts with one. A word that is not `printedAsWritten`, as one that is
+ * printed as a symbol, is part of none.
  */
 export function needsGapBeforeKeywordWord(
   source: Source,
   start: number,
+  printedAsWritten: (token: Token) => boolean = () => true,
 ): boolean {
-  const before = findStructuralTokenEndingBefore(source, start)
-  const after = findStructuralToken(source, start)
-  if (before === undefined || after === undefined) return false
-  return mayMakeKeyword(
-    toAsciiLowerCase(textRead(source, ...before.range)),
-    toAsciiLowerCase(textRead(source, ...after.range)),
+  const tokens = findReadTokens(source)
+  const next = findFirstIndex(tokens, (token) => token.range[0] >= start)
+
+  /** Whether the words of `keyword` stand from the token at `first` on. */
+  function standsAt(keyword: readonly string[], first: number): boolean {
+    return keyword.every((part, index) => {
+      const token = tokens.at(first + index)
+      if (first < 0 || token === undefined || !printedAsWritten(token))
+        return false
+      if (index > 0) {
+        const gap = textRead(
+          source,
+          tokens[first + index - 1].range[1],
+          token.range[0],
+        )
+        if (![...gap].every(isSpaceOrTab)) return false
+      }
+      const word = toAsciiLowerCase(textRead(source, ...token.range))
+      return index === keyword.length - 1
+        ? word.startsWith(part) && !isWordCharacter(word[part.length])
+        : word === part
+    })
+  }
+
+  return keywordsOfSeveralWords.some((keyword) =>
+    // The gap stands between any two words of the keyword.
+    keyword.slice(1).some((_, gap) => standsAt(keyword, next - gap - 1)),
   )
 }
 
@@ -703,12 +721,19 @@ export function layoutErStatement(
         styles,
       ))
   if (printsStyles)
-    for (const [index, style] of styles.entries())
+    for (const [index, style] of styles.entries()) {
+      const unitEnd = findStyleAtomEnd(source, written[index])
       kept.push({
         start: style.range[0],
-        end: written[index].range[1],
-        doc: printStyleUnitSpacing(source, style),
+        end: unitEnd,
+        doc: [
+          printStyleUnitSpacing(source, style),
+          unitEnd === written[index].range[1]
+            ? ""
+            : printAsWritten(source, written[index].range[1], unitEnd),
+        ],
       })
+    }
   const atoms = collectAtoms(
     source,
     start,

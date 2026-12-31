@@ -12,7 +12,7 @@ import { findWrittenStretches } from "./blocks.ts"
 import { findNodes } from "./collections.ts"
 import type { Respelling } from "./spelling.ts"
 import {
-  mayMakeKeyword,
+  needsGapBeforeKeywordWord,
   classifyErStatement,
   decideAttributeBreaks,
   findPrintedStyleEnd,
@@ -654,11 +654,9 @@ export function findErSemicolonLines(source: Source): ReadonlySet<number> {
 /**
  * Finds the kept lines of an ER diagram, whose statements stay together
  * (docs/er.md, Statements one per line and Semicolons): the lines that hold
- * a `;` (see `findErSemicolonLines`), the line of a subgraph header that is
- * followed by empty description blocks, which are the first statements of the
- * body and stand on the line of the header (docs/er.md, Subgraphs), and the
- * lines of the `accTitle` and `accDescr` statements that keep the first
- * column (see `findAccessibilityLines`). A line that a `;` decides the end of
+ * a `;` (see `findErSemicolonLines`), and the lines of the `accTitle` and
+ * `accDescr` statements that keep the first column (see
+ * `findAccessibilityLines`). A line that a `;` decides the end of
  * is printed as written (see `findLinesEndedBySemicolon`), and so is a line
  * that a line break would make other statements of (see
  * `findLinesReadByTheirPlace` and `findNumberNameLines`).
@@ -750,7 +748,6 @@ function findClosingsAfterMoved(
 function findErJoinedLines(source: Source): ReadonlySet<number> {
   return new Set([
     ...findErSemicolonLines(source),
-    ...findSubgraphHeaderLines(source, diagramOf(source).body),
     ...findAccessibilityLines(
       source,
       diagramOf(source).body,
@@ -1018,26 +1015,6 @@ function diagramOf(
 }
 
 /**
- * The lines of the headers of the subgraphs with a statement of their body
- * on the line of the header: only empty description blocks may stand there.
- */
-function findSubgraphHeaderLines(
-  source: Source,
-  statements: readonly ErStatement[],
-): number[] {
-  const lines: number[] = []
-  for (const statement of statements) {
-    if (statement.type !== "ErSubgraphStatement") continue
-    const headerEnd = lineEndOf(source, statement.range[0])
-    if (statement.body.some((inner) => inner.range[0] < headerEnd)) {
-      lines.push(lineStartOf(source, statement.range[0]))
-    }
-    appendItems(lines, findSubgraphHeaderLines(source, statement.body))
-  }
-  return lines
-}
-
-/**
  * The lines of the statements that mermaid.js reads as they stand on their
  * line, which the formatter prints as written:
  *
@@ -1145,12 +1122,9 @@ function splitNumberNameLines(
 ): NumberNameLines {
   const cached = numberNameLinesByKept.get(kept)
   if (cached !== undefined) return cached
-  const { body } = diagramOf(source)
   const otherwiseKept = new Set([
     ...kept.joined,
-    ...findLinesEndedBySemicolon(source),
-    ...findLinesReadByTheirPlace(source, body),
-    ...findAttributeLinesWithTildes(source, body),
+    ...findLinesKeptByOtherReasons(source),
     ...[...source.removedLineFeeds].map((at) => lineStartOf(source, at)),
     ...source.joiningRegions.flatMap(({ comment, end }) => [
       lineStartOf(source, comment.range[0]),
@@ -1170,6 +1144,36 @@ function splitNumberNameLines(
   const lines = { alone, otherwiseKept }
   numberNameLinesByKept.set(kept, lines)
   return lines
+}
+
+/**
+ * The lines of `findNumberNameLines` that neither a `;` nor another reason of
+ * `findErVerbatimLines` keeps, whether or not a comment region or a directive
+ * joins the next line to them. The number name keeps only the statements of
+ * such a line together, so the two lines of an empty block still become `{}`
+ * (docs/er.md, Attribute blocks).
+ */
+export function findLinesKeptOnlyForNumberNames(
+  source: Source,
+): ReadonlySet<number> {
+  const others = new Set(findLinesKeptByOtherReasons(source))
+  return new Set(
+    findNumberNameLines(source).filter(
+      (line) =>
+        !others.has(line) &&
+        !source.text.slice(line, lineEndOf(source, line)).includes(";"),
+    ),
+  )
+}
+
+/** The lines that `findErVerbatimLines` keeps for no number name and no `;`. */
+function findLinesKeptByOtherReasons(source: Source): number[] {
+  const { body } = diagramOf(source)
+  return [
+    ...findLinesEndedBySemicolon(source),
+    ...findLinesReadByTheirPlace(source, body),
+    ...findAttributeLinesWithTildes(source, body),
+  ]
 }
 
 /**
@@ -1199,13 +1203,13 @@ export function findErNumberLineRespellings(
   let subgraph = 0
   let keptEnd = 0
   const classNameGaps = findErClassNameGaps(source)
-  // mermaid.js removes directives before it reads, so the words beside a gap
-  // are the ones beside it without them.
+  // mermaid.js removes directives before it reads, so the word after a gap is
+  // the one after it without them.
   const words = tokens.filter((token) => token.type !== "Directive")
 
-  /** The word of a token as mermaid.js reads it, in lower case. */
-  function readWordAt(token: Token): string {
-    return toAsciiLowerCase(textRead(source, ...token.range))
+  /** Whether a token keeps its word: one printed as a symbol does not. */
+  function printedAsWritten(token: Token): boolean {
+    return !map.has(token.range[0])
   }
 
   const units = [...tokens, ...trivia].sort((a, b) => a.range[0] - b.range[0])
@@ -1222,18 +1226,13 @@ export function findErNumberLineRespellings(
       keptEnd = Math.max(keptEnd, keptSubgraphs[subgraph++][1])
     if (from < keptEnd || !alone.has(lineStartOf(source, from))) continue
     while (next < words.length && words[next].range[0] < to) next++
-    const before = words[next - 1]
     const after = words.at(next)
-    if (after !== undefined) {
-      if (classNameGaps.has(after.range[0])) continue
-      // A word that is printed as a symbol makes no keyword.
-      if (
-        !map.has(before.range[0]) &&
-        !map.has(after.range[0]) &&
-        mayMakeKeyword(readWordAt(before), readWordAt(after))
-      )
-        continue
-    }
+    if (
+      after !== undefined &&
+      (classNameGaps.has(after.range[0]) ||
+        needsGapBeforeKeywordWord(source, after.range[0], printedAsWritten))
+    )
+      continue
     map.set(from, { end: to, text: " " })
   }
 }

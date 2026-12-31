@@ -125,6 +125,16 @@ describe("data blocks' permitted uniform margins", () => {
       after: "%%{x\n\t\t * a\n\t\t * b}%%",
     },
     {
+      name: "a comment line set to the margin of the next line",
+      before: "@{\n label: |\n  x\n%% note\n  y\n}",
+      after: "@{\n    label: |\n     x\n     %% note\n     y\n  }",
+    },
+    {
+      name: "a last comment line set to the margin of the line before it",
+      before: "@{\n label: Alpha\n%% note\n}",
+      after: "@{\n    label: Alpha\n    %% note\n  }",
+    },
+    {
       name: "spaces and tabs removed at the end of an entry",
       before: "@{\nlabel: Alpha \t\n}",
       after: "@{\n    label: Alpha\n  }",
@@ -135,7 +145,25 @@ describe("data blocks' permitted uniform margins", () => {
     )
   })
 
+  it("rejects a comment line moved apart where comments keep their depth", () => {
+    const before = "@{\n  label: Alpha\n    %% note\n}"
+    const after = "@{\n    label: Alpha\n    %% note\n  }"
+    expect(
+      dataBlockEmbeddedForFormattingComparison([before], [after], false, true),
+    ).toEqual([after])
+  })
+
   it.each([
+    {
+      name: "a comment line at another margin than the next line",
+      before: "@{\n label: Alpha\n%% note\n shape: rect\n}",
+      after: "@{\n    label: Alpha\n %% note\n    shape: rect\n  }",
+    },
+    {
+      name: "a comment line with a changed text",
+      before: "@{\n label: Alpha\n %% note\n}",
+      after: "@{\n    label: Alpha\n    %% other\n  }",
+    },
     {
       name: "a split block with a changed entry",
       before: "@{ a: 1, b: 2 }",
