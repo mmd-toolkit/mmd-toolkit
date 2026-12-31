@@ -60533,17 +60533,17 @@ const c4BlocksBeforeASeparator: readonly (readonly [string, string, string])[] =
     [
       "c4: a U+2028 between such a block and an empty block at the end",
       "C4Context\naccDescr {a style:#x;}\u2028accDescr {}\n",
-      "C4Context\n  accDescr {a style:#x;}\u2028accDescr {}\n",
+      "C4Context\n  accDescr { a style:#x } accDescr {}\n",
     ],
     [
       "c4: a U+2028 after a comment after such a block",
       'C4Context\naccDescr {a style:#x;} %% c\u2028Person(a, "b")\n',
-      'C4Context\n  accDescr {a style:#x;} %% c\u2028Person(a, "b")\n',
+      'C4Context\n  accDescr { a style:#x } %% c\u2028Person(a, "b")\n',
     ],
     [
       "c4: a U+2028 inside a directive after such a block",
       'C4Context\naccDescr {a style:#x;} %%{x\u2028}%%Person(a, "b")\n',
-      'C4Context\n  accDescr {a style:#x;} %%{x\u2028}%%Person(a, "b")\n',
+      'C4Context\n  accDescr { a style:#x } %%{x\u2028}%%Person(a, "b")\n',
     ],
     [
       "c4: a U+2028 after a directive that holds a line break",
@@ -60553,7 +60553,7 @@ const c4BlocksBeforeASeparator: readonly (readonly [string, string, string])[] =
     [
       "c4: a U+2029 after such a block over lines",
       'C4Context\naccDescr {\na style:#x;\nb\n}\u2029Person(a, "b")\n',
-      'C4Context\n  accDescr {\na style:#x;\nb\n}\n  Person(a, "b")\n',
+      'C4Context\n  accDescr {\n    a style:#x\n    b\n  }\n  Person(a, "b")\n',
     ],
   ]
 

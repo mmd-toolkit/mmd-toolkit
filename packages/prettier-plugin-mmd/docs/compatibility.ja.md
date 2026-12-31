@@ -17215,7 +17215,7 @@ U+FEFF のことで、改行（LF、CR）、U+2028、U+2029 は含みません�
 quadrant/titles-and-accessibility-statements/block-ignored-semicolon-after-a-header-semicolon-kept]
 [fixture: quadrant/titles-and-accessibility-statements/block-ending-semicolon-on-header-line-moved]
 [fixture: quadrant/titles-and-accessibility-statements/block-ending-semicolon-over-lines-on-header-line-moved]
-[fixture: quadrant/titles-and-accessibility-statements/block-ending-semicolon-after-a-header-directive-moved]
+[fixture: quadrant/titles-and-accessibility-statements/block-ignored-semicolon-after-a-header-directive-moved]
 [fixture: er/accessibility-statements/block-ignored-semicolon-after-a-statement-converted]
 [fixture:
 er/accessibility-statements/block-semicolon-before-a-style-statement-kept]

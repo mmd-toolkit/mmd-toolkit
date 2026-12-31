@@ -437,12 +437,6 @@ Markdown 文字列、辺のテキスト、subgraph の題や名前、
 [fixture: statements-one-per-line/ignored-semicolon-in-subgraph-name]
 [fixture: statements-one-per-line/description-block-with-an-ignored-semicolon-in-its-text-kept]
 [fixture: statements-one-per-line/description-block-after-one-printed-with-a-colon-for-a-directive-split]
-[fixture:
-statements-one-per-line/description-block-after-another-with-an-ignored-semicolon-kept]
-[fixture:
-statements-one-per-line/description-block-with-an-ignored-semicolon-before-its-closing-brace-kept]
-[fixture:
-statements-one-per-line/description-block-after-a-directive-in-a-block-over-lines-kept]
 [fixture: statements-one-per-line/ignored-semicolon-in-string-with-own-trigger-split]
 
 文をまとめたまま残す行は、行末の `;` も残します。

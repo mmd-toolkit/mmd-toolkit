@@ -17068,7 +17068,7 @@ quadrant/titles-and-accessibility-statements/block-ending-semicolon-on-header-li
 [fixture:
 quadrant/titles-and-accessibility-statements/block-ending-semicolon-over-lines-on-header-line-moved]
 [fixture:
-quadrant/titles-and-accessibility-statements/block-ending-semicolon-after-a-header-directive-moved]
+quadrant/titles-and-accessibility-statements/block-ignored-semicolon-after-a-header-directive-moved]
 [fixture:
 er/accessibility-statements/block-ignored-semicolon-after-a-statement-converted]
 [fixture:

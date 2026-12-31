@@ -433,12 +433,6 @@ statements-one-per-line/description-block-with-an-ignored-semicolon-in-its-text-
 [fixture:
 statements-one-per-line/description-block-after-one-printed-with-a-colon-for-a-directive-split]
 [fixture:
-statements-one-per-line/description-block-after-another-with-an-ignored-semicolon-kept]
-[fixture:
-statements-one-per-line/description-block-with-an-ignored-semicolon-before-its-closing-brace-kept]
-[fixture:
-statements-one-per-line/description-block-after-a-directive-in-a-block-over-lines-kept]
-[fixture:
 statements-one-per-line/ignored-semicolon-in-string-with-own-trigger-split]
 
 A line that keeps its statements together keeps the `;` at its end too. This
