@@ -1046,17 +1046,20 @@ while the others read both as the title `# c` (drawn the same; see
 and, for the line break,
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A `#` at the start of its line is no such text to them, and both forms are the
-period `title`, so the value is joined to the keyword; and one whitespace
-character before the `#`, a space or a tab, is printed as one space. Prettier
-prints `return  x` as `return x;`, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) replaces a single
-space or tab before the `#` text after `title` with one space.
+period `title`, so the value is joined to the keyword; where a comment line
+stands between them, the statement stays as written, without the indentation
+that would put whitespace before the `#`; and one whitespace character before
+the `#`, a space or a tab, is printed as one space. Prettier prints `return  x`
+as `return x;`, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+replaces a single space or tab before the `#` text after `title` with one space.
 
 [fixture: titles-and-sections/title-hash-on-next-line-kept] [fixture:
 titles-and-sections/title-hash-after-padding-kept] [fixture:
 titles-and-sections/title-hash-after-tab-and-space-kept] [fixture:
 titles-and-sections/title-hash-after-tab-joined] [fixture:
-titles-and-sections/title-hash-at-line-start-joined]
+titles-and-sections/title-hash-at-line-start-joined] [fixture:
+titles-and-sections/title-comment-line-before-line-start-hash-kept] [fixture:
+titles-and-sections/title-comment-line-before-hash-at-end-of-text-kept]
 
 The value holds `:`, `#`, `%`, and `%%` as characters, except that the name of a
 section ends at a `:`, which starts an event.
