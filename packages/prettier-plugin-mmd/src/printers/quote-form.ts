@@ -2304,9 +2304,10 @@ function isKept(source: Source, offset: number): boolean {
 }
 
 /**
- * Whether the line that starts at `line` goes to several lines (see
- * `splitBreaksOf`) and the one of them that holds `offset` keeps a `;` of its
- * own, so that its texts are printed as on that line written by itself.
+ * Whether the line that starts at `line` is split or loses the run of `;` that
+ * ends it (see `splitBreaksOf`), and the printed line that holds `offset` keeps
+ * a `;` of its own, so that its texts are printed as on that line written by
+ * itself.
  */
 function holdsSemicolonAfterSplit(
   source: Source,
