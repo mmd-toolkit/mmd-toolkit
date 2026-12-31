@@ -21661,7 +21661,7 @@ ER の属性ブロックの開始波括弧の前を空白 1 つにし、セミ�
 `;` だけの行は、最初の行の段に置きます。
 閉じる記号（`}`、`)`、`]`、`/]`、`\]`）で始まる行は、
 その括弧を開いた行の段に置きます。
-トークン、文字列、コメントの続きから始まる行は、
+トークン、文字列、コメント、ディレクティブの続きから始まる行は、
 それが始まった行の段にあるものとして数えます。
 文の最後の行より前の行では、トークン、コメント、
 ディレクティブの外にある行末の空白とタブを落とします。
@@ -21691,6 +21691,7 @@ flowchart/semicolons/ignored-semicolon-closer-of-a-shape-opened-on-a-later-line]
 [test: state: later lines of a statement kept for a ; after a line separator]
 [fixture: flowchart/semicolons/ignored-semicolon-line-after-comment-ending-in-space]
 [fixture: railroad/semicolons/ebnf-statement-level-after-comment-continuation]
+[fixture: railroad/semicolons/ebnf-closer-after-directive-continuation]
 [fixture: railroad/semicolons/ebnf-later-lines-of-statement-ending-in-blanks]
 [fixture: radar/multi-line-statements/semicolon-terminal-line-after-line-ending-in-space]
 

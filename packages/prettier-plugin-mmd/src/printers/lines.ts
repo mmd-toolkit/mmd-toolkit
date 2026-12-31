@@ -382,11 +382,11 @@ function openerReader(
 const simpleStatements = new WeakMap<Source, ReadonlyMap<number, number>>()
 
 /**
- * Whether `[start, end)` starts with a statement that holds no other one, has a
- * `;` that stays, and whose later lines can take another column. A treemap
- * reads the columns, mermaid.js draws another figure where the line after a
- * `title;` of a Venn diagram moves, and the lines of an `accDescr` block and of
- * a note have rules of their own.
+ * Where the statement that `[start, end)` starts with ends, or undefined where
+ * it holds another one, has no `;` that stays, or has later lines that cannot
+ * take another column. A treemap reads the columns, mermaid.js draws another
+ * figure where the line after a `title;` of a Venn diagram moves, and the lines
+ * of an `accDescr` block and of a note have rules of their own.
  */
 function findEndOfSemicolonStatement(
   source: Source,

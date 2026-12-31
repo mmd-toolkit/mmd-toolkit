@@ -21616,12 +21616,12 @@ later line that starts between two tokens is printed one level deeper than the
 first. A line that holds only `;` takes the level of the first line. A line that
 starts with a closing mark (`}`, `)`, `]`, `/]`, or `\]`) takes the level of the
 line where its bracket is opened. A line that goes on inside a token, a string,
-or a comment counts for this as standing where the line that started it does. On
-a line before the last one of the statement, the spaces and tabs that end it
-outside a token, a comment, or a directive are left out; those that are part of
-one stay, and the next line takes its level all the same. The line breaks and
-every `;` stay, so the line rule ignores the same `;`, and the drawing is the
-same, so no other column has a reason;
+a comment, or a directive counts for this as standing where the line that
+started it does. On a line before the last one of the statement, the spaces and
+tabs that end it outside a token, a comment, or a directive are left out; those
+that are part of one stay, and the next line takes its level all the same. The
+line breaks and every `;` stay, so the line rule ignores the same `;`, and the
+drawing is the same, so no other column has a reason;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level, as
 Prettier prints the later lines of a statement. A railroad rule, a radar curve,
 and an `accTitle:` whose value stands on the next line are printed so.
@@ -21646,6 +21646,7 @@ flowchart/semicolons/ignored-semicolon-closer-of-a-shape-opened-after-a-string]
 [fixture:
 flowchart/semicolons/ignored-semicolon-line-after-comment-ending-in-space]
 [fixture: railroad/semicolons/ebnf-statement-level-after-comment-continuation]
+[fixture: railroad/semicolons/ebnf-closer-after-directive-continuation]
 [fixture: railroad/semicolons/ebnf-later-lines-of-statement-ending-in-blanks]
 [fixture:
 radar/multi-line-statements/semicolon-terminal-line-after-line-ending-in-space]
