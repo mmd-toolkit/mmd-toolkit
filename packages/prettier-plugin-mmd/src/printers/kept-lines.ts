@@ -53,6 +53,7 @@ import {
 import { flowchartLayouts } from "./flowchart.ts"
 import {
   findDirectionTextBreaks,
+  findLinesJoinedBySemicolons,
   findSeparatorsAfterWords,
   isFlowchartStyleStatement,
   isStyleStatement,
@@ -474,6 +475,36 @@ export function splitBreaksOf(
     findSemicolonsReadOtherwise(source, line, drops, breaks, []).ignored
       .length === 0
   return splits ? breaks : undefined
+}
+
+/**
+ * Where the statements of the line that starts at `line` start lines of their
+ * own as far as a `;` decides it: as `splitBreaksOf` says, at none of them where
+ * a `;` keeps the line together (see `findLinesJoinedBySemicolons` for a graph
+ * and `findLinesWithOwnSemicolons` for the others) or the line rule would ignore
+ * another `;`, and at each of them otherwise.
+ */
+export function statementBreaksOf(
+  source: Source,
+  line: number,
+): readonly number[] {
+  const breaks = splitBreaksOf(source, line)
+  if (breaks !== undefined) return breaks
+  const { type } = source.root.body
+  const together =
+    type === "FlowchartDiagram" || type === "AgentflowDiagram"
+      ? findLinesJoinedBySemicolons(source).lines
+      : findLinesWithOwnSemicolons(source)
+  if (together.has(line)) return []
+  const { starts } = statementsByLineOf(source)
+  const found = starts.slice(
+    findFirstIndex(starts, (start) => start >= line),
+    findFirstIndex(starts, (start) => start >= lineEndOf(source, line)),
+  )
+  return findSemicolonsReadOtherwise(source, line, [], found).ignored.length ===
+    0
+    ? found
+    : []
 }
 
 /**

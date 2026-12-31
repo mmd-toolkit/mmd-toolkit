@@ -1194,10 +1194,10 @@ as part of an HTML attribute (see
     flowchart/multi-line-values/accdescr-block-opener-comment-mark-trailing-dropped]
 
   - a block where the line rule would ignore another `;` once a brace moves: one
-    whose keyword follows another statement on its line, with a `;` that the
-    rule ignores on the line of its `{`, and one whose `}` is followed on its
-    line by such a `;` that stays there or that comes after another `;` before
-    the `}` (see
+    whose keyword follows another statement that stays on its line, with a `;`
+    that the rule ignores on the line of its `{`, and one whose `}` is followed
+    on its line, before any statement that goes to a line of its own, by such a
+    `;` that stays there or that comes after another `;` before the `}` (see
     [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-));
 
     [fixture:
@@ -1207,15 +1207,29 @@ as part of an HTML attribute (see
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-directive]
     [fixture:
+    state/multi-line-values/accdescr-block-braces-moved-before-split-statement-with-a-semicolon]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-kept-semicolon-before-split-statement]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-after-split-statement-with-a-semicolon]
+    [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-after-directive]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-after-a-block-whose-line-does-not-split]
+    [fixture:
+    agentflow/multiline-statements-and-values/accdescr-block-braces-kept-after-a-block-whose-line-does-not-split]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-after-a-statement-a-word-keeps]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-after-an-empty-style-before-empty-blocks]
 
     A block stays as written too where moving a brace would take a `;` off a
     line that holds other statements and no `;` of its own that keeps them
     together (a `;` that only separates statements keeps none): formatting again
     would then split them. An `end`, or an `else`, `and`, or `option` of a
     sequence diagram, that formatting puts on a line of its own is no such
-    statement, and neither is a statement that goes to a line of its own after
-    the block (see
+    statement, and neither is a statement before or after the block where the
+    two go to lines of their own (see
     [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
     [fixture:
@@ -1237,6 +1251,8 @@ as part of an HTML attribute (see
     [fixture: er/multi-line-values/accdescr-block-braces-moved-before-split-end]
     [fixture:
     state/multi-line-values/accdescr-block-braces-moved-before-split-statement]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-after-split-statement]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-before-directive-and-moved-end]
     [fixture:
