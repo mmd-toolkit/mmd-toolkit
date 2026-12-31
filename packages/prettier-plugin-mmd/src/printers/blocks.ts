@@ -3315,7 +3315,6 @@ export type WrittenStretchRules<Statement extends Positioned> =
   StretchRules<Statement> &
     Pick<
       BlockRules<Statement>,
-      | "kept"
       | "keptHeaders"
       | "keepsOpeningLine"
       | "printsBlocksAroundVerbatimLines"
@@ -3393,14 +3392,14 @@ function printsAsWritten<Statement extends Positioned>(
   const ranges = rangesOutsideBodies(source, rules, stretch, covered)
   const closing = findClosingLineBlock(source, rules, covered)
   // A block that is all of its stretch but for what follows its closing on the
-  // line of the closing, as the `;` of `end;`: the comment lines that join
-  // lines before that line are printed by the layouts of the block and of its
-  // body, as where nothing follows the closing (docs/compatibility.md, A
+  // line of the closing, as the `;` of `end;` or `};`: the comment lines that
+  // join lines before that line are printed by the layouts of the block and of
+  // its body, as where nothing follows the closing (docs/compatibility.md, A
   // comment line after U+2028 or U+2029).
   const printsRegionsByLayout =
     closing !== undefined &&
     closing.block === covered[0] &&
-    covered.length > 1 &&
+    closing.block.range[1] < stretch.end &&
     holdsRegionsOnlyBefore(source, stretch, closing.closingStart)
   return (
     (stretch.start === blockStart && rules.keepsOpeningLine === "verbatim") ||
@@ -3422,7 +3421,7 @@ function printsAsWritten<Statement extends Positioned>(
             // The lines that the comment lines of the body keep are the
             // business of the body there.
             printsRegionsByLayout
-              ? completeKeptLines(source, rules.kept, false)
+              ? releaseLinesJoinedByRegions(source, kept)
               : kept,
             stretch.start,
             closing.block,
@@ -3440,6 +3439,28 @@ function printsAsWritten<Statement extends Positioned>(
         ),
       ))
   )
+}
+
+/**
+ * `kept`, with the lines that comment lines join released
+ * (`KeptLines.releases`).
+ */
+function releaseLinesJoinedByRegions(
+  source: Source,
+  kept: KeptLines,
+): KeptLines {
+  return {
+    ...kept,
+    releases(position) {
+      if (kept.releases?.(position) === true) return true
+      // A line that such a line joins to others ends where the last of them
+      // does (`lineEndOf`), so the comment line stands inside it.
+      const lineEnd = lineEndOf(source, position)
+      return source.joiningRegions.some(
+        ({ start, end }) => start < lineEnd && position < end,
+      )
+    },
+  }
 }
 
 /**
