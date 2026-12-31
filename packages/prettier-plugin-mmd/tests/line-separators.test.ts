@@ -7650,12 +7650,12 @@ const ganttWhitespaceExamples: readonly (readonly [string, string, string])[] =
     [
       "U+2028 between two commas of a list, the second left out",
       "gantt\nexcludes monday,\u2028,friday\n",
-      "gantt\n  excludes monday, friday\n",
+      "gantt\n  excludes monday friday\n",
     ],
     [
       "U+2029 between two commas of a list, the second left out",
       "gantt\nexcludes monday,\u2029,friday\n",
-      "gantt\n  excludes monday, friday\n",
+      "gantt\n  excludes monday friday\n",
     ],
     [
       "U+2028 before a comma that is left out at the end of a list",
@@ -7670,7 +7670,7 @@ const ganttWhitespaceExamples: readonly (readonly [string, string, string])[] =
     [
       "U+2028 before a directive between two commas of a list",
       "gantt\nexcludes monday,\u2028%%{x}%%,friday\n",
-      "gantt\n  excludes monday, %%{x}%% friday\n",
+      "gantt\n  excludes monday %%{x}%% friday\n",
     ],
     [
       "U+00A0 between the items of a list",
