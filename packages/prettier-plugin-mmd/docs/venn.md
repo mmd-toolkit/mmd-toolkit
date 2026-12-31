@@ -251,8 +251,9 @@ stands on a line of its own. The group is kept with and without `set B`, so that
 adding or removing a declaration after it does not change how it is printed. A
 title takes the rest of its line as its value, so statement-looking words after
 `title` cannot be split out, and swallowed fragments stay with their written
-line neighbours. A line that holds a `;` that stays, such as one in a string,
-keeps its statements together too (see
+line neighbours. A line that holds a `;`, such as one in a string, keeps its
+statements together only where a line break between them would change which `;`
+the line rule ignores (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Where
 whitespace stands between statements that stay together on a line, it is one
 space. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one
@@ -280,7 +281,8 @@ venn/statements-one-per-line/statements-split-control] [fixture:
 venn/statements-one-per-line/statements-split] [fixture:
 venn/statements-one-per-line/title-not-two-statements]
 
-[fixture: venn/statements-one-per-line/semicolon-line-kept]
+[fixture: venn/statements-one-per-line/semicolon-line-split] [fixture:
+venn/line-rule-and-kept-lines/line-rule-cross-statement]
 
 Input (escaped):
 
@@ -520,18 +522,21 @@ every version that counts rejects `set A[%%{x}%%]` and `set "style:#x"[;]` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Where a label that stays without quotes starts with `%%` once its directives are
 left out, the whitespace after the `[` stays, since `%%` would start a comment
-if it touched the bracket: `set A[ %%{x}%%%%y]` stays as written, and
-`set A[ %%y; ]` is printed `set A[ %%y;]`. The padding is dropped on a line with
-a kept `;` too, apart from the stretch read by the line rule (see
-[Line rule and kept lines](#line-rule-and-kept-lines)): dropping it outside that
-stretch moves no `;`, so the line rule selects the same one. `set A[ a; ]` is
-printed `set A[a;]` and `set B[ a;b ]` is printed `set B[a;b]`. One space stays
-where the padding lies between a `:` and a `#` of a line that the line rule may
-read, since whether it is there decides which `;` is ignored:
-`set "style:"[ #x; ]` is printed `set "style:"[ #x;]`, while `set "a:b"[ #x; ]`
-has no `style` before the `:` and is printed `set "a:b"[#x;]`. A `style`, a `:`,
-a `#`, or a `;` inside a directive is not read by the rule, so it makes no
-stretch: `set "style:"[ #x ]%%{init:{"a":";"}}%%` is printed
+if it touched the bracket: `set A[ %%{x}%%%%y]` stays as written. In quotes,
+`%%` starts no comment, so `set A[ %%y; ]` is printed `set A["%%y;"]`. The
+padding is dropped on a line with a kept `;` too, apart from the stretch read by
+the line rule (see [Line rule and kept lines](#line-rule-and-kept-lines)):
+dropping it outside that stretch moves no `;`, so the line rule selects the same
+one. `set A[ a; ]` is printed `set A["a;"]` and `set B[ a;b ]` is printed
+`set B["a;b"]`. One space stays where the padding lies between a `:` and a `#`
+of a line that the line rule may read, since whether it is there decides which
+`;` is ignored: `set "style:"[ #x; ]` is printed `set "style:"[ #x;]`, while
+`set "a:b"[ #x; ]` has no `style` before the `:` and is printed
+`set "a:b"["#x;"]`. The line is the printed one: `set A[style: a ] set B[#x;]`
+is split, so no `#` follows on the line of `A`, which is printed
+`set A["style: a"]`. A `style`, a `:`, a `#`, or a `;` inside a directive is not
+read by the rule, so it makes no stretch:
+`set "style:"[ #x ]%%{init:{"a":";"}}%%` is printed
 `set "style:"["#x"] %%{init:{"a":";"}}%%`.
 
 [fixture: labels/bracket-padding-line-rule-chars-in-directive] [fixture:
@@ -551,6 +556,7 @@ of a venn label] [test: U+2029 inside the brackets of a venn label] [test:
 U+2028 inside the brackets of a venn label with a semicolon] [test: U+2029
 inside the brackets of a venn label with a semicolon] [fixture:
 labels/bare-label-padding-dropped] [fixture:
+labels/bracket-padding-on-the-printed-line] [fixture:
 labels/comment-line-label-padding-dropped] [fixture:
 labels/directive-only-label-padding-kept] [fixture:
 labels/ignored-semicolon-only-label-padding-kept] [fixture:
@@ -794,12 +800,19 @@ name that a `%` follows keeps its quotes, where what follows is the first
 character after the spaces, tabs, and directives that come after the name (see
 [The quotes of a text](./compatibility.md#the-quotes-of-a-text)):
 `set "B"%%{init: {}}%%` is printed `set B %%{init: {}}%%`, and `set "B" %% c`
-keeps its quotes. So does a name and a label on a line that the printer writes
-as it is, such as one with a `;`.
+keeps its quotes. So does a name and a label on a line where a directive touches
+the statement after it and another statement stands before it. A `;` on the line
+keeps no quotes: `set "D"[a;b]` is printed `set D["a;b"]`. A label whose padding
+the line rule may read stays as written, since quotes would leave the padding
+out (see [Labels](#labels)). So does a label of which the line rule leaves only
+whitespace: `set "style:classDef:#x"[; ;]` has no label, and quotes would give
+it an empty one.
 
 [fixture: quotes/explicit-text-as-written] [fixture:
 quotes/names-before-a-comment-as-written] [fixture:
-quotes/texts-on-a-kept-line-as-written]
+quotes/texts-before-a-touching-directive-kept] [fixture:
+quotes/texts-on-a-semicolon-line] [fixture:
+quotes/label-left-blank-by-the-line-rule]
 
 The name of a set keeps its quotes where it holds a closed directive, as a
 string of another diagram type does (rule 2, see
@@ -934,16 +947,17 @@ whitespace. On a line with a `;` that the printer keeps, the gap after the colon
 stays as written (`style A fill:#f00;%% c`), since the line rule of mermaid.js
 ignores a `;` by whether whitespace lies between a `:` and a `#`. The line is
 the printed one, so a `;` of a later statement that is printed on a line of its
-own does not count. A `;` that would be dropped alone stays where another `;` of
-the line stays, as in `set A["x;y"] style A fill:#f00;`, and the gap then stays
-too. In `style A fill:#abc title%%{wrap;`, followed by the lines `%%{y}%%` and
-`set After`, the title goes to the next line with the `;`, and the property is
-printed `fill: #abc`; where `set After` stands before the style on its line, the
-title stays there and the gap stays as written.
+own does not count. A `;` that the printer drops does not count, also where a
+string before it holds a `;`: `set A["x;y"] style A fill:#f00;` is printed
+`set A["x;y"] style A fill: #f00`. In `style A fill:#abc title%%{wrap;`,
+followed by the lines `%%{y}%%` and `set After`, the title goes to the next line
+with the `;`, and the property is printed `fill: #abc`; where `set After` stands
+before the style on its line, the title stays there and the gap stays as
+written.
 
-[fixture: line-rule-and-kept-lines/other-semicolon-keeps-colon-gap] [fixture:
-line-rule-and-kept-lines/semicolon-of-statement-on-next-line] [fixture:
-line-rule-and-kept-lines/semicolon-of-statement-on-same-line]
+[fixture: line-rule-and-kept-lines/string-semicolon-before-a-dropped-semicolon]
+[fixture: line-rule-and-kept-lines/semicolon-of-statement-on-next-line]
+[fixture: line-rule-and-kept-lines/semicolon-of-statement-on-same-line]
 
 Each bare value is one written `VennLiteral`. A run of spaces and tabs between
 its atoms, outside the parentheses of an rgb/rgba token, is printed as one
@@ -1168,6 +1182,14 @@ semicolons-at-the-end-of-a-style-statement/stretch-kept-rest-formatted]
 [fixture: semicolons-at-the-end-of-a-style-statement/no-stretch-formatted]
 [fixture: line-rule-and-kept-lines/crossing-multiline-value]
 
+The statements of such a line go to lines of their own, as on a line without a
+`;`, where the line breaks change no `;` that the line rule ignores. Elsewhere
+they stay on their line, with one space between statements that whitespace
+separates.
+
+[fixture: venn/line-rule-and-kept-lines/line-rule-split-equal-control] [fixture:
+venn/line-rule-and-kept-lines/markers-across-statements]
+
 The shared rule's segments can end inside a diagram comment, while the printer's
 protected stretch retains that whole comment. Crossing values appear once, and
 an unclosed directive stopped by a semicolon retains its stopping boundary.
@@ -1175,15 +1197,15 @@ an unclosed directive stopped by a semicolon retains its stopping boundary.
 [fixture: venn/line-rule-and-kept-lines/crossing-adjacent-values]
 
 For example, input `"venn-beta\nset A[style:#x;y]%% c\u2028tail;"` prints
-`"venn-beta\nset A[style:#x;y]%% c\u2028tail;\n"` and keeps the Db label
+`"venn-beta\n  set A[\"style:#x;y\"] %% c\u2028tail;\n"` and keeps the Db label
 `"style:#xy"`: replacing U+2028 with an ASCII space changes the drawing. U+2029
 gives the same label. With an ASCII space in place of the separator, input
-`"venn-beta\nset A[style:#x;y]%% c tail;"` prints the same text with its final
-newline, and the label retains its entity (normalized Db text
-`"style:\ufb02\u00b0x\u00b6\u00dfy"`); replacing the ASCII space with U+2028
-changes the drawing. In the form with an ASCII space, removing the final
-semicolon from the comment changes the drawing; the printer preserves the
-complete comment in both.
+`"venn-beta\nset A[style:#x;y]%% c tail;"` prints
+`"venn-beta\n  set A[\"style:#x;y\"] %% c tail;\n"`, and the label retains its
+entity (normalized Db text `"style:\ufb02\u00b0x\u00b6\u00dfy"`); replacing the
+ASCII space with U+2028 changes the drawing. In the form with an ASCII space,
+removing the final semicolon from the comment changes the drawing; the printer
+preserves the complete comment in both.
 
 [test: venn: ls-comment-competing-semicolon] [test: venn:
 ps-comment-competing-semicolon] [fixture:
@@ -1234,7 +1256,8 @@ Output
 
 ```mmd
 venn-beta
-  set A[style:#x;y] set B : 2
+  set A["style:#x;y"]
+  set B : 2
 ```
 
 ### Title
@@ -1505,10 +1528,11 @@ to preserve that relation: removing a directive supplies no separator, so the
 touching relation between a directive and its neighbour decides what is read.
 Kanban moves the directive along only because the whitespace after a directive
 becomes node indentation there; a statement on a Venn header line has no such
-role. A semicolon-kept line also keeps its header attachment. The whitespace
-after the argument of a directive that is not closed is taken with it, also on a
-line that follows a protected comment gap, so it stays where text follows it on
-the line: `%%{x y text A t` keeps the space between `y` and `text`.
+role. A `;` on such a line keeps a statement on the header line only where a
+line break would change which `;` the line rule ignores. The whitespace after
+the argument of a directive that is not closed is taken with it, also on a line
+that follows a protected comment gap, so it stays where text follows it on the
+line: `%%{x y text A t` keeps the space between `y` and `text`.
 
 [fixture:
 venn/directives/directive-unclosed-argument-space-after-percent-brace-comment]

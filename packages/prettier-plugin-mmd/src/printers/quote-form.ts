@@ -41,6 +41,7 @@ import {
   lineEndOf,
   lineStartOf,
   findKeptBreaks,
+  isInsideStyleRuleStretch,
   staysOnOneLine,
   followsStructureOnItsLine,
   takesDirectivesOnOwnLine,
@@ -101,7 +102,7 @@ import { c4ArgumentFields, c4NameFields } from "./text-slots.ts"
 import { collapseLabelRuns, collapseRuns, findRunsForm } from "./text-runs.ts"
 import { trimBlanks } from "./padded-text.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
-import { findVennKeptLines } from "./venn-kept-lines.ts"
+import { findVennQuoteKeptLines } from "./venn-kept-lines.ts"
 import { findXychartKeptLines } from "./xychart-kept-lines.ts"
 
 /** The statements of a requirement diagram whose names the style lexer reads. */
@@ -2231,7 +2232,7 @@ const keptLinesOf: Readonly<Record<string, (source: Source) => KeptLines>> = {
   sankey: findSankeyKeptLines,
   swimlane: findFlowchartKeptLines,
   usecase: findUsecaseKeptLines,
-  venn: findVennKeptLines,
+  venn: findVennQuoteKeptLines,
   xychart: findXychartKeptLines,
 }
 
@@ -2561,6 +2562,26 @@ function endsLikeStyleKeyword(text: string): boolean {
 }
 
 /**
+ * Whether the text from `start` to `end`, inside brackets, has whitespace
+ * beside one of them that the line rule may read (see
+ * `isInsideStyleRuleStretch`).
+ */
+function holdsPaddingTheLineRuleReads(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  let from = start
+  let to = end
+  while (from < to && isBracketPadding(source.text[from])) from++
+  while (to > from && isBracketPadding(source.text[to - 1])) to--
+  return (
+    (start < from && isInsideStyleRuleStretch(source, start, from)) ||
+    (to < end && isInsideStyleRuleStretch(source, to, end))
+  )
+}
+
+/**
  * Records, for each field of `quoteRules` that is written in the other form
  * and holds a text that is read the same in the form of the examples, the
  * field in that form. A field that a `#`, a `%`, or a `;` follows on its line
@@ -2871,15 +2892,25 @@ function respell(
         stringEnd = start + closing + 1
       }
     }
-  } else if (
-    typeof content === "string" &&
-    withoutIgnoredSemicolons(source, writtenStart, written) !== content
-  ) {
+  } else if (typeof content === "string" && written !== content) {
     // A directive or a comment region inside the text is no part of its
     // value. A `;` that the line rule ignores is none either, and stays
-    // ignored between quotes.
-    return
+    // ignored between quotes, so the text takes them, unless only whitespace
+    // is left of it between brackets, which is a label in quotes only.
+    if (
+      withoutIgnoredSemicolons(source, writtenStart, written) !== content ||
+      (rule.wrapped !== undefined && rule.text(content) === undefined)
+    )
+      return
   }
+  // Quotes leave out the whitespace beside the brackets. Where the line rule
+  // may read it, it stays, and so does the form of the text.
+  if (
+    rule.form === "quoted" &&
+    rule.wrapped !== undefined &&
+    holdsPaddingTheLineRuleReads(source, start, end)
+  )
+    return
   // The printer writes the runs of spaces and tabs of some texts as one space,
   // and the second formatting reads the text that the first one wrote.
   const runs = findRunsForm(source, item.range[0], readEnd)

@@ -18534,11 +18534,12 @@ also loses the quotes of a number, which the lexer reads as the same id:
 `text "007"` is printed `text 007`. The value of a style property is printed
 without quotes where it is such names, numbers, and colors of `#` and three to
 eight hexadecimal digits, with one space between them: mermaid.js joins the
-words of such a value with one space, so `"red  blue"` is not the same without
+words of such a value with one space, so `"red blue"` is not the same without
 quotes, and `"1a"` would be read as a number and a name. A label is printed in
 quotes with the text between its brackets, without the spaces, tabs, and
-no-break spaces next to the brackets. A label of whitespace only keeps
-whitespace between its brackets.
+no-break spaces next to the brackets; where the line rule may read them, the
+label stays as written (see [Labels](./venn.md#labels)). A label of whitespace
+only keeps whitespace between its brackets.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would remove the
 space in `set A[ ]`, but every version that counts rejects `set A[]` (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -18557,7 +18558,8 @@ venn/quotes/style-values-without-quotes] [fixture: venn/quotes/labels-in-quotes]
 venn/labels/labels-empty-form-differs] [fixture:
 venn/quotes/explicit-text-as-written] [fixture:
 venn/quotes/names-before-a-comment-as-written] [fixture:
-venn/quotes/texts-on-a-kept-line-as-written]
+venn/quotes/texts-before-a-touching-directive-kept] [fixture:
+venn/quotes/texts-on-a-semicolon-line]
 
 In a use case diagram a name that stands alone in quotes is printed without
 quotes where it is ASCII letters, digits, and `_`, since mermaid.js makes its id
@@ -20101,8 +20103,8 @@ whitespace stands between the `:` and the `#`, though not how much of it, and
 which `;` the rule ignores, so two lines are not joined. The text of a line with
 a `;` that stays moves to another line only below the header word, where the
 line is split at a description block, in the diagram types whose lines are
-broken between their statements, where a line of an
-[ER](./er.md#statements-one-per-line) or a
+broken between their statements, between the statements of a Venn line, where a
+line of an [ER](./er.md#statements-one-per-line) or a
 [state](./state.md#statements-one-per-line) diagram is split at a closing, and,
 in a flowchart, a swimlane diagram, and an agentflow diagram, at a separating
 `;` where mermaid.js reads the split lines the same, each as said below. The
@@ -20124,12 +20126,12 @@ outside closed directives, other than one that separates statements, ends a
 statement, or is dropped as said below, therefore keeps its `;` where they are,
 whether the rule applies to it or not, and, outside the diagram types of the
 next paragraph, its statements on it, except that a flowchart, swimlane, or
-agentflow line is split at a separating `;` where mermaid.js reads the split
-lines the same; the rule does not read the whitespace between other tokens, so
-that is formatted as usual. The semicolon line rule does not read the gaps
-beside a link, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the link one space on each side for spaces and tabs while the semicolons
-stay in place. See
+agentflow line is split at a separating `;`, and a Venn line between its
+statements, where mermaid.js reads the split lines the same; the rule does not
+read the whitespace between other tokens, so that is formatted as usual. The
+semicolon line rule does not read the gaps beside a link, so
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the link one
+space on each side for spaces and tabs while the semicolons stay in place. See
 [Statements one per line](./flowchart.md#statements-one-per-line).
 
 [fixture: flowchart/statements-one-per-line/line-with-semicolon-kept] [fixture:

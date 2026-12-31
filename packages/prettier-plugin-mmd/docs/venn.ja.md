@@ -275,8 +275,8 @@ mermaid.js はその `text` の行を拒否します。
 組の印字は変わりません。
 title は行の残りを値として取るので、title の後の文に見える語は分けられません。
 飲み込まれる断片は書かれた行の隣とともに保ちます。
-文字列の中の `;` のように、残る `;` がある行も、
-その行の文を同じ行に残します（詳しくは、
+文字列の中の `;` のように、`;` がある行で文を同じ行に残すのは、
+文の間で改行すると、行の規則が無視する `;` が変わる所だけです（詳しくは、
 [`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 同じ行に残る文の間に空白があるときは、空白 1 つです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
@@ -304,7 +304,8 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [fixture: venn/statements-one-per-line/statements-split]
 [fixture: venn/statements-one-per-line/title-not-two-statements]
 
-[fixture: venn/statements-one-per-line/semicolon-line-kept]
+[fixture: venn/statements-one-per-line/semicolon-line-split]
+[fixture: venn/line-rule-and-kept-lines/line-rule-cross-statement]
 
 入力（エスケープ表記）:
 
@@ -573,19 +574,23 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 引用符で囲まないラベルが、ディレクティブを除くと `%%` で始まるときは、
 `[` の後の空白は残します。
 `%%` が括弧に接すると、コメントが始まるからです。
-`set A[ %%{x}%%%%y]` は書かれたまま残り、
-`set A[ %%y; ]` は `set A[ %%y;]` と印字します。
+`set A[ %%{x}%%%%y]` は書かれたまま残ります。
+引用符の中の `%%` はコメントを始めないので、
+`set A[ %%y; ]` は `set A["%%y;"]` と印字します。
 保つ `;` のある行でも空白は落とします。
 ただし、[行の規則と保持する行](#line-rule-and-kept-lines)のとおり、
 行の規則が読む範囲は除きます。
 その範囲の外の空白を落としても `;` は動かないので、
 行の規則は同じ `;` を選びます。
-`set A[ a; ]` は `set A[a;]` に、`set B[ a;b ]` は `set B[a;b]` になります。
+`set A[ a; ]` は `set A["a;"]` に、`set B[ a;b ]` は `set B["a;b"]` になります。
 空白が、行の規則が読むかもしれない行の `:` と `#` の間にあるときは、
 空白 1 つを残します。
 空白があるかどうかが、無視される `;` を決めるからです。
 `set "style:"[ #x; ]` は `set "style:"[ #x;]` になり、
-`:` の前に `style` がない `set "a:b"[ #x; ]` は `set "a:b"[#x;]` になります。
+`:` の前に `style` がない `set "a:b"[ #x; ]` は `set "a:b"["#x;"]` になります。
+行は印字した後の行です。
+`set A[style: a ] set B[#x;]` は行を分けるので、`A` の行には後ろに `#` がなく、
+`A` は `set A["style: a"]` になります。
 ディレクティブの中の `style`、`:`、`#`、`;` は、
 規則が読まないので区間を作りません。
 `set "style:"[ #x ]%%{init:{"a":";"}}%%` は
@@ -613,6 +618,7 @@ U+2028 や U+2029 を含む空白は、書かれたまま残します。
 [fixture: labels/directive-only-label-padding-kept]
 [fixture: labels/ignored-semicolon-only-label-padding-kept]
 [fixture: labels/comment-line-only-label-padding-dropped]
+[fixture: labels/bracket-padding-on-the-printed-line]
 
 ラベルでは、引用符の中でも、空白とタブの連なりを空白 1 つにして印字します。
 ラベルの語と語の間の空白 1 つは、
@@ -876,11 +882,21 @@ mermaid.js が引用符のない値の語を空白 1 つで結ぶためです。
 （[テキストの引用符](./compatibility.ja.md#テキストの引用符)）。
 `set "B"%%{init: {}}%%` は `set B %%{init: {}}%%` と印字し、
 `set "B" %% c` は引用符を保ちます。
-`;` のある行など、プリンターが書かれたまま印字する行の名前とラベルも同じです。
+ディレクティブが後ろの文に接していて、
+前に別の文がある行の名前とラベルも同じです。
+行に `;` があるだけでは、引用符は保ちません。
+`set "D"[a;b]` は `set D["a;b"]` と印字します。
+行の規則が読むかもしれない余白を持つラベルは、書かれたまま残します。
+引用符を付けると、その余白が落ちるためです（[ラベル](#labels) を参照）。
+行の規則が空白しか残さないラベルも同じです。
+`set "style:classDef:#x"[; ;]` にはラベルがなく、
+引用符を付けると空のラベルができます。
 
 [fixture: quotes/explicit-text-as-written]
 [fixture: quotes/names-before-a-comment-as-written]
-[fixture: quotes/texts-on-a-kept-line-as-written]
+[fixture: quotes/texts-before-a-touching-directive-kept]
+[fixture: quotes/texts-on-a-semicolon-line]
+[fixture: quotes/label-left-blank-by-the-line-rule]
 
 閉じたディレクティブを含む集合の名前は、ほかの図種の文字列と同じく、
 引用符を保ちます（規則 2。
@@ -1026,15 +1042,17 @@ Db はプロパティを対応表として持ち、空白を持ちません。
 mermaid.js の行の規則は、コロンとハッシュの間に空白があるかどうかで、
 `;` を無視するかどうかを決めるからです。
 行は印字した行なので、独立した行に印字する後の文の `;` は数えません。
-単独なら除く `;` も、`set A["x;y"] style A fill:#f00;` のように、
-同じ行の別の `;` が残る所では残り、隙間も書かれたままです。
+印字で除く `;` は数えません。
+同じ行の前の文字列に `;` があっても同じで、
+`set A["x;y"] style A fill:#f00;` は `set A["x;y"] style A fill: #f00`
+と印字します。
 `style A fill:#abc title%%{wrap;` に `%%{y}%%` の行と `set After` が続くと、
 タイトルは `;` と一緒に次の行へ移るので、
 プロパティは `fill: #abc` と印字します。
 同じ行の style の前に `set After` があると、タイトルはその行に残るので、
 隙間は書かれたままです。
 
-[fixture: line-rule-and-kept-lines/other-semicolon-keeps-colon-gap]
+[fixture: line-rule-and-kept-lines/string-semicolon-before-a-dropped-semicolon]
 [fixture: line-rule-and-kept-lines/semicolon-of-statement-on-next-line]
 [fixture: line-rule-and-kept-lines/semicolon-of-statement-on-same-line]
 
@@ -1261,6 +1279,13 @@ venn-beta
 [fixture: semicolons-at-the-end-of-a-style-statement/no-stretch-formatted]
 [fixture: line-rule-and-kept-lines/crossing-multiline-value]
 
+そうした行の文は、改行しても行の規則が無視する `;` が変わらないなら、
+`;` のない行と同じく、別の行に分けます。
+それ以外では同じ行に残し、空白で区切られた文の間は空白 1 つにします。
+
+[fixture: venn/line-rule-and-kept-lines/line-rule-split-equal-control]
+[fixture: venn/line-rule-and-kept-lines/markers-across-statements]
+
 共通の行規則の区間は図コメントの途中でも終わりますが、
 プリンターはそのコメント全体を保護します。
 端をまたぐ値は一度だけ出力し、
@@ -1269,12 +1294,13 @@ venn-beta
 [fixture: venn/line-rule-and-kept-lines/crossing-adjacent-values]
 
 たとえば入力 `"venn-beta\nset A[style:#x;y]%% c\u2028tail;"` は
-`"venn-beta\nset A[style:#x;y]%% c\u2028tail;\n"` になり、
+`"venn-beta\n  set A[\"style:#x;y\"] %% c\u2028tail;\n"` になり、
 Db のラベル `"style:#xy"` を保ちます。
 U+2028 を ASCII 空白に置き換えると、図が変わるためです。
 U+2029 でも同じラベルです。
-区切りを ASCII 空白にした入力 `"venn-beta\nset A[style:#x;y]%% c tail;"`
-は末尾に改行を足して印字し、ラベルのエンティティが残ります。
+区切りを ASCII 空白にした入力 `"venn-beta\nset A[style:#x;y]%% c tail;"` は
+`"venn-beta\n  set A[\"style:#x;y\"] %% c tail;\n"` と印字し、
+ラベルのエンティティが残ります。
 正規化した Db のテキストは `"style:\ufb02\u00b0x\u00b6\u00dfy"` です。
 ASCII 空白を U+2028 に置き換えると、図が変わります。
 ASCII 空白の形では、コメントの末尾のセミコロンを除くと、図が変わるので、
@@ -1329,7 +1355,8 @@ ASCII 空白の形では、コメントの末尾のセミコロンを除くと�
 
 ```mmd
 venn-beta
-  set A[style:#x;y] set B : 2
+  set A["style:#x;y"]
+  set B : 2
 ```
 
 ### Title
@@ -1654,7 +1681,8 @@ venn-beta
 kanban がディレクティブごと移すのは、
 ディレクティブの後ろの空白がそこでは節点の字下げになるためで、
 Venn のヘッダー行の文にはその役割がありません。
-セミコロンを保持する行もヘッダーとの関係を保ちます。
+そうした行の `;` が文をヘッダー行に残すのは、
+改行すると行の規則が無視する `;` が変わる所だけです。
 閉じていないディレクティブの引数の後の空白は、
 保護するコメントの隙間に続く行でもディレクティブとともに取り込まれるため、
 同じ行で後ろにテキストが続くときは、そのまま保ちます。

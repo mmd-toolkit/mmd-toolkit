@@ -31,7 +31,6 @@ import {
   findVennKeptLines,
   vennDiagramLineEnd,
   vennKeptGapEnd,
-  vennKeptPrefixEnd,
 } from "./venn-kept-lines.ts"
 import type { VennUnit } from "./venn-layout.ts"
 import {
@@ -86,8 +85,7 @@ export function printVenn(
         const before =
           previous === undefined
             ? ""
-            : statement.range[0] <= vennKeptPrefixEnd(source, start) ||
-                holdsKeptSemicolon(source, start, statement.range[0]) ||
+            : holdsKeptSemicolon(source, start, statement.range[0]) ||
                 findTriviaBetween(source, start, statement.range[0]).length >
                   0 ||
                 gap.includes("\n")
@@ -210,7 +208,6 @@ function blockRules(
     keptIndentationOf: (unit) =>
       leadingIndentation(unit) ?? indentationOfUnit(unit),
     diagramLineEnd: (offset) => vennDiagramLineEnd(source, offset),
-    keptInlineGapEnd: (start) => vennKeptPrefixEnd(source, start),
     keptGapEnd: (start, end, before) =>
       vennKeptGapEnd(source, start, end, before),
   }

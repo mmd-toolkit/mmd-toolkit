@@ -138,7 +138,7 @@ import {
 import { styleListEdits } from "./statement-rules.ts"
 import { collapseRuns } from "./text-runs.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
-import { findVennKeptLines } from "./venn-kept-lines.ts"
+import { findVennKeptLines, findVennLineCuts } from "./venn-kept-lines.ts"
 import { findXychartKeptLines } from "./xychart-kept-lines.ts"
 import { xychartBlockStatements } from "./xychart-layout.ts"
 import { treeviewBoxCharacters } from "./treeview-characters.ts"
@@ -4353,6 +4353,7 @@ function readPrintedLineCuts(source: Source): readonly number[] {
       for (const start of starts) lines.add(lineStartOf(source, start))
     const cuts = [...lines].flatMap((line) => splitBreaksOf(source, line) ?? [])
     appendItems(cuts, findMovedClosingStarts(source))
+    if (body.type === "VennDiagram") appendItems(cuts, findVennLineCuts(source))
     return cuts.sort((a, b) => a - b)
   }
   const kept = withHiddenFormLines(
