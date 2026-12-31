@@ -1146,17 +1146,18 @@ The accessible names and descriptions that Chromium computes need no comparison
 of their own: it computes them from attributes and from `title` elements, whose
 whitespace is compared as it is, and from `text`, `tspan`, and `desc` elements
 and the texts of links, where it drops the same spaces and tabs as the drawing
-does and keeps the characters above as they are. Where the two texts of a row
-differ in one of those characters, its result says what differs. Only a link
-whose text keeps its whitespace by CSS would be an exception, and no row
-compares such a link with a run in its text. In the cells, `\n` is a line feed,
-`\t` a tab, and `\u` followed by four digits that character; a backslash that
-stands for itself and is followed by `n`, `t`, or `u` is written `\u005c`. Where
-the result of a row says which function a click calls, or whether the function
-was given the same arguments, the nodes of both texts were also clicked. Where
-the result of a row names an `id`, the page held a `script` element of type
-`application/json` with that `id`, whose JSON was
-`{"links": {"Docs": "https://x.y"}}`, when the texts were drawn.
+does, keeps a no-break space, U+2028, U+2029, and U+FEFF as they are, and reads
+a form feed as a space. Where the two texts of a row differ in one of those
+characters, its result says what differs. Only a link whose text keeps its
+whitespace by CSS would be an exception, and no row compares such a link with a
+run in its text. In the cells, `\n` is a line feed, `\t` a tab, and `\u`
+followed by four digits that character; a backslash that stands for itself and
+is followed by `n`, `t`, or `u` is written `\u005c`. Where the result of a row
+says which function a click calls, or whether the function was given the same
+arguments, the nodes of both texts were also clicked. Where the result of a row
+names an `id`, the page held a `script` element of type `application/json` with
+that `id`, whose JSON was `{"links": {"Docs": "https://x.y"}}`, when the texts
+were drawn.
 
 | Diagram                                                                                     | Text                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | Compared with                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | Drawn in                                    | Result                                                                                                                                                                          |
 | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -5937,11 +5938,13 @@ only whitespace follows up to a `}` on a line of its own (see
 [A comment line after U+2028 or U+2029](#a-comment-line-after-u2028-or-u2029)).
 A flowchart and a swimlane diagram keep the whole block as written there, so
 they keep them before such a `}` too (see
-[Multi-line statements](./flowchart.md#multi-line-statements)). A timeline with
-a direction keeps the blocks that start on its header line, or on the line where
-such a block ends, as written, spaces and tabs at the ends of their lines
-included, where such a comment line joins lines of the statements on these lines
-(see [Header and direction](./timeline.md#header-and-direction)). A text of each
+[Multi-line statements](./flowchart.md#multi-line-statements)). A comment line
+before the first text of a block joins no line of text to another, since the
+whitespace before it is left out. A timeline with a direction keeps the blocks
+that start on its header line, or on the line where such a block ends, as
+written, spaces and tabs at the ends of their lines included, where such a
+comment line joins lines of the statements on these lines (see
+[Header and direction](./timeline.md#header-and-direction)). A text of each
 diagram type below, `accDescr {`, a line break, `x` and two spaces, a line
 break, a line of two spaces, a line break, `y` and two spaces, a line break, and
 `}`, was drawn in Chromium by each version that counts for the diagram type,
@@ -5966,7 +5969,10 @@ accessibility blocks: flowchart line joined by a comment line keeps its spaces]
 brace] [test: accessibility blocks: swimlane line joined by a comment line keeps
 its spaces] [test: accessibility blocks: swimlane line joined by a comment line
 before the brace] [test: accessibility blocks: a timeline block on the header
-line that a comment line joins before the brace]
+line that a comment line joins before the brace] [test: accessibility blocks: er
+spaces-before-a-directive-on-a-joined-line-kept] [test: accessibility blocks: er
+form-feeds-before-a-directive-on-a-joined-line-kept] [test: accessibility
+blocks: architecture no-break-spaces-before-a-directive-on-a-joined-line-kept]
 
 Where the Db of the pinned version holds the whitespace (the second column of
 the table: mermaid.js removes the whitespace at the ends of the whole text, and
@@ -5978,6 +5984,11 @@ at the end of its lines restored from the written text, and restore nothing
 else.
 
 [test: a form feed at the end of a line of a description block is left out]
+[test: accessibility blocks: architecture
+other-whitespace-at-line-ends-left-out] [test: accessibility blocks: flowchart
+spaces-at-the-end-of-a-line-with-a-line-separator-left-out] [test: accessibility
+blocks: er form-feed-before-a-directive-one-space] [test: accessibility blocks:
+pie comment-line-right-after-the-brace-then-one-space]
 
 With a no-break space or a U+3000 in the place of the spaces after `x`, the
 accessible text differs in the versions that the table gives (see
@@ -22897,12 +22908,12 @@ The text of an `accDescr:` line is added to the members too. A member that is
 the name of a node, a subgraph, or a flow puts it inside, or in a `global` body
 keeps it out of the flows, and any other member draws nothing. A description is
 therefore printed there as anywhere else. The indentation of its lines, the
-spaces and tabs at their ends, the number of empty lines in a row, and the runs
-of spaces and tabs in a text of one line then differ in the members. A text that
-becomes equal to another of its subgraph or flow, or to one of an earlier
-subgraph or flow, is listed once, and a text of a flow that becomes equal to one
-of the `global` body is left out of the flow. The drawing is the same, which is
-an exception of the kind that
+spaces, tabs, and form feeds at their ends, the number of empty lines in a row,
+and the runs of spaces and tabs in a text of one line then differ in the
+members. A text that becomes equal to another of its subgraph or flow, or to one
+of an earlier subgraph or flow, is listed once, and a text of a flow that
+becomes equal to one of the `global` body is left out of the flow. The drawing
+is the same, which is an exception of the kind that
 [The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)
 defines. In the recorded pairs, which change these in a `subgraph` of a
 flowchart, a swimlane diagram, and an ER diagram, in a `flow`, and in the
@@ -22939,15 +22950,16 @@ or an entity of an ER diagram, or for a flow or a connector, as
 with a name character by character, as it reads both: an entity as its
 placeholder, and the `"` of an HTML attribute as `'`. It reads the name of a
 subgraph or a flow without the whitespace at its ends, and the name of an entity
-with it. A text over several lines is printed with other spaces and tabs around
-its lines, with each run of empty lines as one, and with each later line that is
-not empty indented as the lines of its block are. It stays where it is a name as
-written, or where a name has the same lines but for the spaces and tabs around
-each and for empty lines, and indents each of its later lines that is not empty
-at least as deeply as the lines of the block are. In a diagram where mermaid.js
-reads a `"` as `'`, the formatter compares every `"` as `'`. A subgraph of a
-flowchart or a swimlane diagram without a title whose name holds whitespace has
-a generated id, which holds none. What stands around the text, which is the
+with it. A text over several lines is printed with other spaces and tabs before
+its lines, without the spaces, tabs, and form feeds at their ends, with each run
+of empty lines as one, and with each later line that is not empty indented as
+the lines of its block are. It stays where it is a name as written, or where a
+name has the same lines but for the spaces, tabs, and form feeds around each and
+for empty lines, and indents each of its later lines that is not empty at least
+as deeply as the lines of the block are. In a diagram where mermaid.js reads a
+`"` as `'`, the formatter compares every `"` as `'`. A subgraph of a flowchart
+or a swimlane diagram without a title whose name holds whitespace has a
+generated id, which holds none. What stands around the text, which is the
 whitespace after the `:` or the `{` and the indentation of the first line and of
 the `}`, is printed as in any other description.
 
@@ -22990,6 +23002,11 @@ flowchart/multi-line-values/accdescr-block-lines-beside-a-partly-indented-name-a
 flowchart/multi-line-values/accdescr-block-lines-beside-a-name-indented-otherwise-aligned]
 [fixture:
 flowchart/accessibility-lines/member-unlike-a-name-by-quotes-outside-a-tag-collapsed]
+[test: accessibility blocks: flowchart
+form-feed-in-a-member-that-would-become-a-name-kept] [test: accessibility
+blocks: agentflow form-feed-in-a-member-that-would-become-a-name-kept] [test:
+accessibility blocks: flowchart
+form-feed-in-a-member-that-names-nothing-left-out]
 
 ## State ids spelled as keywords
 

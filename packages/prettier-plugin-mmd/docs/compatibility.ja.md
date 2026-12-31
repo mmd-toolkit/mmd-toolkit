@@ -1170,9 +1170,11 @@ Chromium はそれぞれをテキストの文字として保つので、
 テキストが CSS で `white-space` を設定する場合のように、
 描画が無視しない空白は差として出ます。
 Chromium が計算するアクセシビリティの名前と説明は、別に比べる必要がありません。
-Chromium はそれを、空白を書かれたまま比べる属性と `title` 要素、
-描画と同じ空白とタブを落とし、前に挙げた文字は保つ `text`、`tspan`、
-`desc` 要素とリンクのテキストから計算します。
+Chromium はそれを、空白を書かれたまま比べる属性と `title` 要素、`text`、
+`tspan`、`desc` 要素とリンクのテキストから計算します。
+これらの要素とリンクのテキストからは、描画と同じ空白とタブを落とし、
+ノーブレークスペース、U+2028、U+2029、U+FEFF はそのまま保ち、
+フォームフィードは空白として読みます。
 行の 2 つのテキストが前に挙げた文字で違うときは、結果が違う所を述べます。
 例外になりうるのは、CSS で空白を残すテキストを持つリンクだけで、
 そのようなリンクのテキストに連なりがあるものを比べる行はありません。
@@ -5998,6 +6000,8 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 flowchart と swimlane はそこでブロック全体を書かれたまま残すので、
 そうした `}` の前のものも残ります。
 詳しくは [複数行の文](./flowchart.ja.md#複数行の文) を参照してください。
+ブロックの最初の文字より前のコメント行は、その前の空白が落ちるので、
+本文の行をほかの行につなげません。
 方向を持つ timeline の、見出しの行か、
 そうしたブロックが終わる行で始まるブロックは、
 そうしたコメント行がこれらの行の文をつなぐときは、
@@ -6026,6 +6030,9 @@ U+2000 から U+200A、U+202F、U+205F、U+FEFF が、あるときも、
 [test: accessibility blocks: swimlane line joined by a comment line keeps its spaces]
 [test: accessibility blocks: swimlane line joined by a comment line before the brace]
 [test: accessibility blocks: a timeline block on the header line that a comment line joins before the brace]
+[test: accessibility blocks: er spaces-before-a-directive-on-a-joined-line-kept]
+[test: accessibility blocks: er form-feeds-before-a-directive-on-a-joined-line-kept]
+[test: accessibility blocks: architecture no-break-spaces-before-a-directive-on-a-joined-line-kept]
 
 固定した版の Db が空白を持つ図種（表の 2 列目。
 mermaid.js はテキスト全体の両端の空白を取り除き、
@@ -6037,6 +6044,10 @@ mermaid.js はテキスト全体の両端の空白を取り除き、
 フォームフィードを書かれたテキストから戻して比べ、ほかは何も戻しません。
 
 [test: a form feed at the end of a line of a description block is left out]
+[test: accessibility blocks: architecture other-whitespace-at-line-ends-left-out]
+[test: accessibility blocks: flowchart spaces-at-the-end-of-a-line-with-a-line-separator-left-out]
+[test: accessibility blocks: er form-feed-before-a-directive-one-space]
+[test: accessibility blocks: pie comment-line-right-after-the-brace-then-one-space]
 
 `x` の後の空白の代わりに no-break space や U+3000 を置くと、
 表の版でアクセシビリティのテキストが違いました（詳しくは
@@ -22866,7 +22877,7 @@ mermaid.js は説明ブロックのテキストを、端の空白を除いて、
 `global` の本文では、それを flow に入れないようにします。
 ほかのメンバーは何も描きません。
 そのため、こうした説明は、ほかの所の説明と同じように印字します。
-行の字下げ、行末の空白とタブ、続く空行の数、
+行の字下げ、行末の空白、タブ、フォームフィード、続く空行の数、
 1 行のテキストの中の空白とタブの連なりは、そのときメンバーでは変わります。
 同じ subgraph か flow のもの、
 または前の subgraph か flow のものと同じになったテキストは、1 度だけ載ります。
@@ -22906,10 +22917,12 @@ mermaid.js は、メンバーと名前を、どちらも読んだ形で 1 字ず
 実体参照はプレースホルダとして読み、HTML の属性の `"` は `'` と読みます。
 subgraph と flow の名前は両端の空白を除いて読み、
 エンティティの名前は空白ごと読みます。
-複数行のテキストは、行の前後の空白とタブを変え、続く空行を 1 つにして、
+複数行のテキストは、行の前の空白とタブを変え、行末の空白、タブ、
+フォームフィードを落とし、続く空行を 1 つにして、
 空でない 2 行目以降をブロックの行と同じだけ字下げして印字します。
 残すのは、書いた形が名前である所と、次の名前がある所です。
-それは、各行の前後の空白とタブと空行を除くとテキストと同じ行を持ち、
+それは、各行の前後の空白、タブ、
+フォームフィードと空行を除くとテキストと同じ行を持ち、
 空でない 2 行目以降がブロックの行以上に字下げされた名前です。
 mermaid.js が `"` を `'` と読む所がある図では、
 整形ツールはすべての `"` を `'` として比べます。
@@ -22942,6 +22955,9 @@ id は自動で付き、空白を含みません。
 [fixture: flowchart/multi-line-values/accdescr-block-lines-beside-a-partly-indented-name-aligned]
 [fixture: flowchart/multi-line-values/accdescr-block-lines-beside-a-name-indented-otherwise-aligned]
 [fixture: flowchart/accessibility-lines/member-unlike-a-name-by-quotes-outside-a-tag-collapsed]
+[test: accessibility blocks: flowchart form-feed-in-a-member-that-would-become-a-name-kept]
+[test: accessibility blocks: agentflow form-feed-in-a-member-that-would-become-a-name-kept]
+[test: accessibility blocks: flowchart form-feed-in-a-member-that-names-nothing-left-out]
 
 ## キーワードの綴りの state の id
 

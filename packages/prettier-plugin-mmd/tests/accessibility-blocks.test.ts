@@ -1803,6 +1803,67 @@ const cases = [
     output:
       "agentflow-beta TB\n  flow S\n    accDescr {\n      b %%{x}%%\n      a\n    }\n  end\n",
   },
+  {
+    name: "accessibility blocks: flowchart form-feed-in-a-member-that-would-become-a-name-kept",
+    input:
+      'flowchart LR\nsubgraph "a\n      b"[T]\nx\nend\nsubgraph S\naccDescr {\na\f\nb\n}\nend\n',
+    output:
+      'flowchart LR\n  subgraph "a\n      b"[T]\n    x\n  end\n  subgraph S\n    accDescr {\n      a\f\nb\n    }\n  end\n',
+  },
+  {
+    name: "accessibility blocks: agentflow form-feed-in-a-member-that-would-become-a-name-kept",
+    input:
+      'agentflow-beta TB\nflow "a\n      b"\n  x\nend\nflow S\n  accDescr {\n  a\f\n  b\n  }\nend\n',
+    output:
+      'agentflow-beta TB\n  flow "a\n      b"\n    x\n  end\n  flow S\n    accDescr {\n      a\f\n  b\n    }\n  end\n',
+  },
+  {
+    name: "accessibility blocks: flowchart form-feed-in-a-member-that-names-nothing-left-out",
+    input: "flowchart LR\nsubgraph S\naccDescr {\na\f\nb\n}\nend\n",
+    output:
+      "flowchart LR\n  subgraph S\n    accDescr {\n      a\n      b\n    }\n  end\n",
+  },
+  {
+    name: "accessibility blocks: er spaces-before-a-directive-on-a-joined-line-kept",
+    input: "erDiagram\naccDescr {\nx\u2028%% c\ny  %%{init: {}}%%\nz\n}\nA\n",
+    output:
+      "erDiagram\n  accDescr {\n    x\u2028%% c\ny  %%{init: {}}%%\n    z\n  }\n  A\n",
+  },
+  {
+    name: "accessibility blocks: er form-feeds-before-a-directive-on-a-joined-line-kept",
+    input: "erDiagram\naccDescr {\nx\u2028%% c\ny\f\f%%{init: {}}%%\nz\n}\nA\n",
+    output:
+      "erDiagram\n  accDescr {\n    x\u2028%% c\ny\f\f%%{init: {}}%%\n    z\n  }\n  A\n",
+  },
+  {
+    name: "accessibility blocks: architecture no-break-spaces-before-a-directive-on-a-joined-line-kept",
+    input:
+      "architecture-beta\naccDescr {\nx\u2028%% c\ny\u00a0\u00a0%%{init: {}}%%\nz\n}\n",
+    output:
+      "architecture-beta\n  accDescr {\n    x\u2028%% c\ny\u00a0\u00a0%%{init: {}}%%\n    z\n  }\n",
+  },
+  {
+    name: "accessibility blocks: er form-feed-before-a-directive-one-space",
+    input: "erDiagram\naccDescr {\nx\f%%{init: {}}%%\ny\n}\nA\n",
+    output: "erDiagram\n  accDescr {\n    x %%{init: {}}%%\n    y\n  }\n  A\n",
+  },
+  {
+    name: "accessibility blocks: architecture other-whitespace-at-line-ends-left-out",
+    input:
+      "architecture-beta\naccDescr {\na\u3000\nb\u000b\nc\u1680\nd\u2000\ne\u2001\nf\u2002\ng\u2003\nh\u2004\ni\u2005\nj\u2006\nk\u2007\nl\u2008\nm\u2009\nn\u200a\no\u202f\np\u205f\nq\ufeff\nr\n}\n",
+    output:
+      "architecture-beta\n  accDescr {\n    a\n    b\n    c\n    d\n    e\n    f\n    g\n    h\n    i\n    j\n    k\n    l\n    m\n    n\n    o\n    p\n    q\n    r\n  }\n",
+  },
+  {
+    name: "accessibility blocks: flowchart spaces-at-the-end-of-a-line-with-a-line-separator-left-out",
+    input: "flowchart TD\naccDescr {\nx\u2028y  \nz\n}\nA\n",
+    output: "flowchart TD\n  accDescr {\n    x\u2028y\n    z\n  }\n  A\n",
+  },
+  {
+    name: "accessibility blocks: pie comment-line-right-after-the-brace-then-one-space",
+    input: "pie\naccDescr {\u2028%% c\ny  %%{init: {}}%%\nz\n}\n",
+    output: "pie\n  accDescr {\n    %% c\n    y %%{init: {}}%%\n    z\n  }\n",
+  },
 ]
 
 /** Formats the input to the output, again to the same, with the Db kept. */

@@ -17,11 +17,16 @@ export function withoutLineEndBlanks(text: string): string {
   return text.split("\n").map(withoutLineEndBlank).join("\n")
 }
 
-/** Whether `line` is `original` with some of those blanks at its end removed. */
+/**
+ * Whether `line` is `original` with some of those blanks at its end removed, or
+ * with them as one space, as they are printed before a directive.
+ */
 function dropsBlanksAtTheEnd(original: string, line: string): boolean {
+  const text = withoutLineEndBlank(original)
   return (
-    original.startsWith(line) &&
-    withoutLineEndBlank(original.slice(line.length)) === ""
+    (original.startsWith(line) &&
+      withoutLineEndBlank(original.slice(line.length)) === "") ||
+    (text !== original && line === `${text} `)
   )
 }
 

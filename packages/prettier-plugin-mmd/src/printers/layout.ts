@@ -52,7 +52,7 @@ import {
   findTriviaAt,
   findTriviaBetween,
   isBracketPadding,
-  isInlineWhitespace,
+  isLineEndBlank,
   isSpaceOrTab,
   isStructural,
   isWhitespace,
@@ -1281,7 +1281,17 @@ function spaceBeforeLineEndDirectives(
       // A text that stays as written keeps these blanks.
       holdsKeptMemberText(source, from, offset) ||
       source.text.slice(from, offset) === " " ||
-      !endsLineWithDirectives(source, offset, bodyEnd)
+      !endsLineWithDirectives(source, offset, bodyEnd) ||
+      // As where blanks end a line (`endWithoutLineEndBlanks`). A comment line
+      // before the first text of the block joins it to nothing: what stands
+      // before that comment line is left out, so the lines join no more.
+      holdsJoiningRegion(
+        source,
+        lineStartOf(source, offset),
+        lineEndOf(source, offset),
+        ({ comment }) =>
+          textRead(source, opening.range[1], comment.range[0]).trim() !== "",
+      )
     )
       continue
     edits.push({ range: [from, offset], replacement: " " })
@@ -1295,38 +1305,6 @@ function spaceBeforeLineEndDirectives(
   const atoms = [...layout.atoms]
   replaceInAtoms(source, atoms, inAtoms)
   return { ...layout, atoms }
-}
-
-/**
- * The diagram types whose Db holds no whitespace at the end of a line of a
- * description block, of any kind, and whose figure is the same in every version
- * that counts without it (docs/compatibility.md, Whitespace at the end of a
- * line of a description block).
- */
-const bodiesWithoutLineEndWhitespace: ReadonlySet<string> = new Set([
-  "ArchitectureDiagram",
-  "CynefinDiagram",
-  "InfoDiagram",
-  "PacketDiagram",
-  "RadarDiagram",
-  "RailroadDiagram",
-  "TreemapDiagram",
-  "TreeviewDiagram",
-  "WardleyDiagram",
-])
-
-/**
- * Whether `character` is left out at the end of a line of a description block:
- * a space, a tab, or a form feed, and in the types above every whitespace
- * character but those that end a line.
- */
-function isLineEndBlank(source: Source, character: string): boolean {
-  return (
-    isSpaceOrTab(character) ||
-    character === "\f" ||
-    (bodiesWithoutLineEndWhitespace.has(source.root.body.type) &&
-      isInlineWhitespace(character))
-  )
 }
 
 /**

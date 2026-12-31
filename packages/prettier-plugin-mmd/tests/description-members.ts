@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from "node:util"
 import type { Root } from "@mmd-toolkit/ast"
 import { parse, traverseNodes } from "@mmd-toolkit/parser"
 import type { DbSummary, JsonValue } from "@mmd-toolkit/tests"
-import { isSpaceOrTab } from "../src/printers/source.ts"
+import { isCssWhitespace, isSpaceOrTab } from "../src/printers/source.ts"
 import { objectOf } from "./db-values.ts"
 import { withoutRuns } from "./text-run-margins.ts"
 
@@ -57,19 +57,22 @@ function comparedMembers(
     : nodes
 }
 
-/** The line without the spaces and tabs around it. */
+/**
+ * The line without the spaces and tabs before it and the spaces, tabs, and form
+ * feeds after it.
+ */
 function withoutEnds(line: string): string {
   let start = 0
   let end = line.length
-  while (isSpaceOrTab(line[start])) start++
-  while (end > start && isSpaceOrTab(line[end - 1])) end--
+  while (start < end && isSpaceOrTab(line[start])) start++
+  while (end > start && isCssWhitespace(line.charAt(end - 1))) end--
   return line.slice(start, end)
 }
 
 /**
  * The text of a description without what printing it elsewhere changes. A block
- * over several lines changes the spaces and tabs around each line, and the
- * number of empty lines in a row; a text on one line changes its runs of spaces
+ * over several lines changes the spaces and tabs before each line, the spaces,
+ * tabs, and form feeds after it, and the number of empty lines in a row; a text on one line changes its runs of spaces
  * and tabs.
  */
 function withoutLayout(value: string): string {
