@@ -18456,7 +18456,7 @@ usecase/quotes/names-that-need-quotes] [fixture:
 usecase/quotes/labels-in-quotes] [fixture: usecase/quotes/labels-as-written]
 [fixture: usecase/quotes/square-bracket-labels] [fixture:
 usecase/quotes/metadata] [fixture: usecase/quotes/touching-units] [fixture:
-usecase/quotes/texts-on-a-kept-line-as-written]
+usecase/quotes/texts-on-a-line-that-holds-a-semicolon]
 
 In an architecture diagram a label in quotes is printed without them where it
 holds no bracket, quote, backslash, or line break and has no space at its ends:
@@ -18742,7 +18742,9 @@ reads such a line (see [Lines that hold a `;`](#lines-that-hold-a-)). A `;` that
 follows the string is no such character: the printer drops a `;` that separates
 statements, and the quotes go with it as they go without it (`quadrant-1 "A";`
 is printed `quadrant-1 A`). A string on a line that the printer writes as it is,
-such as one with a `;` that the line rule keeps, keeps its quotes.
+such as one with a `;` that the line rule keeps, keeps its quotes; in a use case
+diagram, where a `;` never separates statements, a line is not kept in this way
+for holding one.
 
 [fixture: requirement/comments/after-string-name] [fixture:
 requirement/comments/after-keyword-and-string-values] [fixture:

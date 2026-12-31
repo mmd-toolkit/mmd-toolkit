@@ -506,10 +506,19 @@ YAML として 1 つのテキストで読むので違います。
 同じように印字します。
 `A--important-->B` は `A -- "important" --> B`、
 `actor A@{icon:1}` は `actor A@{ icon: "1" }` と印字します。
-`;` を含む行など、行を書かれたままにする場合は、名前やラベルもその形を保ちます。
+ここでは `;` が文を区切ることはないので、
+`;` のある行の名前やラベルも同じように印字します。
+`"Other" -- a;b --> "Third"` は `Other -- "a;b" --> Third`、
+`A(style:#x;y)` は `A("style:#x;y")` と印字します。
+後者の `;` は、引用符の有無にかかわらず行の規則が無視します。
+テキストの末尾にあって行の規則が無視する `;` は、テキストの一部ではないので、
+引用符の後ろに置きます。
+`A(style:#35;)` は `A("style:#35";)` と印字します。
+閉じていないディレクティブがつなぐ行など、行を書かれたままにする場合は、
+名前やラベルもその形を保ちます。
 
 [fixture: quotes/touching-units]
-[fixture: quotes/texts-on-a-kept-line-as-written]
+[fixture: quotes/texts-on-a-line-that-holds-a-semicolon]
 
 入力
 ([quotes/names-without-quotes-input.mmd](../tests/fixtures/usecase/quotes/names-without-quotes-input.mmd)):
