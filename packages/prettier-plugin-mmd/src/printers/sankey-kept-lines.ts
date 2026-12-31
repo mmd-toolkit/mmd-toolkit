@@ -1,6 +1,6 @@
 import type { KeptLines } from "./kept-lines.ts"
 import {
-  findLinesEndedBySemicolon,
+  findLinesWithEndDecidedBySemicolon,
   findLinesWithOwnSemicolons,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
@@ -14,15 +14,16 @@ const keptLinesBySource = new WeakMap<Source, KeptLines>()
  * separates records, so every `;` is a character of a field or one that the
  * line rule ignores, and a `;` that the rule ignores at the end of its line is
  * kept, since dropping it changes which `;` the rule ignores), and the lines
- * that a `;` decides the end of, which are printed as written (see
- * `findLinesEndedBySemicolon`).
+ * that a `;` decides the end of, which are printed as written. The printer
+ * never drops a `;`, so it has no `;` to protect from that (see
+ * `findLinesWithEndDecidedBySemicolon`).
  */
 export function findSankeyKeptLines(source: Source): KeptLines {
   const cached = keptLinesBySource.get(source)
   if (cached !== undefined) return cached
   const kept: KeptLines = {
     joined: findLinesWithOwnSemicolons(source),
-    verbatim: findLinesEndedBySemicolon(source),
+    verbatim: findLinesWithEndDecidedBySemicolon(source),
     ownIndentation: new Set(),
   }
   keptLinesBySource.set(source, kept)

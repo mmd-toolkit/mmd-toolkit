@@ -3933,6 +3933,21 @@ gives.
 [fixture: radar/comments/inline-comment-sides] [fixture:
 radar/comments/inline-gap-run-before-comment]
 
+A comment that touches the text after a directive that is not closed, on the
+same printed line and with no closed directive between the two, belongs to that
+directive, so it stays touching, as in `%%{x y axis d%% b`;
+`%%{x y%%{a}%% axis d%% b` is printed `%%{x y%%{a}%% axis d %% b`. Where the
+text goes to the next line without the directive, the comment gets its space:
+`radar-beta%%{x y:title a }%% b` is printed `radar-beta%%{x y:`, then
+`title a } %% b` on the next line, and `axis a["%%{x y"] axis b%% c` is printed
+`axis a["%%{x y"]`, then `axis b %% c`.
+
+[fixture: radar/comments/comment-after-unclosed-directive-of-its-line-touching]
+[fixture:
+radar/comments/comment-after-a-closed-directive-after-an-unclosed-one-spaced]
+[fixture: radar/header/comment-after-statement-after-unclosed-directive-spaced]
+[fixture: radar/comments/comment-after-a-line-with-an-unclosed-directive-spaced]
+
 [fixture: radar/comments/common-percent-stop]
 
 [fixture: radar/comments/value-percent-owned]
