@@ -11981,7 +11981,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   | -------------------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
   | ブロック図の `classDef`                            | 図形のラベルの連なり         | そのクラスを持つ図形。`default`、`node`、`label`、`block`、対象にする版の一部の `nodeLabel` では、すべての図形                                                                       | CSS が読むとおり。大文字小文字を問わず、`white-space-collapse` も、CSS エスケープ、コメント、実体  |
   | ブロック図の `style`                               | 図形のラベルの連なり         | id を名指された図形。ブロック矢印には `color:` か `text-align:` で始まるスタイルだけが届く                                                                                           | 語のまま、`white-space` は小文字。`color:` か `text-align:` で始まるスタイルでは、CSS が読むとおり |
-  | agentflow 図の `classDef`                          | flow の題の連なり            | そのクラスを持つ flow。`cluster`、`clusters`、`cluster-label`、`nodeLabel`、`nodes`、`root` では、すべての flow                                                                      | CSS が読むとおり。大文字小文字を問わず、`white-space-collapse` も、CSS エスケープとコメント        |
+  | agentflow 図の `classDef`                          | flow の題の連なり            | そのクラスを持つ flow。`cluster`、`clusters`、`cluster-label`、`nodeLabel`、`root`、テキストが dagre を選ぶときは `nodes` では、すべての flow                                        | CSS が読むとおり。大文字小文字を問わず、`white-space-collapse` も、CSS エスケープとコメント        |
   | agentflow 図の `style`                             | flow の題の連なり            | id を名指された flow                                                                                                                                                                 | 語のまま、`white-space` は小文字                                                                   |
   | ER 図の `classDef` と `style`                      | 属性の型の連なり             | クラスを持つエンティティ、`default` が名指すエンティティ、`style` が名指すエンティティ                                                                                               | 語のまま、`white-space` は小文字                                                                   |
   | treemap の `classDef`（`:::` が書くクラス）        | セクションと葉の名前の連なり | そのクラスを書いたセクションか葉                                                                                                                                                     | 語のまま、`white-space` は小文字                                                                   |
@@ -12480,13 +12480,17 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   `cluster`、`clusters`、`cluster-label`、`nodeLabel`、`nodes`、
   `root` がそれで、これらの `classDef` は、
   `class` 文なしにすべての flow に届きます。
-  `nodes` を要素に与えるのは dagre の配置だけなので、このクラスが図に出るのは、
-  `layout: dagre` を設定するテキストです。
-  既定の配置では、
-  対象にするどの版も図が同じです（詳しくは
+  `nodes` を要素に与えるのは dagre の配置だけなので、
+  このクラスが flow に届くのは、dagre を選ぶテキストだけです。
+  `agentflow` の下の `layout` があればそれ、なければ最上位の `layout` が、
+  `dagre` か、mermaid.js が登録していない名前の場合です。
+  ほかの配置では、対象にするどの版も、
+  空白の連なりと空白 1 つを同じ図に描きます（詳しくは
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-  フォーマッターは、配置を設定しないテキストも含め、
-  `nodes` をどの agentflow 図のクラスとしても扱います。
+
+  [fixture: agentflow/containers/white-space-classdef-nodes-flow-title-runs-collapsed]
+  [fixture: agentflow/containers/white-space-classdef-nodes-dagre-flow-title-runs-kept]
+
   プロパティを名指さない 2 つ目の `classDef` は、1 つ目を取り消しません。
   クラス `default` はどの flow にも届かず、
   頂点に mermaid.js が与える `node` も届かず、
@@ -12522,7 +12526,6 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: agentflow/containers/white-space-own-class-clusters-classdef-flow-title-runs-kept]
   [fixture: agentflow/containers/white-space-own-class-cluster-label-classdef-flow-title-runs-kept]
   [fixture: agentflow/containers/white-space-own-class-node-label-classdef-flow-title-runs-kept]
-  [fixture: agentflow/containers/white-space-classdef-nodes-flow-title-runs-kept]
   [fixture: agentflow/containers/white-space-own-class-root-classdef-flow-title-runs-kept]
   [fixture: agentflow/containers/escaped-own-class-cluster-classdef-flow-title-runs-kept]
   [fixture: agentflow/containers/white-space-own-class-node-classdef-flow-title-runs-collapsed]

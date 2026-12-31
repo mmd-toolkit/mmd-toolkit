@@ -522,6 +522,18 @@ const lengthlessLayouts: ReadonlySet<unknown> = new Set([
 ])
 
 /**
+ * The `layout` under `key` of the settings where it has one, and the `layout`
+ * at the top level otherwise.
+ */
+function findLayout(source: Source, key: "agentflow" | "usecase"): unknown {
+  const configuration = findConfiguration(source)
+  const settings = configuration[key]
+  return isMapping(settings)
+    ? (settings.layout ?? configuration.layout)
+    : configuration.layout
+}
+
+/**
  * Whether the settings select a layout that reads the length of a link: the
  * `layout` under `key` where it has one, and the `layout` at the top level
  * otherwise, is dagre, `elk.sporeOverlap`, or a name that mermaid.js does not
@@ -533,12 +545,22 @@ export function settingsSelectArrowLengths(
   key: "agentflow" | "usecase",
 ): boolean {
   if (mayMisreadSettings(source)) return true
-  const configuration = findConfiguration(source)
-  const settings = configuration[key]
-  const layout = isMapping(settings)
-    ? (settings.layout ?? configuration.layout)
-    : configuration.layout
+  const layout = findLayout(source, key)
   return layout !== undefined && !lengthlessLayouts.has(layout)
+}
+
+/**
+ * Whether the settings select dagre for the diagrams under `key`: the `layout`
+ * under `key` where it has one, and the `layout` at the top level otherwise, is
+ * `dagre` or a name that mermaid.js does not register and draws with dagre
+ * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
+ * same).
+ */
+export function settingsSelectDagre(source: Source, key: "agentflow"): boolean {
+  return (
+    settingsSelectArrowLengths(source, key) &&
+    findLayout(source, key) !== "elk.sporeOverlap"
+  )
 }
 
 const swimlaneBySource = new WeakMap<Source, boolean>()
