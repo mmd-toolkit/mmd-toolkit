@@ -33,13 +33,13 @@ describe("a requirement diagram in a Markdown code block", () => {
     )
   })
 
-  it("keeps a statement that continues on the next line unchanged where it has a comment line", async () => {
+  it("formats a statement that continues on the next line where it has a comment line", async () => {
     expect(
       await formatTwice(
         '```mermaid\nrequirementDiagram\nstyle r fill:red "r"\n%% c\n:::c\n```\n',
       ),
     ).toBe(
-      '```mermaid\nrequirementDiagram\n  style r fill:red "r"\n%% c\n:::c\n```\n',
+      '```mermaid\nrequirementDiagram\n  style r fill: red "r"\n  %% c\n  :::c\n```\n',
     )
   })
 })

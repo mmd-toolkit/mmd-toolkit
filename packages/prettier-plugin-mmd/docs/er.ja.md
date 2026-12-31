@@ -995,10 +995,31 @@ ASCII 外の文字）があれば、その行に残します。
 mermaid.js は、テキストを読む前にディレクティブを取り除くからです。
 直後に文が続くそのほかの数は、その文と分けます。
 `2.5x` の `2.5`、`12"x"` の `12`、`1é` の `1` などです。
-そうして残す実体の行は、属性ブロックも subgraph もそこで閉じないとき、
-空白を書かれたままにします。
+そうして残す実体の行は書かれたまま印字しますが、
+行の単位の間に連なる空白とタブは 1 つの空白にします。
+図は同じで、
+Prettier は 2 つの語の間に空白を 1
+つ印字するからです（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+`1a`、空白 3 つ、`B` は `1a B` と印字します。
 その行の関係のカーディナリティと線は記号で印字します。
 記号は[関係の空白](#関係の空白)にあります。
+ただし、複数の語のキーワードで隣り合う 2 語の間の連なりは、
+書かれたまま残します。
+空白 1 つにすると mermaid.js がキーワードとして読むからです (diagrams/er.md、
+キーワードとその後に続くもの)。
+`1a zero  or  more` は実体 `zero`、`or`、`more` を並べていて、
+`zero or more` はカーディナリティです。
+語は、mermaid.js がディレクティブを除いて読むもので比べます。
+2 つ目の語は、`more-x` のように語の始まりだけがそうである所も数えます。
+キーワードはそこでも終わるからです。
+関係の記号で印字される語の隣の連なりは、空白 1 つにします。
+ほかの理由でも書かれたまま残る行の連なりも残します。
+`;` がある行、`~` で残る属性ブロックの行、
+U+2028 か U+2029 の後のコメント行がつなぐ行、
+閉じていないディレクティブがある行、隙間が残る `class` 文の名前の前などです。
+`end` の行がこれらの理由で残る subgraph の中でも残します。
+取り除く `;` はその理由になりません。
+`"style:#x" end;` は、subgraph の中の空白の連なりを残しません。
 そのような実体だけのために残る行で閉じるブロックと subgraph は、
 ほかと同じに印字します。
 その行の文はまとめたまま置き、文の間の空白の連なりは空白 1 つにします。
@@ -1006,6 +1027,32 @@ mermaid.js は、テキストを読む前にディレクティブを取り除く
 `;` や閉じていないディレクティブなど、ほかにもその行を残すものがあるときは、
 ブロックも subgraph もその行と一緒に書かれたまま残します。
 subgraph は、ヘッダーから `end` まで、行ごとの 1 段の字下げもしません。
+
+[fixture: statements-one-per-line/number-name-spaces-kept-line]
+[fixture: statements-one-per-line/number-name-spaces-kept-subgraph]
+[fixture: statements-one-per-line/number-name-spaces-kept-before-keyword]
+[fixture: statements-one-per-line/number-name-spaces-kept-on-a-line-kept-otherwise]
+[fixture: statements-one-per-line/number-name-spaces-collapsed-before-a-symbol]
+[fixture:
+statements-one-per-line/number-name-spaces-kept-in-subgraph-with-semicolon]
+[fixture:
+statements-one-per-line/number-name-spaces-kept-in-subgraph-with-tilde-end]
+[fixture:
+statements-one-per-line/number-name-closing-with-unclosed-directive-kept]
+[fixture:
+statements-one-per-line/number-name-spaces-in-subgraph-with-dropped-semicolon-end]
+[fixture:
+statements-one-per-line/number-name-spaces-kept-in-subgraph-with-number-name-semicolon-end]
+[test: the runs on a number-name line in a subgraph whose `end` line starts a statement with U+00A0, in an ER diagram]
+[fixture: statements-one-per-line/number-name-before-end-with-semicolon-kept]
+[test: the runs on a number-name line that a comment region after U+2028 joins,
+in an ER diagram] [test: the runs on a number-name line after a comment region
+that joins it, in an ER diagram] [test: the runs before the names of a `class`
+statement after U+00A0 on a number-name line, in an ER diagram] [test: a
+directive in the gap before a name of a `class` statement after U+00A0 on a
+number-name line, in an ER diagram]
+[test: the runs on a number-name line in a subgraph whose `end` line stays for
+U+2028, in an ER diagram]
 
 [fixture: statements-one-per-line/number-name-then-name-kept]
 [fixture: statements-one-per-line/number-name-one-digit-kept]
