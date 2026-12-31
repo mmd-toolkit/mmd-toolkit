@@ -24,6 +24,7 @@ import {
   readGap,
   readGapElement,
   beforeLineBreak,
+  isUnclosedDirective,
 } from "./gap.ts"
 import { separatorEndsTildeWord } from "./er-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
@@ -483,6 +484,13 @@ export interface BlockRules<Statement extends Positioned> {
    * diagram's kept-line rules join that line.
    */
   readonly keepsInlineDirectivesWithPrevious?: boolean | "unclosed"
+  /**
+   * Whether directives between same-line statements stay with the next
+   * statement where one of them is not closed and takes it: in a treeView read
+   * by indentation, the next statement keeps its depth only on their line
+   * (docs/treeview.md, Statements one per line).
+   */
+  readonly keepsUnclosedDirectivesWithNext?: boolean
   /** Whether separator semicolons before real comments can be dropped. */
   readonly dropsSeparatorsBeforeComments?: boolean
   /**
@@ -1568,7 +1576,9 @@ export function printBlock<Statement extends Positioned>(
       leading === null ||
       leadingLine === null ||
       leading.startsWithIgnoredSemicolon ||
-      !takesDirectivesOnOwnLine(source, leading.range[0])
+      !takesDirectivesOnOwnLine(source, leading.range[0]) ||
+      (rules.keepsUnclosedDirectivesWithNext === true &&
+        findTriviaBetween(source, ...leading.range).some(isUnclosedDirective))
     )
       return gap
     return {
