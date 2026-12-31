@@ -2604,9 +2604,10 @@ multi-line-values/blank-lines-at-the-end-dropped]
 ### Semicolons at the end of a style statement
 
 When a style contains removed text, its colon spacing stays as written while an
-eligible final semicolon of a `classDef` is dropped or one of a `style` stays. A
-colon inside a directive is not a CSS colon, and a directive does not interrupt
-an escape before the style's colon.
+eligible final semicolon of a `classDef` is dropped or one of a `style` stays,
+each for the reason that this section gives for the statement without removed
+text. A colon inside a directive is not a CSS colon, and a directive does not
+interrupt an escape before the style's colon.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/directive-colon-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/directive-escape-kept]
