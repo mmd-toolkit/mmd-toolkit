@@ -20791,6 +20791,10 @@ sequence 図と XY chart のヘッダーの行に書いた文も、
 `xychart x-axis ["style:#x"];;` は、`xychart` と、
 次の行の `x-axis ["style:#x"];;` に印字します。
 最初の文が説明ブロックなら、波かっこは上の `pie` の例と同じ所に置きます。
+ヘッダーとそのブロックの間の `;` は、ブロックと一緒に下へ移ります。
+このときブロックは行の先頭にないので、波かっこは書かれた所に残します。
+`sequenceDiagram; accDescr {a;` と次の行の `b}` は、`sequenceDiagram`、
+`; accDescr {a;`、`b}` の 3 行に印字します。
 
 [fixture: sequence/statements-one-per-line/semicolon-line-after-the-header-moved]
 [fixture: sequence/statements-one-per-line/semicolon-line-after-the-header-directive-moved]
@@ -20802,6 +20806,8 @@ sequence 図と XY chart のヘッダーの行に書いた文も、
 [fixture: sequence/statements-one-per-line/header-line-description-block-after-a-directive-moved]
 [fixture: xychart/statements-one-per-line/header-line-description-block-semicolon-moved]
 [fixture: xychart/statements-one-per-line/header-line-description-block-after-a-directive-moved]
+[fixture: sequence/statements-one-per-line/header-line-description-block-after-a-semicolon-kept]
+[fixture: xychart/statements-one-per-line/header-line-description-block-after-a-semicolon-kept]
 
 次の場合、文はヘッダーの行に残ります。
 

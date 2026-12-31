@@ -20622,6 +20622,10 @@ and the first of them stays before it, as on a line without a `;`:
 does a line that is printed as written: `xychart x-axis ["style:#x"];;` is
 printed as `xychart` and `x-axis ["style:#x"];;` on the next line. A description
 block that is the first of them has its braces placed as those of a `pie` above.
+A `;` between the header and that block goes below with it, and the braces then
+stay where they are written, since the block does not start its line:
+`sequenceDiagram; accDescr {a;` with `b}` on the next line is printed as
+`sequenceDiagram`, `; accDescr {a;`, and `b}`.
 
 [fixture:
 sequence/statements-one-per-line/semicolon-line-after-the-header-moved]
@@ -20642,6 +20646,10 @@ sequence/statements-one-per-line/header-line-description-block-after-a-directive
 xychart/statements-one-per-line/header-line-description-block-semicolon-moved]
 [fixture:
 xychart/statements-one-per-line/header-line-description-block-after-a-directive-moved]
+[fixture:
+sequence/statements-one-per-line/header-line-description-block-after-a-semicolon-kept]
+[fixture:
+xychart/statements-one-per-line/header-line-description-block-after-a-semicolon-kept]
 
 The statement stays on the line of the header in these cases:
 

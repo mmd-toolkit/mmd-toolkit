@@ -3413,13 +3413,18 @@ function findFirstStatement(source: Source): Node | undefined {
 }
 
 /**
- * Where the printer breaks the line of the header before the first statement
- * although a `;` keeps that line together (see `movesBelowHeader`), as a list
- * of no or one offset.
+ * Where the printer breaks a kept line of the header before the first statement
+ * (see `movesBelowHeader`), as a list of no or one offset. A `;` between the
+ * header and the statement goes below with it, so the statement does not start
+ * its line and there is none (see `movesFromRightAfterHeader`).
  */
 export function findBreaksBelowHeader(source: Source): readonly number[] {
   const first = findFirstStatement(source)
-  return first !== undefined && movesBelowHeader(source) ? [first.range[0]] : []
+  return first !== undefined &&
+    movesBelowHeader(source) &&
+    movesFromRightAfterHeader(source, first.range[0])
+    ? [first.range[0]]
+    : []
 }
 
 /**
