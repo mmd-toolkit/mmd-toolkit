@@ -453,9 +453,13 @@ id と形の間の空白とタブは書いたままです。
 [fixture: node-text/space-before-a-shape-on-a-line-with-a-line-break-kept]
 
 id と形の間の、mermaid.js の行の規則が無視する `;` は、
-それがないと行の規則が行のほかの `;` を無視する所では、前の空白とともに残し、
-後ろの空白は、形の前の空白と同じく除きます。
-`style:#a;b ; [x]` は `style:#a;b ;[x]` と印字します。
+それがないと行の規則が行のほかの `;` を無視する所では残します。
+形を持つノードの id は描かれないので、形の前の空白と同じく、
+両側の空白とタブを除きます。
+詳しくは
+[同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)
+を参照してください。
+`style:#a;b ; [x]` は `style:#a;b;[x]` と印字します。
 mermaid.js は `style:#` を持つ行の最後の `;` を無視するので（仕様の
 [`style` 行と `classDef` 行](../../spec/docs/common.ja.md#style-行と-classdef-行)）、
 その `;` を除いた行 `style:#a;b[x]` の id は `style:#ab` です。
