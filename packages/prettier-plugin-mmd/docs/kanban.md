@@ -1348,13 +1348,14 @@ directive, keep one of these lines as written, the spaces after the directive
 included: `A[x] %%{y}%%`, U+3000, and two spaces are not changed. Only the
 spaces and tabs at the end of a comment are left out there too: `A[x] %%{y}%%`,
 two spaces, `%% c`, and two spaces lose the last two spaces. On a class line the
-`%% c` is part of the class and no comment: the run before it and the run before
-each directive are one space, and the spaces at the end of the line stay, so
-`:::c`, two spaces, `%%{y}%%`, two spaces, `%% c`, and two spaces print
-`:::c %%{y}%% %% c` and the two spaces. Before the first directive of one of
-these lines, such a character other than U+2028 and U+2029 is printed as one
-space, as in a [mindmap](./mindmap.md#directives): `A[x]`, a no-break space, and
-`%%{y}%%` print `A[x] %%{y}%%`.
+`%% c` is part of the class and no comment. After the first word of the class,
+the run before it and the run before each directive are one space, and the
+spaces at the end of the line stay, so `:::c`, two spaces, `%%{y}%%`, two
+spaces, `%% c`, and two spaces print `:::c %%{y}%% %% c` and the two spaces.
+Before the first directive of one of these lines, such a character other than
+U+2028 and U+2029 is printed as one space, as in a
+[mindmap](./mindmap.md#directives): `A[x]`, a no-break space, and `%%{y}%%`
+print `A[x] %%{y}%%`.
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 a gap of a kind that Prettier does not have the form that the other diagram
 types print for it, and a mindmap prints this gap as one space because the
