@@ -2071,8 +2071,8 @@ Prettier が YAML のキーと値の間のコメント行を、値の段に印�
 [fixture: multi-line-statements/comment-line-at-value-column]
 [fixture: multi-line-statements/comment-after-a-directive-kept]
 [fixture: multi-line-statements/comment-line-beside-a-kept-semicolon]
-[fixture: multi-line-statements/comment-lines-before-a-later-value] [fixture:
-multi-line-statements/comment-line-after-a-form-feed-at-value-column]
+[fixture: multi-line-statements/comment-lines-before-a-later-value]
+[test: gantt puts a comment line after a form feed at the column of the value]
 
 `tickInterval` の値がコメント行の後の行にあるときは、
 値の前の半角空白とタブを書かれたまま残します。

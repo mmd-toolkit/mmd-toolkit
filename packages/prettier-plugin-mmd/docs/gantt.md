@@ -1980,8 +1980,8 @@ comment line between a key and its value in YAML at the level of the value.
 [fixture: multi-line-statements/comment-line-at-value-column] [fixture:
 multi-line-statements/comment-after-a-directive-kept] [fixture:
 multi-line-statements/comment-line-beside-a-kept-semicolon] [fixture:
-multi-line-statements/comment-lines-before-a-later-value] [fixture:
-multi-line-statements/comment-line-after-a-form-feed-at-value-column]
+multi-line-statements/comment-lines-before-a-later-value] [test: gantt puts a
+comment line after a form feed at the column of the value]
 
 A `tickInterval` whose value stands on a line after a comment line keeps the
 spaces and tabs before the value as written, and does not put the value one
