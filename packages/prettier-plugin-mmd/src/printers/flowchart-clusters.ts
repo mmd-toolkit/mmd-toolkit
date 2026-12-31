@@ -15,8 +15,13 @@ import { appendItems, findNodes } from "./collections.ts"
 import { hasSpaceAroundBlocks } from "./flowchart-kept-lines.ts"
 import { startsWithPercents } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
-import { asCompared } from "./member-descriptions.ts"
-import { findStructuralToken, isWhitespace, textRead } from "./source.ts"
+import { asPlaceholders } from "./member-descriptions.ts"
+import {
+  findStructuralToken,
+  isWhitespace,
+  isWordCharacter,
+  textRead,
+} from "./source.ts"
 
 /**
  * The id that a version that counts gives a subgraph whose one-word name,
@@ -290,12 +295,42 @@ export function directionsTaken(source: Source): ReadonlySet<number> {
 }
 
 /**
- * An id or a member as mermaid.js compares it (member-descriptions.ts,
- * asCompared). A `"` is read as `'` also outside a tag, which takes more ids as
- * the same and so keeps no fewer headers.
+ * An id or a member as mermaid.js compares it: each entity as its placeholder
+ * (member-descriptions.ts, asPlaceholders), and each `="v"` of an HTML tag as
+ * `='v'`.
  */
 function asComparedId(id: string): string {
-  return asCompared(id, true)
+  return asPlaceholders(withSingleQuotedAttributes(id))
+}
+
+/**
+ * The text with each `="v"` inside an HTML tag as `='v'`, as mermaid.js writes
+ * it before the text is read (docs/common.md of the specification, HTML
+ * attribute quotes). A `"` outside a tag stays.
+ */
+function withSingleQuotedAttributes(text: string): string {
+  const characters = text.split("")
+  let open = text.indexOf("<")
+  while (open !== -1) {
+    let nameEnd = open + 1
+    while (isWordCharacter(text.charAt(nameEnd))) nameEnd++
+    if (nameEnd === open + 1) {
+      open = text.indexOf("<", nameEnd)
+      continue
+    }
+    const close = text.indexOf(">", nameEnd)
+    if (close === -1) break
+    let start = text.indexOf('="', nameEnd)
+    while (start !== -1 && start < close) {
+      const end = text.indexOf('"', start + 2)
+      if (end === -1 || end >= close) break
+      characters[start + 1] = "'"
+      characters[end] = "'"
+      start = text.indexOf('="', end + 1)
+    }
+    open = text.indexOf("<", close + 1)
+  }
+  return characters.join("")
 }
 
 /**
