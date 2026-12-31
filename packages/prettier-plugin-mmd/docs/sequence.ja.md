@@ -2623,13 +2623,15 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   次の行の `direction LR` に印字します。
   flowchart と swimlane で記号や語の前にある隙間は、
   [セミコロンの規則](./flowchart.ja.md#セミコロン)に従います。
-  ほかの図では、行の規則が `;` を無視する行でも、
-  記号の前の隙間と語の前の隙間を書かれたまま残します。
-  書かれたままの行と、各 U+2028 と U+2029 を空白に替えた行の、
-  どちらかで無視する場合です。
+  ほかの図で記号や語の前の隙間を書かれたまま残すのは、
+  各 U+2028 と U+2029 を空白に替えるか取り除いて 1 行として読むと、
+  行の規則が無視する `;` が変わる場合と、そう読んだ行から無視する `;` を除くと、
+  `direction` とその値が現れる場合です。
   `class style`、U+2028、`["a:#f;b"]` は、
   空白に替えるとラベルの `;` が消えます。
-  `A->>B`、U+2028、`: style x:#f00;` も残します。
+  `A->>B`、U+2028、`: style x:#f00;` は、
+  どちらで読んでも同じ `;` を無視するので、
+  `A ->> B: style x:#f00;` と印字します。
   ただし、pie、radar、treemap、gitGraph、info、packet、architecture、Cynefin、
   Wardley、railroad、treeView の図の `title`、`accTitle:`、`accDescr:` と、
   use case 図と agentflow 図の `accTitle:`、`accDescr:` は例外です。
@@ -2657,12 +2659,12 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: xychart drops U+2028 before the title of a plot]
   [test: sequence drops U+2028 before a colon when the next message moves with its comment]
   [test: sequence drops U+2029 in an accTitle split from a message]
-  [test: sequence keeps U+2028 when a semicolon in the accTitle keeps the statements together]
+  [test: sequence prints U+2028 as a space when a semicolon in the accTitle keeps the statements together]
   [test: sequence prints a space for U+2028 before an alias when the accTitle moves to another line]
   [test: sequence prints a space for U+2028 after the comma of a note when the accDescr moves to another line]
   [test: sequence prints a space for U+2028 in a loop header split from its body]
   [test: sequence prints a space for U+2029 in a section header split from its body]
-  [test: sequence keeps U+2029 in a box header with a semicolon after a comment]
+  [test: sequence prints U+2029 in a box header with a semicolon after a comment as a space]
   [test: agentflow prints a space for U+2029 after the arrow of a link]
   [test: agentflow drops U+2028 before the title of a flow]
   [test: agentflow prints a space for U+2029 after connector]
@@ -2675,22 +2677,22 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: er prints a space for U+2028 after classDef]
   [test: block prints a space for U+2029 after style]
   [test: block prints a space for U+2028 before the first style of a classDef]
-  [test: state keeps U+2028 on a style line printed as written]
-  [test: xychart keeps U+2029 when a semicolon and directive stay with the title]
+  [test: state prints U+2028 on a style line as a space]
+  [test: xychart prints U+2029 as a space where a semicolon and directive follow the title]
   [test: quadrant keeps U+2029 when a semicolon and directive stay with the first point]
-  [test: xychart keeps U+2028 before a plot title that continues after a semicolon and a line break]
+  [test: xychart prints U+2028 as a space before a plot title that continues after a semicolon and a line break]
   [test: sequence prints a space for U+2028 when a directive stays with the loop header]
-  [test: sequence keeps U+2028 before the colon of a message with a semicolon after its comment]
+  [test: sequence prints U+2028 before the colon of a message with a semicolon after its comment as a space]
   [test: agentflow prints a space for U+2028 in the diagram header split from a vertex]
   [test: agentflow drops U+2028 before the title of a flow split from its body]
   [test: agentflow prints a space for U+2029 when a connector name ends with a semicolon and spaces]
   [test: class prints a space for U+2029 when a directive holds a semicolon and the style loses its own]
   [test: class prints a space for U+2029 when only a directive holds a semicolon]
-  [test: state keeps U+2029 before the colon of a description whose semicolon stays]
-  [test: class keeps U+2029 when an empty description block keeps the line and a directive holds a semicolon]
+  [test: state prints U+2029 before the colon of a description whose semicolon stays as a space]
+  [test: class prints U+2029 as a space when an empty description block keeps the line and a directive holds a semicolon]
   [test: sequence drops U+2028 before a colon when end moves with its comment]
   [test: sequence drops U+2029 before a colon when else moves with its comment]
-  [test: sequence keeps U+2028 before a colon when the comment keeps end on the message line]
+  [test: sequence prints U+2028 before a colon as a space when the comment keeps end on the message line]
   [test: agentflow prints a space for U+2028 after the arrow when end moves with its comment]
   [test: agentflow drops U+2028 before the title of an empty flow when end moves]
 
@@ -2752,7 +2754,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 before the colon of a C4 accTitle line with a direction that an ignored semicolon splits stays]
   [test: U+2028 before the bracket of a class label with a direction that a classDef semicolon splits stays]
   [test: U+2028 before the bracket of a class label whose semicolon the line rule would then ignore stays]
-  [test: U+2028 before the colon of a sequence message on a line with an ignored semicolon stays]
+  [test: U+2028 before the colon of a sequence message on a line with an ignored semicolon]
   [test: U+2028 before a mark and U+2028 before a word on a line of a state stays]
   [test: U+2028 between an id and `()`]
   [test: U+2028 before the closing parenthesis of the directions of a block arrow stays]
@@ -2942,17 +2944,17 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: quadrant drops U+2029 after the colon of accDescr]
   [test: sequence drops U+2029 after the colon of accTitle]
   [test: xychart drops U+2029 after the colon of accDescr]
-  [test: quadrant keeps U+2029 with two semicolons]
+  [test: quadrant prints U+2029 with two semicolons as a space]
   [test: xychart drops U+2029 at the start of a title before a plot]
   [test: quadrant drops U+2029 at the start of a title after a form feed]
-  [test: quadrant keeps U+2029 with a semicolon in the title]
-  [test: quadrant keeps U+2029 with a statement after the semicolon]
-  [test: quadrant keeps U+2029 with a comment after the semicolon]
+  [test: quadrant prints U+2029 with a semicolon in the title as a space]
+  [test: quadrant prints U+2029 with a statement after the semicolon as a space]
+  [test: quadrant prints U+2029 with a comment after the semicolon as a space]
   [test: quadrant keeps U+2029 before a separating semicolon that stays]
-  [test: xychart keeps U+2029 before a title that ends on a later line]
-  [test: agentflow keeps U+2029 in a link before a semicolon of a string]
+  [test: xychart prints U+2029 before a title that ends on a later line as a space]
+  [test: agentflow prints U+2029 in a link before a semicolon of a string as a space]
   [test: agentflow keeps U+2029 in a link after a click word]
-  [test: class keeps U+2029 and the semicolon of accTitle]
+  [test: class prints U+2029 as a space and keeps the semicolon of accTitle]
 
 - 行の規則が無視する `;` と、その後に U+2028 か U+2029 がある行。
   行の規則は、文字の手前までを行として読むので、その行を書かれたまま残します。

@@ -5997,16 +5997,19 @@ is printed as spaces and tabs are where
 a word. Where the braces go on lines of their own, it is left out with the other
 whitespace there: `accDescr {`, a U+2028, two spaces, `x`, a line break, and
 `y}` are printed `accDescr {`, `x`, `y`, and `}` on four lines. It also stays
-where that line holds a `;` that the line rule ignores, so `accDescr {`, a
-U+2028, two spaces, and `a style:#x  ; c}` keeps it. A C4 block that holds a `;`
-can stay as written as a whole, as
-[Description blocks](./c4.md#description-blocks) says, so `accDescr {`, a
-U+2028, two spaces, `a ;`, a line break, and `c}` keeps it. Where the block is
-printed with the colon, one before or after the text is dropped, since
-mermaid.js removes the whitespace at both ends of the text: `accDescr {x y`, two
-spaces, a U+2028, and `}` are printed `accDescr: x y`. Only one between a
-directive and the text after it stays as written: `accDescr {%%{x}%%`, a U+2028,
-and `a}` are printed `accDescr: %%{x}%%`, the U+2028, and `a`.
+where a space in its place would change which `;` the line rule ignores: in
+`accDescr {style`, a U+2028, and `:#x ; c}` the rule ignores none, and with a
+space it would ignore the one after `#x`. In a flowchart, swimlane, or agentflow
+diagram it also stays on a line whose statements stay together, as
+[Semicolons](./flowchart.md#semicolons) says. A C4 block that holds a `;` can
+stay as written as a whole, as [Description blocks](./c4.md#description-blocks)
+says, so `accDescr {`, a U+2028, two spaces, `a ;`, a line break, and `c}` keeps
+it. Where the block is printed with the colon, one before or after the text is
+dropped, since mermaid.js removes the whitespace at both ends of the text:
+`accDescr {x y`, two spaces, a U+2028, and `}` are printed `accDescr: x y`. Only
+one between a directive and the text after it stays as written:
+`accDescr {%%{x}%%`, a U+2028, and `a}` are printed `accDescr: %%{x}%%`, the
+U+2028, and `a`.
 
 [test: accessibility blocks: class runs before an ignored semicolon that text
 follows] [test: accessibility blocks: class runs before an ignored semicolon in
@@ -6016,11 +6019,13 @@ before an ignored semicolon that text follows] [test: accessibility blocks: pie
 runs before an ignored semicolon in a text of two lines] [test: accessibility
 blocks: pie runs before an ignored semicolon that only a directive follows]
 [fixture: pie/description-blocks/block-run-before-ignored-semicolon] [test:
-accessibility blocks: pie
-line-separator-kept-on-a-line-with-an-ignored-semicolon] [test: accessibility
-blocks: c4 line-separator-kept-in-a-block-over-lines-with-a-semicolon] [test:
-accessibility blocks: state line-separator-before-a-brace-in-the-text-converted]
-[test: accessibility blocks: state
+accessibility blocks: pie line-separator-before-an-ignored-semicolon-converted]
+[test: accessibility blocks: pie
+line-separator-that-a-space-would-make-the-line-rule-read-kept] [test:
+accessibility blocks: c4
+line-separator-kept-in-a-block-over-lines-with-a-semicolon] [test: accessibility
+blocks: state line-separator-before-a-brace-in-the-text-converted] [test:
+accessibility blocks: state
 line-separator-before-a-directive-after-the-text-converted] [test: accessibility
 blocks: state line-separators-before-and-inside-the-text-converted] [test:
 accessibility blocks: state text-with-ls-converted] [test: accessibility blocks:

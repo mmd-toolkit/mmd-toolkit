@@ -1608,8 +1608,11 @@ export function isLastOnItsLine(
   lineEnd: number = lineEndOf(source, offset),
 ): boolean {
   return (
+    // Only the part of a token on this line counts: a text of a block can
+    // start right after the `;` and go on over later lines.
     findTokensBetween(source, offset + 1, lineEnd).every(
-      (token) => source.text.slice(...token.range).trim() === "",
+      ({ range }) =>
+        source.text.slice(range[0], Math.min(range[1], lineEnd)).trim() === "",
     ) &&
     findTriviaBetween(source, offset + 1, lineEnd).length === 0 &&
     !statementContinuesAfter(source, offset)
@@ -8239,8 +8242,9 @@ function canTakeSemicolonByWord(text: string, word: string): boolean {
  * Flowchart and swimlane diagrams do no more outside a description block,
  * since only lines kept together can keep a `;` across statements. Agentflow
  * and the other diagrams, and a gap inside a description block of a flowchart,
- * whose text is not split at a `;`, also keep the gap if the rule ignores a
- * `;` with or without the separators (docs/sequence.md, Line separators).
+ * whose text is not split at a `;`, also keep the gap if reading the parts it
+ * separates as one line changes what the rule does (see
+ * `joiningChangesLineRuleReading`; docs/sequence.md, Line separators).
  */
 export function separatorsDecideLineRule(
   source: Source,
@@ -8258,6 +8262,62 @@ function decisionsOf(rules: SeparatorLineRules): Map<string, boolean> {
     lineRuleDecisions.set(rules, decisions)
   }
   return decisions
+}
+
+/**
+ * Whether the line rule has the segments read differently once they are joined
+ * into one line, with a space or with nothing: it ignores other `;` than in the
+ * segments on their own, or the line without the ignored `;` holds a direction,
+ * which takes the line from its start.
+ */
+function joiningChangesLineRuleReading(
+  source: Source,
+  segments: readonly ReadableSegment[],
+): boolean {
+  const alone = ignoredSemicolonsIn(segments)
+  const rule = directionLineRules.get(source.root.body.type)
+  return (["", " "] as const).some((joint) => {
+    const joined = joinSegments(segments, joint)
+    const ignored = ignoredSemicolonsIn([joined])
+    if (
+      ignored.length !== alone.length ||
+      ignored.some((offset, index) => offset !== alone[index])
+    )
+      return true
+    if (rule === undefined || ignored.length === 0) return false
+    const dropped = new Set(ignored)
+    let read = ""
+    for (let index = 0; index < joined.text.length; index++)
+      if (!dropped.has(joined.offsets[index])) read += joined.text[index]
+    return holdsDirectionIn(read, rule)
+  })
+}
+
+/**
+ * Whether `text` holds what the direction line of `rule` reads: `direction`,
+ * whitespace, and a value.
+ */
+function holdsDirectionIn(
+  text: string,
+  rule: Pick<DirectionLineRule, "values" | "ignoresCase">,
+): boolean {
+  const read = rule.ignoresCase ? toAsciiLowerCase(text) : text
+  const values = rule.ignoresCase
+    ? rule.values.map(toAsciiLowerCase)
+    : rule.values
+  const keyword = "direction"
+  for (
+    let at = read.indexOf(keyword);
+    at !== -1;
+    at = read.indexOf(keyword, at + 1)
+  ) {
+    const after = at + keyword.length
+    let next = after
+    while (next < read.length && isWhitespace(read[next])) next++
+    if (next > after && values.some((value) => read.startsWith(value, next)))
+      return true
+  }
+  return false
 }
 
 /** `separatorsDecideLineRule` with the lines and statements of `rules`. */
@@ -8285,9 +8345,7 @@ function readsSegmentsForLineRule(
       (((isGraph || source.root.body.type === "AgentflowDiagram") &&
         (kept?.joined.has(written) || kept?.verbatim.has(written)) &&
         styleRuleStretch(text, text.lastIndexOf(";")) !== undefined) ||
-        (readsLineWhole &&
-          (ignoredSemicolonsIn(segments).length > 0 ||
-            ignoredSemicolonsIn([joinSegments(segments, " ")]).length > 0)))
+        (readsLineWhole && joiningChangesLineRuleReading(source, segments)))
     decisions.set(key, decides)
   }
   return decides

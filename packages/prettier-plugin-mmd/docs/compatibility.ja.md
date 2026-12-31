@@ -6049,8 +6049,11 @@ mermaid.js はディレクティブを除くので、その連なりは説明の
 括弧を単独の行に置くところでは、そこのほかの空白とともに落とします。
 `accDescr {`、U+2028、空白 2 つ、`x`、改行、`y}` は、`accDescr {`、`x`、`y`、
 `}` の 4 行に印字します。
-その行に、行の規則が無視する `;` があるところでも残るので、`accDescr {`、
-U+2028、空白 2 つ、`a style:#x  ; c}` では残ります。
+空白に替えると、行の規則が無視する `;` が変わるところでも残ります。
+`accDescr {style`、U+2028、`:#x ; c}` では、規則はどの `;` も無視しませんが、
+空白に替えると `#x` の後の `;` を無視するので、残ります。
+flowchart、swimlane、agentflow の図では、文が同じ行に残るところでも、
+区切りは残ります（[セミコロン](./flowchart.ja.md#セミコロン)を参照）。
 `;` を含む C4 のブロックは、
 [説明ブロック](./c4.ja.md#説明ブロック)が述べるとおり、
 全体が書かれたまま残ることがあるので、`accDescr {`、U+2028、空白 2 つ、`a ;`、
@@ -6069,7 +6072,8 @@ mermaid.js は本文の両端の空白を取り除くので、
 [test: accessibility blocks: pie runs before an ignored semicolon in a text of two lines]
 [test: accessibility blocks: pie runs before an ignored semicolon that only a directive follows]
 [fixture: pie/description-blocks/block-run-before-ignored-semicolon]
-[test: accessibility blocks: pie line-separator-kept-on-a-line-with-an-ignored-semicolon]
+[test: accessibility blocks: pie line-separator-before-an-ignored-semicolon-converted]
+[test: accessibility blocks: pie line-separator-that-a-space-would-make-the-line-rule-read-kept]
 [test: accessibility blocks: c4 line-separator-kept-in-a-block-over-lines-with-a-semicolon]
 [test: accessibility blocks: state line-separator-before-a-brace-in-the-text-converted]
 [test: accessibility blocks: state line-separator-before-a-directive-after-the-text-converted]
