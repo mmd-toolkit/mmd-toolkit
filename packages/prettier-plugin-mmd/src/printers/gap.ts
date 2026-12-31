@@ -10,7 +10,7 @@ import { traverseNodes } from "@mmd-toolkit/parser"
 import type { Doc } from "prettier"
 import { builders, utils } from "prettier/doc"
 import { isLeftByMovedBlocks } from "./flowchart-kept-lines.ts"
-import { isOneWord } from "./flowchart-layout.ts"
+import { isOneWord, keepsDirectiveGap } from "./flowchart-layout.ts"
 import {
   isBraceReadWithComment,
   lineStartOf,
@@ -2004,6 +2004,17 @@ function spacesRunAt(source: Source, first: Range, apart: boolean): boolean {
         offset < preceding.range[1]))
   )
     return false
+  // A second space in the gap before a first style `fill` would be read before
+  // the style.
+  if (preceding?.type === "FlowchartLinkStyleStatement") {
+    const style = preceding.styles[0]?.range[0]
+    if (
+      style !== undefined &&
+      offset < style &&
+      keepsDirectiveGap(source, preceding, style)
+    )
+      return false
+  }
   if (body.type === "ClassDiagram") {
     // mermaid.js rejects two spaces after `note`, and a line of whitespace
     // after a bare `%%` (docs/compatibility.md, Directives that touch each

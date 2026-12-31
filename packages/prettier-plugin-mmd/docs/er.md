@@ -182,17 +182,18 @@ mermaid.js rejects. The lines join where the rule ignores the same `;` in both
 ways, as in `"style:#x"; B {`, a line break, and `}`. And a `~` inside an
 attribute block that stands before the `{` on its line, on a line that stays as
 written, keeps the lines apart too. A `~` in a name in quotes or in a directive
-does not, and the lines join: `A["x;~y"] B {`, a line break, and `}` are
-`A["x;~y"] B {}`. The lines stay apart too where a direction line after the `}`
-stays on that line, as `%% direction RL` does where it gives the direction: a
-direction line takes the whole line that it stands on, so the joined line would
-lose the entity. An unclosed directive after the `}` also joins the next line to
-the closing line, and the lines of the block join there as elsewhere, the
-directive staying as written, except where an attribute block or a subgraph
-opens on the joined line: the block then keeps its two lines, since with `{}`
-the body that opens there would be laid out only by the next formatting. Where a
-comment after a U+2028 or U+2029 on the closing line joins the next line, the
-block keeps its two lines too, since such lines stay as written (see
+does not, and the lines join: `A["style:#x;~y"] B {`, a line break, and `}` are
+`A["style:#x;~y"] B {}`. The lines stay apart too where a direction line after
+the `}` stays on that line, as `%% direction RL` does where it gives the
+direction: a direction line takes the whole line that it stands on, so the
+joined line would lose the entity. An unclosed directive after the `}` also
+joins the next line to the closing line, and the lines of the block join there
+as elsewhere, the directive staying as written, except where an attribute block
+or a subgraph opens on the joined line: the block then keeps its two lines,
+since with `{}` the body that opens there would be laid out only by the next
+formatting. Where a comment after a U+2028 or U+2029 on the closing line joins
+the next line, the block keeps its two lines too, since such lines stay as
+written (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 The joined line also holds the next line, so they stay apart too where the line
 rule would ignore another `;` in it: `A["style:#x"] {`, a line break,
@@ -200,34 +201,33 @@ rule would ignore another `;` in it: `A["style:#x"] {`, a line break,
 rule would ignore the `;` of `a;b`. They stay apart too where `{}` would make a
 `~` word of an attribute before the block run on (see
 [Multi-line statements](#multi-line-statements)). Where the lines stay apart and
-only spaces, tabs, and line feeds stand between the braces, the line up to its
-`{` is printed as the opening line of any block is, then one line break and the
-`}` at the indentation of the entity: whitespace after a `{` that ends its line
-and empty lines between the braces draw nothing, and Prettier prints neither
-beside the braces of an empty block that was written over lines (a CSS rule
-written as `a {`, two spaces, two empty lines, and `}` is printed as `a {` and
-`}` on the next line;
+only whitespace other than U+2028 and U+2029 stands between the braces, which
+mermaid.js skips in a block, the line up to its `{` is printed as the opening
+line of any block is, then one line break and the `}` at the indentation of the
+entity: whitespace after a `{` that ends its line and empty lines between the
+braces draw nothing, and Prettier prints neither beside the braces of an empty
+block that was written over lines (a CSS rule written as `a {`, two spaces, two
+empty lines, and `}` is printed as `a {` and `}` on the next line;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), and the `}` stands
 at the level of the line that opens the block, as under
-[Indentation](#indentation). Where a whitespace character that is no space or
-tab (a U+00A0 or a U+2028, say) stands between the braces, what follows the `{`
-stays as written, except that the `}` stands at the indentation of the entity
-where only spaces and tabs precede it on its line. The lines after the `{` are
-printed so also where the line of the `{` is printed as written with its
-statements on it (see
+[Indentation](#indentation). Where a U+2028 or a U+2029 stands between the
+braces, what follows the `{` stays as written, except that the `}` stands at the
+indentation of the entity where only spaces and tabs precede it on its line. The
+lines after the `{` are printed so also where the line of the `{` is printed as
+written with its statements on it (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)): the `}`
-stands at the indentation of the entity, and where only spaces, tabs, and line
-feeds stand between the braces, the spaces after the `{` and the empty lines
-between the braces are dropped as everywhere else, since what keeps such a line
-as written is the place of the `;` that the line rule ignores and of the U+2028
-or U+2029 after it, or the place where the line is read, and the whitespace
-after a `{` that ends its line, between the braces, and before a `}` on a later
-line is no part of any of them. `"style:#x"; B {`, U+2029, a line break, four
-spaces, and `} A["x;y"]` are printed with the `}` after the two spaces of the
-entity, and `1a B {`, two spaces, two line breaks, and `}1b` are printed
-`1a B {}1b`. A subgraph whose `end` line stays as written, for another reason
-than a number name alone (below), is printed as written as a whole, and its
-lines keep their written indentation, only the header standing at the
+stands at the indentation of the entity, and where only whitespace other than
+U+2028 and U+2029 stands between the braces, what follows the `{` and the empty
+lines between the braces are dropped as everywhere else, since what keeps such a
+line as written is the place of the `;` that the line rule ignores and of the
+U+2028 or U+2029 after it, or the place where the line is read, and the
+whitespace after a `{` that ends its line, between the braces, and before a `}`
+on a later line is no part of any of them. `"style:#x"; B {`, U+2029, a line
+break, four spaces, and `} A["x;y"]` are printed with the `}` after the two
+spaces of the entity, and `1a B {`, two spaces, two line breaks, and `}1b` are
+printed `1a B {}1b`. A subgraph whose `end` line stays as written, for another
+reason than a number name alone (below), is printed as written as a whole, and
+its lines keep their written indentation, only the header standing at the
 indentation of the block: the same holds for the empty blocks in its body, at
 any depth, with the `}` at the written indentation of the line where the entity
 starts.
@@ -306,34 +306,34 @@ attribute-blocks/written-line-empty-block-before-a-kept-direction-line]
 attribute-blocks/written-line-empty-block-with-a-name-and-a-class-before-a-kept-direction-line]
 [fixture:
 attribute-blocks/empty-block-joined-before-a-direction-line-that-moves] [test:
-an empty ER attribute block that stays over several lines with U+00A0 after its
-opening brace] [test: an empty ER attribute block that stays over several lines
-with U+2028 after its opening brace] [test: an empty ER attribute block that
-stays over several lines with a U+00A0 line between its braces] [test: an empty
-ER attribute block that stays over several lines with U+2029 after its opening
-brace, after a semicolon that the line rule ignores] [test: an empty ER
-attribute block that stays over several lines with U+2028 on a line between its
-braces, after a semicolon that the line rule ignores] [test: an empty ER
-attribute block that stays over several lines with U+2029 after its opening
-brace, after a semicolon that the line rule ignores, and four spaces before its
-closing brace] [test: an empty ER attribute block that stays over several lines
-with U+2029 after its opening brace, after a semicolon that the line rule
-ignores, and a tab before its closing brace] [test: an empty ER attribute block
-that stays over several lines with U+2028 after its opening brace, after a
-semicolon that the line rule ignores, and U+00A0 before its closing brace]
-[test: an empty ER attribute block that stays over several lines with spaces
-after its opening brace and an empty line before its closing brace, after a
-semicolon that the line rule ignores and U+2028] [test: an empty ER attribute
-block that stays over several lines with U+2029 after its opening brace, after a
-semicolon that the line rule ignores, in a subgraph] [test: an empty ER
-attribute block that stays over several lines with U+2029 after its opening
-brace, after a semicolon that the line rule ignores, before a closing line that
-a semicolon ends] [test: an empty ER attribute block that stays over several
-lines with U+2028 after its opening brace, after a tilde in an attribute block]
-[test: an empty ER attribute block that stays over several lines with U+2029
-after its opening brace, after a tilde in an attribute block] [test: an empty ER
+an empty ER attribute block that stays over several lines, whose U+00A0 after
+its opening brace is dropped] [test: an empty ER attribute block that stays over
+several lines with U+2028 after its opening brace] [test: an empty ER attribute
+block that stays over several lines, whose U+00A0 line between its braces is
+dropped] [test: an empty ER attribute block that stays over several lines with
+U+2029 after its opening brace, after a semicolon that the line rule ignores]
+[test: an empty ER attribute block that stays over several lines with U+2028 on
+a line between its braces, after a semicolon that the line rule ignores] [test:
+an empty ER attribute block that stays over several lines with U+2029 after its
+opening brace, after a semicolon that the line rule ignores, and four spaces
+before its closing brace] [test: an empty ER attribute block that stays over
+several lines with U+2029 after its opening brace, after a semicolon that the
+line rule ignores, and a tab before its closing brace] [test: an empty ER
 attribute block that stays over several lines with U+2028 after its opening
-brace, after a tilde in an attribute block, in a subgraph] [fixture:
+brace, after a semicolon that the line rule ignores, and U+00A0 before its
+closing brace] [test: an empty ER attribute block that stays over several lines
+with spaces after its opening brace and an empty line before its closing brace,
+after a semicolon that the line rule ignores and U+2028] [test: an empty ER
+attribute block that stays over several lines with U+2029 after its opening
+brace, after a semicolon that the line rule ignores, in a subgraph] [test: an
+empty ER attribute block that stays over several lines with U+2029 after its
+opening brace, after a semicolon that the line rule ignores, before a closing
+line that a semicolon ends] [test: an empty ER attribute block that stays over
+several lines with U+2028 after its opening brace, after a tilde in an attribute
+block] [test: an empty ER attribute block that stays over several lines with
+U+2029 after its opening brace, after a tilde in an attribute block] [test: an
+empty ER attribute block that stays over several lines with U+2028 after its
+opening brace, after a tilde in an attribute block, in a subgraph] [fixture:
 attribute-blocks/written-line-closing-brace-after-an-attribute] [fixture:
 attribute-blocks/written-line-closing-brace-after-two-attributes] [fixture:
 attribute-blocks/written-line-closing-brace-after-an-attribute-before-a-statement]
@@ -434,13 +434,16 @@ rule keeps as written, is formatted, and so is the line of an `accTitle` or
 `accDescr` whose text goes to the `:` and then holds `direction`, where that
 line or the line of the text holds a `;` or a `%%`; the statements of such a
 line stay together on it, except where it is split at a description block (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A block on it
-is printed as a block. An attribute on the line of its `{` stays there where
-that line is one of these lines, after one space, also where the source has none
-there, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
-inside of braces on one line. The spaces and tabs after a `{` that ends its line
-are dropped. A block that holds attributes and is written on one line stays on
-one line, with one space before its `}` (`T {int a}` on such a line is
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)) or at a closing
+(see [Statements one per line](#statements-one-per-line)). A line that is split
+at a closing is none of these lines, and its blocks are printed as any block. A
+block on it is printed as a block. An attribute on the line of its `{` stays
+there where that line is one of these lines, after one space, also where the
+source has none there, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the inside of
+braces on one line. The spaces and tabs after a `{` that ends its line are
+dropped. A block that holds attributes and is written on one line stays on one
+line, with one space before its `}` (`T {int a}` on such a line is
 `T { int a }`), except on a line that holds a `;` outside closed directives that
 stays, where its `}` goes to a line of its own unless a statement follows it on
 the line or a `;` outside a directive stays after it (see
@@ -752,9 +755,9 @@ attribute-spacing/directive-continuation-tabs]
 
 A `;` outside closed directives that stays keeps the statements of its line
 together, except where the line is split at a description block (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), but it does not
-keep the indentation of a continuation: the continuation of an attribute that
-holds a `;` in a string is aligned as any other.
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)) or at a closing,
+but it does not keep the indentation of a continuation: the continuation of an
+attribute that holds a `;` in a string is aligned as any other.
 
 [fixture: attribute-spacing/semicolon-continuation-aligned]
 
@@ -1393,22 +1396,86 @@ And a line that holds a kept `;` keeps its statements together: the line rule of
 mermaid.js reads the text of a line, and moving text to another line changes
 which line matches the rule and which `;` it ignores (see
 [Styles and classes](#styles-and-classes)). What follows a description block is
-the exception (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+an exception (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), and so is a
+line that is split at a closing.
 
 [fixture: statements-one-per-line/semicolon-line-kept] [fixture:
 statements-one-per-line/ignored-semicolon-line-kept]
 
-The `}` of an attribute block that holds attributes, on such a line with a
-statement after it, would go to a line of its own and leave the statement on a
-line without the `;`, so it stays on the line, which is printed with the
-whitespace between its tokens as usual. It also stays where a `;` outside a
-directive stays after it, as in `"Alpha" { int x "style:#x" }; %%{a}%%`, so that
-the `;` does not move to another line with it. Otherwise it goes to a line of
-its own, as in any block. A `;` after the `}` that the line rule ignores is
-dropped where it is the only `;` of its line, only spaces and tabs stand between
-the `}` and it, and no statement, `end`, directive, U+2028, or U+2029 follows it
-on the line (`"Alpha" { int x "style:#x" };`).
+A line is split at a closing where the `}` of an attribute block or the `end` of
+a subgraph follows other text on the printed line, as the `}` of an empty block
+does on the line of its `{`, and the rule can ignore no `;` of the line, however
+it is broken: the line holds no `style` or `classDef` followed by a `:`, a `#`,
+and a `;`. mermaid.js then reads every `;` of the new lines as it reads it on
+the one line, so the line is printed as a line without a `;`, with each closing
+and each statement on a line of its own, except that the `}` of an empty block
+stays on the line of its `{`, as
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
+`A { int a "x;y" } C` is printed as the block of `A` and, on the line after it,
+`C`.
+
+[fixture: statements-one-per-line/split-at-closing-brace-on-a-semicolon-line]
+[fixture: statements-one-per-line/split-at-end-on-a-semicolon-line] [fixture:
+statements-one-per-line/split-at-end-after-a-directive-on-a-semicolon-line]
+[fixture: statements-one-per-line/split-at-empty-block-on-a-semicolon-line]
+[fixture:
+statements-one-per-line/split-at-closing-brace-at-end-of-text-on-a-semicolon-line]
+[fixture: statements-one-per-line/line-rule-semicolon-line-closing-brace-kept]
+
+A line that holds a `;` is not split at a `}` on it where the last `~` of the
+line stands after that `}` and another `~` stands before that one, after the `{`
+of the block or, where the `{` is on an earlier line, on this line. Some of the
+versions that count read an attribute word from before the `}` through that last
+`~`, so a break at the `}` changes what they read, as for
+`"x;" } B { List~k~ b }` on the line after the attribute `List~int~ a` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture:
+statements-one-per-line/tilde-after-closing-brace-on-a-semicolon-line-kept]
+[fixture:
+statements-one-per-line/tilde-after-empty-block-on-a-semicolon-line-kept]
+[fixture:
+statements-one-per-line/tilde-after-closing-line-of-a-block-on-a-semicolon-line-kept]
+
+With a single `~` from the `{` on, they read no such word, and the line is
+split, as `A { int a "x;y" } "b~c"` is. A `~` in a directive, which mermaid.js
+removes before it reads, is not counted, and a U+2028 or a U+2029 ends a line
+here as a line feed does.
+
+[fixture:
+statements-one-per-line/split-at-closing-brace-before-a-single-tilde-on-a-semicolon-line]
+[fixture:
+statements-one-per-line/split-at-closing-brace-after-a-tilde-before-the-block-on-a-semicolon-line]
+[fixture:
+statements-one-per-line/split-at-closing-brace-before-a-tilde-in-a-directive-on-a-semicolon-line]
+[test: U+2028 between two `~` after a `}` on a line with a `;`] [test: U+2029
+between two `~` after a `}` on a line with a `;`]
+
+A `}` on a later line than the `;` does not keep the line of the `;`, whatever
+`~` its own line holds, since no word runs from one line to the next:
+`A { int a "x;y" } B {`, a line break, and `} "b~c~d"` are printed with each
+statement on a line of its own.
+
+[fixture:
+statements-one-per-line/split-at-closing-brace-before-the-tildes-of-the-next-line-on-a-semicolon-line]
+
+Nor is a line split where a number name keeps it, as above: its statements stay
+together, so `A { int a "x;y" } 1a C` is printed as written.
+
+[fixture: statements-one-per-line/semicolon-line-with-a-number-name-kept]
+
+On a line that is not split, the `}` of an attribute block that holds
+attributes, with a statement after it, would go to a line of its own and leave
+the statement on a line without the `;`, so it stays on the line, which is
+printed with the whitespace between its tokens as usual. It also stays where a
+`;` outside a directive stays after it, as in
+`"Alpha" { int x "style:#x" }; %%{a}%%`, so that the `;` does not move to
+another line with it. Otherwise it goes to a line of its own, as in any block. A
+`;` after the `}` that the line rule ignores is dropped where it is the only `;`
+of its line, only spaces and tabs stand between the `}` and it, and no
+statement, `end`, directive, U+2028, or U+2029 follows it on the line
+(`"Alpha" { int x "style:#x" };`).
 
 [fixture: statements-one-per-line/semicolon-line-block-kept] [fixture:
 statements-one-per-line/semicolon-line-directive-after-closing-brace] [fixture:
@@ -2284,7 +2351,8 @@ is printed as any subgraph where its `end` stands on a line that does not stay
 as written and no other later line keeps it as written (see
 [Attribute blocks](#attribute-blocks)): the header stays on its line, and the
 body and `end` stand as those of any subgraph. A line that holds a `;` keeps its
-statements together there too, except where it is split at a description block.
+statements together there too, except where it is split at a description block
+or at a closing.
 
 [fixture: subgraphs/written-line-end-after-a-statement] [fixture:
 subgraphs/written-line-end-after-a-block] [fixture:
@@ -5173,7 +5241,8 @@ printed as written: it is one space, as
 of every attribute block, whether the block is written on one line, is empty, or
 takes several lines. Where the comment line stands in that gap, the gap stays as
 written with the line that it joins. A line that also stays as written for
-another reason, such as a `;` in a name in quotes, stays so whole.
+another reason, such as a `;` on a line where the line rule can ignore one,
+stays so whole.
 
 [test: one space before the opening brace, written as three spaces, of an entity
 that follows a name that a comment line cuts] [test: one space before the
@@ -5367,8 +5436,8 @@ Whitespace that holds U+2028 or U+2029 is also kept where it ends a `~` word of
 an attribute block that would run on where a space, or nothing, stood in its
 place. mermaid.js reads such a word through the last `~` before a line break,
 U+2028, or U+2029, spaces included, so in
-`erDiagram\nA { List~int~ a "x;"\u2028List~str~ b }\n`, whose line stays
-together for the `;` (see
+`erDiagram\n"style:#x" A { List~int~ a "x;"\u2028List~str~ b }\n`, whose line
+stays together for the `;` (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), a space would
 make one attribute of the two.
 
