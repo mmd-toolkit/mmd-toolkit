@@ -57895,6 +57895,16 @@ describe("a no-break space beside a line break after a directive", () => {
       "stateDiagram-v2\n  A %%{x}%%\u00a0\n    --> B\n",
     ],
     [
+      "a gitGraph description read as the value above, a no-break space between its directives",
+      'gitGraph\naccTitle:\naccDescr:%%{x}%%\u00a0%%{y}%%\ncommit id:"a"\n',
+      'gitGraph\n  accTitle:\n  accDescr:%%{x}%%\u00a0%%{y}%%\n  commit id: "a"\n',
+    ],
+    [
+      "a gitGraph description read as the value above, an ideographic space after its directive",
+      'gitGraph\naccTitle:\naccDescr:%%{x}%%\u3000\ncommit id:"a"\n',
+      'gitGraph\n  accTitle:\n  accDescr:%%{x}%%\u3000\n  commit id: "a"\n',
+    ],
+    [
       "a C4 title, U+2029 and a comment after the text that follows a directive touching the keyword",
       "C4Context\ntitle%%{x}%% T\u2029%% c\n",
       "C4Context\n  title%%{x}%% T\u2029%% c\n",

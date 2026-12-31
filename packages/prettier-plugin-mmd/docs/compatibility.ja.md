@@ -19672,13 +19672,18 @@ use case の図の `accTitle:%%{x}%% %% c` は `accTitle: %%{x}%%%% c` になり
 ディレクティブの間の空白とタブが、`accTitle:` と `accDescr:` の行では 1 個以上、
 `title` の行では 2 個以上あれば、書かれたまま残します。
 gitGraph の `accTitle:%%{x}%%` の下の `accDescr:%%{x}%% %%{y}%%` がその例です。
-それより少ない行には空白を置きます（詳しくは
+U+00A0 のようなほかの空白文字がディレクティブの横にある行も残します。
+ディレクティブが 1 つの行、ディレクティブが接する行、
+間の空白かタブが 1 個の `title` の行には、
+空白を置きます（詳しくは
 [最も古い版が末尾まで読むアクセシビリティの行](#最も古い版が末尾まで読むアクセシビリティの行)
 を参照）。
 
 [fixture: gitgraph/title-and-common-values/bare-lines-directive-touching-space-added]
 [fixture: gitgraph/title-and-common-values/bare-lines-separated-directives-space-added]
 [fixture: gitgraph/title-and-common-values/bare-line-read-as-value-separated-directives-kept]
+[test: a gitGraph description read as the value above, a no-break space between its directives]
+[test: a gitGraph description read as the value above, an ideographic space after its directive]
 [fixture:
 gitgraph/title-and-common-values/bare-title-under-empty-line-one-blank-space-added]
 [fixture:
