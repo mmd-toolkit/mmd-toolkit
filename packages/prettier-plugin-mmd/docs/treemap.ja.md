@@ -2316,6 +2316,14 @@ mermaid.js は、
 
 [fixture: treemap/directives/selector]
 
+ヘッダーの行に残る `title` や説明ブロックと、
+その前のディレクティブの間の空白とタブは、空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブの前の空白と同じく後の空白も保つためです。
+
+[fixture: treemap/directives/before-header-line-description-block-spaced]
+[fixture: treemap/directives/before-header-line-title-spaced]
+
 入力（エスケープ表記）: `"treemap\n\"Top\"\n %%{wrap}%% \"Tip\":2"`
 
 出力

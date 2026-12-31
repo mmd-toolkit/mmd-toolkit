@@ -3164,10 +3164,11 @@ accessibility-statements/direction-text-with-comment-after-directive-before-end]
 [fixture:
 accessibility-statements/direction-text-with-semicolon-after-directive-and-end]
 
-The spaces and tabs between a directive and an accessibility line that stays on
-the line of the header, of another statement, or of a closing are printed as one
-space, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the
-space before the directive.
+The spaces and tabs between a directive and an accessibility line or a
+description block that stays on the line of the header, of another statement, or
+of a closing are printed as one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the space
+before the directive.
 
 [fixture: accessibility-statements/directive-on-the-line-of-the-closing-spaced]
 [fixture: accessibility-statements/directive-on-the-line-of-the-header-spaced]
@@ -3175,6 +3176,12 @@ space before the directive.
 [fixture: accessibility-statements/directive-before-spaced-upper-case-colon]
 [fixture: accessibility-statements/directive-before-text-that-is-no-statement]
 [fixture: accessibility-statements/direction-text-after-directive-after-end]
+[fixture:
+accessibility-statements/directive-before-a-block-on-the-line-of-the-header-spaced]
+[fixture:
+accessibility-statements/directive-on-the-line-of-the-closing-before-a-block-spaced]
+[fixture:
+accessibility-statements/two-directives-before-a-block-on-the-line-of-the-header-spaced]
 
 Input
 ([accessibility-statements/text-on-next-line-joined-input.mmd](../tests/fixtures/er/accessibility-statements/text-on-next-line-joined-input.mmd)):

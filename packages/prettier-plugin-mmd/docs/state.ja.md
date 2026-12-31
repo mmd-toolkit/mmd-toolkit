@@ -2456,6 +2456,15 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/after-statement]
 [fixture: directives/whitespace-on-each-side]
 
+ヘッダー、ほかの文、または閉じ波かっこと同じ行に残る説明ブロックと、
+その前のディレクティブの間の空白とタブは、空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブの前の空白と同じく後の空白も保つためです。
+
+[fixture: directives/before-header-line-description-block-spaced]
+[fixture: directives/before-description-block-after-closing-spaced]
+[fixture: directives/before-description-block-after-statement-spaced]
+
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
