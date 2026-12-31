@@ -77,6 +77,37 @@ describe("the kinds of exception that restore a Db", () => {
     ])
   })
 
+  it("restores a section name before a comment that holds a directive", () => {
+    expect(
+      kindsOf(
+        "gantt\nsection S\u2028%% c %%{x}%%",
+        "gantt\n  section S\n  %% c %%{x}%%\n",
+      ),
+    ).toEqual(["compatibility.md#a-comment-line-after-u2028-or-u2029"])
+  })
+
+  it("restores a date format of one space before a last comment line", () => {
+    expect(
+      kindsOf(
+        "gantt\ndateFormat  \u2028%% c\n",
+        "gantt\n  dateFormat  \n  %% c\n",
+      ),
+    ).toEqual(["compatibility.md#a-comment-line-after-u2028-or-u2029"])
+  })
+
+  it("names none for a date format `D` that loses its line separator", () => {
+    const [written, printed] = [
+      "gantt\ndateFormat D\u2028\n%% c\n",
+      "gantt\n  dateFormat D\n  %% c\n",
+    ]
+    const embedded = defaultEmbedded()
+    const before = dbOfText(written, embedded)
+    const after = dbOfText(printed, embedded)
+    const compared = comparedDbForFormatting(before, after, written, printed)
+    expect(compared.kinds).toEqual([])
+    expect(compared.db).not.toEqual(before)
+  })
+
   it("names none for a text whose Db does not change", () => {
     expect(
       kindsOf("flowchart LR\n  A --> B\n", "flowchart LR\n  A --> B\n"),

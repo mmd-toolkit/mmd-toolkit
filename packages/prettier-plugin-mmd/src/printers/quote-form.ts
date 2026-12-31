@@ -20,7 +20,7 @@ import {
   findNamespaceOpening,
   keepsDirectionValue,
 } from "./class-layout.ts"
-import { isReadOnSplitLine } from "./agentflow-layout.ts"
+import { findNameEndAtLineEnd, isReadOnSplitLine } from "./agentflow-layout.ts"
 import { findClassKeptLines } from "./class-kept-lines.ts"
 import { findErKeptLines, followsSplitKeyword } from "./er-kept-lines.ts"
 import {
@@ -2874,6 +2874,12 @@ function respell(
         !(
           isPartly ||
           [...tail].every(isSpaceOrTab) ||
+          // Whitespace that ends the line of a name is left out of it
+          // (docs/agentflow.md, Names and headings).
+          (node.type === "AgentflowName" &&
+            findTriviaBetween(source, start, end).length === 0 &&
+            findNameEndAtLineEnd(source, start, end) < end &&
+            tail.trim() === "") ||
           // The characters that the printer leaves out at the end of a text
           // (docs/quadrant.md, Line separators).
           (node.type.startsWith("Quadrant") &&
