@@ -16996,6 +16996,9 @@ sequence 図、quadrant チャート、XY チャートでは、
 `sequenceDiagram; accDescr {style:#x;}` は `;` がブロックの前に残り、
 波括弧も残ります。
 2 つ目の `xychart` の後に、同じ行で書いたブロックも波括弧が残ります。
+整形ツールがブロックの行を分けるときも、ブロックは自分の行から始まります。
+`xychart; accDescr {style:#x;`、改行、`}` は、`xychart` と、
+次の行の `accDescr: style:#x` になります。
 図種を挙げない所では、この段落と次の 2 段落の例は pie チャートのものです。
 `accDescr { a   b style:#x  ; }` は `accDescr: a b style:#x` と印字します。
 `;` の後ろにディレクティブがある行は、`;` がない行と同じに印字します。
@@ -17156,6 +17159,11 @@ quadrant/titles-and-accessibility-statements/block-ending-semicolon-after-a-head
 [fixture: quadrant/titles-and-accessibility-statements/block-ending-semicolon-on-header-line-moved]
 [fixture: quadrant/titles-and-accessibility-statements/block-ending-semicolon-over-lines-on-header-line-moved]
 [fixture: quadrant/titles-and-accessibility-statements/block-ending-semicolon-after-a-header-directive-moved]
+[fixture: sequence/multi-line-values/block-ignored-semicolon-on-a-split-line-colon]
+[fixture: sequence/multi-line-values/block-ignored-semicolon-before-a-statement-on-a-split-line-colon]
+[fixture: xychart/multi-line-values/block-ignored-semicolon-on-a-split-line-colon]
+[fixture: xychart/multi-line-values/block-ignored-semicolon-after-a-directive-on-a-split-line-colon]
+[fixture: quadrant/multi-line-values/block-ignored-semicolon-on-a-split-line-colon]
 [fixture: er/accessibility-statements/block-ignored-semicolon-after-a-statement-converted]
 [fixture:
 er/accessibility-statements/block-semicolon-before-a-style-statement-kept]

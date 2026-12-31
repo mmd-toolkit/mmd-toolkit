@@ -16806,10 +16806,12 @@ that it takes on a line of its own: `sequenceDiagram accDescr {style:#x;}` is
 printed as `sequenceDiagram` and `accDescr: style:#x` on the next line. In
 `sequenceDiagram; accDescr {style:#x;}` the `;` stays before the block, which
 keeps its braces, as a block does that follows an `xychart` written a second
-time on its line. Where no diagram type is named, the examples of this paragraph
-and of the next two are of a pie chart. `accDescr { a   b style:#x  ; }` is
-printed `accDescr: a b style:#x`. With directives after the `;`, the line is
-printed as it is without the `;`:
+time on its line. A block whose line the formatter splits starts a line of its
+own too: `xychart; accDescr {style:#x;`, a line break, and `}` are printed
+`xychart` and, on the next line, `accDescr: style:#x`. Where no diagram type is
+named, the examples of this paragraph and of the next two are of a pie chart.
+`accDescr { a   b style:#x  ; }` is printed `accDescr: a b style:#x`. With
+directives after the `;`, the line is printed as it is without the `;`:
 `accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` is printed
 `accDescr: a b style:#x %%{x}%% %%{y}%%`, `accDescr { a style:#x ;%%{x}%% }` is
 printed `accDescr: a style:#x %%{x}%%`, and `accDescr {a style:#x  ;}` is
@@ -16991,6 +16993,16 @@ quadrant/titles-and-accessibility-statements/block-ending-semicolon-on-header-li
 quadrant/titles-and-accessibility-statements/block-ending-semicolon-over-lines-on-header-line-moved]
 [fixture:
 quadrant/titles-and-accessibility-statements/block-ending-semicolon-after-a-header-directive-moved]
+[fixture:
+sequence/multi-line-values/block-ignored-semicolon-on-a-split-line-colon]
+[fixture:
+sequence/multi-line-values/block-ignored-semicolon-before-a-statement-on-a-split-line-colon]
+[fixture:
+xychart/multi-line-values/block-ignored-semicolon-on-a-split-line-colon]
+[fixture:
+xychart/multi-line-values/block-ignored-semicolon-after-a-directive-on-a-split-line-colon]
+[fixture:
+quadrant/multi-line-values/block-ignored-semicolon-on-a-split-line-colon]
 [fixture:
 er/accessibility-statements/block-ignored-semicolon-after-a-statement-converted]
 [fixture:
