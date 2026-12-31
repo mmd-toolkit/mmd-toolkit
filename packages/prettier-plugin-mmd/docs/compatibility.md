@@ -11213,32 +11213,33 @@ class/member-lines/colon-annotation-tabs-kept]
   directly in the rule of the figure reaches fewer texts, as the paragraph on
   the `fontFamily` below defines.
 
-Of the texts whose runs are otherwise printed as one space, some tags keep the
-runs in these. The label of a block of a block diagram and the title of a
-subgraph of a flowchart and of a flow of an agentflow diagram, which mermaid.js
-can draw as HTML, keep them where they hold a `<pre>`, a `<textarea>`, or a tag
-and a `style` attribute. So does the icon text of a service of an architecture
-diagram, and the text of a message and of a note and the name after `as` of a
-sequence diagram where it holds a `$$…$$` formula, which mermaid.js draws as
-HTML too; these keep them also where they hold a `<listing>`, an `<xmp>`, or a
-`<plaintext>`. So do the descriptions of a state of a state diagram that has two
-or more, which keep them also where they hold a tag and, after it, a `=`. The
-titles of the groups and of the services of an architecture diagram, which
-mermaid.js draws as SVG text and cuts at `<br>`, keep them where they hold a
-`<br>`. A tag here is a `<` that ASCII letters follow, its name, written in
-either case. Some version that counts draws another figure than for one space
-for a run inside a `<pre>` of a label, of an icon text, or of a text with a
-formula, and beside a `<br/>` in a title of an architecture diagram. A `style`
-attribute can declare `white-space`, also after an attribute whose value holds a
-`>` and with a CSS escape in the name of the property, so the formatter keeps
-the runs without reading the declarations. Another tag keeps no run: the figure
-was the same with a run and with one space in a `<b>`, an `<i>`, a `<code>`, and
-a `<p>` in each of these texts, and beside a `<br/>` in a block label and in a
-title of a subgraph or of a flow. In every other text a `<` is a character like
-any other and keeps no run: the figure was the same with a run and with one
-space beside it in every version that counts for the type, in the class of a
-`class` statement of a block diagram and the color of a `rect` too, where the
-SVG differs only in the whitespace inside the value of an attribute.
+  Of the texts whose runs are otherwise printed as one space, some tags keep the
+  runs in these. The label of a block of a block diagram and the title of a
+  subgraph of a flowchart and of a flow of an agentflow diagram, which
+  mermaid.js can draw as HTML, keep them where they hold a `<pre>`, a
+  `<textarea>`, or a tag and a `style` attribute. So does the icon text of a
+  service of an architecture diagram, and the text of a message and of a note
+  and the name after `as` of a sequence diagram where it holds a `$$…$$`
+  formula, which mermaid.js draws as HTML too; these keep them also where they
+  hold a `<listing>`, an `<xmp>`, or a `<plaintext>`. So do the descriptions of
+  a state of a state diagram that has two or more, which keep them also where
+  they hold a tag and, after it, a `=`. The titles of the groups and of the
+  services of an architecture diagram, which mermaid.js draws as SVG text and
+  cuts at `<br>`, keep them where they hold a `<br>`. A tag here is a `<` that
+  ASCII letters follow, its name, written in either case. Some version that
+  counts draws another figure than for one space for a run inside a `<pre>` of a
+  label, of an icon text, or of a text with a formula, and beside a `<br/>` in a
+  title of an architecture diagram. A `style` attribute can declare
+  `white-space`, also after an attribute whose value holds a `>` and with a CSS
+  escape in the name of the property, so the formatter keeps the runs without
+  reading the declarations. Another tag keeps no run: the figure was the same
+  with a run and with one space in a `<b>`, an `<i>`, a `<code>`, and a `<p>` in
+  each of these texts, and beside a `<br/>` in a block label and in a title of a
+  subgraph or of a flow. In every other text a `<` is a character like any other
+  and keeps no run: the figure was the same with a run and with one space beside
+  it in every version that counts for the type, in the class of a `class`
+  statement of a block diagram and the color of a `rect` too, where the SVG
+  differs only in the whitespace inside the value of an attribute.
 
   [fixture: architecture/text-icons/icon-text-tag-runs-kept] [fixture:
   architecture/label-content/group-title-tag-runs-kept] [fixture:
@@ -12789,8 +12790,8 @@ SVG differs only in the whitespace inside the value of an attribute.
   that counts draws each of them as one space, but for those that
   [Descriptions and labels](./state.md#descriptions-and-labels) keeps.
 
-[fixture: state/aliases/second-description-inner-run-collapsed] [fixture:
-state/descriptions-and-labels/several-descriptions-html-labels-false-runs-kept]
+  [fixture: state/aliases/second-description-inner-run-collapsed] [fixture:
+  state/descriptions-and-labels/several-descriptions-html-labels-false-runs-kept]
 
 - The attribute names, method names, parameters, and return types of class
   members, and the values of requirement and element fields. Some versions that
