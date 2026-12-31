@@ -24,6 +24,7 @@ import {
   withoutIgnoredSemicolonsEnd,
   printDecoration,
   collectDecorationWordEdits,
+  collectIconWordEdits,
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
 import { findTokenStartingAt, isSpaceOrTab, isWhitespace } from "./source.ts"
@@ -153,12 +154,9 @@ export function layoutMindmapLine(
     const wordEdits =
       line.type === "MindmapNode" || holdsReadableClassText(source, line)
         ? []
-        : collectDecorationWordEdits(
-            source,
-            line.type === "MindmapIconStatement"
-              ? line.icon.range
-              : line.cssClass.range,
-          )
+        : line.type === "MindmapIconStatement"
+          ? collectIconWordEdits(source, line.icon.range)
+          : collectDecorationWordEdits(source, line.cssClass.range)
     return line.type === "MindmapClassStatement" &&
       holdsReadableClassText(source, line)
       ? keptAsWritten(line.range[0], end)
