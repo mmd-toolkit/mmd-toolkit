@@ -850,6 +850,7 @@ railroad、swimlane、agentflow、use case。
 | [gantt](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)                                                           | `title T`、U+2028、テキストの終わりのコメント行                                                                                                                                                                                                                                                                                  | U+2028 の代わりの改行か空白                                                        | [コメント行](#u2028-か-u2029-の後のコメント行)                               | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [test: a Gantt title that ends with U+2028 before a comment line at the end of the text]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | [gantt](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)                                                           | `axisFormat %Y`、U+2028 か U+2029、テキストの終わりのコメント行                                                                                                                                                                                                                                                                  | 区切りの代わりの改行か空白                                                         | [コメント行](#u2028-か-u2029-の後のコメント行)                               | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [test: a Gantt axisFormat that ends with U+2028 before a comment line at the end of the text] [test: a Gantt axisFormat that ends with U+2029 before a comment line at the end of the text]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | [gantt](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)                                                           | `todayMarker stroke-width:9px`、U+2028 か U+2029、テキストの終わりのコメント行                                                                                                                                                                                                                                                   | 区切りの代わりの改行か空白                                                         | [コメント行](#u2028-か-u2029-の後のコメント行)                               | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [test: a Gantt todayMarker that ends with U+2028 before a comment line at the end of the text] [test: a Gantt todayMarker that ends with U+2029 before a comment line at the end of the text]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| [gantt](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)                                                           | `tickInterval 1week`、U+2028 か U+2029、テキストの終わりのコメント行                                                                                                                                                                                                                                                             | 区切りの代わりの改行                                                               | [コメント行](#u2028-か-u2029-の後のコメント行)                               | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [test: a Gantt tickInterval that ends with U+2028 before a comment line at the end of the text] [test: a Gantt tickInterval that ends with U+2029 before a comment line at the end of the text]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [gantt](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)                                                           | 前にある `section S` の後の `section S`、U+2028 か U+2029、コメント行、空行、文                                                                                                                                                                                                                                                  | 区切りの代わりの改行か空白                                                         | [コメント行](#u2028-か-u2029-の後のコメント行)                               | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [test: a Gantt section name that repeats an earlier one and ends with U+2028 before a comment line, an empty line, and a statement] [test: a Gantt section name that repeats an earlier one and ends with U+2029 before a comment line, an empty line, and a statement]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [gantt](./gantt.ja.md#タイトルとセクション)                                                                              | `title` の先頭と末尾の空白かタブと、その中の連なり、`title    Plan  of   `、`white-space` をタイトルについて宣言する図で                                                                                                                                                                                                         | `title Plan of`                                                                    | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [fixture: gantt/titles-and-sections/title-white-space-start-blanks-kept] [fixture: gantt/titles-and-sections/title-white-space-runs-kept] [fixture: gantt/titles-and-sections/title-white-space-end-spaces-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | [gantt](./gantt.ja.md#タイトルとセクション)                                                                              | `title` のテキストに接する、テキストの前の指令、`title %%{init: {}}%%T`、`white-space` をタイトルについて宣言する図で                                                                                                                                                                                                            | `title %%{init: {}}%% T`                                                           | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [fixture: gantt/titles-and-sections/title-white-space-directive-touching-text-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -8072,7 +8073,7 @@ C4 図の説明 `accDescription` も同じです。
 空白とタブ以外の空白文字も書かれたままです。
 ただし、行がそこで終わる日付書式の末尾の U+2028 と U+2029 は除きます。
 日付書式が `D` のときと、
-日付書式として空白とディレクティブしか書かれていないときは、残します。
+空白とディレクティブしか書かれていない日付書式の一部では、残します。
 詳しくは[行区切り文字](./gantt.ja.md#行区切り文字)を参照してください。
 記録にあるのは、Gantt、Venn、timeline、user journey、sequence、
 C4 の title の両端の改行しない空白と U+3000、軸の書式の末尾の改行しない空白、
@@ -13415,6 +13416,7 @@ Venn diagram の `title` について `white-space` を宣言する図では、
 [test: runs after a directive and a tab in the accDescr line of an ishikawa diagram]
 [test: runs after a directive and a no-break space in the accDescr line of an ishikawa diagram]
 [test: runs after a directive and U+2028 in the accDescr line of an ishikawa diagram]
+[test: Gantt: a directive before the space of a section name that is U+2028 alone]
 [test: runs after a directive and nothing in the accDescr line of an ishikawa diagram]
 [test: runs after a directive and a second directive after a space in the accDescr line of an ishikawa diagram]
 [test: runs after a directive and a second directive that touches it in the accDescr line of an ishikawa diagram]
@@ -24889,6 +24891,10 @@ flowchart と swimlane の図では、コメント行のすぐ次の行より後
 コメント行とその後の各行を、普通の行と同じように置きます。
 block 図の終わりの `style a fill:#F00`、U+2028、`%% c` は、
 `style a fill: #f00` と、次の行の `%% c` に印字します。
+区画か日付書式のキーワードに続く空白 1 文字と、U+2028 か U+2029 の間に、
+ディレクティブしかないとき (`section`、空白 1 つ、U+2028 など) は、
+除くと mermaid.js が文を拒否するので、その文字を残します。
+そこに 2 つ目の空白かタブがあれば、除きます。
 エディターは U+2028 や U+2029 を、何も表示しないか改行として表示するので、
 その後のコメントは、文の行の上の、
 読み手がコメントを探さない所に置かれることになります。
@@ -24899,6 +24905,9 @@ block 図の終わりの `style a fill:#F00`、U+2028、`%% c` は、
 Gantt と Venn 図のタイトルの終わり、
 Gantt の `axisFormat` と `todayMarker` の値の終わりの U+2028 と U+2029 は、
 改行か空白に替えると対象にするどの版も描画が変わるため、残します。
+Gantt の `tickInterval` の値の終わりでは、
+mermaid.js がその文字を値の一部として読み、値が目盛りの間隔になりません。
+改行に替えると図がその間隔を使い、対象にするどの版も描画が変わるため、残します。
 C4 図の `accDescription` のテキストの終わりでは、改行か空白に替えると、
 対象にするどの版も図のアクセシブルな説明が変わるため、行を書かれたまま残します。
 説明は終わりの U+2028 か U+2029 を残し、空白に替えるとコメントも説明に入ります。
@@ -25019,9 +25028,13 @@ flowchart の `classDef` の値の終わりも、
 詳しくは [対象にする版で描いた記録](#対象にする版で描いた記録)
 を参照してください。
 user journey、sequence 図、C4 図のタイトルの終わり、
-Gantt の `dateFormat` の値の終わり、
-テキストの終わりにある Gantt と user journey のセクション名の終わりでも、
-行を書かれたまま残します。
+Gantt の `dateFormat` の値 `D` の終わりでも、行を書かれたまま残します。
+`D` は後ろに空白があると別の書式として読まれ、
+11.17.2 以降は別の軸を描くからです。
+`dateFormat` のほかの値の終わりと、
+コメント行がテキストの終わりにある Gantt と user journey
+のセクション名の終わりでは、その文字を省き、コメント行を単独の行に置きます。
+対象にするどの版でも同じに描かれます。
 user journey、sequence 図、C4 図のタイトルでは、
 mermaid.js が U+2028 と U+2029 をタイトルの文字として読みます。
 どちらも、改行に替えるとタイトルからその文字がなくなり、タイトルの幅と、
@@ -25032,6 +25045,39 @@ mermaid.js が U+2028 と U+2029 をタイトルの文字として読みます�
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
+[test: Gantt: a section name that is U+2028 alone before a last comment line]
+[test: Gantt: a date format that is U+2028 alone before a last comment line]
+[test: journey: a section name that is U+2028 alone before a last comment line]
+[test: Gantt: a section name that is a directive and U+2028 before a last comment line]
+[test: Gantt: a section name that is a no-break space and U+2028 before a last comment line]
+[test: Gantt: a date format that is a no-break space and U+2028 before a last comment line]
+[test: Gantt: a section name that is a form feed and U+2028 before a last comment line]
+[test: journey: a section name that is a no-break space and U+2028 before a last comment line]
+[test: Gantt: a no-break space after `section` and U+2028 before a last comment line]
+[test: Gantt: a no-break space after `dateFormat` and U+2028 before a last comment line]
+[test: journey: a no-break space after `section` and U+2028 before a last comment line]
+[test: Gantt: a section name with a directive inside before a last comment line]
+[test: Gantt: a section name before a last comment line and a directive]
+[test: a Gantt dateFormat loses a U+2028 at its end before a comment line at the end of the text]
+[test: a Gantt dateFormat loses a U+2029 at its end before a comment line at the end of the text]
+[test: a Gantt section name loses a U+2028 at its end before a comment line at the end of the text]
+[test: a Gantt section name loses a U+2029 at its end before a comment line at the end of the text]
+[test: a user journey section name loses a U+2028 at its end before a comment line at the end of the text]
+[test: a user journey section name loses a U+2029 at its end before a comment line at the end of the text]
+[test: a Gantt dateFormat of D that ends with U+2028 before a comment line at the end of the text]
+[test: Gantt: a section name that holds a `;` before a last comment line]
+[test: a Gantt section name on the line after `section` loses a U+2028 at its end]
+[test: a Gantt date format on the line after `dateFormat` loses a U+2028 at its end]
+[test: a user journey section name on the line after `section` loses a U+2029 at its end]
+[test: a Gantt section name after a header directive that holds a `;` is followed by no U+2028]
+[test: a Gantt section name that ends with a directive that holds a `;` is followed by no U+2028]
+[test: a Gantt section after an accessibility description block that holds a `;` is followed by no U+2028]
+[test: a user journey section after an accessibility description block that holds a `;` is followed by no U+2028]
+[test: a Gantt section name that is a space after `section` and a space loses the U+2028]
+[test: a Gantt section name that is a tab after `section` and a space loses the U+2028]
+[test: a Gantt date format that is a space after `dateFormat` and a space loses the U+2028]
+[test: a user journey section name that is a space after `section` and a space loses the U+2028]
+[test: a Gantt section name that is a directive between two spaces loses the U+2028]
 [test: block: style-ls-before-a-comment-at-the-end-of-the-text-is-dropped]
 [test: block: style-ls-before-two-comment-lines-at-the-end-of-the-text-is-dropped]
 [test: block: style-ls-before-a-comment-line-and-an-empty-line-at-the-end-is-dropped]
@@ -25078,6 +25124,8 @@ mermaid.js が U+2028 と U+2029 をタイトルの文字として読みます�
 [test: a Gantt axisFormat that ends with U+2029 before a comment line at the end of the text]
 [test: a Gantt todayMarker that ends with U+2028 before a comment line at the end of the text]
 [test: a Gantt todayMarker that ends with U+2029 before a comment line at the end of the text]
+[test: a Gantt tickInterval that ends with U+2028 before a comment line at the end of the text]
+[test: a Gantt tickInterval that ends with U+2029 before a comment line at the end of the text]
 [test: a C4 accDescription that ends with U+2028 before a comment line at the end of the text]
 [test: a C4 accDescription that ends with U+2029 before a comment line at the end of the text]
 [test: a Gantt section name that repeats an earlier one and ends with U+2028 before a comment line, an empty line, and a statement]
@@ -25119,12 +25167,6 @@ mermaid.js が U+2028 と U+2029 をタイトルの文字として読みます�
 [test: a sequence diagram title that ends with U+2029 before a comment line at the end of the text]
 [test: a C4 title that ends with U+2028 before a comment line at the end of the text]
 [test: a C4 title that ends with U+2029 before a comment line at the end of the text]
-[test: a Gantt dateFormat that ends with U+2028 before a comment line at the end of the text]
-[test: a Gantt dateFormat that ends with U+2029 before a comment line at the end of the text]
-[test: a Gantt section name that ends with U+2028 before a comment line at the end of the text]
-[test: a Gantt section name that ends with U+2029 before a comment line at the end of the text]
-[test: a user journey section name that ends with U+2028 before a comment line at the end of the text]
-[test: a user journey section name that ends with U+2029 before a comment line at the end of the text]
 
 ER 図では、そのような行の文について、スタイルの色、関係の語、
 1 語の名前の引用符のように普通の行と別に印字するものを、

@@ -825,6 +825,7 @@ drawing shows that no version that counts needs the form.
 | [gantt](./compatibility.md#a-comment-line-after-u2028-or-u2029)                                                              | `title T`, U+2028, and a comment line at the end of the text                                                                                                                                                                                                                                                                                                                           | a line break or a space in place of U+2028                                                                              | [comment line](#a-comment-line-after-u2028-or-u2029)                                       | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                                     | [test: a Gantt title that ends with U+2028 before a comment line at the end of the text]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | [gantt](./compatibility.md#a-comment-line-after-u2028-or-u2029)                                                              | `axisFormat %Y`, U+2028 or U+2029, and a comment line at the end of the text                                                                                                                                                                                                                                                                                                           | a line break or a space in place of the separator                                                                       | [comment line](#a-comment-line-after-u2028-or-u2029)                                       | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [test: a Gantt axisFormat that ends with U+2028 before a comment line at the end of the text] [test: a Gantt axisFormat that ends with U+2029 before a comment line at the end of the text]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | [gantt](./compatibility.md#a-comment-line-after-u2028-or-u2029)                                                              | `todayMarker stroke-width:9px`, U+2028 or U+2029, and a comment line at the end of the text                                                                                                                                                                                                                                                                                            | a line break or a space in place of the separator                                                                       | [comment line](#a-comment-line-after-u2028-or-u2029)                                       | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [test: a Gantt todayMarker that ends with U+2028 before a comment line at the end of the text] [test: a Gantt todayMarker that ends with U+2029 before a comment line at the end of the text]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| [gantt](./compatibility.md#a-comment-line-after-u2028-or-u2029)                                                              | `tickInterval 1week`, U+2028 or U+2029, and a comment line at the end of the text                                                                                                                                                                                                                                                                                                      | a line break in place of the separator                                                                                  | [comment line](#a-comment-line-after-u2028-or-u2029)                                       | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [test: a Gantt tickInterval that ends with U+2028 before a comment line at the end of the text] [test: a Gantt tickInterval that ends with U+2029 before a comment line at the end of the text]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [gantt](./compatibility.md#a-comment-line-after-u2028-or-u2029)                                                              | `section S` after an earlier `section S`, U+2028 or U+2029, a comment line, an empty line, and a statement                                                                                                                                                                                                                                                                             | a line break or a space in place of the separator                                                                       | [comment line](#a-comment-line-after-u2028-or-u2029)                                       | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [test: a Gantt section name that repeats an earlier one and ends with U+2028 before a comment line, an empty line, and a statement] [test: a Gantt section name that repeats an earlier one and ends with U+2029 before a comment line, an empty line, and a statement]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [gantt](./gantt.md#titles-and-sections)                                                                                      | the spaces and tabs at the start and at the end of a `title`, and the runs inside it, `title    Plan  of   `, with `white-space` declared for the title                                                                                                                                                                                                                                | `title Plan of`                                                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                                     | [fixture: gantt/titles-and-sections/title-white-space-start-blanks-kept] [fixture: gantt/titles-and-sections/title-white-space-runs-kept] [fixture: gantt/titles-and-sections/title-white-space-end-spaces-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | [gantt](./gantt.md#titles-and-sections)                                                                                      | a directive before the text of a `title` that touches the text, `title %%{init: {}}%%T`, with `white-space` declared for the title                                                                                                                                                                                                                                                     | `title %%{init: {}}%% T`                                                                                                | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw the other form differently                                                                     | [fixture: gantt/titles-and-sections/title-white-space-directive-touching-text-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -7948,8 +7949,8 @@ cuts (see
 and so does a text of spaces and tabs only. A no-break space, U+3000, or another
 whitespace character that is no space or tab at the start or at the end of the
 text stays too, but for a U+2028 or U+2029 at the end of a date format whose
-line ends there, which is left out, except in a date format of `D` or where
-nothing but blanks and directives is written for it (see
+line ends there, which is left out, except in a date format of `D` and in some
+date formats of nothing but blanks and directives (see
 [Line separators](./gantt.md#line-separators)). The records hold a no-break
 space and U+3000 at each end of the title of a Gantt chart, a Venn diagram, a
 timeline, a user journey, a sequence diagram, and a C4 diagram, a no-break space
@@ -13405,13 +13406,14 @@ spaces in the accDescr line of an ishikawa diagram] [test: runs after a
 directive and a tab in the accDescr line of an ishikawa diagram] [test: runs
 after a directive and a no-break space in the accDescr line of an ishikawa
 diagram] [test: runs after a directive and U+2028 in the accDescr line of an
-ishikawa diagram] [test: runs after a directive and nothing in the accDescr line
-of an ishikawa diagram] [test: runs after a directive and a second directive
-after a space in the accDescr line of an ishikawa diagram] [test: runs after a
-directive and a second directive that touches it in the accDescr line of an
-ishikawa diagram] [test: runs after a directive with a line break at the start
-of the accDescr line of an ishikawa diagram] [test: runs after a directive with
-a `;` at the start of the accDescr line of an ishikawa diagram] [test: runs
+ishikawa diagram] [test: Gantt: a directive before the space of a section name
+that is U+2028 alone] [test: runs after a directive and nothing in the accDescr
+line of an ishikawa diagram] [test: runs after a directive and a second
+directive after a space in the accDescr line of an ishikawa diagram] [test: runs
+after a directive and a second directive that touches it in the accDescr line of
+an ishikawa diagram] [test: runs after a directive with a line break at the
+start of the accDescr line of an ishikawa diagram] [test: runs after a directive
+with a `;` at the start of the accDescr line of an ishikawa diagram] [test: runs
 after a directive at the start of the accDescr line of a use case diagram]
 [test: runs after a directive at the start of a message of a sequence diagram]
 [test: runs after a directive at the start of a note of a sequence diagram]
@@ -24857,27 +24859,35 @@ dropped]
 Where the comment line goes to a line of its own, the U+2028 or U+2029 before it
 is left out, and the comment line and each line after it stand as on a plain
 line: `style a fill:#F00`, a U+2028, and `%% c` at the end of a block diagram
-are printed `style a fill: #f00` and, on the next line, `%% c`. An editor shows
-a U+2028 or U+2029 as nothing or as a line break, so a comment after one, on the
-line of a statement, stands where a reader does not look for a comment; on a
-line of its own, it reads as the comment line it is. This form corrects the form
-of keeping such a line as written, as AGENTS.md (item 4) says of a rule whose
-form reads worse than another form that draws the same. At the end of the title
-of a Gantt chart or of a Venn diagram, and at the end of the value of
-`axisFormat` or of `todayMarker` of a Gantt chart, U+2028 and U+2029 stay
+are printed `style a fill: #f00` and, on the next line, `%% c`. Where nothing
+but directives stands between the one whitespace character that follows the
+keyword of a section or of a date format and the U+2028 or U+2029, as in
+`section`, one space, and U+2028, the character stays, since mermaid.js rejects
+the statement without it; with a second space or tab there, it is left out. An
+editor shows a U+2028 or U+2029 as nothing or as a line break, so a comment
+after one, on the line of a statement, stands where a reader does not look for a
+comment; on a line of its own, it reads as the comment line it is. This form
+corrects the form of keeping such a line as written, as AGENTS.md (item 4) says
+of a rule whose form reads worse than another form that draws the same. At the
+end of the title of a Gantt chart or of a Venn diagram, and at the end of the
+value of `axisFormat` or of `todayMarker` of a Gantt chart, U+2028 and U+2029
+stay because a line break or a space in their place changes the drawing in every
+version that counts. At the end of the value of `tickInterval` of a Gantt chart,
+they stay because mermaid.js reads the character as a part of the value, which
+is then no interval: a line break in their place gives the chart that interval,
+which changes the drawing in every version that counts. At the end of the text
+of `accDescription` of a C4 diagram, they stay because a line break or a space
+in their place changes the accessible description of the figure in every version
+that counts: the description keeps the U+2028 or U+2029 at its end, and with a
+space it holds the comment too. At the end of the name of a section of a user
+journey they stay where an empty line and a statement follow the comment line,
 because a line break or a space in their place changes the drawing in every
-version that counts. At the end of the text of `accDescription` of a C4 diagram,
-they stay because a line break or a space in their place changes the accessible
-description of the figure in every version that counts: the description keeps
-the U+2028 or U+2029 at its end, and with a space it holds the comment too. At
-the end of the name of a section of a user journey they stay where an empty line
-and a statement follow the comment line, because a line break or a space in
-their place changes the drawing in every version that counts; in a Gantt chart
-they stay there where an earlier section has the name that the line break
-leaves, as `section S` after `section S`, for the same reason; in a timeline
-they stay for the same reason at the end of the text where an earlier section
-has that name, and where an empty line and a statement follow a name that is a
-word wider than the line, as twenty `W` are (see
+version that counts; in a Gantt chart they stay there where an earlier section
+has the name that the line break leaves, as `section S` after `section S`, for
+the same reason; in a timeline they stay for the same reason at the end of the
+text where an earlier section has that name, and where an empty line and a
+statement follow a name that is a word wider than the line, as twenty `W` are
+(see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 U+2028 and U+2029 stay at the end of the title, a period, or an event of a
 timeline because a space in their place changes the drawing in every version
@@ -24960,18 +24970,59 @@ A space does not change the drawing of a `stroke`, a `stroke-width`, or a
 `fill`, since CSS drops the value in both forms (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 The line also stays as written at the end of the title of a user journey, of a
-sequence diagram, and of a C4 diagram, at the end of the value of `dateFormat`
-of a Gantt chart, and at the end of the name of a section of a Gantt chart and
-of a user journey where the comment line stands at the end of the text. In the
-titles of the user journey, the sequence diagram, and the C4 diagram, mermaid.js
-reads U+2028 and U+2029 as characters of the title: with a line break in place
-of either the title loses the character, which changes its width and its name in
-the accessibility tree, and with a space in its place the title holds the
-comment, in every version that counts (see
+sequence diagram, and of a C4 diagram, and at the end of a value `D` of
+`dateFormat` of a Gantt chart, which reads another format with a space after it
+and draws another axis in 11.17.2 and later. At the end of any other value of
+`dateFormat`, and of the name of a section of a Gantt chart and of a user
+journey where the comment line stands at the end of the text, the character is
+left out, which every version that counts draws the same, and the comment line
+goes to a line of its own. In the titles of the user journey, the sequence
+diagram, and the C4 diagram, mermaid.js reads U+2028 and U+2029 as characters of
+the title: with a line break in place of either the title loses the character,
+which changes its width and its name in the accessibility tree, and with a space
+in its place the title holds the comment, in every version that counts (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[test: block: style-ls-before-a-comment-at-the-end-of-the-text-is-dropped]
-[test: block:
+[test: Gantt: a section name that is U+2028 alone before a last comment line]
+[test: Gantt: a date format that is U+2028 alone before a last comment line]
+[test: journey: a section name that is U+2028 alone before a last comment line]
+[test: Gantt: a section name that is a directive and U+2028 before a last
+comment line] [test: Gantt: a section name that is a no-break space and U+2028
+before a last comment line] [test: Gantt: a date format that is a no-break space
+and U+2028 before a last comment line] [test: Gantt: a section name that is a
+form feed and U+2028 before a last comment line] [test: journey: a section name
+that is a no-break space and U+2028 before a last comment line] [test: Gantt: a
+no-break space after `section` and U+2028 before a last comment line] [test:
+Gantt: a no-break space after `dateFormat` and U+2028 before a last comment
+line] [test: journey: a no-break space after `section` and U+2028 before a last
+comment line] [test: Gantt: a section name with a directive inside before a last
+comment line] [test: Gantt: a section name before a last comment line and a
+directive] [test: a Gantt dateFormat loses a U+2028 at its end before a comment
+line at the end of the text] [test: a Gantt dateFormat loses a U+2029 at its end
+before a comment line at the end of the text] [test: a Gantt section name loses
+a U+2028 at its end before a comment line at the end of the text] [test: a Gantt
+section name loses a U+2029 at its end before a comment line at the end of the
+text] [test: a user journey section name loses a U+2028 at its end before a
+comment line at the end of the text] [test: a user journey section name loses a
+U+2029 at its end before a comment line at the end of the text] [test: a Gantt
+dateFormat of D that ends with U+2028 before a comment line at the end of the
+text] [test: Gantt: a section name that holds a `;` before a last comment line]
+[test: a Gantt section name on the line after `section` loses a U+2028 at its
+end] [test: a Gantt date format on the line after `dateFormat` loses a U+2028 at
+its end] [test: a user journey section name on the line after `section` loses a
+U+2029 at its end] [test: a Gantt section name after a header directive that
+holds a `;` is followed by no U+2028] [test: a Gantt section name that ends with
+a directive that holds a `;` is followed by no U+2028] [test: a Gantt section
+after an accessibility description block that holds a `;` is followed by no
+U+2028] [test: a user journey section after an accessibility description block
+that holds a `;` is followed by no U+2028] [test: a Gantt section name that is a
+space after `section` and a space loses the U+2028] [test: a Gantt section name
+that is a tab after `section` and a space loses the U+2028] [test: a Gantt date
+format that is a space after `dateFormat` and a space loses the U+2028] [test: a
+user journey section name that is a space after `section` and a space loses the
+U+2028] [test: a Gantt section name that is a directive between two spaces loses
+the U+2028] [test: block:
+style-ls-before-a-comment-at-the-end-of-the-text-is-dropped] [test: block:
 style-ls-before-two-comment-lines-at-the-end-of-the-text-is-dropped] [test:
 block: style-ls-before-a-comment-line-and-an-empty-line-at-the-end-is-dropped]
 [test: block:
@@ -25029,70 +25080,65 @@ before a comment line at the end of the text] [test: a Gantt axisFormat that
 ends with U+2029 before a comment line at the end of the text] [test: a Gantt
 todayMarker that ends with U+2028 before a comment line at the end of the text]
 [test: a Gantt todayMarker that ends with U+2029 before a comment line at the
-end of the text] [test: a C4 accDescription that ends with U+2028 before a
-comment line at the end of the text] [test: a C4 accDescription that ends with
-U+2029 before a comment line at the end of the text] [test: a Gantt section name
-that repeats an earlier one and ends with U+2028 before a comment line, an empty
-line, and a statement] [test: a Gantt section name that repeats an earlier one
-and ends with U+2029 before a comment line, an empty line, and a statement]
-[test: a user journey section name that ends with U+2028 before a comment line,
-an empty line, and a statement] [test: a user journey section name that ends
-with U+2029 before a comment line, an empty line, and a statement] [test: a
-timeline section name that repeats an earlier one and ends with U+2028 before a
-comment line at the end of the text] [test: a timeline section name that repeats
-an earlier one and ends with U+2029 before a comment line at the end of the
-text] [test: a timeline section name of twenty `W` that ends with U+2028 before
-a comment line, an empty line, and a statement] [test: a timeline section name
-of twenty `W` that ends with U+2029 before a comment line, an empty line, and a
-statement] [test: a class classDef that ends with U+2028 before a comment line
-at the end of the text] [test: a class classDef that ends with U+2029 before a
-comment line at the end of the text] [test: a flowchart classDef that ends with
-U+2028 before a comment line at the end of the text] [test: a flowchart classDef
+end of the text] [test: a Gantt tickInterval that ends with U+2028 before a
+comment line at the end of the text] [test: a Gantt tickInterval that ends with
+U+2029 before a comment line at the end of the text] [test: a C4 accDescription
+that ends with U+2028 before a comment line at the end of the text] [test: a C4
+accDescription that ends with U+2029 before a comment line at the end of the
+text] [test: a Gantt section name that repeats an earlier one and ends with
+U+2028 before a comment line, an empty line, and a statement] [test: a Gantt
+section name that repeats an earlier one and ends with U+2029 before a comment
+line, an empty line, and a statement] [test: a user journey section name that
+ends with U+2028 before a comment line, an empty line, and a statement] [test: a
+user journey section name that ends with U+2029 before a comment line, an empty
+line, and a statement] [test: a timeline section name that repeats an earlier
+one and ends with U+2028 before a comment line at the end of the text] [test: a
+timeline section name that repeats an earlier one and ends with U+2029 before a
+comment line at the end of the text] [test: a timeline section name of twenty
+`W` that ends with U+2028 before a comment line, an empty line, and a statement]
+[test: a timeline section name of twenty `W` that ends with U+2029 before a
+comment line, an empty line, and a statement] [test: a class classDef that ends
+with U+2028 before a comment line at the end of the text] [test: a class
+classDef that ends with U+2029 before a comment line at the end of the text]
+[test: a flowchart classDef that ends with U+2028 before a comment line at the
+end of the text] [test: a flowchart classDef that ends with U+2029 before a
+comment line at the end of the text] [test: a flowchart linkStyle that ends with
+U+2028 before a comment line at the end of the text] [test: a flowchart
+linkStyle that ends with U+2029 before a comment line at the end of the text]
+[test: a class style of a stroke that ends with U+2028 before a comment line at
+the end of the text] [test: a class style of a stroke that ends with U+2029
+before a comment line at the end of the text] [test: a class style of a color
+that ends with U+2028 before a comment line at the end of the text] [test: a
+class style of a color that ends with U+2029 before a comment line at the end of
+the text] [test: a flowchart linkStyle of a color that ends with U+2028 before a
+comment line at the end of the text] [test: a flowchart linkStyle of a color
 that ends with U+2029 before a comment line at the end of the text] [test: a
-flowchart linkStyle that ends with U+2028 before a comment line at the end of
-the text] [test: a flowchart linkStyle that ends with U+2029 before a comment
-line at the end of the text] [test: a class style of a stroke that ends with
-U+2028 before a comment line at the end of the text] [test: a class style of a
-stroke that ends with U+2029 before a comment line at the end of the text]
-[test: a class style of a color that ends with U+2028 before a comment line at
-the end of the text] [test: a class style of a color that ends with U+2029
-before a comment line at the end of the text] [test: a flowchart linkStyle of a
-color that ends with U+2028 before a comment line at the end of the text] [test:
-a flowchart linkStyle of a color that ends with U+2029 before a comment line at
-the end of the text] [test: a class style of a stroke width that ends with
-U+2028 before a comment line at the end of the text] [test: a class style of a
-stroke width that ends with U+2029 before a comment line at the end of the text]
-[test: a class classDef of a stroke that ends with U+2028 before a comment line
-at the end of the text] [test: a class classDef of a stroke that ends with
+class style of a stroke width that ends with U+2028 before a comment line at the
+end of the text] [test: a class style of a stroke width that ends with U+2029
+before a comment line at the end of the text] [test: a class classDef of a
+stroke that ends with U+2028 before a comment line at the end of the text]
+[test: a class classDef of a stroke that ends with U+2029 before a comment line
+at the end of the text] [test: a class classDef of a stroke width that ends with
+U+2028 before a comment line at the end of the text] [test: a class classDef of
+a stroke width that ends with U+2029 before a comment line at the end of the
+text] [test: a class classDef of a color that ends with U+2028 before a comment
+line at the end of the text] [test: a class classDef of a color that ends with
 U+2029 before a comment line at the end of the text] [test: a class classDef of
-a stroke width that ends with U+2028 before a comment line at the end of the
-text] [test: a class classDef of a stroke width that ends with U+2029 before a
-comment line at the end of the text] [test: a class classDef of a color that
-ends with U+2028 before a comment line at the end of the text] [test: a class
-classDef of a color that ends with U+2029 before a comment line at the end of
-the text] [test: a class classDef of a fill and a color that ends with U+2028
-before a comment line at the end of the text] [test: a class classDef of a fill
-and a color that ends with U+2029 before a comment line at the end of the text]
-[test: a flowchart linkStyle of a stroke width that ends with U+2028 before a
-comment line at the end of the text] [test: a flowchart linkStyle of a stroke
-width that ends with U+2029 before a comment line at the end of the text] [test:
-a flowchart linkStyle of a fill that ends with U+2028 before a comment line at
-the end of the text] [test: a flowchart linkStyle of a fill that ends with
-U+2029 before a comment line at the end of the text] [test: a user journey title
-that ends with U+2029 before a comment line at the end of the text] [test: a
-sequence diagram title that ends with U+2028 before a comment line at the end of
-the text] [test: a sequence diagram title that ends with U+2029 before a comment
-line at the end of the text] [test: a C4 title that ends with U+2028 before a
-comment line at the end of the text] [test: a C4 title that ends with U+2029
-before a comment line at the end of the text] [test: a Gantt dateFormat that
-ends with U+2028 before a comment line at the end of the text] [test: a Gantt
-dateFormat that ends with U+2029 before a comment line at the end of the text]
-[test: a Gantt section name that ends with U+2028 before a comment line at the
-end of the text] [test: a Gantt section name that ends with U+2029 before a
-comment line at the end of the text] [test: a user journey section name that
-ends with U+2028 before a comment line at the end of the text] [test: a user
-journey section name that ends with U+2029 before a comment line at the end of
-the text]
+a fill and a color that ends with U+2028 before a comment line at the end of the
+text] [test: a class classDef of a fill and a color that ends with U+2029 before
+a comment line at the end of the text] [test: a flowchart linkStyle of a stroke
+width that ends with U+2028 before a comment line at the end of the text] [test:
+a flowchart linkStyle of a stroke width that ends with U+2029 before a comment
+line at the end of the text] [test: a flowchart linkStyle of a fill that ends
+with U+2028 before a comment line at the end of the text] [test: a flowchart
+linkStyle of a fill that ends with U+2029 before a comment line at the end of
+the text] [test: a user journey title that ends with U+2029 before a comment
+line at the end of the text] [test: a sequence diagram title that ends with
+U+2028 before a comment line at the end of the text] [test: a sequence diagram
+title that ends with U+2029 before a comment line at the end of the text] [test:
+a C4 title that ends with U+2028 before a comment line at the end of the text]
+[test: a C4 title that ends with U+2029 before a comment line at the end of the
+text]
 
 In an ER diagram, what else the formatter prints on a statement of such a line,
 as the colors of a style, the words of a relationship, and the quotes of a name

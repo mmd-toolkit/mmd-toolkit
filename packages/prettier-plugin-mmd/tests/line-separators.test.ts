@@ -231,6 +231,81 @@ const examples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  A\n  style A fill: #F00\u00a0ab\n",
   ],
   [
+    "Gantt: a section name that is U+2028 alone before a last comment line",
+    "gantt\nsection \u2028%% c\n",
+    "gantt\n  section \u2028%% c\n",
+  ],
+  [
+    "Gantt: a date format that is U+2028 alone before a last comment line",
+    "gantt\ndateFormat \u2028%% c\n",
+    "gantt\n  dateFormat \u2028%% c\n",
+  ],
+  [
+    "journey: a section name that is U+2028 alone before a last comment line",
+    "journey\nsection \u2028%% c\n",
+    "journey\n  section \u2028%% c\n",
+  ],
+  [
+    "Gantt: a section name that is a directive and U+2028 before a last comment line",
+    "gantt\nsection %%{x}%%\u2028%% c\n",
+    "gantt\n  section %%{x}%%\u2028%% c\n",
+  ],
+  [
+    "Gantt: a section name that holds a `;` before a last comment line",
+    "gantt\nsection a;b\u2028%% c\n",
+    "gantt\n  section a;b\u2028%% c\n",
+  ],
+  [
+    "Gantt: a section name that is a no-break space and U+2028 before a last comment line",
+    "gantt\nsection \u00a0\u2028%% c\n",
+    "gantt\n  section \u00a0\n  %% c\n",
+  ],
+  [
+    "Gantt: a date format that is a no-break space and U+2028 before a last comment line",
+    "gantt\ndateFormat \u00a0\u2028%% c\n",
+    "gantt\n  dateFormat \u00a0\n  %% c\n",
+  ],
+  [
+    "Gantt: a section name that is a form feed and U+2028 before a last comment line",
+    "gantt\nsection \u000c\u2028%% c\n",
+    "gantt\n  section \u000c\n  %% c\n",
+  ],
+  [
+    "journey: a section name that is a no-break space and U+2028 before a last comment line",
+    "journey\nsection \u00a0\u2028%% c\n",
+    "journey\n  section \u00a0\n  %% c\n",
+  ],
+  [
+    "Gantt: a no-break space after `section` and U+2028 before a last comment line",
+    "gantt\nsection\u00a0S\u2028%% c\n",
+    "gantt\n  section S\n  %% c\n",
+  ],
+  [
+    "Gantt: a no-break space after `dateFormat` and U+2028 before a last comment line",
+    "gantt\ndateFormat\u00a0YYYY-MM-DD\u2028%% c\n",
+    "gantt\n  dateFormat YYYY-MM-DD\n  %% c\n",
+  ],
+  [
+    "journey: a no-break space after `section` and U+2028 before a last comment line",
+    "journey\nsection\u00a0S\u2028%% c\n",
+    "journey\n  section S\n  %% c\n",
+  ],
+  [
+    "Gantt: a section name with a directive inside before a last comment line",
+    "gantt\nsection S%%{x}%%T\u2028%% c\n",
+    "gantt\n  section S%%{x}%%T\n  %% c\n",
+  ],
+  [
+    "Gantt: a section name before a last comment line and a directive",
+    "gantt\nsection S\u2028%% c\n%%{init: {}}%%\n",
+    "gantt\n  section S\u2028%% c\n%%{init: {}}%%\n",
+  ],
+  [
+    "Gantt: a directive before the space of a section name that is U+2028 alone",
+    "gantt\nsection%%{init: {}}%% \u2028%% c\n",
+    "gantt\n  section %%{init: {}}%%\u2028%% c\n",
+  ],
+  [
     "state: U+2028 and a line break before a last comment line",
     "stateDiagram-v2\nA\u2028\n%% c\n",
     "stateDiagram-v2\n  A\n  %% c\n",
@@ -16648,39 +16723,121 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Person(a, "A")\n  title T\u2029%% c\n',
   ],
   [
-    "a Gantt dateFormat that ends with U+2028 before a comment line at the end of the text",
-    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\ndateFormat YYYY-MM-DD\u2028%% c\n",
-    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n    dateFormat YYYY-MM-DD\u2028%% c\n",
+    "a Gantt dateFormat of D that ends with U+2028 before a comment line at the end of the text",
+    "gantt\ndateFormat D\u2028%% c\n",
+    "gantt\n  dateFormat D\u2028%% c\n",
   ],
   [
-    "a Gantt dateFormat that ends with U+2029 before a comment line at the end of the text",
-    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\ndateFormat YYYY-MM-DD\u2029%% c\n",
-    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n    dateFormat YYYY-MM-DD\u2029%% c\n",
+    "a Gantt tickInterval that ends with U+2028 before a comment line at the end of the text",
+    "gantt\ndateFormat YYYY-MM-DD\nsection S\nTask : a1, 2024-01-01, 30d\ntickInterval 1week\u2028%% c\n",
+    "gantt\n  dateFormat YYYY-MM-DD\n  section S\n    Task : a1, 2024-01-01, 30d\n    tickInterval 1week\u2028%% c\n",
   ],
   [
-    "a Gantt section name that ends with U+2028 before a comment line at the end of the text",
-    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\nsection S\u2028%% c\n",
-    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n  section S\u2028%% c\n",
-  ],
-  [
-    "a Gantt section name that ends with U+2029 before a comment line at the end of the text",
-    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\nsection S\u2029%% c\n",
-    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n  section S\u2029%% c\n",
-  ],
-  [
-    "a user journey section name that ends with U+2028 before a comment line at the end of the text",
-    "journey\nsection S\nA: 5: Me\nsection S\u2028%% c\n",
-    "journey\n  section S\n    A: 5: Me\n  section S\u2028%% c\n",
-  ],
-  [
-    "a user journey section name that ends with U+2029 before a comment line at the end of the text",
-    "journey\nsection S\nA: 5: Me\nsection S\u2029%% c\n",
-    "journey\n  section S\n    A: 5: Me\n  section S\u2029%% c\n",
+    "a Gantt tickInterval that ends with U+2029 before a comment line at the end of the text",
+    "gantt\ndateFormat YYYY-MM-DD\nsection S\nTask : a1, 2024-01-01, 30d\ntickInterval 1week\u2029%% c\n",
+    "gantt\n  dateFormat YYYY-MM-DD\n  section S\n    Task : a1, 2024-01-01, 30d\n    tickInterval 1week\u2029%% c\n",
   ],
 ]
 
 describe("a separator before a comment line that mermaid.js reads or needs", () => {
   it.each(separatorKeptExamples)("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("a U+2028 or a U+2029 before a last comment line that draws nothing", () => {
+  it.each([
+    [
+      "a Gantt dateFormat loses a U+2028 at its end before a comment line at the end of the text",
+      "gantt\nsection S\nTask : a1, 2024-01-01, 1d\ndateFormat YYYY-MM-DD\u2028%% c\n",
+      "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n    dateFormat YYYY-MM-DD\n    %% c\n",
+    ],
+    [
+      "a Gantt dateFormat loses a U+2029 at its end before a comment line at the end of the text",
+      "gantt\nsection S\nTask : a1, 2024-01-01, 1d\ndateFormat YYYY-MM-DD\u2029%% c\n",
+      "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n    dateFormat YYYY-MM-DD\n    %% c\n",
+    ],
+    [
+      "a Gantt section name loses a U+2028 at its end before a comment line at the end of the text",
+      "gantt\nsection S\nTask : a1, 2024-01-01, 1d\nsection S\u2028%% c\n",
+      "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n  section S\n  %% c\n",
+    ],
+    [
+      "a Gantt section name loses a U+2029 at its end before a comment line at the end of the text",
+      "gantt\nsection S\nTask : a1, 2024-01-01, 1d\nsection S\u2029%% c\n",
+      "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n  section S\n  %% c\n",
+    ],
+    [
+      "a user journey section name loses a U+2028 at its end before a comment line at the end of the text",
+      "journey\nsection S\nA: 5: Me\nsection S\u2028%% c\n",
+      "journey\n  section S\n    A: 5: Me\n  section S\n  %% c\n",
+    ],
+    [
+      "a user journey section name loses a U+2029 at its end before a comment line at the end of the text",
+      "journey\nsection S\nA: 5: Me\nsection S\u2029%% c\n",
+      "journey\n  section S\n    A: 5: Me\n  section S\n  %% c\n",
+    ],
+    [
+      "a Gantt section name on the line after `section` loses a U+2028 at its end",
+      "gantt\nsection\nS\u2028%% c\n",
+      "gantt\n  section S\n  %% c\n",
+    ],
+    [
+      "a Gantt date format on the line after `dateFormat` loses a U+2028 at its end",
+      "gantt\ndateFormat\nYYYY-MM-DD\u2028%% c\n",
+      "gantt\n  dateFormat YYYY-MM-DD\n  %% c\n",
+    ],
+    [
+      "a user journey section name on the line after `section` loses a U+2029 at its end",
+      "journey\nsection\nS\u2029%% c\n",
+      "journey\n  section S\n  %% c\n",
+    ],
+    [
+      "a Gantt section name after a header directive that holds a `;` is followed by no U+2028",
+      'gantt %%{init: {"themeCSS":";"}}%% section S\u2028%% c\n',
+      'gantt\n  %%{init: {"themeCSS":";"}}%%\n  section S\n  %% c\n',
+    ],
+    [
+      "a Gantt section name that ends with a directive that holds a `;` is followed by no U+2028",
+      "gantt\nsection S%%{x;}%%\u2028%% c\n",
+      "gantt\n  section S%%{x;}%%\n  %% c\n",
+    ],
+    [
+      "a Gantt section after an accessibility description block that holds a `;` is followed by no U+2028",
+      "gantt\naccDescr { a; } section S\u2028%% c\n",
+      "gantt\n  accDescr: a;\n  section S\n  %% c\n",
+    ],
+    [
+      "a user journey section after an accessibility description block that holds a `;` is followed by no U+2028",
+      "journey\naccDescr { a; } section S\u2028%% c\n",
+      "journey\n  accDescr: a;\n  section S\n  %% c\n",
+    ],
+    [
+      "a Gantt section name that is a space after `section` and a space loses the U+2028",
+      "gantt\nsection  \u2028%% c\n",
+      "gantt\n  section  \n  %% c\n",
+    ],
+    [
+      "a Gantt section name that is a tab after `section` and a space loses the U+2028",
+      "gantt\nsection \t\u2028%% c\n",
+      "gantt\n  section \t\n  %% c\n",
+    ],
+    [
+      "a Gantt date format that is a space after `dateFormat` and a space loses the U+2028",
+      "gantt\ndateFormat  \u2028%% c\n",
+      "gantt\n  dateFormat  \n  %% c\n",
+    ],
+    [
+      "a user journey section name that is a space after `section` and a space loses the U+2028",
+      "journey\nsection  \u2028%% c\n",
+      "journey\n  section  \n  %% c\n",
+    ],
+    [
+      "a Gantt section name that is a directive between two spaces loses the U+2028",
+      "gantt\nsection %%{x}%% \u2028%% c\n",
+      "gantt\n  section %%{x}%% \n  %% c\n",
+    ],
+  ])("%s", async (_name, input, output) => {
     await expectKept(input, output)
   })
 })
