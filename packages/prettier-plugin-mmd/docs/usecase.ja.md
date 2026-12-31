@@ -506,10 +506,19 @@ YAML として 1 つのテキストで読むので違います。
 同じように印字します。
 `A--important-->B` は `A -- "important" --> B`、
 `actor A@{icon:1}` は `actor A@{ icon: "1" }` と印字します。
-`;` を含む行など、行を書かれたままにする場合は、名前やラベルもその形を保ちます。
+ここでは `;` が文を区切ることはないので、
+`;` のある行の名前やラベルも同じように印字します。
+`"Other" -- a;b --> "Third"` は `Other -- "a;b" --> Third`、
+`A(style:#x;y)` は `A("style:#x;y")` と印字します。
+後者の `;` は、引用符の有無にかかわらず行の規則が無視します。
+テキストの末尾にあって行の規則が無視する `;` は、テキストの一部ではないので、
+引用符の後ろに置きます。
+`A(style:#35;)` は `A("style:#35";)` と印字します。
+閉じていないディレクティブがつなぐ行など、行を書かれたままにする場合は、
+名前やラベルもその形を保ちます。
 
 [fixture: quotes/touching-units]
-[fixture: quotes/texts-on-a-kept-line-as-written]
+[fixture: quotes/texts-on-a-line-that-holds-a-semicolon]
 
 入力
 ([quotes/names-without-quotes-input.mmd](../tests/fixtures/usecase/quotes/names-without-quotes-input.mmd)):
@@ -1774,9 +1783,24 @@ Prettier は、CSS の文字列、コメント、`url(` の括弧の中の、語
 [fixture: classes-and-styles/declaration-order-and-repetition]
 [fixture: classes-and-styles/same-property-classdef-declarations]
 
+`style` 文と `classDef` 文の中のディレクティブはそこに残し、
+mermaid.js はディレクティブを除いて文を読むので隙間は印字します。
+ただし、ディレクティブが名前を終わらせる所、`:` に接する所、値を始める所では、
+`:` の周りの空白を書かれたまま残し、
+`style Task fill%%{init: {}}%% :red` は変えません。
+2 つの宣言の間の `,` に接するディレクティブはそこに残し、その両側の隙間は、
+ディレクティブがないときと同じに印字します。
+`style Task fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` は
+`style Task fill: #f00%%{x}%%, %%{y}%% stroke: #333` と印字します。
+ディレクティブの中の `,` は、スタイルを区切りません。
+`style Task fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` は
+`style Task fill: r%%{init: {"a":1,"b":2}}%%ed, stroke : blue` と印字します。
+
+[fixture: classes-and-styles/style-directive-beside-colon-kept]
+[fixture: classes-and-styles/style-comma-beside-directive]
+
 最後の成分の後ろの外側の水平空白だけが消えることがあります。
-保持するセミコロンを含む接頭部、
-最後のスタイルの終わりより前の文中のディレクティブ、複数行にわたる宣言は、
+保持するセミコロンを含む接頭部と、ディレクティブの外に改行のある宣言は、
 通常の一覧の配置より優先します。
 
 [fixture: classes-and-styles/class-lists]
@@ -2347,9 +2371,13 @@ usecase-beta
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白、タブ、フォームフィードは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードは、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -2359,14 +2387,14 @@ usecase-beta
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の空白、
+タブ、フォームフィードの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
-U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
-行末の空白とタブを残します。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、行末の空白、
+タブ、フォームフィードを残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -2405,7 +2433,9 @@ U+2028 や U+2029 を横の空白とともに落とします。
 `}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
 なければ入れません。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+テキストの行末の、空白、タブ、
+フォームフィードでない空白文字（たとえば no-break space）を、
+書かれたまま残します。
 ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
 最後でないテキスト行の行末では、no-break space と U+3000 は、
 アクセシビリティのテキストが変わるので、書かれたまま残ります。
@@ -2664,9 +2694,11 @@ Prettier がブロックの中の行をそう印字するためです。
 ヘッダーの後のディレクティブは、ヘッダーと同じ行に残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が置く行で、
 Prettier は `x = 1; // c` のように文の後に書かれたコメントをその行に残します。
-値側の隙間、CSS の名前と値の範囲、不透明な JSON は、
+値側の隙間と不透明な JSON は、
 [JSON の表](#json-tables) の余白を除いて正確に保ちます。
 独立した JSON の id、`@`、波括弧の境界も含みます。
+スタイルの隙間は、ディレクティブを含むスタイルでも、
+[Classes and styles](#classes-and-styles) のとおりに印字します。
 
 [fixture: classes-and-styles/css-name-multiline-directive]
 [fixture: json-tables/json-prefix-id-at-multiline-directive]
