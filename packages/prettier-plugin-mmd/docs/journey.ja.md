@@ -1809,10 +1809,13 @@ U+2028 と U+2029 は、journey の単位の間の空白であり、
 `accDescr {style:#x;}` の後に U+2028 と `section s` が続く行は、
 書かれたまま残ります。
 U+2028 か U+2029 の後のコメント行は、その行を次の行とつなぐことがあり、
-その行は書かれたまま残します（詳しくは、
+文字が残る所では、その行は書かれたまま残します。
+ただし `accTitle` と `accDescr` の文は、テキストの前までを整形します（詳しくは、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照）。
 
+[test: a comment beside a separator: a journey accessibility title that goes on over the comment line is formatted up to its text]
+[test: a comment beside a separator: a journey accessibility description that goes on over the comment line is formatted up to its text]
 [test: journey: U+2028 between statements on lines of their own]
 [test: journey: U+2028 between statements of a line that holds a `;`]
 [test: journey: U+2028 between statements where a space would change the ignored `;`]

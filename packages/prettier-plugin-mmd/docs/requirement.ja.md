@@ -633,10 +633,19 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-物理行を結ぶコメント領域は、元の配置を保ちます。
+物理行を結ぶコメント領域は、コメント行の前の U+2028 か U+2029 が残り、
+名前も値もその文字を持たない所では、元の配置を保ちます。
+名前や値がその文字を持つ所では、文字が残り、文の残りは整形します。
+ほかの所では、
+その文字を改行として書きます（詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照）。
 
 [fixture: multi-line-statements/relationship-last-line-semicolon-kept]
-[test: requirement/relationship-spacing/comment-region-continuation-kept]
+[test: requirement/relationship-spacing/comment-region-before-an-arrow]
+[test: requirement/relationship-spacing/comment-region-after-the-word-of-a-relationship-kept]
+[test: a comment beside a separator: a requirement relationship whose name goes on over the comment line is formatted around it]
+[test: a comment beside a separator: a requirement text that goes on over the comment line is formatted up to it]
 
 入力
 ([relationship-spacing/spaces-and-touching-input.mmd](../tests/fixtures/requirement/relationship-spacing/spaces-and-touching-input.mmd)):
@@ -1574,11 +1583,15 @@ statements-one-per-line/continued-on-ignored-semicolon-line-kept]
 `;` がないときと同じく、各部を 1 行にして、自分の行に置きます。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
-その行で U+2028 か U+2029 の後にコメント行が始まるときは、
+その行で、残る U+2028 か U+2029 の後にコメント行が始まるときは、
 前の文からコメント行の終わりまでの行を、書かれたまま印字します。
 自分の行に置くと文字列が単独になり、mermaid.js が拒否するからです。
+文字が残る所は、
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+が述べています。
 
 [fixture: statements-one-per-line/string-continued-on-semicolon-line-joined]
+[test: a comment beside a separator: a class that stays keeps the string of a style on a line with a semicolon, of a requirement diagram]
 [test: requirement/statements-one-per-line/continued-semicolon-class-comment-region-ls]
 [test: requirement/statements-one-per-line/continued-semicolon-class-comment-region-ps]
 [test: requirement/statements-one-per-line/continued-comment-semicolon-region-ls]
@@ -1785,7 +1798,7 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [test: requirement: puts a direction line that starts with %% and holds a directive with a line break on a line of its own]
 [test: requirement: keeps a direction line that starts with %% where the line before is printed as written]
 [test: requirement: keeps a direction line that starts with %% that a comment line after its value splits]
-[test: requirement: keeps a direction line that starts with %% where a comment joins the line of the value before]
+[test: requirement: puts a direction line that starts with %% on a line of its own after a description block, below a direction value on its own line]
 [fixture: statements-one-per-line/percent-direction-directive-over-lines-split]
 [fixture: statements-one-per-line/percent-direction-over-lines-after-a-description-block]
 [fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
@@ -3337,7 +3350,7 @@ mermaid.js が隙間の前の文も含めて方向の行として読むことが
 書かれたまま印字する行では、隙間もそのまま残します。
 `a - satisfies -> "style:#x;"` の後に U+2028 と `c - satisfies -> "d"`
 が続く行は、書かれたまま残ります。
-U+2028 か U+2029 の後のコメント行は、その行を次の行とつなぐことがあり、
+残る U+2028 か U+2029 の後のコメント行は、その行を次の行とつなぐことがあり、
 その行は書かれたまま残します（詳しくは、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照）。
@@ -3381,28 +3394,9 @@ U+2028 か U+2029 の後のコメント行は、その行を次の行とつな�
 [test: U+2028 after the colon of accTitle]
 [test: U+2028 inside an accessibility text]
 
-すぐ後に U+2028 か U+2029 が続く文字列は、その文字の後のコメントが、
-行を終える改行を取り除く所では、引用符を保ちます。
-その行は次の行と合わせて読まれるので、書かれたまま印字します。
-引用符を外すと、対象にするどの版もその形を拒否するからです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
-
-[test: U+2028 and a comment after the target in quotes of a relationship, with a statement after the comment]
-[test: U+2028 and a comment after a value in quotes, with a statement after the comment]
-[test: U+2028 and a comment after the class in quotes of a class statement, with a statement after the comment]
-
-U+2028 か U+2029 の後のコメント行が途中で切る文は、
-終わりまで書かれたまま印字します。
-`style`、`classDef`、`class` の文の後で最後の行にそのコメント行があり、
-その後にテキストが続く文も同じで、スタイルに続く文字列と改行はその場に残ります。
-文字列を独立した行に移した形は、対象にする版の一部が拒否します。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
-コメント行の後に何も続かないとき（テキストの終わりなど）は、
-文とコメント行をほかと同じに印字します。
+残る U+2028 か U+2029 の後のコメント行が途中で切る文は、
+名前も値もその文字を持たないとき、終わりまで書かれたまま印字します。
+その文字を改行として書くときは、文とコメント行をほかと同じに印字します。
 切られた文の中で、行を終え、文の残りが後の行にある、引用符つきの名前とクラスは、
 引用符を残します。
 ただし `class` 文では、単位の間にある、
@@ -3418,6 +3412,9 @@ U+2028 か U+2029 の後のコメント行が途中で切る文は、
 [test: cut element: a name before a class line keeps its quotes]
 [test: cut class list: a class of an element that ends its line keeps its quotes]
 [test: cut class statement: first-line name loses its quotes]
+[test: a comment beside a separator: an element keyword that stays keeps the quotes of a name, of a requirement diagram]
+[test: a comment beside a separator: an element keyword that stays leaves a name on a later line without quotes, of a requirement diagram]
+[test: a comment beside a separator: an element keyword that stays leaves a name before a class without quotes, of a requirement diagram]
 [test: requirement: U+2028, a directive, a comment, and an empty line inside the line of an element, with its name in quotes on a later line]
 [test: requirement: U+2028, a directive, a comment, and a directive line inside the line of an element, with its name in quotes on a later line]
 [test: requirement: U+2028, a directive, a comment, and an empty line after the string and the class of a style statement]

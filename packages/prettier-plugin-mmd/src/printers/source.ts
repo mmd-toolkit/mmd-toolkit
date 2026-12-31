@@ -210,6 +210,12 @@ export interface JoiningRegion {
    * the statement is laid out with its comment line.
    */
   readonly continuesStatement?: true
+  /**
+   * The name or the value that the region stands inside and that goes on over
+   * it: it is printed as written, with the character before the region, and the
+   * statement around it is laid out as any other.
+   */
+  readonly insideText?: Range
 }
 
 /**
@@ -1114,6 +1120,48 @@ function findReadEnd(
 }
 
 /**
+ * Where the names and the values of a tree stand, in source order: the ranges
+ * of the nodes that hold no other node, the diagram itself not counted.
+ */
+export function findTextRanges(root: Root): readonly Range[] {
+  const found: Range[] = []
+  let entered: Node | undefined
+  traverseNodes(root, {
+    enterNode(node) {
+      entered = node
+    },
+    leaveNode(node) {
+      if (node === entered && node !== root.body) found.push(node.range)
+    },
+  })
+  return found.sort((a, b) => a[0] - b[0] || a[1] - b[1])
+}
+
+/**
+ * The range among `ranges` that holds the whole of `region` and something on
+ * both sides of it.
+ */
+function findRangeHolding(
+  ranges: readonly Range[],
+  region: JoiningRegion,
+): Range | undefined {
+  const range = findRangeAround(ranges, region.start - 1)
+  return range !== undefined && region.end < range[1] ? range : undefined
+}
+
+/**
+ * The range that holds `offset` among `ranges`, which do not overlap and stand
+ * in the order of their starts.
+ */
+export function findRangeAround(
+  ranges: readonly Range[],
+  offset: number,
+): Range | undefined {
+  const range = ranges[findFirstIndex(ranges, ([from]) => from > offset) - 1]
+  return range !== undefined && offset < range[1] ? range : undefined
+}
+
+/**
  * The ranges of the nodes of the tree that `isListed` picks, in the order of
  * their starts.
  */
@@ -1571,6 +1619,19 @@ function findCommentRegions(
   }
   if (regions.length > 0 && root.body.type === "FlowchartDiagram")
     markContinuedStatements(joining)
+  const texts = joining.length > 0 ? findTextRanges(root) : []
+  // The interior of a description block has a layout of its own, which keeps
+  // what the region joins.
+  const descriptionBlocks =
+    joining.length > 0
+      ? findNodeRanges(root, (type) => type.endsWith("AccDescrBlockStatement"))
+      : []
+  for (const [index, region] of joining.entries()) {
+    if (!region.hasTextAfter) continue
+    if (findRangeHolding(descriptionBlocks, region) !== undefined) continue
+    const insideText = findRangeHolding(texts, region)
+    if (insideText !== undefined) joining[index] = { ...region, insideText }
+  }
   const apart = new Set<Comment>()
   if (root.body.type === "StateDiagram") splitAfterHashComments(joining)
   return { all, joining, apart }

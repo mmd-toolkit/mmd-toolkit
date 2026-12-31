@@ -212,13 +212,30 @@ mindmap
 [fixture: root-on-header-line/unclosed-directive-joining-two-lines]
 [test: mindmap: U+2028 after an ignored semicolon of a root on the header line]
 
-U+2028 か U+2029 の直後の `%%` のコメント行は、
-ヘッダーの行と次の行を 1 行にします。
-そうして 1 行になった行は、`;` やディレクティブがあっても、
-書かれたまま残します。
+ヘッダーのキーワードの後の U+2028 か U+2029 の直後にある `%%` のコメント行は、
+自分の行に書き、その後の根は、ほかの根と同じく印字します。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照してください。
+
+[test: mindmap: a root that a comment line joins to the header line, with no node below it]
+[test: mindmap: a root that a comment line joins to the header line, at the indentation of the root, with a node below it]
+[test: mindmap: a root that a comment line joins to the header line, at another indentation, with a node below it]
+[test: mindmap: U+2029 and a comment line before a root with a `;`]
+[test: mindmap: a root that a comment line joins to the header line, with an icon]
+[test: mindmap: a root that a comment line joins to the header line, at the indentation that a line with a directive gives it]
+[test: mindmap: a joined root with no indentation and a node below it]
+
+ヘッダーの行の根のテキストがその文字を持つときも、根は同じく自分の行に移し、
+テキストは書かれたままにします。
+
+[test: mindmap: U+2028 and a comment line inside the text of a root on the header line]
+[test: mindmap: U+2028 and a comment line inside the text of a root on the header line, with a node below it]
+[test: a comment beside a separator: a mindmap header after a directive on an earlier line]
+[test: a comment beside a separator: a mindmap header after a directive before its keyword]
+
+ヘッダーの行で、キーワードとその文字の間にディレクティブがあるときは、
+文字が残り、1 行になった行は、`;` があっても書かれたまま残します。
 そのような行の根をその行に残すのは、次のどちらかのときです。
 下にノードがないときと、キーワードと根の間の空白の幅が、
 出力での根の字下げと同じときです。
@@ -230,20 +247,12 @@ U+2028 か U+2029 の直後の `%%` のコメント行は、
 ディレクティブを除くと空白で終わるヘッダーの行を、
 mermaid.js は拒否するためです。
 
-[test: mindmap: a root that a comment line joins to the header line, with no node below it]
-[test: mindmap: a root that a comment line joins to the header line, at the indentation of the root, with a node below it]
-[test: mindmap: a root that a comment line joins to the header line, at another indentation, with a node below it]
-[test: mindmap: U+2029 and a comment line before a root with a `;`]
 [test: mindmap: a directive on the header line before U+2028, a comment line, and the root]
-[test: mindmap: U+2028 and a comment line inside the text of a root on the header line]
-[test: mindmap: U+2028 and a comment line inside the text of a root on the header line, with a node below it]
-[test: mindmap: a root that a comment line joins to the header line, with an icon]
-[test: mindmap: a root that a comment line joins to the header line, at the indentation that a line with a directive gives it]
+[test: a comment beside a separator: a directive on the header line keeps a root with a `;`, of a mindmap]
 [test: mindmap: a directive spaced from the header keyword before U+2028, a comment line, and a root with a node below it]
 [test: mindmap: a directive touching the header keyword before U+2028, a comment line, and a root with a node below it]
 [test: mindmap: two spaced directives on the header line before U+2028, a comment line, and a root with a node below it]
 [test: mindmap: a directive after U+00A0 on the header line before U+2028, a comment line, and a root with a node below it]
-[test: mindmap: a joined root with no indentation and a node below it]
 [test: mindmap: U+2029 and a comment line before a root with a node below it]
 [test: mindmap: two comment lines before a joined root with a node below it]
 [test: mindmap: a joined root with a `;` and a node below it]

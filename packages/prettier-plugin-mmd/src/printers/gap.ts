@@ -14,6 +14,7 @@ import { isOneWord, keepsDirectiveGap } from "./flowchart-layout.ts"
 import {
   findTextLineSemicolons,
   isBraceReadWithComment,
+  canIgnoreSemicolon,
   lineStartOf,
   isDroppedSemicolon,
   isFirstOnItsLine,
@@ -1564,6 +1565,7 @@ function toRun(
   const endsWithWhitespace =
     tail !== "" ||
     options.keepEndWhitespace === true ||
+    keepsSpaceAfterSemicolons(source, printed.item) ||
     keepsEndWhitespace(
       source,
       printed.item,
@@ -3293,6 +3295,30 @@ function bareSemicolonTail(source: Source, item: GapItem): string {
   let end = item.range[1]
   while (isSpaceOrTab(source.text[end])) end++
   return end > item.range[1] ? source.text.slice(item.range[1], end) : " "
+}
+
+/**
+ * Whether `comment` is a `;;` with whitespace after it in a railroad diagram,
+ * of which the line rule ignores the second `;`: what it leaves is a `;`
+ * comment only with that whitespace (docs/railroad.md, Comments).
+ */
+export function keepsSpaceAfterSemicolons(
+  source: Source,
+  item: GapItem,
+): boolean {
+  const [start, end] = item.range
+  return (
+    source.root.body.type === "RailroadDiagram" &&
+    item.type === "Comment" &&
+    source.text.startsWith(";;", start) &&
+    end > start + 2 &&
+    [...source.text.slice(start + 2, end)].every(isSpaceOrTab) &&
+    canIgnoreSemicolon(
+      source,
+      lineStartOf(source, start),
+      lineEndOf(source, start),
+    )
+  )
 }
 
 /** A gap on one line, as printed and as read by the line rule. */

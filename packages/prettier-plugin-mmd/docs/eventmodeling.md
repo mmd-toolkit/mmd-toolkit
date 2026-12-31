@@ -1766,18 +1766,19 @@ gives.
 before a `//` comment after a statement of an eventmodeling diagram] [test: a
 sequence diagram keeps U+2029 before a comment that a statement follows as
 written] [test: a sequence diagram puts a comment after U+2028 at the end of the
-text on a line of its own] [test: a timeline keeps U+2029 before a comment after
-its header that a statement follows as written] [test: a timeline puts a comment
+text on a line of its own] [test: a timeline prints U+2029 before a comment
+after its header that a statement follows as a line break] [test: a timeline
+puts a comment after its header and U+2028 at the end of the text on a line of
+its own] [test: a user journey prints U+2029 before a comment after its header
+that a statement follows as a line break] [test: a user journey puts a comment
 after its header and U+2028 at the end of the text on a line of its own] [test:
-a user journey keeps U+2029 before a comment after its header that a statement
-follows as written] [test: a user journey puts a comment after its header and
-U+2028 at the end of the text on a line of its own] [test: a user journey prints
-a no-break space before a comment after its header as one space] [test: a
-timeline prints U+3000 before a comment after its header as one space] [test: a
-user journey prints a run before a comment after its title as one space] [test:
-a timeline prints a run before a comment after its title as one space] [test: a
-sequence diagram prints a run before a comment after its title as one space]
-[fixture: eventmodeling/comments/inline-gap-run-and-touching] [fixture:
+a user journey prints a no-break space before a comment after its header as one
+space] [test: a timeline prints U+3000 before a comment after its header as one
+space] [test: a user journey prints a run before a comment after its title as
+one space] [test: a timeline prints a run before a comment after its title as
+one space] [test: a sequence diagram prints a run before a comment after its
+title as one space] [fixture:
+eventmodeling/comments/inline-gap-run-and-touching] [fixture:
 eventmodeling/comments/standalone-native-comments] [test: a no-break space
 before a `%%` comment after a statement of an eventmodeling diagram] [test:
 U+3000 before a `//` comment after a statement of an eventmodeling diagram]

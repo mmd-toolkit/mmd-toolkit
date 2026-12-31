@@ -1392,16 +1392,20 @@ timeline について対象にする版は、
 `}` の後ろの文は、その行に 1 つずつ残り、その間の隙間も同じ形で印字します。
 閉じ波括弧がブロックの終わりを既に示すので、
 後ろの period までの隙間を広げても新しい境界は示しません。
-ただし、U+2028 か U+2029 の後のコメント行が、見出しの行の文か、
-その中のブロックが終わる行の文をつなぐときは、
-それらの文のブロックはすべて書かれたまま残ります。
-そこにある period は、後の行の event も文に含みます。
+ただし、U+2028 か U+2029 の後のコメント行が、そこにあるブロックのような、
+見出しの行で始まる文の後に続くときは、文字が残り、
+その行の文のブロックはすべて書かれたまま残ります。
 詳しくは、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照してください。
+period か event のテキストがその文字を持つときは、
+そのテキストを書かれたままにして、ブロックは整形します。
+ブロック自身のテキストがその文字を持つときは、
+そのブロックは書かれたまま残ります。
 これらの文より後の行をつなぐコメント行があっても、ブロックは整形します。
 
 [test: accessibility blocks: a timeline block on the header line that a comment line joins before the brace]
+[test: a comment beside a separator: a block on the header line of a timeline with a direction stays as written]
 [test: accessibility blocks: a timeline block on the header line that a comment line after U+2028 on its closing line joins]
 [test: accessibility blocks: a timeline block on the header line that a comment line after U+2029 on its closing line joins]
 [test: accessibility blocks: a timeline block on the header line before a later line that a comment line joins]
@@ -2154,14 +2158,16 @@ Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 を参照）。
 period の後ろの `#` の前の空白とタブは period の一部ですが、
 空白 1 つにします（[period と event](#period-と-event)を参照）。
-ヘッダーの行で U+2028 か U+2029 に続くコメントはコメント行で、
-次の行をつなぎます。
-そのため、
+ヘッダーの行で U+2028 か U+2029 に続くコメントはコメント行です。
+ヘッダーに方向がなければ、その文字を改行として印字します。
+方向があるヘッダーの行は、10.9.8 と 11.7.0 が period として読むので、
+文字を残し、
 行を書かれたまま残します（詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照）。
 
 [test: timeline: a header that a comment line after U+2028 joins to a period]
+[test: a comment beside a separator: the header line of a timeline with a direction keeps it]
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/after-header-percent] [fixture: comments/after-period]
 [fixture: comments/after-description-block]
@@ -2485,7 +2491,7 @@ U+2028 と U+2029 は、timeline の単位の間では空白で、テキスト�
 `accDescr {style:#x;}` の後に U+2028 と `section s` が続く行は、
 書かれたまま残ります。
 U+2028 か U+2029 の後のコメント行は、その行を次の行とつなぐことがあり、
-その行は書かれたまま残します（詳しくは、
+文字が残る所では、その行は書かれたまま残します（詳しくは、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照）。
 方向を持つヘッダーの行は例外で、文はその位置に残り、
@@ -2535,10 +2541,13 @@ U+2028 と U+2029 の後ろでも、
 [test: U+2028 at the end of the last event of a line after one space of a run]
 [test: U+2029 at the end of the last event of a line after one space of a run]
 
-U+2028 か U+2029 の後のコメント行は、次の行をその行につなぎ、
-次の行に文があるときは、その行は最後まで書かれたまま残ります。
-ヘッダーと同じ行で始まる description block の `}` の後と、
-period の前でも同じです（詳しくは、
+U+2028 か U+2029 の後のコメント行は、次の行をその行につなぎます。
+period か event のテキストがその文字を持つときは、
+そのテキストを書かれたままにして、文はほかの文と同じく印字します。
+それ以外で文字が残るとき、
+たとえばヘッダーと同じ行で始まる description block の `}` の後で、
+period の前にあるときは、
+行は最後まで書かれたまま残ります（詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照）。
 そのブロックの後では、この文字の代わりに改行か空白を置くと、
@@ -2549,7 +2558,7 @@ period の前でも同じです（詳しくは、
 を参照）。
 
 [test: a line separator and a comment line after the closing brace of a description block that starts on the line of the timeline header, before a period]
-[test: timeline: an event that a comment after U+2028 joins to the next event line stays as written]
+[test: timeline: an event that a comment after U+2028 joins to the next event line]
 
 ピリオドの中で、U+2028 か U+2029 に続くコメント行の後のディレクティブは、
 コメント行が次の行をその行につなぐので、イベントの行にあります。
@@ -2560,6 +2569,11 @@ period の前でも同じです（詳しくは、
 ディレクティブはイベントの行の中にあり、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は行の中のテキストを保ちます。
 Prettier もテキストの中を字下げしません。
+コメント行の後に空白だけの行があるときは、
+その後のディレクティブの行はイベントの行にはないので、
+そこのディレクティブの行として字下げします。
+
+[test: timeline: an event that a comment after U+2028 joins to a line of whitespace and a directive line, with an event after it]
 
 [test: timeline: an event that a comment after U+2028 joins to a directive line, with an event after it]
 [test: timeline: an event that a comment alone after U+2028 joins to a directive line, with an event after it]
@@ -2570,7 +2584,6 @@ Prettier もテキストの中を字下げしません。
 [test: timeline: an event that a comment after U+2028 joins to a comment line and a directive line, with an event after it]
 [test: timeline: an event that a comment after U+2029 joins to a comment line and a directive line, with an event after it]
 [test: timeline: an event that a comment after U+2028 joins to a directive that is not closed, with an event after it]
-[test: timeline: an event that a comment after U+2028 joins to a line of whitespace and a directive line, with an event after it]
 [test: timeline: an event with an ignored semicolon that a comment after U+2028 joins to a directive line, with an event after it]
 [test: timeline: an event that a comment after U+2028 joins to a directive line at the end of the text]
 [test: timeline: an event that a comment after U+2028 joins to an empty line and a directive line, with an event after it]

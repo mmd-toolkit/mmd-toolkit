@@ -199,12 +199,15 @@ mermaid.js が拒否します。
 ただし、つながった行で属性ブロックかサブグラフが始まるときは、
 ブロックは 2 行のまま残ります。
 `{}` にすると、そこで始まる本体は次の整形で初めて整えられるからです。
-閉じる行の U+2028 か U+2029 の後のコメントが次の行をつなぐときも、
-ブロックは 2 行のまま残ります。
+閉じる行の U+2028 か U+2029 の後のコメントが次の行をつなぎ、
+その文字を持つ名前もテキストもないときも、ブロックは 2 行のまま残ります。
 そのような行は書かれたまま残すからです。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照してください。
+`A {`、改行、`} B `、U+2028、`%% c`、次の行の `C` は行を保ちます。
+`B` の後の空白がなければ、その文字と `C` は名前の一部になり、
+ブロックは `{}` になります。
 つながった行には次の行も入るので、
 行の規則がそこで別の `;` を無視するようになるときも、行を離したままにします。
 `A["style:#x"] {`、改行、`} %%{x y`、改行、`B["a;b"]` は行を保ちます。
@@ -256,6 +259,8 @@ mermaid.js が拒否します。
 [fixture: attribute-blocks/written-line-empty-block-before-an-unclosed-directive-in-a-subgraph]
 [fixture: attribute-blocks/written-line-empty-block-kept-before-a-block-on-the-joined-line]
 [fixture: attribute-blocks/written-line-empty-block-kept-before-a-subgraph-on-the-joined-line]
+[test: the lines of an empty ER block before a statement and a comment after U+2028 that joins the next line]
+[test: an empty ER block before a name that goes on over a comment line after U+2028 as `{}`]
 [fixture: attribute-blocks/written-line-empty-block-kept-before-an-uppercase-subgraph-on-the-joined-line]
 [fixture: attribute-blocks/written-line-empty-block-before-an-unclosed-directive-and-an-accessibility-block]
 [fixture: attribute-blocks/written-line-empty-block-before-an-unclosed-directive-and-an-accessibility-title]
@@ -716,10 +721,12 @@ Prettier にない種類の隙間を、ほかの図がその隙間に印字す�
 
 [fixture: attribute-spacing/semicolon-continuation-aligned]
 
-物理行を結ぶコメント領域は、元の配置を保ちます。
+物理行を結ぶコメント領域は、U+2028 か U+2029 が残り、
+名前や値がその文字を持たないとき、元の配置を保ちます。
 U+2028 か U+2029 の後のコメント領域があると、
 mermaid.js は前後の行を 1 行として読みます。
-整形は、その行の空白と改行を最初の文の始まりから最後まで書かれたまま印字します。
+整形はそのとき、
+その行の空白と改行を最初の文の始まりから最後まで書かれたまま印字します。
 ただし、実体のブロックと、その `{` の前の隙間は別です。
 詳しくは[複数行の文](#複数行の文)と
 [U+2028 または U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -741,8 +748,9 @@ mermaid.js は前後の行を 1 行として読みます。
 色をその文字と接する語にします。
 詳しくは [同じに描かれる色](./compatibility.ja.md#同じに描かれる色)
 を参照してください。
-スタイルの中の空白は書かれたままです（`style A fill:#F00,   stroke:#ABC`、
-U+2028、`%% c` は、コンマの後の連なりを残します）。
+そのような行のスタイルの中の空白は書かれたままです。
+`classDef`、U+2028、`%% c`、`c fill:#F00,   stroke:#ABC` は、
+コンマの後の連なりを残します。
 
 [test: er/attribute-spacing/comment-region-continuation-kept]
 [test: er/attribute-spacing/comment-region-keeps-the-whole-attribute]
@@ -766,7 +774,6 @@ U+2028、`%% c` は、コンマの後の連なりを残します）。
 [test: a color that characters follow after whitespace after a comment line after U+2028 in a style]
 [test: a color that characters follow after whitespace in a style on a line that a comment line after U+2028 joins with the next line]
 [test: the last color of the last line of a style that a comment line after U+2028 cuts, where a statement follows it]
-[test: a run of spaces after a comma in a style on a line that a comment line after U+2028 joins stays as written]
 [test: a color before a semicolon after whitespace in a style statement that a comment line after U+2028 cuts]
 [test: a color before a semicolon followed by a second semicolon in a style statement that a comment line after U+2028 cuts]
 [test: a color before a semicolon followed by a space and a second semicolon in a style statement that a comment line after U+2028 cuts]
@@ -798,6 +805,8 @@ U+2028、`%% c` は、コンマの後の連なりを残します）。
 [test: a color before a comma and a semicolon that touches the last color in a class definition before a comment line after U+2028]
 [test: the last color of the last line of a class definition that a comment line after U+2028 cuts, where a statement follows it, is printed in lower case]
 [test: a color before a comma on the first line of a class definition that a comment line after U+2028 cuts is printed in lower case]
+[test: a comment beside a separator: a class definition that stays keeps the run after its comma, of an er diagram]
+[test: a run of spaces after a comma in a style before U+2028 and a comment line becomes one space]
 
 属性の部分の間にあるディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)と同じに置きます。
@@ -1577,9 +1586,7 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [test: ER: keeps a direction line that starts with %% where a space gives another value to the line before]
 [test: ER: keeps a direction line that starts with %% that a line break beside a directive splits]
 [test: ER: puts a direction line that starts with %% and holds a directive with a line break on a line of its own]
-[test: ER: keeps a direction line that starts with %% where the line before is printed as written]
 [test: ER: keeps a direction line that starts with %% that a comment line after its value splits]
-[test: ER: keeps a direction line that starts with %% where a comment joins the line of the value before]
 [test: ER: keeps a direction line that starts with %% where a comment in the block before keeps the line before]
 [test: ER: keeps a direction line that starts with %% where the line rule keeps the block before the line before]
 [test: ER: puts a direction line that starts with %% on a line of its own where an ignored `;` stands on a line before]
@@ -1611,6 +1618,8 @@ statements-one-per-line/percent-direction-over-lines-after-an-attribute-block-wi
 [fixture: direction/value-that-a-tilde-word-keeps-before-a-percent-line-with-its-value-kept]
 [test: ER: keeps a direction line that starts with %% where the direction line before stands on a line that starts with U+2028]
 [test: ER: puts a direction line that starts with %% on a line of its own where it gives the value of a direction line on a line that starts with U+2028]
+[test: ER: puts a direction line that starts with %% on a line of its own after a description block, below a direction line with a comment line]
+[test: ER: puts a direction line that starts with %% on a line of its own after a description block, below a direction value on its own line]
 
 ### 空行
 
@@ -4595,9 +4604,9 @@ mermaid.js は style 自身の行にあるコメントを拒否し、
 [test: ER a style that no semicolon ends keeps the two characters of a style that holds a semicolon before a comment with a semicolon]
 [test: ER a classDef that no semicolon ends keeps two U+2028 or U+2029 that a comment with a semicolon follows on its line]
 [test: ER a style that no semicolon ends is printed with its color in lower case once the U+2028 is dropped]
-[test: ER a style that no semicolon ends keeps the runs between its parts as written where a comment follows the U+2028 on its line and a statement follows]
-[test: ER a style that no semicolon ends keeps the runs between its parts as written where a comment line stands between the directive after the U+2028 and a statement]
 [test: ER a style that no semicolon ends prints the runs between its parts as one space where a directive follows the U+2028 on its line and a statement follows]
+[test: ER a style that no semicolon ends prints the runs between its parts as one space where a comment follows the U+2028 on its line and a statement follows]
+[test: ER a style that no semicolon ends prints the runs between its parts as one space where a comment line stands between the directive after the U+2028 and a statement]
 
 mermaid.js は、最後のスタイルの直後にある U+2028 や U+2029 を、
 そのスタイルのテキストに残します。
@@ -4731,6 +4740,7 @@ U+2028、U+2029 です（[行区切り文字](#行区切り文字)を参照）�
 動かすと mermaid.js がテキストを拒否する所などで、配置を書かれたまま残します。
 mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所では、
 例外の種類が変化を許すのでなければ、配置を書かれたまま残します。
+U+2028 か U+2029 が残り、名前や値がその文字を含まない、
 コメントで結合される領域は、それがつなぐ行を原文のまま残します（下を参照）。
 ただし、
 エンティティの開始行の `{` までの部分を
@@ -4751,7 +4761,7 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 [fixture: multi-line-statements/semicolon-spaced-colon-joined]
 [fixture: multi-line-statements/colon-in-value-kept]
 [fixture: multi-line-statements/semicolon-joined-styles-formatted]
-[test: er: an entity opening before a comment region]
+[test: a comment beside a separator: an entity block opening that stays keeps its first attribute on its line, of an er diagram]
 
 行をつなぐと最初の行が方向の行になる文も、書かれたまま残します。
 mermaid.js は `classDef` 文や `style`
@@ -4905,7 +4915,8 @@ multi-line-statements/color-before-spaced-semicolons-kept]
 [test: U+205F after a comma in a class definition that whitespace and a comment line break is printed as one space]
 [test: U+FEFF after a comma in a class definition that whitespace and a comment line break is printed as one space]
 
-コメントで結合される領域をまたいで続く名前も、そのような文の一部です。
+U+2028 か U+2029 の後のコメント行をまたいで続く名前は、その文字を含むので、
+文は名前を書かれたままにして、ほかの文と同じように整形します。
 `A`、U+2028、`%% c`、行 `Bar` は、1 つの名前 `A`、U+2028、`Bar` です。
 名前がどこにあっても同じです。
 エンティティ、関係の端、属性の名前と型、サブグラフの名前と題、`class`、
@@ -4931,8 +4942,25 @@ multi-line-statements/color-before-spaced-semicolons-kept]
 [test: a comment line after U+2028 inside the name of an ER class statement]
 [test: a comment line after U+2028 inside the name of an ER class definition]
 [test: a comment line after U+2028 inside the name of an ER style statement]
+[test: a semicolon that ends an ER style statement, after a comment line after U+2028 inside its name]
+[test: a semicolon that ends an ER class definition, after a comment line after U+2028 inside its name]
+[test: an attribute on the line of the opening brace after a comment line after U+2028 inside the name of an ER entity]
+[test: two attributes, the first on the line of the opening brace, after a comment line after U+2028 inside the name of an ER entity]
+[test: an attribute that starts on the line of the opening brace and goes on over the next line, after a comment line after U+2028 inside the name of an ER entity]
+[test: an attribute that starts on the line of the opening brace and goes on over an empty line, after a comment line after U+2028 inside the name of an ER entity]
+[test: an attribute that starts on the line of the opening brace and goes on over a directive line, after a comment line after U+2028 inside the name of an ER entity]
+[test: an attribute that starts on the line of the opening brace and goes on over two lines, after a comment line after U+2028 inside the name of an ER entity]
+[test: an attribute that goes on over a line, and an attribute after it, after a comment line after U+2028 inside the name of an ER entity]
+[test: an attribute block of an entity that follows another entity on the line, after a comment line after U+2028]
+[test: an attribute block of an entity after a statement on its line, with a comment line after U+2028 inside its name]
+[test: an empty attribute block of an entity that follows another entity on the line, after a comment line after U+2028]
+[test: an attribute and a closing brace with other indentation of an entity that follows another entity on the line, after a comment line after U+2028]
+[test: a statement after the closing brace of an entity that follows another entity on the line, after a comment line after U+2028]
+[test: an attribute block on one line of an entity that follows another entity on the line, after a comment line after U+2028]
+[test: an attribute block inside a subgraph, of an entity that follows another entity on the line, after a comment line after U+2028]
+[test: two attribute blocks of entities that follow a name that a comment line cuts, with a comment line after U+2028 between them]
 
-行に載るものと行の終わりは、
+文字が残り、名前や値がその文字を含まないとき、行に載るものと行の終わりは、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 のとおりです。
 行が終わった所では、次の行は、
@@ -4944,16 +4972,27 @@ multi-line-statements/color-before-spaced-semicolons-kept]
 [test: a line of only whitespace after a comment line after U+2028 inside the name of an ER entity]
 [test: a directive line after a comment line after U+2028 inside the name of an ER entity]
 [test: a comment line after U+2028 at the end of the text of an ER diagram]
-[test: an empty line after a comment line after U+2028 after the colon of accTitle, and the rest of the statement on the next line]
-[test: a directive line after a comment line after U+2028 after the colon of accTitle, and the rest of the statement on the next line]
-[test: an empty line after a comment line after U+2028 after the colon of accDescr, and the rest of the statement on the next line]
-[test: a directive line after a comment line after U+2028 after the colon of accDescr, and the rest of the statement on the next line]
 [test: an empty line after a comment line after U+2028 after direction, and the rest of the statement on the next line]
 [test: a directive line after a comment line after U+2028 after direction, and the rest of the statement on the next line]
 [test: an empty line after a comment line after U+2028 after a style that a comma ends, and the rest of the statement on the next line]
 [test: a directive line after a comment line after U+2028 after a style that a comma ends, and the rest of the statement on the next line]
 [test: an empty line after a comment line after U+2028 after the keyword of classDef, and the rest of the statement on the next line]
 [test: a directive line after a comment line after U+2028 after the keyword of classDef, and the rest of the statement on the next line]
+[test: an empty line after a comment line after U+2028 before the colon of a style, and the rest of the statement on the next line]
+[test: a directive line after a comment line after U+2028 before the colon of a style, and the rest of the statement on the next line]
+[test: an empty line after a comment line after U+2028 after the colon of a style, and the rest of the statement on the next line]
+[test: a directive line after a comment line after U+2028 after the colon of a style, and the rest of the statement on the next line]
+[test: an empty line after a comment line after U+2028 between the type and the name of an attribute, and the rest of the statement on the next line]
+[test: a directive line after a comment line after U+2028 between the type and the name of an attribute, and the rest of the statement on the next line]
+[test: an empty line after a comment line after U+2028 between the name and the key of an attribute, and the rest of the statement on the next line]
+[test: a directive line after a comment line after U+2028 between the name and the key of an attribute, and the rest of the statement on the next line]
+
+文字を改行として書くときは、文とコメント行は、ほかと同じように印字します。
+
+[test: an empty line after a comment line after U+2028 after the colon of accTitle, and the rest of the statement on the next line]
+[test: a directive line after a comment line after U+2028 after the colon of accTitle, and the rest of the statement on the next line]
+[test: an empty line after a comment line after U+2028 after the colon of accDescr, and the rest of the statement on the next line]
+[test: a directive line after a comment line after U+2028 after the colon of accDescr, and the rest of the statement on the next line]
 [test: an empty line after a comment line after U+2029 after the colon of accTitle, and the rest of the statement on the next line]
 [test: an empty line after a comment line after U+2028 after the colon of accDescr, with CRLF line breaks]
 [test: an empty line after a comment line after U+2028 before the colon of accTitle, and the rest of the statement on the next line]
@@ -4970,29 +5009,41 @@ multi-line-statements/color-before-spaced-semicolons-kept]
 [test: a directive line after a comment line after U+2028 after a name that a comma ends in a style statement, and the rest of the statement on the next line]
 [test: an empty line after a comment line after U+2028 after the name of a style statement, and the rest of the statement on the next line]
 [test: a directive line after a comment line after U+2028 after the name of a style statement, and the rest of the statement on the next line]
-[test: an empty line after a comment line after U+2028 before the colon of a style, and the rest of the statement on the next line]
-[test: a directive line after a comment line after U+2028 before the colon of a style, and the rest of the statement on the next line]
-[test: an empty line after a comment line after U+2028 after the colon of a style, and the rest of the statement on the next line]
-[test: a directive line after a comment line after U+2028 after the colon of a style, and the rest of the statement on the next line]
-[test: an empty line after a comment line after U+2028 between the type and the name of an attribute, and the rest of the statement on the next line]
-[test: a directive line after a comment line after U+2028 between the type and the name of an attribute, and the rest of the statement on the next line]
-[test: an empty line after a comment line after U+2028 between the name and the key of an attribute, and the rest of the statement on the next line]
-[test: a directive line after a comment line after U+2028 between the name and the key of an attribute, and the rest of the statement on the next line]
+[test: an attribute block of an entity that follows a name that a comment line cuts, and a comment line after U+2028 after its closing brace]
+[test: an empty attribute block of an entity that follows a name that a comment line cuts, and a comment line after U+2028 after its closing brace]
+[test: an empty attribute block with an empty line before its closing brace, of an entity that follows a name that a comment line cuts, and a comment line after U+2028 after its closing brace]
+[test: an attribute block of an entity that follows a name that a comment line cuts, and a comment line after U+2028 at the end of the text]
+[test: an attribute block of an entity that follows a name that a comment line cuts, and two comment lines after U+2028 after its closing brace]
+[test: an attribute block of an entity that follows a name that a comment line cuts, and a comment line after U+2029 after its closing brace]
+[test: an attribute block of an entity that follows a name that a comment line cuts, and a statement touching its closing brace]
+[test: an attribute block of an entity that follows a name that a comment line cuts, with an indented closing brace and a comment line after U+2028]
+[test: an attribute that starts on the line of the opening brace and goes on over the next line, of an entity that follows a name that a comment line cuts]
+[test: one space before the opening brace, written as three spaces, of an entity that follows a name that a comment line cuts]
+[test: one space before the opening brace, written as three spaces, of an empty attribute block of an entity that follows a name that a comment line cuts]
+[test: one space before the opening brace, written as a tab, of an entity that follows a name that a comment line cuts]
+[test: an alias, with one space before the opening brace, of an entity that follows a name that a comment line cuts]
+[test: CSS classes, with one space before the opening brace, of an entity that follows a name that a comment line cuts]
+[test: one space between a directive and the opening brace of an entity that follows a name that a comment line cuts]
+[test: one space before the opening brace, written as three spaces, of an attribute block on one line of an entity that follows a name that a comment line cuts]
+[test: one space before the opening brace, written as three spaces, of an empty block on one line of an entity that follows a name that a comment line cuts]
+[test: one space before the opening brace of an empty block that stays over two lines, of an entity that follows a name that a comment line cuts]
+[test: one space before the opening brace, written as three spaces, of an entity that follows a name that a comment line after U+2029 cuts]
 
-その行では、
-`style` や `classDef` の文を終わらせる `;`（`Bar fill:red;`）と文字実体の
+書かれたまま残る行では、
+`style` や `classDef` の文を終わらせる `;`（`classDef d fill:red;`）と文字実体の
 `;`（`Bar fill:#f00;`）は、その場所に残ります。
 コメント行の後の行に `style` と `:#` があるために行の規則が無視する `;`
 （`style fill:#f00;`）は、ほかの行の末尾と同じく落とします。
 
 [test: a character entity at the end of an ER style statement, after a comment line after U+2028 inside its name]
-[test: a semicolon that ends an ER style statement, after a comment line after U+2028 inside its name]
-[test: a semicolon that ends an ER class definition, after a comment line after U+2028 inside its name]
 [test: no semicolon that the line rule ignores, after a comment line after U+2028 inside the name of an ER style statement]
 [test: no semicolon that the line rule ignores, after a comment line after U+2028 inside the name of an ER class definition]
+[test: a comment beside a separator: a semicolon of a class definition stays on a line that stays, of an er diagram]
+[test: a comment beside a separator: a semicolon that the line rule ignores is dropped on a line that stays, of an er diagram]
 
-空でない複数行の属性ブロックを持つエンティティでは、書かれたまま印字するのは、
-ブロックを開く行で、`{` の後ろにあるものと、そこで始まる属性が続く行も含みます。
+書かれたまま残る行にある、空でない複数行の属性ブロックを持つエンティティでは、
+書かれたまま印字するのは、ブロックを開く行で、`{` の後ろにあるものと、
+そこで始まる属性が続く行も含みます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、その後の属性は 1 段深く、
 `}` は文の位置に置きます。
 Prettier がブロックの中の行をそう印字するためです。
@@ -5012,6 +5063,8 @@ U+2028 か U+2029 の後のコメント領域が前後の行と結ぶ行にあ�
 [U+2028 または U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照してください。
 
+[test: a comment beside a separator: an entity block opening that stays keeps its first attribute on its line, of an er diagram]
+
 U+2028 か U+2029 の後のコメント行が、
 ブロックを持つ実体の文の行を別の行と結ぶとき、その `{` の前の隙間は、
 書かれたまま印字する部分に入りません。
@@ -5022,25 +5075,13 @@ U+2028 か U+2029 の後のコメント行が、
 行の規則が `;` を無視しうる行の `;` のように、別の理由でも書かれたまま残る行は、
 全体を書かれたまま残します。
 
-[test: one space before the opening brace, written as three spaces, of an entity that follows a name that a comment line cuts]
-[test: one space before the opening brace, written as three spaces, of an empty attribute block of an entity that follows a name that a comment line cuts]
-[test: one space before the opening brace, written as a tab, of an entity that follows a name that a comment line cuts]
-[test: an alias as written, with one space before the opening brace, of an entity that follows a name that a comment line cuts]
-[test: CSS classes as written, with one space before the opening brace, of an entity that follows a name that a comment line cuts]
-[test: one space between a directive and the opening brace of an entity that follows a name that a comment line cuts]
 [test: one space before the opening brace, written as three spaces, of an entity that starts the line, after a comment line after U+2028]
 [test: a comment line after U+2028 in an ER entity header]
 [test: an empty attribute block of an entity after a statement on its line, after a comment line after U+2028 and a space]
-[test: one space before the opening brace, written as three spaces, of an attribute block on one line of an entity that follows a name that a comment line cuts]
-[test: one space before the opening brace, written as three spaces, of an empty block on one line of an entity that follows a name that a comment line cuts]
-[test: one space before the opening brace of an empty block that stays over two lines, of an entity that follows a name that a comment line cuts]
 [test: one space before the opening brace of an empty block whose closing line a comment line after U+2028 joins with the next line]
-[test: one space before the opening brace, written as three spaces, of an entity that follows a name that a comment line after U+2029 cuts]
 [test: an attribute block on one line, on a line that a comment line after U+2028 joins and that holds a semicolon, stays as written]
 
 [test: a comment line after U+2028 inside the name of an ER entity with an attribute block over several lines]
-[test: an attribute on the line of the opening brace after a comment line after U+2028 inside the name of an ER entity]
-[test: two attributes, the first on the line of the opening brace, after a comment line after U+2028 inside the name of an ER entity]
 [test: an empty attribute block over several lines after a comment line after U+2028 inside the name of an ER entity]
 [test: an empty attribute block with an indented closing brace after a comment line after U+2028 inside the name of an ER entity]
 [test: an empty attribute block with an empty line before its closing brace after a comment line after U+2028 inside the name of an ER entity]
@@ -5052,40 +5093,18 @@ U+2028 か U+2029 の後のコメント行が、
 [test: an empty attribute block with U+2028 after its opening brace after a comment line after U+2028 inside the name of an ER entity]
 [test: an attribute block of an entity that starts the line, and a comment line after U+2028 after its closing brace]
 [test: an empty attribute block of an entity that starts the line, and a comment line after U+2028 after its closing brace]
-[test: an attribute that starts on the line of the opening brace and goes on over the next line, after a comment line after U+2028 inside the name of an ER entity]
-[test: an attribute that starts on the line of the opening brace and goes on over an empty line, after a comment line after U+2028 inside the name of an ER entity]
-[test: an attribute that starts on the line of the opening brace and goes on over a directive line, after a comment line after U+2028 inside the name of an ER entity]
 [test: an attribute that starts on the line of the opening brace and goes on over a comment line after U+2028, after a comment line after U+2028 inside the name of an ER entity]
-[test: an attribute that starts on the line of the opening brace and goes on over two lines, after a comment line after U+2028 inside the name of an ER entity]
-[test: an attribute that goes on over a line, and an attribute after it, after a comment line after U+2028 inside the name of an ER entity]
 
-同じ行で別の文の後に立つエンティティと、行が続く名前の後に立つエンティティも、
-同じように印字します。
+そのような行で別の文の後に立つエンティティも、同じように印字します。
 名前、別名、クラスの終わりまでは、実体の前の隙間と一緒に書かれたままで、
 属性と `}` は、ほかのエンティティと同じ位置に置きます。
 ただし `}` が、ブロックを書かれたままに残す行にあるときは、
 ブロックはその行と一緒に書かれたままにします。
 行を始めるエンティティと同じです。
 
-[test: an attribute block of an entity that follows another entity on the line, after a comment line after U+2028]
-[test: an attribute block of an entity after a statement on its line, with a comment line after U+2028 inside its name]
 [test: an attribute block of an entity after a name in quotes, with a comment line after U+2028 inside its name]
-[test: an empty attribute block of an entity that follows another entity on the line, after a comment line after U+2028]
 [test: an empty attribute block of an entity after a statement on its line, after a comment line after U+2028 and a space]
-[test: an attribute and a closing brace with other indentation of an entity that follows another entity on the line, after a comment line after U+2028]
-[test: a statement after the closing brace of an entity that follows another entity on the line, after a comment line after U+2028]
-[test: an attribute block on one line of an entity that follows another entity on the line, after a comment line after U+2028]
-[test: an attribute block inside a subgraph, of an entity that follows another entity on the line, after a comment line after U+2028]
-[test: an attribute block of an entity that follows a name that a comment line cuts, and a comment line after U+2028 after its closing brace]
-[test: an empty attribute block of an entity that follows a name that a comment line cuts, and a comment line after U+2028 after its closing brace]
-[test: an empty attribute block with an empty line before its closing brace, of an entity that follows a name that a comment line cuts, and a comment line after U+2028 after its closing brace]
-[test: an attribute block of an entity that follows a name that a comment line cuts, and a comment line after U+2028 at the end of the text]
-[test: an attribute block of an entity that follows a name that a comment line cuts, and two comment lines after U+2028 after its closing brace]
-[test: an attribute block of an entity that follows a name that a comment line cuts, and a comment line after U+2029 after its closing brace]
-[test: an attribute block of an entity that follows a name that a comment line cuts, and a statement touching its closing brace]
-[test: an attribute block of an entity that follows a name that a comment line cuts, with an indented closing brace and a comment line after U+2028]
-[test: two attribute blocks of entities that follow a name that a comment line cuts, with a comment line after U+2028 between them]
-[test: an attribute that starts on the line of the opening brace and goes on over the next line, of an entity that follows a name that a comment line cuts]
+[test: a comment beside a separator: an entity after other statements on a line that stays keeps the line up to its brace, of an er diagram]
 
 入力
 ([multi-line-statements/accessibility-text-joined-input.mmd](../tests/fixtures/er/multi-line-statements/accessibility-text-joined-input.mmd)):

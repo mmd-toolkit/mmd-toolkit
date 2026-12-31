@@ -202,7 +202,8 @@ A line that is kept as written, as
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
 says, keeps the statements that stand on it on that line.
 
-[test: a gantt statement after a list on a joined line]
+[test: a comment beside a separator: a kept line keeps the statements on it, of
+a gantt chart]
 
 A statement that touches the one before it goes to a line of its own as well,
 since mermaid.js reads both the same: the task `-x ` after the header in
@@ -510,6 +511,16 @@ task that stays as written for another reason, such as a colon that touches a
 directive, is left out of the tasks of its section, as above, and does not take
 the section out of the group.
 
+[test: Gantt: a task that stays as written for another reason does not take its
+section out of the group] [test: Gantt: a task that a comment after U+2028 joins
+to a directive that is not closed, and a section with padding after it] [test:
+Gantt: a task that a comment after U+2028 joins to a second comment line, and a
+section with padding after it] [test: Gantt: a task that a comment after U+2028
+joins to the end of the text, in the last section]
+
+Where the character is written as a line break, such a task aligns with the
+others of its section.
+
 [test: Gantt: a task that a comment after U+2028 joins to the next line, and a
 section with padding after it] [test: Gantt: a task that a comment only after
 U+2028 joins to the next line, and a section with padding after it] [test:
@@ -518,19 +529,13 @@ joins to the next line] [test: Gantt: a task that a comment after U+2028 joins
 to the next line, and two sections with padding after it] [test: Gantt: a task
 that a comment after U+2029 joins to the next line, and a section with padding
 after it] [test: Gantt: a task that a comment after U+2028 joins to the next
-line, with its colon at the column of the group] [test: Gantt: a task that stays
-as written for another reason does not take its section out of the group] [test:
-Gantt: a task that a comment after U+2028 joins to a directive that is not
-closed, and a section with padding after it] [test: Gantt: a task that a comment
-after U+2028 joins to a second comment line, and a section with padding after
-it] [test: Gantt: a task that a comment after U+2028 joins to a line of
-whitespace, and a section with padding after it] [test: Gantt: a task that a
-comment after U+2028 joins to an empty line, and a section with padding after
-it] [test: Gantt: a task that a comment after U+2028 joins to the end of the
-text, in the last section] [test: Gantt: a task that a comment after U+2028
-joins to the next line, under a title with an ignored semicolon] [test: Gantt: a
-task that a comment that ends in a semicolon after U+2028 joins to the next
-line, and a section with padding after it]
+line, with its colon at the column of the group] [test: Gantt: a task that a
+comment after U+2028 joins to a line of whitespace, and a section with padding
+after it] [test: Gantt: a task that a comment after U+2028 joins to an empty
+line, and a section with padding after it] [test: Gantt: a task that a comment
+after U+2028 joins to the next line, under a title with an ignored semicolon]
+[test: Gantt: a task that a comment that ends in a semicolon after U+2028 joins
+to the next line, and a section with padding after it]
 
 The colons stay where they are in these cases. A section in which no name has
 more than one space before its colon is left: no colon moves, and a name that
@@ -1261,9 +1266,9 @@ statements-one-per-line/comment-and-empty-line-around-blank-list-with-directive]
 [fixture: statements-one-per-line/semicolon-line-before-blank-list-kept] [test:
 U+2028 before a blank Gantt list with a directive] [fixture:
 statements-one-per-line/blank-list-then-blank-task-with-directive-kept] [test: a
-gantt statement before a blank list on a joined line stays] [test: U+00A0 at the
-end of a blank list at the end of its line stays] [test: U+2028 and a space at
-the end of a blank list at the end of its line stay]
+gantt statement before a blank list that U+2028 and a comment line follow]
+[test: U+00A0 at the end of a blank list at the end of its line stays] [test:
+U+2028 and a space at the end of a blank list at the end of its line stay]
 
 When mermaid.js reads a line break as the separator after `includes` or
 `excludes`, a list of whitespace only keeps that line break and the first
@@ -1303,20 +1308,17 @@ lists/blank-next-line-comment-at-end]
 
 mermaid.js removes a comment line after U+2028 or U+2029
 [together with its line break](./compatibility.md#a-comment-line-after-u2028-or-u2029).
-When such a U+2028 or U+2029 separates the keyword from a list of whitespace
-only that ends the text, the separator and the first whitespace character of the
-list stay, with or without a final line break.
+Where such a U+2028 or U+2029 separates the keyword from a list of whitespace
+only, at the end of the text or before a statement, and is written as a line
+break, the first whitespace character of the list stays on a line after the
+comment line, with or without a final line break.
 
 [test: a blank Gantt list at EOF after U+2029 and a comment] [test: a blank
 Gantt list of a tab and a space at EOF after U+2028 and a comment] [test: a
 blank Gantt list before the final LF after U+2028 and a comment] [test: a blank
 Gantt list after a comment on a line of its own] [test: a blank Gantt list after
-a directive line between comments]
-
-Where a statement follows, the lines from the keyword to the list are kept as
-written.
-
-[test: a blank Gantt list between a comment and the next statement]
+a directive line between comments] [test: a blank Gantt list between a comment
+and the next statement]
 
 When U+2028 or U+2029 is itself the first character of the list, the formatter
 drops the whitespace after the comment at the end of the text.
@@ -2334,8 +2336,8 @@ A comment line or a directive line inside a line that is kept as written, as
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
 and [Lists](#lists) say, keeps its written column.
 
-[test: a blank Gantt list between a comment and the next statement] [test: a
-gantt directive line in a joined line]
+[test: a comment beside a separator: a task that a comment line cuts keeps its
+column, of a gantt chart]
 
 A comment line before the header stands at the first column, and one at the end
 of the text stays on a line of its own, with the line break added. The first
@@ -2713,7 +2715,8 @@ two of them is printed as one space, and stays as written where a space would
 change which `;` the line rule ignores or where it holds a directive. A line
 that is printed as written keeps its gaps too: `accDescr {style:#x;}` followed
 by U+2028 and `section s` stays as it is. A comment line after U+2028 or U+2029
-can join its line to the next, and those lines are kept as written (see
+can join its line to the next, and where the character stays, those lines are
+kept as written (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
 [test: gantt: U+2028 between statements on lines of their own] [test: gantt:

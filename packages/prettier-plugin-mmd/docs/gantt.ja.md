@@ -195,7 +195,7 @@ mermaid.js が必要とする空白 2 文字は、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 のとおりに書かれたまま残る行では、その行の上にある文は、同じ行に残ります。
 
-[test: a gantt statement after a list on a joined line]
+[test: a comment beside a separator: a kept line keeps the statements on it, of a gantt chart]
 
 直前の文に接している文も、mermaid.js は同じに読むので、行を分けます。
 `gantt-x : 1d` のヘッダーの後のタスク `-x `、
@@ -518,18 +518,21 @@ U+2028 か U+2029 の後のコメント行が次の行につなぐタスクの�
 ディレクティブに接するコロンなど、ほかの理由で書かれたまま残るタスクは、
 上のとおりセクションのタスクから外れ、セクションを組から外しません。
 
+[test: Gantt: a task that stays as written for another reason does not take its section out of the group]
+[test: Gantt: a task that a comment after U+2028 joins to a directive that is not closed, and a section with padding after it]
+[test: Gantt: a task that a comment after U+2028 joins to a second comment line, and a section with padding after it]
+[test: Gantt: a task that a comment after U+2028 joins to the end of the text, in the last section]
+
+文字を改行として書くときは、そのタスクはセクションのほかのタスクとそろいます。
+
 [test: Gantt: a task that a comment after U+2028 joins to the next line, and a section with padding after it]
 [test: Gantt: a task that a comment only after U+2028 joins to the next line, and a section with padding after it]
 [test: Gantt: a section with padding, and a section whose task a comment after U+2028 joins to the next line]
 [test: Gantt: a task that a comment after U+2028 joins to the next line, and two sections with padding after it]
 [test: Gantt: a task that a comment after U+2029 joins to the next line, and a section with padding after it]
 [test: Gantt: a task that a comment after U+2028 joins to the next line, with its colon at the column of the group]
-[test: Gantt: a task that stays as written for another reason does not take its section out of the group]
-[test: Gantt: a task that a comment after U+2028 joins to a directive that is not closed, and a section with padding after it]
-[test: Gantt: a task that a comment after U+2028 joins to a second comment line, and a section with padding after it]
 [test: Gantt: a task that a comment after U+2028 joins to a line of whitespace, and a section with padding after it]
 [test: Gantt: a task that a comment after U+2028 joins to an empty line, and a section with padding after it]
-[test: Gantt: a task that a comment after U+2028 joins to the end of the text, in the last section]
 [test: Gantt: a task that a comment after U+2028 joins to the next line, under a title with an ignored semicolon]
 [test: Gantt: a task that a comment that ends in a semicolon after U+2028 joins to the next line, and a section with padding after it]
 
@@ -1314,7 +1317,7 @@ Prettier が `return  x` を `return x;` と印字するのと同じく、
 [fixture: statements-one-per-line/semicolon-line-before-blank-list-kept]
 [test: U+2028 before a blank Gantt list with a directive]
 [fixture: statements-one-per-line/blank-list-then-blank-task-with-directive-kept]
-[test: a gantt statement before a blank list on a joined line stays]
+[test: a gantt statement before a blank list that U+2028 and a comment line follow]
 [test: U+00A0 at the end of a blank list at the end of its line stays]
 [test: U+2028 and a space at the end of a blank list at the end of its line stay]
 
@@ -1360,17 +1363,15 @@ mermaid.js は、U+2028 か U+2029 の後のコメント行を、
 行の改行も含めて取り除きます
 ([U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行))。
 その U+2028 か U+2029 が、キーワードと、
-テキストの終わりにある空白だけのリストを区切るときは、
-末尾に改行があってもなくても、区切りとリストの最初の空白 1 文字を残します。
+テキストの終わりか文の前にある空白だけのリストを区切り、改行として書くときは、
+末尾に改行があってもなくても、
+リストの最初の空白 1 文字をコメント行の後の行に残します。
 
 [test: a blank Gantt list at EOF after U+2029 and a comment]
 [test: a blank Gantt list of a tab and a space at EOF after U+2028 and a comment]
 [test: a blank Gantt list before the final LF after U+2028 and a comment]
 [test: a blank Gantt list after a comment on a line of its own]
 [test: a blank Gantt list after a directive line between comments]
-
-後ろに文があるときは、キーワードからリストまでの行は書かれたまま残ります。
-
 [test: a blank Gantt list between a comment and the next statement]
 
 U+2028 か U+2029 自体がリストの最初の文字なら、
@@ -2450,8 +2451,7 @@ Prettier がブロックの中のコメント行をそう印字するためで�
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 と[リスト](#リスト)で述べます。
 
-[test: a blank Gantt list between a comment and the next statement]
-[test: a gantt directive line in a joined line]
+[test: a comment beside a separator: a task that a comment line cuts keeps its column, of a gantt chart]
 
 ヘッダーより前のコメント行は 1 桁目に置き、テキストの末尾のコメント行は、
 ヘッダーより前の行は、書かれた字下げより 1 列目のほうが読みやすい形です。
@@ -2841,7 +2841,7 @@ U+2028 と U+2029 は、Gantt 図の単位の間の空白であり、
 `accDescr {style:#x;}` の後に U+2028 と `section s` が続く行は、
 書かれたまま残ります。
 U+2028 か U+2029 の後のコメント行は、その行を次の行とつなぐことがあり、
-その行は書かれたまま残します（詳しくは、
+文字が残る所では、その行は書かれたまま残します（詳しくは、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照）。
 

@@ -1080,8 +1080,10 @@ of a class, and a point after it]
 What the line holds and where it ends follow
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029).
 Where it ends before the styles, the `classDef` is incomplete, and the input is
-rejected. A `;` that the line rule ignores on the line after the comment line
-(`style color:#f00;`) is dropped, as at the end of any line.
+rejected. Where the name of a class holds the character, the statement is
+printed as any `classDef` is, with the name as written, and a `;` that the line
+rule ignores at its end is not printed: `classDef a`, U+2028, `%% c`, and a line
+`style color:#f00;` print without the `;`.
 
 [test: no semicolon that the line rule ignores, after a comment line after
 U+2028 inside the name of a class]

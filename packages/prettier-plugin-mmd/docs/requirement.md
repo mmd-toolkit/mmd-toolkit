@@ -591,11 +591,20 @@ requirement/relationship-spacing/directive-star-interior-moved]
 A line break stays where joining it changes the drawing in some of the versions
 that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
-and where a `;` ends the last line; comment regions that join physical lines
-keep their original layout.
+and where a `;` ends the last line. Comment regions that join physical lines
+keep their original layout where the U+2028 or U+2029 before the comment line
+stays and no name or value holds it. Where a name or a value holds it, the
+character stays and the rest of the statement is formatted; elsewhere the
+character is written as a line break (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
 [fixture: multi-line-statements/relationship-last-line-semicolon-kept] [test:
-requirement/relationship-spacing/comment-region-continuation-kept]
+requirement/relationship-spacing/comment-region-before-an-arrow] [test:
+requirement/relationship-spacing/comment-region-after-the-word-of-a-relationship-kept]
+[test: a comment beside a separator: a requirement relationship whose name goes
+on over the comment line is formatted around it] [test: a comment beside a
+separator: a requirement text that goes on over the comment line is formatted up
+to it]
 
 Input
 ([relationship-spacing/spaces-and-touching-input.mmd](../tests/fixtures/requirement/relationship-spacing/spaces-and-touching-input.mmd)):
@@ -1517,12 +1526,16 @@ A statement of that kind that ends on a line that holds a kept `;`, such as the
 on a line of its own with its parts on one line, as it is without the `;`. Rules
 1 to 3 give that line break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
-Where a comment line starts after a U+2028 or U+2029 on that line, the line is
-printed as written, from the statement before it to the end of the comment line:
-on a line of its own, the string would stand alone, which mermaid.js rejects.
+Where a comment line starts after a U+2028 or U+2029 that stays on that line
+(see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
+the line is printed as written, from the statement before it to the end of the
+comment line: on a line of its own, the string would stand alone, which
+mermaid.js rejects.
 
 [fixture: statements-one-per-line/string-continued-on-semicolon-line-joined]
-[test:
+[test: a comment beside a separator: a class that stays keeps the string of a
+style on a line with a semicolon, of a requirement diagram] [test:
 requirement/statements-one-per-line/continued-semicolon-class-comment-region-ls]
 [test:
 requirement/statements-one-per-line/continued-semicolon-class-comment-region-ps]
@@ -1743,9 +1756,10 @@ direction line that starts with %% and holds a directive with a line break on a
 line of its own] [test: requirement: keeps a direction line that starts with %%
 where the line before is printed as written] [test: requirement: keeps a
 direction line that starts with %% that a comment line after its value splits]
-[test: requirement: keeps a direction line that starts with %% where a comment
-joins the line of the value before] [fixture:
-statements-one-per-line/percent-direction-directive-over-lines-split] [fixture:
+[test: requirement: puts a direction line that starts with %% on a line of its
+own after a description block, below a direction value on its own line]
+[fixture: statements-one-per-line/percent-direction-directive-over-lines-split]
+[fixture:
 statements-one-per-line/percent-direction-over-lines-after-a-description-block]
 [fixture:
 statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
@@ -3238,7 +3252,8 @@ not count. And where only blocks without a text stand before the statement on
 its line, the direction line takes nothing that is read. A line that is printed
 as written keeps its gaps too: `a - satisfies -> "style:#x;"` followed by U+2028
 and `c - satisfies -> "d"` stays as it is. A comment line after U+2028 or U+2029
-can join its line to the next, and those lines are kept as written (see
+that stays can join its line to the next, and those lines are kept as written
+(see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
 [test: requirement: U+2028 between relationships on lines of their own] [test:
@@ -3284,82 +3299,72 @@ U+2028 before the arrow of a relationship] [test: U+2028 after the name of a
 relationship] [test: U+2028 after the colon of accTitle] [test: U+2028 inside an
 accessibility text]
 
-A string that a U+2028 or U+2029 follows right away keeps its quotes where a
-comment after the character removes the line feed that ends the line, so that
-the line is read with the next one and printed as written: removing the quotes
-is rejected in every version that counts (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A statement that a comment line cuts, after a U+2028 or U+2029 that stays and
+that no name or value holds, is printed as written, to its end. Where the
+character is written as a line break, the statement and the comment line are
+printed as any are. In a statement that is cut, a name or a class in quotes that
+ends its line, with the rest of the statement on a later line, keeps its quotes,
+except in a `class` statement before the first line break between two of its
+units that stays (see [Class lists](#class-lists)): without them it would go on
+over the line break, and mermaid.js rejects the text. Any other name in quotes
+is printed as it is everywhere else: `"e" {` is printed `e {`, `"e" :::c {` is
+printed `e :::c {`, and the name that ends a relationship is printed without its
+quotes. A statement that follows the comment line, and is no part of that line,
+is printed as any statement is.
 
-[test: U+2028 and a comment after the target in quotes of a relationship, with a
-statement after the comment] [test: U+2028 and a comment after a value in
-quotes, with a statement after the comment] [test: U+2028 and a comment after
-the class in quotes of a class statement, with a statement after the comment]
-
-A statement that a comment line after U+2028 or U+2029 cuts is printed as
-written, to its end, and so is a statement whose last line holds such a comment
-line after a `style`, `classDef`, or `class` statement, where text follows the
-comment line: the string and the line break that follow the style stay where
-they are, since moving the string to a line of its own is rejected in some of
-the versions that count (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Where nothing follows it, as at the end of the text, the statement and the
-comment line are printed as any are. In a statement that is cut, a name or a
-class in quotes that ends its line, with the rest of the statement on a later
-line, keeps its quotes, except in a `class` statement before the first line
-break between two of its units that stays (see [Class lists](#class-lists)):
-without them it would go on over the line break, and mermaid.js rejects the
-text. Any other name in quotes is printed as it is everywhere else: `"e" {` is
-printed `e {`, `"e" :::c {` is printed `e :::c {`, and the name that ends a
-relationship is printed without its quotes. A statement that follows the comment
-line, and is no part of that line, is printed as any statement is.
-
-[test: cut body: a name before the brace loses its quotes] [test: cut element: a
-name before a class line keeps its quotes] [test: cut class list: a class of an
-element that ends its line keeps its quotes] [test: cut class statement:
-first-line name loses its quotes] [test: requirement: U+2028, a directive, a
-comment, and an empty line inside the line of an element, with its name in
-quotes on a later line] [test: requirement: U+2028, a directive, a comment, and
-a directive line inside the line of an element, with its name in quotes on a
-later line] [test: requirement: U+2028, a directive, a comment, and an empty
-line after the string and the class of a style statement] [test: requirement:
-U+2028, a directive, a comment, and a directive line after the string and the
-class of a style statement] [test: requirement: U+2028, a directive, a comment,
-and an empty line after the string and the class of a classDef statement] [test:
-requirement: U+2028, a directive, a comment, and an empty line after a
-relationship that goes on a later line] [test: requirement: U+2028 and a comment
-at the end of the text after the string and the class of a style statement]
-[test: requirement: U+2028 and a comment at the end of the text after the string
-and the class of a classDef statement] [test: requirement: U+2028 and a comment
-at the end of the text after the string and the class of a class statement]
-[test: requirement: U+2029 and a comment at the end of the text after the string
-and the class of a style statement] [test: requirement: U+2028, a comment, and a
-comment line at the end of the text after the string and the class of a style
-statement] [test: requirement: U+2028, a comment, and a line of whitespace at
-the end of the text after the string and the class of a style statement] [test:
-requirement: U+2028 and a directive that is not closed at the end of the text
-after the string and the class of a style statement] [test: requirement: U+2028
-and a comment before an ignored semicolon after the string of a style statement]
-[test: requirement: U+2028, a directive, a comment, and an empty line after a
-block, with a name in quotes after them] [test: requirement: U+2028, a
-directive, a comment, and an empty line inside the line of an element, with its
-name in quotes and the rest of the statement on its line] [test: requirement:
-U+2028, a directive, a comment, and an empty line inside the line of an element,
-with its name in quotes and a class on its line] [test: requirement: U+2029, a
+[test: a comment beside a separator: an element keyword that stays keeps the
+quotes of a name, of a requirement diagram] [test: a comment beside a separator:
+an element keyword that stays leaves a name on a later line without quotes, of a
+requirement diagram] [test: a comment beside a separator: an element keyword
+that stays leaves a name before a class without quotes, of a requirement
+diagram] [test: cut body: a name before the brace loses its quotes] [test: cut
+element: a name before a class line keeps its quotes] [test: cut class list: a
+class of an element that ends its line keeps its quotes] [test: cut class
+statement: first-line name loses its quotes] [test: requirement: U+2028, a
 directive, a comment, and an empty line inside the line of an element, with its
 name in quotes on a later line] [test: requirement: U+2028, a directive, a
-comment, and an empty line inside the line of a requirement, with its name in
+comment, and a directive line inside the line of an element, with its name in
 quotes on a later line] [test: requirement: U+2028, a directive, a comment, and
-an empty line inside the line of a requirement, with its name in quotes and the
-rest of the statement on its line] [test: requirement: U+2028, a directive, a
-comment, and an empty line inside a relationship, with the name in quotes that
-ends it] [test: requirement: U+2028, a comment, and an empty line inside the
-line of an element, with an ignored semicolon in its name in quotes on a later
-line] [test: requirement: U+2028, a directive that is not closed, a comment, and
-an empty line inside the line of an element, with its name in quotes on a later
-line] [test: requirement: U+2028, two comments, and an empty line inside the
-line of an element, with its name in quotes on a later line] [test: requirement:
-U+2028, a comment, and a line of whitespace inside the line of an element, with
-its name in quotes on a later line]
+an empty line after the string and the class of a style statement] [test:
+requirement: U+2028, a directive, a comment, and a directive line after the
+string and the class of a style statement] [test: requirement: U+2028, a
+directive, a comment, and an empty line after the string and the class of a
+classDef statement] [test: requirement: U+2028, a directive, a comment, and an
+empty line after a relationship that goes on a later line] [test: requirement:
+U+2028 and a comment at the end of the text after the string and the class of a
+style statement] [test: requirement: U+2028 and a comment at the end of the text
+after the string and the class of a classDef statement] [test: requirement:
+U+2028 and a comment at the end of the text after the string and the class of a
+class statement] [test: requirement: U+2029 and a comment at the end of the text
+after the string and the class of a style statement] [test: requirement: U+2028,
+a comment, and a comment line at the end of the text after the string and the
+class of a style statement] [test: requirement: U+2028, a comment, and a line of
+whitespace at the end of the text after the string and the class of a style
+statement] [test: requirement: U+2028 and a directive that is not closed at the
+end of the text after the string and the class of a style statement] [test:
+requirement: U+2028 and a comment before an ignored semicolon after the string
+of a style statement] [test: requirement: U+2028, a directive, a comment, and an
+empty line after a block, with a name in quotes after them] [test: requirement:
+U+2028, a directive, a comment, and an empty line inside the line of an element,
+with its name in quotes and the rest of the statement on its line] [test:
+requirement: U+2028, a directive, a comment, and an empty line inside the line
+of an element, with its name in quotes and a class on its line] [test:
+requirement: U+2029, a directive, a comment, and an empty line inside the line
+of an element, with its name in quotes on a later line] [test: requirement:
+U+2028, a directive, a comment, and an empty line inside the line of a
+requirement, with its name in quotes on a later line] [test: requirement:
+U+2028, a directive, a comment, and an empty line inside the line of a
+requirement, with its name in quotes and the rest of the statement on its line]
+[test: requirement: U+2028, a directive, a comment, and an empty line inside a
+relationship, with the name in quotes that ends it] [test: requirement: U+2028,
+a comment, and an empty line inside the line of an element, with an ignored
+semicolon in its name in quotes on a later line] [test: requirement: U+2028, a
+directive that is not closed, a comment, and an empty line inside the line of an
+element, with its name in quotes on a later line] [test: requirement: U+2028,
+two comments, and an empty line inside the line of an element, with its name in
+quotes on a later line] [test: requirement: U+2028, a comment, and a line of
+whitespace inside the line of an element, with its name in quotes on a later
+line]
 
 mermaid.js reads a comment line that starts with `#` or `%` up to the next line
 feed, so a U+2028 or U+2029 does not end it. It removes the directives and a

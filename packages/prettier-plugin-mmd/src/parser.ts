@@ -18,7 +18,10 @@ import {
   breakRailroadCallLines,
   simplifyRailroadRules,
 } from "./printers/railroad-layout.ts"
-import { spaceSeparatorsBeforeJoins } from "./printers/separators-before-joins.ts"
+import {
+  breakSeparatorsBesideComments,
+  spaceSeparatorsBeforeJoins,
+} from "./printers/separators-before-joins.ts"
 import type { DiagramPrinter, DiagramTextRules } from "./printers/index.ts"
 import { diagramPrinters, diagramTextRules } from "./printers/index.ts"
 import type { Source } from "./printers/source.ts"
@@ -114,16 +117,22 @@ function prepareDocument(
   written: FormattedDocument,
   options: ParserOptions<MermaidAst> | undefined,
 ): FormattedDocument {
-  const text = written.source.text
+  // A U+2028 or U+2029 beside a comment that reads as a line break is printed
+  // as one, so the text is read again with it written so.
+  const broken = readAgain(
+    written,
+    breakSeparatorsBesideComments(written.source),
+  )
+  const text = broken.source.text
   // Whitespace at the ends of the lines that a directive takes after a word is
   // left out before the text is printed. mermaid.js reads both texts the same,
   // so an error in reading the shorter one is a fault of the plugin and is
   // thrown.
-  const trimmed = trimLineEndsAfterWordArguments(text, written.root.directives)
+  const trimmed = trimLineEndsAfterWordArguments(text, broken.root.directives)
   const argumentsTrimmed =
     trimmed === undefined
-      ? written
-      : parseText(trimmed, false, written.source.keepsOpenYaml)
+      ? broken
+      : parseText(trimmed, false, broken.source.keepsOpenYaml)
   // The same holds for the blanks after a directive that ends a title or
   // accessibility line.
   const shortened = trimLineEndsAfterDirectives(
@@ -145,14 +154,17 @@ function prepareDocument(
   const spaced = readAgain(chained, spaceSeparatorsBeforeJoins(chained.source))
   // Read the line ends that C4 prints before deciding which descriptions
   // end their line, including those rewritten before layout.
-  const broken = readAgain(
+  const described = readAgain(
     spaced,
     breakC4DescriptionLines(spaced.source, options),
   )
   // Read the argument lines of railroad calls before deciding which lines
   // stay together (docs/railroad.md, Semicolons), once the forms of a rule
   // that draw the same are in their one form.
-  const simplified = readAgain(broken, simplifyRailroadRules(broken.source))
+  const simplified = readAgain(
+    described,
+    simplifyRailroadRules(described.source),
+  )
   const calls = readAgain(
     simplified,
     breakRailroadCallLines(simplified.source, options),

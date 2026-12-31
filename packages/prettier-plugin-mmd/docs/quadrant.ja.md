@@ -1142,8 +1142,10 @@ multi-line-statements/directive-over-lines-in-title]
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 のとおりです。
 スタイルの前で行が終わるとき、`classDef` は未完で、入力は拒否されます。
-コメント行の後の行にある、行の規則が無視する `;`（`style color:#f00;`）は、
-ほかの行の末尾と同じく落とします。
+クラスの名前がその文字を持つときは、名前を書かれたままにして、
+ほかの `classDef` と同じく文を印字し、
+末尾の行の規則が無視する `;` は印字しません。
+`classDef a`、U+2028、`%% c`、行 `style color:#f00;` は、`;` なしで印字します。
 
 [test: no semicolon that the line rule ignores, after a comment line after U+2028 inside the name of a class]
 

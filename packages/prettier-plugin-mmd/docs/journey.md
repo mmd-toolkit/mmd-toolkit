@@ -1727,16 +1727,22 @@ two of them is printed as one space, and stays as written where a space would
 change which `;` the line rule ignores or where it holds a directive. A line
 that is printed as written keeps its gaps too: `accDescr {style:#x;}` followed
 by U+2028 and `section s` stays as it is. A comment line after U+2028 or U+2029
-can join its line to the next, and those lines are kept as written (see
+can join its line to the next, and where the character stays, those lines are
+kept as written, but an `accTitle` or an `accDescr` statement is formatted up to
+its text (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
-[test: journey: U+2028 between statements on lines of their own] [test: journey:
-U+2028 between statements of a line that holds a `;`] [test: journey: U+2028
-between statements where a space would change the ignored `;`] [test: journey:
-U+2028 between statements after a directive on a line that holds a `;`] [test:
-journey: U+2028 between statements of a line that a comment line joins to the
-next] [test: journey: U+2028 between statements of a line printed as written]
-[test: journey: U+2029 between statements of a line that holds a `;`]
+[test: a comment beside a separator: a journey accessibility title that goes on
+over the comment line is formatted up to its text] [test: a comment beside a
+separator: a journey accessibility description that goes on over the comment
+line is formatted up to its text] [test: journey: U+2028 between statements on
+lines of their own] [test: journey: U+2028 between statements of a line that
+holds a `;`] [test: journey: U+2028 between statements where a space would
+change the ignored `;`] [test: journey: U+2028 between statements after a
+directive on a line that holds a `;`] [test: journey: U+2028 between statements
+of a line that a comment line joins to the next] [test: journey: U+2028 between
+statements of a line printed as written] [test: journey: U+2029 between
+statements of a line that holds a `;`]
 
 A gap inside a statement that holds one is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs

@@ -3,11 +3,11 @@
 ---
 
 Print a line break in place of a line or paragraph separator (U+2028, U+2029)
-that stands before a comment line, after `%%` text in `block` diagrams, at the
-end of an `ishikawa` node, and before the last comment after a `gantt` date
-format or a `gantt` or `journey` section name: `b %% x`, U+2028, and `%% c`
-become `b %% x` and `%% c` on two lines. 0.11.0 kept the separator there because
-the comment starts right after it, which left an invisible character where a
-line break reads the same. The line break now starts the comment, and the
-separator stays where a statement follows the comment line, in a `block` diagram
-with no blank line before that statement.
+that stands before a comment line or that ends a `%%` comment with text after
+it: `A`, U+2028, `%% c`, and `--> B` in a flowchart become `A`, `%% c`, and
+`--> B` on three lines. Earlier versions kept such lines as written because
+mermaid.js removes the comment line with its line break and reads the lines
+around it as one, which left an invisible character in lines that were not
+formatted. The line break reads the same there, and the character still stays
+where a line break would change that, such as in a name that goes on over the
+comment line.

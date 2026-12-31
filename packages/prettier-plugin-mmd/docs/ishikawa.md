@@ -1269,12 +1269,12 @@ ishikawa/div-header-comment-ps-node]
 
 Where a comment that mermaid.js removes with its line, a `%%` comment other than
 a bare `%%` and one that starts with `%%{`, follows the separator before the
-next node, on the same line or on a later one, the separator stays: mermaid.js
-removes that comment with the line feed after it, so the next node goes on from
-the separator, and a line break there would give that node another indentation.
-The separator counts as one character of the indentation then too, so the node
-is printed with one character less than the indentation of its depth, or with
-its written indentation where that is kept.
+next node, on the same line or on a later one, the separator is written as a
+line break, so the comment stands on a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+The separator counted as one character of the indentation of the next node, so a
+space stands for it there, and the node is printed with the indentation of its
+depth, or with its written indentation where that is kept.
 
 [test: ishikawa: ps-comment-before-bare-comment] [test: ishikawa:
 ps-comment-before-braces-comment] [test: ishikawa:
@@ -1291,12 +1291,12 @@ ls-comment-line-after-separator-kept-indentation-directive] [test: ishikawa:
 ls-comment-before-bare-comment] [test: ishikawa:
 ls-comment-before-braces-comment]
 
-Common comment regions instead keep swallowed suffixes and joins whole.
-mermaid.js removes such a region up to its line feed as comment lines, so a
-U+2028 or U+2029 in it, and what follows that character, are the text of a
-comment, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints
-as written, as Prettier keeps a U+2028 inside a block comment of JavaScript and
-CSS. What the region joins is printed as
+Common comment regions instead keep swallowed suffixes whole. mermaid.js removes
+such a region up to its line feed as comment lines, so a U+2028 or U+2029 in it,
+and what follows that character, are the text of a comment, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints as written, as
+Prettier keeps a U+2028 inside a block comment of JavaScript and CSS. What the
+region joins is printed as
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
 says. Kept stretches stop at actual comment endings, and before the U+2028 or
 U+2029 of a comment line that only comment lines and blank lines follow, never
