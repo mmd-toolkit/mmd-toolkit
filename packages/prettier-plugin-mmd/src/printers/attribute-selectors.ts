@@ -1,4 +1,6 @@
 import type { Node } from "@mmd-toolkit/ast"
+import { traverseNodes } from "@mmd-toolkit/parser"
+import { readOnce } from "./collections.ts"
 import { walk } from "./layout.ts"
 import type { Source } from "./source.ts"
 import { isCssWhitespace, textRead } from "./source.ts"
@@ -9,7 +11,7 @@ import {
   readCssEscape,
   skipSpaceAndComments,
 } from "./css-reading.ts"
-import { readStyleSheets } from "./settings.ts"
+import { readStyleSheets, settingsDrawByHand } from "./settings.ts"
 import { readStyles } from "./style-text.ts"
 import { readClassDef } from "./styled-texts.ts"
 import { classAttributeSlots } from "./text-slots.ts"
@@ -56,9 +58,9 @@ export function canReadClassAttribute(source: Source): boolean {
  * The color to keep when a style sheet compares an attribute by value. CSS
  * applies to the whole diagram, and formatting never writes a selector. For
  * `fill`, keep every `rect` and `box` color. A candidate that no browser reads
- * as a color starts the title of the `box`. For `stroke`, keep both `stroke`
- * and `fill` in every Venn style, since either can supply the outline in the
- * hand-drawn look (docs/compatibility.md, Colors that are drawn the same).
+ * as a color starts the title of the `box`. For `stroke`, keep `stroke` in every
+ * Venn style, and `fill` too in the hand-drawn look, where it can supply the
+ * outline (docs/compatibility.md, Colors that are drawn the same).
  */
 export function findAttributeColor(source: Source, node: Node): Node | null {
   switch (node.type) {
@@ -75,7 +77,8 @@ export function findAttributeColor(source: Source, node: Node): Node | null {
         : null
     }
     case "VennStyleProperty":
-      return (node.key.name === "stroke" || node.key.name === "fill") &&
+      return (node.key.name === "stroke" ||
+        (node.key.name === "fill" && settingsDrawByHand(source))) &&
         canReadColorAttribute(source, "stroke")
         ? node.value
         : null
@@ -114,21 +117,59 @@ export function canReadStyleColor(
       readStyles(source, from, at).at(-1)?.startsInString === true)
   const [declared = ""] = before.slice(comma + 1).split(":")
   const key = [...declared].filter((c) => !isCssWhitespace(c)).join("")
-  const attributes = isKeyUnknown ? all : styleColorAttributes(statement, key)
+  const attributes = isKeyUnknown
+    ? all
+    : styleColorAttributes(statement, key, strokesFill(source, statement))
   return attributes.some((name) => canReadColorAttribute(source, name))
+}
+
+/** Whether a data block of the diagram names both an `icon` and a `form`. */
+const holdsIconShape = readOnce((diagram) => {
+  let found = false
+  traverseNodes(diagram, {
+    enterNode(node) {
+      if (
+        (node.type === "FlowchartDataBlock" ||
+          node.type === "AgentflowDataBlock") &&
+        node.value.includes("icon") &&
+        node.value.includes("form")
+      )
+        found = true
+    },
+    leaveNode() {
+      // The blocks are read on the way down.
+    },
+  })
+  return found
+})
+
+/**
+ * Whether a `fill` of the style of a statement of the type `statement` can be
+ * drawn as strokes: by the hand-drawn look, and on the outline of the icon
+ * shapes of a flowchart or an agentflow diagram, which take a `form`
+ * (docs/compatibility.md, Colors that are drawn the same).
+ */
+function strokesFill(source: Source, statement: Node["type"]): boolean {
+  return (
+    settingsDrawByHand(source) ||
+    ((statement.startsWith("Flowchart") || statement.startsWith("Agentflow")) &&
+      holdsIconShape(source.root.body))
+  )
 }
 
 /**
  * The attributes that can hold a color of the style `key` in a statement of the
- * type `statement`: none for a statement that is not listed. Every look and
- * shape counts.
+ * type `statement`: none for a statement that is not listed. Every shape counts.
+ * A fill is drawn with strokes only where `strokes` is true (see
+ * `strokesFill`).
  */
 function styleColorAttributes(
   statement: Node["type"],
   key: string,
+  strokes: boolean,
 ): readonly ColorAttribute[] {
   switch (statement) {
-    // A node. A hand-drawn fill is drawn with strokes.
+    // A node.
     case "AgentflowStyleStatement":
     case "BlockClassDefStatement":
     case "BlockStyleStatement":
@@ -141,7 +182,8 @@ function styleColorAttributes(
     case "RequirementStyleStatement":
     case "StateClassDefStatement":
     case "StateStyleStatement":
-      if (key === "fill") return ["style", "fill", "stroke"]
+      if (key === "fill")
+        return strokes ? ["style", "fill", "stroke"] : ["style", "fill"]
       return key === "stroke" ? ["style", "stroke"] : ["style"]
     // An edge. Its arrowheads take the `stroke` in `stroke` and in `fill`.
     case "AgentflowDefaultLinkStyleStatement":
@@ -152,14 +194,14 @@ function styleColorAttributes(
     // A node or an edge.
     case "AgentflowClassDefStatement":
     case "FlowchartClassDefStatement":
-      return key === "fill" || key === "stroke"
-        ? ["style", "stroke", "fill"]
-        : ["style"]
+      if (key === "fill")
+        return strokes ? ["style", "fill", "stroke"] : ["style", "fill"]
+      return key === "stroke" ? ["style", "stroke", "fill"] : ["style"]
     // A node or an edge. No node of a usecase diagram takes a `fill` in `fill`.
     case "UsecaseClassDefStatement":
     case "UsecaseStyleStatement":
       if (key === "stroke") return ["style", "stroke", "fill"]
-      return key === "fill" ? ["style", "stroke"] : ["style"]
+      return key === "fill" && strokes ? ["style", "stroke"] : ["style"]
     case "TreemapClassDefStatement":
       return ["style"]
     // A point of a quadrant chart is a circle.

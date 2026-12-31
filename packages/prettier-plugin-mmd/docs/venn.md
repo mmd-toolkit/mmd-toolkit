@@ -627,17 +627,18 @@ venn-beta
 ### Colors
 
 If a style sheet in the settings has an attribute selector that compares
-`stroke` by value, every `style` keeps the values of `stroke` and `fill` as
-written. Either can supply the outline in the hand-drawn look, which a text can
-set. The selector can distinguish `#ABC` from `#abc` and read the spaces in a
-color function. CSS applies to the whole figure. Formatting writes no selectors,
-so the test for such a selector gives the same answer before and after
-formatting (see
+`stroke` by value, every `style` keeps the values of `stroke` as written, and,
+in a text that sets the look to `handDrawn`, those of `fill` too, since either
+can supply the outline in that look. The selector can distinguish `#ABC` from
+`#abc` and read the spaces in a color function. CSS applies to the whole figure.
+Formatting writes no selectors, so the test for such a selector gives the same
+answer before and after formatting (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 The rules for [quotes](#quotes) and for
 [spaces between words](#style-properties) still apply.
 
 [fixture: colors/function-kept-where-css-reads-stroke] [fixture:
+colors/hex-fill-lowercased-where-css-reads-stroke-in-the-classic-look] [fixture:
 colors/function-kept-with-an-entity-in-the-name] [fixture:
 colors/hex-colors-kept-where-css-reads-stroke] [fixture:
 colors/function-spaced-where-css-reads-fill]

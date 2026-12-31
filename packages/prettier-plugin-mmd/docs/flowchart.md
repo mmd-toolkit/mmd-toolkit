@@ -7885,7 +7885,8 @@ attribute that it can go into (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 
 [fixture: colors/colors-kept-where-css-reads-stroke] [fixture:
-colors/colors-kept-where-css-reads-stroke-in-the-classic-look] [fixture:
+colors/colors-lowercased-where-css-reads-stroke-in-the-classic-look] [fixture:
+colors/colors-kept-where-css-reads-stroke-in-the-hand-drawn-look] [fixture:
 colors/colors-kept-where-css-reads-fill] [fixture:
 colors/swimlane-colors-kept-where-css-reads-fill]
 

@@ -340,7 +340,8 @@ attribute that it can go into (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 
 [fixture: colors/colors-kept-where-css-reads-fill] [fixture:
-colors/colors-kept-where-css-reads-stroke]
+colors/colors-kept-where-css-reads-stroke] [fixture:
+colors/colors-kept-where-css-reads-stroke-in-the-hand-drawn-look]
 
 Input
 ([colors/colors-in-lower-case-input.mmd](../tests/fixtures/usecase/colors/colors-in-lower-case-input.mmd)):

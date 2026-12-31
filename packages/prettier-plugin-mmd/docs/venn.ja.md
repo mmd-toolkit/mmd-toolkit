@@ -693,8 +693,9 @@ venn-beta
 ### 色
 
 設定のスタイルシートに `stroke` 属性の値を比べるセレクターがあるときは、
-どの `style` でも `stroke` と `fill` の値を書かれたまま残します。
-テキストで指定できる手描きの外観では、どちらも輪郭の色になり得ます。
+どの `style` でも `stroke` の値を書かれたまま残し、
+テキストが look を `handDrawn` にするときは `fill` の値も残します。
+その見た目では、どちらも輪郭の色になり得ます。
 セレクターは、`#ABC` と `#abc` を区別でき、色関数の空白も読めます。
 CSS は図全体に当たり、整形はセレクターを書かないので、
 書かれた形と印字した形で答えは同じです（詳しくは
@@ -702,6 +703,7 @@ CSS は図全体に当たり、整形はセレクターを書かないので、
 [引用符](#quotes)と[語の間の空白](#style-properties)の決まりは変わりません。
 
 [fixture: colors/function-kept-where-css-reads-stroke]
+[fixture: colors/hex-fill-lowercased-where-css-reads-stroke-in-the-classic-look]
 [fixture: colors/function-kept-with-an-entity-in-the-name]
 [fixture: colors/hex-colors-kept-where-css-reads-stroke]
 [fixture: colors/function-spaced-where-css-reads-fill]
