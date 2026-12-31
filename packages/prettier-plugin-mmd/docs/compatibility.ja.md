@@ -15327,13 +15327,13 @@ flowchart、swimlane、agentflow の図の `classDef` と、
 use case 図の `style` と `classDef` は、どちらにも当たります。
 色のキーごとの属性は次のとおりです。
 
-| 文が当たるもの          | `fill`                               | `stroke`                  | ほかのキー |
-| ----------------------- | ------------------------------------ | ------------------------- | ---------- |
-| ノード                  | `style`、`fill`、手描きでは `stroke` | `style`、`stroke`         | `style`    |
-| 辺（`linkStyle`）       | `style`                              | `style`、`fill`、`stroke` | `style`    |
-| `classDef` でどちらにも | `style`、`fill`、手描きでは `stroke` | `style`、`fill`、`stroke` | `style`    |
-| use case 図でどちらにも | `style`、手描きでは `stroke`         | `style`、`fill`、`stroke` | `style`    |
-| treemap の `classDef`   | `style`                              | `style`                   | `style`    |
+| 文が当たるもの          | `fill`                                               | `stroke`                  | ほかのキー |
+| ----------------------- | ---------------------------------------------------- | ------------------------- | ---------- |
+| ノード                  | `style`、`fill`、手描きかアイコンの図形では `stroke` | `style`、`stroke`         | `style`    |
+| 辺（`linkStyle`）       | `style`                                              | `style`、`fill`、`stroke` | `style`    |
+| `classDef` でどちらにも | `style`、`fill`、手描きかアイコンの図形では `stroke` | `style`、`fill`、`stroke` | `style`    |
+| use case 図でどちらにも | `style`、手描きでは `stroke`                         | `style`、`fill`、`stroke` | `style`    |
+| treemap の `classDef`   | `style`                                              | `style`                   | `style`    |
 
 [fixture: flowchart/colors/colors-kept-where-css-reads-stroke]
 [fixture: flowchart/colors/colors-kept-where-css-reads-fill]
@@ -15362,12 +15362,17 @@ usecase/colors/colors-kept-where-css-reads-stroke-in-the-hand-drawn-look]
 
 `fill` が `stroke` に入るのは、手描きの外観が図形を線で塗るためなので、
 テキストが look を `handDrawn` にするときだけ入ります。
-look は、最上位でも、図の種類のキーの下（`usecase.look`。
-12.0.0 以降が読みます）でもかまいません。
+整形ツールが設定を読み落とすかもしれないテキスト（読み込めない frontmatter、
+または `%%}%%` を含む行）は、その look にするものとして扱います。
+look は、最上位でも、図の種類のキーの下（`usecase.look` や、
+swimlane の図の `swimlane.look`。12.0.0 以降が読みます）でもかまいません。
 また、
 `form` を持つアイコンの図形（`A@{ icon: "a", form: circle }`）がある flowchart
 と agentflow の図でも、入ります。
 この図形を持つ、対象にするどの版も、輪郭を `fill` の色の線で描くためです。
+`icon` と `form` は別々のデータ記述にあってもよく、
+YAML はキーのエスケープを読むので、
+`\` を含むデータ記述は両方を書いたものとして扱います。
 辺の `stroke` が `fill` に入るのは、矢じりをその色で塗るためです。
 そのため `themeCSS: '[fill="#ABC"] { fill: red }'` があると、
 `style A fill:#ABC,stroke:#DEF` は `style A fill: #ABC, stroke: #def`
@@ -15385,6 +15390,16 @@ look は、最上位でも、図の種類のキーの下（`usecase.look`。
 [fixture: usecase/colors/colors-kept-where-css-reads-stroke-with-a-usecase-look]
 [fixture: flowchart/colors/colors-kept-where-css-reads-stroke-in-an-icon-shape]
 [fixture: flowchart/colors/colors-kept-where-css-reads-stroke-in-the-hand-drawn-look]
+[fixture: flowchart/colors/colors-kept-where-css-reads-stroke-with-an-unloaded-frontmatter]
+[fixture: flowchart/colors/colors-kept-where-css-reads-stroke-with-a-removed-line]
+[fixture: flowchart/colors/colors-kept-where-css-reads-stroke-with-an-icon-and-a-form-in-two-blocks]
+[fixture: flowchart/colors/colors-kept-where-css-reads-stroke-with-an-escaped-icon-key]
+[fixture: flowchart/colors/colors-kept-where-css-reads-stroke-with-an-escaped-form-key]
+[fixture: flowchart/colors/colors-kept-where-css-reads-stroke-beside-a-data-block-with-a-backslash]
+[fixture: flowchart/colors/colors-kept-where-css-reads-stroke-with-a-swimlane-look]
+[fixture: flowchart/colors/colors-lowercased-where-css-reads-stroke-with-a-flowchart-look-in-a-swimlane-diagram]
+[fixture: venn/colors/colors-kept-where-css-reads-stroke-with-an-unloaded-frontmatter]
+[fixture: venn/colors/colors-kept-where-css-reads-stroke-with-a-removed-line]
 [fixture: flowchart/colors/colors-kept-where-css-compares-another-value]
 [fixture: flowchart/colors/colors-in-lower-case-where-css-asks-for-an-attribute]
 

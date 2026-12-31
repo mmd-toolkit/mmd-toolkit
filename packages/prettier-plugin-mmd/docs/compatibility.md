@@ -15272,13 +15272,13 @@ A `linkStyle` styles an edge. A `classDef` of a flowchart, swimlane, or
 agentflow diagram styles either, and so do a `style` and a `classDef` of a use
 case diagram. The attributes, by the key of the color, are these:
 
-| The statement styles      | `fill`                                  | `stroke`                  | Other keys |
-| ------------------------- | --------------------------------------- | ------------------------- | ---------- |
-| a node                    | `style`, `fill`, `stroke` if hand-drawn | `style`, `stroke`         | `style`    |
-| an edge (`linkStyle`)     | `style`                                 | `style`, `fill`, `stroke` | `style`    |
-| either, by a `classDef`   | `style`, `fill`, `stroke` if hand-drawn | `style`, `fill`, `stroke` | `style`    |
-| either, in a use case     | `style`, `stroke` if hand-drawn         | `style`, `fill`, `stroke` | `style`    |
-| a `classDef` of a treemap | `style`                                 | `style`                   | `style`    |
+| The statement styles      | `fill`                                                      | `stroke`                  | Other keys |
+| ------------------------- | ----------------------------------------------------------- | ------------------------- | ---------- |
+| a node                    | `style`, `fill`, `stroke` if hand-drawn or in an icon shape | `style`, `stroke`         | `style`    |
+| an edge (`linkStyle`)     | `style`                                                     | `style`, `fill`, `stroke` | `style`    |
+| either, by a `classDef`   | `style`, `fill`, `stroke` if hand-drawn or in an icon shape | `style`, `fill`, `stroke` | `style`    |
+| either, in a use case     | `style`, `stroke` if hand-drawn                             | `style`, `fill`, `stroke` | `style`    |
+| a `classDef` of a treemap | `style`                                                     | `style`                   | `style`    |
 
 [fixture: flowchart/colors/colors-kept-where-css-reads-stroke] [fixture:
 flowchart/colors/colors-kept-where-css-reads-fill] [fixture:
@@ -15307,11 +15307,16 @@ quadrant/colors/colors-in-lower-case-where-css-reads-style]
 
 A `fill` goes into `stroke` because the hand-drawn look fills a shape with
 strokes, so it does only in a text that sets the look to `handDrawn`, at the top
-level or under the key of the diagram type (`usecase.look`, which 12.0.0 and
-later read), and in a flowchart or agentflow diagram that has an icon shape with
-a `form` (`A@{ icon: "a", form: circle }`), whose outline every version that
-counts and has the shape strokes with the `fill`; and the `stroke` of an edge
-goes into `fill` because its arrowheads are filled with it. So with
+level or under the key of the diagram type (`usecase.look`, or `swimlane.look`
+for a swimlane diagram, which 12.0.0 and later read; a text of which the
+formatter may miss a setting, a frontmatter that it cannot load or a line that
+holds `%%}%%`, counts as one that sets the look so), and in a flowchart or
+agentflow diagram that has an icon shape with a `form`
+(`A@{ icon: "a", form: circle }`), whose outline every version that counts and
+has the shape strokes with the `fill` (the `icon` and the `form` may stand in
+different data blocks, and a data block with a `\` counts as naming both, since
+YAML reads escapes in a key); and the `stroke` of an edge goes into `fill`
+because its arrowheads are filled with it. So with
 `themeCSS: '[fill="#ABC"] { fill: red }'`, `style A fill:#ABC,stroke:#DEF` is
 printed `style A fill: #ABC, stroke: #def`. A color is kept where any shape
 writes it into the attribute. Every selector that compares the value counts,
@@ -15329,6 +15334,25 @@ flowchart/colors/colors-kept-where-css-reads-stroke-with-a-flowchart-look]
 [fixture: flowchart/colors/colors-kept-where-css-reads-stroke-in-an-icon-shape]
 [fixture:
 flowchart/colors/colors-kept-where-css-reads-stroke-in-the-hand-drawn-look]
+[fixture:
+flowchart/colors/colors-kept-where-css-reads-stroke-with-an-unloaded-frontmatter]
+[fixture:
+flowchart/colors/colors-kept-where-css-reads-stroke-with-a-removed-line]
+[fixture:
+flowchart/colors/colors-kept-where-css-reads-stroke-with-an-icon-and-a-form-in-two-blocks]
+[fixture:
+flowchart/colors/colors-kept-where-css-reads-stroke-with-an-escaped-icon-key]
+[fixture:
+flowchart/colors/colors-kept-where-css-reads-stroke-with-an-escaped-form-key]
+[fixture:
+flowchart/colors/colors-kept-where-css-reads-stroke-beside-a-data-block-with-a-backslash]
+[fixture:
+flowchart/colors/colors-kept-where-css-reads-stroke-with-a-swimlane-look]
+[fixture:
+flowchart/colors/colors-lowercased-where-css-reads-stroke-with-a-flowchart-look-in-a-swimlane-diagram]
+[fixture:
+venn/colors/colors-kept-where-css-reads-stroke-with-an-unloaded-frontmatter]
+[fixture: venn/colors/colors-kept-where-css-reads-stroke-with-a-removed-line]
 [fixture: flowchart/colors/colors-kept-where-css-compares-another-value]
 [fixture: flowchart/colors/colors-in-lower-case-where-css-asks-for-an-attribute]
 
