@@ -16,6 +16,7 @@ import {
   isDirectionRespelledAsTB,
   hasSubgraphWithoutOuterLink,
 } from "./flowchart-clusters.ts"
+import { findErJoinedStyleRespellings } from "./er-joined-styles.ts"
 import { includesLineSeparator } from "./gap.ts"
 import { ishikawaLines } from "./ishikawa-layout.ts"
 import { keepsRootOnHeaderLine } from "./ishikawa-kept-lines.ts"
@@ -900,6 +901,9 @@ export function respellingsOf(source: Source): SourceRespellings {
     findFrameNumberRespellings(source, map)
     findEventmodelingPaddingRespellings(source, map)
     findColorRespellings(source, map)
+    if (source.root.diagramType === "er") {
+      findErJoinedStyleRespellings(source, map)
+    }
     findArrowLengthRespellings(source, map)
     for (const offset of findTextLineSemicolons(source))
       map.set(offset, { end: offset + 1, text: "" })

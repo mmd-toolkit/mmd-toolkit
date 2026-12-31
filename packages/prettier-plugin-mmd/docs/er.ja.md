@@ -727,7 +727,8 @@ U+2028 か U+2029 の後のコメント領域があると、
 mermaid.js は前後の行を 1 行として読みます。
 整形はそのとき、
 その行の空白と改行を最初の文の始まりから最後まで書かれたまま印字します。
-ただし、実体のブロックと、その `{` の前の隙間は別です。
+ただし、実体のブロックと、その `{` の前の隙間と、
+下で述べるように空けるスタイルは別です。
 詳しくは[複数行の文](#複数行の文)と
 [U+2028 または U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照してください。
@@ -748,10 +749,35 @@ mermaid.js は前後の行を 1 行として読みます。
 色をその文字と接する語にします。
 詳しくは [同じに描かれる色](./compatibility.ja.md#同じに描かれる色)
 を参照してください。
-そのような行のスタイルの中の空白は書かれたままです。
-`classDef`、U+2028、`%% c`、`c fill:#F00,   stroke:#ABC` は、
-コンマの後の連なりを残します。
+そうした行の `classDef` と `style` の文では、
+スタイルが始まった後の最初の U+2028 か U+2029 より前を、
+ほかの行と同じに空けます。
+コロン、スタイルの語の間の連なり、2 つのスタイルの間の `,` は、
+[スタイルとクラス](#スタイルとクラス)のとおりです。
+`style A border:1px  solid`、U+2028、`%% c` は、
+文字の前を `style A border: 1px solid` と印字します。
+文字より後ろの空白は書かれたままです。
+mermaid.js はコメント行の後の行をスタイルの続きとして読むので、文字は残します。
+文字の後ろに `%% c`、改行、`A` が続くとき、11.7.0、11.17.2、12.0.0、12.3.0 は、
+文字を改行にすると別の図を描き、空白にすると `%%` が行頭でなくなるので、
+テキストを拒否します。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+`:` と文字の間に空白は足しません。
+残る `;` を持つ文、そのスタイルの中にディレクティブがある文、
+そこで `,` と `:` の間にディレクティブがある文は、
+スタイルを書かれたまま残します。
 
+[test: the U+2028 after a style on a line that a comment line joins, with the words of the style spaced]
+[test: the U+2029 after a style of a class definition on a line that a comment line joins, with the words of the style spaced]
+[test: a run of spaces before the U+2028 on such a line as one space, as the runs after the keyword and the name]
+[test: a run of spaces after a comma in a style on a line that a comment line after U+2028 joins is printed as one space]
+[test: a colon that touches the U+2028 on such a line without a space]
+[test: one space after a colon that spaces part from the U+2028 on such a line]
+[test: a directive between two styles on such a line, with the styles spaced]
+[test: a style that holds a directive on such a line as written]
+[test: the styles of such a line with a directive between a comma and a colon as written]
 [test: er/attribute-spacing/comment-region-continuation-kept]
 [test: er/attribute-spacing/comment-region-keeps-the-whole-attribute]
 [test: ER the quotes of the names of a relationship on a line that a comment line after U+2028 joins]
@@ -806,7 +832,6 @@ mermaid.js は前後の行を 1 行として読みます。
 [test: the last color of the last line of a class definition that a comment line after U+2028 cuts, where a statement follows it, is printed in lower case]
 [test: a color before a comma on the first line of a class definition that a comment line after U+2028 cuts is printed in lower case]
 [test: a comment beside a separator: a class definition that stays keeps the run after its comma, of an er diagram]
-[test: a run of spaces after a comma in a style before U+2028 and a comment line becomes one space]
 
 属性の部分の間にあるディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)と同じに置きます。
@@ -2735,6 +2760,7 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 スタイル内部のディレクティブの外の改行区切り、最初の style 以降のコメント、
 スタイルを始める `,` とその `:` の間の、周りが空白とタブだけのディレクティブ、
 同じ物理行に保持するセミコロンがある場合は、既存のスタイルの配置を保ちます。
+ただし、コメント行が行をつなぐときは、上で述べたとおりです。
 文の中のほかのディレクティブは、スタイルを書かれたまま残す理由になりません。
 ディレクティブはその場に残し、mermaid.js はそれを除いてスタイルを読むので、
 隙間は整えて印字します。
@@ -4443,10 +4469,12 @@ Sは、文や、テキストを終えるディレクティブの行の前に、�
 文字の後に同じ行でコメントやディレクティブが続くときは、行の後に何が続いても、
 文字とその後ろにあるものを書かれたまま残し、
 各スタイルの中の空白もそのままにします。
+ただし、コメント行が行をつなぐときは、[属性の空白](#属性の空白)のとおりです。
 キーワード、名前、スタイルの間の空白とタブの連なりは、空白 1 つで印字します。
 ただし、S で、文字の後に同じ行でコメントが続くとき、
 または文やディレクティブの行の前にコメント行があるときは、行を書かれたままにし、
 連なりもそのままにします（[複数行の文](#複数行の文)を参照）。
+この場合も、[属性の空白](#属性の空白)が空けるスタイルは空けます。
 
 例外は、`classDef` の文と、属性を持たないエンティティだけを指す `style` の文で、
 文字が 1 つで、その後ろがコメントとコメント行と空行だけの場合です。

@@ -4700,32 +4700,32 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a color before a comma in a style on a line that a comment line after U+2028 joins with the next line",
     "erDiagram\nA\nstyle A fill:#F00,stroke:#000\u2028%% c\n x\n",
-    "erDiagram\n  A\n  style A fill:#f00,stroke:#000\u2028%% c\n x\n",
+    "erDiagram\n  A\n  style A fill: #f00, stroke: #000\u2028%% c\n x\n",
   ],
   [
     "a color before a comma in a class definition on a line that a comment line after U+2029 joins with the next line",
     "erDiagram\nA\nclassDef c fill:#F00,color:#ABC\u2029%% c\n x\n",
-    "erDiagram\n  A\n  classDef c fill:#f00,color:#ABC\u2029%% c\n x\n",
+    "erDiagram\n  A\n  classDef c fill: #f00, color: #ABC\u2029%% c\n x\n",
   ],
   [
     "the last color of a style that the line after a comment line after U+2028 goes on with",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n x\n",
-    "erDiagram\n  A\n  style A fill:#F00\u2028%% c\n x\n",
+    "erDiagram\n  A\n  style A fill: #F00\u2028%% c\n x\n",
   ],
   [
     "a color before a comma that follows it after whitespace in a style on a line that a comment line after U+2028 joins with the next line",
     "erDiagram\nA\nstyle A fill:#F00 ,stroke:#ABC\u2028%% c\n x\n",
-    "erDiagram\n  A\n  style A fill:#f00 ,stroke:#ABC\u2028%% c\n x\n",
+    "erDiagram\n  A\n  style A fill: #f00, stroke: #ABC\u2028%% c\n x\n",
   ],
   [
     "a color before a comment line after U+2028 and a comma at the start of the next line in a style",
     "erDiagram\nA\nstyle A fill:#F00,stroke:#ABC\u2028%% c\n,x:1\n",
-    "erDiagram\n  A\n  style A fill:#f00,stroke:#abc\u2028%% c\n,x:1\n",
+    "erDiagram\n  A\n  style A fill: #f00, stroke: #abc\u2028%% c\n,x:1\n",
   ],
   [
     "a color before a comment line after U+2028 and a comma on the next line, and the last color of that line at the end of the text, in a style",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC\n",
-    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#abc\n",
+    "erDiagram\n  A\n  style A fill: #f00\u2028%% c\n,stroke:#abc\n",
   ],
   [
     "the last color of a style before a comment line after U+2028 at the end of the text, with the U+2028 dropped",
@@ -4745,17 +4745,57 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a color that characters follow after whitespace in a style on a line that a comment line after U+2028 joins with the next line",
     "erDiagram\nA\nstyle A fill:#F00 x\u2028%% c\n y\n",
-    "erDiagram\n  A\n  style A fill:#F00 x\u2028%% c\n y\n",
+    "erDiagram\n  A\n  style A fill: #F00 x\u2028%% c\n y\n",
   ],
   [
     "the last color of the last line of a style that a comment line after U+2028 cuts, where a statement follows it",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC\nx\n",
-    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#abc\n  x\n",
+    "erDiagram\n  A\n  style A fill: #f00\u2028%% c\n,stroke:#abc\n  x\n",
   ],
   [
-    "a run of spaces after a comma in a style before U+2028 and a comment line becomes one space",
+    "a run of spaces after a comma in a style on a line that a comment line after U+2028 joins is printed as one space",
     "erDiagram\nA\nstyle A fill:#F00,   stroke:#ABC\u2028%% c\n x\n",
-    "erDiagram\n  A\n  style A fill:#f00, stroke:#ABC\u2028%% c\n x\n",
+    "erDiagram\n  A\n  style A fill: #f00, stroke: #ABC\u2028%% c\n x\n",
+  ],
+  [
+    "the U+2028 after a style on a line that a comment line joins, with the words of the style spaced",
+    "erDiagram\nstyle A border:1px  solid\u2028%% c\nA\n",
+    "erDiagram\n  style A border: 1px solid\u2028%% c\nA\n",
+  ],
+  [
+    "the U+2029 after a style of a class definition on a line that a comment line joins, with the words of the style spaced",
+    "erDiagram\nA:::c\nclassDef c  border:1px  solid\u2029%% c\nA\n",
+    "erDiagram\n  A:::c\n  classDef c border: 1px solid\u2029%% c\nA\n",
+  ],
+  [
+    "a run of spaces before the U+2028 on such a line as one space, as the runs after the keyword and the name",
+    "erDiagram\nstyle   A,B   border:1px  solid ,  fill : red  \u2028%% c\nA\n",
+    "erDiagram\n  style A, B border: 1px solid, fill: red \u2028%% c\nA\n",
+  ],
+  [
+    "a colon that touches the U+2028 on such a line without a space",
+    "erDiagram\nstyle A fill:\u2028%% c\nA\n",
+    "erDiagram\n  style A fill:\u2028%% c\nA\n",
+  ],
+  [
+    "one space after a colon that spaces part from the U+2028 on such a line",
+    "erDiagram\nstyle A fill :  \u2028%% c\nA\n",
+    "erDiagram\n  style A fill: \u2028%% c\nA\n",
+  ],
+  [
+    "a directive between two styles on such a line, with the styles spaced",
+    "erDiagram\nstyle A fill:red,  %%{init: {}}%%  stroke:x  y\u2028%% c\nA\n",
+    "erDiagram\n  style A fill: red,  %%{init: {}}%%  stroke: x y\u2028%% c\nA\n",
+  ],
+  [
+    "a style that holds a directive on such a line as written",
+    "erDiagram\nstyle A border:1px  %%{init: {}}%%  solid\u2028%% c\nA\n",
+    "erDiagram\n  style A border:1px  %%{init: {}}%%  solid\u2028%% c\nA\n",
+  ],
+  [
+    "the styles of such a line with a directive between a comma and a colon as written",
+    "erDiagram\nstyle A fill:red,%%{init: {}}%%:x  y\u2028%% c\nA\n",
+    "erDiagram\n  style A fill:red,%%{init: {}}%%:x  y\u2028%% c\nA\n",
   ],
   [
     "a run of spaces after a comma in a class definition that whitespace and a comment line break is printed as one space",
@@ -5125,12 +5165,12 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "an empty line after a comment line after U+2028 after a style that a comma ends, and the rest of the statement on the next line",
     "erDiagram\nstyle A fill:red,\u2028%% c\n\n   stroke:blue\n",
-    "erDiagram\n  style A fill:red,\u2028%% c\n\n   stroke:blue\n",
+    "erDiagram\n  style A fill: red,\u2028%% c\n\n   stroke:blue\n",
   ],
   [
     "a directive line after a comment line after U+2028 after a style that a comma ends, and the rest of the statement on the next line",
     "erDiagram\nstyle A fill:red,\u2028%% c\n%%{init: {}}%%\n   stroke:blue\n",
-    "erDiagram\n  style A fill:red,\u2028%% c\n%%{init: {}}%%\n   stroke:blue\n",
+    "erDiagram\n  style A fill: red,\u2028%% c\n%%{init: {}}%%\n   stroke:blue\n",
   ],
   [
     "an empty line after a comment line after U+2028 after the keyword of classDef, and the rest of the statement on the next line",
@@ -5935,12 +5975,12 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a color before a comma in a style statement that a comment line after U+2028 joins in an ER diagram is printed in lower case",
     "erDiagram\nA\nstyle A fill:#F00,\u2028%% c\n stroke:#ABC\n",
-    "erDiagram\n  A\n  style A fill:#f00,\u2028%% c\n stroke:#abc\n",
+    "erDiagram\n  A\n  style A fill: #f00,\u2028%% c\n stroke:#abc\n",
   ],
   [
     "a color before a comma after a space in a style statement that a comment line after U+2028 joins in an ER diagram is printed in lower case",
     "erDiagram\nA\nstyle A fill:#F00 ,\u2028%% c\n stroke:#ABC\n",
-    "erDiagram\n  A\n  style A fill:#f00 ,\u2028%% c\n stroke:#abc\n",
+    "erDiagram\n  A\n  style A fill: #f00,\u2028%% c\n stroke:#abc\n",
   ],
   [
     "a space before a U+2028 and a directive in the gap between an entity and the cardinality of an ER relationship",
@@ -6285,7 +6325,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a color before a comma after a tab in a style statement that a comment line after U+2028 joins in an ER diagram is printed in lower case",
     "erDiagram\nA\nstyle A fill:#F00\t,\u2028%% c\n stroke:#ABC\n",
-    "erDiagram\n  A\n  style A fill:#f00\t,\u2028%% c\n stroke:#abc\n",
+    "erDiagram\n  A\n  style A fill: #f00,\u2028%% c\n stroke:#abc\n",
   ],
   [
     "a color before a comma after a tab in a style statement that a comment line after U+2028 joins, the comma followed by a property, in a flowchart is printed in lower case",
@@ -6490,22 +6530,22 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a color before a comma in a class definition that a comment line after U+2028 joins is printed in lower case",
     "erDiagram\nA\nclassDef c fill:#F00,stroke:#ABC\u2028%% c\nB\n",
-    "erDiagram\n  A\n  classDef c fill:#f00,stroke:#ABC\u2028%% c\nB\n",
+    "erDiagram\n  A\n  classDef c fill: #f00, stroke: #ABC\u2028%% c\nB\n",
   ],
   [
     "a color before a comma after a space in a class definition that a comment line after U+2028 joins is printed in lower case",
     "erDiagram\nA\nclassDef c fill:#F00 ,stroke:#ABC\u2028%% c\nB\n",
-    "erDiagram\n  A\n  classDef c fill:#f00 ,stroke:#ABC\u2028%% c\nB\n",
+    "erDiagram\n  A\n  classDef c fill: #f00, stroke: #ABC\u2028%% c\nB\n",
   ],
   [
     "a color before a comma after a tab in a class definition that a comment line after U+2028 joins is printed in lower case",
     "erDiagram\nA\nclassDef c fill:#F00\t,stroke:#ABC\u2028%% c\nB\n",
-    "erDiagram\n  A\n  classDef c fill:#f00 ,stroke:#ABC\u2028%% c\nB\n",
+    "erDiagram\n  A\n  classDef c fill: #f00, stroke: #ABC\u2028%% c\nB\n",
   ],
   [
     "the last color of a class definition before a comment line after U+2028 stays as written",
     "erDiagram\nA\nclassDef c fill:#ABC\u2028%% c\nB\n",
-    "erDiagram\n  A\n  classDef c fill:#ABC\u2028%% c\nB\n",
+    "erDiagram\n  A\n  classDef c fill: #ABC\u2028%% c\nB\n",
   ],
   [
     "a semicolon that touches the last color of a class definition before a comment line after U+2028: the color stays as written",
@@ -6525,12 +6565,12 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "the last color of the last line of a class definition that a comment line after U+2028 cuts, where a statement follows it, is printed in lower case",
     "erDiagram\nA\nclassDef c fill:#F00\u2028%% c\n,stroke:#ABC\nB\n",
-    "erDiagram\n  A\n  classDef c fill:#f00\u2028%% c\n,stroke:#abc\n  B\n",
+    "erDiagram\n  A\n  classDef c fill: #f00\u2028%% c\n,stroke:#abc\n  B\n",
   ],
   [
     "a color before a comma on the first line of a class definition that a comment line after U+2028 cuts is printed in lower case",
     "erDiagram\nA\nclassDef c fill:#F00,\u2028%% c\n stroke:#ABC\nB\n",
-    "erDiagram\n  A\n  classDef c fill:#f00,\u2028%% c\n stroke:#abc\n  B\n",
+    "erDiagram\n  A\n  classDef c fill: #f00,\u2028%% c\n stroke:#abc\n  B\n",
   ],
   [
     "a color that a line break separates from a semicolon on a line of its own is printed in lower case in a style",
@@ -47653,7 +47693,7 @@ describe("style semicolons", () => {
     [
       "ER a style that no semicolon ends keeps the U+2028 that ends it before a comment line and a statement",
       "erDiagram\nA\nstyle A fill:red\u2028\n%% c\nx\n",
-      "erDiagram\n  A\n  style A fill:red\u2028\n%% c\nx\n",
+      "erDiagram\n  A\n  style A fill: red\u2028\n%% c\nx\n",
     ],
     [
       "ER a style that no semicolon ends is printed without the U+2028 or U+2029 that ends it before a comment line at the end of the text",
@@ -47693,7 +47733,7 @@ describe("style semicolons", () => {
     [
       "ER a style that no semicolon ends keeps the U+2028 that a comment follows on its line",
       "erDiagram\nA\nstyle A fill:red\u2028 %% c\nx\n",
-      "erDiagram\n  A\n  style A fill:red\u2028 %% c\nx\n",
+      "erDiagram\n  A\n  style A fill: red\u2028 %% c\nx\n",
     ],
     [
       "ER a style on an entity with attributes keeps the U+2028 that a comment follows at the end of the text",
@@ -47723,7 +47763,7 @@ describe("style semicolons", () => {
     [
       "ER a style that no semicolon ends keeps the U+2028 that a directive touches where a comment line and a statement follow",
       "erDiagram\nA\nstyle A fill:red\u2028%%{init: {}}%%\n%% d\nx\n",
-      "erDiagram\n  A\n  style A fill:red\u2028%%{init: {}}%%\n%% d\nx\n",
+      "erDiagram\n  A\n  style A fill: red\u2028%%{init: {}}%%\n%% d\nx\n",
     ],
     [
       "ER a style that no semicolon ends keeps the two characters that a directive touches before a comment line",
@@ -47908,7 +47948,7 @@ describe("style semicolons", () => {
     [
       "ER a style that no semicolon ends keeps the two characters before a comment on their line that a statement follows",
       "erDiagram\nA\nstyle A fill:red\u2028\u2029 %% c\nx\n",
-      "erDiagram\n  A\n  style A fill:red\u2028\u2029 %% c\nx\n",
+      "erDiagram\n  A\n  style A fill: red\u2028\u2029 %% c\nx\n",
     ],
     [
       "ER a style that no semicolon ends prints two spaces between the U+2028 and a directive that comment lines follow as one space",
@@ -47918,7 +47958,7 @@ describe("style semicolons", () => {
     [
       "ER a style that no semicolon ends keeps the two characters before a directive that a comment line and a statement follow",
       "erDiagram\nA\nstyle A fill:red\u2028\u2029%%{init: {}}%%\n%% d\nx\n",
-      "erDiagram\n  A\n  style A fill:red\u2028\u2029%%{init: {}}%%\n%% d\nx\n",
+      "erDiagram\n  A\n  style A fill: red\u2028\u2029%%{init: {}}%%\n%% d\nx\n",
     ],
     [
       "ER a style that no semicolon ends prints two spaces between the U+2028 and a directive and a comment on their line as one space",
@@ -47953,7 +47993,7 @@ describe("style semicolons", () => {
     [
       "ER a style that no semicolon ends keeps the U+2028 before a directive and a comment on its line that a statement follows",
       "erDiagram\nA\nstyle A fill:red\u2028 %%{init: {}}%% %% c\nx\n",
-      "erDiagram\n  A\n  style A fill:red\u2028 %%{init: {}}%% %% c\nx\n",
+      "erDiagram\n  A\n  style A fill: red\u2028 %%{init: {}}%% %% c\nx\n",
     ],
     [
       "ER a style that no semicolon ends is printed without the U+2028 that a directive line and then a statement follow",
@@ -47963,7 +48003,7 @@ describe("style semicolons", () => {
     [
       "ER a style that no semicolon ends keeps the two characters before a directive and a comment that a statement follows",
       "erDiagram\nA\nstyle A fill:red\u2028\u2029 %%{init: {}}%% %% c\nx\n",
-      "erDiagram\n  A\n  style A fill:red\u2028\u2029 %%{init: {}}%% %% c\nx\n",
+      "erDiagram\n  A\n  style A fill: red\u2028\u2029 %%{init: {}}%% %% c\nx\n",
     ],
     [
       "ER a style that no semicolon ends keeps the U+2028 that a no-break space follows",
@@ -47983,7 +48023,7 @@ describe("style semicolons", () => {
     [
       "ER a style that no semicolon ends keeps two U+2028 or U+2029 and a space before a directive that a comment line and a statement follow",
       "erDiagram\nA\nstyle A fill:red\u2028\u2029 %%{init: {}}%%\n%% c\nx\n",
-      "erDiagram\n  A\n  style A fill:red\u2028\u2029 %%{init: {}}%%\n%% c\nx\n",
+      "erDiagram\n  A\n  style A fill: red\u2028\u2029 %%{init: {}}%%\n%% c\nx\n",
     ],
     [
       "flowchart directive, direct, NBSP and bare percent controls",
@@ -48283,12 +48323,12 @@ describe("style semicolons", () => {
     [
       "ER a style that no semicolon ends prints the runs between its parts as one space where a comment follows the U+2028 on its line and a statement follows",
       "erDiagram\nA\nstyle   A   fill:red,   stroke:#ABC\u2028%% x\nB\n",
-      "erDiagram\n  A\n  style A fill:red, stroke:#ABC\u2028%% x\nB\n",
+      "erDiagram\n  A\n  style A fill: red, stroke: #ABC\u2028%% x\nB\n",
     ],
     [
       "ER a style that no semicolon ends prints the runs between its parts as one space where a comment line stands between the directive after the U+2028 and a statement",
       "erDiagram\nA\nstyle   A   fill:red,   stroke:#ABC\u2028%%{x}%%\n%% d\nB\n",
-      "erDiagram\n  A\n  style A fill:red, stroke:#ABC\u2028%%{x}%%\n%% d\nB\n",
+      "erDiagram\n  A\n  style A fill: red, stroke: #ABC\u2028%%{x}%%\n%% d\nB\n",
     ],
     [
       "ER a style that no semicolon ends prints the runs between its parts as one space where a directive follows the U+2028 on its line and a statement follows",

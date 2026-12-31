@@ -51,6 +51,10 @@ import {
   isErLineKept,
   gapEndsTildeWord,
 } from "./er-kept-lines.ts"
+import {
+  findJoinedStylesSeparator,
+  holdsKeptSemicolon,
+} from "./er-joined-styles.ts"
 import { sharesLinesWithSemicolonOrPercents } from "./accessibility-lines.ts"
 import { findNodes, readOnce } from "./collections.ts"
 import type { Source } from "./source.ts"
@@ -662,6 +666,14 @@ export function layoutErStatement(
         ],
       })
     }
+  else if (
+    (statement.type === "ErStyleStatement" ||
+      statement.type === "ErClassDefStatement") &&
+    findJoinedStylesSeparator(source, statement) !== undefined
+  )
+    // The spacing of these styles is made of respellings, also of the gaps
+    // around the `,` between them, which a stretch printed as written takes.
+    kept.push({ start: styles[0].range[0], end: styles.at(-1)!.range[1] })
   const atoms = collectAtoms(
     source,
     start,
@@ -694,23 +706,6 @@ export function layoutErStatement(
         ? ignoredKeywordGaps(source, atoms)
         : undefined,
   }
-}
-
-/**
- * Whether the text of a `classDef` or `style` statement at `[start, end)`
- * holds a `;` other than an ending one that the printer drops.
- */
-function holdsKeptSemicolon(
-  source: Source,
-  start: number,
-  end: number,
-): boolean {
-  const last = findTokenEndingBefore(source, end)
-  const printedEnd =
-    last?.value === ";" && isDroppedSemicolon(source, last.range[0])
-      ? last.range[0]
-      : end
-  return source.text.slice(start, printedEnd).includes(";")
 }
 
 /**
