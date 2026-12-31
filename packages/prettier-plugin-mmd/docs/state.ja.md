@@ -869,7 +869,7 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 
 `classDef` と `style` の文の、最初のスタイルの前にあるディレクティブは、
 [ディレクティブ](#ディレクティブ) のとおり両側に空白 1 つを置きます。
-`style A %%{init: {}}%%fill:#f00` は `style A %%{init: {}}%% fill:#f00`
+`style A %%{init: {}}%%fill:#f00` は `style A %%{init: {}}%% fill: #f00`
 と印字します。
 mermaid.js はディレクティブを取り除き、この文を読む対象の版はどれも、
 2 つの形を同じに描きます。
@@ -1030,10 +1030,23 @@ Prettier が CSS の `font-family:a\ ,b` を `font-family: a\, b;`
 [fixture: whitespace-between-tokens/style-colon-escaped-space-kept]
 [fixture: whitespace-between-tokens/style-colon-escaped-space-run-dropped]
 
-文の中の最後のスタイルの終わりより前にディレクティブがあるとき、
-空白だけのスタイルがあるとき、スタイルに改行があるか、
-行に保つ `;` があるときは、文のスタイルを書かれたままにします。
+スタイルを始める `,` とその `:` の間に、
+周りが空白とタブだけのディレクティブがあるとき、空白だけのスタイルがあるとき、
+スタイルにディレクティブの外の改行があるか、行に保つ `;` があるときは、
+文のスタイルを書かれたままにします。
+文の中のほかのディレクティブは、スタイルを書かれたまま残す理由になりません。
+ディレクティブはその場に残し、mermaid.js はそれを除いてスタイルを読むので、
+隙間は整えて印字します。
+ただし、ディレクティブが名前を終わらせる所、`:` に接する所、値を始める所では、
+`:` の周りの空白を書かれたまま残します。
 ただし、[複数行の文](#複数行の文)のとおりに行をつなぐ文は除きます。
+2 つのスタイルの間の `,` に接するディレクティブはそこに残し、その両側の隙間は、
+ディレクティブがないときと同じに印字します。
+`style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` は
+`style A fill: #f00%%{x}%%, %%{y}%% stroke: #333` と印字します。
+ディレクティブの中の `,` は、スタイルを区切りません。
+`style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` は
+`style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue` と印字します。
 最初のスタイルの前の隙間のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 その隙間に改行が残るときは、そこのディレクティブを理由に、
@@ -1127,8 +1140,8 @@ U+2028 と U+2029 より前にある、ディレクティブを始めない `%%`
 `:b` がその値なので、`style A fill: red, : :b` と印字します。
 `style A fill:red,:` のように `:` の後ろに何もないときは、
 後ろに空白を足しません。
-`,` と `:` の間にディレクティブがあれば、
-ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+`,` と `:` の間に、周りが空白とタブだけのディレクティブがあれば、
+文のスタイルを書かれたまま残します。
 
 [fixture: whitespace-between-tokens/style-colon-after-comma-touching]
 [fixture: whitespace-between-tokens/style-colon-after-comma-spaced]
@@ -1222,8 +1235,9 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 文を終わらせる `;` は落とし、その前のスタイルも同じに読みます。
 `classDef k a:hover {color:red};` は、
 `classDef k a:hover {color:red}` と印字します。
-そのようなスタイルの中のディレクティブは、
-ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+そのようなスタイルの中のディレクティブは、文を書かれたまま残す理由になりません。
+`classDef k fill:red ,  a:hover {col%%{init: {}}%%or:red};` は
+`classDef k fill: red, a:hover {col%%{init: {}}%%or:red}` と印字します。
 
 [fixture: whitespace-between-tokens/class-def-rule-semicolon-kept]
 [fixture: whitespace-between-tokens/class-def-rule-directive-kept]
@@ -3374,7 +3388,7 @@ mermaid.js が行を読む前にディレクティブを取り除くので、数
 そこの `fill:red,font-family:A   B` は `fill: red, font-family: A B`
 です（[トークンの間の空白](#トークンの間の空白)を参照）。
 行の終わりのディレクティブの後につなげた style は、
-そのディレクティブと 1 行に書いたときと同じに、書かれたまま残します。
+そのディレクティブと 1 行に書いたときと同じに印字します。
 文の行に残る `;` があるときは、書かれたまま残します。
 削除する `;` は数えません。
 削除する条件は、
@@ -3389,9 +3403,9 @@ mermaid.js が行を読む前にディレクティブを取り除くので、数
 [fixture: multi-line-statements/transition-label-runs-kept]
 [fixture: multi-line-statements/note-text-runs-kept]
 [fixture: multi-line-statements/quoted-name-runs-kept]
-[fixture: multi-line-statements/classdef-runs-after-directive-kept]
+[fixture: multi-line-statements/classdef-runs-after-directive]
 [fixture: multi-line-statements/classdef-runs-after-comment-line-formatted]
-[fixture: multi-line-statements/style-runs-after-directive-kept]
+[fixture: multi-line-statements/style-runs-after-directive]
 [fixture: multi-line-statements/style-runs-after-comment-line-formatted]
 [fixture: multi-line-statements/style-commas-after-comment-line-formatted]
 [fixture: multi-line-statements/classdef-after-comment-line-with-semicolon-kept]

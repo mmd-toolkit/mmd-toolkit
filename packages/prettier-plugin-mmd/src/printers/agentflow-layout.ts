@@ -2053,8 +2053,8 @@ function splitAtTabGaps(
  * Splits the last atom of a style statement before its first style where a
  * directive stands there, so that the directive has a space on each side, as in
  * flowchart. A space before the `fill` of a numbered `linkStyle`, or before the
- * `stroke:` of a `linkStyle`, changes the figure, so such a statement stays as
- * written (docs/agentflow.md, Single space gaps).
+ * `stroke:` of a `linkStyle`, changes the figure, so whether there is one there
+ * stays as written (docs/agentflow.md, Single space gaps).
  */
 function splitAfterDirective(
   source: Source,

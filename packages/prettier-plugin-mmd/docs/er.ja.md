@@ -2611,11 +2611,25 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 `fill   : navy, stroke  : black` は `fill: navy, stroke: black` にします。
 通常はつなげる見出しや外側の改行があっても、最初の整形で同じ間隔にします。
 最初の style の前のコメントやディレクティブは、この形の印字を妨げません。
-スタイル内部の改行区切り、最初の style 以降のコメントやディレクティブ、
+スタイル内部のディレクティブの外の改行区切り、最初の style 以降のコメント、
+スタイルを始める `,` とその `:` の間の、周りが空白とタブだけのディレクティブ、
 同じ物理行に保持するセミコロンがある場合は、既存のスタイルの配置を保ちます。
+文の中のほかのディレクティブは、スタイルを書かれたまま残す理由になりません。
+ディレクティブはその場に残し、mermaid.js はそれを除いてスタイルを読むので、
+隙間は整えて印字します。
+ただし、ディレクティブが名前を終わらせる所、`:` に接する所、値を始める所では、
+`:` の周りの空白を書かれたまま残します。
+2 つのスタイルの間の `,` に接するディレクティブはそこに残し、その両側の隙間は、
+ディレクティブがないときと同じに印字します。
+`style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` は
+`style A fill: #f00%%{x}%%, %%{y}%% stroke: #333` と印字します。
+ディレクティブの中の `,` は、スタイルを区切りません。
+`style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` は
+`style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue` と印字します。
 キーワード `style` と `classDef` は、書かれた大文字小文字を保ちます。
 （[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
 
+[fixture: styles-and-classes/style-comma-beside-directive]
 [fixture: styles-and-classes/styles-after-directive]
 [fixture: styles-and-classes/style-unit-padding]
 [fixture: styles-and-classes/class-def-names]
@@ -2625,7 +2639,7 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [fixture: styles-and-classes/style-inner-whitespace-collapsed]
 [fixture: styles-and-classes/style-words-run-spaced]
 [fixture: styles-and-classes/style-words-touching-kept]
-[fixture: styles-and-classes/style-words-directive-kept]
+[fixture: styles-and-classes/style-words-directive]
 
 `:` で始まるスタイルも、ほかのスタイルと同じく、`:` の後に空白を 1 つ置き、
 語と語の間の空白とタブの連続は空白 1 つで印字します。
@@ -2654,8 +2668,8 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 `:b` がその値なので、`style A fill: red, : :b` と印字します。
 `style A fill:red,:` のように `:` の後ろに何もないときは、
 後ろに空白を足しません。
-`,` と `:` の間にディレクティブがあれば、
-ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+`,` と `:` の間に、周りが空白とタブだけのディレクティブがあれば、
+文のスタイルを書かれたまま残します。
 
 [fixture: styles-and-classes/style-colon-after-comma-touching]
 [fixture: styles-and-classes/style-colon-after-comma-spaced]

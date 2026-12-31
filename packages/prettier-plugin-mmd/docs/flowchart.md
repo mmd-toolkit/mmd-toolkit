@@ -2124,8 +2124,8 @@ before the `end`, no other `;` is taken for ignored in its place, as in
 `accDescr {};accDescr {};end`. The rule reads the styles of the line as they are
 printed. In `A-->click;style A fill:#f00 ; accDescr {} end;` it ignores no `;`
 of the printed `style A fill: #f00 ; accDescr {}`, and the space before the `;`
-stays, since `#f00;` would read as an entity. A style that stays as written, on
-a line with a `;` in a label or with a directive in its statement, is read so:
+stays, since `#f00;` would read as an entity. A style on a line with a `;` in a
+label, and a style of a statement that holds a directive, are read as written:
 `A[";"]-->click;style A fill:#f00 ; accDescr {} end;` ends its line with
 `style A fill:#f00; accDescr {}`.
 
@@ -3502,9 +3502,15 @@ style does not matter, since mermaid.js looks for the first `stroke:` in the
 text of the styles of the link: `linkStyle 0 x\:stroke: ,   stroke:#f00` is
 printed `linkStyle 0 x\:stroke: , stroke: #f00`, and
 `linkStyle 0 x: stroke: ,   stroke:#f00` is printed
-`linkStyle 0 x: stroke: , stroke: #f00`.
+`linkStyle 0 x: stroke: , stroke: #f00`. A directive in the value stays, and
+each run of spaces and tabs beside it is one space:
+`linkStyle 0 stroke:  %%{x}%%  ,color:red` is printed
+`linkStyle 0 stroke: %%{x}%% ,color: red`.
 
 [fixture: whitespace-between-tokens/link-style-blank-stroke-value-one-space]
+[fixture:
+whitespace-between-tokens/link-style-blank-stroke-value-with-directive-one-space]
+[fixture: whitespace-between-tokens/link-style-blank-stroke-value-directive]
 [fixture:
 whitespace-between-tokens/link-style-blank-stroke-value-escaped-colon-one-space]
 [fixture:
@@ -3549,16 +3555,30 @@ since CSS reads the character after a backslash as a character of the name. The
 whitespace after the space that follows the backslash is a gap before a key
 colon, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
 for spaces and tabs. The styles of a statement stay as written where a directive
-stands inside the statement, before the end of its last style, where a style is
-all whitespace, or where a style holds a line break or its line holds a kept
-`;`. A directive in the gap before the first style is placed as under
-[Directives](#directives). A directive after the last style is no part of the
-statement, which is formatted as usual. In flowchart and swimlane, a `%%` that
-starts no directive and stands before any U+2028 or U+2029 is part of the style
-that holds it, and the whitespace inside that style is printed as in any other
-style: `style B fill:green   %%   note` is printed
-`style B fill: green %% note`, and `style B fill:red %%   note,   stroke:blue`
-is printed `style B fill: red %% note, stroke: blue` (see
+stands between the `,` that starts a style and its `:`, with only spaces and
+tabs around it, where a style is all whitespace, or where a style holds a line
+break outside a directive or its line holds a kept `;`. Any other directive
+inside the statement does not keep its styles as written: the directive stays
+where it stands, and since mermaid.js reads the styles without it, their gaps
+are printed, except that a `:` keeps the whitespace around it where a directive
+ends the name before it, stands beside it, or starts the value.
+`style A fill:red ,  %%{init: {}}%% stroke :blue` is printed
+`style A fill: red, %%{init: {}}%% stroke: blue`, and
+`style A fill%%{init: {}}%% :red` stays. A directive beside a `,` between two
+styles stays there, and the gap on each side of it is printed as it is without
+the directive: `style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` is printed
+`style A fill: #f00%%{x}%%, %%{y}%% stroke: #333`. A `,` inside a directive
+separates no two styles:
+`style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` is printed
+`style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue`. A directive in the
+gap before the first style is placed as under [Directives](#directives). A
+directive after the last style is no part of the statement, which is formatted
+as usual. In flowchart and swimlane, a `%%` that starts no directive and stands
+before any U+2028 or U+2029 is part of the style that holds it, and the
+whitespace inside that style is printed as in any other style:
+`style B fill:green   %%   note` is printed `style B fill: green %% note`, and
+`style B fill:red %%   note,   stroke:blue` is printed
+`style B fill: red %% note, stroke: blue` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/style-blank-style-kept] [fixture:
@@ -3568,11 +3588,13 @@ style-trailing-whitespace/removed-after-directive] [fixture:
 whitespace-between-tokens/style-colon-escaped-space-kept] [fixture:
 whitespace-between-tokens/style-colon-escaped-space-run-dropped] [fixture:
 whitespace-between-tokens/style-escaped-space-before-comma] [fixture:
-whitespace-between-tokens/style-comma-beside-directive-kept] [fixture:
+whitespace-between-tokens/style-comma-beside-directive] [fixture:
+whitespace-between-tokens/swimlane-style-comma-beside-directive] [fixture:
 whitespace-between-tokens/style-comma-with-kept-semicolon-kept] [fixture:
 whitespace-between-tokens/string-comma-directive-kept] [fixture:
 whitespace-between-tokens/swimlane-string-comma-directive-kept] [fixture:
-whitespace-between-tokens/style-directive-before-the-styles]
+whitespace-between-tokens/style-directive-before-the-styles] [fixture:
+whitespace-between-tokens/style-directive-beside-colon-kept]
 
 The first whitespace after the digits of a hexadecimal escape before the `:`
 stays as well, and the whitespace after it goes, as before any `:`:
@@ -3603,9 +3625,9 @@ In a `style`, `linkStyle`, or `classDef` statement, the whitespace before the
 first style, which the statement rule of mermaid.js reads, becomes one space. A
 directive before the first style has a space on each side, as in any gap of one
 space (see [Directives](#directives)): `style A %%{init: {}}%%fill:red` is
-printed `style A %%{init: {}}%% fill:red`, and
+printed `style A %%{init: {}}%% fill: red`, and
 `classDef c %%{init: {}}%%fill:red` is printed
-`classDef c %%{init: {}}%% fill:red`. The first style follows one space in
+`classDef c %%{init: {}}%% fill: red`. The first style follows one space in
 [ER](./er.md#styles-and-classes) and
 [requirement](./requirement.md#styles-and-classes) diagrams, and
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
@@ -3638,7 +3660,7 @@ whitespace-between-tokens/style-backslash-run-spaced] [fixture:
 whitespace-between-tokens/style-hex-escape-run-spaced] [fixture:
 whitespace-between-tokens/style-hex-escape-tab-run-spaced] [fixture:
 whitespace-between-tokens/style-hex-escape-seven-digits-run-spaced] [fixture:
-whitespace-between-tokens/style-words-directive-kept]
+whitespace-between-tokens/style-words-directive]
 
 `linkStyle default`, `classDef`, and `style` use the same form as ER and
 requirement (see
@@ -3679,8 +3701,8 @@ of the empty name and `:b` is its value, so it is printed
 `style A fill: red, : :b`; where nothing follows the `:`, as in
 `style A fill:red,:`, no space is added after it. A `linkStyle` prints it so
 too: `linkStyle 0 fill:red,:b` is printed `linkStyle 0 fill: red, : b`. A
-directive between the `,` and the `:` leaves the statement as written, as a
-directive inside any other style does.
+directive between the `,` and the `:`, with only spaces and tabs around it,
+leaves the styles of the statement as written.
 
 [fixture: whitespace-between-tokens/style-colon-after-comma-touching] [fixture:
 whitespace-between-tokens/style-colon-after-comma-spaced] [fixture:
@@ -3826,11 +3848,11 @@ Output
 ```mmd
 flowchart LR
   A
-  style A %%{init: {}}%% %%{init: {}}%% fill:red
-  classDef a,b %%{init: {}}%% %%{init: {}}%% fill:red
+  style A %%{init: {}}%% %%{init: {}}%% fill: red
+  classDef a,b %%{init: {}}%% %%{init: {}}%% fill: red
   A --> A
-  linkStyle 0 %%{init: {}}%% fill:red
-  linkStyle default interpolate basis %%{init: {}}%% %%{init: {}}%% stroke:red
+  linkStyle 0 %%{init: {}}%% fill: red
+  linkStyle default interpolate basis %%{init: {}}%% %%{init: {}}%% stroke: red
 ```
 
 The name of the function after `call` is kept as written, with the whitespace
@@ -6776,7 +6798,7 @@ Output
 ```mmd
 flowchart %%{init: {}}%% LR
   A
-  style A %%{init: {}}%% fill:red
+  style A %%{init: {}}%% fill: red
   click A %%{init: {}}%%href "u"
   B %%{init: {}}%% --> C
 ```

@@ -949,7 +949,8 @@ A hexadecimal color beside one is printed in lower case, also where the styles
 stay as written, as under [Colors](#colors): `fill:#F00`, U+2028, and
 `,stroke:a`, U+2028, `b` prints `#f00`.
 
-[test: U+2029 before the comma of a block classDef statement] [test: U+2029
+[test: U+2029 before the comma of a block classDef statement] [test: U+2028
+before a directive before the comma of a block classDef statement] [test: U+2029
 after the comma and before a colon in a classDef line of a block diagram] [test:
 U+2028 and U+2029 beside the comma of a block classDef statement] [test: U+2029
 before the comma in a string of a block classDef statement] [test: U+2029 after
@@ -1116,9 +1117,10 @@ comment line breaks] [test: a color that a no-break space and a character follow
 in a class definition that a comment line breaks stays as written]
 
 The styles of a statement keep their whitespace as written, and its colors are
-printed as under [Colors](#colors), where a directive stands inside it, before
-the end of its last style, where a style is all whitespace, or where a style
-holds a line break or its line holds a kept `;` (unless its lines are joined as
+printed as under [Colors](#colors), where a directive stands between the `,`
+that starts a style and its `:`, with only spaces and tabs around it, where a
+style is all whitespace, or where a style holds a line break outside a directive
+or its line holds a kept `;` (unless its lines are joined as
 [Multi-line statements](#multi-line-statements) says), except that, in a
 statement that holds a line break, a color that a `;` that the line rule ignores
 touches stays as written (see [Multi-line statements](#multi-line-statements));
@@ -1128,20 +1130,30 @@ a statement of one line prints it in lower case, unless a second `;` follows it
 directive in the gap before the first style is placed as under
 [Directives](./flowchart.md#directives), and where that gap keeps a line break,
 it does not keep the styles as written (see
-[Multi-line statements](#multi-line-statements)). Where the line rule keeps the
-`;`, because whitespace stands between the `:` and the `#`, the `;` is part of
-the text, and a color that touches it stays as written, in a statement of one
-line as well (`classDef c fill: #F00;`, and `style a fill: #F00,stroke: #ABC;`
-is printed `style a fill: #f00,stroke: #ABC;`); a color that a space, a tab, or
-a form feed separates from it is in lower case (`#f00 ;`), and one that any
-other character separates from it stays; the first character after the color
-decides. A directive after the last style is no part of the statement, which is
-formatted as usual. A `%%` that starts no directive and stands before any U+2028
-or U+2029 is part of the style that holds it, and the whitespace inside that
-style is printed as in any other style: `style B fill:green   %%   note` is
-printed `style B fill: green %% note`, and
-`style B fill:red %%   note,   stroke:blue` is printed
-`style B fill: red %% note, stroke: blue` (see
+[Multi-line statements](#multi-line-statements)). Any other directive inside the
+statement does not keep its styles as written: the directive stays where it
+stands, and since mermaid.js reads the styles without it, their gaps are
+printed, except that a `:` keeps the whitespace around it where a directive ends
+the name before it, stands beside it, or starts the value. A directive beside a
+`,` between two styles stays there, and the gap on each side of it is printed as
+it is without the directive: `style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` is
+printed `style A fill: #f00%%{x}%%, %%{y}%% stroke: #333`. A `,` inside a
+directive separates no two styles:
+`style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` is printed
+`style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue`. Where the line rule
+keeps the `;`, because whitespace stands between the `:` and the `#`, the `;` is
+part of the text, and a color that touches it stays as written, in a statement
+of one line as well (`classDef c fill: #F00;`, and
+`style a fill: #F00,stroke: #ABC;` is printed
+`style a fill: #f00,stroke: #ABC;`); a color that a space, a tab, or a form feed
+separates from it is in lower case (`#f00 ;`), and one that any other character
+separates from it stays; the first character after the color decides. A
+directive after the last style is no part of the statement, which is formatted
+as usual. A `%%` that starts no directive and stands before any U+2028 or U+2029
+is part of the style that holds it, and the whitespace inside that style is
+printed as in any other style: `style B fill:green   %%   note` is printed
+`style B fill: green %% note`, and `style B fill:red %%   note,   stroke:blue`
+is printed `style B fill: red %% note, stroke: blue` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 The whitespace at the end of the statement is dropped, as in a flowchart (see
 [Style trailing whitespace](./flowchart.md#style-trailing-whitespace)).
@@ -1152,11 +1164,11 @@ styles/style-percent-text-spaced] [fixture: styles/style-spaces] [fixture:
 styles/class-spaces] [fixture: styles/style-commas-spaced] [fixture:
 styles/class-definition-commas-spaced] [fixture:
 styles/class-definition-comma-spaced] [fixture:
-styles/class-definition-comma-beside-directive-kept] [fixture:
+styles/class-definition-comma-beside-directive] [fixture:
 styles/style-statement-commas-spaced] [fixture: styles/styles-with-a-directive]
 [test: U+2029 before the comma of a block classDef statement] [test: block:
-a-directive-between-two-styles-keeps-the-whitespace-and-lowers-the-colors]
-[test: block: a-directive-inside-a-style-lowers-the-colors] [test: block:
+a-directive-between-two-styles-lowers-the-colors] [test: block:
+a-directive-inside-a-style-lowers-the-colors] [test: block:
 a-color-that-a-directive-and-a-character-follow-stays] [test: block:
 a-style-that-is-all-whitespace-keeps-the-whitespace-and-lowers-the-colors]
 [test: block:
@@ -1237,8 +1249,8 @@ as above). `style A fill:red,:b` and `style A fill:red ,  :  b` are printed
 of the empty name and `:b` is its value, so it is printed
 `style A fill: red, : :b`; where nothing follows the `:`, as in
 `style A fill:red,:`, no space is added after it. A directive between the `,`
-and the `:` leaves the statement as written, as a directive inside any other
-style does.
+and the `:`, with only spaces and tabs around it, leaves the styles of the
+statement as written.
 
 [fixture: styles/style-colon-after-comma-touching] [fixture:
 styles/style-colon-after-comma-spaced] [fixture:
@@ -1312,8 +1324,10 @@ styles/class-def-string-comma-spaced]
 
 A `;` that ends the statement is dropped, and the style before it is read in the
 same way: `classDef k a:hover {color:red};` is printed
-`classDef k a:hover {color:red}`. A directive inside such a style leaves the
-statement as written, as it does inside any other style.
+`classDef k a:hover {color:red}`. A directive inside such a style does not keep
+the statement as written:
+`classDef k fill:red ,  a:hover {col%%{init: {}}%%or:red};` is printed
+`classDef k fill: red, a:hover {col%%{init: {}}%%or:red}`.
 
 [fixture: styles/class-def-rule-semicolon-kept] [fixture:
 styles/class-def-rule-directive-kept]
@@ -1432,8 +1446,9 @@ A `style` that ends with a `;` stays as written, with its string, as under
 [Semicolons at the end of a style statement](#semicolons-at-the-end-of-a-style-statement),
 and a `%% c` after the last style is part of that style, after the string:
 `style A content:"a ,  b" %% c` is printed `style A content: "a ,  b" %% c`. A
-directive inside the string or between the styles leaves the statement as
-written, as it does inside any other style.
+directive inside the string or between the styles does not keep the statement as
+written: `style A content:"a ,  b",  %%{init: {}}%% fill:red` is printed
+`style A content: "a ,  b", %%{init: {}}%% fill: red`.
 
 [fixture: styles/style-string-end-kept] [fixture:
 styles/style-string-unclosed-kept] [fixture: styles/style-string-end-spaced]

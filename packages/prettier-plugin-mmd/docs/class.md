@@ -617,10 +617,11 @@ prints for the CSS of each, which is as written (`fill: fill#f00;` and
 whitespace-between-tokens/style-words-as-written] [fixture:
 whitespace-between-tokens/style-words-run-spaced]
 
-A statement with a comment or a directive between its words keeps them as
-written.
+A statement with a comment between its words keeps them as written. A directive
+between two words does not: `style A fill   %%{init: {}}%%  #f00` is printed
+`style A fill %%{init: {}}%% #f00`.
 
-[fixture: whitespace-between-tokens/style-words-directive-kept]
+[fixture: whitespace-between-tokens/style-words-directive]
 
 A backslash does not escape a `,` here: `fill:a\,b ,stroke:c` is printed
 `fill: a\, b, stroke: c`.
@@ -676,10 +677,21 @@ both orders: `classDef c fill:abc\  ,stroke:green` is printed
 whitespace-between-tokens/class-def-backslash-at-end-kept] [fixture:
 whitespace-between-tokens/class-def-before-class-backslash-space-kept]
 
-The styles of a statement stay as written where a directive stands inside the
-statement, before the end of its last style, where a style is all whitespace, or
-where a style holds a line break or its line holds a kept `;`. A directive in
-the gap before the first style is placed as under
+The styles of a statement stay as written where a directive stands between the
+`,` that starts a style and its `:`, with only spaces and tabs around it, where
+a style is all whitespace, or where a style holds a line break outside a
+directive or its line holds a kept `;`. Any other directive inside the statement
+does not keep its styles as written: the directive stays where it stands, and
+since mermaid.js reads the styles without it, their gaps are printed, except
+that a `:` keeps the whitespace around it where a directive ends the name before
+it, stands beside it, or starts the value. A directive beside a `,` between two
+styles stays there, and the gap on each side of it is printed as it is without
+the directive: `style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` is printed
+`style A fill: #f00%%{x}%%, %%{y}%% stroke: #333`. A `,` inside a directive
+separates no two styles:
+`style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` is printed
+`style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue`. A directive in the
+gap before the first style is placed as under
 [Directives](./flowchart.md#directives). A directive after the last style is no
 part of the statement, which is formatted as usual. Where a `:` of the statement
 stands before it, a `%%` that starts no directive and stands before any U+2028
@@ -694,11 +706,7 @@ A `%%` that no `:` of the statement precedes is a comment, and the run before it
 is printed as one space, with the text after it as written
 (`style A fill  %%  c  #f00` is printed `style A fill %%  c  #f00`, and
 `style A fill  %%  c:d  e`, whose `:` follows the `%%`, is printed
-`style A fill %%  c:d  e`). `style A fill:#f00 %%{x}%% ,color:white` stays as
-written, since some of the versions of mermaid.js that count draw different
-styles for `style A fill: #f00 %%{x}%%, color: white` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A line that holds a kept `;` stays as written, since
+`style A fill %%  c:d  e`). A line that holds a kept `;` stays as written, since
 `style A fill:#f00;color:white;` with the spacing of rule 1,
 `style A fill: #f00; color: white;`, is rejected in every version that counts
 (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
@@ -714,7 +722,7 @@ whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-form
 whitespace-between-tokens/style-percent-earlier-colon-spaced] [fixture:
 whitespace-between-tokens/style-no-colon-comment-spaced] [fixture:
 whitespace-between-tokens/style-no-colon-before-comment-spaced] [fixture:
-whitespace-between-tokens/style-comma-beside-directive-kept] [fixture:
+whitespace-between-tokens/style-comma-beside-directive] [fixture:
 whitespace-between-tokens/style-colon-and-comma-spaced]
 
 A U+2028 or U+2029 among the styles keeps the statement as written: mermaid.js
@@ -750,8 +758,8 @@ as above). `style A fill:red,:b` and `style A fill:red ,  :  b` are printed
 of the empty name and `:b` is its value, so it is printed
 `style A fill: red, : :b`; where nothing follows the `:`, as in
 `style A fill:red,:`, no space is added after it. A directive between the `,`
-and the `:` leaves the statement as written, as a directive inside any other
-style does.
+and the `:`, with only spaces and tabs around it, leaves the styles of the
+statement as written.
 
 [fixture: whitespace-between-tokens/style-colon-after-comma-touching] [fixture:
 whitespace-between-tokens/style-colon-after-comma-spaced] [fixture:
@@ -843,8 +851,9 @@ selector differently in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 10.9.8 draws both forms of the attribute selector the same, since the `style`
 attribute holds no rule, and a browser drops the style in both. A directive
-inside such a style leaves the statement as written, as it does inside any other
-style.
+inside such a style does not keep the statement as written:
+`style A div:not([x="a,  %%{init: {}}%% b  c"]) {background:yellow}` is printed
+`style A div:not([x="a,  %%{init: {}}%% b  c"]) {background: yellow}`.
 
 [fixture: whitespace-between-tokens/style-rule-comma-in-selector-kept] [fixture:
 whitespace-between-tokens/style-string-comma-kept] [fixture:
@@ -866,8 +875,9 @@ settings compares by value an attribute that holds them (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 A `%%` after the style is part of the last style, outside the parentheses:
 `style A fill:url(a ,  b) %% c` is printed `style A fill: url(a ,  b) %% c`, and
-a directive inside the parentheses leaves the statement as written, as it does
-inside any other style.
+a directive inside the parentheses does not keep the statement as written:
+`style A fill:url(a %%{init: {}}%% ,  b)` is printed
+`style A fill: url(a %%{init: {}}%% ,  b)`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs beside a `,`: Prettier prints a `,` of a CSS declaration inside
 `url(` and inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and
@@ -1013,8 +1023,11 @@ attribute selector stays as written, with the whitespace around it, as in a
 `classDef k div:not([x="a,  b  c"]) {background: yellow}`. The other form draws
 the attribute selector differently in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
-10.9.8 rejects both forms. A directive inside such a style leaves the statement
-as written, as it does inside any other style.
+10.9.8 rejects both forms. A directive inside such a style does not keep the
+statement as written:
+`classDef k div:not([x="a,  %%{init: {}}%% b  c"]) {background:yellow}` is
+printed
+`classDef k div:not([x="a,  %%{init: {}}%% b  c"]) {background: yellow}`.
 
 [fixture: whitespace-between-tokens/class-def-rule-comma-in-selector-kept]
 [fixture: whitespace-between-tokens/class-def-rule-directive-kept]
@@ -1041,7 +1054,9 @@ which is not closed; `classDef k content:"a\\",  b:c` is printed
 A `%% c` after the last style is part of that style, after the string:
 `classDef k content:"a ,  b" %% c` is printed
 `classDef k content: "a ,  b" %% c`. A directive inside the string or between
-the styles leaves the statement as written, as it does inside any other style.
+the styles does not keep the statement as written:
+`classDef k content:"a %%{init: {}}%% ,  b"` is printed
+`classDef k content: "a %%{init: {}}%% ,  b"`.
 
 [fixture: whitespace-between-tokens/class-def-string-comma-kept] [fixture:
 whitespace-between-tokens/class-def-string-end-kept] [fixture:
@@ -1108,9 +1123,10 @@ and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A `%% c` after the last style is part of that style:
 `classDef k fill:rgb(1 ,  2,3) %% c` is printed
-`classDef k fill: rgb(1 , 2,3) %% c`. A directive inside the styles leaves the
-statement as written, as it does inside any other style, and so does a U+2028 or
-U+2029 among them.
+`classDef k fill: rgb(1 , 2,3) %% c`. A directive inside the styles does not
+keep the statement as written: `classDef k fill:rgb(1 ,  %%{init: {}}%% 2,3)` is
+printed `classDef k fill: rgb(1 , %%{init: {}}%% 2,3)`. A U+2028 or U+2029 among
+the styles leaves the statement as written.
 
 [fixture: whitespace-between-tokens/class-def-member-comma-kept] [fixture:
 whitespace-between-tokens/class-def-member-comma-gaps-kept] [fixture:

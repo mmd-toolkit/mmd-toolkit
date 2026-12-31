@@ -2100,7 +2100,7 @@ subgraph の `end` の後の `;` は、外側の subgraph の `end` が自分の
 `;` の前の空白は残ります。
 `#f00;` は文字参照として読まれるからです。
 ラベルに `;` がある行のスタイルと、文の中にディレクティブがあるスタイルは、
-書かれたまま印字するので、書かれたまま読みます。
+書かれたまま読みます。
 `A[";"]-->click;style A fill:#f00 ; accDescr {} end;` の行は、
 `style A fill:#f00; accDescr {}` で終わります。
 
@@ -3516,8 +3516,14 @@ mermaid.js は、
 `linkStyle 0 x\:stroke: , stroke: #f00` と、
 `linkStyle 0 x: stroke: ,   stroke:#f00` は
 `linkStyle 0 x: stroke: , stroke: #f00` と印字します。
+値の中のディレクティブは残し、
+その両側の空白とタブの連なりをそれぞれ空白 1 つにします。
+`linkStyle 0 stroke:  %%{x}%%  ,color:red` は
+`linkStyle 0 stroke: %%{x}%% ,color: red` と印字します。
 
 [fixture: whitespace-between-tokens/link-style-blank-stroke-value-one-space]
+[fixture: whitespace-between-tokens/link-style-blank-stroke-value-with-directive-one-space]
+[fixture: whitespace-between-tokens/link-style-blank-stroke-value-directive]
 [fixture: whitespace-between-tokens/link-style-blank-stroke-value-escaped-colon-one-space]
 [fixture: whitespace-between-tokens/link-style-blank-stroke-value-after-colon-one-space]
 [fixture: whitespace-between-tokens/swimlane-link-style-blank-stroke-value-escaped-colon-one-space]
@@ -3560,9 +3566,25 @@ mermaid.js はリンクのスタイルを書かれたまま `;` でつなぐの�
 CSS はバックスラッシュの後の文字を、名前の文字として読むからです。
 バックスラッシュの後の空白に続く空白は、キーの `:` の前の空白なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブを取り除きます。
-文の中の最後のスタイルの終わりより前にディレクティブがあるとき、
-空白だけのスタイルがあるとき、スタイルに改行があるか、
-行に保つ `;` があるときは、文のスタイルを書かれたまま残します。
+スタイルを始める `,` とその `:` の間に、
+周りが空白とタブだけのディレクティブがあるとき、空白だけのスタイルがあるとき、
+スタイルにディレクティブの外の改行があるか、行に保つ `;` があるときは、
+文のスタイルを書かれたまま残します。
+文の中のほかのディレクティブは、スタイルを書かれたまま残す理由になりません。
+ディレクティブはその場に残し、mermaid.js はそれを除いてスタイルを読むので、
+隙間は整えて印字します。
+ただし、ディレクティブが名前を終わらせる所、`:` に接する所、値を始める所では、
+`:` の周りの空白を書かれたまま残します。
+`style A fill:red ,  %%{init: {}}%% stroke :blue` は
+`style A fill: red, %%{init: {}}%% stroke: blue` と印字し、
+`style A fill%%{init: {}}%% :red` はそのまま残ります。
+2 つのスタイルの間の `,` に接するディレクティブはそこに残し、その両側の隙間は、
+ディレクティブがないときと同じに印字します。
+`style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` は
+`style A fill: #f00%%{x}%%, %%{y}%% stroke: #333` と印字します。
+ディレクティブの中の `,` は、スタイルを区切りません。
+`style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` は
+`style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue` と印字します。
 最初のスタイルの前の隙間のディレクティブは、
 [ディレクティブ](#ディレクティブ)のとおりに置きます。
 最後のスタイルの後ろのディレクティブは文の一部ではなく、文は普通に整形します。
@@ -3583,11 +3605,13 @@ flowchart と swimlane では、U+2028 と U+2029 より前にある、
 [fixture: whitespace-between-tokens/style-colon-escaped-space-kept]
 [fixture: whitespace-between-tokens/style-colon-escaped-space-run-dropped]
 [fixture: whitespace-between-tokens/style-escaped-space-before-comma]
-[fixture: whitespace-between-tokens/style-comma-beside-directive-kept]
+[fixture: whitespace-between-tokens/style-comma-beside-directive]
+[fixture: whitespace-between-tokens/swimlane-style-comma-beside-directive]
 [fixture: whitespace-between-tokens/style-comma-with-kept-semicolon-kept]
 [fixture: whitespace-between-tokens/string-comma-directive-kept]
 [fixture: whitespace-between-tokens/swimlane-string-comma-directive-kept]
 [fixture: whitespace-between-tokens/style-directive-before-the-styles]
+[fixture: whitespace-between-tokens/style-directive-beside-colon-kept]
 
 同じく、16 進のエスケープの数字の後ろで `:` の前にある最初の空白も残し、
 その後ろの空白は、ほかの `:` の前と同じく除きます。
@@ -3624,9 +3648,9 @@ mermaid.js の文の規則が読むものなので、空白 1 つにします。
 最初のスタイルの前のディレクティブは、空白 1 つの隙間と同じに、
 両側に空白を 1 つずつ置きます（[ディレクティブ](#ディレクティブ)を参照）。
 `style A %%{init: {}}%%fill:red` は、
-`style A %%{init: {}}%% fill:red` と印字し、
+`style A %%{init: {}}%% fill: red` と印字し、
 `classDef c %%{init: {}}%%fill:red` は、
-`classDef c %%{init: {}}%% fill:red` と印字します。
+`classDef c %%{init: {}}%% fill: red` と印字します。
 最初のスタイルの前は、
 [ER](./er.ja.md#スタイルとクラス) と
 [requirement](./requirement.ja.md#スタイルとクラス) の図でも空白 1 つです。
@@ -3664,7 +3688,7 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 [fixture: whitespace-between-tokens/style-hex-escape-run-spaced]
 [fixture: whitespace-between-tokens/style-hex-escape-tab-run-spaced]
 [fixture: whitespace-between-tokens/style-hex-escape-seven-digits-run-spaced]
-[fixture: whitespace-between-tokens/style-words-directive-kept]
+[fixture: whitespace-between-tokens/style-words-directive]
 
 `linkStyle default`、`classDef`、`style` の形は、ER と requirement と同じです。
 [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
@@ -3710,8 +3734,8 @@ CSS が `:` の前後の空白を捨て、連続を 1 つとして読むため�
 後ろに空白を足しません。
 `linkStyle` も同じで、
 `linkStyle 0 fill:red,:b` は `linkStyle 0 fill: red, : b` と印字します。
-`,` と `:` の間にディレクティブがあれば、
-ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+`,` と `:` の間に、周りが空白とタブだけのディレクティブがあれば、
+文のスタイルを書かれたまま残します。
 
 [fixture: whitespace-between-tokens/style-colon-after-comma-touching]
 [fixture: whitespace-between-tokens/style-colon-after-comma-spaced]
@@ -3856,11 +3880,11 @@ linkStyle default interpolate   basis   %%{init: {}}%%  %%{init: {}}%%stroke:red
 ```mmd
 flowchart LR
   A
-  style A %%{init: {}}%% %%{init: {}}%% fill:red
-  classDef a,b %%{init: {}}%% %%{init: {}}%% fill:red
+  style A %%{init: {}}%% %%{init: {}}%% fill: red
+  classDef a,b %%{init: {}}%% %%{init: {}}%% fill: red
   A --> A
-  linkStyle 0 %%{init: {}}%% fill:red
-  linkStyle default interpolate basis %%{init: {}}%% %%{init: {}}%% stroke:red
+  linkStyle 0 %%{init: {}}%% fill: red
+  linkStyle default interpolate basis %%{init: {}}%% %%{init: {}}%% stroke: red
 ```
 
 `call` の後の関数名は、名前の中の空白と、その後の `(` との間の空白も含めて、
@@ -6996,7 +7020,7 @@ B%%{init: {}}%% --> C
 ```mmd
 flowchart %%{init: {}}%% LR
   A
-  style A %%{init: {}}%% fill:red
+  style A %%{init: {}}%% fill: red
   click A %%{init: {}}%%href "u"
   B %%{init: {}}%% --> C
 ```

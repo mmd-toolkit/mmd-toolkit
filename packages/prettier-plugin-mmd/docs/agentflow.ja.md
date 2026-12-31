@@ -1591,11 +1591,13 @@ flowchart は同じ隙間に空白を 1 つ印字します。
 最初のスタイルの前のディレクティブは、
 [flowchart](./flowchart.ja.md#トークンの間の空白)と同じに、
 両側に空白を 1 つ置きます。
-`style A %%{init: {}}%%fill:red` は `style A %%{init: {}}%% fill:red`
+`style A %%{init: {}}%%fill:red` は `style A %%{init: {}}%% fill: red`
 になります。
 数える版はすべて、同じ図を描きます。
 これは [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
-`linkStyle` のそういう `fill` や `stroke:` の前では、文は書かれたままにします。
+`linkStyle` のそういう `fill` や `stroke:` の前では、空白を足しません。
+`linkStyle 0 %%{init: {}}%%fill :red` は `linkStyle 0 %%{init: {}}%%fill: red`
+と印字します。
 
 [fixture: single-space-gaps/style-directive-gap]
 [fixture: single-space-gaps/style-directive-before-the-styles-spaced]
@@ -1759,7 +1761,9 @@ mermaid.js は、そのような `,` を、リンクの `style` 属性では `;`
 `classDef k content:'a ,  b' %% c` は `classDef k content: 'a ,  b' %% c`
 と印字します。
 文字列の中やスタイルの間にあるディレクティブは、
-ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+文を書かれたまま残す理由になりません。
+`classDef k content:'a %%{init: {}}%% ,  b'` は
+`classDef k content: 'a %%{init: {}}%% ,  b'` と印字します。
 
 [fixture: single-space-gaps/string-end-kept]
 [fixture: single-space-gaps/string-unclosed-kept]
@@ -1891,9 +1895,23 @@ CSS はバックスラッシュの後の文字を、名前の文字として読�
 [fixture: single-space-gaps/class-def-colon-hex-escape-space-kept]
 [fixture: single-space-gaps/style-colon-hex-escape-space-kept]
 
-最後のスタイルの終わりより前にディレクティブやコメントがある文、
-空白だけのスタイルがある文、スタイルに改行か U+2028・U+2029 があるか、
+最後のスタイルの終わりより前にコメントがある文、
+スタイルを始める `,` とその `:` の間に、
+周りが空白とタブだけのディレクティブがある文、空白だけのスタイルがある文、
+スタイルにディレクティブの外の改行か U+2028・U+2029 があるか、
 行に保つ `;` がある文は、スタイルを書かれたままにします。
+文の中のほかのディレクティブは、スタイルを書かれたまま残す理由になりません。
+ディレクティブはその場に残し、mermaid.js はそれを除いてスタイルを読むので、
+隙間は整えて印字します。
+ただし、ディレクティブが名前を終わらせる所、`:` に接する所、値を始める所では、
+`:` の周りの空白を書かれたまま残します。
+2 つのスタイルの間の `,` に接するディレクティブはそこに残し、その両側の隙間は、
+ディレクティブがないときと同じに印字します。
+`style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` は
+`style A fill: #f00%%{x}%%, %%{y}%% stroke: #333` と印字します。
+ディレクティブの中の `,` は、スタイルを区切りません。
+`style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` は
+`style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue` と印字します。
 最後のスタイルの後ろのコメントやディレクティブは文の一部ではなく、
 文は普通に整形します（詳しくは
 [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
@@ -1905,7 +1923,7 @@ CSS はバックスラッシュの後の文字を、名前の文字として読�
 [fixture: single-space-gaps/style-first-spaces]
 [fixture: single-space-gaps/styles-inner-gaps]
 [fixture: single-space-gaps/style-comma-before-dropped]
-[fixture: single-space-gaps/style-comma-beside-directive-kept]
+[fixture: single-space-gaps/style-comma-beside-directive]
 [test: agentflow: U+2028 before the comma of a style statement]
 
 `:` で始まるスタイルも、ほかのスタイルと同じく、`:` の後ろに空白を 1 つ置き、
@@ -1940,8 +1958,8 @@ Prettier は、CSS のコロンの後ろに空白を 1 つ置くので、
 後ろに空白を足しません。
 `linkStyle` も同じで、
 `linkStyle 0 fill:red,:b` は `linkStyle 0 fill: red, : b` と印字します。
-`,` と `:` の間にディレクティブがあれば、
-ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+`,` と `:` の間に、周りが空白とタブだけのディレクティブがあれば、
+文のスタイルを書かれたまま残します。
 
 [fixture: single-space-gaps/style-colon-after-comma-touching]
 [fixture: single-space-gaps/style-colon-after-comma-spaced]
