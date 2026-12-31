@@ -3214,7 +3214,9 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [fixture: radar/comments/inline-gap-run-before-comment]
 
 閉じていないディレクティブと同じ行に印字するテキストに接するコメントは、
-そのディレクティブのものなので、`%%{x y axis d%% b` のように接したままにします。
+間に閉じたディレクティブがなければ、そのディレクティブのものなので、
+`%%{x y axis d%% b` のように接したままにします。
+`%%{x y%%{a}%% axis d%% b` は `%%{x y%%{a}%% axis d %% b` と印字します。
 テキストがディレクティブを残して次の行に移るときは、
 コメントの前に空白を 1 つ置きます。
 `radar-beta%%{x y:title a }%% b` は `radar-beta%%{x y:` と、
@@ -3223,6 +3225,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 次の行の `axis b %% c` になります。
 
 [fixture: radar/comments/comment-after-unclosed-directive-of-its-line-touching]
+[fixture: radar/comments/comment-after-a-closed-directive-after-an-unclosed-one-spaced]
 [fixture: radar/header/comment-after-statement-after-unclosed-directive-spaced]
 [fixture: radar/comments/comment-after-a-line-with-an-unclosed-directive-spaced]
 
