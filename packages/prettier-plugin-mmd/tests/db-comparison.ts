@@ -32,6 +32,7 @@ import {
 import {
   keywordTextDbForFormattingComparison,
   keywordTextDiagramTypes,
+  lastTextSeparatorDbForFormattingComparison,
 } from "./keyword-text-margins.ts"
 import {
   kanbanDbForFormattingComparison,
@@ -293,6 +294,11 @@ function restoreByDiagramType(
     restored(
       "compatibility.md#texts-after-a-keyword-that-are-drawn-the-same",
       keywordTextDbForFormattingComparison(before, compared, type),
+    )
+  if (type === "gantt" || type === "journey")
+    restored(
+      "compatibility.md#a-comment-line-after-u2028-or-u2029",
+      lastTextSeparatorDbForFormattingComparison(before, compared, root),
     )
   // The colors come before the whitespace: a style that has both differences
   // takes the written case of its colors, and then the written whitespace.

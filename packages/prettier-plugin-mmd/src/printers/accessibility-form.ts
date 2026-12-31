@@ -81,7 +81,10 @@ import { type TextEdit, spansLinesThatCannotJoin } from "./layout.ts"
 import { printedToken } from "./spelling.ts"
 import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
 import { treeviewBoxCharacters } from "./treeview-characters.ts"
-import { takesSpaceAfterRewrittenText } from "./gap.ts"
+import {
+  isDroppedBeforeDirectives,
+  takesSpaceAfterRewrittenText,
+} from "./gap.ts"
 import { leadingBlankEdits } from "./statement-rules.ts"
 import { blockSemicolonEndedTextEdits, findTextStart } from "./text-runs.ts"
 
@@ -908,6 +911,7 @@ function holdsKeptSemicolonAfter(source: Source, end: number): boolean {
       end <= token.range[0] &&
       token.range[1] <= limit &&
       !source.ignoredSemicolons.has(token.range[0]) &&
+      !isDroppedBeforeDirectives(source, token.range[0]) &&
       findTriviaBetween(source, token.range[1], lineEnd).length > 0 &&
       findStatementAfter(source, token.range[1]) === undefined &&
       !isEmptyStatementInBlock(source, token.range),
