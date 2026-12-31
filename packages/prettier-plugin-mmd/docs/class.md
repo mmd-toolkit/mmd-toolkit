@@ -2170,16 +2170,16 @@ with another character (`` `a-b` ``, `` `Animal Class!` ``, `` `é` ``) and a
 name on a line that holds a `;`, such as ``note for `A` "a;b"``. A comment or a
 directive beside a name does not keep its backquotes, since mermaid.js reads the
 name the same there: `` `B` --> C %% note `` is printed `B --> C %% note`. A
-comment with text that touches the name does not keep them either:
-``A --> `B`%% note`` is printed `A --> B %% note`. An unclosed directive that
-the name touches keeps them, since without them the name would be part of its
-argument. Backquotes in the text of a member are characters of that text and
-stay, as in ``+x(`B`)``.
+comment that touches the name does not keep them either: ``A --> `B`%% note`` is
+printed `A --> B %% note`. An unclosed directive that the name touches keeps
+them, since without them the name would be part of its argument. Backquotes in
+the text of a member are characters of that text and stay, as in ``+x(`B`)``.
 
 [fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted] [fixture:
 quotes/name-in-a-body-line-with-a-comment-mark-as-written] [fixture:
 quotes/name-before-a-comment-on-its-line-unquoted] [fixture:
 quotes/names-beside-comments-unquoted] [fixture:
+quotes/names-beside-empty-comments-unquoted] [fixture:
 quotes/names-beside-directives-unquoted] [fixture:
 quotes/names-touching-unclosed-directives-kept] [fixture:
 quotes/names-beside-unclosed-directives-unquoted]

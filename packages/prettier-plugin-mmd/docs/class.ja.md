@@ -2418,7 +2418,7 @@ ASCII の英字、数字、`_` からなる 1 語で、
 名前の横のコメントやディレクティブは、バッククォートを残す理由になりません。
 mermaid.js がそこでも名前を同じに読むためです。
 `` `B` --> C %% note `` は `B --> C %% note` と印字します。
-名前に接する、本文のあるコメントも、残す理由になりません。
+名前に接するコメントも、残す理由になりません。
 ``A --> `B`%% note`` は `A --> B %% note` と印字します。
 名前が接する閉じていないディレクティブは、バッククォートを残します。
 外すと、名前がそのディレクティブの引数の一部になるためです。
@@ -2429,6 +2429,7 @@ mermaid.js がそこでも名前を同じに読むためです。
 [fixture: quotes/name-in-a-body-line-with-a-comment-mark-as-written]
 [fixture: quotes/name-before-a-comment-on-its-line-unquoted]
 [fixture: quotes/names-beside-comments-unquoted]
+[fixture: quotes/names-beside-empty-comments-unquoted]
 [fixture: quotes/names-beside-directives-unquoted]
 [fixture: quotes/names-touching-unclosed-directives-kept]
 [fixture: quotes/names-beside-unclosed-directives-unquoted]

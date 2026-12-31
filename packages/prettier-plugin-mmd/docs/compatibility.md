@@ -18875,9 +18875,9 @@ a unit of its own where they stand as a name, and that neither ends with
 line, which a name without quotes would join with the line before or after it. A
 name of two words is the two words joined without the space, a name with another
 character is not read the same, and a name on a line that holds a `;` keeps its
-backquotes. A comment with text or a directive beside a name does not keep them,
-since mermaid.js reads the name the same there, except an unclosed directive
-that the name touches.
+backquotes. A comment or a directive beside a name does not keep them, since
+mermaid.js reads the name the same there, except an unclosed directive that the
+name touches.
 
 [fixture: class/quotes/names-without-quotes] [fixture:
 class/quotes/names-that-need-quotes] [fixture:

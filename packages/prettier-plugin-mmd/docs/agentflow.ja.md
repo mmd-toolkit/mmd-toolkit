@@ -5244,6 +5244,7 @@ mermaid.js はどちらの形のタイトルも同じテキストとして読み
 [fixture: quotes/connector-titles-in-quotes]
 [fixture: quotes/connector-titles-as-written]
 [fixture: quotes/names-and-titles-before-a-comment]
+[fixture: quotes/name-before-an-empty-comment]
 [fixture: quotes/name-touching-comment]
 [fixture: quotes/title-equals-after-tag-kept]
 

@@ -3089,7 +3089,7 @@ function respell(
             after === "%" &&
             (isSpaceOrTab(source.text[next - 1]) ||
               isSeparatedComment(source, next)) &&
-            findCommentAfter(source, textEnd) !== undefined)) &&
+            findTriviaAt(source, next)?.type === "Comment")) &&
         !(after === ":" && endsLikeStyleKeyword(printed))) &&
     joins !== true &&
     !(withoutDirectives === undefined
