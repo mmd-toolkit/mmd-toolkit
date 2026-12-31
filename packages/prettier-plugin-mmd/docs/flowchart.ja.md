@@ -408,7 +408,8 @@ mermaid.js が取り除くコメント行を除いた行を読みます。
 文をまとめて残します。
 `style A fill:#f00,stroke:red;B["x;` の次の行に `y"]` が続くとき、
 `B` を別の行に移すと、`x` の後の `;` がラベルに入ります。
-Markdown 文字列、辺のテキスト、subgraph の題や名前でも同じです。
+Markdown 文字列、辺のテキスト、subgraph の題や名前、
+説明ブロックの文章でも同じです。
 `B-->C;A["style:#x;` の次の行に `y"]` が続くときは、
 ラベル自身の文字で規則が `;` を無視するので、行を分けます。
 
@@ -418,6 +419,14 @@ Markdown 文字列、辺のテキスト、subgraph の題や名前でも同じ�
 [fixture: statements-one-per-line/ignored-semicolon-in-edge-text]
 [fixture: statements-one-per-line/ignored-semicolon-in-subgraph-title]
 [fixture: statements-one-per-line/ignored-semicolon-in-subgraph-name]
+[fixture: statements-one-per-line/description-block-with-an-ignored-semicolon-in-its-text-kept]
+[fixture: statements-one-per-line/description-block-after-one-printed-with-a-colon-for-a-directive-split]
+[fixture:
+statements-one-per-line/description-block-after-another-with-an-ignored-semicolon-kept]
+[fixture:
+statements-one-per-line/description-block-with-an-ignored-semicolon-before-its-closing-brace-kept]
+[fixture:
+statements-one-per-line/description-block-after-a-directive-in-a-block-over-lines-kept]
 [fixture: statements-one-per-line/ignored-semicolon-in-string-with-own-trigger-split]
 
 文をまとめたまま残す行は、行末の `;` も残します。
