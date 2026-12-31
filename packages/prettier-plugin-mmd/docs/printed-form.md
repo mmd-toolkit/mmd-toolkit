@@ -1432,6 +1432,10 @@ are:
   [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same);
 - the U+2028 and U+2029 at the end of the date format of a Gantt chart, defined
   in [Line separators](./gantt.md#line-separators);
+- the U+2028 and U+2029 at the end of the name of a section of a Gantt chart and
+  of a user journey that a comment line at the end of the text follows, defined
+  in
+  [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029);
 - the spaces and tabs at the start and at the end of a title, of the date format
   and the axis format of a Gantt chart, and of its today marker unless it is
   `off` or blank, and of a description of a C4 diagram, and at the end of a
