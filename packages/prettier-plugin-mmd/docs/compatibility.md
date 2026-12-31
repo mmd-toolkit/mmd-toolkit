@@ -5992,6 +5992,36 @@ line that a comment line joins before the brace] [test: accessibility blocks: er
 spaces-before-a-directive-on-a-joined-line-kept] [test: accessibility blocks: er
 form-feeds-before-a-directive-on-a-joined-line-kept] [test: accessibility
 blocks: architecture no-break-spaces-before-a-directive-on-a-joined-line-kept]
+[test: accessibility blocks: er line joined to that of the brace by a comment
+line] [test: accessibility blocks: c4 line joined to that of the brace by a
+comment line] [test: accessibility blocks: er
+tabs-and-wide-spaces-on-a-line-joined-to-the-brace-left-out] [test:
+accessibility blocks: er
+earlier-line-spaces-on-a-block-joined-to-the-brace-kept] [test: accessibility
+blocks: er whitespace-line-after-a-line-joined-to-the-brace-kept] [test:
+accessibility blocks: er comment-line-last-on-the-line-of-the-brace-trimmed]
+[test: accessibility blocks: er
+spaces-before-a-line-separator-before-the-brace-left-out] [test: accessibility
+blocks: er spaces-after-an-ignored-semicolon-before-the-brace-left-out] [test:
+accessibility blocks: er spaces-after-a-directive-before-the-brace-left-out]
+[test: accessibility blocks: er
+spaces-after-an-unclosed-directive-before-the-brace-left-out] [test:
+accessibility blocks: er
+spaces-before-a-brace-that-a-statement-follows-left-out] [test: accessibility
+blocks: er spaces-before-a-brace-on-the-line-of-the-text-kept] [test:
+accessibility blocks: er spaces-on-a-joined-line-in-a-subgraph-left-out] [test:
+accessibility blocks: sequence spaces-on-a-joined-line-in-a-loop-left-out]
+[test: accessibility blocks: er
+spaces-on-a-joined-line-of-a-block-on-the-header-line-left-out] [test:
+accessibility blocks: timeline
+spaces-on-a-joined-line-after-a-direction-left-out] [test: accessibility blocks:
+timeline
+spaces-on-a-joined-line-of-a-header-line-block-without-a-direction-left-out]
+[test: accessibility blocks: timeline
+spaces-on-a-joined-line-of-a-header-line-block-kept] [test: accessibility
+blocks: c4 semicolon-block-joined-to-the-brace-kept] [test: accessibility
+blocks: flowchart spaces-on-a-line-joined-to-the-brace-kept] [test:
+accessibility blocks: swimlane spaces-on-a-line-joined-to-the-brace-kept]
 
 Where the Db of the pinned version holds the whitespace (the second column of
 the table: mermaid.js removes the whitespace at the ends of the whole text, and
@@ -17481,7 +17511,11 @@ accessibility blocks: pie vertical-tab-after-ignored-semicolon-blanks-dropped]
 form-feed-after-ignored-semicolon-blanks-dropped] [test: accessibility blocks:
 pie form-feed-before-ignored-semicolon-dropped] [test: accessibility blocks: pie
 byte-order-mark-after-ignored-semicolon-blanks-dropped] [test: accessibility
-blocks: pie byte-order-mark-before-ignored-semicolon-dropped]
+blocks: pie byte-order-mark-before-ignored-semicolon-dropped] [fixture:
+treeview/description-blocks/block-spaced-directive] [fixture:
+treeview/description-blocks/block-spaced-directives-comment] [fixture:
+treemap/description-blocks/block-spaced-directive] [fixture:
+treemap/description-blocks/block-spaced-directives-comment]
 
 Where the ignored `;` follows the `}` of a block that is printed with the colon
 and that no statement follows on the same line, it stands against the text, as
@@ -19790,9 +19824,12 @@ title and its accessibility statements, and in a state diagram before the `{` of
 a composite state whose opening line is not kept as written (see
 [Composite states](./state.md#composite-states)), on the line of the `}` of an
 empty one, and where [Line separators](./state.md#line-separators) prints it as
-spaces and tabs are. There the line break is joined too. In an ER diagram a line
-break after a directive stays where a `~` word would run on over it (see
-[Multi-line statements](./er.md#multi-line-statements)).
+spaces and tabs are. There the line break is joined too. After the line break,
+in an `accTitle` or `accDescr` line of a C4, class, ER, Gantt, journey,
+quadrant, requirement, sequence, timeline, or XY chart diagram, it is
+indentation, which is not printed, so that line break is joined as well. In an
+ER diagram a line break after a directive stays where a `~` word would run on
+over it (see [Multi-line statements](./er.md#multi-line-statements)).
 
 [fixture: sequence/multi-line-statements/breaks-decided-one-by-one] [fixture:
 state/multi-line-statements/brace-after-directive-joined] [fixture:
@@ -19821,7 +19858,31 @@ attribute block of an er entity] [test: an empty accDescr block of a sequence
 diagram] [test: the brace of a composite state] [test: an empty composite state,
 the separator before the brace] [test: a state description, the separator before
 the colon] [test: the brace after a state name keeps the separator and the line
-break]
+break] [test: a C4 accTitle, the value after a directive and a U+2028 line]
+[test: a C4 accDescr, the value after a directive and a U+2029 line] [test: a
+class accTitle, the value after a directive and a U+2028 line] [test: a class
+accDescr, the value after a directive and a U+2029 line] [test: an er accTitle,
+the value after a directive and a U+2028 line] [test: an er accDescr, the value
+after a directive and a U+2029 line] [test: a gantt accTitle, the value after a
+directive and a U+2028 line] [test: a gantt accDescr, the value after a
+directive and a U+2029 line] [test: a journey accTitle, the value after a
+directive and a U+2028 line] [test: a journey accDescr, the value after a
+directive and a U+2029 line] [test: a quadrant accTitle, the value after a
+directive and a U+2028 line] [test: a quadrant accDescr, the value after a
+directive and a U+2029 line] [test: a requirement accTitle, the value after a
+directive and a U+2028 line] [test: a requirement accDescr, the value after a
+directive and a U+2029 line] [test: a sequence diagram accTitle, the value after
+a directive and a U+2028 line] [test: a sequence diagram accDescr, the value
+after a directive and a U+2029 line] [test: a timeline accTitle, the value after
+a directive and a U+2028 line] [test: a timeline accDescr, the value after a
+directive and a U+2029 line] [test: an xychart accTitle, the value after a
+directive and a U+2028 line] [test: an xychart accDescr, the value after a
+directive and a U+2029 line] [test: a gantt accTitle, a `%%` value after a
+directive and a U+2028 line] [test: a sequence diagram accDescr, a `%%` value
+after a directive and a U+2028 line] [test: a gantt accTitle, the separator
+after a directive on the value line] [test: a gantt accTitle keeps the separator
+before the line feed] [test: a gantt accTitle keeps an empty line before the
+value] [test: a gantt accTitle keeps a comment line after the separator]
 
 Where `style` or `classDef` stands before an `accDescr` block on its line, as in
 the label of a `radar-beta` axis, and printing the block in the `:` form would
@@ -24944,9 +25005,9 @@ the comment region stands before the entity on it (see
 [Multi-line statements](./er.md#multi-line-statements)). The spaces and tabs at
 the end of the last line of text of an accessibility description block are
 dropped on such a line too where only whitespace follows up to a `}` on a line
-of its own, except in a flowchart and a swimlane diagram, and in a timeline with
-a direction for a block that starts on the header line or on the line where such
-a block ends (see
+of its own, except in a flowchart and a swimlane diagram, in a C4 diagram for a
+block that holds a `;`, and in a timeline with a direction for a block that
+starts on the header line or on the line where such a block ends (see
 [Whitespace at the end of a line of a description block](#whitespace-at-the-end-of-a-line-of-a-description-block)
 and [Header and direction](./timeline.md#header-and-direction)). A mindmap root
 on the line of the header moves to a line of its own where keeping it there

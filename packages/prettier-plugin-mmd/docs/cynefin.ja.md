@@ -1335,6 +1335,21 @@ Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [fixture: cynefin/comments/comment-separated-item]
 [fixture: cynefin/comments/inline-gap-run-before-comment]
 
+閉じていないディレクティブと同じ行に印字するテキストに接するコメントは、
+間に閉じたディレクティブがなければ、そのディレクティブのものなので、
+`%%{x y title a }%% b` のように接したままにします。
+`%%{x y%%{a}%% title a }%% b` は `%%{x y%%{a}%% title a } %% b` と印字します。
+テキストがディレクティブを残して次の行に移るときは、
+コメントの前に空白を 1 つ置きます。
+`cynefin-beta%%{x y:title a }%% b` は `cynefin-beta%%{x y:` と、
+次の行の `title a } %% b` に印字します。
+`complex "a%%{x y" "b"%% c` は、最後の行が `"b" %% c` になります。
+
+[fixture: cynefin/comments/comment-after-unclosed-directive-of-its-line-touching]
+[fixture: cynefin/comments/comment-after-a-closed-directive-after-an-unclosed-one-spaced]
+[fixture: cynefin/header/comment-after-statement-after-unclosed-directive-spaced]
+[fixture: cynefin/comments/comment-after-a-line-with-an-unclosed-directive-spaced]
+
 [fixture: cynefin/comments/comment-standalone-body]
 
 [fixture: cynefin/comments/comment-bare-triple]
