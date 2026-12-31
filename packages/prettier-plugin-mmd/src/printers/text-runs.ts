@@ -2002,7 +2002,8 @@ function findSlots(
   const all = textSlots[node.type] ?? []
   const ends = endTextSlots[node.type] ?? []
   if (!settingsDisableHtmlLabels(source)) return { all, ends }
-  if (node.type === "BlockShape") return { all: [], ends: all }
+  if (node.type === "BlockShape" || node.type === "BlockArrowShape")
+    return { all: [], ends: all }
   if (node.type === "ClassAttribute") return { all, ends: [] }
   return { all, ends }
 }
