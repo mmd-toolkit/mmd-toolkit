@@ -19817,9 +19817,12 @@ sequence/multi-line-statements/autonumber-comment-continuation]
 The same rule covers Gantt click/calendar/list/accessibility structure, journey
 and timeline accessibility lines, quadrant points and accessibility, block
 structure, and XY chart headers, axes, plots and accessibility. It does not
-reindent literal text: Gantt settings/tasks/titles/sections, journey and
-timeline titles/sections, and timeline events retain their value-owned padding.
-Multiline labels and quoted values keep their internal columns.
+reindent literal text: Gantt settings/tasks/titles/sections and journey and
+timeline sections retain their value-owned padding. A journey or timeline title
+on a later line than its keyword, and a timeline event after a comment line, are
+indented as [Journey](./journey.md) and
+[Multi-line statements](./timeline.md#multi-line-statements) say. Multiline
+labels and quoted values keep their internal columns.
 
 [fixture: gantt/multi-line-statements/structural-trivia-continuations] [fixture:
 journey/multi-line-statements/accessibility-trivia-continuations] [fixture:
@@ -23688,8 +23691,10 @@ them as they are written, except for the spaces and tabs at the ends of a title,
 at the end of the last event of a line, where
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints none at the
 end of a line, the runs and the blanks around colons that the drawing does not
-show, the space that a colon gets before it, and the space that a directive at
-the start of an event gets after it. See
+show, the space that a colon gets before it, the space that a directive at the
+start of an event gets after it, the one space before a comment after a period,
+and the indentation of a title on a later line than `title` and of an event
+after a comment line. See
 [Periods and events](./timeline.md#periods-and-events),
 [Event statements](./timeline.md#event-statements), and
 [Statements one per line](./timeline.md#statements-one-per-line).
@@ -23735,22 +23740,21 @@ the start of an event gets after it. See
 
   [fixture: timeline/periods-and-events/title-word-then-directive-line]
 
-- A title with a comment line, or with a directive that starts a line, between
-  its keyword and text, and a section with a comment line or a directive there,
-  keeps its complete source, including value-owned padding. So does an event
-  text that goes on after a comment line: its padding is part of the text in the
-  Db, where `a :`, a comment line, and `  f` give the event `  f`, and the
-  comment line and `f` one level deeper give `    f`, though every version that
-  counts draws both the same (see
-  [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-  A directive between `title` and its text on one line is placed as under
+- A section with a comment line or a directive between its keyword and text
+  keeps its complete source, including value-owned padding: mermaid.js compares
+  the names of sections, and the indentation would make another name. Only the
+  line break after the directive is joined in some places (see
+  [Line breaks after a directive](#line-breaks-after-a-directive)). A title
+  whose line starts with `#`, or that a declared `white-space` reaches, keeps
+  its source too, since the drawing shows the indentation there. A directive
+  between `title` and its text on one line is placed as under
   [Directives](./flowchart.md#directives). Accessibility lines instead follow
   [Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives);
   the continuations stand one level deeper than the statement. A line that holds
   a `;` keeps its statements together, except where it is split at a description
   block (see [Lines that hold a `;`](#lines-that-hold-a-)).
 
-  [fixture: timeline/multi-line-statements/comment-line-inside-kept] [fixture:
+  [fixture: timeline/titles-and-sections/title-before-hash-line-kept] [fixture:
   timeline/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
   timeline/titles-and-sections/directive-between-keyword-and-value]
 

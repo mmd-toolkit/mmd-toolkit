@@ -19959,8 +19959,12 @@ Gantt の click・暦・リスト・アクセシビリティの構造、
 journey と timeline のアクセシビリティ行、quadrant の点とアクセシビリティ、
 block の構造、XY チャートのヘッダー・軸・plot・アクセシビリティも同じです。
 値として書かれた文字は字下げし直しません。
-Gantt の設定・task・title・section、journey と timeline の title・section、
-timeline の event は値に属する空白を保ちます。
+Gantt の設定・task・title・section と、journey と timeline の section は、
+値に属する空白を保ちます。
+キーワードより後の行にある journey と timeline の title と、
+コメント行の後の timeline の event は、
+[journey](./journey.ja.md) と
+[複数行の文](./timeline.ja.md#複数行の文)のとおりに字下げします。
 複数行のラベルと引用値も内部の列を保ちます。
 
 [fixture: gantt/multi-line-statements/structural-trivia-continuations]
@@ -23701,6 +23705,8 @@ mermaid.js は、timeline の period、event、section の名前の空白を保�
 の末尾の空白とタブ（[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行末に置かないもの）を除き、コロンの前に空白を足し、
 event の先頭のディレクティブの後ろに空白を足します。
+period の後のコメントの前は空白 1 つにし、`title` より後の行にある title と、
+コメント行の後の event は字下げします。
 図に出ない空白の連なりと、コロンの周りの空白は、空白 1 つにします。
 それ以外は、書かれたまま残します。
 [period と event](./timeline.ja.md#period-と-event)、
@@ -23747,16 +23753,14 @@ event の先頭のディレクティブの後ろに空白を足します。
 
   [fixture: timeline/periods-and-events/title-word-then-directive-line]
 
-- title のキーワードと本文の間にコメント行か、行の始めに立つ指令がある場合と、
-  section のキーワードと本文の間にコメント行か指令がある場合は、
-  値に属する空白を含めて原文のまま残します。
-  コメント行の後に続くイベントのテキストも同じです。
-  その空白は Db のテキストの一部です。
-  `a :`、コメント行、`  f` はイベント `  f` になり、
-  コメント行と `f` を 1 段深くした形は `    f` になります。
-  対象にするどの版も、
-  どちらも同じに描きます（詳しくは
-  [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+- キーワードと本文の間にコメント行かディレクティブがある section は、
+  値の持つ余白も含めて、ソース全体を残します。
+  mermaid.js は section の名前を比べるので、字下げすると別の名前になるからです。
+  ディレクティブの後の改行だけは、つなぐ所があります。
+  詳しくは [ディレクティブの後の改行](#ディレクティブの後の改行)
+  を参照してください。
+  行が `#` で始まる title と、宣言された `white-space` が届く title も、
+  字下げが描画に現れるので、ソースを残します。
   1 行で `title` とその本文の間にある指令は、
   [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
   アクセシビリティ行は、
@@ -23765,7 +23769,7 @@ event の先頭のディレクティブの後ろに空白を足します。
   `;` を含む行は、説明ブロックの所で分ける場合を除いて、
   その行の文をまとめて残します（[`;` を含む行](#-を含む行)を参照）。
 
-  [fixture: timeline/multi-line-statements/comment-line-inside-kept]
+  [fixture: timeline/titles-and-sections/title-before-hash-line-kept]
   [fixture: timeline/statements-one-per-line/ignored-semicolon-line-kept]
   [fixture: timeline/titles-and-sections/directive-between-keyword-and-value]
 
