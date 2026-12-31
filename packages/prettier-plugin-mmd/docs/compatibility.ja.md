@@ -19981,9 +19981,13 @@ state 図では、次の所です。
 空の複合状態の、`}` がある行です。
 [行区切り文字](./state.ja.md#行区切り文字)が、
 スペースやタブと同じに印字する所です。
-C4、class、ER、Gantt、journey、quadrant、requirement、sequence、timeline、
-XY chart の `accTitle` と `accDescr` の行では、
-改行の後のこの文字は字下げなので印字せず、その改行もつなぎます。
+state 図を除き、改行の後のこの文字は字下げなので印字せず、その改行もつなぎます。
+`autonumber 5 %%{init: {}}%%`、改行、U+2028、`2` は、
+`autonumber 5 %%{init: {}}%%2` と印字します。
+flowchart、swimlane、agentflow の図では、`style`、`classDef`、
+`linkStyle` を除く文の途中なら、改行の前のこの文字も印字せず、
+その改行をつなぎます。
+ディレクティブの中のこの文字はディレクティブの一部なので、書かれたまま残します。
 ER 図では、`~` の語が改行を越えて伸びる所で、
 ディレクティブの後の改行を残します。
 詳しくは [複数行の文](./er.ja.md#複数行の文) を参照してください。
@@ -20043,6 +20047,27 @@ ER 図では、`~` の語が改行を越えて伸びる所で、
 [test: a gantt accTitle keeps the separator before the line feed]
 [test: a gantt accTitle keeps an empty line before the value]
 [test: a gantt accTitle keeps a comment line after the separator]
+[fixture: journey/multi-line-statements/title-after-a-directive-before-next-line-joined]
+[fixture: timeline/multi-line-statements/title-after-a-directive-before-next-line-joined]
+[test: a sequence autonumber, a number after a directive and a U+2028 line]
+[test: a requirement relationship, a name after a directive and a U+2029 line]
+[test: a block link, a block after a directive and a U+2028 line]
+[test: a quadrant point, the position after a directive and a U+2028 line]
+[test: an xychart bar, the values after a directive and a U+2028 line]
+[test: a flowchart link, a node after a directive and a U+2028 line]
+[test: a flowchart link, a U+2028 on both sides of the line break]
+[test: a flowchart link, the separator before the line break]
+[test: a swimlane link, the separator before the line break]
+[test: an agentflow link, the separator before the line break]
+[test: a link in a flowchart subgraph, the separator before the line break]
+[test: a flowchart style keeps the separator before the line break]
+[test: an agentflow classDef keeps the separator before the line break]
+[test: a flowchart style keeps the separator at the end of the statement]
+[test: a sequence autonumber keeps a U+2028 inside a directive]
+[test: a flowchart link keeps a U+2028 inside a directive]
+[test: a flowchart accTitle keeps a U+2028 inside a directive]
+[test: an eventmodeling frame keeps a U+2028 inside a directive]
+[test: the brace of a composite state keeps a U+2028 inside a directive]
 
 `radar-beta` の軸の名前のように、
 `accDescr` ブロックの行のブロックより前に `style` や `classDef` があり、

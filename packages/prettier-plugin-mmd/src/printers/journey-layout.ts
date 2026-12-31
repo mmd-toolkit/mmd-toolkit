@@ -19,6 +19,7 @@ import {
 import {
   findEndBeforeSeparatorOfLastComment,
   findKeptBreaks,
+  keepsLineFeed,
   gapKeepsLineBreak,
   holdsJoiningRegion,
   isIgnoredByLineRule,
@@ -300,7 +301,12 @@ export function layoutJourneyStatement(
     return layoutDescriptionBlock(source, statement, end, journeyValueNodeTypes)
   }
   const keptBreaks = findKeptBreaks(source, start, end)
-  const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, end)
+  const keepsLineBreaks =
+    spansKeptBreaks(source, keptBreaks, start, end) &&
+    (statement.type !== "JourneyTitleStatement" ||
+      // Under a declared `white-space` such a title stays as written.
+      isReachedByWhiteSpace(source, ...statement.value.range) ||
+      keepsLineFeed(source, keptBreaks, start, end))
   // The indentation of a continuation line becomes part of the value. A
   // section compares its name, and a title that a declared `white-space`
   // reaches draws its blanks, so both keep theirs (docs/journey.md, Multi-line

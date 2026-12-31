@@ -57804,6 +57804,101 @@ describe("a U+2028 or U+2029 beside a line break after a directive", () => {
       "gantt\naccTitle: T %%{x}%%\n\u2028%% c\n",
       "gantt\n  accTitle: T %%{x}%%\n  %% c\n",
     ],
+    [
+      "a sequence autonumber, a number after a directive and a U+2028 line",
+      "sequenceDiagram\nautonumber 5 %%{x}%%\n\u20282\n",
+      "sequenceDiagram\n  autonumber 5 %%{x}%%2\n",
+    ],
+    [
+      "a requirement relationship, a name after a directive and a U+2029 line",
+      "requirementDiagram\nA - contains -> %%{x}%%\n\u2029B\n",
+      "requirementDiagram\n  A - contains -> %%{x}%% B\n",
+    ],
+    [
+      "a block link, a block after a directive and a U+2028 line",
+      "block-beta\nA --> %%{x}%%\n\u2028B\n",
+      "block-beta\n  A --> %%{x}%% B\n",
+    ],
+    [
+      "a quadrant point, the position after a directive and a U+2028 line",
+      "quadrantChart\nA: %%{x}%%\n\u2028[0.1, 0.2]\n",
+      "quadrantChart\n  A: %%{x}%% [0.1, 0.2]\n",
+    ],
+    [
+      "an xychart bar, the values after a directive and a U+2028 line",
+      "xychart-beta\nbar %%{x}%%\n\u2028[1]\n",
+      "xychart-beta\n  bar %%{x}%% [1]\n",
+    ],
+    [
+      "a flowchart link, a node after a directive and a U+2028 line",
+      "flowchart\nA --> %%{x}%%\n\u2028B\n",
+      "flowchart TD\n  A --> %%{x}%% B\n",
+    ],
+    [
+      "a flowchart link, a U+2028 on both sides of the line break",
+      "flowchart\nA --> %%{x}%%\u2028\n\u2028B\n",
+      "flowchart TD\n  A --> %%{x}%% B\n",
+    ],
+    [
+      "a flowchart link, the separator before the line break",
+      "flowchart\nA --> %%{x}%%\u2028\nB\n",
+      "flowchart TD\n  A --> %%{x}%% B\n",
+    ],
+    [
+      "a swimlane link, the separator before the line break",
+      "swimlane-beta\nA --> %%{x}%%\u2028\nB\n",
+      "swimlane-beta\n  A --> %%{x}%% B\n",
+    ],
+    [
+      "an agentflow link, the separator before the line break",
+      "agentflow-beta\nA --> %%{x}%%\u2029\nB\n",
+      "agentflow-beta TB\n  A --> %%{x}%% B\n",
+    ],
+    [
+      "a link in a flowchart subgraph, the separator before the line break",
+      "flowchart\nsubgraph s\nA --> %%{x}%%\u2028\nB\nend\n",
+      "flowchart\n  subgraph s\n    A --> %%{x}%% B\n  end\n",
+    ],
+    [
+      "a flowchart style keeps the separator before the line break",
+      "flowchart\nstyle A fill:#f9f %%{x}%%\u2028\nstroke:#333\n",
+      "flowchart TD\n  style A fill:#f9f %%{x}%%\u2028\n  stroke:#333\n",
+    ],
+    [
+      "an agentflow classDef keeps the separator before the line break",
+      "agentflow-beta\nclassDef a fill:#f9f %%{x}%%\u2028\nstroke:#333\n",
+      "agentflow-beta TB\n  classDef a fill:#f9f %%{x}%%\u2028\n  stroke:#333\n",
+    ],
+    [
+      "a flowchart style keeps the separator at the end of the statement",
+      "flowchart\nstyle A fill:#f9f %%{x}%%\u2028\nB --> C\n",
+      "flowchart TD\n  style A fill:#f9f %%{x}%%\u2028\n  B --> C\n",
+    ],
+    [
+      "a sequence autonumber keeps a U+2028 inside a directive",
+      "sequenceDiagram\nautonumber 5 %%{init:\n{}\u2028}%%\n2\n",
+      "sequenceDiagram\n  autonumber 5 %%{init:\n{}\u2028}%%2\n",
+    ],
+    [
+      "a flowchart link keeps a U+2028 inside a directive",
+      "flowchart\nA --> %%{init:\n{}\u2028}%%\u2028\n\u2028B\n",
+      "flowchart TD\n  A --> %%{init:\n{}\u2028}%% B\n",
+    ],
+    [
+      "a flowchart accTitle keeps a U+2028 inside a directive",
+      "flowchart\naccTitle: %%{init:\n{}\u2028}%%\n\u2028T\n",
+      "flowchart TD\n  accTitle: %%{init:\n{}\u2028}%% T\n",
+    ],
+    [
+      "an eventmodeling frame keeps a U+2028 inside a directive",
+      "eventmodeling\ntf 01 ui %%{init:\n{}\u2028}%%\n  A\n",
+      "eventmodeling\ntf 01 ui %%{init:\n{}\u2028}%% A\n",
+    ],
+    [
+      "the brace of a composite state keeps a U+2028 inside a directive",
+      "stateDiagram-v2\nstate A %%{init:\n{}\u2028}%%\n{\nB\n}\n",
+      "stateDiagram-v2\n  state A %%{init:\n{}\u2028}%% {\n    B\n  }\n",
+    ],
   ])("%s", async (_name, input, output) => {
     expect(await format(input)).toBe(output)
     expect(await format(output)).toBe(output)
