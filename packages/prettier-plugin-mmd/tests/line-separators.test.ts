@@ -2108,6 +2108,31 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart LR\n  subgraph S%%{x}%%[t]\n    C[style #x]\n  end\n",
   ],
   [
+    "U+2028 before a directive in a flowchart statement that the source breaks before its second label",
+    'flowchart LR\nA["style"]\u2028%%{init: {}}%% -->\nB["a:#b;c"]\n',
+    'flowchart LR\n  A[style]\u2028%%{init: {}}%% --> B["a:#b;c"]\n',
+  ],
+  [
+    "U+2028 before a directive in a flowchart statement that the source breaks before its arrow",
+    'flowchart LR\nA["style"] -->\nB\u2028%%{init: {}}%% --> C["a:#b;c"]\n',
+    'flowchart LR\n  A[style] --> B\u2028%%{init: {}}%% --> C["a:#b;c"]\n',
+  ],
+  [
+    "U+2028 before an init directive on a flowchart line that holds a percent brace sequence",
+    'flowchart LR\nA["%%}%%"]\u2028%%{init: {"theme":"dark"}}%% --> B\nC\n',
+    'flowchart LR\n  A["%%}%%"]\u2028%%{init: {"theme":"dark"}}%% --> B\n  C\n',
+  ],
+  [
+    "U+2028 before an init directive after a percent brace sequence in a statement before on a kept flowchart line",
+    'flowchart LR\nA["%%}%%;"]; B -->\nC\u2028%%{init: {"theme":"dark"}}%% --> D\nE\n',
+    'flowchart LR\n  A["%%}%%;"]; B --> C\u2028%%{init: {"theme":"dark"}}%% --> D\n  E\n',
+  ],
+  [
+    "U+2028 before a directive in a description block of a flowchart",
+    "flowchart LR\naccDescr\u2028%%{init: {}}%% {style #\nmore}\n",
+    "flowchart LR\n  accDescr\u2028%%{init: {}}%% {\n    style #\n    more\n  }\n",
+  ],
+  [
     "U+2028 beside a directive between a `:` and a `#` of a flowchart",
     "flowchart LR\nsubgraph style:\u2028%%{init: {}}%%[#x;]\nA\nend\n",
     "flowchart LR\n  subgraph style:\u2028%%{init: {}}%%[#x;]\n    A\n  end\n",

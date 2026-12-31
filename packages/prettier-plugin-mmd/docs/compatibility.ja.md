@@ -13536,6 +13536,7 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 [test: the label of a quadrant of a quadrant chart without the directive at its start]
 [test: the member line of a class diagram without the directive at its start]
 [test: the label of a relation of a class diagram without the directive at its start]
+[test: the accDescr line of a flowchart that starts with a directive and a U+2028, and the same text without the directive]
 
 次の表のセルでは、ディレクティブとその後の空白を外しても、
 ディレクティブのないテキストを印字した行にはならず、
@@ -13562,7 +13563,6 @@ mermaid.js は、その両側の空白を合わせて字下げとして読み、
 [test: the text of a mindmap node that starts with a directive and a tab, and the same text without the directive]
 [test: the text of a mindmap node that starts with a directive and a no-break space, and the same text without the directive]
 [test: the text of a mindmap node that starts with a directive and a U+2028, and the same text without the directive]
-[test: the accDescr line of a flowchart that starts with a directive and a U+2028, and the same text without the directive]
 
 [test: the title of a radar chart that starts with a directive and a U+2028, and the same text without the directive]
 

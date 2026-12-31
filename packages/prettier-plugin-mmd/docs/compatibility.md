@@ -13568,7 +13568,8 @@ its start] [test: the accDescr line of a state diagram without the directive at
 its start] [test: the label of a quadrant of a quadrant chart without the
 directive at its start] [test: the member line of a class diagram without the
 directive at its start] [test: the label of a relation of a class diagram
-without the directive at its start]
+without the directive at its start] [test: the accDescr line of a flowchart that
+starts with a directive and a U+2028, and the same text without the directive]
 
 Taking the directive and the space after it out does not leave the line of the
 text without the directive in the cells that the table below names, and the
@@ -13596,42 +13597,40 @@ directive and a tab, and the same text without the directive] [test: the text of
 a mindmap node that starts with a directive and a no-break space, and the same
 text without the directive] [test: the text of a mindmap node that starts with a
 directive and a U+2028, and the same text without the directive] [test: the
-accDescr line of a flowchart that starts with a directive and a U+2028, and the
-same text without the directive] [test: the title of a radar chart that starts
+title of a radar chart that starts with a directive and a U+2028, and the same
+text without the directive] [test: the title of a packet diagram that starts
 with a directive and a U+2028, and the same text without the directive] [test:
-the title of a packet diagram that starts with a directive and a U+2028, and the
-same text without the directive] [test: the title of an architecture diagram
-that starts with a directive and a U+2028, and the same text without the
-directive] [test: the title of a gitGraph that starts with a directive and a
-U+2028, and the same text without the directive] [test: the title of a cynefin
-diagram that starts with a directive and a U+2028, and the same text without the
-directive] [test: the title of a treemap that starts with a directive and a
-U+2028, and the same text without the directive] [test: the title of a treeView
-that starts with a directive and a U+2028, and the same text without the
-directive] [test: the title of an info diagram that starts with a directive and
-a U+2028, and the same text without the directive] [test: the title of a
-railroad diagram that starts with a directive and a U+2028, and the same text
+the title of an architecture diagram that starts with a directive and a U+2028,
+and the same text without the directive] [test: the title of a gitGraph that
+starts with a directive and a U+2028, and the same text without the directive]
+[test: the title of a cynefin diagram that starts with a directive and a U+2028,
+and the same text without the directive] [test: the title of a treemap that
+starts with a directive and a U+2028, and the same text without the directive]
+[test: the title of a treeView that starts with a directive and a U+2028, and
+the same text without the directive] [test: the title of an info diagram that
+starts with a directive and a U+2028, and the same text without the directive]
+[test: the title of a railroad diagram that starts with a directive and a
+U+2028, and the same text without the directive] [test: the accDescr line of a
+gitGraph that starts with a directive and a no-break space, and the same text
 without the directive] [test: the accDescr line of a gitGraph that starts with a
-directive and a no-break space, and the same text without the directive] [test:
-the accDescr line of a gitGraph that starts with a directive and a U+2028, and
-the same text without the directive] [test: the accDescr line of a radar chart
-that starts with a directive and a no-break space, and the same text without the
-directive] [test: the accDescr line of a radar chart that starts with a
 directive and a U+2028, and the same text without the directive] [test: the
-accDescr line of a packet diagram that starts with a directive and a no-break
+accDescr line of a radar chart that starts with a directive and a no-break
 space, and the same text without the directive] [test: the accDescr line of a
-packet diagram that starts with a directive and a U+2028, and the same text
-without the directive] [test: the accDescr line of an architecture diagram that
-starts with a directive and a no-break space, and the same text without the
-directive] [test: the accDescr line of an architecture diagram that starts with
-a directive and a U+2028, and the same text without the directive] [test: the
-accDescr line of a cynefin diagram that starts with a directive and a no-break
-space, and the same text without the directive] [test: the accDescr line of a
-cynefin diagram that starts with a directive and a U+2028, and the same text
-without the directive] [test: the accDescr line of a treemap that starts with a
+radar chart that starts with a directive and a U+2028, and the same text without
+the directive] [test: the accDescr line of a packet diagram that starts with a
 directive and a no-break space, and the same text without the directive] [test:
-the accDescr line of a treemap that starts with a directive and a U+2028, and
-the same text without the directive]
+the accDescr line of a packet diagram that starts with a directive and a U+2028,
+and the same text without the directive] [test: the accDescr line of an
+architecture diagram that starts with a directive and a no-break space, and the
+same text without the directive] [test: the accDescr line of an architecture
+diagram that starts with a directive and a U+2028, and the same text without the
+directive] [test: the accDescr line of a cynefin diagram that starts with a
+directive and a no-break space, and the same text without the directive] [test:
+the accDescr line of a cynefin diagram that starts with a directive and a
+U+2028, and the same text without the directive] [test: the accDescr line of a
+treemap that starts with a directive and a no-break space, and the same text
+without the directive] [test: the accDescr line of a treemap that starts with a
+directive and a U+2028, and the same text without the directive]
 
 [test: the accDescr line of a Wardley map that starts with a directive and a
 no-break space, and the same text without the directive] [test: the accDescr

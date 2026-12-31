@@ -6547,13 +6547,18 @@ flowchart line] [test: U+2029 between a directive and a unit at the start of a
 flowchart line]
 
 A gap between two units that holds a U+2028 or U+2029 stays as written where the
-printed line, read without the directives, holds `style` or `classDef` and a
-`#`, since replacing the character can join two segments that mermaid.js reads
-apart there: the line rule can then ignore a `;` of the joined line. The
+statement of the gap, read without the directives, holds `style` or `classDef`
+and a `#`, since replacing the character can join two segments that mermaid.js
+reads apart there: the line rule can then ignore a `;` of the joined line. The
 condition is wider than the rule, which also needs a `:` and a `;`: formatting
 drops a `;` at the end of a line, so a condition on the `;` would print the gap
-otherwise the second time. A statement that is printed on another line, as one
-after a `;` or below a header can be, is not read.
+otherwise the second time. The statement is read whole, from its first line to
+its last: one that the source writes on several lines is printed on one, and the
+body of a description block moves below its `{`, so a condition on one line of
+the source would print the gap otherwise the second time. Where a line keeps its
+statements together for a `;`, the statements on it are read with it. A
+statement that is printed on another line, as one after a `;` or below a header
+can be, is not read.
 
 [test: U+2028 beside a directive between a `:` and a `#` of a flowchart] [test:
 U+2028 before a directive in a flowchart statement before one with a `style` and
@@ -6561,7 +6566,20 @@ a `#`] [test: U+2028 before a directive in a flowchart header before a statement
 with a `style` and a `#`] [test: U+2028 before a directive in a subgraph header
 before a statement with a `style` and a `#`] [test: a flowchart keeps U+2028 and
 a directive in the gap between a node and an arrow as written] [test: U+2028
-before a directive on a line with a `style` that a directive splits]
+before a directive on a line with a `style` that a directive splits] [test:
+U+2028 before a directive in a flowchart statement that the source breaks before
+its second label] [test: U+2028 before a directive in a flowchart statement that
+the source breaks before its arrow] [test: U+2028 before a directive in a
+description block of a flowchart]
+
+It also stays where that text holds `%%}%%`. Before mermaid.js reads the
+directives, it removes such a `%%` with the rest of its line, only where no
+U+2028 or U+2029 stands between the `%%` and the line break, so replacing the
+character would let it remove an init directive that stands behind it.
+
+[test: U+2028 before an init directive on a flowchart line that holds a percent
+brace sequence] [test: U+2028 before an init directive after a percent brace
+sequence in a statement before on a kept flowchart line]
 
 On another line the rules above print the gap, since nothing on such a line is
 read by the segment.
