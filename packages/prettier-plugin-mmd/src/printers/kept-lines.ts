@@ -135,6 +135,7 @@ import {
   startsMark,
   textRead,
   findCoveringRange,
+  findCoveringToken,
   type JoiningRegion,
   type Source,
 } from "./source.ts"
@@ -5913,7 +5914,16 @@ export function joiningChangesIgnoredSemicolon(
 ): boolean {
   if (!spansLines(source, start, end)) return false
   const segments: ReadableSegment[] = []
+  // The segments after a line break inside a string. It stays, while one inside
+  // another token, as in the arguments of a call, can be joined.
+  const afterKeptBreaks = new Set<number>()
   for (const line of readStatementLines(source, start, end)) {
+    const token =
+      line.breakBefore === null
+        ? undefined
+        : findCoveringToken(source, line.breakBefore)
+    if (token?.type === "String" || token?.type === "StringFragment")
+      afterKeptBreaks.add(segments.length)
     appendItems(segments, line.segments)
   }
   const alone = ignoredSemicolonsIn(segments)
@@ -5928,10 +5938,11 @@ export function joiningChangesIgnoredSemicolon(
       spaced,
     ),
   )
-  // A U+2028 or a U+2029 inside a token, as in a string, stays where it is and
-  // still ends what the rule reads.
+  // A U+2028 or a U+2029 inside any token stays where it is. Both it and such a
+  // line break still end what the rule reads.
   const parts: ReadableSegment[][] = [[]]
   for (const [index, segment] of printed.entries()) {
+    if (afterKeptBreaks.has(index)) parts.push([])
     parts[parts.length - 1].push(segment)
     const { separator } = segments[index]
     if (separator !== undefined && isInsideToken(source, separator)) {

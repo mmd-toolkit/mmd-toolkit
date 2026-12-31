@@ -1892,11 +1892,19 @@ export function isStructural(source: Source, token: Token): boolean {
   )
 }
 
-/** Whether a token of the tree covers the character at `offset`. */
-export function isInsideToken(source: Source, offset: number): boolean {
+/** The token of the tree that covers the character at `offset`. */
+export function findCoveringToken(
+  source: Source,
+  offset: number,
+): Token | undefined {
   const { tokens } = source.root
   const token = tokens[findFirstIndex(tokens, ({ range }) => range[1] > offset)]
-  return token !== undefined && token.range[0] <= offset
+  return token !== undefined && token.range[0] <= offset ? token : undefined
+}
+
+/** Whether a token of the tree covers the character at `offset`. */
+export function isInsideToken(source: Source, offset: number): boolean {
+  return findCoveringToken(source, offset) !== undefined
 }
 
 /**

@@ -920,12 +920,12 @@ export const usecaseCases: readonly UsecaseCase[] = [
     options: {},
   },
   {
-    name: "usecase: U+2029 in the padding of a stereotype after a string over two lines",
-    id: "usecase/stereotypes/separator-in-padding-after-string-over-lines",
+    name: "usecase: U+2029 in the padding of a stereotype after metadata over lines",
+    id: "usecase/stereotypes/separator-in-padding-after-metadata-over-lines",
     input:
-      'usecase-beta\nactor A("`a style:\n#b`") << x ;  \u2029>>, B << y; >>\n',
+      'usecase-beta\nactor A@{\nicon:"style:"\n}<<#b ;  \u2029>>, B << y; >>\n',
     output:
-      'usecase-beta\n  actor A("`a style:\n#b`") << x ;  \u2029>>, B << y; >>\n',
+      'usecase-beta\n  actor A@{\n    icon: "style:"\n}<<#b ;  \u2029>>, B << y; >>\n',
     options: {},
   },
   {

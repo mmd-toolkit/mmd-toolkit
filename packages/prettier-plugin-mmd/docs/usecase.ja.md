@@ -609,6 +609,7 @@ U+2029 を取ると、行の規則は `A` の `;` の代わりに `B` の `;` �
 [test: usecase: U+2029 after an ignored semicolon before a repeated actor]
 [test: usecase: U+2029 after an ignored semicolon in an actor list]
 [test: usecase: U+2028 after an ignored semicolon before a target label]
+[fixture: stereotypes/padding-removed-after-string-over-lines]
 
 `actor A <<style`、U+2028、`>>, B@{icon:"#a;"}` の順に書いた場合は、
 `icon:` の後に空白が入るため、行の規則は `;` を無視しません。
@@ -840,12 +841,13 @@ mermaid.js が読む `;` も含めません。
 を参照してください。
 残す範囲がかかるステレオタイプは、そこにある U+2028 や U+2029 も含めて、
 両端の余白を残します。
-`a style:` と `#b` の 2 行の文字列の後のステレオタイプ `<< x ; >>` と、
+`@{`、`icon:"style:"`、
+`}` の 3 行のメタデータの `}` に接するステレオタイプ `<<#b ; >>` と、
 その行の後ろの `<< y; >>` は、書かれたまま残します。
-2 行を 1 行として読むと、行の規則が最後の `;` を無視するためです。
+3 行を 1 行として読むと、行の規則が最後の `;` を無視するためです。
 
-[fixture: stereotypes/padding-kept-after-string-over-lines]
-[test: usecase: U+2029 in the padding of a stereotype after a string over two lines]
+[fixture: stereotypes/padding-kept-after-metadata-over-lines]
+[test: usecase: U+2029 in the padding of a stereotype after metadata over lines]
 
 余白の規則は actor と use case の両方に適用し、
 関係の端点や systemBoundary 内の宣言も同じです。
