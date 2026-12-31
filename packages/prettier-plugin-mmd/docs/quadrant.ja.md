@@ -153,6 +153,7 @@ mermaid.js の行の規則が読む `;` がある行では、文を動かしま�
 
 [fixture: statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together]
+[fixture: statements-one-per-line/line-rule-line-with-a-string-that-goes-on-kept-together]
 [fixture: statements-one-per-line/line-rule-line-goes-below-the-header]
 [fixture: statements-one-per-line/directive-before-a-line-rule-line-goes-below-the-header]
 [fixture: statements-one-per-line/description-block-before-a-line-rule-line-goes-below-the-header]

@@ -1353,18 +1353,33 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     自分の行に移る文より前にあるものだけを数える（詳しくは
     [`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
     キーワードの前の文がその行から離れられるときは、その文は数えない。
-    どの文も自分の `;` を持たず、
-    文を除いてキーワードから読んでも規則が同じ `;` を無視し、
-    flowchart と agentflow の図では、
-    ほかの理由でもその行が保たれない場合である。
+    `;` がその行をまとめて保たず、
+    文を除いてキーワードから読んでも規則が同じ `;` を無視する場合である。
 
     [fixture: flowchart/statements-one-per-line/description-block-after-a-node]
+    [fixture: flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-of-its-own-before-keyword]
+    [fixture: sequence/multi-line-values/accdescr-block-braces-kept-semicolon-ignored-only-after-a-statement]
+    [fixture: agentflow/multiline-statements-and-values/accdescr-block-split-after-a-statement]
+    [fixture: sequence/multi-line-values/accdescr-block-braces-kept-semicolon-inside-the-description]
+    [fixture: quadrant/multi-line-values/accdescr-block-braces-kept-blank-after-semicolon-in-the-description]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-keyword]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-after-closer]
     [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-on-a-line-a-word-keeps]
+    [fixture:
+    agentflow/multiline-statements-and-values/accdescr-block-braces-kept-semicolon-on-a-line-a-word-keeps]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-on-a-line-that-does-not-split]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-in-a-later-block]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-before-a-line-that-splits-after-a-word]
+    [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-directive]
+    [fixture:
+    agentflow/multiline-statements-and-values/accdescr-block-braces-moved-before-a-click-id-that-ends-with-a-word]
     [fixture:
     state/multi-line-values/accdescr-block-braces-moved-before-split-statement-with-a-semicolon]
     [fixture:

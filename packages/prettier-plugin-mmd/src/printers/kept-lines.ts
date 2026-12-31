@@ -496,9 +496,8 @@ export function splitBreaksOf(
 /**
  * Where the statements of the line that starts at `line` start lines of their
  * own as far as a `;` decides it: as `splitBreaksOf` says, at none of them where
- * a `;` keeps the line together (see `findLinesJoinedBySemicolons` for a graph
- * and `findLinesWithOwnSemicolons` for the others) or the line rule would ignore
- * another `;`, and at each of them otherwise.
+ * a `;` keeps the line together (see `keepsLineTogether`) or the line rule
+ * would ignore another `;`, and at each of them otherwise.
  */
 export function statementBreaksOf(
   source: Source,
@@ -506,12 +505,7 @@ export function statementBreaksOf(
 ): readonly number[] {
   const breaks = splitBreaksOf(source, line)
   if (breaks !== undefined) return breaks
-  const { type } = source.root.body
-  const together =
-    type === "FlowchartDiagram" || type === "AgentflowDiagram"
-      ? findLinesJoinedBySemicolons(source).lines
-      : findLinesWithOwnSemicolons(source)
-  if (together.has(line)) return []
+  if (keepsLineTogether(source, line)) return []
   const { starts } = statementsByLineOf(source)
   const found = starts.slice(
     findFirstIndex(starts, (start) => start >= line),
@@ -521,6 +515,17 @@ export function statementBreaksOf(
     0
     ? found
     : []
+}
+
+/**
+ * Whether a `;` keeps the line that starts at `line` together, so that every
+ * `;` on it stays, also one that the line rule ignores at its end.
+ */
+export function keepsLineTogether(source: Source, line: number): boolean {
+  const { type } = source.root.body
+  return type === "FlowchartDiagram" || type === "AgentflowDiagram"
+    ? findLinesJoinedBySemicolons(source).lines.has(line)
+    : findLinesWithOwnSemicolons(source).has(line)
 }
 
 /**
@@ -1007,10 +1012,34 @@ function visitOwnSemicolons(
       rules.kind === "required" ||
       !isLast(offset) ||
       (comment !== undefined &&
-        !staysIgnoredAlone(source, offset, comment.range[0]))
+        !staysIgnoredAlone(source, offset, comment.range[0])) ||
+      isReadWhereBlockMoves(source, offset)
     )
       visit(offset)
   }
+}
+
+/**
+ * Whether the `;` at `offset`, which the line rule ignores, stands in a
+ * description block on the line where the block starts and would be read if the
+ * block started a line of its own (docs/compatibility.md, Lines that hold a
+ * `;`). A flowchart or an agentflow diagram holds such a line by the value that
+ * the block is (see `findLinesWithIgnoredSemicolonsInValues`).
+ */
+function isReadWhereBlockMoves(source: Source, offset: number): boolean {
+  const block = nodesAt(source, offset).find(({ type }) =>
+    type.endsWith("AccDescrBlockStatement"),
+  )
+  const { type } = source.root.body
+  if (
+    block === undefined ||
+    type === "FlowchartDiagram" ||
+    type === "AgentflowDiagram"
+  )
+    return false
+  const line = lineStartOf(source, offset)
+  if (line !== lineStartOf(source, block.range[0])) return false
+  return !isIgnoredByLineRule(source, offset, block.range[0])
 }
 
 /**
@@ -1428,8 +1457,12 @@ function endsGraphLine(
       return false
     }
   }
+  // Not `isLastOnItsLine`, which reads the whole of a token that goes on past
+  // the line, as the text of an `accDescr` block does: what stands on the line
+  // was read here.
   return (
-    isLastOnItsLine(source, last, end) && !followsKeptSeparator(source, offset)
+    !statementContinuesAfter(source, last) &&
+    !followsKeptSeparator(source, offset)
   )
 }
 
@@ -1927,9 +1960,7 @@ export function isLastOnItsLine(
 ): boolean {
   return (
     findTokensBetween(source, offset + 1, lineEnd).every(
-      // A token can go on past the line: only its part on the line is read.
-      ({ range: [start, end] }) =>
-        source.text.slice(start, Math.min(end, lineEnd)).trim() === "",
+      (token) => source.text.slice(...token.range).trim() === "",
     ) &&
     findTriviaBetween(source, offset + 1, lineEnd).length === 0 &&
     !statementContinuesAfter(source, offset)
@@ -5049,10 +5080,9 @@ export function changesIgnoredSemicolonsAsOneLine(
 
 /**
  * Whether the statements before the statement that starts at `start` can leave
- * its line: none holds a `;` of its own, and the line rule ignores the same `;`
- * from `start` to the end of the line without them as with them, so that no
- * `;` keeps the two together, and a graph does not keep the line together for
- * another reason.
+ * its line: nothing keeps the line together (see `keepsLineTogether`), and the
+ * line rule ignores the same `;` from `start` to the end of the line without
+ * them as with them.
  */
 export function partsFromStatementsBefore(
   source: Source,
@@ -5064,15 +5094,7 @@ export function partsFromStatementsBefore(
   )
   if (
     ignored.length === 0 ||
-    holdsOwnSemicolonIn(source, lineStartOf(source, start), start)
-  )
-    return false
-  // A graph keeps a line together for more than a `;` of a statement, as where
-  // a word before it would be read otherwise without it.
-  const { type } = source.root.body
-  if (
-    (type === "FlowchartDiagram" || type === "AgentflowDiagram") &&
-    findLinesJoinedBySemicolons(source).lines.has(lineStartOf(source, start))
+    keepsLineTogether(source, lineStartOf(source, start))
   )
     return false
   const alone = ignoredSemicolonsIn(readSegments(source, start, end))

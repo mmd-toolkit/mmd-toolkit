@@ -20543,6 +20543,11 @@ er/statements-one-per-line/statements-before-a-block-stay-with-a-semicolon-left-
   説明の `;` が行の最後の `;` になります。
 - 除くはずの `;` が、mermaid.js が読まないテキストにある場合。
   そのテキストは書いたままにします。
+- 除くはずの `;` が説明ブロックの中で、ブロックが始まる行にあり、
+  行がそれより前のブロックの後ろで分けられない場合。
+  シーケンス図の `participant Z@{ "style": "x:#y" };accDescr {a;` と、
+  次の行の `b}` がそうです。
+  XY chart の `title style; accDescr {a:#x;` もそうです。
 - 文が `%%` で始まることになり、自分の行ではコメントになる場合。
   requirement 図の `accDescr { x; }` の後ろの `%% direction` がそうです。
 - `;` を除く必要があるのに、行のどの説明ブロックも `:` の形に印字しない場合。
@@ -20560,6 +20565,20 @@ er/statements-one-per-line/statements-before-a-block-stay-with-a-semicolon-left-
   `timeline LR accDescr {d;} P : E` がそうで、2 行にすると、
   対象にする版の一部で図が変わります。
 
+[fixture:
+sequence/statements-one-per-line/description-block-with-an-ignored-semicolon-kept]
+[fixture:
+sequence/statements-one-per-line/short-description-block-with-an-ignored-semicolon-kept]
+[fixture:
+xychart/statements-one-per-line/description-block-with-an-ignored-semicolon-kept]
+[fixture:
+sequence/statements-one-per-line/description-block-that-holds-the-style-split]
+[fixture:
+sequence/statements-one-per-line/ignored-semicolon-in-a-second-block-left-out]
+[fixture:
+sequence/statements-one-per-line/description-block-after-a-block-over-lines-with-an-ignored-semicolon-kept]
+[fixture:
+sequence/statements-one-per-line/description-blocks-kept-where-the-break-would-drop-a-separator]
 [fixture: journey/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
 gantt/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
 er/statements-one-per-line/semicolon-line-subgraph-end-after-description-block-kept]
