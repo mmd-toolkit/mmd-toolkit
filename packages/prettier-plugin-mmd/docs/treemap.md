@@ -58,9 +58,13 @@ row that touches the class definition before it has no indentation. Where a row
 after the section would then not be read as the tree has it, the section moves
 to a line of its own, at its own indentation and without the whitespace written
 before it. Thus `treemap-beta "A;"`, a line break, and `"B": 1` is printed
-`treemap`, then `"A;"` and `"B": 1` one step in. Directives before a moved
-section start its line, and the whitespace after them is shortened where it is
-wider than that indentation (see [Directives](#directives)).
+`treemap`, then `"A;"` and `"B": 1` one step in. Closed directives before a
+moved section stand on a line of their own between the header and the section,
+touching each other, as
+[Directives between two statements](./compatibility.md#directives-between-two-statements)
+says. Where one of them is not closed, they start the line of the section, and
+the whitespace after them is shortened where it is wider than that indentation
+(see [Directives](#directives)).
 
 [fixture: treemap/header/section-moved-before-a-root] [fixture:
 treemap/header/touching-section-moved] [fixture:
@@ -71,6 +75,8 @@ treemap/header/section-moved-with-tab-indentation] [fixture:
 treemap/header/two-line-section-moved-with-tab-indentation] [fixture:
 treemap/header/directive-before-a-moved-section] [fixture:
 treemap/header/directive-before-a-moved-verbatim-section] [fixture:
+treemap/header/directives-before-a-moved-section] [fixture:
+treemap/header/unclosed-directive-before-a-moved-section] [fixture:
 treemap/header/section-kept-with-its-children] [fixture:
 treemap/header/section-kept-with-a-one-column-step] [fixture:
 treemap/header/section-kept-with-written-spaces] [fixture:

@@ -19552,9 +19552,10 @@ mermaid.js が、`x-axis` の題の後の空白を、
 ER 図のエンティティの 2 つの属性の間のものも同じです。
 treemap と、字下げで読む treeView 図では、
 ディレクティブの行は第 1 列から始めます。
-そこでは mermaid.js が字下げした行を拒否するためです。
+整形ツールは行を字下げし、字下げした行の前では、
+字下げしたディレクティブを mermaid.js が拒否するためです。
 その行の複数のディレクティブは接して並べます。
-間に空白を置いた行も拒否するためです。
+そこでは間に空白を置いた行も拒否するためです。
 
 [fixture: treemap/directives/split-directive-between-rows]
 [fixture: treemap/directives/split-directive-before-a-child]

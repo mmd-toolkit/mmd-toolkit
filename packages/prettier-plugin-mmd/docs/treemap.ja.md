@@ -72,7 +72,11 @@ mermaid.js は、それより深く字下げした行をセクションの子と
 移した行は自分の深さに字下げし、前に書かれた空白は印字しません。
 したがって `treemap-beta "A;"`、改行、`"B": 1` は、`treemap` の次に、
 `"A;"` と `"B": 1` を 1 段下げて印字します。
-移すセクションの前のディレクティブは行の先頭に来ます。
+移すセクションの前の閉じたディレクティブは、
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+のとおり、ヘッダーとセクションの間のそれだけの行に、接して置きます。
+閉じていないディレクティブがあれば、
+ディレクティブはセクションの行の先頭に来ます。
 その後ろの空白は、
 字下げより広くなる分を詰めます（[Directives](#directives) を参照）。
 
@@ -85,6 +89,8 @@ mermaid.js は、それより深く字下げした行をセクションの子と
 [fixture: treemap/header/two-line-section-moved-with-tab-indentation]
 [fixture: treemap/header/directive-before-a-moved-section]
 [fixture: treemap/header/directive-before-a-moved-verbatim-section]
+[fixture: treemap/header/directives-before-a-moved-section]
+[fixture: treemap/header/unclosed-directive-before-a-moved-section]
 [fixture: treemap/header/section-kept-with-its-children]
 [fixture: treemap/header/section-kept-with-a-one-column-step]
 [fixture: treemap/header/section-kept-with-written-spaces]

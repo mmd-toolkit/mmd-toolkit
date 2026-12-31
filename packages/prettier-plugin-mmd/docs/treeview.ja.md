@@ -1415,6 +1415,16 @@ SVG が変わります。
 [Branch prefixes](#branch-prefixes) により本文全体が書かれたまま残り、
 以後の整形で木が描き直されなくなるからです。
 ディレクティブと前置部分の間に空白を置くと、mermaid.js は別の図を描きます。
+その隙間の後ろに閉じていないディレクティブがあると、
+それは続くテキストを取り込みます。
+字下げモードでは、ディレクティブを次の単位の行の始まりに、その深さで印字します。
+罫線モードでは、ディレクティブだけの行に接して並べます。
+間の空白が次の単位の枝を字下げするためです。
+
+[fixture: treeview/statements-one-per-line/directive-before-an-unclosed-one-moves-with-the-node]
+
+[fixture: treeview/statements-one-per-line/box-directive-before-an-unclosed-one-touches]
+[fixture: treeview/statements-one-per-line/box-directive-before-an-unclosed-one-and-a-carried-run]
 
 [fixture: treeview/statements-one-per-line/review159-split-directive-selected-semicolon]
 
@@ -3152,7 +3162,6 @@ mermaid.js はディレクティブを除き、両側のテキストをつなげ
 ただし、
 [1 行に 1 文](#statements-one-per-line)
 に従って新しく作るディレクティブだけの行へ移すディレクティブの間は例外です。
-単位を行に分けるときは次の単位に付け、右の境界を保ちます。
 独立したディレクティブは第 1 列です。
 行頭の字下げ単位では、閉じたディレクティブの後ろに、
 後ろのものに接していたときも、字下げの 1 文字を置きます。

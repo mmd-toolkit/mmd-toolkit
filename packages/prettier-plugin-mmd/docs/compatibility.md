@@ -19404,8 +19404,9 @@ line, stands on a line of its own, as
 So does one between the line that opens a body and its first statement, and one
 between two attributes of an entity in an ER diagram. In a treemap, and in a
 treeView diagram read by indentation, the line of the directive starts at the
-first column, since mermaid.js rejects an indented one there. Several directives
-on that line touch each other, since it rejects a space between them there too.
+first column, since the formatter indents the rows and mermaid.js rejects a
+directive that is indented before an indented row. Several directives on that
+line touch each other, since it rejects a space between them there too.
 
 [fixture: treemap/directives/split-directive-between-rows] [fixture:
 treemap/directives/split-directive-before-a-child] [fixture:
