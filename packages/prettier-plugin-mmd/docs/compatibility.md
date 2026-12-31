@@ -19790,9 +19790,12 @@ title and its accessibility statements, and in a state diagram before the `{` of
 a composite state whose opening line is not kept as written (see
 [Composite states](./state.md#composite-states)), on the line of the `}` of an
 empty one, and where [Line separators](./state.md#line-separators) prints it as
-spaces and tabs are. There the line break is joined too. In an ER diagram a line
-break after a directive stays where a `~` word would run on over it (see
-[Multi-line statements](./er.md#multi-line-statements)).
+spaces and tabs are. There the line break is joined too. After the line break,
+in an `accTitle` or `accDescr` line of a C4, class, ER, Gantt, journey,
+quadrant, requirement, sequence, timeline, or XY chart diagram, it is
+indentation, which is not printed, so that line break is joined as well. In an
+ER diagram a line break after a directive stays where a `~` word would run on
+over it (see [Multi-line statements](./er.md#multi-line-statements)).
 
 [fixture: sequence/multi-line-statements/breaks-decided-one-by-one] [fixture:
 state/multi-line-statements/brace-after-directive-joined] [fixture:
@@ -19821,7 +19824,31 @@ attribute block of an er entity] [test: an empty accDescr block of a sequence
 diagram] [test: the brace of a composite state] [test: an empty composite state,
 the separator before the brace] [test: a state description, the separator before
 the colon] [test: the brace after a state name keeps the separator and the line
-break]
+break] [test: a C4 accTitle, the value after a directive and a U+2028 line]
+[test: a C4 accDescr, the value after a directive and a U+2029 line] [test: a
+class accTitle, the value after a directive and a U+2028 line] [test: a class
+accDescr, the value after a directive and a U+2029 line] [test: an er accTitle,
+the value after a directive and a U+2028 line] [test: an er accDescr, the value
+after a directive and a U+2029 line] [test: a gantt accTitle, the value after a
+directive and a U+2028 line] [test: a gantt accDescr, the value after a
+directive and a U+2029 line] [test: a journey accTitle, the value after a
+directive and a U+2028 line] [test: a journey accDescr, the value after a
+directive and a U+2029 line] [test: a quadrant accTitle, the value after a
+directive and a U+2028 line] [test: a quadrant accDescr, the value after a
+directive and a U+2029 line] [test: a requirement accTitle, the value after a
+directive and a U+2028 line] [test: a requirement accDescr, the value after a
+directive and a U+2029 line] [test: a sequence diagram accTitle, the value after
+a directive and a U+2028 line] [test: a sequence diagram accDescr, the value
+after a directive and a U+2029 line] [test: a timeline accTitle, the value after
+a directive and a U+2028 line] [test: a timeline accDescr, the value after a
+directive and a U+2029 line] [test: an xychart accTitle, the value after a
+directive and a U+2028 line] [test: an xychart accDescr, the value after a
+directive and a U+2029 line] [test: a gantt accTitle, a `%%` value after a
+directive and a U+2028 line] [test: a sequence diagram accDescr, a `%%` value
+after a directive and a U+2028 line] [test: a gantt accTitle, the separator
+after a directive on the value line] [test: a gantt accTitle keeps the separator
+before the line feed] [test: a gantt accTitle keeps an empty line before the
+value] [test: a gantt accTitle keeps a comment line after the separator]
 
 Where `style` or `classDef` stands before an `accDescr` block on its line, as in
 the label of a `radar-beta` axis, and printing the block in the `:` form would

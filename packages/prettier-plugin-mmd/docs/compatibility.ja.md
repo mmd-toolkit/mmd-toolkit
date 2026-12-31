@@ -19956,6 +19956,9 @@ state 図では、次の所です。
 空の複合状態の、`}` がある行です。
 [行区切り文字](./state.ja.md#行区切り文字)が、
 スペースやタブと同じに印字する所です。
+C4、class、ER、Gantt、journey、quadrant、requirement、sequence、timeline、
+XY chart の `accTitle` と `accDescr` の行では、
+改行の後のこの文字は字下げなので印字せず、その改行もつなぎます。
 ER 図では、`~` の語が改行を越えて伸びる所で、
 ディレクティブの後の改行を残します。
 詳しくは [複数行の文](./er.ja.md#複数行の文) を参照してください。
@@ -19989,6 +19992,32 @@ ER 図では、`~` の語が改行を越えて伸びる所で、
 [test: an empty composite state, the separator before the brace]
 [test: a state description, the separator before the colon]
 [test: the brace after a state name keeps the separator and the line break]
+[test: a C4 accTitle, the value after a directive and a U+2028 line]
+[test: a C4 accDescr, the value after a directive and a U+2029 line]
+[test: a class accTitle, the value after a directive and a U+2028 line]
+[test: a class accDescr, the value after a directive and a U+2029 line]
+[test: an er accTitle, the value after a directive and a U+2028 line]
+[test: an er accDescr, the value after a directive and a U+2029 line]
+[test: a gantt accTitle, the value after a directive and a U+2028 line]
+[test: a gantt accDescr, the value after a directive and a U+2029 line]
+[test: a journey accTitle, the value after a directive and a U+2028 line]
+[test: a journey accDescr, the value after a directive and a U+2029 line]
+[test: a quadrant accTitle, the value after a directive and a U+2028 line]
+[test: a quadrant accDescr, the value after a directive and a U+2029 line]
+[test: a requirement accTitle, the value after a directive and a U+2028 line]
+[test: a requirement accDescr, the value after a directive and a U+2029 line]
+[test: a sequence diagram accTitle, the value after a directive and a U+2028 line]
+[test: a sequence diagram accDescr, the value after a directive and a U+2029 line]
+[test: a timeline accTitle, the value after a directive and a U+2028 line]
+[test: a timeline accDescr, the value after a directive and a U+2029 line]
+[test: an xychart accTitle, the value after a directive and a U+2028 line]
+[test: an xychart accDescr, the value after a directive and a U+2029 line]
+[test: a gantt accTitle, a `%%` value after a directive and a U+2028 line]
+[test: a sequence diagram accDescr, a `%%` value after a directive and a U+2028 line]
+[test: a gantt accTitle, the separator after a directive on the value line]
+[test: a gantt accTitle keeps the separator before the line feed]
+[test: a gantt accTitle keeps an empty line before the value]
+[test: a gantt accTitle keeps a comment line after the separator]
 
 `radar-beta` の軸の名前のように、
 `accDescr` ブロックの行のブロックより前に `style` や `classDef` があり、

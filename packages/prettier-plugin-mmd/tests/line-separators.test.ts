@@ -3537,7 +3537,7 @@ const classLineSeparatorExamples: readonly (readonly [
   [
     "U+2029 on the line of a description that a line break after a directive starts before a partly backquoted class name",
     "classDiagram\naccDescr:%%{init: {}}%%\n\u2029direction\nL`R` --> Z\n",
-    "classDiagram\n  accDescr:%%{init: {}}%%\n    direction\n  LR --> Z\n",
+    "classDiagram\n  accDescr: %%{init: {}}%% direction\n  L`R` --> Z\n",
   ],
   [
     "U+2028 before `direction` in a `style` value before a partly backquoted class name",
@@ -57673,6 +57673,136 @@ describe("a U+2028 or U+2029 beside a line break after a directive", () => {
       "the brace after a state name keeps the separator and the line break",
       "stateDiagram-v2\nstate a\nstate b %%{x}%%\u2028\n{\nA\n}\n",
       "stateDiagram-v2\n  state a\n  state b %%{x}%%\u2028\n{\n    A\n  }\n",
+    ],
+    [
+      "a C4 accTitle, the value after a directive and a U+2028 line",
+      "C4Context\naccTitle: %%{x}%%\n\u2028T\n",
+      "C4Context\n  accTitle: %%{x}%% T\n",
+    ],
+    [
+      "a C4 accDescr, the value after a directive and a U+2029 line",
+      "C4Context\naccDescr: %%{x}%%\n\u2029T\n",
+      "C4Context\n  accDescr: %%{x}%% T\n",
+    ],
+    [
+      "a class accTitle, the value after a directive and a U+2028 line",
+      "classDiagram\naccTitle: %%{x}%%\n\u2028T\n",
+      "classDiagram\n  accTitle: %%{x}%% T\n",
+    ],
+    [
+      "a class accDescr, the value after a directive and a U+2029 line",
+      "classDiagram\naccDescr: %%{x}%%\n\u2029T\n",
+      "classDiagram\n  accDescr: %%{x}%% T\n",
+    ],
+    [
+      "an er accTitle, the value after a directive and a U+2028 line",
+      "erDiagram\naccTitle: %%{x}%%\n\u2028T\n",
+      "erDiagram\n  accTitle: %%{x}%% T\n",
+    ],
+    [
+      "an er accDescr, the value after a directive and a U+2029 line",
+      "erDiagram\naccDescr: %%{x}%%\n\u2029T\n",
+      "erDiagram\n  accDescr: %%{x}%% T\n",
+    ],
+    [
+      "a gantt accTitle, the value after a directive and a U+2028 line",
+      "gantt\naccTitle: %%{x}%%\n\u2028T\n",
+      "gantt\n  accTitle: %%{x}%% T\n",
+    ],
+    [
+      "a gantt accDescr, the value after a directive and a U+2029 line",
+      "gantt\naccDescr: %%{x}%%\n\u2029T\n",
+      "gantt\n  accDescr: %%{x}%% T\n",
+    ],
+    [
+      "a journey accTitle, the value after a directive and a U+2028 line",
+      "journey\naccTitle: %%{x}%%\n\u2028T\n",
+      "journey\n  accTitle: %%{x}%% T\n",
+    ],
+    [
+      "a journey accDescr, the value after a directive and a U+2029 line",
+      "journey\naccDescr: %%{x}%%\n\u2029T\n",
+      "journey\n  accDescr: %%{x}%% T\n",
+    ],
+    [
+      "a quadrant accTitle, the value after a directive and a U+2028 line",
+      "quadrantChart\naccTitle: %%{x}%%\n\u2028T\n",
+      "quadrantChart\n  accTitle: %%{x}%% T\n",
+    ],
+    [
+      "a quadrant accDescr, the value after a directive and a U+2029 line",
+      "quadrantChart\naccDescr: %%{x}%%\n\u2029T\n",
+      "quadrantChart\n  accDescr: %%{x}%% T\n",
+    ],
+    [
+      "a requirement accTitle, the value after a directive and a U+2028 line",
+      "requirementDiagram\naccTitle: %%{x}%%\n\u2028T\n",
+      "requirementDiagram\n  accTitle: %%{x}%% T\n",
+    ],
+    [
+      "a requirement accDescr, the value after a directive and a U+2029 line",
+      "requirementDiagram\naccDescr: %%{x}%%\n\u2029T\n",
+      "requirementDiagram\n  accDescr: %%{x}%% T\n",
+    ],
+    [
+      "a sequence diagram accTitle, the value after a directive and a U+2028 line",
+      "sequenceDiagram\naccTitle: %%{x}%%\n\u2028T\n",
+      "sequenceDiagram\n  accTitle: %%{x}%% T\n",
+    ],
+    [
+      "a sequence diagram accDescr, the value after a directive and a U+2029 line",
+      "sequenceDiagram\naccDescr: %%{x}%%\n\u2029T\n",
+      "sequenceDiagram\n  accDescr: %%{x}%% T\n",
+    ],
+    [
+      "a timeline accTitle, the value after a directive and a U+2028 line",
+      "timeline\naccTitle: %%{x}%%\n\u2028T\n",
+      "timeline\n  accTitle: %%{x}%% T\n",
+    ],
+    [
+      "a timeline accDescr, the value after a directive and a U+2029 line",
+      "timeline\naccDescr: %%{x}%%\n\u2029T\n",
+      "timeline\n  accDescr: %%{x}%% T\n",
+    ],
+    [
+      "an xychart accTitle, the value after a directive and a U+2028 line",
+      "xychart-beta\naccTitle: %%{x}%%\n\u2028T\n",
+      "xychart-beta\n  accTitle: %%{x}%% T\n",
+    ],
+    [
+      "an xychart accDescr, the value after a directive and a U+2029 line",
+      "xychart-beta\naccDescr: %%{x}%%\n\u2029T\n",
+      "xychart-beta\n  accDescr: %%{x}%% T\n",
+    ],
+    [
+      "a gantt accTitle, a `%%` value after a directive and a U+2028 line",
+      "gantt\naccTitle: %%{x}%%\n\u2028%%%%{y}%%\n",
+      "gantt\n  accTitle: %%{x}%%%%%%{y}%%\n",
+    ],
+    [
+      "a sequence diagram accDescr, a `%%` value after a directive and a U+2028 line",
+      "sequenceDiagram\naccDescr: %%{x}%%\n\u2028%%%%{y}%%\n",
+      "sequenceDiagram\n  accDescr: %%{x}%%%%%%{y}%%\n",
+    ],
+    [
+      "a gantt accTitle, the separator after a directive on the value line",
+      "gantt\naccTitle: %%{x}%%\n%%{y}%%\u2028T\n",
+      "gantt\n  accTitle: %%{x}%% %%{y}%% T\n",
+    ],
+    [
+      "a gantt accTitle keeps the separator before the line feed",
+      "gantt\naccTitle: %%{x}%%\u2028\nT\n",
+      "gantt\n  accTitle: %%{x}%%\u2028 T\n",
+    ],
+    [
+      "a gantt accTitle keeps an empty line before the value",
+      "gantt\naccTitle: %%{x}%%\n\n\u2028T\n",
+      "gantt\n  accTitle: %%{x}%%\n\n    T\n",
+    ],
+    [
+      "a gantt accTitle keeps a comment line after the separator",
+      "gantt\naccTitle: T %%{x}%%\n\u2028%% c\n",
+      "gantt\n  accTitle: T %%{x}%%\n  %% c\n",
     ],
   ])("%s", async (_name, input, output) => {
     expect(await format(input)).toBe(output)
