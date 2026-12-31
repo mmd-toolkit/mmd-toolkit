@@ -137,6 +137,19 @@ Prettier が `x = { }` を `x = {}` と印字するのと同じく、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 何もない波括弧の中に空白を置きません。
 
+波括弧の間の `;` で、mermaid.js の行の規則が無視するものは、
+空白と一緒に落とします（[セミコロン](#スタイル文の末尾のセミコロン)を参照）。
+ただし、落とすと規則がその行の別の `;` を無視するようになるときは、
+図が変わるので、`{;}` として残します。
+`A["style:#amp;"] { ;`、改行、`}` は、`A["style:#amp;"] {;}` に印字します。
+ブロックの `;` が無いと、規則は別名の `;` を取り、
+`style:&` が `style:#amp` と描かれます。
+
+[fixture: attribute-blocks/empty-block-ignored-semicolon-kept]
+[fixture: attribute-blocks/empty-block-ignored-semicolon-dropped]
+[fixture: attribute-blocks/empty-block-two-ignored-semicolons-kept]
+[fixture: attribute-blocks/written-line-empty-block-ignored-semicolon-kept-before-an-unclosed-directive]
+
 [fixture: attribute-blocks/empty-unified] [corpus fixture: er/gram-block-empty]
 [corpus fixture: er/gram-block-empty-space]
 [corpus fixture: er/gram-block-empty-line-feed]
@@ -160,7 +173,8 @@ Prettier が `x = { }` を `x = {}` と印字するのと同じく、
 `1A {`、`int x`、`} B[";"]` は、`1A {`、1 段深い `int x`、
 実体の段の `} B[";"]` に印字します。
 そのため、複数行にまたがる空のブロックは、`{` の後ろに何があっても（空白、タブ、
-U+2028）、波括弧の間に何があっても、行の終わりが ` {}` になります。
+U+2028）、波括弧の間に何があっても、
+行の終わりが ` {}`（上のように `;` を残すときは `{;}`）になります。
 ただし、`}` と閉じる行の残りが `{` の行につながると、別の読みになるときは別で、
 行を離したままにします。
 mermaid.js の行の規則（[セミコロン](#スタイル文の末尾のセミコロン)を参照）は、
@@ -180,6 +194,21 @@ mermaid.js が拒否します。
 `}` の後の方向の行がその行に残るときも、行を離したままにします。
 向きを決める `%% direction RL` がその例です。
 方向の行は、置かれた行の全体を取るので、つないだ行では実体が消えます。
+閉じていないディレクティブが `}` の後にあると、次の行も閉じる行につながり、
+ディレクティブを書かれたまま残して、ブロックの行はほかと同じようにつながります。
+ただし、つながった行で属性ブロックかサブグラフが始まるときは、
+ブロックは 2 行のまま残ります。
+`{}` にすると、そこで始まる本体は次の整形で初めて整えられるからです。
+閉じる行の U+2028 か U+2029 の後のコメントが次の行をつなぐときも、
+ブロックは 2 行のまま残ります。
+そのような行は書かれたまま残すからです。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+つながった行には次の行も入るので、
+行の規則がそこで別の `;` を無視するようになるときも、行を離したままにします。
+`A["style:#x"] {`、改行、`} %%{x y`、改行、`B["a;b"]` は行を保ちます。
+`{}` にすると、規則が `a;b` の `;` を無視するからです。
 `{}` にすると、ブロックより前の属性の `~` の語が伸びる所でも、
 行を離したままにします（[複数行の文](#複数行の文)を参照）。
 行を離したままにするとき、波括弧の間に空白とタブと改行だけがあれば、
@@ -222,6 +251,22 @@ mermaid.js が拒否します。
 [test: an empty ER attribute block in a subgraph whose end line stays as written, after a directive over two lines]
 [test: an empty ER attribute block in a subgraph whose end line stays as written, after a comment line that joins its line to the line before]
 [test: an empty ER attribute block in a subgraph whose end line stays as written, and U+00A0 before the closing brace]
+[fixture: attribute-blocks/written-line-empty-block-before-an-unclosed-directive]
+[fixture: attribute-blocks/written-line-empty-block-before-an-unclosed-directive-in-a-subgraph]
+[fixture: attribute-blocks/written-line-empty-block-kept-before-a-block-on-the-joined-line]
+[fixture: attribute-blocks/written-line-empty-block-kept-before-a-subgraph-on-the-joined-line]
+[fixture: attribute-blocks/written-line-empty-block-kept-before-an-uppercase-subgraph-on-the-joined-line]
+[fixture: attribute-blocks/written-line-empty-block-before-an-unclosed-directive-and-an-accessibility-block]
+[fixture: attribute-blocks/written-line-empty-block-before-an-unclosed-directive-and-an-accessibility-title]
+[fixture: attribute-blocks/written-line-empty-block-before-an-unclosed-directive-and-a-number-name]
+[fixture: attribute-blocks/written-line-empty-block-with-a-number-name-before-an-unclosed-directive]
+[fixture: attribute-blocks/written-line-empty-block-kept-before-a-joined-line-with-a-semicolon]
+[test: U+2028 between the braces of an empty ER block before an unclosed directive that joins a line with a `;`]
+[test: U+2029 between the braces of an empty ER block before an unclosed directive that joins the next line]
+[test: a name that a comment line after U+2028 cuts before `subgraph`, on the line that an unclosed directive joins to an empty ER block]
+[test: U+2028 between the braces of an empty ER block before an unclosed directive that joins the next line]
+[test: U+00A0 before the closing brace of an empty ER block before an unclosed directive that joins the next line]
+[test: the lines of an empty ER block before a statement and a comment after U+2028 that joins the next line]
 [fixture: attribute-blocks/written-line-empty-block-ignored-semicolon-both-lines]
 [fixture: attribute-blocks/written-line-empty-block-ignored-semicolon-closing-line-ends]
 [fixture: attribute-blocks/written-line-empty-block-ignored-semicolon-in-subgraph]
@@ -4861,7 +4906,9 @@ Prettier がブロックの中の行をそう印字するためです。
 ブロックはその行と一緒に書かれたままにします。
 `}` が、ブロックを書かれたままに残すほかの行にあるときも、同じです。
 [属性ブロック](#属性ブロック)を参照してください。
-行をつなげられるとき、複数行の空のブロックは、行の終わりが `{}` になります。
+行をつなげられるとき、複数行の空のブロックは、
+行の終わりが `{}` になります（`;` を残すときは `{;}`、
+[属性ブロック](#属性ブロック)を参照）。
 `{` の後ろに空白、タブ、U+2028 があっても同じで、ほかの空のブロックと同じです。
 1 行の空のブロックは、その行と一緒に書かれたままにします。
 U+2028 か U+2029 の後のコメント領域が前後の行と結ぶ行にある、

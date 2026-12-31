@@ -134,6 +134,19 @@ braces on different lines all declare the entity without attributes.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space inside
 braces that hold nothing, as Prettier prints `x = { }` as `x = {}`.
 
+A `;` between the braces that the line rule of mermaid.js ignores (see
+[Semicolons](#semicolons-at-the-end-of-a-style-statement)) is left out with the
+whitespace, except where the rule would then ignore another `;` of the line: it
+is then kept, as `{;}`, since the figure would otherwise change.
+`A["style:#amp;"] { ;`, a line break, and `}` are printed
+`A["style:#amp;"] {;}`: without the `;` of the block, the rule takes the `;` of
+the alias, and `style:&` is drawn as `style:#amp`.
+
+[fixture: attribute-blocks/empty-block-ignored-semicolon-kept] [fixture:
+attribute-blocks/empty-block-ignored-semicolon-dropped] [fixture:
+attribute-blocks/empty-block-two-ignored-semicolons-kept] [fixture:
+attribute-blocks/written-line-empty-block-ignored-semicolon-kept-before-an-unclosed-directive]
+
 [fixture: attribute-blocks/empty-unified] [corpus fixture: er/gram-block-empty]
 [corpus fixture: er/gram-block-empty-space] [corpus fixture:
 er/gram-block-empty-line-feed] [corpus fixture: er/gram-block-blank-lines]
@@ -155,25 +168,37 @@ written, as `int a List~int~ b` does (see
 [Attribute spacing](#attribute-spacing)): only that line is kept. So they do too
 where a statement that holds no block follows the `}`: `1A {`, `int x`, and
 `} B[";"]` are printed `1A {`, `int x` one level deeper, and `} B[";"]` at the
-level of the entity. An empty block over several lines ends the line with ` {}`,
-whatever stands after the `{` (spaces, a tab, a U+2028) or between the braces,
-but not where the `}` and the rest of the closing line would join the line of
-the `{` and be read otherwise, so that its lines stay apart. The line rule of
-mermaid.js (see [Semicolons](#semicolons-at-the-end-of-a-style-statement))
-ignores the last `;` of a line that matches it, so in the joined line it can
-ignore another `;` than in the two lines: in `"style:#x"; B {`, a line break,
-and `} A["x;y"]`, it ignores the `;` after the string in the first line, and the
-`;` inside `A["x;y"]` in the joined line, which leaves the first one a separator
-that mermaid.js rejects. The lines join where the rule ignores the same `;` in
-both ways, as in `"style:#x"; B {`, a line break, and `}`. And a `~` inside an
+level of the entity. An empty block over several lines ends the line with ` {}`
+(or `{;}`, with a `;` that is kept as above), whatever stands after the `{`
+(spaces, a tab, a U+2028) or between the braces, but not where the `}` and the
+rest of the closing line would join the line of the `{` and be read otherwise,
+so that its lines stay apart. The line rule of mermaid.js (see
+[Semicolons](#semicolons-at-the-end-of-a-style-statement)) ignores the last `;`
+of a line that matches it, so in the joined line it can ignore another `;` than
+in the two lines: in `"style:#x"; B {`, a line break, and `} A["x;y"]`, it
+ignores the `;` after the string in the first line, and the `;` inside
+`A["x;y"]` in the joined line, which leaves the first one a separator that
+mermaid.js rejects. The lines join where the rule ignores the same `;` in both
+ways, as in `"style:#x"; B {`, a line break, and `}`. And a `~` inside an
 attribute block that stands before the `{` on its line, on a line that stays as
 written, keeps the lines apart too. A `~` in a name in quotes or in a directive
 does not, and the lines join: `A["x;~y"] B {`, a line break, and `}` are
 `A["x;~y"] B {}`. The lines stay apart too where a direction line after the `}`
 stays on that line, as `%% direction RL` does where it gives the direction: a
 direction line takes the whole line that it stands on, so the joined line would
-lose the entity. They stay apart too where `{}` would make a `~` word of an
-attribute before the block run on (see
+lose the entity. An unclosed directive after the `}` also joins the next line to
+the closing line, and the lines of the block join there as elsewhere, the
+directive staying as written, except where an attribute block or a subgraph
+opens on the joined line: the block then keeps its two lines, since with `{}`
+the body that opens there would be laid out only by the next formatting. Where a
+comment after a U+2028 or U+2029 on the closing line joins the next line, the
+block keeps its two lines too, since such lines stay as written (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+The joined line also holds the next line, so they stay apart too where the line
+rule would ignore another `;` in it: `A["style:#x"] {`, a line break,
+`} %%{x y`, a line break, and `B["a;b"]` keep their lines, since with `{}` the
+rule would ignore the `;` of `a;b`. They stay apart too where `{}` would make a
+`~` word of an attribute before the block run on (see
 [Multi-line statements](#multi-line-statements)). Where the lines stay apart and
 only spaces, tabs, and line feeds stand between the braces, the line up to its
 `{` is printed as the opening line of any block is, then one line break and the
@@ -220,6 +245,35 @@ stays as written, and U+00A0 before the closing brace] [test: an empty ER
 attribute block in a subgraph whose end line stays as written, after a directive
 over two lines] [test: an empty ER attribute block in a subgraph whose end line
 stays as written, after a comment line that joins its line to the line before]
+[fixture:
+attribute-blocks/written-line-empty-block-before-an-unclosed-directive]
+[fixture:
+attribute-blocks/written-line-empty-block-before-an-unclosed-directive-in-a-subgraph]
+[fixture:
+attribute-blocks/written-line-empty-block-kept-before-a-block-on-the-joined-line]
+[fixture:
+attribute-blocks/written-line-empty-block-kept-before-a-subgraph-on-the-joined-line]
+[fixture:
+attribute-blocks/written-line-empty-block-kept-before-an-uppercase-subgraph-on-the-joined-line]
+[fixture:
+attribute-blocks/written-line-empty-block-before-an-unclosed-directive-and-an-accessibility-block]
+[fixture:
+attribute-blocks/written-line-empty-block-before-an-unclosed-directive-and-an-accessibility-title]
+[fixture:
+attribute-blocks/written-line-empty-block-before-an-unclosed-directive-and-a-number-name]
+[fixture:
+attribute-blocks/written-line-empty-block-with-a-number-name-before-an-unclosed-directive]
+[fixture:
+attribute-blocks/written-line-empty-block-kept-before-a-joined-line-with-a-semicolon]
+[test: U+2028 between the braces of an empty ER block before an unclosed
+directive that joins a line with a `;`] [test: U+2029 between the braces of an
+empty ER block before an unclosed directive that joins the next line] [test: a
+name that a comment line after U+2028 cuts before `subgraph`, on the line that
+an unclosed directive joins to an empty ER block] [test: U+2028 between the
+braces of an empty ER block before an unclosed directive that joins the next
+line] [test: U+00A0 before the closing brace of an empty ER block before an
+unclosed directive that joins the next line] [test: the lines of an empty ER
+block before a statement and a comment after U+2028 that joins the next line]
 [fixture:
 attribute-blocks/written-line-empty-block-ignored-semicolon-both-lines]
 [fixture:
@@ -5075,12 +5129,13 @@ the statement, unless the `}` stands on a line that holds the start of a comment
 line after U+2028 or U+2029: the block then stays as written with that line, as
 it does where the `}` stands on any other line that keeps its block as written
 (see [Attribute blocks](#attribute-blocks)). Where its lines can join, an empty
-block over several lines is printed `{}` at the end of that line, whatever
-stands after the `{` (spaces, a tab, a U+2028), as any other empty block is; an
-empty block on one line stays as written with its line. An empty block written
-on one line, on a line that a comment region after U+2028 or U+2029 joins with
-the lines around it, stays as written with that line, apart from the gap before
-its `{` (see
+block over several lines is printed `{}` (`{;}` with a `;` that is kept, see
+[Attribute blocks](#attribute-blocks)) at the end of that line, whatever stands
+after the `{` (spaces, a tab, a U+2028), as any other empty block is; an empty
+block on one line stays as written with its line. An empty block written on one
+line, on a line that a comment region after U+2028 or U+2029 joins with the
+lines around it, stays as written with that line, apart from the gap before its
+`{` (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
 Where a comment line after U+2028 or U+2029 joins a line of an entity statement
