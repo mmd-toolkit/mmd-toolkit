@@ -1409,7 +1409,10 @@ export function withHiddenFormLines(
  * character printed as a space the line would end elsewhere, and the `;`
  * that follows it would be read otherwise. A title or an accessibility line
  * that ends before the character is none: a line break stands in its place (see
- * `findValueLineEnd`).
+ * `findValueLineEnd`). Nor is a line of a graph with no `;` after the
+ * character: the ignored `;` stays the last of its line with the character
+ * printed as a space. Not before the title of a heading, where the `;` is
+ * dropped only if no such character follows it (see `isBeforeHeadingSuffix`).
  */
 function findLinesWithSeparatorAfterIgnoredSemicolon(
   source: Source,
@@ -1429,6 +1432,12 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
     const rest = source.text.slice(offset + 1, end)
     if (
       (rest.includes("\u2028") || rest.includes("\u2029")) &&
+      !(
+        isGraphSource(source) &&
+        !rest.includes(";") &&
+        !followsUnclosedDirectiveOnItsLine(source, offset) &&
+        findHeadingSuffixAfter(source, offset) === undefined
+      ) &&
       !(
         (trimmedLines.has(line) || endsCommonStatement(source, offset)) &&
         holdsSeparatorsOnlyAtItsEnd(source, offset + 1, end)
@@ -1468,6 +1477,59 @@ function endsGraphLine(
   }
   return (
     isLastOnItsLine(source, last, end) && !followsKeptSeparator(source, offset)
+  )
+}
+
+/**
+ * Whether a directive that is not closed stands on the line of `offset` before
+ * it. The `;` after one stays, or the directive would take what follows.
+ */
+function followsUnclosedDirectiveOnItsLine(
+  source: Source,
+  offset: number,
+): boolean {
+  const line = lineStartOf(source, offset)
+  return source.root.directives.some(
+    ({ closed, range }) => !closed && range[1] > line && range[0] < offset,
+  )
+}
+
+/** Whether `character` is a `;` or whitespace that ends no line. */
+function isSemicolonOrGap(character: string): boolean {
+  return character === ";" || (character !== "\n" && isWhitespace(character))
+}
+
+/**
+ * Whether the `;` at `offset` stands in a graph in a run of `;` and whitespace
+ * after a statement that ends its line and holds a U+2028 or U+2029, on a line
+ * with no other `;`. The end of the line ends the statement as the `;` did, and
+ * with each `;` of the run dropped the line rule ignores none. Not before a
+ * comment line, which mermaid.js removes with the character before it
+ * (docs/flowchart.md, Semicolons).
+ */
+function isInLineEndRunWithSeparator(source: Source, offset: number): boolean {
+  if (
+    !isGraphSource(source) ||
+    followsUnclosedDirectiveOnItsLine(source, offset)
+  )
+    return false
+  const end = lineEndOf(source, offset)
+  for (let at = offset; at < end; at++) {
+    if (!isSemicolonOrGap(source.text[at])) return false
+  }
+  let from = offset
+  while (from > 0 && isSemicolonOrGap(source.text[from - 1])) from--
+  const line = lineStartOf(source, offset)
+  if (from === line || source.text.slice(line, from).includes(";")) return false
+  return (
+    Array.from(source.text.slice(from, end)).some(isLineSeparator) &&
+    findTriviaAt(source, offset) === undefined &&
+    !followsComment(source, from) &&
+    !source.root.comments.some(
+      (comment) =>
+        comment.range[0] > end &&
+        source.text.slice(end, comment.range[0]).trim() === "",
+    )
   )
 }
 
@@ -1662,6 +1724,16 @@ export function findLinesEndedBySemicolon(
   )
   for (const line of findLinesWithIgnoredSemicolonNextToSemicolon(source))
     lines.add(line)
+  // A line whose `;` the printer drops with its separators is printed as any.
+  for (const line of lines) {
+    const first = source.text.indexOf(";", line)
+    if (
+      first >= 0 &&
+      first < lineEndOf(source, line) &&
+      isInLineEndRunWithSeparator(source, first)
+    )
+      lines.delete(line)
+  }
   return lines
 }
 
@@ -2593,6 +2665,7 @@ export function isDroppedSemicolon(
   if (isLeftByMovedBlocks(source, offset)) return true
   const { ignored } = reading
   if (findTextLineSemicolons(source).has(offset)) return true
+  if (isInLineEndRunWithSeparator(source, offset)) return true
   if (
     !(
       isLastOnItsLine(source, offset, reading.endOf(offset)) ||
@@ -2616,10 +2689,96 @@ export function isDroppedSemicolon(
       kind === "separators" ||
       (kind === "text" &&
         (endsStyleStatement(source, offset) ||
-          closesBlock(source, offset, reading)))
+          closesBlock(source, offset, reading) ||
+          isLoneRemovedAtLineEnd(source, offset, reading.endOf(offset))))
     )
   }
   return kind === "text" && styleSemicolonsOf(source).terminators.has(offset)
+}
+
+const typesDroppingLoneRemoved = new Set<Node["type"]>([
+  "ClassDiagram",
+  "PacketDiagram",
+  "RadarDiagram",
+  "StateDiagram",
+])
+
+/**
+ * Whether, in a diagram of one of `typesDroppingLoneRemoved`, only spaces and
+ * tabs follow the `;` at `offset`, which the line rule ignores, up to `end`,
+ * and no other `;` stands on its line. mermaid.js removes it before it reads
+ * the line, so the line without it is what it reads. Not one inside a larger
+ * token, not one that ends a title, an accessibility line, or a description
+ * block, not one after a state alias whose second description holds a `#`, and
+ * not one on a header line with a statement after the `:` of the header, where
+ * that `:` is decided with it
+ * (docs/compatibility.md, Lines that hold a `;`).
+ */
+function isLoneRemovedAtLineEnd(
+  source: Source,
+  offset: number,
+  end: number,
+): boolean {
+  const { body } = source.root
+  if (!typesDroppingLoneRemoved.has(body.type)) return false
+  const line = lineStartOf(source, offset)
+  // The `:` of a header that a statement follows is kept or left out by the
+  // `;` of its line, which the next format reads again, so that `;` stays.
+  const tokens = findTokensBetween(source, body.range[0], offset)
+  const keyword = tokens.findIndex(({ type }) => type === "Keyword")
+  const header = tokens[keyword]
+  const colon = tokens
+    .slice(keyword + 1)
+    .find(({ type }) => type !== "Directive")
+  if (
+    header !== undefined &&
+    line === lineStartOf(source, header.range[0]) &&
+    colon?.value === ":" &&
+    // Right after it, the `;` is left out with the `:`.
+    colon !== tokens.at(-1)
+  )
+    return false
+  const token = findTokenEndingBefore(source, offset + 1)
+  const next = findTokensBetween(source, token?.range[1] ?? 0, offset + 1)[0]
+  if (next !== undefined && next.range[1] > offset) return false
+  // The last token of the statement: directives after it are not part of it.
+  const before = tokens.findLast(({ type }) => type !== "Directive")
+  if (
+    before !== undefined &&
+    nodesAt(source, before.range[0]).some(
+      (node) =>
+        // A title, an accessibility line, and a description block, also on
+        // the line of its `}`, have rules of their own for this `;`
+        // (docs/compatibility.md, Lines that hold a `;`).
+        node.type.endsWith("TitleStatement") ||
+        node.type.includes("AccDescr") ||
+        // A space before a `#` in the second description of an alias is
+        // drawn (docs/state.md, Aliases), so that `;` keeps the line as
+        // written.
+        (node.type === "StateAliasDefinitionStatement" &&
+          node.secondDescription !== null &&
+          source.text.slice(...node.secondDescription.range).includes("#")),
+    )
+  )
+    return false
+  for (let at = offset + 1; at < end; at++) {
+    if (source.text[at] !== " " && source.text[at] !== "\t") return false
+  }
+  for (let at = line; at < offset; at++) {
+    // The `;` of a description block stays on a line of the block, so it is
+    // not on the line of this statement as printed.
+    if (
+      source.text[at] === ";" &&
+      !nodesAt(source, at).some(({ type }) =>
+        type.endsWith("AccDescrBlockStatement"),
+      )
+    )
+      return false
+  }
+  return (
+    !followsUnclosedDirectiveOnItsLine(source, offset) &&
+    !changesIgnoredSemicolonsWithout(source, offset)
+  )
 }
 
 /**
@@ -2849,19 +3008,9 @@ function endsOnTheLineOfItsText(block: string): boolean {
  * rule ignores (docs/agentflow.md, Names and headings).
  */
 export function isBeforeHeadingSuffix(source: Source, offset: number): boolean {
-  // The statement itself, not one of its body.
-  const type = findHoldingStatement(source, offset)?.type
-  let next = offset + 1
-  while (
-    isInlineWhitespace(source.text[next]) ||
-    isLineSeparator(source.text[next])
-  )
-    next++
+  const next = findHeadingSuffixAfter(source, offset)
   return (
-    (source.text[next] === "[" || source.text.startsWith("@{", next)) &&
-    (type === "FlowchartSubgraphStatement" ||
-      type === "AgentflowFlowStatement" ||
-      type === "AgentflowConnectorStatement") &&
+    next !== undefined &&
     findTriviaBetween(source, lineStartOf(source, offset), offset).length ===
       0 &&
     // A line where a U+2028 or U+2029 follows this `;` is printed as written.
@@ -2873,6 +3022,50 @@ export function isBeforeHeadingSuffix(source: Source, offset: number): boolean {
     ) &&
     !changesIgnoredSemicolonsWithout(source, offset)
   )
+}
+
+/**
+ * Where the title or the data block of the heading that holds the `;` at
+ * `offset` starts, after whitespace, or undefined.
+ */
+function findHeadingSuffixAfter(
+  source: Source,
+  offset: number,
+): number | undefined {
+  // The statement itself, not one of its body.
+  const type = findHoldingStatement(source, offset)?.type
+  let next = offset + 1
+  while (
+    isInlineWhitespace(source.text[next]) ||
+    isLineSeparator(source.text[next])
+  )
+    next++
+  return (source.text[next] === "[" || source.text.startsWith("@{", next)) &&
+    (type === "FlowchartSubgraphStatement" ||
+      type === "AgentflowFlowStatement" ||
+      type === "AgentflowConnectorStatement")
+    ? next
+    : undefined
+}
+
+/**
+ * Whether a `;` that the line rule ignores before the title or the data block of
+ * a heading stands between `start` and `offset`. A `;` of a directive is none
+ * of those.
+ */
+function followsHeadingSemicolon(
+  source: Source,
+  start: number,
+  offset: number,
+): boolean {
+  for (let at = start; at <= offset; at++) {
+    if (
+      source.ignoredSemicolons.has(at) &&
+      findHeadingSuffixAfter(source, at) !== undefined
+    )
+      return true
+  }
+  return false
 }
 
 /** Whether a comment ends at `offset`. */
@@ -9456,7 +9649,14 @@ function readsSegmentsForLineRule(
   const line = printedLineOf(source, offset, rules, closings)
   const isGraph = statements === undefined && kept?.splitClosings !== undefined
   const readsLineWhole = !isGraph || isInsideDescriptionBlock(source, offset)
-  const key = `${line.first}:${line.end}:${readsLineWhole}`
+  // After the last `;` of a line, a separator printed as a space leaves the
+  // `;` that the rule ignores the last one. Not after the `;` before the title
+  // of a heading, which is dropped only where no separator follows it (see
+  // `isBeforeHeadingSuffix`).
+  const readsStretch =
+    source.text.slice(offset, line.end).includes(";") ||
+    followsHeadingSemicolon(source, line.first, offset)
+  const key = `${line.first}:${line.end}:${readsLineWhole}:${readsStretch}`
   let decides = decisions.get(key)
   if (decides === undefined) {
     const segments = withoutDroppedSemicolons(source, line)
@@ -9466,7 +9666,8 @@ function readsSegmentsForLineRule(
     const written = lineStartOf(source, line.first)
     decides =
       segments.length > 1 &&
-      (((isGraph || source.root.body.type === "AgentflowDiagram") &&
+      ((readsStretch &&
+        (isGraph || source.root.body.type === "AgentflowDiagram") &&
         (kept?.joined.has(written) || kept?.verbatim.has(written)) &&
         styleRuleStretch(text, text.lastIndexOf(";")) !== undefined) ||
         (readsLineWhole && joiningChangesLineRuleReading(source, segments)))

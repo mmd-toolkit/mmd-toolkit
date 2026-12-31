@@ -1573,10 +1573,14 @@ stateDiagram-v2
   B --> C : approved
 ```
 
-On a line that holds a `;`, whether whitespace follows the `:` is kept as
-written, as in a class diagram (see [Labels](./class.md#labels)): the line rule
-of mermaid.js reads a `:` followed directly by text up to a `#`. This holds in
-the body of a composite state too: `A :%% c;` there is printed `A:%% c;`.
+On a line that holds a `;` that stays, whether whitespace follows the `:` is
+kept as written, as in a class diagram (see [Labels](./class.md#labels)): the
+line rule of mermaid.js reads a `:` followed directly by text up to a `#`. This
+holds in the body of a composite state too: `A :%% c;` there is printed
+`A:%% c;`. A `;` that the rule ignores at the end of a line is left out, and the
+`:` is then spaced as any other: `mystyle --> B :#z;` is printed
+`mystyle --> B : #z` (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: descriptions-and-labels/semicolon-line-kept] [fixture:
 descriptions-and-labels/semicolon-line-space-after-colon-kept] [fixture:
@@ -1587,7 +1591,7 @@ Input
 
 ```mmd
 stateDiagram-v2
-styleA :#f00;
+styleA :#f00;%%{x}%%
 ```
 
 Output
@@ -1595,7 +1599,7 @@ Output
 
 ```mmd
 stateDiagram-v2
-  styleA:#f00;
+  styleA:#f00;%%{x}%%
 ```
 
 ### Notes

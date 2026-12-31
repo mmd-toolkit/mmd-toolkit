@@ -7981,6 +7981,9 @@ state 図の `style` で、スタイルに 2 つ目の `:` がない行では、
 スタイルを始める `,` とその `:` の間に、
 周りが空白とタブだけのディレクティブがある場合、スタイルが全部空白の場合、
 行に自分の `;` がある場合です（[`;` を含む行](#-を含む行)を参照してください）。
+ER 図で当たるのは、
+行の規則が無視して残る `;`
+だけです（[スタイルとクラス](./er.ja.md#スタイルとクラス)を参照してください）。
 整形ツールがこの文字を取り除く場所は、3 つあります。
 state 図では、`style` 文のスタイルの `:` の隣と、
 `classDef` 文と `style` 文の 2 つのスタイルの間の `,` の隣です。
@@ -21443,6 +21446,43 @@ class、state、ER、requirement、block、Venn、usecase の図では、
 [fixture: venn/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 [fixture: usecase/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 
+class、state、packet、radar の図では、行の規則が無視する `;` は、
+そのほかの文の行末にあるものも削除します。
+後ろが空白とタブだけで、行の前のほうにほかの `;` がないときです。
+説明ブロックの中の `;` は、ブロックの側の行に残るので数えません。
+mermaid.js は行を読む前にこの `;` を取り除くので、
+行は `;` のないものと同じに印字します。
+class 図や state 図の `mystyle --> B :#z;` は `mystyle --> B : #z`、
+radar 図の `axis A["style:#x"];` は `axis A["style:#x"]` と印字します。
+次の `;` は残します。
+class 図の direction 文のように、行をまたぐ文字の並びの中にある `;`、
+行の後ろにコメントかディレクティブが続く `;`、
+同じ行の閉じていないディレクティブの後の `;`、
+2 つ目の説明に `#` がある state の別名の末尾の `;`、
+ヘッダーの `:` の後に文が続くヘッダー行の `;` です。
+別名では `#` の前の空白が描かれます。
+詳しくは[別名](./state.ja.md#別名)を参照してください。
+ヘッダーでは、その `:` を残すかが `;` で決まります。
+詳しくは[ヘッダーの後のコロン](#ヘッダーの後のコロン)を参照してください。
+タイトル、アクセシビリティの行、説明ブロックは、下の規則に従います。
+
+[fixture: class/whitespace-between-tokens/line-rule-line-end-semicolon-dropped]
+[fixture: state/whitespace-between-tokens/line-rule-line-end-semicolon-dropped]
+[fixture: packet/semicolons/line-end-ignored-semicolon-dropped]
+[fixture: radar/semicolons/line-end-ignored-semicolon-dropped]
+[fixture: radar/semicolons/line-end-ignored-semicolon-on-header-line-dropped]
+[fixture: class/whitespace-between-tokens/line-rule-line-end-semicolon-before-comment-kept]
+[fixture: state/whitespace-between-tokens/line-rule-line-end-semicolon-before-comment-kept]
+[fixture: class/whitespace-between-tokens/line-rule-line-gap-between-colon-and-hash-touching-kept]
+[fixture: class/whitespace-between-tokens/line-rule-line-end-semicolon-after-semicolon-kept]
+[fixture: radar/semicolons/line-end-ignored-semicolon-after-semicolon-kept]
+[fixture: class/multi-line-statements/direction-value-where-one-line-changes-the-ignored-semicolon-kept]
+[fixture: state/aliases/second-description-line-rule-colon-kept]
+[fixture: radar/header/colon-kept-for-ignored-semicolon]
+[fixture: state/multi-line-values/accdescr-block-braces-moved-before-split-statement-with-a-semicolon]
+[fixture: radar/semicolons/line-end-ignored-semicolon-after-unclosed-directive-kept]
+[fixture: packet/semicolons/block-directive-before-ignored-semicolon-dropped]
+
 文に `#` がない ER では、最後のスタイルとの間にディレクティブがない場合と、
 スタイルと互いに接するディレクティブだけがあってコメントがない場合に、
 終端の `;` の単位も削除します。
@@ -21714,10 +21754,43 @@ ishikawa 図と sankey 図、use case 図の `accTitle:` と `accDescr:` の行�
 - 行の規則が無視する `;` と、その後の U+2028 か U+2029。
   行の規則は、その文字の手前までを行として読むので、文字はそのまま残します。
   空白にすると、行が別の所で終わります。
-  flowchart の `Z[style:#x];`、U+2029、`;` は、`Z[style:#x]; ;` になり、
-  最後の `;` が別の `;` になります。
+  flowchart の `A[style:#x];`、U+2029、`e1@--> B;` は、
+  `A[style:#x]; e1@--> B;` になり、規則は 2 つ目の `;` を無視します。
+
+  [test: an ignored `;` before U+2029 and a link that a `;` ends]
+
+  flowchart、swimlane、agentflow の行で、文字の後ろに `;` がないものは、
+  この理由では書かれたまま残しません。
+  文字を空白にしても、その `;` が行の最後のままなので、行を整えます。
+  `A[style:#x];`、U+2029、`e1@--> B` は `A[style:#x]; e1@--> B` と印字します。
+
+  [test: U+2029 after a `;` before an edge id]
+  [test: U+2028 after a `;` before an edge id in a swimlane diagram]
+  [test: U+2028 after a `;` before an edge id in an agentflow diagram]
+
+  subgraph、flow、connector の見出しのタイトルやデータブロックの前の `;` は、
+  その行で後に U+2028 か U+2029 が続くときは残します。
+
+  [test: U+2028 between a subgraph title and its bracket after an ignored `;`]
+  [test: U+2028 between an ignored `;` and a subgraph title]
+  [test: U+2028 before a subgraph title bracket after an ignored `;`, with a `;` in a directive of the title]
+
+  `;` の後ろが行末まで `;` と空白だけで、行の前のほうにほかの `;` がなく、
+  コメント行も続かないときは、その並びの `;` をすべて削除します。
+  無視する `;` がなくなるからです。
+  `Z[style:#x];`、U+2029、`;` は `Z[style:#x]` と印字します。
+  `style` 文か `classDef` 文のある行は、
+  文字の後ろの `;` のために書かれたまま残すので、
+  そこで落とすのは規則が無視する `;` だけです。
+  `style A fill:#f00;`、U+2028、`;` は `style A fill:#f00`、U+2028、
+  `;` と印字します。
 
   [corpus fixture: flowchart/ignored-semicolon-after-directive-5072803f]
+  [test: an ignored `;` before U+2029 and a `;`]
+  [test: an ignored `;` before U+2029 and a `;` before a comment line]
+  [test: an ignored `;` before U+2029 and a `;` after another `;`]
+  [test: U+2028 between the `;` of a style statement and a `;`]
+  [test: U+2028 between the `;` of a classDef statement and a `;`]
 
   C4 図では、テキストのある説明ブロックの後のこの文字は、
   [説明ブロック](./c4.ja.md#説明ブロック)に書くとおり、
@@ -21798,13 +21871,15 @@ Venn 図では、ディレクティブの名前の後に語が 1 つあれば、
 
 sequence 図で、
 空白を読まない単位（participant のデータブロックか `autonumber`）で終わる文は、
-その後のディレクティブに続く `;` を残し、行に U+2028 か U+2029 があるときは、
-行を書かれたまま印字します。
+その後のディレクティブに続く `;` を、
+`;` の後ろにディレクティブとコメント以外のものがある場合は残し、
+行に U+2028 か U+2029 があるときは、行を書かれたまま印字します。
 その文字は、単位を終える `}` の後の空白として読まれませんが、
 通常の空白 1 文字は読まれます。
 
 [fixture: sequence/statements-one-per-line/data-block-directive-kept]
-[fixture: sequence/statements-one-per-line/autonumber-directive-kept]
+[fixture: sequence/statements-one-per-line/autonumber-directive-kept] [fixture:
+sequence/statements-one-per-line/autonumber-directive-at-end-of-text-dropped]
 
 `participant Z@{ ... }%%{init: {}}%%`、U+2029、`;` は受理され、
 U+2029 を空白にすると拒否されます。
@@ -23221,7 +23296,8 @@ mermaid.js は行を読む前にディレクティブを取り除くので、そ
 
 [fixture: class/labels/blank-kept]
 
-`;` を含む行では、ラベルの `:` の後に空白があるかどうかを書かれたまま残します。
+残る `;` を含む行では、
+ラベルの `:` の後に空白があるかどうかを書かれたまま残します。
 mermaid.js の行単位の規則は、`:` の直後から `#` までのテキストを読むからです。
 [ラベル](./class.ja.md#ラベル)と[メンバーの行](./class.ja.md#メンバーの行)
 を参照してください。

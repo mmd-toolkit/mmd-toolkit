@@ -7868,7 +7868,9 @@ directives and comments, a line break or a U+2028 or U+2029 that the formatter
 does not leave out, where a directive stands between the `,` that starts a style
 and its `:`, with only spaces and tabs around it, where a style is all
 whitespace, and where its line holds a `;` of its own (see
-[Lines that hold a `;`](#lines-that-hold-a-)). The formatter leaves such a
+[Lines that hold a `;`](#lines-that-hold-a-)), in an ER diagram only one that
+the line rule ignores and that stays (see
+[Styles and classes](./er.md#styles-and-classes)). The formatter leaves such a
 character out beside the `:` of a style of a `style` statement and beside a `,`
 between two styles of a `classDef` or a `style` statement of a state diagram
 ([Line separators](./state.md#line-separators)), among the spaces and tabs at
@@ -21390,6 +21392,44 @@ venn/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 [fixture:
 usecase/semicolons-at-the-end-of-a-style-statement/directive-before-terminator]
 
+In class, state, packet, and radar diagrams, a `;` that the line rule ignores is
+also dropped at the end of a line of any other statement, where only spaces and
+tabs follow it and no other `;` stands before it on the line, those of a
+description block aside, which stay on lines of the block: mermaid.js removes it
+before it reads the line, so the line is printed as one without a `;`.
+`mystyle --> B :#z;` of a class or a state diagram is printed
+`mystyle --> B : #z`, and `axis A["style:#x"];` of a radar diagram
+`axis A["style:#x"]`. It stays where it stands inside a text that spans lines,
+as in a direction statement of a class diagram, where a comment or a directive
+follows it on its line, after a directive that is not closed on its line, at the
+end of a state alias whose second description holds a `#`, before which a space
+is drawn (see [Aliases](./state.md#aliases)), and on a header line where a
+statement follows the `:` of the header, since that `:` is kept or left out by
+the `;` (see [The colon after a header](#the-colon-after-a-header)). A title, an
+accessibility line, and a description block keep to the rules below.
+
+[fixture: class/whitespace-between-tokens/line-rule-line-end-semicolon-dropped]
+[fixture: state/whitespace-between-tokens/line-rule-line-end-semicolon-dropped]
+[fixture: packet/semicolons/line-end-ignored-semicolon-dropped] [fixture:
+radar/semicolons/line-end-ignored-semicolon-dropped] [fixture:
+radar/semicolons/line-end-ignored-semicolon-on-header-line-dropped] [fixture:
+class/whitespace-between-tokens/line-rule-line-end-semicolon-before-comment-kept]
+[fixture:
+state/whitespace-between-tokens/line-rule-line-end-semicolon-before-comment-kept]
+[fixture:
+class/whitespace-between-tokens/line-rule-line-gap-between-colon-and-hash-touching-kept]
+[fixture:
+class/whitespace-between-tokens/line-rule-line-end-semicolon-after-semicolon-kept]
+[fixture: radar/semicolons/line-end-ignored-semicolon-after-semicolon-kept]
+[fixture:
+class/multi-line-statements/direction-value-where-one-line-changes-the-ignored-semicolon-kept]
+[fixture: state/aliases/second-description-line-rule-colon-kept] [fixture:
+radar/header/colon-kept-for-ignored-semicolon] [fixture:
+state/multi-line-values/accdescr-block-braces-moved-before-split-statement-with-a-semicolon]
+[fixture:
+radar/semicolons/line-end-ignored-semicolon-after-unclosed-directive-kept]
+[fixture: packet/semicolons/block-directive-before-ignored-semicolon-dropped]
+
 Without a `#` in the statement, ER also drops its terminating `;` unit when no
 directive stands between it and the last style, or only directives that touch
 the style and each other, with no comment.
@@ -21686,10 +21726,41 @@ line that holds
 - a `;` that the line rule ignores and, after it, a U+2028 or U+2029. The rule
   reads the text up to the character as the line, so the character stays where
   it is, and printed as a space it would end the line elsewhere. In a flowchart,
-  `Z[style:#x];`, U+2029, and `;` would become `Z[style:#x]; ;`, whose last `;`
-  is another one.
+  `A[style:#x];`, U+2029, and `e1@--> B;` would become `A[style:#x]; e1@--> B;`,
+  in which the rule ignores the second `;`.
 
-  [corpus fixture: flowchart/ignored-semicolon-after-directive-5072803f]
+  [test: an ignored `;` before U+2029 and a link that a `;` ends]
+
+  A line of a flowchart, swimlane, or agentflow diagram with no `;` after the
+  character is not kept for this: the `;` stays the last one of its line with
+  the character printed as a space, so the line is formatted. `A[style:#x];`,
+  U+2029, and `e1@--> B` is printed `A[style:#x]; e1@--> B`.
+
+  [test: U+2029 after a `;` before an edge id] [test: U+2028 after a `;` before
+  an edge id in a swimlane diagram] [test: U+2028 after a `;` before an edge id
+  in an agentflow diagram]
+
+  Before the title or the data block of the heading of a subgraph, a flow, or a
+  connector, such a `;` is kept where a U+2028 or U+2029 follows it on the line.
+
+  [test: U+2028 between a subgraph title and its bracket after an ignored `;`]
+  [test: U+2028 between an ignored `;` and a subgraph title] [test: U+2028
+  before a subgraph title bracket after an ignored `;`, with a `;` in a
+  directive of the title]
+
+  Where only `;` and whitespace follow the `;` to the end of the line, no other
+  `;` stands before them on the line, and no comment line follows, every `;` of
+  that run is left out, since the rule then has none to ignore: `Z[style:#x];`,
+  U+2029, and `;` is printed `Z[style:#x]`. A line with a `style` or `classDef`
+  statement stays as written for the `;` after the character, so only the `;`
+  that the rule ignores is left out there: `style A fill:#f00;`, U+2028, `;` is
+  printed `style A fill:#f00`, U+2028, `;`.
+
+  [corpus fixture: flowchart/ignored-semicolon-after-directive-5072803f] [test:
+  an ignored `;` before U+2029 and a `;`] [test: an ignored `;` before U+2029
+  and a `;` before a comment line] [test: an ignored `;` before U+2029 and a `;`
+  after another `;`] [test: U+2028 between the `;` of a style statement and a
+  `;`] [test: U+2028 between the `;` of a classDef statement and a `;`]
 
   In a C4 diagram, the character after a description block with a text can be
   printed as a line break, as [Description blocks](./c4.md#description-blocks)
@@ -21764,12 +21835,13 @@ state/semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
 In a sequence diagram, a statement that ends with a unit that reads no
 whitespace, a data block of a participant or `autonumber`, keeps a `;` that
-follows a directive after it, and its line is printed as written when it holds a
-U+2028 or U+2029: the character is no whitespace to the `}` that ends the unit,
-while a space is.
+follows a directive after it where more than directives and comments follow the
+`;`, and its line is printed as written when it holds a U+2028 or U+2029: the
+character is no whitespace to the `}` that ends the unit, while a space is.
 
 [fixture: sequence/statements-one-per-line/data-block-directive-kept] [fixture:
-sequence/statements-one-per-line/autonumber-directive-kept]
+sequence/statements-one-per-line/autonumber-directive-kept] [fixture:
+sequence/statements-one-per-line/autonumber-directive-at-end-of-text-dropped]
 
 `participant Z@{ ... }%%{init: {}}%%`, U+2029, and `;` is accepted, and with a
 space in place of the U+2029 it is rejected.
@@ -23242,9 +23314,9 @@ after the colon: `A --> B : ` has an empty title and `A --> B` none (see
 
 [fixture: class/labels/blank-kept]
 
-On a line that holds a `;`, whether whitespace follows the `:` of a label is
-kept as written, since the line rule of mermaid.js reads a `:` directly followed
-by text up to a `#`. See [Labels](./class.md#labels) and
+On a line that holds a `;` that stays, whether whitespace follows the `:` of a
+label is kept as written, since the line rule of mermaid.js reads a `:` directly
+followed by text up to a `#`. See [Labels](./class.md#labels) and
 [Member lines](./class.md#member-lines).
 
 [fixture: class/labels/semicolon-line-kept]

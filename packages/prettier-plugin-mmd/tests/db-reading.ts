@@ -328,6 +328,25 @@ function ignoredSemicolonsOnBlockLines(text: string, root: Root): number[] {
 }
 
 /**
+ * The diagram types that also drop a `;` that the line rule ignores at the end
+ * of a line of any statement (docs/compatibility.md, Lines that hold a `;`).
+ */
+const loneRemovedDroppingTypes: ReadonlySet<Root["body"]["type"]> = new Set([
+  "ClassDiagram",
+  "PacketDiagram",
+  "RadarDiagram",
+  "StateDiagram",
+])
+
+/** Whether only spaces and tabs follow the `;` at `offset` on its line. */
+function isAtLineEnd(text: string, offset: number): boolean {
+  for (let at = offset + 1; at < text.length && text[at] !== "\n"; at++) {
+    if (text[at] !== " " && text[at] !== "\t" && text[at] !== "\r") return false
+  }
+  return true
+}
+
+/**
  * The offsets of the `;` of a text that formatting may drop: every `;` in a
  * diagram of `semicolonSeparatorDiagramTypes`, and in the others the `;` that
  * the line rule ignores right after a `classDef` or `style` statement, and the
@@ -390,6 +409,8 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
     if (token.type !== "IgnoredSemicolon") continue
     const [start] = token.range
     if (
+      (loneRemovedDroppingTypes.has(root.body.type) &&
+        isAtLineEnd(text, start)) ||
       [...beforeShapes, ...insideEmptyBlocks].some(
         ([from, to]) => from <= start && start < to,
       )

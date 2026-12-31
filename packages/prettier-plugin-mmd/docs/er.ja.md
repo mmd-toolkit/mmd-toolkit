@@ -2772,7 +2772,15 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 最初の style の前のコメントやディレクティブは、この形の印字を妨げません。
 スタイル内部のディレクティブの外の改行区切り、最初の style 以降のコメント、
 スタイルを始める `,` とその `:` の間の、周りが空白とタブだけのディレクティブ、
-同じ物理行に保持するセミコロンがある場合は、既存のスタイルの配置を保ちます。
+[mermaid.js の行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
+が無視する `;` が文の行に残る場合は、既存のスタイルの配置を保ちます。
+`:` の後に空白を足すと、規則がその `;` を無視しなくなることがあるためです。
+ほかの残る `;` は、スタイルの空白をどう整えても同じに読まれるので、
+スタイルを書かれたまま残す理由になりません。
+`STYLE A fill:#f00;` は、規則がこのキーワードを読まず、
+`;` は実体の符号 `#f00;` の終わりなので、
+`STYLE A fill: #f00;` に印字します
+([規則 1](./printed-form.ja.md#1-記号の横の空白))。
 文の中のほかのディレクティブは、スタイルを書かれたまま残す理由になりません。
 ディレクティブはその場に残し、mermaid.js はそれを除いてスタイルを読むので、
 隙間は整えて印字します。
@@ -2798,6 +2806,8 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [fixture: styles-and-classes/style-inner-whitespace-collapsed]
 [fixture: styles-and-classes/style-words-run-spaced]
 [fixture: styles-and-classes/style-words-touching-kept]
+[fixture: styles-and-classes/style-beside-a-semicolon-that-stays]
+[fixture: directives/style-touching-kept]
 [fixture: styles-and-classes/style-words-directive]
 
 `:` で始まるスタイルも、ほかのスタイルと同じく、`:` の後に空白を 1 つ置き、
@@ -4176,7 +4186,8 @@ semicolons-at-the-end-of-a-style-statement/directive-then-whitespace-before-unit
 
 そのディレクティブのうち最後のものに、`;` の手前で、
 ノーブレークスペースや U+2028 のような、
-空白とタブと改行以外の空白が接するときは、`;` とスタイルを書かれたまま残します。
+空白とタブと改行以外の空白が接するときは、`;` をその空白とともに残します。
+その空白が U+2028 か U+2029 のときは、スタイルも書かれたまま残します。
 
 [test: ER: keeps a no-break space after a directive and the `;` of a style]
 [test: ER: keeps U+2028 after a directive and the `;` of a style on the same line]
@@ -4211,7 +4222,6 @@ line]
 
 そのディレクティブのどれかの前に空白があるときは、
 その間の内容と `;` を書かれたまま残します。
-文はスタイルも書かれたまま残します。
 `;` がないと、mermaid.js はその空白をスタイルの一部として読みます。
 対象にする版の一部は、別の図を描きます。
 詳しくは次の節を参照してください。
@@ -4413,10 +4423,8 @@ mermaid.js はコメント行を、
 間にそのほかの空白があるときも同じで、どちらもない文として印字します。
 `style A fill:red`、U+2028、`;` は、後ろに文、コメント行、
 テキストの終わりのどれが続いても、`style A fill: red` と印字します。
-引用符の中の `;` が行の文をまとめて残すときのように、
-文がスタイルを書かれたまま残す行でも同じです。
-そのような行では、`;` が終えない style は、コメント行の前でも、
-その文字を残します。
+引用符で囲んだ名前の中の `;` のように、
+`;` が行の文をまとめて残すときも同じです。
 
 `;` とコメント行の間の指令の行は、コメント行とともに取り除かれるので、
 何も変えません。
@@ -4429,10 +4437,10 @@ mermaid.js はコメント行を、
 [test: ER: drops U+2029 with the `;` on a kept line before a comment line at the end of the text]
 [test: ER: prints a space for U+2028 after classDef on a kept line whose `;` it drops]
 [test: ER: prints a space for U+2028 after classDef on a kept line whose `;` it drops with U+2029]
-[test: ER: keeps U+2029 at the end of a style without `;` on a line that a quoted `;` keeps together]
-[test: ER: prints U+2029 at the end of a style once before a comment line]
-[test: ER: prints U+2028 at the end of a classDef once before a comment line]
-[test: ER: prints U+2029 at the end of a style once before an empty line and a comment line]
+[test: ER: drops U+2029 at the end of a style without `;` on a line that a quoted `;` keeps together]
+[test: ER: drops U+2029 at the end of a style before a comment line on a kept line]
+[test: ER: drops U+2028 at the end of a classDef before a comment line on a kept line]
+[test: ER: drops U+2029 at the end of a style before an empty line and a comment line on a kept line]
 [fixture: semicolons-at-the-end-of-a-style-statement/comment-and-directive-controls]
 [test: ER direct comments] [test: ER two comment lines]
 [test: ER empty lines before comments] [test: ER directives on comment lines]

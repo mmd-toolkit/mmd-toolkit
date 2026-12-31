@@ -15,6 +15,7 @@ import type {
 import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
+  changesIgnoredSemicolonsWithout,
   findKeptBreaks,
   findStyleTerminator,
   gapKeepsLineBreak,
@@ -547,6 +548,32 @@ export function layoutBlockOpening(
 }
 
 /**
+ * The line on which the styles of the statement that starts at `start` begin,
+ * where they stay as written for a `;`: one on the statement's lines that the
+ * line rule ignores and that the printer keeps, which the rule could ignore no
+ * longer with a space added after a `:`. A `;` that stays on a line of which
+ * the rule ignores none is read the same whatever spaces the styles get
+ * (docs/er.md, Styles and classes).
+ */
+function findLinesKeepingStyles(
+  source: Source,
+  start: number,
+  styles: readonly Node[],
+): ReadonlySet<number> {
+  const end = lineEndOf(source, styles[styles.length - 1].range[1])
+  for (let at = lineStartOf(source, start); at < end; at++) {
+    // One whose removal would let the rule ignore another `;` stays, too.
+    if (
+      source.ignoredSemicolons.has(at) &&
+      (!isDroppedSemicolon(source, at) ||
+        changesIgnoredSemicolonsWithout(source, at))
+    )
+      return new Set([lineStartOf(source, styles[0].range[0])])
+  }
+  return new Set()
+}
+
+/**
  * The layout of a statement that is printed on one line, from its start to
  * `end` (the end of its range): a statement that holds no other, and an
  * entity statement without an attribute block (see `hasAttributeBlock`).
@@ -647,6 +674,9 @@ export function layoutErStatement(
         styles[0].range[0],
         styles[styles.length - 1].range[1],
         styles,
+        false,
+        undefined,
+        findLinesKeepingStyles(source, start, styles),
       ))
   if (printsStyles)
     for (const [index, style] of styles.entries()) {

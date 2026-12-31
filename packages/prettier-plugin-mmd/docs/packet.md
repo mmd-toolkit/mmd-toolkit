@@ -992,20 +992,23 @@ packet
 
 ### Semicolons
 
-Keep every semicolon. A segment that holds a kept `;` is formatted as anywhere
-else, except where formatting could change which `;` the line rule ignores. The
-rule reads a segment from the first `:` after `style` or `classDef` to the last
-`#` before its last kept `;`, with no whitespace between the `:` and the `#`
-(see [Semicolons](./flowchart.md#semicolons)), so the gaps and the padding
-inside that stretch keep whether they hold whitespace, a run becoming one space,
-and the rest of the segment follows the ordinary rules of this diagram. Text
-that no part of the layout holds stays as written. A statement over several
-lines whose lines, joined with one space or with nothing, could change which `;`
-the line rule ignores keeps the text of each segment, up to its last kept `;`,
-as written; any other statement over several lines is formatted like one on a
+Keep every semicolon except those that
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) drops. A segment
+that holds a kept `;` is formatted as anywhere else, except where formatting
+could change which `;` the line rule ignores. The rule reads a segment from the
+first `:` after `style` or `classDef` to the last `#` before its last kept `;`,
+with no whitespace between the `:` and the `#` (see
+[Semicolons](./flowchart.md#semicolons)), so the gaps and the padding inside
+that stretch keep whether they hold whitespace, a run becoming one space, and
+the rest of the segment follows the ordinary rules of this diagram. Text that no
+part of the layout holds stays as written. A statement over several lines whose
+lines, joined with one space or with nothing, could change which `;` the line
+rule ignores keeps the text of each segment, up to its last kept `;`, as
+written; any other statement over several lines is formatted like one on a
 single line.
 
-[fixture: semicolons/stretch-kept-rest-formatted] [fixture:
+[fixture: semicolons/line-end-ignored-semicolon-dropped] [fixture:
+semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/no-stretch-formatted]
 
 The header and the first statement stay on one line where a line break between

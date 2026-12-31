@@ -256,12 +256,19 @@ sequenceDiagram
 ```
 
 A `;` after the directives that follow an `autonumber`, or a `participant` or an
-`actor` that ends with a data block and has no `as`, is kept.
+`actor` that ends with a data block and has no `as`, is kept where more than
+directives and comments follow it: without it, mermaid.js removes the directive
+and the whitespace at the end of the line hides the line break that the next
+statement needs. At the end of the text it is left out: `autonumber %%{wrap}%%;`
+on the last line is printed `autonumber %%{wrap}%%`.
 
 [fixture: statements-one-per-line/autonumber-directive-kept] [fixture:
 statements-one-per-line/data-block-directive-kept] [fixture:
 statements-one-per-line/actor-data-block-directive-kept] [fixture:
-statements-one-per-line/autonumber-two-directives-kept]
+statements-one-per-line/autonumber-two-directives-kept] [fixture:
+statements-one-per-line/data-block-directive-before-end-kept] [fixture:
+statements-one-per-line/data-block-directive-at-end-of-text-dropped] [fixture:
+statements-one-per-line/autonumber-directive-at-end-of-text-dropped]
 
 The statements that follow such a `;` on its line, and the `end` of a block,
 stand on lines of their own: `autonumber %%{wrap}%%; A->>B: x; B->>A: y` is
