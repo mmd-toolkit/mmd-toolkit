@@ -38,6 +38,7 @@ import {
   lineEndOf,
   lineStartOf,
   findLineFeedAfterDirective,
+  findValueLineEnd,
   holdsKeptSemicolon,
   staysForEarlierSemicolon,
   endsEntityName,
@@ -149,7 +150,8 @@ export function treemapRelocatedWhitespaceStart(
     statement.value !== null &&
     !valueHoldsTrivia(source, statement.value) &&
     !kept.joined.has(line) &&
-    !kept.verbatim.has(line)
+    !kept.verbatim.has(line) &&
+    findValueLineEnd(source, statement.value.range[0]) === undefined
   ) {
     const textEnd = commonValueTextEnd(source, statement.value.range[0], end)
     if (
@@ -593,6 +595,8 @@ export function findTreemapPrintedEnd(
     return line.range[1]
   return Math.min(
     line.range[1],
+    // A kept line can end before a comment line (see `findValueLineEnd`).
+    findValueLineEnd(source, treemapStatementRange(last)[0]) ?? line.range[1],
     findLayoutEnd(layoutTreemapStatement(source, last, "", "")),
   )
 }

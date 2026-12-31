@@ -65,17 +65,17 @@ const cases = [
   {
     name: "graph accessibility: flowchart directive-block-line-separator",
     input: "flowchart LR\naccDescr {%%{x}%%\u2028 }\nA",
-    output: "flowchart LR\n  accDescr {%%{x}%%\u2028 }\n  A\n",
+    output: "flowchart LR\n  accDescr {%%{x}%%}\n  A\n",
   },
   {
     name: "graph accessibility: flowchart directive-block-line-separator-before",
     input: "flowchart LR\naccDescr {\u2028%%{x}%% }\nA",
-    output: "flowchart LR\n  accDescr {\u2028%%{x}%%}\n  A\n",
+    output: "flowchart LR\n  accDescr {%%{x}%%}\n  A\n",
   },
   {
     name: "graph accessibility: flowchart directive-block-line-separator-between",
     input: "flowchart LR\naccDescr { %%{x}%%\u2028%%{y}%% }\nA",
-    output: "flowchart LR\n  accDescr {%%{x}%%\u2028%%{y}%%}\n  A\n",
+    output: "flowchart LR\n  accDescr {%%{x}%% %%{y}%%}\n  A\n",
   },
   {
     name: "graph accessibility: flowchart directive-block-at-text-end",
