@@ -125,23 +125,40 @@ mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、そ�
 引用符付きのタイトルとその後のプロットの間を空白 1 つにします。
 閉じる引用符とプロットのキーワードがすでにプロットの始まりを示すので、
 それより広い隙間は境界を示すために要りません。
-その行がヘッダーの行であるときは、文はヘッダーの行に残ります。
+その行がヘッダーの行であるときも、文はまとめて、ヘッダーの下の 1 行に移します。
+どちらでも規則が無視する `;` は同じだからです。
+`xychart title "style:#c;d" line [1];` は、`xychart` と、
+次の行の `title "style:#c;d" line [1];` に印字します。
+ヘッダーの直後の空白は、U+2028 と no-break space も含めて、
+そこでは印字しません。
+その行は、文か、文の前のディレクティブが、字下げの位置から始まります。
 行の末尾にある、規則が無視する `;` は落とします。
+ただし、次の 2 つの場合は残します。
+`title "style:#c;d" line [1];` のように、
+落とすと行に残る `;` が無視される側になる場合と、
+`;` が閉じていないディレクティブを終わらせる場合です。
+次の行に `line [2]` がある `title "style:#x" line [1] %%{x:y;` では、
+`;` がないと、ディレクティブが改行まで取ります。
+どちらも、
+[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行) のとおりです。
 [フローチャート](./flowchart.ja.md#セミコロン)と
 [スイムレーン](./flowchart.ja.md#セミコロン)でも、
 この行末の無視される `;` を落とすので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
-印字した行には規則が読む `;` がないので、その空白はほかと同じに整え、
-続けて並ぶ値の間と値リストの前は、
+落とした場合は、印字した行に規則が読む `;` がないので、
+その空白はほかと同じに整え、続けて並ぶ値の間と値リストの前は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 続けて並ぶ値の間の空白とタブを印字するように、空白 1 つにします。
 
 [fixture: statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together]
+[fixture: statements-one-per-line/line-rule-line-ending-semicolon-after-unclosed-directive-kept]
 [fixture: statements-one-per-line/line-rule-title-plot-gap-one-space]
-[fixture: statements-one-per-line/line-rule-line-after-the-header-kept-together]
+[fixture: statements-one-per-line/line-rule-line-after-the-header-moved]
 [fixture: statements-one-per-line/line-rule-line-gap-between-colon-and-hash-touching-kept]
 [fixture: statements-one-per-line/line-rule-line-gap-between-colon-and-hash-becomes-one-space]
+[test: a statement of a kept XY chart line without the U+2028 before it]
+[test: a statement of a kept XY chart line without the no-break space after the orientation]
 
 mermaid.js は、数字を含む引用符なしの title が軸の文の後ろに続くと、
 拒否することがあります。
@@ -920,9 +937,13 @@ xychart
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白、タブ、フォームフィードは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードは、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -932,14 +953,14 @@ xychart
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の空白、
+タブ、フォームフィードの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
-U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
-行末の空白とタブを残します。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、行末の空白、
+タブ、フォームフィードを残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -968,7 +989,9 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+テキストの行末の、空白、タブ、
+フォームフィードでない空白文字（たとえば no-break space）を、
+書かれたまま残します。
 ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
 空白やタブがその位置にあるときと同じ形で印字します。
 最後でないテキスト行の行末では、no-break space と U+3000 は、

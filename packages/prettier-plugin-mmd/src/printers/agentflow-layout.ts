@@ -55,6 +55,7 @@ import {
   findStatementBefore,
   isDroppedBeforeComment,
   isUnclosedDirective,
+  findGapLineEnd,
   readGapElement,
   takesSpaceAtLineEnd,
 } from "./gap.ts"
@@ -69,6 +70,7 @@ import {
   lineEndOf,
   lineStartOf,
   nodesAt,
+  printedIgnoredSemicolonsOf,
 } from "./kept-lines.ts"
 import {
   findClosedDirectiveRangeStartingAt,
@@ -193,6 +195,26 @@ export function layoutContainerHeader(
       } else {
         while (nameEnd > nameStart && isWhitespace(source.text[nameEnd - 1]))
           nameEnd--
+        // A `;` that the line rule ignores is no text of the name, so that the
+        // directives before it end the name, as they do once it stands apart.
+        // One that is printed stands against them, and the title or the data
+        // block against it. It can stand outside the range of the name, and so
+        // can the last of the directives before it.
+        const suffixStart = findSuffixStart(source, node, name)
+        const beforeSuffix = readNameBeforeIgnoredSemicolons(
+          source,
+          nameStart,
+          suffixStart,
+        )
+        for (let at = beforeSuffix.end; at < suffixStart; at++) {
+          if (!printedIgnoredSemicolonsOf(source).has(at)) continue
+          keptSemicolons.push({ start: at, end: at + 1 })
+          rules.set(suffixStart, "none")
+        }
+        nameEnd =
+          keptSemicolons.length > 0
+            ? beforeSuffix.end
+            : readNameBeforeIgnoredSemicolons(source, nameStart, nameEnd).end
         endingDirectives = endsOnItsLine
           ? findEndingDirectives(source, nameStart, nameEnd)
           : []
@@ -204,8 +226,9 @@ export function layoutContainerHeader(
         )
       }
     } else if (!trivia.some((item) => item.range[0] >= nameStart)) {
-      // At the end of the heading only the spaces and tabs go: U+2028 and
-      // U+2029 are characters of the text there.
+      nameEnd = findNameEndAtLineEnd(source, nameStart, nameEnd)
+      // Elsewhere only the spaces and tabs go: U+2028 and U+2029 are characters
+      // of the text there.
       // An ignored `;` goes with the spaces and tabs around it, unless it
       // stays. The spaces and tabs before an unclosed directive stay where no
       // such `;` is among them (docs/agentflow.md, Names and headings).
@@ -215,6 +238,9 @@ export function layoutContainerHeader(
         isBeforeUnclosedDirective(source, name.range[1])
       if (!staysAsWritten) nameEnd = before.end
       appendItems(keptSemicolons, before.kept)
+      // Whitespace that stood before a dropped `;` ends the name now.
+      if (!staysAsWritten && before.kept.length === 0)
+        nameEnd = findNameEndAtLineEnd(source, nameStart, nameEnd)
       // A retained separator must stay apart from an entity-shaped name end:
       // removing the gap would form an entity (common.md, Entities;
       // docs/agentflow.md, Names and headings). The directives after the name
@@ -496,6 +522,24 @@ function findDirectivesClosingLine(
       findTriviaBetween(source, start, position).length === 0)
     ? closing
     : []
+}
+
+/**
+ * The end of the name of a flow or a connector that runs from `start` to `end`,
+ * without the whitespace at it where nothing is printed after the name on its
+ * line: a U+2028 or a U+2029 there reads as a space does (docs/agentflow.md,
+ * Names and headings). A name of whitespace only keeps its end.
+ */
+export function findNameEndAtLineEnd(
+  source: Source,
+  start: number,
+  end: number,
+): number {
+  const textEnd = start + source.text.slice(start, end).trimEnd().length
+  // The line after the name is read only where there is whitespace to leave
+  // out, so that many names on a line do not each read the rest of it.
+  if (textEnd === start || textEnd === end) return end
+  return readNameGap(source, end) === null ? textEnd : end
 }
 
 /**
@@ -1566,6 +1610,10 @@ function readNameGap(
     offset,
     lineEnd,
   )
+  // A title or a data block can follow the name before the next statement. No
+  // run of a gap holds it, and the answer is that of a line that is not kept.
+  if (findGapLineEnd(source, offset, next ?? lineEnd) === undefined)
+    return undefined
   return readInlineRun(source, offset, next ?? lineEnd, {
     atLineStart: false,
     atLineEnd: next === undefined,

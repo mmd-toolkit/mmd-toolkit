@@ -451,7 +451,7 @@ escapes, empty values, HTML/entities and native-looking text, except that a run
 of spaces and tabs inside an item is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same))
 and a string between `'` is printed between `"`, unless its text holds a `'`, a
-`"`, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+`"`, a line break, U+2028, U+2029, a backquote, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. A string also stays between `'` where mermaid.js
 would read the added `"` as part of an HTML attribute (see
@@ -744,23 +744,27 @@ Print the lines of an `accDescr` block as
 defines. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 empty lines among the lines of text, as it does for the statements of a block: a
 run of them is one empty line, and none stands at the start or at the end of the
-block, as Prettier prints the statements of a function body. The spaces and tabs
-at the end of a line of text are dropped, as the row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
-figure of every version that counts is the same without them (see
+block, as Prettier prints the statements of a function body. Every whitespace
+character at the end of a line of text is dropped but U+2028 and U+2029, since
+the figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where the Db of the pinned version holds them at the end of a line, the change
-is an exception of the kind that
+Spaces and tabs are dropped as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, and a
+character such as a form feed or a no-break space is printed as a space is
+there, as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says. Where the Db of the pinned version holds them at the end of a line, the
+change is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. A run of spaces and tabs before a closed directive that only other
+defines. A run of that whitespace before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
 spaces and tabs between it and the text before it on its line. A line of text
 that a comment line after U+2028 or U+2029 joins to the line before it keeps the
-spaces and tabs at its end, except where only whitespace follows up to a `}` on
-a line of its own (see
+whitespace at its end, except where only whitespace follows up to a `}` on a
+line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
@@ -783,17 +787,13 @@ the line of the `}` holds a `;` that the line rule ignores after another `;`
 with only whitespace and directives between them. Where the block does not stay
 as written and no U+2028 or U+2029 stands in the whitespace before the `}`, one
 space stands before the `}` where whitespace stood before it, and none where
-none did. The formatter keeps other whitespace at the end of a line of text,
-such as a no-break space, as written where the block keeps its braces and
-something other than whitespace follows it before the `}`. Elsewhere it prints
-it as it prints spaces and tabs there. A block description's line breaks form
-part of its value in mermaid.js. The spaces and tabs at the end of the last line
-of text are dropped where the closer stands on a line of its own and printed as
-one space where the closer follows on that same line. Directives and shared
-removed comment regions keep their complete source. A directive that touches
-both braces of an empty block stays touching them. That is the form that rule 1
-gives a comment alone in braces, as Prettier prints `x = {  /*c*/  };` as
-`x = {/*c*/};` (see
+none did. A block description's line breaks form part of its value in
+mermaid.js. The spaces and tabs at the end of the last line of text are dropped
+where the closer stands on a line of its own and printed as one space where the
+closer follows on that same line. Directives and shared removed comment regions
+keep their complete source. A directive that touches both braces of an empty
+block stays touching them. That is the form that rule 1 gives a comment alone in
+braces, as Prettier prints `x = { /*c*/ };` as `x = {/*c*/};` (see
 [The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
 The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
@@ -809,11 +809,11 @@ text inside a value remains value text.
 follows] [test: accessibility blocks: cynefin runs before an ignored semicolon
 in a text of two lines] [test: accessibility blocks: cynefin runs before an
 ignored semicolon that only a directive follows] [test: accessibility blocks:
-cynefin no-break space before a comment line stays] [test: accessibility blocks:
-cynefin no-break space before a directive line after text stays] [test:
-accessibility blocks: cynefin no-break space in a block printed with the colon
-is left out] [test: accessibility blocks: cynefin no-break space on the line of
-the brace before a comment line] [fixture:
+cynefin no-break space before a comment line is left out] [test: accessibility
+blocks: cynefin no-break space before a directive line after text is left out]
+[test: accessibility blocks: cynefin no-break space in a block printed with the
+colon is left out] [test: accessibility blocks: cynefin no-break space on the
+line of the brace before a comment line] [fixture:
 cynefin/description-blocks/block-run-before-ignored-semicolon] [fixture:
 cynefin/description-blocks/brace-on-a-later-line] [fixture:
 description-blocks/blank-line-run-collapsed] [fixture:
@@ -1242,6 +1242,24 @@ cynefin/comments/comment-touching-directive-after-unclosed-directive]
 
 [fixture: cynefin/comments/comment-separated-item] [fixture:
 cynefin/comments/inline-gap-run-before-comment]
+
+A comment that touches the text after a directive that is not closed, on the
+same printed line and with no closed directive between the two, belongs to that
+directive, so it stays touching, as in `%%{x y title a }%% b`;
+`%%{x y%%{a}%% title a }%% b` is printed `%%{x y%%{a}%% title a } %% b`. Where
+the text goes to the next line without the directive, the comment gets its
+space: `cynefin-beta%%{x y:title a }%% b` is printed `cynefin-beta%%{x y:`, then
+`title a } %% b` on the next line, and of `complex "a%%{x y" "b"%% c`, the last
+line is `"b" %% c`.
+
+[fixture:
+cynefin/comments/comment-after-unclosed-directive-of-its-line-touching]
+[fixture:
+cynefin/comments/comment-after-a-closed-directive-after-an-unclosed-one-spaced]
+[fixture:
+cynefin/header/comment-after-statement-after-unclosed-directive-spaced]
+[fixture:
+cynefin/comments/comment-after-a-line-with-an-unclosed-directive-spaced]
 
 [fixture: cynefin/comments/comment-standalone-body]
 

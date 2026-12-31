@@ -29,6 +29,7 @@ import {
   readsSpaceAfterSettingValue,
 } from "./gap.ts"
 import {
+  findEndBeforeSeparatorOfLastComment,
   findKeptBreaks,
   gapKeepsLineBreak,
   holdsJoiningRegion,
@@ -46,6 +47,7 @@ import {
   normalizeCallArguments,
   spaceDirectivesEndingText,
   trimTextAfterKeyword,
+  indentsTitleLines,
   titleGapRule,
 } from "./statement-rules.ts"
 import { respellingsOf } from "./spelling.ts"
@@ -132,8 +134,26 @@ export function findGanttPrintedEnd(
   const remainder = findBlankRemainder(source, statement)
   if (remainder !== null) return remainder.end
   return (
-    findDirectivesBeforeNextStatement(source, statement) ?? statement.range[1]
+    findSeparatedEnd(source, statement) ??
+    findDirectivesBeforeNextStatement(source, statement) ??
+    statement.range[1]
   )
+}
+
+/**
+ * Where a section or a date format ends before the U+2028 or U+2029 that a last
+ * comment line follows. Their texts draw nothing with it, unlike a title or an
+ * axis format. A date format of `D` reads another format with it.
+ */
+function findSeparatedEnd(
+  source: Source,
+  statement: GanttStatement,
+): number | undefined {
+  return statement.type === "GanttSectionStatement" ||
+    (statement.type === "GanttDateFormatStatement" &&
+      textAfterKeyword(source, statement) !== null)
+    ? findEndBeforeSeparatorOfLastComment(source, statement.range)
+    : undefined
 }
 
 /**
@@ -424,7 +444,12 @@ export function layoutGanttStatement(
   // Directives that go on a line of their own are no part of the statement.
   const cut = findDirectivesBeforeNextStatement(source, statement)
   if (cut === null)
-    return layoutGanttText(source, statement, statementEnd, colonSpaces)
+    return layoutGanttText(
+      source,
+      statement,
+      findSeparatedEnd(source, statement) ?? statementEnd,
+      colonSpaces,
+    )
   const layout = layoutGanttText(source, statement, cut, colonSpaces)
   return keepsWhitespaceBesideDirectives(source, statement)
     ? appendValueWhitespace(source, layout, cut, statement.range[1])
@@ -454,6 +479,8 @@ function layoutGanttText(
   const keptBreaks = findKeptBreaks(source, start, end)
   const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, textEnd)
   const formatsTriviaLines =
+    (statement.type === "GanttTitleStatement" &&
+      indentsTitleLines(source, start, statement.value)) ||
     statement.type === "GanttClickStatement" ||
     statement.type === "GanttWeekdayStatement" ||
     statement.type === "GanttWeekendStatement" ||

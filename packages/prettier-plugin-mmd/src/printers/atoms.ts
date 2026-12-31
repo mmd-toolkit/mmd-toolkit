@@ -17,7 +17,7 @@ import {
   findKeptBreaks,
   gapHasKeptBreak,
   gapKeepsLineBreak,
-  isInsideStyleRuleStretch,
+  keepsRuleStretchWhitespace,
   lineStartOf,
   printsSeparatorGapAsSpaces,
   findLineFeedAfterDirective,
@@ -122,6 +122,12 @@ export type LineBreakRule = "kept" | "joined"
 /** The atoms of a statement in source order, and the rules for their gaps. */
 export interface AtomLayout {
   /**
+   * The starts of the atoms before which the space of their rule is added also
+   * inside a stretch of the line rule, where no `:` and `#` touch across the
+   * gap (see `keepsRuleStretchWhitespace`).
+   */
+  readonly spacedInRuleStretches?: ReadonlySet<number>
+  /**
    * The starts of the atoms that start a line of their own, also where the
    * source has no line break before them.
    */
@@ -154,6 +160,8 @@ export interface AtomLayout {
    * level deeper, such as the `}` that closes an `accDescr` block.
    */
   readonly outdented: ReadonlySet<number>
+  /** Whether comment lines inside the statement start at its indentation too. */
+  readonly triviaAtStatementIndentation?: boolean
   /**
    * The `{` and the `}` of an `accDescr` block. A `{` that starts a line of
    * its own stands at the level of its line, and the `}` stands at that level
@@ -205,7 +213,7 @@ export interface AtomLayout {
    * directives, or, where the gap has no such line, right after the line before
    * the gap: the lines that follow are empty once mermaid.js removes their
    * directives, and the atom comes after them (docs/state.md, Composite
-   * states).
+   * states; docs/requirement.md, Styles and classes, and Blank lines).
    */
   readonly statementEndingGapsBefore?: ReadonlySet<number>
   /** Exact gaps after hidden forms, including a consumed LF outside the node. */
@@ -760,7 +768,9 @@ export function printAtoms(
               (line.startsWithCommentLine
                 ? undefined
                 : indentation.otherTriviaLines) ??
-              indentation.trivia)
+              (layout.triviaAtStatementIndentation === true
+                ? indentation.statement
+                : indentation.trivia))
           breakCurrentLine(
             line.blankBefore && limit !== 0,
             false,
@@ -775,7 +785,15 @@ export function printAtoms(
           currentWrittenBreak = keepsBreaks
             ? literalBreaksBetween(source, gapOffset, line.run.range[0], limit)
             : undefined
-          current = [line.run.doc]
+          // A line of directives in a gap that ends a statement is empty once
+          // mermaid.js removes them, unless whitespace stands on it: where the
+          // indentation is empty, it takes one space (docs/requirement.md,
+          // Styles and classes; docs/state.md, Composite states).
+          const leftEmpty =
+            closedStretch !== undefined &&
+            index >= closedStretch &&
+            (triviaIndentation ?? indentation.continuation) === ""
+          current = leftEmpty ? [" ", line.run.doc] : [line.run.doc]
           currentEndsWithWhitespace = line.run.endsWithWhitespace
           gapOffset = line.run.range[1]
         }
@@ -959,6 +977,8 @@ function inlineAtomGap(
         atLineEnd: false,
         textStart,
         dropsSeparators: layout.droppedSeparatorGaps?.has(atom.start) === true,
+        spacedInRuleStretch:
+          layout.spacedInRuleStretches?.has(atom.start) === true,
       },
     )
   }
@@ -970,8 +990,15 @@ function inlineAtomGap(
   // name of an agentflow heading.
   if (written === "" && takesSpaceBetweenDirectives(source, atom.start))
     return { doc: " ", spaced: true }
-  // Inside a stretch of the line rule, keep whether whitespace was written.
-  const whitespace = isInsideStyleRuleStretch(source, previous.end, atom.start)
+  // Inside a stretch of the line rule, keep whether whitespace was written,
+  // but for a gap of `spacedInRuleStretches` that the rule does not need so.
+  const keepsWritten = keepsRuleStretchWhitespace(
+    source,
+    previous.end,
+    atom.start,
+    layout.spacedInRuleStretches?.has(atom.start) === true,
+  )
+  const whitespace = keepsWritten
     ? written === ""
       ? ""
       : " "

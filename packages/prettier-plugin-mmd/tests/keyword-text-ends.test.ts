@@ -5613,10 +5613,12 @@ describe("a U+2028 or U+2029 before the directive of a title of a directive and 
                 let expected: string
                 if (row.moved[type.group]) {
                   // The moved form prints the text as if the U+2028 were a line break.
+                  // A treeView indents the line of the directive and the comment
+                  // (docs/treeview.md, Comments).
                   expected =
                     (type.name === "a treemap" || type.name === "a treeView") &&
                     "rejectedAsALineBreak" in follow
-                      ? `${type.printedHeader}\n${type.indent}title\n${touching && type.name === "a treeView" ? "%%{x}%%%% c" : "%%{x}%% %% c"}\n${follow.text.includes("%%{y}%%") ? "%%{y}%%\n" : ""}`
+                      ? `${type.printedHeader}\n${type.indent}title\n${type.name === "a treeView" ? type.indent : ""}${touching && type.name === "a treeView" ? "%%{x}%%%% c" : "%%{x}%% %% c"}\n${follow.text.includes("%%{y}%%") ? "%%{y}%%\n" : ""}`
                       : await formatMermaid(
                           input.replace(` ${character}${gap}`, "\n"),
                         )
@@ -5977,32 +5979,32 @@ const semicolonThenSeparatorRows: readonly {
   {
     name: "U+2028 after an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;\u2028",
-    accTitle: "a   b style:#x;",
-    accDescr: "a b style:#x;",
+    accTitle: "a   b style:#x",
+    accDescr: "a b style:#x",
   },
   {
     name: "U+2029 after an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;\u2029",
-    accTitle: "a   b style:#x;",
-    accDescr: "a b style:#x;",
+    accTitle: "a   b style:#x",
+    accDescr: "a b style:#x",
   },
   {
     name: "spaces beside U+2028 after an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;  \u2028  ",
-    accTitle: "a   b style:#x;",
-    accDescr: "a b style:#x;",
+    accTitle: "a   b style:#x",
+    accDescr: "a b style:#x",
   },
   {
     name: "a directive and U+2028 after an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;  %%{x}%%\u2028",
-    accTitle: "a   b style:#x; %%{x}%%",
-    accDescr: "a b style:#x; %%{x}%%",
+    accTitle: "a   b style:#x %%{x}%%",
+    accDescr: "a b style:#x %%{x}%%",
   },
   {
     name: "U+2028 and a directive after an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;\u2028 %%{x}%%",
-    accTitle: "a   b style:#x; %%{x}%%",
-    accDescr: "a b style:#x; %%{x}%%",
+    accTitle: "a   b style:#x %%{x}%%",
+    accDescr: "a b style:#x %%{x}%%",
   },
   {
     name: "a directive before an ignored semicolon and U+2028 at the end of an accessibility line",
@@ -6069,20 +6071,20 @@ const semicolonThenSeparatorRows: readonly {
   {
     name: "U+2028, a directive, and spaces after an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;\u2028  %%{x}%%  ",
-    accTitle: "a   b style:#x; %%{x}%%",
-    accDescr: "a b style:#x; %%{x}%%",
+    accTitle: "a   b style:#x %%{x}%%",
+    accDescr: "a b style:#x %%{x}%%",
   },
   {
     name: "U+2029, a directive, and spaces after an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;\u2029  %%{x}%%  ",
-    accTitle: "a   b style:#x; %%{x}%%",
-    accDescr: "a b style:#x; %%{x}%%",
+    accTitle: "a   b style:#x %%{x}%%",
+    accDescr: "a b style:#x %%{x}%%",
   },
   {
     name: "spaces, U+2029, two directives, and spaces after an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;  \u2029  %%{x}%%  %%{y}%%  ",
-    accTitle: "a   b style:#x; %%{x}%% %%{y}%%",
-    accDescr: "a b style:#x; %%{x}%% %%{y}%%",
+    accTitle: "a   b style:#x %%{x}%% %%{y}%%",
+    accDescr: "a b style:#x %%{x}%% %%{y}%%",
   },
   {
     name: "U+2028, a directive, and spaces after another semicolon and an ignored semicolon at the end of an accessibility line",
@@ -6335,9 +6337,9 @@ const semicolonNoBreakSpaceRows: readonly {
   {
     name: "a no-break space between an ignored semicolon and a directive",
     written: "a   b style:#x  ;\u00a0%%{y}%%",
-    title: "a b style:#x; %%{y}%%",
-    accTitle: "a   b style:#x; %%{y}%%",
-    accDescr: "a b style:#x; %%{y}%%",
+    title: "a b style:#x %%{y}%%",
+    accTitle: "a   b style:#x %%{y}%%",
+    accDescr: "a b style:#x %%{y}%%",
   },
   {
     name: "a directive before an ignored semicolon, and a no-break space between it and a directive",
@@ -6356,9 +6358,9 @@ const semicolonNoBreakSpaceRows: readonly {
   {
     name: "a no-break space after an ignored semicolon at the end of a line",
     written: "a   b style:#x  ;\u00a0",
-    title: "a b style:#x;",
-    accTitle: "a   b style:#x;",
-    accDescr: "a b style:#x;",
+    title: "a b style:#x",
+    accTitle: "a   b style:#x",
+    accDescr: "a b style:#x",
   },
   {
     name: "a directive before an ignored semicolon and a no-break space after it at the end of a line",
@@ -6489,7 +6491,7 @@ describe.each(
           keyword === "title" && ["a timeline", "a Gantt chart"].includes(type)
         const printed = keptTitle
           ? `${keyword} a   b style:#x  ;${row.separator}`
-          : `${keyword} ${words} style:#x;`
+          : `${keyword} ${words} style:#x`
         await expectKept(
           `${[header, `${keyword} a   b style:#x  ;${row.separator}`, ...body].join("\n")}\n`,
           `${[header, `${indent}${printed}`, ...body.map((l) => `  ${l}`)].join(
@@ -6510,7 +6512,7 @@ describe.each([
     [
       "a directive after an ignored semicolon in an accessibility line of a graph diagram",
       "accDescr: a  b  style:#x;  %%{x}%%",
-      "accDescr: a b style:#x; %%{x}%%",
+      "accDescr: a b style:#x %%{x}%%",
     ],
     [
       "a directive before a description of a graph diagram that holds a semicolon",

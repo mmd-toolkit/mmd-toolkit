@@ -10,6 +10,7 @@ import { visitorKeys } from "@mmd-toolkit/parser"
 import type { Atom } from "./atoms.ts"
 import { findArrowLengthRespellings } from "./arrow-length.ts"
 import { findC4CommaRespellings } from "./c4-commas.ts"
+import { findClassTagAnnotationRespellings } from "./class-layout.ts"
 import { appendItems, findNodes } from "./collections.ts"
 import { findColorRespellings } from "./color-form.ts"
 import { findErNumberLineRespellings } from "./er-kept-lines.ts"
@@ -17,11 +18,13 @@ import {
   isDirectionRespelledAsTB,
   hasSubgraphWithoutOuterLink,
 } from "./flowchart-clusters.ts"
+import { findGanttKeptLines } from "./gantt-kept-lines.ts"
 import { includesLineSeparator } from "./gap.ts"
 import { ishikawaLines } from "./ishikawa-layout.ts"
 import { keepsRootOnHeaderLine } from "./ishikawa-kept-lines.ts"
 import {
   editsChangeIgnoredSemicolons,
+  findTextLineSemicolons,
   editsChangeSemicolons,
   isAfterUnclosedDirective,
   joinsNextLine,
@@ -396,7 +399,7 @@ function withoutTrailingCommas(text: string): string {
 }
 
 /** The characters in a string that another reading of it could use. */
-const quoteSensitive = "'\"\n\r\u2028\u2029`&#<"
+const quoteSensitive = "'\"\n\r\u2028\u2029`#<"
 
 interface SourceRespellings {
   readonly byStart: ReadonlyMap<number, Respelling>
@@ -882,6 +885,9 @@ export function respellingsOf(source: Source): SourceRespellings {
     if (source.root.diagramType === "packet") {
       findEqualRangeRespellings(source, map)
     }
+    if (source.root.diagramType === "classDiagram") {
+      findClassTagAnnotationRespellings(source, map)
+    }
     findRadarColonRespellings(source, map)
     if (source.root.diagramType === "stateDiagram") {
       findRightOfRespellings(source, map)
@@ -902,6 +908,8 @@ export function respellingsOf(source: Source): SourceRespellings {
     findEventmodelingPaddingRespellings(source, map)
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
+    for (const offset of findTextLineSemicolons(source))
+      map.set(offset, { end: offset + 1, text: "" })
     findGanttListRespellings(source, map)
     findAgentflowClassListRespellings(source, map)
     findCutDirectiveGapRespellings(source, map)
@@ -1007,8 +1015,9 @@ const ganttListWords: ReadonlySet<string> = new Set([
 
 /**
  * Records the respellings of the lists of `includes` and `excludes`: the case
- * of a word that the examples write, and nothing for the `,` of an empty item
- * (docs/gantt.md, Lists).
+ * of a word that the examples write, and nothing for a `,`, since the items are
+ * separated by spaces (docs/gantt.md, Lists). A list of commas alone keeps one,
+ * since the statement needs a list.
  */
 function findGanttListRespellings(
   source: Source,
@@ -1031,7 +1040,26 @@ function findGanttListRespellings(
           text: lower,
         })
     }
-    recordEmptyItemCommas(source, statement.range, statement.items, found)
+    const commas = findCommas(source, statement.range)
+    recordEmptyItemCommas(source, commas, statement.items, found)
+    // The items are printed with spaces alone, unless a list has none, it
+    // stands on a line that holds a `;` or stays as written (see
+    // `findGanttKeptLines`), or a directive that is not closed stands right
+    // before a `,`.
+    const keepsCommas =
+      statement.items.length === 0 ||
+      commas.some(([start]) => {
+        const { joined, verbatim } = findGanttKeptLines(source)
+        const line = lineStartOf(source, start)
+        return (
+          joined.has(line) ||
+          verbatim.has(line) ||
+          isAfterUnclosedDirective(source, start)
+        )
+      })
+    if (keepsCommas) continue
+    for (const [start, end] of commas)
+      found.set(start, { end, text: "", formattedOnly: true })
   }
 }
 
@@ -1051,26 +1079,15 @@ function findAgentflowClassListRespellings(
     const { ids, range, cssClass } = statement
     recordEmptyItemCommas(
       source,
-      [range[0], cssClass.range[0]],
+      findCommas(source, [range[0], cssClass.range[0]]),
       ids.filter((id) => id !== null),
       found,
     )
   }
 }
 
-/**
- * Records nothing for the `,` between `start` and `end` that separates none of
- * the items of a list: an empty item is left out with its comma. A list of
- * commas alone keeps one, since the statement needs a list. A comma that ends a
- * directive that is not closed stays: without it the directive takes the item
- * after it.
- */
-function recordEmptyItemCommas(
-  source: Source,
-  [start, end]: Range,
-  items: readonly { readonly range: Range }[],
-  found: Map<number, Respelling>,
-): void {
+/** The `,` tokens between `start` and `end`. */
+function findCommas(source: Source, [start, end]: Range): readonly Range[] {
   const commas: Range[] = []
   for (
     let token = findStructuralToken(source, start);
@@ -1079,6 +1096,21 @@ function recordEmptyItemCommas(
   ) {
     if (token.value === ",") commas.push(token.range)
   }
+  return commas
+}
+
+/**
+ * Records nothing for each of the `commas` of a list that separates none of its
+ * items: an empty item is left out with its comma. A list of commas alone keeps
+ * one, since the statement needs a list. A comma that ends a directive that is
+ * not closed stays: without it the directive takes the item after it.
+ */
+function recordEmptyItemCommas(
+  source: Source,
+  commas: readonly Range[],
+  items: readonly { readonly range: Range }[],
+  found: Map<number, Respelling>,
+): void {
   // A comma separates something where an item follows it and one stands
   // before it, after the comma that was kept last.
   let itemIndex = 0

@@ -1250,8 +1250,26 @@ Retain the body when shared source row boundaries or changed value tabs, tails
 or newly exposed leading Unicode whitespace prevent safe splitting, as described
 in Branch prefixes.
 
+A line that holds a `;` of its own and only nodes is split like any other where
+the line rule ignores the same `;` once each node has its own line. It stays
+whole where a `;` stands between two of its nodes, also after a directive, where
+one of the nodes is a `;` alone or, without its directives, a name that starts
+with `;` and a space or a tab, and where a U+2028 or U+2029 follows a `;` that
+mermaid.js ignores: the split form with a `;` after the directive is drawn
+differently, and a bare `;` would stand as a node on a line of its own.
+
 [fixture:
 treeview/statements-one-per-line/review159-box-quoted-line-rule-semicolon]
+[fixture: treeview/semicolons/box-rows-split] [fixture:
+treeview/semicolons/box-rows-split-after-a-directive-line] [fixture:
+treeview/semicolons/box-rows-split-with-a-directive-in-a-name] [fixture:
+treeview/semicolons/box-rows-split-before-a-name-that-starts-with-a-semicolon]
+[fixture: treeview/semicolons/rows-kept-with-a-directive-between] [fixture:
+treeview/semicolons/rows-split-with-a-directive-between] [fixture:
+treeview/semicolons/rows-kept-before-a-semicolon-name-with-a-directive] [test:
+treeview/semicolons/rows-kept-with-a-separator-after-an-ignored-semicolon]
+[fixture:
+treeview/statements-one-per-line/review159-box-quoted-protected-semicolon]
 
 A node that follows a description block written on one line, with a character of
 a box drawing (`─`, `━`, `│`, `┃`, `└`, `┗`, `├`, or `┣`) after the block, stays
@@ -1417,12 +1435,12 @@ treeview/statements-one-per-line/review159-split-directive-empty-block]
 [fixture:
 treeview/statements-one-per-line/review159-split-directives-empty-block]
 
-Keep the existing body-retention conditions for selected or unselected
-semicolons and unsafe LS/PS-leading values. Comment regions held inside a value
-stay in that value while an intervening directive before it takes the separate
-line. In indentation mode keep the existing placement of a leading directive
-with its node. In indentation mode, a directive in the gap of units that
-formatting splits moves with the following unit, keeps its right-side contact or
+Keep the body where a `;` keeps its line whole, as above, and where a value
+leads with U+2028 or U+2029 once split. Comment regions held inside a value stay
+in that value while an intervening directive before it takes the separate line.
+In indentation mode keep the existing placement of a leading directive with its
+node. In indentation mode, a directive in the gap of units that formatting
+splits moves with the following unit, keeps its right-side contact or
 separation, and breaks its left contact. In box mode a directive that leaves a
 split gap stands alone on a line at column one, and does not touch the prefix of
 the next unit as in indentation mode: a prefix that crosses a directive makes
@@ -1591,23 +1609,39 @@ treeView-beta
 
 ### Annotation lines
 
-In indentation mode keep later-line annotations separate and align them with
-their owner, retaining positive leading whitespace. For a root's later-line
-annotation, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-this alignment one level below the header, as Prettier prints all lines inside a
-block at that level. In box mode move a branch-prefixed annotation onto its
-owner's line, in source order with one separating space, only when no earlier
-description and no intervening comment, directive, selected semicolon or comment
-region prevents it. Retain the whole body otherwise, including when joining
-exposes a branch in a value, changes value tabs or loses box mode. An annotation
-moved after an existing `##` description would be read as description text; a
-comment between it and the node must keep its place. When an annotation starts a
-retained physical line after a joining comment region or removed directive,
-align its leading spaces with the owner's name column, with a minimum of one
-space. That positive width is required for Mermaid to read class, icon and
-description markers as annotations rather than name text, even when the physical
-LF disappears from its logical line. A truly separate indentation-only logical
-line in a box diagram is rejected. Joining removes a false child branch: an
+In indentation mode move an annotation of a later line onto its owner's line,
+with one separating space, where only whitespace stands before it on the node,
+no earlier description does, and mermaid.js ignores the same `;` with the text
+from the name of the node to the annotation on one line: `root` with `:::c` on
+the next line prints as `root :::c`, the form that box mode prints for a node
+and its annotation. Every other later-line annotation keeps its line and is
+aligned with its owner, retaining positive leading whitespace; an annotation
+after such a one joins its line under the same conditions, also there with the
+`;` read from the name of the node, so `## x:#y;` after `:::a` stays on its line
+under a node `"style"`. For a root's later-line annotation,
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this alignment
+one level below the header, as Prettier prints all lines inside a block at that
+level.
+
+[fixture: treeview/annotation-lines/later-annotations-joined] [fixture:
+treeview/annotation-lines/later-class-after-a-comment-kept] [fixture:
+treeview/annotation-lines/later-annotation-kept-under-the-line-rule] [fixture:
+treeview/annotation-lines/later-annotations-joined-after-a-kept-one] [fixture:
+treeview/annotation-lines/later-annotation-after-a-kept-one-under-the-line-rule]
+
+In box mode move a branch-prefixed annotation onto its owner's line, in source
+order with one separating space, only when no earlier description and no
+intervening comment, directive, selected semicolon or comment region prevents
+it. Retain the whole body otherwise, including when joining exposes a branch in
+a value, changes value tabs or loses box mode. An annotation moved after an
+existing `##` description would be read as description text; a comment between
+it and the node must keep its place. When an annotation starts a retained
+physical line after a joining comment region or removed directive, align its
+leading spaces with the owner's name column, with a minimum of one space. That
+positive width is required for Mermaid to read class, icon and description
+markers as annotations rather than name text, even when the physical LF
+disappears from its logical line. A truly separate indentation-only logical line
+in a box diagram is rejected. Joining removes a false child branch: an
 annotation on its own line needs a branch in a box diagram, although it adds no
 child node; replacing it with a vertical guide creates a vertical-bar node.
 Preserve all repeated classes, icons and descriptions. Swapping two
@@ -1724,8 +1758,7 @@ Output
 ```mmd
 treeView-beta
   "head
- tail"
-  :::X
+ tail" :::X
 ```
 
 [fixture: treeview/annotation-lines/box-redraw-repeat-prefixed-annotations-kept]
@@ -1918,7 +1951,7 @@ of `A B`, since some of the versions that count draw the two forms differently
 (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
-a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+a line break, U+2028, U+2029, a backquote, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. A string also stays between `'` where mermaid.js
 would read the added `"` as part of an HTML attribute (see
@@ -2073,79 +2106,81 @@ forms of an `accTitle:` and an `accDescr:` line (see
 gives: `%%{x}%%` and `%%{y}%%` are directives, `\u00a0` is a no-break space, and
 the other `\u` forms are the characters of that number.
 
-| Written after the keyword | `title `            | `accTitle: `          | `accDescr: `        |
-| ------------------------- | ------------------- | --------------------- | ------------------- |
-| `T  %%{x}%%  `            | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
-| `T  %%{x}%%  %%{y}%%  `   | `T %%{x}%% %%{y}%%` | `T %%{x}%% %%{y}%%`   | `T %%{x}%% %%{y}%%` |
-| `T  %%{x}%%  %% c`        | `T %%{x}%% %% c`    | `T %%{x}%% %% c`      | `T %%{x}%% %% c`    |
-| `T  %%{x}%%%% c`          | `T %%{x}%% %% c`    | `T %%{x}%% %% c`      | `T %%{x}%% %% c`    |
-| `T %%{x}%%  U  %%{y}%%  ` | as written          | as written            | as written          |
-| `T %%{x}%% U  `           | as written          | as written            | as written          |
-| `T %%{x}%%\u00a0`         | as written          | as written            | as written          |
-| `T %%{x}%%\u3000`         | as written          | as written            | as written          |
-| `T %%{x}%%\u2003`         | as written          | as written            | as written          |
-| `T %%{x}%%\u0085`         | as written          | as written            | as written          |
-| `T %%{x}%%\u2028`         | as written          | as written            | as written          |
-| `T %%{x}%%\u2029`         | as written          | as written            | as written          |
-| `T %%{x}%%;`              | as written          | as written            | as written          |
-| `T %%{x}%%\t`             | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
-| `T\u00a0%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
-| `T\u2028%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
-| `T\u2028%%{x}%%  `        | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
-| `T\u2029%%{x}%%  `        | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
-| `T\u0085%%{x}%%  `        | `T\u0085 %%{x}%%`   | `T\u0085 %%{x}%%`     | `T\u0085 %%{x}%%`   |
-| `T\u3000%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
-| `T\u2003%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
-| `T\u2029%%{x}%%`          | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
-| `T\u0085%%{x}%%`          | `T\u0085 %%{x}%%`   | `T\u0085 %%{x}%%`     | `T\u0085 %%{x}%%`   |
-| `T %%{x}%%\u00a0%% c`     | as written          | as written            | as written          |
-| `T %%{x}%%\u3000%% c`     | as written          | as written            | as written          |
-| `T %%{x}%%\t%% c`         | `T %%{x}%% %% c`    | `T %%{x}%% %% c`      | `T %%{x}%% %% c`    |
-| `T %%{x}%%  %% c`         | `T %%{x}%% %% c`    | `T %%{x}%% %% c`      | `T %%{x}%% %% c`    |
-| `T\t%%{x}%%`              | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
-| `T\t%%{x}%%\t`            | `T %%{x}%%`         | `T %%{x}%%`           | `T %%{x}%%`         |
-| `%%{x}%%  T  `            | `%%{x}%% T`         | `%%{x}%% T  `         | `%%{x}%% T`         |
-| `%%{x}%% T`               | as written          | as written            | as written          |
-| `%%{x}%%\tT`              | `%%{x}%% T`         | `%%{x}%% T`           | `%%{x}%% T`         |
-| `%%{x}%%\u00a0T`          | `%%{x}%% T`         | as written            | as written          |
-| `%%{x}%%\u3000T`          | `%%{x}%% T`         | as written            | as written          |
-| `%%{x}%%\u2003T`          | `%%{x}%% T`         | as written            | as written          |
-| `%%{x}%%  T\u00a0`        | `%%{x}%% T`         | `%%{x}%% T\u00a0`     | `%%{x}%% T\u00a0`   |
-| `%%{x}%%\u2028T`          | as written          | as written            | as written          |
-| `%%{x}%%\u2029T`          | as written          | as written            | as written          |
-| `%%{x}%%\u0085T`          | `%%{x}%% \u0085T`   | `%%{x}%% \u0085T`     | `%%{x}%% \u0085T`   |
-| `%%{x}%%  T\u2028`        | `%%{x}%% T`         | `%%{x}%% T\u2028`     | `%%{x}%% T\u2028`   |
-| `%%{x}%%  T\u0085`        | `%%{x}%% T\u0085`   | `%%{x}%% T\u0085`     | `%%{x}%% T\u0085`   |
-| `%%{x}%%  %%{y}%%  T  `   | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T` |
-| `%%{x}%%  %%{y}%%  T`     | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
-| `%%{x}%%%%{y}%%  T  `     | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T` |
-| `%%{x}%%  %%{y}%%T  `     | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T` |
-| `%%{x}%% %%{y}%%T`        | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
-| `%%{x}%%%%{y}%%T`         | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
-| `%%{x}%%  `               | as written          | as written            | as written          |
-| `%%{x}%%\t`               | as written          | as written            | as written          |
-| `%%{x}%%  %%{y}%%  `      | as written          | as written            | as written          |
+| Written after the keyword | `title `                | `accTitle: `            | `accDescr: `            |
+| ------------------------- | ----------------------- | ----------------------- | ----------------------- |
+| `T  %%{x}%%  `            | `T %%{x}%%`             | `T %%{x}%%`             | `T %%{x}%%`             |
+| `T  %%{x}%%  %%{y}%%  `   | `T %%{x}%% %%{y}%%`     | `T %%{x}%% %%{y}%%`     | `T %%{x}%% %%{y}%%`     |
+| `T  %%{x}%%  %% c`        | `T %%{x}%% %% c`        | `T %%{x}%% %% c`        | `T %%{x}%% %% c`        |
+| `T  %%{x}%%%% c`          | `T %%{x}%% %% c`        | `T %%{x}%% %% c`        | `T %%{x}%% %% c`        |
+| `T %%{x}%%  U  %%{y}%%  ` | `T %%{x}%%  U  %%{y}%%` | `T %%{x}%%  U  %%{y}%%` | `T %%{x}%%  U  %%{y}%%` |
+| `T %%{x}%% U  `           | `T %%{x}%% U`           | `T %%{x}%% U`           | `T %%{x}%% U`           |
+| `T %%{x}%%\u00a0`         | as written              | as written              | as written              |
+| `T %%{x}%%\u3000`         | as written              | as written              | as written              |
+| `T %%{x}%%\u2003`         | as written              | as written              | as written              |
+| `T %%{x}%%\u0085`         | as written              | as written              | as written              |
+| `T %%{x}%%\u2028`         | as written              | as written              | as written              |
+| `T %%{x}%%\u2029`         | as written              | as written              | as written              |
+| `T %%{x}%%;`              | as written              | as written              | as written              |
+| `T %%{x}%%\t`             | `T %%{x}%%`             | `T %%{x}%%`             | `T %%{x}%%`             |
+| `T\u00a0%%{x}%%`          | `T %%{x}%%`             | `T %%{x}%%`             | `T %%{x}%%`             |
+| `T\u2028%%{x}%%`          | `T %%{x}%%`             | `T %%{x}%%`             | `T %%{x}%%`             |
+| `T\u2028%%{x}%%  `        | `T %%{x}%%`             | `T %%{x}%%`             | `T %%{x}%%`             |
+| `T\u2029%%{x}%%  `        | `T %%{x}%%`             | `T %%{x}%%`             | `T %%{x}%%`             |
+| `T\u0085%%{x}%%  `        | `T\u0085 %%{x}%%`       | `T\u0085 %%{x}%%`       | `T\u0085 %%{x}%%`       |
+| `T\u3000%%{x}%%`          | `T %%{x}%%`             | `T %%{x}%%`             | `T %%{x}%%`             |
+| `T\u2003%%{x}%%`          | `T %%{x}%%`             | `T %%{x}%%`             | `T %%{x}%%`             |
+| `T\u2029%%{x}%%`          | `T %%{x}%%`             | `T %%{x}%%`             | `T %%{x}%%`             |
+| `T\u0085%%{x}%%`          | `T\u0085 %%{x}%%`       | `T\u0085 %%{x}%%`       | `T\u0085 %%{x}%%`       |
+| `T %%{x}%%\u00a0%% c`     | as written              | as written              | as written              |
+| `T %%{x}%%\u3000%% c`     | as written              | as written              | as written              |
+| `T %%{x}%%\t%% c`         | `T %%{x}%% %% c`        | `T %%{x}%% %% c`        | `T %%{x}%% %% c`        |
+| `T %%{x}%%  %% c`         | `T %%{x}%% %% c`        | `T %%{x}%% %% c`        | `T %%{x}%% %% c`        |
+| `T\t%%{x}%%`              | `T %%{x}%%`             | `T %%{x}%%`             | `T %%{x}%%`             |
+| `T\t%%{x}%%\t`            | `T %%{x}%%`             | `T %%{x}%%`             | `T %%{x}%%`             |
+| `%%{x}%%  T  `            | `%%{x}%% T`             | `%%{x}%% T`             | `%%{x}%% T`             |
+| `%%{x}%% T`               | as written              | as written              | as written              |
+| `%%{x}%%\tT`              | `%%{x}%% T`             | `%%{x}%% T`             | `%%{x}%% T`             |
+| `%%{x}%%\u00a0T`          | `%%{x}%% T`             | as written              | as written              |
+| `%%{x}%%\u3000T`          | `%%{x}%% T`             | as written              | as written              |
+| `%%{x}%%\u2003T`          | `%%{x}%% T`             | as written              | as written              |
+| `%%{x}%%  T\u00a0`        | `%%{x}%% T`             | `%%{x}%% T\u00a0`       | `%%{x}%% T\u00a0`       |
+| `%%{x}%%\u2028T`          | as written              | as written              | as written              |
+| `%%{x}%%\u2029T`          | as written              | as written              | as written              |
+| `%%{x}%%\u0085T`          | `%%{x}%% \u0085T`       | `%%{x}%% \u0085T`       | `%%{x}%% \u0085T`       |
+| `%%{x}%%  T\u2028`        | `%%{x}%% T`             | `%%{x}%% T\u2028`       | `%%{x}%% T\u2028`       |
+| `%%{x}%%  T\u0085`        | `%%{x}%% T\u0085`       | `%%{x}%% T\u0085`       | `%%{x}%% T\u0085`       |
+| `%%{x}%%  %%{y}%%  T  `   | `%%{x}%% %%{y}%% T`     | `%%{x}%% %%{y}%% T`     | `%%{x}%% %%{y}%% T`     |
+| `%%{x}%%  %%{y}%%  T`     | `%%{x}%% %%{y}%% T`     | `%%{x}%% %%{y}%% T`     | `%%{x}%% %%{y}%% T`     |
+| `%%{x}%%%%{y}%%  T  `     | `%%{x}%% %%{y}%% T`     | `%%{x}%% %%{y}%% T`     | `%%{x}%% %%{y}%% T`     |
+| `%%{x}%%  %%{y}%%T  `     | `%%{x}%% %%{y}%% T`     | `%%{x}%% %%{y}%% T`     | `%%{x}%% %%{y}%% T`     |
+| `%%{x}%% %%{y}%%T`        | `%%{x}%% %%{y}%% T`     | `%%{x}%% %%{y}%% T`     | `%%{x}%% %%{y}%% T`     |
+| `%%{x}%%%%{y}%%T`         | `%%{x}%% %%{y}%% T`     | `%%{x}%% %%{y}%% T`     | `%%{x}%% %%{y}%% T`     |
+| `%%{x}%%  `               | `%%{x}%%`               | `%%{x}%%`               | `%%{x}%%`               |
+| `%%{x}%%\t`               | `%%{x}%%`               | `%%{x}%%`               | `%%{x}%%`               |
+| `%%{x}%%  %%{y}%%  `      | `%%{x}%%  %%{y}%%`      | `%%{x}%%  %%{y}%%`      | `%%{x}%%  %%{y}%%`      |
 
 After the text, a tab after the last directive is left out like spaces, and a
 no-break space, U+3000, U+2003, U+0085, U+2028, U+2029, a `;`, and text after it
-stay (`T %%{x}%%\u00a0`, and text after a directive that follows the text,
-`T %%{x}%%  U  %%{y}%%  `, stay too). The whitespace before the last directive
-is printed as the second table below gives. A title that starts with one
-directive and holds text after it is printed with one space after the directive,
-and loses the whitespace at its end, but for a U+2028 and a U+2029 after the
-directive, which stay, and a U+0085 at the end, which stays; a U+0085 after the
-directive has the one space before it. An `accTitle:` or `accDescr:` line has
-one space after the directive there too, and keeps the whitespace at its end. A
-title or such a line that starts with two directives and holds text after them
-has one space between them and one after the second. Where whitespace stands
-between the two, the whitespace at the end stays (`title %%{x}%%  %%{y}%%  T  `
-is printed `title %%{x}%% %%{y}%% T  `); where they touch, a title loses it
-(`title %%{x}%%%%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T`) and an
-`accTitle:` or `accDescr:` line keeps it. The directive is a block comment
-between the keyword and the text, and Prettier prints one space on each side of
-a block comment between two things (see
+stay (`T %%{x}%%\u00a0` stays as written, and of `T %%{x}%%  U  %%{y}%%  `, with
+text after a directive that follows the text, only the spaces at the end are
+left out). The whitespace before the last directive is printed as the second
+table below gives. A title that starts with one directive and holds text after
+it is printed with one space after the directive, and loses the whitespace at
+its end, but for a U+2028 and a U+2029 after the directive, which stay, and a
+U+0085 at the end, which stays; a U+0085 after the directive has the one space
+before it. An `accTitle:` or `accDescr:` line has one space after the directive
+there too, but where a no-break space, a U+3000, or a U+2003 stands after the
+directive, which stays as written. It loses the spaces and tabs at its end, and
+keeps any other character there, such as a no-break space, a U+3000, a U+2028,
+and a U+0085. A title or such a line that starts with two directives and holds
+text after them has one space between them and one after the second, and loses
+the spaces and tabs at its end, whether or not the two touch
+(`title %%{x}%%%%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T`). The
+directive is a block comment between the keyword and the text, and Prettier
+prints one space on each side of a block comment between two things (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
-A title of directives and spaces or a tab only stays as written.
+A title of directives and spaces or a tab only keeps the whitespace between its
+directives as written, and loses the whitespace at its end.
 
 [fixture: title/title-directives-end-blanks-dropped] [test:
 treeview/title/directive-end-two-spaces] [test:
@@ -2179,15 +2214,13 @@ directive, and in the last row between the directive and a comment. The columns
 are the characters it is: a tab; a no-break space or another whitespace
 character that is no space, tab, or line separator (U+000B, U+000C, U+1680,
 U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF); a U+2028 or a U+2029; and
-a U+0085, which is no whitespace of the specification. A dash marks a form that
-the first pass prints one way and the second pass another, which has no form
-here.
+a U+0085, which is no whitespace of the specification.
 
 | Written after the keyword | A tab               | A no-break space and the like | U+2028, U+2029     | U+0085                    |
 | ------------------------- | ------------------- | ----------------------------- | ------------------ | ------------------------- |
 | `T{w}%%{x}%%`             | `T %%{x}%%`         | `T %%{x}%%`                   | `T %%{x}%%`        | `T\u0085 %%{x}%%`         |
-| `T{w}%%{x}%%  `           | `T %%{x}%%`         | –                             | `T %%{x}%%`        | `T\u0085 %%{x}%%`         |
-| `T{w}%%{x}%%\t`           | `T %%{x}%%`         | –                             | `T %%{x}%%`        | `T\u0085 %%{x}%%`         |
+| `T{w}%%{x}%%  `           | `T %%{x}%%`         | `T %%{x}%%`                   | `T %%{x}%%`        | `T\u0085 %%{x}%%`         |
+| `T{w}%%{x}%%\t`           | `T %%{x}%%`         | `T %%{x}%%`                   | `T %%{x}%%`        | `T\u0085 %%{x}%%`         |
 | `T{w}%%{x}%%%% c`         | `T %%{x}%% %% c`    | `T %%{x}%% %% c`              | as written         | `T\u0085%%{x}%% %% c`     |
 | `T{w}%%{x}%% %% c`        | `T %%{x}%% %% c`    | as written                    | as written         | as written                |
 | `T{w}%%{x}%%%%{y}%%`      | `T %%{x}%%%%{y}%%`  | `T %%{x}%%%%{y}%%`            | `T %%{x}%%%%{y}%%` | `T\u0085 %%{x}%%%%{y}%%`  |
@@ -2252,14 +2285,11 @@ and `T`, a no-break space, a tab, and `%%{x}%% %% c` are printed `T`, a no-break
 space, a space, and `%%{x}%% %% c`). In all three lines the whole run becomes
 one space where the column of its other characters prints one space, as the
 paragraph above gives for a run of one column, and the run stays as written
-before a `;` and before text. A run that holds a tab and a character of the
-column of the no-break space has no printed form where spaces or a tab follow
-the last directive, which the table marks with a dash. A tab before a U+0085
-stays in an `accTitle:` line, and a tab after it becomes one space. An
-`accDescr:` line with a tab before a U+0085 is printed as a title is
-(`accDescr: T`, a tab, and U+0085 are printed `accDescr: T`, a space, and
-U+0085): its Db has the tab where the printed line has a space, which mermaid.js
-draws the same (see
+before a `;` and before text. A tab before a U+0085 stays in an `accTitle:`
+line, and a tab after it becomes one space. An `accDescr:` line with a tab
+before a U+0085 is printed as a title is (`accDescr: T`, a tab, and U+0085 are
+printed `accDescr: T`, a space, and U+0085): its Db has the tab where the
+printed line has a space, which mermaid.js draws the same (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 Between the last directive and a comment, with no U+2028 or U+2029 before the
@@ -2438,9 +2468,10 @@ last directive has that space too: `accDescr: T  %%{x}%%%% c` is printed
 that end with a directive, only line-end spaces and tabs follow it, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) selects their
 removal. The table of [Title](#title) gives the other forms of these lines. They
-are printed as a title is, but where an `accTitle:` value starts with directives
-and holds text after them, the line keeps the whitespace at its end
-(`accTitle: %%{x}%%  T  ` is printed `accTitle: %%{x}%% T  `).
+are printed as a title is, but where an `accTitle:` or `accDescr:` value starts
+with directives and holds text after them, the line keeps some whitespace
+characters that a title loses, as that table gives (`accTitle: %%{x}%%  T\u00a0`
+is printed `accTitle: %%{x}%% T\u00a0`).
 
 [corpus fixture: treeview/space-acctitle-tab] [corpus fixture:
 treeview/common-colon-block-priority]
@@ -2775,22 +2806,27 @@ treeview/annotation-lines/box-redraw-sole-common-mode-selector-preserved]
 [fixture: treeview/decorations/opener-owner]
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-The spaces and tabs at the end of a line of text are dropped, as the row The end
-of a line of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
-since the figure of every version that counts is the same without them (see
+Every whitespace character at the end of a line of text is dropped but U+2028
+and U+2029, since the figure of every version that counts is the same without
+them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where the Db of the pinned version holds them at the end of a line, the change
-is an exception of the kind that
+Spaces and tabs are dropped as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, and a
+character such as a form feed or a no-break space is printed as a space is
+there, as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says. Where the Db of the pinned version holds them at the end of a line, the
+change is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. A run of spaces and tabs before a closed directive that only other
+defines. A run of that whitespace before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
 spaces and tabs between it and the text before it on its line. A line of text
 that a comment line after U+2028 or U+2029 joins to the line before it keeps the
-spaces and tabs at its end, except where only whitespace follows up to a `}` on
-a line of its own (see
+whitespace at its end, except where only whitespace follows up to a `}` on a
+line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
@@ -2812,20 +2848,17 @@ after it. The block also stays as written where the line of the `}` holds a `;`
 that the line rule ignores after another `;` with only whitespace and directives
 between them. Where the block does not stay as written and no U+2028 or U+2029
 stands in the whitespace before the `}`, one space stands before the `}` where
-whitespace stood before it, and none where none did. The formatter keeps other
-whitespace at the end of a line of text, such as a no-break space, as written
-where the block keeps its braces and something other than whitespace follows it
-before the `}`. Elsewhere it prints it as it prints spaces and tabs there.
+whitespace stood before it, and none where none did.
 
 [test: accessibility blocks: treeview runs before an ignored semicolon that text
 follows] [test: accessibility blocks: treeview runs before an ignored semicolon
 in a text of two lines] [test: accessibility blocks: treeview runs before an
 ignored semicolon that only a directive follows] [test: accessibility blocks:
-treeview no-break space before a comment line stays] [test: accessibility
-blocks: treeview no-break space before a directive line after text stays] [test:
-accessibility blocks: treeview no-break space in a block printed with the colon
-is left out] [test: accessibility blocks: treeview no-break space on the line of
-the brace before a comment line] [fixture:
+treeview no-break space before a comment line is left out] [test: accessibility
+blocks: treeview no-break space before a directive line after text is left out]
+[test: accessibility blocks: treeview no-break space in a block printed with the
+colon is left out] [test: accessibility blocks: treeview no-break space on the
+line of the brace before a comment line] [fixture:
 description-blocks/block-run-before-ignored-semicolon] [fixture:
 description-blocks/block-trailing-whitespace] [fixture:
 description-blocks/block-trailing-tab] [fixture:
@@ -2873,8 +2906,9 @@ across a blank line.
 treeview/comments/aligned-depths] [fixture: treeview/comments/aligned-final]
 [fixture: treeview/comments/aligned-blank-lines]
 
-The aligned forms include `%% text`, `%%!`, `%%!x`, `%%%`, `%%` followed by
-spaces, and `%% {x}`.
+The aligned forms include `%% text`, `%%!`, `%%!x`, `%%%`, and `%% {x}`. A line
+of a `%%` followed only by spaces and tabs is printed as a `%%` with nothing
+after it is, at column one.
 
 [fixture: treeview/comments/aligned-forms] [fixture:
 treeview/comments/comment-mark-spliced-directive]
@@ -2911,9 +2945,38 @@ indented, alone on its line and with no comment line after it, every version
 that counts reads the next node as a child of the node before it, also after an
 empty line, or rejects the text where no node follows (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A comment on the line of the directive, or a comment line after it, keeps the
-next node beside the node before it whether the directive is indented or not.
-Keep this distinction in mixed runs and at EOF.
+A comment that mermaid.js removes, on the line of the directive or on the line
+after it, keeps the next node beside the node before it whether the directive is
+indented or not. Such a line is indented like the comments around it, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) indents the lines
+inside a block alike, also at the end of the text. A `%%` after a directive
+keeps the spaces and tabs that alone follow it, since mermaid.js removes no `%%`
+that a line break follows. A directive line stays at column one where the next
+line that is not of directives alone holds a `%%` with nothing after it, also
+where a comment line follows later: mermaid.js then keeps the indentation of the
+directive line as a line of its own and rejects the text.
+
+[fixture: treeview/comments/directive-line-before-a-bare-mark] [fixture:
+treeview/comments/mark-with-spaces-after-a-directive]
+
+mermaid.js does not remove a `%%` that, directives left out, nothing or a `{`
+follows. After a directive, such a `%%` keeps touching it and the line stays at
+column one: where the line is indented or a space stands before the `%%`,
+mermaid.js reads the next node as a child of the node before it, or rejects the
+text where no node follows.
+
+[fixture: treeview/comments/bare-mark-after-a-directive-kept] [fixture:
+treeview/comments/brace-after-a-mark-after-a-directive-kept]
+
+A comment on the line of a node touches it as printed, also where a line of a
+directive and a comment follows.
+
+[fixture: treeview/comments/line-comment-before-a-directive-comment-line]
+
+[fixture: treeview/comments/after-a-directive-on-its-line] [fixture:
+treeview/comments/directive-lines-before-a-comment-line] [fixture:
+treeview/comments/directive-comment-at-the-end-without-a-line-feed] [fixture:
+treeview/comments/directive-line-before-a-directive-comment-line]
 
 [fixture: treeview/comments/standalone-directive-empty-line-after] [fixture:
 treeview/comments/standalone-directive-comment-on-its-line] [fixture:
@@ -3099,11 +3162,12 @@ the classes, the icon, and the `##` of the description, is placed as under
 separation on each side, except between directives moved to a new directive-only
 line as described in [Statements one per line](#statements-one-per-line). When
 units split, attach the directive to the following unit and retain its right
-boundary. Standalone directives use column one. For a leading indentation unit,
-keep following gaps while they fit, shorten excess from the last gap, then
-supply the remaining indentation before the first directive. This preserves the
-assigned indent without duplicating earlier carried runs. Multiline interiors,
-value-owned forms and unfinished EOF directives remain written.
+boundary. Standalone directives use column one, except those that
+[Comments](#comments) indents. For a leading indentation unit, keep following
+gaps while they fit, shorten excess from the last gap, then supply the remaining
+indentation before the first directive. This preserves the assigned indent
+without duplicating earlier carried runs. Multiline interiors, value-owned forms
+and unfinished EOF directives remain written.
 
 [fixture: treeview/directives/name-directive-touching-text-kept] [fixture:
 treeview/directives/name-directive-then-space-text-kept] [fixture:
@@ -3552,15 +3616,19 @@ a branch-line tail already excluded from the value is removed rather than
 carried. A branch-line tail lies outside both the value and the indentation
 carried to the next node, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes its spaces
-and tabs as whitespace at the end of the line. Adding a branch that would newly
-trim an owned tail retains the body. A no-break space or a U+3000 at the end of
-a name belongs to the name, so a branch would change the figure: in some of the
-versions that count, `├── a` followed by `b` and a no-break space is drawn
-differently from `├── a` followed by `└── b` and a no-break space, and likewise
-with a U+3000 (see
+and tabs as whitespace at the end of the line. Spaces and tabs are dropped also
+where a branch is added to the line. Adding a branch that would newly trim
+another whitespace character that a value owns retains the body. A no-break
+space or a U+3000 at the end of a name belongs to the name, so a branch would
+change the figure: in some of the versions that count, `├── a` followed by `b`
+and a no-break space is drawn differently from `├── a` followed by `└── b` and a
+no-break space, and likewise with a U+3000 (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 This avoids confusing value text with structural padding; significant fixture
 tails are not shown in code blocks.
+
+[fixture: treeview/trailing-whitespace/box-spaces-and-tabs-dropped] [fixture:
+treeview/trailing-whitespace/box-quoted-interior-space-kept]
 
 [fixture: treeview/trailing-whitespace/trailing-bare-dropped]
 
@@ -3637,9 +3705,10 @@ tails are not shown in code blocks.
 ### Long lines
 
 Do not wrap at printWidth. Nodes, annotations, descriptions and common values
-keep authored line breaks. A line break inside a quoted name stays, since some
-of the versions that count draw it as spaces that the name keeps, where the name
-with one space in its place is drawn narrower (see
+keep authored line breaks, except the annotations that
+[Annotation lines](#annotation-lines) moves. A line break inside a quoted name
+stays, since some of the versions that count draw it as spaces that the name
+keeps, where the name with one space in its place is drawn narrower (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Breaking a bare node name onto two lines changes the drawing.
 
@@ -3826,10 +3895,11 @@ treeview/line-terminators-and-unicode/branch-added-name-line-separator-directive
 
 Keep every authored node, name, annotation, common assignment and shared trivia
 in source order, including duplicates, empty values and overwritten assignments,
-with standalone directives at column one: for `treeView-beta`, a comment line,
-`%%{x}%%`, and `R` on successive lines, every version that counts that accepts
-the written text rejects the text when the directive is indented two spaces with
-the comment and the node (see
+with standalone directives at column one, except those that
+[Comments](#comments) indents: for `treeView-beta`, a comment line, `%%{x}%%`,
+and `R` on successive lines, every version that counts that accepts the written
+text rejects the text when the directive is indented two spaces with the comment
+and the node (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 See [Comments](#comments) for the column-one rule. Repeated names stay in source
 order and a duplicate stays, because swapping two sibling names changes the

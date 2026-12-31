@@ -732,7 +732,12 @@ break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: titles-and-sections/value-on-next-line] [fixture:
-titles-and-sections/comment-line-inside-title-indented]
+titles-and-sections/comment-line-inside-title-indented] [fixture:
+titles-and-sections/title-comment-lines-indented] [fixture:
+titles-and-sections/title-comment-and-empty-lines-indented] [fixture:
+titles-and-sections/title-comment-line-percent-text-indented] [fixture:
+titles-and-sections/title-comment-line-directive-white-space-kept] [fixture:
+titles-and-sections/title-comment-line-white-space-kept]
 
 The value holds `:`, `%`, and `%%` as characters, and ends at a `#`.
 
@@ -761,29 +766,31 @@ a journey title]
 A `title` that no declared `white-space` reaches, and whose text ends with a `;`
 that the line rule ignores, is printed as the title of the other diagram types
 is (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)): the
-spaces and tabs before the `;` and after it at the end of the line are left out,
-the runs of the text are one space, and what follows the `;` is placed as it is
-after the `;` of the other titles: a directive or a comment is one space after
-it where the source has spaces or tabs between them, and touches it where it has
-none. The `#` of `style:#x` starts the comment of the line, which holds the `;`
-and what follows it, so a `%%` after the `;` is part of that comment and starts
-none. `title a   b style:#x  ;` is printed `title a b style:#x;`,
-`title a   b style:#x  ;  %%{x}%%` is printed `title a b style:#x; %%{x}%%`,
-`title a   b style:#x  ;  %% c` is printed `title a b style:#x; %% c`,
-`title a   b style:#x  ;%% c` is printed `title a b style:#x;%% c`, and
-`title a   b style:#x  ;%%{x}%%%%{y}%%` is printed
-`title a b style:#x;%%{x}%%%%{y}%%`. A directive that holds a `;` is placed the
-same way: `title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%` is printed
-`title a b style:#x; %%{init: {"a": "b;c"}}%%`. A directive between the text and
-the `;` is a directive at the end of the text:
+spaces and tabs before the `;` are left out, and the runs of the text are one
+space. The `;` is left out too where only spaces, tabs, and directives follow it
+and no `%%` stands before it in the title: a directive is then one space after
+the text where the source has spaces or tabs between the `;` and it, and touches
+the text where it has none. Where a comment follows the `;`, the `;` stays, and
+what follows it is one space after it where the source has spaces or tabs
+between them, and touches it where it has none. The `#` of `style:#x` starts the
+comment of the line, which holds the `;` and what follows it, so a `%%` after
+the `;` is part of that comment and starts none. `title a   b style:#x  ;` is
+printed `title a b style:#x`, `title a   b style:#x  ;  %%{x}%%` is printed
+`title a b style:#x %%{x}%%`, `title a   b style:#x  ;  %% c` is printed
+`title a b style:#x; %% c`, `title a   b style:#x  ;%% c` is printed
+`title a b style:#x;%% c`, and `title a   b style:#x  ;%%{x}%%%%{y}%%` is
+printed `title a b style:#x%%{x}%%%%{y}%%`. A directive that holds a `;` is
+placed the same way: `title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%` is
+printed `title a b style:#x %%{init: {"a": "b;c"}}%%`. A directive between the
+text and the `;` is a directive at the end of the text:
 `title a   b style:#x  %%{x}%%  ;` is printed `title a b style:#x %%{x}%%;`. A
 directive inside the text keeps the runs: `title a   b %%{x}%% c style:#x  ;` is
 printed `title a   b %%{x}%% c style:#x;`. The spaces and tabs between the text
 of a title and its `#` are one space whether or not a `;` follows:
 `title a #b style:#x  ;` and `title a  #b style:#x  ;` are printed
-`title a #b style:#x;`. Where only spaces and tabs stand between `title` and the
+`title a #b style:#x`. Where only spaces and tabs stand between `title` and the
 `#`, they stay, as they do without a `;`: `title   #b style:#x ;` is printed
-`title   #b style:#x;`. A `;` that stands next to another `;`, with only
+`title   #b style:#x`. A `;` that stands next to another `;`, with only
 whitespace and directives between them, is the one that the rule ignores, and
 the line stays as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)):
@@ -843,7 +850,7 @@ a declaration, `accDescr {style:#x} title x  ;  ` is not changed. After a `#`
 that starts a comment in the title, the `;` and the whitespace beside it are in
 that comment, so they are printed as without the declaration, and only the
 whitespace before the `#` stays: `title a   b style:#x  ;  ` is printed
-`title a   b style:#x;`.
+`title a   b style:#x`.
 
 [fixture:
 titles-and-sections/title-white-space-blanks-around-ignored-semicolon-kept]
@@ -1270,22 +1277,25 @@ journey
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-The spaces and tabs at the end of a line of text are dropped, as the row The end
-of a line of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
-since the figure of every version that counts is the same without them (see
+The spaces, tabs, and form feeds at the end of a line of text are dropped, since
+the figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where the Db of the pinned version holds them at the end of a line, the change
-is an exception of the kind that
+Spaces and tabs are dropped as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, and a form
+feed is printed as a space is there, as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says. Where the Db of the pinned version holds them at the end of a line, the
+change is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. A run of spaces and tabs before a closed directive that only other
-directives or the `}` of the block follow on its line becomes one space, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. A U+2028 or a U+2029 does not end
-a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line. A line of text
-that a comment line after U+2028 or U+2029 joins to the line before it keeps the
-spaces and tabs at its end, except where only whitespace follows up to a `}` on
-a line of its own (see
+defines. A run of spaces, tabs, and form feeds before a closed directive that
+only other directives or the `}` of the block follow on its line becomes one
+space, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one
+space before a comment after something on its line. A U+2028 or a U+2029 does
+not end a line of the text, so one between parts of the text stays as written,
+with the spaces and tabs between it and the text before it on its line. A line
+of text that a comment line after U+2028 or U+2029 joins to the line before it
+keeps the spaces, tabs, and form feeds at its end, except where only whitespace
+follows up to a `}` on a line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
@@ -1305,12 +1315,13 @@ among that whitespace and text stands on the line of the `{`. The block stays as
 written, though, after another `;` with only whitespace and directives between
 them. Where the block does not stay as written and no directive follows the `;`,
 one space stands before the `}` where whitespace stood on either side of the
-`;`. The formatter keeps other whitespace at the end of a line of text, such as
-a no-break space, as written where the block keeps its braces and something
-other than whitespace follows it before the `}`. Elsewhere, and where the only
-line of text stands on the line of the `{`, it prints it as it prints spaces and
-tabs there. At the end of a line of text other than the last, a no-break space
-and a U+3000 change the accessible text, so they stay as written.
+`;`. The formatter keeps a whitespace character other than a space, a tab, or a
+form feed at the end of a line of text, such as a no-break space, as written
+where the block keeps its braces and something other than whitespace follows it
+before the `}`. Elsewhere, and where the only line of text stands on the line of
+the `{`, it prints it as it prints spaces and tabs there. At the end of a line
+of text other than the last, a no-break space and a U+3000 change the accessible
+text, so they stay as written.
 
 [test: accessibility blocks: journey runs before an ignored semicolon that text
 follows] [test: accessibility blocks: journey runs before an ignored semicolon

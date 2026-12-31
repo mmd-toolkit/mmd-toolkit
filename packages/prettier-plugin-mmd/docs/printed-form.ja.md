@@ -1358,7 +1358,19 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-after-closer]
     [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-on-a-line-a-word-keeps]
+    [fixture:
+    agentflow/multiline-statements-and-values/accdescr-block-braces-kept-semicolon-on-a-line-a-word-keeps]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-on-a-line-that-does-not-split]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-in-a-later-block]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-before-a-line-that-splits-after-a-word]
+    [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-directive]
+    [fixture:
+    agentflow/multiline-statements-and-values/accdescr-block-braces-moved-before-a-click-id-that-ends-with-a-word]
     [fixture:
     state/multi-line-values/accdescr-block-braces-moved-before-split-statement-with-a-semicolon]
     [fixture:
@@ -1597,6 +1609,10 @@ Db を変えても描くものを変えない整形は、例外とする。
   が定める。
 - Gantt 図の日付の書式の末尾の U+2028 と U+2029。
   [行区切り文字](./gantt.ja.md#行区切り文字) が定める。
+- テキストの終わりのコメント行が続く、
+  Gantt 図と user journey のセクション名の末尾の U+2028 と U+2029。
+  [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+  が定める。
 - タイトル、Gantt 図の日付の書式と軸の書式と、
   `off` でも空白だけでもない今日のマーカー、C4 図の説明の、
   先頭と末尾の空白とタブ。
@@ -1612,11 +1628,11 @@ Db を変えても描くものを変えない整形は、例外とする。
   先頭にあるディレクティブの後の空白。
   [同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
   が定める。
-- 説明ブロックの行の行末の空白とタブ。
+- 説明ブロックの行の行末の空白、タブ、フォームフィード。
   [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
   が定める。
-- subgraph か flow が説明から取るメンバーの、行の字下げ、行末の空白とタブ、
-  続く空行の数、1 行のテキストの中の空白とタブの連なりと、
+- subgraph か flow が説明から取るメンバーの、行の字下げ、行末の空白、タブ、
+  フォームフィード、続く空行の数、1 行のテキストの中の空白とタブの連なりと、
   同じ subgraph か flow のもの、前の subgraph か flow のもの、
   または `global` の本文のものと同じになったメンバーが載らないこと。
   [subgraph か flow の中の説明ブロック](./compatibility.ja.md#subgraph-か-flow-の中の説明ブロック)

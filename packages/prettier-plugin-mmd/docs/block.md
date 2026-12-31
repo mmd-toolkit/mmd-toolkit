@@ -510,16 +510,20 @@ The whitespace after a `,` is in no direction; one space stands there:
 `(right,down)` and `(right, down)` are printed `(right, down)`, as rule 1 gives
 for spaces and tabs after a comma (see
 [The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
-Between a `:` and a `#` of a line that the line rule may read, the gap keeps
-whether it holds whitespace, so no space is added there: in
-`a<["style:"]>(x,down)  b["#y;"]` the `,` lies between the `:` of `style:` and
-the `#` before the last `;`, and `(x,down)` stays, while `(x,   down)` there is
-printed `(x, down)`. A `;` alone does not make the difference:
-`a<["L"]>(x,down)  b["y;"]`, `a<["style"]>(x,down)  b[":#y;"]` (the `,` lies
-before the `:`), and `a<["style:"]>(x,down)  b["#y"]` (no `;` follows) are
-printed with the space.
+No space is added, though, where the line rule of mermaid.js can need the
+characters around the `,` to touch: where the line holds `style` or `classDef`,
+a `:`, a `#`, and after them a `;` that is printed, in that order, and a `:`
+before the `,` and a `#` after it have no whitespace from the one to the other.
+In `a<["style:"]>(x,down)b["#y;"]` mermaid.js ignores the `;`, which it would
+read with a space after the `,`, so `(x,down)` stays. In
+`a<["style:"]>(x,down)  b["#y;"]` the spaces before `b` already part the `:`
+from the `#`, and it is printed `a<["style:"]>(x, down) b["#y;"]`. In
+`block:a<["style:"]>(x,down)b["#y"] end;` the only `;` ends the `end` and is
+left out, so the space is added.
 
-[fixture: shapes/block-arrow-comma-on-kept-line]
+[fixture: shapes/block-arrow-comma-on-kept-line] [fixture:
+shapes/block-arrow-comma-between-touching-colon-and-hash] [fixture:
+shapes/block-arrow-comma-before-a-semicolon-left-out]
 
 A U+2028 or U+2029 before the `)`, before the `,`, or after the `(` of the
 directions is a character of the direction beside it: mermaid.js reads another
@@ -1204,9 +1208,9 @@ The run is printed as one space also where the settings declare `white-space`
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The exception is a diagram whose CSS can read the value of a `class` attribute:
 mermaid.js writes the run into the attribute, a selector such as
-`[class*="c d"]` in the `themeCSS` or the `fontFamily` of the settings, or after
-the `}` that closes the rule of a `classDef`, tells the two texts apart, and the
-run stays as written (see
+`[class*="c d"]` in the `themeCSS` or the `fontFamily` of the settings, or in a
+`classDef`, in a rule nested in that of the class or after the `}` that closes
+it, tells the two texts apart, and the run stays as written (see
 [Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
 The spaces and tabs at the ends of the class name are dropped in every case,
 since mermaid.js does not write them into the attribute.

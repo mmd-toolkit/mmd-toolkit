@@ -865,7 +865,7 @@ railroad/ebnf-enclosing-string-hidden]
 
 IR, EBNF and PEG allow both quote forms and backslash escapes, and a string
 between `'` is printed between `"`, unless its text holds a `'`, a `"`, a line
-break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+break, U+2028, U+2029, a backquote, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read; ABNF allows double quotes only and treats
 backslash as ordinary text. mermaid.js draws another figure when an ABNF
@@ -1559,23 +1559,27 @@ mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Print the lines of an
 `accDescr` block as
 [Description block indentation](./compatibility.md#description-block-indentation)
-defines. The spaces and tabs at the end of a line of text are dropped, as the
-row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
-figure of every version that counts is the same without them (see
+defines. Every whitespace character at the end of a line of text is dropped but
+U+2028 and U+2029, since the figure of every version that counts is the same
+without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where the Db of the pinned version holds them at the end of a line, the change
-is an exception of the kind that
+Spaces and tabs are dropped as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, and a
+character such as a form feed or a no-break space is printed as a space is
+there, as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says. Where the Db of the pinned version holds them at the end of a line, the
+change is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. A run of spaces and tabs before a closed directive that only other
+defines. A run of that whitespace before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
 spaces and tabs between it and the text before it on its line. A line of text
 that a comment line after U+2028 or U+2029 joins to the line before it keeps the
-spaces and tabs at its end, except where only whitespace follows up to a `}` on
-a line of its own (see
+whitespace at its end, except where only whitespace follows up to a `}` on a
+line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
@@ -1598,17 +1602,14 @@ the line of the `}` holds a `;` that the line rule ignores after another `;`
 with only whitespace and directives between them. Where the block does not stay
 as written and no U+2028 or U+2029 stands in the whitespace before the `}`, one
 space stands before the `}` where whitespace stood before it, and none where
-none did. The formatter keeps other whitespace at the end of a line of text,
-such as a no-break space, as written where the block keeps its braces and
-something other than whitespace follows it before the `}`. Elsewhere it prints
-it as it prints spaces and tabs there. Rule 1 keeps the line breaks between the
-lines of text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-the empty lines among the lines of text, as it does for the statements of a
-block: a run of them is one empty line, and none stands at the start or at the
-end of the block, as Prettier prints the statements of a function body. The
-spaces and tabs at the end of the last line of text are dropped where the closer
-stands on a line of its own and printed as one space where the closer follows on
-that same line. A separate `}` aligns with the line that holds the `{`.
+none did. Rule 1 keeps the line breaks between the lines of text.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. The spaces and tabs at the
+end of the last line of text are dropped where the closer stands on a line of
+its own and printed as one space where the closer follows on that same line. A
+separate `}` aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -1622,11 +1623,11 @@ that level).
 follows] [test: accessibility blocks: railroad runs before an ignored semicolon
 in a text of two lines] [test: accessibility blocks: railroad runs before an
 ignored semicolon that only a directive follows] [test: accessibility blocks:
-railroad no-break space before a comment line stays] [test: accessibility
-blocks: railroad no-break space before a directive line after text stays] [test:
-accessibility blocks: railroad no-break space in a block printed with the colon
-is left out] [test: accessibility blocks: railroad no-break space on the line of
-the brace before a comment line] [fixture:
+railroad no-break space before a comment line is left out] [test: accessibility
+blocks: railroad no-break space before a directive line after text is left out]
+[test: accessibility blocks: railroad no-break space in a block printed with the
+colon is left out] [test: accessibility blocks: railroad no-break space on the
+line of the brace before a comment line] [fixture:
 railroad/description-blocks/block-run-before-ignored-semicolon] [fixture:
 railroad/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 railroad/description-blocks/blank-line-run-collapsed] [fixture:
@@ -1812,8 +1813,8 @@ comment stays where it was written, with a space on each side, so that neither
 the name nor the parenthesis runs into its delimiters, as they do in
 `terminal/* call */(`. Comments before an argument use that argument's ordinary
 separator before them and one space after them. Comments before a comma or
-closer use one space before them and none after them; the closing parenthesis
-stands on its own line.
+closer use one space before them and none after them; the closing parenthesis of
+a call printed over several lines stands on its own line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Apply the same outside spacing
@@ -1828,7 +1829,17 @@ line stands at the level of the statements around it in
 
 [fixture: railroad/comments/ir-call-inline-spacing]
 
-[fixture: railroad/comments/ir-block-comments-after-gap-breaks]
+[fixture: railroad/comments/ir-block-comments-after-gap-breaks] [fixture:
+railroad/comments/ir-two-comment-lines-before-closing] [fixture:
+railroad/comments/ir-percent-line-and-comment-before-closing] [fixture:
+railroad/comments/ir-closed-directive-and-comment-before-closing] [fixture:
+railroad/comments/ir-hidden-directive-before-closing]
+
+A directive that is not closed takes the text after it, a line break too. Where
+one stands on a line below the last argument, no line break is added between it
+and the `)`.
+
+[fixture: railroad/comments/ir-unclosed-directive-before-the-closing-kept]
 
 [fixture: railroad/comments/ir-call-constructor-nested]
 
@@ -2529,7 +2540,7 @@ a line of its own, the rule is read from that `)`.
 
 [fixture: railroad/semicolons/ir-rule-after-expanded-call] [fixture:
 railroad/semicolons/ir-rule-after-expanded-and-leaf-calls] [fixture:
-railroad/semicolons/ir-rule-after-call-that-keeps-its-closing]
+railroad/semicolons/ir-rule-after-call-whose-closing-takes-a-line]
 
 A rule whose argument lines would read otherwise is not laid out so for this
 decision; the other rules are. The quotes of a string are decided as for any

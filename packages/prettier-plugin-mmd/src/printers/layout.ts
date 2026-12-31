@@ -12,14 +12,17 @@ import { printAsWritten } from "./lines.ts"
 import { findErTildeBreaks, separatorEndsTildeWord } from "./er-kept-lines.ts"
 import { findTimelineHeaderLineStatements } from "./timeline-header-line.ts"
 import {
+  keepsLineTogether,
   findLinesEndedBySemicolon,
   findSemicolonLines,
   isDroppedSemicolon,
   isInsideStyleRuleStretch,
+  findBreaksBesideTrivia,
   joiningChangesIgnoredSemicolon,
   joinsDescriptionIntoDirectionLine,
   lineEndOf,
   lineStartOf,
+  nodesAt,
   semicolonSegmentEnd,
   spansLines,
   findLineBreakCandidates,
@@ -52,11 +55,13 @@ import {
   findTriviaAt,
   findTriviaBetween,
   isBracketPadding,
+  isLineEndBlank,
   isSpaceOrTab,
   isStructural,
   isWhitespace,
   skipRemoved,
   textRead,
+  indexOutsideDirectives,
 } from "./source.ts"
 
 /**
@@ -1055,15 +1060,17 @@ export function putsBracesOnOwnLines(
       findTriviaAt(source, textStart) === undefined) ||
     // Moving a brace changes which text stands on a line with it, and so which
     // `;` the line rule ignores. A `;` after the `}` that is not dropped, as on
-    // a line that holds another `;`, would leave the line of the text, but not
+    // a line that is kept together, would leave the line of the text, but not
     // one in a statement that goes to a line of its own anyway.
     findIgnoredSemicolonsOfLine(source, closing).some(
       (offset) =>
         offset > closing &&
         offset < findSplitStretch(source, closing)[1] &&
         (!isDroppedSemicolon(source, offset) ||
-          textRead(source, lineStartOf(source, closing), closing).includes(
-            ";",
+          keepsLineTogether(source, lineStartOf(source, offset)) ||
+          // One in the text of a later block is never dropped.
+          nodesAt(source, offset).some(({ type }) =>
+            type.endsWith("AccDescrBlockStatement"),
           )),
     ) ||
     leavesStatementsWithoutSemicolon(
@@ -1290,7 +1297,7 @@ function spaceBeforeLineEndDirectives(
     bodyEnd,
   )) {
     let from = offset
-    while (isSpaceOrTab(source.text[from - 1])) from--
+    while (isLineEndBlank(source, source.text[from - 1])) from--
     if (
       from === offset ||
       // Indentation is set by the alignment of the lines.
@@ -1299,8 +1306,16 @@ function spaceBeforeLineEndDirectives(
       holdsKeptMemberText(source, from, offset) ||
       source.text.slice(from, offset) === " " ||
       !endsLineWithDirectives(source, offset, bodyEnd) ||
-      // As where blanks end a line (`endWithoutSpacesAndTabs`).
-      holdsLineSeparator(source, offset)
+      // As where blanks end a line (`endWithoutLineEndBlanks`). A comment line
+      // before the first text of the block joins it to nothing: what stands
+      // before that comment line is left out, so the lines join no more.
+      holdsJoiningRegion(
+        source,
+        lineStartOf(source, offset),
+        lineEndOf(source, offset),
+        ({ comment }) =>
+          textRead(source, opening.range[1], comment.range[0]).trim() !== "",
+      )
     )
       continue
     edits.push({ range: [from, offset], replacement: " " })
@@ -1316,17 +1331,9 @@ function spaceBeforeLineEndDirectives(
   return { ...layout, atoms }
 }
 
-/** Whether the line that holds `offset` holds a U+2028 or a U+2029. */
-function holdsLineSeparator(source: Source, offset: number): boolean {
-  const start = source.text.lastIndexOf("\n", offset) + 1
-  const end = source.text.indexOf("\n", offset)
-  const line = source.text.slice(start, end === -1 ? undefined : end)
-  return line.includes("\u2028") || line.includes("\u2029")
-}
-
 /**
- * Whether closed directives, with spaces and tabs between them, fill the line
- * from `offset` to its end or to `bodyEnd`.
+ * Whether closed directives, with such blanks between them, fill the line from
+ * `offset` to its end or to `bodyEnd`.
  */
 function endsLineWithDirectives(
   source: Source,
@@ -1338,7 +1345,7 @@ function endsLineWithDirectives(
     const range = findClosedDirectiveRangeStartingAt(source, position)
     if (range === undefined) return false
     position = range[1]
-    while (isSpaceOrTab(source.text[position])) position++
+    while (isLineEndBlank(source, source.text[position])) position++
     if (position >= bodyEnd || source.text[position] === "\n") return true
   }
 }
@@ -1529,6 +1536,9 @@ function findItemsForOwnLine(
       separated ||= isLineSeparator(source.text[position])
       position++
     }
+    // A block whose `}` a comment takes ends before that comment: what stands
+    // after its end is printed as what follows the statement.
+    if (position >= block.range[1]) break
     const directive = findClosedDirectiveRangeStartingAt(source, position)
     const item = findTriviaAt(source, position)
     let to: number
@@ -1682,7 +1692,7 @@ export function indentDescriptionLines(
         const end =
           offset === moved?.lineFeed
             ? moved.end
-            : endWithoutSpacesAndTabs(source, trivia, start, offset)
+            : endWithoutLineEndBlanks(source, trivia, start, offset)
         if (start < end) atoms.push({ start, end })
       }
       start = offset + 1
@@ -1778,20 +1788,19 @@ function dropSpacesAfterComments(
  * tabs at its end, where they are no part of a comment or a directive
  * (docs/printed-form.md, Lines inside a block).
  */
-function endWithoutSpacesAndTabs(
+function endWithoutLineEndBlanks(
   source: Source,
   trivia: readonly { range: Range }[],
   start: number,
   end: number,
 ): number {
-  const line = source.text.slice(start, end)
-  // A line that holds a U+2028 or a U+2029 stays as written: mermaid.js reads
-  // it as one line with them in it.
-  if (line.includes("\u2028") || line.includes("\u2029")) return end
+  // A line that a comment line joins to the line before it stays as written
+  // (docs/compatibility.md, A comment line after U+2028 or U+2029).
+  if (holdsJoiningRegion(source, start, end)) return end
   let trimmed = end
   while (
     trimmed > start &&
-    isSpaceOrTab(source.text[trimmed - 1]) &&
+    isLineEndBlank(source, source.text[trimmed - 1]) &&
     !holdsEndOf(trivia, trimmed)
   )
     trimmed--
@@ -2038,7 +2047,10 @@ export function readsIndentationAfterTitle(
  *   `;` the rule ignores (`joiningChangesIgnoredSemicolon`) keeps the whole
  *   text of each segment up to its last kept `;` (`protectWholePrefixes`).
  *   Any other statement over several lines is formatted like a statement on
- *   one line.
+ *   one line. With `keepsBreaksBesideTrivia`, for a layout that joins no line
+ *   break that stays beside a comment or a directive (see
+ *   `findBreaksBesideTrivia`), so is a statement that has no other line break
+ *   (docs/eventmodeling.md, Semicolons).
  *
  * `spaced` are the offsets before which the caller prints a space that the
  * source does not hold, which the joined lines are read with.
@@ -2055,8 +2067,16 @@ export function protectSemicolonPrefixes(
   atoms: readonly Atom[],
   structuralSemicolons: ReadonlySet<number> = new Set(),
   spaced: ReadonlySet<number> = new Set(),
+  {
+    keepsBreaksBesideTrivia = false,
+  }: { readonly keepsBreaksBesideTrivia?: boolean } = {},
 ): Atom[] {
-  if (joiningChangesIgnoredSemicolon(source, start, end, spaced)) {
+  if (
+    keepsLinesForLineRule(source, start, end, {
+      spaced,
+      keepsBreaksBesideTrivia,
+    })
+  ) {
     return protectWholePrefixes(source, start, end, atoms, structuralSemicolons)
   }
   const kept: Atom[] = []
@@ -2079,6 +2099,49 @@ export function protectSemicolonPrefixes(
     position = stop + 1
   }
   return withKept(atoms, kept)
+}
+
+/**
+ * Whether the statement from `start` to `end` keeps its lines for the line
+ * rule: joining them, with a space at each offset of `spaced`, could change
+ * which `;` the rule ignores. With `keepsBreaksBesideTrivia`, a statement
+ * without a line break that can be joined is never joined, so it keeps nothing.
+ */
+export function keepsLinesForLineRule(
+  source: Source,
+  start: number,
+  end: number,
+  {
+    spaced,
+    keepsBreaksBesideTrivia = false,
+  }: {
+    readonly spaced?: ReadonlySet<number>
+    readonly keepsBreaksBesideTrivia?: boolean
+  } = {},
+): boolean {
+  return (
+    (!keepsBreaksBesideTrivia || hasBreakThatCanJoin(source, start, end)) &&
+    joiningChangesIgnoredSemicolon(source, start, end, spaced)
+  )
+}
+
+/**
+ * Whether a line break of the statement from `start` to `end` can be joined:
+ * the breaks beside a comment or a directive stay.
+ */
+function hasBreakThatCanJoin(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  const staying = findBreaksBesideTrivia(source, start, end)
+  for (
+    let at = indexOutsideDirectives(source, "\n", start);
+    at < end;
+    at = indexOutsideDirectives(source, "\n", at + 1)
+  )
+    if (!staying.has(at)) return true
+  return false
 }
 
 /** `semicolonSegmentEnd`, or the printed break before it. */

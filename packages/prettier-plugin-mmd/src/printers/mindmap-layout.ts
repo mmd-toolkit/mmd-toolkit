@@ -13,9 +13,18 @@ import {
   findLeadingDirectives,
   findNodeLineTextStart,
 } from "./indentation-lines.ts"
-import { takesSpaceBetweenDirectives } from "./gap.ts"
+import {
+  includesLineSeparator,
+  readRunOnItsLine,
+  takesSpaceBetweenDirectives,
+} from "./gap.ts"
 import { changesIgnoredSemicolonsWithout } from "./kept-lines.ts"
-import { expectToken, keptAsWritten } from "./layout.ts"
+import {
+  type TextEdit,
+  expectToken,
+  isLineBreak,
+  keptAsWritten,
+} from "./layout.ts"
 import {
   isPlainLine,
   joinDecorationLines,
@@ -27,9 +36,18 @@ import {
   collectIconWordEdits,
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
-import { findTokenStartingAt, isSpaceOrTab, isWhitespace } from "./source.ts"
+import {
+  findTokenStartingAt,
+  findTriviaBetween,
+  isSpaceOrTab,
+  isWhitespace,
+} from "./source.ts"
 import { printedStretch } from "./spelling.ts"
-import { keptWithDirectiveEnd } from "./statement-rules.ts"
+import {
+  endsWithDirectives,
+  keptWithDirectiveEnd,
+  keptWithEdits,
+} from "./statement-rules.ts"
 
 /**
  * The node types of a mindmap whose text is a value, printed as written: the
@@ -130,6 +148,27 @@ export function findMindmapPrintedEnd(line: MindmapLine): number {
 }
 
 /**
+ * The blanks at the end of a class line that ends at `end`, where only
+ * directives follow it and a U+2028 or U+2029 stands before them: the gap is
+ * printed as a space, which takes the place of the blanks (docs/mindmap.md,
+ * Directives).
+ */
+function findBlanksBeforeSpacedDirectives(
+  source: Source,
+  end: number,
+): Range | undefined {
+  const run = readRunOnItsLine(source, end)
+  if (
+    !run?.printsOnlyAbsentItems ||
+    !includesLineSeparator(source.text.slice(end, run.range[0]))
+  )
+    return undefined
+  let start = end
+  while (isSpaceOrTab(source.text[start - 1])) start--
+  return start < end ? [start, end] : undefined
+}
+
+/**
  * The layout of a line: its text from its start to its printed end, without
  * the whitespace that is not drawn (see `printMindmapText`), and as written
  * where that does not apply. A node without a shape stays as written whole,
@@ -157,10 +196,34 @@ export function layoutMindmapLine(
         : line.type === "MindmapIconStatement"
           ? collectIconWordEdits(source, line.icon.range)
           : collectDecorationWordEdits(source, line.cssClass.range)
-    return line.type === "MindmapClassStatement" &&
-      holdsReadableClassText(source, line)
-      ? keptAsWritten(line.range[0], end)
-      : keptWithDirectiveEnd(source, line.range[0], end, "kept", wordEdits)
+    if (line.type === "MindmapClassStatement") {
+      if (holdsReadableClassText(source, line))
+        return keptAsWritten(line.range[0], end)
+      // Where the directives do not end the text for `keptWithDirectiveEnd`
+      // (a U+3000 after them, a U+2028 in one), the spaces and tabs are still
+      // only whitespace of the `class` attribute.
+      const spaces = endsWithDirectives(source, [line.range[0], end])
+        ? []
+        : collectClassSpaceEdits(source, [line.range[0], end])
+      const blanks = findBlanksBeforeSpacedDirectives(source, end)
+      const removed =
+        blanks === undefined ? [] : [{ range: blanks, replacement: "" }]
+      // All at once, so that a second formatting finds nothing left.
+      const added = [...spaces, ...removed]
+      const edits = [
+        ...wordEdits.filter((word) =>
+          added.every(
+            (edit) =>
+              word.range[1] <= edit.range[0] || word.range[0] >= edit.range[1],
+          ),
+        ),
+        ...added,
+      ].sort((a, b) => a.range[0] - b.range[0])
+      return spaces.length > 0
+        ? keptWithEdits(source, line.range[0], end, edits)
+        : keptWithDirectiveEnd(source, line.range[0], end, "kept", edits)
+    }
+    return keptWithDirectiveEnd(source, line.range[0], end, "kept", wordEdits)
   }
   return {
     atoms: [{ start: line.range[0], end, doc: printed }],
@@ -168,6 +231,45 @@ export function layoutMindmapLine(
     outdented: new Set(),
     lineBreaks: "kept",
   }
+}
+
+/**
+ * One space for the spaces and tabs before the first directive of a class
+ * line, and nothing for those at its end. None where the line holds no
+ * directive, or one that takes the whitespace at the end of the line, as one
+ * that is not closed does (docs/mindmap.md, Directives).
+ */
+function collectClassSpaceEdits(source: Source, [from, to]: Range): TextEdit[] {
+  const directives = findTriviaBetween(source, from, to).filter(
+    (item) => item.type === "Directive",
+  )
+  // The range of a line with no whitespace at its end stops before the
+  // directive that ends it.
+  const first =
+    directives[0] ??
+    findTriviaBetween(source, to, to + 1).find(
+      (item) =>
+        item.type === "Directive" && item.range[0] === to && item.closed,
+    )
+  const textEnd = from + trimBlanksEnd(source.text.slice(from, to)).length
+  if (first === undefined || directives.some((item) => item.range[1] > textEnd))
+    return []
+  const edits: TextEdit[] = []
+  const gapStart =
+    from + trimBlanksEnd(source.text.slice(from, first.range[0])).length
+  if (
+    gapStart < first.range[0] &&
+    source.text.slice(gapStart, first.range[0]) !== " "
+  )
+    edits.push({ range: [gapStart, first.range[0]], replacement: " " })
+  // The printed end can stop before a directive of the line, which the spaces
+  // then stand in front of.
+  if (
+    textEnd < to &&
+    (to === source.text.length || isLineBreak(source.text[to]))
+  )
+    edits.push({ range: [textEnd, to], replacement: "" })
+  return edits
 }
 
 /**
@@ -236,8 +338,8 @@ function startsAnotherUnit(name: string, shape: string): boolean {
  * The text of a node up to its shape. A `;` that the line rule ignores between
  * the text and the shape is left out with the whitespace around it, as
  * mermaid.js removes it, except where the rule would then ignore another `;` of
- * the line, which would change the text that mermaid.js reads: there the text
- * runs to the shape as written (docs/mindmap.md, Node text).
+ * the line, which would change the text that mermaid.js reads: there the `;`
+ * stays, touching the text (docs/mindmap.md, Node text).
  */
 function nodeTextBeforeShape(source: Source, id: Range, shape: Range): string {
   for (let offset = id[0]; offset < shape[0]; offset++) {
@@ -245,7 +347,10 @@ function nodeTextBeforeShape(source: Source, id: Range, shape: Range): string {
       source.ignoredSemicolons.has(offset) &&
       changesIgnoredSemicolonsWithout(source, offset)
     )
-      return source.text.slice(id[0], shape[0])
+      return (
+        trimBlanksEnd(source.text.slice(id[0], offset)) +
+        source.text.slice(offset, shape[0])
+      )
   }
   return withoutIgnoredSemicolonsEnd(source, id)
 }

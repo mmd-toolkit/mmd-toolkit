@@ -1659,6 +1659,22 @@ sequence 図では `:` を前のものに接して書きます（詳しくは、
 [fixture: labels/acc-block-runs-collapsed] [fixture: labels/acctitle-runs-kept]
 [test: class accTitle runs beside U+2028, U+2029, and U+00A0]
 
+namespace のラベルの中の空白とタブの連なりは、両端のものも含めて、
+空白 1 つで印字します。
+mermaid.js はラベルを同じに描くからです。
+`namespace N["a  b"]` は `namespace N["a b"]` と印字します。
+連なりを保つタグと、
+宣言された `white-space` があるときは残します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+
+[fixture: labels/namespace-label-run-collapsed]
+[fixture: labels/namespace-label-ends-run-collapsed]
+[fixture: labels/namespace-label-tag-runs-kept]
+[fixture: labels/namespace-label-white-space-runs-kept]
+[fixture: labels/namespace-label-white-space-nested-classdef-runs-kept]
+[fixture: labels/namespace-label-tabs-collapsed]
+
 クラスや namespace の角括弧の間の文字列は、括弧との間に何も置きません。
 名前と `[` の間にも何も置きません。
 `namespace Auth ["x"]` は `namespace Auth["x"]` に、
@@ -1817,7 +1833,8 @@ Prettier が `i ++` を `i++` と印字するのと同じです。
 属性と注釈の行は、本体内でもクラス名の `:` の後でも、
 可視性記号の後の空白（後述）を除き、中身を書かれたまま保ちます。
 注釈の行も、空白とタブの連なりを残します。
-`A : <<inter   face>>` はそのまま残します。
+mermaid.js が HTML のタグとして読むもの（後述）は除きます。
+`A : << inter   face >>` はそのまま残します。
 本体内の `<< y  z >>` はそのまま残します。
 `<<y z>>` では、対象にするどの版も、テキストと形状を違って描くからです。
 本体内の注釈の連なりだけを詰めても、
@@ -1829,13 +1846,26 @@ Prettier が `i ++` を `i++` と印字するのと同じです。
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-この理由は `A : <<inter   face>>` には当たりません。
-mermaid.js は `<inter   face>` を HTML のタグとして読み、
-対象にする版のすべてで、連なりがあってもなくても `<>` と描きます。
+この理由は、
+`:` の後の注釈のうち mermaid.js が HTML のタグとして読むものには当たりません。
+`<<` の直後が ASCII の英字で、中に `>` も引用符もないものです。
+`<inter   face>` の連なりはタグの部分の間にあり、対象にするどの版も、
+連なりがあってもなくても同じに描きます。
+ここの連なりは 1 つの空白にします。
+タグの部分の間には[規則 1](./printed-form.ja.md#1-記号の横の空白) が空白を 1
+つ与え、Prettier は HTML をそう印字するからです。
+`A : <<inter   face>>` は `A : <<inter face>>` と印字します。
+`>` の後のテキストはタグに入らず、
+`A : <<b title='p  q'>>` の引用符の中の連なりは、対象にするどの版も描きます。
+そのため、`>` か引用符を含む注釈は、
+テキストとして描かれるものと同じく連なりを残します。
+
+[fixture: member-lines/colon-annotation-runs-collapsed]
+[fixture: member-lines/colon-annotation-tabs-collapsed]
+[fixture: member-lines/colon-annotation-tag-runs-collapsed]
+[fixture: member-lines/colon-annotation-tag-end-or-quote-runs-kept]
 
 [fixture: member-lines/runs-kept]
-[fixture: member-lines/colon-annotation-runs-kept]
-[fixture: member-lines/colon-annotation-tabs-kept]
 [fixture: member-lines/colon-annotation-spaced-font-size-40px-kept]
 [fixture: member-lines/colon-annotation-spaced-tabs-font-size-40px-kept]
 [fixture: member-lines/colon-annotation-spaced-mixed-font-size-40px-kept]
@@ -2730,9 +2760,13 @@ classDiagram
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白、タブ、フォームフィードは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードは、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -2742,14 +2776,14 @@ classDiagram
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の空白、
+タブ、フォームフィードの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
-U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
-行末の空白とタブを残します。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、行末の空白、
+タブ、フォームフィードを残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -2778,7 +2812,9 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+テキストの行末の、空白、タブ、
+フォームフィードでない空白文字（たとえば no-break space）を、
+書かれたまま残します。
 ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
 空白やタブがその位置にあるときと同じ形で印字します。
 最後でないテキスト行の行末では、no-break space と U+3000 は、
@@ -3554,7 +3590,7 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
   `~` から `~` までのジェネリック型。
   ただし、属性とメソッドの中身のうち、
   [メンバーの行](#メンバーの行)が述べる可視性記号の後の空白は除きます。
-  mermaid.js がテキストなしで描く、
+  mermaid.js が HTML のタグとして読む、
   クラス名の `:` の後の注釈（`A : <<inter   face>>`）も除きます（詳しくは
   [メンバーの行](#メンバーの行)を参照）。
 
@@ -3584,11 +3620,6 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
   を参照してください。
 
   [fixture: indentation/header-v2-kept]
-
-namespace のラベルも書かれたまま残します。
-`namespace N["alpha  beta"]` の 2 つの空白は残ります。
-
-[fixture: whitespace-between-tokens/namespace-label-run-kept]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
