@@ -13,6 +13,7 @@ import {
   findContentStart,
   keptLinesOfBlock,
   openingLine,
+  findDroppedDescriptionLineEnd,
   printBlock,
   printInlineGap,
   startsKeptStretch,
@@ -343,5 +344,13 @@ function blockRules(source: Source, indents: boolean): BlockRules<C4Unit> {
       ].sort((a, b) => a.range[0] - b.range[0]),
     keptInlineGapEnd: (start) => styleRuleStretchEnd(source, start),
     diagramLineEnd: (offset) => semicolonSegmentEnd(source, offset),
+    // A block over several lines that holds a `;` keeps the whitespace at the
+    // ends of its lines (docs/c4.md, Description blocks).
+    writtenReplacements: (unit) =>
+      unit.statements.flatMap((statement) =>
+        source.text.slice(...statement.range).includes(";")
+          ? []
+          : findDroppedDescriptionLineEnd(source, statement),
+      ),
   }
 }
