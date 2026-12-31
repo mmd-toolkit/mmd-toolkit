@@ -3593,6 +3593,8 @@ flowchart と swimlane では、U+2028 と U+2029 より前にある、
 [fixture: whitespace-between-tokens/link-style-directive-touching-a-divided-fill]
 [fixture:
 whitespace-between-tokens/swimlane-link-style-directive-before-the-styles-kept]
+[fixture: whitespace-between-tokens/link-style-directive-before-stroke]
+[fixture: whitespace-between-tokens/swimlane-link-style-directive-before-stroke]
 
 同じく、16 進のエスケープの数字の後ろで `:` の前にある最初の空白も残し、
 その後ろの空白は、ほかの `:` の前と同じく除きます。
@@ -3644,6 +3646,12 @@ mermaid.js の文の規則が読むものなので、空白 1 つにします。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)。
 `linkStyle 0%%{init: {}}%% fill:red` は、
 `linkStyle 0 %%{init: {}}%%fill:red` と印字します。
+最初のスタイルが `stroke:`
+で始まる場合（この語をディレクティブが分けるときも含む）は、
+番号付きと `default` のどちらの `linkStyle` でも同じように印字します。
+見た目が `handDrawn` のとき、その前の空白が読まれると、
+数えるバージョンの一部が矢じりの色を落とすからです。
+`linkStyle default %%{init: {}}%%stroke:red` は書かれたまま残ります。
 最初のスタイルの前は、
 [ER](./er.ja.md#スタイルとクラス) と
 [requirement](./requirement.ja.md#スタイルとクラス) の図でも空白 1 つです。

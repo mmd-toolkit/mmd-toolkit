@@ -928,9 +928,23 @@ export function readsSpaceBefore(
   }: { keepsSpaceBeforeFill: boolean; isLinkStyle: boolean },
 ): boolean {
   return (
-    (keepsSpaceBeforeFill && source.text.startsWith("fill", offset)) ||
-    (isLinkStyle && source.text.startsWith("stroke:", offset))
+    (keepsSpaceBeforeFill && readsWord(source, offset, "fill")) ||
+    (isLinkStyle && readsWord(source, offset, "stroke:"))
   )
+}
+
+/**
+ * Whether mermaid.js reads `word` from `offset`: a directive can stand inside
+ * it, since mermaid.js removes the directives before it reads the statement.
+ */
+function readsWord(source: Source, offset: number, word: string): boolean {
+  let at = offset
+  for (const character of word) {
+    at = skipRemoved(source, at)
+    if (source.text[at] !== character) return false
+    at++
+  }
+  return true
 }
 
 /**

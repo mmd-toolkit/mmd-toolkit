@@ -1880,9 +1880,12 @@ function spacesRunAt(source: Source, first: Range, apart: boolean): boolean {
         offset < preceding.range[1]))
   )
     return false
-  // A second space in the gap before a first style `fill` would be read before
-  // the style.
-  if (preceding?.type === "FlowchartLinkStyleStatement") {
+  // A second space in the gap before a first style can be read before the style
+  // (see `keepsDirectiveGap`).
+  if (
+    preceding?.type === "FlowchartLinkStyleStatement" ||
+    preceding?.type === "FlowchartDefaultLinkStyleStatement"
+  ) {
     const style = preceding.styles[0]?.range[0]
     if (
       style !== undefined &&

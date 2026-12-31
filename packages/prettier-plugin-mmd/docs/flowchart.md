@@ -3579,6 +3579,8 @@ whitespace-between-tokens/link-style-directive-after-an-ignored-semicolon]
 whitespace-between-tokens/link-style-directive-touching-a-divided-fill]
 [fixture:
 whitespace-between-tokens/swimlane-link-style-directive-before-the-styles-kept]
+[fixture: whitespace-between-tokens/link-style-directive-before-stroke]
+[fixture: whitespace-between-tokens/swimlane-link-style-directive-before-stroke]
 
 The first whitespace after the digits of a hexadecimal escape before the `:`
 stays as well, and the whitespace after it goes, as before any `:`:
@@ -3620,8 +3622,12 @@ so would one between two directives, and some of the versions that count then
 add `fill:none` to the link (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 `linkStyle 0%%{init: {}}%% fill:red` is printed
-`linkStyle 0 %%{init: {}}%%fill:red`. The first style follows one space in
-[ER](./er.md#styles-and-classes) and
+`linkStyle 0 %%{init: {}}%%fill:red`. A first style that starts with `stroke:`,
+also where a directive divides that word, is printed so in any `linkStyle`,
+numbered or `default`: with the `handDrawn` look, a space read before it takes
+the colour of the arrowhead away in some of the versions that count.
+`linkStyle default %%{init: {}}%%stroke:red` stays as written. The first style
+follows one space in [ER](./er.md#styles-and-classes) and
 [requirement](./requirement.md#styles-and-classes) diagrams, and
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the same first-style gap here. A run of spaces and tabs between the words of a

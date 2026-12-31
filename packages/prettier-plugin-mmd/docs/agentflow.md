@@ -1521,12 +1521,13 @@ A directive before the first style has a space on each side, as in
 `style A %%{init: {}}%%fill:red` is printed `style A %%{init: {}}%% fill:red`,
 and every version that counts draws the figure the same. This follows
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have).
-Before such a `fill` or `stroke:` of a `linkStyle`, the statement stays as
-written.
+Before such a `fill` or `stroke:` of a `linkStyle`, also where a directive
+divides that word, the statement stays as written.
 
 [fixture: single-space-gaps/style-directive-gap] [fixture:
 single-space-gaps/style-directive-before-the-styles-spaced] [fixture:
-single-space-gaps/link-style-directive-before-the-styles-spaced]
+single-space-gaps/link-style-directive-before-the-styles-spaced] [fixture:
+single-space-gaps/link-style-directive-before-a-divided-word]
 
 Empty style-list items, escaped classDef commas, and the order and repetition of
 styles stay as written. Swapping two styles that set the same property in a
