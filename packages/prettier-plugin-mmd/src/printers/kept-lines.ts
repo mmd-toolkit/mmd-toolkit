@@ -5840,6 +5840,34 @@ interface StatementLine {
   readonly segments: readonly ReadableSegment[]
 }
 
+/** The starts of the statements of rows of each source, found once. */
+const rowStatementStartsBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * Where the statements of a row of a block diagram start: the printer puts a
+ * space before each that follows another on its line, also where none is
+ * written (docs/block.md, Rows), so the line rule reads it. One that starts its
+ * line takes a space too, which changes nothing that the rule reads.
+ */
+function rowStatementStartsOf(source: Source): ReadonlySet<number> {
+  let starts = rowStatementStartsBySource.get(source)
+  if (starts === undefined) {
+    const { type } = source.root.body
+    starts = new Set(
+      type === "BlockDiagram"
+        ? findNodes(
+            source.root,
+            (node) =>
+              node.type === "BlockNodeStatement" ||
+              node.type === "BlockSpaceStatement",
+          ).map((node) => node.range[0])
+        : [],
+    )
+    rowStatementStartsBySource.set(source, starts)
+  }
+  return starts
+}
+
 /**
  * The lines of the statement from `start` to `end` as the line rule of
  * mermaid.js reads them. The first and the last line hold the text of the
@@ -5868,9 +5896,12 @@ function readStatementLines(
       lineEnd >= end && !keptTogether.has(lastLine)
         ? Math.min(end, lineEnd)
         : lineEnd
+    const spaced = rowStatementStartsOf(source)
     lines.push({
       breakBefore: lineStart === firstLine ? null : lineStart - 1,
-      segments: readSegments(source, from, to, { omitted }),
+      segments: readSegments(source, from, to, { omitted }).map((segment) =>
+        addSpaces(segment, spaced),
+      ),
     })
     lineStart = lineEnd + 1
   }
@@ -5919,6 +5950,9 @@ export function joiningChangesIgnoredSemicolon(
     )
   })
 }
+
+/** The two ways in which a layout can print a joined line break. */
+const joints = ["", " "] as const
 
 /**
  * The `;` of `findSemicolonsReadAfterEdits` that `edits` keep: one that they
@@ -5970,7 +6004,7 @@ function findBreaksBesideTrivia(
 
 /**
  * The line feeds of the statement from `start` to `end` that a printer cannot
- * turn into whitespace, each decided on its own, from the first to the last
+ * turn into whitespace, decided from the first to the last
  * (docs/flowchart.md, Semicolons; the line breaks of a gap that holds a
  * comment or a directive are decided where the gap is printed):
  *
@@ -5978,7 +6012,9 @@ function findBreaksBesideTrivia(
  *   that the line rule ignores in the joined line are those that it ignores in
  *   the lines on their own, with one space and with nothing between them (see
  *   `joiningChangesIgnoredSemicolon`). A line that does not join starts the
- *   next join.
+ *   next join. The break before it goes after all where the lines that
+ *   join it later make the lines before it join too: the rule then takes a
+ *   later `;`.
  * - The line break before the last line stays where a `;` decides the end of
  *   that line (see `findLinesEndedBySemicolon`).
  * - A line break stays next to a comment or a directive: only whitespace lies
@@ -6001,7 +6037,13 @@ function findKeptBreaksWithoutTildeWords(
   dropsEmptyLinesBefore?: ReadonlySet<number>,
 ): Set<number> {
   if (!spansLines(source, start, end)) return new Set()
-  const kept = findBreaksBesideTrivia(source, start, end, dropsEmptyLinesBefore)
+  const besideTrivia = findBreaksBesideTrivia(
+    source,
+    start,
+    end,
+    dropsEmptyLinesBefore,
+  )
+  const kept = new Set(besideTrivia)
   const lines = readStatementLines(source, start, end)
   // The line rule reads the printed line: with a space after every `:`, it
   // ignores no `;` of the joined line, so lines that hold none it ignores now
@@ -6014,33 +6056,36 @@ function findKeptBreaksWithoutTildeWords(
     styleRuleStretch(joined, joined.lastIndexOf(";")) === undefined ||
     (printsColonsSpaced &&
       lines.every((line) => ignoredSemicolonsIn(line.segments).length === 0))
-  const joints = ["", " "] as const
-  // The lines joined so far, with each joint. They grow in place, so that a
-  // statement of many lines is not copied once for each.
-  let merged = joints.map(() => copySegments(lines[0].segments))
-  let mergedAlone = ignoredSemicolonsIn(lines[0].segments)
+  // The groups of lines that are joined so far. A break after a group can turn
+  // out to be needless once the lines after it join, since the line rule takes
+  // another `;` of the longer line, so a group that grows is read again with the
+  // one before it.
+  const groups = [lineGroup(lines[0])]
   for (const line of ignoresNoneWhenJoined ? [] : lines.slice(1)) {
+    const top = groups.at(-1)!
+    const holdsSemicolon = line.segments.some((segment) =>
+      segment.text.includes(";"),
+    )
+    // Only a line with a `;` can fail to join: the group is kept for that case
+    // alone, so that a statement of many lines is not copied once for each.
+    const before = holdsSemicolon ? top.merged.map(copySegments) : undefined
     for (const [index, joint] of joints.entries())
-      appendLine(merged[index], line.segments, joint)
+      appendLine(top.merged[index], line.segments, joint)
     // A line without a `;` cannot change which `;` are ignored: the last `;`
     // of the joined line, and what stands before it, are those of the lines
     // before. So the joined lines are not read again for it.
-    if (!line.segments.some((segment) => segment.text.includes(";"))) continue
-    const alone = ignoredSemicolonsIn(line.segments)
-    const expected = [...mergedAlone, ...alone]
-    const joins = merged.every((segments) => {
-      const ignored = ignoredSemicolonsIn(segments)
-      return (
-        ignored.length === expected.length &&
-        ignored.every((offset, index) => offset === expected[index])
-      )
-    })
-    if (joins) {
-      mergedAlone = expected
-    } else {
+    if (before === undefined) continue
+    const expected = [...top.alone, ...ignoredSemicolonsIn(line.segments)]
+    if (!top.merged.every((segments) => ignoresExactly(segments, expected))) {
+      top.merged = before
       kept.add(line.breakBefore!)
-      merged = joints.map(() => copySegments(line.segments))
-      mergedAlone = alone
+      groups.push(lineGroup(line))
+      continue
+    }
+    top.alone = expected
+    while (joinsPreviousGroup(groups)) {
+      const { breakBefore } = groups.pop()!
+      if (!besideTrivia.has(breakBefore!)) kept.delete(breakBefore!)
     }
   }
   if (
@@ -6051,6 +6096,55 @@ function findKeptBreaksWithoutTildeWords(
     if (last !== null) kept.add(last)
   }
   return kept
+}
+
+/** Lines that are joined, with each joint, and the `;` ignored in them. */
+interface LineGroup {
+  readonly breakBefore: number | null
+  merged: GrowingSegment[][]
+  alone: readonly number[]
+}
+
+/** A group of one line. */
+function lineGroup({ breakBefore, segments }: StatementLine): LineGroup {
+  return {
+    breakBefore,
+    merged: joints.map(() => copySegments(segments)),
+    alone: ignoredSemicolonsIn(segments),
+  }
+}
+
+/** Whether the line rule ignores just the `;` at `expected` in `segments`. */
+function ignoresExactly(
+  segments: readonly ReadableSegment[],
+  expected: readonly number[],
+): boolean {
+  const ignored = ignoredSemicolonsIn(segments)
+  return (
+    ignored.length === expected.length &&
+    ignored.every((offset, index) => offset === expected[index])
+  )
+}
+
+/**
+ * Whether the last of `groups` joins the one before it, which then takes its
+ * lines.
+ */
+function joinsPreviousGroup(groups: readonly LineGroup[]): boolean {
+  if (groups.length < 2) return false
+  const top = groups.at(-1)!
+  const previous = groups.at(-2)!
+  const expected = [...previous.alone, ...top.alone]
+  const merged = joints.map((joint, index) => {
+    const segments = copySegments(previous.merged[index])
+    appendLine(segments, top.merged[index], joint)
+    return segments
+  })
+  if (!merged.every((segments) => ignoresExactly(segments, expected)))
+    return false
+  previous.merged = merged
+  previous.alone = expected
+  return true
 }
 
 /**
