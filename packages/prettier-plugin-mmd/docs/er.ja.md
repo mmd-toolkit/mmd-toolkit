@@ -2465,6 +2465,20 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: direction/text-both-sides-inner-whitespace-collapsed]
 [fixture: direction/case-kept] [fixture: direction/case-bt-rl-kept]
 
+`accDescr {` (英字の大小を問いません) から次の `}` までの `"` は、
+どれとも組にしません。
+その行をエンティティとして読む版が、そこを説明として読むためです。
+`x direction TB accDescr { a" } "b   c" ||--|| D : r` では、
+`b   c` の中の空白の並びは残ります。
+`~` が 2 つ以上ある行は、
+最初の `"` から最後の `"` までの空白の並びをすべて残します。
+`~` は `"` を属性ブロックの語に取り込むことがあり、
+組からはどの並びが名前の中にあるかが分からないためです。
+`x direction TB A { int~"~ a } "b   c" ||--|| D : r` がその例です。
+
+[fixture: direction/text-quoted-run-after-a-description-block-kept]
+[fixture: direction/text-quoted-run-beside-a-tilde-word-kept]
+
 2 つの `"` の外では、`direction` と値の間の U+2028 と U+2029 も、
 [行区切り](./sequence.ja.md#行区切り)の節が残す所を除いて、
 その 1 つの空白として印字します。
@@ -2953,7 +2967,9 @@ erDiagram
 [行の規則](./compatibility.ja.md#-を含む行)は、`accDescr {style:#x};` でも、
 それを
 [コロンを使う 1 行の形](./compatibility.ja.md#1-行の説明ブロック)で印字した
-`accDescr: style:#x;` でも、`;` を無視します。
+`accDescr: style:#x;` でも、`;` を無視し、
+整形ツールはこのブロックを `;` のない `accDescr: style:#x`
+と印字します（詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行)）。
 `A["style:"]accDescr{# d};` では、
 `accDescr:` の後の空白で `style:` の `:` と `#` が離れ、説明に `;` が入ります。
 そこで、行全体を書かれたままにします。

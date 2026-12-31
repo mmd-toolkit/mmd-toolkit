@@ -1232,16 +1232,17 @@ which is the form printed.
 
 Whitespace written before a `,` ends the ids, and what follows is the name of
 the class: `class A ,B c` is the state `A` with the class `,B c`. Those forms
-stay as written, with the whitespace after the `,`: in every version that
-counts, removing the whitespace before the `,` of `class A ,B c` changes the
-drawing, and adding a space after its `,` changes the SVG, since the class
-attribute of the state `A` then lists the classes `,` and `B` in place of `,B`
-(see
+stay as written, with whitespace or none after the `,`, and a run of spaces
+there is printed as one space, as between any two names of the class (see
+below): in every version that counts, removing the whitespace before the `,` of
+`class A ,B c` changes the drawing, and adding a space after its `,` changes the
+SVG, since the class attribute of the state `A` then lists the classes `,` and
+`B` in place of `,B` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: whitespace-between-tokens/class-ids-space-before-comma-kept] [fixture:
 whitespace-between-tokens/comma-kept] [fixture:
-whitespace-between-tokens/class-ids-spaces-after-comma-kept]
+whitespace-between-tokens/class-ids-spaces-after-comma-collapsed]
 
 A line break after the `,` is joined, so `class A,` and `B c` on the next line
 are printed `class A, B c`, and a directive before the `,` does not change that:
@@ -1265,15 +1266,37 @@ mermaid.js that count draw different structure and style for
 whitespace-between-tokens/class-ids-beside-directive-runs] [fixture:
 whitespace-between-tokens/class-ids-with-ignored-semicolon]
 
+The class of a `class` statement is written into the `class` attribute of the
+node, and no text draws it. A run of spaces and tabs between its names is
+printed as one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for values that
+follow one another: `class A alpha  beta` is printed `class A alpha beta`. A run
+that starts or ends with a tab stays: mermaid.js separates the names at spaces
+alone, so this tab is part of the name beside it, and 11.7.0 and later versions
+that count do not give the node the `classDef` of that name. Where the CSS of
+the diagram compares the value of the attribute, the runs stay too (see
+[Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
+
+[fixture: whitespace-between-tokens/class-statement-class-run-collapsed]
+[fixture: whitespace-between-tokens/class-statement-class-tab-at-name-kept]
+[fixture:
+whitespace-between-tokens/class-statement-class-tab-between-spaces-collapsed]
+[fixture: whitespace-between-tokens/class-statement-class-run-css-kept]
+[fixture: whitespace-between-tokens/class-statement-class-tab-after-space-kept]
+[fixture:
+whitespace-between-tokens/class-statement-class-run-class-def-closes-its-rule]
+
 A U+2028 or U+2029 after the `,` stays where it is.
 
 [test: U+2028 after the comma of a state class statement] [test: U+2029 after
 the comma of a state class statement]
 
-The classes after the ids, `class A x,y`, and the ids of a `style` statement,
-`style A,B fill:red`, are printed as written: `x, y` would be one class named
-`x, y`, and `style A, B fill:red` would give `A` the style `B fill:red`, so the
-drawing would change in every version that counts (see
+At a `,` of the classes after the ids, `class A x,y`, or of the ids of a `style`
+statement, `style A,B fill:red`, no space is added where none is written, and
+where spaces are written, at least one stays: `class A x, y` gives the state the
+classes `x,` and `y`, so that a `classDef y` reaches it, `class A x,y` gives it
+the one class `x,y`, and `style A, B fill:red` would give `A` the style
+`B fill:red`, so the drawing would change in every version that counts (see
 [Lists separated by commas](./compatibility.md#lists-separated-by-commas) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -2057,13 +2080,14 @@ the drawing (see
 Where the description starts with a no-break space or another whitespace
 character that is no space or tab, or with a second `:`, which leaves it empty,
 what is written after the first `:` stays. Where a declared `white-space`
-reaches the description, or a `classDef` or a `style` of the diagram names
-`white-space` or `white-space-collapse`, the whitespace at both ends is kept as
-written, since mermaid.js draws it where the declaration reaches the
-description. Where the `:` touches a `#` on a line that the line rule may read,
-what is written after the `:` stays, since a space there changes whether
-mermaid.js ignores the `;` at the end of the line: `state "d" as A style :#x;`
-draws `#x`, and with a space `&x;`.
+reaches the description, or a `classDef` or a `style` of the diagram holds a
+style that names `white-space` in lowercase, whatever its value, or declares
+`white-space` or `white-space-collapse` with a value that can keep the runs, the
+whitespace at both ends is kept as written, since mermaid.js draws it where the
+declaration reaches the description. Where the `:` touches a `#` on a line that
+the line rule may read, what is written after the `:` stays, since a space there
+changes whether mermaid.js ignores the `;` at the end of the line:
+`state "d" as A style :#x;` draws `#x`, and with a space `&x;`.
 
 [fixture: aliases/second-description-leading-whitespace] [fixture:
 aliases/second-description-leading-tab] [fixture:
@@ -2076,10 +2100,13 @@ second description of a state with an alias] [fixture:
 aliases/second-description-line-rule-colon-kept] [fixture:
 aliases/second-description-white-space-classdef-kept] [fixture:
 aliases/second-description-white-space-collapse-kept] [fixture:
-aliases/second-description-white-space-style-kept] [test: a second description
-of an alias that a directive ends with blanks on a U+2028 line] [test: a second
-description of an alias with blanks around its text and a directive on a U+2028
-line]
+aliases/second-description-white-space-style-kept] [fixture:
+aliases/second-description-white-space-normal-kept] [fixture:
+aliases/second-description-white-space-collapse-value-collapsed] [fixture:
+aliases/second-description-white-space-nested-classdef-kept] [test: a second
+description of an alias that a directive ends with blanks on a U+2028 line]
+[test: a second description of an alias with blanks around its text and a
+directive on a U+2028 line]
 
 A run of spaces inside the second description stays, but for the one before a
 directive that a U+2028 or a U+2029 cuts, which is printed as one space where
@@ -3823,11 +3850,6 @@ diagram or the input would be rejected:
   statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 
 - the whitespace before the first line break of a gap containing trivia.
-
-The CSS class of a `class` statement is kept as written too:
-`class A alpha  beta` keeps both spaces.
-
-[fixture: whitespace-between-tokens/class-statement-class-run-kept]
 
 Keywords omitted from the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)

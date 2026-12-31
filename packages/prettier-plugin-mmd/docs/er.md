@@ -2525,6 +2525,17 @@ direction/text-collapsed] [fixture: direction/text-inner-whitespace-collapsed]
 [fixture: direction/text-both-sides-inner-whitespace-collapsed] [fixture:
 direction/case-kept] [fixture: direction/case-bt-rl-kept]
 
+A `"` between `accDescr {`, in any case of the letters, and the next `}` is
+paired with none, since the version that reads the line as entities reads a
+description there: in `x direction TB accDescr { a" } "b   c" ||--|| D : r` the
+run of `b   c` stays. A line with two `~` or more keeps every run from its first
+`"` to its last, since a `~` can take a `"` into a word of an attribute block,
+so that the pairs do not show which run is in a name, as in
+`x direction TB A { int~"~ a } "b   c" ||--|| D : r`.
+
+[fixture: direction/text-quoted-run-after-a-description-block-kept] [fixture:
+direction/text-quoted-run-beside-a-tilde-word-kept]
+
 Outside two `"`, a U+2028 or U+2029 between `direction` and the value is printed
 as that one space too, as
 [section 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives a
@@ -3015,9 +3026,12 @@ erDiagram
 The [line rule](./compatibility.md#lines-that-hold-a-) ignores the `;` in
 `accDescr {style:#x};` both as written and in the
 [one-line colon form](./compatibility.md#a-description-block-on-one-line)
-`accDescr: style:#x;`. In `A["style:"]accDescr{# d};`, the space after
-`accDescr:` would separate the `:` of `style:` from the `#` and add the `;` to
-the description. The whole line stays as written.
+`accDescr: style:#x;`, and the formatter prints the block as
+`accDescr: style:#x`, without it (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). In
+`A["style:"]accDescr{# d};`, the space after `accDescr:` would separate the `:`
+of `style:` from the `#` and add the `;` to the description. The whole line
+stays as written.
 
 [fixture: accessibility-statements/block-trailing-ignored-semicolon] [fixture:
 accessibility-statements/block-opening-gap]

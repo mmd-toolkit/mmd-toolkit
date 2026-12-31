@@ -80,7 +80,7 @@ import {
   isSpaceOrTab,
   isStructural,
   isWhitespace,
-  findCoveringRange,
+  isWordCharacter,
   textRead,
 } from "./source.ts"
 
@@ -703,32 +703,55 @@ export function layoutErStatement(
 
 /**
  * The stretches from a `"` through the next one of a direction line of an ER
- * diagram, counted from the first `"` of the statement. The oldest version that
- * counts reads the line as entities, so what such a pair holds can be part of a
- * name there. A line break ends no pair: a role in quotes holds one there, and
- * can take the `"` that ends a line, so that pairs counted line by line would
- * leave a name after it out. A `"` that no other closes starts none
+ * diagram, in the offsets of the text read of the statement, counted from its
+ * first `"`. The oldest version that counts reads the line as entities, so what
+ * such a pair holds can be part of a name there. A line break ends no pair: a
+ * role in quotes holds one there, and can take the `"` that ends a line, so
+ * that pairs counted line by line would leave a name after it out. A `"` of an
+ * `accDescr` block starts none, and neither does one that no other closes. That
+ * version also reads a `"` into a word that `~` ends inside an
+ * attribute block; telling such a block takes its lexer, so that with two `~`
+ * or more the names are taken to run from the first `"` to the last
  * (docs/er.md, Direction).
  */
 const findQuotedNames = readOnceEach(
   (source: Source, statement: Node): readonly Range[] => {
+    const text = textRead(source, ...statement.range)
+    if (text.indexOf("~") !== text.lastIndexOf("~")) {
+      const first = text.indexOf('"')
+      return first < 0 ? [] : [[first, text.lastIndexOf('"') + 1]]
+    }
     const names: Range[] = []
-    let opening: number | undefined
-    for (let at = statement.range[0]; at < statement.range[1]; at++) {
-      if (
-        source.text.charAt(at) !== '"' ||
-        findCoveringRange(source.removed, at) !== undefined
-      )
-        continue
-      if (opening === undefined) opening = at
+    let at = 0
+    while (at < text.length) {
+      if (text.charAt(at) !== '"') at = skipUnquoted(text, at)
       else {
-        names.push([opening, at + 1])
-        opening = undefined
+        const closing = text.indexOf('"', at + 1)
+        if (closing < 0) break
+        names.push([at, closing + 1])
+        at = closing + 1
       }
     }
     return names
   },
 )
+
+/**
+ * Where the oldest version that counts goes on after what starts at `at`, which
+ * is no `"`: after the `}` of an `accDescr` block, after a word, or after one
+ * character.
+ */
+function skipUnquoted(text: string, at: number): number {
+  const first = text.charAt(at)
+  if (!isWordCharacter(first) || (first >= "0" && first <= "9")) return at + 1
+  let end = at + 1
+  while (isWordCharacter(text[end]) || text[end] === "-") end++
+  if (toAsciiLowerCase(text.slice(at, end)) !== "accdescr") return end
+  let brace = end
+  while (brace < text.length && isWhitespace(text.charAt(brace))) brace++
+  const closing = text[brace] === "{" ? text.indexOf("}", brace + 1) : -1
+  return closing < 0 ? end : closing + 1
+}
 
 /**
  * Whether the stretch from `from` to `to` of `statement` is part of a name, so
@@ -747,8 +770,10 @@ export function isInQuotedDirectionName(
     textRead(source, from, to).includes("\n")
   )
     return false
+  const before = textRead(source, statement.range[0], from).length
+  const after = textRead(source, statement.range[0], to).length
   return findQuotedNames(source, statement).some(
-    ([start, end]) => start < from && to < end,
+    ([start, end]) => start < before && after < end,
   )
 }
 
