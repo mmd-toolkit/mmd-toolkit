@@ -76,7 +76,7 @@ export function asPlaceholders(text: string): string {
  * where it reads a `"` of the diagram as `'` (common.md, HTML attribute
  * quotes), each `"` as `'`, which keeps no fewer texts.
  */
-function asCompared(value: string, readsSingle: boolean): string {
+export function asCompared(value: string, readsSingle: boolean): string {
   return asPlaceholders(readsSingle ? value.replaceAll('"', "'") : value)
 }
 

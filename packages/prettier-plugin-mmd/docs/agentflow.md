@@ -2605,14 +2605,18 @@ change the direction, as inside a
 nothing, also inside a `flow`. Of the flows with one id that have a `direction`
 statement, the one whose `end` comes last gives the value: of two nested ones,
 the outer flow. Ids are compared as mermaid.js compares them: an entity such as
-`#x;` is the same as the text that it puts in its place. Within one flow, the
-later statement gives it. This does not apply to a statement whose value is not
-taken or to one outside a `flow`, nor where a line break outside a directive, or
-a U+2028 or U+2029 that stays, stands between `direction` and the value. Where
-later flows have the same id and none of them has a `direction` statement, the
-separator of the earlier statement stays with any configuration: with
-`flowchart.inheritDir: true` a later flow gives the direction of the diagram,
-but with the default configuration the earlier statement gives it.
+`#x;` is the same as the text that it puts in its place. A `"` and a `'` are
+taken as the same here, since mermaid.js writes the quotes of an HTML attribute
+as `'` (see
+[HTML attribute quotes](../../spec/docs/common.md#html-attribute-quotes)).
+Within one flow, the later statement gives it. This does not apply to a
+statement whose value is not taken or to one outside a `flow`, nor where a line
+break outside a directive, or a U+2028 or U+2029 that stays, stands between
+`direction` and the value. Where later flows have the same id and none of them
+has a `direction` statement, the separator of the earlier statement stays with
+any configuration: with `flowchart.inheritDir: true` a later flow gives the
+direction of the diagram, but with the default configuration the earlier
+statement gives it.
 
 [test: U+2028 in a direction statement of a flow before a value that is tried
 first, in an agentflow diagram] [test: U+2028 in a direction statement of a flow
@@ -2636,11 +2640,13 @@ after a line break before its value, in an agentflow diagram] [test: U+2028 in a
 direction statement after a U+2028 before its value that is printed as a space,
 in an agentflow diagram] [test: U+2028 in a direction statement of a flow whose
 id a later one writes as its placeholder, in an agentflow diagram] [test: U+2028
-in a direction statement of a flow before one of the same id without a
-`direction` and one with it, in an agentflow diagram] [test: U+2028 in a
-direction statement after a kept U+2028 before its value, in an agentflow
-diagram] [test: U+2028 in a direction statement after a line break in a
-directive before its value, in an agentflow diagram]
+in a direction statement of a flow whose id a later one writes with the other
+attribute quotes, in an agentflow diagram] [test: U+2028 in a direction
+statement of a flow before one of the same id without a `direction` and one with
+it, in an agentflow diagram] [test: U+2028 in a direction statement after a kept
+U+2028 before its value, in an agentflow diagram] [test: U+2028 in a direction
+statement after a line break in a directive before its value, in an agentflow
+diagram]
 
 Within a statement, agentflow also keeps the separator if the line rule ignores
 a `;` on the line as written or with each U+2028 and U+2029 replaced by a space

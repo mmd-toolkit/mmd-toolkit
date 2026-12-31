@@ -2811,6 +2811,9 @@ U+2028 と U+2029 には
 入れ子の 2 つでは、外側の flow です。
 id は mermaid.js が比べるとおりに比べ、`#x;` のような実体参照は、
 置き換え後の文字列と同じです。
+`"` と `'` は、ここでは同じとみます。
+mermaid.js が HTML の属性の引用符を `'` に書き換えるからです（詳しくは
+[HTML 属性の引用符](../../spec/docs/common.ja.md#html-属性の引用符)）。
 1 つの flow の中では、後の文の値が使われます。
 値の使われない文と、`flow` の外の文には当たりません。
 `direction` と値の間に、ディレクティブの外の改行か、
@@ -2834,7 +2837,7 @@ id は mermaid.js が比べるとおりに比べ、`#x;` のような実体参�
 [test: U+2028 in a direction statement outside a flow, in an agentflow diagram]
 [test: U+2028 in a direction statement after a line break before its value, in an agentflow diagram]
 [test: U+2028 in a direction statement after a U+2028 before its value that is printed as a space, in an agentflow diagram]
-[test: U+2028 in a direction statement of a flow whose id a later one writes as its placeholder, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow whose id a later one writes as its placeholder, in an agentflow diagram] [test: U+2028 in a direction statement of a flow whose id a later one writes with the other attribute quotes, in an agentflow diagram]
 [test: U+2028 in a direction statement of a flow before one of the same id without a `direction` and one with it, in an agentflow diagram]
 [test: U+2028 in a direction statement after a kept U+2028 before its value, in an agentflow diagram]
 [test: U+2028 in a direction statement after a line break in a directive before its value, in an agentflow diagram]

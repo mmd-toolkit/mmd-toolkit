@@ -2370,6 +2370,9 @@ subgraph の文の値は、同じ subgraph で後に別の `direction` 文があ
 入れ子では内側の subgraph が外側より前です。
 名前は mermaid.js が比べるとおりに比べ、`#x;` のような実体参照は、
 置き換え後の文字列と同じです。
+`"` と `'` は、ここでは同じとみます。
+mermaid.js が HTML の属性の引用符を `'` に書き換えるからです（詳しくは
+[HTML 属性の引用符](../../spec/docs/common.ja.md#html-属性の引用符)）。
 固定した版の mermaid.js は subgraph の向きをその id の最初の subgraph から取り、
 10.9.8 は `direction` 文を持つ最初の subgraph の向きで描きます。
 10.9.8 は `swimlane-beta` の図では数えないので、その図では、
@@ -2386,7 +2389,7 @@ subgraph の文の値は、同じ subgraph で後に別の `direction` 文があ
 [test: U+2028 in a direction statement of a subgraph inside one with the same id that has a `direction`, in a flowchart]
 [test: U+2028 in a direction statement of a subgraph around one with the same id that has a `direction`, in a flowchart]
 [test: U+2028 in a direction statement of the third subgraph of an id, after a first without a `direction`, in a flowchart]
-[test: U+2028 in a direction statement of a subgraph whose id an earlier one writes as an entity, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph whose id an earlier one writes as an entity, in a flowchart] [test: U+2028 in a direction statement of a subgraph whose id an earlier one writes with the other attribute quotes, in a flowchart]
 [test: U+2028 in a direction statement of a subgraph after one with the same id without a `direction`, in a swimlane diagram]
 [test: U+2028 in a direction statement of a subgraph before one with the same id without a `direction`, in a swimlane diagram]
 [test: U+2028 in a direction statement of a subgraph after others that have its id in one version each, in a flowchart]
@@ -7063,6 +7066,9 @@ mermaid.js の文書の例は `TD` を 58 回、`TB` を 4 回書くからです
 2 つの id が同じかは、mermaid.js が比べるとおり、
 各エンティティを置き換えた後の文字列で決めます。
 置き換えは[エンティティ](../../spec/docs/common.ja.md#エンティティ)にあります。
+`"` と `'` は、ここでは同じとみます。
+mermaid.js が HTML の属性の引用符を `'` に書き換えるからです（詳しくは
+[HTML 属性の引用符](../../spec/docs/common.ja.md#html-属性の引用符)）。
 自分の id を何段目かに持つ subgraph は例外です。
 前の subgraph が持っていない、
 同じ id のメンバーを持つ場合がそうです（入れ子の subgraph、頂点、
@@ -7081,6 +7087,8 @@ subgraph のものです。入れ子の subgraph は外側の subgraph のメン
 ただし、仕様の一覧にある `accTitle` や `accDescr` の文の値と `;` は、
 図のノードではないので、それだけを持つ subgraph は空として扱います。
 `click` が同じ id を挙げても同じです。
+ただし、その値が flowchart の頂点か subgraph の id でもあるときは、
+subgraph はそれを持つので、空ではありません。
 その subgraph 自身の id への接続と、id からの接続は、
 その subgraph を外につなぎません。
 ラベル、id、コメントにある `subgraph` は subgraph ではありません。
@@ -7110,7 +7118,7 @@ direction/header-graph-kept-with-renderer]
 [fixture: direction/header-tb-subgraph-word-is-no-subgraph]
 [fixture: direction/header-tb-with-direction-statement]
 [fixture: direction/header-td-kept]
-[fixture: direction/header-tb-subgraph-id-written-as-placeholder-kept]
+[fixture: direction/header-tb-subgraph-id-written-as-placeholder-kept] [fixture: direction/header-tb-subgraph-id-attribute-quotes-kept] [fixture: direction/header-tb-subgraph-acc-title-of-vertex-id-kept]
 [fixture: direction/header-tb-unlinked-subgraph-kept]
 [fixture: direction/header-graph-tb-unlinked-subgraph-kept]
 [fixture: direction/header-tb-subgraph-linked-out]

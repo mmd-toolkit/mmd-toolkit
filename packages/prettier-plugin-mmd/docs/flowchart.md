@@ -2407,7 +2407,10 @@ version of mermaid.js that counts, an earlier subgraph with the same id has a
 earlier subgraph can be another one in each of them. Of two subgraphs, the
 earlier one is the one whose `end` comes first, so an inner subgraph is earlier
 than the one around it. Names are compared as mermaid.js compares them: an
-entity such as `#x;` is the same as the text that it puts in its place. The
+entity such as `#x;` is the same as the text that it puts in its place. A `"`
+and a `'` are taken as the same here, since mermaid.js writes the quotes of an
+HTML attribute as `'` (see
+[HTML attribute quotes](../../spec/docs/common.md#html-attribute-quotes)). The
 pinned mermaid.js gives a subgraph the direction of the first subgraph with its
 id, and 10.9.8 draws that of the first one that has a `direction` statement.
 10.9.8 does not count for a `swimlane-beta` diagram, so there the value of a
@@ -2432,16 +2435,18 @@ that has a `direction`, in a flowchart] [test: U+2028 in a direction statement
 of the third subgraph of an id, after a first without a `direction`, in a
 flowchart] [test: U+2028 in a direction statement of a subgraph whose id an
 earlier one writes as an entity, in a flowchart] [test: U+2028 in a direction
-statement of a subgraph after one with the same id without a `direction`, in a
-swimlane diagram] [test: U+2028 in a direction statement of a subgraph before
-one with the same id without a `direction`, in a swimlane diagram] [test: U+2028
-in a direction statement of a subgraph after others that have its id in one
-version each, in a flowchart] [test: U+2028 in a direction statement that
-another follows, after a subgraph with the same id without a `direction`, in a
-flowchart] [test: U+2028 in a direction statement of a subgraph around one with
-the same id without a `direction`, in a swimlane diagram] [test: U+2028 in a
-direction statement of a subgraph after one without a `direction` that has its
-id in some versions, in a swimlane diagram]
+statement of a subgraph whose id an earlier one writes with the other attribute
+quotes, in a flowchart] [test: U+2028 in a direction statement of a subgraph
+after one with the same id without a `direction`, in a swimlane diagram] [test:
+U+2028 in a direction statement of a subgraph before one with the same id
+without a `direction`, in a swimlane diagram] [test: U+2028 in a direction
+statement of a subgraph after others that have its id in one version each, in a
+flowchart] [test: U+2028 in a direction statement that another follows, after a
+subgraph with the same id without a `direction`, in a flowchart] [test: U+2028
+in a direction statement of a subgraph around one with the same id without a
+`direction`, in a swimlane diagram] [test: U+2028 in a direction statement of a
+subgraph after one without a `direction` that has its id in some versions, in a
+swimlane diagram]
 
 It does not apply either where a line break outside a directive, or a U+2028 or
 U+2029 that stays, stands between `direction` and the value, since the text
@@ -6836,23 +6841,27 @@ their `end`, has no `direction` statement, whatever a later one with that id
 holds: the pinned mermaid.js takes the direction of the first one, and a later
 one adds only its members. Two ids are the same as mermaid.js compares them,
 with each entity as the text that it puts in its place (see
-[Entities](../../spec/docs/common.md#entities)). A subgraph that holds at any
-depth a member with its own id which no earlier subgraph has (a nested subgraph,
-a vertex, or another member that the specification counts, such as the value of
-an `accTitle`) is an exception: it has no direction of its own only where no
-subgraph with its id has a `direction` statement, since the versions that draw
-such a figure draw it the same with `TB` and with `TD`, and the others reject
-both. So the header stays as written where the flowchart has such a subgraph,
-and is printed `TD` otherwise: with no subgraph, with only subgraphs that a link
-joins to the outside, that have a direction of their own, or that are empty. The
-members of a subgraph are those that the specification defines (a vertex that an
-earlier subgraph has belongs to that one; a nested subgraph is a member of the
-one around it, so its vertices are inside both), except that the value of an
-`accTitle` or `accDescr` statement and a `;`, which the list of the
-specification holds too, are no node of the figure: a subgraph that holds only
-them is empty, also where a `click` names the same id as such a value. A link to
-the id of the subgraph itself, or from it, does not join it to the outside, and
-a `subgraph` in a label, an id, or a comment is no subgraph. A subgraph name of
+[Entities](../../spec/docs/common.md#entities)). A `"` and a `'` are taken as
+the same here, since mermaid.js writes the quotes of an HTML attribute as `'`
+(see [HTML attribute quotes](../../spec/docs/common.md#html-attribute-quotes)).
+A subgraph that holds at any depth a member with its own id which no earlier
+subgraph has (a nested subgraph, a vertex, or another member that the
+specification counts, such as the value of an `accTitle`) is an exception: it
+has no direction of its own only where no subgraph with its id has a `direction`
+statement, since the versions that draw such a figure draw it the same with `TB`
+and with `TD`, and the others reject both. So the header stays as written where
+the flowchart has such a subgraph, and is printed `TD` otherwise: with no
+subgraph, with only subgraphs that a link joins to the outside, that have a
+direction of their own, or that are empty. The members of a subgraph are those
+that the specification defines (a vertex that an earlier subgraph has belongs to
+that one; a nested subgraph is a member of the one around it, so its vertices
+are inside both), except that the value of an `accTitle` or `accDescr` statement
+and a `;`, which the list of the specification holds too, are no node of the
+figure: a subgraph that holds only them is empty, also where a `click` names the
+same id as such a value, unless the value is also the id of a vertex or of a
+subgraph of the flowchart, which the subgraph then holds. A link to the id of
+the subgraph itself, or from it, does not join it to the outside, and a
+`subgraph` in a label, an id, or a comment is no subgraph. A subgraph name of
 one word, without a title or quotes, after more than one whitespace character
 (see [Subgraph header](#subgraph-header)) is a generated id in this rule, as the
 versions that draw the two headers differently read it. Every other version that
@@ -6878,6 +6887,8 @@ direction/header-tb-subgraph-word-is-no-subgraph] [fixture:
 direction/header-tb-with-direction-statement] [fixture:
 direction/header-td-kept] [fixture: direction/header-tb-unlinked-subgraph-kept]
 [fixture: direction/header-tb-subgraph-id-written-as-placeholder-kept] [fixture:
+direction/header-tb-subgraph-id-attribute-quotes-kept] [fixture:
+direction/header-tb-subgraph-acc-title-of-vertex-id-kept] [fixture:
 direction/header-graph-tb-unlinked-subgraph-kept] [fixture:
 direction/header-tb-subgraph-linked-out] [fixture:
 direction/header-tb-link-to-subgraph-id-kept] [fixture:

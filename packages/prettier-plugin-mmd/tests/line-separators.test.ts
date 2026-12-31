@@ -3023,6 +3023,11 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart TB\n  subgraph S\n    A\n  end\n  subgraph S\n    direction RL\n    B\n  end\n  subgraph S\n    direction LR [direction TB]\n    C\n  end\n",
   ],
   [
+    "U+2028 in a direction statement of a subgraph whose id an earlier one writes with the other attribute quotes, in a flowchart",
+    'flowchart TB\nsubgraph "<b a="v">"[T]\ndirection BT\nA\nend\nsubgraph "<b a=\'v\'>"[T]\ndirection LR\u2028[direction TB]\nB\nend\n',
+    'flowchart TD\n  subgraph "<b a="v">"[T]\n    direction BT\n    A\n  end\n  subgraph "<b a=\'v\'>"[T]\n    direction LR [direction TB]\n    B\n  end\n',
+  ],
+  [
     "U+2028 in a direction statement of a subgraph whose id an earlier one writes as an entity, in a flowchart",
     'flowchart TB\nsubgraph "#x;"[T]\ndirection BT\nA\nend\nsubgraph "ﬂ°x¶ß"[T]\ndirection LR\u2028[direction TB]\nB\nend\n',
     'flowchart TD\n  subgraph "#x;"[T]\n    direction BT\n    A\n  end\n  subgraph "ﬂ°x¶ß"[T]\n    direction LR [direction TB]\n    B\n  end\n',
@@ -3046,6 +3051,11 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 in a direction statement of a subgraph before one with the same id without a `direction`, in a swimlane diagram",
     "swimlane-beta TB\nsubgraph S\ndirection LR\u2028[direction TB]\nA\nend\nsubgraph S\nB\nend\n",
     "swimlane-beta TB\n  subgraph S\n    direction LR\u2028[direction TB]\n    A\n  end\n  subgraph S\n    B\n  end\n",
+  ],
+  [
+    "U+2028 in a direction statement of a flow whose id a later one writes with the other attribute quotes, in an agentflow diagram",
+    'agentflow-beta TB\nflow "<b a="v">"\ndirection LR\u2028[direction TB]\nA\nend\nflow "<b a=\'v\'>"\ndirection BT\nB\nend\n',
+    'agentflow-beta TB\n  flow "<b a="v">"\n    direction LR [direction TB]\n    A\n  end\n  flow "<b a=\'v\'>"\n    direction BT\n    B\n  end\n',
   ],
   [
     "U+2028 in a direction statement of a flow whose id a later one writes as its placeholder, in an agentflow diagram",
