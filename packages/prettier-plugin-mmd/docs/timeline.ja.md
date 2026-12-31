@@ -1729,6 +1729,9 @@ mermaid.js は section の名前を比べるので、字下げすると別の名
 [fixture: multi-line-statements/comment-line-before-event-white-space-indented]
 [fixture: multi-line-statements/comment-line-inside-title-white-space-kept]
 [fixture: multi-line-statements/comment-line-inside-title-whitespace-kept]
+[fixture: titles-and-sections/title-comment-line-before-hash-kept]
+[fixture: titles-and-sections/title-comment-line-before-line-start-hash-kept]
+[fixture: titles-and-sections/title-comment-line-before-hash-at-end-of-text-kept]
 
 event の `:` の後ろの隙間は、行をつなぐと、
 行の規則が無視する `;` が変わる所では、改行でも U+2028 でもコメント行でも、
