@@ -51,6 +51,7 @@ import {
   collectValueNodes,
   toAsciiLowerCase,
   walk,
+  isLineBreak,
 } from "./layout.ts"
 import type { GapRule } from "./atoms.ts"
 import type {
@@ -98,6 +99,7 @@ import {
   textRead,
   findStructuralToken,
   indexOutsideDirectives,
+  skipBlanks,
   skipBlanksAndDirectives,
 } from "./source.ts"
 
@@ -1681,17 +1683,33 @@ export function takesSpaceBetweenDirectives(
 
 /**
  * Whether the directive at `offset` touches a closed one and no space is added
- * between them, wherever they stand: a treeView counts such a space in its
- * indentation (docs/compatibility.md, Directives that touch each other).
+ * between them, since a treeView would count it in the indentation of a row
+ * (docs/compatibility.md, Directives that touch each other): before a directive
+ * that is not closed, which takes the row after it, on a line of only
+ * directives, and between a name in quotes, a class, or an icon and the next
+ * row or the end of the line. A name without quotes, an annotation, and a title
+ * take the space as their own text, and so does the inside of a statement.
  */
 export function keepsDirectivesTouching(
   source: Source,
   offset: number,
 ): boolean {
+  if (
+    source.root.body.type !== "TreeviewDiagram" ||
+    findDirectiveStartingAt(source, offset) === undefined ||
+    findPreviousTouchingDirective(source, offset) === undefined
+  )
+    return false
+  const end = skipBlanksAndDirectives(source, offset)
+  if (findDirectiveStartingAt(source, end) !== undefined) return true
+  const endsLine = end === source.text.length || isLineBreak(source.text[end])
+  const start = findWordEndBefore(source, offset)
+  if (start === 0 || isLineBreak(source.text[start - 1])) return endsLine
   return (
-    source.root.body.type === "TreeviewDiagram" &&
-    findDirectiveStartingAt(source, offset) !== undefined &&
-    findPreviousTouchingDirective(source, offset) !== undefined
+    findTokenEndingBefore(source, skipBlanks(source, start, offset))?.type !==
+      "RawText" &&
+    (endsLine ||
+      findStatementBefore(source.root.body, end + 1)?.range[0] === end)
   )
 }
 

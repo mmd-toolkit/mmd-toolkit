@@ -280,21 +280,23 @@ export function movesOffHeaderLine(
   if (section?.type !== "TreemapSection") return false
   // A directive that is not closed keeps the section on that line too: it takes
   // the line break that would be printed after it.
+  const followsUnclosed = findTriviaBetween(
+    source,
+    headerEnd,
+    treemapStatementRange(section)[0],
+  ).some(isUnclosedDirective)
   if (
     !kept.joined.has(headerLine) &&
     !kept.verbatim.has(headerLine) &&
-    !findTriviaBetween(
-      source,
-      headerEnd,
-      treemapStatementRange(section)[0],
-    ).some(isUnclosedDirective)
+    !followsUnclosed
   )
     return false
   const gap = textRead(source, headerEnd, treemapStatementRange(section)[0])
   if (gap.includes("\n")) return false
   // Where one of the lines printed with that of the header is printed as
   // written, they all are, with the whitespace before the section; a line that
-  // is laid out has one space there, or none where the two touch.
+  // is laid out has one space there, or none where the two touch or a directive
+  // that is not closed takes it.
   const sectionColumns = holdsVerbatimLine(
     source,
     kept,
@@ -302,7 +304,9 @@ export function movesOffHeaderLine(
     findKeptStretchEnd(source, lines, kept),
   )
     ? gap.length
-    : Math.min(gap.length, 1)
+    : followsUnclosed
+      ? 0
+      : Math.min(gap.length, 1)
   for (const line of rest) {
     const row = line.statements.find(
       (item) => item.type === "TreemapSection" || item.type === "TreemapLeaf",

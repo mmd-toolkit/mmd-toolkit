@@ -19224,6 +19224,7 @@ pie/directives-and-semicolons/touching-each-other-before-comment-spaced]
 agentflow/directives/touching-each-other-after-comment-mark-spaced] [fixture:
 kanban/directives/touching-each-other-use-tabs-spaced] [fixture:
 ishikawa/inline-directives/touching-each-other-use-tabs-spaced] [fixture:
+treeview/directives/touching-each-other-use-tabs-spaced] [fixture:
 treemap/directives/touching-each-other-use-tabs-spaced] [fixture:
 pie/directives-and-semicolons/touching-each-other-header-line-spaced] [fixture:
 er/directives/touching-each-other-between-statements-spaced] [fixture:
@@ -19289,22 +19290,26 @@ it makes two after a word `title`, which mermaid.js then reads as a title, or it
 is one more than the one character of whitespace that mermaid.js reads between
 two units.
 
-In a `treeView` diagram, no space is added between directives that touch,
-wherever they stand. mermaid.js counts the whitespace before an item as its
-indentation, so a space between the directives of a line of only directives
-makes it reject the diagram, and one between those before a directive that is
-not closed moves the next item under another one. Elsewhere on a line the space
-would draw the same, and is left out too, so that the diagram type has one form.
+In a `treeView` diagram, mermaid.js counts the whitespace before an item as its
+indentation, so the directives stay touching where the space would be read as
+one. After a name in quotes, a class, an icon, or a description block at the end
+of a line, and on a line of only directives, mermaid.js rejects the diagram with
+the space or reads the next item one level deeper. Before a directive that is
+not closed, which takes the line break after it, the space moves the next item
+under another one. After a description block they stay touching also where the
+block is printed as an `accDescr:` line. Elsewhere on a line, as before the `##`
+of a description, the space is added as in the other diagram types.
 
 [fixture: treeview/directives/touching-each-other-own-line-kept] [fixture:
+treeview/directives/touching-each-other-at-line-ends-kept] [fixture:
+treeview/directives/touching-each-other-after-one-line-block-kept] [fixture:
 treeview/statements-one-per-line/touching-directives-between-rows-stay-touching]
 [fixture:
 treeview/statements-one-per-line/touching-directives-before-an-unclosed-one-stay-touching]
 [fixture:
 treeview/statements-one-per-line/box-touching-directives-before-an-unclosed-one-stay-touching]
-[fixture: treeview/directives/touching-each-other-before-annotation-kept]
-[fixture: treeview/directives/touching-each-other-use-tabs-kept] [fixture:
-treeview/directives/touching-each-other-in-description-block-kept]
+[fixture: treeview/directives/touching-each-other-before-annotation-spaced]
+[fixture: treeview/directives/touching-each-other-in-description-block-spaced]
 
 ## Directives at the end of a line
 

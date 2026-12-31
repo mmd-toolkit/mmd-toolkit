@@ -54024,7 +54024,7 @@ const directiveAtTheStartFormExamples: readonly (readonly [
   [
     "two directives that touch at the start of the text of a treeView node",
     "treeView-beta\nR\n  %%{x}%%%%{y}%%A  b\n",
-    "treeView-beta\n  R\n    %%{x}%%%%{y}%%A  b\n",
+    "treeView-beta\n  R\n   %%{x}%% %%{y}%%A  b\n",
   ],
   [
     "a directive that holds a line break at the start of the text of a treeView node",

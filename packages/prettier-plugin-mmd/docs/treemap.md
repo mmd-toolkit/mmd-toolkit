@@ -85,7 +85,12 @@ treemap/header/unclosed-directive-before-a-moved-section] [fixture:
 treemap/header/unclosed-directive-before-a-section-of-one-line-moved] [fixture:
 treemap/header/unclosed-directive-before-a-section-with-a-child-kept] [fixture:
 treemap/header/closed-then-unclosed-directive-before-a-moved-section] [fixture:
-treemap/header/section-moved-with-its-children] [fixture:
+treemap/header/unclosed-directive-before-a-section-moved-with-tab-indentation]
+[fixture:
+treemap/header/closed-then-unclosed-directive-before-a-section-moved-with-tab-indentation]
+[fixture:
+treemap/header/unclosed-directive-before-a-section-and-an-accessibility-line]
+[fixture: treemap/header/section-moved-with-its-children] [fixture:
 treemap/header/section-moved-with-a-one-column-step] [fixture:
 treemap/header/section-kept-with-written-spaces] [fixture:
 treemap/header/two-line-section-moved-with-written-spaces] [fixture:

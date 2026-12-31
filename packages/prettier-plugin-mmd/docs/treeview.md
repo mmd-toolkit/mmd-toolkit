@@ -2140,10 +2140,10 @@ the other `\u` forms are the characters of that number.
 | `%%{x}%%  T\u0085`        | `%%{x}%% T\u0085`   | `%%{x}%% T\u0085`     | `%%{x}%% T\u0085`   |
 | `%%{x}%%  %%{y}%%  T  `   | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T` |
 | `%%{x}%%  %%{y}%%  T`     | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
-| `%%{x}%%%%{y}%%  T  `     | `%%{x}%%%%{y}%% T`  | `%%{x}%%%%{y}%% T  `  | `%%{x}%%%%{y}%% T`  |
+| `%%{x}%%%%{y}%%  T  `     | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T` |
 | `%%{x}%%  %%{y}%%T  `     | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T` |
 | `%%{x}%% %%{y}%%T`        | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
-| `%%{x}%%%%{y}%%T`         | `%%{x}%%%%{y}%% T`  | `%%{x}%%%%{y}%% T`    | `%%{x}%%%%{y}%% T`  |
+| `%%{x}%%%%{y}%%T`         | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
 | `%%{x}%%  `               | as written          | as written            | as written          |
 | `%%{x}%%\t`               | as written          | as written            | as written          |
 | `%%{x}%%  %%{y}%%  `      | as written          | as written            | as written          |
@@ -2159,15 +2159,13 @@ directive, which stay, and a U+0085 at the end, which stays; a U+0085 after the
 directive has the one space before it. An `accTitle:` or `accDescr:` line has
 one space after the directive there too, and keeps the whitespace at its end. A
 title or such a line that starts with two directives and holds text after them
-has one space after the second, and between the two where whitespace stands
-there; directives that touch stay touching (see
-[Directives that touch each other](./compatibility.md#directives-that-touch-each-other)).
-Where whitespace stands between the two, the whitespace at the end stays
-(`title %%{x}%%  %%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T  `); where
-they touch, a title loses it (`title %%{x}%%%%{y}%%  T  ` is printed
-`title %%{x}%%%%{y}%% T`) and an `accTitle:` or `accDescr:` line keeps it. The
-directive is a block comment between the keyword and the text, and Prettier
-prints one space on each side of a block comment between two things (see
+has one space between them and one after the second. Where whitespace stands
+between the two, the whitespace at the end stays (`title %%{x}%%  %%{y}%%  T  `
+is printed `title %%{x}%% %%{y}%% T  `); where they touch, a title loses it
+(`title %%{x}%%%%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T`) and an
+`accTitle:` or `accDescr:` line keeps it. The directive is a block comment
+between the keyword and the text, and Prettier prints one space on each side of
+a block comment between two things (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 A title of directives and spaces or a tab only stays as written.
 
