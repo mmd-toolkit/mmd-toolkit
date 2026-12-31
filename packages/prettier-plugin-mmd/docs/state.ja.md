@@ -362,10 +362,13 @@ Prettier は、ブロックの中の行を、何を持つ行でも同じ段に�
 
 ディレクティブだけの本体は、`{` の行に書かれていればその行に残し、
 波括弧の中に空白を置きません。
-1 行の、ディレクティブだけを持つ説明ブロックと同じです。
 `state X { %%{init: {}}%% }` は `state X {%%{init: {}}%%}` と印字します。
 `}` が次の行にあっても同じです。
-[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)を参照。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
+Prettier は、コメントだけを持つ 1 行の波括弧を `{/* c */}` と印字するためです。
+ディレクティブだけを持つ 1 行の説明ブロックにも、空白はありません。
+詳しくは [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)
+を参照してください。
 コメントは単独の行に置くので、コメントだけの本体は本体として印字します。
 
 [fixture: composite-states/empty-body-directive-and-comment]
@@ -477,28 +480,31 @@ accDescr {}
 
 ### Header
 
-ヘッダーの綴り、`stateDiagram` と `stateDiagram-v2` は書かれたまま残します。
-ほかのヘッダーの名前と同じです。
-（[ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)を参照）。
+`stateDiagram` は `stateDiagram-v2` と印字します。
+[規則 3](./printed-form.ja.md#3-綴り)が与える形で、
 mermaid.js の文書の例は `stateDiagram-v2` を 17 回、`stateDiagram` を 5 回使い、
-固定版の mermaid.js はどちらも同じ図に描きます。
-テキストが `state.defaultRenderer` を `dagre-d3` にするとき、
-対象にする版の 1 つは 2 つを違って描くので、
-そのテキストでは一方を他方に書き換えません。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
-これを設定しないテキストでも、ヘッダーは書かれたまま残します。
+対象にするどの版も両方を同じに描きます。
+テキストが `state.defaultRenderer` を `dagre-wrapper` 以外にするときは、
+2 つの名前が別の描画処理を選ぶことがあるので、書かれた名前を保ちます。
+`state` が対応表でも `null` でもないとき、
+1 つだけの `init` ディレクティブに `config` があるとき、
+整形ツールが設定を読み落とし得るときも保ちます（詳しくは
+[ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)）。
 
-[fixture: header/spellings-kept] [fixture: indentation/header-without-v2-kept]
+[fixture: header/spellings-renamed]
+[fixture: indentation/header-without-v2-renamed]
+[fixture: header/state-diagram-renamed]
+[fixture: header/state-diagram-kept-with-renderer]
+[fixture: header/state-diagram-kept-with-list-settings]
+[fixture: header/state-diagram-kept-with-directive-config]
 
 入力（エスケープ表記）: `"stateDiagram\nSTATE \"legacy\" AS old"`.
 
 出力
-([header/spellings-kept-output.mmd](../tests/fixtures/state/header/spellings-kept-output.mmd)):
+([header/spellings-renamed-output.mmd](../tests/fixtures/state/header/spellings-renamed-output.mmd)):
 
 ```mmd
-stateDiagram
+stateDiagram-v2
   state "legacy" as old
 ```
 
@@ -509,6 +515,7 @@ stateDiagram
 その中には、`<<choice>>`、`<<fork>>`、`<<join>>` と印字する `<<CHOICE>>`、
 `<<FORK>>`、`<<JOIN>>`、`accTitle:`、`accDescr:` と印字する `ACCTITLE:`、
 `ACCDESCR:` と、`AS`、`END`、`DIRECTION TB` があります。
+向きの値の `bt` と `rl` は `BT` と `RL` と印字します。
 右側のノートの位置 `RIGHT OF` は、例が書くとおりの `right of` と印字します。
 mermaid.js は、位置が書かれたまま `left of` のノートだけを左に描き、
 ほかのノートはすべて右に描きます。
@@ -531,6 +538,7 @@ mermaid.js は、位置が書かれたまま `left of` のノートだけを左�
 [fixture: keyword-case/pseudo-states-one-form]
 [fixture: keyword-case/accessibility-alias-direction-one-form]
 [fixture: keyword-case/note-right-of-one-form]
+[fixture: keyword-case/direction-values-one-form]
 
 入力（エスケープ表記）:
 `"stateDiagram-v2\nACCTITLE: title\nACCDESCR: description\nstate \"x\" AS y\nDIRECTION TB\nnote LEFT OF y: left\nnote RIGHT OF y: right\nnote left of y\nbody\nEND NOTE"`.
@@ -631,11 +639,26 @@ flowchart と違って、説明ブロックの後ろに続くものは、
 [fixture: statements-one-per-line/line-with-semicolon-kept]
 [fixture: statements-one-per-line/line-with-ignored-semicolon-kept]
 
-そのような行にある複合状態の `}` が、行の上で後ろに文を従えているときは、
-`}` を行に残します。
+複合状態の `}` が印字した行の上でほかのテキストの後ろに続く行は（空の複合状態の
+`}` は、`{` の行に続きます）、
+行の規則がその行のどの `;` も無視できないときに分けます。
+行をどこで改めても無視できないというのは、行に `style` か `classDef`、
+その後の `:`、`#`、`;` がそろっていないことです。
+そのとき mermaid.js は、新しい行のどの `;` も、1 行のときと同じように読みます。
+そこで、その行は `;` のない行と同じように印字し、
+各 `}` と各文を別の行に置きます。
+ただし、空の複合状態の `}` は `{` の行に残ります。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) が与える形です。
+
+[fixture: statements-one-per-line/line-with-semicolon-split-at-closing-brace]
+[fixture: statements-one-per-line/line-with-semicolon-split-at-empty-block]
+[fixture:
+statements-one-per-line/line-with-semicolon-split-at-closing-brace-of-an-alias]
+
+規則が行の `;` を無視できるときは、後ろに文がある `}` を行に残します。
 単独の行に移すと、文が `;` のない行に残ってしまうからです。
 
-[fixture: statements-one-per-line/line-with-semicolon-closing-brace-kept]
+[fixture: statements-one-per-line/line-with-ignored-semicolon-closing-brace-kept]
 
 入力
 ([statements-one-per-line/split-input.mmd](../tests/fixtures/state/statements-one-per-line/split-input.mmd)):
@@ -863,7 +886,7 @@ Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字し�
 
 `classDef` と `style` の文の、最初のスタイルの前にあるディレクティブは、
 [ディレクティブ](#ディレクティブ) のとおり両側に空白 1 つを置きます。
-`style A %%{init: {}}%%fill:#f00` は `style A %%{init: {}}%% fill:#f00`
+`style A %%{init: {}}%%fill:#f00` は `style A %%{init: {}}%% fill: #f00`
 と印字します。
 mermaid.js はディレクティブを取り除き、この文を読む対象の版はどれも、
 2 つの形を同じに描きます。
@@ -1024,10 +1047,23 @@ Prettier が CSS の `font-family:a\ ,b` を `font-family: a\, b;`
 [fixture: whitespace-between-tokens/style-colon-escaped-space-kept]
 [fixture: whitespace-between-tokens/style-colon-escaped-space-run-dropped]
 
-文の中の最後のスタイルの終わりより前にディレクティブがあるとき、
-空白だけのスタイルがあるとき、スタイルに改行があるか、
-行に保つ `;` があるときは、文のスタイルを書かれたままにします。
+スタイルを始める `,` とその `:` の間に、
+周りが空白とタブだけのディレクティブがあるとき、空白だけのスタイルがあるとき、
+スタイルにディレクティブの外の改行があるか、行に保つ `;` があるときは、
+文のスタイルを書かれたままにします。
+文の中のほかのディレクティブは、スタイルを書かれたまま残す理由になりません。
+ディレクティブはその場に残し、mermaid.js はそれを除いてスタイルを読むので、
+隙間は整えて印字します。
+ただし、ディレクティブが名前を終わらせる所、`:` に接する所、値を始める所では、
+`:` の周りの空白を書かれたまま残します。
 ただし、[複数行の文](#複数行の文)のとおりに行をつなぐ文は除きます。
+2 つのスタイルの間の `,` に接するディレクティブはそこに残し、その両側の隙間は、
+ディレクティブがないときと同じに印字します。
+`style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` は
+`style A fill: #f00%%{x}%%, %%{y}%% stroke: #333` と印字します。
+ディレクティブの中の `,` は、スタイルを区切りません。
+`style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` は
+`style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue` と印字します。
 最初のスタイルの前の隙間のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 その隙間に改行が残るときは、そこのディレクティブを理由に、
@@ -1121,8 +1157,8 @@ U+2028 と U+2029 より前にある、ディレクティブを始めない `%%`
 `:b` がその値なので、`style A fill: red, : :b` と印字します。
 `style A fill:red,:` のように `:` の後ろに何もないときは、
 後ろに空白を足しません。
-`,` と `:` の間にディレクティブがあれば、
-ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+`,` と `:` の間に、周りが空白とタブだけのディレクティブがあれば、
+文のスタイルを書かれたまま残します。
 
 [fixture: whitespace-between-tokens/style-colon-after-comma-touching]
 [fixture: whitespace-between-tokens/style-colon-after-comma-spaced]
@@ -1216,8 +1252,9 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 文を終わらせる `;` は落とし、その前のスタイルも同じに読みます。
 `classDef k a:hover {color:red};` は、
 `classDef k a:hover {color:red}` と印字します。
-そのようなスタイルの中のディレクティブは、
-ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+そのようなスタイルの中のディレクティブは、文を書かれたまま残す理由になりません。
+`classDef k fill:red ,  a:hover {col%%{init: {}}%%or:red};` は
+`classDef k fill: red, a:hover {col%%{init: {}}%%or:red}` と印字します。
 
 [fixture: whitespace-between-tokens/class-def-rule-semicolon-kept]
 [fixture: whitespace-between-tokens/class-def-rule-directive-kept]
@@ -2729,9 +2766,13 @@ stateDiagram-v2
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白、タブ、フォームフィードは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードは、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -2741,14 +2782,14 @@ stateDiagram-v2
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の空白、
+タブ、フォームフィードの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
-U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
-行末の空白とタブを残します。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、行末の空白、
+タブ、フォームフィードを残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -2777,7 +2818,9 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+テキストの行末の、空白、タブ、
+フォームフィードでない空白文字（たとえば no-break space）を、
+書かれたまま残します。
 ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
 空白やタブがその位置にあるときと同じ形で印字します。
 最後でないテキスト行の行末では、no-break space と U+3000 は、
@@ -2831,6 +2874,7 @@ Prettier が関数本体の文を印字する形です。
 
 除かれるテキストを含むスタイルでは、コロン前後の空白を書かれたまま保ちます。
 削除できる末尾のセミコロンは、`classDef` では削除し、`style` では残します。
+それぞれの理由は、除かれるテキストのない文についてこの節で述べるものと同じです。
 ディレクティブ内のコロンは CSS のコロンではなく、ディレクティブがあっても、
 スタイルのコロンの前のエスケープは途切れません。
 
@@ -3117,6 +3161,14 @@ mermaid.js が読み飛ばすからです。
 [fixture: multi-line-statements/next-line-split-direction-style]
 [fixture: multi-line-statements/next-line-split-direction-state]
 
+複合状態の開きの行を除き、
+コメントやディレクティブの隣で残る改行の前の空白とタブも残します。
+mermaid.js が改行を文の中の空白として読むために要ることがあるからです。
+`A -->`、空白、コメント行、`B` は、その空白がないと拒否されます。
+
+[fixture: multi-line-statements/space-before-a-line-break-kept] [fixture:
+multi-line-statements/space-before-a-comment-line-after-an-opening-brace-dropped]
+
 `accTitle:` や `accDescr:` の次行の値は、結合すると方向文になる場合、
 改行と通常の継続行の字下げを保ちます。
 この列の理由は、
@@ -3360,7 +3412,7 @@ mermaid.js が行を読む前にディレクティブを取り除くので、数
 そこの `fill:red,font-family:A   B` は `fill: red, font-family: A B`
 です（[トークンの間の空白](#トークンの間の空白)を参照）。
 行の終わりのディレクティブの後につなげた style は、
-そのディレクティブと 1 行に書いたときと同じに、書かれたまま残します。
+そのディレクティブと 1 行に書いたときと同じに印字します。
 文の行に残る `;` があるときは、書かれたまま残します。
 削除する `;` は数えません。
 削除する条件は、
@@ -3368,16 +3420,22 @@ mermaid.js が行を読む前にディレクティブを取り除くので、数
 `classDef c`、コメント行、`fill:red;` は、
 最後の行を `fill: red` として印字します。
 複数行のノートの段落の余白は、[ノート](#ノート)の限定規則に従います。
+閉じていないディレクティブの後では、ディレクティブが取る改行と字下げを、
+書かれたまま印字します。
+詳しくは、
+[閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+を参照してください。
 
+[fixture: multi-line-statements/unclosed-directive-line-break-kept]
 [fixture: multi-line-statements/accdescr-text-runs-collapsed]
 [fixture: multi-line-statements/acctitle-text-runs-kept]
 [fixture: multi-line-statements/description-text-runs-kept]
 [fixture: multi-line-statements/transition-label-runs-kept]
 [fixture: multi-line-statements/note-text-runs-kept]
 [fixture: multi-line-statements/quoted-name-runs-kept]
-[fixture: multi-line-statements/classdef-runs-after-directive-kept]
+[fixture: multi-line-statements/classdef-runs-after-directive]
 [fixture: multi-line-statements/classdef-runs-after-comment-line-formatted]
-[fixture: multi-line-statements/style-runs-after-directive-kept]
+[fixture: multi-line-statements/style-runs-after-directive]
 [fixture: multi-line-statements/style-runs-after-comment-line-formatted]
 [fixture: multi-line-statements/style-commas-after-comment-line-formatted]
 [fixture: multi-line-statements/classdef-after-comment-line-with-semicolon-kept]
@@ -4039,12 +4097,6 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 
   [corpus fixture: state/lex-direction-line-same-line-transition]
   [fixture: whitespace-between-tokens/direction-line-text-kept]
-
-- ヘッダーの綴り。
-  `stateDiagram` か `stateDiagram-v2`。
-
-  [corpus fixture: state/header-v1]
-  [fixture: indentation/header-without-v2-kept] [fixture: header/spellings-kept]
 
 `class` 文の CSS クラスも書かれたまま残します。
 `class A alpha  beta` の 2 つの空白は残ります。

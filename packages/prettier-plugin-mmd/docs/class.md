@@ -115,9 +115,13 @@ in `%%{init: {}}%% }`, goes to a line of its own as a member line does.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the member lines
 one level deeper than the line of the class and the separate closing `}` at the
 level of the class, as Prettier prints the lines inside a block, and a comment
-before the closing `}` on a line of its own.
+before the closing `}` on a line of its own. After a directive that is not
+closed, the line breaks and the indentation that it takes are printed as written
+instead (see
+[A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
 
-[fixture: member-bodies/directive-before-closing-brace-own-line] [fixture:
+[fixture: member-bodies/compat-unclosed-directive-joins-body-line] [fixture:
+member-bodies/directive-before-closing-brace-own-line] [fixture:
 member-bodies/comment-and-directives-before-closing-brace] [fixture:
 member-bodies/directive-only-before-closing-brace] [fixture:
 member-bodies/one-line-body-directive-before-closing-brace] [fixture:
@@ -163,15 +167,30 @@ strings, in which `\n` is a line break:
 [fixture: member-bodies/empty-whitespace-line-unified]
 
 A body without members that holds a directive keeps it: on one line, the body
-stays on the line of the class. A comment stands on a line of its own (a `%%` on
+stays on the line of the class, with one space inside each brace, and one space
+between two directives.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space inside
+the braces, as Prettier prints `{/* c */}` for braces on one line that hold only
+a comment. mermaid.js removes a directive before it reads the braces, so some of
+the versions that count reject `class A {%%{x}%%}`, as they reject `class A {}`,
+and every version that counts rejects `class C:::c {%%{x}%%}` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A space inside one brace is enough for them, and both braces get one, as
+Prettier puts a space inside both braces of `x = { y }` or inside neither. A
+directive that is not closed takes the text after it, so the whitespace that it
+takes stays as written, and no space is added before the `}`: `class F {%%{x y}`
+is printed `class F { %%{x y}`. A comment stands on a line of its own (a `%%` on
 the line of the `{` is a member), so a body with only a comment is written over
 several lines, and printed as a body; so is a body with a directive on a line of
 its own. Line breaks that only follow directives that end their lines are joined
 (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
-`class A {%%{x}%%` with `}` on the next line is printed `class A { %%{x}%%}`.
+`class A {%%{x}%%` with `}` on the next line is printed `class A { %%{x}%% }`.
 
 [fixture: member-bodies/empty-unified] [fixture:
+member-bodies/body-with-only-directives] [fixture:
+member-bodies/unclosed-directive-space-kept] [fixture:
+member-bodies/unclosed-directive-no-space-added] [fixture:
 member-bodies/comment-only-over-lines-kept] [fixture:
 member-bodies/directive-only-over-lines-kept] [fixture:
 member-bodies/empty-body-after-a-directive-at-line-end] [fixture:
@@ -289,7 +308,7 @@ classDiagram
   class C:::c { }
   class D { }
   class E { }
-  class F { %%{init: {}}%%}
+  class F { %%{init: {}}%% }
 ```
 
 ### Blank lines
@@ -602,10 +621,11 @@ prints for the CSS of each, which is as written (`fill: fill#f00;` and
 whitespace-between-tokens/style-words-as-written] [fixture:
 whitespace-between-tokens/style-words-run-spaced]
 
-A statement with a comment or a directive between its words keeps them as
-written.
+A statement with a comment between its words keeps them as written. A directive
+between two words does not: `style A fill   %%{init: {}}%%  #f00` is printed
+`style A fill %%{init: {}}%% #f00`.
 
-[fixture: whitespace-between-tokens/style-words-directive-kept]
+[fixture: whitespace-between-tokens/style-words-directive]
 
 A backslash does not escape a `,` here: `fill:a\,b ,stroke:c` is printed
 `fill: a\, b, stroke: c`.
@@ -661,10 +681,21 @@ both orders: `classDef c fill:abc\  ,stroke:green` is printed
 whitespace-between-tokens/class-def-backslash-at-end-kept] [fixture:
 whitespace-between-tokens/class-def-before-class-backslash-space-kept]
 
-The styles of a statement stay as written where a directive stands inside the
-statement, before the end of its last style, where a style is all whitespace, or
-where a style holds a line break or its line holds a kept `;`. A directive in
-the gap before the first style is placed as under
+The styles of a statement stay as written where a directive stands between the
+`,` that starts a style and its `:`, with only spaces and tabs around it, where
+a style is all whitespace, or where a style holds a line break outside a
+directive or its line holds a kept `;`. Any other directive inside the statement
+does not keep its styles as written: the directive stays where it stands, and
+since mermaid.js reads the styles without it, their gaps are printed, except
+that a `:` keeps the whitespace around it where a directive ends the name before
+it, stands beside it, or starts the value. A directive beside a `,` between two
+styles stays there, and the gap on each side of it is printed as it is without
+the directive: `style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` is printed
+`style A fill: #f00%%{x}%%, %%{y}%% stroke: #333`. A `,` inside a directive
+separates no two styles:
+`style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` is printed
+`style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue`. A directive in the
+gap before the first style is placed as under
 [Directives](./flowchart.md#directives). A directive after the last style is no
 part of the statement, which is formatted as usual. Where a `:` of the statement
 stands before it, a `%%` that starts no directive and stands before any U+2028
@@ -679,11 +710,7 @@ A `%%` that no `:` of the statement precedes is a comment, and the run before it
 is printed as one space, with the text after it as written
 (`style A fill  %%  c  #f00` is printed `style A fill %%  c  #f00`, and
 `style A fill  %%  c:d  e`, whose `:` follows the `%%`, is printed
-`style A fill %%  c:d  e`). `style A fill:#f00 %%{x}%% ,color:white` stays as
-written, since some of the versions of mermaid.js that count draw different
-styles for `style A fill: #f00 %%{x}%%, color: white` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A line that holds a kept `;` stays as written, since
+`style A fill %%  c:d  e`). A line that holds a kept `;` stays as written, since
 `style A fill:#f00;color:white;` with the spacing of rule 1,
 `style A fill: #f00; color: white;`, is rejected in every version that counts
 (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
@@ -699,7 +726,7 @@ whitespace-between-tokens/style-comment-mark-and-directive-after-last-style-form
 whitespace-between-tokens/style-percent-earlier-colon-spaced] [fixture:
 whitespace-between-tokens/style-no-colon-comment-spaced] [fixture:
 whitespace-between-tokens/style-no-colon-before-comment-spaced] [fixture:
-whitespace-between-tokens/style-comma-beside-directive-kept] [fixture:
+whitespace-between-tokens/style-comma-beside-directive] [fixture:
 whitespace-between-tokens/style-colon-and-comma-spaced]
 
 A U+2028 or U+2029 among the styles keeps the statement as written: mermaid.js
@@ -735,8 +762,8 @@ as above). `style A fill:red,:b` and `style A fill:red ,  :  b` are printed
 of the empty name and `:b` is its value, so it is printed
 `style A fill: red, : :b`; where nothing follows the `:`, as in
 `style A fill:red,:`, no space is added after it. A directive between the `,`
-and the `:` leaves the statement as written, as a directive inside any other
-style does.
+and the `:`, with only spaces and tabs around it, leaves the styles of the
+statement as written.
 
 [fixture: whitespace-between-tokens/style-colon-after-comma-touching] [fixture:
 whitespace-between-tokens/style-colon-after-comma-spaced] [fixture:
@@ -828,8 +855,9 @@ selector differently in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
 10.9.8 draws both forms of the attribute selector the same, since the `style`
 attribute holds no rule, and a browser drops the style in both. A directive
-inside such a style leaves the statement as written, as it does inside any other
-style.
+inside such a style does not keep the statement as written:
+`style A div:not([x="a,  %%{init: {}}%% b  c"]) {background:yellow}` is printed
+`style A div:not([x="a,  %%{init: {}}%% b  c"]) {background: yellow}`.
 
 [fixture: whitespace-between-tokens/style-rule-comma-in-selector-kept] [fixture:
 whitespace-between-tokens/style-string-comma-kept] [fixture:
@@ -851,8 +879,9 @@ settings compares by value an attribute that holds them (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 A `%%` after the style is part of the last style, outside the parentheses:
 `style A fill:url(a ,  b) %% c` is printed `style A fill: url(a ,  b) %% c`, and
-a directive inside the parentheses leaves the statement as written, as it does
-inside any other style.
+a directive inside the parentheses does not keep the statement as written:
+`style A fill:url(a %%{init: {}}%% ,  b)` is printed
+`style A fill: url(a %%{init: {}}%% ,  b)`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this form for
 spaces and tabs beside a `,`: Prettier prints a `,` of a CSS declaration inside
 `url(` and inside a comment as written (`url(a ,  b)` and `url(a,b)` stay), and
@@ -998,8 +1027,11 @@ attribute selector stays as written, with the whitespace around it, as in a
 `classDef k div:not([x="a,  b  c"]) {background: yellow}`. The other form draws
 the attribute selector differently in 11.7.0, 11.17.2, 12.0.0, and 12.3.0 (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
-10.9.8 rejects both forms. A directive inside such a style leaves the statement
-as written, as it does inside any other style.
+10.9.8 rejects both forms. A directive inside such a style does not keep the
+statement as written:
+`classDef k div:not([x="a,  %%{init: {}}%% b  c"]) {background:yellow}` is
+printed
+`classDef k div:not([x="a,  %%{init: {}}%% b  c"]) {background: yellow}`.
 
 [fixture: whitespace-between-tokens/class-def-rule-comma-in-selector-kept]
 [fixture: whitespace-between-tokens/class-def-rule-directive-kept]
@@ -1026,7 +1058,9 @@ which is not closed; `classDef k content:"a\\",  b:c` is printed
 A `%% c` after the last style is part of that style, after the string:
 `classDef k content:"a ,  b" %% c` is printed
 `classDef k content: "a ,  b" %% c`. A directive inside the string or between
-the styles leaves the statement as written, as it does inside any other style.
+the styles does not keep the statement as written:
+`classDef k content:"a %%{init: {}}%% ,  b"` is printed
+`classDef k content: "a %%{init: {}}%% ,  b"`.
 
 [fixture: whitespace-between-tokens/class-def-string-comma-kept] [fixture:
 whitespace-between-tokens/class-def-string-end-kept] [fixture:
@@ -1093,9 +1127,10 @@ and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A `%% c` after the last style is part of that style:
 `classDef k fill:rgb(1 ,  2,3) %% c` is printed
-`classDef k fill: rgb(1 , 2,3) %% c`. A directive inside the styles leaves the
-statement as written, as it does inside any other style, and so does a U+2028 or
-U+2029 among them.
+`classDef k fill: rgb(1 , 2,3) %% c`. A directive inside the styles does not
+keep the statement as written: `classDef k fill:rgb(1 ,  %%{init: {}}%% 2,3)` is
+printed `classDef k fill: rgb(1 , %%{init: {}}%% 2,3)`. A U+2028 or U+2029 among
+the styles leaves the statement as written.
 
 [fixture: whitespace-between-tokens/class-def-member-comma-kept] [fixture:
 whitespace-between-tokens/class-def-member-comma-gaps-kept] [fixture:
@@ -2140,9 +2175,9 @@ from that `{`, and a name after directives that go on a line of their own (see
 from its own line: ``namespace `A` { %%{init: {}}%% class `B` }`` is printed
 with `%%{init: {}}%%` and `class B` on two lines inside the namespace. A name
 before a `{` is judged up to that `{`: ``class `A` { %%{init: {}}%% }`` is
-printed `class A { %%{init: {}}%%}`. The directives between a name inside a body
-and the `}` of that body are printed on a line of their own, so that name keeps
-no backquotes for them. A `}` that closes no body, such as one of a type
+printed `class A { %%{init: {}}%% }`. The directives between a name inside a
+body and the `}` of that body are printed on a line of their own, so that name
+keeps no backquotes for them. A `}` that closes no body, such as one of a type
 argument, ends no line: ``class `A`~}~ %%{init: {}}%%`` keeps its backquotes.
 
 [fixture: quotes/name-before-a-body-with-a-member-of-a-comment-mark-kept]
@@ -2441,22 +2476,25 @@ classDiagram
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-The spaces and tabs at the end of a line of text are dropped, as the row The end
-of a line of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
-since the figure of every version that counts is the same without them (see
+The spaces, tabs, and form feeds at the end of a line of text are dropped, since
+the figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where the Db of the pinned version holds them at the end of a line, the change
-is an exception of the kind that
+Spaces and tabs are dropped as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, and a form
+feed is printed as a space is there, as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says. Where the Db of the pinned version holds them at the end of a line, the
+change is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. A run of spaces and tabs before a closed directive that only other
-directives or the `}` of the block follow on its line becomes one space, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. A U+2028 or a U+2029 does not end
-a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line. A line of text
-that a comment line after U+2028 or U+2029 joins to the line before it keeps the
-spaces and tabs at its end, except where only whitespace follows up to a `}` on
-a line of its own (see
+defines. A run of spaces, tabs, and form feeds before a closed directive that
+only other directives or the `}` of the block follow on its line becomes one
+space, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one
+space before a comment after something on its line. A U+2028 or a U+2029 does
+not end a line of the text, so one between parts of the text stays as written,
+with the spaces and tabs between it and the text before it on its line. A line
+of text that a comment line after U+2028 or U+2029 joins to the line before it
+keeps the spaces, tabs, and form feeds at its end, except where only whitespace
+follows up to a `}` on a line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
@@ -2476,12 +2514,13 @@ among that whitespace and text stands on the line of the `{`. The block stays as
 written, though, after another `;` with only whitespace and directives between
 them. Where the block does not stay as written and no directive follows the `;`,
 one space stands before the `}` where whitespace stood on either side of the
-`;`. The formatter keeps other whitespace at the end of a line of text, such as
-a no-break space, as written where the block keeps its braces and something
-other than whitespace follows it before the `}`. Elsewhere, and where the only
-line of text stands on the line of the `{`, it prints it as it prints spaces and
-tabs there. At the end of a line of text other than the last, a no-break space
-and a U+3000 change the accessible text, so they stay as written.
+`;`. The formatter keeps a whitespace character other than a space, a tab, or a
+form feed at the end of a line of text, such as a no-break space, as written
+where the block keeps its braces and something other than whitespace follows it
+before the `}`. Elsewhere, and where the only line of text stands on the line of
+the `{`, it prints it as it prints spaces and tabs there. At the end of a line
+of text other than the last, a no-break space and a U+3000 change the accessible
+text, so they stay as written.
 
 [test: accessibility blocks: class runs before an ignored semicolon that text
 follows] [test: accessibility blocks: class runs before an ignored semicolon in
@@ -2900,8 +2939,12 @@ A line break next to a comment or a directive stays, except a line break after a
 directive that ends a line, other than on a direction line (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
 while structural continuations and intervening trivia stand one level deeper.
+After a directive that is not closed, the line breaks and the indentation that
+it takes are printed as written instead (see
+[A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
 
-[fixture: multi-line-statements/breaks-decided-one-by-one]
+[fixture: multi-line-statements/unclosed-directive-line-break-kept] [fixture:
+multi-line-statements/breaks-decided-one-by-one]
 
 Joining lines leaves the whitespace inside a value as it is, except for a run of
 spaces and tabs in the text of `accDescr`, which is printed as one space where

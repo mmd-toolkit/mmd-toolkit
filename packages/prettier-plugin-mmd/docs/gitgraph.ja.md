@@ -54,6 +54,17 @@ mermaid.js はコロンのない `gitGraph LR` を拒否するためです。
 
 [fixture: gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept]
 
+そのディレクティブの後にコメントが先に来るときは、
+ヘッダーにつながる文がないので、コロンを除きます。
+`gitGraph:%%{x y`、`%% c`、`commit` の 3 行は、
+最初の行を `gitGraph%%{x y` と印字します。
+
+[fixture: gitgraph/header/header-colon-unclosed-directive-comment-removed]
+[fixture: gitgraph/header/header-colon-unclosed-directive-blank-and-comment-removed]
+[test: a header colon after a directive that is not closed, before a comment
+with U+2028 in a gitGraph] [test: a header colon after a directive that is not
+closed, before a comment with U+2029 in a gitGraph]
+
 隠れた YAML ブロックが前にあるコロンは、通常は除きます。
 `gitGraph ---`、ブロック、`--- :` は、
 `---` のままコロンなしで印字します（詳しくは
@@ -321,7 +332,7 @@ CSS 宣言の値が続く場合も、値の間は空白 1 個です。
 
 ```mmd
 gitGraph
-  commit "note" tag: "v"
+  commit msg: "note" tag: "v"
 ```
 
 ### Option colons
@@ -339,6 +350,19 @@ gitGraph
 その位置の通常の空白は不正です。
 コロンの後のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+コロンの後の隠れた形（yaml ブロックやディレクティブ）の前にも、
+同じ空白 1 個を置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) が与える形で、
+Prettier はキーのコロンの後のコメントをそのように印字します（`{ a:/* c */1 }` は
+`{ a: /* c */ 1 }` になります）。
+`commit id:---` の下の行にブロックがある形は、`commit id: ---` と印字します。
+行の規則が無視する `;` がコロンとの間にあれば、隠れた形は `;` に接したままです。
+`id:;%%{!}%%` はそのままです。
+
+[fixture: gitgraph/hidden-yaml/option-consumed-lf]
+[fixture: gitgraph/hidden-directives/option-consumed-lf]
+[fixture: gitgraph/option-colons/semicolon-before-hidden-form-touching]
+[fixture: gitgraph/option-colons/semicolon-in-directive-before-hidden-form]
 
 [fixture: gitgraph/option-colons/colon-commit]
 [fixture: gitgraph/option-colons/colon-order]
@@ -397,12 +421,30 @@ gitGraph
 
 ### Messages
 
-導入語のない引用メッセージと明示した `msg:` の形を保持します。
-空値や反復も保持します。
-導入の形は書かれたまま保持します。
+素の文字列で書いたメッセージは `msg:` の後に印字し、
+空のものや繰り返したものも含めて、どのメッセージも残します。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)のとおり、
+`commit "fix"` は `commit msg: "fix"` と印字します。
+書かれたまま印字する行では、素の文字列のままです。
+`msg:` を足すと、mermaid.js がその行で無視する `;` が変わる行でも、
+素の文字列のままにします。
+`commit "style:""#x"id:"a;"` の id は `a` ですが、
+`msg:` を足すと `a;` になります。
+`;` のために何を書かれたまま残すかは、足す `msg:` と、
+整形が足すすべての空白を含めた文で判定します。
+2 回目の整形で何も変わらないようにするためです。
 
 [fixture: gitgraph/messages/message-forms]
 [fixture: gitgraph/messages/message-empty]
+[fixture: gitgraph/messages/message-line-printed-as-written]
+[fixture: gitgraph/title-and-common-values/open-yaml-later-bare-message-switch]
+[fixture: gitgraph/messages/message-line-rule-kept]
+[fixture: gitgraph/messages/message-lines-read-with-the-keyword]
+[fixture: gitgraph/messages/message-lines-read-with-a-spaced-hidden-form]
+[fixture: gitgraph/messages/message-lines-read-with-a-spaced-value]
+[fixture: gitgraph/messages/message-lines-read-with-a-spaced-value-after-directive]
+[fixture: gitgraph/messages/message-lines-read-without-a-touching-gap]
+[fixture: gitgraph/messages/message-lines-read-without-a-gap-of-the-line-rule]
 
 入力（エスケープ表記）:
 `"gitGraph\ncommit \"bare\" msg:\"explicit\" \"last\"\n"`
@@ -412,7 +454,7 @@ gitGraph
 
 ```mmd
 gitGraph
-  commit "bare" msg: "explicit" "last"
+  commit msg: "bare" msg: "explicit" msg: "last"
 ```
 
 ### Quotes
@@ -724,9 +766,13 @@ Db で LF 後の字下げが取り除かれるためです。
 `accDescr` ブロック内の行は、
 [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
 に従って出力します。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白、タブ、フォームフィードは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードは、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -736,14 +782,14 @@ Db で LF 後の字下げが取り除かれるためです。
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の空白、
+タブ、フォームフィードの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
-U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
-行末の空白とタブを残します。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、行末の空白、
+タブ、フォームフィードを残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -777,7 +823,9 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 `}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
 なければ入れません。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+テキストの行末の、空白、タブ、
+フォームフィードでない空白文字（たとえば no-break space）を、
+書かれたまま残します。
 ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
 最後でない行の行末の no-break space を空白に替えると、
 対象にする版の一部は図の説明を別のものにして描くので、
@@ -1325,7 +1373,7 @@ Prettier も、ブロックコメントの 2 行目以降を、
 
 ```mmd
 gitGraph
-  commit id:---
+  commit id: ---
 opaque
 ---
 "root"
@@ -1413,7 +1461,7 @@ opaque
 
 ```mmd
 gitGraph
-  commit id:%%{!}%%
+  commit id: %%{!}%%
 "root"
 ```
 
@@ -1539,6 +1587,10 @@ Prettier も Markdown と CSS のフロントマターをこう印字します�
 フロントマターに `title: <a` があり、
 `gitGraph` の下に `accTitle: b="c">d` がある場合、
 アクセシビリティ行は書かれたまま印字します。
+フロントマターの中で始まるタグは、
+その下の読みを変えることがあるためです（詳しくは
+[フロントマターの中で始まる HTML タグ](./compatibility.ja.md#フロントマターの中で始まる-html-タグ)
+を参照）。
 YAML は `tabWidth` 0 でも共有の正の最小字下げを使います。
 見出し前に保持する隠れたテキストがあれば、コメント、単独行の注釈類、
 `---` の行の前の先頭 LF、再走査で読む形、

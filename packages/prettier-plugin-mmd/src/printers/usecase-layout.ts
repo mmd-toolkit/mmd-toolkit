@@ -39,7 +39,10 @@ import {
   editsBesides,
 } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
-import { layoutDescriptionBlockEndingInSemicolon } from "./common-layout.ts"
+import {
+  layoutDescriptionBlockEndingInSemicolon,
+  rangeBeforeCommentLine,
+} from "./common-layout.ts"
 import type { Source } from "./source.ts"
 import {
   findClosedDirectiveRangeEndingAt,
@@ -612,8 +615,9 @@ function stereotypeCommentGapEdits(
  * the same). A style can reach a link, as an explicit relationship id can be
  * the target of a `classDef` or a `style`, so a name that ends with `stroke`
  * keeps whether whitespace stands between it and the `:` (see
- * `addColonEdit`). A statement with a comment or a directive, a line break in
- * a style, or on a line with a `;` of its own stays as written (see
+ * `addColonEdit`). A statement with a comment, a directive between a `,` and
+ * its `:` with only spaces and tabs around it, a line break in a style outside
+ * a directive, or on a line with a `;` of its own stays as written (see
  * `styleUnitsCanCompact`).
  */
 function styleColonEdits(
@@ -739,7 +743,15 @@ function layoutUsecaseAccessibility(
     separator.range[1],
     rangeUpToIgnoredSemicolon(
       source,
-      trimmedLiteralRange(source, statement.value),
+      trimmedLiteralRange(
+        source,
+        statement.value === null
+          ? null
+          : {
+              ...statement.value,
+              range: rangeBeforeCommentLine(source, statement.value.range),
+            },
+      ),
     ),
   )
   const rules = accessibilityRules(source, {

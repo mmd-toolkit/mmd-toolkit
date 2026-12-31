@@ -14,7 +14,7 @@ import {
   joinLines,
   printAsWritten,
   printVerbatim,
-  withLeading,
+  withLineStart,
   withTrailing,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
@@ -102,7 +102,7 @@ export function printRoot(
     lines.push(
       last === undefined
         ? {
-            doc: gap.trailing.doc,
+            doc: gap.trailing.standingApart().doc,
             blankBefore: false,
             endsWithWhitespace: gap.trailing.endsWithWhitespace,
           }
@@ -127,7 +127,7 @@ export function printRoot(
       [
         ...lines,
         {
-          doc: withLeading(gap.leading, printBody()),
+          doc: withLineStart(gap.leading, printBody()),
           blankBefore: lines.length > 0 && gap.blankAfter,
           endsWithWhitespace: false,
         },

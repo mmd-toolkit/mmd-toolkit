@@ -530,8 +530,13 @@ task-data/whitespace-only-data-then-percent-text] [fixture:
 task-data/whitespace-then-comment-mark-in-score-kept]
 
 Data of whitespace only that holds a whitespace character that is no space or
-tab, such as a no-break space, U+3000, U+2028, or U+2029, keeps its line as
-written too, the spaces and tabs beside that character included.
+tab, such as a no-break space, U+3000, U+2028, or U+2029, is printed as one
+space after the colon, also where a directive stands between the two, as the
+same data of spaces is: a reader may see another thing than mermaid.js reads
+there (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)),
+and every version that counts draws the two the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: U+00A0 as the entire data of a journey task] [test: U+2028 as the entire
 data of a journey task] [test: U+2029 as the entire data of a journey task]
@@ -543,7 +548,10 @@ as the entire data of a journey task] [test: a tab followed by U+00A0 as the
 entire data of a journey task] [test: U+00A0 followed by a comment in the data
 of a journey task] [test: U+00A0 and spaces as the data of a journey task at the
 end of the text] [test: U+00A0 and spaces as the data of a journey task before
-another task]
+another task] [test: U+00A0 on both sides of a directive as the data of a
+journey task] [test: U+00A0 after a directive as the data of a journey task]
+[test: U+00A0 after a directive that touches the colon as the data of a journey
+task]
 
 A directive between the parts of a task stays where it is (see
 [Directives](#directives)).
@@ -716,14 +724,15 @@ titles-and-sections/title-white-space-start-blanks-kept] [fixture:
 titles-and-sections/title-white-space-end-blanks-kept] [fixture:
 titles-and-sections/title-white-space-runs-kept]
 
-A value written on a later line is printed after the keyword on one line; a
-comment line between them makes the statement printed as written (see
+A value written on a later line is printed after the keyword on one line. With a
+comment line between them the lines stay apart: a title is printed one level
+deeper, and a section as written (see
 [Multi-line statements](#multi-line-statements)). Rules 1 to 3 give that line
 break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: titles-and-sections/value-on-next-line] [fixture:
-titles-and-sections/comment-line-inside-kept]
+titles-and-sections/comment-line-inside-title-indented]
 
 The value holds `:`, `%`, and `%%` as characters, and ends at a `#`.
 
@@ -1149,10 +1158,23 @@ multi-line-statements/accessibility-trivia-continuations] [test: journey keeps a
 comment region before a description opener] [fixture:
 journey/multi-line-statements/directive-star-interior-moved]
 
-Titles and sections keep their original multiline trivia layout.
+A title that starts on a later line and keeps its line breaks is printed with
+that line and the comment lines before it one level deeper, as an accessibility
+title is. The indentation is whitespace at the start of the title, which the
+drawing does not show
+([the check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)).
+Where a declared `white-space` reaches the title, the drawing shows it, and the
+lines stay as written. A title of spaces and tabs only stays as written too. A
+section keeps its lines as written: mermaid.js compares the names of sections,
+and the indentation would make another name.
 
-[fixture: multi-line-statements/comment-line-inside-kept] [fixture:
-multi-line-statements/directive-inside-kept]
+[fixture: multi-line-statements/comment-line-inside-title-indented] [fixture:
+multi-line-statements/directive-inside-title-indented] [fixture:
+multi-line-statements/title-under-white-space-kept] [fixture:
+multi-line-statements/title-of-blanks-after-comment-line-kept] [fixture:
+multi-line-statements/title-of-tabs-after-comment-line-kept] [fixture:
+multi-line-statements/title-under-section-after-comment-line-indented] [test:
+U+00A0 as the title of a journey after a comment line]
 
 Input
 ([multi-line-statements/value-on-next-line-joined-input.mmd](../tests/fixtures/journey/multi-line-statements/value-on-next-line-joined-input.mmd)):
@@ -1178,7 +1200,7 @@ journey
 ```
 
 Input
-([multi-line-statements/comment-line-inside-kept-input.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-kept-input.mmd)):
+([multi-line-statements/comment-line-inside-title-indented-input.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-title-indented-input.mmd)):
 
 ```mmd
 journey
@@ -1191,13 +1213,13 @@ T
 ```
 
 Output
-([multi-line-statements/comment-line-inside-kept-output.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-kept-output.mmd)):
+([multi-line-statements/comment-line-inside-title-indented-output.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-title-indented-output.mmd)):
 
 ```mmd
 journey
   title
-%% c
-T
+    %% c
+    T
   accTitle:
     %% d
     T
@@ -1248,22 +1270,25 @@ journey
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-The spaces and tabs at the end of a line of text are dropped, as the row The end
-of a line of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
-since the figure of every version that counts is the same without them (see
+The spaces, tabs, and form feeds at the end of a line of text are dropped, since
+the figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where the Db of the pinned version holds them at the end of a line, the change
-is an exception of the kind that
+Spaces and tabs are dropped as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, and a form
+feed is printed as a space is there, as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says. Where the Db of the pinned version holds them at the end of a line, the
+change is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. A run of spaces and tabs before a closed directive that only other
-directives or the `}` of the block follow on its line becomes one space, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. A U+2028 or a U+2029 does not end
-a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line. A line of text
-that a comment line after U+2028 or U+2029 joins to the line before it keeps the
-spaces and tabs at its end, except where only whitespace follows up to a `}` on
-a line of its own (see
+defines. A run of spaces, tabs, and form feeds before a closed directive that
+only other directives or the `}` of the block follow on its line becomes one
+space, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one
+space before a comment after something on its line. A U+2028 or a U+2029 does
+not end a line of the text, so one between parts of the text stays as written,
+with the spaces and tabs between it and the text before it on its line. A line
+of text that a comment line after U+2028 or U+2029 joins to the line before it
+keeps the spaces, tabs, and form feeds at its end, except where only whitespace
+follows up to a `}` on a line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
@@ -1283,12 +1308,13 @@ among that whitespace and text stands on the line of the `{`. The block stays as
 written, though, after another `;` with only whitespace and directives between
 them. Where the block does not stay as written and no directive follows the `;`,
 one space stands before the `}` where whitespace stood on either side of the
-`;`. The formatter keeps other whitespace at the end of a line of text, such as
-a no-break space, as written where the block keeps its braces and something
-other than whitespace follows it before the `}`. Elsewhere, and where the only
-line of text stands on the line of the `{`, it prints it as it prints spaces and
-tabs there. At the end of a line of text other than the last, a no-break space
-and a U+3000 change the accessible text, so they stay as written.
+`;`. The formatter keeps a whitespace character other than a space, a tab, or a
+form feed at the end of a line of text, such as a no-break space, as written
+where the block keeps its braces and something other than whitespace follows it
+before the `}`. Elsewhere, and where the only line of text stands on the line of
+the `{`, it prints it as it prints spaces and tabs there. At the end of a line
+of text other than the last, a no-break space and a U+3000 change the accessible
+text, so they stay as written.
 
 [test: accessibility blocks: journey runs before an ignored semicolon that text
 follows] [test: accessibility blocks: journey runs before an ignored semicolon

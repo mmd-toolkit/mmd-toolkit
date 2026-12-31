@@ -767,27 +767,44 @@ wardley-beta
 
 文法上のラベル開始 ; は前の部品に付け、
 後ろは物理行末までリンクのラベルとして印字します。
-`;` を前の文字に接して印字します（`Alpha ->Beta ;label` は `Alpha -> Beta;label`
-になります）。
-余白を足したり両端の空白を除いたりしません。; の後が空白なら、
-空白だけのラベルとして受理され、
+`;` は前の文字に接して印字し、その後は空白 1 つにして、
+ラベルの両端の空白とタブは除きます。
+`Alpha ->Beta ;label` は `Alpha -> Beta; label` になり、
+`Alpha->Beta;  label  ` も同じです。
+空白とタブについては、
+[決まり 1](./printed-form.ja.md#1-記号の横の空白) がこの形を与えます。
+Prettier は `for (a; b; c)` のように、`;` の前に空白を印字せず、
+行の後ろにテキストが続く `;` の後に空白 1 つを印字し、
+行末には空白を印字しません。
+ディレクティブを除くと空白とタブだけになるラベルは、書かれたまま残します。
+`;` の後が空白なら空白だけのラベルとして受理され、
 裸の ; は対象にする版の mermaid.js のすべてで拒否されます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+ディレクティブがラベルを終え、その後が空白とタブだけのときは、
+行を終えるほかのディレクティブと同じに、
+最初のディレクティブの前に空白 1 つを置きます（本文に接していても同じです）。
+`Alpha->Beta;label%%{init: {}}%%  ` は `Alpha -> Beta; label %%{init: {}}%%`
+になります。
+行の規則が読む `:` と `#` の間に入る空白は足しません。
+たとえば `Alpha->"style:";#x;` では、
+空白を足すと規則が行の最後の `;` を取り除かなくなります。
+詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
 後続のセミコロンには共有の前置部分保護を使います。
 図種固有の構文に見える形と `%` テキストもラベルのままです。
-`;` の後のラベルの中の空白とタブの連なりは、
-両端のものも含めて空白 1 つにして印字します。
+ラベルの中の空白とタブの連なりは、空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`Alpha->Beta;   a   b` は `Alpha -> Beta; a b` になります。
-空白とタブだけのラベルは、上記のとおり書かれたまま残します。
+`Alpha->Beta;a   b` は `Alpha -> Beta; a b` になります。
 flow のラベルは[flow](#flow)に従い、component の名前はそのままです。
 
 [fixture: wardley/flows/flow-padding-escapes]
 [fixture: wardley/flows/flow-ports-and-label]
 [fixture: wardley/semicolon-labels/label-exterior]
 [fixture: wardley/semicolon-labels/label-runs-collapsed]
+
+[fixture: wardley/semicolon-labels/label-directive-before-end-spaces]
+[fixture: wardley/semicolon-labels/label-line-rule-colon-touching-kept]
 
 [fixture: wardley/semicolon-labels/label-whitespace]
 
@@ -804,7 +821,7 @@ flow のラベルは[flow](#flow)に従い、component の名前はそのまま�
 
 ```mmd
 wardley-beta
-  Alpha -> Beta;; extra
+  Alpha -> Beta; ; extra
 ```
 
 ### evolve
@@ -956,6 +973,15 @@ title の中の引用符は、閉じていなくてもテキストの文字で�
 詳しくは
 [Wardley の仕様の共通メタデータの値](../../spec/docs/diagrams/wardley.ja.md#共通メタデータの値)
 を参照してください。
+
+title、`accTitle:` の行、`accDescr:` の行は、
+その行の U+2028 か U+2029 の後に続くコメント行のすぐ後の行に文字がないとき、
+コメント行の前で終わります。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+この節の規則は残った行を印字し、コメント行は自分の行に置きます。
+
 題にテキストがあり、そのテキストの前にも中にもディレクティブがなく、
 テキストの中に U+2028 も U+2029 もないとき、題の終わりのディレクティブは、
 その前と後に何があるかで、次のように印字します。
@@ -990,31 +1016,19 @@ U+205F、U+3000、U+FEFF のどれかです。
   その文字は残し、各ディレクティブの前の空白とタブの連なりを空白 1 つにし、
   最後のディレクティブの後の空白とタブは除きます。
 - ディレクティブの前に U+2028 か U+2029 があり、
-  最後のディレクティブの後にコメントが続くときは、
-  コメント領域が次の行を結びます。
+  最後のディレクティブの後にコメントが続き、コメント行のすぐ後の行に、
+  文のように文字があるときは、コメント領域がその行を title に結びます。
   詳しくは
   [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
   にあります。
-  コメント行は、その前の空行、空白だけの行、
-  ディレクティブの行とともに取り除かれ、残った最初の行が決めます。
-  それが文か空白だけの行なら、その行まで書かれたままにします。
-  それが空行かディレクティブの行のとき、または残る行がないときは、
-  U+2028 か U+2029 を落とし、ディレクティブとコメントを別の行に置き、
-  それらの間の隙間は、どの空白文字でも空白 1 つで印字します。
-  後ろにコメント行が続かないとき、ディレクティブの行は、ディレクティブだけが、
-  前にも間にも後にも空白なしで並ぶ行です（`%%{y}%%`、`%%{y}%%%%{z}%%`）。
-  字下げのあるディレクティブ、後ろに空白が続くディレクティブ、
-  空白が間にあるディレクティブ、後ろに文字が続くディレクティブは、
-  そこでは文です。
-  コメント行は、コメントを含む行です（`%% d`、`  %% d`、`%%{y}%% %% e`）。
-  空白だけの行は、空白、タブ、幅のある空白、U+2028、U+2029 だけの行です。
-  U+0085 と U+180E は空白ではなく、それを含む行は文です。
-  コメント行の前にある行は、空白、ディレクティブ、コメントだけを含むときは、
-  その並び方によらずコメント行とともに取り除かれます。
-  空行、空白だけの行、ディレクティブの行、字下げのあるディレクティブ、
-  後ろに空白が続くディレクティブ、空白が間にあるディレクティブ（`%%{y}%%`、
-  空白 2 つ、`%%{z}%%`）は取り除かれ、文字、U+0085、U+180E、
-  コメントとディレクティブの外の `;` を含む行は文です。
+  その行まで書かれたままにします。
+  mermaid.js はその行を title の一部として読むので、
+  その文字の代わりに空白か改行を置くと、その行の文が宣言するものを描くからです。
+  U+0085、U+180E、コメントとディレクティブの外の `;` だけの行も、
+  文字のある行です。
+  その行は何も宣言しません。
+  その文字の代わりに改行を置くと、mermaid.js がテキストを拒否するので、
+  書かれたまま残します。
 - テキストがディレクティブの前にあり、
   幅のある空白がディレクティブの間にあるときは、
   最後のディレクティブの後に何が続いても、行を書かれたままにします。
@@ -3162,9 +3176,13 @@ Prettier がブロックの中の行を、何を含む行でも 1 つの段に�
 `accDescr` ブロック内の行は、
 [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
 に従って出力します。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白文字は、U+2028 と U+2029 のほかは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードや no-break space のような文字は、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -3174,14 +3192,14 @@ Prettier がブロックの中の行を、何を含む行でも 1 つの段に�
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の、
+上で落とす空白文字の連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
 U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
-行末の空白とタブを残します。
+行末の空白文字を残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -3214,9 +3232,6 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ブロックを書かれたまま残さず、`}` の前の空白に U+2028 も U+2029 もないとき、
 `}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
 なければ入れません。
-整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
-ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
 規則 1 は、テキストの行の間の改行を残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 テキストの行の間の空行の形を与えます。
@@ -3256,8 +3271,8 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [test: accessibility blocks: wardley runs before an ignored semicolon that text follows]
 [test: accessibility blocks: wardley runs before an ignored semicolon in a text of two lines]
 [test: accessibility blocks: wardley runs before an ignored semicolon that only a directive follows]
-[test: accessibility blocks: wardley no-break space before a comment line stays]
-[test: accessibility blocks: wardley no-break space before a directive line after text stays]
+[test: accessibility blocks: wardley no-break space before a comment line is left out]
+[test: accessibility blocks: wardley no-break space before a directive line after text is left out]
 [test: accessibility blocks: wardley no-break space in a block printed with the colon is left out]
 [test: accessibility blocks: wardley no-break space on the line of the brace before a comment line]
 [fixture: wardley/accessibility/block-run-before-ignored-semicolon]
@@ -3683,11 +3698,11 @@ Prettier は JavaScript、CSS、YAML で行末に空白を印字せず、
 [pie](./pie.ja.md#trailing-whitespace)、
 [gitgraph](./gitgraph.ja.md#trailing-whitespace)も、
 見出しや文の後に空白を印字しません。
-所属先ごとに判断し、link ラベルの末尾、文字列と flow、ディレクティブ、
-読み飛ばす部分の内部、閉じ記号後の必須の余白、保護区間は保ち、
+所属先ごとに判断し、空白とタブだけの link ラベル、文字列と flow、
+ディレクティブ、読み飛ばす部分の内部、閉じ記号後の必須の余白、保護区間は保ち、
 コメントは [コメント](#コメント) に従います。
-link ラベルの末尾にある空白とタブの連なりは、
-空白 1 つで印字します（[セミコロンのラベル](#セミコロンのラベル)）。
+テキストのある link ラベルは、末尾の空白とタブを除きます。
+（[セミコロンのラベル](#セミコロンのラベル)）。
 全行の末尾を削ると、空白だけの link ラベルは、
 対象にするどの版の mermaid.js も拒否します。
 詳しくは
@@ -3980,7 +3995,7 @@ Prettier は、JavaScript、CSS、YAML で、ファイルを改行 1 個で終�
 見出しだけ、コメント、閉じた読み飛ばす構文も同じ終端に揃えます。
 EOF に達する大域的な終端、保持前置部分の境界、保護テキスト、
 読み飛ばす構文の閉じ記号後の必須の余白を優先します。
-ラベルの余白は値であり、末尾の余分な空行として落としません。
+空白だけの link ラベルの空白は値であり、末尾の余分な空行として落としません。
 
 [corpus fixture: wardley/header-only]
 

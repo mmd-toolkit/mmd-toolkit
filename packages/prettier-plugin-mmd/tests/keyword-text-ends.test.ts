@@ -4833,7 +4833,7 @@ const directiveHoldingKinds: readonly (readonly [
       "%%{x}%%",
       "%%{x}%%",
       "%%{x}%%",
-      "%%{x}%%  %% c  ",
+      "%%{x}%%  %% c",
       "%%{x}%% %% c",
       "%%{x}%%",
     ],
@@ -5329,7 +5329,9 @@ const titleStatementTypes = [
  * `{S}` for the printed statement and `{S0}` for it without the indent of its
  * first line (a `null` tail is given by `otherTail` and `c4Tail`). The info
  * diagram rejects a statement after an empty line, a line of spaces, or a line
- * of a directive.
+ * of a directive. A treemap and a treeView reject the text with a line break in
+ * place of the U+2028 or U+2029 where no statement follows lines of whitespace
+ * (`rejectedAsALineBreak`).
  */
 const titleFollowRows = [
   {
@@ -5365,9 +5367,9 @@ const titleFollowRows = [
         c4Tail: null,
       },
     ],
-    moved: { langium: true, treeView: false, quadrant: false, other: false },
+    moved: { langium: true, treeView: true, quadrant: false, other: false },
     oneSpace: false,
-    unstableInATreemap: true,
+    unstableInATreemap: false,
   },
   {
     name: "U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a comment line",
@@ -5417,9 +5419,9 @@ const titleFollowRows = [
         c4Tail: null,
       },
     ],
-    moved: { langium: true, treeView: false, quadrant: false, other: false },
+    moved: { langium: true, treeView: true, quadrant: false, other: false },
     oneSpace: false,
-    unstableInATreemap: true,
+    unstableInATreemap: false,
   },
   {
     name: "U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a line of spaces",
@@ -5427,12 +5429,13 @@ const titleFollowRows = [
       {
         text: "   \n",
         tail: "   \n",
+        rejectedAsALineBreak: true,
         rejectedByInfo: false,
         otherTail: null,
         c4Tail: null,
       },
     ],
-    moved: { langium: false, treeView: false, quadrant: true, other: false },
+    moved: { langium: true, treeView: true, quadrant: true, other: false },
     oneSpace: false,
     unstableInATreemap: false,
   },
@@ -5447,7 +5450,7 @@ const titleFollowRows = [
         c4Tail: null,
       },
     ],
-    moved: { langium: false, treeView: false, quadrant: false, other: false },
+    moved: { langium: true, treeView: true, quadrant: false, other: false },
     oneSpace: false,
     unstableInATreemap: false,
   },
@@ -5462,7 +5465,7 @@ const titleFollowRows = [
         c4Tail: null,
       },
     ],
-    moved: { langium: true, treeView: false, quadrant: false, other: false },
+    moved: { langium: true, treeView: true, quadrant: false, other: false },
     oneSpace: false,
     unstableInATreemap: false,
   },
@@ -5477,9 +5480,9 @@ const titleFollowRows = [
         c4Tail: null,
       },
     ],
-    moved: { langium: true, treeView: false, quadrant: false, other: false },
+    moved: { langium: true, treeView: true, quadrant: false, other: false },
     oneSpace: false,
-    unstableInATreemap: true,
+    unstableInATreemap: false,
   },
   {
     name: "U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a line of a directive after a space, alone or then a statement",
@@ -5487,6 +5490,7 @@ const titleFollowRows = [
       {
         text: " %%{y}%%\n",
         tail: " %%{y}%%\n",
+        rejectedAsALineBreak: true,
         rejectedByInfo: false,
         otherTail: null,
         c4Tail: null,
@@ -5499,7 +5503,7 @@ const titleFollowRows = [
         c4Tail: null,
       },
     ],
-    moved: { langium: false, treeView: false, quadrant: false, other: false },
+    moved: { langium: true, treeView: true, quadrant: false, other: false },
     oneSpace: false,
     unstableInATreemap: false,
   },
@@ -5609,9 +5613,13 @@ describe("a U+2028 or U+2029 before the directive of a title of a directive and 
                 let expected: string
                 if (row.moved[type.group]) {
                   // The moved form prints the text as if the U+2028 were a line break.
-                  expected = await formatMermaid(
-                    input.replace(` ${character}${gap}`, "\n"),
-                  )
+                  expected =
+                    (type.name === "a treemap" || type.name === "a treeView") &&
+                    "rejectedAsALineBreak" in follow
+                      ? `${type.printedHeader}\n${type.indent}title\n${touching && type.name === "a treeView" ? "%%{x}%%%% c" : "%%{x}%% %% c"}\n${follow.text.includes("%%{y}%%") ? "%%{y}%%\n" : ""}`
+                      : await formatMermaid(
+                          input.replace(` ${character}${gap}`, "\n"),
+                        )
                 } else {
                   const tail =
                     (isC4 ? follow.c4Tail : null) ??
@@ -5838,16 +5846,16 @@ const radarCommentCases = [
     separators: ["\u2029"],
     input: (separator: string) =>
       `radar-beta\ntitle T;${separator}%% c\n\naxis a, b\ncurve c{1, 2}\n`,
-    output: (separator: string) =>
-      `radar-beta\n  title T;${separator}%% c\n\n  axis a, b\n  curve c {1, 2}\n`,
+    output: () =>
+      `radar-beta\n  title T;\n  %% c\n\n  axis a, b\n  curve c {1, 2}\n`,
   },
   {
     name: "a radar chart: a title that ends with a `;`, U+2029, and a comment at the end of the text",
     separators: ["\u2029"],
     input: (separator: string) =>
       `radar-beta\naxis a, b\ncurve c{1, 2}\ntitle T;${separator}%% c\n`,
-    output: (separator: string) =>
-      `radar-beta\n  axis a, b\n  curve c {1, 2}\n  title T;${separator}%% c\n`,
+    output: () =>
+      `radar-beta\n  axis a, b\n  curve c {1, 2}\n  title T;\n  %% c\n`,
   },
 ]
 
