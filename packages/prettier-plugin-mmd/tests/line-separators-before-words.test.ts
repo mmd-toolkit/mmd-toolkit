@@ -212,19 +212,19 @@ const printedAsSpaces: readonly Example[] = [
     "requirementDiagram\n  requirement r\u2028{\n  }\n",
     "requirementDiagram\n  requirement r {\n  }\n",
   ],
-]
-
-const keptAsWritten: readonly Example[] = [
   [
     "flowchart: U+2028 before a word, with a directive in the gap",
     "flowchart LR\n  A -->\u2028%%{x}%%B\n",
-    "flowchart LR\n  A -->\u2028%%{x}%%B\n",
+    "flowchart LR\n  A --> %%{x}%% B\n",
   ],
   [
     "flowchart: U+2028 before the word that follows a directive",
     "flowchart LR\n  A -->%%{x}%%\u2028B\n",
-    "flowchart LR\n  A -->%%{x}%%\u2028B\n",
+    "flowchart LR\n  A --> %%{x}%% B\n",
   ],
+]
+
+const keptAsWritten: readonly Example[] = [
   [
     "sequence: U+2028 between the title word and its text",
     "sequenceDiagram\n  title\u2028T\n  A ->> B: x\n",

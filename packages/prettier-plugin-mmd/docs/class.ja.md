@@ -1833,7 +1833,8 @@ Prettier が `i ++` を `i++` と印字するのと同じです。
 属性と注釈の行は、本体内でもクラス名の `:` の後でも、
 可視性記号の後の空白（後述）を除き、中身を書かれたまま保ちます。
 注釈の行も、空白とタブの連なりを残します。
-`A : <<inter   face>>` はそのまま残します。
+mermaid.js が HTML のタグとして読むもの（後述）は除きます。
+`A : << inter   face >>` はそのまま残します。
 本体内の `<< y  z >>` はそのまま残します。
 `<<y z>>` では、対象にするどの版も、テキストと形状を違って描くからです。
 本体内の注釈の連なりだけを詰めても、
@@ -1845,13 +1846,26 @@ Prettier が `i ++` を `i++` と印字するのと同じです。
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-この理由は `A : <<inter   face>>` には当たりません。
-mermaid.js は `<inter   face>` を HTML のタグとして読み、
-対象にする版のすべてで、連なりがあってもなくても `<>` と描きます。
+この理由は、
+`:` の後の注釈のうち mermaid.js が HTML のタグとして読むものには当たりません。
+`<<` の直後が ASCII の英字で、中に `>` も引用符もないものです。
+`<inter   face>` の連なりはタグの部分の間にあり、対象にするどの版も、
+連なりがあってもなくても同じに描きます。
+ここの連なりは 1 つの空白にします。
+タグの部分の間には[規則 1](./printed-form.ja.md#1-記号の横の空白) が空白を 1
+つ与え、Prettier は HTML をそう印字するからです。
+`A : <<inter   face>>` は `A : <<inter face>>` と印字します。
+`>` の後のテキストはタグに入らず、
+`A : <<b title='p  q'>>` の引用符の中の連なりは、対象にするどの版も描きます。
+そのため、`>` か引用符を含む注釈は、
+テキストとして描かれるものと同じく連なりを残します。
+
+[fixture: member-lines/colon-annotation-runs-collapsed]
+[fixture: member-lines/colon-annotation-tabs-collapsed]
+[fixture: member-lines/colon-annotation-tag-runs-collapsed]
+[fixture: member-lines/colon-annotation-tag-end-or-quote-runs-kept]
 
 [fixture: member-lines/runs-kept]
-[fixture: member-lines/colon-annotation-runs-kept]
-[fixture: member-lines/colon-annotation-tabs-kept]
 [fixture: member-lines/colon-annotation-spaced-font-size-40px-kept]
 [fixture: member-lines/colon-annotation-spaced-tabs-font-size-40px-kept]
 [fixture: member-lines/colon-annotation-spaced-mixed-font-size-40px-kept]
@@ -3579,7 +3593,7 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
   `~` から `~` までのジェネリック型。
   ただし、属性とメソッドの中身のうち、
   [メンバーの行](#メンバーの行)が述べる可視性記号の後の空白は除きます。
-  mermaid.js がテキストなしで描く、
+  mermaid.js が HTML のタグとして読む、
   クラス名の `:` の後の注釈（`A : <<inter   face>>`）も除きます（詳しくは
   [メンバーの行](#メンバーの行)を参照）。
 

@@ -34,21 +34,30 @@ export function spaceSeparatorsBeforeJoins(source: Source): string | undefined {
       ? findRewrittenBodyOpenings(source, diagram.body)
       : new Set<number>()
   forEachNode(diagram, (node) => {
-    const readsAt = readsSeparatorAsSpace(source, node, openings)
+    const indentsValue = startsValueOnIndentedLine(node)
+    const readsAt = indentsValue
+      ? () => true
+      : readsSeparatorAsSpace(source, node, openings)
     if (readsAt === undefined) return
     const tokens = findTokensBetween(source, ...node.range).filter(
       (token) => token.type !== "Directive",
     )
     for (let index = 1; index < tokens.length; index++) {
       if (!readsAt(tokens[index - 1], tokens[index])) continue
+      const from = tokens[index - 1].range[1]
+      const joined = findJoinedSeparators(
+        source,
+        from,
+        tokens[index].range[0],
+        openings,
+      )
       appendItems(
         offsets,
-        findJoinedSeparators(
-          source,
-          tokens[index - 1].range[1],
-          tokens[index].range[0],
-          openings,
-        ),
+        indentsValue
+          ? joined.filter((offset) =>
+              source.text.slice(from, offset).includes("\n"),
+            )
+          : joined,
       )
     }
   })
@@ -84,6 +93,43 @@ function findSeparatorsOnLineBefore(
     if (character === "" || !isWhitespace(character)) return []
     if (isLineSeparator(character)) separators.push(offset - 1)
     offset--
+  }
+}
+
+/**
+ * Whether the statement is an accessibility line whose value can start on a
+ * later line, where a U+2028 or a U+2029 before it is indentation that is not
+ * printed. Such a character after the line feed is read as a space, so that the
+ * line feed after a directive is joined in the first formatting
+ * (docs/compatibility.md, Line breaks after a directive). One before the line
+ * feed is printed as written. The accessibility lines of the other diagram
+ * types are in `readsSeparatorAsSpace`, or do not go on over a line feed.
+ */
+function startsValueOnIndentedLine(node: Node): boolean {
+  switch (node.type) {
+    case "C4AccTitleStatement":
+    case "C4AccDescrStatement":
+    case "ClassAccTitleStatement":
+    case "ClassAccDescrStatement":
+    case "ErAccTitleStatement":
+    case "ErAccDescrStatement":
+    case "GanttAccTitleStatement":
+    case "GanttAccDescrStatement":
+    case "JourneyAccTitleStatement":
+    case "JourneyAccDescrStatement":
+    case "QuadrantAccTitleStatement":
+    case "QuadrantAccDescrStatement":
+    case "RequirementAccTitleStatement":
+    case "RequirementAccDescrStatement":
+    case "SequenceAccTitleStatement":
+    case "SequenceAccDescrStatement":
+    case "TimelineAccTitleStatement":
+    case "TimelineAccDescrStatement":
+    case "XychartAccTitleStatement":
+    case "XychartAccDescrStatement":
+      return true
+    default:
+      return false
   }
 }
 
