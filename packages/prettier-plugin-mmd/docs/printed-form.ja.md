@@ -1352,7 +1352,13 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     `}` の後の `;` は、
     自分の行に移る文より前にあるものだけを数える（詳しくは
     [`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
+    キーワードの前の文がその行から離れられるときは、その文は数えない。
+    どの文も自分の `;` を持たず、
+    文を除いてキーワードから読んでも規則が同じ `;` を無視し、
+    flowchart と agentflow の図では、
+    ほかの理由でもその行が保たれない場合である。
 
+    [fixture: flowchart/statements-one-per-line/description-block-after-a-node]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-keyword]
     [fixture:

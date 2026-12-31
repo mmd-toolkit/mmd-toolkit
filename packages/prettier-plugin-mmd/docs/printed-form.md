@@ -1198,8 +1198,13 @@ as part of an HTML attribute (see
     that the rule ignores on the line of its `{`, and one whose `}` is followed
     on its line, before any statement that goes to a line of its own, by such a
     `;` that stays there or that comes after another `;` before the `}` (see
-    [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-));
+    [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Where the
+    statements before the keyword can leave its line, they do not count: none
+    holds a `;` of its own, the rule ignores the same `;` from the keyword on
+    without them, and nothing else keeps the line of a flowchart or agentflow
+    diagram together;
 
+    [fixture: flowchart/statements-one-per-line/description-block-after-a-node]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-keyword]
     [fixture:

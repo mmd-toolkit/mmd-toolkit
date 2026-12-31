@@ -1927,7 +1927,9 @@ export function isLastOnItsLine(
 ): boolean {
   return (
     findTokensBetween(source, offset + 1, lineEnd).every(
-      (token) => source.text.slice(...token.range).trim() === "",
+      // A token can go on past the line: only its part on the line is read.
+      ({ range: [start, end] }) =>
+        source.text.slice(start, Math.min(end, lineEnd)).trim() === "",
     ) &&
     findTriviaBetween(source, offset + 1, lineEnd).length === 0 &&
     !statementContinuesAfter(source, offset)
@@ -5042,6 +5044,41 @@ export function changesIgnoredSemicolonsAsOneLine(
   return (
     ignored.length !== before.length ||
     ignored.some((other) => !source.ignoredSemicolons.has(other))
+  )
+}
+
+/**
+ * Whether the statements before the statement that starts at `start` can leave
+ * its line: none holds a `;` of its own, and the line rule ignores the same `;`
+ * from `start` to the end of the line without them as with them, so that no
+ * `;` keeps the two together, and a graph does not keep the line together for
+ * another reason.
+ */
+export function partsFromStatementsBefore(
+  source: Source,
+  start: number,
+): boolean {
+  const end = lineEndOf(source, start)
+  const ignored = [...source.ignoredSemicolons].filter(
+    (offset) => start <= offset && offset < end,
+  )
+  if (
+    ignored.length === 0 ||
+    holdsOwnSemicolonIn(source, lineStartOf(source, start), start)
+  )
+    return false
+  // A graph keeps a line together for more than a `;` of a statement, as where
+  // a word before it would be read otherwise without it.
+  const { type } = source.root.body
+  if (
+    (type === "FlowchartDiagram" || type === "AgentflowDiagram") &&
+    findLinesJoinedBySemicolons(source).lines.has(lineStartOf(source, start))
+  )
+    return false
+  const alone = ignoredSemicolonsIn(readSegments(source, start, end))
+  return (
+    alone.length === ignored.length &&
+    ignored.every((offset) => alone.includes(offset))
   )
 }
 
