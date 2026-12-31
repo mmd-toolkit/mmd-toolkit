@@ -151,10 +151,11 @@ where `style:#x,b;c,1` has the target `bc`.
 
 [fixture: commas/ignored-semicolon-at-the-end-kept]
 
-A line that dropping a `;` would change the end of is printed as written, the
-whitespace around its commas included: an ignored `;` next to another `;`.
+Two `;` next to each other, one of which the rule ignores, are both kept, and
+the line is formatted as any other: `a , style:#x , 1;;` is printed
+`a,style:#x,1;;`.
 
-[fixture: commas/semicolon-ends-the-line-kept]
+[fixture: commas/semicolons-next-to-each-other-formatted]
 
 Input
 ([commas/spaces-around-commas-dropped-input.mmd](../tests/fixtures/sankey/commas/spaces-around-commas-dropped-input.mmd)):

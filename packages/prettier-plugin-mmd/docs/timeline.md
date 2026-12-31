@@ -1666,7 +1666,10 @@ multi-line-statements/comment-line-before-indented-event] [fixture:
 multi-line-statements/comment-line-before-directive-event-indented] [fixture:
 multi-line-statements/comment-line-before-event-white-space-indented] [fixture:
 multi-line-statements/comment-line-inside-title-white-space-kept] [fixture:
-multi-line-statements/comment-line-inside-title-whitespace-kept]
+multi-line-statements/comment-line-inside-title-whitespace-kept] [fixture:
+titles-and-sections/title-comment-line-before-hash-kept] [fixture:
+titles-and-sections/title-comment-line-before-line-start-hash-kept] [fixture:
+titles-and-sections/title-comment-line-before-hash-at-end-of-text-kept]
 
 The gap after the colon of an event stays as written where joining the lines
 changes which `;` the line rule ignores, whether the gap holds a line break, a
