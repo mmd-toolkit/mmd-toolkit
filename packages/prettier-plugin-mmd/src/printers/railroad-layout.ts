@@ -337,6 +337,7 @@ export function layoutRailroadStatement(
             item.range[1] > statement.definition.range[1],
         )
       : hidden,
+    true,
   )
 }
 

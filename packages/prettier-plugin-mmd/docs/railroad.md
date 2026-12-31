@@ -949,8 +949,20 @@ Put the arguments of `sequence`, `choice`, `optional`, `oneOrMore` and
 `zeroOrMore` on later lines, one level deeper and one argument per line, with
 the closing parenthesis at the call's level. Apply this to every nested call,
 including short and singleton calls, independently of `printWidth` and authored
-padding line breaks. Add no trailing commas. Every version that counts rejects a
-comma with no argument after it in an IR call (see
+padding line breaks. A line is not wrapped
+([forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)), so
+no call is kept on one line for being short: that would need a number of columns
+that no rule gives. Of the forms that do not depend on the width, all on one
+line makes a line grow with every nested call (the rule `expression` of the IR
+example in the documentation of the pinned mermaid.js is then 126 columns), and
+one argument per line gives each level of the figure one level of indentation,
+as a `subgraph` inside a `subgraph` stands one level deeper. That example writes
+these two forms and a third: of its 12 calls of these five constructors that
+take a call as an argument, 5 are written on one line, 5 with one argument per
+line, and 2 with the inner call right after the `(` of the outer one, where two
+levels of the figure share one level of indentation. Add no trailing commas.
+Every version that counts rejects a comma with no argument after it in an IR
+call (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
 so multiline calls end their last argument without a trailing comma.
 
@@ -1548,23 +1560,27 @@ mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Print the lines of an
 `accDescr` block as
 [Description block indentation](./compatibility.md#description-block-indentation)
-defines. The spaces and tabs at the end of a line of text are dropped, as the
-row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
-figure of every version that counts is the same without them (see
+defines. Every whitespace character at the end of a line of text is dropped but
+U+2028 and U+2029, since the figure of every version that counts is the same
+without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where the Db of the pinned version holds them at the end of a line, the change
-is an exception of the kind that
+Spaces and tabs are dropped as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, and a
+character such as a form feed or a no-break space is printed as a space is
+there, as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says. Where the Db of the pinned version holds them at the end of a line, the
+change is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. A run of spaces and tabs before a closed directive that only other
+defines. A run of that whitespace before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
 spaces and tabs between it and the text before it on its line. A line of text
 that a comment line after U+2028 or U+2029 joins to the line before it keeps the
-spaces and tabs at its end, except where only whitespace follows up to a `}` on
-a line of its own (see
+whitespace at its end, except where only whitespace follows up to a `}` on a
+line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
@@ -1587,17 +1603,14 @@ the line of the `}` holds a `;` that the line rule ignores after another `;`
 with only whitespace and directives between them. Where the block does not stay
 as written and no U+2028 or U+2029 stands in the whitespace before the `}`, one
 space stands before the `}` where whitespace stood before it, and none where
-none did. The formatter keeps other whitespace at the end of a line of text,
-such as a no-break space, as written where the block keeps its braces and
-something other than whitespace follows it before the `}`. Elsewhere it prints
-it as it prints spaces and tabs there. Rule 1 keeps the line breaks between the
-lines of text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-the empty lines among the lines of text, as it does for the statements of a
-block: a run of them is one empty line, and none stands at the start or at the
-end of the block, as Prettier prints the statements of a function body. The
-spaces and tabs at the end of the last line of text are dropped where the closer
-stands on a line of its own and printed as one space where the closer follows on
-that same line. A separate `}` aligns with the line that holds the `{`.
+none did. Rule 1 keeps the line breaks between the lines of text.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. The spaces and tabs at the
+end of the last line of text are dropped where the closer stands on a line of
+its own and printed as one space where the closer follows on that same line. A
+separate `}` aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -1611,11 +1624,11 @@ that level).
 follows] [test: accessibility blocks: railroad runs before an ignored semicolon
 in a text of two lines] [test: accessibility blocks: railroad runs before an
 ignored semicolon that only a directive follows] [test: accessibility blocks:
-railroad no-break space before a comment line stays] [test: accessibility
-blocks: railroad no-break space before a directive line after text stays] [test:
-accessibility blocks: railroad no-break space in a block printed with the colon
-is left out] [test: accessibility blocks: railroad no-break space on the line of
-the brace before a comment line] [fixture:
+railroad no-break space before a comment line is left out] [test: accessibility
+blocks: railroad no-break space before a directive line after text is left out]
+[test: accessibility blocks: railroad no-break space in a block printed with the
+colon is left out] [test: accessibility blocks: railroad no-break space on the
+line of the brace before a comment line] [fixture:
 railroad/description-blocks/block-run-before-ignored-semicolon] [fixture:
 railroad/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 railroad/description-blocks/blank-line-run-collapsed] [fixture:
@@ -2158,6 +2171,22 @@ interiors and closers keep their columns. Do not YAML/JSON-format native forms
 or print their trivia-stripped value field. Three fences can belong to one
 hidden form; a failed directive opener can remain a percent comment. Preserve
 these readings to avoid changing acceptance or moving opaque text.
+
+A line after a hidden form of either kind that continues the statement is
+indented one level deeper than the statement, as Prettier indents the line that
+continues a statement after a comment at the end of a line
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)); mermaid.js does
+not read this indentation. A form that follows the statement is not such a line.
+A line is indented so also where it starts with a directive or a comment; the
+lines inside one that holds a line break stay as written. A line inside a call
+is indented by the depth of the call, and a statement whose semicolons keep it
+as written also keeps the indentation of its lines.
+
+[fixture: railroad/hidden-forms/continuation-directive-indented] [fixture:
+railroad/hidden-forms/continuation-block-comment-indented] [fixture:
+railroad/hidden-forms/continuation-indented] [fixture:
+railroad/hidden-forms/continuation-in-call] [fixture:
+railroad/hidden-forms/continuation-kept-in-kept-statement]
 
 A hidden form inside a call stays beside the argument it was written with: one
 that ends a line stays at the end of that line, and one written before an
@@ -3315,7 +3344,7 @@ Output
 ```mmd
 railroad-abnf-beta
   style = ":" %%{!#}%% ; c
-;
+    ;
 ```
 
 Input (escaped): `"railroad-abnf-beta\nstyle=(\":\"\n)%%{!#}%% ; c\n;"`.
@@ -3327,7 +3356,7 @@ Output
 railroad-abnf-beta
   style = (":"
   )%%{!#}%% ; c
-;
+    ;
 ```
 
 Input (escaped):

@@ -104,11 +104,11 @@ const cases: readonly MarkdownCase[] = [
   },
   {
     name: "treemap Markdown: protected",
-    input: '```mermaid\ntreemap"style:#navy;":3 "ProtectedHost":4\n```\n',
-    payloadInput: 'treemap"style:#navy;":3 "ProtectedHost":4',
+    input: '```mermaid\ntreemap"style:#navy;":3 "Protected;Host":4\n```\n',
+    payloadInput: 'treemap"style:#navy;":3 "Protected;Host":4',
     options: {},
-    output: '```mermaid\ntreemap"style:#navy;":3 "ProtectedHost":4\n```\n',
-    payloadOutput: 'treemap"style:#navy;":3 "ProtectedHost":4',
+    output: '```mermaid\ntreemap"style:#navy;":3 "Protected;Host":4\n```\n',
+    payloadOutput: 'treemap"style:#navy;":3 "Protected;Host":4',
   },
   {
     name: "treemap Markdown: description",
