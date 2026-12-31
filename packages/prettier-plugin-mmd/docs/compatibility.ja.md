@@ -15973,7 +15973,7 @@ mermaid.js は、バックスラッシュをどちらの引用符の間でも同
 [fixture: usecase/labels/backslash-quotes-one-form]
 [fixture: wardley/names-and-quotes/backslash-quotes-one-form]
 
-テキストに `'`、`"`、改行、U+2028、U+2029、バッククォート、`&`、`#`、
+テキストに `'`、`"`、改行、U+2028、U+2029、バッククォート、`#`、
 `<` を含む文字列は、書かれたまま残します。
 `"` の間でエスケープが必要になるか、
 mermaid.js が別の読み方をする文字（`#35;` などのエンティティ、HTML、
