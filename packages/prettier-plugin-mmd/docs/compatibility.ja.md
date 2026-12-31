@@ -21785,6 +21785,16 @@ ishikawa 図と sankey 図、use case 図の `accTitle:` と `accDescr:` の行�
   `style A fill:#f00;`、U+2028、`;` は `style A fill:#f00`、U+2028、
   `;` と印字します。
 
+  この並びの `;` でも、それ自体に残る理由があるものは残します。
+  `A[style:#x]-->1accDescr;;`、U+2029、改行は `;` を 2 つとも残します。
+  1 つ目は `accDescr` という語の後ろにあるから、
+  2 つ目は規則が 1 つ目を無視しないようにするためです。
+  `TB` の行の前の `A[style:#x] --> direction;`、U+2029、`;` は残します。
+  そこの `;` が `direction` と値を隔てているからです。
+
+  [test: flowchart: keeps the ;; after 1accDescr before U+2029]
+  [test: agentflow: keeps the ; of a run after direction before U+2029]
+
   [corpus fixture: flowchart/ignored-semicolon-after-directive-5072803f]
   [test: an ignored `;` before U+2029 and a `;`]
   [test: an ignored `;` before U+2029 and a `;` before a comment line]

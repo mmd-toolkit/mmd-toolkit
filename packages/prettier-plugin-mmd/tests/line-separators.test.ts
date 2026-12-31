@@ -9524,6 +9524,34 @@ it("flowchart: keeps the ; after 1accDescr with U+2029 after it", async () => {
   )
 })
 
+it("flowchart: keeps the ; after direction with U+2028 after it", async () => {
+  await expectKept(
+    "flowchart LR\nA --> direction;\u2028\nTB\n",
+    "flowchart LR\n  A --> direction;\n  TB\n",
+  )
+})
+
+it("flowchart: keeps the ; after direction with U+2029 after it", async () => {
+  await expectKept(
+    "flowchart LR\nA --> direction;\u2029\nTB\n",
+    "flowchart LR\n  A --> direction;\n  TB\n",
+  )
+})
+
+it("flowchart: keeps the ;; after 1accDescr before U+2029", async () => {
+  await expectKept(
+    "flowchart LR\nA[style:#x]-->1accDescr;;\u2029\n;%%{x}%%;:\n",
+    "flowchart LR\n  A[style:#x] --> 1accDescr;;\n  %%{x}%% :\n",
+  )
+})
+
+it("agentflow: keeps the ; of a run after direction before U+2029", async () => {
+  await expectKept(
+    "agentflow-beta TB\nA[style:#x] --> direction;\u2029;\nTB\n",
+    "agentflow-beta TB\n  A[style:#x] --> direction;\u2029;\n  TB\n",
+  )
+})
+
 it("flowchart description block before a removed comment after U+2029", async () => {
   await expectKept(
     "flowchart TD\naccDescr {a}\u2029%% c\n",

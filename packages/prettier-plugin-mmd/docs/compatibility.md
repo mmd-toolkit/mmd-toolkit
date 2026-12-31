@@ -21756,6 +21756,15 @@ line that holds
   that the rule ignores is left out there: `style A fill:#f00;`, U+2028, `;` is
   printed `style A fill:#f00`, U+2028, `;`.
 
+  A `;` of such a run stays where it has a reason of its own to stay:
+  `A[style:#x]-->1accDescr;;`, U+2029, and a line break keeps both `;`, the
+  first after the word `accDescr` and the second so that the rule does not
+  ignore the first, and `A[style:#x] --> direction;`, U+2029, and `;` before a
+  line `TB` is kept, since a `;` there parts `direction` from the value.
+
+  [test: flowchart: keeps the ;; after 1accDescr before U+2029] [test:
+  agentflow: keeps the ; of a run after direction before U+2029]
+
   [corpus fixture: flowchart/ignored-semicolon-after-directive-5072803f] [test:
   an ignored `;` before U+2029 and a `;`] [test: an ignored `;` before U+2029
   and a `;` before a comment line] [test: an ignored `;` before U+2029 and a `;`

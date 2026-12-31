@@ -2665,7 +2665,6 @@ export function isDroppedSemicolon(
   if (isLeftByMovedBlocks(source, offset)) return true
   const { ignored } = reading
   if (findTextLineSemicolons(source).has(offset)) return true
-  if (isInLineEndRunWithSeparator(source, offset)) return true
   if (
     !(
       isLastOnItsLine(source, offset, reading.endOf(offset)) ||
@@ -2673,6 +2672,7 @@ export function isDroppedSemicolon(
       (ignored.has(offset) &&
         (precedesOnlyHiddenText(source, offset) ||
           endsGraphLine(source, offset, reading.endOf(offset)) ||
+          isInLineEndRunWithSeparator(source, offset) ||
           isBeforeHeadingSuffix(source, offset)))
     ) ||
     followsComment(source, offset) ||
