@@ -248,7 +248,7 @@ padding inside its quotes: every version that counts for a use case diagram
 draws a long label with them otherwise than without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A string between `'` is printed between `"`, unless its text holds a `'`, a `"`,
-a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+a line break, U+2028, U+2029, a backquote, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. A string also stays between `'` where mermaid.js
 would read the added `"` as part of an HTML attribute (see
@@ -2014,24 +2014,24 @@ the text. After a `;` that the line rule ignores and that ends the text, the
 gaps before and between the directives are printed as
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says, not as
 written: `accTitle: a style:#x;  %%{x}%%  %%{z}%%  ` is printed
-`accTitle: a style:#x; %%{x}%% %%{z}%%`. A U+2028 or U+2029 after that `;` is
+`accTitle: a style:#x %%{x}%% %%{z}%%`. A U+2028 or U+2029 after that `;` is
 left out of an `accTitle:` and an `accDescr:` line, as it is at the end of any
 such line of a C4 diagram (see
 [Accessibility lines](./c4.md#accessibility-lines)), and the `;` ends the text:
-`accTitle: a   b style:#x  ;` and U+2028 is printed `accTitle: a   b style:#x;`.
+`accTitle: a   b style:#x  ;` and U+2028 is printed `accTitle: a   b style:#x`.
 A U+200B between the `;` and the character is a character of the text, so the
 `;` does not end it, and the line keeps the runs and the whitespace before the
 `;`: `accTitle: a   b style:#x  ;`, U+200B, and U+2028 is printed
 `accTitle: a   b style:#x  ;` and the U+200B, and a directive after the U+2028
 is one space after the U+200B. A no-break space between the `;` and a directive
 is printed as a space is: `accTitle: a   b style:#x  ;`, a no-break space, and
-`%%{y}%%` is printed `accTitle: a   b style:#x; %%{y}%%`. A directive after that
+`%%{y}%%` is printed `accTitle: a   b style:#x %%{y}%%`. A directive after that
 `;` that holds a line break is printed as one that does not, with the whitespace
 after it left out: `accDescr: a   b style:#x  ;  %%{x`, a line break, `}%%`, and
-a space is printed `accDescr: a b style:#x; %%{x`, a line break, and `}%%`. A
-`;` before the ignored one is a character of the text, so the text is printed as
-the text of any line that ends there is, and the whitespace between the two `;`
-is the end of the text, which is left out: `accTitle: a   b style:#x  ;  ;` is
+a space is printed `accDescr: a b style:#x %%{x`, a line break, and `}%%`. A `;`
+before the ignored one is a character of the text, so the text is printed as the
+text of any line that ends there is, and the whitespace between the two `;` is
+the end of the text, which is left out: `accTitle: a   b style:#x  ;  ;` is
 printed `accTitle: a   b style:#x  ;;`, and `accDescr: a   b style:#x  ;  ;` is
 printed `accDescr: a b style:#x ;;`. A directive between them has one space
 before it where spaces or tabs stand before it, and none after it:

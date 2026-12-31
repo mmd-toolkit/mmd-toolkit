@@ -94,6 +94,7 @@ import {
 import { settingsDeclareWhiteSpace } from "./settings.ts"
 import {
   findCommentAfterAliasId,
+  findCommentedRests,
   startsWithTouchingPercents,
 } from "./state-older-readings.ts"
 import { readsStyleAsDescription } from "./style-text.ts"
@@ -1975,7 +1976,8 @@ function addDescriptionRules(
   // of a comment, so no space is added between them there (docs/state.md,
   // Descriptions and labels).
   const touchesPercents =
-    !inBody && startsWithTouchingPercents(source, text.range)
+    !(inBody && !findCommentedRests(source).isInUnopenedBody(text.range[0])) &&
+    startsWithTouchingPercents(source, text.range)
   rules.set(text.range[0], touchesPercents ? "none" : "space")
 }
 

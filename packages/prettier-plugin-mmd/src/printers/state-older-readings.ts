@@ -3,6 +3,9 @@ import type {
   StateAliasDefinitionStatement,
   StateStatement,
 } from "@mmd-toolkit/ast"
+import type { Node } from "@mmd-toolkit/ast"
+import { traverseNodes } from "@mmd-toolkit/parser"
+import { lineStartOf } from "./kept-lines.ts"
 import {
   findTokenStartingAt,
   findTriviaBetween,
@@ -81,4 +84,89 @@ export function startsWithPercentWord(
     first.value.startsWith("%") &&
     !first.value.startsWith("%%")
   )
+}
+
+/** Whether the node is a statement of a state diagram with a body. */
+function isStateBody(node: Node): boolean {
+  return (
+    (node.type === "StateCompositeStatement" ||
+      node.type === "StateAliasDefinitionStatement") &&
+    node.body !== null
+  )
+}
+
+/**
+ * What the oldest versions that count read as a comment in a state diagram: the
+ * rest of a line of the top level from a statement that starts with a `%` word
+ * on (see `startsWithPercentWord`). A body that opens there is none to those
+ * versions, so the lines after it are lines of the top level.
+ */
+export interface CommentedRests {
+  /** Whether `offset` is in such a rest of a line. */
+  holds(offset: number): boolean
+  /** Whether `offset` is in the body of a statement, which every version opens. */
+  isInOpenedBody(offset: number): boolean
+  /** Whether `offset` is in a statement whose body some version does not open. */
+  isInUnopenedBody(offset: number): boolean
+}
+
+const commentedRestsBySource = new WeakMap<Source, CommentedRests>()
+
+/** The commented rests of the lines of a state diagram, read once. */
+export function findCommentedRests(source: Source): CommentedRests {
+  let found = commentedRestsBySource.get(source)
+  if (found === undefined) {
+    found = readCommentedRests(source)
+    commentedRestsBySource.set(source, found)
+  }
+  return found
+}
+
+/** Reads the commented rests in the order of the source. */
+function readCommentedRests(source: Source): CommentedRests {
+  // Where the commented rest of each line starts, by the start of the line.
+  const starts = new Map<number, number>()
+  const opened: Range[] = []
+  const unopened: Range[] = []
+  // The statements with an opened body that hold the node.
+  const holding = new Set<Node>()
+
+  /** Whether `offset` is in the commented rest of its line. */
+  function holds(offset: number): boolean {
+    const start = starts.get(lineStartOf(source, offset))
+    return start !== undefined && offset >= start
+  }
+
+  traverseNodes(source.root, {
+    enterNode(node: Node) {
+      if (isStateBody(node)) {
+        if (holds(node.range[0])) unopened.push(node.range)
+        else {
+          opened.push(node.range)
+          holding.add(node)
+        }
+      }
+      if (
+        holding.size === 0 &&
+        startsWithPercentWord(source, node as StateStatement)
+      ) {
+        const line = lineStartOf(source, node.range[0])
+        if (!starts.has(line)) starts.set(line, node.range[0])
+      }
+    },
+    leaveNode(node: Node) {
+      holding.delete(node)
+    },
+  })
+
+  /** Whether `offset` is inside one of `ranges`. */
+  function isIn(ranges: readonly Range[], offset: number): boolean {
+    return ranges.some(([start, end]) => offset > start && offset < end)
+  }
+
+  return {
+    holds,
+    isInOpenedBody: (offset) => isIn(opened, offset),
+    isInUnopenedBody: (offset) => isIn(unopened, offset),
+  }
 }
