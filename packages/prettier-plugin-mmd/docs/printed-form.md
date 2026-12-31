@@ -1139,7 +1139,14 @@ as part of an HTML attribute (see
 - In `includes` and `excludes` of a Gantt chart, an empty item is left out with
   its comma: `includes ,a,` is `includes a`. Such a comma separates nothing, and
   Prettier leaves it out of the arguments of GraphQL, where it means nothing
-  either. A list of commas alone is one comma, since the statement needs a list.
+  either. A list of commas alone is one comma, since the statement needs a list,
+  and a comma that ends a directive that is not closed stays.
+- In the list of a `class` statement of an agentflow diagram, an empty item is
+  left out with its comma: `class ,A,,B, c` is `class A,B c`. Such a comma
+  separates nothing, and Prettier leaves it out of the arguments of GraphQL,
+  where it means nothing either. A list of commas alone is one comma, since the
+  statement needs a list, and a comma that ends a directive that is not closed
+  stays.
 - A commit message of a gitGraph written as a bare string is printed after
   `msg:`: `commit "fix"` is `commit msg: "fix"`. Every version that counts that
   accepts the bare string draws the two forms the same, except where the added
@@ -1266,11 +1273,6 @@ Until it does, the document of the diagram type says what it prints.
   and after the first in CSS. The formatter prints it so in every diagram type
   but treemap, treeView, and Venn diagrams (see
   [Directives between two statements](./compatibility.md#directives-between-two-statements)).
-- In the list of a `class` statement of an agentflow diagram, an empty item is
-  left out with its comma: `class ,A,,B, c` is `class A,B c`. Such a comma
-  separates nothing, and Prettier leaves it out of the arguments of GraphQL,
-  where it means nothing either. A list of commas alone is one comma, since the
-  statement needs a list.
 - A direction written as `<` or `^` in the header of an agentflow diagram, whose
   word no example of an agentflow header writes, is printed as the word, as rule
   3 prints `>` and `v` as `LR` and `TB`: `agentflow-beta <` is

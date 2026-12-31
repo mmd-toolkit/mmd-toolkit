@@ -901,6 +901,7 @@ export function respellingsOf(source: Source): SourceRespellings {
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
     findGanttListRespellings(source, map)
+    findAgentflowClassListRespellings(source, map)
     findCutDirectiveGapRespellings(source, map)
     findBareMessageRespellings(source, map)
     findArchitectureMarkerRespellings(source, map)
@@ -1004,9 +1005,8 @@ const ganttListWords: ReadonlySet<string> = new Set([
 
 /**
  * Records the respellings of the lists of `includes` and `excludes`: the case
- * of a word that the examples write, and nothing for the `,` of an empty item,
- * which separates nothing (docs/gantt.md, Lists). A list of commas alone keeps
- * one, since the statement needs a list.
+ * of a word that the examples write, and nothing for the `,` of an empty item
+ * (docs/gantt.md, Lists).
  */
 function findGanttListRespellings(
   source: Source,
@@ -1029,32 +1029,70 @@ function findGanttListRespellings(
           text: lower,
         })
     }
-    const commas: Range[] = []
-    for (
-      let token = findStructuralToken(source, statement.range[0]);
-      token !== undefined && token.range[0] < statement.range[1];
-      token = findStructuralToken(source, token.range[1])
-    ) {
-      if (token.value === ",") commas.push(token.range)
-    }
-    // A comma separates something where an item follows it and one stands
-    // before it, after the comma that was kept last.
-    let itemIndex = 0
-    let separated = 0
-    const kept = commas.filter(([start]) => {
-      const { items } = statement
-      while (itemIndex < items.length && items[itemIndex].range[0] < start)
-        itemIndex++
-      const separates = itemIndex > separated && itemIndex < items.length
-      if (separates) separated = itemIndex
-      return separates
-    })
-    if (statement.items.length === 0) appendItems(kept, commas.slice(0, 1))
-    const keptStarts = new Set(kept.map(([start]) => start))
-    for (const [start, end] of commas) {
-      if (!keptStarts.has(start))
-        found.set(start, { end, text: "", formattedOnly: true })
-    }
+    recordEmptyItemCommas(source, statement.range, statement.items, found)
+  }
+}
+
+/**
+ * Records nothing for the `,` of the empty items of the list of a `class`
+ * statement of an agentflow diagram (docs/agentflow.md, Vertices and lists).
+ */
+function findAgentflowClassListRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  if (source.root.body.type !== "AgentflowDiagram") return
+  for (const statement of findNodes(
+    source.root,
+    (node) => node.type === "AgentflowClassStatement",
+  )) {
+    const { ids, range, cssClass } = statement
+    recordEmptyItemCommas(
+      source,
+      [range[0], cssClass.range[0]],
+      ids.filter((id) => id !== null),
+      found,
+    )
+  }
+}
+
+/**
+ * Records nothing for the `,` between `start` and `end` that separates none of
+ * the items of a list: an empty item is left out with its comma. A list of
+ * commas alone keeps one, since the statement needs a list. A comma that ends a
+ * directive that is not closed stays: without it the directive takes the item
+ * after it.
+ */
+function recordEmptyItemCommas(
+  source: Source,
+  [start, end]: Range,
+  items: readonly { readonly range: Range }[],
+  found: Map<number, Respelling>,
+): void {
+  const commas: Range[] = []
+  for (
+    let token = findStructuralToken(source, start);
+    token !== undefined && token.range[0] < end;
+    token = findStructuralToken(source, token.range[1])
+  ) {
+    if (token.value === ",") commas.push(token.range)
+  }
+  // A comma separates something where an item follows it and one stands
+  // before it, after the comma that was kept last.
+  let itemIndex = 0
+  let separated = 0
+  const kept = commas.filter(([comma]) => {
+    while (itemIndex < items.length && items[itemIndex].range[0] < comma)
+      itemIndex++
+    const separates = itemIndex > separated && itemIndex < items.length
+    if (separates) separated = itemIndex
+    return separates
+  })
+  if (items.length === 0) appendItems(kept, commas.slice(0, 1))
+  const keptStarts = new Set(kept.map(([comma]) => comma))
+  for (const [from, to] of commas) {
+    if (!keptStarts.has(from) && !isAfterUnclosedDirective(source, from))
+      found.set(from, { end: to, text: "", formattedOnly: true })
   }
 }
 
