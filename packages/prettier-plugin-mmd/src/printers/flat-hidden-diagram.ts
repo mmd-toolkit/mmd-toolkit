@@ -21,14 +21,14 @@ import {
 import type { DiagramPrinter } from "./index.ts"
 import {
   findLinesWithOwnSemicolons,
-  findSemicolonsReadOtherwise,
   isAfterUnclosedDirective,
   lineEndOf,
   lineStartOf,
   spansLines,
   withHiddenFormLines,
+  keepsIgnoredSemicolons,
 } from "./kept-lines.ts"
-import { findLayoutEnd, type TextEdit } from "./layout.ts"
+import { findLayoutEnd } from "./layout.ts"
 import { findOpenString, indentationOf, printAsWritten } from "./lines.ts"
 import type { Source } from "./source.ts"
 import {
@@ -1045,23 +1045,6 @@ function textBesideDirectives(printed: Doc): string {
     rest = rest.slice(0, open) + (close < 0 ? "" : rest.slice(close + 3))
   }
   return rest
-}
-
-/**
- * Whether the line breaks before `lineBreaks` change no `;` that the line rule
- * ignores on the line that starts at `line`, from which the `:` at `colon` is
- * left out.
- */
-function keepsIgnoredSemicolons(
-  source: Source,
-  line: number,
-  colon: number | undefined,
-  lineBreaks: readonly number[],
-): boolean {
-  const edits: readonly TextEdit[] =
-    colon === undefined ? [] : [{ range: [colon, colon + 1], replacement: "" }]
-  const changed = findSemicolonsReadOtherwise(source, line, edits, lineBreaks)
-  return changed.ignored.length === 0 && changed.read.length === 0
 }
 
 /**
