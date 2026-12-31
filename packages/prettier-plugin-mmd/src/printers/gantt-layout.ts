@@ -61,7 +61,10 @@ import {
   findClosedDirectiveRangeStartingAt,
   findTokenEndingBefore,
   findTokensBetween,
+  findTriviaAt,
   isAtLineEnd,
+  isCommentLine,
+  skipBlanks,
   skipBlanksAndDirectives,
   isInlineWhitespace,
   isLineSeparator,
@@ -401,12 +404,13 @@ export function endsWithNeededWhitespace(
 
 /**
  * What puts each comment line of a statement kept in its lines, from `start` to
- * `end`, at the column of the line after it that is no comment line
+ * `end`, at the column of the next line that is neither empty nor a comment
+ * line
  * (docs/gantt.md, Multi-line statements). mermaid.js removes a comment line
  * with the whitespace before it, but the whitespace before a value stays part
  * of the value, so the comment line moves and not the value.
  */
-function commentColumnEdits(
+export function commentColumnEdits(
   source: Source,
   start: number,
   end: number,
@@ -418,15 +422,19 @@ function commentColumnEdits(
     line > 0 && line < end;
     line = source.text.indexOf("\n", line) + 1
   ) {
-    let first = line
-    while (isSpaceOrTab(source.text.charAt(first))) first++
-    const comment = source.root.comments.find((item) => item.range[0] === first)
-    if (comment !== undefined && source.text.startsWith("%%", first)) {
+    // mermaid.js removes a comment line with any whitespace before it.
+    const first = skipBlanks(source, line, end, isInlineWhitespace)
+    const comment = findTriviaAt(source, first)
+    if (
+      comment?.type === "Comment" &&
+      comment.range[0] === first &&
+      isCommentLine(source.text, source.root, comment)
+    ) {
       waiting.push([line, first])
       continue
     }
     if (isAtLineEnd(source, first)) continue
-    const replacement = source.text.slice(line, first)
+    const replacement = source.text.slice(line, skipBlanks(source, line, end))
     for (const range of waiting) edits.push({ range, replacement })
     waiting = []
   }

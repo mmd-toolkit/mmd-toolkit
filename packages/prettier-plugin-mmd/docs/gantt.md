@@ -1052,13 +1052,8 @@ apart, and as one section once it is left out (see
 `section  A` after `section A` stays so. The line of a name that stands below
 `section`, after a comment line, stays as written too: whitespace before the
 name on that line is part of it, so one level of indentation would name another
-section. A comment line before the name that has the same indentation as the
-name, none included, stays there:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts such a comment
-line at the level of the line after it, as Prettier prints a comment line
-between a key and its value in YAML at the level of the value. A title of spaces
-and tabs only stays as written. Every version that counts rejects `title` with
-nothing after it (see
+section. A title of spaces and tabs only stays as written. Every version that
+counts rejects `title` with nothing after it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: titles-and-sections/title-white-space-directive-touching-text-kept]
@@ -1970,17 +1965,20 @@ multi-line-statements/comment-line-inside-kept] [fixture:
 multi-line-statements/directive-inside-kept] [test: gantt keeps a comment region
 before a description opener]
 
-A line that starts with `%%`, after spaces and tabs, in a statement that keeps
-its lines stands at the column of the line after it; a comment after a directive
-on its line stays where it is. mermaid.js removes the comment line with the
-whitespace before it, while the whitespace before a value stays part of the
-value, so the value keeps its column, and
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the comment line
-at the level of the line after it, as Prettier prints a comment line between a
-key and its value in YAML at the level of the value.
+A comment line in a statement that keeps its lines takes the column of the next
+line that is neither empty nor a comment line, also in a statement that a `;`
+keeps as written; a directive, and a comment after a directive on its line, stay
+where they are. mermaid.js removes the comment line with the whitespace before
+it, while the whitespace before a value stays part of the value, so the value
+keeps its column, and [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts the comment line at the level of the line after it, as Prettier prints a
+comment line between a key and its value in YAML at the level of the value.
 
 [fixture: multi-line-statements/comment-line-at-value-column] [fixture:
-multi-line-statements/comment-after-a-directive-kept]
+multi-line-statements/comment-after-a-directive-kept] [fixture:
+multi-line-statements/comment-line-beside-a-kept-semicolon] [fixture:
+multi-line-statements/comment-lines-before-a-later-value] [fixture:
+multi-line-statements/comment-line-after-a-form-feed-at-value-column]
 
 A `tickInterval` whose value stands on a line after a comment line keeps the
 spaces and tabs before the value as written, and does not put the value one

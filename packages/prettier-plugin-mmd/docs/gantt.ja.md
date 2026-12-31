@@ -1100,11 +1100,6 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 `section` の下で、コメント行の後に名前を書いた行も、そのまま残します。
 その行で名前の前にある空白は名前の一部なので、
 1 段下げると別のセクションの名前になるからです。
-名前と同じ字下げ（字下げなしを含む）で名前の前に書いたコメント行は、
-そこに残します。
-[決め方 1](./printed-form.ja.md#1-記号の横の空白) は、
-そのコメント行を直後の行と同じ段に置きます。
-Prettier が YAML のキーと値の間のコメント行を、値の段に印字するのと同じです。
 半角空白とタブだけのタイトルは、書かれたままにします。
 後ろに何もない `title` は、対象にする版のどれもが拒否します。
 詳しくは
@@ -2060,9 +2055,9 @@ click 文では、この改行がリンク先を保ちます。
 [fixture: multi-line-statements/directive-inside-kept]
 [test: gantt keeps a comment region before a description opener]
 
-行を保つ文の中で、空白とタブの後に `%%` で始まる行は、
-直後の行と同じ列に置きます。
-行のディレクティブの後にあるコメントは、そのままにします。
+行を保つ文の中のコメント行は、空でもコメント行でもない次の行と同じ列に置きます。
+`;` のために書かれたまま残る文でも同じです。
+ディレクティブと、行のディレクティブの後にあるコメントは、そのままにします。
 mermaid.js はコメント行を前の空白ごと取り除きますが、
 値の前の空白は値の一部として残るので、値の列は変えず、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)
@@ -2071,6 +2066,9 @@ Prettier が YAML のキーと値の間のコメント行を、値の段に印�
 
 [fixture: multi-line-statements/comment-line-at-value-column]
 [fixture: multi-line-statements/comment-after-a-directive-kept]
+[fixture: multi-line-statements/comment-line-beside-a-kept-semicolon]
+[fixture: multi-line-statements/comment-lines-before-a-later-value] [fixture:
+multi-line-statements/comment-line-after-a-form-feed-at-value-column]
 
 `tickInterval` の値がコメント行の後の行にあるときは、
 値の前の半角空白とタブを書かれたまま残します。
