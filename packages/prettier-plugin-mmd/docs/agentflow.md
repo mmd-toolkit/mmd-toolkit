@@ -1860,17 +1860,16 @@ One exterior space stands on each side of an arrow, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
 tabs beside another mark between two things (Prettier prints `x = a+b` as
 `x = a + b;`). An edge id touches its @ and arrow. A directive beside an arrow
-or an edge id is placed as under [Directives](./flowchart.md#directives). Keep
-exact dash/dot counts, including counts beyond the Db cap. In a text that sets
-`layout: dagre`, shortening or lengthening an arrow below the cap changes the
-drawing (`A---->B` printed as `A --> B`), and beyond the cap an arrow is not
-shortened either there: printed as `A --> B`, the form that the examples write,
-`A ----------------> B` draws another figure (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A text that does not set it keeps its counts too. Agentflow has only sequence
-`-->`, failure `--x`, and reference `-.-`, with their extensions. Reference
-length counts dots. A following x may be vertex text; no unsupported arrow
-family is introduced.
+or an edge id is placed as under [Directives](./flowchart.md#directives). An
+arrow is printed with the length that the examples in the documentation of
+mermaid.js write, `-->`, `--x`, and `-.-`
+([rule 3](./printed-form.md#3-a-spelling)): the extensions draw the same figure
+where the layout does not read the length of a link. A text that selects a
+layout that reads it keeps the counts (see
+[The length of an arrow](./compatibility.md#the-length-of-an-arrow)). Agentflow
+has only sequence `-->`, failure `--x`, and reference `-.-`, with their
+extensions. Reference length counts dots. A following x may be vertex text; no
+unsupported arrow family is introduced.
 
 [fixture: arrows/arrow-cap-spelling] [fixture:
 arrows/arrow-length-change-unsafe] [fixture: arrows/arrow-lengths] [fixture:

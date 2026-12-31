@@ -15936,6 +15936,27 @@ er/relationship-spacing/symbols-on-the-other-side]
 
 ### The length of an arrow
 
+The arrow of an agentflow diagram and the solid arrow of a use case diagram are
+printed with the length that the examples write, `-->`, `--x`, `-.-`, and two
+dashes beside the markers of a use case arrow
+([rule 3](./printed-form.md#3-a-spelling); the examples write `-->` 54 times and
+`-.-` 14 times in agentflow, and `-->` 99 times and `--->` 4 times in use case).
+A layout that reads the length draws a longer arrow apart, so a text whose
+settings select one keeps the counts: the `layout` under `agentflow` or
+`usecase` where it has one, and the `layout` at the top level otherwise, that is
+`dagre`, `elk.sporeOverlap`, or a name that mermaid.js does not register, which
+it draws with dagre. Every version that counts for these two diagram types drew
+`A---->B` and `A-->B` the same without a `layout`, with `swimlane`, and with the
+other ELK layouts, and apart with `dagre`, `elk.layered`, and `elk.sporeOverlap`
+(see
+[Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+A layout set outside the text is not read (see
+[What decides a form](./printed-form.md#what-decides-a-form)).
+
+[fixture: agentflow/arrows/arrow-lengths] [fixture:
+agentflow/arrows/arrow-lengths-dagre-kept] [fixture:
+usecase/arrows/arrows-solid] [fixture: usecase/arrows/arrows-length-dagre-kept]
+
 The line of an arrow of a block diagram is printed in its shortest form, and so
 is the arrow between the two texts of an axis of a quadrant chart (see
 [Edges](./block.md#edges) and [Axes](./quadrant.md#axes)): `--->` is `-->`,

@@ -508,6 +508,36 @@ export function settingsKeepHeaderName(
   return defaultRenderer !== undefined && defaultRenderer !== "dagre-wrapper"
 }
 
+/** The layouts that place a link without reading its length. */
+const lengthlessLayouts: ReadonlySet<unknown> = new Set([
+  "swimlane",
+  "elk",
+  "elk.stress",
+  "elk.force",
+  "elk.mrtree",
+  "elk.box",
+  "elk.rectpacking",
+])
+
+/**
+ * Whether the settings select a layout that reads the length of a link: the
+ * `layout` under `key` where it has one, and the `layout` at the top level
+ * otherwise, is dagre, `elk.sporeOverlap`, or a name that mermaid.js does not
+ * register and draws with dagre (docs/compatibility.md, The length of an
+ * arrow).
+ */
+export function settingsSelectArrowLengths(
+  source: Source,
+  key: "agentflow" | "usecase",
+): boolean {
+  const configuration = findConfiguration(source)
+  const settings = configuration[key]
+  const layout = isMapping(settings)
+    ? (settings.layout ?? configuration.layout)
+    : configuration.layout
+  return layout !== undefined && !lengthlessLayouts.has(layout)
+}
+
 const swimlaneBySource = new WeakMap<Source, boolean>()
 
 /**

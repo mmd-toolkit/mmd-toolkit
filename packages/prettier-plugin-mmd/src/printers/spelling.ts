@@ -862,12 +862,13 @@ export function respellingsOf(source: Source): SourceRespellings {
     if (source.root.diagramType === "kanban") {
       findCloserRespellings(source, source.root, map)
     }
+    // The form of a link label is chosen for the arrow as it is printed.
+    findArrowLengthRespellings(source, map)
     findLinkLabelRespellings(source, map)
     collectNumbers(source, source.root, map)
     findFrameNumberRespellings(source, map)
     findEventmodelingPaddingRespellings(source, map)
     findColorRespellings(source, map)
-    findArrowLengthRespellings(source, map)
     findGanttListRespellings(source, map)
     findCutDirectiveGapRespellings(source, map)
     findBareMessageRespellings(source, map)

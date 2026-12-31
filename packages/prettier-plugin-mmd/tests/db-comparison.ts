@@ -1,3 +1,7 @@
+import {
+  arrowLengthDbForFormattingComparison,
+  arrowLengthDiagramTypes,
+} from "./arrow-length-differences.ts"
 import { quadrantNumberDbForFormattingComparison } from "./quadrant-number-differences.ts"
 import { isDeepStrictEqual } from "node:util"
 import type { DbSummary } from "@mmd-toolkit/tests"
@@ -308,6 +312,11 @@ function restoreByDiagramType(
     restored(
       "compatibility.md#styles-that-are-drawn-the-same",
       styleEndSeparatorDbForFormattingComparison(before, compared),
+    )
+  if (arrowLengthDiagramTypes.has(type))
+    restored(
+      "compatibility.md#the-length-of-an-arrow",
+      arrowLengthDbForFormattingComparison(before, compared, type),
     )
   if (directionStatementDiagramTypes.has(type))
     restored(

@@ -1,14 +1,31 @@
 import type { Node } from "@mmd-toolkit/ast"
 import { findNodes } from "./collections.ts"
+import { settingsSelectArrowLengths } from "./settings.ts"
 import type { Source } from "./source.ts"
 import { findStructuralToken } from "./source.ts"
+
+/** The character of each marker at the start and at the end of an arrow. */
+const startMarks: Readonly<Record<string, string>> = {
+  none: "",
+  arrow: "<",
+  circle: "o",
+  cross: "x",
+}
+const endMarks: Readonly<Record<string, string>> = {
+  none: "",
+  arrow: ">",
+  circle: "o",
+  cross: "x",
+}
 
 /**
  * Records the respelling of the arrows whose length is no part of what
  * mermaid.js draws (docs/compatibility.md, Spellings that are drawn the
  * same): the arrow of a block diagram in its shortest form, and the arrow
- * between the two texts of an axis of a quadrant chart. Not the length of the
- * arrow of a flowchart, which asks for a link that spans more ranks.
+ * between the two texts of an axis of a quadrant chart, and, unless the settings
+ * select a layout that reads it, the arrow of an agentflow diagram and the
+ * solid arrow of a use case diagram as the examples write them. Not the length
+ * of the arrow of a flowchart, which asks for a link that spans more ranks.
  */
 export function findArrowLengthRespellings(
   source: Source,
@@ -27,6 +44,37 @@ export function findArrowLengthRespellings(
         found.set(arrow.range[0], { end: arrow.range[1], text })
     }
   }
+  if (
+    source.root.diagramType === "agentflow" &&
+    !settingsSelectArrowLengths(source, "agentflow")
+  ) {
+    for (const node of findNodes(source.root, isAgentflowArrow)) {
+      const arrow = node as Node & ArrowNode
+      const text =
+        arrow.line === "dotted"
+          ? "-.-"
+          : arrow.endMarker === "cross"
+            ? "--x"
+            : arrow.endMarker === "arrow"
+              ? "-->"
+              : arrow.value
+      if (text !== arrow.value)
+        found.set(arrow.range[0], { end: arrow.range[1], text })
+    }
+  }
+  if (
+    source.root.diagramType === "usecase" &&
+    !settingsSelectArrowLengths(source, "usecase")
+  ) {
+    for (const node of findNodes(source.root, isUsecaseArrow)) {
+      const arrow = node as Node & ArrowNode
+      const end = endMarks[arrow.endMarker]
+      if (arrow.line !== "solid" || end === undefined) continue
+      const text = `${startMarks[arrow.startMarker]}--${end}`
+      if (text !== arrow.value)
+        found.set(arrow.range[0], { end: arrow.range[1], text })
+    }
+  }
   if (source.root.diagramType === "quadrantChart") {
     for (const node of findNodes(source.root, isAxisWithArrow)) {
       const statement = node as Node & { readonly start: Node }
@@ -39,6 +87,24 @@ export function findArrowLengthRespellings(
         found.set(arrow.range[0], { end: arrow.range[1], text: "-->" })
     }
   }
+}
+
+/** The fields of an arrow that its spelling is made of. */
+interface ArrowNode {
+  readonly value: string
+  readonly startMarker: string
+  readonly line: string
+  readonly endMarker: string
+}
+
+/** Whether a node is the arrow of a link of an agentflow diagram. */
+function isAgentflowArrow(node: Node): boolean {
+  return node.type === "AgentflowArrow"
+}
+
+/** Whether a node is the arrow of a relationship of a use case diagram. */
+function isUsecaseArrow(node: Node): boolean {
+  return node.type === "UsecaseArrow"
 }
 
 /** Whether a node is the arrow of a link of a block diagram. */

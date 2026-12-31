@@ -16066,6 +16066,29 @@ ER 図で対象にする版で、既定の配置と配置 `dagre` で Chromium �
 
 ### 矢印の長さ
 
+agentflow 図の矢印と usecase 図の実線の矢印は、例が書く長さで印字します。
+`-->`、`--x`、`-.-` と、
+usecase の矢印のマーカーの横のダッシュ 2
+つです（[規則 3](./printed-form.ja.md#3-綴り)。例は、
+agentflow で `-->` を 54 回、`-.-` を 14 回、usecase で `-->` を 99 回、
+`--->` を 4 回書きます）。
+長さを読む配置は長い矢印を違う形に描くので、
+そういう配置を選ぶテキストでは数を保ちます。
+`agentflow` か `usecase` の下の `layout` があればそれ、
+なければ最上位の `layout` が、`dagre`、`elk.sporeOverlap`、
+または mermaid.js が登録していない（dagre で描く）名前の場合です。
+この 2 図種の対象にする版はすべて、`A---->B` と `A-->B` を、`layout` なし、
+`swimlane`、ほかの ELK の配置では同じに描き、`dagre`、`elk.layered`、
+`elk.sporeOverlap` では違って描きました（詳しくは
+[対象にする版で描いた記録](#対象にする版で描いた記録)）。
+テキストの外で設定した配置は読みません（詳しくは
+[形を決めるもの](./printed-form.ja.md#形を決めるもの)）。
+
+[fixture: agentflow/arrows/arrow-lengths]
+[fixture: agentflow/arrows/arrow-lengths-dagre-kept]
+[fixture: usecase/arrows/arrows-solid]
+[fixture: usecase/arrows/arrows-length-dagre-kept]
+
 block 図の矢印の線は最短の形で印字します。
 象限チャートの軸の2つのテキストの間の矢印も同じです。
 [辺](./block.ja.md#辺)と[軸](./quadrant.ja.md#軸)を参照してください。
