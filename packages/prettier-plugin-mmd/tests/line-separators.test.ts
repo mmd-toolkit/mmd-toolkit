@@ -231,6 +231,81 @@ const examples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  A\n  style A fill: #F00\u00a0ab\n",
   ],
   [
+    "Gantt: a section name that is U+2028 alone before a last comment line",
+    "gantt\nsection \u2028%% c\n",
+    "gantt\n  section \u2028%% c\n",
+  ],
+  [
+    "Gantt: a date format that is U+2028 alone before a last comment line",
+    "gantt\ndateFormat \u2028%% c\n",
+    "gantt\n  dateFormat \u2028%% c\n",
+  ],
+  [
+    "journey: a section name that is U+2028 alone before a last comment line",
+    "journey\nsection \u2028%% c\n",
+    "journey\n  section \u2028%% c\n",
+  ],
+  [
+    "Gantt: a section name that is a directive and U+2028 before a last comment line",
+    "gantt\nsection %%{x}%%\u2028%% c\n",
+    "gantt\n  section %%{x}%%\u2028%% c\n",
+  ],
+  [
+    "Gantt: a section name that holds a `;` before a last comment line",
+    "gantt\nsection a;b\u2028%% c\n",
+    "gantt\n  section a;b\u2028%% c\n",
+  ],
+  [
+    "Gantt: a section name that is a no-break space and U+2028 before a last comment line",
+    "gantt\nsection \u00a0\u2028%% c\n",
+    "gantt\n  section \u00a0\n  %% c\n",
+  ],
+  [
+    "Gantt: a date format that is a no-break space and U+2028 before a last comment line",
+    "gantt\ndateFormat \u00a0\u2028%% c\n",
+    "gantt\n  dateFormat \u00a0\n  %% c\n",
+  ],
+  [
+    "Gantt: a section name that is a form feed and U+2028 before a last comment line",
+    "gantt\nsection \u000c\u2028%% c\n",
+    "gantt\n  section \u000c\n  %% c\n",
+  ],
+  [
+    "journey: a section name that is a no-break space and U+2028 before a last comment line",
+    "journey\nsection \u00a0\u2028%% c\n",
+    "journey\n  section \u00a0\n  %% c\n",
+  ],
+  [
+    "Gantt: a no-break space after `section` and U+2028 before a last comment line",
+    "gantt\nsection\u00a0S\u2028%% c\n",
+    "gantt\n  section S\n  %% c\n",
+  ],
+  [
+    "Gantt: a no-break space after `dateFormat` and U+2028 before a last comment line",
+    "gantt\ndateFormat\u00a0YYYY-MM-DD\u2028%% c\n",
+    "gantt\n  dateFormat YYYY-MM-DD\n  %% c\n",
+  ],
+  [
+    "journey: a no-break space after `section` and U+2028 before a last comment line",
+    "journey\nsection\u00a0S\u2028%% c\n",
+    "journey\n  section S\n  %% c\n",
+  ],
+  [
+    "Gantt: a section name with a directive inside before a last comment line",
+    "gantt\nsection S%%{x}%%T\u2028%% c\n",
+    "gantt\n  section S%%{x}%%T\n  %% c\n",
+  ],
+  [
+    "Gantt: a section name before a last comment line and a directive",
+    "gantt\nsection S\u2028%% c\n%%{init: {}}%%\n",
+    "gantt\n  section S\u2028%% c\n%%{init: {}}%%\n",
+  ],
+  [
+    "Gantt: a directive before the space of a section name that is U+2028 alone",
+    "gantt\nsection%%{init: {}}%% \u2028%% c\n",
+    "gantt\n  section %%{init: {}}%%\u2028%% c\n",
+  ],
+  [
     "state: U+2028 and a line break before a last comment line",
     "stateDiagram-v2\nA\u2028\n%% c\n",
     "stateDiagram-v2\n  A\n  %% c\n",
@@ -2588,11 +2663,6 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart TD\n  subgraph S; A[x;] --> B; end ;\u2028%% c\n",
   ],
   [
-    "U+2028 after `end ;` of a subgraph on a kept line, then a directive, in a flowchart",
-    "flowchart TD\nsubgraph S; A[x;] --> B; end ;\u2028%%{x}%%\n",
-    "flowchart TD\n  subgraph S; A[x;] --> B;\n  end ; %%{x}%%\n",
-  ],
-  [
     "U+2028 after `end ;` of a subgraph on a kept line, then a second `;`, in a flowchart",
     "flowchart TD\nsubgraph S; A[x;] --> B; end ;\u2028;\n",
     "flowchart TD\n  subgraph S; A[x;] --> B;\n  end\n",
@@ -2616,11 +2686,6 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "U+2029 after `end ;` of a subgraph on a kept line, then a comment, in a flowchart",
     "flowchart TD\nsubgraph S; A[x;] --> B; end ;\u2029%% c\n",
     "flowchart TD\n  subgraph S; A[x;] --> B; end ;\u2029%% c\n",
-  ],
-  [
-    "U+2029 after `end ;` of a subgraph on a kept line, then a directive, in a flowchart",
-    "flowchart TD\nsubgraph S; A[x;] --> B; end ;\u2029%%{x}%%\n",
-    "flowchart TD\n  subgraph S; A[x;] --> B;\n  end ; %%{x}%%\n",
   ],
   [
     "U+2029 after `end ;` of a subgraph on a kept line, then a second `;`, in a flowchart",
@@ -15872,6 +15937,26 @@ describe("a link label beside whitespace", () => {
       "agentflow-beta TB\nA -->\u00a0|a| B\n",
       "agentflow-beta TB\n  A -- a --> B\n",
     ],
+    [
+      "U+2028 after `end ;` of a subgraph on a kept line, then a directive, in a flowchart",
+      "flowchart TD\nsubgraph S; A[x;] --> B; end ;\u2028%%{x}%%\n",
+      "flowchart TD\n  subgraph S; A[x;] --> B;\n  end %%{x}%%\n",
+    ],
+    [
+      "U+2029 after `end ;` of a subgraph on a kept line, then a directive, in a flowchart",
+      "flowchart TD\nsubgraph S; A[x;] --> B; end ;\u2029%%{x}%%\n",
+      "flowchart TD\n  subgraph S; A[x;] --> B;\n  end %%{x}%%\n",
+    ],
+    [
+      "U+2028 after the `end` of a subgraph, before `;` and a directive, in a flowchart",
+      "flowchart TD\nA-->B\nsubgraph S\nA\nend\u2028; %%{x}%%\nC-->D\n",
+      "flowchart TD\n  A --> B\n  subgraph S\n    A\n  end %%{x}%%\n  C --> D\n",
+    ],
+    [
+      "U+00A0 after the `end` of a subgraph, before `;` and a directive, in a flowchart",
+      "flowchart TD\nA-->B\nsubgraph S\nA\nend\u00a0; %%{x}%%\nC-->D\n",
+      "flowchart TD\n  A --> B\n  subgraph S\n    A\n  end %%{x}%%\n  C --> D\n",
+    ],
   ] as const)("prints %s", async (_name, input, output) => {
     await expectKept(input, output)
   })
@@ -16703,39 +16788,121 @@ const separatorKeptExamples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Person(a, "A")\n  title T\u2029%% c\n',
   ],
   [
-    "a Gantt dateFormat that ends with U+2028 before a comment line at the end of the text",
-    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\ndateFormat YYYY-MM-DD\u2028%% c\n",
-    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n    dateFormat YYYY-MM-DD\u2028%% c\n",
+    "a Gantt dateFormat of D that ends with U+2028 before a comment line at the end of the text",
+    "gantt\ndateFormat D\u2028%% c\n",
+    "gantt\n  dateFormat D\u2028%% c\n",
   ],
   [
-    "a Gantt dateFormat that ends with U+2029 before a comment line at the end of the text",
-    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\ndateFormat YYYY-MM-DD\u2029%% c\n",
-    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n    dateFormat YYYY-MM-DD\u2029%% c\n",
+    "a Gantt tickInterval that ends with U+2028 before a comment line at the end of the text",
+    "gantt\ndateFormat YYYY-MM-DD\nsection S\nTask : a1, 2024-01-01, 30d\ntickInterval 1week\u2028%% c\n",
+    "gantt\n  dateFormat YYYY-MM-DD\n  section S\n    Task : a1, 2024-01-01, 30d\n    tickInterval 1week\u2028%% c\n",
   ],
   [
-    "a Gantt section name that ends with U+2028 before a comment line at the end of the text",
-    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\nsection S\u2028%% c\n",
-    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n  section S\u2028%% c\n",
-  ],
-  [
-    "a Gantt section name that ends with U+2029 before a comment line at the end of the text",
-    "gantt\nsection S\nTask : a1, 2024-01-01, 1d\nsection S\u2029%% c\n",
-    "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n  section S\u2029%% c\n",
-  ],
-  [
-    "a user journey section name that ends with U+2028 before a comment line at the end of the text",
-    "journey\nsection S\nA: 5: Me\nsection S\u2028%% c\n",
-    "journey\n  section S\n    A: 5: Me\n  section S\u2028%% c\n",
-  ],
-  [
-    "a user journey section name that ends with U+2029 before a comment line at the end of the text",
-    "journey\nsection S\nA: 5: Me\nsection S\u2029%% c\n",
-    "journey\n  section S\n    A: 5: Me\n  section S\u2029%% c\n",
+    "a Gantt tickInterval that ends with U+2029 before a comment line at the end of the text",
+    "gantt\ndateFormat YYYY-MM-DD\nsection S\nTask : a1, 2024-01-01, 30d\ntickInterval 1week\u2029%% c\n",
+    "gantt\n  dateFormat YYYY-MM-DD\n  section S\n    Task : a1, 2024-01-01, 30d\n    tickInterval 1week\u2029%% c\n",
   ],
 ]
 
 describe("a separator before a comment line that mermaid.js reads or needs", () => {
   it.each(separatorKeptExamples)("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("a U+2028 or a U+2029 before a last comment line that draws nothing", () => {
+  it.each([
+    [
+      "a Gantt dateFormat loses a U+2028 at its end before a comment line at the end of the text",
+      "gantt\nsection S\nTask : a1, 2024-01-01, 1d\ndateFormat YYYY-MM-DD\u2028%% c\n",
+      "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n    dateFormat YYYY-MM-DD\n    %% c\n",
+    ],
+    [
+      "a Gantt dateFormat loses a U+2029 at its end before a comment line at the end of the text",
+      "gantt\nsection S\nTask : a1, 2024-01-01, 1d\ndateFormat YYYY-MM-DD\u2029%% c\n",
+      "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n    dateFormat YYYY-MM-DD\n    %% c\n",
+    ],
+    [
+      "a Gantt section name loses a U+2028 at its end before a comment line at the end of the text",
+      "gantt\nsection S\nTask : a1, 2024-01-01, 1d\nsection S\u2028%% c\n",
+      "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n  section S\n  %% c\n",
+    ],
+    [
+      "a Gantt section name loses a U+2029 at its end before a comment line at the end of the text",
+      "gantt\nsection S\nTask : a1, 2024-01-01, 1d\nsection S\u2029%% c\n",
+      "gantt\n  section S\n    Task : a1, 2024-01-01, 1d\n  section S\n  %% c\n",
+    ],
+    [
+      "a user journey section name loses a U+2028 at its end before a comment line at the end of the text",
+      "journey\nsection S\nA: 5: Me\nsection S\u2028%% c\n",
+      "journey\n  section S\n    A: 5: Me\n  section S\n  %% c\n",
+    ],
+    [
+      "a user journey section name loses a U+2029 at its end before a comment line at the end of the text",
+      "journey\nsection S\nA: 5: Me\nsection S\u2029%% c\n",
+      "journey\n  section S\n    A: 5: Me\n  section S\n  %% c\n",
+    ],
+    [
+      "a Gantt section name on the line after `section` loses a U+2028 at its end",
+      "gantt\nsection\nS\u2028%% c\n",
+      "gantt\n  section S\n  %% c\n",
+    ],
+    [
+      "a Gantt date format on the line after `dateFormat` loses a U+2028 at its end",
+      "gantt\ndateFormat\nYYYY-MM-DD\u2028%% c\n",
+      "gantt\n  dateFormat YYYY-MM-DD\n  %% c\n",
+    ],
+    [
+      "a user journey section name on the line after `section` loses a U+2029 at its end",
+      "journey\nsection\nS\u2029%% c\n",
+      "journey\n  section S\n  %% c\n",
+    ],
+    [
+      "a Gantt section name after a header directive that holds a `;` is followed by no U+2028",
+      'gantt %%{init: {"themeCSS":";"}}%% section S\u2028%% c\n',
+      'gantt\n  %%{init: {"themeCSS":";"}}%%\n  section S\n  %% c\n',
+    ],
+    [
+      "a Gantt section name that ends with a directive that holds a `;` is followed by no U+2028",
+      "gantt\nsection S%%{x;}%%\u2028%% c\n",
+      "gantt\n  section S%%{x;}%%\n  %% c\n",
+    ],
+    [
+      "a Gantt section after an accessibility description block that holds a `;` is followed by no U+2028",
+      "gantt\naccDescr { a; } section S\u2028%% c\n",
+      "gantt\n  accDescr: a;\n  section S\n  %% c\n",
+    ],
+    [
+      "a user journey section after an accessibility description block that holds a `;` is followed by no U+2028",
+      "journey\naccDescr { a; } section S\u2028%% c\n",
+      "journey\n  accDescr: a;\n  section S\n  %% c\n",
+    ],
+    [
+      "a Gantt section name that is a space after `section` and a space loses the U+2028",
+      "gantt\nsection  \u2028%% c\n",
+      "gantt\n  section  \n  %% c\n",
+    ],
+    [
+      "a Gantt section name that is a tab after `section` and a space loses the U+2028",
+      "gantt\nsection \t\u2028%% c\n",
+      "gantt\n  section \t\n  %% c\n",
+    ],
+    [
+      "a Gantt date format that is a space after `dateFormat` and a space loses the U+2028",
+      "gantt\ndateFormat  \u2028%% c\n",
+      "gantt\n  dateFormat  \n  %% c\n",
+    ],
+    [
+      "a user journey section name that is a space after `section` and a space loses the U+2028",
+      "journey\nsection  \u2028%% c\n",
+      "journey\n  section  \n  %% c\n",
+    ],
+    [
+      "a Gantt section name that is a directive between two spaces loses the U+2028",
+      "gantt\nsection %%{x}%% \u2028%% c\n",
+      "gantt\n  section %%{x}%% \n  %% c\n",
+    ],
+  ])("%s", async (_name, input, output) => {
     await expectKept(input, output)
   })
 })
@@ -50659,12 +50826,57 @@ const mindmapDirectiveEndExamples: readonly (readonly [
   [
     "U+3000 and spaces after the directive of a mindmap node with a class",
     "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \n",
-    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
   ],
   [
     "U+3000 between two directives of a mindmap node with a class",
     "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000%%{y}%%  \n",
-    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000%%{y}%%  \n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000%%{y}%%\n",
+  ],
+  [
+    "word runs and the spaces after U+3000 on a class line at once",
+    "mindmap\n  root\n    a[x]\n    :::c  d  %%{x}%%\u3000  \n",
+    "mindmap\n  root\n    a[x]\n    :::c d %%{x}%%\u3000\n",
+  ],
+  [
+    "one space between U+00A0 and a directive cut by U+2028 on a class line",
+    "mindmap\n  root\n    a[x]\n    :::c\u00a0  %%{init: {\u2028}}%%  \n",
+    "mindmap\n  root\n    a[x]\n    :::c\u00a0 %%{init: {\u2028}}%%\n",
+  ],
+  [
+    "U+3000, spaces, and U+2028 after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \u2028\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
+  ],
+  [
+    "U+3000, spaces, and U+2029 after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \u2029\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
+  ],
+  [
+    "%% text, spaces, and U+2028 after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%% %% c  \u2028\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%% %% c\n",
+  ],
+  [
+    "spaces and U+2028 after a directive cut by U+2028 on a class line",
+    "mindmap\n  root\n    a[x]\n    :::c  %%{init: {\u2028}}%%  \u2028\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{init: {\u2028}}%%\n",
+  ],
+  [
+    "spaces and U+2028 that end the text after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \u2028",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
+  ],
+  [
+    "U+2028 before the spaces after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\u2028  \n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
+  ],
+  [
+    "spaces, U+2028, and a comment after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \u2028%% c\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n    %% c\n",
   ],
 ]
 
@@ -52287,21 +52499,22 @@ describe("the last line that holds a U+2028 or a U+2029 beside whitespace after 
 
 /**
  * A directive that holds a U+2028 or a U+2029 is rejected everywhere in a
- * mindmap but on a class line, where the line stays as written (docs/mindmap.md,
- * Directives).
+ * mindmap but on a class line, where the spaces and tabs before the first
+ * directive become one space and those at the end of the line are left out
+ * (docs/mindmap.md, Directives).
  */
 const mindmapClassLineForms = [
-  ":::c  {d}  ",
-  ":::c  {d}",
-  ":::c{d}",
-  ":::c{d}  ",
-  ":::c\t{d}\t",
-  ":::c  {d}\u00a0",
-  ":::c  {d}  %% c  ",
-  ":::c  {d}%% c",
-  ":::c  {d}  %%{y}%%  ",
-  ":::c  %%{y}%%  {d}  ",
-  ":::c  {d} d",
+  [":::c  {d}  ", ":::c {d}"],
+  [":::c  {d}", ":::c {d}"],
+  [":::c{d}", ":::c{d}"],
+  [":::c{d}  ", ":::c{d}"],
+  [":::c\t{d}\t", ":::c {d}"],
+  [":::c  {d}\u00a0", ":::c {d}\u00a0"],
+  [":::c  {d}  %% c  ", ":::c {d}  %% c"],
+  [":::c  {d}%% c", ":::c {d}%% c"],
+  [":::c  {d}  %%{y}%%  ", ":::c {d}  %%{y}%%"],
+  [":::c  %%{y}%%  {d}  ", ":::c %%{y}%%  {d}"],
+  [":::c  {d} d", ":::c {d} d"],
 ] as const
 
 const mindmapClassLineContexts = [
@@ -52314,24 +52527,26 @@ const mindmapClassLineContexts = [
 describe("a directive that holds a line separator on a class line of a mindmap node", () => {
   it("a directive that holds a U+2028 on a class line of a mindmap node", async () => {
     for (const context of mindmapClassLineContexts) {
-      for (const form of mindmapClassLineForms) {
-        const text = context.replace(
-          "{line}",
-          form.replace("{d}", "%%{init: {\u2028}}%%"),
+      for (const [form, printed] of mindmapClassLineForms) {
+        const directive = "%%{init: {\u2028}}%%"
+        const text = context.replace("{line}", form.replace("{d}", directive))
+        await expectKept(
+          text,
+          context.replace("{line}", printed.replace("{d}", directive)),
         )
-        await expectKept(text, text)
       }
     }
   })
 
   it("a directive that holds a U+2029 on a class line of a mindmap node", async () => {
     for (const context of mindmapClassLineContexts) {
-      for (const form of mindmapClassLineForms) {
-        const text = context.replace(
-          "{line}",
-          form.replace("{d}", "%%{init: {\u2029}}%%"),
+      for (const [form, printed] of mindmapClassLineForms) {
+        const directive = "%%{init: {\u2029}}%%"
+        const text = context.replace("{line}", form.replace("{d}", directive))
+        await expectKept(
+          text,
+          context.replace("{line}", printed.replace("{d}", directive)),
         )
-        await expectKept(text, text)
       }
     }
   })
@@ -58822,8 +59037,13 @@ describe("a line separator on an agentflow line with semicolons", () => {
     ],
     [
       "agentflow: keeps U+2028 when only a space would hide a `;`",
+      'agentflow-beta TB\nA["style"]-->\u2028B[":#x"] --> accDescr; %%{init: {}}%%\n',
+      'agentflow-beta TB\n  A["style"] -->\u2028B[":#x"] --> accDescr; %%{init: {}}%%\n',
+    ],
+    [
+      "agentflow: joins U+2028 where the `;` before a directive is left out",
       'agentflow-beta TB\nA["style"]-->\u2028B[":#x"]; %%{init: {}}%%\n',
-      'agentflow-beta TB\n  A["style"] -->\u2028B[":#x"]; %%{init: {}}%%\n',
+      'agentflow-beta TB\n  A["style"] --> B[":#x"] %%{init: {}}%%\n',
     ],
     [
       "agentflow: keeps U+2028 between statements to keep a label's `;`",

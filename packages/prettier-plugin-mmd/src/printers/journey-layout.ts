@@ -17,6 +17,7 @@ import {
   type TextEdit,
 } from "./layout.ts"
 import {
+  findEndBeforeSeparatorOfLastComment,
   findKeptBreaks,
   gapKeepsLineBreak,
   holdsJoiningRegion,
@@ -38,6 +39,7 @@ import {
 } from "./journey-alignment.ts"
 import type { JourneyColons } from "./journey-alignment.ts"
 import {
+  cutNodesAt,
   isReachedByWhiteSpace,
   semicolonTailEdits,
   spaceRunEdits,
@@ -93,7 +95,24 @@ export function findJourneyPrintedEnd(
 ): number {
   const remainder = findBlankRemainder(source, statement)
   if (remainder !== null) return remainder.end
-  return findTitleTail(source, statement)?.end ?? statement.range[1]
+  return (
+    findSeparatedEnd(source, statement) ??
+    findTitleTail(source, statement)?.end ??
+    statement.range[1]
+  )
+}
+
+/**
+ * Where a section ends before the U+2028 or U+2029 that a last comment line
+ * follows. Its name draws nothing with it.
+ */
+function findSeparatedEnd(
+  source: Source,
+  statement: JourneyStatement,
+): number | undefined {
+  return statement.type === "JourneySectionStatement"
+    ? findEndBeforeSeparatorOfLastComment(source, statement.range)
+    : undefined
 }
 
 /**
@@ -272,10 +291,11 @@ export function endsWithNeededWhitespace(statement: JourneyStatement): boolean {
 export function layoutJourneyStatement(
   source: Source,
   statement: JourneyStatement,
-  end: number,
+  statementEnd: number,
   colons: JourneyColons,
 ): AtomLayout {
   const start = statement.range[0]
+  const end = findSeparatedEnd(source, statement) ?? statementEnd
   if (statement.type === "JourneyAccDescrBlockStatement") {
     return layoutDescriptionBlock(source, statement, end, journeyValueNodeTypes)
   }
@@ -306,16 +326,19 @@ export function layoutJourneyStatement(
     end,
     // The line breaks, comments, and directives that start a title on a later
     // line stand between it and its keyword, as before an accessibility title.
-    collectValueNodes(statement, journeyValueNodeTypes).map((value) =>
-      statement.type === "JourneyTitleStatement" && keepsLineBreaks
-        ? {
-            ...value,
-            range: [
-              findContinuedTextStart(source, statement.value.range),
-              value.range[1],
-            ],
-          }
-        : value,
+    cutNodesAt(
+      collectValueNodes(statement, journeyValueNodeTypes).map((value) =>
+        statement.type === "JourneyTitleStatement" && keepsLineBreaks
+          ? {
+              ...value,
+              range: [
+                findContinuedTextStart(source, statement.value.range),
+                value.range[1],
+              ],
+            }
+          : value,
+      ),
+      end,
     ),
     [],
   )

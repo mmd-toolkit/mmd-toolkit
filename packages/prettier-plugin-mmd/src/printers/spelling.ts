@@ -396,7 +396,7 @@ function withoutTrailingCommas(text: string): string {
 }
 
 /** The characters in a string that another reading of it could use. */
-const quoteSensitive = "'\"\n\r\u2028\u2029`&#<"
+const quoteSensitive = "'\"\n\r\u2028\u2029`#<"
 
 interface SourceRespellings {
   readonly byStart: ReadonlyMap<number, Respelling>
