@@ -15466,20 +15466,20 @@ the keywords below in the case shown, and every other keyword as written.
 - Kanban and mindmap: `::icon(`.
 - Quadrant chart: `accDescr`, `accTitle`, `classDef`, `quadrant-1`,
   `quadrant-2`, `quadrant-3`, `quadrant-4`, `title`, `x-axis`, `y-axis`.
-- Requirement diagram: `analysis`, `class`, `contains`, `copies`,
+- Requirement diagram: `analysis`, `BT`, `class`, `contains`, `copies`,
   `demonstration`, `derives`, `designConstraint`, `direction`, `docRef`,
   `element`, `functionalRequirement`, `high`, `id`, `inspection`,
   `interfaceRequirement`, `low`, `LR`, `medium`, `performanceRequirement`,
-  `physicalRequirement`, `refines`, `requirement`, `risk`, `satisfies`, `test`,
-  `text`, `traces`, `type`, `verifies`, `verifymethod`.
+  `physicalRequirement`, `refines`, `requirement`, `risk`, `RL`, `satisfies`,
+  `TB`, `test`, `text`, `traces`, `type`, `verifies`, `verifymethod`.
 - Sequence diagram: `activate`, `actor`, `alt`, `and`, `as`, `autonumber`,
   `box`, `break`, `create`, `critical`, `deactivate`, `destroy`, `else`, `end`,
-  `link`, `links`, `loop`, `Note`, `of`, `opt`, `option`, `over`, `par`,
+  `left`, `link`, `links`, `loop`, `Note`, `of`, `opt`, `option`, `over`, `par`,
   `participant`, `rect`, `right`.
 - State diagram: `<<choice>>`, `<<fork>>`, `<<join>>`, `accDescr`, `accTitle`,
-  `as`, `class`, `description`, `direction`, `empty`, `end`, `hide`, `LR`,
-  `note`, `scale`, `state`, `TB`, `width`, and the `right` and the `of` of a
-  note on the right.
+  `as`, `BT`, `class`, `description`, `direction`, `empty`, `end`, `hide`, `LR`,
+  `note`, `RL`, `scale`, `state`, `TB`, `width`, and the `right` and the `of` of
+  a note on the right.
 - Timeline: `accDescr`, `accTitle`, `section`, `title`.
 - Usecase diagram: `extend`, `include`.
 - Venn diagram: `set`, `text`, `title`, `union`.
@@ -15494,7 +15494,9 @@ printed as the grammar spells them (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). The
 examples use the printed case of each other keyword at least twice as often as
 any other case: `Note` is written seven times and `note` once, and the rest are
-never written in another case.
+never written in another case. The values of a direction and the side of a note
+are counted in the examples of every diagram type, which write `TB`, `BT`, `RL`,
+and `LR` only in upper case and `left` only in lower case.
 
 [fixture: gantt/keyword-case/keywords-one-form] [fixture:
 gantt/weekday-and-weekend/day-case-one-form] [fixture:
@@ -15520,7 +15522,8 @@ state/keyword-case/accessibility-alias-direction-one-form] [fixture:
 timeline/keyword-case/keywords-one-form] [fixture:
 usecase/arrows/arrows-semantic-case-one-form] [fixture:
 venn/keyword-case-and-order/keyword-case-one-form] [fixture:
-xychart/keyword-case/statement-keywords-one-form]
+xychart/keyword-case/statement-keywords-one-form] [fixture:
+state/keyword-case/direction-values-one-form]
 
 A keyword that the table does not list stays as written, including one that the
 examples do not use and the grammar does not decide, one that the examples use

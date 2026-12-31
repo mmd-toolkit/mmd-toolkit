@@ -15549,19 +15549,20 @@ packet 図の範囲と、`;` が接する cynefin 図の見出しのコロンと
 - kanban とマインドマップ: `::icon(`。
 - 象限図: `accDescr`、`accTitle`、`classDef`、`quadrant-1`、`quadrant-2`、
   `quadrant-3`、`quadrant-4`、`title`、`x-axis`、`y-axis`。
-- 要件図: `analysis`、`class`、`contains`、`copies`、`demonstration`、
+- 要件図: `analysis`、`BT`、`class`、`contains`、`copies`、`demonstration`、
   `derives`、`designConstraint`、`direction`、`docRef`、`element`、
   `functionalRequirement`、`high`、`id`、`inspection`、`interfaceRequirement`、
   `low`、`LR`、`medium`、`performanceRequirement`、`physicalRequirement`、
-  `refines`、`requirement`、`risk`、`satisfies`、`test`、`text`、`traces`、
-  `type`、`verifies`、`verifymethod`。
+  `refines`、`requirement`、`risk`、`RL`、`satisfies`、`TB`、`test`、`text`、
+  `traces`、`type`、`verifies`、`verifymethod`。
 - シーケンス図: `activate`、`actor`、`alt`、`and`、`as`、`autonumber`、`box`、
   `break`、`create`、`critical`、`deactivate`、`destroy`、`else`、`end`、
-  `link`、`links`、`loop`、`Note`、`of`、`opt`、`option`、`over`、`par`、
-  `participant`、`rect`、`right`。
+  `left`、`link`、`links`、`loop`、`Note`、`of`、`opt`、`option`、`over`、
+  `par`、`participant`、`rect`、`right`。
 - 状態遷移図: `<<choice>>`、`<<fork>>`、`<<join>>`、`accDescr`、`accTitle`、
-  `as`、`class`、`description`、`direction`、`empty`、`end`、`hide`、`LR`、
-  `note`、`scale`、`state`、`TB`、`width` と、右側のノートの `right` と `of`。
+  `as`、`BT`、`class`、`description`、`direction`、`empty`、`end`、`hide`、
+  `LR`、`note`、`RL`、`scale`、`state`、`TB`、`width` と、
+  右側のノートの `right` と `of`。
 - タイムライン: `accDescr`、`accTitle`、`section`、`title`。
 - ユースケース図: `extend`、`include`。
 - Venn 図: `set`、`text`、`title`、`union`。
@@ -15582,6 +15583,8 @@ Gantt 図の `includes` と `inclusiveEndDates`、
 ほかのどの大文字小文字よりも 2 倍以上多く使います。
 `Note` は 7 回、`note` は 1 回書かれ、
 残りのキーワードは別の大文字小文字で書かれません。
+向きの値とノートの側は、すべての図種の例で数えます。
+例は `TB`、`BT`、`RL`、`LR` を大文字だけで、`left` を小文字だけで書きます。
 
 [fixture: gantt/keyword-case/keywords-one-form]
 [fixture: gantt/weekday-and-weekend/day-case-one-form]
@@ -15609,6 +15612,7 @@ Gantt 図の `includes` と `inclusiveEndDates`、
 [fixture: usecase/arrows/arrows-semantic-case-one-form]
 [fixture: venn/keyword-case-and-order/keyword-case-one-form]
 [fixture: xychart/keyword-case/statement-keywords-one-form]
+[fixture: state/keyword-case/direction-values-one-form]
 
 一覧にないキーワードは書かれたまま残します。
 例が使わず、文法でも決まらないもの、

@@ -494,7 +494,8 @@ The keywords of the table under
 are printed in the case shown there, among them `<<CHOICE>>`, `<<FORK>>`, and
 `<<JOIN>>`, which are printed `<<choice>>`, `<<fork>>`, and `<<join>>`,
 `ACCTITLE:` and `ACCDESCR:`, which are printed `accTitle:` and `accDescr:`,
-`AS`, `END`, and `DIRECTION TB`. `RIGHT OF`, the position of a note on the
+`AS`, `END`, and `DIRECTION TB`, and the values `bt` and `rl` of a direction,
+which are printed `BT` and `RL`. `RIGHT OF`, the position of a note on the
 right, is printed `right of`, as the examples write it: mermaid.js draws a note
 on the left only where its position is `left of` as written, and every other
 note on the right
@@ -510,7 +511,8 @@ geometry for `note left of y: left` than for `note LEFT OF y: left` (see
 
 [fixture: keyword-case/pseudo-states-one-form] [fixture:
 keyword-case/accessibility-alias-direction-one-form] [fixture:
-keyword-case/note-right-of-one-form]
+keyword-case/note-right-of-one-form] [fixture:
+keyword-case/direction-values-one-form]
 
 Input (escaped):
 `"stateDiagram-v2\nACCTITLE: title\nACCDESCR: description\nstate \"x\" AS y\nDIRECTION TB\nnote LEFT OF y: left\nnote RIGHT OF y: right\nnote left of y\nbody\nEND NOTE"`.
