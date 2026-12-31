@@ -80,7 +80,7 @@ import {
   isSpaceOrTab,
   isStructural,
   isWhitespace,
-  isWordCharacter,
+  findCoveringRange,
   textRead,
 } from "./source.ts"
 
@@ -702,60 +702,32 @@ export function layoutErStatement(
 }
 
 /**
- * The stretches from a `"` through the next one of a direction line of an ER
- * diagram, in the offsets of the text read of the statement, counted from its
- * first `"`. The oldest version that counts reads the line as entities, so what
- * such a pair holds can be part of a name there. A line break ends no pair: a
- * role in quotes holds one there, and can take the `"` that ends a line, so
- * that pairs counted line by line would leave a name after it out. A `"` of an
- * `accDescr` block starts none, and neither does one that no other closes. That
- * version also reads a `"` into a word that `~` ends inside an
- * attribute block; telling such a block takes its lexer, so that with two `~`
- * or more the names are taken to run from the first `"` to the last
+ * The stretch from the first `"` that is read of a direction line of an ER
+ * diagram through its last, an empty one where it has none. The oldest version
+ * that counts reads the line as entities, so every name that it reads there
+ * lies in this stretch, and which `"` starts one depends on the text before it
  * (docs/er.md, Direction).
  */
 const findQuotedNames = readOnceEach(
-  (source: Source, statement: Node): readonly Range[] => {
-    const text = textRead(source, ...statement.range)
-    if (text.indexOf("~") !== text.lastIndexOf("~")) {
-      const first = text.indexOf('"')
-      return first < 0 ? [] : [[first, text.lastIndexOf('"') + 1]]
+  (source: Source, statement: Node): Range => {
+    let first: number | undefined
+    let last = 0
+    for (let at = statement.range[0]; at < statement.range[1]; at++) {
+      if (
+        source.text.charAt(at) !== '"' ||
+        findCoveringRange(source.removed, at) !== undefined
+      )
+        continue
+      first ??= at
+      last = at
     }
-    const names: Range[] = []
-    let at = 0
-    while (at < text.length) {
-      if (text.charAt(at) !== '"') at = skipUnquoted(text, at)
-      else {
-        const closing = text.indexOf('"', at + 1)
-        if (closing < 0) break
-        names.push([at, closing + 1])
-        at = closing + 1
-      }
-    }
-    return names
+    return first === undefined ? [0, 0] : [first, last + 1]
   },
 )
 
 /**
- * Where the oldest version that counts goes on after what starts at `at`, which
- * is no `"`: after the `}` of an `accDescr` block, after a word, or after one
- * character.
- */
-function skipUnquoted(text: string, at: number): number {
-  const first = text.charAt(at)
-  if (!isWordCharacter(first) || (first >= "0" && first <= "9")) return at + 1
-  let end = at + 1
-  while (isWordCharacter(text[end]) || text[end] === "-") end++
-  if (toAsciiLowerCase(text.slice(at, end)) !== "accdescr") return end
-  let brace = end
-  while (brace < text.length && isWhitespace(text.charAt(brace))) brace++
-  const closing = text[brace] === "{" ? text.indexOf("}", brace + 1) : -1
-  return closing < 0 ? end : closing + 1
-}
-
-/**
- * Whether the stretch from `from` to `to` of `statement` is part of a name, so
- * that it stays as written: false on any line but a direction line of an ER
+ * Whether the stretch from `from` to `to` of `statement` can be part of a name,
+ * so that it stays as written: false on any line but a direction line of an ER
  * diagram, and for a stretch that holds a line break, which no name does (see
  * `findQuotedNames`).
  */
@@ -770,14 +742,11 @@ export function isInQuotedDirectionName(
     textRead(source, from, to).includes("\n")
   )
     return false
-  const before = textRead(source, statement.range[0], from).length
-  const after = textRead(source, statement.range[0], to).length
-  return findQuotedNames(source, statement).some(
-    ([start, end]) => start < before && after < end,
-  )
+  const [start, end] = findQuotedNames(source, statement)
+  return start < from && to < end
 }
 
-/** The gaps of a direction line that are part of a name. */
+/** The gaps of a direction line that can be part of a name. */
 function quotedDirectionGaps(
   source: Source,
   statement: ErDirectionStatement,

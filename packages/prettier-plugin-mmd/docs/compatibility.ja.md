@@ -10468,7 +10468,7 @@ treemap、treeView、Wardley の図の `accTitle`（下の `accTitle` の項を�
 `["   "]` は `[" "]` と印字します。
 方向の行の、mermaid.js が読まないテキストは、何も描かれないので、
 同じように連なりを空白 1 つにして印字します。
-ただし、ER 図では、2 つの `"` の間の連なりを残します。
+ただし、ER 図では、行の最初の `"` から最後の `"` までの間の連なりを残します。
 詳しくは [方向](./er.ja.md#方向)を参照してください。
 
 [fixture: requirement/direction/text-both-sides-inner-whitespace-collapsed]

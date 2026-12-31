@@ -2405,14 +2405,14 @@ erDiagram
 空白 1 つで印字します（詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照）。
-ただし、2 つの `"` の間の連なりは書かれたまま残します。
+ただし、行の最初の `"` から最後の `"` までの間の連なりは書かれたまま残します。
 対象にする版の一部は、その行をエンティティとして読みます。
 `"x   y" direction TB` は、そこではエンティティ `x   y` の名前になり、
 空白 1 つにすると、別のエンティティの名前と同じになることがあります。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-2 つの `"` の外では、テキストと `direction` の間（離して書かれていれば）と、
+その外では、テキストと `direction` の間（離して書かれていれば）と、
 `direction` と値の間には空白 1 つを置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 `direction` とその値の間の空白とタブを、空白 1 つにします。
@@ -2427,21 +2427,26 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
-2 つの `"` の間では、`direction` の横と値の横の空白は書かれたまま残します。
-対象にする版の一部が、名前の一部として読むためです。
+行の最初の `"` から最後の `"` までの間では、
+`direction` の横と値の横の空白も書かれたまま残します。
+10.9.8 がこの範囲で名前を読み、どの `"` が名前を始めるかは、
+前のテキストによって変わるためです。
+`"` の組からは、どの並びが名前の中にあるかが分かりません。
 `"x   direction TB   y"` は書かれたまま印字します。
-そこにある改行は、名前が改行を含めないので、`"` の外の改行と同じように扱います。
-`"` は行の最初のものから順に次のものと組にし、文の改行では組を切りません。
+`"a   b"   direction   TB   "c"` のような、名前と名前の間の連なりも同じです。
+そこにある改行は、名前が改行を含めないので、外の改行と同じように扱います。
+改行は、この範囲を切りません。
 対象にする版の一部では、引用符で囲んだ役が改行を含み、
 行の終わりの `"` を取れるためです。
 `B : "x direction`、コメント行、`TB" "a   b"` では `a   b` が名前なので、
 その中の空白の並びは残ります。
 このため、`"x direction`、改行、
-`LR"  y"z"` は `"x direction LR" y"z"` と印字し、`y` の前は空白 1 つにします。
+`LR"  y"z"` は `"x direction LR"  y"z"` と印字します。
 
 [fixture: direction/quoted-gaps-kept]
 [fixture: direction/quoted-gaps-beside-a-directive-kept]
 [fixture: direction/quoted-line-break-joined]
+[fixture: direction/quoted-name-after-a-quote-that-starts-none-kept]
 [fixture: direction/gaps-outside-quotes-collapsed]
 [test: U+2028 between quotes before the `direction` of an ER direction line]
 [test: U+2028 between direction and its value inside quotes in an ER diagram]
@@ -2465,21 +2470,7 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [fixture: direction/text-both-sides-inner-whitespace-collapsed]
 [fixture: direction/case-kept] [fixture: direction/case-bt-rl-kept]
 
-`accDescr {` (英字の大小を問いません) から次の `}` までの `"` は、
-どれとも組にしません。
-その行をエンティティとして読む版が、そこを説明として読むためです。
-`x direction TB accDescr { a" } "b   c" ||--|| D : r` では、
-`b   c` の中の空白の並びは残ります。
-`~` が 2 つ以上ある行は、
-最初の `"` から最後の `"` までの空白の並びをすべて残します。
-`~` は `"` を属性ブロックの語に取り込むことがあり、
-組からはどの並びが名前の中にあるかが分からないためです。
-`x direction TB A { int~"~ a } "b   c" ||--|| D : r` がその例です。
-
-[fixture: direction/text-quoted-run-after-a-description-block-kept]
-[fixture: direction/text-quoted-run-beside-a-tilde-word-kept]
-
-2 つの `"` の外では、`direction` と値の間の U+2028 と U+2029 も、
+この範囲の外では、`direction` と値の間の U+2028 と U+2029 も、
 [行区切り](./sequence.ja.md#行区切り)の節が残す所を除いて、
 その 1 つの空白として印字します。
 [4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)が、

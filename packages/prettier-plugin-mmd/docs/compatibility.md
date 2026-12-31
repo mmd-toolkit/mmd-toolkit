@@ -10335,8 +10335,8 @@ packet, radar, railroad, timeline, treemap, treeView, and Wardley diagram (see
 the item on the `accTitle` below). A string of spaces and tabs only is printed
 as one space: `["   "]` is printed `[" "]`. The text of a direction line that
 mermaid.js does not read, which nothing draws, is printed with one space for
-each run too, except between two `"` in an ER diagram (see
-[Direction](./er.md#direction)).
+each run too, except from the first `"` of a line to its last in an ER diagram
+(see [Direction](./er.md#direction)).
 
 [fixture: requirement/direction/text-both-sides-inner-whitespace-collapsed]
 [fixture: er/direction/text-collapsed] [fixture:
