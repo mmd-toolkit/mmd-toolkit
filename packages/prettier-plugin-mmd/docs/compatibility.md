@@ -6263,12 +6263,14 @@ but closed directives and whitespace, the formatter leaves it out, in a block on
 one line too: `accDescr {style:#x ;}` is printed `accDescr: style:#x`. The
 whitespace before it that is dropped at the end of a line goes with it. Where
 the rule removes both of two `;` that end a line, as after `style` and
-`classDef`, both are left out: `accDescr {style classDef:#x;;}` is printed
-`accDescr: style classDef:#x`. Where a whitespace character that stays at the
-end of a line, such as a no-break space, follows the `;` on a line of text other
-than the last, the whitespace before the `;` stays with it. The figure, its
-accessible texts, and the Db are the same without the `;`, and it is dropped as
-a `;` that ends a statement is (see
+`classDef`, and would remove no other `;` of the line without them, both are
+left out: `accDescr {style classDef:#x;;}` is printed
+`accDescr: style classDef:#x`, and `style classDef:#x;;;` keeps all three. Where
+a whitespace character that stays at the end of a line, such as a no-break
+space, follows the `;` on a line of text other than the last, the whitespace
+before the `;` stays with it. The figure, its accessible texts, and the Db are
+the same without the `;`, and it is dropped as a `;` that ends a statement is
+(see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 
 [fixture:
@@ -6284,7 +6286,8 @@ flowchart/multi-line-values/accdescr-block-braces-space-before-semicolon-dropped
 [fixture:
 flowchart/multi-line-values/accdescr-block-two-removed-semicolons-dropped]
 [fixture: pie/description-blocks/block-one-line-two-removed-semicolons-dropped]
-[fixture: pie/description-blocks/block-ignored-semicolon-runs-collapsed] [test:
+[fixture: pie/description-blocks/block-three-ending-semicolons-kept] [fixture:
+pie/description-blocks/block-ignored-semicolon-runs-collapsed] [test:
 accessibility blocks: flowchart a no-break space after an ignored semicolon at
 the end of a line] [test: block semicolon: the `}` that touches the `;` touches
 the text]

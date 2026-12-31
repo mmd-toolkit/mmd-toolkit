@@ -6323,8 +6323,10 @@ mermaid.js の行の規則は、`style` か `classDef` を持つ行の最後の 
 `accDescr {style:#x ;}` は `accDescr: style:#x` と印字します。
 その前の空白のうち、行末で落とす空白は、`;` と一緒に落とします。
 `style` と `classDef` の後のように、
-行を終える 2 つの `;` を規則が両方とも取り除く所では、2 つとも落とします。
-`accDescr {style classDef:#x;;}` は `accDescr: style classDef:#x` と印字します。
+行を終える 2 つの `;` を規則が両方とも取り除き、
+落としても規則がその行のほかの `;` を取り除かない所では、2 つとも落とします。
+`accDescr {style classDef:#x;;}` は `accDescr: style classDef:#x` と印字し、
+`style classDef:#x;;;` の 3 つは残します。
 最後でないテキスト行で、
 no-break space のように行末に残る空白が `;` の後に続くときは、
 `;` の前の空白も残ります。
@@ -6345,6 +6347,7 @@ flowchart/multi-line-values/accdescr-block-braces-space-before-semicolon-dropped
 [fixture:
 flowchart/multi-line-values/accdescr-block-two-removed-semicolons-dropped]
 [fixture: pie/description-blocks/block-one-line-two-removed-semicolons-dropped]
+[fixture: pie/description-blocks/block-three-ending-semicolons-kept]
 [fixture: pie/description-blocks/block-ignored-semicolon-runs-collapsed] [test:
 accessibility blocks: flowchart a no-break space after an ignored semicolon at
 the end of a line]
