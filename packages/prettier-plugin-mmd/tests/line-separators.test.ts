@@ -47199,12 +47199,12 @@ describe("style semicolons", () => {
     [
       "treeview title: a directive between the separators",
       "treeView-beta\ntitle T\u2028%%{x}%%\u2029 %% d;\n",
-      "treeView-beta\n  title T\n%%{x}%%\n  %% d;\n",
+      "treeView-beta\n  title T\n  %%{x}%%\n  %% d;\n",
     ],
     [
       "treeview title: a directive after the separators and before the comment",
       "treeView-beta\ntitle T\u2028\u2029 %%{x}%% %% d;\n",
-      "treeView-beta\n  title T\n%%{x}%% %% d;\n",
+      "treeView-beta\n  title T\n  %%{x}%% %% d;\n",
     ],
     [
       "treeview title: a semicolon in the text and a comment without a semicolon",

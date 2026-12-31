@@ -657,7 +657,7 @@ const whitespaceBeforeTheLastDirectiveRows: readonly WhitespaceBeforeTheLastDire
       separator: "as written",
       nel: "T{w}%%{x}%% %% c",
       separatorStartsALine: true,
-      separatorAtTheEnd: "T\n%%{x}%%%% c",
+      separatorAtTheEnd: "T\n  %%{x}%%%% c",
     },
     {
       name: "treeview: the whitespace before the last directive, with a comment after a space",
@@ -667,7 +667,7 @@ const whitespaceBeforeTheLastDirectiveRows: readonly WhitespaceBeforeTheLastDire
       separator: "as written",
       nel: "as written",
       separatorStartsALine: true,
-      separatorAtTheEnd: "T\n%%{x}%% %% c",
+      separatorAtTheEnd: "T\n  %%{x}%% %% c",
     },
     {
       name: "treeview: the whitespace before the last directive, with a second directive that touches it",
@@ -1052,12 +1052,12 @@ const tailsOfATitleThatStaysAsWritten: Readonly<Record<string, string>> = {
  * (docs/treeview.md, Title).
  */
 const separatorsAroundTheLastDirective = [
-  ["\u2028", "\u2029", "T\n%%{x}%%\n  %% c\n", true],
-  [" \u2028 ", "\u2028\u00a0", "T\n%%{x}%%\n  %% c\n", true],
-  ["\t\u2029\u00a0", " \u2028\t", "T\n%%{x}%%\n  %% c\n", true],
-  ["\u0085\u2028", "", "T\u0085\n%%{x}%%%% c\n", true],
-  ["\u0085\u2029 ", " ", "T\u0085\n%%{x}%% %% c\n", true],
-  ["\u0085\u2028", "\u2029", "T\u0085\n%%{x}%%\n  %% c\n", true],
+  ["\u2028", "\u2029", "T\n  %%{x}%%\n  %% c\n", true],
+  [" \u2028 ", "\u2028\u00a0", "T\n  %%{x}%%\n  %% c\n", true],
+  ["\t\u2029\u00a0", " \u2028\t", "T\n  %%{x}%%\n  %% c\n", true],
+  ["\u0085\u2028", "", "T\u0085\n  %%{x}%%%% c\n", true],
+  ["\u0085\u2029 ", " ", "T\u0085\n  %%{x}%% %% c\n", true],
+  ["\u0085\u2028", "\u2029", "T\u0085\n  %%{x}%%\n  %% c\n", true],
   ["\u2028\u0085", "", "T\u2028\u0085%%{x}%% %% c\n", false],
   ["\u2029 \u0085", "", "T\u2029 \u0085%%{x}%% %% c\n", false],
   ["\u2028", "\u0085", "T\u2028%%{x}%%\u0085%% c\n", false],
