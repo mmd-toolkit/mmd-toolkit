@@ -310,7 +310,8 @@ function asComparedId(source: Source, node: Node, value: string): string {
 /**
  * The value of `node` with the quotes as mermaid.js reads them. The `"` of
  * the value are those of the node outside its comments and directives, in
- * order, without the two delimiters of a string.
+ * order, without those that delimit the string that the node starts with: that
+ * string is one token, with as many of them at its end as at its start.
  */
 function asQuotesAreRead(source: Source, node: Node, value: string): string {
   if (!value.includes('"')) return value
@@ -324,12 +325,17 @@ function asQuotesAreRead(source: Source, node: Node, value: string): string {
       written.push(offset)
   }
   const parts = value.split('"')
-  const inValue =
-    written.length === parts.length + 1 ? written.slice(1, -1) : written
+  const delimiters = written.length - (parts.length - 1)
+  if (delimiters > 0) {
+    const [, stringEnd] = findStructuralToken(source, start)!.range
+    const inString = written.filter((offset) => offset < stringEnd).length
+    written.splice(inString - delimiters / 2, delimiters / 2)
+    written.splice(0, delimiters / 2)
+  }
   const single = findQuotesReadAsSingle(source)
   return parts.reduce(
     (read, part, index) =>
-      `${read}${single.has(inValue[index - 1]) ? "'" : '"'}${part}`,
+      `${read}${single.has(written[index - 1]) ? "'" : '"'}${part}`,
   )
 }
 
