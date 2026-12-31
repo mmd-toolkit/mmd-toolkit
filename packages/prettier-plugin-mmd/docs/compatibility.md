@@ -18646,7 +18646,7 @@ also loses the quotes of a number, which the lexer reads as the same id:
 `text "007"` is printed `text 007`. The value of a style property is printed
 without quotes where it is such names, numbers, and colors of `#` and three to
 eight hexadecimal digits, with one space between them: mermaid.js joins the
-words of such a value with one space, so `"red blue"` is not the same without
+words of such a value with one space, so `"red  blue"` is not the same without
 quotes, and `"1a"` would be read as a number and a name. A label is printed in
 quotes with the text between its brackets, without the spaces, tabs, and
 no-break spaces next to the brackets; where the line rule may read them, the
