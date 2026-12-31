@@ -4643,6 +4643,20 @@ mermaid.js が複数行にわたって読む文は、改行が、
 
 [fixture: direction/value-before-one-tried-first-kept]
 
+`direction` の行で、`accTitle:` か `accDescr:` の後にある改行も残します。
+大文字小文字は問いません。
+`x accTitle: a direction` と次の行の `TB` がその例です。
+10.9.8 には向きの行がありません。
+このキーワードはどこに立っていても読み、
+`:` の後ろから行の終わりまでをタイトルか説明にします。
+そのため 1 行にすると、10.9.8 のタイトルは `a direction TB` になります。
+
+[fixture: multi-line-statements/direction-line-with-accessibility-keyword-kept]
+[fixture:
+multi-line-statements/direction-line-with-accessibility-keyword-and-comments-kept]
+[test: U+2028 before a kept line break after an accessibility keyword on an ER
+direction line]
+
 属性ブロックの `~` の語が改行を越えて伸びる所でも、改行を残します。
 mermaid.js はこの語を、空白も含めて、改行、U+2028、
 U+2029 より前の最後の `~` まで読みます。

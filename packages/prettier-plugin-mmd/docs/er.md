@@ -4774,6 +4774,18 @@ line (see [Direction](#direction)).
 
 [fixture: direction/value-before-one-tried-first-kept]
 
+They also stay after an `accTitle:` or an `accDescr:`, written in any case, on
+the line of a `direction`, as in `x accTitle: a direction` and `TB` on the next
+line. 10.9.8 has no direction line: it reads such a keyword wherever it stands
+and takes what follows the `:`, up to the end of its line, as the title or the
+description, so that on one line the title would be `a direction TB` there.
+
+[fixture: multi-line-statements/direction-line-with-accessibility-keyword-kept]
+[fixture:
+multi-line-statements/direction-line-with-accessibility-keyword-and-comments-kept]
+[test: U+2028 before a kept line break after an accessibility keyword on an ER
+direction line]
+
 A line break also stays where a `~` word of an attribute block would run on over
 it. mermaid.js reads such a word through the last `~` before a line break,
 U+2028, or U+2029, spaces included, so in
