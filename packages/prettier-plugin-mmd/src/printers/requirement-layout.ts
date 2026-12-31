@@ -17,6 +17,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { AtomLayout, GapRule } from "./atoms.ts"
+import { printAsWritten } from "./lines.ts"
 import {
   findKeptBreaks,
   gapKeepsLineBreak,
@@ -55,6 +56,7 @@ import {
   addClassListRules,
   classStatementRules,
   directionRules,
+  findStyleAtomEnd,
   printStyleUnitSpacing,
   styleStatementRules,
   styleUnitsCanCompact,
@@ -334,8 +336,15 @@ export function layoutRequirementStatement(
       requirementValueNodeTypes,
     )
   }
-  const keptBreaks = findKeptBreaks(source, start, end)
-  const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, end)
+  const ending = findStyleLeavingGaps(source, statement)
+  const keptBreaks = findStatementKeptBreaks(source, statement)
+  const keepsLineBreaks = spansKeptBreaks(
+    source,
+    keptBreaks,
+    start,
+    end,
+    ending,
+  )
   if (keepsLineBreaks && holdsJoiningRegion(source, start, end)) {
     return keptAsWritten(start, end)
   }
@@ -365,27 +374,101 @@ export function layoutRequirementStatement(
     start,
     end,
     collectValueNodes(statement, requirementValueNodeTypes),
-    styles.map((style) => ({
-      start: style.range[0],
-      end: style.range[1],
-      doc: printStyleUnitSpacing(source, style),
-    })),
+    styles.map((style) => {
+      const unitEnd = findStyleAtomEnd(source, style)
+      return {
+        start: style.range[0],
+        end: unitEnd,
+        doc: [
+          printStyleUnitSpacing(source, style),
+          unitEnd === style.range[1]
+            ? ""
+            : printAsWritten(source, style.range[1], unitEnd),
+        ],
+      }
+    }),
   )
+  const keepsEveryBreak =
+    statement.type === "RequirementClassStatement" &&
+    !joinsClassStatement(source, statement)
+  // The breaks after the one that leaves the style context are read in the
+  // statement context, where a line feed that no whitespace precedes ends the
+  // statement: one of them that stays keeps a space before it.
+  const readBreaks = keepsEveryBreak
+    ? classBreaks(source, statement).slice(1)
+    : []
   return {
     atoms: keepFirstGapLineTails(
       source,
       atoms,
-      (from, to) => gapKeepsLineBreak(source, keptBreaks, from, to),
+      (from, to) =>
+        readBreaks.some(
+          (gap) => gap[0] === from && !holdsSpaceBeforeDirective(source, gap),
+        ) || gapKeepsLineBreak(source, keptBreaks, from, to, ending),
       " ",
     ),
     rules: statementRules(source, statement, styles.length > 0),
     outdented: new Set(),
-    lineBreaks:
-      statement.type === "RequirementClassStatement" &&
-      !joinsClassStatement(source, statement)
-        ? "kept"
-        : "joined",
+    lineBreaks: keepsEveryBreak ? "kept" : "joined",
+    statementEndingGapsBefore: ending,
   }
+}
+
+/**
+ * The starts of the tokens of a `class` statement that follow its line breaks up
+ * to the one with which the printed statement leaves the style context, the
+ * first that stays; undefined for another node. An empty line right after that
+ * line break would end the statement, so the printer prints none before these
+ * tokens (see `AtomLayout.statementEndingGapsBefore`). The line breaks before it
+ * are joined, and the later ones are read in the statement context, where the
+ * whitespace before them takes the empty lines (docs/requirement.md, Styles and
+ * classes).
+ */
+function findStyleLeavingGaps(
+  source: Source,
+  node: Node,
+): ReadonlySet<number> | undefined {
+  if (node.type !== "RequirementClassStatement") return undefined
+  const gaps = classBreaks(source, node)
+  const ends = gaps.map(([, to]) => to)
+  if (!joinsClassStatement(source, node, gaps[0]))
+    return new Set(ends.slice(0, 1))
+  const all = new Set(ends)
+  const kept = findKeptBreaks(source, ...node.range, false, all)
+  const leaving = gaps.findIndex(([from, to]) =>
+    gapKeepsLineBreak(source, kept, from, to, all),
+  )
+  return leaving === -1 ? all : new Set(ends.slice(0, leaving + 1))
+}
+
+/**
+ * The line breaks of a node that stay (see `findKeptBreaks`), judged without the
+ * empty lines that the printer drops from it (see `findStyleLeavingGaps`). The
+ * layout of a statement and the rules of its quotes both ask this.
+ */
+export function findStatementKeptBreaks(
+  source: Source,
+  node: Node,
+): ReadonlySet<number> {
+  return findKeptBreaks(
+    source,
+    ...node.range,
+    false,
+    findStyleLeavingGaps(source, node),
+  )
+}
+
+/**
+ * Whether whitespace stands before a directive on the first line of the gap:
+ * it stands before the line break once the directive is removed, so no space
+ * is needed after the directive.
+ */
+function holdsSpaceBeforeDirective(source: Source, [from, to]: Range): boolean {
+  return findTriviaBetween(source, from, to).some((trivia) => {
+    if (trivia.type !== "Directive") return false
+    const read = textRead(source, from, trivia.range[1])
+    return read !== "" && !read.includes("\n")
+  })
 }
 
 /**
@@ -419,7 +502,7 @@ function classBreaks(
  * first line break are strings or read as `style-word` units; otherwise it
  * keeps its line break (docs/requirement.md, Styles and classes).
  */
-function joinsClassStatement(
+export function joinsClassStatement(
   source: Source,
   statement: RequirementClassStatement,
   gap: Range | undefined = classBreaks(source, statement).at(0),
@@ -434,20 +517,24 @@ function joinsClassStatement(
 }
 
 /**
- * Whether the break that leaves the style context stays in the printed
- * statement; `asWritten` says that the statement is printed as written, which
- * keeps every break.
+ * Whether a break that leaves the style context, or a later one, stays in the
+ * printed statement before `before`, so that what follows it is read in the
+ * statement context; `asWritten` says that every break of the statement stays.
  */
 export function classContinuesOnNextLine(
   source: Source,
   statement: RequirementClassStatement,
   asWritten: boolean,
+  before: number = statement.range[1],
 ): boolean {
-  const gaps = classBreaks(source, statement)
+  const gaps = classBreaks(source, statement).filter(([, to]) => to <= before)
   if (gaps.length === 0) return false
   if (asWritten || !joinsClassStatement(source, statement, gaps[0])) return true
-  const kept = findKeptBreaks(source, ...statement.range)
-  return gaps.some(([from, to]) => gapKeepsLineBreak(source, kept, from, to))
+  const ending = findStyleLeavingGaps(source, statement)
+  const kept = findStatementKeptBreaks(source, statement)
+  return gaps.some(([from, to]) =>
+    gapKeepsLineBreak(source, kept, from, to, ending),
+  )
 }
 
 /**
