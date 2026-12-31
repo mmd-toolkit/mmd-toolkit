@@ -22447,9 +22447,9 @@ Such a line that is not a direction statement keeps its indentation. For
 counts (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)),
 so its written column stays. Where an `accTitle` or `accDescr:` statement starts
-such a line and ends on it, the rest of the line is formatted, as
-[Indentation](./flowchart.md#indentation) says; any other such line is kept as
-written.
+such a line and ends on it, the line is otherwise formatted as that statement is
+on any line, as [Indentation](./flowchart.md#indentation) says; any other such
+line is kept as written.
 
 [fixture: flowchart/indentation/direction-title-gaps-formatted] [fixture:
 flowchart/indentation/direction-title-with-directive-formatted] [fixture:

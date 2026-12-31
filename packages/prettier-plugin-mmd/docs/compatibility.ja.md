@@ -22422,7 +22422,8 @@ Prettier が `if(a){b();}` の `b();` を字下げするのと同じく字下げ
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 `accTitle` か `accDescr:` の文がそうした行で始まって終わるときは、
-[字下げ](./flowchart.ja.md#字下げ)のとおり、行の残りを整えます。
+[字下げ](./flowchart.ja.md#字下げ)のとおり、字下げのほかは、
+その文をどの行にあるときとも同じく整えます。
 ほかのそうした行は、書かれたまま残します。
 
 [fixture: flowchart/indentation/direction-title-gaps-formatted]
