@@ -510,16 +510,20 @@ The whitespace after a `,` is in no direction; one space stands there:
 `(right,down)` and `(right, down)` are printed `(right, down)`, as rule 1 gives
 for spaces and tabs after a comma (see
 [The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
-Between a `:` and a `#` of a line that the line rule may read, the gap keeps
-whether it holds whitespace, so no space is added there: in
-`a<["style:"]>(x,down)  b["#y;"]` the `,` lies between the `:` of `style:` and
-the `#` before the last `;`, and `(x,down)` stays, while `(x,   down)` there is
-printed `(x, down)`. A `;` alone does not make the difference:
-`a<["L"]>(x,down)  b["y;"]`, `a<["style"]>(x,down)  b[":#y;"]` (the `,` lies
-before the `:`), and `a<["style:"]>(x,down)  b["#y"]` (no `;` follows) are
-printed with the space.
+No space is added, though, where the line rule of mermaid.js can need the
+characters around the `,` to touch: where the line holds `style` or `classDef`,
+a `:`, a `#`, and after them a `;` that is printed, in that order, and a `:`
+before the `,` and a `#` after it have no whitespace from the one to the other.
+In `a<["style:"]>(x,down)b["#y;"]` mermaid.js ignores the `;`, which it would
+read with a space after the `,`, so `(x,down)` stays. In
+`a<["style:"]>(x,down)  b["#y;"]` the spaces before `b` already part the `:`
+from the `#`, and it is printed `a<["style:"]>(x, down) b["#y;"]`. In
+`block:a<["style:"]>(x,down)b["#y"] end;` the only `;` ends the `end` and is
+left out, so the space is added.
 
-[fixture: shapes/block-arrow-comma-on-kept-line]
+[fixture: shapes/block-arrow-comma-on-kept-line] [fixture:
+shapes/block-arrow-comma-between-touching-colon-and-hash] [fixture:
+shapes/block-arrow-comma-before-a-semicolon-left-out]
 
 A U+2028 or U+2029 before the `)`, before the `,`, or after the `(` of the
 directions is a character of the direction beside it: mermaid.js reads another
@@ -603,21 +607,38 @@ shapes/block-arrow-with-a-width]
 
 A label is a string, between the quotes of the grammar, and is printed as
 written with the line breaks inside it; a run of spaces and tabs inside the
-label of a shape other than a block arrow is printed as one space, except where
+label of a shape, a block arrow included, is printed as one space, except where
 the settings of the diagram
 [set `flowchart.htmlLabels` to false](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-or its frontmatter or directives declare `white-space`, and in the label of a
-shape that a `classDef` or a `style` that names the property reaches
-(`classDef k white\-space:pre` and `class A k`, or `style A white-space:pre`).
-Inside the label of a block arrow a run stays as written. Where the settings set
-`flowchart.htmlLabels` to false, where `white-space` is declared, and in the
-label of a shape that a `classDef` or a `style` that names the property reaches,
-some of the versions of mermaid.js that count draw the runs between the words,
-so collapsing them changes the drawing (see
+or its frontmatter or directives declare `white-space`, and in the label that a
+`classDef` or a `style` reaches with the property (`classDef k white\-space:pre`
+and `class A k`, or `style A white-space:pre`). A style of a `style` that starts
+with `color:` or `text-align:` is the style of the label, of a block arrow too,
+and CSS reads it, so it reaches the label where it declares the property, also
+after a `;` (`style A color:red;white-space:pre`). Any other style reaches the
+label of a shape where it names the property, and does not reach that of a block
+arrow, since mermaid.js puts it on the arrow. Where the settings set
+`flowchart.htmlLabels` to false, where `white-space` is declared, and in a label
+that a `classDef` or a `style` reaches, some of the versions of mermaid.js that
+count draw the runs between the words, so collapsing them changes the drawing
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A label that holds one of some HTML tags, such as a `<pre>`, keeps its runs as
+well, and so does the value of an attribute of a tag, such as an `href` (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: shapes/label-runs-collapsed] [fixture:
-shapes/block-arrow-label-runs-kept] [fixture:
+shapes/block-arrow-label-runs-collapsed] [fixture:
+shapes/block-arrow-style-runs-collapsed] [fixture:
+shapes/style-color-white-space-runs-kept] [fixture:
+shapes/style-color-hash-runs-collapsed] [fixture:
+shapes/block-arrow-style-color-white-space-runs-kept] [fixture:
+shapes/block-arrow-style-text-align-white-space-runs-kept] [fixture:
+shapes/block-arrow-style-escaped-white-space-runs-kept] [fixture:
+shapes/block-arrow-style-spaced-color-runs-collapsed] [fixture:
+shapes/block-arrow-html-labels-runs-kept] [fixture:
+shapes/block-arrow-white-space-classdef-runs-kept] [fixture:
+shapes/block-arrow-tag-runs-kept] [fixture:
 shapes/html-labels-directive-runs-kept] [fixture:
 shapes/html-labels-frontmatter-runs-kept] [fixture:
 shapes/html-labels-long-label-runs-kept] [fixture:
@@ -675,10 +696,10 @@ shapes/white-space-redefined-classdef-runs-kept] [fixture:
 shapes/white-space-class-before-classdef-runs-kept] [fixture:
 shapes/white-space-class-case-runs-collapsed]
 
-A run at an end of the label of a shape other than a block arrow stays as
-written in a diagram whose frontmatter or directives declare `white-space` and
-in the label that a `classDef` or a `style` reaches. Otherwise it is printed as
-one space: none of the versions that count draws the run there.
+A run at an end of the label of a shape stays as written in a diagram whose
+frontmatter or directives declare `white-space` and in the label that a
+`classDef` or a `style` reaches. Otherwise it is printed as one space: none of
+the versions that count draws the run there.
 
 [fixture: shapes/html-labels-label-end-runs-collapsed] [fixture:
 shapes/html-labels-label-tabs] [fixture: shapes/escaped-frontmatter-runs-kept]

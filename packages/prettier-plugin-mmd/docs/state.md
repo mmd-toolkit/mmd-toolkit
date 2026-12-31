@@ -494,7 +494,8 @@ The keywords of the table under
 are printed in the case shown there, among them `<<CHOICE>>`, `<<FORK>>`, and
 `<<JOIN>>`, which are printed `<<choice>>`, `<<fork>>`, and `<<join>>`,
 `ACCTITLE:` and `ACCDESCR:`, which are printed `accTitle:` and `accDescr:`,
-`AS`, `END`, and `DIRECTION TB`. `RIGHT OF`, the position of a note on the
+`AS`, `END`, and `DIRECTION TB`, and the values `bt` and `rl` of a direction,
+which are printed `BT` and `RL`. `RIGHT OF`, the position of a note on the
 right, is printed `right of`, as the examples write it: mermaid.js draws a note
 on the left only where its position is `left of` as written, and every other
 note on the right
@@ -510,7 +511,8 @@ geometry for `note left of y: left` than for `note LEFT OF y: left` (see
 
 [fixture: keyword-case/pseudo-states-one-form] [fixture:
 keyword-case/accessibility-alias-direction-one-form] [fixture:
-keyword-case/note-right-of-one-form]
+keyword-case/note-right-of-one-form] [fixture:
+keyword-case/direction-values-one-form]
 
 Input (escaped):
 `"stateDiagram-v2\nACCTITLE: title\nACCDESCR: description\nstate \"x\" AS y\nDIRECTION TB\nnote LEFT OF y: left\nnote RIGHT OF y: right\nnote left of y\nbody\nEND NOTE"`.
@@ -600,11 +602,26 @@ description block can go to lines of their own, as
 [fixture: statements-one-per-line/line-with-semicolon-kept] [fixture:
 statements-one-per-line/line-with-ignored-semicolon-kept]
 
-The `}` of a composite state on such a line, with a statement after it on the
-line, stays on the line: it would otherwise go to a line of its own and leave
-the statement on a line without the `;`.
+A line on which the `}` of a composite state follows other text of the printed
+line, as the `}` of an empty one does on the line of its `{`, is split where the
+rule can ignore no `;` of it, however it is broken: the line holds no `style` or
+`classDef` followed by a `:`, a `#`, and a `;`. mermaid.js then reads every `;`
+of the new lines as it reads it on the one line, so the line is printed as a
+line without a `;`, with each `}` and each statement on a line of its own,
+except that the `}` of an empty composite state stays on the line of its `{`, as
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives.
 
-[fixture: statements-one-per-line/line-with-semicolon-closing-brace-kept]
+[fixture: statements-one-per-line/line-with-semicolon-split-at-closing-brace]
+[fixture: statements-one-per-line/line-with-semicolon-split-at-empty-block]
+[fixture:
+statements-one-per-line/line-with-semicolon-split-at-closing-brace-of-an-alias]
+
+Where the rule can ignore a `;` of the line, the `}` with a statement after it
+stays on the line: it would otherwise go to a line of its own and leave the
+statement on a line without the `;`.
+
+[fixture:
+statements-one-per-line/line-with-ignored-semicolon-closing-brace-kept]
 
 Input
 ([statements-one-per-line/split-input.mmd](../tests/fixtures/state/statements-one-per-line/split-input.mmd)):
@@ -2510,22 +2527,25 @@ stateDiagram-v2
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-The spaces and tabs at the end of a line of text are dropped, as the row The end
-of a line of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
-since the figure of every version that counts is the same without them (see
+The spaces, tabs, and form feeds at the end of a line of text are dropped, since
+the figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where the Db of the pinned version holds them at the end of a line, the change
-is an exception of the kind that
+Spaces and tabs are dropped as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, and a form
+feed is printed as a space is there, as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says. Where the Db of the pinned version holds them at the end of a line, the
+change is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. A run of spaces and tabs before a closed directive that only other
-directives or the `}` of the block follow on its line becomes one space, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. A U+2028 or a U+2029 does not end
-a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line. A line of text
-that a comment line after U+2028 or U+2029 joins to the line before it keeps the
-spaces and tabs at its end, except where only whitespace follows up to a `}` on
-a line of its own (see
+defines. A run of spaces, tabs, and form feeds before a closed directive that
+only other directives or the `}` of the block follow on its line becomes one
+space, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one
+space before a comment after something on its line. A U+2028 or a U+2029 does
+not end a line of the text, so one between parts of the text stays as written,
+with the spaces and tabs between it and the text before it on its line. A line
+of text that a comment line after U+2028 or U+2029 joins to the line before it
+keeps the spaces, tabs, and form feeds at its end, except where only whitespace
+follows up to a `}` on a line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
@@ -2545,12 +2565,13 @@ among that whitespace and text stands on the line of the `{`. The block stays as
 written, though, after another `;` with only whitespace and directives between
 them. Where the block does not stay as written and no directive follows the `;`,
 one space stands before the `}` where whitespace stood on either side of the
-`;`. The formatter keeps other whitespace at the end of a line of text, such as
-a no-break space, as written where the block keeps its braces and something
-other than whitespace follows it before the `}`. Elsewhere, and where the only
-line of text stands on the line of the `{`, it prints it as it prints spaces and
-tabs there. At the end of a line of text other than the last, a no-break space
-and a U+3000 change the accessible text, so they stay as written.
+`;`. The formatter keeps a whitespace character other than a space, a tab, or a
+form feed at the end of a line of text, such as a no-break space, as written
+where the block keeps its braces and something other than whitespace follows it
+before the `}`. Elsewhere, and where the only line of text stands on the line of
+the `{`, it prints it as it prints spaces and tabs there. At the end of a line
+of text other than the last, a no-break space and a U+3000 change the accessible
+text, so they stay as written.
 
 [test: accessibility blocks: state runs before an ignored semicolon that text
 follows] [test: accessibility blocks: state runs before an ignored semicolon in
@@ -2600,9 +2621,10 @@ multi-line-values/blank-lines-at-the-end-dropped]
 ### Semicolons at the end of a style statement
 
 When a style contains removed text, its colon spacing stays as written while an
-eligible final semicolon of a `classDef` is dropped or one of a `style` stays. A
-colon inside a directive is not a CSS colon, and a directive does not interrupt
-an escape before the style's colon.
+eligible final semicolon of a `classDef` is dropped or one of a `style` stays,
+each for the reason that this section gives for the statement without removed
+text. A colon inside a directive is not a CSS colon, and a directive does not
+interrupt an escape before the style's colon.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/directive-colon-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/directive-escape-kept]
@@ -2888,6 +2910,14 @@ multi-line-statements/next-line-split-direction-classdef] [fixture:
 multi-line-statements/next-line-split-direction-style] [fixture:
 multi-line-statements/next-line-split-direction-state]
 
+The spaces and tabs before a line break that stays beside a comment or a
+directive stay too, but not on the opening line of a composite state: mermaid.js
+can need them to read the break as whitespace inside the statement. `A -->`
+followed by a space, a comment line, and `B` is rejected without that space.
+
+[fixture: multi-line-statements/space-before-a-line-break-kept] [fixture:
+multi-line-statements/space-before-a-comment-line-after-an-opening-brace-dropped]
+
 A next-line `accTitle:` or `accDescr:` value keeps its line break and the usual
 continuation indentation when joining would make a direction statement:
 `direction` and a whitespace run followed by `TB`, `BT`, `RL` or `LR`, compared
@@ -3157,9 +3187,12 @@ is dropped does not count (see
 [Semicolons at the end of a style statement](#semicolons-at-the-end-of-a-style-statement)):
 `classDef c`, a comment line, and `fill:red;` are printed with `fill: red` on
 the last line. Multiline note paragraph margins follow the limited
-[Notes](#notes) rule.
+[Notes](#notes) rule. After a directive that is not closed, the line breaks and
+the indentation that it takes are printed as written instead (see
+[A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
 
-[fixture: multi-line-statements/accdescr-text-runs-collapsed] [fixture:
+[fixture: multi-line-statements/unclosed-directive-line-break-kept] [fixture:
+multi-line-statements/accdescr-text-runs-collapsed] [fixture:
 multi-line-statements/acctitle-text-runs-kept] [fixture:
 multi-line-statements/description-text-runs-kept] [fixture:
 multi-line-statements/transition-label-runs-kept] [fixture:

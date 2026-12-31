@@ -62,6 +62,7 @@ import type { ItemRun } from "./gap.ts"
 import {
   endsEntityName,
   findCommentAfter,
+  isBeforeHeadingSuffix,
   isDroppedSemicolon,
   isIgnoredByLineRule,
   keepsStyleTerminator,
@@ -81,6 +82,7 @@ import {
   isHeldByComment,
 } from "./source.ts"
 import type { Source } from "./source.ts"
+import { findRespellings } from "./spelling.ts"
 import {
   normalizeBlankLabels,
   normalizeCallArguments,
@@ -410,7 +412,9 @@ export function layoutContainerHeader(
         (token) =>
           token.type === "IgnoredSemicolon" &&
           (read.has(token.range[0]) ||
-            isReadOnSplitLine(source, token.range[0])),
+            isReadOnSplitLine(source, token.range[0]) ||
+            (isBeforeHeadingSuffix(source, token.range[0]) &&
+              isDroppedSemicolon(source, token.range[0]))),
       )
       .map((token) => token.range),
     atoms: layout.atoms.filter(
@@ -2198,6 +2202,16 @@ export function layoutStatement(
   switch (statement.type) {
     case "AgentflowClassStatement":
       splitAtTabGaps(source, { start, end }, end, kept, rules)
+      // The commas of the empty items of the list (see `findRespellings`).
+      replaceInAtoms(
+        source,
+        kept,
+        findTokensBetween(source, start, end)
+          .filter(
+            (token) => findRespellings(source).get(token.range[0])?.text === "",
+          )
+          .map((token) => ({ range: token.range, replacement: "" })),
+      )
       return { ...keptAsWritten(start, end), atoms: kept, rules }
     case "AgentflowStyleStatement":
     case "AgentflowClassDefStatement":

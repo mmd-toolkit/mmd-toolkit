@@ -192,7 +192,7 @@ function endOfStyleMark(
  * can contain CSS punctuation of their own (docs/compatibility.md, Colors that
  * are drawn the same).
  */
-function endOfStyleRegion(
+export function endOfStyleRegion(
   source: Source,
   position: number,
   end: number,

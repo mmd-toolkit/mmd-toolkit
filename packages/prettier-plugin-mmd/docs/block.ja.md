@@ -546,17 +546,21 @@ mermaid.js は向きの後の空白と、
 規則 1 も、コンマの後ろの空白とタブを空白 1 つにします。
 詳しくは [記号の横の空白](./printed-form.ja.md#1-記号の横の空白)
 を参照してください。
-行の規則が読むかもしれない行の `:` と `#` の間では、
-隙間は空白があるかどうかを保つので、空白を足しません。
+ただし、mermaid.js の行の規則が、
+`,` の前後の文字が接していることを必要としうる所では、空白を足しません。
+行に `style` か `classDef`、`:`、`#`、印字に残る `;` がこの順にあり、
+`,` の前の `:` と後の `#` の間に空白がない所です。
+`a<["style:"]>(x,down)b["#y;"]` では mermaid.js は `;` を無視しますが、
+`,` の後に空白があると `;` を読むので、`(x,down)` はそのままです。
 `a<["style:"]>(x,down)  b["#y;"]` では、
-`,` が `style:` の `:` と最後の `;` の前の `#` の間にあるので `(x,down)`
-はそのままで、そこの `(x,   down)` は `(x, down)` になります。
-`;` があるだけでは同じになりません。
-`a<["L"]>(x,down)  b["y;"]`、
-`,` が `:` の前にある `a<["style"]>(x,down)  b[":#y;"]`、
-後ろに `;` がない `a<["style:"]>(x,down)  b["#y"]` は、空白を足して印字します。
+`b` の前の空白が `:` と `#` をすでに分けているので、
+`a<["style:"]>(x, down) b["#y;"]` と印字します。
+`block:a<["style:"]>(x,down)b["#y"] end;` では、
+ただ 1 つの `;` は `end` を終わらせるもので印字に残らないので、空白を足します。
 
 [fixture: shapes/block-arrow-comma-on-kept-line]
+[fixture: shapes/block-arrow-comma-between-touching-colon-and-hash]
+[fixture: shapes/block-arrow-comma-before-a-semicolon-left-out]
 
 方向の `)` の前、`,` の前、`(` の後にある U+2028 と U+2029 は、
 隣の方向の文字です。
@@ -645,28 +649,47 @@ mermaid.js は、
 [fixture: shapes/block-arrow-with-a-width]
 
 ラベルは文字列で、文法の引用符の間にあり、
-中の改行を含めて書かれたまま印字しますが、
-ブロック矢印を除く形のラベルの中の空白とタブの連なりは、
+中の改行を含めて書かれたまま印字しますが、ブロック矢印も含めて、
+形のラベルの中の空白とタブの連なりは、
 図の設定が
 [`flowchart.htmlLabels` を false にせず](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)、
 フロントマターかディレクティブで
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を宣言せず、
-`white-space` か `white-space-collapse` を名指す `classDef` か `style`
-が届く図形のラベルでもない限り、空白 1 つにして印字します。
+を宣言せず、`classDef` か `style` がそのプロパティを届けるラベルでもない限り、
+空白 1 つにして印字します。
 `classDef k white\-space:pre` と `class A k`、
 または `style A white-space:pre` で届くラベルは、連なりを残します。
-ブロック矢印のラベルの中の連なりは、書かれたまま残します。
+`style` のスタイルのうち `color:` か `text-align:` で始まるものは、
+ブロック矢印も含めてラベルのスタイルになり、CSS として読まれます。
+そのため、`;` の後でもそのプロパティを宣言すれば、ラベルに届きます。
+例は `style A color:red;white-space:pre` です。
+それ以外のスタイルは、プロパティを名指せば図形のラベルに届きますが、
+ブロック矢印のラベルには届きません。
+mermaid.js はそのスタイルを矢印の側に付けます。
 設定が `flowchart.htmlLabels` を false にする図、`white-space` を宣言する図、
-`white-space` か `white-space-collapse` を名指す `classDef` か `style`
-が届く図形のラベルでは、
+`classDef` か `style` が届くラベルでは、
 対象にする版の mermaid.js の一部が語の間の連なりを描くので、
 空白 1 つにすると図が変わります（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
+`<pre>` など一部の HTML のタグを持つラベルと、`href` などのタグの属性の値も、
+連なりを残します。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
 
 [fixture: shapes/label-runs-collapsed]
-[fixture: shapes/block-arrow-label-runs-kept]
+[fixture: shapes/block-arrow-label-runs-collapsed]
+[fixture: shapes/block-arrow-style-runs-collapsed]
+[fixture: shapes/style-color-white-space-runs-kept]
+[fixture: shapes/style-color-hash-runs-collapsed]
+[fixture: shapes/block-arrow-style-color-white-space-runs-kept]
+[fixture: shapes/block-arrow-style-text-align-white-space-runs-kept]
+[fixture: shapes/block-arrow-style-escaped-white-space-runs-kept]
+[fixture: shapes/block-arrow-style-spaced-color-runs-collapsed]
+[fixture: shapes/block-arrow-html-labels-runs-kept]
+[fixture: shapes/block-arrow-white-space-classdef-runs-kept]
+[fixture: shapes/block-arrow-tag-runs-kept]
 [fixture: shapes/html-labels-directive-runs-kept]
 [fixture: shapes/html-labels-frontmatter-runs-kept]
 [fixture: shapes/html-labels-long-label-runs-kept]
@@ -727,7 +750,7 @@ mermaid.js は、
 フロントマターかディレクティブが
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言する図と、`classDef` か `style` が届くラベルでは、
-ブロック矢印を除く形のラベルの端の連なりも書かれたまま残します。
+形のラベルの端の連なりも書かれたまま残します。
 それ以外では、対象にするどの版も端の連なりを描かないので、
 空白 1 つで印字します。
 

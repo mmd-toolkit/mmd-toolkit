@@ -8,7 +8,7 @@ import {
   lineStartOf,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
-import { findFirstIndex } from "./source.ts"
+import { findFirstIndex, holdsLineSeparator } from "./source.ts"
 import type { SequenceSimpleStatement } from "./sequence-statements.ts"
 import { classifySequenceStatement } from "./sequence-statements.ts"
 import { readsItsColonWhitespace } from "./sequence-layout.ts"
@@ -28,8 +28,8 @@ const extendedEndsBySource = new WeakMap<Source, ReadonlyMap<number, number>>()
  * `;` that the line rule ignores and a U+2028 or U+2029 after it are printed
  * as written (see `findLinesEndedBySemicolon`), over the `;` that follow on
  * the lines after it (see `printedEndAfterSemicolons`), and so are the lines
- * of a statement with an empty text whose `:` is followed by whitespace that
- * is more than a run of spaces and tabs (see `readsItsColonWhitespace`).
+ * of a statement with an empty text whose `:` is followed by whitespace in one
+ * of the cases that keep it (see `readsItsColonWhitespace`).
  */
 export function findSequenceKeptLines(source: Source): KeptLines {
   const cached = keptLinesBySource.get(source)
@@ -46,6 +46,10 @@ export function findSequenceKeptLines(source: Source): KeptLines {
       isFollowedByDirectiveAndSemicolon(source, statement.range[1]),
     )
     .map((statement) => lineStartOf(source, statement.range[1]))
+  // On a line of a unit that reads no whitespace, with a directive and a `;`
+  // after it, a U+2028 or a U+2029 is no whitespace to the `}` that ends the
+  // unit, so the line is printed as written (a space in its place would end the
+  // line with whitespace).
   const verbatimLines = new Set([
     ...findLinesEndedBySemicolon(source),
     ...findSimpleStatements(root.body.body)
@@ -116,16 +120,6 @@ function findEndOfSemicolonsAfter(source: Source, offset: number): number {
     end = token.range[1]
   }
   return end
-}
-
-/**
- * Whether a text holds a U+2028 or U+2029. On a line of a unit that reads no
- * whitespace, with a directive and a `;` after it, the character is no
- * whitespace to the `}` that ends the unit, so the line is printed as written
- * (a space in its place would end the line with whitespace).
- */
-function holdsLineSeparator(text: string): boolean {
-  return text.includes("\u2028") || text.includes("\u2029")
 }
 
 /**

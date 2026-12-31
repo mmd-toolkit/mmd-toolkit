@@ -12,9 +12,9 @@ import { findTokenStartingAt } from "./source.ts"
 
 /**
  * Whether a root that stands on the line of the header stays there: where the
- * indentation of the nodes is kept as written (docs/ishikawa.md, Indentation),
- * where a directive touches the root, or where the line of the header is one
- * that mermaid.js reads over several lines, which is printed as written.
+ * indentation of the nodes is kept as written (docs/ishikawa.md, Indentation)
+ * or where the line of the header is one that mermaid.js reads over several
+ * lines, which is printed as written.
  */
 export function keepsRootOnHeaderLine(
   source: Source,
@@ -22,10 +22,9 @@ export function keepsRootOnHeaderLine(
 ): boolean {
   const root = lines[0]
   return (
-    root?.keepsHeaderGroup === true ||
-    (root?.indentation === null &&
-      (!indentationShowsTree(lines) ||
-        joinsNextLine(source, headerLineOf(source))))
+    root?.indentation === null &&
+    (!indentationShowsTree(lines) ||
+      joinsNextLine(source, headerLineOf(source)))
   )
 }
 
@@ -36,9 +35,9 @@ function headerLineOf(source: Source): number {
 }
 
 /**
- * Semicolons never separate nodes. Header-line roots can move whole, except
- * when a header directive touches the root (docs/ishikawa.md, Standalone
- * directives and Line rule and kept lines).
+ * Semicolons never separate nodes. A header-line root can move whole, with the
+ * directives that touch it (docs/ishikawa.md, Standalone directives and Line
+ * rule and kept lines).
  */
 export function findIshikawaKeptLines(
   source: Source,

@@ -222,13 +222,13 @@ const dropsFormFeed: readonly Case[] = [
 const keepsSecondSemicolon: readonly Case[] = [
   [
     "the style of a class diagram",
-    "classDiagram\nclass A\nstyle A fill:#F9F;%%{init: {}}%%;@\n",
-    "classDiagram\n  class A\n  style A fill:#F9F;%%{init: {}}%%;@\n",
+    "classDiagram\nclass A\nstyle A a:b:#F9F;%%{init: {}}%%;@\n",
+    "classDiagram\n  class A\n  style A a:b:#F9F;%%{init: {}}%%;@\n",
   ],
   [
     "the classDef of a class diagram",
-    "classDiagram\nclass A:::k\nclassDef k fill:#F9F;%%{init: {}}%%;@\n",
-    "classDiagram\n  class A:::k\n  classDef k fill:#F9F;%%{init: {}}%%;@\n",
+    "classDiagram\nclass A:::k\nclassDef k a:b:#F9F;%%{init: {}}%%;@\n",
+    "classDiagram\n  class A:::k\n  classDef k a:b:#F9F;%%{init: {}}%%;@\n",
   ],
 ]
 
@@ -487,13 +487,44 @@ describe("the whitespace at the end of a style", () => {
     }
   })
 
+  it("prints a run before a character that CSS does not read as whitespace as one space, also before a `;` that a treemap drops", async () => {
+    for (const end of ["", ";"]) {
+      const formatted = await formatMermaid(
+        `treemap\nclassDef aa fill:red\t\u000b\u000c\u00a0${end}\n`,
+      )
+      expect(formatted, JSON.stringify(end)).toBe(
+        "treemap\n  classDef aa fill: red \u000b \u00a0\n",
+      )
+      expect(await formatMermaid(formatted), JSON.stringify(end)).toBe(
+        formatted,
+      )
+    }
+  })
+
+  it("keeps the whitespace that ends an escape of hexadecimal digits before a character that CSS does not read as whitespace", async () => {
+    for (const [written, printed] of [
+      ["\u000c\u000c", "\u000c "],
+      ["  ", "  "],
+    ]) {
+      const formatted = await formatMermaid(
+        `treemap\nclassDef aa font-family:\\41${written}\u00a0;\n`,
+      )
+      expect(formatted, JSON.stringify(written)).toBe(
+        `treemap\n  classDef aa font-family: \\41${printed}\u00a0\n`,
+      )
+      expect(await formatMermaid(formatted), JSON.stringify(written)).toBe(
+        formatted,
+      )
+    }
+  })
+
   it("leaves out the whitespace after the last `;` of a treemap line that holds another `;` that stays", async () => {
     for (const blanks of ["", " ", "\t", " \t ", "\u000c"]) {
       const formatted = await formatMermaid(
-        `treemap\nclassDef aa fill:#F9F;%%{init: {}}%%;${blanks}\n"A"\n`,
+        `treemap\nclassDef aa a:b:#F9F;%%{init: {}}%%;${blanks}\n"A"\n`,
       )
       expect(formatted, JSON.stringify(blanks)).toBe(
-        'treemap\n  classDef aa fill:#F9F;%%{init: {}}%%;\n  "A"\n',
+        'treemap\n  classDef aa a:b:#F9F;%%{init: {}}%%;\n  "A"\n',
       )
     }
   })
@@ -669,17 +700,17 @@ const directiveStyleEnds: readonly (readonly [string, string, string])[] = [
   [
     "state classDef entity before a directive and an ignored semicolon with a form feed",
     "stateDiagram-v2\nA --> B\nclass A k\nclassDef k fill:#F9F;%%{init: {}}%%;\f\n",
-    "stateDiagram-v2\n  A --> B\n  class A k\n  classDef k fill:#F9F;%%{init: {}}%%;\n",
+    "stateDiagram-v2\n  A --> B\n  class A k\n  classDef k fill: #F9F; %%{init: {}}%%\n",
   ],
   [
     "state classDef final entity before a directive and an ignored semicolon with a form feed",
     "stateDiagram-v2\nA --> B\nclass A k\nclassDef k fill:red,stroke:#ABC;%%{init: {}}%%;\f\n",
-    "stateDiagram-v2\n  A --> B\n  class A k\n  classDef k fill:red,stroke:#ABC;%%{init: {}}%%;\n",
+    "stateDiagram-v2\n  A --> B\n  class A k\n  classDef k fill: red, stroke: #ABC; %%{init: {}}%%\n",
   ],
   [
     "state style entity before a directive and an ignored semicolon with a form feed",
     "stateDiagram-v2\nA --> B\nstyle A fill:red,stroke:#ABC;%%{init: {}}%%;\f\n",
-    "stateDiagram-v2\n  A --> B\n  style A fill:red,stroke:#ABC;%%{init: {}}%%;\n",
+    "stateDiagram-v2\n  A --> B\n  style A fill: red, stroke: #ABC; %%{init: {}}%%\n",
   ],
 ]
 

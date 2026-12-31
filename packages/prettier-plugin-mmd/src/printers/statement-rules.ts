@@ -41,6 +41,8 @@ import {
   findDroppedStyleSemicolonEdits,
   findEndBeforeDroppedStyleSemicolons,
   findStyleEndTail,
+  holdsIgnoredSemicolon,
+  isDroppedWithStyleLine,
   findLinesWithOwnSemicolons,
   isInsideStyleRuleStretch,
   lineEndOf,
@@ -51,7 +53,6 @@ import {
   holdsDirectionLineText,
   mayIgnoreKeptSemicolon,
   joiningChangesIgnoredSemicolon,
-  holdsIgnoredSemicolon,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Source, Trivia } from "./source.ts"
@@ -769,11 +770,16 @@ export function normalizeStyleList(
     tail === undefined
       ? []
       : [{ range: [tail.start, tail.end], replacement: tail.text }]
+  const listEdits = styleListEdits(source, statement, use)
   // A `;` that goes with its line can stand in a value, where no gap drops it.
+  // An edit of the list that takes such a `;` in removes it.
   const edits = withoutOverlaps(
     tailEdits,
-    findDroppedStyleSemicolonEdits(source, statement.range),
-    styleListEdits(source, statement, use),
+    findDroppedStyleSemicolonEdits(source, statement.range).filter(
+      ({ range: [start, end] }) =>
+        !listEdits.some(({ range }) => range[0] <= start && end <= range[1]),
+    ),
+    listEdits,
   )
   // An insertion at the edge of an atom is the business of the gap rules.
   const applied = edits.filter((edit) =>
@@ -948,16 +954,42 @@ export function styleListEdits(
       }
     }
     // A style of directives alone is all whitespace as mermaid.js reads it.
-    if (!isEmpty && wordsStart >= wordsEnd) return []
-    // A flowchart or an agentflow diagram keeps the `;` after a last `,` (see
-    // `isDroppedWithStyleLine`), which a spaced `:` would let separate, and
-    // rejects the line that then ends at the `,`.
+    // The last one, where only `;` that go with the line follow it, is read as
+    // the end of the styles once they are gone.
+    const endsBeforeDroppedSemicolons =
+      comma === to &&
+      holdsIgnoredSemicolon(source, start, lineEndOf(source, to))
+    if (!isEmpty && wordsStart >= wordsEnd && !endsBeforeDroppedSemicolons)
+      return []
+    // A `;` that goes with the style line is no word of the style, so the gap
+    // before the words that follow it takes it in.
+    while (isDroppedWithStyleLine(source, wordsStart)) {
+      const next = skipBlanks(source, wordsStart + 1, wordsEnd)
+      if (next >= wordsEnd) break
+      wordsStart = next
+    }
+    // A directive that touches the last `,`, before a style that is such a
+    // `;` alone, ends the printed line once it is gone. It takes a space as at
+    // the end of any line, which is written with the `,`: an insertion at the
+    // edge of an atom is not applied.
+    const [leading] = findTriviaBetween(source, start, start + 1)
+    if (
+      comma === to &&
+      previousEnd !== -1 &&
+      leading !== undefined &&
+      last.range[0] >= leading.range[1] &&
+      takesSpaceAtLineEnd(source, leading)
+    )
+      edits.push({ range: [start - 1, start], replacement: ", " })
+    // A `;` after a last `,` that the line rule ignores stays in a flowchart
+    // or an agentflow diagram where more follows it on its line. A spaced `:`
+    // would let it separate, so the styles stay as written.
     if (
       isEmpty &&
       comma === to &&
       (statement.type.startsWith("Flowchart") ||
         statement.type.startsWith("Agentflow")) &&
-      holdsIgnoredSemicolon(source, start, lineEndOf(source, start))
+      holdsIgnoredSemicolon(source, to, lineEndOf(source, start) - 1)
     )
       return []
     if (keepsValue) {
@@ -2617,7 +2649,7 @@ export function endsWithEscape(text: string): boolean {
  * after it (`fil\6c`). CSS reads one whitespace after such an escape as part of
  * the escape (docs/compatibility.md, Styles that are drawn the same).
  */
-function endsWithHexEscape(text: string): boolean {
+export function endsWithHexEscape(text: string): boolean {
   let digits = 0
   while (digits < 6 && isHexDigit(text[text.length - 1 - digits])) digits++
   return digits > 0 && endsWithEscape(text.slice(0, text.length - digits))
@@ -2902,4 +2934,33 @@ function holdsStayingIgnoredSemicolon(
     if (offset >= from && offset < to && !isDroppedSemicolon(source, offset))
       return true
   return false
+}
+
+/** Where the text of a title or an event starts that a later line holds. */
+export function findContinuedTextStart(source: Source, value: Range): number {
+  let [position] = value
+  for (;;) {
+    const [trivia] = findTriviaBetween(source, position, position + 1)
+    if (trivia?.range[0] === position) position = trivia.range[1]
+    else if (isBreakOrBlank(source.text[position])) position++
+    else return position
+  }
+}
+
+/** Whether a character is a space, a tab, or a part of a line break. */
+function isBreakOrBlank(character: string): boolean {
+  return isSpaceOrTab(character) || character === "\n" || character === "\r"
+}
+
+/** Whether an atom at or after `from` holds spaces and tabs only. */
+export function isIndentation(
+  source: Source,
+  atom: Atom,
+  from: number,
+): boolean {
+  if (atom.start < from) return false
+  for (let position = atom.start; position < atom.end; position++) {
+    if (!isSpaceOrTab(source.text[position])) return false
+  }
+  return true
 }
