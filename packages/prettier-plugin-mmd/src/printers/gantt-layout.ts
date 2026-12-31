@@ -48,6 +48,7 @@ import {
   normalizeCallArguments,
   spaceDirectivesEndingText,
   trimTextAfterKeyword,
+  indentsTitleLines,
   titleGapRule,
   findContinuedTextStart,
   isIndentation,
@@ -525,7 +526,7 @@ function layoutGanttText(
   const textEnd = tail?.semicolon ?? end
   const keptBreaks = findKeptBreaks(source, start, end)
   const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, textEnd)
-  // Where the value of a title, a date format, or an axis format starts that a
+  // Where the value of a date format or an axis format starts that a
   // later line holds, and its text after the indentation that was written.
   let continuedValue = keepsLineBreaks
     ? findContinuedValue(source, statement)
@@ -538,6 +539,9 @@ function layoutGanttText(
     continuedValue = null
   const formatsTriviaLines =
     continuedValue !== null ||
+    (statement.type === "GanttTitleStatement" &&
+      !mayMisreadSettings(source) &&
+      indentsTitleLines(source, start, statement.value)) ||
     statement.type === "GanttClickStatement" ||
     statement.type === "GanttWeekdayStatement" ||
     statement.type === "GanttWeekendStatement" ||
@@ -665,7 +669,7 @@ function layoutGanttText(
 }
 
 /**
- * The value of a title, a date format, an axis format, or a section name that
+ * The value of a date format, an axis format, or a section name that
  * stands on a later line than its keyword and is printed one level deeper,
  * without the indentation that was written: where it starts, and where its text
  * does.
@@ -675,7 +679,6 @@ function findContinuedValue(
   statement: GanttStatement,
 ): { from: number; text: number } | null {
   if (
-    statement.type !== "GanttTitleStatement" &&
     statement.type !== "GanttDateFormatStatement" &&
     statement.type !== "GanttAxisFormatStatement" &&
     statement.type !== "GanttSectionStatement"

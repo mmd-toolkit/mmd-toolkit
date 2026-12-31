@@ -1170,12 +1170,27 @@ mermaid.js はタスクを名前でまとめるので、
 [fixture: titles-and-sections/directive-between-keyword-and-value]
 
 後の行に書かれた値は、キーワードの後に寄せて 1 行にします。
-間にコメント行があれば文は行の分け方を保ち、コメント行を値の列に移して、
-title は字下げします（[複数行の文](#複数行の文)を参照）。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
-[fixture: titles-and-sections/comment-line-inside-title-indented]
+キーワードと値の間にコメント行があれば、文は改行を保ち、
+コメント行だけを値の列に移して、
+ほかは書かれたまま印字します（詳しくは[複数行の文](#複数行の文)を参照）。
+ただし、
+[コメントやディレクティブの前後の構造の継続行](./compatibility.ja.md#コメントやディレクティブの前後の構造の継続行)
+が字下げする title は、コメント行と本文を `title` より 1 段深く置きます。
+[複数行の文](#複数行の文)が字下げする `dateFormat`、`axisFormat`、
+section の名前も同じです。
+ここで読まない設定を mermaid.js が読むかもしれない場合、title は行を保ちます。
+
+[fixture: titles-and-sections/comment-line-inside-indented]
+[fixture: titles-and-sections/title-comment-line-white-space-kept]
+[fixture: multi-line-statements/title-after-comment-line-white-space-kept]
+[fixture: multi-line-statements/title-after-comment-line-under-unread-settings-kept]
+[fixture: multi-line-statements/title-after-comment-line-under-a-list-of-theme-css-kept]
+[fixture: multi-line-statements/indented-title-after-comment-line-stable]
+[fixture: multi-line-statements/title-starting-with-hash-after-comment-line-indented]
+[fixture: multi-line-statements/title-of-blanks-after-comment-line-kept]
 
 入力
 ([titles-and-sections/special-characters-in-values-input.mmd](../tests/fixtures/gantt/titles-and-sections/special-characters-in-values-input.mmd)):
@@ -1229,16 +1244,51 @@ Prettier は `return    x` を `return x;` と印字するので、
 
 [fixture: lists/space-after-keyword] [fixture: lists/on-next-line]
 
-項目の区切りは書かれたままにします。
-`,` は前の項目に接し、後ろに空白 1 つを置き、
-空白だけで区切られた項目は空白 1 つで区切ります。
-空白とタブについて、
-この空白は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
-Prettier は `f(a,b)` を `f(a, b);` と、
-`margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-Db はどの区切りでも同じで、区切りの種類は書かれたまま保ちます。
+一覧が項目を `,` で区切っていても、空白でも、両方でも、
+項目の間は空白 1 つにします。
+mermaid.js はどちらでも同じように一覧を分けて同じに描くので、形を 1 つにします。
+mermaid.js の文書の例で項目が 2 つ以上ある一覧は、
+Gantt 構文のページと例のページに 1 つずつの 2 つで、
+どちらも項目を空白で区切っていて、`,` を持つ一覧はありません。
+空白はこの綴りです（[規則 3](./printed-form.ja.md#3-綴り)）。
+項目の間の複数の空白とタブは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)により空白 1 つにします。
+Prettier が `margin: 1px    2px;` を `margin: 1px 2px;` と印字するのと同じです。
+
+`;` を持つ行（その行の文は 1 行にまとめたままです。
+[1 行に 1 文](#1-行に-1-文)を参照）の一覧と、書かれたまま印字する行の一覧は、
+2 つの項目を区切る `,` を残します。
+書かれたまま印字する行では `,` の代わりの空白が入らないので、
+`a,b` が 1 つの項目 `ab` になってしまうためです。
+また、[行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)は、
+`:` と後の `#` の間に空白がないときにだけ当たるので、空白を入れると、
+無視される `;` が変わることがあります。
+そのため `excludes classDef:a,b#t: 2024-01-05, 1d;` は、そのまま印字します。
+閉じていないディレクティブのすぐ後に `,` がある一覧も、`,` を残します。
+`,` がなければ、ディレクティブが後の項目を取り込むためです。
+`excludes a,b %%{x` と次の行の `c,d` では、ディレクティブは `c` で終わります。
+この `,` は、`excludes %%{x c,b` のように 2 つの項目を区切らない所でも残します。
+行を整形するときは、残した `,` は前の項目に接し、後に空白を 1 つ置きます。
+Prettier が `f(a,b)` を `f(a, b);` と印字するのと同じで、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの形を与えます。
+行の規則が当たる行の `:` と後の `#` の間では、上と同じ理由で、
+`,` の後の空白を書かれたまま残します。
+`;` を持たず、書かれたまま印字することもない行は、印字で分かれる場合も、
+このどちらでもありません。
+`click style href "u" excludes a,b` は、
+`click style href "u"` と `excludes a b` に印字します。
 
 [fixture: lists/separators-as-written] [fixture: lists/dates-and-days]
+[fixture: lists/mixed-separators-one-space]
+[fixture: lists/mixed-separators-beside-empty-items]
+[fixture: lists/mixed-separators-beside-a-directive] [fixture:
+lists/mixed-separators-touching-on-a-style-line-kept] [fixture:
+lists/mixed-separators-on-a-line-printed-as-written-kept] [fixture:
+lists/mixed-separators-on-a-line-with-a-semicolon-kept] [fixture:
+lists/mixed-separators-on-a-line-without-a-semicolon]
+[fixture: lists/mixed-separators-after-an-unclosed-directive-kept]
+[fixture: lists/first-separator-after-an-unclosed-directive-kept]
+[fixture: lists/last-separator-after-an-unclosed-directive-kept]
 
 項目の `weekends` と 7 つの曜日の名前は小文字で印字します。
 mermaid.js はリストを小文字にしてから読みます。
@@ -1260,7 +1310,7 @@ mermaid.js はリストを小文字にしてから読みます。
 空の項目の `,` は、
 何も区切らないので除きます（詳しくは
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照）。
-`includes ,a,` は `includes a`、`excludes a,,b` は `excludes a, b` になります。
+`includes ,a,` は `includes a`、`excludes a,,b` は `excludes a b` になります。
 `,` だけのリストは、文にリストが要るので 1 つ残します。
 閉じていないディレクティブを終わらせる `,` は残します。
 除くと、ディレクティブが次の項目を取り込むためです。
@@ -1278,6 +1328,7 @@ mermaid.js はリストを小文字にしてから読みます。
 [fixture: lists/empty-items-left-out]
 [fixture: lists/empty-items-beside-directives]
 [fixture: lists/empty-items-beside-unclosed-directives]
+[fixture: lists/empty-first-item-before-an-unclosed-directive]
 
 リスト全体が空白だけの場合を除き、リストの末尾の空白は落とします。
 Prettier は、行末の空白とタブを落とすので、
@@ -1438,10 +1489,10 @@ excludes a , b   c,d
 
 ```mmd
 gantt
-  excludes weekends, 2024-01-01
-  excludes weekends, 2024-01-01
+  excludes weekends 2024-01-01
+  excludes weekends 2024-01-01
   includes 2024-01-01 2024-01-02
-  excludes a, b c, d
+  excludes a b c d
 ```
 
 入力
@@ -1458,7 +1509,7 @@ includes sunday   2024-02-02
 
 ```mmd
 gantt
-  excludes weekends, 2024-01-01, saturday
+  excludes weekends 2024-01-01 saturday
   includes sunday 2024-02-02
 ```
 
@@ -2051,7 +2102,7 @@ click、weekday/weekend、includes/excludes、アクセシビリティの行の�
 [fixture: multi-line-statements/structural-trivia-continuations]
 [fixture: click-statements/trivia-continuation-under-section]
 
-`title`、`dateFormat`、`axisFormat` の値がキーワードより後の行にあり、
+`dateFormat` と `axisFormat` の値がキーワードより後の行にあり、
 コメント行を挟む場合のように改行が残るときは、その行と前のコメント行を、
 accTitle の行と同じく 1 段深く印字します。
 字下げは値の先頭の空白で、
@@ -2062,23 +2113,15 @@ accTitle の行と同じく 1 段深く印字します。
 行がどう書かれていても、字下げが同じになるようにするためです。
 値がディレクティブで始まる場合も同じです。
 宣言された `white-space` が届くか、
-ここで読まない設定を通じて届くかもしれない title と axisFormat は、
+ここで読まない設定を通じて届くかもしれない axisFormat は、
 字下げが描画に現れるので、行を書かれたままにします。
 空白だけの値も、字下げするテキストがないので、書かれたままにします。
 `D` の dateFormat も行を書かれたままにします。
 前に空白があると別の形式として読み、11.17.2 以降では別の軸を描くからです。
 
-[fixture: multi-line-statements/title-after-comment-line-indented]
-[fixture: multi-line-statements/indented-title-after-comment-line-stable]
-[fixture: multi-line-statements/directive-and-title-after-comment-line-indented]
-[fixture: multi-line-statements/title-starting-with-hash-after-comment-line-indented]
 [fixture: multi-line-statements/date-format-after-comment-line-indented]
 [fixture: multi-line-statements/axis-format-after-comment-line-indented]
-[fixture: multi-line-statements/title-after-comment-line-white-space-kept]
 [fixture: multi-line-statements/axis-format-after-comment-line-white-space-kept]
-[fixture: multi-line-statements/title-after-comment-line-under-unread-settings-kept]
-[fixture: multi-line-statements/title-after-comment-line-under-a-list-of-theme-css-kept]
-[fixture: multi-line-statements/title-of-blanks-after-comment-line-kept]
 [fixture: multi-line-statements/date-format-d-after-comment-line-kept]
 
 キーワードと値の間にコメント行がある `todayMarker` の文も、書かれたままにし、
@@ -2090,6 +2133,7 @@ accTitle の行と同じく 1 段深く印字します。
 section の名前は [タイトルとセクション](#タイトルとセクション)
 のとおりに印字し、タスクは複数行の注釈類を含む配置を元のまま保ちます。
 ただし、下に述べるコメント行の列は変わります。
+title は [タイトルとセクション](#タイトルとセクション)のとおりに印字します。
 click 文などの注釈類行を整形する文では、改行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合と、最後の行を `;` が終える場合は、
 その改行を残します。
@@ -2117,7 +2161,7 @@ click 文では、この改行がリンク先を保ちます。
 [fixture: multi-line-statements/semicolon-joining-changes-kept]
 [fixture: multi-line-statements/semicolon-joining-changes-link-kept]
 [fixture: multi-line-statements/comment-line-inside-indented]
-[fixture: multi-line-statements/directive-inside-indented]
+[fixture: multi-line-statements/directive-inside-kept]
 [test: gantt keeps a comment region before a description opener]
 
 行を書かれたままにする文の中のコメント行は、
