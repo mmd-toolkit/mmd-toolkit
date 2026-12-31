@@ -1842,15 +1842,17 @@ the line of the `}` holds a `;` that the line rule ignores after another `;`
 with only whitespace and directives between them. Where the block does not stay
 as written and no U+2028 or U+2029 stands in the whitespace before the `}`, one
 space stands before the `}` where whitespace stood before it, and none where
-none did. [test: accessibility blocks: treemap runs before an ignored semicolon
-that text follows] [test: accessibility blocks: treemap runs before an ignored
-semicolon in a text of two lines] [test: accessibility blocks: treemap runs
-before an ignored semicolon that only a directive follows] [test: accessibility
-blocks: treemap no-break space before a comment line is left out] [test:
-accessibility blocks: treemap no-break space before a directive line after text
-is left out] [test: accessibility blocks: treemap no-break space in a block
-printed with the colon is left out] [test: accessibility blocks: treemap
-no-break space on the line of the brace before a comment line] [fixture:
+none did.
+
+[test: accessibility blocks: treemap runs before an ignored semicolon that text
+follows] [test: accessibility blocks: treemap runs before an ignored semicolon
+in a text of two lines] [test: accessibility blocks: treemap runs before an
+ignored semicolon that only a directive follows] [test: accessibility blocks:
+treemap no-break space before a comment line is left out] [test: accessibility
+blocks: treemap no-break space before a directive line after text is left out]
+[test: accessibility blocks: treemap no-break space in a block printed with the
+colon is left out] [test: accessibility blocks: treemap no-break space on the
+line of the brace before a comment line] [fixture:
 description-blocks/block-run-before-ignored-semicolon] [fixture:
 description-blocks/block-trailing-whitespace] [fixture:
 description-blocks/block-trailing-tab] [fixture:
