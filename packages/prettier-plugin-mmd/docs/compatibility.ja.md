@@ -10461,7 +10461,8 @@ type、description、Cynefin 図の項目と遷移のラベル、gitGraph の ta
 ユーザージャーニーのタスク名、timeline の区切りと event、
 説明を 2 つ以上持つ state
 図の状態の説明（[説明とラベル](./state.ja.md#説明とラベル)の例外を除きます）、
-ishikawa 図のリテラル、クラス名の `:` の後の注釈のうち mermaid.js が HTML
+ishikawa 図のリテラル、
+クラス名の `:` の後の注釈のうち mermaid.js が HTML
 のタグとして読むもの（[メンバーの行](./class.ja.md#メンバーの行)を参照）、
 packet 図のフィールドのラベル（位置 1 つ、範囲、長さのどの書き方でも）、
 Venn 図の `set`、`union`、`text` のラベル、Wardley マップのリンクと、
