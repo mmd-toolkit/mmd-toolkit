@@ -5253,7 +5253,10 @@ multi-line-statements/direction-line-label-kept] [fixture:
 multi-line-statements/direction-line-split-title-kept] [fixture:
 multi-line-statements/direction-line-after-direction-joined] [fixture:
 multi-line-statements/direction-line-ending-statement-kept] [fixture:
-multi-line-statements/closing-marks-after-comment-lines]
+multi-line-statements/closing-marks-after-comment-lines] [fixture:
+multi-line-statements/chain-kept-break-before-a-comment-line] [fixture:
+multi-line-statements/chain-kept-break-before-a-directive] [fixture:
+multi-line-statements/swimlane-chain-kept-break-before-a-comment-line]
 
 In a `click` statement, a line that stays after its ids, as after a comment
 line, starts at the first column, since mermaid.js rejects whitespace there:

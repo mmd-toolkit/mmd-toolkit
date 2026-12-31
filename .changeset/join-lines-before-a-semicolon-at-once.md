@@ -2,6 +2,7 @@
 "prettier-plugin-mmd": patch
 ---
 
-Decide at once which line breaks of a `block` statement with a `;` can go, so
-that a second formatting no longer joins more lines: `a<["style:"]>(x,` above
-`down)b["#y;"]` is now printed on one line.
+Print on one line a statement with a `;` of a `block`, `flowchart`, `swimlane`,
+or `agentflow` diagram where joining all of its lines keeps the labels as they
+are: `A["style:#y"]-->`, `B["a;"]-->`, and `C["style:#z;"]` on three lines are
+now printed on one line.

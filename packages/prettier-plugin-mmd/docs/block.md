@@ -1802,7 +1802,8 @@ no `;`, except that a color that the `;` touches stays as written (see
 
 [fixture: multi-line-statements/semicolon-spaced-colon-joined] [fixture:
 multi-line-statements/colon-in-value-kept] [fixture:
-multi-line-statements/semicolon-joined-styles-formatted]
+multi-line-statements/semicolon-joined-styles-formatted] [fixture:
+multi-line-statements/row-statements-touching-before-a-colon]
 
 The styles of a statement that keeps a line break are printed as on one line
 where its lines hold no `;` that is kept. A `;` that is dropped does not count

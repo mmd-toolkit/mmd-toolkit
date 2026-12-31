@@ -5840,46 +5840,20 @@ interface StatementLine {
   readonly segments: readonly ReadableSegment[]
 }
 
-/** The starts of the statements of rows of each source, found once. */
-const rowStatementStartsBySource = new WeakMap<Source, ReadonlySet<number>>()
-
-/**
- * Where the statements of a row of a block diagram start: the printer puts a
- * space before each that follows another on its line, also where none is
- * written (docs/block.md, Rows), so the line rule reads it. One that starts its
- * line takes a space too, which changes nothing that the rule reads.
- */
-function rowStatementStartsOf(source: Source): ReadonlySet<number> {
-  let starts = rowStatementStartsBySource.get(source)
-  if (starts === undefined) {
-    const { type } = source.root.body
-    starts = new Set(
-      type === "BlockDiagram"
-        ? findNodes(
-            source.root,
-            (node) =>
-              node.type === "BlockNodeStatement" ||
-              node.type === "BlockSpaceStatement",
-          ).map((node) => node.range[0])
-        : [],
-    )
-    rowStatementStartsBySource.set(source, starts)
-  }
-  return starts
-}
-
 /**
  * The lines of the statement from `start` to `end` as the line rule of
  * mermaid.js reads them. The first and the last line hold the text of the
  * other statements on them where the line keeps its statements together (see
  * `findSemicolonLines`), and otherwise only the statement, since the printer
  * puts each statement on a line of its own. An EBNF assignment contributes
- * only the characters it prints (docs/railroad.md, Semicolons).
+ * only the characters it prints (docs/railroad.md, Semicolons). `spaced` holds
+ * the offsets before which the printer prints a space.
  */
 function readStatementLines(
   source: Source,
   start: number,
   end: number,
+  spaced: ReadonlySet<number> = new Set(),
 ): StatementLine[] {
   const keptTogether = findSemicolonLines(source)
   const omitted = omittedEbnfColonsOf(source)
@@ -5896,7 +5870,6 @@ function readStatementLines(
       lineEnd >= end && !keptTogether.has(lastLine)
         ? Math.min(end, lineEnd)
         : lineEnd
-    const spaced = rowStatementStartsOf(source)
     lines.push({
       breakBefore: lineStart === firstLine ? null : lineStart - 1,
       segments: readSegments(source, from, to, { omitted }).map((segment) =>
@@ -5907,6 +5880,9 @@ function readStatementLines(
   }
   return lines
 }
+
+/** The two ways in which a layout can print a joined line break. */
+const joints = ["", " "] as const
 
 /**
  * Whether joining the lines of the statement from `start` to `end` into one
@@ -5942,7 +5918,7 @@ export function joiningChangesIgnoredSemicolon(
       spaced,
     ),
   )
-  return (["", " "] as const).some((joint) => {
+  return joints.some((joint) => {
     const together = ignoredSemicolonsIn([joinSegments(printed, joint)])
     return (
       together.length !== alone.length ||
@@ -5950,9 +5926,6 @@ export function joiningChangesIgnoredSemicolon(
     )
   })
 }
-
-/** The two ways in which a layout can print a joined line break. */
-const joints = ["", " "] as const
 
 /**
  * The `;` of `findSemicolonsReadAfterEdits` that `edits` keep: one that they
@@ -6026,8 +5999,10 @@ function findBreaksBesideTrivia(
  * - The line break before the `{` of a body of a state diagram stays where a
  *   comment touches the `{` (see `isBraceReadWithComment`).
  *
- * These are the line breaks of `findKeptBreaks` without those that a `~` word
- * of an ER diagram keeps, which are decided after these.
+ * `stayingBreaks` are those that another reason keeps (see `findKeptBreaks`):
+ * lines on two sides of one are never read as one line. The kept lines ask
+ * without them, since the breaks that a `~` word of an ER diagram keeps follow
+ * from the kept lines.
  */
 function findKeptBreaksWithoutTildeWords(
   source: Source,
@@ -6035,16 +6010,28 @@ function findKeptBreaksWithoutTildeWords(
   end: number,
   printsColonsSpaced = false,
   dropsEmptyLinesBefore?: ReadonlySet<number>,
+  spaced?: ReadonlySet<number>,
+  stayingBreaks: readonly number[] = [],
 ): Set<number> {
   if (!spansLines(source, start, end)) return new Set()
-  const besideTrivia = findBreaksBesideTrivia(
+  // The breaks that stay whatever the `;` say are found first: lines on two
+  // sides of one are never read as one line.
+  const fixed = findBreaksBesideTrivia(
     source,
     start,
     end,
     dropsEmptyLinesBefore,
   )
-  const kept = new Set(besideTrivia)
-  const lines = readStatementLines(source, start, end)
+  for (const at of stayingBreaks) fixed.add(at)
+  const lines = readStatementLines(source, start, end, spaced)
+  const last = lines.at(-1)!.breakBefore
+  if (
+    last !== null &&
+    (findLinesEndedBySemicolon(source).has(lineStartOf(source, end - 1)) ||
+      isBraceReadWithComment(source, end - 1))
+  )
+    fixed.add(last)
+  const kept = new Set(fixed)
   // The line rule reads the printed line: with a space after every `:`, it
   // ignores no `;` of the joined line, so lines that hold none it ignores now
   // can be joined. So can lines that do not hold what the rule needs, in that
@@ -6062,6 +6049,10 @@ function findKeptBreaksWithoutTildeWords(
   // one before it.
   const groups = [lineGroup(lines[0])]
   for (const line of ignoresNoneWhenJoined ? [] : lines.slice(1)) {
+    if (fixed.has(line.breakBefore!)) {
+      groups.push(lineGroup(line))
+      continue
+    }
     const top = groups.at(-1)!
     const holdsSemicolon = line.segments.some((segment) =>
       segment.text.includes(";"),
@@ -6083,17 +6074,9 @@ function findKeptBreaksWithoutTildeWords(
       continue
     }
     top.alone = expected
-    while (joinsPreviousGroup(groups)) {
-      const { breakBefore } = groups.pop()!
-      if (!besideTrivia.has(breakBefore!)) kept.delete(breakBefore!)
+    while (joinsPreviousGroup(groups, fixed)) {
+      kept.delete(groups.pop()!.breakBefore!)
     }
-  }
-  if (
-    findLinesEndedBySemicolon(source).has(lineStartOf(source, end - 1)) ||
-    isBraceReadWithComment(source, end - 1)
-  ) {
-    const last = lines.at(-1)!.breakBefore
-    if (last !== null) kept.add(last)
   }
   return kept
 }
@@ -6128,11 +6111,15 @@ function ignoresExactly(
 
 /**
  * Whether the last of `groups` joins the one before it, which then takes its
- * lines.
+ * lines. None does across a break that `fixed` holds.
  */
-function joinsPreviousGroup(groups: readonly LineGroup[]): boolean {
+function joinsPreviousGroup(
+  groups: readonly LineGroup[],
+  fixed: ReadonlySet<number>,
+): boolean {
   if (groups.length < 2) return false
   const top = groups.at(-1)!
+  if (fixed.has(top.breakBefore!)) return false
   const previous = groups.at(-2)!
   const expected = [...previous.alone, ...top.alone]
   const merged = joints.map((joint, index) => {
@@ -6161,17 +6148,20 @@ export function findKeptBreaks(
   end: number,
   printsColonsSpaced = false,
   dropsEmptyLinesBefore?: ReadonlySet<number>,
+  spaced?: ReadonlySet<number>,
 ): ReadonlySet<number> {
-  const kept = findKeptBreaksWithoutTildeWords(
+  return findKeptBreaksWithoutTildeWords(
     source,
     start,
     end,
     printsColonsSpaced,
     dropsEmptyLinesBefore,
+    spaced,
+    [
+      ...findErTildeBreaks(source, start, end),
+      ...findDirectionTextBreaks(source, start, end),
+    ],
   )
-  for (const at of findErTildeBreaks(source, start, end)) kept.add(at)
-  for (const at of findDirectionTextBreaks(source, start, end)) kept.add(at)
-  return kept
 }
 
 /**
@@ -9233,7 +9223,7 @@ function joiningChangesLineRuleReading(
 ): boolean {
   const alone = ignoredSemicolonsIn(segments)
   const rule = directionLineRules.get(source.root.body.type)
-  return (["", " "] as const).some((joint) => {
+  return joints.some((joint) => {
     const joined = joinSegments(segments, joint)
     const ignored = ignoredSemicolonsIn([joined])
     if (

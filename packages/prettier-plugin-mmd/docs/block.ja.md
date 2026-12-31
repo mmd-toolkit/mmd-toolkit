@@ -1975,6 +1975,7 @@ U+2028 の前にコロンの後の空白が 3 つの `block:` がその例です
 [fixture: multi-line-statements/semicolon-spaced-colon-joined]
 [fixture: multi-line-statements/colon-in-value-kept]
 [fixture: multi-line-statements/semicolon-joined-styles-formatted]
+[fixture: multi-line-statements/row-statements-touching-before-a-colon]
 
 改行が残る文でも、行に残る `;` がなければ、
 スタイルは 1 行に書いたときと同じに印字します。
