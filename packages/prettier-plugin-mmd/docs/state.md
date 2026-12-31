@@ -494,7 +494,8 @@ The keywords of the table under
 are printed in the case shown there, among them `<<CHOICE>>`, `<<FORK>>`, and
 `<<JOIN>>`, which are printed `<<choice>>`, `<<fork>>`, and `<<join>>`,
 `ACCTITLE:` and `ACCDESCR:`, which are printed `accTitle:` and `accDescr:`,
-`AS`, `END`, and `DIRECTION TB`. `RIGHT OF`, the position of a note on the
+`AS`, `END`, and `DIRECTION TB`, and the values `bt` and `rl` of a direction,
+which are printed `BT` and `RL`. `RIGHT OF`, the position of a note on the
 right, is printed `right of`, as the examples write it: mermaid.js draws a note
 on the left only where its position is `left of` as written, and every other
 note on the right
@@ -510,7 +511,8 @@ geometry for `note left of y: left` than for `note LEFT OF y: left` (see
 
 [fixture: keyword-case/pseudo-states-one-form] [fixture:
 keyword-case/accessibility-alias-direction-one-form] [fixture:
-keyword-case/note-right-of-one-form]
+keyword-case/note-right-of-one-form] [fixture:
+keyword-case/direction-values-one-form]
 
 Input (escaped):
 `"stateDiagram-v2\nACCTITLE: title\nACCDESCR: description\nstate \"x\" AS y\nDIRECTION TB\nnote LEFT OF y: left\nnote RIGHT OF y: right\nnote left of y\nbody\nEND NOTE"`.
@@ -819,9 +821,9 @@ whitespace-between-tokens/style-hex-escape-run-spaced]
 
 A directive before the first style of a `classDef` or a `style` statement has
 one space on each side, as under [Directives](#directives):
-`style A %%{init: {}}%%fill:#f00` is printed `style A %%{init: {}}%% fill:#f00`.
-mermaid.js removes the directive, and every version that counts that reads the
-statement draws both forms the same.
+`style A %%{init: {}}%%fill:#f00` is printed
+`style A %%{init: {}}%% fill: #f00`. mermaid.js removes the directive, and every
+version that counts that reads the statement draws both forms the same.
 
 [fixture: whitespace-between-tokens/style-directive-space-added] [fixture:
 whitespace-between-tokens/style-directive-run-collapsed] [fixture:
@@ -952,11 +954,22 @@ prints CSS `font-family:a\ ,b` as `font-family: a\, b;`.
 whitespace-between-tokens/style-colon-escaped-space-kept] [fixture:
 whitespace-between-tokens/style-colon-escaped-space-run-dropped]
 
-The styles of a statement stay as written where a directive stands inside the
-statement, before the end of its last style, where a style is all whitespace, or
-where a style holds a line break or its line holds a kept `;`, unless its lines
-are joined as [Multi-line statements](#multi-line-statements) says. A directive
-in the gap before the first style is placed as under
+The styles of a statement stay as written where a directive stands between the
+`,` that starts a style and its `:`, with only spaces and tabs around it, where
+a style is all whitespace, or where a style holds a line break outside a
+directive or its line holds a kept `;`, unless its lines are joined as
+[Multi-line statements](#multi-line-statements) says. Any other directive inside
+the statement does not keep its styles as written: the directive stays where it
+stands, and since mermaid.js reads the styles without it, their gaps are
+printed, except that a `:` keeps the whitespace around it where a directive ends
+the name before it, stands beside it, or starts the value. A directive beside a
+`,` between two styles stays there, and the gap on each side of it is printed as
+it is without the directive: `style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` is
+printed `style A fill: #f00%%{x}%%, %%{y}%% stroke: #333`. A `,` inside a
+directive separates no two styles:
+`style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` is printed
+`style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue`. A directive in the
+gap before the first style is placed as under
 [Directives](./flowchart.md#directives), and where that gap keeps a line break,
 it does not keep the styles as written (see
 [Multi-line statements](#multi-line-statements)). A directive after the last
@@ -1037,8 +1050,8 @@ as above). `style A fill:red,:b` and `style A fill:red ,  :  b` are printed
 of the empty name and `:b` is its value, so it is printed
 `style A fill: red, : :b`; where nothing follows the `:`, as in
 `style A fill:red,:`, no space is added after it. A directive between the `,`
-and the `:` leaves the statement as written, as a directive inside any other
-style does.
+and the `:`, with only spaces and tabs around it, leaves the styles of the
+statement as written.
 
 [fixture: whitespace-between-tokens/style-colon-after-comma-touching] [fixture:
 whitespace-between-tokens/style-colon-after-comma-spaced] [fixture:
@@ -1115,8 +1128,10 @@ forms were drawn, and every version that counts draws them the same (see
 
 A `;` that ends the statement is dropped, and the style before it is read in the
 same way: `classDef k a:hover {color:red};` is printed
-`classDef k a:hover {color:red}`. A directive inside such a style leaves the
-statement as written, as it does inside any other style.
+`classDef k a:hover {color:red}`. A directive inside such a style does not keep
+the statement as written:
+`classDef k fill:red ,  a:hover {col%%{init: {}}%%or:red};` is printed
+`classDef k fill: red, a:hover {col%%{init: {}}%%or:red}`.
 
 [fixture: whitespace-between-tokens/class-def-rule-semicolon-kept] [fixture:
 whitespace-between-tokens/class-def-rule-directive-kept]
@@ -2589,9 +2604,10 @@ multi-line-values/blank-lines-at-the-end-dropped]
 ### Semicolons at the end of a style statement
 
 When a style contains removed text, its colon spacing stays as written while an
-eligible final semicolon of a `classDef` is dropped or one of a `style` stays. A
-colon inside a directive is not a CSS colon, and a directive does not interrupt
-an escape before the style's colon.
+eligible final semicolon of a `classDef` is dropped or one of a `style` stays,
+each for the reason that this section gives for the statement without removed
+text. A colon inside a directive is not a CSS colon, and a directive does not
+interrupt an escape before the style's colon.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/directive-colon-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/directive-escape-kept]
@@ -3135,23 +3151,26 @@ line after the line break of a comment, or of a directive that starts a line,
 are printed as those of a statement of one line without it, so
 `fill:red,font-family:A   B` there is `fill: red, font-family: A B` (see
 [Whitespace between tokens](#whitespace-between-tokens)). Those that are joined
-after a directive that ends a line stay as written, as on one line with it.
-Where a line of the statement holds a `;` that is kept, they stay as written. A
-`;` that is dropped does not count (see
+after a directive that ends a line are printed as on one line with it. Where a
+line of the statement holds a `;` that is kept, they stay as written. A `;` that
+is dropped does not count (see
 [Semicolons at the end of a style statement](#semicolons-at-the-end-of-a-style-statement)):
 `classDef c`, a comment line, and `fill:red;` are printed with `fill: red` on
 the last line. Multiline note paragraph margins follow the limited
-[Notes](#notes) rule.
+[Notes](#notes) rule. After a directive that is not closed, the line breaks and
+the indentation that it takes are printed as written instead (see
+[A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
 
-[fixture: multi-line-statements/accdescr-text-runs-collapsed] [fixture:
+[fixture: multi-line-statements/unclosed-directive-line-break-kept] [fixture:
+multi-line-statements/accdescr-text-runs-collapsed] [fixture:
 multi-line-statements/acctitle-text-runs-kept] [fixture:
 multi-line-statements/description-text-runs-kept] [fixture:
 multi-line-statements/transition-label-runs-kept] [fixture:
 multi-line-statements/note-text-runs-kept] [fixture:
 multi-line-statements/quoted-name-runs-kept] [fixture:
-multi-line-statements/classdef-runs-after-directive-kept] [fixture:
+multi-line-statements/classdef-runs-after-directive] [fixture:
 multi-line-statements/classdef-runs-after-comment-line-formatted] [fixture:
-multi-line-statements/style-runs-after-directive-kept] [fixture:
+multi-line-statements/style-runs-after-directive] [fixture:
 multi-line-statements/style-runs-after-comment-line-formatted] [fixture:
 multi-line-statements/style-commas-after-comment-line-formatted] [fixture:
 multi-line-statements/classdef-after-comment-line-with-semicolon-kept] [fixture:

@@ -30,7 +30,7 @@ import {
   findLinesWithOwnSemicolons,
   holdsIgnoredSemicolon,
   printsClosingOnOwnLine,
-  splitBreaksOf,
+  statementBreaksOf,
   holdsOwnSemicolonIn,
   holdsJoiningRegion,
 } from "./kept-lines.ts"
@@ -1055,10 +1055,12 @@ export function putsBracesOnOwnLines(
       findTriviaAt(source, textStart) === undefined) ||
     // Moving a brace changes which text stands on a line with it, and so which
     // `;` the line rule ignores. A `;` after the `}` that is not dropped, as on
-    // a line that holds another `;`, would leave the line of the text.
+    // a line that holds another `;`, would leave the line of the text, but not
+    // one in a statement that goes to a line of its own anyway.
     findIgnoredSemicolonsOfLine(source, closing).some(
       (offset) =>
         offset > closing &&
+        offset < findSplitStretch(source, closing)[1] &&
         (!isDroppedSemicolon(source, offset) ||
           textRead(source, lineStartOf(source, closing), closing).includes(
             ";",
@@ -1096,19 +1098,37 @@ function isOnTimelineHeaderLine(source: Source, block: AccDescrBlock): boolean {
 }
 
 /**
- * Whether a statement stands before the keyword on its line and the line rule
- * ignores a `;` on the line of `from`: the lines stay as they are there.
+ * Whether a statement stays before the keyword on its line and the line rule
+ * ignores a `;` on the line of `from`: the lines stay as they are there. A
+ * statement that goes to a line of its own does not count.
  */
 function followsIgnoredSemicolon(
   source: Source,
   block: AccDescrBlock,
   from: number,
 ): boolean {
-  const start = lineStartOf(source, block.range[0])
+  const [start] = findSplitStretch(source, block.range[0])
   return (
     textRead(source, start, block.range[0]).trim() !== "" &&
     findIgnoredSemicolonsOfLine(source, from).length > 0
   )
+}
+
+/**
+ * The stretch of the line of `offset` that stays on one line with it: a
+ * statement that goes to a line of its own starts another one (see
+ * `statementBreaksOf`).
+ */
+function findSplitStretch(
+  source: Source,
+  offset: number,
+): readonly [number, number] {
+  const line = lineStartOf(source, offset)
+  const breaks = statementBreaksOf(source, line)
+  return [
+    breaks.findLast((at) => at <= offset) ?? line,
+    breaks.find((at) => at > offset) ?? lineEndOf(source, offset),
+  ]
 }
 
 /**
@@ -1139,9 +1159,7 @@ function leavesStatementsWithoutSemicolon(
       ?.includes(next) === true &&
     leavesLine(next.range[0])
       ? next.range[0]
-      : (splitBreaksOf(source, lineStartOf(source, closing))?.find(
-          (at) => at > closing,
-        ) ?? lineEndOf(source, closing))
+      : findSplitStretch(source, closing)[1]
   const sides = [
     // The statements after the `}` stay on a line with the `}` alone.
     {
@@ -1150,7 +1168,7 @@ function leavesStatementsWithoutSemicolon(
     },
     // The statements before the keyword stay on a line with the `{` alone.
     {
-      statements: [lineStartOf(source, block.range[0]), block.range[0]],
+      statements: [findSplitStretch(source, block.range[0])[0], block.range[0]],
       moved: [opening.range[1], lineEndOf(source, opening.range[1])],
     },
   ] as const

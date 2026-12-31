@@ -453,11 +453,17 @@ text in YAML. So the colon of a property is the colon of a key (step 2 of
 A name or a label that touches a unit in the source is printed in the same way,
 since the printer sets a space or a delimiter between them: `A--important-->B`
 is printed `A -- "important" --> B`, and `actor A@{icon:1}` is printed
-`actor A@{ icon: "1" }`. A name or a label on a line that the printer writes as
-it is, such as one with a `;`, keeps its form.
+`actor A@{ icon: "1" }`. A `;` never separates statements here, so a name or a
+label on a line that holds one is printed in the same way:
+`"Other" -- a;b --> "Third"` is printed `Other -- "a;b" --> Third`, and
+`A(style:#x;y)` is printed `A("style:#x;y")`, where the line rule ignores the
+`;` with the quotes as without them. A `;` at the end of a text that the line
+rule ignores is no part of it and stands after the quotes: `A(style:#35;)` is
+printed `A("style:#35";)`. A name or a label on a line that the printer writes
+as it is, such as one that a directive that is not closed joins, keeps its form.
 
 [fixture: quotes/touching-units] [fixture:
-quotes/texts-on-a-kept-line-as-written]
+quotes/texts-on-a-line-that-holds-a-semicolon]
 
 Input
 ([quotes/names-without-quotes-input.mmd](../tests/fixtures/usecase/quotes/names-without-quotes-input.mmd)):
@@ -1623,9 +1629,24 @@ and
 classes-and-styles/declaration-order-and-repetition] [fixture:
 classes-and-styles/same-property-classdef-declarations]
 
+A directive inside a `style` or a `classDef` statement stays where it stands,
+and since mermaid.js reads the statement without it, the gaps are printed,
+except that a `:` keeps the whitespace around it where a directive ends the name
+before it, stands beside it, or starts the value:
+`style Task fill%%{init: {}}%% :red` stays. A directive beside a `,` between two
+declarations stays there, and the gap on each side of it is printed as it is
+without the directive: `style Task fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` is
+printed `style Task fill: #f00%%{x}%%, %%{y}%% stroke: #333`. A `,` inside a
+directive separates no two styles:
+`style Task fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` is printed
+`style Task fill: r%%{init: {"a":1,"b":2}}%%ed, stroke : blue`.
+
+[fixture: classes-and-styles/style-directive-beside-colon-kept] [fixture:
+classes-and-styles/style-comma-beside-directive]
+
 Only exterior HWS after the last component can disappear; prefixes with kept
-semicolons, a directive inside the statement, before the end of its last style,
-and a declaration over lines override ordinary list layout.
+semicolons and a declaration with a line break outside a directive override
+ordinary list layout.
 
 [fixture: classes-and-styles/class-lists] [fixture:
 classes-and-styles/css-colon-padding] [fixture:
@@ -2492,9 +2513,11 @@ Header-line directives remain with the header. A directive after the header
 stays on the header's line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves it there, as
 Prettier keeps a comment that is written after a statement, as in `x = 1; // c`,
-on that line. Value-side gaps, CSS name/value spans and opaque JSON remain exact
-apart from [JSON table margins](#json-tables), including separate JSON
-id/`@`/brace boundaries.
+on that line. Value-side gaps and opaque JSON remain exact apart from
+[JSON table margins](#json-tables), including separate JSON id/`@`/brace
+boundaries. The gaps of a style are printed as
+[Classes and styles](#classes-and-styles) says, also where the style holds a
+directive.
 
 [fixture: classes-and-styles/css-name-multiline-directive] [fixture:
 json-tables/json-prefix-id-at-multiline-directive]

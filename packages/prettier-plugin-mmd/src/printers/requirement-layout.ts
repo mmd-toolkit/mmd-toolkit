@@ -17,6 +17,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { AtomLayout, GapRule } from "./atoms.ts"
+import { printAsWritten } from "./lines.ts"
 import {
   findKeptBreaks,
   gapKeepsLineBreak,
@@ -55,6 +56,7 @@ import {
   addClassListRules,
   classStatementRules,
   directionRules,
+  findStyleAtomEnd,
   printStyleUnitSpacing,
   styleStatementRules,
   styleUnitsCanCompact,
@@ -365,11 +367,19 @@ export function layoutRequirementStatement(
     start,
     end,
     collectValueNodes(statement, requirementValueNodeTypes),
-    styles.map((style) => ({
-      start: style.range[0],
-      end: style.range[1],
-      doc: printStyleUnitSpacing(source, style),
-    })),
+    styles.map((style) => {
+      const unitEnd = findStyleAtomEnd(source, style)
+      return {
+        start: style.range[0],
+        end: unitEnd,
+        doc: [
+          printStyleUnitSpacing(source, style),
+          unitEnd === style.range[1]
+            ? ""
+            : printAsWritten(source, style.range[1], unitEnd),
+        ],
+      }
+    }),
   )
   return {
     atoms: keepFirstGapLineTails(

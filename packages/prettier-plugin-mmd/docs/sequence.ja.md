@@ -503,7 +503,7 @@ mermaid.js の文書にある、2 人の参加者にまたがるノート 5 件�
 `PARTICIPANT A` は `participant A`、`NOTE` は `Note`、`LOOP` は `loop` です。
 mermaid.js は大文字小文字にかかわらず読み、Db は同じです。
 表にないキーワードは、書かれた大文字小文字を保ちます。
-例えば `Note LEFT of A` です。
+例えば `PROPERTIES` です。
 
 [fixture: whitespace-between-tokens/keyword-case-one-form]
 [fixture: keyword-case/statements-one-form]
@@ -556,7 +556,7 @@ END
 ```mmd
 sequenceDiagram
   participant A
-  Note LEFT of A: x
+  Note left of A: x
   participant B as Bob
   loop x
     A ->> B: y
@@ -958,9 +958,9 @@ Prettier は、`for (let i = 0 ;i < 3 ;i++) {}` の `;` の前を詰め、
 表にあるキーワードは、そこで示す大文字小文字で印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 文の `ACTOR`、`AUTONUMBER`、`ACTIVATE`、`DEACTIVATE`、`BOX`、`CREATE`、
-`DESTROY`、`LINK`、`LINKS`、`OVER`、`RIGHT`、`AS`、`OF` と、ブロックの `ALT`、
-`ELSE`、`OPT`、`PAR`、`AND`、`CRITICAL`、`OPTION`、`BREAK`、`RECT`、`LOOP`、
-`END` は小文字で印字し、`NOTE` は `Note` と印字します。
+`DESTROY`、`LINK`、`LINKS`、`OVER`、`LEFT`、`RIGHT`、`AS`、`OF` と、
+ブロックの `ALT`、`ELSE`、`OPT`、`PAR`、`AND`、`CRITICAL`、`OPTION`、`BREAK`、
+`RECT`、`LOOP`、`END` は小文字で印字し、`NOTE` は `Note` と印字します。
 
 [fixture: keyword-case/statements-one-form]
 [fixture: keyword-case/statements-one-form-2]
