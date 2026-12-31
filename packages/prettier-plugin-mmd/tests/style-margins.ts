@@ -509,16 +509,15 @@ function joinsFormFeedsAt(path: DbPath, diagramType: string): boolean {
  * `stroke:` in the styles of the link to colour its arrowheads, so whether
  * whitespace stands before the `:` of a name that ends with `stroke` is no
  * margin there, and neither is the whitespace before a style of a link that
- * starts with `stroke:` with the `handDrawn` look, or the value of a `stroke` that
- * is whitespace only,
- * and where mermaid.js joins the styles as they are, neither is the
- * whitespace after a backslash that ends a style, and in the diagram types of
- * `runCollapsingDiagramTypes` a run of spaces and tabs between the words of a
- * style is no margin, and where the printer prints a form feed before a comment
- * as one space, neither is a run with a form feed before a comment (see
- * `StyleReading`). The styles of a statement that holds a string over a `,`
- * are compared as one text, as those of a `classDef` that reads rules are (see
- * `holdsStringOverComma`).
+ * starts with `stroke:` with the `handDrawn` look, or the value of a `stroke`
+ * that is whitespace only, and where mermaid.js joins the styles as they are,
+ * neither is the whitespace after a backslash that ends a style, and in the
+ * diagram types of `runCollapsingDiagramTypes` a run of spaces and tabs between
+ * the words of a style is no margin, and where the printer prints a form feed
+ * before a comment as one space, neither is a run with a form feed before a
+ * comment (see `StyleReading`). The styles of a statement that holds a string
+ * over a `,` are compared as one text, as those of a `classDef` that reads
+ * rules are (see `holdsStringOverComma`).
  */
 export function styleDbForFormattingComparison(
   before: DbSummary | null,

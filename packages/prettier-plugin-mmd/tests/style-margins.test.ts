@@ -9,6 +9,8 @@ import {
 interface DbPair {
   readonly name: string
   readonly diagramType?: string
+  /** The text sets the look to `handDrawn`, which is so where it is left out. */
+  readonly drawsByHand?: boolean
   readonly before: DbSummary
   readonly after: DbSummary
 }
@@ -178,6 +180,12 @@ const restored: readonly DbPair[] = [
   {
     name: "a run of whitespace before a style of a link that starts with stroke:",
     before: { edges: [{ id: "L", style: ["fill:none", "  stroke:#f00"] }] },
+    after: { edges: [{ id: "L", style: ["fill: none", " stroke: #f00"] }] },
+  },
+  {
+    name: "a space added before a style of a link that starts with stroke: without the hand-drawn look",
+    drawsByHand: false,
+    before: { edges: [{ id: "L", style: ["fill:none", "stroke:#f00"] }] },
     after: { edges: [{ id: "L", style: ["fill: none", " stroke: #f00"] }] },
   },
   {
