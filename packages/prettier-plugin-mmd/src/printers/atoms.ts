@@ -205,7 +205,7 @@ export interface AtomLayout {
    * directives, or, where the gap has no such line, right after the line before
    * the gap: the lines that follow are empty once mermaid.js removes their
    * directives, and the atom comes after them (docs/state.md, Composite
-   * states).
+   * states; docs/requirement.md, Styles and classes).
    */
   readonly statementEndingGapsBefore?: ReadonlySet<number>
   /** Exact gaps after hidden forms, including a consumed LF outside the node. */
