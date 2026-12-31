@@ -4920,13 +4920,15 @@ The label of a link is printed without quotes, as the examples write the 2
 labels: `A -->|"text"| B` is printed `A -- text --> B` (see
 [Link label form](./flowchart.md#link-label-form)), except that a label with a
 `--` between two arrows keeps its quotes (`A -- "a--b" --> B`), since the lexer
-ends the text there. A `%%` in the label of a link starts no comment, so the
-label loses its quotes all the same: `A -->|"a%%b"| B` is printed
-`A -- a%%b --> B`. The text is put in quotes under the conditions of the title
-of a connector, and a label that is the first unit of its printed line, as after
-a comment line, a directive on a line of its own, or a U+2028 or U+2029, stays
-as written, since mermaid.js rejects a string there. A label that starts a line
-which is joined to the line before it (see
+ends the text there. A `%%` in the label of a link starts no comment, so a label
+with it moves between the arrows all the same: `A -->|"a%%b"| B` is printed
+`A -- a%%b --> B`. A label with `%%` that stays between `|` keeps its quotes
+(`A -->|"a%%.b"| B`), since the lexer rejects a `%` there without them. The text
+is put in quotes under the conditions of the title of a connector, and a label
+that is the first unit of its printed line, as after a comment line, a directive
+on a line of its own, or a U+2028 or U+2029, stays as written, since mermaid.js
+rejects a string there. A label that starts a line which is joined to the line
+before it (see
 [Multiline statements and values](#multiline-statements-and-values)) is printed
 as on one line. mermaid.js reads `A["x"]` as a string and `A[x]` as a text, and
 its Db holds the `labelType` `string` for the first and `text` for the second,
@@ -4939,7 +4941,8 @@ quotes/heading-title-over-lines-with-a-kept-body] [fixture:
 quotes/labels-after-a-comment-line] [fixture:
 quotes/labels-after-a-directive-line] [fixture:
 quotes/edge-labels-with-two-dashes] [fixture: quotes/edge-labels-with-percent]
-[fixture: quotes/flow-title-over-lines-before-a-written-end] [fixture:
+[fixture: quotes/edge-labels-with-percent-between-pipes] [fixture:
+quotes/flow-title-over-lines-before-a-written-end] [fixture:
 quotes/label-over-lines-before-a-direction-line] [fixture:
 quotes/connector-title-over-lines-before-a-direction-line] [fixture:
 quotes/flow-title-over-lines-before-a-direction-line] [fixture:
