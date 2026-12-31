@@ -1033,9 +1033,12 @@ for one of these reasons. A `;` that is dropped is none of them:
 closes on a line that only such entities keep is printed as any other, with the
 statements of that line together on it and a run of whitespace between them as
 one space, so `}   1b   C` is printed `} 1b C` (see
-[Attribute blocks](#attribute-blocks)). Where something else keeps the line too,
-such as a `;` or a directive that is not closed, the block or the subgraph stays
-as written with it, the subgraph from its header to its `end`, without the
+[Attribute blocks](#attribute-blocks)). The whitespace stays as written between
+two words of a keyword there too: `}`, `1a`, and `zero  or  more` are printed
+`} 1a zero  or  more`. On a line that is split into its statements, such words
+are on lines of their own as any others. Where something else keeps the line
+too, such as a `;` or a directive that is not closed, the block or the subgraph
+stays as written with it, the subgraph from its header to its `end`, without the
 indentation of a level for its lines.
 
 [fixture: statements-one-per-line/number-name-spaces-kept-line] [fixture:
@@ -1053,8 +1056,13 @@ statements-one-per-line/number-name-closing-with-unclosed-directive-kept]
 statements-one-per-line/number-name-spaces-in-subgraph-with-dropped-semicolon-end]
 [fixture:
 statements-one-per-line/number-name-spaces-kept-in-subgraph-with-number-name-semicolon-end]
-[test: the runs on a number-name line in a subgraph whose `end` line starts a
-statement with U+00A0, in an ER diagram] [fixture:
+[fixture:
+statements-one-per-line/number-name-closing-line-spaces-kept-before-keyword]
+[fixture:
+statements-one-per-line/number-name-after-end-spaces-kept-before-keyword]
+[fixture: statements-one-per-line/keyword-words-on-lines-of-their-own] [test:
+the runs on a number-name line in a subgraph whose `end` line starts a statement
+with U+00A0, in an ER diagram] [fixture:
 statements-one-per-line/number-name-before-end-with-semicolon-kept] [test: the
 runs on a number-name line that a comment region after U+2028 joins, in an ER
 diagram] [test: the runs on a number-name line after a comment region that joins
@@ -2240,11 +2248,16 @@ written touching: mermaid.js joins them with one space.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves no spaces or
 tabs inside the brackets and puts one space for spaces and tabs between the
 names as values that follow one another, as Prettier prints `x = [ a ];` as
-`x = [a];` and CSS `content:"a""b"` as `content: "a" "b";`.
+`x = [a];` and CSS `content:"a""b"` as `content: "a" "b";`. The whitespace stays
+as written between two names that stand side by side in a keyword of several
+words, since with one space mermaid.js reads the keyword there (diagrams/er.md,
+Keywords and what follows them) and rejects the title: `s[zero  or  more]` keeps
+both runs.
 
 [fixture: subgraphs/header-spacing] [fixture: subgraphs/title-touches-name]
 [fixture: subgraphs/title-names-spaced] [fixture:
-subgraphs/quoted-and-number-ids]
+subgraphs/quoted-and-number-ids] [fixture:
+subgraphs/title-names-kept-before-keyword]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the statements
 of the body one level deeper than the line of the subgraph and `end` at that
@@ -4112,6 +4125,18 @@ styles stay as written.
 [test: ER: keeps a no-break space after a directive and the `;` of a style]
 [test: ER: keeps U+2028 after a directive and the `;` of a style on the same
 line]
+
+Where such a character stands before directives that touch each other after the
+last style, they stay touching: the space that other directives that touch get
+([Directives that touch each other](./compatibility.md#directives-that-touch-each-other))
+would end the style in whitespace, and mermaid.js would read the next line into
+the style.
+
+[test: directives that touch each other stay touching after a U+2028 that ends a
+classDef, in an ER diagram] [test: directives that touch each other stay
+touching after a U+00A0 that ends a classDef, in an ER diagram] [test:
+directives that touch each other stay touching after a U+2029 that ends a style,
+in an ER diagram]
 
 The blanks and line breaks between the last of those directives and a dropped
 `;` on a later line go with the `;`: left at the end of the line, they make the

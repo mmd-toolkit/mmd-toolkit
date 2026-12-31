@@ -77,7 +77,10 @@ import {
   isLineSeparator,
   isSpaceOrTab,
   isStructural,
+  isClosedDirective,
   isWhitespace,
+  isWordCharacter,
+  textRead,
 } from "./source.ts"
 
 /**
@@ -356,6 +359,55 @@ function keepKeywordDashTouching(
 }
 
 /**
+ * The words that stand side by side in a keyword of several words, which
+ * mermaid.js reads as one only with exactly one space between them
+ * (diagrams/er.md, Keywords and what follows them).
+ */
+const wordsSideBySideInKeywords: readonly (readonly [string, string])[] = [
+  ["only", "one"],
+  ["zero", "or"],
+  ["one", "or"],
+  ["or", "zero"],
+  ["or", "one"],
+  ["or", "more"],
+  ["or", "many"],
+  ["optionally", "to"],
+]
+
+/**
+ * Whether mermaid.js may read a keyword from `before` and `after` with one
+ * space between them. A keyword ends where a word does, so `more-x` starts
+ * with one.
+ */
+export function mayMakeKeyword(before: string, after: string): boolean {
+  return wordsSideBySideInKeywords.some(
+    ([first, second]) =>
+      before === first &&
+      after.startsWith(second) &&
+      !isWordCharacter(after[second.length]),
+  )
+}
+
+/**
+ * Whether one space before the unit at `start` may make a keyword of it and the
+ * word before it, so that the written gap stays there (docs/er.md, Statements
+ * one per line and Subgraphs). mermaid.js removes directives before it reads,
+ * so both words are read without them.
+ */
+export function needsGapBeforeKeywordWord(
+  source: Source,
+  start: number,
+): boolean {
+  const before = findStructuralTokenEndingBefore(source, start)
+  const after = findStructuralToken(source, start)
+  if (before === undefined || after === undefined) return false
+  return mayMakeKeyword(
+    toAsciiLowerCase(textRead(source, ...before.range)),
+    toAsciiLowerCase(textRead(source, ...after.range)),
+  )
+}
+
+/**
  * The layout of the line that opens a subgraph: its keyword, name, and title
  * with its brackets, up to the end of the title or of the name. The empty
  * description blocks that may follow stand on the line as statements of the
@@ -387,6 +439,8 @@ export function layoutSubgraphOpening(
       followsSplitKeyword(source, statement.id.range[0]) ? "none" : "space",
     ],
   ])
+  // The names of the title whose written gap stays.
+  const keptGaps = new Set<number>()
   if (statement.title !== null) {
     const opening = expectToken(
       findStructuralToken(source, statement.id.range[1]),
@@ -396,6 +450,8 @@ export function layoutSubgraphOpening(
     rules.set(opening.range[0], "none")
     for (const [index, name] of statement.title.entries()) {
       rules.set(name.range[0], index === 0 ? "none" : "space")
+      if (index > 0 && needsGapBeforeKeywordWord(source, name.range[0]))
+        keptGaps.add(name.range[0])
     }
     const closing = expectToken(
       findStructuralToken(source, statement.title.at(-1)?.range[1] ?? end),
@@ -419,7 +475,10 @@ export function layoutSubgraphOpening(
     rules,
     outdented: new Set(),
     lineBreaks: "kept",
-    writtenGapsBefore: ignoredKeywordGaps(source, atoms),
+    writtenGapsBefore: new Set([
+      ...ignoredKeywordGaps(source, atoms),
+      ...keptGaps,
+    ]),
   }
 }
 
@@ -703,32 +762,48 @@ function holdsKeptSemicolon(
 
 /**
  * Where the printed text of a `classDef` or `style` statement ends where a
- * U+2028 or U+2029 stands between the statement and a comment or a directive
- * on its line: right before that comment or directive. The characters stay
- * with the style, since mermaid.js keeps them in its text and the style
- * attribute of the figure holds them, which no whitespace of CSS is, so the
- * gap that holds them is printed as written with the statement (docs/er.md,
- * Semicolons at the end of a style statement).
+ * comment or a directive follows it on its line. Where a U+2028 or U+2029
+ * stands between them, it is right before the comment or the directive: those
+ * characters stay with the style, since mermaid.js keeps them in its text and
+ * the style attribute of the figure holds them, which no whitespace of CSS is,
+ * so the gap that holds them is printed as written with the statement.
+ * Directives that touch each other after whitespace that no `;` ends the style
+ * before are printed with the statement too, so that they stay touching: the
+ * space that other such directives get between them would end the style in
+ * whitespace, which takes the next line into the style (docs/er.md, Semicolons
+ * at the end of a style statement).
  */
-export function endBeforeTriviaAfterSeparators(
+export function findPrintedStyleEnd(
   source: Source,
   statement: ErStyleStatement | ErClassDefStatement,
 ): number {
   const from = statement.range[1]
-  const first = findTriviaBetween(source, from, lineEndOf(source, from))[0]
+  const trivia = findTriviaBetween(source, from, lineEndOf(source, from))
+  const first = trivia[0]
   if (first === undefined) return from
   const gap = [...source.text.slice(from, first.range[0])]
-  return gap.every(isWhitespace) && gap.some(isLineSeparator)
-    ? first.range[0]
-    : from
+  if (!gap.every(isWhitespace)) return from
+  if (
+    isWhitespace(source.text.charAt(first.range[0] - 1)) &&
+    findTokenEndingBefore(source, from)?.value !== ";"
+  ) {
+    let end = first.range[0]
+    let touching = 0
+    for (const item of trivia) {
+      if (item.range[0] !== end || !isClosedDirective(item)) break
+      end = item.range[1]
+      touching++
+    }
+    if (touching > 1) return end
+  }
+  return gap.some(isLineSeparator) ? first.range[0] : from
 }
 
 /**
  * The stretches of a statement that are printed as written: the `;` that
- * ends a `classDef` or `style` statement, with what lies before it, the gap
- * between such a statement and the comment or the directive that a U+2028 or
- * U+2029 in it joins to its line, and the whitespace between the entity `only`
- * and a cardinality `one`.
+ * ends a `classDef` or `style` statement, with what lies before it, what
+ * `findPrintedStyleEnd` adds to such a statement, and the whitespace between
+ * the entity `only` and a cardinality `one`.
  */
 function findKeptStretches(
   source: Source,
@@ -749,9 +824,8 @@ function findKeptStretches(
 }
 
 /**
- * The gap after a `classDef` or `style` statement that holds a U+2028 or
- * U+2029 and ends at a comment or a directive of its line, as written (see
- * `endBeforeTriviaAfterSeparators`).
+ * What `findPrintedStyleEnd` adds to a `classDef` or `style` statement, as
+ * written.
  */
 function findGapBeforeTriviaStretches(
   source: Source,
@@ -761,7 +835,7 @@ function findGapBeforeTriviaStretches(
   >,
 ): Atom[] {
   const start = statement.range[1]
-  const end = endBeforeTriviaAfterSeparators(source, statement)
+  const end = findPrintedStyleEnd(source, statement)
   return end > start ? [{ start, end }] : []
 }
 

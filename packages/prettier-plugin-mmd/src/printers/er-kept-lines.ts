@@ -12,9 +12,10 @@ import { findWrittenStretches } from "./blocks.ts"
 import { findNodes } from "./collections.ts"
 import type { Respelling } from "./spelling.ts"
 import {
+  mayMakeKeyword,
   classifyErStatement,
   decideAttributeBreaks,
-  endBeforeTriviaAfterSeparators,
+  findPrintedStyleEnd,
   findAttributeBraces,
   findDroppedSeparator,
   findSubgraphEnd,
@@ -866,7 +867,7 @@ export function erStretchRules(
  * (docs/er.md, Line separators). A `classDef` or `style` statement ends right
  * before the comment or the directive that follows it on its line, where the
  * gap between them holds a U+2028 or a U+2029 (see
- * `endBeforeTriviaAfterSeparators`), and at the end of its last style where a
+ * `findPrintedStyleEnd`), and at the end of its last style where a
  * comment line stands between that and a `;` that is dropped: the block then
  * prints the comment lines as between two statements (docs/er.md, Semicolons
  * at the end of a style statement).
@@ -902,7 +903,7 @@ export function printedErEnd(
       )
     )
       return last.range[1]
-    return endBeforeTriviaAfterSeparators(source, statement)
+    return findPrintedStyleEnd(source, statement)
   }
   if (statement.type !== "ErSubgraphStatement") return from
   const lineEnd = lineEndOf(source, from)
@@ -1169,36 +1170,6 @@ function splitNumberNameLines(
   const lines = { alone, otherwiseKept }
   numberNameLinesByKept.set(kept, lines)
   return lines
-}
-
-/**
- * The words that stand side by side in a keyword of several words, which
- * mermaid.js reads as one only with exactly one space between them
- * (diagrams/er.md, Keywords and what follows them).
- */
-const wordsSideBySideInKeywords: readonly (readonly [string, string])[] = [
-  ["only", "one"],
-  ["zero", "or"],
-  ["one", "or"],
-  ["or", "zero"],
-  ["or", "one"],
-  ["or", "more"],
-  ["or", "many"],
-  ["optionally", "to"],
-]
-
-/**
- * Whether mermaid.js may read a keyword from `before` and `after` with one
- * space between them. A keyword ends where a word does, so `more-x` starts
- * with one.
- */
-function mayMakeKeyword(before: string, after: string): boolean {
-  return wordsSideBySideInKeywords.some(
-    ([first, second]) =>
-      before === first &&
-      after.startsWith(second) &&
-      !isWordCharacter(after[second.length]),
-  )
 }
 
 /**

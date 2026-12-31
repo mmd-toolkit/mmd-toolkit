@@ -974,6 +974,9 @@ U+2028 か U+2029 の後のコメント行がつなぐ行、
 ほかと同じに印字します。
 その行の文はまとめたまま置き、文の間の空白の連なりは空白 1 つにします。
 `}   1b   C` は `} 1b C` です（[属性ブロック](#属性ブロック)を参照）。
+そこでも、キーワードの 2 語の間の空白は書かれたまま残します。
+`}`、`1a`、`zero  or  more` は `} 1a zero  or  more` と印字します。
+文に分ける行では、こうした語もほかと同じく別々の行に置きます。
 `;` や閉じていないディレクティブなど、ほかにもその行を残すものがあるときは、
 ブロックも subgraph もその行と一緒に書かれたまま残します。
 subgraph は、ヘッダーから `end` まで、行ごとの 1 段の字下げもしません。
@@ -993,6 +996,12 @@ statements-one-per-line/number-name-closing-with-unclosed-directive-kept]
 statements-one-per-line/number-name-spaces-in-subgraph-with-dropped-semicolon-end]
 [fixture:
 statements-one-per-line/number-name-spaces-kept-in-subgraph-with-number-name-semicolon-end]
+[fixture:
+statements-one-per-line/number-name-closing-line-spaces-kept-before-keyword]
+[fixture:
+statements-one-per-line/number-name-after-end-spaces-kept-before-keyword]
+[fixture:
+statements-one-per-line/keyword-words-on-lines-of-their-own]
 [test: the runs on a number-name line in a subgraph whose `end` line starts a statement with U+00A0, in an ER diagram]
 [fixture: statements-one-per-line/number-name-before-end-with-semicolon-kept]
 [test: the runs on a number-name line that a comment region after U+2028 joins,
@@ -2180,10 +2189,16 @@ mermaid.js が空白 1 つで結ぶからです。
 並んで続く値である名前の間に空白 1 つを置く形を与えます。
 Prettier が `x = [ a ];` を `x = [a];` に、CSS の `content:"a""b"` を、
 `content: "a" "b";` に印字するためです。
+ただし、複数の語のキーワードで隣り合う 2 語の名前の間の空白は、
+書かれたまま残します。
+空白 1 つにすると mermaid.js がそこをキーワードとして読み (diagrams/er.md、
+キーワードとその後に続くもの)、タイトルを拒否するからです。
+`s[zero  or  more]` は、2 つの連なりを残します。
 
 [fixture: subgraphs/header-spacing] [fixture: subgraphs/title-touches-name]
 [fixture: subgraphs/title-names-spaced]
 [fixture: subgraphs/quoted-and-number-ids]
+[fixture: subgraphs/title-names-kept-before-keyword]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 本体の文は subgraph の行より 1 段深く、`end` はその行と同じ段に置きます。
@@ -4029,6 +4044,18 @@ semicolons-at-the-end-of-a-style-statement/directive-then-whitespace-before-unit
 
 [test: ER: keeps a no-break space after a directive and the `;` of a style]
 [test: ER: keeps U+2028 after a directive and the `;` of a style on the same line]
+
+最後のスタイルの後で接して並ぶディレクティブの前に、そうした文字があるときは、
+接したままにします。
+ここに空白を置くと、スタイルが空白で終わり、
+mermaid.js が次の行をスタイルとして読むからです。
+ほかの所で接するディレクティブの間に置く空白は、
+[互いに接するディレクティブ](./compatibility.ja.md#互いに接するディレクティブ)
+のとおりです。
+
+[test: directives that touch each other stay touching after a U+2028 that ends a classDef, in an ER diagram]
+[test: directives that touch each other stay touching after a U+00A0 that ends a classDef, in an ER diagram]
+[test: directives that touch each other stay touching after a U+2029 that ends a style, in an ER diagram]
 
 削除する `;` が後の行にある場合、
 そのディレクティブのうち最後のものから `;` までの空白と改行は、
