@@ -4492,12 +4492,12 @@ multiline-statements-and-values/direction-line-after-direction-joined] [fixture:
 multiline-statements-and-values/callback-name-line-break-kept] [fixture:
 multiline-statements-and-values/click-line-rule-after-id-kept]
 
-As [a flowchart does](./flowchart.md#multi-line-statements), a break is joined
-where a space that the formatter adds beside a link keeps the line rule from
-matching: `A["style:"]-->`, a line break, and `|text|B["#x;"]` is printed
-`A["style:"] -- text --> B["#x;"]`.
+As in a [flowchart](./flowchart.md#multi-line-statements), whether the line rule
+could ignore another `;` is decided on the joined lines as written and also with
+no whitespace: `A["style:"]-->`, a line break, and `|text|B["#x;"]` keeps its
+break.
 
-[fixture: multiline-statements-and-values/link-space-pipe-label-joined]
+[fixture: multiline-statements-and-values/line-rule-match-across-lines-kept]
 
 Reuse [Multi-line values](./flowchart.md#multi-line-values): later value columns
 are characters except for the description-body indentation described in

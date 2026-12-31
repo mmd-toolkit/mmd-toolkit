@@ -15594,6 +15594,21 @@ describe("a link label beside whitespace", () => {
       "agentflow-beta TB\nA -->\u00a0|a| B\n",
       "agentflow-beta TB\n  A -- a --> B\n",
     ],
+    [
+      "U+2028 before a link where the lines of a statement stay, in a flowchart",
+      'flowchart TD\nA[style:\u2028]--a@-->\n|"#x;"|B\n',
+      'flowchart TD\n  A[style:]--a@-->\n    |"#x;"| B\n',
+    ],
+    [
+      "U+2028 in a label of a statement before, on the same lines, in a swimlane",
+      'swimlane-beta TB\nA-- "`a\nstyle\u2028x`" -->B;C["q:"]-- "`#x`" -->D["#y;"]\n',
+      'swimlane-beta TB\n  A -->|"`a\nstyle\u2028x`"| B;C["q:"] -->|"`#x`"| D["#y;"]\n',
+    ],
+    [
+      "U+2028 in a comment after a link label, in an agentflow diagram",
+      "agentflow-beta TB\nA -->\n|x|B %% style\u2028q:#x;z\n",
+      "agentflow-beta TB\n  A -- x --> B %% style\u2028q:#x;z\n",
+    ],
   ] as const)("prints %s", async (_name, input, output) => {
     await expectKept(input, output)
   })

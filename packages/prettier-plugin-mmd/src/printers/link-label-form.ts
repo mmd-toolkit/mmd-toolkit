@@ -19,13 +19,17 @@ import { findFlowchartKeptLines } from "./flowchart-kept-lines.ts"
 import { includesLineSeparator } from "./gap.ts"
 import { printsStatementAsWritten } from "./graph-written-statements.ts"
 import {
+  canIgnoreSemicolon,
+  changesSemicolonsOfJoinedLines,
   findHoldingStatement,
   findKeptBreaks,
   findSemicolonsIgnoredAfterEdits,
   gapKeepsLineBreak,
   isInsideStyleRuleStretch,
+  lineEndOf,
   lineStartOf,
   printsSeparatorGapAsSpaces,
+  spansLines,
   touchesStyleRuleStretch,
 } from "./kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
@@ -410,17 +414,39 @@ function findWhitespaceRuns(
 /**
  * Whether the other form of a link, written by `edit` beside the forms in
  * `chosen`, changes which `;` the line rule ignores: the two forms of a link
- * have their spaces at other places (docs/flowchart.md, Link label form). Only
- * a link on one line is compared; where its lines are joined, that step
- * decides.
+ * have their spaces at other places (docs/flowchart.md, Link label form). A
+ * statement of several lines is compared as printed, with its lines joined.
  */
 function changesIgnoredSemicolons(
   source: Source,
   edit: TextEdit,
   chosen: readonly TextEdit[],
 ): boolean {
+  const statement = findHoldingStatement(source, edit.range[0])!
+  const [first, end] = statement.range
+  // A form chosen for a statement before this one can reach from an earlier
+  // line onto its first line; the lines are then compared from where it starts.
+  const start = chosen.reduceRight((from, { range }) => {
+    const line = lineStartOf(source, from)
+    return range[0] < line && range[1] > line ? range[0] : from
+  }, first)
+  if (spansLines(source, start, end)) {
+    if (!statementCanIgnoreSemicolon(source, statement, start)) return false
+    return changesSemicolonsOfJoinedLines(
+      source,
+      start,
+      end,
+      findStatementBreaks(source, statement),
+      // Those of other statements of these lines are read with them.
+      chosen.filter(
+        ({ range }) =>
+          range[0] >= lineStartOf(source, start) &&
+          range[1] <= lineEndOf(source, end - 1),
+      ),
+      edit,
+    )
+  }
   if (!touchesStyleRuleStretch(source, ...edit.range)) return false
-  if (source.text.slice(...edit.range).includes("\n")) return false
   const line = lineStartOf(source, edit.range[0])
   const others = chosen.filter(
     ({ range }) => lineStartOf(source, range[0]) === line,
@@ -428,6 +454,31 @@ function changesIgnoredSemicolons(
   const before = findSemicolonsIgnoredAfterEdits(source, line, others)
   const after = findSemicolonsIgnoredAfterEdits(source, line, [...others, edit])
   return before.join() !== after.join()
+}
+
+const semicolonStatements = new WeakMap<Node, boolean>()
+
+/**
+ * Whether the line rule can ignore a `;` of the lines from that of `start` to
+ * the last of a statement. It is found once for a statement: each link of a
+ * chain asks for it with the same `start`.
+ */
+function statementCanIgnoreSemicolon(
+  source: Source,
+  statement: Node,
+  start: number,
+): boolean {
+  let can = semicolonStatements.get(statement)
+  if (can === undefined) {
+    const [, end] = statement.range
+    can = canIgnoreSemicolon(
+      source,
+      lineStartOf(source, start),
+      lineEndOf(source, end - 1),
+    )
+    semicolonStatements.set(statement, can)
+  }
+  return can
 }
 
 /** The text of a token, or an empty text where there is no token. */

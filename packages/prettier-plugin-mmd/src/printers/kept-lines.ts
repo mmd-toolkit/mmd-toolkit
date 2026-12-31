@@ -57,11 +57,7 @@ import {
   isFlowchartStyleStatement,
   isStyleStatement,
 } from "./graph-kept-lines.ts"
-import {
-  agentflowStyleListUse,
-  findSpacesAddedAtLinkEnds,
-  flowchartStyleListUse,
-} from "./graph-layout.ts"
+import { agentflowStyleListUse, flowchartStyleListUse } from "./graph-layout.ts"
 import {
   includesLineSeparator,
   isDroppedBeforeComment,
@@ -4999,9 +4995,8 @@ function readStatementLines(
  * `classDef` lines). The rule reads each line, and a segment of it that a
  * U+2028 or U+2029 ends, so a `;` can come to a line that matches the rule
  * while it did not on its own line, and the rule would ignore it, or the rule
- * can come to ignore another `;` of the line. The segments of the lines are
- * joined with one space and with nothing, whichever a layout prints between
- * them, and the `;` that the rule ignores in the joined line must be those
+ * can come to ignore another `;` of the line. The `;` that the rule ignores in
+ * the joined line, read in each way of `readingsOfJoinedLines`, must be those
  * that it ignores in the segments on their own (see `readStatementLines`).
  * This is the one decision about whether the line breaks of a statement can
  * go. `spaced` holds the offsets before which the printer prints a space that
@@ -5020,13 +5015,165 @@ export function joiningChangesIgnoredSemicolon(
   }
   const alone = ignoredSemicolonsIn(segments)
   const printed = asPrintedWhenJoined(segments, spaced, false, false)
-  return (["", " "] as const).some((joint) => {
-    const together = ignoredSemicolonsIn([joinSegments(printed, joint)])
+  return readingsOfJoinedLines(source).some(({ joint, read }) => {
+    const together = ignoredSemicolonsIn([joinSegments(read(printed), joint)])
     return (
       together.length !== alone.length ||
       together.some((offset, index) => offset !== alone[index])
     )
   })
+}
+
+/**
+ * The ways in which the decision about joining lines reads them: what stands
+ * between two of them once joined, and the segments of a line as the line rule
+ * then reads them. They are joined with nothing and with one space, whichever a
+ * layout prints between them. A flowchart, a swimlane, or an agentflow diagram
+ * is also read with no whitespace, as one segment: the printer adds and removes
+ * whitespace there, so what the rule could ignore however the text is spaced is
+ * what it ignores then (docs/flowchart.md, Multi-line statements). The last way
+ * holds every match of the others.
+ */
+function readingsOfJoinedLines(source: Source): readonly {
+  readonly joint: "" | " "
+  readonly read: (
+    segments: readonly ReadableSegment[],
+  ) => readonly ReadableSegment[]
+}[] {
+  /** The segments as they are. */
+  function asWritten(
+    segments: readonly ReadableSegment[],
+  ): readonly ReadableSegment[] {
+    return segments
+  }
+
+  const readings = [
+    { joint: "", read: asWritten },
+    { joint: " ", read: asWritten },
+  ] as const
+  const { type } = source.root.body
+  return type === "FlowchartDiagram" || type === "AgentflowDiagram"
+    ? [
+        ...readings,
+        { joint: "", read: (segments) => [withoutWhitespace(segments)] },
+      ]
+    : readings
+}
+
+/** The segments as one, without their whitespace. */
+function withoutWhitespace(
+  segments: readonly ReadableSegment[],
+): ReadableSegment {
+  let text = ""
+  const offsets: number[] = []
+  for (const segment of segments) {
+    for (const [index, offset] of segment.offsets.entries()) {
+      if (isWhitespace(segment.text[index])) continue
+      text += segment.text[index]
+      offsets.push(offset)
+    }
+  }
+  return { text, offsets }
+}
+
+/**
+ * Whether writing `edit` beside `others` changes which `;` the line rule
+ * ignores in the statement of several lines from `start` to `end`, whose
+ * lines are joined where their line breaks are not in `kept`. The form of a
+ * link label is decided with this (docs/flowchart.md, Link label form).
+ */
+export function changesSemicolonsOfJoinedLines(
+  source: Source,
+  start: number,
+  end: number,
+  kept: ReadonlySet<number>,
+  others: readonly TextEdit[],
+  edit: TextEdit,
+): boolean {
+  const read = readStatementLines(source, start, end)
+  return (["", " "] as const).some((joint) => {
+    const printed: GrowingSegment[] = []
+    for (const [index, line] of read.entries()) {
+      const segments = asPrintedWhenJoined(
+        line.segments,
+        new Set(),
+        index > 0,
+        index < read.length - 1,
+      )
+      if (line.breakBefore === null || kept.has(line.breakBefore))
+        appendItems(printed, copySegments(segments))
+      else appendLine(printed, segments, joint)
+    }
+    const before = others.reduce<readonly ReadableSegment[]>(
+      replaceInSegments,
+      printed,
+    )
+    const after = replaceInSegments(before, edit)
+    return (
+      ignoredSemicolonsIn(before).join() !== ignoredSemicolonsIn(after).join()
+    )
+  })
+}
+
+/**
+ * The segments with the characters of the range of `edit`, which can reach
+ * over several of them, replaced by its replacement. The replacement has no
+ * source offset, and its line ends end segments as those of the source do.
+ */
+function replaceInSegments(
+  segments: readonly ReadableSegment[],
+  { range: [start, end], replacement }: TextEdit,
+): readonly ReadableSegment[] {
+  /** Whether the range of the edit holds the character at `offset`. */
+  function isReplaced(offset: number): boolean {
+    return offset >= start && offset < end
+  }
+
+  const first = segments.findIndex(({ offsets }) => offsets.some(isReplaced))
+  if (first === -1) return segments
+  const last = segments.findLastIndex(({ offsets }) => offsets.some(isReplaced))
+  const head = segments[first]
+  const tail = segments[last]
+  const from = head.offsets.findIndex(isReplaced)
+  const to = tail.offsets.findLastIndex(isReplaced) + 1
+  return [
+    ...segments.slice(0, first),
+    ...splitAtReplacedLineEnds({
+      text: head.text.slice(0, from) + replacement + tail.text.slice(to),
+      offsets: [
+        ...head.offsets.slice(0, from),
+        ...Array.from({ length: replacement.length }, () => -1),
+        ...tail.offsets.slice(to),
+      ],
+    }),
+    ...segments.slice(last + 1),
+  ]
+}
+
+/**
+ * A segment split at the line feeds, U+2028, and U+2029 of the replacements in
+ * it, the characters without a source offset, which end the text that the line
+ * rule reads; they are in none of the parts. Those of the source have been read
+ * by `readSegments`, which keeps the ones inside a comment.
+ */
+function splitAtReplacedLineEnds({
+  text,
+  offsets,
+}: ReadableSegment): readonly ReadableSegment[] {
+  const parts: ReadableSegment[] = []
+  let start = 0
+  for (let index = 0; index <= text.length; index++) {
+    const endsLine =
+      offsets[index] === -1 &&
+      (text[index] === "\n" || isLineSeparator(text[index]))
+    if (index < text.length && !endsLine) continue
+    parts.push({
+      text: text.slice(start, index),
+      offsets: offsets.slice(start, index),
+    })
+    start = index + 1
+  }
+  return parts
 }
 
 /**
@@ -5069,10 +5216,9 @@ function findBreaksBesideTrivia(
  * comment or a directive are decided where the gap is printed):
  *
  * - The line break before a line joins the lines before it only if the `;`
- *   that the line rule ignores in the joined line are those that it ignores in
- *   the lines on their own, with one space and with nothing between them (see
- *   `joiningChangesIgnoredSemicolon`). A line that does not join starts the
- *   next join.
+ *   that the line rule ignores in the joined line, read in each way of
+ *   `readingsOfJoinedLines`, are those that it ignores in the lines on their
+ *   own. A line that does not join starts the next join.
  * - The line break before the last line stays where a `;` decides the end of
  *   that line (see `findLinesEndedBySemicolon`).
  * - A line break stays next to a comment or a directive: only whitespace lies
@@ -5096,36 +5242,27 @@ function findKeptBreaksWithoutTildeWords(
 ): Set<number> {
   if (!spansLines(source, start, end)) return new Set()
   const kept = findBreaksBesideTrivia(source, start, end, dropsEmptyLinesBefore)
-  const spaced = findSpacesAddedAtLinkEnds(source)
-  const read = readStatementLines(source, start, end)
-  const lines = read.map((line, index) => ({
-    ...line,
-    segments: asPrintedWhenJoined(
-      line.segments,
-      spaced,
-      index > 0,
-      index < read.length - 1,
-    ),
-  }))
+  const lines = readStatementLines(source, start, end)
+  const readings = readingsOfJoinedLines(source)
   // The line rule reads the printed line: with a space after every `:`, it
   // ignores no `;` of the joined line, so lines that hold none it ignores now
   // can be joined. So can lines that do not hold what the rule needs, in that
   // order, even joined with nothing, which can make its word.
   const joined = lines
-    .flatMap((line) => line.segments.map((segment) => segment.text))
+    .flatMap((line) => readings.at(-1)!.read(line.segments))
+    .map((segment) => segment.text)
     .join("")
   const ignoresNoneWhenJoined =
     styleRuleStretch(joined, joined.lastIndexOf(";")) === undefined ||
     (printsColonsSpaced &&
       lines.every((line) => ignoredSemicolonsIn(line.segments).length === 0))
-  const joints = ["", " "] as const
-  // The lines joined so far, with each joint. They grow in place, so that a
+  // The lines joined so far, read in each way. They grow in place, so that a
   // statement of many lines is not copied once for each.
-  let merged = joints.map(() => copySegments(lines[0].segments))
+  let merged = readings.map(({ read }) => copySegments(read(lines[0].segments)))
   let mergedAlone = ignoredSemicolonsIn(lines[0].segments)
   for (const line of ignoresNoneWhenJoined ? [] : lines.slice(1)) {
-    for (const [index, joint] of joints.entries())
-      appendLine(merged[index], line.segments, joint)
+    for (const [index, { joint, read }] of readings.entries())
+      appendLine(merged[index], read(line.segments), joint)
     // A line without a `;` cannot change which `;` are ignored: the last `;`
     // of the joined line, and what stands before it, are those of the lines
     // before. So the joined lines are not read again for it.
@@ -5143,7 +5280,7 @@ function findKeptBreaksWithoutTildeWords(
       mergedAlone = expected
     } else {
       kept.add(line.breakBefore!)
-      merged = joints.map(() => copySegments(line.segments))
+      merged = readings.map(({ read }) => copySegments(read(line.segments)))
       mergedAlone = alone
     }
   }
