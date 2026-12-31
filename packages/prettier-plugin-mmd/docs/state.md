@@ -1500,6 +1500,8 @@ descriptions-and-labels/percent-after-colon-in-brace-with-comment-body]
 descriptions-and-labels/percent-after-colon-in-body-nested-in-unopened-body]
 [fixture:
 descriptions-and-labels/percent-after-colon-in-body-after-unopened-body]
+[fixture: descriptions-and-labels/percent-after-label-colon-in-unopened-body]
+[fixture: descriptions-and-labels/percent-after-label-colon-in-commented-body]
 [fixture:
 descriptions-and-labels/several-descriptions-commented-composite-over-lines-runs-kept]
 
@@ -1584,6 +1586,8 @@ descriptions-and-labels/several-descriptions-commented-composite-over-lines-runs
 descriptions-and-labels/several-descriptions-commented-alias-body-over-lines-runs-kept]
 [fixture:
 descriptions-and-labels/several-descriptions-commented-composite-percent-word-inside-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-percent-word-line-split-in-unopened-body-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-start-alias-runs-kept]
 [fixture:
 descriptions-and-labels/several-descriptions-brace-with-comment-body-runs-kept]

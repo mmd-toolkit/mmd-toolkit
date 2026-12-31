@@ -1938,13 +1938,14 @@ function addClassIdListRules(
 
 /**
  * Adds the rules of the `:` of a description or a label after a state
- * reference: one space after it, except before a `%%` that touches it outside
- * a body (`inBody`), and before it the space of `colonRule`, none
- * for the description of a state and one for the label of a transition
- * (docs/state.md, Descriptions and labels), except before the `:` after a
- * reference that a space would make a keyword (see
- * `isReadOtherwiseBeforeWhitespace`). A description of only whitespace is a
- * kept stretch (see `findBlankDescriptionStretches`).
+ * reference: one space after it, except before a `%%` that touches it, which
+ * stays touching it outside a body (`inBody`), and also in one where the
+ * diagram has a body that some of the versions that count do not open; and
+ * before it the space of `colonRule`, none for the description of a state and
+ * one for the label of a transition (docs/state.md, Descriptions and labels),
+ * except before the `:` after a reference that a space would make a keyword
+ * (see `isReadOtherwiseBeforeWhitespace`). A description of only whitespace is
+ * a kept stretch (see `findBlankDescriptionStretches`).
  *
  * On a line that holds a `;`, whether whitespace follows the `:` is kept as
  * written. The line rule (common.md, `style` and `classDef` lines) ignores
