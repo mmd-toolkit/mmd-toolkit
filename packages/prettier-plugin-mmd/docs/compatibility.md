@@ -16908,13 +16908,14 @@ one per line of [sequence](./sequence.md#statements-one-per-line) and of
 that it takes on a line of its own: `sequenceDiagram accDescr {style:#x;}` is
 printed as `sequenceDiagram` and `accDescr: style:#x` on the next line. In
 `sequenceDiagram; accDescr {style:#x;b}` the `;` stays before the block, which
-keeps its braces, as a block does that follows an `xychart` written a second
-time on its line. Where no diagram type is named, the examples of this paragraph
-and of the next two are of a pie chart. A directive after that `;` is placed as
-one after the text is: `accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` is
-printed `accDescr: a b style:#x %%{x}%% %%{y}%%`,
-`accDescr { a style:#x ;%%{x}%% }` is printed `accDescr: a style:#x %%{x}%%`,
-and `accDescr {  %%{x}%%  a   b style:#x  ;  %%{y}%% }` is printed
+keeps its braces. A block that follows an `xychart` written a second time on its
+line takes the form with the colon. Where no diagram type is named, the examples
+of this paragraph and of the next two are of a pie chart. A directive after that
+`;` is placed as one after the text is:
+`accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` is printed
+`accDescr: a b style:#x %%{x}%% %%{y}%%`, `accDescr { a style:#x ;%%{x}%% }` is
+printed `accDescr: a style:#x %%{x}%%`, and
+`accDescr {  %%{x}%%  a   b style:#x  ;  %%{y}%% }` is printed
 `accDescr: %%{x}%% a b style:#x %%{y}%%`. A directive that holds a line break or
 a `;` is placed the same way: `accDescr { a   b style:#x  ; %%{x`, a line break,
 and `}%% }` is printed `accDescr: a b style:#x %%{x`, a line break, and `}%%`,
@@ -17063,7 +17064,7 @@ xychart/accessibility-statements/block-ending-semicolon-on-header-line-moved]
 [fixture:
 sequence/multi-line-values/block-ignored-semicolon-after-a-header-semicolon-kept]
 [fixture:
-xychart/accessibility-statements/block-ignored-semicolon-after-a-second-header-kept]
+xychart/accessibility-statements/block-ignored-semicolon-after-a-second-header-converted]
 [fixture:
 quadrant/titles-and-accessibility-statements/block-ignored-semicolon-after-a-header-semicolon-kept]
 [fixture:

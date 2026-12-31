@@ -17084,7 +17084,7 @@ sequence 図、quadrant チャート、XY チャートでは、
 次の行の `accDescr: style:#x` に印字します。
 `sequenceDiagram; accDescr {style:#x;b}` は `;` がブロックの前に残り、
 波括弧も残ります。
-2 つ目の `xychart` の後に、同じ行で書いたブロックも波括弧が残ります。
+2 つ目の `xychart` の後に、同じ行で書いたブロックは、コロンの形になります。
 図種を挙げない所では、この段落と次の 2 段落の例は pie チャートのものです。
 その `;` の後ろのディレクティブは、本文の後ろのものと同じに置きます。
 `accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` は
@@ -17211,7 +17211,7 @@ U+FEFF のことで、改行（LF、CR）、U+2028、U+2029 は含みません�
 [fixture: sequence/multi-line-values/block-ending-semicolon-on-header-line-moved]
 [fixture: xychart/accessibility-statements/block-ending-semicolon-on-header-line-moved]
 [fixture: sequence/multi-line-values/block-ignored-semicolon-after-a-header-semicolon-kept]
-[fixture: xychart/accessibility-statements/block-ignored-semicolon-after-a-second-header-kept]
+[fixture: xychart/accessibility-statements/block-ignored-semicolon-after-a-second-header-converted]
 [fixture:
 quadrant/titles-and-accessibility-statements/block-ignored-semicolon-after-a-header-semicolon-kept]
 [fixture: quadrant/titles-and-accessibility-statements/block-ending-semicolon-on-header-line-moved]
