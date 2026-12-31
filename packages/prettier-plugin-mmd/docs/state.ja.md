@@ -1627,11 +1627,14 @@ mermaid.js 10.9.8 と 11.7.0 は、
 `:` と `%%` の間に空白を書いたときは、1 つの空白にして印字します。
 `A :  %% c` は `A: %% c` になります。
 こうした本体の中 (入れ子の本体や `--` の後も含みます) では、対象にするどの版も、
-接した形を空白 1 つの形と同じに描くので、空白を足します。
-`state C {` の本体の `A :%% c` は `A: %% c` と印字します。
-一部の版がコメントとして読む行の残り（後述）で開く本体は、
-それらの版には本体ではないので、その中でも接した形を保ちます。
-`%x state X {` の後の行 `A:%% c` は `A:%% c` のままです。
+接した形を空白 1 つの形と同じに描くので、
+`state C {` の本体の `A :%% c` が `A: %% c` になるように、空白を足します。
+ただし、
+対象にする版の一部が `{` を読まない本体（`%`
+の語で始まる文より後の行の残りにある `{` と、
+行の先頭にあって `%%` コメントが接する `{`。
+[複合状態](#複合状態)を参照）が図にあるときは、
+それらの版が説明として読む行が変わるので、その図ではどこでも接した形を保ちます。
 
 [fixture: descriptions-and-labels/percent-after-colon-touching]
 [fixture: descriptions-and-labels/percent-after-label-colon-touching]
@@ -1645,6 +1648,9 @@ mermaid.js 10.9.8 と 11.7.0 は、
 [fixture: descriptions-and-labels/percent-after-colon-in-nested-composite]
 [fixture: descriptions-and-labels/percent-after-colon-in-concurrency-region]
 [fixture: descriptions-and-labels/percent-after-colon-in-alias-body]
+[fixture: descriptions-and-labels/percent-after-colon-in-brace-with-comment-body]
+[fixture: descriptions-and-labels/percent-after-colon-in-body-nested-in-unopened-body]
+[fixture: descriptions-and-labels/percent-after-colon-in-body-after-unopened-body]
 [fixture: descriptions-and-labels/several-descriptions-commented-composite-over-lines-runs-kept]
 
 キーワードと同じつづりのクラスの後の説明の `:` は、接したまま残します。
@@ -1690,19 +1696,20 @@ mermaid.js 10.9.8 と 11.7.0 がコメントとして読むので除きます。
 対象にする版の一部がその行の残りをコメントとして読むので、
 その文の説明も含めて除きます。
 この行は、ディレクティブの中の改行では終わりません。
-その行で開く本体は、それらの版には本体ではないので、
-後の行は本体の外の行と同じように調べます。
 同じ行で id の後に `%%` コメントが続く別名の定義の文字列も除きます。
 mermaid.js 10.9.8 から 11.14.0 は、そのコメントを id の一部として読むからです。
-id が `[*]` の別名の定義は、
-文字列と `:` の後の説明の両方を除きます。
+id が `[*]` の別名の定義は、文字列と `:` の後の説明の両方を除きます。
 その id の状態は複合状態と領域ごとに別にあり、整形はそれを区別しないからです。
+
+対象にする版の一部が `{` を読まない本体（前述）が図にあるときは、
+それらの版が説明として読む行が変わるので、どの説明も数えません。
 
 テキストが `flowchart.htmlLabels` を `false` にするときは、連なりを残します。
 対象にする版の一部が空白をすべて描くからです（詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`classDef` か `style` が `white-space` か `white-space-collapse`
-を宣言するときと、
+`classDef` か `style` が `white-space` を小文字で挙げるとき、
+または `white-space` か `white-space-collapse`
+を連なりを保てる値で宣言するときと、
 frontmatter かディレクティブが `white-space` か `white-space-collapse`
 を宣言していて、それが説明に届くときも残します。
 次の説明も残します。
@@ -1726,6 +1733,7 @@ frontmatter かディレクティブが `white-space` か `white-space-collapse`
 [fixture: descriptions-and-labels/several-descriptions-commented-alias-body-over-lines-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-commented-composite-percent-word-inside-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-start-alias-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-brace-with-comment-body-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-start-alias-second-description-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-percent-word-line-runs-kept]
 [fixture: aliases/description-string-followed-by-comment-runs-kept]

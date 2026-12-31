@@ -1,11 +1,12 @@
 import type {
+  Node,
   Range,
   StateAliasDefinitionStatement,
   StateStatement,
 } from "@mmd-toolkit/ast"
-import type { Node } from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
-import { lineStartOf } from "./kept-lines.ts"
+import { isBraceReadWithComment, lineStartOf } from "./kept-lines.ts"
+import { findBodyBraces } from "./state-layout.ts"
 import {
   findTokenStartingAt,
   findTriviaBetween,
@@ -86,33 +87,26 @@ export function startsWithPercentWord(
   )
 }
 
-/** Whether the node is a statement of a state diagram with a body. */
-function isStateBody(node: Node): boolean {
-  return (
-    (node.type === "StateCompositeStatement" ||
-      node.type === "StateAliasDefinitionStatement") &&
-    node.body !== null
-  )
-}
-
 /**
  * What the oldest versions that count read as a comment in a state diagram: the
  * rest of a line of the top level from a statement that starts with a `%` word
- * on (see `startsWithPercentWord`). A body that opens there is none to those
- * versions, so the lines after it are lines of the top level.
+ * on (see `startsWithPercentWord`), and a `{` that a comment touches at the
+ * start of its line (see `isBraceReadWithComment`).
  */
 export interface CommentedRests {
   /** Whether `offset` is in such a rest of a line. */
   holds(offset: number): boolean
-  /** Whether `offset` is in the body of a statement, which every version opens. */
-  isInOpenedBody(offset: number): boolean
-  /** Whether `offset` is in a statement whose body some version does not open. */
-  isInUnopenedBody(offset: number): boolean
+  /**
+   * Whether the `{` of some body is in what those versions read as a comment.
+   * They open no body there, so which lines they read as descriptions changes,
+   * and no description of the diagram is taken as read by every version.
+   */
+  readonly leavesBodyUnopened: boolean
 }
 
 const commentedRestsBySource = new WeakMap<Source, CommentedRests>()
 
-/** The commented rests of the lines of a state diagram, read once. */
+/** The commented readings of a state diagram, read once. */
 export function findCommentedRests(source: Source): CommentedRests {
   let found = commentedRestsBySource.get(source)
   if (found === undefined) {
@@ -122,14 +116,13 @@ export function findCommentedRests(source: Source): CommentedRests {
   return found
 }
 
-/** Reads the commented rests in the order of the source. */
+/** Reads the commented readings in the order of the source. */
 function readCommentedRests(source: Source): CommentedRests {
   // Where the commented rest of each line starts, by the start of the line.
   const starts = new Map<number, number>()
-  const opened: Range[] = []
-  const unopened: Range[] = []
-  // The statements with an opened body that hold the node.
+  // The statements with a body that hold the node.
   const holding = new Set<Node>()
+  let leavesBodyUnopened = false
 
   /** Whether `offset` is in the commented rest of its line. */
   function holds(offset: number): boolean {
@@ -139,12 +132,15 @@ function readCommentedRests(source: Source): CommentedRests {
 
   traverseNodes(source.root, {
     enterNode(node: Node) {
-      if (isStateBody(node)) {
-        if (holds(node.range[0])) unopened.push(node.range)
-        else {
-          opened.push(node.range)
-          holding.add(node)
-        }
+      if (
+        (node.type === "StateCompositeStatement" ||
+          node.type === "StateAliasDefinitionStatement") &&
+        node.body !== null
+      ) {
+        const [brace] = findBodyBraces(source, node).opening.range
+        leavesBodyUnopened ||=
+          holds(brace) || isBraceReadWithComment(source, brace)
+        holding.add(node)
       }
       if (
         holding.size === 0 &&
@@ -159,14 +155,5 @@ function readCommentedRests(source: Source): CommentedRests {
     },
   })
 
-  /** Whether `offset` is inside one of `ranges`. */
-  function isIn(ranges: readonly Range[], offset: number): boolean {
-    return ranges.some(([start, end]) => offset > start && offset < end)
-  }
-
-  return {
-    holds,
-    isInOpenedBody: (offset) => isIn(opened, offset),
-    isInUnopenedBody: (offset) => isIn(unopened, offset),
-  }
+  return { holds, leavesBodyUnopened }
 }
