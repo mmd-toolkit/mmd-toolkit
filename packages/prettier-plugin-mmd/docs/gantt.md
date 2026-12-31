@@ -1974,7 +1974,7 @@ keeps as written; a directive, and a comment after a directive on its line, stay
 where they are. mermaid.js removes the comment line with the whitespace before
 it, while the whitespace before a value stays part of the value, so the value
 keeps its column, and [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-puts the comment line at the level of the line after it, as Prettier prints a
+puts the comment line at the level of that next line, as Prettier prints a
 comment line between a key and its value in YAML at the level of the value.
 
 [fixture: multi-line-statements/comment-line-at-value-column] [fixture:

@@ -2065,7 +2065,7 @@ click 文では、この改行がリンク先を保ちます。
 mermaid.js はコメント行を前の空白ごと取り除きますが、
 値の前の空白は値の一部として残るので、値の列は変えず、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)
-がコメント行を直後の行の段に置きます。
+がコメント行をその次の行の段に置きます。
 Prettier が YAML のキーと値の間のコメント行を、値の段に印字するのと同じです。
 
 [fixture: multi-line-statements/comment-line-at-value-column]
