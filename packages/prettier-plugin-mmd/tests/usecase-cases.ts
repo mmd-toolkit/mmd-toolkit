@@ -553,14 +553,14 @@ export const usecaseCases: readonly UsecaseCase[] = [
     name: "usecase: a comment region before the text of an accDescr block",
     id: "usecase/comments/comment-region-descr-before-text",
     input: "usecase-beta\naccDescr   {   \u2028%% c\n   last   }\n",
-    output: "usecase-beta\n  accDescr {   \u2028%% c\n   last }\n",
+    output: "usecase-beta\n  accDescr {\n    %% c\n    last }\n",
     options: {},
   },
   {
     name: "usecase: a comment region after U+2029 before the text of an accDescr block",
     id: "usecase/comments/comment-region-descr-before-text-u2029",
     input: "usecase-beta\naccDescr   {   \u2029%% c\n   last   }\n",
-    output: "usecase-beta\n  accDescr {   \u2029%% c\n   last }\n",
+    output: "usecase-beta\n  accDescr {\n    %% c\n    last }\n",
     options: {},
   },
   {
@@ -1205,8 +1205,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     name: "usecase: U+2028, a comment, and a line of whitespace after the text of an accTitle line",
     id: "usecase/line-terminators/acctitle-u2028-comment-whitespace-line",
     input: "usecase-beta\naccTitle  :   Title   \u2028 %% c\n   \nactor B\n",
-    output:
-      "usecase-beta\n  accTitle  :   Title   \u2028 %% c\n   \n  actor B\n",
+    output: "usecase-beta\n  accTitle: Title\n  %% c\n\n  actor B\n",
     options: {},
   },
   {
@@ -1222,7 +1221,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     input:
       "usecase-beta\naccTitle  :   Title   \u2028 %% c\n%%{y}%%%%{z}%%\nactor B\n",
     output:
-      "usecase-beta\n  accTitle: Title\n  %% c\n  %%{y}%%%%{z}%%\n  actor B\n",
+      "usecase-beta\n  accTitle: Title\n  %% c\n  %%{y}%% %%{z}%%\n  actor B\n",
     options: {},
   },
   {
@@ -1230,8 +1229,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     id: "usecase/line-terminators/acctitle-u2028-comment-directive-line-space-before-kept",
     input:
       "usecase-beta\naccTitle  :   Title   \u2028 %% c\n %%{y}%%\nactor B\n",
-    output:
-      "usecase-beta\n  accTitle  :   Title   \u2028 %% c\n %%{y}%%\n  actor B\n",
+    output: "usecase-beta\n  accTitle: Title\n  %% c\n  %%{y}%%\n  actor B\n",
     options: {},
   },
   {
@@ -1239,8 +1237,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     id: "usecase/line-terminators/acctitle-u2028-comment-directive-line-space-after-kept",
     input:
       "usecase-beta\naccTitle  :   Title   \u2028 %% c\n%%{y}%% \nactor B\n",
-    output:
-      "usecase-beta\n  accTitle  :   Title   \u2028 %% c\n%%{y}%% \n  actor B\n",
+    output: "usecase-beta\n  accTitle: Title\n  %% c\n  %%{y}%%\n  actor B\n",
     options: {},
   },
   {
@@ -1249,7 +1246,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     input:
       "usecase-beta\naccTitle  :   Title   \u2028 %% c\n%%{y}%% %%{z}%%\nactor B\n",
     output:
-      "usecase-beta\n  accTitle  :   Title   \u2028 %% c\n%%{y}%% %%{z}%%\n  actor B\n",
+      "usecase-beta\n  accTitle: Title\n  %% c\n  %%{y}%% %%{z}%%\n  actor B\n",
     options: {},
   },
   {
@@ -1279,7 +1276,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     name: "usecase: U+2028, two comments that touch, and a line of whitespace after the text of an accTitle line",
     id: "usecase/line-terminators/acctitle-u2028-two-comments-whitespace-line",
     input: "usecase-beta\naccTitle  :   T  \u2028%% c\n%% d\n \nactor B\n",
-    output: "usecase-beta\n  accTitle  :   T  \u2028%% c\n%% d\n \n  actor B\n",
+    output: "usecase-beta\n  accTitle: T\n  %% c\n  %% d\n\n  actor B\n",
     options: {},
   },
   {
@@ -1300,14 +1297,14 @@ export const usecaseCases: readonly UsecaseCase[] = [
     name: "usecase: U+2029, a comment, and a directive line with a space before it after the text of an accDescr line",
     id: "usecase/line-terminators/accdescr-u2029-comment-directive-line-space-before-kept",
     input: "usecase-beta\naccDescr: D  \u2029 %% c\n %%{y}%%\nactor B\n",
-    output: "usecase-beta\n  accDescr: D  \u2029 %% c\n %%{y}%%\n  actor B\n",
+    output: "usecase-beta\n  accDescr: D\n  %% c\n  %%{y}%%\n  actor B\n",
     options: {},
   },
   {
     name: "usecase: U+2029, a comment, and a line of whitespace after the text of an accDescr line",
     id: "usecase/line-terminators/accdescr-u2029-comment-whitespace-line-kept",
     input: "usecase-beta\naccDescr: D  \u2029 %% c\n  \nactor B\n",
-    output: "usecase-beta\n  accDescr: D  \u2029 %% c\n  \n  actor B\n",
+    output: "usecase-beta\n  accDescr: D\n  %% c\n\n  actor B\n",
     options: {},
   },
   {
@@ -1356,14 +1353,14 @@ export const usecaseCases: readonly UsecaseCase[] = [
     name: "usecase: U+2028, a comment that ends in a semicolon, and an empty line after an accDescr line whose text holds an ignored semicolon",
     id: "usecase/line-terminators/accdescr-u2028-comment-semicolon-ignored-semicolon",
     input: "usecase-beta\naccDescr: style:#x;\u2028 %% c;\n\nactor B\n",
-    output: "usecase-beta\n  accDescr: style:#x;\n  %% c;\n\n  actor B\n",
+    output: "usecase-beta\n  accDescr: style:#x\n  %% c;\n\n  actor B\n",
     options: {},
   },
   {
     name: "usecase: spaces, U+2028, a comment, and an empty line after an accTitle line whose text holds an ignored semicolon",
     id: "usecase/line-terminators/acctitle-spaces-u2028-comment-ignored-semicolon",
     input: "usecase-beta\naccTitle: style:#x;   \u2028 %% c\n\nactor B\n",
-    output: "usecase-beta\n  accTitle: style:#x;\n  %% c\n\n  actor B\n",
+    output: "usecase-beta\n  accTitle: style:#x\n  %% c\n\n  actor B\n",
     options: {},
   },
   {
@@ -1378,7 +1375,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     id: "usecase/line-terminators/accdescr-spaces-u2028-comment-runs-ignored-semicolon",
     input:
       "usecase-beta\naccDescr: a   b style:#x  ;   \u2028%% c\n\nactor B\n",
-    output: "usecase-beta\n  accDescr: a b style:#x;\n  %% c\n\n  actor B\n",
+    output: "usecase-beta\n  accDescr: a b style:#x\n  %% c\n\n  actor B\n",
     options: {},
   },
   {
@@ -1386,7 +1383,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     id: "usecase/line-terminators/acctitle-spaces-u2028-comment-runs-ignored-semicolon",
     input:
       "usecase-beta\naccTitle: a   b style:#x  ;   \u2028%% c\n\nactor B\n",
-    output: "usecase-beta\n  accTitle: a   b style:#x;\n  %% c\n\n  actor B\n",
+    output: "usecase-beta\n  accTitle: a   b style:#x\n  %% c\n\n  actor B\n",
     options: {},
   },
   {

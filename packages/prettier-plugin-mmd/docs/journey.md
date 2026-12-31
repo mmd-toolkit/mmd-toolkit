@@ -530,8 +530,13 @@ task-data/whitespace-only-data-then-percent-text] [fixture:
 task-data/whitespace-then-comment-mark-in-score-kept]
 
 Data of whitespace only that holds a whitespace character that is no space or
-tab, such as a no-break space, U+3000, U+2028, or U+2029, keeps its line as
-written too, the spaces and tabs beside that character included.
+tab, such as a no-break space, U+3000, U+2028, or U+2029, is printed as one
+space after the colon, also where a directive stands between the two, as the
+same data of spaces is: a reader may see another thing than mermaid.js reads
+there (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)),
+and every version that counts draws the two the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [test: U+00A0 as the entire data of a journey task] [test: U+2028 as the entire
 data of a journey task] [test: U+2029 as the entire data of a journey task]
@@ -543,7 +548,10 @@ as the entire data of a journey task] [test: a tab followed by U+00A0 as the
 entire data of a journey task] [test: U+00A0 followed by a comment in the data
 of a journey task] [test: U+00A0 and spaces as the data of a journey task at the
 end of the text] [test: U+00A0 and spaces as the data of a journey task before
-another task]
+another task] [test: U+00A0 on both sides of a directive as the data of a
+journey task] [test: U+00A0 after a directive as the data of a journey task]
+[test: U+00A0 after a directive that touches the colon as the data of a journey
+task]
 
 A directive between the parts of a task stays where it is (see
 [Directives](#directives)).
@@ -716,14 +724,15 @@ titles-and-sections/title-white-space-start-blanks-kept] [fixture:
 titles-and-sections/title-white-space-end-blanks-kept] [fixture:
 titles-and-sections/title-white-space-runs-kept]
 
-A value written on a later line is printed after the keyword on one line; a
-comment line between them makes the statement printed as written (see
+A value written on a later line is printed after the keyword on one line. With a
+comment line between them the lines stay apart: a title is printed one level
+deeper, and a section as written (see
 [Multi-line statements](#multi-line-statements)). Rules 1 to 3 give that line
 break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: titles-and-sections/value-on-next-line] [fixture:
-titles-and-sections/comment-line-inside-kept]
+titles-and-sections/comment-line-inside-title-indented]
 
 The value holds `:`, `%`, and `%%` as characters, and ends at a `#`.
 
@@ -752,29 +761,31 @@ a journey title]
 A `title` that no declared `white-space` reaches, and whose text ends with a `;`
 that the line rule ignores, is printed as the title of the other diagram types
 is (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)): the
-spaces and tabs before the `;` and after it at the end of the line are left out,
-the runs of the text are one space, and what follows the `;` is placed as it is
-after the `;` of the other titles: a directive or a comment is one space after
-it where the source has spaces or tabs between them, and touches it where it has
-none. The `#` of `style:#x` starts the comment of the line, which holds the `;`
-and what follows it, so a `%%` after the `;` is part of that comment and starts
-none. `title a   b style:#x  ;` is printed `title a b style:#x;`,
-`title a   b style:#x  ;  %%{x}%%` is printed `title a b style:#x; %%{x}%%`,
-`title a   b style:#x  ;  %% c` is printed `title a b style:#x; %% c`,
-`title a   b style:#x  ;%% c` is printed `title a b style:#x;%% c`, and
-`title a   b style:#x  ;%%{x}%%%%{y}%%` is printed
-`title a b style:#x;%%{x}%%%%{y}%%`. A directive that holds a `;` is placed the
-same way: `title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%` is printed
-`title a b style:#x; %%{init: {"a": "b;c"}}%%`. A directive between the text and
-the `;` is a directive at the end of the text:
+spaces and tabs before the `;` are left out, and the runs of the text are one
+space. The `;` is left out too where only spaces, tabs, and directives follow it
+and no `%%` stands before it in the title: a directive is then one space after
+the text where the source has spaces or tabs between the `;` and it, and touches
+the text where it has none. Where a comment follows the `;`, the `;` stays, and
+what follows it is one space after it where the source has spaces or tabs
+between them, and touches it where it has none. The `#` of `style:#x` starts the
+comment of the line, which holds the `;` and what follows it, so a `%%` after
+the `;` is part of that comment and starts none. `title a   b style:#x  ;` is
+printed `title a b style:#x`, `title a   b style:#x  ;  %%{x}%%` is printed
+`title a b style:#x %%{x}%%`, `title a   b style:#x  ;  %% c` is printed
+`title a b style:#x; %% c`, `title a   b style:#x  ;%% c` is printed
+`title a b style:#x;%% c`, and `title a   b style:#x  ;%%{x}%%%%{y}%%` is
+printed `title a b style:#x%%{x}%%%%{y}%%`. A directive that holds a `;` is
+placed the same way: `title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%` is
+printed `title a b style:#x %%{init: {"a": "b;c"}}%%`. A directive between the
+text and the `;` is a directive at the end of the text:
 `title a   b style:#x  %%{x}%%  ;` is printed `title a b style:#x %%{x}%%;`. A
 directive inside the text keeps the runs: `title a   b %%{x}%% c style:#x  ;` is
 printed `title a   b %%{x}%% c style:#x;`. The spaces and tabs between the text
 of a title and its `#` are one space whether or not a `;` follows:
 `title a #b style:#x  ;` and `title a  #b style:#x  ;` are printed
-`title a #b style:#x;`. Where only spaces and tabs stand between `title` and the
+`title a #b style:#x`. Where only spaces and tabs stand between `title` and the
 `#`, they stay, as they do without a `;`: `title   #b style:#x ;` is printed
-`title   #b style:#x;`. A `;` that stands next to another `;`, with only
+`title   #b style:#x`. A `;` that stands next to another `;`, with only
 whitespace and directives between them, is the one that the rule ignores, and
 the line stays as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)):
@@ -834,7 +845,7 @@ a declaration, `accDescr {style:#x} title x  ;  ` is not changed. After a `#`
 that starts a comment in the title, the `;` and the whitespace beside it are in
 that comment, so they are printed as without the declaration, and only the
 whitespace before the `#` stays: `title a   b style:#x  ;  ` is printed
-`title a   b style:#x;`.
+`title a   b style:#x`.
 
 [fixture:
 titles-and-sections/title-white-space-blanks-around-ignored-semicolon-kept]
@@ -1149,10 +1160,23 @@ multi-line-statements/accessibility-trivia-continuations] [test: journey keeps a
 comment region before a description opener] [fixture:
 journey/multi-line-statements/directive-star-interior-moved]
 
-Titles and sections keep their original multiline trivia layout.
+A title that starts on a later line and keeps its line breaks is printed with
+that line and the comment lines before it one level deeper, as an accessibility
+title is. The indentation is whitespace at the start of the title, which the
+drawing does not show
+([the check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)).
+Where a declared `white-space` reaches the title, the drawing shows it, and the
+lines stay as written. A title of spaces and tabs only stays as written too. A
+section keeps its lines as written: mermaid.js compares the names of sections,
+and the indentation would make another name.
 
-[fixture: multi-line-statements/comment-line-inside-kept] [fixture:
-multi-line-statements/directive-inside-kept]
+[fixture: multi-line-statements/comment-line-inside-title-indented] [fixture:
+multi-line-statements/directive-inside-title-indented] [fixture:
+multi-line-statements/title-under-white-space-kept] [fixture:
+multi-line-statements/title-of-blanks-after-comment-line-kept] [fixture:
+multi-line-statements/title-of-tabs-after-comment-line-kept] [fixture:
+multi-line-statements/title-under-section-after-comment-line-indented] [test:
+U+00A0 as the title of a journey after a comment line]
 
 Input
 ([multi-line-statements/value-on-next-line-joined-input.mmd](../tests/fixtures/journey/multi-line-statements/value-on-next-line-joined-input.mmd)):
@@ -1178,7 +1202,7 @@ journey
 ```
 
 Input
-([multi-line-statements/comment-line-inside-kept-input.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-kept-input.mmd)):
+([multi-line-statements/comment-line-inside-title-indented-input.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-title-indented-input.mmd)):
 
 ```mmd
 journey
@@ -1191,13 +1215,13 @@ T
 ```
 
 Output
-([multi-line-statements/comment-line-inside-kept-output.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-kept-output.mmd)):
+([multi-line-statements/comment-line-inside-title-indented-output.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-title-indented-output.mmd)):
 
 ```mmd
 journey
   title
-%% c
-T
+    %% c
+    T
   accTitle:
     %% d
     T

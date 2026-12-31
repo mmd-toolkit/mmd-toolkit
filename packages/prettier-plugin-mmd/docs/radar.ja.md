@@ -41,9 +41,8 @@ mermaid.js は `radar-beta:` と `radar-beta` を同じ見出しとして読み�
 `radar-beta %%{x}%%:`、`radar-beta%%{x}%% :`、
 `radar-beta %%{x}%% :` は `radar-beta %%{x}%%` と印字し、
 空白の代わりにタブがあっても同じです。
-`radar-beta %%{x}%% %%{y}%% :` は `radar-beta %%{x}%%%%{y}%%` と印字します。
-2 つのディレクティブの間の空白かタブも同じです。
-`radar-beta%%{x}%% %%{y}%%:` は `radar-beta %%{x}%%%%{y}%%` と印字します。
+`radar-beta %%{x}%% %%{y}%% :` は `radar-beta %%{x}%% %%{y}%%` と印字し、
+`radar-beta%%{x}%% %%{y}%%:` も同じです。
 コロンがなければ空白は残ります。
 `radar-beta %%{x}%%` は変えません。
 `radar-beta%%{x}%% %%{y}%%` は `radar-beta %%{x}%% %%{y}%%` と印字します。
@@ -54,8 +53,10 @@ mermaid.js はディレクティブを読む前に取り除くので、
 見出しの後のコロンの種類については、
 [コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方)
 を参照してください。
-2 つのディレクティブは、コロンがあれば互いに接し、コロンがなければ、
-空白で分かれているかどうかを保ち、連なりは空白 1 つにします。
+接する 2 つのディレクティブの間には、
+コロンの前でも空白を 1 つ置きます（詳しくは
+[互いに接するディレクティブ](./compatibility.ja.md#互いに接するディレクティブ)）。
+2 つの間の空白とタブの連なりは、空白 1 つにします。
 閉じていないディレクティブの前でも、コロンを残します。
 `radar-beta:%%{x y`、改行、`axis North` は書かれたまま残します。
 閉じていないディレクティブの後のコロンは、
@@ -68,15 +69,15 @@ mermaid.js はディレクティブを読む前に取り除くので、
 隠れた形、大域的な注釈類、セミコロンの保護区間では境界を保ちます。
 空の本文は空のままです。
 
-コロンの前の 2 つのディレクティブの間の空白と、コロンの直前の空白を除けば、
-行に文が続かないとき、除いたコロンは、まわりを何も変えません。
+コロンの直前の空白を除けば、行に文が続かないとき、除いたコロンは、
+まわりを何も変えません。
 横のディレクティブとコメントは、初めからコロンのない行と同じに印字します。
 `radar-beta%%{x}%%:%% c` は `radar-beta%%{x}%% %% c` と印字します。
 ディレクティブは行の終わりではないので、前に空白を置きません。
 コメントの前には空白を 1 つ置きます（[Comments](#comments) を参照）。
 `radar-beta%%{x}%% :%% c` は、コロンの前の空白がその 1 つになるので、
 同じに印字します。
-`radar-beta%%{x}%%:%%{y}%%` は `radar-beta %%{x}%%%%{y}%%` と印字します。
+`radar-beta%%{x}%%:%%{y}%%` は `radar-beta %%{x}%% %%{y}%%` と印字します。
 コロンの両側に空白かタブがあれば、空白 1 つが残ります。
 `radar-beta%%{x}%% : %% c` は `radar-beta%%{x}%% %% c` と印字します。
 コロンの後の隠れた形は、コロンの直後でも空白の後でも、
@@ -84,7 +85,7 @@ mermaid.js はディレクティブを読む前に取り除くので、
 `radar-beta %%{x}%% :%%{!x}%%` と `radar-beta %%{x}%% : %%{!x}%%` は
 `radar-beta %%{x}%%%%{!x}%%` と印字します。
 コロンとこの形の間のディレクティブも同じで、
-`radar-beta %%{x}%% :%%{y}%% %%{!x}%%` は `radar-beta %%{x}%%%%{y}%%%%{!x}%%`
+`radar-beta %%{x}%% :%%{y}%% %%{!x}%%` は `radar-beta %%{x}%% %%{y}%%%%{!x}%%`
 と印字します。
 
 見出しの行の隠れた形は行末まで読むので、
@@ -234,12 +235,10 @@ radar-beta
 [er](./er.ja.md#1-行に-1-文)、[gantt](./gantt.ja.md#1-行に-1-文)、
 [journey](./journey.ja.md#1-行に-1-文)も、各文を自分の行に印字します。
 ただし、ほかの規則が書かれたままにする行は別です。
-文字列の中の `;` のように、閉じたディレクティブの外にあって残る `;` がある行は、
+`;` がある行は、分けると行の規則が無視する `;` が変わる所と、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が挙げるほかの場合に、
 文を同じ行に残します。
-行の規則がその行の `;` を無視するときは、文を自分の行へ移すと、
-規則が別の `;` を無視するようになることがあります。
-詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行)と
-[セミコロン](#semicolons)にあります。
+[セミコロン](#semicolons)も参照してください。
 一つのキーワードのカンマ群は分割せず、キーワードも複製しません。
 規則 1 は、空白とタブについて、リストのカンマの前に空白を置かず、
 後に空白を 1 つ置きます（ER 図の `class A,B c` は `class A, B c` と印字し、
@@ -254,7 +253,7 @@ radar-beta
 [fixture: radar/statements-one-per-line/all-inline-kinds]
 [fixture: radar/statements-one-per-line/line-rule-semicolon-keeps-statements-together]
 [fixture:
-radar/statements-one-per-line/semicolon-line-kept]
+radar/statements-one-per-line/semicolon-line-broken]
 [fixture: radar/statements-one-per-line/dropped-ignored-semicolon-after-a-curve-splits-line]
 
 [fixture: radar/statements-one-per-line/line-owns-keywords]
@@ -756,16 +755,28 @@ Prettier は行末に空白とタブを残しません。
 ただし、値の中の空白とタブの連なりは空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 コメントやディレクティブを挟んでも、次の物理行から値を取りません。
-題やアクセシビリティの行のテキストの後の `;` は残します。
+題やアクセシビリティの行のテキストの後の `;` は、
+テキストがその `;` を持つときは残します。
 mermaid.js の行の規則がその行に働かないとき、
 たとえば `title T;` や `title T;;` だけの行では、テキストがその `;` を持ち、
 あるときとないときで、固定した版の Db も、描かれるテキストも違います。
 規則が働く行は [`;` を含む行](./compatibility.ja.md#-を含む行)にあります。
 規則がその行に働くとき、`;` が 1 つなら、規則がそれを無視し、
-テキストは持ちませんが、それでも残します（`title style:#red;`）。
+テキストは持たないので、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が定めるとおりに除きます。
+たとえば `title style:#red;` は `title style:#red` と印字します。
 `;` が 2 つ続くと、規則が最後の `;` を無視し、
 1 つ除くと別の `;` を無視するようになります。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)にあります。
+
+title、`accTitle:` の行、`accDescr:` の行は、
+その行の U+2028 か U+2029 の後に続くコメント行のすぐ後の行に文字がないとき、
+コメント行の前で終わります。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+この節の規則は残った行を印字し、コメント行は自分の行に置きます。
+
 題にテキストがあり、そのテキストの前にも中にもディレクティブがなく、
 テキストの中に U+2028 も U+2029 もないとき、題の終わりのディレクティブは、
 その前と後に何があるかで、次のように印字します。
@@ -812,31 +823,19 @@ U+205F、U+3000、U+FEFF のどれかです。
   その文字は残し、各ディレクティブの前の空白とタブの連なりを空白 1 つにし、
   最後のディレクティブの後の空白とタブは除きます。
 - ディレクティブの前に U+2028 か U+2029 があり、
-  最後のディレクティブの後にコメントが続くときは、
-  コメント領域が次の行を結びます。
+  最後のディレクティブの後にコメントが続き、コメント行のすぐ後の行に、
+  文のように文字があるときは、コメント領域がその行を title に結びます。
   詳しくは
   [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
   にあります。
-  コメント行は、その前の空行、空白だけの行、
-  ディレクティブの行とともに取り除かれ、残った最初の行が決めます。
-  それが文か空白だけの行なら、その行まで書かれたままにします。
-  それが空行かディレクティブの行のとき、または残る行がないときは、
-  U+2028 か U+2029 を落とし、ディレクティブとコメントを別の行に置き、
-  それらの間の隙間は、どの空白文字でも空白 1 つで印字します。
-  後ろにコメント行が続かないとき、ディレクティブの行は、ディレクティブだけが、
-  前にも間にも後にも空白なしで並ぶ行です（`%%{y}%%`、`%%{y}%%%%{z}%%`）。
-  字下げのあるディレクティブ、後ろに空白が続くディレクティブ、
-  空白が間にあるディレクティブ、後ろに文字が続くディレクティブは、
-  そこでは文です。
-  コメント行は、コメントを含む行です（`%% d`、`  %% d`、`%%{y}%% %% e`）。
-  空白だけの行は、空白、タブ、幅のある空白、U+2028、U+2029 だけの行です。
-  U+0085 と U+180E は空白ではなく、それを含む行は文です。
-  コメント行の前にある行は、空白、ディレクティブ、コメントだけを含むときは、
-  その並び方によらずコメント行とともに取り除かれます。
-  空行、空白だけの行、ディレクティブの行、字下げのあるディレクティブ、
-  後ろに空白が続くディレクティブ、空白が間にあるディレクティブ（`%%{y}%%`、
-  空白 2 つ、`%%{z}%%`）は取り除かれ、文字、U+0085、U+180E、
-  コメントとディレクティブの外の `;` を含む行は文です。
+  その行まで書かれたままにします。
+  mermaid.js はその行を title の一部として読むので、
+  その文字の代わりに空白か改行を置くと、その行の文が宣言するものを描くからです。
+  U+0085、U+180E、コメントとディレクティブの外の `;` だけの行も、
+  文字のある行です。
+  その行は何も宣言しません。
+  その文字の代わりに改行を置くと、mermaid.js がテキストを拒否するので、
+  書かれたまま残します。
 - テキストがディレクティブの前にあり、
   幅のある空白がディレクティブの間にあるときは、
   最後のディレクティブの後に何が続いても、行を書かれたままにします。
@@ -947,7 +946,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [fixture: radar/title/title-directive-semicolon-kept]
 [fixture: radar/title/title-two-semicolons-kept]
 [fixture: radar/semicolons/released-output-not-stated-semicolon-selected-kept]
-[fixture: radar/semicolons/title-single-ignored-semicolon-kept]
+[fixture: radar/semicolons/title-single-ignored-semicolon-dropped]
 [test: a no-break space after the last directive of a title of a radar chart]
 [test: U+3000 after the last directive of a title of a radar chart]
 [test: U+2028 after the last directive of a title of a radar chart]
@@ -1099,7 +1098,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: a semicolon and U+2028 before the directive that ends a title of a radar chart]
 [test: a semicolon and U+2029 before the directive that ends a title of a radar chart]
 [test: a semicolon and a tab before the directive that ends a title of a radar chart]
-[test: released output that the document does not state: a semicolon that the line rule ignores and spaces before the directive that ends a title of a radar chart]
+[test: a semicolon that the line rule ignores and spaces before the directive that ends a title of a radar chart]
 [test: a semicolon that the line rule ignores before the directive of a title of a radar chart, spaces after it]
 [test: a semicolon before the directive of a title of a radar chart, a space and a comment after it]
 [test: a semicolon and spaces before a directive that a comment touches in a title of a radar chart]
@@ -1146,8 +1145,8 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: U+2028, a directive and spaces after the semicolon that the line rule ignores, in a title of a radar chart]
 [test: two semicolons that the line rule does not ignore, spaces and a directive after them, in a title of a radar chart]
 [test: released output that the document does not state: text and a semicolon after the semicolon that the line rule does not ignore, spaces and a directive after them, in a title of a radar chart]
-[test: released output that the document does not state: a tab and a directive after the semicolon that the line rule ignores, in a title of a radar chart]
-[test: released output that the document does not state: a no-break space and a directive after the semicolon that the line rule ignores, in a title of a radar chart]
+[test: a tab and a directive after the semicolon that the line rule ignores, in a title of a radar chart]
+[test: a no-break space and a directive after the semicolon that the line rule ignores, in a title of a radar chart]
 [test: released output that the document does not state: spaces and a directive that a comment touches after the semicolon that the line rule ignores, in a title of a radar chart]
 [test: spaces and two directives with spaces between them after the semicolon that the line rule ignores, in a title of a radar chart]
 [test: a semicolon at the end of a title with whitespace around its text, of a radar chart]
@@ -2053,14 +2052,17 @@ Prettier は、`a = 1;` と空白 3 つを `a = 1;` と印字します。
 [fixture: radar/accessibility-lines/acc-title-single-tab-kept]
 
 コロン後の波括弧は行値のままです。
-題やアクセシビリティの行のテキストの後の `;` は残します。
+題やアクセシビリティの行のテキストの後の `;` は、
+テキストがその `;` を持つときは残します。
 mermaid.js の行の規則がその行に働かないとき、
 たとえば `accTitle: a;` や `accTitle: a;;` だけの行では、
 テキストがその `;` を持ち、あるときとないときで、固定した版の Db も、
 描かれるテキストも違います。
 規則が働く行は [`;` を含む行](./compatibility.ja.md#-を含む行)にあります。
 規則がその行に働くとき、`;` が 1 つなら、規則がそれを無視し、
-テキストは持ちませんが、それでも残します（`accTitle: style:#red;`）。
+テキストは持たないので、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が定めるとおりに除きます。
+たとえば `accTitle: style:#red;` は `accTitle: style:#red` と印字します。
 `;` が 2 つ続くと、規則が最後の `;` を無視し、
 1 つ除くと別の `;` を無視するようになります。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)にあります。
@@ -2203,9 +2205,9 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [fixture: radar/accessibility-lines/accdescr-lone-semicolon-kept]
 [fixture: radar/accessibility-lines/accdescr-directive-semicolon-kept]
 [fixture: radar/accessibility-lines/accdescr-two-semicolons-kept]
-[fixture: radar/accessibility-lines/acctitle-selected-semicolon-kept]
+[fixture: radar/accessibility-lines/acctitle-selected-semicolon-dropped]
 [fixture: radar/accessibility-lines/released-output-not-stated-acctitle-selected-two-semicolons-kept]
-[fixture: radar/accessibility-lines/accdescr-selected-semicolon-kept]
+[fixture: radar/accessibility-lines/accdescr-selected-semicolon-dropped]
 [fixture: radar/accessibility-lines/released-output-not-stated-accdescr-selected-two-semicolons-kept]
 [test: a no-break space after the last directive of an accTitle line of a radar chart]
 [test: a no-break space before the directive that ends an accTitle line of a radar chart]
@@ -2295,8 +2297,8 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [test: a second semicolon touching the semicolon that the line rule ignores, spaces and a directive after them, in an accDescr line of a radar chart]
 [test: U+2029 and a directive after the semicolon that the line rule ignores, in an accTitle line of a radar chart]
 [test: U+2028 and a directive after the semicolon that the line rule ignores, in an accDescr line of a radar chart]
-[test: released output that the document does not state: spaces and a directive after the semicolon that the line rule ignores, in an accDescr line of a radar chart]
-[test: released output that the document does not state: a no-break space and a directive after the semicolon that the line rule ignores, in an accDescr line of a radar chart]
+[test: spaces and a directive after the semicolon that the line rule ignores, in an accDescr line of a radar chart]
+[test: a no-break space and a directive after the semicolon that the line rule ignores, in an accDescr line of a radar chart]
 [test: a tab before the text of a title that ends with a semicolon, of a radar chart]
 [test: spaces before the text of an accTitle line that ends with a semicolon, of a radar chart]
 [test: no gap before the text of an accTitle line that ends with a semicolon, of a radar chart]
@@ -3500,8 +3502,8 @@ radar-beta
 ### Semicolons
 
 書かれたセミコロンは、
-[`;` を含む行](./compatibility.ja.md#-を含む行)が消すと述べる `}`
-の後ろのものを除いて、すべて保ちます。
+[`;` を含む行](./compatibility.ja.md#-を含む行)が消すと述べるものを除いて、
+すべて保ちます。
 保つ `;` を含む区間は、行の規則が無視する `;` が整形で変わる所を除き、
 ほかの場所と同じように整形します。
 この規則は、[セミコロン](./flowchart.ja.md#セミコロン)のとおり、
@@ -3523,7 +3525,7 @@ radar-beta
 
 行の規則が働く題かアクセシビリティの行は、
 [`;` を含む行](./compatibility.ja.md#-を含む行)の述べるとおり、
-通常の規則で印字します（`title a   b   style:#x;` は `title a b style:#x;`
+通常の規則で印字します（`title a   b   style:#x;` は `title a b style:#x`
 になります）。
 `title a   b   style:#x;  %% c` は `title a b style:#x; %% c` と印字します。
 題の中の連なりを空白 1 つにし、コメントの前の隙間も空白 1 つで印字します。
