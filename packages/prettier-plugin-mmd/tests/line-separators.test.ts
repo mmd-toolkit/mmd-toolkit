@@ -3493,6 +3493,11 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  A {} %%{x y\nB\n",
   ],
   [
+    "the lines of an empty ER block before a statement and a comment after U+2028 that joins the next line",
+    "erDiagram\nA {\n} B\u2028%% c\nC\n",
+    "erDiagram\n  A {\n  } B\u2028%% c\nC\n",
+  ],
+  [
     "U+2028 between two ER attributes whose types hold `~` on a line with a `;`",
     'erDiagram\nA { List~int~ a "x;"\u2028List~str~ b }\n',
     'erDiagram\n  A { List~int~ a "x;"\u2028List~str~ b\n  }\n',

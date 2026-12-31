@@ -580,7 +580,9 @@ function joinsBeforeDirectiveJoinedLine(
   if (changesIgnoredSemicolonsAsOneLine(source, opening.range[0], end, leftOut))
     return false
   for (let offset = closing.range[1]; offset < end; offset++) {
-    if (source.removedLineFeeds.has(offset)) return true
+    // A comment region that takes the line feed keeps its lines as written.
+    if (source.removedLineFeeds.has(offset))
+      return !holdsJoiningRegion(source, closing.range[1], offset)
   }
   return false
 }

@@ -190,12 +190,15 @@ lose the entity. An unclosed directive after the `}` also joins the next line to
 the closing line, and the lines of the block join there as elsewhere, the
 directive staying as written, except where an attribute block or a subgraph
 opens on the joined line: the block then keeps its two lines, since with `{}`
-the body that opens there would be laid out only by the next formatting. The
-joined line also holds the next line, so they stay apart too where the line rule
-would ignore another `;` in it: `A["style:#x"] {`, a line break, `} %%{x y`, a
-line break, and `B["a;b"]` keep their lines, since with `{}` the rule would
-ignore the `;` of `a;b`. They stay apart too where `{}` would make a `~` word of
-an attribute before the block run on (see
+the body that opens there would be laid out only by the next formatting. Where a
+comment after a U+2028 or U+2029 on the closing line joins the next line, the
+block keeps its two lines too, since such lines stay as written (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+The joined line also holds the next line, so they stay apart too where the line
+rule would ignore another `;` in it: `A["style:#x"] {`, a line break,
+`} %%{x y`, a line break, and `B["a;b"]` keep their lines, since with `{}` the
+rule would ignore the `;` of `a;b`. They stay apart too where `{}` would make a
+`~` word of an attribute before the block run on (see
 [Multi-line statements](#multi-line-statements)). Where the lines stay apart and
 only spaces, tabs, and line feeds stand between the braces, the line up to its
 `{` is printed as the opening line of any block is, then one line break and the
@@ -269,7 +272,9 @@ name that a comment line after U+2028 cuts before `subgraph`, on the line that
 an unclosed directive joins to an empty ER block] [test: U+2028 between the
 braces of an empty ER block before an unclosed directive that joins the next
 line] [test: U+00A0 before the closing brace of an empty ER block before an
-unclosed directive that joins the next line] [fixture:
+unclosed directive that joins the next line] [test: the lines of an empty ER
+block before a statement and a comment after U+2028 that joins the next line]
+[fixture:
 attribute-blocks/written-line-empty-block-ignored-semicolon-both-lines]
 [fixture:
 attribute-blocks/written-line-empty-block-ignored-semicolon-closing-line-ends]

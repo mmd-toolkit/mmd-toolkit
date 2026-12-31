@@ -199,6 +199,12 @@ mermaid.js が拒否します。
 ただし、つながった行で属性ブロックかサブグラフが始まるときは、
 ブロックは 2 行のまま残ります。
 `{}` にすると、そこで始まる本体は次の整形で初めて整えられるからです。
+閉じる行の U+2028 か U+2029 の後のコメントが次の行をつなぐときも、
+ブロックは 2 行のまま残ります。
+そのような行は書かれたまま残すからです。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
 つながった行には次の行も入るので、
 行の規則がそこで別の `;` を無視するようになるときも、行を離したままにします。
 `A["style:#x"] {`、改行、`} %%{x y`、改行、`B["a;b"]` は行を保ちます。
@@ -260,6 +266,7 @@ mermaid.js が拒否します。
 [test: a name that a comment line after U+2028 cuts before `subgraph`, on the line that an unclosed directive joins to an empty ER block]
 [test: U+2028 between the braces of an empty ER block before an unclosed directive that joins the next line]
 [test: U+00A0 before the closing brace of an empty ER block before an unclosed directive that joins the next line]
+[test: the lines of an empty ER block before a statement and a comment after U+2028 that joins the next line]
 [fixture: attribute-blocks/written-line-empty-block-ignored-semicolon-both-lines]
 [fixture: attribute-blocks/written-line-empty-block-ignored-semicolon-closing-line-ends]
 [fixture: attribute-blocks/written-line-empty-block-ignored-semicolon-in-subgraph]
