@@ -165,12 +165,13 @@ fixture: sequence/tokens-ignored-semicolon-in-message-id] [fixture:
 statements-one-per-line/line-with-ignored-semicolon-kept]
 
 Where such a line is the line of the header, the directives between the header
-and the first statement keep their spacing. Whitespace written after the last
-one stays as one space: `sequenceDiagram %%{wrap}%% A->>B: a  style:#b;;` is
-printed `sequenceDiagram %%{wrap}%% A ->> B: a style:#b;;`, as a directive
-within a printed line is placed (see [Directives](#directives)). Where the last
-one touches the statement, what stands between the header and the statement
-stays as written, as in `sequenceDiagram %%{x}%% %%{y}%%A->>B: a style:#b;;`.
+and the first statement are placed as directives within a printed line are (see
+[Directives](#directives)): one space stands after the header, between two of
+them, and after the last one where whitespace was written there.
+`sequenceDiagram%%{x}%%%%{y}%%   A->>B: a  style:#b;;` is printed
+`sequenceDiagram %%{x}%% %%{y}%% A ->> B: a style:#b;;`. A statement that the
+last one touches still touches it, as in
+`sequenceDiagram %%{x}%% %%{y}%%A->>B: a style:#b;;`.
 
 [fixture: directives/header-line-before-a-kept-statement] [fixture:
 directives/header-line-before-a-description-block] [fixture:
