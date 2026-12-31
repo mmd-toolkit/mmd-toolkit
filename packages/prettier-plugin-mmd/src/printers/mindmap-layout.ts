@@ -340,6 +340,11 @@ export interface LeadingDirectiveRun {
    */
   readonly whitespaceAfter: number
   /**
+   * How many characters wider the indentation of the line prints than it is
+   * written, by the spaces of `replacements`.
+   */
+  readonly widening: number
+  /**
    * The spaces printed before directives that touch each other, and the
    * whitespace before the text that they take the place of
    * (docs/compatibility.md, Directives that touch each other).
@@ -377,10 +382,15 @@ export function findLeadingDirectiveRuns(
   return runs
 }
 
-/** The directives that start the line of a node, or null for any other line. */
-function findLeadingDirectiveRun(
+/**
+ * The directives that start the line of a node, or null for any other line.
+ * With `startsPrintedLine`, they start the printed line also where the source
+ * has the header keyword before them, as those of a root that leaves that line.
+ */
+export function findLeadingDirectiveRun(
   source: Source,
   line: MindmapLine,
+  startsPrintedLine = false,
 ): LeadingDirectiveRun | null {
   // The root may stand on the line of the header, whose text starts after the
   // keyword.
@@ -410,7 +420,9 @@ function findLeadingDirectiveRun(
     whitespaceAfter += gaps[index]
   }
   const replacements = directives
-    .filter((directive) => takesSpaceBetweenDirectives(source, directive[0]))
+    .filter((directive) =>
+      takesSpaceBetweenDirectives(source, directive[0], startsPrintedLine),
+    )
     .map(([start]) => ({ range: [start, start] as Range, text: " " }))
   // Each space takes the column of one before the text, where one is there.
   const added = replacements.length
@@ -421,6 +433,7 @@ function findLeadingDirectiveRun(
   return {
     start: content,
     whitespaceAfter: whitespaceAfter + added - taken,
+    widening: added - taken,
     replacements,
   }
 }

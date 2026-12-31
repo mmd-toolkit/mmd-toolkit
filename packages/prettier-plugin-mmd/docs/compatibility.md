@@ -19312,12 +19312,10 @@ mermaid.js removes a directive before it reads the text. Prettier prints two
 block comments that touch with a space between them, `/*a*//*b*/` as
 `/*a*/ /*b*/`, in JavaScript and in CSS, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-between two directives that touch. It is printed where the first of them stands
-after a space in the output or starts its line, unless the first is not closed
-at the start of a line of a kanban board, an ishikawa diagram, a treemap, or a
-treeView, where it would take the space, so that a second formatting would add
-another: `A%%{x}%%%%{y}%%` at the end of a line is printed `A %%{x}%% %%{y}%%`,
-where the first directive takes its space as
+between two directives that touch, where the first of them is closed. It is
+printed where that one stands after a space in the output or starts its line:
+`A%%{x}%%%%{y}%%` at the end of a line is printed `A %%{x}%% %%{y}%%`, where the
+first directive takes its space as
 [Directives at the end of a line](#directives-at-the-end-of-a-line) says, and a
 line of only `%%{x}%%%%{y}%%` is printed `%%{x}%% %%{y}%%`. Before the text of a
 mindmap node or a kanban card, the space is taken from the whitespace around the
@@ -19325,11 +19323,9 @@ directives, so that the column of the text does not change. It is a space also
 where `useTabs` indents with tabs.
 
 [fixture: flowchart/directives/touching-each-other-spaced] [fixture:
-kanban/directives/unclosed-directive-touching-another-at-a-line-start-kept]
-[fixture:
-ishikawa/inline-directives/unclosed-directive-touching-another-at-a-line-start-kept]
-[fixture: flowchart/directives/touching-each-other-between-statements] [fixture:
+flowchart/directives/touching-each-other-between-statements] [fixture:
 mindmap/directives/touching-each-other-before-text-spaced] [fixture:
+mindmap/root-on-header-line/touching-directives-moved-spaced] [fixture:
 kanban/directives/touching-each-other-before-text-spaced] [fixture:
 kanban/directives/touching-each-other-before-text-unindented-spaced] [fixture:
 venn/directives/touching-each-other-before-statement-spaced] [fixture:
@@ -19343,6 +19339,34 @@ treemap/directives/touching-each-other-use-tabs-spaced] [fixture:
 pie/directives-and-semicolons/touching-each-other-header-line-spaced] [fixture:
 er/directives/touching-each-other-between-statements-spaced] [fixture:
 railroad/global-directives/touching-each-other-call-arguments-spaced]
+
+A directive that is not closed takes the whitespace after it, so a space written
+after it would be part of that directive and would not stand between the two; at
+the start of a line of a kanban board, an ishikawa diagram, a treemap, or a
+treeView, a second formatting would add another. The directive after it
+therefore takes a space only where the rule of its place puts one before it, as
+[Directives between tokens](#directives-between-tokens) does between two units
+of a statement and
+[Directives at the end of a line](#directives-at-the-end-of-a-line) does at the
+end of a line: `A %%{wrap x%%{y}%% --> B` of a flowchart is printed
+`A %%{wrap x %%{y}%% --> B`. Elsewhere the two stay touching, as at the start of
+a line that a statement follows, in `%%{wrap x%%{y}%% A --> B`, and after a card
+of a kanban board or a node without a shape of a mindmap.
+
+[fixture:
+flowchart/directives/unclosed-directive-touching-another-between-units-spaced]
+[fixture:
+flowchart/directives/unclosed-directive-touching-another-at-a-line-end-spaced]
+[fixture:
+flowchart/directives/unclosed-directive-touching-another-at-a-line-start-kept]
+[fixture:
+kanban/directives/unclosed-directive-touching-another-at-a-line-start-kept]
+[fixture:
+ishikawa/inline-directives/unclosed-directive-touching-another-at-a-line-start-kept]
+[fixture:
+kanban/directives/unclosed-directive-touching-another-after-a-card-kept]
+[fixture:
+mindmap/directives/unclosed-directive-touching-another-after-a-node-kept]
 
 Where the space is read into a value and mermaid.js draws the same figure, the
 directives are spaced too: after the value of `todayMarker` or `tickInterval` or
