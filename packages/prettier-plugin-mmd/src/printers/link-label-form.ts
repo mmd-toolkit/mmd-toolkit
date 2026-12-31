@@ -153,6 +153,10 @@ export function findLinkLabelRespellings(
     )
       continue
     const text = unquoted?.text ?? source.text.slice(...label.range)
+    // Between `|` without quotes the lexer of agentflow rejects a `%`, so a
+    // label with `%%` loses its quotes only where it moves between the arrows.
+    if (form === "arrows" && opening === null && text.includes("%%"))
+      found.delete(label.range[0])
     if (
       text.trim() === "" ||
       (!isMarkdown &&
