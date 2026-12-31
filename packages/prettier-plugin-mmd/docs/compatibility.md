@@ -21615,10 +21615,12 @@ written over lines still takes the indentation of a statement over lines: each
 later line that starts between two tokens is printed one level deeper than the
 first. A line that holds only `;` takes the level of the first line. A line that
 starts with a closing mark (`}`, `)`, `]`, `/]`, or `\]`) takes the level of the
-line where its bracket is opened. The spaces and tabs that end a line outside a
-token, a comment, or a directive are left out, as on other lines. The line
-breaks and every `;` stay, so the line rule ignores the same `;`, and the
-drawing is the same, so no other column has a reason;
+line where its bracket is opened. A line that goes on inside a token, a string,
+or a comment counts for this as standing where the line that started it does. On
+a line before the last one of the statement, the spaces and tabs that end it
+outside a token, a comment, or a directive are left out. The line breaks and
+every `;` stay, so the line rule ignores the same `;`, and the drawing is the
+same, so no other column has a reason;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level, as
 Prettier prints the later lines of a statement. A railroad rule, a radar curve,
 and an `accTitle:` whose value stands on the next line are printed so.
@@ -21635,8 +21637,21 @@ flowchart/semicolons/ignored-semicolon-blanks-ending-earlier-lines-dropped]
 flowchart/semicolons/ignored-semicolon-closer-of-a-shape-opened-on-a-later-line]
 [fixture:
 flowchart/semicolons/ignored-semicolon-closer-on-a-closing-line-kept-level]
-[fixture: railroad/semicolons/abnf-closer-on-a-closing-line-at-its-level] [test:
-state: later lines of a statement kept for a ; after a line separator]
+[fixture: railroad/semicolons/abnf-closer-on-a-closing-line-at-its-level]
+[fixture:
+flowchart/semicolons/ignored-semicolon-closer-of-a-shape-opened-after-a-string]
+[fixture: railroad/semicolons/abnf-closer-of-a-bracket-opened-after-a-string]
+[test: state: later lines of a statement kept for a ; after a line separator]
+
+The later lines keep their columns where a U+2028 or U+2029 follows the
+statement on a line that is printed as written, and an eventmodeling diagram
+keeps the columns of the lines that [Long lines](./eventmodeling.md#long-lines)
+names.
+
+[test: flowchart: later lines of a statement kept for a ; before U+2028] [test:
+flowchart: later lines of a statement kept for a ; before U+2029] [test: an
+eventmodeling statement with a `;` that the line rule ignores and U+2028 after
+it is printed as written]
 
 A line also keeps its column where the blanks that start it are part of a value:
 the value of a title, a section name, or a setting written on the line after its

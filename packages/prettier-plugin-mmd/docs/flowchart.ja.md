@@ -5390,7 +5390,7 @@ multi-line-statements/direction-line-split-title-kept]
 [fixture: multi-line-statements/click-line-rule-after-id-kept]
 
 文字列の中の改行は文字列の一部で、文字列は書かれたまま印字し、
-文の後の行を字下げすることもありません。
+文字列の中で続く行を字下げすることもありません。
 文字列の後の行を字下げすると、click のすることが変わります。
 対象にするどの版でも、`click C "x`、改行、`y"` のリンク先は `xy` で、
 `y"` の前に空白 4 つを置くと、`x`、空白 4 つ、

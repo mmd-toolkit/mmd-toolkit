@@ -2092,8 +2092,10 @@ in `a = terminal("x"); %%{wrap}%% b = terminal("y");`, `%%{wrap}%%` is printed
 on a line between `a = terminal("x");` and `b = terminal("y");`. A directive
 that is not closed, or that stands with a comment, moves with the following
 unit: its right boundary stays touching or separated, while its left contact is
-broken. A protected line keeps its layout as written. Use one body step for
-ordinary standalone directives.
+broken. A protected line keeps its layout as written, but for the indentation of
+its later lines, which is that of
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends). Use one body
+step for ordinary standalone directives.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Do not format their contents as JSON or collect them before the
@@ -2189,8 +2191,9 @@ continues a statement after a comment at the end of a line
 not read this indentation. A form that follows the statement is not such a line.
 A line is indented so also where it starts with a directive or a comment; the
 lines inside one that holds a line break stay as written. A line inside a call
-is indented by the depth of the call, and a statement whose semicolons keep it
-as written also keeps the indentation of its lines.
+is indented by the depth of the call. The later lines of a statement that a `;`
+keeps as written are indented as
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends) says.
 
 [fixture: railroad/hidden-forms/continuation-directive-indented] [fixture:
 railroad/hidden-forms/continuation-block-comment-indented] [fixture:

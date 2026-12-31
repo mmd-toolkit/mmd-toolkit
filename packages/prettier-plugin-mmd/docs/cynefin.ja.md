@@ -1570,7 +1570,10 @@ YAML ブロックの開きの行の `-;--` や `---;` も、
 [fixture: description-blocks/class-def-match-needs-contact]
 
 保護した最初の行は所属本文の段にし、項目なら項目の段にします。
-中身と後続行の列は保ちます。
+中身は保ちます。
+`;` のために書かれたまま残る文の後の行は、
+[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)のとおりに、
+字下げします。
 区間はディレクティブとコメント領域の結合を含め、mermaid が読む形で数えます。
 cynefin は文法上のセミコロンを持たないので `verbatimStyleLines` は `false` で、
 普通の style・classDef の語の行も整形します。

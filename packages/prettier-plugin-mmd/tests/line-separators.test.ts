@@ -60300,3 +60300,18 @@ it("state: later lines of a statement kept for a ; after a line separator", asyn
     'stateDiagram-v2\n  state "a;\u2028c" as\n    s : d\n',
   )
 })
+
+it.each([
+  [
+    "flowchart: later lines of a statement kept for a ; before U+2028",
+    'flowchart LR\nA -->\nB["style:#x;"];\u2028%%{init: {}}%%\n',
+    'flowchart LR\n  A -->\nB["style:#x;"];\u2028%%{init: {}}%%\n',
+  ],
+  [
+    "flowchart: later lines of a statement kept for a ; before U+2029",
+    'flowchart LR\nA -->\nB["style:#x;"];\u2029\n',
+    'flowchart LR\n  A -->\nB["style:#x;"];\u2029\n',
+  ],
+])("%s", async (_name, input, expected) => {
+  await expectKept(input, expected)
+})

@@ -1460,9 +1460,11 @@ description-blocks/directive-touching-block] [fixture:
 description-blocks/spaces-before-item-touching-directive-kept] [fixture:
 description-blocks/class-def-match-needs-contact]
 
-The first protected line uses its body depth, including item depth; content and
-later columns remain written. Count segments as Mermaid reads them, including
-directives and comment-region joins. Cynefin has no grammatical semicolon, so
+The first protected line uses its body depth, including item depth; its content
+remains written. The later lines of a statement that a `;` keeps as written are
+indented as [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)
+says. Count segments as Mermaid reads them, including directives and
+comment-region joins. Cynefin has no grammatical semicolon, so
 verbatimStyleLines is false: ordinary style/classDef word lines still format.
 Where another `;` stands on the line, deleting a selected semicolon changes the
 drawing, since the line rule of mermaid.js then ignores the other one. Its

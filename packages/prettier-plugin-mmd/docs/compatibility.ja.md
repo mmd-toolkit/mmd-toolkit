@@ -21661,8 +21661,10 @@ ER の属性ブロックの開始波括弧の前を空白 1 つにし、セミ�
 `;` だけの行は、最初の行の段に置きます。
 閉じる記号（`}`、`)`、`]`、`/]`、`\]`）で始まる行は、
 その括弧を開いた行の段に置きます。
-トークン、コメント、ディレクティブの外にある行末の空白とタブは、
-ほかの行と同じく落とします。
+トークン、文字列、コメントの続きから始まる行は、
+それが始まった行の段にあるものとして数えます。
+文の最後の行より前の行では、トークン、コメント、
+ディレクティブの外にある行末の空白とタブを落とします。
 改行とすべての `;` は残るので、行の規則が無視する `;` は変わらず、
 図も同じなので、ほかの桁にする理由はありません。
 段は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
@@ -21683,7 +21685,18 @@ railroad/semicolons/ebnf-closer-and-lone-terminator-at-the-rule-level]
 flowchart/semicolons/ignored-semicolon-closer-of-a-shape-opened-on-a-later-line]
 [fixture: flowchart/semicolons/ignored-semicolon-closer-on-a-closing-line-kept-level]
 [fixture: railroad/semicolons/abnf-closer-on-a-closing-line-at-its-level]
+[fixture: flowchart/semicolons/ignored-semicolon-closer-of-a-shape-opened-after-a-string]
+[fixture: railroad/semicolons/abnf-closer-of-a-bracket-opened-after-a-string]
 [test: state: later lines of a statement kept for a ; after a line separator]
+
+書かれたまま印字する行で、文の後に U+2028 か U+2029 が続く場合は、
+後の行は桁を保ちます。
+eventmodeling 図は、
+[Long lines](./eventmodeling.ja.md#long-lines) が挙げる行の桁を保ちます。
+
+[test: flowchart: later lines of a statement kept for a ; before U+2028]
+[test: flowchart: later lines of a statement kept for a ; before U+2029]
+[test: an eventmodeling statement with a `;` that the line rule ignores and U+2028 after it is printed as written]
 
 行頭の空白が値の一部になる行も、桁を保ちます。
 `gantt`、`journey`、`sequence`、`C4`、`timeline` の図で、
@@ -28029,8 +28042,6 @@ railroad の `;` を含む行は [`;` を含む行](#-を含む行)に従いま�
 [fixture: railroad/semicolons/ebnf-word-unclosed-directive-lines]
 [fixture: railroad/semicolons/abnf-word-unclosed-directive-lines]
 [fixture: railroad/semicolons/peg-word-unclosed-directive-lines]
-
-最初の行の字下げは本文の1段に揃え、中身と2行目以降の列は書かれたままです。
 
 [test: railroad/semicolons/ir-style-comment-before-ls]
 [test: railroad/semicolons/ir-style-comment-after-ls]

@@ -2267,7 +2267,11 @@ Prettier もブロックの文をそう印字します。
 [fixture: accessibility-statements/direction-text-statement-on-its-own-line]
 
 その文が始まる行かテキストの行に `;` か `%%` があるときは、
-テキストを次の行に残し、行の字下げも書かれたまま残します。
+テキストを次の行に残します。
+行の字下げは書かれたまま残します。
+ただし `;` のために文が書かれたまま残るときは、
+後の行を [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)のとおりに、
+字下げします。
 行の中の空白は、ふつうに整えます。
 `accDescr {x}    accTitle:` は、`accDescr { x } accTitle:` になります。
 `;` は行全体と一緒に読まれます。
@@ -2282,6 +2286,7 @@ Prettier もブロックの文をそう印字します。
 [fixture: accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]
 [fixture: accessibility-statements/direction-text-whitespace-in-the-line-formatted]
+[fixture: accessibility-statements/direction-style-text-line-indented-kept]
 
 行頭の `}` より前にある閉じたディレクティブと、
 閉じたディレクティブの前にある閉じていないディレクティブは、

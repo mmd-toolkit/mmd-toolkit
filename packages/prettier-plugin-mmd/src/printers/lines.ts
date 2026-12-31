@@ -5,6 +5,7 @@ import type { MermaidAst } from "../parser.ts"
 import type { ItemRun } from "./gap.ts"
 import { readGapElement } from "./gap.ts"
 import { holdsKeptSemicolon } from "./kept-lines.ts"
+import { minOf } from "./collections.ts"
 import { childrenOf, walk } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
@@ -280,17 +281,22 @@ export function printWrittenLines(
     while (isSpaceOrTab(line[from])) from++
     const rest = line.slice(from)
     let level = 1
+    // A line that goes on inside a token, a string, or a comment stands where
+    // the line that started it does.
+    const covering = findCoveringStart(source, lineBreak)
     // Prettier removes the whitespace before a `hardline`, so after a line
     // that ends with some the next one keeps its column.
     if (
       rest === "" ||
       previous.endsWith(" ") ||
       previous.endsWith("\t") ||
-      isCovered(source, lineBreak) ||
+      covering !== undefined ||
       isColumnOfValue(source, lineStart, from)
-    )
+    ) {
+      if (covering !== undefined)
+        level = levels[findFirstIndex(lineStarts, (at) => at > covering) - 1]
       parts.push(literalline, replaceEndOfLine(line))
-    else {
+    } else {
       // A line of `;` stands with the first line, and a closing with the line
       // that opens its bracket.
       if (isOnlySemicolons(rest)) level = 0
@@ -486,11 +492,20 @@ function leavesOf(source: Source): Leaves {
  * one, can go over lines also where a comment stands in its value.
  */
 function isCovered(source: Source, at: number): boolean {
-  return (
-    findTokenAt(source, at) !== undefined ||
-    findTriviaAt(source, at) !== undefined ||
-    findCoveringRange(leavesOf(source).ranges, at) !== undefined
-  )
+  return findCoveringStart(source, at) !== undefined
+}
+
+/**
+ * Where what holds the character at `at` starts: the first of the token, the
+ * comment or directive, and the node that do, as `isCovered` says.
+ */
+function findCoveringStart(source: Source, at: number): number | undefined {
+  const starts = [
+    findTokenAt(source, at)?.range[0],
+    findTriviaAt(source, at)?.range[0],
+    findCoveringRange(leavesOf(source).ranges, at)?.[0],
+  ].filter((start) => start !== undefined)
+  return starts.length === 0 ? undefined : minOf(starts)
 }
 
 /**

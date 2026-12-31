@@ -5267,10 +5267,10 @@ multi-line-statements/click-comment-after-keyword] [fixture:
 multi-line-statements/click-line-rule-after-id-kept]
 
 A line break inside a string is part of the string, which is printed as written,
-and no later line of the statement is indented. Indenting a later line inside a
-string would change what a click does: in every version that counts, the link of
-`click C "x`, a line break, and `y"` goes to `xy`, and with four spaces before
-`y"` to `x`, four spaces, and `y` (see
+and a later line that goes on inside it is not indented. Indenting a later line
+inside a string would change what a click does: in every version that counts,
+the link of `click C "x`, a line break, and `y"` goes to `xy`, and with four
+spaces before `y"` to `x`, four spaces, and `y` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A line break at the start or the end of an argument of a call is joined with the
 whitespace there, and a line break inside an argument stays: the function gets
