@@ -216,22 +216,27 @@ direction 行はそれより前へは届きません。
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 
 [fixture: statements-one-per-line/word-before-ignored-semicolon]
+[fixture: statements-one-per-line/value-word-before-ignored-semicolon]
 
-文やサブグラフの名前の終わりの `accTitle`、`accDescr`、
-`direction` の後の `;` で、
+文やサブグラフの名前の終わりの `accTitle`、`accDescr` の後の `;` で、
 その後の `end` が自分の行に移って初めて規則が無視するものも、
 `;` と `end` の間が空白だけなら同じです。
-サブグラフの中の `x["style:#y"]; w-->direction; end;` では、
+サブグラフの中の `x["style:#y"]; w-->accTitle; end;` では、
 1 回目の整形で行を分けます。
 間にディレクティブか空の説明ブロックがある所では、行はまとめたままにします。
 
-[fixture: statements-one-per-line/direction-semicolon-before-a-moved-end]
 [fixture: statements-one-per-line/acctitle-semicolon-before-a-moved-end]
 [fixture: statements-one-per-line/accdescr-semicolon-before-a-moved-end]
+
+`direction` の後の `;` も、`end` の前では取り除きます。
+`end` は方向の値ではないからです。
+間にディレクティブか空の説明ブロックがある所でも同じです。
+
+[fixture: statements-one-per-line/direction-semicolon-before-a-moved-end]
 [fixture: statements-one-per-line/direction-semicolon-before-three-moved-ends]
 [fixture: statements-one-per-line/direction-semicolon-of-a-subgraph-name-before-a-moved-end]
-[fixture: statements-one-per-line/direction-semicolon-kept-before-a-directive-and-a-moved-end]
-[fixture: statements-one-per-line/direction-semicolon-kept-before-a-description-block-and-a-moved-end]
+[fixture: statements-one-per-line/direction-semicolon-before-a-directive-and-a-moved-end]
+[fixture: statements-one-per-line/direction-semicolon-before-a-description-block-and-a-moved-end]
 [test: flowchart: a `;` after `direction` before moved ends goes with the U+2028 line]
 
 サブグラフの `end` と、その行で始まる `direction` 文は、2 行に分けて印字します。
@@ -1538,10 +1543,14 @@ flowchart LR
   I[style:#x;] --> J; --> L
 ```
 
-文が id `accTitle`、`accDescr`、`direction`、`click`、`call`、`href` のどれか、
-または `direction` で終わる id で終わり、次の文との間を `;` が区切るときも、
-文を行にまとめ、`;` をその位置に残します。
+文が id `accTitle`、`accDescr`、`click`、`call`、`href` のどれかで終わり、
+次の文との間を `;` が区切るときも、文を行にまとめ、`;` をその位置に残します。
 id が `A-->call;` のようにリンクの末尾にあるときも同じです。
+文が id `direction` か `direction` で終わる id で終わり、
+`;` の次の文字列が方向の値 (`TB`、`BT`、`RL`、`LR`、`TD`) のときも同じです。
+そこで改行すると、mermaid.js は 2 行を方向の行として読みます。
+値が続かなければ、文はそれぞれの行に置きます。
+`A-->direction;B` は `A --> direction` と `B` に印字します。
 数の後の語も同じです。
 `v` と `*` の後の語も同じです。
 `A-->1click`、`A--x1click`、`A-->v*click` の数字、`v`、`*` は、
@@ -1565,6 +1574,7 @@ subgraph の外の `A-->1accDescr;;:` は、2 つ目の `;` が落ちるので�
 1 行のままにします。
 
 [fixture: statements-one-per-line/semicolon-after-word-between-others-kept]
+[fixture: statements-one-per-line/direction-before-other-text]
 [fixture: statements-one-per-line/semicolon-after-link-to-word-kept]
 [fixture: statements-one-per-line/semicolon-after-word-not-at-end-split]
 [fixture: statements-one-per-line/semicolon-after-word-before-a-moved-end-kept]
@@ -1721,11 +1731,14 @@ flowchart LR
 文では（[文の文脈](../../spec/docs/diagrams/flowchart.ja.md#文の文脈)を参照）、
 頂点の id の後と同じく、`click`、`call`、`href` は、
 改行を含む空白が後に続くとキーワードになります。
-一覧のほかの単語 `accTitle`、`accDescr`、`direction` は、
+一覧のほかの単語 `accTitle`、`accDescr` は、
 文のテキストと一覧を共用しているために入っています。
 そこで `;` を残しても、mermaid.js が読むものは変わりません。
+`direction` で終わる名前の後の `;` は、id の後と同じく、
+方向の値が続くときだけ残ります。
 
 [fixture: statements-one-per-line/semicolon-after-name-word-kept]
+[fixture: statements-one-per-line/direction-name-before-value]
 [corpus fixture: flowchart/name-semicolon-whitespace-0c9483e4]
 [corpus fixture: flowchart/name-semicolon-whitespace-0fd5a434]
 [corpus fixture: flowchart/name-semicolon-whitespace-05fd0f99]
