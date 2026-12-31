@@ -20178,13 +20178,21 @@ go below the header too, unless the line break would change which `;` the rule
 ignores. They stay together on their line, and a directive between the header
 and the first of them stays before it, as on a line without a `;`:
 `sequenceDiagram %%{init: {}}%% title: style:#c;d;` is printed as
-`sequenceDiagram` and `%%{init: {}}%% title: style:#c;d;` on the next line.
+`sequenceDiagram` and `%%{init: {}}%% title: style:#c;d;` on the next line. So
+does a line that is printed as written: `xychart x-axis ["style:#x"];;` is
+printed as `xychart` and `x-axis ["style:#x"];;` on the next line.
 
 [fixture:
 sequence/statements-one-per-line/semicolon-line-after-the-header-moved]
 [fixture:
 sequence/statements-one-per-line/semicolon-line-after-the-header-directive-moved]
 [fixture: xychart/statements-one-per-line/line-rule-line-after-the-header-moved]
+[fixture:
+sequence/statements-one-per-line/two-semicolons-line-after-the-header-moved]
+[fixture:
+xychart/statements-one-per-line/two-semicolons-line-after-the-header-moved]
+[fixture:
+sequence/multi-line-values/block-before-two-semicolons-on-header-line-moved]
 
 The statement stays on the line of the header in these cases:
 
@@ -21049,9 +21057,10 @@ line that holds
   the two are next to each other for the rule, which ignores only the last `;`
   of the line: dropping the last one makes the one before it the ignored one,
   and a message text `style:#x`, with `;;` after a directive, changes into
-  `style:`. In a string, the `;` that the rule ignores and the `;` beside it are
-  the text of the string, which is printed as written, so the line is formatted
-  as any other: `0:"style x fill:#f00;;"` in a packet diagram is printed
+  `style:`. In a string, also in one that a directive cuts, the `;` that the
+  rule ignores and the `;` beside it are the text of the string, which is
+  printed as written, so the line is formatted as any other:
+  `0:"style x fill:#f00;;"` in a packet diagram is printed
   `0: "style x fill:#f00;;"`. A sankey diagram prints every `;`, so it has
   nothing to protect, and formats such a line as any other: `a , style:#x , 1;;`
   is printed `a,style:#x,1;;`. An ishikawa diagram and the `accTitle:` and
@@ -21075,7 +21084,15 @@ line that holds
   U+2028 or U+2029 stands before it.
 
   [fixture: packet/semicolons/semicolons-trigger] [fixture:
-  sankey/commas/semicolons-next-to-each-other-formatted] [fixture:
+  packet/semicolons/semicolons-trigger-cut-by-a-directive] [fixture:
+  flowchart/statements-one-per-line/compat-string-semicolons-around-a-directive-formatted]
+  [fixture:
+  flowchart/statements-one-per-line/compat-string-semicolons-after-an-attribute-quote-formatted]
+  [fixture:
+  flowchart/statements-one-per-line/compat-string-semicolons-before-text-formatted]
+  [fixture:
+  architecture/statements-one-per-line/string-semicolons-inside-brackets-formatted]
+  [fixture: sankey/commas/semicolons-next-to-each-other-formatted] [fixture:
   flowchart/statements-one-per-line/compat-string-semicolons-formatted]
   [fixture:
   sequence/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]

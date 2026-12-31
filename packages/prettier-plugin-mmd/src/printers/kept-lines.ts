@@ -64,7 +64,11 @@ import {
   printsBarePercentsBetween,
 } from "./gap.ts"
 import type { TextEdit } from "./layout.ts"
-import { toAsciiLowerCase, spansLinesThatCannotJoin } from "./layout.ts"
+import {
+  childrenOf,
+  toAsciiLowerCase,
+  spansLinesThatCannotJoin,
+} from "./layout.ts"
 import {
   findQuadrantKeptLines,
   leavesSemicolonLine,
@@ -1443,22 +1447,38 @@ export function findLinesWithEndDecidedBySemicolon(
   return lines
 }
 
+const semicolonsInStringsBySource = new WeakMap<Source, ReadonlySet<number>>()
+
 /**
  * The `;` that the line rule ignores inside a string: it cuts the string, so
- * the `;`, with those next to it, stand between two of its fragments.
+ * the `;`, with those and the directives next to it, stand between two of its
+ * fragments, within one node that has no child nodes, such as a string literal
+ * or a label. The node, not a quote at the end of a fragment, tells that the two
+ * belong together: such a quote need not close the string, as that of an HTML
+ * attribute in a flowchart label.
  */
 function findSemicolonsInStrings(source: Source): ReadonlySet<number> {
+  const cached = semicolonsInStringsBySource.get(source)
+  if (cached !== undefined) return cached
   const found = new Set<number>()
-  let afterFragment = false
-  let run: number[] = []
-  for (const { type, range } of source.root.tokens) {
-    if (type === "IgnoredSemicolon") {
-      if (afterFragment) run.push(range[0])
-      continue
+  semicolonsInStringsBySource.set(source, found)
+  if (source.ignoredSemicolons.size === 0) return found
+  for (const { range } of findNodes(
+    source.root.body,
+    (node) => childrenOf(node).length === 0,
+  )) {
+    let run: number[] = []
+    let followsFragment = false
+    for (const token of findTokensBetween(source, range[0], range[1])) {
+      if (token.type === "Directive") continue
+      if (token.type === "IgnoredSemicolon") {
+        if (followsFragment) run.push(token.range[0])
+        continue
+      }
+      followsFragment = token.type === "StringFragment"
+      if (followsFragment) for (const offset of run) found.add(offset)
+      run = []
     }
-    if (type === "StringFragment") for (const offset of run) found.add(offset)
-    run = []
-    afterFragment = type === "StringFragment"
   }
   return found
 }
@@ -2658,11 +2678,12 @@ export function keepsIgnoredSemicolons(
 /**
  * Whether the statement that shares the line of the header, which ends at
  * `headerEnd`, starts a line of its own although that line keeps its
- * statements together: mermaid.js ignores the same `;` with the line break
- * after the header as without it (docs/compatibility.md, Lines that hold a
- * `;`). `firstStart` is where the statement starts.
+ * statements together or is printed as written: mermaid.js ignores the same
+ * `;` with the line break after the header as without it
+ * (docs/compatibility.md, Lines that hold a `;`). `firstStart` is where the
+ * statement starts.
  */
-export function splitsKeptHeaderLine(
+function splitsKeptHeaderLine(
   source: Source,
   kept: KeptLines,
   headerEnd: number,
@@ -2670,59 +2691,81 @@ export function splitsKeptHeaderLine(
 ): boolean {
   const line = lineStartOf(source, headerEnd - 1)
   return (
-    kept.joined.has(line) &&
-    !kept.verbatim.has(line) &&
+    (kept.joined.has(line) || kept.verbatim.has(line)) &&
     !spansLines(source, headerEnd, firstStart) &&
     keepsIgnoredSemicolons(source, line, undefined, [headerEnd, firstStart])
   )
 }
 
 /**
- * Whether the statement that starts at `start` is the first of a sequence
- * diagram, a quadrant chart, or an XY chart, written on the line of the header,
- * and goes below the header (see `splitsKeptHeaderLine`, and for a quadrant
- * chart `leavesSemicolonLine`).
+ * Whether the printer of a sequence diagram, a quadrant chart, or an XY chart
+ * takes the first statement off the line of the header although that line
+ * keeps its statements together or is printed as written (see
+ * `splitsKeptHeaderLine`, and for a quadrant chart `leavesSemicolonLine`). A
+ * statement on a line that nothing keeps goes below the header without it.
  */
-export function movesBelowHeader(source: Source, start: number): boolean {
+export function movesBelowHeader(source: Source): boolean {
   const { body } = source.root
-  if (
-    body.type !== "SequenceDiagram" &&
-    body.type !== "QuadrantDiagram" &&
-    body.type !== "XychartDiagram"
+  const headerEnd = findHeaderEnd(source)
+  if (headerEnd === undefined) return false
+  if (body.type === "QuadrantDiagram")
+    return leavesSemicolonLine(source, headerEnd, body.body[0])
+  const first =
+    body.type === "XychartDiagram"
+      ? xychartBlockStatements(body)[0]
+      : body.type === "SequenceDiagram"
+        ? body.body[0]
+        : undefined
+  return splitsKeptHeaderLine(
+    source,
+    body.type === "XychartDiagram"
+      ? findXychartKeptLines(source)
+      : findSequenceKeptLines(source),
+    headerEnd,
+    first?.range[0] ?? source.text.length,
   )
-    return false
-  if (body.body[0]?.range[0] !== start) return false
-  const header = findTokensBetween(source, lineStartOf(source, start), start)
+}
+
+/**
+ * Whether the statement that starts at `start` stands right after the header
+ * on its line and goes below it: the line is one that nothing keeps, or the
+ * printer takes the statement off it (see `movesBelowHeader`). A `;` that
+ * stays between them keeps standing before the statement, and a header written
+ * again is a statement.
+ */
+export function movesFromRightAfterHeader(
+  source: Source,
+  start: number,
+): boolean {
+  const line = lineStartOf(source, start)
+  const before = findTokensBetween(source, line, start)
     .filter((token) => token.type !== "Directive")
     .at(-1)
-  // The statement must follow the header of the diagram. A `;` that stays
-  // between them keeps standing before it, and a header written again is a
-  // statement.
-  const headerEnd =
-    body.type === "XychartDiagram"
-      ? body.headers[0].range[1]
-      : findStructuralToken(source, body.range[0])?.range[1]
-  if (header === undefined || header.range[1] !== headerEnd) return false
+  if (before === undefined || before.range[1] !== findHeaderEnd(source))
+    return false
+  const { type } = source.root.body
   const kept =
-    body.type === "SequenceDiagram"
+    type === "SequenceDiagram"
       ? findSequenceKeptLines(source)
-      : body.type === "QuadrantDiagram"
+      : type === "QuadrantDiagram"
         ? findQuadrantKeptLines(source)
         : findXychartKeptLines(source)
-  const line = lineStartOf(source, header.range[0])
-  // The printer of a quadrant chart asks this of the first statement, also on a
-  // line that holds what is printed as written.
-  if (
-    body.type === "QuadrantDiagram" &&
-    leavesSemicolonLine(source, headerEnd, body.body[0])
-  )
-    return true
   return (
-    !kept.verbatim.has(line) &&
-    (!kept.joined.has(line) ||
-      (body.type !== "QuadrantDiagram" &&
-        splitsKeptHeaderLine(source, kept, headerEnd, start)))
+    (!kept.joined.has(line) && !kept.verbatim.has(line)) ||
+    movesBelowHeader(source)
   )
+}
+
+/**
+ * Where the header of a sequence diagram, a quadrant chart, or an XY chart
+ * ends; undefined for another diagram type.
+ */
+function findHeaderEnd(source: Source): number | undefined {
+  const { body } = source.root
+  if (body.type === "XychartDiagram") return body.headers[0].range[1]
+  if (body.type !== "SequenceDiagram" && body.type !== "QuadrantDiagram")
+    return undefined
+  return findStructuralToken(source, body.range[0])?.range[1]
 }
 
 /**

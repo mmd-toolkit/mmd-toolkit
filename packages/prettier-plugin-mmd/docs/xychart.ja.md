@@ -130,17 +130,26 @@ mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、そ�
 `xychart title "style:#c;d" line [1];` は、`xychart` と、
 次の行の `title "style:#c;d" line [1];` に印字します。
 行の末尾にある、規則が無視する `;` は落とします。
+ただし、次の 2 つの場合は残します。
+`title "style:#c;d" line [1];` のように、
+落とすと行に残る `;` が無視される側になる場合と、
+`;` が閉じていないディレクティブを終わらせる場合です。
+次の行に `line [2]` がある `title "style:#x" line [1] %%{x:y;` では、
+`;` がないと、ディレクティブが改行まで取ります。
+どちらも、
+[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行) のとおりです。
 [フローチャート](./flowchart.ja.md#セミコロン)と
 [スイムレーン](./flowchart.ja.md#セミコロン)でも、
 この行末の無視される `;` を落とすので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
-印字した行には規則が読む `;` がないので、その空白はほかと同じに整え、
-続けて並ぶ値の間と値リストの前は、
+落とした場合は、印字した行に規則が読む `;` がないので、
+その空白はほかと同じに整え、続けて並ぶ値の間と値リストの前は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 続けて並ぶ値の間の空白とタブを印字するように、空白 1 つにします。
 
 [fixture: statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together]
+[fixture: statements-one-per-line/line-rule-line-ending-semicolon-after-unclosed-directive-kept]
 [fixture: statements-one-per-line/line-rule-title-plot-gap-one-space]
 [fixture: statements-one-per-line/line-rule-line-after-the-header-moved]
 [fixture: statements-one-per-line/line-rule-line-gap-between-colon-and-hash-touching-kept]

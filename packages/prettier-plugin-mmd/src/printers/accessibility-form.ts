@@ -1,7 +1,7 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import {
-  movesBelowHeader,
+  movesFromRightAfterHeader,
   type KeptLines,
   editsChangeSemicolons,
   findSemicolonLines,
@@ -322,7 +322,7 @@ function readBlockText(
   // braces there. One that goes below the header of its line does not.
   const startsItsLine =
     !diagramBodiesWithSeparatingSemicolons.has(source.root.body.type) ||
-    movesBelowHeader(source, statement.range[0]) ||
+    movesFromRightAfterHeader(source, statement.range[0]) ||
     findTokensBetween(
       source,
       lineStartOf(source, statement.range[0]),

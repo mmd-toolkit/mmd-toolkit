@@ -20337,10 +20337,16 @@ sequence 図と XY chart のヘッダーの行に書いた文も、
 `;` のない行と同じく、その文の前に置きます。
 `sequenceDiagram %%{init: {}}%% title: style:#c;d;` は、`sequenceDiagram` と、
 次の行の `%%{init: {}}%% title: style:#c;d;` に印字します。
+書かれたまま印字する行も同じです。
+`xychart x-axis ["style:#x"];;` は、`xychart` と、
+次の行の `x-axis ["style:#x"];;` に印字します。
 
 [fixture: sequence/statements-one-per-line/semicolon-line-after-the-header-moved]
 [fixture: sequence/statements-one-per-line/semicolon-line-after-the-header-directive-moved]
 [fixture: xychart/statements-one-per-line/line-rule-line-after-the-header-moved]
+[fixture: sequence/statements-one-per-line/two-semicolons-line-after-the-header-moved]
+[fixture: xychart/statements-one-per-line/two-semicolons-line-after-the-header-moved]
+[fixture: sequence/multi-line-values/block-before-two-semicolons-on-header-line-moved]
 
 次の場合、文はヘッダーの行に残ります。
 
@@ -21072,7 +21078,8 @@ ishikawa 図と sankey 図、use case 図の `accTitle:` と `accDescr:` の行�
   最後の `;` を落とすと、その前の `;` が無視されるものになり、
   ディレクティブの後に `;;` があるメッセージのテキスト `style:#x` が、
   `style:` に変わります。
-  文字列の中では、規則が無視する `;` も隣の `;` も文字列のテキストで、
+  文字列の中では、ディレクティブが割る文字列でも、
+  規則が無視する `;` も隣の `;` も文字列のテキストで、
   文字列は書かれたまま印字するので、行はほかの行と同じように整形します。
   packet 図の `0:"style x fill:#f00;;"` は、
   `0: "style x fill:#f00;;"` と印字します。
@@ -21107,6 +21114,11 @@ ishikawa 図と sankey 図、use case 図の `accTitle:` と `accDescr:` の行�
   U+2028 も U+2029 もなく、`;` がディレクティブを終わらせる形も同じです。
 
   [fixture: packet/semicolons/semicolons-trigger]
+  [fixture: packet/semicolons/semicolons-trigger-cut-by-a-directive]
+  [fixture: flowchart/statements-one-per-line/compat-string-semicolons-around-a-directive-formatted]
+  [fixture: flowchart/statements-one-per-line/compat-string-semicolons-after-an-attribute-quote-formatted]
+  [fixture: flowchart/statements-one-per-line/compat-string-semicolons-before-text-formatted]
+  [fixture: architecture/statements-one-per-line/string-semicolons-inside-brackets-formatted]
   [fixture: sankey/commas/semicolons-next-to-each-other-formatted]
   [fixture: flowchart/statements-one-per-line/compat-string-semicolons-formatted]
   [fixture: sequence/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]

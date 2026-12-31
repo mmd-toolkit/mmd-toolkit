@@ -4,12 +4,10 @@ import type { AtomLayout } from "./atoms.ts"
 import { printAtoms } from "./atoms.ts"
 import type { BlockRules } from "./blocks.ts"
 import { openingLine, printBlock, printDiagramBlock } from "./blocks.ts"
+import { movesBelowHeader } from "./kept-lines.ts"
 import { expectToken, findLayoutEnd, layoutKeywordHeader } from "./layout.ts"
 import { indentationOf } from "./lines.ts"
-import {
-  findQuadrantKeptLines,
-  leavesSemicolonLine,
-} from "./quadrant-kept-lines.ts"
+import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
 import {
   findQuadrantPrintedEnd,
   layoutQuadrantStatement,
@@ -49,11 +47,7 @@ export function printQuadrant(
   )
   const headerLayout = layoutKeywordHeader(source, keyword)
   const headerEnd = findLayoutEnd(headerLayout)
-  const keepsOpeningLine = !leavesSemicolonLine(
-    source,
-    headerEnd,
-    diagram.body.at(0),
-  )
+  const keepsOpeningLine = !movesBelowHeader(source)
   const block = printBlock(
     diagram.body.map((statement) =>
       printLine(

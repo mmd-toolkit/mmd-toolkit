@@ -2042,11 +2042,15 @@ export function protectSemicolonPrefixes(
   atoms: readonly Atom[],
   structuralSemicolons: ReadonlySet<number> = new Set(),
   spaced: ReadonlySet<number> = new Set(),
-  keepsBreaksBesideTrivia = false,
+  {
+    keepsBreaksBesideTrivia = false,
+  }: { readonly keepsBreaksBesideTrivia?: boolean } = {},
 ): Atom[] {
   if (
-    (!keepsBreaksBesideTrivia || hasBreakThatCanJoin(source, start, end)) &&
-    joiningChangesIgnoredSemicolon(source, start, end, spaced)
+    keepsLinesForLineRule(source, start, end, {
+      spaced,
+      keepsBreaksBesideTrivia,
+    })
   ) {
     return protectWholePrefixes(source, start, end, atoms, structuralSemicolons)
   }
@@ -2070,6 +2074,30 @@ export function protectSemicolonPrefixes(
     position = stop + 1
   }
   return withKept(atoms, kept)
+}
+
+/**
+ * Whether the statement from `start` to `end` keeps its lines for the line
+ * rule: joining them, with a space at each offset of `spaced`, could change
+ * which `;` the rule ignores. With `keepsBreaksBesideTrivia`, a statement
+ * without a line break that can be joined is never joined, so it keeps nothing.
+ */
+export function keepsLinesForLineRule(
+  source: Source,
+  start: number,
+  end: number,
+  {
+    spaced,
+    keepsBreaksBesideTrivia = false,
+  }: {
+    readonly spaced?: ReadonlySet<number>
+    readonly keepsBreaksBesideTrivia?: boolean
+  } = {},
+): boolean {
+  return (
+    (!keepsBreaksBesideTrivia || hasBreakThatCanJoin(source, start, end)) &&
+    joiningChangesIgnoredSemicolon(source, start, end, spaced)
+  )
 }
 
 /**

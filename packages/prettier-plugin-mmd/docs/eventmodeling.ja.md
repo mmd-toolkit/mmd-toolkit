@@ -1755,13 +1755,16 @@ Db も持たないためです（詳しくは
 また、コメントの横の空白を足すか落とすと、
 mermaid.js の行の規則が無視する `;` が変わる場合は、
 そこの空白を書かれたままにします。
-文の行をつなぐとそれが変わる場合は、その文のコメントの横に空白があるかどうかを、
-書かれたままにします。
+行をつなぐとそれが変わるために文が行を保つ場合は、
+その文のコメントの横に空白があるかどうかを、書かれたままにします。
 ただし、前の部分に接するコメントの前には、ほかと同じに空白を 1 つ置き、
 空白の連なりは 1 つにします。
 次の行に `{:#x;}` がある `tf/*a*/01 evt style` は、
 `tf /*a*/01 evt style` と印字します。
 [Semicolons](#semicolons) を参照してください。
+文の改行がどれもつなげられない場合、空白はほかと同じです。
+次の行に `/*#x*/{a;}` がある `tf 01 evt /*style:*/Alpha` の 1 行目は、
+`tf 01 evt /*style:*/ Alpha` と印字します。
 
 [fixture: eventmodeling/comments/comment-line-rule-space-after-name]
 [fixture: eventmodeling/comments/comment-line-rule-before-data-block]
@@ -1769,6 +1772,7 @@ mermaid.js の行の規則が無視する `;` が変わる場合は、
 [fixture: eventmodeling/comments/comment-line-rule-around-arrow]
 [fixture: eventmodeling/comments/comment-line-rule-in-type-tag]
 [fixture: eventmodeling/comments/comment-line-rule-next-line]
+[fixture: eventmodeling/comments/comment-line-rule-break-not-joinable-spaced]
 [fixture: eventmodeling/comments/comment-touching-directive-inside-line-kept]
 [fixture: eventmodeling/comments/comment-touching-directive-at-line-end-spaced]
 [fixture: eventmodeling/comments/comment-line-rule-lines-not-joined]
