@@ -32,6 +32,7 @@ import {
 import type { KeptLines } from "./kept-lines.ts"
 import {
   holdsJoiningRegion,
+  joinsStatement,
   holdsNoStatement,
   lineEndOf,
   lineStartOf,
@@ -817,7 +818,7 @@ function keepsGraphLines(
     (kept.joined.has(firstLine) && !standsAloneOnItsLine(source, start, end)) ||
     kept.verbatim.has(firstLine) ||
     kept.verbatim.has(lastLine) ||
-    holdsJoiningRegion(source, start, end) ||
+    holdsJoiningRegion(source, start, end, joinsStatement) ||
     spansLinesThatCannotJoin(source, start, end, { ignoresTrivia: true })
   )
 }

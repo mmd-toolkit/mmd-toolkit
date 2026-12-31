@@ -2679,6 +2679,11 @@ function lineBreaksOf(source: Source): LineBreaks {
   return found
 }
 
+/** Whether the region keeps the statement that holds it as written. */
+export function joinsStatement(region: JoiningRegion): boolean {
+  return region.continuesStatement !== true
+}
+
 /**
  * Whether a comment line of a region that joins lines starts in the range
  * from `start` to `end`. mermaid.js reads the text before and after the

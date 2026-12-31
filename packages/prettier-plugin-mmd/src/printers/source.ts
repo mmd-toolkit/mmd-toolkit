@@ -204,6 +204,12 @@ export interface JoiningRegion {
    * holds a `;`.
    */
   readonly endsValueLine?: true
+  /**
+   * Set where the region stands right before or after an arrow of a flowchart
+   * statement, where the statement may go on over lines: it joins nothing, and
+   * the statement is laid out with its comment line.
+   */
+  readonly continuesStatement?: true
 }
 
 /**
@@ -1477,6 +1483,50 @@ function findCommentRegions(
     return read.split("\n").slice(1).some(isBoxLine)
   }
 
+  /** Marks the regions where a flowchart statement goes on over lines. */
+  function markContinuedStatements(found: JoiningRegion[]): void {
+    const statements = findNodeRanges(
+      root,
+      (type) => type === "FlowchartVertexStatement",
+    )
+    const arrows = findNodeRanges(
+      root,
+      (type) => type === "FlowchartArrow" || type === "FlowchartOpeningArrow",
+    )
+    // An arrow, with the id before it, and the vertices that it leads to start
+    // a part of a statement, and what stands after an arrow is another one.
+    const starts = new Set(
+      [
+        ...arrows,
+        ...findNodeRanges(
+          root,
+          (type) => type === "FlowchartLink" || type === "FlowchartVertexGroup",
+        ),
+      ].map(([start]) => start),
+    )
+    const ends = new Set(arrows.map(([, end]) => end))
+    // The comments and directives beside a region are no part of its place.
+    const read = root.tokens.filter(
+      (token) => token.type !== "Directive" && token.value.trim() !== "",
+    )
+    for (const [index, region] of found.entries()) {
+      const next =
+        read[findFirstIndex(read, (token) => token.range[0] >= region.end)]
+      const previous =
+        read[findFirstIndex(read, (token) => token.range[1] > region.start) - 1]
+      if (
+        (starts.has(next?.range[0] ?? -1) ||
+          ends.has(previous?.range[1] ?? -1)) &&
+        findCoveringRange(statements, region.start, region.end) !== undefined
+      )
+        found[index] = {
+          ...region,
+          hasTextAfter: false,
+          continuesStatement: true,
+        }
+    }
+  }
+
   // A title or an accessibility line ends at a line break, so the regions that
   // start on one join nothing where no text follows them (see
   // `diagramBodiesWithEndedValueLines`).
@@ -1496,6 +1546,8 @@ function findCommentRegions(
         }
     first = last + 1
   }
+  if (regions.length > 0 && root.body.type === "FlowchartDiagram")
+    markContinuedStatements(joining)
   const apart = new Set<Comment>()
   if (root.body.type === "StateDiagram") splitAfterHashComments(joining)
   return { all, joining, apart }
