@@ -24752,9 +24752,9 @@ the comment region stands before the entity on it (see
 [Multi-line statements](./er.md#multi-line-statements)). The spaces and tabs at
 the end of the last line of text of an accessibility description block are
 dropped on such a line too where only whitespace follows up to a `}` on a line
-of its own, except in a flowchart and a swimlane diagram, and in a timeline with
-a direction for a block that starts on the header line or on the line where such
-a block ends (see
+of its own, except in a flowchart and a swimlane diagram, in a C4 diagram for a
+block that holds a `;`, and in a timeline with a direction for a block that
+starts on the header line or on the line where such a block ends (see
 [Whitespace at the end of a line of a description block](#whitespace-at-the-end-of-a-line-of-a-description-block)
 and [Header and direction](./timeline.md#header-and-direction)). A mindmap root
 on the line of the header moves to a line of its own where keeping it there
