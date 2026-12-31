@@ -333,8 +333,8 @@ on three lines in JavaScript, and `a:`, `# c`, and `b` in YAML. A `%%` comment
 also needs both line breaks: the text after it on its line would be removed with
 it, and not every diagram type reads a `%%` after other text as a comment.
 
-[fixture: journey/multi-line-statements/comment-line-inside-kept] [fixture:
-sequence/multi-line-statements/autonumber-directive-continuation]
+[fixture: journey/multi-line-statements/comment-line-inside-title-indented]
+[fixture: sequence/multi-line-statements/autonumber-directive-continuation]
 
 The text of a comment, after its mark, is printed as written, with the
 whitespace at its start and the runs of whitespace inside it: Prettier prints
@@ -1139,7 +1139,23 @@ as part of an HTML attribute (see
 - In `includes` and `excludes` of a Gantt chart, an empty item is left out with
   its comma: `includes ,a,` is `includes a`. Such a comma separates nothing, and
   Prettier leaves it out of the arguments of GraphQL, where it means nothing
-  either. A list of commas alone is one comma, since the statement needs a list.
+  either. A list of commas alone is one comma, since the statement needs a list,
+  and a comma that ends a directive that is not closed stays.
+- In the list of a `class` statement of an agentflow diagram, an empty item is
+  left out with its comma: `class ,A,,B, c` is `class A,B c`. Such a comma
+  separates nothing, and Prettier leaves it out of the arguments of GraphQL,
+  where it means nothing either. A list of commas alone is one comma, since the
+  statement needs a list, and a comma that ends a directive that is not closed
+  stays.
+- A commit message of a gitGraph written as a bare string is printed after
+  `msg:`: `commit "fix"` is `commit msg: "fix"`. Every version that counts that
+  accepts the bare string draws the two forms the same, except where the added
+  `msg:` changes which `;` mermaid.js ignores on the line, which keeps the bare
+  string (see [Messages](./gitgraph.md#messages)), and the oldest rejects some
+  bare strings that it accepts after `msg:` (see
+  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+  The keyword says what the string is, where a bare string can be read as an id
+  or a tag.
 - A closed description block with text over lines has its braces on lines of
   their own: the two lines `accDescr {first` and `second}` are the four lines
   `accDescr {`, `first`, `second`, and `}`, which stand as
@@ -1257,11 +1273,6 @@ Until it does, the document of the diagram type says what it prints.
   and after the first in CSS. The formatter prints it so in every diagram type
   but treemap, treeView, and Venn diagrams (see
   [Directives between two statements](./compatibility.md#directives-between-two-statements)).
-- In the list of a `class` statement of an agentflow diagram, an empty item is
-  left out with its comma: `class ,A,,B, c` is `class A,B c`. Such a comma
-  separates nothing, and Prettier leaves it out of the arguments of GraphQL,
-  where it means nothing either. A list of commas alone is one comma, since the
-  statement needs a list.
 - A direction written as `<` or `^` in the header of an agentflow diagram, whose
   word no example of an agentflow header writes, is printed as the word, as rule
   3 prints `>` and `v` as `LR` and `TB`: `agentflow-beta <` is
@@ -1270,13 +1281,6 @@ Until it does, the document of the diagram type says what it prints.
   [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
   A word says the direction, where a symbol alone looks like a mark that was
   left unfinished.
-- A commit message of a gitGraph written as a bare string is printed after
-  `msg:`: `commit "fix"` is `commit msg: "fix"`. Every version that counts that
-  accepts the bare string draws the two forms the same, and the oldest rejects
-  some bare strings that it accepts after `msg:` (see
-  [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-  The keyword says what the string is, where a bare string can be read as an id
-  or a tag.
 - An arrow marker of an architecture diagram is written `<` on the left of the
   line and `>` on the right: `a:B >--< T:b` is `a:B <--> T:b`, and `a:R >-- L:b`
   is `a:R <-- L:b`. mermaid.js reads either character on either side as the head
