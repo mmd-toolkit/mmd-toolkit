@@ -2194,6 +2194,7 @@ mermaid.js が別の矢印と読むことがあるからです（`--%%{init: {}}
 [fixture: edge-labels/pipes-to-arrows-value-line-break-kept]
 [fixture: edge-labels/pipes-to-arrows-markdown-value-line-break-kept]
 [fixture: edge-labels/pipes-to-arrows-statement-as-written-kept]
+[fixture: edge-labels/pipes-to-arrows-statement-as-written-same-reading]
 [fixture: edge-labels/pipes-to-arrows-after-unclosed-directive-line]
 
 ほかのラベルは、書かれたパイプ形式か分割形式を保ちます。

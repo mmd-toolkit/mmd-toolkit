@@ -4718,11 +4718,11 @@ A swimlane link also stays between two arrows where writing its label between
 places: `A["style:"]-- t -->B["#x;"]` stays. A statement written on several
 lines is compared as its lines are printed, joined or not:
 ``A[style:]--a@-- "`#x;`"``, a line break, and `-->B` is printed
-``A[style:]--a@-- "`#x;`" --> B``. Where a line break inside the link stays, the
-label stays between the arrows too, since between `|` the break would be gone,
-as in `A[style:]-- x`, a line break, and `-->B["#y;"]`. Where the break before
-the link stays, the label moves, as in `A[style:]--a@`, a line break, and
-``-- "`#x;`" -->B``.
+``A[style:]--a@-- "`#x;`" --> B``. Where a line break between the tokens of the
+link stays, the label stays between the arrows too, since between `|` the break
+would be gone, as in `A[style:]-- x`, a line break, and `-->B["#y;"]`. Where the
+break before the link stays, the label moves, as in `A[style:]--a@`, a line
+break, and ``-- "`#x;`" -->B``.
 
 [fixture: link-label-form/swimlane-arrows-in-line-rule-semicolon-kept] [fixture:
 link-label-form/swimlane-markdown-arrows-in-line-rule-semicolon-kept] [fixture:
@@ -5286,11 +5286,12 @@ makes `classDef`, and the break stays. `A["style:#x;"]-->`, a line break, and
 `B` are joined.
 
 [fixture: multi-line-statements/line-rule-match-across-lines-kept] [fixture:
-multi-line-statements/line-rule-match-across-lines-directive-kept] [fixture:
-multi-line-statements/line-rule-match-across-lines-swimlane-kept] [test: U+2028
-before a link where the lines of a statement stay, in a flowchart] [fixture:
-multi-line-statements/line-rule-word-made-without-whitespace-kept] [fixture:
-multi-line-statements/line-rule-match-on-one-line-joined]
+multi-line-statements/line-rule-match-across-lines-final-semicolon-kept]
+[fixture: multi-line-statements/line-rule-match-across-lines-directive-kept]
+[fixture: multi-line-statements/line-rule-match-across-lines-swimlane-kept]
+[test: U+2028 before a link where the lines of a statement stay, in a flowchart]
+[fixture: multi-line-statements/line-rule-word-made-without-whitespace-kept]
+[fixture: multi-line-statements/line-rule-match-on-one-line-joined]
 
 In a `click` statement, a line that stays after its ids, as after a comment
 line, starts at the first column, since mermaid.js rejects whitespace there:

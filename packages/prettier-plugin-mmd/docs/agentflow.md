@@ -2042,6 +2042,7 @@ which `;` the line rule ignores.
 [fixture: edge-labels/pipes-to-arrows-value-line-break-kept] [fixture:
 edge-labels/pipes-to-arrows-markdown-value-line-break-kept] [fixture:
 edge-labels/pipes-to-arrows-statement-as-written-kept] [fixture:
+edge-labels/pipes-to-arrows-statement-as-written-same-reading] [fixture:
 edge-labels/pipes-to-arrows-after-unclosed-directive-line]
 
 Any other label keeps the pipe/split form it is written in, since split text can

@@ -4811,7 +4811,7 @@ swimlane 図のリンクは 2 本の矢印の間のままにします。
 複数行に書いた文は、行を、つなぐものはつないで、印字する形で比べます。
 ``A[style:]--a@-- "`#x;`"``、改行、
 `-->B` は ``A[style:]--a@-- "`#x;`" --> B`` と印字します。
-リンクの中の改行が残る所でも、ラベルは矢印の間に残ります。
+リンクのトークンの間の改行が残る所でも、ラベルは矢印の間に残ります。
 `|` の間に書くと、その改行がなくなるからです。
 `A[style:]-- x`、改行、`-->B["#y;"]` がその例です。
 リンクの前の改行が残る所では、ラベルは移ります。
@@ -5408,6 +5408,7 @@ multi-line-statements/direction-line-split-title-kept]
 `A["style:#x;"]-->`、改行、`B` は、つなぎます。
 
 [fixture: multi-line-statements/line-rule-match-across-lines-kept]
+[fixture: multi-line-statements/line-rule-match-across-lines-final-semicolon-kept]
 [fixture: multi-line-statements/line-rule-match-across-lines-directive-kept]
 [fixture: multi-line-statements/line-rule-match-across-lines-swimlane-kept]
 [test: U+2028 before a link where the lines of a statement stay, in a flowchart]
