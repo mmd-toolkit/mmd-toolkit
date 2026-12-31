@@ -179,13 +179,9 @@ function startsTextAfterLineBreak(source: Source, offset: number): boolean {
   const lines = findTextLines(source)
   const line = lines[findFirstIndex(lines, ({ range }) => range[1] >= offset)]
   if (line === undefined || line.range[0] >= offset) return false
-  const [start] = line.range
-  let position = offset
-  while (position > start && isWhitespace(source.text[position - 1])) position--
-  return (
-    source.text.slice(position, offset).includes("\n") &&
-    textRead(source, start, position).trim() === ""
-  )
+  // The line break may stand between two of those directives.
+  const before = textRead(source, line.range[0], offset)
+  return before.includes("\n") && before.trim() === ""
 }
 
 /**
@@ -274,12 +270,17 @@ function readTextLine(source: Source, node: Node): TextLine | null {
     start = colon.range[1]
   }
   let end = Math.max(start, node.range[1])
+  // Where another statement follows on the line with no `;` between them, as a
+  // node of a treeView does that a no-break space starts, the blanks before it
+  // are not of this statement alone, and the line stays.
+  const following = findStructuralToken(source, end)
   const limit = findSeparatingSemicolon(source, start) ?? source.text.length
   // A directive that holds a line break does not end the line.
   while (end < limit && !"\r\n".includes(source.text[end])) {
     const directive = findClosedDirectiveRangeStartingAt(source, end)
     end = directive === undefined ? end + 1 : directive[1]
   }
+  if (following !== undefined && following.range[0] < end) return null
   const isAcc = isAccTitle || !isTitle
   const drawn =
     !isAcc || type === "C4AccTitleStatement"
@@ -369,10 +370,20 @@ function lineEdits(
   // that are the same with spaces and tabs only.
   const isBlankBesideLeading =
     blanks === "any" || isAcc ? isInlineWhitespace : isSpaceOrTab
+  // Where directives touch the keyword or the `:`, the first whitespace after
+  // them is what separates it from the text, whichever character it is, and the
+  // layout leaves it out.
+  let touchedStop = from
+  for (const item of trivia) {
+    if (item.type !== "Directive" || item.range[0] !== touchedStop) break
+    touchedStop = item.range[1]
+  }
+  const separates =
+    touchedStop > from && isInlineWhitespace(source.text.charAt(touchedStop))
   const [leadingStop] = findTextSpan(
     source,
     trivia,
-    [from, to],
+    [separates ? touchedStop + 1 : from, to],
     isBlankBesideLeading,
   )
   const [wideStart] = findTextSpan(source, trivia, [from, to], isSpaceOrTab)
@@ -429,7 +440,7 @@ function lineEdits(
     if (goesOn) {
       // A comment that only directives stand before is one space after them,
       // whatever whitespace is written between.
-      let next = stop
+      let next = separates && stop === touchedStop ? stop + 1 : stop
       while (next < to && isBlankBesideLeading(source.text[next])) next++
       const isLeading = start <= leadingStop
       if (isLeading && startsComment(source, next))

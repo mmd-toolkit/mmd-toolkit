@@ -57535,6 +57535,36 @@ describe("a no-break space beside a line break after a directive", () => {
       "C4Context\n  title %%{x}%% %%{y}%% T\n",
     ],
     [
+      "a C4 title, U+2029 and percent signs after a directive that touches the keyword",
+      "C4Context\ntitle%%{x}%%\u2029%%\n",
+      "C4Context\n  title %%{x}%% %%\n",
+    ],
+    [
+      "a C4 title, U+2029 and a second directive after a directive that touches the keyword",
+      "C4Context\ntitle%%{x}%%\u2029%%{y}%%T\n",
+      "C4Context\n  title %%{x}%% %%{y}%% T\n",
+    ],
+    [
+      "a C4 accDescription, U+2028 and percent signs after a directive that touches the keyword",
+      "C4Context\naccDescription%%{x}%%\u2028%%\n",
+      "C4Context\n  accDescription %%{x}%% %%\n",
+    ],
+    [
+      "a C4 accDescription, U+2028 and a second directive after a directive that touches the keyword",
+      "C4Context\naccDescription%%{x}%%\u2028%%{y}%%T\n",
+      "C4Context\n  accDescription %%{x}%% %%{y}%% T\n",
+    ],
+    [
+      "a C4 accDescription, U+2029 and percent signs after a directive that touches the keyword",
+      "C4Context\naccDescription%%{x}%%\u2029%%\n",
+      "C4Context\n  accDescription %%{x}%% %%\n",
+    ],
+    [
+      "a C4 accDescription, U+2029 and a second directive after a directive that touches the keyword",
+      "C4Context\naccDescription%%{x}%%\u2029%%{y}%%T\n",
+      "C4Context\n  accDescription %%{x}%% %%{y}%% T\n",
+    ],
+    [
       "a venn title, U+2028 and a text after a directive that touches the keyword",
       "venn-beta\ntitle%%{x}%%\u2028T\n",
       "venn-beta\n  title %%{x}%% T\n",
@@ -57572,22 +57602,22 @@ describe("a no-break space beside a line break after a directive", () => {
     [
       "a sequence title, a no-break space and percent signs after a directive that touches the keyword",
       "sequenceDiagram\ntitle%%{x}%%\u00a0%%\n",
-      "sequenceDiagram\n  title %%{x}%%%%\n",
+      "sequenceDiagram\n  title %%{x}%% %%\n",
     ],
     [
       "a sequence title, a no-break space, a space, and percent signs after a directive that touches the keyword",
       "sequenceDiagram\ntitle%%{x}%%\u00a0 %% c\n",
-      "sequenceDiagram\n  title %%{x}%%%% c\n",
+      "sequenceDiagram\n  title %%{x}%% %% c\n",
     ],
     [
       "a sequence title:, a no-break space and percent signs after a directive that touches the colon",
       "sequenceDiagram\ntitle:%%{x}%%\u00a0%%\n",
-      "sequenceDiagram\n  title: %%{x}%%%%\n",
+      "sequenceDiagram\n  title: %%{x}%% %%\n",
     ],
     [
       "a sequence title, a line break and percent signs after a directive that touches the keyword",
       "sequenceDiagram\ntitle%%{x}%%\n%%\n",
-      "sequenceDiagram\n  title %%{x}%%%%\n",
+      "sequenceDiagram\n  title %%{x}%% %%\n",
     ],
     [
       "a sequence title, a no-break space, a directive, and a text after a directive that touches the keyword",
@@ -57597,32 +57627,182 @@ describe("a no-break space beside a line break after a directive", () => {
     [
       "a gantt title, a line break and percent signs after a directive that touches the keyword",
       "gantt\ntitle%%{x}%%\n%%\n",
-      "gantt\n  title %%{x}%%%%\n",
+      "gantt\n  title %%{x}%% %%\n",
     ],
     [
       "a gantt title, a no-break space and percent signs after a directive that touches the keyword",
       "gantt\ntitle%%{x}%%\u00a0%%\n",
-      "gantt\n  title %%{x}%%%%\n",
+      "gantt\n  title %%{x}%% %%\n",
     ],
     [
       "a journey title, a line break and percent signs after a directive that touches the keyword",
       "journey\ntitle%%{x}%%\n%%\n",
-      "journey\n  title %%{x}%%%%\n",
+      "journey\n  title %%{x}%% %%\n",
     ],
     [
       "a journey title, a no-break space and percent signs after a directive that touches the keyword",
       "journey\ntitle%%{x}%%\u00a0%%\n",
-      "journey\n  title %%{x}%%%%\n",
+      "journey\n  title %%{x}%% %%\n",
     ],
     [
       "a timeline title, a line break and percent signs after a directive that touches the keyword",
       "timeline\ntitle%%{x}%%\n%%\n",
-      "timeline\n  title %%{x}%%%%\n",
+      "timeline\n  title %%{x}%% %%\n",
     ],
     [
       "a timeline title, a no-break space and percent signs after a directive that touches the keyword",
       "timeline\ntitle%%{x}%%\u00a0%%\n",
-      "timeline\n  title %%{x}%%%%\n",
+      "timeline\n  title %%{x}%% %%\n",
+    ],
+    [
+      "a gantt title, a no-break space between two directives before percent signs",
+      "gantt\ntitle%%{x}%%\u00a0%%{w}%%%%\n",
+      "gantt\n  title %%{x}%% %%{w}%% %%\n",
+    ],
+    [
+      "a gantt title, two touching directives, a no-break space, and percent signs",
+      "gantt\ntitle%%{x}%%%%{w}%%\u00a0%%\n",
+      "gantt\n  title %%{x}%% %%{w}%% %%\n",
+    ],
+    [
+      "a drawn gantt title, a no-break space and percent signs after a directive",
+      'gantt\n%%{init: {"themeCSS": "text { white-space: pre }"}}%%\ntitle%%{x}%%\u00a0%%\n',
+      'gantt\n  %%{init: {"themeCSS": "text { white-space: pre }"}}%%\n  title %%{x}%%%%\n',
+    ],
+    [
+      "a gantt accTitle, a CRLF line break between directives before percent signs",
+      "gantt\r\naccTitle: %%{y}%%\r\n%%{z}%%%%%%{x}%%\r\n",
+      "gantt\n  accTitle: %%{y}%% %%{z}%% %% %%{x}%%\n",
+    ],
+    [
+      "a journey accTitle, a line break between directives before percent signs",
+      "journey\naccTitle: %%{y}%%\n%%{z}%%%%%%{x}%%\n",
+      "journey\n  accTitle: %%{y}%% %%{z}%% %% %%{x}%%\n",
+    ],
+    [
+      "a sequence accTitle, a line break between directives before percent signs",
+      "sequenceDiagram\naccTitle: %%{y}%%\n%%{z}%%%%%%{x}%%\n",
+      "sequenceDiagram\n  accTitle: %%{y}%% %%{z}%% %% %%{x}%%\n",
+    ],
+    [
+      "a C4 accTitle, a line break between directives before percent signs",
+      "C4Context\naccTitle: %%{y}%%\n%%{z}%%%%%%{x}%%\n",
+      "C4Context\n  accTitle: %%{y}%% %%{z}%% %% %%{x}%%\n",
+    ],
+    [
+      "a quadrant accTitle, a line break between directives before percent signs",
+      "quadrantChart\naccTitle: %%{y}%%\n%%{z}%%%%%%{x}%%\n",
+      "quadrantChart\n  accTitle: %%{y}%% %%{z}%% %% %%{x}%%\n",
+    ],
+    [
+      "a timeline accTitle, a line break between directives before percent signs",
+      "timeline\naccTitle: %%{y}%%\n%%{z}%%%%%%{x}%%\n",
+      "timeline\n  accTitle: %%{y}%% %%{z}%% %% %%{x}%%\n",
+    ],
+    [
+      "a treeView title and a node that a no-break space starts after a directive",
+      "treeView-beta\ntitle%%{x}%%\u00a0T\n",
+      "treeView-beta\n  title\n  %%{x}%%\u00a0T\n",
+    ],
+    [
+      "a treeView title and a node of percent signs that a no-break space starts",
+      "treeView-beta\ntitle%%{x}%%\u00a0%%\n",
+      "treeView-beta\n  title\n  %%{x}%%\u00a0%%\n",
+    ],
+    [
+      "a gantt title, a space and percent signs after a directive that touches the keyword",
+      "gantt\ntitle%%{x}%% %%\n",
+      "gantt\n  title %%{x}%% %%\n",
+    ],
+    [
+      "a gantt title, a tab and percent signs after a directive that touches the keyword",
+      "gantt\ntitle%%{x}%%\t%%\n",
+      "gantt\n  title %%{x}%% %%\n",
+    ],
+    [
+      "a drawn gantt title, a line break and percent signs after a directive",
+      'gantt\n%%{init: {"themeCSS": "text { white-space: pre }"}}%%\ntitle%%{x}%%\n%%\n',
+      'gantt\n  %%{init: {"themeCSS": "text { white-space: pre }"}}%%\n  title %%{x}%%%%\n',
+    ],
+    [
+      "a journey title, a space and percent signs after a directive that touches the keyword",
+      "journey\ntitle%%{x}%% %%\n",
+      "journey\n  title %%{x}%% %%\n",
+    ],
+    [
+      "a journey title, a tab and percent signs after a directive that touches the keyword",
+      "journey\ntitle%%{x}%%\t%%\n",
+      "journey\n  title %%{x}%% %%\n",
+    ],
+    [
+      "a drawn journey title, a line break and percent signs after a directive",
+      'journey\n%%{init: {"themeCSS": "text { white-space: pre }"}}%%\ntitle%%{x}%%\n%%\n',
+      'journey\n  %%{init: {"themeCSS": "text { white-space: pre }"}}%%\n  title %%{x}%%%%\n',
+    ],
+    [
+      "a drawn journey title, a no-break space and percent signs after a directive",
+      'journey\n%%{init: {"themeCSS": "text { white-space: pre }"}}%%\ntitle%%{x}%%\u00a0%%\n',
+      'journey\n  %%{init: {"themeCSS": "text { white-space: pre }"}}%%\n  title %%{x}%%%%\n',
+    ],
+    [
+      "a timeline title, a space and percent signs after a directive that touches the keyword",
+      "timeline\ntitle%%{x}%% %%\n",
+      "timeline\n  title %%{x}%% %%\n",
+    ],
+    [
+      "a timeline title, a tab and percent signs after a directive that touches the keyword",
+      "timeline\ntitle%%{x}%%\t%%\n",
+      "timeline\n  title %%{x}%% %%\n",
+    ],
+    [
+      "a drawn timeline title, a line break and percent signs after a directive",
+      'timeline\n%%{init: {"themeCSS": "text { white-space: pre }"}}%%\ntitle%%{x}%%\n%%\n',
+      'timeline\n  %%{init: {"themeCSS": "text { white-space: pre }"}}%%\n  title %%{x}%%%%\n',
+    ],
+    [
+      "a drawn timeline title, a no-break space and percent signs after a directive",
+      'timeline\n%%{init: {"themeCSS": "text { white-space: pre }"}}%%\ntitle%%{x}%%\u00a0%%\n',
+      'timeline\n  %%{init: {"themeCSS": "text { white-space: pre }"}}%%\n  title %%{x}%%%%\n',
+    ],
+    [
+      "a sequence title, a space and percent signs after a directive that touches the keyword",
+      "sequenceDiagram\ntitle%%{x}%% %%\n",
+      "sequenceDiagram\n  title %%{x}%% %%\n",
+    ],
+    [
+      "a sequence title, a tab and percent signs after a directive that touches the keyword",
+      "sequenceDiagram\ntitle%%{x}%%\t%%\n",
+      "sequenceDiagram\n  title %%{x}%% %%\n",
+    ],
+    [
+      "a drawn sequence title, a line break and percent signs after a directive",
+      'sequenceDiagram\n%%{init: {"themeCSS": "text { white-space: pre }"}}%%\ntitle%%{x}%%\n%%\n',
+      'sequenceDiagram\n  %%{init: {"themeCSS": "text { white-space: pre }"}}%%\n  title %%{x}%%%%\n',
+    ],
+    [
+      "a drawn sequence title, a no-break space and percent signs after a directive",
+      'sequenceDiagram\n%%{init: {"themeCSS": "text { white-space: pre }"}}%%\ntitle%%{x}%%\u00a0%%\n',
+      'sequenceDiagram\n  %%{init: {"themeCSS": "text { white-space: pre }"}}%%\n  title %%{x}%%%%\n',
+    ],
+    [
+      "a treeView title and a node that an ideographic space starts after a directive",
+      "treeView-beta\ntitle%%{x}%%\u3000T\n",
+      "treeView-beta\n  title\n  %%{x}%%\u3000T\n",
+    ],
+    [
+      "a treeView title and a node that U+2028 starts after a directive",
+      "treeView-beta\ntitle%%{x}%%\u2028T\n",
+      "treeView-beta\n  title\n  %%{x}%%\u2028T\n",
+    ],
+    [
+      "a treeView title, a directive, and a no-break space after a space after the keyword",
+      "treeView-beta\ntitle %%{x}%%\u00a0T\n",
+      "treeView-beta\n  title %%{x}%% T\n",
+    ],
+    [
+      "a treeView title, two directives with a space between them, and a no-break space",
+      "treeView-beta\ntitle%%{x}%% %%{y}%%\u00a0T\n",
+      "treeView-beta\n  title %%{x}%% %%{y}%% T\n",
     ],
   ])("%s", async (_name, input, output) => {
     await expectKept(input, output)

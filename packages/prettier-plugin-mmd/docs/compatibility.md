@@ -7873,6 +7873,22 @@ nothing more: `accDescr { A  %%{x}%%  B }` is printed `accDescr: A %%{x}%% B`.
 pie/description-blocks/block-directive-after-line-break-one-space] [fixture:
 pie/title/title-semicolon-between-directives-one-space]
 
+In a treeView diagram, a whitespace character other than a space, a tab, a
+carriage return, and a line feed starts the name of a node on the line of a
+title where only directives stand between `title` and it, so the blanks of that
+line stay as written: `title%%{x}%%`, a no-break space, and `T` is printed
+`title` and, on the next line, `%%{x}%%`, the no-break space, and `T`. After a
+space or a tab, that character is part of the title: `title %%{x}%%`, a no-break
+space, and `T` is printed `title %%{x}%% T`.
+
+[test: a treeView title and a node that a no-break space starts after a
+directive] [test: a treeView title and a node of percent signs that a no-break
+space starts] [test: a treeView title and a node that an ideographic space
+starts after a directive] [test: a treeView title and a node that U+2028 starts
+after a directive] [test: a treeView title, a directive, and a no-break space
+after a space after the keyword] [test: a treeView title, two directives with a
+space between them, and a no-break space]
+
 Which whitespace this covers depends on the diagram type, since not every text
 is drawn alike with every whitespace character:
 
@@ -8028,11 +8044,31 @@ stays as written, and the directive stays touching, where the space in its place
 would put a direction on the line: `title%%{x}%%`, U+2028, and `direction TB`
 are left as they are. In a Gantt chart, a user journey, a timeline, and a
 sequence diagram, a `%%` that follows such a directive after a line break, or
-after a whitespace character that is neither U+2028 nor U+2029, stands against
-the directive, as it does after a space or a tab: `title%%{x}%%`, a line break,
-and `%%` is printed `title %%{x}%%%%`.
+after a whitespace character that is neither U+2028 nor U+2029, is the text of
+the title, and takes one space before it, as after a space or a tab:
+`title%%{x}%%`, a line break, and `%%` is printed `title %%{x}%% %%`. Where a
+declared `white-space` reaches the title, the `%%` stands against the directive
+instead, so that no blank is added to what is drawn: `title %%{x}%%%%`.
 
-[fixture: gantt/directives/touching-one-side] [fixture:
+[test: a gantt title, a space and percent signs after a directive that touches
+the keyword] [test: a gantt title, a tab and percent signs after a directive
+that touches the keyword] [test: a drawn gantt title, a line break and percent
+signs after a directive] [test: a drawn gantt title, a no-break space and
+percent signs after a directive] [test: a journey title, a space and percent
+signs after a directive that touches the keyword] [test: a journey title, a tab
+and percent signs after a directive that touches the keyword] [test: a drawn
+journey title, a line break and percent signs after a directive] [test: a drawn
+journey title, a no-break space and percent signs after a directive] [test: a
+timeline title, a space and percent signs after a directive that touches the
+keyword] [test: a timeline title, a tab and percent signs after a directive that
+touches the keyword] [test: a drawn timeline title, a line break and percent
+signs after a directive] [test: a drawn timeline title, a no-break space and
+percent signs after a directive] [test: a sequence title, a space and percent
+signs after a directive that touches the keyword] [test: a sequence title, a tab
+and percent signs after a directive that touches the keyword] [test: a drawn
+sequence title, a line break and percent signs after a directive] [test: a drawn
+sequence title, a no-break space and percent signs after a directive] [fixture:
+gantt/directives/touching-one-side] [fixture:
 journey/titles-and-sections/title-directive-touching-keyword-space-added]
 [fixture:
 timeline/titles-and-sections/title-directive-touching-keyword-space-added]
@@ -19370,8 +19406,8 @@ diagrams keep the line as written. In quadrant charts and use case diagrams that
 space after the keyword or the `:` is printed, and one before the text.
 `title%%{x}%% %% c` of a quadrant chart is printed `title %%{x}%% %% c`, and
 `accTitle:%%{x}%% %% c` of a use case diagram is printed
-`accTitle: %%{x}%% %% c`. A line that the oldest version that counts
-reads as the value of an empty accessibility line above it, as the
+`accTitle: %%{x}%% %% c`. A line that the oldest version that counts reads as
+the value of an empty accessibility line above it, as the
 `accDescr:%%{x}%% %%{y}%%` of a gitGraph under `accTitle:%%{x}%%`, stays as
 written too (see
 [Accessibility lines that the oldest version reads to the end](#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
@@ -19573,7 +19609,7 @@ the start of a line after a comment, and after a line break that stays, as in
 `accTitle:`, a line break, and `%%{y}%%%%%%{x}%%` of a Gantt chart. Where the
 line break after a directive is joined, the directive after the `%%` takes the
 space: `accTitle: %%{y}%%`, a line break, and `%%%%{x}%%` is printed
-`accTitle: %%{y}%%%% %%{x}%%`.
+`accTitle: %%{y}%% %% %%{x}%%`.
 
 [fixture: gantt/directives/line-end-percent-signs-after-comment-line-kept]
 [fixture: gantt/directives/line-end-percent-signs-after-title-comment-line-kept]
@@ -19581,13 +19617,19 @@ space: `accTitle: %%{y}%%`, a line break, and `%%%%{x}%%` is printed
 [fixture:
 gantt/directives/line-end-percent-signs-after-directive-line-break-kept]
 [fixture:
-gantt/directives/line-end-percent-signs-after-joined-line-break-spaced] [test: a
-directive after %% after a line break that a directive keeps after accTitle]
-[test: a directive after %% that follows a U+2028] [test: a directive after %%
-that follows a U+2029] [test: a directive after %% that a directive and a space
-separate from a U+2028] [test: a directive after %% after a U+2028 that starts a
-title] [test: a directive after %% after a U+2028 that follows a brace in a
-text]
+gantt/directives/line-end-percent-signs-after-joined-line-break-spaced]
+[fixture:
+gantt/directives/line-end-percent-signs-after-directive-after-joined-line-break-spaced]
+[fixture:
+gantt/directives/line-end-percent-signs-after-directive-and-space-after-joined-line-break-spaced]
+[fixture:
+gantt/directives/line-end-percent-signs-after-directive-after-joined-line-break-in-acc-descr-spaced]
+[test: a directive after %% after a line break that a directive keeps after
+accTitle] [test: a directive after %% that follows a U+2028] [test: a directive
+after %% that follows a U+2029] [test: a directive after %% that a directive and
+a space separate from a U+2028] [test: a directive after %% after a U+2028 that
+starts a title] [test: a directive after %% after a U+2028 that follows a brace
+in a text]
 
 There a space would make the `%%` a comment that mermaid.js removes. A text that
 is drawn then loses the `%%` in the drawing, and mermaid.js can read the next

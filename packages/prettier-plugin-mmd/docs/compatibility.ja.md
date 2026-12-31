@@ -7994,6 +7994,22 @@ pie 図のように `;` が題の文字であるときは、行はそこで終�
 [fixture: pie/description-blocks/block-directive-after-line-break-one-space]
 [fixture: pie/title/title-semicolon-between-directives-one-space]
 
+treeView の図では、`title` と、空白、タブ、CR、
+LF のどれでもない空白文字との間にディレクティブしかないとき、
+その文字からその行のノードの名前が始まるので、
+その行の空白は書かれたまま残します。
+`title%%{x}%%`、ノーブレークスペース、`T` は `title` と印字し、
+次の行に `%%{x}%%`、ノーブレークスペース、`T` を印字します。
+空白かタブの後では、その文字は題の一部です。
+`title %%{x}%%`、ノーブレークスペース、`T` は `title %%{x}%% T` と印字します。
+
+[test: a treeView title and a node that a no-break space starts after a directive]
+[test: a treeView title and a node of percent signs that a no-break space starts]
+[test: a treeView title and a node that an ideographic space starts after a directive]
+[test: a treeView title and a node that U+2028 starts after a directive]
+[test: a treeView title, a directive, and a no-break space after a space after the keyword]
+[test: a treeView title, two directives with a space between them, and a no-break space]
+
 どの空白文字で描いても同じ文字列とは限らないので、
 対象の空白は図の種類で異なります。
 
@@ -8160,10 +8176,28 @@ mermaid.js が区切りとして読むので、空白 1 つで印字します。
 `title%%{x}%%`、U+2028、`direction TB` は、そのまま残ります。
 Gantt 図、user journey、timeline、sequence の図では、
 そのディレクティブの後の改行か、
-U+2028 でも U+2029 でもない空白文字に続く `%%` は、空白やタブの後と同じように、
-ディレクティブに接して置きます。
-`title%%{x}%%`、改行、`%%` は、`title %%{x}%%%%` と印字します。
+U+2028 でも U+2029 でもない空白文字に続く `%%` は題のテキストで、
+空白やタブの後と同じように、前に空白を 1 つ置きます。
+`title%%{x}%%`、改行、`%%` は、`title %%{x}%% %%` と印字します。
+宣言した `white-space` が題に届く図では、描かれる空白が増えないように、
+`%%` をディレクティブに接して置き、`title %%{x}%%%%` と印字します。
 
+[test: a gantt title, a space and percent signs after a directive that touches the keyword]
+[test: a gantt title, a tab and percent signs after a directive that touches the keyword]
+[test: a drawn gantt title, a line break and percent signs after a directive]
+[test: a drawn gantt title, a no-break space and percent signs after a directive]
+[test: a journey title, a space and percent signs after a directive that touches the keyword]
+[test: a journey title, a tab and percent signs after a directive that touches the keyword]
+[test: a drawn journey title, a line break and percent signs after a directive]
+[test: a drawn journey title, a no-break space and percent signs after a directive]
+[test: a timeline title, a space and percent signs after a directive that touches the keyword]
+[test: a timeline title, a tab and percent signs after a directive that touches the keyword]
+[test: a drawn timeline title, a line break and percent signs after a directive]
+[test: a drawn timeline title, a no-break space and percent signs after a directive]
+[test: a sequence title, a space and percent signs after a directive that touches the keyword]
+[test: a sequence title, a tab and percent signs after a directive that touches the keyword]
+[test: a drawn sequence title, a line break and percent signs after a directive]
+[test: a drawn sequence title, a no-break space and percent signs after a directive]
 [fixture: gantt/directives/touching-one-side]
 [fixture: journey/titles-and-sections/title-directive-touching-keyword-space-added]
 [fixture:
@@ -19711,13 +19745,16 @@ ER の行と `linkStyle` の行が、その所です。
 残る改行は、Gantt の `accTitle:`、改行、`%%{y}%%%%%%{x}%%` の改行がその例です。
 ディレクティブの後の改行がつながれる所では、
 `%%` の後のディレクティブは空白を取り、`accTitle: %%{y}%%`、改行、
-`%%%%{x}%%` は `accTitle: %%{y}%%%% %%{x}%%` と印字します。
+`%%%%{x}%%` は `accTitle: %%{y}%% %% %%{x}%%` と印字します。
 
 [fixture: gantt/directives/line-end-percent-signs-after-comment-line-kept]
 [fixture: gantt/directives/line-end-percent-signs-after-title-comment-line-kept]
 [fixture: flowchart/directives/line-end-percent-signs-after-comment-line-kept]
 [fixture: gantt/directives/line-end-percent-signs-after-directive-line-break-kept]
 [fixture: gantt/directives/line-end-percent-signs-after-joined-line-break-spaced]
+[fixture: gantt/directives/line-end-percent-signs-after-directive-after-joined-line-break-spaced]
+[fixture: gantt/directives/line-end-percent-signs-after-directive-and-space-after-joined-line-break-spaced]
+[fixture: gantt/directives/line-end-percent-signs-after-directive-after-joined-line-break-in-acc-descr-spaced]
 [test: a directive after %% after a line break that a directive keeps after accTitle]
 [test: a directive after %% that follows a U+2028]
 [test: a directive after %% that follows a U+2029]
