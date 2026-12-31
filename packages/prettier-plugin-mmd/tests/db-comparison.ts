@@ -33,6 +33,7 @@ import {
   keywordTextDbForFormattingComparison,
   keywordTextDiagramTypes,
   lastTextSeparatorDbForFormattingComparison,
+  sectionIndentDbForFormattingComparison,
 } from "./keyword-text-margins.ts"
 import {
   kanbanDbForFormattingComparison,
@@ -297,6 +298,11 @@ function restoreByDiagramType(
     restored(
       "compatibility.md#a-comment-line-after-u2028-or-u2029",
       lastTextSeparatorDbForFormattingComparison(before, compared, root),
+    )
+  if (type === "gantt")
+    restored(
+      "gantt.md#titles-and-sections",
+      sectionIndentDbForFormattingComparison(before, compared),
     )
   // The colors come before the whitespace: a style that has both differences
   // takes the written case of its colors, and then the written whitespace.

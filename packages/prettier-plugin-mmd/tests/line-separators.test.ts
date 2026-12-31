@@ -16907,6 +16907,15 @@ describe("a U+2028 or a U+2029 before a last comment line that draws nothing", (
   })
 })
 
+describe("a Gantt section name on a later line beside one of the same name whose lines a comment line joins", () => {
+  it("keeps both as written", async () => {
+    await expectKept(
+      "gantt\ndateFormat YYYY-MM-DD\nsection\u2028%% c\nA\nT1 :1d\nsection\n%% c\nA\nT2 :1d\n",
+      "gantt\n  dateFormat YYYY-MM-DD\n  section\u2028%% c\nA\n    T1 : 1d\n  section\n%% c\nA\n    T2 : 1d\n",
+    )
+  })
+})
+
 describe("a block diagram with a whitespace character that no fixture file holds", () => {
   it.each(blockWhitespaceExamples)("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
@@ -57676,7 +57685,7 @@ describe("a no-break space beside a line break after a directive", () => {
     [
       "a gantt title keeps a no-break space at the start of the next line",
       "gantt\ntitle%%{x}%%\n\u00a0hi\n",
-      "gantt\n  title%%{x}%%\n\u00a0hi\n",
+      "gantt\n  title%%{x}%%\n    \u00a0hi\n",
     ],
     [
       "a sequence title keeps a no-break space at the start of the next line",
