@@ -2243,12 +2243,21 @@ Prettier が `x = [ a ];` を `x = [a];` に、CSS の `content:"a""b"` を、
 キーワードとその後に続くもの)、タイトルを拒否するからです。
 `s[zero  or  more]` は 2 つの連なりを残し、`s[or  more]`、`s[zero  or]`、
 `s[zero  or  x]` は空白 1 つで印字します。
+語は、mermaid.js が読むとおり、ディレクティブを除いて比べます。
+最後の語は、`more-x` のように語の始まりだけがそうである所も数えます。
+キーワードはそこで終わるためです。
+`t[zero%%{x}%%  or more-x]` は空白を書かれたまま残します。
+名前が `1` で、次の名前が ASCII の英字、`_`、`"` で始まるときも、
+`s[1zero]` のように 2 つの名前は接したまま残します。
+空白を置くと、mermaid.js はその `1` を基数の `only-one` と読み (diagrams/er.md、
+文の文脈)、タイトルを拒否するためです。
 
 [fixture: subgraphs/header-spacing] [fixture: subgraphs/title-touches-name]
 [fixture: subgraphs/title-names-spaced]
 [fixture: subgraphs/quoted-and-number-ids]
 [fixture: subgraphs/title-names-kept-before-keyword]
 [fixture: subgraphs/title-names-spaced-without-a-keyword]
+[fixture: subgraphs/title-names-kept-after-a-one]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 本体の文は subgraph の行より 1 段深く、`end` はその行と同じ段に置きます。

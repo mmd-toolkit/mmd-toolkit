@@ -50,6 +50,7 @@ import {
   isDirectionBroughtToTheColon,
   isErLineKept,
   gapEndsTildeWord,
+  startsLikeRuleEleven,
 } from "./er-kept-lines.ts"
 import { sharesLinesWithSemicolonOrPercents } from "./accessibility-lines.ts"
 import { findNodes, readOnce } from "./collections.ts"
@@ -468,7 +469,14 @@ export function layoutSubgraphOpening(
     rules.set(opening.range[0], "none")
     for (const [index, name] of statement.title.entries()) {
       rules.set(name.range[0], index === 0 ? "none" : "space")
-      if (index > 0 && needsGapBeforeKeywordWord(source, name.range[0]))
+      // A space after a name `1` can make it the cardinality `only-one`.
+      const before = index > 0 ? statement.title[index - 1] : undefined
+      if (
+        before !== undefined &&
+        (needsGapBeforeKeywordWord(source, name.range[0]) ||
+          (textRead(source, ...before.range) === "1" &&
+            startsLikeRuleEleven(source, name.range[0])))
+      )
         keptGaps.add(name.range[0])
     }
     const closing = expectToken(

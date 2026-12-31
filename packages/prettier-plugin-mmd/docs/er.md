@@ -2311,13 +2311,20 @@ as written between names that are the words of a keyword of several words, all
 of them side by side, since with one space mermaid.js reads the keyword there
 (diagrams/er.md, Keywords and what follows them) and rejects the title:
 `s[zero  or  more]` keeps both runs, while `s[or  more]`, `s[zero  or]`, and
-`s[zero  or  x]` are printed with one space.
+`s[zero  or  x]` are printed with one space. The words are compared as
+mermaid.js reads them, without directives, and the last one also where it only
+starts a word, as in `more-x`, since a keyword ends there:
+`t[zero%%{x}%%  or more-x]` keeps its gaps. Two names also stay touching where
+the first is `1` and the next starts with an ASCII letter, `_`, or `"`, as in
+`s[1zero]`: after a space, mermaid.js reads the `1` as the cardinality
+`only-one` (diagrams/er.md, The statement context) and rejects the title.
 
 [fixture: subgraphs/header-spacing] [fixture: subgraphs/title-touches-name]
 [fixture: subgraphs/title-names-spaced] [fixture:
 subgraphs/quoted-and-number-ids] [fixture:
 subgraphs/title-names-kept-before-keyword] [fixture:
-subgraphs/title-names-spaced-without-a-keyword]
+subgraphs/title-names-spaced-without-a-keyword] [fixture:
+subgraphs/title-names-kept-after-a-one]
 
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the statements
 of the body one level deeper than the line of the subgraph and `end` at that

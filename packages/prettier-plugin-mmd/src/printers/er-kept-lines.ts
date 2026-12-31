@@ -1509,7 +1509,7 @@ export function followsSplitKeyword(
  * directives before it reads the text, so they do not separate what lies
  * before them from what lies after them.
  */
-function startsLikeRuleEleven(source: Source, offset: number): boolean {
+export function startsLikeRuleEleven(source: Source, offset: number): boolean {
   const character = source.text[skipRemoved(source, offset)]
   return (
     character !== undefined &&

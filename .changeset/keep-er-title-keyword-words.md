@@ -2,6 +2,6 @@
 "prettier-plugin-mmd": patch
 ---
 
-Keep the spaces between the names of an `erDiagram` subgraph title that one
-space would make a keyword of: `s[zero  or  more]` stays as written, where
-formatting it gave a text that mermaid.js rejects.
+Keep the gaps between the names of an `erDiagram` subgraph title where one space
+would make mermaid.js read a keyword: `s[zero  or  more]` and `s[1zero]` stay as
+written, where formatting gave a text that mermaid.js rejects.
