@@ -1676,8 +1676,8 @@ sequenceDiagram
   title: Tab
 ```
 
-キーワードと本文の間にコメント行があるタイトルは、本文の字下げを含め、
-全体を原文のまま残します（[複数行の文](#複数行の文)を参照）。
+キーワードと本文の間にコメント行がある title は、
+改行を保ちます（詳しくは [複数行の文](#複数行の文)を参照）。
 コメント行は mermaid.js がテキストを読む前に取り除かれるので、
 その次の行がタイトルです。
 空白 1 つの後に印字すると、コメントがキーワードの行に乗り、
@@ -1685,11 +1685,16 @@ sequenceDiagram
 対象にするどの版も拒否します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+[コメントやディレクティブの前後の構造の継続行](./compatibility.ja.md#コメントやディレクティブの前後の構造の継続行)
+が字下げする title は、コメント行と本文を `title` より 1 段深く置きます。
+それ以外の title は、本文の字下げを含めて原文をすべて保ちます。
 
-[fixture: title/comment-line-kept] [fixture: title/colon-comment-line-kept]
+[fixture: title/comment-line-indented]
+[fixture: title/colon-comment-line-indented]
+[fixture: title/title-comment-line-white-space-kept]
 
 入力
-([title/comment-line-kept-input.mmd](../tests/fixtures/sequence/title/comment-line-kept-input.mmd)):
+([title/comment-line-indented-input.mmd](../tests/fixtures/sequence/title/comment-line-indented-input.mmd)):
 
 ```mmd
 sequenceDiagram
@@ -1700,13 +1705,13 @@ A->>B: x
 ```
 
 出力
-([title/comment-line-kept-output.mmd](../tests/fixtures/sequence/title/comment-line-kept-output.mmd)):
+([title/comment-line-indented-output.mmd](../tests/fixtures/sequence/title/comment-line-indented-output.mmd)):
 
 ```mmd
 sequenceDiagram
   title
-%% a comment line
-  The title
+    %% a comment line
+    The title
   A ->> B: x
 ```
 
@@ -3224,7 +3229,9 @@ Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 [fixture: multi-line-statements/autonumber-comment-continuation]
 [fixture: multi-line-statements/autonumber-directive-continuation]
 
-キーワードと本文の間に注釈があるタイトルは、本文の字下げも値に含むので、
+キーワードと本文の間に注釈があるタイトルは、改行を保ちます。
+列は [タイトル](#タイトル) の節が与えるものです。
+その節が字下げしないタイトルは、本文の字下げも値に含むので、
 全体を原文のまま残します。
 コメントで結合される領域も、文全体を原文のまま残します。
 mermaid.js は、`accDescr`、U+2028、`%% c`、改行、`{ D }` を受理しますが、
@@ -3613,6 +3620,8 @@ Prettier は、ブロックを閉じる行を、それを開く行の段に印�
 - 参加者のデータブロックの内容。
 - 数の形か `title` の綴りの送り元に、矢印が接していること。
 - キーワードと本文の間に注釈があるタイトル。
+  ただし、
+  [タイトル](#タイトル) の節がコメント行と本文を字下げする場合を除きます。
 - セミコロン行かコメントで結合される領域の保護対象の文。
   データブロックを持つ participant の行で `;` がつなぐ文は、
   分けると拒否されます。

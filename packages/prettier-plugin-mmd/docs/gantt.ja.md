@@ -1153,12 +1153,17 @@ Prettier が YAML のキーと値の間のコメント行を、値の段に印�
 [fixture: titles-and-sections/directive-between-keyword-and-value]
 
 後の行に書かれた値は、キーワードの後に寄せて 1 行にします。
-間にコメント行があれば、
-文は書かれたまま印字します（[複数行の文](#複数行の文)を参照）。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
-[fixture: titles-and-sections/comment-line-inside-kept]
+キーワードと値の間にコメント行があれば、文は改行を保ち、
+書かれたまま印字します（詳しくは[複数行の文](#複数行の文)を参照）。
+ただし、
+[コメントやディレクティブの前後の構造の継続行](./compatibility.ja.md#コメントやディレクティブの前後の構造の継続行)
+が字下げする title は、コメント行と本文を `title` より 1 段深く置きます。
+
+[fixture: titles-and-sections/comment-line-inside-indented]
+[fixture: titles-and-sections/title-comment-line-white-space-kept]
 
 入力
 ([titles-and-sections/special-characters-in-values-input.mmd](../tests/fixtures/gantt/titles-and-sections/special-characters-in-values-input.mmd)):
@@ -2035,6 +2040,9 @@ click、weekday/weekend、includes/excludes、アクセシビリティの行の�
 [fixture: click-statements/trivia-continuation-under-section]
 
 title、section、設定、タスクでは、複数行の注釈類を含む配置を元のまま保ちます。
+ただし、本文が後の行にある title は、
+列が変わることがあります（詳しくは [タイトルとセクション](#タイトルとセクション)
+を参照）。
 click 文などの注釈類行を整形する文では、改行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合と、最後の行を `;` が終える場合は、
 その改行を残します。
@@ -2061,7 +2069,7 @@ click 文では、この改行がリンク先を保ちます。
 [fixture: multi-line-statements/line-rule-first-hash-after-colon-kept]
 [fixture: multi-line-statements/semicolon-joining-changes-kept]
 [fixture: multi-line-statements/semicolon-joining-changes-link-kept]
-[fixture: multi-line-statements/comment-line-inside-kept]
+[fixture: multi-line-statements/comment-line-inside-indented]
 [fixture: multi-line-statements/directive-inside-kept]
 [test: gantt keeps a comment region before a description opener]
 
@@ -2114,7 +2122,7 @@ gantt
 ```
 
 入力
-([multi-line-statements/comment-line-inside-kept-input.mmd](../tests/fixtures/gantt/multi-line-statements/comment-line-inside-kept-input.mmd)):
+([multi-line-statements/comment-line-inside-indented-input.mmd](../tests/fixtures/gantt/multi-line-statements/comment-line-inside-indented-input.mmd)):
 
 ```mmd
 gantt
@@ -2127,13 +2135,13 @@ monday
 ```
 
 出力
-([multi-line-statements/comment-line-inside-kept-output.mmd](../tests/fixtures/gantt/multi-line-statements/comment-line-inside-kept-output.mmd)):
+([multi-line-statements/comment-line-inside-indented-output.mmd](../tests/fixtures/gantt/multi-line-statements/comment-line-inside-indented-output.mmd)):
 
 ```mmd
 gantt
   title
-%% c
-T
+    %% c
+    T
   weekday
     %% c
     monday

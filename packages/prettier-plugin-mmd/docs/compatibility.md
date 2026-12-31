@@ -20083,6 +20083,44 @@ align their standalone trivia and separate closer as
 [fixture: requirement/empty-description-blocks/in-body-with-comment-line-kept]
 [fixture: requirement/empty-description-blocks/in-body-with-directive-line]
 
+It also applies to the title of a gantt chart, a sequence, Venn, or C4 diagram
+whose text stands on a later line, where only comment lines that hold text, and
+no further `%%`, stand between the keyword and the text: `title`, `%% c`, and
+`T` on three lines are printed with the comment line and `T` one level deeper
+than `title`, and so are they with empty lines beside the comment lines. A title
+with anything else between them is printed as the title rule of its diagram type
+says. So is a title whose value holds only whitespace and directives, which
+stays written, a C4 title whose text is a direction (see
+[Title and accDescription](./c4.md#title-and-accdescription)), and a title where
+the frontmatter or directives of the diagram declare `white-space` for it, which
+draws the indentation (see
+[Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+The titles of a user journey and of a timeline are indented also where something
+else stands between them (see
+[Multi-line statements](./journey.md#multi-line-statements) and
+[Multi-line statements](./timeline.md#multi-line-statements)).
+
+[fixture: gantt/titles-and-sections/title-comment-and-empty-lines-indented]
+[fixture: c4/title-and-accdescription/title-comment-line-before-direction-kept]
+[fixture: gantt/titles-and-sections/comment-line-inside-indented] [fixture:
+sequence/title/comment-line-indented] [fixture:
+venn/title/title-comment-line-indented] [fixture:
+c4/title-and-accdescription/title-comment-separator] [fixture:
+gantt/titles-and-sections/title-comment-line-percent-text-kept] [fixture:
+venn/comments/percent-line-spaces-kept-in-title-over-lines] [fixture:
+venn/comments/percent-line-directive-spaces-kept] [fixture:
+gantt/titles-and-sections/title-comment-line-white-space-kept] [fixture:
+sequence/title/title-comment-line-white-space-kept] [fixture:
+venn/title/title-comment-line-white-space-kept] [fixture:
+c4/title-and-accdescription/title-comment-line-white-space-kept] [fixture:
+venn/title/title-comment-line-blank-value-kept] [fixture:
+gantt/titles-and-sections/title-comment-line-blank-and-directive-value-kept]
+[fixture: venn/title/title-comment-and-empty-lines-indented] [fixture:
+gantt/titles-and-sections/title-comment-line-white-space-directive-kept]
+[fixture:
+c4/title-and-accdescription/title-comment-line-trailing-blanks-dropped]
+[fixture: sequence/title/comment-line-trailing-blanks-dropped]
+
 A state's separate opening brace aligns with its keyword. Callback-name
 whitespace through `(` in class remains value text.
 
@@ -20099,9 +20137,10 @@ The same rule covers Gantt click/calendar/list/accessibility structure, journey
 and timeline accessibility lines, quadrant points and accessibility, block
 structure, and XY chart headers, axes, plots and accessibility. It does not
 reindent literal text: Gantt settings/tasks/titles/sections and journey and
-timeline sections retain their value-owned padding. A journey or timeline title
-on a later line than its keyword, and a timeline event after a comment line, are
-indented as [Journey](./journey.md) and
+timeline sections retain their value-owned padding, except in a Gantt title that
+is indented as above. A journey or timeline title on a later line than its
+keyword, and a timeline event after a comment line, are indented as
+[Journey](./journey.md) and
 [Multi-line statements](./timeline.md#multi-line-statements) say. Multiline
 labels and quoted values keep their internal columns.
 
@@ -22619,12 +22658,15 @@ that counts (see
 
 [fixture: sequence/multi-line-statements/comment-inside-kept]
 
-A title with a comment line between `title` and its text keeps its complete
-source instead, including value-owned indentation: the comment line is removed
-before mermaid.js reads the text, so the line after it is the title. See
+A title with a comment line between `title` and its text keeps those line breaks
+too: the comment line is removed before mermaid.js reads the text, so the line
+after it is the title. Its columns are those that
+[Structural continuations around comments and directives](#structural-continuations-around-comments-and-directives)
+gives titles, and where it gives none, the title keeps its complete source,
+including value-owned indentation. See
 [Multi-line statements](./sequence.md#multi-line-statements).
 
-[fixture: sequence/title/comment-line-kept]
+[fixture: sequence/title/comment-line-indented]
 
 ## A line of `%%` alone
 
