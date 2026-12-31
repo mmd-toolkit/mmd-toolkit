@@ -1,6 +1,7 @@
 import type {
   ClassDirectionStatement,
   ClassStatement,
+  Directive,
   ErDirectionStatement,
   FlowchartDirectionStatement,
   ErStatement,
@@ -13,6 +14,7 @@ import type {
   StateDiagram,
   StateDirectionStatement,
   StateStatement,
+  VennDiagram,
 } from "@mmd-toolkit/ast"
 import { parse } from "@mmd-toolkit/parser"
 import {
@@ -86,10 +88,10 @@ import {
   isStateNameStatement,
   layoutStateStatement,
 } from "./state-layout.ts"
-import type { JoiningRegion, Source } from "./source.ts"
 import {
   findCommentEndingAt,
   findDirectiveEndingAt,
+  findDirectiveStartingAt,
   findDirectiveRunStart,
   isHeldByComment,
   findDirectiveRangeStartingAt,
@@ -121,6 +123,9 @@ import {
   skipRemoved,
   startsMark,
   textRead,
+  findCoveringRange,
+  type JoiningRegion,
+  type Source,
 } from "./source.ts"
 import { styleListEdits } from "./statement-rules.ts"
 import { collapseRuns } from "./text-runs.ts"
@@ -350,7 +355,9 @@ const ownSemicolonLinesByReading = new WeakMap<
  * last on their line. Required terminators do not protect ordinary layout,
  * but every selected semicolon remains protected. Native comment marks are
  * grammatical punctuation; their contents still count. In text-only diagram
- * types every nongrammatical `;` token counts (see `semicolonRulesOf`).
+ * types every nongrammatical `;` token counts (see `semicolonRulesOf`). A
+ * line that is split at a closing is none of these lines (see
+ * `removeLinesSplitAtClosing`).
  *
  * The line rule (common.md, `style` and `classDef` lines) ignores the last
  * `;` of a line that matches it, and it reads the text of the line. Removing
@@ -760,7 +767,123 @@ function findLinesHoldingSemicolons(
     (offset) => lines.add(lineStartOf(source, offset)),
     reading,
   )
+  removeLinesSplitAtClosing(source, lines)
   return lines
+}
+
+/** Where the first `{` token of the statement at `start` stands. */
+function findOpeningBrace(source: Source, start: number): number | undefined {
+  const { tokens } = source.root
+  let index = findFirstIndex(tokens, (token) => token.range[0] >= start)
+  while (index < tokens.length && tokens[index].value !== "{") index++
+  return tokens[index]?.range[0]
+}
+
+/** The offsets of those of `characters` that mermaid.js reads. */
+function findReadOffsets(source: Source, characters: string): number[] {
+  const offsets: number[] = []
+  for (let offset = 0; offset < source.text.length; offset++) {
+    if (
+      characters.includes(source.text.charAt(offset)) &&
+      findCoveringRange(source.removed, offset) === undefined
+    )
+      offsets.push(offset)
+  }
+  return offsets
+}
+
+/**
+ * Whether 10.9.8 reads an attribute word across the `}` at `closing` of the
+ * block that opens at `opening`: it reads a word from any unit of a block
+ * through the last `~` of the line, where the line holds another before that
+ * one. A U+2028 and a U+2029 end the line, as a line feed does.
+ */
+function holdsTildeWordAcross(
+  tildes: readonly number[],
+  lineEnds: readonly number[],
+  opening: number,
+  closing: number,
+): boolean {
+  const next = findFirstIndex(lineEnds, (at) => at > closing)
+  const start = Math.max(opening, lineEnds[next - 1] ?? 0)
+  const end = lineEnds[next] ?? Infinity
+  const last = findFirstIndex(tildes, (at) => at >= end) - 1
+  return tildes[last] > closing && tildes[last - 1] > start
+}
+
+/**
+ * Removes from `lines` those of an ER or a state diagram that are split at a
+ * closing: a `}` or an `end` of a block follows other text on the printed line,
+ * and the line rule can ignore no `;` of it. The closing and each statement of
+ * such a line go to lines of their own (docs/er.md and docs/state.md,
+ * Statements one per line); an empty block stays `{}` on the line of its `{`.
+ * An ER line on which a version that counts reads an attribute word across a
+ * `}` stays (see `holdsTildeWordAcross`).
+ */
+function removeLinesSplitAtClosing(source: Source, lines: Set<number>): void {
+  const { type } = source.root.body
+  if (lines.size === 0) return
+  if (type !== "ErDiagram" && type !== "StateDiagram") return
+  const split = new Set<number>()
+  // The lines that stay for an attribute word across a `}` of theirs.
+  const held = new Set<number>()
+  // A line is read once, however many closings it holds.
+  const ignorable = new Map<string, boolean>()
+  const tildes = type === "ErDiagram" ? findReadOffsets(source, "~") : []
+  const lineEnds =
+    tildes.length > 1 ? findReadOffsets(source, "\n\u2028\u2029") : []
+  for (const node of nodesOf(source)) {
+    if (
+      node.type !== "StateCompositeStatement" &&
+      node.type !== "StateAliasDefinitionStatement" &&
+      node.type !== "ErSubgraphStatement" &&
+      node.type !== "ErEntityStatement"
+    )
+      continue
+    // An entity statement that ends with no `}` has no attribute block.
+    const closing = findTokenEndingBefore(source, node.range[1])
+    if (closing?.value !== "}" && closing?.value !== "end") continue
+    const start = closing.range[0]
+    const lineStart = lineStartOf(source, start)
+    // An empty block is printed as `{}` on the line of its `{`.
+    const before = findStructuralTokenEndingBefore(source, start)
+    const opening = before?.value === "{" ? before.range[0] : undefined
+    const first = lineStartOf(source, opening ?? start)
+    if (!lines.has(first) && !lines.has(lineStart)) continue
+    // `isFirstOnItsLine` reads all that precedes on the line, so it is asked
+    // only where no token does.
+    if (
+      opening === undefined &&
+      (findTokenEndingBefore(source, start)?.range[1] ?? 0) <= lineStart &&
+      isFirstOnItsLine(source, start)
+    )
+      continue
+    const end = lineEndOf(source, start)
+    const brace =
+      closing.value === "}"
+        ? findOpeningBrace(source, node.range[0])
+        : undefined
+    // A `{` on a line below the start of its statement joins that line.
+    const from =
+      brace !== undefined && lineStartOf(source, brace) === first
+        ? lineStartOf(source, node.range[0])
+        : first
+    const key = `${from} ${end}`
+    const ignores = ignorable.get(key) ?? canIgnoreSemicolon(source, from, end)
+    ignorable.set(key, ignores)
+    if (ignores) continue
+    // A word ends with its line, so only a `;` on the line of the `}` keeps
+    // that line. Any other line of the `}` is printed by the ordinary rules,
+    // and keeping the line of the `{` for it would not last a second pass.
+    const holds =
+      brace !== undefined &&
+      lines.has(lineStart) &&
+      holdsTildeWordAcross(tildes, lineEnds, brace, start)
+    const found = holds ? held : split
+    found.add(first)
+    found.add(lineStart)
+  }
+  for (const line of split) if (!held.has(line)) lines.delete(line)
 }
 
 /**
@@ -1436,7 +1559,9 @@ function holdsSeparatorsOnlyAtItsEnd(
  * line rule ignores, on a line that holds
  *
  * - a `;` after a directive that is not closed, with only whitespace between
- *   them: without it, the directive takes the line break and the next line;
+ *   them: without it, the directive takes the line break and the next line,
+ *   except where the text is read alike so (see
+ *   `isSpareAfterUnclosedDirective`);
  * - a `;` that the line rule ignores, with only whitespace and directives
  *   between it and another `;`: without the last `;`, the one before it is the
  *   one that the rule ignores;
@@ -1492,7 +1617,10 @@ export function findLinesWithEndDecidedBySemicolon(
   for (const token of source.root.tokens) {
     if (token.value !== ";") continue
     const offset = token.range[0]
-    if (isAfterUnclosedDirective(source, offset))
+    if (
+      isAfterUnclosedDirective(source, offset) &&
+      !isSpareAfterUnclosedDirective(source, offset)
+    )
       lines.add(lineStartOf(source, offset))
   }
   return lines
@@ -1515,6 +1643,104 @@ export function findLinesWithIgnoredSemicolonNextToSemicolon(
     )
       lines.add(lineStartOf(source, offset))
   return lines
+}
+
+/**
+ * Whether the text is read without the `;` at `offset`, which follows a
+ * directive that is not closed, as it is read with it: the `;` ends its line, a
+ * word is the argument of the directive, and either the directive stands alone
+ * on its line (flowchart, swimlane, and agentflow diagrams) or the diagram is a
+ * venn diagram that reads what follows alike without the line break
+ * (docs/flowchart.md, Semicolons; docs/venn.md, Semicolons at the end of a
+ * style statement).
+ */
+function isSpareAfterUnclosedDirective(
+  source: Source,
+  offset: number,
+): boolean {
+  const diagram = source.root.body
+  if (
+    diagram.type !== "FlowchartDiagram" &&
+    diagram.type !== "AgentflowDiagram" &&
+    diagram.type !== "VennDiagram"
+  )
+    return false
+  if (!isLastOnItsLine(source, offset)) return false
+  const directive = source.root.directives.find(
+    ({ range }) =>
+      range[1] <= offset && source.text.slice(range[1], offset).trim() === "",
+  )
+  if (directive === undefined || !hasWordArgument(directive)) return false
+  if (diagram.type === "VennDiagram")
+    return isReadAlikeWithoutLineBreak(source, diagram, offset)
+  return (
+    source.text
+      .slice(lineStartOf(source, directive.range[0]), directive.range[0])
+      .trim() === ""
+  )
+}
+
+/**
+ * Whether a venn diagram reads what follows the `;` at `offset` alike on the
+ * line of the `;`, where the text without the `;` puts it. It does not where
+ * what follows is a `text` without targets, which only the indentation at the
+ * start of a line marks, nor where a value on that line holds a `;`, which the
+ * line rule would then read on the line of the `;` (docs/venn.md, Semicolons at
+ * the end of a style statement).
+ */
+function isReadAlikeWithoutLineBreak(
+  source: Source,
+  diagram: VennDiagram,
+  offset: number,
+): boolean {
+  // A word `title` that ends the line takes what follows as its title.
+  const last = findTokensBetween(source, lineStartOf(source, offset), offset)
+    .filter(
+      (token) =>
+        token.type !== "Directive" && token.type !== "IgnoredSemicolon",
+    )
+    .at(-1)
+  if (last?.value.toLowerCase() === "title") return false
+  const { length } = source.text
+  const next = skipBlanks(source, offset + 1, length, isWhitespace)
+  // The directives that start there leave no line of their own either: a
+  // closed one takes nothing after it, and one that is not closed takes the
+  // whitespace after it too.
+  let read = next
+  for (
+    let directive = findDirectiveStartingAt(source, read);
+    directive !== undefined;
+    directive = findDirectiveStartingAt(source, read)
+  ) {
+    read = skipBlanks(
+      source,
+      directive.range[1],
+      length,
+      directive.closed ? isSpaceOrTab : isWhitespace,
+    )
+  }
+  if (
+    diagram.body.some(
+      (statement) =>
+        statement.range[0] === read &&
+        statement.type === "VennTextStatement" &&
+        statement.targets === null,
+    )
+  )
+    return false
+  return findTokensBetween(source, next, lineEndOf(source, read)).every(
+    (token) =>
+      token.type === "IgnoredSemicolon" ||
+      token.type === "Directive" ||
+      !token.value.includes(";"),
+  )
+}
+
+/** Whether a directive holds one word of ASCII after its name. */
+function hasWordArgument({ name, value }: Directive): boolean {
+  let rest = value.slice(value.indexOf(name) + name.length).trim()
+  if (rest.startsWith(":")) rest = rest.slice(1).trim()
+  return rest !== "" && [...rest].every(isWordCharacter)
 }
 
 /**
@@ -2042,11 +2268,11 @@ export function findSeparatorEndingStyle(
  * Whether the character can be dropped from a style that text follows on its
  * line, from `end` to the end of the line at `lineEnd`: whitespace only, or one
  * character followed by a comment that only comment lines and blank lines
- * follow, in a statement that names no entity with attributes. Any other
- * comment or a directive stays where it is written, with the character:
- * mermaid.js keeps the character in the text of the style, and the style
- * attribute of the figure can hold it (docs/er.md, Semicolons at the end of a
- * style statement).
+ * follow, or a closed directive that touches the character and ends its line,
+ * in a statement that names no entity with attributes. Any other comment or
+ * directive stays where it is written, with the character: mermaid.js keeps
+ * the character in the text of the style, and the style attribute of the
+ * figure can hold it (docs/er.md, Semicolons at the end of a style statement).
  */
 function leavesNoTextOfTheStyleAfter(
   source: Source,
@@ -2054,17 +2280,44 @@ function leavesNoTextOfTheStyleAfter(
   lineEnd: number,
 ): boolean {
   if (source.text.slice(end, lineEnd).trim() === "") return true
-  return (
+  const leaves =
+    holdsOneTouchingDirective(source, end) ||
     source.joiningRegions.some(
       (region) =>
         !region.hasTextAfter &&
         end <= region.comment.range[0] &&
         source.text.slice(end, region.comment.range[0]).trim() === "" &&
         holdsOneSeparator(source, end, region.comment.range[0]),
-    ) &&
-    !findStylesOfEntitiesWithAttributes(source).some(
-      ([from, to]) => from < end && end <= to,
     )
+  if (!leaves) return false
+  // The ranges are those of statements, in the order of the text, so the only
+  // one that can hold `end` is the first that does not end before it. A search
+  // keeps many such statements from taking time in the square of their number.
+  const ranges = findStylesOfEntitiesWithAttributes(source)
+  const range = ranges[findFirstIndex(ranges, ([, to]) => to >= end)]
+  return range === undefined || range[0] >= end
+}
+
+/**
+ * Whether one closed directive stands right after the U+2028 or U+2029 before
+ * `end` and ends its line, with no whitespace before the characters and no
+ * comment after it. mermaid.js removes the directive, so the style ends right
+ * before the line break with the characters and without them. Two directives
+ * are printed with a space between them, and a comment after the directive is
+ * printed with one before it, and either would end the style in whitespace,
+ * which takes the next line into it.
+ */
+function holdsOneTouchingDirective(source: Source, end: number): boolean {
+  const last = source.text[end - 1]
+  if (last !== "\u2028" && last !== "\u2029") return false
+  const separator = findSeparatorRunStart(source, 0, end)
+  if (isWhitespace(source.text.charAt(separator - 1))) return false
+  const item = findTriviaAt(source, end)
+  return (
+    isClosedDirective(item) &&
+    item?.range[0] === end &&
+    isAtLineEnd(source, item.range[1]) &&
+    findCommentAfter(source, end) === undefined
   )
 }
 
@@ -2187,7 +2440,9 @@ export function isDroppedSemicolon(
     !(
       isLastOnItsLine(source, offset, reading.endOf(offset)) ||
       isDroppedBeforeSeparator(source, offset) ||
-      (ignored.has(offset) && precedesOnlyHiddenText(source, offset))
+      (ignored.has(offset) &&
+        (precedesOnlyHiddenText(source, offset) ||
+          isBeforeHeadingSuffix(source, offset)))
     ) ||
     followsComment(source, offset) ||
     followsLineSeparator(source, offset) ||
@@ -2207,6 +2462,40 @@ export function isDroppedSemicolon(
     )
   }
   return kind === "text" && styleSemicolonsOf(source).terminators.has(offset)
+}
+
+/**
+ * Whether the `;` at `offset` stands before the title or the data block of the
+ * heading of a flow, a connector, or a subgraph, has no directive or comment
+ * before it on its line, and can be taken out without another `;` being
+ * ignored in its place: mermaid.js reads the heading without one that the line
+ * rule ignores (docs/agentflow.md, Names and headings).
+ */
+export function isBeforeHeadingSuffix(source: Source, offset: number): boolean {
+  // The statement itself, not one of its body.
+  const type = findHoldingStatement(source, offset)?.type
+  let next = offset + 1
+  while (
+    isInlineWhitespace(source.text[next]) ||
+    isLineSeparator(source.text[next])
+  )
+    next++
+  return (
+    (source.text[next] === "[" || source.text.startsWith("@{", next)) &&
+    (type === "FlowchartSubgraphStatement" ||
+      type === "AgentflowFlowStatement" ||
+      type === "AgentflowConnectorStatement") &&
+    findTriviaBetween(source, lineStartOf(source, offset), offset).length ===
+      0 &&
+    // A line where a U+2028 or U+2029 follows this `;` is printed as written.
+    // Before the title, the separator keeps the gap that holds the `;` as it is;
+    // in or after the title, the `;` stays, or the title would be formatted
+    // only the second time.
+    !includesLineSeparator(
+      source.text.slice(next, lineEndOf(source, offset)),
+    ) &&
+    !changesIgnoredSemicolonsWithout(source, offset)
+  )
 }
 
 /** Whether a comment ends at `offset`. */
@@ -2836,7 +3125,7 @@ export function withJoinedLines(
   joinsByRegions = true,
   printedByLayout: (region: JoiningRegion) => boolean = () => true,
 ): KeptLines {
-  const joinedLines = [...source.removedLineFeeds]
+  const joinedLines = findJoiningLineFeeds(source)
     .filter(
       (lineFeed) =>
         joinsByRegions ||
@@ -2947,14 +3236,30 @@ export function findValueLineEnd(
 }
 
 /**
- * Whether mermaid.js reads the line that holds `offset` together with the
- * next one: a directive that is not closed, or a comment region, removes a
- * line feed of the line. Such a line is printed as written, so its parts
+ * The line feeds that mermaid.js removes and that keep their lines as
+ * written: those of a comment region, and those of a directive that is not
+ * closed, except in a class and a state diagram, which format the lines that
+ * a directive joins as any other.
+ */
+function findJoiningLineFeeds(source: Source): number[] {
+  const { type } = source.root.body
+  const lineFeeds = [...source.removedLineFeeds]
+  if (type !== "ClassDiagram" && type !== "StateDiagram") return lineFeeds
+  return lineFeeds.filter((lineFeed) =>
+    source.joiningRegions.some(
+      (region) => region.start <= lineFeed && lineFeed < region.end,
+    ),
+  )
+}
+
+/**
+ * Whether the line that holds `offset` is printed as written for a line feed
+ * of it that mermaid.js removes (see `findJoiningLineFeeds`), so its parts
  * cannot move to a line of their own.
  */
 export function joinsNextLine(source: Source, offset: number): boolean {
   const line = lineStartOf(source, offset)
-  return [...source.removedLineFeeds].some(
+  return findJoiningLineFeeds(source).some(
     (lineFeed) => lineStartOf(source, lineFeed) === line,
   )
 }
@@ -3113,6 +3418,72 @@ export function isInsideStyleRuleStretch(
   return findStyleRuleStretches(source).some(
     ([first, last]) => first < start && end <= last,
   )
+}
+
+const touchingColonHashRunsBySource = new WeakMap<
+  Source,
+  readonly (readonly [number, number])[]
+>()
+
+/**
+ * Whether the gap from `start` to `end` keeps whether it holds whitespace for
+ * the line rule: it lies in a stretch of the rule (see
+ * `isInsideStyleRuleStretch`). Where `spaced` says that the gap takes its space
+ * also there, it keeps it only while a `:` before it and a `#` after it touch
+ * each other through characters that are no whitespace, in the line as the rule
+ * reads it: a space there would part them, and can change which `;` the rule
+ * ignores; elsewhere in a stretch it changes nothing.
+ */
+export function keepsRuleStretchWhitespace(
+  source: Source,
+  start: number,
+  end: number,
+  spaced: boolean,
+): boolean {
+  if (!isInsideStyleRuleStretch(source, start, end)) return false
+  if (!spaced) return true
+  let runs = touchingColonHashRunsBySource.get(source)
+  if (runs === undefined) {
+    runs = findTouchingColonHashRuns(source)
+    touchingColonHashRunsBySource.set(source, runs)
+  }
+  // The runs do not overlap and stand in the order of the text.
+  const run = runs.at(findFirstIndex(runs, ([, hash]) => hash >= end))
+  return run !== undefined && run[0] < end
+}
+
+/**
+ * The first `:` and the last `#` after it of each run of characters that are no
+ * whitespace, in the lines that hold a `;`.
+ */
+function findTouchingColonHashRuns(
+  source: Source,
+): readonly (readonly [number, number])[] {
+  const runs: (readonly [number, number])[] = []
+  for (let start = 0; start <= source.text.length;) {
+    const end = lineEndOf(source, start)
+    const segments = source.text.slice(start, end).includes(";")
+      ? readSegments(source, start, end, { asLineRule: true })
+      : []
+    for (const { text, offsets } of segments) {
+      let colon = -1
+      let hash = -1
+      for (let index = 0; index <= text.length; index++) {
+        const character = text.charAt(index)
+        if (character === "" || isWhitespace(character)) {
+          if (hash !== -1) runs.push([offsets[colon], offsets[hash]])
+          colon = -1
+          hash = -1
+        } else if (character === ":" && colon === -1) {
+          colon = index
+        } else if (character === "#" && colon !== -1) {
+          hash = index
+        }
+      }
+    }
+    start = end + 1
+  }
+  return runs
 }
 
 /**
@@ -4299,15 +4670,31 @@ export function changesIgnoredSemicolonsWithout(
   source: Source,
   offset: number,
 ): boolean {
-  const first = lineStartOf(source, offset)
-  const end = lineEndOf(source, offset)
-  const removed = new Set([offset])
-  const segments = readSegments(source, first, end).map((segment) =>
-    withoutOffsets(segment, removed),
+  return changesIgnoredSemicolonsAsOneLine(
+    source,
+    offset,
+    lineEndOf(source, offset),
+    new Set([offset]),
   )
+}
+
+/**
+ * Whether the line rule ignores other `;` in the text from the start of the
+ * line of `start` to `end`, read as one line without the characters at the
+ * offsets in `leftOut`, than it ignores there as written.
+ */
+export function changesIgnoredSemicolonsAsOneLine(
+  source: Source,
+  start: number,
+  end: number,
+  leftOut: ReadonlySet<number>,
+): boolean {
+  const first = lineStartOf(source, start)
+  // A U+2028 or a U+2029 that is left out ends no segment.
+  const segments = readSegments(source, first, end, { omitted: leftOut })
   const ignored = ignoredSemicolonsIn(segments).filter((other) => other >= 0)
   const before = [...source.ignoredSemicolons].filter(
-    (other) => other !== offset && first <= other && other < end,
+    (other) => !leftOut.has(other) && first <= other && other < end,
   )
   return (
     ignored.length !== before.length ||
@@ -5159,6 +5546,21 @@ export function joiningChangesIgnoredSemicolon(
 }
 
 /**
+ * The `;` of `findSemicolonsReadAfterEdits` that `edits` keep: one that they
+ * replace is no longer there to be read.
+ */
+export function findKeptSemicolonsReadAfterEdits(
+  source: Source,
+  start: number,
+  edits: readonly TextEdit[],
+): readonly number[] {
+  return [...findSemicolonsReadAfterEdits(source, start, edits)].filter(
+    (offset) =>
+      !edits.some(({ range }) => range[0] <= offset && offset < range[1]),
+  )
+}
+
+/**
  * The line feeds of the statement from `start` to `end` that stay next to a
  * comment or a directive (see `findKeptBreaks`). They are read from the source
  * alone, not from the line rule, so that `separatesDirectionFromValue` can ask
@@ -5626,13 +6028,20 @@ export function spansKeptBreaks(
   kept: ReadonlySet<number>,
   start: number,
   end: number,
+  dropsEmptyLinesBefore?: ReadonlySet<number>,
 ): boolean {
   return (
     spansLines(source, start, end) &&
     (kept.size > 0 ||
       findTriviaBetween(source, start, end).some(
         (item) =>
-          !isInGapJoinedAfterDirective(source, item.range[0], start, end),
+          !isInGapJoinedAfterDirective(
+            source,
+            item.range[0],
+            start,
+            end,
+            dropsEmptyLinesBefore,
+          ),
       ))
   )
 }
@@ -7877,6 +8286,26 @@ export function holdsDirectionLineText(
   return false
 }
 
+/**
+ * Whether a direction value follows the `;` at `offset`, past whitespace, more
+ * `;`, and what mermaid.js removes: with a line break in place of these `;`, a
+ * `direction` before them is then read as a direction line.
+ */
+export function precedesDirectionValue(
+  source: Source,
+  offset: number,
+  rule: Pick<DirectionLineRule, "values" | "ignoresCase">,
+): boolean {
+  let position = skipRemoved(source, offset + 1)
+  while (
+    position < source.text.length &&
+    (isWhitespace(source.text[position]) || source.text[position] === ";")
+  ) {
+    position = skipRemoved(source, position + 1)
+  }
+  return findDirectionValueAt(source, position, rule) !== undefined
+}
+
 /** Where a direction value of the rule that starts at `position` ends. */
 function findDirectionValueAt(
   source: Source,
@@ -8299,8 +8728,9 @@ function canTakeSemicolonByWord(text: string, word: string): boolean {
  * Flowchart and swimlane diagrams do no more outside a description block,
  * since only lines kept together can keep a `;` across statements. Agentflow
  * and the other diagrams, and a gap inside a description block of a flowchart,
- * whose text is not split at a `;`, also keep the gap if the rule ignores a
- * `;` with or without the separators (docs/sequence.md, Line separators).
+ * whose text is not split at a `;`, also keep the gap if reading the parts it
+ * separates as one line changes what the rule does (see
+ * `joiningChangesLineRuleReading`; docs/sequence.md, Line separators).
  */
 export function separatorsDecideLineRule(
   source: Source,
@@ -8318,6 +8748,58 @@ function decisionsOf(rules: SeparatorLineRules): Map<string, boolean> {
     lineRuleDecisions.set(rules, decisions)
   }
   return decisions
+}
+
+/**
+ * Whether the line rule has the segments read differently once they are joined
+ * into one line, with a space or with nothing: it ignores other `;` than in the
+ * segments on their own, or the line without the ignored `;` holds a direction,
+ * which takes the line from its start.
+ */
+function joiningChangesLineRuleReading(
+  source: Source,
+  segments: readonly ReadableSegment[],
+): boolean {
+  const alone = ignoredSemicolonsIn(segments)
+  const rule = directionLineRules.get(source.root.body.type)
+  return (["", " "] as const).some((joint) => {
+    const joined = joinSegments(segments, joint)
+    const ignored = ignoredSemicolonsIn([joined])
+    if (
+      ignored.length !== alone.length ||
+      ignored.some((offset, index) => offset !== alone[index])
+    )
+      return true
+    if (rule === undefined || ignored.length === 0) return false
+    return holdsDirectionIn(withoutOffsets(joined, new Set(ignored)).text, rule)
+  })
+}
+
+/**
+ * Whether `text` holds what the direction line of `rule` reads: `direction`,
+ * whitespace, and a value.
+ */
+function holdsDirectionIn(
+  text: string,
+  rule: Pick<DirectionLineRule, "values" | "ignoresCase">,
+): boolean {
+  const read = rule.ignoresCase ? toAsciiLowerCase(text) : text
+  const values = rule.ignoresCase
+    ? rule.values.map(toAsciiLowerCase)
+    : rule.values
+  const keyword = "direction"
+  for (
+    let at = read.indexOf(keyword);
+    at !== -1;
+    at = read.indexOf(keyword, at + 1)
+  ) {
+    const after = at + keyword.length
+    let next = after
+    while (next < read.length && isWhitespace(read[next])) next++
+    if (next > after && values.some((value) => read.startsWith(value, next)))
+      return true
+  }
+  return false
 }
 
 /** `separatorsDecideLineRule` with the lines and statements of `rules`. */
@@ -8345,9 +8827,7 @@ function readsSegmentsForLineRule(
       (((isGraph || source.root.body.type === "AgentflowDiagram") &&
         (kept?.joined.has(written) || kept?.verbatim.has(written)) &&
         styleRuleStretch(text, text.lastIndexOf(";")) !== undefined) ||
-        (readsLineWhole &&
-          (ignoredSemicolonsIn(segments).length > 0 ||
-            ignoredSemicolonsIn([joinSegments(segments, " ")]).length > 0)))
+        (readsLineWhole && joiningChangesLineRuleReading(source, segments)))
     decisions.set(key, decides)
   }
   return decides
