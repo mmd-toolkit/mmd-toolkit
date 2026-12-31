@@ -60,6 +60,7 @@ import {
   addClassListRules,
   classStatementRules,
   directionRules,
+  findStyleAtomEnd,
   printStyleUnitSpacing,
   styleStatementRules,
   styleUnitsCanCompact,
@@ -269,10 +270,11 @@ export function isEmptyAttributeBlock(
 /**
  * The range before the `}` of an empty attribute block over several lines,
  * and whether its replacement starts with a line break. Spaces, tabs, and line
- * feeds between the braces become one line break: trailing whitespace and
- * empty lines do not decide why a stretch stays as written. Otherwise only
- * spaces and tabs before the `}` on its line are replaced, or null when another
- * character precedes it. Replacing this range aligns the `}` with the entity
+ * feeds, and every other whitespace character but U+2028 and U+2029, between
+ * the braces become one line break: whitespace and empty lines in a block do
+ * not decide why a stretch stays as written. Otherwise only spaces and tabs
+ * before the `}` on its line are replaced, or null when another character
+ * precedes it. Replacing this range aligns the `}` with the entity
  * (docs/er.md, Attribute blocks).
  */
 export function findEmptyBlockClosingGap(
@@ -289,7 +291,10 @@ export function findEmptyBlockClosingGap(
   const between = source.text.slice(opening.range[1], closing.range[0])
   if (
     [...between].every(
-      (character) => isSpaceOrTab(character) || character === "\n",
+      (character) =>
+        isWhitespace(character) &&
+        character !== "\u2028" &&
+        character !== "\u2029",
     )
   ) {
     return {
@@ -644,12 +649,19 @@ export function layoutErStatement(
         styles,
       ))
   if (printsStyles)
-    for (const [index, style] of styles.entries())
+    for (const [index, style] of styles.entries()) {
+      const unitEnd = findStyleAtomEnd(source, written[index])
       kept.push({
         start: style.range[0],
-        end: written[index].range[1],
-        doc: printStyleUnitSpacing(source, style),
+        end: unitEnd,
+        doc: [
+          printStyleUnitSpacing(source, style),
+          unitEnd === written[index].range[1]
+            ? ""
+            : printAsWritten(source, written[index].range[1], unitEnd),
+        ],
       })
+    }
   const atoms = collectAtoms(
     source,
     start,

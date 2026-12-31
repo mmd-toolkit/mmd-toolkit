@@ -4,5 +4,5 @@
 
 Fix formatting that added a space before the first style of a `linkStyle` after
 a directive, or where a directive divides `fill` or `stroke:`: in `flowchart`,
-`linkStyle default %%{init: {}}%%stroke:red` now stays as written, so that the
-arrowhead keeps its colour.
+`linkStyle default %%{init: {}}%%stroke:red` no longer gets a space before
+`stroke`, so that the arrowhead keeps its colour.
