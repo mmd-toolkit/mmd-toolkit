@@ -78,7 +78,6 @@ import {
   blockSemicolonEndedTextEdits,
 } from "./text-runs.ts"
 import { singleTabTextSlots } from "./text-slots.ts"
-import { isSpaceTabOrSeparator } from "./style-text.ts"
 import {
   findSeparatorBeforeLastComment,
   findValueLineEnd,
@@ -99,6 +98,7 @@ import {
   isWhitespace,
   skipRemoved,
   isLineSeparator,
+  isSeparatorGapCharacter,
 } from "./source.ts"
 
 type CommonStatement = (
@@ -261,8 +261,7 @@ export function commonValueTextEnd(
  * run starts after the last of those items (docs/treemap.md and
  * docs/treeview.md, Title). A title or an accessibility line that ends before a
  * U+2028 or U+2029 (see `findValueLineEnd`) has the run start there, as at a
- * line break, or after the directives that follow the character, which stay on
- * the printed line.
+ * line break, or after the directives that follow the character.
  */
 export function relocatedWhitespaceStart(
   source: Source,
@@ -272,7 +271,7 @@ export function relocatedWhitespaceStart(
   const valueLineEnd = findValueLineEnd(source, statement.range[0])
   const endsAtSeparator = valueLineEnd !== undefined && valueLineEnd < end
   if (!endsAtSeparator && !statement.type.endsWith("TitleStatement")) return end
-  const isBlank = endsAtSeparator ? isSpaceTabOrSeparator : isSpaceOrTab
+  const isBlank = endsAtSeparator ? isSeparatorGapCharacter : isSpaceOrTab
   let position = endsAtSeparator ? valueLineEnd : end
   let after = position
   for (;;) {

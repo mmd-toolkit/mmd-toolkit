@@ -59719,6 +59719,11 @@ const valueLineBeforeACommentLineExamples: readonly (readonly [
     "treeView-beta\n  accTitle: %%{x}%%\n  %% c\n\n  a\n",
   ],
   [
+    "a title or an accessibility line before a comment line that no text follows: a treeView prints one space before a directive that a no-break space after the character precedes",
+    "treeView-beta\ntitle T\u2028\u00a0%%{x}%%\n%% c\n\u00a0\n  a\n",
+    "treeView-beta\n  title T %%{x}%%\n  %% c\n\n  a\n",
+  ],
+  [
     "a title or an accessibility line before a comment line that no text follows: a treemap prints one space before each directive that stays on its title line",
     'treemap\ntitle T \u2029 %%{x}%%\u2028%%{y}%%\n%% c\n  \n"A":1\n',
     'treemap\ntitle T %%{x}%% %%{y}%%\n  %% c\n\n  "A": 1\n',
