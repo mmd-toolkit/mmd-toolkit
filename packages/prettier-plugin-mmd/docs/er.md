@@ -164,16 +164,19 @@ ignores the last `;` of a line that matches it, so in the joined line it can
 ignore another `;` than in the two lines: in `"style:#x"; B {`, a line break,
 and `} A["x;y"]`, it ignores the `;` after the string in the first line, and the
 `;` inside `A["x;y"]` in the joined line, which leaves the first one a separator
-that mermaid.js rejects. The lines join where the rule ignores the same `;` in
-both ways, as in `"style:#x"; B {`, a line break, and `}`. And a `~` inside an
-attribute block that stands before the `{` on its line, on a line that stays as
-written, keeps the lines apart too. A `~` in a name in quotes or in a directive
-does not, and the lines join: `A["x;~y"] B {`, a line break, and `}` are
-`A["x;~y"] B {}`. The lines stay apart too where a direction line after the `}`
-stays on that line, as `%% direction RL` does where it gives the direction: a
-direction line takes the whole line that it stands on, so the joined line would
-lose the entity. They stay apart too where `{}` would make a `~` word of an
-attribute before the block run on (see
+that mermaid.js rejects. What stands before the `{` is read too, back to a
+U+2028 or U+2029 and with the statements that stay on its line: in
+`A["style:#x"] {`, a line break, and `} B["a;b"]`, the rule would ignore the `;`
+of `a;b` in the joined line and change that alias. The lines join where the rule
+ignores the same `;` in both ways, as in `"style:#x"; B {`, a line break, and
+`}`. And a `~` inside an attribute block that stands before the `{` on its line,
+on a line that stays as written, keeps the lines apart too. A `~` in a name in
+quotes or in a directive does not, and the lines join: `A["x;~y"] B {`, a line
+break, and `}` are `A["x;~y"] B {}`. The lines stay apart too where a direction
+line after the `}` stays on that line, as `%% direction RL` does where it gives
+the direction: a direction line takes the whole line that it stands on, so the
+joined line would lose the entity. They stay apart too where `{}` would make a
+`~` word of an attribute before the block run on (see
 [Multi-line statements](#multi-line-statements)). Where the lines stay apart and
 only spaces, tabs, and line feeds stand between the braces, the line up to its
 `{` is printed as the opening line of any block is, then one line break and the
@@ -251,35 +254,38 @@ attribute-blocks/written-line-empty-block-before-a-kept-direction-line]
 [fixture: attribute-blocks/empty-direction-line-header-formatted] [fixture:
 attribute-blocks/written-line-empty-block-with-a-name-and-a-class-before-a-kept-direction-line]
 [fixture:
-attribute-blocks/empty-block-joined-before-a-direction-line-that-moves] [test:
-an empty ER attribute block that stays over several lines with U+00A0 after its
-opening brace] [test: an empty ER attribute block that stays over several lines
-with U+2028 after its opening brace] [test: an empty ER attribute block that
-stays over several lines with a U+00A0 line between its braces] [test: an empty
+attribute-blocks/empty-block-joined-before-a-direction-line-that-moves]
+[fixture: attribute-blocks/written-line-empty-block-trigger-before-the-brace]
+[fixture: attribute-blocks/written-line-empty-block-trigger-on-a-kept-line]
+[test: an empty ER attribute block printed on one line where U+2028 parts style
+from # before it] [test: an empty ER attribute block that stays over several
+lines with U+00A0 after its opening brace] [test: an empty ER attribute block
+that stays over several lines with U+2028 after its opening brace] [test: an
+empty ER attribute block that stays over several lines with a U+00A0 line
+between its braces] [test: an empty ER attribute block that stays over several
+lines with U+2029 after its opening brace, after a semicolon that the line rule
+ignores] [test: an empty ER attribute block that stays over several lines with
+U+2028 on a line between its braces, after a semicolon that the line rule
+ignores] [test: an empty ER attribute block that stays over several lines with
+U+2029 after its opening brace, after a semicolon that the line rule ignores,
+and four spaces before its closing brace] [test: an empty ER attribute block
+that stays over several lines with U+2029 after its opening brace, after a
+semicolon that the line rule ignores, and a tab before its closing brace] [test:
+an empty ER attribute block that stays over several lines with U+2028 after its
+opening brace, after a semicolon that the line rule ignores, and U+00A0 before
+its closing brace] [test: an empty ER attribute block that stays over several
+lines with spaces after its opening brace and an empty line before its closing
+brace, after a semicolon that the line rule ignores and U+2028] [test: an empty
 ER attribute block that stays over several lines with U+2029 after its opening
-brace, after a semicolon that the line rule ignores] [test: an empty ER
-attribute block that stays over several lines with U+2028 on a line between its
-braces, after a semicolon that the line rule ignores] [test: an empty ER
-attribute block that stays over several lines with U+2029 after its opening
-brace, after a semicolon that the line rule ignores, and four spaces before its
-closing brace] [test: an empty ER attribute block that stays over several lines
-with U+2029 after its opening brace, after a semicolon that the line rule
-ignores, and a tab before its closing brace] [test: an empty ER attribute block
-that stays over several lines with U+2028 after its opening brace, after a
-semicolon that the line rule ignores, and U+00A0 before its closing brace]
-[test: an empty ER attribute block that stays over several lines with spaces
-after its opening brace and an empty line before its closing brace, after a
-semicolon that the line rule ignores and U+2028] [test: an empty ER attribute
-block that stays over several lines with U+2029 after its opening brace, after a
-semicolon that the line rule ignores, in a subgraph] [test: an empty ER
-attribute block that stays over several lines with U+2029 after its opening
-brace, after a semicolon that the line rule ignores, before a closing line that
-a semicolon ends] [test: an empty ER attribute block that stays over several
-lines with U+2028 after its opening brace, after a tilde in an attribute block]
-[test: an empty ER attribute block that stays over several lines with U+2029
-after its opening brace, after a tilde in an attribute block] [test: an empty ER
-attribute block that stays over several lines with U+2028 after its opening
-brace, after a tilde in an attribute block, in a subgraph] [fixture:
+brace, after a semicolon that the line rule ignores, in a subgraph] [test: an
+empty ER attribute block that stays over several lines with U+2029 after its
+opening brace, after a semicolon that the line rule ignores, before a closing
+line that a semicolon ends] [test: an empty ER attribute block that stays over
+several lines with U+2028 after its opening brace, after a tilde in an attribute
+block] [test: an empty ER attribute block that stays over several lines with
+U+2029 after its opening brace, after a tilde in an attribute block] [test: an
+empty ER attribute block that stays over several lines with U+2028 after its
+opening brace, after a tilde in an attribute block, in a subgraph] [fixture:
 attribute-blocks/written-line-closing-brace-after-an-attribute] [fixture:
 attribute-blocks/written-line-closing-brace-after-two-attributes] [fixture:
 attribute-blocks/written-line-closing-brace-after-an-attribute-before-a-statement]

@@ -170,6 +170,9 @@ mermaid.js の行の規則（[セミコロン](#スタイル文の末尾のセ�
 最初の行では `"style:#x"` の後ろの `;` を無視しますが、
 つないだ行では `A["x;y"]` の中の `;` を無視し、最初の `;` が区切りとして残って、
 mermaid.js が拒否します。
+`{` より前の部分も、U+2028 か U+2029 まで遡り、その行に残る文も含めて読みます。
+`A["style:#x"] {`、改行、`} B["a;b"]` は、
+つなぐと規則が `a;b` の `;` を無視して、その別名が変わります。
 規則が、どちらでも同じ `;` を無視するときは、`"style:#x"; B {`、改行、
 `}` のように、行をつなぎます。
 `{` の前の同じ行に、属性ブロックの中の `~` があり、書かれたまま残る行も、
@@ -242,6 +245,9 @@ mermaid.js が拒否します。
 [fixture: attribute-blocks/empty-direction-line-header-formatted]
 [fixture: attribute-blocks/written-line-empty-block-with-a-name-and-a-class-before-a-kept-direction-line]
 [fixture: attribute-blocks/empty-block-joined-before-a-direction-line-that-moves]
+[fixture: attribute-blocks/written-line-empty-block-trigger-before-the-brace]
+[fixture: attribute-blocks/written-line-empty-block-trigger-on-a-kept-line]
+[test: an empty ER attribute block printed on one line where U+2028 parts style from # before it]
 [test: an empty ER attribute block that stays over several lines with U+00A0 after its opening brace]
 [test: an empty ER attribute block that stays over several lines with U+2028 after its opening brace]
 [test: an empty ER attribute block that stays over several lines with a U+00A0 line between its braces]

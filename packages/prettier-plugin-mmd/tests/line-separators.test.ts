@@ -5113,6 +5113,11 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  subgraph G\n    T { int a List~int~ b } B {\u2028\n    }\n    subgraph S\n      accDescr {}\n    end\n  end\n",
   ],
   [
+    "an empty ER attribute block printed on one line where U+2028 parts style from # before it",
+    'erDiagram\nA["style:\u2028#x"] {\n} B["a;b"]\n',
+    'erDiagram\n  A["style:\u2028#x"] {} B["a;b"]\n',
+  ],
+  [
     "a kept semicolon after the closing brace of an ER attribute block that U+2028 follows",
     'erDiagram\n"Alpha" { int x "style:#x" };\u2028\n',
     'erDiagram\n  "Alpha" { int x "style:#x" };\u2028\n',

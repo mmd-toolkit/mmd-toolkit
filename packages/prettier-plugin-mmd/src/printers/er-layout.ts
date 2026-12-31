@@ -15,6 +15,7 @@ import type {
 import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
+  joiningChangesIgnoredSemicolon,
   findKeptBreaks,
   findStyleTerminator,
   gapKeepsLineBreak,
@@ -75,6 +76,7 @@ import {
   findTriviaBetween,
   findTriviaAt,
   isLineSeparator,
+  findCoveringRange,
   isSpaceOrTab,
   isStructural,
   isWhitespace,
@@ -166,6 +168,31 @@ export function hasAttributeBlock(
 }
 
 /**
+ * Where the text starts that the line rule reads together with the `{` at
+ * `brace` on its printed line: at the statement, or at the start of its line
+ * where the line keeps its statements, and after the last U+2028 or U+2029
+ * before the `{`, which ends what the rule reads. One that mermaid.js removes
+ * with a directive or a comment line ends nothing.
+ */
+function findStartReadWithBrace(
+  source: Source,
+  statement: ErEntityStatement,
+  brace: number,
+): number {
+  let start = isErLineKept(source, brace)
+    ? lineStartOf(source, brace)
+    : statement.range[0]
+  for (let offset = start; offset < brace; offset++) {
+    if (
+      isLineSeparator(source.text[offset]) &&
+      findCoveringRange(source.removedBeforeLineRule, offset) === undefined
+    )
+      start = offset + 1
+  }
+  return start
+}
+
+/**
  * Whether an entity statement has an empty attribute block over several lines
  * that stays over them. The `{}` that it is otherwise printed as puts the `}`
  * and what follows it on the closing line on the line of the `{`, and the
@@ -173,8 +200,10 @@ export function hasAttributeBlock(
  *
  * - The line rule of mermaid.js ignores the last `;` of a line that matches
  *   it, so in the joined line it can ignore another `;` than it does in each of
- *   the two lines (`spansLinesThatCannotJoin`, the one decision about joining
- *   lines; common.md, The `style` and `classDef` lines).
+ *   the two lines. What stands before the `{` is part of the joined line, so
+ *   the lines are read from `findStartReadWithBrace` on
+ *   (`joiningChangesIgnoredSemicolon`; common.md, The `style` and `classDef`
+ *   lines).
  * - A direction line takes the whole line that it stands on, so one that stays
  *   on the line of the `}` would take the entity with it once the two lines are
  *   one (diagrams/er.md, The statement context).
@@ -195,6 +224,11 @@ export function keepsEmptyBlockLines(
   if (!isEmptyAttributeBlock(source, statement)) return false
   const { opening, closing } = findAttributeBraces(source, statement)
   return (
+    joiningChangesIgnoredSemicolon(
+      source,
+      findStartReadWithBrace(source, statement, opening.range[0]),
+      closing.range[1],
+    ) ||
     spansLinesThatCannotJoin(source, opening.range[0], closing.range[1]) ||
     gapEndsTildeWord(source, opening.range[1], closing.range[0]) ||
     keepsDirectionLineAfter(source, closing) ||
