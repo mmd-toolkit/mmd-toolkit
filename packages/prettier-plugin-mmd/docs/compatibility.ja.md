@@ -6345,6 +6345,16 @@ accessibility blocks: flowchart a no-break space after an ignored semicolon at
 the end of a line]
 [test: block semicolon: the `}` that touches the `;` touches the text]
 
+落とす `;` は、行の文をまとめて残す理由になりません。
+
+[fixture: flowchart/statements-one-per-line/description-block-after-another-with-an-ignored-semicolon-split]
+[fixture: flowchart/statements-one-per-line/description-block-with-an-ignored-semicolon-before-its-closing-brace-split]
+[fixture: flowchart/statements-one-per-line/description-block-after-a-directive-in-a-block-over-lines-split]
+[fixture: flowchart/multi-line-values/accdescr-block-braces-moved-before-a-left-out-semicolon-in-a-later-block]
+[fixture: sequence/statements-one-per-line/description-block-after-a-block-over-lines-with-an-ignored-semicolon-split]
+[fixture: sequence/statements-one-per-line/description-block-that-holds-the-style-split]
+[fixture: xychart/statements-one-per-line/description-block-with-an-ignored-semicolon-split]
+
 次の所では、`;` を残します。
 
 - その `;` を落とすと、行の規則が行の別の `;` を取り除き、
@@ -18192,7 +18202,9 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   同じ図を描くほかの形より読みにくい形を与える規則について定めるとおり、
   [規則 3](./printed-form.ja.md#3-綴り)の形を訂正するものです。
   行の規則が本文の `;` を無視し、印字する行のブロックの前に、
-  文を区切る `;` があるところでは、`A; accDescr {style:#x;y}` のように、
+  文を区切る `;` があるところでは（ブロックが落とす `;` は数えません。
+  詳しくは [説明ブロックの行末の `;`](#説明ブロックの行末の-)
+  を参照してください）、`A; accDescr {style:#x;y}` のように、
   同じく波かっこを残します。
   flowchart の `A; accDescr {`、`style:#x;y`、`}` の 3 行のように、
   整形ツールがブロックの前で行を分けるところでは、
@@ -18206,6 +18218,7 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 
   [fixture: flowchart/accessibility-lines/block-text-semicolon-after-plain-text-converted]
   [fixture: flowchart/accessibility-lines/block-semicolon-after-statement-separator-extent-kept]
+  [fixture: flowchart/accessibility-lines/block-semicolon-after-statement-separator-left-out-converted]
   [fixture: er/accessibility-statements/block-text-semicolon-after-style-text-on-separate-printed-line-statement-after-brace]
   [fixture: er/accessibility-statements/block-text-semicolon-after-style-text-on-separate-printed-line-no-following-statement]
   [fixture: er/accessibility-statements/block-text-semicolon-after-style-text-on-separate-printed-line-on-closing-line]
@@ -20578,6 +20591,11 @@ er/statements-one-per-line/statements-before-a-block-stay-with-a-semicolon-left-
   説明の `;` が行の最後の `;` になります。
 - 除くはずの `;` が、mermaid.js が読まないテキストにある場合。
   そのテキストは書いたままにします。
+- 除くはずの `;` が説明ブロックの中で、ブロックが始まる行にあり、
+  行がそれより前のブロックの後ろで分けられない場合。
+  シーケンス図の `participant Z@{ "style": "x:#y" };accDescr {a;` と、
+  次の行の `b}` がそうです。
+  XY chart の `title style; accDescr {a:#x;b}` もそうです。
 - 文が `%%` で始まることになり、自分の行ではコメントになる場合。
   requirement 図の `accDescr { x; }` の後ろの `%% direction` がそうです。
 - `;` を除く必要があるのに、行のどの説明ブロックも `:` の形に印字しない場合。
@@ -20595,6 +20613,18 @@ er/statements-one-per-line/statements-before-a-block-stay-with-a-semicolon-left-
   `timeline LR accDescr {d;} P : E` がそうで、2 行にすると、
   対象にする版の一部で図が変わります。
 
+[fixture:
+sequence/statements-one-per-line/description-block-with-an-ignored-semicolon-kept]
+[fixture:
+sequence/statements-one-per-line/short-description-block-with-an-ignored-semicolon-kept]
+[fixture:
+xychart/statements-one-per-line/description-block-with-an-ignored-semicolon-kept]
+[fixture:
+sequence/statements-one-per-line/ignored-semicolon-in-a-second-block-left-out]
+[fixture:
+sequence/statements-one-per-line/description-block-after-a-block-over-lines-with-an-ignored-semicolon-kept]
+[fixture:
+sequence/statements-one-per-line/description-blocks-kept-where-the-break-would-drop-a-separator]
 [fixture: journey/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
 gantt/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
 er/statements-one-per-line/semicolon-line-subgraph-end-after-description-block-kept]

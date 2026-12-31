@@ -727,9 +727,9 @@ function findPercentLines(source: Source): ReadonlySet<number> {
  * (see `prepareDescriptionBlocksAndCynefinLines`).
  *
  * A stretch can keep a following statement on the same line, or join a
- * multiline block to earlier statements. Neither affects the choice of
- * braces for an ignored `;` on a single line. The block and the gap after
- * it both read that choice from the source.
+ * multiline block to earlier statements. It starts where the printed line
+ * starts, which decides whether a `;` that separates statements stands before
+ * the block on it (see `keepsBracesAfterSeparator`).
  */
 export function printAccessibilityLine(
   source: Source,
@@ -1053,6 +1053,7 @@ export function printDescriptionBeforeSemicolon(
  * separates statements before it on its printed line, which starts at `start`:
  * the line rule ignores a `;` of the text, and the braces show that this one
  * separates nothing (docs/compatibility.md, A description block on one line).
+ * A `;` that the block leaves out is not printed, so it keeps no braces.
  */
 function keepsBracesAfterSeparator(
   source: Source,
@@ -1061,7 +1062,9 @@ function keepsBracesAfterSeparator(
 ): boolean {
   return (
     findTokensBetween(source, ...block).some(
-      (token) => token.type === "IgnoredSemicolon",
+      (token) =>
+        token.type === "IgnoredSemicolon" &&
+        !isLeftOutBlockSemicolon(source, token.range[0]),
     ) &&
     findTokensBetween(source, start, block[0]).some(
       (token) => token.type === "Punctuator" && token.value === ";",

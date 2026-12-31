@@ -6286,6 +6286,23 @@ accessibility blocks: flowchart a no-break space after an ignored semicolon at
 the end of a line] [test: block semicolon: the `}` that touches the `;` touches
 the text]
 
+A `;` that is left out keeps no statements on its line together.
+
+[fixture:
+flowchart/statements-one-per-line/description-block-after-another-with-an-ignored-semicolon-split]
+[fixture:
+flowchart/statements-one-per-line/description-block-with-an-ignored-semicolon-before-its-closing-brace-split]
+[fixture:
+flowchart/statements-one-per-line/description-block-after-a-directive-in-a-block-over-lines-split]
+[fixture:
+flowchart/multi-line-values/accdescr-block-braces-moved-before-a-left-out-semicolon-in-a-later-block]
+[fixture:
+sequence/statements-one-per-line/description-block-after-a-block-over-lines-with-an-ignored-semicolon-split]
+[fixture:
+sequence/statements-one-per-line/description-block-that-holds-the-style-split]
+[fixture:
+xychart/statements-one-per-line/description-block-with-an-ignored-semicolon-split]
+
 The `;` stays in these places:
 
 - Where the line rule would remove another `;` of the line without it, so that
@@ -18205,11 +18222,13 @@ xychart/empty-description-blocks/empty-block-directive-braces]
   statement separator. This form corrects the form of
   [rule 3](./printed-form.md#3-a-spelling), as AGENTS.md (item 4) says of a rule
   whose form reads worse than another form that draws the same. The braces stay
-  in this way wherever the line rule ignores a `;` of the text and a `;` that
-  separates statements stands before the block on its printed line, as in
-  `A; accDescr {style:#x;y}`. Where the printer ends the line before the block,
-  as for `A; accDescr {`, `style:#x;y`, and `}` on three lines of a flowchart,
-  the block is printed with the colon. With no such separator,
+  in this way wherever the line rule ignores a `;` of the text, other than one
+  that the block leaves out (see
+  [A `;` at the end of a line of a description block](#a--at-the-end-of-a-line-of-a-description-block)),
+  and a `;` that separates statements stands before the block on its printed
+  line, as in `A; accDescr {style:#x;y}`. Where the printer ends the line before
+  the block, as for `A; accDescr {`, `style:#x;y`, and `}` on three lines of a
+  flowchart, the block is printed with the colon. With no such separator,
   `accDescr {style:#x;y}` is printed `accDescr: style:#x;y`, from which the rule
   ignores the same `;`. A `;` inside a string separates nothing, so the block of
   the ER diagram `A["a;b"] accDescr {style:#x;y}` is printed with the colon too.
@@ -18218,6 +18237,8 @@ xychart/empty-description-blocks/empty-block-directive-braces]
   flowchart/accessibility-lines/block-text-semicolon-after-plain-text-converted]
   [fixture:
   flowchart/accessibility-lines/block-semicolon-after-statement-separator-extent-kept]
+  [fixture:
+  flowchart/accessibility-lines/block-semicolon-after-statement-separator-left-out-converted]
   [fixture:
   er/accessibility-statements/block-text-semicolon-after-style-text-on-separate-printed-line-statement-after-brace]
   [fixture:
@@ -20410,6 +20431,10 @@ block of the line printed with the `:`. Such are these lines:
   be the last one on its line.
 - The `;` to leave out stands in a text that mermaid.js does not read, which
   stays as written.
+- The `;` to leave out stands in a description block, on the line where the
+  block starts, and the line is not split after a block before it, as in
+  `participant Z@{ "style": "x:#y" };accDescr {a;` of a sequence diagram with
+  `b}` on the next line, and in `title style; accDescr {a:#x;b}` of an XY chart.
 - A statement would start with `%%`, and so be a comment on a line of its own,
   as `%% direction` after `accDescr { x; }` in a requirement diagram.
 - A `;` would have to be left out, and no description block of the line is
@@ -20426,6 +20451,18 @@ block of the line printed with the `:`. Such are these lines:
   `timeline LR accDescr {d;} P : E`, which some of the versions that count draw
   otherwise on two lines.
 
+[fixture:
+sequence/statements-one-per-line/description-block-with-an-ignored-semicolon-kept]
+[fixture:
+sequence/statements-one-per-line/short-description-block-with-an-ignored-semicolon-kept]
+[fixture:
+xychart/statements-one-per-line/description-block-with-an-ignored-semicolon-kept]
+[fixture:
+sequence/statements-one-per-line/ignored-semicolon-in-a-second-block-left-out]
+[fixture:
+sequence/statements-one-per-line/description-block-after-a-block-over-lines-with-an-ignored-semicolon-kept]
+[fixture:
+sequence/statements-one-per-line/description-blocks-kept-where-the-break-would-drop-a-separator]
 [fixture: journey/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
 gantt/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
 er/statements-one-per-line/semicolon-line-subgraph-end-after-description-block-kept]
