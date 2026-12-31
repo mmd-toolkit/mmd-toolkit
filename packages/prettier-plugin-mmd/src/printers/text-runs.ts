@@ -52,6 +52,11 @@ import {
 import { writtenWithRespellings } from "./spelling.ts"
 import type { Respelling } from "./spelling.ts"
 import {
+  findCommentAfterAliasId,
+  startsWithPercentWord,
+  startsWithTouchingPercents,
+} from "./state-older-readings.ts"
+import {
   declaresWhiteSpaceInStateStyles,
   findStyledTexts,
   subgraphId,
@@ -936,11 +941,12 @@ function readRunsOfText(
 
 /**
  * Records the descriptions of the states of a state diagram that have two or
- * more: mermaid.js draws each of them as HTML, where a run is drawn as one
- * space, while the description of a state that has one can wrap and keep its
- * runs (docs/state.md, Descriptions and labels). A statement that writes a
+ * more: mermaid.js draws each run of such a description as one space, while the
+ * description of a state that has one can wrap and keep its runs (docs/state.md, Descriptions and labels). A statement that writes a
  * state with a description adds one, and an alias definition without a body
- * adds its string and, after a `:`, the second description. None where
+ * adds its string, unless that is only whitespace, and, after a `:`, the
+ * second description. Only a description that every version that counts reads
+ * as one is counted. None where
  * `flowchart.htmlLabels` is false or a style of the diagram declares
  * `white-space`, since the drawing shows the runs then, or where the text holds
  * a formula, whose spaces can be drawn each.
@@ -954,6 +960,10 @@ function collectStateDescriptions(source: Source, found: FoundText[]): void {
     return
   }
   const descriptions = new Map<string, { count: number; ranges: Range[] }>()
+  // How many composite states and alias definitions with a body hold the node.
+  let bodies = 0
+  // The start of the line whose rest the oldest versions read as a comment.
+  let commentLine = -1
 
   /** Counts `count` descriptions of the state `name`, one of them `text`. */
   function add(name: string, count: number, text: Node | null): void {
@@ -966,17 +976,48 @@ function collectStateDescriptions(source: Source, found: FoundText[]): void {
     if (text !== null) state.ranges.push(text.range)
   }
 
+  /**
+   * Whether every version that counts reads the description at `range` as one.
+   */
+  function isReadAsDescription(range: Range): boolean {
+    if (bodies > 0) return true
+    return (
+      !isInCommentedRest(range[0]) && !startsWithTouchingPercents(source, range)
+    )
+  }
+
+  /**
+   * Whether `offset` is on a line after a statement that starts with a `%`
+   * word, or in that statement.
+   */
+  function isInCommentedRest(offset: number): boolean {
+    return source.text.lastIndexOf("\n", offset) + 1 === commentLine
+  }
+
   traverseNodes(source.root, {
     enterNode(node) {
+      if (isStateBody(node)) bodies++
+      if (
+        bodies === 0 &&
+        (node.type === "StateDefinitionStatement" ||
+          node.type === "StateTransitionStatement") &&
+        startsWithPercentWord(source, node)
+      ) {
+        commentLine = source.text.lastIndexOf("\n", node.range[0]) + 1
+      }
       if (
         node.type === "StateDefinitionStatement" &&
         node.description !== null &&
         node.reference.state.type === "Identifier"
       ) {
-        add(node.reference.state.name, 1, node.description)
+        if (isReadAsDescription(node.description.range))
+          add(node.reference.state.name, 1, node.description)
       } else if (
         node.type === "StateAliasDefinitionStatement" &&
-        node.id !== null
+        node.id !== null &&
+        // The oldest versions read a comment after the id as a part of it.
+        findCommentAfterAliasId(source, node) === null &&
+        !isInCommentedRest(node.range[0])
       ) {
         // A string of only whitespace gives no description by itself.
         if (node.description.value.trim() !== "")
@@ -985,8 +1026,8 @@ function collectStateDescriptions(source: Source, found: FoundText[]): void {
           add(node.id.value, 1, node.secondDescription)
       }
     },
-    leaveNode() {
-      // The statements are read on the way down.
+    leaveNode(node) {
+      if (isStateBody(node)) bodies--
     },
   })
   for (const { count, ranges } of descriptions.values()) {
@@ -996,6 +1037,15 @@ function collectStateDescriptions(source: Source, found: FoundText[]): void {
         found.push({ range, blank: false, tags: preformattedTags })
     }
   }
+}
+
+/** Whether the node is a statement of a state diagram with a body. */
+function isStateBody(node: Node): boolean {
+  return (
+    (node.type === "StateCompositeStatement" ||
+      node.type === "StateAliasDefinitionStatement") &&
+    node.body !== null
+  )
 }
 
 /**

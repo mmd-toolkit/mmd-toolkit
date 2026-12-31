@@ -10322,10 +10322,12 @@ ER 図の属性の型、sequence 図のテキスト（メッセージ、ノー�
 `as` の後の説明。mermaid.js が折り返すものの、タブだけの連なりは、
 下で定めるとおり書かれたまま残します）、C4 図の引数のうち label、technology、
 type、description、Cynefin 図の項目と遷移のラベル、gitGraph の tag、
-ユーザージャーニーのタスク名、timeline の区切りと event、ishikawa 図のリテラル、
-packet 図のフィールドのラベル（位置 1 つ、範囲、長さのどの書き方でも）、
-Venn 図の `set`、`union`、`text` のラベル、Wardley マップのリンクと、
-accelerator、deaccelerator、
+ユーザージャーニーのタスク名、timeline の区切りと event、
+説明を 2 つ以上持つ state
+図の状態の説明（[説明とラベル](./state.ja.md#説明とラベル)の例外を除きます）、
+ishikawa 図のリテラル、packet 図のフィールドのラベル（位置 1 つ、範囲、
+長さのどの書き方でも）、Venn 図の `set`、`union`、`text` のラベル、
+Wardley マップのリンクと、accelerator、deaccelerator、
 evolution の段階の名前（引用符の中の両端の空白とタブも。
 [名前と引用](./wardley.ja.md#名前と引用)を参照）、treemap の名前、
 sankey 図のリンクの値、railroad 図の文字列と特殊シーケンス、
@@ -11208,6 +11210,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   `$$…$$` の数式を持つ（mermaid.js が HTML として描く） sequence
   図のメッセージとノートのテキストと `as` の後の名前も同じで、
   これらは `<listing>`、`<xmp>`、`<plaintext>` があるときも残します。
+  説明を 2 つ以上持つ state 図の状態の説明も同じで、
+  タグとその後ろの `=` があるときも残します。
   architecture 図のグループとサービスのタイトルは、
   mermaid.js が SVG のテキストとして描いて `<br>` で切るので、
   `<br>` があるとき残します。
@@ -12644,9 +12648,9 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   対象にするすべての版に描かせると、
   一部の版で画素が異なりました（詳しくは
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-  設定がなければ、対象にするどの版も HTML として描くので、
-  連なりを空白 1 つで印字します（詳しくは
-  [説明とラベル](./state.ja.md#説明とラベル)）。
+  その設定がなければ、対象にするどの版も連なりを空白 1 つに描くので、
+  空白 1 つで印字します。
+  [説明とラベル](./state.ja.md#説明とラベル)が残すとする連なりは除きます。
 
   [fixture: state/aliases/second-description-inner-run-collapsed]
   [fixture: state/descriptions-and-labels/several-descriptions-html-labels-false-runs-kept]
@@ -22953,9 +22957,10 @@ mermaid.js は 1 行目を余白なしで読むので、1 行目はブロック�
 [fixture: state/notes/strikethrough-spanning-lines-kept]
 [fixture: state/notes/marker-at-paragraph-boundary-kept]
 
-別名の定義の 2 つ目の説明は、先頭と末尾のスペースとタブを除き、
-書かれたまま残します。
-[別名](./state.ja.md#別名)を参照してください。
+別名の定義の 2 つ目の説明は、先頭と末尾のスペースとタブと、
+説明を 2 つ以上持つ状態の説明の中の連なりを除き、書かれたまま残します。
+詳しくは[別名](./state.ja.md#別名)と、
+[説明とラベル](./state.ja.md#説明とラベル)を参照してください。
 
 [fixture: state/aliases/second-description-leading-whitespace]
 [fixture: state/aliases/second-description-trailing-whitespace-dropped]

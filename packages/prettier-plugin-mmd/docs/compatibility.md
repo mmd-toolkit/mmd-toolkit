@@ -10197,12 +10197,14 @@ a sequence diagram (the messages, notes, blocks, boxes, and descriptions after
 defined below), the labels, technologies, types, and descriptions among the
 arguments of a C4 diagram, the items and the labels of the transitions of a
 Cynefin diagram, the tags of a gitGraph, the names of the tasks of a user
-journey, the periods and events of a timeline, the literals of an ishikawa
-diagram, the labels of the fields of a packet diagram, whether written with a
-single position, a range, or a count, the labels of the `set`, `union`, and
-`text` statements of a Venn diagram, the links of a Wardley map and the names of
-its accelerators, deaccelerators, and evolution stages (between quotes also the
-spaces and tabs at the ends; see
+journey, the periods and events of a timeline, the descriptions of a state of a
+state diagram that has two or more, with the exceptions of
+[Descriptions and labels](./state.md#descriptions-and-labels), the literals of
+an ishikawa diagram, the labels of the fields of a packet diagram, whether
+written with a single position, a range, or a count, the labels of the `set`,
+`union`, and `text` statements of a Venn diagram, the links of a Wardley map and
+the names of its accelerators, deaccelerators, and evolution stages (between
+quotes also the spaces and tabs at the ends; see
 [Names and quotes](./wardley.md#names-and-quotes)), the names of a treemap, the
 values of the links of a sankey diagram, and the strings and special sequences
 of a railroad diagram, and the `accTitle` of an architecture, C4, cynefin, info,
@@ -11109,13 +11111,15 @@ These stay as written:
   service of an architecture diagram, and the text of a message and of a note
   and the name after `as` of a sequence diagram where it holds a `$$…$$`
   formula, which mermaid.js draws as HTML too; these keep them also where they
-  hold a `<listing>`, an `<xmp>`, or a `<plaintext>`. The titles of the groups
-  and of the services of an architecture diagram, which mermaid.js draws as SVG
-  text and cuts at `<br>`, keep them where they hold a `<br>`. A tag here is a
-  `<` that ASCII letters follow, its name, written in either case. Some version
-  that counts draws another figure than for one space for a run inside a `<pre>`
-  of a label, of an icon text, or of a text with a formula, and beside a `<br/>`
-  in a title of an architecture diagram. A `style` attribute can declare
+  hold a `<listing>`, an `<xmp>`, or a `<plaintext>`. So do the descriptions of
+  a state of a state diagram that has two or more, which keep them also where
+  they hold a tag and, after it, a `=`. The titles of the groups and of the
+  services of an architecture diagram, which mermaid.js draws as SVG text and
+  cuts at `<br>`, keep them where they hold a `<br>`. A tag here is a `<` that
+  ASCII letters follow, its name, written in either case. Some version that
+  counts draws another figure than for one space for a run inside a `<pre>` of a
+  label, of an icon text, or of a text with a formula, and beside a `<br/>` in a
+  title of an architecture diagram. A `style` attribute can declare
   `white-space`, also after an attribute whose value holds a `>` and with a CSS
   escape in the name of the property, so the formatter keeps the runs without
   reading the declarations. Another tag keeps no run: the figure was the same
@@ -12659,9 +12663,9 @@ These stay as written:
   and with one space, with that setting, in every version that counts, and the
   pixels differed in some of them (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-  Without the setting, every version that counts draws them as HTML, and the
-  runs are printed as one space (see
-  [Descriptions and labels](./state.md#descriptions-and-labels)).
+  Without that setting, the runs are printed as one space, since every version
+  that counts draws each of them as one space, but for those that
+  [Descriptions and labels](./state.md#descriptions-and-labels) keeps.
 
   [fixture: state/aliases/second-description-inner-run-collapsed] [fixture:
   state/descriptions-and-labels/several-descriptions-html-labels-false-runs-kept]
@@ -22992,7 +22996,9 @@ state/notes/strikethrough-spanning-lines-kept] [fixture:
 state/notes/marker-at-paragraph-boundary-kept]
 
 The second description of an alias definition is kept as written, except for the
-spaces and tabs at its start and at its end (see [Aliases](./state.md#aliases)).
+spaces and tabs at its start and at its end (see [Aliases](./state.md#aliases)),
+and for the runs inside it where the state has two or more descriptions (see
+[Descriptions and labels](./state.md#descriptions-and-labels)).
 
 [fixture: state/aliases/second-description-leading-whitespace] [fixture:
 state/aliases/second-description-trailing-whitespace-dropped] [fixture:

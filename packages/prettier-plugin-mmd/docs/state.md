@@ -1461,18 +1461,34 @@ descriptions-and-labels/long-text-kept] [fixture:
 descriptions-and-labels/text-ignored-semicolon-runs-kept]
 
 In a state that has two or more descriptions, each run of spaces and tabs inside
-a description is printed as one space: mermaid.js draws each of them as HTML,
-where a run is drawn as one space, and
+a description is printed as one space: mermaid.js draws each run of such a
+description as one space, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space. A
 statement that writes the state with a description adds one, and an alias
-definition without a body adds its string and, after a `:`, the second
-description, also where they stand in different composite states. The runs stay
-in a text that sets `flowchart.htmlLabels` to `false`, where some of the
-versions that count draw every space (see
+definition without a body adds its string, unless that is only whitespace, and,
+after a `:`, the second description, also where they stand in different
+composite states.
+
+Only a description that every version that counts reads as one is counted and
+printed so. Outside the body of a composite state or of an alias definition,
+that leaves out a description that starts with a `%%` that touches its `:`,
+which mermaid.js 10.9.8 and 11.7.0 read as a comment, and the descriptions on a
+line of the top level from a statement that starts with a `%` word on, since
+some of the versions that count read the rest of that line as a comment. It also
+leaves out the string of an alias definition whose id a `%%` comment follows on
+its line, since mermaid.js 10.9.8 to 11.14.0 read the comment as a part of the
+id.
+
+The runs stay in a text that sets `flowchart.htmlLabels` to `false`, where some
+of the versions that count draw every space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-where a `classDef` or a `style` declares `white-space`, in a description with a
-tag that has a value after a `=`, such as the target of a link, and in one that
-holds a `$$…$$` formula, whose spaces can each be drawn.
+and where a `classDef` or a `style` declares `white-space` or
+`white-space-collapse`, or the frontmatter or a directive declares one that
+reaches the description. They also stay in a description that holds a directive,
+a U+2028, or a U+2029, in one with a `<pre>`, a `<textarea>`, a `<listing>`, an
+`<xmp>`, or a `<plaintext>`, in one with a tag and, after it, a `=`, such as the
+target of a link, and in one that holds a `$$…$$` formula, whose spaces can each
+be drawn.
 
 [fixture: descriptions-and-labels/several-descriptions-runs-collapsed] [fixture:
 aliases/description-string-runs-collapsed] [fixture:
@@ -1480,6 +1496,17 @@ descriptions-and-labels/several-descriptions-html-labels-false-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-style-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-attribute-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-formula-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-percent-after-colon-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-percent-word-line-runs-kept]
+[fixture: aliases/description-string-followed-by-comment-runs-kept] [fixture:
+aliases/description-string-after-percent-word-runs-kept] [fixture:
+aliases/blank-string-runs-kept] [fixture:
+descriptions-and-labels/several-descriptions-theme-css-runs-kept] [fixture:
+descriptions-and-labels/several-descriptions-directive-runs-kept] [fixture:
+descriptions-and-labels/several-descriptions-pre-runs-kept] [test: a U+2028
+keeps the runs of a description of a state with two]
 
 A description of only whitespace keeps the whitespace after its `:`: `A : `
 gives no description, while `A :` is rejected.
@@ -2042,15 +2069,15 @@ more descriptions (see
 A no-break space at its end stays, since removing it changes the drawing (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 Where the description starts with a no-break space or another whitespace
-character that is no space or tab, or with a second `:`, which leaves it empty,
-what is written after the first `:` stays. Where a declared `white-space`
-reaches the description, or a `classDef` or a `style` of the diagram names
-`white-space` or `white-space-collapse`, the whitespace at both ends is kept as
-written, since mermaid.js draws it where the declaration reaches the
-description. Where the `:` touches a `#` on a line that the line rule may read,
-what is written after the `:` stays, since a space there changes whether
-mermaid.js ignores the `;` at the end of the line: `state "d" as A style :#x;`
-draws `#x`, and with a space `&x;`.
+character that is no space or tab, what is written between the `:` and that
+character stays. Where it starts with a second `:`, which leaves it empty, what
+is written after the first `:` stays. Where a declared `white-space` reaches the
+description, or a `classDef` or a `style` of the diagram names `white-space` or
+`white-space-collapse`, the whitespace at both ends is kept as written, since
+mermaid.js draws it where the declaration reaches the description. Where the `:`
+touches a `#` on a line that the line rule may read, what is written after the
+`:` stays, since a space there changes whether mermaid.js ignores the `;` at the
+end of the line: `state "d" as A style :#x;` draws `#x`, and with a space `&x;`.
 
 [fixture: aliases/runs-of-two-states-with-one-description-each-kept] [fixture:
 aliases/runs-of-an-alias-and-a-description-line-collapsed]

@@ -201,7 +201,7 @@ function withoutRepeats(path: readonly string[]): string {
 }
 
 /** A state of the Db of a state diagram, with the texts of its descriptions. */
-interface DescribedState {
+type DescribedState = {
   readonly label?: string
   readonly description?: readonly string[]
 }
@@ -211,22 +211,39 @@ interface DescribedStates {
   readonly states?: readonly DescribedState[]
 }
 
-/** `written` where `printed` is it without its runs, and `printed` otherwise. */
+/**
+ * The descriptions of the states of the fixtures whose runs are printed as one
+ * space, as written. Which those are is written out here, not found by the
+ * function that is checked: a run that has to stay and is printed as one space
+ * stays a difference.
+ */
+const collapsedStateDescriptions: ReadonlySet<string> = new Set([
+  "one  space",
+  "first  text",
+  "second  text",
+  // The Db keeps the space after the `:` of a second description.
+  " inner  run",
+  "joined  words",
+  "other  words",
+])
+
+/** `written` where `printed` is it with the runs of a listed text collapsed. */
 function withWrittenRuns(
   written: string | undefined,
   printed: string | undefined,
 ): string | undefined {
   return written !== undefined &&
     printed !== undefined &&
+    collapsedStateDescriptions.has(written) &&
     withoutRuns(written) === printed
     ? written
     : printed
 }
 
 /**
- * `after` with the written runs of the descriptions of each state that has two
- * or more, the only ones whose runs the printer collapses: the first of them is
- * the label of the state, and the others are its `description`.
+ * `after` with the written runs of the listed descriptions of each state: the
+ * first description of a state is its label, and the others are its
+ * `description`.
  */
 function withStateDescriptionRuns(
   before: DbSummary,
@@ -237,17 +254,22 @@ function withStateDescriptionRuns(
   if (writtenStates === undefined || printedStates === undefined) return after
   const states = printedStates.map((printed, index) => {
     const written = writtenStates[index]
-    if (written?.description === undefined || written.description.length === 0)
-      return printed
-    return {
+    if (written === undefined) return printed
+    const restored = {
       ...printed,
       label: withWrittenRuns(written.label, printed.label),
-      description: printed.description?.map((text, position) =>
-        withWrittenRuns(written.description?.[position], text),
-      ),
     }
+    return printed.description === undefined
+      ? restored
+      : {
+          ...restored,
+          description: printed.description.map(
+            (text, position) =>
+              withWrittenRuns(written.description?.[position], text) ?? text,
+          ),
+        }
   })
-  return { ...after, states } as DbSummary
+  return { ...after, states }
 }
 
 /** The text with each run of spaces and tabs replaced by one space. */

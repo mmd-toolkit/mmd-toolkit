@@ -91,6 +91,10 @@ import {
   accessibilityRules,
 } from "./statement-rules.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
+import {
+  findCommentAfterAliasId,
+  startsWithTouchingPercents,
+} from "./state-older-readings.ts"
 import { readsStyleAsDescription } from "./style-text.ts"
 import { declaresWhiteSpaceInStateStyles } from "./styled-texts.ts"
 import {
@@ -373,34 +377,6 @@ export function findRewrittenBodyOpenings(
     }
   }
   return openings
-}
-
-/**
- * Where the comment after the id of an alias definition starts, where only
- * whitespace and directives lie between them on its line, or null. mermaid.js
- * 10.9.8 to 11.14.0 read that gap as a part of the id, so it stays as written.
- * A U+2028 or U+2029 ends the line for a comment, so a comment after one is
- * printed as elsewhere (docs/state.md, Composite states and Line separators).
- */
-function findCommentAfterAliasId(
-  source: Source,
-  statement: StateAliasDefinitionStatement,
-): number | null {
-  if (statement.id === null || statement.secondDescription !== null) return null
-  let position = statement.id.range[1]
-  while (position < source.text.length) {
-    const trivia = findTriviaBetween(source, position, position + 1).at(0)
-    if (trivia?.type === "Comment") return trivia.range[0]
-    if (trivia !== undefined) position = trivia.range[1]
-    else if (
-      source.text[position] !== "\n" &&
-      !isLineSeparator(source.text[position]) &&
-      isWhitespace(source.text[position])
-    )
-      position++
-    else return null
-  }
-  return null
 }
 
 /** The gap before a comment after the id of an alias definition, as written. */
@@ -1976,7 +1952,7 @@ function addDescriptionRules(
   // of a comment, so no space is added between them there (docs/state.md,
   // Descriptions and labels).
   const touchesPercents =
-    !inBody && textRead(source, colon.range[1], text.range[1]).startsWith("%%")
+    !inBody && startsWithTouchingPercents(source, text.range)
   rules.set(text.range[0], touchesPercents ? "none" : "space")
 }
 

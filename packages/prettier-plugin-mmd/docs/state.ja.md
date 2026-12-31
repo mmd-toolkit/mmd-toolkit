@@ -1615,18 +1615,34 @@ mermaid.js 10.9.8 と 11.7.0 は、
 
 説明を 2 つ以上持つ状態では、
 説明の中の空白とタブの連なりをそれぞれ空白 1 つで印字します。
-mermaid.js はそれぞれを HTML として描き、連なりは空白 1 つに描かれるからで、
+mermaid.js はそのような説明の連なりを空白 1 つに描くからで、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白 1 つを与えます。
-状態を説明付きで書く文は説明を 1 つ足し、本体を持たない別名の定義は、文字列と、
-`:` の後の 2 つ目の説明を足します。
+状態を説明付きで書く文は説明を 1 つ足し、本体を持たない別名の定義は、
+空白だけでなければ文字列を、`:` があればその後の 2 つ目の説明を足します。
 別の複合状態に書かれていても数えます。
-テキストが `flowchart.htmlLabels` を `false` にするときは、
-対象にする版の一部が空白をすべて描くので、
-連なりを残します（詳しくは
+
+数えて空白 1 つにするのは、対象にするどの版も説明として読むものだけです。
+複合状態や別名の定義の本体の外では、次のものを除きます。
+`:` に接した `%%` で始まる説明は、
+mermaid.js 10.9.8 と 11.7.0 がコメントとして読むので除きます。
+最上位の行で `%` の語で始まる文より後の説明は、
+対象にする版の一部がその行の残りをコメントとして読むので、
+その文の説明も含めて除きます。
+同じ行で id の後に `%%` コメントが続く別名の定義の文字列も除きます。
+mermaid.js 10.9.8 から 11.14.0 は、そのコメントを id の一部として読むからです。
+
+テキストが `flowchart.htmlLabels` を `false` にするときは、連なりを残します。
+対象にする版の一部が空白をすべて描くからです（詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`classDef` か `style` が `white-space` を宣言するとき、
-リンク先のように `=` の後に値を持つタグを含む説明、
-空白の 1 つずつが描かれうる `$$…$$` の数式を含む説明も残します。
+`classDef` か `style` が `white-space` か `white-space-collapse`
+を宣言するときと、
+frontmatter かディレクティブの宣言する `white-space`
+が説明に届くときも残します。
+次の説明も残します。
+ディレクティブ、U+2028、U+2029 を含む説明。
+`<pre>`、`<textarea>`、`<listing>`、`<xmp>`、`<plaintext>` のある説明。
+リンク先のように、タグと、その後ろの `=` がある説明。
+空白の 1 つずつが描かれうる、`$$…$$` の数式を含む説明。
 
 [fixture: descriptions-and-labels/several-descriptions-runs-collapsed]
 [fixture: aliases/description-string-runs-collapsed]
@@ -1634,6 +1650,15 @@ mermaid.js はそれぞれを HTML として描き、連なりは空白 1 つに
 [fixture: descriptions-and-labels/several-descriptions-style-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-attribute-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-formula-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-percent-after-colon-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-percent-word-line-runs-kept]
+[fixture: aliases/description-string-followed-by-comment-runs-kept]
+[fixture: aliases/description-string-after-percent-word-runs-kept]
+[fixture: aliases/blank-string-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-theme-css-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-directive-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-pre-runs-kept]
+[test: a U+2028 keeps the runs of a description of a state with two]
 
 空白だけの説明は、`:` の後の空白を残します。
 `A : ` は説明を与えませんが、`A :` は拒否されるからです。
@@ -2246,7 +2271,8 @@ mermaid.js は、2 つ目の説明、つまり `:` の後のテキストを、
 [同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
 を参照）。
 説明が、ノーブレークスペースなど、
-スペースでもタブでもない空白文字で始まるときと、
+スペースでもタブでもない空白文字で始まるときは、
+`:` とその文字の間に書かれたものを残します。
 2 つ目の `:` で始まって空になるときは、最初の `:` の後に書かれたものを残します。
 宣言した `white-space` が説明に届くときと、
 図の `classDef` か `style` が `white-space` か `white-space-collapse`
@@ -4024,9 +4050,10 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 変えると図が変わるか、入力が拒否されるからです。
 
 - 値のテキスト。
-  説明（別名の定義の 2 つ目の説明では、両端のスペースとタブを除きます）、
-  ラベル、ノート、`as` の後の id、擬似状態の名前、
-  スタイル（キーのコロンと `,` の前後の空白と、文字列、コメント、`url(` の外で、
+  説明（別名の定義の 2 つ目の説明の両端のスペースとタブと、
+  説明を 2 つ以上持つ状態の説明の中の連なりを除きます）、ラベル、ノート、
+  `as` の後の id、擬似状態の名前、スタイル（キーのコロンと `,` の前後の空白と、
+  文字列、コメント、`url(` の外で、
   バックスラッシュの後ろのエスケープでもない所の語の間の連続を除きます）、
   `accTitle` のテキスト。
 
