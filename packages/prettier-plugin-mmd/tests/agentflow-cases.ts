@@ -10,6 +10,31 @@ export interface AgentflowCase {
 
 export const agentflowCases: readonly AgentflowCase[] = [
   {
+    name: "agentflow: a form feed between an ignored `;` and the title of a connector",
+    input: "agentflow-beta TB\nconnector style:#x ;\f[T]\n",
+    output: 'agentflow-beta TB\n  connector style:#x["T"]\n',
+  },
+  {
+    name: "agentflow: U+00A0 between an ignored `;` and the data block of a connector",
+    input: "agentflow-beta TB\nconnector style:#x ;\u00a0@{ shape: rect }\n",
+    output: "agentflow-beta TB\n  connector style:#x@{ shape: rect }\n",
+  },
+  {
+    name: "agentflow: U+2028 between an ignored `;` and the title of a connector",
+    input: "agentflow-beta TB\nconnector style:#x ;\u2028[T]\n",
+    output: "agentflow-beta TB\n  connector style:#x ;\u2028[T]\n",
+  },
+  {
+    name: "agentflow: U+2028 before the title of a flow after an ignored `;`",
+    input: "agentflow-beta TB\nflow style:#x ;\u2028[T]\nend\n",
+    output: "agentflow-beta TB\n  flow style:#x ;\u2028[T]\n  end\n",
+  },
+  {
+    name: "agentflow: U+2028 within the title of a flow after an ignored `;`",
+    input: "agentflow-beta TB\nflow style:#x ;[T\u2028U]\nend\n",
+    output: "agentflow-beta TB\n  flow style:#x;[T\u2028U]\n  end\n",
+  },
+  {
     name: "agentflow: a U+2028 before the text of a description block after a style word",
     input: 'agentflow-beta TB\nA["style;"];accDescr {\u2028 :#x;}\n',
     output: 'agentflow-beta TB\n  A["style;"];accDescr {\u2028 :#x;}\n',
@@ -503,9 +528,9 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: a kept ignored semicolon after a directive and end",
     input:
-      "agentflow-beta TB\nA[style:#x]-->direction; connector I %%{x}%% end  ;  \nB\n",
+      "agentflow-beta TB\nA[style:#x]-->click; connector I %%{x}%% end  ;  \nB\n",
     output:
-      "agentflow-beta TB\n  A[style:#x] --> direction; connector I %%{x}%% end;\n  B\n",
+      "agentflow-beta TB\n  A[style:#x] --> click; connector I %%{x}%% end;\n  B\n",
   },
   {
     name: "agentflow: a directive before a name and an ignored semicolon on a spaced line",
@@ -2495,5 +2520,10 @@ export const agentflowCases: readonly AgentflowCase[] = [
     name: "agentflow: a shape label over lines on a line that ends in U+00A0 after a style",
     input: "agentflow-beta TB\nA[\nT\n]; classDef c fill:red\u00a0\n",
     output: "agentflow-beta TB\n  A[\nT\n]; classDef c fill:red\u00a0\n",
+  },
+  {
+    name: "agentflow: U+00A0 before a comment that holds a `#` and a `;` after a style",
+    input: "agentflow-beta TB\nA[style:]-->B\u00a0%% #x;\n",
+    output: "agentflow-beta TB\n  A[style:] --> B %% #x;\n",
   },
 ]

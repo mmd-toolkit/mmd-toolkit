@@ -37,6 +37,7 @@ import {
   findSemicolonsReadAfterEdits,
   editsChangeIgnoredSemicolons,
   findDirectionValueEnd,
+  precedesDirectionValue,
   gapsInMatchingRuns,
   holdsIgnoredSemicolon,
   holdsKeptSemicolon,
@@ -54,6 +55,8 @@ import {
   splitsClosing,
   isLastOnItsLine,
   startsWithPercents,
+  findLinesWithOwnSemicolons,
+  findSemicolonsIgnoredBeforeMovedClosings,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import type { TextEdit } from "./layout.ts"
@@ -75,7 +78,11 @@ import {
   valueNodeTypes as flowchartValueNodeTypes,
   isOneWord,
 } from "./flowchart-layout.ts"
-import { keptHeaderSpace } from "./flowchart-kept-lines.ts"
+import {
+  keptHeaderSpace,
+  wordsReadWithLineBreaks,
+} from "./flowchart-kept-lines.ts"
+import { agentflowWordsReadWithLineBreaks } from "./agentflow-kept-lines.ts"
 import {
   AGENTFLOW_KEYWORDS,
   endsWithUnit,
@@ -859,6 +866,16 @@ export function findSeparatorsAfterWords(
     const separator = tokens[after]
     if (separator?.value === ";") {
       const followsDirection = lastText.text.endsWith(DIRECTION)
+      // `direction` reads a line break only where a value follows it.
+      if (
+        followsDirection &&
+        !precedesDirectionValue(source, separator.range[0], {
+          values: DIRECTION_VALUES,
+          ignoresCase: false,
+        })
+      ) {
+        continue
+      }
       separators.push({
         range: separator.range,
         followsDirection,
@@ -1376,6 +1393,51 @@ function findValueHolder(source: Source, offset: number): Node | undefined {
   return nodes.find((node) => node.type.endsWith("Statement"))
 }
 
+/** The lines of each graph that a `;` joins, found once per source. */
+const semicolonLinesBySource = new WeakMap<Source, SemicolonLines>()
+
+/** The lines of a graph that a `;` joins, and the `;` after words on them. */
+interface SemicolonLines {
+  readonly lines: ReadonlySet<number>
+  readonly separators: readonly WordSeparator[]
+}
+
+/**
+ * The lines of a flowchart or an agentflow diagram that a `;` joins whatever
+ * the layouts of the statements decide (docs/flowchart.md, Semicolons;
+ * docs/agentflow.md, Kept lines). The kept lines of the printers and where a
+ * statement starts a line of its own (`statementBreaksOf`) both ask here.
+ */
+export function findLinesJoinedBySemicolons(source: Source): SemicolonLines {
+  const cached = semicolonLinesBySource.get(source)
+  if (cached !== undefined) return cached
+  const { body }: Root = source.root
+  if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram") {
+    throw new Error("prettier-plugin-mmd: joined lines of a non-graph")
+  }
+  const ignored = findSemicolonsIgnoredBeforeMovedClosings(source)
+  const separators = findSeparatorsAfterWords(
+    source,
+    body.body,
+    body.type === "AgentflowDiagram"
+      ? agentflowWordsReadWithLineBreaks
+      : wordsReadWithLineBreaks,
+  ).filter(
+    ({ range, endsAtLineBreak }) => !(endsAtLineBreak && ignored.has(range[0])),
+  )
+  const found = {
+    lines: new Set([
+      ...findLinesWithOwnSemicolons(source),
+      ...findLinesWithIgnoredSemicolonsInValues(source),
+      ...separators.map(({ range }) => lineStartOf(source, range[0])),
+      ...findLinesAfterEmptyStyle(source, body.body),
+    ]),
+    separators,
+  }
+  semicolonLinesBySource.set(source, found)
+  return found
+}
+
 /**
  * The lines with an ignored `;` inside a value that would be read if the line
  * were split before the statement of that value: a string, a markdown string,
@@ -1384,9 +1446,7 @@ function findValueHolder(source: Source, offset: number): Node | undefined {
  * earlier statement (docs/flowchart.md, Statements one per line;
  * docs/agentflow.md, Kept lines).
  */
-export function findLinesWithIgnoredSemicolonsInValues(
-  source: Source,
-): number[] {
+function findLinesWithIgnoredSemicolonsInValues(source: Source): number[] {
   const lines: number[] = []
   for (const offset of source.ignoredSemicolons) {
     const holder = findValueHolder(source, offset)
@@ -2330,7 +2390,7 @@ function isAccessibilityLineStatement(statement: Node): boolean {
  * per line). A block that starts on the line where the one before it ends
  * belongs to the chain.
  */
-export function findLinesAfterEmptyStyle(
+function findLinesAfterEmptyStyle(
   source: Source,
   statements: readonly GraphStatement[],
 ): number[] {

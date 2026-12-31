@@ -196,15 +196,15 @@ decides, as [er](./er.md#statements-one-per-line),
 [gantt](./gantt.md#statements-one-per-line), and
 [journey](./journey.md#statements-one-per-line) print each statement on a line
 of its own, where no other rule keeps it as written (a common successor and
-greedy inline data, below; a line that holds a hidden form or a `;`, see
-[Hidden forms](#hidden-forms) and [Semicolons](#semicolons)). Swapping two
-top-level `tf` statements or two top-level `rf` statements changes the drawing.
-Swapping two `accTitle` lines, two `accDescr` lines, or two `accDescr` blocks
-changes the accessible text. The grammar needs no visible EOL between complete
-units, so this does not change the Db. A common successor keeps its connection
-to the preceding unit. `eventmodeling accDescr {}  title Next` stays on one
-line, since every version of mermaid.js that counts rejects `title Next` on a
-line of its own (see
+greedy inline data, below; a line that holds a hidden form, see
+[Hidden forms](#hidden-forms), and a line with a `;` whose statements stay
+together, see [Semicolons](#semicolons)). Swapping two top-level `tf` statements
+or two top-level `rf` statements changes the drawing. Swapping two `accTitle`
+lines, two `accDescr` lines, or two `accDescr` blocks changes the accessible
+text. The grammar needs no visible EOL between complete units, so this does not
+change the Db. A common successor keeps its connection to the preceding unit.
+`eventmodeling accDescr {}  title Next` stays on one line, since every version
+of mermaid.js that counts rejects `title Next` on a line of its own (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Apparent statements inside greedy inline data remain part of that single value;
 a closed description can instead be followed by an ordinary new statement. In
@@ -2086,16 +2086,17 @@ indentation. The leading space of ` accDescr: style:#x;` after
 `eventmodeling data D {`, `x` and `}` stays, since every version of mermaid.js
 that counts rejects the line without that space (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Keep a child body's opening edge on the protected line too, so a second
-formatting cannot split it differently. This grammar has no grammatical
-semicolon, so `verbatimStyleLines` is false: a `style` or `classDef` word alone
-does not freeze the whole line.
+This grammar has no grammatical semicolon, so `verbatimStyleLines` is false: a
+`style` or `classDef` word alone does not freeze the whole line.
 
-A line that holds a `;` outside closed directives that stays keeps its
-statements together, except where it is split at a description block:
-`accDescr {x`, a line break, and `y;} tf 17 evt End` are printed with
-`tf 17 evt End` on a line of its own. For that, and for a `;` inside a closed
-directive, see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
+A line that holds a `;` outside closed directives that stays is broken between
+its statements, except where
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) keeps them
+together: `tf 01 evt Alpha "style:#x" ;rf 02 cmd Beta` is printed on two lines,
+with the `;` at the end of the first, and `accDescr {x`, a line break, and
+`y;} tf 17 evt End` are printed with `tf 17 evt End` on a line of its own. For a
+`;` inside a closed directive, see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
 [fixture:
 eventmodeling/semicolons/description-block-end-line-splits-next-statement]
@@ -2113,7 +2114,7 @@ eventmodeling/semicolons/dropped-ignored-semicolon-after-inline-data-splits-line
 
 [fixture: eventmodeling/semicolons/no-grammar-semicolon-style-word-line-formats]
 
-[fixture: eventmodeling/semicolons/gwt-protected-opening-kept]
+[fixture: eventmodeling/semicolons/gwt-block-comment-semicolon-split]
 
 [fixture: eventmodeling/semicolons/metadata-across-selected-semicolon-gap-exact]
 
@@ -2137,7 +2138,8 @@ Output
 
 ```mmd
 eventmodeling
-tf 01 evt Alpha "style:#x"; rf 02 cmd Beta
+tf 01 evt Alpha "style:#x";
+rf 02 cmd Beta
 ```
 
 ### Blank lines
