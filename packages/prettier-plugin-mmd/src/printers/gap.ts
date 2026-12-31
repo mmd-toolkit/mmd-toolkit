@@ -63,7 +63,6 @@ import { findSemicolonLines, lineEndOf } from "./kept-lines.ts"
 import { trimBlanks } from "./padded-text.ts"
 import { collapseRuns, isReachedByWhiteSpace } from "./text-runs.ts"
 import {
-  skipRemovedBeforeLineRule,
   textReadBeforeLineRule,
   findCoveringRange,
   findClosedDirectiveRangeEndingAt,
@@ -3171,97 +3170,39 @@ function isBeforeTimelineColon(source: Source, offset: number): boolean {
 
 /**
  * Whether the U+2028 or U+2029 of the gap at `offset` stays. In a flowchart, it
- * does where mermaid.js may read the printed line differently without it: the
- * line rule reads a line that holds `style` or `classDef` and a `#`, and a
- * `%%}%%` takes the rest of its line before the directives are read. The
- * printed line is read, which holds the whole statement, also one that the
- * source writes on several lines. The `;` of the rule is no test, since
- * formatting drops one at the end of a line. Another diagram type keeps the
- * character on every line. (docs/flowchart.md, Directives)
+ * does where a line of the statement is kept together for a `;` (see
+ * `findSemicolonLines`), since the line rule reads the `;` and `#` of that line
+ * across the whole of it. Another statement is read whole, also where the source
+ * writes it on several lines: the character stays where mermaid.js may read the
+ * statement differently without it, which holds `style` or `classDef` and a
+ * `#`, or `%%}%%`, which takes the rest of its line before the directives are
+ * read. The `;` of the rule is no test, since formatting drops one at the end of
+ * a line. Another diagram type keeps the character on every line.
+ * (docs/flowchart.md, Directives)
  */
 function keepsSeparatorOfLine(source: Source, offset: number): boolean {
   if (source.root.body.type !== "FlowchartDiagram") return true
-  const [from, to] = findPrintedLineRange(source, offset)
+  const statement = findStatementBefore(source.root.body, offset)
+  // The statements of a body are printed below the line that opens it, so what
+  // is read ends where the first of them starts.
+  const owner = statement ?? source.root.body
+  const held =
+    "body" in owner && Array.isArray(owner.body) ? owner.body.at(0) : undefined
+  const from = statement?.range[0] ?? lineStartOf(source, offset)
+  const to = held?.range[0] ?? statement?.range[1] ?? lineEndOf(source, offset)
+  const kept = findSemicolonLines(source)
+  for (
+    let line = lineStartOf(source, from);
+    line <= to;
+    line = lineEndOf(source, line) + 1
+  ) {
+    if (kept.has(line)) return true
+  }
   if (source.text.slice(from, to).includes("%%}%%")) return true
   const text = textReadBeforeLineRule(source, from, to)
   return (
     text.includes("#") && (text.includes("style") || text.includes("classDef"))
   )
-}
-
-/**
- * The part of the source that is printed on the line of `offset`, or more: the
- * statement of a flowchart that holds it, and its whole source line where that
- * line is kept together (see `findSemicolonLines`).
- */
-function findPrintedLineRange(source: Source, offset: number): Range {
-  // A line break inside a directive is removed with it, so it ends no line.
-  let lineBreak = source.text.lastIndexOf("\n", offset)
-  while (
-    lineBreak > 0 &&
-    skipRemovedBeforeLineRule(source, lineBreak) !== lineBreak
-  ) {
-    lineBreak = source.text.lastIndexOf("\n", lineBreak - 1)
-  }
-  let lineEnd = source.text.indexOf("\n", offset)
-  while (
-    lineEnd !== -1 &&
-    skipRemovedBeforeLineRule(source, lineEnd) !== lineEnd
-  ) {
-    lineEnd = source.text.indexOf("\n", lineEnd + 1)
-  }
-  const start = lineBreak + 1
-  const end = lineEnd === -1 ? source.text.length : lineEnd
-  const statement = findStatementBefore(source.root.body, offset)
-  // The statements of a body are printed below the line that opens it, so that
-  // line ends where the first of them starts.
-  const owner = statement ?? source.root.body
-  const held =
-    "body" in owner && Array.isArray(owner.body) ? owner.body.at(0) : undefined
-  if (statement === undefined) {
-    return [start, Math.min(end, held?.range[0] ?? end)]
-  }
-  return extendToKeptLines(source, [
-    statement.range[0],
-    held?.range[0] ?? statement.range[1],
-  ])
-}
-
-/**
- * The statement that starts before `offset` and ends after it. A statement with
- * a body is not one: it is not printed on the line of its first statement.
- */
-function findRunningStatement(source: Source, offset: number) {
-  const statement = findStatementBefore(source.root.body, offset)
-  return statement === undefined ||
-    "body" in statement ||
-    statement.range[1] <= offset
-    ? undefined
-    : statement
-}
-
-/**
- * `range` with the lines at its ends that are kept together (see
- * `findSemicolonLines`), and the statements that run into them: they are all
- * printed on one line.
- */
-function extendToKeptLines(source: Source, [start, end]: Range): Range {
-  const kept = findSemicolonLines(source)
-  let from = start
-  while (kept.has(lineStartOf(source, from))) {
-    const lineStart = lineStartOf(source, from)
-    const before = findRunningStatement(source, lineStart)
-    from = before?.range[0] ?? lineStart
-    if (before === undefined) break
-  }
-  let to = end
-  while (kept.has(lineStartOf(source, to))) {
-    const lineEnd = lineEndOf(source, to)
-    const after = findRunningStatement(source, lineEnd)
-    to = after?.range[1] ?? lineEnd
-    if (after === undefined) break
-  }
-  return [from, to]
 }
 
 /**

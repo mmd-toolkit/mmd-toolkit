@@ -2128,6 +2128,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     'flowchart LR\n  A["%%}%%;"]; B --> C\u2028%%{init: {"theme":"dark"}}%% --> D\n  E\n',
   ],
   [
+    "U+2028 before a directive on a kept flowchart line that a subgraph header follows",
+    'flowchart LR\nA["style;"]\u2028%%{init: {}}%% --> B; subgraph S[\na:#b;c]\nC\nend\n',
+    'flowchart LR\n  A["style;"]\u2028%%{init: {}}%% --> B; subgraph S[a:#b;c]\n    C\n  end\n',
+  ],
+  [
+    "U+2028 before a directive on a kept flowchart line that a subgraph header starts",
+    'flowchart LR\nsubgraph S["style;"\n]; A\u2028%%{init: {}}%% --> B["a:#b;c"]\nend\n',
+    'flowchart LR\n  subgraph S["style;"]; A\u2028%%{init: {}}%% --> B["a:#b;c"]\n  end\n',
+  ],
+  [
     "U+2028 before a directive in a description block of a flowchart",
     "flowchart LR\naccDescr\u2028%%{init: {}}%% {style #\nmore}\n",
     "flowchart LR\n  accDescr\u2028%%{init: {}}%% {\n    style #\n    more\n  }\n",
