@@ -307,8 +307,10 @@ export function createFlatHiddenDiagramPrinter<
     // The statements are laid out for the lines that are printed.
     const printedSource = {
       ...source,
-      printedBreaks: breaks.filter((at) =>
-        brokenLines.has(lineStartOf(source, at)),
+      printedBreaks: breaks.filter(
+        (at) =>
+          brokenLines.has(lineStartOf(source, at)) ||
+          (splitsHeaderLine && at === firstItem.range[0]),
       ),
     }
     const block = printBody(

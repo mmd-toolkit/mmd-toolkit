@@ -1120,18 +1120,28 @@ function followsIgnoredSemicolon(
 
 /**
  * The stretch of the line of `offset` that stays on one line with it: a
- * statement that goes to a line of its own starts another one (see
- * `statementBreaksOf`).
+ * statement that goes to a line of its own starts another one, as a `;` decides
+ * it (see `statementBreaksOf`) or as the printer breaks the line
+ * (`printedBreaks`: a header line that is split stays split also where a `;`
+ * stands in the text of a block on it).
  */
 function findSplitStretch(
   source: Source,
   offset: number,
 ): readonly [number, number] {
   const line = lineStartOf(source, offset)
+  const end = lineEndOf(source, offset)
   const breaks = statementBreaksOf(source, line)
+  const printed = source.printedBreaks ?? []
   return [
-    breaks.findLast((at) => at <= offset) ?? line,
-    breaks.find((at) => at > offset) ?? lineEndOf(source, offset),
+    Math.max(
+      breaks.findLast((at) => at <= offset) ?? line,
+      printed.findLast((at) => at <= offset) ?? line,
+    ),
+    Math.min(
+      breaks.find((at) => at > offset) ?? end,
+      printed.find((at) => at > offset) ?? end,
+    ),
   ]
 }
 

@@ -20146,7 +20146,11 @@ ishikawa diagram written after the keyword go to a line of its own (see
 [The colon after a header](#the-colon-after-a-header) says:
 `radar-beta%%{x y:axis a["b;"]` is printed as `radar-beta%%{x y:` and
 `axis a["b;"]`, and `radar-beta%%{x y%%{a}%%:axis a["b;"]` as
-`radar-beta%%{x y %%{a}%%` and `axis a["b;"]`.
+`radar-beta%%{x y %%{a}%%` and `axis a["b;"]`. A description block that starts
+on the line of the header and goes below it has its braces placed as a block
+below the header has them, also where its text holds a `;`: `pie accDescr {a;`
+with `b}` on the next line is printed as `pie` and then `accDescr {`, `a;`, `b`,
+and `}` on lines of their own.
 
 [fixture: architecture/semicolons/header-first-statement-moved] [fixture:
 cynefin/semicolons/header-colon-before-kept-items] [fixture:
@@ -20168,7 +20172,24 @@ cynefin/header/semicolon-line-unclosed-directive-colon-moved] [fixture:
 packet/header/semicolon-line-closed-after-unclosed-directive-moved] [fixture:
 radar/header/semicolon-line-colon-after-closed-directive-removed] [fixture:
 cynefin/header/semicolon-line-colon-before-closed-directive-removed] [fixture:
-pie/header/semicolon-line-unclosed-directive-after-show-data-moved]
+pie/header/semicolon-line-unclosed-directive-after-show-data-moved] [fixture:
+architecture/semicolons/header-line-description-block-semicolon-moved] [fixture:
+cynefin/semicolons/header-line-description-block-semicolon-moved] [fixture:
+eventmodeling/semicolons/header-line-description-block-semicolon-kept] [fixture:
+gitgraph/semicolons/header-line-description-block-semicolon-moved] [fixture:
+info/semicolons/header-line-description-block-semicolon-moved] [fixture:
+packet/semicolons/header-line-description-block-semicolon-moved] [fixture:
+pie/directives-and-semicolons/header-line-description-block-semicolon-moved]
+[fixture: radar/semicolons/header-line-description-block-semicolon-moved]
+[fixture: railroad/header/header-line-description-block-semicolon-moved]
+[fixture:
+wardley/statements-one-per-line/header-line-description-block-semicolon-moved]
+[fixture:
+pie/directives-and-semicolons/header-line-description-block-semicolon-after-directive-moved]
+[fixture:
+pie/directives-and-semicolons/header-line-description-block-semicolon-then-comment-moved]
+[fixture:
+pie/directives-and-semicolons/header-line-description-block-ignored-semicolon-moved]
 
 The statement stays on the line of the header in these cases:
 
@@ -20191,7 +20212,8 @@ cynefin/hidden-boundaries/semicolon-hidden-header-directive] [fixture:
 cynefin/header/colon-between-unclosed-directives-kept] [fixture:
 radar/header/semicolon-line-colon-between-unclosed-directives-kept] [fixture:
 eventmodeling/header/semicolon-line-first-title-kept] [fixture:
-pie/header/semicolon-line-flag-comment-directive-kept]
+pie/header/semicolon-line-flag-comment-directive-kept] [fixture:
+pie/header/semicolon-line-flag-comment-directive-description-block-kept]
 
 The first statement of a quadrant chart goes below the header too, except where
 a `;` keeps the statements of that line together and a `;` stands between the
