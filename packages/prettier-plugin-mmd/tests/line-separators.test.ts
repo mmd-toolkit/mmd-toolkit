@@ -60385,28 +60385,28 @@ describe("statements after comment lines that join lines", () => {
     ],
     [
       "indents such a state whose comment line stands in its body",
-      "stateDiagram-v2\nstate S {\nA\u2028%% c\n   B\n};\n",
-      "stateDiagram-v2\n  state S {\n    A\n    %% c\n    B\n  };\n",
+      "stateDiagram-v2\nstate S {\n   A\n   classDef x fill:red\u2028%% c\n      B\n      C\n};\n",
+      "stateDiagram-v2\n  state S {\n    A\n    classDef x fill:red\u2028%% c\n      B\n    C\n  };\n",
     ],
     [
       "indents it where a space stands before the `;`",
-      "stateDiagram-v2\nstate S {\nA\u2028%% c\n   B\n} ;\n",
-      "stateDiagram-v2\n  state S {\n    A\n    %% c\n    B\n  } ;\n",
+      "stateDiagram-v2\nstate S {\n   A\n   classDef x fill:red\u2028%% c\n      B\n      C\n} ;\n",
+      "stateDiagram-v2\n  state S {\n    A\n    classDef x fill:red\u2028%% c\n      B\n    C\n  } ;\n",
     ],
     [
       "indents a composite state closed by `};` inside another",
-      "stateDiagram-v2\nstate S {\nstate T {\nA\u2028%% c\n   B\n};\n}\n",
-      "stateDiagram-v2\n  state S {\n    state T {\n      A\n      %% c\n      B\n    };\n  }\n",
+      "stateDiagram-v2\nstate S {\nstate T {\n   A\n   classDef x fill:red\u2028%% c\n      B\n      C\n};\n}\n",
+      "stateDiagram-v2\n  state S {\n    state T {\n      A\n      classDef x fill:red\u2028%% c\n      B\n      C\n    };\n  }\n",
     ],
     [
       "indents a composite state inside one closed by `};`",
-      "stateDiagram-v2\nstate S {\nstate T {\nA\u2028%% c\n   B\n}\n};\n",
-      "stateDiagram-v2\n  state S {\n    state T {\n      A\n      %% c\n      B\n    }\n  };\n",
+      "stateDiagram-v2\nstate S {\nstate T {\n   A\n   classDef x fill:red\u2028%% c\n      B\n      C\n}\n};\n",
+      "stateDiagram-v2\n  state S {\n    state T {\n      A\n      classDef x fill:red\u2028%% c\n      B\n      C\n    }\n  };\n",
     ],
     [
       "indents two composite states that are both closed by `};`",
-      "stateDiagram-v2\nstate S {\nstate T {\nA\u2028%% c\n   B\n};\n};\n",
-      "stateDiagram-v2\n  state S {\n    state T {\n      A\n      %% c\n      B\n    };\n  };\n",
+      "stateDiagram-v2\nstate S {\nstate T {\n   A\n   classDef x fill:red\u2028%% c\n      B\n      C\n};\n};\n",
+      "stateDiagram-v2\n  state S {\n    state T {\n      A\n      classDef x fill:red\u2028%% c\n      B\n      C\n    };\n  };\n",
     ],
     [
       "indents the closing line of a subgraph whose header line a comment line joins",
@@ -60434,6 +60434,11 @@ describe("statements after comment lines that join lines", () => {
       "block-beta\n  block: G\n    A\n    %% c\n    B\n    %% d\n  end;\n",
     ],
     [
+      "formats a block whose closing line a comment line joins to the next",
+      "block-beta\nblock:G\n   A\u2028%% c\n   B\nend\u2028%% d\n z\n",
+      "block-beta\n  block: G\n    A\n    %% c\n    B\n  end\n  %% d\n  z\n",
+    ],
+    [
       "keeps a block whose closing line a comment line joins to the line before, where the characters stay",
       "flowchart LR\nA\u2028%% c\n--> B\u2028%% d\ne2@--> C\nsubgraph G\n   D;\u2028%% e\n   E;\u2028%% f\nend\n",
       "flowchart LR\n  A\u2028%% c\n--> B\u2028%% d\ne2@--> C\n  subgraph G\n   D;\u2028%% e\n   E;\u2028%% f\nend\n",
@@ -60442,11 +60447,6 @@ describe("statements after comment lines that join lines", () => {
       "keeps a block whose closing line a comment line joins to the next, where the characters stay",
       "flowchart LR\nA\u2028%% c\n--> B\u2028%% d\ne2@--> C\nsubgraph G\n   D;\u2028%% e\n   E\nend\u2028%% f\n   F\n",
       "flowchart LR\n  A\u2028%% c\n--> B\u2028%% d\ne2@--> C\n  subgraph G\n   D;\u2028%% e\n   E\nend\u2028%% f\n  F\n",
-    ],
-    [
-      "formats a block whose closing line a comment line joins to the next",
-      "block-beta\nblock:G\n   A\u2028%% c\n   B\nend\u2028%% d\n z\n",
-      "block-beta\n  block: G\n    A\n    %% c\n    B\n  end\n  %% d\n  z\n",
     ],
   ])("%s", async (_name, input, expected) => {
     await expectKept(input, expected)
