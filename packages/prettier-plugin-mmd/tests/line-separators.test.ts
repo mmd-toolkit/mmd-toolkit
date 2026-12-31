@@ -13754,11 +13754,6 @@ const markGapExamples: readonly (readonly [string, string, string])[] = [
     'flowchart TD\n  A; subgraph S["style\u2029:#x;"]\n    B\n  end\n',
   ],
   [
-    "U+2028 between two statements of an eventmodeling diagram, before a comment that holds a line break",
-    "eventmodeling\ntf 01 evt A\u2028rf 02 cmd B /*style:#x;\n;*/\n",
-    "eventmodeling\ntf 01 evt A rf 02 cmd B /*style:#x;\n;*/\n",
-  ],
-  [
     "state: U+2028 between accDescr and its block",
     "stateDiagram-v2\naccDescr\u2028{a}\nA --> B\n",
     "stateDiagram-v2\n  accDescr: a\n  A --> B\n",
@@ -15207,6 +15202,11 @@ const betweenStatementsExamples: readonly (readonly [
     "ER: U+2029 between two entities",
     "erDiagram\nA {\n}\u2029B {\n}\n",
     "erDiagram\n  A {}\n  \u2029B {}\n",
+  ],
+  [
+    "eventmodeling: U+2028 between two statements, before a comment that holds a line break",
+    "eventmodeling\ntf 01 evt A\u2028rf 02 cmd B /*style:#x;\n;*/\n",
+    "eventmodeling\ntf 01 evt A\nrf 02 cmd B /*style:#x;\n;*/\n",
   ],
 ]
 

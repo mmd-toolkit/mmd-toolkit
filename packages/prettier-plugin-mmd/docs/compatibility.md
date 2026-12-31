@@ -20015,9 +20015,9 @@ of its line, so that the rule ignores it there too: the items of
 `complex "style:#x";"B"` are printed as `"style:#x";` and `"B"` on two lines.
 Such a line keeps its statements together
 
-- where breaking it would change which `;` the rule ignores, as in
-  `complex "style:""#x;"`, where a line break between the two items would leave
-  no `#` after the `:`;
+- where breaking it, also before a comment, which moves with what follows it,
+  would change which `;` the rule ignores, as in `complex "style:""#x;"`, where
+  a line break between the two items would leave no `#` after the `:`;
 - where a statement on it that holds no other statement is printed over several
   lines, as one whose text holds a line break is. One that is printed on one
   line is split off wherever it is written, and so is a rule of `railroad-beta`
@@ -20027,8 +20027,11 @@ Such a line keeps its statements together
 - where a statement on it keeps the gap before it as written, as an
   eventmodeling `accDescr` does (see
   [Common boundaries](./eventmodeling.md#common-boundaries));
-- where a comment on it holds a `;`, or a `;` follows a comment on it, since the
-  rule reads those `;` with the line that the comment stands on;
+- where a `%%` comment on it holds a `;` and the diagram holds `style` or
+  `classDef` and a `#`, without which the rule ignores no `;`: which `;` it
+  ignores there also depends on the spaces that are printed and on a `:` of the
+  header that is left out, and formatting moves other statements onto and off
+  that line;
 - where it holds a hidden form, except one at the end of a line of an
   eventmodeling `gwt`, whose sections and items are split all the same (see
   [Hidden forms](./eventmodeling.md#hidden-forms)), or where a `;` decides where
@@ -20051,6 +20054,11 @@ eventmodeling/gram-common-leading-semicolon-after-padding] [fixture:
 cynefin/description-blocks/semicolon-in-following-comment] [fixture:
 radar/description-blocks/semicolon-in-comment] [fixture:
 eventmodeling/semicolons/semicolon-after-comment-kept] [fixture:
+eventmodeling/semicolons/gwt-comment-semicolon-split] [fixture:
+eventmodeling/semicolons/comment-inside-statement-semicolon-kept] [fixture:
+eventmodeling/semicolons/gwt-comment-line-semicolon-split] [fixture:
+eventmodeling/semicolons/gwt-comment-semicolon-after-style-kept] [fixture:
+eventmodeling/semicolons/gwt-comment-line-semicolon-with-style-kept] [fixture:
 cynefin/hidden-boundaries/semicolon-hidden-body-directive]
 
 A description block that a statement follows on its line is an exception,
@@ -27849,7 +27857,7 @@ on a line of their own.
 
 [fixture: eventmodeling/comments/mixed-directive-order] [fixture:
 eventmodeling/comments/slash-comment-before-frame-kept] [fixture:
-eventmodeling/semicolons/gwt-protected-opening-kept] [fixture:
+eventmodeling/semicolons/gwt-block-comment-semicolon-split] [fixture:
 eventmodeling/semicolons/no-grammar-semicolon-style-word-line-formats] [fixture:
 eventmodeling/global-directives/directive-follows-split-next-gwt-item] [test:
 eventmodeling/comments/native-line-comment-ls-stays-content] [test:
