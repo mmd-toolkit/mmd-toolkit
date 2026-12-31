@@ -19746,8 +19746,10 @@ space after the keyword or the `:` is printed, and one before the text.
 the value of an empty accessibility line above it stays as written too where at
 least one space or tab stands between its directives, in an `accTitle:` or
 `accDescr:` line, or at least two do, in a `title` line, as the
-`accDescr:%%{x}%% %%{y}%%` of a gitGraph under `accTitle:%%{x}%%`; with fewer,
-it takes the space (see
+`accDescr:%%{x}%% %%{y}%%` of a gitGraph under `accTitle:%%{x}%%`. So does one
+with another whitespace character beside its directives, such as U+00A0. One
+with a single directive, one whose directives touch, and a `title` line with one
+space or tab between them take the space (see
 [Accessibility lines that the oldest version reads to the end](#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
 
 [fixture:
@@ -19756,7 +19758,9 @@ gitgraph/title-and-common-values/bare-lines-directive-touching-space-added]
 gitgraph/title-and-common-values/bare-lines-separated-directives-space-added]
 [fixture:
 gitgraph/title-and-common-values/bare-line-read-as-value-separated-directives-kept]
-[fixture:
+[test: a gitGraph description read as the value above, a no-break space between
+its directives] [test: a gitGraph description read as the value above, an
+ideographic space after its directive] [fixture:
 gitgraph/title-and-common-values/bare-title-under-empty-line-one-blank-space-added]
 [fixture:
 gitgraph/title-and-common-values/bare-acc-descr-under-empty-line-directive-space-added]
