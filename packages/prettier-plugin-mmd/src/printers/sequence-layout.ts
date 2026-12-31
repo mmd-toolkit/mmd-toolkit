@@ -50,9 +50,11 @@ import {
   findTriviaAt,
   findTriviaBetween,
   isAtLineEnd,
+  isLineSeparator,
   isSpaceOrTab,
   isWhitespace,
   skipRemoved,
+  standsAgainst,
 } from "./source.ts"
 import { findTextStart, isReachedByWhiteSpace } from "./text-runs.ts"
 
@@ -360,8 +362,15 @@ function layoutTitle(
     findTokenStartingAt(source, statement.range[0]),
     "the keyword of a title",
   ).range[1]
+  const spacedSeparatorGaps = spacedTitleSeparator(source, separator, end)
+  // Where a U+2028 or a U+2029 after the directives stays, no space is put
+  // before them, which would make it a part of the title.
+  const keepsSeparator =
+    isLineSeparator(source.text.charAt(separator)) &&
+    !spacedSeparatorGaps.has(separator + 1)
   // A title of blanks and directives only draws no text, and stays.
   const touches =
+    !keepsSeparator &&
     findClosedDirectiveRangeStartingAt(source, keywordEnd) !== undefined &&
     findTextStart(source, [separator, end], isWhitespace).start < end
   const movesDirectives =
@@ -390,6 +399,15 @@ function layoutTitle(
     }
     replaceInAtoms(source, atoms, spaces)
   }
+  // A space before the directives makes them the start of the text, where no
+  // space stands between a directive and a `%%` after it (`standsAgainst`).
+  let first = textStart
+  while (isSpaceOrTab(source.text.charAt(first))) first++
+  const gap =
+    touches &&
+    (keepsBlanks || (!movesDirectives && standsAgainst(source, first)))
+      ? "none"
+      : "space"
   if (keepsBlanks && dropped !== undefined)
     replaceInAtoms(source, atoms, [
       { range: [dropped, dropped + 1], replacement: "" },
@@ -409,8 +427,8 @@ function layoutTitle(
     spaceDirectivesEndingText(source, atoms, statement, text.start, end)
   return {
     atoms,
-    rules: new Map([[textStart, touches && keepsBlanks ? "none" : "space"]]),
-    spacedSeparatorGaps: spacedTitleSeparator(source, separator, end),
+    rules: new Map([[textStart, gap]]),
+    spacedSeparatorGaps,
     outdented: new Set(),
     lineBreaks: "joined",
   }

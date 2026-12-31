@@ -1579,6 +1579,10 @@ sequenceDiagram
 空白を置くのは最初のディレクティブの前だけです。
 その 1 文字が U+2028 か U+2029 のときも、空白と同じに扱います。
 ただし、[行区切り](#行区切り)の節が残す所は除きます。
+そこでは `white-space` の宣言があってもその文字を書かれたまま残し、
+ディレクティブはキーワードに接したままにします。
+ディレクティブの前に空白を置くと、その文字が題の一部になるためです。
+`title%%{x}%%`、U+2028、`%%` は、そのまま印字します。
 ディレクティブと空白だけのタイトルは、書かれたまま残します。
 その 1 文字の後のディレクティブはテキストの一部で、
 テキストの先頭の空白とタブは、キーワードの後の空白 1 つに合わせ、
@@ -1613,6 +1617,11 @@ sequenceDiagram
 [test: a sequence title with U+2029 after a directive that touches the keyword]
 [test: a title with U+2028 after a directive that touches the keyword, where white-space is declared]
 [test: a title with U+2029 after a directive that touches the keyword, where white-space is declared]
+[test: a sequence title, U+2028 and percent signs after a directive that touches the keyword]
+[test: a sequence title, U+2029 and percent signs after a directive that touches the keyword]
+[test: a sequence title:, U+2028 and percent signs after a directive that touches the colon]
+[test: a drawn sequence title, U+2028 and percent signs after a directive that touches the keyword]
+[test: a sequence title, U+2028, a second directive, and a text after a directive that touches the keyword]
 
 mermaid.js はキーワードの後の空白 1 文字を読み、それは改行でもよく、
 その後のすべてを、先頭と末尾の空白も含めてタイトルに入れ、
@@ -2757,6 +2766,10 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   ただし、後に空白文字しかないとき、後にあるのが行を終える `%%` のとき、
   その隙間のすぐ後のディレクティブからタイトルのテキストが始まるとき、
   C4 の title でディレクティブの後にテキストが続くときは、書かれたまま残します。
+  ただし、C4 の図でキーワードにディレクティブが接する所では、
+  その文字の後に `%%` かディレクティブが続くことは、
+  残す理由にしません（詳しくは:
+  [同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
   XY チャートのタイトルと軸のタイトルはこのテキストではなく、
   その語の前の隙間は印字します。
   state では、`accDescr` ブロックの外の語の前の隙間は書かれたまま残し、

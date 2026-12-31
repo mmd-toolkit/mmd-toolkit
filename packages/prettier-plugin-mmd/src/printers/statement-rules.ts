@@ -1646,6 +1646,7 @@ export function keywordTouchingEdits(
   source: Source,
   range: Range,
   drawsBlanks: boolean,
+  keepsSeparator: (separator: number) => boolean = () => false,
 ): TextEdit[] {
   const [from, to] = range
   let separator = from
@@ -1665,6 +1666,9 @@ export function keywordTouchingEdits(
   // reads as the separator, which the added space becomes.
   const character = source.text.charAt(separator)
   if (isWhitespace(character) && !" \t\r\n".includes(character)) {
+    // Where the separator has to stay, no space is put before the directives,
+    // which would make the separator a part of the text.
+    if (keepsSeparator(separator)) return []
     if (drawsBlanks)
       return [space, { range: [separator, separator + 1], replacement: "" }]
     let end = separator + 1
@@ -1857,7 +1861,8 @@ export function titleGapRule(source: Source, title: Node): GapRule {
  * `%%`, stand between them, the value holds text outside directives, and no
  * `white-space` is declared, which draws the indentation. A value of blanks
  * stays written, so an indentation before it would grow with each formatting.
- * Any other title is printed by the title rules of its diagram type (docs/compatibility.md, Structural continuations around comments and
+ * Any other title is printed by the title rules of its diagram type
+ * (docs/compatibility.md, Structural continuations around comments and
  * directives).
  */
 export function indentsTitleLines(
