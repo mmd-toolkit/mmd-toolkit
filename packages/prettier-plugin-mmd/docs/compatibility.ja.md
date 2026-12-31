@@ -8145,6 +8145,8 @@ Db のテキストの先頭に空白が増えることがあります（`T` が 
 描かれる空白が増えないように、空白 1 つをディレクティブの後ではなく前に置き、
 `title%%{init: {}}%% T` を `title %%{init: {}}%%T` と印字します。
 テキストのない sequence の図の題、
+ディレクティブの後の U+2028 か U+2029 を書かれたまま残す sequence
+の図の題（詳しくは [タイトル](./sequence.ja.md#タイトル)を参照）、
 ディレクティブと空白とタブだけの C4 図の `title` と `accDescription`、
 Venn か C4 の図の題でテキストが後の行にあってその改行が残る所では、
 ディレクティブは接したままです。
@@ -8152,6 +8154,15 @@ C4 図でそのディレクティブのすぐ後ろにあるほかの空白文�
 mermaid.js が区切りとして読むので、空白 1 つで印字します。
 `title%%{x}%%` とノーブレークスペース 2 つは、`title %%{x}%%`、空白、
 ノーブレークスペース 1 つになります。
+そこの U+2028 と U+2029 は、
+代わりに空白を置くと行に direction の文が現れるときは、書かれたまま残し、
+ディレクティブも接したままにします。
+`title%%{x}%%`、U+2028、`direction TB` は、そのまま残ります。
+Gantt 図、user journey、timeline、sequence の図では、
+そのディレクティブの後の改行か、
+U+2028 でも U+2029 でもない空白文字に続く `%%` は、空白やタブの後と同じように、
+ディレクティブに接して置きます。
+`title%%{x}%%`、改行、`%%` は、`title %%{x}%%%%` と印字します。
 
 [fixture: gantt/directives/touching-one-side]
 [fixture: journey/titles-and-sections/title-directive-touching-keyword-space-added]
@@ -8179,6 +8190,28 @@ timeline/titles-and-sections/title-white-space-touching-keyword-space-moved]
 [test: a C4 accDescription of a directive and two no-break spaces]
 [test: a sequence title with U+2028 after a directive that touches the keyword]
 [test: a sequence title with U+2029 after a directive that touches the keyword]
+[test: a C4 title, U+2028 before a direction after a directive that touches the keyword]
+[test: a C4 title, U+2029, a second directive, and a direction after a directive that touches the keyword]
+[test: an accDescription, U+2028 before a direction after a directive that touches the keyword]
+[test: a drawn C4 title, U+2028 before a direction after a directive that touches the keyword]
+[test: a C4 title, U+2028 and a direction on a later line after a directive that touches the keyword]
+[test: a C4 title, U+2028 and a second directive after a directive that touches the keyword]
+[test: a sequence title, a no-break space and percent signs after a directive that touches the keyword]
+[test: a sequence title, a no-break space, a space, and percent signs after a directive that touches the keyword]
+[test: a sequence title:, a no-break space and percent signs after a directive that touches the colon]
+[test: a sequence title, a line break and percent signs after a directive that touches the keyword]
+[test: a sequence title, a no-break space, a directive, and a text after a directive that touches the keyword]
+[test: a gantt title, a line break and percent signs after a directive that touches the keyword]
+[test: a gantt title, a no-break space and percent signs after a directive that touches the keyword]
+[test: a journey title, a line break and percent signs after a directive that touches the keyword]
+[test: a journey title, a no-break space and percent signs after a directive that touches the keyword]
+[test: a timeline title, a line break and percent signs after a directive that touches the keyword]
+[test: a timeline title, a no-break space and percent signs after a directive that touches the keyword]
+[test: a sequence title, U+2028 and percent signs after a directive that touches the keyword]
+[test: a sequence title, U+2029 and percent signs after a directive that touches the keyword]
+[test: a sequence title:, U+2028 and percent signs after a directive that touches the colon]
+[test: a drawn sequence title, U+2028 and percent signs after a directive that touches the keyword]
+[test: a sequence title, U+2028, a second directive, and a text after a directive that touches the keyword]
 
 フロントマターかディレクティブが
 [`white-space`](#同じに描かれるテキスト中の空白の連なり) を宣言する図は、
@@ -19913,6 +19946,10 @@ state 図では、次の所です。
 空の複合状態の、`}` がある行です。
 [行区切り文字](./state.ja.md#行区切り文字)が、
 スペースやタブと同じに印字する所です。
+次の節が空白 1 つで印字する、タイトルとアクセシビリティの行も、その所です。
+[同じに描かれるキーワードの後のテキスト](#同じに描かれるキーワードの後のテキスト)、
+[改行かセミコロンを含むディレクティブ](#改行かセミコロンを含むディレクティブ)、
+sequence の図のタイトルは [行区切り](./sequence.ja.md#行区切り)です。
 ER 図では、`~` の語が改行を越えて伸びる所で、
 ディレクティブの後の改行を残します。
 詳しくは [複数行の文](./er.ja.md#複数行の文) を参照してください。
@@ -19946,6 +19983,11 @@ ER 図では、`~` の語が改行を越えて伸びる所で、
 [test: an empty composite state, the separator before the brace]
 [test: a state description, the separator before the colon]
 [test: the brace after a state name keeps the separator and the line break]
+[test: a C4 title, U+2028 and a second directive after a directive that touches the keyword]
+[test: a venn title, U+2028 and a text after a directive that touches the keyword]
+[test: a C4 accDescription, U+2028 and a text after a directive that touches the keyword]
+[test: a sequence title with U+2028 after a directive that touches the keyword]
+[test: pie title: U+2028 before the directive]
 
 `radar-beta` の軸の名前のように、
 `accDescr` ブロックの行のブロックより前に `style` や `classDef` があり、
@@ -20232,8 +20274,7 @@ gantt、timeline、sequence、Venn、C4 の図の title で、
 値が空白とディレクティブだけの title も同じで、書いたまま残ります。
 本文が direction の形である C4 の title も同じです（詳しくは
 [title と accDescription](./c4.ja.md#title-と-accdescription)を参照）。
-timeline の title で、
-2 文字以上の空白文字の後の `#` で本文が始まるものも同じです（詳しくは
+本文が `#` で始まる timeline の title も同じです（詳しくは
 [title と section](./timeline.ja.md#title-と-section)を参照）。
 図の frontmatter か指令が title に `white-space` を宣言している場合も同じです。
 その宣言があると字下げが描かれます（詳しくは

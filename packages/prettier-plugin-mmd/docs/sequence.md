@@ -1497,7 +1497,10 @@ declare `white-space` for the title, that whitespace character is left out
 instead: `title%%{init: {}}%% U` is printed `title %%{init: {}}%%U`; of several
 directives that touch there, only the first takes the space. Where that
 character is a U+2028 or a U+2029, it is treated as a space there, except where
-[Line separators](#line-separators) keeps it. A title of directives and
+[Line separators](#line-separators) keeps it; it then stays as written, also
+where `white-space` is declared, and the directive stays against the keyword,
+since a space before the directive would make the character a part of the title:
+`title%%{x}%%`, U+2028, and `%%` is printed as it is. A title of directives and
 whitespace only stays as written. A directive after that character is part of
 the text, and the spaces and tabs at the start of the text join the one space
 after the keyword, and those between the directive and the rest of the text are
@@ -1526,7 +1529,13 @@ with U+2028 after a directive that touches the keyword] [test: a sequence title
 with U+2029 after a directive that touches the keyword] [test: a title with
 U+2028 after a directive that touches the keyword, where white-space is
 declared] [test: a title with U+2029 after a directive that touches the keyword,
-where white-space is declared]
+where white-space is declared] [test: a sequence title, U+2028 and percent signs
+after a directive that touches the keyword] [test: a sequence title, U+2029 and
+percent signs after a directive that touches the keyword] [test: a sequence
+title:, U+2028 and percent signs after a directive that touches the colon]
+[test: a drawn sequence title, U+2028 and percent signs after a directive that
+touches the keyword] [test: a sequence title, U+2028, a second directive, and a
+text after a directive that touches the keyword]
 
 mermaid.js reads one whitespace character after the keyword, which may be a line
 break, and keeps everything after it in the title, the whitespace at its start
@@ -2688,16 +2697,19 @@ characters as escapes too (see
   space as after the character. It stays as written where only whitespace
   follows it, where what follows it is a `%%` that ends the line, where a
   directive right after it starts the text of such a title, and where text
-  follows a directive in the title of a C4 diagram. In an XY chart the title and
-  the titles of the axes are no such texts: a gap before their words is printed.
-  In a state diagram a gap before a word outside an `accDescr` block stays as
-  written, where the gap before a mark is printed. The statements that stand on
-  the line of the header of a timeline that has a direction stay as written,
-  since a version that reads no direction draws their text as the text of a
-  period (`timeline TD title`, U+2028, and `T` is drawn differently with a space
-  in 10.9.8 and 11.7.0), and so does the word `as` that ends a participant or an
-  actor of a sequence diagram (`participant A`, U+2028, and `as` is drawn
-  differently with a space in 10.9.8 and 11.7.0).
+  follows a directive in the title of a C4 diagram. Where a directive touches
+  the keyword of a C4 diagram, a `%%` or a directive that follows the character
+  does not keep it (see
+  [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+  In an XY chart the title and the titles of the axes are no such texts: a gap
+  before their words is printed. In a state diagram a gap before a word outside
+  an `accDescr` block stays as written, where the gap before a mark is printed.
+  The statements that stand on the line of the header of a timeline that has a
+  direction stay as written, since a version that reads no direction draws their
+  text as the text of a period (`timeline TD title`, U+2028, and `T` is drawn
+  differently with a space in 10.9.8 and 11.7.0), and so does the word `as` that
+  ends a participant or an actor of a sequence diagram (`participant A`, U+2028,
+  and `as` is drawn differently with a space in 10.9.8 and 11.7.0).
 
   [test: whitespace after a separator of a sequence title] [test: a title that
   starts with a mark after a separator] [test: a title with U+2028 before

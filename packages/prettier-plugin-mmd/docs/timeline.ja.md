@@ -1099,6 +1099,8 @@ period `title` とコメントとして読みますが、残りの版は、
 を参照してください。
 `#` が行頭にあると、その版でも両方の形が period `title` になるので、
 値はキーワードにつなげます。
+`title` と値の間にコメント行がある形は、`#` の前に空白を作る字下げをせず、
+書かれたままにします。
 `#` の前の空白が 1 文字（半角空白かタブ）のときは、空白 1 つで印字します。
 Prettier は、`return  x` を `return x;` と印字します。
 `title` の後ろの `#` の前が、空白かタブ 1 文字のときに、空白 1 つにする形も、
@@ -1109,6 +1111,8 @@ Prettier は、`return  x` を `return x;` と印字します。
 [fixture: titles-and-sections/title-hash-after-tab-and-space-kept]
 [fixture: titles-and-sections/title-hash-after-tab-joined]
 [fixture: titles-and-sections/title-hash-at-line-start-joined]
+[fixture: titles-and-sections/title-comment-line-before-line-start-hash-kept]
+[fixture: titles-and-sections/title-comment-line-before-hash-at-end-of-text-kept]
 
 値は `:`、`#`、`%`、`%%` を文字として持ちます。
 ただし section の名前は `:` で終わり、その `:` は event を始めます。

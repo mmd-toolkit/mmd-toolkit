@@ -57494,6 +57494,136 @@ describe("a no-break space beside a line break after a directive", () => {
       "stateDiagram-v2\nA %%{x}%%\u00a0\n--> B\n",
       "stateDiagram-v2\n  A %%{x}%%\u00a0\n    --> B\n",
     ],
+    [
+      "a sequence title, U+2028 and percent signs after a directive that touches the keyword",
+      "sequenceDiagram\ntitle%%{x}%%\u2028%%\n",
+      "sequenceDiagram\n  title%%{x}%%\u2028%%\n",
+    ],
+    [
+      "a sequence title, U+2029 and percent signs after a directive that touches the keyword",
+      "sequenceDiagram\ntitle%%{x}%%\u2029%%\n",
+      "sequenceDiagram\n  title%%{x}%%\u2029%%\n",
+    ],
+    [
+      "a sequence title:, U+2028 and percent signs after a directive that touches the colon",
+      "sequenceDiagram\ntitle:%%{x}%%\u2028%%\n",
+      "sequenceDiagram\n  title:%%{x}%%\u2028%%\n",
+    ],
+    [
+      "a drawn sequence title, U+2028 and percent signs after a directive that touches the keyword",
+      'sequenceDiagram\n%%{init: {"themeCSS": "text { white-space: pre }"}}%%\ntitle%%{x}%%\u2028%%\n',
+      'sequenceDiagram\n  %%{init: {"themeCSS": "text { white-space: pre }"}}%%\n  title%%{x}%%\u2028%%\n',
+    ],
+    [
+      "a sequence title, U+2028, a second directive, and a text after a directive that touches the keyword",
+      "sequenceDiagram\ntitle%%{x}%%\u2028%%{y}%%T\n",
+      "sequenceDiagram\n  title%%{x}%%\u2028%%{y}%% T\n",
+    ],
+    [
+      "a C4 title, U+2028 and percent signs after a directive that touches the keyword",
+      "C4Context\ntitle%%{x}%%\u2028%%\n",
+      "C4Context\n  title %%{x}%% %%\n",
+    ],
+    [
+      "a C4 title, U+2028, a text, and a directive after a directive that touches the keyword",
+      "C4Context\ntitle%%{x}%%\u2028T%%{y}%%U\n",
+      "C4Context\n  title %%{x}%% T%%{y}%%U\n",
+    ],
+    [
+      "a C4 title, U+2028 and a second directive after a directive that touches the keyword",
+      "C4Context\ntitle%%{x}%%\u2028%%{y}%%T\n",
+      "C4Context\n  title %%{x}%% %%{y}%% T\n",
+    ],
+    [
+      "a venn title, U+2028 and a text after a directive that touches the keyword",
+      "venn-beta\ntitle%%{x}%%\u2028T\n",
+      "venn-beta\n  title %%{x}%% T\n",
+    ],
+    [
+      "a C4 accDescription, U+2028 and a text after a directive that touches the keyword",
+      "C4Context\naccDescription%%{x}%%\u2028T\n",
+      "C4Context\n  accDescription %%{x}%% T\n",
+    ],
+    [
+      "a C4 title, U+2028 before a direction after a directive that touches the keyword",
+      "C4Context\ntitle%%{x}%%\u2028direction TB\n",
+      "C4Context\n  title%%{x}%%\u2028direction TB\n",
+    ],
+    [
+      "a C4 title, U+2029, a second directive, and a direction after a directive that touches the keyword",
+      "C4Context\ntitle%%{x}%%\u2029%%{y}%%direction TB\n",
+      "C4Context\n  title%%{x}%%\u2029%%{y}%%direction TB\n",
+    ],
+    [
+      "an accDescription, U+2028 before a direction after a directive that touches the keyword",
+      "C4Context\naccDescription%%{x}%%\u2028direction TB\n",
+      "C4Context\n  accDescription%%{x}%%\u2028direction TB\n",
+    ],
+    [
+      "a drawn C4 title, U+2028 before a direction after a directive that touches the keyword",
+      'C4Context\n%%{init: {"themeCSS": "text { white-space: pre }"}}%%\ntitle%%{x}%%\u2028direction TB\n',
+      'C4Context\n  %%{init: {"themeCSS": "text { white-space: pre }"}}%%\n  title%%{x}%%\u2028direction TB\n',
+    ],
+    [
+      "a C4 title, U+2028 and a direction on a later line after a directive that touches the keyword",
+      "C4Context\ntitle%%{x}%%\u2028x\u2028direction TB\n",
+      "C4Context\n  title %%{x}%% x\u2028direction TB\n",
+    ],
+    [
+      "a sequence title, a no-break space and percent signs after a directive that touches the keyword",
+      "sequenceDiagram\ntitle%%{x}%%\u00a0%%\n",
+      "sequenceDiagram\n  title %%{x}%%%%\n",
+    ],
+    [
+      "a sequence title, a no-break space, a space, and percent signs after a directive that touches the keyword",
+      "sequenceDiagram\ntitle%%{x}%%\u00a0 %% c\n",
+      "sequenceDiagram\n  title %%{x}%%%% c\n",
+    ],
+    [
+      "a sequence title:, a no-break space and percent signs after a directive that touches the colon",
+      "sequenceDiagram\ntitle:%%{x}%%\u00a0%%\n",
+      "sequenceDiagram\n  title: %%{x}%%%%\n",
+    ],
+    [
+      "a sequence title, a line break and percent signs after a directive that touches the keyword",
+      "sequenceDiagram\ntitle%%{x}%%\n%%\n",
+      "sequenceDiagram\n  title %%{x}%%%%\n",
+    ],
+    [
+      "a sequence title, a no-break space, a directive, and a text after a directive that touches the keyword",
+      "sequenceDiagram\ntitle%%{x}%%\u00a0%%{y}%%T\n",
+      "sequenceDiagram\n  title %%{x}%% %%{y}%% T\n",
+    ],
+    [
+      "a gantt title, a line break and percent signs after a directive that touches the keyword",
+      "gantt\ntitle%%{x}%%\n%%\n",
+      "gantt\n  title %%{x}%%%%\n",
+    ],
+    [
+      "a gantt title, a no-break space and percent signs after a directive that touches the keyword",
+      "gantt\ntitle%%{x}%%\u00a0%%\n",
+      "gantt\n  title %%{x}%%%%\n",
+    ],
+    [
+      "a journey title, a line break and percent signs after a directive that touches the keyword",
+      "journey\ntitle%%{x}%%\n%%\n",
+      "journey\n  title %%{x}%%%%\n",
+    ],
+    [
+      "a journey title, a no-break space and percent signs after a directive that touches the keyword",
+      "journey\ntitle%%{x}%%\u00a0%%\n",
+      "journey\n  title %%{x}%%%%\n",
+    ],
+    [
+      "a timeline title, a line break and percent signs after a directive that touches the keyword",
+      "timeline\ntitle%%{x}%%\n%%\n",
+      "timeline\n  title %%{x}%%%%\n",
+    ],
+    [
+      "a timeline title, a no-break space and percent signs after a directive that touches the keyword",
+      "timeline\ntitle%%{x}%%\u00a0%%\n",
+      "timeline\n  title %%{x}%%%%\n",
+    ],
   ])("%s", async (_name, input, output) => {
     await expectKept(input, output)
   })
