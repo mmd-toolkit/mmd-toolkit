@@ -20,11 +20,9 @@ import type { GraphKeptLines } from "./graph-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
-  findLinesWithOwnSemicolons,
   createGraphJoinedLines,
   lineEndOf,
   lineStartOf,
-  findSemicolonsIgnoredBeforeMovedClosings,
   startsWithPercents,
 } from "./kept-lines.ts"
 import {
@@ -46,11 +44,9 @@ import {
 
 import {
   findStyleLinesWithLineSeparators,
-  findSeparatorsAfterWords,
   completeGraphKeptLines,
-  findLinesAfterEmptyStyle,
-  findLinesWithIgnoredSemicolonsInValues,
   findDirectionTextLines,
+  findClosingsBeforeDirectionStatements,
   findLinesBeforeDirectionStatement,
   textOfLastNode,
   findWordEnd,
@@ -60,6 +56,7 @@ import {
   holdsStatements,
   addsMemberAfterMovedBlock,
   joinBlocksBeforeMemberSemicolons,
+  findLinesJoinedBySemicolons,
 } from "./graph-kept-lines.ts"
 
 /** Placement of the blocks is shared by the line and name printers. */
@@ -109,29 +106,20 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
   const joined = createGraphJoinedLines(source)
   const statements = root.body.body
   const directionText = findDirectionTextLines(source, statements)
-  const ignored = findSemicolonsIgnoredBeforeMovedClosings(source)
-  const separators = findSeparatorsAfterWords(
-    source,
-    statements,
-    wordsReadWithLineBreaks,
-  ).filter(
-    ({ range, endsAtLineBreak }) => !(endsAtLineBreak && ignored.has(range[0])),
-  )
-  for (const line of [
-    ...findLinesWithOwnSemicolons(source),
-    ...findLinesWithIgnoredSemicolonsInValues(source),
-    ...separators.map(({ range }) => lineStartOf(source, range[0])),
-    ...findLinesAfterEmptyStyle(source, statements),
-  ])
-    joined.add(line)
+  const { lines: semicolonLines, separators } =
+    findLinesJoinedBySemicolons(source)
+  for (const line of semicolonLines) joined.add(line)
+  const closings = findClosingsBeforeDirectionStatements(source, statements)
   const verbatim = new Set([
     ...directionText,
+    ...closings.writtenLines,
     ...findStyleLinesWithLineSeparators(source, statements),
     ...findLinesEndedBySemicolon(source),
     ...findLinesOfPercentStatements(source, statements),
   ])
-  const ownIndentation = new Set(directionText)
-  const kept = { joined, verbatim, ownIndentation }
+  const ownIndentation = new Set([...directionText, ...closings.writtenLines])
+  const { releases } = closings
+  const kept = { joined, verbatim, ownIndentation, releases }
   // A nested header can keep the line of its parent's separator.
   const headerBlocks = new Map<FlowchartSubgraphStatement, number | "move">()
   const subgraphs = findNodes(

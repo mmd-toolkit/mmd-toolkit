@@ -22,6 +22,7 @@ import { ishikawaLines } from "./ishikawa-layout.ts"
 import { keepsRootOnHeaderLine } from "./ishikawa-kept-lines.ts"
 import {
   editsChangeIgnoredSemicolons,
+  findTextLineSemicolons,
   editsChangeSemicolons,
   isAfterUnclosedDirective,
   joinsNextLine,
@@ -359,12 +360,44 @@ function numberFormOf(
     return key === "minimum" && count === "0" && next === "*" ? "" : count
   }
   if (numberFields[node.type]?.includes(key) !== true) return undefined
-  if (node.type === "TreemapLeaf" && !isUnsigned(text)) return undefined
-  return shortestNumber(text)
+  if (node.type !== "TreemapLeaf") return shortestNumber(text)
+  // mermaid.js takes every `,` out of the value of a treemap leaf before it
+  // reads it (docs/treemap.md, Numbers).
+  // A value with `_` stays as written, its `,` too.
+  if (!isUnsigned(text) || text.includes("_")) return undefined
+  // A `,` that does not group thousands may be a slip for the decimal point,
+  // which only its author can correct (docs/treemap.md, Numbers).
+  if (hasMisplacedComma(text)) return undefined
+  const read = text.split(",").join("")
+  return shortestNumber(read) ?? (read === text ? undefined : read)
+}
+
+/**
+ * Whether a `,` of a treemap value stands where no thousands are grouped: the
+ * last group before the point has not three digits, or a digit follows a `,`
+ * after the point. A `,` with no digit after it groups nothing.
+ */
+function hasMisplacedComma(text: string): boolean {
+  const point = text.indexOf(".")
+  if (point !== -1 && withoutTrailingCommas(text.slice(point)).includes(",")) {
+    return true
+  }
+  const whole = withoutTrailingCommas(
+    point === -1 ? text : text.slice(0, point),
+  )
+  const lastComma = whole.lastIndexOf(",")
+  return lastComma !== -1 && whole.length - lastComma - 1 !== 3
+}
+
+/** `text` without the `,` at its end. */
+function withoutTrailingCommas(text: string): string {
+  let end = text.length
+  while (text[end - 1] === ",") end--
+  return text.slice(0, end)
 }
 
 /** The characters in a string that another reading of it could use. */
-const quoteSensitive = "'\"\n\r\u2028\u2029`&#<"
+const quoteSensitive = "'\"\n\r\u2028\u2029`#<"
 
 interface SourceRespellings {
   readonly byStart: ReadonlyMap<number, Respelling>
@@ -869,6 +902,8 @@ export function respellingsOf(source: Source): SourceRespellings {
     findEventmodelingPaddingRespellings(source, map)
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
+    for (const offset of findTextLineSemicolons(source))
+      map.set(offset, { end: offset + 1, text: "" })
     findGanttListRespellings(source, map)
     findAgentflowClassListRespellings(source, map)
     findCutDirectiveGapRespellings(source, map)

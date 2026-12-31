@@ -1023,8 +1023,8 @@ and which are drawn without (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)),
 unless the frontmatter or directives of the diagram declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-for the title, which draws them and the runs inside the title: the title stays
-as written there (see
+for the title, which draws them and the runs inside the title: the whitespace at
+its ends and the runs stay as written there (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A directive before the text of the title gets no space there either where it
 touches the text (`title %%{init: {}}%%T` is not changed), since the space would
@@ -1037,11 +1037,12 @@ as one space, so `title Plan  of   work` is printed `title Plan of work` (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same));
 where one stands, `title    Plan  of   ` is not changed. Where such a
 declaration stands, the spaces and tabs before a `;` that the line rule ignores
-at the end of the title, and after it, stay too, also where a directive follows
-the `;`: `title Plan style:#x`, three spaces, and `;` is not changed, nor is
-`title Plan style:#x;` followed by three spaces, nor is
-`title Plan style:#x  ;  %%{x}%%`, since every version that counts draws the
-title with them differently (see
+at the end of the title, and after it, stay too: `title Plan style:#x`, three
+spaces, and `;` is printed `title Plan style:#x` followed by the three spaces,
+and so is `title Plan style:#x;` followed by three spaces. Where a directive
+follows the `;`, the spaces and tabs on both sides of the `;` stay too:
+`title Plan style:#x  ;  %%{x}%%` is printed `title Plan style:#x    %%{x}%%`,
+since every version that counts draws the title differently without them (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Where none stands, they are not printed (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). The name of a
@@ -2148,22 +2149,25 @@ gantt
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-The spaces and tabs at the end of a line of text are dropped, as the row The end
-of a line of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
-since the figure of every version that counts is the same without them (see
+The spaces, tabs, and form feeds at the end of a line of text are dropped, since
+the figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where the Db of the pinned version holds them at the end of a line, the change
-is an exception of the kind that
+Spaces and tabs are dropped as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, and a form
+feed is printed as a space is there, as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says. Where the Db of the pinned version holds them at the end of a line, the
+change is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. A run of spaces and tabs before a closed directive that only other
-directives or the `}` of the block follow on its line becomes one space, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. A U+2028 or a U+2029 does not end
-a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line. A line of text
-that a comment line after U+2028 or U+2029 joins to the line before it keeps the
-spaces and tabs at its end, except where only whitespace follows up to a `}` on
-a line of its own (see
+defines. A run of spaces, tabs, and form feeds before a closed directive that
+only other directives or the `}` of the block follow on its line becomes one
+space, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one
+space before a comment after something on its line. A U+2028 or a U+2029 does
+not end a line of the text, so one between parts of the text stays as written,
+with the spaces and tabs between it and the text before it on its line. A line
+of text that a comment line after U+2028 or U+2029 joins to the line before it
+keeps the spaces, tabs, and form feeds at its end, except where only whitespace
+follows up to a `}` on a line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
@@ -2183,12 +2187,13 @@ among that whitespace and text stands on the line of the `{`. The block stays as
 written, though, after another `;` with only whitespace and directives between
 them. Where the block does not stay as written and no directive follows the `;`,
 one space stands before the `}` where whitespace stood on either side of the
-`;`. The formatter keeps other whitespace at the end of a line of text, such as
-a no-break space, as written where the block keeps its braces and something
-other than whitespace follows it before the `}`. Elsewhere, and where the only
-line of text stands on the line of the `{`, it prints it as it prints spaces and
-tabs there. At the end of a line of text other than the last, a no-break space
-and a U+3000 change the accessible text, so they stay as written.
+`;`. The formatter keeps a whitespace character other than a space, a tab, or a
+form feed at the end of a line of text, such as a no-break space, as written
+where the block keeps its braces and something other than whitespace follows it
+before the `}`. Elsewhere, and where the only line of text stands on the line of
+the `{`, it prints it as it prints spaces and tabs there. At the end of a line
+of text other than the last, a no-break space and a U+3000 change the accessible
+text, so they stay as written.
 
 [test: accessibility blocks: gantt runs before an ignored semicolon that text
 follows] [test: accessibility blocks: gantt runs before an ignored semicolon in
@@ -2787,14 +2792,19 @@ with the spaces and tabs around it: the chart is drawn the same without it, and
 a reader does not see it, so
 [the line reads better without it](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 A directive that ends the line stays, one space after the date format. Where a
-comment or another statement follows it on the line, and in a date format of
-`D`, which is read otherwise with whitespace after it, it stays. A task that
-starts with `#` is no such statement: it
+comment or another statement follows it on the line, it stays, except before a
+comment line that no statement or directive follows: there it is left out and
+the comment line goes to a line of its own (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+A task that starts with `#` does not count as such a statement: it
 [goes to a line of its own](#statements-one-per-line), so the line of the date
 format ends before it, unless that line stays as written, for its `;` or for the
-task's data of whitespace only, for example. It also stays where nothing but
-blanks and directives is written for the date format, since mermaid.js would
-read the next line as the date format without it.
+task's data of whitespace only, for example. In a date format of `D`, which is
+read otherwise with whitespace after it, it stays. It also stays where nothing
+but blanks and directives is written for the date format, since mermaid.js would
+read the next line as the date format without it; before such a comment line, it
+is left out after a second space or tab, which mermaid.js then reads as the date
+format.
 
 [test: U+2028 and spaces at the end of a title] [test: U+2029 and spaces at the
 end of a date format] [test: Gantt: a U+2028 at the end of the title] [test:

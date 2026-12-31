@@ -1194,10 +1194,10 @@ as part of an HTML attribute (see
     flowchart/multi-line-values/accdescr-block-opener-comment-mark-trailing-dropped]
 
   - a block where the line rule would ignore another `;` once a brace moves: one
-    whose keyword follows another statement on its line, with a `;` that the
-    rule ignores on the line of its `{`, and one whose `}` is followed on its
-    line by such a `;` that stays there or that comes after another `;` before
-    the `}` (see
+    whose keyword follows another statement that stays on its line, with a `;`
+    that the rule ignores on the line of its `{`, and one whose `}` is followed
+    on its line, before any statement that goes to a line of its own, by such a
+    `;` that stays there or that comes after another `;` before the `}` (see
     [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-));
 
     [fixture:
@@ -1207,15 +1207,29 @@ as part of an HTML attribute (see
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-directive]
     [fixture:
+    state/multi-line-values/accdescr-block-braces-moved-before-split-statement-with-a-semicolon]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-kept-semicolon-before-split-statement]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-after-split-statement-with-a-semicolon]
+    [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-after-directive]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-after-a-block-whose-line-does-not-split]
+    [fixture:
+    agentflow/multiline-statements-and-values/accdescr-block-braces-kept-after-a-block-whose-line-does-not-split]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-after-a-statement-a-word-keeps]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-after-an-empty-style-before-empty-blocks]
 
     A block stays as written too where moving a brace would take a `;` off a
     line that holds other statements and no `;` of its own that keeps them
     together (a `;` that only separates statements keeps none): formatting again
     would then split them. An `end`, or an `else`, `and`, or `option` of a
     sequence diagram, that formatting puts on a line of its own is no such
-    statement, and neither is a statement that goes to a line of its own after
-    the block (see
+    statement, and neither is a statement before or after the block where the
+    two go to lines of their own (see
     [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
     [fixture:
@@ -1237,6 +1251,8 @@ as part of an HTML attribute (see
     [fixture: er/multi-line-values/accdescr-block-braces-moved-before-split-end]
     [fixture:
     state/multi-line-values/accdescr-block-braces-moved-before-split-statement]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-after-split-statement]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-before-directive-and-moved-end]
     [fixture:
@@ -1404,6 +1420,10 @@ are:
   [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same);
 - the U+2028 and U+2029 at the end of the date format of a Gantt chart, defined
   in [Line separators](./gantt.md#line-separators);
+- the U+2028 and U+2029 at the end of the name of a section of a Gantt chart and
+  of a user journey that a comment line at the end of the text follows, defined
+  in
+  [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029);
 - the spaces and tabs at the start and at the end of a title, of the date format
   and the axis format of a Gantt chart, and of its today marker unless it is
   `off` or blank, and of a description of a C4 diagram, and at the end of a
@@ -1423,14 +1443,15 @@ are:
   over lines, which become spaces, defined in
   [Multi-line values](./kanban.md#multi-line-values) and
   [Multi-line texts](./mindmap.md#multi-line-texts);
-- the spaces and tabs at the end of the lines of a description block, defined in
+- the spaces, tabs, and form feeds at the end of the lines of a description
+  block, defined in
   [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block);
 - in a member that a subgraph or a flow takes from a description, the
-  indentation of the lines, the spaces and tabs at their ends, the number of
-  empty lines in a row, and the runs of spaces and tabs in a text of one line,
-  and the member being left out where it becomes equal to another of its
-  subgraph or flow, or to one of an earlier subgraph or flow or of the `global`
-  body, defined in
+  indentation of the lines, the spaces, tabs, and form feeds at their ends, the
+  number of empty lines in a row, and the runs of spaces and tabs in a text of
+  one line, and the member being left out where it becomes equal to another of
+  its subgraph or flow, or to one of an earlier subgraph or flow or of the
+  `global` body, defined in
   [Description blocks inside a subgraph or a flow](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow);
 - the runs of spaces and tabs inside the texts that mermaid.js draws without
   them: titles, accessibility descriptions, and the labels of the diagram types
