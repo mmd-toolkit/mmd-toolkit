@@ -28,8 +28,8 @@ const extendedEndsBySource = new WeakMap<Source, ReadonlyMap<number, number>>()
  * `;` that the line rule ignores and a U+2028 or U+2029 after it are printed
  * as written (see `findLinesEndedBySemicolon`), over the `;` that follow on
  * the lines after it (see `printedEndAfterSemicolons`), and so are the lines
- * of a statement with an empty text whose `:` is followed by whitespace that
- * is more than a run of spaces and tabs (see `readsItsColonWhitespace`).
+ * of a statement with an empty text whose `:` is followed by whitespace in one
+ * of the cases that keep it (see `readsItsColonWhitespace`).
  */
 export function findSequenceKeptLines(source: Source): KeptLines {
   const cached = keptLinesBySource.get(source)

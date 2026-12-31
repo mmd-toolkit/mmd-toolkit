@@ -35,9 +35,8 @@ without the colon. Spaces or tabs before a closed directive that stands before
 the colon, before the colon, or on both sides make no difference:
 `radar-beta %%{x}%%:`, `radar-beta%%{x}%% :`, and `radar-beta %%{x}%% :` are
 printed `radar-beta %%{x}%%`, as are the same headers with a tab, and
-`radar-beta %%{x}%% %%{y}%% :` is printed `radar-beta %%{x}%%%%{y}%%`. A space
-or a tab between two directives goes the same way: `radar-beta%%{x}%% %%{y}%%:`
-is printed `radar-beta %%{x}%%%%{y}%%`. With no colon the spaces stay:
+`radar-beta %%{x}%% %%{y}%% :` is printed `radar-beta %%{x}%% %%{y}%%`, and so
+is `radar-beta%%{x}%% %%{y}%%:`. With no colon the spaces stay:
 `radar-beta %%{x}%%` is not changed, and `radar-beta%%{x}%% %%{y}%%` is printed
 `radar-beta %%{x}%% %%{y}%%`. The gaps are printed as under
 [Directives](./flowchart.md#directives): mermaid.js removes a directive before
@@ -45,34 +44,35 @@ it reads the text, so a gap is printed as its ordinary rule prints it without
 the directive, and the directive stands after the space of that rule. For the
 kind of the colon after a header, see
 [Which kind a colon is](./printed-form.md#which-kind-a-colon-is). Two directives
-touch each other before a colon, and with no colon keep whether whitespace
-separates them, a run becoming one space. The colon stays before an unclosed
-directive too: `radar-beta:%%{x y`, a line break, and `axis North` stay as
-written. So does `radar-beta%%{x y:`, a line break, and `axis a`: the colon
-after a directive that is not closed stays where a statement is what comes first
-after it, since without it the directive would take the line break, and where
-the whitespace before it holds a character other than a space or a tab (see
+that touch, also before a colon, have one space between them (see
+[Directives that touch each other](./compatibility.md#directives-that-touch-each-other)),
+and a run of spaces and tabs between two becomes one space. The colon stays
+before an unclosed directive too: `radar-beta:%%{x y`, a line break, and
+`axis North` stay as written. So does `radar-beta%%{x y:`, a line break, and
+`axis a`: the colon after a directive that is not closed stays where a statement
+is what comes first after it, since without it the directive would take the line
+break, and where the whitespace before it holds a character other than a space
+or a tab (see
 [The colon after a header](./compatibility.md#the-colon-after-a-header)). Hidden
 forms, global trivia and protected semicolon segments keep their source
 boundaries instead. Empty bodies remain empty.
 
-Apart from the whitespace between two directives before the colon and the
-whitespace right before the colon, a colon that is left out changes nothing
-around it where no statement follows on the line: the directives and comments
-beside it are printed as on the line that never had the colon. So
+Apart from the whitespace right before the colon, a colon that is left out
+changes nothing around it where no statement follows on the line: the directives
+and comments beside it are printed as on the line that never had the colon. So
 `radar-beta%%{x}%%:%% c` is printed `radar-beta%%{x}%% %% c`, with no space
 before the directive, which does not end the line, and one before the comment
 (see [Comments](#comments)). The space before the colon of
 `radar-beta%%{x}%% :%% c` is that one space, so it is printed the same, and
-`radar-beta%%{x}%%:%%{y}%%` is printed `radar-beta %%{x}%%%%{y}%%`. Where spaces
-or tabs stand on both sides of the colon, one space stays:
+`radar-beta%%{x}%%:%%{y}%%` is printed `radar-beta %%{x}%% %%{y}%%`. Where
+spaces or tabs stand on both sides of the colon, one space stays:
 `radar-beta%%{x}%% : %% c` is printed `radar-beta%%{x}%% %% c`. A hidden form
 after the colon, right after it or after whitespace, stands against the
 directive before it: `radar-beta %%{x}%% :%%{!x}%%` and
 `radar-beta %%{x}%% : %%{!x}%%` are printed `radar-beta %%{x}%%%%{!x}%%`. So do
 directives between the colon and such a form:
 `radar-beta %%{x}%% :%%{y}%% %%{!x}%%` is printed
-`radar-beta %%{x}%%%%{y}%%%%{!x}%%`.
+`radar-beta %%{x}%% %%{y}%%%%{!x}%%`.
 
 A hidden form on the line of the header reaches to the end of that line, so a
 colon can follow it on the next line. Such a colon is removed with its line
@@ -216,10 +216,9 @@ decides, as [er](./er.md#statements-one-per-line),
 [gantt](./gantt.md#statements-one-per-line), and
 [journey](./journey.md#statements-one-per-line) print each statement on a line
 of its own, where no other rule keeps it as written (a line that holds a `;`
-outside closed directives that stays, such as one in a string, keeps its
-statements together; where the line rule ignores a `;` of the line, moving a
-statement to a line of its own can make the rule ignore another one; see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) and
+keeps its statements together where breaking it would change which `;` the line
+rule ignores, and in the other cases that
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) names; see also
 [Semicolons](#semicolons)). A keyword's comma group remains one statement; never
 duplicate its keyword. For spaces and tabs, rule 1 prints the comma of a list
 with no space before it and one after it (`class A,B c` is printed
@@ -231,7 +230,7 @@ EOL. Empty descriptions remain statements.
 
 [fixture: radar/statements-one-per-line/all-inline-kinds] [fixture:
 radar/statements-one-per-line/line-rule-semicolon-keeps-statements-together]
-[fixture: radar/statements-one-per-line/semicolon-line-kept] [fixture:
+[fixture: radar/statements-one-per-line/semicolon-line-broken] [fixture:
 radar/statements-one-per-line/dropped-ignored-semicolon-after-a-curve-splits-line]
 
 [fixture: radar/statements-one-per-line/line-owns-keywords]
@@ -704,17 +703,26 @@ Where the rule applies to the line (see
 single `;`, which the text does not hold and which stays all the same
 (`title style:#red;`); where two `;` follow, it ignores the last, and removing
 one makes it ignore another (see
-[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Where a title
-has text and no directive stands before its text or inside it, and no U+2028 or
-U+2029 stands inside the text, the directives that end it are printed as
-follows, by what stands before them and after them, except for a line with
-directives in any of these cases: it holds a `;` outside a comment and outside
-the directives from its first directive on; it holds a `;` inside a comment and
-a U+2028 or U+2029; a U+2028 or U+2029 stands after its first directive outside
-a directive that a `}%%` closes, or inside one that is not closed; or a line
-between it and the next statement holds a `;` inside a comment. A wide space is
-one of U+000B, U+000C, U+00A0, U+1680, U+2000 to U+200A, U+202F, U+205F, U+3000,
-and U+FEFF. Where item 6 splits a line, none of the other items applies to it:
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
+
+A title, an `accTitle:` line, and an `accDescr:` line end before a comment line
+that follows a U+2028 or a U+2029 on them where the line right after the comment
+lines holds no text (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)):
+the rules of this section print the line that is left, and the comment line
+stands on a line of its own.
+
+Where a title has text and no directive stands before its text or inside it, and
+no U+2028 or U+2029 stands inside the text, the directives that end it are
+printed as follows, by what stands before them and after them, except for a line
+with directives in any of these cases: it holds a `;` outside a comment and
+outside the directives from its first directive on; it holds a `;` inside a
+comment and a U+2028 or U+2029; a U+2028 or U+2029 stands after its first
+directive outside a directive that a `}%%` closes, or inside one that is not
+closed; or a line between it and the next statement holds a `;` inside a
+comment. A wide space is one of U+000B, U+000C, U+00A0, U+1680, U+2000 to
+U+200A, U+202F, U+205F, U+3000, and U+FEFF. Where item 6 splits a line, none of
+the other items applies to it:
 
 - Where only spaces and tabs, or nothing, stand before the directives, no
   directive that is not closed holds a U+2028 or a U+2029, and nothing but
@@ -747,29 +755,16 @@ and U+FEFF. Where item 6 splits a line, none of the other items applies to it:
   last one, and spaces or tabs and another directive follow the first one, the
   character stays, each run of spaces and tabs before a directive is printed as
   one space, and the spaces and tabs after the last one are left out.
-- Where a U+2028 or U+2029 stands before the directives and a comment follows
-  the last one, the comment region joins the next line of the source (see
+- Where a U+2028 or U+2029 stands before the directives, a comment follows the
+  last one, and the line right after the comment lines holds text, as a
+  statement does: the comment region joins that line to the title (see
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
-  The comment lines are removed, with the empty lines, the lines of whitespace,
-  and the directive lines that stand before them, and the first line that is
-  left decides. Where it is a statement or a line of whitespace, the line stays
-  as written through that line. Where it is an empty line or a directive line,
-  or no line is left, the U+2028 or U+2029 is dropped, the directives and the
-  comment stand on a line of their own, a gap between them is printed as one
-  space whatever whitespace it holds. Where no comment line follows it, a
-  directive line holds directives only, with no whitespace before, between, or
-  after them (`%%{y}%%`, `%%{y}%%%%{z}%%`); an indented directive, a directive
-  that whitespace follows, directives that whitespace separates, and a directive
-  that text follows are statements there. A comment line holds a comment
-  (`%% d`, `  %% d`, `%%{y}%% %% e`). A line of whitespace holds spaces, tabs,
-  wide spaces, U+2028, and U+2029 only: U+0085 and U+180E are no whitespace, and
-  a line that holds one of them is a statement. A line that stands before a
-  comment line is removed with it where it holds nothing but whitespace,
-  directives, and comments, whatever their arrangement: an empty line, a line of
-  whitespace, a directive line, an indented directive, a directive that
-  whitespace follows, and directives that whitespace separate (`%%{y}%%`, two
-  spaces, and `%%{z}%%`) are removed, and a line that holds text, U+0085,
-  U+180E, or a `;` outside a comment and a directive is a statement.
+  The line stays as written through it, since mermaid.js reads it as a part of
+  the title, and would draw what a statement there declares were a space or a
+  line break in place of the character. A line of U+0085, U+180E, or a `;`
+  outside a comment and a directive holds text too and declares nothing: it
+  stays as written because mermaid.js rejects the text with a line break in
+  place of the character.
 - Where the text stands before the directives and a wide space stands between
   two of them, the line stays as written, whatever follows the last one.
 - Where the text stands before the directives and a wide space stands after the

@@ -56,7 +56,7 @@ Prettier は行末の空白とタブを除きます。
 指令は見出しを読む前に取り除かれます（`ishikawa-beta-beta` は、
 見出し `ishikawa-beta` と根 `-beta` です）。
 その `-beta` の根を短い見出しに直接つなぐと、図が変わるためです。
-ノードの字下げを書かれたままにするか、ディレクティブが根に接するか、
+ノードの字下げを書かれたままにするか、
 閉じていないディレクティブが次の行をつなぐことで、根が見出しの行に残る場合は、
 見出しも書かれたままにします。
 根の `-beta` が接したまま見出しを短くすると、
@@ -242,11 +242,13 @@ Prettier がブロックの中の行を印字する形です。
 [fixture: ishikawa/root-indentation/root-column-one]
 [fixture: ishikawa/root-indentation/root-zero-alternative]
 
-子孫は独立して木の深さを使い、
-見出しとディレクティブの組として保つ根はその接続を保ちます。
+節を深さで印字するとき、子孫は独立して木の深さを使います。
+見出しに接するディレクティブは、
+見出しに付いたままです（[Standalone directives](#standalone-directives)
+を参照）。
 根のない本文のコメントとディレクティブも、同じ本文の深さを使います。
 
-[fixture: ishikawa/standalone-directives/directive-header-touch-root]
+[fixture: ishikawa/standalone-directives/header-touching-directive]
 
 [fixture: ishikawa/root-indentation/rootless-comment]
 [fixture: ishikawa/root-indentation/rootless-directives]
@@ -487,12 +489,18 @@ Prettier にない種類の隙間を、ほかの図がその隙間に印字す�
 
 [fixture: ishikawa/standalone-directives/header-touching-prefix-spaced-directive]
 
-根に接するディレクティブは、書かれた見出しと根の組全体を保ちます。
+根の本文に接するディレクティブは、根と一緒に見出しの下の行へ移します。
+これは、ディレクティブがないときに根を下へ移すのと、同じ形です。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、この形を与えます。
+節点の字下げを保つ図（[字下げ](#indentation)）では、
+根とディレクティブは見出しの行に残します。
 
 [fixture: ishikawa/standalone-directives/directive-header-touch-root]
 [fixture: ishikawa/standalone-directives/header-directive-touching-root]
 [fixture: ishikawa/standalone-directives/header-two-directives-touching-root]
+[fixture: ishikawa/standalone-directives/header-touching-directive-then-directive-touching-root]
 [fixture: ishikawa/standalone-directives/header-root-touching-directive-kept]
+[fixture: ishikawa/standalone-directives/header-directive-touching-root-irregular-kept]
 
 同じ行に根がなければ、ディレクティブとコメントは見出しとの接続を保ちます。
 仕様の `div-` 入力も同じです。
@@ -517,7 +525,8 @@ U+2028、U+2029、そのほかの仕様の空白文字）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-接する 2 つのディレクティブは接したままです。
+接する 2 つのディレクティブの間にも空白を 1 つ置きます（詳しくは
+[互いに接するディレクティブ](./compatibility.ja.md#互いに接するディレクティブ)）。
 ディレクティブに接するコメントも、前に空白を 1 つ置きます。
 例外はヘッダーの行だけです。
 隙間に U+2028 か U+2029 があり、行がコメントで終わるときは、ほかの隙間も含めて、

@@ -1005,6 +1005,23 @@ railroad-peg-beta
 閉じ括弧は呼出しと同じ段に置きます。
 短い呼出しや要素が1つの形も含め、すべての入れ子の呼出しに適用します。
 `printWidth` や元の空白による改行には依存しません。
+行は折り返しません。
+詳しくは
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
+そのため、短いことを理由に呼出しを 1 行に残すことはしません。
+残すには何桁までかという境目が要り、それを与える規則がないからです。
+幅によらない形のうち、すべて 1 行にすると、
+入れ子の呼出しが増えるたびに行が長くなります。
+固定した版の mermaid.js の文書にある IR の例の規則 `expression` は、
+126 桁になります。
+引数を 1 行に 1 つ置くと、
+`subgraph` の中の `subgraph` が 1 段深くなるのと同じく、
+図の 1 段が字下げの 1 段になります。
+その例は、この 2 つの形と、もう 1 つの形を書いています。
+この 5 つのコンストラクタの呼出しで、引数に呼出しを持つ 12 個のうち、
+1 行に書いたものが 5、引数を 1 行に 1 つ置いたものが 5、
+内側の呼出しを外側の `(` の直後に続けたものが 2 です。
+最後の形では、図の 2 段が字下げの 1 段になります。
 末尾コンマは加えません。
 対象にするどの版も、
 後ろに引数がない IR 呼出しのコンマを拒否するので（詳しくは
@@ -2270,6 +2287,22 @@ railroad-peg-beta
 先読み条件と適用先の隙間を保ちます。
 本文の開始記号は字下げできますが、内部と閉じ記号は元の列を保ちます。
 
+hidden form のどちらでも、その後で文が続く行は、文より 1 段深く字下げします。
+Prettier が、行末のコメントの後で文が続く行を、
+字下げするのと同じです（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+mermaid.js はこの字下げを読みません。
+文の後ろに付いた hidden form は、そのような行ではありません。
+ディレクティブやコメントで始まる行も、同じように字下げします。
+改行を含むディレクティブやコメントの中の行は、書かれたまま残します。
+呼出しの中の行は、呼出しの深さで字下げします。
+セミコロンのために書かれたまま残す文は、行の字下げも残します。
+
+[fixture: railroad/hidden-forms/continuation-directive-indented]
+[fixture: railroad/hidden-forms/continuation-block-comment-indented]
+[fixture: railroad/hidden-forms/continuation-indented]
+[fixture: railroad/hidden-forms/continuation-in-call]
+[fixture: railroad/hidden-forms/continuation-kept-in-kept-statement]
+
 呼出しの中の hidden form は、書かれたときに隣にあった引数のそばに残します。
 行末にあれば行末に残し、引数の前に書かれていれば、その引数の行の先頭に置きます。
 複数行の呼出しは、引数を 1 行に 1 つ印字します。
@@ -3457,7 +3490,7 @@ railroad-beta
 ```mmd
 railroad-abnf-beta
   style = ":" %%{!#}%% ; c
-;
+    ;
 ```
 
 入力（エスケープ表記）: `"railroad-abnf-beta\nstyle=(\":\"\n)%%{!#}%% ; c\n;"`。
@@ -3469,7 +3502,7 @@ railroad-abnf-beta
 railroad-abnf-beta
   style = (":"
   )%%{!#}%% ; c
-;
+    ;
 ```
 
 入力（エスケープ表記）:

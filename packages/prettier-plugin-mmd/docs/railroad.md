@@ -948,8 +948,20 @@ Put the arguments of `sequence`, `choice`, `optional`, `oneOrMore` and
 `zeroOrMore` on later lines, one level deeper and one argument per line, with
 the closing parenthesis at the call's level. Apply this to every nested call,
 including short and singleton calls, independently of `printWidth` and authored
-padding line breaks. Add no trailing commas. Every version that counts rejects a
-comma with no argument after it in an IR call (see
+padding line breaks. A line is not wrapped
+([forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)), so
+no call is kept on one line for being short: that would need a number of columns
+that no rule gives. Of the forms that do not depend on the width, all on one
+line makes a line grow with every nested call (the rule `expression` of the IR
+example in the documentation of the pinned mermaid.js is then 126 columns), and
+one argument per line gives each level of the figure one level of indentation,
+as a `subgraph` inside a `subgraph` stands one level deeper. That example writes
+these two forms and a third: of its 12 calls of these five constructors that
+take a call as an argument, 5 are written on one line, 5 with one argument per
+line, and 2 with the inner call right after the `(` of the outer one, where two
+levels of the figure share one level of indentation. Add no trailing commas.
+Every version that counts rejects a comma with no argument after it in an IR
+call (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
 so multiline calls end their last argument without a trailing comma.
 
@@ -2168,6 +2180,22 @@ or print their trivia-stripped value field. Three fences can belong to one
 hidden form; a failed directive opener can remain a percent comment. Preserve
 these readings to avoid changing acceptance or moving opaque text.
 
+A line after a hidden form of either kind that continues the statement is
+indented one level deeper than the statement, as Prettier indents the line that
+continues a statement after a comment at the end of a line
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)); mermaid.js does
+not read this indentation. A form that follows the statement is not such a line.
+A line is indented so also where it starts with a directive or a comment; the
+lines inside one that holds a line break stay as written. A line inside a call
+is indented by the depth of the call, and a statement whose semicolons keep it
+as written also keeps the indentation of its lines.
+
+[fixture: railroad/hidden-forms/continuation-directive-indented] [fixture:
+railroad/hidden-forms/continuation-block-comment-indented] [fixture:
+railroad/hidden-forms/continuation-indented] [fixture:
+railroad/hidden-forms/continuation-in-call] [fixture:
+railroad/hidden-forms/continuation-kept-in-kept-statement]
+
 A hidden form inside a call stays beside the argument it was written with: one
 that ends a line stays at the end of that line, and one written before an
 argument starts the line of that argument, which a multiline call prints on a
@@ -3323,7 +3351,7 @@ Output
 ```mmd
 railroad-abnf-beta
   style = ":" %%{!#}%% ; c
-;
+    ;
 ```
 
 Input (escaped): `"railroad-abnf-beta\nstyle=(\":\"\n)%%{!#}%% ; c\n;"`.
@@ -3335,7 +3363,7 @@ Output
 railroad-abnf-beta
   style = (":"
   )%%{!#}%% ; c
-;
+    ;
 ```
 
 Input (escaped):

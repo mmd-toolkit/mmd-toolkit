@@ -38,6 +38,11 @@ function printerWith(
     statement: (source, item) =>
       layoutRailroadStatement(source, item, asWritten.has(item)),
     needsNoLineEnd: () => true,
+    // The arguments of a call of a rule of `railroad-beta` go to lines of
+    // their own, also where the rule is written on one line (docs/railroad.md,
+    // Long lines).
+    breaksOwnLines: (source, item) =>
+      source.root.diagramType === "railroad" && item.type === "RailroadRule",
   })
 }
 

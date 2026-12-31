@@ -58,8 +58,6 @@ export interface IshikawaLine {
    */
   readonly joinsSeparator: boolean
   readonly leading: LeadingDirectives | null
-  /** A root-touching directive keeps this line with the header. */
-  readonly keepsHeaderGroup: boolean
 }
 
 /**
@@ -91,25 +89,21 @@ export function ishikawaLines(
     const column = [...textRead(source, start, textStart)].filter(
       isWhitespace,
     ).length
-    let keepsHeaderGroup = false
     if (start === headerEnd) {
-      // A header-attached prefix stays with the header. Once whitespace
-      // separates a directive from that prefix, the remaining directives move
-      // with a separated root and their gaps count as its indentation (I7/I8).
-      // A directive touching the root instead keeps the whole header group
-      // (diagrams/ishikawa.md, Directives; docs/ishikawa.md, Standalone directives).
-      const directives = leading.directives
-      keepsHeaderGroup = directives.at(-1)?.[1] === textStart
+      // Directives that whitespace separates from the header move with a root
+      // that moves below it, and their gaps count as its indentation (I7/I8).
+      // Directives that touch the header stay with it, and a directive that
+      // touches the root moves with it (diagrams/ishikawa.md, Directives;
+      // docs/ishikawa.md, Standalone directives).
+      const { directives } = leading
+      let previousEnd = headerEnd
       content = textStart
-      if (!keepsHeaderGroup) {
-        let previousEnd = headerEnd
-        for (const range of directives) {
-          if (range[0] > previousEnd) {
-            content = range[0]
-            break
-          }
-          previousEnd = range[1]
+      for (const range of directives) {
+        if (range[0] > previousEnd) {
+          content = range[0]
+          break
         }
+        previousEnd = range[1]
       }
       leading = findLeadingDirectives(source, content, textStart)
     }
@@ -122,7 +116,6 @@ export function ishikawaLines(
       separatorWidth: isCommentEnd(source, start) ? 1 : 0,
       joinsSeparator: isCommentEnd(source, start) && own > start,
       leading: leading.directives.length === 0 ? null : leading,
-      keepsHeaderGroup,
     })
     for (const child of node.children) add(child, depth + 1)
   }
