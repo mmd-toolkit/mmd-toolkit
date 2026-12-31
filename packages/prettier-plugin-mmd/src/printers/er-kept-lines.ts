@@ -653,11 +653,9 @@ export function findErSemicolonLines(source: Source): ReadonlySet<number> {
 /**
  * Finds the kept lines of an ER diagram, whose statements stay together
  * (docs/er.md, Statements one per line and Semicolons): the lines that hold
- * a `;` (see `findErSemicolonLines`), the line of a subgraph header that is
- * followed by empty description blocks, which are the first statements of the
- * body and stand on the line of the header (docs/er.md, Subgraphs), and the
- * lines of the `accTitle` and `accDescr` statements that keep the first
- * column (see `findAccessibilityLines`). A line that a `;` decides the end of
+ * a `;` (see `findErSemicolonLines`), and the lines of the `accTitle` and
+ * `accDescr` statements that keep the first column (see
+ * `findAccessibilityLines`). A line that a `;` decides the end of
  * is printed as written (see `findLinesEndedBySemicolon`), and so is a line
  * that a line break would make other statements of (see
  * `findLinesReadByTheirPlace` and `findNumberNameLines`).
@@ -749,7 +747,6 @@ function findClosingsAfterMoved(
 function findErJoinedLines(source: Source): ReadonlySet<number> {
   return new Set([
     ...findErSemicolonLines(source),
-    ...findSubgraphHeaderLines(source, diagramOf(source).body),
     ...findAccessibilityLines(
       source,
       diagramOf(source).body,
@@ -1017,26 +1014,6 @@ function diagramOf(
 }
 
 /**
- * The lines of the headers of the subgraphs with a statement of their body
- * on the line of the header: only empty description blocks may stand there.
- */
-function findSubgraphHeaderLines(
-  source: Source,
-  statements: readonly ErStatement[],
-): number[] {
-  const lines: number[] = []
-  for (const statement of statements) {
-    if (statement.type !== "ErSubgraphStatement") continue
-    const headerEnd = lineEndOf(source, statement.range[0])
-    if (statement.body.some((inner) => inner.range[0] < headerEnd)) {
-      lines.push(lineStartOf(source, statement.range[0]))
-    }
-    appendItems(lines, findSubgraphHeaderLines(source, statement.body))
-  }
-  return lines
-}
-
-/**
  * The lines of the statements that mermaid.js reads as they stand on their
  * line, which the formatter prints as written:
  *
@@ -1144,12 +1121,9 @@ function splitNumberNameLines(
 ): NumberNameLines {
   const cached = numberNameLinesByKept.get(kept)
   if (cached !== undefined) return cached
-  const { body } = diagramOf(source)
   const otherwiseKept = new Set([
     ...kept.joined,
-    ...findLinesEndedBySemicolon(source),
-    ...findLinesReadByTheirPlace(source, body),
-    ...findAttributeLinesWithTildes(source, body),
+    ...findLinesKeptByOtherReasons(source),
     ...[...source.removedLineFeeds].map((at) => lineStartOf(source, at)),
     ...source.joiningRegions.flatMap(({ comment, end }) => [
       lineStartOf(source, comment.range[0]),
@@ -1169,6 +1143,36 @@ function splitNumberNameLines(
   const lines = { alone, otherwiseKept }
   numberNameLinesByKept.set(kept, lines)
   return lines
+}
+
+/**
+ * The lines of `findNumberNameLines` that neither a `;` nor another reason of
+ * `findErVerbatimLines` keeps, whether or not a comment region or a directive
+ * joins the next line to them. The number name keeps only the statements of
+ * such a line together, so the two lines of an empty block still become `{}`
+ * (docs/er.md, Attribute blocks).
+ */
+export function findLinesKeptOnlyForNumberNames(
+  source: Source,
+): ReadonlySet<number> {
+  const others = new Set(findLinesKeptByOtherReasons(source))
+  return new Set(
+    findNumberNameLines(source).filter(
+      (line) =>
+        !others.has(line) &&
+        !source.text.slice(line, lineEndOf(source, line)).includes(";"),
+    ),
+  )
+}
+
+/** The lines that `findErVerbatimLines` keeps for no number name and no `;`. */
+function findLinesKeptByOtherReasons(source: Source): number[] {
+  const { body } = diagramOf(source)
+  return [
+    ...findLinesEndedBySemicolon(source),
+    ...findLinesReadByTheirPlace(source, body),
+    ...findAttributeLinesWithTildes(source, body),
+  ]
 }
 
 /**
