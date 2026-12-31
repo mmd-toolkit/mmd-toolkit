@@ -61,7 +61,7 @@ import {
   normalizeStyleList,
   readsSpaceBefore,
 } from "./statement-rules.ts"
-import { settingsSetHandDrawn } from "./settings.ts"
+import { settingsMaySetHandDrawn } from "./settings.ts"
 import { findTextEnd, semicolonTailEdits } from "./text-runs.ts"
 
 /**
@@ -420,9 +420,9 @@ function addLineValueRules(
  * `fill` with link numbers, a `stroke:`): where the gap holds a directive,
  * beside which a space would be added, and mermaid.js reads one whitespace
  * character or none in it, and where it holds none and mermaid.js reads two or
- * more, which one space would replace. A run before `stroke:` changes the
- * drawing only with the `handDrawn` look (docs/flowchart.md, Whitespace between
- * tokens).
+ * more, which one space would replace. A space or a run before `stroke:`
+ * changes the drawing only with the `handDrawn` look (docs/flowchart.md,
+ * Whitespace between tokens).
  */
 export function findKeptFirstStyleGap(
   source: Source,
@@ -453,7 +453,7 @@ export function findKeptFirstStyleGap(
   const isRun = textRead(source, start, text).length > 1
   const readsSpace = readsSpaceBefore(source, text, {
     keepsSpaceBeforeFill: statement.type === "FlowchartLinkStyleStatement",
-    isLinkStyle: !isRun || settingsSetHandDrawn(source),
+    isLinkStyle: settingsMaySetHandDrawn(source),
   })
   const holdsTrivia = findTriviaBetween(source, start, text).length > 0
   // A space on each side of a directive is read as a run is, so a run with a
