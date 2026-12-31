@@ -6546,10 +6546,15 @@ flowchart line] [test: U+2028 between a directive and a unit at the start of a
 flowchart line] [test: U+2029 between a directive and a unit at the start of a
 flowchart line]
 
-A gap between two units that holds a U+2028 or U+2029 stays as written where a
-line of its statement keeps its statements together for a `;` (see
-[Semicolons](#semicolons)), whatever that line holds, since the line rule reads
-the `;` and `#` of a line across the whole of it.
+A gap between two units that holds a U+2028 or U+2029, in a statement of which a
+line keeps its statements together for a `;` (see [Semicolons](#semicolons)),
+stays as written where the diagram, read without the directives, holds `style`
+or `classDef` and a `#`, or where it holds `%%}%%`. The whole diagram is asked,
+not the line, since what is printed on such a line depends on other statements.
+In a diagram that holds neither, the line rule ignores nothing and `%%}%%` takes
+nothing, so the rules above print the gap. The lines of a subgraph header or of
+the header of the diagram end with the one that holds the last character of the
+header.
 
 [test: U+2028 before a directive on a kept flowchart line that a subgraph header
 follows] [test: U+2028 before a directive on a kept flowchart line that a
@@ -6582,9 +6587,10 @@ the source breaks before its arrow] [test: U+2028 before a directive in a
 description block of a flowchart]
 
 It also stays where the statement holds `%%}%%`. Before mermaid.js reads the
-directives, it removes such a `%%` with the rest of its line, only where no
-U+2028 or U+2029 stands between the `%%` and the line break, so replacing the
-character would let it remove an init directive that stands behind it.
+directives, it removes such a `%%` with the rest of its line, only where a line
+with text follows and no U+2028 or U+2029 stands between the `%%` and the line
+break, so replacing the character would let it remove an init directive that
+stands behind it.
 
 [test: U+2028 before an init directive on a flowchart line that holds a percent
 brace sequence]

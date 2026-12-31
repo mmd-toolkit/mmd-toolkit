@@ -1,6 +1,7 @@
 import { holdsReadableClassText } from "./attribute-selectors.ts"
 import type {
   AgentflowStatement,
+  FlowchartDiagram,
   Node,
   Range,
   StateTransitionStatement,
@@ -3170,34 +3171,86 @@ function isBeforeTimelineColon(source: Source, offset: number): boolean {
 
 /**
  * Whether the U+2028 or U+2029 of the gap at `offset` stays. In a flowchart, it
- * does where a line of the statement is kept together for a `;` (see
- * `findSemicolonLines`), since the line rule reads the `;` and `#` of that line
- * across the whole of it. Another statement is read whole, also where the source
- * writes it on several lines: the character stays where mermaid.js may read the
- * statement differently without it, which holds `style` or `classDef` and a
- * `#`, or `%%}%%`, which takes the rest of its line before the directives are
- * read. The `;` of the rule is no test, since formatting drops one at the end of
- * a line. Another diagram type keeps the character on every line.
+ * stays where mermaid.js may read otherwise without it (see
+ * `holdsWhatReadsByTheSegment`): in the statement, or, where a line of the
+ * statement is kept together for a `;` (see `findSemicolonLines`), anywhere in
+ * the diagram, since what is printed on such a line depends on other
+ * statements. A statement is read whole, also where the source writes it on
+ * several lines, and one with a body up to the end of its header. Another
+ * diagram type keeps the character on every line.
  * (docs/flowchart.md, Directives)
  */
 function keepsSeparatorOfLine(source: Source, offset: number): boolean {
-  if (source.root.body.type !== "FlowchartDiagram") return true
-  const statement = findStatementBefore(source.root.body, offset)
-  // The statements of a body are printed below the line that opens it, so what
-  // is read ends where the first of them starts.
-  const owner = statement ?? source.root.body
-  const held =
-    "body" in owner && Array.isArray(owner.body) ? owner.body.at(0) : undefined
+  const { body } = source.root
+  if (body.type !== "FlowchartDiagram") return true
+  const statement = findStatementBefore(body, offset)
   const from = statement?.range[0] ?? lineStartOf(source, offset)
-  const to = held?.range[0] ?? statement?.range[1] ?? lineEndOf(source, offset)
+  const end = findOwnEnd(source, statement, body)
   const kept = findSemicolonLines(source)
   for (
     let line = lineStartOf(source, from);
-    line <= to;
+    line < end;
     line = lineEndOf(source, line) + 1
   ) {
-    if (kept.has(line)) return true
+    if (kept.has(line)) return diagramReadsBySegment(source)
   }
+  return holdsWhatReadsByTheSegment(source, from, end)
+}
+
+/**
+ * The end of the lines of `statement` itself, or of the header of the diagram
+ * where there is none: its end, or, where it holds a body, the end of the last
+ * character of its header.
+ */
+function findOwnEnd(
+  source: Source,
+  statement: ReturnType<typeof findStatementBefore>,
+  diagram: FlowchartDiagram,
+): number {
+  const owner = statement ?? diagram
+  if (!("body" in owner) || !Array.isArray(owner.body)) return owner.range[1]
+  let position =
+    owner.body.at(0)?.range[0] ??
+    (statement === undefined || statement === null
+      ? source.text.length
+      : statement.range[1] - "end".length)
+  for (;;) {
+    const trivia = findTriviaAt(source, position - 1)
+    if (trivia !== undefined) position = trivia.range[0]
+    else if (position > 0 && isWhitespace(source.text[position - 1])) position--
+    else return position
+  }
+}
+
+/** Whether the diagram of each source holds what is read by the segment. */
+const readBySegment = new WeakMap<Source, boolean>()
+
+/** `holdsWhatReadsByTheSegment` for the whole diagram, found once. */
+function diagramReadsBySegment(source: Source): boolean {
+  let holds = readBySegment.get(source)
+  if (holds === undefined) {
+    holds = holdsWhatReadsByTheSegment(
+      source,
+      source.root.body.range[0],
+      source.text.length,
+    )
+    readBySegment.set(source, holds)
+  }
+  return holds
+}
+
+/**
+ * Whether the text at `[from, to)` holds what mermaid.js reads by the segment
+ * between line separators: `style` or `classDef` and a `#`, read without the
+ * directives, or `%%}%%`, which takes the rest of its line before they are
+ * read. The `;` of the line rule is no test, since formatting drops one at the
+ * end of a line.
+ */
+function holdsWhatReadsByTheSegment(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
   if (source.text.slice(from, to).includes("%%}%%")) return true
   const text = textReadBeforeLineRule(source, from, to)
   return (

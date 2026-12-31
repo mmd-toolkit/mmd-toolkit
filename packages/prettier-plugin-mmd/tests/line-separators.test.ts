@@ -2128,6 +2128,26 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     'flowchart LR\n  A["%%}%%;"]; B --> C\u2028%%{init: {"theme":"dark"}}%% --> D\n  E\n',
   ],
   [
+    "U+2028 before a directive on a kept line of a flowchart without a `style`",
+    'flowchart LR\nA\u2028%%{x}%% --> B["a;b"]\n',
+    'flowchart LR\n  A %%{x}%% --> B["a;b"]\n',
+  ],
+  [
+    "U+2028 before a directive on a kept line of a flowchart with a `style` after it",
+    'flowchart LR\nA\u2028%%{x}%% --> B["a;b"]\nstyle A fill:#f00\n',
+    'flowchart LR\n  A\u2028%%{x}%% --> B["a;b"]\n  style A fill: #f00\n',
+  ],
+  [
+    "U+2028 before a directive in a flowchart header above a kept line",
+    'flowchart\u2028%%{init: {}}%% LR\nA["a;b"]\n',
+    'flowchart %%{init: {}}%% LR\n  A["a;b"]\n',
+  ],
+  [
+    "U+2028 before a directive in a subgraph header above a kept line",
+    'flowchart LR\nsubgraph S\u2028%%{x}%%[T]\nA["a;b"]\nend\n',
+    'flowchart LR\n  subgraph S%%{x}%%[T]\n    A["a;b"]\n  end\n',
+  ],
+  [
     "U+2028 before a directive on a kept flowchart line that a subgraph header follows",
     'flowchart LR\nA["style;"]\u2028%%{init: {}}%% --> B; subgraph S[\na:#b;c]\nC\nend\n',
     'flowchart LR\n  A["style;"]\u2028%%{init: {}}%% --> B; subgraph S[a:#b;c]\n    C\n  end\n',
