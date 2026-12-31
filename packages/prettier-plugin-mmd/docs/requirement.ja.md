@@ -461,9 +461,9 @@ mermaid.js は `"r"` と `r` を同じ名前として読み、
 字句解析器は、文字列に続く空白と、その後の改行をまとめて空白として読みます。
 しかし引用符のない名前は空白を取り込むので、その後の改行を、
 対象にするどの版も拒否します。
-`class` 文は語の間の最初の改行まではスタイルの文脈で読まれ、
-そこでは引用符のない名前は空白を取り込まないので、
-文の最初の行に印字する名前には引用符を付けません。
+`class` 文は語の間で残る最初の改行まではスタイルの文脈で読まれ、
+そこでは引用符のない名前は空白を取り込まないので、それより前の名前は、
+改行を理由に引用符を残しません。
 
 [test: cut element: a name before a class line keeps its quotes]
 [test: cut requirement: a name before a class line keeps its quotes after U+2029]
@@ -739,8 +739,8 @@ mermaid.js は、
 引用符で囲まれたクラスが平易な 1 語なら、引用符なしで印字します。
 詳しくは [テキストの引用符](./compatibility.ja.md#テキストの引用符)
 を参照してください。
-requirement、element、名前とクラスの文の `:::` の後のクラスと、
-`class` 文で 2 行目以降に印字するクラスは、名前と同じく、
+requirement、element、名前とクラスの文の `:::` の後のクラスと、`class` 文の、
+語の間で残る最初の改行より後のクラスは、名前と同じく、
 文が保つ改行がクラスの後に続き、間に空白、ディレクティブ、
 コメントしかない場合は引用符を保ちます（[名前](#名前)を参照）。
 
@@ -1037,13 +1037,17 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 
 [fixture: styles-and-classes/class-over-lines-kept]
 
-最初の改行より後の名前は文の文脈で読み、
+残る最初の改行より後の名前は文の文脈で読み、
 そこでは空白が前にない改行が文を終わらせます。
 そのため、最初の改行より後で残す改行の前に空白かタブがあれば、
 空白を 1 つ残します。
 同じ行のディレクティブの前に空白があるときは、それが残るので足しません。
-同じ理由で、最初の改行の直後には空行を印字しません。
+同じ理由で、残る最初の改行の直後には空行を印字しません。
 コメント行が続くときは、その最後の行の直後に印字しません。
+それより後の空行は残します。
+コメント行の前の空行は、mermaid.js がその行と一緒に取り除くので、残します。
+ディレクティブの行の後の空行も残します。
+ディレクティブを取り除くと残る字下げが、続く改行を一緒に取り込むためです。
 
 [fixture: styles-and-classes/class-over-lines-space-before-break-kept] [fixture:
 styles-and-classes/class-over-lines-space-after-comma-kept] [fixture:
@@ -1052,6 +1056,16 @@ styles-and-classes/class-over-lines-space-before-empty-line-kept] [fixture:
 styles-and-classes/class-over-lines-space-before-directive-only] [fixture:
 styles-and-classes/class-over-lines-empty-line-after-first-break-left-out]
 [fixture: styles-and-classes/class-over-lines-empty-line-after-comment-left-out]
+[fixture:
+styles-and-classes/class-over-lines-empty-line-after-comment-in-joined-left-out]
+[fixture:
+styles-and-classes/class-over-lines-empty-line-after-later-leaving-break-left-out]
+[fixture:
+styles-and-classes/class-over-lines-empty-line-after-later-comment-kept]
+[fixture: styles-and-classes/class-over-lines-empty-line-after-directive-joined]
+[fixture:
+styles-and-classes/class-over-lines-empty-line-after-directive-line-kept]
+[fixture: styles-and-classes/class-over-lines-empty-line-before-comment-kept]
 [test:
 requirementDiagram: U+2028 and a line break between the names of a class
 statement]

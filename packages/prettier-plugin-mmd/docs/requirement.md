@@ -433,9 +433,9 @@ it with only whitespace, directives, and comments between (see
 follow a string, and the line breaks after them, together as whitespace, but a
 name without quotes takes the spaces, and every version that counts rejects the
 line break that then follows. A `class` statement is read in the style context
-up to the first line break between two of its units, where a name without quotes
-takes no space, so a name that is printed on the first line of the statement has
-no quotes.
+up to the first line break between two of its units that stays, where a name
+without quotes takes no space, so no line break makes a name before that one
+keep its quotes.
 
 [test: cut element: a name before a class line keeps its quotes] [test: cut
 requirement: a name before a class line keeps its quotes after U+2029] [test:
@@ -692,10 +692,10 @@ class-lists/white-space-font-family-direct-element-class-list-runs-kept]
 A class in quotes that is one plain word is printed without them (see
 [The quotes of a text](./compatibility.md#the-quotes-of-a-text)). After the
 `:::` of a requirement, of an element, or of a statement of a name and its
-classes, and in a `class` statement on the lines after the first as printed, a
-class keeps its quotes where a line break that the statement keeps follows it
-with only whitespace, directives, and comments between, as a name does (see
-[Names](#names)).
+classes, and in a `class` statement after the first line break between two of
+its units that stays, a class keeps its quotes where a line break that the
+statement keeps follows it with only whitespace, directives, and comments
+between, as a name does (see [Names](#names)).
 
 [fixture: class-lists/quoted-names-and-classes] [fixture:
 class-lists/classes-before-kept-line-breaks-in-quotes] [test: cut class list: a
@@ -965,12 +965,15 @@ reason for that column.
 
 [fixture: styles-and-classes/class-over-lines-kept]
 
-The names after the first line break are read in the statement context, where a
-line feed that no whitespace precedes ends the statement. So where spaces or
-tabs stand before a later line break that stays, one space stays there, unless
-whitespace before a directive on that line already does. For the same reason, no
-empty line is printed right after the first line break, or, where comment lines
-follow it, right after the last of them.
+The names after the first line break that stays are read in the statement
+context, where a line feed that no whitespace precedes ends the statement. So
+where spaces or tabs stand before a later line break that stays, one space stays
+there, unless whitespace before a directive on that line already does. For the
+same reason, no empty line is printed right after the first line break that
+stays, or, where comment lines follow it, right after the last of them. The
+later empty lines stay, and so does one before a comment line, which mermaid.js
+removes together with that line, or after a line of directives, whose
+indentation takes the line breaks after it once the directives are removed.
 
 [fixture: styles-and-classes/class-over-lines-space-before-break-kept] [fixture:
 styles-and-classes/class-over-lines-space-after-comma-kept] [fixture:
@@ -979,6 +982,16 @@ styles-and-classes/class-over-lines-space-before-empty-line-kept] [fixture:
 styles-and-classes/class-over-lines-space-before-directive-only] [fixture:
 styles-and-classes/class-over-lines-empty-line-after-first-break-left-out]
 [fixture: styles-and-classes/class-over-lines-empty-line-after-comment-left-out]
+[fixture:
+styles-and-classes/class-over-lines-empty-line-after-comment-in-joined-left-out]
+[fixture:
+styles-and-classes/class-over-lines-empty-line-after-later-leaving-break-left-out]
+[fixture:
+styles-and-classes/class-over-lines-empty-line-after-later-comment-kept]
+[fixture: styles-and-classes/class-over-lines-empty-line-after-directive-joined]
+[fixture:
+styles-and-classes/class-over-lines-empty-line-after-directive-line-kept]
+[fixture: styles-and-classes/class-over-lines-empty-line-before-comment-kept]
 [test: requirementDiagram: U+2028 and a line break between the names of a class
 statement]
 

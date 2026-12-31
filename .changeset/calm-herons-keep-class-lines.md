@@ -3,5 +3,6 @@
 ---
 
 Fix formatting of a `requirementDiagram` `class` statement over several lines
-that made mermaid.js reject the output: `class a`, `"b" `, and `,c.d` on three
-lines keep the space after `"b"`, and `"b" c` on a later line keeps the quotes.
+that made mermaid.js reject the output: a line of only spaces is no longer
+printed as an empty line there, `class a`, `"b" `, and `,c.d` on three lines
+keep the space after `"b"`, and `"b" c` after a comment line keeps the quotes.

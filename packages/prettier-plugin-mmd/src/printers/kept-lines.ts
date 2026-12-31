@@ -5550,13 +5550,20 @@ export function spansKeptBreaks(
   kept: ReadonlySet<number>,
   start: number,
   end: number,
+  dropsEmptyLinesBefore?: ReadonlySet<number>,
 ): boolean {
   return (
     spansLines(source, start, end) &&
     (kept.size > 0 ||
       findTriviaBetween(source, start, end).some(
         (item) =>
-          !isInGapJoinedAfterDirective(source, item.range[0], start, end),
+          !isInGapJoinedAfterDirective(
+            source,
+            item.range[0],
+            start,
+            end,
+            dropsEmptyLinesBefore,
+          ),
       ))
   )
 }

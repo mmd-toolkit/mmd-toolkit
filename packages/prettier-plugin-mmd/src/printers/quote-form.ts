@@ -67,6 +67,7 @@ import {
 import {
   classContinuesOnNextLine,
   findBlockBraces,
+  findStatementKeptBreaks,
   joinsClassStatement,
 } from "./requirement-layout.ts"
 import { findSankeyKeptLines } from "./sankey-kept-lines.ts"
@@ -231,7 +232,7 @@ function findPrintedLine(
 ): Range {
   let from = lineStartOf(source, node.range[0])
   let to = lineEndOf(source, node.range[1] - 1)
-  for (const lineFeed of findKeptBreaks(source, ...node.range)) {
+  for (const lineFeed of findStatementKeptBreaks(source, node)) {
     if (lineFeed < start) from = Math.max(from, lineFeed + 1)
     else if (lineFeed >= end) to = Math.min(to, lineFeed)
   }
@@ -282,7 +283,7 @@ function runsOnUnquoted(
   }
   const lineFeeds = keepsEveryBreak
     ? [lineEndOf(source, stringEnd)]
-    : [...findKeptBreaks(source, from, to)]
+    : [...findStatementKeptBreaks(source, node)]
   return lineFeeds.some(
     (lineFeed) =>
       lineFeed >= stringEnd &&
