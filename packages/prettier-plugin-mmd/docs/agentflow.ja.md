@@ -617,7 +617,7 @@ mermaid.js がその `;` を文の終わりと読まないように、`;` を落
 `connector ""`、改行しないスペース、`;%% c` と続く形では、`;` を落とします。
 コメントは、空白、ディレクティブ、ほかの `;` を飛び越して数えます。
 ただし、独立した文として印字する `;` は飛び越しません。
-id が `;` の subgraph か flow がある図で、
+id が `;` の flow か connector がある図で、
 `flow` の中の `connector "" ;;%% c` の 2 つ目の `;` がその例です。
 そこでは 1 つ目の `;` を落とし、その前の空白を残します。
 
@@ -895,7 +895,7 @@ mermaid.js がそれを名前とともに読むのは、`;` が名前を終え�
 `connector I "" %%{x}%% fin  ;%% c` は `connector I "" %%{x}%% fin %% c`
 に印字します。
 `flow` や `global` の本体では、2 つ目の `;` はそれだけで 1 つの文、空の文です。
-id が `;` の subgraph か flow がある図では、空の文は、
+id が `;` の flow か connector がある図では、空の文は、
 その行で後に続くものといっしょに、自分の行に立ちます。
 詳しくは [Semicolons](#semicolons) を参照してください。
 `flow Front fin %%{init: {}}%% ; ;  %% c` は、
@@ -2707,17 +2707,20 @@ agentflow-beta TB
 最上位と subgraph の中で同じように落とすので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 mermaid.js は本文の空文をメンバーに載せますが、
-id が `;` の subgraph か flow がなければ、何も描きません。
+id が `;` の flow か connector がなければ、何も描きません。
 詳しくは
 [subgraph か flow の中のセミコロン](./compatibility.ja.md#subgraph-か-flow-の中のセミコロン)
 を参照してください。
-`flow ";"` のように、そうしたものがある図では、本文の空文は自分の行に残ります。
+`flow ";"` や `connector ";"` のように、そうしたものがある図では、
+本文の空文は自分の行に残ります。
 この文書で、flow のメンバーになる `;` やなりうる `;`、
 flow からそうしたメンバーを外す `;` について述べることは、そうした図の話です。
 ほかの図では、そうしたメンバーのために行を書かれたままに残したり、
 間隔を残したりはしません。
-ただし、
-どのメンバーも後に続けない `hasOwnProperty` の後に続くことになる場合は除きます。
+ただし、次の場合は除きます。
+どのメンバーも後に続けない `hasOwnProperty` の後に続くことになる場合と、
+説明ブロックが 2 つある行を分けるとそのメンバーが加わる場合です（詳しくは
+[Kept lines](#kept-lines) を参照）。
 
 [fixture: semicolons/dropped-in-flow] [fixture: semicolons/dropped-in-global]
 [fixture: semicolons/dropped-after-a-nested-end]
@@ -2869,7 +2872,7 @@ flow のメンバーを変える要素になるときは、
 `;` だけの行がなければ mermaid.js が次の行を拒否するとき、
 その行を 1 列目に残します。
 空白か、コメントか、空白の後の指令が文を終わらせるときは、
-id が `;` の subgraph か flow がある図では、
+id が `;` の flow か connector がある図では、
 flow や `global` の `;` を要素として残します。
 詳しくは [Click statements](#click-statements) を参照してください。
 
@@ -3628,7 +3631,7 @@ mermaid.js は行の規則を適用する前にディレクティブを取り除
 mermaid.js が `end` の前で無視していた `;` を読みます。
 `flow` ではメンバーが増えます。
 `global` でブロックの間に `;` があるときも、行全体を書かれたままにします。
-id が `;` の subgraph や flow がない図でも、これらの行はそうします。
+id が `;` の flow や connector がない図でも、これらの行はそうします。
 
 [fixture: kept-lines/adjacent-descriptions-before-flow-end]
 [fixture: kept-lines/adjacent-descriptions-before-global-end]
@@ -3668,7 +3671,7 @@ A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end
 flowchart と同じく、スタイルのテキストがある文の空の説明ブロックの後で、
 空白とタブしか続かない `;` のうち、文を終える `;` は落とします。
 それより後の `;` はそれぞれ空の文です。
-subgraph か flow の id が `;` の図では、
+flow か connector の id が `;` の図では、
 `flow` や `global` の本体の中で独立した行に印字し、
 `flow` はそれをメンバーにします。
 ほかでは落とします（[Semicolons](#semicolons)を参照）。
@@ -3931,7 +3934,7 @@ semicolons/header-line-block-semicolon-dropped]
 Prettier は `if (a) { if (b) { x(); } }` の閉じ波括弧を、
 それぞれが閉じるブロックと同じ段の別々の行に印字します。
 その間にそれだけで置かれた `;` は、外側の `flow` の文なので、
-id が `;` の subgraph か flow がある図では、内側の `end` の後ろの自分の行に、
+id が `;` の flow か connector がある図では、内側の `end` の後ろの自分の行に、
 ほかの行と同じように印字します。
 `end ; end` は、`end`、`;`、`end` を 3 行に印字します。
 ほかの図ではその `;` を落とし、2 つの `end` を 2 行に印字します。
@@ -4000,7 +4003,7 @@ Agentflow の `end` は、スペースとタブだけを取り、改行は取り
 `A --> 1accDescr;:` は 1 行のままにし、`A --> 1accDescr; B` は行を分けます。
 `accTitle:` と `accDescr:` の値の中では数えません。
 mermaid.js は値を行末まで読むからです。
-id が `;` の subgraph か flow がある図では、
+id が `;` の flow か connector がある図では、
 `flow` と `global` の中の `A --> 1accDescr;;:` の 2 つ目の `;` は、
 印字に残る空の文なので、そこで行を分けます。
 どちらの外でも、`A --> 1accDescr;%%{x}%%;:` は行を分けます。
@@ -5855,7 +5858,7 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 [fixture: click-statements/erased-click-in-global-then-directive-and-semicolon-and-unclosed-directive-line-and-comment-then-end]
 [fixture: click-statements/erased-click-then-directive-and-semicolon-and-directive-and-comment]
 
-id が `;` の subgraph か flow がある図の flow と `global` の中では、
+id が `;` の flow か connector がある図の flow と `global` の中では、
 その空白の後の `;` は描かれうる要素なので、`;` も空白も残します。
 その空白がなければ要素ではないので、`;%%{wrap x` の `;` は印字しません。
 `;` だけの行は残します。
@@ -6035,7 +6038,7 @@ mermaid.js は、`;` の次の文を読み、click 文の直後の同じ文を�
 文とその後に続くものを区切るので、コンテナの要素ではありません。
 空白が文を終わらせるときは、最初の `;` も要素です（後で述べます）。
 `;` だけの行が続いても、1 つにして印字します。
-id が `;` の subgraph か flow がある図の flow や `global` の中では、
+id が `;` の flow か connector がある図の flow や `global` の中では、
 最初の後ろの `;` を自分の行に残します（[Semicolons](#semicolons)）。
 `;` の後ろで同じ行にある指令は、文と一緒に、`;` の行の次の行に印字します。
 `;%%{init: {}}%%B` は、`;` と、次の行の `%%{init: {}}%%B` に印字します。

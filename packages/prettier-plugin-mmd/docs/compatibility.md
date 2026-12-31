@@ -17627,7 +17627,8 @@ an [agentflow `flow` or `global`](./agentflow.md#kept-lines), the whole line
 `A-->click;B["style:"];accDescr{%%{init: {}}%%# a}accDescr {d};end` stays as
 written. Splitting after `a` would make mermaid.js read the `;` before `end` on
 a line without `style`. It would then count as a member of the subgraph or
-`flow`. The line stays so also where no subgraph or flow has the id `;`.
+`flow`. The line stays so also where no subgraph, flow, or connector has the id
+`;`.
 
 [fixture: flowchart/statements-one-per-line/adjacent-descriptions-before-end]
 [fixture:
@@ -23385,14 +23386,16 @@ body of an agentflow diagram, that holds it
 [agentflow](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/agentflow/agentflowDb.ts#L1187-L1265)).
 A member draws something only where it is the name of a node, a subgraph, or a
 flow, and a `;` can be such a name only as the id of a subgraph or a flow, as in
-`subgraph ";"`. Where none of them has the id `;`, the formatter therefore drops
-such a `;`, as it drops one at the top level
+`subgraph ";"`, or of the node of a `connector` of an agentflow diagram, as in
+`connector ";"`. Where none of them has the id `;`, the formatter therefore
+drops such a `;`, as it drops one at the top level
 ([flowchart](./flowchart.md#semicolons),
 [agentflow](./agentflow.md#semicolons)). The members then lack it. The drawing
 is the same, which is an exception of the kind that
 [The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)
-defines. Where a subgraph or a flow has the id `;`, the member draws it inside
-the one that holds the `;`, so every such `;` stays on a line of its own (see
+defines. Where a subgraph, a flow, or a connector has the id `;`, the member can
+draw it inside the one that holds the `;`, so every such `;` stays on a line of
+its own (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: flowchart/semicolons/dropped-in-subgraph-own-line] [fixture:
@@ -23400,7 +23403,8 @@ flowchart/semicolons/dropped-in-subgraph-swimlane] [fixture:
 agentflow/semicolons/dropped-in-flow] [fixture:
 agentflow/semicolons/dropped-in-global] [fixture:
 flowchart/semicolons/kept-in-subgraph] [fixture:
-agentflow/semicolons/semicolons-flow]
+agentflow/semicolons/semicolons-flow] [fixture:
+agentflow/semicolons/kept-beside-a-connector-id]
 
 ## State ids spelled as keywords
 

@@ -1954,7 +1954,9 @@ as this document says, since some of the versions that count reject a diagram
 with such a member (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 In a swimlane diagram it keeps them only where it would follow the member
-`hasOwnProperty`, which no member may follow.
+`hasOwnProperty`, which no member may follow, and where a split of a line with
+two description blocks would add it, as
+[Statements one per line](#statements-one-per-line) says.
 
 [fixture: semicolons/end-moved-after-a-lost-member-semicolon] [fixture:
 statements-one-per-line/empty-description-split-in-a-swimlane]

@@ -1629,7 +1629,7 @@ Db を変えても描くものを変えない整形は、例外とする。
   が定める。
 - flowchart、swimlane、agentflow の各図で、
   subgraph か flow がメンバーに載せる `;`。
-  id が `;` の subgraph も flow もないときは、取り除く。
+  id が `;` の subgraph、flow、connector がないときは、取り除く。
   [subgraph か flow の中のセミコロン](./compatibility.ja.md#subgraph-か-flow-の中のセミコロン)
   が定める。
 - mermaid.js が取り除いて描く文章の中の、空白とタブの連なり。

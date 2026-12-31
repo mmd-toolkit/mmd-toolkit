@@ -1455,8 +1455,8 @@ are:
   `global` body, defined in
   [Description blocks inside a subgraph or a flow](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow);
 - the `;` that a subgraph or a flow of a flowchart, a swimlane diagram, or an
-  agentflow diagram lists as a member, which is left out where no subgraph or
-  flow has the id `;`, defined in
+  agentflow diagram lists as a member, which is left out where no subgraph,
+  flow, or connector has the id `;`, defined in
   [Semicolons inside a subgraph or a flow](./compatibility.md#semicolons-inside-a-subgraph-or-a-flow);
 - the runs of spaces and tabs inside the texts that mermaid.js draws without
   them: titles, accessibility descriptions, and the labels of the diagram types

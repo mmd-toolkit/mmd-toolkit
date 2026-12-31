@@ -1941,7 +1941,9 @@ id が `;` の subgraph がある図の話です。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 swimlane 図で残す理由になるのは、
-どのメンバーも後に続けない `hasOwnProperty` の後に続くことになる場合だけです。
+どのメンバーも後に続けない `hasOwnProperty` の後に続くことになる場合と、
+説明ブロックが 2 つある行を分けるとそのメンバーが加わる場合だけです（詳しくは
+[1 行に 1 文](#1-行に-1-文)を参照）。
 
 [fixture: semicolons/end-moved-after-a-lost-member-semicolon]
 [fixture: statements-one-per-line/empty-description-split-in-a-swimlane]
