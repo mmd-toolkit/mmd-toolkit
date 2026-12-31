@@ -60301,4 +60301,11 @@ describe("a mindmap class line before a line separator and a directive", () => {
       "mindmap\n  A\n  :::c %%{x}%%\n",
     )
   })
+
+  it("prints one space also before a directive before the separator", async () => {
+    await expectKept(
+      "mindmap\n  A\n:::c%%{x}%% \u2028%%{x}%%\n",
+      "mindmap\n  A\n  :::c %%{x}%% %%{x}%%\n",
+    )
+  })
 })

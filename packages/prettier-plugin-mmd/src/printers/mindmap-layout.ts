@@ -206,21 +206,22 @@ export function layoutMindmapLine(
         ? []
         : collectClassSpaceEdits(source, [line.range[0], end])
       const blanks = findBlanksBeforeSpacedDirectives(source, end)
-      if (blanks !== undefined) spaces.push({ range: blanks, replacement: "" })
-      if (spaces.length > 0) {
-        // All at once, so that a second formatting finds nothing left.
-        const edits = [
-          ...wordEdits.filter((word) =>
-            spaces.every(
-              (space) =>
-                word.range[1] <= space.range[0] ||
-                word.range[0] >= space.range[1],
-            ),
+      const removed =
+        blanks === undefined ? [] : [{ range: blanks, replacement: "" }]
+      // All at once, so that a second formatting finds nothing left.
+      const added = [...spaces, ...removed]
+      const edits = [
+        ...wordEdits.filter((word) =>
+          added.every(
+            (edit) =>
+              word.range[1] <= edit.range[0] || word.range[0] >= edit.range[1],
           ),
-          ...spaces,
-        ].sort((a, b) => a.range[0] - b.range[0])
-        return keptWithEdits(source, line.range[0], end, edits)
-      }
+        ),
+        ...added,
+      ].sort((a, b) => a.range[0] - b.range[0])
+      return spaces.length > 0
+        ? keptWithEdits(source, line.range[0], end, edits)
+        : keptWithDirectiveEnd(source, line.range[0], end, "kept", edits)
     }
     return keptWithDirectiveEnd(source, line.range[0], end, "kept", wordEdits)
   }
