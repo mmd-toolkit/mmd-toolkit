@@ -2707,12 +2707,10 @@ const typesDroppingLoneRemoved = new Set<Node["type"]>([
  * Whether, in a diagram of one of `typesDroppingLoneRemoved`, only spaces and
  * tabs follow the `;` at `offset`, which the line rule ignores, up to `end`,
  * and no other `;` stands on its line. mermaid.js removes it before it reads
- * the line, so the line without it is what it reads. Not one inside a larger
- * token, not one that ends a title, an accessibility line, or a description
- * block, not one after a state alias whose second description holds a `#`, and
- * not one on a header line with a statement after the `:` of the header, where
- * that `:` is decided with it
- * (docs/compatibility.md, Lines that hold a `;`).
+ * the line, so the line without it is what it reads. Not one that ends a title,
+ * an accessibility line, or a description block, and not one after a state alias
+ * whose second description holds a `#` (docs/compatibility.md, Lines that hold a
+ * `;`).
  */
 function isLoneRemovedAtLineEnd(
   source: Source,
@@ -2722,25 +2720,7 @@ function isLoneRemovedAtLineEnd(
   const { body } = source.root
   if (!typesDroppingLoneRemoved.has(body.type)) return false
   const line = lineStartOf(source, offset)
-  // The `:` of a header that a statement follows is kept or left out by the
-  // `;` of its line, which the next format reads again, so that `;` stays.
   const tokens = findTokensBetween(source, body.range[0], offset)
-  const keyword = tokens.findIndex(({ type }) => type === "Keyword")
-  const header = tokens[keyword]
-  const colon = tokens
-    .slice(keyword + 1)
-    .find(({ type }) => type !== "Directive")
-  if (
-    header !== undefined &&
-    line === lineStartOf(source, header.range[0]) &&
-    colon?.value === ":" &&
-    // Right after it, the `;` is left out with the `:`.
-    colon !== tokens.at(-1)
-  )
-    return false
-  const token = findTokenEndingBefore(source, offset + 1)
-  const next = findTokensBetween(source, token?.range[1] ?? 0, offset + 1)[0]
-  if (next !== undefined && next.range[1] > offset) return false
   // The last token of the statement: directives after it are not part of it.
   const before = tokens.findLast(({ type }) => type !== "Directive")
   if (

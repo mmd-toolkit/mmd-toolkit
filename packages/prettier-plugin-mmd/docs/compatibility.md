@@ -21399,20 +21399,19 @@ description block aside, which stay on lines of the block: mermaid.js removes it
 before it reads the line, so the line is printed as one without a `;`.
 `mystyle --> B :#z;` of a class or a state diagram is printed
 `mystyle --> B : #z`, and `axis A["style:#x"];` of a radar diagram
-`axis A["style:#x"]`. It stays where it stands inside a text that spans lines,
-as in a direction statement of a class diagram, where a comment or a directive
-follows it on its line, after a directive that is not closed on its line, at the
-end of a state alias whose second description holds a `#`, before which a space
-is drawn (see [Aliases](./state.md#aliases)), and on a header line where a
-statement follows the `:` of the header, since that `:` is kept or left out by
-the `;` (see [The colon after a header](#the-colon-after-a-header)). A title, an
-accessibility line, and a description block keep to the rules below.
+`axis A["style:#x"]`. It stays where a comment or a directive follows it on its
+line, after a directive that is not closed on its line, and at the end of a
+state alias whose second description holds a `#`, before which a space is drawn
+(see [Aliases](./state.md#aliases)). A title, an accessibility line, and a
+description block keep to the rules below.
 
 [fixture: class/whitespace-between-tokens/line-rule-line-end-semicolon-dropped]
 [fixture: state/whitespace-between-tokens/line-rule-line-end-semicolon-dropped]
 [fixture: packet/semicolons/line-end-ignored-semicolon-dropped] [fixture:
 radar/semicolons/line-end-ignored-semicolon-dropped] [fixture:
 radar/semicolons/line-end-ignored-semicolon-on-header-line-dropped] [fixture:
+radar/semicolons/line-end-ignored-semicolon-after-the-header-colon-dropped]
+[fixture:
 class/whitespace-between-tokens/line-rule-line-end-semicolon-before-comment-kept]
 [fixture:
 state/whitespace-between-tokens/line-rule-line-end-semicolon-before-comment-kept]
@@ -21421,10 +21420,7 @@ class/whitespace-between-tokens/line-rule-line-gap-between-colon-and-hash-touchi
 [fixture:
 class/whitespace-between-tokens/line-rule-line-end-semicolon-after-semicolon-kept]
 [fixture: radar/semicolons/line-end-ignored-semicolon-after-semicolon-kept]
-[fixture:
-class/multi-line-statements/direction-value-where-one-line-changes-the-ignored-semicolon-kept]
 [fixture: state/aliases/second-description-line-rule-colon-kept] [fixture:
-radar/header/colon-kept-for-ignored-semicolon] [fixture:
 state/multi-line-values/accdescr-block-braces-moved-before-split-statement-with-a-semicolon]
 [fixture:
 radar/semicolons/line-end-ignored-semicolon-after-unclosed-directive-kept]
@@ -21757,10 +21753,11 @@ line that holds
   printed `style A fill:#f00`, U+2028, `;`.
 
   A `;` of such a run stays where it has a reason of its own to stay:
-  `A[style:#x]-->1accDescr;;`, U+2029, and a line break keeps both `;`, the
-  first after the word `accDescr` and the second so that the rule does not
-  ignore the first, and `A[style:#x] --> direction;`, U+2029, and `;` before a
-  line `TB` is kept, since a `;` there parts `direction` from the value.
+  `A[style:#x]-->1accDescr;;` and U+2029, before a line `;%%{x}%%;:`, keeps both
+  `;`, the first since the word `accDescr` would else run on to the `:`, and the
+  second so that the rule does not ignore the first, and
+  `A[style:#x] --> direction;`, U+2029, and `;` before a line `TB` is kept,
+  since a `;` there parts `direction` from the value.
 
   [test: flowchart: keeps the ;; after 1accDescr before U+2029] [test:
   agentflow: keeps the ; of a run after direction before U+2029]

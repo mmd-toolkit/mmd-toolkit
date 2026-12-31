@@ -21455,15 +21455,11 @@ mermaid.js は行を読む前にこの `;` を取り除くので、
 class 図や state 図の `mystyle --> B :#z;` は `mystyle --> B : #z`、
 radar 図の `axis A["style:#x"];` は `axis A["style:#x"]` と印字します。
 次の `;` は残します。
-class 図の direction 文のように、行をまたぐ文字の並びの中にある `;`、
 行の後ろにコメントかディレクティブが続く `;`、
 同じ行の閉じていないディレクティブの後の `;`、
-2 つ目の説明に `#` がある state の別名の末尾の `;`、
-ヘッダーの `:` の後に文が続くヘッダー行の `;` です。
+2 つ目の説明に `#` がある state の別名の末尾の `;` です。
 別名では `#` の前の空白が描かれます。
 詳しくは[別名](./state.ja.md#別名)を参照してください。
-ヘッダーでは、その `:` を残すかが `;` で決まります。
-詳しくは[ヘッダーの後のコロン](#ヘッダーの後のコロン)を参照してください。
 タイトル、アクセシビリティの行、説明ブロックは、下の規則に従います。
 
 [fixture: class/whitespace-between-tokens/line-rule-line-end-semicolon-dropped]
@@ -21471,14 +21467,13 @@ class 図の direction 文のように、行をまたぐ文字の並びの中に
 [fixture: packet/semicolons/line-end-ignored-semicolon-dropped]
 [fixture: radar/semicolons/line-end-ignored-semicolon-dropped]
 [fixture: radar/semicolons/line-end-ignored-semicolon-on-header-line-dropped]
+[fixture: radar/semicolons/line-end-ignored-semicolon-after-the-header-colon-dropped]
 [fixture: class/whitespace-between-tokens/line-rule-line-end-semicolon-before-comment-kept]
 [fixture: state/whitespace-between-tokens/line-rule-line-end-semicolon-before-comment-kept]
 [fixture: class/whitespace-between-tokens/line-rule-line-gap-between-colon-and-hash-touching-kept]
 [fixture: class/whitespace-between-tokens/line-rule-line-end-semicolon-after-semicolon-kept]
 [fixture: radar/semicolons/line-end-ignored-semicolon-after-semicolon-kept]
-[fixture: class/multi-line-statements/direction-value-where-one-line-changes-the-ignored-semicolon-kept]
 [fixture: state/aliases/second-description-line-rule-colon-kept]
-[fixture: radar/header/colon-kept-for-ignored-semicolon]
 [fixture: state/multi-line-values/accdescr-block-braces-moved-before-split-statement-with-a-semicolon]
 [fixture: radar/semicolons/line-end-ignored-semicolon-after-unclosed-directive-kept]
 [fixture: packet/semicolons/block-directive-before-ignored-semicolon-dropped]
@@ -21786,8 +21781,9 @@ ishikawa 図と sankey 図、use case 図の `accTitle:` と `accDescr:` の行�
   `;` と印字します。
 
   この並びの `;` でも、それ自体に残る理由があるものは残します。
-  `A[style:#x]-->1accDescr;;`、U+2029、改行は `;` を 2 つとも残します。
-  1 つ目は `accDescr` という語の後ろにあるから、
+  `;%%{x}%%;:` の行の前の `A[style:#x]-->1accDescr;;`、U+2029 は、
+  `;` を 2 つとも残します。
+  1 つ目は、ないと `accDescr` という語が `:` に続くから、
   2 つ目は規則が 1 つ目を無視しないようにするためです。
   `TB` の行の前の `A[style:#x] --> direction;`、U+2029、`;` は残します。
   そこの `;` が `direction` と値を隔てているからです。
