@@ -473,7 +473,7 @@ export const treemapCases: readonly TreemapCase[] = [
   {
     name: "treemap/title/title-text-ignored-semicolon-line-separator-directive-comment-moved",
     input: 'treemap\ntitle style:#x; \u2028 %%{x}%%  %% c\n\n"A":1\n',
-    output: 'treemap\ntitle style:#x;\n%%{x}%%%% c\n\n  "A": 1\n',
+    output: 'treemap\ntitle style:#x\n%%{x}%%%% c\n\n  "A": 1\n',
     options: {},
   },
   {
