@@ -142,6 +142,30 @@ export function layoutBlockHeader(
 }
 
 /**
+ * Whether every comment line that joins lines in the statement stands inside
+ * the text of a message or a note, as in `A->>B: x`, U+2028, `%% c`, and `y`:
+ * the text holds them, so what stands before it is formatted
+ * (docs/sequence.md, Line separators).
+ */
+export function holdsRegionsInText(
+  source: Source,
+  statement: SequenceSimpleStatement,
+): boolean {
+  if (
+    (statement.type !== "SequenceMessageStatement" &&
+      statement.type !== "SequenceNoteStatement") ||
+    statement.text === null
+  )
+    return false
+  const [start, end] = statement.text.range
+  const [from, to] = statement.range
+  return (
+    holdsJoiningRegion(source, start, end) &&
+    !holdsJoiningRegion(source, from, to, (region) => region.start <= start)
+  )
+}
+
+/**
  * The layout of a statement that holds no other statement, from its start
  * to `end` (see `findSequencePrintedEnd`).
  *
@@ -178,7 +202,8 @@ export function layoutSequenceStatement(
   if (
     keepsLineBreaks &&
     (statement.type === "SequenceTitleStatement" ||
-      holdsJoiningRegion(source, start, end))
+      (holdsJoiningRegion(source, start, end) &&
+        !holdsRegionsInText(source, statement)))
   ) {
     return {
       atoms: [{ start, end }],

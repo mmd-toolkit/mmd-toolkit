@@ -27,6 +27,7 @@ import { indentationOf } from "./lines.ts"
 import {
   findSequenceKeptLines,
   printedEndAfterSemicolons,
+  findStatementsWithRegionsInText,
 } from "./sequence-kept-lines.ts"
 import type {
   SequenceBodyBlockStatement,
@@ -309,6 +310,13 @@ function sequenceBlockRules(
     ),
     isDroppedAtTopLevel: sequenceStatements.isDroppedAtTopLevel,
     dropsTrailingLineSeparators: true,
+    joiningRegionsPrintedAsWritten: true,
+    // The regions inside the text of a message or a note are printed with the
+    // text; a line that holds any other is printed as written.
+    joiningRegionPrintedByLayout: (region) =>
+      findStatementsWithRegionsInText(source).some(
+        ({ range }) => range[0] < region.start && region.end <= range[1],
+      ),
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
   }

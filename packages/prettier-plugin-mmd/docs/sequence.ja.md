@@ -2352,8 +2352,14 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   mermaid.js はコメント行を取り除くので、その後の行は前の行の続きになります。
   `A->>B:   x`、U+2028、`%% c`、`C->>D: y` は 1 つの行で、
   メッセージのテキストは次の行まで続きます。
-  文や見出しとコメント行とその後のテキストは、字下げなしで、
-  間の空白も整形せずに、書かれたまま印字します。
+  コメント行をテキストの中に持つメッセージと note は、
+  テキストの前までを `A ->> B: x` のように整形し、そこから後は、字下げせず、
+  中の空白も整形せずに、書かれたまま印字します。
+  ただし、同じ行に、そのようなテキストの中にないコメント行があるときは、
+  整形しません。
+  それ以外の文や見出しは、コメント行とその後のテキストごと、
+  書かれたまま印字します。
+  コメント行の次の行が文の始まりのときは、その字下げだけを直します。
   詳しくは
   [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
   を参照してください。
@@ -2391,6 +2397,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
     [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
     を参照）。
 
+  [test: a `%%` comment line after U+2028, which joins the next line]
+  [test: formats what stands before the text of a note that holds a comment line]
   [test: a `#` comment after U+2028, which joins no lines]
   [test: a `%%` comment line after U+2028, which joins the next line]
   [test: a `%%` comment line after U+2028 after a message with one space, which joins the next line]

@@ -1,6 +1,7 @@
 import type {
   ClassDirectionStatement,
   ClassStatement,
+  Comment,
   ErDirectionStatement,
   FlowchartDirectionStatement,
   ErStatement,
@@ -2884,6 +2885,39 @@ export function findValueLineEnd(
   let end = separator!
   while (end > offset && isSpaceOrTab(source.text[end - 1])) end--
   return end
+}
+
+/**
+ * The diagram types in which mermaid.js reads the whitespace before a statement
+ * on a line that a comment line joins: as the structure of the diagram, in a
+ * timeline as a part of the text of the period before it, and in an ER diagram
+ * as a part of a name by some of the versions that count.
+ */
+const diagramBodiesWithReadIndentation = new Set<Root["body"]["type"]>([
+  "ErDiagram",
+  "IshikawaDiagram",
+  "KanbanDiagram",
+  "MindmapDiagram",
+  "TimelineDiagram",
+  "TreemapDiagram",
+  "TreeviewDiagram",
+])
+
+/**
+ * The comment of the comment line that stands right before the line of the
+ * statement at `start`, where mermaid.js reads the two as one line and only
+ * spaces and tabs stand before the statement: they are its indentation
+ * (docs/compatibility.md, A comment line after U+2028 or U+2029).
+ */
+export function findCommentBeforeStatement(
+  source: Source,
+  start: number,
+): Comment | undefined {
+  if (diagramBodiesWithReadIndentation.has(source.root.body.type))
+    return undefined
+  let end = start
+  while (end > 0 && isSpaceOrTab(source.text[end - 1])) end--
+  return source.joiningRegions.find((region) => region.end === end)?.comment
 }
 
 /**

@@ -318,6 +318,7 @@ function blockRules(source: Source, indents: boolean): BlockRules<C4Unit> {
   return {
     ...c4StatementLines(source, indents),
     printedEnd: (unit) => unit.range[1],
+    statementStartsOf: (unit) => unit.statements.map(({ range }) => range[0]),
     lineEndStatementOf: (unit) => unit.statements[unit.statements.length - 1],
     holdsStatements: (unit) =>
       unit.statements.some(

@@ -573,7 +573,7 @@ const examples: readonly (readonly [string, string, string])[] = [
   [
     "a comment line after U+2028 on the closing line of a composite statement",
     "stateDiagram-v2\nstate A {\nB\n}\u2028%% c\nC\n",
-    "stateDiagram-v2\n  state A {\nB\n}\u2028%% c\nC\n",
+    "stateDiagram-v2\n  state A {\nB\n}\u2028%% c\n  C\n",
   ],
   [
     "a second name before a brace that U+2029 separates from it",
@@ -1214,12 +1214,12 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
   [
     "a `%%` comment line after U+2028, which joins the next line",
     "sequenceDiagram\nA->>B:   x\u2028%% c\nC->>D: y\n",
-    "sequenceDiagram\n  A->>B:   x\u2028%% c\nC->>D: y\n",
+    "sequenceDiagram\n  A ->> B: x\u2028%% c\nC->>D: y\n",
   ],
   [
     "a `%%` comment line after U+2028 after a message with one space, which joins the next line",
     "sequenceDiagram\nA->>B: x\u2028%% c\nC->>D: y\n",
-    "sequenceDiagram\n  A->>B: x\u2028%% c\nC->>D: y\n",
+    "sequenceDiagram\n  A ->> B: x\u2028%% c\nC->>D: y\n",
   ],
   [
     "a `%%` comment line after U+2028 at the end of a block header",
@@ -1700,7 +1700,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "flowchart direction after a U+2028 and a joined comment line",
     "flowchart TD\naccDescr {D;}\u2028%% c\ndirection TB;\n",
-    "flowchart TD\n  accDescr {D;}\u2028%% c\ndirection TB;\n",
+    "flowchart TD\n  accDescr {D;}\u2028%% c\n  direction TB;\n",
   ],
   [
     "agentflow direction after a U+2029 and a comment line",
@@ -2280,12 +2280,12 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 after the semicolon of a subgraph line without a title, then a comment, in a flowchart",
     "flowchart TD\nsubgraph S;\u2028%% c\nA\nend\n",
-    "flowchart TD\n  subgraph S;\u2028%% c\nA\n  end\n",
+    "flowchart TD\n  subgraph S;\u2028%% c\n    A\n  end\n",
   ],
   [
     "U+2029 after the semicolon of a subgraph line without a title, then a comment, in a flowchart",
     "flowchart TD\nsubgraph S;\u2029%% c\nA\nend\n",
-    "flowchart TD\n  subgraph S;\u2029%% c\nA\n  end\n",
+    "flowchart TD\n  subgraph S;\u2029%% c\n    A\n  end\n",
   ],
   [
     "U+2028 before the `;` after an empty description block that touches a subgraph name holding `style:#`, in a flowchart",
@@ -2830,7 +2830,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 after a `;` before a comment line and a direction line, in a flowchart",
     "flowchart TB\nsubgraph S\nB-->click;\u2028\n%% c\ndirection TB\nend\n",
-    "flowchart TD\n  subgraph S\n    B-->click;\u2028\n%% c\ndirection TB\n  end\n",
+    "flowchart TD\n  subgraph S\n    B-->click;\u2028\n%% c\n    direction TB\n  end\n",
   ],
   [
     "U+2028 and U+2029 after a `;` before a direction line, in a flowchart",
@@ -3105,7 +3105,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 before a comment line, before a statement that holds `style:#` itself",
     'flowchart TD\nA;\u2028%% c\nB["style:#x;"]\n',
-    'flowchart TD\n  A;\u2028%% c\nB["style:#x;"]\n',
+    'flowchart TD\n  A;\u2028%% c\n  B["style:#x;"]\n',
   ],
   [
     "U+2028 before a `style` statement whose `;` printing drops before the next U+2028",
@@ -7089,7 +7089,7 @@ const ganttLineSeparatorExamples: readonly (readonly [
   [
     "a gantt statement before a blank list on a joined line stays",
     "gantt\naccDescr {a} includes  %%{x}%%\u2028%% c\n #a : 2024-01-01, 1d\n",
-    "gantt\n  accDescr {a} includes  %%{x}%%\u2028%% c\n #a : 2024-01-01, 1d\n",
+    "gantt\n  accDescr {a} includes  %%{x}%%\u2028%% c\n  #a : 2024-01-01, 1d\n",
   ],
   [
     "a blank Gantt list at EOF after U+2029 and a comment",
@@ -7124,7 +7124,7 @@ const ganttLineSeparatorExamples: readonly (readonly [
   [
     "a gantt statement after a list on a joined line",
     "gantt\nincludes\u2028%% c\n #a : 2024-01-01, 1d\n",
-    "gantt\n  includes\u2028%% c\n #a : 2024-01-01, 1d\n",
+    "gantt\n  includes\u2028%% c\n  #a : 2024-01-01, 1d\n",
   ],
   [
     "a gantt directive line in a joined line",
@@ -7917,17 +7917,17 @@ const requirementLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 and a comment after the target in quotes of a relationship, with a statement after the comment",
     'requirementDiagram\na - satisfies -> "b"\u2028%% c\naccDescr {}\n',
-    'requirementDiagram\n  a - satisfies -> "b"\u2028%% c\naccDescr {}\n',
+    'requirementDiagram\n  a - satisfies -> "b"\u2028%% c\n  accDescr {}\n',
   ],
   [
     "U+2028 and a comment after a value in quotes, with a statement after the comment",
     'requirementDiagram\nrequirement r {\nid: "1"\u2028%% c\naccDescr {}\n}\n',
-    'requirementDiagram\n  requirement r {\n    id: "1"\u2028%% c\naccDescr {}\n  }\n',
+    'requirementDiagram\n  requirement r {\n    id: "1"\u2028%% c\n    accDescr {}\n  }\n',
   ],
   [
     "U+2028 and a comment after the class in quotes of a class statement, with a statement after the comment",
     'requirementDiagram\nrequirement r {\n}\nclass r\n"c"\u2028%% c\naccDescr {}\n',
-    'requirementDiagram\n  requirement r {\n  }\n  class r\n"c"\u2028%% c\naccDescr {}\n',
+    'requirementDiagram\n  requirement r {\n  }\n  class r\n"c"\u2028%% c\n  accDescr {}\n',
   ],
   [
     "an empty line after a comment line after U+2028, and the block of a requirement on the next line",
@@ -10347,7 +10347,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "block: ls-comment-after-composite-head-name",
     "block-beta\nblock:G\u2028%% c\n  a\nend\n",
-    "block-beta\n  block: G\u2028%% c\n  a\n  end\n",
+    "block-beta\n  block: G\u2028%% c\n    a\n  end\n",
   ],
   [
     "block: color-before-comma-in-style-on-a-line-that-a-ls-comment-line-joins",
@@ -10537,7 +10537,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "block: composite-head-space-after-the-name-before-a-ls-comment-line-stays",
     "block-beta\nblock:G \u2028%% c\nA\nend\n",
-    "block-beta\n  block: G \u2028%% c\nA\n  end\n",
+    "block-beta\n  block: G \u2028%% c\n    A\n  end\n",
   ],
   [
     "block: composite-head-name-after-the-comment-line-stays-as-written",
@@ -10547,7 +10547,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "block: composite-head-spaces-before-the-name-before-a-ls-comment-line-are-one-space",
     "block-beta\nblock:   G\u2028%% c\nA\nend\n",
-    "block-beta\n  block: G\u2028%% c\nA\n  end\n",
+    "block-beta\n  block: G\u2028%% c\n    A\n  end\n",
   ],
   [
     "block: whitespace-between-the-statements-of-a-row-on-a-line-that-a-ls-comment-line-joins",
@@ -10577,7 +10577,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "block: ps-comment-after-composite-head-name",
     "block-beta\nblock:G\u2029%% c\n  a\nend\n",
-    "block-beta\n  block: G\u2029%% c\n  a\n  end\n",
+    "block-beta\n  block: G\u2029%% c\n    a\n  end\n",
   ],
   [
     "block: ps-comment-in-composite-head",
@@ -11857,7 +11857,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "the end of a composite block, a statement follows the comment line, after a U+2028: the whole composite stays as written",
     "block-beta\nblock:G\n  b\nend\u2028%% c\nz\n",
-    "block-beta\n  block:G\n  b\nend\u2028%% c\nz\n",
+    "block-beta\n  block:G\n  b\nend\u2028%% c\n  z\n",
   ],
   [
     "the end of a composite block and no semicolon, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted",
@@ -15026,7 +15026,7 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "xychart: U+2028 between statements of a line that a comment line joins to the next",
     'xychart-beta\ntitle "a;"\u2028bar [1]\u2028%% c\nline [2]\n',
-    'xychart-beta\n  title "a;"\u2028bar [1]\u2028%% c\nline [2]\n',
+    'xychart-beta\n  title "a;"\u2028bar [1]\u2028%% c\n  line [2]\n',
   ],
   [
     "requirement: U+2028 between relationships on lines of their own",
@@ -15066,7 +15066,7 @@ const betweenStatementsExamples: readonly (readonly [
   [
     "requirement: U+2028 between relationships of a line that a comment line joins to the next",
     'requirementDiagram\na - satisfies -> "b;"\u2028c - satisfies -> "d"\u2028%% c\ne - satisfies -> "f"\n',
-    'requirementDiagram\n  a - satisfies -> "b;"\u2028c - satisfies -> "d"\u2028%% c\ne - satisfies -> "f"\n',
+    'requirementDiagram\n  a - satisfies -> "b;"\u2028c - satisfies -> "d"\u2028%% c\n  e - satisfies -> "f"\n',
   ],
   [
     "ER: U+2028 between two entities",
@@ -18093,7 +18093,7 @@ const eventmodelingCommentGapExamples: readonly (readonly [
   [
     "a sequence diagram keeps U+2029 before a comment that a statement follows as written",
     "sequenceDiagram\nA->>B: x\u2029%% c\nC->>D: y\n",
-    "sequenceDiagram\n  A->>B: x\u2029%% c\nC->>D: y\n",
+    "sequenceDiagram\n  A ->> B: x\u2029%% c\nC->>D: y\n",
   ],
   [
     "a sequence diagram puts a comment after U+2028 at the end of the text on a line of its own",
@@ -18113,7 +18113,7 @@ const eventmodelingCommentGapExamples: readonly (readonly [
   [
     "a user journey keeps U+2029 before a comment after its header that a statement follows as written",
     "journey\u2029%% c\nsection S\n",
-    "journey\u2029%% c\nsection S\n",
+    "journey\u2029%% c\n  section S\n",
   ],
   [
     "a user journey puts a comment after its header and U+2028 at the end of the text on a line of its own",
@@ -18222,7 +18222,7 @@ const commentGapPrecedentExamples: readonly (readonly [
   [
     "U+2028 before a comment that a statement follows, after a message of a sequence diagram",
     "sequenceDiagram\nA->>B: x\u2028%% c\nC->>D: y\n",
-    "sequenceDiagram\n  A->>B: x\u2028%% c\nC->>D: y\n",
+    "sequenceDiagram\n  A ->> B: x\u2028%% c\nC->>D: y\n",
   ],
   [
     "U+2029 before a comment at the end of the text, after a message of a sequence diagram",
@@ -18252,7 +18252,7 @@ const commentGapPrecedentExamples: readonly (readonly [
   [
     "U+2028 before a comment that a statement follows, after the header of a user journey",
     "journey\u2028%% c\nsection S\n",
-    "journey\u2028%% c\nsection S\n",
+    "journey\u2028%% c\n  section S\n",
   ],
   [
     "U+2029 before a comment at the end of the text, after the header of a user journey",
@@ -28052,7 +28052,7 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ls-empty-block-after-description-semicolon-comment",
     'C4Context\naccDescr { style:#x };\u2028%% c\naccDescr {}\nPerson(a,"A")\n',
-    'C4Context\n  accDescr { style:#x };\u2028%% c\naccDescr {}\n  Person(a, "A")\n',
+    'C4Context\n  accDescr { style:#x };\u2028%% c\n  accDescr {}\n  Person(a, "A")\n',
   ],
   [
     "c4: ls-description-semicolon-comment-before-boundary-closer",
@@ -28417,7 +28417,7 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ls-comment-after-empty-description",
     'C4Context\naccDescr {}\u2028%% c\nSystem(a,"A")\n',
-    'C4Context\n  accDescr {}\u2028%% c\nSystem(a,"A")\n',
+    'C4Context\n  accDescr {}\u2028%% c\n  System(a,"A")\n',
   ],
   [
     "c4: ls-percent-and-spaces-after-boundary-opener",
@@ -58597,7 +58597,7 @@ const blockOpenings: readonly (readonly [string, string, string])[] = [
   [
     "class: a block opening before a comment region",
     "classDiagram\nclass   A {\u2028%% c\n   +x\n}\n",
-    "classDiagram\n  class A {\u2028%% c\n   +x\n  }\n",
+    "classDiagram\n  class A {\u2028%% c\n    +x\n  }\n",
   ],
   [
     "state: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive",
@@ -58612,12 +58612,12 @@ const blockOpenings: readonly (readonly [string, string, string])[] = [
   [
     "class: a namespace opening before a comment region",
     "classDiagram\nnamespace   N {\u2029%% c\nclass B\n}\n",
-    "classDiagram\n  namespace N {\u2029%% c\nclass B\n  }\n",
+    "classDiagram\n  namespace N {\u2029%% c\n    class B\n  }\n",
   ],
   [
     "state: a composite state opening before a comment region",
     'stateDiagram-v2\nstate   "s"   as   A {\u2028%% c\nb\n}\n',
-    'stateDiagram-v2\n  state "s" as A {\u2028%% c\nb\n  }\n',
+    'stateDiagram-v2\n  state "s" as A {\u2028%% c\n    b\n  }\n',
   ],
   [
     "er: an entity opening before a comment region",
@@ -59733,5 +59733,36 @@ describe("a U+2028 in a comment on a line where a statement follows a descriptio
     ],
   ])("%s", async (_name, input, expected) => {
     await expectKept(input, expected)
+  })
+})
+
+/**
+ * A note whose text holds a comment line that joins lines (docs/sequence.md,
+ * Line separators).
+ */
+describe("a sequence message after another comment line on its line", () => {
+  it("keeps the line that also holds a comment line outside a text", async () => {
+    await expectKept(
+      "sequenceDiagram\naccDescr {}\u2028%% c\nA->>B:   x\u2028%% d\n y\n",
+      "sequenceDiagram\n  accDescr {}\u2028%% c\n  A->>B:   x\u2028%% d\n y\n",
+    )
+  })
+})
+
+describe("statements after comment lines that join lines", () => {
+  it("indents only the statement that starts a line, where the same comment stands before a continued one", async () => {
+    await expectKept(
+      "flowchart LR\nA -->\u2028%% c\n   B;\u2028%% c\n   C\n",
+      "flowchart LR\n  A -->\u2028%% c\n   B;\u2028%% c\n  C\n",
+    )
+  })
+})
+
+describe("a sequence note with a comment line in its text", () => {
+  it("formats what stands before the text of a note that holds a comment line", async () => {
+    await expectKept(
+      "sequenceDiagram\nNote over A:   x\u2028%% c\n  y\n",
+      "sequenceDiagram\n  Note over A: x\u2028%% c\n  y\n",
+    )
   })
 })

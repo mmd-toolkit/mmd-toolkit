@@ -2322,9 +2322,13 @@ characters as escapes too (see
 
   mermaid.js removes the comment line, so the line after it continues the line
   before it: `A->>B:   x`, U+2028, `%% c`, and `C->>D: y` is one line, whose
-  message text goes on into the next line. The statement or the header, the
-  comment line, and the text after it are printed as written, without
-  indentation and without formatting the whitespace between them (see
+  message text goes on into the next line. A message or a note whose text holds
+  the comment line is formatted up to its text, `A ->> B: x`, and printed as
+  written from there, without indentation and without formatting the whitespace
+  in it, unless the same line holds a comment line that is in no such text. Any
+  other statement or header, the comment line, and the text after it are printed
+  as written, but for the indentation of a statement that starts a line after
+  the comment line (see
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
   The line after the comment line takes no indentation: mermaid.js reads it into
   the text of the message, which every version that counts draws with a wider
@@ -2353,6 +2357,8 @@ characters as escapes too (see
     every version that counts (see
     [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
+  [test: a `%%` comment line after U+2028, which joins the next line] [test:
+  formats what stands before the text of a note that holds a comment line]
   [test: a `#` comment after U+2028, which joins no lines] [test: a `%%` comment
   line after U+2028, which joins the next line] [test: a `%%` comment line after
   U+2028 after a message with one space, which joins the next line] [test: a

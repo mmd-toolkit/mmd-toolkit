@@ -29,6 +29,7 @@ import { separatorEndsTildeWord } from "./er-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   holdsJoiningRegion,
+  findCommentBeforeStatement,
   findJoiningRegionEndInLine,
   findValueLineEnd,
   isPlainPartOfLine,
@@ -89,7 +90,7 @@ import { trimBlanksEnd } from "./padded-text.ts"
 import { writtenWithRespellings } from "./spelling.ts"
 import { isTextLine } from "./text-runs.ts"
 
-const { indent } = builders
+const { hardline, indent, join } = builders
 const { replaceEndOfLine } = utils
 
 /**
@@ -183,6 +184,11 @@ export interface BlockRules<Statement extends Positioned> {
    * mindmap; docs/mindmap.md, Directives).
    */
   readonly printedStart?: (statement: Statement) => number
+  /**
+   * Where the statements of a unit that stands for several start, as the units
+   * of a C4 diagram do; without it, a unit is one statement.
+   */
+  readonly statementStartsOf?: (statement: Statement) => readonly number[]
   /** Ordinary gaps between joined statements, after protected/trivia gaps. */
   readonly inlineGapBefore?: (statement: Statement) => GapRule | undefined
   /**
@@ -1969,6 +1975,30 @@ export function printBlock<Statement extends Positioned>(
   }
 
   /**
+   * The gaps of a kept line from `from` to `to` that are the indentation of a
+   * statement: from the end of a comment to the statement that starts the line
+   * after it (see `findCommentBeforeStatement`), where the line of the comment
+   * starts in the kept line.
+   */
+  function findIndentationsAfterComments(
+    covered: readonly Statement[],
+    from: number,
+    to: number,
+  ): Range[] {
+    const found: Range[] = []
+    for (const statement of covered) {
+      for (const start of rules.statementStartsOf?.(statement) ?? [
+        printedStartOf(statement),
+      ]) {
+        const comment = findCommentBeforeStatement(source, start)
+        if (comment !== undefined && from <= comment.range[0] && start <= to)
+          found.push([comment.range[1], start])
+      }
+    }
+    return found
+  }
+
+  /**
    * Prints a stretch: as written, with the spellings that are printed in one
    * form (see `writtenWithRespellings`), when one of its lines is verbatim or
    * it holds a statement that holds statements, and otherwise its statements
@@ -1990,6 +2020,26 @@ export function printBlock<Statement extends Positioned>(
         last === undefined ? stretch.end : rules.printedEnd(last)
       let written = ""
       let position = stretch.start
+      const indentations = findIndentationsAfterComments(
+        covered,
+        stretch.start,
+        tailStart,
+      )
+      // Where the block's indentation is printed, in `written`.
+      const indented: number[] = []
+
+      /** Adds the text up to `to`, without the indentations on the way. */
+      function writeUpTo(to: number): void {
+        while (indentations.length > 0 && indentations[0][1] <= to) {
+          const [commentEnd, start] = indentations.shift()!
+          written += writtenWithRespellings(source, position, commentEnd)
+          indented.push(written.length)
+          position = start
+        }
+        written += writtenWithRespellings(source, position, to)
+        position = to
+      }
+
       for (const statement of covered) {
         for (const replacement of rules.writtenReplacements?.(
           statement,
@@ -2012,8 +2062,8 @@ export function printBlock<Statement extends Positioned>(
               "prettier-plugin-mmd: replacements in a kept stretch overlap or are out of order",
             )
           }
-          written +=
-            writtenWithRespellings(source, position, start) + replacement.text
+          writeUpTo(start)
+          written += replacement.text
           position = end
         }
       }
@@ -2044,7 +2094,8 @@ export function printBlock<Statement extends Positioned>(
         stretch.end,
         rules.relocatedWhitespace ?? [],
       )
-      written += writtenWithRespellings(source, position, tailStart) + tail
+      writeUpTo(tailStart)
+      written += tail
       // A dropped `;` at the end of the line leaves no blanks before it.
       if (continued && dropped.length > 0) written = trimBlanksEnd(written)
       // A class diagram keeps the whitespace in the value of its style.
@@ -2066,7 +2117,12 @@ export function printBlock<Statement extends Positioned>(
       }
       if (written.trimEnd() !== written) spacedWrittenEnd = stretch.end
       return {
-        doc: replaceEndOfLine(written),
+        doc: join(
+          hardline,
+          [0, ...indented].map((at, index) =>
+            replaceEndOfLine(written.slice(at, indented[index])),
+          ),
+        ),
         blankBefore: false,
         endsWithWhitespace: endsWithSpaceOrTab(written),
         endsAtTitleWord:
