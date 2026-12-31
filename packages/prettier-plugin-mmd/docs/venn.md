@@ -186,7 +186,11 @@ venn-beta
 A line of only directives stands at the first column instead where a line before
 it ends with `title`, in any letter case, as a name or at the end of a `style`
 value, with nothing after it but directives that touch it, a `;` that mermaid.js
-ignores, and spaces and tabs. Where a directive on that line gets one space
+ignores, and spaces and tabs. Two directives that touch are printed with a space
+between them (see
+[Directives that touch each other](./compatibility.md#directives-that-touch-each-other)),
+so where the first of these lines holds them, it is indented after an empty line
+(see [Blank lines](#blank-lines)). Where a directive on that line gets one space
 before it, as
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
 says, the word no longer ends the line that way, and the lines after it are
@@ -214,7 +218,8 @@ The line is indented as any other where a directive on the line of `title` has
 whitespace before it, or where the line that mermaid.js then reads is empty,
 also after a comment at the end of the text.
 
-[fixture: indentation/directive-after-spaced-directive-after-title] [fixture:
+[fixture: indentation/touching-directives-after-set-named-title] [fixture:
+indentation/directive-after-spaced-directive-after-title] [fixture:
 indentation/empty-line-after-set-named-title] [fixture:
 indentation/directive-after-set-named-title-before-end-comment] [fixture:
 indentation/directive-after-set-named-title] [fixture:
@@ -336,9 +341,10 @@ diagram is rejected or takes a title.
 the empty line that sequence and requirement diagrams print for the same gap.
 mermaid.js removes a comment line together with the empty lines and the lines of
 directives before it, so the empty line stands after the last comment line that
-follows. No empty line is needed at the end of the text, or before lines of
-directives that touch each other and that no comment line follows, which stand
-at the first column up to an empty line (see [Indentation](#indentation)).
+follows. No empty line is needed where the text ends after the line that ends
+with `title`, or before lines of one directive each that no comment line
+follows, which stand at the first column up to an empty line (see
+[Indentation](#indentation)).
 
 [fixture: venn/blank-lines/title-as-set-name] [fixture:
 venn/blank-lines/uppercase-title-as-set-name] [fixture:
@@ -928,13 +934,16 @@ whitespace. On a line with a `;` that the printer keeps, the gap after the colon
 stays as written (`style A fill:#f00;%% c`), since the line rule of mermaid.js
 ignores a `;` by whether whitespace lies between a `:` and a `#`. The line is
 the printed one, so a `;` of a later statement that is printed on a line of its
-own does not count. In `style A fill:#abc title%%{wrap;`, followed by the lines
-`%%{y}%%` and `set After`, the title goes to the next line with the `;`, and the
-property is printed `fill: #abc`; where `set After` stands before the style on
-its line, the title stays there and the gap stays as written.
+own does not count. A `;` that would be dropped alone stays where another `;` of
+the line stays, as in `set A["x;y"] style A fill:#f00;`, and the gap then stays
+too. In `style A fill:#abc title%%{wrap;`, followed by the lines `%%{y}%%` and
+`set After`, the title goes to the next line with the `;`, and the property is
+printed `fill: #abc`; where `set After` stands before the style on its line, the
+title stays there and the gap stays as written.
 
-[fixture: line-rule-and-kept-lines/semicolon-of-statement-on-next-line]
-[fixture: line-rule-and-kept-lines/semicolon-of-statement-on-same-line]
+[fixture: line-rule-and-kept-lines/other-semicolon-keeps-colon-gap] [fixture:
+line-rule-and-kept-lines/semicolon-of-statement-on-next-line] [fixture:
+line-rule-and-kept-lines/semicolon-of-statement-on-same-line]
 
 Each bare value is one written `VennLiteral`. A run of spaces and tabs between
 its atoms, outside the parentheses of an rgb/rgba token, is printed as one
@@ -1046,7 +1055,32 @@ The `;` before a comment on the same line is dropped in the same way.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-A `;` after a directive that is not closed is printed as written (see
+Where a `;` ends a line after a directive that is not closed, with one word
+after its name, it is dropped, as in `style A fill:#f00 %%{wrap foo;`: the
+directive then also takes the line break and the whitespace after it, and every
+version that counts draws the two the same.
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-dropped]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-before-a-directive-dropped]
+
+It stays where the line break can change how what follows is read:
+
+- before a line that starts, after its indentation and any directives, with a
+  `text` without targets, which only that indentation marks: without the line
+  break, the text is rejected;
+- where the line of the `;` ends, before the directive, in the name `title`, as
+  in `color:title %%{wrap foo;`: without the line break, what follows is read as
+  the text of a title;
+- before a line where a value holds a `;`, as the label of `set B["c:#1;d"]`
+  does: the line rule would read that line together with the line of the `;`,
+  and the label is then drawn without its `;`.
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-kept]
+
+A `;` after any other directive that is not closed is printed as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
 `;`, where no word follows the name, as in `%%{wrap;`, and a word character
 follows the whitespace, what follows the next word goes on the statement before

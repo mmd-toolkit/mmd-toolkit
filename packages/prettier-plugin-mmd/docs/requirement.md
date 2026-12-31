@@ -882,8 +882,8 @@ as above). `style r fill:red,:b` and `style r fill:red ,  :  b` are printed
 of the empty name and `:b` is its value, so it is printed
 `style r fill: red, : :b`; where nothing follows the `:`, as in
 `style r fill:red,:`, no space is added after it. A directive between the `,`
-and the `:` leaves the statement as written, as a directive inside any other
-style does.
+and the `:`, with only spaces and tabs around it, leaves the styles of the
+statement as written.
 
 [fixture: styles-and-classes/style-colon-after-comma-touching] [fixture:
 styles-and-classes/style-colon-after-comma-spaced] [fixture:
@@ -891,18 +891,31 @@ styles-and-classes/style-colon-after-comma-empty-value-and-double-colon]
 [fixture: styles-and-classes/style-colon-after-comma-directive-kept]
 
 A header or exterior line break that ordinarily joins does not delay this
-spacing until another formatting. Style interiors containing line separators,
-owned trivia, and statements with a kept semicolon on their physical line retain
-the existing style layout. The keywords `style` and `classDef` keep the case in
-which they are written.
+spacing until another formatting. Style interiors containing line separators
+outside a directive or a comment, comments, a directive between the `,` that
+starts a style and its `:`, with only spaces and tabs around it, and statements
+with a kept semicolon on their physical line retain the existing style layout.
+Any other directive inside the statement does not keep its styles as written:
+the directive stays where it stands, and since mermaid.js reads the styles
+without it, their gaps are printed, except that a `:` keeps the whitespace
+around it where a directive ends the name before it, stands beside it, or starts
+the value. A directive beside a `,` between two styles stays there, and the gap
+on each side of it is printed as it is without the directive:
+`style r fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` is printed
+`style r fill: #f00%%{x}%%, %%{y}%% stroke: #333`. A `,` inside a directive
+separates no two styles:
+`style r fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` is printed
+`style r fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue`. The keywords `style`
+and `classDef` keep the case in which they are written.
 
-[fixture: styles-and-classes/style-unit-padding] [fixture:
+[fixture: styles-and-classes/style-comma-beside-directive] [fixture:
+styles-and-classes/style-unit-padding] [fixture:
 styles-and-classes/class-def-names] [fixture: styles-and-classes/style-names]
 [fixture: styles-and-classes/class-lists] [fixture:
 styles-and-classes/styles-as-written] [fixture:
 styles-and-classes/style-words-run-spaced] [fixture:
 styles-and-classes/style-words-touching-kept] [fixture:
-styles-and-classes/style-words-directive-kept] [fixture:
+styles-and-classes/style-words-directive] [fixture:
 styles-and-classes/trailing-whitespace-dropped] [fixture:
 styles-and-classes/keyword-case-kept] [fixture:
 styles-and-classes/keyword-case-semicolon-line-kept]
@@ -1077,8 +1090,9 @@ One space stands between it and `direction`, where they were written apart, and
 between `direction` and the value, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs on each side of a keyword between two things and between a
-keyword and what it takes; the value `lr` is printed `LR`; the other values keep
-the case in which they are written (see
+keyword and what it takes. The values `tb`, `bt`, `rl`, and `lr` are printed in
+upper case, since the examples of the documentation of mermaid.js write them
+only so, and [rule 3](./printed-form.md#3-a-spelling) takes that form (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 
 [fixture: direction/spacing] [fixture: direction/spaces-around] [fixture:
@@ -1363,6 +1377,8 @@ Input
 requirementDiagram
 DIRECTION lr
 Direction Tb
+direction bt
+direction Rl
 ```
 
 Output
@@ -1371,7 +1387,9 @@ Output
 ```mmd
 requirementDiagram
   direction LR
-  direction Tb
+  direction TB
+  direction BT
+  direction RL
 ```
 
 ### Statements one per line
@@ -2156,6 +2174,13 @@ accessibility-statements/direction-text-after-block-with-a-semicolon-before-its-
 [fixture:
 accessibility-statements/direction-text-with-comment-after-directive-before-brace]
 
+The spaces and tabs between a directive and a statement that stays on the line
+of the closing are printed as one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the space
+before the directive.
+
+[fixture: accessibility-statements/directive-on-the-line-of-the-closing-spaced]
+
 Input
 ([accessibility-statements/colon-touches-keyword-input.mmd](../tests/fixtures/requirement/accessibility-statements/colon-touches-keyword-input.mmd)):
 
@@ -2764,15 +2789,18 @@ directives/before-header] [fixture: directives/after-header-on-same-line]
 [fixture: directives/whitespace-on-both-sides] [fixture:
 directives/after-statement-at-end-of-line]
 
-A line that holds only directives, with no whitespace between them, stands at
-the first column where a line before it ends with the unquoted name or value
-`title`, in any letter case, with nothing after it but directives that touch it
-and then spaces and tabs: the name after a relationship, a class after `:::`, or
-an `id`, `text`, `type`, or `docRef` value. mermaid.js removes the directives
-and the comment lines before it reads the text, and reads `title`, the line
-feed, and the indentation of the directive line as a title, which it rejects
-(see
+A line that holds only directives, with no whitespace between them as printed,
+stands at the first column where a line before it ends with the unquoted name or
+value `title`, in any letter case, with nothing after it but directives that
+touch it and then spaces and tabs: the name after a relationship, a class after
+`:::`, or an `id`, `text`, `type`, or `docRef` value. mermaid.js removes the
+directives and the comment lines before it reads the text, and reads `title`,
+the line feed, and the indentation of the directive line as a title, which it
+rejects (see
 [The statement context](../../spec/docs/diagrams/requirement.md#the-statement-context)).
+Two directives that touch are printed with a space between them (see
+[Directives that touch each other](./compatibility.md#directives-that-touch-each-other)),
+so a line that holds them is printed as the next paragraph says.
 
 [fixture: directives/after-id-value-title] [fixture:
 directives/after-type-value-title] [fixture:
@@ -2800,7 +2828,8 @@ indented after `title` in quotes, and after a `title` on the line of a `class`,
 `classDef`, or `style` keyword: mermaid.js does not read the next line with
 either.
 
-[fixture: directives/after-spaced-directive-after-title] [fixture:
+[fixture: directives/touching-after-type-value-title] [fixture:
+directives/after-spaced-directive-after-title] [fixture:
 directives/empty-line-after-relationship-to-title] [fixture:
 directives/after-relationship-to-title-before-end-comment] [fixture:
 directives/spaced-directives-after-title-before-brace] [fixture:
@@ -2844,12 +2873,12 @@ an end of the text then stands between two units, so it has a space after other
 text on the line, except after `:::`, and before a unit that follows the text,
 except before `,` and `:::`: `requirement "%%{x}%%r%%{y}%%" {` is printed
 `requirement %%{x}%% r %%{y}%% {`, and `id: "1%%{x}%%"` at the end of its line
-is printed `id: 1 %%{x}%%`. Directives that touch one another at such an end
-have one space between them where that end has a space, and stay touching where
-it has none, as the formatter prints them without the quotes:
+is printed `id: 1 %%{x}%%`. Directives that touch one another at such an end are
+printed as without the quotes: with one space between them where the first of
+them stands after a space in the output or starts its line.
 `"a%%{x}%%%%{y}%%" - contains -> b` is printed
 `a %%{x}%% %%{y}%% - contains -> b`, and `b - contains -> "a%%{x}%%%%{y}%%"` is
-printed `b - contains -> a %%{x}%%%%{y}%%`.
+printed `b - contains -> a %%{x}%% %%{y}%%`.
 
 [fixture: directives/text-in-quotes] [fixture: directives/id-in-quotes]
 [fixture: directives/name-in-quotes] [fixture: directives/type-in-quotes]

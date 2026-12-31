@@ -62,6 +62,7 @@ import type { ItemRun } from "./gap.ts"
 import {
   endsEntityName,
   findCommentAfter,
+  isBeforeHeadingSuffix,
   isDroppedSemicolon,
   isIgnoredByLineRule,
   keepsStyleTerminator,
@@ -81,6 +82,7 @@ import {
   isHeldByComment,
 } from "./source.ts"
 import type { Source } from "./source.ts"
+import { findRespellings } from "./spelling.ts"
 import {
   normalizeBlankLabels,
   normalizeCallArguments,
@@ -414,7 +416,9 @@ export function layoutContainerHeader(
         (token) =>
           token.type === "IgnoredSemicolon" &&
           (read.has(token.range[0]) ||
-            isReadOnSplitLine(source, token.range[0])),
+            isReadOnSplitLine(source, token.range[0]) ||
+            (isBeforeHeadingSuffix(source, token.range[0]) &&
+              isDroppedSemicolon(source, token.range[0]))),
       )
       .map((token) => token.range),
     atoms: layout.atoms.filter(
@@ -1254,6 +1258,28 @@ function findNameTextEnd(
 export const agentflowDropsSeparatorsBeforeComments = true
 
 /**
+ * Whether a click statement holds an erased `click`: mermaid.js rejects the
+ * text if the line right after it holds a statement, the `end` of a container,
+ * or whitespace only, unless one whitespace character, or one whitespace
+ * character and a `;`, ends the statement on its line. It removes a directive
+ * and a closed empty description block before it reads the lines, so a line of
+ * only a directive or of only such a block that stands indented right after it
+ * would be a line of whitespace only (docs/agentflow.md, Click statements).
+ */
+export function holdsErasedClick(statement: AgentflowStatement): boolean {
+  switch (statement.type) {
+    case "AgentflowClickUrlStatement":
+      return [...statement.textBeforeUrl, ...statement.textBeforeTooltip].some(
+        (text) => text.kind === "click",
+      )
+    case "AgentflowClickCallbackStatement":
+      return statement.textBeforeTooltip.some((text) => text.kind === "click")
+    default:
+      return false
+  }
+}
+
+/**
  * Whether the printer drops a statement of the list that the diagram holds: a
  * `;` of its own, which adds no meaning, unless a style terminator on a later
  * line still ends the style before a removed comment (docs/agentflow.md,
@@ -2052,8 +2078,8 @@ function splitAtTabGaps(
  * Splits the last atom of a style statement before its first style where a
  * directive stands there, so that the directive has a space on each side, as in
  * flowchart. A space before the `fill` of a numbered `linkStyle`, or before the
- * `stroke:` of a `linkStyle`, changes the figure, so such a statement stays as
- * written (docs/agentflow.md, Single space gaps).
+ * `stroke:` of a `linkStyle`, changes the figure, so whether there is one there
+ * stays as written (docs/agentflow.md, Single space gaps).
  */
 function splitAfterDirective(
   source: Source,
@@ -2198,6 +2224,16 @@ export function layoutStatement(
   switch (statement.type) {
     case "AgentflowClassStatement":
       splitAtTabGaps(source, { start, end }, end, kept, rules)
+      // The commas of the empty items of the list (see `findRespellings`).
+      replaceInAtoms(
+        source,
+        kept,
+        findTokensBetween(source, start, end)
+          .filter(
+            (token) => findRespellings(source).get(token.range[0])?.text === "",
+          )
+          .map((token) => ({ range: token.range, replacement: "" })),
+      )
       return { ...keptAsWritten(start, end), atoms: kept, rules }
     case "AgentflowStyleStatement":
     case "AgentflowClassDefStatement":

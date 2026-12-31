@@ -205,6 +205,12 @@ venn-beta
 名前か `style` の値の末尾の `title` (大文字小文字は問いません) と、
 それに接するディレクティブ、mermaid.js が無視する `;`、
 行末の空白とタブだけで終わる場合は、そのディレクティブの行を 1 桁目に置きます。
+接する 2 つのディレクティブは間に空白を置いて印字するので、
+こうした行の 1 行目にその 2 つがあれば、
+空行の後に字下げして置きます（[空行](#blank-lines) を参照）。
+詳しくは
+[互いに接するディレクティブ](./compatibility.ja.md#互いに接するディレクティブ)
+を参照してください。
 その行のディレクティブの前に空白が付く場合（詳しくは
 [行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
 を参照）は、行はそのようには終わらないので、
@@ -232,6 +238,7 @@ indentation/directive-after-title-empty-line-and-directive-comment-line]
 mermaid.js が次に読む行が空の場合 (テキストの末尾のコメントの後を含みます) は、
 ほかの行と同じく字下げします。
 
+[fixture: indentation/touching-directives-after-set-named-title]
 [fixture: indentation/directive-after-spaced-directive-after-title]
 [fixture: indentation/empty-line-after-set-named-title]
 [fixture: indentation/directive-after-set-named-title-before-end-comment]
@@ -362,8 +369,8 @@ mermaid.js は `title`、改行を含む空白 1 文字、
 同じ隙間にシーケンス図と要求図が印字する空行を使います。
 mermaid.js はコメント行を、その前の空行とディレクティブの行ごと取り除くので、
 空行は後に続く最後のコメント行の後に置きます。
-テキストの末尾には、空行は要りません。
-互いに接するディレクティブだけの行が続き、その後にコメント行がないときも、
+`title` で終わる行の後でテキストが終わるなら、空行は要りません。
+ディレクティブ 1 つだけの行が続き、その後にコメント行がないときも、
 空行までのその行を 1 桁目に置くので ([字下げ](#indentation)を参照)、
 空行は要りません。
 
@@ -1019,12 +1026,15 @@ Db はプロパティを対応表として持ち、空白を持ちません。
 mermaid.js の行の規則は、コロンとハッシュの間に空白があるかどうかで、
 `;` を無視するかどうかを決めるからです。
 行は印字した行なので、独立した行に印字する後の文の `;` は数えません。
+単独なら除く `;` も、`set A["x;y"] style A fill:#f00;` のように、
+同じ行の別の `;` が残る所では残り、隙間も書かれたままです。
 `style A fill:#abc title%%{wrap;` に `%%{y}%%` の行と `set After` が続くと、
 タイトルは `;` と一緒に次の行へ移るので、
 プロパティは `fill: #abc` と印字します。
 同じ行の style の前に `set After` があると、タイトルはその行に残るので、
 隙間は書かれたままです。
 
+[fixture: line-rule-and-kept-lines/other-semicolon-keeps-colon-gap]
 [fixture: line-rule-and-kept-lines/semicolon-of-statement-on-next-line]
 [fixture: line-rule-and-kept-lines/semicolon-of-statement-on-same-line]
 
@@ -1142,7 +1152,28 @@ mermaid.js は、その `;` のない行を読むからです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
+名前の後に語が 1 つある閉じていないディレクティブの後で、
+`;` が行の終わりにあれば、`style A fill:#f00 %%{wrap foo;` のように除きます。
+ディレクティブは改行とその後の空白も取るようになりますが、
+対象にするすべての版が、2 つの形を同じに描くためです。
+
+[fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-dropped]
+[fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-before-a-directive-dropped]
+
+改行があるかどうかで後の内容の読み方が変わりうる所では、`;` を残します。
+
+- 字下げと、あればディレクティブに続いて、対象を省いた `text` で始まる行の前。
+  この `text` はその字下げだけが目印で、改行がないと拒否されます。
+- `color:title %%{wrap foo;` のように、
+  ディレクティブの前で `;` の行が名前 `title` で終わる所。
+  改行がないと、後に続くものが題の文章として読まれます。
+- `set B["c:#1;d"]` のラベルのように、値に `;` がある行の前。
+  行の規則がその行を `;` の行と合わせて読み、
+  ラベルは `;` のない形で描かれてしまいます。
+
+[fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-kept]
+
+それ以外の閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
 `;` を除くと、`%%{wrap;` のように名前の後に語がなく、

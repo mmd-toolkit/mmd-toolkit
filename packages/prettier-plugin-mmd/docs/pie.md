@@ -331,13 +331,14 @@ reads it as a comment. A title that such a line follows is printed as written,
 up to that `%%`, since the title on a line of its own, the comment region, and
 the `%%` line after it draw a different title there (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A blank line, a directive line, or the end of the text after the region moves
-the title and the region onto lines of their own, as for any title; a comment
-line with text after it, or a line of whitespace only, keeps the title and what
-follows as written; and a title that no U+2028 or U+2029 ends is printed as
-usual, each as before.
+A blank line, a line of whitespace only, a directive line, or the end of the
+text after the region moves the title and the region onto lines of their own
+(see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
+a comment line with text after it keeps the title and what follows as written,
+and a title that no U+2028 or U+2029 ends is printed as usual.
 
-[test: pie/title/title-text-ls-comment-then-whitespace-line-kept] [test:
+[test: pie/title/title-text-ls-comment-then-whitespace-line-moved] [test:
 pie/title/title-text-ls-comment-at-end-moved] [test:
 pie/title/title-ignored-semicolon-ls-comment-then-percent-line-kept] [test:
 pie/title/title-two-ignored-semicolons-ls-comment-then-percent-line-kept] [test:
@@ -1066,10 +1067,10 @@ pie
   "Yaml"---
 not: [yaml
 ---
-:---
+    :---
 ignored
 ---
-7
+    7
 ```
 
 ### Hidden directives
@@ -1082,6 +1083,25 @@ closed suffix in `title T%%{}%%` stays too: a version of mermaid.js that counts
 reads it as title text and draws `T%%{}%%`, and removing it gives the title `T`
 (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+A line after a hidden form of either kind that continues the statement is
+indented one level deeper than the statement, as Prettier indents the line that
+continues a statement after a comment at the end of a line
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)); mermaid.js does
+not read this indentation. A form that follows the statement is not such a line.
+A line is indented so also where it starts with a directive or a comment; the
+lines inside one that holds a line break stay as written.
+
+[fixture: pie/hidden-directives/continuation-directive-indented] [fixture:
+pie/hidden-directives/continuation-directive-at-first-column-indented] [fixture:
+pie/hidden-directives/continuation-directive-over-lines-indented] [fixture:
+pie/hidden-directives/continuation-comment-line-indented] [fixture:
+pie/hidden-directives/continuation-indented]
+
+The lines of the header after a hidden form that stands before `showData` are
+such lines too.
+
+[fixture: pie/hidden-directives/header-continuation-indented]
 
 [fixture: pie/hidden-directives/empty-title-suffix-kept]
 
@@ -1144,7 +1164,7 @@ Output
 ```mmd
 pie
   "Hidden": %%{}%%
-7
+    7
 ```
 
 ### Comments

@@ -185,6 +185,14 @@ function directiveTextWithoutQuotes(
       .join(spaced ? " " : "")
   }
 
+  // Directives that touch each other take one space where they start the line,
+  // end it, or stand apart from what precedes them.
+  const spacedLeading = !before.endsWith(":::")
+  const spacedTrailing =
+    followed ||
+    (rest === "" && !followsLeadingPercents(source, trailingStart)) ||
+    isSpaceOrTab(source.text[trailingStart - 1])
+
   // Where the directives end the printed line without the quotes.
   const comment = findCommentAfter(source, after)
   const endsLine =
@@ -196,11 +204,11 @@ function directiveTextWithoutQuotes(
     (comment === undefined || comment.crossesLineBreak)
 
   return [
-    atEnd(from, leadingEnd, spaceBefore),
+    atEnd(from, leadingEnd, spacedLeading),
     spaceBefore && leadingEnd > from ? " " : "",
     source.text.slice(leadingEnd, trailingStart),
     (followed && trailingStart < to) || endsLine ? " " : "",
-    atEnd(trailingStart, to, followed),
+    atEnd(trailingStart, to, spacedTrailing),
   ].join("")
 }
 
@@ -730,57 +738,72 @@ function gitgraphReference(text: string): string | undefined {
 }
 
 /**
- * The words of a quadrant chart that its lexer reads as a unit of its own at
- * the start of a word, in lower case: a word of a text that is one of the
- * first four, or starts with `quadrant` (the header and `quadrant-1` to
- * `quadrant-4`), would be read as the unit.
- */
-const quadrantReserved: ReadonlySet<string> = new Set([
-  "title",
-  "classdef",
-  "acctitle",
-  "accdescr",
-])
-
-/**
  * A text of a quadrant chart that the lexer reads whole without quotes: words
- * of ASCII letters that end with digits, with one space between them, whose
- * parts may be joined by a single `-` or `_`, none of the parts a word that the
- * lexer reads as a unit of its own (a `-` and a `_` end a word, so a part after
- * one starts a word again), and no `x-axis` or `y-axis`, which the lexer reads
- * across the `-`. A letter after a digit would start a word again, so none
- * follows one.
+ * of ASCII letters, digits, `_`, and `-`, with one space between them, that do
+ * not start with a `-`, and in which no run of letters starts a unit of its own
+ * (docs/compatibility.md, The quotes of a text). The words, digits, and `_`
+ * that the lexer reads one by one are joined into the text again.
  */
 function quadrantLabel(text: string): string | undefined {
+  // Lowercased once, so that the check of every run of letters stays linear.
   const lower = text.toLowerCase()
-  return !lower.includes("x-axis") &&
-    !lower.includes("y-axis") &&
-    text.split(" ").every((word) =>
-      word.split("-").every((dashed) =>
-        dashed.split("_").every((part) => {
-          const letters = [...part].findIndex(
-            (character) => character >= "0" && character <= "9",
-          )
-          const head = letters === -1 ? part : part.slice(0, letters)
-          const tail = letters === -1 ? "" : part.slice(letters)
-          return (
-            head !== "" &&
-            [...head].every(
-              (character) =>
-                (character >= "a" && character <= "z") ||
-                (character >= "A" && character <= "Z"),
-            ) &&
-            [...tail].every(
-              (character) => character >= "0" && character <= "9",
-            ) &&
-            !quadrantReserved.has(part.toLowerCase()) &&
-            !part.toLowerCase().startsWith("quadrant")
-          )
-        }),
-      ),
+  return !text.startsWith("-") &&
+    text
+      .split(" ")
+      .every(
+        (word) =>
+          word !== "" &&
+          [...word].every(
+            (character) => isWordCharacter(character) || character === "-",
+          ),
+      ) &&
+    ![...text].some(
+      (character, index) =>
+        isLetter(character) &&
+        !isLetter(text[index - 1]) &&
+        startsQuadrantUnit(lower, index),
     )
     ? text
     : undefined
+}
+
+/**
+ * Whether the lexer of a quadrant chart reads the start of a run of letters, at
+ * `index` of the lowercased text, as a unit of its own: `title` and `classdef`
+ * where no letter, digit, or `_` follows them, and `quadrantchart`,
+ * `quadrant-1` to `quadrant-4`, `x-axis`, and `y-axis`.
+ */
+function startsQuadrantUnit(lower: string, index: number): boolean {
+  return (
+    ["title", "classdef"].some(
+      (word) =>
+        lower.startsWith(word, index) &&
+        !isWordCharacter(lower[index + word.length]),
+    ) ||
+    [
+      "quadrantchart",
+      "x-axis",
+      "y-axis",
+      "quadrant-1",
+      "quadrant-2",
+      "quadrant-3",
+      "quadrant-4",
+    ].some((word) => lower.startsWith(word, index))
+  )
+}
+
+/**
+ * The name of a point of a quadrant chart: a text that also does not end with
+ * `accTitle` or `accDescr`, which the lexer reads as the keyword with the `:`
+ * of the point.
+ */
+function quadrantName(text: string): string | undefined {
+  const lower = text.toLowerCase()
+  return ["acctitle", "accdescr"].some(
+    (word) => lower.endsWith(word) && !isLetter(lower.at(-word.length - 1)),
+  )
+    ? undefined
+    : quadrantLabel(text)
 }
 
 /**
@@ -1683,6 +1706,20 @@ function linkLabelText(text: string): string | undefined {
 }
 
 /**
+ * The label of a link of an agentflow diagram between `|`: a text of
+ * `linkLabelText`, or one that also holds a `/` after its start and no `%%`,
+ * which the lexer rejects between `|` without quotes (docs/agentflow.md, Edge
+ * labels).
+ */
+function pipedAgentflowLabelText(text: string): string | undefined {
+  if (!text.includes("/")) return linkLabelText(text)
+  return text.includes("%%") ||
+    linkLabelText(text.replaceAll("/", ".")) === undefined
+    ? undefined
+    : text
+}
+
+/**
  * The title of a subgraph between brackets: a text of `labelText` in which a
  * tab counts as a space. The brackets show where the title starts and where it
  * ends, so a tab between its words needs no quotes, and the versions that count
@@ -1934,7 +1971,7 @@ const quoteRules: Readonly<
   },
   AgentflowLink: {
     label: [
-      bare(linkLabelText, { when: isPipedLabel }),
+      bare(pipedAgentflowLabelText, { when: isPipedLabel }),
       bare(solidLinkLabelText, { when: isSolidArrowLabel }),
     ],
   },
@@ -1989,7 +2026,7 @@ const quoteRules: Readonly<
     end: bare(quadrantLabel),
     start: bare(quadrantLabel),
   },
-  QuadrantPointStatement: { name: bare(quadrantLabel) },
+  QuadrantPointStatement: { name: bare(quadrantName) },
   QuadrantQuadrantStatement: { text: bare(quadrantLabel) },
   UsecaseActor: {
     label: [
@@ -2174,6 +2211,19 @@ function keptLinesOfSource(source: Source): KeptLines | null {
   return kept
 }
 
+/** The text written at `start` without the `;` that the line rule ignores. */
+function withoutIgnoredSemicolons(
+  source: Source,
+  start: number,
+  written: string,
+): string {
+  let result = ""
+  for (let index = 0; index < written.length; index++) {
+    if (!source.ignoredSemicolons.has(start + index)) result += written[index]
+  }
+  return result
+}
+
 /**
  * Whether the line of an offset is one that the printer writes as it is, or
  * keeps whole, because of a `;` or a number that the lexer reads with what
@@ -2193,7 +2243,8 @@ function isKept(source: Source, offset: number): boolean {
   return (
     (kept === null
       ? holdsSemicolonOrPercents(source, findUnkeptPrintedLine(source, offset))
-      : (kept.joined.has(line) &&
+      : (source.root.diagramType !== "usecase" &&
+          kept.joined.has(line) &&
           !(
             kept.ownIndentation?.has(line) !== true &&
             keptForDirectiveSemicolons(source, line, offset)
@@ -2803,9 +2854,13 @@ function respell(
         stringEnd = start + closing + 1
       }
     }
-  } else if (typeof content === "string" && written !== content) {
+  } else if (
+    typeof content === "string" &&
+    withoutIgnoredSemicolons(source, writtenStart, written) !== content
+  ) {
     // A directive or a comment region inside the text is no part of its
-    // value.
+    // value. A `;` that the line rule ignores is none either, and stays
+    // ignored between quotes.
     return
   }
   // The printer writes the runs of spaces and tabs of some texts as one space,
