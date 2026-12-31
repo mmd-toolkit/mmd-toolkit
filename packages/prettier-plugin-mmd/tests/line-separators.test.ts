@@ -57974,6 +57974,16 @@ describe("a no-break space beside a line break after a directive", () => {
       "C4Context\n  title %%{x}%% T%%{y}%%U\n",
     ],
     [
+      "a C4 title, U+2029 and a comment after the text that follows a directive touching the keyword",
+      "C4Context\ntitle%%{x}%% T\u2029%% c\n",
+      "C4Context\n  title%%{x}%% T\u2029%% c\n",
+    ],
+    [
+      "a C4 accDescription, U+2028 and a comment after the text that follows a directive touching the keyword",
+      "C4Context\naccDescription%%{x}%% T\u2028%% c\n",
+      "C4Context\n  accDescription%%{x}%% T\u2028%% c\n",
+    ],
+    [
       "a C4 title, U+2028 and a second directive after a directive that touches the keyword",
       "C4Context\ntitle%%{x}%%\u2028%%{y}%%T\n",
       "C4Context\n  title %%{x}%% %%{y}%% T\n",

@@ -8162,9 +8162,13 @@ Db のテキストの先頭に空白が増えることがあります（`T` が 
 テキストのない sequence の図の題、
 ディレクティブの後の U+2028 か U+2029 を書かれたまま残す sequence
 の図の題（詳しくは [タイトル](./sequence.ja.md#タイトル)を参照）、
-ディレクティブと空白とタブだけの C4 図の `title` と `accDescription`、
-Venn か C4 の図の題でテキストが後の行にあってその改行が残る所では、
+ディレクティブと空白とタブだけの C4 図の `title` と `accDescription`、題、
+`accDescription`、日付と軸の書式のテキストが後の行にあって、
+コメント行を挟むときのようにその改行が残る所では、
 ディレクティブは接したままです。
+C4 図の `title` と `accDescription` では、
+テキストの後ろの U+2028 か U+2029 に改行を挟まずコメントが続く所でも、
+接したままです。
 C4 図でそのディレクティブのすぐ後ろにあるほかの空白文字は、
 mermaid.js が区切りとして読むので、空白 1 つで印字します。
 `title%%{x}%%` とノーブレークスペース 2 つは、`title %%{x}%%`、空白、
@@ -8227,6 +8231,17 @@ timeline/titles-and-sections/title-white-space-touching-keyword-space-moved]
 [test: a sequence title:, U+2028 and percent signs after a directive that touches the colon]
 [test: a drawn sequence title, U+2028 and percent signs after a directive that touches the keyword]
 [test: a sequence title, U+2028, a second directive, and a text after a directive that touches the keyword]
+[fixture: gantt/directives/title-directive-touching-comment-line-kept]
+[fixture: journey/directives/title-directive-touching-comment-line-kept]
+[fixture: timeline/directives/title-directive-touching-comment-line-kept]
+[fixture: sequence/title/directive-touching-keyword-comment-line-kept]
+[fixture: venn/title/title-directive-touching-comment-line-kept] [fixture:
+c4/title-and-accdescription/title-directive-touching-comment-line-kept]
+[fixture:
+c4/title-and-accdescription/accdescription-directive-touching-comment-line-kept]
+[fixture: gantt/settings/formats-directive-touching-comment-line-kept]
+[test: a C4 title, U+2029 and a comment after the text that follows a directive touching the keyword]
+[test: a C4 accDescription, U+2028 and a comment after the text that follows a directive touching the keyword]
 
 フロントマターかディレクティブが
 [`white-space`](#同じに描かれるテキスト中の空白の連なり) を宣言する図は、
@@ -19682,15 +19697,22 @@ quadrant chart と use case の図では、この `%% c` はコメントでは�
 quadrant chart の `title%%{x}%% %% c` は `title %%{x}%%%% c` に、
 use case の図の `accTitle:%%{x}%% %% c` は `accTitle: %%{x}%%%% c` になります。
 対象の最も古い版が、上にある値のないアクセシビリティの行の値として読む行も、
-書かれたまま残します。
-gitGraph の `accTitle:%%{x}%%` の下の `accDescr:%%{x}%% %%{y}%%`
-がその例です（詳しくは
+ディレクティブの間の空白とタブが、`accTitle:` と `accDescr:` の行では 1 個以上、
+`title` の行では 2 個以上あれば、書かれたまま残します。
+gitGraph の `accTitle:%%{x}%%` の下の `accDescr:%%{x}%% %%{y}%%` がその例です。
+それより少ない行には空白を置きます（詳しくは
 [最も古い版が末尾まで読むアクセシビリティの行](#最も古い版が末尾まで読むアクセシビリティの行)
 を参照）。
 
 [fixture: gitgraph/title-and-common-values/bare-lines-directive-touching-space-added]
 [fixture: gitgraph/title-and-common-values/bare-lines-separated-directives-space-added]
 [fixture: gitgraph/title-and-common-values/bare-line-read-as-value-separated-directives-kept]
+[fixture:
+gitgraph/title-and-common-values/bare-title-under-empty-line-one-blank-space-added]
+[fixture:
+gitgraph/title-and-common-values/bare-acc-descr-under-empty-line-directive-space-added]
+[fixture:
+gitgraph/title-and-common-values/bare-title-read-as-value-two-blanks-kept]
 [fixture: gitgraph/title-and-common-values/bare-title-directive-touching-comment-kept]
 [fixture: gitgraph/title-and-common-values/bare-lines-separated-directives-comment-kept]
 [fixture: quadrant/titles-and-accessibility-statements/title-directive-touching-percent-text]
