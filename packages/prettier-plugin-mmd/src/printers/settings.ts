@@ -525,7 +525,10 @@ const lengthlessLayouts: ReadonlySet<unknown> = new Set([
  * The `layout` under `key` of the settings where it has one, and the `layout`
  * at the top level otherwise.
  */
-function findLayout(source: Source, key: "agentflow" | "usecase"): unknown {
+function findLayout(
+  source: Source,
+  key: "agentflow" | "usecase" | "flowchart",
+): unknown {
   const configuration = findConfiguration(source)
   const settings = configuration[key]
   return isMapping(settings)
@@ -542,7 +545,7 @@ function findLayout(source: Source, key: "agentflow" | "usecase"): unknown {
  */
 export function settingsSelectArrowLengths(
   source: Source,
-  key: "agentflow" | "usecase",
+  key: "agentflow" | "usecase" | "flowchart",
 ): boolean {
   if (mayMisreadSettings(source)) return true
   const layout = findLayout(source, key)
@@ -556,7 +559,10 @@ export function settingsSelectArrowLengths(
  * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
  * same).
  */
-export function settingsSelectDagre(source: Source, key: "agentflow"): boolean {
+export function settingsSelectDagre(
+  source: Source,
+  key: "agentflow" | "flowchart",
+): boolean {
   return (
     settingsSelectArrowLengths(source, key) &&
     findLayout(source, key) !== "elk.sporeOverlap"

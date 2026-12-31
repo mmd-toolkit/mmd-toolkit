@@ -7113,8 +7113,8 @@ the `TD` draws the two the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The `TD` stays where a subgraph that no link joins to the outside holds, at any
 depth, a subgraph that has no direction of its own (as said above of the header;
-that a subgraph holds its own id does not change this, since 12.3.0 lays it out
-differently there where the text sets `layout: dagre`), has a member, and that
+where the text sets `layout: dagre`, that a subgraph holds its own id does not
+change this, since 12.3.0 lays it out differently there), has a member, and that
 no link joins to the outside, since some of the versions that count lay the
 inner one out differently with `TD` than with `TB` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -7131,11 +7131,12 @@ draws the two the same. A subgraph name of one word, without a title or quotes,
 after more than one whitespace character (see
 [Subgraph header](#subgraph-header)) is a generated id in some of the versions
 that count and the id itself in 12.x, so the `TD` stays where the above holds
-with either of the two. Where `subgraph P` holds `subgraph  S` and
-`direction TD`, and `subGraph0 --> Z` follows, the link joins `P` to the outside
-only where the id is generated, and where the text sets `layout: dagre`, some of
-the versions that count lay `S` out differently with `TD`. The other values, and
-the text that mermaid.js does not read, stay as written.
+with the generated id, or, where the text sets `layout: dagre`, with the id
+itself. Where `subgraph P` holds `subgraph  S` and `direction TD`, and
+`subGraph0 --> Z` follows, the link joins `P` to the outside only where the id
+is generated, so the `TD` stays only where the text sets `layout: dagre`, since
+12.x then lays `S` out differently with `TD`. The other values, and the text
+that mermaid.js does not read, stay as written.
 
 [fixture: direction/statement-td-holding-spaced-titled-name-linked-by-name]
 [fixture: direction/statement-td-holding-spaced-quoted-name-linked-by-name]
@@ -7145,7 +7146,10 @@ direction/statement-td-holding-spaced-name-linked-inside-kept] [fixture:
 direction/statement-td-printed-tb] [fixture:
 direction/swimlane-statement-td-printed-tb] [fixture:
 direction/statement-td-holding-empty-subgraph] [fixture:
-direction/statement-td-after-text-td]
+direction/statement-td-after-text-td] [fixture:
+direction/statement-td-holding-spaced-name-generated-id-edge-without-dagre]
+[fixture:
+direction/statement-td-holding-spaced-name-linked-inside-without-dagre]
 
 Input
 ([direction/statement-td-printed-tb-input.mmd](../tests/fixtures/flowchart/direction/statement-td-printed-tb-input.mmd)):
@@ -7198,7 +7202,8 @@ direction/statement-td-before-another-in-the-outer-subgraph] [fixture:
 direction/statement-td-after-another-kept] [fixture:
 direction/statement-td-in-a-later-subgraph-with-the-outer-id] [fixture:
 direction/statement-td-in-both-subgraphs-with-the-outer-id] [fixture:
-direction/swimlane-statement-td-before-another-in-the-outer-subgraph]
+direction/swimlane-statement-td-before-another-in-the-outer-subgraph] [fixture:
+direction/statement-td-kept-holding-subgraph-inside-one-with-its-id-without-dagre]
 
 In a `direction` statement mermaid.js reads the text before `direction` and
 after the value as text, which may hold labels and strings, and a `;` after the

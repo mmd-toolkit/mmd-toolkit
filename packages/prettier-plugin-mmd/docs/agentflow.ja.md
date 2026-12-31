@@ -4377,12 +4377,14 @@ frontmatterには保護付きYAML整形を使え、CR/LF変換も共通のまま
 [方向](./flowchart.ja.md#方向)の `TD` と、
 [字下げ](./flowchart.ja.md#字下げ)の例外と同じ理由です。
 `direction` の文の `TD` は、いちばん外側の段でも `TB` と印字します。
-外とつながらない `flow` の中に、何段目であっても、自分の向きがなく、
-メンバーがあり、外とつながらない `flow` があるとき、
+テキストが `layout: dagre` を設定しないときは、どの `TD` も `TB` と印字します。
+そのときは対象にする版のすべてが 2 つを同じに描くからです。
+テキストが `layout: dagre` を設定し、外とつながらない `flow` の中に、
+何段目であっても、自分の向きがなく、メンバーがあり、
+外とつながらない `flow` があるとき、
 外側の `flow` に向きを与える文の `TD` は残します。
 同じ id の全部の `flow` の、最後の `direction` の文です。
-テキストが `layout: dagre` を設定するとき、その文の `TD` と `TB` では、
-対象にする版のすべてが内側を違って並べます。
+その文の `TD` と `TB` では、対象にする版のすべてが内側を違って並べます。
 外側のほかの `TD` は `TB` と印字します。
 `flow` が外につながるかは、[向き](./flowchart.ja.md#方向)の subgraph と同じで、
 `flow` の id と、その中の node との接続も、
@@ -4396,6 +4398,7 @@ mermaid.js は後の `flow` の向きも取るからです。
 [fixture: direction/statement-td-before-another-in-the-outer-flow]
 [fixture: direction/statement-td-before-a-later-flow-with-the-outer-id]
 [fixture: direction/statement-td-in-a-later-flow-with-the-outer-id-kept]
+[fixture: direction/statement-td-in-a-later-flow-with-the-outer-id-without-dagre]
 
 `flow` のメンバーは、仕様が定めるものです。
 `accTitle` と `accDescr` の文の値もそれに入ります。
@@ -4409,6 +4412,9 @@ direction/statement-td-holding-flow-with-description-member] [fixture:
 direction/statement-td-holding-flow-with-description-block-member] [fixture:
 direction/statement-td-holding-flow-with-title-naming-no-node] [fixture:
 direction/statement-td-member-released-by-global-title]
+[fixture: direction/statement-td-holding-flow-with-title-member-without-dagre]
+[fixture: direction/statement-td-holding-flow-with-description-member-without-dagre]
+[fixture: direction/statement-td-holding-flow-with-description-block-member-without-dagre]
 
 `flow` か `global` ブロックの `end` の行で始まる `direction` 文は、
 自分の行に置きます。
@@ -4454,6 +4460,8 @@ Prettier は `a = 1;   ` を `a = 1;` と印字します。
 [fixture: direction/direction-value-directive]
 [fixture: direction/direction-comment-mark-semicolon-trailing-whitespace-dropped]
 [fixture: direction/direction-comment-mark-semicolon-trailing-tab-dropped]
+[fixture: direction/direction-td-holding-flow-without-dagre] [fixture:
+direction/statement-td-kept-holding-flow-of-a-connector-without-dagre]
 
 非方向行の字下げでdirectionと、その後の空白とTB/BT/RL/LR/TDが、
 方向文として読まれる場合は元の桁位置を保ちます。
