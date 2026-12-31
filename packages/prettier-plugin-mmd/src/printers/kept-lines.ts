@@ -505,9 +505,8 @@ export function splitBreaksOf(
 /**
  * Where the statements of the line that starts at `line` start lines of their
  * own as far as a `;` decides it: as `splitBreaksOf` says, at none of them where
- * a `;` keeps the line together (see `findLinesJoinedBySemicolons` for a graph
- * and `findLinesWithOwnSemicolons` for the others) or the line rule would ignore
- * another `;`, and at each of them otherwise.
+ * a `;` keeps the line together (see `keepsLineTogether`) or the line rule
+ * would ignore another `;`, and at each of them otherwise.
  */
 export function statementBreaksOf(
   source: Source,
@@ -515,12 +514,7 @@ export function statementBreaksOf(
 ): readonly number[] {
   const breaks = splitBreaksOf(source, line)
   if (breaks !== undefined) return breaks
-  const { type } = source.root.body
-  const together =
-    type === "FlowchartDiagram" || type === "AgentflowDiagram"
-      ? findLinesJoinedBySemicolons(source).lines
-      : findLinesWithOwnSemicolons(source)
-  if (together.has(line)) return []
+  if (keepsLineTogether(source, line)) return []
   const { starts } = statementsByLineOf(source)
   const found = starts.slice(
     findFirstIndex(starts, (start) => start >= line),
@@ -530,6 +524,17 @@ export function statementBreaksOf(
     0
     ? found
     : []
+}
+
+/**
+ * Whether a `;` keeps the line that starts at `line` together, so that every
+ * `;` on it stays, also one that the line rule ignores at its end.
+ */
+export function keepsLineTogether(source: Source, line: number): boolean {
+  const { type } = source.root.body
+  return type === "FlowchartDiagram" || type === "AgentflowDiagram"
+    ? findLinesJoinedBySemicolons(source).lines.has(line)
+    : findLinesWithOwnSemicolons(source).has(line)
 }
 
 /**
@@ -1016,10 +1021,34 @@ function visitOwnSemicolons(
       rules.kind === "required" ||
       !isLast(offset) ||
       (comment !== undefined &&
-        !staysIgnoredAlone(source, offset, comment.range[0]))
+        !staysIgnoredAlone(source, offset, comment.range[0])) ||
+      isReadWhereBlockMoves(source, offset)
     )
       visit(offset)
   }
+}
+
+/**
+ * Whether the `;` at `offset`, which the line rule ignores, stands in a
+ * description block on the line where the block starts and would be read if the
+ * block started a line of its own (docs/compatibility.md, Lines that hold a
+ * `;`). A flowchart or an agentflow diagram holds such a line by the value that
+ * the block is (see `findLinesWithIgnoredSemicolonsInValues`).
+ */
+function isReadWhereBlockMoves(source: Source, offset: number): boolean {
+  const block = nodesAt(source, offset).find(({ type }) =>
+    type.endsWith("AccDescrBlockStatement"),
+  )
+  const { type } = source.root.body
+  if (
+    block === undefined ||
+    type === "FlowchartDiagram" ||
+    type === "AgentflowDiagram"
+  )
+    return false
+  const line = lineStartOf(source, offset)
+  if (line !== lineStartOf(source, block.range[0])) return false
+  return !isIgnoredByLineRule(source, offset, block.range[0])
 }
 
 /**
@@ -4156,6 +4185,55 @@ export function editsChangeSemicolons(
 }
 
 /**
+ * The lines of `kept` that stay as written: all but those that hold only rows
+ * of a treemap or a tree view and can give each row its own line with
+ * mermaid.js ignoring the same `;` (docs/treemap.md and docs/treeview.md,
+ * Statements one per line).
+ */
+export function findUnsplittableLines(
+  source: Source,
+  kept: ReadonlySet<number>,
+  statements: readonly { readonly range: Range; readonly isRow: boolean }[],
+): ReadonlySet<number> {
+  return new Set(
+    [...kept].filter((line) => {
+      const end = lineEndOf(source, line)
+      const onLine = statements.filter(
+        ({ range: [from, to] }) => from < end && to > line,
+      )
+      if (onLine.length === 0 || !onLine.every(({ isRow }) => isRow))
+        return true
+      const first = onLine[0].range[0]
+      const last = onLine.at(-1)!.range[0]
+      // A `;` between two rows would not stay with either of them.
+      for (let at = first; at < last; at++) {
+        if (
+          source.text[at] === ";" &&
+          !onLine.some(({ range }) => range[0] <= at && at < range[1])
+        )
+          return true
+      }
+      // Both readings count the `;` of a comment too.
+      const written = new Set(
+        findSemicolonsIgnoredAfterEdits(source, line, [], []),
+      )
+      const split = findSemicolonsIgnoredAfterEdits(
+        source,
+        line,
+        [],
+        onLine
+          .map(({ range }) => range[0])
+          .filter((start) => line < start && start < end),
+      )
+      return (
+        split.length !== written.size ||
+        split.some((offset) => !written.has(offset))
+      )
+    }),
+  )
+}
+
+/**
  * The offsets of the `;` that the line rule ignores in the line that starts at
  * `line` once it is spaced by `edits`. With `asLineRule`, a U+2028 or U+2029
  * inside a comment ends a segment too.
@@ -5815,12 +5893,16 @@ function findStyleWord(text: string): number {
  * The first colon after `style` or `classDef` and the last hash before
  * `semicolon`, in that order, regardless of the whitespace between them.
  */
-function styleRuleStretch(text: string, semicolon: number): Range | undefined {
+function styleRuleStretch(
+  text: string,
+  semicolon: number,
+  hashEnd: number = semicolon,
+): Range | undefined {
   if (semicolon < 0) return undefined
   const word = findStyleWord(text)
   if (word === -1) return undefined
   const colon = text.indexOf(":", word)
-  const hash = text.lastIndexOf("#", semicolon)
+  const hash = text.lastIndexOf("#", Math.min(semicolon, hashEnd))
   return colon !== -1 && colon < hash ? [colon, hash] : undefined
 }
 
@@ -5895,13 +5977,37 @@ export function findPotentialStyleRuleStretches(
     cuts,
   )) {
     const semicolon = findLastKeptSemicolon(source, first, segment, reading)
-    const stretch = styleRuleStretch(segment.text, semicolon)
+    const stretch = styleRuleStretch(
+      segment.text,
+      semicolon,
+      findSpacedComment(source, segment),
+    )
     if (stretch !== undefined) {
       const [colon, hash] = stretch
       stretches.push([segment.offsets[colon], segment.offsets[hash]])
     }
   }
   return stretches
+}
+
+/**
+ * Where a `%%` comment that follows whitespace starts in the text of a segment
+ * of an agentflow. The whitespace parts a `#` of the comment from a `:` of the
+ * statement; where the printer or mermaid.js does away with it, the `;` that the
+ * line rule can ignore for that `#` is still one of the comment
+ * (docs/agentflow.md, Semicolons).
+ */
+function findSpacedComment(
+  source: Source,
+  { offsets }: ReadableSegment,
+): number | undefined {
+  if (source.root.body.type !== "AgentflowDiagram") return undefined
+  for (const { range } of source.root.comments) {
+    if (range[0] === 0 || !isWhitespace(source.text[range[0] - 1])) continue
+    const index = offsets.indexOf(range[0])
+    if (index !== -1) return index
+  }
+  return undefined
 }
 
 /**
