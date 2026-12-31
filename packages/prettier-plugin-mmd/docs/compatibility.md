@@ -25904,8 +25904,9 @@ following gaps count toward the root's indentation under
 [Inline directives](./ishikawa.md#inline-directives); otherwise its removal
 would leave header trailing whitespace, which mermaid.js rejects, as in
 `ishikawa %%{init: {}}%%` with the root and a child on lines of their own. A
-directive touching root text keeps the whole header group, and header directives
-without a same-line root keep their specified reading.
+directive touching root text moves with the root; where the nodes keep their
+indentation, both stay on the line of the header. Header directives without a
+same-line root keep their specified reading.
 
 [fixture: ishikawa/standalone-directives/header-spaced-directive] [fixture:
 ishikawa/standalone-directives/header-spaced-multiline-directive] [fixture:
