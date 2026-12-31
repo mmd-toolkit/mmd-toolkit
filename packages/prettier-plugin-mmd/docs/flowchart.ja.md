@@ -2368,7 +2368,8 @@ subgraph の文の値は、同じ subgraph で後に別の `direction` 文があ
 版ごとに別のものでもかまいません。
 2 つの subgraph のうち前にあるのは `end` が先に来る方で、
 入れ子では内側の subgraph が外側より前です。
-名前は、`#x;` のような実体参照を変換せず、書かれたとおりに比べます。
+名前は mermaid.js が比べるとおりに比べ、`#x;` のような実体参照は、
+置き換え後の文字列と同じです。
 固定した版の mermaid.js は subgraph の向きをその id の最初の subgraph から取り、
 10.9.8 は `direction` 文を持つ最初の subgraph の向きで描きます。
 10.9.8 は `swimlane-beta` の図では数えないので、その図では、
@@ -2385,7 +2386,7 @@ subgraph の文の値は、同じ subgraph で後に別の `direction` 文があ
 [test: U+2028 in a direction statement of a subgraph inside one with the same id that has a `direction`, in a flowchart]
 [test: U+2028 in a direction statement of a subgraph around one with the same id that has a `direction`, in a flowchart]
 [test: U+2028 in a direction statement of the third subgraph of an id, after a first without a `direction`, in a flowchart]
-[test: U+2028 in a direction statement of a subgraph whose id an entity alone tells from that of an earlier one, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph whose id an earlier one writes as an entity, in a flowchart]
 [test: U+2028 in a direction statement of a subgraph after one with the same id without a `direction`, in a swimlane diagram]
 [test: U+2028 in a direction statement of a subgraph before one with the same id without a `direction`, in a swimlane diagram]
 [test: U+2028 in a direction statement of a subgraph after others that have its id in one version each, in a flowchart]
@@ -7059,6 +7060,9 @@ mermaid.js の文書の例は `TD` を 58 回、`TB` を 4 回書くからです
 同じ id の後の subgraph が何を持っていても変わりません。
 固定版の mermaid.js は最初のものの向きを取り、
 後の subgraph はメンバーを足すだけだからです。
+2 つの id が同じかは、mermaid.js が比べるとおり、
+各エンティティを置き換えた後の文字列で決めます。
+置き換えは[エンティティ](../../spec/docs/common.ja.md#エンティティ)にあります。
 自分の id を何段目かに持つ subgraph は例外です。
 前の subgraph が持っていない、
 同じ id のメンバーを持つ場合がそうです（入れ子の subgraph、頂点、
@@ -7106,6 +7110,7 @@ direction/header-graph-kept-with-renderer]
 [fixture: direction/header-tb-subgraph-word-is-no-subgraph]
 [fixture: direction/header-tb-with-direction-statement]
 [fixture: direction/header-td-kept]
+[fixture: direction/header-tb-subgraph-id-written-as-placeholder-kept]
 [fixture: direction/header-tb-unlinked-subgraph-kept]
 [fixture: direction/header-graph-tb-unlinked-subgraph-kept]
 [fixture: direction/header-tb-subgraph-linked-out]

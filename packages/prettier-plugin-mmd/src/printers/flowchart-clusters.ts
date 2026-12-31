@@ -15,6 +15,7 @@ import { appendItems, findNodes } from "./collections.ts"
 import { hasSpaceAroundBlocks } from "./flowchart-kept-lines.ts"
 import { startsWithPercents } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
+import { asPlaceholders } from "./member-descriptions.ts"
 import { findStructuralToken, isWhitespace, textRead } from "./source.ts"
 
 /**
@@ -376,7 +377,7 @@ export function namesSubgraphId(
     }
   }
   for (const { name } of headers) {
-    const id = name.value.trim()
+    const id = asPlaceholders(name.value.trim())
     if (vertices.has(id) || otherIds.has(id) || (names.get(id) ?? 0) > 1)
       return true
   }
@@ -810,7 +811,7 @@ function collectMembers(
     switch (statement.type) {
       case "FlowchartVertexStatement": {
         for (const link of statement.links) {
-          if (link.id !== null) facts.otherIds.add(link.id.name)
+          if (link.id !== null) facts.otherIds.add(asPlaceholders(link.id.name))
         }
         const groups = [
           statement.first,
@@ -830,24 +831,24 @@ function collectMembers(
         members.push(collectSubgraph(source, statement, facts, spacedNameId))
         break
       case "FlowchartStyleStatement":
-        facts.vertices.add(statement.id.name)
+        facts.vertices.add(asPlaceholders(statement.id.name))
         break
       case "FlowchartClassStatement":
         for (const id of statement.ids) {
-          if (id !== null) facts.vertices.add(id.name)
+          if (id !== null) facts.vertices.add(asPlaceholders(id.name))
         }
         break
       case "FlowchartClickCallbackStatement":
       case "FlowchartClickUrlStatement":
         for (const id of statement.ids) {
-          if (id !== null) facts.otherIds.add(id.name)
+          if (id !== null) facts.otherIds.add(asPlaceholders(id.name))
         }
         break
       case "FlowchartAccTitleStatement":
       case "FlowchartAccDescrStatement":
       case "FlowchartAccDescrBlockStatement":
         if (statement.value !== null) {
-          const value = statement.value.value
+          const value = asPlaceholders(statement.value.value)
           members.push(value)
           // Only a subgraph takes the value as a member. It can name a
           // subgraph without naming a vertex (docs/flowchart.md, Subgraph header).
@@ -875,7 +876,7 @@ function collectVertexGroup(
 ): string[] {
   const ids: string[] = []
   for (const vertex of group.vertices) {
-    const id = vertex.id.name
+    const id = asPlaceholders(vertex.id.name)
     ids.push(id)
     facts.vertices.add(id)
     if (vertex.cssClass !== null && id.includes(",")) {
@@ -903,7 +904,9 @@ function collectFlowMembers(
         const groups = [
           statement.first,
           ...statement.links.map((link) => link.target),
-        ].map((group) => group.vertices.map((vertex) => vertex.id.name))
+        ].map((group) =>
+          group.vertices.map((vertex) => asPlaceholders(vertex.id.name)),
+        )
         for (const group of groups) {
           for (const id of group) facts.vertices.add(id)
         }
@@ -931,12 +934,13 @@ function collectFlowMembers(
           global.add(id)
         break
       case "AgentflowStyleStatement":
-        facts.vertices.add(statement.id.name)
+        facts.vertices.add(asPlaceholders(statement.id.name))
         break
       case "AgentflowAccTitleStatement":
       case "AgentflowAccDescrStatement":
       case "AgentflowAccDescrBlockStatement":
-        if (statement.value !== null) members.push(statement.value.value)
+        if (statement.value !== null)
+          members.push(asPlaceholders(statement.value.value))
         break
       case "AgentflowEmptyStatement":
         members.push(";")
@@ -972,10 +976,11 @@ function collectFlow(
 
 /** The text of the name of a flow or a connector, without the whitespace at its ends. */
 function nameText(name: AgentflowName): string {
-  return name.parts
+  const text = name.parts
     .map((part) => (part.type === "AgentflowLabel" ? part.value : ""))
     .join("")
     .trim()
+  return asPlaceholders(text)
 }
 
 /** Whether `member` is the id of the flow, from its name or generated. */
@@ -1008,7 +1013,7 @@ function collectSubgraph(
     spacedNameId,
   )
   const id = subgraphId(source, statement, facts.clusters.length, spacedNameId)
-  const name = statement.name.value.trim()
+  const name = asPlaceholders(statement.name.value.trim())
   facts.names.set(name, (facts.names.get(name) ?? 0) + 1)
   facts.clusters.push({
     id,
@@ -1041,7 +1046,7 @@ function subgraphId(
         hasSpaceBeforeOneWordName(source, statement)) ||
       hasSpaceAroundBlocks(source, statement))
     ? `subGraph${closed}`
-    : text.trim()
+    : asPlaceholders(text.trim())
 }
 
 /**
