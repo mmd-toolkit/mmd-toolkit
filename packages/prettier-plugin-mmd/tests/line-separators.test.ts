@@ -2393,6 +2393,11 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     'swimlane-beta LR\n  subgraph O;subgraph I;B["style"];\u2028C[":#x;"];\n    end\n    ;\n  end\n',
   ],
   [
+    "a flowchart title with a direction text and a no-break space before its colon",
+    "flowchart LR\naccTitle\u00a0:   direction TB\nA\n",
+    "flowchart LR\naccTitle: direction TB\n  A\n",
+  ],
+  [
     "the line rule at U+2028 before the colon of accTitle alone on its line",
     "flowchart TD\naccTitle\u2028: style: #abc;z\n",
     "flowchart TD\n  accTitle: style: #abc;z\n",

@@ -135,7 +135,6 @@ flowchart LR
 
 [fixture: indentation/direction-title-gaps-formatted]
 [fixture: indentation/swimlane-direction-title-gaps-formatted]
-[fixture: indentation/direction-title-no-break-space-before-colon-formatted]
 [fixture: indentation/direction-text-split-by-a-directive-kept]
 [fixture: indentation/direction-text-split-by-ignored-semicolon-kept]
 [fixture: indentation/direction-text-value-after-comment-line-kept]
@@ -144,6 +143,7 @@ flowchart LR
 [fixture: indentation/acc-descr-block-direction-text-kept]
 [fixture: indentation/direction-text-kept]
 [fixture: indentation/accessibility-title-direction-text-kept]
+[test: a flowchart title with a direction text and a no-break space before its colon]
 
 入力
 ([indentation/direction-text-kept-input.mmd](../tests/fixtures/flowchart/indentation/direction-text-kept-input.mmd)):
