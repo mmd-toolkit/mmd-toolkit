@@ -13,6 +13,7 @@ import { findC4CommaRespellings } from "./c4-commas.ts"
 import { findClassTagAnnotationRespellings } from "./class-layout.ts"
 import { appendItems, findNodes } from "./collections.ts"
 import { findColorRespellings } from "./color-form.ts"
+import { findErNumberLineRespellings } from "./er-kept-lines.ts"
 import {
   isDirectionRespelledAsTB,
   hasSubgraphWithoutOuterLink,
@@ -879,6 +880,7 @@ export function respellingsOf(source: Source): SourceRespellings {
     findDirectionStatementRespellings(source, map)
     if (source.root.diagramType === "er") {
       findRelationshipRespellings(source, map)
+      findErNumberLineRespellings(source, map)
     }
     if (source.root.diagramType === "packet") {
       findEqualRangeRespellings(source, map)
