@@ -170,9 +170,23 @@ mermaid.js の行の規則（[セミコロン](#スタイル文の末尾のセ�
 最初の行では `"style:#x"` の後ろの `;` を無視しますが、
 つないだ行では `A["x;y"]` の中の `;` を無視し、最初の `;` が区切りとして残って、
 mermaid.js が拒否します。
-`{` より前の部分も、U+2028 か U+2029 まで遡り、その行に残る文も含めて読みます。
+`{` より前の部分も、規則が行の区切りと読む U+2028 か U+2029 まで遡り、
+その行に残る文も含めて読みます。
+ディレクティブやコメント行と一緒に除かれる区切りは、区切りになりません。
 `A["style:#x"] {`、改行、`} B["a;b"]` は、
 つなぐと規則が `a;b` の `;` を無視して、その別名が変わります。
+整形ツールは `{` の前に空白を足し、ほかの空白を取るので、つないだ行は、
+`}` の後ろも含めて、単位の間の空白を除いて読みます。
+`"style:" [ "#x" ] {`、改行、`} B["a;b"]` は、
+つないだ行 `"style:"["#x"] {} B["a;b"]` がその `;` を失うので、
+行を離したままにします。
+詰めるブロックの `{` の前に印字する空白は前後を分けるので、`A["style:"]{`、
+改行、`}B["#x;"]` は `A["style:"] {}B["#x;"]` になります。
+`}` の行が書かれたまま残り、次の空のブロックの `{` を持つときは、
+そうして続くブロックをまとめて判定します。
+`"style:#x" {`、改行、`}1B {`、改行、`}C["a;b"]` は、
+1 行にすると `a;b` の `;` を失うので、行を離したままにします。
+`}B {` のように整形ツールがその行を分けるときは、ブロックごとに判定します。
 規則が、どちらでも同じ `;` を無視するときは、`"style:#x"; B {`、改行、
 `}` のように、行をつなぎます。
 `{` の前の同じ行に、属性ブロックの中の `~` があり、書かれたまま残る行も、
@@ -247,6 +261,14 @@ mermaid.js が拒否します。
 [fixture: attribute-blocks/empty-block-joined-before-a-direction-line-that-moves]
 [fixture: attribute-blocks/written-line-empty-block-trigger-before-the-brace]
 [fixture: attribute-blocks/written-line-empty-block-trigger-on-a-kept-line]
+[fixture: attribute-blocks/written-line-empty-block-trigger-across-units-on-a-kept-line]
+[fixture: attribute-blocks/written-line-empty-block-trigger-that-closing-up-makes]
+[fixture: attribute-blocks/written-line-empty-block-joined-where-the-space-parts]
+[fixture: attribute-blocks/written-line-empty-block-trigger-that-closing-up-makes-after-the-brace]
+[fixture: attribute-blocks/written-line-empty-block-trigger-across-blocks-on-one-line]
+[fixture: attribute-blocks/written-line-empty-block-trigger-across-blocks-on-a-split-line]
+[test: an empty ER attribute block that stays over several lines with U+2028 in a directive between style and # before it]
+[test: an empty ER attribute block printed on one line where U+2029 parts style from # before it]
 [test: an empty ER attribute block printed on one line where U+2028 parts style from # before it]
 [test: an empty ER attribute block that stays over several lines with U+00A0 after its opening brace]
 [test: an empty ER attribute block that stays over several lines with U+2028 after its opening brace]

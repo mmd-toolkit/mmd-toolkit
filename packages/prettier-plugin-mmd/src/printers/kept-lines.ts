@@ -5067,13 +5067,15 @@ function readStatementLines(
  * that it ignores in the segments on their own (see `readStatementLines`).
  * This is the one decision about whether the line breaks of a statement can
  * go. `spaced` holds the offsets before which the printer prints a space that
- * the source does not hold.
+ * the source does not hold, and `unspaced` those of the spaces and tabs that
+ * are left out of the joined line.
  */
 export function joiningChangesIgnoredSemicolon(
   source: Source,
   start: number,
   end: number,
   spaced: ReadonlySet<number> = new Set(),
+  unspaced: ReadonlySet<number> = new Set(),
 ): boolean {
   if (!spansLines(source, start, end)) return false
   const segments: ReadableSegment[] = []
@@ -5085,7 +5087,10 @@ export function joiningChangesIgnoredSemicolon(
   // tabs at the end of the one line and the start of the next, as the joint.
   const printed = segments.map((segment, index) =>
     addSpaces(
-      trimSegment(segment, index > 0, index < segments.length - 1),
+      removeOffsets(
+        trimSegment(segment, index > 0, index < segments.length - 1),
+        unspaced,
+      ),
       spaced,
     ),
   )
@@ -5712,6 +5717,22 @@ function trimSegment(
     text: segment.text.slice(from, to),
     offsets: segment.offsets.slice(from, to),
   }
+}
+
+/** The segment without the characters whose offsets are `removed`. */
+function removeOffsets(
+  segment: ReadableSegment,
+  removed: ReadonlySet<number>,
+): ReadableSegment {
+  if (!segment.offsets.some((offset) => removed.has(offset))) return segment
+  let text = ""
+  const offsets: number[] = []
+  for (const [index, offset] of segment.offsets.entries()) {
+    if (removed.has(offset)) continue
+    text += segment.text[index]
+    offsets.push(offset)
+  }
+  return { text, offsets }
 }
 
 /** The segment with a space before each character whose offset is `spaced`. */

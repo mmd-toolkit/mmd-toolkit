@@ -5118,6 +5118,16 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     'erDiagram\n  A["style:\u2028#x"] {} B["a;b"]\n',
   ],
   [
+    "an empty ER attribute block printed on one line where U+2029 parts style from # before it",
+    'erDiagram\nA["style:\u2029#x"] {\n} B["a;b"]\n',
+    'erDiagram\n  A["style:\u2029#x"] {} B["a;b"]\n',
+  ],
+  [
+    "an empty ER attribute block that stays over several lines with U+2028 in a directive between style and # before it",
+    'erDiagram\nA["style:%%{x\u2028}%%#x"] {\n} B["a;b"]\n',
+    'erDiagram\n  A["style:%%{x\u2028}%%#x"] {\n  } B["a;b"]\n',
+  ],
+  [
     "a kept semicolon after the closing brace of an ER attribute block that U+2028 follows",
     'erDiagram\n"Alpha" { int x "style:#x" };\u2028\n',
     'erDiagram\n  "Alpha" { int x "style:#x" };\u2028\n',
