@@ -42,43 +42,43 @@ export const treemapCases: readonly TreemapCase[] = [
   {
     name: "treemap/title/bare-title-line-separator-directive-comment-touch",
     input: 'treemap\ntitle \u2028 %%{x}%%  %% c  \n\n"A":1\n',
-    output: 'treemap\ntitle\n%%{x}%%%% c\n\n  "A": 1\n',
+    output: 'treemap\ntitle\n%%{x}%% %% c\n\n  "A": 1\n',
     options: {},
   },
   {
     name: "treemap/title/bare-title-paragraph-separator-tabs-directive-comment-touch",
     input: 'treemap\ntitle\t\u2029\t%%{x}%%\t%% c\n\n"A":1\n',
-    output: 'treemap\ntitle\n%%{x}%%%% c\n\n  "A": 1\n',
+    output: 'treemap\ntitle\n%%{x}%% %% c\n\n  "A": 1\n',
     options: {},
   },
   {
     name: "treemap/title/bare-title-line-separator-directive-comment-touch-before-directive-line",
     input: 'treemap\ntitle \u2028 %%{x}%% %% c\n%%{y}%%\n"A":1\n',
-    output: 'treemap\ntitle\n%%{x}%%%% c\n%%{y}%%\n  "A": 1\n',
+    output: 'treemap\ntitle\n%%{x}%% %% c\n%%{y}%%\n  "A": 1\n',
     options: {},
   },
   {
     name: "treemap/title/title-text-line-separator-directive-comment-touch",
     input: 'treemap\ntitle T \u2028 %%{x}%%  %% c\n\n"A":1\n',
-    output: 'treemap\ntitle T\n%%{x}%%%% c\n\n  "A": 1\n',
+    output: 'treemap\ntitle T\n%%{x}%% %% c\n\n  "A": 1\n',
     options: {},
   },
   {
     name: "treemap/title/title-directive-text-line-separator-directive-comment-touch",
     input: 'treemap\ntitle %%{w}%% T \u2028 %%{x}%%  %% c\n\n"A":1\n',
-    output: 'treemap\ntitle %%{w}%% T\n%%{x}%%%% c\n\n  "A": 1\n',
+    output: 'treemap\ntitle %%{w}%% T\n%%{x}%% %% c\n\n  "A": 1\n',
     options: {},
   },
   {
     name: "treemap/title/acctitle-text-line-separator-directive-comment-touch",
     input: 'treemap\naccTitle: T \u2028 %%{x}%%  %% c\n\n"A":1\n',
-    output: 'treemap\naccTitle: T\n%%{x}%%%% c\n\n  "A": 1\n',
+    output: 'treemap\naccTitle: T\n%%{x}%% %% c\n\n  "A": 1\n',
     options: {},
   },
   {
     name: "treemap/title/acctitle-bare-line-separator-directive-comment-touch",
     input: 'treemap\naccTitle: \u2028 %%{x}%%  %% c\n\n"A":1\n',
-    output: 'treemap\naccTitle:\n%%{x}%%%% c\n\n  "A": 1\n',
+    output: 'treemap\naccTitle:\n%%{x}%% %% c\n\n  "A": 1\n',
     options: {},
   },
   {
@@ -114,7 +114,7 @@ export const treemapCases: readonly TreemapCase[] = [
   {
     name: "treemap/title/acctitle-directive-text-line-separator-directive-comment-moved",
     input: 'treemap\naccTitle: %%{w}%% T \u2028%%{x}%% %% c\n\n"A":1\n',
-    output: 'treemap\naccTitle: %%{w}%% T\n%%{x}%%%% c\n\n  "A": 1\n',
+    output: 'treemap\naccTitle: %%{w}%% T\n%%{x}%% %% c\n\n  "A": 1\n',
     options: {},
   },
   {
@@ -126,7 +126,7 @@ export const treemapCases: readonly TreemapCase[] = [
   {
     name: "treemap/title/bare-title-line-separator-directive-comment-before-whitespace-line-moved",
     input: 'treemap\ntitle \u2028 %%{x}%%  %% c\n  \n"A":1\n',
-    output: 'treemap\ntitle\n%%{x}%%%% c\n\n  "A": 1\n',
+    output: 'treemap\ntitle\n%%{x}%% %% c\n\n  "A": 1\n',
     options: {},
   },
   {
@@ -150,13 +150,13 @@ export const treemapCases: readonly TreemapCase[] = [
   {
     name: "treemap/title/bare-title-directive-before-line-separator-directive-comment-before-empty-line-one-space",
     input: 'treemap\ntitle %%{w}%% \u2028 %%{x}%%  %% c\n\n"A":1\n',
-    output: 'treemap\ntitle %%{w}%%\n%%{x}%%%% c\n\n  "A": 1\n',
+    output: 'treemap\ntitle %%{w}%%\n%%{x}%% %% c\n\n  "A": 1\n',
     options: {},
   },
   {
     name: "treemap/title/acctitle-directive-text-line-separator-directive-comment-before-empty-line-one-space",
     input: 'treemap\naccTitle: %%{w}%% T \u2028 %%{x}%%  %% c\n\n"A":1\n',
-    output: 'treemap\naccTitle: %%{w}%% T\n%%{x}%%%% c\n\n  "A": 1\n',
+    output: 'treemap\naccTitle: %%{w}%% T\n%%{x}%% %% c\n\n  "A": 1\n',
     options: {},
   },
   {
@@ -174,55 +174,55 @@ export const treemapCases: readonly TreemapCase[] = [
   {
     name: "treemap/title/title-text-line-separator-directive-comment-touch-before-directive-line",
     input: 'treemap\ntitle T \u2028 %%{x}%%  %% c\n%%{y}%%\n"A":1\n',
-    output: 'treemap\ntitle T\n%%{x}%%%% c\n%%{y}%%\n  "A": 1\n',
+    output: 'treemap\ntitle T\n%%{x}%% %% c\n%%{y}%%\n  "A": 1\n',
     options: {},
   },
   {
     name: "treemap/title/acctitle-text-line-separator-directive-comment-touch-before-directive-line",
     input: 'treemap\naccTitle: T \u2028 %%{x}%%  %% c\n%%{y}%%\n"A":1\n',
-    output: 'treemap\naccTitle: T\n%%{x}%%%% c\n%%{y}%%\n  "A": 1\n',
+    output: 'treemap\naccTitle: T\n%%{x}%% %% c\n%%{y}%%\n  "A": 1\n',
     options: {},
   },
   {
     name: "treemap/title/bare-title-paragraph-separator-directive-comment-touch-before-directive-line",
     input: 'treemap\ntitle \u2029 %%{x}%%  %% c\n%%{y}%%\n"A":1\n',
-    output: 'treemap\ntitle\n%%{x}%%%% c\n%%{y}%%\n  "A": 1\n',
+    output: 'treemap\ntitle\n%%{x}%% %% c\n%%{y}%%\n  "A": 1\n',
     options: {},
   },
   {
     name: "treemap/title/bare-title-line-separator-directive-comment-touch-before-touching-directives-line",
     input: 'treemap\ntitle \u2028 %%{x}%%  %% c\n%%{y}%%%%{z}%%\n"A":1\n',
-    output: 'treemap\ntitle\n%%{x}%%%% c\n%%{y}%%%%{z}%%\n  "A": 1\n',
+    output: 'treemap\ntitle\n%%{x}%% %% c\n%%{y}%%%%{z}%%\n  "A": 1\n',
     options: {},
   },
   {
     name: "treemap/title/title-text-line-separator-directive-comment-touch-before-empty-line-and-directive-line-with-trailing-blanks",
     input: 'treemap\ntitle T \u2028 %%{x}%%  %% c\n\n%%{y}%% \n"A":1\n',
-    output: 'treemap\ntitle T\n%%{x}%%%% c\n\n%%{y}%%\n  "A": 1\n',
+    output: 'treemap\ntitle T\n%%{x}%% %% c\n\n%%{y}%%\n  "A": 1\n',
     options: {},
   },
   {
     name: "treemap/title/title-text-line-separator-directive-comment-touch-before-empty-line-and-indented-directive-line",
     input: 'treemap\ntitle T \u2028 %%{x}%%  %% c\n\n  %%{y}%%\n"A":1\n',
-    output: 'treemap\ntitle T\n%%{x}%%%% c\n\n%%{y}%%\n  "A": 1\n',
+    output: 'treemap\ntitle T\n%%{x}%% %% c\n\n%%{y}%%\n  "A": 1\n',
     options: {},
   },
   {
     name: "treemap/title/title-text-line-separator-directive-comment-touch-before-empty-line-and-directive-line-with-two-directives",
     input: 'treemap\ntitle T \u2028 %%{x}%%  %% c\n\n%%{y}%% %%{z}%%\n"A":1\n',
-    output: 'treemap\ntitle T\n%%{x}%%%% c\n\n%%{y}%%%%{z}%%\n  "A": 1\n',
+    output: 'treemap\ntitle T\n%%{x}%% %% c\n\n%%{y}%%%%{z}%%\n  "A": 1\n',
     options: {},
   },
   {
     name: "treemap/title/acctitle-text-paragraph-separator-directive-comment-touch-before-empty-line-and-directive-line-with-trailing-blanks",
     input: 'treemap\naccTitle: T \u2029 %%{x}%%  %% c\n\n%%{y}%% \n"A":1\n',
-    output: 'treemap\naccTitle: T\n%%{x}%%%% c\n\n%%{y}%%\n  "A": 1\n',
+    output: 'treemap\naccTitle: T\n%%{x}%% %% c\n\n%%{y}%%\n  "A": 1\n',
     options: {},
   },
   {
     name: "treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-trailing-blanks-moved",
     input: 'treemap\ntitle T \u2028 %%{x}%%  %% c\n%%{y}%% \n"A":1\n',
-    output: 'treemap\ntitle T\n%%{x}%%%% c\n%%{y}%%\n  "A": 1\n',
+    output: 'treemap\ntitle T\n%%{x}%% %% c\n%%{y}%%\n  "A": 1\n',
     options: {},
   },
   {
@@ -234,19 +234,19 @@ export const treemapCases: readonly TreemapCase[] = [
   {
     name: "treemap/title/title-text-line-separator-directive-comment-before-indented-directive-line-moved",
     input: 'treemap\ntitle T \u2028 %%{x}%%  %% c\n  %%{y}%%\n"A":1\n',
-    output: 'treemap\ntitle T\n%%{x}%%%% c\n%%{y}%%\n  "A": 1\n',
+    output: 'treemap\ntitle T\n%%{x}%% %% c\n%%{y}%%\n  "A": 1\n',
     options: {},
   },
   {
     name: "treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-two-directives-moved",
     input: 'treemap\ntitle T \u2028 %%{x}%%  %% c\n%%{y}%% %%{z}%%\n"A":1\n',
-    output: 'treemap\ntitle T\n%%{x}%%%% c\n%%{y}%%%%{z}%%\n  "A": 1\n',
+    output: 'treemap\ntitle T\n%%{x}%% %% c\n%%{y}%%%%{z}%%\n  "A": 1\n',
     options: {},
   },
   {
     name: "treemap/title/acctitle-text-paragraph-separator-directive-comment-before-directive-line-with-trailing-blanks-moved",
     input: 'treemap\naccTitle: T \u2029 %%{x}%%  %% c\n%%{y}%% \n"A":1\n',
-    output: 'treemap\naccTitle: T\n%%{x}%%%% c\n%%{y}%%\n  "A": 1\n',
+    output: 'treemap\naccTitle: T\n%%{x}%% %% c\n%%{y}%%\n  "A": 1\n',
     options: {},
   },
   {
@@ -300,13 +300,13 @@ export const treemapCases: readonly TreemapCase[] = [
   {
     name: "treemap/title/title-text-directive-before-line-separator-directive-comment-before-empty-line-one-space",
     input: 'treemap\ntitle T %%{w}%% \u2028 %%{x}%%  %% c\n\n"A":1\n',
-    output: 'treemap\ntitle T %%{w}%%\n%%{x}%%%% c\n\n  "A": 1\n',
+    output: 'treemap\ntitle T %%{w}%%\n%%{x}%% %% c\n\n  "A": 1\n',
     options: {},
   },
   {
     name: "treemap/title/title-text-directive-before-paragraph-separator-directive-comment-before-empty-line-one-space",
     input: 'treemap\ntitle T %%{w}%% \u2029 %%{x}%%  %% c\n\n"A":1\n',
-    output: 'treemap\ntitle T %%{w}%%\n%%{x}%%%% c\n\n  "A": 1\n',
+    output: 'treemap\ntitle T %%{w}%%\n%%{x}%% %% c\n\n  "A": 1\n',
     options: {},
   },
   {
@@ -423,6 +423,12 @@ export const treemapCases: readonly TreemapCase[] = [
     options: {},
   },
   {
+    name: "treemap/semicolons/rows-kept-with-a-separator-after-an-ignored-semicolon",
+    input: 'treemap\n"style:#x;\u2028a":1 "b":2\n',
+    output: 'treemap\n"style:#x;\u2028a":1 "b":2\n',
+    options: {},
+  },
+  {
     name: "treemap/semicolons/protected-later-atom",
     input: 'treemap\n"Protected"\n:3\n:::zz\nclassDef zz color:#red;;',
     output: 'treemap\n  "Protected": 3:::zz\n  classDef zz color:#red;;\n',
@@ -473,13 +479,13 @@ export const treemapCases: readonly TreemapCase[] = [
   {
     name: "treemap/title/title-text-ignored-semicolon-line-separator-directive-comment-moved",
     input: 'treemap\ntitle style:#x; \u2028 %%{x}%%  %% c\n\n"A":1\n',
-    output: 'treemap\ntitle style:#x;\n%%{x}%%%% c\n\n  "A": 1\n',
+    output: 'treemap\ntitle style:#x;\n%%{x}%% %% c\n\n  "A": 1\n',
     options: {},
   },
   {
     name: "treemap/title/title-text-two-ignored-semicolons-line-separator-directive-comment-moved",
     input: 'treemap\ntitle style classDef:#x;; \u2028 %%{x}%%  %% c\n\n"A":1\n',
-    output: 'treemap\ntitle style classDef:#x;;\n%%{x}%%%% c\n\n  "A": 1\n',
+    output: 'treemap\ntitle style classDef:#x;;\n%%{x}%% %% c\n\n  "A": 1\n',
     options: {},
   },
   {

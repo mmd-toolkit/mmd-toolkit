@@ -8,7 +8,9 @@
  * - the style is written into the `style` attribute of the element that has
  *   the class or the id: mermaid.js takes the key of the style, the text before
  *   its first `:` without the whitespace that `trim` takes off, and only
- *   `white-space` in lowercase is the property;
+ *   `white-space` in lowercase is the property. In a block diagram, a style
+ *   that starts with `color:` or `text-align:` is written whole into the
+ *   attribute of the label, which CSS reads (see `declaresInLabelStyle`);
  * - the `classDef` is a rule of the style sheet, which CSS reads: a CSS escape,
  *   a comment, the case of the name, and `white-space-collapse` count. The rule
  *   reaches an element that has the class, whether the diagram writes the class
@@ -125,6 +127,11 @@ const treemapLeafClasses = ["treemapNode", "treemapLeafGroup"]
 interface StyledTarget {
   /** The id that `class` and `style` statements name it by; null where none can. */
   readonly id: string | null
+  /**
+   * Whether the styles that a `style` of its id writes on its element reach its
+   * texts: not those of a block arrow, which are on the arrow, not on the label.
+   */
+  readonly isReachedByElementStyles: boolean
   /** The classes that it names itself, as the `:::` of a treemap and the `default` of an entity do. */
   readonly classes: readonly string[]
   /**
@@ -163,6 +170,8 @@ interface StyleFacts {
   readonly classesById: Map<string, Set<string>>
   /** The ids that a `style` naming the property is written for. */
   readonly styledIds: Set<string>
+  /** The ids of a block diagram that a `style` declaring it for the label is written for. */
+  readonly labelStyledIds: Set<string>
   readonly targets: StyledTarget[]
 }
 
@@ -182,7 +191,9 @@ const styledTextsBySource = new WeakMap<Source, StyledTexts>()
  * Runs of whitespace in a text that are drawn the same):
  *
  * - the label of a shape of a block diagram, by a `classDef` of its class, of
- *   `default`, or of a class that mermaid.js gives, and by a `style` of its id;
+ *   `default`, or of a class that mermaid.js gives, and by a `style` of its id:
+ *   a style of the label (`color:…`, `text-align:…`) that declares it, or, but
+ *   for a block arrow, a style that names the property;
  * - the title of a flow of an agentflow diagram, by a `classDef` of its class,
  *   written with `class` or with `:::` after the id, or of a class that
  *   mermaid.js gives, and by a `style` of its id;
@@ -203,6 +214,7 @@ export function findStyledTexts(source: Source): StyledTexts {
       ruleStatements: new Map(),
       classesById: new Map(),
       styledIds: new Set(),
+      labelStyledIds: new Set(),
       targets: [],
     }
     traverseNodes(source.root, {
@@ -249,7 +261,9 @@ function isReachedByStyles(
     ) ||
     target.ownClasses.some((name) => rules.classes.has(name)) ||
     (target.isLeaf && isReachedThroughLeafNumber(target, rules)) ||
-    (target.id !== null && facts.styledIds.has(target.id))
+    (target.id !== null &&
+      (facts.labelStyledIds.has(target.id) ||
+        (target.isReachedByElementStyles && facts.styledIds.has(target.id))))
   )
 }
 
@@ -443,6 +457,32 @@ function namesPropertyInAttributeOf(
 }
 
 /**
+ * Whether the styles of the statement that mermaid.js puts in the style of the
+ * label of a block, those that start with `color:` or `text-align:`, declare
+ * `white-space`. It joins them with `;` into one attribute that CSS reads, so
+ * `color:red;white-space:pre` declares it, though the key of that style is
+ * `color`.
+ */
+function declaresInLabelStyle(
+  source: Source,
+  styles: readonly (Node | null)[],
+): boolean {
+  const labelStyle = styles
+    .filter((style) => style !== null)
+    .flatMap((style) => splitAtCommas(textRead(source, ...style.range)))
+    .filter(
+      (style) => style.startsWith("color:") || style.startsWith("text-align:"),
+    )
+    .join(";")
+  return (
+    findWhiteSpaceDeclarations(decodeEntities(labelStyle), {
+      startsIn: "rule",
+      readsStylisComments: false,
+    }).length > 0
+  )
+}
+
+/**
  * The parts of a text between the `,` that no `\` escapes. A treemap holds the
  * whole style of a `classDef` as one literal, and reads each part as a style.
  */
@@ -550,18 +590,27 @@ function collectBlockStyles(
         }
       }
       break
-    case "BlockStyleStatement":
+    case "BlockStyleStatement": {
+      const id = trimBlanksAtEnd(textRead(source, ...node.id.range))
       if (namesPropertyInAttributeOf(source, node.styles)) {
-        facts.styledIds.add(trimBlanksAtEnd(textRead(source, ...node.id.range)))
+        facts.styledIds.add(id)
+      }
+      if (declaresInLabelStyle(source, node.styles)) {
+        facts.labelStyledIds.add(id)
       }
       break
+    }
     case "BlockNode":
-      if (node.shape?.type === "BlockShape") {
+      if (
+        node.shape?.type === "BlockShape" ||
+        node.shape?.type === "BlockArrowShape"
+      ) {
         facts.targets.push({
           id: trimBlanksAtEnd(textRead(source, ...node.id.range)),
           classes: [],
           writtenInRule: true,
           ownClasses: blockShapeClasses,
+          isReachedByElementStyles: node.shape.type === "BlockShape",
           isLeaf: false,
           texts: [node.shape.label.range],
         })
@@ -622,6 +671,7 @@ function collectAgentflowStyles(
           classes: [],
           writtenInRule: true,
           ownClasses: agentflowFlowClasses,
+          isReachedByElementStyles: true,
           isLeaf: false,
           texts: [node.title.range],
         })
@@ -705,6 +755,7 @@ function collectErStyles(source: Source, node: Node, facts: StyleFacts): void {
           classes: ["default"],
           writtenInRule: false,
           ownClasses: [],
+          isReachedByElementStyles: true,
           isLeaf: false,
           texts: node.attributes.flatMap((attribute) =>
             attribute.type === "ErAttribute" ? [attribute.dataType.range] : [],
@@ -749,6 +800,7 @@ function collectTreemapStyles(
           node.type === "TreemapSection"
             ? treemapSectionClasses
             : treemapLeafClasses,
+        isReachedByElementStyles: false,
         isLeaf: node.type === "TreemapLeaf",
         texts: [node.name.range],
       })

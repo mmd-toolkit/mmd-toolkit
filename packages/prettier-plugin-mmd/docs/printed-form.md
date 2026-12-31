@@ -1139,7 +1139,14 @@ as part of an HTML attribute (see
 - In `includes` and `excludes` of a Gantt chart, an empty item is left out with
   its comma: `includes ,a,` is `includes a`. Such a comma separates nothing, and
   Prettier leaves it out of the arguments of GraphQL, where it means nothing
-  either. A list of commas alone is one comma, since the statement needs a list.
+  either. A list of commas alone is one comma, since the statement needs a list,
+  and a comma that ends a directive that is not closed stays.
+- In the list of a `class` statement of an agentflow diagram, an empty item is
+  left out with its comma: `class ,A,,B, c` is `class A,B c`. Such a comma
+  separates nothing, and Prettier leaves it out of the arguments of GraphQL,
+  where it means nothing either. A list of commas alone is one comma, since the
+  statement needs a list, and a comma that ends a directive that is not closed
+  stays.
 - A commit message of a gitGraph written as a bare string is printed after
   `msg:`: `commit "fix"` is `commit msg: "fix"`. Every version that counts that
   accepts the bare string draws the two forms the same, except where the added
@@ -1294,11 +1301,6 @@ Until it does, the document of the diagram type says what it prints.
   and after the first in CSS. The formatter prints it so in every diagram type
   but treemap, treeView, and Venn diagrams (see
   [Directives between two statements](./compatibility.md#directives-between-two-statements)).
-- In the list of a `class` statement of an agentflow diagram, an empty item is
-  left out with its comma: `class ,A,,B, c` is `class A,B c`. Such a comma
-  separates nothing, and Prettier leaves it out of the arguments of GraphQL,
-  where it means nothing either. A list of commas alone is one comma, since the
-  statement needs a list.
 - A direction written as `<` or `^` in the header of an agentflow diagram, whose
   word no example of an agentflow header writes, is printed as the word, as rule
   3 prints `>` and `v` as `LR` and `TB`: `agentflow-beta <` is
@@ -1449,14 +1451,15 @@ are:
   over lines, which become spaces, defined in
   [Multi-line values](./kanban.md#multi-line-values) and
   [Multi-line texts](./mindmap.md#multi-line-texts);
-- the spaces and tabs at the end of the lines of a description block, defined in
+- the spaces, tabs, and form feeds at the end of the lines of a description
+  block, defined in
   [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block);
 - in a member that a subgraph or a flow takes from a description, the
-  indentation of the lines, the spaces and tabs at their ends, the number of
-  empty lines in a row, and the runs of spaces and tabs in a text of one line,
-  and the member being left out where it becomes equal to another of its
-  subgraph or flow, or to one of an earlier subgraph or flow or of the `global`
-  body, defined in
+  indentation of the lines, the spaces, tabs, and form feeds at their ends, the
+  number of empty lines in a row, and the runs of spaces and tabs in a text of
+  one line, and the member being left out where it becomes equal to another of
+  its subgraph or flow, or to one of an earlier subgraph or flow or of the
+  `global` body, defined in
   [Description blocks inside a subgraph or a flow](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow);
 - the runs of spaces and tabs inside the texts that mermaid.js draws without
   them: titles, accessibility descriptions, and the labels of the diagram types

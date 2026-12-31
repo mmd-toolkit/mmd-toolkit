@@ -684,12 +684,13 @@ Prettier は、JavaScript の文の間の連続する空行を 1 つにするの
 [fixture: periods-and-events/directive-line-inside]
 [fixture: periods-and-events/continuation-trivia]
 
-period の後ろのコメントは行に残し、
-前に書かれた空白は period の一部なので書かれたままです。
-period に接するコメントは、ほかの接するコメントと同じく、
-前に空白を 1 つ置きます。
-ただし、`title` か `section` の語だけの period に接するコメントは、
-接したままです（[コメント](#コメント)を参照）。
+period の後ろのコメントは行に残し、前に空白を 1 つ置きます。
+前に書かれた空白が period の一部であっても同じです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、ほかのコメントの前と同じく、
+この空白を与えます。
+`title` か `section` の語だけの period の後ろのコメントは、
+接していてもいなくても、
+前に書かれたものを保ちます（[コメント](#コメント)を参照）。
 
 [fixture: periods-and-events/comment-after-period]
 
@@ -1071,13 +1072,13 @@ Prettier が行末の空白とタブを落とすのと同じく、そこに何�
 [fixture: titles-and-sections/title-tabs-after-ignored-semicolon-at-line-end]
 
 後ろの行に書かれた値は、キーワードの後ろに寄せて 1 行にします。
-間にコメント行があるときは、
-その文を書かれたまま印字します（[複数行の文](#複数行の文)を参照）。
+間にコメント行があるときは行を残し、
+title は字下げします（[複数行の文](#複数行の文)を参照）。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: titles-and-sections/value-on-next-line]
-[fixture: titles-and-sections/comment-line-inside-kept]
+[fixture: titles-and-sections/comment-line-inside-title-indented]
 
 値が、2 文字以上の空白に続く `#` で始まる title は、書かれたままにします。
 `title` の後に、空白 2 つか、タブと空白か、改行と字下げがあり、
@@ -1397,7 +1398,7 @@ timeline について対象にする版は、
 その中のブロックが終わる行の文をつなぐときは、
 それらの文のブロックはすべて書かれたまま残ります。
 そこにある period は、後の行の event も文に含みます。
-詳しくは
+詳しくは、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照してください。
 これらの文より後の行をつなぐコメント行があっても、ブロックは整形します。
@@ -1700,17 +1701,36 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 [fixture: multi-line-statements/accessibility-trivia-continuations]
 [fixture: timeline/multi-line-statements/directive-star-interior-moved]
 
-title と section、event テキストの続きでは、
-複数行の注釈を含む配置を元のまま保ちます。
-ただし、ディレクティブの後で行をつなぐ場合を除きます。
-詳しくは [title と section](#title-と-section) と
-[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
-を参照してください。
+`title` より後ろの行で始まり、改行を残す title は、
+アクセシビリティの title と同じく、その行と前のコメント行を 1 段深くします。
+コメント行の後ろの event の本文も同じです。
+その字下げは本文の先頭の空白で、
+描画には現れません（詳しくは
+[確かめ方と、Db を変える整形](./printed-form.ja.md#確かめ方とdb-を変える整形)
+を参照）。
+そのような event の本文は、前に書かれた空白とタブを除いて印字します。
+行がどう書かれていても、字下げが同じになるようにするためです。
+本文がディレクティブで始まる場合も同じです。
+宣言された `white-space` が本文に届く場合も、同じです。
+mermaid.js は event を語ごとに描き、行の両端の空白は描かないからです。
+宣言された `white-space` が届く title と、行が `#` で始まる title は、
+字下げが描画に現れるので、行を書かれたままにします。
+空白だけの title と event も書かれたままにします。
+字下げするテキストがないからです。
+section も行を書かれたままにします。
+mermaid.js は section の名前を比べるので、字下げすると別の名前になります。
 
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 [fixture: multi-line-statements/line-rule-first-hash-after-colon-kept]
-[fixture: multi-line-statements/comment-line-inside-kept]
-[fixture: multi-line-statements/directive-inside-kept]
+[fixture: multi-line-statements/comment-line-inside-indented]
+[fixture: multi-line-statements/directive-inside-title-indented]
+[fixture: multi-line-statements/comment-before-whitespace-event-kept]
+[fixture: multi-line-statements/comment-with-semicolon-inside-title-indented]
+[fixture: multi-line-statements/comment-line-before-indented-event]
+[fixture: multi-line-statements/comment-line-before-directive-event-indented]
+[fixture: multi-line-statements/comment-line-before-event-white-space-indented]
+[fixture: multi-line-statements/comment-line-inside-title-white-space-kept]
+[fixture: multi-line-statements/comment-line-inside-title-whitespace-kept]
 
 event の `:` の後ろの隙間は、行をつなぐと、
 行の規則が無視する `;` が変わる所では、改行でも U+2028 でもコメント行でも、
@@ -1752,6 +1772,8 @@ Prettier は、キーの `:` の後ろに空白 1 つを置きます。
 行をつなぐときも、この空白 1 つの形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 title、section、period、event は、改行が残る場合、書かれたままにします。
+ただし、キーワードより後の行にある title と、コメント行の後の event は、
+上で述べたとおり字下げします。
 [1 行 1 文](#1-行-1-文)を参照してください。
 
 [fixture: multi-line-statements/semicolon-joining-changes-kept]
@@ -1790,7 +1812,7 @@ timeline
 ```
 
 入力
-([multi-line-statements/comment-line-inside-kept-input.mmd](../tests/fixtures/timeline/multi-line-statements/comment-line-inside-kept-input.mmd)):
+([multi-line-statements/comment-line-inside-indented-input.mmd](../tests/fixtures/timeline/multi-line-statements/comment-line-inside-indented-input.mmd)):
 
 ```mmd
 timeline
@@ -1806,19 +1828,19 @@ a :
 ```
 
 出力
-([multi-line-statements/comment-line-inside-kept-output.mmd](../tests/fixtures/timeline/multi-line-statements/comment-line-inside-kept-output.mmd)):
+([multi-line-statements/comment-line-inside-indented-output.mmd](../tests/fixtures/timeline/multi-line-statements/comment-line-inside-indented-output.mmd)):
 
 ```mmd
 timeline
   title
-%% c
-T
+    %% c
+    T
   accTitle:
     %% d
     T
   a :
-%% e
-  f
+    %% e
+    f
 ```
 
 ### 複数行の値
@@ -1842,9 +1864,13 @@ Db の設定処理はこの字下げを捨てるので、section の中でも、
 `accDescr` ブロック内の行は、
 [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
 に従って出力します。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白、タブ、フォームフィードは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードは、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -1854,16 +1880,16 @@ Db の設定処理はこの字下げを捨てるので、section の中でも、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の空白、
+タブ、フォームフィードの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
-U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
-行末の空白とタブを残します。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、行末の空白、
+タブ、フォームフィードを残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
-詳しくは
+詳しくは、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照してください。
 方向を持つ timeline で、そうしたコメント行が、見出しの行の文か、
@@ -1895,7 +1921,9 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+テキストの行末の、空白、タブ、
+フォームフィードでない空白文字（たとえば no-break space）を、
+書かれたまま残します。
 ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
 空白やタブがその位置にあるときと同じ形で印字します。
 規則 1 は、テキストの行の間の改行を残します。
@@ -2111,7 +2139,8 @@ Prettier はテキストを改行 1 つで終えます。
 
 ヘッダーや方向の後ろ、アクセシビリティブロックの `}` の後ろ、
 period の後ろのコメントは、その行に残します。
-period の後ろを除き、空白が書かれていれば空白 1 つにします。
+`title` か `section` の語だけの後ろを除き、
+空白が書かれていれば空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
@@ -2125,9 +2154,16 @@ Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 その版の描くテキストが変わるためです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
-period の後ろでは、`#` の前に書かれた空白は period の一部なので、
-書かれたままです（[period と event](#period-と-event)を参照）。
+period の後ろの `#` の前の空白とタブは period の一部ですが、
+空白 1 つにします（[period と event](#period-と-event)を参照）。
+ヘッダーの行で U+2028 か U+2029 に続くコメントはコメント行で、
+次の行をつなぎます。
+そのため、
+行を書かれたまま残します（詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照）。
 
+[test: timeline: a header that a comment line after U+2028 joins to a period]
 [fixture: comments/after-header] [fixture: comments/after-header-glued]
 [fixture: comments/after-header-percent] [fixture: comments/after-period]
 [fixture: comments/after-description-block]
@@ -2179,7 +2215,7 @@ e# f
 ```mmd
 timeline
   a # c
-  b  #d
+  b #d
   e # f
 ```
 
@@ -2523,6 +2559,9 @@ period の前でも同じです（詳しくは、
 行頭に書かれたディレクティブはそこにとどまり、前に空白が書かれていれば、
 ほかのテキストと同じく空白 1 つにします。
 ディレクティブは、文のほかの行の字下げでは印字しません。
+ディレクティブはイベントの行の中にあり、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は行の中のテキストを保ちます。
+Prettier もテキストの中を字下げしません。
 
 [test: timeline: an event that a comment after U+2028 joins to a directive line, with an event after it]
 [test: timeline: an event that a comment alone after U+2028 joins to a directive line, with an event after it]

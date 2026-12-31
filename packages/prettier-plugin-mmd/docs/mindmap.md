@@ -957,13 +957,14 @@ whitespace is written on each side of it: where it is, one space stands there,
 and where it touches, it keeps touching. A directive that ends the line has one
 space before it also where it touches, except at the places that
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
-names, such as after a class that the CSS of the diagram can read. A directive
-right after the opener of a shape or right before its closer is no unit of the
-line but takes part in the text of the shape, and the paragraph on it below says
-what stays there. The directives that end the text of a shape, of an icon, or of
-a class are printed with one space before each that has spaces or tabs before
-it, and the spaces and tabs after the last one are left out, whatever the spaces
-and tabs at the end of the line (see
+names, such as after a class that the CSS of the diagram can read, and one at
+the start of the text of an icon has one space after it, as said below. A
+directive right after the opener of a shape or right before its closer is no
+unit of the line but takes part in the text of the shape, and the paragraph on
+it below says what stays there. The directives that end the text of a shape, of
+an icon, or of a class are printed with one space before each that has spaces or
+tabs before it, and the spaces and tabs after the last one are left out,
+whatever the spaces and tabs at the end of the line (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 A directive is a mark of the kind of a block comment, and Prettier prints a
 block comment that follows something on its line with one space before it and
@@ -1058,6 +1059,16 @@ A directive between two units stays where it is, and a directive inside a text
 is part of the text.
 
 [fixture: directives/between-units] [fixture: directives/inside-a-text]
+
+A directive at the start of the text of an icon has one space before the word
+that touches it (`::icon(%%{init: {}}%%x)` prints `::icon(%%{init: {}}%% x)`),
+as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it: Prettier
+prints `x = [/*c*/1];` as `x = [/*c*/ 1];`. Where the CSS of the diagram can
+read the class text, the line stays as written (see
+[Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
+
+[fixture: directives/directive-at-the-start-of-an-icon-spaced] [fixture:
+directives/directive-at-the-start-of-an-icon-with-a-run-spaced]
 
 A directive right after the opener of a shape, or right before its closer, stays
 touching the bare text of the shape, and the spaces and tabs between them stay
