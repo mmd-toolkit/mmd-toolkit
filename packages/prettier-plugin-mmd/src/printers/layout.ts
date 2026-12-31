@@ -1511,6 +1511,9 @@ function findItemsForOwnLine(
       separated ||= isLineSeparator(source.text[position])
       position++
     }
+    // A block that is not closed ends at its `{` where a comment takes the
+    // `}`: what stands after it is printed as what follows the statement.
+    if (position >= block.range[1]) break
     const directive = findClosedDirectiveRangeStartingAt(source, position)
     const item = findTriviaAt(source, position)
     let to: number
