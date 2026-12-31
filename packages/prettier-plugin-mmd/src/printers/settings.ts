@@ -527,7 +527,7 @@ const lengthlessLayouts: ReadonlySet<unknown> = new Set([
  */
 function findLayout(
   source: Source,
-  key: "agentflow" | "usecase" | "flowchart",
+  key: "agentflow" | "usecase" | "flowchart" | "swimlane",
 ): unknown {
   const configuration = findConfiguration(source)
   const settings = configuration[key]
@@ -545,7 +545,7 @@ function findLayout(
  */
 export function settingsSelectArrowLengths(
   source: Source,
-  key: "agentflow" | "usecase" | "flowchart",
+  key: "agentflow" | "usecase" | "flowchart" | "swimlane",
 ): boolean {
   if (mayMisreadSettings(source)) return true
   const layout = findLayout(source, key)
@@ -562,7 +562,7 @@ export function settingsSelectArrowLengths(
  */
 export function settingsSelectDagre(
   source: Source,
-  key: "agentflow" | "flowchart",
+  key: "agentflow" | "flowchart" | "swimlane",
 ): boolean {
   return (
     mayMisreadSettings(source) ||

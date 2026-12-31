@@ -7459,7 +7459,10 @@ mermaid.js の文書の例は、この文に `TB` を 3 回書き、`TD` は書�
 外とつながらない subgraph の中に、何段目であっても、
 (ヘッダーについて上に書いた意味で) 自分の向きがなく、メンバーがあり、
 外とつながらない subgraph があるときは、`TD` のまま残します。
-テキストが `layout: dagre` を設定するときは、
+テキストが dagre を選ぶとき、つまり図の種類のキー（`flowchart`、
+swimlane の図では `swimlane`）の下の `layout` があればそれ、
+なければ最上位の `layout` が、`dagre` か、
+mermaid.js が登録していない名前のときは、
 subgraph が自分の id を持っていても変わりません。
 そのとき、12.3.0 がここではそれを違って並べるからです。
 対象にする版の一部は、`TD` と `TB` で内側を違って並べます。
@@ -7480,13 +7483,15 @@ subgraph が自分の id を持っていても変わりません。
 空白文字 2 つ以上の後に書くと ([subgraph のヘッダー](#subgraph-のヘッダー))、
 対象にする版の一部では生成される id で、12.x では名前そのものが id です。
 そのため、生成される id で上の条件が成り立つか、
-テキストが `layout: dagre` を設定していて名前そのものの id で成り立てば、
+テキストが dagre を選んでいて名前そのものの id で成り立てば、
 `TD` のまま残します。
 `subgraph P` が `subgraph  S` と `direction TD` を持ち、
 後に `subGraph0 --> Z` があるとき、
 この接続が `P` を外につなぐのは id が生成される場合だけなので、
-`TD` を残すのはテキストが `layout: dagre` を設定するときだけです。
+`TD` を残すのはテキストが dagre を選ぶときだけです。
 そのとき 12.x は、`TD` があると `S` を違って並べます。
+整形ツールが設定を読み落とすかもしれないテキスト（読み込めない frontmatter、
+または `%%}%%` を含む行）は、dagre を選ぶものとして扱います。
 ほかの値と、mermaid.js が読まないテキストは、書かれたまま残します。
 
 [fixture: direction/statement-td-holding-spaced-titled-name-linked-by-name]
@@ -7500,6 +7505,8 @@ subgraph が自分の id を持っていても変わりません。
 [fixture: direction/statement-td-after-text-td]
 [fixture: direction/statement-td-holding-spaced-name-generated-id-edge-without-dagre]
 [fixture: direction/statement-td-holding-spaced-name-linked-inside-without-dagre]
+[fixture: direction/swimlane-statement-td-kept-holding-subgraph-inside-one-with-its-id-with-swimlane-dagre]
+[fixture: direction/swimlane-statement-td-printed-tb-holding-subgraph-inside-one-with-its-id-with-flowchart-dagre]
 
 入力
 ([direction/statement-td-printed-tb-input.mmd](../tests/fixtures/flowchart/direction/statement-td-printed-tb-input.mmd)):
@@ -7556,6 +7563,8 @@ direction/swimlane-statement-td-kept-holding-subgraph-with-a-later-direction]
 [fixture: direction/statement-td-in-both-subgraphs-with-the-outer-id] [fixture:
 direction/swimlane-statement-td-before-another-in-the-outer-subgraph]
 [fixture: direction/statement-td-kept-holding-subgraph-inside-one-with-its-id-without-dagre]
+[fixture: direction/statement-td-kept-holding-subgraph-inside-one-with-its-id-with-an-unloaded-frontmatter]
+[fixture: direction/statement-td-kept-holding-subgraph-inside-one-with-its-id-with-a-removed-line]
 
 `direction` の文では、mermaid.js は `direction` の前と値の後を、
 ラベルや文字列を含みうるテキストとして読み、値の後の `;` はそのテキストに属し、

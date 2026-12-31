@@ -1,0 +1,15 @@
+---
+config:
+  flowchart:
+    layout: dagre
+---
+swimlane-beta LR
+  subgraph O
+    direction TD
+    subgraph S
+      direction TB
+      subgraph S
+        A --> C
+      end
+    end
+  end

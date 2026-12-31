@@ -4410,11 +4410,15 @@ frontmatterには保護付きYAML整形を使え、CR/LF変換も共通のまま
 [方向](./flowchart.ja.md#方向)の `TD` と、
 [字下げ](./flowchart.ja.md#字下げ)の例外と同じ理由です。
 `direction` の文の `TD` は、いちばん外側の段でも `TB` と印字します。
-テキストが `layout: dagre` を設定しないときは、どの `TD` も `TB` と印字します。
+テキストが dagre を選ばないときは、どの `TD` も `TB` と印字します。
+dagre を選ぶのは、`agentflow` の下の `layout` があればそれ、
+なければ最上位の `layout` が、`dagre` か、
+mermaid.js が登録していない名前の場合です。
 そのときは対象にする版のすべてが 2 つを同じに描くからです。
-テキストが `layout: dagre` を設定し、外とつながらない `flow` の中に、
-何段目であっても、自分の向きがなく、メンバーがあり、
-外とつながらない `flow` があるとき、
+整形ツールが設定を読み落とすかもしれないテキスト（読み込めない frontmatter、
+または `%%}%%` を含む行）は、dagre を選ぶものとして扱います。
+テキストが dagre を選び、外とつながらない `flow` の中に、何段目であっても、
+自分の向きがなく、メンバーがあり、外とつながらない `flow` があるとき、
 外側の `flow` に向きを与える文の `TD` は残します。
 同じ id の全部の `flow` の、最後の `direction` の文です。
 その文の `TD` と `TB` では、対象にする版のすべてが内側を違って並べます。
@@ -4495,6 +4499,9 @@ Prettier は `a = 1;   ` を `a = 1;` と印字します。
 [fixture: direction/direction-comment-mark-semicolon-trailing-tab-dropped]
 [fixture: direction/direction-td-holding-flow-without-dagre] [fixture:
 direction/statement-td-kept-holding-flow-of-a-connector-without-dagre]
+[fixture: direction/direction-td-holding-flow-with-an-unloaded-frontmatter]
+[fixture: direction/direction-td-holding-flow-with-an-unloaded-frontmatter-and-spore-overlap]
+[fixture: direction/direction-td-holding-flow-with-a-removed-line]
 
 非方向行の字下げでdirectionと、その後の空白とTB/BT/RL/LR/TDが、
 方向文として読まれる場合は元の桁位置を保ちます。

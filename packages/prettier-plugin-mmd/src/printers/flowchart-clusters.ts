@@ -126,10 +126,13 @@ export function directionsKeptAsTD(source: Source): ReadonlySet<number> {
       .map((statement) => statement.range[0]),
   )
   // Only dagre draws an agentflow diagram otherwise with `TD`, and only a text
-  // that selects it draws so in every version of 12.x.
+  // that selects it draws so in every version of 12.x. A swimlane diagram, whose
+  // tree is that of a flowchart, has settings of its own.
+  const flowchartKey =
+    source.root.diagramType === "swimlane" ? "swimlane" : "flowchart"
   const selectsDagre = settingsSelectDagre(
     source,
-    body.type === "FlowchartDiagram" ? "flowchart" : "agentflow",
+    body.type === "FlowchartDiagram" ? flowchartKey : "agentflow",
   )
   if (body.type === "AgentflowDiagram" && !selectsDagre) return found
   // 12.x reads a name after spaces as the id, and the other versions a

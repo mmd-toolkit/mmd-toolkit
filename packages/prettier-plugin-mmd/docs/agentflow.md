@@ -4133,19 +4133,23 @@ use the count of Unicode characters.
 Reuse the `TD` of [Direction](./flowchart.md#direction) and the
 [Indentation](./flowchart.md#indentation) exception for the same reasons: the
 `TD` of a `direction` statement is printed `TB`, also at the top level, and so
-is every `TD` of a text that does not set `layout: dagre`, since every version
-that counts draws the two the same there. Where the text sets `layout: dagre`
-and a `flow` that no link joins to the outside holds, at any depth, a `flow`
-that has no direction of its own, has a member, and that no link joins to the
-outside, the `TD` of the outer one stays in the statement that gives it its
-direction, the last `direction` statement of all the `flow`s with its id, since
-every version that counts lays the inner one out differently with `TD` than with
-`TB` there; every other `TD` of the outer one is printed `TB`. A link joins a
-`flow` to the outside as [Direction](./flowchart.md#direction) says of a
-subgraph, and, as there, so does a link between the id of a `flow` and a node
-inside it. Unlike a subgraph there, a `flow` has no direction of its own only
-where no `flow` with its id has a `direction` statement, since mermaid.js takes
-the direction of a later one too.
+is every `TD` of a text that does not select dagre (the `layout` under
+`agentflow` where it has one, and the `layout` at the top level otherwise, is
+`dagre` or a name that mermaid.js does not register), since every version that
+counts draws the two the same there. A text of which the formatter may miss a
+setting (frontmatter that it cannot load, or a line that holds `%%}%%`) counts
+as one that selects dagre. Where the text selects dagre and a `flow` that no
+link joins to the outside holds, at any depth, a `flow` that has no direction of
+its own, has a member, and that no link joins to the outside, the `TD` of the
+outer one stays in the statement that gives it its direction, the last
+`direction` statement of all the `flow`s with its id, since every version that
+counts lays the inner one out differently with `TD` than with `TB` there; every
+other `TD` of the outer one is printed `TB`. A link joins a `flow` to the
+outside as [Direction](./flowchart.md#direction) says of a subgraph, and, as
+there, so does a link between the id of a `flow` and a node inside it. Unlike a
+subgraph there, a `flow` has no direction of its own only where no `flow` with
+its id has a `direction` statement, since mermaid.js takes the direction of a
+later one too.
 
 [fixture: direction/statement-td-holding-flow-linked-to-its-id] [fixture:
 direction/statement-td-holding-flow-with-a-later-direction] [fixture:
@@ -4212,7 +4216,10 @@ direction/direction-lowercase-value] [fixture: direction/direction-title-column]
 direction/direction-comment-mark-semicolon-trailing-whitespace-dropped]
 [fixture: direction/direction-comment-mark-semicolon-trailing-tab-dropped]
 [fixture: direction/direction-td-holding-flow-without-dagre] [fixture:
-direction/statement-td-kept-holding-flow-of-a-connector-without-dagre]
+direction/statement-td-kept-holding-flow-of-a-connector-without-dagre] [fixture:
+direction/direction-td-holding-flow-with-an-unloaded-frontmatter] [fixture:
+direction/direction-td-holding-flow-with-an-unloaded-frontmatter-and-spore-overlap]
+[fixture: direction/direction-td-holding-flow-with-a-removed-line]
 
 Keep the source columns of non-direction lines when indentation would make
 `direction` followed by whitespace and `TB`, `BT`, `RL`, `LR` or `TD` a

@@ -7210,10 +7210,13 @@ the `TD` draws the two the same (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The `TD` stays where a subgraph that no link joins to the outside holds, at any
 depth, a subgraph that has no direction of its own (as said above of the header;
-where the text sets `layout: dagre`, that a subgraph holds its own id does not
-change this, since 12.3.0 lays it out differently there), has a member, and that
-no link joins to the outside, since some of the versions that count lay the
-inner one out differently with `TD` than with `TB` (see
+where the text selects dagre, that is, where the `layout` under the key of the
+diagram type (`flowchart`, or `swimlane` for a swimlane diagram) where it has
+one, and the `layout` at the top level otherwise, is `dagre` or a name that
+mermaid.js does not register, that a subgraph holds its own id does not change
+this, since 12.3.0 lays it out differently there), has a member, and that no
+link joins to the outside, since some of the versions that count lay the inner
+one out differently with `TD` than with `TB` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 In these conditions, a link between the id of a subgraph and a node inside it,
 as `A --> I` makes where `subgraph I` holds `A`, joins that subgraph to the
@@ -7228,12 +7231,14 @@ draws the two the same. A subgraph name of one word, without a title or quotes,
 after more than one whitespace character (see
 [Subgraph header](#subgraph-header)) is a generated id in some of the versions
 that count and the id itself in 12.x, so the `TD` stays where the above holds
-with the generated id, or, where the text sets `layout: dagre`, with the id
-itself. Where `subgraph P` holds `subgraph  S` and `direction TD`, and
-`subGraph0 --> Z` follows, the link joins `P` to the outside only where the id
-is generated, so the `TD` stays only where the text sets `layout: dagre`, since
-12.x then lays `S` out differently with `TD`. The other values, and the text
-that mermaid.js does not read, stay as written.
+with the generated id, or, where the text selects dagre, with the id itself.
+Where `subgraph P` holds `subgraph  S` and `direction TD`, and `subGraph0 --> Z`
+follows, the link joins `P` to the outside only where the id is generated, so
+the `TD` stays only where the text selects dagre, since 12.x then lays `S` out
+differently with `TD`. A text of which the formatter may miss a setting
+(frontmatter that it cannot load, or a line that holds `%%}%%`) counts as one
+that selects dagre. The other values, and the text that mermaid.js does not
+read, stay as written.
 
 [fixture: direction/statement-td-holding-spaced-titled-name-linked-by-name]
 [fixture: direction/statement-td-holding-spaced-quoted-name-linked-by-name]
@@ -7247,6 +7252,10 @@ direction/statement-td-after-text-td] [fixture:
 direction/statement-td-holding-spaced-name-generated-id-edge-without-dagre]
 [fixture:
 direction/statement-td-holding-spaced-name-linked-inside-without-dagre]
+[fixture:
+direction/swimlane-statement-td-kept-holding-subgraph-inside-one-with-its-id-with-swimlane-dagre]
+[fixture:
+direction/swimlane-statement-td-printed-tb-holding-subgraph-inside-one-with-its-id-with-flowchart-dagre]
 
 Input
 ([direction/statement-td-printed-tb-input.mmd](../tests/fixtures/flowchart/direction/statement-td-printed-tb-input.mmd)):
@@ -7301,6 +7310,10 @@ direction/statement-td-in-a-later-subgraph-with-the-outer-id] [fixture:
 direction/statement-td-in-both-subgraphs-with-the-outer-id] [fixture:
 direction/swimlane-statement-td-before-another-in-the-outer-subgraph] [fixture:
 direction/statement-td-kept-holding-subgraph-inside-one-with-its-id-without-dagre]
+[fixture:
+direction/statement-td-kept-holding-subgraph-inside-one-with-its-id-with-an-unloaded-frontmatter]
+[fixture:
+direction/statement-td-kept-holding-subgraph-inside-one-with-its-id-with-a-removed-line]
 
 In a `direction` statement mermaid.js reads the text before `direction` and
 after the value as text, which may hold labels and strings, and a `;` after the
