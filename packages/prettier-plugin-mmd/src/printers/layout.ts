@@ -2052,7 +2052,9 @@ export function readsIndentationAfterTitle(
  *   one line.
  *
  * `spaced` are the offsets before which the caller prints a space that the
- * source does not hold, which the joined lines are read with.
+ * source does not hold, which the joined lines are read with. A layout that
+ * keeps its line breaks passes `joinedBefore`, the starts of the atoms before
+ * which it joins one: every other line break stays.
  *
  * Callers can exclude required grammatical terminators, which are separate
  * atoms rather than protected text (docs/railroad.md, Semicolons). A kept range
@@ -2066,8 +2068,18 @@ export function protectSemicolonPrefixes(
   atoms: readonly Atom[],
   structuralSemicolons: ReadonlySet<number> = new Set(),
   spaced: ReadonlySet<number> = new Set(),
+  joinedBefore?: ReadonlySet<number>,
 ): Atom[] {
-  if (joiningChangesIgnoredSemicolon(source, start, end, spaced)) {
+  /** Whether the line feed is not in a gap that the layout joins. */
+  function keeps(lineFeed: number): boolean {
+    if (joinedBefore === undefined) return false
+    const next = atoms[findFirstIndex(atoms, (atom) => atom.end > lineFeed)]
+    return !(next?.start > lineFeed && joinedBefore.has(next.start))
+  }
+
+  if (
+    joiningChangesIgnoredSemicolon(source, start, end, spaced, undefined, keeps)
+  ) {
     return protectWholePrefixes(source, start, end, atoms, structuralSemicolons)
   }
   const kept: Atom[] = []

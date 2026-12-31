@@ -389,11 +389,16 @@ export function layoutUsecaseStatement(
   // Protect the whole value before trimming it. A U+2028 or U+2029 after
   // an ignored `;` ends the segment that the line rule reads (common.md,
   // The `style` and `classDef` lines).
+  // The line breaks that the layout keeps, as those of metadata over lines,
+  // stay ends of lines for the line rule.
   const atoms = protectSemicolonPrefixes(
     source,
     start,
     end,
     collectAtoms(source, start, end, values, kept),
+    undefined,
+    undefined,
+    joinedBefore,
   )
   // The padding of a title that a protected `;` prefix holds is dropped there,
   // as a gap outside the prefix is by its rule (docs/usecase.md, System

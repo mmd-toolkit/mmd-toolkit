@@ -129,17 +129,24 @@ to the last `#` before its last kept `;`, with no whitespace between the `:` and
 the `#` (see [Semicolons](./flowchart.md#semicolons)), so the gaps and the
 padding inside that stretch keep whether they hold whitespace, a run becoming
 one space, and the rest of the segment follows the ordinary rules of this
-diagram. Text that no part of the layout holds stays as written. A statement
-over several lines whose lines, joined with one space or with nothing, could
-change which `;` the line rule ignores keeps the text of each segment, up to its
-last kept `;`, as written; any other statement over several lines is formatted
-like one on a single line.
+diagram. Text that no part of the layout holds stays as written. An
+accessibility statement over several lines whose lines, joined with one space or
+with nothing, could change which `;` the line rule ignores keeps the text of
+each segment, up to its last kept `;`, as written. Every other statement over
+several lines keeps the line breaks of its strings and metadata, so the line
+rule reads each of its lines on its own, and it is formatted like one on a
+single line.
 
 [fixture: statements-and-semicolons/stretch-kept-rest-formatted] [fixture:
 statements-and-semicolons/no-stretch-formatted] [fixture:
 statements-and-semicolons/multiline-string-segments-kept] [fixture:
 json-tables/kept-body-line] [fixture:
-native-metadata/metadata-selected-semicolon-between-properties]
+native-metadata/metadata-selected-semicolon-between-properties] [fixture:
+stereotypes/padding-removed-after-string-over-lines] [fixture:
+stereotypes/padding-removed-after-metadata-over-lines] [test: usecase: U+2029
+removed after a string over two lines] [test: usecase: U+2029 in the padding of
+a stereotype after metadata over lines] [fixture:
+direction-and-accessibility/block-trailing-semicolon]
 
 Both textual passes, colon/hash separation, Unicode segment boundaries and an
 open directive's semicolon stop keep their reading.
@@ -543,8 +550,7 @@ changes nothing in this.
 [test: usecase: stereotype separator keeps a later semicolon visible] [test:
 usecase: U+2029 after an ignored semicolon before a repeated actor] [test:
 usecase: U+2029 after an ignored semicolon in an actor list] [test: usecase:
-U+2028 after an ignored semicolon before a target label] [fixture:
-stereotypes/padding-removed-after-string-over-lines]
+U+2028 after an ignored semicolon before a target label]
 
 In `actor A <<style`, U+2028 and `>>, B@{icon:"#a;"}`, the space added after
 `icon:` prevents a match. The formatter prints
@@ -742,18 +748,6 @@ written: `<< x style:q classDef:#b  ;  >> --> B[c#];` is printed
 `<<x style:q classDef:#b  ; >> --> B[c#];`.
 
 [fixture: stereotypes/semicolon-kept-gap]
-
-In a statement over several lines, the formatter can keep the start of a segment
-of the line rule as written (see
-[Statements and semicolons](#statements-and-semicolons)). A stereotype that the
-kept text reaches into keeps the padding at both its ends, a U+2028 or U+2029
-there included. After the metadata `@{`, `icon:"style:"`, and `}` on three
-lines, a stereotype `<<#b ; >>` that touches the `}` stays as written, and so
-does `<< y; >>` after it on the line: with the lines read as one, the line rule
-would ignore the last `;`.
-
-[fixture: stereotypes/padding-kept-after-metadata-over-lines] [test: usecase:
-U+2029 in the padding of a stereotype after metadata over lines]
 
 Actors and use cases follow the same padding rule, including relationship
 endpoints and declarations inside system boundaries. Whitespace before `<<` is

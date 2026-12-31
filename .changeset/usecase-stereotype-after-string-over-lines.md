@@ -2,6 +2,6 @@
 "prettier-plugin-mmd": minor
 ---
 
-Remove the padding of a stereotype in a `usecase` statement also where the
-statement holds a string over two lines and a `;`: `<< x ; >>` after such a
-string is printed `<<x ;>>`.
+Format a `usecase` statement that holds a string or metadata over lines and a
+`;` like other statements: after such a value `<< x ; >>` is printed `<<x ;>>`,
+and the whitespace around arrows and inside `@{ ... }` is formatted too.

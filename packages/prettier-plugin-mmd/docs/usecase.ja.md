@@ -145,16 +145,23 @@ usecase-beta
 その範囲の隙間と余白は空白の有無を保ち、空白の連続は空白 1 つにします。
 範囲の外は、この図種の通常の規則に従います。
 どの部分の配置も持たないテキストは、書かれたまま残します。
-複数行にわたる文の行を空白 1 つか何も挟まずにつなぐと、
-行の規則が無視する `;` が変わりうる場合は、各区間の頭から最後の保つ `;` までを、
-書かれたまま残します。
-それ以外の複数行の文は、1 行の文と同じように整形します。
+複数行にわたるアクセシビリティの文は、
+行を空白 1 つか何も挟まずにつなぐと行の規則が無視する `;` が変わりうる場合、
+各区間の頭から最後の保つ `;` までを書かれたまま残します。
+それ以外の複数行の文は、文字列とメタデータの改行を保つので、
+行の規則は各行を別々に読みます。
+そのため、1 行の文と同じように整形します。
 
 [fixture: statements-and-semicolons/stretch-kept-rest-formatted]
 [fixture: statements-and-semicolons/no-stretch-formatted]
 [fixture: statements-and-semicolons/multiline-string-segments-kept]
 [fixture: json-tables/kept-body-line]
 [fixture: native-metadata/metadata-selected-semicolon-between-properties]
+[fixture: stereotypes/padding-removed-after-string-over-lines]
+[fixture: stereotypes/padding-removed-after-metadata-over-lines]
+[test: usecase: U+2029 removed after a string over two lines]
+[test: usecase: U+2029 in the padding of a stereotype after metadata over lines]
+[fixture: direction-and-accessibility/block-trailing-semicolon]
 
 二つの文字列処理、コロンとハッシュの間の空白の有無、Unicode の区間境界、
 未完ディレクティブを止めるセミコロンの読みを保ちます。
@@ -609,7 +616,6 @@ U+2029 を取ると、行の規則は `A` の `;` の代わりに `B` の `;` �
 [test: usecase: U+2029 after an ignored semicolon before a repeated actor]
 [test: usecase: U+2029 after an ignored semicolon in an actor list]
 [test: usecase: U+2028 after an ignored semicolon before a target label]
-[fixture: stereotypes/padding-removed-after-string-over-lines]
 
 `actor A <<style`、U+2028、`>>, B@{icon:"#a;"}` の順に書いた場合は、
 `icon:` の後に空白が入るため、行の規則は `;` を無視しません。
@@ -835,19 +841,6 @@ mermaid.js が読む `;` も含めません。
 出力は `<<x style:q classDef:#b  ; >> --> B[c#];` です。
 
 [fixture: stereotypes/semicolon-kept-gap]
-
-複数行の文では、行の規則が読む区間の先頭を書かれたまま残すことがあります。
-詳しくは [Statements and semicolons](#statements-and-semicolons)
-を参照してください。
-残す範囲がかかるステレオタイプは、そこにある U+2028 や U+2029 も含めて、
-両端の余白を残します。
-`@{`、`icon:"style:"`、
-`}` の 3 行のメタデータの `}` に接するステレオタイプ `<<#b ; >>` と、
-その行の後ろの `<< y; >>` は、書かれたまま残します。
-3 行を 1 行として読むと、行の規則が最後の `;` を無視するためです。
-
-[fixture: stereotypes/padding-kept-after-metadata-over-lines]
-[test: usecase: U+2029 in the padding of a stereotype after metadata over lines]
 
 余白の規則は actor と use case の両方に適用し、
 関係の端点や systemBoundary 内の宣言も同じです。

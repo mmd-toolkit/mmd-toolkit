@@ -5903,7 +5903,10 @@ function readStatementLines(
  * This is the one decision about whether the line breaks of a statement can
  * go. `spaced` holds the offsets before which the printer prints a space that
  * the source does not hold, and `unspaced` those of the spaces and tabs that
- * are left out of the joined line.
+ * are left out of the joined line. A line feed inside a string stays, and so
+ * does one that `keeps` names: a caller that leaves some of the line breaks
+ * where they are passes it, and the rule then reads the text on each side of
+ * them as lines of their own.
  */
 export function joiningChangesIgnoredSemicolon(
   source: Source,
@@ -5911,20 +5914,23 @@ export function joiningChangesIgnoredSemicolon(
   end: number,
   spaced: ReadonlySet<number> = new Set(),
   unspaced: ReadonlySet<number> = new Set(),
+  keeps: (lineFeed: number) => boolean = () => false,
 ): boolean {
   if (!spansLines(source, start, end)) return false
   const segments: ReadableSegment[] = []
-  // The segments after a line break inside a string. It stays, while one inside
-  // another token, as in the arguments of a call, can be joined.
+  // The segments after a line break that stays.
   const afterKeptBreaks = new Set<number>()
-  for (const line of readStatementLines(source, start, end)) {
-    const token =
-      line.breakBefore === null
-        ? undefined
-        : findCoveringToken(source, line.breakBefore)
-    if (token?.type === "String" || token?.type === "StringFragment")
+  for (const { breakBefore, segments: lineSegments } of readStatementLines(
+    source,
+    start,
+    end,
+  )) {
+    if (
+      breakBefore !== null &&
+      (isInString(source, breakBefore) || keeps(breakBefore))
+    )
       afterKeptBreaks.add(segments.length)
-    appendItems(segments, line.segments)
+    appendItems(segments, lineSegments)
   }
   const alone = ignoredSemicolonsIn(segments)
   // The printer prints the gap of a joined line break, with the spaces and
@@ -5958,6 +5964,15 @@ export function joiningChangesIgnoredSemicolon(
       together.some((offset, index) => offset !== alone[index])
     )
   })
+}
+
+/**
+ * Whether the character at `offset` is inside a string, which every printer that
+ * asks `joiningChangesIgnoredSemicolon` prints as written.
+ */
+function isInString(source: Source, offset: number): boolean {
+  const type = findCoveringToken(source, offset)?.type
+  return type === "String" || type === "StringFragment"
 }
 
 /**

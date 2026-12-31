@@ -456,8 +456,9 @@ export function isBlockAfterJoinedLine(
 
 /**
  * Whether an entity statement has an empty attribute block: nothing but
- * whitespace and line breaks between its braces. Every empty block is
- * printed as `{}` (docs/er.md, Attribute blocks).
+ * whitespace and line breaks between its braces. One is printed as `{}` unless
+ * it stays over its lines (`keepsEmptyBlockLines`; docs/er.md, Attribute
+ * blocks).
  */
 export function isEmptyAttributeBlock(
   source: Source,

@@ -2298,21 +2298,7 @@ export function normalizeCallArguments(
   }
   const written = source.text.slice(...range)
   if (written.includes("\u2028") || written.includes("\u2029")) return
-  if (
-    gaps === null ||
-    (written.includes("\n") &&
-      // In a class diagram a `direction` and its value on the joined line are a
-      // direction line; the other types read them as the argument.
-      ((source.root.body.type === "ClassDiagram" &&
-        holdsDirectionLineText(source, ...range)) ||
-        // The line rule reads the whole line, also what stands before the `(`.
-        joiningChangesIgnoredSemicolon(
-          source,
-          atoms[0].start,
-          atoms[atoms.length - 1].end,
-        )))
-  )
-    return
+  if (gaps === null) return
   // A comment or a directive among the arguments is no part of them.
   let text = ""
   let copied = range[0]
@@ -2358,13 +2344,39 @@ export function normalizeCallArguments(
       edits.push(callArgumentsGap(source, [offset + to, offset + end], ""))
   }
   // No edit takes a comment or a directive with the whitespace it replaces.
-  replaceInAtoms(
-    source,
-    atoms,
-    edits.filter(
-      (edit) => findTriviaBetween(source, ...edit.range).length === 0,
-    ),
+  const applied = edits.filter(
+    (edit) => findTriviaBetween(source, ...edit.range).length === 0,
   )
+
+  /** Whether the line feed stays in the arguments, as between quotes. */
+  function keeps(lineFeed: number): boolean {
+    return (
+      range[0] <= lineFeed &&
+      lineFeed < range[1] &&
+      !applied.some(
+        ({ range: [from, to] }) => from <= lineFeed && lineFeed < to,
+      )
+    )
+  }
+
+  if (
+    written.includes("\n") &&
+    // In a class diagram a `direction` and its value on the joined line are a
+    // direction line; the other types read them as the argument.
+    ((source.root.body.type === "ClassDiagram" &&
+      holdsDirectionLineText(source, ...range)) ||
+      // The line rule reads the whole line, also what stands before the `(`.
+      joiningChangesIgnoredSemicolon(
+        source,
+        atoms[0].start,
+        atoms[atoms.length - 1].end,
+        undefined,
+        undefined,
+        keeps,
+      ))
+  )
+    return
+  replaceInAtoms(source, atoms, applied)
 }
 
 /**

@@ -14121,7 +14121,23 @@ line or a directive line between two arguments is indented all the same, and so
 is the line after it: the whitespace at its start is part of no argument.
 
 - Arguments over lines where the line rule would ignore another `;` of the
-  joined line, as for `f(style:#a,`, a line break, and `b;)`.
+  printed lines than of the written ones, as for `f(style:#a,`, a line break,
+  and `b;)`. A line break inside an argument stays in the printed lines, so
+  `f(style,`, a line break, and a text in quotes whose lines are `a:#x;` and
+  `style:#y;` stay as written too.
+
+  [fixture:
+  flowchart/whitespace-between-tokens/callback-arguments-quoted-line-break-line-rule-kept]
+  [fixture:
+  flowchart/whitespace-between-tokens/swimlane-callback-arguments-quoted-line-break-line-rule-kept]
+  [fixture:
+  class/whitespace-between-tokens/callback-arguments-quoted-line-break-line-rule-kept]
+  [fixture:
+  gantt/click-statements/call-arguments-quoted-line-break-line-rule-kept]
+  [fixture:
+  agentflow/click-statements/callback-arguments-quoted-line-break-line-rule-kept]
+  [fixture:
+  flowchart/whitespace-between-tokens/callback-arguments-quoted-line-break-before-colon-joined]
 
   [fixture:
   flowchart/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]

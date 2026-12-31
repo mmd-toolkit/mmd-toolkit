@@ -14107,14 +14107,24 @@ Prettier は JavaScript の配列 `[x,,y]` を `[x, , y]` と印字します。
 その次の行も字下げします。
 次の行の先頭の空白は、どの引数にも含まれないからです。
 
-- `f(style:#a,`、改行、`b;)` のように、
-  つないだ行の別の `;` を行の規則が無視するようになる複数行の引数。
+- 印字する行では、書かれた行と違う `;` を行の規則が無視するようになる、
+  複数行の引数。
+  `f(style:#a,`、改行、`b;)` がその例です。
+  引数の中の改行は印字する行にも残るので、`f(style,`、改行、
+  `a:#x;` と `style:#y;` の 2 行からなる引用符の中のテキスト、と書いた引数も、
+  書かれたまま残します。
 
   [fixture: flowchart/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
   [fixture: flowchart/whitespace-between-tokens/swimlane-callback-arguments-comment-lines-line-rule-kept]
   [fixture: class/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
   [fixture: gantt/click-statements/call-arguments-comment-lines-line-rule-kept]
   [fixture: agentflow/click-statements/callback-arguments-comment-lines-line-rule-kept]
+  [fixture: flowchart/whitespace-between-tokens/callback-arguments-quoted-line-break-line-rule-kept]
+  [fixture: flowchart/whitespace-between-tokens/swimlane-callback-arguments-quoted-line-break-line-rule-kept]
+  [fixture: class/whitespace-between-tokens/callback-arguments-quoted-line-break-line-rule-kept]
+  [fixture: gantt/click-statements/call-arguments-quoted-line-break-line-rule-kept]
+  [fixture: agentflow/click-statements/callback-arguments-quoted-line-break-line-rule-kept]
+  [fixture: flowchart/whitespace-between-tokens/callback-arguments-quoted-line-break-before-colon-joined]
 
 - class 図で、つないだ行が `direction` と値を持つことになる複数行の引数。
   mermaid.js はその行を向きの行として読みます。
