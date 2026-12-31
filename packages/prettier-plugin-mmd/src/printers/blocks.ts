@@ -17,6 +17,7 @@ import {
   includesLineSeparator,
   followsTextOnLine,
   takesSpaceAtLineEnd,
+  isUnclosedDirective,
   type LineEndPlace,
   keepsEndWhitespace,
   leavesWhitespaceOnly,
@@ -42,6 +43,7 @@ import {
   printedIgnoredSemicolonsOf,
   completeKeptLines,
   isDroppedBeforeSeparator,
+  isDroppedSemicolon,
   findLinesWithEndDecidedBySemicolon,
   spacesCanChangeLineRule,
   directionStretchesOf,
@@ -84,6 +86,7 @@ import {
   isLineSeparator,
   isWhitespace,
 } from "./source.ts"
+import { trimBlanksEnd } from "./padded-text.ts"
 import { writtenWithRespellings } from "./spelling.ts"
 import { isTextLine } from "./text-runs.ts"
 
@@ -1564,6 +1567,9 @@ export function printBlock<Statement extends Positioned>(
       leading === null ||
       leadingLine === null ||
       leading.startsWithIgnoredSemicolon ||
+      // Directives that take a line break are printed with what they take,
+      // which a line of their own leaves out.
+      endsTakingLineBreak(leading) ||
       !takesDirectivesOnOwnLine(source, leading.range[0])
     )
       return gap
@@ -1575,6 +1581,18 @@ export function printBlock<Statement extends Positioned>(
       leadingDirectivesOnly: false,
       breaksLine: true,
     }
+  }
+
+  /**
+   * Whether the run ends with a directive that is not closed and takes a line
+   * break.
+   */
+  function endsTakingLineBreak({ printedParts }: ItemRun): boolean {
+    const last = printedParts.at(-1)!.item
+    return (
+      isUnclosedDirective(last) &&
+      source.text.slice(...last.range).includes("\n")
+    )
   }
 
   /** Whether a comment ends the text of a stretch that ends at `end`. */
@@ -2017,11 +2035,14 @@ export function printBlock<Statement extends Positioned>(
       }
       let tail = ""
       let from = tailStart
-      for (const semicolon of findDroppedBeforeSeparator(
-        source,
-        tailStart,
-        stretch.end,
-      )) {
+      // Where a comment line continues the statement, its line ends as any
+      // line does: the `;` that the printer drops at the end of a line go.
+      // Otherwise only a `;` right before a U+2028 or U+2029 is left out.
+      const continued = holdsJoiningRegion(source, stretch.start, tailStart)
+      const dropped = continued
+        ? findDroppedInTail(source, tailStart, stretch.end)
+        : findDroppedBeforeSeparator(source, tailStart, stretch.end)
+      for (const semicolon of dropped) {
         tail += withoutRelocatedWhitespace(
           source,
           from,
@@ -2029,6 +2050,9 @@ export function printBlock<Statement extends Positioned>(
           rules.relocatedWhitespace ?? [],
         )
         from = semicolon + 1
+        // The `;` takes the blanks before it where others follow it.
+        if (continued && isSpaceOrTab(source.text[from]))
+          tail = trimBlanksEnd(tail)
       }
       tail += withoutRelocatedWhitespace(
         source,
@@ -2037,6 +2061,8 @@ export function printBlock<Statement extends Positioned>(
         rules.relocatedWhitespace ?? [],
       )
       written += writtenWithRespellings(source, position, tailStart) + tail
+      // A dropped `;` at the end of the line leaves no blanks before it.
+      if (continued && dropped.length > 0) written = trimBlanksEnd(written)
       // A class diagram keeps the whitespace in the value of its style.
       if (
         !source.root.diagramType.startsWith("class") &&
@@ -2185,11 +2211,11 @@ export function printBlock<Statement extends Positioned>(
           atLineStart: false,
           atLineEnd,
           splitClosings: kept.splitClosings,
-          // A C4 block printed as `accDescr: text` already ends in a text
-          // line for its ignored `;` (docs/c4.md, Line rule and semicolons).
+          // A block printed as `accDescr: text` already ends in a text line
+          // for its ignored `;` (docs/compatibility.md, Lines that hold a
+          // `;`).
           followsTextLine:
-            (source.root.body.type === "C4Diagram" &&
-              descriptionLine !== undefined) ||
+            descriptionLine !== undefined ||
             (last !== undefined &&
               isTextLine(rules.onlyStatementOf?.(last)?.statement ?? last)),
         },
@@ -2425,13 +2451,18 @@ export function printBlock<Statement extends Positioned>(
     // what stands there (`KeptLines.releases`).
     const contentStart = findContentStart(source, printedStartOf(statement))
     const contentEnd = rules.diagramLineEnd?.(contentStart)
+    const contentFrom = Math.max(offset, contentStart)
     const start =
       (contentEnd === undefined || printedStartOf(statement) <= contentEnd) &&
       startsStretch &&
       isKept(printedStartOf(statement)) &&
-      kept.releases?.(Math.max(offset, contentStart)) !== true &&
+      kept.releases?.(contentFrom) !== true &&
       (rules.diagramLineEnd === undefined || contentStart >= offset)
-        ? Math.max(offset, contentStart)
+        ? // Where the first statement leaves the line of the header, the blanks
+          // after the header are no part of its line.
+          lines.length === 0 && rules.keepsOpeningLine === false
+          ? skipBlanks(source, contentFrom, printedStartOf(statement))
+          : contentFrom
         : printedStartOf(statement)
     const keptEnd = rules.keptGapEnd?.(offset, start, true)
     const triviaBreak = triviaBreakBefore(start)
@@ -2987,6 +3018,31 @@ export function readInlineRun(
         : run.doc,
     spaceAfter: run.spaceAfter && !place.atLineEnd,
   }
+}
+
+/**
+ * The `;` between two offsets, after the last statement of a stretch that is
+ * printed as written, that the printer drops there too (see
+ * `isDroppedSemicolon`).
+ */
+function findDroppedInTail(
+  source: Source,
+  start: number,
+  end: number,
+): number[] {
+  const dropped: number[] = []
+  for (
+    let offset = source.text.indexOf(";", start);
+    offset !== -1 && offset < end;
+    offset = source.text.indexOf(";", offset + 1)
+  ) {
+    if (
+      !keepsLineSemicolons(source, offset) &&
+      isDroppedSemicolon(source, offset)
+    )
+      dropped.push(offset)
+  }
+  return dropped
 }
 
 /**

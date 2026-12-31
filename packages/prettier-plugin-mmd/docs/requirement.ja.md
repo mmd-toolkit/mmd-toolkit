@@ -963,8 +963,8 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 `:b` がその値なので、`style r fill: red, : :b` と印字します。
 `style r fill:red,:` のように `:` の後ろに何もないときは、
 後ろに空白を足しません。
-`,` と `:` の間にディレクティブがあれば、
-ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+`,` と `:` の間に、周りが空白とタブだけのディレクティブがあれば、
+文のスタイルを書かれたまま残します。
 
 [fixture: styles-and-classes/style-colon-after-comma-touching]
 [fixture: styles-and-classes/style-colon-after-comma-spaced]
@@ -972,10 +972,24 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [fixture: styles-and-classes/style-colon-after-comma-directive-kept]
 
 通常はつなげる見出しや外側の改行があっても、最初の整形で同じ間隔にします。
-スタイル内部の改行区切り、所有する注釈類、
+ディレクティブとコメントの外にあるスタイル内部の改行区切り、コメント、
+スタイルを始める `,` とその `:` の間の、周りが空白とタブだけのディレクティブ、
 同じ物理行に保持するセミコロンがある場合は、既存のスタイルの配置を保ちます。
+文の中のほかのディレクティブは、スタイルを書かれたまま残す理由になりません。
+ディレクティブはその場に残し、mermaid.js はそれを除いてスタイルを読むので、
+隙間は整えて印字します。
+ただし、ディレクティブが名前を終わらせる所、`:` に接する所、値を始める所では、
+`:` の周りの空白を書かれたまま残します。
+2 つのスタイルの間の `,` に接するディレクティブはそこに残し、その両側の隙間は、
+ディレクティブがないときと同じに印字します。
+`style r fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` は
+`style r fill: #f00%%{x}%%, %%{y}%% stroke: #333` と印字します。
+ディレクティブの中の `,` は、スタイルを区切りません。
+`style r fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` は
+`style r fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue` と印字します。
 キーワード `style` と `classDef` は、書かれた大文字小文字を保ちます。
 
+[fixture: styles-and-classes/style-comma-beside-directive]
 [fixture: styles-and-classes/style-unit-padding]
 [fixture: styles-and-classes/class-def-names]
 [fixture: styles-and-classes/style-names]
@@ -983,7 +997,7 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [fixture: styles-and-classes/styles-as-written]
 [fixture: styles-and-classes/style-words-run-spaced]
 [fixture: styles-and-classes/style-words-touching-kept]
-[fixture: styles-and-classes/style-words-directive-kept]
+[fixture: styles-and-classes/style-words-directive]
 [fixture: styles-and-classes/trailing-whitespace-dropped]
 [fixture: styles-and-classes/keyword-case-kept]
 [fixture: styles-and-classes/keyword-case-semicolon-line-kept]
@@ -1084,8 +1098,8 @@ statement]
 ディレクティブが取り除かれると字下げだけになります。
 `tabWidth: 0` で `useTabs` がないと段の字下げは空なので、
 その行のディレクティブの前には空白を 1 つ印字します。
-文を読める対象にする版はどれも、
-空白のない形を拒否します（詳しくは
+対象にする版の一部が、
+空白のない形を拒否するからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 ディレクティブの間に空白がある行にも、
@@ -1226,8 +1240,9 @@ requirementDiagram
 これは [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
 2 つのものの間のキーワードの両側と、
 キーワードとそれが取るものの間に空白 1 つを与えるためです。
-値の `lr` は `LR` と印字します。
-ほかの値は書かれた大文字小文字のまま残します。
+値の `tb`、`bt`、`rl`、`lr` は大文字で印字します。
+mermaid.js の文書の例は大文字だけで書くので、
+[規則 3](./printed-form.ja.md#3-綴り) がその形を取るためです。
 詳しくは [同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
 を参照してください。
 
@@ -1490,6 +1505,8 @@ requirementDiagram
 requirementDiagram
 DIRECTION lr
 Direction Tb
+direction bt
+direction Rl
 ```
 
 出力
@@ -1498,7 +1515,9 @@ Direction Tb
 ```mmd
 requirementDiagram
   direction LR
-  direction Tb
+  direction TB
+  direction BT
+  direction RL
 ```
 
 ### 1 行に 1 文
@@ -2111,9 +2130,13 @@ mermaid.js は説明から行送り後の字下げを除きます。
 ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
 ブロックの頭にも終わりにも空行を置きません。
 Prettier が関数本体の文を印字する形です。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白、タブ、フォームフィードは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードは、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -2123,14 +2146,14 @@ Prettier が関数本体の文を印字する形です。
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の空白、
+タブ、フォームフィードの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
-U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
-行末の空白とタブを残します。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、行末の空白、
+タブ、フォームフィードを残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -2159,7 +2182,9 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+テキストの行末の、空白、タブ、
+フォームフィードでない空白文字（たとえば no-break space）を、
+書かれたまま残します。
 ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
 空白やタブがその位置にあるときと同じ形で印字します。
 最後でないテキスト行の行末では、no-break space と U+3000 は、
@@ -2289,6 +2314,13 @@ Prettier もブロックの文をそう印字します。
 [fixture: accessibility-statements/direction-text-after-block-text-of-a-semicolon-kept]
 [fixture: accessibility-statements/direction-text-after-block-with-a-semicolon-before-its-brace]
 [fixture: accessibility-statements/direction-text-with-comment-after-directive-before-brace]
+
+閉じる語と同じ行に残る文と、その前のディレクティブの間の空白とタブは、
+空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブの前の空白と同じく後の空白も保つためです。
+
+[fixture: accessibility-statements/directive-on-the-line-of-the-closing-spaced]
 
 入力
 ([accessibility-statements/colon-touches-keyword-input.mmd](../tests/fixtures/requirement/accessibility-statements/colon-touches-keyword-input.mmd)):

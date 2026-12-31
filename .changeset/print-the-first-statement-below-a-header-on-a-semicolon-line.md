@@ -2,11 +2,11 @@
 "prettier-plugin-mmd": minor
 ---
 
-Print the first statement after the header of an `architecture`, `cynefin`,
-`eventmodeling`, `gitGraph`, `info`, `packet`, `pie`, `radar`, `railroad`, or
-`wardley` diagram on a line of its own also where the line holds `;`:
-`packet title a;` becomes `packet` and `title a;` on the next line. The
-statement stayed on the header line because a line break can change which `;`
-mermaid.js ignores, which left the header hard to see on any line with a `;`. It
-now moves down, and stays in a few cases, such as after
-`%%{%%{wrap}%%style:#k}%%`, where the break would change which `;` is ignored.
+Print the statements of an `architecture`, `cynefin`, `eventmodeling`,
+`gitGraph`, `info`, `packet`, `pie`, `radar`, `railroad`, or `wardley` line that
+holds `;` on lines of their own, also on the line of the header and where only a
+comment on the line holds the `;`: `radar-beta axis a["x;"] curve c {1}` is
+printed as three lines. Such a line stayed whole because a line break can change
+which `;` mermaid.js ignores, which made every line with a `;` hard to read. A
+line now stays whole where the break would change that, such as
+`complex "style:""#x;"`.
