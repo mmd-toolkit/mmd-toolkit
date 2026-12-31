@@ -309,7 +309,7 @@ const textLineKeys: ReadonlySet<string> = new Set([
  */
 export function holdsTextLineDirective(source: string): boolean {
   return source.split("\n").some((line) => {
-    const written = line.trimStart()
+    const written = line.trimStart().toLowerCase()
     return (
       line.includes("%%{") &&
       (written.startsWith("title") || written.startsWith("acc"))

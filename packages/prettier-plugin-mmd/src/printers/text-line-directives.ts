@@ -156,18 +156,35 @@ export function readsCommentAsText(source: Source, isAcc: boolean): boolean {
 
 /**
  * Whether a title or an accessibility line holds a run of blanks that ends at
- * `offset` and is printed as one space.
+ * `offset` and is printed as one space, also one that holds a line break after
+ * the directives that start the text, which the layout joins.
  */
 export function holdsTextLineBlank(source: Source, offset: number): boolean {
   const blanks = lineBlanks.get(source.root.body.type)
   if (blanks === undefined) return false
   const edits = editsOfLines(source, offset, offset, blanks)
   const edit = edits[findFirstIndex(edits, ({ range }) => range[1] >= offset)]
+  return edit === undefined
+    ? startsTextAfterLineBreak(source, offset)
+    : edit.range[0] < offset &&
+        edit.range[1] === offset &&
+        edit.replacement === " "
+}
+
+/**
+ * Whether the text of a title or an accessibility line starts at `offset`, on
+ * the line after the directives that stand before it.
+ */
+function startsTextAfterLineBreak(source: Source, offset: number): boolean {
+  const lines = findTextLines(source)
+  const line = lines[findFirstIndex(lines, ({ range }) => range[1] >= offset)]
+  if (line === undefined || line.range[0] >= offset) return false
+  const [start] = line.range
+  let position = offset
+  while (position > start && isWhitespace(source.text[position - 1])) position--
   return (
-    edit !== undefined &&
-    edit.range[0] < offset &&
-    edit.range[1] === offset &&
-    edit.replacement === " "
+    source.text.slice(position, offset).includes("\n") &&
+    textRead(source, start, position).trim() === ""
   )
 }
 

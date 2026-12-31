@@ -7956,9 +7956,10 @@ SVG と画素を比べてから、例外を残します。
 ただし、gitGraph の accessibility の行は除きます。
 その前にテキストもあるときは、radar、packet、architecture、cynefin、treemap、
 Wardley、treeView、info、railroad の図と、gitGraph の題で空白 1 つを置きます。
-空白 1 つと行末の空白の除去は、
+空白とタブについては、空白 1 つと行末の除去を、
 [ルール 1](./printed-form.ja.md#1-記号の横の空白)が、
 2 つのものの間のブロックコメントの横と同じように決めます。
+下の表が挙げるほかの空白文字も、同じように印字します。
 mermaid.js はディレクティブを取り除き、コメントを描かないので、図は同じです。
 
 [fixture: architecture/title/title-directives-in-the-text-one-space]
@@ -19479,10 +19480,9 @@ gitGraph の `title%%{x}%% %% c` のように同じ行にコメントが続く�
 railroad、treemap、treeView の図では行を書かれたまま残します。
 quadrant chart と use case の図では、この `%% c` はコメントではなく、
 題やアクセシビリティの行のテキストです。
-キーワードか `:` の後の空白を印字し、
-テキストは最後のディレクティブのすぐ後ろに置きます。
-quadrant chart の `title%%{x}%% %% c` は `title %%{x}%%%% c` に、
-use case の図の `accTitle:%%{x}%% %% c` は `accTitle: %%{x}%%%% c` になります。
+キーワードか `:` の後と、テキストの前に、空白を 1 つずつ印字します。
+quadrant chart の `title%%{x}%% %% c` は `title %%{x}%% %% c` に、
+use case の図の `accTitle:%%{x}%% %% c` は `accTitle: %%{x}%% %% c` になります。
 対象の最も古い版が、上にある値のないアクセシビリティの行の値として読む行も、
 書かれたまま残します。
 gitGraph の `accTitle:%%{x}%%` の下の `accDescr:%%{x}%% %%{y}%%`

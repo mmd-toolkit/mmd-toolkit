@@ -7836,10 +7836,11 @@ touches a directive gets one space before it where only directives stand before
 it, except on an accessibility line of a gitGraph. Where text stands before them
 too, it gets one in a radar chart, in a packet, architecture, cynefin, treemap,
 Wardley, treeView, info, or railroad diagram, and on the title of a gitGraph.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space,
-as beside a block comment between two things, and leaves out the whitespace at
-the end of a line. mermaid.js removes a directive and does not draw a comment,
-so the figure is the same.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
+for spaces and tabs, as beside a block comment between two things, and leaves
+out those at the end of a line. The other whitespace characters that the table
+names are printed the same way. mermaid.js removes a directive and does not draw
+a comment, so the figure is the same.
 
 [fixture: architecture/title/title-directives-in-the-text-one-space] [fixture:
 gantt/titles-and-sections/title-between-words-directive-runs-kept] [fixture:
@@ -19330,10 +19331,10 @@ line with no text takes that space too, since mermaid.js draws the same with it:
 `title%%{x}%% %% c` of a gitGraph, the gitGraph, railroad, treemap, and treeView
 diagrams keep the line as written. In quadrant charts and use case diagrams that
 `%% c` is no comment but the text of the title or of the accessibility line: the
-space after the keyword or the `:` is printed, and the text directly after the
-last directive. `title%%{x}%% %% c` of a quadrant chart is printed
-`title %%{x}%%%% c`, and `accTitle:%%{x}%% %% c` of a use case diagram is
-printed `accTitle: %%{x}%%%% c`. A line that the oldest version that counts
+space after the keyword or the `:` is printed, and one before the text.
+`title%%{x}%% %% c` of a quadrant chart is printed `title %%{x}%% %% c`, and
+`accTitle:%%{x}%% %% c` of a use case diagram is printed
+`accTitle: %%{x}%% %% c`. A line that the oldest version that counts
 reads as the value of an empty accessibility line above it, as the
 `accDescr:%%{x}%% %%{y}%%` of a gitGraph under `accTitle:%%{x}%%`, stays as
 written too (see
