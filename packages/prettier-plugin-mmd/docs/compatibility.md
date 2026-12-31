@@ -5939,12 +5939,12 @@ only whitespace follows up to a `}` on a line of its own (see
 A flowchart and a swimlane diagram keep the whole block as written there, so
 they keep them before such a `}` too (see
 [Multi-line statements](./flowchart.md#multi-line-statements)). A comment line
-before the first text of a block joins no line of text to another, since the
-whitespace before it is left out. A timeline with a direction keeps the blocks
-that start on its header line, or on the line where such a block ends, as
-written, spaces and tabs at the ends of their lines included, where such a
-comment line joins lines of the statements on these lines (see
-[Header and direction](./timeline.md#header-and-direction)). A text of each
+before the first text of a block, on a line after that of the `{`, joins no line
+of text to another, since the whitespace before it is left out. A timeline with
+a direction keeps the blocks that start on its header line, or on the line where
+such a block ends, as written, spaces and tabs at the ends of their lines
+included, where such a comment line joins lines of the statements on these lines
+(see [Header and direction](./timeline.md#header-and-direction)). A text of each
 diagram type below, `accDescr {`, a line break, `x` and two spaces, a line
 break, a line of two spaces, a line break, `y` and two spaces, a line break, and
 `}`, was drawn in Chromium by each version that counts for the diagram type,

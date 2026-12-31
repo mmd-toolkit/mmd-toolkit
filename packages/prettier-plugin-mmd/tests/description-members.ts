@@ -72,8 +72,8 @@ function withoutEnds(line: string): string {
 /**
  * The text of a description without what printing it elsewhere changes. A block
  * over several lines changes the spaces and tabs before each line, the spaces,
- * tabs, and form feeds after it, and the number of empty lines in a row; a text on one line changes its runs of spaces
- * and tabs.
+ * tabs, and form feeds after it, and the number of empty lines in a row; a text
+ * on one line changes its runs of spaces and tabs.
  */
 function withoutLayout(value: string): string {
   const text = withLineFeeds(value)
