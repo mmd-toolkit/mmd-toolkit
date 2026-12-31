@@ -18,6 +18,7 @@ import {
   findSemicolonLines,
   isDroppedSemicolon,
   isInsideStyleRuleStretch,
+  findBreaksBesideTrivia,
   joiningChangesIgnoredSemicolon,
   joinsDescriptionIntoDirectionLine,
   lineEndOf,
@@ -62,6 +63,7 @@ import {
   isWhitespace,
   skipRemoved,
   textRead,
+  indexOutsideDirectives,
 } from "./source.ts"
 
 /**
@@ -1066,7 +1068,7 @@ export function putsBracesOnOwnLines(
       (offset) =>
         offset > closing &&
         offset < findSplitStretch(source, closing)[1] &&
-        !isLeftOutBlockSemicolon(source, offset) &&
+        isPrintedIgnoredSemicolon(source, offset) &&
         (!isDroppedSemicolon(source, offset) ||
           keepsLineTogether(source, lineStartOf(source, offset)) ||
           // One in the text of a later block is not dropped as a separator is.
@@ -1194,18 +1196,28 @@ function leavesStatementsWithoutSemicolon(
 }
 
 /**
- * Whether a `;` that the line rule ignores stands from `from` to `to`, on one
- * line, and is printed: one that a description block leaves out is taken as
- * absent.
+ * Whether the line rule ignores the `;` at `offset` and it is printed: one that
+ * a description block leaves out is taken as absent.
  */
-function holdsPrintedIgnoredSemicolon(
+export function isPrintedIgnoredSemicolon(
+  source: Source,
+  offset: number,
+): boolean {
+  return (
+    source.ignoredSemicolons.has(offset) &&
+    !isLeftOutBlockSemicolon(source, offset)
+  )
+}
+
+/** Whether such a `;` stands from `from` to `to`. */
+export function holdsPrintedIgnoredSemicolon(
   source: Source,
   from: number,
   to: number,
 ): boolean {
-  return findIgnoredSemicolonsOfLine(source, from).some(
-    (offset) => offset < to && !isLeftOutBlockSemicolon(source, offset),
-  )
+  for (let offset = from; offset < to; offset++)
+    if (isPrintedIgnoredSemicolon(source, offset)) return true
+  return false
 }
 
 /** Whether a value begun on an earlier line brings a `;` to the one at `start`. */
@@ -1407,17 +1419,19 @@ function findBlanksLeftOutBefore(
 
 /**
  * The offset of the first character after the `;` at `offset` that is neither
- * whitespace within the line nor part of a closed directive. Whitespace that
- * stays at the end of a line counts too: without the `;`, it ends the line
- * there.
+ * whitespace within the line, nor part of a closed directive, nor a later `;`
+ * that the line rule ignores and that can be left out on its own, which is left
+ * out with this one. Whitespace that stays at the end of a line counts too:
+ * without the `;`, it ends the line there.
  */
 function findLineEndAfterSemicolon(source: Source, offset: number): number {
   let after = offset + 1
   for (;;) {
     while (isInlineWhitespace(source.text[after])) after++
     const directive = findClosedDirectiveRangeStartingAt(source, after)
-    if (directive === undefined) return after
-    after = directive[1]
+    if (directive !== undefined) after = directive[1]
+    else if (isAloneIgnoredSemicolon(source, after)) after++
+    else return after
   }
 }
 
@@ -2240,7 +2254,10 @@ export function readsIndentationAfterTitle(
  *   `;` the rule ignores (`joiningChangesIgnoredSemicolon`) keeps the whole
  *   text of each segment up to its last kept `;` (`protectWholePrefixes`).
  *   Any other statement over several lines is formatted like a statement on
- *   one line.
+ *   one line. With `keepsBreaksBesideTrivia`, for a layout that joins no line
+ *   break that stays beside a comment or a directive (see
+ *   `findBreaksBesideTrivia`), so is a statement that has no other line break
+ *   (docs/eventmodeling.md, Semicolons).
  *
  * `spaced` are the offsets before which the caller prints a space that the
  * source does not hold, which the joined lines are read with.
@@ -2257,8 +2274,16 @@ export function protectSemicolonPrefixes(
   atoms: readonly Atom[],
   structuralSemicolons: ReadonlySet<number> = new Set(),
   spaced: ReadonlySet<number> = new Set(),
+  {
+    keepsBreaksBesideTrivia = false,
+  }: { readonly keepsBreaksBesideTrivia?: boolean } = {},
 ): Atom[] {
-  if (joiningChangesIgnoredSemicolon(source, start, end, spaced)) {
+  if (
+    keepsLinesForLineRule(source, start, end, {
+      spaced,
+      keepsBreaksBesideTrivia,
+    })
+  ) {
     return protectWholePrefixes(source, start, end, atoms, structuralSemicolons)
   }
   const kept: Atom[] = []
@@ -2281,6 +2306,49 @@ export function protectSemicolonPrefixes(
     position = stop + 1
   }
   return withKept(atoms, kept)
+}
+
+/**
+ * Whether the statement from `start` to `end` keeps its lines for the line
+ * rule: joining them, with a space at each offset of `spaced`, could change
+ * which `;` the rule ignores. With `keepsBreaksBesideTrivia`, a statement
+ * without a line break that can be joined is never joined, so it keeps nothing.
+ */
+export function keepsLinesForLineRule(
+  source: Source,
+  start: number,
+  end: number,
+  {
+    spaced,
+    keepsBreaksBesideTrivia = false,
+  }: {
+    readonly spaced?: ReadonlySet<number>
+    readonly keepsBreaksBesideTrivia?: boolean
+  } = {},
+): boolean {
+  return (
+    (!keepsBreaksBesideTrivia || hasBreakThatCanJoin(source, start, end)) &&
+    joiningChangesIgnoredSemicolon(source, start, end, spaced)
+  )
+}
+
+/**
+ * Whether a line break of the statement from `start` to `end` can be joined:
+ * the breaks beside a comment or a directive stay.
+ */
+function hasBreakThatCanJoin(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  const staying = findBreaksBesideTrivia(source, start, end)
+  for (
+    let at = indexOutsideDirectives(source, "\n", start);
+    at < end;
+    at = indexOutsideDirectives(source, "\n", at + 1)
+  )
+    if (!staying.has(at)) return true
+  return false
 }
 
 /** `semicolonSegmentEnd`, or the printed break before it. */

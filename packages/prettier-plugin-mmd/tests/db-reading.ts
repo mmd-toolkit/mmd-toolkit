@@ -584,11 +584,15 @@ function convertedAccessibilityBlocksOf(
     if (braces.length === 2) {
       openings.add(braces[0].range[0])
       closings.add(braces[1].range[0])
-      const last = before.tokens.findLast(
+      const inside = before.tokens.filter(
         (token) =>
           token.type !== "Directive" &&
           token.value.trim() !== "" &&
           token.range[1] <= braces[1].range[0],
+      )
+      // The `;` that end the text, one for `style` and one for `classDef`.
+      const end = inside.findLastIndex(
+        (token) => token.type !== "IgnoredSemicolon",
       )
       // Where a comment follows the `}` on its line, the `;` stays.
       const isCommented = before.comments.some(
@@ -596,8 +600,8 @@ function convertedAccessibilityBlocksOf(
           range[0] >= braces[1].range[1] &&
           loc.start.line === braces[1].loc.end.line,
       )
-      if (!isCommented && last?.type === "IgnoredSemicolon")
-        semicolons.add(last.range[0])
+      if (isCommented) continue
+      for (const { range } of inside.slice(end + 1)) semicolons.add(range[0])
     }
   }
   return { openings, closings, semicolons }

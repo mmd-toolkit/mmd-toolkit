@@ -1231,6 +1231,24 @@ cynefin/comments/comment-touching-directive-after-unclosed-directive]
 [fixture: cynefin/comments/comment-separated-item] [fixture:
 cynefin/comments/inline-gap-run-before-comment]
 
+A comment that touches the text after a directive that is not closed, on the
+same printed line and with no closed directive between the two, belongs to that
+directive, so it stays touching, as in `%%{x y title a }%% b`;
+`%%{x y%%{a}%% title a }%% b` is printed `%%{x y%%{a}%% title a } %% b`. Where
+the text goes to the next line without the directive, the comment gets its
+space: `cynefin-beta%%{x y:title a }%% b` is printed `cynefin-beta%%{x y:`, then
+`title a } %% b` on the next line, and of `complex "a%%{x y" "b"%% c`, the last
+line is `"b" %% c`.
+
+[fixture:
+cynefin/comments/comment-after-unclosed-directive-of-its-line-touching]
+[fixture:
+cynefin/comments/comment-after-a-closed-directive-after-an-unclosed-one-spaced]
+[fixture:
+cynefin/header/comment-after-statement-after-unclosed-directive-spaced]
+[fixture:
+cynefin/comments/comment-after-a-line-with-an-unclosed-directive-spaced]
+
 [fixture: cynefin/comments/comment-standalone-body]
 
 [fixture: cynefin/comments/comment-bare-triple]

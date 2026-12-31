@@ -35,6 +35,7 @@ import {
   findItemsForOwnLine,
   keptAsWritten,
   layoutKeywordHeader,
+  keepsLinesForLineRule,
   protectSemicolonPrefixes,
   replaceInAtoms,
   spansLinesThatCannotJoin,
@@ -42,10 +43,7 @@ import {
 } from "./layout.ts"
 import { isLineBreak } from "./layout.ts"
 import { indentationOf } from "./lines.ts"
-import {
-  findLineFeedAfterDirective,
-  joiningChangesIgnoredSemicolon,
-} from "./kept-lines.ts"
+import { findLineFeedAfterDirective } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { touchingDirectiveEdits } from "./statement-rules.ts"
 import { collapseRunEdits } from "./text-runs.ts"
@@ -283,8 +281,8 @@ function holdsLineRuleTrigger(text: string): boolean {
  * mermaid.js reads the keyword and the braces into the description, which a
  * browser reads with each run as one space (docs/eventmodeling.md,
  * Description blocks). Directives that nothing else follows on the line of the
- * `{` go on a line of their own, which adds a line break before them and
- * replaces no other character.
+ * `{` go on a line of their own: a line break and the indentation take the
+ * place of the spaces and tabs before them, and of no other character.
  */
 function formatDescriptionBlock(
   source: Source,
@@ -541,7 +539,9 @@ function layoutComponents(
       .filter((node) => node.type === "Identifier" && node.name === "title")
       .map((node) => node.range[0]),
   )
-  const keepsLineRule = joiningChangesIgnoredSemicolon(source, start, end)
+  const keepsLineRule = keepsLinesForLineRule(source, start, end, {
+    keepsBreaksBesideTrivia: true,
+  })
   let inTag = false
   for (const [index, atom] of atoms.entries()) {
     const token = findTokenStartingAt(source, atom.start)
@@ -575,9 +575,9 @@ function layoutComponents(
       // side. Before a `title`, its side of the comment stays as written, since
       // padding there can turn the name into `EM_TITLE`
       // (docs/eventmodeling.md, Comments).
-      // Where joining the lines of the statement can change which `;` the line
-      // rule ignores, the statement keeps its lines, and a space written or
-      // dropped beside a comment would change that answer for the printed text.
+      // Where the statement keeps its lines because joining them can change
+      // which `;` the line rule ignores, a space written or dropped beside a
+      // comment would change that answer for the printed text.
       if (!touchesIgnoredSemicolon && !keepsLineRule)
         commentSpaces.set(atom.start, [
           !followsMark,
@@ -605,7 +605,15 @@ function layoutComponents(
   const protectedLayout = protectHiddenGaps(
     source,
     {
-      atoms: protectSemicolonPrefixes(source, start, end, atoms),
+      atoms: protectSemicolonPrefixes(
+        source,
+        start,
+        end,
+        atoms,
+        new Set(),
+        new Set(),
+        { keepsBreaksBesideTrivia: true },
+      ),
       rules,
       commentSpaces,
       outdented: new Set(),

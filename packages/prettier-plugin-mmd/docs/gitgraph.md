@@ -56,6 +56,19 @@ gitgraph/header/header-colon-unclosed-directive-blank-and-comment-removed]
 with U+2028 in a gitGraph] [test: a header colon after a directive that is not
 closed, before a comment with U+2029 in a gitGraph]
 
+A directive that is not closed before the `:` of the header stays on the line of
+the header, and the statement after the `:` goes to the next line, so a comment
+that touches the statement gets its space: `gitGraph%%{x y:title a }%% b` is
+printed `gitGraph%%{x y:`, then `title a } %% b` on the next line. Any other
+such directive goes to the line of the statement, and the comment stays
+touching, as in `%%{x y commit%% b`. An `accTitle:` or `accDescr:` line keeps
+the comment touching, as below (see [Comments](#comments)).
+
+[fixture:
+gitgraph/header/comment-after-statement-after-unclosed-directive-spaced]
+[fixture:
+gitgraph/comments/comment-after-unclosed-directive-of-its-line-touching]
+
 A colon that a hidden YAML block precedes is normally left out: `gitGraph ---`,
 the block, and `--- :` are printed with `---` and no colon (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
