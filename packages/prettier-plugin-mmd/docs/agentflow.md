@@ -2716,15 +2716,21 @@ a direction statement after a kept U+2028 before its value, in an agentflow
 diagram] [test: U+2028 in a direction statement after a line break in a
 directive before its value, in an agentflow diagram]
 
-Within a statement, agentflow also keeps the separator if the line rule ignores
-a `;` on the line as written or with each U+2028 and U+2029 replaced by a space
-(see [Line separators](./sequence.md#line-separators)). Where the `{` of a
+Within a statement, agentflow also keeps the separator as the other diagram
+types do: where reading the parts it separates as one line would change which
+`;` the line rule ignores, or would leave a direction line (see
+[Line separators](./sequence.md#line-separators)). Where the `{` of a
 description block ends its line, the line break takes the place of a separator
 after it.
 
-[test: agentflow: keeps U+2028 when the written line has an ignored `;`] [test:
-agentflow: keeps U+2028 when only a space would hide a `;`] [test: agentflow:
-drops U+2028 after the `{` of a block whose first line has an ignored `;`]
+[test: agentflow: keeps U+2028 when only a space would hide a `;`] [test:
+agentflow: drops U+2028 after the `{` of a block whose first line has an ignored
+`;`]
+
+As in a flowchart, the separator also stays on a line whose statements stay
+together (see [Semicolons](./flowchart.md#semicolons)).
+
+[test: agentflow: keeps U+2028 when the written line has an ignored `;`]
 
 As in the [flowchart](./flowchart.md#semicolons), no space is written before an
 `end` of a `flow` or of `global` that stays on its line where mermaid.js would
@@ -3186,6 +3192,14 @@ written, also with a directive before the opening brace.
 [fixture: kept-lines/style-before-description-block] [fixture:
 kept-lines/block-opening-gap] [fixture:
 kept-lines/block-opening-gap-before-brace-directive]
+
+As in [a flowchart](./flowchart.md#statements-one-per-line), where the `:` of a
+converted block makes the line rule read the `;` after an earlier block of the
+line, the earlier block is printed as it is where that `;` is read.
+
+[fixture: accessibility/block-padded-before-a-converted-block] [fixture:
+accessibility/block-padded-past-a-directive-before-a-converted-block] [fixture:
+accessibility/block-padded-where-spacing-changes-the-semicolons]
 
 As in [a flowchart](./flowchart.md#statements-one-per-line), where the
 statements of a line stay on one line, as after a `click`, the blocks that have
@@ -4511,19 +4525,22 @@ agentflow-beta TB
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-The spaces and tabs at the end of a line of text are dropped, as the row The end
-of a line of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
-since the figure of every version that counts is the same without them (see
+The spaces, tabs, and form feeds at the end of a line of text are dropped, since
+the figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where the Db of the pinned version holds them at the end of a line, the change
-is an exception of the kind that
+Spaces and tabs are dropped as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, and a form
+feed is printed as a space is there, as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says. Where the Db of the pinned version holds them at the end of a line, the
+change is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. A run of spaces and tabs before a closed directive that only other
-directives or the `}` of the block follow on its line becomes one space, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. A U+2028 or a U+2029 does not end
-a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line.
+defines. A run of spaces, tabs, and form feeds before a closed directive that
+only other directives or the `}` of the block follow on its line becomes one
+space, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one
+space before a comment after something on its line. A U+2028 or a U+2029 does
+not end a line of the text, so one between parts of the text stays as written,
+with the spaces and tabs between it and the text before it on its line.
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -4542,12 +4559,13 @@ among that whitespace and text stands on the line of the `{`. The block stays as
 written, though, after another `;` with only whitespace and directives between
 them. Where the block does not stay as written and no directive follows the `;`,
 one space stands before the `}` where whitespace stood on either side of the
-`;`. The formatter keeps other whitespace at the end of a line of text, such as
-a no-break space, as written where the block keeps its braces and something
-other than whitespace follows it before the `}`. Elsewhere, and where the only
-line of text stands on the line of the `{`, it prints it as it prints spaces and
-tabs there. At the end of a line of text other than the last, a no-break space
-and a U+3000 change the accessible text, so they stay as written.
+`;`. The formatter keeps a whitespace character other than a space, a tab, or a
+form feed at the end of a line of text, such as a no-break space, as written
+where the block keeps its braces and something other than whitespace follows it
+before the `}`. Elsewhere, and where the only line of text stands on the line of
+the `{`, it prints it as it prints spaces and tabs there. At the end of a line
+of text other than the last, a no-break space and a U+3000 change the accessible
+text, so they stay as written.
 
 [test: accessibility blocks: agentflow runs before an ignored semicolon that
 text follows] [test: accessibility blocks: agentflow runs before an ignored
