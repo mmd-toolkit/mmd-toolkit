@@ -415,7 +415,9 @@ export function keepsDirectiveGap(
   if (statement.type !== "FlowchartLinkStyleStatement") return false
   let text = style
   while (isSpaceOrTab(source.text[text])) text++
-  if (!source.text.startsWith("fill", text)) return false
+  if (!textRead(source, text, statement.range[1]).startsWith("fill")) {
+    return false
+  }
   const previous = findTokensBetween(
     source,
     statement.range[0],

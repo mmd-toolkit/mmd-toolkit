@@ -3590,6 +3590,7 @@ flowchart と swimlane では、U+2028 と U+2029 より前にある、
 [fixture: whitespace-between-tokens/style-directive-before-the-styles]
 [fixture: whitespace-between-tokens/link-style-directive-before-the-styles]
 [fixture: whitespace-between-tokens/link-style-directive-after-an-ignored-semicolon]
+[fixture: whitespace-between-tokens/link-style-directive-touching-a-divided-fill]
 [fixture:
 whitespace-between-tokens/swimlane-link-style-directive-before-the-styles-kept]
 
@@ -3631,7 +3632,8 @@ mermaid.js の文の規則が読むものなので、空白 1 つにします。
 `style A %%{init: {}}%% fill:red` と印字し、
 `classDef c %%{init: {}}%%fill:red` は、
 `classDef c %%{init: {}}%% fill:red` と印字します。
-リンク番号のある `linkStyle` で最初のスタイルが `fill` で始まる場合に、
+リンク番号のある `linkStyle` で最初のスタイルが `fill`
+で始まる場合（この語をディレクティブが分けるときも含む）に、
 隙間で mermaid.js が読む空白が 1 文字なら、2 つ目の空白は足しません。
 ディレクティブのどちらの側にあっても同じで、空白はディレクティブの前に置き、
 スタイルはディレクティブに接します。
