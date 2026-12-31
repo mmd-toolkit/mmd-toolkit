@@ -19966,8 +19966,7 @@ gantt、timeline、sequence、Venn、C4 の図の title で、
 値が空白とディレクティブだけの title も同じで、書いたまま残ります。
 本文が direction の形である C4 の title も同じです（詳しくは
 [title と accDescription](./c4.ja.md#title-と-accdescription)を参照）。
-timeline の title で、
-2 文字以上の空白文字の後の `#` で本文が始まるものも同じです（詳しくは
+本文が `#` で始まる timeline の title も同じです（詳しくは
 [title と section](./timeline.ja.md#title-と-section)を参照）。
 図の frontmatter か指令が title に `white-space` を宣言している場合も同じです。
 その宣言があると字下げが描かれます（詳しくは

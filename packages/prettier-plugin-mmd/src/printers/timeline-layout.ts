@@ -239,6 +239,11 @@ function layoutTimelineStatementUnits(
   const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, textEnd)
   const formatsTriviaLines =
     (statement.type === "TimelineTitleStatement" &&
+      // An indentation before a `#` puts whitespace before it
+      // (docs/timeline.md, Titles and sections).
+      !textRead(source, ...statement.value.range)
+        .trimStart()
+        .startsWith("#") &&
       indentsTitleLines(source, start, statement.value)) ||
     statement.type === "TimelineAccTitleStatement" ||
     statement.type === "TimelineAccDescrStatement"

@@ -19822,7 +19822,7 @@ lines. A title with anything else between them is printed as the title rule of
 its diagram type says. So is a title whose value holds only whitespace and
 directives, which stays written, a C4 title whose text is a direction (see
 [Title and accDescription](./c4.md#title-and-accdescription)), a timeline title
-that starts with a `#` after more than one whitespace character (see
+that starts with a `#` (see
 [Titles and sections](./timeline.md#titles-and-sections)), and a title where the
 frontmatter or directives of the diagram declare `white-space` for it, which
 draws the indentation (see

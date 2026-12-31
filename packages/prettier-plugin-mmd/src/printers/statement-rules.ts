@@ -1756,7 +1756,8 @@ export function titleGapRule(source: Source, title: Node): GapRule {
  * `%%`, stand between them, the value holds text outside directives, and no
  * `white-space` is declared, which draws the indentation. A value of blanks
  * stays written, so an indentation before it would grow with each formatting.
- * Any other title is printed by the title rules of its diagram type (docs/compatibility.md, Structural continuations around comments and
+ * Any other title is printed by the title rules of its diagram type
+ * (docs/compatibility.md, Structural continuations around comments and
  * directives).
  */
 export function indentsTitleLines(
