@@ -60813,6 +60813,56 @@ describe("a U+2028 or U+2029 beside a comment", () => {
       "timeline LR\u2028%% c\nA : b\n",
       "timeline LR\u2028%% c\nA : b\n",
     ],
+    [
+      "a comment beside a separator: a mindmap header with a directive over two lines keeps it",
+      "mindmap %%{init:\n{}}%%\u2028%% c\nroot\n",
+      "mindmap %%{init:\n{}}%%\u2028%% c\nroot\n",
+    ],
+    [
+      "a comment beside a separator: an ishikawa header with a directive over two lines is formatted",
+      "ishikawa %%{init:\n{}}%%\u2028%% c\nR\n  a\n",
+      "ishikawa %%{init:\n{}}%% %% c\n  R\n    a\n",
+    ],
+    [
+      "a comment beside a separator: the header line of a timeline with a directive over two lines keeps it",
+      "timeline LR %%{init:\n{}}%% accDescr {}\u2028%% c\nA : b\n",
+      "timeline LR %%{init:\n{}}%% accDescr {}\u2028%% c\nA : b\n",
+    ],
+    [
+      "a comment beside a separator: a timeline title after a comment line is indented once",
+      "timeline\ntitle\n%% before\n a\u2028%% c\nb\n",
+      "timeline\n  title\n    %% before\n    a\u2028%% c\nb\n",
+    ],
+    [
+      "a comment beside a separator: a timeline title on a later line than its keyword is joined to it",
+      "timeline\ntitle\n a\u2028%% c\nb\n",
+      "timeline\n  title a\u2028%% c\nb\n",
+    ],
+    [
+      "a comment beside a separator: a timeline title that starts with a directive on a later line is indented once",
+      "timeline\ntitle\n%%{init: {}}%%a\u2028%% c\nb\n",
+      "timeline\n  title\n    %%{init: {}}%%a\u2028%% c\nb\n",
+    ],
+    [
+      "a comment beside a separator: the end of an ER subgraph before an ignored `;` keeps it",
+      'erDiagram\nsubgraph S\n"style:#x" end;\u2028%% c\nB\n',
+      'erDiagram\n  subgraph S\n"style:#x" end;\u2028%% c\nB\n',
+    ],
+    [
+      "a comment beside a separator: the end of an ER subgraph before a space and an ignored `;` keeps it",
+      'erDiagram\nsubgraph S\n"style:#x" end ;\u2028%% c\nB\n',
+      'erDiagram\n  subgraph S\n"style:#x" end ;\u2028%% c\nB\n',
+    ],
+    [
+      "a comment beside a separator: a message with an empty text before an ignored `;` keeps it",
+      "sequenceDiagram\nA->>B: style:#x;C->>D:;\u2028%% c\nE->>F: y\n",
+      "sequenceDiagram\n  A->>B: style:#x;C->>D:;\u2028%% c\nE->>F: y\n",
+    ],
+    [
+      "a comment beside a separator: the header line of a timeline before an ignored `;` keeps it",
+      "timeline LR A : style:#x;\u2028%% c\nB : c\n",
+      "timeline LR A : style:#x;\u2028%% c\nB : c\n",
+    ],
   ])("%s", async (_name, input, output) => {
     await expectKept(input, output)
   })

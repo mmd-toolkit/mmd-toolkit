@@ -5,6 +5,7 @@ import { appendItems, findNodes } from "./collections.ts"
 import {
   findLineFeedAfterDirective,
   isBlankBesideJoin,
+  lineEndOf,
   lineStartOf,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
@@ -373,8 +374,9 @@ function findSeparatorsBetween(
 function findReadsOverBreak(source: Source): (offset: number) => boolean {
   const { root, text } = source
   const { body } = root
-  const firstLineFeed = text.indexOf("\n", body.range[0])
-  const headerEnd = firstLineFeed < 0 ? text.length : firstLineFeed
+  // Where the line of the header ends as mermaid.js reads it: a line break in a
+  // comment or a directive ends none.
+  const headerEnd = lineEndOf(source, body.range[0])
   switch (body.type) {
     // 10.9.8 rejects a message or a note whose text is empty before a line
     // break.
@@ -435,13 +437,20 @@ function findReadsOverBreak(source: Source): (offset: number) => boolean {
   }
 }
 
-/** Where the text before `offset` ends, before its blanks and directives. */
+/**
+ * Where the text before `offset` ends, before its blanks, its directives, and
+ * the `;` that the line rule ignores.
+ */
 function findTextEndBefore(source: Source, offset: number): number {
   let position = offset
   for (;;) {
     const directive = findDirectiveEndingAt(source, position)
     if (directive !== undefined) position = directive.range[0]
-    else if (isSpaceOrTab(source.text[position - 1])) position--
+    else if (
+      isSpaceOrTab(source.text[position - 1]) ||
+      source.ignoredSemicolons.has(position - 1)
+    )
+      position--
     else return position
   }
 }

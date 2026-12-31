@@ -142,10 +142,12 @@ export function layoutBlockHeader(
 }
 
 /**
- * Whether every comment line that joins lines in the statement stands inside
- * the text of a message or a note, as in `A->>B: x`, U+2028, `%% c`, and `y`:
- * the text holds them, so what stands before it is formatted
- * (docs/sequence.md, Line separators).
+ * Whether every comment line of the statement that keeps it as written stands
+ * in the text of a message or a note, after a `wrap:` or `nowrap:` prefix and
+ * before what follows it, as in `A->>B: wrap:`, U+2028, `%% c`, and `y`: the
+ * text holds them, so what stands before it is formatted (docs/sequence.md,
+ * Line separators). Such a line is in no node that holds no other, so
+ * `Source.joiningRegions` does not give it as inside a text.
  */
 export function holdsRegionsInText(
   source: Source,
