@@ -118,10 +118,12 @@ quote and the plot keyword already mark where the plot starts, so a wider gap
 adds no boundary. When such a line is the line of the header, the statements
 still go below the header, on one line together, since the rule ignores the same
 `;` either way: `xychart title "style:#c;d" line [1];` is printed as `xychart`
-and `title "style:#c;d" line [1];` on the next line. A `;` that the rule ignores
-at the end of the line is dropped, except in two cases (see
-[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Where the
-rule would then ignore a `;` that the line keeps, it stays, as in
+and `title "style:#c;d" line [1];` on the next line. The whitespace right after
+the header is not printed there, a U+2028 and a no-break space included: the
+statement, or a directive before it, starts that line at its indentation. A `;`
+that the rule ignores at the end of the line is dropped, except in two cases
+(see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Where
+the rule would then ignore a `;` that the line keeps, it stays, as in
 `title "style:#c;d" line [1];`. So does a `;` that ends a directive that is not
 closed, which would take the line break without it, as in
 `title "style:#x" line [1] %%{x:y;` with `line [2]` on the next line.
@@ -143,6 +145,9 @@ statements-one-per-line/line-rule-line-after-the-header-moved] [fixture:
 statements-one-per-line/line-rule-line-gap-between-colon-and-hash-touching-kept]
 [fixture:
 statements-one-per-line/line-rule-line-gap-between-colon-and-hash-becomes-one-space]
+[test: a statement of a kept XY chart line without the U+2028 before it] [test:
+a statement of a kept XY chart line without the no-break space after the
+orientation]
 
 mermaid.js rejects a title without quotes that holds a digit when it follows an
 axis statement on the line of the statement, after a `;`, or on a line after one

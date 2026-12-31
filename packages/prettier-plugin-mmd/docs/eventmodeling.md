@@ -1664,10 +1664,13 @@ keeps its lines because joining them would change it, each comment of the
 statement keeps whether whitespace stands beside it, except that one that
 touches the part before it has one space before it as elsewhere, and a run of
 whitespace is one space: `tf/*a*/01 evt style` with `{:#x;}` on the next line is
-printed `tf /*a*/01 evt style` (see [Semicolons](#semicolons)). Where no line
-break of the statement can be joined, the spaces are as elsewhere: in
-`tf 01 evt /*style:*/Alpha` with `/*#x*/{a;}` on the next line, the first line
-is printed `tf 01 evt /*style:*/ Alpha`.
+printed `tf /*a*/01 evt style` (see [Semicolons](#semicolons)). A line break
+inside the data of the statement, with no comment or directive beside it, counts
+there as one that joining takes: `data/*a*/style` with `/*:#x*/{`, `a;`, and `}`
+on the following lines keeps its lines, and its first is printed
+`data /*a*/style`. Where the statement has no line break that counts, the spaces
+are as elsewhere: in `tf 01 evt /*style:*/Alpha` with `/*#x*/{a;}` on the next
+line, the first line is printed `tf 01 evt /*style:*/ Alpha`.
 
 [fixture: eventmodeling/comments/comment-line-rule-space-after-name] [fixture:
 eventmodeling/comments/comment-line-rule-before-data-block] [fixture:
@@ -1676,6 +1679,7 @@ eventmodeling/comments/comment-line-rule-around-arrow] [fixture:
 eventmodeling/comments/comment-line-rule-in-type-tag] [fixture:
 eventmodeling/comments/comment-line-rule-next-line] [fixture:
 eventmodeling/comments/comment-line-rule-break-not-joinable-spaced] [fixture:
+eventmodeling/comments/comment-line-rule-data-block-break-counted] [fixture:
 eventmodeling/comments/comment-touching-directive-inside-line-kept] [fixture:
 eventmodeling/comments/comment-touching-directive-at-line-end-spaced] [fixture:
 eventmodeling/comments/comment-line-rule-lines-not-joined] [fixture:
@@ -2066,15 +2070,16 @@ that stretch keep whether they hold whitespace, a run becoming one space, and
 the rest of the segment follows the ordinary rules of this diagram. Text that no
 part of the layout holds stays as written. A statement over several lines that
 has a line break that the layout may join, one that no comment or directive
-stands beside or one after a directive that ends a line, and whose lines, joined
-with one space or with nothing, could change which `;` the line rule ignores,
-keeps the text of each segment, up to its last kept `;`, as written; any other
-statement over several lines is formatted like one on a single line, so that in
-`tf 01 evt /*style:*/` with `/*#x;*/ Alpha` on the next line, whose line break
-the comments keep, the second line stands one level deeper. A `;` that the line
-rule ignores is removed by mermaid.js, so the tokens on both sides of it are one
-token where they touch: the gap after it keeps whether it holds whitespace, and
-`/*style:#x*/;title` stays as it is, since `/*style:#x*/ title` is rejected.
+stands beside (one inside its data included) or one after a directive that ends
+a line, and whose lines, joined with one space or with nothing, could change
+which `;` the line rule ignores, keeps the text of each segment, up to its last
+kept `;`, as written; any other statement over several lines is formatted like
+one on a single line, so that in `tf 01 evt /*style:*/` with `/*#x;*/ Alpha` on
+the next line, whose line break the comments keep, the second line stands one
+level deeper. A `;` that the line rule ignores is removed by mermaid.js, so the
+tokens on both sides of it are one token where they touch: the gap after it
+keeps whether it holds whitespace, and `/*style:#x*/;title` stays as it is,
+since `/*style:#x*/ title` is rejected.
 
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/ignored-semicolon-touches-next-atom] [fixture:

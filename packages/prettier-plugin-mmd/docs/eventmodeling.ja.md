@@ -1762,7 +1762,11 @@ mermaid.js の行の規則が無視する `;` が変わる場合は、
 次の行に `{:#x;}` がある `tf/*a*/01 evt style` は、
 `tf /*a*/01 evt style` と印字します。
 [Semicolons](#semicolons) を参照してください。
-文の改行がどれもつなげられない場合、空白はほかと同じです。
+文のデータの中の改行も、横にコメントもディレクティブもなければ、
+ここではつなぐ改行に数えます。
+後の行に `/*:#x*/{`、`a;`、`}` がある `data/*a*/style` は行を保ち、
+1 行目を `data /*a*/style` と印字します。
+数える改行が文にない場合、空白はほかと同じです。
 次の行に `/*#x*/{a;}` がある `tf 01 evt /*style:*/Alpha` の 1 行目は、
 `tf 01 evt /*style:*/ Alpha` と印字します。
 
@@ -1773,6 +1777,7 @@ mermaid.js の行の規則が無視する `;` が変わる場合は、
 [fixture: eventmodeling/comments/comment-line-rule-in-type-tag]
 [fixture: eventmodeling/comments/comment-line-rule-next-line]
 [fixture: eventmodeling/comments/comment-line-rule-break-not-joinable-spaced]
+[fixture: eventmodeling/comments/comment-line-rule-data-block-break-counted]
 [fixture: eventmodeling/comments/comment-touching-directive-inside-line-kept]
 [fixture: eventmodeling/comments/comment-touching-directive-at-line-end-spaced]
 [fixture: eventmodeling/comments/comment-line-rule-lines-not-joined]
@@ -2168,7 +2173,8 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 その範囲の隙間と余白は空白の有無を保ち、空白の連続は空白 1 つにします。
 範囲の外は、この図種の通常の規則に従います。
 どの部分の配置も持たないテキストは、書かれたまま残します。
-つなげてよい改行、つまり横にコメントもディレクティブもない改行か、
+つなげてよい改行、
+つまり横にコメントもディレクティブもない改行（データの中の改行を含む）か、
 行を終えるディレクティブの後の改行を持つ複数行の文で、
 行を空白 1 つか何も挟まずにつなぐと、行の規則が無視する `;` が変わりうる場合は、
 各区間の頭から最後の保つ `;` までを、書かれたまま残します。

@@ -129,6 +129,9 @@ mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、そ�
 どちらでも規則が無視する `;` は同じだからです。
 `xychart title "style:#c;d" line [1];` は、`xychart` と、
 次の行の `title "style:#c;d" line [1];` に印字します。
+ヘッダーの直後の空白は、U+2028 と no-break space も含めて、
+そこでは印字しません。
+その行は、文か、文の前のディレクティブが、字下げの位置から始まります。
 行の末尾にある、規則が無視する `;` は落とします。
 ただし、次の 2 つの場合は残します。
 `title "style:#c;d" line [1];` のように、
@@ -154,6 +157,8 @@ mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、そ�
 [fixture: statements-one-per-line/line-rule-line-after-the-header-moved]
 [fixture: statements-one-per-line/line-rule-line-gap-between-colon-and-hash-touching-kept]
 [fixture: statements-one-per-line/line-rule-line-gap-between-colon-and-hash-becomes-one-space]
+[test: a statement of a kept XY chart line without the U+2028 before it]
+[test: a statement of a kept XY chart line without the no-break space after the orientation]
 
 mermaid.js は、数字を含む引用符なしの title が軸の文の後ろに続くと、
 拒否することがあります。

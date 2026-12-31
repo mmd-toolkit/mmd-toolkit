@@ -2458,10 +2458,16 @@ export function printBlock<Statement extends Positioned>(
       isKept(printedStartOf(statement)) &&
       kept.releases?.(contentFrom) !== true &&
       (rules.diagramLineEnd === undefined || contentStart >= offset)
-        ? // Where the first statement leaves the line of the header, the blanks
-          // after the header are no part of its line.
+        ? // Where the first statement leaves the line of the header, the
+          // whitespace after the header, a U+2028 and a no-break space too, is
+          // no part of its line.
           lines.length === 0 && rules.keepsOpeningLine === false
-          ? skipBlanks(source, contentFrom, printedStartOf(statement))
+          ? skipBlanks(
+              source,
+              contentFrom,
+              printedStartOf(statement),
+              isWhitespace,
+            )
           : contentFrom
         : printedStartOf(statement)
     const keptEnd = rules.keptGapEnd?.(offset, start, true)

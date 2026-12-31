@@ -246,7 +246,7 @@ railroad、swimlane、agentflow、use case。
 | [agentflow](./agentflow.ja.md#click-statements)                                                                          | 消された `click` を持ち、行の最後に来る click 文（たとえば `click A href click "/u"`）の直後の行の、1 列目の `accDescr {}`                                                                                                                                                                                                       | 文と同じ字下げをした空の説明ブロック                                               | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0 と 12.3.0 がもう一方の形を拒否する。`dagre` でも同じ                                                                                                | [fixture: agentflow/click-statements/erased-click-then-empty-description-block] [fixture: agentflow/click-statements/erased-click-in-flow-then-empty-description-block] [fixture: agentflow/click-statements/erased-click-in-global-then-empty-description-block]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | [agentflow](./agentflow.ja.md#click-statements)                                                                          | 行の終わりに空白がない `click A href click "/u"` の直後の行の先頭にある、`;` が後ろに続く指令（たとえば `%%{init: {}}%%;B`）                                                                                                                                                                                                     | 文と同じ字下げをした指令                                                           | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0 と 12.3.0 がもう一方の形を拒否する。`dagre` でも同じ                                                                                                | [fixture: agentflow/click-statements/erased-click-then-directive-semicolon-and-statement-on-one-line] [fixture: agentflow/click-statements/erased-click-in-flow-then-directive-semicolon-and-end-on-one-line]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [agentflow](./agentflow.ja.md#names-and-headings)                                                                        | `flow style: [#x;]` と、文が後に続く `connector style: [#x;]`                                                                                                                                                                                                                                                                    | `[` を `:` に接して置いた形                                                        | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0、12.3.0 がもう一方の形を違って描く                                                                                                                  | [fixture: agentflow/names-and-headings/name-heading-title-after-colon-before-hash]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| [agentflow](./agentflow.ja.md#names-and-headings)                                                                        | `;` の前に空白かタブのある `flow Front#fin ; %%{x}%%`                                                                                                                                                                                                                                                                            | `;` を名前に接して置いた形                                                         | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0、12.3.0 がもう一方の形を拒否する                                                                                                                    | [fixture: agentflow/names-and-headings/heading-entity-name-end-semicolon-directive-space-kept] [test: agentflow: a tab between an entity-shaped name end and a semicolon that a directive follows]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| [agentflow](./agentflow.ja.md#names-and-headings)                                                                        | `;` の前に空白かタブのある `flow Front#fin ; %% style:#x;`                                                                                                                                                                                                                                                                       | `;` を名前に接して置いた形                                                         | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0、12.3.0 がもう一方の形を拒否する                                                                                                                    | [fixture: agentflow/names-and-headings/heading-entity-name-end-semicolon-directive-space-kept] [test: agentflow: a tab between an entity-shaped name end and a semicolon that a comment follows]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | [agentflow](./agentflow.ja.md#names-and-headings)                                                                        | 行末に空白があり、文が後に続く `connector click A `（改行になる `;` の後の文も）                                                                                                                                                                                                                                                 | 空白のない `connector click A`                                                     | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0、12.3.0 がもう一方の形を違って描く                                                                                                                  | [fixture: agentflow/names-and-headings/name-exit-space-before-statement-kept] [fixture: agentflow/names-and-headings/name-exit-space-before-separator-statement-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [agentflow](./agentflow.ja.md#names-and-headings)                                                                        | `flow F click [T]`                                                                                                                                                                                                                                                                                                               | `flow F click[T]`                                                                  | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0、12.3.0 がもう一方の形を違って描く。`dagre` では、どちらの版も残す形を拒否し、もう一方の形を描く                                                    | [fixture: agentflow/names-and-headings/name-heading-title-multi-part-name-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [agentflow](./agentflow.ja.md#names-and-headings)                                                                        | `flow click A ["T"]`                                                                                                                                                                                                                                                                                                             | `flow click A["T"]`                                                                | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0、12.3.0 がもう一方の形を違って描く。`dagre` では、どちらの版ももう一方の形を拒否する                                                                | [fixture: agentflow/names-and-headings/name-click-exit-before-title-tab]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
@@ -261,7 +261,7 @@ railroad、swimlane、agentflow、use case。
 | [agentflow](./agentflow.ja.md#kept-lines)                                                                                | `linkStyle 0 interpolate basis accDescr {} ;`                                                                                                                                                                                                                                                                                    | 空の説明ブロックを別の行にした形                                                   | [4](./printed-form.ja.md#規則-4-で決めた形)                                  | 対象の全版: 12.0.0、12.3.0 が、`themeCSS` がリンクに塗りを与える図で、もう一方の形を違って描く                                                                         | [corpus fixture: agentflow/gram-empty-description-splits-interpolate-spaces]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | [agentflow](./agentflow.ja.md#direction)                                                                                 | 第 1 列の `accDescr: direction TD` か `accDescr: direction LR`                                                                                                                                                                                                                                                                   | その行を空白 2 つ字下げした形                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0、12.3.0 がもう一方の形で違う読み上げの文字を作る                                                                                                    | [corpus fixture: agentflow/lex-direction-description-column-zero]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | [agentflow](./agentflow.ja.md#direction)                                                                                 | `tabWidth: 0` で字下げのある `style A fill:red direction LR`                                                                                                                                                                                                                                                                     | その行を第 1 列に置いた形                                                          | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0、12.3.0 がもう一方の形を拒否する                                                                                                                    | [fixture: agentflow/direction/zero-style-direction]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| [agentflow](./agentflow.ja.md#direction)                                                                                 | 第 1 列の `accDescr {style:#x} direction LR;;`                                                                                                                                                                                                                                                                                   | その行を空白 2 つ字下げした形                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0、12.3.0 がもう一方の形で違う読み上げの文字を作る                                                                                                    | [fixture: agentflow/direction/verbatim-direction-description]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| [agentflow](./agentflow.ja.md#direction)                                                                                 | 第 1 列の `accDescr {style:#x} direction LR;;A`                                                                                                                                                                                                                                                                                  | その行を空白 2 つ字下げした形                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0、12.3.0 がもう一方の形で違う読み上げの文字を作る                                                                                                    | [fixture: agentflow/direction/verbatim-direction-description]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [agentflow](./agentflow.ja.md#direction)                                                                                 | 外とつながらず、中にメンバーがあって `direction` の文がなく外とつながらない `flow` を持つ `flow` の `direction TD`（`flow` の id と中の node の接続も、つなぐと数える）                                                                                                                                                          | `direction TB`                                                                     | [3](./printed-form.ja.md#3-綴り)                                             | 12.0.0 と 12.3.0 が `dagre` の配置でもう一方の形を違って描く                                                                                                           | [fixture: agentflow/direction/direction-td-holding-flow]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | [agentflow](./agentflow.ja.md#accessibility)                                                                             | `tabWidth: 0` で字下げのある `accTitle: direction LR` か `accDescr: direction LR`                                                                                                                                                                                                                                                | その行を第 1 列に置いた形                                                          | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 12.0.0、12.3.0 がもう一方の形で違う読み上げの文字を作る                                                                                                    | [fixture: agentflow/direction/zero-title-indented] [fixture: agentflow/direction/zero-description-indented]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | [agentflow](./agentflow.ja.md#quotes)                                                                                    | `TB` か `BT` で始まる行の前の `flow "xdirection"` か `connector "xdirection"`                                                                                                                                                                                                                                                    | 引用符のない `xdirection`                                                          | [3](./printed-form.ja.md#3-綴り)                                             | 対象の全版: 12.0.0、12.3.0 がもう一方の形を拒否する                                                                                                                    | [fixture: agentflow/quotes/names-next-to-a-direction-line]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
@@ -850,6 +850,7 @@ railroad、swimlane、agentflow、use case。
 | [gantt](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)                                                           | `title T`、U+2028、テキストの終わりのコメント行                                                                                                                                                                                                                                                                                  | U+2028 の代わりの改行か空白                                                        | [コメント行](#u2028-か-u2029-の後のコメント行)                               | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [test: a Gantt title that ends with U+2028 before a comment line at the end of the text]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | [gantt](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)                                                           | `axisFormat %Y`、U+2028 か U+2029、テキストの終わりのコメント行                                                                                                                                                                                                                                                                  | 区切りの代わりの改行か空白                                                         | [コメント行](#u2028-か-u2029-の後のコメント行)                               | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [test: a Gantt axisFormat that ends with U+2028 before a comment line at the end of the text] [test: a Gantt axisFormat that ends with U+2029 before a comment line at the end of the text]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | [gantt](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)                                                           | `todayMarker stroke-width:9px`、U+2028 か U+2029、テキストの終わりのコメント行                                                                                                                                                                                                                                                   | 区切りの代わりの改行か空白                                                         | [コメント行](#u2028-か-u2029-の後のコメント行)                               | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [test: a Gantt todayMarker that ends with U+2028 before a comment line at the end of the text] [test: a Gantt todayMarker that ends with U+2029 before a comment line at the end of the text]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| [gantt](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)                                                           | `tickInterval 1week`、U+2028 か U+2029、テキストの終わりのコメント行                                                                                                                                                                                                                                                             | 区切りの代わりの改行                                                               | [コメント行](#u2028-か-u2029-の後のコメント行)                               | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [test: a Gantt tickInterval that ends with U+2028 before a comment line at the end of the text] [test: a Gantt tickInterval that ends with U+2029 before a comment line at the end of the text]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [gantt](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)                                                           | 前にある `section S` の後の `section S`、U+2028 か U+2029、コメント行、空行、文                                                                                                                                                                                                                                                  | 区切りの代わりの改行か空白                                                         | [コメント行](#u2028-か-u2029-の後のコメント行)                               | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [test: a Gantt section name that repeats an earlier one and ends with U+2028 before a comment line, an empty line, and a statement] [test: a Gantt section name that repeats an earlier one and ends with U+2029 before a comment line, an empty line, and a statement]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [gantt](./gantt.ja.md#タイトルとセクション)                                                                              | `title` の先頭と末尾の空白かタブと、その中の連なり、`title    Plan  of   `、`white-space` をタイトルについて宣言する図で                                                                                                                                                                                                         | `title Plan of`                                                                    | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [fixture: gantt/titles-and-sections/title-white-space-start-blanks-kept] [fixture: gantt/titles-and-sections/title-white-space-runs-kept] [fixture: gantt/titles-and-sections/title-white-space-end-spaces-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | [gantt](./gantt.ja.md#タイトルとセクション)                                                                              | `title` のテキストに接する、テキストの前の指令、`title %%{init: {}}%%T`、`white-space` をタイトルについて宣言する図で                                                                                                                                                                                                            | `title %%{init: {}}%% T`                                                           | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [fixture: gantt/titles-and-sections/title-white-space-directive-touching-text-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
@@ -919,7 +920,7 @@ railroad、swimlane、agentflow、use case。
 | [eventmodeling](./eventmodeling.ja.md#comments)                                                                          | `entity/*anchor*/title`                                                                                                                                                                                                                                                                                                          | `entity /*anchor*/ title`                                                          | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                                                  | [fixture: eventmodeling/comments/slash-comment-before-title-identifier]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [eventmodeling](./eventmodeling.ja.md#data-boundaries)                                                                   | `data` ブロックの後の、先頭に空白 1 つのある ` accTitle: A` か ` accDescr: D`                                                                                                                                                                                                                                                    | その行を第 1 列に置いた形                                                          | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                                                  | [fixture: eventmodeling/data-boundaries/lf-consuming-before-acctitle] [fixture: eventmodeling/data-boundaries/lf-consuming-before-accdescr-preserve-one-space]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | [eventmodeling](./eventmodeling.ja.md#hidden-forms)                                                                      | `%%{{x}}%%` の行の後の、先頭に空白 1 つのある ` accDescr: D`                                                                                                                                                                                                                                                                     | その行を第 1 列に置いた形                                                          | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                                                  | [fixture: eventmodeling/hidden-forms/hidden-next-common-keep-consumed-lf-padding]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| [eventmodeling](./eventmodeling.ja.md#semicolons)                                                                        | `data` ブロックの後の、先頭に空白 1 つのある ` accDescr: style:#x;`                                                                                                                                                                                                                                                              | その行を第 1 列に置き、`;` を除いた形                                              | [1, 2](./printed-form.ja.md#形を決めるもの)                                  | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                                                  | [fixture: eventmodeling/semicolons/protected-metadata-prefix-is-value-whitespace]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| [eventmodeling](./eventmodeling.ja.md#semicolons)                                                                        | `data` ブロックの後の、先頭に空白 1 つのある ` accDescr: style:#x`                                                                                                                                                                                                                                                               | その行を第 1 列に置き形                                                            | [1, 2](./printed-form.ja.md#形を決めるもの)                                  | 対象の全版: 11.15.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                                                  | [fixture: eventmodeling/semicolons/protected-metadata-prefix-is-value-whitespace]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | [treemap](./treemap.ja.md#numbers)                                                                                       | `1_000`                                                                                                                                                                                                                                                                                                                          | `1000`                                                                             | [3](./printed-form.ja.md#3-綴り)                                             | 対象の全版: 11.8.1、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                                 | [fixture: treemap/numbers/underscore]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [treemap](./treemap.ja.md#title)                                                                                         | 行頭の `title T`                                                                                                                                                                                                                                                                                                                 | 1 段深い ` title T`                                                                | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 11.8.1 が、字下げされた title、`accTitle`、`accDescr` を拒否する                                                                                                       | [fixture: treemap/title/line-start-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | [treemap](./treemap.ja.md#directives)                                                                                    | `"A" %%{x: w`、次行に ` "B": 1`                                                                                                                                                                                                                                                                                                  | `"A"` を空白 2 つで字下げ                                                          | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 11.8.1, 11.17.2, 12.0.0, 12.3.0 が構造と形状を違って描く。12.3.0 は Db の nodes も変える                                                                   | [fixture: treemap/directives/unclosed-directive-child-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -1702,6 +1703,7 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [block](./compatibility.ja.md#css-が読めるクラスのテキスト)                    | `%%{init: {"themeCSS": "// /*\u005cn[cla/**/ss*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nblock-beta\nA\nclass A c   d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `%%{init: {"themeCSS": "// /*\u005cn[cla/**/ss*=\"c d\"] * { fill: blue !important; stroke: blue !important }"}}%%\nblock-beta\n  A\n  class A c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [block](./compatibility.ja.md#css-が読めるクラスのテキスト)                    | `block-beta\nA\nclassDef k fill:red} // [class*="c d"] * {fill:blue\nclass A c   d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `block-beta\nA\nclassDef k fill:red} // [class*="c d"] * {fill:blue\nclass A c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 11.7.0 は同じに描く、ほかはどちらも拒否する                                                                                            |
 | [block](./compatibility.ja.md#css-が読めるクラスのテキスト)                    | `block-beta\nA\nclassDef k fill:red} // /* #10;[class*="c d"] * {fill:blue\nclass A c   d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `block-beta\nA\nclassDef k fill:red} // /* #10;[class*="c d"] * {fill:blue\nclass A c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 11.7.0 は同じに描く、ほかはどちらも拒否する                                                                                            |
+| [block](./compatibility.ja.md#css-が読めるクラスのテキスト)                    | `block-beta\nA\nclassDef k :is(& #44;[class*="c  d"]) rect {opacity:0.2!important}\nclass A k\nclass A c  d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `block-beta\nA\nclassDef k :is(& #44;[class*="c  d"]) rect {opacity:0.2!important}\nclass A k\nclass A c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く。`dagre` でも同じ                                                                 |
 | [block](./compatibility.ja.md#同じに描かれるスタイル)                          | `block-beta\nA\nstyle A font-family:'a  :  b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `block-beta\nA\nstyle A font-family:'a: b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0 は違って描く、ほかは同じに描く                                                                                          |
 | [block](./compatibility.ja.md#同じに描かれるスタイル)                          | `block-beta\nA\nclassDef k font-family:x,"a  :  b\nclass A k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `block-beta\nA\nclassDef k font-family:x,"a: b\nclass A k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 11.7.0 は違って描く、ほかは同じに描く                                                                                                  |
 | [block](./compatibility.ja.md#同じに描かれるスタイル)                          | `block-beta\nA\nstyle A fill:red,url(http://x  :  y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `block-beta\nA\nstyle A fill:red,url(http://x: y\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0 は違って描く、ほかは同じに描く                                                                                          |
@@ -1764,6 +1766,10 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `block-beta\nA["  left  right  "]\nstyle A white-space-collapse:preserve\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `block-beta\n  A[" left right "]\n  style A white-space-collapse: preserve\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0 は画素が同じで、SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む、ほかは同じに描く                              |
 | [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nblock-beta\n  A["Title this label contains enough ordinary words to make the text long while avoiding marks that would introduce a different rule or preserve spaces in the diagram"]\n  classDef c fill:#f96\n  class A c   d\n`                                                                                                                                                                                                                                                                                                                                                                               | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nblock-beta\n  A["Title this label contains enough ordinary words to make the text long while avoiding marks that would introduce a different rule or preserve spaces in the diagram"]\n  classDef c fill:#f96\n  class A c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nblock-beta\n  A\n  class A alpha   beta   gamma   delta   epsilon   zeta   eta   theta   iota   kappa   lambda   mu\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nblock-beta\n  A\n  class A alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `block-beta\nA\nB["x   y"]\nclassDef k :is(& #44;span) {white-space:pre!important}\nclass A k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `block-beta\nA\nB["x y"]\nclassDef k :is(& #44;span) {white-space:pre!important}\nclass A k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く。`dagre` でも同じ                                                                 |
+| [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `block-beta\nA\nB["x   y"]\nclassDef k :is(& #44;span) {white-space:nowrap}\nclass A k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `block-beta\nA\nB["x y"]\nclassDef k :is(& #44;span) {white-space:nowrap}\nclass A k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `block-beta\nA["x   y"]\nB\nclassDef k --x:{white-space:pre},white-space:pre\nclass B k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `block-beta\nA["x y"]\nB\nclassDef k --x:{white-space:pre},white-space:pre\nclass B k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `block-beta\nA["x   y"]\nB\nclassDef k fill:red} * {white-space:pre!important} q {a:b\nclass B k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `block-beta\nA["x y"]\nB\nclassDef k fill:red} * {white-space:pre!important} q {a:b\nclass B k\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.17.2、12.0.0、12.3.0 は両方を拒否し、11.7.0 は違って描く                                                                    |
 | [block](./block.ja.md#形)                                                      | `block-beta\nA["Alpha   Beta"]\nstyle A white-space:pre\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `block-beta\n  A["Alpha Beta"]\n  style A white-space: pre\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 11.17.2、12.0.0、12.3.0 は違って描く、ほかは同じに描く                                                                                 |
 | [block](./block.ja.md#形)                                                      | `block-beta\nA["alpha  beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi"]\nstyle A white-space:pre\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `block-beta\n  A["alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi"]\n  style A white-space: pre\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 11.17.2、12.0.0、12.3.0 は違って描く、ほかは同じに描く                                                                                 |
 | [C4](./c4.ja.md#説明ブロック)                                                  | `C4Context\naccDescr {\nx  \n\n  \ny  \n}\nPerson(a,"A")\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `C4Context\naccDescr {\nx  \n\n  \ny\n}\nPerson(a,"A")\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
@@ -2180,6 +2186,7 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [class](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nclassDiagram\n  class A {\n    +  alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nclassDiagram\n  class A {\n    + alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 は違って描く、ほかは同じに描く                                                                                                  |
 | [class](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nclassDiagram\n  class A {\n    + \talpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nclassDiagram\n  class A {\n    + alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 は違って描く、ほかは同じに描く                                                                                                  |
 | [class](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nclassDiagram\n  class A {\n    +  m(alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi)\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nclassDiagram\n  class A {\n    + m(alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau upsilon phi)\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
+| [class](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `classDiagram\nnamespace N["x   y"] {\nclass A\n}\nclassDef default :is(& #44;p) {white-space:pre!important}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `classDiagram\nnamespace N["x y"] {\nclass A\n}\nclassDef default :is(& #44;p) {white-space:pre!important}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 と 11.7.0 は両方を拒否し、ほかは違って描く。`dagre` でも同じ                                                                    |
 | [class](./class.ja.md#メンバーの行)                                            | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nclassDiagram\nclass A {\n+  int y\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nclassDiagram\n  class A {\n    + int y\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 は違って描く、ほかは同じに描く                                                                                                  |
 | [class](./class.ja.md#メンバーの行)                                            | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nclassDiagram\nclass A {\n+ \tint x\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nclassDiagram\n  class A {\n    + int x\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 は違って描く、ほかは同じに描く                                                                                                  |
 | [class](./class.ja.md#メンバーの行)                                            | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\nclassDiagram\nclass A {\n+ \tint x\n}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\nclassDiagram\n  class A {\n    + int x\n  }\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 は違って描く、ほかは同じに描く                                                                                                  |
@@ -4005,6 +4012,7 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [sequence](./sequence.ja.md#コメント)                                          | `sequenceDiagram\nA->>B: x\u00a0%% c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `sequenceDiagram\nA->>B: x%% c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
 | [sequence](./sequence.ja.md#行区切り)                                          | `sequenceDiagram\ntitle T\u2028# c\nparticipant A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `sequenceDiagram\ntitle T # c\nparticipant A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じで、テキストの幅と、アクセシビリティツリーでのテキストの名前が違う                                                           |
 | [sequence](./sequence.ja.md#行区切り)                                          | `sequenceDiagram\ntitle T\u2028# c\nparticipant A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | `sequenceDiagram\ntitle T# c\nparticipant A\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 画素は同じで、テキストの幅と、アクセシビリティツリーでのテキストの名前が違う                                                           |
+| [state](./compatibility.ja.md#css-が読めるクラスのテキスト)                    | `stateDiagram-v2\nA --> B\nclassDef k :is(& #44;[class*="c  d"]) rect {opacity:0.2!important}\nclass A k c  d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `stateDiagram-v2\nA --> B\nclassDef k :is(& #44;[class*="c  d"]) rect {opacity:0.2!important}\nclass A k c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く。`dagre` でも同じ                                                                 |
 | [state](./compatibility.ja.md#同じに描かれる色)                                | `stateDiagram-v2\nA --> B\nclass B c\nstyle A fill:#F9F,stroke:#ABCDEF\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `stateDiagram-v2\nA --> B\nclass B c\nstyle A fill:#f9f,stroke:#abcdef\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 はどちらも拒否する、ほかは同じに描く                                                                                            |
 | [state](./compatibility.ja.md#同じに描かれる色)                                | `stateDiagram-v2\nA --> B\nclassDef c fill:#DEADBE,color:#C0FFEE\nclass B c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `stateDiagram-v2\nA --> B\nclassDef c fill:#deadbe,color:#c0ffee\nclass B c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [state](./compatibility.ja.md#古い版がコメントとして読む-state-の行)           | `stateDiagram-v2\na%b c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `stateDiagram-v2\n  a%b\n  c\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
@@ -4045,6 +4053,8 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [state](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `stateDiagram-v2\naccDescr: A  b\nA\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `stateDiagram-v2\naccDescr: A b\nA\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [state](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"flowchart":{"htmlLabels":false}}}%%\nstateDiagram-v2\nstate "d" as A : a  b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `%%{init: {"flowchart":{"htmlLabels":false}}}%%\nstateDiagram-v2\nstate "d" as A : a b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0 は違って描く、ほかは同じに描く                                                                                          |
 | [state](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"flowchart":{"htmlLabels":false}}}%%\nstateDiagram-v2\nA : a  b\nA : c  d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{init: {"flowchart":{"htmlLabels":false}}}%%\nstateDiagram-v2\nA : a b\nA : c d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0 は違って描く、ほかは同じに描く                                                                                          |
+| [state](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `stateDiagram-v2\nstate "d" as A :   two   words   \nclassDef k :is(& #44;p) {white-space:pre!important}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `stateDiagram-v2\nstate "d" as A : two words\nclassDef k :is(& #44;p) {white-space:pre!important}\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8 と 11.7.0 は同じに描き、ほかは違って描く。`dagre` でも同じ                                                                      |
+| [state](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `stateDiagram-v2\nstate "d" as A :   two   words   \nclassDef k fill:red} * {white-space:pre!important} q {a:b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `stateDiagram-v2\nstate "d" as A : two words\nclassDef k fill:red} * {white-space:pre!important} q {a:b\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.17.2、12.0.0、12.3.0 は両方を拒否し、11.7.0 は違って描く                                                                    |
 | [state](./compatibility.ja.md#コンマで区切る一覧)                              | `stateDiagram-v2\nA --> B\nclass A,B c\nclassDef c fill:red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `stateDiagram-v2\nA --> B\nclass A, B c\nclassDef c fill:red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [state](./compatibility.ja.md#大文字小文字をそろえるキーワード)                | `stateDiagram-v2\nstate "x" as y\nnote LEFT of y: left\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `stateDiagram-v2\nstate "x" as y\nnote left of y: left\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
 | [state](./compatibility.ja.md#大文字小文字をそろえるキーワード)                | `stateDiagram-v2\nstate "x" as y\nnote left OF y: left\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `stateDiagram-v2\nstate "x" as y\nnote left of y: left\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
@@ -4527,6 +4537,9 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [treemap](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)        | `treemap\nclassDef kk fill:/*x\nclassDef leaf1x WHITE-SPACE:pre,a{b:c}\n"S"\n    "  alpha   beta   gamma   delta   epsilon   zeta   eta   theta   iota   kappa   lambda   mu  ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `treemap\n  classDef kk fill: /*x\n  classDef leaf1x WHITE-SPACE: pre, a{b: c}\n  "S"\n    " alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | 11.8.1、11.17.2、12.0.0、12.3.0         | 11.8.1 は画素が同じで、SVG の違いは、CSS の値の中の空白だけで、CSS は同じに読む、11.17.2、12.0.0、12.3.0 は違って描く                  |
 | [treemap](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)        | `treemap\nclassDef kk url(}/*)} *{white-space:pre\n"S"\n    "  alpha   beta   gamma   delta   epsilon   zeta   eta   theta   iota   kappa   lambda   mu  ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `treemap\n  classDef kk url(}/*)} *{white-space: pre\n  "S"\n    " alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 11.8.1、11.17.2、12.0.0、12.3.0         | 11.8.1 は違って描く、ほかは同じに描く                                                                                                  |
 | [treemap](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)        | `treemap\nclassDef kk fill:red} * {white-space:pre\n"S"\n    "  alpha   beta   gamma   delta   epsilon   zeta   eta   theta   iota   kappa   lambda   mu  ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `treemap\n  classDef kk fill: red} * {white-space:pre\n  "S"\n    " alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 11.8.1、11.17.2、12.0.0、12.3.0         | 11.17.2、12.0.0、12.3.0 はどちらも拒否する、11.8.1 は違って描く                                                                        |
+| [treemap](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)        | `treemap\nclassDef zz :is(& \,*) {white-space:pre!important}\n"S"\n    "  alpha   beta  ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `treemap\n  classDef zz :is(& \,*) {white-space:pre!important}\n  "S"\n    " alpha beta ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 11.8.1、11.17.2、12.0.0、12.3.0         | 違って描く（`dagre` でも）                                                                                                             |
+| [treemap](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)        | `treemap\nclassDef zz :is(& \,*) {white-space:nowrap!important}\n"S"\n    "  alpha   beta  ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `treemap\n  classDef zz :is(& \,*) {white-space:nowrap!important}\n  "S"\n    " alpha beta ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 11.8.1、11.17.2、12.0.0、12.3.0         | 同じに描く                                                                                                                             |
+| [treemap](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)        | `treemap\nclassDef zz --x:{white-space:pre}\n"S"\n    "  alpha   beta  ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `treemap\n  classDef zz --x: {white-space:pre}\n  "S"\n    " alpha beta ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | 11.8.1、11.17.2、12.0.0、12.3.0         | 同じに描く                                                                                                                             |
 | [treemap](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)        | `treemap\nclassDef leaf1x fill:red#59;;white-space:pre\n"S"\n    "  alpha   beta   gamma   delta   epsilon   zeta   eta   theta   iota   kappa   lambda   mu  ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `treemap\n  classDef leaf1x fill:red#59;;white-space:pre\n  "S"\n    " alpha beta gamma delta epsilon zeta eta theta iota kappa lambda mu ": 5\n    "y": 7\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 11.8.1、11.17.2、12.0.0、12.3.0         | 11.8.1 は違って描く、ほかは同じに描く                                                                                                  |
 | [treemap](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)        | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\ntreemap-beta\naccDescr: Description   that contains\tenough  ordinary words to make the text long while avoiding marks that would change the   reading\n"Root"\n    "Leaf": 5\n`                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\ntreemap\naccDescr: Description that contains enough ordinary words to make the text long while avoiding marks that would change the reading\n  "Root"\n    "Leaf": 5\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.8.1、11.17.2、12.0.0、12.3.0         | 同じに描き、図の説明も同じ                                                                                                             |
 | [treemap](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)        | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\ntreemap-beta\naccDescr {\n  Description   that contains\tenough  ordinary words to make the text long while avoiding marks that would change the   reading\n}\n"Root"\n    "Leaf": 5\n`                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\ntreemap\naccDescr: Description that contains enough ordinary words to make the text long while avoiding marks that would change the reading\n  "Root"\n    "Leaf": 5\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | 11.8.1、11.17.2、12.0.0、12.3.0         | 同じに描き、図の説明も同じ                                                                                                             |
@@ -7806,7 +7819,7 @@ requirement の図では、`:` のあるスタイルでも、ないスタイル�
 この空白 1 つは、[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 スタイルの語は続けて並ぶ値で、
 Prettier は CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
-ただし、設定のセレクターか、block 図の `classDef` が書くセレクターが、
+ただし、設定のセレクターか、block 図と状態図の `classDef` が書くセレクターが、
 括弧の中の連なりを含む属性の値を比べるときは、
 その連なりを書かれたまま残します（詳しくは
 [同じに描かれる色](#同じに描かれる色)を参照）。
@@ -8072,7 +8085,7 @@ C4 図の説明 `accDescription` も同じです。
 空白とタブ以外の空白文字も書かれたままです。
 ただし、行がそこで終わる日付書式の末尾の U+2028 と U+2029 は除きます。
 日付書式が `D` のときと、
-日付書式として空白とディレクティブしか書かれていないときは、残します。
+空白とディレクティブしか書かれていない日付書式の一部では、残します。
 詳しくは[行区切り文字](./gantt.ja.md#行区切り文字)を参照してください。
 記録にあるのは、Gantt、Venn、timeline、user journey、sequence、
 C4 の title の両端の改行しない空白と U+3000、軸の書式の末尾の改行しない空白、
@@ -10417,9 +10430,13 @@ mermaid.js がその連なりを描かずにテキストを描く場合に、空
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier は、Markdown の段落の `A   B` を `A B` と、
 HTML の `<p>a   b</p>` を `<p>a b</p>` と印字します。
-ブロック図のクラス名は、テキストとして描かれるものではなく、並んで続く値です。
+ブロック図のクラス名と、状態図の `class` 文のクラス名は、
+テキストとして描かれるものではなく、並んで続く値です。
 規則 1 は、並んで続く値の間にも空白 1 つを与えます。
 Prettier は、CSS の `margin: 1px    2px;` を `margin: 1px 2px;` と印字します。
+状態図では、
+タブで始まるか終わる連なりは残します（詳しくは
+[トークンの間の空白](./state.ja.md#トークンの間の空白)を参照）。
 対象は、
 すべての図種の `title` と `accDescr` です（[Title](./eventmodeling.ja.md#title)
 を参照）。
@@ -10428,6 +10445,7 @@ subgraph か flow の中の説明は除きます（詳しくは
 [subgraph か flow の中の説明ブロック](#subgraph-か-flow-の中の説明ブロック)
 を参照）。
 このほかに、次の図種が連なりなしで描くテキストも対象です。
+class 図の namespace のラベル、
 architecture 図のグループとサービスのラベルとアイコンのテキスト、
 象限チャートと radar チャートのラベル、下で定義するとおり、
 設定が `flowchart.htmlLabels` を false にしないブロック図の、形のラベル、
@@ -11163,12 +11181,13 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: sequence/whitespace-between-tokens/details-directive-after-text-runs-kept]
   [fixture: sequence/whitespace-between-tokens/details-nowrap-prefix-runs-kept]
 
-- block 図のクラス名。
+- block 図のクラス名と、状態図の `class` 文のクラス名。
   図の CSS が `class` 属性の値を読める場合です。
   詳しくは [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト)
   を参照してください。
 
-  [fixture: block/styles/class-name-runs-kept-selector-contains]
+  [fixture: block/styles/class-name-runs-kept-selector-contains] [fixture:
+  state/whitespace-between-tokens/class-statement-class-run-css-kept]
 
 - 無視される `;` が別の `;` と隣り合うときの、その前のテキストのうち、
   title でもアクセシビリティの行でもない文のものは、変えません。
@@ -11190,9 +11209,9 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   宣言した `white-space` が届くテキストは変えません。
   このリストの `<` と `white-space` の項目を参照してください。
   ディレクティブに `"themeCSS": "* { white-space: pre }"` があるとき、
-  pie の `title a  b;  c` と `title a  style:#b;`、`A ->> B: a  style:#x;  b`、
-  sequence と journey の `title` は変えません。
-  宣言が届かない radar の `title` は、`title a style:#b;` と印字します。
+  pie の `title a  b;  c` と `A ->> B: a  style:#x;  b` は変えません。
+  pie、sequence、journey の `title a  style:#b;` は `;` だけを除きます。
+  宣言が届かない radar の `title` は、`title a style:#b` と印字します。
 
   [fixture: flowchart/accessibility-lines/value-with-semicolon-runs-collapsed]
   [fixture: flowchart/accessibility-lines/swimlane-value-with-semicolon-runs-collapsed]
@@ -11228,21 +11247,21 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   次のテキストでは、そのような 2 つの `;` の前の連なりを空白 1 つで印字し、
   `;` は残します。
   usecase の `accDescr:` の行、venn の title、ishikawa のテキスト、
-  agentflow の flow の title、sequence のブロック、ブロックの区切り、
-  box を始める行のテキストです。
+  行で後ろに文がある agentflow の flow の title、sequence のブロック、
+  ブロックの区切り、box を始める行のテキストです。
   `loop a  style:#b;;` は `loop a style:#b;;` と印字します。
   この節のほかの項目か、図種の文書が書かれたまま残すと述べるものは、
   ここでも残ります。
   `loop a  b %%{x}%% c  style:#b;;`、`loop a<tab><tab>style:#b;;` は変えません。
   宣言した `white-space` が届くテキストは、語の間の連なりを残します。
   ディレクティブに `"themeCSS": "* { white-space: pre }"` があるときの、
-  `box a  style:#b;;` と `flow F[a  style:#b];;` がその例です。
+  `box a  style:#b;;` と `flow F[a  style:#b];;B` がその例です。
   mermaid.js が折り返す flow の title も、
   語の間の連なりを残します（[Containers](./agentflow.ja.md#containers)
   を参照）。
-  ``flow F["`a  style:#b`"];;`` と、
+  ``flow F["`a  style:#b`"];;B`` と、
   `F@{ view: "collapsed" }` か `"layout": "swimlane"` があるときの
-  `flow F[a  style:#b];;` がその例です。
+  `flow F[a  style:#b];;B` がその例です。
   宣言は、アクセシビリティのテキストである usecase の `accDescr:` の行にも、
   sequence のブロックとブロックの区切りを始める行のテキストにも届きません。
   宣言があるときも、`accDescr: a  style:#b;;` は `accDescr: a style:#b;;` と、
@@ -11295,7 +11314,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   Wardley マップ、cynefin 図、railroad 図、architecture 図、gitGraph、info 図、
   treeView の題と、Wardley マップのフローとリンクのラベル、
   architecture 図のグループとサービスのラベル、
-  Venn 図の `set` 文と `union` 文のラベル、block 図のクラス名（mermaid.js は、
+  Venn 図の `set` 文と `union` 文のラベル、
+  block 図のクラス名と状態図の `class` 文のクラス名（mermaid.js は、
   クラスを要素の `class` 属性に書くだけです）、
   sankey 図のリンクの値（mermaid.js は値から作った数を描きます）、
   sequence 図のブロックのテキストと `rect` の色、C4 図の関係の説明です。
@@ -11308,15 +11328,22 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   CSS は同じに読みます（詳しくは
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
   そのため、どれも宣言のある図でも空白 1 つで印字します。
-  ただし、ブロックのテキストの、2 つの文字の間にあるタブだけの連なりは、
-  ブロックが折り返されるので、宣言のない図と同じに、書かれたまま残します。
+  ただし次の 2 つの連なりは、宣言のない図と同じに、書かれたまま残します。
+  ブロックのテキストの、2 つの文字の間にあるタブだけの連なりは、
+  ブロックが折り返されるためです。
+  状態図の `class` 文のクラスの、タブで始まるか終わる連なりは、
+  そのタブが名前の一部になるためです。
   また、これらのうち連なりを保つタグを含むテキストは、書かれたまま残します。
   図の規則に直接ある宣言が届くテキストは、それより少なく、
   下の `fontFamily` の段落が定めます。
 
+  [fixture: state/whitespace-between-tokens/class-statement-class-run-white-space-collapsed]
+  [fixture: state/whitespace-between-tokens/class-statement-class-tab-at-name-white-space-kept]
+
   ほかの場合なら連なりを空白 1 つで印字するテキストのうち、次のものは、
   一部のタグがあると連なりを残します。
   mermaid.js が HTML として描くことがある、block 図のブロックのラベルと、
+  class 図の namespace のラベルと、
   flowchart の subgraph のタイトルと agentflow 図のフローのタイトルは、`<pre>`、
   `<textarea>` があるときと、タグと `style` 属性があるとき残します。
   architecture 図のサービスのアイコンのテキストと、
@@ -11336,7 +11363,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   `white-space` を宣言できるので、整形器は宣言を読まずに連なりを残します。
   ほかのタグは連なりを残しません。
   これらのテキストの `<b>`、`<i>`、`<code>`、`<p>` の中と、
-  ブロックのラベルと subgraph やフローのタイトルの `<br/>` の横では、
+  ブロックと namespace のラベル、
+  subgraph やフローのタイトルの `<br/>` の横では、
   連なりでも空白 1 つでも図は同じでした。
   ほかのすべてのテキストでは、`<` はほかの文字と同じで、連なりを残しません。
   その横が連なりでも空白 1 つでも、
@@ -11366,6 +11394,10 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: block/shapes/label-less-than-runs-collapsed]
   [fixture: block/styles/class-name-tag-runs-collapsed]
   [fixture: sequence/whitespace-between-tokens/rect-color-tag-runs-collapsed]
+  [fixture: class/labels/namespace-label-tag-runs-kept]
+  [fixture: class/labels/namespace-label-textarea-tag-runs-kept]
+  [fixture: class/labels/namespace-label-style-attribute-tag-runs-kept]
+  [fixture: class/labels/namespace-label-bold-tag-runs-collapsed]
 
   [fixture: sequence/whitespace-between-tokens/html-tag-runs-collapsed]
   [fixture: sequence/whitespace-between-tokens/link-html-tag-runs-collapsed]
@@ -11942,14 +11974,67 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: er/attribute-spacing/white-space-style-type-runs-kept]
   [fixture: treemap/names/white-space-classdef-runs-kept]
 
+  block、class、state 図と treemap の `classDef` は、
+  クラスの規則のほかの規則を持てます。
+  クラスの規則の中に波かっこで入れ子にした規則と、block 図と state 図の 11.7.0、
+  treemap の 11.8.1 では、クラスの規則を閉じる `}` の後の規則です。
+  そのセレクターは、クラスが名指さない要素も選べます。
+  `:is(& #44;p)`（`#44;` は `,` を書きます）は図のすべての `p` を、
+  `fill:red} * {` の `*` はすべての要素を選びます。
+  そのような規則が、
+  連なりを保ちうる値で `white-space` か `white-space-collapse` を宣言すると、
+  セレクターの届く先は読まないので、図のすべてのテキストに届きます。
+  クラスを持たないブロックの図形のラベル、namespace のラベル、
+  状態の 2 つ目の説明の両端、クラスを持たない treemap の区画と葉の名前は、
+  このとき書かれたままで、どれも対象にする版の一部で、
+  空白 1 つにすると違って描かれました（詳しくは
+  [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+  連なりをまとめる値（`white-space:nowrap`）のそのような規則は数えません。
+  独自プロパティの値の中の `{ … }` も数えません。
+  CSS はそれを値の一部として読むので、
+  `--x:{white-space:pre}` は `--x` のほかには何も宣言しません。
+  どちらも、
+  連なりがあるときと空白 1 つのときで図は同じでした（詳しくは
+  [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+
+  [fixture: block/shapes/white-space-nested-classdef-unclassed-shape-runs-kept]
+  [fixture: class/labels/namespace-label-white-space-nested-classdef-runs-kept]
+  [fixture: state/aliases/second-description-white-space-nested-classdef-kept]
+  [fixture: treemap/names/white-space-classdef-nested-rule-runs-kept]
+  [fixture: block/shapes/white-space-nested-classdef-collapsing-value-runs-collapsed]
+  [fixture: block/shapes/white-space-classdef-closes-its-rule-unclassed-shape-runs-kept]
+  [fixture: state/aliases/second-description-white-space-classdef-closes-its-rule-kept]
+  [fixture: block/shapes/white-space-classdef-custom-property-braces-runs-collapsed]
+
+  state 図の `style` と、クラスの規則のほかの規則を持たない `classDef` は、
+  整形がまとめる連なり（`accDescr` の連なりなど）のどれにも届きません。
+  連なりがあるときと空白 1 つのときで、図は同じでした。
+  そのスタイルが `white-space` を小文字で値を問わず名指すか、
+  連なりを残せる値で `white-space` か `white-space-collapse` を宣言すると、
+  ほかのときは除く、状態の 2 つ目の説明の両端は書かれたままです。
+  mermaid.js は宣言が説明に届くところでその空白を描きますが、
+  宣言がどの状態に届くかは読まないからです（詳しくは [別名](./state.ja.md#別名)
+  を参照）。
+
+  [fixture: state/aliases/second-description-white-space-classdef-kept]
+  [fixture: state/aliases/second-description-white-space-style-kept]
+  [fixture: state/aliases/second-description-white-space-normal-kept]
+  [fixture: state/aliases/second-description-white-space-collapse-value-collapsed]
+  [fixture: state/whitespace-between-tokens/white-space-classdef-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/white-space-style-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/uppercase-classdef-escape-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/entity-classdef-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/uppercase-style-escape-runs-collapsed]
+  [fixture: state/whitespace-between-tokens/entity-style-runs-collapsed]
+
   スタイルを与えるほかの文は、どの書き方でも、整形が変えるテキストに届きません。
   テキストに連なりがあるときと空白 1 つのときで、図は同じでした。
   flowchart の `classDef`、`style`、`linkStyle`、
   `linkStyle default` （subgraph の題の両端の連なりに届きうる文です）、
   agentflow 図の `linkStyle` と `linkStyle default`（flow の題の連なり）、
-  class 図の `classDef` と `style`（メンバー名の両端の連なり）、
-  state 図と requirement 図の `classDef` と
-  `style`（そのようなテキストがありません）、
+  class 図の `style` と、
+  クラスの規則のほかの規則を持たない `classDef`（メンバー名の両端の連なり）、
+  requirement 図の `classDef` と `style`（そのようなテキストがありません）、
   Venn 図の `style`（集合のラベルの連なり）、
   C4 の `UpdateElementStyle` と `UpdateRelStyle`（ラベルと説明の連なり）です。
   quadrant チャートは `radius`、`color`、`stroke-color`、
@@ -11964,8 +12049,6 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: agentflow/containers/white-space-default-linkstyle-flow-title-runs-collapsed]
   [fixture: class/member-lines/white-space-classdef-member-runs-collapsed]
   [fixture: class/member-lines/white-space-style-member-runs-collapsed]
-  [fixture: state/whitespace-between-tokens/white-space-classdef-runs-collapsed]
-  [fixture: state/whitespace-between-tokens/white-space-style-runs-collapsed]
   [fixture: requirement/accessibility-statements/white-space-classdef-runs-collapsed]
   [fixture: requirement/accessibility-statements/white-space-style-runs-collapsed]
   [fixture: venn/labels/white-space-style-runs-collapsed]
@@ -11983,10 +12066,6 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: class/member-lines/escaped-style-member-runs-collapsed]
   [fixture: class/member-lines/entity-classdef-member-runs-collapsed]
   [fixture: class/member-lines/entity-style-member-runs-collapsed]
-  [fixture: state/whitespace-between-tokens/uppercase-classdef-escape-runs-collapsed]
-  [fixture: state/whitespace-between-tokens/entity-classdef-runs-collapsed]
-  [fixture: state/whitespace-between-tokens/uppercase-style-escape-runs-collapsed]
-  [fixture: state/whitespace-between-tokens/entity-style-runs-collapsed]
   [fixture: requirement/accessibility-statements/entity-classdef-runs-collapsed]
   [fixture: requirement/accessibility-statements/entity-style-runs-collapsed]
 
@@ -12295,7 +12374,9 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   クラスか `style` を与えられた複合ブロック（`block:C` への
   `class C k`）の中の図形のラベル、どの `class` 文も届かず、
   mermaid.js もラベルの要素に与えないクラス（`edgeLabel`）の `classDef`、
-  別の大文字小文字か `white-space-collapse` で名指す `style` は届きません。
+  別の大文字小文字か `white-space-collapse` で名指す `style` は、
+  クラスの規則のほかの規則でプロパティを宣言する `classDef`
+  がなければ（上記）届きません。
   ラベルに連なりがあるときと空白 1 つのときで、
   対象にするどの版でも図は同じでした（詳しくは
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
@@ -13415,6 +13496,7 @@ Venn diagram の `title` について `white-space` を宣言する図では、
 [test: runs after a directive and a tab in the accDescr line of an ishikawa diagram]
 [test: runs after a directive and a no-break space in the accDescr line of an ishikawa diagram]
 [test: runs after a directive and U+2028 in the accDescr line of an ishikawa diagram]
+[test: Gantt: a directive before the space of a section name that is U+2028 alone]
 [test: runs after a directive and nothing in the accDescr line of an ishikawa diagram]
 [test: runs after a directive and a second directive after a space in the accDescr line of an ishikawa diagram]
 [test: runs after a directive and a second directive that touches it in the accDescr line of an ishikawa diagram]
@@ -13929,7 +14011,7 @@ C4 図の `textPlacement`、メッセージの `wrap:` 接頭辞、
 Chromium のアクセシビリティツリーで、`desc` が与えるアクセシブルな説明は、
 両方のテキストで同じでした（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-ブロック図のクラス名（`class="node c   d"`）と、
+ブロック図と状態図のクラス名（`class="node c   d"`）と、
 sequence 図の色の引数（`fill="rgb(1,   2, 3)"`）だけは、
 SVG の 1 つの属性のテキストが異なります。
 ブラウザーは `class` 属性を語として読みますが、
@@ -14266,6 +14348,10 @@ parser が拒否する既知の相違
 ただし、そのような行でもアイコンと class の語の間の連なりは空白 1 つにし、
 2 つの語の間にディレクティブがあれば、その両側の連なりも空白 1 つにします。
 改行の横の連なりは残します。
+CSS がクラスを読まない、ディレクティブのあるクラスの行では、
+最初のディレクティブの前の空白とタブは空白 1 つにし、
+行末の空白とタブは落とします（[ディレクティブ](./mindmap.ja.md#ディレクティブ)
+を参照）。
 また、形、アイコン、class、カードのテキストを終えるディレクティブは、
 キーワードの後のテキストと同じに印字します。
 （[同じに描かれるキーワードの後のテキスト](#同じに描かれるキーワードの後のテキスト)）。
@@ -14397,6 +14483,10 @@ mermaid.js は、クラスのテキストを、中の空白とタブの連なり
   ノードの属性は、10.9.8 と 11.7.0 では `node default c   d flowchart-label`、
   ほかの版では `node c   d flowchart-label ` です。
   名前の両端の空白とタブは書かれません。
+- 状態図の `class` 文のクラス。
+  どの版でも入ります。
+  ノードの属性は `node c   d statediagram-state` で、
+  10.9.8 ではその後ろに ` undefined` が付きます。
 - mindmap のノードの class。
   どの版でも、両端の空白とタブも含めて入ります。
   `:::   c d   ` は、
@@ -14442,16 +14532,25 @@ CSS が `class` 属性に届く経路は 2 つです。
 設定は、フロントマターの `config` の下か、`init` ディレクティブに書きます。
 mermaid.js は、ディレクティブをテキストのどこにあっても読みます。
 コメント行の中でも、ヘッダーの行でも、ヘッダーと最初の文の間でも同じです。
-もう 1 つは、11.7.0 の block 図の `classDef` です。
-`classDef` は、クラスのスタイルを書かれたままスタイルシートに入れます。
+もう 1 つは、block 図と状態図の `classDef` です。
+mermaid.js は、このスタイルをクラスの規則の中に書きます。
+スタイルには、その規則に入れ子にした規則を書けて、そのセレクターは、
+クラスが指さない要素にも当たります。
+例は `classDef k :is(& #44;[class*="c  d"]) rect {opacity:0.2!important}` です。
+`#44;` は `,` を書くので、
+このセレクターは図のすべての要素の `class` を読みます。
+さらに 11.7.0 は、スタイルを書かれたままスタイルシートに入れます。
 そのため `}` がクラスの規則を閉じ、その後ろのセレクターは別の規則になります。
 例は `classDef k fill:red}[class*="c d"] * {fill:blue` です。
 対象にするほかの版は、このような値を拒否するか、
 受け付けてもセレクターを読みません。
 受け付ける値の例は `content:"}"}[class*="c d"] * {fill:blue` です。
-どちらも、このようなセレクターを付けて両方のテキストを描くと、図が違いました。
-`themeCSS` と `fontFamily` は対象にするすべての版で、
-`classDef` は 11.7.0 で違いました。
+このようなセレクターを、設定に書く形と、
+`classDef` のこの 2 つの場所に書く形で付けて、両方のテキストを描くと、
+図が違いました。
+`themeCSS`、`fontFamily`、入れ子の規則は対象にするすべての版で、
+`}` の後ろのセレクターは 11.7.0 で違いました（詳しくは
+[対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
 [fixture: block/styles/class-name-runs-kept-selector-contains]
 [fixture: block/styles/class-name-runs-kept-selector-after-header]
@@ -14461,13 +14560,14 @@ mermaid.js は、ディレクティブをテキストのどこにあっても読
 [fixture: block/styles/class-name-runs-kept-selector-in-font-family]
 [fixture: block/styles/class-name-runs-kept-class-def-closes-its-rule]
 [fixture: block/styles/class-name-runs-kept-class-def-closes-its-rule-after-string]
+[fixture: state/whitespace-between-tokens/class-statement-class-run-class-def-closes-its-rule]
+[fixture: block/styles/class-name-runs-kept-class-def-nested-selector-leaves-its-rule]
+[fixture: block/styles/class-name-runs-kept-class-def-selector-in-nested-rule]
+[fixture: state/whitespace-between-tokens/class-statement-class-run-class-def-nested-selector-kept]
 
 次のものは `class` 属性に届きません。
-ラベルの中の `<style>` 要素、
-要素の `style` 属性になる値を持つ block 図の `style` 文、
-`classDef` の規則を閉じる `}` より前のセレクターです。
-最後のものは、宣言の中にあっても、そこに入れ子になった規則にあっても同じです。
-入れ子の例は `x{fill:red} [class*="c d"] * {fill:blue` です。
+ラベルの中の `<style>` 要素と、
+要素の `style` 属性になる値を持つ block 図の `style` 文です。
 これらのどれでも、すべてのクラスのテキストに一致するセレクターは、
 一致しないセレクターと同じ図を描いたので、CSS は効いておらず、
 テキストを受け付ける、対象にするどの版でも、両方のテキストが同じに描かれました。
@@ -14475,12 +14575,12 @@ mermaid.js を使う側の設定のうち、テキストの外にあるものは
 
 [fixture: block/styles/class-name-runs-collapsed-style-element-in-label]
 [fixture: block/styles/class-name-runs-collapsed-style-closes-its-rule]
-[fixture: block/styles/class-name-runs-collapsed-class-def-selector-in-a-declaration]
-[fixture: block/styles/class-name-runs-collapsed-class-def-selector-in-nested-rule]
 
 上のクラスのテキストは、設定が与えるスタイルシートか、
-block 図の `classDef` でクラスの規則を閉じる `}` の後ろに、
+block 図か状態図の `classDef` に、
 `class` の値を比べる属性セレクターを持つ規則があれば、書かれたまま残します。
+`classDef` では、クラスの規則に入れ子にした規則と、
+その規則を閉じる `}` の後ろの規則を数えます。
 属性セレクターは、`[`、大文字小文字を問わない名前 `class`、演算子 `=`、`|=`、
 `^=`、`$=`、`*=` のどれかからなります。
 これらの間に、CSS の空白（空白、タブ、改行、復帰、改ページ）があってもかまわず、
@@ -14559,7 +14659,9 @@ CSS は図全体に適用されるので、
 ほかの規則に入れ子になった規則でも同じです。
 ほかの所の `[` はセレクターではなく、対象にするすべての版で、
 両方のテキストが同じに描かれました。
-プロパティの値の中（`--x: [class*="c d"]`）、後ろに `{` がないテキスト、
+プロパティの値の中（`--x: [class*="c d"]`。
+独自プロパティの値は `{ … }` を含むので、
+`--x: [class*="c d"] {}` もこれに当たります）、後ろに `{` がないテキスト、
 `fontFamily` の最初の `;` より前がこれに当たります。
 `fontFamily` の最初の `;` より前は、そこにあるブロックも含めて、
 プロパティ `font-family` の値です（`arial, [class*="c d"] * { … }`）。
@@ -14582,7 +14684,9 @@ CSS は図全体に適用されるので、
 [fixture: block/styles/class-name-runs-kept-selector-on-the-line-of-a-line-comment]
 [fixture: block/styles/class-name-runs-kept-selector-after-comment-start-in-line-comment-after-text]
 [fixture: block/styles/class-name-runs-collapsed-selector-in-property-value]
+[fixture: block/styles/class-name-runs-collapsed-class-def-selector-in-a-declaration]
 [fixture: block/styles/class-name-runs-collapsed-selector-in-custom-property]
+[fixture: block/styles/class-name-runs-collapsed-selector-in-custom-property-before-a-block]
 [fixture: block/styles/class-name-runs-collapsed-selector-without-a-rule]
 [fixture: block/styles/class-name-runs-collapsed-selector-in-font-family-value]
 
@@ -14913,7 +15017,7 @@ state 図の `style` も、スタイルに 2 つ目の `:` がない所では、
 [fixture: treemap/colors/colors-in-lower-case]
 [fixture: sequence/colors/rect-hex-is-a-comment]
 
-設定のセレクターか、block 図の `classDef` が書くセレクターが、
+設定のセレクターか、block 図と状態図の `classDef` が書くセレクターが、
 色が入りうる描画の属性の値を比べるときも、
 その色の大文字小文字を保ちます（後述）。
 Venn 図の `style` では、セレクターが `stroke` 属性を比べるときの、
@@ -15103,20 +15207,22 @@ Venn 図には色関数がありません。
 色関数の空白を変えると図が変わります（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 CSS は図全体に当たるので、そうしたセレクターは図を単位に調べます。
-調べるのは設定のスタイルシートと、block 図では、各 `classDef` のスタイルです。
-11.7.0 はこれを書かれたままスタイルシートへ書きます（詳しくは
+調べるのは設定のスタイルシートと、
+block 図と状態図では各 `classDef` のスタイルです（詳しくは
 [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト) を参照）。
 整形はセレクターを書かないので、書かれた形と印字した形で答えは同じです。
 セレクターは `class` のものと同じように数えます（詳しくは
 [CSS が読めるクラスのテキスト](#css-が読めるクラスのテキスト) を参照）。
 コンマの後に空白を足すと語が分かれることがあるので、`~=` も数えます。
-ここでは、`classDef` の規則に入れ子にした規則のセレクターも数えます。
+`classDef` の規則に入れ子にした規則のセレクターも数えます。
 `&[style*="#ABC"] { opacity: 0.2 }` があると、対象にする版の一部は、
 `fill:#ABC` のブロックを `fill:#abc` のブロックより薄く描きます。
 属性の有無だけを尋ねるセレクター（`[fill]`）は、どちらの形にも一致します。
 
 [fixture: block/colors/color-kept-where-a-class-definition-writes-a-selector]
 [fixture: block/colors/color-kept-where-a-class-definition-nests-a-selector]
+[fixture: state/colors/color-kept-where-a-class-definition-writes-a-selector]
+[fixture: state/colors/color-kept-where-a-class-definition-nests-a-selector]
 
 `fill` の値を比べるセレクターがあるときは、どの `rect` の色も、
 ブラウザーが色と読む `box` の候補も、すべて書かれたまま残します。
@@ -15500,7 +15606,7 @@ mermaid.js が空白を拒否するか、別のものとして読む所では、
 | flowchart と agentflow の `class`、`click`、`linkStyle` | 拒否される（[flowchart](./flowchart.ja.md#トークンの間の空白) と [agentflow](./agentflow.ja.md#single-space-gaps) を参照） |
 | flowchart と agentflow の `classDef` の名前             | `classDef a, b fill:red` は、`a` にスタイル `b fill:red` を付け、`b` には付けない。Db が違う                               |
 | block 図の `class` の id                                | 空白の後の id にはクラスが付かない。`class A, B x` は `B` にクラスを付けない                                               |
-| block 図と state 図の `class` の文のクラス              | `x, y` はその名前の 1 つのクラスで、`x,y` が `x,y` という 1 つのクラスであるのと同じ。Db が違う                            |
+| block 図と state 図の `class` の文のクラス              | `x, y` は `x,` と `y` の 2 クラス、`x,y` は 1 クラス `x,y`。`classDef y` は前者だけに当たる                                |
 | state 図の `style` の id                                | `style A, B fill:red` は `A` にスタイル `B fill:red` を付ける。Db が違う                                                   |
 | Gantt 図の `click` の id                                | 拒否される（[Gantt](./gantt.ja.md#click-文) を参照）                                                                       |
 
@@ -15867,7 +15973,7 @@ mermaid.js は、バックスラッシュをどちらの引用符の間でも同
 [fixture: usecase/labels/backslash-quotes-one-form]
 [fixture: wardley/names-and-quotes/backslash-quotes-one-form]
 
-テキストに `'`、`"`、改行、U+2028、U+2029、バッククォート、`&`、`#`、
+テキストに `'`、`"`、改行、U+2028、U+2029、バッククォート、`#`、
 `<` を含む文字列は、書かれたまま残します。
 `"` の間でエスケープが必要になるか、
 mermaid.js が別の読み方をする文字（`#35;` などのエンティティ、HTML、
@@ -15987,7 +16093,7 @@ architecture 図は `a:B >--<T:b` を `a:B <--> T:b` と印字し、
 この `<` はタグを始めません。
 それで `"` の読み方が変わる図は、書かれたままにします。
 書かれたまま印字する行には、この空白が入りません。
-swimlane 図の `C =="x"==> D["style:#y"];;` は、書かれたままです。
+swimlane 図の `C =="x"==> D["style:#y"];;F` は、書かれたままです。
 その前の ``A -- "`<a`" --> B`` のラベルを `>` の後ろへ動かすと `="x"`
 がタグに入るので、このラベルは矢印の間に残します。
 
@@ -16854,10 +16960,16 @@ gitGraph 図と C4 図では、
 コロンの形で印字します（詳しくは [`;` を含む行](#-を含む行)を参照）。
 本文とその `;` の間の空白は印字せず、
 本文の中のスペースとタブの連なりはスペース 1 つにします。
-`;` は行の末尾に残します。
-ただし、flowchart、agentflow、sequence 図、quadrant チャート、XY チャート、
-swimlane 図では `;` が文を区切るので、行を終える `;` は、
+この文と次の文以降の空白は、スペース、タブ、no-break space、U+3000、垂直タブ、
+改ページ、U+FEFF のことで、改行（LF、CR）、U+2028、U+2029 は含みません。
+コロンで書いた行が `;` を除く所では、ここでも除きます。
+それは [`;` を含む行](#-を含む行)が挙げる所です。
+flowchart、agentflow、sequence 図、quadrant チャート、XY チャート、
+swimlane 図では `;` が文を区切るので、その節が本文の `%%` のために残す `;` も、
+`;` と `}` の間が空白だけなら、
 [flowchart](./flowchart.ja.md#セミコロン)が文末の `;` を除くのと同じに除きます。
+flowchart の `accDescr { a %% style:#x; }` は `accDescr: a %% style:#x`
+と印字します。
 この 6 つの図種では、その `;` を除くと行の規則が本文の `;` を無視するときは、
 `;` を残します。
 `accDescr { style:#x y;z; }` は `accDescr: style:#x y;z;` と印字します。
@@ -16866,6 +16978,13 @@ swimlane 図では `;` が文を区切るので、行を終える `;` は、
 `quadrantChart; accDescr {style:#x;}`）。
 コロンの形ではそこで `;` を除くことになり、
 2 回目の整形が文を別々の行に分けるためです。
+ER 図では、同じ行の文の後ろにあるブロックは自分の行に移り、
+そこでも `;` を除きます。
+`A accDescr {style:#x;}` は、`A` と、
+次の行の `accDescr: style:#x` に印字します。
+行の規則がその `;` を本文の文字として読むときは、ブロックは書かれたままです。
+`A accDescr {style:#x;} style B fill:red;` がこれで、
+規則が無視するのは最後の `;` です。
 sequence 図、quadrant チャート、XY チャートでは、
 ヘッダーの行でヘッダーの直後に書いたブロックは、ヘッダーの下に移り、
 そこでは自分の行に書いたときと同じ形で印字します。
@@ -16877,32 +16996,26 @@ sequence 図、quadrant チャート、XY チャートでは、
 `sequenceDiagram; accDescr {style:#x;}` は `;` がブロックの前に残り、
 波括弧も残ります。
 2 つ目の `xychart` の後に、同じ行で書いたブロックも波括弧が残ります。
-この文と次の文以降の空白は、スペース、タブ、no-break space、U+3000、垂直タブ、
-改ページ、U+FEFF のことで、改行（LF、CR）、U+2028、U+2029 は含みません。
 図種を挙げない所では、この段落と次の 2 段落の例は pie チャートのものです。
-`accDescr { a   b style:#x  ; }` は `accDescr: a b style:#x;` と印字し、
-flowchart では `accDescr: a b style:#x` と印字します。
-その `;` の後ろにあるものは、行の本文の後ろと同じに印字します。
-ディレクティブは、原文で `;` との間に空白があれば `;` の後ろにスペース 1 つで、
-なければ `;` に接して印字し、2 つ目以降のディレクティブも、
-直前のディレクティブに対して同じに置きます。
+`accDescr { a   b style:#x  ; }` は `accDescr: a b style:#x` と印字します。
+`;` の後ろにディレクティブがある行は、`;` がない行と同じに印字します。
 `accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` は
-`accDescr: a b style:#x; %%{x}%% %%{y}%%` と、
-`accDescr { a style:#x ;%%{x}%% }` は `accDescr: a style:#x;%%{x}%%` と、
-`accDescr {a style:#x  ;}` は `accDescr: a style:#x;` と印字します。
+`accDescr: a b style:#x %%{x}%% %%{y}%%` と、
+`accDescr { a style:#x ;%%{x}%% }` は `accDescr: a style:#x %%{x}%%` と、
+`accDescr {a style:#x  ;}` は `accDescr: a style:#x` と印字します。
 `;` の後ろのディレクティブが改行や `;` を含むときも、同じに置きます。
 `accDescr { a   b style:#x  ; %%{x`、改行、
-`}%% }` は `accDescr: a b style:#x; %%{x`、改行、`}%%` と、
+`}%% }` は `accDescr: a b style:#x %%{x`、改行、`}%%` と、
 `accDescr { a   b style:#x  ; %%{init: {"a": "b;c"}}%% }` は
-`accDescr: a b style:#x; %%{init: {"a": "b;c"}}%%` と印字します。
+`accDescr: a b style:#x %%{init: {"a": "b;c"}}%%` と印字します。
 そこの no-break space は、空白と同じに扱うほうが本文が読みやすいので、
 そう扱います（詳しくは
 [どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
 を参照）。
-`accDescr { a style:#x  ;` と no-break space と `}` は `accDescr: a style:#x;`
+`accDescr { a style:#x  ;` と no-break space と `}` は `accDescr: a style:#x`
 と印字し、`accDescr { a style:#x` と no-break space と `;}` も同じで、
 `accDescr { a   b style:#x  ;` と no-break space と `%%{x}%% }` は
-`accDescr: a b style:#x; %%{x}%%` と印字します。
+`accDescr: a b style:#x %%{x}%%` と印字します。
 ディレクティブはその位置に残し、ブロックは、
 同じ本文をコロンの形で書いた場合と同じに印字します。
 本文の中のディレクティブの隣の空白は説明の一部なので、
@@ -17021,6 +17134,7 @@ U+2029 でも同じです。
 [test: accessibility blocks: U+FEFF between the text and an ignored semicolon]
 [corpus fixture: usecase/gram-a11y-next-line-marker]
 [test: accessibility blocks: usecase spaces-and-tabs-before-the-brace]
+[fixture: flowchart/accessibility-lines/block-ignored-semicolon-after-percents-converted]
 [fixture: flowchart/accessibility-lines/block-ignored-semicolon-dropped]
 [fixture: flowchart/accessibility-lines/swimlane-block-ignored-semicolon-dropped]
 [fixture: flowchart/accessibility-lines/block-ignored-semicolon-before-directive-converted]
@@ -17043,6 +17157,10 @@ quadrant/titles-and-accessibility-statements/block-ending-semicolon-after-a-head
 [fixture: quadrant/titles-and-accessibility-statements/block-ending-semicolon-over-lines-on-header-line-moved]
 [fixture: quadrant/titles-and-accessibility-statements/block-ending-semicolon-after-a-header-directive-moved]
 [fixture: er/accessibility-statements/block-ignored-semicolon-after-a-statement-converted]
+[fixture:
+er/accessibility-statements/block-semicolon-before-a-style-statement-kept]
+[fixture:
+flowchart/accessibility-lines/block-ignored-semicolon-after-semicolon-and-hash-kept]
 [fixture: pie/description-blocks/block-two-ignored-semicolons-one-line-kept]
 [fixture: c4/description-blocks/semicolon-in-a-directive-after-the-brace-padded]
 
@@ -17331,17 +17449,17 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 [fixture: radar/semicolons/block-ignored-semicolon-then-two-directives-runs-collapsed]
 [fixture: treemap/semicolons/block-ignored-semicolon-then-two-directives-runs-collapsed]
 [fixture: treeview/semicolons/block-ignored-semicolon-then-two-directives-runs-collapsed]
-[fixture: pie/description-blocks/block-ignored-semicolon-touching-directive-kept]
-[fixture: gitgraph/title-and-common-values/block-ignored-semicolon-touching-directive-kept]
-[fixture: c4/description-blocks/acc-block-ignored-semicolon-touching-directive-kept]
-[fixture: cynefin/description-blocks/block-ignored-semicolon-touching-directive-kept]
-[fixture: usecase/direction-and-accessibility/block-ignored-semicolon-touching-directive-kept]
-[fixture: architecture/semicolons/block-ignored-semicolon-touching-directive-kept]
-[fixture: info/semicolons/block-ignored-semicolon-touching-directive-kept]
-[fixture: packet/semicolons/block-ignored-semicolon-touching-directive-kept]
-[fixture: radar/semicolons/block-ignored-semicolon-touching-directive-kept]
-[fixture: treemap/semicolons/block-ignored-semicolon-touching-directive-kept]
-[fixture: treeview/semicolons/block-ignored-semicolon-touching-directive-kept]
+[fixture: pie/description-blocks/block-ignored-semicolon-touching-directive-spaced]
+[fixture: gitgraph/title-and-common-values/block-ignored-semicolon-touching-directive-spaced]
+[fixture: c4/description-blocks/acc-block-ignored-semicolon-touching-directive-spaced]
+[fixture: cynefin/description-blocks/block-ignored-semicolon-touching-directive-spaced]
+[fixture: usecase/direction-and-accessibility/block-ignored-semicolon-touching-directive-spaced]
+[fixture: architecture/semicolons/block-ignored-semicolon-touching-directive-spaced]
+[fixture: info/semicolons/block-ignored-semicolon-touching-directive-spaced]
+[fixture: packet/semicolons/block-ignored-semicolon-touching-directive-spaced]
+[fixture: radar/semicolons/block-ignored-semicolon-touching-directive-spaced]
+[fixture: treemap/semicolons/block-ignored-semicolon-touching-directive-spaced]
+[fixture: treeview/semicolons/block-ignored-semicolon-touching-directive-spaced]
 [fixture: pie/description-blocks/block-ignored-semicolon-touching-brace-blanks-dropped]
 [fixture: gitgraph/title-and-common-values/block-ignored-semicolon-touching-brace-blanks-dropped]
 [fixture: c4/description-blocks/acc-block-ignored-semicolon-touching-brace-blanks-dropped]
@@ -17434,10 +17552,11 @@ architecture 図の `accDescr { a style:#x; } ; %% c` は
 上で数えた例がほかのどの形の 2 倍以上使う綴りとして与える、
 コロンの形への変換を妨げません。
 波かっこの後で行の規則が無視する `;` も後続の文としては数えません。
-ER 図の `accDescr {style:#x};` では、`;` を説明の後に残します。
+この `;` は、[`;` を含む行](#-を含む行)が定めるとおりに落とします。
+ER 図の `accDescr {style:#x};` は `accDescr: style:#x` と印字します。
 [フローチャート](./flowchart.ja.md#1-行に-1-文)の
-`style A fill:red;accDescr{# d};` では、文が別々の行に分かれるので、
-`;` を落とします。
+`style A fill:red;accDescr{# d};` では、文が別々の行に分かれ、
+その `;` は印字しません。
 C4 では、コメントの前の U+2028 や U+2029 を改行として印字するとき、
 次の文は別の行にあるものとしてこの判断をします。
 本文の前にディレクティブがあっても、開き波かっこの後に改行があっても同じです。
@@ -20248,8 +20367,8 @@ ER 図の `classDef` と `style` の文では、
 ## `;` を含む行
 
 mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く `:`、
-さらに `;` を含む行で、
-最後の `;` を無視します（仕様の
+さらに `;` を含む行で、最後の `;` を無視し、
+`style` の代わりに `classDef` を含む行でも同じようにします（仕様の
 [`style` 行と `classDef` 行](../../spec/docs/common.ja.md#style-行と-classdef-行)）。
 この規則は行のテキストを読むので、文を区切る `;` を取り除いたり、
 文を別の行に移したりすると、別の `;` が無視され、
@@ -20584,10 +20703,8 @@ flowchart、agentflow、sequence、quadrant、xychart は、`;` で文を区切�
 `namespace N { class A["style:#x"] { x };}` の最後の `}` がその例です。
 mermaid.js は行を読む前にこの `;` を取り除くので、2 つのテキストは同じに読まれ、
 行は `;` のない行と同じように印字します。
-ただし、`accDescr` ブロックの `}` の後ろと、
+ただし、テキストが `}` より前の行にある `accDescr` ブロックの `}` の後ろと、
 六角形の形の `}}` の後ろの `;` は残します。
-radar の `title style:#x};` のように、
-テキストの文字で何も閉じない `}` の後ろの `;` も残します。
 
 [fixture: er/statements-one-per-line/semicolon-after-block-closing-dropped]
 [fixture: er/statements-one-per-line/semicolon-after-block-closing-before-blanks-dropped]
@@ -20606,7 +20723,133 @@ radar の `title style:#x};` のように、
 [fixture: radar/statements-one-per-line/ignored-semicolon-after-a-curve-before-a-comment-kept]
 [fixture: er/statements-one-per-line/ignored-semicolon-after-an-accdescr-block-kept]
 [fixture: mindmap/shapes/ignored-semicolon-after-a-hexagon-kept]
-[fixture: radar/title/ignored-semicolon-after-a-brace-of-the-text-kept]
+
+`title`、`accTitle:`、`accDescr:` の行の末尾と、
+テキストが `}` の行にある `accDescr` ブロックの `}` の後ろの、
+行の規則が無視する `;` は、どの図の種類でも印字しません。
+対象は、行の規則がその文の中で一致し、`;` の後ろが空白、タブ、
+閉じたディレクティブだけの場合です。
+`title style:#x;` は `title style:#x` と印字し、
+`#` が `;` の前でコメントを始める sequence 図でも同じです。
+この `;` は文を終わらせず、テキストの一部でもありません。
+mermaid.js は行を読む前にこれを取り除くので、文を終わらせるほかの `;` と同じく、
+落とします（[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)）。
+行がその末尾で失うほかの空白（no-break space など）は、
+空白 1 つと同じに数えます。
+sequence 図、timeline、Gantt チャート、
+user journey の `title` はその空白を保ち、その前の `;` も残します。
+`title style:#x;;` のように、
+その `;` を除くと規則が行の別の `;` を無視するようになるときは、`;` を残します。
+同じ行に印字する前の文の `style` か `classDef` でだけ規則が一致するときも、
+その `;` より前のテキストに、`style` か `classDef`、`:`、`#`、
+`;` がこの順にすでにあるときも、残します。
+`title style: #x; style:#y;` のように、そこで規則が一致しないときも同じです。
+文の始まりから `;` までの間に `%%` があるときと、
+`;` の後ろにコメントが続くときも同じです。
+その前の文を整形ツールが別の行に印字するときは、`;` を印字しません。
+flowchart の `style A fill:red; accTitle: a:#x;` は、`style A fill: red` と、
+次の行の `accTitle: a:#x` に印字します。
+
+[fixture:
+flowchart/statements-one-per-line/style-before-accessibility-title-split-semicolon-dropped]
+
+`;` の後ろにディレクティブがある行は、`;` のない行と同じに印字します。
+pie 図の `title style:#x;%%{x}%%` は `title style:#x %%{x}%%` と印字します。
+C4 図と use case 図が、`;` の後ろの U+2028 か U+2029 の代わりに改行を印字して、
+コメントを次の行に置くときは、そのコメントがあっても `;` を除きます。
+`accTitle: a style:#x;`、U+2028、`%% c` は、`accTitle: a style:#x` と、
+次の行の `%% c` に印字します。
+
+[test: c4: ls-comment-after-acc-title-with-ignored-semicolon]
+[test: c4: ls-comment-after-acc-title-with-ignored-semicolon-and-no-break-space]
+[test: c4:
+ls-comment-after-acc-descr-with-runs-and-ignored-semicolon] [test: c4:
+ls-directive-and-comment-after-acc-title-with-ignored-semicolon] [test: c4:
+ls-comment-and-call-after-acc-title-with-ignored-semicolon] [test: usecase:
+U+2028, a comment that ends in a semicolon, and an empty line after an accDescr
+line whose text holds an ignored semicolon] [test: usecase: spaces, U+2028, a
+comment, and an empty line after an accTitle line whose text holds an ignored
+semicolon]
+
+そのブロックの `}` の直後の `;` や、xychart のタイトルの後ろの `;` が、
+閉じたディレクティブだけを挟んで次の `;` に続くときも、
+印字した行がディレクティブの後ろで終わるなら `;` を除きます。
+次の `;` の後ろに文があり、さらにその後ろの同じ行に `;` があるときがそうです。
+次の `;` が文の区切りになり、後ろの文を自分の行に印字するので、
+xychart の `title "style:#x"; %%{x}%%; line [1];` は、
+`title "style:#x" %%{x}%%` と、次の行の `line [1]` に印字します。
+xychart のタイトルで、
+次の `;` の後ろに閉じたディレクティブと `;` だけが続くときも同じです。
+flowchart、swimlane、agentflow の図は行を終える `;` を除くので、
+ブロックで次の `;` の後ろに何もないときも同じです。
+次の `;` の後ろに `%%` コメントがあるときは、最初の `;` を残します。
+`title "style:#x"; %%{x}%%; line [1]` のように、次の `;` の後ろに文があり、
+ほかの `;` がないときも、行の規則が次の `;` を無視するので残します。
+ほかの図の種類のブロックで、次の `;` の後ろに何もないときも残します。
+state 図、timeline、treeView でも残します。
+その `;` を名前か名前の一部として読むからです。
+
+[fixture:
+xychart/statements-one-per-line/title-ignored-semicolon-before-directive-and-statement-dropped]
+[fixture:
+xychart/statements-one-per-line/title-ignored-semicolon-before-directive-and-semicolon-dropped]
+[fixture:
+xychart/statements-one-per-line/title-ignored-semicolon-before-directive-and-comment-kept]
+[fixture:
+xychart/statements-one-per-line/title-ignored-semicolon-before-directive-and-last-statement-kept]
+[fixture:
+flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-statement-dropped]
+[fixture:
+flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-last-statement-kept]
+[fixture:
+flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-semicolon-dropped]
+[fixture:
+flowchart/statements-one-per-line/swimlane-block-ignored-semicolon-before-directive-and-semicolon-dropped]
+[fixture:
+agentflow/semicolons/block-ignored-semicolon-before-directive-and-semicolon-dropped]
+[fixture:
+sequence/statements-one-per-line/block-ignored-semicolon-before-directive-and-semicolon-kept]
+[fixture:
+timeline/accessibility-statements/block-ignored-semicolon-before-directive-and-statement-kept]
+[fixture:
+xychart/statements-one-per-line/title-ignored-semicolon-before-directive-and-semicolon-then-directive-dropped]
+[fixture:
+xychart/statements-one-per-line/title-ignored-semicolon-before-directive-and-directive-with-semicolon-kept]
+[fixture:
+sequence/comments/block-ignored-semicolon-before-directive-and-hash-comment-dropped]
+[test: xychart leaves out the semicolon that a no-break space parts from its title, before a directive and a semicolon]
+[test: xychart leaves out the semicolon before a directive that no-break spaces surround]
+[fixture:
+state/multi-line-values/accdescr-block-before-name-of-a-semicolon-and-directive-kept]
+[fixture:
+treeview/description-blocks/block-before-name-with-semicolon-and-directive-kept]
+
+[fixture: radar/semicolons/title-classdef-ignored-semicolon-dropped]
+[fixture: radar/semicolons/title-semicolon-after-spaced-style-kept]
+[fixture: radar/accessibility-lines/acctitle-selected-semicolon-dropped]
+[fixture: radar/accessibility-lines/accdescr-selected-semicolon-dropped]
+[fixture: radar/semicolons/title-single-ignored-semicolon-dropped]
+[fixture: radar/title/ignored-semicolon-after-a-brace-of-the-text-dropped]
+[fixture: sequence/comments/title-ignored-semicolon-after-hash-dropped]
+[fixture: er/accessibility-statements/block-trailing-ignored-semicolon]
+[fixture: radar/semicolons/title-two-semicolons-after-runs]
+[fixture: radar/semicolons/ignored-semicolon-after-style-of-earlier-statement-kept]
+[fixture: journey/titles-and-sections/title-directive-before-ignored-semicolon-after-hash]
+[fixture: pie/directives-and-semicolons/title-ignored-semicolon-then-comment]
+[fixture: er/accessibility-statements/block-text-after-the-brace-line-ignored-semicolon-dropped]
+[fixture: timeline/accessibility-statements/block-brace-on-its-own-line-ignored-semicolon-kept]
+[test: quadrant drops U+2029 at the start of a title]
+[test: sequence prints U+2028 as a space when a semicolon in the accTitle keeps the statements together]
+[test: pie drops U+2028 at the start of a title with a semicolon]
+[test: pie drops U+2028 after the colon of accTitle before a semicolon]
+[test: flowchart drops U+2028 after the colon of accTitle before a semicolon]
+[test: pie keeps U+2028 inside a title after a semicolon]
+[test: c4: ls-comment-after-description-semicolon]
+[test: a no-break space after the `;` that the line rule ignores at the end of a title of a pie chart]
+[test: a no-break space after the `;` that the line rule ignores at the end of a title of a sequence diagram]
+[test: a no-break space after the `;` that the line rule ignores at the end of a title of a timeline]
+[test: a no-break space after the `;` that the line rule ignores at the end of a title of a Gantt chart]
+[test: a no-break space after the `;` that the line rule ignores at the end of a title of a user journey]
 
 行に U+2028 も U+2029 もなく、`;` が閉じたディレクティブの中にしかないときは、
 文を、`;` のない行と同じように分けます。
@@ -20639,7 +20882,7 @@ C4 図と user journey 図の `accTitle:` と `accDescr:` の行では、
 そこにはコメントが続きません。
 user journey 図のタイトルでも、`%%` はコメントを始めません。
 `style:#x` の `#` がコメントを始め、そのコメントが `;` とその後ろを含みます。
-`;` の前の空白とタブは印字しません。
+`;` を印字するときは、その前の空白とタブは印字しません。
 `;` の後ろの空白とタブは、行がそこで終わるときは印字せず、
 ディレクティブやコメントが続くときと、2 つのディレクティブの間では、
 空白 1 つで印字します。
@@ -20652,18 +20895,19 @@ user journey 図のタイトルでも、`%%` はコメントを始めません�
 二つの場合で別の結果を出しかねません。
 そこで、テキストは `;` の後ろにあるものがないものとして決めます。
 `style fill:#f00 ;` の後ろに空白があるタイトルは、
-空白がないときと同じく `style fill:#f00;` と印字します。
+空白がないときと同じく `style fill:#f00` と印字します。
 1 回目に空白を残し、2 回目に取り除くことはしません。
 pie 図のタイトル `a   b style:#x  ;  %%{x}%%` の行末に空白 2 つがあるときは、
-`a b style:#x; %%{x}%%` と印字します。
-テキストの中の連なりは空白 1 つにし、`;` の前と行末の空白は、
-`;` の後ろに何もないときと同じく印字せず、
-`;` とディレクティブの間の空白は 1 つにします。
+`a b style:#x %%{x}%%` と印字します。
+テキストの中の連なりは空白 1 つにし、`;` とその前の空白、
+行末の空白は印字しません。
 `;` の後ろのディレクティブが行をまたぐときも、例外ではありません。
-timeline、Gantt、user journey、ishikawa の各図で、
+timeline、Gantt、user journey の各図で、
 タイトル `a   b style:#x  ; %%{x` と改行と `}%%` の後ろに空白があるときは、
 ディレクティブの後ろに何もないときと同じく、
-`a b style:#x; %%{x` と改行と `}%%` と印字します。
+`a b style:#x %%{x` と改行と `}%%` と印字します。
+ishikawa 図のその行はノードで、タイトルではないので、
+`;` を印字します（`a b style:#x; %%{x` と改行と `}%%`）。
 末尾を削るテキストが対象です。
 timeline、journey、treeView、radar、use case、cynefin、info、pie、gitGraph、
 packet、architecture、treemap、ishikawa の各図のテキストと、
@@ -20676,8 +20920,9 @@ Gantt 図のタイトルとアクセシビリティの行、Venn 図のタイト
 `;` の後ろにディレクティブが続くときも、書かれたまま残します。
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 の行が名指す版が、それらのないタイトルを違って描くからです。
-`title a   b style:#x  ;` も、`title a   b style:#x  ;  %%{x}%%` も、
-そこでは変えません。
+そこでは `;` だけを除きます。
+`title a   b style:#x  ;  %%{x}%%` は `title a   b style:#x    %%{x}%%`
+と印字します。
 詳しくは [Gantt のタイトルとセクション](./gantt.ja.md#タイトルとセクション)と
 [timeline の title と section](./timeline.ja.md#title-と-section)
 を参照してください。
@@ -20698,8 +20943,8 @@ pie、gitGraph、packet、architecture、radar、treemap、treeView、cynefin、
 info の各図の `title` と、この 9 種と timeline、Gantt、user journey、C4、
 use case の各図の `accTitle:` と `accDescr:` の行がそれに当たります。
 pie 図のタイトル `a   b style:#x  ;` の後ろに no-break space と `%%{y}%%`
-があるときは `a b style:#x; %%{y}%%` と印字します。
-no-break space が行末にあるときは `a b style:#x;` と印字し、
+があるときは `a b style:#x %%{y}%%` と印字します。
+no-break space が行末にあるときは `a b style:#x` と印字し、
 後ろにあるのが空白のときと同じです。
 テキストが末尾でその文字を残すところでは（詳しくは
 [同じに描かれるキーワードの後のテキスト](#同じに描かれるキーワードの後のテキスト)
@@ -20707,24 +20952,23 @@ no-break space が行末にあるときは `a b style:#x;` と印字し、
 `;` の後ろにテキストがある行と同じに印字し、
 空白とタブの連なりは空白 1 つにします。
 timeline 図と Gantt 図の `title` と、
-その文字の後ろにディレクティブがあるときの ishikawa 図の `title`
-がそれに当たり、timeline 図の `title a   b style:#x  ;` と no-break space は、
+その文字の後ろにディレクティブがあるときの ishikawa 図のノードがそれに当たり、
+timeline 図の `title a   b style:#x  ;` と no-break space は、
 `title a b style:#x ;` と no-break space と印字します。
 user journey 図の `title` もその文字を残します。
 この図では `#` がコメントを始めるので、`;` の前の空白は残り、
 同じ行は `title a b style:#x  ;` とその文字になります。
 user journey 図のタイトルで、`;` の後ろが空白とタブ、ディレクティブ、
 コメントのいずれかのときは、ほかのタイトルと同じに印字します。
-`title a   b style:#x  ;` は `title a b style:#x;` と、
-`title a   b style:#x  ;  %%{x}%%` は `title a b style:#x; %%{x}%%` と、
+`title a   b style:#x  ;` は `title a b style:#x` と、
+`title a   b style:#x  ;  %%{x}%%` は `title a b style:#x %%{x}%%` と、
 `title a   b style:#x  ;  %% c` は `title a b style:#x; %% c` と、
 `title a   b style:#x  ;%% c` は `title a b style:#x;%% c` と、
 `title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%` は
-`title a b style:#x; %%{init: {"a": "b;c"}}%%` と、
-`title a   b style:#x  ;%%{x}%%%%{y}%%` は `title a b style:#x;%%{x}%%%%{y}%%`
+`title a b style:#x %%{init: {"a": "b;c"}}%%` と、
+`title a   b style:#x  ;%%{x}%%%%{y}%%` は `title a b style:#x%%{x}%%%%{y}%%`
 と印字します。
-`;` に触れているディレクティブは、ほかのタイトルと同じく、
-このタイトルでも触れたままです。
+`;` に触れているディレクティブは、このタイトルではテキストに触れさせます。
 `title a   b style:#x  %%{x}%%  ;` は `title a b style:#x %%{x}%%;` と、
 `title a   b %%{x}%% c style:#x  ;` は `title a   b %%{x}%% c style:#x;`
 と印字します。
@@ -20759,7 +21003,7 @@ pie 図のタイトル `a   b %%{x}%% c style:#x  ;  %%{y}%%` は
 `title`、`accTitle:`、`accDescr:` の行は、`;` の前のテキストを、
 `;` の後ろに何もないときと同じに印字します。
 `;` がないときに行末のその文字を印字しない行は、ここでも印字しません。
-pie 図のタイトル `a   b style:#x  ;` と U+2028 は `title a b style:#x;`
+pie 図のタイトル `a   b style:#x  ;` と U+2028 は `title a b style:#x`
 と印字します。
 timeline 図と Gantt 図の `title` はその文字を残し、行は書かれたままです。
 ほかにも、`;` がないときにその文字を残す行は、書かれたままです。
@@ -21272,6 +21516,12 @@ ishikawa 図と sankey 図、use case 図の `accTitle:` と `accDescr:` の行�
   最後の `;` を落とすと、その前の `;` が無視されるものになり、
   ディレクティブの後に `;;` があるメッセージのテキスト `style:#x` が、
   `style:` に変わります。
+  flowchart、swimlane、agentflow 図で、
+  後ろが行末まで U+2028 と U+2029 以外の空白だけのときは、
+  すべての `;` を落とします。
+  落とせば、規則が無視する `;` がないからです。
+  行の前の方の `;` がディレクティブの前に残るときは、
+  この `;` も残します（[セミコロン](./flowchart.ja.md#セミコロン)を参照）。
   文字列の中では、ディレクティブが割る文字列でも、
   規則が無視する `;` も隣の `;` も文字列のテキストで、
   文字列は書かれたまま印字するので、行はほかの行と同じように整形します。
@@ -21394,9 +21644,11 @@ style とディレクティブの間に空白がある ER 図では、そのま�
 文の末尾にある、閉じていないディレクティブの後の `;` は、
 書かれたとおりに印字します。
 無視される `;` が別の `;` の隣にある場合も同じです。
+ただし flowchart、swimlane、agentflow 図の行末では、前の `;` が残る場合を除き、
+[セミコロン](./flowchart.ja.md#セミコロン)のとおり、まとめて落とします。
 Venn 図では、ディレクティブの名前の後に語が 1 つあれば、
 行の終わりの style 文を終えるこの `;` は除きます。
-ただし、改行があるかどうかで後の内容の読み方が変わりうる所では残します。
+改行があるかどうかで後の内容の読み方が変わりうる所では、`;` を残します。
 詳しくは [Venn](./venn.ja.md#semicolons-at-the-end-of-a-style-statement)
 を参照してください。
 前者の `;` を除いた文章が違って描かれるか、
@@ -24941,6 +25193,10 @@ flowchart と swimlane の図では、コメント行のすぐ次の行より後
 コメント行とその後の各行を、普通の行と同じように置きます。
 block 図の終わりの `style a fill:#F00`、U+2028、`%% c` は、
 `style a fill: #f00` と、次の行の `%% c` に印字します。
+区画か日付書式のキーワードに続く空白 1 文字と、U+2028 か U+2029 の間に、
+ディレクティブしかないとき (`section`、空白 1 つ、U+2028 など) は、
+除くと mermaid.js が文を拒否するので、その文字を残します。
+そこに 2 つ目の空白かタブがあれば、除きます。
 エディターは U+2028 や U+2029 を、何も表示しないか改行として表示するので、
 その後のコメントは、文の行の上の、
 読み手がコメントを探さない所に置かれることになります。
@@ -24951,6 +25207,9 @@ block 図の終わりの `style a fill:#F00`、U+2028、`%% c` は、
 Gantt と Venn 図のタイトルの終わり、
 Gantt の `axisFormat` と `todayMarker` の値の終わりの U+2028 と U+2029 は、
 改行か空白に替えると対象にするどの版も描画が変わるため、残します。
+Gantt の `tickInterval` の値の終わりでは、
+mermaid.js がその文字を値の一部として読み、値が目盛りの間隔になりません。
+改行に替えると図がその間隔を使い、対象にするどの版も描画が変わるため、残します。
 C4 図の `accDescription` のテキストの終わりでは、改行か空白に替えると、
 対象にするどの版も図のアクセシブルな説明が変わるため、行を書かれたまま残します。
 説明は終わりの U+2028 か U+2029 を残し、空白に替えるとコメントも説明に入ります。
@@ -25071,9 +25330,13 @@ flowchart の `classDef` の値の終わりも、
 詳しくは [対象にする版で描いた記録](#対象にする版で描いた記録)
 を参照してください。
 user journey、sequence 図、C4 図のタイトルの終わり、
-Gantt の `dateFormat` の値の終わり、
-テキストの終わりにある Gantt と user journey のセクション名の終わりでも、
-行を書かれたまま残します。
+Gantt の `dateFormat` の値 `D` の終わりでも、行を書かれたまま残します。
+`D` は後ろに空白があると別の書式として読まれ、
+11.17.2 以降は別の軸を描くからです。
+`dateFormat` のほかの値の終わりと、
+コメント行がテキストの終わりにある Gantt と user journey
+のセクション名の終わりでは、その文字を省き、コメント行を単独の行に置きます。
+対象にするどの版でも同じに描かれます。
 user journey、sequence 図、C4 図のタイトルでは、
 mermaid.js が U+2028 と U+2029 をタイトルの文字として読みます。
 どちらも、改行に替えるとタイトルからその文字がなくなり、タイトルの幅と、
@@ -25084,6 +25347,39 @@ mermaid.js が U+2028 と U+2029 をタイトルの文字として読みます�
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
+[test: Gantt: a section name that is U+2028 alone before a last comment line]
+[test: Gantt: a date format that is U+2028 alone before a last comment line]
+[test: journey: a section name that is U+2028 alone before a last comment line]
+[test: Gantt: a section name that is a directive and U+2028 before a last comment line]
+[test: Gantt: a section name that is a no-break space and U+2028 before a last comment line]
+[test: Gantt: a date format that is a no-break space and U+2028 before a last comment line]
+[test: Gantt: a section name that is a form feed and U+2028 before a last comment line]
+[test: journey: a section name that is a no-break space and U+2028 before a last comment line]
+[test: Gantt: a no-break space after `section` and U+2028 before a last comment line]
+[test: Gantt: a no-break space after `dateFormat` and U+2028 before a last comment line]
+[test: journey: a no-break space after `section` and U+2028 before a last comment line]
+[test: Gantt: a section name with a directive inside before a last comment line]
+[test: Gantt: a section name before a last comment line and a directive]
+[test: a Gantt dateFormat loses a U+2028 at its end before a comment line at the end of the text]
+[test: a Gantt dateFormat loses a U+2029 at its end before a comment line at the end of the text]
+[test: a Gantt section name loses a U+2028 at its end before a comment line at the end of the text]
+[test: a Gantt section name loses a U+2029 at its end before a comment line at the end of the text]
+[test: a user journey section name loses a U+2028 at its end before a comment line at the end of the text]
+[test: a user journey section name loses a U+2029 at its end before a comment line at the end of the text]
+[test: a Gantt dateFormat of D that ends with U+2028 before a comment line at the end of the text]
+[test: Gantt: a section name that holds a `;` before a last comment line]
+[test: a Gantt section name on the line after `section` loses a U+2028 at its end]
+[test: a Gantt date format on the line after `dateFormat` loses a U+2028 at its end]
+[test: a user journey section name on the line after `section` loses a U+2029 at its end]
+[test: a Gantt section name after a header directive that holds a `;` is followed by no U+2028]
+[test: a Gantt section name that ends with a directive that holds a `;` is followed by no U+2028]
+[test: a Gantt section after an accessibility description block that holds a `;` is followed by no U+2028]
+[test: a user journey section after an accessibility description block that holds a `;` is followed by no U+2028]
+[test: a Gantt section name that is a space after `section` and a space loses the U+2028]
+[test: a Gantt section name that is a tab after `section` and a space loses the U+2028]
+[test: a Gantt date format that is a space after `dateFormat` and a space loses the U+2028]
+[test: a user journey section name that is a space after `section` and a space loses the U+2028]
+[test: a Gantt section name that is a directive between two spaces loses the U+2028]
 [test: block: style-ls-before-a-comment-at-the-end-of-the-text-is-dropped]
 [test: block: style-ls-before-two-comment-lines-at-the-end-of-the-text-is-dropped]
 [test: block: style-ls-before-a-comment-line-and-an-empty-line-at-the-end-is-dropped]
@@ -25130,6 +25426,8 @@ mermaid.js が U+2028 と U+2029 をタイトルの文字として読みます�
 [test: a Gantt axisFormat that ends with U+2029 before a comment line at the end of the text]
 [test: a Gantt todayMarker that ends with U+2028 before a comment line at the end of the text]
 [test: a Gantt todayMarker that ends with U+2029 before a comment line at the end of the text]
+[test: a Gantt tickInterval that ends with U+2028 before a comment line at the end of the text]
+[test: a Gantt tickInterval that ends with U+2029 before a comment line at the end of the text]
 [test: a C4 accDescription that ends with U+2028 before a comment line at the end of the text]
 [test: a C4 accDescription that ends with U+2029 before a comment line at the end of the text]
 [test: a Gantt section name that repeats an earlier one and ends with U+2028 before a comment line, an empty line, and a statement]
@@ -25171,12 +25469,6 @@ mermaid.js が U+2028 と U+2029 をタイトルの文字として読みます�
 [test: a sequence diagram title that ends with U+2029 before a comment line at the end of the text]
 [test: a C4 title that ends with U+2028 before a comment line at the end of the text]
 [test: a C4 title that ends with U+2029 before a comment line at the end of the text]
-[test: a Gantt dateFormat that ends with U+2028 before a comment line at the end of the text]
-[test: a Gantt dateFormat that ends with U+2029 before a comment line at the end of the text]
-[test: a Gantt section name that ends with U+2028 before a comment line at the end of the text]
-[test: a Gantt section name that ends with U+2029 before a comment line at the end of the text]
-[test: a user journey section name that ends with U+2028 before a comment line at the end of the text]
-[test: a user journey section name that ends with U+2029 before a comment line at the end of the text]
 
 ER 図では、そのような行の文について、スタイルの色、関係の語、
 1 語の名前の引用符のように普通の行と別に印字するものを、
