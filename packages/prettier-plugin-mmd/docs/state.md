@@ -141,7 +141,8 @@ comment on a state name before its body]
 
 Where a line of directives is printed there and a level gives no indentation,
 with `tabWidth: 0` and without `useTabs`, one space is printed before the
-directives, since without whitespace it is that empty line (see
+directives, since a line of directives that touch each other is that empty line
+without whitespace (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: composite-states/directive-line-before-body-zero-width] [fixture:

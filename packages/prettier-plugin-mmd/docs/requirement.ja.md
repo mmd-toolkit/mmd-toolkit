@@ -1074,7 +1074,13 @@ styles-and-classes/class-over-lines-empty-line-after-directive-and-comment-left-
 requirementDiagram: U+2028 and a line break between the names of a class
 statement]
 
-その改行の直後か、そのコメント行の後にあるディレクティブの行は、
+そこでは、1 つ目の並びの最後の名前は引用符を残します。
+引用符がないと、後ろのクラスまで名前に含めてしまうからです。
+
+[fixture: styles-and-classes/class-over-lines-last-name-keeps-quotes]
+
+そこに残る改行の直後か、その後に続くコメント行の後にある、
+互いに接するディレクティブの行は、
 ディレクティブが取り除かれると字下げだけになります。
 `tabWidth: 0` で `useTabs` がないと段の字下げは空なので、
 その行のディレクティブの前には空白を 1 つ印字します。
@@ -1082,17 +1088,14 @@ statement]
 空白のない形を拒否します（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
+ディレクティブの間に空白がある行にも、
+行の始まりがそろうように同じ空白を印字します。
 
 [fixture:
 styles-and-classes/class-over-lines-directive-line-zero-width] [fixture:
 styles-and-classes/class-over-lines-directive-lines-after-comment-zero-width]
 [fixture:
 styles-and-classes/class-over-lines-directive-line-zero-width-tabs]
-
-そこでは、1 つ目の並びの最後の名前は引用符を残します。
-引用符がないと、後ろのクラスまで名前に含めてしまうからです。
-
-[fixture: styles-and-classes/class-over-lines-last-name-keeps-quotes]
 
 ディレクティブを含む名前は `style-word` ではありません。
 style の文脈では、単位の中のディレクティブを拒否するからです。

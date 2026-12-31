@@ -999,22 +999,24 @@ styles-and-classes/class-over-lines-empty-line-after-directive-and-comment-left-
 [test: requirementDiagram: U+2028 and a line break between the names of a class
 statement]
 
-Right after that line break, or after those comment lines, a line of directives
-holds only its indentation once the directives are removed. With `tabWidth: 0`
-and without `useTabs` a level gives none, so one space is printed before the
-directives there: every version that counts that reads the statement rejects the
-form without it (see
+There the last name of the first list keeps its quotes, since without them it
+would take the class after it into the name.
+
+[fixture: styles-and-classes/class-over-lines-last-name-keeps-quotes]
+
+Right after the line break that stays there, or after the comment lines that
+follow it, a line of directives that touch each other holds only its indentation
+once the directives are removed. With `tabWidth: 0` and without `useTabs` a
+level gives none, so one space is printed before the directives there: every
+version that counts that reads the statement rejects the form without it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A line whose directives are apart takes that space too, so that these lines
+start alike.
 
 [fixture: styles-and-classes/class-over-lines-directive-line-zero-width]
 [fixture:
 styles-and-classes/class-over-lines-directive-lines-after-comment-zero-width]
 [fixture: styles-and-classes/class-over-lines-directive-line-zero-width-tabs]
-
-There the last name of the first list keeps its quotes, since without them it
-would take the class after it into the name.
-
-[fixture: styles-and-classes/class-over-lines-last-name-keeps-quotes]
 
 A name that holds a directive is no `style-word`, since the style context
 rejects a directive inside a unit.
