@@ -1097,6 +1097,24 @@ statement]
 
 [fixture: styles-and-classes/class-over-lines-last-name-keeps-quotes]
 
+そこに残る改行の直後か、その後に続くコメント行の後にある、
+互いに接するディレクティブの行は、
+ディレクティブが取り除かれると字下げだけになります。
+`tabWidth: 0` で `useTabs` がないと段の字下げは空なので、
+その行のディレクティブの前には空白を 1 つ印字します。
+対象にする版の一部が、
+空白のない形を拒否するからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+ディレクティブの間に空白がある行にも、
+行の始まりがそろうように同じ空白を印字します。
+
+[fixture:
+styles-and-classes/class-over-lines-directive-line-zero-width] [fixture:
+styles-and-classes/class-over-lines-directive-lines-after-comment-zero-width]
+[fixture:
+styles-and-classes/class-over-lines-directive-line-zero-width-tabs]
+
 ディレクティブを含む名前は `style-word` ではありません。
 style の文脈では、単位の中のディレクティブを拒否するからです。
 

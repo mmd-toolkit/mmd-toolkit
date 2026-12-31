@@ -785,7 +785,15 @@ export function printAtoms(
           currentWrittenBreak = keepsBreaks
             ? literalBreaksBetween(source, gapOffset, line.run.range[0], limit)
             : undefined
-          current = [line.run.doc]
+          // A line of directives in a gap that ends a statement is empty once
+          // mermaid.js removes them, unless whitespace stands on it: where the
+          // indentation is empty, it takes one space (docs/requirement.md,
+          // Styles and classes; docs/state.md, Composite states).
+          const leftEmpty =
+            closedStretch !== undefined &&
+            index >= closedStretch &&
+            (triviaIndentation ?? indentation.continuation) === ""
+          current = leftEmpty ? [" ", line.run.doc] : [line.run.doc]
           currentEndsWithWhitespace = line.run.endsWithWhitespace
           gapOffset = line.run.range[1]
         }

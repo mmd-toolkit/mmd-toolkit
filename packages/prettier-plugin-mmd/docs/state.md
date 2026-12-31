@@ -139,6 +139,16 @@ composite-states/nested-alias-directive-before-empty-body] [test: U+2028 on a
 line before the empty body of a state] [test: rejects an empty line after the
 comment on a state name before its body]
 
+Where a line of directives is printed there and a level gives no indentation,
+with `tabWidth: 0` and without `useTabs`, one space is printed before the
+directives, since a line of directives that touch each other is that empty line
+without whitespace (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: composite-states/directive-line-before-body-zero-width] [fixture:
+composite-states/directive-line-after-comment-before-body-zero-width] [fixture:
+composite-states/directive-line-before-body-zero-width-tabs]
+
 Where a directive ends the line of the name, the formatter joins the line of the
 `{` to it even across a line of spaces and tabs or a line of U+2028 or U+2029
 alone. This also holds where another directive precedes the `{` on its line. The
