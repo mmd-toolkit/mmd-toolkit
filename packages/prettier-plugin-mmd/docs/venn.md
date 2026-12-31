@@ -934,13 +934,16 @@ whitespace. On a line with a `;` that the printer keeps, the gap after the colon
 stays as written (`style A fill:#f00;%% c`), since the line rule of mermaid.js
 ignores a `;` by whether whitespace lies between a `:` and a `#`. The line is
 the printed one, so a `;` of a later statement that is printed on a line of its
-own does not count. In `style A fill:#abc title%%{wrap;`, followed by the lines
-`%%{y}%%` and `set After`, the title goes to the next line with the `;`, and the
-property is printed `fill: #abc`; where `set After` stands before the style on
-its line, the title stays there and the gap stays as written.
+own does not count. A `;` that would be dropped alone stays where another `;` of
+the line stays, as in `set A["x;y"] style A fill:#f00;`, and the gap then stays
+too. In `style A fill:#abc title%%{wrap;`, followed by the lines `%%{y}%%` and
+`set After`, the title goes to the next line with the `;`, and the property is
+printed `fill: #abc`; where `set After` stands before the style on its line, the
+title stays there and the gap stays as written.
 
-[fixture: line-rule-and-kept-lines/semicolon-of-statement-on-next-line]
-[fixture: line-rule-and-kept-lines/semicolon-of-statement-on-same-line]
+[fixture: line-rule-and-kept-lines/other-semicolon-keeps-colon-gap] [fixture:
+line-rule-and-kept-lines/semicolon-of-statement-on-next-line] [fixture:
+line-rule-and-kept-lines/semicolon-of-statement-on-same-line]
 
 Each bare value is one written `VennLiteral`. A run of spaces and tabs between
 its atoms, outside the parentheses of an rgb/rgba token, is printed as one
@@ -1052,7 +1055,32 @@ The `;` before a comment on the same line is dropped in the same way.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-A `;` after a directive that is not closed is printed as written (see
+Where a `;` ends a line after a directive that is not closed, with one word
+after its name, it is dropped, as in `style A fill:#f00 %%{wrap foo;`: the
+directive then also takes the line break and the whitespace after it, and every
+version that counts draws the two the same.
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-dropped]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-before-a-directive-dropped]
+
+It stays where the line break can change how what follows is read:
+
+- before a line that starts, after its indentation and any directives, with a
+  `text` without targets, which only that indentation marks: without the line
+  break, the text is rejected;
+- where the line of the `;` ends, before the directive, in the name `title`, as
+  in `color:title %%{wrap foo;`: without the line break, what follows is read as
+  the text of a title;
+- before a line where a value holds a `;`, as the label of `set B["c:#1;d"]`
+  does: the line rule would read that line together with the line of the `;`,
+  and the label is then drawn without its `;`.
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-kept]
+
+A `;` after any other directive that is not closed is printed as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
 `;`, where no word follows the name, as in `%%{wrap;`, and a word character
 follows the whitespace, what follows the next word goes on the statement before
