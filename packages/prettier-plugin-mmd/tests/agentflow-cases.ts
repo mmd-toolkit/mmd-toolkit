@@ -91,8 +91,9 @@ export const agentflowCases: readonly AgentflowCase[] = [
   },
   {
     name: "agentflow: a U+2028 before the text of a description block after a style word",
-    input: 'agentflow-beta TB\nA["style;"];accDescr {\u2028 :#x;}\n',
-    output: 'agentflow-beta TB\n  A["style;"];accDescr {\u2028 :#x;}\n',
+    input: 'agentflow-beta TB\nA["style;"];A-->click;accDescr {\u2028 :#x;}\n',
+    output:
+      'agentflow-beta TB\n  A["style;"];A --> click;accDescr {\u2028 :#x;}\n',
   },
   {
     name: "agentflow: an empty line before directives on the line of end after an erased click",
@@ -1460,161 +1461,161 @@ export const agentflowCases: readonly AgentflowCase[] = [
   },
   {
     name: "agentflow: U+2028 after `end ;` of a flow on a kept line, then a statement",
-    input: "agentflow-beta TB\nflow F[x;]; A --> B; end ;\u2028C\n",
-    output: "agentflow-beta TB\n  flow F[x;]; A --> B; end ; C\n",
+    input: "agentflow-beta TB\nflow F[x;]; A-->click;B; end ;\u2028C\n",
+    output: "agentflow-beta TB\n  flow F[x;]; A --> click;B; end ; C\n",
   },
   {
     name: "agentflow: U+2028 after `end ;` of a flow on a kept line, then a line break",
-    input: "agentflow-beta TB\nflow F[x;]; A --> B; end ;\u2028\nC\n",
-    output: "agentflow-beta TB\n  flow F[x;]; A --> B;\n  end\n  C\n",
+    input: "agentflow-beta TB\nflow F[x;]; A-->click;B; end ;\u2028\nC\n",
+    output: "agentflow-beta TB\n  flow F[x;]; A --> click;B;\n  end\n  C\n",
   },
   {
     name: "agentflow: U+2028 after `end ;` of a flow on a kept line, then a comment",
-    input: "agentflow-beta TB\nflow F[x;]; A --> B; end ;\u2028%% c\n",
-    output: "agentflow-beta TB\n  flow F[x;]; A --> B;\n  end %% c\n",
+    input: "agentflow-beta TB\nflow F[x;]; A-->click;B; end ;\u2028%% c\n",
+    output: "agentflow-beta TB\n  flow F[x;]; A --> click;B;\n  end %% c\n",
   },
   {
     name: "agentflow: U+2028 after `end ;` of a flow on a kept line, then a directive",
-    input: "agentflow-beta TB\nflow F[x;]; A --> B; end ;\u2028%%{x}%%\n",
-    output: "agentflow-beta TB\n  flow F[x;]; A --> B;\n  end %%{x}%%\n",
+    input: "agentflow-beta TB\nflow F[x;]; A-->click;B; end ;\u2028%%{x}%%\n",
+    output: "agentflow-beta TB\n  flow F[x;]; A --> click;B;\n  end %%{x}%%\n",
   },
   {
     name: "agentflow: U+2028 after `end ;` of a flow on a kept line, then a second `;`",
-    input: "agentflow-beta TB\nflow F[x;]; A --> B; end ;\u2028;\n",
-    output: "agentflow-beta TB\n  flow F[x;]; A --> B;\n  end\n",
+    input: "agentflow-beta TB\nflow F[x;]; A-->click;B; end ;\u2028;\n",
+    output: "agentflow-beta TB\n  flow F[x;]; A --> click;B;\n  end\n",
   },
   {
     name: "agentflow: U+2028 after `end ;` of a flow on a kept line, then the end of the text",
-    input: "agentflow-beta TB\nflow F[x;]; A --> B; end ;\u2028",
-    output: "agentflow-beta TB\n  flow F[x;]; A --> B;\n  end\n",
+    input: "agentflow-beta TB\nflow F[x;]; A-->click;B; end ;\u2028",
+    output: "agentflow-beta TB\n  flow F[x;]; A --> click;B;\n  end\n",
   },
   {
     name: "agentflow: U+2028 between `end` and `;` of a flow on a kept line, then a comment",
-    input: "agentflow-beta TB\nflow F[x;]; A --> B; end \u2028;  %% c\n",
-    output: "agentflow-beta TB\n  flow F[x;]; A --> B;\n  end %% c\n",
+    input: "agentflow-beta TB\nflow F[x;]; A-->click;B; end \u2028;  %% c\n",
+    output: "agentflow-beta TB\n  flow F[x;]; A --> click;B;\n  end %% c\n",
   },
   {
     name: "agentflow: U+2029 after `end ;` of a flow on a kept line, then a statement",
-    input: "agentflow-beta TB\nflow F[x;]; A --> B; end ;\u2029C\n",
-    output: "agentflow-beta TB\n  flow F[x;]; A --> B; end ; C\n",
+    input: "agentflow-beta TB\nflow F[x;]; A-->click;B; end ;\u2029C\n",
+    output: "agentflow-beta TB\n  flow F[x;]; A --> click;B; end ; C\n",
   },
   {
     name: "agentflow: U+2029 after `end ;` of a flow on a kept line, then a line break",
-    input: "agentflow-beta TB\nflow F[x;]; A --> B; end ;\u2029\nC\n",
-    output: "agentflow-beta TB\n  flow F[x;]; A --> B;\n  end\n  C\n",
+    input: "agentflow-beta TB\nflow F[x;]; A-->click;B; end ;\u2029\nC\n",
+    output: "agentflow-beta TB\n  flow F[x;]; A --> click;B;\n  end\n  C\n",
   },
   {
     name: "agentflow: U+2029 after `end ;` of a flow on a kept line, then a comment",
-    input: "agentflow-beta TB\nflow F[x;]; A --> B; end ;\u2029%% c\n",
-    output: "agentflow-beta TB\n  flow F[x;]; A --> B;\n  end %% c\n",
+    input: "agentflow-beta TB\nflow F[x;]; A-->click;B; end ;\u2029%% c\n",
+    output: "agentflow-beta TB\n  flow F[x;]; A --> click;B;\n  end %% c\n",
   },
   {
     name: "agentflow: U+2029 after `end ;` of a flow on a kept line, then a directive",
-    input: "agentflow-beta TB\nflow F[x;]; A --> B; end ;\u2029%%{x}%%\n",
-    output: "agentflow-beta TB\n  flow F[x;]; A --> B;\n  end %%{x}%%\n",
+    input: "agentflow-beta TB\nflow F[x;]; A-->click;B; end ;\u2029%%{x}%%\n",
+    output: "agentflow-beta TB\n  flow F[x;]; A --> click;B;\n  end %%{x}%%\n",
   },
   {
     name: "agentflow: U+2029 after `end ;` of a flow on a kept line, then a second `;`",
-    input: "agentflow-beta TB\nflow F[x;]; A --> B; end ;\u2029;\n",
-    output: "agentflow-beta TB\n  flow F[x;]; A --> B;\n  end\n",
+    input: "agentflow-beta TB\nflow F[x;]; A-->click;B; end ;\u2029;\n",
+    output: "agentflow-beta TB\n  flow F[x;]; A --> click;B;\n  end\n",
   },
   {
     name: "agentflow: U+2029 after `end ;` of a flow on a kept line, then the end of the text",
-    input: "agentflow-beta TB\nflow F[x;]; A --> B; end ;\u2029",
-    output: "agentflow-beta TB\n  flow F[x;]; A --> B;\n  end\n",
+    input: "agentflow-beta TB\nflow F[x;]; A-->click;B; end ;\u2029",
+    output: "agentflow-beta TB\n  flow F[x;]; A --> click;B;\n  end\n",
   },
   {
     name: "agentflow: U+2029 between `end` and `;` of a flow on a kept line, then a comment",
-    input: "agentflow-beta TB\nflow F[x;]; A --> B; end \u2029;  %% c\n",
-    output: "agentflow-beta TB\n  flow F[x;]; A --> B;\n  end %% c\n",
+    input: "agentflow-beta TB\nflow F[x;]; A-->click;B; end \u2029;  %% c\n",
+    output: "agentflow-beta TB\n  flow F[x;]; A --> click;B;\n  end %% c\n",
   },
   {
     name: "agentflow: U+2028 between two `end` of nested flows on a kept line",
-    input: "agentflow-beta TB\nflow F; flow G; A[x;] --> B; end \u2028end\n",
+    input: "agentflow-beta TB\nflow F; flow G; A-->click;B; end \u2028end\n",
     output:
-      "agentflow-beta TB\n  flow F; flow G; A[x;] --> B;\n    end\n  end\n",
+      "agentflow-beta TB\n  flow F; flow G; A --> click;B;\n    end\n  end\n",
   },
   {
     name: "agentflow: U+2028 after the `;` between two `end` of nested flows on a kept line",
-    input: "agentflow-beta TB\nflow F; flow G; A[x;] --> B; end ;\u2028end\n",
+    input: "agentflow-beta TB\nflow F; flow G; A-->click;B; end ;\u2028end\n",
     output:
-      "agentflow-beta TB\n  flow F; flow G; A[x;] --> B;\n    end\n    ;\n  end\n",
+      "agentflow-beta TB\n  flow F; flow G; A --> click;B;\n    end\n    ;\n  end\n",
   },
   {
     name: "agentflow: U+2028 after a space after the `;` between two `end` of nested flows on a kept line",
-    input: "agentflow-beta TB\nflow F; flow G; A[x;] --> B; end ; \u2028end\n",
+    input: "agentflow-beta TB\nflow F; flow G; A-->click;B; end ; \u2028end\n",
     output:
-      "agentflow-beta TB\n  flow F; flow G; A[x;] --> B;\n    end\n    ;\n  end\n",
+      "agentflow-beta TB\n  flow F; flow G; A --> click;B;\n    end\n    ;\n  end\n",
   },
   {
     name: "agentflow: U+2028 after two `end` of nested flows on a kept line",
-    input: "agentflow-beta TB\nflow F; flow G; A[x;] --> B; end end\u2028\n",
+    input: "agentflow-beta TB\nflow F; flow G; A-->click;B; end end\u2028\n",
     output:
-      "agentflow-beta TB\n  flow F; flow G; A[x;] --> B;\n    end\n  end\n",
+      "agentflow-beta TB\n  flow F; flow G; A --> click;B;\n    end\n  end\n",
   },
   {
     name: "agentflow: U+2029 between two `end` of nested flows on a kept line",
-    input: "agentflow-beta TB\nflow F; flow G; A[x;] --> B; end \u2029end\n",
+    input: "agentflow-beta TB\nflow F; flow G; A-->click;B; end \u2029end\n",
     output:
-      "agentflow-beta TB\n  flow F; flow G; A[x;] --> B;\n    end\n  end\n",
+      "agentflow-beta TB\n  flow F; flow G; A --> click;B;\n    end\n  end\n",
   },
   {
     name: "agentflow: U+2029 after the `;` between two `end` of nested flows on a kept line",
-    input: "agentflow-beta TB\nflow F; flow G; A[x;] --> B; end ;\u2029end\n",
+    input: "agentflow-beta TB\nflow F; flow G; A-->click;B; end ;\u2029end\n",
     output:
-      "agentflow-beta TB\n  flow F; flow G; A[x;] --> B;\n    end\n    ;\n  end\n",
+      "agentflow-beta TB\n  flow F; flow G; A --> click;B;\n    end\n    ;\n  end\n",
   },
   {
     name: "agentflow: U+2029 after a space after the `;` between two `end` of nested flows on a kept line",
-    input: "agentflow-beta TB\nflow F; flow G; A[x;] --> B; end ; \u2029end\n",
+    input: "agentflow-beta TB\nflow F; flow G; A-->click;B; end ; \u2029end\n",
     output:
-      "agentflow-beta TB\n  flow F; flow G; A[x;] --> B;\n    end\n    ;\n  end\n",
+      "agentflow-beta TB\n  flow F; flow G; A --> click;B;\n    end\n    ;\n  end\n",
   },
   {
     name: "agentflow: U+2029 after two `end` of nested flows on a kept line",
-    input: "agentflow-beta TB\nflow F; flow G; A[x;] --> B; end end\u2029\n",
+    input: "agentflow-beta TB\nflow F; flow G; A-->click;B; end end\u2029\n",
     output:
-      "agentflow-beta TB\n  flow F; flow G; A[x;] --> B;\n    end\n  end\n",
+      "agentflow-beta TB\n  flow F; flow G; A --> click;B;\n    end\n  end\n",
   },
   {
     name: "agentflow: U+2028 after the `end` of a flow on a kept line, then a line break",
-    input: "agentflow-beta TB\nflow F; A[x;] --> B; end \u2028\n",
-    output: "agentflow-beta TB\n  flow F; A[x;] --> B;\n  end\n",
+    input: "agentflow-beta TB\nflow F; A-->click;B; end \u2028\n",
+    output: "agentflow-beta TB\n  flow F; A --> click;B;\n  end\n",
   },
   {
     name: "agentflow: U+2028 after the `end` of a flow on a kept line, then the end of the text",
-    input: "agentflow-beta TB\nflow F; A[x;] --> B; end \u2028",
-    output: "agentflow-beta TB\n  flow F; A[x;] --> B;\n  end\n",
+    input: "agentflow-beta TB\nflow F; A-->click;B; end \u2028",
+    output: "agentflow-beta TB\n  flow F; A --> click;B;\n  end\n",
   },
   {
     name: "agentflow: U+2028 after the `end` of a flow on a kept line, then a statement",
-    input: "agentflow-beta TB\nflow F; A[x;] --> B; end \u2028C\n",
-    output: "agentflow-beta TB\n  flow F; A[x;] --> B; end C\n",
+    input: "agentflow-beta TB\nflow F; A-->click;B; end \u2028C\n",
+    output: "agentflow-beta TB\n  flow F; A --> click;B; end C\n",
   },
   {
     name: "agentflow: U+2028 after the `end` of a flow on a kept line, then a line break and a statement",
-    input: "agentflow-beta TB\nflow F; A[x;] --> B; end \u2028\nC\n",
-    output: "agentflow-beta TB\n  flow F; A[x;] --> B;\n  end\n  C\n",
+    input: "agentflow-beta TB\nflow F; A-->click;B; end \u2028\nC\n",
+    output: "agentflow-beta TB\n  flow F; A --> click;B;\n  end\n  C\n",
   },
   {
     name: "agentflow: U+2029 after the `end` of a flow on a kept line, then a line break",
-    input: "agentflow-beta TB\nflow F; A[x;] --> B; end \u2029\n",
-    output: "agentflow-beta TB\n  flow F; A[x;] --> B;\n  end\n",
+    input: "agentflow-beta TB\nflow F; A-->click;B; end \u2029\n",
+    output: "agentflow-beta TB\n  flow F; A --> click;B;\n  end\n",
   },
   {
     name: "agentflow: U+2029 after the `end` of a flow on a kept line, then the end of the text",
-    input: "agentflow-beta TB\nflow F; A[x;] --> B; end \u2029",
-    output: "agentflow-beta TB\n  flow F; A[x;] --> B;\n  end\n",
+    input: "agentflow-beta TB\nflow F; A-->click;B; end \u2029",
+    output: "agentflow-beta TB\n  flow F; A --> click;B;\n  end\n",
   },
   {
     name: "agentflow: U+2029 after the `end` of a flow on a kept line, then a statement",
-    input: "agentflow-beta TB\nflow F; A[x;] --> B; end \u2029C\n",
-    output: "agentflow-beta TB\n  flow F; A[x;] --> B; end C\n",
+    input: "agentflow-beta TB\nflow F; A-->click;B; end \u2029C\n",
+    output: "agentflow-beta TB\n  flow F; A --> click;B; end C\n",
   },
   {
     name: "agentflow: U+2029 after the `end` of a flow on a kept line, then a line break and a statement",
-    input: "agentflow-beta TB\nflow F; A[x;] --> B; end \u2029\nC\n",
-    output: "agentflow-beta TB\n  flow F; A[x;] --> B;\n  end\n  C\n",
+    input: "agentflow-beta TB\nflow F; A-->click;B; end \u2029\nC\n",
+    output: "agentflow-beta TB\n  flow F; A --> click;B;\n  end\n  C\n",
   },
   {
     name: "agentflow: U+2028 after `end ;;` of a flow with an ignored `;`",
@@ -1629,16 +1630,16 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: U+2028 after the `;` after the inner `end` of nested flows, before a statement and the last `end`",
     input:
-      "agentflow-beta TB\nflow F; flow G; A[x;] --> B; end;\u2028 C; end\n",
+      "agentflow-beta TB\nflow F; flow G; A-->click;B; end;\u2028 C; end\n",
     output:
-      "agentflow-beta TB\n  flow F; flow G; A[x;] --> B; end; C;\n  end\n",
+      "agentflow-beta TB\n  flow F; flow G; A --> click;B; end; C;\n  end\n",
   },
   {
     name: "agentflow: U+2029 after the `;` after the inner `end` of nested flows, before a statement and the last `end`",
     input:
-      "agentflow-beta TB\nflow F; flow G; A[x;] --> B; end;\u2029 C; end\n",
+      "agentflow-beta TB\nflow F; flow G; A-->click;B; end;\u2029 C; end\n",
     output:
-      "agentflow-beta TB\n  flow F; flow G; A[x;] --> B; end; C;\n  end\n",
+      "agentflow-beta TB\n  flow F; flow G; A --> click;B; end; C;\n  end\n",
   },
   {
     name: "agentflow: U+2028 after the `;` that follows two spaced directives, after an erased click statement and a space, then a statement",

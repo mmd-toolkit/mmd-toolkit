@@ -12,6 +12,7 @@ import { printAsWritten } from "./lines.ts"
 import { findErTildeBreaks, separatorEndsTildeWord } from "./er-kept-lines.ts"
 import { findTimelineHeaderLineStatements } from "./timeline-header-line.ts"
 import {
+  keepsLineTogether,
   findLinesEndedBySemicolon,
   findSemicolonLines,
   isDroppedSemicolon,
@@ -20,6 +21,7 @@ import {
   joinsDescriptionIntoDirectionLine,
   lineEndOf,
   lineStartOf,
+  nodesAt,
   semicolonSegmentEnd,
   spansLines,
   findLineBreakCandidates,
@@ -436,11 +438,13 @@ function keepsSeparatorBetweenBraces(
   if (!includesLineSeparator(source.text.slice(from, to))) return false
   // Without a separator, the line rule reads what stands before it and after it
   // as one line, and can come to ignore another `;` of that line.
+  const line = lineStartOf(source, from)
   if (
     editsChangeIgnoredSemicolons(
       source,
-      lineStartOf(source, from),
+      line,
       findSeparatorRemovals(source, from, to),
+      statementBreaksOf(source, line),
     )
   )
     return true
@@ -1056,15 +1060,17 @@ export function putsBracesOnOwnLines(
       findTriviaAt(source, textStart) === undefined) ||
     // Moving a brace changes which text stands on a line with it, and so which
     // `;` the line rule ignores. A `;` after the `}` that is not dropped, as on
-    // a line that holds another `;`, would leave the line of the text, but not
+    // a line that is kept together, would leave the line of the text, but not
     // one in a statement that goes to a line of its own anyway.
     findIgnoredSemicolonsOfLine(source, closing).some(
       (offset) =>
         offset > closing &&
         offset < findSplitStretch(source, closing)[1] &&
         (!isDroppedSemicolon(source, offset) ||
-          textRead(source, lineStartOf(source, closing), closing).includes(
-            ";",
+          keepsLineTogether(source, lineStartOf(source, offset)) ||
+          // One in the text of a later block is never dropped.
+          nodesAt(source, offset).some(({ type }) =>
+            type.endsWith("AccDescrBlockStatement"),
           )),
     ) ||
     leavesStatementsWithoutSemicolon(

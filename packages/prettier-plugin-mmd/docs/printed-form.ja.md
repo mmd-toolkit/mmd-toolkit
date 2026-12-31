@@ -1358,7 +1358,19 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-after-closer]
     [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-on-a-line-a-word-keeps]
+    [fixture:
+    agentflow/multiline-statements-and-values/accdescr-block-braces-kept-semicolon-on-a-line-a-word-keeps]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-on-a-line-that-does-not-split]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-in-a-later-block]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-before-a-line-that-splits-after-a-word]
+    [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-directive]
+    [fixture:
+    agentflow/multiline-statements-and-values/accdescr-block-braces-moved-before-a-click-id-that-ends-with-a-word]
     [fixture:
     state/multi-line-values/accdescr-block-braces-moved-before-split-statement-with-a-semicolon]
     [fixture:
@@ -1386,13 +1398,13 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     [`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 
     [fixture:
-    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-closer]
+    flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-before-closer]
     [fixture:
     state/multi-line-values/accdescr-block-braces-kept-semicolon-after-opener]
     [fixture:
-    flowchart/multi-line-values/accdescr-block-braces-kept-separator-after-closer]
+    flowchart/multi-line-values/accdescr-block-braces-moved-separator-after-closer]
     [fixture:
-    flowchart/multi-line-values/accdescr-block-braces-kept-separator-before-keyword]
+    flowchart/multi-line-values/accdescr-block-braces-moved-separator-before-keyword]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-statement-after-closer]
     [fixture:

@@ -2659,10 +2659,10 @@ On a line whose statements stay together, a U+2028 or U+2029 follows the
 line holds `style` or `classDef`, `:`, `#`, and `;` in that order. Between two
 statements, beside a `;`, and before an `end` that stays on the line, it stays
 only where a space can change which `;` the line rule ignores: with a space for
-the U+2028 between `B["style"];` and `C[":#x;"]`, the rule would ignore the `;`
-in the label of `C`. In both, only the order of the four matters, since
-formatting can change the spacing, as when `B:[ #z];D` becomes `B:[#z];D`. The
-line ends before an `end` that moves to a line of its own. In a description
+the U+2028 in `A-->click;B["style"];`, U+2028, and `C[":#x;"]`, the rule would
+ignore the `;` in the label of `C`. In both, only the order of the four matters,
+since formatting can change the spacing, as when `B:[ #z];D` becomes `B:[#z];D`.
+The line ends before an `end` that moves to a line of its own. In a description
 block that is printed as `accDescr: text`, one in the whitespace beside a brace
 goes with that whitespace.
 
@@ -2775,13 +2775,15 @@ agentflow-beta TB
 
 Reuse [Statements one per line](./flowchart.md#statements-one-per-line) and
 [Semicolons](./flowchart.md#semicolons) for the same reasons: removing or moving
-a semicolon can change which one Mermaid ignores. A line with a semicolon inside
-a value or comment therefore keeps all its statements and semicolons together.
-The presence of whitespace between a colon and a later `#` is kept, since those
-characters select the ignored semicolon. Ordinary token gaps still format. A
-sole terminal ignored semicolon can drop when no other candidate remains.
-[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
-diagrams drop this terminal ignored semicolon too;
+a semicolon can change which one Mermaid ignores. A line is therefore split at
+its separating `;` only where mermaid.js reads the split lines the same;
+otherwise it keeps all its statements and semicolons together, as
+`E[style:#x;];F[y;]` does. The presence of whitespace between a colon and a
+later `#` is kept, since those characters select the ignored semicolon. Ordinary
+token gaps still format. A sole terminal ignored semicolon can drop when no
+other candidate remains. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop this terminal ignored
+semicolon too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form.
 
@@ -2793,11 +2795,13 @@ An ignored `;` inside a value also keeps the statements on its line together
 where mermaid.js would read it once the statement of that value started a line
 of its own: it would then be a character of a string, a markdown string, the
 text of an edge, or the title, name, or data of a flow that continues on the
-next line. Where the value itself makes the rule ignore the `;`, the `;` does
-not keep the statements together: `B-->C;A["style:#x;`, continued by `y"]`, is
-split, while `A-->click;B["style:#x;`, continued by `y"]`, stays together for
-`click`.
+next line, or of the text of a description block. Where the value itself makes
+the rule ignore the `;`, the `;` does not keep the statements together:
+`B-->C;A["style:#x;`, continued by `y"]`, is split, while
+`A-->click;B["style:#x;`, continued by `y"]`, stays together for `click`.
 
+[fixture:
+kept-lines/description-block-with-an-ignored-semicolon-in-its-text-kept]
 [fixture: kept-lines/ignored-semicolon-in-string-after-click] [fixture:
 kept-lines/ignored-semicolon-in-string] [fixture:
 kept-lines/ignored-semicolon-in-markdown-string] [fixture:
@@ -3154,12 +3158,12 @@ the `;` stays after it, the printed text holds the `;` as a statement of the
 spacing that would add that member to a flow then adds nothing, so a line that
 would stay only for that member is split, as
 `accDescr %%{x}%%{style:#x}accDescr {};end` in a later `flow` is after a
-`global` that holds `accDescr {`, a line break, and `};A[style:#x;]`. A
-directive before the block of the header moves with it. Where the line of the
-header keeps its own `;`, as in `global accDescr {};A[style:#x;]`, or the
-`global` is printed as written with the flow around it, the header stays and the
-`;` is no statement. A later line is split in the same way where the block
-follows a statement of the `global`, as with `G accDescr {`, a line break, and
+`global` that holds `accDescr {`, a line break, and `};A-->click;B`. A directive
+before the block of the header moves with it. Where the line of the header keeps
+its own `;`, as in `global accDescr {};A-->click;B`, or the `global` is printed
+as written with the flow around it, the header stays and the `;` is no
+statement. A later line is split in the same way where the block follows a
+statement of the `global`, as with `G accDescr {`, a line break, and
 `};H-->click;` before `accDescr%%{init:{}}%%{style:#abc}accDescr{};end` in a
 `flow`: the block moves and the line is split.
 
@@ -3171,10 +3175,10 @@ semicolons/header-line-block-semicolon-on-kept-line] [test: such a `;` of a
 
 A later line that would stay only for a member is also split where a `;` after
 an empty description block of a `flow` already adds that member: the line of
-that `;` keeps its statements together, so the `;` is printed although only
-`end` and a comment follow it. In `flow F[T]accDescr {`, a line break, and
-`};end %% keep; x`, it gives `F` the member `;`, and the `end` of a later
-`flow F` moves although the line rule then ignores a `;` there.
+that `;` keeps its statements together, so the `;` is printed. In
+`flow F[T]accDescr {`, a line break, and `};A-->click;end %% keep; x`, it gives
+`F` the member `;`, and the `end` of a later `flow F` moves although the line
+rule then ignores a `;` there.
 
 [fixture: semicolons/end-moved-beside-block-semicolon-on-kept-line]
 
@@ -3482,14 +3486,14 @@ semicolons/before-directive-after-directive-kept]
 
 When the `end` of a `flow` or `global` moves to its own line, a `;` that stands
 alone at the top level after it is dropped there, as in
-[Semicolons](./flowchart.md#semicolons). `flow F[x;]; A --> B; end ;  %% c` is
-printed `flow F[x;]; A --> B;` and `end %% c`. A `;` that only closed directives
-follow is dropped too: `flow F[x;]; A --> B; end ; %%{x}%%` is printed
-`flow F[x;]; A --> B;` and `end %%{x}%%`. A `;` before a directive that is not
-closed stays, and so does one before a comment that holds a `;` of its own,
-since the line of the `end` then holds a `;` that the line keeps. A statement
-after the `;` keeps the `end` on the line, and the `;` with it. A `;` that the
-line rule ignores next to another `;` keeps the line as written where a
+[Semicolons](./flowchart.md#semicolons). `flow F[x;]; A-->click;B; end ;  %% c`
+is printed `flow F[x;]; A --> click;B;` and `end %% c`. A `;` that only closed
+directives follow is dropped too: `flow F[x;]; A-->click;B; end ; %%{x}%%` is
+printed `flow F[x;]; A --> click;B;` and `end %%{x}%%`. A `;` before a directive
+that is not closed stays, and so does one before a comment that holds a `;` of
+its own, since the line of the `end` then holds a `;` that the line keeps. A
+statement after the `;` keeps the `end` on the line, and the `;` with it. A `;`
+that the line rule ignores next to another `;` keeps the line as written where a
 statement or a directive follows, as in `flow F[style:#x;]; A --> B; end ;;C`
 (see [Semicolons](./flowchart.md#semicolons)). Where only `;`s and whitespace
 other than U+2028 and U+2029 follow to the end of the line, they are dropped
@@ -3652,20 +3656,21 @@ semicolons/moved-end-separator-before-directive]
 
 Where only the `end` of the `flow` around it follows the `end` of a `flow` on
 its line, the inner `end` goes to a line of its own, as the outer `end` does
-where nothing follows it: `flow F; flow G; A[x;] --> B; end end` is printed with
+where nothing follows it: `flow F; flow G; A-->click;B; end end` is printed with
 each `end` on a line of its own, one level apart, and so are three flows. The
 closing lines follow [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
 Prettier prints the closing braces of `if (a) { if (b) { x(); } }` on separate
 lines, each at the level of the block it closes. A `;` that stands alone between
 them is a statement of the `flow` around it, so it is printed on a line of its
 own after the inner `end`, as on any line: `end ; end` is printed as `end`, `;`,
-and `end` on three lines. An `end` that a statement follows on its line stays
-with that statement, and with a closing that stands between them: `end end ; C`
-stays as it is. A closing that stands after the statement goes to a line of its
-own where nothing follows it: in `flow F; flow G; A[x;] --> B; end; C; end` only
-the last `end` does. U+2028 and U+2029 between or after the `end` are
-whitespace, as Agentflow's `end` takes only spaces and tabs and no line feed.
-The formatter drops them on a kept line as on any line.
+and `end` on three lines. An `end` that a statement follows on a line that keeps
+its statements together stays with that statement, and with a closing that
+stands between them: in `flow F; flow G; A-->click;B; end end ; C` the closings
+stay. A closing that stands after the statement goes to a line of its own where
+nothing follows it: in `flow F; flow G; A-->click;B; end; C; end` only the last
+`end` does. U+2028 and U+2029 between or after the `end` are whitespace, as
+Agentflow's `end` takes only spaces and tabs and no line feed. The formatter
+drops them on a kept line as on any line.
 
 [fixture: semicolons/nested-closings-after-kept-line] [fixture:
 semicolons/nested-closings-style-space-after-kept-line] [fixture:
@@ -4339,7 +4344,7 @@ accessibility/title-directive-continuation] [corpus fixture:
 agentflow/db-accdescr-directive-next-line] [corpus fixture:
 agentflow/lex-directive-acctitle-next-line]
 
-Where another statement stands on a line that holds a non-separator `;`, the
+Where another statement stands on a line that keeps its statements together, the
 accessibility text and the whitespace beside `;` stay as written (see
 [Kept lines](#kept-lines)). An accessibility statement that stands alone on its
 line is printed as

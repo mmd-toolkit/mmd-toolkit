@@ -54,6 +54,8 @@ import {
 import { layoutErStatement } from "./er-layout.ts"
 import { directionsKeptAsTD, directionsTaken } from "./flowchart-clusters.ts"
 import {
+  canMoveHeaderBlocks,
+  findBlockRun,
   findFlowchartKeptLines,
   isLeftByMovedBlocks,
   wordsReadWithLineBreaks as flowchartWordsReadWithLineBreaks,
@@ -61,6 +63,12 @@ import {
 import { flowchartLayouts } from "./flowchart.ts"
 import {
   findDirectionTextBreaks,
+  findBlockRunsBeforeSemicolon,
+  findLinesAfterEmptyStyle,
+  findDirectionTextLines,
+  findStyleLinesWithLineSeparators,
+  findLinesWithIgnoredSemicolonsInValues,
+  holdsStatements as holdsGraphStatements,
   findLinesJoinedBySemicolons,
   followsWord,
   findSeparatorsAfterWords,
@@ -418,26 +426,58 @@ export function holdsBoxTextAfterBlock(source: Source, line: number): boolean {
 }
 
 /**
+ * Where the statement at `offset` follows another on its line and goes to a line
+ * of its own as where the line holds no `;` (see `splitBreaksOf`), the removal
+ * of the `;` that the split drops before it. Undefined otherwise.
+ */
+export function findEditsOfSplitBefore(
+  source: Source,
+  offset: number,
+): readonly TextEdit[] | undefined {
+  const line = lineStartOf(source, offset)
+  if (!splitBreaksOf(source, line)?.includes(offset)) return undefined
+  return findTokensBetween(source, line, offset)
+    .filter((token) => isDroppedBeforeBreak(source, token, offset))
+    .map(({ range }) => ({ range, replacement: "" }))
+}
+
+/**
+ * Whether `token` is a `;` that only ends what goes to a line of its own at
+ * `at`, so that the printer drops it.
+ */
+function isDroppedBeforeBreak(
+  source: Source,
+  token: Token,
+  at: number,
+): boolean {
+  return (
+    token.value === ";" &&
+    [...textRead(source, token.range[1], at)].every(isWhitespace)
+  )
+}
+
+/**
  * Where the statements of the line that starts at `line` go to lines of their
  * own as where it holds no `;`, the offsets that start those lines: a statement
- * follows a description block, and the line breaks change no reading
- * (docs/compatibility.md, Lines that hold a `;`). Undefined otherwise.
+ * follows a description block, or, in a flowchart or an agentflow diagram, a
+ * `;` separates two statements, and the line breaks change no reading
+ * (docs/compatibility.md, Lines that hold a `;`). Undefined otherwise, and on
+ * the `unsplitLines`.
  */
 export function splitBreaksOf(
   source: Source,
   line: number,
 ): readonly number[] | undefined {
-  const { starts, blockEnds } = statementsByLineOf(source)
+  const { starts, blockEnds, unsplitLines } = statementsByLineOf(source)
   const ends = blockEnds.get(line) ?? []
   const following =
     ends.length === 0 ? undefined : findStatementAfter(source, ends[0])
-  // A `;` of a graph can be a member of a subgraph, a flow, or a `global`.
   const { type } = source.root.body
+  const graph = type === "FlowchartDiagram" || type === "AgentflowDiagram"
   if (
-    following === undefined ||
-    type === "FlowchartDiagram" ||
-    type === "AgentflowDiagram" ||
-    holdsBoxTextAfterBlock(source, line)
+    (following === undefined && !graph) ||
+    holdsBoxTextAfterBlock(source, line) ||
+    unsplitLines.has(line)
   )
     return undefined
   const end = lineEndOf(source, line)
@@ -450,25 +490,26 @@ export function splitBreaksOf(
   )
   // What follows a block goes to a line of its own, a statement or not: the
   // `;` that stands there, or a rule of a railroad diagram.
-  for (let at of [following, ...ends]) {
+  for (let at of following === undefined ? [] : [following, ...ends]) {
     while (at < end && isWhitespace(source.text[at])) at++
     if (at < end) found.add(at)
   }
   const breaks = [...found].sort((a, b) => a - b)
+  if (
+    following === undefined &&
+    !breaks.some((at) => textRead(source, line, at).trimEnd().endsWith(";"))
+  )
+    return undefined
   // The printer drops a `;` that only ends what goes to a line of its own, and
   // the line rule may then ignore another one.
   const tokens = findTokensBetween(source, line, end)
   const drops = tokens
-    .filter(
-      (token) =>
-        token.value === ";" &&
-        [
-          ...textRead(
-            source,
-            token.range[1],
-            breaks[findFirstIndex(breaks, (at) => at > token.range[0])] ?? end,
-          ),
-        ].every(isWhitespace),
+    .filter((token) =>
+      isDroppedBeforeBreak(
+        source,
+        token,
+        breaks[findFirstIndex(breaks, (at) => at > token.range[0])] ?? end,
+      ),
     )
     .map(({ range }) => ({ range, replacement: "" }))
   // Where `;` separate statements, the one after `end` is dropped wherever the
@@ -496,9 +537,8 @@ export function splitBreaksOf(
 /**
  * Where the statements of the line that starts at `line` start lines of their
  * own as far as a `;` decides it: as `splitBreaksOf` says, at none of them where
- * a `;` keeps the line together (see `findLinesJoinedBySemicolons` for a graph
- * and `findLinesWithOwnSemicolons` for the others) or the line rule would ignore
- * another `;`, and at each of them otherwise.
+ * a `;` keeps the line together (see `keepsLineTogether`) or the line rule
+ * would ignore another `;`, and at each of them otherwise.
  */
 export function statementBreaksOf(
   source: Source,
@@ -506,12 +546,7 @@ export function statementBreaksOf(
 ): readonly number[] {
   const breaks = splitBreaksOf(source, line)
   if (breaks !== undefined) return breaks
-  const { type } = source.root.body
-  const together =
-    type === "FlowchartDiagram" || type === "AgentflowDiagram"
-      ? findLinesJoinedBySemicolons(source).lines
-      : findLinesWithOwnSemicolons(source)
-  if (together.has(line)) return []
+  if (keepsLineTogether(source, line)) return []
   const { starts } = statementsByLineOf(source)
   const found = starts.slice(
     findFirstIndex(starts, (start) => start >= line),
@@ -521,6 +556,17 @@ export function statementBreaksOf(
     0
     ? found
     : []
+}
+
+/**
+ * Whether a `;` keeps the line that starts at `line` together, so that every
+ * `;` on it stays, also one that the line rule ignores at its end.
+ */
+export function keepsLineTogether(source: Source, line: number): boolean {
+  const { type } = source.root.body
+  return type === "FlowchartDiagram" || type === "AgentflowDiagram"
+    ? findLinesJoinedBySemicolons(source).lines.has(line)
+    : findLinesWithOwnSemicolons(source).has(line)
 }
 
 /**
@@ -690,6 +736,12 @@ interface StatementsByLine {
   readonly starts: readonly number[]
   /** By line start: the ends of the description blocks that end there. */
   readonly blockEnds: ReadonlyMap<number, readonly number[]>
+  /**
+   * The lines that no line break is put into: those of
+   * `findLinesWithIgnoredSemicolonNextToSemicolon` and, of a graph, those of
+   * `findGraphLinesKeptByStatements`.
+   */
+  readonly unsplitLines: ReadonlySet<number>
 }
 
 const statementsByLineBySource = new WeakMap<Source, StatementsByLine>()
@@ -718,9 +770,92 @@ function statementsByLineOf(source: Source): StatementsByLine {
   found = {
     starts: [...starts].sort((a, b) => a - b),
     blockEnds,
+    unsplitLines: new Set([
+      ...findLinesWithIgnoredSemicolonNextToSemicolon(source),
+      ...findGraphLinesKeptByStatements(source),
+    ]),
   }
   statementsByLineBySource.set(source, found)
   return found
+}
+
+/**
+ * The lines of a flowchart or an agentflow diagram that its statements can keep
+ * together for another reason than a `;` of their own: a `;` after a word that
+ * reads the line break, an ignored `;` in a value, empty description blocks
+ * after an empty style, before a `;`, or on a subgraph header that they cannot
+ * leave, or a line that is printed as written for a direction text or for what
+ * ends a style or stands on its line. The kept lines
+ * of the diagram type decide which of them they join; they read the printed
+ * lines, which the split decides, so this reads the source alone and takes
+ * every such line. A line that it takes and they do not join is printed as any
+ * other that keeps a `;`.
+ */
+function findGraphLinesKeptByStatements(source: Source): readonly number[] {
+  const { body } = source.root
+  if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
+    return []
+  // Without the click context, which reads the printed `;`, a word before a `;`
+  // is found wherever it is found with it, and in more places.
+  const separators = findSeparatorsAfterWords(
+    source,
+    body.body,
+    body.type === "FlowchartDiagram"
+      ? flowchartWordsReadWithLineBreaks
+      : agentflowWordsReadWithLineBreaks,
+    false,
+  )
+  const lines = [
+    ...findLinesWithIgnoredSemicolonsInValues(source),
+    ...findLinesAfterEmptyStyle(source, body.body),
+    ...separators.map(({ range }) => lineStartOf(source, range[0])),
+    // Printed as written.
+    ...findDirectionTextLines(source, body.body),
+    ...findStyleLinesWithLineSeparators(source, body.body),
+    ...findLinesWithUnusualStyleEnd(source),
+  ]
+  for (const container of findNodes(body, holdsGraphStatements)) {
+    for (const { blocks, semicolon } of findBlockRunsBeforeSemicolon(
+      source,
+      container.body,
+    )) {
+      if (!staysOnSplitLine(source, semicolon)) continue
+      for (const block of blocks)
+        lines.push(lineStartOf(source, block.range[0]))
+      lines.push(lineStartOf(source, semicolon))
+    }
+    if (container.type !== "FlowchartSubgraphStatement") continue
+    const blocks = findBlockRun(source, container)
+    if (blocks.length === 0 || canMoveHeaderBlocks(source, container, blocks))
+      continue
+    // From the line of the first block, as the kept lines join them: the lines
+    // of a multiline name or title before it can be split.
+    for (
+      let line = lineStartOf(source, blocks[0].range[0]);
+      line < blocks.at(-1)!.range[1];
+      line = lineEndOf(source, line) + 1
+    )
+      lines.push(line)
+  }
+  return lines
+}
+
+/**
+ * Whether the `;` at `offset` can be printed where its line is split: where a
+ * comment, a directive, or a `;` that the line rule ignores follows it before
+ * the next statement. Another one is dropped, so it holds no block on the
+ * line before it.
+ */
+function staysOnSplitLine(source: Source, offset: number): boolean {
+  const end = lineEndOf(source, offset)
+  let at = offset + 1
+  while (
+    at < end &&
+    (isWhitespace(source.text[at]) ||
+      (source.text[at] === ";" && !source.ignoredSemicolons.has(at)))
+  )
+    at++
+  return source.text.startsWith("%%", at) || source.ignoredSemicolons.has(at)
 }
 
 /**
@@ -1007,10 +1142,34 @@ function visitOwnSemicolons(
       rules.kind === "required" ||
       !isLast(offset) ||
       (comment !== undefined &&
-        !staysIgnoredAlone(source, offset, comment.range[0]))
+        !staysIgnoredAlone(source, offset, comment.range[0])) ||
+      isReadWhereBlockMoves(source, offset)
     )
       visit(offset)
   }
+}
+
+/**
+ * Whether the `;` at `offset`, which the line rule ignores, stands in a
+ * description block on the line where the block starts and would be read if the
+ * block started a line of its own (docs/compatibility.md, Lines that hold a
+ * `;`). A flowchart or an agentflow diagram holds such a line by the value that
+ * the block is (see `findLinesWithIgnoredSemicolonsInValues`).
+ */
+function isReadWhereBlockMoves(source: Source, offset: number): boolean {
+  const block = nodesAt(source, offset).find(({ type }) =>
+    type.endsWith("AccDescrBlockStatement"),
+  )
+  const { type } = source.root.body
+  if (
+    block === undefined ||
+    type === "FlowchartDiagram" ||
+    type === "AgentflowDiagram"
+  )
+    return false
+  const line = lineStartOf(source, offset)
+  if (line !== lineStartOf(source, block.range[0])) return false
+  return !isIgnoredByLineRule(source, offset, block.range[0])
 }
 
 /**
@@ -4077,22 +4236,25 @@ export function takesDirectivesOnOwnLine(
 
 /**
  * Whether the edits change which `;` the line rule ignores in the text from
- * `start` to the end of its line: one that it ignores as written is read, or
- * one that is read is ignored.
+ * `start` to the end of its line, broken before each of `lineBreaks`: one that
+ * it ignores without them is read, or one that is read is ignored.
  */
 export function editsChangeIgnoredSemicolons(
   source: Source,
   start: number,
   edits: readonly TextEdit[],
+  lineBreaks: readonly number[] = [],
 ): boolean {
-  const end = lineEndOf(source, start)
-  const written = ignoredSemicolonsIn(readSegments(source, start, end))
-  const printed = ignoredSemicolonsIn(
-    readSegments(source, start, end, { edits: edits.toSorted(compareEdits) }),
+  const without = findSemicolonsIgnoredAfterEdits(source, start, [], lineBreaks)
+  const printed = findSemicolonsIgnoredAfterEdits(
+    source,
+    start,
+    edits,
+    lineBreaks,
   )
   return (
-    printed.length !== written.length ||
-    printed.some((offset, index) => offset !== written[index])
+    printed.length !== without.length ||
+    printed.some((offset, index) => offset !== without[index])
   )
 }
 
@@ -4530,9 +4692,13 @@ export function findPrintedLineCuts(source: Source): readonly number[] {
 function readPrintedLineCuts(source: Source): readonly number[] {
   const { body } = source.root
   if (body.type !== "RailroadDiagram") {
-    const cuts = [...statementsByLineOf(source).blockEnds.keys()].flatMap(
-      (line) => splitBreaksOf(source, line) ?? [],
-    )
+    const { starts, blockEnds } = statementsByLineOf(source)
+    // Only a line with a description block is split in the other diagrams
+    // (see `splitBreaksOf`).
+    const lines = new Set(blockEnds.keys())
+    if (body.type === "FlowchartDiagram" || body.type === "AgentflowDiagram")
+      for (const start of starts) lines.add(lineStartOf(source, start))
+    const cuts = [...lines].flatMap((line) => splitBreaksOf(source, line) ?? [])
     appendItems(cuts, findMovedClosingStarts(source))
     return cuts.sort((a, b) => a - b)
   }

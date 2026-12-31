@@ -405,7 +405,7 @@ drawing shows that no version that counts needs the form.
 | [flowchart](./flowchart.md#whitespace-between-tokens)                                                                        | `linkStyle 0 stroke-width:4px\ ,stroke:#0f0` printed `linkStyle 0 stroke-width: 4px\ ,stroke: #0f0`, and the same with `default`                                                                                                                                                                                                                                                       | `linkStyle 0 stroke-width: 4px\,stroke: #0f0`                                                                           | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [fixture: flowchart/whitespace-between-tokens/link-style-backslash-space-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | [flowchart](./flowchart.md#data-blocks)                                                                                      | `@{ …, pos, h: 60 }`, longer than the print width                                                                                                                                                                                                                                                                                                                                      | `pos` and `h: 60` on separate lines                                                                                     | [4](./printed-form.md#forms-decided-under-rule-4)                                          | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form; also with `dagre` in 12.0.0 and 12.3.0                                                                           | [fixture: flowchart/data-blocks/long-entry-without-value-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
 | [flowchart](./flowchart.md#indentation)                                                                                      | `style A fill:red direction LR` indented, at `tabWidth: 0`                                                                                                                                                                                                                                                                                                                             | the line at column one                                                                                                  | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                | [fixture: flowchart/indentation/zero-direction-style-prefix]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| [flowchart](./flowchart.md#indentation)                                                                                      | `accDescr {D;} direction TB;` at column one                                                                                                                                                                                                                                                                                                                                            | the line indented by two spaces                                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw different accessible text                                                                       | [fixture: flowchart/indentation/joined-direction-column-zero-top-level]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| [flowchart](./flowchart.md#indentation)                                                                                      | `accDescr {style:#x;e} direction TB;` at column one                                                                                                                                                                                                                                                                                                                                    | the line indented by two spaces                                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw different accessible text                                                                       | [fixture: flowchart/indentation/joined-direction-column-zero-top-level]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [flowchart](./flowchart.md#statements-one-per-line)                                                                          | `accDescr {y}%%z`                                                                                                                                                                                                                                                                                                                                                                      | `accDescr: y` and `%%z` on lines of their own                                                                           | [3, 4](./printed-form.md#what-decides-a-form)                                              | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [fixture: flowchart/statements-one-per-line/glued-percent-token-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [flowchart](./flowchart.md#statements-one-per-line)                                                                          | `classDef c accDescr {}accDescr {} ;`                                                                                                                                                                                                                                                                                                                                                  | the blocks on lines of their own, without the `;`                                                                       | [4](./printed-form.md#forms-decided-under-rule-4)                                          | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                | [fixture: flowchart/statements-one-per-line/empty-style-before-block-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [flowchart](./flowchart.md#statements-one-per-line)                                                                          | `A --> click;style A fill:#f00,stroke:red;subgraph s;accDescr {};`                                                                                                                                                                                                                                                                                                                     | `A --> click;style A fill: #f00, stroke: red;subgraph s;accDescr {};`                                                   | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 rejects the other form                                                                                                                                              | [fixture: flowchart/statements-one-per-line/ignored-semicolon-after-body-block]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -957,7 +957,6 @@ drawing shows that no version that counts needs the form.
 | [Wardley](./wardley.md#hidden-boundaries)                                                                                    | `component Space [0.3, 0.6]%%{!end}%%` with a space before LF and a next component                                                                                                                                                                                                                                                                                                     | the same lines without that space                                                                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 11.14.0, 11.17.2, 12.0.0, 12.3.0 reject the form without the space                                                                              | [fixture: wardley/hidden-boundaries/hidden-closing-space]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | [Wardley](./compatibility.md#the-quotes-of-a-text)                                                                           | `component "A"---`                                                                                                                                                                                                                                                                                                                                                                     | `component A---`                                                                                                        | [3](./printed-form.md#3-a-spelling)                                                        | 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                                                           | [fixture: wardley/names-and-quotes/name-touching-a-hidden-yaml-block-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [Wardley](./wardley.md#names-and-quotes)                                                                                     | `"A" "B"`, two names of a link without an arrow                                                                                                                                                                                                                                                                                                                                        | `A B`                                                                                                                   | [3](./printed-form.md#3-a-spelling)                                                        | every version that counts: 11.14.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                       | [corpus fixture: wardley/db-bare-link]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
-| [treeView](./treeview.md#description-blocks)                                                                                 | the two blocks of `accDescr {style:#x}accDescr { ; }` on one line                                                                                                                                                                                                                                                                                                                      | the two blocks on lines of their own                                                                                    | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | every version that counts: 11.14.0, 11.17.2, 12.0.0 and 12.3.0 give another accessible description with the other form                                                     | [fixture: treeview/description-blocks/block-ignored-semicolon-interior]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
 | [treeView](./treeview.md#names)                                                                                              | `"name"` in quotes                                                                                                                                                                                                                                                                                                                                                                     | `name`                                                                                                                  | [3](./printed-form.md#3-a-spelling)                                                        | 11.14.0 reads a name in quotes only                                                                                                                                        | [fixture: treeview/names/quoted-name-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [treeView](./treeview.md#comments)                                                                                           | a standalone directive at column one between two nodes of a tree written with indentation, alone on its line and before no comment line                                                                                                                                                                                                                                                | the directive one level in                                                                                              | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 11.14.0, 11.17.2, 12.0.0 and 12.3.0 read the next node as a child in the other form, or reject it after a title                                 | [fixture: treeview/comments/standalone-directive-column-one]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | [treeView](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)                                              | `T`, two spaces, and `%%{init: {`, a U+2028 or a U+2029, and `}}%%` as the text of a node                                                                                                                                                                                                                                                                                              | the same with one space before the directive                                                                            | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 11.17.2, 12.0.0 and 12.3.0 draw the label `T  }}%%` and a figure 89.6 px wide, and 84.8 px wide with one space                                                             | [test: the text of a treeView node with a directive that holds a line break or a semicolon]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -16890,27 +16889,30 @@ a `%%` of the text and only whitespace stands between the `;` and the `}`, as
 diagram types the `;` stays where without it the line rule would ignore a `;` of
 the text (`accDescr { style:#x y;z; }` is printed `accDescr: style:#x y;z;`),
 and the block keeps its braces where a statement or the header of the diagram
-stands before it on its line (`A; accDescr {style:#x;}` in a flowchart, and
-`sequenceDiagram accDescr {style:#x;}`): the form with the colon would drop the
-`;` there, and a second formatting would then put the statements on lines of
-their own. In an ER diagram, a block that stands after a statement on its line
-goes to a line of its own, and its `;` is left out there too:
-`A accDescr {style:#x;}` is printed `A` and, on the next line,
-`accDescr: style:#x`. Where the line rule reads that `;` as a character of the
-text, the block stays as written: `A accDescr {style:#x;} style B fill:red;`,
-whose last `;` is the one that the rule ignores. Where no diagram type is named,
-the examples of this paragraph and of the next two are of a pie chart.
-`accDescr { a   b style:#x  ; }` is printed `accDescr: a b style:#x`. With
-directives after the `;`, the line is printed as it is without the `;`:
-`accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` is printed
-`accDescr: a b style:#x %%{x}%% %%{y}%%`, `accDescr { a style:#x ;%%{x}%% }` is
-printed `accDescr: a style:#x %%{x}%%`, and `accDescr {a style:#x  ;}` is
-printed `accDescr: a style:#x`. A directive after the `;` that holds a line
-break or a `;` is placed the same way: `accDescr { a   b style:#x  ; %%{x`, a
-line break, and `}%% }` is printed `accDescr: a b style:#x %%{x`, a line break,
-and `}%%`, and `accDescr { a   b style:#x  ; %%{init: {"a": "b;c"}}%% }` is
-printed `accDescr: a b style:#x %%{init: {"a": "b;c"}}%%`. A no-break space is
-treated there as a space is, since the text then reads better (see
+stays before it on its printed line (`A; accDescr {style:#x;}; B` in a
+flowchart, and `sequenceDiagram accDescr {style:#x;}`): the form with the colon
+would drop the `;` there, and a second formatting would then put the statements
+on lines of their own. Where a flowchart, an agentflow, or a swimlane diagram
+splits the line before the block, as in `A; accDescr {style:#x;}`, the block
+stands on a line of its own and is printed `accDescr: style:#x`. In an ER
+diagram, a block that stands after a statement on its line goes to a line of its
+own, and its `;` is left out there too: `A accDescr {style:#x;}` is printed `A`
+and, on the next line, `accDescr: style:#x`. Where the line rule reads that `;`
+as a character of the text, the block stays as written:
+`A accDescr {style:#x;} style B fill:red;`, whose last `;` is the one that the
+rule ignores. Where no diagram type is named, the examples of this paragraph and
+of the next two are of a pie chart. `accDescr { a   b style:#x  ; }` is printed
+`accDescr: a b style:#x`. With directives after the `;`, the line is printed as
+it is without the `;`: `accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` is
+printed `accDescr: a b style:#x %%{x}%% %%{y}%%`,
+`accDescr { a style:#x ;%%{x}%% }` is printed `accDescr: a style:#x %%{x}%%`,
+and `accDescr {a style:#x  ;}` is printed `accDescr: a style:#x`. A directive
+after the `;` that holds a line break or a `;` is placed the same way:
+`accDescr { a   b style:#x  ; %%{x`, a line break, and `}%% }` is printed
+`accDescr: a b style:#x %%{x`, a line break, and `}%%`, and
+`accDescr { a   b style:#x  ; %%{init: {"a": "b;c"}}%% }` is printed
+`accDescr: a b style:#x %%{init: {"a": "b;c"}}%%`. A no-break space is treated
+there as a space is, since the text then reads better (see
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)):
 `accDescr { a style:#x  ;` followed by a no-break space and `}` is printed
 `accDescr: a style:#x`, as is `accDescr { a style:#x`, a no-break space, and
@@ -17065,7 +17067,13 @@ pie/description-blocks/block-multiline-directive-before-ignored-semicolon-conver
 [fixture:
 flowchart/accessibility-lines/block-ignored-semicolon-kept-after-another-in-the-text]
 [fixture:
-flowchart/accessibility-lines/block-ignored-semicolon-after-a-statement-kept]
+flowchart/accessibility-lines/block-ignored-semicolon-before-a-statement-kept]
+[fixture:
+flowchart/accessibility-lines/block-ignored-semicolon-after-a-statement-split]
+[fixture:
+flowchart/accessibility-lines/swimlane-block-ignored-semicolon-after-a-statement-split]
+[fixture:
+agentflow/accessibility/block-ignored-semicolon-after-a-statement-split]
 [fixture: sequence/multi-line-values/block-ignored-semicolon-after-end-kept]
 [fixture: sequence/multi-line-values/block-ending-semicolon-on-header-line-kept]
 [fixture:
@@ -17081,14 +17089,14 @@ A block also stays a block where the form with the colon would drop a U+2028 or
 U+2029 and so change which `;` the line rule ignores. The line rule does not
 reach across that character, so without it the rule would read the text together
 with what stands before it on the line. In a flowchart,
-`A["style;"];accDescr {`, U+2028, and ` :#x;}` have the description `:#x;`,
-where `accDescr: :#x;` on that line gives `:#x`. A U+2028 between `accDescr` and
-the `{` keeps the block the same way, and so does one beside a directive before
-the text: `accDescr %%{wrap}%% {`, U+2028, and ` :#x;}` stay a block. One inside
-the text stays in either form, and only the dropped ones decide: `{`, U+2028,
-`style`, U+2029, and `:#x;}` there are printed as `accDescr: style`, U+2029, and
-`:#x;`. A swimlane diagram, an agentflow, and a sequence diagram after
-`participant style;` keep the block in the same way.
+`A["style;"];A-->click;accDescr {`, U+2028, and ` :#x;}` have the description
+`:#x;`, where `accDescr: :#x;` on that line gives `:#x`. A U+2028 between
+`accDescr` and the `{` keeps the block the same way, and so does one beside a
+directive before the text: `accDescr %%{wrap}%% {`, U+2028, and ` :#x;}` stay a
+block. One inside the text stays in either form, and only the dropped ones
+decide: `{`, U+2028, `style`, U+2029, and `:#x;}` there are printed as
+`accDescr: style`, U+2029, and `:#x;`. A swimlane diagram, an agentflow, and a
+sequence diagram after `participant style;` keep the block in the same way.
 
 [test: U+2028 before the text of a flowchart description block after a style
 word] [test: U+2028 before the text of a flowchart description block with a
@@ -17808,13 +17816,13 @@ not is printed in the form with the colon too, with the statement after its `}`
 on a line of its own, so that `A["x;y"] accDescr {`, `d`, and `} Z` are
 `A["x;y"] accDescr: d` and `Z` at once, and not the block the first time and the
 form with the colon the second. Where the line that the block ends on keeps its
-statements together, as in `} B["x;y"]`, the block stays, because changing the
-flowchart block to `accDescr: d B["x;y"]` changes the accessible text in every
-version that counts. A block on a line that keeps its statements together is
-printed in the form with the colon where it is the last statement of the line
-and only whitespace, comments, and directives follow it:
-`A --> B; accDescr {a;b}` is `A --> B; accDescr: a;b`, and in a C4 diagram a
-block after an empty block, `accDescr {}accDescr {D}`, is
+statements together, as in `} A[style:#x;];B[y;]`, the block stays, because
+changing the flowchart block to `accDescr: d A[style:#x;];B[y;]` changes the
+accessible text in every version that counts. A block on a line that keeps its
+statements together is printed in the form with the colon where it is the last
+statement of the line and only whitespace, comments, and directives follow it:
+`A-->click;B; accDescr {a;b}` is `A --> click;B; accDescr: a;b`, and in a C4
+diagram a block after an empty block, `accDescr {}accDescr {D}`, is
 `accDescr {}accDescr: D`. A `;` that stays on the line after the block, with a
 comment or a directive after it, is none of these: the line rule of mermaid.js
 does not ignore it. Changing the block to the form with the colon changes the
@@ -17995,18 +18003,18 @@ block is:
   description would be lost and the direction set. A `;`, a comment line, or a
   directive can stand between the block and the value. The colon form is printed
   where the `;` stays in the output, as one on a line of its own in a subgraph
-  does, and one on a line that keeps its `;`, as in `;LR[x;]`, and where the `;`
-  starts an id of a state diagram, as in `;LR`, which is no value. It is also
-  printed where a comment line is printed as `%%` alone once directives are
-  removed: mermaid.js does not remove that line, so the value is not read. The
-  formatter keeps the spaces after a `%%` in an ER diagram, a flowchart, and a
-  swimlane diagram, so there the block keeps its braces. An agentflow diagram
-  does not remove comment lines, so there the colon form is printed past any of
-  them. The colon form is printed where the text holds a U+2028 or a U+2029,
-  past which the direction line does not reach. It is also printed where the
-  line of the block starts at the first column, where the lexer reads
-  `accDescr:` before a direction line: in an ER or a requirement diagram where
-  the first line of the block holds `direction` and a value, as
+  does, and one on a line that keeps its `;`, as in `;LR[style]; B[:#x;]`, and
+  where the `;` starts an id of a state diagram, as in `;LR`, which is no value.
+  It is also printed where a comment line is printed as `%%` alone once
+  directives are removed: mermaid.js does not remove that line, so the value is
+  not read. The formatter keeps the spaces after a `%%` in an ER diagram, a
+  flowchart, and a swimlane diagram, so there the block keeps its braces. An
+  agentflow diagram does not remove comment lines, so there the colon form is
+  printed past any of them. The colon form is printed where the text holds a
+  U+2028 or a U+2029, past which the direction line does not reach. It is also
+  printed where the line of the block starts at the first column, where the
+  lexer reads `accDescr:` before a direction line: in an ER or a requirement
+  diagram where the first line of the block holds `direction` and a value, as
   `accDescr {direction TB x direction}` does, and in an ER, requirement,
   flowchart, swimlane, or agentflow diagram where a directive stands before the
   `{` or before the text.
@@ -20303,9 +20311,11 @@ whitespace stands between the `:` and the `#`, though not how much of it, and
 which `;` the rule ignores, so two lines are not joined. The text of a line with
 a `;` that stays moves to another line only below the header word, where the
 line is split at a description block, in the diagram types whose lines are
-broken between their statements, each as said below, and where a line of an
+broken between their statements, where a line of an
 [ER](./er.md#statements-one-per-line) or a
-[state](./state.md#statements-one-per-line) diagram is split at a closing. The
+[state](./state.md#statements-one-per-line) diagram is split at a closing, and,
+in a flowchart, a swimlane diagram, and an agentflow diagram, at a separating
+`;` where mermaid.js reads the split lines the same, each as said below. The
 rule reads no other whitespace, so the rest is printed by the ordinary rules,
 also where the line holds two `;`, or text after the one that the rule ignores.
 
@@ -20323,11 +20333,13 @@ Both are accepted, so only the diagram shows the change. A line that holds a `;`
 outside closed directives, other than one that separates statements, ends a
 statement, or is dropped as said below, therefore keeps its `;` where they are,
 whether the rule applies to it or not, and, outside the diagram types of the
-next paragraph, its statements on it; the rule does not read the whitespace
-between other tokens, so that is formatted as usual. The semicolon line rule
-does not read the gaps beside a link, so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the link one
-space on each side for spaces and tabs while the semicolons stay in place. See
+next paragraph, its statements on it, except that a flowchart, swimlane, or
+agentflow line is split at a separating `;` where mermaid.js reads the split
+lines the same; the rule does not read the whitespace between other tokens, so
+that is formatted as usual. The semicolon line rule does not read the gaps
+beside a link, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives the link one space on each side for spaces and tabs while the semicolons
+stay in place. See
 [Statements one per line](./flowchart.md#statements-one-per-line).
 
 [fixture: flowchart/statements-one-per-line/line-with-semicolon-kept] [fixture:
@@ -20391,9 +20403,10 @@ eventmodeling/semicolons/gwt-comment-semicolon-after-style-kept] [fixture:
 eventmodeling/semicolons/gwt-comment-line-semicolon-with-style-kept] [fixture:
 cynefin/hidden-boundaries/semicolon-hidden-body-directive]
 
-A description block that a statement follows on its line is an exception,
-outside flowchart and agentflow diagrams. A block and what follows it are two
-statements, and
+A description block that a statement follows on its line is another exception. A
+flowchart, swimlane, or agentflow line is split as
+[Statements one per line](./flowchart.md#statements-one-per-line) says. In the
+other diagram types, a block and what follows it are two statements, and
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) prints
 them on two lines, as on a line without a `;`, where mermaid.js reads the two
 lines as it reads the one. A block written on one line that holds a text is then
@@ -20471,6 +20484,10 @@ block of the line printed with the `:`. Such are these lines:
   be the last one on its line.
 - The `;` to leave out stands in a text that mermaid.js does not read, which
   stays as written.
+- The `;` to leave out stands in a description block, on the line where the
+  block starts, and the line is not split after a block before it, as in
+  `participant Z@{ "style": "x:#y" };accDescr {a;` of a sequence diagram with
+  `b}` on the next line, and in `title style; accDescr {a:#x;` of an XY chart.
 - A statement would start with `%%`, and so be a comment on a line of its own,
   as `%% direction` after `accDescr { x; }` in a requirement diagram.
 - A `;` would have to be left out, and no description block of the line is
@@ -20487,6 +20504,20 @@ block of the line printed with the `:`. Such are these lines:
   `timeline LR accDescr {d;} P : E`, which some of the versions that count draw
   otherwise on two lines.
 
+[fixture:
+sequence/statements-one-per-line/description-block-with-an-ignored-semicolon-kept]
+[fixture:
+sequence/statements-one-per-line/short-description-block-with-an-ignored-semicolon-kept]
+[fixture:
+xychart/statements-one-per-line/description-block-with-an-ignored-semicolon-kept]
+[fixture:
+sequence/statements-one-per-line/description-block-that-holds-the-style-split]
+[fixture:
+sequence/statements-one-per-line/ignored-semicolon-in-a-second-block-left-out]
+[fixture:
+sequence/statements-one-per-line/description-block-after-a-block-over-lines-with-an-ignored-semicolon-kept]
+[fixture:
+sequence/statements-one-per-line/description-blocks-kept-where-the-break-would-drop-a-separator]
 [fixture: journey/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
 gantt/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
 er/statements-one-per-line/semicolon-line-subgraph-end-after-description-block-kept]
@@ -22552,7 +22583,8 @@ so its written column stays.
 
 [fixture: flowchart/indentation/direction-text-kept] [fixture:
 flowchart/indentation/accessibility-title-direction-text-kept] [fixture:
-flowchart/indentation/direction-text-with-directive-kept]
+flowchart/indentation/direction-text-with-directive-kept] [fixture:
+flowchart/statements-one-per-line/direction-text-line-with-a-separating-semicolon-kept]
 
 mermaid.js takes the directives away before the lexer reads the text, so a
 `direction` that a directive splits (`accDescr: direc%%{init: {}}%%tion RL`) is
@@ -22578,15 +22610,15 @@ direction texts too, in a flowchart and in an ER diagram. See
 A line that the printer keeps together, that starts at the first column with a
 description block that has a text, and that holds a direction statement after
 the block in the same segment of the line, is kept at its written indentation
-too: at the first column `accDescr {D;} direction TB;` is the block `D;` and
-then a direction line, while after an indentation the first whitespace character
-starts a direction line that takes the block with it, and the description of the
-figure is empty. The statements of the line are printed by their ordinary rules.
-A block without a text reads the same empty description with and without the
-indentation, a line that the printer splits has its statements on lines of their
-own, and what a line feed, a U+2028, or a U+2029 ends is another segment, which
-the direction line does not reach back over: this rule keeps none of these at
-its column.
+too: at the first column `accDescr {style:#x;e} direction TB;` is the block
+`style:#x;e` and then a direction line, while after an indentation the first
+whitespace character starts a direction line that takes the block with it, and
+the description of the figure is empty. The statements of the line are printed
+by their ordinary rules. A block without a text reads the same empty description
+with and without the indentation, a line that the printer splits has its
+statements on lines of their own, and what a line feed, a U+2028, or a U+2029
+ends is another segment, which the direction line does not reach back over: this
+rule keeps none of these at its column.
 
 [fixture: flowchart/indentation/joined-direction-column-zero] [fixture:
 flowchart/indentation/joined-direction-column-zero-top-level] [fixture:

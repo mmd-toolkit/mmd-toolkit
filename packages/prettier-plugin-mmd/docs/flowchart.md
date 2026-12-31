@@ -152,8 +152,8 @@ accDescr: d ; direction LR
 A line that the printer keeps together, that starts at the first column with a
 description block that has a text, and that holds a direction statement after
 the block in the same segment of the line, is kept at its written indentation
-too. Indenting the line with `accDescr {D;}` and the direction statement changes
-the accessible text in every version that counts (see
+too. Indenting the line with `accDescr {style:#x;e}` and the direction statement
+changes the accessible text in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The statements of the line are printed by their ordinary rules, and the line
 stays on one line. A block without a text reads the same empty description with
@@ -359,16 +359,23 @@ the `;` goes with the split, since it only separates them.
 [fixture: statements-one-per-line/separated-by-semicolons-meets-others]
 [fixture: statements-one-per-line/separated-by-semicolons-after-data-block]
 
-A line that holds a `;` other than one that separates statements or ends a
-statement keeps its statements and its `;` instead: they are not split into
-lines of their own, and its `;` stay where they are, keeping whether whitespace
-was written on each side of them, a run of whitespace becoming one space. The
-`;` in `A[x;]`, in `accTitle: a;b`, and in a comment are such `;`. An `end` that
+A `;` inside a statement or a comment, as in `A[x;]`, in `accTitle: a;b`, or in
+`%% c;d`, does not keep a line together: the line is split at its separating `;`
+where mermaid.js reads the split lines the same, so `A[x;]; B-->C` is printed
+`A[x;]` and `B --> C`. Where splitting would change which `;` mermaid.js
+ignores, the line keeps its statements and its `;`, which stay where they are,
+keeping whether whitespace was written on each side of them, a run of whitespace
+becoming one space. In `E[style:#x;];F[y;]`, mermaid.js ignores the `;` after
+`y`, and on a line of its own it would ignore the one after `x`. An `end` that
 closes a subgraph on such a line can still go to a line of its own, and a `;`
 after it be dropped, as [Semicolons](#semicolons) says. This is about a `;`
 outside closed directives; for one inside them, see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
+[fixture:
+statements-one-per-line/statements-before-a-subgraph-with-a-name-over-lines-split]
+[fixture:
+statements-one-per-line/empty-description-before-a-dropped-semicolon-in-a-subgraph-split]
 [fixture: statements-one-per-line/kept-semicolon-runs-collapsed] [fixture:
 statements-one-per-line/compat-semicolon-in-label-without-style-kept] [fixture:
 statements-one-per-line/inner-semicolon-kept] [fixture:
@@ -399,14 +406,21 @@ in the middle of a line is no comment line, and the rule reads its text (see
 
 [fixture: semicolons/line-rule-chars-only-in-directive]
 
+A line that is split is read by the line rule line by line, so a `style` of one
+statement and a `:` of another no longer meet: `A["style;"];B:[ #z;];D` is
+printed `A["style;"]`, `B:[#z;]`, and `D` on lines of their own.
+
+[fixture: statements-one-per-line/split-line-rule-spacing]
+
 A `;` that the [line rule](../../spec/docs/common.md#style-and-classdef-lines)
 ignores inside a value also keeps the statements on its line together where
 mermaid.js would read it once the statement of that value started a line of its
 own. When `style A fill:#f00,stroke:red;B["x;` continues on the next line with
 `y"]`, moving `B` to a line of its own would add the `;` after `x` to the label.
-The same holds for a markdown string, the text of an edge, and the title or name
-of a subgraph. In `B-->C;A["style:#x;`, continued by `y"]`, the label itself
-makes the rule ignore the `;`, so the line is split.
+The same holds for a markdown string, the text of an edge, the title or name of
+a subgraph, and the text of a description block. In `B-->C;A["style:#x;`,
+continued by `y"]`, the label itself makes the rule ignore the `;`, so the line
+is split.
 
 [fixture: statements-one-per-line/ignored-semicolon-in-string-after-click]
 [fixture: statements-one-per-line/ignored-semicolon-in-string] [fixture:
@@ -414,6 +428,16 @@ statements-one-per-line/ignored-semicolon-in-markdown-string] [fixture:
 statements-one-per-line/ignored-semicolon-in-edge-text] [fixture:
 statements-one-per-line/ignored-semicolon-in-subgraph-title] [fixture:
 statements-one-per-line/ignored-semicolon-in-subgraph-name] [fixture:
+statements-one-per-line/description-block-with-an-ignored-semicolon-in-its-text-kept]
+[fixture:
+statements-one-per-line/description-block-after-one-printed-with-a-colon-for-a-directive-split]
+[fixture:
+statements-one-per-line/description-block-after-another-with-an-ignored-semicolon-kept]
+[fixture:
+statements-one-per-line/description-block-with-an-ignored-semicolon-before-its-closing-brace-kept]
+[fixture:
+statements-one-per-line/description-block-after-a-directive-in-a-block-over-lines-kept]
+[fixture:
 statements-one-per-line/ignored-semicolon-in-string-with-own-trigger-split]
 
 A line that keeps its statements together keeps the `;` at its end too. This
@@ -1361,8 +1385,8 @@ statements-one-per-line/end-moves-where-spacing-ends-style-match-after-click]
 
 An `end` that only directives stand before on its line does not join the line
 before it, also where a statement stays on its line after it. Where
-`%%{x}%% end;C[#p;]` follows the line of `B`, the directive goes to a line of
-its own, and `end;C[#p;]` starts the next one.
+`%%{x}%% end;C[style:#x;];D[y;]` follows the line of `B`, the directive goes to
+a line of its own, and `end;C[style:#x;];D[y;]` starts the next one.
 
 [fixture: statements-one-per-line/end-after-directive-before-kept-statement]
 [fixture:
@@ -1567,7 +1591,8 @@ flowchart LR
   accTitle: style:#x;y;
   C[style:#x;] --> D;
   E[style:#x;];F[y;]
-  G[x;]; style H fill:#f00;
+  G[x;]
+  style H fill: #f00
   I[style:#x;] --> J; --> L
 ```
 
@@ -1925,9 +1950,9 @@ semicolons/kept-in-subgraph-with-directive] [fixture:
 semicolons/kept-in-subgraph-repeated]
 
 A `;` inside a statement, which mermaid.js reads past on some lines, is kept
-where it is, and so is its line (see
-[Statements one per line](#statements-one-per-line)), except one before the
-title of a subgraph that [Subgraph header](#subgraph-header) drops.
+where it is, except one before the title of a subgraph that
+[Subgraph header](#subgraph-header) drops, and its line is split only where the
+split changes nothing (see [Statements one per line](#statements-one-per-line)).
 
 [fixture: semicolons/compat-ignored-semicolon-in-label] [fixture:
 semicolons/compat-ignored-semicolon-in-string]
@@ -1941,12 +1966,12 @@ of its value, a `style:#x` of a statement before it does not keep such a line:
 On such a line, the `end` of a subgraph that only `;`, whitespace, and
 directives follow goes to a line of its own, and a `;` that stands alone at the
 top level after the `end` is dropped there as it is anywhere else:
-`subgraph S; A[x;] --> B; end ;` is printed with `end` on a line of its own and
-no `;` after it. A `;` kept after the `end` that has moved would be dropped by a
-second formatting, since the line of the `end` holds no `;` of its own for the
-line to keep. A statement after the `;` keeps the `end` on the line, and the `;`
-with it: `subgraph S; A[x;] --> B; end ; C` stays as it is. A `%%` after the `;`
-on the line keeps the line as written (see
+`subgraph S; A[style:#x;];B[y;]; end ;` is printed with `end` on a line of its
+own and no `;` after it. A `;` kept after the `end` that has moved would be
+dropped by a second formatting, since the line of the `end` holds no `;` of its
+own for the line to keep. A statement after the `;` keeps the `end` on the line,
+and the `;` with it: `subgraph S; A[style:#x;];B[y;]; end ; C` stays as it is. A
+`%%` after the `;` on the line keeps the line as written (see
 [Statements one per line](#statements-one-per-line)). `;`s that only whitespace
 other than U+2028 and U+2029 follows to the end of the line are dropped
 together, the one that the line rule ignores among them, so
@@ -2208,11 +2233,11 @@ the end of a written line: `x["style:#x;"]-->b@{ shape: rect } ; end;` ends its
 line with `b@{ shape: rect };`. Otherwise a space written before it stays. The
 space stays in `A-->click;style A fill:#f00 ; end;`, where the rule ignores no
 `;` of the printed line and `#f00;` would read as an entity. So it does in
-`B#35 ;`, after an earlier line that holds the only `style:#x` or `classDef:#x`,
-as of a string that runs over lines or of a nested subgraph, in
-`x["style: #x;"]-->b@{ shape: rect } ;`, and after a directive, as in
-`b@{ shape: rect } %%{x}%% ;`. A space that a statement ends with, as in
-`style B fill:red, ;`, is part of the statement. In an agentflow diagram,
+`A-->click;B#35 ;`, after an earlier line that holds the only `style:#x` or
+`classDef:#x`, as of a string that runs over lines or of a nested subgraph, in
+`A-->click;x["style: #x;"]-->b@{ shape: rect } ;`, and after a directive, as in
+`A-->click;b@{ shape: rect } %%{x}%% ;`. A space that a statement ends with, as
+in `style B fill:red, ;`, is part of the statement. In an agentflow diagram,
 `connector ""`, `flow ""`, and `connector click F` keep the space that
 mermaid.js needs after the name or the click id.
 
@@ -2235,17 +2260,18 @@ a form feed before the `;` before an `end` that leaves its line, in a flowchart]
 
 Where only the `end` of the subgraph around it follows the `end` of a subgraph
 on its line, the inner `end` goes to a line of its own, as the outer `end` does
-where nothing follows it: `subgraph F; subgraph G; A[x;] --> B; end end` is
+where nothing follows it: `subgraph F; subgraph G; A-->click;B; end end` is
 printed with each `end` on a line of its own, one level apart, and so are three
 subgraphs. A `;` that stands alone between them is a statement of the subgraph
 around it, so it is printed on a line of its own after the inner `end`, as on
 any line: `end ; end` is printed as `end`, `;`, and `end` on three lines. An
-`end` that a statement follows on its line stays with that statement, and with a
-closing that stands between them: `end end ; C` stays as it is. A closing that
-stands after the statement goes to a line of its own where nothing follows it:
-in `subgraph F; subgraph G; A[x;] --> B; end; C; end` only the last `end` does.
-Where only closings and a `;` that stands alone follow, the closings and that
-`;` go to lines of their own as a form decided under
+`end` that a statement follows on a line that keeps its statements together
+stays with that statement, and with a closing that stands between them: in
+`subgraph F; subgraph G; A-->click;B; end end ; C` the closings stay. A closing
+that stands after the statement goes to a line of its own where nothing follows
+it: in `subgraph F; subgraph G; A-->click;B; end; C; end` only the last `end`
+does. Where only closings and a `;` that stands alone follow, the closings and
+that `;` go to lines of their own as a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)), and
 each closing stands at the level of the block it closes under
@@ -2308,9 +2334,9 @@ of an `accDescr` block, or inside a `%%` comment, is printed as is, so this
 holds for each part of the line between two such characters on its own. A
 directive that is not closed takes the whitespace after its argument, U+2028 and
 U+2029 included, so the line is not split there. Elsewhere a space changes no
-`;` that the rule ignores: `A;`, U+2028, and `B["style:#x;"]` are printed
-`A; B["style:#x;"]`, and after the `end` of a subgraph, U+2028 and
-`B["style:#x;a;"]` are printed `end B["style:#x;a;"]`.
+`;` that the rule ignores: `A-->click;`, U+2028, and `B["style:#x;"]` are
+printed `A --> click; B["style:#x;"]`, and after the `end` of a subgraph, U+2028
+and `B["style:#x;a;"]` are printed `end B["style:#x;a;"]`.
 
 [test: U+2028 after a `:` and a `#` that no `style` or `classDef` stands before]
 [test: U+2028 before a directive, before a statement that holds `style:#`
@@ -2520,16 +2546,16 @@ classDef with end and a directive on one swimlane line]
 A line with one statement is not such a line. `accTitle`, U+2028, and
 `: style: #abc;z` are one statement, an
 [accessibility line](#accessibility-lines) whose text is `style: #abc;z`, so
-they print as `accTitle: style: #abc;z`. In `B["style"];accTitle`, U+2028, and
-`: :#x;`, two statements stay together, and so does the U+2028.
+they print as `accTitle: style: #abc;z`. In `A-->click;B["style"];accTitle`,
+U+2028, and `: :#x;`, three statements stay together, and so does the U+2028.
 
 [test: the line rule at U+2028 before the colon of accTitle alone on its line]
 [test: the line rule at U+2028 before the colon of accTitle after a vertex]
 
 Only the order of the four is read, since formatting changes what stands between
-them. In `A["style"];`, U+2028, and `B[x:]-->C[#z;y]`, the arrow gains a space
-on each side, and in `A["style"];`, U+2028, and `subgraph a: [#x;]`, the `[`
-moves next to the colon: the U+2028 stays in both.
+them. In `A-->click;C["style"];`, U+2028, and `B[x:]-->D[#z;y]`, the arrow gains
+a space on each side, and in `A-->click;C["style"];`, U+2028, and
+`subgraph a: [#x;]`, the `[` moves next to the colon: the U+2028 stays in both.
 
 [test: U+2028 before a link with a colon and a hash on opposite sides] [test:
 U+2028 before a subgraph whose title moves next to a colon]
@@ -2868,8 +2894,8 @@ written, since with the space the line rule would not ignore the `;` after `#x`,
 and `#x;` would be read as an entity. So does an `end` after a directive or an
 empty description block, as in `;%%{x}%%end` and `;accDescr{}end`, each of the
 two in `;end;end;`, and the `end` of a swimlane diagram. Where the rule does not
-read the line, the space is written: `B["a:"];end;C[#x;]` is printed
-`B["a:"]; end;C[#x;]`.
+read the line, the space is written: `A-->click;B["a:"];end;C[#x;]` is printed
+`A --> click;B["a:"]; end;C[#x;]`.
 
 [fixture: semicolons/end-before-an-entity-kept-against-text] [fixture:
 semicolons/two-ends-before-an-entity-kept-against-text] [fixture:
@@ -3698,7 +3724,9 @@ whitespace-between-tokens/link-style-directive-after-an-ignored-semicolon]
 whitespace-between-tokens/link-style-directive-touching-a-divided-fill]
 [fixture:
 whitespace-between-tokens/swimlane-link-style-directive-before-the-styles-kept]
-[fixture: whitespace-between-tokens/style-directive-beside-colon-kept]
+[fixture: whitespace-between-tokens/style-directive-beside-colon-kept] [fixture:
+whitespace-between-tokens/style-kept-on-a-line-that-a-word-keeps] [fixture:
+whitespace-between-tokens/style-kept-on-a-line-that-a-header-block-keeps]
 
 The first whitespace after the digits of a hexadecimal escape before the `:`
 stays as well, and the whitespace after it goes, as before any `:`:
@@ -3864,7 +3892,7 @@ U+2028, and a line break is printed as `end`.
 [test: U+2028 after the `end` of a subgraph] [test: U+2029 and whitespace around
 it after the `end` of a subgraph]
 
-On a line that is kept, as the line of `subgraph S; A[x;] --> B; end`, they are
+On a line that is kept, as the line of `subgraph S; A-->click;B; end`, they are
 dropped too, whether a line break, a statement on the next line, or the end of
 the text follows: the line of the `end` that goes to a line of its own has no
 text of the source to keep them for.
@@ -4947,8 +4975,8 @@ accessibility-lines/title-directive-continuation]
 
 The compact form does not override
 [Statements one per line](#statements-one-per-line): where another statement
-stands on a line that holds a non-separator `;`, the accessibility text and the
-whitespace beside its `;` stay as written. An accessibility statement that
+stands on a line that keeps its statements together, the accessibility text and
+the whitespace beside its `;` stay as written. An accessibility statement that
 stands alone on its line is printed as
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says, also where
 its value holds a `;` (`accDescr: a  b;c  d` is printed `accDescr: a b;c d`). A
@@ -7352,7 +7380,7 @@ with those before it: without them the name ends before the `;`, so
 `subgraph style:#x y ;  ` is printed `subgraph style:#x y`. It stays where a
 directive follows it, and on a line that keeps its statements together (see
 [Statements one per line](#statements-one-per-line)), as in
-`A["x;"];subgraph style:#x y ;`.
+`A-->click;subgraph style:#x y ;`.
 
 [fixture:
 subgraph-header/name-several-words-ignored-semicolon-and-blanks-dropped]

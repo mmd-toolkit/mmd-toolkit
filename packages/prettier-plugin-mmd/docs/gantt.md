@@ -1278,9 +1278,11 @@ lists/blank-next-line-before-semicolon] [test: a tab as the list on the next
 line] [test: U+00A0 as the list on the next line] [test: U+2028 as the list on
 the next line] [test: U+2029 as the list on the next line]
 
-Directives on the keyword line or the list line stay in place, as does a `;`
-that the line rule ignores after the keyword. mermaid.js removes them before
-reading the separator and the list text.
+Directives on the keyword line or the list line stay in place. mermaid.js
+removes them before reading the separator and the list text, as it removes a `;`
+that the line rule ignores after the keyword. Such a `;` follows a description
+block on its line, which goes to a line of its own with the `;` left out (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: lists/blank-next-line-after-directive] [fixture:
 lists/blank-next-line-between-directives] [fixture:
