@@ -1048,6 +1048,8 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 コメント行の前の空行は、mermaid.js がその行と一緒に取り除くので、残します。
 ディレクティブの行の後の空行も残します。
 ディレクティブを取り除くと残る字下げが、続く改行を一緒に取り込むためです。
+ディレクティブの行の次がコメント行なら、
+この字下げはコメント行と一緒に取り除かれるので、その後の空行も印字しません。
 
 [fixture: styles-and-classes/class-over-lines-space-before-break-kept] [fixture:
 styles-and-classes/class-over-lines-space-after-comma-kept] [fixture:
@@ -1065,6 +1067,8 @@ styles-and-classes/class-over-lines-empty-line-after-later-comment-kept]
 [fixture: styles-and-classes/class-over-lines-empty-line-after-directive-joined]
 [fixture:
 styles-and-classes/class-over-lines-empty-line-after-directive-line-kept]
+[fixture:
+styles-and-classes/class-over-lines-empty-line-after-directive-and-comment-left-out]
 [fixture: styles-and-classes/class-over-lines-empty-line-before-comment-kept]
 [test:
 requirementDiagram: U+2028 and a line break between the names of a class
@@ -3369,7 +3373,8 @@ U+2028 か U+2029 の後のコメント行が途中で切る文は、
 文とコメント行をほかと同じに印字します。
 切られた文の中で、行を終え、文の残りが後の行にある、引用符つきの名前とクラスは、
 引用符を残します。
-ただし `class` 文の最初の行のものは残しません（詳しくは
+ただし `class` 文では、単位の間にある、
+残る最初の改行より前のものは残しません（詳しくは
 [クラスの並び](#クラスの並び)を参照）。
 引用符がないと改行を越えて続き、mermaid.js がそのテキストを拒否するからです。
 それ以外の引用符つきの名前は、ほかの場所と同じに印字します。

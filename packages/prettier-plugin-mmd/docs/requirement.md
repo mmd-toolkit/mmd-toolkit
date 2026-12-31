@@ -973,7 +973,9 @@ same reason, no empty line is printed right after the first line break that
 stays, or, where comment lines follow it, right after the last of them. The
 later empty lines stay, and so does one before a comment line, which mermaid.js
 removes together with that line, or after a line of directives, whose
-indentation takes the line breaks after it once the directives are removed.
+indentation takes the line breaks after it once the directives are removed. A
+comment line after that line of directives is removed together with this
+indentation, so an empty line after it is left out as well.
 
 [fixture: styles-and-classes/class-over-lines-space-before-break-kept] [fixture:
 styles-and-classes/class-over-lines-space-after-comma-kept] [fixture:
@@ -991,6 +993,8 @@ styles-and-classes/class-over-lines-empty-line-after-later-comment-kept]
 [fixture: styles-and-classes/class-over-lines-empty-line-after-directive-joined]
 [fixture:
 styles-and-classes/class-over-lines-empty-line-after-directive-line-kept]
+[fixture:
+styles-and-classes/class-over-lines-empty-line-after-directive-and-comment-left-out]
 [fixture: styles-and-classes/class-over-lines-empty-line-before-comment-kept]
 [test: requirementDiagram: U+2028 and a line break between the names of a class
 statement]
@@ -3272,13 +3276,13 @@ the versions that count (see
 Where nothing follows it, as at the end of the text, the statement and the
 comment line are printed as any are. In a statement that is cut, a name or a
 class in quotes that ends its line, with the rest of the statement on a later
-line, keeps its quotes, except on the first line of a `class` statement (see
-[Class lists](#class-lists)): without them it would go on over the line break,
-and mermaid.js rejects the text. Any other name in quotes is printed as it is
-everywhere else: `"e" {` is printed `e {`, `"e" :::c {` is printed `e :::c {`,
-and the name that ends a relationship is printed without its quotes. A statement
-that follows the comment line, and is no part of that line, is printed as any
-statement is.
+line, keeps its quotes, except in a `class` statement before the first line
+break between two of its units that stays (see [Class lists](#class-lists)):
+without them it would go on over the line break, and mermaid.js rejects the
+text. Any other name in quotes is printed as it is everywhere else: `"e" {` is
+printed `e {`, `"e" :::c {` is printed `e :::c {`, and the name that ends a
+relationship is printed without its quotes. A statement that follows the comment
+line, and is no part of that line, is printed as any statement is.
 
 [test: cut body: a name before the brace loses its quotes] [test: cut element: a
 name before a class line keeps its quotes] [test: cut class list: a class of an
