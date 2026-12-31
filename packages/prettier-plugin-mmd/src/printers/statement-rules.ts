@@ -1813,9 +1813,10 @@ export function titleGapRule(source: Source, title: Node): GapRule {
  * Whether the title statement that starts at `start` is printed with its text
  * on a later line than its keyword, one level deeper than the statement, as an
  * `accTitle:` value is: only comment lines that hold text, and no further
- * `%%`, stand between them, and no `white-space` is declared, which draws the
- * indentation. Any other title is printed by the title rules of its diagram
- * type (docs/compatibility.md, Structural continuations around comments and
+ * `%%`, stand between them, the value holds text outside directives, and no
+ * `white-space` is declared, which draws the indentation. A value of blanks
+ * stays written, so an indentation before it would grow with each formatting.
+ * Any other title is printed by the title rules of its diagram type (docs/compatibility.md, Structural continuations around comments and
  * directives).
  */
 export function indentsTitleLines(
@@ -1831,6 +1832,7 @@ export function indentsTitleLines(
       const text = source.text.slice(item.range[0] + 2, item.range[1]).trim()
       return item.type === "Comment" && text !== "" && !text.includes("%%")
     }) &&
+    textRead(source, ...title.range).trim() !== "" &&
     !isReachedByWhiteSpace(source, ...title.range)
   )
 }

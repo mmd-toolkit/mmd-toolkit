@@ -19908,9 +19908,12 @@ text, and no further `%%`, stand between the keyword and the text: `title`,
 `%% c`, and `T` on three lines are printed with the comment line and `T` one
 level deeper than `title`, and so are they with empty lines beside the comment
 lines. A title with anything else between them is printed as the title rule of
-its diagram type says. So is a C4 title whose text is a direction (see
-[Title and accDescription](./c4.md#title-and-accdescription)), and a title where
-the frontmatter or directives of the diagram declare `white-space` for it, which
+its diagram type says. So is a title whose value holds only whitespace and
+directives, which stays written, a C4 title whose text is a direction (see
+[Title and accDescription](./c4.md#title-and-accdescription)), a timeline title
+that starts with a `#` after more than one whitespace character (see
+[Titles and sections](./timeline.md#titles-and-sections)), and a title where the
+frontmatter or directives of the diagram declare `white-space` for it, which
 draws the indentation (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The title of a user journey is indented also where something else stands between
@@ -19918,6 +19921,7 @@ them (see [Multi-line statements](./journey.md#multi-line-statements)).
 
 [fixture: gantt/titles-and-sections/title-comment-and-empty-lines-indented]
 [fixture: c4/title-and-accdescription/title-comment-line-before-direction-kept]
+[fixture: timeline/titles-and-sections/title-comment-line-before-hash-kept]
 [fixture: gantt/titles-and-sections/comment-line-inside-indented] [fixture:
 timeline/titles-and-sections/comment-line-inside-indented] [fixture:
 sequence/title/comment-line-indented] [fixture:
@@ -19930,7 +19934,14 @@ gantt/titles-and-sections/title-comment-line-white-space-kept] [fixture:
 timeline/titles-and-sections/title-comment-line-white-space-kept] [fixture:
 sequence/title/title-comment-line-white-space-kept] [fixture:
 venn/title/title-comment-line-white-space-kept] [fixture:
-c4/title-and-accdescription/title-comment-line-white-space-kept]
+c4/title-and-accdescription/title-comment-line-white-space-kept] [fixture:
+venn/title/title-comment-line-blank-value-kept] [fixture:
+gantt/titles-and-sections/title-comment-line-blank-and-directive-value-kept]
+[fixture: venn/title/title-comment-and-empty-lines-indented] [fixture:
+gantt/titles-and-sections/title-comment-line-white-space-directive-kept]
+[fixture:
+c4/title-and-accdescription/title-comment-line-trailing-blanks-dropped]
+[fixture: sequence/title/comment-line-trailing-blanks-dropped]
 
 A state's separate opening brace aligns with its keyword. Callback-name
 whitespace through `(` in class remains value text.
@@ -19948,8 +19959,9 @@ The same rule covers Gantt click/calendar/list/accessibility structure, journey
 and timeline accessibility lines, quadrant points and accessibility, block
 structure, and XY chart headers, axes, plots and accessibility. It does not
 reindent literal text: Gantt settings/tasks/titles/sections, journey and
-timeline titles/sections, and timeline events retain their value-owned padding.
-Multiline labels and quoted values keep their internal columns.
+timeline titles/sections, and timeline events retain their value-owned padding,
+except in a title that is indented as above. Multiline labels and quoted values
+keep their internal columns.
 
 [fixture: gantt/multi-line-statements/structural-trivia-continuations] [fixture:
 journey/multi-line-statements/accessibility-trivia-continuations] [fixture:
