@@ -128,14 +128,6 @@ mermaid.js はディレクティブを読む前に取り除くので、
 
 [fixture: radar/header/colon-before-percent-brace-comment-dropped]
 
-文が次の行に移る場合、
-その前の閉じていないディレクティブはヘッダーの行に残るので、
-文の後ろのコメントの前には空白を 1 つ置きます。
-`radar-beta%%{x y:title a }%% b` は `radar-beta%%{x y:` と、
-次の行の `title a } %% b` に印字します。
-
-[fixture: radar/header/comment-after-statement-after-unclosed-directive-spaced]
-
 [fixture: radar/header/colon-after-unclosed-directive-kept]
 [fixture: radar/header/colon-removed]
 [fixture: radar/header/colon-unclosed-directive-kept]
@@ -3220,6 +3212,19 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [fixture: radar/comments/inline-comment-sides]
 [fixture: radar/comments/inline-gap-run-before-comment]
+
+閉じていないディレクティブと同じ行に印字するテキストに接するコメントは、
+そのディレクティブのものなので、`%%{x y axis d%% b` のように接したままにします。
+テキストがディレクティブを残して次の行に移るときは、
+コメントの前に空白を 1 つ置きます。
+`radar-beta%%{x y:title a }%% b` は `radar-beta%%{x y:` と、
+次の行の `title a } %% b` に印字します。
+`axis a["%%{x y"] axis b%% c` は `axis a["%%{x y"]` と、
+次の行の `axis b %% c` になります。
+
+[fixture: radar/comments/comment-after-unclosed-directive-of-its-line-touching]
+[fixture: radar/header/comment-after-statement-after-unclosed-directive-spaced]
+[fixture: radar/comments/comment-after-a-line-with-an-unclosed-directive-spaced]
 
 [fixture: radar/comments/common-percent-stop]
 

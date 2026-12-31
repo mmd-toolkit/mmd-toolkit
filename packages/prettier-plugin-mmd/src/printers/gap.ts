@@ -3245,21 +3245,40 @@ function findStatementHeldBefore(row: Node, offset: number): Node | undefined {
 }
 
 /**
- * Whether a statement begins between `from` and `to` that the printer starts on
- * a line of its own, as after the `:` of a header. These diagrams write one
- * after their header (docs/radar.md, Header).
+ * Whether the printer ends a line between a directive that is not closed, which
+ * ends at `from`, and `to`: a statement or an item of a Cynefin domain begins
+ * there, and the directive stays on the line before it, inside the unit before
+ * it, or on the line of the header, whose `:` stands after it. Any other such
+ * directive goes to the line of the unit (docs/radar.md, Comments). These
+ * diagrams have a `:` after their header.
  */
-function startsPrintedLineBetween(
+function endsPrintedLineBetween(
   source: Source,
   from: number,
   to: number,
 ): boolean {
   const { body } = source.root
-  return (
-    (body.type === "CynefinDiagram" ||
-      body.type === "GitgraphDiagram" ||
-      body.type === "RadarDiagram") &&
-    body.body.some(({ range }) => range[0] >= from && range[0] < to)
+  if (
+    body.type !== "CynefinDiagram" &&
+    body.type !== "GitgraphDiagram" &&
+    body.type !== "RadarDiagram"
+  )
+    return false
+  const lines = body.body.flatMap((statement): readonly Range[] => {
+    if (statement.type !== "CynefinDomainStatement") return [statement.range]
+    const [start] = statement.range
+    return [
+      [start, start + statement.name.length],
+      ...statement.items.map(({ range }) => range),
+    ]
+  })
+  return lines.some(
+    ([start], index) =>
+      start >= from &&
+      start < to &&
+      (index === 0
+        ? source.text.slice(from, start).includes(":")
+        : lines[index - 1][1] > from),
   )
 }
 
@@ -3289,7 +3308,7 @@ function belongsToDirective(source: Source, commentStart: number): boolean {
     before !== undefined &&
     !before.closed &&
     !source.text.slice(before.range[1], offset).includes("\n") &&
-    !startsPrintedLineBetween(source, before.range[1], offset)
+    !endsPrintedLineBetween(source, before.range[1], offset)
   )
 }
 
