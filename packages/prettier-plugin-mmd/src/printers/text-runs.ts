@@ -983,14 +983,17 @@ function readRunsOfText(
 /**
  * Records the descriptions of the states of a state diagram that have two or
  * more: mermaid.js draws each run of such a description as one space, while the
- * description of a state that has one can wrap and keep its runs (docs/state.md, Descriptions and labels). A statement that writes a
- * state with a description adds one, and an alias definition without a body
- * adds its string, unless that is only whitespace, and, after a `:`, the
- * second description. Only a description that every version that counts reads
- * as one is counted. None where
- * `flowchart.htmlLabels` is false or a style of the diagram declares
- * `white-space`, since the drawing shows the runs then, or where the text holds
- * a formula, whose spaces can be drawn each.
+ * description of a state that has one can wrap and keep its runs
+ * (docs/state.md, Descriptions and labels). A statement that writes a state
+ * with a description adds one, and an alias definition without a body adds its
+ * string, unless that is only whitespace, and, after a `:`, the second
+ * description. Only a description that every version that counts reads as one
+ * is counted. None is in a diagram with a body that some of those versions do
+ * not open, since which lines they read as descriptions changes there. None is
+ * recorded where `flowchart.htmlLabels` is false or a style of the diagram
+ * names `white-space` or declares a value that can keep the runs, since the
+ * drawing shows the runs then, or where the text holds a formula, whose spaces
+ * can be drawn each.
  */
 function collectStateDescriptions(source: Source, found: FoundText[]): void {
   if (
@@ -1191,7 +1194,7 @@ function holdsStyleAttribute(lower: string): boolean {
 }
 
 /** Whether `character` is an ASCII letter in lower case. */
-function isAsciiLetter(character: string): boolean {
+export function isAsciiLetter(character: string): boolean {
   return character >= "a" && character <= "z"
 }
 

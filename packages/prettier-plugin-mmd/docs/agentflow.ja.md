@@ -1854,9 +1854,13 @@ mermaid.js は先頭だけを読むので、`fill-opacity` も含みます。
 対象にするどの版でも SVG が変わるからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
+整形ツールが設定を読み落とすかもしれないテキスト（読み込めない frontmatter、
+または `%%}%%` を含む行）は、その見た目にするものとして扱います。
 
 [fixture: single-space-gaps/link-style-stroke-after-comma-spaced]
 [fixture: single-space-gaps/link-style-stroke-after-comma-hand-drawn-kept]
+[fixture: single-space-gaps/link-style-stroke-after-comma-unloaded-frontmatter-kept]
+[fixture: single-space-gaps/link-style-stroke-after-comma-removed-line-kept]
 
 この文のほかのスタイルと `linkStyle default` は、1 つの形で印字します。
 Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ置きます。
@@ -2999,12 +3003,14 @@ agentflow-beta TB
 文をまとめて残します。
 そのとき `;` は、次の行に続く文字列、Markdown 文字列、辺のテキスト、
 flow の題や名前やデータの文字になります。
+説明ブロックの文章の文字になるときも同じです。
 値自身の文字で規則が `;` を無視するときは、
 その `;` のために文をまとめることはしません。
 `B-->C;A["style:#x;` の次の行に `y"]` が続くと行を分けます。
 `A-->click;B["style:#x;` の次の行に `y"]` が続くときは、`click` があるので、
 まとめたまま残します。
 
+[fixture: kept-lines/description-block-with-an-ignored-semicolon-in-its-text-kept]
 [fixture: kept-lines/ignored-semicolon-in-string-after-click]
 [fixture: kept-lines/ignored-semicolon-in-string]
 [fixture: kept-lines/ignored-semicolon-in-markdown-string]
@@ -4652,9 +4658,13 @@ flowchartと異なり、コロンの後のコメントらしい行も値の文�
 
 方向の文字列がある行は[方向の節](#direction)に従い、原文、改行、
 桁位置を保ちます。
+ただし、アクセシビリティの文が始まって終わる行は、
+[字下げ](./flowchart.ja.md#字下げ)のとおり、桁位置のほかを整えます。
 ほかの文書化された保持行の理由も優先します。
 
-[fixture: accessibility/direction-text-kept]
+[fixture: direction/direction-title-gaps-formatted]
+
+[fixture: accessibility/direction-text-column-kept]
 [fixture: accessibility/next-line-direction-kept]
 
 通常の字下げは`tabWidth: 0`でも同じ正の最小幅を使い、
@@ -5255,8 +5265,11 @@ flow のタイトルと形のラベルも、例と同じく引用符つきで印
 ただし、2 つの矢印の間のラベルに `--` があるときは、
 字句解析器がそこでテキストを終えるので、
 引用符を残します（`A -- "a--b" --> B`）。
-リンクのラベルの `%%` はコメントを始めないので、引用符は同じく外します。
+リンクのラベルの `%%` はコメントを始めないので、
+`%%` を含むラベルも同じく矢印の間に移します。
 `A -->|"a%%b"| B` は `A -- a%%b --> B` と印字します。
+`|` の間に残る `%%` を含むラベルは、引用符を残します（`A -->|"a%%.b"| B`）。
+引用符がないと、字句解析がそこの `%` を拒否するからです。
 テキストを引用符で囲む条件は、connector のタイトルと同じです。
 コメント行の後、単独の行にあるディレクティブの後、U+2028 や U+2029 の後など、
 印字の行の最初の単位であるラベルは、mermaid.js がそこで文字列を拒否するので、
@@ -5277,6 +5290,7 @@ Db の `labelType` は前者が `string`、後者が `text` ですが、
 [fixture: quotes/labels-after-a-directive-line]
 [fixture: quotes/edge-labels-with-two-dashes]
 [fixture: quotes/edge-labels-with-percent]
+[fixture: quotes/edge-labels-with-percent-between-pipes]
 [fixture: quotes/flow-title-over-lines-before-a-written-end]
 [fixture: quotes/label-over-lines-before-a-direction-line]
 [fixture: quotes/connector-title-over-lines-before-a-direction-line]
