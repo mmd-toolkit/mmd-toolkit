@@ -205,7 +205,7 @@ const printedAsSpaces: readonly Example[] = [
   [
     "requirement: U+2028 between direction and its value",
     "requirementDiagram\n  direction\u2028rl\n",
-    "requirementDiagram\n  direction rl\n",
+    "requirementDiagram\n  direction RL\n",
   ],
   [
     "requirement: U+2028 before the brace of a requirement",

@@ -109,9 +109,10 @@ const cases: readonly MarkdownCase[] = [
     input:
       '```mermaid\nrailroad-ebnf-beta\nr=%%{!host}%%\n"hidden host";\n```\n',
     output:
-      '```mermaid\nrailroad-ebnf-beta\n  r = %%{!host}%%\n"hidden host";\n```\n',
+      '```mermaid\nrailroad-ebnf-beta\n  r = %%{!host}%%\n    "hidden host";\n```\n',
     payloadInput: 'railroad-ebnf-beta\nr=%%{!host}%%\n"hidden host";',
-    payloadOutput: 'railroad-ebnf-beta\n  r = %%{!host}%%\n"hidden host";\n',
+    payloadOutput:
+      'railroad-ebnf-beta\n  r = %%{!host}%%\n    "hidden host";\n',
     options: {},
   },
   {

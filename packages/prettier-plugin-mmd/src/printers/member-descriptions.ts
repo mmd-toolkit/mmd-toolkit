@@ -6,7 +6,7 @@ import { significantIndentationWidth } from "./lines.ts"
 import {
   findFirstIndex,
   isDigit,
-  isSpaceOrTab,
+  isLineEndBlank,
   isWordCharacter,
   type Source,
 } from "./source.ts"
@@ -80,20 +80,20 @@ export function asCompared(value: string, readsSingle: boolean): string {
   return asPlaceholders(readsSingle ? value.replaceAll('"', "'") : value)
 }
 
-/** The line without the spaces and tabs around it. */
-function withoutEnds(line: string): string {
+/** The line without the blanks around it that the printer may leave out. */
+function withoutEnds(source: Source, line: string): string {
   let start = 0
   let end = line.length
-  while (isSpaceOrTab(line[start])) start++
-  while (end > start && isSpaceOrTab(line[end - 1])) end--
+  while (start < end && isLineEndBlank(source, line.charAt(start))) start++
+  while (end > start && isLineEndBlank(source, line.charAt(end - 1))) end--
   return line.slice(start, end)
 }
 
-/** The lines of a text that are not empty, without the spaces and tabs around. */
-function filledLines(text: string): string {
+/** The lines of a text that are not empty, without the blanks around. */
+function filledLines(source: Source, text: string): string {
   return text
     .split("\n")
-    .map(withoutEnds)
+    .map((line) => withoutEnds(source, line))
     .filter((line) => line !== "")
     .join("\n")
 }
@@ -120,7 +120,9 @@ function isIndentedAsPrinted(
     .split("\n")
     .every(
       (line, index) =>
-        index === 0 || withoutEnds(line) === "" || line.startsWith(indentation),
+        index === 0 ||
+        withoutEnds(source, line) === "" ||
+        line.startsWith(indentation),
     )
 }
 
@@ -185,12 +187,12 @@ const findKeptTexts = readOnceEach((source: Source, diagram: Node) => {
     },
   })
   // The names over lines by their filled lines. The printer changes only the
-  // spaces and tabs around the lines of a text and its empty lines, and a line
+  // blanks around the lines of a text and its empty lines, and a line
   // that ends with a directive keeps the whitespace before it.
   const namesOverLines = new Map<string, string[]>()
   for (const name of names) {
     if (!name.includes("\n")) continue
-    const lines = filledLines(name)
+    const lines = filledLines(source, name)
     const same = namesOverLines.get(lines)
     if (same === undefined) namesOverLines.set(lines, [name])
     else same.push(name)
@@ -202,7 +204,7 @@ const findKeptTexts = readOnceEach((source: Source, diagram: Node) => {
       if (names.has(compared)) return true
       return compared.includes("\n")
         ? namesOverLines
-            .get(filledLines(compared))
+            .get(filledLines(source, compared))
             ?.some((name) => isIndentedAsPrinted(source, name, holders)) ===
             true
         : names.has(asOneSpaced(compared))
