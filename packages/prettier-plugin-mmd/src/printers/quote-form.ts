@@ -64,6 +64,13 @@ import {
   findRequirementKeptLines,
   findRequirementPercentDirectionLines,
 } from "./requirement-kept-lines.ts"
+import {
+  classContinuesOnNextLine,
+  findBlockBraces,
+  findLineFeedGaps,
+  findStatementKeptBreaks,
+  keepsEveryRequirementBreak,
+} from "./requirement-layout.ts"
 import { findSankeyKeptLines } from "./sankey-kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
@@ -185,6 +192,14 @@ function directiveTextWithoutQuotes(
       .join(spaced ? " " : "")
   }
 
+  // Directives that touch each other take one space where they start the line,
+  // end it, or stand apart from what precedes them.
+  const spacedLeading = !before.endsWith(":::")
+  const spacedTrailing =
+    followed ||
+    (rest === "" && !followsLeadingPercents(source, trailingStart)) ||
+    isSpaceOrTab(source.text[trailingStart - 1])
+
   // Where the directives end the printed line without the quotes.
   const comment = findCommentAfter(source, after)
   const endsLine =
@@ -196,11 +211,11 @@ function directiveTextWithoutQuotes(
     (comment === undefined || comment.crossesLineBreak)
 
   return [
-    atEnd(from, leadingEnd, spaceBefore),
+    atEnd(from, leadingEnd, spacedLeading),
     spaceBefore && leadingEnd > from ? " " : "",
     source.text.slice(leadingEnd, trailingStart),
     (followed && trailingStart < to) || endsLine ? " " : "",
-    atEnd(trailingStart, to, followed),
+    atEnd(trailingStart, to, spacedTrailing),
   ].join("")
 }
 
@@ -208,7 +223,8 @@ function directiveTextWithoutQuotes(
  * The range of the printed line that holds the text from `start` to `end` of
  * the statement `node` of a requirement or quadrant diagram: the statement
  * joins its lines, but for the line breaks that it keeps (see
- * `findKeptBreaks`).
+ * `findKeptBreaks`), or all of them where it keeps every one (see
+ * `keepsEveryRequirementBreak`).
  */
 function findPrintedLine(
   source: Source,
@@ -218,41 +234,76 @@ function findPrintedLine(
 ): Range {
   let from = lineStartOf(source, node.range[0])
   let to = lineEndOf(source, node.range[1] - 1)
-  for (const lineFeed of findKeptBreaks(source, ...node.range)) {
-    if (lineFeed < start) from = Math.max(from, lineFeed + 1)
-    else if (lineFeed >= end) to = Math.min(to, lineFeed)
+  const breaks = keepsEveryRequirementBreak(source, node)
+    ? findLineFeedGaps(source, node)
+    : [...findStatementKeptBreaks(source, node)].map((lineFeed): Range => [
+        lineFeed,
+        lineFeed + 1,
+      ])
+  for (const [breakStart, breakEnd] of breaks) {
+    if (breakEnd <= start) from = Math.max(from, breakEnd)
+    else if (breakStart >= end) to = Math.min(to, breakStart)
   }
   return [from, to]
 }
 
 /**
- * Whether only whitespace that mermaid.js reads stands between a name or a
- * class and a line break that its statement keeps: spaces that follow a string
+ * Whether a name or a class without quotes would run on over what follows it.
+ *
+ * In the statement context an unquoted name takes the class that stands after
+ * it on its line, so the last name of a `class` statement there keeps its
+ * quotes.
+ *
+ * So does a text that only whitespace that mermaid.js reads separates from a
+ * line break that its statement keeps: spaces that follow a string
  * and the line breaks after them are skipped together by the lexer of a
  * requirement diagram, but a name or a class without quotes takes the spaces,
  * and the line break that follows is rejected (docs/requirement.md, Names). A
- * line feed of a region that joins lines is not one that mermaid.js reads; a
- * statement that such a region keeps as written is judged by
- * `followsJoiningRegion`.
+ * `class` statement is read in the style context up to its first line feed
+ * between two units, where a word takes no space. A statement that a comment
+ * region cuts is printed as written, a block up to its `{`, and so keeps every
+ * line feed there (docs/requirement.md, Line separators), as does a `class`
+ * statement that cannot be joined and a statement that a string after a style
+ * starts and whose line breaks stay (docs/requirement.md, Statements one per
+ * line). A line feed of a region that joins lines is not one that mermaid.js
+ * reads.
  */
-function endsKeptLine(
+function runsOnUnquoted(
   _before: string,
   _after: string,
   source: Source,
-  _start: number,
+  start: number,
   stringEnd: number,
   node: Node,
 ): boolean {
-  return [...findKeptBreaks(source, ...node.range)].some(
+  const [from, to] = node.range
+  const writtenEnd =
+    node.type === "RequirementRequirementStatement" ||
+    node.type === "RequirementElementStatement"
+      ? findBlockBraces(source, node).opening.range[1]
+      : to
+  const keepsEveryBreak =
+    holdsJoiningRegion(source, from, writtenEnd) ||
+    keepsEveryRequirementBreak(source, node)
+  if (node.type === "RequirementClassStatement") {
+    if (!classContinuesOnNextLine(source, node, keepsEveryBreak, start))
+      return false
+    if (node.names.at(-1)!.range[0] === start) return true
+  }
+  const lineFeeds = keepsEveryBreak
+    ? [lineEndOf(source, stringEnd)]
+    : [...findStatementKeptBreaks(source, node)]
+  return lineFeeds.some(
     (lineFeed) =>
       lineFeed >= stringEnd &&
+      lineFeed < to &&
       !source.removedLineFeeds.has(lineFeed) &&
       [...textRead(source, stringEnd, lineFeed)].every(isWhitespace),
   )
 }
 
 /** A name of a requirement or an element. */
-const requirementNameRule = bare(requirementName, { joins: endsKeptLine })
+const requirementNameRule = bare(requirementName, { joins: runsOnUnquoted })
 
 /**
  * The text that a printer writes for a text in the form of the examples, or
@@ -582,10 +633,13 @@ const requirementReserved: ReadonlySet<string> = new Set([
   "class",
 ])
 
-/** A class after the `:::` of a requirement or an element. */
-const requirementClassRule = bare(
+/**
+ * A name or a class of a list: the classes after `:::`, and the names and the
+ * classes of a `class` statement.
+ */
+const requirementListRule = bare(
   wordWithout(requirementReserved, { digits: true }),
-  { joins: endsKeptLine },
+  { joins: runsOnUnquoted },
 )
 
 /**
@@ -2054,8 +2108,8 @@ const quoteRules: Readonly<
     cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
   },
   RequirementClassStatement: {
-    cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
-    names: bare(wordWithout(requirementReserved, { digits: true })),
+    cssClasses: requirementListRule,
+    names: requirementListRule,
   },
   RequirementElementField: {
     value: bare(
@@ -2064,11 +2118,11 @@ const quoteRules: Readonly<
     ),
   },
   RequirementClassShorthandStatement: {
-    cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
+    cssClasses: requirementListRule,
     name: requirementNameRule,
   },
   RequirementElementStatement: {
-    cssClasses: requirementClassRule,
+    cssClasses: requirementListRule,
     name: requirementNameRule,
   },
   RequirementRelationshipStatement: {
@@ -2076,7 +2130,7 @@ const quoteRules: Readonly<
     right: requirementNameRule,
   },
   RequirementRequirementStatement: {
-    cssClasses: requirementClassRule,
+    cssClasses: requirementListRule,
     name: requirementNameRule,
   },
   RequirementStyleStatement: {
@@ -2573,23 +2627,6 @@ function startsPrintedStatementLine(source: Source, offset: number): boolean {
 }
 
 /**
- * Whether the text at `offset` follows a comment region that joins lines, with
- * only whitespace, line feeds, and directives between: mermaid.js reads it as
- * part of the line that ends at the U+2028 or U+2029 before the region. Where
- * the region is in the statement of the text, the statement is printed as
- * written, and a name that ends its line, with the rest of the statement on a
- * later line, keeps its quotes: without them the name would go on over the line
- * break, which mermaid.js rejects (docs/requirement.md, Line separators).
- */
-function followsJoiningRegion(source: Source, offset: number): boolean {
-  return source.joiningRegions.some(
-    (region) =>
-      region.end <= offset &&
-      [...textRead(source, region.end, offset)].every(isWhitespace),
-  )
-}
-
-/**
  * The text of the line from `line` to `start` as the printer prints what stands
  * before the text: a gap of U+2028 or U+2029 that it prints as spaces
  * (`printsSeparatorGapAsSpaces`) is one space, since the rule that decides
@@ -2914,14 +2951,7 @@ function respell(
     joins !== true &&
     !(withoutDirectives === undefined
       ? isKept(source, start)
-      : isKeptBesideLabel(source, writtenStart, written.length)) &&
-    !(
-      rule.form === "bare" &&
-      after === undefined &&
-      node.range[1] > lineEnd &&
-      holdsJoiningRegion(source, node.range[0], start) &&
-      followsJoiningRegion(source, start)
-    )
+      : isKeptBesideLabel(source, writtenStart, written.length))
   ) {
     found.set(item.range[0], {
       end: stringEnd,

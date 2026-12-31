@@ -1,11 +1,12 @@
 import type {
+  Node,
   Range,
   RequirementDiagram,
   RequirementStatement,
 } from "@mmd-toolkit/ast"
 import type { BlockRules } from "./blocks.ts"
 import { findWrittenStretches } from "./blocks.ts"
-import { expectToken } from "./layout.ts"
+import { collectValueNodes, expectToken } from "./layout.ts"
 import { classifyRequirementStatement } from "./requirement-layout.ts"
 import {
   holdsDirection,
@@ -24,9 +25,15 @@ import {
   holdsJoiningRegion,
   lineEndOf,
   lineStartOf,
-  spansKeptBreaks,
+  spansLines,
+  isInGapJoinedAfterDirective,
 } from "./kept-lines.ts"
-import { findTokenStartingAt, type Source } from "./source.ts"
+import {
+  findTokensBetween,
+  findTokenStartingAt,
+  findTriviaBetween,
+  type Source,
+} from "./source.ts"
 
 /** The kept lines of each source, found once per source. */
 const keptLinesBySource = new WeakMap<Source, KeptLines>()
@@ -52,9 +59,9 @@ export const requirementStretchRules: Pick<
  * that the line rule ignores), and the lines of the `accTitle` and `accDescr`
  * statements that keep the first column (see `findAccessibilityLines`). A
  * line that a `;` decides the end of is printed as written (see
- * `findLinesEndedBySemicolon`), and so is a line that ends with a statement
- * that the next lines continue and that cannot be joined (see
- * `findLinesOfContinuedStatements`).
+ * `findLinesEndedBySemicolon`). The line of a statement that the next lines
+ * continue keeps the statement before it (see `findContinuedStatements`), and
+ * is printed as written where `isKeptAsWrittenWithPrevious` says so.
  */
 export function findRequirementKeptLines(source: Source): KeptLines {
   const cached = keptLinesBySource.get(source)
@@ -171,7 +178,7 @@ function diagramOf(source: Source): RequirementDiagram {
  * The statements that the next lines continue, that start after a `style`,
  * `classDef`, or `class` statement on its line, and that cannot take a line of
  * their own: the statement cannot be joined into one line (see
- * `spansKeptBreaks`), or the line keeps its statements together because it
+ * `holdsKeptBreaks`), or the line keeps its statements together because it
  * holds a `;` (see `findSemicolonLines`). The lexer is still in the style
  * context after such a statement, so a string on its line starts the next
  * statement and the line feed after it, not the statement context's `newline`
@@ -191,19 +198,80 @@ function findContinuedStatements(
     const previous = statements[index - 1]
     const line = lineStartOf(source, statement.range[0])
     const continued =
-      previous !== undefined &&
-      endsInStyleContext(previous) &&
-      lineStartOf(source, previous.range[1] - 1) === line &&
-      (spansKeptBreaks(
-        source,
-        findKeptBreaks(source, statement.range[0], statement.range[1]),
-        statement.range[0],
-        statement.range[1],
-      ) ||
+      startsInStyleContext(source, statement) &&
+      (holdsKeptBreaks(source, statement) ||
         semicolonLines.has(line) ||
         isWrittenWithItsLine(source, semicolonLines, statement))
     return continued ? [{ previous, statement }] : []
   })
+}
+
+const stringTypes: ReadonlySet<Node["type"]> = new Set(["StringLiteral"])
+
+/** Whether `at` lies inside one of the nodes. */
+function isInsideOne(nodes: readonly Node[], at: number): boolean {
+  return nodes.some(({ range }) => range[0] < at && at < range[1])
+}
+
+/**
+ * Whether a line break of the statement stays, judged without the empty lines
+ * of the statement: a line break of it stays for another reason, or it is
+ * joined, and the printer drops the empty lines with it. What stands inside a
+ * string is a part of its text and no such reason, a line feed or a directive:
+ * without the quotes a directive stands between words, where the same judgment
+ * has to hold.
+ */
+function holdsKeptBreaks(
+  source: Source,
+  statement: RequirementStatement,
+): boolean {
+  const [start, end] = statement.range
+  const ending = new Set(
+    findTokensBetween(source, start, end).map((token) => token.range[0]),
+  )
+  const strings = collectValueNodes(statement, stringTypes)
+  return (
+    spansLines(source, start, end) &&
+    ([...findKeptBreaks(source, start, end, false, ending)].some(
+      (at) => !isInsideOne(strings, at),
+    ) ||
+      findTriviaBetween(source, start, end).some(
+        ({ range: [at] }) =>
+          !isInsideOne(strings, at) &&
+          !isInGapJoinedAfterDirective(source, at, start, end, ending),
+      ))
+  )
+}
+
+const statementsInStyleContextBySource = new WeakMap<
+  Source,
+  ReadonlySet<Node>
+>()
+
+/**
+ * Whether the statement starts on the line where a `style`, `classDef`, or
+ * `class` statement before it ends, where the lexer is still in the style
+ * context.
+ */
+export function startsInStyleContext(source: Source, node: Node): boolean {
+  if (source.root.body.type !== "RequirementDiagram") return false
+  let found = statementsInStyleContextBySource.get(source)
+  if (found === undefined) {
+    const { body } = diagramOf(source)
+    found = new Set<Node>(
+      body.filter((item, index) => {
+        const previous = body[index - 1]
+        return (
+          previous !== undefined &&
+          endsInStyleContext(previous) &&
+          lineStartOf(source, previous.range[1] - 1) ===
+            lineStartOf(source, item.range[0])
+        )
+      }),
+    )
+    statementsInStyleContextBySource.set(source, found)
+  }
+  return found.has(node)
 }
 
 /** A statement that the next lines continue, and the statement before it. */
@@ -212,26 +280,22 @@ interface ContinuedStatement {
   readonly statement: RequirementStatement
 }
 
-const continuedStatementsBySource = new WeakMap<
-  Source,
-  ReadonlySet<RequirementStatement>
->()
+const continuedStatementsBySource = new WeakMap<Source, ReadonlySet<Node>>()
 
 /** Whether the statement is one of `findContinuedStatements`. */
-export function isContinuedStatement(
-  source: Source,
-  statement: RequirementStatement,
-): boolean {
+export function isContinuedStatement(source: Source, node: Node): boolean {
+  // Also asked of the statements of a quadrant diagram, where none is.
+  if (!startsInStyleContext(source, node)) return false
   let continued = continuedStatementsBySource.get(source)
   if (continued === undefined) {
-    continued = new Set(
+    continued = new Set<Node>(
       findContinuedStatements(source, diagramOf(source).body).map(
         (item) => item.statement,
       ),
     )
     continuedStatementsBySource.set(source, continued)
   }
-  return continued.has(statement)
+  return continued.has(node)
 }
 
 /**
@@ -255,11 +319,12 @@ function isWrittenWithItsLine(
 }
 
 /**
- * Whether the statement and the one before it are kept on their line as they
- * are written: a comment region joins the line (see `isWrittenWithItsLine`), or
- * they are not a string that starts after a statement of one line. Those are
- * the lines that keep their line breaks and have the whitespace between their
- * parts formatted (docs/requirement.md, Statements one per line).
+ * Whether the line of a continued statement is printed as written, from the
+ * statement before it: a comment region joins the line (see
+ * `isWrittenWithItsLine`), the statement does not start with a string, or the
+ * statement before it starts on an earlier line. The other continued statements
+ * keep their line breaks and have the whitespace between their parts formatted
+ * (docs/requirement.md, Statements one per line).
  */
 function isKeptAsWrittenWithPrevious(
   source: Source,

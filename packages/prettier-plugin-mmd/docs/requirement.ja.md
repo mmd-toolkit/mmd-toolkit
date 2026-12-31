@@ -461,6 +461,16 @@ mermaid.js は `"r"` と `r` を同じ名前として読み、
 字句解析器は、文字列に続く空白と、その後の改行をまとめて空白として読みます。
 しかし引用符のない名前は空白を取り込むので、その後の改行を、
 対象にするどの版も拒否します。
+`class` 文は語の間で残る最初の改行まではスタイルの文脈で読まれ、
+そこでは引用符のない名前は空白を取り込まないので、それより前の名前は、
+改行を理由に引用符を残しません。
+
+[test: cut element: a name before a class line keeps its quotes]
+[test: cut requirement: a name before a class line keeps its quotes after U+2029]
+[test: cut relationship: a name that ends the first line keeps its quotes]
+[test: cut shorthand: a name that ends the first line keeps its quotes]
+[test: cut class statement: a name that ends a later line keeps its quotes]
+[test: cut class statement: first-line name loses its quotes]
 
 [fixture: names/names-before-kept-line-breaks-in-quotes]
 [test: requirement: a name before a directive line that holds U+2028
@@ -729,12 +739,16 @@ mermaid.js は、
 引用符で囲まれたクラスが平易な 1 語なら、引用符なしで印字します。
 詳しくは [テキストの引用符](./compatibility.ja.md#テキストの引用符)
 を参照してください。
-requirement や element の `:::` の後のクラスは、名前と同じく、
+requirement、element、名前とクラスの文の `:::` の後のクラスと、`class` 文の、
+語の間で残る最初の改行より後のクラスは、名前と同じく、
 文が保つ改行がクラスの後に続き、間に空白、ディレクティブ、
 コメントしかない場合は引用符を保ちます（[名前](#名前)を参照）。
 
 [fixture: class-lists/quoted-names-and-classes]
 [fixture: class-lists/classes-before-kept-line-breaks-in-quotes]
+[test: cut class list: a class of an element that ends its line keeps its quotes]
+[test: cut shorthand list: a class that ends a line keeps its quotes]
+[test: cut class statement: a class that ends a later line keeps its quotes]
 
 引用符のないクラスの 1 文字目より後ろの `%%` と `;` は、
 引用符のない名前と同じく、クラスの文字です。
@@ -1024,6 +1038,44 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 
 [fixture: styles-and-classes/class-over-lines-kept]
+
+残る最初の改行より後の名前は文の文脈で読み、
+そこでは空白が前にない改行が文を終わらせます。
+そのため、最初の改行より後で残す改行の前に空白かタブがあれば、
+空白を 1 つ残します。
+同じ行のディレクティブの前に空白があるときは、それが残るので足しません。
+同じ理由で、残る最初の改行の直後には空行を印字しません。
+コメント行が続くときは、その最後の行の直後に印字しません。
+それより後の空行は残します。
+コメント行の前の空行は、mermaid.js がその行と一緒に取り除くので、残します。
+ディレクティブの行の後の空行も残します。
+ディレクティブを取り除くと残る字下げが、続く改行を一緒に取り込むためです。
+
+[fixture: styles-and-classes/class-over-lines-space-before-break-kept] [fixture:
+styles-and-classes/class-over-lines-space-after-comma-kept] [fixture:
+styles-and-classes/class-over-lines-space-after-directive-kept] [fixture:
+styles-and-classes/class-over-lines-space-before-empty-line-kept] [fixture:
+styles-and-classes/class-over-lines-space-before-directive-only] [fixture:
+styles-and-classes/class-over-lines-empty-line-after-first-break-left-out]
+[fixture: styles-and-classes/class-over-lines-empty-line-after-comment-left-out]
+[fixture:
+styles-and-classes/class-over-lines-empty-line-after-comment-in-joined-left-out]
+[fixture:
+styles-and-classes/class-over-lines-empty-line-after-later-leaving-break-left-out]
+[fixture:
+styles-and-classes/class-over-lines-empty-line-after-later-comment-kept]
+[fixture: styles-and-classes/class-over-lines-empty-line-after-directive-joined]
+[fixture:
+styles-and-classes/class-over-lines-empty-line-after-directive-line-kept]
+[fixture: styles-and-classes/class-over-lines-empty-line-before-comment-kept]
+[test:
+requirementDiagram: U+2028 and a line break between the names of a class
+statement]
+
+そこでは、1 つ目の並びの最後の名前は引用符を残します。
+引用符がないと、後ろのクラスまで名前に含めてしまうからです。
+
+[fixture: styles-and-classes/class-over-lines-last-name-keeps-quotes]
 
 ディレクティブを含む名前は `style-word` ではありません。
 style の文脈では、単位の中のディレクティブを拒否するからです。
@@ -1482,11 +1534,27 @@ U+2028 か U+2029 の後のコメント行が行を本文へつなぐときは�
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照）。
 
+文字列の中の改行とディレクティブは文字列の一部で、
+文を結べない理由にはなりません。
+そのような文は改行を残すので、
+改行が後に続く名前は引用符を保ちます ([名前](#名前)を参照)。
+[`class` 文](#スタイルとクラス)と同じく、
+最初の改行より後の改行の前に空白かタブがあれば、空白を 1 つ残します。
+
+[fixture:
+statements-one-per-line/continued-with-directive-before-comment-line-quotes-kept]
+[fixture:
+statements-one-per-line/continued-with-space-before-later-break-kept] [fixture:
+statements-one-per-line/continued-with-directive-in-string-joined] [fixture:
+statements-one-per-line/continued-with-directive-after-line-break-in-string-joined]
 [fixture: statements-one-per-line/continued-with-comment-line-formatted]
 [fixture: statements-one-per-line/continued-with-directive-at-line-start-formatted]
 [fixture: statements-one-per-line/continued-on-semicolon-line-formatted]
 [fixture:
 statements-one-per-line/continued-on-ignored-semicolon-line-indented]
+[fixture: statements-one-per-line/continued-after-statement-over-lines-kept]
+[fixture:
+statements-one-per-line/continued-after-class-with-comment-line-formatted]
 
 `style r fill:#f00;"r"` では、`#` をコロンに接したまま残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)のとおりに、
@@ -1766,6 +1834,21 @@ Prettier は、空白とタブだけの行を空行として印字するので�
 [test: requirement whitespace-only line of U+3000]
 [test: requirement whitespace-only line of U+2028]
 [test: requirement whitespace-only line of U+2029]
+
+スタイルの後の文字列が始める文 ([1 行に 1 文](#1-行に-1-文)を参照) は、
+`class` 文 ([スタイルとクラス](#スタイルとクラス)を参照) と同じく、
+語の間の最初の改行まではスタイルの文脈で読まれます。
+そのため、その改行が残るときは直後に、
+コメント行が続くときはその最後の行の直後に、空行を印字しません。
+それより後の空行は残します。
+
+[fixture: statements-one-per-line/continued-with-whitespace-only-line-dropped]
+[fixture:
+statements-one-per-line/continued-on-semicolon-line-with-whitespace-only-line-dropped]
+[fixture:
+statements-one-per-line/continued-with-directive-and-whitespace-only-line-joined]
+[fixture:
+statements-one-per-line/continued-with-empty-line-after-later-comment-kept]
 
 mermaid.js が引用符のない
 `title`（大文字小文字は問いません）で終わると読む行の後は、
@@ -2853,7 +2936,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/whitespace-on-both-sides]
 [fixture: directives/after-statement-at-end-of-line]
 
-空白を挟まないディレクティブだけの行の前の行が、
+印字して間に空白のないディレクティブだけの行の前の行が、
 引用符のない名前か値の `title` (大文字小文字は問いません) と、
 それに接するディレクティブ、その後の空白とタブだけで終わる場合は、
 そのディレクティブの行を 1 桁目に置きます。
@@ -2863,6 +2946,11 @@ mermaid.js はテキストを読む前にディレクティブとコメント行
 `title` と改行とディレクティブの行の字下げが題として読まれ、
 拒否されます
 ([文の文脈](../../spec/docs/diagrams/requirement.ja.md#文の文脈)を参照)。
+接する 2 つのディレクティブは間に空白を置いて印字するので、その 2 つがある行は、
+次の段落のとおりに印字します。
+詳しくは
+[互いに接するディレクティブ](./compatibility.ja.md#互いに接するディレクティブ)
+を参照してください。
 
 [fixture: directives/after-id-value-title]
 [fixture: directives/after-type-value-title]
@@ -2891,6 +2979,7 @@ mermaid.js は `%%` のコメント行を前の空行と一緒に取り除くの
 `style` のキーワードの行にある `title` の後も字下げします。
 どちらの場合も、mermaid.js は次の行を続けて読みません。
 
+[fixture: directives/touching-after-type-value-title]
 [fixture: directives/after-spaced-directive-after-title]
 [fixture: directives/empty-line-after-relationship-to-title]
 [fixture: directives/after-relationship-to-title-before-end-comment]
@@ -2937,11 +3026,11 @@ mermaid.js は文字列を読む前にディレクティブを除くので、
 後ろに単位が続けば前に空白を置きます (`,` と `:::` の前は除きます)。
 `requirement "%%{x}%%r%%{y}%%" {` は `requirement %%{x}%% r %%{y}%% {`
 と印字し、行末の `id: "1%%{x}%%"` は `id: 1 %%{x}%%` と印字します。
-そのような端で接するディレクティブは、
-その端に空白がある場合は間に 1 つ空白を置き、ない場合は接したままにします。
-引用符のないテキストを整形した形と同じです。
+そのような端で接するディレクティブは、引用符のないテキストと同じに印字します。
+出力で 1 つ目の前に空白があるか、1 つ目が行の先頭にあれば、
+間に空白を 1 つ置きます。
 関係の左の `"a%%{x}%%%%{y}%%"` は `a %%{x}%% %%{y}%%` と印字し、
-右の同じ名前は `a %%{x}%%%%{y}%%` と印字します。
+右の同じ名前は `a %%{x}%% %%{y}%%` と印字します。
 
 [fixture: directives/text-in-quotes] [fixture: directives/id-in-quotes]
 [fixture: directives/name-in-quotes] [fixture: directives/type-in-quotes]
@@ -2951,6 +3040,7 @@ mermaid.js は文字列を読む前にディレクティブを除くので、
 [fixture: directives/at-ends-of-style-names]
 [fixture: directives/multiline-and-two-in-quotes]
 [fixture: directives/touching-at-ends-of-quoted-names]
+[fixture: directives/at-start-of-continued-line]
 
 閉じたディレクティブの中の `;` は、
 その行や文字列の引用符を残す理由になりません。
@@ -3323,15 +3413,20 @@ U+2028 か U+2029 の後のコメント行が途中で切る文は、
 を参照してください。
 コメント行の後に何も続かないとき（テキストの終わりなど）は、
 文とコメント行をほかと同じに印字します。
-切られた文の中で、行を終え、文の残りが後の行にある、引用符つきの名前は、
+切られた文の中で、行を終え、文の残りが後の行にある、引用符つきの名前とクラスは、
 引用符を残します。
-引用符がないと名前が改行を越えて続き、
-mermaid.js がそのテキストを拒否するからです。
+ただし `class` 文の最初の行のものは残しません（詳しくは
+[クラスの並び](#クラスの並び)を参照）。
+引用符がないと改行を越えて続き、mermaid.js がそのテキストを拒否するからです。
 それ以外の引用符つきの名前は、ほかの場所と同じに印字します。
 `"e" {` は `e {` と、`"e" :::c {` は `e :::c {` と印字し、
 関係の終わりの名前は引用符を付けずに印字します。
 コメント行の後にあり、その行に含まれない文は、ほかの文と同じに印字します。
 
+[test: cut body: a name before the brace loses its quotes]
+[test: cut element: a name before a class line keeps its quotes]
+[test: cut class list: a class of an element that ends its line keeps its quotes]
+[test: cut class statement: first-line name loses its quotes]
 [test: requirement: U+2028, a directive, a comment, and an empty line inside the line of an element, with its name in quotes on a later line]
 [test: requirement: U+2028, a directive, a comment, and a directive line inside the line of an element, with its name in quotes on a later line]
 [test: requirement: U+2028, a directive, a comment, and an empty line after the string and the class of a style statement]
