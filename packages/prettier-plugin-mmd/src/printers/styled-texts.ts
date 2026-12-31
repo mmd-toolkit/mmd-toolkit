@@ -245,11 +245,12 @@ export function findStyledTexts(source: Source): StyledTexts {
 /**
  * Whether the node is a `classDef` that declares the property in a rule other
  * than that of its class: one nested in it, or after a `}` that closes it
- * (which 11.7.0 accepts), whose selector can select elements that the class
- * does not name, as `:is(& , p)` selects every `p`. Where the selector reaches
- * is not read (docs/compatibility.md, Runs of whitespace in a text that are
- * drawn the same). mermaid.js rejects the `{` of such a rule in a `classDef` of
- * a flowchart, an agentflow diagram, and an ER diagram.
+ * (which some of the versions that count accept), whose selector can select
+ * elements that the class does not name, as `:is(& , p)` selects every `p`.
+ * Where the selector reaches is not read (docs/compatibility.md, Runs of
+ * whitespace in a text that are drawn the same). mermaid.js rejects the `{` of
+ * such a rule in a `classDef` of a flowchart, an agentflow diagram, and an ER
+ * diagram.
  */
 function declaresOutsideItsClass(source: Source, node: Node): boolean {
   let declarations: string
