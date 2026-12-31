@@ -2696,11 +2696,13 @@ An ignored `;` inside a value also keeps the statements on its line together
 where mermaid.js would read it once the statement of that value started a line
 of its own: it would then be a character of a string, a markdown string, the
 text of an edge, or the title, name, or data of a flow that continues on the
-next line. Where the value itself makes the rule ignore the `;`, the `;` does
-not keep the statements together: `B-->C;A["style:#x;`, continued by `y"]`, is
-split, while `A-->click;B["style:#x;`, continued by `y"]`, stays together for
-`click`.
+next line, or of the text of a description block. Where the value itself makes
+the rule ignore the `;`, the `;` does not keep the statements together:
+`B-->C;A["style:#x;`, continued by `y"]`, is split, while
+`A-->click;B["style:#x;`, continued by `y"]`, stays together for `click`.
 
+[fixture:
+kept-lines/description-block-with-an-ignored-semicolon-in-its-text-kept]
 [fixture: kept-lines/ignored-semicolon-in-string-after-click] [fixture:
 kept-lines/ignored-semicolon-in-string] [fixture:
 kept-lines/ignored-semicolon-in-markdown-string] [fixture:

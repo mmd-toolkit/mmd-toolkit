@@ -395,9 +395,10 @@ ignores inside a value also keeps the statements on its line together where
 mermaid.js would read it once the statement of that value started a line of its
 own. When `style A fill:#f00,stroke:red;B["x;` continues on the next line with
 `y"]`, moving `B` to a line of its own would add the `;` after `x` to the label.
-The same holds for a markdown string, the text of an edge, and the title or name
-of a subgraph. In `B-->C;A["style:#x;`, continued by `y"]`, the label itself
-makes the rule ignore the `;`, so the line is split.
+The same holds for a markdown string, the text of an edge, the title or name of
+a subgraph, and the text of a description block. In `B-->C;A["style:#x;`,
+continued by `y"]`, the label itself makes the rule ignore the `;`, so the line
+is split.
 
 [fixture: statements-one-per-line/ignored-semicolon-in-string-after-click]
 [fixture: statements-one-per-line/ignored-semicolon-in-string] [fixture:
@@ -405,6 +406,16 @@ statements-one-per-line/ignored-semicolon-in-markdown-string] [fixture:
 statements-one-per-line/ignored-semicolon-in-edge-text] [fixture:
 statements-one-per-line/ignored-semicolon-in-subgraph-title] [fixture:
 statements-one-per-line/ignored-semicolon-in-subgraph-name] [fixture:
+statements-one-per-line/description-block-with-an-ignored-semicolon-in-its-text-kept]
+[fixture:
+statements-one-per-line/description-block-after-one-printed-with-a-colon-for-a-directive-split]
+[fixture:
+statements-one-per-line/description-block-after-another-with-an-ignored-semicolon-kept]
+[fixture:
+statements-one-per-line/description-block-with-an-ignored-semicolon-before-its-closing-brace-kept]
+[fixture:
+statements-one-per-line/description-block-after-a-directive-in-a-block-over-lines-kept]
+[fixture:
 statements-one-per-line/ignored-semicolon-in-string-with-own-trigger-split]
 
 A line that keeps its statements together keeps the `;` at its end too. This
