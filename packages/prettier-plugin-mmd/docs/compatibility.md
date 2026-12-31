@@ -20571,11 +20571,13 @@ ends a statement, and what follows it is printed on a line of its own, so
 `title "style:#x"; %%{x}%%; line [1];` of an xychart is printed
 `title "style:#x" %%{x}%%` and, on the next line, `line [1]`. It does too where
 only closed directives and further `;` follow the further `;` of an xychart
-title. The first `;` stays where a `%%` comment follows the further `;`, where
-the further `;` is the one that the line rule ignores, as in
-`title "style:#x"; %%{x}%%; line [1]`, where nothing follows the further `;` of
-a block. It stays too in a state, a timeline, and a treeView diagram, which read
-it as a name or as a part of one.
+title, or nothing follows the one of a block in a flowchart, a swimlane, or an
+agentflow diagram, where a `;` that ends a line is dropped. The first `;` stays
+where a `%%` comment follows the further `;`, where a statement follows it and
+no other `;` does, so that the line rule ignores it, as in
+`title "style:#x"; %%{x}%%; line [1]`, and where nothing follows the further `;`
+of a block in another diagram type. It stays too in a state, a timeline, and a
+treeView diagram, which read it as a name or as a part of one.
 
 [fixture:
 xychart/statements-one-per-line/title-ignored-semicolon-before-directive-and-statement-dropped]
@@ -20590,7 +20592,13 @@ flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-s
 [fixture:
 flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-last-statement-kept]
 [fixture:
-flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-semicolon-kept]
+flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-semicolon-dropped]
+[fixture:
+flowchart/statements-one-per-line/swimlane-block-ignored-semicolon-before-directive-and-semicolon-dropped]
+[fixture:
+agentflow/semicolons/block-ignored-semicolon-before-directive-and-semicolon-dropped]
+[fixture:
+sequence/statements-one-per-line/block-ignored-semicolon-before-directive-and-semicolon-kept]
 [fixture:
 timeline/accessibility-statements/block-ignored-semicolon-before-directive-and-statement-kept]
 [fixture:
