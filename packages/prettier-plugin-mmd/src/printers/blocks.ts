@@ -2195,11 +2195,11 @@ export function printBlock<Statement extends Positioned>(
           atLineStart: false,
           atLineEnd,
           splitClosings: kept.splitClosings,
-          // A C4 block printed as `accDescr: text` already ends in a text
-          // line for its ignored `;` (docs/c4.md, Line rule and semicolons).
+          // A block printed as `accDescr: text` already ends in a text line
+          // for its ignored `;` (docs/compatibility.md, Lines that hold a
+          // `;`).
           followsTextLine:
-            (source.root.body.type === "C4Diagram" &&
-              descriptionLine !== undefined) ||
+            descriptionLine !== undefined ||
             (last !== undefined &&
               isTextLine(rules.onlyStatementOf?.(last)?.statement ?? last)),
         },

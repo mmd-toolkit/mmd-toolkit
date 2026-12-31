@@ -17246,6 +17246,33 @@ Prettier が 2 つのものの間にあるコメントを印字するのと同�
 [test: accessibility blocks: pie byte-order-mark-after-ignored-semicolon-blanks-dropped]
 [test: accessibility blocks: pie byte-order-mark-before-ignored-semicolon-dropped]
 
+コロンの形で印字し、同じ行の後に文が続かないブロックの `}` の後に、
+行の規則が無視する `;` がある所では、コロンの形で書いた行の後と同じく、
+`;` を文章に寄せます。
+後ろにコメントかディレクティブがあっても同じで、
+architecture 図の `accDescr { a style:#x; } ; %% c` は
+`accDescr: a style:#x;; %% c` です。
+
+[fixture: architecture/semicolons/block-semicolon-after-brace-then-comment]
+[fixture: architecture/semicolons/block-semicolon-after-brace-then-directive]
+[fixture: architecture/semicolons/block-semicolon-after-brace-after-directive]
+[fixture: radar/semicolons/block-semicolon-after-brace-then-comment]
+[fixture: wardley/accessibility/block-semicolon-after-brace-then-comment]
+[fixture: info/semicolons/block-semicolon-after-brace-then-comment]
+[fixture: packet/semicolons/block-semicolon-after-brace-then-comment]
+[fixture: cynefin/description-blocks/block-semicolon-after-brace-then-comment]
+[fixture: railroad/description-blocks/block-semicolon-after-brace-then-comment]
+[fixture: treemap/semicolons/block-semicolon-after-brace-then-comment]
+[fixture: treeview/semicolons/block-semicolon-after-brace-then-comment]
+[fixture: pie/description-blocks/block-semicolon-after-brace-then-directive]
+[fixture: gitgraph/title-and-common-values/block-semicolon-after-brace-then-directive]
+[fixture: flowchart/semicolons/block-semicolon-after-brace-then-directive]
+[fixture: flowchart/semicolons/block-semicolon-after-brace-after-statement]
+[fixture: sequence/statements-one-per-line/block-semicolon-after-brace-then-directive]
+[fixture: class/semicolons-at-the-end-of-a-style-statement/block-semicolon-after-brace-then-directive]
+[fixture: state/semicolons-at-the-end-of-a-style-statement/block-semicolon-after-brace-then-directive]
+[fixture: er/accessibility-statements/block-semicolon-after-brace-then-directive]
+
 改行、`direction` との分離、treeView の箱の文字を調べるときは、
 ディレクティブとそれが取り除く空白を除いた後の図のテキストを読みます。
 そのため、閉じたディレクティブの中の改行や箱の文字は、

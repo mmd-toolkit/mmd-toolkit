@@ -17230,6 +17230,36 @@ pie form-feed-before-ignored-semicolon-dropped] [test: accessibility blocks: pie
 byte-order-mark-after-ignored-semicolon-blanks-dropped] [test: accessibility
 blocks: pie byte-order-mark-before-ignored-semicolon-dropped]
 
+Where the ignored `;` follows the `}` of a block that is printed with the colon
+and that no statement follows on the same line, it stands against the text, as
+it does after a line written with the colon, also where a comment or a directive
+follows it: in an architecture diagram, `accDescr { a style:#x; } ; %% c` is
+`accDescr: a style:#x;; %% c`.
+
+[fixture: architecture/semicolons/block-semicolon-after-brace-then-comment]
+[fixture: architecture/semicolons/block-semicolon-after-brace-then-directive]
+[fixture: architecture/semicolons/block-semicolon-after-brace-after-directive]
+[fixture: radar/semicolons/block-semicolon-after-brace-then-comment] [fixture:
+wardley/accessibility/block-semicolon-after-brace-then-comment] [fixture:
+info/semicolons/block-semicolon-after-brace-then-comment] [fixture:
+packet/semicolons/block-semicolon-after-brace-then-comment] [fixture:
+cynefin/description-blocks/block-semicolon-after-brace-then-comment] [fixture:
+railroad/description-blocks/block-semicolon-after-brace-then-comment] [fixture:
+treemap/semicolons/block-semicolon-after-brace-then-comment] [fixture:
+treeview/semicolons/block-semicolon-after-brace-then-comment] [fixture:
+pie/description-blocks/block-semicolon-after-brace-then-directive] [fixture:
+gitgraph/title-and-common-values/block-semicolon-after-brace-then-directive]
+[fixture: flowchart/semicolons/block-semicolon-after-brace-then-directive]
+[fixture: flowchart/semicolons/block-semicolon-after-brace-after-statement]
+[fixture:
+sequence/statements-one-per-line/block-semicolon-after-brace-then-directive]
+[fixture:
+class/semicolons-at-the-end-of-a-style-statement/block-semicolon-after-brace-then-directive]
+[fixture:
+state/semicolons-at-the-end-of-a-style-statement/block-semicolon-after-brace-then-directive]
+[fixture:
+er/accessibility-statements/block-semicolon-after-brace-then-directive]
+
 The tests for line breaks, separation from `direction`, and treeView box
 characters read the diagram text, after directives and the whitespace they take
 are removed. A line break or box character inside a closed directive therefore
