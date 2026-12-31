@@ -4,7 +4,7 @@ import type { AtomLayout } from "./atoms.ts"
 import { printAtoms } from "./atoms.ts"
 import type { BlockRules } from "./blocks.ts"
 import { openingLine, printBlock, printDiagramBlock } from "./blocks.ts"
-import { findSemicolonLines, lineStartOf } from "./kept-lines.ts"
+import { movesBelowHeader } from "./kept-lines.ts"
 import { expectToken, findLayoutEnd, layoutKeywordHeader } from "./layout.ts"
 import { indentationOf } from "./lines.ts"
 import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
@@ -13,7 +13,7 @@ import {
   layoutQuadrantStatement,
 } from "./quadrant-layout.ts"
 import type { Source } from "./source.ts"
-import { findTokenStartingAt, findTokensBetween } from "./source.ts"
+import { findTokenStartingAt } from "./source.ts"
 import type { QuadrantStatement } from "@mmd-toolkit/ast"
 
 /**
@@ -47,11 +47,7 @@ export function printQuadrant(
   )
   const headerLayout = layoutKeywordHeader(source, keyword)
   const headerEnd = findLayoutEnd(headerLayout)
-  const keepsOpeningLine = !leavesSemicolonLine(
-    source,
-    headerEnd,
-    diagram.body.at(0),
-  )
+  const keepsOpeningLine = !movesBelowHeader(source)
   const block = printBlock(
     diagram.body.map((statement) =>
       printLine(
@@ -76,29 +72,6 @@ export function printQuadrant(
     false,
   )
   return printDiagramBlock(source, header, block, options)
-}
-
-/**
- * Whether the first statement leaves the line of the header although a `;`
- * keeps the statements of that line together: the header word holds nothing
- * that the line rule reads. A `;` between the header and the statement stays
- * where it is written, and with it the statement (docs/quadrant.md, Statements
- * one per line).
- */
-function leavesSemicolonLine(
-  source: Source,
-  headerEnd: number,
-  first: QuadrantStatement | undefined,
-): boolean {
-  if (first === undefined) return false
-  const lineStart = lineStartOf(source, headerEnd)
-  return (
-    lineStartOf(source, first.range[0]) === lineStart &&
-    findSemicolonLines(source).has(lineStart) &&
-    !findTokensBetween(source, headerEnd, first.range[0]).some(
-      (token) => token.value === ";",
-    )
-  )
 }
 
 /** Prints a statement laid out on its lines at `depth`. */

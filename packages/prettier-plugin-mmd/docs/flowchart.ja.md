@@ -118,7 +118,7 @@ flowchart LR
 
 `direction` の後に空白と `TB`、`BT`、`RL`、`LR`、
 `TD` のどれかが続くテキストを含み、方向の文ではない行は、
-字下げも含めて書かれたまま残します。
+書かれた字下げを保ちます。
 対象にする版の mermaid.js のすべてが、そうしたテキストを含む行を字下げすると、
 方向の文として読みます。
 `accTitle: t;direction TB` はアクセシビリティのタイトルですが、
@@ -126,12 +126,25 @@ flowchart LR
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+`accTitle` か `accDescr:` の文がそうした行の行頭から始まり、
+その行で終わるときは、字下げのほかは、
+その文をどの行にあるときとも同じく整えます。
+`accTitle :   t;direction TB` は `accTitle: t;direction TB` と出力します。
+ほかのそうした行は、書かれたまま残します。
 
+[fixture: indentation/direction-title-gaps-formatted]
+[fixture: indentation/direction-title-with-directive-formatted]
+[fixture: indentation/swimlane-direction-title-gaps-formatted]
+[fixture: indentation/direction-text-split-by-a-directive-kept]
+[fixture: indentation/direction-text-split-by-ignored-semicolon-kept]
+[fixture: indentation/direction-text-value-after-comment-line-kept]
 [fixture: indentation/direction-text-values-kept]
 [fixture: indentation/direction-text-with-directive-kept]
 [fixture: indentation/acc-descr-block-direction-text-kept]
 [fixture: indentation/direction-text-kept]
 [fixture: indentation/accessibility-title-direction-text-kept]
+[test: a flowchart title with a direction text and a no-break space before its colon]
+[test: a flowchart title with a U+2028 before its direction text]
 
 入力
 ([indentation/direction-text-kept-input.mmd](../tests/fixtures/flowchart/indentation/direction-text-kept-input.mmd)):
@@ -360,17 +373,28 @@ direction 行はそれより前へは届きません。
 行はまとめたままにしません。
 分けた行を mermaid.js が同じに読む場合は、文を区切る `;` で行を分けます。
 `A[x;]; B-->C` は `A[x;]` と `B --> C` に印字します。
+分けた行は、それぞれ単独で書かれた行と同じに整形します。
+`;` が残る行では、引用符で囲んだテキストは引用符を残すので、
+`C["y"] --> D[x;]; B` は `C["y"] --> D[x;]` と `B` に印字します。
 分けると mermaid.js が無視する `;` が変わる場合は、文と `;` を行に残します。
 `;` はその位置に残し、両側に空白があるかどうかは変えず、
 空白の連なりは空白 1 つにします。
 `E[style:#x;];F[y;]` では mermaid.js は `y` の後ろの `;` を無視し、
 `E` を単独の行にすると `x` の後ろの `;` を無視することになります。
+2 行に分かれる 2 つの文の間に無視される `;` がある行も、分けません。
+`A-->B;C[style:#x]; accDescr {}` は、
+単独で書かれた `C[style:#x]; accDescr {}` と同じく、文を行に残します。
 こうした行でも、subgraph を閉じる `end` は単独の行に移り、
 その後ろの `;` が消えることがあります（[セミコロン](#セミコロン)を参照）。
 ここまでは、閉じたディレクティブの外の `;` についてのことです。
 閉じたディレクティブの中の `;` については、
 [`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 
+[fixture: statements-one-per-line/split-line-that-holds-a-semicolon-keeps-quotes]
+[fixture:
+statements-one-per-line/line-with-ignored-semicolon-before-a-description-block-kept]
+[fixture:
+statements-one-per-line/line-with-ignored-semicolon-before-a-directive-and-a-description-block-kept]
 [fixture: statements-one-per-line/statements-before-a-subgraph-with-a-name-over-lines-split]
 [fixture: statements-one-per-line/empty-description-before-a-dropped-semicolon-in-a-subgraph-split]
 [fixture: statements-one-per-line/kept-semicolon-runs-collapsed]
@@ -2721,13 +2745,22 @@ flowchart 図でも swimlane 図でも、書かれたとおりに印字します
 行末まで `;` と U+2028 と U+2029 以外の空白だけが続くときは、
 行の規則が無視する `;` も含めて、すべて落とします。
 `A[style:#x];;` は `A[style:#x]` と印字します。
-`;` が 1 つもなければ規則が無視するものはなく、
-行の末尾が `;` と同じように文を終わらせます。
-同じ行で、その前の `;` がディレクティブの前に残るときは、落としません。
-そのとき規則は、残る方の `;` を無視することになるためです。
-`click A "https://style:#x"; %%{init: {}}%% ;` は変わりません。
+行の末尾が `;` と同じように文を終わらせ、行にほかの `;` がなければ、
+規則が無視するものもなくなります。
+テキストに `;` がある行でも落とし、その行を分けるときも同じです。
+`A[x;]; B[style:#x];;;` は `A[x;]` と `B[style:#x]` に印字します。
+subgraph の中では、それだけで 1 つの文になる `;` は、上のとおり残ります。
+そこでの `B[style:#x];;;` は `B[style:#x]` と `;` に印字します。
+落とすと規則が別の `;` を無視することになるときも、落としません。
+別の `;` は、`B[style:#x] --> A[x;];;` のようにテキストの中のものか、
+`click A "https://style:#x"; %%{init: {}}%% ;` のように、
+同じ行の前にあってディレクティブの前に残るものです。
 
+[fixture: semicolons/run-in-a-subgraph-keeps-its-member]
 [fixture: semicolons/run-at-line-end-dropped]
+[fixture: semicolons/run-after-a-text-semicolon-dropped]
+[fixture: semicolons/run-at-the-end-of-a-split-line-dropped]
+[fixture: semicolons/run-read-otherwise-without-it-kept]
 [fixture: semicolons/run-with-blanks-at-line-end-dropped]
 [fixture: semicolons/before-directive-and-ignored-after-click-kept]
 
@@ -5103,6 +5136,8 @@ flowchartはコロンの後のコメントを読み飛ばして後の値を読�
 [fixture: accessibility-lines/next-line-semicolon-joined]
 
 方向の文字列がある行は[字下げ](#字下げ)に従い、原文、改行、桁位置を保ちます。
+ただし、アクセシビリティの文が始まって終わる行は、
+[字下げ](#字下げ)の節のとおり、桁位置のほかを整えます。
 ほかの文書化された保持行の理由も優先します。
 `accTitle:direction` とコメント行と `TB` を、
 1 行の `accTitle: direction TB` につなぐと、Db が変わります。
@@ -5113,13 +5148,13 @@ flowchartはコロンの後のコメントを読み飛ばして後の値を読�
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 
-[fixture: accessibility-lines/direction-text-kept]
+[fixture: accessibility-lines/direction-text-column-kept]
 [fixture: accessibility-lines/next-line-direction-kept]
 [fixture: accessibility-lines/direction-text-after-comment-kept]
 
 通常の行には`tabWidth: 0`での最小幅と`useTabs`を含む設定の字下げを使い、
 これらの設定でも保持の例外を保ちます。
-`accTitle : direction LR` は字下げしません。
+`accTitle: direction LR` は字下げしません。
 対象にする版の mermaid.js のすべてが、字下げすると方向 `LR` として読むためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
@@ -6944,12 +6979,70 @@ Db も描画も同じです。
 [test: U+2028 between a directive and a unit at the start of a flowchart line]
 [test: U+2029 between a directive and a unit at the start of a flowchart line]
 
-2 つの単位の間にある、U+2028 か U+2029 を含む隙間は、書かれたまま残します。
-その文字を置き換えると、行の規則が読む 2 つの区間をつないでしまうからです。
+2 つのものの間の隙間に U+2028 か U+2029 があり、
+その文のどれかの行が `;`
+のために文をまとめて残す行（[セミコロン](#セミコロン)を参照）のときは、
+図の全体を調べます。
+ディレクティブを除いて読んで `style` か `classDef` と `#` があるか、
+`%%}%%` があれば、隙間は書かれたまま残します。
+行ではなく図の全体を調べるのは、
+そのような行に何が印字されるかがほかの文で決まるからです。
+どちらもない図では、行の規則は何も無視せず、`%%}%%` は何も取り除かないので、
+上の決まりで隙間を印字します。
+subgraph の見出しと図の見出しの行は、見出しの最後の文字がある行までです。
+
+[test: U+2028 before a directive on a kept flowchart line that a subgraph header follows]
+[test: U+2028 before a directive on a kept flowchart line that a subgraph header starts]
+[test: U+2028 before an init directive after a percent brace sequence in a statement before on a kept flowchart line]
+
+そのほかの文では、
+ディレクティブを除いて読んで `style` か `classDef` と `#` があれば、
+文字を残します。
+そこで文字を置き換えると、mermaid.js が別々に読む 2 つの区間がつながり、
+行の規則がつないだ行の `;` を無視することがあるからです。
+この条件は、規則より広くしています。
+規則には `:` と `;` も要りますが、整形は行末の `;` を落とすので、
+`;` を条件にすると、2 回目の整形で隙間の印字が変わるからです。
+文は最初の行から最後の行まで丸ごと読みます。
+元の文章が何行かに分けて書いた文は、
+中にコメント行がなければ 1 行に印字することがあり、
+説明ブロックの本文は `{` の下の行へ移すので、元の 1 行だけを条件にすると、
+2 回目の整形で隙間の印字が変わるからです。
+`;` の後の文や見出しの下の文のように、別の行に印字される文は読みません。
+
+[test: U+2028 beside a directive between a `:` and a `#` of a flowchart]
+[test: U+2028 before a directive in a flowchart statement before one with a `style` and a `#`]
+[test: U+2028 before a directive in a flowchart header before a statement with a `style` and a `#`]
+[test: U+2028 before a directive in a subgraph header before a statement with a `style` and a `#`]
+[test: a flowchart keeps U+2028 and a directive in the gap between a node and an arrow as written]
+[test: U+2028 before a directive on a line with a `style` that a directive splits]
+[test: U+2028 before a directive in a flowchart statement that the source breaks before its second label]
+[test: U+2028 before a directive in a flowchart statement that the source breaks before its arrow]
+[test: U+2028 before a directive in a description block of a flowchart]
+
+文の中で、文字より前に `%%}%%` があるときも残します。
+mermaid.js はディレクティブを読む前に、
+そのような `%%` を行の残りと一緒に取り除きます。
+取り除くのは、後ろに文字のある行が続き、
+`%%` と改行の間に U+2028 と U+2029 がないときだけなので、文字を置き換えると、
+後ろにある init ディレクティブが取り除かれるからです。
+後ろに行が続くかどうかは見ません。
+整形は `;` だけの行を落とすので、それを条件にすると、
+2 回目の整形で隙間の形が変わります。
+
+[test: U+2028 before an init directive on a flowchart line that holds a percent brace sequence]
+[test: U+2028 before an init directive behind a percent brace sequence on a flowchart line that a line of semicolons follows]
+[test: U+2028 before an init directive that a percent brace sequence follows on a flowchart line]
+
+それ以外では、区間で読み分けるものがないので、上の決まりで隙間を印字します。
 
 [test: U+2028 before a directive in the gap of a flowchart]
 [test: U+2029 after a directive in the gap of a flowchart]
-[test: U+2028 beside a directive between a `:` and a `#` of a flowchart]
+[test: U+2028 beside a directive on a `style` line]
+[test: U+2028 beside a directive on a `classDef` line]
+[test: U+2028 beside a directive on a `linkStyle` line]
+[test: U+2028 beside a directive on an `accTitle` line]
+[test: a U+2028 after a directive at the start of the accDescr line of a flowchart]
 
 ディレクティブの隙間に行の規則が無視する `;` があれば、
 `;` とディレクティブは書かれた順のままにし、
