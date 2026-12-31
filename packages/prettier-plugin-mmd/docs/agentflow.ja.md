@@ -2998,12 +2998,14 @@ agentflow-beta TB
 文をまとめて残します。
 そのとき `;` は、次の行に続く文字列、Markdown 文字列、辺のテキスト、
 flow の題や名前やデータの文字になります。
+説明ブロックの文章の文字になるときも同じです。
 値自身の文字で規則が `;` を無視するときは、
 その `;` のために文をまとめることはしません。
 `B-->C;A["style:#x;` の次の行に `y"]` が続くと行を分けます。
 `A-->click;B["style:#x;` の次の行に `y"]` が続くときは、`click` があるので、
 まとめたまま残します。
 
+[fixture: kept-lines/description-block-with-an-ignored-semicolon-in-its-text-kept]
 [fixture: kept-lines/ignored-semicolon-in-string-after-click]
 [fixture: kept-lines/ignored-semicolon-in-string]
 [fixture: kept-lines/ignored-semicolon-in-markdown-string]
@@ -5255,8 +5257,11 @@ flow のタイトルと形のラベルも、例と同じく引用符つきで印
 ただし、2 つの矢印の間のラベルに `--` があるときは、
 字句解析器がそこでテキストを終えるので、
 引用符を残します（`A -- "a--b" --> B`）。
-リンクのラベルの `%%` はコメントを始めないので、引用符は同じく外します。
+リンクのラベルの `%%` はコメントを始めないので、
+`%%` を含むラベルも同じく矢印の間に移します。
 `A -->|"a%%b"| B` は `A -- a%%b --> B` と印字します。
+`|` の間に残る `%%` を含むラベルは、引用符を残します（`A -->|"a%%.b"| B`）。
+引用符がないと、字句解析がそこの `%` を拒否するからです。
 テキストを引用符で囲む条件は、connector のタイトルと同じです。
 コメント行の後、単独の行にあるディレクティブの後、U+2028 や U+2029 の後など、
 印字の行の最初の単位であるラベルは、mermaid.js がそこで文字列を拒否するので、
@@ -5277,6 +5282,7 @@ Db の `labelType` は前者が `string`、後者が `text` ですが、
 [fixture: quotes/labels-after-a-directive-line]
 [fixture: quotes/edge-labels-with-two-dashes]
 [fixture: quotes/edge-labels-with-percent]
+[fixture: quotes/edge-labels-with-percent-between-pipes]
 [fixture: quotes/flow-title-over-lines-before-a-written-end]
 [fixture: quotes/label-over-lines-before-a-direction-line]
 [fixture: quotes/connector-title-over-lines-before-a-direction-line]

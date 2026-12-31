@@ -7,6 +7,7 @@ import type {
   ClassName,
   ClassNamespaceStatement,
   ClassRelationStatement,
+  ClassMemberStatement,
   ClassStatement,
   Node,
   StringLiteral,
@@ -47,7 +48,9 @@ import {
   walk,
 } from "./layout.ts"
 import type { Source } from "./source.ts"
-import { appendItems } from "./collections.ts"
+import { appendItems, findNodes } from "./collections.ts"
+import type { Respelling } from "./spelling.ts"
+import { isAsciiLetter } from "./text-runs.ts"
 import {
   addCssClassRules,
   endOfJoinedStyle,
@@ -1182,4 +1185,47 @@ function addLabelRules(
   )
     return
   rules.set(text.range[0], "space")
+}
+
+/**
+ * Prints each run of spaces and tabs in an annotation after a `:` that
+ * mermaid.js reads as an HTML tag, `<<x   y>>`, as one space (docs/class.md,
+ * Member lines).
+ */
+export function findClassTagAnnotationRespellings(
+  source: Source,
+  map: Map<number, Respelling>,
+): void {
+  for (const node of findNodes(source.root, isMemberStatement)) {
+    const { member } = node
+    if (member?.type !== "ClassAnnotation" || member.name === null) continue
+    const [start, end] = member.name.range
+    const name = source.text.slice(start, end)
+    if (start !== member.range[0] + 2 || !isTagWithoutQuotes(name)) continue
+    let from = start
+    while (from < end) {
+      let to = from
+      while (to < end && isSpaceOrTab(source.text[to])) to++
+      const run = source.text.slice(from, to)
+      if (run !== "" && run !== " ") map.set(from, { end: to, text: " " })
+      from = Math.max(to, from + 1)
+    }
+  }
+}
+
+/** Whether the node is a statement of a member after a class name. */
+function isMemberStatement(node: Node): node is ClassMemberStatement {
+  return node.type === "ClassMemberStatement"
+}
+
+/**
+ * Whether the text after a `<` is read as an HTML tag whose runs of spaces and
+ * tabs all stand between its parts: it starts with an ASCII letter and holds no
+ * quote, whose value would keep its runs, and no `>`, which would end the tag.
+ */
+function isTagWithoutQuotes(text: string): boolean {
+  return (
+    isAsciiLetter(text.charAt(0).toLowerCase()) &&
+    !['"', "'", ">"].some((character) => text.includes(character))
+  )
 }

@@ -1,4 +1,6 @@
+import type { VennStatement } from "@mmd-toolkit/ast"
 import type { AstPath, Doc, ParserOptions } from "prettier"
+import { builders } from "prettier/doc"
 import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
 import type { BlockRules } from "./blocks.ts"
@@ -20,6 +22,7 @@ import {
   significantIndentationOf,
   printAsWritten,
 } from "./lines.ts"
+import { indentsTitleLines } from "./statement-rules.ts"
 import type { Source } from "./source.ts"
 import {
   findTokenEndingBefore,
@@ -40,6 +43,8 @@ import {
   isImplicitVennUnit,
   layoutVennStatement,
 } from "./venn-layout.ts"
+
+const { indent } = builders
 
 /**
  * Prints a flat Venn body one configured step deeper than the header, with
@@ -77,6 +82,18 @@ export function printVenn(
       : Math.min(end, next.range[0])
   }
 
+  /**
+   * The statement `doc`, one level deeper on the later lines of a title: the
+   * indentation of a unit is a text before its first line, so those lines need
+   * one level of their own to stand deeper than the keyword.
+   */
+  function indentTitleLines(statement: VennStatement, doc: Doc): Doc {
+    return statement.type === "VennTitleStatement" &&
+      indentsTitleLines(source, statement.range[0], statement.value)
+      ? indent(doc)
+      : doc
+  }
+
   const block = printBlock(
     units.map((unit, position) =>
       unit.statements.map((statement, index) => {
@@ -97,15 +114,18 @@ export function printVenn(
                 : " "
         return [
           before,
-          printAtoms(
-            source,
-            layoutVennStatement(
+          indentTitleLines(
+            statement,
+            printAtoms(
               source,
-              statement,
-              printedLineEnd(position, statement.range[0]),
-            ),
-            { statement: "", continuation: "" },
-          ).doc,
+              layoutVennStatement(
+                source,
+                statement,
+                printedLineEnd(position, statement.range[0]),
+              ),
+              { statement: "", continuation: "" },
+            ).doc,
+          ),
         ]
       }),
     ),

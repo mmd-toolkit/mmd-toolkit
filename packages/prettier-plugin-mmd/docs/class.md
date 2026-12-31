@@ -1636,24 +1636,36 @@ member-lines/return-type-tabs-kept]
 
 Attribute and annotation lines, in a body or after the `:` of a class name, keep
 their contents as written, apart from the whitespace after a visibility mark
-(see below). An annotation line keeps its runs of spaces and tabs too:
-`A : <<inter   face>>` stays. In a body, `<< y  z >>` stays, since every version
-that counts draws different text and geometry for `<<y z>>`. Collapsing only a
-run of an annotation in a body, or of an annotation after the `:` of a class
-name that mermaid.js draws as text (`A : << inter   face >>`), changes the
+(see below). An annotation line keeps its runs of spaces and tabs too, apart
+from one that mermaid.js reads as an HTML tag (see below):
+`A : << inter   face >>` stays. In a body, `<< y  z >>` stays, since every
+version that counts draws different text and geometry for `<<y z>>`. Collapsing
+only a run of an annotation in a body, or of an annotation after the `:` of a
+class name that mermaid.js draws as text (`A : << inter   face >>`), changes the
 drawing in some of the versions that count: they draw the runs once the
 annotation wraps, and the formatter does not know the width at which it wraps
 (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-That reason does not cover `A : <<inter   face>>`: mermaid.js reads
-`<inter   face>` as an HTML tag, and draws `<>` in every version that counts,
-with the run and without it.
+That reason does not cover an annotation after the `:` that mermaid.js reads as
+an HTML tag: one with an ASCII letter right after `<<` and without a `>` or a
+quote in it. In `<inter   face>` the run stands between two parts of a tag, and
+every version that counts draws the same with the run and without it. Each run
+there is one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives between the
+parts of a tag, which Prettier prints so in HTML: `A : <<inter   face>>` is
+printed `A : <<inter face>>`. The text after a `>` is no part of the tag, and
+the run in the quoted value of `A : <<b title='p  q'>>` is drawn in every
+version that counts, so an annotation with a `>` or a quote keeps its runs like
+one that is drawn as text.
+
+[fixture: member-lines/colon-annotation-runs-collapsed] [fixture:
+member-lines/colon-annotation-tabs-collapsed] [fixture:
+member-lines/colon-annotation-tag-runs-collapsed] [fixture:
+member-lines/colon-annotation-tag-end-or-quote-runs-kept]
 
 [fixture: member-lines/runs-kept] [fixture:
-member-lines/colon-annotation-runs-kept] [fixture:
-member-lines/colon-annotation-tabs-kept] [fixture:
 member-lines/colon-annotation-spaced-font-size-40px-kept] [fixture:
 member-lines/colon-annotation-spaced-tabs-font-size-40px-kept] [fixture:
 member-lines/colon-annotation-spaced-mixed-font-size-40px-kept] [fixture:
@@ -3363,7 +3375,7 @@ spaces at the start of those lines change, as
 - attribute and annotation contents and method-field contents, apart from the
   whitespace after a visibility mark that [Member lines](#member-lines) names,
   and a generic type from `~` to `~`, except the annotation after the `:` of a
-  class name that mermaid.js draws without its text (`A : <<inter   face>>`; see
+  class name that mermaid.js reads as an HTML tag (`A : <<inter   face>>`; see
   [Member lines](#member-lines));
 
 - the whitespace after the `:` of a label of only whitespace, and whether

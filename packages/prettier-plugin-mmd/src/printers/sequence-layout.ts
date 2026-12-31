@@ -35,6 +35,7 @@ import {
   spansKeptBreaks,
 } from "./kept-lines.ts"
 import {
+  indentsTitleLines,
   spaceDirectivesEndingText,
   trimTextAfterKeyword,
   accessibilityRules,
@@ -152,7 +153,10 @@ export function layoutBlockHeader(
  *   continuations align; the lines of an `accDescr { ... }` block are
  *   lines of its text: keep their breaks and align their safe indentation
  *   (docs/sequence.md, Multi-line statements).
- * - A title is laid out by `layoutTitle`.
+ * - A title without a line break that is kept is laid out by `layoutTitle`.
+ *   One that keeps a line break stays as written, or, where
+ *   `indentsTitleLines` names it, is laid out like any statement over several
+ *   lines.
  * - A message has one space before and after its arrow (docs/sequence.md,
  *   Arrow spacing).
  * - A `:` before a text touches what comes before it and has one space
@@ -177,7 +181,8 @@ export function layoutSequenceStatement(
     spansKeptBreaks(source, keptBreaks, start, end)
   if (
     keepsLineBreaks &&
-    (statement.type === "SequenceTitleStatement" ||
+    ((statement.type === "SequenceTitleStatement" &&
+      !indentsTitleLines(source, start, statement.value)) ||
       holdsJoiningRegion(source, start, end))
   ) {
     return {
@@ -187,7 +192,7 @@ export function layoutSequenceStatement(
       lineBreaks: "kept",
     }
   }
-  if (statement.type === "SequenceTitleStatement") {
+  if (statement.type === "SequenceTitleStatement" && !keepsLineBreaks) {
     return layoutTitle(source, statement)
   }
   const values = collectValueNodes(statement, sequenceValueNodeTypes)
@@ -238,6 +243,17 @@ export function layoutSequenceStatement(
       ? findNameGaps(source, statement)
       : []),
   ])
+  // A title over lines: the whitespace at the ends of its text goes, as on one
+  // line (`layoutTitle`).
+  if (statement.type === "SequenceTitleStatement")
+    trimTextAfterKeyword(
+      source,
+      atoms,
+      statement.value.range,
+      "collapsed",
+      undefined,
+      true,
+    )
   const printedAtoms = keepFirstGapLineTails(source, atoms, (from, to) =>
     gapKeepsLineBreak(source, keptBreaks, from, to),
   )

@@ -795,13 +795,15 @@ export function normalizeStyleList(
     listEdits,
   )
   // An insertion at the edge of an atom is the business of the gap rules.
-  const applied = edits.filter((edit) =>
-    atoms.some((atom) =>
-      edit.range[0] === edit.range[1]
-        ? atom.start < edit.range[0] && edit.range[0] < atom.end
-        : atom.start <= edit.range[0] && edit.range[1] <= atom.end,
-    ),
-  )
+  const applied = edits.filter((edit) => {
+    const [from, to] = edit.range
+    // The atoms are in source order and do not overlap.
+    const atom = atoms.at(findFirstIndex(atoms, (item) => item.end >= to))
+    if (atom === undefined) return false
+    return from === to
+      ? atom.start < from && from < atom.end
+      : atom.start <= from && to <= atom.end
+  })
   replaceInAtoms(source, atoms, applied)
   return applied
 }
@@ -2021,6 +2023,35 @@ export function touchingDirectiveEdits(
  */
 export function titleGapRule(source: Source, title: Node): GapRule {
   return isReachedByWhiteSpace(source, ...title.range) ? "single" : "space"
+}
+
+/**
+ * Whether the title statement that starts at `start` is printed with its text
+ * on a later line than its keyword, one level deeper than the statement, as an
+ * `accTitle:` value is: only comment lines that hold text, and no further
+ * `%%`, stand between them, the value holds text outside directives, and no
+ * `white-space` is declared, which draws the indentation. A value of blanks
+ * stays written, so an indentation before it would grow with each formatting.
+ * Any other title is printed by the title rules of its diagram type
+ * (docs/compatibility.md, Structural continuations around comments and
+ * directives).
+ */
+export function indentsTitleLines(
+  source: Source,
+  start: number,
+  title: Node,
+): boolean {
+  if (!source.text.slice(start, title.range[0]).includes("\n")) return false
+  const items = findTriviaBetween(source, start, title.range[0])
+  return (
+    items.length > 0 &&
+    items.every((item) => {
+      const text = source.text.slice(item.range[0] + 2, item.range[1]).trim()
+      return item.type === "Comment" && text !== "" && !text.includes("%%")
+    }) &&
+    textRead(source, ...title.range).trim() !== "" &&
+    !isReachedByWhiteSpace(source, ...title.range)
+  )
 }
 
 /**

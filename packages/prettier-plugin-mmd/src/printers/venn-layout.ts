@@ -20,6 +20,7 @@ import {
   keptTextEdits,
   spaceAfterLeadingDirectivesEdits,
   trimTextAfterKeyword,
+  indentsTitleLines,
   titleGapRule,
 } from "./statement-rules.ts"
 import type { Source } from "./source.ts"
@@ -184,7 +185,8 @@ export function layoutVennStatement(
     return keptAsWritten(start, end)
   if (
     statement.type === "VennTitleStatement" &&
-    hasTriviaBesidesTrailingDirectives(source, start, end)
+    hasTriviaBesidesTrailingDirectives(source, start, end) &&
+    !indentsTitleLines(source, start, statement.value)
   ) {
     // The title stays as written, and each directive that starts its text is
     // followed by one space (docs/compatibility.md, A directive at the start
@@ -343,7 +345,12 @@ export function layoutVennStatement(
     atoms,
     rules,
     outdented: new Set(),
-    lineBreaks: "kept",
+    // The text of a title over lines is one level deeper than its keyword.
+    lineBreaks:
+      statement.type === "VennTitleStatement" &&
+      indentsTitleLines(source, start, statement.value)
+        ? "joined"
+        : "kept",
     // A title consumes one separator. Only an ordinary separator may join;
     // trivia or a kept prefix retains its boundary (docs/venn.md, Title).
     ...(statement.type === "VennTitleStatement" &&
