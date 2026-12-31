@@ -715,14 +715,39 @@ the name is part of it and no comment, so the `@{` touches that name as well:
 names-and-headings/heading-percent-text-trailing-dropped] [test: agentflow:
 U+2029 between a connector name and its data block]
 
-Whitespace before the title is trimmed through a `;` that the line rule ignores:
-`connector style:#x ; [T]` is printed `connector style:#x;[T]`. Prettier prints
-no whitespace before the `[` of an index (`x [ 0 ];` is printed `x[0];`), so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the `[` of a
-title no space before it for spaces and tabs. The semicolon keeps its written
-place against the name.
+A `;` that the line rule ignores right before the title or the data block of a
+heading is dropped, as one that ends a heading without them is: mermaid.js
+removes it before it reads the line, so `connector style:#x ; [T]` is printed
+`connector style:#x["T"]`. The space and `;` before `[T]` suggest a break
+between the name and its title, although the title belongs to that name, as in a
+[mindmap](./mindmap.md#node-text)
+([rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)).
 
-[fixture: names-and-headings/title-after-ignored-semicolon]
+[fixture: names-and-headings/title-after-ignored-semicolon] [fixture:
+names-and-headings/flow-title-after-ignored-semicolon] [fixture:
+names-and-headings/data-block-after-ignored-semicolon] [fixture:
+names-and-headings/title-after-ignored-semicolon-before-comment] [fixture:
+names-and-headings/title-after-ignored-semicolon-after-separator] [test:
+agentflow: a form feed between an ignored `;` and the title of a connector]
+[test: agentflow: U+00A0 between an ignored `;` and the data block of a
+connector]
+
+The `;` stays against the name where the line rule would ignore another `;` of
+the line without it, and the whitespace before the title is trimmed through it:
+`A["style:#x"];connector c ; [T]` is printed `A["style:#x"];connector c;[T]`,
+since the rule would ignore the `;` before `connector`. It also stays where a
+directive stands before it on its line or between it and the title, or where a
+U+2028 or a U+2029 follows it on its line. A `;` in a statement of the body of a
+`flow` is not one of its heading.
+
+[fixture: names-and-headings/title-after-ignored-semicolon-after-separator-kept]
+[fixture:
+names-and-headings/title-after-ignored-semicolon-before-directive-kept]
+[fixture: names-and-headings/title-after-ignored-semicolon-after-directive-kept]
+[fixture: names-and-headings/title-after-ignored-semicolon-in-a-flow-body]
+[test: agentflow: U+2028 between an ignored `;` and the title of a connector]
+[test: agentflow: U+2028 before the title of a flow after an ignored `;`] [test:
+agentflow: U+2028 within the title of a flow after an ignored `;`]
 
 The whitespace at the end of an ordinary single-part name that has neither a
 title nor a data block is dropped in the same way: `flow F` followed by two
@@ -1085,8 +1110,8 @@ line, the whitespace after such a name is printed as written:
 `connector I %%{x}%% end ; %%{y}%%`, `connector I %%{x}%% end ; %% style:#x;`,
 and `connector style:#%%{x}%% end; %% c`. The exception is an ignored `;` that
 the printer puts against the name so that an earlier `;` stays read (see above):
-`A[style:#x]-->direction; connector I %%{x}%% end  ;` followed by two spaces is
-printed `A[style:#x] --> direction; connector I %%{x}%% end;`. Where a `;` that
+`A[style:#x]-->click; connector I %%{x}%% end  ;` followed by two spaces is
+printed `A[style:#x] --> click; connector I %%{x}%% end;`. Where a `;` that
 separates statements as written is dropped after such a name, the spaces and
 tabs before it stay. Where the directive stands apart from the keyword and only
 `;` that the printer drops stand between those spaces and tabs and a comment,
@@ -1518,11 +1543,12 @@ single-space-gaps/link-style-space-before-first-fill-and-stroke-kept]
 
 A directive before the first style has a space on each side, as in
 [flowchart](./flowchart.md#whitespace-between-tokens):
-`style A %%{init: {}}%%fill:red` is printed `style A %%{init: {}}%% fill:red`,
+`style A %%{init: {}}%%fill:red` is printed `style A %%{init: {}}%% fill: red`,
 and every version that counts draws the figure the same. This follows
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have).
-Before such a `fill` or `stroke:` of a `linkStyle`, the statement stays as
-written.
+Before such a `fill` or `stroke:` of a `linkStyle`, no space is added:
+`linkStyle 0 %%{init: {}}%%fill :red` is printed
+`linkStyle 0 %%{init: {}}%%fill: red`.
 
 [fixture: single-space-gaps/style-directive-gap] [fixture:
 single-space-gaps/style-directive-before-the-styles-spaced] [fixture:
@@ -1657,8 +1683,9 @@ statement as well, in a `style`, a `classDef`, and a `linkStyle`, with link
 numbers or with `default`: `classDef k content:'a ,  b';` is printed
 `classDef k content: 'a ,  b'`, and `classDef k content:'a ,  b' %% c` is
 printed `classDef k content: 'a ,  b' %% c`. A directive inside the string or
-between the styles leaves the statement as written, as it does inside any other
-style.
+between the styles does not keep the statement as written:
+`classDef k content:'a %%{init: {}}%% ,  b'` is printed
+`classDef k content: 'a %%{init: {}}%% ,  b'`.
 
 [fixture: single-space-gaps/string-end-kept] [fixture:
 single-space-gaps/string-unclosed-kept] [fixture:
@@ -1774,11 +1801,23 @@ stays as well, and the whitespace after it goes, as in
 [fixture: single-space-gaps/class-def-colon-hex-escape-space-kept] [fixture:
 single-space-gaps/style-colon-hex-escape-space-kept]
 
-The styles of a statement stay as written where a directive or a comment stands
-inside it, before the end of its last style, where a style is all whitespace, or
-where a style holds a line break, U+2028, or U+2029, or its line holds a kept
-`;`. A directive or a comment after the last style is no part of the statement,
-which is formatted as usual (see
+The styles of a statement stay as written where a comment stands inside it,
+before the end of its last style, where a directive stands between the `,` that
+starts a style and its `:`, with only spaces and tabs around it, where a style
+is all whitespace, or where a style holds a line break, U+2028, or U+2029
+outside a directive, or its line holds a kept `;`. Any other directive inside
+the statement does not keep its styles as written: the directive stays where it
+stands, and since mermaid.js reads the styles without it, their gaps are
+printed, except that a `:` keeps the whitespace around it where a directive ends
+the name before it, stands beside it, or starts the value. A directive beside a
+`,` between two styles stays there, and the gap on each side of it is printed as
+it is without the directive: `style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` is
+printed `style A fill: #f00%%{x}%%, %%{y}%% stroke: #333`. A `,` inside a
+directive separates no two styles:
+`style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` is printed
+`style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue`. A directive or a
+comment after the last style is no part of the statement, which is formatted as
+usual (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: single-space-gaps/classdef-first-tab] [fixture:
@@ -1787,8 +1826,8 @@ single-space-gaps/style-comment-and-directive-after-last-style-formatted]
 single-space-gaps/style-first-spaces] [fixture:
 single-space-gaps/styles-inner-gaps] [fixture:
 single-space-gaps/style-comma-before-dropped] [fixture:
-single-space-gaps/style-comma-beside-directive-kept] [test: agentflow: U+2028
-before the comma of a style statement]
+single-space-gaps/style-comma-beside-directive] [test: agentflow: U+2028 before
+the comma of a style statement]
 
 A style that starts with the `:` is printed as any other: one space after the
 `:`, and the runs between its words as one space. Prettier prints one space
@@ -1815,8 +1854,8 @@ of the empty name and `:b` is its value, so it is printed
 `style A fill: red, : :b`; where nothing follows the `:`, as in
 `style A fill:red,:`, no space is added after it. A `linkStyle` prints it so
 too: `linkStyle 0 fill:red,:b` is printed `linkStyle 0 fill: red, : b`. A
-directive between the `,` and the `:` leaves the statement as written, as a
-directive inside any other style does.
+directive between the `,` and the `:`, with only spaces and tabs around it,
+leaves the styles of the statement as written.
 
 [fixture: single-space-gaps/style-colon-after-comma-touching] [fixture:
 single-space-gaps/style-colon-after-comma-spaced] [fixture:
@@ -1995,6 +2034,14 @@ the arrow and the quotes: `A  -->  |"(x  y)"|B` is printed as
 
 [fixture: edge-labels/pipe-label-string-kept]
 
+A string between pipes that holds a `/` after its start, and otherwise what a
+label without quotes holds, is printed without the quotes, as
+[rule 3](./printed-form.md#3-a-spelling) gives under [Quotes](#quotes):
+`A -->|"a/b"| B` is printed `A -->|a/b| B`. With a `%%` in such a label the
+quotes stay, since the label is rejected without them.
+
+[fixture: edge-labels/pipe-label-with-slash-unquoted]
+
 So does a closing pipe that was written apart from the closing quote, unless
 [rule 3](./printed-form.md#3-a-spelling) prints the label without quotes and
 between two arrows as under [Quotes](#quotes), since the documentation's two
@@ -2170,12 +2217,19 @@ whitespace on both sides of & distinguishes a group from one id. `A&B` stays
 without spaces, since every version of mermaid.js that counts reads `A & B` as
 two vertices `A` and `B` instead of one vertex `A&B` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Keep tight id/shape/:::/data suffixes, property Identifiers, actual comma-list
-holes (including empty ends), comma-bearing single ids, occurrences and order. A
-`class` list has no space after its `,`, also beside an empty item
-(`class ,A,,B, c`), as [Single space gaps](#single-space-gaps) says. The `:::`
-that joins an id and its class stays joined: the class is a part of how the
-statement names one vertex, a colon inside a name
+Keep tight id/shape/:::/data suffixes, property Identifiers, comma-bearing
+single ids, occurrences and order. A `class` list has no space after its `,`, as
+[Single space gaps](#single-space-gaps) says. An empty item of that list is left
+out with its comma: `class ,A,,B, c` is printed `class A,B c`. Such a comma
+separates nothing, and every version of mermaid.js that reads an agentflow
+diagram draws the two forms alike (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). A
+list of commas alone is one comma, since the statement needs a list:
+`class ,, c` is printed `class , c`. A comma that ends a directive that is not
+closed stays, since without it the directive takes the id after it:
+`class A,%%{x y,B c` is printed as written. The `:::` that joins an id and its
+class stays joined: the class is a part of how the statement names one vertex, a
+colon inside a name
 ([Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). A style
 target, a class suffix, the second id of a `class` statement and a vertex id
 that contain commas are each one Identifier, and only the grammar's own id lists
@@ -2195,6 +2249,10 @@ property operands are Identifiers, not numbers to rewrite.
 
 [fixture: vertices-and-lists/class-list-holes] [fixture:
 vertices-and-lists/class-list-holes-between-and-at-ends] [fixture:
+vertices-and-lists/class-list-commas-alone] [fixture:
+vertices-and-lists/class-list-holes-beside-directives] [fixture:
+vertices-and-lists/class-list-holes-beside-unclosed-directives] [fixture:
+vertices-and-lists/class-list-holes-before-a-semicolon] [fixture:
 vertices-and-lists/class-id-no-comma-added] [fixture:
 vertices-and-lists/groups-suffixes] [fixture:
 vertices-and-lists/comma-vertex-id] [fixture:
@@ -2222,7 +2280,11 @@ flow/connector heading, with adjacency, directives, aliases, unknown/prototype
 keys, scalar/array/empty/multiline content. Agentflow's later routing and domain
 aliases do not authorize rewriting or merging the YAML. Content-only rejection
 uses the specified opaque reading; a raw rejection has no Db, and delimiter
-failures remain failures.
+failures remain failures. mermaid.js does not remove a comment line inside a
+block of a diagram of up to 50,000 characters, so the line is a part of the
+block and moves as its other lines do.
+
+[fixture: metadata-blocks/comment-line-moved-with-the-block]
 
 [fixture: metadata-blocks/metadata-adjacent] [fixture:
 metadata-blocks/metadata-alias-rewrite-unsafe] [fixture:
@@ -2638,15 +2700,21 @@ a direction statement after a kept U+2028 before its value, in an agentflow
 diagram] [test: U+2028 in a direction statement after a line break in a
 directive before its value, in an agentflow diagram]
 
-Within a statement, agentflow also keeps the separator if the line rule ignores
-a `;` on the line as written or with each U+2028 and U+2029 replaced by a space
-(see [Line separators](./sequence.md#line-separators)). Where the `{` of a
+Within a statement, agentflow also keeps the separator as the other diagram
+types do: where reading the parts it separates as one line would change which
+`;` the line rule ignores, or would leave a direction line (see
+[Line separators](./sequence.md#line-separators)). Where the `{` of a
 description block ends its line, the line break takes the place of a separator
 after it.
 
-[test: agentflow: keeps U+2028 when the written line has an ignored `;`] [test:
-agentflow: keeps U+2028 when only a space would hide a `;`] [test: agentflow:
-drops U+2028 after the `{` of a block whose first line has an ignored `;`]
+[test: agentflow: keeps U+2028 when only a space would hide a `;`] [test:
+agentflow: drops U+2028 after the `{` of a block whose first line has an ignored
+`;`]
+
+As in a flowchart, the separator also stays on a line whose statements stay
+together (see [Semicolons](./flowchart.md#semicolons)).
+
+[test: agentflow: keeps U+2028 when the written line has an ignored `;`]
 
 As in the [flowchart](./flowchart.md#semicolons), no space is written before an
 `end` of a `flow` or of `global` that stays on its line where mermaid.js would
@@ -3107,6 +3175,14 @@ written, also with a directive before the opening brace.
 [fixture: kept-lines/style-before-description-block] [fixture:
 kept-lines/block-opening-gap] [fixture:
 kept-lines/block-opening-gap-before-brace-directive]
+
+As in [a flowchart](./flowchart.md#statements-one-per-line), where the `:` of a
+converted block makes the line rule read the `;` after an earlier block of the
+line, the earlier block is printed as it is where that `;` is read.
+
+[fixture: accessibility/block-padded-before-a-converted-block] [fixture:
+accessibility/block-padded-past-a-directive-before-a-converted-block] [fixture:
+accessibility/block-padded-where-spacing-changes-the-semicolons]
 
 As in [a flowchart](./flowchart.md#statements-one-per-line), where the
 statements of a line stay on one line, as after a `click`, the blocks that have
@@ -3574,13 +3650,16 @@ before a statement and the last `end`] [test: agentflow: U+2029 after the `;`
 after the inner `end` of nested flows, before a statement and the last `end`]
 
 Keep a separating semicolon after a statement or name ending in `accTitle`,
-`accDescr`, `direction`, `click`, `call` or `href`, and after any id ending in
-`direction`, also where only the digits of a number, a `v` and a `*`, or a
-string stand before the word, as in `A --> 1click`, `A --> v*click`, and
-`flow "a"click`, but not where the word is part of a longer id, as in
-`A --> a-click`: in every version that counts, a line break in place of the
-separating semicolon changes the drawing of `A --> direction; TB` and of
-`accTitle ; :`, and `call` and `B` on lines of their own are rejected (see
+`accDescr`, `click`, `call` or `href`, and, where a direction value (`TB`, `BT`,
+`RL`, `LR`, or `TD`) is the next text after it, after one ending in `direction`,
+since with a line break there mermaid.js would read a direction line. Without a
+value, `A --> direction; B` puts `B` on a line of its own. The `;` is kept also
+where only the digits of a number, a `v` and a `*`, or a string stand before the
+word, as in `A --> 1click`, `A --> v*click`, and `flow "a"click`, but not where
+the word is part of a longer id, as in `A --> a-click`: in every version that
+counts, a line break in place of the separating semicolon changes the drawing of
+`A --> direction; TB` and of `accTitle ; :`, and `call` and `B` on lines of
+their own are rejected (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 After the digits of a number, `accTitle` and `accDescr` keep it only where the
 next statement starts with `:`: `A --> 1accDescr;:` stays on one line, and
@@ -3603,6 +3682,7 @@ only and adds `fill:none` to the link, and with the block on a line of its own
 the link takes the fill that `themeCSS` gives the links.
 
 [fixture: kept-lines/word-separator-kept] [fixture:
+kept-lines/direction-before-other-text] [fixture:
 kept-lines/word-after-a-number-separator-kept] [fixture:
 kept-lines/word-after-a-v-separator-kept] [fixture:
 kept-lines/word-after-a-string-separator-kept] [fixture:
@@ -3625,14 +3705,18 @@ kept-lines/acc-descr-after-a-number-separator-split] [fixture:
 kept-lines/acc-descr-after-a-number-before-a-member-colon-split] [corpus
 fixture: agentflow/gram-empty-description-splits-interpolate-spaces]
 
-A semicolon that terminates an unclosed directive stays where written. Keep
+Where a directive that is not closed, with one word after its name, stands alone
+on its line outside a `flow` and a `global`, the semicolon that follows it is
+dropped, as in `%%{wrap foo;`: the directive then also takes the line break and
+the whitespace after it, and every version that counts draws the two the same. A
+semicolon that terminates any other unclosed directive stays where written. Keep
 complete values and comments when they cross a kept line, and keep U+2028/U+2029
 where they delimit the text on which the semicolon rule operates, since
 replacing U+2028 with a space changes the drawing. Agentflow's `end` and
 `global` do not consume LF, and its real comments need none of flowchart's
 handling of percent text read as a vertex.
 
-[fixture: kept-lines/open-directive-semicolon] [corpus fixture:
+[fixture: kept-lines/unclosed-directive-alone-dropped] [corpus fixture:
 agentflow/lex-style-trigger-ls-segment]
 
 Input (escaped): `"agentflow-beta TB\nA[Style:#x;y]"`.
@@ -3849,9 +3933,11 @@ directives/quoted-label-directive-touching-quote-kept] [fixture:
 agentflow/directives/directive-star-interior-moved]
 
 Keep the content of a directive that is not closed, and the semicolons that stop
-a directive. Name text and the padding before a label comment that the label
-goes on after override generic gap collapse. Token-internal directives remain
-specified failures; formatting never repairs accepted text or data placements.
+a directive, but the one that [Kept lines](#kept-lines) drops after a directive
+alone on its line. Name text and the padding before a label comment that the
+label goes on after override generic gap collapse. Token-internal directives
+remain specified failures; formatting never repairs accepted text or data
+placements.
 
 [fixture: directives/directive-eof]
 
@@ -4425,19 +4511,22 @@ agentflow-beta TB
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-The spaces and tabs at the end of a line of text are dropped, as the row The end
-of a line of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
-since the figure of every version that counts is the same without them (see
+The spaces, tabs, and form feeds at the end of a line of text are dropped, since
+the figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where the Db of the pinned version holds them at the end of a line, the change
-is an exception of the kind that
+Spaces and tabs are dropped as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, and a form
+feed is printed as a space is there, as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says. Where the Db of the pinned version holds them at the end of a line, the
+change is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. A run of spaces and tabs before a closed directive that only other
-directives or the `}` of the block follow on its line becomes one space, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. A U+2028 or a U+2029 does not end
-a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line.
+defines. A run of spaces, tabs, and form feeds before a closed directive that
+only other directives or the `}` of the block follow on its line becomes one
+space, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one
+space before a comment after something on its line. A U+2028 or a U+2029 does
+not end a line of the text, so one between parts of the text stays as written,
+with the spaces and tabs between it and the text before it on its line.
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
@@ -4456,12 +4545,13 @@ among that whitespace and text stands on the line of the `{`. The block stays as
 written, though, after another `;` with only whitespace and directives between
 them. Where the block does not stay as written and no directive follows the `;`,
 one space stands before the `}` where whitespace stood on either side of the
-`;`. The formatter keeps other whitespace at the end of a line of text, such as
-a no-break space, as written where the block keeps its braces and something
-other than whitespace follows it before the `}`. Elsewhere, and where the only
-line of text stands on the line of the `{`, it prints it as it prints spaces and
-tabs there. At the end of a line of text other than the last, a no-break space
-and a U+3000 change the accessible text, so they stay as written.
+`;`. The formatter keeps a whitespace character other than a space, a tab, or a
+form feed at the end of a line of text, such as a no-break space, as written
+where the block keeps its braces and something other than whitespace follows it
+before the `}`. Elsewhere, and where the only line of text stands on the line of
+the `{`, it prints it as it prints spaces and tabs there. At the end of a line
+of text other than the last, a no-break space and a U+3000 change the accessible
+text, so they stay as written.
 
 [test: accessibility blocks: agentflow runs before an ignored semicolon that
 text follows] [test: accessibility blocks: agentflow runs before an ignored
@@ -4930,7 +5020,7 @@ agentflow-beta TB
   G[`md`]
   H -- text --> I
   H -- text --> I
-  J -->|"a/b"| K
+  J -->|a/b| K
   flow F1["title"]
     E1
   end

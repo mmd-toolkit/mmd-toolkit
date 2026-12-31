@@ -213,8 +213,8 @@ note 01 {
 [journey](./journey.ja.md#1-行に-1-文)も、各文を自分の行に印字します。
 ほかの規則が書かれたまま残す所は別です。
 共通の後続文と、後続の文字を取り込む行内データは、下で述べます。
-隠れた形か `;` を含む行は、
-[Hidden forms](#hidden-forms) と [Semicolons](#semicolons) を参照してください。
+隠れた形を含む行は [Hidden forms](#hidden-forms) を、
+`;` があって文をまとめて残す行は [Semicolons](#semicolons) を参照してください。
 最上位の `tf` 文 2 つ、または最上位の `rf` 文 2 つを入れ替えると、
 図が変わります。
 `accTitle` 行 2 つ、`accDescr` 行 2 つ、
@@ -2194,15 +2194,17 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-子の本文の開始境界も保護行に残し、次の整形で分かれ方が変わるのを防ぎます。
 文法上のセミコロンがないため `verbatimStyleLines` は `false` です。
 `style` や `classDef` だけでは行全体を固定しません。
 
-閉じたディレクティブの外にあって残る `;` を含む行は、
-その行の文をまとめて残します。
-ただし、説明ブロックの所で分ける場合は別で、`accDescr {x`、改行、
-`y;} tf 17 evt End` は、`tf 17 evt End` を自分の行に印字します。
-これと、閉じたディレクティブの中の `;` については、
+閉じたディレクティブの外にあって残る `;` を含む行は、文の間で分けます。
+ただし、
+[`;` を含む行](./compatibility.ja.md#-を含む行)でまとめて残す行は除きます。
+`tf 01 evt Alpha "style:#x" ;rf 02 cmd Beta` は 2 行に印字し、
+`;` は 1 行目の終わりに置きます。
+`accDescr {x`、改行、`y;} tf 17 evt End` は、
+`tf 17 evt End` を自分の行に印字します。
+閉じたディレクティブの中の `;` については、
 [`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 
 [fixture: eventmodeling/semicolons/description-block-end-line-splits-next-statement]
@@ -2219,7 +2221,7 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 
 [fixture: eventmodeling/semicolons/no-grammar-semicolon-style-word-line-formats]
 
-[fixture: eventmodeling/semicolons/gwt-protected-opening-kept]
+[fixture: eventmodeling/semicolons/gwt-block-comment-semicolon-split]
 
 [fixture: eventmodeling/semicolons/metadata-across-selected-semicolon-gap-exact]
 
@@ -2243,7 +2245,8 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 
 ```mmd
 eventmodeling
-tf 01 evt Alpha "style:#x"; rf 02 cmd Beta
+tf 01 evt Alpha "style:#x";
+rf 02 cmd Beta
 ```
 
 ### Blank lines
