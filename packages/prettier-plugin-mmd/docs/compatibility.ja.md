@@ -12641,7 +12641,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: class/member-lines/colon-annotation-spaced-mixed-kept]
   [fixture: class/member-lines/colon-annotation-spaced-mixed-font-size-28px-kept]
 
-- state 図の、別名の定義の 2 つ目の説明と、説明を 2 つ以上持つ状態の説明で、
+- state 図の、説明を 2 つ以上持つ状態の説明（別名の定義の 2 つ目の説明を含む）で、
   テキストが `flowchart.htmlLabels` を `false` にする場合。
   対象にする版の一部は、すべての空白を残す SVG のテキストとして描きます。
   それぞれを、その設定で、空白 2 つの連なりと空白 1 つで、

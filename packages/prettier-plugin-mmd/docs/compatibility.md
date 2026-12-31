@@ -12656,8 +12656,8 @@ These stay as written:
   class/member-lines/colon-annotation-spaced-mixed-kept] [fixture:
   class/member-lines/colon-annotation-spaced-mixed-font-size-28px-kept]
 
-- The second description of an alias definition, and the descriptions of a state
-  that has two or more, in a state diagram, where the text sets
+- The descriptions of a state that has two or more, the second description of an
+  alias definition among them, in a state diagram, where the text sets
   `flowchart.htmlLabels` to `false`: some of the versions that count draw them
   as SVG text that keeps every space. Each was drawn with a run of two spaces
   and with one space, with that setting, in every version that counts, and the

@@ -15,6 +15,7 @@ import {
   findAttributeColor,
 } from "./attribute-selectors.ts"
 import { isGeneratedSubgraphId } from "./flowchart-clusters.ts"
+import { lineStartOf } from "./kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
 import {
   editsBesides,
@@ -965,25 +966,24 @@ function collectStateDescriptions(source: Source, found: FoundText[]): void {
   // The start of the line whose rest the oldest versions read as a comment.
   let commentLine = -1
 
-  /** Counts `count` descriptions of the state `name`, one of them `text`. */
-  function add(name: string, count: number, text: Node | null): void {
+  /** Counts `text` as a description of the state `name`. */
+  function add(name: string, text: Node): void {
     let state = descriptions.get(name)
     if (state === undefined) {
       state = { count: 0, ranges: [] }
       descriptions.set(name, state)
     }
-    state.count += count
-    if (text !== null) state.ranges.push(text.range)
+    state.count++
+    state.ranges.push(text.range)
   }
 
   /**
    * Whether every version that counts reads the description at `range` as one.
    */
   function isReadAsDescription(range: Range): boolean {
-    if (bodies > 0) return true
-    return (
-      !isInCommentedRest(range[0]) && !startsWithTouchingPercents(source, range)
-    )
+    // A composite state that opens in the rest of such a line is a comment too.
+    if (isInCommentedRest(range[0])) return false
+    return bodies > 0 || !startsWithTouchingPercents(source, range)
   }
 
   /**
@@ -991,7 +991,7 @@ function collectStateDescriptions(source: Source, found: FoundText[]): void {
    * word, or in that statement.
    */
   function isInCommentedRest(offset: number): boolean {
-    return source.text.lastIndexOf("\n", offset) + 1 === commentLine
+    return lineStartOf(source, offset) === commentLine
   }
 
   traverseNodes(source.root, {
@@ -1003,7 +1003,7 @@ function collectStateDescriptions(source: Source, found: FoundText[]): void {
           node.type === "StateTransitionStatement") &&
         startsWithPercentWord(source, node)
       ) {
-        commentLine = source.text.lastIndexOf("\n", node.range[0]) + 1
+        commentLine = lineStartOf(source, node.range[0])
       }
       if (
         node.type === "StateDefinitionStatement" &&
@@ -1011,19 +1011,21 @@ function collectStateDescriptions(source: Source, found: FoundText[]): void {
         node.reference.state.type === "Identifier"
       ) {
         if (isReadAsDescription(node.description.range))
-          add(node.reference.state.name, 1, node.description)
+          add(node.reference.state.name, node.description)
       } else if (
         node.type === "StateAliasDefinitionStatement" &&
         node.id !== null &&
+        // Each composite state and region has a state of its own of this id.
+        node.id.value !== "[*]" &&
         // The oldest versions read a comment after the id as a part of it.
         findCommentAfterAliasId(source, node) === null &&
         !isInCommentedRest(node.range[0])
       ) {
         // A string of only whitespace gives no description by itself.
         if (node.description.value.trim() !== "")
-          add(node.id.value, 1, node.description)
+          add(node.id.value, node.description)
         if (node.secondDescription !== null)
-          add(node.id.value, 1, node.secondDescription)
+          add(node.id.value, node.secondDescription)
       }
     },
     leaveNode(node) {

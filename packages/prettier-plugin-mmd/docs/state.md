@@ -1474,10 +1474,14 @@ printed so. Outside the body of a composite state or of an alias definition,
 that leaves out a description that starts with a `%%` that touches its `:`,
 which mermaid.js 10.9.8 and 11.7.0 read as a comment, and the descriptions on a
 line of the top level from a statement that starts with a `%` word on, since
-some of the versions that count read the rest of that line as a comment. It also
-leaves out the string of an alias definition whose id a `%%` comment follows on
-its line, since mermaid.js 10.9.8 to 11.14.0 read the comment as a part of the
-id.
+some of the versions that count read the rest of that line as a comment (a line
+break inside a directive ends no line there, and the body of a composite state
+that opens on such a line is read with it). It also leaves out the string of an
+alias definition whose id a `%%` comment follows on its line, since mermaid.js
+10.9.8 to 11.14.0 read the comment as a part of the id. It leaves out the
+strings of an alias definition whose id is `[*]` too: each composite state and
+region has a state of its own of that id, and the formatter does not tell them
+apart.
 
 The runs stay in a text that sets `flowchart.htmlLabels` to `false`, where some
 of the versions that count draw every space (see
@@ -1499,6 +1503,13 @@ descriptions-and-labels/several-descriptions-html-labels-false-runs-kept]
 [fixture:
 descriptions-and-labels/several-descriptions-percent-after-colon-runs-kept]
 [fixture:
+descriptions-and-labels/several-descriptions-percent-word-directive-line-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-percent-word-directive-line-alias-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-commented-composite-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-start-alias-runs-kept]
+[fixture:
 descriptions-and-labels/several-descriptions-percent-word-line-runs-kept]
 [fixture: aliases/description-string-followed-by-comment-runs-kept] [fixture:
 aliases/description-string-after-percent-word-runs-kept] [fixture:
@@ -1506,7 +1517,16 @@ aliases/blank-string-runs-kept] [fixture:
 descriptions-and-labels/several-descriptions-theme-css-runs-kept] [fixture:
 descriptions-and-labels/several-descriptions-directive-runs-kept] [fixture:
 descriptions-and-labels/several-descriptions-pre-runs-kept] [test: a U+2028
-keeps the runs of a description of a state with two]
+keeps the runs of a description of a state with two] [fixture:
+descriptions-and-labels/several-descriptions-textarea-runs-kept] [fixture:
+descriptions-and-labels/several-descriptions-listing-runs-kept] [fixture:
+descriptions-and-labels/several-descriptions-xmp-runs-kept] [fixture:
+descriptions-and-labels/several-descriptions-plaintext-runs-kept] [fixture:
+descriptions-and-labels/several-descriptions-white-space-collapse-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-style-statement-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-frontmatter-runs-kept]
+[test: a U+2029 keeps the runs of a description of a state with two]
 
 A description of only whitespace keeps the whitespace after its `:`: `A : `
 gives no description, while `A :` is rejected.
@@ -2098,12 +2118,13 @@ of an alias that a directive ends with blanks on a U+2028 line] [test: a second
 description of an alias with blanks around its text and a directive on a U+2028
 line]
 
-Each run of spaces and tabs inside the second description is printed as one
-space, with the exceptions that
-[Descriptions and labels](#descriptions-and-labels) names for a state with two
-or more descriptions. Where a run stays, the one before a directive that a
-U+2028 or a U+2029 cuts is printed as one space where the drawing does not show
-the run (see
+In a state that has two or more descriptions, counted as
+[Descriptions and labels](#descriptions-and-labels) says, each run of spaces and
+tabs inside the second description is printed as one space, with the exceptions
+that the section names. In a state that has fewer, and in a description that is
+not counted, the runs stay as written. Where a run stays, the one before a
+directive that a U+2028 or a U+2029 cuts is printed as one space where the
+drawing does not show the run (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)).
 The directives that end it are printed with one space before each that has
 spaces or tabs before it, and the spaces and tabs after the last one are left

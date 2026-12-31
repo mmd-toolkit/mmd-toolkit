@@ -626,6 +626,11 @@ const examples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  A: x  \u2028  z\n  A: c\n",
   ],
   [
+    "a U+2029 keeps the runs of a description of a state with two",
+    "stateDiagram-v2\nA: x  \u2029  z\nA: c\n",
+    "stateDiagram-v2\n  A: x  \u2029  z\n  A: c\n",
+  ],
+  [
     "U+2028 before a fork mark in brackets stays",
     "stateDiagram-v2\nstate a\u2028[[fork]]\n",
     "stateDiagram-v2\n  state a\u2028[[fork]]\n",

@@ -1628,16 +1628,21 @@ mermaid.js 10.9.8 と 11.7.0 がコメントとして読むので除きます。
 最上位の行で `%` の語で始まる文より後の説明は、
 対象にする版の一部がその行の残りをコメントとして読むので、
 その文の説明も含めて除きます。
+この行は、ディレクティブの中の改行では終わりません。
+その行で開く複合状態の本体も、同じように読まれます。
 同じ行で id の後に `%%` コメントが続く別名の定義の文字列も除きます。
 mermaid.js 10.9.8 から 11.14.0 は、そのコメントを id の一部として読むからです。
+id が `[*]` の別名の定義の文字列も除きます。
+その id の状態は複合状態と領域ごとに別にあり、整形はそれを区別しないからです。
 
 テキストが `flowchart.htmlLabels` を `false` にするときは、連なりを残します。
 対象にする版の一部が空白をすべて描くからです（詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 `classDef` か `style` が `white-space` か `white-space-collapse`
 を宣言するときと、
-frontmatter かディレクティブの宣言する `white-space`
-が説明に届くときも残します。
+frontmatter かディレクティブが `white-space` か `white-space-collapse`
+を宣言していて、
+それが説明に届くときも残します。
 次の説明も残します。
 ディレクティブ、U+2028、U+2029 を含む説明。
 `<pre>`、`<textarea>`、`<listing>`、`<xmp>`、`<plaintext>` のある説明。
@@ -1651,6 +1656,10 @@ frontmatter かディレクティブの宣言する `white-space`
 [fixture: descriptions-and-labels/several-descriptions-attribute-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-formula-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-percent-after-colon-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-percent-word-directive-line-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-percent-word-directive-line-alias-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-commented-composite-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-start-alias-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-percent-word-line-runs-kept]
 [fixture: aliases/description-string-followed-by-comment-runs-kept]
 [fixture: aliases/description-string-after-percent-word-runs-kept]
@@ -1659,6 +1668,14 @@ frontmatter かディレクティブの宣言する `white-space`
 [fixture: descriptions-and-labels/several-descriptions-directive-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-pre-runs-kept]
 [test: a U+2028 keeps the runs of a description of a state with two]
+[fixture: descriptions-and-labels/several-descriptions-textarea-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-listing-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-xmp-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-plaintext-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-white-space-collapse-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-style-statement-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-frontmatter-runs-kept]
+[test: a U+2029 keeps the runs of a description of a state with two]
 
 空白だけの説明は、`:` の後の空白を残します。
 `A : ` は説明を与えませんが、`A :` は拒否されるからです。
@@ -2302,10 +2319,10 @@ mermaid.js が行末の `;` を無視するかどうかが変わるためです�
 [test: a second description of an alias that a directive ends with blanks on a U+2028 line]
 [test: a second description of an alias with blanks around its text and a directive on a U+2028 line]
 
-2 つ目の説明の中の空白とタブの連なりは、空白 1 つで印字します。
-例外は、
-説明を 2 つ以上持つ状態について
-[説明とラベル](./state.ja.md#説明とラベル)が挙げるとおりです。
+[説明とラベル](./state.ja.md#説明とラベル)の数え方で説明を 2 つ以上持つ状態では、
+2 つ目の説明の中の空白とタブの連なりを、空白 1 つで印字します。
+例外は、その節が挙げるとおりです。
+それより少ない状態と、数えない説明では、連なりは書かれたままです。
 連なりが残るところでも、U+2028 か U+2029 が切るディレクティブの前の空白は、
 図に連なりが現れなければ、
 1 つで印字します（詳しくは
