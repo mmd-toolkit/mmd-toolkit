@@ -1608,6 +1608,21 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
  */
 const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
+    "U+2028 between an ignored `;` and the title of a subgraph",
+    "flowchart TD\nsubgraph style:#x ;\u2028[T]\nA\nend\n",
+    "flowchart TD\n  subgraph style:#x ;\u2028[T]\n    A\n  end\n",
+  ],
+  [
+    "U+2028 within the text of a subgraph title after an ignored `;`",
+    "flowchart TD\nsubgraph style:#x ;[T\u2028U]\nA\nend\n",
+    "flowchart TD\n  subgraph style:#x;[T\u2028U]\n    A\n  end\n",
+  ],
+  [
+    "U+2028 between a subgraph title and its bracket after an ignored `;`",
+    "flowchart TD\nsubgraph style:#x ;[T\u2028]\nA\nend\n",
+    "flowchart TD\n  subgraph style:#x;[T\u2028]\n    A\n  end\n",
+  ],
+  [
     "U+2029 that starts the line of an `end` and its direction statement",
     "flowchart TB\nsubgraph f\nA\n\u2029end; x direction TB\n",
     "flowchart TB\n  subgraph f\n    A\n  end\n  ; x direction TB\n",

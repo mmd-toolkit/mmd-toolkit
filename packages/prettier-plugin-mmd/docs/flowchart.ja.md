@@ -1853,6 +1853,8 @@ mermaid.js はそれを subgraph のメンバーに入れます。
 
 文の中にある `;` は、mermaid.js が一部の行で読み飛ばすもので、その位置に残し、
 その行も残します（[1 行に 1 文](#1-行に-1-文)を参照）。
+ただし、サブグラフのタイトルの前の `;` のうち、
+[subgraph のヘッダー](#subgraph-のヘッダー)が落とすものは除きます。
 
 [fixture: semicolons/compat-ignored-semicolon-in-label]
 [fixture: semicolons/compat-ignored-semicolon-in-string]
@@ -7382,6 +7384,22 @@ Prettier は `x [ 0 ];` を `x[0];` と印字します。
 [fixture: subgraph-header/title-whitespace-before-dropped]
 [fixture: subgraph-header/title-touches-name]
 [fixture: subgraph-header/title-touches-name-kinds]
+
+タイトルのすぐ前にある、行の規則が無視する `;` は、
+行の中でその前にディレクティブがなく、行の中でその後に U+2028 も U+2029 もなく、
+それを取り除いても規則が行の別の `;` を無視しないときに落とします。
+mermaid.js は行を読む前にこの `;` を取り除くので、
+`subgraph style:#x ; [T]` は `subgraph style:#x[T]` と印字します。
+`[T]` の前の空白と `;` は、名前とタイトルが切れているように見せますが、
+タイトルはその名前のものです。
+[mindmap](./mindmap.ja.md#ノードのテキスト)
+と同じ扱いです（[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)）。
+
+[fixture: subgraph-header/title-after-ignored-semicolon]
+[fixture: subgraph-header/title-after-ignored-semicolon-after-directive-kept]
+[test: U+2028 between an ignored `;` and the title of a subgraph]
+[test: U+2028 between a subgraph title and its bracket after an ignored `;`]
+[test: U+2028 within the text of a subgraph title after an ignored `;`]
 
 mermaid.js はどちらの形も同じに読むので、形を強いるものはありません。
 ノードのラベルの `[` は id に接します（`A[t]`）。

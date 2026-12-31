@@ -715,14 +715,39 @@ the name is part of it and no comment, so the `@{` touches that name as well:
 names-and-headings/heading-percent-text-trailing-dropped] [test: agentflow:
 U+2029 between a connector name and its data block]
 
-Whitespace before the title is trimmed through a `;` that the line rule ignores:
-`connector style:#x ; [T]` is printed `connector style:#x;[T]`. Prettier prints
-no whitespace before the `[` of an index (`x [ 0 ];` is printed `x[0];`), so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the `[` of a
-title no space before it for spaces and tabs. The semicolon keeps its written
-place against the name.
+A `;` that the line rule ignores right before the title or the data block of a
+heading is dropped, as one that ends a heading without them is: mermaid.js
+removes it before it reads the line, so `connector style:#x ; [T]` is printed
+`connector style:#x["T"]`. The space and `;` before `[T]` suggest a break
+between the name and its title, although the title belongs to that name, as in a
+[mindmap](./mindmap.md#node-text)
+([rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)).
 
-[fixture: names-and-headings/title-after-ignored-semicolon]
+[fixture: names-and-headings/title-after-ignored-semicolon] [fixture:
+names-and-headings/flow-title-after-ignored-semicolon] [fixture:
+names-and-headings/data-block-after-ignored-semicolon] [fixture:
+names-and-headings/title-after-ignored-semicolon-before-comment] [fixture:
+names-and-headings/title-after-ignored-semicolon-after-separator] [test:
+agentflow: a form feed between an ignored `;` and the title of a connector]
+[test: agentflow: U+00A0 between an ignored `;` and the data block of a
+connector]
+
+The `;` stays against the name where the line rule would ignore another `;` of
+the line without it, and the whitespace before the title is trimmed through it:
+`A["style:#x"];connector c ; [T]` is printed `A["style:#x"];connector c;[T]`,
+since the rule would ignore the `;` before `connector`. It also stays where a
+directive stands before it on its line or between it and the title, or where a
+U+2028 or a U+2029 follows it on its line. A `;` in a statement of the body of a
+`flow` is not one of its heading.
+
+[fixture: names-and-headings/title-after-ignored-semicolon-after-separator-kept]
+[fixture:
+names-and-headings/title-after-ignored-semicolon-before-directive-kept]
+[fixture: names-and-headings/title-after-ignored-semicolon-after-directive-kept]
+[fixture: names-and-headings/title-after-ignored-semicolon-in-a-flow-body]
+[test: agentflow: U+2028 between an ignored `;` and the title of a connector]
+[test: agentflow: U+2028 before the title of a flow after an ignored `;`] [test:
+agentflow: U+2028 within the title of a flow after an ignored `;`]
 
 The whitespace at the end of an ordinary single-part name that has neither a
 title nor a data block is dropped in the same way: `flow F` followed by two

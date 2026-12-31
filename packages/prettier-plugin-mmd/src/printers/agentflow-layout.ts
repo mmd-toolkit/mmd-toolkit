@@ -62,6 +62,7 @@ import type { ItemRun } from "./gap.ts"
 import {
   endsEntityName,
   findCommentAfter,
+  isBeforeHeadingSuffix,
   isDroppedSemicolon,
   isIgnoredByLineRule,
   keepsStyleTerminator,
@@ -411,7 +412,9 @@ export function layoutContainerHeader(
         (token) =>
           token.type === "IgnoredSemicolon" &&
           (read.has(token.range[0]) ||
-            isReadOnSplitLine(source, token.range[0])),
+            isReadOnSplitLine(source, token.range[0]) ||
+            (isBeforeHeadingSuffix(source, token.range[0]) &&
+              isDroppedSemicolon(source, token.range[0]))),
       )
       .map((token) => token.range),
     atoms: layout.atoms.filter(

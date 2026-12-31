@@ -761,15 +761,41 @@ mermaid.js の文書ではデータブロックの `@{` を、
 [fixture: names-and-headings/heading-percent-text-trailing-dropped]
 [test: agentflow: U+2029 between a connector name and its data block]
 
-タイトルの前の空白は、行の規則が無視する `;` を挟んでいても除きます。
-`connector style:#x ; [T]` は `connector style:#x;[T]` と印字します。
-Prettier は、
-添字の `[` の前に空白を置かずに印字する（`x [ 0 ];` を `x[0];`
-と印字する）ので、[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-タイトルの `[` の前の空白とタブを除く形を与えます。
-セミコロンは、名前との位置関係を保ちます。
+見出しのタイトルかデータブロックのすぐ前にある、行の規則が無視する `;` は、
+どちらも無い見出しの末尾のものと同じく落とします。
+mermaid.js は行を読む前にこの `;` を取り除くので、
+`connector style:#x ; [T]` は `connector style:#x["T"]` と印字します。
+`[T]` の前の空白と `;` は、名前とタイトルが切れているように見せますが、
+タイトルはその名前のものです。
+[mindmap](./mindmap.ja.md#ノードのテキスト)
+と同じ扱いです（[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)）。
 
 [fixture: names-and-headings/title-after-ignored-semicolon]
+[fixture: names-and-headings/flow-title-after-ignored-semicolon]
+[fixture: names-and-headings/data-block-after-ignored-semicolon]
+[fixture: names-and-headings/title-after-ignored-semicolon-before-comment]
+[fixture: names-and-headings/title-after-ignored-semicolon-after-separator]
+[test: agentflow: a form feed between an ignored `;` and the title of a connector]
+[test: agentflow: U+00A0 between an ignored `;` and the data block of a connector]
+
+それを取り除くと行の規則が行の別の `;` を無視するところでは、名前に付けて残し、
+タイトルの前の空白は、その `;` を挟んでいても除きます。
+`A["style:#x"];connector c ; [T]` は、
+規則が `connector` の前の `;` を無視するようになるので、
+`A["style:#x"];connector c;[T]` と印字します。
+同じ行で `;` より前か、`;` とタイトルの間にディレクティブがあるときと、
+同じ行で `;` より後に U+2028 か U+2029 があるときも残します。
+`flow` の本体の文にある `;` は、その見出しのものではありません。
+
+[fixture: names-and-headings/title-after-ignored-semicolon-after-separator-kept]
+[fixture:
+names-and-headings/title-after-ignored-semicolon-before-directive-kept]
+[fixture:
+names-and-headings/title-after-ignored-semicolon-after-directive-kept]
+[fixture: names-and-headings/title-after-ignored-semicolon-in-a-flow-body]
+[test: agentflow: U+2028 between an ignored `;` and the title of a connector]
+[test: agentflow: U+2028 before the title of a flow after an ignored `;`]
+[test: agentflow: U+2028 within the title of a flow after an ignored `;`]
 
 タイトルもデータブロックもない通常の 1 つの部分からなる名前では、
 末尾の空白も同じように落とします。
