@@ -21145,9 +21145,9 @@ written between a closed directive and the one that is not closed after it is
 printed as one space, as between
 [two directives that touch each other](#directives-that-touch-each-other). Where
 the text between two words takes one space as a whole, as after `section` in a
-Gantt chart and after `classDef` in a quadrant chart, the one space stands
-before the first directive and the two directives touch:
-`section%%{x}%% %%{y: w S` is printed `section %%{x}%%%%{y: w S`.
+Gantt chart and after `classDef` in a quadrant chart, and none is written before
+the first directive, the one space is printed there and the two directives
+touch: `section%%{x}%% %%{y: w S` is printed `section %%{x}%%%%{y: w S`.
 
 [fixture: class/member-bodies/compat-unclosed-directive-after-quoted-name]
 [fixture:

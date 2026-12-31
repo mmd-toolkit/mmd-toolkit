@@ -21159,8 +21159,10 @@ state 図の `A   -->   B %%{wrap foo`、改行、`C   -->   D` は、`A --> B`�
 [互いに接するディレクティブ](#互いに接するディレクティブ)の間と同じく、
 空白 1 つになります。
 2 つの語の間の隙間全体を空白 1 つにする所（gantt 図の `section` の後や、
-quadrant chart の `classDef` の後）では、
-その空白 1 つが最初のディレクティブの前に立ち、2 つのディレクティブは接します。
+quadrant chart の `classDef` の後）で、
+最初のディレクティブの前に空白を書いていないときは、
+その空白 1 つを最初のディレクティブの前に印字し、
+2 つのディレクティブは接します。
 `section%%{x}%% %%{y: w S` は `section %%{x}%%%%{y: w S` と印字します。
 
 [fixture: class/member-bodies/compat-unclosed-directive-after-quoted-name]
