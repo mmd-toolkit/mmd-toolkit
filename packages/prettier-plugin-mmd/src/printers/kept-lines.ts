@@ -5079,14 +5079,15 @@ function withoutWhitespace(
 /**
  * Whether writing `edit` beside `others` changes which `;` the line rule
  * ignores in the statement of several lines from `start` to `end`, whose
- * lines are joined where their line breaks are not in `kept`. The form of a
- * link label is decided with this (docs/flowchart.md, Link label form).
+ * lines are joined where their line breaks are in `joined`; the others stay.
+ * The form of a link label is decided with this (docs/flowchart.md, Link label
+ * form).
  */
 export function changesSemicolonsOfJoinedLines(
   source: Source,
   start: number,
   end: number,
-  kept: ReadonlySet<number>,
+  joined: ReadonlySet<number>,
   others: readonly TextEdit[],
   edit: TextEdit,
 ): boolean {
@@ -5100,9 +5101,9 @@ export function changesSemicolonsOfJoinedLines(
         index > 0,
         index < read.length - 1,
       )
-      if (line.breakBefore === null || kept.has(line.breakBefore))
-        appendItems(printed, copySegments(segments))
-      else appendLine(printed, segments, joint)
+      if (line.breakBefore !== null && joined.has(line.breakBefore))
+        appendLine(printed, segments, joint)
+      else appendItems(printed, copySegments(segments))
     }
     const before = others.reduce<readonly ReadableSegment[]>(
       replaceInSegments,

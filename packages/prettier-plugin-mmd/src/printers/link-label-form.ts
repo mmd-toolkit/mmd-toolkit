@@ -415,7 +415,8 @@ function findWhitespaceRuns(
  * Whether the other form of a link, written by `edit` beside the forms in
  * `chosen`, changes which `;` the line rule ignores: the two forms of a link
  * have their spaces at other places (docs/flowchart.md, Link label form). A
- * statement of several lines is compared as printed, with its lines joined.
+ * statement of several lines is compared as printed, with the lines joined
+ * that the printer joins.
  */
 function changesIgnoredSemicolons(
   source: Source,
@@ -436,7 +437,7 @@ function changesIgnoredSemicolons(
       source,
       start,
       end,
-      findStatementBreaks(source, statement),
+      findJoinedBreaks(source, start, end),
       // Those of other statements of these lines are read with them.
       chosen.filter(
         ({ range }) =>
@@ -454,6 +455,31 @@ function changesIgnoredSemicolons(
   const before = findSemicolonsIgnoredAfterEdits(source, line, others)
   const after = findSemicolonsIgnoredAfterEdits(source, line, [...others, edit])
   return before.join() !== after.join()
+}
+
+/**
+ * The line feeds from `start` to `end` that end a line for mermaid.js (see
+ * `lineEndOf`) and that the printer turns into whitespace: those between tokens
+ * that it does not keep (see `keepsLineBreak`). One inside a value, as in a
+ * string or a data block, stays where it is.
+ */
+function findJoinedBreaks(
+  source: Source,
+  start: number,
+  end: number,
+): ReadonlySet<number> {
+  const { tokens } = source.root
+  const joined = new Set<number>()
+  for (
+    let at = lineEndOf(source, start);
+    at < end;
+    at = lineEndOf(source, at + 1)
+  ) {
+    const token = tokens[findFirstIndex(tokens, ({ range }) => range[1] > at)]
+    const isInValue = token !== undefined && token.range[0] <= at
+    if (!isInValue && !keepsLineBreak(source, at, at + 1)) joined.add(at)
+  }
+  return joined
 }
 
 const semicolonStatements = new WeakMap<Node, boolean>()

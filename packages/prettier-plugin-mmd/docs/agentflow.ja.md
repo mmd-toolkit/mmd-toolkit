@@ -2111,6 +2111,17 @@ mermaid.js が別の矢印と読むことがあるからです（`--%%{init: {}}
 [fixture: edge-labels/pipes-to-arrows-line-rule-same-reading]
 [fixture: edge-labels/pipes-to-arrows-line-rule-two-links]
 
+複数行に書いた文は、印字でつなぐ行だけをつないで比べます。
+文字列の中の改行は残るので、`A["style:#x`、改行、
+`style:"]-->|text|B["#65;"]` は書かれたまま残ります。
+書いたまま印字する文のリンクも同じです。
+例は、タブで字下げするときの、複数行のデータブロックを持つ文です。
+
+[fixture: edge-labels/pipes-to-arrows-value-line-break-kept]
+[fixture: edge-labels/pipes-to-arrows-markdown-value-line-break-kept]
+[fixture: edge-labels/pipes-to-arrows-statement-as-written-kept]
+[fixture: edge-labels/pipes-to-arrows-after-unclosed-directive-line]
+
 ほかのラベルは、書かれたパイプ形式か分割形式を保ちます。
 分割形式のテキストはパイプを含められ、空白だけのラベルは、
 対象にするどの版でも矢印の間では拒否され、

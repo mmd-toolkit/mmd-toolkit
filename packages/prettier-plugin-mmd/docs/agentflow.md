@@ -1964,6 +1964,17 @@ their spaces at other places: `A["style:"]-->|text|B["#x;"]` stays.
 edge-labels/pipes-to-arrows-line-rule-same-reading] [fixture:
 edge-labels/pipes-to-arrows-line-rule-two-links]
 
+A statement written on several lines is compared with only the lines joined that
+the printer joins. A line break inside a string stays, so `A["style:#x`, a line
+break, and `style:"]-->|text|B["#65;"]` stays. So does the link of a statement
+that is printed as written, as one with a data block of several lines where the
+printer indents with tabs.
+
+[fixture: edge-labels/pipes-to-arrows-value-line-break-kept] [fixture:
+edge-labels/pipes-to-arrows-markdown-value-line-break-kept] [fixture:
+edge-labels/pipes-to-arrows-statement-as-written-kept] [fixture:
+edge-labels/pipes-to-arrows-after-unclosed-directive-line]
+
 Any other label keeps the pipe/split form it is written in, since split text can
 contain a pipe, a label of blanks only is rejected between the arrows in every
 version that counts, and only the arrows `-->` and `--x` can have a label
