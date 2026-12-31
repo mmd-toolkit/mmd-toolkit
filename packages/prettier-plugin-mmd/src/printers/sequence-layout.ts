@@ -52,6 +52,7 @@ import {
   isSpaceOrTab,
   isWhitespace,
   skipRemoved,
+  standsAgainst,
 } from "./source.ts"
 import { findTextStart, isReachedByWhiteSpace } from "./text-runs.ts"
 
@@ -397,6 +398,15 @@ function layoutTitle(
     }
     replaceInAtoms(source, atoms, spaces)
   }
+  // A space before the directives makes them the start of the text, where no
+  // space stands between a directive and a `%%` after it (`standsAgainst`).
+  let first = textStart
+  while (isSpaceOrTab(source.text.charAt(first))) first++
+  const gap =
+    touches &&
+    (keepsBlanks || (!movesDirectives && standsAgainst(source, first)))
+      ? "none"
+      : "space"
   if (keepsBlanks && dropped !== undefined)
     replaceInAtoms(source, atoms, [
       { range: [dropped, dropped + 1], replacement: "" },
@@ -418,9 +428,7 @@ function layoutTitle(
   }
   return {
     atoms,
-    rules: keepsSeparator
-      ? new Map()
-      : new Map([[textStart, touches && keepsBlanks ? "none" : "space"]]),
+    rules: keepsSeparator ? new Map() : new Map([[textStart, gap]]),
     outdented: new Set(),
     lineBreaks: "joined",
   }

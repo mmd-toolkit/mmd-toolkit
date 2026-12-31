@@ -7908,7 +7908,14 @@ title of a Venn or C4 diagram stands on a later line whose line break stays.
 Another whitespace character right after such a directive of a C4 diagram is
 what mermaid.js reads as the separator, and is printed as one space:
 `title%%{x}%%` and two no-break spaces is printed `title %%{x}%%`, a space, and
-one no-break space.
+one no-break space. A U+2028 or a U+2029 there stays as written, and the
+directive stays touching, where the space in its place would put a direction on
+the line: `title%%{x}%%`, U+2028, and `direction TB` are left as they are. In a
+Gantt chart, a user journey, a timeline, and a sequence diagram, a `%%` that
+follows such a directive after a line break, or after a whitespace character
+that is neither U+2028 nor U+2029, stands against the directive, as it does
+after a space or a tab: `title%%{x}%%`, a line break, and `%%` is printed
+`title %%{x}%%%%`.
 
 [fixture: gantt/directives/touching-one-side] [fixture:
 journey/titles-and-sections/title-directive-touching-keyword-space-added]
@@ -7936,7 +7943,29 @@ title keeps a no-break space at the start of the next line] [test: a C4 title of
 a directive and two no-break spaces] [test: a C4 accDescription of a directive
 and two no-break spaces] [test: a sequence title with U+2028 after a directive
 that touches the keyword] [test: a sequence title with U+2029 after a directive
-that touches the keyword]
+that touches the keyword] [test: a C4 title, U+2028 before a direction after a
+directive that touches the keyword] [test: a C4 title, U+2029, a second
+directive, and a direction after a directive that touches the keyword] [test: an
+accDescription, U+2028 before a direction after a directive that touches the
+keyword] [test: a drawn C4 title, U+2028 before a direction after a directive
+that touches the keyword] [test: a C4 title, U+2028 and a direction on a later
+line after a directive that touches the keyword] [test: a C4 title, U+2028 and a
+second directive after a directive that touches the keyword] [test: a sequence
+title, a no-break space and percent signs after a directive that touches the
+keyword] [test: a sequence title, a no-break space, a space, and percent signs
+after a directive that touches the keyword] [test: a sequence title:, a no-break
+space and percent signs after a directive that touches the colon] [test: a
+sequence title, a line break and percent signs after a directive that touches
+the keyword] [test: a sequence title, a no-break space, a directive, and a text
+after a directive that touches the keyword] [test: a gantt title, a line break
+and percent signs after a directive that touches the keyword] [test: a gantt
+title, a no-break space and percent signs after a directive that touches the
+keyword] [test: a journey title, a line break and percent signs after a
+directive that touches the keyword] [test: a journey title, a no-break space and
+percent signs after a directive that touches the keyword] [test: a timeline
+title, a line break and percent signs after a directive that touches the
+keyword] [test: a timeline title, a no-break space and percent signs after a
+directive that touches the keyword]
 
 A diagram whose frontmatter or directives declare
 [`white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same) draws the
@@ -19634,9 +19663,12 @@ and of agentflow, in the statements of an eventmodeling diagram other than its
 title and its accessibility statements, and in a state diagram before the `{` of
 a composite state whose opening line is not kept as written (see
 [Composite states](./state.md#composite-states)), on the line of the `}` of an
-empty one, and where [Line separators](./state.md#line-separators) prints it as
-spaces and tabs are. There the line break is joined too. In an ER diagram a line
-break after a directive stays where a `~` word would run on over it (see
+empty one, where [Line separators](./state.md#line-separators) prints it as
+spaces and tabs are, and in a `title` of a Venn or C4 diagram and an
+`accDescription` of a C4 diagram where a directive touches the keyword (see
+[Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same)).
+There the line break is joined too. In an ER diagram a line break after a
+directive stays where a `~` word would run on over it (see
 [Multi-line statements](./er.md#multi-line-statements)).
 
 [fixture: sequence/multi-line-statements/breaks-decided-one-by-one] [fixture:
@@ -19666,7 +19698,10 @@ attribute block of an er entity] [test: an empty accDescr block of a sequence
 diagram] [test: the brace of a composite state] [test: an empty composite state,
 the separator before the brace] [test: a state description, the separator before
 the colon] [test: the brace after a state name keeps the separator and the line
-break]
+break] [test: a C4 title, U+2028 and a second directive after a directive that
+touches the keyword] [test: a venn title, U+2028 and a text after a directive
+that touches the keyword] [test: a C4 accDescription, U+2028 and a text after a
+directive that touches the keyword]
 
 Where `style` or `classDef` stands before an `accDescr` block on its line, as in
 the label of a `radar-beta` axis, and printing the block in the `:` form would
