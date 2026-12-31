@@ -996,7 +996,8 @@ function collectStateDescriptions(source: Source, found: FoundText[]): void {
   if (
     source.root.diagramType !== "stateDiagram" ||
     settingsDisableHtmlLabels(source) ||
-    declaresWhiteSpaceInStateStyles(source)
+    declaresWhiteSpaceInStateStyles(source) ||
+    findCommentedRests(source).leavesBodyUnopened
   ) {
     return
   }
@@ -1014,20 +1015,26 @@ function collectStateDescriptions(source: Source, found: FoundText[]): void {
     state.ranges.push(text.range)
   }
 
+  // The composite states and alias definitions with a body that hold the node.
+  const bodies = new Set<Node>()
+
   /**
    * Whether every version that counts reads the description at `range` as one.
    */
   function isReadAsDescription(range: Range): boolean {
     // A statement in a commented rest of a line is a comment to some versions.
     if (commented.holds(range[0])) return false
-    return (
-      commented.isInOpenedBody(range[0]) ||
-      !startsWithTouchingPercents(source, range)
-    )
+    return bodies.size > 0 || !startsWithTouchingPercents(source, range)
   }
 
   traverseNodes(source.root, {
     enterNode(node) {
+      if (
+        (node.type === "StateCompositeStatement" ||
+          node.type === "StateAliasDefinitionStatement") &&
+        node.body !== null
+      )
+        bodies.add(node)
       if (
         node.type === "StateDefinitionStatement" &&
         node.description !== null &&
@@ -1051,8 +1058,8 @@ function collectStateDescriptions(source: Source, found: FoundText[]): void {
           add(node.id.value, node.secondDescription)
       }
     },
-    leaveNode() {
-      // Only the way down is read.
+    leaveNode(node) {
+      bodies.delete(node)
     },
   })
   for (const { count, ranges } of descriptions.values()) {

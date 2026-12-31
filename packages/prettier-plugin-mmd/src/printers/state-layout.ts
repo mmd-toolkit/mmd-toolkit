@@ -1973,10 +1973,11 @@ function addDescriptionRules(
   }
   // Outside the body of a composite state or of an alias definition,
   // mermaid.js 10.9.8 and 11.7.0 read a `%%` that touches the `:` as the start
-  // of a comment, so no space is added between them there (docs/state.md,
-  // Descriptions and labels).
+  // of a comment, so no space is added between them there, nor anywhere in a
+  // diagram with a body that they do not open (docs/state.md, Descriptions and
+  // labels).
   const touchesPercents =
-    !(inBody && !findCommentedRests(source).isInUnopenedBody(text.range[0])) &&
+    (!inBody || findCommentedRests(source).leavesBodyUnopened) &&
     startsWithTouchingPercents(source, text.range)
   rules.set(text.range[0], touchesPercents ? "none" : "space")
 }

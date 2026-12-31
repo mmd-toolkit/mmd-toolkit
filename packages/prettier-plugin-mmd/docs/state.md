@@ -1473,13 +1473,15 @@ directives between the two, stays touching it: `A :%% c` becomes `A:%% c`, and
 after the `:` they draw `%% c` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Where whitespace is written between the two, it is printed as one space:
-`A :  %% c` becomes `A: %% c`. Inside such a body, also in a nested one and
-after a `--`, every version that counts draws the touching form as the form with
-one space, so the space is added there: `A :%% c` in the body of `state C {` is
-printed `A: %% c`. A body that opens in the rest of a line that some versions
-read as a comment (see below) is none to those versions, so the touching form
-stays inside it too: after `%x state X {`, the line `A:%% c` is printed
-`A:%% c`.
+`A :  %% c` becomes `A: %% c`. In such a body, also in a nested one and after a
+`--`, every version that counts draws the touching form as the form with one
+space, so the space is added there, as in `A: %% c` for `A :%% c` in the body of
+`state C {`, except in a diagram with a body whose `{` some of the versions that
+count do not read, one in the rest of a line after a statement that starts with
+a `%` word, or one that starts its line and that a `%%` comment touches (see
+[Composite states](#composite-states)): which lines those versions read as
+descriptions then changes, so the touching form stays everywhere in that
+diagram.
 
 [fixture: descriptions-and-labels/percent-after-colon-touching] [fixture:
 descriptions-and-labels/percent-after-label-colon-touching] [fixture:
@@ -1493,6 +1495,12 @@ descriptions-and-labels/percent-after-colon-and-directive-in-composite]
 [fixture: descriptions-and-labels/percent-after-colon-in-nested-composite]
 [fixture: descriptions-and-labels/percent-after-colon-in-concurrency-region]
 [fixture: descriptions-and-labels/percent-after-colon-in-alias-body] [fixture:
+descriptions-and-labels/percent-after-colon-in-brace-with-comment-body]
+[fixture:
+descriptions-and-labels/percent-after-colon-in-body-nested-in-unopened-body]
+[fixture:
+descriptions-and-labels/percent-after-colon-in-body-after-unopened-body]
+[fixture:
 descriptions-and-labels/several-descriptions-commented-composite-over-lines-runs-kept]
 
 The `:` of a description after a class spelled as a keyword stays touching it:
@@ -1532,25 +1540,27 @@ that leaves out a description that starts with a `%%` that touches its `:`,
 which mermaid.js 10.9.8 and 11.7.0 read as a comment, and the descriptions on a
 line of the top level from a statement that starts with a `%` word on, since
 some of the versions that count read the rest of that line as a comment (a line
-break inside a directive ends no line there, and a body that opens on such a
-line is none to those versions, so the lines after it are judged as lines
-outside a body). It also leaves out the string of an alias definition whose id a
-`%%` comment follows on its line, since mermaid.js 10.9.8 to 11.14.0 read the
-comment as a part of the id. It leaves out both the string and the description
-after `:` of an alias definition whose id is `[*]`: each composite state and
-region has a state of its own of that id, and the formatter does not tell them
-apart.
+break inside a directive ends no line there). It also leaves out the string of
+an alias definition whose id a `%%` comment follows on its line, since
+mermaid.js 10.9.8 to 11.14.0 read the comment as a part of the id. It leaves out
+both the string and the description after `:` of an alias definition whose id is
+`[*]`: each composite state and region has a state of its own of that id, and
+the formatter does not tell them apart.
+
+None is counted in a diagram with a body whose `{` some of the versions that
+count do not read (see above), since which lines they read as descriptions
+changes there.
 
 The runs stay in a text that sets `flowchart.htmlLabels` to `false`, where some
 of the versions that count draw every space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and where a `classDef` or a `style` declares `white-space` or
-`white-space-collapse`, or the frontmatter or a directive declares one that
-reaches the description. They also stay in a description that holds a directive,
-a U+2028, or a U+2029, in one with a `<pre>`, a `<textarea>`, a `<listing>`, an
-`<xmp>`, or a `<plaintext>`, in one with a tag and, after it, a `=`, such as the
-target of a link, and in one that holds a `$$…$$` formula, whose spaces can each
-be drawn.
+and where a `classDef` or a `style` names `white-space` in lowercase, or
+declares it or `white-space-collapse` with a value that can keep the runs, or
+the frontmatter or a directive declares one that reaches the description. They
+also stay in a description that holds a directive, a U+2028, or a U+2029, in one
+with a `<pre>`, a `<textarea>`, a `<listing>`, an `<xmp>`, or a `<plaintext>`,
+in one with a tag and, after it, a `=`, such as the target of a link, and in one
+that holds a `$$…$$` formula, whose spaces can each be drawn.
 
 [fixture: descriptions-and-labels/several-descriptions-runs-collapsed] [fixture:
 aliases/description-string-runs-collapsed] [fixture:
@@ -1575,6 +1585,8 @@ descriptions-and-labels/several-descriptions-commented-alias-body-over-lines-run
 [fixture:
 descriptions-and-labels/several-descriptions-commented-composite-percent-word-inside-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-start-alias-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-brace-with-comment-body-runs-kept]
 [fixture:
 descriptions-and-labels/several-descriptions-start-alias-second-description-runs-kept]
 [fixture:
