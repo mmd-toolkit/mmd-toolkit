@@ -3255,13 +3255,51 @@ function findStatementHeldBefore(row: Node, offset: number): Node | undefined {
 }
 
 /**
+ * Whether the printer ends a line between a directive that is not closed, which
+ * ends at `from`, and `to`: a statement or an item of a Cynefin domain begins
+ * there, and the directive stays on the line before it, inside the unit before
+ * it, or on the line of the header, whose `:` stands after it. Any other such
+ * directive goes to the line of the unit (docs/radar.md, Comments). These
+ * diagrams have a `:` after their header.
+ */
+function endsPrintedLineBetween(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  const { body } = source.root
+  if (
+    body.type !== "CynefinDiagram" &&
+    body.type !== "GitgraphDiagram" &&
+    body.type !== "RadarDiagram"
+  )
+    return false
+  const lines = body.body.flatMap((statement): readonly Range[] => {
+    if (statement.type !== "CynefinDomainStatement") return [statement.range]
+    const [start] = statement.range
+    return [
+      [start, start + statement.name.length],
+      ...statement.items.map(({ range }) => range),
+    ]
+  })
+  return lines.some(
+    ([start], index) =>
+      start >= from &&
+      start < to &&
+      (index === 0
+        ? source.text.slice(from, start).includes(":")
+        : lines[index - 1][1] > from),
+  )
+}
+
+/**
  * Whether a comment that starts at `commentStart` belongs to a directive before
  * it: one that holds a U+2028 or a U+2029 and holds the comment or ends there,
- * or one that is not closed on the same line, with no closed directive between
- * the two. Such a comment stays as written, since it can be the closing mark of
- * the directive (`%%{init: {` U+2028 `}}%%`) or text of the shape that the
- * directive stands in. A colon that is left out before the comment does not part
- * the two in the printed text.
+ * or one that is not closed on the same printed line, with no closed directive
+ * between the two. Such a comment stays as written, since it can be the closing
+ * mark of the directive (`%%{init: {` U+2028 `}}%%`) or text of the shape that
+ * the directive stands in. A colon that is left out before the comment does not
+ * part the two in the printed text.
  */
 function belongsToDirective(source: Source, commentStart: number): boolean {
   const offset = isLeftOutColon(source, commentStart - 1)
@@ -3279,7 +3317,8 @@ function belongsToDirective(source: Source, commentStart: number): boolean {
   return (
     before !== undefined &&
     !before.closed &&
-    !source.text.slice(before.range[1], offset).includes("\n")
+    !source.text.slice(before.range[1], offset).includes("\n") &&
+    !endsPrintedLineBetween(source, before.range[1], offset)
   )
 }
 
