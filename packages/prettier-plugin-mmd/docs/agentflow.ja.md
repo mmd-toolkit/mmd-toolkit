@@ -3542,10 +3542,12 @@ A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end
 
 flowchart と同じく、スタイルのテキストがある文の空の説明ブロックの後で、
 空白とタブしか続かない `;` のうち、文を終える `;` は落とします。
-それより後の `;` はそれぞれ 1 つの文として印字します。
+それより後の `;` はそれぞれ空の文です。
+`flow` や `global` の本体では独立した行に印字し、
 `flow` はそれをメンバーにします。
+最上位では落とします（[Semicolons](#semicolons)を参照）。
 `linkStyle default interpolate basis accDescr {} ;` のように、
-テキストのあるスタイルがないときは残します。
+テキストのあるスタイルがないときは、`;` を残します。
 `;` がないと、mermaid.js がその行を拒否するためです。
 
 [fixture: kept-lines/empty-style-description-semicolon-dropped]

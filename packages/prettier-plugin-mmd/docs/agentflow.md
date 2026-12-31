@@ -3305,8 +3305,10 @@ own, where it stays a member of the `flow`.
 
 As there, of the `;` that only spaces and tabs follow after the empty
 description blocks of a statement with a style text, the one that ends the
-statement is dropped, and each further `;` is printed as a statement of its own,
-which a `flow` lists as a member. They stay where no style has a text, as in
+statement is dropped. Each further `;` is an empty statement: in the body of a
+`flow` or a `global` it is printed on a line of its own, and a `flow` lists it
+as a member, and at the top level it is dropped (see [Semicolons](#semicolons)).
+A `;` stays where no style has a text, as in
 `linkStyle default interpolate basis accDescr {} ;`, since mermaid.js rejects
 the line without it.
 
