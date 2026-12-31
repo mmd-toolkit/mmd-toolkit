@@ -134,7 +134,12 @@ mermaid.js の行の規則が読む `;` がある行では、文を動かしま�
 `x-axis` とその値の間は、キーワードとそのキーワードが取るものの間なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 空白とタブに空白 1 つを与えます。
-その行がヘッダーの行であるときは、文はヘッダーの行に残ります。
+その行がヘッダーの行であるときは、どのヘッダーの下とも同じく、
+文はまとめてヘッダーの下に移ります。
+ヘッダーの語には規則が読むものがないためです。
+最初の文の前のディレクティブも一緒に移り、ヘッダーの後の空白は除きます。
+ヘッダーと最初の文の間に `;` があるときは、文はヘッダーの行に残ります。
+`;` は書かれたまま残るので、文を移すと `;` が行の先頭に来るためです。
 行の末尾にある、規則が無視する `;` は落とします。
 [フローチャート](./flowchart.ja.md#セミコロン)と
 [スイムレーン](./flowchart.ja.md#セミコロン)でも、
@@ -148,9 +153,13 @@ mermaid.js の行の規則が読む `;` がある行では、文を動かしま�
 
 [fixture: statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together]
-[fixture: statements-one-per-line/line-rule-line-after-the-header-kept-together]
+[fixture: statements-one-per-line/line-rule-line-goes-below-the-header]
+[fixture: statements-one-per-line/directive-before-a-line-rule-line-goes-below-the-header]
+[fixture: statements-one-per-line/description-block-before-a-line-rule-line-goes-below-the-header]
+[fixture: statements-one-per-line/semicolon-before-a-line-rule-line-stays-on-the-header-line]
 [fixture: statements-one-per-line/classdef-semicolon-ignored-by-the-line-rule-dropped]
 [fixture: statements-one-per-line/protected-keyword-gap]
+[test: starts at the directive before its first statement]
 
 入力
 ([statements-one-per-line/header-then-axis-input.mmd](../tests/fixtures/quadrant/statements-one-per-line/header-then-axis-input.mmd)):
@@ -567,11 +576,24 @@ Prettier がキーに続くコロンに印字する形にそろえます。
 
 [fixture: styles/style-colon-padding] [fixture: styles/style-colon-tab-padding]
 
-注釈類、ASCII 空白とタブ以外の空白文字、セミコロン、
-2 個目のコロンがあるスタイルや、保護対象のセミコロン行にあるスタイルの内部は、
-書かれたまま保ちます。
+そのコロンの隣のディレクティブは、
+[トークンの間のディレクティブ](./compatibility.ja.md#トークンの間のディレクティブ)
+のとおりに置きます。
+コロンの前では両側に接し、後では両側に空白を 1 つずつ置きます。
+`radius %%{wrap}%%:  10` は `radius%%{wrap}%%: 10` と、
+`color:%%{wrap}%% #f00` は `color: %%{wrap}%% #f00` と印字します。
+名前や値の中のディレクティブは、書かれた所に残します。
+
+コメントがあるスタイルと、ディレクティブの外に ASCII 空白とタブ以外の空白文字、
+セミコロン、2 個目のコロンがあるスタイルの内部は、書かれたまま保ちます。
 2 個目のコロンの後に許される後置部分は解釈しません。
 これらの保護は、コロンの空白整形より優先します。
+mermaid.js
+の行の規則がコロンの隣の隙間を読むところ（[1 行 1 文](#1-行-1-文)）では、
+その隙間は空白の有無を保ちます。
+連続する空白とタブは 1 つの空白にします。
+そうした隙間にディレクティブがあるスタイルは、内部を書かれたまま保ちます。
+ディレクティブの隣の形は、そこの空白を足すか除くからです。
 2 個目のコロンの保護は、mermaid.js が描くものを保ちます。
 点 `A: [0.3, 0.6] radius :  10: keep  suffix,color:#AbC: ignored` をコロンが 1
 つのスタイルと同じように整えると、
@@ -579,8 +601,12 @@ Prettier がキーに続くコロンに印字する形にそろえます。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 
-[fixture: styles/style-extra-colon-kept] [fixture: styles/style-directive-kept]
-[fixture: styles/style-semicolon-protected]
+[fixture: styles/style-extra-colon-kept]
+[fixture: styles/style-directive-colon-gaps] [fixture:
+styles/style-directive-with-a-semicolon]
+[fixture: styles/style-after-the-last-semicolon]
+[fixture: styles/style-colon-read-by-line-rule] [fixture:
+styles/style-directive-read-by-line-rule-kept]
 [fixture: styles/styles-after-one-space] [fixture: styles/comma-after-one-space]
 [fixture: styles/style-text-as-written]
 
@@ -709,19 +735,18 @@ quadrantChart
 mermaid.js の文書の例のとおりに、引用符なしで印字します。
 （[テキストの引用符](./compatibility.ja.md#テキストの引用符)）。
 `quadrant-1 "A"` は `quadrant-1 A` と印字します。
-平易なテキストは、ASCII 英字の単語でできていて、各単語の末尾には数字も使え、
-単語の間は空白 1 つで、部分の間は 1 つの `-` か `_` でつなげられます。
-`"high-value"` は `high-value`、`"A_B"` は `A_B` と印字します。
-どの部分も字句解析器が独立した単位として読む語ではなく、
-テキストに `x-axis` も `y-axis` も含まないものに限ります。
-字句解析器は `-` と `_` を語の終わりとして読み、
-その後の部分が語の始まりになるため、
+単純なテキストは、ASCII 英字、数字、`_`、`-` の語でできていて、
+語の間は空白 1 つで、`-` で始まらず、
+英字の並びの先頭に字句解析器がキーワードを読まないものです。
+`"a1b"` は `a1b` と、`"x_1"` は `x_1` と印字し、
 `"my-title"` と `"my-x-axis"` は引用符を保ちます。
 テキストと同じ行でその後に続く `;` は、改行に置き換えて落とし、
 テキストの引用符は、`;` がない場合と同じに外します。
 `quadrant-1 "A";` は `quadrant-1 A` と印字します。
 
-[fixture: quotes/texts-before-a-semicolon]
+[fixture: quotes/texts-before-a-semicolon] [fixture:
+quotes/texts-that-need-quotes] [fixture:
+quotes/texts-with-digits-and-marks-without-quotes]
 
 閉じたディレクティブを含む点のテキストも、引用符を外します。
 mermaid.js は、テキストを読む前にディレクティブを取り除くからです。
@@ -733,10 +758,14 @@ mermaid.js は、テキストを読む前にディレクティブを取り除く
 [fixture: quotes/point-with-a-directive-at-its-end]
 
 点、軸、象限のそのようなテキストの端で接するディレクティブは、
-端の隣に空白がある場合は間に 1 つ空白を置き、ない場合は接したままにします。
-引用符のないテキストを整形した形と同じです。
+引用符のないテキストと同じに印字します。
+出力で 1 つ目の前に空白があるか、1 つ目が行の先頭にあれば、
+間に空白を 1 つ置きます（詳しくは
+[互いに接するディレクティブ](./compatibility.ja.md#互いに接するディレクティブ)）。
 `x-axis "%%{x}%%%%{y}%%A"` は `x-axis %%{x}%% %%{y}%% A` と印字し、
-`x-axis "A%%{x}%%%%{y}%%"` は `x-axis A %%{x}%%%%{y}%%` と印字します。
+`x-axis "A%%{x}%%%%{y}%%"` は `x-axis A %%{x}%% %%{y}%%` と印字します。
+点の `"D%%{x}%%%%{y}%%": [0.1, 0.2]` は `D%%{x}%%%%{y}%%: [0.1, 0.2]`
+と印字します。
 
 [fixture: quotes/points-and-axes-with-touching-directives]
 
@@ -1016,6 +1045,16 @@ mermaid.js が複数行にわたって読む文は、
 [fixture: multi-line-statements/name-then-colon-on-the-next-line-joined]
 [fixture: multi-line-statements/point-with-styles-over-lines-joined]
 
+`:`、`[`、`,` の後ろの行末の空白とタブは、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) のとおり取り除きます。
+名前の後ろの空白は残します。
+改行が名前に接すると、mermaid.js が拒否するからです。
+これらの記号で終わる名前の後ろの空白も残します。
+
+[fixture: multi-line-statements/comment-line-inside-kept]
+[fixture: multi-line-statements/semicolon-joining-changes-kept]
+[fixture: multi-line-statements/comma-name-before-a-comment-kept]
+
 点とアクセシビリティの行の文では、注釈類の改行を保ち、
 後続の構造部分と独立した注釈類行を文より 1 段深くそろえます。
 ただし、行の終わりの指令の後の改行はつなぎます。
@@ -1026,7 +1065,8 @@ mermaid.js が複数行にわたって読む文は、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
 各隙間の最初の行の末尾と、指令の内部全体を保ちます。
 複数行の名前などの値の範囲は、ひとまとまりのままです。
-コメントやディレクティブの隣の改行は残し、その前の空白も残します。
+コメントやディレクティブの隣の改行は残し、
+上の段落で除かない空白はその前に残します。
 ただし、行の終わりのディレクティブの後の改行はつなぎます。
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
@@ -1047,7 +1087,13 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 [fixture: multi-line-statements/point-trivia-with-multiline-label]
 [fixture: multi-line-statements/accessibility-trivia-continuations]
 
-ほかの文の複数行の注釈類は元の配置を保ちます。
+ディレクティブの中の改行は、ディレクティブの一部です。
+ほかの文で改行がディレクティブの中にしかないときは、
+ディレクティブの行をそのままにし、文の残りを 1 行の文と同じに印字します。
+`classDef` の `color:` と `#f00` の間に数行のディレクティブがあれば、
+ディレクティブの行は書かれたまま、`color: %%{…}%% #f00` の形になります。
+コメントがある文と、ディレクティブがあって改行がディレクティブの外にもある文は、
+元の配置を保ちます。
 物理行を結ぶコメント領域も、元の配置を保ちます。
 点とアクセシビリティの文では、改行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合と、最後の行を `;` が終える場合は、
@@ -1066,7 +1112,9 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 [fixture: multi-line-statements/line-rule-first-hash-after-colon-kept]
 [fixture: multi-line-statements/semicolon-joining-changes-kept]
 [fixture: multi-line-statements/comment-line-inside-kept]
-[fixture: multi-line-statements/directive-inside-kept]
+[fixture: multi-line-statements/directive-inside-kept] [fixture:
+multi-line-statements/directive-over-lines-in-class-definition] [fixture:
+multi-line-statements/directive-over-lines-in-title]
 
 `;` があるだけでは、行をつなぐ妨げにはなりません。
 
@@ -1095,9 +1143,9 @@ mermaid.js が同じに描き、Db だけが空白ごとテキストを持つ所
 のとおりです。
 スタイルの前で行が終わるとき、`classDef` は未完で、入力は拒否されます。
 コメント行の後の行にある、行の規則が無視する `;`（`style color:#f00;`）は、
-その場所に残ります。
+ほかの行の末尾と同じく落とします。
 
-[test: a semicolon that the line rule ignores, after a comment line after U+2028 inside the name of a class]
+[test: no semicolon that the line rule ignores, after a comment line after U+2028 inside the name of a class]
 
 ### 複数行の値
 
@@ -1170,9 +1218,13 @@ quadrantChart
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白、タブ、フォームフィードは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードは、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -1182,14 +1234,14 @@ quadrantChart
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の空白、
+タブ、フォームフィードの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
-U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
-行末の空白とタブを残します。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、行末の空白、
+タブ、フォームフィードを残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -1218,7 +1270,9 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+テキストの行末の、空白、タブ、
+フォームフィードでない空白文字（たとえば no-break space）を、
+書かれたまま残します。
 ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
 空白やタブがその位置にあるときと同じ形で印字します。
 最後でないテキスト行の行末では、no-break space と U+3000 は、

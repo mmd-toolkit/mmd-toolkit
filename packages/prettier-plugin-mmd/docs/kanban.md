@@ -695,16 +695,17 @@ data-blocks/one-line-padded-long-directive-blanks] [fixture:
 data-blocks/multiline-directive-blanks-kept]
 
 Apply the safety conditions of [Data blocks](./flowchart.md#data-blocks). When a
-newline immediately follows `@{`, shift every body line by the same number of
-ASCII spaces to put the shallowest text one level inside its node. A section's
-body is two levels below the header, an item's three; nested YAML keeps its
-relative indentation. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-puts the body there, as Prettier prints the lines inside a block, and the lines
-move by the same number, since YAML reads the nesting from the indentation of
-the lines against one another. A separate `}` aligns with the node, even if it
-had no margin, and a `}` after the text of the block is printed on a line of its
-own, as [Data blocks](./flowchart.md#data-blocks) says, with the cases of
-literal and folded scalars listed there.
+newline immediately follows `@{`, shift every body line but a comment line that
+holds no directive by the same number of ASCII spaces to put the shallowest text
+one level inside its node. A section's body is two levels below the header, an
+item's three; nested YAML keeps its relative indentation.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the body there,
+as Prettier prints the lines inside a block, and the lines move by the same
+number, since YAML reads the nesting from the indentation of the lines against
+one another. A separate `}` aligns with the node, even if it had no margin, and
+a `}` after the text of the block is printed on a line of its own, as
+[Data blocks](./flowchart.md#data-blocks) says, with the cases of literal and
+folded scalars listed there.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of
 that separate closing `}` when the block opens on the node's line: the closing
 line stands at the level of the opening line, as Prettier prints the closing
@@ -963,13 +964,17 @@ comment line inside a block one level deeper than the line that opens it, as
 Prettier prints the lines inside a block. In `kanban`, `%% c1`, ` S`,
 `       %% c2`, `   A`, `%% c3`, the comments stand with 2, 4, and 4 characters
 of indentation, those of `S` and `A`. A comment line inside a multi-line label
-or data block is removed by mermaid.js and stays on its authored line, with
-eligible data-block margins following [Data blocks](#data-blocks). The first
-column reads better than the written indentation, for the reasons that
+or data block is removed by mermaid.js and stays on its authored line. In a data
+block that is moved (see [Data blocks](#data-blocks)), a comment line that holds
+no directive stands with the line of text after it, or with the last one, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a comment line
+with the lines around it. The first column reads better than the written
+indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
-[fixture: data-blocks/indented-comment-line]
+[fixture: data-blocks/indented-comment-line] [fixture:
+data-blocks/directive-before-a-literal-scalar-mark-spaces-kept]
 
 A diagram comment that is followed by an empty line, by another comment, or by a
 U+2028 or U+2029 that ends it or stands before the last line feed of the gap
@@ -1145,6 +1150,19 @@ unicode-inline-directive-indentation] [test: kanban:
 directive-before-unicode-comment] [test: kanban:
 directive-after-unicode-comment]
 
+Between the shape of a card and its data block, a directive and the text beside
+it stay touching (`A[x]%%{x}%%@{ a: 1 }`): every version that counts that reads
+the data block rejects a space on either side. The spaces and tabs after the
+block are left out, as at the end of other lines.
+
+[fixture: directives/directive-before-a-data-block-kept]
+
+A directive at the start of the text of an icon has one space before the word
+that touches it, as in a [mindmap](./mindmap.md#directives):
+`::icon(%%{init: {}}%%x)` is printed `::icon(%%{init: {}}%% x)`.
+
+[fixture: directives/directive-at-the-start-of-an-icon-spaced]
+
 A directive on a line of its own is aligned like a standalone comment, at the
 column of the statement after it. On the header line, the node moves to a line
 of its own with everything after `kanban`, the directive included, and the line
@@ -1306,19 +1324,19 @@ Whitespace at the end of a line is dropped where the node is drawn the same
 without it (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)):
 after a shape (`S[x]   `), after an icon (`::icon(z)  `), after a data block
-(`A[y]@{ticket: X}   `), after a closed string (`A["Work"]  `), and after a
-class (`:::c   `). It stays where the Db keeps it and the figure depends on it:
-after the bare id of a card or of a column (`A   ` and `S   ` are ids with their
-spaces, and so is the space before a shape, and the `id` of the node of a card
-in the SVG holds it), in a comment, and inside labels, data blocks, directives,
-and the continuation lines of values that stay over lines (see
-[Multi-line values](#multi-line-values)). This is the distinction of
-[mindmap](./mindmap.md#node-text), with the data block added, and with the id of
-a column and the id of a card kept. On a kept line the same holds. On the line
-of a column or a card that has a shape or a data block, and on the icon line and
-the class line of a column or a card, the spaces and tabs after the last
-directive are left out, and the run of spaces and tabs before each directive is
-printed as one space (see
+(`A[y]@{ticket: X}   `), after a closed string (`A["Work"]  `), after a class
+(`:::c   `), and after a comment (`A[y] %% c   `). It stays where the Db keeps
+it and the figure depends on it: after the bare id of a card or of a column
+(`A   ` and `S   ` are ids with their spaces, and so is the space before a
+shape, and the `id` of the node of a card in the SVG holds it), and inside
+labels, data blocks, directives, and the continuation lines of values that stay
+over lines (see [Multi-line values](#multi-line-values)). This is the
+distinction of [mindmap](./mindmap.md#node-text), with the data block added, and
+with the id of a column and the id of a card kept. On a kept line the same
+holds. On the line of a column or a card that has a shape or a data block, and
+on the icon line and the class line of a column or a card, the spaces and tabs
+after the last directive are left out, and the run of spaces and tabs before
+each directive is printed as one space (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
 `A[x]  %%{y}%%  ` is printed `A[x] %%{y}%%`, `A[x] %%{y}%%  %%{z}%%  ` is
 printed `A[x] %%{y}%% %%{z}%%`, and the class line `:::c  %%{y}%%  ` is printed
@@ -1332,11 +1350,17 @@ spaces or tabs after the last one. A whitespace character that is no space or
 tab (U+000B, U+000C, a no-break space, U+1680, U+2000 to U+200A, U+2028, U+2029,
 U+202F, U+205F, U+3000, or U+FEFF) after a directive, and a `%%` after the last
 directive, keep one of these lines as written, the spaces after the directive
-included: `A[x] %%{y}%%`, U+3000, and two spaces, and `A[x] %%{y}%%`, two
-spaces, `%% c`, and two spaces are not changed. Before the first directive of
-one of these lines, such a character other than U+2028 and U+2029 is printed as
-one space, as in a [mindmap](./mindmap.md#directives): `A[x]`, a no-break space,
-and `%%{y}%%` print `A[x] %%{y}%%`.
+included: `A[x] %%{y}%%`, U+3000, and two spaces are not changed. Only the
+spaces and tabs at the end of a comment are left out there too: `A[x] %%{y}%%`,
+two spaces, `%% c`, and two spaces lose the last two spaces. On a class line the
+`%% c` is part of the class and no comment. After the first word of the class,
+the run before it and the run before each directive are one space, and the
+spaces at the end of the line stay, so `:::c`, two spaces, `%%{y}%%`, two
+spaces, `%% c`, and two spaces print `:::c %%{y}%% %% c` and the two spaces.
+Before the first directive of one of these lines, such a character other than
+U+2028 and U+2029 is printed as one space, as in a
+[mindmap](./mindmap.md#directives): `A[x]`, a no-break space, and `%%{y}%%`
+print `A[x] %%{y}%%`.
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 a gap of a kind that Prettier does not have the form that the other diagram
 types print for it, and a mindmap prints this gap as one space because the
@@ -1352,6 +1376,8 @@ with a bare id does, so leaving it out changes it in every version that counts:
 `A %%{y}%%` and two spaces, and the same with a tab, are not changed, and
 neither is `A`, two spaces, `%%{y}%%`, and two spaces on the line of a card.
 
+[test: spaces at the end of a card id that goes on after a comment] [test:
+spaces at the end of a card id that goes on after a comment behind a directive]
 [test: U+2028 inside the directive that ends the text of a card] [test: U+2029
 inside the directive that ends the text of a card] [test: a directive on the
 line of a column with a data block] [test: a no-break space before the directive

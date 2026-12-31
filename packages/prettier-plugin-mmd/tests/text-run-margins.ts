@@ -61,7 +61,7 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["block", new Set(["root.children.classes", "root.children.label"])],
   ["ishikawa", new Set(["title", "root.text", "root.children.text"])],
   ["c4", new Set(["accDescr", "accTitle", ...c4NamedTextPaths, "title"])],
-  ["classDiagram", new Set(["accDescr"])],
+  ["classDiagram", new Set(["accDescr", "namespaces.label"])],
   [
     "cynefin",
     new Set(["accDescr", "domains.items.label", "title", "transitions.label"]),
@@ -107,7 +107,7 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
       "title",
     ]),
   ],
-  ["stateDiagram", new Set(["accDescr"])],
+  ["stateDiagram", new Set(["accDescr", "states.classes"])],
   ["swimlane", new Set(["accDescr"])],
   ["timeline", new Set(["accDescr", "accTitle", "title"])],
   [
@@ -217,6 +217,56 @@ export function withoutRuns(text: string): string {
 }
 
 /**
+ * Whether mermaid.js draws the text at `path` of the Db as HTML: the label of a
+ * block, the icon text of an architecture service, and the text of a message, a
+ * note, or a description of a sequence diagram that holds a formula.
+ */
+function isDrawnAsHtml(
+  diagramType: string,
+  path: string,
+  text: string,
+): boolean {
+  return (
+    (diagramType === "block" && path === "root.children.label") ||
+    (diagramType === "architecture" && path === "nodes.iconText") ||
+    (diagramType === "sequence" &&
+      (path === "messages.message" || path === "actors.description") &&
+      text.includes("$$"))
+  )
+}
+
+/**
+ * How the texts of the fixtures that are drawn as HTML and hold a `<` and a
+ * quote are printed, by the text as the Db holds it as written. The runs in an
+ * attribute value of a tag stay, and which runs those can be is written out
+ * here, not found by the function that is checked.
+ */
+const printedHtmlTexts: ReadonlyMap<string, string> = new Map([
+  ["<a href='/a   b'>c   d</a>", "<a href='/a   b'>c d</a>"],
+  [
+    "a   b <a href='/c   d'>long   text</a>",
+    "a b <a href='/c   d'>long text</a>",
+  ],
+  [
+    "<a href='/a   b'   title='c   d'>e   f</a>   g",
+    "<a href='/a   b'   title='c   d'>e f</a> g",
+  ],
+  ["x='a   b' <a rel=y   z>c   d</a>", "x='a b' <a rel=y z>c d</a>"],
+  ["<\u212a ='a   b'>c   d", "<\u212a ='a b'>c d"],
+  ["style:#x <a href='a   b'>t</a>   u", "style:#x <a href='a   b'>t</a> u"],
+  ["<b>x</b>   y <a href='z   w", "<b>x</b> y <a href='z   w"],
+  ["<a href='/a   b'>c   d</a>   $$x$$", "<a href='/a   b'>c d</a> $$x$$"],
+  [
+    "$$x$$   <a href= \"p='q'   z\">t   u</a>",
+    "$$x$$ <a href= \"p='q'   z\">t u</a>",
+  ],
+  [
+    "$$x$$   <a x='='' href='p\"   q  y='z'>t   u</a>",
+    "$$x$$ <a x='='' href='p\"   q  y='z'>t u</a>",
+  ],
+])
+
+/**
  * The text with the whitespace at each end of it replaced as `withoutRuns`
  * replaces it, and the runs between its words as written.
  */
@@ -320,6 +370,14 @@ export function textRunDbForFormattingComparison(
     )
       return written
     if (!paths.has(withoutRepeats(path))) return printed
+    // Such a text is checked as a whole, since the other exceptions would take
+    // a shorter run in an attribute value too.
+    if (
+      isDrawnAsHtml(diagramType, withoutRepeats(path), written) &&
+      written.includes("<") &&
+      (written.includes("'") || written.includes('"'))
+    )
+      return printedHtmlTexts.get(written) === printed ? written : printed
     // The name of an accelerator and of a deaccelerator of a Wardley map is
     // drawn without the whitespace at its ends, which the formatter leaves out.
     // One space stays at the end after a `\` or a `=`, and in a name of

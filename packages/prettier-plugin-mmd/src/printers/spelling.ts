@@ -20,6 +20,8 @@ import { includesLineSeparator } from "./gap.ts"
 import { ishikawaLines } from "./ishikawa-layout.ts"
 import { keepsRootOnHeaderLine } from "./ishikawa-kept-lines.ts"
 import {
+  editsChangeIgnoredSemicolons,
+  findTextLineSemicolons,
   editsChangeSemicolons,
   isAfterUnclosedDirective,
   joinsNextLine,
@@ -40,6 +42,7 @@ import { findCutDirectiveGapRespellings } from "./text-runs.ts"
 import { keepQuotesOfTags, markRespelledQuotes } from "./tag-attributes.ts"
 import { collapseRuns } from "./text-runs.ts"
 import type { Source } from "./source.ts"
+import { settingsKeepHeaderName } from "./settings.ts"
 import {
   findDirectiveRangesBetween,
   findStructuralToken,
@@ -356,12 +359,44 @@ function numberFormOf(
     return key === "minimum" && count === "0" && next === "*" ? "" : count
   }
   if (numberFields[node.type]?.includes(key) !== true) return undefined
-  if (node.type === "TreemapLeaf" && !isUnsigned(text)) return undefined
-  return shortestNumber(text)
+  if (node.type !== "TreemapLeaf") return shortestNumber(text)
+  // mermaid.js takes every `,` out of the value of a treemap leaf before it
+  // reads it (docs/treemap.md, Numbers).
+  // A value with `_` stays as written, its `,` too.
+  if (!isUnsigned(text) || text.includes("_")) return undefined
+  // A `,` that does not group thousands may be a slip for the decimal point,
+  // which only its author can correct (docs/treemap.md, Numbers).
+  if (hasMisplacedComma(text)) return undefined
+  const read = text.split(",").join("")
+  return shortestNumber(read) ?? (read === text ? undefined : read)
+}
+
+/**
+ * Whether a `,` of a treemap value stands where no thousands are grouped: the
+ * last group before the point has not three digits, or a digit follows a `,`
+ * after the point. A `,` with no digit after it groups nothing.
+ */
+function hasMisplacedComma(text: string): boolean {
+  const point = text.indexOf(".")
+  if (point !== -1 && withoutTrailingCommas(text.slice(point)).includes(",")) {
+    return true
+  }
+  const whole = withoutTrailingCommas(
+    point === -1 ? text : text.slice(0, point),
+  )
+  const lastComma = whole.lastIndexOf(",")
+  return lastComma !== -1 && whole.length - lastComma - 1 !== 3
+}
+
+/** `text` without the `,` at its end. */
+function withoutTrailingCommas(text: string): string {
+  let end = text.length
+  while (text[end - 1] === ",") end--
+  return text.slice(0, end)
 }
 
 /** The characters in a string that another reading of it could use. */
-const quoteSensitive = "'\"\n\r\u2028\u2029`&#<"
+const quoteSensitive = "'\"\n\r\u2028\u2029`#<"
 
 interface SourceRespellings {
   readonly byStart: ReadonlyMap<number, Respelling>
@@ -866,8 +901,12 @@ export function respellingsOf(source: Source): SourceRespellings {
     findEventmodelingPaddingRespellings(source, map)
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
+    for (const offset of findTextLineSemicolons(source))
+      map.set(offset, { end: offset + 1, text: "" })
     findGanttListRespellings(source, map)
+    findAgentflowClassListRespellings(source, map)
     findCutDirectiveGapRespellings(source, map)
+    findBareMessageRespellings(source, map)
     findArchitectureMarkerRespellings(source, map)
     // No spelling is replaced in the text that is kept to its end (see
     // `findKeptTailStart`).
@@ -892,6 +931,69 @@ export function respellingsOf(source: Source): SourceRespellings {
   return found
 }
 
+/** Records `msg:` before each message that `introducedMessagesOf` lists. */
+function findBareMessageRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  for (const [start, end] of introducedMessagesOf(source)) {
+    const written = found.get(start)?.text ?? source.text.slice(start, end)
+    found.set(start, { end, text: `msg: ${written}`, formattedOnly: true })
+  }
+}
+
+/** The messages that `introducedMessagesOf` lists, of each source. */
+const introducedMessages = new WeakMap<Source, ReadonlyMap<number, number>>()
+
+/**
+ * The commit messages of a gitGraph written as a bare string before which
+ * `msg:` is printed, which says what the string is (docs/printed-form.md,
+ * Forms decided under rule 4), as the end of each by its start. A line keeps
+ * its bare strings where the line rule would ignore another `;` on it with
+ * `msg:` added (docs/gitgraph.md, Messages).
+ */
+export function introducedMessagesOf(
+  source: Source,
+): ReadonlyMap<number, number> {
+  let found = introducedMessages.get(source)
+  if (found !== undefined) return found
+  const { body } = source.root
+  const lines = new Map<number, Range[]>()
+  if (body.type === "GitgraphDiagram") {
+    for (const statement of body.body) {
+      if (statement.type !== "GitgraphCommitStatement") continue
+      for (const option of statement.options) {
+        if (
+          option.type !== "GitgraphMessageOption" ||
+          option.keyword !== null
+        ) {
+          continue
+        }
+        const line = lineStartOf(source, option.value.range[0])
+        const values = lines.get(line)
+        if (values === undefined) lines.set(line, [option.value.range])
+        else values.push(option.value.range)
+      }
+    }
+  }
+  found = new Map(
+    [...lines].flatMap(([line, values]) =>
+      editsChangeIgnoredSemicolons(
+        source,
+        line,
+        values.map(([start]) => ({
+          range: [start, start],
+          replacement: "msg: ",
+        })),
+      )
+        ? []
+        : values,
+    ),
+  )
+  introducedMessages.set(source, found)
+  return found
+}
+
 /** The items of a list of a Gantt chart that the printer writes in lower case. */
 const ganttListWords: ReadonlySet<string> = new Set([
   "friday",
@@ -906,9 +1008,8 @@ const ganttListWords: ReadonlySet<string> = new Set([
 
 /**
  * Records the respellings of the lists of `includes` and `excludes`: the case
- * of a word that the examples write, and nothing for the `,` of an empty item,
- * which separates nothing (docs/gantt.md, Lists). A list of commas alone keeps
- * one, since the statement needs a list.
+ * of a word that the examples write, and nothing for the `,` of an empty item
+ * (docs/gantt.md, Lists).
  */
 function findGanttListRespellings(
   source: Source,
@@ -931,32 +1032,70 @@ function findGanttListRespellings(
           text: lower,
         })
     }
-    const commas: Range[] = []
-    for (
-      let token = findStructuralToken(source, statement.range[0]);
-      token !== undefined && token.range[0] < statement.range[1];
-      token = findStructuralToken(source, token.range[1])
-    ) {
-      if (token.value === ",") commas.push(token.range)
-    }
-    // A comma separates something where an item follows it and one stands
-    // before it, after the comma that was kept last.
-    let itemIndex = 0
-    let separated = 0
-    const kept = commas.filter(([start]) => {
-      const { items } = statement
-      while (itemIndex < items.length && items[itemIndex].range[0] < start)
-        itemIndex++
-      const separates = itemIndex > separated && itemIndex < items.length
-      if (separates) separated = itemIndex
-      return separates
-    })
-    if (statement.items.length === 0) appendItems(kept, commas.slice(0, 1))
-    const keptStarts = new Set(kept.map(([start]) => start))
-    for (const [start, end] of commas) {
-      if (!keptStarts.has(start))
-        found.set(start, { end, text: "", formattedOnly: true })
-    }
+    recordEmptyItemCommas(source, statement.range, statement.items, found)
+  }
+}
+
+/**
+ * Records nothing for the `,` of the empty items of the list of a `class`
+ * statement of an agentflow diagram (docs/agentflow.md, Vertices and lists).
+ */
+function findAgentflowClassListRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  if (source.root.body.type !== "AgentflowDiagram") return
+  for (const statement of findNodes(
+    source.root,
+    (node) => node.type === "AgentflowClassStatement",
+  )) {
+    const { ids, range, cssClass } = statement
+    recordEmptyItemCommas(
+      source,
+      [range[0], cssClass.range[0]],
+      ids.filter((id) => id !== null),
+      found,
+    )
+  }
+}
+
+/**
+ * Records nothing for the `,` between `start` and `end` that separates none of
+ * the items of a list: an empty item is left out with its comma. A list of
+ * commas alone keeps one, since the statement needs a list. A comma that ends a
+ * directive that is not closed stays: without it the directive takes the item
+ * after it.
+ */
+function recordEmptyItemCommas(
+  source: Source,
+  [start, end]: Range,
+  items: readonly { readonly range: Range }[],
+  found: Map<number, Respelling>,
+): void {
+  const commas: Range[] = []
+  for (
+    let token = findStructuralToken(source, start);
+    token !== undefined && token.range[0] < end;
+    token = findStructuralToken(source, token.range[1])
+  ) {
+    if (token.value === ",") commas.push(token.range)
+  }
+  // A comma separates something where an item follows it and one stands
+  // before it, after the comma that was kept last.
+  let itemIndex = 0
+  let separated = 0
+  const kept = commas.filter(([comma]) => {
+    while (itemIndex < items.length && items[itemIndex].range[0] < comma)
+      itemIndex++
+    const separates = itemIndex > separated && itemIndex < items.length
+    if (separates) separated = itemIndex
+    return separates
+  })
+  if (items.length === 0) appendItems(kept, commas.slice(0, 1))
+  const keptStarts = new Set(kept.map(([comma]) => comma))
+  for (const [from, to] of commas) {
+    if (!keptStarts.has(from) && !isAfterUnclosedDirective(source, from))
+      found.set(from, { end: to, text: "", formattedOnly: true })
   }
 }
 
@@ -1057,6 +1196,42 @@ function isHiddenFormOfHeaderLine(
 }
 
 /**
+ * The name that the keyword of the header `text`, which ends at `end`, is
+ * printed with, or undefined where it stays as written.
+ */
+function respellHeader(
+  source: Source,
+  end: number,
+  text: string,
+): string | undefined {
+  const type = source.root.diagramType
+  // The keyword of the header stays as written, since some versions that count
+  // do not read every name of a header, except for the diagram types that every
+  // version reads and draws alike with the short name. A root that starts with
+  // `-beta` and stands on the line of the header keeps the header as written:
+  // the short name followed by it would be read as the long name, and the root
+  // would be lost. mermaid.js removes the directives before it reads the header,
+  // so they do not separate the two (docs/ishikawa.md, Header).
+  const shortName = shortHeaderNames[type]
+  if (
+    shortName !== undefined &&
+    toAsciiLowerCase(text).startsWith(shortName) &&
+    !(startsWithBetaWord(source, end) && keepsRootOnHeaderLineOf(source))
+  ) {
+    return shortName
+  }
+  if (text === "graph" && !settingsKeepHeaderName(source, "flowchart")) {
+    return "flowchart"
+  }
+  if (text === "stateDiagram" && !settingsKeepHeaderName(source, "state")) {
+    return "stateDiagram-v2"
+  }
+  return betaHeaderNames[type] === toAsciiLowerCase(text)
+    ? betaHeaderNames[type]
+    : undefined
+}
+
+/**
  * Records the respelling of the tokens that are respelled one by one: a
  * keyword, the direction of a header, the assignment of the EBNF notation, the
  * colon after the header of a cynefin, a gitGraph, or a radar diagram, and a
@@ -1146,29 +1321,9 @@ function findTokenRespellings(
     const text = source.text.slice(...token.range)
     let respelled: string | undefined
     if (token.type === "Keyword" && index === headerIndex) {
-      // The keyword of the header stays as written, since some versions that
-      // count do not read every name of a header, except for the diagram types
-      // that every version reads and draws alike with the short name.
-      // A root that starts with `-beta` and stands on the line of the header
-      // keeps the header as written: the short name followed by it would be
-      // read as the long name, and the root would be lost. mermaid.js removes
-      // the directives before it reads the header, so they do not separate the
-      // two (docs/ishikawa.md, Header).
-      const shortName = shortHeaderNames[type]
+      const name = respellHeader(source, token.range[1], text)
       const absent = absentDirectionSpelling(source)
-      respelled =
-        shortName !== undefined &&
-        toAsciiLowerCase(text).startsWith(shortName) &&
-        !(
-          startsWithBetaWord(source, token.range[1]) &&
-          keepsRootOnHeaderLineOf(source)
-        )
-          ? shortName
-          : betaHeaderNames[type] === toAsciiLowerCase(text)
-            ? betaHeaderNames[type]
-            : absent === undefined
-              ? undefined
-              : `${text} ${absent}`
+      respelled = absent === undefined ? name : `${name ?? text} ${absent}`
     } else if (token.type === "Keyword") {
       respelled =
         index === directionIndex
@@ -1238,15 +1393,22 @@ function isTouchedAfter(source: Source, offset: number): boolean {
 }
 
 /**
- * Whether a comment is the first thing after the offset in a radar or cynefin
- * diagram, the directives that are not closed left out: no statement would
- * join the header, so its colon needs no keeping. A cynefin header before a
- * comment that holds a U+2028 or a U+2029 is rejected without the colon by
- * some versions that count (docs/compatibility.md, The colon after a header).
+ * Whether a comment is the first thing after the offset in a radar, cynefin,
+ * or gitGraph diagram, the directives that are not closed left out: no
+ * statement would join the header, so its colon needs no keeping. A cynefin
+ * header before a comment that holds a U+2028 or a U+2029 is rejected without
+ * the colon by some versions that count (docs/compatibility.md, The colon after
+ * a header).
  */
 function isCommentNext(source: Source, offset: number): boolean {
   const type = source.root.body.type
-  if (type !== "RadarDiagram" && type !== "CynefinDiagram") return false
+  if (
+    type !== "RadarDiagram" &&
+    type !== "CynefinDiagram" &&
+    type !== "GitgraphDiagram"
+  ) {
+    return false
+  }
   let position = offset
   while (position < source.text.length) {
     const item = findTriviaAt(source, position)

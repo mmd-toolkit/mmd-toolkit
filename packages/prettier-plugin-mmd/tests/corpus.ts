@@ -105,6 +105,8 @@ export async function testCorpus(diagram: DiagramType): Promise<void> {
           : dataBlockEmbeddedForFormattingComparison(
               writtenBefore,
               writtenAfter,
+              false,
+              fixture.diagram === "agentflow",
             ),
         output,
       ).toEqual(writtenBefore)

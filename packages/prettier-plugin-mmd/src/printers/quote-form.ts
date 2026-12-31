@@ -20,7 +20,8 @@ import {
   findNamespaceOpening,
   keepsDirectionValue,
 } from "./class-layout.ts"
-import { isReadOnSplitLine } from "./agentflow-layout.ts"
+import { findNameEndAtLineEnd, isReadOnSplitLine } from "./agentflow-layout.ts"
+import { findClassKeptLines } from "./class-kept-lines.ts"
 import { findErKeptLines, followsSplitKeyword } from "./er-kept-lines.ts"
 import {
   findFlowchartKeptLines,
@@ -64,6 +65,12 @@ import {
   findRequirementKeptLines,
   findRequirementPercentDirectionLines,
 } from "./requirement-kept-lines.ts"
+import {
+  classContinuesOnNextLine,
+  findBlockBraces,
+  findStatementKeptBreaks,
+  joinsClassStatement,
+} from "./requirement-layout.ts"
 import { findSankeyKeptLines } from "./sankey-kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
@@ -185,6 +192,14 @@ function directiveTextWithoutQuotes(
       .join(spaced ? " " : "")
   }
 
+  // Directives that touch each other take one space where they start the line,
+  // end it, or stand apart from what precedes them.
+  const spacedLeading = !before.endsWith(":::")
+  const spacedTrailing =
+    followed ||
+    (rest === "" && !followsLeadingPercents(source, trailingStart)) ||
+    isSpaceOrTab(source.text[trailingStart - 1])
+
   // Where the directives end the printed line without the quotes.
   const comment = findCommentAfter(source, after)
   const endsLine =
@@ -196,11 +211,11 @@ function directiveTextWithoutQuotes(
     (comment === undefined || comment.crossesLineBreak)
 
   return [
-    atEnd(from, leadingEnd, spaceBefore),
+    atEnd(from, leadingEnd, spacedLeading),
     spaceBefore && leadingEnd > from ? " " : "",
     source.text.slice(leadingEnd, trailingStart),
     (followed && trailingStart < to) || endsLine ? " " : "",
-    atEnd(trailingStart, to, followed),
+    atEnd(trailingStart, to, spacedTrailing),
   ].join("")
 }
 
@@ -218,7 +233,7 @@ function findPrintedLine(
 ): Range {
   let from = lineStartOf(source, node.range[0])
   let to = lineEndOf(source, node.range[1] - 1)
-  for (const lineFeed of findKeptBreaks(source, ...node.range)) {
+  for (const lineFeed of findStatementKeptBreaks(source, node)) {
     if (lineFeed < start) from = Math.max(from, lineFeed + 1)
     else if (lineFeed >= end) to = Math.min(to, lineFeed)
   }
@@ -226,33 +241,61 @@ function findPrintedLine(
 }
 
 /**
- * Whether only whitespace that mermaid.js reads stands between a name or a
- * class and a line break that its statement keeps: spaces that follow a string
+ * Whether a name or a class without quotes would run on over what follows it.
+ *
+ * In the statement context an unquoted name takes the class that stands after
+ * it on its line, so the last name of a `class` statement there keeps its
+ * quotes.
+ *
+ * So does a text that only whitespace that mermaid.js reads separates from a
+ * line break that its statement keeps: spaces that follow a string
  * and the line breaks after them are skipped together by the lexer of a
  * requirement diagram, but a name or a class without quotes takes the spaces,
  * and the line break that follows is rejected (docs/requirement.md, Names). A
- * line feed of a region that joins lines is not one that mermaid.js reads; a
- * statement that such a region keeps as written is judged by
- * `followsJoiningRegion`.
+ * `class` statement is read in the style context up to its first line feed
+ * between two units, where a word takes no space. A statement that a comment
+ * region cuts is printed as written, a block up to its `{`, and so keeps every
+ * line feed there (docs/requirement.md, Line separators), as does a `class`
+ * statement that cannot be joined. A line feed of a region that joins lines is
+ * not one that mermaid.js reads.
  */
-function endsKeptLine(
+function runsOnUnquoted(
   _before: string,
   _after: string,
   source: Source,
-  _start: number,
+  start: number,
   stringEnd: number,
   node: Node,
 ): boolean {
-  return [...findKeptBreaks(source, ...node.range)].some(
+  const [from, to] = node.range
+  const writtenEnd =
+    node.type === "RequirementRequirementStatement" ||
+    node.type === "RequirementElementStatement"
+      ? findBlockBraces(source, node).opening.range[1]
+      : to
+  const keepsEveryBreak =
+    holdsJoiningRegion(source, from, writtenEnd) ||
+    (node.type === "RequirementClassStatement" &&
+      !joinsClassStatement(source, node))
+  if (node.type === "RequirementClassStatement") {
+    if (!classContinuesOnNextLine(source, node, keepsEveryBreak, start))
+      return false
+    if (node.names.at(-1)!.range[0] === start) return true
+  }
+  const lineFeeds = keepsEveryBreak
+    ? [lineEndOf(source, stringEnd)]
+    : [...findStatementKeptBreaks(source, node)]
+  return lineFeeds.some(
     (lineFeed) =>
       lineFeed >= stringEnd &&
+      lineFeed < to &&
       !source.removedLineFeeds.has(lineFeed) &&
       [...textRead(source, stringEnd, lineFeed)].every(isWhitespace),
   )
 }
 
 /** A name of a requirement or an element. */
-const requirementNameRule = bare(requirementName, { joins: endsKeptLine })
+const requirementNameRule = bare(requirementName, { joins: runsOnUnquoted })
 
 /**
  * The text that a printer writes for a text in the form of the examples, or
@@ -582,10 +625,13 @@ const requirementReserved: ReadonlySet<string> = new Set([
   "class",
 ])
 
-/** A class after the `:::` of a requirement or an element. */
-const requirementClassRule = bare(
+/**
+ * A name or a class of a list: the classes after `:::`, and the names and the
+ * classes of a `class` statement.
+ */
+const requirementListRule = bare(
   wordWithout(requirementReserved, { digits: true }),
-  { joins: endsKeptLine },
+  { joins: runsOnUnquoted },
 )
 
 /**
@@ -730,57 +776,72 @@ function gitgraphReference(text: string): string | undefined {
 }
 
 /**
- * The words of a quadrant chart that its lexer reads as a unit of its own at
- * the start of a word, in lower case: a word of a text that is one of the
- * first four, or starts with `quadrant` (the header and `quadrant-1` to
- * `quadrant-4`), would be read as the unit.
- */
-const quadrantReserved: ReadonlySet<string> = new Set([
-  "title",
-  "classdef",
-  "acctitle",
-  "accdescr",
-])
-
-/**
  * A text of a quadrant chart that the lexer reads whole without quotes: words
- * of ASCII letters that end with digits, with one space between them, whose
- * parts may be joined by a single `-` or `_`, none of the parts a word that the
- * lexer reads as a unit of its own (a `-` and a `_` end a word, so a part after
- * one starts a word again), and no `x-axis` or `y-axis`, which the lexer reads
- * across the `-`. A letter after a digit would start a word again, so none
- * follows one.
+ * of ASCII letters, digits, `_`, and `-`, with one space between them, that do
+ * not start with a `-`, and in which no run of letters starts a unit of its own
+ * (docs/compatibility.md, The quotes of a text). The words, digits, and `_`
+ * that the lexer reads one by one are joined into the text again.
  */
 function quadrantLabel(text: string): string | undefined {
+  // Lowercased once, so that the check of every run of letters stays linear.
   const lower = text.toLowerCase()
-  return !lower.includes("x-axis") &&
-    !lower.includes("y-axis") &&
-    text.split(" ").every((word) =>
-      word.split("-").every((dashed) =>
-        dashed.split("_").every((part) => {
-          const letters = [...part].findIndex(
-            (character) => character >= "0" && character <= "9",
-          )
-          const head = letters === -1 ? part : part.slice(0, letters)
-          const tail = letters === -1 ? "" : part.slice(letters)
-          return (
-            head !== "" &&
-            [...head].every(
-              (character) =>
-                (character >= "a" && character <= "z") ||
-                (character >= "A" && character <= "Z"),
-            ) &&
-            [...tail].every(
-              (character) => character >= "0" && character <= "9",
-            ) &&
-            !quadrantReserved.has(part.toLowerCase()) &&
-            !part.toLowerCase().startsWith("quadrant")
-          )
-        }),
-      ),
+  return !text.startsWith("-") &&
+    text
+      .split(" ")
+      .every(
+        (word) =>
+          word !== "" &&
+          [...word].every(
+            (character) => isWordCharacter(character) || character === "-",
+          ),
+      ) &&
+    ![...text].some(
+      (character, index) =>
+        isLetter(character) &&
+        !isLetter(text[index - 1]) &&
+        startsQuadrantUnit(lower, index),
     )
     ? text
     : undefined
+}
+
+/**
+ * Whether the lexer of a quadrant chart reads the start of a run of letters, at
+ * `index` of the lowercased text, as a unit of its own: `title` and `classdef`
+ * where no letter, digit, or `_` follows them, and `quadrantchart`,
+ * `quadrant-1` to `quadrant-4`, `x-axis`, and `y-axis`.
+ */
+function startsQuadrantUnit(lower: string, index: number): boolean {
+  return (
+    ["title", "classdef"].some(
+      (word) =>
+        lower.startsWith(word, index) &&
+        !isWordCharacter(lower[index + word.length]),
+    ) ||
+    [
+      "quadrantchart",
+      "x-axis",
+      "y-axis",
+      "quadrant-1",
+      "quadrant-2",
+      "quadrant-3",
+      "quadrant-4",
+    ].some((word) => lower.startsWith(word, index))
+  )
+}
+
+/**
+ * The name of a point of a quadrant chart: a text that also does not end with
+ * `accTitle` or `accDescr`, which the lexer reads as the keyword with the `:`
+ * of the point.
+ */
+function quadrantName(text: string): string | undefined {
+  const lower = text.toLowerCase()
+  return ["acctitle", "accdescr"].some(
+    (word) => lower.endsWith(word) && !isLetter(lower.at(-word.length - 1)),
+  )
+    ? undefined
+    : quadrantLabel(text)
 }
 
 /**
@@ -1510,10 +1571,12 @@ function isCutOffFromDirectionLine(
     // A line break that is joined takes the whole gap with it.
     if (gap.includes("\n"))
       return keepsEveryBreak || gapKeepsLineBreak(source, keptBreaks, from, to)
-    // Beside a comment or a directive, the whitespace stays as written.
+    // Beside a comment or a directive, the whitespace stays as written, as
+    // the whole of a line that is printed as written does.
     return (
       hasSeparator &&
       (findTriviaBetween(source, from, to).length > 0 ||
+        findClassKeptLines(source).verbatim.has(lineStartOf(source, from)) ||
         !printsSeparatorGapAsSpaces(source, from, to))
     )
   }
@@ -1680,6 +1743,20 @@ function isSpaceTabOrLineTerminator(character: string): boolean {
  */
 function linkLabelText(text: string): string | undefined {
   return labelText(text.replaceAll("%%", "")) === undefined ? undefined : text
+}
+
+/**
+ * The label of a link of an agentflow diagram between `|`: a text of
+ * `linkLabelText`, or one that also holds a `/` after its start and no `%%`,
+ * which the lexer rejects between `|` without quotes (docs/agentflow.md, Edge
+ * labels).
+ */
+function pipedAgentflowLabelText(text: string): string | undefined {
+  if (!text.includes("/")) return linkLabelText(text)
+  return text.includes("%%") ||
+    linkLabelText(text.replaceAll("/", ".")) === undefined
+    ? undefined
+    : text
 }
 
 /**
@@ -1934,7 +2011,7 @@ const quoteRules: Readonly<
   },
   AgentflowLink: {
     label: [
-      bare(linkLabelText, { when: isPipedLabel }),
+      bare(pipedAgentflowLabelText, { when: isPipedLabel }),
       bare(solidLinkLabelText, { when: isSolidArrowLabel }),
     ],
   },
@@ -1989,7 +2066,7 @@ const quoteRules: Readonly<
     end: bare(quadrantLabel),
     start: bare(quadrantLabel),
   },
-  QuadrantPointStatement: { name: bare(quadrantLabel) },
+  QuadrantPointStatement: { name: bare(quadrantName) },
   QuadrantQuadrantStatement: { text: bare(quadrantLabel) },
   UsecaseActor: {
     label: [
@@ -2054,8 +2131,8 @@ const quoteRules: Readonly<
     cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
   },
   RequirementClassStatement: {
-    cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
-    names: bare(wordWithout(requirementReserved, { digits: true })),
+    cssClasses: requirementListRule,
+    names: requirementListRule,
   },
   RequirementElementField: {
     value: bare(
@@ -2064,11 +2141,11 @@ const quoteRules: Readonly<
     ),
   },
   RequirementClassShorthandStatement: {
-    cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
+    cssClasses: requirementListRule,
     name: requirementNameRule,
   },
   RequirementElementStatement: {
-    cssClasses: requirementClassRule,
+    cssClasses: requirementListRule,
     name: requirementNameRule,
   },
   RequirementRelationshipStatement: {
@@ -2076,7 +2153,7 @@ const quoteRules: Readonly<
     right: requirementNameRule,
   },
   RequirementRequirementStatement: {
-    cssClasses: requirementClassRule,
+    cssClasses: requirementListRule,
     name: requirementNameRule,
   },
   RequirementStyleStatement: {
@@ -2174,6 +2251,19 @@ function keptLinesOfSource(source: Source): KeptLines | null {
   return kept
 }
 
+/** The text written at `start` without the `;` that the line rule ignores. */
+function withoutIgnoredSemicolons(
+  source: Source,
+  start: number,
+  written: string,
+): string {
+  let result = ""
+  for (let index = 0; index < written.length; index++) {
+    if (!source.ignoredSemicolons.has(start + index)) result += written[index]
+  }
+  return result
+}
+
 /**
  * Whether the line of an offset is one that the printer writes as it is, or
  * keeps whole, because of a `;` or a number that the lexer reads with what
@@ -2193,7 +2283,8 @@ function isKept(source: Source, offset: number): boolean {
   return (
     (kept === null
       ? holdsSemicolonOrPercents(source, findUnkeptPrintedLine(source, offset))
-      : (kept.joined.has(line) &&
+      : (source.root.diagramType !== "usecase" &&
+          kept.joined.has(line) &&
           !(
             kept.ownIndentation?.has(line) !== true &&
             keptForDirectiveSemicolons(source, line, offset)
@@ -2573,23 +2664,6 @@ function startsPrintedStatementLine(source: Source, offset: number): boolean {
 }
 
 /**
- * Whether the text at `offset` follows a comment region that joins lines, with
- * only whitespace, line feeds, and directives between: mermaid.js reads it as
- * part of the line that ends at the U+2028 or U+2029 before the region. Where
- * the region is in the statement of the text, the statement is printed as
- * written, and a name that ends its line, with the rest of the statement on a
- * later line, keeps its quotes: without them the name would go on over the line
- * break, which mermaid.js rejects (docs/requirement.md, Line separators).
- */
-function followsJoiningRegion(source: Source, offset: number): boolean {
-  return source.joiningRegions.some(
-    (region) =>
-      region.end <= offset &&
-      [...textRead(source, region.end, offset)].every(isWhitespace),
-  )
-}
-
-/**
  * The text of the line from `line` to `start` as the printer prints what stands
  * before the text: a gap of U+2028 or U+2029 that it prints as spaces
  * (`printsSeparatorGapAsSpaces`) is one space, since the rule that decides
@@ -2779,6 +2853,12 @@ function respell(
         !(
           isPartly ||
           [...tail].every(isSpaceOrTab) ||
+          // Whitespace that ends the line of a name is left out of it
+          // (docs/agentflow.md, Names and headings).
+          (node.type === "AgentflowName" &&
+            findTriviaBetween(source, start, end).length === 0 &&
+            findNameEndAtLineEnd(source, start, end) < end &&
+            tail.trim() === "") ||
           // The characters that the printer leaves out at the end of a text
           // (docs/quadrant.md, Line separators).
           (node.type.startsWith("Quadrant") &&
@@ -2797,9 +2877,13 @@ function respell(
         stringEnd = start + closing + 1
       }
     }
-  } else if (typeof content === "string" && written !== content) {
+  } else if (
+    typeof content === "string" &&
+    withoutIgnoredSemicolons(source, writtenStart, written) !== content
+  ) {
     // A directive or a comment region inside the text is no part of its
-    // value.
+    // value. A `;` that the line rule ignores is none either, and stays
+    // ignored between quotes.
     return
   }
   // The printer writes the runs of spaces and tabs of some texts as one space,
@@ -2914,14 +2998,7 @@ function respell(
     joins !== true &&
     !(withoutDirectives === undefined
       ? isKept(source, start)
-      : isKeptBesideLabel(source, writtenStart, written.length)) &&
-    !(
-      rule.form === "bare" &&
-      after === undefined &&
-      node.range[1] > lineEnd &&
-      holdsJoiningRegion(source, node.range[0], start) &&
-      followsJoiningRegion(source, start)
-    )
+      : isKeptBesideLabel(source, writtenStart, written.length))
   ) {
     found.set(item.range[0], {
       end: stringEnd,

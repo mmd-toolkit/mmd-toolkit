@@ -17,6 +17,7 @@ import {
   includesLineSeparator,
   followsTextOnLine,
   takesSpaceAtLineEnd,
+  isUnclosedDirective,
   type LineEndPlace,
   keepsEndWhitespace,
   leavesWhitespaceOnly,
@@ -30,6 +31,7 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   holdsJoiningRegion,
   findJoiningRegionEndInLine,
+  findValueLineEnd,
   isPlainPartOfLine,
   keepsLineSemicolons,
   holdsOwnSemicolonIn,
@@ -41,6 +43,7 @@ import {
   printedIgnoredSemicolonsOf,
   completeKeptLines,
   isDroppedBeforeSeparator,
+  isDroppedSemicolon,
   findLinesWithEndDecidedBySemicolon,
   spacesCanChangeLineRule,
   directionStretchesOf,
@@ -63,7 +66,7 @@ import {
   printAsWritten,
   printRunAsWritten,
   printTextGap,
-  withLeading,
+  withLineStart,
   withTrailing,
 } from "./lines.ts"
 import type { JoiningRegion, Source } from "./source.ts"
@@ -83,6 +86,7 @@ import {
   isLineSeparator,
   isWhitespace,
 } from "./source.ts"
+import { trimBlanksEnd } from "./padded-text.ts"
 import { writtenWithRespellings } from "./spelling.ts"
 import { isTextLine } from "./text-runs.ts"
 
@@ -229,6 +233,11 @@ export interface BlockRules<Statement extends Positioned> {
    * one ends in other whitespace, so that the space is kept.
    */
   readonly endsWithPrintedSpace?: (statement: Statement) => boolean
+  /**
+   * Whether the printed text of a statement ends in the space that would stand
+   * before a comment or a directive after it, so that no other is added.
+   */
+  readonly endsWithSpaceBeforeItems?: (statement: Statement) => boolean
   /**
    * Whether mermaid.js needs the space between a statement and a `;` that the
    * line rule ignores at the end of its line.
@@ -420,6 +429,12 @@ export interface BlockRules<Statement extends Positioned> {
    * line (see `holdsOnlyEdgeVerbatimLines`).
    */
   readonly printsBlocksAroundVerbatimLines?: boolean
+  /**
+   * With `printsBlocksAroundVerbatimLines`, the verbatim lines on which a block
+   * closes that are printed as any line there: they stay as written only for
+   * statements that stay together on them.
+   */
+  readonly printedClosingLines?: ReadonlySet<number>
   /**
    * Whether a statement that stands on a line of its own is dropped at the
    * top level, such as a `;` of its own in flowchart.
@@ -1233,7 +1248,7 @@ export function printBlock<Statement extends Positioned>(
       !takesSpaceAtLineEnd(source, { range: directive }, after)
     )
       return run
-    return { ...run, spaceBefore: true }
+    return run.standingApart()
   }
 
   /** The items printed after a statement, including any space before them. */
@@ -1241,6 +1256,8 @@ export function printBlock<Statement extends Positioned>(
     run: ItemRun | null,
     statement: Statement,
   ): ItemRun | null {
+    if (rules.endsWithSpaceBeforeItems?.(statement) === true)
+      return run === null ? null : { ...run, spaceBefore: false }
     return spaced(run, rules.printedEnd(statement), lineEndedAfter(statement))
   }
 
@@ -1550,6 +1567,9 @@ export function printBlock<Statement extends Positioned>(
       leading === null ||
       leadingLine === null ||
       leading.startsWithIgnoredSemicolon ||
+      // Directives that take a line break are printed with what they take,
+      // which a line of their own leaves out.
+      endsTakingLineBreak(leading) ||
       !takesDirectivesOnOwnLine(source, leading.range[0])
     )
       return gap
@@ -1561,6 +1581,18 @@ export function printBlock<Statement extends Positioned>(
       leadingDirectivesOnly: false,
       breaksLine: true,
     }
+  }
+
+  /**
+   * Whether the run ends with a directive that is not closed and takes a line
+   * break.
+   */
+  function endsTakingLineBreak({ printedParts }: ItemRun): boolean {
+    const last = printedParts.at(-1)!.item
+    return (
+      isUnclosedDirective(last) &&
+      source.text.slice(...last.range).includes("\n")
+    )
   }
 
   /** Whether a comment ends the text of a stretch that ends at `end`. */
@@ -1981,7 +2013,7 @@ export function printBlock<Statement extends Positioned>(
         ) ?? []) {
           const [start, end] = replacement.range
           if (
-            start < statement.range[0] ||
+            start < printedStartOf(statement) ||
             end > statement.range[1] ||
             start > end ||
             start < stretch.start ||
@@ -2003,11 +2035,14 @@ export function printBlock<Statement extends Positioned>(
       }
       let tail = ""
       let from = tailStart
-      for (const semicolon of findDroppedBeforeSeparator(
-        source,
-        tailStart,
-        stretch.end,
-      )) {
+      // Where a comment line continues the statement, its line ends as any
+      // line does: the `;` that the printer drops at the end of a line go.
+      // Otherwise only a `;` right before a U+2028 or U+2029 is left out.
+      const continued = holdsJoiningRegion(source, stretch.start, tailStart)
+      const dropped = continued
+        ? findDroppedInTail(source, tailStart, stretch.end)
+        : findDroppedBeforeSeparator(source, tailStart, stretch.end)
+      for (const semicolon of dropped) {
         tail += withoutRelocatedWhitespace(
           source,
           from,
@@ -2015,6 +2050,9 @@ export function printBlock<Statement extends Positioned>(
           rules.relocatedWhitespace ?? [],
         )
         from = semicolon + 1
+        // The `;` takes the blanks before it where others follow it.
+        if (continued && isSpaceOrTab(source.text[from]))
+          tail = trimBlanksEnd(tail)
       }
       tail += withoutRelocatedWhitespace(
         source,
@@ -2023,6 +2061,8 @@ export function printBlock<Statement extends Positioned>(
         rules.relocatedWhitespace ?? [],
       )
       written += writtenWithRespellings(source, position, tailStart) + tail
+      // A dropped `;` at the end of the line leaves no blanks before it.
+      if (continued && dropped.length > 0) written = trimBlanksEnd(written)
       // A class diagram keeps the whitespace in the value of its style.
       if (
         !source.root.diagramType.startsWith("class") &&
@@ -2171,11 +2211,11 @@ export function printBlock<Statement extends Positioned>(
           atLineStart: false,
           atLineEnd,
           splitClosings: kept.splitClosings,
-          // A C4 block printed as `accDescr: text` already ends in a text
-          // line for its ignored `;` (docs/c4.md, Line rule and semicolons).
+          // A block printed as `accDescr: text` already ends in a text line
+          // for its ignored `;` (docs/compatibility.md, Lines that hold a
+          // `;`).
           followsTextLine:
-            (source.root.body.type === "C4Diagram" &&
-              descriptionLine !== undefined) ||
+            descriptionLine !== undefined ||
             (last !== undefined &&
               isTextLine(rules.onlyStatementOf?.(last)?.statement ?? last)),
         },
@@ -2411,13 +2451,18 @@ export function printBlock<Statement extends Positioned>(
     // what stands there (`KeptLines.releases`).
     const contentStart = findContentStart(source, printedStartOf(statement))
     const contentEnd = rules.diagramLineEnd?.(contentStart)
+    const contentFrom = Math.max(offset, contentStart)
     const start =
       (contentEnd === undefined || printedStartOf(statement) <= contentEnd) &&
       startsStretch &&
       isKept(printedStartOf(statement)) &&
-      kept.releases?.(Math.max(offset, contentStart)) !== true &&
+      kept.releases?.(contentFrom) !== true &&
       (rules.diagramLineEnd === undefined || contentStart >= offset)
-        ? Math.max(offset, contentStart)
+        ? // Where the first statement leaves the line of the header, the blanks
+          // after the header are no part of its line.
+          lines.length === 0 && rules.keepsOpeningLine === false
+          ? skipBlanks(source, contentFrom, printedStartOf(statement))
+          : contentFrom
         : printedStartOf(statement)
     const keptEnd = rules.keptGapEnd?.(offset, start, true)
     const triviaBreak = triviaBreakBefore(start)
@@ -2461,7 +2506,7 @@ export function printBlock<Statement extends Positioned>(
         rules.blankBeforeStatement?.(statement, gap) ??
         (hasBodyLines() && gap.blankAfter)
       pushLine({
-        doc: withLeading(
+        doc: withLineStart(
           gap.leading,
           accessibilityLineOf(statement) ?? docs[index],
         ),
@@ -2497,7 +2542,7 @@ export function printBlock<Statement extends Positioned>(
       ...writtenBreak,
       statement,
       stopsTitle: startsWithKeptSemicolon(start),
-      doc: withLeading(gap.leading, line.doc),
+      doc: withLineStart(gap.leading, line.doc),
       blankBefore:
         rules.blankBeforeStatement?.(statement, gap) ??
         (hasBodyLines() && gap.blankAfter),
@@ -2603,7 +2648,7 @@ export function printBlock<Statement extends Positioned>(
     gap.leading === null
       ? null
       : {
-          doc: gap.leading.doc,
+          doc: gap.leading.standingApart().doc,
           // Directives that move to a line of their own keep the empty line
           // before them (see `linesWithEndLeading`).
           blankBefore: endLeadingDirectivesOnly && lines.length > 0 && endBlank,
@@ -2752,7 +2797,7 @@ export function printDiagramBlock(
 /** The lines of a block, with the items before what closes it as a line. */
 function linesWithEndLeading(block: PrintedBlock): readonly Line[] {
   if (block.endLeading === null) return block.lines
-  const run = beforeLineBreak(block.endLeading)
+  const run = beforeLineBreak(block.endLeading.standingApart())
   return [
     ...block.lines,
     {
@@ -2816,7 +2861,7 @@ export function printClosedBlock(
             )
           : breakAfter(last, indentationOf(options, depth))))
       : [block.writtenEnd, indentationOf(options, depth)],
-    movesEndLeading ? closing : withLeading(block.endLeading, closing),
+    movesEndLeading ? closing : withLineStart(block.endLeading, closing),
   ]
 }
 
@@ -2943,8 +2988,9 @@ export function readInlineRun(
   // keeps the other gaps of a region as written before it gets here (see
   // `findJoiningRegionEndInLine`, which says why the two are not one decision).
   if (gap.breaksLine) return undefined
-  const run = gap.leading ?? gap.trailing
-  if (run === null) return null
+  const found = gap.leading ?? gap.trailing
+  if (found === null) return null
+  const run = place.atLineStart ? found.standingApart() : found
   // A directive and a `;` that the line rule ignores are removed from the
   // text: the gap follows its ordinary rule as if they were absent (see
   // `printAbsentItems`).
@@ -2972,6 +3018,31 @@ export function readInlineRun(
         : run.doc,
     spaceAfter: run.spaceAfter && !place.atLineEnd,
   }
+}
+
+/**
+ * The `;` between two offsets, after the last statement of a stretch that is
+ * printed as written, that the printer drops there too (see
+ * `isDroppedSemicolon`).
+ */
+function findDroppedInTail(
+  source: Source,
+  start: number,
+  end: number,
+): number[] {
+  const dropped: number[] = []
+  for (
+    let offset = source.text.indexOf(";", start);
+    offset !== -1 && offset < end;
+    offset = source.text.indexOf(";", offset + 1)
+  ) {
+    if (
+      !keepsLineSemicolons(source, offset) &&
+      isDroppedSemicolon(source, offset)
+    )
+      dropped.push(offset)
+  }
+  return dropped
 }
 
 /**
@@ -3109,7 +3180,7 @@ function holdsOnlyEdgeVerbatimLines(
  * line and each opening line with its statements, and each block prints its own
  * body. A line on which such a block closes is not one of them, also where the
  * next one opens on it, so a closing line that stays as written keeps the
- * stretch.
+ * stretch, unless it is one of `printedClosingLines`.
  */
 function holdsOnlyFirstAndBodyVerbatimLines<Statement extends Positioned>(
   source: Source,
@@ -3134,7 +3205,9 @@ function holdsOnlyFirstAndBodyVerbatimLines<Statement extends Positioned>(
     const checkedEnd = followsClosingOnItsLine ? bodyStart : openingStart
     if (holdsVerbatimLine(source, kept, outsideBodies, checkedEnd)) return false
     closesBlockLater = true
-    outsideBodies = closingStart
+    outsideBodies = rules.printedClosingLines?.has(closingStart)
+      ? lineEndOf(source, closingStart) + 1
+      : closingStart
   }
   return (
     closesBlockLater &&
@@ -3166,6 +3239,7 @@ export type WrittenStretchRules<Statement extends Positioned> =
       | "keptHeaders"
       | "keepsOpeningLine"
       | "printsBlocksAroundVerbatimLines"
+      | "printedClosingLines"
       | "joiningRegionsPrintedAsWritten"
       | "joiningRegionPrintedByLayout"
     >
@@ -3190,6 +3264,7 @@ function extendStretch<Statement extends Positioned>(
       lineEndOf(source, stretchEnd),
       bounds.end,
       rules.diagramLineEnd?.(stretchEnd) ?? Infinity,
+      findValueLineEnd(source, stretchEnd) ?? Infinity,
     )
     const following = bounds.statements[after]
     if (
@@ -3434,7 +3509,7 @@ function appendTrailing(lines: Line[], run: ItemRun | null): void {
     ...last,
     doc: withTrailing(
       last.doc,
-      last.spacesTrailing === true ? { ...run, spaceBefore: true } : run,
+      last.spacesTrailing === true ? run.standingApart() : run,
     ),
     endsWithWhitespace: run.endsWithWhitespace,
   })

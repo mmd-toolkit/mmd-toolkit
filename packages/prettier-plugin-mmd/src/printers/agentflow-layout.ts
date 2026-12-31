@@ -62,6 +62,7 @@ import type { ItemRun } from "./gap.ts"
 import {
   endsEntityName,
   findCommentAfter,
+  isBeforeHeadingSuffix,
   isDroppedSemicolon,
   isIgnoredByLineRule,
   keepsStyleTerminator,
@@ -81,6 +82,7 @@ import {
   isHeldByComment,
 } from "./source.ts"
 import type { Source } from "./source.ts"
+import { findRespellings } from "./spelling.ts"
 import {
   normalizeBlankLabels,
   normalizeCallArguments,
@@ -202,8 +204,9 @@ export function layoutContainerHeader(
         )
       }
     } else if (!trivia.some((item) => item.range[0] >= nameStart)) {
-      // At the end of the heading only the spaces and tabs go: U+2028 and
-      // U+2029 are characters of the text there.
+      nameEnd = findNameEndAtLineEnd(source, nameStart, nameEnd)
+      // Elsewhere only the spaces and tabs go: U+2028 and U+2029 are characters
+      // of the text there.
       // An ignored `;` goes with the spaces and tabs around it, unless it
       // stays. The spaces and tabs before an unclosed directive stay where no
       // such `;` is among them (docs/agentflow.md, Names and headings).
@@ -213,6 +216,9 @@ export function layoutContainerHeader(
         isBeforeUnclosedDirective(source, name.range[1])
       if (!staysAsWritten) nameEnd = before.end
       appendItems(keptSemicolons, before.kept)
+      // Whitespace that stood before a dropped `;` ends the name now.
+      if (!staysAsWritten && before.kept.length === 0)
+        nameEnd = findNameEndAtLineEnd(source, nameStart, nameEnd)
       // A retained separator must stay apart from an entity-shaped name end:
       // removing the gap would form an entity (common.md, Entities;
       // docs/agentflow.md, Names and headings). The directives after the name
@@ -410,7 +416,9 @@ export function layoutContainerHeader(
         (token) =>
           token.type === "IgnoredSemicolon" &&
           (read.has(token.range[0]) ||
-            isReadOnSplitLine(source, token.range[0])),
+            isReadOnSplitLine(source, token.range[0]) ||
+            (isBeforeHeadingSuffix(source, token.range[0]) &&
+              isDroppedSemicolon(source, token.range[0]))),
       )
       .map((token) => token.range),
     atoms: layout.atoms.filter(
@@ -492,6 +500,24 @@ function findDirectivesClosingLine(
       findTriviaBetween(source, start, position).length === 0)
     ? closing
     : []
+}
+
+/**
+ * The end of the name of a flow or a connector that runs from `start` to `end`,
+ * without the whitespace at it where nothing is printed after the name on its
+ * line: a U+2028 or a U+2029 there reads as a space does (docs/agentflow.md,
+ * Names and headings). A name of whitespace only keeps its end.
+ */
+export function findNameEndAtLineEnd(
+  source: Source,
+  start: number,
+  end: number,
+): number {
+  const textEnd = start + source.text.slice(start, end).trimEnd().length
+  // The line after the name is read only where there is whitespace to leave
+  // out, so that many names on a line do not each read the rest of it.
+  if (textEnd === start || textEnd === end) return end
+  return readNameGap(source, end) === null ? textEnd : end
 }
 
 /**
@@ -1230,6 +1256,28 @@ function findNameTextEnd(
  * the printed gap ask `readPrintedRunAfter` with the same value.
  */
 export const agentflowDropsSeparatorsBeforeComments = true
+
+/**
+ * Whether a click statement holds an erased `click`: mermaid.js rejects the
+ * text if the line right after it holds a statement, the `end` of a container,
+ * or whitespace only, unless one whitespace character, or one whitespace
+ * character and a `;`, ends the statement on its line. It removes a directive
+ * and a closed empty description block before it reads the lines, so a line of
+ * only a directive or of only such a block that stands indented right after it
+ * would be a line of whitespace only (docs/agentflow.md, Click statements).
+ */
+export function holdsErasedClick(statement: AgentflowStatement): boolean {
+  switch (statement.type) {
+    case "AgentflowClickUrlStatement":
+      return [...statement.textBeforeUrl, ...statement.textBeforeTooltip].some(
+        (text) => text.kind === "click",
+      )
+    case "AgentflowClickCallbackStatement":
+      return statement.textBeforeTooltip.some((text) => text.kind === "click")
+    default:
+      return false
+  }
+}
 
 /**
  * Whether the printer drops a statement of the list that the diagram holds: a
@@ -2030,8 +2078,8 @@ function splitAtTabGaps(
  * Splits the last atom of a style statement before its first style where a
  * directive stands there, so that the directive has a space on each side, as in
  * flowchart. A space before the `fill` of a numbered `linkStyle`, or before the
- * `stroke:` of a `linkStyle`, changes the figure, so such a statement stays as
- * written (docs/agentflow.md, Single space gaps).
+ * `stroke:` of a `linkStyle`, changes the figure, so whether there is one there
+ * stays as written (docs/agentflow.md, Single space gaps).
  */
 function splitAfterDirective(
   source: Source,
@@ -2176,6 +2224,16 @@ export function layoutStatement(
   switch (statement.type) {
     case "AgentflowClassStatement":
       splitAtTabGaps(source, { start, end }, end, kept, rules)
+      // The commas of the empty items of the list (see `findRespellings`).
+      replaceInAtoms(
+        source,
+        kept,
+        findTokensBetween(source, start, end)
+          .filter(
+            (token) => findRespellings(source).get(token.range[0])?.text === "",
+          )
+          .map((token) => ({ range: token.range, replacement: "" })),
+      )
       return { ...keptAsWritten(start, end), atoms: kept, rules }
     case "AgentflowStyleStatement":
     case "AgentflowClassDefStatement":

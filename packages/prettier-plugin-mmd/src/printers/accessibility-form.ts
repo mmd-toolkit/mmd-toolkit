@@ -10,8 +10,10 @@ import {
   findSemicolonsToLeaveOutOnSplit,
   findLinesEndedBySemicolon,
   holdsOwnSemicolonIn,
-  findIgnoredByLineRule,
   isIgnoredByLineRule,
+  findIgnoredByLineRule,
+  isLeftOutSemicolon,
+  canIgnoreSemicolonBefore,
   isNextToSemicolon,
   nodesAt,
   holdsJoiningRegion,
@@ -30,6 +32,7 @@ import {
   type PercentDirectionStatement,
   directionValueGap,
   isDirectionPrintedOverLines,
+  findKeptSemicolonsReadAfterEdits,
 } from "./kept-lines.ts"
 import {
   findErPercentDirectionLines,
@@ -39,7 +42,7 @@ import { findRequirementPercentDirectionLines } from "./requirement-kept-lines.t
 import type { Positioned } from "./blocks.ts"
 import { findStatePercentDirectionLines } from "./state-kept-lines.ts"
 import { findFlowchartPercentDirectionLines } from "./flowchart-kept-lines.ts"
-import { appendItems, readOnce } from "./collections.ts"
+import { appendItems, findNodes, readOnce } from "./collections.ts"
 import {
   type GraphLayouts,
   type GraphStatement,
@@ -77,7 +80,10 @@ import { type TextEdit, spansLinesThatCannotJoin } from "./layout.ts"
 import { printedToken } from "./spelling.ts"
 import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
 import { treeviewBoxCharacters } from "./treeview-characters.ts"
-import { takesSpaceAfterRewrittenText } from "./gap.ts"
+import {
+  isDroppedBeforeDirectives,
+  takesSpaceAfterRewrittenText,
+} from "./gap.ts"
 import { leadingBlankEdits } from "./statement-rules.ts"
 import { blockSemicolonEndedTextEdits, findTextStart } from "./text-runs.ts"
 
@@ -269,6 +275,11 @@ function precedesSeparatorOfCommentLine(source: Source, end: number): boolean {
     )
   )
 }
+
+/** The description blocks of a diagram, in source order. */
+const findDescriptionBlocks = readOnce((diagram) =>
+  findNodes(diagram, isDescriptionBlock),
+)
 
 /** The ignored `;` immediately after the block, past any directives. */
 function ignoredAfterBlock(source: Source, end: number): number | undefined {
@@ -810,9 +821,10 @@ function printedColonEdits(
     appendItems(edits, leadingBlankEdits(source, textStart, " "))
   }
   // A text that a `;` that the line rule ignores ends is printed as that of a
-  // line is (see `blockSemicolonEndedTextEdits`). Where a `;` separates statements,
-  // a line drops such a `;` at its end, and so does this form
-  // (docs/flowchart.md, Semicolons).
+  // line is (see `blockSemicolonEndedTextEdits`), and the `;` is left out where
+  // a line leaves it out: where a `;` separates statements, a line drops the
+  // one that ends it (docs/flowchart.md, Semicolons), and every diagram type
+  // drops the one that `isLeftOutSemicolon` names.
   const ending = blockSemicolonEndedTextEdits(
     source,
     block.value[0],
@@ -820,13 +832,24 @@ function printedColonEdits(
     block.value[1],
   )
   const last = block.value[1] - 1
-  if (
-    diagramBodiesWithSeparatingSemicolons.has(source.root.body.type) &&
-    block.afterText.length === 0 &&
+  const lineStart = block.keyword.range[0]
+  // As on a line, a `;` that a comment follows stays.
+  const end = block.close.range[1]
+  const isCommented = findTriviaBetween(
+    source,
+    end,
+    findStatementAfter(source, end) ?? lineEndOf(source, end),
+  ).some((item) => item.type !== "Directive")
+  const leavesOutSemicolon =
+    !isCommented &&
     source.ignoredSemicolons.has(last) &&
-    !isNextToSemicolon(source, last) &&
-    !ignoresReadSemicolonWithout(source, [block.keyword.range[0], last])
-  )
+    ((diagramBodiesWithSeparatingSemicolons.has(source.root.body.type) &&
+      block.afterText.length === 0 &&
+      !isNextToSemicolon(source, last) &&
+      !ignoresReadSemicolonWithout(source, [lineStart, last]) &&
+      !canIgnoreSemicolonBefore(source, lineStart, last)) ||
+      isLeftOutSemicolon(source, lineStart, last, lineStart))
+  if (leavesOutSemicolon)
     ending.push({ range: [last, last + 1], replacement: "" })
   appendItems(
     edits,
@@ -839,7 +862,8 @@ function printedColonEdits(
   for (const [index, token] of block.afterText.entries()) {
     const space =
       isWhitespace(source.text[token.range[0] - 1]) ||
-      (index === 0 && takesSpaceAfterRewrittenText(source, token))
+      (index === 0 &&
+        takesSpaceAfterRewrittenText(source, token, leavesOutSemicolon))
     edits.push({ range: [from, token.range[0]], replacement: space ? " " : "" })
     from = token.range[1]
   }
@@ -872,6 +896,7 @@ function holdsKeptSemicolonAfter(source: Source, end: number): boolean {
       end <= token.range[0] &&
       token.range[1] <= limit &&
       !source.ignoredSemicolons.has(token.range[0]) &&
+      !isDroppedBeforeDirectives(source, token.range[0]) &&
       findTriviaBetween(source, token.range[1], lineEnd).length > 0 &&
       findStatementAfter(source, token.range[1]) === undefined &&
       !isEmptyStatementInBlock(source, token.range),
@@ -1186,6 +1211,42 @@ export function descriptionFormOf(
   return { edits: colonEdits(source, block), print: "joined" }
 }
 
+/**
+ * Whether the colon of `block`, left to the layouts, would have the line rule
+ * read the `;` after an earlier block of the line, which the layout of that
+ * block takes for ignored: the block is then written with the colon before
+ * layout (docs/flowchart.md, Statements one per line). `spacing` holds what the
+ * layouts change before the block, and `colon` what the colon changes. Where
+ * the spacing changes what the rule reads, both are left to the layouts, which
+ * judge them together.
+ */
+function readsSemicolonAfterEarlierBlock(
+  source: Source,
+  block: Node,
+  spacing: readonly TextEdit[],
+  colon: readonly TextEdit[],
+): boolean {
+  const [start] = block.range
+  const line = lineStartOf(source, start)
+  const read = findKeptSemicolonsReadAfterEdits(source, line, colon)
+  if (read.length === 0) return false
+  const spacedRead = findKeptSemicolonsReadAfterEdits(source, line, [
+    ...spacing,
+    ...colon,
+  ])
+  if (spacedRead.join() !== read.join()) return false
+  const blocks = findDescriptionBlocks(source.root)
+  return blocks
+    .slice(
+      findFirstIndex(blocks, ({ range }) => range[1] > line),
+      findFirstIndex(blocks, ({ range }) => range[1] > start),
+    )
+    .some((earlier) => {
+      const semicolon = ignoredAfterBlock(source, earlier.range[1])
+      return semicolon !== undefined && read.includes(semicolon)
+    })
+}
+
 const splitAfterBlocksBySource = new WeakMap<Source, ReadonlySet<number>>()
 
 /**
@@ -1454,7 +1515,18 @@ export function prepareDescriptionBlocksAndCynefinLines(
     const changes = changesOn(line)
     const form = descriptionFormOf(source, node, changes.start, kept)
     if (form === undefined) return
-    const { print, semicolon } = form
+    const { semicolon } = form
+    const print =
+      form.print === "joined" &&
+      graph !== undefined &&
+      readsSemicolonAfterEarlierBlock(
+        source,
+        node,
+        graph.editsBefore(source, node.range[0]),
+        form.edits,
+      )
+        ? "rewrite"
+        : form.print
     if (
       print === "rewrite" ||
       (semicolon !== undefined &&
@@ -1466,7 +1538,14 @@ export function prepareDescriptionBlocksAndCynefinLines(
         appendItems(changes.spacing, graph.editsBefore(source, node.range[0]))
       appendItems(changes.spacing, form.edits)
     }
-    addBlockRewrite(source, line, changes, node, form, graph?.editsOnSplitLine)
+    addBlockRewrite(
+      source,
+      line,
+      changes,
+      node,
+      { ...form, print },
+      graph?.editsOnSplitLine,
+    )
     if (form.leavesSemicolonsOut === true && form.split !== undefined)
       splitsToRead.push(form.split)
     const splitLine = lineStartOf(source, changes.start)

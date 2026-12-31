@@ -13,8 +13,14 @@ import {
   findLeadingDirectives,
   findNodeLineTextStart,
 } from "./indentation-lines.ts"
+import { takesSpaceBetweenDirectives } from "./gap.ts"
 import { changesIgnoredSemicolonsWithout } from "./kept-lines.ts"
-import { expectToken, keptAsWritten } from "./layout.ts"
+import {
+  type TextEdit,
+  expectToken,
+  isLineBreak,
+  keptAsWritten,
+} from "./layout.ts"
 import {
   isPlainLine,
   joinDecorationLines,
@@ -23,11 +29,21 @@ import {
   withoutIgnoredSemicolonsEnd,
   printDecoration,
   collectDecorationWordEdits,
+  collectIconWordEdits,
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
-import { findTokenStartingAt, isWhitespace } from "./source.ts"
+import {
+  findTokenStartingAt,
+  findTriviaBetween,
+  isSpaceOrTab,
+  isWhitespace,
+} from "./source.ts"
 import { printedStretch } from "./spelling.ts"
-import { keptWithDirectiveEnd } from "./statement-rules.ts"
+import {
+  endsWithDirectives,
+  keptWithDirectiveEnd,
+  keptWithEdits,
+} from "./statement-rules.ts"
 
 /**
  * The node types of a mindmap whose text is a value, printed as written: the
@@ -152,16 +168,34 @@ export function layoutMindmapLine(
     const wordEdits =
       line.type === "MindmapNode" || holdsReadableClassText(source, line)
         ? []
-        : collectDecorationWordEdits(
-            source,
-            line.type === "MindmapIconStatement"
-              ? line.icon.range
-              : line.cssClass.range,
-          )
-    return line.type === "MindmapClassStatement" &&
-      holdsReadableClassText(source, line)
-      ? keptAsWritten(line.range[0], end)
-      : keptWithDirectiveEnd(source, line.range[0], end, "kept", wordEdits)
+        : line.type === "MindmapIconStatement"
+          ? collectIconWordEdits(source, line.icon.range)
+          : collectDecorationWordEdits(source, line.cssClass.range)
+    if (line.type === "MindmapClassStatement") {
+      if (holdsReadableClassText(source, line))
+        return keptAsWritten(line.range[0], end)
+      // Where the directives do not end the text for `keptWithDirectiveEnd`
+      // (a U+3000 after them, a U+2028 in one), the spaces and tabs are still
+      // only whitespace of the `class` attribute.
+      if (!endsWithDirectives(source, [line.range[0], end])) {
+        const spaces = collectClassSpaceEdits(source, [line.range[0], end])
+        if (spaces.length > 0) {
+          // Both at once, so that a second formatting finds nothing left.
+          const edits = [
+            ...wordEdits.filter((word) =>
+              spaces.every(
+                (space) =>
+                  word.range[1] <= space.range[0] ||
+                  word.range[0] >= space.range[1],
+              ),
+            ),
+            ...spaces,
+          ].sort((a, b) => a.range[0] - b.range[0])
+          return keptWithEdits(source, line.range[0], end, edits)
+        }
+      }
+    }
+    return keptWithDirectiveEnd(source, line.range[0], end, "kept", wordEdits)
   }
   return {
     atoms: [{ start: line.range[0], end, doc: printed }],
@@ -169,6 +203,45 @@ export function layoutMindmapLine(
     outdented: new Set(),
     lineBreaks: "kept",
   }
+}
+
+/**
+ * One space for the spaces and tabs before the first directive of a class
+ * line, and nothing for those at its end. None where the line holds no
+ * directive, or one that takes the whitespace at the end of the line, as one
+ * that is not closed does (docs/mindmap.md, Directives).
+ */
+function collectClassSpaceEdits(source: Source, [from, to]: Range): TextEdit[] {
+  const directives = findTriviaBetween(source, from, to).filter(
+    (item) => item.type === "Directive",
+  )
+  // The range of a line with no whitespace at its end stops before the
+  // directive that ends it.
+  const first =
+    directives[0] ??
+    findTriviaBetween(source, to, to + 1).find(
+      (item) =>
+        item.type === "Directive" && item.range[0] === to && item.closed,
+    )
+  const textEnd = from + trimBlanksEnd(source.text.slice(from, to)).length
+  if (first === undefined || directives.some((item) => item.range[1] > textEnd))
+    return []
+  const edits: TextEdit[] = []
+  const gapStart =
+    from + trimBlanksEnd(source.text.slice(from, first.range[0])).length
+  if (
+    gapStart < first.range[0] &&
+    source.text.slice(gapStart, first.range[0]) !== " "
+  )
+    edits.push({ range: [gapStart, first.range[0]], replacement: " " })
+  // The printed end can stop before a directive of the line, which the spaces
+  // then stand in front of.
+  if (
+    textEnd < to &&
+    (to === source.text.length || isLineBreak(source.text[to]))
+  )
+    edits.push({ range: [textEnd, to], replacement: "" })
+  return edits
 }
 
 /**
@@ -262,9 +335,19 @@ export interface LeadingDirectiveRun {
   readonly start: number
   /**
    * The number of whitespace characters between the first directive and the
-   * text, which are indentation; the directives are not counted.
+   * text in the printed line, which are indentation; the directives are not
+   * counted.
    */
   readonly whitespaceAfter: number
+  /**
+   * The spaces printed before directives that touch each other, and the
+   * whitespace before the text that they take the place of
+   * (docs/compatibility.md, Directives that touch each other).
+   */
+  readonly replacements: readonly {
+    readonly range: Range
+    readonly text: string
+  }[]
 }
 
 const leadingDirectiveRunsBySource = new WeakMap<
@@ -326,7 +409,20 @@ function findLeadingDirectiveRun(
     }
     whitespaceAfter += gaps[index]
   }
-  return { start: content, whitespaceAfter }
+  const replacements = directives
+    .filter((directive) => takesSpaceBetweenDirectives(source, directive[0]))
+    .map(([start]) => ({ range: [start, start] as Range, text: " " }))
+  // Each space takes the column of one before the text, where one is there.
+  const added = replacements.length
+  const after = directives[directives.length - 1][1]
+  let taken = 0
+  while (taken < added && isSpaceOrTab(source.text[after + taken])) taken++
+  if (taken > 0) replacements.push({ range: [after, after + taken], text: "" })
+  return {
+    start: content,
+    whitespaceAfter: whitespaceAfter + added - taken,
+    replacements,
+  }
 }
 
 /** Whether a source is a mindmap, for the checks of the kept lines. */

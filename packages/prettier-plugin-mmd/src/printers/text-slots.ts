@@ -17,6 +17,10 @@ import type { TextSlots } from "./text-runs.ts"
  * in `accessibilityTextSlots`. A type belongs to one diagram type.
  */
 export const textSlots: TextSlots = {
+  // class
+  ClassNamespaceStatement: ["label"],
+  // state
+  StateClassStatement: ["cssClass"],
   // er
   ErAttribute: ["dataType"],
   // gitGraph
@@ -49,6 +53,7 @@ export const textSlots: TextSlots = {
   // block
   BlockClassStatement: ["cssClass"],
   BlockShape: ["label"],
+  BlockArrowShape: ["label"],
   // architecture
   ArchitectureGroupStatement: ["title"],
   ArchitectureServiceStatement: ["icon", "title"],
@@ -194,7 +199,8 @@ export const cutDirectiveTextSlots: TextSlots = {
  * deaccelerators, and evolution stages are not reached either. So are the label
  * of a group and of a service of an architecture diagram, which mermaid.js
  * draws word by word, the label of a `set` and of a `union` of a Venn diagram,
- * and the class name of a block diagram, which mermaid.js only writes into the
+ * and the class name of a block diagram and of a `class` statement of a state
+ * diagram, which mermaid.js only writes into the
  * `class` attribute of an element. So are the texts of the blocks of a sequence
  * diagram (`loop`, `opt`, `break`, `alt` and `else`, `par` and `and`,
  * `critical` and `option`), but for a run of tabs alone between two characters,
@@ -225,6 +231,7 @@ export const unreachedTextSlots: TextSlots = {
   SequenceOptStatement: ["text"],
   SequenceRectStatement: ["color"],
   SequenceSection: ["text"],
+  StateClassStatement: ["cssClass"],
   TreemapTitleStatement: ["value"],
   TreeviewTitleStatement: ["value"],
   VennSubsetStatement: ["label"],
@@ -238,17 +245,21 @@ export const unreachedTextSlots: TextSlots = {
 
 /**
  * The tags of a text that keep its runs: a tag of one of `names`, and, with
- * `whiteSpace`, a tag that declares `white-space`.
+ * `whiteSpace`, a tag that declares `white-space`. `html` tells that
+ * mermaid.js draws the text as HTML, so that an attribute value of a tag can be
+ * the target of a link or the text of a tooltip.
  */
 export interface KeepingTags {
   readonly names: readonly string[]
   readonly styleAttribute: boolean
+  readonly html: boolean
 }
 
 /** The tags that keep the runs of a label that is drawn as HTML. */
 const labelTags: KeepingTags = {
   names: ["pre", "textarea"],
   styleAttribute: true,
+  html: true,
 }
 
 /**
@@ -258,13 +269,18 @@ const labelTags: KeepingTags = {
 const preformattedTags: KeepingTags = {
   names: ["pre", "textarea", "listing", "xmp", "plaintext"],
   styleAttribute: true,
+  html: true,
 }
 
 /**
  * The tag that keeps the runs beside it in a text that mermaid.js draws as SVG
  * text and breaks at `<br>`.
  */
-const lineBreakTags: KeepingTags = { names: ["br"], styleAttribute: false }
+const lineBreakTags: KeepingTags = {
+  names: ["br"],
+  styleAttribute: false,
+  html: false,
+}
 
 type TagSlots = Readonly<Record<string, Readonly<Record<string, KeepingTags>>>>
 
@@ -281,7 +297,9 @@ export const tagTextSlots: TagSlots = {
     icon: preformattedTags,
     title: lineBreakTags,
   },
+  BlockArrowShape: { label: labelTags },
   BlockShape: { label: labelTags },
+  ClassNamespaceStatement: { label: labelTags },
 }
 
 /**
@@ -400,6 +418,15 @@ export const singleTabTextSlots: TextSlots = {
 }
 
 /**
+ * The fields of `textSlots` whose words mermaid.js separates at spaces alone:
+ * the class names of a `class` statement of a state diagram, which 11.7.0 and
+ * later split at each space to find their `classDef`.
+ */
+export const spaceSplitTextSlots: TextSlots = {
+  StateClassStatement: ["cssClass"],
+}
+
+/**
  * The fields of the statements of a sequence diagram whose text mermaid.js
  * reads as a link: the name of the link and its URL, which it keeps with the
  * whitespace inside them (docs/compatibility.md, Runs of whitespace in a text
@@ -461,6 +488,7 @@ export const classAttributeSlots: TextSlots = {
   BlockClassStatement: ["cssClass"],
   MindmapClassStatement: ["cssClass"],
   MindmapIconStatement: ["icon"],
+  StateClassStatement: ["cssClass"],
 }
 
 const c4PersonOrSystem = ["alias", "label", "descr"]

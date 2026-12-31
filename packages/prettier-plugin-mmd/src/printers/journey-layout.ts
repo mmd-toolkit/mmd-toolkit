@@ -17,6 +17,7 @@ import {
   type TextEdit,
 } from "./layout.ts"
 import {
+  findEndBeforeSeparatorOfLastComment,
   findKeptBreaks,
   gapKeepsLineBreak,
   holdsJoiningRegion,
@@ -24,6 +25,8 @@ import {
   spansKeptBreaks,
 } from "./kept-lines.ts"
 import {
+  findContinuedTextStart,
+  isIndentation,
   spaceDirectivesEndingText,
   accessibilityRules,
   titleGapRule,
@@ -35,7 +38,12 @@ import {
   isNamedByKeyword,
 } from "./journey-alignment.ts"
 import type { JourneyColons } from "./journey-alignment.ts"
-import { semicolonTailEdits, spaceRunEdits } from "./text-runs.ts"
+import {
+  cutNodesAt,
+  isReachedByWhiteSpace,
+  semicolonTailEdits,
+  spaceRunEdits,
+} from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import {
   findClosedDirectiveRangeEndingAt,
@@ -77,8 +85,9 @@ export function isJourneyStatement(node: MermaidAst): node is JourneyStatement {
 
 /**
  * Where the printed text of a statement ends: at its last token, or, for a
- * task whose data is whitespace only, after the first character of that
- * whitespace (see `findBlankRemainder`).
+ * task whose data is whitespace only, after what `findBlankRemainder` gives of
+ * that whitespace: the first character of spaces and tabs, and otherwise the
+ * whole run, which is printed as one space.
  */
 export function findJourneyPrintedEnd(
   source: Source,
@@ -86,7 +95,24 @@ export function findJourneyPrintedEnd(
 ): number {
   const remainder = findBlankRemainder(source, statement)
   if (remainder !== null) return remainder.end
-  return findTitleTail(source, statement)?.end ?? statement.range[1]
+  return (
+    findSeparatedEnd(source, statement) ??
+    findTitleTail(source, statement)?.end ??
+    statement.range[1]
+  )
+}
+
+/**
+ * Where a section ends before the U+2028 or U+2029 that a last comment line
+ * follows. Its name draws nothing with it.
+ */
+function findSeparatedEnd(
+  source: Source,
+  statement: JourneyStatement,
+): number | undefined {
+  return statement.type === "JourneySectionStatement"
+    ? findEndBeforeSeparatorOfLastComment(source, statement.range)
+    : undefined
 }
 
 /**
@@ -188,8 +214,9 @@ function titleTailEdits(
  * The whitespace that is printed after a task whose data is whitespace only:
  * `A: ` is a task, with the score and the people empty, while `A:` is
  * rejected, since the data text has a character at least. The whitespace is
- * outside the range of the task, and its first character is printed as
- * written (docs/journey.md, Task data). A `#` comment or a directive after the
+ * outside the range of the task. Of spaces and tabs, the first is printed as
+ * written; whitespace with another character is printed as one space
+ * (docs/journey.md, Task data). A `#` comment or a directive after the
  * whitespace touches that character. Null when the task is not of that kind, or
  * when anything else follows on the line, which is read by the line (see
  * `findJourneyKeptLines`).
@@ -200,16 +227,39 @@ export function findBlankRemainder(
 ): Atom | null {
   if (!endsWithNeededWhitespace(statement)) return null
   const start = statement.range[1]
-  const first = source.text[start]
-  if (first !== " " && first !== "\t") return null
   let end = start
-  while (source.text[end] === " " || source.text[end] === "\t") end++
-  if (isAtLineEnd(source, end)) return { start, end: start + 1 }
+  while (isDataWhitespace(source.text[end])) end++
+  // Another whitespace character than a space or a tab, and what stands around
+  // it, is read as one space is.
+  // The data goes on after the directives of the line.
+  let rest = skipBlanksAndDirectives(source, end)
+  let written = source.text.slice(start, end)
+  while (isDataWhitespace(source.text[rest])) {
+    written += source.text[rest]
+    rest = skipBlanksAndDirectives(source, rest + 1)
+  }
+  const isSpacesAndTabs = [...written].every(isSpaceOrTab)
+  // Spaces and tabs that a directive separates from the colon stay as written.
+  if (end === start && isSpacesAndTabs) return null
+  const first = isSpacesAndTabs ? written.slice(0, 1) : " "
+  const printed = isSpacesAndTabs
+    ? { start, end: start + 1 }
+    : { start, end, doc: first }
+  if (isAtLineEnd(source, end)) return printed
   // A comment or a directive after the whitespace touches the one character.
-  const rest = skipBlanksAndDirectives(source, end)
   return source.text[rest] === "#" || (rest > end && isAtLineEnd(source, rest))
     ? { start, end, doc: first }
     : null
+}
+
+/** Whether a character is whitespace that the data of a task can hold. */
+function isDataWhitespace(character: string | undefined): boolean {
+  return (
+    character !== undefined &&
+    character !== "\n" &&
+    character !== "\r" &&
+    isWhitespace(character)
+  )
 }
 
 /**
@@ -231,27 +281,37 @@ export function endsWithNeededWhitespace(statement: JourneyStatement): boolean {
  * - A statement written over several lines stands on one line where the
  *   lexer reads the line break as whitespace, which it does only right after
  *   a keyword (diagrams/journey.md, The statement context). Accessibility
- *   line trivia keeps its breaks with ordinary continuation columns; titles,
- *   sections and protected regions keep their original layout
- *   (docs/journey.md, Multi-line statements).
+ *   line trivia and a title on a later line keep their breaks with ordinary
+ *   continuation columns; sections, protected regions, and a title that has
+ *   no text or that a declared `white-space` reaches keep their original
+ *   layout (docs/journey.md, Multi-line statements).
  * - The rules of the gaps are those of docs/journey.md: Task data, Titles and
  *   sections, and Accessibility statements.
  */
 export function layoutJourneyStatement(
   source: Source,
   statement: JourneyStatement,
-  end: number,
+  statementEnd: number,
   colons: JourneyColons,
 ): AtomLayout {
   const start = statement.range[0]
+  const end = findSeparatedEnd(source, statement) ?? statementEnd
   if (statement.type === "JourneyAccDescrBlockStatement") {
     return layoutDescriptionBlock(source, statement, end, journeyValueNodeTypes)
   }
   const keptBreaks = findKeptBreaks(source, start, end)
   const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, end)
+  // The indentation of a continuation line becomes part of the value. A
+  // section compares its name, and a title that a declared `white-space`
+  // reaches draws its blanks, so both keep theirs (docs/journey.md, Multi-line
+  // statements).
   const formatsTriviaLines =
     statement.type === "JourneyAccTitleStatement" ||
-    statement.type === "JourneyAccDescrStatement"
+    statement.type === "JourneyAccDescrStatement" ||
+    (statement.type === "JourneyTitleStatement" &&
+      // A title of spaces and tabs only has no text to indent.
+      ![...statement.value.value].every(isSpaceOrTab) &&
+      !isReachedByWhiteSpace(source, ...statement.value.range))
   // Trivia prevents joining, but ordinary structural gaps still use atoms.
   // Value columns, semicolon lines and removed-line regions stay written.
   if (
@@ -260,17 +320,47 @@ export function layoutJourneyStatement(
   ) {
     return keptAsWritten(start, end)
   }
-  const atoms = collectAtoms(
+  const collected = collectAtoms(
     source,
     start,
     end,
-    collectValueNodes(statement, journeyValueNodeTypes),
+    // The line breaks, comments, and directives that start a title on a later
+    // line stand between it and its keyword, as before an accessibility title.
+    cutNodesAt(
+      collectValueNodes(statement, journeyValueNodeTypes).map((value) =>
+        statement.type === "JourneyTitleStatement" && keepsLineBreaks
+          ? {
+              ...value,
+              range: [
+                findContinuedTextStart(source, statement.value.range),
+                value.range[1],
+              ],
+            }
+          : value,
+      ),
+      end,
+    ),
     [],
+  )
+  // A directive that starts such a title leaves the indentation before it as a
+  // token of the value, which the printed line has of its own.
+  const atoms = collected.filter(
+    (atom) =>
+      statement.type !== "JourneyTitleStatement" ||
+      !keepsLineBreaks ||
+      !isIndentation(source, atom, statement.value.range[0]),
   )
   trimTextAfterKeyword(
     source,
     atoms,
-    statement.type === "JourneyTitleStatement" ? statement.value.range : null,
+    statement.type === "JourneyTitleStatement"
+      ? [
+          keepsLineBreaks
+            ? findContinuedTextStart(source, statement.value.range)
+            : statement.value.range[0],
+          statement.value.range[1],
+        ]
+      : null,
     "collapsed",
     undefined,
     true,

@@ -32,6 +32,7 @@ import {
 import {
   keywordTextDbForFormattingComparison,
   keywordTextDiagramTypes,
+  lastTextSeparatorDbForFormattingComparison,
 } from "./keyword-text-margins.ts"
 import {
   kanbanDbForFormattingComparison,
@@ -42,6 +43,10 @@ import {
   mindmapLeafLevelDbForFormattingComparison,
   mindmapTextDiagramTypes,
 } from "./mindmap-text-margins.ts"
+import {
+  spacedDirectiveDbForFormattingComparison,
+  spacedValuePaths,
+} from "./spaced-directive-margins.ts"
 import {
   stateDbForFormattingComparison,
   stateNotePositionDbForFormattingComparison,
@@ -245,6 +250,17 @@ function restoreByDiagramType(
       "compatibility.md#directives-at-the-end-of-a-line",
       lineEndDirectiveDbForFormattingComparison(before, compared, beforeSource),
     )
+  const spacedPaths = spacedValuePaths.get(type)
+  if (spacedPaths !== undefined)
+    restored(
+      "compatibility.md#directives-that-touch-each-other",
+      spacedDirectiveDbForFormattingComparison(
+        spacedPaths,
+        before,
+        compared,
+        beforeSource,
+      ),
+    )
   restored(
     "compatibility.md#description-blocks-inside-a-subgraph-or-a-flow",
     descriptionMemberDbForFormattingComparison(
@@ -276,6 +292,11 @@ function restoreByDiagramType(
     restored(
       "compatibility.md#texts-after-a-keyword-that-are-drawn-the-same",
       keywordTextDbForFormattingComparison(before, compared, type),
+    )
+  if (type === "gantt" || type === "journey")
+    restored(
+      "compatibility.md#a-comment-line-after-u2028-or-u2029",
+      lastTextSeparatorDbForFormattingComparison(before, compared, root),
     )
   // The colors come before the whitespace: a style that has both differences
   // takes the written case of its colors, and then the written whitespace.

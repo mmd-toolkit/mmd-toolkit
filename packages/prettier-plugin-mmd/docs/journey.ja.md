@@ -553,9 +553,18 @@ mermaid.js はコロンの後に 1 文字を要求します。
 [fixture: task-data/whitespace-only-data-then-percent-text]
 [fixture: task-data/whitespace-then-comment-mark-in-score-kept]
 
-空白だけのデータに、改行しない空白、U+3000、U+2028、U+2029 など、
-空白とタブ以外の空白文字がある行も、その文字の隣の空白とタブを含めて、
-書かれたまま印字します。
+空白だけのデータが、空白でもタブでもない文字（改行なし空白、U+3000、U+2028、
+U+2029 など）を持つときは、コロンの後に空白 1 つを印字します。
+コロンとその文字の間にディレクティブがあるときも同じです。
+空白だけで書いた同じデータと同じ形です。
+そこでは、読み手に見えるものが mermaid.js の読みと違いうるためです。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+対象の全版は、2 つを同じに描きます。
+詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 [test: U+00A0 as the entire data of a journey task]
 [test: U+2028 as the entire data of a journey task]
@@ -569,6 +578,10 @@ mermaid.js はコロンの後に 1 文字を要求します。
 [test: U+00A0 followed by a comment in the data of a journey task]
 [test: U+00A0 and spaces as the data of a journey task at the end of the text]
 [test: U+00A0 and spaces as the data of a journey task before another task]
+[test:
+U+00A0 on both sides of a directive as the data of a journey task] [test:
+U+00A0 after a directive as the data of a journey task]
+[test: U+00A0 after a directive that touches the colon as the data of a journey task]
 
 タスクの部分の間のディレクティブは、
 その位置に残します（[ディレクティブ](#ディレクティブ) を参照）。
@@ -748,13 +761,13 @@ Prettier が YAML のキーと値の間のコメント行を、値の段に印�
 [fixture: titles-and-sections/title-white-space-runs-kept]
 
 後の行に書かれた値は、キーワードの後に寄せて 1 行にします。
-間にコメント行があれば、
-文は書かれたまま印字します（[複数行の文](#複数行の文)を参照）。
+間にコメント行があれば行を分けたままにし、タイトルは 1 段深く、
+section は書かれたまま印字します（[複数行の文](#複数行の文)を参照）。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 [fixture: titles-and-sections/value-on-next-line]
-[fixture: titles-and-sections/comment-line-inside-kept]
+[fixture: titles-and-sections/comment-line-inside-title-indented]
 
 値は `:`、`%`、`%%` を文字として含み、`#` で終わります。
 
@@ -785,23 +798,26 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 宣言された `white-space` が届かない `title` は、
 ほかの図種のタイトルと同じに印字します（詳しくは
 [`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
-`;` の前の空白とタブと、行末で `;` の後ろにある空白とタブは除き、
-テキストの中の連なりは空白 1 つにします。
-`;` の後ろにあるものは、ほかのタイトルの `;` の後ろと同じに置きます。
-ディレクティブとコメントは、`;` との間に空白かタブがあれば空白 1 つで置き、
-なければ `;` に触れさせます。
+`;` の前の空白とタブは除き、テキストの中の連なりは空白 1 つにします。
+`;` の後ろが空白、タブ、ディレクティブだけで、
+タイトルの中の `;` より前に `%%` がないときは、`;` も除きます。
+ディレクティブは、
+`;` との間に空白かタブがあればテキストの後ろに空白 1 つで置き、
+なければテキストに触れさせます。
+`;` の後ろにコメントが続くときは `;` を残し、後ろにあるものは、
+`;` との間に空白かタブがあれば空白 1 つで置き、なければ `;` に触れさせます。
 `style:#x` の `#` が行のコメントを始め、
 そのコメントが `;` とその後ろを含むので、`;` の後ろの `%%` はコメントの一部で、
 コメントを始めません。
-`title a   b style:#x  ;` は `title a b style:#x;` と、
-`title a   b style:#x  ;  %%{x}%%` は `title a b style:#x; %%{x}%%` と、
+`title a   b style:#x  ;` は `title a b style:#x` と、
+`title a   b style:#x  ;  %%{x}%%` は `title a b style:#x %%{x}%%` と、
 `title a   b style:#x  ;  %% c` は `title a b style:#x; %% c` と、
 `title a   b style:#x  ;%% c` は `title a b style:#x;%% c` と、
-`title a   b style:#x  ;%%{x}%%%%{y}%%` は `title a b style:#x;%%{x}%%%%{y}%%`
+`title a   b style:#x  ;%%{x}%%%%{y}%%` は `title a b style:#x%%{x}%%%%{y}%%`
 と印字します。
 `;` を含むディレクティブも同じに置きます。
 `title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%` は
-`title a b style:#x; %%{init: {"a": "b;c"}}%%` と印字します。
+`title a b style:#x %%{init: {"a": "b;c"}}%%` と印字します。
 テキストと `;` の間のディレクティブは、テキストの末尾のディレクティブです。
 `title a   b style:#x  %%{x}%%  ;` は `title a b style:#x %%{x}%%;`
 と印字します。
@@ -811,9 +827,9 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 タイトルのテキストとその `#` の間の空白とタブは、
 後ろに `;` が続くときも空白 1 つです。
 `title a #b style:#x  ;` と `title a  #b style:#x  ;` は、
-`title a #b style:#x;` と印字します。
+`title a #b style:#x` と印字します。
 `title` と `#` の間が空白とタブだけのときは、`;` がないときと同じく残ります。
-`title   #b style:#x ;` は `title   #b style:#x;` と印字します。
+`title   #b style:#x ;` は `title   #b style:#x` と印字します。
 行の規則が無視する `;` と別の `;` の間に空白とディレクティブしかないときは、
 行を書かれたままにします。
 詳しくは、
@@ -863,7 +879,7 @@ mermaid.js は `;` を取り除き、その両側にあるものをタイトル�
 タイトルの中でコメントを始める `#` の後ろでは、
 `;` とその横の空白はそのコメントの中にあります。
 そのため、宣言がないときと同じに印字し、`#` より前の空白だけを残します。
-`title a   b style:#x  ;  ` は `title a   b style:#x;` と印字します。
+`title a   b style:#x  ;  ` は `title a   b style:#x` と印字します。
 
 [fixture: titles-and-sections/title-white-space-blanks-around-ignored-semicolon-kept]
 [fixture: titles-and-sections/title-white-space-ignored-semicolon-after-hash-blanks]
@@ -1190,10 +1206,25 @@ journey では文の区切りに `;` を使えず、
 [test: journey keeps a comment region before a description opener]
 [fixture: journey/multi-line-statements/directive-star-interior-moved]
 
-title と section では、複数行の注釈類を含む配置を元のまま保ちます。
+2 行目以降に始まり、改行を残すタイトルは、アクセシビリティのタイトルと同じく、
+その行と前のコメント行を 1 段深く表示します。
+字下げはタイトルの先頭の空白になりますが、
+図には現れません
+([確かめ方と、Db を変える整形](./printed-form.ja.md#確かめ方とdb-を変える整形))。
+宣言した `white-space` がタイトルに届くときは図に現れるので、
+行を書かれたまま残します。
+空白とタブだけのタイトルも書かれたまま残します。
+section は行を書かれたまま残します。
+mermaid.js は section の名前を比べるので、字下げすると別の名前になります。
 
-[fixture: multi-line-statements/comment-line-inside-kept]
-[fixture: multi-line-statements/directive-inside-kept]
+[fixture: multi-line-statements/comment-line-inside-title-indented]
+[fixture: multi-line-statements/directive-inside-title-indented]
+[fixture: multi-line-statements/title-under-white-space-kept]
+[fixture: multi-line-statements/title-of-blanks-after-comment-line-kept]
+[fixture:
+multi-line-statements/title-of-tabs-after-comment-line-kept] [fixture:
+multi-line-statements/title-under-section-after-comment-line-indented] [test:
+U+00A0 as the title of a journey after a comment line]
 
 入力
 ([multi-line-statements/value-on-next-line-joined-input.mmd](../tests/fixtures/journey/multi-line-statements/value-on-next-line-joined-input.mmd)):
@@ -1219,7 +1250,7 @@ journey
 ```
 
 入力
-([multi-line-statements/comment-line-inside-kept-input.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-kept-input.mmd)):
+([multi-line-statements/comment-line-inside-title-indented-input.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-title-indented-input.mmd)):
 
 ```mmd
 journey
@@ -1232,13 +1263,13 @@ T
 ```
 
 出力
-([multi-line-statements/comment-line-inside-kept-output.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-kept-output.mmd)):
+([multi-line-statements/comment-line-inside-title-indented-output.mmd](../tests/fixtures/journey/multi-line-statements/comment-line-inside-title-indented-output.mmd)):
 
 ```mmd
 journey
   title
-%% c
-T
+    %% c
+    T
   accTitle:
     %% d
     T
@@ -1293,9 +1324,13 @@ journey
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白、タブ、フォームフィードは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードは、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -1305,14 +1340,14 @@ journey
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の空白、
+タブ、フォームフィードの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
-U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
-行末の空白とタブを残します。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、行末の空白、
+タブ、フォームフィードを残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -1341,7 +1376,9 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+テキストの行末の、空白、タブ、
+フォームフィードでない空白文字（たとえば no-break space）を、
+書かれたまま残します。
 ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
 空白やタブがその位置にあるときと同じ形で印字します。
 最後でないテキスト行の行末では、no-break space と U+3000 は、
