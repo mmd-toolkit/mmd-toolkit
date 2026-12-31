@@ -9167,6 +9167,13 @@ async function expectKept(
   ).toEqual(dbBefore)
 }
 
+it("ER a classDef that no semicolon ends drops the U+2029 before a directive over two lines that touches it", async () => {
+  await expectKept(
+    "erDiagram\nA\nclass A c\nclassDef c fill:red\u2029%%{x\n}%%\n",
+    "erDiagram\n  A\n  class A c\n  classDef c fill: red%%{x\n  }%%\n",
+  )
+})
+
 it("blanks after the blocks of a subgraph line that a click names", async () => {
   for (const blank of ["\u00a0", "\u2028", "\u2029"]) {
     await expectKept(
@@ -47232,6 +47239,46 @@ describe("style semicolons", () => {
       "erDiagram\n  A\n  style A fill: red\n  %%{init: {}}%%\n  x\n",
     ],
     [
+      "ER a style that no semicolon ends is printed without the U+2028 before a directive that touches it and ends its line, before a statement",
+      "erDiagram\nA\nstyle A fill:red\u2028%%{x}%%\nB\n",
+      "erDiagram\n  A\n  style A fill: red%%{x}%%\n  B\n",
+    ],
+    [
+      "ER a style that no semicolon ends is printed without two U+2028 or U+2029 before a directive that touches them at the end of the text",
+      "erDiagram\nA\nstyle A fill:red\u2029\u2028%%{x}%%\n",
+      "erDiagram\n  A\n  style A fill: red%%{x}%%\n",
+    ],
+    [
+      "ER a classDef of an entity with attributes drops the U+2028 before a directive that touches it",
+      "erDiagram\nA {\nstring x\n}\nclass A c\nclassDef c fill:red\u2028%%{x}%%\nB\n",
+      "erDiagram\n  A {\n    string x\n  }\n  class A c\n  classDef c fill: red%%{x}%%\n  B\n",
+    ],
+    [
+      "ER a style of an entity with attributes keeps the U+2028 before a directive that touches it",
+      "erDiagram\nA {\nstring x\n}\nstyle A fill:red\u2028%%{x}%%\n",
+      "erDiagram\n  A {\n    string x\n  }\n  style A fill:red\u2028%%{x}%%\n",
+    ],
+    [
+      "ER a classDef keeps the U+2028 before a directive that touches it and a comment after the directive",
+      "erDiagram\nA\nclass A c\nclassDef c fill:red\u2028%%{x}%%\n%% c\n",
+      "erDiagram\n  A\n  class A c\n  classDef c fill:red\u2028%%{x}%%\n  %% c\n",
+    ],
+    [
+      "ER a classDef keeps the U+2028 before a directive that touches it and spaces after the directive",
+      "erDiagram\nA\nclass A c\nclassDef c fill:red\u2028%%{x}%% \nB\n",
+      "erDiagram\n  A\n  class A c\n  classDef c fill:red\u2028%%{x}%% \nB\n",
+    ],
+    [
+      "ER a style keeps the U+2028 before a directive that touches it where a no-break space stands before the U+2028",
+      "erDiagram\nA\nstyle A fill:red\u00a0\u2028%%{x}%%\nB\n",
+      "erDiagram\n  A\n  style A fill:red\u00a0\u2028%%{x}%%\n  B\n",
+    ],
+    [
+      "ER a classDef keeps the U+2028 before two directives that a space separates",
+      "erDiagram\nA\nclass A c\nclassDef c fill:red\u2028%%{x}%% %%{y}%%\nB\n",
+      "erDiagram\n  A\n  class A c\n  classDef c fill:red\u2028%%{x}%% %%{y}%%\nB\n",
+    ],
+    [
       "ER a style that no semicolon ends keeps the U+2028 that ends it before a comment line and a statement",
       "erDiagram\nA\nstyle A fill:red\u2028\n%% c\nx\n",
       "erDiagram\n  A\n  style A fill:red\u2028\n%% c\nx\n",
@@ -47282,9 +47329,9 @@ describe("style semicolons", () => {
       "erDiagram\n  A {\n    string x\n  }\n  style A fill:red\u2028%% d\n",
     ],
     [
-      "ER a classDef on an entity with attributes keeps the U+2028 that a directive follows at the end of the text",
+      "ER a classDef on an entity with attributes drops the U+2028 that a directive follows at the end of the text",
       "erDiagram\nA {\nstring x\n}\nclass A c\nclassDef c fill:red\u2028%%{x}%%\n",
-      "erDiagram\n  A {\n    string x\n  }\n  class A c\n  classDef c fill:red\u2028%%{x}%%\n",
+      "erDiagram\n  A {\n    string x\n  }\n  class A c\n  classDef c fill: red%%{x}%%\n",
     ],
     [
       "ER a style that no semicolon ends keeps the U+2028 that whitespace and a directive follow on its line",
@@ -47292,9 +47339,9 @@ describe("style semicolons", () => {
       "erDiagram\n  A\n  style A fill:red\u2028 %%{init: {}}%%\n  %% c\n",
     ],
     [
-      "ER a style that no semicolon ends keeps the U+2028 that a directive touches",
+      "ER a style that no semicolon ends drops the U+2028 that a directive touches",
       "erDiagram\nA\nstyle A fill:red\u2028%%{init: {}}%%\nx\n",
-      "erDiagram\n  A\n  style A fill:red\u2028%%{init: {}}%%\n  x\n",
+      "erDiagram\n  A\n  style A fill: red%%{init: {}}%%\n  x\n",
     ],
     [
       "ER a style that no semicolon ends keeps the U+2028 that a directive touches before a comment line",
@@ -47312,9 +47359,9 @@ describe("style semicolons", () => {
       "erDiagram\n  A\n  style A fill:red\u2028\u2029%%{init: {}}%%\n  %% d\n",
     ],
     [
-      "ER a style that no semicolon ends keeps the two characters that a directive touches where a directive line follows",
+      "ER a style that no semicolon ends drops the two characters that a directive touches where a directive line follows",
       "erDiagram\nA\nstyle A fill:red\u2028\u2029%%{init: {}}%%\n%%{init: {}}%%\n",
-      "erDiagram\n  A\n  style A fill:red\u2028\u2029%%{init: {}}%%\n  %%{init: {}}%%\n",
+      "erDiagram\n  A\n  style A fill: red%%{init: {}}%%\n  %%{init: {}}%%\n",
     ],
     [
       "ER a style that no semicolon ends keeps two U+2028 or U+2029 that a comment touches",
@@ -47357,14 +47404,14 @@ describe("style semicolons", () => {
       "erDiagram\n  A\n  style A fill   :red , stroke  :   blue\u2028\u2029 %% d\n",
     ],
     [
-      "ER a style that no semicolon ends keeps the two characters that a directive touches where the text ends",
+      "ER a style that no semicolon ends drops the two characters that a directive touches where the text ends",
       "erDiagram\nA\nstyle A fill:red\u2028\u2029%%{init: {}}%%\n",
-      "erDiagram\n  A\n  style A fill:red\u2028\u2029%%{init: {}}%%\n",
+      "erDiagram\n  A\n  style A fill: red%%{init: {}}%%\n",
     ],
     [
-      "ER a style that no semicolon ends keeps the two characters that a directive touches where a statement follows",
+      "ER a style that no semicolon ends drops the two characters that a directive touches where a statement follows",
       "erDiagram\nA\nstyle A fill:red\u2028\u2029%%{init: {}}%%\nx\n",
-      "erDiagram\n  A\n  style A fill:red\u2028\u2029%%{init: {}}%%\n  x\n",
+      "erDiagram\n  A\n  style A fill: red%%{init: {}}%%\n  x\n",
     ],
     [
       "ER a style that no semicolon ends keeps the two characters that a directive touches where a directive line and then a comment line follow",
@@ -47372,14 +47419,14 @@ describe("style semicolons", () => {
       "erDiagram\n  A\n  style A fill:red\u2028\u2029%%{init: {}}%%\n  %%{init: {}}%%\n  %% d\n",
     ],
     [
-      "ER a style that no semicolon ends keeps the two characters that a directive touches where a directive line and then a statement follow",
+      "ER a style that no semicolon ends drops the two characters that a directive touches where a directive line and then a statement follow",
       "erDiagram\nA\nstyle A fill:red\u2028\u2029%%{init: {}}%%\n%%{init: {}}%%\nx\n",
-      "erDiagram\n  A\n  style A fill:red\u2028\u2029%%{init: {}}%%\n  %%{init: {}}%%\n  x\n",
+      "erDiagram\n  A\n  style A fill: red%%{init: {}}%%\n  %%{init: {}}%%\n  x\n",
     ],
     [
-      "ER a classDef that no semicolon ends keeps the U+2029 that a directive touches",
+      "ER a classDef that no semicolon ends drops the U+2029 that a directive touches",
       "erDiagram\nA:::k\nclassDef k fill:red\u2029%%{init: {}}%%\nx\n",
-      "erDiagram\n  A:::k\n  classDef k fill:red\u2029%%{init: {}}%%\n  x\n",
+      "erDiagram\n  A:::k\n  classDef k fill: red%%{init: {}}%%\n  x\n",
     ],
     [
       "ER a style that no semicolon ends keeps two U+2028 or U+2029 that a comment with a semicolon follows on its line",
@@ -47874,7 +47921,7 @@ describe("style semicolons", () => {
     [
       "ER a style that no semicolon ends prints the runs between its parts as one space where a directive follows the U+2028 on its line and a statement follows",
       "erDiagram\nA\nstyle   A   fill:red,   stroke:#ABC\u2028%%{x}%%\nB\n",
-      "erDiagram\n  A\n  style A fill:red, stroke:#abc\u2028%%{x}%%\n  B\n",
+      "erDiagram\n  A\n  style A fill: red, stroke: #abc%%{x}%%\n  B\n",
     ],
   ])("%s", async (_title, input, expected) => {
     const output = await format(input)

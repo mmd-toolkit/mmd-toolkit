@@ -2119,11 +2119,11 @@ export function findSeparatorEndingStyle(
  * Whether the character can be dropped from a style that text follows on its
  * line, from `end` to the end of the line at `lineEnd`: whitespace only, or one
  * character followed by a comment that only comment lines and blank lines
- * follow, in a statement that names no entity with attributes. Any other
- * comment or a directive stays where it is written, with the character:
- * mermaid.js keeps the character in the text of the style, and the style
- * attribute of the figure can hold it (docs/er.md, Semicolons at the end of a
- * style statement).
+ * follow, or a closed directive that touches the character and ends its line,
+ * in a statement that names no entity with attributes. Any other comment or
+ * directive stays where it is written, with the character: mermaid.js keeps
+ * the character in the text of the style, and the style attribute of the
+ * figure can hold it (docs/er.md, Semicolons at the end of a style statement).
  */
 function leavesNoTextOfTheStyleAfter(
   source: Source,
@@ -2131,17 +2131,44 @@ function leavesNoTextOfTheStyleAfter(
   lineEnd: number,
 ): boolean {
   if (source.text.slice(end, lineEnd).trim() === "") return true
-  return (
+  const leaves =
+    holdsOneTouchingDirective(source, end) ||
     source.joiningRegions.some(
       (region) =>
         !region.hasTextAfter &&
         end <= region.comment.range[0] &&
         source.text.slice(end, region.comment.range[0]).trim() === "" &&
         holdsOneSeparator(source, end, region.comment.range[0]),
-    ) &&
-    !findStylesOfEntitiesWithAttributes(source).some(
-      ([from, to]) => from < end && end <= to,
     )
+  if (!leaves) return false
+  // The ranges are those of statements, in the order of the text, so the only
+  // one that can hold `end` is the first that does not end before it. A search
+  // keeps many such statements from taking time in the square of their number.
+  const ranges = findStylesOfEntitiesWithAttributes(source)
+  const range = ranges[findFirstIndex(ranges, ([, to]) => to >= end)]
+  return range === undefined || range[0] >= end
+}
+
+/**
+ * Whether one closed directive stands right after the U+2028 or U+2029 before
+ * `end` and ends its line, with no whitespace before the characters and no
+ * comment after it. mermaid.js removes the directive, so the style ends right
+ * before the line break with the characters and without them. Two directives
+ * are printed with a space between them, and a comment after the directive is
+ * printed with one before it, and either would end the style in whitespace,
+ * which takes the next line into it.
+ */
+function holdsOneTouchingDirective(source: Source, end: number): boolean {
+  const last = source.text[end - 1]
+  if (last !== "\u2028" && last !== "\u2029") return false
+  const separator = findSeparatorRunStart(source, 0, end)
+  if (isWhitespace(source.text.charAt(separator - 1))) return false
+  const item = findTriviaAt(source, end)
+  return (
+    isClosedDirective(item) &&
+    item?.range[0] === end &&
+    isAtLineEnd(source, item.range[1]) &&
+    findCommentAfter(source, end) === undefined
   )
 }
 
