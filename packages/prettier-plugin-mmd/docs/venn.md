@@ -1277,12 +1277,10 @@ line are part of the title, so they are kept after the directive.
 venn/title/title-directive-before-newline-white-space] [fixture:
 venn/title/title-directive-after-newline-kept]
 
-With comment lines between `title` and its text, the lines stay apart. Where
-only comment lines that hold text, and no further `%%`, stand there, and no
-`white-space` is declared for the title, they and the text are printed one level
-deeper than `title`, as
+With comment lines between `title` and its text, the lines stay apart, and a
+title that
 [Structural continuations around comments and directives](./compatibility.md#structural-continuations-around-comments-and-directives)
-says.
+indents has its comment lines and its text one level deeper than `title`.
 
 [fixture: venn/title/title-comment-line-indented] [fixture:
 venn/title/title-comment-line-white-space-kept]

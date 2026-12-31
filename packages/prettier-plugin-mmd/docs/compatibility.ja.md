@@ -19963,8 +19963,12 @@ gantt、timeline、sequence、Venn、C4 の図の title で、
 コメント行と `T` を `title` より 1 段深く印字します。
 コメント行の前後に空行があっても同じです。
 間にほかのものがある title は、その図種の title の規則のとおりに印字します。
+値が空白とディレクティブだけの title も同じで、書いたまま残ります。
 本文が direction の形である C4 の title も同じです（詳しくは
 [title と accDescription](./c4.ja.md#title-と-accdescription)を参照）。
+timeline の title で、
+2 文字以上の空白文字の後の `#` で本文が始まるものも同じです（詳しくは
+[title と section](./timeline.ja.md#title-と-section)を参照）。
 図の frontmatter か指令が title に `white-space` を宣言している場合も同じです。
 その宣言があると字下げが描かれます（詳しくは
 [同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
@@ -19975,6 +19979,7 @@ user journey の title は、
 
 [fixture: gantt/titles-and-sections/title-comment-and-empty-lines-indented]
 [fixture: c4/title-and-accdescription/title-comment-line-before-direction-kept]
+[fixture: timeline/titles-and-sections/title-comment-line-before-hash-kept]
 [fixture: gantt/titles-and-sections/comment-line-inside-indented]
 [fixture: timeline/titles-and-sections/comment-line-inside-indented]
 [fixture: sequence/title/comment-line-indented]
@@ -19988,6 +19993,12 @@ user journey の title は、
 [fixture: sequence/title/title-comment-line-white-space-kept]
 [fixture: venn/title/title-comment-line-white-space-kept]
 [fixture: c4/title-and-accdescription/title-comment-line-white-space-kept]
+[fixture: venn/title/title-comment-line-blank-value-kept]
+[fixture: gantt/titles-and-sections/title-comment-line-blank-and-directive-value-kept]
+[fixture: venn/title/title-comment-and-empty-lines-indented]
+[fixture: gantt/titles-and-sections/title-comment-line-white-space-directive-kept]
+[fixture: c4/title-and-accdescription/title-comment-line-trailing-blanks-dropped]
+[fixture: sequence/title/comment-line-trailing-blanks-dropped]
 
 state の独立した開き波括弧はキーワードにそろえます。
 class の関数名から `(` までの空白は値の一部として保ちます。
@@ -20007,6 +20018,7 @@ block の構造、XY チャートのヘッダー・軸・plot・アクセシビ�
 値として書かれた文字は字下げし直しません。
 Gantt の設定・task・title・section、journey と timeline の title・section、
 timeline の event は値に属する空白を保ちます。
+上で述べた、字下げする title は除きます。
 複数行のラベルと引用値も内部の列を保ちます。
 
 [fixture: gantt/multi-line-statements/structural-trivia-continuations]

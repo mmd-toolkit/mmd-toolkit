@@ -1594,12 +1594,10 @@ printed after the one space, the comment would stand on the line of the keyword,
 and the next line would be read as a statement, which every version that counts
 rejects (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where only comment lines that hold text, and no further `%%`, stand there, and
-no `white-space` is declared for the title, they and the text are printed one
-level deeper than `title`, as
+Except for a title that
 [Structural continuations around comments and directives](./compatibility.md#structural-continuations-around-comments-and-directives)
-says. Otherwise the title keeps its complete source, including the text's
-indentation.
+indents, whose comment lines and text stand one level deeper than `title`, the
+title keeps its complete source, including the text's indentation.
 
 [fixture: title/comment-line-indented] [fixture:
 title/colon-comment-line-indented] [fixture:
