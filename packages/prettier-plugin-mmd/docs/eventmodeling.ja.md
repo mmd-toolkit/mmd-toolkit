@@ -1556,17 +1556,29 @@ eventmodeling/description-blocks/description-whitespace-only-spaces-one-space]
 [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)を参照）。
 mermaid.js はディレクティブを取り除くので、
 これも `{` とテキストの間で説明が持つ空白だけが変わります。
-`{` とディレクティブの間に U+2028 か U+2029 があるときは、
-ディレクティブは `{` の行に残ります。
-説明がその文字を持っていて、置き換えるとブラウザが別の説明を計算するためです。
+`{` とそのディレクティブの間のほかの文字（改行なし空白、改ページ、U+2028、
+U+2029 など）は、説明がその文字を持つので、`{` の行に残します。
+改行は、ディレクティブの前で終わる空白とタブの手前に入れます。
+ディレクティブの間か後の同じ行に、改行なし空白、U+2028、U+2029 のような、
+ブラウザが空白として読まない文字があるときは、
+ディレクティブを `{` の行に残します。
+説明がその文字を持ち、前に改行が来ると mermaid.js が落とすからです。
 
 [fixture: eventmodeling/description-blocks/opener-directive-own-line] [fixture:
 eventmodeling/global-directives/header-acc-descr-block-touching-directive-own-line]
 [fixture: eventmodeling/description-blocks/opener-directive-before-text]
 [fixture:
 eventmodeling/description-blocks/opener-directive-in-a-block-without-text]
-[test: eventmodeling: keeps U+2028 before an opening-line description directive]
-[test: eventmodeling: keeps U+2029 before an opening-line description directive]
+[fixture: eventmodeling/description-blocks/opener-directives-own-line]
+[fixture: eventmodeling/description-blocks/opener-directive-over-lines-own-line]
+[test: eventmodeling: moves a description directive after U+2028 to its own line]
+[test: eventmodeling: moves a description directive after U+2029 to its own line]
+[test: eventmodeling: moves a description directive after a no-break space]
+[test: eventmodeling: moves a description directive after a form feed]
+[test: eventmodeling: keeps a description directive that U+2028 follows on the line of the `{`]
+[test: eventmodeling: keeps a description directive that U+2029 follows on the line of the `{`]
+[test: eventmodeling: keeps a description directive that a no-break space follows on the line of the `{`]
+[test: eventmodeling: keeps description directives that a no-break space separates on the line of the `{`]
 
 [corpus fixture: eventmodeling/gram-description-block-empty-after-removal]
 

@@ -57283,20 +57283,49 @@ describe("a line separator after the `{` of a flowchart description block", () =
   })
 })
 
-describe("a line separator before an opening-line directive of an event modeling description", () => {
+describe("a line separator or a no-break space beside an opening-line directive of an event modeling description", () => {
   it.each([
     [
-      "eventmodeling: keeps U+2028 before an opening-line description directive",
+      "eventmodeling: moves a description directive after U+2028 to its own line",
       "\u2028",
     ],
     [
-      "eventmodeling: keeps U+2029 before an opening-line description directive",
+      "eventmodeling: moves a description directive after U+2029 to its own line",
       "\u2029",
     ],
-  ])("%s", async (_title, separator) => {
+    [
+      "eventmodeling: moves a description directive after a no-break space",
+      "\u00a0",
+    ],
+    ["eventmodeling: moves a description directive after a form feed", "\f"],
+  ])("%s", async (_title, character) => {
     await expectKept(
-      `eventmodeling accDescr {${separator}%%{x}%%\ny\n}\ntf 01 ui A\n`,
-      `eventmodeling accDescr {${separator}%%{x}%%\n  y\n}\ntf 01 ui A\n`,
+      `eventmodeling accDescr {${character} %%{x}%%\ny\n}\ntf 01 ui A\n`,
+      `eventmodeling accDescr {${character}\n  %%{x}%%\n  y\n}\ntf 01 ui A\n`,
+    )
+  })
+
+  it.each([
+    [
+      "eventmodeling: keeps a description directive that U+2028 follows on the line of the `{`",
+      "%%{x}%%\u2028",
+    ],
+    [
+      "eventmodeling: keeps a description directive that U+2029 follows on the line of the `{`",
+      "%%{x}%%\u2029",
+    ],
+    [
+      "eventmodeling: keeps a description directive that a no-break space follows on the line of the `{`",
+      "%%{x}%%\u00a0",
+    ],
+    [
+      "eventmodeling: keeps description directives that a no-break space separates on the line of the `{`",
+      "%%{x}%%\u00a0%%{y}%%",
+    ],
+  ])("%s", async (_title, line) => {
+    await expectKept(
+      `eventmodeling accDescr {${line}\ny\n}\ntf 01 ui A\n`,
+      `eventmodeling accDescr {${line}\n  y\n}\ntf 01 ui A\n`,
     )
   })
 })
@@ -57323,6 +57352,16 @@ describe("a separator after an ignored `;` of a description block", () => {
       "\u2028%%{x}%%\n",
       "style:#x;\u2028%%{x}%%\n",
     ],
+    [
+      "block semicolon: U+2029 before a line of text keeps the `;`",
+      "\u2029\nz\n",
+      "style:#x;\u2029\n    z\n",
+    ],
+    [
+      "block semicolon: U+2029 before a directive keeps the `;`",
+      "\u2029%%{x}%%\n",
+      "style:#x;\u2029%%{x}%%\n",
+    ],
   ])("%s", async (_title, after, printed) => {
     await expectKept(
       `flowchart LR\naccDescr {\ny\nstyle:#x;${after}}\n`,
@@ -57331,6 +57370,16 @@ describe("a separator after an ignored `;` of a description block", () => {
   })
 
   it.each([
+    [
+      "block semicolon: U+2028 before a comment keeps the `;`",
+      'pie\naccDescr {\ny\nstyle:#x;\u2028%% c\n}\n"a": 1\n',
+      'pie\n  accDescr {\ny\nstyle:#x;\u2028%% c\n}\n  "a": 1\n',
+    ],
+    [
+      "block semicolon: U+2029 before a comment keeps the `;`",
+      'pie\naccDescr {\ny\nstyle:#x;\u2029%% c\n}\n"a": 1\n',
+      'pie\n  accDescr {\ny\nstyle:#x;\u2029%% c\n}\n  "a": 1\n',
+    ],
     [
       "block semicolon: left out after a U+2028 on a line where an earlier one stays",
       'pie\naccDescr {\nstyle:#x;\u2028style:#y;\nnext\n}\n"a": 1\n',

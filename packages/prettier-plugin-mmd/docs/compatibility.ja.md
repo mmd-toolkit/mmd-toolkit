@@ -6344,6 +6344,10 @@ the end of a line]
 
   [test: block semicolon: U+2028 before a line of text keeps the `;`]
   [test: block semicolon: U+2028 before a directive keeps the `;`]
+  [test: block semicolon: U+2029 before a line of text keeps the `;`]
+  [test: block semicolon: U+2029 before a directive keeps the `;`]
+  [test: block semicolon: U+2028 before a comment keeps the `;`]
+  [test: block semicolon: U+2029 before a comment keeps the `;`]
   [test: block semicolon: left out after a U+2028 on a line where an earlier one stays]
 
 - 書かれたまま印字する行。

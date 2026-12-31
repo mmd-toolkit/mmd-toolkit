@@ -41,6 +41,7 @@ import { holdsKeptMemberText } from "./member-descriptions.ts"
 import type { Source, Trivia } from "./source.ts"
 import {
   findClosedDirectiveRangeStartingAt,
+  isInlineWhitespace,
   isLineSeparator,
   findCoveringRange,
   findDirectiveRangeAt,
@@ -1370,11 +1371,11 @@ function findBlanksLeftOutBefore(
   const endsText = source.text.slice(offset + 1, bodyEnd).trim() === ""
   let after = offset + 1
   while (isLineEndBlank(source, source.text[after])) after++
-  if (!endsText && isWithinLineWhitespace(source.text[after])) return offset
+  if (!endsText && isInlineWhitespace(source.text[after])) return offset
   let from = offset
   while (
     endsText
-      ? isWithinLineWhitespace(source.text[from - 1])
+      ? isInlineWhitespace(source.text[from - 1])
       : isLineEndBlank(source, source.text[from - 1])
   )
     from--
@@ -1390,21 +1391,11 @@ function findBlanksLeftOutBefore(
 function findLineEndAfterSemicolon(source: Source, offset: number): number {
   let after = offset + 1
   for (;;) {
-    while (isWithinLineWhitespace(source.text[after])) after++
+    while (isInlineWhitespace(source.text[after])) after++
     const directive = findClosedDirectiveRangeStartingAt(source, after)
     if (directive === undefined) return after
     after = directive[1]
   }
-}
-
-/** Whether `character` is whitespace that ends no line. */
-function isWithinLineWhitespace(character: string | undefined): boolean {
-  return (
-    character !== undefined &&
-    character !== "\n" &&
-    !isLineSeparator(character) &&
-    character.trim() === ""
-  )
 }
 
 /**
@@ -1441,18 +1432,14 @@ function endsBlockLine(source: Source, offset: number): boolean {
 /**
  * Whether the line rule ignores the `;` at `offset` and would ignore no other
  * `;` of its line without it: it takes the last one that stands after what it
- * looks for, so the nearest `;` before decides. One that the rule already
- * ignores stands before a U+2028 or a U+2029, which ends what the rule reads.
+ * looks for, so the nearest `;` before decides.
  */
 function isAloneIgnoredSemicolon(source: Source, offset: number): boolean {
   if (!source.ignoredSemicolons.has(offset)) return false
   const start = lineStartOf(source, offset)
   for (let earlier = offset - 1; earlier >= start; earlier--) {
     if (textRead(source, earlier, earlier + 1) === ";")
-      return (
-        source.ignoredSemicolons.has(earlier) ||
-        !isIgnoredByLineRule(source, earlier, start, earlier + 1)
-      )
+      return !isIgnoredByLineRule(source, earlier, start, earlier + 1)
   }
   return true
 }

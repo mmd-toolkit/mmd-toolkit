@@ -6150,8 +6150,8 @@ accessibility blocks: c4 whitespace-at-the-end-of-the-text] [test: accessibility
 blocks: treeview whitespace-at-the-end-of-the-text] [test: accessibility blocks:
 usecase whitespace-at-the-end-of-the-text] [test: accessibility blocks: class
 ignored-semicolon-on-the-brace-line-then-U+2028-dropped] [test: accessibility
-blocks: class ignored-semicolon-after-another-on-the-brace-line-converted] [test:
-accessibility blocks: class
+blocks: class ignored-semicolon-after-another-on-the-brace-line-converted]
+[test: accessibility blocks: class
 ignored-semicolon-after-another-with-the-brace-on-its-own-line] [test:
 accessibility blocks: class U+2029-after-an-ignored-semicolon-before-the-brace]
 
@@ -6280,7 +6280,11 @@ The `;` stays in these places:
 
   [test: block semicolon: U+2028 before a line of text keeps the `;`] [test:
   block semicolon: U+2028 before a directive keeps the `;`] [test: block
-  semicolon: left out after a U+2028 on a line where an earlier one stays]
+  semicolon: U+2029 before a line of text keeps the `;`] [test: block semicolon:
+  U+2029 before a directive keeps the `;`] [test: block semicolon: U+2028 before
+  a comment keeps the `;`] [test: block semicolon: U+2029 before a comment keeps
+  the `;`] [test: block semicolon: left out after a U+2028 on a line where an
+  earlier one stays]
 
 - On a line that is printed as written, such as the line of the `}` where
   another `;` that the rule removes stays before a U+2028: `style:#x;`, a

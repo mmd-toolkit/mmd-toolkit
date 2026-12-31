@@ -1475,17 +1475,32 @@ that holds text go on a line of their own, also where they touch the `{`, as
 diagram types (see
 [Description block indentation](./compatibility.md#description-block-indentation)).
 mermaid.js removes a directive, so this too changes only the whitespace that the
-description holds between the `{` and the text. A U+2028 or a U+2029 between the
-`{` and such a directive keeps it on the line of the `{`: the description holds
-that character, and in its place the browser computes a different description.
+description holds between the `{` and the text. Another character between the
+`{` and such a directive, as a no-break space, a form feed, a U+2028, or a
+U+2029, stays on the line of the `{`, since the description holds it: the line
+break goes before the spaces and tabs that end what stands before the directive.
+The directives stay on the line of the `{` where a character that a browser does
+not read as whitespace stands between them or after them there, as a no-break
+space, a U+2028, or a U+2029 does: the description holds it, and mermaid.js
+drops it where a line break comes before it.
 
 [fixture: eventmodeling/description-blocks/opener-directive-own-line] [fixture:
 eventmodeling/global-directives/header-acc-descr-block-touching-directive-own-line]
 [fixture: eventmodeling/description-blocks/opener-directive-before-text]
 [fixture:
 eventmodeling/description-blocks/opener-directive-in-a-block-without-text]
-[test: eventmodeling: keeps U+2028 before an opening-line description directive]
-[test: eventmodeling: keeps U+2029 before an opening-line description directive]
+[fixture: eventmodeling/description-blocks/opener-directives-own-line] [fixture:
+eventmodeling/description-blocks/opener-directive-over-lines-own-line] [test:
+eventmodeling: moves a description directive after U+2028 to its own line]
+[test: eventmodeling: moves a description directive after U+2029 to its own
+line] [test: eventmodeling: moves a description directive after a no-break
+space] [test: eventmodeling: moves a description directive after a form feed]
+[test: eventmodeling: keeps a description directive that U+2028 follows on the
+line of the `{`] [test: eventmodeling: keeps a description directive that U+2029
+follows on the line of the `{`] [test: eventmodeling: keeps a description
+directive that a no-break space follows on the line of the `{`] [test:
+eventmodeling: keeps description directives that a no-break space separates on
+the line of the `{`]
 
 [corpus fixture: eventmodeling/gram-description-block-empty-after-removal]
 
