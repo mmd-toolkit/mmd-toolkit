@@ -20744,9 +20744,9 @@ xychart のタイトルで、
 次の `;` の後ろに閉じたディレクティブと `;` だけが続くときも同じです。
 flowchart、swimlane、agentflow の図は行を終える `;` を除くので、
 ブロックで次の `;` の後ろに何もないときも同じです。
-次の `;` の後ろに `%%` コメントがあるとき、
-`title "style:#x"; %%{x}%%; line [1]` のように次の `;` が行の規則の無視する `;`
-であるときは、最初の `;` を残します。
+次の `;` の後ろに `%%` コメントがあるときは、最初の `;` を残します。
+`title "style:#x"; %%{x}%%; line [1]` のように、次の `;` の後ろに文があり、
+ほかの `;` がないときも、行の規則が次の `;` を無視するので残します。
 ほかの図の種類のブロックで、次の `;` の後ろに何もないときも残します。
 state 図、timeline、treeView でも残します。
 その `;` を名前か名前の一部として読むからです。
@@ -20765,6 +20765,8 @@ flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-s
 flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-last-statement-kept]
 [fixture:
 flowchart/statements-one-per-line/block-ignored-semicolon-before-directive-and-semicolon-dropped]
+[fixture:
+flowchart/statements-one-per-line/swimlane-block-ignored-semicolon-before-directive-and-semicolon-dropped]
 [fixture:
 agentflow/semicolons/block-ignored-semicolon-before-directive-and-semicolon-dropped]
 [fixture:
