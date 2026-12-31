@@ -118,7 +118,7 @@ flowchart LR
 
 `direction` の後に空白と `TB`、`BT`、`RL`、`LR`、
 `TD` のどれかが続くテキストを含み、方向の文ではない行は、
-字下げも含めて書かれたまま残します。
+書かれた字下げを保ちます。
 対象にする版の mermaid.js のすべてが、そうしたテキストを含む行を字下げすると、
 方向の文として読みます。
 `accTitle: t;direction TB` はアクセシビリティのタイトルですが、
@@ -126,7 +126,19 @@ flowchart LR
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+そうした行を `accTitle` か `accDescr:` の文 1 つが行頭から占め、
+方向のテキストがその行にあって、コメントも、ディレクティブも、
+行の規則が無視する `;` もないときは、字下げのほかは、
+その文をどの行にあるときとも同じく整えます。
+`accTitle :   t;direction TB` は `accTitle: t;direction TB` と出力します。
+ほかのそうした行は、書かれたまま残します。
 
+[fixture: indentation/direction-title-gaps-formatted]
+[fixture: indentation/swimlane-direction-title-gaps-formatted]
+[fixture: indentation/direction-title-no-break-space-before-colon-formatted]
+[fixture: indentation/direction-text-split-by-a-directive-kept]
+[fixture: indentation/direction-text-split-by-ignored-semicolon-kept]
+[fixture: indentation/direction-text-value-after-comment-line-kept]
 [fixture: indentation/direction-text-values-kept]
 [fixture: indentation/direction-text-with-directive-kept]
 [fixture: indentation/acc-descr-block-direction-text-kept]
@@ -4930,6 +4942,8 @@ flowchartはコロンの後のコメントを読み飛ばして後の値を読�
 [fixture: accessibility-lines/next-line-semicolon-joined]
 
 方向の文字列がある行は[字下げ](#字下げ)に従い、原文、改行、桁位置を保ちます。
+ただし、アクセシビリティの文 1 つが占める行は、[字下げ](#字下げ)の節のとおり、
+桁位置のほかを整えます。
 ほかの文書化された保持行の理由も優先します。
 `accTitle:direction` とコメント行と `TB` を、
 1 行の `accTitle: direction TB` につなぐと、Db が変わります。
@@ -4940,13 +4954,13 @@ flowchartはコロンの後のコメントを読み飛ばして後の値を読�
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 
-[fixture: accessibility-lines/direction-text-kept]
+[fixture: accessibility-lines/direction-text-column-kept]
 [fixture: accessibility-lines/next-line-direction-kept]
 [fixture: accessibility-lines/direction-text-after-comment-kept]
 
 通常の行には`tabWidth: 0`での最小幅と`useTabs`を含む設定の字下げを使い、
 これらの設定でも保持の例外を保ちます。
-`accTitle : direction LR` は字下げしません。
+`accTitle: direction LR` は字下げしません。
 対象にする版の mermaid.js のすべてが、字下げすると方向 `LR` として読むためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)

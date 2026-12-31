@@ -4497,9 +4497,13 @@ flowchartと異なり、コロンの後のコメントらしい行も値の文�
 
 方向の文字列がある行は[方向の節](#direction)に従い、原文、改行、
 桁位置を保ちます。
+ただし、アクセシビリティの文 1 つが占める行は、
+[字下げ](./flowchart.ja.md#字下げ)のとおり、桁位置のほかを整えます。
 ほかの文書化された保持行の理由も優先します。
 
-[fixture: accessibility/direction-text-kept]
+[fixture: direction/direction-title-gaps-formatted]
+
+[fixture: accessibility/direction-text-column-kept]
 [fixture: accessibility/next-line-direction-kept]
 
 通常の字下げは`tabWidth: 0`でも同じ正の最小幅を使い、

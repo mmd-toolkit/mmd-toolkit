@@ -2462,6 +2462,41 @@ export function findDirectionTextLines(
 }
 
 /**
+ * The lines of `lines` that one `accTitle:` or `accDescr:` statement fills from
+ * their start, with the direction text on them and with no comment, directive,
+ * or ignored `;`. Such a line keeps its indentation alone, and the gaps beside
+ * its `:` are formatted (docs/flowchart.md, Indentation).
+ */
+export function findDirectionTitleLines(
+  source: Source,
+  lines: ReadonlySet<number>,
+): ReadonlySet<number> {
+  const semicolonLines = new Set(
+    Array.from(source.ignoredSemicolons, (offset) =>
+      lineStartOf(source, offset),
+    ),
+  )
+  const titles = new Set<number>()
+  for (const statement of findNodes(
+    source.root.body,
+    isAccessibilityLineStatement,
+  )) {
+    const [start, end] = statement.range
+    if (!lines.has(start) || lineStartOf(source, start) !== start) continue
+    const lineEnd = lineEndOf(source, start)
+    const text = source.text.slice(start, lineEnd)
+    if (
+      end <= lineEnd &&
+      hasDirectionTextOnFirstLine(text) &&
+      findTriviaBetween(source, start, lineEnd).length === 0 &&
+      !semicolonLines.has(start)
+    )
+      titles.add(start)
+  }
+  return titles
+}
+
+/**
  * Whether the printer makes a direction line of the comment: the gap before it
  * holds a U+2028 or a U+2029, which is printed as a space, so that the comment
  * follows the text on its line, and the comment holds a `direction` before its

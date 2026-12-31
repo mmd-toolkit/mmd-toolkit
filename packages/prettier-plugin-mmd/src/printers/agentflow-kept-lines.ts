@@ -19,6 +19,7 @@ import {
 import {
   findDirectionTextLines,
   findClosingsBeforeDirectionStatements,
+  findDirectionTitleLines,
   findLinesBeforeDirectionStatement,
   findSeparatorsAfterWords,
   completeGraphKeptLines,
@@ -118,6 +119,7 @@ export function findAgentflowKeptLines(
     if (hasDirectionTextOnFirstLine(text))
       directionText.add(lineStartOf(source, statement.range[0]))
   })
+  const directionTitles = findDirectionTitleLines(source, directionText)
   const ignored = findSemicolonsIgnoredBeforeMovedClosings(source)
   const separators = findSeparatorsAfterWords(
     source,
@@ -131,12 +133,13 @@ export function findAgentflowKeptLines(
     ...findLinesWithIgnoredSemicolonsInValues(source),
     ...separators.map(({ range }) => lineStartOf(source, range[0])),
     ...findLinesAfterEmptyStyle(source, statements),
+    ...directionTitles,
   ])
     joined.add(line)
   const closings = findClosingsBeforeDirectionStatements(source, statements)
   for (const line of closings.writtenLines) directionText.add(line)
   const verbatim = new Set([
-    ...directionText,
+    ...[...directionText].filter((line) => !directionTitles.has(line)),
     ...findStyleLinesWithLineSeparators(source, statements),
     ...findLinesEndedBySemicolon(source),
   ])
