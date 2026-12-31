@@ -21618,7 +21618,8 @@ starts with a closing mark (`}`, `)`, `]`, `/]`, or `\]`) takes the level of the
 line where its bracket is opened. A line that goes on inside a token, a string,
 or a comment counts for this as standing where the line that started it does. On
 a line before the last one of the statement, the spaces and tabs that end it
-outside a token, a comment, or a directive are left out. The line breaks and
+outside a token, a comment, or a directive are left out; those that are part of
+one stay, and the next line takes its level all the same. The line breaks and
 every `;` stay, so the line rule ignores the same `;`, and the drawing is the
 same, so no other column has a reason;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level, as
@@ -21642,6 +21643,12 @@ flowchart/semicolons/ignored-semicolon-closer-on-a-closing-line-kept-level]
 flowchart/semicolons/ignored-semicolon-closer-of-a-shape-opened-after-a-string]
 [fixture: railroad/semicolons/abnf-closer-of-a-bracket-opened-after-a-string]
 [test: state: later lines of a statement kept for a ; after a line separator]
+[fixture:
+flowchart/semicolons/ignored-semicolon-line-after-comment-ending-in-space]
+[fixture: railroad/semicolons/ebnf-statement-level-after-comment-continuation]
+[fixture: railroad/semicolons/ebnf-later-lines-of-statement-ending-in-blanks]
+[fixture:
+radar/multi-line-statements/semicolon-terminal-line-after-line-ending-in-space]
 
 The later lines keep their columns where a U+2028 or U+2029 follows the
 statement on a line that is printed as written, and an eventmodeling diagram
@@ -21674,16 +21681,14 @@ timeline/multi-line-statements/title-on-the-next-line-kept] [fixture:
 timeline/multi-line-statements/line-rule-first-hash-after-colon-kept]
 
 A later line keeps its column inside a token, a string, a comment, or a
-directive, where the column is part of the text, and after a line that ends with
-spaces or tabs that are part of such a text. The line after `title;` in a Venn
-diagram keeps it too, since every version that counts that accepts the input
-draws another figure where that line moves. The lines of an `accDescr` block and
-of a note follow their own rules, and a treemap reads the columns of its lines.
+directive, where the column is part of the text. The line after `title;` in a
+Venn diagram keeps it too, since every version that counts that accepts the
+input draws another figure where that line moves. The lines of an `accDescr`
+block and of a note follow their own rules, and a treemap reads the columns of
+its lines.
 
 [fixture: venn/title/ignored-semicolon-before-text-on-next-line-kept] [fixture:
 flowchart/semicolons/ignored-semicolon-before-end-text-on-next-line-kept]
-[fixture:
-radar/multi-line-statements/semicolon-terminal-line-after-line-ending-in-space]
 [fixture:
 radar/multi-line-statements/semicolon-terminal-line-after-directive-over-lines]
 [fixture: railroad/semicolons/ir-comment-lines-kept-in-protected-rule] [corpus

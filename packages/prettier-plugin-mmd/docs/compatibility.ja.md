@@ -21665,6 +21665,7 @@ ER の属性ブロックの開始波括弧の前を空白 1 つにし、セミ�
 それが始まった行の段にあるものとして数えます。
 文の最後の行より前の行では、トークン、コメント、
 ディレクティブの外にある行末の空白とタブを落とします。
+それらの一部である空白とタブは残り、次の行は同じように段を取ります。
 改行とすべての `;` は残るので、行の規則が無視する `;` は変わらず、
 図も同じなので、ほかの桁にする理由はありません。
 段は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
@@ -21688,6 +21689,10 @@ flowchart/semicolons/ignored-semicolon-closer-of-a-shape-opened-on-a-later-line]
 [fixture: flowchart/semicolons/ignored-semicolon-closer-of-a-shape-opened-after-a-string]
 [fixture: railroad/semicolons/abnf-closer-of-a-bracket-opened-after-a-string]
 [test: state: later lines of a statement kept for a ; after a line separator]
+[fixture: flowchart/semicolons/ignored-semicolon-line-after-comment-ending-in-space]
+[fixture: railroad/semicolons/ebnf-statement-level-after-comment-continuation]
+[fixture: railroad/semicolons/ebnf-later-lines-of-statement-ending-in-blanks]
+[fixture: radar/multi-line-statements/semicolon-terminal-line-after-line-ending-in-space]
 
 書かれたまま印字する行で、文の後に U+2028 か U+2029 が続く場合は、
 後の行は桁を保ちます。
@@ -21720,7 +21725,6 @@ eventmodeling 図は、
 
 トークン、文字列、コメント、ディレクティブの中の行は、桁がテキストの一部なので、
 桁を保ちます。
-そうしたテキストの一部である空白かタブで終わる行の次の行も保ちます。
 Venn 図の `title;` の次の行も保ちます。
 入力を受け付ける、数えるすべての版が、その行を動かすと別の図を描くからです。
 `accDescr` のブロックとノートの行にはそれぞれの規則があり、
@@ -21728,7 +21732,6 @@ treemap は行の桁を読みます。
 
 [fixture: venn/title/ignored-semicolon-before-text-on-next-line-kept]
 [fixture: flowchart/semicolons/ignored-semicolon-before-end-text-on-next-line-kept]
-[fixture: radar/multi-line-statements/semicolon-terminal-line-after-line-ending-in-space]
 [fixture: radar/multi-line-statements/semicolon-terminal-line-after-directive-over-lines]
 [fixture: railroad/semicolons/ir-comment-lines-kept-in-protected-rule]
 [corpus fixture: railroad/lex-string-line-separator-comment-line-line-rule-after]

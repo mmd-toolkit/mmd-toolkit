@@ -20,7 +20,7 @@ import {
 } from "./source.ts"
 import { writtenWithRespellings } from "./spelling.ts"
 
-const { align, hardline, indent, literalline } = builders
+const { align, hardline, indent, literalline, markAsRoot } = builders
 const { mapDoc, replaceEndOfLine } = utils
 
 /** One printed line. */
@@ -259,8 +259,8 @@ export function printWrittenLines(
   end: number,
   written: string,
 ): Doc {
-  if (!isStatementWithSemicolon(source, start, end))
-    return replaceEndOfLine(written)
+  const statementEnd = findEndOfSemicolonStatement(source, start, end)
+  if (statementEnd === undefined) return replaceEndOfLine(written)
   const [first, ...later] = written.split("\n")
   let lineBreak = source.text.indexOf("\n", start)
   let previous = withoutTrailingBlanks(source, first, lineBreak)
@@ -284,12 +284,12 @@ export function printWrittenLines(
     // A line that goes on inside a token, a string, or a comment stands where
     // the line that started it does.
     const covering = findCoveringStart(source, lineBreak)
-    // Prettier removes the whitespace before a `hardline`, so after a line
-    // that ends with some the next one keeps its column.
+    // A line after the statement is none of its lines.
+    const isAfterStatement =
+      lineStart + from >= statementEnd && !isOnlySemicolons(rest)
     if (
       rest === "" ||
-      previous.endsWith(" ") ||
-      previous.endsWith("\t") ||
+      isAfterStatement ||
       covering !== undefined ||
       isColumnOfValue(source, lineStart, from)
     ) {
@@ -304,7 +304,12 @@ export function printWrittenLines(
         const opener = openerAt(lineStart + from) ?? start
         level = levels[findFirstIndex(lineStarts, (at) => at > opener) - 1]
       }
-      const printed = [hardline, replaceEndOfLine(rest)]
+      // Prettier removes the whitespace before a `hardline`, so after a line
+      // that ends with some the break is a literal one at the same level.
+      const printed =
+        previous.endsWith(" ") || previous.endsWith("\t")
+          ? markAsRoot([literalline, replaceEndOfLine(rest)])
+          : [hardline, replaceEndOfLine(rest)]
       parts.push(level === 0 ? printed : indent(printed))
     }
     lineStarts.push(lineStart)
@@ -383,16 +388,16 @@ const simpleStatements = new WeakMap<Source, ReadonlyMap<number, number>>()
  * `title;` of a Venn diagram moves, and the lines of an `accDescr` block and of
  * a note have rules of their own.
  */
-function isStatementWithSemicolon(
+function findEndOfSemicolonStatement(
   source: Source,
   start: number,
   end: number,
-): boolean {
-  if (!source.text.slice(start, end).includes("\n")) return false
+): number | undefined {
+  if (!source.text.slice(start, end).includes("\n")) return undefined
   // The `;` that keeps the statement can stand after it on its last line.
   const lineBreak = source.text.indexOf("\n", end)
   const lineEnd = lineBreak < 0 ? source.text.length : lineBreak
-  if (!holdsKeptSemicolon(source, start, lineEnd)) return false
+  if (!holdsKeptSemicolon(source, start, lineEnd)) return undefined
   let found = simpleStatements.get(source)
   if (found === undefined) {
     const statements: Node[] = []
@@ -418,16 +423,16 @@ function isStatementWithSemicolon(
     simpleStatements.set(source, found)
   }
   const statementEnd = found.get(start)
-  if (statementEnd === undefined || statementEnd > end) return false
+  if (statementEnd === undefined || statementEnd > end) return undefined
   // The range can hold more than the statement, as the lines that stay whole do.
   let at = statementEnd
   while (at < end) {
     const trivia = findTriviaAt(source, at)
     if (trivia !== undefined) at = trivia.range[1]
     else if (isSeparator(source.text[at])) at++
-    else return false
+    else return undefined
   }
-  return true
+  return statementEnd
 }
 
 /** Whether `char` can follow a statement without being another one. */
