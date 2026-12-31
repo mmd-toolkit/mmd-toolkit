@@ -2719,11 +2719,11 @@ characters as escapes too (see
   subgraph] [test: U+2028 before the string of a state statement with a
   direction in a composite state is a space] [test: U+2028 before the colon of a
   state after a direction line that no later value changes is a space] [test:
-  U+2028 before the string of a flowchart accTitle line with a direction stays]
-  [test: U+2028 before the colon of a C4 accTitle line with a direction stays]
-  [test: U+2028 before the bracket of a class label with a direction stays]
-  [test: U+2028 before the colon of a line of a state after its direction line]
-  [test: U+2028 before the colon of an accTitle line of an ER diagram with
+  U+2028 before the string of a flowchart accTitle line with a direction is a
+  space] [test: U+2028 before the colon of a C4 accTitle line with a direction
+  stays] [test: U+2028 before the bracket of a class label with a direction
+  stays] [test: U+2028 before the colon of a line of a state after its direction
+  line] [test: U+2028 before the colon of an accTitle line of an ER diagram with
   direction and a value] [test: U+2028 before the colon of an accTitle line of a
   requirement diagram with direction and a value] [test: U+2028 before the
   comment of an ER attribute that holds direction and a value] [test: U+2028

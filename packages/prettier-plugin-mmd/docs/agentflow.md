@@ -4360,10 +4360,14 @@ A `;` alone does not prevent joining.
 [fixture: accessibility/next-line-semicolon-joined]
 
 Direction-text lines keep their text, line breaks and columns under
-[Direction](#direction), and other documented kept-line reasons still take
-priority.
+[Direction](#direction), apart from a line that an accessibility statement
+starts and ends on, which is formatted apart from its column as
+[Indentation](./flowchart.md#indentation) says, and other documented kept-line
+reasons still take priority.
 
-[fixture: accessibility/direction-text-kept] [fixture:
+[fixture: direction/direction-title-gaps-formatted]
+
+[fixture: accessibility/direction-text-column-kept] [fixture:
 accessibility/next-line-direction-kept]
 
 Ordinary indentation uses the same positive minimum at `tabWidth: 0` and the

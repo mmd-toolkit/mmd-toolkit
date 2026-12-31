@@ -2785,7 +2785,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 between direction and its value in a flowchart subgraph]
   [test: U+2028 before the string of a state statement with a direction in a composite state is a space]
   [test: U+2028 before the colon of a state after a direction line that no later value changes is a space]
-  [test: U+2028 before the string of a flowchart accTitle line with a direction stays]
+  [test: U+2028 before the string of a flowchart accTitle line with a direction is a space]
   [test: U+2028 before the colon of a C4 accTitle line with a direction stays]
   [test: U+2028 before the bracket of a class label with a direction stays]
   [test: U+2028 before the colon of a line of a state after its direction line]

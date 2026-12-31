@@ -2638,6 +2638,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     'swimlane-beta LR\n  subgraph O;subgraph I;B["style"];\u2028C[":#x;"];\n    end\n    ;\n  end\n',
   ],
   [
+    "a flowchart title with a direction text and a no-break space before its colon",
+    "flowchart LR\naccTitle\u00a0:   direction TB\nA\n",
+    "flowchart LR\naccTitle: direction TB\n  A\n",
+  ],
+  [
+    "a flowchart title with a U+2028 before its direction text",
+    "flowchart LR\naccTitle :   t\u2028direction TB\nA\n",
+    "flowchart LR\naccTitle: t\u2028direction TB\n  A\n",
+  ],
+  [
     "the line rule at U+2028 before the colon of accTitle alone on its line",
     "flowchart TD\naccTitle\u2028: style: #abc;z\n",
     "flowchart TD\n  accTitle: style: #abc;z\n",
@@ -13442,6 +13452,11 @@ describe("a class diagram with a space in place of a line separator that is reje
 
 const markGapExamples: readonly (readonly [string, string, string])[] = [
   [
+    "U+2028 before the string of a flowchart accTitle line with a direction is a space",
+    'flowchart TD\naccTitle:\u2028"direction LR"\nA\n',
+    'flowchart TD\naccTitle: "direction LR"\n  A\n',
+  ],
+  [
     "U+2028 before the bracket of a class label with a direction in a namespace body",
     'classDiagram\nnamespace N {\nclass A\u2028["x direction LR"]\n}\n',
     'classDiagram\n  namespace N {\n    class A["x direction LR"]\n  }\n',
@@ -14377,11 +14392,6 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
     "U+2028 before the string of a C4 accDescr line with a direction stays",
     'C4Context\naccDescr:\u2028"direction LR"\n',
     'C4Context\n  accDescr:\u2028"direction LR"\n',
-  ],
-  [
-    "U+2028 before the string of a flowchart accTitle line with a direction stays",
-    'flowchart TD\naccTitle:\u2028"direction LR"\nA\n',
-    'flowchart TD\naccTitle:\u2028"direction LR"\n  A\n',
   ],
   [
     "U+2028 before a style rule of a timeline stays, since the line rule cuts the rule at it",
