@@ -13877,8 +13877,6 @@ railroad diagram の `title`、`accTitle:`、`accDescr:` の行では、
 そのため、テキストの先頭のディレクティブは、
 ほかのテキストの前と同じように `title %%{x}%% %%{y}%%\u00a0%%{z}%% %% d`
 と印字します。
-接したディレクティブが接したままの treeView 図では、
-`title %%{x}%%%%{y}%%\u00a0%%{z}%% %% d` です。
 コメントがない `title %%{x}%%%%{y}%%\u00a0%%{z}%%` は変えません。
 
 [test: a no-break space before a directive that a comment touches] [test: an
@@ -18052,9 +18050,6 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
   波括弧の内側の、ディレクティブの外に改行がなければ、内側に空白を置きません。
   `accDescr { %%{init: {}}%% }` は `accDescr {%%{init: {}}%%}` に、
   `accDescr {%%{x}%%%%{y}%%}` は `accDescr {%%{x}%% %%{y}%%}` に印字します。
-  treeView 図では、
-  [互いに接するディレクティブ](#互いに接するディレクティブ)のとおり、
-  変えません。
   ディレクティブの次の行の `}` は、
   [ディレクティブの後の改行](#ディレクティブの後の改行)のとおりつなぎます。
   どちらも[規則 1](./printed-form.ja.md#1-記号の横の空白) が与えます。
@@ -19543,20 +19538,23 @@ mermaid.js が 2 つの単位の間に読む空白ちょうど 1 文字を超え
 
 `treeView` 図では、mermaid.js が項目の前の空白を字下げに数えます。
 そのため、空白が字下げとして読まれる所では、ディレクティブを接したままにします。
-行の終わりにある、引用符つきの名前、クラス、アイコン、説明ブロックの後ろと、
+引用符つきの名前、クラス、アイコン、説明ブロックの後ろにあって、
+そこで行が終わるか、コメントか次の項目が続く所と、
 ディレクティブだけの行で空白を置くと、mermaid.js は図を拒否するか、
 次の項目を 1 段深く読みます。
-閉じていないディレクティブは後ろの改行を取り込むので、
-その前に空白を置くと、次の項目が別の項目の下に移ります。
-説明ブロックの後ろのディレクティブは、ブロックを `accDescr:`
-の行として印字するときも接したままにします。
+閉じていないディレクティブは後ろの改行を取り込むので、その前に空白を置くと、
+次の項目が別の項目の下に移ります。
+説明ブロックの後ろのディレクティブは、
+ブロックを `accDescr:` の行として印字するときも接したままにします。
 説明の `##` の前のような、行のほかの所では、
 ほかの図の種類と同じように空白を足します。
 
 [fixture: treeview/directives/touching-each-other-own-line-kept]
 [fixture: treeview/directives/touching-each-other-at-line-ends-kept]
 [fixture: treeview/directives/touching-each-other-after-one-line-block-kept]
+[fixture: treeview/directives/touching-each-other-before-a-comment-kept]
 [fixture: treeview/statements-one-per-line/touching-directives-between-rows-stay-touching]
+[fixture: treeview/statements-one-per-line/touching-directives-before-a-child-stay-touching]
 [fixture: treeview/statements-one-per-line/touching-directives-before-an-unclosed-one-stay-touching]
 [fixture: treeview/statements-one-per-line/box-touching-directives-before-an-unclosed-one-stay-touching]
 [fixture: treeview/directives/touching-each-other-before-annotation-spaced]
@@ -19864,7 +19862,7 @@ mermaid.js が、`x-axis` の題の後の空白を、
 ## 2 つの文の間のディレクティブ
 
 元は同じ行で、ヘッダーと文の間か 2 つの文の間にある閉じたディレクティブは、
-その行の後ろに閉じていないディレクティブがなければ、独立した行に置きます。
+同じ 2 つの間に閉じていないディレクティブがなければ、独立した行に置きます。
 詳しくは [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)
 を参照してください。
 本体を開く行と最初の文の間のものと、

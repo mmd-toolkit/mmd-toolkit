@@ -278,13 +278,14 @@ export function movesOffHeaderLine(
   const section = first?.statements[0]
   const headerLine = lineStartOf(source, headerEnd)
   if (section?.type !== "TreemapSection") return false
-  // A directive that is not closed keeps the section on that line too: it takes
-  // the line break that would be printed after it.
-  const followsUnclosed = findTriviaBetween(
+  // A directive that is not closed right before the section keeps it on that
+  // line too: it takes the line break that would be printed after it.
+  const before = findTriviaBetween(
     source,
     headerEnd,
     treemapStatementRange(section)[0],
-  ).some(isUnclosedDirective)
+  ).at(-1)
+  const followsUnclosed = before !== undefined && isUnclosedDirective(before)
   if (
     !kept.joined.has(headerLine) &&
     !kept.verbatim.has(headerLine) &&

@@ -47,7 +47,12 @@ import {
   holdsErasedClick,
   needsSpaceAfterName,
 } from "./agentflow-layout.ts"
-import { appendItems, readOnce, readOnceEach } from "./collections.ts"
+import {
+  appendItems,
+  findNodes,
+  readOnce,
+  readOnceEach,
+} from "./collections.ts"
 import { classContinuesOnNextLine } from "./requirement-layout.ts"
 import { treeviewStatementRead } from "./treeview.ts"
 import { isKeywordWord } from "./timeline-layout.ts"
@@ -1817,35 +1822,51 @@ export function takesSpaceBetweenDirectives(
   )
 }
 
+/** Where the nodes of a treeView start, at every level. */
+const findTreeviewNodeStarts = readOnce(
+  (diagram) =>
+    new Set(
+      findNodes(diagram, ({ type }) => type === "TreeviewNode").map(
+        ({ range }) => range[0],
+      ),
+    ),
+)
+
 /**
  * Whether the directive at `offset` touches a closed one and no space is added
  * between them, since a treeView would count it in the indentation of a row
  * (docs/compatibility.md, Directives that touch each other): before a directive
  * that is not closed, which takes the row after it, on a line of only
  * directives, and between a name in quotes, a class, or an icon and the next
- * row or the end of the line. A name without quotes, an annotation, and a title
- * take the space as their own text, and so does the inside of a statement.
+ * row, a comment, or the end of the line. A name without quotes, an annotation,
+ * and a title take the space as their own text, and so does the inside of a
+ * statement.
  */
 export function keepsDirectivesTouching(
   source: Source,
   offset: number,
 ): boolean {
+  const { body } = source.root
   if (
-    source.root.body.type !== "TreeviewDiagram" ||
+    body.type !== "TreeviewDiagram" ||
     findDirectiveStartingAt(source, offset) === undefined ||
     findPreviousTouchingDirective(source, offset) === undefined
   )
     return false
   const end = skipBlanksAndDirectives(source, offset)
   if (findDirectiveStartingAt(source, end) !== undefined) return true
-  const endsLine = end === source.text.length || isLineBreak(source.text[end])
+  const endsLine =
+    end === source.text.length ||
+    isLineBreak(source.text[end]) ||
+    findTriviaAt(source, end)?.type === "Comment"
   const start = findWordEndBefore(source, offset)
   if (start === 0 || isLineBreak(source.text[start - 1])) return endsLine
   return (
     findTokenEndingBefore(source, skipBlanks(source, start, offset))?.type !==
       "RawText" &&
     (endsLine ||
-      findStatementBefore(source.root.body, end + 1)?.range[0] === end)
+      findStatementBefore(body, end + 1)?.range[0] === end ||
+      findTreeviewNodeStarts(body).has(end))
   )
 }
 

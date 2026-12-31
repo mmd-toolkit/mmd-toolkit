@@ -81,7 +81,7 @@ one per line](#statements-one-per-line) を参照）。
 のとおり、ヘッダーとその行の間のそれだけの行に、接して置きます。
 閉じていないディレクティブは、
 `treemap%%{wrap x` のようにヘッダーの行に残って後の改行を取り込み、
-最初の行の字下げはなくなります。
+そのすぐ後の行の字下げはなくなります。
 そのため、後の行が木の通りに読まれなくなる場合は、セクションを、
 前のディレクティブを行の先頭に付けて移します。
 ディレクティブの後ろの空白は、
@@ -101,6 +101,8 @@ one per line](#statements-one-per-line) を参照）。
 [fixture: treemap/header/unclosed-directive-before-a-section-of-one-line-moved]
 [fixture: treemap/header/unclosed-directive-before-a-section-with-a-child-kept]
 [fixture: treemap/header/closed-then-unclosed-directive-before-a-moved-section]
+[fixture: treemap/header/unclosed-then-closed-directive-before-a-section]
+[fixture: treemap/header/unclosed-closed-and-unclosed-directives-before-a-moved-section]
 [fixture: treemap/header/unclosed-directive-before-a-section-moved-with-tab-indentation]
 [fixture: treemap/header/closed-then-unclosed-directive-before-a-section-moved-with-tab-indentation]
 [fixture: treemap/header/unclosed-directive-before-a-section-and-an-accessibility-line]

@@ -13898,10 +13898,8 @@ treemap, a Wardley map, a treeView, an info diagram, and a railroad diagram, a
 such character, as in `title %%{x}%%%%{y}%%\u00a0%%{z}%%%% d`. Where formatting
 puts a space before that comment, the character and the directive are a part of
 the text in the printed line, so the directives that start it are printed as
-before any other text: `title %%{x}%% %%{y}%%\u00a0%%{z}%% %% d`, and in a
-treeView diagram, where directives that touch stay touching,
-`title %%{x}%%%%{y}%%\u00a0%%{z}%% %% d`. Without the comment,
-`title %%{x}%%%%{y}%%\u00a0%%{z}%%` is not changed.
+before any other text: `title %%{x}%% %%{y}%%\u00a0%%{z}%% %% d`. Without the
+comment, `title %%{x}%%%%{y}%%\u00a0%%{z}%%` is not changed.
 
 [test: a no-break space before a directive that a comment touches] [test: an
 ideographic space before a directive that a comment touches] [test: a no-break
@@ -18058,10 +18056,8 @@ block is:
   A block that holds only directives stays a block. Where no line break stands
   inside its braces outside the directives, it has no space inside them:
   `accDescr { %%{init: {}}%% }` is printed `accDescr {%%{init: {}}%%}`, and
-  `accDescr {%%{x}%%%%{y}%%}` is printed `accDescr {%%{x}%% %%{y}%%}` (in a
-  treeView diagram it is not changed, see
-  [Directives that touch each other](#directives-that-touch-each-other)). A `}`
-  on the next line after a directive is joined, as under
+  `accDescr {%%{x}%%%%{y}%%}` is printed `accDescr {%%{x}%% %%{y}%%}`. A `}` on
+  the next line after a directive is joined, as under
   [Line breaks after a directive](#line-breaks-after-a-directive).
   [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: a
   directive is the same kind of mark as a block comment (`/* c */`), and
@@ -19404,18 +19400,22 @@ two units.
 
 In a `treeView` diagram, mermaid.js counts the whitespace before an item as its
 indentation, so the directives stay touching where the space would be read as
-one. After a name in quotes, a class, an icon, or a description block at the end
-of a line, and on a line of only directives, mermaid.js rejects the diagram with
-the space or reads the next item one level deeper. Before a directive that is
-not closed, which takes the line break after it, the space moves the next item
-under another one. After a description block they stay touching also where the
-block is printed as an `accDescr:` line. Elsewhere on a line, as before the `##`
-of a description, the space is added as in the other diagram types.
+one. After a name in quotes, a class, an icon, or a description block, where the
+line ends or a comment or the next item follows them, and on a line of only
+directives, mermaid.js rejects the diagram with the space or reads the next item
+one level deeper. Before a directive that is not closed, which takes the line
+break after it, the space moves the next item under another one. After a
+description block they stay touching also where the block is printed as an
+`accDescr:` line. Elsewhere on a line, as before the `##` of a description, the
+space is added as in the other diagram types.
 
 [fixture: treeview/directives/touching-each-other-own-line-kept] [fixture:
 treeview/directives/touching-each-other-at-line-ends-kept] [fixture:
 treeview/directives/touching-each-other-after-one-line-block-kept] [fixture:
+treeview/directives/touching-each-other-before-a-comment-kept] [fixture:
 treeview/statements-one-per-line/touching-directives-between-rows-stay-touching]
+[fixture:
+treeview/statements-one-per-line/touching-directives-before-a-child-stay-touching]
 [fixture:
 treeview/statements-one-per-line/touching-directives-before-an-unclosed-one-stay-touching]
 [fixture:
@@ -19704,8 +19704,8 @@ fixture: xychart/div-title-digit-after-axis-space-and-directive]
 ## Directives between two statements
 
 A closed directive between the header and a statement, or between two
-statements, on one line, which no directive that is not closed follows on that
-line, stands on a line of its own, as
+statements, on one line stands on a line of its own where no directive that is
+not closed stands between the same two, as
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says.
 So does one between the line that opens a body and its first statement, and one
 between two attributes of an entity in an ER diagram. In a treemap, and in a
