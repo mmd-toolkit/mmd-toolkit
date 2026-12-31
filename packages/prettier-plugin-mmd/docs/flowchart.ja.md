@@ -7107,18 +7107,21 @@ mermaid.js の文書の例は `TD` を 58 回、`TB` を 4 回書くからです
 同じ id の後の subgraph が何を持っていても変わりません。
 固定版の mermaid.js は最初のものの向きを取り、
 後の subgraph はメンバーを足すだけだからです。
-自分の id を何段目かに持つ subgraph は例外です。
-前の subgraph が持っていない、
-同じ id のメンバーを持つ場合がそうです（入れ子の subgraph、頂点、
-`accTitle` の値のような、仕様が数えるほかのメンバー）。
-そのような subgraph に自分の向きがないのは、
-同じ id のどの subgraph にも `direction` の文がないときだけです。
-その図を描く版は `TB` と `TD` で同じに描き、
-ほかの版はどちらも受け付けないからです。
 したがって、そのような subgraph がある flowchart では、
 ヘッダーを書かれたまま残し、ほかは `TD` と印字します。
 subgraph がない場合、外と接続でつながる subgraph だけの場合、
 自分の向きがある場合、空の場合です。
+どれかの subgraph が、何段目かに、
+前の subgraph が持っていない自分と同じ id のメンバーを持つときも `TD`
+と印字します。
+入れ子の subgraph、頂点、`accTitle` の値のような、仕様が数えるメンバーで、
+`subgraph I` の中に `A --> I` と書くと `I` がそうなります。
+ほかの subgraph がどうであっても同じです。
+対象にする版はすべて、そのような図を受け付けないか、
+`TB` と `TD` で同じに描くからです。
+文字実体（`#amp;`）を書いた名前や値と、
+mermaid.js がその代わりに置く文字（`ﬂ°amp¶ß`）を書いた名前や値は、
+ここでは同じ id です。
 subgraph のメンバーは仕様が定めるものです（前の subgraph が持つ頂点はその
 subgraph のものです。入れ子の subgraph は外側の subgraph のメンバーなので、
 その中の頂点は両方の中にあります）。
@@ -7173,7 +7176,13 @@ direction/header-graph-kept-with-renderer]
 direction/header-tb-subgraph-holding-a-vertex-of-its-id-with-direction]
 [fixture:
 direction/header-tb-subgraph-holding-an-acctitle-of-its-id-with-direction]
-[fixture: direction/header-tb-subgraph-holding-its-id-without-direction-kept]
+[fixture: direction/header-tb-subgraph-holding-its-id-without-direction]
+[fixture: direction/header-tb-subgraph-linked-from-inside-to-its-id]
+[fixture: direction/header-tb-subgraph-holding-its-id-beside-an-unlinked-one]
+[fixture: direction/header-tb-subgraph-holding-its-generated-id]
+[fixture: direction/header-tb-subgraph-holding-its-id-as-an-entity]
+[fixture: direction/header-tb-entity-value-in-two-spellings-kept]
+[fixture: direction/header-elk-tb-subgraph-holding-its-id]
 [fixture: direction/header-tb-subgraph-whose-id-an-earlier-one-holds-kept]
 [fixture: direction/header-tb-later-subgraph-with-a-direction-kept]
 [fixture: direction/header-tb-earlier-subgraph-with-a-direction]
@@ -7210,6 +7219,7 @@ direction/header-tb-subgraph-holding-an-acctitle-of-its-id-with-direction]
 [fixture: direction/header-graph-no-direction-unlinked-subgraph-kept]
 [fixture: direction/header-no-direction-link-from-inside-to-subgraph-id-kept]
 [fixture: direction/header-graph-no-direction-link-from-inside-to-subgraph-id-kept]
+[fixture: direction/header-no-direction-subgraph-linked-from-inside-to-its-id]
 [fixture: direction/header-elk-no-direction-unlinked-subgraph-kept]
 
 `direction` の文の `TD` は `TB` と印字します。
@@ -7221,7 +7231,7 @@ mermaid.js の文書の例は、この文に `TB` を 3 回書き、`TD` は書�
 外とつながらない subgraph の中に、何段目であっても、
 (ヘッダーについて上に書いた意味で) 自分の向きがなく、メンバーがあり、
 外とつながらない subgraph があるときは、`TD` のまま残します。
-ここでの自分の向きがないことには、自分の id を持つ subgraph の例外を当てません。
+subgraph が自分の id を持っていても変わりません。
 テキストが `layout: dagre` を設定するとき、12.3.0 が、
 ここではそれを違って並べるからです。
 対象にする版の一部は、`TD` と `TB` で内側を違って並べます。
