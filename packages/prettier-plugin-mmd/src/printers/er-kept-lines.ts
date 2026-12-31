@@ -749,8 +749,9 @@ const wordAcrossLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
  * (diagrams/er.md, The attribute block context), so such a word runs across a
  * `}` where that `~` follows it and another stands before that one, after the
  * `{` or the start of the line, outside a comment that runs on from a line
- * above. A change anywhere on such a line can change the word, so it is printed
- * as written (docs/er.md, Statements one per line).
+ * above. They accept it only where a `}` after the word closes the block. A
+ * change anywhere on such a line can change the word, so it is printed as
+ * written (docs/er.md, Statements one per line).
  */
 export function findWordAcrossLines(source: Source): ReadonlySet<number> {
   const cached = wordAcrossLinesBySource.get(source)
@@ -759,10 +760,12 @@ export function findWordAcrossLines(source: Source): ReadonlySet<number> {
   if (source.root.body.type !== "ErDiagram") return new Set()
   const tildes: number[] = []
   const lineEnds: number[] = []
+  let lastBrace = 0
   for (let offset = 0; offset < source.text.length; offset++) {
     const character = source.text.charAt(offset)
     if (findCoveringRange(source.removed, offset) !== undefined) continue
     if (character === "~") tildes.push(offset)
+    else if (character === "}") lastBrace = offset
     else if (character === "\n" || isLineSeparator(character))
       lineEnds.push(offset)
   }
@@ -777,28 +780,45 @@ export function findWordAcrossLines(source: Source): ReadonlySet<number> {
     const next = findFirstIndex(lineEnds, (lineEnd) => lineEnd > at)
     const lineStart = lineEnds[next - 1] ?? 0
     // No word starts inside a comment: the one that runs on into this line
-    // holds its `~`.
-    const running = statement.attributes.find(
-      (item) =>
-        item.type === "ErAttribute" &&
-        item.comment !== null &&
-        item.comment.range[0] < lineStart &&
-        item.comment.range[1] > lineStart,
-    )
-    const start = Math.max(
-      opening.range[0],
-      running?.type === "ErAttribute" && running.comment !== null
-        ? running.comment.range[1] - 1
-        : lineStart,
-    )
-    const end = lineEnds[next] ?? source.text.length
-    const last = findFirstIndex(tildes, (tilde) => tilde >= end) - 1
-    if (tildes[last] > at && tildes[last - 1] > start) {
+    // holds its `~`. A `"` that a word of its own line holds starts none.
+    let from = opening.range[0]
+    for (const item of statement.attributes) {
+      if (item.type !== "ErAttribute" || item.comment === null) continue
+      const [start, end] = item.comment.range
+      if (
+        start < lineStart &&
+        end > lineStart &&
+        findWordAcross(tildes, lineEnds, opening.range[0], start) === undefined
+      )
+        from = end - 1
+    }
+    const word = findWordAcross(tildes, lineEnds, from, at)
+    if (word !== undefined && word < lastBrace) {
       lines.add(lineStartOf(source, at))
     }
   }
   wordAcrossLinesBySource.set(source, lines)
   return lines
+}
+
+/**
+ * The last `~` of the `~` word that runs across `at` on its line, where the
+ * line holds it after `at` and another before it, after `from`; undefined
+ * where no word runs across `at`.
+ */
+function findWordAcross(
+  tildes: readonly number[],
+  lineEnds: readonly number[],
+  from: number,
+  at: number,
+): number | undefined {
+  const next = findFirstIndex(lineEnds, (lineEnd) => lineEnd > at)
+  const start = Math.max(from, lineEnds[next - 1] ?? 0)
+  const end = lineEnds[next] ?? Infinity
+  const last = findFirstIndex(tildes, (tilde) => tilde >= end) - 1
+  return tildes[last] > at && tildes[last - 1] > start
+    ? tildes[last]
+    : undefined
 }
 
 /** The joined lines, without those of the direction statements. */
@@ -1168,6 +1188,7 @@ function findLinesKeptForNumberNamesAlone(source: Source): ReadonlySet<number> {
     ...findLinesEndedBySemicolon(source),
     ...findLinesReadByTheirPlace(source, body),
     ...findAttributeLinesWithTildes(source, body),
+    ...findWordAcrossLines(source),
     ...[...source.removedLineFeeds].map((at) => lineStartOf(source, at)),
   ])
   return new Set(

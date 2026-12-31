@@ -1372,14 +1372,15 @@ statements-one-per-line/split-at-closing-brace-at-end-of-text-on-a-semicolon-lin
 A line on which a `~` word runs across the `}` of an attribute block is printed
 as written, with or without a `;` on it: the last `~` of the line stands after
 that `}` and another `~` stands before that one, after the `{` of the block or,
-where the `{` is on an earlier line, on this line. Some of the versions that
-count read an attribute word from the start of the line, or from after that `{`,
-through that last `~`, so a change anywhere between them changes what they read:
-a break at the `}`, as for `A { int a "x" } B { List~k~ b }`, a space that is
-added, or an `accDescr` block that is written on one line (see
+where the `{` is on an earlier line, on this line, and a `}` follows the last
+`~`, on this line or a later one. Some of the versions that count read an
+attribute word from the start of the line, or from after that `{`, through that
+last `~`, so a change anywhere between them changes what they read: a break at
+the `}`, as for `A { int a "x" } B { List~k~ b }`, a space that is added, or an
+`accDescr` block that is written on one line (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A block that closes on such a line is printed as written from the line of its
-`{`.
+No spelling is changed there either: `only one` and `DIRECTION` stay. A block
+that closes on such a line is printed as written from the line of its `{`.
 
 [fixture: statements-one-per-line/tilde-after-closing-brace-kept] [fixture:
 statements-one-per-line/tilde-after-closing-brace-without-spaces-kept] [fixture:
@@ -1391,6 +1392,12 @@ statements-one-per-line/tilde-after-closing-brace-before-an-accdescr-block-with-
 [fixture:
 statements-one-per-line/tilde-after-closing-brace-of-an-empty-block-kept]
 [fixture:
+statements-one-per-line/tilde-after-closing-brace-before-a-number-name-kept]
+[fixture:
+statements-one-per-line/tilde-after-closing-brace-before-a-word-cardinality-kept]
+[fixture:
+statements-one-per-line/tilde-after-closing-brace-before-an-uppercase-keyword-kept]
+[fixture:
 statements-one-per-line/tilde-after-closing-brace-on-a-semicolon-line-kept]
 [fixture:
 statements-one-per-line/tilde-after-empty-block-on-a-semicolon-line-kept]
@@ -1398,10 +1405,14 @@ statements-one-per-line/tilde-after-empty-block-on-a-semicolon-line-kept]
 statements-one-per-line/tilde-after-closing-line-of-a-block-on-a-semicolon-line-kept]
 
 With a single `~` from the `{` on, they read no such word, and the line is
-printed by the other rules: `A { int a "x;y" } "b~c"` is split. A `~` in a
-directive, which mermaid.js removes before it reads, is not counted, nor is one
-in an attribute comment that runs on from a line above, and a U+2028 or a U+2029
-ends a line here as a line feed does.
+printed by the other rules: `A { int a "x;y" } "b~c"` is split. So is a line
+where no `}` follows the last `~`, as `A { int a } "b~c~d"`, since the versions
+that read such a word reject the text as written. A `~` in a directive, which
+mermaid.js removes before it reads, is not counted, nor is one in an attribute
+comment that runs on from a line above, and a U+2028 or a U+2029 ends a line
+here as a line feed does. A `"` that a `~` word of its own line holds starts no
+such comment, so in `A { int a "x ~y~`, a line break, and
+`z~" } accDescr: b~c d }`, the `~` of the second line are counted.
 
 [fixture:
 statements-one-per-line/split-at-closing-brace-before-a-single-tilde-on-a-semicolon-line]
@@ -1412,14 +1423,20 @@ statements-one-per-line/split-at-closing-brace-before-a-tilde-in-a-directive-on-
 [fixture: statements-one-per-line/split-at-closing-brace-before-a-single-tilde]
 [fixture:
 statements-one-per-line/tilde-in-a-comment-over-a-line-break-before-closing-brace]
+[fixture:
+statements-one-per-line/split-at-closing-brace-before-tildes-that-no-brace-follows]
+[fixture:
+statements-one-per-line/tilde-after-a-quote-that-a-tilde-word-holds-kept]
+[fixture:
+statements-one-per-line/split-at-closing-brace-after-a-comment-past-a-tilde-word]
 [test: U+2028 between two `~` after a `}` on a line with a `;`] [test: U+2029
 between two `~` after a `}` on a line with a `;`] [test: U+2028 between two `~`
 after a `}` on a line without a `;`]
 
 A `}` on a later line than the `;` does not keep the line of the `;`, whatever
 `~` its own line holds, since no word runs from one line to the next: in
-`A { int a "x;y" } B {`, a line break, and `} "b~c~d"`, the first line is split
-and the second one is printed as written for its own `~`.
+`A { int a "x;y" } B {`, a line break, and `} "b~c~d"`, the first line is split,
+and so is the second one, whose `~` no `}` follows.
 
 [fixture:
 statements-one-per-line/split-at-closing-brace-before-the-tildes-of-the-next-line-on-a-semicolon-line]

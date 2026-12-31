@@ -12,6 +12,7 @@ import { findArrowLengthRespellings } from "./arrow-length.ts"
 import { findC4CommaRespellings } from "./c4-commas.ts"
 import { appendItems, findNodes } from "./collections.ts"
 import { findColorRespellings } from "./color-form.ts"
+import { findWordAcrossLines } from "./er-kept-lines.ts"
 import {
   isDirectionRespelledAsTB,
   hasSubgraphWithoutOuterLink,
@@ -877,6 +878,12 @@ export function respellingsOf(source: Source): SourceRespellings {
     const tailStart = findKeptTailStart(source)
     if (tailStart !== undefined)
       for (const start of map.keys()) if (start >= tailStart) map.delete(start)
+    // Nor on a line of an ER diagram that a `~` word runs across a `}` of,
+    // where a change anywhere can change the word.
+    const wordLines = findWordAcrossLines(source)
+    if (wordLines.size > 0)
+      for (const start of map.keys())
+        if (wordLines.has(lineStartOf(source, start))) map.delete(start)
     // Decide added quotes with all the other respellings in place.
     const movesOrRemovesQuotes = keepQuotesOfTags(source, map)
     // The commas of a C4 call are decided for the printed quotes.
