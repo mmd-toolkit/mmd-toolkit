@@ -21314,9 +21314,8 @@ the `;` are dropped together unless one before them stays, as
 [Semicolons](./flowchart.md#semicolons) says. In a venn diagram, the `;` that
 ends a style statement at the end of a line is dropped where the directive has
 one word after its name, unless the line break can change how what follows is
-read (see
-[Venn](./venn.md#semicolons-at-the-end-of-a-style-statement)). The documents of
-[block](./block.md#semicolons-at-the-end-of-a-style-statement),
+read (see [Venn](./venn.md#semicolons-at-the-end-of-a-style-statement)). The
+documents of [block](./block.md#semicolons-at-the-end-of-a-style-statement),
 [class](./class.md#semicolons-at-the-end-of-a-style-statement),
 [ER](./er.md#semicolons-at-the-end-of-a-style-statement),
 [requirement](./requirement.md#semicolons-at-the-end-of-a-style-statement),
