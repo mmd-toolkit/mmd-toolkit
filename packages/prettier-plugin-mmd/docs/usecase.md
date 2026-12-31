@@ -537,9 +537,13 @@ stereotype separator between semicolons with a directive]
 In `actor A << x style:#a  ;`, two spaces, U+2029 and `>>, B << y; >>`, removing
 U+2029 would shift the ignored `;` from `A` to `B`. The padding after the first
 `;` stays, so the two spaces before it stay too. The stereotype of `B` is
-printed `<<y;>>`.
+printed `<<y;>>`. A string over two lines before them, or a label after them,
+changes nothing in this.
 
-[test: usecase: stereotype separator keeps a later semicolon visible]
+[test: usecase: stereotype separator keeps a later semicolon visible] [test:
+usecase: U+2029 after an ignored semicolon before a repeated actor] [test:
+usecase: U+2029 after an ignored semicolon in an actor list] [test: usecase:
+U+2028 after an ignored semicolon before a target label]
 
 In `actor A <<style`, U+2028 and `>>, B@{icon:"#a;"}`, the space added after
 `icon:` prevents a match. The formatter prints
@@ -741,14 +745,13 @@ written: `<< x style:q classDef:#b  ;  >> --> B[c#];` is printed
 In a statement over several lines, the formatter can keep the start of a segment
 of the line rule as written (see
 [Statements and semicolons](#statements-and-semicolons)). A stereotype that the
-kept text reaches into keeps the padding at both its ends, so a U+2028 or U+2029
-after its ignored `;` stays: it ends the segment. Without it the line rule would
-ignore the `;` of a later stereotype or label instead, and that text would
-change.
+kept text reaches into keeps the padding at both its ends, a U+2028 or U+2029
+there included. After a string of two lines, `a style:` and `#b`, the stereotype
+`<< x ; >>` stays as written, and so does `<< y; >>` after it on the line: with
+the two lines read as one, the line rule would ignore the last `;`.
 
-[test: usecase: U+2029 after an ignored semicolon before a repeated actor]
-[test: usecase: U+2029 after an ignored semicolon in an actor list] [test:
-usecase: U+2028 after an ignored semicolon before a target label]
+[fixture: stereotypes/padding-kept-after-string-over-lines] [test: usecase:
+U+2029 in the padding of a stereotype after a string over two lines]
 
 Actors and use cases follow the same padding rule, including relationship
 endpoints and declarations inside system boundaries. Whitespace before `<<` is

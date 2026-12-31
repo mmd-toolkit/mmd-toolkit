@@ -603,8 +603,12 @@ U+2028 と U+2029 は、行の規則が読む区間の境目です。
 U+2029 を取ると、行の規則は `A` の `;` の代わりに `B` の `;` を無視します。
 最初の `;` の後の余白を残すので、その前の空白 2 つも残ります。
 `B` のステレオタイプは `<<y;>>` と印字します。
+2 行にまたがる文字列が前にあっても、ラベルが後ろにあっても同じです。
 
 [test: usecase: stereotype separator keeps a later semicolon visible]
+[test: usecase: U+2029 after an ignored semicolon before a repeated actor]
+[test: usecase: U+2029 after an ignored semicolon in an actor list]
+[test: usecase: U+2028 after an ignored semicolon before a target label]
 
 `actor A <<style`、U+2028、`>>, B@{icon:"#a;"}` の順に書いた場合は、
 `icon:` の後に空白が入るため、行の規則は `;` を無視しません。
@@ -834,15 +838,14 @@ mermaid.js が読む `;` も含めません。
 複数行の文では、行の規則が読む区間の先頭を書かれたまま残すことがあります。
 詳しくは [Statements and semicolons](#statements-and-semicolons)
 を参照してください。
-残す範囲がかかるステレオタイプは、両端の余白を残します。
-そのため、無視される `;` の後の U+2028 や U+2029 も残ります。
-この文字は区間の境目です。
-取ると、行の規則は後ろのステレオタイプやラベルの `;` を代わりに無視し、
-そのテキストが変わります。
+残す範囲がかかるステレオタイプは、そこにある U+2028 や U+2029 も含めて、
+両端の余白を残します。
+`a style:` と `#b` の 2 行の文字列の後のステレオタイプ `<< x ; >>` と、
+その行の後ろの `<< y; >>` は、書かれたまま残します。
+2 行を 1 行として読むと、行の規則が最後の `;` を無視するためです。
 
-[test: usecase: U+2029 after an ignored semicolon before a repeated actor]
-[test: usecase: U+2029 after an ignored semicolon in an actor list]
-[test: usecase: U+2028 after an ignored semicolon before a target label]
+[fixture: stereotypes/padding-kept-after-string-over-lines]
+[test: usecase: U+2029 in the padding of a stereotype after a string over two lines]
 
 余白の規則は actor と use case の両方に適用し、
 関係の端点や systemBoundary 内の宣言も同じです。
