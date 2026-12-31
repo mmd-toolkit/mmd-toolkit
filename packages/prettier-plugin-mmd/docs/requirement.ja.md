@@ -973,9 +973,13 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 
 通常はつなげる見出しや外側の改行があっても、最初の整形で同じ間隔にします。
 ディレクティブとコメントの外にあるスタイル内部の改行区切り、コメント、
-スタイルを始める `,` とその `:` の間の、周りが空白とタブだけのディレクティブ、
-同じ物理行に保持するセミコロンがある場合は、既存のスタイルの配置を保ちます。
-文の中のほかのディレクティブは、スタイルを書かれたまま残す理由になりません。
+スタイルを始める `,` とその `:` の間の、
+周りが空白とタブだけのディレクティブがある場合と、
+同じ物理行に保持するセミコロンがあって、
+文がディレクティブを含むか行が `#` を含む場合は、
+既存のスタイルの配置を保ちます。
+これ以外では、文の中のディレクティブは、
+スタイルを書かれたまま残す理由になりません。
 ディレクティブはその場に残し、mermaid.js はそれを除いてスタイルを読むので、
 隙間は整えて印字します。
 ただし、ディレクティブが名前を終わらせる所、`:` に接する所、値を始める所では、
@@ -1092,6 +1096,24 @@ statement]
 引用符がないと、後ろのクラスまで名前に含めてしまうからです。
 
 [fixture: styles-and-classes/class-over-lines-last-name-keeps-quotes]
+
+そこに残る改行の直後か、その後に続くコメント行の後にある、
+互いに接するディレクティブの行は、
+ディレクティブが取り除かれると字下げだけになります。
+`tabWidth: 0` で `useTabs` がないと段の字下げは空なので、
+その行のディレクティブの前には空白を 1 つ印字します。
+対象にする版の一部が、
+空白のない形を拒否するからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+ディレクティブの間に空白がある行にも、
+行の始まりがそろうように同じ空白を印字します。
+
+[fixture:
+styles-and-classes/class-over-lines-directive-line-zero-width] [fixture:
+styles-and-classes/class-over-lines-directive-lines-after-comment-zero-width]
+[fixture:
+styles-and-classes/class-over-lines-directive-line-zero-width-tabs]
 
 ディレクティブを含む名前は `style-word` ではありません。
 style の文脈では、単位の中のディレクティブを拒否するからです。
@@ -1545,12 +1567,36 @@ mermaid.js は同じ行に続く文を読みます。
 このような文がコメント行か、行の始めに立つディレクティブを含むときは、
 1 行にできないので、前の文の行に残します。
 `;` を含む行にあるときも同じで、その行は文を一緒に残すからです（下を参照）。
-その行を、最初の文から 2 つ目の文の終わりまで、書かれたまま印字します。
+2 つの文はその行に残し、各部の間の空白は他の場所と同じに整えます。
+2 つ目の文の改行は残し、続きの行は文の字下げに置きます。
+`style r fill:red "r"`、コメント行、`:::c` は、`style r fill: red "r"`、
+コメント行、`:::c` を上から順に並べて印字します。
+U+2028 か U+2029 の後のコメント行が行を本文へつなぐときは、
+その行を書かれたまま印字します（詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照）。
 
-[fixture: statements-one-per-line/continued-with-comment-line-kept]
-[fixture: statements-one-per-line/continued-with-directive-at-line-start-kept]
-[fixture: statements-one-per-line/continued-on-semicolon-line-kept] [fixture:
-statements-one-per-line/continued-on-ignored-semicolon-line-kept]
+文字列の中の改行とディレクティブは文字列の一部で、
+文を結べない理由にはなりません。
+そのような文は改行を残すので、
+改行が後に続く名前は引用符を保ちます ([名前](#名前)を参照)。
+[`class` 文](#スタイルとクラス)と同じく、
+最初の改行より後の改行の前に空白かタブがあれば、空白を 1 つ残します。
+
+[fixture:
+statements-one-per-line/continued-with-directive-before-comment-line-quotes-kept]
+[fixture:
+statements-one-per-line/continued-with-space-before-later-break-kept] [fixture:
+statements-one-per-line/continued-with-directive-in-string-joined] [fixture:
+statements-one-per-line/continued-with-directive-after-line-break-in-string-joined]
+[fixture: statements-one-per-line/continued-with-comment-line-formatted]
+[fixture: statements-one-per-line/continued-with-directive-at-line-start-formatted]
+[fixture: statements-one-per-line/continued-on-semicolon-line-formatted]
+[fixture:
+statements-one-per-line/continued-on-ignored-semicolon-line-indented]
+[fixture: statements-one-per-line/continued-after-statement-over-lines-formatted]
+[fixture:
+statements-one-per-line/continued-after-class-with-comment-line-formatted]
 
 `style r fill:#f00;"r"` では、`#` をコロンに接したまま残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)のとおりに、
@@ -1560,7 +1606,7 @@ statements-one-per-line/continued-on-ignored-semicolon-line-kept]
 [mermaid.js の行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
 を参照）。
 
-[fixture: statements-one-per-line/continued-on-ignored-semicolon-line-kept]
+[fixture: statements-one-per-line/continued-on-ignored-semicolon-line-indented]
 
 そのような文の行の終わりに立つディレクティブは、その改行を残しません。
 詳しくは
@@ -1830,6 +1876,21 @@ Prettier は、空白とタブだけの行を空行として印字するので�
 [test: requirement whitespace-only line of U+3000]
 [test: requirement whitespace-only line of U+2028]
 [test: requirement whitespace-only line of U+2029]
+
+スタイルの後の文字列が始める文 ([1 行に 1 文](#1-行に-1-文)を参照) は、
+`class` 文 ([スタイルとクラス](#スタイルとクラス)を参照) と同じく、
+語の間の最初の改行まではスタイルの文脈で読まれます。
+そのため、その改行が残るときは直後に、
+コメント行が続くときはその最後の行の直後に、空行を印字しません。
+それより後の空行は残します。
+
+[fixture: statements-one-per-line/continued-with-whitespace-only-line-dropped]
+[fixture:
+statements-one-per-line/continued-on-semicolon-line-with-whitespace-only-line-dropped]
+[fixture:
+statements-one-per-line/continued-with-directive-and-whitespace-only-line-joined]
+[fixture:
+statements-one-per-line/continued-with-empty-line-after-later-comment-kept]
 
 mermaid.js が引用符のない
 `title`（大文字小文字は問いません）で終わると読む行の後は、
@@ -2538,6 +2599,9 @@ style の文脈の改行の後で続きます。
 
 コメントか、行の始めのディレクティブがあれば改行を保ち、
 構造の続きの行と間の注釈を 1 段深く置きます。
+ただし、
+スタイルの後の文字列が始める文は除きます（詳しくは
+[1 行に 1 文](#1-行に-1-文)）。
 行の終わりのディレクティブの後の改行は、方向の行を除いてつなぎます。
 詳しくは [方向](#方向) と
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
@@ -3031,6 +3095,7 @@ mermaid.js は文字列を読む前にディレクティブを除くので、
 [fixture: directives/at-ends-of-style-names]
 [fixture: directives/multiline-and-two-in-quotes]
 [fixture: directives/touching-at-ends-of-quoted-names]
+[fixture: directives/at-start-of-continued-line]
 
 閉じたディレクティブの中の `;` は、
 その行や文字列の引用符を残す理由になりません。
