@@ -133,9 +133,9 @@ diagram. Text that no part of the layout holds stays as written. An
 accessibility statement over several lines whose lines, joined with one space or
 with nothing, could change which `;` the line rule ignores keeps the text of
 each segment, up to its last kept `;`, as written. Every other statement over
-several lines keeps the line breaks of its strings and metadata, so the line
-rule reads each of its lines on its own, and it is formatted like one on a
-single line.
+several lines keeps the line breaks inside its strings and between the
+properties of its metadata, so the line rule reads each of those lines on its
+own, and it is formatted like one on a single line.
 
 [fixture: statements-and-semicolons/stretch-kept-rest-formatted] [fixture:
 statements-and-semicolons/no-stretch-formatted] [fixture:
