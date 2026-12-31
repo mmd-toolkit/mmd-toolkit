@@ -4355,21 +4355,16 @@ mermaid.js はコメント行を、
 `;` は終端以上のものです。
 `;` がないと、コメント行と改行と、文字から `;` までの空白がなくなり、
 スタイルがその後ろのテキストへ続くからです。
-`;` は次のように扱います。
-
-- コメント行の後ろに文が続き（間に指令の行があってもよい）、
-  最初のその文字の後ろに U+2028、U+2029、空白、タブ、垂直タブ、
-  改ページしかないときは、それらといっしょに `;` を削除します。
-  `style A fill:red`、U+2028、`;`、改行、`%% c`、改行、`x` は、
-  `style A fill: red`、改行、`%% c`、改行、`x` と印字します。
-  U+2028 や U+2029 の前に空白があるときも同じです。
-- 最初の文字の後ろにほかの空白（たとえばノーブレークスペース）があるときは、
-  `;` を、その文字とその空白とともに残します。
-- コメント行の後ろがテキストの終わりのときは、何も続かないので、
-  文字と `;` の間、スタイルの行に、空白、タブ、垂直タブ、
-  改ページのどれでもない空白があるときだけ `;` を残します。
-  そうでないときは、コメント行がなく文やテキストの終わりが続くときと同じく、
-  文字とともに `;` を削除します。
+そのため、`;` は、その文字と後ろの空白といっしょに削除します。
+`style A fill:red`、U+2028、`;`、改行、`%% c`、改行、`x` は、
+`style A fill: red`、改行、`%% c`、改行、`x` と印字します。
+U+2028 や U+2029 の前に空白があるときも、
+後ろにほかの空白（たとえばノーブレークスペース）があるときも同じです。
+`classDef` と、属性のない実体だけを名指す `style` では、
+それらがなくても SVG は同じです。
+詳しくは、
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
 
 したがって、`;` を削除するときは、その前の U+2028 や U+2029 もいっしょに削除し、
 間にそのほかの空白があるときも同じで、どちらもない文として印字します。
@@ -4382,7 +4377,20 @@ mermaid.js はコメント行を、
 
 `;` とコメント行の間の指令の行は、コメント行とともに取り除かれるので、
 何も変えません。
+コメントの中のものも含めて、
+閉じていないディレクティブを終わらせている U+2028 や U+2029 は残し、
+`;` も残します。
+mermaid.js は何かを読む前にディレクティブを取り除くので、その文字がないと、
+そうしたディレクティブは先まで続きます。
 
+例外は、属性のある実体を名指す `style` で、文字と `;` の間に、空白、タブ、
+垂直タブ、改ページ以外の空白（たとえばノーブレークスペース）がある場合です。
+SVG は実体の箱を囲むグループの style 属性にそれを持つので、文字と空白は残し、
+コメント行が続くときは `;` も残します。
+
+[test: ER: keeps U+2028 and a no-break space with the `;` of a style of an entity with attributes]
+[test: ER: keeps U+2028 and a no-break space of a style of an entity with attributes whose `;` it drops]
+[test: ER: a U+2028 that ends such a directive in a comment, before a dropped terminator]
 [test: ER: drops U+2028 with the `;` of a style on a line that a quoted `;` keeps together]
 [test: ER: drops U+2029 with the `;` of a classDef whose style holds another U+2028]
 [test: ER: drops U+2028 with the `;` of a classDef with a directive inside its style]
@@ -4409,8 +4417,8 @@ mermaid.js はコメント行を、
 [test: ER an unclosed directive line before a comment line]
 [test: flowchart directive line before a comment line]
 [test: ER whitespace before the character goes with the terminator]
-[test: ER whitespace other than spaces and tabs after the character keeps the terminator]
-[test: ER a comment line at the end of the text keeps the terminator after whitespace that is no space or tab]
+[test: ER the terminator is dropped with whitespace other than spaces and tabs after the character]
+[test: ER a terminator after whitespace that is no space or tab is dropped before a comment line at the end of the text]
 [test: ER a terminator after spaces and tabs is dropped before a comment line at the end of the text]
 [test: ER a vertical tab after U+2028 is no text of the style before a comment line at the end of the text]
 [test: ER a form feed after U+2028 is no text of the classDef before a comment line at the end of the text]
@@ -4613,11 +4621,11 @@ mermaid.js は、最後のスタイルの直後にある U+2028 や U+2029 を�
 整形が落とすのは、その後ろから行末までが空白だけのときと、
 文を終える `;` と一緒に落ちるときと、上に述べたディレクティブ 1 つの前だけです。
 そのため、印字したテキストの Db は、書かれたテキストの Db と、
-スタイルの末尾にあるその文字の分だけ違います。
+スタイルの末尾にあるその文字と、その後ろの空白の分だけ違います。
 これは、
 [スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)
 の種類の違いです。
-テストは ER 図のスタイルを、末尾のその文字を除いて比べます。
+テストは ER 図のスタイルを、末尾のその文字と、その後ろの空白を除いて比べます。
 文字の後に同じ行でコメントかディレクティブが続くときは、
 上のコメントとディレクティブ 1 つの場合を除いて、整形は文字を残します。
 

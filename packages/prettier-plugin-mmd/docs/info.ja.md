@@ -308,14 +308,18 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 上で落とす空白文字の連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
-U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
-同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
-U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
-行末の空白文字を残します。
-ただし、独立した行の `}` まで空白しか続かないところは除きます。
-詳しくは
-[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+info の図は説明を描かないので、ブロックの波括弧の間の U+2028 と U+2029 は、
+コメントとディレクティブの中を除いて改行として書き、
+できた行はブロックのほかの行と同じに印字します。
+`accDescr {A`、U+2028、`B}` は、行 `A` と `B` のブロックとして印字します。
+その文字のあるブロックを読む対象の版はどれも、改行にしても同じ図を描きます。
+詳しくは、
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
+閉じていないディレクティブを終わらせているものは残します。
+mermaid.js は何かを読む前にディレクティブを取り除くので、その文字がないと、
+そうしたディレクティブは先まで続きます。
+`accDescr {%%{x: {A`、U+2028、`B}` は書かれたまま残します。
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
@@ -326,24 +330,20 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 コロンの形になるブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
-U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
-空白 1 つにします。
+行の規則が無視する `;` の前の空白は、空白 1 つにします。
 その `;` が `accDescr` と `{` のある行にあるときは、
-同じ行でその後に U+2028 か U+2029 があるか、
 空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
 ブロックを書かれたまま残します。
 その `;` の行の `}` まで空白とディレクティブしか続かないところでは、
 `;` の前の空白を印字しません。
 ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときと、
-その `;` の後に U+2028 か U+2029 があるときと、
 `;` とその後のディレクティブの間に空白とタブ以外の空白文字があるときは、
 ブロックを書かれたまま残します。
 また、`}` の行に、行の規則が無視する `;` があり、
 その前に空白とディレクティブだけを挟んでもう 1 つの `;` があるときも、
 ブロックを書かれたまま残します。
-ブロックを書かれたまま残さず、`}` の前の空白に U+2028 も U+2029 もないとき、
-`}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
-なければ入れません。
+ブロックを書かれたまま残さないとき、`}` の前には、
+ソースで `}` の前に空白があれば空白を 1 つ入れ、なければ入れません。
 規則 1 は、テキストの行の間の改行を残します。
 ブロックの中の各行を自分の行に置くからです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
@@ -359,6 +359,8 @@ Prettier が関数本体の文を印字する形です。
 その行の先頭の空白が変わります。
 詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
+[test: info: a U+2028 that ends such a directive in a comment, in a description block]
+[test: info: a U+2028 that ends such a directive in the text of a description block]
 [test: accessibility blocks: info runs before an ignored semicolon that text follows]
 [test: accessibility blocks: info runs before an ignored semicolon in a text of two lines]
 [test: accessibility blocks: info runs before an ignored semicolon that only a directive follows]
@@ -370,8 +372,6 @@ Prettier が関数本体の文を印字する形です。
 [fixture: info/description-blocks/blank-lines-at-the-ends-dropped]
 [fixture: info/blank-lines/blank-line-run-after-opener-text-collapsed]
 [fixture: info/description-blocks/brace-on-a-later-line]
-[test: accessibility blocks: info line joined by a comment line keeps its spaces]
-[test: accessibility blocks: info line joined by a comment line before the brace]
 
 [fixture: info/description-blocks/block-gap-presence]
 [fixture: description-blocks/block-trailing-whitespace-closer-on-the-text-line]
@@ -385,7 +385,10 @@ Prettier が関数本体の文を印字する形です。
 [test: accessibility blocks: info line-separator-at-the-end-of-a-block-on-one-line]
 [test: accessibility blocks: info line-separator-after-the-opening-brace]
 [test: accessibility blocks: info no-break-space-before-brace-one-space]
-[test: accessibility blocks: info whitespace-before-line-separators-kept]
+[test: accessibility blocks: info line-separators-written-as-line-breaks]
+[test: accessibility blocks: info line-separators-before-comment-lines]
+[test: accessibility blocks: info line-separator-in-a-directive-kept]
+[test: accessibility blocks: info line-separator-before-a-semicolon-and-the-brace]
 [test: accessibility blocks: info whitespace-at-the-end-of-the-text]
 
 [test: info/description-blocks/block-opener-multiline]
@@ -1041,6 +1044,8 @@ Prettier が CR/CRLF を正規化して設定の LF/CRLF/CR を出します。
 値、隠れたテキスト、フロントマターも同じです。
 内部の LS/PS/NBSP/BOM は字句上の役割どおり保ちます。
 共通行の外端の空白を除き、ブロックの開始記号前の通常の空白は結合します。
+説明ブロックのテキストの LS と PS は例外で、
+改行として書きます（[説明ブロック](#description-blocks)）。
 Prettier はキーワードと取るものの間に、空白を 1 つ印字します。
 `accDescr` と開始波括弧の間の空白とタブを、空白 1 つにする形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。

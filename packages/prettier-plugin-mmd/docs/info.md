@@ -286,36 +286,37 @@ change is an exception of the kind that
 defines. A run of that whitespace before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. A U+2028 or a U+2029 does not end
-a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line. A line of text
-that a comment line after U+2028 or U+2029 joins to the line before it keeps the
-whitespace at its end, except where only whitespace follows up to a `}` on a
-line of its own (see
-[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+before a comment after something on its line. An info diagram draws no
+description, so a U+2028 or a U+2029 between the braces of the block, outside
+comments and directives, is written as a line break, and the lines that this
+makes are printed as the other lines of the block are: `accDescr {A`, U+2028,
+and `B}` are printed as the block of the lines `A` and `B`. Every version that
+counts that reads the block with the character draws the same figure with the
+line break (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+One that ends a directive that is not closed stays, since mermaid.js removes
+directives before it reads anything else, and without the character such a
+directive runs on: `accDescr {%%{x: {A`, U+2028, and `B}` is kept.
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
 the text of a block that is not printed with the colon there are exceptions (see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
-Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
-U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
-that the line rule ignores is printed as one space. Where such a `;` stands on
-the line that holds both `accDescr` and the `{`, the block stays as written if a
-U+2028 or a U+2029 follows it on that line, or if another `;`, with only
-whitespace and directives between them, stands before it. Where only whitespace
-and directives follow such a `;` up to a `}` on its line, the whitespace before
-the `;` is not printed. The block stays as written, though, after another `;`
-with only whitespace and directives between them, and where a U+2028 or a U+2029
-follows the `;`, or a whitespace character other than a space or a tab stands
-between the `;` and a directive after it. The block also stays as written where
-the line of the `}` holds a `;` that the line rule ignores after another `;`
-with only whitespace and directives between them. Where the block does not stay
-as written and no U+2028 or U+2029 stands in the whitespace before the `}`, one
-space stands before the `}` where whitespace stood before it, and none where
-none did. Rule 1 keeps the line breaks between the lines of text, as it keeps
-each line inside a block on a line of its own.
+Where only whitespace follows up to a `}` on a line of its own, the whitespace
+before a `;` that the line rule ignores is printed as one space. Where such a
+`;` stands on the line that holds both `accDescr` and the `{`, the block stays
+as written if another `;`, with only whitespace and directives between them,
+stands before it. Where only whitespace and directives follow such a `;` up to a
+`}` on its line, the whitespace before the `;` is not printed. The block stays
+as written, though, after another `;` with only whitespace and directives
+between them, and where a whitespace character other than a space or a tab
+stands between the `;` and a directive after it. The block also stays as written
+where the line of the `}` holds a `;` that the line rule ignores after another
+`;` with only whitespace and directives between them. Where the block does not
+stay as written, one space stands before the `}` where whitespace stood before
+it, and none where none did. Rule 1 keeps the line breaks between the lines of
+text, as it keeps each line inside a block on a line of its own.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, and none stands at the start or at the end of the block, as
@@ -327,21 +328,21 @@ and backslashes do not protect the first closing brace. A directive whose lines
 after the first start with `*` is the exception: the spaces at the start of
 those lines change, as [Directives](./flowchart.md#directives) says.
 
-[test: accessibility blocks: info runs before an ignored semicolon that text
-follows] [test: accessibility blocks: info runs before an ignored semicolon in a
-text of two lines] [test: accessibility blocks: info runs before an ignored
-semicolon that only a directive follows] [test: accessibility blocks: info
-no-break space before a comment line is left out] [test: accessibility blocks:
-info no-break space before a directive line after text is left out] [test:
-accessibility blocks: info no-break space in a block printed with the colon is
-left out] [test: accessibility blocks: info no-break space on the line of the
-brace before a comment line] [fixture:
+[test: info: a U+2028 that ends such a directive in a comment, in a description
+block] [test: info: a U+2028 that ends such a directive in the text of a
+description block] [test: accessibility blocks: info runs before an ignored
+semicolon that text follows] [test: accessibility blocks: info runs before an
+ignored semicolon in a text of two lines] [test: accessibility blocks: info runs
+before an ignored semicolon that only a directive follows] [test: accessibility
+blocks: info no-break space before a comment line is left out] [test:
+accessibility blocks: info no-break space before a directive line after text is
+left out] [test: accessibility blocks: info no-break space in a block printed
+with the colon is left out] [test: accessibility blocks: info no-break space on
+the line of the brace before a comment line] [fixture:
 info/description-blocks/block-run-before-ignored-semicolon] [fixture:
 info/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 info/blank-lines/blank-line-run-after-opener-text-collapsed] [fixture:
-info/description-blocks/brace-on-a-later-line] [test: accessibility blocks: info
-line joined by a comment line keeps its spaces] [test: accessibility blocks:
-info line joined by a comment line before the brace]
+info/description-blocks/brace-on-a-later-line]
 
 [fixture: info/description-blocks/block-gap-presence] [fixture:
 description-blocks/block-trailing-whitespace-closer-on-the-text-line] [fixture:
@@ -355,8 +356,11 @@ blocks: info no-break-space-at-line-ends] [test: accessibility blocks: info
 line-separator-at-the-end-of-a-block-on-one-line] [test: accessibility blocks:
 info line-separator-after-the-opening-brace] [test: accessibility blocks: info
 no-break-space-before-brace-one-space] [test: accessibility blocks: info
-whitespace-before-line-separators-kept] [test: accessibility blocks: info
-whitespace-at-the-end-of-the-text]
+line-separators-written-as-line-breaks] [test: accessibility blocks: info
+line-separators-before-comment-lines] [test: accessibility blocks: info
+line-separator-in-a-directive-kept] [test: accessibility blocks: info
+line-separator-before-a-semicolon-and-the-brace] [test: accessibility blocks:
+info whitespace-at-the-end-of-the-text]
 
 [test: info/description-blocks/block-opener-multiline]
 
@@ -963,7 +967,9 @@ Follow [shared line endings](./compatibility.md#line-endings): Prettier
 normalizes CR/CRLF and emits configured LF/CRLF/CR, including in values, hidden
 text and frontmatter. Preserve internal LS/PS/NBSP/BOM according to their
 lexical role; common line edges trim and plain block-opener whitespace joins.
-Prettier prints one space between a keyword and what it takes, so
+The text of a description block is the exception for LS and PS, which are
+written as line breaks (see [Description blocks](#description-blocks)). Prettier
+prints one space between a keyword and what it takes, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) makes spaces and tabs
 between `accDescr` and its block opener one space. Invalid native Unicode gaps
 remain rejected. Prettier removes and restores a leading BOM; an opening-fence

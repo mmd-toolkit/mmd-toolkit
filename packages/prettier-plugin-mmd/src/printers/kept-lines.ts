@@ -1803,6 +1803,23 @@ export function isAfterUnclosedDirective(
 }
 
 /**
+ * Whether the U+2028 or U+2029 at `offset` can be what ends a directive that
+ * is not closed, one in a comment or in a value included: mermaid.js removes
+ * directives before it reads anything else, and one that is not closed runs
+ * over line feeds up to such a character. A character that does must stay.
+ */
+export function endsUnclosedDirective(source: Source, offset: number): boolean {
+  const opening = source.text.lastIndexOf("%%{", offset)
+  if (opening === -1) return false
+  const between = source.text.slice(opening, offset)
+  return (
+    !between.includes("}%%") &&
+    !between.includes("\u2028") &&
+    !between.includes("\u2029")
+  )
+}
+
+/**
  * Whether only whitespace and directives lie between the `;` at `offset` and
  * another `;` before it on its line. The directives are removed before the
  * line rule reads the text, so the two `;` are next to each other for it.
@@ -2088,63 +2105,60 @@ function continuesWhitespaceRun(
 }
 
 /**
- * Whether whitespace that stands after a U+2028 or U+2029 before the `;` of a
- * `classDef` or `style` statement is no text of the style: a space or a tab,
- * and in an ER diagram a vertical tab and a form feed too, which its Db leaves
- * out there.
+ * Whether the character is whitespace that the Db of an ER diagram leaves out
+ * after a U+2028 or U+2029 at the end of a style: a space, a tab, a vertical
+ * tab, or a form feed.
  */
-function isTrimmedAfterSeparator(character: string, bodyType: string): boolean {
+function isTrimmedAfterErSeparator(character: string): boolean {
   return (
-    isSpaceOrTab(character) ||
-    (bodyType === "ErDiagram" &&
-      (character === "\u000b" || character === "\u000c"))
+    isSpaceOrTab(character) || character === "\u000b" || character === "\u000c"
   )
 }
 
-/** A U+2028 or U+2029 before the `;` of a `classDef` or `style` statement. */
-interface SeparatorBeforeTerminator {
-  /** The offset of the first U+2028 or U+2029 of the whitespace before the `;`. */
-  readonly separator: number
-  /**
-   * Whether nothing but U+2028, U+2029, spaces, and tabs stands between that
-   * character and the `;`.
-   */
-  readonly narrow: boolean
-  /** Whether text that mermaid.js reads follows the removed comment line. */
-  readonly followed: boolean
-}
-
 /**
- * The first U+2028 or U+2029 of the whitespace right before the `;` at
- * `offset`, where a removed comment line follows the line of that `;` and the
- * `;` ends a `classDef` or `style` statement, or undefined. The `^` that
- * removes a comment line matches after such a character, and its `\s*` takes
- * the whitespace up to the line feed, so without the `;` the comment line, the
- * whitespace, and the line feed go: the style continues with the text after
- * them, and it loses the whitespace that it held after the character
- * (diagrams/er.md, The style context; common.md, Comment lines). Where no text
- * follows the comment line, nothing continues, and the `;` is needed only for
- * the whitespace after the character that is no space or tab and stands on the
- * line of the style. The character must stand on that line too: a line feed
- * before it ends the style.
+ * Whether the `;` at `offset`, which ends a `classDef` or `style` statement of
+ * a flowchart, swimlane, agentflow, or treemap diagram, or a `style` of an ER
+ * diagram that names an entity with attributes, is kept: removing it
+ * would change what mermaid.js reads after a removed comment line, one that
+ * follows the line of that `;`, where a U+2028 or U+2029 stands in the
+ * whitespace right before it. The `^` that removes a comment line matches after
+ * such a character, and its `\s*` takes the whitespace up to the line feed, so
+ * without the `;` the comment line, the whitespace, and the line feed go: the
+ * style continues with the text after them, and it loses the whitespace that it
+ * held after the character (common.md, Comment lines). Where no text follows
+ * the comment line, nothing continues, and the `;` is needed only for the
+ * whitespace after the character that is no space or tab and stands on the line
+ * of the style. The character must stand on that line too: a line feed before
+ * it ends the style. The characters before the `;` are kept as written. Any
+ * other statement of an ER diagram drops the U+2028 or U+2029 with the
+ * terminator instead (see `findSeparatorDroppedWithTerminator`), and so does
+ * such a `style` where `holdsDrawnStyleText` is false.
  * Use the source's comment regions, which already distinguish indentation,
  * blank lines, directives, and a bare `%%`. A directive before the comment, on
  * its line or on lines of its own after the style, belongs to that region:
  * the directive lines are removed with it.
  */
-function findSeparatorBeforeCommentTerminator(
+function keepsStyleTerminatorBeforeComment(
   source: Source,
   offset: number,
-): SeparatorBeforeTerminator | undefined {
+): boolean {
   const bodyType = source.root.body.type
+  const isErStyle = bodyType === "ErDiagram"
+  if (
+    !isErStyle &&
+    bodyType !== "FlowchartDiagram" &&
+    bodyType !== "AgentflowDiagram" &&
+    bodyType !== "TreemapDiagram"
+  )
+    return false
   const lineFeed = source.text.indexOf("\n", offset)
-  if (lineFeed < 0) return undefined
+  if (lineFeed < 0) return false
   const region = source.commentRegions.find(([start]) => start === lineFeed + 1)
-  if (region === undefined) return undefined
+  if (region === undefined) return false
   const comment = findTriviaBetween(source, region[0], region[1]).find(
     (item) => item.type === "Comment",
   )
-  if (comment === undefined) return undefined
+  if (comment === undefined) return false
   const readsLineFeeds =
     bodyType === "FlowchartDiagram" || bodyType === "AgentflowDiagram"
   let runStart = offset
@@ -2157,27 +2171,24 @@ function findSeparatorBeforeCommentTerminator(
   for (let at = runStart; at < offset && separator < 0; at++) {
     const character = source.text[at]
     if (character === "\u2028" || character === "\u2029") separator = at
-    else if (character === "\n") return undefined
+    else if (character === "\n") return false
   }
-  if (separator < 0 || !endsStyleStatement(source, offset)) return undefined
-  let narrow = true
+  if (
+    separator < 0 ||
+    !endsStyleStatement(source, offset) ||
+    (isErStyle && !holdsDrawnStyleText(source, separator, offset))
+  )
+    return false
   let loses = false
   let endsStyle = false
   for (let at = separator + 1; at < offset; at++) {
     const character = source.text[at]
     if (character === "\n") endsStyle = true
-    if (
-      character !== "\u2028" &&
-      character !== "\u2029" &&
-      !isTrimmedAfterSeparator(character, bodyType)
-    )
-      narrow = false
     // What stands after a line feed is no text of the style.
-    if (!endsStyle && !isTrimmedAfterSeparator(character, bodyType))
-      loses = true
+    if (!endsStyle && !isSpaceOrTab(character)) loses = true
   }
   const followed = textRead(source, region[1], source.text.length).trim() !== ""
-  return followed || loses ? { separator, narrow, followed } : undefined
+  return followed || loses
 }
 
 /**
@@ -2245,70 +2256,61 @@ function findStatementEndingOnLine(source: Source, offset: number) {
 }
 
 /**
- * Keep the style terminator when removing it would change what mermaid.js
- * reads after a removed comment line (see
- * `findSeparatorBeforeCommentTerminator`), with the characters before it kept
- * as written. An ER diagram drops a U+2028 or U+2029 with the terminator where
- * text follows the comment line and nothing but U+2028, U+2029, spaces, and
- * tabs stands after the first of them, and keeps the terminator otherwise (see
- * `findSeparatorDroppedWithTerminator`).
- */
-function keepsStyleTerminatorBeforeComment(
-  source: Source,
-  offset: number,
-): boolean {
-  const bodyType = source.root.body.type
-  if (
-    bodyType !== "ErDiagram" &&
-    bodyType !== "FlowchartDiagram" &&
-    bodyType !== "AgentflowDiagram" &&
-    bodyType !== "TreemapDiagram"
-  )
-    return false
-  const found = findSeparatorBeforeCommentTerminator(source, offset)
-  return (
-    found !== undefined &&
-    (bodyType !== "ErDiagram" || !found.narrow || !found.followed)
-  )
-}
-
-/**
- * The offset of the first U+2028 or U+2029 that an ER diagram drops with the
- * `;` at `offset`, which ends a `classDef` or `style` statement and stands
- * before a removed comment line, or -1: the `;` alone cannot be dropped there
- * (see `findSeparatorBeforeCommentTerminator`), and the character alone cannot,
- * since it would end the style (docs/er.md, Semicolons at the end of a style
- * statement). Where other whitespace stands after the character, the `;` stays.
+ * The first U+2028 or U+2029 of the whitespace right before the `;` at
+ * `offset`, where that `;` ends an ER `classDef` or `style` statement and the
+ * printer drops it, or -1. No line feed stands between the character and the
+ * `;`. The character is no text of the style that the figure needs, and alone
+ * it cannot stay: where a comment line follows, the `^` that removes it matches
+ * after the character, and the style would continue with the text after that
+ * line. So it is dropped with the `;`, and so is the whitespace after it
+ * (docs/er.md, Semicolons at the end of a style statement).
  */
 export function findSeparatorDroppedWithTerminator(
   source: Source,
   offset: number,
 ): number {
-  return source.root.body.type === "ErDiagram" &&
-    isDroppedSemicolon(source, offset)
-    ? (findSeparatorBeforeCommentTerminator(source, offset)?.separator ??
-        findSeparatorBeforeTerminator(source, offset))
-    : -1
-}
-
-/**
- * The first U+2028 or U+2029 of the whitespace right before the `;` at
- * `offset` of an ER `classDef` or `style` statement, or -1: where nothing but
- * U+2028, U+2029, spaces, tabs, vertical tabs, and form feeds stands between it
- * and the `;`, and no line feed lies in the whitespace. The `;` is dropped, no
- * comment line that mermaid.js removes follows it (see
- * `findSeparatorBeforeCommentTerminator`), and the character is no text of the
- * style that the figure needs: it is dropped with the `;` (docs/er.md,
- * Semicolons at the end of a style statement).
- */
-function findSeparatorBeforeTerminator(source: Source, offset: number): number {
+  if (
+    source.root.body.type !== "ErDiagram" ||
+    !isDroppedSemicolon(source, offset)
+  )
+    return -1
   let separator = -1
   for (let at = offset - 1; at >= 0; at--) {
     const character = source.text[at]
     if (character === "\u2028" || character === "\u2029") separator = at
-    else if (!isTrimmedAfterSeparator(character, "ErDiagram")) break
+    else if (character === "\n" || !isWhitespace(character)) break
   }
-  return separator
+  return separator !== -1 &&
+    (endsUnclosedDirective(source, separator) ||
+      holdsDrawnStyleText(source, separator, offset))
+    ? -1
+    : separator
+}
+
+/**
+ * Whether the U+2028 or U+2029 at `separator` stands in a `style` of an ER
+ * diagram that names an entity with attributes, and whitespace that the Db
+ * keeps in the style follows it before the `;` at `offset`, a no-break space
+ * for instance. The style attribute of the figure holds that whitespace, so it
+ * stays, with the character (docs/er.md, Semicolons at the end of a style
+ * statement).
+ */
+function holdsDrawnStyleText(
+  source: Source,
+  separator: number,
+  offset: number,
+): boolean {
+  return (
+    findStylesOfEntitiesWithAttributes(source).some(
+      ([from, to]) => from < separator && separator < to,
+    ) &&
+    [...source.text.slice(separator + 1, offset)].some(
+      (character) =>
+        character !== "\u2028" &&
+        character !== "\u2029" &&
+        !isTrimmedAfterErSeparator(character),
+    )
+  )
 }
 
 /**
@@ -2480,7 +2482,7 @@ export function findSeparatorRunStart(
   for (let at = end - 1; at >= start; at--) {
     const character = source.text[at]
     if (character === "\u2028" || character === "\u2029") separator = at
-    else if (!isTrimmedAfterSeparator(character, "ErDiagram")) break
+    else if (!isTrimmedAfterErSeparator(character)) break
   }
   return separator
 }

@@ -26,6 +26,7 @@ import {
   c4SeparatorBeforeComment,
   c4StatementLines,
   findC4DirectiveEndEdits,
+  findC4GapSeparatorEdits,
 } from "./c4-kept-lines.ts"
 import {
   findCommentBeforeStatement,
@@ -352,6 +353,7 @@ function blockRules(source: Source, indents: boolean): BlockRules<C4Unit> {
       [
         ...findCommentEndEdits(source, range),
         ...findC4DirectiveEndEdits(source, range),
+        ...findC4GapSeparatorEdits(source, range),
         ...findTouchingCommentSpaces(source, range[0]).map((edit) => ({
           range: edit.range,
           replacement: edit.text,

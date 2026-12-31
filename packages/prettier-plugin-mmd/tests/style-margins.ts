@@ -679,13 +679,12 @@ function withoutRuleMargins(
  * Checks the styles of a formatted ER diagram even though the printer left a
  * U+2028 or U+2029 out of the end of one. mermaid.js keeps the character in
  * the text of the last style when no whitespace stands before it, and the
- * printer drops it together with the `;` that ends the statement where a
- * comment line follows, since the `;` alone cannot be dropped there
- * (docs/er.md, Semicolons at the end of a style statement). The figure is the
- * same without the character (docs/compatibility.md, Whitespace at the end of
- * a style). A style whose text differs from the written one only by those
- * characters and the spaces and tabs among them at its end is restored from
- * the written Db.
+ * printer drops it, and the whitespace after it, together with the `;` that
+ * ends the statement (docs/er.md, Semicolons at the end of a style statement).
+ * The figure is the same without them (docs/compatibility.md, Whitespace at
+ * the end of a style). A style whose text differs from the written one only by
+ * those characters and the spaces and tabs before them at its end is restored
+ * from the written Db.
  */
 export function styleEndSeparatorDbForFormattingComparison(
   before: DbSummary | null,
@@ -701,16 +700,17 @@ export function styleEndSeparatorDbForFormattingComparison(
   }) as DbSummary
 }
 
-/** The text without the U+2028, U+2029, spaces, and tabs at its end. */
+/**
+ * The text without the whitespace at its end from the first U+2028 or U+2029
+ * of it on, and without the spaces and tabs before that.
+ */
 function withoutEndSeparators(text: string): string {
   let end = text.length
-  while (
-    end > 0 &&
-    (text[end - 1] === "\u2028" ||
-      text[end - 1] === "\u2029" ||
-      text[end - 1] === " " ||
-      text[end - 1] === "\t")
-  )
-    end--
+  let start = text.length
+  while (start > 0 && text.charAt(start - 1).trim() === "") {
+    start--
+    if (text[start] === "\u2028" || text[start] === "\u2029") end = start
+  }
+  while (end > 0 && (text[end - 1] === " " || text[end - 1] === "\t")) end--
   return text.slice(0, end)
 }

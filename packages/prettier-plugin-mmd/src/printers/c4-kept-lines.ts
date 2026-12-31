@@ -7,6 +7,7 @@ import type {
 import type { BlockRules } from "./blocks.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
+  endsUnclosedDirective,
   findIndentationStart,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
@@ -422,8 +423,13 @@ export function c4KeptGapEnd(
     const statementStart =
       findStructuralToken(source, end)?.range[0] ?? source.text.length
     if (
+      // Before a unit, a line of other whitespace holds the line that
+      // mermaid.js needs there; at the end of the diagram nothing does.
       [...source.text.slice(comment.range[1], statementStart)].every(
-        (character) => " \t\r\n".includes(character),
+        (character) =>
+          beforeStatement
+            ? " \t\r\n".includes(character) || isLineSeparator(character)
+            : isWhitespace(character),
       ) &&
       (!beforeStatement ||
         (previous !== undefined && endsTextBlock(source, previous.range[1])))
@@ -433,6 +439,48 @@ export function c4KeptGapEnd(
     return !standalone || !isCommentLine(source.text, source.root, comment)
   })
   return takesBreak ? keptEnd : undefined
+}
+
+/**
+ * The edits for the U+2028 and U+2029 in the lines of the gap after a diagram
+ * comment that is kept: on a line of only whitespace each is written as a
+ * space, since mermaid.js needs such a line to hold something, and before a
+ * comment that starts its line each is left out, as part of the indentation
+ * (docs/c4.md, Comments). The first line of the gap, which the comment ends,
+ * stays.
+ */
+export function findC4GapSeparatorEdits(
+  source: Source,
+  [start, end]: Range,
+): TextEdit[] {
+  const edits: TextEdit[] = []
+  let lineStart = source.text.indexOf("\n", start) + 1
+  while (lineStart > 0 && lineStart < end) {
+    const lineFeed = source.text.indexOf("\n", lineStart)
+    const lineEnd = lineFeed === -1 || lineFeed > end ? end : lineFeed
+    const separators: number[] = []
+    let offset = lineStart
+    while (offset < lineEnd && isWhitespace(source.text[offset])) {
+      if (isLineSeparator(source.text[offset])) separators.push(offset)
+      offset++
+    }
+    const holdsComment =
+      offset < lineEnd && findTriviaAt(source, offset)?.type === "Comment"
+    // A character inside a directive is text of the directive.
+    if (
+      (holdsComment || offset === lineEnd) &&
+      findTriviaAt(source, lineStart)?.type !== "Directive"
+    )
+      for (const separator of separators.filter(
+        (found) => !endsUnclosedDirective(source, found),
+      ))
+        edits.push({
+          range: [separator, separator + 1],
+          replacement: holdsComment ? "" : " ",
+        })
+    lineStart = lineFeed + 1
+  }
+  return edits
 }
 
 /**

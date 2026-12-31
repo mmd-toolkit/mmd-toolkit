@@ -520,10 +520,27 @@ const cases = [
     output: "info\n  accDescr {\n    x\n    y\n  }\n",
   },
   {
-    name: "accessibility blocks: info whitespace-before-line-separators-kept",
+    name: "accessibility blocks: info line-separators-written-as-line-breaks",
     input: "info\naccDescr {\na  \u2028b\nc  \u2029\nd\ne  \u2029f\n}\n",
     output:
-      "info\n  accDescr {\n    a  \u2028b\n    c  \u2029\n    d\n    e  \u2029f\n  }\n",
+      "info\n  accDescr {\n    a\n    b\n    c\n\n    d\n    e\n    f\n  }\n",
+  },
+  {
+    name: "accessibility blocks: info line-separators-before-comment-lines",
+    input:
+      "info\naccDescr {\n A\u2028%% c\n   B  \n C\u2029%% d\n   D  \n E\n}\n",
+    output:
+      "info\n  accDescr {\n    A\n    %% c\n    B\n    C\n    %% d\n    D\n    E\n  }\n",
+  },
+  {
+    name: "accessibility blocks: info line-separator-in-a-directive-kept",
+    input: "info\naccDescr {%%{a\u2028}%%A}\n",
+    output: "info\n  accDescr: %%{a\u2028}%% A\n",
+  },
+  {
+    name: "accessibility blocks: info line-separator-before-a-semicolon-and-the-brace",
+    input: "info\naccDescr { a style:#x  ;\u2028}\n",
+    output: "info\n  accDescr: a style:#x\n",
   },
   {
     name: "accessibility blocks: packet no-break-space-at-line-ends",
@@ -1985,38 +2002,48 @@ const semicolonBlockCases: readonly {
   readonly name: string
   readonly written: string
   readonly printed?: string
+  // An info diagram writes a U+2028 or U+2029 of the block as a line break.
+  readonly infoPrinted?: string
 }[] = [
   {
     name: "accessibility blocks: U+2028 between an ignored semicolon and the closing brace",
     written: "accDescr { a   b style:#x  ;\u2028}",
+    infoPrinted: "accDescr: a b style:#x",
   },
   {
     name: "accessibility blocks: U+2029 between an ignored semicolon and the closing brace",
     written: "accDescr { a   b style:#x  ;\u2029}",
+    infoPrinted: "accDescr: a b style:#x",
   },
   {
     name: "accessibility blocks: U+2028 between an ignored semicolon and a directive",
     written: "accDescr { a   b style:#x  ;\u2028 %%{x}%% }",
+    infoPrinted: "accDescr: a b style:#x %%{x}%%",
   },
   {
     name: "accessibility blocks: U+2029 between an ignored semicolon and a directive",
     written: "accDescr { a   b style:#x  ;\u2029 %%{x}%% }",
+    infoPrinted: "accDescr: a b style:#x %%{x}%%",
   },
   {
     name: "accessibility blocks: U+2028 after a directive after an ignored semicolon",
     written: "accDescr { a   b style:#x  ;  %%{x}%%\u2028}",
+    infoPrinted: "accDescr: a b style:#x %%{x}%%",
   },
   {
     name: "accessibility blocks: U+2029 after a directive after an ignored semicolon",
     written: "accDescr { a   b style:#x  ;  %%{x}%%\u2029}",
+    infoPrinted: "accDescr: a b style:#x %%{x}%%",
   },
   {
     name: "accessibility blocks: spaces beside U+2028 after an ignored semicolon",
     written: "accDescr {   a   b style:#x  ;\u2028  }",
+    infoPrinted: "accDescr: a b style:#x",
   },
   {
     name: "accessibility blocks: spaces beside U+2029 after an ignored semicolon",
     written: "accDescr {   a   b style:#x  ;\u2029  }",
+    infoPrinted: "accDescr: a b style:#x",
   },
   {
     name: "accessibility blocks: U+3000 between an ignored semicolon and the closing brace",
@@ -2062,14 +2089,15 @@ const semicolonBlockCases: readonly {
 
 describe.each(semicolonBlockCases)(
   "$name",
-  ({ written, printed = written }) => {
+  ({ written, printed = written, infoPrinted = printed }) => {
     it.each(semicolonBlockTypes)(
       "in $type",
       async ({ header, blockIndent, body }) => {
+        const block = header === "info" ? infoPrinted : printed
         const input = `${[header, written, ...body].join("\n")}\n`
         const output = `${[
           header,
-          blockIndent + printed,
+          blockIndent + block,
           ...body.map((line) => `  ${line}`),
         ].join("\n")}\n`
         await expectFormatted(input, output)
@@ -2230,7 +2258,10 @@ describe("whitespace at the end of a line and before an ignored semicolon", () =
   // An agentflow diagram of this size keeps its comment lines, and a flowchart
   // and a swimlane diagram keep the whole block: the named cases hold those.
   const joinedLineTypes = lineEndTypes.filter(
-    ([diagram]) => !["agentflow", "flowchart", "swimlane"].includes(diagram),
+    // An info diagram writes the separators as line breaks: the named cases
+    // hold that.
+    ([diagram]) =>
+      !["agentflow", "flowchart", "info", "swimlane"].includes(diagram),
   )
   it.each(joinedLineTypes)(
     "accessibility blocks: %s line joined by a comment line keeps its spaces",
