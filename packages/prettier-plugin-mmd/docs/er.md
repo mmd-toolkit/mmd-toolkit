@@ -1353,8 +1353,9 @@ a subgraph follows other text on the printed line, as the `}` of an empty block
 does on the line of its `{`, and the rule can ignore no `;` of the line, however
 it is broken: the line holds no `style` or `classDef` followed by a `:`, a `#`,
 and a `;`. mermaid.js then reads every `;` of the new lines as it reads it on
-the one line, so the line is printed as a line without a `;`, with the closing
-and each statement on a line of its own, as
+the one line, so the line is printed as a line without a `;`, with each closing
+and each statement on a line of its own, except that the `}` of an empty block
+stays on the line of its `{`, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
 `A { int a "x;y" } C` is printed as the block of `A` and, on the line after it,
 `C`.
@@ -1367,14 +1368,42 @@ statements-one-per-line/split-at-end-after-a-directive-on-a-semicolon-line]
 statements-one-per-line/split-at-closing-brace-at-end-of-text-on-a-semicolon-line]
 [fixture: statements-one-per-line/line-rule-semicolon-line-closing-brace-kept]
 
-A line with a `~` after a `}` is not split: some of the versions that count read
-an attribute word from before the `}` through a `~` after it, and draw the line
-differently when it is broken there, as `"x;" } B { List~k~ b }` on the line
-after the attribute `List~int~ a` (see
+A line that holds a `;` is not split at a `}` on it where the last `~` of the
+line stands after that `}` and another `~` stands before that one, after the `{`
+of the block or, where the `{` is on an earlier line, on this line. Some of the
+versions that count read an attribute word from before the `}` through that last
+`~`, so a break at the `}` changes what they read, as for
+`"x;" } B { List~k~ b }` on the line after the attribute `List~int~ a` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture:
 statements-one-per-line/tilde-after-closing-brace-on-a-semicolon-line-kept]
+[fixture:
+statements-one-per-line/tilde-after-empty-block-on-a-semicolon-line-kept]
+[fixture:
+statements-one-per-line/tilde-after-closing-line-of-a-block-on-a-semicolon-line-kept]
+
+With a single `~` from the `{` on, they read no such word, and the line is
+split, as `A { int a "x;y" } "b~c"` is. A `~` in a directive, which mermaid.js
+removes before it reads, is not counted, and a U+2028 or a U+2029 ends a line
+here as a line feed does.
+
+[fixture:
+statements-one-per-line/split-at-closing-brace-before-a-single-tilde-on-a-semicolon-line]
+[fixture:
+statements-one-per-line/split-at-closing-brace-after-a-tilde-before-the-block-on-a-semicolon-line]
+[fixture:
+statements-one-per-line/split-at-closing-brace-before-a-tilde-in-a-directive-on-a-semicolon-line]
+[test: U+2028 between two `~` after a `}` on a line with a `;`] [test: U+2029
+between two `~` after a `}` on a line with a `;`]
+
+A `}` on a later line than the `;` does not keep the line of the `;`, whatever
+`~` its own line holds, since no word runs from one line to the next:
+`A { int a "x;y" } B {`, a line break, and `} "b~c~d"` are printed with each
+statement on a line of its own.
+
+[fixture:
+statements-one-per-line/split-at-closing-brace-before-the-tildes-of-the-next-line-on-a-semicolon-line]
 
 Nor is a line split where a number name keeps it, as above: its statements stay
 together, so `A { int a "x;y" } 1a C` is printed as written.

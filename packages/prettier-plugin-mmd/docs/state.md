@@ -605,7 +605,8 @@ line, as the `}` of an empty one does on the line of its `{`, is split where the
 rule can ignore no `;` of it, however it is broken: the line holds no `style` or
 `classDef` followed by a `:`, a `#`, and a `;`. mermaid.js then reads every `;`
 of the new lines as it reads it on the one line, so the line is printed as a
-line without a `;`, with the `}` and each statement on a line of its own, as
+line without a `;`, with each `}` and each statement on a line of its own,
+except that the `}` of an empty composite state stays on the line of its `{`, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives.
 
 [fixture: statements-one-per-line/line-with-semicolon-split-at-closing-brace]

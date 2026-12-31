@@ -1283,7 +1283,9 @@ mermaid.js の行の規則は行のテキストを読み、テキストを別の
 行をどこで改めても無視できないというのは、行に `style` か `classDef`、
 その後の `:`、`#`、`;` がそろっていないことです。
 そのとき mermaid.js は、新しい行のどの `;` も、1 行のときと同じように読みます。
-そこで、その行は `;` のない行と同じように印字し、閉じと各文を別の行に置きます。
+そこで、その行は `;` のない行と同じように印字し、
+各閉じと各文を別の行に置きます。
+ただし、空のブロックの `}` は `{` の行に残ります。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) が与える形です。
 `A { int a "x;y" } C` は、`A` のブロックと、その次の行の `C` になります。
 
@@ -1294,15 +1296,43 @@ mermaid.js の行の規則は行のテキストを読み、テキストを別の
 [fixture: statements-one-per-line/split-at-closing-brace-at-end-of-text-on-a-semicolon-line]
 [fixture: statements-one-per-line/line-rule-semicolon-line-closing-brace-kept]
 
-`}` の後ろに `~` がある行は分けません。
-対象にする版の一部は、`~` を含む属性の語を `}` の手前から後ろの `~` まで読み、
-そこで行を改めると別の図を描くからです。
+`;` を持つ行は、その行の `}` について、行の最後の `~` が `}` の後ろにあり、
+それより前にもう 1 つの `~` が、
+そのブロックの `{` の後ろ（`{` が前の行にあるときは、この行の中）にある所では、
+分けません。
+対象にする版の一部は、属性の語を `}` の手前からその最後の `~` まで読むので、
+`}` の所で行を改めると、読むものが変わるからです。
 属性 `List~int~ a` の次の行の `"x;" } B { List~k~ b }` がその例です。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
 [fixture: statements-one-per-line/tilde-after-closing-brace-on-a-semicolon-line-kept]
+[fixture: statements-one-per-line/tilde-after-empty-block-on-a-semicolon-line-kept]
+[fixture:
+statements-one-per-line/tilde-after-closing-line-of-a-block-on-a-semicolon-line-kept]
+
+`{` から後ろの `~` が 1 つだけなら、そのような語は読まれないので、行を分けます。
+`A { int a "x;y" } "b~c"` がその例です。
+mermaid.js が読む前に取り除くディレクティブの中の `~` は数えません。
+U+2028 と U+2029 は、ここでは改行と同じく行を終えます。
+
+[fixture:
+statements-one-per-line/split-at-closing-brace-before-a-single-tilde-on-a-semicolon-line]
+[fixture:
+statements-one-per-line/split-at-closing-brace-after-a-tilde-before-the-block-on-a-semicolon-line]
+[fixture:
+statements-one-per-line/split-at-closing-brace-before-a-tilde-in-a-directive-on-a-semicolon-line]
+[test: U+2028 between two `~` after a `}` on a line with a `;`]
+[test: U+2029 between two `~` after a `}` on a line with a `;`]
+
+`;` の行より後の行にある `}` は、その行にどんな `~` があっても、
+`;` の行を残しません。
+語は行を越えないためです。
+`A { int a "x;y" } B {`、改行、`} "b~c~d"` は、各文を別の行に印字します。
+
+[fixture:
+statements-one-per-line/split-at-closing-brace-before-the-tildes-of-the-next-line-on-a-semicolon-line]
 
 上に述べた数の名前が残す行も分けません。
 その行の文はまとまって残るので、
