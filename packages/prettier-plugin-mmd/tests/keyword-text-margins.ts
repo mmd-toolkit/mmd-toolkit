@@ -252,7 +252,9 @@ export function lastTextSeparatorDbForFormattingComparison(
     return after
   if (statement.type === "GanttDateFormatStatement") {
     const format = before.dateFormat
+    // The `D` alone is another format than with a character after it.
     return typeof format === "string" &&
+      after.dateFormat !== "D" &&
       withoutSeparatorsAtEnd(format) === after.dateFormat
       ? { ...after, dateFormat: format }
       : after
