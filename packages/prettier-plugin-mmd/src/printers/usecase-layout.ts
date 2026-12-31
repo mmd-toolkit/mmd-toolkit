@@ -398,7 +398,7 @@ export function layoutUsecaseStatement(
     collectAtoms(source, start, end, values, kept),
     undefined,
     undefined,
-    joinedBefore,
+    { joinedBefore },
   )
   // The padding of a title that a protected `;` prefix holds is dropped there,
   // as a gap outside the prefix is by its rule (docs/usecase.md, System
