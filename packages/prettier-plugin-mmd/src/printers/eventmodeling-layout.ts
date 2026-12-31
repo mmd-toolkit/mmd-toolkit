@@ -293,15 +293,9 @@ function formatDescriptionBlock(
   const { text } = source
   const [start, end] = statement.range
   const open = openingBraceOf(source, start, end)
-  const moved = findItemsForOwnLine(
-    source,
-    {
-      range: statement.range,
-      value: statement.value,
-      closed: statement.closed ?? true,
-    },
-    open + 1,
-  )
+  // The specification reads such a block only with its `}`.
+  const block = { range: statement.range, value: statement.value, closed: true }
+  const moved = findItemsForOwnLine(source, block, open + 1)
   // Where the directives start, when only spaces and tabs stand before them.
   let ownLine =
     moved !== undefined &&
