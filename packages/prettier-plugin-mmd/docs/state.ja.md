@@ -146,6 +146,18 @@ mermaid.js はそこの空行を文の終わりと読み、`{` を拒否する�
 [test: U+2028 on a line before the empty body of a state]
 [test: rejects an empty line after the comment on a state name before its body]
 
+そこにディレクティブの行を印字し、
+段の字下げが空のとき (`tabWidth: 0` で `useTabs` がないとき) は、
+ディレクティブの前に空白を 1 つ印字します。
+空白がないと、
+その行が上の空行になるからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+
+[fixture: composite-states/directive-line-before-body-zero-width] [fixture:
+composite-states/directive-line-after-comment-before-body-zero-width]
+[fixture: composite-states/directive-line-before-body-zero-width-tabs]
+
 名前の行の末尾にディレクティブがあるときは、空白とタブだけの行や、
 U+2028 か U+2029 だけの行が間にあっても、`{` の行を名前の行につなぎます。
 `{` と同じ行でその前に別のディレクティブがあるときも同じです。
