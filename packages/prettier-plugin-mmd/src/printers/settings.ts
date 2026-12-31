@@ -552,14 +552,16 @@ export function settingsSelectArrowLengths(
 /**
  * Whether the settings select dagre for the diagrams under `key`: the `layout`
  * under `key` where it has one, and the `layout` at the top level otherwise, is
- * `dagre` or a name that mermaid.js does not register and draws with dagre
+ * `dagre` or a name that mermaid.js does not register and draws with dagre, or
+ * whether settings may be missed (see `mayMisreadSettings`)
  * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
  * same).
  */
 export function settingsSelectDagre(source: Source, key: "agentflow"): boolean {
   return (
-    settingsSelectArrowLengths(source, key) &&
-    findLayout(source, key) !== "elk.sporeOverlap"
+    mayMisreadSettings(source) ||
+    (settingsSelectArrowLengths(source, key) &&
+      findLayout(source, key) !== "elk.sporeOverlap")
   )
 }
 
