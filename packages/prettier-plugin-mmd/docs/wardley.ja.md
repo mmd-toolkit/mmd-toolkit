@@ -767,27 +767,44 @@ wardley-beta
 
 文法上のラベル開始 ; は前の部品に付け、
 後ろは物理行末までリンクのラベルとして印字します。
-`;` を前の文字に接して印字します（`Alpha ->Beta ;label` は `Alpha -> Beta;label`
-になります）。
-余白を足したり両端の空白を除いたりしません。; の後が空白なら、
-空白だけのラベルとして受理され、
+`;` は前の文字に接して印字し、その後は空白 1 つにして、
+ラベルの両端の空白とタブは除きます。
+`Alpha ->Beta ;label` は `Alpha -> Beta; label` になり、
+`Alpha->Beta;  label  ` も同じです。
+空白とタブについては、
+[決まり 1](./printed-form.ja.md#1-記号の横の空白) がこの形を与えます。
+Prettier は `for (a; b; c)` のように、`;` の前に空白を印字せず、
+行の後ろにテキストが続く `;` の後に空白 1 つを印字し、
+行末には空白を印字しません。
+ディレクティブを除くと空白とタブだけになるラベルは、書かれたまま残します。
+`;` の後が空白なら空白だけのラベルとして受理され、
 裸の ; は対象にする版の mermaid.js のすべてで拒否されます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+ディレクティブがラベルを終え、その後が空白とタブだけのときは、
+行を終えるほかのディレクティブと同じに、
+最初のディレクティブの前に空白 1 つを置きます（本文に接していても同じです）。
+`Alpha->Beta;label%%{init: {}}%%  ` は `Alpha -> Beta; label %%{init: {}}%%`
+になります。
+行の規則が読む `:` と `#` の間に入る空白は足しません。
+たとえば `Alpha->"style:";#x;` では、
+空白を足すと規則が行の最後の `;` を取り除かなくなります。
+詳しくは [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
 後続のセミコロンには共有の前置部分保護を使います。
 図種固有の構文に見える形と `%` テキストもラベルのままです。
-`;` の後のラベルの中の空白とタブの連なりは、
-両端のものも含めて空白 1 つにして印字します。
+ラベルの中の空白とタブの連なりは、空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`Alpha->Beta;   a   b` は `Alpha -> Beta; a b` になります。
-空白とタブだけのラベルは、上記のとおり書かれたまま残します。
+`Alpha->Beta;a   b` は `Alpha -> Beta; a b` になります。
 flow のラベルは[flow](#flow)に従い、component の名前はそのままです。
 
 [fixture: wardley/flows/flow-padding-escapes]
 [fixture: wardley/flows/flow-ports-and-label]
 [fixture: wardley/semicolon-labels/label-exterior]
 [fixture: wardley/semicolon-labels/label-runs-collapsed]
+
+[fixture: wardley/semicolon-labels/label-directive-before-end-spaces]
+[fixture: wardley/semicolon-labels/label-line-rule-colon-touching-kept]
 
 [fixture: wardley/semicolon-labels/label-whitespace]
 
@@ -804,7 +821,7 @@ flow のラベルは[flow](#flow)に従い、component の名前はそのまま�
 
 ```mmd
 wardley-beta
-  Alpha -> Beta;; extra
+  Alpha -> Beta; ; extra
 ```
 
 ### evolve
@@ -3680,11 +3697,11 @@ Prettier は JavaScript、CSS、YAML で行末に空白を印字せず、
 [pie](./pie.ja.md#trailing-whitespace)、
 [gitgraph](./gitgraph.ja.md#trailing-whitespace)も、
 見出しや文の後に空白を印字しません。
-所属先ごとに判断し、link ラベルの末尾、文字列と flow、ディレクティブ、
-読み飛ばす部分の内部、閉じ記号後の必須の余白、保護区間は保ち、
+所属先ごとに判断し、空白とタブだけの link ラベル、文字列と flow、
+ディレクティブ、読み飛ばす部分の内部、閉じ記号後の必須の余白、保護区間は保ち、
 コメントは [コメント](#コメント) に従います。
-link ラベルの末尾にある空白とタブの連なりは、
-空白 1 つで印字します（[セミコロンのラベル](#セミコロンのラベル)）。
+テキストのある link ラベルは、末尾の空白とタブを除きます。
+（[セミコロンのラベル](#セミコロンのラベル)）。
 全行の末尾を削ると、空白だけの link ラベルは、
 対象にするどの版の mermaid.js も拒否します。
 詳しくは
@@ -3977,7 +3994,7 @@ Prettier は、JavaScript、CSS、YAML で、ファイルを改行 1 個で終�
 見出しだけ、コメント、閉じた読み飛ばす構文も同じ終端に揃えます。
 EOF に達する大域的な終端、保持前置部分の境界、保護テキスト、
 読み飛ばす構文の閉じ記号後の必須の余白を優先します。
-ラベルの余白は値であり、末尾の余分な空行として落としません。
+空白だけの link ラベルの空白は値であり、末尾の余分な空行として落としません。
 
 [corpus fixture: wardley/header-only]
 

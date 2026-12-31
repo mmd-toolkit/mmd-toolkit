@@ -1067,10 +1067,10 @@ pie
   "Yaml"---
 not: [yaml
 ---
-:---
+    :---
 ignored
 ---
-7
+    7
 ```
 
 ### Hidden directives
@@ -1083,6 +1083,25 @@ closed suffix in `title T%%{}%%` stays too: a version of mermaid.js that counts
 reads it as title text and draws `T%%{}%%`, and removing it gives the title `T`
 (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+
+A line after a hidden form of either kind that continues the statement is
+indented one level deeper than the statement, as Prettier indents the line that
+continues a statement after a comment at the end of a line
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)); mermaid.js does
+not read this indentation. A form that follows the statement is not such a line.
+A line is indented so also where it starts with a directive or a comment; the
+lines inside one that holds a line break stay as written.
+
+[fixture: pie/hidden-directives/continuation-directive-indented] [fixture:
+pie/hidden-directives/continuation-directive-at-first-column-indented] [fixture:
+pie/hidden-directives/continuation-directive-over-lines-indented] [fixture:
+pie/hidden-directives/continuation-comment-line-indented] [fixture:
+pie/hidden-directives/continuation-indented]
+
+The lines of the header after a hidden form that stands before `showData` are
+such lines too.
+
+[fixture: pie/hidden-directives/header-continuation-indented]
 
 [fixture: pie/hidden-directives/empty-title-suffix-kept]
 
@@ -1145,7 +1164,7 @@ Output
 ```mmd
 pie
   "Hidden": %%{}%%
-7
+    7
 ```
 
 ### Comments

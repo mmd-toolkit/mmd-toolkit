@@ -37,13 +37,10 @@ const { literalline } = builders
 export function findHiddenKeptLines(
   source: Source,
   hidden: readonly Node[],
+  semicolonLines: ReadonlySet<number> = findLinesWithOwnSemicolons(source),
 ): KeptLines {
   return {
-    joined: withHiddenFormLines(
-      source,
-      findLinesWithOwnSemicolons(source),
-      hidden,
-    ),
+    joined: withHiddenFormLines(source, semicolonLines, hidden),
     verbatim: findLinesEndedBySemicolon(source),
     ownIndentation: new Set(),
   }
@@ -426,16 +423,24 @@ export function needsSpaceBefore(source: Source, item: Node): boolean {
  * A hidden token consumes LF outside its node range; moving or trimming that
  * gap can reject input. Hidden openers keep authored contact instead of an
  * ordinary spacing rule (diagrams/pie.md and diagrams/gitgraph.md, Hidden YAML
- * and Hidden DIRECTIVE; docs/pie.md and docs/gitgraph.md, Hidden yaml).
+ * and Hidden DIRECTIVE; docs/pie.md and docs/gitgraph.md, Hidden yaml). With
+ * `indentsContinuations`, the indentation of a new line after a form is that of
+ * a continuation line.
  */
 export function protectHiddenGaps(
   source: Source,
   layout: AtomLayout,
   hidden: readonly Node[],
+  indentsContinuations = false,
 ): AtomLayout {
   const rules = new Map(layout.rules)
   const writtenGapsBefore = new Set<number>()
   const textGapsBefore = new Set(layout.textGapsBefore)
+  const continuationGapsBefore = new Set<number>()
+  // The forms after the last atom that is no hidden form follow the statement.
+  const forms = new Set(hidden.map((item) => item.range[0]))
+  const statementEnd =
+    layout.atoms.findLast((atom) => !forms.has(atom.start))?.start ?? -1
   for (const item of hidden) {
     rules.delete(item.range[0])
     if (needsSpaceBefore(source, item)) rules.set(item.range[0], "space")
@@ -447,7 +452,20 @@ export function protectHiddenGaps(
       writtenGapsBefore.add(next.start)
       // A run of spaces and tabs is one space, on the same side of the form.
       textGapsBefore.add(next.start)
+      // An atom that starts with its indentation is a line kept as written.
+      if (
+        indentsContinuations &&
+        next.start <= statementEnd &&
+        !isSpaceOrTab(source.text[next.start])
+      )
+        continuationGapsBefore.add(next.start)
     }
   }
-  return { ...layout, rules, writtenGapsBefore, textGapsBefore }
+  return {
+    ...layout,
+    rules,
+    writtenGapsBefore,
+    textGapsBefore,
+    continuationGapsBefore,
+  }
 }

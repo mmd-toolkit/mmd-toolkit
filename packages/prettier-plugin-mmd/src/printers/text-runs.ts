@@ -893,6 +893,26 @@ function holdsRemovedBesidesSemicolons(
 }
 
 /**
+ * The text at `[start, end)` without its closed directives: mermaid.js removes
+ * them before it reads the text, so a line break inside one is no line break of
+ * the text.
+ */
+function withoutClosedDirectives(
+  source: Source,
+  start: number,
+  end: number,
+): string {
+  let read = ""
+  let position = start
+  for (const item of findTriviaBetween(source, start, end)) {
+    if (item.type !== "Directive" || !item.closed) continue
+    read += source.text.slice(position, item.range[0])
+    position = item.range[1]
+  }
+  return read + source.text.slice(position, end)
+}
+
+/**
  * What decides the runs of the text at `[start, end)`, which a `;` that the
  * line rule ignores may end (see `findTextEnd`): where the text ends, where its
  * head ends, and whether the text keeps its runs as written. The head is the
@@ -929,8 +949,7 @@ function readRunsOfText(
   const keepsCharacters =
     keepsRunsByTag(source, start, textEnd) ||
     (!apartFromWhiteSpace && isReachedByWhiteSpace(source, start, textEnd)) ||
-    // A line break inside a directive that ends the text is none of the text.
-    [...source.text.slice(start, headEnd)].some(
+    [...withoutClosedDirectives(source, start, headEnd)].some(
       (character) =>
         character === "\n" ||
         character === "\r" ||
@@ -1813,9 +1832,11 @@ function findTexts(source: Source): Texts {
         unreachedOnly.push(range)
       } else if (
         (ranges.length === 0 || range[0] >= ranges[ranges.length - 1][1]) &&
-        !source.text
-          .slice(range[0], findTextEnd(source, range[0], range[1]).end)
-          .includes("\n")
+        !withoutClosedDirectives(
+          source,
+          range[0],
+          findTextEnd(source, range[0], range[1]).end,
+        ).includes("\n")
       ) {
         ranges.push(range)
         if (blank) blanks.add(range[0])
@@ -2020,7 +2041,8 @@ function findSlots(
   const all = textSlots[node.type] ?? []
   const ends = endTextSlots[node.type] ?? []
   if (!settingsDisableHtmlLabels(source)) return { all, ends }
-  if (node.type === "BlockShape") return { all: [], ends: all }
+  if (node.type === "BlockShape" || node.type === "BlockArrowShape")
+    return { all: [], ends: all }
   if (node.type === "ClassAttribute") return { all, ends: [] }
   return { all, ends }
 }

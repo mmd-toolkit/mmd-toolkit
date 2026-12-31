@@ -102,7 +102,7 @@ const keepsEveryText = new Set([
 const textsOfStyledDiagrams: Readonly<Record<string, readonly string[]>> = {
   Flowchart: [],
   Agentflow: [],
-  Block: ["BlockClassStatement", "BlockShape"],
+  Block: ["BlockArrowShape", "BlockClassStatement", "BlockShape"],
   Class: ["ClassAttribute", "ClassMethod", "ClassNamespaceStatement"],
   // The class names of a `class` statement are not drawn: mermaid.js writes
   // them into the `class` attribute of a state.
