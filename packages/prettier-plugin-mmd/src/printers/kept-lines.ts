@@ -467,10 +467,10 @@ function isDroppedBeforeBreak(
 
 /**
  * The offsets of the `;` of the run of two or more that ends the line, up to
- * `end`, where the printer drops the run (see `endsGraphLine`), and none
- * otherwise. The run starts after the last of `tokens` that is no `;`, and
- * outside comments and directives. The `;` that the line rule ignores is no
- * token, so the characters are read.
+ * `end`, where the printer drops each of them that only ends a statement (see
+ * `endsGraphLine`), and none otherwise. In a subgraph, one that is a statement
+ * of its own stays. The run starts after the last of `tokens` that is no `;`,
+ * and outside comments and directives.
  */
 function findLineEndRun(
   source: Source,
@@ -521,6 +521,22 @@ function followsIgnoredSemicolon(
  * that hold a `;`). Undefined otherwise, and on the `unsplitLines`.
  */
 export function splitBreaksOf(
+  source: Source,
+  line: number,
+): readonly number[] | undefined {
+  return splitBreaks(source, line) ?? undefined
+}
+
+/**
+ * `findSplitBreaks` for each line of a source, found once, since every text of
+ * the line asks; null stands for undefined, which would not be held.
+ */
+const splitBreaks = readOnceEach(
+  (source: Source, line: number) => findSplitBreaks(source, line) ?? null,
+)
+
+/** What `splitBreaksOf` returns, found anew. */
+function findSplitBreaks(
   source: Source,
   line: number,
 ): readonly number[] | undefined {
