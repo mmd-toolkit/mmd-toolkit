@@ -2366,11 +2366,13 @@ and `direction TB` differently (see
 Between two `"`, the whitespace beside `direction` and beside the value stays as
 written, since a version that counts reads it as a part of the name:
 `"x   direction TB   y"` is printed as written. A line break there is treated as
-one outside two `"`, since no name holds one. The two `"` are those of one
-printed line: where a line break is joined, a `"` before it and one after it are
-two of a line, and where it stays, as beside a comment line, they are not. So
-`"x direction`, a line break, and `LR"  y"z"` are printed
-`"x direction LR" y"z"`, with one space before `y`.
+one outside two `"`, since no name holds one. The `"` are paired from the first
+one of the line through the next, and a line break of the statement ends no
+pair: in some of the versions that count a role in quotes holds a line break and
+can take the `"` that ends a line, so that in `B : "x direction`, a comment
+line, and `TB" "a   b"`, `a   b` is a name and its run stays. So `"x direction`,
+a line break, and `LR"  y"z"` are printed `"x direction LR" y"z"`, with one
+space before `y`.
 
 [fixture: direction/quoted-gaps-kept] [fixture:
 direction/quoted-gaps-beside-a-directive-kept] [fixture:
@@ -2383,11 +2385,14 @@ before the value inside quotes on an ER direction line before a later direction
 line] [fixture: direction/unclosed-quote-collapsed] [fixture:
 direction/quoted-pair-over-a-joined-line-break] [fixture:
 direction/quoted-pair-over-a-joined-line-break-in-a-subgraph] [fixture:
-direction/quoted-pairs-apart-over-a-comment-line] [fixture:
-direction/quoted-pairs-apart-over-a-directive] [fixture:
-direction/quoted-pairs-apart-before-a-later-direction] [fixture:
-direction/quoted-pairs-apart-for-a-tilde-word] [test: U+2028 before a joined
-line break inside quotes on an ER direction line]
+direction/quoted-name-after-a-role-over-a-comment-line] [fixture:
+direction/quoted-name-after-a-role-over-a-directive] [fixture:
+direction/quoted-name-after-a-role-over-a-line-break-kept-for-a-tilde-word]
+[fixture: direction/quoted-pair-over-a-line-break-kept-by-a-comment-line]
+[fixture: direction/quoted-pair-over-a-line-break-kept-by-a-directive] [fixture:
+direction/quoted-pair-over-a-line-break-kept-for-a-later-direction] [fixture:
+direction/quoted-pair-over-a-line-break-kept-for-a-tilde-word] [test: U+2028
+before a joined line break inside quotes on an ER direction line]
 
 [fixture: direction/spacing] [fixture: direction/text-quoted-run-kept] [fixture:
 direction/text-collapsed] [fixture: direction/text-inner-whitespace-collapsed]
