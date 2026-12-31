@@ -51,6 +51,7 @@ import {
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Source, Trivia } from "./source.ts"
+import { settingsDrawByHand } from "./settings.ts"
 import {
   findDirectiveEndingAt,
   findFirstIndex,
@@ -1045,7 +1046,9 @@ export function readsSpaceBefore(
 ): boolean {
   return (
     (keepsSpaceBeforeFill && startsReadWith(source, offset, "fill")) ||
-    (isLinkStyle && startsReadWith(source, offset, "stroke:"))
+    (isLinkStyle &&
+      startsReadWith(source, offset, "stroke:") &&
+      settingsDrawByHand(source))
   )
 }
 

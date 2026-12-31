@@ -3424,15 +3424,18 @@ mermaid.js は先頭だけを読むので、`fill-opacity` で始まるスタイ
 [fixture: whitespace-between-tokens/link-style-fill-after-comma-kept]
 [fixture: whitespace-between-tokens/link-style-fill-opacity-after-comma-kept]
 
-番号か `default` を指定した `linkStyle` では、`stroke:` で始まるスタイルも、
+テキストが look を `handDrawn` にするときは、
+番号か `default` を指定した `linkStyle` で、`stroke:` で始まるスタイルも、
 前に空白があるかないかを保ちます。
-テキストが look を `handDrawn` にするとき、`stroke:` の前に空白を足すと、
+その見た目では、`stroke:` の前に空白を足すと、
 対象にする版の一部で SVG が変わるからです。
+ほかの見た目では図が同じなので、1 つの形で印字します。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
-[fixture: whitespace-between-tokens/link-style-stroke-after-comma-kept]
+[fixture: whitespace-between-tokens/link-style-stroke-after-comma-spaced]
+[fixture: whitespace-between-tokens/link-style-stroke-after-comma-hand-drawn-kept]
 
 この文のほかのスタイルと `linkStyle default` は、1 つの形で印字します。
 
@@ -3641,7 +3644,7 @@ mermaid.js は、
 mermaid.js はリンクのスタイルを書かれたまま `;` でつなぐので、
 バックスラッシュが `;` をエスケープするからです。
 `linkStyle 0 stroke-width:4px\ ,stroke:#0f0` は、
-`linkStyle 0 stroke-width: 4px\ ,stroke: #0f0` と印字します。
+`linkStyle 0 stroke-width: 4px\ , stroke: #0f0` と印字します。
 （[同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)）。
 
 [fixture: whitespace-between-tokens/link-style-backslash-space-kept]

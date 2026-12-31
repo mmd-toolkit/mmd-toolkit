@@ -652,25 +652,25 @@ const kept: readonly DbPair[] = [
 describe("the margins of styles that the formatter changes", () => {
   it.each(restored)(
     "restores $name",
-    ({ before, after, diagramType = "flowchart-v2" }) => {
+    ({ before, after, diagramType = "flowchart-v2", drawsByHand = true }) => {
       expect(
-        styleDbForFormattingComparison(before, after, diagramType),
+        styleDbForFormattingComparison(before, after, diagramType, drawsByHand),
       ).toEqual(before)
     },
   )
 
   it.each(kept)(
     "keeps $name as a difference",
-    ({ before, after, diagramType = "flowchart-v2" }) => {
+    ({ before, after, diagramType = "flowchart-v2", drawsByHand = true }) => {
       expect(
-        styleDbForFormattingComparison(before, after, diagramType),
+        styleDbForFormattingComparison(before, after, diagramType, drawsByHand),
       ).toEqual(after)
     },
   )
 
   it("passes a Db that is missing through", () => {
     expect(
-      styleDbForFormattingComparison(null, null, "flowchart-v2"),
+      styleDbForFormattingComparison(null, null, "flowchart-v2", false),
     ).toBeNull()
   })
 })

@@ -563,6 +563,36 @@ export function settingsSelectDagre(source: Source, key: "agentflow"): boolean {
   )
 }
 
+/**
+ * The key of the settings under which mermaid.js reads the settings of a
+ * diagram type that has a look of its own.
+ */
+const lookKeys: Readonly<Partial<Record<string, string>>> = {
+  AgentflowDiagram: "agentflow",
+  BlockDiagram: "block",
+  ClassDiagram: "class",
+  ErDiagram: "er",
+  FlowchartDiagram: "flowchart",
+  RequirementDiagram: "requirement",
+  StateDiagram: "state",
+  UsecaseDiagram: "usecase",
+  VennDiagram: "venn",
+}
+
+/**
+ * Whether the settings set the look to `handDrawn`, at the top level or under
+ * the key of the diagram type, which 12.0.0 and later read first
+ * (docs/compatibility.md, Colors that are drawn the same).
+ */
+export function settingsDrawByHand(source: Source): boolean {
+  const configuration = findConfiguration(source)
+  const section = configuration[lookKeys[source.root.body.type] ?? ""]
+  return (
+    configuration.look === "handDrawn" ||
+    (isMapping(section) && section.look === "handDrawn")
+  )
+}
+
 const swimlaneBySource = new WeakMap<Source, boolean>()
 
 /**

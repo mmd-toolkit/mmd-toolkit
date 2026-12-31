@@ -1631,16 +1631,18 @@ flowchart は同じ隙間に空白を 1 つ印字します。
 `style A  fill:red` は `style A fill: red` になります（詳しくは
 [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)を参照）。
 番号つきの `linkStyle` の最初のスタイルを始める `fill` の前と、
-どの `linkStyle` でも最初のスタイルを始める `stroke:` の前では、残します。
+テキストが見た目を `handDrawn` にするときは、
+どの `linkStyle` でも最初のスタイルを始める `stroke:` の前でも、残します。
 数える版はすべて、`linkStyle 0  fill:red` を空白 1 つの形と違う図に描き、
 `linkStyle 0  stroke:red` は、
-テキストが見た目を `handDrawn` にするときに違う図に描くからです（詳しくは
+その見た目のときに違う図に描くからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 
 [fixture: single-space-gaps/style-first-spaces]
 [fixture: single-space-gaps/linkstyle-first-spaces]
-[fixture: single-space-gaps/link-style-space-before-first-fill-and-stroke-kept]
+[fixture: single-space-gaps/link-style-space-before-first-fill-and-stroke]
+[fixture: single-space-gaps/link-style-space-before-first-fill-and-stroke-hand-drawn-kept]
 
 最初のスタイルの前のディレクティブは、
 [flowchart](./flowchart.ja.md#トークンの間の空白)と同じに、
@@ -1845,14 +1847,16 @@ mermaid.js は先頭だけを読むので、`fill-opacity` も含みます。
 [fixture: single-space-gaps/link-style-fill-after-comma-kept]
 [fixture: single-space-gaps/link-style-fill-opacity-after-comma-kept]
 
-番号か `default` を指定した `linkStyle` では、`stroke:` で始まるスタイルも、
+テキストが look を `handDrawn` にするときは、
+番号か `default` を指定した `linkStyle` で、`stroke:` で始まるスタイルも、
 前に空白があるかないかを保ちます。
-テキストが look を `handDrawn` にするとき、その前に空白を足すと、
+その見た目では、その前に空白を足すと、
 対象にするどの版でも SVG が変わるからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 
-[fixture: single-space-gaps/link-style-stroke-after-comma-kept]
+[fixture: single-space-gaps/link-style-stroke-after-comma-spaced]
+[fixture: single-space-gaps/link-style-stroke-after-comma-hand-drawn-kept]
 
 この文のほかのスタイルと `linkStyle default` は、1 つの形で印字します。
 Prettier は、コンマの前に空白を置かず、後ろに空白を 1 つ置きます。

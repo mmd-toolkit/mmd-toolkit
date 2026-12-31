@@ -3432,12 +3432,16 @@ that gap one space for spaces and tabs, the ordinary width after a comma.
 [fixture: whitespace-between-tokens/link-style-fill-after-comma-kept] [fixture:
 whitespace-between-tokens/link-style-fill-opacity-after-comma-kept]
 
-A `linkStyle`, with link numbers or `default`, keeps it for a style that starts
-with `stroke:` too, since adding whitespace before `stroke:` changes the SVG in
-some of the versions that count where the text sets the look to `handDrawn` (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+In a text that sets the look to `handDrawn`, a `linkStyle`, with link numbers or
+`default`, keeps it for a style that starts with `stroke:` too, since adding
+whitespace before `stroke:` changes the SVG in some of the versions that count
+there (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count));
+with another look the figure is the same, and the one form is printed.
 
-[fixture: whitespace-between-tokens/link-style-stroke-after-comma-kept]
+[fixture: whitespace-between-tokens/link-style-stroke-after-comma-spaced]
+[fixture:
+whitespace-between-tokens/link-style-stroke-after-comma-hand-drawn-kept]
 
 The other styles of such a statement, and `linkStyle default`, use the one form.
 
@@ -3628,7 +3632,7 @@ A style of a `linkStyle` that ends with a backslash keeps whether whitespace
 stands after it, a run of whitespace becoming its first character, since
 mermaid.js joins the styles of a link with `;` as they are, and the backslash
 would escape the `;`: `linkStyle 0 stroke-width:4px\ ,stroke:#0f0` is printed
-`linkStyle 0 stroke-width: 4px\ ,stroke: #0f0` (see
+`linkStyle 0 stroke-width: 4px\ , stroke: #0f0` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 
 [fixture: whitespace-between-tokens/link-style-backslash-space-kept]
