@@ -289,11 +289,6 @@ export function isLineSeparator(character: string | undefined): boolean {
   return character === "\u2028" || character === "\u2029"
 }
 
-/** Whether a text holds a U+2028 or a U+2029. */
-export function holdsLineSeparator(text: string): boolean {
-  return text.includes("\u2028") || text.includes("\u2029")
-}
-
 /**
  * Whether a character can stand in a gap that holds a U+2028 or a U+2029: the
  * two characters themselves, and spaces, tabs, and other whitespace that ends

@@ -1141,7 +1141,10 @@ printed, except that a `:` keeps the whitespace around it where a directive ends
 the name before it, stands beside it, or starts the value. A directive beside a
 `,` between two styles stays there, and the gap on each side of it is printed as
 it is without the directive: `style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` is
-printed `style A fill: #f00%%{x}%%, %%{y}%% stroke: #333`. A `,` inside a
+printed `style A fill: #f00%%{x}%%, %%{y}%% stroke: #333`. A style of directives
+alone, which mermaid.js reads as an empty one, is printed as one, and the `,`
+after it stands after one space: `classDef c fill:#f00,%%{wrap}%%,stroke:#333`
+is printed `classDef c fill: #f00, %%{wrap}%% , stroke: #333`. A `,` inside a
 directive separates no two styles:
 `style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` is printed
 `style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue`. Where the line rule
@@ -1196,7 +1199,10 @@ line rule keeps in a class definition of one line, the color stays as written]
 keeps in a class definition of one line, the color stays as written] [test:
 U+2003 between a color and the semicolon that the line rule keeps in a class
 definition of one line, the color stays as written] [fixture:
-styles/style-directive-before-the-styles]
+styles/style-directive-before-the-styles] [fixture:
+styles/class-definition-directive-style-spaced] [fixture:
+styles/class-definition-directive-style-two-semicolons-spaced] [fixture:
+styles/style-statement-directive-style-two-semicolons-spaced]
 
 The class name of a `class` statement is read as words: a run of spaces and tabs
 inside it is printed as one space, so `class A c   d` is printed `class A c d`,
@@ -1208,9 +1214,9 @@ The run is printed as one space also where the settings declare `white-space`
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The exception is a diagram whose CSS can read the value of a `class` attribute:
 mermaid.js writes the run into the attribute, a selector such as
-`[class*="c d"]` in the `themeCSS` or the `fontFamily` of the settings, or after
-the `}` that closes the rule of a `classDef`, tells the two texts apart, and the
-run stays as written (see
+`[class*="c d"]` in the `themeCSS` or the `fontFamily` of the settings, or in a
+`classDef`, in a rule nested in that of the class or after the `}` that closes
+it, tells the two texts apart, and the run stays as written (see
 [Class texts that CSS can read](./compatibility.md#class-texts-that-css-can-read)).
 The spaces and tabs at the ends of the class name are dropped in every case,
 since mermaid.js does not write them into the attribute.

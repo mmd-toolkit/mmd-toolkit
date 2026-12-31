@@ -8,7 +8,8 @@ import {
   lineStartOf,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
-import { findFirstIndex, holdsLineSeparator } from "./source.ts"
+import { findFirstIndex } from "./source.ts"
+import { includesLineSeparator } from "./gap.ts"
 import type { SequenceSimpleStatement } from "./sequence-statements.ts"
 import { classifySequenceStatement } from "./sequence-statements.ts"
 import { readsItsColonWhitespace } from "./sequence-layout.ts"
@@ -56,7 +57,7 @@ export function findSequenceKeptLines(source: Source): KeptLines {
       .filter((statement) => readsItsColonWhitespace(source, statement))
       .map((statement) => lineStartOf(source, statement.range[1])),
     ...linesAfterUnits.filter((line) =>
-      holdsLineSeparator(source.text.slice(line, lineEndOf(source, line))),
+      includesLineSeparator(source.text.slice(line, lineEndOf(source, line))),
     ),
   ])
   const extendedEnds = new Map<number, number>()

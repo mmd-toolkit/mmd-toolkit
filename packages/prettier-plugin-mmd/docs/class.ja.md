@@ -782,6 +782,10 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 ディレクティブがないときと同じに印字します。
 `style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` は
 `style A fill: #f00%%{x}%%, %%{y}%% stroke: #333` と印字します。
+ディレクティブだけのスタイルは、mermaid.js には空のスタイルなので、
+空のスタイルと同じに印字し、後ろの `,` の前にも空白を置きます。
+`classDef c fill:#f00,%%{wrap}%%,stroke:#333` は
+`classDef c fill: #f00, %%{wrap}%% , stroke: #333` と印字します。
 ディレクティブの中の `,` は、スタイルを区切りません。
 `style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` は
 `style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue` と印字します。
@@ -816,6 +820,7 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 [fixture: whitespace-between-tokens/style-no-colon-before-comment-spaced]
 [fixture: whitespace-between-tokens/style-comma-before-dropped]
 [fixture: whitespace-between-tokens/style-directive-before-the-styles]
+[fixture: whitespace-between-tokens/class-def-directive-style-spaced]
 
 [fixture: whitespace-between-tokens/style-kept-semicolon-kept]
 
@@ -1659,6 +1664,22 @@ sequence 図では `:` を前のものに接して書きます（詳しくは、
 [fixture: labels/accessibility-text-runs-collapsed]
 [fixture: labels/acc-block-runs-collapsed] [fixture: labels/acctitle-runs-kept]
 [test: class accTitle runs beside U+2028, U+2029, and U+00A0]
+
+namespace のラベルの中の空白とタブの連なりは、両端のものも含めて、
+空白 1 つで印字します。
+mermaid.js はラベルを同じに描くからです。
+`namespace N["a  b"]` は `namespace N["a b"]` と印字します。
+連なりを保つタグと、
+宣言された `white-space` があるときは残します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+
+[fixture: labels/namespace-label-run-collapsed]
+[fixture: labels/namespace-label-ends-run-collapsed]
+[fixture: labels/namespace-label-tag-runs-kept]
+[fixture: labels/namespace-label-white-space-runs-kept]
+[fixture: labels/namespace-label-white-space-nested-classdef-runs-kept]
+[fixture: labels/namespace-label-tabs-collapsed]
 
 クラスや namespace の角括弧の間の文字列は、括弧との間に何も置きません。
 名前と `[` の間にも何も置きません。
@@ -3607,11 +3628,6 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
   を参照してください。
 
   [fixture: indentation/header-v2-kept]
-
-namespace のラベルも書かれたまま残します。
-`namespace N["alpha  beta"]` の 2 つの空白は残ります。
-
-[fixture: whitespace-between-tokens/namespace-label-run-kept]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。

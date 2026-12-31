@@ -1062,6 +1062,10 @@ Prettier が CSS の `font-family:a\ ,b` を `font-family: a\, b;`
 ディレクティブがないときと同じに印字します。
 `style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` は
 `style A fill: #f00%%{x}%%, %%{y}%% stroke: #333` と印字します。
+ディレクティブだけのスタイルは、mermaid.js には空のスタイルなので、
+空のスタイルと同じに印字し、後ろの `,` の前にも空白を置きます。
+`classDef c fill:#f00,%%{wrap}%%,stroke:#333` は
+`classDef c fill: #f00, %%{wrap}%% , stroke: #333` と印字します。
 ディレクティブの中の `,` は、スタイルを区切りません。
 `style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` は
 `style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue` と印字します。
@@ -1087,6 +1091,8 @@ U+2028 と U+2029 より前にある、ディレクティブを始めない `%%`
 [fixture: whitespace-between-tokens/style-comma-with-kept-semicolon-kept]
 [fixture: whitespace-between-tokens/style-directive-space-added]
 [fixture: whitespace-between-tokens/style-directive-run-collapsed]
+[fixture: whitespace-between-tokens/classdef-directive-style-spaced]
+[fixture: whitespace-between-tokens/classdef-directive-style-two-semicolons-spaced]
 
 スタイルの間の U+2028 と U+2029 は、その場所に残します。
 ただし、`style` 文で `,` と、その後のスタイルの間にあるものは、
@@ -1356,7 +1362,9 @@ mermaid.js の文書は、この文の例 2 件を `,` の後ろに空白を置�
 
 `,` の前に空白が書かれていると、そこで id が終わり、残りがクラス名になります。
 `class A ,B c` は状態 `A` とクラス `,B c` です。
-その形は、`,` の後ろの空白も含めて、書かれたまま残します。
+その形は、`,` の後ろに空白があるかないかも含めて、書かれたまま残します。
+そこの空白の連なりは、下で述べるクラスの名前の間と同じく、
+空白 1 つで印字します。
 対象にするどの版でも、`class A ,B c` の `,` の前の空白を除くと、図が変わり、
 `,` の後ろに空白を足すと、
 状態 `A` の class 属性が `,B` の代わりに `,` と `B` の 2 つの class
@@ -1367,7 +1375,7 @@ mermaid.js の文書は、この文の例 2 件を `,` の後ろに空白を置�
 
 [fixture: whitespace-between-tokens/class-ids-space-before-comma-kept]
 [fixture: whitespace-between-tokens/comma-kept]
-[fixture: whitespace-between-tokens/class-ids-spaces-after-comma-kept]
+[fixture: whitespace-between-tokens/class-ids-spaces-after-comma-collapsed]
 
 `,` の後ろの改行は結ぶので、
 `class A,` と次の行の `B c` は `class A, B c` になります。
@@ -1391,16 +1399,40 @@ mermaid.js の文書は、この文の例 2 件を `,` の後ろに空白を置�
 [fixture: whitespace-between-tokens/class-ids-beside-directive-runs]
 [fixture: whitespace-between-tokens/class-ids-with-ignored-semicolon]
 
+`class` 文のクラスはノードの `class` 属性に書かれ、
+テキストとしては描かれません。
+名前の間の空白とタブの連なりは、空白 1 つで印字します。
+並んで続く値に[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
+`class A alpha  beta` は `class A alpha beta` と印字します。
+タブで始まるか終わる連なりは残します。
+mermaid.js は名前を空白だけで区切るので、そのタブは隣の名前の一部になり、
+対象にする版の 11.7.0 以降は、その名前の `classDef` をノードに当てないからです。
+図の CSS が属性の値を比べるときも、
+連なりは残します（詳しくは
+[CSS が読めるクラスのテキスト](./compatibility.ja.md#css-が読めるクラスのテキスト)
+を参照）。
+
+[fixture: whitespace-between-tokens/class-statement-class-run-collapsed]
+[fixture: whitespace-between-tokens/class-statement-class-tab-at-name-kept]
+[fixture:
+whitespace-between-tokens/class-statement-class-tab-between-spaces-collapsed]
+[fixture: whitespace-between-tokens/class-statement-class-run-css-kept]
+[fixture: whitespace-between-tokens/class-statement-class-tab-after-space-kept]
+[fixture: whitespace-between-tokens/class-statement-class-run-class-def-closes-its-rule]
+
 `,` の後ろの U+2028 と U+2029 は、そのまま残します。
 
 [test: U+2028 after the comma of a state class statement]
 [test: U+2029 after the comma of a state class statement]
 
 ids の後ろのクラス（`class A x,y`）と、
-`style` 文の id（`style A,B fill:red`）は、書かれたまま印字します。
-`x, y` と書くと、`x, y` という名前の 1 つのクラスになり、
-`style A, B fill:red` は `A` にスタイル `B fill:red` を付けるので、
-対象にするどの版でも描画が変わります。
+`style` 文の id（`style A,B fill:red`）では、
+`,` の横に空白が書かれていなければ足さず、
+書かれていれば少なくとも 1 つは残します。
+`class A x, y` は状態に `x,` と `y` の 2 つのクラスを付けるので、
+`classDef y` が当たり、`class A x,y` が付けるのは 1 つのクラス `x,y` です。
+`style A, B fill:red` は `A` にスタイル `B fill:red` を付けます。
+そのため、対象にするどの版でも描画が変わります。
 詳しくは [コンマで区切る一覧](./compatibility.ja.md#コンマで区切る一覧)と
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -2260,8 +2292,10 @@ mermaid.js は、2 つ目の説明、つまり `:` の後のテキストを、
 スペースでもタブでもない空白文字で始まるときと、
 2 つ目の `:` で始まって空になるときは、最初の `:` の後に書かれたものを残します。
 宣言した `white-space` が説明に届くときと、
-図の `classDef` か `style` が `white-space` か `white-space-collapse`
-を挙げるときは、両端の空白を書かれたまま残します。
+図の `classDef` か `style` のスタイルが `white-space`
+を小文字で値を問わず名指すか、
+連なりを残せる値で `white-space` か `white-space-collapse` を宣言するときは、
+両端の空白を書かれたまま残します。
 指定が説明に届くと、mermaid.js がその空白を描くためです。
 行の規則が読みうる行で `:` が `#` に接するときは、
 `:` の後に書かれたものを残します。
@@ -2281,6 +2315,9 @@ mermaid.js が行末の `;` を無視するかどうかが変わるためです�
 [fixture: aliases/second-description-white-space-classdef-kept]
 [fixture: aliases/second-description-white-space-collapse-kept]
 [fixture: aliases/second-description-white-space-style-kept]
+[fixture: aliases/second-description-white-space-normal-kept]
+[fixture: aliases/second-description-white-space-collapse-value-collapsed]
+[fixture: aliases/second-description-white-space-nested-classdef-kept]
 [test: a second description of an alias that a directive ends with blanks on a U+2028 line]
 [test: a second description of an alias with blanks around its text and a directive on a U+2028 line]
 
@@ -4113,11 +4150,6 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 
   [corpus fixture: state/lex-direction-line-same-line-transition]
   [fixture: whitespace-between-tokens/direction-line-text-kept]
-
-`class` 文の CSS クラスも書かれたまま残します。
-`class A alpha  beta` の 2 つの空白は残ります。
-
-[fixture: whitespace-between-tokens/class-statement-class-run-kept]
 
 [同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
 の表で挙げていないキーワードは、大文字小文字を保ちます。

@@ -939,7 +939,9 @@ export function styleListEdits(
         .trimEnd()
         .endsWith(":")
     for (const { range } of isDirectiveValue ? [] : directives.toReversed()) {
-      if (keepsValue || range[1] !== wordsEnd) break
+      // A style of directives alone, which mermaid.js reads as an empty one,
+      // has no words left: its directives are those of the start.
+      if (keepsValue || range[1] !== wordsEnd || range[0] < wordsStart) break
       wordsEnd = trimStyle(source, [wordsStart, range[0]], {
         keepsEscapedSpace: escapesComma,
         isBlank,
@@ -953,14 +955,6 @@ export function styleListEdits(
         wordsEnd++
       }
     }
-    // A style of directives alone is all whitespace as mermaid.js reads it.
-    // The last one, where only `;` that go with the line follow it, is read as
-    // the end of the styles once they are gone.
-    const endsBeforeDroppedSemicolons =
-      comma === to &&
-      holdsIgnoredSemicolon(source, start, lineEndOf(source, to))
-    if (!isEmpty && wordsStart >= wordsEnd && !endsBeforeDroppedSemicolons)
-      return []
     // A `;` that goes with the style line is no word of the style, so the gap
     // before the words that follow it takes it in.
     while (isDroppedWithStyleLine(source, wordsStart)) {

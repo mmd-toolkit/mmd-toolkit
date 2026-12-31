@@ -1253,6 +1253,10 @@ block arrow がそれを書かれたまま使うからです。
 ディレクティブがないときと同じに印字します。
 `style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` は
 `style A fill: #f00%%{x}%%, %%{y}%% stroke: #333` と印字します。
+ディレクティブだけのスタイルは、mermaid.js には空のスタイルなので、
+空のスタイルと同じに印字し、後ろの `,` の前にも空白を置きます。
+`classDef c fill:#f00,%%{wrap}%%,stroke:#333` は
+`classDef c fill: #f00, %%{wrap}%% , stroke: #333` と印字します。
 ディレクティブの中の `,` は、スタイルを区切りません。
 `style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` は
 `style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue` と印字します。
@@ -1304,6 +1308,9 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 [test: a no-break space between a color and the semicolon that the line rule keeps in a class definition of one line, the color stays as written]
 [test: U+2003 between a color and the semicolon that the line rule keeps in a class definition of one line, the color stays as written]
 [fixture: styles/style-directive-before-the-styles]
+[fixture: styles/class-definition-directive-style-spaced]
+[fixture: styles/class-definition-directive-style-two-semicolons-spaced]
+[fixture: styles/style-statement-directive-style-two-semicolons-spaced]
 
 `class` 文のクラス名は語として読み、
 中の空白とタブの連なりは空白 1 つにして印字します。
@@ -1319,8 +1326,8 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 を参照）。
 例外は、図の CSS が `class` 属性の値を読める図です。
 mermaid.js は連なりを属性に書きます。
-設定の `themeCSS` か `fontFamily`、
-または `classDef` の規則を閉じる `}` の後ろにある `[class*="c d"]`
+設定の `themeCSS` か `fontFamily`、または `classDef` の入れ子の規則か、
+`classDef` の規則を閉じる `}` の後ろの規則にある `[class*="c d"]`
 のようなセレクターが、2 つのテキストを区別するので、
 連なりは書かれたまま残します。
 詳しくは

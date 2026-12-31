@@ -43,6 +43,7 @@ import {
   holdsKeptSemicolon,
   isDroppedBeforeSeparator,
   isIgnoredByLineRule,
+  findStyleEditsOnLines,
   joinsNextLine,
   lineEndOf,
   findSemicolonsIgnoredAfterEdits,
@@ -1086,6 +1087,23 @@ function findLastWordBefore(source: Source, offset: number): Range {
 }
 
 /**
+ * Whether the text before the `;` at `offset` ends with one of `words` or with
+ * `direction`, as a unit of its own, after which the lexer can read a line
+ * break with the word.
+ */
+export function followsWord(
+  source: Source,
+  offset: number,
+  words: readonly string[],
+): boolean {
+  const last = textOfLastNode(source, findLastWordBefore(source, offset))
+  return (
+    last.text.endsWith(DIRECTION) ||
+    words.some((word) => endsWithLastUnit(source, last, word))
+  )
+}
+
+/**
  * Whether the statement before the `;` at `offset` ends without it before an
  * empty description block that starts at `block`, of which mermaid.js reads
  * nothing. With whitespace left between, a statement that reads on past it needs
@@ -1352,9 +1370,9 @@ export function trimLineEndsAfterTitleSemicolons(
 /**
  * The statement whose printed value holds the `;` at `offset`. The values are
  * the leaves that the layouts print as written, so a data block counts on a
- * flow heading too, and a `;` of a block body is in no value. Spaces after an
- * ignored `;` at the end of an agentflow name can put it in the name's range.
- * It is no part of the name's text, so it does not keep the statements
+ * flow heading too, and a `;` of a block body is in no value. Whitespace after
+ * an ignored `;` at the end of an agentflow name can put it in the name's
+ * range. It is no part of the name's text, so it does not keep the statements
  * together (docs/agentflow.md, Kept lines).
  */
 function findValueHolder(source: Source, offset: number): Node | undefined {
@@ -1370,7 +1388,7 @@ function findValueHolder(source: Source, offset: number): Node | undefined {
     return undefined
   if (
     parent?.type === "AgentflowName" &&
-    findSemicolonTail(source, value.range)?.semicolon === offset
+    findSemicolonTail(source, value.range, isWhitespace)?.semicolon === offset
   )
     return undefined
   return nodes.find((node) => node.type.endsWith("Statement"))
@@ -2378,17 +2396,33 @@ function findLinesAfterEmptyStyle(
   statements: readonly GraphStatement[],
 ): number[] {
   const lines: number[] = []
+  for (const { statement, blocks } of findEmptyStyleChains(source, statements))
+    appendItems(lines, [
+      lineStartOf(source, statement.range[0]),
+      ...blocks.map((block) => lineStartOf(source, block.range[1] - 1)),
+    ])
+  return lines
+}
+
+/**
+ * The statements that end with a style that is all whitespace and are followed
+ * by empty description blocks, each with those blocks.
+ */
+function findEmptyStyleChains(
+  source: Source,
+  statements: readonly GraphStatement[],
+): { statement: StyleStatement; blocks: GraphStatement[] }[] {
+  const chains: { statement: StyleStatement; blocks: GraphStatement[] }[] = []
   for (const [index, statement] of statements.entries()) {
     if (holdsStatements(statement)) {
-      appendItems(lines, findLinesAfterEmptyStyle(source, statement.body))
+      appendItems(chains, findEmptyStyleChains(source, statement.body))
       continue
     }
     if (!isStyleStatement(statement) || statement.styles.at(-1) !== null) {
       continue
     }
-    const statementLine = lineStartOf(source, statement.range[0])
-    const chainLines = [statementLine]
-    let previousLine = statementLine
+    const blocks: GraphStatement[] = []
+    let previousLine = lineStartOf(source, statement.range[0])
     for (const next of statements.slice(index + 1)) {
       if (
         (next.type !== "FlowchartAccDescrBlockStatement" &&
@@ -2399,11 +2433,96 @@ function findLinesAfterEmptyStyle(
         break
       }
       previousLine = lineStartOf(source, next.range[1] - 1)
-      chainLines.push(previousLine)
+      blocks.push(next)
     }
-    if (chainLines.length > 1) appendItems(lines, chainLines)
+    if (blocks.length > 0) chains.push({ statement, blocks })
   }
-  return lines
+  return chains
+}
+
+/**
+ * Whether the line rule would ignore the last `;` before `end` on its line,
+ * were the line to end there, spaced by `edits`.
+ */
+function ignoresAnEarlierSemicolon(
+  source: Source,
+  end: number,
+  edits: readonly TextEdit[],
+): boolean {
+  const line = lineStartOf(source, end)
+  const semicolon = source.text.lastIndexOf(";", end - 1)
+  return (
+    semicolon >= line &&
+    isIgnoredByLineRule(source, semicolon, line, end, edits)
+  )
+}
+
+/**
+ * The text without the `;` and blanks that end a line after the empty
+ * description blocks of a statement whose styles are not all whitespace, or
+ * `undefined` where there are none: mermaid.js draws the same without them
+ * (docs/flowchart.md, Statements one per line). Of the `;` that the line rule
+ * does not ignore, the first ends the statement, and each other is a statement
+ * of its own, which the Db of a subgraph lists: those are left after a line
+ * break. Where no style has a text, the `;` stays, since the last unit of the
+ * statement needs it. The line keeps a `;` that the line rule ignores where an
+ * earlier `;` would be ignored in its place on the line as printed. Where that
+ * is so only for the styles as written, as the rule asks for a `#` right after
+ * a `:`, the text has them spaced as printed: without the `;`, the written
+ * spacing would be read otherwise.
+ */
+export function trimSemicolonsAfterEmptyStyles(
+  source: Source,
+): string | undefined {
+  const { body } = source.root
+  if (
+    !source.text.includes(";") ||
+    (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
+  )
+    return undefined
+  let text = ""
+  let copied = 0
+  for (const { statement, blocks } of findEmptyStyleChains(source, body.body)) {
+    if (statement.styles.every((style) => style === null)) continue
+    const start = blocks[blocks.length - 1].range[1]
+    let end = start
+    let semicolons = 0
+    let read = 0
+    let ignored = false
+    while (
+      isSpaceOrTab(source.text[end]) ||
+      source.text[end] === ";" ||
+      source.text[end] === "\r"
+    ) {
+      if (source.text[end] === ";") {
+        semicolons++
+        if (source.ignoredSemicolons.has(end)) ignored = true
+        else read++
+      }
+      end++
+    }
+    if (
+      semicolons === 0 ||
+      (end < source.text.length && source.text[end] !== "\n")
+    )
+      continue
+    let spacing: readonly TextEdit[] = []
+    if (ignored && ignoresAnEarlierSemicolon(source, start, spacing)) {
+      spacing = findStyleEditsOnLines(
+        source,
+        new Set([lineStartOf(source, start)]),
+      )
+      if (ignoresAnEarlierSemicolon(source, start, spacing)) continue
+    }
+    for (const { range, replacement } of spacing) {
+      text += source.text.slice(copied, range[0]) + replacement
+      copied = range[1]
+    }
+    text += source.text.slice(copied, start)
+    if (read > 1) text += `\n${";".repeat(read - 1)}`
+    copied = source.text[end - 1] === "\r" ? end - 1 : end
+  }
+  return copied === 0 ? undefined : text + source.text.slice(copied)
 }
 
 /**
