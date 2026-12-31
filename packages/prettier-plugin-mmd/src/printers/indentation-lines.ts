@@ -1,5 +1,5 @@
 import type { Doc } from "prettier"
-import { isFormlessWhitespace } from "./gap.ts"
+import { isFormlessWhitespace, keepsDirectivesTouching } from "./gap.ts"
 import { lineEndOf, lineStartOf } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Range } from "@mmd-toolkit/ast"
@@ -142,7 +142,7 @@ export function findLeadingDirectives(
  * one space after each closed directive, which the indentation before the first
  * one gives up, as far as it holds them (rule 1 of docs/printed-form.md). A
  * directive that touches whitespace that the rule gives no form keeps touching
- * it.
+ * it, and so do the directives that `keepsDirectivesTouching` names.
  */
 export function spacedDirectiveGaps(
   source: Source,
@@ -154,7 +154,11 @@ export function spacedDirectiveGaps(
       return gap
     // A gap is printed with the characters of the indentation, whatever it
     // holds, so only a directive that touches keeps what it touches.
-    return gap === 0 && isFormlessWhitespace(source.text.charAt(end)) ? 0 : 1
+    return gap === 0 &&
+      (isFormlessWhitespace(source.text.charAt(end)) ||
+        keepsDirectivesTouching(source, end))
+      ? 0
+      : 1
   })
 }
 

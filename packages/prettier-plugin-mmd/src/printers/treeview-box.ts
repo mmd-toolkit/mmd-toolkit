@@ -15,13 +15,16 @@ import {
 } from "./treeview-characters.ts"
 import { isUnclosedDirective } from "./gap.ts"
 import { walk } from "./layout.ts"
+import type { TextEdit } from "./layout.ts"
 import { lineStartOf } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
+  findClosedDirectiveRangeEndingAt,
   findFirstIndex,
   findStructuralToken,
   findTriviaBetween,
   isLineSeparator,
+  isSpaceOrTab,
   isWhitespace,
   mergeRanges,
   skipRemoved,
@@ -36,7 +39,12 @@ import {
 
 /** A complete box plan is selected before any source structure is replaced. */
 export type TreeviewBoxPlan =
-  | { readonly kind: "written"; readonly reasons: readonly string[] }
+  | {
+      readonly kind: "written"
+      readonly reasons: readonly string[]
+      /** The edits of the source that the text kept as written takes. */
+      readonly edits: readonly TextEdit[]
+    }
   | {
       readonly kind: "drawn"
       /**
@@ -58,6 +66,8 @@ export type TreeviewBoxPlan =
        */
       readonly relocated: readonly Range[]
       readonly joinedAnnotations: ReadonlySet<number>
+      /** Whether the first row takes a space after the directives before it. */
+      readonly spacesFirstRow: boolean
       readonly keptOpenerGaps: ReadonlyMap<
         TreeviewAccDescrBlockStatement,
         Range
@@ -144,6 +154,125 @@ function endsAtLineSeparatorBeforeTrivia(
     ) ||
       findTriviaBetween(source, end, end + 1).at(0)?.type === "Directive")
   )
+}
+
+/** A line of a box drawing as its indentation is read. */
+type BranchLine = {
+  /** Its offset in the source, which orders the lines. */
+  readonly at: number
+} & (
+  | {
+      /** The column of its branch. */
+      readonly column: number
+      /** Whether it is a row, and not a line of a value or an annotation. */
+      readonly isRow: boolean
+    }
+  | {
+      /** A row without a branch, which keeps the indentation as written. */
+      readonly column: null
+      readonly indent: number
+      readonly isRow: true
+    }
+)
+
+/**
+ * What the indentation of `lines` says: for a row, the row that it stands under,
+ * and for another line, its level. The first branch column that is not zero is
+ * the width that every column is divided by, and a branch stands for four units
+ * of indentation at each level (diagrams/treeview.md, Columns and prefix
+ * indentation and Indentation and parents).
+ */
+function readBranchColumns(lines: readonly BranchLine[]): number[] {
+  const width = lines.find((line) => (line.column ?? 0) > 0)?.column ?? 4
+  const open: { readonly indent: number; readonly index: number }[] = []
+  return lines.map((line, index) => {
+    if (!line.isRow) return Math.round(line.column / width)
+    const indent =
+      line.column === null
+        ? line.indent
+        : 4 * (Math.round(line.column / width) + 1)
+    while (open.length > 0 && open.at(-1)!.indent >= indent) open.pop()
+    const parent = open.at(-1)?.index ?? -1
+    open.push({ indent, index })
+    return parent
+  })
+}
+
+/**
+ * Whether a box drawing is read the same after its first row moves to `column`:
+ * a column of the first row other than zero becomes the width, which can change
+ * the row that a later row stands under.
+ */
+function keepsBranchReading(
+  lines: readonly BranchLine[],
+  column: number,
+): boolean {
+  const ordered = lines.toSorted((a, b) => a.at - b.at)
+  const first = ordered.findIndex((line) => line.isRow)
+  const before = readBranchColumns(ordered)
+  const after = readBranchColumns(
+    ordered.map((line, index) =>
+      index === first ? { ...line, column } : line,
+    ),
+  )
+  return before.every((read, index) => read === after[index])
+}
+
+/**
+ * The edits that give one space between the prefix of the first row of a box
+ * drawing and the closed directives that start the row, in a box that is kept
+ * as written. There are none where the space would change how the drawing is
+ * read (docs/treeview.md, Directives). Directives that touch each other stay
+ * touching.
+ */
+function findFirstRowDirectiveEdits(
+  source: Source,
+  rows: readonly TreeviewNode[],
+  physical: readonly TreeviewPhysicalLine[],
+): TextEdit[] {
+  const prefix = rows[0]?.prefix
+  if (!prefix) return []
+  const edits: TextEdit[] = []
+  let end = prefix.range[0]
+  for (;;) {
+    let from = end
+    while (isSpaceOrTab(source.text[from - 1])) from--
+    const directive = findClosedDirectiveRangeEndingAt(source, from)
+    if (directive === undefined) break
+    if (end === prefix.range[0] || from < end)
+      edits.unshift({ range: [from, end], replacement: " " })
+    end = directive[0]
+  }
+  const startsRow = [...textRead(source, lineStartOf(source, end), end)].every(
+    isWhitespace,
+  )
+  if (!startsRow || edits.length === 0) return []
+  const rowPrefixes = new Set(rows.map((row) => row.prefix?.range[0]))
+  const lines: BranchLine[] = physical
+    .filter((line) => line.column >= 0)
+    .map((line) => ({
+      at: line.range[0],
+      column: line.column,
+      isRow: rowPrefixes.has(line.prefix![0]),
+    }))
+  for (const row of rows)
+    if (row.prefix === null)
+      lines.push({
+        at: row.name.range[0],
+        column: null,
+        indent: row.indent,
+        isRow: true,
+      })
+  const column = physical.find(
+    (line) => line.prefix?.[0] === prefix.range[0],
+  )!.column
+  // A tab counts as four columns (diagrams/treeview.md, Columns and prefix
+  // indentation).
+  const moved = edits.reduce((sum, edit) => {
+    const gap = [...source.text.slice(...edit.range)]
+    return sum + 1 - gap.length - 3 * gap.filter((part) => part === "\t").length
+  }, column)
+  return keepsBranchReading(lines, moved) ? edits : []
 }
 
 /**
@@ -465,7 +594,16 @@ export function planTreeviewBox(
     keptOpenerGaps.set(item, [keyword.range[1], brace.range[0]])
   }
 
-  if (reasons.size > 0) return { kind: "written", reasons: [...reasons] }
+  if (reasons.size > 0)
+    return {
+      kind: "written",
+      reasons: [...reasons],
+      edits: findFirstRowDirectiveEdits(
+        source,
+        rows.map((row) => row.item as TreeviewNode),
+        physical,
+      ),
+    }
   const drawings = new Map<TreeviewIgnoredText, string>()
   for (const decoration of decorations) {
     if (keptSelectors.has(decoration)) {
@@ -619,5 +757,27 @@ export function planTreeviewBox(
     relocated: mergeRanges(relocated),
     joinedAnnotations,
     keptOpenerGaps,
+    // The first row is drawn at column zero. A row that has no branch takes no
+    // space, which mermaid.js rejects before it.
+    spacesFirstRow:
+      heads.get(rows[0]?.item as TreeviewNode) !== "" &&
+      keepsBranchReading(
+        [
+          ...rows.map((row): BranchLine => {
+            const head = heads.get(row.item as TreeviewNode)!
+            const at = row.item.range[0]
+            // A root that is drawn without a branch stands at column zero.
+            return head === ""
+              ? { at, column: null, indent: 0, isRow: true }
+              : { at, column: head.length - 4, isRow: true }
+          }),
+          ...enclosed.map((line) => ({
+            at: line.range[0],
+            column: line.column,
+            isRow: false,
+          })),
+        ],
+        1,
+      ),
   }
 }

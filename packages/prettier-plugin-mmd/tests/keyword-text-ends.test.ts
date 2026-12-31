@@ -6674,7 +6674,7 @@ describe("a comment after a directive that a wide space precedes", () => {
     },
   )
 
-  it.each(commonTitleDiagrams)(
+  it.each(commonTitleDiagrams.filter(([header]) => header !== "treeView-beta"))(
     "settles in one formatting in %s",
     async (header, statement) => {
       const out = await formatMermaid(
@@ -6684,6 +6684,13 @@ describe("a comment after a directive that a wide space precedes", () => {
       expect(await formatMermaid(out)).toBe(out)
     },
   )
+
+  it("keeps the touching directives of a title in treeView-beta", async () => {
+    await expectKept(
+      `treeView-beta\ntitle %%{x}%%%%{y}%%\u00a0%%{z}%%%% d\nR\n`,
+      `treeView-beta\n  title %%{x}%%%%{y}%%\u00a0%%{z}%% %% d\n  R\n`,
+    )
+  })
 
   it("spaces the directives of an accTitle of a pie chart", async () => {
     await expectKept(

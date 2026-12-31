@@ -53793,9 +53793,19 @@ const directiveAtTheStartFormExamples: readonly (readonly [
     "treeView-beta\n  R\n  %%{x}%% %%{y}%% A  b\n",
   ],
   [
+    "a no-break space after a directive at the start of the first row of a box drawing",
+    'treeView-beta\n%%{x}%%\u00a0├── "a"\n└── "b"\n',
+    'treeView-beta\n%%{x}%%\u00a0├── "a"\n└── "b"\n',
+  ],
+  [
+    "a directive after a comment on the line of the first row of a box drawing",
+    'treeView-beta\n%% c\u2028%%{x}%%├── "a"\n└── "b"\n',
+    'treeView-beta\n%% c\u2028%%{x}%%├── "a"\n└── "b"\n',
+  ],
+  [
     "two directives that touch at the start of the text of a treeView node",
     "treeView-beta\nR\n  %%{x}%%%%{y}%%A  b\n",
-    "treeView-beta\n  R\n  %%{x}%% %%{y}%% A  b\n",
+    "treeView-beta\n  R\n   %%{x}%%%%{y}%% A  b\n",
   ],
   [
     "a directive that holds a line break at the start of the text of a treeView node",

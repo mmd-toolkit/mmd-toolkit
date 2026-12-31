@@ -191,19 +191,20 @@ before the directive. Where the indentation does not hold that space, the
 directive keeps touching the unit. No space is added either where mermaid.js
 would reject it or draw something else, as before a quoted field of a Sankey
 diagram or a text of a Venn diagram without indentation, nor before a row of a
-treeView drawn with box characters (see [Directives](./treeview.md#directives)).
-Where that last unit opens a block whose lines stand one level deeper, as a `{`
-does and as the `(` of a railroad `sequence`, `choice`, `optional`, `oneOrMore`,
-or `zeroOrMore` written over lines does, the directive stands on a line of its
-own inside the block, as Prettier moves a block comment after a `{` at the end
-of a line into the block: `x = { /*c*/`, a line break, `a: 1,`, a line break,
-and `};` is printed `x = {`, then `/*c*/` and `a: 1,` one level in on lines of
-their own, and `};`, and so are `if (a) { /*c*/` and `a {   /*c*/` of CSS. Where
-mermaid.js reads the whitespace on the two sides of a directive as one gap of an
-exact width, where a space before a directive at the end of a line changes what
-it draws or a version that counts rejects it, and where it rejects a text
-without the whitespace after a hidden form at the end of a line, it decides
-instead (see
+treeView drawn with box characters after the first, or before the first where
+the space would change how the columns are read (see
+[Directives](./treeview.md#directives)). Where that last unit opens a block
+whose lines stand one level deeper, as a `{` does and as the `(` of a railroad
+`sequence`, `choice`, `optional`, `oneOrMore`, or `zeroOrMore` written over
+lines does, the directive stands on a line of its own inside the block, as
+Prettier moves a block comment after a `{` at the end of a line into the block:
+`x = { /*c*/`, a line break, `a: 1,`, a line break, and `};` is printed `x = {`,
+then `/*c*/` and `a: 1,` one level in on lines of their own, and `};`, and so
+are `if (a) { /*c*/` and `a {   /*c*/` of CSS. Where mermaid.js reads the
+whitespace on the two sides of a directive as one gap of an exact width, where a
+space before a directive at the end of a line changes what it draws or a version
+that counts rejects it, and where it rejects a text without the whitespace after
+a hidden form at the end of a line, it decides instead (see
 [Where mermaid.js decides against the whitespace](#where-mermaidjs-decides-against-the-whitespace)).
 The interior of a directive, between `%%{` and `}%%`, stays as written, as the
 interior of a block comment does: Prettier prints `/*init:   {`, an empty line,

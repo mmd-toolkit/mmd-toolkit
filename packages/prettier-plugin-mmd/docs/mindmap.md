@@ -1344,19 +1344,20 @@ shapeless-text-separator-after-a-split]
 
 A directive at the start of the line after the separator is the directive of a
 line like any other (see [Directives](#directives)): the line is printed from
-the text as written, with one space after each closed directive, and the printer
-decides the whitespace before the first. The separator and the space after the
-directive are characters of the indentation of the node, and the directive is
-not, so the whitespace before the directive makes up what the step requires
-beyond the space after it, and the separator itself is written as the line
-break. `R[x] %% c`, U+2028, and `%%{init: {}}%% C` print `C` with 4 characters
-of indentation, 3 before the directive and 1 after it, since `R` has 2 and the
-step is 2. It makes no difference whether whitespace stands between the
-separator and the directive or between the directive and the text, whether the
-text touches the directive, whether a second directive, an icon, a class, or a
-`;` that the line rule ignores is there, how deep the line is, and which options
-are set. A separator after the comment of such a node starts the next line in
-the same way, and the lines after it are indented as before.
+the text as written, with one space after each closed directive, except that a
+gap which holds a character other than a space or a tab stays as written, and
+the printer decides the whitespace before the first. The separator and the space
+after the directive are characters of the indentation of the node, and the
+directive is not, so the whitespace before the directive makes up what the step
+requires beyond the space after it, and the separator itself is written as the
+line break. `R[x] %% c`, U+2028, and `%%{init: {}}%% C` print `C` with 4
+characters of indentation, 3 before the directive and 1 after it, since `R` has
+2 and the step is 2. It makes no difference whether whitespace stands between
+the separator and the directive or between the directive and the text, whether
+the text touches the directive, whether a second directive, an icon, a class, or
+a `;` that the line rule ignores is there, how deep the line is, and which
+options are set. A separator after the comment of such a node starts the next
+line in the same way, and the lines after it are indented as before.
 
 [test: U+2028 before a directive that starts the line] [test: U+2029 before a
 directive that touches the text] [test: U+2028 and whitespace before and after a

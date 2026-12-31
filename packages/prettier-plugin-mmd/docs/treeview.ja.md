@@ -1369,6 +1369,8 @@ SVG が変わります。
 
 [fixture: treeview/statements-one-per-line/review159-split-directives-touching]
 
+[fixture: treeview/statements-one-per-line/touching-directives-between-rows-stay-touching]
+
 [fixture: treeview/statements-one-per-line/review159-split-directives-spaced]
 
 [fixture: treeview/statements-one-per-line/review159-split-directives-three]
@@ -1425,6 +1427,8 @@ SVG が変わります。
 
 [fixture: treeview/statements-one-per-line/box-directive-before-an-unclosed-one-touches]
 [fixture: treeview/statements-one-per-line/box-directive-before-an-unclosed-one-and-a-carried-run]
+[fixture: treeview/statements-one-per-line/touching-directives-before-an-unclosed-one-stay-touching]
+[fixture: treeview/statements-one-per-line/box-touching-directives-before-an-unclosed-one-stay-touching]
 
 [fixture: treeview/statements-one-per-line/review159-split-directive-selected-semicolon]
 
@@ -2126,10 +2130,10 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 | `%%{x}%%  T\u0085`         | `%%{x}%% T\u0085`   | `%%{x}%% T\u0085`     | `%%{x}%% T\u0085`   |
 | `%%{x}%%  %%{y}%%  T  `    | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T` |
 | `%%{x}%%  %%{y}%%  T`      | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
-| `%%{x}%%%%{y}%%  T  `      | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T` |
+| `%%{x}%%%%{y}%%  T  `      | `%%{x}%%%%{y}%% T`  | `%%{x}%%%%{y}%% T  `  | `%%{x}%%%%{y}%% T`  |
 | `%%{x}%%  %%{y}%%T  `      | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T` |
 | `%%{x}%% %%{y}%%T`         | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
-| `%%{x}%%%%{y}%%T`          | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
+| `%%{x}%%%%{y}%%T`          | `%%{x}%%%%{y}%% T`  | `%%{x}%%%%{y}%% T`    | `%%{x}%%%%{y}%% T`  |
 | `%%{x}%%  `                | 書かれたまま        | 書かれたまま          | 書かれたまま        |
 | `%%{x}%%\t`                | 書かれたまま        | 書かれたまま          | 書かれたまま        |
 | `%%{x}%%  %%{y}%%  `       | 書かれたまま        | 書かれたまま          | 書かれたまま        |
@@ -2147,13 +2151,18 @@ U+3000、U+2003、U+0085、U+2028、U+2029、`;`、
 `accTitle:` と `accDescr:` の行も、そこではディレクティブの後を空白 1 つにし、
 末尾の空白は残します。
 ディレクティブ 2 つで始まり、その後にテキストが続く title とこれらの行は、
-2 つの間と 2 つ目の後ろに空白を 1 つずつ置きます。
+2 つ目の後ろに空白を 1 つ置き、2 つの間に空白があるときは、
+そこにも 1 つ置きます。
+接したディレクティブは、接したままにします。
+詳しくは
+[互いに接するディレクティブ](./compatibility.ja.md#互いに接するディレクティブ)
+を参照してください。
 2 つの間に空白があるときは、
 末尾の空白が残ります（`title %%{x}%%  %%{y}%%  T  ` は
 `title %%{x}%% %%{y}%% T  ` と印字します）。
 2 つが接しているとき、
 title は末尾の空白を除き（`title %%{x}%%%%{y}%%  T  ` は
-`title %%{x}%% %%{y}%% T` と印字します）、
+`title %%{x}%%%%{y}%% T` と印字します）、
 `accTitle:` と `accDescr:` の行は残します。
 ディレクティブは、キーワードとテキストの間のブロックコメントで、Prettier は、
 2 つのものの間のブロックコメントの両側に空白を 1 つずつ印字します。
@@ -3251,17 +3260,57 @@ mermaid.js はディレクティブを除き、両側のテキストをつなげ
 
 [corpus fixture: treeview/directive-icon-parts-parts]
 
-罫線で描く treeView 図の行の始まりのディレクティブの後ろには、空白を足しません。
+罫線で描く treeView 図の 2 行目以降では、
+行の始まりのディレクティブの後ろに空白を足しません。
 `%%{init: {}}%%└── "b"` は接したままです。
-2 行目以降では、そこに空白を置くと行が字下げされ、
-mermaid.js は別の図を描きます。
-`%%{init: {}}%%root` のように枝の記号がない 1 行目の前の空白は、拒否します。
-枝の記号がある 1 行目の前では同じ図を描きますが、ほかの行と同じ形にします。
-同じ形の行を位置で 2 通りに印字すると、読みにくくなるためです。
+そこに空白を置くと行が字下げされ、mermaid.js は別の図を描きます。
+`%%{init: {}}%%root` のように枝の記号がない 1 行目も接したままです。
+その前の空白を mermaid.js は拒否します。
+枝の記号がある 1 行目の前には、図の読みが変わらない所で、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行を始めるディレクティブの横に与えるとおり、空白 1 つを置きます。
+0 でない最初の枝の列は、すべての列を割る段の幅です。
+仕様の
+[列と prefix の字下げ](../../spec/docs/diagrams/treeview.ja.md#列と-prefix-の字下げ)
+を参照してください。
+そのため、それより前にそうした列の行がなければ、
+空白を置くと 1 行目の列が段の幅になります。
+幅 4 の 4 列目と 5 列目のように、元の幅で同じ段に丸まっていた列は、
+別の段になります。
+それで行が別の行の下に移ることがあり、
+値の中の枝のある行は字下げが変わることがあります。
+そのような図では、行を書かれたまま残します。
+接したディレクティブ同士は接したままです。
+詳しくは
+[互いに接するディレクティブ](./compatibility.ja.md#互いに接するディレクティブ)
+を参照してください。
+書かれたまま残す行に空白を置くときは、
+2 つの間の空白の連なりも空白 1 つにします。
+枝を描き直す図では、1 行目の前のディレクティブは接して並び、
+足すのは枝の記号の前の空白だけです。
+ノーブレークスペースのように規則 1 が形を与えない空白は、書かれたままです。
+同じ行でディレクティブの前にコメントがある場合も、書かれたままです。
 
 [fixture: treeview/directives/at-the-start-of-a-box-row-kept]
-[fixture: treeview/directives/at-the-start-of-the-first-box-row-kept]
 [fixture: treeview/directives/before-unprefixed-box-root]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-spaced]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-run-collapsed]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-pair-touching]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-pair-runs-collapsed]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-after-other-lines]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-multiline]
+[fixture: treeview/directives/at-the-start-of-an-indented-first-box-row]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-uneven-columns-kept]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-uneven-run-kept]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-before-a-value-line-kept]
+[fixture: treeview/directives/at-the-start-of-a-redrawn-first-box-row-spaced]
+[fixture: treeview/directives/at-the-start-of-a-redrawn-first-box-row-pair]
+[fixture: treeview/directives/at-the-start-of-a-redrawn-first-box-row-before-a-value-line]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-before-a-shallower-unprefixed-row-kept]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-before-a-deeper-unprefixed-row]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-after-a-value-with-a-branch]
+[test: a no-break space after a directive at the start of the first row of a box drawing]
+[test: a directive after a comment on the line of the first row of a box drawing]
 
 入力（エスケープ表記）: `"treeView-beta\nA%%{init: {}}%%B\n"`
 

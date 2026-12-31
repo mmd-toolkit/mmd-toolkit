@@ -1379,6 +1379,9 @@ and change the Db and the drawing.
 
 [fixture: treeview/statements-one-per-line/review159-split-directives-touching]
 
+[fixture:
+treeview/statements-one-per-line/touching-directives-between-rows-stay-touching]
+
 [fixture: treeview/statements-one-per-line/review159-split-directives-spaced]
 
 [fixture: treeview/statements-one-per-line/review159-split-directives-three]
@@ -1442,6 +1445,12 @@ treeview/statements-one-per-line/box-directive-before-an-unclosed-one-touches]
 
 [fixture:
 treeview/statements-one-per-line/box-directive-before-an-unclosed-one-and-a-carried-run]
+
+[fixture:
+treeview/statements-one-per-line/touching-directives-before-an-unclosed-one-stay-touching]
+
+[fixture:
+treeview/statements-one-per-line/box-touching-directives-before-an-unclosed-one-stay-touching]
 
 [fixture:
 treeview/statements-one-per-line/review159-split-directive-selected-semicolon]
@@ -2131,10 +2140,10 @@ the other `\u` forms are the characters of that number.
 | `%%{x}%%  T\u0085`        | `%%{x}%% T\u0085`   | `%%{x}%% T\u0085`     | `%%{x}%% T\u0085`   |
 | `%%{x}%%  %%{y}%%  T  `   | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T` |
 | `%%{x}%%  %%{y}%%  T`     | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
-| `%%{x}%%%%{y}%%  T  `     | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T` |
+| `%%{x}%%%%{y}%%  T  `     | `%%{x}%%%%{y}%% T`  | `%%{x}%%%%{y}%% T  `  | `%%{x}%%%%{y}%% T`  |
 | `%%{x}%%  %%{y}%%T  `     | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T  ` | `%%{x}%% %%{y}%% T` |
 | `%%{x}%% %%{y}%%T`        | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
-| `%%{x}%%%%{y}%%T`         | `%%{x}%% %%{y}%% T` | `%%{x}%% %%{y}%% T`   | `%%{x}%% %%{y}%% T` |
+| `%%{x}%%%%{y}%%T`         | `%%{x}%%%%{y}%% T`  | `%%{x}%%%%{y}%% T`    | `%%{x}%%%%{y}%% T`  |
 | `%%{x}%%  `               | as written          | as written            | as written          |
 | `%%{x}%%\t`               | as written          | as written            | as written          |
 | `%%{x}%%  %%{y}%%  `      | as written          | as written            | as written          |
@@ -2150,13 +2159,15 @@ directive, which stay, and a U+0085 at the end, which stays; a U+0085 after the
 directive has the one space before it. An `accTitle:` or `accDescr:` line has
 one space after the directive there too, and keeps the whitespace at its end. A
 title or such a line that starts with two directives and holds text after them
-has one space between them and one after the second. Where whitespace stands
-between the two, the whitespace at the end stays (`title %%{x}%%  %%{y}%%  T  `
-is printed `title %%{x}%% %%{y}%% T  `); where they touch, a title loses it
-(`title %%{x}%%%%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T`) and an
-`accTitle:` or `accDescr:` line keeps it. The directive is a block comment
-between the keyword and the text, and Prettier prints one space on each side of
-a block comment between two things (see
+has one space after the second, and between the two where whitespace stands
+there; directives that touch stay touching (see
+[Directives that touch each other](./compatibility.md#directives-that-touch-each-other)).
+Where whitespace stands between the two, the whitespace at the end stays
+(`title %%{x}%%  %%{y}%%  T  ` is printed `title %%{x}%% %%{y}%% T  `); where
+they touch, a title loses it (`title %%{x}%%%%{y}%%  T  ` is printed
+`title %%{x}%%%%{y}%% T`) and an `accTitle:` or `accDescr:` line keeps it. The
+directive is a block comment between the keyword and the text, and Prettier
+prints one space on each side of a block comment between two things (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 A title of directives and spaces or a tab only stays as written.
 
@@ -3199,17 +3210,58 @@ treeview/directives/before-unprefixed-box-root]
 
 [corpus fixture: treeview/directive-icon-parts-parts]
 
-No space is added after a directive that starts a row of a treeView drawn with
-box characters: `%%{init: {}}%%└── "b"` stays touching. From the second row on,
-a space there indents the row, and mermaid.js draws another figure. It rejects a
-space before a first row without a branch prefix, as `%%{init: {}}%%root`.
-Before a first row with a prefix it draws the same figure, but the row keeps the
-form of the others, since rows of one shape printed in two forms by their place
-would be harder to read.
+From the second row on of a treeView drawn with box characters, no space is
+added after a directive that starts a row: `%%{init: {}}%%└── "b"` stays
+touching, since a space there indents the row, and mermaid.js draws another
+figure. A first row without a branch prefix, as `%%{init: {}}%%root`, stays
+touching too: mermaid.js rejects a space before it. Before the prefix of the
+first row, one space stands, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives beside a
+directive that starts a line, where the drawing is read the same with it. The
+first branch column that is not zero is the width that every column is divided
+by (see the specification,
+[Columns and prefix indentation](../../spec/docs/diagrams/treeview.md#columns-and-prefix-indentation)),
+so where no earlier line holds such a column, the space makes the column of the
+first row that width. Columns that the former width rounds to one level, as 4
+and 5 with a width of 4, are then two levels, so that a row can move under
+another, and a line of a value that holds a branch can take another indentation.
+In such a drawing the row stays as written. Directives that touch each other
+stay touching (see
+[Directives that touch each other](./compatibility.md#directives-that-touch-each-other)).
+In a row that is kept as written, a run between two of them becomes one space
+where the row takes the space; in a drawing whose branches the printer draws,
+the directives before the first row touch each other, and only the space before
+the prefix is added. Whitespace that rule 1 gives no form, as a no-break space,
+stays as written, and so does a directive that a comment precedes on its line.
 
 [fixture: treeview/directives/at-the-start-of-a-box-row-kept] [fixture:
-treeview/directives/at-the-start-of-the-first-box-row-kept] [fixture:
-treeview/directives/before-unprefixed-box-root]
+treeview/directives/before-unprefixed-box-root] [fixture:
+treeview/directives/at-the-start-of-the-first-box-row-spaced] [fixture:
+treeview/directives/at-the-start-of-the-first-box-row-run-collapsed] [fixture:
+treeview/directives/at-the-start-of-the-first-box-row-pair-touching] [fixture:
+treeview/directives/at-the-start-of-the-first-box-row-pair-runs-collapsed]
+[fixture:
+treeview/directives/at-the-start-of-the-first-box-row-after-other-lines]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-multiline]
+[fixture: treeview/directives/at-the-start-of-an-indented-first-box-row]
+[fixture:
+treeview/directives/at-the-start-of-the-first-box-row-uneven-columns-kept]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-uneven-run-kept]
+[fixture:
+treeview/directives/at-the-start-of-the-first-box-row-before-a-value-line-kept]
+[fixture: treeview/directives/at-the-start-of-a-redrawn-first-box-row-spaced]
+[fixture: treeview/directives/at-the-start-of-a-redrawn-first-box-row-pair]
+[fixture:
+treeview/directives/at-the-start-of-a-redrawn-first-box-row-before-a-value-line]
+[fixture:
+treeview/directives/at-the-start-of-the-first-box-row-before-a-shallower-unprefixed-row-kept]
+[fixture:
+treeview/directives/at-the-start-of-the-first-box-row-before-a-deeper-unprefixed-row]
+[fixture:
+treeview/directives/at-the-start-of-the-first-box-row-after-a-value-with-a-branch]
+[test: a no-break space after a directive at the start of the first row of a box
+drawing] [test: a directive after a comment on the line of the first row of a
+box drawing]
 
 Input (escaped): `"treeView-beta\nA%%{init: {}}%%B\n"`.
 
