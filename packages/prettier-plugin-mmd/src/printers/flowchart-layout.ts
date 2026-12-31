@@ -36,6 +36,7 @@ import {
   type TextEdit,
 } from "./layout.ts"
 import {
+  isBeforeHeadingSuffix,
   isDroppedSemicolon,
   keepsStyleTerminator,
   lineStartOf,
@@ -260,7 +261,20 @@ export function layoutSubgraphHeader(
       { range: [runStart, keptEnd], replacement: " " },
     ])
   }
-  return { atoms, rules, outdented: closers, lineBreaks: "joined" }
+  return {
+    atoms,
+    rules,
+    outdented: closers,
+    lineBreaks: "joined",
+    omittedRanges: findTokensBetween(source, subgraph.range[0], headerEnd)
+      .filter(
+        (token) =>
+          token.type === "IgnoredSemicolon" &&
+          isBeforeHeadingSuffix(source, token.range[0]) &&
+          isDroppedSemicolon(source, token.range[0]),
+      )
+      .map((token) => token.range),
+  }
 }
 
 /**

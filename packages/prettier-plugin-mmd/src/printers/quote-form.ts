@@ -1706,6 +1706,20 @@ function linkLabelText(text: string): string | undefined {
 }
 
 /**
+ * The label of a link of an agentflow diagram between `|`: a text of
+ * `linkLabelText`, or one that also holds a `/` after its start and no `%%`,
+ * which the lexer rejects between `|` without quotes (docs/agentflow.md, Edge
+ * labels).
+ */
+function pipedAgentflowLabelText(text: string): string | undefined {
+  if (!text.includes("/")) return linkLabelText(text)
+  return text.includes("%%") ||
+    linkLabelText(text.replaceAll("/", ".")) === undefined
+    ? undefined
+    : text
+}
+
+/**
  * The title of a subgraph between brackets: a text of `labelText` in which a
  * tab counts as a space. The brackets show where the title starts and where it
  * ends, so a tab between its words needs no quotes, and the versions that count
@@ -1957,7 +1971,7 @@ const quoteRules: Readonly<
   },
   AgentflowLink: {
     label: [
-      bare(linkLabelText, { when: isPipedLabel }),
+      bare(pipedAgentflowLabelText, { when: isPipedLabel }),
       bare(solidLinkLabelText, { when: isSolidArrowLabel }),
     ],
   },
@@ -2197,6 +2211,19 @@ function keptLinesOfSource(source: Source): KeptLines | null {
   return kept
 }
 
+/** The text written at `start` without the `;` that the line rule ignores. */
+function withoutIgnoredSemicolons(
+  source: Source,
+  start: number,
+  written: string,
+): string {
+  let result = ""
+  for (let index = 0; index < written.length; index++) {
+    if (!source.ignoredSemicolons.has(start + index)) result += written[index]
+  }
+  return result
+}
+
 /**
  * Whether the line of an offset is one that the printer writes as it is, or
  * keeps whole, because of a `;` or a number that the lexer reads with what
@@ -2216,7 +2243,8 @@ function isKept(source: Source, offset: number): boolean {
   return (
     (kept === null
       ? holdsSemicolonOrPercents(source, findUnkeptPrintedLine(source, offset))
-      : (kept.joined.has(line) &&
+      : (source.root.diagramType !== "usecase" &&
+          kept.joined.has(line) &&
           !(
             kept.ownIndentation?.has(line) !== true &&
             keptForDirectiveSemicolons(source, line, offset)
@@ -2820,9 +2848,13 @@ function respell(
         stringEnd = start + closing + 1
       }
     }
-  } else if (typeof content === "string" && written !== content) {
+  } else if (
+    typeof content === "string" &&
+    withoutIgnoredSemicolons(source, writtenStart, written) !== content
+  ) {
     // A directive or a comment region inside the text is no part of its
-    // value.
+    // value. A `;` that the line rule ignores is none either, and stays
+    // ignored between quotes.
     return
   }
   // The printer writes the runs of spaces and tabs of some texts as one space,

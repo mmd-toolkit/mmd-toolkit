@@ -495,7 +495,7 @@ What stands in the gap beside the `,` is treated as in
 are printed in the case shown there (`PARTICIPANT A` is `participant A`, `NOTE`
 is `Note`, `LOOP` is `loop`). mermaid.js reads them in any case and the Db is
 the same. A keyword that the table does not list keeps the case in which it is
-written (`Note LEFT of A`).
+written (`PROPERTIES`).
 
 [fixture: whitespace-between-tokens/keyword-case-one-form] [fixture:
 keyword-case/statements-one-form] [fixture: keyword-case/blocks-one-form]
@@ -547,7 +547,7 @@ Output
 ```mmd
 sequenceDiagram
   participant A
-  Note LEFT of A: x
+  Note left of A: x
   participant B as Bob
   loop x
     A ->> B: y
@@ -938,10 +938,10 @@ ignores after a form feed]
 The keywords of the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)
 are printed in the case shown there: `ACTOR`, `AUTONUMBER`, `ACTIVATE`,
-`DEACTIVATE`, `BOX`, `CREATE`, `DESTROY`, `LINK`, `LINKS`, `OVER`, `RIGHT`,
-`AS`, and `OF` in the statements, and `ALT`, `ELSE`, `OPT`, `PAR`, `AND`,
-`CRITICAL`, `OPTION`, `BREAK`, `RECT`, `LOOP`, and `END` in the blocks are
-printed in lower case, and `NOTE` is printed `Note`.
+`DEACTIVATE`, `BOX`, `CREATE`, `DESTROY`, `LINK`, `LINKS`, `OVER`, `LEFT`,
+`RIGHT`, `AS`, and `OF` in the statements, and `ALT`, `ELSE`, `OPT`, `PAR`,
+`AND`, `CRITICAL`, `OPTION`, `BREAK`, `RECT`, `LOOP`, and `END` in the blocks
+are printed in lower case, and `NOTE` is printed `Note`.
 
 [fixture: keyword-case/statements-one-form] [fixture:
 keyword-case/statements-one-form-2] [fixture: keyword-case/blocks-one-form]
