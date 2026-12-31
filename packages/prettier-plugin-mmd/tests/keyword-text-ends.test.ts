@@ -5616,7 +5616,7 @@ describe("a U+2028 or U+2029 before the directive of a title of a directive and 
                   expected =
                     (type.name === "a treemap" || type.name === "a treeView") &&
                     "rejectedAsALineBreak" in follow
-                      ? `${type.printedHeader}\n${type.indent}title\n${touching ? "%%{x}%%%% c" : "%%{x}%% %% c"}\n${follow.text.includes("%%{y}%%") ? "%%{y}%%\n" : ""}`
+                      ? `${type.printedHeader}\n${type.indent}title\n${touching && type.name === "a treeView" ? "%%{x}%%%% c" : "%%{x}%% %% c"}\n${follow.text.includes("%%{y}%%") ? "%%{y}%%\n" : ""}`
                       : await formatMermaid(
                           input.replace(` ${character}${gap}`, "\n"),
                         )

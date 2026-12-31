@@ -54571,17 +54571,17 @@ const keptLineCommentRegionExamples: readonly (readonly [
   [
     "treemap: a title that ends with a `;`, a space, U+2028, a directive, two spaces, a comment, and an empty line",
     'treemap\ntitle T; \u2028 %%{x}%%  %% c\n\n"A":1\n',
-    'treemap\ntitle T;\n%%{x}%%%% c\n\n  "A": 1\n',
+    'treemap\ntitle T;\n%%{x}%% %% c\n\n  "A": 1\n',
   ],
   [
     "treemap: a title that ends with a `;`, a space, U+2029, a directive, two spaces, a comment, and an empty line",
     'treemap\ntitle T; \u2029 %%{x}%%  %% c\n\n"A":1\n',
-    'treemap\ntitle T;\n%%{x}%%%% c\n\n  "A": 1\n',
+    'treemap\ntitle T;\n%%{x}%% %% c\n\n  "A": 1\n',
   ],
   [
     "treemap: an accTitle that ends with a `;`, U+2028, a directive, two spaces, a comment, and an empty line",
     'treemap\naccTitle: T;\u2028%%{x}%%  %% c\n\n"A":1\n',
-    'treemap\naccTitle: T;\n%%{x}%%%% c\n\n  "A": 1\n',
+    'treemap\naccTitle: T;\n%%{x}%% %% c\n\n  "A": 1\n',
   ],
   [
     "treemap: a title with a `;` inside, U+2028, a directive, three spaces, and a comment",
@@ -59641,7 +59641,7 @@ const valueLineBeforeACommentLineExamples: readonly (readonly [
   [
     "a title or an accessibility line before a comment line that no text follows: a treemap title that ends in an ignored `;`",
     'treemap\ntitle style:#x; \u2028 %%{x}%%  %% c\n\n"A":1\n',
-    'treemap\ntitle style:#x;\n%%{x}%%%% c\n\n  "A": 1\n',
+    'treemap\ntitle style:#x;\n%%{x}%% %% c\n\n  "A": 1\n',
   ],
   [
     "a title or an accessibility line before a comment line that no text follows: a treeView keeps the line before two directives with whitespace between them",

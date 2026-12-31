@@ -2624,6 +2624,62 @@ function followsKeptSpaceBeforeColon(source: Source, offset: number): boolean {
 }
 
 /**
+ * Where the line of the comment at `offset` starts, where only directives, and
+ * the spaces and tabs beside them, stand before it on its line and mermaid.js
+ * removes it as a comment line once the spaces and tabs at its end are left out
+ * (see `isCommentLine`).
+ */
+function startOfDirectiveCommentLine(
+  source: Source,
+  offset: number,
+): number | undefined {
+  const { comments } = source.root
+  const comment =
+    comments[findFirstIndex(comments, ({ range }) => range[0] >= offset)]
+  let position = offset
+  let holdsDirective = false
+  for (;;) {
+    while (isSpaceOrTab(source.text[position - 1])) position--
+    const directive = findDirectiveEndingAt(source, position)
+    if (directive === undefined) break
+    holdsDirective = true
+    position = directive.range[0]
+  }
+  const before = source.text[position - 1]
+  return holdsDirective &&
+    comment?.range[0] === offset &&
+    (position === 0 || before === "\n" || isLineSeparator(before)) &&
+    isCommentLine(source.text, source.root, comment) &&
+    !trimsToBarePercents(source, comment, isSpaceOrTab)
+    ? position
+    : undefined
+}
+
+/**
+ * The parts of the whitespace from `start` to `end`, before a row of a treemap,
+ * that its indentation supplies: all but the lines of a comment that follows
+ * only directives, which keep the space before the comment (docs/treemap.md,
+ * Carried indentation).
+ */
+export function rangesAroundDirectiveCommentLines(
+  source: Source,
+  start: number,
+  end: number,
+): Range[] {
+  const ranges: Range[] = []
+  let from = start
+  for (const item of findTriviaBetween(source, start, end)) {
+    if (item.type !== "Comment") continue
+    const lineStart = startOfDirectiveCommentLine(source, item.range[0])
+    if (lineStart === undefined) continue
+    if (from < lineStart) ranges.push([from, lineStart])
+    from = item.range[1]
+  }
+  ranges.push([from, end])
+  return ranges
+}
+
+/**
  * Whether a line starts between `end` and the comment at `offset`, or between
  * `end` and the directives that stand right before the comment. A line break in
  * a directive starts no such line.
@@ -2709,6 +2765,12 @@ function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
     // A line that starts after the statement is printed with no space in it,
     // and a U+0085 before the comment is kept as the title is written with it.
     if (source.text[offset - 1] === "\u0085") return true
+    // Such a `%%` of a treemap follows no header and no node on its line.
+    if (
+      body.type === "TreemapDiagram" &&
+      startOfDirectiveCommentLine(source, offset) !== undefined
+    )
+      return false
     return !(
       statement !== undefined &&
       !startsALineWithDirectives(
