@@ -7839,17 +7839,18 @@ does not leave out, where a directive stands between the `,` that starts a style
 and its `:`, with only spaces and tabs around it, where a style is all
 whitespace, and where its line holds a `;` of its own (see
 [Lines that hold a `;`](#lines-that-hold-a-)). The formatter leaves such a
-character out beside the `:` of a style of a `style` statement of a state
-diagram ([Line separators](./state.md#line-separators)), among the spaces and
-tabs at the ends of a style of a `classDef` statement of a block diagram
+character out beside the `:` of a style of a `style` statement and beside a `,`
+between two styles of a `classDef` or a `style` statement of a state diagram
+([Line separators](./state.md#line-separators)), among the spaces and tabs at
+the ends of a style of a `classDef` statement of a block diagram
 ([Styles](./block.md#styles)), and where it ends the last style of a statement
 of an ER diagram
 ([Semicolons](./er.md#semicolons-at-the-end-of-a-style-statement)).
 
-[test: U+2029 after the colon of a style statement of a state] [test: U+2028 and
-U+2029 beside the comma of a block classDef statement] [test: ER a style that no
-semicolon ends is printed with its color in lower case once the U+2028 is
-dropped]
+[test: U+2029 after the colon of a style statement of a state] [test: U+2028
+before the comma of a state classDef statement] [test: U+2028 and U+2029 beside
+the comma of a block classDef statement] [test: ER a style that no semicolon
+ends is printed with its color in lower case once the U+2028 is dropped]
 
 A directive in the gap before the first style is placed as under
 [Directives](./flowchart.md#directives). A directive after the last style is no

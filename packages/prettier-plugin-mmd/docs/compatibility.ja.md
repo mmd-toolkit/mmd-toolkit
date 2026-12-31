@@ -7961,7 +7961,8 @@ state 図の `style` で、スタイルに 2 つ目の `:` がない行では、
 周りが空白とタブだけのディレクティブがある場合、スタイルが全部空白の場合、
 行に自分の `;` がある場合です（[`;` を含む行](#-を含む行)を参照してください）。
 整形ツールがこの文字を取り除く場所は、3 つあります。
-state 図の `style` 文では、スタイルの `:` の隣です。
+state 図では、`style` 文のスタイルの `:` の隣と、
+`classDef` 文と `style` 文の 2 つのスタイルの間の `,` の隣です。
 block 図の `classDef` 文では、スタイルの両端の空白とタブの間です。
 ER 図では、文の最後のスタイルの終わりです。
 それぞれ、[state 図の行区切り文字](./state.ja.md#行区切り文字)、
@@ -7969,6 +7970,7 @@ ER 図では、文の最後のスタイルの終わりです。
 [ER 図のセミコロン](./er.ja.md#スタイル文の末尾のセミコロン)を参照してください。
 
 [test: U+2029 after the colon of a style statement of a state]
+[test: U+2028 before the comma of a state classDef statement]
 [test: U+2028 and U+2029 beside the comma of a block classDef statement]
 [test: ER a style that no semicolon ends is printed with its color in lower case once the U+2028 is dropped]
 

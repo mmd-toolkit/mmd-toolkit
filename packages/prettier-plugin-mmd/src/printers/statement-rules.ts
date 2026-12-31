@@ -743,13 +743,15 @@ export function normalizeStyleList(
   use: StyleListUse = {},
 ): readonly TextEdit[] {
   // An insertion at the edge of an atom is the business of the gap rules.
-  const applied = styleListEdits(source, statement, use).filter((edit) =>
-    atoms.some((atom) =>
-      edit.range[0] === edit.range[1]
-        ? atom.start < edit.range[0] && edit.range[0] < atom.end
-        : atom.start <= edit.range[0] && edit.range[1] <= atom.end,
-    ),
-  )
+  const applied = styleListEdits(source, statement, use).filter((edit) => {
+    const [from, to] = edit.range
+    // The atoms are in source order and do not overlap.
+    const atom = atoms.at(findFirstIndex(atoms, (item) => item.end >= to))
+    if (atom === undefined) return false
+    return from === to
+      ? atom.start < from && from < atom.end
+      : atom.start <= from && to <= atom.end
+  })
   replaceInAtoms(source, atoms, applied)
   return applied
 }
