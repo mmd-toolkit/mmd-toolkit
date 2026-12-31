@@ -1353,14 +1353,14 @@ export const usecaseCases: readonly UsecaseCase[] = [
     name: "usecase: U+2028, a comment that ends in a semicolon, and an empty line after an accDescr line whose text holds an ignored semicolon",
     id: "usecase/line-terminators/accdescr-u2028-comment-semicolon-ignored-semicolon",
     input: "usecase-beta\naccDescr: style:#x;\u2028 %% c;\n\nactor B\n",
-    output: "usecase-beta\n  accDescr: style:#x;\n  %% c;\n\n  actor B\n",
+    output: "usecase-beta\n  accDescr: style:#x\n  %% c;\n\n  actor B\n",
     options: {},
   },
   {
     name: "usecase: spaces, U+2028, a comment, and an empty line after an accTitle line whose text holds an ignored semicolon",
     id: "usecase/line-terminators/acctitle-spaces-u2028-comment-ignored-semicolon",
     input: "usecase-beta\naccTitle: style:#x;   \u2028 %% c\n\nactor B\n",
-    output: "usecase-beta\n  accTitle: style:#x;\n  %% c\n\n  actor B\n",
+    output: "usecase-beta\n  accTitle: style:#x\n  %% c\n\n  actor B\n",
     options: {},
   },
   {
@@ -1375,7 +1375,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     id: "usecase/line-terminators/accdescr-spaces-u2028-comment-runs-ignored-semicolon",
     input:
       "usecase-beta\naccDescr: a   b style:#x  ;   \u2028%% c\n\nactor B\n",
-    output: "usecase-beta\n  accDescr: a b style:#x;\n  %% c\n\n  actor B\n",
+    output: "usecase-beta\n  accDescr: a b style:#x\n  %% c\n\n  actor B\n",
     options: {},
   },
   {
@@ -1383,7 +1383,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     id: "usecase/line-terminators/acctitle-spaces-u2028-comment-runs-ignored-semicolon",
     input:
       "usecase-beta\naccTitle: a   b style:#x  ;   \u2028%% c\n\nactor B\n",
-    output: "usecase-beta\n  accTitle: a   b style:#x;\n  %% c\n\n  actor B\n",
+    output: "usecase-beta\n  accTitle: a   b style:#x\n  %% c\n\n  actor B\n",
     options: {},
   },
   {

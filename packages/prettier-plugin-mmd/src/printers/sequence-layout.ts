@@ -259,6 +259,7 @@ export function layoutSequenceStatement(
   const atoms = collectAtoms(source, start, end, values, [
     ...tail,
     ...nameBlock,
+    ...findTextJoinedAfterWrap(source, statement),
     ...(statement.type === "SequenceMessageStatement"
       ? findNameGaps(source, statement)
       : []),
@@ -288,6 +289,33 @@ export function layoutSequenceStatement(
     lineBreaks: "joined",
     ...(endsWithAlias ? { keptSeparatorGaps: new Set([lastAtom.start]) } : {}),
   }
+}
+
+/**
+ * The text of a message or a note where a comment line joins its `wrap:` or
+ * `nowrap:` to what follows: the whole of it stays as written, as the text
+ * from the comment line on does, and takes no indentation (docs/sequence.md,
+ * Line separators).
+ */
+function findTextJoinedAfterWrap(
+  source: Source,
+  statement: SequenceSimpleStatement,
+): Atom[] {
+  if (
+    (statement.type !== "SequenceMessageStatement" &&
+      statement.type !== "SequenceNoteStatement") ||
+    statement.text === null ||
+    statement.text.wrap === null ||
+    statement.text.value === null ||
+    !holdsJoiningRegion(
+      source,
+      statement.text.range[0],
+      statement.text.value.range[0],
+    )
+  )
+    return []
+  const [start, end] = statement.text.range
+  return [{ start, end }]
 }
 
 /**

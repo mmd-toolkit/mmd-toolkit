@@ -3299,6 +3299,7 @@ export type WrittenStretchRules<Statement extends Positioned> =
   StretchRules<Statement> &
     Pick<
       BlockRules<Statement>,
+      | "kept"
       | "keptHeaders"
       | "keepsOpeningLine"
       | "printsBlocksAroundVerbatimLines"
@@ -3374,7 +3375,17 @@ function printsAsWritten<Statement extends Positioned>(
   covered: readonly Statement[],
 ): boolean {
   const ranges = rangesOutsideBodies(source, rules, stretch, covered)
-  const last = covered.at(-1)
+  const closing = findClosingLineBlock(source, rules, covered)
+  // A block that is all of its stretch but for what follows its closing on the
+  // line of the closing, as the `;` of `end;`: the comment lines that join
+  // lines before that line are printed by the layouts of the block and of its
+  // body, as where nothing follows the closing (docs/compatibility.md, A
+  // comment line after U+2028 or U+2029).
+  const printsRegionsByLayout =
+    closing !== undefined &&
+    closing.block === covered[0] &&
+    covered.length > 1 &&
+    holdsRegionsOnlyBefore(source, stretch, closing.closingStart)
   return (
     (stretch.start === blockStart && rules.keepsOpeningLine === "verbatim") ||
     (ranges.some(([start, end]) =>
@@ -3388,20 +3399,70 @@ function printsAsWritten<Statement extends Positioned>(
             stretch,
             covered,
           )
-        : last !== undefined &&
-          rules.holdsStatements(last) &&
-          holdsOnlyEdgeVerbatimLines(source, kept, stretch.start, last))) ||
-    ranges.some(([start, end]) =>
-      holdsJoiningRegion(
-        source,
-        start,
-        end,
-        (region) =>
-          rules.joiningRegionsPrintedAsWritten !== true ||
-          rules.joiningRegionPrintedByLayout?.(region) === false,
-      ),
-    )
+        : closing !== undefined &&
+          (closing.block === covered.at(-1) || printsRegionsByLayout) &&
+          holdsOnlyEdgeVerbatimLines(
+            source,
+            // The lines that the comment lines of the body keep are the
+            // business of the body there.
+            printsRegionsByLayout
+              ? completeKeptLines(source, rules.kept, false)
+              : kept,
+            stretch.start,
+            closing.block,
+          ))) ||
+    (!printsRegionsByLayout &&
+      ranges.some(([start, end]) =>
+        holdsJoiningRegion(
+          source,
+          start,
+          end,
+          (region) =>
+            rules.joiningRegionsPrintedAsWritten !== true ||
+            rules.joiningRegionPrintedByLayout?.(region) === false,
+        ),
+      ))
   )
+}
+
+/**
+ * The last statement of a stretch that holds statements, and where the line of
+ * its closing starts, where every statement after it starts on that line; or
+ * undefined.
+ */
+function findClosingLineBlock<Statement extends Positioned>(
+  source: Source,
+  rules: WrittenStretchRules<Statement>,
+  covered: readonly Statement[],
+): { readonly block: Statement; readonly closingStart: number } | undefined {
+  let index = covered.length - 1
+  while (index >= 0 && !rules.holdsStatements(covered[index])) index--
+  if (index < 0) return undefined
+  const block = covered[index]
+  const closer = findTokenEndingBefore(source, block.range[1])
+  if (closer === undefined) return undefined
+  const closingStart = lineStartOf(source, closer.range[0])
+  return covered
+    .slice(index + 1)
+    .every(({ range }) => lineStartOf(source, range[0]) === closingStart)
+    ? { block, closingStart }
+    : undefined
+}
+
+/**
+ * Whether the stretch holds comment lines that join lines, and none of them
+ * joins a line to the line that starts at `line`, or that line or a later one
+ * to another.
+ */
+function holdsRegionsOnlyBefore(
+  source: Source,
+  { start, end }: Stretch,
+  line: number,
+): boolean {
+  const regions = source.joiningRegions.filter(
+    ({ comment }) => start <= comment.range[0] && comment.range[0] < end,
+  )
+  return regions.length > 0 && regions.every((region) => region.end < line)
 }
 
 /**
