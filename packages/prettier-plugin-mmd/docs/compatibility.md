@@ -7038,7 +7038,7 @@ agentflow/single-space-gaps/link-style-stroke-after-comma-hand-drawn-kept]
 [fixture:
 flowchart/whitespace-between-tokens/link-style-stroke-after-comma-with-a-flowchart-look-kept]
 [fixture:
-agentflow/single-space-gaps/link-style-stroke-after-comma-with-a-agentflow-look-kept]
+agentflow/single-space-gaps/link-style-stroke-after-comma-with-an-agentflow-look-kept]
 [fixture:
 flowchart/whitespace-between-tokens/link-style-stroke-after-comma-unloaded-frontmatter-kept]
 [fixture:
