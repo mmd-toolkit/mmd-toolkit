@@ -1282,6 +1282,14 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
   Prettier も、同じように意味を持たない GraphQL の引数のコンマを落とす。
   コンマだけの一覧は、コンマ 1 つにする。
   文には一覧が要るからである。
+  閉じていないディレクティブを終わらせるコンマは残す。
+- agentflow 図の `class` 文の一覧では、空の項目をそのコンマごと落とす。
+  `class ,A,,B, c` は `class A,B c` になる。
+  このようなコンマは何も区切っていない。
+  Prettier も、同じように意味を持たない GraphQL の引数のコンマを落とす。
+  コンマだけの一覧は、コンマ 1 つにする。
+  文には一覧が要るからである。
+  閉じていないディレクティブを終わらせるコンマは残す。
 - gitGraph の commit のメッセージを裸の文字列で書いた形は、
   `msg:` の後に印字する。
   `commit "fix"` は `commit msg: "fix"` になる。
@@ -1337,10 +1345,12 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     flowchart/multi-line-values/accdescr-block-opener-comment-mark-trailing-dropped]
 
   - 括弧を移すと、行の規則が無視する `;` が変わるブロック。
-    キーワードがほかの文と同じ行で後に続き、
+    キーワードが、同じ行に残るほかの文の後に続き、
     `{` の行に無視される `;` があるものと、
     `}` の行で `}` の後に無視される `;` があって、それがその場に残るか、
-    `}` より前の別の `;` の後にあるものである（詳しくは
+    `}` より前の別の `;` の後にあるものである。
+    `}` の後の `;` は、
+    自分の行に移る文より前にあるものだけを数える（詳しくは
     [`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 
     [fixture:
@@ -1350,7 +1360,21 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-directive]
     [fixture:
+    state/multi-line-values/accdescr-block-braces-moved-before-split-statement-with-a-semicolon]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-kept-semicolon-before-split-statement]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-after-split-statement-with-a-semicolon]
+    [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-after-directive]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-after-a-block-whose-line-does-not-split]
+    [fixture:
+    agentflow/multiline-statements-and-values/accdescr-block-braces-kept-after-a-block-whose-line-does-not-split]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-after-a-statement-a-word-keeps]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-after-an-empty-style-before-empty-blocks]
 
     括弧を移すと、ほかの文のある行から `;` がなくなり、
     その行に文をまとめておく `;` がほかにないブロックも、書かれたまま残す。
@@ -1358,7 +1382,7 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     移すと、もう一度の整形で文が分かれるためである。
     整形が自分の行に置く `end` と、sequence の図の `else`、`and`、`option` は、
     この文に数えない。
-    ブロックの後ろで自分の行に移る文も数えない（詳しくは、
+    ブロックの前か後ろの文は、ブロックと別の行に分かれるなら数えない（詳しくは、
     [`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 
     [fixture:
@@ -1380,6 +1404,8 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     [fixture:
     er/multi-line-values/accdescr-block-braces-moved-before-split-end] [fixture:
     state/multi-line-values/accdescr-block-braces-moved-before-split-statement]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-after-split-statement]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-before-directive-and-moved-end]
     [fixture:
@@ -1422,12 +1448,6 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
   詳しくは
   [2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
   を参照してください。
-- agentflow 図の `class` 文の一覧では、空の項目をそのコンマごと落とす。
-  `class ,A,,B, c` は `class A,B c` になる。
-  このようなコンマは何も区切っていない。
-  Prettier も、同じように意味を持たない GraphQL の引数のコンマを落とす。
-  コンマだけの一覧は、コンマ 1 つにする。
-  文には一覧が要るからである。
 - agentflow 図のヘッダの `<` と `^` は、
   agentflow のヘッダの例がどれも語を書かない向きである。
   この 2 つは、`>` と `v` を規則 3 が `LR` と `TB` にするのと同じく、
@@ -1577,6 +1597,10 @@ Db を変えても描くものを変えない整形は、例外とする。
   が定める。
 - Gantt 図の日付の書式の末尾の U+2028 と U+2029。
   [行区切り文字](./gantt.ja.md#行区切り文字) が定める。
+- テキストの終わりのコメント行が続く、
+  Gantt 図と user journey のセクション名の末尾の U+2028 と U+2029。
+  [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+  が定める。
 - タイトル、Gantt 図の日付の書式と軸の書式と、
   `off` でも空白だけでもない今日のマーカー、C4 図の説明の、
   先頭と末尾の空白とタブ。
@@ -1592,11 +1616,11 @@ Db を変えても描くものを変えない整形は、例外とする。
   先頭にあるディレクティブの後の空白。
   [同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
   が定める。
-- 説明ブロックの行の行末の空白とタブ。
+- 説明ブロックの行の行末の空白、タブ、フォームフィード。
   [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
   が定める。
-- subgraph か flow が説明から取るメンバーの、行の字下げ、行末の空白とタブ、
-  続く空行の数、1 行のテキストの中の空白とタブの連なりと、
+- subgraph か flow が説明から取るメンバーの、行の字下げ、行末の空白、タブ、
+  フォームフィード、続く空行の数、1 行のテキストの中の空白とタブの連なりと、
   同じ subgraph か flow のもの、前の subgraph か flow のもの、
   または `global` の本文のものと同じになったメンバーが載らないこと。
   [subgraph か flow の中の説明ブロック](./compatibility.ja.md#subgraph-か-flow-の中の説明ブロック)

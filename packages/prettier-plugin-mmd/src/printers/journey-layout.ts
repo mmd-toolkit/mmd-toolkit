@@ -1,7 +1,6 @@
 import type {
   JourneyAccDescrBlockStatement,
   JourneyStatement,
-  JourneyTitleStatement,
   JourneyTaskStatement,
   Node,
 } from "@mmd-toolkit/ast"
@@ -18,6 +17,7 @@ import {
   type TextEdit,
 } from "./layout.ts"
 import {
+  findEndBeforeSeparatorOfLastComment,
   findKeptBreaks,
   gapKeepsLineBreak,
   holdsJoiningRegion,
@@ -25,6 +25,8 @@ import {
   spansKeptBreaks,
 } from "./kept-lines.ts"
 import {
+  findContinuedTextStart,
+  isIndentation,
   spaceDirectivesEndingText,
   accessibilityRules,
   titleGapRule,
@@ -37,6 +39,7 @@ import {
 } from "./journey-alignment.ts"
 import type { JourneyColons } from "./journey-alignment.ts"
 import {
+  cutNodesAt,
   isReachedByWhiteSpace,
   semicolonTailEdits,
   spaceRunEdits,
@@ -92,7 +95,24 @@ export function findJourneyPrintedEnd(
 ): number {
   const remainder = findBlankRemainder(source, statement)
   if (remainder !== null) return remainder.end
-  return findTitleTail(source, statement)?.end ?? statement.range[1]
+  return (
+    findSeparatedEnd(source, statement) ??
+    findTitleTail(source, statement)?.end ??
+    statement.range[1]
+  )
+}
+
+/**
+ * Where a section ends before the U+2028 or U+2029 that a last comment line
+ * follows. Its name draws nothing with it.
+ */
+function findSeparatedEnd(
+  source: Source,
+  statement: JourneyStatement,
+): number | undefined {
+  return statement.type === "JourneySectionStatement"
+    ? findEndBeforeSeparatorOfLastComment(source, statement.range)
+    : undefined
 }
 
 /**
@@ -271,10 +291,11 @@ export function endsWithNeededWhitespace(statement: JourneyStatement): boolean {
 export function layoutJourneyStatement(
   source: Source,
   statement: JourneyStatement,
-  end: number,
+  statementEnd: number,
   colons: JourneyColons,
 ): AtomLayout {
   const start = statement.range[0]
+  const end = findSeparatedEnd(source, statement) ?? statementEnd
   if (statement.type === "JourneyAccDescrBlockStatement") {
     return layoutDescriptionBlock(source, statement, end, journeyValueNodeTypes)
   }
@@ -305,13 +326,19 @@ export function layoutJourneyStatement(
     end,
     // The line breaks, comments, and directives that start a title on a later
     // line stand between it and its keyword, as before an accessibility title.
-    collectValueNodes(statement, journeyValueNodeTypes).map((value) =>
-      statement.type === "JourneyTitleStatement" && keepsLineBreaks
-        ? {
-            ...value,
-            range: [findTitleTextStart(source, statement), value.range[1]],
-          }
-        : value,
+    cutNodesAt(
+      collectValueNodes(statement, journeyValueNodeTypes).map((value) =>
+        statement.type === "JourneyTitleStatement" && keepsLineBreaks
+          ? {
+              ...value,
+              range: [
+                findContinuedTextStart(source, statement.value.range),
+                value.range[1],
+              ],
+            }
+          : value,
+      ),
+      end,
     ),
     [],
   )
@@ -329,7 +356,7 @@ export function layoutJourneyStatement(
     statement.type === "JourneyTitleStatement"
       ? [
           keepsLineBreaks
-            ? findTitleTextStart(source, statement)
+            ? findContinuedTextStart(source, statement.value.range)
             : statement.value.range[0],
           statement.value.range[1],
         ]
@@ -555,32 +582,4 @@ function taskRules(
     }
   }
   return rules
-}
-
-/** Where the text of a title starts that a later line holds. */
-function findTitleTextStart(
-  source: Source,
-  statement: JourneyTitleStatement,
-): number {
-  let [position] = statement.value.range
-  for (;;) {
-    const [trivia] = findTriviaBetween(source, position, position + 1)
-    if (trivia?.range[0] === position) position = trivia.range[1]
-    else if (isBreakOrBlank(source.text[position])) position++
-    else return position
-  }
-}
-
-/** Whether a character is a space, a tab, or a part of a line break. */
-function isBreakOrBlank(character: string): boolean {
-  return isSpaceOrTab(character) || character === "\n" || character === "\r"
-}
-
-/** Whether an atom at or after `from` holds spaces and tabs only. */
-function isIndentation(source: Source, atom: Atom, from: number): boolean {
-  if (atom.start < from) return false
-  for (let position = atom.start; position < atom.end; position++) {
-    if (!isSpaceOrTab(source.text[position])) return false
-  }
-  return true
 }

@@ -650,11 +650,9 @@ export function findErSemicolonLines(source: Source): ReadonlySet<number> {
 /**
  * Finds the kept lines of an ER diagram, whose statements stay together
  * (docs/er.md, Statements one per line and Semicolons): the lines that hold
- * a `;` (see `findErSemicolonLines`), the line of a subgraph header that is
- * followed by empty description blocks, which are the first statements of the
- * body and stand on the line of the header (docs/er.md, Subgraphs), and the
- * lines of the `accTitle` and `accDescr` statements that keep the first
- * column (see `findAccessibilityLines`). A line that a `;` decides the end of
+ * a `;` (see `findErSemicolonLines`), and the lines of the `accTitle` and
+ * `accDescr` statements that keep the first column (see
+ * `findAccessibilityLines`). A line that a `;` decides the end of
  * is printed as written (see `findLinesEndedBySemicolon`), and so is a line
  * that a line break would make other statements of (see
  * `findLinesReadByTheirPlace` and `findNumberNameLines`).
@@ -746,7 +744,6 @@ function findClosingsAfterMoved(
 function findErJoinedLines(source: Source): ReadonlySet<number> {
   return new Set([
     ...findErSemicolonLines(source),
-    ...findSubgraphHeaderLines(source, diagramOf(source).body),
     ...findAccessibilityLines(
       source,
       diagramOf(source).body,
@@ -1014,26 +1011,6 @@ function diagramOf(
 }
 
 /**
- * The lines of the headers of the subgraphs with a statement of their body
- * on the line of the header: only empty description blocks may stand there.
- */
-function findSubgraphHeaderLines(
-  source: Source,
-  statements: readonly ErStatement[],
-): number[] {
-  const lines: number[] = []
-  for (const statement of statements) {
-    if (statement.type !== "ErSubgraphStatement") continue
-    const headerEnd = lineEndOf(source, statement.range[0])
-    if (statement.body.some((inner) => inner.range[0] < headerEnd)) {
-      lines.push(lineStartOf(source, statement.range[0]))
-    }
-    appendItems(lines, findSubgraphHeaderLines(source, statement.body))
-  }
-  return lines
-}
-
-/**
  * The lines of the statements that mermaid.js reads as they stand on their
  * line, which the formatter prints as written:
  *
@@ -1124,12 +1101,31 @@ function findNumberNameLines(source: Source): readonly number[] {
  * stay together on it as on any line (docs/er.md, Attribute blocks).
  */
 function findLinesKeptForNumberNamesAlone(source: Source): ReadonlySet<number> {
+  const joined = new Set(
+    [...source.removedLineFeeds].map((at) => lineStartOf(source, at)),
+  )
+  return new Set(
+    [...findLinesKeptOnlyForNumberNames(source)].filter(
+      (line) => !joined.has(line),
+    ),
+  )
+}
+
+/**
+ * The lines of `findNumberNameLines` that neither a `;` nor another reason of
+ * `findErVerbatimLines` keeps, whether or not a comment region or a directive
+ * joins the next line to them. The number name keeps only the statements of
+ * such a line together, so the two lines of an empty block still become `{}`
+ * (docs/er.md, Attribute blocks).
+ */
+export function findLinesKeptOnlyForNumberNames(
+  source: Source,
+): ReadonlySet<number> {
   const { body } = diagramOf(source)
   const others = new Set([
     ...findLinesEndedBySemicolon(source),
     ...findLinesReadByTheirPlace(source, body),
     ...findAttributeLinesWithTildes(source, body),
-    ...[...source.removedLineFeeds].map((at) => lineStartOf(source, at)),
   ])
   return new Set(
     findNumberNameLines(source).filter(
