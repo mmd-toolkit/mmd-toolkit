@@ -3044,14 +3044,15 @@ function isAtVennText(source: Source, offset: number): boolean {
 }
 
 /**
- * Whether a string of a Sankey diagram starts at `offset`: mermaid.js rejects a
- * space before it (docs/compatibility.md, Sankey lines that the characters or
- * the quotes decide).
+ * Whether a string of a Sankey diagram starts at `offset` in the printed text,
+ * where its field keeps its quotes: mermaid.js rejects a space before it
+ * (docs/compatibility.md, Sankey lines that the characters or the quotes
+ * decide).
  */
 function startsSankeyString(source: Source, offset: number): boolean {
-  return (
-    source.root.body.type === "SankeyDiagram" && source.text[offset] === '"'
-  )
+  if (source.root.body.type !== "SankeyDiagram") return false
+  const respelled = findRespellings(source).get(offset)
+  return (respelled?.text ?? source.text.slice(offset)).startsWith('"')
 }
 
 /** The innermost statement that starts last before `offset`. */

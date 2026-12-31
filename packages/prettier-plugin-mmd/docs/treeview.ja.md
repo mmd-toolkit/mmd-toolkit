@@ -3251,6 +3251,18 @@ mermaid.js はディレクティブを除き、両側のテキストをつなげ
 
 [corpus fixture: treeview/directive-icon-parts-parts]
 
+罫線で描く treeView 図の行の始まりのディレクティブの後ろには、空白を足しません。
+`%%{init: {}}%%└── "b"` は接したままです。
+2 行目以降では、そこに空白を置くと行が字下げされ、
+mermaid.js は別の図を描きます。
+`%%{init: {}}%%root` のように枝の記号がない 1 行目の前の空白は、拒否します。
+枝の記号がある 1 行目の前では同じ図を描きますが、ほかの行と同じ形にします。
+同じ形の行を位置で 2 通りに印字すると、読みにくくなるためです。
+
+[fixture: treeview/directives/at-the-start-of-a-box-row-kept]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-kept]
+[fixture: treeview/directives/before-unprefixed-box-root]
+
 入力（エスケープ表記）: `"treeView-beta\nA%%{init: {}}%%B\n"`
 
 出力

@@ -2307,6 +2307,7 @@ mermaid.js は、
 その各文字は種類を問わず一つと数えるので（[タブ](#tabs) を参照）、
 深さは変わりません。
 
+[fixture: treemap/header/directive-before-a-moved-verbatim-section-use-tabs]
 [fixture: treemap/directives/leading-use-tabs]
 [fixture: treemap/directives/leading]
 

@@ -158,6 +158,15 @@ export function spacedDirectiveGaps(
   })
 }
 
+/**
+ * The text of a gap of `width` characters after a leading directive: a space
+ * where it is one character, also with `useTabs`, as after a comment, else
+ * characters of the indentation.
+ */
+export function directiveGapText(width: number, character: string): string {
+  return width === 1 ? " " : character.repeat(width)
+}
+
 /** The gaps of leading directives, shortened from the last one until they fit. */
 export function fitDirectiveGaps(
   gaps: readonly number[],
@@ -215,11 +224,9 @@ export function placeLeadingDirectives(
   return {
     indentation: before(gaps),
     keptIndentation: before(fitDirectiveGaps(leading.gaps, column)),
-    // The one whitespace character after a directive is a space, also with
-    // `useTabs`, as after a comment.
     head: leading.directives.map((range, index) => [
       printAsWritten(source, range[0], range[1]),
-      gaps[index] === 1 ? " " : character.repeat(gaps[index]),
+      directiveGapText(gaps[index], character),
     ]),
     column: character.repeat(column),
   }

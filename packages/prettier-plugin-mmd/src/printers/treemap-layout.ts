@@ -20,6 +20,7 @@ import {
 import { readGapElement } from "./gap.ts"
 import type { LeadingDirectives } from "./indentation-lines.ts"
 import {
+  directiveGapText,
   findLeadingDirectives,
   fitDirectiveGaps,
   spacedDirectiveGaps,
@@ -370,7 +371,7 @@ export function findFittedDirectiveGaps(
   const fitted = fitDirectiveGaps(spacedDirectiveGaps(source, leading), column)
   return directives.map(([, end], index) => ({
     range: [end, directives[index + 1]?.[0] ?? textStart],
-    text: character.repeat(fitted[index]),
+    text: directiveGapText(fitted[index], character),
   }))
 }
 

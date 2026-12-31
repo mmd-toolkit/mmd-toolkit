@@ -2131,7 +2131,8 @@ character counts once whatever its kind (see [Tabs](#tabs)), so the level is the
 same.
 
 [fixture: treemap/directives/leading-use-tabs] [fixture:
-treemap/directives/leading]
+treemap/directives/leading] [fixture:
+treemap/header/directive-before-a-moved-verbatim-section-use-tabs]
 
 [fixture: treemap/directives/shortened]
 

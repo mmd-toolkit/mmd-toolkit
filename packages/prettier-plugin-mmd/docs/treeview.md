@@ -1428,7 +1428,20 @@ says. It does not touch the prefix of the next unit: in box mode a prefix that
 crosses a directive makes the whole body retained as written under
 [Branch prefixes](#branch-prefixes), and later passes would no longer redraw the
 tree. With a space between the directive and the prefix, mermaid.js draws
-another figure.
+another figure. Where a directive that is not closed follows in that gap, it
+takes what follows it: the indentation mode prints the directives at the start
+of the line of the next unit, at its depth, and box mode prints them on a line
+of their own with nothing between them, since the whitespace would indent the
+branch of the next unit.
+
+[fixture:
+treeview/statements-one-per-line/directive-before-an-unclosed-one-moves-with-the-node]
+
+[fixture:
+treeview/statements-one-per-line/box-directive-before-an-unclosed-one-touches]
+
+[fixture:
+treeview/statements-one-per-line/box-directive-before-an-unclosed-one-and-a-carried-run]
 
 [fixture:
 treeview/statements-one-per-line/review159-split-directive-selected-semicolon]
@@ -3097,11 +3110,10 @@ accessibility statement, or the class after `:::`, or between two of the name,
 the classes, the icon, and the `##` of the description, is placed as under
 [Directives](./flowchart.md#directives); in the other gaps it retains contact or
 separation on each side, except between directives moved to a new directive-only
-line as described in [Statements one per line](#statements-one-per-line). When
-units split, attach the directive to the following unit and retain its right
-boundary. Standalone directives use column one. For a leading indentation unit,
-one character of that indentation stands after each closed directive, also where
-the directive touched what follows it, as
+line as described in [Statements one per line](#statements-one-per-line).
+Standalone directives use column one. For a leading indentation unit, one
+character of that indentation stands after each closed directive, also where the
+directive touched what follows it, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 beside a block comment; a directive that touches whitespace other than a space
 or a tab, which begins the name, keeps touching it. These characters are
@@ -3186,6 +3198,18 @@ treeview/directives/before-unprefixed-box-root]
 [corpus fixture: treeview/directive-title-middle]
 
 [corpus fixture: treeview/directive-icon-parts-parts]
+
+No space is added after a directive that starts a row of a treeView drawn with
+box characters: `%%{init: {}}%%└── "b"` stays touching. From the second row on,
+a space there indents the row, and mermaid.js draws another figure. It rejects a
+space before a first row without a branch prefix, as `%%{init: {}}%%root`.
+Before a first row with a prefix it draws the same figure, but the row keeps the
+form of the others, since rows of one shape printed in two forms by their place
+would be harder to read.
+
+[fixture: treeview/directives/at-the-start-of-a-box-row-kept] [fixture:
+treeview/directives/at-the-start-of-the-first-box-row-kept] [fixture:
+treeview/directives/before-unprefixed-box-root]
 
 Input (escaped): `"treeView-beta\nA%%{init: {}}%%B\n"`.
 

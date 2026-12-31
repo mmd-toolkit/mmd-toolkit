@@ -544,11 +544,17 @@ whitespace is written before it: where it is, one space stands there, and where
 it touches, it keeps touching. A directive at the start of a record has one
 space between it and the record, also where the two touch, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
-beside a block comment: `%%{init: {}}%%a,b,1` is printed `%%{init: {}}%% a,b,1`.
+beside a block comment: `%%{init: {}}%%a,b,1` is printed `%%{init: {}}%% a,b,1`,
+and `%%{init: {}}%%"a",b,1`, whose field loses its quotes, the same way. Before
+a field that keeps its quotes it stays touching, since mermaid.js rejects a
+space there (see
+[Sankey lines that the characters or the quotes decide](./compatibility.md#sankey-lines-that-the-characters-or-the-quotes-decide)).
 
 [fixture: directives/after-the-value] [fixture:
 directives/line-end-quoted-field-touching-kept] [fixture:
-directives/at-the-start-of-a-record]
+directives/at-the-start-of-a-record] [fixture:
+directives/at-the-start-of-a-record-that-loses-its-quotes] [fixture:
+commas/directive-before-quoted-record-kept]
 
 A directive next to a comma is placed as under
 [Directives](./flowchart.md#directives): a comma has no space beside it, so the
