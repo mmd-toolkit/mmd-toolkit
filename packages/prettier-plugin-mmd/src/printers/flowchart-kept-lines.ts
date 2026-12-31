@@ -47,6 +47,7 @@ import {
   completeGraphKeptLines,
   findDirectionTextLines,
   findClosingsBeforeDirectionStatements,
+  findDirectionTitleLines,
   findLinesBeforeDirectionStatement,
   textOfLastNode,
   findWordEnd,
@@ -106,12 +107,13 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
   const joined = createGraphJoinedLines(source)
   const statements = root.body.body
   const directionText = findDirectionTextLines(source, statements)
+  const directionTitles = findDirectionTitleLines(source, directionText)
   const { lines: semicolonLines, separators } =
     findLinesJoinedBySemicolons(source)
-  for (const line of semicolonLines) joined.add(line)
+  for (const line of [...semicolonLines, ...directionTitles]) joined.add(line)
   const closings = findClosingsBeforeDirectionStatements(source, statements)
   const verbatim = new Set([
-    ...directionText,
+    ...[...directionText].filter((line) => !directionTitles.has(line)),
     ...closings.writtenLines,
     ...findStyleLinesWithLineSeparators(source, statements),
     ...findLinesEndedBySemicolon(source),
