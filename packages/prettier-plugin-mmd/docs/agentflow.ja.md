@@ -2866,10 +2866,22 @@ flow や `global` の `;` を要素として残します。
 行の規則は、
 agentflow が受け付ける行の途中の `%%` コメントのテキストを読みますが、
 ディレクティブは読みません。
-`A[style:]-->B %% #x;` は矢印を詰めたままで、
+`E[style:]-->F[f]%% #x;` は矢印を詰めたままで、
 `C[style:]-->D %%{init:{"x":"#;"}}%%` はほかの行と同じく空白を入れて印字します。
+コメントの前に空白があれば、
+その空白がすでに文の `:` とコメントの中の `#` を離しているので、
+`A[style:]-->B %% #x;` もほかの行と同じく空白を入れて印字します。
+閉じていないディレクティブがその空白を取る行と、
+`connector style:end %%#x;` のように整形ツールが空白を残さない行も同じです。
+そのような `#` のために規則が無視できる `;` はコメントの中のもので、
+mermaid.js はそれを読みません。
 
 [fixture: semicolons/line-rule-comment-read]
+[fixture: semicolons/line-rule-comment-after-tab-read]
+[fixture: semicolons/line-rule-comment-in-label-read]
+[fixture: semicolons/line-rule-comment-at-the-start-of-the-text]
+[fixture: semicolons/line-rule-comment-after-open-directive-read]
+[fixture: semicolons/line-rule-comment-after-connector-end-read]
 
 文が同じ行に残るとき、
 U+2028 と U+2029 には

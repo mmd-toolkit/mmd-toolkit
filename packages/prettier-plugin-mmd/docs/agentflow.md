@@ -2657,10 +2657,21 @@ directive after a space ends the statement (see
 click-statements/erased-click-in-flow-with-trailing-whitespace-then-semicolon-line-then-statement]
 
 The line rule reads the text of a `%%` comment in the middle of a line, which an
-agentflow accepts, but not a directive: `A[style:]-->B %% #x;` keeps its arrow
+agentflow accepts, but not a directive: `E[style:]-->F[f]%% #x;` keeps its arrow
 tight, while `C[style:]-->D %%{init:{"x":"#;"}}%%` is spaced as any other line.
+Where whitespace stands before the comment, it already parts a `:` of the
+statement from a `#` of the comment, so `A[style:]-->B %% #x;` is spaced as any
+other line too. So is a line where an unclosed directive takes that whitespace,
+or where the printer does not keep it, as in `connector style:end %%#x;`: the
+`;` that the rule can then ignore for such a `#` is one of the comment, which
+mermaid.js does not read.
 
-[fixture: semicolons/line-rule-comment-read]
+[fixture: semicolons/line-rule-comment-read] [fixture:
+semicolons/line-rule-comment-after-tab-read] [fixture:
+semicolons/line-rule-comment-in-label-read] [fixture:
+semicolons/line-rule-comment-at-the-start-of-the-text] [fixture:
+semicolons/line-rule-comment-after-open-directive-read] [fixture:
+semicolons/line-rule-comment-after-connector-end-read]
 
 On a line whose statements stay together, a U+2028 or U+2029 follows the
 [flowchart rule](./flowchart.md#semicolons). Within a statement, it stays if the
