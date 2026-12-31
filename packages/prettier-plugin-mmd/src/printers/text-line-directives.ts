@@ -8,6 +8,7 @@ import type { Node, Range } from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
 import { isReadAsAccValueByOlderVersions } from "./acc-value-join.ts"
 import type { Atom } from "./atoms.ts"
+import { rangeBeforeCommentLine } from "./common-layout.ts"
 import { printWithEdits, type TextEdit } from "./layout.ts"
 import {
   findClosedDirectiveRangeStartingAt,
@@ -23,7 +24,7 @@ import {
   type Source,
 } from "./source.ts"
 import { collapseRuns, isReachedByWhiteSpace } from "./text-runs.ts"
-import { lineEndOf } from "./kept-lines.ts"
+import { isDroppedSemicolon, lineEndOf } from "./kept-lines.ts"
 
 /**
  * The diagram types whose lines this reaches. `"any"` says that the drawing is
@@ -130,16 +131,33 @@ const linesOfSource = new WeakMap<Source, readonly TextLine[]>()
 /** The edits of each line that `editsOfLines` was asked for. */
 const editsOfLine = new WeakMap<TextLine, readonly TextEdit[]>()
 
-/** The atoms with the blanks of the titles and accessibility lines changed. */
+/**
+ * The atoms with the blanks of the titles and accessibility lines changed.
+ * `keepsBreak` says whether the layout keeps the line break at an offset.
+ */
 export function spaceTextLineDirectives(
   source: Source,
   atoms: readonly Atom[],
+  keepsBreak: (offset: number) => boolean,
 ): readonly Atom[] {
   const blanks = lineBlanks.get(source.root.body.type)
   if (blanks === undefined || atoms.length === 0) return atoms
   const from = atoms[0].start
   const to = atoms.at(-1)!.end
-  const edits = editsOfLines(source, from, to, blanks)
+  // A line that stays on two lines or more is left as written. One whose line
+  // breaks are all joined is changed as the next formatting would change it.
+  const edits = editsOfLines(
+    source,
+    from,
+    to,
+    blanks,
+    (line) =>
+      !keepsLineBreakOfLine(
+        source,
+        line,
+        (offset) => keepsBreak(offset) && !isEditedOut(atoms, offset),
+      ),
+  )
   return edits.length === 0
     ? atoms
     : atoms.map((atom) => withEdits(source, atom, edits))
@@ -162,13 +180,15 @@ export function readsCommentAsText(source: Source, isAcc: boolean): boolean {
 export function holdsTextLineBlank(source: Source, offset: number): boolean {
   const blanks = lineBlanks.get(source.root.body.type)
   if (blanks === undefined) return false
+  if (startsTextAfterLineBreak(source, offset)) return true
   const edits = editsOfLines(source, offset, offset, blanks)
   const edit = edits[findFirstIndex(edits, ({ range }) => range[1] >= offset)]
-  return edit === undefined
-    ? startsTextAfterLineBreak(source, offset)
-    : edit.range[0] < offset &&
-        edit.range[1] === offset &&
-        edit.replacement === " "
+  return (
+    edit !== undefined &&
+    edit.range[0] < offset &&
+    edit.range[1] === offset &&
+    edit.replacement === " "
+  )
 }
 
 /**
@@ -194,6 +214,7 @@ function editsOfLines(
   from: number,
   to: number,
   blanks: "any" | "spaces",
+  isPrintedOnOneLine: (line: TextLine) => boolean = () => true,
 ): readonly TextEdit[] {
   const lines = findTextLines(source)
   return lines
@@ -201,6 +222,7 @@ function editsOfLines(
       findFirstIndex(lines, ({ range }) => range[1] >= from),
       findFirstIndex(lines, ({ range }) => range[0] > to),
     )
+    .filter(isPrintedOnOneLine)
     .flatMap((line) => {
       let edits = editsOfLine.get(line)
       if (edits === undefined) {
@@ -209,6 +231,46 @@ function editsOfLines(
       }
       return edits
     })
+}
+
+/**
+ * Whether the edits of an atom replace the character at `offset`, as those of
+ * the title of a C4 or a Venn diagram replace a line break inside it.
+ */
+function isEditedOut(atoms: readonly Atom[], offset: number): boolean {
+  const atom = atoms[findFirstIndex(atoms, ({ end }) => end > offset)]
+  return (
+    atom?.edits?.some(
+      ({ range }) => range[0] <= offset && offset < range[1],
+    ) === true
+  )
+}
+
+/**
+ * Whether the layout keeps a line break of the line that stands outside its
+ * directives and comments.
+ */
+function keepsLineBreakOfLine(
+  source: Source,
+  { range: [from, to] }: TextLine,
+  keepsBreak: (offset: number) => boolean,
+): boolean {
+  const trivia = findTriviaBetween(source, from, to)
+  for (
+    let at = source.text.indexOf("\n", from);
+    at !== -1 && at < to;
+    at = source.text.indexOf("\n", at + 1)
+  ) {
+    const item = trivia[findFirstIndex(trivia, ({ range }) => range[1] > at)]
+    // A line break that a comment line removes joins no lines.
+    if (
+      (item === undefined || item.range[0] > at) &&
+      !source.removedLineFeeds.has(at) &&
+      keepsBreak(at)
+    )
+      return true
+  }
+  return false
 }
 
 /**
@@ -281,6 +343,11 @@ function readTextLine(source: Source, node: Node): TextLine | null {
     end = directive === undefined ? end + 1 : directive[1]
   }
   if (following !== undefined && following.range[0] < end) return null
+  // Where the drawing is the same with any whitespace, a comment line that a
+  // U+2028 or a U+2029 starts goes to a line of its own, and the line ends
+  // before that character.
+  if (lineBlanks.get(source.root.body.type) === "any")
+    end = rangeBeforeCommentLine(source, [start, end])[1]
   const isAcc = isAccTitle || !isTitle
   const drawn =
     !isAcc || type === "C4AccTitleStatement"
@@ -333,22 +400,25 @@ function lineEdits(
   // Where the text starts and ends outside the items, found once: every item
   // and every run is asked whether it stands before or after it.
   const [textStart, textStop] = findTextSpan(source, trivia, [from, to])
-  const lastComment = trivia.findLast(({ range }) =>
-    startsComment(source, range[0]),
-  )?.range[0]
+  // The line breaks before the text are joined by the layout, or it keeps the
+  // line as written (see `keepsLineBreakOfLine`). Those inside it stay.
+  const inText = textRead(
+    source,
+    Math.min(textStart, end),
+    Math.min(end, textEnd),
+  )
   if (
     trivia.length === 0 ||
-    ["\n", "\r", "<"].some((c) => read.includes(c)) ||
+    read.includes("<") ||
+    ["\n", "\r"].some((c) => inText.includes(c)) ||
     trivia.some((item) => isKeptDirective(source, item)) ||
     // The layout of the line prints as one space, or leaves out, a run with a
     // U+2028 or a U+2029 at the start of the text, and one that only directives
     // and whitespace follow.
-    separatorRuns.some(
-      ([start, stop]) =>
-        start !== from &&
-        (stop < textStop || (lastComment !== undefined && lastComment >= stop)),
-    ) ||
-    holdsIgnoredSemicolon(source, from, to) ||
+    separatorRuns.some(([start, stop]) => start !== from && stop < textStop) ||
+    holdsKeptIgnoredSemicolon(source, from, to) ||
+    (textStart === to &&
+      trivia.some(({ range }) => source.text[range[0]] === "#")) ||
     (drawn !== undefined && isReachedByWhiteSpace(source, ...drawn))
   )
     return []
@@ -482,8 +552,12 @@ function lineEdits(
   return keepsEnd ? found.filter(({ range }) => range[1] !== to) : found
 }
 
-/** Whether a `;` that the line rule ignores stands at `[from, to)`. */
-function holdsIgnoredSemicolon(
+/**
+ * Whether a `;` that the line rule ignores stands at `[from, to)` and stays
+ * there. A line whose `;` the printer drops is changed as the next formatting
+ * would change it.
+ */
+function holdsKeptIgnoredSemicolon(
   source: Source,
   from: number,
   to: number,
@@ -491,7 +565,11 @@ function holdsIgnoredSemicolon(
   // Only the line is walked: the `;` of the whole text, walked for each line,
   // would take time in the square of its length.
   for (let offset = from; offset < to; offset++) {
-    if (source.ignoredSemicolons.has(offset)) return true
+    if (
+      source.ignoredSemicolons.has(offset) &&
+      !isDroppedSemicolon(source, offset)
+    )
+      return true
   }
   return false
 }

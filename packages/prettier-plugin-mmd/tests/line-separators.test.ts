@@ -12820,6 +12820,60 @@ const sequenceBlankTexts: readonly (readonly [string, string, string])[] = [
   ],
 ]
 
+/**
+ * A comment line that a U+2028 or a U+2029 starts goes to a line of its own
+ * after a title or an accessibility line that no statement follows, and the
+ * line ends before that character (docs/compatibility.md, Blanks beside
+ * directives in titles and accessibility lines).
+ */
+const titleCommentLineExamples: readonly (readonly [string, string, string])[] =
+  [
+    [
+      "a pie title whose comment line after U+2028 goes to a line of its own",
+      "pie\ntitle a  %%{x}%%  b\u2028%% c\n",
+      "pie\n  title a %%{x}%% b\n  %% c\n",
+    ],
+    [
+      "a pie title whose comment line after U+2029 goes to a line of its own",
+      "pie\ntitle a  %%{x}%%  b\u2029%% c\n",
+      "pie\n  title a %%{x}%% b\n  %% c\n",
+    ],
+    [
+      "a pie title with U+00A0 before the U+2028 of such a comment line",
+      "pie\ntitle a  %%{x}%%  b\u00a0\u2028%% c\n",
+      "pie\n  title a %%{x}%% b\n  %% c\n",
+    ],
+    [
+      "a pie accTitle with spaces around the U+2028 of such a comment line",
+      "pie\naccTitle: a  %%{x}%%  b  \u2028  %% c\n",
+      "pie\n  accTitle: a  %%{x}%%  b\n  %% c\n",
+    ],
+    [
+      "a quadrant title whose comment line after U+2028 goes to a line of its own",
+      "quadrantChart\ntitle a  %%{x}%%  b\u2028%% c\n",
+      "quadrantChart\n  title a %%{x}%% b\n  %% c\n",
+    ],
+    [
+      "a sequence accDescr whose comment line after U+2028 goes to a line of its own",
+      "sequenceDiagram\naccDescr: a  %%{x}%%  b\u2028%% c\n",
+      "sequenceDiagram\n  accDescr: a %%{x}%% b\n  %% c\n",
+    ],
+    [
+      "a pie title and a comment line after U+2028 that a section follows",
+      'pie\ntitle a  %%{x}%%  b\u2028%% c\n"A": 1\n',
+      'pie\n  title a  %%{x}%%  b\u2028%% c\n"A": 1\n',
+    ],
+  ]
+
+describe("a title or accessibility line before a comment line", () => {
+  it.each(titleCommentLineExamples)(
+    "prints %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+})
+
 describe("a gitGraph header with a directive that is not closed", () => {
   it("a header colon after a directive that is not closed, before a comment with U+2028 in a gitGraph", async () => {
     await expectKept(
@@ -57972,6 +58026,16 @@ describe("a no-break space beside a line break after a directive", () => {
       "a C4 title, U+2028, a text, and a directive after a directive that touches the keyword",
       "C4Context\ntitle%%{x}%%\u2028T%%{y}%%U\n",
       "C4Context\n  title %%{x}%% T%%{y}%%U\n",
+    ],
+    [
+      "a C4 title, U+2029 and a comment after the text that follows a directive touching the keyword",
+      "C4Context\ntitle%%{x}%% T\u2029%% c\n",
+      "C4Context\n  title%%{x}%% T\u2029%% c\n",
+    ],
+    [
+      "a C4 accDescription, U+2028 and a comment after the text that follows a directive touching the keyword",
+      "C4Context\naccDescription%%{x}%% T\u2028%% c\n",
+      "C4Context\n  accDescription%%{x}%% T\u2028%% c\n",
     ],
     [
       "a C4 title, U+2028 and a second directive after a directive that touches the keyword",

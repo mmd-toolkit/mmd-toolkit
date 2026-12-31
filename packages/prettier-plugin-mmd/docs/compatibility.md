@@ -7995,6 +7995,36 @@ nothing more: `accDescr { A  %%{x}%%  B }` is printed `accDescr: A %%{x}%% B`.
 pie/description-blocks/block-directive-after-line-break-one-space] [fixture:
 pie/title/title-semicolon-between-directives-one-space]
 
+Where a comment line that a U+2028 or a U+2029 starts goes to a line of its own
+(see
+[A comment line after U+2028 or U+2029](#a-comment-line-after-u2028-or-u2029)),
+the line ends before that character: `title a  %%{x}%%  b`, U+2028, and `%% c`
+is printed `title a %%{x}%% b` and, on the next line, `%% c`.
+
+[test: a pie title whose comment line after U+2028 goes to a line of its own]
+[test: a pie title whose comment line after U+2029 goes to a line of its own]
+[test: a pie title with U+00A0 before the U+2028 of such a comment line] [test:
+a pie accTitle with spaces around the U+2028 of such a comment line] [test: a
+quadrant title whose comment line after U+2028 goes to a line of its own] [test:
+a sequence accDescr whose comment line after U+2028 goes to a line of its own]
+[test: a pie title and a comment line after U+2028 that a section follows]
+
+A text on a later line than its `title`, `accTitle:`, or `accDescr:` is reached
+where the formatter joins the line break, so that the text is printed on that
+line: `accDescr: %%{x}%%`, a line break, and `a  %%{x}%%  b` is printed
+`accDescr: %%{x}%% a %%{x}%% b`. Where the line break stays, as with `title`, a
+line break, and `Alpha  %%{init: {}}%%  Beta` in a Gantt chart, this section
+changes nothing on the lines.
+
+[fixture:
+gantt/titles-and-sections/title-on-a-kept-later-line-directive-blanks-kept]
+[fixture:
+gantt/accessibility-statements/acc-descr-on-a-joined-later-line-directive-one-space]
+[fixture:
+quadrant/titles-and-accessibility-statements/acc-descr-value-on-a-joined-later-line-one-space]
+[fixture:
+c4/title-and-accdescription/title-on-a-joined-later-line-directive-one-space]
+
 In a treeView diagram, a whitespace character other than a space, a tab, a
 carriage return, and a line feed starts the name of a node on the line of a
 title where only directives stand between `title` and it, so the blanks of that
@@ -8037,7 +8067,7 @@ of directives only]
   remove;
 - it holds a U+2028 or a U+2029 that the layout of the line does not print as
   one space or leave out;
-- it holds a `;` that mermaid.js ignores;
+- it holds a `;` that mermaid.js ignores and that stays on the line;
 - it stays as written as the value of an empty `accTitle:` or `accDescr:` before
   it, as in a pie chart and a gitGraph (see
   [Accessibility lines](./pie.md#accessibility-lines));
@@ -8062,6 +8092,17 @@ pie/accessibility-lines/acc-descr-trailing-directive-white-space-theme-css-one-s
 c4/title-and-accdescription/acc-title-directive-white-space-theme-css-kept]
 [fixture: architecture/title/title-directives-white-space-theme-css-one-space]
 
+Where the formatter leaves out a `;` that mermaid.js ignores, the line is
+printed as the line without it: in a quadrant chart,
+`title style:#x  %%{x}%%  b;` is printed `title style:#x %%{x}%% b`.
+
+[fixture:
+quadrant/titles-and-accessibility-statements/title-dropped-semicolon-after-style-directive-one-space]
+[fixture:
+quadrant/titles-and-accessibility-statements/acc-descr-dropped-semicolon-after-style-directive-one-space]
+[fixture:
+sequence/title/acc-descr-dropped-semicolon-after-style-directive-one-space]
+
 A whitespace run inside an `accTitle:` value stays where the tooltip of the
 figure shows it (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
@@ -8071,6 +8112,16 @@ are printed on the line without it.
 
 [fixture: usecase/direction-and-accessibility/acctitle-inner-gap-kept] [fixture:
 timeline/titles-and-sections/title-directive-only-trailing-spaces-kept]
+
+This section also changes nothing on a title of directives and whitespace that a
+`#` comment follows, since it is a title of spaces and tabs only, which stays as
+written: `title %%{x}%%  # c` is not changed in a user journey (see
+[Titles and sections](./journey.md#titles-and-sections)) and in a sequence
+diagram (see [Title](./sequence.md#title)).
+
+[fixture:
+journey/titles-and-sections/title-directive-only-before-hash-comment-blanks-kept]
+[fixture: sequence/title/title-directive-only-before-hash-comment-blanks-kept]
 
 ## Texts after a keyword that are drawn the same
 
@@ -8157,10 +8208,13 @@ directive instead of after it, so that no blank is added to what is drawn:
 touching in a title of a sequence diagram that holds no text or keeps a U+2028
 or a U+2029 after the directive as written (see [Title](./sequence.md#title)),
 in a `title` or an `accDescription` of a C4 diagram that holds only directives,
-spaces, and tabs, and where the text of a title of a Venn or C4 diagram stands
-on a later line whose line break stays. Another whitespace character right after
-such a directive of a C4 diagram is what mermaid.js reads as the separator, and
-is printed as one space: `title%%{x}%%` and two no-break spaces is printed
+spaces, and tabs, and where the text of a title, of an `accDescription`, or of a
+date or axis format stands on a later line whose line break stays, as past a
+comment line. It also stays touching in a `title` or an `accDescription` of a C4
+diagram where a U+2028 or a U+2029 after the text is followed by a comment with
+no line break between them. Another whitespace character right after such a
+directive of a C4 diagram is what mermaid.js reads as the separator, and is
+printed as one space: `title%%{x}%%` and two no-break spaces is printed
 `title %%{x}%%`, a space, and one no-break space. A U+2028 or a U+2029 there
 stays as written, and the directive stays touching, where the space in its place
 would put a direction on the line: `title%%{x}%%`, U+2028, and `direction TB`
@@ -8244,7 +8298,19 @@ U+2029 and percent signs after a directive that touches the keyword] [test: a
 sequence title:, U+2028 and percent signs after a directive that touches the
 colon] [test: a drawn sequence title, U+2028 and percent signs after a directive
 that touches the keyword] [test: a sequence title, U+2028, a second directive,
-and a text after a directive that touches the keyword]
+and a text after a directive that touches the keyword] [fixture:
+gantt/directives/title-directive-touching-comment-line-kept] [fixture:
+journey/directives/title-directive-touching-comment-line-kept] [fixture:
+timeline/directives/title-directive-touching-comment-line-kept] [fixture:
+sequence/title/directive-touching-keyword-comment-line-kept] [fixture:
+venn/title/title-directive-touching-comment-line-kept] [fixture:
+c4/title-and-accdescription/title-directive-touching-comment-line-kept]
+[fixture:
+c4/title-and-accdescription/accdescription-directive-touching-comment-line-kept]
+[fixture: gantt/settings/formats-directive-touching-comment-line-kept] [test: a
+C4 title, U+2029 and a comment after the text that follows a directive touching
+the keyword] [test: a C4 accDescription, U+2028 and a comment after the text
+that follows a directive touching the keyword]
 
 A diagram whose frontmatter or directives declare
 [`white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same) draws the
@@ -19677,9 +19743,11 @@ space after the keyword or the `:` is printed, and one before the text.
 `title%%{x}%% %% c` of a quadrant chart is printed `title %%{x}%% %% c`, and
 `accTitle:%%{x}%% %% c` of a use case diagram is printed
 `accTitle: %%{x}%% %% c`. A line that the oldest version that counts reads as
-the value of an empty accessibility line above it, as the
-`accDescr:%%{x}%% %%{y}%%` of a gitGraph under `accTitle:%%{x}%%`, stays as
-written too (see
+the value of an empty accessibility line above it stays as written too where at
+least one space or tab stands between its directives, in an `accTitle:` or
+`accDescr:` line, or at least two do, in a `title` line, as the
+`accDescr:%%{x}%% %%{y}%%` of a gitGraph under `accTitle:%%{x}%%`; with fewer,
+it takes the space (see
 [Accessibility lines that the oldest version reads to the end](#accessibility-lines-that-the-oldest-version-reads-to-the-end)).
 
 [fixture:
@@ -19688,6 +19756,12 @@ gitgraph/title-and-common-values/bare-lines-directive-touching-space-added]
 gitgraph/title-and-common-values/bare-lines-separated-directives-space-added]
 [fixture:
 gitgraph/title-and-common-values/bare-line-read-as-value-separated-directives-kept]
+[fixture:
+gitgraph/title-and-common-values/bare-title-under-empty-line-one-blank-space-added]
+[fixture:
+gitgraph/title-and-common-values/bare-acc-descr-under-empty-line-directive-space-added]
+[fixture:
+gitgraph/title-and-common-values/bare-title-read-as-value-two-blanks-kept]
 [fixture:
 gitgraph/title-and-common-values/bare-title-directive-touching-comment-kept]
 [fixture:

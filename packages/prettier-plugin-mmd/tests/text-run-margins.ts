@@ -308,10 +308,14 @@ const textLineKeys: ReadonlySet<string> = new Set([
  * Blanks beside directives in titles and accessibility lines).
  */
 export function holdsTextLineDirective(source: string): boolean {
-  return source.split("\n").some((line) => {
-    const written = line.trimStart().toLowerCase()
+  return source.split("\n").some((line, index, lines) => {
+    const written = line.trim().toLowerCase()
+    // After a keyword or a `:` that ends its line, the text stands on the next.
+    const textLine = ["title", "acctitle:", "accdescr:"].includes(written)
+      ? (lines[index + 1] ?? "")
+      : line
     return (
-      line.includes("%%{") &&
+      textLine.includes("%%{") &&
       (written.startsWith("title") || written.startsWith("acc"))
     )
   })
