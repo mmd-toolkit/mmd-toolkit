@@ -12460,17 +12460,18 @@ These stay as written:
   `classDef k,m` names two classes. A flow has also the classes that mermaid.js
   gives to the element of its title: `cluster`, `clusters`, `cluster-label`,
   `nodeLabel`, `nodes`, and `root`, so that a `classDef` of one of them reaches
-  every flow, with no `class` statement. Only the dagre layout gives `nodes` to
-  the element, so that with no `class` statement the class reaches a flow only
-  in a text that selects dagre: the `layout` under `agentflow` where it has one,
-  and the `layout` at the top level otherwise, is `dagre` or a name that
-  mermaid.js does not register. A text of which the formatter may miss a setting
-  (frontmatter that it cannot load, or a line that holds `%%}%%`) counts as one
-  that selects dagre. With no `class` statement, the other layouts draw the same
-  figure with a run and with one space in every version that counts (see
+  every flow, with no `class` statement and no `:::`. Only the dagre layout
+  gives `nodes` to the element, so that with neither a `class` statement nor
+  `:::` giving it the class reaches a flow only in a text that selects dagre:
+  the `layout` under `agentflow` where it has one, and the `layout` at the top
+  level otherwise, is `dagre` or a name that mermaid.js does not register. A
+  text of which the formatter may miss a setting (frontmatter that it cannot
+  load, or a line that holds `%%}%%`) counts as one that selects dagre. With
+  neither of them, the other layouts draw the same figure with a run and with
+  one space in every version that counts (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-  A `class` statement that gives `nodes` to a flow keeps its runs in every
-  layout.
+  A `class` statement or `:::` that gives `nodes` to a flow keeps its runs in
+  every layout.
 
   [fixture:
   agentflow/containers/white-space-classdef-nodes-flow-title-runs-collapsed]
@@ -12482,6 +12483,8 @@ These stay as written:
   agentflow/containers/white-space-classdef-nodes-removed-line-flow-title-runs-kept]
   [fixture:
   agentflow/containers/white-space-class-statement-nodes-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-class-suffix-nodes-flow-title-runs-kept]
 
   A second `classDef` of the class that names no property does not take the
   first one away. The class `default` reaches no flow, nor does `node`, which
