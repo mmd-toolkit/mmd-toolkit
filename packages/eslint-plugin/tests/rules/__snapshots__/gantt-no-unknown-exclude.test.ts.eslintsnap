@@ -29,16 +29,16 @@ Filename: gantt-no-unknown-exclude-incorrect-2.mmd
 Code:
   1 | gantt
   2 |   dateFormat YYYY-MM-DD
-  3 |   excludes sat, sun
-    |            ^~~  ^~~
-    |            [1]  [2]
+  3 |   excludes sat sun
+    |            ^~~ ^~~
+    |            [1] [2]
   4 |   Design : 2024-01-05, 3d
   5 |
 
 Output:
   1 | gantt
   2 |   dateFormat YYYY-MM-DD
-  3 |   excludes saturday, sunday
+  3 |   excludes saturday sunday
   4 |   Design : 2024-01-05, 3d
   5 |
 

@@ -632,6 +632,13 @@ export interface BlockRules<Statement extends Positioned> {
    * indentation of a row (docs/treemap.md and docs/treeview.md, Comments).
    */
   readonly indentsOnlyCommentLines?: boolean
+  /**
+   * With `indentsOnlyCommentLines`, whether a line of directives stands at the
+   * indentation of the gap too where a comment stands on it or a comment line
+   * comes after it: mermaid.js reads the next node there as beside the node
+   * before it, indented or not (docs/treeview.md, Comments).
+   */
+  readonly indentsDirectiveLinesBeforeComments?: boolean
 }
 
 /** Where a block of statements lies in the source, and which block it is. */
@@ -1192,6 +1199,17 @@ export function printBlock<Statement extends Positioned>(
 
   /**
    * Whether only lines of directives lie between the line `index` of a gap
+   * and a line with a `%%` that is no comment to mermaid.js.
+   */
+  function isFollowedByBareMarker(gap: Gap, index: number): boolean {
+    const following = gap.lines
+      .slice(index + 1)
+      .find((line) => !line.directivesOnly)
+    return following?.bareMarker === true
+  }
+
+  /**
+   * Whether only lines of directives lie between the line `index` of a gap
    * and a line with a comment that starts with `%%{`.
    */
   function isFollowedByPercentBrace(gap: Gap, index: number): boolean {
@@ -1495,6 +1513,13 @@ export function printBlock<Statement extends Positioned>(
     stretchEndsWithComment = false
     let afterBareMarker = false
     const readsFromTheStart = readsWhitespace
+    const lastCommentLine =
+      gap.leading !== null &&
+      (gap.leadingStartsWithCommentLine || gap.leadingPrintsCommentLine)
+        ? gap.lines.length
+        : gap.lines.findLastIndex(
+            (line) => line.startsWithCommentLine || line.commentLinesOnly,
+          )
     for (const [index, line] of gap.lines.entries()) {
       const run = beforeLineBreak(line.run)
       const blankBefore = hasBodyLines() && line.blankBefore
@@ -1512,7 +1537,15 @@ export function printBlock<Statement extends Positioned>(
       // once they are removed, stand at the first column.
       const indentation =
         percentCommentIndentation(gap, index) ??
-        (rules.indentsOnlyCommentLines === true && !line.startsWithCommentLine
+        (rules.indentsOnlyCommentLines === true &&
+        !line.startsWithCommentLine &&
+        !(
+          rules.indentsDirectiveLinesBeforeComments === true &&
+          (line.commentLinesOnly ||
+            (line.directivesOnly &&
+              index < lastCommentLine &&
+              !isFollowedByBareMarker(gap, index)))
+        )
           ? ""
           : undefined) ??
         keptIndentation(
@@ -2521,10 +2554,16 @@ export function printBlock<Statement extends Positioned>(
       isKept(printedStartOf(statement)) &&
       kept.releases?.(contentFrom) !== true &&
       (rules.diagramLineEnd === undefined || contentStart >= offset)
-        ? // Where the first statement leaves the line of the header, the blanks
-          // after the header are no part of its line.
+        ? // Where the first statement leaves the line of the header, the
+          // whitespace after the header, a U+2028 and a no-break space too, is
+          // no part of its line.
           lines.length === 0 && rules.keepsOpeningLine === false
-          ? skipBlanks(source, contentFrom, printedStartOf(statement))
+          ? skipBlanks(
+              source,
+              contentFrom,
+              printedStartOf(statement),
+              isWhitespace,
+            )
           : contentFrom
         : printedStartOf(statement)
     const keptEnd = rules.keptGapEnd?.(offset, start, true)
@@ -2690,7 +2729,11 @@ export function printBlock<Statement extends Positioned>(
         )
       : rules.indentsOnlyCommentLines === true &&
           gap.leading !== null &&
-          !gap.leadingStartsWithCommentLine
+          !gap.leadingStartsWithCommentLine &&
+          !(
+            rules.indentsDirectiveLinesBeforeComments === true &&
+            gap.leadingPrintsCommentLine
+          )
         ? ""
         : keptIndentation(
             (gap.leadingDirectivesOnly &&

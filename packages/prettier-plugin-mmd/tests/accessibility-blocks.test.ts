@@ -1365,17 +1365,17 @@ const cases = [
   {
     name: "accessibility blocks: flowchart direction-directive-at-the-first-column-converted",
     input: "flowchart TD\naccDescr {%%{x}%%direction}\nLR\n",
-    output: "flowchart TD\naccDescr: %%{x}%%direction\nLR\n",
+    output: "flowchart TD\naccDescr: %%{x}%% direction\nLR\n",
   },
   {
     name: "accessibility blocks: swimlane direction-directive-at-the-first-column-converted",
     input: "swimlane-beta TB\naccDescr {%%{x}%%direction}\nLR\n",
-    output: "swimlane-beta TB\naccDescr: %%{x}%%direction\nLR\n",
+    output: "swimlane-beta TB\naccDescr: %%{x}%% direction\nLR\n",
   },
   {
     name: "accessibility blocks: agentflow direction-directive-at-the-first-column-converted",
     input: "agentflow-beta TB\naccDescr {%%{x}%%direction}\nLR\n",
-    output: "agentflow-beta TB\naccDescr: %%{x}%%direction\nLR\n",
+    output: "agentflow-beta TB\naccDescr: %%{x}%% direction\nLR\n",
   },
   {
     name: "accessibility blocks: er direction-directive-after-an-indentation-kept",
