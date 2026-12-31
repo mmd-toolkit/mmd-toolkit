@@ -1217,6 +1217,14 @@ as part of an HTML attribute (see
     sequence/multi-line-values/accdescr-block-braces-moved-after-split-statement-with-a-semicolon]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-after-directive]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-after-a-block-whose-line-does-not-split]
+    [fixture:
+    agentflow/multiline-statements-and-values/accdescr-block-braces-kept-after-a-block-whose-line-does-not-split]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-after-a-statement-a-word-keeps]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-after-an-empty-style-before-empty-blocks]
 
     A block stays as written too where moving a brace would take a `;` off a
     line that holds other statements and no `;` of its own that keeps them

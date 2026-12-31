@@ -57,6 +57,7 @@ import {
 import { flowchartLayouts } from "./flowchart.ts"
 import {
   findDirectionTextBreaks,
+  findLinesJoinedBySemicolons,
   findSeparatorsAfterWords,
   isFlowchartStyleStatement,
   isStyleStatement,
