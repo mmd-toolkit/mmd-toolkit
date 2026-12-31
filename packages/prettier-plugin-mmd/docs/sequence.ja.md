@@ -157,12 +157,24 @@ flowchart と同じく、その行の文と、`;` を残します。
 ただし、説明ブロックの所で分ける場合は別です。
 詳しくは [1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と
 [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
+そのような行がヘッダーの行であるときも、文はまとめてヘッダーの下に移します。
+`sequenceDiagram title: style:#c;d;` は、`sequenceDiagram` と、
+次の行の `title: style:#c;d;` に印字します。
+ヘッダーの直後の空白は、U+2028 と no-break space も含めて、
+そこでは印字しません。
+その行は、文か、文の前のディレクティブが、字下げの位置から始まります。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
+[fixture: statements-one-per-line/semicolon-line-after-the-header-moved]
 [fixture: statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
 [corpus fixture: sequence/tokens-ignored-semicolon-in-participant-id]
 [corpus fixture: sequence/tokens-ignored-semicolon-in-message-id]
 [fixture: statements-one-per-line/line-with-ignored-semicolon-kept]
+[test: a statement of a kept sequence line without the U+2028 before it]
+[test: a statement of a kept sequence line without the no-break space before it]
+[test: a directive of a kept sequence line without the U+2028 before it]
+[test: a statement of a kept sequence line with the U+2028 that follows a directive]
+[test: a statement of a sequence line that an unclosed directive keeps, without the U+2028 before it]
 
 値の `;` がディレクティブで残りの値から切り離されていて、その値の文を持ち、
 その `;` で終わる行に印字すると行の規則がその `;` を無視するときも、

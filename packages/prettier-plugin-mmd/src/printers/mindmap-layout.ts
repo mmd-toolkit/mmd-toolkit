@@ -310,8 +310,8 @@ function startsAnotherUnit(name: string, shape: string): boolean {
  * The text of a node up to its shape. A `;` that the line rule ignores between
  * the text and the shape is left out with the whitespace around it, as
  * mermaid.js removes it, except where the rule would then ignore another `;` of
- * the line, which would change the text that mermaid.js reads: there the text
- * runs to the shape as written (docs/mindmap.md, Node text).
+ * the line, which would change the text that mermaid.js reads: there the `;`
+ * stays, touching the text (docs/mindmap.md, Node text).
  */
 function nodeTextBeforeShape(source: Source, id: Range, shape: Range): string {
   for (let offset = id[0]; offset < shape[0]; offset++) {
@@ -319,7 +319,10 @@ function nodeTextBeforeShape(source: Source, id: Range, shape: Range): string {
       source.ignoredSemicolons.has(offset) &&
       changesIgnoredSemicolonsWithout(source, offset)
     )
-      return source.text.slice(id[0], shape[0])
+      return (
+        trimBlanksEnd(source.text.slice(id[0], offset)) +
+        source.text.slice(offset, shape[0])
+      )
   }
   return withoutIgnoredSemicolonsEnd(source, id)
 }
