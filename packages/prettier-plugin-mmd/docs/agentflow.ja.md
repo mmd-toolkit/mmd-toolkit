@@ -3870,7 +3870,7 @@ mermaid.js はブロックの後の空白を空白だけの style と読み、
 [corpus fixture: agentflow/gram-empty-description-splits-interpolate-spaces]
 
 名前の後に語が 1 つある未閉鎖ディレクティブが、
-`flow` の外で 1 行に単独で書かれていれば、
+`flow` と `global` の外で 1 行に単独で書かれていれば、
 `%%{wrap foo;` のように後に続くセミコロンは除きます。
 ディレクティブは改行とその後の空白も取るようになりますが、
 対象にするすべての版が、2 つの形を同じに描くためです。

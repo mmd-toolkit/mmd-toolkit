@@ -21147,10 +21147,9 @@ style とディレクティブの間に空白がある ER 図では、そのま�
 書かれたとおりに印字します。
 無視される `;` が別の `;` の隣にある場合も同じです。
 Venn 図では、ディレクティブの名前の後に語が 1 つあれば、
-行の終わりのこの `;` は除きます。
+行の終わりの style 文を終えるこの `;` は除きます。
 ただし、改行があるかどうかで後の内容の読み方が変わりうる所では残します。
-詳しくは
-[Venn](./venn.ja.md#semicolons-at-the-end-of-a-style-statement)
+詳しくは [Venn](./venn.ja.md#semicolons-at-the-end-of-a-style-statement)
 を参照してください。
 前者の `;` を除いた文章が違って描かれるか、
 拒否される `style` や `classDef` の行の形（flowchart 図と swimlane 図では、

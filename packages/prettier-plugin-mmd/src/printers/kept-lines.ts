@@ -1513,6 +1513,14 @@ function isReadAlikeWithoutLineBreak(
   diagram: VennDiagram,
   offset: number,
 ): boolean {
+  // A word `title` that ends the line takes what follows as its title.
+  const last = findTokensBetween(source, lineStartOf(source, offset), offset)
+    .filter(
+      (token) =>
+        token.type !== "Directive" && token.type !== "IgnoredSemicolon",
+    )
+    .at(-1)
+  if (last?.value.toLowerCase() === "title") return false
   const { length } = source.text
   const next = skipBlanks(source, offset + 1, length, isWhitespace)
   // The directives that start there leave no line of their own either: a
