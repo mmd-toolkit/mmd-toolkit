@@ -3182,6 +3182,10 @@ accessibility-statements/directive-before-a-block-on-the-line-of-the-header-spac
 accessibility-statements/directive-on-the-line-of-the-closing-before-a-block-spaced]
 [fixture:
 accessibility-statements/two-directives-before-a-block-on-the-line-of-the-header-spaced]
+[fixture:
+accessibility-statements/directive-after-an-ignored-semicolon-before-a-block-spaced]
+[fixture:
+accessibility-statements/directive-after-another-statement-before-a-block-spaced]
 
 Input
 ([accessibility-statements/text-on-next-line-joined-input.mmd](../tests/fixtures/er/accessibility-statements/text-on-next-line-joined-input.mmd)):

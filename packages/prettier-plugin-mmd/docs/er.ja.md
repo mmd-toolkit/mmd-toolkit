@@ -3128,6 +3128,8 @@ accessibility-statements/direction-text-after-directive-at-line-start-kept]
 [fixture: accessibility-statements/directive-before-a-block-on-the-line-of-the-header-spaced]
 [fixture: accessibility-statements/directive-on-the-line-of-the-closing-before-a-block-spaced]
 [fixture: accessibility-statements/two-directives-before-a-block-on-the-line-of-the-header-spaced]
+[fixture: accessibility-statements/directive-after-an-ignored-semicolon-before-a-block-spaced]
+[fixture: accessibility-statements/directive-after-another-statement-before-a-block-spaced]
 
 入力
 ([accessibility-statements/text-on-next-line-joined-input.mmd](../tests/fixtures/er/accessibility-statements/text-on-next-line-joined-input.mmd)):
