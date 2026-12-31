@@ -113,9 +113,14 @@ const cases = [
     output: "C4Context\n  accDescr {x\u00a0\n    %%{init: {}}%%\n  } %% c\n",
   },
   {
-    name: "accessibility blocks: pie line-separator-kept-on-a-line-with-an-ignored-semicolon",
+    name: "accessibility blocks: pie line-separator-before-an-ignored-semicolon-converted",
     input: "pie\naccDescr {\u2028  a style:#x  ; c}\n",
-    output: "pie\n  accDescr {\u2028  a style:#x ; c}\n",
+    output: "pie\n  accDescr { a style:#x ; c}\n",
+  },
+  {
+    name: "accessibility blocks: pie line-separator-that-a-space-would-make-the-line-rule-read-kept",
+    input: "pie\naccDescr {style\u2028:#x ; c}\n",
+    output: "pie\n  accDescr {style\u2028:#x ; c}\n",
   },
   {
     name: "accessibility blocks: pie line-separator-between-a-directive-and-the-text-kept",

@@ -2905,16 +2905,19 @@ id は、`#x;` のような実体参照を変換せず、書かれたとおり�
 [test: U+2028 in a direction statement after a kept U+2028 before its value, in an agentflow diagram]
 [test: U+2028 in a direction statement after a line break in a directive before its value, in an agentflow diagram]
 
-agentflow では、行を書かれたまま読んだときか、
-U+2028 と U+2029 をそれぞれ空白 1 つに替えて読んだときに、
-行の規則が `;` を無視する場合も、
+agentflow では、ほかの図と同じく、区切りが分ける部分を 1 行として読むと、
+行の規則が無視する `;` が変わる場合と、方向の行ができる場合にも、
 文の中の区切りを残します（[行区切り](./sequence.ja.md#行区切り)を参照）。
 説明ブロックの `{` が行の終わりに来る所では、
 その後ろの区切りの代わりに改行を書きます。
 
-[test: agentflow: keeps U+2028 when the written line has an ignored `;`]
 [test: agentflow: keeps U+2028 when only a space would hide a `;`]
 [test: agentflow: drops U+2028 after the `{` of a block whose first line has an ignored `;`]
+
+flowchart と同じく、文が同じ行に残る行でも、
+区切りを残します（[セミコロン](./flowchart.ja.md#セミコロン)を参照）。
+
+[test: agentflow: keeps U+2028 when the written line has an ignored `;`]
 
 [flowchart](./flowchart.ja.md#セミコロン) と同じく、
 行に残る `flow` と `global` の `end` の前には、

@@ -21,6 +21,7 @@ import {
   keepsDirectionValue,
 } from "./class-layout.ts"
 import { isReadOnSplitLine } from "./agentflow-layout.ts"
+import { findClassKeptLines } from "./class-kept-lines.ts"
 import { findErKeptLines, followsSplitKeyword } from "./er-kept-lines.ts"
 import {
   findFlowchartKeptLines,
@@ -1570,10 +1571,12 @@ function isCutOffFromDirectionLine(
     // A line break that is joined takes the whole gap with it.
     if (gap.includes("\n"))
       return keepsEveryBreak || gapKeepsLineBreak(source, keptBreaks, from, to)
-    // Beside a comment or a directive, the whitespace stays as written.
+    // Beside a comment or a directive, the whitespace stays as written, as
+    // the whole of a line that is printed as written does.
     return (
       hasSeparator &&
       (findTriviaBetween(source, from, to).length > 0 ||
+        findClassKeptLines(source).verbatim.has(lineStartOf(source, from)) ||
         !printsSeparatorGapAsSpaces(source, from, to))
     )
   }

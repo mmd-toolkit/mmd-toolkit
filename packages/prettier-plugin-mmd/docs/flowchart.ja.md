@@ -2479,14 +2479,18 @@ swimlane では `A -->|a| B`
 
 説明ブロックの `{` の後の U+2028 と U+2029 も、上に書いたとおり、
 文が同じ行に残る行では残ります。
-行をまたぐブロックでは、`{` の行で行の規則が `;` を無視するときも残ります。
+行をまたぐブロックでは、`{` の行の各区切りを空白に替えるか取り除いて読むと、
+行の規則が無視する `;` が変わるときも残ります。
+`accDescr {style`、U+2028、`:#x;` は、
+空白に替えると規則が `;` を無視するようになります。
 別の行に移る `end` とその後は、その行に含めません。
 
-[test: flowchart: keeps U+2028 after the `{` on a line with an ignored `;`]
-[test: swimlane: keeps U+2028 after the `{` on a line with an ignored `;`]
-[test: flowchart: keeps U+2029 after the `{` on a line with an ignored `;`]
-[test: flowchart: keeps U+2028 after the `{` with a space after the ignored `;`]
+[test: flowchart: prints U+2028 after the `{` as a space on a line with an ignored `;`]
+[test: swimlane: prints U+2028 after the `{` as a space on a line with an ignored `;`]
+[test: flowchart: prints U+2029 after the `{` as a space on a line with an ignored `;`]
+[test: flowchart: prints U+2028 after the `{` as a space with a space after the ignored `;`]
 [test: flowchart: prints U+2028 after the `{` as a space without an ignored `;`]
+[test: flowchart: keeps U+2028 after the `{` on a line that a space would change]
 [test: flowchart: keeps U+2028 after the `{` on a line that is not split]
 [test: flowchart: keeps U+2028 after the `{` before spaces around an arrow]
 [test: flowchart: reads the line of the `{` only up to an `end` that moves]
