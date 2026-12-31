@@ -8,6 +8,7 @@ import { findKanbanKeptLines } from "./kanban-kept-lines.ts"
 import type { KanbanLine } from "./kanban-layout.ts"
 import {
   findKeptGapEnd,
+  findPrintedEnd,
   kanbanLines,
   layoutKanbanLine,
 } from "./kanban-layout.ts"
@@ -57,20 +58,25 @@ export function printKanban(
       placements.get(line)?.head ?? "",
       printAtoms(
         source,
-        formatDataBlocks(source, layoutKanbanLine(source, line), line.range, {
-          kept: findKanbanKeptLines(source),
-          statement: (options.useTabs ? "\t" : " ").repeat(
-            significantIndentationOf(options, 1).length * line.depth,
-          ),
-          tabWidth: options.tabWidth,
-          useTabs: options.useTabs,
-          decidesIndentation: true,
-          diagramStatements: {
-            listsOf: () => [],
-            isDroppedAtTopLevel: () => false,
+        formatDataBlocks(
+          source,
+          layoutKanbanLine(source, line),
+          [line.range[0], findPrintedEnd(source, line)],
+          {
+            kept: findKanbanKeptLines(source),
+            statement: (options.useTabs ? "\t" : " ").repeat(
+              significantIndentationOf(options, 1).length * line.depth,
+            ),
+            tabWidth: options.tabWidth,
+            useTabs: options.useTabs,
+            decidesIndentation: true,
+            diagramStatements: {
+              listsOf: () => [],
+              isDroppedAtTopLevel: () => false,
+            },
+            wholeLine: true,
           },
-          wholeLine: true,
-        }),
+        ),
         {
           statement: "",
           continuation: "",

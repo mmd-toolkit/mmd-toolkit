@@ -142,15 +142,21 @@ export function findLeadingDirectives(
  * one space after each closed directive, which the indentation before the first
  * one gives up, as far as it holds them (rule 1 of docs/printed-form.md). A
  * directive that touches whitespace that the rule gives no form keeps touching
- * it, and so do the directives that `keepsDirectivesTouching` names.
+ * it, and so do the directives that `keepsDirectivesTouching` names. Where the
+ * directives stand after the header on its line, the last one keeps the gap
+ * after it as written, since the rule is about the start of a line.
  */
 export function spacedDirectiveGaps(
   source: Source,
   { directives, gaps }: LeadingDirectives,
+  followsHeader = false,
 ): number[] {
   return gaps.map((gap, index) => {
     const [start, end] = directives[index]
-    if (findClosedDirectiveRangeStartingAt(source, start) === undefined)
+    if (
+      (followsHeader && index === gaps.length - 1) ||
+      findClosedDirectiveRangeStartingAt(source, start) === undefined
+    )
       return gap
     // A gap is printed with the characters of the indentation, whatever it
     // holds, so only a directive that touches keeps what it touches.
@@ -205,12 +211,15 @@ export function indentationOfKeptLine(
  * Keeps leading directive gaps while they fit, shortening from the last gap,
  * then supplies the remaining indentation before the first directive
  * (docs/kanban.md, Directives; docs/ishikawa.md, Inline directives).
+ * `followsHeader` says that the line is that of the header (see
+ * `spacedDirectiveGaps`).
  */
 export function placeLeadingDirectives(
   source: Source,
   leading: LeadingDirectives,
   column: number,
   character: string,
+  followsHeader = false,
 ): {
   readonly indentation: string
   readonly head: Doc
@@ -218,7 +227,10 @@ export function placeLeadingDirectives(
   /** The indentation of a line that is kept, whose gaps stay as written. */
   readonly keptIndentation: string
 } {
-  const gaps = fitDirectiveGaps(spacedDirectiveGaps(source, leading), column)
+  const gaps = fitDirectiveGaps(
+    spacedDirectiveGaps(source, leading, followsHeader),
+    column,
+  )
 
   /** The indentation that is left before the first directive. */
   function before(printed: readonly number[]): string {

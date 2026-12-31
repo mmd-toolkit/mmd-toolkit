@@ -36,6 +36,7 @@ import {
   type TextEdit,
 } from "./layout.ts"
 import {
+  isBeforeHeadingSuffix,
   isDroppedSemicolon,
   keepsStyleTerminator,
   lineStartOf,
@@ -47,7 +48,9 @@ import {
   findStructuralToken,
   findTokensBetween,
   isSpaceOrTab,
+  findTriviaBetween,
   isWhitespace,
+  textRead,
 } from "./source.ts"
 import {
   normalizeBlankLabels,
@@ -258,7 +261,20 @@ export function layoutSubgraphHeader(
       { range: [runStart, keptEnd], replacement: " " },
     ])
   }
-  return { atoms, rules, outdented: closers, lineBreaks: "joined" }
+  return {
+    atoms,
+    rules,
+    outdented: closers,
+    lineBreaks: "joined",
+    omittedRanges: findTokensBetween(source, subgraph.range[0], headerEnd)
+      .filter(
+        (token) =>
+          token.type === "IgnoredSemicolon" &&
+          isBeforeHeadingSuffix(source, token.range[0]) &&
+          isDroppedSemicolon(source, token.range[0]),
+      )
+      .map((token) => token.range),
+  }
 }
 
 /**
@@ -384,13 +400,53 @@ function addLineValueRules(
     case "FlowchartLinkStyleStatement":
     case "FlowchartDefaultLinkStyleStatement": {
       const first = statement.styles[0]
-      if (first !== null && first !== undefined)
+      if (
+        first !== null &&
+        first !== undefined &&
+        !keepsDirectiveGap(source, statement, first.range[0])
+      )
         rules.set(first.range[0], "space")
       break
     }
     default:
       break
   }
+}
+
+/**
+ * Whether the gap before the first style of a `linkStyle` with link numbers,
+ * which starts at `style`, stays as written: it holds a directive, the style
+ * starts with `fill`, and mermaid.js reads no more than one whitespace
+ * character in it, so that a space added on the other side of the directive or
+ * between two directives would be read before the style (docs/flowchart.md,
+ * Whitespace between tokens).
+ */
+export function keepsDirectiveGap(
+  source: Source,
+  statement: Node,
+  style: number,
+): boolean {
+  if (statement.type !== "FlowchartLinkStyleStatement") return false
+  let text = style
+  while (isSpaceOrTab(source.text[text])) text++
+  if (!textRead(source, text, statement.range[1]).startsWith("fill")) {
+    return false
+  }
+  const previous = findTokensBetween(
+    source,
+    statement.range[0],
+    style,
+  ).findLast(
+    ({ type, value }) =>
+      type !== "Directive" &&
+      type !== "IgnoredSemicolon" &&
+      value.trim() !== "",
+  )
+  return (
+    previous !== undefined &&
+    findTriviaBetween(source, previous.range[1], text).length > 0 &&
+    textRead(source, previous.range[1], text).length < 2
+  )
 }
 
 /**

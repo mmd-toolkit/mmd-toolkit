@@ -120,6 +120,9 @@ export function printIshikawa(
                   ? line.column - (line.joinsSeparator ? 1 : 0)
                   : width,
                 character,
+                keepsWrittenIndentation &&
+                  lineStartOf(source, line.range[0]) ===
+                    lineStartOf(source, keyword.range[0]),
               ),
               column,
             },

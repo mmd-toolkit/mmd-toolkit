@@ -17,7 +17,7 @@ import {
   relocatedWhitespaceStart,
   valueHoldsTrivia,
 } from "./common-layout.ts"
-import { readGapElement } from "./gap.ts"
+import { isUnclosedDirective, readGapElement } from "./gap.ts"
 import type { LeadingDirectives } from "./indentation-lines.ts"
 import {
   directiveGapText,
@@ -58,6 +58,7 @@ import {
   isWhitespace,
   skipBlanks,
   textRead,
+  isSpaceOrTab,
 } from "./source.ts"
 import { normalizeStyleList } from "./statement-rules.ts"
 
@@ -219,15 +220,16 @@ export function treemapLines(
     // A physical newline outside a directive ends that suffix; trailing runs
     // on earlier lines instead belong to the gap relocation below.
     for (;;) {
+      // A directive that is not closed ends with the whitespace after it.
+      let directive = findDirectiveEndingAt(source, from)
       while (
+        directive === undefined &&
         from > previousEnd &&
-        (source.text[from - 1] === " " || source.text[from - 1] === "\t")
-      )
+        isSpaceOrTab(source.text[from - 1])
+      ) {
         from--
-      const boundary = from
-      const directive = source.trivia.findLast(
-        (trivia) => trivia.type === "Directive" && trivia.range[1] === boundary,
-      )
+        directive = findDirectiveEndingAt(source, from)
+      }
       if (directive === undefined || directive.range[0] < previousEnd) break
       from = directive.range[0]
     }
@@ -280,9 +282,17 @@ export function movesOffHeaderLine(
   const [first, ...rest] = lines
   const section = first?.statements[0]
   const headerLine = lineStartOf(source, headerEnd)
+  if (section?.type !== "TreemapSection") return false
+  // A directive that is not closed keeps the section on that line too: it takes
+  // the line break that would be printed after it.
   if (
-    section?.type !== "TreemapSection" ||
-    !(kept.joined.has(headerLine) || kept.verbatim.has(headerLine))
+    !kept.joined.has(headerLine) &&
+    !kept.verbatim.has(headerLine) &&
+    !findTriviaBetween(
+      source,
+      headerEnd,
+      treemapStatementRange(section)[0],
+    ).some(isUnclosedDirective)
   )
     return false
   const gap = textRead(source, headerEnd, treemapStatementRange(section)[0])

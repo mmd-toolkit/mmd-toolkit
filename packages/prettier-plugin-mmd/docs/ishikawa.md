@@ -52,10 +52,10 @@ directives between them, which mermaid.js removes before it reads the header
 (`ishikawa-beta-beta` has the header `ishikawa-beta` and the root `-beta`), goes
 to a line of its own, since joining that `-beta` root directly to the short
 header changes the drawing. Where the root stays on the line of the header,
-because the indentation of the nodes is kept as written, a directive touches it,
-or a directive that is not closed joins the next line to it, the header stays as
-written too: shortening it while its `-beta` root remains attached changes the
-drawing in every version that counts (see
+because the indentation of the nodes is kept as written, or a directive that is
+not closed joins the next line to it, the header stays as written too:
+shortening it while its `-beta` root remains attached changes the drawing in
+every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A root such as `-betax` or `-x` is no such word, and the header is shortened.
 
@@ -229,11 +229,12 @@ ishikawa/root-indentation/root-deeper] [fixture:
 ishikawa/root-indentation/root-column-one] [fixture:
 ishikawa/root-indentation/root-zero-alternative]
 
-Descendants use their AST depth independently, and a retained header/directive
-group stays attached. Comments and directives in a rootless body use the same
-body level.
+Where the nodes are printed by depth, descendants use their AST depth
+independently. A directive that touches the header stays attached to it (see
+[Standalone directives](#standalone-directives)). Comments and directives in a
+rootless body use the same body level.
 
-[fixture: ishikawa/standalone-directives/directive-header-touch-root]
+[fixture: ishikawa/standalone-directives/header-touching-directive]
 
 [fixture: ishikawa/root-indentation/rootless-comment] [fixture:
 ishikawa/root-indentation/rootless-directives]
@@ -466,12 +467,19 @@ does in flowchart and ER diagrams (see
 [fixture:
 ishikawa/standalone-directives/header-touching-prefix-spaced-directive]
 
-A directive touching root text retains the whole written header group.
+A directive touching root text moves with the root to the line below the header,
+as the root moves below it without a directive
+([rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)).
+Where the nodes keep their indentation ([Indentation](#indentation)), the root
+and the directive stay on the line of the header.
 
 [fixture: ishikawa/standalone-directives/directive-header-touch-root] [fixture:
 ishikawa/standalone-directives/header-directive-touching-root] [fixture:
 ishikawa/standalone-directives/header-two-directives-touching-root] [fixture:
-ishikawa/standalone-directives/header-root-touching-directive-kept]
+ishikawa/standalone-directives/header-touching-directive-then-directive-touching-root]
+[fixture: ishikawa/standalone-directives/header-root-touching-directive-kept]
+[fixture:
+ishikawa/standalone-directives/header-directive-touching-root-irregular-kept]
 
 Without a same-line root, directives and comments keep their header attachment,
 including specified `div-` inputs.
