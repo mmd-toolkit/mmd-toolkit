@@ -259,7 +259,7 @@ const labelTags: KeepingTags = {
  * The tags that keep the runs of a text icon and of a text with a formula,
  * where some version that counts keeps the other tags of preformatted text too.
  */
-const preformattedTags: KeepingTags = {
+export const preformattedTags: KeepingTags = {
   names: ["pre", "textarea", "listing", "xmp", "plaintext"],
   styleAttribute: true,
   html: true,

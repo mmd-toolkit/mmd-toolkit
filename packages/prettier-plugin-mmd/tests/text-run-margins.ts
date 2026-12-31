@@ -200,6 +200,56 @@ function withoutRepeats(path: readonly string[]): string {
   return path.filter((key, index) => key !== path[index - 1]).join(".")
 }
 
+/** A state of the Db of a state diagram, with the texts of its descriptions. */
+interface DescribedState {
+  readonly label?: string
+  readonly description?: readonly string[]
+}
+
+/** The states of a Db of a state diagram. */
+interface DescribedStates {
+  readonly states?: readonly DescribedState[]
+}
+
+/** `written` where `printed` is it without its runs, and `printed` otherwise. */
+function withWrittenRuns(
+  written: string | undefined,
+  printed: string | undefined,
+): string | undefined {
+  return written !== undefined &&
+    printed !== undefined &&
+    withoutRuns(written) === printed
+    ? written
+    : printed
+}
+
+/**
+ * `after` with the written runs of the descriptions of each state that has two
+ * or more, the only ones whose runs the printer collapses: the first of them is
+ * the label of the state, and the others are its `description`.
+ */
+function withStateDescriptionRuns(
+  before: DbSummary,
+  after: DbSummary,
+): DbSummary {
+  const writtenStates = (before as DescribedStates).states
+  const printedStates = (after as DescribedStates).states
+  if (writtenStates === undefined || printedStates === undefined) return after
+  const states = printedStates.map((printed, index) => {
+    const written = writtenStates[index]
+    if (written?.description === undefined || written.description.length === 0)
+      return printed
+    return {
+      ...printed,
+      label: withWrittenRuns(written.label, printed.label),
+      description: printed.description?.map((text, position) =>
+        withWrittenRuns(written.description?.[position], text),
+      ),
+    }
+  })
+  return { ...after, states } as DbSummary
+}
+
 /** The text with each run of spaces and tabs replaced by one space. */
 export function withoutRuns(text: string): string {
   let collapsed = ""
@@ -349,7 +399,10 @@ export function textRunDbForFormattingComparison(
 ): DbSummary | null {
   const paths = textRunPaths.get(diagramType)
   if (before === null || after === null || paths === undefined) return after
-  const named = diagramType === "c4" ? restoreC4KeyNames(before, after) : after
+  let named = after
+  if (diagramType === "c4") named = restoreC4KeyNames(before, after)
+  else if (diagramType === "stateDiagram")
+    named = withStateDescriptionRuns(before, after)
   return restoreStrings(before, named, (written, printed, path) => {
     if (
       diagramType === "timeline" &&

@@ -1595,7 +1595,8 @@ mermaid.js 10.9.8 と 11.7.0 は、
 
 [fixture: descriptions-and-labels/class-named-style-then-description-kept]
 
-説明と遷移のラベルのテキストは、連なりも含めて書かれたまま残します。
+遷移のラベルと、説明を 1 つ持つ状態の説明のテキストは、
+連なりも含めて書かれたまま残します。
 折り返すラベルは、
 対象にする版の一部が連なりを描くからです（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -1612,14 +1613,27 @@ mermaid.js 10.9.8 と 11.7.0 は、
 [fixture: descriptions-and-labels/long-text-kept]
 [fixture: descriptions-and-labels/text-ignored-semicolon-runs-kept]
 
-説明を 2 つ以上持つ状態でも、空白の連なりは残します。
-テキストが `flowchart.htmlLabels` を `false` にするとき、対象にする版の一部が、
-連なりの空白をすべて描きます。
-詳しくは
-[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を参照してください。
+説明を 2 つ以上持つ状態では、
+説明の中の空白とタブの連なりをそれぞれ空白 1 つで印字します。
+mermaid.js はそれぞれを HTML として描き、連なりは空白 1 つに描かれるからで、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白 1 つを与えます。
+状態を説明付きで書く文は説明を 1 つ足し、本体を持たない別名の定義は、文字列と、
+`:` の後の 2 つ目の説明を足します。
+別の複合状態に書かれていても数えます。
+テキストが `flowchart.htmlLabels` を `false` にするときは、
+対象にする版の一部が空白をすべて描くので、
+連なりを残します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+`classDef` か `style` が `white-space` を宣言するとき、
+リンク先のように `=` の後に値を持つタグを含む説明、
+空白の 1 つずつが描かれうる `$$…$$` の数式を含む説明も残します。
 
-[fixture: descriptions-and-labels/several-descriptions-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-runs-collapsed]
+[fixture: aliases/description-string-runs-collapsed]
+[fixture: descriptions-and-labels/several-descriptions-html-labels-false-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-style-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-attribute-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-formula-runs-kept]
 
 空白だけの説明は、`:` の後の空白を残します。
 `A : ` は説明を与えませんが、`A :` は拒否されるからです。
@@ -2224,6 +2238,9 @@ mermaid.js は、2 つ目の説明、つまり `:` の後のテキストを、
 説明の先頭のディレクティブは、`:`、互い、後ろのテキストから、
 空白 1 つで離します。
 説明の残りは、書かれたまま残します。
+ただし、説明を 2 つ以上持つ状態の説明では、
+空白とタブの連なりは残しません（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 末尾のノーブレークスペースは、除くと描画が変わるので、
 残します（詳しくは
 [同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
@@ -2241,6 +2258,9 @@ mermaid.js は、2 つ目の説明、つまり `:` の後のテキストを、
 mermaid.js が行末の `;` を無視するかどうかが変わるためです。
 `state "d" as A style :#x;` は `#x` と描かれ、空白を入れると `&x;` になります。
 
+[fixture: aliases/runs-of-two-states-with-one-description-each-kept]
+[fixture: aliases/runs-of-an-alias-and-a-description-line-collapsed]
+
 [fixture: aliases/second-description-leading-whitespace]
 [fixture: aliases/second-description-leading-tab]
 [fixture: aliases/second-description-leading-directive]
@@ -2256,17 +2276,15 @@ mermaid.js が行末の `;` を無視するかどうかが変わるためです�
 [test: a second description of an alias that a directive ends with blanks on a U+2028 line]
 [test: a second description of an alias with blanks around its text and a directive on a U+2028 line]
 
-2 つ目の説明の中の空白の連なりは残します。
-ただし、U+2028 か U+2029 が切るディレクティブの前の空白は、
+2 つ目の説明の中の空白とタブの連なりは、空白 1 つで印字します。
+例外は、
+説明を 2 つ以上持つ状態について
+[説明とラベル](./state.ja.md#説明とラベル)が挙げるとおりです。
+連なりが残るところでも、U+2028 か U+2029 が切るディレクティブの前の空白は、
 図に連なりが現れなければ、
 1 つで印字します（詳しくは
 [改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
 を参照）。
-テキストが `flowchart.htmlLabels` を `false` にするとき、対象にする版の一部が、
-連なりの空白をすべて描きます。
-詳しくは
-[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を参照してください。
 説明の末尾のディレクティブは、前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後ろの空白とタブは除きます。
 `state "d" as A : x   %%{x}%%  ` は `state "d" as A : x %%{x}%%` と印字します。
@@ -2287,7 +2305,7 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 を参照してください。
 
 [corpus fixture: state/db-alias-colon-spaces-second]
-[fixture: aliases/second-description-inner-run-kept]
+[fixture: aliases/second-description-inner-run-collapsed]
 [fixture: aliases/second-description-trailing-directive-blanks-dropped]
 [fixture: aliases/second-description-two-directives-trailing-blanks-dropped]
 [fixture: aliases/second-description-blank-kept]
@@ -3367,8 +3385,8 @@ mermaid.js が行を読む前にディレクティブを取り除くので、数
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
-`accTitle`、説明（`state "…" as` が与えるものも含みます）、遷移のラベル、
-ノートのテキストの中の連なりは、書かれたまま残します。
+`accTitle`、説明が 1 つの状態の説明（`state "…" as` が与えるものも含みます）、
+遷移のラベル、ノートのテキストの中の連なりは、書かれたまま残します。
 コメントの改行か、行の先頭にあるディレクティブの改行の後の行にある style は、
 そのコメントやディレクティブのない 1 行の文の style と同じに印字します。
 そこの `fill:red,font-family:A   B` は `fill: red, font-family: A B`
@@ -4015,7 +4033,6 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
   [fixture: whitespace-between-tokens/style-string-runs-kept]
   [fixture: descriptions-and-labels/acc-text-runs-collapsed]
   [fixture: aliases/id-kept]
-  [fixture: aliases/second-description-inner-run-kept]
 
 - 1 行のノートの id の後、空白だけの説明の `:` の後の空白。
 

@@ -69,6 +69,7 @@ import {
   elementIdTextSlots,
   endTextSlots,
   formulaTextSlots,
+  preformattedTags,
   inheritingDiagrams,
   inheritingTextSlots,
   jsonTextSlots,
@@ -934,6 +935,79 @@ function readRunsOfText(
 }
 
 /**
+ * Records the descriptions of the states of a state diagram that have two or
+ * more: mermaid.js draws each of them as HTML, where a run is drawn as one
+ * space, while the description of a state that has one can wrap and keep its
+ * runs (docs/state.md, Descriptions and labels). A statement that writes a
+ * state with a description adds one, and an alias definition without a body
+ * adds its string and, after a `:`, the second description. None where
+ * `flowchart.htmlLabels` is false or a style of the diagram declares
+ * `white-space`, since the drawing shows the runs then, or where the text holds
+ * a formula, whose spaces can be drawn each.
+ */
+function collectStateDescriptions(source: Source, found: FoundText[]): void {
+  if (
+    source.root.diagramType !== "stateDiagram" ||
+    settingsDisableHtmlLabels(source) ||
+    declaresWhiteSpaceInStateStyles(source)
+  ) {
+    return
+  }
+  const descriptions = new Map<string, { count: number; ranges: Range[] }>()
+
+  /** Counts `count` descriptions of the state `name`, one of them `text`. */
+  function add(name: string, count: number, text: Node | null): void {
+    let state = descriptions.get(name)
+    if (state === undefined) {
+      state = { count: 0, ranges: [] }
+      descriptions.set(name, state)
+    }
+    state.count += count
+    if (text !== null) state.ranges.push(text.range)
+  }
+
+  traverseNodes(source.root, {
+    enterNode(node) {
+      if (
+        node.type === "StateDefinitionStatement" &&
+        node.description !== null &&
+        node.reference.state.type === "Identifier"
+      ) {
+        add(node.reference.state.name, 1, node.description)
+      } else if (
+        node.type === "StateAliasDefinitionStatement" &&
+        node.id !== null
+      ) {
+        // A string of only whitespace gives no description by itself.
+        if (node.description.value.trim() !== "")
+          add(node.id.value, 1, node.description)
+        if (node.secondDescription !== null)
+          add(node.id.value, 1, node.secondDescription)
+      }
+    },
+    leaveNode() {
+      // The statements are read on the way down.
+    },
+  })
+  for (const { count, ranges } of descriptions.values()) {
+    if (count < 2) continue
+    for (const range of ranges) {
+      if (!holdsFormula(source, range) && !holdsTagWithValue(source, range))
+        found.push({ range, blank: false, tags: preformattedTags })
+    }
+  }
+}
+
+/**
+ * Whether the text holds a tag and, after its start, a `=`: a value of an
+ * attribute, such as the target of a link, is read with its whitespace.
+ */
+function holdsTagWithValue(source: Source, [start, end]: Range): boolean {
+  const text = source.text.slice(start, end)
+  return holdsTagStart(text) && text.includes("=", text.indexOf("<"))
+}
+
+/**
  * Whether a `<` in the text at `[start, end)` keeps its runs: one of a tag
  * that keeps them in this text (see `tagTextSlots`). A `<` that starts a tag
  * does also in a text that the tree has no text for.
@@ -1754,6 +1828,7 @@ function findTexts(source: Source): Texts {
   if (texts === undefined) {
     const found: FoundText[] = []
     collectTexts(source, source.root, found)
+    collectStateDescriptions(source, found)
     found.sort((a, b) => a.range[0] - b.range[0] || b.range[1] - a.range[1])
     const ranges: Range[] = []
     const blanks = new Set<number>()

@@ -93,7 +93,12 @@ import {
 import { settingsDeclareWhiteSpace } from "./settings.ts"
 import { readsStyleAsDescription } from "./style-text.ts"
 import { declaresWhiteSpaceInStateStyles } from "./styled-texts.ts"
-import { findTextStart, isReachedByWhiteSpace } from "./text-runs.ts"
+import {
+  collapseRunEdits,
+  findRunsForm,
+  findTextStart,
+  isReachedByWhiteSpace,
+} from "./text-runs.ts"
 
 /**
  * The node types of a state diagram whose text is a value, printed as
@@ -1097,7 +1102,28 @@ function secondDescriptionEdits(
   return [
     ...secondDescriptionStartEdits(source, [colon.range[1], end]),
     ...collectTextEndEdits(source, colon.range[1], end, "kept"),
+    ...secondDescriptionRunEdits(source, statement),
   ]
+}
+
+/**
+ * The edits that print as one space each run inside the second description,
+ * where the runs of the descriptions of the state are drawn as one space (see
+ * `collectStateDescriptions`).
+ */
+function secondDescriptionRunEdits(
+  source: Source,
+  statement: StateAliasDefinitionStatement,
+): TextEdit[] {
+  const range = statement.secondDescription?.range
+  if (range === undefined || findRunsForm(source, ...range) !== "collapsed")
+    return []
+  let [start, end] = range
+  // The edits of the start and of the end of the text print the whitespace
+  // there.
+  while (start < end && isSpaceOrTab(source.text[start])) start++
+  while (end > start && isSpaceOrTab(source.text[end - 1])) end--
+  return collapseRunEdits(source, start, end)
 }
 
 /**

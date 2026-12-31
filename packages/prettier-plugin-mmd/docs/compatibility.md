@@ -12653,15 +12653,18 @@ These stay as written:
   class/member-lines/colon-annotation-spaced-mixed-font-size-28px-kept]
 
 - The second description of an alias definition, and the descriptions of a state
-  that has two or more, in a state diagram. Where the text sets
-  `flowchart.htmlLabels` to `false`, some of the versions that count draw them
+  that has two or more, in a state diagram, where the text sets
+  `flowchart.htmlLabels` to `false`: some of the versions that count draw them
   as SVG text that keeps every space. Each was drawn with a run of two spaces
   and with one space, with that setting, in every version that counts, and the
   pixels differed in some of them (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+  Without the setting, every version that counts draws them as HTML, and the
+  runs are printed as one space (see
+  [Descriptions and labels](./state.md#descriptions-and-labels)).
 
-  [fixture: state/aliases/second-description-inner-run-kept] [fixture:
-  state/descriptions-and-labels/several-descriptions-runs-kept]
+  [fixture: state/aliases/second-description-inner-run-collapsed] [fixture:
+  state/descriptions-and-labels/several-descriptions-html-labels-false-runs-kept]
 
 - The attribute names, method names, parameters, and return types of class
   members, and the values of requirement and element fields. Some versions that

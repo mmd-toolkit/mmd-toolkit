@@ -1445,8 +1445,9 @@ reject the form with a space before the `:` (see
 
 [fixture: descriptions-and-labels/class-named-style-then-description-kept]
 
-The text of a description and of a transition label is kept as written, with its
-runs: a label that wraps draws them in some of the versions that count (see
+The text of a transition label, and of the description of a state that has one,
+is kept as written, with its runs: a label that wraps draws them in some of the
+versions that count (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -1459,12 +1460,26 @@ The runs after a `;` that the line rule ignores stay too (see
 descriptions-and-labels/long-text-kept] [fixture:
 descriptions-and-labels/text-ignored-semicolon-runs-kept]
 
-In a state that has two or more descriptions, a run of spaces stays too. In a
-text that sets `flowchart.htmlLabels` to `false`, some of the versions that
-count draw every space of the run (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+In a state that has two or more descriptions, each run of spaces and tabs inside
+a description is printed as one space: mermaid.js draws each of them as HTML,
+where a run is drawn as one space, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space. A
+statement that writes the state with a description adds one, and an alias
+definition without a body adds its string and, after a `:`, the second
+description, also where they stand in different composite states. The runs stay
+in a text that sets `flowchart.htmlLabels` to `false`, where some of the
+versions that count draw every space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+where a `classDef` or a `style` declares `white-space`, in a description with a
+tag that has a value after a `=`, such as the target of a link, and in one that
+holds a `$$…$$` formula, whose spaces can each be drawn.
 
-[fixture: descriptions-and-labels/several-descriptions-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-runs-collapsed] [fixture:
+aliases/description-string-runs-collapsed] [fixture:
+descriptions-and-labels/several-descriptions-html-labels-false-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-style-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-attribute-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-formula-runs-kept]
 
 A description of only whitespace keeps the whitespace after its `:`: `A : `
 gives no description, while `A :` is rejected.
@@ -2021,8 +2036,10 @@ one space and the ones at its end are left out: `state "d" as A :two` and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 The directives that start the description stand one space apart from the `:`,
 from each other, and from the text after them. The rest of the description is
-kept as written. A no-break space at its end stays, since removing it changes
-the drawing (see
+kept as written, but for the runs of spaces and tabs of a state that has two or
+more descriptions (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+A no-break space at its end stays, since removing it changes the drawing (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 Where the description starts with a no-break space or another whitespace
 character that is no space or tab, or with a second `:`, which leaves it empty,
@@ -2034,6 +2051,9 @@ description. Where the `:` touches a `#` on a line that the line rule may read,
 what is written after the `:` stays, since a space there changes whether
 mermaid.js ignores the `;` at the end of the line: `state "d" as A style :#x;`
 draws `#x`, and with a space `&x;`.
+
+[fixture: aliases/runs-of-two-states-with-one-description-each-kept] [fixture:
+aliases/runs-of-an-alias-and-a-description-line-collapsed]
 
 [fixture: aliases/second-description-leading-whitespace] [fixture:
 aliases/second-description-leading-tab] [fixture:
@@ -2051,13 +2071,13 @@ of an alias that a directive ends with blanks on a U+2028 line] [test: a second
 description of an alias with blanks around its text and a directive on a U+2028
 line]
 
-A run of spaces inside the second description stays, but for the one before a
-directive that a U+2028 or a U+2029 cuts, which is printed as one space where
-the drawing does not show the run (see
+Each run of spaces and tabs inside the second description is printed as one
+space, with the exceptions that
+[Descriptions and labels](#descriptions-and-labels) names for a state with two
+or more descriptions. Where a run stays, the one before a directive that a
+U+2028 or a U+2029 cuts is printed as one space where the drawing does not show
+the run (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)).
-In a text that sets `flowchart.htmlLabels` to `false`, some of the versions that
-count draw every space of the run (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The directives that end it are printed with one space before each that has
 spaces or tabs before it, and the spaces and tabs after the last one are left
 out: `state "d" as A : x   %%{x}%%  ` is printed `state "d" as A : x %%{x}%%`. A
@@ -2075,7 +2095,7 @@ spaces are removed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: state/db-alias-colon-spaces-second] [fixture:
-aliases/second-description-inner-run-kept] [fixture:
+aliases/second-description-inner-run-collapsed] [fixture:
 aliases/second-description-trailing-directive-blanks-dropped] [fixture:
 aliases/second-description-two-directives-trailing-blanks-dropped] [fixture:
 aliases/second-description-blank-kept] [fixture:
@@ -3129,11 +3149,12 @@ reason for that column. The whitespace inside a text follows the rules of its
 text, here as on one line: a run of spaces and tabs inside the text of an
 `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle`, of a description (also one that `state "…" as`
-gives), of a transition label, and of a note stays as written. The styles on a
-line after the line break of a comment, or of a directive that starts a line,
-are printed as those of a statement of one line without it, so
-`fill:red,font-family:A   B` there is `fill: red, font-family: A B` (see
+and that of an `accTitle`, of the description of a state that has one (also one
+that `state "…" as` gives), of a transition label, and of a note stays as
+written. The styles on a line after the line break of a comment, or of a
+directive that starts a line, are printed as those of a statement of one line
+without it, so `fill:red,font-family:A   B` there is
+`fill: red, font-family: A B` (see
 [Whitespace between tokens](#whitespace-between-tokens)). Those that are joined
 after a directive that ends a line stay as written, as on one line with it.
 Where a line of the statement holds a `;` that is kept, they stay as written. A
@@ -3744,15 +3765,15 @@ the following text is kept as written because changing it would change the
 diagram or the input would be rejected:
 
 - the text of a value: a description (excluding the spaces and tabs at the ends
-  of the second description of an alias definition), a label, a note, an id
-  after `as`, a pseudostate name, a style, apart from the whitespace around the
-  colon of its key and its `,` and the runs between its words outside strings,
+  of the second description of an alias definition, and the runs in the
+  descriptions of a state that has two or more), a label, a note, an id after
+  `as`, a pseudostate name, a style, apart from the whitespace around the colon
+  of its key and its `,` and the runs between its words outside strings,
   comments, `url(`, and the escape after a backslash, and the text of
   `accTitle`;
 
   [fixture: whitespace-between-tokens/style-string-runs-kept] [fixture:
   descriptions-and-labels/acc-text-runs-collapsed] [fixture: aliases/id-kept]
-  [fixture: aliases/second-description-inner-run-kept]
 
 - what follows the id of a note on one line, and the whitespace after the `:` of
   a description of only whitespace;

@@ -12637,16 +12637,19 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: class/member-lines/colon-annotation-spaced-mixed-kept]
   [fixture: class/member-lines/colon-annotation-spaced-mixed-font-size-28px-kept]
 
-- state 図の、別名の定義の 2 つ目の説明と、説明を 2 つ以上持つ状態の説明。
-  テキストが `flowchart.htmlLabels` を `false` にするとき、
+- state 図の、別名の定義の 2 つ目の説明と、説明を 2 つ以上持つ状態の説明で、
+  テキストが `flowchart.htmlLabels` を `false` にする場合。
   対象にする版の一部は、すべての空白を残す SVG のテキストとして描きます。
   それぞれを、その設定で、空白 2 つの連なりと空白 1 つで、
   対象にするすべての版に描かせると、
   一部の版で画素が異なりました（詳しくは
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+  設定がなければ、対象にするどの版も HTML として描くので、
+  連なりを空白 1 つで印字します（詳しくは
+  [説明とラベル](./state.ja.md#説明とラベル)）。
 
-  [fixture: state/aliases/second-description-inner-run-kept]
-  [fixture: state/descriptions-and-labels/several-descriptions-runs-kept]
+  [fixture: state/aliases/second-description-inner-run-collapsed]
+  [fixture: state/descriptions-and-labels/several-descriptions-html-labels-false-runs-kept]
 
 - class のメンバーの属性名、メソッド名、引数、戻り値の型と、
   requirement と element のフィールドの値。
