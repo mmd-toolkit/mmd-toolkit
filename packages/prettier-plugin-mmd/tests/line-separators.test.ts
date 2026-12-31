@@ -50816,12 +50816,57 @@ const mindmapDirectiveEndExamples: readonly (readonly [
   [
     "U+3000 and spaces after the directive of a mindmap node with a class",
     "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \n",
-    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
   ],
   [
     "U+3000 between two directives of a mindmap node with a class",
     "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000%%{y}%%  \n",
-    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000%%{y}%%  \n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000%%{y}%%\n",
+  ],
+  [
+    "word runs and the spaces after U+3000 on a class line at once",
+    "mindmap\n  root\n    a[x]\n    :::c  d  %%{x}%%\u3000  \n",
+    "mindmap\n  root\n    a[x]\n    :::c d %%{x}%%\u3000\n",
+  ],
+  [
+    "one space between U+00A0 and a directive cut by U+2028 on a class line",
+    "mindmap\n  root\n    a[x]\n    :::c\u00a0  %%{init: {\u2028}}%%  \n",
+    "mindmap\n  root\n    a[x]\n    :::c\u00a0 %%{init: {\u2028}}%%\n",
+  ],
+  [
+    "U+3000, spaces, and U+2028 after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \u2028\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
+  ],
+  [
+    "U+3000, spaces, and U+2029 after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \u2029\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
+  ],
+  [
+    "%% text, spaces, and U+2028 after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%% %% c  \u2028\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%% %% c\n",
+  ],
+  [
+    "spaces and U+2028 after a directive cut by U+2028 on a class line",
+    "mindmap\n  root\n    a[x]\n    :::c  %%{init: {\u2028}}%%  \u2028\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{init: {\u2028}}%%\n",
+  ],
+  [
+    "spaces and U+2028 that end the text after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \u2028",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
+  ],
+  [
+    "U+2028 before the spaces after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\u2028  \n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n",
+  ],
+  [
+    "spaces, U+2028, and a comment after the directive of a class line",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000  \u2028%% c\n",
+    "mindmap\n  root\n    a[x]\n    :::c %%{x}%%\u3000\n    %% c\n",
   ],
 ]
 
@@ -52444,21 +52489,22 @@ describe("the last line that holds a U+2028 or a U+2029 beside whitespace after 
 
 /**
  * A directive that holds a U+2028 or a U+2029 is rejected everywhere in a
- * mindmap but on a class line, where the line stays as written (docs/mindmap.md,
- * Directives).
+ * mindmap but on a class line, where the spaces and tabs before the first
+ * directive become one space and those at the end of the line are left out
+ * (docs/mindmap.md, Directives).
  */
 const mindmapClassLineForms = [
-  ":::c  {d}  ",
-  ":::c  {d}",
-  ":::c{d}",
-  ":::c{d}  ",
-  ":::c\t{d}\t",
-  ":::c  {d}\u00a0",
-  ":::c  {d}  %% c  ",
-  ":::c  {d}%% c",
-  ":::c  {d}  %%{y}%%  ",
-  ":::c  %%{y}%%  {d}  ",
-  ":::c  {d} d",
+  [":::c  {d}  ", ":::c {d}"],
+  [":::c  {d}", ":::c {d}"],
+  [":::c{d}", ":::c{d}"],
+  [":::c{d}  ", ":::c{d}"],
+  [":::c\t{d}\t", ":::c {d}"],
+  [":::c  {d}\u00a0", ":::c {d}\u00a0"],
+  [":::c  {d}  %% c  ", ":::c {d}  %% c"],
+  [":::c  {d}%% c", ":::c {d}%% c"],
+  [":::c  {d}  %%{y}%%  ", ":::c {d}  %%{y}%%"],
+  [":::c  %%{y}%%  {d}  ", ":::c %%{y}%%  {d}"],
+  [":::c  {d} d", ":::c {d} d"],
 ] as const
 
 const mindmapClassLineContexts = [
@@ -52471,24 +52517,26 @@ const mindmapClassLineContexts = [
 describe("a directive that holds a line separator on a class line of a mindmap node", () => {
   it("a directive that holds a U+2028 on a class line of a mindmap node", async () => {
     for (const context of mindmapClassLineContexts) {
-      for (const form of mindmapClassLineForms) {
-        const text = context.replace(
-          "{line}",
-          form.replace("{d}", "%%{init: {\u2028}}%%"),
+      for (const [form, printed] of mindmapClassLineForms) {
+        const directive = "%%{init: {\u2028}}%%"
+        const text = context.replace("{line}", form.replace("{d}", directive))
+        await expectKept(
+          text,
+          context.replace("{line}", printed.replace("{d}", directive)),
         )
-        await expectKept(text, text)
       }
     }
   })
 
   it("a directive that holds a U+2029 on a class line of a mindmap node", async () => {
     for (const context of mindmapClassLineContexts) {
-      for (const form of mindmapClassLineForms) {
-        const text = context.replace(
-          "{line}",
-          form.replace("{d}", "%%{init: {\u2029}}%%"),
+      for (const [form, printed] of mindmapClassLineForms) {
+        const directive = "%%{init: {\u2029}}%%"
+        const text = context.replace("{line}", form.replace("{d}", directive))
+        await expectKept(
+          text,
+          context.replace("{line}", printed.replace("{d}", directive)),
         )
-        await expectKept(text, text)
       }
     }
   })
