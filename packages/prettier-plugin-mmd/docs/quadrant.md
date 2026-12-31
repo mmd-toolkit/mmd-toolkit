@@ -155,6 +155,12 @@ statements-one-per-line/directive-before-a-line-rule-line-goes-below-the-header]
 statements-one-per-line/description-block-before-a-line-rule-line-goes-below-the-header]
 [fixture: statements-one-per-line/header-line-description-block-semicolon-moved]
 [fixture:
+statements-one-per-line/header-line-description-block-after-a-directive-moved]
+[fixture:
+statements-one-per-line/header-line-description-block-before-an-ignored-semicolon-moved]
+[fixture:
+statements-one-per-line/header-line-description-block-style-semicolon-moved]
+[fixture:
 statements-one-per-line/semicolon-before-a-line-rule-line-stays-on-the-header-line]
 [fixture:
 statements-one-per-line/classdef-semicolon-ignored-by-the-line-rule-dropped]
