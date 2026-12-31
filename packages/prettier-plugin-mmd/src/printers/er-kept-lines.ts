@@ -1101,12 +1101,31 @@ function findNumberNameLines(source: Source): readonly number[] {
  * stay together on it as on any line (docs/er.md, Attribute blocks).
  */
 function findLinesKeptForNumberNamesAlone(source: Source): ReadonlySet<number> {
+  const joined = new Set(
+    [...source.removedLineFeeds].map((at) => lineStartOf(source, at)),
+  )
+  return new Set(
+    [...findLinesKeptOnlyForNumberNames(source)].filter(
+      (line) => !joined.has(line),
+    ),
+  )
+}
+
+/**
+ * The lines of `findNumberNameLines` that neither a `;` nor another reason of
+ * `findErVerbatimLines` keeps, whether or not a comment region or a directive
+ * joins the next line to them. The number name keeps only the statements of
+ * such a line together, so the two lines of an empty block still become `{}`
+ * (docs/er.md, Attribute blocks).
+ */
+export function findLinesKeptOnlyForNumberNames(
+  source: Source,
+): ReadonlySet<number> {
   const { body } = diagramOf(source)
   const others = new Set([
     ...findLinesEndedBySemicolon(source),
     ...findLinesReadByTheirPlace(source, body),
     ...findAttributeLinesWithTildes(source, body),
-    ...[...source.removedLineFeeds].map((at) => lineStartOf(source, at)),
   ])
   return new Set(
     findNumberNameLines(source).filter(
