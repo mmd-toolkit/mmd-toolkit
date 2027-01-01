@@ -4724,6 +4724,10 @@ mermaid.js はその行を、行全体を取る向きの行と読むからです
 [fixture: multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-before-direction-kept]
 [fixture: multi-line-statements/acctitle-after-a-directive-a-semicolon-and-an-empty-line-before-direction-kept]
 [fixture: multi-line-statements/style-after-a-directive-and-a-semicolon-before-a-direction-line-kept]
+[fixture:
+multi-line-statements/acctitle-after-a-directive-and-a-semicolon-before-a-direction-value-on-a-later-line-kept]
+[fixture:
+multi-line-statements/acctitle-after-a-directive-and-a-semicolon-before-direction-without-a-value-joined]
 
 属性ブロックの `~` の語が改行を越えて伸びる所でも、改行を残します。
 mermaid.js はこの語を、空白も含めて、改行、U+2028、

@@ -4866,6 +4866,10 @@ multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-before-di
 multi-line-statements/acctitle-after-a-directive-a-semicolon-and-an-empty-line-before-direction-kept]
 [fixture:
 multi-line-statements/style-after-a-directive-and-a-semicolon-before-a-direction-line-kept]
+[fixture:
+multi-line-statements/acctitle-after-a-directive-and-a-semicolon-before-a-direction-value-on-a-later-line-kept]
+[fixture:
+multi-line-statements/acctitle-after-a-directive-and-a-semicolon-before-direction-without-a-value-joined]
 
 A line break also stays where a `~` word of an attribute block would run on over
 it. mermaid.js reads such a word through the last `~` before a line break,

@@ -20302,12 +20302,16 @@ mermaid.js は、その行を全体を取る direction の行として読むた�
 
 整形器は、`:` が自分の行にあるときのその後の改行のように、
 文のほかの改行もつなぎます。
-そのため、direction の行については、ブロックの `{` までの文のすべての行と、
-その前後のディレクティブが終える行を読みます。
+そのため、direction の行については、
+ブロックの `{` までの文のすべての行を読みます。
 `accTitle%%{init: {}}%%` の次の行に `:`、
 その次の行に `direction LR` がある書き方は、最初の改行を残します。
 間に空行や 2 つ目のディレクティブがあるときや、
 `a direction TB b` のように値がその語を含むだけのときも同じです。
+ほかの文はこの文につながないので、前の行や次の行の `direction` の文のために、
+この文の改行を残すことはありません。
+`A %%{init: {}}%%`、`--> B %%{init: {}}%%`、`direction LR` の 3 行では、
+最初の 2 行をつなぎます。
 ブロックの中身は自分の行に立つので、`state A %%{init: {}}%%` の後の `{` は、
 `direction LR` を含むブロックの前でもつなぎます。
 
@@ -20317,6 +20321,8 @@ mermaid.js は、その行を全体を取る direction の行として読むた�
 [fixture: requirement/multi-line-statements/title-colon-on-own-line-before-direction-text-kept]
 [fixture: class/multi-line-statements/title-colon-on-own-line-after-a-directive-joined]
 [fixture: state/composite-states/brace-after-a-directive-before-a-direction-joined]
+[fixture: flowchart/direction/link-after-a-directive-before-a-direction-joined]
+[fixture: er/multi-line-statements/title-after-a-direction-line-and-a-statement-joined]
 
 この読みでは、整形器がそこで行を分けるとき、
 `accDescr` ブロックや ER 図の属性ブロックの `{` がある行は `}` で終わります。
