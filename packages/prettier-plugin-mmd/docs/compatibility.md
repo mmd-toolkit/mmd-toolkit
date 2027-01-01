@@ -19597,15 +19597,22 @@ pie/directives-and-semicolons/touching-each-other-header-line-spaced] [fixture:
 er/directives/touching-each-other-between-statements-spaced] [fixture:
 railroad/global-directives/touching-each-other-call-arguments-spaced]
 
-Where only a line break that the formatter joins, with its indentation, parts
-two directives, they touch on the printed line, and the space between them is
-the one that this section gives on that line: `autonumber 5 %%{x}%%` followed by
-a line `%%{y}%%2` is printed `autonumber 5 %%{x}%% %%{y}%%2`, and the two of
-`click A call %%{x}%%` followed by a line `%%{y}%%cb()` of a flowchart stay
-touching.
+The space is the one that this section gives on the printed line, so what the
+formatter does not print there does not count: a line break that it joins, with
+its indentation, a `;` that it drops, and the whitespace between two directives
+within a statement that it leaves out, such as a U+00A0. So
+`autonumber 5 %%{x}%%` followed by a line `%%{y}%%2` is printed
+`autonumber 5 %%{x}%% %%{y}%%2`, `style A fill:#f00 %%{x}%%;%%{y}%%` of a
+flowchart is printed `style A fill: #f00 %%{x}%% %%{y}%%`, and the two of
+`click A call %%{x}%%` followed by a line `%%{y}%%cb()`, or of
+`click A call %%{x}%% %%{y}%%` followed by a line `cb()`, stay touching.
 
 [fixture: sequence/directives/touching-each-other-joined-line-spaced] [fixture:
-flowchart/directives/touching-each-other-joined-line-click-kept]
+flowchart/directives/touching-each-other-joined-line-click-kept] [fixture:
+flowchart/directives/touching-each-other-before-joined-line-click-kept]
+[fixture:
+flowchart/directives/touching-each-other-across-a-dropped-semicolon-spaced]
+[test: sequence: a no-break space between two directives within a statement]
 
 Where the space is read into a value and mermaid.js draws the same figure, the
 directives are spaced too: after the value of `todayMarker` or `tickInterval` or
@@ -19875,7 +19882,7 @@ the space is rejected, or is read otherwise and drawn otherwise.
 | packet                                       | the closing `---` of a hidden YAML block                                                                                                                                                                                                   | is rejected                                                                                                                                                                                                                                                                | [fixture: packet/hidden-yaml/closer-directive-touching-kept]                                                                                                                                                                                                                                                                                                                                                                      |
 | quadrant                                     | the `}` of a description block                                                                                                                                                                                                             | is rejected                                                                                                                                                                                                                                                                | [fixture: quadrant/directives/description-block-closer-touching-kept]                                                                                                                                                                                                                                                                                                                                                             |
 | railroad                                     | the `;` that ends a rule of the ABNF form                                                                                                                                                                                                  | is rejected                                                                                                                                                                                                                                                                | [fixture: railroad/global-directives/rule-end-touching-kept]                                                                                                                                                                                                                                                                                                                                                                      |
-| requirement                                  | a value in quotes, `risk`, and `verifymethod`; the `{` that opens the body of a requirement or of an element; an empty description block after that `{`                                                                                    | is rejected before another line                                                                                                                                                                                                                                            | [fixture: requirement/directives/line-end-touching-kept]                                                                                                                                                                                                                                                                                                                                                                          |
+| requirement                                  | a value in quotes, `risk`, and `verifymethod`; the `{` that opens the body of a requirement or of an element; an empty description block after that `{`                                                                                    | is rejected before another line                                                                                                                                                                                                                                            | [fixture: requirement/directives/line-end-touching-kept] [fixture: requirement/directives/line-end-block-opener-after-joined-name-kept]                                                                                                                                                                                                                                                                                           |
 | sankey                                       | a field in quotes at the end of a record                                                                                                                                                                                                   | is rejected before another line (a space next to a quote, see [Commas](./sankey.md#commas))                                                                                                                                                                                | [fixture: sankey/directives/line-end-quoted-field-touching-kept]                                                                                                                                                                                                                                                                                                                                                                  |
 | sequence                                     | `autonumber`, alone, with its numbers, or `off`; the `}` of the data block of a participant, and a `;` after it where the data holds a `#`                                                                                                 | is rejected before another line                                                                                                                                                                                                                                            | [fixture: sequence/directives/line-end-value-touching-kept] [fixture: sequence/directives/data-block-touching-kept]                                                                                                                                                                                                                                                                                                               |
 | sequence                                     | `title` and `title:` with no text on their line                                                                                                                                                                                            | is rejected before another line                                                                                                                                                                                                                                            | [fixture: sequence/directives/keyword-before-next-line-joined]                                                                                                                                                                                                                                                                                                                                                                    |
@@ -20304,6 +20311,63 @@ class/empty-description-blocks/one-line-block-after-a-directive-at-line-end]
 er/accessibility-statements/empty-block-after-a-directive-at-line-end] [fixture:
 gantt/empty-description-blocks/block-after-a-directive-at-line-end] [fixture:
 class/direction-lines/block-after-a-directive-at-line-end-kept]
+
+In a block, C4, class, ER, Gantt, journey, quadrant, requirement, sequence,
+state, timeline, or XY chart diagram, in a gap beside no `{` or `}` of a body or
+of an `accDescr` block, a `;` that the line rule ignores after the directives
+keeps a line break only where a space in its place would keep it:
+`class r "style:#x" %%{x}%%;`, a line break, and `,c` of a requirement diagram
+is printed `class r "style:#x"%%{x}%%;, c`, and the line break between the
+arguments of a C4 element stays, as after a space. Where the line break after
+such a `;` is joined, the empty lines after the `;` are joined over too, though
+empty lines after a space would stay: `style A x:#y, %%{x}%%;`, an empty line,
+and `:a` of an ER diagram are printed `style A x:#y, %%{x}%%;:a`. In a
+flowchart, a swimlane, an agentflow, and an eventmodeling diagram the line break
+after such a `;` stays. Beside no such brace, the line break also stays where
+the `;` stands before a directive that ends the line.
+
+[fixture:
+xychart/multi-line-statements/category-comma-after-a-directive-and-a-semicolon-joined]
+[fixture:
+requirement/multi-line-statements/class-comma-after-a-directive-and-a-semicolon-joined]
+[fixture:
+er/multi-line-statements/attribute-after-a-directive-and-a-semicolon-joined]
+[fixture:
+block/multi-line-statements/width-after-a-directive-and-a-semicolon-joined]
+[fixture:
+block/multi-line-statements/width-after-a-label-in-braces-and-a-semicolon-joined]
+[fixture:
+c4/line-rule-and-semicolons/arguments-after-a-directive-and-a-semicolon-kept]
+[fixture:
+gantt/multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-joined]
+[fixture:
+journey/multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-joined]
+[fixture:
+timeline/multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-joined]
+[fixture:
+er/multi-line-statements/style-break-and-an-empty-line-after-a-directive-and-a-semicolon-joined]
+[fixture:
+state/multi-line-statements/brace-after-a-directive-and-a-semicolon-kept]
+[fixture:
+sequence/multi-line-statements/description-block-after-a-directive-and-a-semicolon-kept]
+[fixture:
+er/multi-line-statements/closing-brace-after-a-directive-and-a-semicolon-kept]
+[fixture:
+requirement/multi-line-statements/brace-after-a-semicolon-and-a-directive-joined]
+[fixture:
+state/multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-joined]
+[fixture:
+sequence/multi-line-statements/autonumber-after-a-directive-and-a-semicolon-joined]
+[fixture:
+flowchart/multi-line-statements/link-after-a-directive-and-a-semicolon-kept]
+[fixture:
+flowchart/multi-line-statements/swimlane-link-after-a-directive-and-a-semicolon-kept]
+[fixture:
+agentflow/multiline-statements-and-values/link-after-a-directive-and-a-semicolon-kept]
+[fixture:
+eventmodeling/global-directives/line-end-frame-type-before-a-semicolon-kept]
+[fixture:
+er/multi-line-statements/style-break-after-a-semicolon-and-a-directive-kept]
 
 The line break stays where something else keeps it: after a `%%` comment, which
 runs to the end of its line; around a directive on a line of its own; where an

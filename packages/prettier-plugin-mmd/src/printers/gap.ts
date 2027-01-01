@@ -17,6 +17,7 @@ import {
   isBraceReadWithComment,
   lineStartOf,
   isDroppedSemicolon,
+  keepsLineSemicolons,
   isFirstOnItsLine,
   findPrintedStatementLineStart,
   spaceChangesIgnoredSemicolons,
@@ -27,7 +28,7 @@ import {
   keepsRuleStretchWhitespace,
   keepsStyleTerminator,
   printedIgnoredSemicolonsOf,
-  findLineFeedAfterDirectionSemicolon,
+  findLineFeedAfterIgnoredSemicolon,
   findValueLineEnd,
   findSeparatorBeforeLastComment,
 } from "./kept-lines.ts"
@@ -1825,10 +1826,11 @@ export function takesSpaceBetweenDirectives(
 }
 
 /**
- * The closed directives of a gap that only whitespace parts: where the first of
- * them starts, and where the gap ends, up to which its line feeds are joined.
+ * A run of closed directives in a gap: where the first of them starts, and where
+ * the gap ends. The gap is printed without the whitespace that parts them, line
+ * feeds included, so that they touch on the printed line.
  */
-interface JoinedRun {
+interface GapRun {
   start: number
   readonly end: number
 }
@@ -1836,45 +1838,41 @@ interface JoinedRun {
 /**
  * Whether one space stands between the directives of the run that holds the one
  * at `offset`. With `apart`, the printed text puts whitespace before the run.
- * The run reads on over the line feeds before `joinedEnd`, which are joined.
+ * `gapEnd` is given for a run of a gap (see `GapRun`).
  */
 function isSpacedRun(
   source: Source,
   offset: number,
   apart: boolean,
-  joinedEnd = 0,
+  gapEnd = 0,
 ): boolean {
   const first = findRunStart(source, offset)
   let runs = spacedRunsBySource.get(source)
   if (runs === undefined) spacedRunsBySource.set(source, (runs = new Map()))
-  const key = `${first[0]} ${apart} ${joinedEnd}`
+  const key = `${first[0]} ${apart} ${gapEnd}`
   let spaced = runs.get(key)
   if (spaced === undefined)
-    runs.set(key, (spaced = spacesRunAt(source, first, apart, joinedEnd)))
+    runs.set(key, (spaced = spacesRunAt(source, first, apart, gapEnd)))
   return spaced
 }
 
 /**
  * Whether one space is printed before the closed directive at `offset`, which a
- * gap prints after a closed one: between those of a run as the run takes it,
- * also where whitespace parts them, which the gap prints nothing for. With
- * `keepsWritten`, such whitespace is one space whatever the run takes. Where
- * the gap joins a line feed between two of its directives, `joined` gives the
- * run that they are on the printed line.
+ * gap prints after a closed one: between those of `run` as the run takes it.
+ * With `keepsWritten`, whitespace written between them is one space whatever the
+ * run takes.
  */
 function takesSpaceInRun(
   source: Source,
   offset: number,
   apart: boolean,
   keepsWritten: boolean,
-  joined: JoinedRun | undefined,
+  run: GapRun,
 ): boolean {
   const previous = findPreviousDirectiveOfRun(source, offset)
   if (keepsWritten && previous !== undefined && previous[1] < offset)
     return true
-  if (joined !== undefined)
-    return isSpacedRun(source, joined.start, apart, joined.end)
-  return previous !== undefined && isSpacedRun(source, offset, apart)
+  return run.start !== offset && isSpacedRun(source, run.start, apart, run.end)
 }
 
 /** The first directive of the run that holds the closed one at `offset`. */
@@ -1902,8 +1900,19 @@ function findRunStart(source: Source, offset: number): Range {
 }
 
 /**
+ * Whether the character at `offset` is not part of the printed line: a header
+ * colon that is left out, or a `;` that the printer drops.
+ */
+function isLeftOutOfLine(source: Source, offset: number): boolean {
+  return (
+    isLeftOutColon(source, offset) ||
+    (isDroppedSemicolon(source, offset) && !keepsLineSemicolons(source, offset))
+  )
+}
+
+/**
  * The closed directive before the one at `offset` in the same run: only spaces,
- * tabs, and a header colon that is left out stand between them.
+ * tabs, and what is left out of the printed line stand between them.
  */
 function findPreviousDirectiveOfRun(
   source: Source,
@@ -1912,7 +1921,7 @@ function findPreviousDirectiveOfRun(
   let end = offset
   while (
     isSpaceOrTab(source.text[end - 1] ?? "") ||
-    isLeftOutColon(source, end - 1)
+    isLeftOutOfLine(source, end - 1)
   )
     end--
   return findClosedDirectiveRangeEndingAt(source, end)
@@ -1920,17 +1929,16 @@ function findPreviousDirectiveOfRun(
 
 /**
  * The closed directive that the one at `offset` touches in the output: it ends
- * at `offset`, or only a header colon that is left out stands between them.
- * Where whitespace stands before that colon, one space is printed already.
+ * at `offset`, or only what is left out of the printed line stands between them.
+ * Where whitespace stands before that, one space is printed already.
  */
 function findPreviousTouchingDirective(
   source: Source,
   offset: number,
 ): Range | undefined {
-  return findClosedDirectiveRangeEndingAt(
-    source,
-    isLeftOutColon(source, offset - 1) ? offset - 1 : offset,
-  )
+  let end = offset
+  while (isLeftOutOfLine(source, end - 1)) end--
+  return findClosedDirectiveRangeEndingAt(source, end)
 }
 
 /** Whether a closed directive that is no hidden form starts at `offset`. */
@@ -1985,7 +1993,7 @@ function spacesRunAt(
   source: Source,
   first: Range,
   apart: boolean,
-  joinedEnd: number,
+  gapEnd: number,
 ): boolean {
   const [offset, end] = first
   const { body } = source.root
@@ -1996,18 +2004,22 @@ function spacesRunAt(
     source.text.lastIndexOf("\u2029", offset) + 1,
   )
   let last = end
+  let next: number
   for (;;) {
-    let next = last
+    next = last
     while (
       isSpaceOrTab(source.text[next] ?? "") ||
-      isLeftOutColon(source, next) ||
-      (next < joinedEnd && isWhitespace(source.text.charAt(next)))
+      isLeftOutOfLine(source, next) ||
+      (next < gapEnd && isWhitespace(source.text.charAt(next)))
     )
       next++
     const directive = findClosedDirectiveRangeStartingAt(source, next)
     if (directive === undefined) break
     last = directive[1]
   }
+  // A run that reaches the end of its gap is followed on the printed line by
+  // what stands there, also where a line feed parts them in the source.
+  const followed = gapEnd > last && next >= gapEnd ? gapEnd : last
   const preceding = findStatementBefore(body, offset)
   // The gap in a title or an accessibility line is part of its text. Directives
   // after a U+2028 or a U+2029 are printed on the line of the text, and on a
@@ -2089,7 +2101,7 @@ function spacesRunAt(
     )
       return false
   }
-  let semicolon = last
+  let semicolon = followed
   while (isSpaceOrTab(source.text[semicolon])) semicolon++
   let after = semicolon
   while (source.text[after] === ";" || isSpaceOrTab(source.text[after])) after++
@@ -2102,7 +2114,8 @@ function spacesRunAt(
     return false
   // Any other `;` is dropped or ends the printed line.
   const endsLine =
-    source.text[semicolon] === ";" || isFollowedByDirectivesOnly(source, last)
+    source.text[semicolon] === ";" ||
+    isFollowedByDirectivesOnly(source, followed)
   // Inside a `click` statement of a flowchart or of an agentflow diagram,
   // mermaid.js reads exactly one whitespace character between two units.
   if (
@@ -2530,9 +2543,16 @@ function staysTouching(
           statement.name === null ||
           statement.name.range[0] > offset)
       )
+    // The `{` stands on the line of the name and its classes, and the line
+    // breaks before them are joined to that line.
     case "RequirementRequirementStatement":
-    case "RequirementElementStatement":
-      return opensBlock
+    case "RequirementElementStatement": {
+      const named = (statement.cssClasses.at(-1) ?? statement.name).range[1]
+      return (
+        opensBlock ||
+        (named <= offset && !source.text.slice(named, offset).includes("\n"))
+      )
+    }
     // A node text without a shape, which the space would be read into.
     case "KanbanNode":
       return statement.shape === null && statement.data.length === 0
@@ -3726,7 +3746,7 @@ const findTitleAndAccessibilityStarts = readOnce((diagram) => {
  * replacing it would change which `;` the rule ignores (the gap itself, if it
  * holds directives only, with the spaces of the text without the colon before a
  * colon that is left out; null, if it holds a `;`). A separator in the
- * indentation of a value that `findLineFeedAfterDirectionSemicolon` joins does
+ * indentation of a value that `findLineFeedAfterIgnoredSemicolon` joins does
  * not count. A gap that holds a `;` right after the keyword of the diagram
  * stays as written too (null), since diagram detection reads the `;`
  * (docs/cynefin.md, Semicolons). `place` says that nothing is printed before or
@@ -3774,7 +3794,7 @@ export function printAbsentItems(
   const written = source.text.slice(start, end)
   // A separator in the indentation after a line feed that is joined goes with it.
   const separatorsEnd =
-    findLineFeedAfterDirectionSemicolon(source, start, end) ?? end
+    findLineFeedAfterIgnoredSemicolon(source, start, end) ?? end
   const holdsLineSeparator =
     holdsLineSeparatorBesideItems(source, start, separatorsEnd, items) &&
     !(
@@ -3850,24 +3870,15 @@ export function printAbsentItems(
   // printed with it, so that whitespace is what stands before the next one.
   let endsWithTaken = false
   let followsUnclosed = false
-  const joined: JoinedRun | undefined = items.some(
-    (item, index) =>
-      index > 0 &&
-      source.text
-        .slice(items[index - 1].range[1], item.range[0])
-        .includes("\n"),
-  )
-    ? { start, end }
-    : undefined
+  const gapRun: GapRun = { start, end }
   let previousEnd = start
   for (const item of items) {
     // A run starts here unless only whitespace parts it from a closed one.
     if (
-      joined !== undefined &&
-      (!followsClosed ||
-        !isWhitespace(source.text.slice(previousEnd, item.range[0])))
+      !followsClosed ||
+      !isWhitespace(source.text.slice(previousEnd, item.range[0]))
     )
-      joined.start = item.range[0]
+      gapRun.start = item.range[0]
     previousEnd = item.range[1]
     let moved = false
     if (
@@ -3904,7 +3915,7 @@ export function printAbsentItems(
             item.range[0],
             movedBefore,
             keepsWrittenSpaces,
-            joined,
+            gapRun,
           )
         : takesSpaceBetweenDirectives(source, item.range[0]))
     ) {

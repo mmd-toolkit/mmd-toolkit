@@ -4915,6 +4915,28 @@ line (see [Direction](#direction)).
 
 [fixture: direction/value-before-one-tried-first-kept]
 
+In the other statements too, such as a `classDef`, a `style`, or an attribute of
+an entity, in a gap beside no `{` or `}` of a body or of an `accDescr` block, a
+`;` that the line rule ignores at the end of a line decides the line break after
+it as on a `direction` line (see [Direction](#direction)). Where directives
+stand before it, the line break is joined, as a space is:
+`style A x:#y, %%{x}%%;`, a line break, and `:a` is printed
+`style A x:#y, %%{x}%%;:a`, also with an empty line before `:a`, which would
+stay after a space. Where the `;` stands before a directive that ends the line,
+the line break stays: `style A x:#y, %%{x}%%;%%{y}%%`, a line break, and `:a` is
+printed on two lines.
+
+[fixture:
+multi-line-statements/style-break-after-a-directive-and-a-semicolon-joined]
+[fixture:
+multi-line-statements/style-break-and-an-empty-line-after-a-directive-and-a-semicolon-joined]
+[fixture:
+multi-line-statements/classdef-break-after-a-directive-and-a-semicolon-joined]
+[fixture:
+multi-line-statements/style-break-after-a-semicolon-and-a-directive-kept]
+[fixture:
+multi-line-statements/attribute-after-a-directive-and-a-semicolon-joined]
+
 A line break also stays where a `~` word of an attribute block would run on over
 it. mermaid.js reads such a word through the last `~` before a line break,
 U+2028, or U+2029, spaces included, so in

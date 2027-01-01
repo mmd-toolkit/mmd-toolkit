@@ -7083,12 +7083,12 @@ export function linesHoldKeptSemicolon(
  * (docs/compatibility.md, Line breaks after a directive). Undefined for every
  * other gap: a directive on a line of its own, a `%%` comment, a `;`, or a
  * U+2028 or a U+2029, which is printed as written (but see
- * `spaceSeparatorsBeforeJoins`, and `findLineFeedAfterDirectionSemicolon` for a
- * `;` of a direction statement). Undefined too where mermaid.js would not read
- * the joined line the same (see `joinsIntoDirectionLine` and
- * `joinsTimelineComment`). `isBlank` says whether the character at `offset`,
- * beside the line feed and the directives, leaves the line joined;
- * `isAfterLineFeed` is true for those after the line feed.
+ * `spaceSeparatorsBeforeJoins`, and `findLineFeedAfterIgnoredSemicolon` for a
+ * `;` that the line rule ignores after directives). Undefined too where
+ * mermaid.js would not read the joined line the same (see
+ * `joinsIntoDirectionLine` and `joinsTimelineComment`). `isBlank` says whether
+ * the character at `offset`, beside the line feed and the directives, leaves the
+ * line joined; `isAfterLineFeed` is true for those after the line feed.
  */
 export function findLineFeedAfterDirective(
   source: Source,
@@ -7104,7 +7104,7 @@ export function findLineFeedAfterDirective(
   let lineFeed: number | undefined
   let position = from
   const trivia = findTriviaBetween(source, from, to)
-  const afterSemicolon = findLineFeedAfterDirectionSemicolon(source, from, to)
+  const afterSemicolon = findLineFeedAfterIgnoredSemicolon(source, from, to)
   if (afterSemicolon !== undefined) return afterSemicolon
   for (let index = 0; index <= trivia.length; index++) {
     const item = trivia.at(index)
@@ -7139,32 +7139,65 @@ export function findLineFeedAfterDirective(
 }
 
 /**
- * The first line feed of a gap between `direction` and the value of a direction
- * statement of a class, an ER, a requirement, or a state diagram, where closed
- * directives on the line of `direction` are followed by a `;` that the line rule
- * ignores. The layouts of these statements hold the rest of that line with
- * `direction` where its line break stays (`keepFirstGapLineTails`), and the
- * break alone would then be joined, so the gap is joined whole, as on one line
- * (docs/class.md, Multi-line statements).
+ * Whether the gap from `from` to `to` follows or precedes, directives and `;`
+ * aside, a `{` or a `}` of a body or of a description block: one that is not of
+ * a shape, whose braces enclose a label.
  */
-export function findLineFeedAfterDirectionSemicolon(
+function standsBesideEnclosingBrace(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  return [
+    findStructuralTokenEndingBefore(source, from),
+    findStructuralToken(source, to),
+  ].some(
+    (token) =>
+      (token?.value === "{" || token?.value === "}") &&
+      !nodesAt(source, token.range[0]).some(
+        (node) => node.type === "BlockShape",
+      ),
+  )
+}
+
+/** The diagrams whose layouts call `keepFirstGapLineTails`. */
+const holdsLineTails = new Set<string>([
+  "BlockDiagram",
+  "C4Diagram",
+  "ClassDiagram",
+  "ErDiagram",
+  "GanttDiagram",
+  "JourneyDiagram",
+  "QuadrantDiagram",
+  "RequirementDiagram",
+  "SequenceDiagram",
+  "StateDiagram",
+  "TimelineDiagram",
+  "XychartDiagram",
+])
+
+/**
+ * The first line feed of a gap where only closed directives stand and a `;`
+ * that the line rule ignores follows them before that line feed, in the
+ * diagrams in `holdsLineTails`, and not beside an enclosing brace.
+ * The layouts of these diagrams hold the rest of such a line with the unit
+ * before it where its line break stays, and the break alone would then be
+ * joined, so the gap is joined whole, as on one line (docs/compatibility.md,
+ * Line breaks after a directive).
+ */
+export function findLineFeedAfterIgnoredSemicolon(
   source: Source,
   from: number,
   to: number,
 ): number | undefined {
+  if (
+    !holdsLineTails.has(source.root.body.type) ||
+    standsBesideEnclosingBrace(source, from, to)
+  )
+    return undefined
   const trivia = findTriviaBetween(source, from, to)
   const last = trivia.at(-1)
   if (last === undefined || !trivia.every(isClosedDirective)) return undefined
-  const statement = nodesAt(source, from).find(
-    (node) =>
-      node.type === "ClassDirectionStatement" ||
-      node.type === "ErDirectionStatement" ||
-      node.type === "RequirementDirectionStatement" ||
-      node.type === "StateDirectionStatement",
-  )
-  if (statement === undefined) return undefined
-  const [gapStart, gapEnd] = directionValueGap(source, statement)
-  if (from < gapStart || to > gapEnd) return undefined
   let lineFeed: number | undefined
   let ignored = false
   let position = from
@@ -7251,6 +7284,36 @@ function isInGraphAccessibilityLine(source: Source, from: number): boolean {
 }
 
 /**
+ * The start of the gap that holds `offset`, no earlier than `start`: past
+ * whitespace, comments, and directives, and, with `takesSemicolons`, past every
+ * `;` that the line rule ignores.
+ */
+function findGapStart(
+  source: Source,
+  offset: number,
+  start: number,
+  takesSemicolons: boolean,
+): number {
+  const { trivia } = source
+  let from = offset
+  while (from > start) {
+    if (
+      isWhitespace(source.text[from - 1]) ||
+      (takesSemicolons && source.ignoredSemicolons.has(from - 1))
+    )
+      from--
+    else {
+      const edge = from
+      const item =
+        trivia[findFirstIndex(trivia, (other) => other.range[1] >= edge)]
+      if (item?.range[1] !== edge) break
+      from = item.range[0]
+    }
+  }
+  return from
+}
+
+/**
  * Whether `offset`, a line feed or the start of a comment or a directive in the
  * statement from `start` to `end`, lies in a gap whose line feed a directive
  * does not keep (see `findLineFeedAfterDirective`).
@@ -7262,19 +7325,7 @@ export function isInGapJoinedAfterDirective(
   end: number,
   dropsEmptyLinesBefore?: ReadonlySet<number>,
 ): boolean {
-  // Every whitespace character is walked over, so that the gap is judged whole.
   const { trivia } = source
-  let from = offset
-  while (from > start) {
-    if (isWhitespace(source.text[from - 1])) from--
-    else {
-      const edge = from
-      const item =
-        trivia[findFirstIndex(trivia, (other) => other.range[1] >= edge)]
-      if (item?.range[1] !== edge) break
-      from = item.range[0]
-    }
-  }
   let to = offset
   while (to < end) {
     if (isWhitespace(source.text[to])) to++
@@ -7286,6 +7337,12 @@ export function isInGapJoinedAfterDirective(
       to = item.range[1]
     }
   }
+  // Every whitespace character is walked over, and every `;` before it that the
+  // line rule ignores, so that the gap is judged whole; beside an enclosing
+  // brace such a `;` ends the gap.
+  let from = findGapStart(source, offset, start, true)
+  if (standsBesideEnclosingBrace(source, from, to))
+    from = findGapStart(source, offset, start, false)
   return (
     from > start &&
     to < end &&

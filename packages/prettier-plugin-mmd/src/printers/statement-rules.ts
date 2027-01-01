@@ -39,7 +39,6 @@ import {
 } from "./text-runs.ts"
 import {
   findBreaksBesideTrivia,
-  isBlankBesideJoin,
   findLinesWithOwnSemicolons,
   isInsideStyleRuleStretch,
   lineEndOf,
@@ -65,7 +64,6 @@ import {
   holdsRemoved,
   previousRead,
   isAtLineEnd,
-  isInlineWhitespace,
   isLineSeparator,
   isSpaceOrTab,
   isStructural,
@@ -425,9 +423,10 @@ export function styleUnitsCanCompact(
 
 /**
  * Whether the directive at `range` stands between the `,` that starts a style
- * and the `:` of that style on the printed line, with only spaces, tabs, and
- * other removed text around it. A line break that is not in `keptBreaks` is
- * joined, so it is a space there.
+ * and the `:` of that style on the printed line, with only whitespace and
+ * removed text around it. A line break that is not in `keptBreaks` is joined,
+ * and whitespace other than a line separator, such as U+00A0, is not printed
+ * there; a U+2028 or a U+2029 is.
  */
 function standsBetweenCommaAndColon(
   source: Source,
@@ -440,21 +439,14 @@ function standsBetweenCommaAndColon(
   while (isBlankOnPrintedLine(after)) after = skipRemoved(source, after + 1)
   return source.text[before] === "," && source.text[after] === ":"
 
-  /**
-   * Whether the character at `offset` is a blank of the printed line: a space
-   * or a tab, a line break that is joined, or the indentation after one.
-   */
+  /** Whether the character at `offset` is a blank of the printed line. */
   function isBlankOnPrintedLine(offset: number): boolean {
     const character = source.text.charAt(offset)
-    if (isSpaceOrTab(character)) return true
-    if (character === "\n") return !keptBreaks.has(offset)
-    // Only the side after a line feed is asked, which reads no gap.
-    if (!isBlankBesideJoin(source, offset, offset, offset, true)) return false
-    let lineFeed = previousRead(source, offset)
-    while (isInlineWhitespace(source.text.charAt(lineFeed))) {
-      lineFeed = previousRead(source, lineFeed)
-    }
-    return source.text[lineFeed] === "\n" && !keptBreaks.has(lineFeed)
+    return (
+      isWhitespace(character) &&
+      !isLineSeparator(character) &&
+      !keptBreaks.has(offset)
+    )
   }
 }
 

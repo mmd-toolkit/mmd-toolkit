@@ -19738,15 +19738,26 @@ pie/directives-and-semicolons/touching-each-other-header-line-spaced] [fixture:
 er/directives/touching-each-other-between-statements-spaced] [fixture:
 railroad/global-directives/touching-each-other-call-arguments-spaced]
 
-整形ツールがつなぐ改行と字下げだけが 2 つのディレクティブの間にある場合、
-印字した行では 2 つが接するので、間の空白はその行でこの節が与えるものです。
+この空白は、印字した行でこの節が与えるものなので、
+整形ツールがそこに印字しないものは数えません。
+つなぐ改行とその字下げ、落とす `;`、
+文の中の 2 つのディレクティブの間で省く空白文字（U+00A0 など）がそれです。
+そのため、
 `autonumber 5 %%{x}%%` の次の行が `%%{y}%%2` のときは
 `autonumber 5 %%{x}%% %%{y}%%2` と印字し、
-flowchart の `click A call %%{x}%%` の次の行が `%%{y}%%cb()` のときは、
+flowchart の `style A fill:#f00 %%{x}%%;%%{y}%%` は
+`style A fill: #f00 %%{x}%% %%{y}%%` と印字します。
+`click A call %%{x}%%` の次の行が `%%{y}%%cb()` のときと、
+`click A call %%{x}%% %%{y}%%` の次の行が `cb()` のときは、
 2 つを接したままにします。
 
-[fixture: sequence/directives/touching-each-other-joined-line-spaced] [fixture:
-flowchart/directives/touching-each-other-joined-line-click-kept]
+[fixture: sequence/directives/touching-each-other-joined-line-spaced]
+[fixture: flowchart/directives/touching-each-other-joined-line-click-kept]
+[fixture:
+flowchart/directives/touching-each-other-before-joined-line-click-kept]
+[fixture:
+flowchart/directives/touching-each-other-across-a-dropped-semicolon-spaced]
+[test: sequence: a no-break space between two directives within a statement]
 
 空白が値に読まれても、mermaid.js が同じ図を描く所では、
 ディレクティブの間も空けます。
@@ -20042,7 +20053,7 @@ kanban/directives/line-end-class-line-trailing-blanks-spaced]
 | packet                                       | 隠れた YAML ブロックを閉じる `---`                                                                                                                                                     | 拒否される                                                                                                                                                                                                                   | [fixture: packet/hidden-yaml/closer-directive-touching-kept]                                                                                                                                                                                                                                                                                                                                                                      |
 | quadrant                                     | 説明ブロックの `}`                                                                                                                                                                     | 拒否される                                                                                                                                                                                                                   | [fixture: quadrant/directives/description-block-closer-touching-kept]                                                                                                                                                                                                                                                                                                                                                             |
 | railroad                                     | ABNF の形で規則を終える `;`                                                                                                                                                            | 拒否される                                                                                                                                                                                                                   | [fixture: railroad/global-directives/rule-end-touching-kept]                                                                                                                                                                                                                                                                                                                                                                      |
-| requirement                                  | 引用符の中の値、`risk`、`verifymethod`、requirement と element の本文を開く `{`、その `{` の後の空の説明ブロック                                                                       | 後ろに別の行が続くとき拒否される                                                                                                                                                                                             | [fixture: requirement/directives/line-end-touching-kept]                                                                                                                                                                                                                                                                                                                                                                          |
+| requirement                                  | 引用符の中の値、`risk`、`verifymethod`、requirement と element の本文を開く `{`、その `{` の後の空の説明ブロック                                                                       | 後ろに別の行が続くとき拒否される                                                                                                                                                                                             | [fixture: requirement/directives/line-end-touching-kept] [fixture: requirement/directives/line-end-block-opener-after-joined-name-kept]                                                                                                                                                                                                                                                                                           |
 | sankey                                       | 記録の最後の、引用符の中の欄                                                                                                                                                           | 後ろに別の行が続くとき拒否される（引用符の横の空白。[コンマ](./sankey.ja.md#コンマ)を参照）                                                                                                                                  | [fixture: sankey/directives/line-end-quoted-field-touching-kept]                                                                                                                                                                                                                                                                                                                                                                  |
 | sequence                                     | 単独の、または数か `off` を付けた `autonumber`、participant のデータブロックの `}`、データに `#` があるときのその後の `;`                                                              | 後ろに別の行が続くとき拒否される                                                                                                                                                                                             | [fixture: sequence/directives/line-end-value-touching-kept] [fixture: sequence/directives/data-block-touching-kept]                                                                                                                                                                                                                                                                                                               |
 | sequence                                     | テキストが行にない `title` と `title:`                                                                                                                                                 | 後ろに別の行が続くとき拒否される                                                                                                                                                                                             | [fixture: sequence/directives/keyword-before-next-line-joined]                                                                                                                                                                                                                                                                                                                                                                    |
@@ -20483,6 +20494,66 @@ class 図で、テキストに `direction TB` があるブロックがその例�
 [fixture: er/accessibility-statements/empty-block-after-a-directive-at-line-end]
 [fixture: gantt/empty-description-blocks/block-after-a-directive-at-line-end]
 [fixture: class/direction-lines/block-after-a-directive-at-line-end-kept]
+
+block、C4、class、ER、Gantt、journey、quadrant、requirement、sequence、state、
+timeline、XY chart の図では、
+本体と `accDescr` ブロックの `{` と `}` に接しない隙間で、ディレクティブの後の、
+行の規則が無視する `;` が改行を残すのは、
+その位置が空白でも改行が残る場合だけです。
+requirement 図の `class r "style:#x" %%{x}%%;`、改行、`,c` は、
+`class r "style:#x"%%{x}%%;, c` と印字します。
+C4 の要素の引数の間の改行は、空白の後と同じに残ります。
+そのような `;` の後の改行をつなぐ所では、空白の後なら残る空行も、
+`;` の後では空行ごとつなぎます。
+ER 図の `style A x:#y, %%{x}%%;`、空行、`:a` は、
+`style A x:#y, %%{x}%%;:a` と印字します。
+flowchart、swimlane、agentflow、eventmodeling の図では、
+そのような `;` の後の改行を残します。
+これらの波括弧に接しない所では、
+`;` が行を終えるディレクティブより手前にある所も、改行を残します。
+
+[fixture:
+xychart/multi-line-statements/category-comma-after-a-directive-and-a-semicolon-joined]
+[fixture:
+requirement/multi-line-statements/class-comma-after-a-directive-and-a-semicolon-joined]
+[fixture:
+er/multi-line-statements/attribute-after-a-directive-and-a-semicolon-joined]
+[fixture:
+block/multi-line-statements/width-after-a-directive-and-a-semicolon-joined]
+[fixture:
+block/multi-line-statements/width-after-a-label-in-braces-and-a-semicolon-joined]
+[fixture:
+c4/line-rule-and-semicolons/arguments-after-a-directive-and-a-semicolon-kept]
+[fixture:
+gantt/multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-joined]
+[fixture:
+journey/multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-joined]
+[fixture:
+timeline/multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-joined]
+[fixture:
+er/multi-line-statements/style-break-and-an-empty-line-after-a-directive-and-a-semicolon-joined]
+[fixture:
+state/multi-line-statements/brace-after-a-directive-and-a-semicolon-kept]
+[fixture:
+sequence/multi-line-statements/description-block-after-a-directive-and-a-semicolon-kept]
+[fixture:
+er/multi-line-statements/closing-brace-after-a-directive-and-a-semicolon-kept]
+[fixture:
+requirement/multi-line-statements/brace-after-a-semicolon-and-a-directive-joined]
+[fixture:
+state/multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-joined]
+[fixture:
+sequence/multi-line-statements/autonumber-after-a-directive-and-a-semicolon-joined]
+[fixture:
+flowchart/multi-line-statements/link-after-a-directive-and-a-semicolon-kept]
+[fixture:
+flowchart/multi-line-statements/swimlane-link-after-a-directive-and-a-semicolon-kept]
+[fixture:
+agentflow/multiline-statements-and-values/link-after-a-directive-and-a-semicolon-kept]
+[fixture:
+eventmodeling/global-directives/line-end-frame-type-before-a-semicolon-kept]
+[fixture:
+er/multi-line-statements/style-break-after-a-semicolon-and-a-directive-kept]
 
 ほかのものが改行を残すときは、改行が残ります。
 行の終わりまで続く `%%` コメントの後、
