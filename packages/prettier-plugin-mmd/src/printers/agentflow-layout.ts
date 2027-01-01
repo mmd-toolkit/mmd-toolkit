@@ -195,8 +195,7 @@ export function layoutContainerHeader(
       if (trivia.length === 0) {
         nameEnd = findNameTextEnd(source, nameStart, nameEnd)
       } else {
-        while (nameEnd > nameStart && isWhitespace(source.text[nameEnd - 1]))
-          nameEnd--
+        nameEnd = findNameEndBeforeSuffix(source, nameStart, nameEnd)
         // A `;` that the line rule ignores is no text of the name, so that the
         // directives before it end the name, as they do once it stands apart.
         // One that is printed stands against them, and the title or the data
@@ -540,6 +539,21 @@ function findDirectivesClosingLine(
       findTriviaBetween(source, start, position).length === 0)
     ? closing
     : []
+}
+
+/**
+ * The end of the name from `start` to `end`, which a title or a data block
+ * follows, without the whitespace before that, which is left out of the name
+ * (docs/agentflow.md, Names and headings).
+ */
+export function findNameEndBeforeSuffix(
+  source: Source,
+  start: number,
+  end: number,
+): number {
+  let position = end
+  while (position > start && isWhitespace(source.text[position - 1])) position--
+  return position
 }
 
 /**

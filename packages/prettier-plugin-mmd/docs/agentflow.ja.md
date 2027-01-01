@@ -5284,6 +5284,10 @@ mermaid.js がそれを取り除くからです。
 `flow "x" %%{x}%% ["T"]` は `flow x %%{x}%% ["T"]` と印字します。
 ディレクティブの後に、改行しない空白のように名前の別の文字が続くときは、
 名前は書かれたまま残ります。
+タイトルやデータブロックのすぐ前の空白は名前から落とすので、
+そのような文字に数えません。
+`connector "x" %%{x}%%` の後に改行しない空白と `[T]` が続くと、
+`connector x %%{x}%% ["T"]` と印字します。
 
 [test: agentflow: a quoted name, a directive, a semicolon and a comment]
 [test: agentflow: a quoted name, a directive and a semicolon at line end]
@@ -5295,6 +5299,11 @@ mermaid.js がそれを取り除くからです。
 [test: agentflow: a quoted name and a directive before a semicolon that stays]
 [test: agentflow: a quoted name, a directive and a no-break space]
 [test: agentflow: a quoted name, a directive and U+2028]
+[test: agentflow: a quoted name, a directive and a no-break space before a title]
+[test: agentflow: a quoted name, a directive and a no-break space before a data block]
+[test: agentflow: a quoted name, a directive and U+2028 before a title]
+[test: agentflow: a quoted name, a directive and U+2028 before a data block]
+[test: agentflow: a quoted name, a no-break space and a directive before a title]
 
 角括弧の中の connector のタイトルは、2 つの例と同じく引用符つきで印字します。
 `connector C [Merge results]` は `connector C["Merge results"]` と印字します。
