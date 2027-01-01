@@ -36,6 +36,7 @@ import {
   lineStartOf,
   spansKeptBreaks,
   takesDirectivesOnOwnLine,
+  lineEndOf,
 } from "./kept-lines.ts"
 import { trimBlanks } from "./padded-text.ts"
 import {
@@ -65,8 +66,8 @@ import {
   findTokensBetween,
   findTriviaAt,
   isAtLineEnd,
-  isCommentLine,
   skipBlanks,
+  skipBlanksAndRemoved,
   skipBlanksAndDirectives,
   isInlineWhitespace,
   isLineSeparator,
@@ -423,12 +424,11 @@ export function endsWithNeededWhitespace(
 }
 
 /**
- * What puts each comment line of a statement kept in its lines, from `start` to
- * `end`, at the column of the next line that is neither empty nor a comment
- * line
- * (docs/gantt.md, Multi-line statements). mermaid.js removes a comment line
- * with the whitespace before it, but the whitespace before a value stays part
- * of the value, so the comment line moves and not the value.
+ * What puts each line of comments and directives of a statement kept in its
+ * lines, from `start` to `end`, at the column of the next line that holds
+ * anything else (docs/gantt.md, Multi-line statements). mermaid.js removes such
+ * a line with the whitespace before it, but the whitespace before a value stays
+ * part of the value, so the comment line moves and not the value.
  */
 export function commentColumnEdits(
   source: Source,
@@ -438,22 +438,22 @@ export function commentColumnEdits(
   const edits: TextEdit[] = []
   let waiting: Range[] = []
   for (
-    let line = source.text.indexOf("\n", start) + 1;
-    line > 0 && line < end;
-    line = source.text.indexOf("\n", line) + 1
+    let line = lineEndOf(source, start) + 1;
+    line < end;
+    line = lineEndOf(source, line) + 1
   ) {
-    // mermaid.js removes a comment line with any whitespace before it.
     const first = skipBlanks(source, line, end, isInlineWhitespace)
-    const comment = findTriviaAt(source, first)
+    // An empty line, and a line that goes on inside a directive, stay.
+    if (isAtLineEnd(source, first) || findTriviaAt(source, line - 1)) continue
+    const lineEnd = lineEndOf(source, line)
+    // The last line holds the value, also where that is the blanks of the line.
     if (
-      comment?.type === "Comment" &&
-      comment.range[0] === first &&
-      isCommentLine(source.text, source.root, comment)
+      lineEnd < end &&
+      skipBlanksAndRemoved(source, first, lineEnd) === lineEnd
     ) {
       waiting.push([line, first])
       continue
     }
-    if (isAtLineEnd(source, first)) continue
     const replacement = source.text.slice(line, skipBlanks(source, line, end))
     for (const range of waiting) edits.push({ range, replacement })
     waiting = []
