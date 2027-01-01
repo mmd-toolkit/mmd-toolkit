@@ -16539,9 +16539,8 @@ agentflow で `-->` を 26 回、`-.-` を 7 回、usecase で `-->` を 49 回�
 なければ最上位の `layout` が、`dagre`、`elk.sporeOverlap`、
 または `elk.layered` のように mermaid.js が登録していない（dagre
 で描く）名前の場合です。
-整形ツールが設定を読み落とすかもしれないテキスト
-（読み込めない frontmatter のあるものと、
-リストの上にマッピングを書くもの）でも、数を保ちます。
+整形ツールが設定を読み落とすかもしれないテキスト（読み込めない frontmatter
+のあるものと、リストの上にマッピングを書くもの）でも、数を保ちます。
 矢印の長さは、辺の `minlen` として配置に渡ります。
 agentflow 図で渡すのは
 [`agentflowDb`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/agentflow/agentflowDb.ts#L1873)
