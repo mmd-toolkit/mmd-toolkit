@@ -17009,9 +17009,6 @@ flowchart の `accDescr { a %% style:#x; }` は `accDescr: a %% style:#x`
 sequence 図の `participant A; accDescr {style:#x;}` に ` participant B`
 が続く行は、`participant A`、`accDescr: style:#x`、
 `participant B` を 1 行ずつ印字します。
-行の規則が無視する `;` を持たない行で、
-文の後ろから複数行にわたって書いたブロックも同じです。
-flowchart の `A; accDescr {`、改行、`style:#x;y`、改行、`} B` がその例です。
 ER 図では、同じ行の文の後ろにあるブロックは自分の行に移り、
 そこでも `;` を除きます。
 `A accDescr {style:#x;}` は、`A` と、

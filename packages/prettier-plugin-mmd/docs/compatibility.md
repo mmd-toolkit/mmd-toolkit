@@ -16830,12 +16830,9 @@ stay together (see [Lines that hold a `;`](#lines-that-hold-a-)), the block
 starts a printed line and takes the form with the colon:
 `participant A; accDescr {style:#x;}`, followed by ` participant B`, in a
 sequence diagram is printed as `participant A`, `accDescr: style:#x`, and
-`participant B`, each on its line. So does a block written over lines after a
-statement whose line holds no `;` for the line rule to ignore, such as
-`A; accDescr {`, a line break, `style:#x;y`, a line break, and `} B` in a
-flowchart. In an ER diagram, a block that stands after a statement on its line
-goes to a line of its own, and its `;` is left out there too:
-`A accDescr {style:#x;}` is printed `A` and, on the next line,
+`participant B`, each on its line. In an ER diagram, a block that stands after a
+statement on its line goes to a line of its own, and its `;` is left out there
+too: `A accDescr {style:#x;}` is printed `A` and, on the next line,
 `accDescr: style:#x`. Where the line rule reads that `;` as a character of the
 text, the block stays as written: `A accDescr {style:#x;} style B fill:red;`,
 whose last `;` is the one that the rule ignores. In a sequence diagram, a
