@@ -6,11 +6,11 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  holdsIgnoredSemicolon,
   lineStartOf,
   lineEndOf,
   withHiddenFormLines,
 } from "./kept-lines.ts"
-import { holdsPrintedIgnoredSemicolon } from "./layout.ts"
 import { printAsWritten } from "./lines.ts"
 import {
   isPrintedCommentLineAtEnd,
@@ -307,7 +307,7 @@ export function hiddenBlockRules<Statement extends Node>(
    * tabs after a hidden form).
    */
   function isPlainGap(start: number, end: number): boolean {
-    if (holdsPrintedIgnoredSemicolon(source, lineStartOf(source, start), start))
+    if (holdsIgnoredSemicolon(source, lineStartOf(source, start), start))
       return false
     let offset = start
     while (offset < end && isSpaceOrTab(source.text[offset])) offset++

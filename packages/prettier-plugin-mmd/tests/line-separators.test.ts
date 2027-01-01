@@ -58247,9 +58247,9 @@ describe("a separator after an ignored `;` of a description block", () => {
       'pie\n  accDescr {\n    style:#x;\u2028style:#y\n    next\n  }\n  "a": 1\n',
     ],
     [
-      "block semicolon: a line of the `}` with an earlier ignored `;` stays as written",
+      "block semicolon: left out of a line of the `}` that stays as written",
       'pie\naccDescr {\nstyle:#x;\u2028style:#y;}\n"a": 1\n',
-      'pie\n  accDescr {\nstyle:#x;\u2028style:#y;}\n  "a": 1\n',
+      'pie\n  accDescr {\nstyle:#x;\u2028style:#y}\n  "a": 1\n',
     ],
     [
       "block semicolon: the `}` that touches the `;` touches the text",

@@ -287,20 +287,20 @@ The line is also kept as written where one of these stands on it, before the
 - A `;` that the [line rule](../../spec/docs/common.md#style-and-classdef-lines)
   ignores, before the direction statement or after it up to the next U+2028 or
   U+2029, where a line of the rule ends. The rule reads one line at a time, so a
-  split changes which `;` it ignores or how the parts are formatted again:
-  split, `end accDescr {style:#x;}; x direction TB` would lose the `;` inside
-  the description instead of the one after the block,
+  split changes which `;` it ignores: split,
+  `end accDescr {style:#x;}; x direction TB` would lose the `;` inside the
+  description instead of the one after the block, and
   `end accDescr {style:#x;} x direction TB;` would lose the one inside the
-  description as well, and the split form of
-  `end accDescr {style:#x;} x direction TB` would change on a second formatting.
+  description as well. A `;` that a description block leaves out (see
+  [A `;` at the end of a line of a description block](./compatibility.md#a--at-the-end-of-a-line-of-a-description-block))
+  is none of these: `end accDescr {style:#x;} x direction TB` is split.
 
 [fixture: statements-one-per-line/end-after-direction-text-block-kept] [fixture:
 statements-one-per-line/end-before-direction-text-block-kept] [fixture:
 statements-one-per-line/end-before-direction-text-block-and-semicolon-kept]
 [fixture: statements-one-per-line/end-after-ignored-semicolon-kept] [fixture:
 statements-one-per-line/end-before-ignored-semicolon-kept] [fixture:
-statements-one-per-line/end-before-ignored-semicolon-without-a-separator-kept]
-[fixture:
+statements-one-per-line/end-before-left-out-semicolon-split] [fixture:
 statements-one-per-line/end-before-ignored-semicolon-after-direction-kept]
 [fixture:
 statements-one-per-line/swimlane-end-before-ignored-semicolon-after-direction-kept]

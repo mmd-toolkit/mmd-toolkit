@@ -13,7 +13,7 @@ import { findErTildeBreaks, separatorEndsTildeWord } from "./er-kept-lines.ts"
 import { findTimelineHeaderLineStatements } from "./timeline-header-line.ts"
 import {
   keepsLineTogether,
-  findBlockBrace,
+  findBlockBraces,
   findDescriptionBlockAt,
   findLinesEndedBySemicolon,
   findSemicolonLines,
@@ -36,6 +36,7 @@ import {
   printsClosingOnOwnLine,
   statementBreaksOf,
   holdsOwnSemicolonIn,
+  holdsIgnoredSemicolon,
   holdsJoiningRegion,
   isIgnoredByLineRule,
 } from "./kept-lines.ts"
@@ -888,9 +889,8 @@ function padOneLineDescription(
 }
 
 /**
- * Whether every `;` of the line that starts at `line`, but those that the block
- * leaves out, stands in the text of a block, at `[from, to)`, and is one that
- * the line rule reads.
+ * Whether every `;` of the line that starts at `line` stands in the text of a
+ * block, at `[from, to)`, and is one that the line rule reads.
  */
 function holdsSemicolonsOfTextOnly(
   source: Source,
@@ -903,7 +903,6 @@ function holdsSemicolonsOfTextOnly(
     if (
       source.text[offset] === ";" &&
       (offset < from || offset >= to || source.ignoredSemicolons.has(offset)) &&
-      !isLeftOutBlockSemicolon(source, offset) &&
       !directives.some(([start, stop]) => start <= offset && offset < stop)
     )
       return false
@@ -1064,17 +1063,16 @@ export function putsBracesOnOwnLines(
       source.text.startsWith("%%", textStart) &&
       findTriviaAt(source, textStart) === undefined) ||
     // Moving a brace changes which text stands on a line with it, and so which
-    // `;` the line rule ignores. A `;` after the `}` that is printed, as on a
-    // line that is kept together, would leave the line of the text, but not
+    // `;` the line rule ignores. A `;` after the `}` that is not dropped, as on
+    // a line that is kept together, would leave the line of the text, but not
     // one in a statement that goes to a line of its own anyway.
     findIgnoredSemicolonsOfLine(source, closing).some(
       (offset) =>
         offset > closing &&
         offset < findSplitStretch(source, closing)[1] &&
-        isPrintedIgnoredSemicolon(source, offset) &&
         (!isDroppedSemicolon(source, offset) ||
           keepsLineTogether(source, lineStartOf(source, offset)) ||
-          // One in the text of a later block is not dropped as a separator is.
+          // One in the text of a later block is never dropped.
           nodesAt(source, offset).some(({ type }) =>
             type.endsWith("AccDescrBlockStatement"),
           )),
@@ -1123,7 +1121,7 @@ function followsIgnoredSemicolon(
   const [start] = findSplitStretch(source, block.range[0])
   return (
     textRead(source, start, block.range[0]).trim() !== "" &&
-    holdsPrintedIgnoredSemicolon(source, from, lineEndOf(source, from))
+    findIgnoredSemicolonsOfLine(source, from).length > 0
   )
 }
 
@@ -1193,34 +1191,9 @@ function leavesStatementsWithoutSemicolon(
       !continuesValueWithSemicolon(source, start) &&
       (textRead(source, from, to).includes(";") ||
         // A `;` that the line rule ignores keeps a line together too.
-        holdsPrintedIgnoredSemicolon(source, from, to))
+        holdsIgnoredSemicolon(source, from, to))
     )
   })
-}
-
-/**
- * Whether the line rule ignores the `;` at `offset` and it is printed: one that
- * a description block leaves out is taken as absent.
- */
-export function isPrintedIgnoredSemicolon(
-  source: Source,
-  offset: number,
-): boolean {
-  return (
-    source.ignoredSemicolons.has(offset) &&
-    !isLeftOutBlockSemicolon(source, offset)
-  )
-}
-
-/** Whether such a `;` stands from `from` to `to`. */
-export function holdsPrintedIgnoredSemicolon(
-  source: Source,
-  from: number,
-  to: number,
-): boolean {
-  for (let offset = from; offset < to; offset++)
-    if (isPrintedIgnoredSemicolon(source, offset)) return true
-  return false
 }
 
 /** Whether a value begun on an earlier line brings a `;` to the one at `start`. */
@@ -1307,14 +1280,14 @@ function editBlockLineEnds(
   )
   const bodyEnd = findAccDescrBlockClosing(source, block) ?? block.range[1]
   // A block on one line is laid out as a whole (docs/compatibility.md, A
-  // description block on one line), so only its `;` is edited here.
+  // description block on one line), so only the blanks before a `;` are edited
+  // here.
   const openingLineEnd = source.text.indexOf("\n", opening.range[1])
   const onOneLine = openingLineEnd === -1 || openingLineEnd >= bodyEnd
-  const { atoms, rules, edits, omitted } = dropBlockSemicolons(
+  const { atoms, rules, edits, omitted } = trimBeforeBlockSemicolons(
     source,
     layout,
-    [keyword.range[1], bodyEnd],
-    opening.range[1],
+    [opening.range[1], bodyEnd],
   )
   // The box reading of treeview keeps the columns of its lines.
   if (!onOneLine && !keepsColumns) {
@@ -1335,24 +1308,19 @@ function editBlockLineEnds(
 }
 
 /**
- * Leaves out each `;` that the block leaves out before the `{`
- * (`isLeftOutBlockSemicolon`), and each that the line rule ignores at the end of
- * a line of the block after the `{`, which ends at `textStart`, or of its text
- * before the `}`, with the blanks before it: mermaid.js removes it before it
- * reads the text, so no `;` is printed there, as at the end of a statement.
- * Where another `;` of its line would be ignored without one after the `{`,
- * that `;` stays, and only the blanks are left out
- * (docs/compatibility.md, A `;` at the end of a line of a description block).
- * What a gap holds of them is omitted there, and what an atom holds is edited
- * in it. A `;` that stays and that no atom holds is printed as one of its own,
- * against what stands before it, so that `protectSemicolonPrefixes` does not
- * add the text before it again as written.
+ * Leaves out the blanks before each `;` that ends a line of the block after the
+ * `{`, or its text before the `}`, and stays: without it the line rule would
+ * ignore another `;` of its line. The other `;` there are taken out before the
+ * layouts (`removeLeftOutBlockSemicolons`; docs/compatibility.md, A `;` at the
+ * end of a line of a description block). What a gap holds of the blanks is
+ * omitted there, and what an atom holds is edited in it. A `;` that no atom
+ * holds is printed as one of its own, against what stands before it, so that
+ * `protectSemicolonPrefixes` does not add the text before it again as written.
  */
-function dropBlockSemicolons(
+function trimBeforeBlockSemicolons(
   source: Source,
   layout: AtomLayout,
   [start, end]: Range,
-  textStart: number,
 ): {
   atoms: Atom[]
   rules: Map<number, GapRule>
@@ -1364,37 +1332,20 @@ function dropBlockSemicolons(
   const edits: TextEdit[] = []
   const omitted: Range[] = []
   for (const offset of source.ignoredSemicolons) {
-    if (offset < start || offset >= end) continue
-    if (
-      offset < textStart
-        ? !isLeftOutBlockSemicolon(source, offset)
-        : !endsBlockLine(source, offset)
-    )
+    if (offset < start || offset >= end || !endsBlockLine(source, offset))
       continue
     const from = findBlanksLeftOutBefore(source, offset, end)
-    const to = isAloneIgnoredSemicolon(source, offset) ? offset + 1 : offset
-    // Before a directive that touches the `;`, the blanks before the `;` are
-    // one space, as they are before the directive without it.
-    const separates =
-      from < offset &&
-      to > offset &&
-      findClosedDirectiveRangeStartingAt(source, to) !== undefined
-    if (from < to) {
-      atoms = atoms.filter((atom) => atom.start < from || atom.end > to)
+    if (from < offset) {
+      atoms = atoms.filter((atom) => atom.start < from || atom.end > offset)
       for (const atom of atoms) {
         const range: Range = [
           Math.max(from, atom.start),
-          Math.min(to, atom.end),
+          Math.min(offset, atom.end),
         ]
-        if (range[0] < range[1])
-          edits.push({ range, replacement: separates ? " " : "" })
+        if (range[0] < range[1]) edits.push({ range, replacement: "" })
       }
-      omitted.push([from, to])
+      omitted.push([from, offset])
     }
-    // A `}` that touches the `;` touches the text without it.
-    if (to > offset && source.text[to] === "}" && !rules.has(to))
-      rules.set(to, "none")
-    if (to !== offset) continue
     const next = findFirstIndex(atoms, (atom) => atom.end > offset)
     if (next === atoms.length || atoms[next].start > offset) {
       atoms.splice(next, 0, { start: offset, end: offset + 1 })
@@ -1448,112 +1399,55 @@ function findLineEndAfterSemicolon(source: Source, offset: number): number {
 }
 
 /**
- * The text without the `;` that the description blocks without text leave out,
- * with the blanks before them, or undefined where there is none. Such a block
- * is read as one without text, but the layouts would print the `;` as a token
- * between its braces, so the `;` goes before them: they then judge the block as
- * they do without it. A block in a C4 header, or between a boundary call and
- * its body, stays as written (docs/c4.md, Description blocks).
+ * The text without the `;` that the description blocks leave out
+ * (`isLeftOutBlockSemicolon`), or undefined where there is none.
  */
-export function removeSemicolonsOfEmptyBlocks(
+export function removeLeftOutBlockSemicolons(
   source: Source,
 ): string | undefined {
   let text = ""
   let at = 0
   for (const offset of source.ignoredSemicolons) {
     if (!isLeftOutBlockSemicolon(source, offset)) continue
-    const block = findDescriptionBlockAt(
-      source,
-      offset,
-    ) as DescriptionBlockStatement
-    if (block.value !== null || standsBeforeBody(source, block)) continue
-    const closing = findAccDescrBlockClosing(source, {
-      range: block.range,
-      value: block.value,
-      closed: block.closed ?? true,
-    })
-    const { range, replacement } = findLeftOutRange(
-      source,
-      offset,
-      closing ?? block.range[1],
-    )
-    text += source.text.slice(at, range[0]) + replacement
-    at = range[1]
+    text += source.text.slice(at, offset)
+    at = offset + 1
   }
   return at === 0 ? undefined : text + source.text.slice(at)
 }
 
 /** Whether the block stands before the body of a C4 diagram or boundary. */
 function standsBeforeBody(source: Source, block: Node): boolean {
-  return nodesAt(source, block.range[0]).some(
-    (node) =>
-      (node.type === "C4Diagram" || node.type === "C4BoundaryStatement") &&
-      node.beforeBody.some(({ range }) => range[0] === block.range[0]),
+  return (
+    source.root.body.type === "C4Diagram" &&
+    nodesAt(source, block.range[0]).some(
+      (node) =>
+        (node.type === "C4Diagram" || node.type === "C4BoundaryStatement") &&
+        node.beforeBody.some(({ range }) => range[0] === block.range[0]),
+    )
   )
-}
-
-/**
- * The characters from `start` to `end`, without the `;` that the block leaves
- * out.
- */
-export function readWithoutLeftOutSemicolons(
-  source: Source,
-  start: number,
-  end: number,
-): string[] {
-  return [...source.text.slice(start, end)].filter(
-    (_, at) => !isLeftOutBlockSemicolon(source, start + at),
-  )
-}
-
-/**
- * What goes with the `;` at `offset`, which the block leaves out, in the block
- * whose text ends at `bodyEnd`: the blanks before it. Before a directive that
- * touches the `;`, those blanks are one space, as they are before the directive
- * without it.
- */
-function findLeftOutRange(
-  source: Source,
-  offset: number,
-  bodyEnd: number,
-): TextEdit {
-  const from = findBlanksLeftOutBefore(source, offset, bodyEnd)
-  const separates =
-    from < offset &&
-    findClosedDirectiveRangeStartingAt(source, offset + 1) !== undefined
-  return { range: [from, offset + 1], replacement: separates ? " " : "" }
 }
 
 /**
  * Whether the `;` at `offset` is left out of a description block: the line rule
- * ignores it, would ignore no other `;` of its line without it, and it ends its
- * line or the text before the `}`, or stands before the `{` of a block with a
- * directive between the keyword and the `{`. The printer leaves it out (see
- * `dropBlockSemicolons`), and what asks how the block or its line is read takes
- * it as absent. An event modeling diagram keeps every `;`
- * (docs/eventmodeling.md, Semicolons).
+ * ignores it, would ignore no other `;` of its line without it, and it stands
+ * before the `{`, or ends its line or the text before the `}`. One after the
+ * `}` is no part of the block. A block in a C4 header, or between a boundary
+ * call and its body, stays as written (docs/c4.md, Description blocks), and an
+ * event modeling diagram keeps every `;` (docs/eventmodeling.md, Semicolons).
  */
-export function isLeftOutBlockSemicolon(
-  source: Source,
-  offset: number,
-): boolean {
+function isLeftOutBlockSemicolon(source: Source, offset: number): boolean {
   if (
     source.root.body.type === "EventmodelingDiagram" ||
     !isAloneIgnoredSemicolon(source, offset)
   )
     return false
   const block = findDescriptionBlockAt(source, offset)
-  if (block === undefined) return false
-  if (endsBlockLine(source, offset)) return true
-  // With a directive between the keyword and the `{`, a `;` before the `{` is
-  // left out before the lines are split: by the form with the `:`, or, where
-  // the block has no text, with its other `;`.
-  const brace = findBlockBrace(source, block.range)
+  if (block === undefined || standsBeforeBody(source, block)) return false
+  const { open, close } = findBlockBraces(source, block)
+  if (close !== undefined && offset > close.range[0]) return false
   return (
-    brace !== undefined &&
-    offset < brace.range[0] &&
-    findDirectiveRangesBetween(source, block.range[0], brace.range[0]).length >
-      0
+    (open !== undefined && offset < open.range[0]) ||
+    endsBlockLine(source, offset)
   )
 }
 
@@ -1638,8 +1532,7 @@ function findLineEndDirectiveEdits(
 
 /**
  * Whether closed directives, with such blanks between them, fill the line from
- * `offset` to its end or to `bodyEnd`. A `;` that is left out (see
- * `dropBlockSemicolons`) is no part of the line.
+ * `offset` to its end or to `bodyEnd`.
  */
 function endsLineWithDirectives(
   source: Source,
@@ -1651,11 +1544,7 @@ function endsLineWithDirectives(
     const range = findClosedDirectiveRangeStartingAt(source, position)
     if (range === undefined) return false
     position = range[1]
-    while (
-      isLineEndBlank(source, source.text[position]) ||
-      isAloneIgnoredSemicolon(source, position)
-    )
-      position++
+    while (isLineEndBlank(source, source.text[position])) position++
     if (position >= bodyEnd || source.text[position] === "\n") return true
   }
 }
@@ -1849,11 +1738,6 @@ export function findItemsForOwnLine(
     // A block whose `}` a comment takes ends before that comment: what stands
     // after its end is printed as what follows the statement.
     if (position >= block.range[1]) break
-    // A `;` that the block leaves out is taken as absent.
-    if (isLeftOutBlockSemicolon(source, position)) {
-      position++
-      continue
-    }
     const directive = findClosedDirectiveRangeStartingAt(source, position)
     const item = findTriviaAt(source, position)
     let to: number

@@ -6324,11 +6324,35 @@ accessibility blocks: flowchart a no-break space after an ignored semicolon at
 the end of a line] [test: block semicolon: the `}` that touches the `;` touches
 the text]
 
-So is a `;` that stands before the `{`, where a directive stands between the
-keyword and the `{`: `accDescr %%{x}%%; { D }` is printed `accDescr %%{x}%%: D`.
-A `;` that is left out keeps no statements on its line together, and the block
-is laid out as without it, so one that holds no text closes as an empty block
-does.
+So is a `;` that stands before the `{`: `info %%{! style:#x }%% accDescr;{ D }`
+is printed `info %%{! style:#x }%% accDescr: D`. The formatter reads the text
+without a `;` that it leaves out, so such a `;` keeps no statements on its line
+together and the block is laid out as without it: one that holds no text closes
+as an empty block does, and on a line that is printed as written for another
+reason the `;` is left out too, as `style:#x;`, a U+2028, and `style:#y;}` are
+printed `style:#x;`, a U+2028, and `style:#y}`. A `;` after the `}` is no part
+of the block, also where a hidden `---` block follows the `}`.
+
+[fixture: info/semicolons/semicolon-brace-boundary] [fixture:
+flowchart/multi-line-values/accdescr-block-semicolon-before-brace-dropped]
+[fixture:
+flowchart/multi-line-values/accdescr-block-two-removed-semicolons-before-brace-dropped]
+[fixture: treemap/description-blocks/block-semicolon-before-brace-dropped]
+[fixture:
+er/accessibility-statements/block-semicolon-after-surrogate-pair-dropped]
+[fixture:
+pie/description-blocks/block-empty-semicolon-in-hidden-yaml-after-brace-kept]
+[fixture:
+pie/description-blocks/block-semicolon-in-hidden-yaml-after-brace-kept]
+[fixture:
+timeline/header-and-direction/header-line-empty-block-semicolon-dropped]
+[fixture:
+timeline/header-and-direction/header-line-blank-block-semicolon-dropped]
+[fixture:
+timeline/header-and-direction/header-line-block-semicolon-before-line-break-dropped]
+[fixture:
+timeline/header-and-direction/header-line-block-semicolon-before-brace-dropped]
+[test: block semicolon: left out of a line of the `}` that stays as written]
 
 [fixture:
 sequence/statements-one-per-line/description-block-after-another-with-a-directive-and-an-ignored-semicolon-split]
@@ -6388,13 +6412,6 @@ The `;` stays in these places:
   a comment keeps the `;`] [test: block semicolon: U+2029 before a comment keeps
   the `;`] [test: block semicolon: left out after a U+2028 on a line where an
   earlier one stays]
-
-- On a line that is printed as written, such as the line of the `}` where
-  another `;` that the rule removes stays before a U+2028: `style:#x;`, a
-  U+2028, and `style:#y;}` stay as written.
-
-  [test: block semicolon: a line of the `}` with an earlier ignored `;` stays as
-  written]
 
 - In a C4 block between the header or a boundary call and its body, which stays
   as written (see [Description blocks](./c4.md#description-blocks)).

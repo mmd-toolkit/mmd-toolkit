@@ -59,7 +59,6 @@ import {
   expectToken,
   findAccDescrBlockClosing,
   findDescriptionOpening,
-  isLeftOutBlockSemicolon,
   layoutDescriptionBlock,
   replaceInAtoms,
 } from "./layout.ts"
@@ -667,13 +666,9 @@ export function layoutDescriptionBlockEndingInSemicolon(
     value,
     closed: statement.closed ?? true,
   })
-  // Over several lines, and where the `;` is left out, the block is laid out as
-  // any block (see `dropBlockSemicolons`).
-  if (
-    value === null ||
-    closer === null ||
-    spansBraceLines(source, [statement.range[0], closer + 1])
-  )
+  // Over several lines, the block is laid out as any block (see
+  // `trimBeforeBlockSemicolons`).
+  if (value === null || closer === null || spansBraceLines(source, statement))
     return layoutDescriptionBlock(source, statement, end, valueTypes, options)
   // The whitespace before the `}` that is no line break is trimmed from the
   // text by mermaid.js, so it ends no part of it; a line break stops the text,
@@ -685,7 +680,7 @@ export function layoutDescriptionBlockEndingInSemicolon(
   )
     textEnd--
   const { semicolon } = findTextEnd(source, value.range[0], textEnd)
-  if (semicolon === null || isLeftOutBlockSemicolon(source, semicolon))
+  if (semicolon === null)
     return layoutDescriptionBlock(source, statement, end, valueTypes, options)
   const layout = layoutDescriptionBlock(source, statement, end, valueTypes, {
     ...options,

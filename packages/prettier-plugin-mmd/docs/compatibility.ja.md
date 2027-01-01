@@ -6376,12 +6376,30 @@ accessibility blocks: flowchart a no-break space after an ignored semicolon at
 the end of a line]
 [test: block semicolon: the `}` that touches the `;` touches the text]
 
-キーワードと `{` の間にディレクティブがあるときは、
 `{` の手前の `;` も落とします。
-`accDescr %%{x}%%; { D }` は `accDescr %%{x}%%: D` と印字します。
-落とす `;` は、行の文をまとめて残す理由にならず、
+`info %%{! style:#x }%% accDescr;{ D }` は `info %%{! style:#x }%% accDescr: D`
+と印字します。
+整形器は、落とす `;` を取り除いた文を読んでから整形します。
+そのため、落とす `;` は行の文をまとめて残す理由にならず、
 ブロックはその `;` がないときと同じに組みます。
-そのため、本文のないブロックは、空のブロックと同じに閉じます。
+本文のないブロックは、空のブロックと同じに閉じます。
+別の理由で書かれたまま印字する行でも `;` は落とし、`style:#x;`、U+2028、
+`style:#y;}` は、`style:#x;`、U+2028、`style:#y}` と印字します。
+`}` の後の `;` はブロックのものではありません。
+`}` の後に隠れた `---` ブロックが続くときも同じです。
+
+[fixture: info/semicolons/semicolon-brace-boundary]
+[fixture: flowchart/multi-line-values/accdescr-block-semicolon-before-brace-dropped]
+[fixture: flowchart/multi-line-values/accdescr-block-two-removed-semicolons-before-brace-dropped]
+[fixture: treemap/description-blocks/block-semicolon-before-brace-dropped]
+[fixture: er/accessibility-statements/block-semicolon-after-surrogate-pair-dropped]
+[fixture: pie/description-blocks/block-empty-semicolon-in-hidden-yaml-after-brace-kept]
+[fixture: pie/description-blocks/block-semicolon-in-hidden-yaml-after-brace-kept]
+[fixture: timeline/header-and-direction/header-line-empty-block-semicolon-dropped]
+[fixture: timeline/header-and-direction/header-line-blank-block-semicolon-dropped]
+[fixture: timeline/header-and-direction/header-line-block-semicolon-before-line-break-dropped]
+[fixture: timeline/header-and-direction/header-line-block-semicolon-before-brace-dropped]
+[test: block semicolon: left out of a line of the `}` that stays as written]
 
 [fixture: sequence/statements-one-per-line/description-block-after-another-with-a-directive-and-an-ignored-semicolon-split]
 [fixture: er/statements-one-per-line/description-block-after-another-with-an-ignored-semicolon-between-directives-split]
@@ -6424,13 +6442,6 @@ the end of a line]
   [test: block semicolon: U+2028 before a comment keeps the `;`]
   [test: block semicolon: U+2029 before a comment keeps the `;`]
   [test: block semicolon: left out after a U+2028 on a line where an earlier one stays]
-
-- 書かれたまま印字する行。
-  たとえば、行の規則が取り除くもう 1 つの `;` が U+2028 の前に残り、
-  同じ行に `}` がある所では、`style:#x;`、U+2028、`style:#y;}` が、
-  書かれたまま残ります。
-
-  [test: block semicolon: a line of the `}` with an earlier ignored `;` stays as written]
 
 - C4 の、見出しか境界の呼び出しと本体の間のブロック。
   書かれたまま残ります（詳しくは [説明ブロック](./c4.ja.md#説明ブロック)

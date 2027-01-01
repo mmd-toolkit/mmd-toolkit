@@ -300,21 +300,22 @@ direction 行はそれより前へは届きません。
   行の規則の行が終わる次の U+2028 か U+2029 まで）の、
   [行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)が無視する
   `;`。
-  規則は 1 行ずつ読むので、行を分けると、無視する `;` か、
-  もう一度整形したときの形が変わります。
+  規則は 1 行ずつ読むので、行を分けると、無視する `;` が変わります。
   `end accDescr {style:#x;}; x direction TB` を分けると、
   ブロックの後の `;` ではなく説明の中の `;` が失われます。
   `end accDescr {style:#x;} x direction TB;` を分けると、
   説明の中の `;` も失われます。
-  `end accDescr {style:#x;} x direction TB` を分けた形は、
-  2 回目の整形で変わります。
+  説明ブロックが落とす `;`
+  （[説明ブロックの行末の `;`](./compatibility.ja.md#説明ブロックの行末の-)
+  を参照）はここに含まれず、
+  `end accDescr {style:#x;} x direction TB` は分けます。
 
 [fixture: statements-one-per-line/end-after-direction-text-block-kept]
 [fixture: statements-one-per-line/end-before-direction-text-block-kept]
 [fixture: statements-one-per-line/end-before-direction-text-block-and-semicolon-kept]
 [fixture: statements-one-per-line/end-after-ignored-semicolon-kept]
 [fixture: statements-one-per-line/end-before-ignored-semicolon-kept]
-[fixture: statements-one-per-line/end-before-ignored-semicolon-without-a-separator-kept]
+[fixture: statements-one-per-line/end-before-left-out-semicolon-split]
 [fixture: statements-one-per-line/end-before-ignored-semicolon-after-direction-kept]
 [fixture: statements-one-per-line/swimlane-end-before-ignored-semicolon-after-direction-kept]
 [test: U+2028 before an ignored `;` after a direction statement on the line of an `end`]

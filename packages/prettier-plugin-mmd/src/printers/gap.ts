@@ -53,7 +53,6 @@ import { classContinuesOnNextLine } from "./requirement-layout.ts"
 import { treeviewStatementRead } from "./treeview.ts"
 import { isKeywordWord } from "./timeline-layout.ts"
 import {
-  isPrintedIgnoredSemicolon,
   childrenOf,
   collectValueNodes,
   toAsciiLowerCase,
@@ -1689,14 +1688,15 @@ function findLeafNodeAt(node: Node, offset: number): Node | undefined {
  * Whether one space stands before `item`, a directive that touches the text of
  * a description block which is printed with the `:`, in a diagram type that
  * prints one before it on such a line, so that a second format does not add it
- * (docs/compatibility.md, Directives at the end of a line).
+ * (docs/compatibility.md, Directives at the end of a line). A directive that
+ * touches a `;` stays touching it.
  */
 export function takesSpaceAfterRewrittenText(
   source: Source,
   item: { readonly range: Range },
 ): boolean {
   return (
-    !isPrintedIgnoredSemicolon(source, item.range[0] - 1) &&
+    !source.ignoredSemicolons.has(item.range[0] - 1) &&
     !followsLeadingPercents(source, item.range[0])
   )
 }
@@ -2316,7 +2316,7 @@ function followsDirective(source: Source, offset: number): boolean {
 function staysAtSemicolon(source: Source, offset: number): boolean {
   // Where the `;` is left out, the item follows the text before it.
   if (findTextLineSemicolons(source).has(offset - 1)) return false
-  if (isPrintedIgnoredSemicolon(source, offset - 1)) return true
+  if (source.ignoredSemicolons.has(offset - 1)) return true
   if (source.text[offset - 1] !== ";") return false
   const statement = findStatementBefore(source.root.body, offset)
   return (

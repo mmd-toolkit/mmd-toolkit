@@ -8,7 +8,6 @@ import {
 import type { AccDescrBlock } from "./layout.ts"
 import {
   putsBracesOnOwnLines,
-  readWithoutLeftOutSemicolons,
   spansLinesThatCannotJoin,
   toAsciiLowerCase,
 } from "./layout.ts"
@@ -271,11 +270,11 @@ export function sharesLinesWithSemicolonOrPercents(
     (beforeFirst?.type !== "Directive" || beforeFirst.closed)
   )
     start = first.range[0]
-  const end = lineEnd < 0 ? source.text.length : lineEnd
-  return (
-    readWithoutLeftOutSemicolons(source, start, end).includes(";") ||
-    source.text.slice(start, end).includes("%%")
+  const lines = source.text.slice(
+    start,
+    lineEnd < 0 ? source.text.length : lineEnd,
   )
+  return lines.includes(";") || lines.includes("%%")
 }
 
 /**

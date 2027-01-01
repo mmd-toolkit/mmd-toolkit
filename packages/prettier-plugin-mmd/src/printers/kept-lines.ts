@@ -77,7 +77,6 @@ import {
 import type { TextEdit } from "./layout.ts"
 import {
   childrenOf,
-  isLeftOutBlockSemicolon,
   spansLinesThatCannotJoin,
   toAsciiLowerCase,
   walk,
@@ -955,11 +954,6 @@ function visitOwnSemicolons(
   const { root, text } = source
   const rules = semicolonRulesOf(source)
 
-  /** Visits a `;`, unless a description block leaves it out. */
-  function found(offset: number): void {
-    if (!isLeftOutBlockSemicolon(source, offset)) visit(offset)
-  }
-
   /** Whether the offset lies in the range. */
   function inRange(offset: number): boolean {
     return range[0] <= offset && offset < range[1]
@@ -977,7 +971,7 @@ function visitOwnSemicolons(
         !rules.grammatical.has(offset) &&
         !isDroppedSemicolon(source, offset, reading)
       )
-        found(offset)
+        visit(offset)
     }
   }
 
@@ -1001,7 +995,7 @@ function visitOwnSemicolons(
         (source.ignoredSemicolons.has(token.range[0]) &&
           (rules.kind === "required" || !isLast(token.range[0]))))
     ) {
-      found(token.range[0])
+      visit(token.range[0])
     }
   }
   for (const comment of root.comments) {
@@ -1030,7 +1024,7 @@ function visitOwnSemicolons(
         !staysIgnoredAlone(source, offset, comment.range[0])) ||
       isReadWhereBlockMoves(source, offset)
     )
-      found(offset)
+      visit(offset)
   }
 }
 
@@ -1428,7 +1422,6 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
     if (
       unjoined?.has(line) ||
       isDroppedBeforeSeparator(source, offset) ||
-      isLeftOutBlockSemicolon(source, offset) ||
       findValueLineEnd(source, offset) !== undefined
     )
       continue
@@ -1769,7 +1762,7 @@ export function findLinesWithIgnoredSemicolonNextToSemicolon(
  */
 function standsInBlockOverLines(source: Source, offset: number): boolean {
   const block = findDescriptionBlockAt(source, offset)
-  return block !== undefined && spansBraceLines(source, block.range)
+  return block !== undefined && spansBraceLines(source, block)
 }
 
 /** The `accDescr` block that holds `offset`. */
@@ -1783,23 +1776,47 @@ export function findDescriptionBlockAt(
 }
 
 /**
- * Whether the braces of the `accDescr` block in `range` stand on different
- * lines, a line break inside a directive being none (see `spansLines`).
+ * Whether the braces of the `accDescr` block stand on different lines, a line
+ * break inside a directive being none (see `spansLines`).
  */
-export function spansBraceLines(source: Source, range: Range): boolean {
-  const brace = findBlockBrace(source, range)
-  return brace !== undefined && spansLines(source, brace.range[1], range[1])
+export function spansBraceLines(source: Source, block: Node): boolean {
+  const { open, close } = findBlockBraces(source, block)
+  return (
+    open !== undefined &&
+    spansLines(source, open.range[1], close?.range[1] ?? block.range[1])
+  )
 }
 
-/** The `{` of the `accDescr` block in `range`. */
-export function findBlockBrace(
+const blockBraces = new WeakMap<
+  Node,
+  { readonly open?: Token; readonly close?: Token }
+>()
+
+/**
+ * The `{` and the `}` of an `accDescr` block, found once per block. The range
+ * of a block can go on past its `}`, over a hidden yaml block.
+ */
+export function findBlockBraces(
   source: Source,
-  range: Range,
-): Token | undefined {
-  return findTokensBetween(source, ...range).find(
-    (token) =>
-      token.type !== "Directive" && source.text.slice(...token.range) === "{",
-  )
+  block: Node,
+): { readonly open?: Token; readonly close?: Token } {
+  let braces = blockBraces.get(block)
+  if (braces === undefined) {
+    const tokens = findTokensBetween(source, ...block.range).filter(
+      (token) => token.type !== "Directive",
+    )
+    const at = tokens.findIndex(
+      (token) => source.text.slice(...token.range) === "{",
+    )
+    braces = {
+      open: tokens[at],
+      close: tokens
+        .slice(at + 1)
+        .find((token) => source.text.slice(...token.range) === "}"),
+    }
+    blockBraces.set(block, braces)
+  }
+  return braces
 }
 
 /**
@@ -2615,8 +2632,7 @@ export function findSeparatorRunStart(
  * `isDroppedBeforeSeparator`), which is dropped as a `;` that separates
  * statements is, since mermaid.js removes it from the text, and the `;` that
  * ends a `classDef` or `style` statement (see `styleSemicolonsOf`). A `;` that
- * a description block leaves out (`isLeftOutBlockSemicolon`), and one that
- * `findTextLineSemicolons` finds, are dropped also where one of the following
+ * `findTextLineSemicolons` finds is dropped also where one of the following
  * holds. Not one right after a comment: with whitespace after it, the `;` lies
  * inside the comment, which is printed as written, and a `;` that was dropped
  * only when it stands outside the comment would make a second formatting differ
@@ -2638,11 +2654,7 @@ export function isDroppedSemicolon(
   // Gaps ask about every item: a comment or a directive is answered here,
   // without reading its line.
   if (source.text[offset] !== ";") return false
-  if (
-    isLeftByMovedBlocks(source, offset) ||
-    isLeftOutBlockSemicolon(source, offset)
-  )
-    return true
+  if (isLeftByMovedBlocks(source, offset)) return true
   const { ignored } = reading
   if (findTextLineSemicolons(source).has(offset)) return true
   if (
@@ -4365,8 +4377,7 @@ export function takesDirectivesOnOwnLine(
 /**
  * Whether the edits change which `;` the line rule ignores in the text from
  * `start` to the end of its line: one that it ignores as written is read, or
- * one that is read is ignored. A `;` that a description block leaves out
- * (`isLeftOutBlockSemicolon`) is in no printed line, so it is not compared.
+ * one that is read is ignored.
  */
 export function editsChangeIgnoredSemicolons(
   source: Source,
@@ -4374,18 +4385,10 @@ export function editsChangeIgnoredSemicolons(
   edits: readonly TextEdit[],
 ): boolean {
   const end = lineEndOf(source, start)
-
-  /** Whether the `;` at `offset` is in the printed line, so compared. */
-  function isPrinted(offset: number): boolean {
-    return !isLeftOutBlockSemicolon(source, offset)
-  }
-
-  const written = ignoredSemicolonsIn(readSegments(source, start, end)).filter(
-    isPrinted,
-  )
+  const written = ignoredSemicolonsIn(readSegments(source, start, end))
   const printed = ignoredSemicolonsIn(
     readSegments(source, start, end, { edits: edits.toSorted(compareEdits) }),
-  ).filter(isPrinted)
+  )
   return (
     printed.length !== written.length ||
     printed.some((offset, index) => offset !== written[index])
@@ -6213,8 +6216,7 @@ function readStatementLines(
  * that it ignores in the segments on their own (see `readStatementLines`).
  * This is the one decision about whether the line breaks of a statement can
  * go. `spaced` holds the offsets before which the printer prints a space that
- * the source does not hold. A `;` that a description block leaves out
- * (`isLeftOutBlockSemicolon`) is in no printed line.
+ * the source does not hold.
  */
 export function joiningChangesIgnoredSemicolon(
   source: Source,
@@ -6225,14 +6227,7 @@ export function joiningChangesIgnoredSemicolon(
   if (!spansLines(source, start, end)) return false
   const segments: ReadableSegment[] = []
   for (const line of readStatementLines(source, start, end)) {
-    appendItems(
-      segments,
-      line.segments.map((segment) =>
-        withoutCharacters(segment, (offset) =>
-          isLeftOutBlockSemicolon(source, offset),
-        ),
-      ),
-    )
+    appendItems(segments, line.segments)
   }
   const alone = ignoredSemicolonsIn(segments)
   // The printer prints the gap of a joined line break, with the spaces and
@@ -6618,8 +6613,6 @@ export function isBlankBesideJoin(
 ): boolean {
   const character = source.text[offset]
   if (isSpaceOrTab(character) || character === "\r") return true
-  // A `;` that a description block leaves out is not printed.
-  if (isLeftOutBlockSemicolon(source, offset)) return true
   if (!isInlineWhitespace(character)) return false
   if (isAfterLineFeed) {
     const { tokens } = source.root
@@ -6890,22 +6883,6 @@ function trimSegment(
     text: segment.text.slice(from, to),
     offsets: segment.offsets.slice(from, to),
   }
-}
-
-/** The segment without the characters whose offsets `removes` holds for. */
-function withoutCharacters(
-  segment: ReadableSegment,
-  removes: (offset: number) => boolean,
-): ReadableSegment {
-  if (!segment.offsets.some(removes)) return segment
-  let text = ""
-  const offsets: number[] = []
-  for (const [index, offset] of segment.offsets.entries()) {
-    if (removes(offset)) continue
-    text += segment.text[index]
-    offsets.push(offset)
-  }
-  return { ...segment, text, offsets }
 }
 
 /** The segment with a space before each character whose offset is `spaced`. */
