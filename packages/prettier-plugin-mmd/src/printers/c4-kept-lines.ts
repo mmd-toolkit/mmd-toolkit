@@ -435,34 +435,39 @@ export function c4KeptGapEnd(
     const standalone = tokens.every((token) => token.type === "Directive")
     return !standalone || !isCommentLine(source.text, source.root, comment)
   })
-  return takesBreak && !holdsOnlyCommentLines(source, start, keptEnd)
+  return takesBreak && !holdsCommentLines(source, start, keptEnd)
     ? keptEnd
     : undefined
 }
 
 /**
- * Whether the lines after the line of `start`, up to `keptEnd`, are comment
- * lines and nothing else: at least one, no empty line or line of whitespace, no
- * U+2028 or U+2029, and no line of `%%` alone. A separator in the indentation
- * of the line after them is left out with that indentation, so it does not
- * count. mermaid.js removes such a line whole with its indentation, so it is
- * indented as any comment line (docs/c4.md, Comments).
+ * Whether the lines after the line of `start`, up to `keptEnd`, hold a comment
+ * line and, beside comments and directives, whitespace alone. mermaid.js
+ * removes a comment line whole with its indentation, so it is indented as any
+ * comment line (docs/c4.md, Comments).
  */
-function holdsOnlyCommentLines(
+function holdsCommentLines(
   source: Source,
   start: number,
   keptEnd: number,
 ): boolean {
-  const gap = source.text.slice(start, keptEnd)
-  if ([...gap].some(isLineSeparator)) return false
-  const lines = gap.split("\n").slice(1, -1)
-  return (
-    lines.length > 0 &&
-    lines.every((line) => {
-      const text = line.trim()
-      return text.startsWith("%%") && text !== "%%" && !text.startsWith("%%{")
-    })
-  )
+  const lineBreak = source.text.indexOf("\n", start)
+  if (lineBreak === -1 || lineBreak >= keptEnd) return false
+  let position = lineBreak
+  let comments = false
+  while (position < keptEnd) {
+    const trivia = findTriviaAt(source, position)
+    if (trivia === undefined) {
+      if (!isWhitespace(source.text[position])) return false
+      position++
+      continue
+    }
+    comments ||=
+      trivia.type === "Comment" &&
+      isCommentLine(source.text, source.root, trivia)
+    position = trivia.range[1]
+  }
+  return comments
 }
 
 /**

@@ -8704,10 +8704,10 @@ column, and a statement after a line of spaces, a line of a directive, or an
 empty line is printed as usual (the lines of a statement after its first are
 indented as usual). At the end of the text, a Gantt chart, a user journey, a
 timeline, a sequence diagram, and a Venn diagram drop an empty line and align a
-comment line with text (`%% z`) and a line of a directive and a comment, and a
-C4 diagram keeps them as written. In a Gantt chart the lines after the title are
-text of the title, so an indentation changes the drawing in every version that
-counts by adding whitespace between the U+2028 and the text of the title
+comment line with text (`%% z`) and a line of a directive and a comment. A C4
+diagram aligns those two lines too. In a Gantt chart the lines after the title
+are text of the title, so an indentation changes the drawing in every version
+that counts by adding whitespace between the U+2028 and the text of the title
 (`\u2028section S` and `\u2028  section S`). In a user journey, a timeline, a
 sequence diagram, a Venn diagram, and a C4 diagram, the lines after the title
 keep their written column because indenting them changes the drawing in every
@@ -8730,13 +8730,13 @@ between them where nothing, an empty line, or a comment line follows the title
 and the text ends (the first, the third, and the eleventh row), as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment after something on its line, and a C4 diagram
-keeps the spaces; everything else is as in the table. A whitespace character
-that is no space or tab and no U+2028 or U+2029 before the directive of such a
-title is left out by the Langium types and a quadrant chart and stays in the
-other types (`\u00a0%%{x}%%%% c`). The Langium types and a quadrant chart leave
-the form feed out. The Db of the pinned version and the drawing of every version
-that counts are the same without the character in a radar chart and in a
-quadrant chart (see
+keeps the spaces of the title line; everything else is as in the table. A
+whitespace character that is no space or tab and no U+2028 or U+2029 before the
+directive of such a title is left out by the Langium types and a quadrant chart
+and stays in the other types (`\u00a0%%{x}%%%% c`). The Langium types and a
+quadrant chart leave the form feed out. The Db of the pinned version and the
+drawing of every version that counts are the same without the character in a
+radar chart and in a quadrant chart (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 The Db and the drawing are the same without a no-break space in a radar chart
 and in a quadrant chart. In a Gantt chart, a user journey, a timeline, a
