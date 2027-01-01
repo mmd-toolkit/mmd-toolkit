@@ -2511,6 +2511,13 @@ formatting would add keeps them, since the difference that
 [Semicolons inside a subgraph or a flow](./compatibility.md#semicolons-inside-a-subgraph-or-a-flow)
 allows is only a `;` that is left out.
 
+As [in a flowchart](./flowchart.md#semicolons), one EmptyStatement of a body is
+printed where, without it, another `;` would give the member to another `flow`
+or at another place: the first one that gives the member, that of a `global`
+before that of a `flow`.
+
+[fixture: semicolons/kept-in-global-where-spacing-would-give-the-member]
+
 [fixture: semicolons/dropped-in-flow] [fixture: semicolons/dropped-in-global]
 [fixture: semicolons/dropped-after-a-nested-end] [fixture:
 semicolons/flow-block-before-semicolon-kept] [fixture:

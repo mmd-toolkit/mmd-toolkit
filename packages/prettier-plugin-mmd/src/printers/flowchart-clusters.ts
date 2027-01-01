@@ -11,9 +11,11 @@ import type {
   FlowchartSubgraphStatement,
   FlowchartVertexGroup,
 } from "@mmd-toolkit/ast"
+import { isOnKeptLine } from "./blocks.ts"
 import { appendItems, findNodes } from "./collections.ts"
 import { hasSpaceAroundBlocks } from "./flowchart-kept-lines.ts"
-import { startsWithPercents } from "./kept-lines.ts"
+import type { GraphLayouts, GraphStatement } from "./graph-kept-lines.ts"
+import { keepsStyleTerminator, startsWithPercents } from "./kept-lines.ts"
 import { asPlaceholders } from "./member-descriptions.ts"
 import type { Source } from "./source.ts"
 import { findStructuralToken, isWhitespace, textRead } from "./source.ts"
@@ -644,6 +646,17 @@ interface WrittenMembers {
 
 const writtenMembersBySource = new WeakMap<Source, WrittenMembers>()
 
+/** The blocks that give members, each before the ones that it holds. */
+function findMemberBlocks(source: Source): MemberBlock[] {
+  return findNodes(
+    source.root.body,
+    (node) =>
+      node.type === "FlowchartSubgraphStatement" ||
+      node.type === "AgentflowFlowStatement" ||
+      node.type === "AgentflowGlobalStatement",
+  )
+}
+
 /**
  * The members as they are written, found once per source: many lines are
  * compared with them.
@@ -651,13 +664,7 @@ const writtenMembersBySource = new WeakMap<Source, WrittenMembers>()
 function writtenMembersOf(source: Source): WrittenMembers {
   const cached = writtenMembersBySource.get(source)
   if (cached !== undefined) return cached
-  const blocks = findNodes(
-    source.root.body,
-    (node) =>
-      node.type === "FlowchartSubgraphStatement" ||
-      node.type === "AgentflowFlowStatement" ||
-      node.type === "AgentflowGlobalStatement",
-  ) as MemberBlock[]
+  const blocks = findMemberBlocks(source)
   const given = new Map(
     blocks.map((block) => [
       block,
@@ -690,7 +697,9 @@ const noEffect: MemberEffect = { lost: [], gained: [] }
  * in them, or, where 10.9.8 draws by it, another statement gives a `;` member
  * (docs/flowchart.md, Semicolons, and docs/agentflow.md, Kept lines). Where no
  * `;` member draws (`drawsSemicolonMembers`), a list may lose its `;`, but a
- * list that has none may not get one: formatting adds no member. One `;`
+ * list that has none may not get one: formatting adds no member. A list may
+ * also be as it is in the text before its lines were split
+ * (`Source.writtenMembers`). One `;`
  * can hide or show another, as a `;` of a `global` takes the `;` from every
  * flow, so they are compared at once. `unavoidable` is what the printed text
  * changes whatever is decided: the lists with it alone are then what is compared
@@ -715,9 +724,77 @@ export function changesMemberLists(
     changed.written.length !== expected.written.length ||
     changed.written.some(
       (list, index) =>
-        list !== expected.written[index] && list !== expected.undrawn[index],
+        list !== expected.written[index] &&
+        list !== expected.undrawn[index] &&
+        list !== source.writtenMembers?.[index],
     )
   )
+}
+
+/**
+ * The lists of the members, as `changesMemberLists` compares them, where a list
+ * may lose its `;`, so that what is decided once the lines are split can still
+ * be compared with the text before that; or undefined.
+ */
+export function findMemberListsToCarry(
+  source: Source,
+): readonly string[] | undefined {
+  return drawsSemicolonMembers(source)
+    ? undefined
+    : writeMemberLists(source, []).written
+}
+
+/**
+ * The `;` of an empty statement in a block that is printed although no `;`
+ * member draws (`drawsSemicolonMembers`) and its line is not printed as
+ * written, or undefined: every other such `;` is dropped. mermaid.js gives the
+ * `;` member to the first such statement of a `global` or else of the first
+ * subgraph or flow to close. That one is printed where, without the dropped
+ * ones, and with the spacing of the layouts, a list would get a `;` or have it
+ * at another place (docs/flowchart.md, Semicolons).
+ */
+export function findKeptSemicolon(
+  source: Source,
+  graph: Pick<
+    GraphLayouts<GraphStatement>,
+    "blockKeptLines" | "memberSpacing" | "addedMembers"
+  >,
+): number | undefined {
+  const { body } = source.root
+  if (
+    (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram") ||
+    drawsSemicolonMembers(source)
+  )
+    return undefined
+  const blocks = findMemberBlocks(source)
+  const blocksByEnd = new Map(blocks.map((block) => [block.range[1], block]))
+  // In the order in which the blocks take members.
+  const semicolons = [
+    ...blocks.filter((block) => block.type === "AgentflowGlobalStatement"),
+    ...factsOf(source, body, "name").clusters.map(({ end }) =>
+      blocksByEnd.get(end)!,
+    ),
+  ].flatMap((block) =>
+    block.body
+      .filter(
+        ({ type }) =>
+          type === "FlowchartEmptyStatement" ||
+          type === "AgentflowEmptyStatement",
+      )
+      .map(({ range }) => range[0]),
+  )
+  if (semicolons.length === 0) return undefined
+  const kept = graph.blockKeptLines(source)
+  const lost = semicolons.filter(
+    (offset) =>
+      !isOnKeptLine(source, kept, offset) &&
+      !keepsStyleTerminator(source, offset),
+  )
+  const spacing = [...graph.memberSpacing(source).values()]
+  const effects = [{ lost, gained: [] }, ...spacing.map(({ effect }) => effect)]
+  return changesMemberLists(source, effects, graph.addedMembers(source))
+    ? semicolons[0]
+    : undefined
 }
 
 /**
