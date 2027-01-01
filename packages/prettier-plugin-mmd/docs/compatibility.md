@@ -7995,7 +7995,9 @@ Wardley, treeView, info, or railroad diagram, and on the title of a gitGraph.
 for spaces and tabs, as beside a block comment between two things, and leaves
 out those at the end of a line. The other whitespace characters that the table
 names are printed the same way. mermaid.js removes a directive and does not draw
-a comment, so the figure is the same.
+a comment, so the figure is the same. The title of an XY chart is a string or
+unquoted text, which [Quotes](./xychart.md#quotes) prints, so this section
+reaches only the accessibility lines of that chart.
 
 [fixture: architecture/title/title-directives-in-the-text-one-space] [fixture:
 gantt/titles-and-sections/title-between-words-directive-runs-kept] [fixture:
@@ -8077,10 +8079,19 @@ space between them, and a no-break space]
 Which whitespace this covers depends on the diagram type, since not every text
 is drawn alike with every whitespace character:
 
-| Diagram types                                                                                                           | Whitespace                                                               |
-| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| pie, radar, packet, architecture, gitGraph, cynefin, treemap, Wardley, treeView, info, railroad, quadrant, and use case | spaces and tabs, and any whitespace in a run at an end of the drawn text |
-| Gantt, user journey, timeline, sequence, Venn, and C4                                                                   | spaces and tabs                                                          |
+| Diagram types                                                                                                            | Whitespace                                                               |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| pie, radar, packet, architecture, gitGraph, cynefin, treemap, Wardley, treeView, info, railroad, quadrant, and use case  | spaces and tabs, and any whitespace in a run at an end of the drawn text |
+| Gantt, user journey, timeline, sequence, Venn, C4, flowchart, swimlane, state, agentflow, ER, class, requirement, and XY | spaces and tabs                                                          |
+
+[fixture: flowchart/accessibility-lines/directive-blanks-one-space] [fixture:
+flowchart/accessibility-lines/swimlane-directive-blanks-one-space] [fixture:
+state/directives/accessibility-line-blanks-one-space] [fixture:
+agentflow/accessibility/directive-blanks-one-space] [fixture:
+er/accessibility-statements/directive-blanks-one-space] [fixture:
+class/directives/accessibility-line-blanks-one-space] [fixture:
+requirement/accessibility-statements/directive-blanks-one-space] [fixture:
+xychart/accessibility-statements/directive-blanks-one-space]
 
 A run is at an end of the drawn text where nothing that is drawn stands between
 it and the start or the end of the value. A line keeps what a section about its
@@ -8104,10 +8115,15 @@ of directives only]
 - it stays as written as the value of an empty `accTitle:` or `accDescr:` before
   it, as in a pie chart and a gitGraph (see
   [Accessibility lines](./pie.md#accessibility-lines));
+- it is a description inside a subgraph or a flow that can be a name there, also
+  where that name differs from it only in the lengths of its runs (see
+  [Description blocks inside a subgraph or a flow](#description-blocks-inside-a-subgraph-or-a-flow));
 - a declared `white-space` reaches its text. It reaches the text of no
   `accTitle:` or `accDescr:` line, which the figure does not draw, but that of
   the `accTitle:` of a C4 diagram, which it draws.
 
+[fixture: flowchart/accessibility-lines/directive-blanks-beside-a-name-kept]
+[fixture: er/accessibility-statements/directive-blanks-beside-a-name-kept]
 [fixture: pie/title/title-angle-text-directive-blanks-kept] [fixture:
 gitgraph/title-and-common-values/acc-title-empty-directive-gap-kept] [test: a
 U+2028 inside a title or accessibility line that two spaced directives end]

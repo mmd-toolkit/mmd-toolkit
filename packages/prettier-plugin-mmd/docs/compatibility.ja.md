@@ -8113,6 +8113,9 @@ Wardley、treeView、info、railroad の図と、gitGraph の題で空白 1 つ�
 2 つのものの間のブロックコメントの横と同じように決めます。
 下の表が挙げるほかの空白文字も、同じように印字します。
 mermaid.js はディレクティブを取り除き、コメントを描かないので、図は同じです。
+XY chart の題は文字列か引用符のないテキストで、
+[Quotes](./xychart.ja.md#quotes) が印字するので、この節が及ぶのは、
+その図の accessibility の行だけです。
 
 [fixture: architecture/title/title-directives-in-the-text-one-space]
 [fixture: gantt/titles-and-sections/title-between-words-directive-runs-kept]
@@ -8192,10 +8195,20 @@ LF のどれでもない空白文字との間にディレクティブしかな�
 どの空白文字で描いても同じ文字列とは限らないので、
 対象の空白は図の種類で異なります。
 
-| 図の種類                                                                                                            | 空白                                                         |
-| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、treeView、info、railroad、quadrant、use case | 空白とタブ。描かれる文字列の端の連なりでは、ほかの空白文字も |
-| Gantt、user journey、timeline、sequence、Venn、C4                                                                   | 空白とタブ                                                   |
+| 図の種類                                                                                                             | 空白                                                         |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、treeView、info、railroad、quadrant、use case  | 空白とタブ。描かれる文字列の端の連なりでは、ほかの空白文字も |
+| Gantt、user journey、timeline、sequence、Venn、C4、flowchart、swimlane、state、agentflow、ER、class、requirement、XY | 空白とタブ                                                   |
+
+[fixture:
+flowchart/accessibility-lines/directive-blanks-one-space] [fixture:
+flowchart/accessibility-lines/swimlane-directive-blanks-one-space] [fixture:
+state/directives/accessibility-line-blanks-one-space] [fixture:
+agentflow/accessibility/directive-blanks-one-space] [fixture:
+er/accessibility-statements/directive-blanks-one-space] [fixture:
+class/directives/accessibility-line-blanks-one-space] [fixture:
+requirement/accessibility-statements/directive-blanks-one-space] [fixture:
+xychart/accessibility-statements/directive-blanks-one-space]
 
 連なりと値の先頭か末尾の間に描かれるものがなければ、
 その連なりは描かれる文字列の端にあります。
@@ -8218,10 +8231,17 @@ LF のどれでもない空白文字との間にディレクティブしかな�
   書いたまま残る。
   pie 図と gitGraph がそうです（詳しくは
   [Accessibility lines](./pie.ja.md#accessibility-lines) を参照）。
+- subgraph か flow の中の説明で、そこで名前になりうる。
+  名前との違いが空白の連なりの長さだけの場合も含みます（詳しくは
+  [subgraph か flow の中の説明ブロック](#subgraph-か-flow-の中の説明ブロック)
+  を参照）。
 - 宣言された `white-space` がその文字列に届く。
   `accTitle:` と `accDescr:` の行の文字列は図に描かれないので届きません。
   C4 図の `accTitle:` は図に描くので届きます。
 
+[fixture:
+flowchart/accessibility-lines/directive-blanks-beside-a-name-kept] [fixture:
+er/accessibility-statements/directive-blanks-beside-a-name-kept]
 [fixture: pie/title/title-angle-text-directive-blanks-kept]
 [fixture: gitgraph/title-and-common-values/acc-title-empty-directive-gap-kept]
 [test: a U+2028 inside a title or accessibility line that two spaced directives end]

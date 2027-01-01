@@ -3,7 +3,7 @@
 ---
 
 Print the spaces and tabs beside a directive in a title or an accessibility line
-of diagrams such as `pie`, `gantt`, and `sequenceDiagram` as one space:
+of diagrams such as `pie`, `gantt`, and `flowchart` as one space:
 `title Alpha  %%{x}%%  Beta` becomes `title Alpha %%{x}%% Beta`. 0.6.0, which
 began to print other runs as one space, kept these because mermaid.js reads them
 as a part of the title, but no figure shows more than one space there, so such a

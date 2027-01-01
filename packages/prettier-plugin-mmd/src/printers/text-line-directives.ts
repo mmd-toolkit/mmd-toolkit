@@ -26,6 +26,7 @@ import {
 } from "./source.ts"
 import { collapseRuns, isReachedByWhiteSpace } from "./text-runs.ts"
 import { isDroppedSemicolon, lineEndOf } from "./kept-lines.ts"
+import { holdsKeptMemberText } from "./member-descriptions.ts"
 
 /**
  * The diagram types whose lines this reaches. `"any"` says that the drawing is
@@ -33,9 +34,13 @@ import { isDroppedSemicolon, lineEndOf } from "./kept-lines.ts"
  * is the same with spaces and tabs only.
  */
 const lineBlanks: ReadonlyMap<string, "any" | "spaces"> = new Map([
+  ["AgentflowDiagram", "spaces"],
   ["ArchitectureDiagram", "any"],
   ["C4Diagram", "spaces"],
+  ["ClassDiagram", "spaces"],
   ["CynefinDiagram", "any"],
+  ["ErDiagram", "spaces"],
+  ["FlowchartDiagram", "spaces"],
   ["GanttDiagram", "spaces"],
   ["GitgraphDiagram", "any"],
   ["InfoDiagram", "any"],
@@ -45,13 +50,16 @@ const lineBlanks: ReadonlyMap<string, "any" | "spaces"> = new Map([
   ["QuadrantDiagram", "any"],
   ["RadarDiagram", "any"],
   ["RailroadDiagram", "any"],
+  ["RequirementDiagram", "spaces"],
   ["SequenceDiagram", "spaces"],
+  ["StateDiagram", "spaces"],
   ["TimelineDiagram", "spaces"],
   ["TreemapDiagram", "any"],
   ["TreeviewDiagram", "any"],
   ["UsecaseDiagram", "any"],
   ["VennDiagram", "spaces"],
   ["WardleyDiagram", "any"],
+  ["XychartDiagram", "spaces"],
 ])
 
 /**
@@ -94,13 +102,20 @@ const spacedApartBodies: ReadonlySet<string> = new Set([
  * in a text that are drawn the same).
  */
 const keptAccTitleRuns: ReadonlySet<string> = new Set([
+  "AgentflowDiagram",
+  "ClassDiagram",
+  "ErDiagram",
+  "FlowchartDiagram",
   "GanttDiagram",
   "GitgraphDiagram",
   "JourneyDiagram",
   "PieDiagram",
   "QuadrantDiagram",
+  "RequirementDiagram",
   "SequenceDiagram",
+  "StateDiagram",
   "UsecaseDiagram",
+  "XychartDiagram",
 ])
 
 /**
@@ -322,6 +337,9 @@ function readTextLine(source: Source, node: Node): TextLine | null {
   const { type } = node
   const isTitle = type.endsWith("TitleStatement")
   if (!isTitle && !type.endsWith("AccDescrStatement")) return null
+  // The title of an xychart is a string or a run of units, which the rules of
+  // the diagram type print (docs/xychart.md, Quotes).
+  if (type === "XychartTitleStatement") return null
   // The line that a version that counts reads as the value of an empty
   // accessibility line before it stays as written.
   if (isReadAsAccValueByOlderVersions(source, node)) return null
@@ -420,6 +438,8 @@ function lineEdits(
     // and whitespace follow.
     separatorRuns.some(([start, stop]) => start !== from && stop < textStop) ||
     holdsKeptIgnoredSemicolon(source, from, to) ||
+    // A description inside a subgraph or a flow that can be a name there.
+    holdsKeptMemberText(source, from, to) ||
     (textStart === to &&
       trivia.some(({ range }) => source.text[range[0]] === "#")) ||
     (drawn !== undefined && isReachedByWhiteSpace(source, ...drawn))

@@ -5,6 +5,7 @@ import { readOnceEach } from "./collections.ts"
 import { significantIndentationWidth } from "./lines.ts"
 import {
   findFirstIndex,
+  findTriviaBetween,
   isDigit,
   isLineEndBlank,
   isWordCharacter,
@@ -150,7 +151,9 @@ function trimmedRange(source: Source, [from, to]: Range): Range {
  * order. mermaid.js compares a member with a name character by character, so
  * a text stays where it is a name as written, or could be one as printed
  * elsewhere. A text on one line is printed with its runs as one space. A text
- * over several lines is printed with its later lines indented.
+ * over several lines is printed with its later lines indented. The blanks beside
+ * a directive are printed as one space on each side of it, so a text with a
+ * directive stays where it is a name whatever the lengths of their runs.
  */
 const findKeptTexts = readOnceEach((source: Source, diagram: Node) => {
   const readsSingle = findQuotesReadAsSingle(source).size > 0
@@ -197,11 +200,19 @@ const findKeptTexts = readOnceEach((source: Source, diagram: Node) => {
     if (same === undefined) namesOverLines.set(lines, [name])
     else same.push(name)
   }
+  const oneSpacedNames = new Set([...names].map(asOneSpaced))
   return members
-    .filter(({ text, depth: holders }) => {
+    .filter(({ range, text, depth: holders }) => {
       if (text === asOneSpaced(text)) return false
       const compared = asCompared(text, readsSingle)
       if (names.has(compared)) return true
+      if (
+        findTriviaBetween(source, ...range).some(
+          ({ type }) => type === "Directive",
+        ) &&
+        oneSpacedNames.has(asOneSpaced(compared))
+      )
+        return true
       return compared.includes("\n")
         ? namesOverLines
             .get(filledLines(source, compared))

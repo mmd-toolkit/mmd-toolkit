@@ -3190,11 +3190,15 @@ mermaid.js が行の最後の `direction` を取るからです。
 
 [fixture: multi-line-statements/unclosed-directive-line-break-kept]
 [fixture: multi-line-statements/breaks-decided-one-by-one]
+[fixture: multi-line-statements/accdescr-directive-blanks-one-space]
 
 行をつないでも、値の中の空白は変えません。
 ただし、`accDescr` のテキストの中の空白とタブの連なりは、
 テキストの中にディレクティブがないときは、
 空白 1 つで印字します（[ラベル](#ラベル)を参照してください）。
+ディレクティブの周りの空白は、
+[題とアクセシビリティの行のディレクティブの周りの空白](./compatibility.ja.md#題とアクセシビリティの行のディレクティブの周りの空白)
+の通りに印字します。
 `accTitle` とノートのテキストの中の連なりは残り、ノートでは、
 空白 2 つも変わりません（`note "a %%{init: {}}%% b"` のテキストは、`a`、
 空白 2 つ、`b`）。
