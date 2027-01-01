@@ -6088,12 +6088,19 @@ function findColonAndHash(
   start: number,
   end: number,
 ): Range | undefined {
-  let colon = -1
-  for (let index = start; index < end; index++) {
-    const character = text[index]
-    if (character === ":") colon = index
-    else if (character === "#" && colon !== -1) return [colon, index]
-    else if (isWhitespace(character)) colon = -1
+  // The run before each `#` is walked back, so that a long text, as that of the
+  // lines of a statement joined into one, is walked only where it holds a `#`.
+  for (
+    let hash = text.indexOf("#", start);
+    hash !== -1 && hash < end;
+    hash = text.indexOf("#", hash + 1)
+  ) {
+    for (let index = hash - 1; index >= start; index--) {
+      const character = text[index]
+      if (character === ":") return [index, hash]
+      // An earlier `#` has no `:` before it, or it would have been returned.
+      if (character === "#" || isWhitespace(character)) break
+    }
   }
   return undefined
 }
