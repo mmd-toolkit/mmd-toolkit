@@ -4925,7 +4925,37 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a directive between two styles on such a line, with the styles spaced",
     "erDiagram\nstyle A fill:red,  %%{init: {}}%%  stroke:x  y\u2028%% c\nA\n",
-    "erDiagram\n  style A fill: red,  %%{init: {}}%%  stroke: x y\u2028%% c\nA\n",
+    "erDiagram\n  style A fill: red, %%{init: {}}%% stroke: x y\u2028%% c\nA\n",
+  ],
+  [
+    "a no-break space beside a comma between two styles on such a line is left out as on any line",
+    "erDiagram\nstyle A a:1  ,\u00a0\u00a0b:2  x\u2028%% c\nA\n",
+    "erDiagram\n  style A a: 1, b: 2 x\u2028%% c\nA\n",
+  ],
+  [
+    "a line break before a comma between two styles on such a line is left out as on any line",
+    "erDiagram\nstyle A a:1  ,  \n      b:2  x\u2028%% c\nA\n",
+    "erDiagram\n  style A a: 1, b: 2 x\u2028%% c\nA\n",
+  ],
+  [
+    "a directive before a comma between two styles on such a line is printed as on any line",
+    "erDiagram\nclassDef k a:1  %%{init: {}}%%  ,  b:2  x\u2028%% c\nA\n",
+    "erDiagram\n  classDef k a: 1%%{init: {}}%%, b: 2 x\u2028%% c\nA\n",
+  ],
+  [
+    "a U+2028 in a directive before a comma is none of the text of the styles",
+    "erDiagram\nstyle A a:1  %%{x\u2028}%%  ,  b:2  x\u2028%% c\nA\n",
+    "erDiagram\n  style A a: 1%%{x\u2028}%%, b: 2 x\u2028%% c\nA\n",
+  ],
+  [
+    "a no-break space beside a comma in a statement that a comment line cuts is left out",
+    "erDiagram\nstyle A a:1  ,\u00a0\u00a0b:2,\u2028%% c\n  d:3\n",
+    "erDiagram\n  style A a: 1, b: 2,\u2028%% c\n  d:3\n",
+  ],
+  [
+    "a directive beside a comma in a statement that a comment line cuts stays with its whitespace",
+    "erDiagram\nstyle A a:1  %%{init: {}}%%  ,  b:2,\u2028%% c\n  d:3\n",
+    "erDiagram\n  style A a: 1  %%{init: {}}%%  ,  b: 2,\u2028%% c\n  d:3\n",
   ],
   [
     "a style that holds a directive on such a line as written",

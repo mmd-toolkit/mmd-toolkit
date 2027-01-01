@@ -635,6 +635,14 @@ export function layoutErStatement(
     return keptAsWritten(start, end)
   }
   const kept = findKeptStretches(source, statement)
+  // On a line that a comment line joins, the styles are spaced up to the first
+  // U+2028 or U+2029 after they start, and what follows it is printed as
+  // written (docs/er.md, Attribute spacing).
+  const joinedStylesSeparator =
+    statement.type === "ErStyleStatement" ||
+    statement.type === "ErClassDefStatement"
+      ? findJoinedStylesSeparator(source, statement)
+      : undefined
   // A statement with a kept line break and a `;` keeps its styles as written:
   // printing them changes whether joining its lines is safe, so a second pass
   // would join them. Without a `;`, the line rule ignores nothing, and the
@@ -666,14 +674,29 @@ export function layoutErStatement(
         ],
       })
     }
-  else if (
-    (statement.type === "ErStyleStatement" ||
-      statement.type === "ErClassDefStatement") &&
-    findJoinedStylesSeparator(source, statement) !== undefined
-  )
-    // The spacing of these styles is made of respellings, also of the gaps
-    // around the `,` between them, which a stretch printed as written takes.
-    kept.push({ start: styles[0].range[0], end: styles.at(-1)!.range[1] })
+  else if (joinedStylesSeparator !== undefined) {
+    // The spacing inside these styles is made of respellings, which a stretch
+    // printed as written takes; the gaps between them are those of any line.
+    let writtenFrom = joinedStylesSeparator
+    for (const [index, style] of styles.entries()) {
+      if (style.range[0] >= joinedStylesSeparator) break
+      const unitEnd = findStyleAtomEnd(source, written[index])
+      writtenFrom = Math.max(writtenFrom, unitEnd)
+      kept.push({ start: style.range[0], end: unitEnd })
+      if (index === styles.length - 1) break
+      const comma = expectToken(
+        findStructuralToken(source, written[index].range[1]),
+        "the comma between styles",
+      )
+      // The `,` alone, without the respelling that spaces it where the
+      // statement is printed as written.
+      if (comma.range[0] < joinedStylesSeparator)
+        kept.push({ start: comma.range[0], end: comma.range[1], doc: "," })
+    }
+    const stylesEnd = styles.at(-1)!.range[1]
+    if (writtenFrom < stylesEnd)
+      kept.push({ start: writtenFrom, end: stylesEnd })
+  }
   const atoms = collectAtoms(
     source,
     start,
@@ -690,7 +713,11 @@ export function layoutErStatement(
     ),
     kept,
   )
-  const rules = statementRules(source, statement, printsStyles)
+  const rules = statementRules(
+    source,
+    statement,
+    printsStyles ? Infinity : joinedStylesSeparator,
+  )
   if (statement.type === "ErClassStatement")
     keepKeywordDashTouching(source, atoms, rules)
   return {
@@ -960,7 +987,8 @@ function findStructuralTokenBefore(
 function statementRules(
   source: Source,
   statement: ErSimpleStatement | ErEntityStatement,
-  compactStyles = false,
+  // Where the compaction of the styles of a `classDef` or `style` ends.
+  compactBefore?: number,
 ): Map<number, GapRule> {
   switch (statement.type) {
     case "ErEntityStatement": {
@@ -987,14 +1015,16 @@ function statementRules(
         source,
         statement.cssClasses,
         statement.styles,
-        compactStyles,
+        compactBefore !== undefined,
+        compactBefore,
       )
     case "ErStyleStatement":
       return styleStatementRules(
         source,
         statement.entities,
         statement.styles,
-        compactStyles,
+        compactBefore !== undefined,
+        compactBefore,
       )
     case "ErClassStatement":
       return classStatementRules(

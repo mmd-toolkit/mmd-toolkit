@@ -773,36 +773,40 @@ written, from the start of its first statement to its end, apart from the block
 of an entity, the gap before its `{`, and the styles that are spaced as said
 below (see [Multi-line statements](#multi-line-statements) and
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
-A directive on such a line stays where it is written, with its whitespace. The
-quotes of a name and of a label stay as written, where a plain line prints them
-without when the text is one plain word, and the quotes of an alias stay, as
-they do on a plain line. The cardinalities and the line of a relationship are
-printed as symbols, as on a plain line, with the whitespace between them as
-written: `A only one to zero or more B` is printed `A || -- o{ B`. The colors of
-a style or a class definition on such a line are printed as under
-[Colors](#colors): a color is in lower case where a `,` follows it, or the text
-of the style ends after it, with no other characters between than those that
-mermaid.js trims from a style, also where a comment line stands between them. A
-color stays as written where other characters follow it, also after a comment
-line: where more text of the style follows the color, the U+2028 or U+2029 that
-the text of the style keeps after the color makes it a word that the character
-touches (see
+A directive on such a line stays where it is written, with its whitespace, but
+for one beside a `,` between two styles, as said below. The quotes of a name and
+of a label stay as written, where a plain line prints them without when the text
+is one plain word, and the quotes of an alias stay, as they do on a plain line.
+The cardinalities and the line of a relationship are printed as symbols, as on a
+plain line, with the whitespace between them as written:
+`A only one to zero or more B` is printed `A || -- o{ B`. The colors of a style
+or a class definition on such a line are printed as under [Colors](#colors): a
+color is in lower case where a `,` follows it, or the text of the style ends
+after it, with no other characters between than those that mermaid.js trims from
+a style, also where a comment line stands between them. A color stays as written
+where other characters follow it, also after a comment line: where more text of
+the style follows the color, the U+2028 or U+2029 that the text of the style
+keeps after the color makes it a word that the character touches (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 In a `classDef` or `style` statement on such a line, what stands before the
 first U+2028 or U+2029 after its styles start is spaced as on any other line:
 the colon, a run between two words of a style, and the `,` between two styles
 are those of [Styles and classes](#styles-and-classes), so
 `style A border:1px  solid`, U+2028, and `%% c` are printed with
-`style A border: 1px solid` before the character. The whitespace after the
-character stays as written. The character stays, since mermaid.js reads the line
-after the comment line as more of the style: where `%% c`, a line break, and `A`
-follow the character, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw another figure
-with a line break in its place, and reject the text with a space, as the `%%`
-then starts no line (see
+`style A border: 1px solid` before the character, and a directive beside such a
+`,` is printed as on any other line. Where a comment line stands between two
+parts of the statement, as after a `,`, the statement is otherwise printed as
+written, and a `,` with a directive beside it keeps the whitespace around it.
+The whitespace after the character stays as written. The character stays, since
+mermaid.js reads the line after the comment line as more of the style: where
+`%% c`, a line break, and `A` follow the character, 11.7.0, 11.17.2, 12.0.0, and
+12.3.0 draw another figure with a line break in its place, and reject the text
+with a space, as the `%%` then starts no line (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 No space is added between a `:` and the character. A statement that holds a `;`
-that stays, a directive inside one of those styles, or a directive between a `,`
-and a `:` there keeps its styles as written.
+that stays, a directive inside one of those styles, or a directive there between
+the `,` that starts a style and its `:`, with only spaces and tabs around it,
+keeps its styles as written.
 
 [test: the U+2028 after a style on a line that a comment line joins, with the
 words of the style spaced] [test: the U+2029 after a style of a class definition
@@ -813,9 +817,16 @@ line that a comment line after U+2028 joins is printed as one space] [test: a
 colon that touches the U+2028 on such a line without a space] [test: one space
 after a colon that spaces part from the U+2028 on such a line] [test: a
 directive between two styles on such a line, with the styles spaced] [test: a
-style that holds a directive on such a line as written] [test: the styles of
-such a line with a directive between a comma and a colon as written] [test:
-er/attribute-spacing/comment-region-continuation-kept] [test:
+no-break space beside a comma between two styles on such a line is left out as
+on any line] [test: a line break before a comma between two styles on such a
+line is left out as on any line] [test: a directive before a comma between two
+styles on such a line is printed as on any line] [test: a U+2028 in a directive
+before a comma is none of the text of the styles] [test: a no-break space beside
+a comma in a statement that a comment line cuts is left out] [test: a directive
+beside a comma in a statement that a comment line cuts stays with its
+whitespace] [test: a style that holds a directive on such a line as written]
+[test: the styles of such a line with a directive between a comma and a colon as
+written] [test: er/attribute-spacing/comment-region-continuation-kept] [test:
 er/attribute-spacing/comment-region-keeps-the-whole-attribute] [test: ER the
 quotes of the names of a relationship on a line that a comment line after U+2028
 joins] [test: ER the quotes of the label of a relationship on a line that a

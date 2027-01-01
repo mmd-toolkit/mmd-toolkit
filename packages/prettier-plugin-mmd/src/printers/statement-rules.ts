@@ -165,18 +165,23 @@ export function styleStatementRules(
   names: readonly Node[],
   styles: readonly Node[],
   compactStyles = false,
+  // Only the gaps between styles before this offset are compacted.
+  compactBefore?: number,
 ): Map<number, GapRule> {
   const rules = new Map<number, GapRule>()
   addNameListRules(source, names, rules)
   rules.set(styles[0].range[0], "space")
   if (compactStyles) {
+    const until = compactBefore ?? Infinity
     for (let index = 1; index < styles.length; index++) {
       const comma = expectToken(
         findStructuralToken(source, styles[index - 1].range[1]),
         "the comma between styles",
       )
+      if (comma.range[0] >= until) break
       rules.set(comma.range[0], "none")
-      rules.set(styles[index].range[0], "space")
+      if (styles[index].range[0] < until)
+        rules.set(styles[index].range[0], "space")
     }
   }
   return rules

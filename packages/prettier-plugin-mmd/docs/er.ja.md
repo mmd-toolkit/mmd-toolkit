@@ -732,7 +732,8 @@ mermaid.js は前後の行を 1 行として読みます。
 詳しくは[複数行の文](#複数行の文)と
 [U+2028 または U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照してください。
-その行にあるディレクティブは、空白ごと書かれた位置に残ります。
+その行にあるディレクティブは、2 つのスタイルの間の `,` の横にあるもののほかは、
+空白ごと書かれた位置に残ります。
 名前とラベルの引用符は、普通の行なら 1 語のテキストの引用符を外す所でも、
 書かれたまま残ります。
 別名の引用符も、普通の行と同じく残ります。
@@ -756,6 +757,10 @@ mermaid.js は前後の行を 1 行として読みます。
 [スタイルとクラス](#スタイルとクラス)のとおりです。
 `style A border:1px  solid`、U+2028、`%% c` は、
 文字の前を `style A border: 1px solid` と印字します。
+そうした `,` の横のディレクティブは、ほかの行と同じに印字します。
+`,` の直後のように、文の部品の間にコメント行がある文は、
+ほかの所を書かれたまま印字し、横にディレクティブがある `,` は、
+まわりの空白もそのままです。
 文字より後ろの空白は書かれたままです。
 mermaid.js はコメント行の後の行をスタイルの続きとして読むので、文字は残します。
 文字の後ろに `%% c`、改行、`A` が続くとき、11.7.0、11.17.2、12.0.0、12.3.0 は、
@@ -765,9 +770,9 @@ mermaid.js はコメント行の後の行をスタイルの続きとして読む
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
 `:` と文字の間に空白は足しません。
-残る `;` を持つ文、そのスタイルの中にディレクティブがある文、
-そこで `,` と `:` の間にディレクティブがある文は、
-スタイルを書かれたまま残します。
+残る `;` を持つ文、そのスタイルの中にディレクティブがある文、そこで、
+スタイルを始める `,` とその `:` の間に、
+周りが空白とタブだけのディレクティブがある文は、スタイルを書かれたまま残します。
 
 [test: the U+2028 after a style on a line that a comment line joins, with the words of the style spaced]
 [test: the U+2029 after a style of a class definition on a line that a comment line joins, with the words of the style spaced]
@@ -776,6 +781,12 @@ mermaid.js はコメント行の後の行をスタイルの続きとして読む
 [test: a colon that touches the U+2028 on such a line without a space]
 [test: one space after a colon that spaces part from the U+2028 on such a line]
 [test: a directive between two styles on such a line, with the styles spaced]
+[test: a no-break space beside a comma between two styles on such a line is left out as on any line]
+[test: a line break before a comma between two styles on such a line is left out as on any line]
+[test: a directive before a comma between two styles on such a line is printed as on any line]
+[test: a U+2028 in a directive before a comma is none of the text of the styles]
+[test: a no-break space beside a comma in a statement that a comment line cuts is left out]
+[test: a directive beside a comma in a statement that a comment line cuts stays with its whitespace]
 [test: a style that holds a directive on such a line as written]
 [test: the styles of such a line with a directive between a comma and a colon as written]
 [test: er/attribute-spacing/comment-region-continuation-kept]

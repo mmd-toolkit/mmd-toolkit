@@ -9,9 +9,11 @@ import { holdsJoiningRegion, isDroppedSemicolon } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
   findTokenEndingBefore,
+  findTriviaAt,
   findTriviaBetween,
   isLineSeparator,
   isSpaceOrTab,
+  isWhitespace,
 } from "./source.ts"
 import type { Respelling } from "./spelling.ts"
 import {
@@ -41,9 +43,15 @@ export function findJoinedStylesSeparator(
   )
     return undefined
   let separator = statement.styles.at(0)?.range[0] ?? end
-  while (separator < end && !isLineSeparator(source.text[separator]))
-    separator++
-  if (separator === end) return undefined
+  // One in a comment or a directive is none of the text that runs on into the
+  // next line.
+  while (separator < end) {
+    const item = findTriviaAt(source, separator)
+    if (item !== undefined) separator = item.range[1]
+    else if (isLineSeparator(source.text[separator])) break
+    else separator++
+  }
+  if (separator >= end) return undefined
   // A directive between a `,` and a `:` leaves the styles as written, as on
   // any line (docs/er.md, Styles and classes).
   const stylesStart = statement.styles[0].range[0]
@@ -96,8 +104,10 @@ function stylesBefore(
 
 /**
  * Records the spacing of the styles before the first U+2028 or U+2029 of the
- * statements that `findJoinedStylesSeparator` finds: as on any other line,
- * with one space after each `,` between two styles.
+ * statements that `findJoinedStylesSeparator` finds: inside each style as on
+ * any other line, and, for a statement that is printed as written, one space
+ * after each `,` between two styles where only whitespace and the `,` stand
+ * between them.
  */
 export function findErJoinedStyleRespellings(
   source: Source,
@@ -124,8 +134,12 @@ export function findErJoinedStyleRespellings(
       // The `,` after the style, whose next style can stand past the
       // character.
       const to = Math.min(next.range[0], separator)
-      const between = source.text.slice(range[1], to)
-      if (between.split(" ").join("").split("\t").join("") !== ",") continue
+      let commas = 0
+      let offset = range[1]
+      for (; offset < to; offset++)
+        if (source.text[offset] === ",") commas++
+        else if (!isWhitespace(source.text[offset])) break
+      if (offset < to || commas !== 1) continue
       const followed = to === next.range[0] || isSpaceOrTab(source.text[to - 1])
       record(range[1], to, followed ? ", " : ",")
     }
