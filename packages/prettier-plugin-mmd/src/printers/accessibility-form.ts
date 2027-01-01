@@ -1,6 +1,7 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import {
+  movesFromRightAfterHeader,
   type KeptLines,
   editsChangeSemicolons,
   findSemicolonLines,
@@ -51,7 +52,10 @@ import {
   findMemberEffect,
   readsAsEmptyStatement,
 } from "./graph-kept-lines.ts"
-import { changesMemberLists } from "./flowchart-clusters.ts"
+import {
+  changesMemberLists,
+  drawsSemicolonMembers,
+} from "./flowchart-clusters.ts"
 import { addsCynefinSpaceBefore } from "./cynefin-layout.ts"
 import type { Source } from "./source.ts"
 import {
@@ -329,9 +333,10 @@ function readBlockText(
   // Where a `;` separates statements, the form with the `:` drops one that ends
   // it, and a line that the dropped `;` keeps as one is split at a second
   // formatting. So a block that stands after a statement on its line keeps its
-  // braces there.
+  // braces there. One that goes below the header of its line does not.
   const startsItsLine =
     !diagramBodiesWithSeparatingSemicolons.has(source.root.body.type) ||
+    movesFromRightAfterHeader(source, statement.range[0]) ||
     findTokensBetween(
       source,
       lineStartOf(source, statement.range[0]),
@@ -928,13 +933,17 @@ const findEmptyStatementsInBlocks = readOnce((diagram) => {
 })
 
 /**
- * Whether the `;` at `range` is an empty statement of a block, which the
- * printer prints as a statement on a line of its own, so that it stays no `;`
- * on the line of the description block: an empty statement of the body of the
- * diagram is dropped, and the `;` stays with the line.
+ * Whether the `;` at `range` is an empty statement of a block that the printer
+ * prints as a statement on a line of its own, where a `;` member draws, so that
+ * it stays no `;` on the line of the description block. Elsewhere, as in the
+ * body of the diagram, the empty statement is dropped, and the `;` stays with
+ * the line.
  */
 export function isEmptyStatementInBlock(source: Source, range: Range): boolean {
-  return findEmptyStatementsInBlocks(source.root.body).has(String(range))
+  return (
+    findEmptyStatementsInBlocks(source.root.body).has(String(range)) &&
+    drawsSemicolonMembers(source)
+  )
 }
 
 /**

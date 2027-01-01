@@ -47,6 +47,7 @@ import {
   normalizeCallArguments,
   spaceDirectivesEndingText,
   trimTextAfterKeyword,
+  indentsTitleLines,
   titleGapRule,
 } from "./statement-rules.ts"
 import { respellingsOf } from "./spelling.ts"
@@ -335,7 +336,14 @@ export function findBlankRemainder(
   if (statement.type !== "GanttTaskStatement")
     return findBlankListRemainder(source, start)
   const first = source.text[start]
-  if (first !== " " && first !== "\t") return null
+  if (first !== " " && first !== "\t") {
+    // Spaces and tabs that a directive separates from the colon are left out:
+    // the layout puts one space before the directive.
+    const rest = skipBlanksAndDirectives(source, start)
+    return source.text.startsWith("%%{", start) && isAtLineEnd(source, rest)
+      ? { start, end: start, doc: "" }
+      : null
+  }
   let end = start
   while (source.text[end] === " " || source.text[end] === "\t") end++
   // The lexer needs one character of whitespace after the colon of a task. A
@@ -478,6 +486,8 @@ function layoutGanttText(
   const keptBreaks = findKeptBreaks(source, start, end)
   const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, textEnd)
   const formatsTriviaLines =
+    (statement.type === "GanttTitleStatement" &&
+      indentsTitleLines(source, start, statement.value)) ||
     statement.type === "GanttClickStatement" ||
     statement.type === "GanttWeekdayStatement" ||
     statement.type === "GanttWeekendStatement" ||

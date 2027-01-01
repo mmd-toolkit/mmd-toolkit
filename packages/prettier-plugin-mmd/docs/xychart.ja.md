@@ -125,23 +125,40 @@ mermaid.js の行の規則は、`style` か `classDef`、その後の `:`、そ�
 引用符付きのタイトルとその後のプロットの間を空白 1 つにします。
 閉じる引用符とプロットのキーワードがすでにプロットの始まりを示すので、
 それより広い隙間は境界を示すために要りません。
-その行がヘッダーの行であるときは、文はヘッダーの行に残ります。
+その行がヘッダーの行であるときも、文はまとめて、ヘッダーの下の 1 行に移します。
+どちらでも規則が無視する `;` は同じだからです。
+`xychart title "style:#c;d" line [1];` は、`xychart` と、
+次の行の `title "style:#c;d" line [1];` に印字します。
+ヘッダーの直後の空白は、U+2028 と no-break space も含めて、
+そこでは印字しません。
+その行は、文か、文の前のディレクティブが、字下げの位置から始まります。
 行の末尾にある、規則が無視する `;` は落とします。
+ただし、次の 2 つの場合は残します。
+`title "style:#c;d" line [1];` のように、
+落とすと行に残る `;` が無視される側になる場合と、
+`;` が閉じていないディレクティブを終わらせる場合です。
+次の行に `line [2]` がある `title "style:#x" line [1] %%{x:y;` では、
+`;` がないと、ディレクティブが改行まで取ります。
+どちらも、
+[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行) のとおりです。
 [フローチャート](./flowchart.ja.md#セミコロン)と
 [スイムレーン](./flowchart.ja.md#セミコロン)でも、
 この行末の無視される `;` を落とすので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
-印字した行には規則が読む `;` がないので、その空白はほかと同じに整え、
-続けて並ぶ値の間と値リストの前は、
+落とした場合は、印字した行に規則が読む `;` がないので、
+その空白はほかと同じに整え、続けて並ぶ値の間と値リストの前は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 続けて並ぶ値の間の空白とタブを印字するように、空白 1 つにします。
 
 [fixture: statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together]
+[fixture: statements-one-per-line/line-rule-line-ending-semicolon-after-unclosed-directive-kept]
 [fixture: statements-one-per-line/line-rule-title-plot-gap-one-space]
-[fixture: statements-one-per-line/line-rule-line-after-the-header-kept-together]
+[fixture: statements-one-per-line/line-rule-line-after-the-header-moved]
 [fixture: statements-one-per-line/line-rule-line-gap-between-colon-and-hash-touching-kept]
 [fixture: statements-one-per-line/line-rule-line-gap-between-colon-and-hash-becomes-one-space]
+[test: a statement of a kept XY chart line without the U+2028 before it]
+[test: a statement of a kept XY chart line without the no-break space after the orientation]
 
 mermaid.js は、数字を含む引用符なしの title が軸の文の後ろに続くと、
 拒否することがあります。
@@ -1397,6 +1414,13 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/directive-over-several-lines]
 [fixture: directives/directive-not-closed-at-the-end]
 [fixture: directives/directive-and-comment-on-a-line]
+
+ディレクティブと同じ行に残る説明ブロックと、
+そのディレクティブの間の空白とタブは、空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブの前の空白と同じく後の空白も保つためです。
+
+[fixture: directives/before-header-line-description-block-spaced]
 
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。

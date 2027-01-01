@@ -5,10 +5,12 @@ import type {
   ErSubgraphStatement,
   Node,
   Range,
+  Token,
 } from "@mmd-toolkit/ast"
 import type { BlockRules } from "./blocks.ts"
 import { findWrittenStretches } from "./blocks.ts"
 import { findNodes } from "./collections.ts"
+import type { Respelling } from "./spelling.ts"
 import {
   classifyErStatement,
   decideAttributeBreaks,
@@ -57,6 +59,7 @@ import {
   findTokenEndingBefore,
   findStructuralToken,
   findTokensBetween,
+  isSpaceOrTab,
   findTokenStartingAt,
   findTriviaAt,
   findTriviaBetween,
@@ -837,7 +840,7 @@ export function erStretchRules(
     holdsStatements: (statement) => holdsErStatements(source, statement),
     // docs/er.md, Attribute blocks and Subgraphs.
     printsBlocksAroundVerbatimLines: true,
-    printedClosingLines: findLinesKeptForNumberNamesAlone(source),
+    printedClosingLines: splitNumberNameLines(source, kept).alone,
     endsStretchBefore: (statement) =>
       startsBlockAfterJoinedLine(source, statement),
   }
@@ -1087,22 +1090,53 @@ function findNumberNameLines(source: Source): readonly number[] {
   ).map((node) => lineStartOf(source, node.range[0]))
 }
 
+const numberNameLinesByKept = new WeakMap<KeptLines, NumberNameLines>()
+
+/** The lines of `splitNumberNameLines`. */
+interface NumberNameLines {
+  readonly alone: ReadonlySet<number>
+  readonly otherwiseKept: ReadonlySet<number>
+}
+
 /**
- * The lines of `findNumberNameLines` that nothing else keeps: neither a `;`,
- * nor another reason of `findErVerbatimLines`, nor a comment region or a
- * directive that is not closed and joins the next line to them. A block that
- * closes on such a line is printed as a block, since the statements of the line
- * stay together on it as on any line (docs/er.md, Attribute blocks).
+ * The lines of `findNumberNameLines` apart from the lines that something else
+ * keeps. `alone` are those of them that nothing else keeps: a block that closes
+ * on one is printed as a block, since the statements of the line stay together
+ * on it as on any line (docs/er.md, Attribute blocks), and its runs of spaces
+ * and tabs are one space. `otherwiseKept` are the lines, of a number name or
+ * not, that are kept by `kept.joined`, which holds the lines of a `;` that
+ * stays, by a reason of `findErVerbatimLines` other than a number name, or by
+ * a comment region or a directive that is not closed and joins the next line to
+ * them, and the lines of a number name that hold a `;`, which stays with them.
  */
-function findLinesKeptForNumberNamesAlone(source: Source): ReadonlySet<number> {
-  const joined = new Set(
-    [...source.removedLineFeeds].map((at) => lineStartOf(source, at)),
-  )
-  return new Set(
-    [...findLinesKeptOnlyForNumberNames(source)].filter(
-      (line) => !joined.has(line),
-    ),
-  )
+function splitNumberNameLines(
+  source: Source,
+  kept: KeptLines,
+): NumberNameLines {
+  const cached = numberNameLinesByKept.get(kept)
+  if (cached !== undefined) return cached
+  const otherwiseKept = new Set([
+    ...kept.joined,
+    ...findLinesKeptByOtherReasons(source),
+    ...[...source.removedLineFeeds].map((at) => lineStartOf(source, at)),
+    ...source.joiningRegions.flatMap(({ comment, end }) => [
+      lineStartOf(source, comment.range[0]),
+      lineStartOf(source, end),
+    ]),
+    ...findTriviaBetween(source, 0, source.text.length)
+      .filter((item) => item.type === "Directive" && !item.closed)
+      .map((item) => lineStartOf(source, item.range[0])),
+  ])
+  const alone = new Set<number>()
+  // One search per line, however many number names it holds.
+  for (const line of new Set(findNumberNameLines(source))) {
+    if (source.text.slice(line, lineEndOf(source, line)).includes(";"))
+      otherwiseKept.add(line)
+    else if (!otherwiseKept.has(line)) alone.add(line)
+  }
+  const lines = { alone, otherwiseKept }
+  numberNameLinesByKept.set(kept, lines)
+  return lines
 }
 
 /**
@@ -1115,12 +1149,7 @@ function findLinesKeptForNumberNamesAlone(source: Source): ReadonlySet<number> {
 export function findLinesKeptOnlyForNumberNames(
   source: Source,
 ): ReadonlySet<number> {
-  const { body } = diagramOf(source)
-  const others = new Set([
-    ...findLinesEndedBySemicolon(source),
-    ...findLinesReadByTheirPlace(source, body),
-    ...findAttributeLinesWithTildes(source, body),
-  ])
+  const others = new Set(findLinesKeptByOtherReasons(source))
   return new Set(
     findNumberNameLines(source).filter(
       (line) =>
@@ -1128,6 +1157,112 @@ export function findLinesKeptOnlyForNumberNames(
         !source.text.slice(line, lineEndOf(source, line)).includes(";"),
     ),
   )
+}
+
+/** The lines that `findErVerbatimLines` keeps for no number name and no `;`. */
+function findLinesKeptByOtherReasons(source: Source): number[] {
+  const { body } = diagramOf(source)
+  return [
+    ...findLinesEndedBySemicolon(source),
+    ...findLinesReadByTheirPlace(source, body),
+    ...findAttributeLinesWithTildes(source, body),
+  ]
+}
+
+/**
+ * The words that stand side by side in a keyword of several words, which
+ * mermaid.js reads as one only with exactly one space between them
+ * (diagrams/er.md, Keywords and what follows them).
+ */
+const wordsSideBySideInKeywords: readonly (readonly [string, string])[] = [
+  ["only", "one"],
+  ["zero", "or"],
+  ["one", "or"],
+  ["or", "zero"],
+  ["or", "one"],
+  ["or", "more"],
+  ["or", "many"],
+  ["optionally", "to"],
+]
+
+/**
+ * Whether mermaid.js may read a keyword from `before` and `after` with one
+ * space between them. A keyword ends where a word does, so `more-x` starts
+ * with one.
+ */
+function mayMakeKeyword(before: string, after: string): boolean {
+  return wordsSideBySideInKeywords.some(
+    ([first, second]) =>
+      before === first &&
+      after.startsWith(second) &&
+      !isWordCharacter(after[second.length]),
+  )
+}
+
+/**
+ * Prints each run of spaces and tabs between two units of a line that stays for
+ * a number name alone as one space, except between two words that would make a
+ * keyword (docs/er.md, Statements one per line).
+ */
+export function findErNumberLineRespellings(
+  source: Source,
+  map: Map<number, Respelling>,
+): void {
+  const { alone, otherwiseKept } = splitNumberNameLines(
+    source,
+    findErKeptLines(source),
+  )
+  if (alone.size === 0) return
+  const tokens = findTokensBetween(source, 0, source.text.length)
+  const trivia = findTriviaBetween(source, 0, source.text.length)
+  // The subgraphs whose `end` line something else keeps, in the order of the
+  // source: the runs of the lines in them stay too.
+  const keptSubgraphs = findNodes(
+    source.root,
+    (node) =>
+      node.type === "ErSubgraphStatement" &&
+      otherwiseKept.has(lineStartOf(source, node.range[1])),
+  ).map((node) => node.range)
+  let subgraph = 0
+  let keptEnd = 0
+  const classNameGaps = findErClassNameGaps(source)
+  // mermaid.js removes directives before it reads, so the words beside a gap
+  // are the ones beside it without them.
+  const words = tokens.filter((token) => token.type !== "Directive")
+
+  /** The word of a token as mermaid.js reads it, in lower case. */
+  function readWordAt(token: Token): string {
+    return toAsciiLowerCase(textRead(source, ...token.range))
+  }
+
+  const units = [...tokens, ...trivia].sort((a, b) => a.range[0] - b.range[0])
+  let next = 0
+  for (let index = 1; index < units.length; index++) {
+    const from = units[index - 1].range[1]
+    const to = units[index].range[0]
+    const gap = source.text.slice(from, to)
+    if (gap === " " || gap === "" || ![...gap].every(isSpaceOrTab)) continue
+    while (
+      subgraph < keptSubgraphs.length &&
+      keptSubgraphs[subgraph][0] <= from
+    )
+      keptEnd = Math.max(keptEnd, keptSubgraphs[subgraph++][1])
+    if (from < keptEnd || !alone.has(lineStartOf(source, from))) continue
+    while (next < words.length && words[next].range[0] < to) next++
+    const before = words[next - 1]
+    const after = words.at(next)
+    if (after !== undefined) {
+      if (classNameGaps.has(after.range[0])) continue
+      // A word that is printed as a symbol makes no keyword.
+      if (
+        !map.has(before.range[0]) &&
+        !map.has(after.range[0]) &&
+        mayMakeKeyword(readWordAt(before), readWordAt(after))
+      )
+        continue
+    }
+    map.set(from, { end: to, text: " " })
+  }
 }
 
 /**

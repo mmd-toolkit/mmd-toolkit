@@ -24,13 +24,15 @@ the first statement its line: [wardley](./wardley.md#header),
 [packet](./packet.md#header) print an ordinary first statement on the next line.
 An ordinary first statement moves to the next line also where a hidden form or a
 `;` follows it on the line of the header, since the line break before the
-statement leaves both where they stand. Where a hidden form stands before the
-statement on that line, or a retained prefix or a protected line holds it, the
-shared rules keep the statement there. A first common statement retains its
-original connection: moving it to line start can make identifier win and reject
-the input. Every version of mermaid.js that counts rejects
-`eventmodeling title Heading`, `eventmodeling accTitle: Heading`, and
-`eventmodeling accDescr: Description` with the statement on the next line (see
+statement leaves both where they stand. A hidden form between the header and the
+statement stands as under
+[Where a hidden form stands](./compatibility.md#where-a-hidden-form-stands).
+Where a retained prefix or a protected line holds the statement, the shared
+rules keep it there. A first common statement retains its original connection:
+moving it to line start can make identifier win and reject the input. Every
+version of mermaid.js that counts rejects `eventmodeling title Heading`,
+`eventmodeling accTitle: Heading`, and `eventmodeling accDescr: Description`
+with the statement on the next line (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The spaces and tabs before an `accTitle` or an `accDescr` statement on the
 header line are one space (see [Accessibility lines](#accessibility-lines) and
@@ -196,13 +198,16 @@ decides, as [er](./er.md#statements-one-per-line),
 [gantt](./gantt.md#statements-one-per-line), and
 [journey](./journey.md#statements-one-per-line) print each statement on a line
 of its own, where no other rule keeps it as written (a common successor and
-greedy inline data, below; a line that holds a hidden form, see
+greedy inline data, below; a hidden form that starts a line, see
 [Hidden forms](#hidden-forms), and a line with a `;` whose statements stay
 together, see [Semicolons](#semicolons)). Swapping two top-level `tf` statements
 or two top-level `rf` statements changes the drawing. Swapping two `accTitle`
 lines, two `accDescr` lines, or two `accDescr` blocks changes the accessible
 text. The grammar needs no visible EOL between complete units, so this does not
-change the Db. A common successor keeps its connection to the preceding unit.
+change the Db. A common successor keeps its connection to the preceding unit. A
+hidden form between the two on that line keeps it as well, as a directive there
+does: `tf 01 evt Alpha %%{!x}%% accDescr {D}` and
+`eventmodeling %%{!x}%% title T` keep their lines.
 `eventmodeling accDescr {}  title Next` stays on one line, since every version
 of mermaid.js that counts rejects `title Next` on a line of its own (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -217,6 +222,10 @@ when it stands on a line of its own (see
 [fixture: eventmodeling/statements-one-per-line/description-followed-by-common]
 [fixture:
 eventmodeling/statements-one-per-line/do-not-manufacture-statement-from-greedy-data]
+[fixture:
+eventmodeling/statements-one-per-line/form-before-accessibility-statement-kept]
+[fixture:
+eventmodeling/statements-one-per-line/form-before-title-on-header-line-kept]
 
 [fixture: eventmodeling/statements-one-per-line/frame-metadata-adjacency]
 
@@ -1422,11 +1431,13 @@ exchanged, since removing the whitespace changes the accessible text in every
 version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Where a directive stands between `accDescr` and `{`, that part stays as written.
-So does that part of every block in a diagram that holds `style` or `classDef`
-and a `:`, a `#`, and a `;` in this order, since joining lines can change which
-`;` the line rule of mermaid.js ignores. The whole diagram counts, not only the
-line that a join makes, since formatting moves other statements onto and off
-that line.
+So does that part of every block where the text from `eventmodeling` to the end
+of the last statement holds `style` or `classDef` and a `:`, a `#`, and a `;` in
+this order, since joining lines can change which `;` the line rule of mermaid.js
+ignores. All of that text counts, not only the line that a join makes, since
+formatting moves other statements onto and off that line. A comment after the
+last statement does not count: a `;` that a join can newly make the rule ignore
+there is in the comment, which mermaid.js does not read.
 
 The Db of mermaid.js holds the description with its whitespace, so this is an
 exception of the kind that changes the Db and not what is read from the figure:
@@ -1461,8 +1472,14 @@ eventmodeling/description-blocks/description-head-style-line-with-directive-head
 [fixture:
 eventmodeling/description-blocks/description-head-style-line-with-directive-break]
 [fixture:
-eventmodeling/description-blocks/description-head-style-after-the-block] [test:
-the head of an accDescr block on a style line with U+2028]
+eventmodeling/description-blocks/description-head-style-after-the-block]
+[fixture:
+eventmodeling/description-blocks/description-head-style-comment-before-the-header]
+[fixture:
+eventmodeling/description-blocks/description-head-style-comment-between-statements]
+[fixture:
+eventmodeling/description-blocks/description-head-style-comment-after-the-last-statement]
+[test: the head of an accDescr block on a style line with U+2028]
 
 [fixture:
 eventmodeling/description-blocks/description-closer-column-normalized-by-setter]
@@ -1516,12 +1533,14 @@ that it follows, with one space before it, and the clauses and items go on lines
 of their own, as [Gwt clauses and items](#gwt-clauses-and-items) says. That
 holds also where the form ends the line of `gwt 01` or of a clause keyword.
 Comments, directives, and other such forms may follow that form. A hidden form
-that a statement follows on its line keeps that line whole.
+that a statement other than a common successor follows on a line without a `;`
+holds no line together either (see
+[Where a hidden form stands](./compatibility.md#where-a-hidden-form-stands)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves the form
 behind its text, as Prettier keeps a comment that is written after a statement
 on that line, one space after it.
 
-[fixture: eventmodeling/hidden-forms/gwt-form-before-text-keeps-line] [fixture:
+[fixture: eventmodeling/hidden-forms/gwt-form-before-text-split] [fixture:
 eventmodeling/hidden-forms/gwt-form-before-comment-split] [fixture:
 eventmodeling/hidden-forms/gwt-two-forms-split] [fixture:
 eventmodeling/hidden-forms/gwt-form-before-directive-split] [fixture:
@@ -1540,9 +1559,10 @@ YAML block ends its line.
 [fixture:
 eventmodeling/hidden-forms/native-directive-line-break-before-title-kept]
 
-The other forms at authored body boundaries keep their line. The header and
-nested bodies share that decision so moving an item cannot remove an enclosing
-opening's protection on the next formatting.
+Every other form at an authored body boundary stands as under
+[Where a hidden form stands](./compatibility.md#where-a-hidden-form-stands). The
+header and nested bodies share that decision, so that moving an item cannot
+remove an enclosing opening's protection on the next formatting.
 
 A hidden form that follows the `}` of a description block over several lines on
 its line stays on that line: in `eventmodeling accDescr {A`, a line break, and
@@ -1637,16 +1657,22 @@ Prettier prints `x = 1;// c` as `x = 1; // c`. A comment after the dot of a
 [qualified name](#qualified-names) stays touching the dot. Between two parts on
 one line, a comment has one space after it too, but beside a dot, a backquote of
 a [type tag](#type-tags), and a bracket of a [data reference](#data-references),
-which it touches. A comment that touches an `accTitle:` or an `accDescr:` line,
-or a directive on such a line, stays touching too: mermaid.js reads a space
-there into the accessibility text, which changes the `<title>` or the `<desc>`
-of the figure, as a space before a directive does (see
+which it touches. A comment before a statement on its line has that space too,
+also where a directive stands between them or formatting moves the statement to
+a new line: `/*right*/rf 71` is printed `/*right*/ rf 71`, and
+`/*right*/%%{init: {}}%%rf 71` is printed `/*right*/ %%{init: {}}%%rf 71`. A
+comment that touches an `accTitle:` or an `accDescr:` line, or a directive on
+such a line, stays touching too: mermaid.js reads a space there into the
+accessibility text, which changes the `<title>` or the `<desc>` of the figure,
+as a space before a directive does (see
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)).
 A comment that touches a `title` line has the space: eventmodeling draws no
 title, and the Db holds none (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
-[fixture: eventmodeling/comments/title-touching-comment-spaced] [fixture:
+[fixture: eventmodeling/comments/slash-comment-before-frame-kept] [fixture:
+eventmodeling/comments/comment-before-directive] [fixture:
+eventmodeling/comments/title-touching-comment-spaced] [fixture:
 eventmodeling/comments/frame-title-touching-comment-spaced] [fixture:
 eventmodeling/comments/acctitle-touching-comment-kept] [fixture:
 eventmodeling/comments/accdescr-touching-comment-kept] [fixture:
@@ -1659,12 +1685,18 @@ eventmodeling/comments/comment-touching-hidden-form-spaced]
 These spaces have two more exceptions. A comment that touches a directive after
 it stays touching it, unless the directive ends the line. And where writing or
 dropping a space beside a comment would change which `;` the line rule of
-mermaid.js ignores, the whitespace there stays as written. Where joining the
-lines of the statement would change it, each comment of the statement keeps
-whether whitespace stands beside it, except that one that touches the part
-before it has one space before it as elsewhere, and a run of whitespace is one
-space: `tf/*a*/01 evt style` with `{:#x;}` on the next line is printed
-`tf /*a*/01 evt style` (see [Semicolons](#semicolons)).
+mermaid.js ignores, the whitespace there stays as written. Where the statement
+keeps its lines because joining them would change it, each comment of the
+statement keeps whether whitespace stands beside it, except that one that
+touches the part before it has one space before it as elsewhere, and a run of
+whitespace is one space: `tf/*a*/01 evt style` with `{:#x;}` on the next line is
+printed `tf /*a*/01 evt style` (see [Semicolons](#semicolons)). A line break
+inside the data of the statement, with no comment or directive beside it, counts
+there as one that joining takes: `data/*a*/style` with `/*:#x*/{`, `a;`, and `}`
+on the following lines keeps its lines, and its first is printed
+`data /*a*/style`. Where the statement has no line break that counts, the spaces
+are as elsewhere: in `tf 01 evt /*style:*/Alpha` with `/*#x*/{a;}` on the next
+line, the first line is printed `tf 01 evt /*style:*/ Alpha`.
 
 [fixture: eventmodeling/comments/comment-line-rule-space-after-name] [fixture:
 eventmodeling/comments/comment-line-rule-before-data-block] [fixture:
@@ -1672,6 +1704,8 @@ eventmodeling/comments/comment-line-rule-two-comments] [fixture:
 eventmodeling/comments/comment-line-rule-around-arrow] [fixture:
 eventmodeling/comments/comment-line-rule-in-type-tag] [fixture:
 eventmodeling/comments/comment-line-rule-next-line] [fixture:
+eventmodeling/comments/comment-line-rule-break-not-joinable-spaced] [fixture:
+eventmodeling/comments/comment-line-rule-data-block-break-counted] [fixture:
 eventmodeling/comments/comment-touching-directive-inside-line-kept] [fixture:
 eventmodeling/comments/comment-touching-directive-at-line-end-spaced] [fixture:
 eventmodeling/comments/comment-line-rule-lines-not-joined] [fixture:
@@ -2060,11 +2094,15 @@ with no whitespace between the `:` and the `#` (see
 [Semicolons](./flowchart.md#semicolons)), so the gaps and the padding inside
 that stretch keep whether they hold whitespace, a run becoming one space, and
 the rest of the segment follows the ordinary rules of this diagram. Text that no
-part of the layout holds stays as written. A statement over several lines whose
-lines, joined with one space or with nothing, could change which `;` the line
-rule ignores keeps the text of each segment, up to its last kept `;`, as
-written; any other statement over several lines is formatted like one on a
-single line. A `;` that the line rule ignores is removed by mermaid.js, so the
+part of the layout holds stays as written. A statement over several lines that
+has a line break that the layout may join, one that no comment or directive
+stands beside (one inside its data included) or one after a directive that ends
+a line, and whose lines, joined with one space or with nothing, could change
+which `;` the line rule ignores, keeps the text of each segment, up to its last
+kept `;`, as written; any other statement over several lines is formatted like
+one on a single line, so that in `tf 01 evt /*style:*/` with `/*#x;*/ Alpha` on
+the next line, whose line break the comments keep, the second line stands one
+level deeper. A `;` that the line rule ignores is removed by mermaid.js, so the
 tokens on both sides of it are one token where they touch: the gap after it
 keeps whether it holds whitespace, and `/*style:#x*/;title` stays as it is,
 since `/*style:#x*/ title` is rejected.
@@ -2072,7 +2110,11 @@ since `/*style:#x*/ title` is rejected.
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/ignored-semicolon-touches-next-atom] [fixture:
 semicolons/no-stretch-formatted] [fixture:
-semicolons/protected-gwt-title-hidden-gap-remains-zero]
+semicolons/protected-gwt-title-hidden-gap-remains-zero] [fixture:
+long-lines/later-line-after-a-comment-holding-the-semicolon-indented] [fixture:
+long-lines/later-line-written-deeper-holding-a-semicolon-indented] [fixture:
+long-lines/later-line-after-a-semicolon-comment-line-indented] [fixture:
+long-lines/later-line-of-a-joinable-semicolon-statement-kept]
 
 A description block that holds a `;` has the form of
 [Description blocks](#description-blocks). The first protected body line aligns
@@ -2256,9 +2298,8 @@ rule keeps as written does not move:
   as written (see
   [A line that a `;` ends](./compatibility.md#a-line-that-a--ends));
 - a line that holds a `;` before any U+2028 or U+2029 on it, in a statement
-  whose lines, joined with one space or with nothing, could change which `;` the
-  line rule ignores, since such a statement keeps the text of each segment up to
-  its last kept `;` (see [Semicolons](#semicolons)).
+  whose segments [Semicolons](#semicolons) keeps as written, up to their last
+  kept `;`.
 
 Only GWT's decided clause/item layout adds structural splits. Values, hidden
 forms, metadata and protected boundaries retain their contents, apart from the
@@ -2284,14 +2325,13 @@ eventmodeling/hidden-forms/hidden-optional-owners] [fixture:
 eventmodeling/hidden-forms/gwt-required-source-and-given-hidden-gaps] [fixture:
 eventmodeling/hidden-forms/hidden-gwt-clause-item-owners] [fixture:
 eventmodeling/declarations-and-notes/entity-slash-comment-over-lines] [fixture:
-eventmodeling/long-lines/later-line-of-a-joined-semicolon-stretch-kept]
-[fixture: eventmodeling/long-lines/later-line-holding-a-semicolon-deeper]
+eventmodeling/long-lines/later-line-of-a-joinable-semicolon-statement-kept]
 [fixture:
-eventmodeling/long-lines/later-line-after-a-joined-semicolon-stretch-deeper]
+eventmodeling/long-lines/later-line-after-a-directive-of-a-semicolon-statement-kept]
 [test: a later line after a `%%` comment after U+2028 inside a statement of an
-eventmodeling diagram stands one level deeper] [test: a later line whose `;`
-follows U+2028 in an eventmodeling statement that joining could change stands
-one level deeper] [fixture:
+eventmodeling diagram stands one level deeper] [test: a later line after a
+comment, before U+2028, in an eventmodeling statement with `style:` and a `;` on
+lines of their own stands one level deeper] [fixture:
 eventmodeling/declarations-and-notes/header-inline-multiline-directive]
 [fixture:
 eventmodeling/global-directives/description-block-end-line-with-unclosed-directive-kept]
@@ -2309,13 +2349,14 @@ eventmodeling/long-lines/later-lines-of-a-statement-with-spaced-semicolons-kept]
 eventmodeling/long-lines/later-lines-of-a-statement-with-a-directive-between-semicolons-kept]
 [fixture:
 eventmodeling/long-lines/later-lines-of-a-statement-with-semicolons-apart-deeper]
-[test: a later line whose `;` comes before U+2028 in an eventmodeling statement
-that joining could change stays where it is written] [test: an eventmodeling
-statement with a `;` that the line rule ignores and U+2028 after it is printed
-as written] [test: an eventmodeling statement with a `;` that the line rule
-ignores and U+2029 after it is printed as written] [test: a later line whose `;`
-comes before U+2029 in an eventmodeling statement that joining could change
-stays where it is written]
+[test: a line of an eventmodeling statement that joining could change, before
+U+2028, stays where it is written] [test: an eventmodeling statement with a `;`
+that the line rule ignores and U+2028 after it is printed as written] [test: an
+eventmodeling statement with a `;` that the line rule ignores and U+2029 after
+it is printed as written] [test: a later line after a comment, whose `;` comes
+before U+2028, stands one level deeper in an eventmodeling statement] [test: a
+later line after a comment, whose `;` comes before U+2029, stands one level
+deeper in an eventmodeling statement]
 
 [fixture: eventmodeling/long-lines/safe-structural-wrapping-alternate]
 

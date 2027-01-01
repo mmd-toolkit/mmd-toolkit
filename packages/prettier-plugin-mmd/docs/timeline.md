@@ -1666,7 +1666,10 @@ multi-line-statements/comment-line-before-indented-event] [fixture:
 multi-line-statements/comment-line-before-directive-event-indented] [fixture:
 multi-line-statements/comment-line-before-event-white-space-indented] [fixture:
 multi-line-statements/comment-line-inside-title-white-space-kept] [fixture:
-multi-line-statements/comment-line-inside-title-whitespace-kept]
+multi-line-statements/comment-line-inside-title-whitespace-kept] [fixture:
+titles-and-sections/title-comment-line-before-hash-kept] [fixture:
+titles-and-sections/title-comment-line-before-line-start-hash-kept] [fixture:
+titles-and-sections/title-comment-line-before-hash-at-end-of-text-kept]
 
 The gap after the colon of an event stays as written where joining the lines
 changes which `;` the line rule ignores, whether the gap holds a line break, a
@@ -2176,6 +2179,14 @@ directives/after-header-on-same-line] [fixture:
 directives/after-header-touching-spaced] [fixture:
 directives/whitespace-on-both-sides-collapsed] [fixture:
 directives/statement-after-directive-line]
+
+The spaces and tabs between a directive and a `title` or a description block
+that stays on the line of the header are printed as one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the space
+before the directive.
+
+[fixture: directives/before-header-line-description-block-spaced] [fixture:
+directives/before-header-line-title-spaced]
 
 A directive after the last unit of a printed line is printed with one space
 before it, also where it touches that unit, except at the places that
