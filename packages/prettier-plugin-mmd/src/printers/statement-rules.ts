@@ -38,6 +38,11 @@ import {
   type TextStart,
 } from "./text-runs.ts"
 import {
+  findDroppedStyleSemicolonEdits,
+  findEndBeforeDroppedStyleSemicolons,
+  findStyleEndTail,
+  holdsIgnoredSemicolon,
+  isDroppedWithStyleLine,
   findBreaksBesideTrivia,
   isBlankBesideJoin,
   findLinesWithOwnSemicolons,
@@ -48,8 +53,9 @@ import {
   isDroppedSemicolon,
   findLineFeedAfterDirective,
   holdsDirectionLineText,
+  mayIgnoreKeptSemicolon,
+  findStatementLines,
   joiningChangesIgnoredSemicolon,
-  holdsIgnoredSemicolon,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Source, Trivia } from "./source.ts"
@@ -379,18 +385,25 @@ export function styleUnitsCanCompact(
   // The line breaks that stay beside a directive, found only where one is.
   let keptBreaks: ReadonlySet<number> | undefined
   // The line rule reads the whitespace between a `:` and a later `#`, so a `;`
-  // that the printer keeps matters for the styles of a line that holds a `#`.
+  // that the printer keeps matters for the styles of a line of which the rule
+  // ignores a `;`: elsewhere the spaces that the printer adds change nothing.
   // One that the printer drops from the end of the statement is none.
   const keptSemicolonCounts =
-    !formatsBesideDirectiveOrSemicolon ||
-    (source.text
-      .slice(lineStartOf(source, start), lineEndOf(source, start))
-      .includes("#") &&
-      !endsWithDroppedSemicolon(source, [start, end], styles))
+    mayIgnoreKeptSemicolon(source, ...findStatementLines(source, start, end)) &&
+    !(
+      formatsBesideDirectiveOrSemicolon &&
+      endsWithDroppedSemicolon(source, [start, end], styles)
+    )
   return (
     styles.every((style) => {
       // A line break or a separator inside a directive is none of the style.
-      const text = textRead(source, ...style.range)
+      // The `;` that go with the line, and the whitespace beside them, are
+      // dropped, so they keep nothing as written.
+      const text = textRead(
+        source,
+        style.range[0],
+        findEndBeforeDroppedStyleSemicolons(source, style.range),
+      )
       return (
         !text.includes("\n") &&
         ((!text.includes("\u2028") && !text.includes("\u2029")) ||
@@ -640,11 +653,13 @@ export function readStyleList(
   statement: Node["type"],
   styles: readonly Node[],
   escapesComma = false,
+  // Where the list starts and ends, where that is not at the styles.
+  range?: Range,
 ): readonly StyleReading[] {
   const first = styles.at(0)
   const last = styles.at(-1)
   if (first === undefined || last === undefined) return []
-  const [from, to] = [first.range[0], last.range[1]]
+  const [from, to] = range ?? [first.range[0], last.range[1]]
   return readStyles(source, from, to, escapesComma, (open) => {
     const index = findFirstIndex(styles, (style) => style.range[1] > open)
     return canReadStyleColor(source, statement, styles[index].range[0], open)
@@ -771,8 +786,29 @@ export function normalizeStyleList(
   statement: StyleListStatement,
   use: StyleListUse = {},
 ): readonly TextEdit[] {
+  // The end of the statement that `findStyleEndTail` prints is edited with its
+  // styles, since an atom takes its edits at once. The treemap prints its own.
+  const tail =
+    statement.type === "TreemapClassDefStatement"
+      ? undefined
+      : findStyleEndTail(source, statement)
+  const tailEdits: TextEdit[] =
+    tail === undefined
+      ? []
+      : [{ range: [tail.start, tail.end], replacement: tail.text }]
+  const listEdits = styleListEdits(source, statement, use)
+  // A `;` that goes with its line can stand in a value, where no gap drops it.
+  // An edit of the list that takes such a `;` in removes it.
+  const edits = withoutOverlaps(
+    tailEdits,
+    findDroppedStyleSemicolonEdits(source, statement.range).filter(
+      ({ range: [start, end] }) =>
+        !listEdits.some(({ range }) => range[0] <= start && end <= range[1]),
+    ),
+    listEdits,
+  )
   // An insertion at the edge of an atom is the business of the gap rules.
-  const applied = styleListEdits(source, statement, use).filter((edit) => {
+  const applied = edits.filter((edit) => {
     const [from, to] = edit.range
     // The atoms are in source order and do not overlap.
     const atom = atoms.at(findFirstIndex(atoms, (item) => item.end >= to))
@@ -785,6 +821,29 @@ export function normalizeStyleList(
   return applied
 }
 
+/**
+ * The edits of all the lists, in source order, without those that overlap an
+ * edit of an earlier list.
+ */
+function withoutOverlaps(
+  ...lists: readonly (readonly TextEdit[])[]
+): TextEdit[] {
+  const edits: TextEdit[] = []
+  for (const list of lists)
+    appendItems(
+      edits,
+      list.filter((edit) => !overlapsAny(edit, edits)),
+    )
+  return edits.toSorted((left, right) => left.range[0] - right.range[0])
+}
+
+/** Whether the range of an edit overlaps that of one of `others`. */
+function overlapsAny(edit: TextEdit, others: readonly TextEdit[]): boolean {
+  return others.some(
+    (other) => edit.range[0] < other.range[1] && other.range[0] < edit.range[1],
+  )
+}
+
 /** A statement whose styles `normalizeStyleList` prints. */
 interface StyleListStatement {
   readonly type: Node["type"]
@@ -793,8 +852,8 @@ interface StyleListStatement {
 }
 
 /**
- * The edits that `normalizeStyleList` makes in a statement, none where its
- * styles stay as written. `ownLines` is as for `styleUnitsCanCompact`.
+ * The edits of the styles of a statement, none where they stay as written.
+ * `ownLines` is as for `styleUnitsCanCompact`.
  */
 export function styleListEdits(
   source: Source,
@@ -827,7 +886,6 @@ export function styleListEdits(
   const first = styles.at(0)
   const last = styles.at(-1)
   if (
-    styles.length !== statement.styles.length ||
     first === undefined ||
     last === undefined ||
     !styleUnitsCanCompact(
@@ -848,8 +906,13 @@ export function styleListEdits(
   }
   // The styles are the text between the commas that no backslash escapes.
   const edits: TextEdit[] = []
-  const [from, to] = [first.range[0], last.range[1]]
-  const readings = readStyleList(source, statement.type, styles, escapesComma)
+  const isBlank = trimsSeparators ? isSpaceTabOrSeparator : isSpaceOrTab
+  const [from, to] = findStyleListRange(source, statement, styles, isBlank)
+  const readings = readStyleList(source, statement.type, styles, escapesComma, [
+    from,
+    to,
+  ])
+  // A quoted `\,` can split a reading without ending a style in a treemap.
   const keptParentheses = readings.flatMap((read) => read.keptParentheses)
   // A `,` that a comment or `url(` holds ends no style for CSS, so a U+2028 or
   // U+2029 beside it is inside one, and keeps the styles as written.
@@ -864,7 +927,6 @@ export function styleListEdits(
     return []
   }
   const keepsGapKinds = readsMemberText && holdsOneColon(source, from, to)
-  const isBlank = trimsSeparators ? isSpaceTabOrSeparator : isSpaceOrTab
   // The ends of the style before the `,`, with and without its directives.
   let previousEnd = -1
   let previousWordsEnd = -1
@@ -880,7 +942,7 @@ export function styleListEdits(
           keepsEscapedSpace: escapesComma,
           isBlank,
         })
-    if (core[0] === core[1]) return []
+    const isEmpty = core[0] === core[1]
     if (
       joinsStyles &&
       !keepsValue &&
@@ -905,7 +967,9 @@ export function styleListEdits(
         .trimEnd()
         .endsWith(":")
     for (const { range } of isDirectiveValue ? [] : directives.toReversed()) {
-      if (keepsValue || range[1] !== wordsEnd) break
+      // A style of directives alone, which mermaid.js reads as an empty one,
+      // has no words left: its directives are those of the start.
+      if (keepsValue || range[1] !== wordsEnd || range[0] < wordsStart) break
       wordsEnd = trimStyle(source, [wordsStart, range[0]], {
         keepsEscapedSpace: escapesComma,
         isBlank,
@@ -919,11 +983,40 @@ export function styleListEdits(
         wordsEnd++
       }
     }
-    // A style of directives alone is all whitespace as mermaid.js reads it.
-    if (wordsStart >= wordsEnd) return []
+    // A `;` that goes with the style line is no word of the style, so the gap
+    // before the words that follow it takes it in.
+    while (isDroppedWithStyleLine(source, wordsStart)) {
+      const next = skipBlanks(source, wordsStart + 1, wordsEnd)
+      if (next >= wordsEnd) break
+      wordsStart = next
+    }
+    // A directive that touches the last `,`, before a style that is such a
+    // `;` alone, ends the printed line once it is gone. It takes a space as at
+    // the end of any line, which is written with the `,`: an insertion at the
+    // edge of an atom is not applied.
+    const [leading] = findTriviaBetween(source, start, start + 1)
+    if (
+      comma === to &&
+      previousEnd !== -1 &&
+      leading !== undefined &&
+      last.range[0] >= leading.range[1] &&
+      takesSpaceAtLineEnd(source, leading)
+    )
+      edits.push({ range: [start - 1, start], replacement: ", " })
+    // A `;` after a last `,` that the line rule ignores stays in a flowchart
+    // or an agentflow diagram where more follows it on its line. A spaced `:`
+    // would let it separate, so the styles stay as written.
+    if (
+      isEmpty &&
+      comma === to &&
+      (statement.type.startsWith("Flowchart") ||
+        statement.type.startsWith("Agentflow")) &&
+      holdsIgnoredSemicolon(source, to, lineEndOf(source, start) - 1)
+    )
+      return []
     if (keepsValue) {
       appendItems(edits, blankValueEdits(source, from, comma))
-    } else {
+    } else if (!isEmpty) {
       const read = readings[index]
       // A style that goes on with a string, a comment, or `url(` of the style
       // before it is read once, from where that string, comment, or `url(`
@@ -995,8 +1088,15 @@ export function styleListEdits(
             labelStyleNames.some((name) =>
               startsReadWith(source, wordsStart, `${name}:`),
             ))
+        // No space is written after the last `,` for an empty style.
+        const endsList = isEmpty && comma === to
         addGapEdits(source, edits, [previousWordsEnd, start - 1], "")
-        addGapEdits(source, edits, [start, wordsStart], touchesWord ? "" : " ")
+        addGapEdits(
+          source,
+          edits,
+          [start, wordsStart],
+          touchesWord || endsList ? "" : " ",
+        )
       }
     }
     previousEnd = core[1]
@@ -1057,6 +1157,32 @@ function blankValueEdits(
   }
   const start = edits.at(-1)?.range[0] ?? end
   return isInStyleRegion(source, from, start, end) ? [] : edits.toReversed()
+}
+
+/**
+ * The text that the styles of a statement cover: from the start of its first
+ * style to the end of its last, with the `,` of the empty styles before and
+ * after them.
+ */
+export function findStyleListRange(
+  source: Source,
+  { range, styles: written }: StyleListStatement,
+  styles: readonly Node[],
+  isBlank: (character: string) => boolean = isSpaceOrTab,
+): [number, number] {
+  let from = styles[0].range[0]
+  if (written[0] === null)
+    for (let at = from - 1; at >= range[0]; at--) {
+      if (source.text[at] === ",") from = at
+      else if (!isBlank(source.text[at])) break
+    }
+  let to = styles[styles.length - 1].range[1]
+  if (written[written.length - 1] === null)
+    for (let at = to; at < range[1]; at++) {
+      if (source.text[at] === ",") to = at + 1
+      else if (!isBlank(source.text[at])) break
+    }
+  return [from, to]
 }
 
 /**
@@ -2583,7 +2709,7 @@ export function endsWithEscape(text: string): boolean {
  * after it (`fil\6c`). CSS reads one whitespace after such an escape as part of
  * the escape (docs/compatibility.md, Styles that are drawn the same).
  */
-function endsWithHexEscape(text: string): boolean {
+export function endsWithHexEscape(text: string): boolean {
   let digits = 0
   while (digits < 6 && isHexDigit(text[text.length - 1 - digits])) digits++
   return digits > 0 && endsWithEscape(text.slice(0, text.length - digits))
@@ -2729,12 +2855,12 @@ function findColonGap(
   if (nameEnd === nameStart && colon > nameStart) return undefined
   // The colon's padding cannot replace an indivisible removed item. Where a
   // directive ends the name, stands beside the `:`, or starts the value, or the
-  // style holds a `;` that the line rule ignores, the colon stays as written,
-  // with an escape before it (docs/state.md, Semicolons at the end of a style
-  // statement).
+  // style holds a `;` that the line rule ignores and the printer keeps, the
+  // colon stays as written, with an escape before it (docs/state.md, Semicolons
+  // at the end of a style statement).
   if (
-    holdsIgnoredSemicolon(source, start, end) ||
-    holdsRemoved(
+    holdsStayingIgnoredSemicolon(source, start, end) ||
+    holdsRemovedItem(
       source,
       Math.max(nameEnd - 1, start),
       Math.min(valueStart + 1, end),
@@ -2745,6 +2871,21 @@ function findColonGap(
   const keepsSpace =
     nameEnd < colon && (endsWithEscape(name) || endsWithHexEscape(name))
   return { nameEnd: keepsSpace ? nameEnd + 1 : nameEnd, colon, valueStart }
+}
+
+/**
+ * Whether the text from `start` to `end` holds something that mermaid.js
+ * removes and the printer keeps.
+ */
+function holdsRemovedItem(source: Source, start: number, end: number): boolean {
+  if (!holdsRemoved(source, start, end)) return false
+  for (let at = start; at < end; at++)
+    if (
+      holdsRemoved(source, at, at + 1) &&
+      !(source.text[at] === ";" && isDroppedSemicolon(source, at))
+    )
+      return true
+  return false
 }
 
 /**
@@ -2838,6 +2979,21 @@ export function accessibilityRules(
   rules.set(colon.range[0], directive ? "single" : "none")
   if (statement.value !== null) rules.set(statement.value.range[0], "space")
   return rules
+}
+
+/**
+ * Whether the line rule of mermaid.js ignores a `;` from `from` to `to` that
+ * the printer keeps.
+ */
+function holdsStayingIgnoredSemicolon(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  for (const offset of source.ignoredSemicolons)
+    if (offset >= from && offset < to && !isDroppedSemicolon(source, offset))
+      return true
+  return false
 }
 
 /** Where the text of a title or an event starts that a later line holds. */

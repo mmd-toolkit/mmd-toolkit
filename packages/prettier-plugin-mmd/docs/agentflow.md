@@ -1623,8 +1623,8 @@ single-space-gaps/style-directive-before-the-styles-spaced] [fixture:
 single-space-gaps/link-style-directive-before-the-styles-spaced]
 
 Empty style-list items, escaped classDef commas, and the order and repetition of
-styles stay as written. Swapping two styles that set the same property in a
-`style` list, in a `classDef` list, in a numbered `linkStyle` list, or in a
+styles are kept. Swapping two styles that set the same property in a `style`
+list, in a `classDef` list, in a numbered `linkStyle` list, or in a
 `linkStyle default` list changes the drawing. Each style has no whitespace
 before the colon of its key and one space after it where the value is not empty.
 The colon gives a style its value, so
@@ -1871,10 +1871,10 @@ single-space-gaps/style-colon-hex-escape-space-kept]
 
 The styles of a statement stay as written where a comment stands inside it,
 before the end of its last style, where a directive stands between the `,` that
-starts a style and its `:`, with only spaces and tabs around it, where a style
-is all whitespace, or where a style holds a line break, U+2028, or U+2029
-outside a directive, or its line holds a kept `;`. Any other directive inside
-the statement does not keep its styles as written: the directive stays where it
+starts a style and its `:`, with only spaces and tabs around it, or where a
+style holds a line break, U+2028, or U+2029 outside a directive, or the line
+rule ignores a `;` of its line that stays. Any other directive inside the
+statement does not keep its styles as written: the directive stays where it
 stands, and since mermaid.js reads the styles without it, their gaps are
 printed, except that a `:` keeps the whitespace around it where a directive ends
 the name before it, stands beside it, or starts the value. A directive beside a
@@ -2927,12 +2927,13 @@ kept-lines/ignored-semicolon-in-string-with-own-trigger-after-click]
 Where a line that is printed as written ends with the heading of a `flow` or a
 `global`, the statements before the heading stay as written too where spacing
 them would change which `;` the line rule ignores, as after
-`classDef c fill:#abc`, a no-break space, and `; flow F;`, where a space after
-`fill:` lets mermaid.js read the `;`. Otherwise they are formatted:
+`classDef c fill:#abc`, a no-break space, and `;; flow F`, where a space after
+`fill:` lets mermaid.js read the second `;`. Otherwise they are formatted:
 `A[style:#x]-->B;; flow F` gets its spaces around the arrow. The body is printed
 as any other.
 
 [test: agentflow: styles before a flow heading on a line printed as written]
+[test: agentflow: styles that end in a no-break space before a flow heading]
 [test: agentflow: an arrow before a flow heading on a line printed as written]
 [test: agentflow: an arrow before a global heading on a line printed as written]
 [test: agentflow: a style before U+2028 and a flow heading]
@@ -3281,8 +3282,8 @@ follows a statement of the `global`, as with `G accDescr {`, a line break, and
 [fixture: semicolons/global-statement-block-before-split-line-moved] [test: such
 a `;` in a `global` of an agentflow diagram] [fixture:
 semicolons/header-line-block-semicolon-after-directive] [fixture:
-semicolons/header-line-block-semicolon-on-kept-line] [test: such a `;` of a
-`global` in a `flow` printed as written]
+semicolons/header-line-block-semicolon-on-kept-line] [test: agentflow: a global
+line is spaced where its semicolon ends the header]
 
 A later line that would stay only for a member is also split where a `;` after
 an empty description block of a `flow` already adds that member: the line of

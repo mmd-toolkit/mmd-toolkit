@@ -1645,8 +1645,8 @@ mermaid.js は、その `;` のない行を読むからです。
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
 
-同じ行で `%%` のテキストが続く場合も保ちます。
-ここではスタイルの文字列の一部です。
+`;` の後ろに同じ行で続く `%%` のテキストはスタイルの一部で、
+`;` は同じく消します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
@@ -1803,6 +1803,8 @@ mermaid.js はディレクティブを除いて文を読むので隙間は印字
 最後の成分の後ろの外側の水平空白だけが消えることがあります。
 保持するセミコロンを含む接頭部と、ディレクティブの外に改行のある宣言は、
 通常の一覧の配置より優先します。
+行の規則が無視する残した `;` の後ろの `:` は、ほかと同じに空白を置きます。
+規則はその後ろを読まないからです。
 
 [fixture: classes-and-styles/class-lists]
 [fixture: classes-and-styles/css-colon-padding]

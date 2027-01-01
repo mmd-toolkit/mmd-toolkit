@@ -271,8 +271,11 @@ function withoutSpacesBesideMarks(text: string): string {
 /** Whether a text is one color function: `rgb(`, `rgba(`, `hsl(` or `hsla(` and a `)`. */
 function isColorFunction(text: string): boolean {
   const open = text.indexOf("(")
+  // CSS reads the name of a function in any case.
   return (
-    ["rgb", "rgba", "hsl", "hsla"].includes(text.slice(0, open)) &&
+    ["rgb", "rgba", "hsl", "hsla"].includes(
+      text.slice(0, open).toLowerCase(),
+    ) &&
     text.endsWith(")") &&
     !text.slice(open + 1, -1).includes("(") &&
     !text.slice(open + 1, -1).includes(")")

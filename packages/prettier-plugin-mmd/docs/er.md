@@ -4414,14 +4414,14 @@ semicolons-at-the-end-of-a-style-statement/hash-outside-line-rule-kept]
 [fixture:
 semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-after-a-hex-color-kept]
 
-A directive after the semicolon on the same line keeps the `;`, also where it
-touches the `;`. Where whitespace stands before the directive, the line break
-after the directive goes on in the style, as it does after whitespace at the end
-of the last style (see [Styles and classes](#styles-and-classes)): the next line
-stays at its written column, and what it holds belongs to the last style. So the
-`B` that follows `classDef c fill:#f00; %%{init: {}}%%` is the last digit of the
-color `#f00B`, not an entity, and it is printed `b` like the other digits of a
-color (see
+Where a directive follows the `;` on the same line, also touching it, the `;` is
+dropped and the directive stays. Where whitespace stands before the directive,
+the line break after the directive goes on in the style, as it does after
+whitespace at the end of the last style (see
+[Styles and classes](#styles-and-classes)): the next line stays at its written
+column, and what it holds belongs to the last style. So the `B` that follows
+`classDef c fill:#f00; %%{init: {}}%%` is the last digit of the color `#f00B`,
+not an entity, and it is printed `b` like the other digits of a color (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
@@ -4429,9 +4429,12 @@ color (see
 [corpus fixture: er/lex-classdef-ignored-semicolon-then-text] [corpus fixture:
 er/tokens-closed-directive-end-of-classdef-line]
 
-An ignored `;` beside another `;` is kept: `classDef c fill:#f00;;` and
-`style A fill:#f00;;` draw another figure than `classDef c fill: #f00` and
-`style A fill: #f00`, the form without them (see
+A `;` that the line rule ignores after the last style and the `;` beside it are
+left out together, or all of them stay (see
+[Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)).
+The first `;` of `classDef c fill:#f00;;` and of `style A fill:#f00;;` ends the
+entity `#f00;`, so these are printed as written too: the forms without the `;`
+draw another figure (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
@@ -4552,11 +4555,18 @@ too, where the directive takes the same text with the `;` and without it:
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-A `;` before U+2028 and U+2029 is printed as written too; see
+A `;` before U+2028 or U+2029 is dropped with the character where the line ends
+after the character: `style A fill:#f00;` and U+2028 are printed
+`style A fill: #f00`. Where a statement follows the character on its line, or a
+comment or a directive follows the `;` there, before or after the character, the
+`;` is printed as written; see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
 
 [test: style semicolons: er before U+2028] [test: style semicolons: er before
-U+2029]
+U+2029] [test: keeps the `;` of the ER line of a style before U+2028 and a
+comment] [test: keeps the `;` of the ER line of a style before U+2028 and a
+directive] [test: keeps the `;` of the ER line of a style before a directive,
+U+2028, and a comment]
 
 A closed directive between the statement and an ignored terminator is kept while
 the `;` is dropped.

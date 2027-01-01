@@ -417,9 +417,9 @@ export const treemapCases: readonly TreemapCase[] = [
     options: {},
   },
   {
-    name: "treemap/semicolons/class-terminator-after-separator-and-comment-kept",
+    name: "treemap/semicolons/class-terminator-after-separator-and-comment-dropped",
     input: 'treemap\n"a":1\nclassDef cc fill: red \u2028\n%% c\n ;\n',
-    output: 'treemap\n  "a": 1\n  classDef cc fill: red \u2028\n%% c\n ;\n',
+    output: 'treemap\n  "a": 1\n  classDef cc fill: red \u2028\n  %% c\n',
     options: {},
   },
   {
@@ -602,7 +602,7 @@ export const treemapCases: readonly TreemapCase[] = [
   {
     name: "treemap/style-gaps/class-definition-ignored-semicolon-line-separator-comment",
     input: 'treemap\nclassDef zz style:#x;\u2028 %% c\n\n"A": 1\n',
-    output: 'treemap\n  classDef zz style:#x;\u2028%% c\n\n  "A": 1\n',
+    output: 'treemap\n  classDef zz style: #x\u2028%% c\n\n  "A": 1\n',
     options: {},
   },
   {

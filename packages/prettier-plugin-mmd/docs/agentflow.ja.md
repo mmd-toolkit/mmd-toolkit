@@ -1695,7 +1695,7 @@ flowchart は同じ隙間に空白を 1 つ印字します。
 [fixture: single-space-gaps/link-style-directive-before-the-styles-spaced]
 
 空のスタイルリスト項目、classDef のエスケープしたコンマ、
-スタイルの順序と反復は、書かれたまま残します。
+スタイルの順序と反復は残します。
 `style` のリスト、`classDef` のリスト、番号付き `linkStyle` のリスト、
 または `linkStyle default` のリストの中で、
 同じ性質を指定する 2 つのスタイルを入れ替えると、図が変わります。
@@ -1988,9 +1988,9 @@ CSS はバックスラッシュの後の文字を、名前の文字として読�
 
 最後のスタイルの終わりより前にコメントがある文、
 スタイルを始める `,` とその `:` の間に、
-周りが空白とタブだけのディレクティブがある文、空白だけのスタイルがある文、
-スタイルにディレクティブの外の改行か U+2028・U+2029 があるか、
-行に保つ `;` がある文は、スタイルを書かれたままにします。
+周りが空白とタブだけのディレクティブがある文、
+スタイルにディレクティブの外の改行か U+2028・U+2029 がある文と、
+行の規則がその行の残る `;` を無視する文は、スタイルを書かれたままにします。
 文の中のほかのディレクティブは、スタイルを書かれたまま残す理由になりません。
 ディレクティブはその場に残し、mermaid.js はそれを除いてスタイルを読むので、
 隙間は整えて印字します。
@@ -3134,13 +3134,14 @@ flow の題や名前やデータの文字になります。
 書かれたまま印字する行の最後が `flow` か `global` の見出しのときは、
 見出しより前の文の空白を整えると行の規則が無視する `;` が変わる所では、
 その文も書かれたままにします。
-`classDef c fill:#abc`、ノーブレークスペース、`; flow F;` がその例で、
-`fill:` の後に空白を置くと mermaid.js が `;` を読みます。
+`classDef c fill:#abc`、ノーブレークスペース、`;; flow F` がその例で、
+`fill:` の後に空白を置くと mermaid.js が 2 つ目の `;` を読みます。
 ほかの行では整形します。
 `A[style:#x]-->B;; flow F` は矢印の両側に空白が入ります。
 本体はほかと同じように印字します。
 
 [test: agentflow: styles before a flow heading on a line printed as written]
+[test: agentflow: styles that end in a no-break space before a flow heading]
 [test: agentflow: an arrow before a flow heading on a line printed as written]
 [test: agentflow: an arrow before a global heading on a line printed as written]
 [test: agentflow: a style before U+2028 and a flow heading]
@@ -3512,7 +3513,7 @@ flow がすでに `;` のメンバーを持つ場合も分けます。
 [test: such a `;` in a `global` of an agentflow diagram]
 [fixture: semicolons/header-line-block-semicolon-after-directive]
 [fixture: semicolons/header-line-block-semicolon-on-kept-line]
-[test: such a `;` of a `global` in a `flow` printed as written]
+[test: agentflow: a global line is spaced where its semicolon ends the header]
 
 `flow` の空の説明ブロックの後の `;` がそのメンバーをすでに足す所でも、
 そのメンバーのためだけに残るはずの後の行は分けます。

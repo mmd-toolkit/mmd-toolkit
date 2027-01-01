@@ -800,10 +800,10 @@ subgraph の中の `A[style:#x];; accDescr {%%{b}%%d} B;` は、
 [fixture: statements-one-per-line/end-kept-beside-block-kept-on-header-line]
 [fixture: statements-one-per-line/end-kept-beside-line-kept-for-a-directive]
 [fixture: statements-one-per-line/end-kept-beside-inner-subgraph-printed-as-written]
-[test: a subgraph whose line with a description block is printed as written]
-[test: a `;` that becomes a member on a line kept for a style]
+[test: a subgraph whose style a description block follows]
+[test: a `;` that becomes a member where a style follows it]
 [test: such a `;` in a subgraph inside another]
-[test: a subgraph that follows a stretch printed as written on its last line]
+[test: a subgraph that follows a line of several statements on its last line]
 
 このように、`end` を移すとメンバーが失われる所では、
 `;` が行に残る理由 (本文のある説明ブロック、id が `;` のサブグラフ、
@@ -992,7 +992,6 @@ id が `;` の subgraph がある図の subgraph の中の `;`
 [fixture:
 statements-one-per-line/style-before-ignored-semicolon-on-swimlane-kept-line-kept]
 [fixture: statements-one-per-line/style-color-before-ignored-semicolon]
-[test: U+2028 after the ignored `;` of a flowchart style on a kept line]
 [test: U+2028 before a flowchart style on a kept line whose `;` is ignored]
 
 `style` の規則が数えるのは、`style` より後ろにあり、
@@ -1723,20 +1722,27 @@ mermaid.js は、`style A`、`classDef c`、`linkStyle 0 interpolate basis` に�
 文のいずれかのスタイルにテキストがあり、ブロックの最後の行でその後ろに `;`、
 空白、タブしか続かないときは、文を終える `;` を落とします。
 その `;` がなくても mermaid.js は同じものを描くためです。
-`style A fill:red, accDescr {} ;` は `style A fill:red, accDescr {}`
+`style A fill:red, accDescr {} ;` は `style A fill: red, accDescr {}`
 と印字します。
 行の規則が無視する `;` は、一緒に落とします。
 それより後の `;` はそれぞれ 1 つの文で、subgraph ではメンバーになるので、
 そういう文と同じに印字します（[セミコロン](#セミコロン)を参照）。
 `subgraph ";"` もある図の subgraph の中の `style A fill:red, accDescr {} ;;`
-は、`style A fill:red, accDescr {}` と、次の行の `;` として印字します。
-落とすと行の前の方の `;` が行の規則の無視する `;` になるときは、すべて残します。
+は、`style A fill: red, accDescr {}` と、次の行の `;` として印字します。
+落とすと、印字する形のスタイルでも、
+行の前の方の `;` が行の規則の無視する `;` になるときは、すべて残します。
+規則は、`:` と後ろの `#` の間に空白がないことを求めるので、
+整形器が `:` の後に空白を印字すれば、`;` を落とせます。
+`style B fill:#f00,stroke:red;style A fill:red, accDescr {} ;` は
+`style B fill: #f00, stroke: red;style A fill: red, accDescr {}` と印字します。
 `linkStyle default interpolate basis accDescr {} ;` のように、
 文のどのスタイルにもテキストがないときも `;` を残します。
 `;` がないと、mermaid.js がその行を拒否するためです。
 
 [fixture: statements-one-per-line/empty-style-description-semicolon-dropped]
 [fixture: statements-one-per-line/empty-style-description-semicolon-after-semicolon-kept]
+[fixture: statements-one-per-line/empty-style-description-semicolon-after-semicolon-dropped]
+[fixture: statements-one-per-line/empty-style-description-semicolon-after-spaced-style-dropped]
 [fixture: statements-one-per-line/empty-interpolate-description-semicolon-kept]
 [fixture: statements-one-per-line/empty-style-description-two-semicolons-kept]
 
@@ -3776,8 +3782,9 @@ CSS はバックスラッシュの後の文字を、名前の文字として読�
 バックスラッシュの後の空白に続く空白は、キーの `:` の前の空白なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白とタブを取り除きます。
 スタイルを始める `,` とその `:` の間に、
-周りが空白とタブだけのディレクティブがあるとき、空白だけのスタイルがあるとき、
-スタイルにディレクティブの外の改行があるか、行に保つ `;` があるときは、
+周りが空白とタブだけのディレクティブがあるときと、
+スタイルにディレクティブの外の改行があるか、
+行に行の規則が無視して残る `;` があるときは、
 文のスタイルを書かれたまま残します。
 文の中のほかのディレクティブは、スタイルを書かれたまま残す理由になりません。
 ディレクティブはその場に残し、mermaid.js はそれを除いてスタイルを読むので、
@@ -8868,8 +8875,8 @@ mermaid.js はそれらを最後のスタイルの末尾に残すので、
 を参照してください）。
 テストは、CSS が空白として読む末尾の空白、タブ、
 改ページを除いたスタイルを比べます。
-末尾にあるノーブレークスペースなど、ほかの種類の空白は残し、
-その行を書かれたままにします。
+末尾にあるノーブレークスペースなど、ほかの種類の空白は、
+ほかと同じに印字するスタイルの後に残します。
 詳しくは [スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)
 を参照してください。
 
@@ -8940,8 +8947,9 @@ mermaid.js が無視する `;` の後の、空白だけのスタイルも同じ�
 空白が行末にあるので、例は、`\n` を改行とする文字列で書きます。
 `"flowchart LR\n  A --> B\n  style A fill:#f00   \n"` は
 `"flowchart LR\n  A --> B\n  style A fill: #f00\n"` と印字し、
-`"flowchart LR\n  A\n  style A fill:#f00, \n"` はそのまま印字します（fixture
-`removed` と `whitespace-only-value-kept` は
+`"flowchart LR\n  A\n  style A fill:#f00, \n"` は
+`"flowchart LR\n  A\n  style A fill: #f00, \n"` と印字します（fixture `removed`
+と `whitespace-only-value-kept` は
 [フォルダー](../tests/fixtures/flowchart/style-trailing-whitespace)
 にあります）。
 

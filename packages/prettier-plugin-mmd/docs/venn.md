@@ -663,9 +663,12 @@ colors/quoted-color-in-lower-case] [fixture:
 colors/words-that-are-not-colors-as-written]
 
 With the same exception, a color function that stands alone as the unquoted
-value of a property, `rgb(` with three numbers or `rgba(` with four, in lower
-case, is printed with one space after each comma: `style A fill:rgb(1,2,3)` is
-printed `style A fill: rgb(1, 2, 3)`.
+value of a property, `rgb(` with three numbers or `rgba(` with four, is printed
+with one space after each comma: `style A fill:rgb(1,2,3)` is printed
+`style A fill: rgb(1, 2, 3)`. CSS reads the name of a function in any case, so
+`style A fill:RGB(1,2,3)` is printed `style A fill: RGB(1, 2, 3)`, as
+[treemap](./treemap.md#styles) prints it
+([rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
 for spaces and tabs after the comma, as Prettier prints `f(a,b)` as `f(a, b);`
 (see
@@ -680,9 +683,9 @@ units, and after a comma it stands between two spaces (see
 `style A fill:rgb( 1 %%{init: {}}%% ,2,3)` is printed
 `style A fill: rgb(1%%{init: {}}%%, 2, 3)`, and
 `style A fill:rgb(1,%%{init: {}}%%2,3)` is printed
-`style A fill: rgb(1, %%{init: {}}%% 2, 3)`. A function in capitals
-(`RGB(1,2,3)`) or one that runs over lines stays as written. So does a function
-in a quoted value: `style A fill:"rgba(0,  0,255,50%)"` is printed
+`style A fill: rgb(1, %%{init: {}}%% 2, 3)`. A function that runs over lines
+stays as written. So does a function in a quoted value:
+`style A fill:"rgba(0,  0,255,50%)"` is printed
 `style A fill: "rgba(0,  0,255,50%)"`.
 
 [fixture: colors/functions-spaced] [fixture: colors/function-padding-dropped]
@@ -1480,8 +1483,8 @@ Standalone directives align with nearby statements, except after a name `title`
 or a `style` value that ends with `title` (see [Indentation](#indentation));
 inline directives retain their containing line, order and contents, and are
 placed in their gaps as under [Directives](./flowchart.md#directives), those of
-a color function included. In a function that stays as written, in capitals
-(`RGB(`) or over lines, a directive stays as written with the function (see
+a color function included. In a function that stays as written, such as one that
+runs over lines, a directive stays as written with the function (see
 [Colors](#colors)). A leading directive retains the positive versus zero logical
 indentation of implicit versus explicit text, choosing exterior indentation
 before the first directive while keeping its internal gap relations. Directives

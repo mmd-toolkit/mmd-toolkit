@@ -807,10 +807,10 @@ statements-one-per-line/end-kept-after-header-semicolon-on-header-line]
 [fixture: statements-one-per-line/end-kept-beside-line-kept-for-a-directive]
 [fixture:
 statements-one-per-line/end-kept-beside-inner-subgraph-printed-as-written]
-[test: a subgraph whose line with a description block is printed as written]
-[test: a `;` that becomes a member on a line kept for a style] [test: such a `;`
-in a subgraph inside another] [test: a subgraph that follows a stretch printed
-as written on its last line]
+[test: a subgraph whose style a description block follows] [test: a `;` that
+becomes a member where a style follows it] [test: such a `;` in a subgraph
+inside another] [test: a subgraph that follows a line of several statements on
+its last line]
 
 So the `end` of a subgraph stays on its line where moving it would take a
 member, whatever keeps the `;` on the line: a description block with a text, a
@@ -1000,8 +1000,7 @@ statements-one-per-line/style-before-ignored-semicolon-on-kept-line-kept]
 [fixture:
 statements-one-per-line/style-before-ignored-semicolon-on-swimlane-kept-line-kept]
 [fixture: statements-one-per-line/style-color-before-ignored-semicolon] [test:
-U+2028 after the ignored `;` of a flowchart style on a kept line] [test: U+2028
-before a flowchart style on a kept line whose `;` is ignored]
+U+2028 before a flowchart style on a kept line whose `;` is ignored]
 
 The rule for `style` counts only a `:` after `style` that reaches a `#` without
 whitespace before the `;`. The rule for `classDef` does the same after
@@ -1749,13 +1748,17 @@ mermaid.js also rejects `style A`, `classDef c`, and
 Where a style of the statement has a text and only `;`, spaces, and tabs follow
 the blocks on their last line, the `;` that ends the statement is dropped, since
 mermaid.js draws the same without it: `style A fill:red, accDescr {} ;` is
-printed `style A fill:red, accDescr {}`. The `;` that the line rule ignores are
+printed `style A fill: red, accDescr {}`. The `;` that the line rule ignores are
 dropped with it. Each further `;` is a statement of its own, which a subgraph
 lists as a member, and is printed as such a statement is (see
 [Semicolons](#semicolons)): inside a subgraph of a diagram that also has
 `subgraph ";"`, `style A fill:red, accDescr {} ;;` is printed
-`style A fill:red, accDescr {}` and, on the next line, `;`. All stay where an
-earlier `;` of the line would then be the one that the line rule ignores. Where
+`style A fill: red, accDescr {}` and, on the next line, `;`. All stay where an
+earlier `;` of the line, with the styles as printed, would then be the one that
+the line rule ignores. The rule asks that no whitespace stand between a `:` and
+a later `#`, so a space that the formatter prints after the `:` lets the `;` be
+dropped: `style B fill:#f00,stroke:red;style A fill:red, accDescr {} ;` is
+printed `style B fill: #f00, stroke: red;style A fill: red, accDescr {}`. Where
 no style of the statement has a text, as in
 `linkStyle default interpolate basis accDescr {} ;`, the `;` stays, since
 mermaid.js rejects the line without it.
@@ -1763,6 +1766,10 @@ mermaid.js rejects the line without it.
 [fixture: statements-one-per-line/empty-style-description-semicolon-dropped]
 [fixture:
 statements-one-per-line/empty-style-description-semicolon-after-semicolon-kept]
+[fixture:
+statements-one-per-line/empty-style-description-semicolon-after-semicolon-dropped]
+[fixture:
+statements-one-per-line/empty-style-description-semicolon-after-spaced-style-dropped]
 [fixture: statements-one-per-line/empty-interpolate-description-semicolon-kept]
 [fixture: statements-one-per-line/empty-style-description-two-semicolons-kept]
 
@@ -3748,8 +3755,8 @@ whitespace after the space that follows the backslash is a gap before a key
 colon, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes
 for spaces and tabs. The styles of a statement stay as written where a directive
 stands between the `,` that starts a style and its `:`, with only spaces and
-tabs around it, where a style is all whitespace, or where a style holds a line
-break outside a directive or its line holds a kept `;`. Any other directive
+tabs around it, or where a style holds a line break outside a directive or its
+line holds a `;` that the line rule ignores and that stays. Any other directive
 inside the statement does not keep its styles as written: the directive stays
 where it stands, and since mermaid.js reads the styles without it, their gaps
 are printed, except that a `:` keeps the whitespace around it where a directive
@@ -8504,7 +8511,7 @@ that change what mermaid.js stores (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same));
 the tests compare styles without the spaces, tabs, and form feeds at their end,
 which CSS reads as whitespace. Whitespace of another kind at the end, such as a
-no-break space, stays, and the line is printed as written (see
+no-break space, stays after the styles, which are printed as elsewhere (see
 [Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)).
 
 [test: keeps whitespace other than a space and a tab at the end of a style]
@@ -8577,8 +8584,9 @@ The whitespace is at the ends of lines, so the examples are written as strings,
 in which `\n` is a line break:
 `"flowchart LR\n  A --> B\n  style A fill:#f00   \n"` is printed as
 `"flowchart LR\n  A --> B\n  style A fill: #f00\n"`, while
-`"flowchart LR\n  A\n  style A fill:#f00, \n"` is printed as it is (the fixtures
-`removed` and `whitespace-only-value-kept` are in the
+`"flowchart LR\n  A\n  style A fill:#f00, \n"` is printed as
+`"flowchart LR\n  A\n  style A fill: #f00, \n"` (the fixtures `removed` and
+`whitespace-only-value-kept` are in the
 [folder](../tests/fixtures/flowchart/style-trailing-whitespace)).
 
 ### Frontmatter YAML

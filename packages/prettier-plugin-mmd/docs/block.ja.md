@@ -1228,14 +1228,13 @@ block arrow がそれを書かれたまま使うからです。
 [test: a color that a no-break space and a character follow in a class definition that a comment line breaks stays as written]
 
 スタイルを始める `,` とその `:` の間に、
-周りが空白とタブだけのディレクティブがあるとき、空白だけのスタイルがあるとき、
-スタイルにディレクティブの外の改行があるか、
-行に保つ `;`
-があるとき（[複数行の文](#複数行の文)のとおりに行をつなぐ文を除きます）は、
+周りが空白とタブだけのディレクティブがあるとき、
+スタイルにディレクティブの外の改行があるときと、
+行の規則がその行の残る `;` を無視するときは、
 文のスタイルの空白を書かれたままにし、色は[色](#色)と同じに印字します。
-ただし、改行のある文では、
-行の規則が無視する `;`
-が接する色を書かれたまま残します（[複数行の文](#複数行の文)を参照）。
+[複数行の文](#複数行の文)のとおりに行をつなぐ文は、この限りではありません。
+また、改行のある文では、行の規則が無視する `;` が接する色を、
+書かれたまま残します（[複数行の文](#複数行の文)を参照）。
 1 行の文は、これを小文字に印字します。
 ただし、`;` が 2 つ続くときは書かれたままです。
 （`style a fill:#F00,  stroke:#ABC;  %%{x}%%` は
@@ -1254,6 +1253,10 @@ block arrow がそれを書かれたまま使うからです。
 ディレクティブがないときと同じに印字します。
 `style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` は
 `style A fill: #f00%%{x}%%, %%{y}%% stroke: #333` と印字します。
+ディレクティブだけのスタイルは、mermaid.js には空のスタイルなので、
+空のスタイルと同じに印字し、後ろの `,` の前にも空白を置きます。
+`classDef c fill:#f00,%%{wrap}%%,stroke:#333` は
+`classDef c fill: #f00, %%{wrap}%% , stroke: #333` と印字します。
 ディレクティブの中の `,` は、スタイルを区切りません。
 `style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` は
 `style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue` と印字します。
@@ -1291,7 +1294,7 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 [test: block: a-directive-between-two-styles-lowers-the-colors]
 [test: block: a-directive-inside-a-style-lowers-the-colors]
 [test: block: a-color-that-a-directive-and-a-character-follow-stays]
-[test: block: a-style-that-is-all-whitespace-keeps-the-whitespace-and-lowers-the-colors]
+[test: block: a-style-that-is-all-whitespace-is-printed-as-an-empty-style-and-lowers-the-colors]
 [test: block: a-color-before-a-semicolon-that-the-line-rule-ignores-stays-in-a-style-that-holds-two-semicolons]
 [fixture: styles/class-ids-as-written]
 [test: a color that a semicolon that the line rule keeps touches in a class definition of one line stays as written]
@@ -1305,6 +1308,9 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 [test: a no-break space between a color and the semicolon that the line rule keeps in a class definition of one line, the color stays as written]
 [test: U+2003 between a color and the semicolon that the line rule keeps in a class definition of one line, the color stays as written]
 [fixture: styles/style-directive-before-the-styles]
+[fixture: styles/class-definition-directive-style-spaced]
+[fixture: styles/class-definition-directive-style-two-semicolons-kept]
+[fixture: styles/style-statement-directive-style-two-semicolons-kept]
 
 `class` 文のクラス名は語として読み、
 中の空白とタブの連なりは空白 1 つにして印字します。
@@ -1610,8 +1616,9 @@ CSS はどちらの形でも宣言を捨てるので、画素は同じです。
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 `;` で終わる `style` は、
-[スタイル文の末尾のセミコロン](#スタイル文の末尾のセミコロン)のとおり、
-文字列も含めて書かれたまま残します。
+[スタイル文の末尾のセミコロン](#スタイル文の末尾のセミコロン)のとおり `;`
+を残し、文字列は書かれたまま残します。
+`style A content:"a ,  b";` は `style A content: "a ,  b";` と印字します。
 最後のスタイルの後ろの `%% c` は、文字列の後ろにあるそのスタイルの一部なので、
 `style A content:"a ,  b" %% c` は、
 `style A content: "a ,  b" %% c` と印字します。
@@ -1638,7 +1645,8 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 
 最初のスタイルが空白だけのとき、たとえば `classDef c ,fill:#f00` では、
 空の最初のスタイルを除くと SVG が変わるので、残します。
-`,` の前の空白は 1 つにし、`,` とそれ以降は書かれたとおりに出力します。
+名前の後の `,` の前には空白を 1 つ置き、`,` とその後のスタイルは、
+ほかの最初のスタイルの後と同じ形で出力します。
 
 [fixture: styles/styles-with-a-leading-comma]
 [corpus fixture: block/db-class-def-leading-comma]
@@ -1752,7 +1760,7 @@ mermaid.js が最初の `;` を取り除くためです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 
-`classDef c fill:red;;` と `style A fill:red;` は残します。
+`classDef c fill:red;;` と `style A fill:red;` の `;` は残します。
 `classDef c fill:red;;` の最後のセミコロンを削除すると、
 対象にするどの版でも SVG が変わります。
 `style A fill:red;` では、対象にする版の一部で SVG が変わり、
@@ -1775,19 +1783,30 @@ mermaid.js は、その `;` のない行を読むからです。
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
 
-同じ行で `%%` のテキストが続く場合も保ちます。
-ここではスタイルの文字列の一部です。
+`;` の後ろに同じ行で続く `%%` のテキストはスタイルの一部で、
+`;` は同じく消します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-無視される `;` が別の `;` の隣にある場合は、残します。
-`;` を外した `classDef c fill: #f00` と `style A fill: #f00` は、
-`classDef c fill:#f00;;` と `style A fill:#f00;;`
-とは違う図になるからです（詳しくは
+最後のスタイルの後の、行の規則が無視する `;` とその隣の `;` は、一緒に消すか、
+すべて残します（詳しくは
+[スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)を参照）。
+`classDef` では、
+`classDef c stroke:#333,fill:red;;` を `classDef c stroke: #333, fill: red`
+と印字します。
+`style` は、行の規則が無視しない `;` を残します。
+図のスタイルの一部だからです。
+そのため、`style A stroke:#333,fill:red;;` は書かれたとおりに印字します。
+`classDef c fill:#f00;;` と `style A fill:#f00;;` の最初の `;` は実体参照
+`#f00;` を終えるので、これらも書かれたとおりに印字します。
+`;` を消した形とは違う図になるからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/selector-colon-semicolons-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-after-a-comment-line-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/semicolon-of-a-value-kept]
 
 閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
@@ -1866,7 +1885,14 @@ U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
 そのほかの `;` は書かれたとおりに印字します。
-`style A fill:#f00;`、U+2028 か U+2029、`;` の、文字の後の `;` もそうです。
+ただし、`classDef` の行を終わらせる、文字の後の `;` は、
+行の規則が文字の前の `;` を無視し、
+2 つの間にコメントもディレクティブもないときは落とします。
+`classDef c fill:#f00;`、U+2028、`;` は `classDef c fill: #f00` と印字します。
+詳しくは [スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)
+を参照してください。
+`style A fill:#f00;`、U+2028 か U+2029、`;` では、
+文字の後の `;` も書かれたとおりに印字します。
 この `;` があると、文字は `fill` の値の中に残り、値は色にならないので、
 ノードは既定の塗りのままです。
 `;` を除くと、文字は値の末尾になって mermaid.js が落とし、
@@ -1875,7 +1901,9 @@ U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
 を参照）。
 
 [test: style semicolons: block, a `;` after a `;` and U+2028 or U+2029]
-[test: style semicolons: block before U+2028]
+[test: keeps the `;` of a block-beta classDef around a directive and U+2028]
+[test: formats the styles of a pair of `;` around U+2028 after the classDef of a
+block diagram] [test: style semicolons: block before U+2028]
 [test: style semicolons: block before U+2029]
 
 文と無視される終端の間にある閉じたディレクティブは残し、`;` は削除します。
@@ -2577,10 +2605,13 @@ mermaid.js はディレクティブの行を取り除くので、
 `b`、`b["x"]`、`b-->c`、`columns 2` は、
 テキストの末尾のコメント行の前の U+2028 や U+2029 を落とし、`b;`、`b["x;y"]`、
 `b-->c;`、`columns 2;` は残します。
-`;` は、行のどこにあっても数え、ラベルやディレクティブの中でも、
-スタイルの `%%` のテキストの後ろでも同じです（`style a fill:#F00 %%{x;y}%%` と
+`;` は、行のどこにあっても数え、ラベルの中でも、
+文の `%%` のテキストの後ろでも同じです。
+例外は 1 つで、行にほかの `;` がない `style` や `classDef` の文で、
+スタイルの後ろにある、行の規則が無視する `;` です。
+続く文がなければ、その `;` を削除し、U+2028 や U+2029 もいっしょに削除します。
 `style a fill:#F00 %% x;`、U+2028、`%% c` は、
-U+2028 を残して `#f00` と印字します）。
+`style a fill: #f00 %% x` と `%% c` になります。
 行に `;` がなければ、文と U+2028 や U+2029 の間に何があっても落とします。
 何もない、`%%` のテキスト、ディレクティブ、
 その両方のどれでも同じです（`b %% x`、`b%% x`、`b["x"]%% x`、`space%% x`、
@@ -2641,13 +2672,12 @@ U+2028、`%% c`、` y` は `#f00 x` になります）。
 コメント行の後の行で接する色も書かれたまま残します（`#F00`、
 その後の `#ABC;` です。U+2028 の前の `;` は後で述べます）。
 空白、タブ、フォームフィード以外の文字がその `;` から離すときも同じです。
-U+2028 の前の行に `;` があるときは、その行を書かれたままにします。
+U+2028 の前の行に残る `;` があるときは、その行を書かれたままにします。
 U+2028 とコメント行は、コメント行の後に何が続いても残り、
 スタイルの空白も書かれたままです（`style a fill:red;`、U+2028、
-`%% c` は変わりません。色でない値の後の `stroke-width:2px;` も、
-空白や文字が `;` から離す色の後の `fill:#F00 ;`、`fill:#F00 x;` も、
-U+2028 とコメント行は残り、色は小文字になります。`style a fill:red`、U+2028、
-`%% c` は `fill: red` になります）。
+`%% c` は変わりません。同じ場所の `stroke-width:2px;` も変わりません。
+`#` のない行の `;` を、行の規則は無視しないからです。`style a fill:red`、
+U+2028、`%% c` は `fill: red` になります）。
 その行の色は、コンマが続くときと、空白、タブ、
 フォームフィードと文字が続くときに、小文字にします。
 1 つ目の `;` の後ろに、
@@ -2660,16 +2690,21 @@ U+2028 とコメント行は残り、色は小文字になります。`style a f
 空白、タブ、フォームフィードが続くときは、
 色はコメント行の後に何が続いても小文字になります。
 `%%` を含む文字が、直後か、垂直タブ、ノーブレークスペース、空白、タブ、
-フォームフィード以外の空白文字の後に続くときは、行の規則がその `;` を残し、
-色は何が続いても書かれたまま残ります（`style a fill:#F00;x`、
-`style a fill:#F00;%% x`、`style a fill:#F00;%%{y}%%%% x`、
-`style a fill:#F00;`、垂直タブ、`%% x` の後の U+2028 と `%% c`）。
+フォームフィード以外の空白文字の後に続くときは、
+色は何が続いても書かれたまま残ります。
+`%%` のテキストを始めない文字の前の `;` は残ります（`style a fill:#F00;x`、
+U+2028、`%% c`）。
+`%%` のテキストの前の `;` は、
+続く文がなければ削除します（`style a fill:#F00;%% x`、U+2028、`%% c` は、
+`style a fill: #F00%% x` と `%% c` になります。
+`style a fill:#F00;%%{y}%%%% x` と、`style a fill:#F00;`、垂直タブ、
+`%% x` も同じ扱いです）。
 何も続かないとき、または垂直タブ、
 ノーブレークスペースなどのほかの空白文字だけが続くときは、色は、
 コメント行のすぐ後に文が続くときだけ、`;` がないときと同じに書かれたまま残り、
 文が続かないとき、または空行かディレクティブの行が文のすぐ前にあるときは、
 小文字になります（`style a fill:#F00;`、U+2028、`%% c` は、
-U+2028 と `%% c` を残して `style a fill:#f00;` になります）。
+`style a fill: #f00` と `%% c` になります）。
 ブロック図では、mermaid.js は U+2028 を行の終わりとして、
 `%% c` をコメントとして読みます。
 `style a fill:#F00`、U+2028、テキストの末尾の `%% c` は、
@@ -2752,25 +2787,25 @@ Db がその 2 つをスタイルに持たず、Db が普通の行と違うの�
 [test: U+2028 between a composite head and its body]
 [test: a comment line, a directive line, and a comment line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped]
 [test: a comment line, a directive line, and a comment line, to the end of the text, after a class definition and a U+2029: the U+2029 is dropped]
-[test: a comment line, a directive line, and a comment line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 stays and the color is in lower case]
+[test: a comment line, a directive line, and a comment line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 is dropped and the color is in lower case]
 [test: an empty line, a directive line, and a comment line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped]
 [test: an empty line, a directive line, and a comment line, to the end of the text, after a class definition and a U+2029: the U+2029 is dropped]
-[test: an empty line, a directive line, and a comment line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 stays and the color is in lower case]
+[test: an empty line, a directive line, and a comment line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 is dropped and the color is in lower case]
 [test: a directive line, an empty line, and a comment line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped]
 [test: a directive line, an empty line, and a comment line, to the end of the text, after a class definition and a U+2029: the U+2029 is dropped]
-[test: a directive line, an empty line, and a comment line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 stays and the color is in lower case]
+[test: a directive line, an empty line, and a comment line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 is dropped and the color is in lower case]
 [test: two directive lines and a comment line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped]
 [test: two directive lines and a comment line, to the end of the text, after a class definition and a U+2029: the U+2029 is dropped]
-[test: two directive lines and a comment line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 stays and the color is in lower case]
+[test: two directive lines and a comment line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 is dropped and the color is in lower case]
 [test: a directive and a comment that touches it on a line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped]
 [test: a directive and a comment that touches it on a line, to the end of the text, after a class definition and a U+2029: the U+2029 is dropped]
-[test: a directive and a comment that touches it on a line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 stays and the color is in lower case]
+[test: a directive and a comment that touches it on a line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 is dropped and the color is in lower case]
 [test: a directive and a comment after spaces on a line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped]
 [test: a directive and a comment after spaces on a line, to the end of the text, after a class definition and a U+2029: the U+2029 is dropped]
-[test: a directive and a comment after spaces on a line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 stays and the color is in lower case]
+[test: a directive and a comment after spaces on a line, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 is dropped and the color is in lower case]
 [test: a comment line that holds a directive, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped]
 [test: a comment line that holds a directive, to the end of the text, after a class definition and a U+2029: the U+2029 is dropped]
-[test: a comment line that holds a directive, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 stays and the color is in lower case]
+[test: a comment line that holds a directive, to the end of the text, after a style statement whose color a semicolon touches and a U+2028: the U+2028 is dropped and the color is in lower case]
 [test: a comment line, a directive line, and a statement, after a style statement and a U+2028: the U+2028 stays and the color is in lower case]
 [test: an empty line, a comment line, and a statement, after a style statement and a U+2028: the U+2028 stays and the color stays as written]
 [test: two semicolons after a color and a U+2028, to the end of the text, the color stays as written]
@@ -2778,13 +2813,13 @@ Db がその 2 つをスタイルに持たず、Db が普通の行と違うの�
 [test: two semicolons that a space separates after a color and a U+2028, to the end of the text, the color stays as written]
 [test: two semicolons that a space separates after a color and a U+2028, a statement follows, the color stays as written]
 [test: two semicolons after a color and a U+2029 in a class definition, to the end of the text, the color stays as written]
-[test: a space between the semicolon and the U+2028, to the end of the text, the U+2028 stays and the color is in lower case]
+[test: a space between the semicolon and the U+2028, to the end of the text, the U+2028 is dropped and the color is in lower case]
 [test: a space between the semicolon and the U+2028, a statement follows, the U+2028 stays and the color is in lower case]
 [test: a tab between the semicolon and the U+2028, a statement follows, the U+2028 stays and the color is in lower case]
 [test: a form feed between the semicolon and the U+2028, a statement follows, the U+2028 stays and the color is in lower case]
-[test: a vertical tab between the semicolon and the U+2028, to the end of the text, the U+2028 stays and the color is in lower case]
+[test: a vertical tab between the semicolon and the U+2028, to the end of the text, the U+2028 is dropped and the color is in lower case]
 [test: a vertical tab between the semicolon and the U+2028, a statement follows, the U+2028 stays and the color is as written]
-[test: a no-break space between the semicolon and the U+2028, to the end of the text, the U+2028 stays and the color is in lower case]
+[test: a no-break space between the semicolon and the U+2028, to the end of the text, the U+2028 is dropped and the color is in lower case]
 [test: a no-break space between the semicolon and the U+2028, a statement follows, the U+2028 stays and the color is as written]
 [test: a semicolon touching the color, a directive line, and a statement after the comment line: the color is in lower case]
 [test: a semicolon touching the color, an empty line, and a statement after the comment line: the color is in lower case]
@@ -2802,8 +2837,8 @@ Db がその 2 つをスタイルに持たず、Db が普通の行と違うの�
 [test: a vertical tab and a space between a color and the semicolon in a class definition that a comment line breaks, the first decides: the color is as written]
 [test: a semicolon after a value that is no color, to the end of the text, after a style statement and a U+2028: the U+2028 and the line stay as written]
 [test: a semicolon after a width, to the end of the text, after a style statement and a U+2028: the U+2028 and the line stay as written]
-[test: a semicolon that a space separates from the color, to the end of the text, after a style statement and a U+2028: the U+2028 and the line stay as written]
-[test: a semicolon after a color and a character, to the end of the text, after a style statement and a U+2028: the U+2028 and the line stay as written]
+[test: a semicolon that a space separates from the color, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped]
+[test: a semicolon after a color and a character, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped]
 [test: a semicolon and a character after a value that is no color, to the end of the text, after a style statement and a U+2028: the U+2028 and the line stay as written]
 [test: a semicolon after a value that is no color, to the end of the text, after a class definition and a U+2029: the U+2029 and the line stay as written]
 [test: a semicolon after a value that is no color, a statement follows, after a style statement and a U+2028: the U+2028 and the line stay as written]
@@ -2831,8 +2866,8 @@ Db がその 2 つをスタイルに持たず、Db が普通の行と違うの�
 [test: a width and a semicolon, to the end of the text, after a U+2028: the U+2028 stays]
 [test: a node and a semicolon, to the end of the text, after a U+2029: the U+2029 stays]
 [test: a semicolon inside a directive after a style, to the end of the text, after a U+2028: the comment goes to a line of its own]
-[test: a semicolon inside a comment after a style, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a semicolon inside a comment after a directive after a style, to the end of the text, after a U+2028: the U+2028 stays]
+[test: a semicolon inside a comment after a style, to the end of the text, after a U+2028: the U+2028 is dropped]
+[test: a semicolon inside a comment after a directive after a style, to the end of the text, after a U+2028: the U+2028 is dropped]
 [test: a semicolon inside a directive after a node, to the end of the text, after a U+2028: the comment goes to a line of its own]
 [test: two semicolons, then a space before the U+2028, to the end of the text, the color stays as written]
 [test: two semicolons that a space separates, then a space before the U+2028, to the end of the text, the color stays as written]
@@ -2844,8 +2879,8 @@ Db がその 2 つをスタイルに持たず、Db が普通の行と違うの�
 [test: two semicolons that a space separates, then a character before the U+2028, to the end of the text, the color stays as written]
 [test: two semicolons, then a space before the U+2028, a statement follows, the color stays as written]
 [test: a semicolon that a character touches the line rule keeps, to the end of the text, after a style statement and a U+2028: the color stays as written]
-[test: a semicolon that a comment touches the line rule keeps, to the end of the text, after a style statement and a U+2028: the color stays as written]
-[test: a semicolon that a directive and a comment touches the line rule keeps, to the end of the text, after a style statement and a U+2028: the color stays as written]
+[test: a semicolon that a comment touches, to the end of the text, after a style statement and a U+2028: the color stays as written]
+[test: a semicolon that a directive and a comment touches, to the end of the text, after a style statement and a U+2028: the color stays as written]
 [test: a semicolon that a vertical tab and a character touches the line rule keeps, to the end of the text, after a style statement and a U+2028: the color stays as written]
 [test: a semicolon that a no-break space and a character touches the line rule keeps, to the end of the text, after a style statement and a U+2028: the color stays as written]
 [test: a semicolon that a character touches, a statement follows with an empty line before it, the color stays as written]
@@ -2890,7 +2925,7 @@ Db がその 2 つをスタイルに持たず、Db が普通の行と違うの�
 [test: a class statement and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped]
 [test: a style statement, a directive, and a comment, to the end of the text, after a U+2028: the U+2028 is dropped]
 [test: a semicolon, a directive, and a semicolon after a color, to the end of the text, after a U+2028: the U+2028 stays and the color stays as written]
-[test: a semicolon, a vertical tab, and a comment after a color, to the end of the text, after a U+2028: the U+2028 stays and the color stays as written]
+[test: a semicolon, a vertical tab, and a comment after a color, to the end of the text, after a U+2028: the U+2028 is dropped and the color stays as written]
 [test: the head of a composite block and a comment that touches it, a statement follows the comment line, after a U+2028: the U+2028 stays and the head is formatted]
 [test: the head of a composite block and a comment after a space, a statement follows the comment line, after a U+2028: the U+2028 stays and the head is formatted]
 [test: a class definition and nothing, to the end of the text, after a U+2028: the U+2028 is dropped]

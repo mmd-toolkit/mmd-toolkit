@@ -349,15 +349,16 @@ function isAtLineEnd(text: string, offset: number): boolean {
 /**
  * The offsets of the `;` of a text that formatting may drop: every `;` in a
  * diagram of `semicolonSeparatorDiagramTypes`, and in the others the `;` that
- * the line rule ignores right after a `classDef` or `style` statement, and the
- * last character of such a statement, those that the line rule ignores on a
- * line where a description block ends (docs/compatibility.md, Lines that hold
- * a `;`), in a mindmap the `;` that the line rule ignores between the text of
- * a node and its shape (docs/mindmap.md, Node text), in an ER diagram the `;`
- * that it ignores between the braces of an empty attribute block (docs/er.md,
- * Attribute blocks), and in a treeView the `;` that it ignores after a
- * directive between two nodes (docs/treeview.md, Statements one per line).
- * Every other `;`, including grammatical punctuation and text, stays.
+ * the line rule ignores in or right after a `classDef` or `style` statement, or
+ * a class member that starts with `style`, and the last character of such a
+ * statement, those that the line rule ignores on a line where a description
+ * block ends (docs/compatibility.md, Lines that hold a `;`), in a mindmap the
+ * `;` that the line rule ignores between the text of a node and its shape
+ * (docs/mindmap.md, Node text), in an ER diagram the `;` that it ignores
+ * between the braces of an empty attribute block (docs/er.md, Attribute
+ * blocks), and in a treeView the `;` that it ignores after a directive between
+ * two nodes (docs/treeview.md, Statements one per line). Every other `;`,
+ * including grammatical punctuation and text, stays.
  */
 function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
   const offsets = new Set(ignoredSemicolonsOnBlockLines(text, root))
@@ -370,6 +371,7 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
   const beforeShapes: Range[] = []
   const insideEmptyBlocks: Range[] = []
   const ends = new Set<number>()
+  const styleRanges: Range[] = []
   walk(root.body, (node) => {
     if (node.type === "ErEntityStatement") {
       const { attributes, range } = node as ErEntityStatement
@@ -387,8 +389,11 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
       if (id !== null && shape !== null)
         beforeShapes.push([id.range[0], shape.range[0]])
     }
-    if (!styleStatementTypes.has(node.type)) return
     const { range } = node as unknown as { range: Range }
+    const isStyleMember =
+      node.type === "ClassMemberStatement" && text.startsWith("style", range[0])
+    if (!styleStatementTypes.has(node.type) && !isStyleMember) return
+    styleRanges.push(range)
     ends.add(range[1])
     // Treemap holds the whitespace after a `;` that the line rule ignores in
     // the range of the statement.
@@ -412,7 +417,7 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
     if (
       (loneRemovedDroppingTypes.has(root.body.type) &&
         isAtLineEnd(text, start)) ||
-      [...beforeShapes, ...insideEmptyBlocks].some(
+      [...beforeShapes, ...styleRanges, ...insideEmptyBlocks].some(
         ([from, to]) => from <= start && start < to,
       ) ||
       (root.body.type === "TreeviewDiagram" && separatesNodes(start))

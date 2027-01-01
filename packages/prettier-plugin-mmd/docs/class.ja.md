@@ -785,8 +785,9 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 [fixture: whitespace-between-tokens/class-def-before-class-backslash-space-kept]
 
 スタイルを始める `,` とその `:` の間に、
-周りが空白とタブだけのディレクティブがあるとき、空白だけのスタイルがあるとき、
-スタイルにディレクティブの外の改行があるか、行に保つ `;` があるときは、
+周りが空白とタブだけのディレクティブがあるとき、
+スタイルにディレクティブの外の改行があるときと、
+行の規則がその行の残る `;` を無視するときは、
 文のスタイルを書かれたままにします。
 文の中のほかのディレクティブは、スタイルを書かれたまま残す理由になりません。
 ディレクティブはその場に残し、mermaid.js はそれを除いてスタイルを読むので、
@@ -797,6 +798,10 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 ディレクティブがないときと同じに印字します。
 `style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` は
 `style A fill: #f00%%{x}%%, %%{y}%% stroke: #333` と印字します。
+ディレクティブだけのスタイルは、mermaid.js には空のスタイルなので、
+空のスタイルと同じに印字し、後ろの `,` の前にも空白を置きます。
+`classDef c fill:#f00,%%{wrap}%%,stroke:#333` は
+`classDef c fill: #f00, %%{wrap}%% , stroke: #333` と印字します。
 ディレクティブの中の `,` は、スタイルを区切りません。
 `style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` は
 `style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue` と印字します。
@@ -819,7 +824,7 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 `style A fill %%  c  #f00` に、
 `:` が `%%` の後ろにある `style A fill  %%  c:d  e` は `style A fill %%  c:d  e`
 になります）。
-保つ `;` のある行は、書かれたまま残します。
+行の規則が残る `;` を無視する行は、書かれたまま残します。
 `style A fill:#f00;color:white;` を規則 1 の空白にした
 `style A fill: #f00; color: white;` は、対象にするどの版も拒否するからです。
 [`;` を含む行](./compatibility.ja.md#-を含む行)も参照してください。
@@ -831,6 +836,7 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 [fixture: whitespace-between-tokens/style-no-colon-before-comment-spaced]
 [fixture: whitespace-between-tokens/style-comma-before-dropped]
 [fixture: whitespace-between-tokens/style-directive-before-the-styles]
+[fixture: whitespace-between-tokens/class-def-directive-style-spaced]
 
 [fixture: whitespace-between-tokens/style-kept-semicolon-kept]
 
@@ -1759,15 +1765,23 @@ classDiagram
 mermaid.js の行単位の規則は、テキスト `style` の後の `:` に、
 空白のないテキストを経て `#` が続く行で、
 最後の `;` を無視します（[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)を参照）。
+そのため、`:` の後に空白を入れると、その `;` がメンバーの一部になります。
+`styleA fill:#f00;x` は `styleA fill :#f00;x` と印字します。
+`;` が行末にあれば、後ろがディレクティブだけの場合も含めて、
+その `;` を省きます。
+詳しくは [スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)
+を参照してください。
+その場合、ラベルはほかと同じに空けます。
 `styleA fill:#f00;%%{x}%%` はクラス `styleAfill` にメンバー `#f00` を足し、
-`:` の後に空白を入れると、`;` がメンバーの一部になります。
-規則が行末で無視する `;` は削除し、ラベルはほかと同じに空けます。
+`styleA fill : #f00 %%{x}%%` と印字します。
 `mystyle --> B :#z;` は `mystyle --> B : #z`
 と印字します（[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
+`styleA fill: #f00;` の `;` はメンバーの一部なので、残します。
 
 [fixture: labels/semicolon-line-kept]
 [fixture: labels/semicolon-line-with-directive-kept]
 [fixture: directives/ignored-semicolon-next-to-another-kept]
+[fixture: labels/semicolon-inside-label-kept]
 
 入力
 ([labels/semicolon-line-kept-input.mmd](../tests/fixtures/class/labels/semicolon-line-kept-input.mmd)):
@@ -1783,7 +1797,7 @@ styleA fill: #f00;
 
 ```mmd
 classDiagram
-  styleA fill :#f00;%%{x}%%
+  styleA fill : #f00 %%{x}%%
   styleA fill : #f00;
 ```
 
@@ -2317,9 +2331,15 @@ classDiagram
 語の引数で終わるディレクティブの後の `;`（`%%{wrap foo;`）、
 別の `;` に接する無視される `;` がある行です（詳しくは、
 [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照）。
+その `;` がスタイルのある行の末尾にあるときは、
+[スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)のとおりに、
+その `;` を消します。
+`styleA fill:#f00;;` は `styleA fill : #f00;` と印字し、
+`styleA fill:#f00;;x` は 2 つとも残します。
 
 [fixture: directives/semicolon-after-word-argument-directive-kept]
 [fixture: directives/ignored-semicolon-next-to-another-kept]
+[fixture: labels/semicolon-inside-label-kept]
 
 自由なテキストの引数を持つ閉じていないディレクティブは、
 U+2028 か U+2029 で先に止まらない限り、テキストの終わりまで続き、
@@ -2963,19 +2983,22 @@ mermaid.js は、その `;` のない行を読むからです。
 [fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
 [fixture: semicolons-at-the-end-of-a-style-statement/style-after-empty-block-directive-after-terminator-dropped]
 
-同じ行で `%%` のテキストが続く場合も保ちます。
-ここではスタイルの文字列の一部です。
+`;` の後ろに同じ行で続く `%%` のテキストはスタイルの一部で、
+`;` は同じく消します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-無視される `;` が別の `;` の隣にある場合は、残します。
-`;` を外した `classDef c fill: #f00` と `style A fill: #f00` は、
-`classDef c fill:#f00;;` と `style A fill:#f00;;`
-とは違う図になるからです（詳しくは
+最後のスタイルの後の、行の規則が無視する `;` とその隣の `;` は、一緒に消すか、
+すべて残します（詳しくは
+[スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)を参照）。
+`classDef c fill:#f00;;` と `style A fill:#f00;;` の最初の `;` は実体参照
+`#f00;` を終えるので、これらも書かれたとおりに印字します。
+`;` を消した形とは違う図になるからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/selector-colon-semicolons-kept]
 
 閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)

@@ -4332,8 +4332,8 @@ semicolons-at-the-end-of-a-style-statement/directive-after-whitespace-before-uni
 [fixture:
 semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-after-a-hex-color-kept]
 
-同じ行でセミコロンの後にディレクティブが続く場合は、`;` に接していても、
-`;` を保ちます。
+同じ行で `;` の後にディレクティブが続く場合は、`;` に接していても、
+`;` を消してディレクティブを残します。
 ディレクティブの前に空白があると、ディレクティブの後の改行は、
 最後の style の末尾に空白があるときと同じく、style の続きになります。
 詳しくは [スタイルとクラス](#スタイルとクラス) を参照してください。
@@ -4348,10 +4348,12 @@ semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-after-a
 [corpus fixture: er/lex-classdef-ignored-semicolon-then-text]
 [corpus fixture: er/tokens-closed-directive-end-of-classdef-line]
 
-無視される `;` が別の `;` の隣にある場合は、残します。
-`;` を外した `classDef c fill: #f00` と `style A fill: #f00` は、
-`classDef c fill:#f00;;` と `style A fill:#f00;;`
-とは違う図になるからです（詳しくは
+最後のスタイルの後の、行の規則が無視する `;` とその隣の `;` は、一緒に消すか、
+すべて残します（詳しくは
+[スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)を参照）。
+`classDef c fill:#f00;;` と `style A fill:#f00;;` の最初の `;` は実体参照
+`#f00;` を終えるので、これらも書かれたとおりに印字します。
+`;` を消した形とは違う図になるからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 
@@ -4464,12 +4466,19 @@ mermaid.js はそこで方向の行を読まないからです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/unclosed-directive-kept]
 
-U+2028 と U+2029 の前の `;` も、書かれたとおりに印字します。
+U+2028 か U+2029 の前の `;` は、その文字の後で行が終わるときは、
+文字と一緒に落とします。
+`style A fill:#f00;` と U+2028 は `style A fill: #f00` と印字します。
+同じ行で文字の後に文が続くときや、`;` の後に、文字の前でも後でも、
+コメントかディレクティブがあるときは、`;` は書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
 
 [test: style semicolons: er before U+2028]
 [test: style semicolons: er before U+2029]
+[test: keeps the `;` of the ER line of a style before U+2028 and a comment]
+[test: keeps the `;` of the ER line of a style before U+2028 and a directive]
+[test: keeps the `;` of the ER line of a style before a directive, U+2028, and a comment]
 
 文と無視される終端の間にある閉じたディレクティブは残し、`;` は削除します。
 

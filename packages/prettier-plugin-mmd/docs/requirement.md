@@ -908,11 +908,10 @@ styles-and-classes/style-colon-after-comma-empty-value-and-double-colon]
 A header or exterior line break that ordinarily joins does not delay this
 spacing until another formatting. Style interiors containing line separators
 outside a directive or a comment, comments, a directive between the `,` that
-starts a style and its `:`, with only spaces and tabs around it, statements that
-hold a directive and have a kept semicolon on their physical line, and
-statements on a line that holds a kept semicolon and a `#` retain the existing
-style layout. A directive inside the statement does not otherwise keep its
-styles as written: the directive stays where it stands, and since mermaid.js
+starts a style and its `:`, with only spaces and tabs around it, and statements
+on a physical line where the line rule ignores a `;` that stays retain the
+existing style layout. Any other directive inside the statement does not keep
+its styles as written: the directive stays where it stands, and since mermaid.js
 reads the styles without it, their gaps are printed, except that a `:` keeps the
 whitespace around it where a directive ends the name before it, stands beside
 it, or starts the value. A directive beside a `,` between two styles stays

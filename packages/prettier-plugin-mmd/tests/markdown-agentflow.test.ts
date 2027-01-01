@@ -65,12 +65,13 @@ const cases: readonly MarkdownAgentflowCase[] = [
   {
     name: "agentflow Markdown: interior trailing value and comment spaces",
     input:
-      '```mermaid\nagentflow-beta TB\nA["x  \n  y"]\n%% c  \nstyle A fill:red, \nB\n```\n',
+      '```mermaid\nagentflow-beta TB\nA["x  \n  y"]\n%% c  \nstyle A fill: red, \nB\n```\n',
     output:
-      '```mermaid\nagentflow-beta TB\n  A["x  \n  y"]\n  %% c\n  style A fill:red, \n  B\n```\n',
-    before: 'agentflow-beta TB\nA["x  \n  y"]\n%% c  \nstyle A fill:red, \nB\n',
+      '```mermaid\nagentflow-beta TB\n  A["x  \n  y"]\n  %% c\n  style A fill: red, \n  B\n```\n',
+    before:
+      'agentflow-beta TB\nA["x  \n  y"]\n%% c  \nstyle A fill: red, \nB\n',
     after:
-      'agentflow-beta TB\n  A["x  \n  y"]\n  %% c\n  style A fill:red, \n  B\n',
+      'agentflow-beta TB\n  A["x  \n  y"]\n  %% c\n  style A fill: red, \n  B\n',
   },
   {
     name: "agentflow Markdown: zero width",
@@ -123,14 +124,16 @@ describe("agentflow Markdown", () => {
     const input =
       "```mermaid\nagentflow-beta TB\n  A\n  style A fill:red, \n```\n"
     const output =
-      "```mermaid\nagentflow-beta TB\n  A\n  style A fill:red,\n```\n"
+      "```mermaid\nagentflow-beta TB\n  A\n  style A fill: red,\n```\n"
     expect(await formatMarkdown(input)).toBe(output)
-    expect(await formatMarkdownWithoutPlugin(input)).toBe(output)
+    expect(await formatMarkdownWithoutPlugin(input)).toBe(
+      "```mermaid\nagentflow-beta TB\n  A\n  style A fill:red,\n```\n",
+    )
     expect(() =>
-      parse("agentflow-beta TB\n  A\n  style A fill:red, \n"),
+      parse("agentflow-beta TB\n  A\n  style A fill: red, \n"),
     ).not.toThrow()
     expect(() =>
-      parse("agentflow-beta TB\n  A\n  style A fill:red,\n"),
+      parse("agentflow-beta TB\n  A\n  style A fill: red,\n"),
     ).toThrow()
     expect(await formatMarkdown(output)).toBe(output)
   })

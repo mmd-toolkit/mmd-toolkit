@@ -17,6 +17,7 @@ import {
   isBraceReadWithComment,
   lineStartOf,
   isDroppedSemicolon,
+  isDroppedWithStyleLine,
   isFirstOnItsLine,
   findPrintedStatementLineStart,
   spaceChangesIgnoredSemicolons,
@@ -1342,8 +1343,11 @@ function scanLines(
     )
     switch (element.kind) {
       case "item":
+        // A `;` that goes with a style line goes also where the line keeps
+        // its others.
         if (
-          !keepsSeparators &&
+          (!keepsSeparators ||
+            isDroppedWithStyleLine(source, element.item.range[0])) &&
           isDroppedSemicolon(source, element.item.range[0])
         ) {
           addPart(element.item, true)
@@ -2358,6 +2362,15 @@ function followsDirective(source: Source, offset: number): boolean {
  * (docs/compatibility.md, Lines that hold a `;`).
  */
 function staysAtSemicolon(source: Source, offset: number): boolean {
+  // A `;` that goes with a style line is not on the printed line. In a
+  // flowchart or an agentflow diagram, one that separates statements can stay.
+  const { type } = source.root.body
+  if (
+    isDroppedWithStyleLine(source, offset - 1) &&
+    (source.ignoredSemicolons.has(offset - 1) ||
+      (type !== "FlowchartDiagram" && type !== "AgentflowDiagram"))
+  )
+    return false
   // Where the `;` is left out, the item follows the text before it.
   if (findTextLineSemicolons(source).has(offset - 1)) return false
   if (source.ignoredSemicolons.has(offset - 1)) return true
@@ -2738,7 +2751,8 @@ function isLeftOutColon(source: Source, offset: number): boolean {
 /**
  * Whether only directives and hidden forms, with whitespace between them,
  * follow `offset` on its line. The line also ends before a comment line that
- * goes to a line of its own.
+ * goes to a line of its own, and a `;` that goes with a style line is not on
+ * it.
  */
 export function isFollowedByDirectivesOnly(
   source: Source,
@@ -2750,7 +2764,9 @@ export function isFollowedByDirectivesOnly(
   for (;;) {
     while (
       position < lineEnd &&
-      (isWhitespace(source.text[position]) || isLeftOutColon(source, position))
+      (isWhitespace(source.text[position]) ||
+        isLeftOutColon(source, position) ||
+        isDroppedWithStyleLine(source, position))
     )
       position++
     if (position >= lineEnd) return true

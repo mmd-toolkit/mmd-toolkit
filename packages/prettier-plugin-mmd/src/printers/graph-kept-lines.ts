@@ -43,6 +43,7 @@ import {
   holdsKeptSemicolon,
   isDroppedBeforeSeparator,
   isIgnoredByLineRule,
+  findStyleEditsOnLines,
   joinsNextLine,
   lineEndOf,
   findSemicolonsIgnoredAfterEdits,
@@ -2451,6 +2452,23 @@ function findEmptyStyleChains(
 }
 
 /**
+ * Whether the line rule would ignore the last `;` before `end` on its line,
+ * were the line to end there, spaced by `edits`.
+ */
+function ignoresAnEarlierSemicolon(
+  source: Source,
+  end: number,
+  edits: readonly TextEdit[],
+): boolean {
+  const line = lineStartOf(source, end)
+  const semicolon = source.text.lastIndexOf(";", end - 1)
+  return (
+    semicolon >= line &&
+    isIgnoredByLineRule(source, semicolon, line, end, edits)
+  )
+}
+
+/**
  * The text without the `;` and blanks that end a line after the empty
  * description blocks of a statement whose styles are not all whitespace, or
  * `undefined` where there are none: mermaid.js draws the same without them
@@ -2459,7 +2477,10 @@ function findEmptyStyleChains(
  * of its own, which the Db of a subgraph lists: those are left after a line
  * break. Where no style has a text, the `;` stays, since the last unit of the
  * statement needs it. The line keeps a `;` that the line rule ignores where an
- * earlier `;` would be ignored in its place.
+ * earlier `;` would be ignored in its place on the line as printed. Where that
+ * is so only for the styles as written, as the rule asks for a `#` right after
+ * a `:`, the text has them spaced as printed: without the `;`, the written
+ * spacing would be read otherwise.
  */
 export function trimSemicolonsAfterEmptyStyles(
   source: Source,
@@ -2493,11 +2514,21 @@ export function trimSemicolonsAfterEmptyStyles(
     }
     if (
       semicolons === 0 ||
-      (end < source.text.length && source.text[end] !== "\n") ||
-      (ignored &&
-        source.text.slice(lineStartOf(source, start), start).includes(";"))
+      (end < source.text.length && source.text[end] !== "\n")
     )
       continue
+    let spacing: readonly TextEdit[] = []
+    if (ignored && ignoresAnEarlierSemicolon(source, start, spacing)) {
+      spacing = findStyleEditsOnLines(
+        source,
+        new Set([lineStartOf(source, start)]),
+      )
+      if (ignoresAnEarlierSemicolon(source, start, spacing)) continue
+    }
+    for (const { range, replacement } of spacing) {
+      text += source.text.slice(copied, range[0]) + replacement
+      copied = range[1]
+    }
     text += source.text.slice(copied, start)
     if (read > 1) text += `\n${";".repeat(read - 1)}`
     copied = source.text[end - 1] === "\r" ? end - 1 : end

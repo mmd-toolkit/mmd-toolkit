@@ -22,6 +22,7 @@ import {
 import {
   editsChangeSemicolons,
   isInsideStyleRuleStretch,
+  findDroppedStyleSemicolonEdits,
   lineStartOf,
   semicolonSegmentEnd,
 } from "./kept-lines.ts"
@@ -626,7 +627,19 @@ function styleColonEdits(
   end: number,
 ): TextEdit[] {
   const styles = statement.styles.filter((style) => style.range[1] <= end)
-  if (!styleUnitsCanCompact(source, statement.range[0], end, styles)) return []
+  const semicolons = findDroppedStyleSemicolonEdits(source, [
+    statement.range[0],
+    end,
+  ])
+  if (!styleUnitsCanCompact(source, statement.range[0], end, styles))
+    return [
+      ...semicolons,
+      ...findColonEditsAfterKeptSemicolon(
+        source,
+        [statement.range[0], end],
+        styles,
+      ),
+    ]
   const edits: TextEdit[] = []
   for (const style of styles) {
     addColonEdit(source, style.range, edits, { keepsGapAfterStroke: true })
@@ -638,6 +651,43 @@ function styleColonEdits(
       edits,
       readings.flatMap((read) => read.keptParentheses),
     )
+  }
+  return [
+    ...semicolons,
+    ...edits.filter((edit) =>
+      semicolons.every(
+        (other) =>
+          edit.range[1] <= other.range[0] || other.range[1] <= edit.range[0],
+      ),
+    ),
+  ].toSorted((left, right) => left.range[0] - right.range[0])
+}
+
+/**
+ * The edits that space the colons after the last `;` of the statement that the
+ * line rule ignores, where that `;` stays: the rule reads nothing after it
+ * (docs/usecase.md, Semicolons at the end of a style statement). None where the
+ * statement holds a comment or a directive, or no such `;`.
+ */
+function findColonEditsAfterKeptSemicolon(
+  source: Source,
+  [start, end]: Range,
+  styles: readonly Node[],
+): TextEdit[] {
+  let last = end - 1
+  while (last >= start && !source.ignoredSemicolons.has(last)) last--
+  if (last < start || findTriviaBetween(source, start, end).length > 0)
+    return []
+  const edits: TextEdit[] = []
+  for (const {
+    range: [from, to],
+  } of styles) {
+    // The key of the style is read from after that `;`; a `:` before it is the
+    // one of the style, so a later one is a character of its value.
+    if (to > last && !source.text.slice(from, last).includes(":"))
+      addColonEdit(source, [Math.max(from, last + 1), to], edits, {
+        keepsGapAfterStroke: true,
+      })
   }
   return edits
 }

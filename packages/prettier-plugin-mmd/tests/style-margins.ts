@@ -278,12 +278,14 @@ function trimCssWhitespaceEnd(text: string): string {
 
 /**
  * The text of a style with each run of spaces and tabs replaced by one space,
- * and, where `joinsFormFeeds` is set, a run before a `%%` comment, which the Db
- * keeps in the text of the style, also where it holds form feeds, which CSS
- * reads as whitespace, except inside a string (`"…"` or `'…'`), a comment (`/*…*\/`), or the
+ * and, where `joinsFormFeeds` is set, a run also where it holds form feeds,
+ * which CSS reads as whitespace, where it stands before a `%%` comment, which
+ * the Db keeps in the text of the style, or before whitespace alone at the end
+ * of the style, which the printer keeps for a character there that CSS does not
+ * read as whitespace, except inside a string (`"…"` or `'…'`), a comment (`/*…*\/`), or the
  * parentheses of `url(`, and the escape after a backslash, where CSS reads it
- * as part of the value: the hexadecimal digits (at most six) and the one space
- * or tab after them, or else the next character. What is not closed runs to
+ * as part of the value: the hexadecimal digits (at most six) and the one space,
+ * tab, or form feed after them, or else the next character. What is not closed runs to
  * the end of the text.
  */
 function withoutWordRuns(text: string, joinsFormFeeds: boolean): string {
@@ -296,11 +298,17 @@ function withoutWordRuns(text: string, joinsFormFeeds: boolean): string {
       regionEnd === undefined &&
       (character === " " || character === "\t" || character === "\f")
     ) {
-      // A form feed belongs to a run only before a comment.
+      // A form feed belongs to a run only before a comment or the whitespace
+      // that ends the style.
       let blanksEnd = position
       while (" \t\f".includes(text[blanksEnd] ?? "-")) blanksEnd++
       let runEnd = position
-      if (joinsFormFeeds && text.startsWith("%%", blanksEnd)) runEnd = blanksEnd
+      if (
+        joinsFormFeeds &&
+        (text.startsWith("%%", blanksEnd) ||
+          text.slice(blanksEnd).trim() === "")
+      )
+        runEnd = blanksEnd
       else while (text[runEnd] === " " || text[runEnd] === "\t") runEnd++
       if (runEnd > position) {
         result += " "
@@ -387,7 +395,9 @@ function endOfEscape(text: string, start: number): number {
   let end = start + 1
   while (end < start + 7 && isHexDigit(text[end])) end++
   if (end === start + 1) return Math.min(start + 2, text.length)
-  return text[end] === " " || text[end] === "\t" ? end + 1 : end
+  return text[end] === " " || text[end] === "\t" || text[end] === "\f"
+    ? end + 1
+    : end
 }
 
 /** The offset after the string that starts at the quote at `start`. */

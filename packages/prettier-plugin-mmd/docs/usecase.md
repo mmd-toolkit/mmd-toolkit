@@ -1500,8 +1500,8 @@ says: `fill:#f00;%%{x}%%` is printed `fill: #f00 %%{x}%%`.
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
 
-Following `%%` text on the same line also keeps it; here it is part of the
-style.
+`%%` text that follows the `;` on the same line is part of the style, and the
+`;` is dropped all the same.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
@@ -1649,7 +1649,8 @@ classes-and-styles/style-comma-beside-directive]
 
 Only exterior HWS after the last component can disappear; prefixes with kept
 semicolons and a declaration with a line break outside a directive override
-ordinary list layout.
+ordinary list layout. After a kept `;` that the line rule ignores, the colons
+are spaced as elsewhere, since the rule reads nothing after it.
 
 [fixture: classes-and-styles/class-lists] [fixture:
 classes-and-styles/css-colon-padding] [fixture:
