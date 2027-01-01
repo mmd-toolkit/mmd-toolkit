@@ -37,6 +37,14 @@ export interface SectionedDiagram<Statement extends Node> {
   /** Where the printed text of a statement ends (see `BlockRules`). */
   readonly printedEnd: (source: Source, statement: Statement) => number
   /**
+   * What is replaced in a statement that is printed as written (see
+   * `BlockRules.writtenReplacements`). Without it, nothing is.
+   */
+  readonly writtenReplacements?: (
+    source: Source,
+    statement: Statement,
+  ) => ReturnType<NonNullable<BlockRules<Statement>["writtenReplacements"]>>
+  /**
    * Whether the printed line of a statement ends with a space where the source
    * ends it with another whitespace character (see
    * `BlockRules.endsWithPrintedSpace`). Without it, no statement does.
@@ -288,6 +296,8 @@ function statementBlockRules<Statement extends Node>(
     lineEndStatementOf: (statement) => statement,
     printedEnd: (statement) => diagram.printedEnd(source, statement),
     holdsStatements: () => false,
+    writtenReplacements: (statement) =>
+      diagram.writtenReplacements?.(source, statement) ?? [],
     endsWithPrintedSpace,
     endsWithSpaceBeforeItems: endsWithPrintedSpace,
     isDroppedAtTopLevel: () => false,
