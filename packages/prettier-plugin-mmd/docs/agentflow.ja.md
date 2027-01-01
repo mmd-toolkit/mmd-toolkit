@@ -2963,13 +2963,15 @@ mermaid.js はそれを読みません。
 その `;` は文を 1 行に残さず、行はその `;` がないときと同じように印字します。
 `A-->B; connector style:end %%#x;` は 2 つの文をそれぞれの行に印字し、
 `connector style:x ;%%#x;` ではコメントの前の `;` を落とします。
-`connector style:x %%#x;` のように空白を保つ名前は、行を残します。
-`connector style:x; ;%%#x;` のように 2 つの `;` の間にある空白も、行を残します。
+`A-->B; connector style:x %%#x;` のように名前が空白を保つ行も分けます。
+分けた部分で行の規則が無視する `;` は、同じだからです。
+2 つの `;` の間に空白がある `A-->B; connector style:x; ;%%#x;` も分け、
+コメントの前の 2 つの `;` を落とします。
 
 [fixture: semicolons/line-rule-comment-after-end-name-split]
 [fixture: semicolons/line-rule-comment-after-spaced-semicolon-split]
-[fixture: semicolons/line-rule-comment-after-spaced-name-kept]
-[fixture: semicolons/line-rule-comment-after-two-spaced-semicolons-kept]
+[fixture: semicolons/line-rule-comment-after-spaced-name-split]
+[fixture: semicolons/line-rule-comment-after-two-spaced-semicolons-split]
 
 文が同じ行に残るとき、
 U+2028 と U+2029 には
@@ -2978,7 +2980,7 @@ U+2028 と U+2029 には
 `;` がこの順にあれば残します。
 文と文の間、`;` の前後、その行に残る `end` の前では、
 空白を置くと行の規則が無視する `;` が変わりうる所だけ残します。
-`B["style"];` と `C[":#x;"]` の間の U+2028 を空白に替えると、
+`A-->click;B["style"];`、U+2028、`C[":#x;"]` の U+2028 を空白に替えると、
 規則が `C` のラベルの `;` を無視するからです。
 どちらも、`B:[ #z];D` が `B:[#z];D` になるように、間の空白は整形で変わるので、
 4 つの順序だけを見ます。
@@ -3092,7 +3094,16 @@ agentflow-beta TB
 [1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と
 [セミコロン](./flowchart.ja.md#セミコロン)と同じ理由です。
 セミコロンを移動したり落としたりすると、無視するセミコロンが変わり得ます。
-値やコメント内にセミコロンがある行は、文とセミコロンを同じ行に保ちます。
+そのため、区切りの `;` で行を分けるのは、
+mermaid.js が分けた行を同じに読む場合だけです。
+そうでない行は、`E[style:#x;];F[y;]` のように、
+文とセミコロンを同じ行に保ちます。
+分けた行は、それぞれ単独で書かれた行と同じに整形します。
+`A[x;]; C[y]` は `A[x;]` と `C["y"]` に印字し、
+`;` が残る行のラベルは書かれたままです。
+フローチャートと同じく、
+2 行に分かれる 2 つの文の間に無視される `;`
+がある行は分けません（`A-->B;C[style:#x]; accDescr {}` など）。
 コロンと後続の`#`の間の空白の有無も保ちます。
 その文字が無視するセミコロンを選ぶためです。
 通常のトークン間の隙間は整形します。
@@ -3102,6 +3113,10 @@ agentflow-beta TB
 この末尾の無視セミコロンを落とすので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
+[fixture: kept-lines/split-part-directive-after-ignored-semicolon]
+[fixture: kept-lines/split-part-connector-title-semicolon]
+[fixture: kept-lines/split-lines-formatted-as-written-alone] [fixture:
+kept-lines/line-with-ignored-semicolon-before-a-description-block-kept]
 [fixture: kept-lines/line-rule-kept] [fixture: kept-lines/line-rule-colon-space]
 [fixture: kept-lines/line-rule-safe-terminal]
 [fixture: kept-lines/line-rule-shift-unsafe]
@@ -3497,10 +3512,10 @@ flow がすでに `;` のメンバーを持つ場合も分けます。
 ([1 行に 1 文](./flowchart.ja.md#1-行に-1-文) を参照)。
 そのため、flow にそのメンバーを足すはずの分割や空白は、何も足さず、
 そのメンバーのためだけに残る行は分けます。
-`accDescr {`、改行、`};A[style:#x;]` を持つ `global` の後では、
+`accDescr {`、改行、`};A-->click;B` を持つ `global` の後では、
 後の `flow` の `accDescr %%{x}%%{style:#x}accDescr {};end` がそうです。
 見出しのブロックの前のディレクティブは、ブロックと一緒に移ります。
-`global accDescr {};A[style:#x;]` のように見出しの行が自分の `;` を残すときや、
+`global accDescr {};A-->click;B` のように見出しの行が自分の `;` を残すときや、
 `global` が周りの flow とともに書かれたまま印字されるときは、見出しは残り、
 `;` は文になりません。
 `global` の文の後に続くブロックが移る所でも、後の行は同じように分けます。
@@ -3516,9 +3531,8 @@ flow がすでに `;` のメンバーを持つ場合も分けます。
 
 `flow` の空の説明ブロックの後の `;` がそのメンバーをすでに足す所でも、
 そのメンバーのためだけに残るはずの後の行は分けます。
-その `;` の行は文をまとめて保つので、
-後に `end` とコメントしかなくても `;` は印字されます。
-`flow F[T]accDescr {`、改行、`};end %% keep; x` では、
+その `;` の行は文をまとめて保つので、`;` は印字されます。
+`flow F[T]accDescr {`、改行、`};A-->click;end %% keep; x` では、
 `;` が `F` にメンバーの `;` を与えます。
 そのため後の `flow F` の `end` は、
 そこで行の規則が `;` を無視するようになっても移ります。
@@ -3853,11 +3867,11 @@ agentflow の `graph*click` は、ただの ID です。
 `flow` や `global` の `end` を独立した行に移すときは、その後ろの、
 最上位でそれだけで置かれた `;` は、
 [セミコロン](./flowchart.ja.md#セミコロン)と同じく落とします。
-`flow F[x;]; A --> B; end ;  %% c` は、
-`flow F[x;]; A --> B;` と `end %% c` に印字します。
+`flow F[x;]; A-->click;B; end ;  %% c` は、
+`flow F[x;]; A --> click;B;` と `end %% c` に印字します。
 後ろが閉じたディレクティブだけの `;` も落とします。
-`flow F[x;]; A --> B; end ; %%{x}%%` は、
-`flow F[x;]; A --> B;` と `end %%{x}%%` に印字します。
+`flow F[x;]; A-->click;B; end ; %%{x}%%` は、
+`flow F[x;]; A --> click;B;` と `end %%{x}%%` に印字します。
 閉じていないディレクティブの前の `;` は残します。
 自分の `;` を持つコメントの前の `;` も残します。
 その `end` の行に、行が残す `;` があるからです。
@@ -4022,7 +4036,7 @@ semicolons/header-line-block-semicolon-dropped]
 `flow` の `end` の後ろに、同じ行で、外側の `flow` の `end` だけが続くときは、
 内側の `end` も自分の行に移ります。
 外側の `end` が、後ろに何も続かないときに移るのと同じです。
-`flow F; flow G; A[x;] --> B; end end` は、各 `end` を自分の行に、
+`flow F; flow G; A-->click;B; end end` は、各 `end` を自分の行に、
 1 段ずらして置きます。
 `flow` が 3 つのときも同じです。
 閉じの行は、[規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
@@ -4033,10 +4047,10 @@ id が `;` の flow か connector がある図では、内側の `end` の後ろ
 ほかの行と同じように印字します。
 `end ; end` は、`end`、`;`、`end` を 3 行に印字します。
 ほかの図ではその `;` を落とし、2 つの `end` を 2 行に印字します。
-同じ行で文が続く `end` は、その文と、間にある閉じと一緒に残ります。
-`end end ; C` は、そのままです。
+文をまとめて保つ行で文が続く `end` は、その文と、間にある閉じと一緒に残ります。
+`flow F; flow G; A-->click;B; end end ; C` の閉じは残ります。
 文の後ろにある閉じは、後ろに何も続かないとき、自分の行に移ります。
-`flow F; flow G; A[x;] --> B; end; C; end` では、
+`flow F; flow G; A-->click;B; end; C; end` では、
 最後の `end` だけがそうなります。
 `end` の間か後ろにある U+2028 と U+2029 は、空白です。
 Agentflow の `end` は、スペースとタブだけを取り、改行は取りません。
@@ -4762,7 +4776,7 @@ flowchartと異なり、コロンの後のコメントらしい行も値の文�
 [corpus fixture: agentflow/db-accdescr-directive-next-line]
 [corpus fixture: agentflow/lex-directive-acctitle-next-line]
 
-非区切りの`;`を含む行に別の文があるときは、アクセシビリティの文字と、
+文をまとめて保つ行に別の文があるときは、アクセシビリティの文字と、
 `;`の脇の空白を、書かれたまま残します。
 [行の保持](#kept-lines)を参照してください。
 行に 1 つだけあるアクセシビリティの文は、値が `;` を含んでいても、

@@ -1260,13 +1260,13 @@ as part of an HTML attribute (see
     [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
     [fixture:
-    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-closer]
+    flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-before-closer]
     [fixture:
     state/multi-line-values/accdescr-block-braces-kept-semicolon-after-opener]
     [fixture:
-    flowchart/multi-line-values/accdescr-block-braces-kept-separator-after-closer]
+    flowchart/multi-line-values/accdescr-block-braces-moved-separator-after-closer]
     [fixture:
-    flowchart/multi-line-values/accdescr-block-braces-kept-separator-before-keyword]
+    flowchart/multi-line-values/accdescr-block-braces-moved-separator-before-keyword]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-statement-after-closer]
     [fixture:

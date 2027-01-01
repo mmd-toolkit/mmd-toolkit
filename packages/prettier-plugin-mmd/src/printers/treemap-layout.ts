@@ -486,10 +486,7 @@ function printStyleBeforeKeptSemicolon(
   style: Node,
 ): Doc | undefined {
   const semicolon = endingSemicolonOf(source, statement.range, style)
-  if (
-    semicolon === undefined ||
-    !staysForEarlierSemicolon(source, semicolon, source.ignoredSemicolons)
-  )
+  if (semicolon === undefined || !staysForEarlierSemicolon(source, semicolon))
     return undefined
   for (
     let after = semicolon + 1;

@@ -400,7 +400,7 @@ export function movesHeaderBlocks(
  * (docs/flowchart.md, Subgraph header). Whitespace that only a line break
  * follows does not count, except where the header stays as written.
  */
-function canMoveHeaderBlocks(
+export function canMoveHeaderBlocks(
   source: Source,
   subgraph: FlowchartSubgraphStatement,
   blocks: readonly FlowchartAccDescrBlockStatement[],
@@ -565,7 +565,7 @@ function findSemicolonsLeftByBlocks(
  * as far as they are written on the line where what precedes them ends: the
  * header, which ends at `headerEnd`, or the previous block.
  */
-function findBlockRun(
+export function findBlockRun(
   source: Source,
   subgraph: FlowchartSubgraphStatement,
 ): FlowchartAccDescrBlockStatement[] {
