@@ -2532,29 +2532,22 @@ and `direction TB` differently (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-The pairs of `"` are known on a direction line where it, and every direction
-line before it, holds an even number of them and, outside the pairs, nothing but
-words of ASCII letters, digits, and `_`, and whitespace, and no attribute before
-it holds both a `~` and a `"`. 10.9.8 then pairs the `"` of the line from its
-start, since only two things can leave one open there: a direction line, also
-with an even number of them, as where an `accDescr {` on it takes one `"` of a
-pair, and an attribute with a `~`, since 10.9.8 reads the text up to a `~` as
-one word, so that a `"` that ends such a name starts a comment there. A `"` in a
-directive or a comment is not read, and one in a tag that mermaid.js reads as
-`'` pairs with none. On such a line a run between the two `"` of a pair on one
-line stays, also the whitespace beside `direction` and beside the value: 10.9.8
-reads a name there, and no name holds a line break. So `"x   direction TB   y"`
-is printed as written, and `"a   b"   direction   TB   "c"` is printed
-`"a   b" direction TB "c"`. Where the pairs are not known, every run from the
-first `"` of the line to its last stays, since the pairs do not show which run
-is in a name there: after a line `direction LR "`,
-`"a   b"   direction   TB   "c"` is printed as written, and so is
-`"a   b"   direction   TB   "c" ||--|| E : r`, which holds a relationship
-outside its quotes. A line break in a run is treated as one outside the quotes,
-and it does not end that stretch: in some of the versions that count a role in
-quotes holds a line break and can take the `"` that ends a line, so that in
-`B : "x direction`, a comment line, and `TB" "a   b"`, `a   b` is a name and its
-run stays.
+10.9.8 pairs the `"` of an ER diagram in order from its start, except those that
+it reads into something longer: the value of `accTitle:` or `accDescr:`, which
+runs to the end of the line, an `accDescr {` block, which runs to its `}`, and
+in an attribute block a word of two `~` or more, which runs through the last `~`
+of its line, so that in `A { x~y~" }` the `"` after the word starts a comment. A
+`"` in a directive or a comment is not read, and one in a tag that mermaid.js
+reads as `'` pairs with none. A run between the two `"` of a pair on one line
+stays, also the whitespace beside `direction` and beside the value: 10.9.8 reads
+a name, a role, or a comment there, and no name holds a line break. So
+`"x   direction TB   y"` is printed as written, and
+`"a   b"   direction   TB   "c" ||--|| E : r` is printed
+`"a   b" direction TB "c" ||--|| E : r`. Where a `"` pairs with none, 10.9.8
+rejects the text, and no run stays for a name. A pair over a line break, as a
+role in quotes can be in some of the versions that count, is no name, but it
+takes its two `"`: in `B : "x direction`, a comment line, and `TB" "a   b"`,
+`a   b` is a name and its run stays.
 
 [fixture: direction/quoted-gaps-kept] [fixture:
 direction/quoted-gaps-beside-a-directive-kept] [fixture:
@@ -2565,12 +2558,24 @@ direction/quoted-gaps-after-a-relationship-collapsed] [fixture:
 direction/quoted-gaps-beside-a-tag-mark-collapsed] [fixture:
 direction/quoted-gaps-beside-a-tag-in-a-comment-kept] [fixture:
 direction/quoted-gaps-after-a-dropped-semicolon-collapsed] [fixture:
-direction/quoted-gaps-after-an-unclosed-direction-line-kept] [fixture:
+direction/quoted-gaps-after-an-unclosed-direction-line-collapsed] [fixture:
 direction/quoted-gaps-after-a-direction-line-with-other-text-kept] [fixture:
-direction/quoted-gaps-beside-a-relationship-on-the-line-kept] [fixture:
+direction/quoted-gaps-beside-a-relationship-on-the-line-collapsed] [fixture:
 direction/quoted-gaps-inside-a-pair-over-a-line-break-collapsed] [fixture:
 direction/quoted-gaps-after-an-attribute-with-a-tilde-and-a-quote-kept]
 [fixture: direction/quote-in-a-directive-or-a-comment-not-counted] [fixture:
+direction/quoted-gaps-beside-a-hyphenated-name-collapsed] [fixture:
+direction/quoted-name-beside-a-letter-outside-ascii-kept] [fixture:
+direction/quoted-gaps-after-a-quote-in-an-accessibility-title-kept] [fixture:
+direction/quoted-gaps-after-a-quote-in-an-accessibility-description-kept]
+[fixture: direction/quoted-gaps-after-a-quote-in-a-description-block-kept]
+[fixture: direction/quoted-gaps-after-a-comment-with-one-tilde-kept] [fixture:
+direction/quoted-gaps-after-many-cardinalities-kept] [fixture:
+direction/quoted-gaps-after-a-zero-or-more-mark-kept] [fixture:
+direction/quoted-gaps-after-a-zero-or-more-keyword-kept] [fixture:
+direction/quoted-gaps-after-a-one-keyword-kept] [fixture:
+direction/quoted-gaps-after-a-block-of-a-hyphenated-name-kept] [fixture:
+direction/quoted-comment-on-a-direction-line-kept] [fixture:
 direction/gaps-outside-quotes-collapsed] [test: U+2028 between quotes before the
 `direction` of an ER direction line] [test: U+2028 between direction and its
 value inside quotes in an ER diagram] [test: U+2028 after the value inside

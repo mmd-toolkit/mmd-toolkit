@@ -2474,35 +2474,24 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
-`"` の組が分かるのは、その向きの行と、それより前の向きの行がすべて、
-`"` を偶数個持ち、組の外には単語と空白しかなく、
-それより前に `~` と `"` の両方を持つ属性がないときです。
-単語は ASCII の英字、数字、`_` でできたものです。
-このとき 10.9.8 は、行の始めから順に `"` を組にします。
-そこで `"` が開いたままになりうる原因は、2 つだけです。
-1 つは向きの行で、偶数個でも起こります。
-行の中の `accDescr {` が、組の片方の `"` を取る場合がその例です。
-もう 1 つは `~` を持つ属性です。
-10.9.8 は `~` までのテキストを 1 つの単語として読むので、
-そうした名前の終わりの `"` が、そこではコメントを始めます。
+10.9.8 は、ER 図の `"` を、図の始めから順に組にします。
+ただし、より長い単位に取り込む `"` は別です。
+行末まで続く `accTitle:` と `accDescr:` の値、`}` まで続く `accDescr {` の塊、
+属性の塊の中で `~` を 2 つ以上持つ単語が、その単位です。
+この単語は行の最後の `~` まで続くので、`A { x~y~" }` では、
+単語の後の `"` がコメントを始めます。
 ディレクティブとコメントの中の `"` は読みません。
 mermaid.js が `'` として読むタグの中の `"` は、何とも組になりません。
-こうした行では、1 行の中の組の 2 つの `"` の間の連なりを残します。
+1 行の中の組の 2 つの `"` の間の連なりは残します。
 `direction` の横と値の横の空白も同じです。
-10.9.8 はそこを名前として読み、名前は改行を含まないためです。
+10.9.8 はそこを名前、役、コメントとして読み、名前は改行を含まないためです。
 このため、`"x   direction TB   y"` は書かれたまま印字し、
-`"a   b"   direction   TB   "c"` は `"a   b" direction TB "c"` と印字します。
-組が分からないときは、
-行の最初の `"` から最後の `"` までの連なりをすべて残します。
-そこでは、組からは、どの連なりが名前の中にあるかが分からないためです。
-`direction LR "` という行の後の `"a   b"   direction   TB   "c"` は、
-書かれたまま印字します。
-`"a   b"   direction   TB   "c" ||--|| E : r` も同じで、
-引用符の外にリレーションがあるためです。
-連なりの中の改行は、引用符の外の改行と同じように扱います。
-改行は、この範囲を切りません。
-対象にする版の一部では、引用符で囲んだ役が改行を含み、
-行の終わりの `"` を取れるためです。
+`"a   b"   direction   TB   "c" ||--|| E : r` は
+`"a   b" direction TB "c" ||--|| E : r` と印字します。
+どれとも組にならない `"` があるテキストは 10.9.8 が拒否するので、
+名前のために残す連なりはありません。
+改行をまたぐ組は、名前ではありませんが、その 2 つの `"` を使います。
+対象にする版の一部では、引用符で囲んだ役がそうした組になります。
 `B : "x direction`、コメント行、`TB" "a   b"` では `a   b` が名前なので、
 その中の空白の並びは残ります。
 
@@ -2515,12 +2504,24 @@ mermaid.js が `'` として読むタグの中の `"` は、何とも組にな�
 [fixture: direction/quoted-gaps-beside-a-tag-mark-collapsed]
 [fixture: direction/quoted-gaps-beside-a-tag-in-a-comment-kept]
 [fixture: direction/quoted-gaps-after-a-dropped-semicolon-collapsed]
-[fixture: direction/quoted-gaps-after-an-unclosed-direction-line-kept]
+[fixture: direction/quoted-gaps-after-an-unclosed-direction-line-collapsed]
 [fixture: direction/quoted-gaps-after-a-direction-line-with-other-text-kept]
-[fixture: direction/quoted-gaps-beside-a-relationship-on-the-line-kept]
+[fixture: direction/quoted-gaps-beside-a-relationship-on-the-line-collapsed]
 [fixture: direction/quoted-gaps-inside-a-pair-over-a-line-break-collapsed]
 [fixture: direction/quoted-gaps-after-an-attribute-with-a-tilde-and-a-quote-kept]
 [fixture: direction/quote-in-a-directive-or-a-comment-not-counted]
+[fixture: direction/quoted-gaps-beside-a-hyphenated-name-collapsed]
+[fixture: direction/quoted-name-beside-a-letter-outside-ascii-kept]
+[fixture: direction/quoted-gaps-after-a-quote-in-an-accessibility-title-kept]
+[fixture: direction/quoted-gaps-after-a-quote-in-an-accessibility-description-kept]
+[fixture: direction/quoted-gaps-after-a-quote-in-a-description-block-kept]
+[fixture: direction/quoted-gaps-after-a-comment-with-one-tilde-kept]
+[fixture: direction/quoted-gaps-after-many-cardinalities-kept]
+[fixture: direction/quoted-gaps-after-a-zero-or-more-mark-kept]
+[fixture: direction/quoted-gaps-after-a-zero-or-more-keyword-kept]
+[fixture: direction/quoted-gaps-after-a-one-keyword-kept]
+[fixture: direction/quoted-gaps-after-a-block-of-a-hyphenated-name-kept]
+[fixture: direction/quoted-comment-on-a-direction-line-kept]
 [fixture: direction/gaps-outside-quotes-collapsed]
 [test: U+2028 between quotes before the `direction` of an ER direction line]
 [test: U+2028 between direction and its value inside quotes in an ER diagram]

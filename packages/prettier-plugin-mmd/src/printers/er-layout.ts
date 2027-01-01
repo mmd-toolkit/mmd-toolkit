@@ -70,6 +70,7 @@ import {
 } from "./statement-rules.ts"
 import {
   findFirstIndex,
+  isDigit,
   findStructuralToken,
   findStructuralTokenEndingBefore,
   previousRead,
@@ -83,7 +84,6 @@ import {
   isWhitespace,
   isWordCharacter,
   findCoveringRange,
-  textRead,
 } from "./source.ts"
 
 /**
@@ -704,100 +704,153 @@ export function layoutErStatement(
 }
 
 /**
- * The pairs of `"` of the direction lines of an ER diagram whose pairs are
- * known. The oldest version that counts reads such a line as entities and pairs
- * its `"` from its start, unless a `"` of an earlier line is still open there.
- * Two things can leave one open: a direction line, whose `accDescr {`, for one,
- * can take one `"` of a pair, and an attribute that holds a `~` and a `"`, whose
- * text up to a `~` that version reads as one word. So the pairs are known up to
- * the first such attribute, or the first direction line that holds anything but
- * words, whitespace, and whole pairs.
+ * The pairs of `"` on one line of an ER diagram as the oldest version that
+ * counts reads it: a name, a role, or a comment of an attribute. It pairs the
+ * `"` in order from the start of the diagram, except those that it reads into
+ * something longer: the value of `accTitle:` and of `accDescr:`, which runs to
+ * the end of the line, an `accDescr {` block, which runs to its `}`, and in an
+ * attribute block a word of two `~` or more, which runs through the last `~` of
+ * its line. A `"` that is read as `'` pairs with none (docs/er.md, Direction).
  */
-const findKnownPairs = readOnceEach(
-  (source: Source, diagram: Node): ReadonlyMap<Node, readonly Range[]> => {
+const findOneLinePairsOfOldest = readOnceEach(
+  (source: Source, diagram: Node): readonly Range[] => {
     const single = findQuotesReadAsSingle(source)
-    const known = new Map<Node, readonly Range[]>()
-    for (const found of findNodes(
-      diagram,
-      (node) =>
-        node.type === "ErDirectionStatement" || node.type === "ErAttribute",
-    )) {
-      if (found.type === "ErAttribute") {
-        const text = textRead(source, ...found.range)
-        if (text.includes("~") && text.includes('"')) break
-        continue
+    const offsets: number[] = []
+    for (let at = diagram.range[0]; at < source.text.length; at++)
+      if (findCoveringRange(source.removed, at) === undefined) offsets.push(at)
+    const text = offsets
+      .map((at) => (single.has(at) ? "'" : source.text.charAt(at)))
+      .join("")
+    const pairs: Range[] = []
+    let inBlock = false
+    // Where the part of a line of an attribute block that is left to read
+    // starts: its start, or what follows a `{` or a comment on it.
+    let blockLine = 0
+    let at = 0
+    while (at < text.length) {
+      const character = text.charAt(at)
+      // A word of `~` matters here only where it takes a `"` or a `}`.
+      if (
+        inBlock &&
+        (character === '"' || character === "}") &&
+        isInTildeWord(text, blockLine, at)
+      ) {
+        at++
+      } else if (character === '"') {
+        const close = text.indexOf('"', at + 1)
+        // The oldest version rejects a `"` that pairs with none, and so
+        // draws no name.
+        if (close < 0) return []
+        if (!text.slice(at, close).includes("\n"))
+          pairs.push([offsets[at], offsets[close] + 1])
+        if (inBlock) blockLine = close + 1
+        at = close + 1
+      } else if (inBlock) {
+        if (character === "}") inBlock = false
+        at++
+        if (endsOldestLine(character)) blockLine = at
+      } else {
+        const end = endOfOldestUnit(text, at)
+        if (text.slice(at, end) === "{") {
+          inBlock = true
+          blockLine = end
+        }
+        at = end
       }
-      const pairs = readWholePairs(source, found, single)
-      if (pairs === undefined) break
-      known.set(found, pairs)
     }
-    return known
+    return pairs
   },
 )
 
 /**
- * The pairs of `"` on one line of a statement, read from its start, where it is
- * made of words, whitespace, and pairs of `"` alone; undefined elsewhere. A
- * pair that holds a line break is no name. A `"` of `single` is read as `'` and
- * pairs with none.
+ * Whether the character at `at` of an attribute block belongs to a word that
+ * the oldest version that counts reads through the last `~` of its line, which
+ * needs two `~` from `from` on.
  */
-function readWholePairs(
-  source: Source,
-  statement: Node,
-  single: ReadonlySet<number>,
-): readonly Range[] | undefined {
-  const pairs: Range[] = []
-  let open: number | undefined
-  for (let at = statement.range[0]; at < statement.range[1]; at++) {
-    if (findCoveringRange(source.removed, at) !== undefined) continue
-    const character = source.text.charAt(at)
-    if (character === '"' && !single.has(at)) {
-      if (open === undefined) open = at
-      else {
-        if (!textRead(source, open, at).includes("\n"))
-          pairs.push([open, at + 1])
-        open = undefined
-      }
-    } else if (
-      open === undefined &&
-      !isWordCharacter(character) &&
-      !isWhitespace(character)
-    ) {
-      return undefined
-    }
-  }
-  return open === undefined ? pairs : undefined
+function isInTildeWord(text: string, from: number, at: number): boolean {
+  let end = at
+  while (end < text.length && !endsOldestLine(text.charAt(end))) end++
+  const line = text.slice(from, end)
+  const last = line.lastIndexOf("~")
+  return last > at - from && line.indexOf("~") < last
+}
+
+/** Whether a word of an attribute block stops before a character. */
+function endsOldestLine(character: string): boolean {
+  return character === "\n" || character === "\r" || isLineSeparator(character)
 }
 
 /**
- * The stretch from the first `"` that is read of a direction line of an ER
- * diagram through its last, an empty one where it has none. The oldest version
- * that counts reads the line as entities, so every name that it reads there
- * lies in this stretch, also where the pairs are not known (docs/er.md,
- * Direction).
+ * The units of two characters that the oldest version that counts reads before
+ * a word and that hold or end before a `{`, which alone opens an attribute
+ * block.
  */
-const findQuotedNames = readOnceEach(
-  (source: Source, statement: Node): Range => {
-    let first: number | undefined
-    let last = 0
-    for (let at = statement.range[0]; at < statement.range[1]; at++) {
-      if (
-        source.text.charAt(at) !== '"' ||
-        findCoveringRange(source.removed, at) !== undefined
-      )
-        continue
-      first ??= at
-      last = at
+const oldestMarks = ["}|", "||", "o|", "o{", "|{"]
+
+/**
+ * The cardinalities and relationship types that the oldest version that counts
+ * reads before a word, where no ASCII letter, digit, or `_` follows: it reads
+ * `one--o{` as `one`, `--`, and `o{`, not as a word and a `{`. A longer one
+ * stands before a shorter one that it starts with.
+ */
+const oldestKeywords = [
+  "one or zero",
+  "one or more",
+  "one or many",
+  "zero or one",
+  "zero or more",
+  "zero or many",
+  "only one",
+  "optionally to",
+  "many",
+  "one",
+  "to",
+  "u",
+  "}o",
+  "|o",
+]
+
+/**
+ * Where the unit that the oldest version that counts reads at `at`, outside an
+ * attribute block and a pair of `"`, ends: an accessibility statement with its
+ * value, a mark or a keyword of a relationship, a word, or one character.
+ */
+function endOfOldestUnit(text: string, at: number): number {
+  const keyword = toAsciiLowerCase(text.slice(at, at + "accTitle".length))
+  if (keyword === "acctitle" || keyword === "accdescr") {
+    let mark = at + keyword.length
+    while (mark < text.length && isWhitespace(text.charAt(mark))) mark++
+    if (text.charAt(mark) === ":") {
+      let value = mark + 1
+      while (value < text.length && isWhitespace(text.charAt(value))) value++
+      const end = text.indexOf("\n", value)
+      return end < 0 ? text.length : end
     }
-    return first === undefined ? [0, 0] : [first, last + 1]
-  },
-)
+    if (keyword === "accdescr" && text.charAt(mark) === "{") {
+      const close = text.indexOf("}", mark + 1)
+      return close < 0 ? text.length : close + 1
+    }
+  }
+  const head = toAsciiLowerCase(text.slice(at, at + "optionally to".length))
+  const unit =
+    oldestMarks.find((mark) => head.startsWith(mark)) ??
+    oldestKeywords.find(
+      (word) =>
+        head.startsWith(word) && !isWordCharacter(text[at + word.length]),
+    )
+  if (unit !== undefined) return at + unit.length
+  const first = text.charAt(at)
+  if (!isWordCharacter(first) || isDigit(first)) return at + 1
+  let end = at + 1
+  while (isWordCharacter(text[end]) || text[end] === "-") end++
+  return end
+}
 
 /**
  * Whether the stretch from `from` to `to` of `statement` can be part of a name,
  * so that it stays as written: false on any line but a direction line of an ER
- * diagram, and for a stretch that holds a line break, which no name does (see
- * `findQuotedNames`).
+ * diagram, which the oldest version that counts reads as entities (see
+ * `findOneLinePairsOfOldest`).
  */
 export function isInQuotedDirectionName(
   source: Source,
@@ -805,16 +858,14 @@ export function isInQuotedDirectionName(
   from: number,
   to: number,
 ): boolean {
-  if (
-    statement.type !== "ErDirectionStatement" ||
-    textRead(source, from, to).includes("\n")
+  return (
+    statement.type === "ErDirectionStatement" &&
+    findCoveringRange(
+      findOneLinePairsOfOldest(source, source.root.body),
+      from,
+      to,
+    ) !== undefined
   )
-    return false
-  const pairs = findKnownPairs(source, source.root.body).get(statement)
-  if (pairs !== undefined)
-    return findCoveringRange(pairs, from, to) !== undefined
-  const [start, end] = findQuotedNames(source, statement)
-  return start < from && to < end
 }
 
 /** The gaps of a direction line that can be part of a name. */
