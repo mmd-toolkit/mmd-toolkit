@@ -78,11 +78,13 @@ import {
   blockSemicolonEndedTextEdits,
 } from "./text-runs.ts"
 import { singleTabTextSlots } from "./text-slots.ts"
+import { minOf } from "./collections.ts"
 import {
   findSeparatorBeforeLastComment,
   findValueLineEnd,
   gapKeepsLineBreak,
-  holdsDecidingSeparator,
+  findLineSeparators,
+  leavingOutChangesLineRule,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
@@ -478,13 +480,18 @@ export function layoutCommonLine(
     // at that character, so a `;` that the line rule ignores can come before
     // the first character that is read. It is a gap item, as it is when one
     // whitespace character stands before it.
+    let textStart = valueStart
     while (
-      valueStart < valueEnd &&
-      (source.text[valueStart].trim() === "" ||
-        source.ignoredSemicolons.has(valueStart)) &&
-      !holdsDecidingSeparator(source, valueStart, valueStart + 1)
+      textStart < valueEnd &&
+      (source.text[textStart].trim() === "" ||
+        source.ignoredSemicolons.has(textStart))
     )
-      valueStart++
+      textStart++
+    const leading = findLineSeparators(source, valueStart, textStart)
+    // The U+2028 and U+2029 that the line rule needs stay, from the first one.
+    valueStart = leavingOutChangesLineRule(source, leading)
+      ? minOf([...leading])
+      : textStart
     // A `%%` right after the value of an `accTitle` is a comment to the
     // pinned grammar and the end of the title to the later versions, and a part
     // of the title to the oldest version that counts, which shows the title as

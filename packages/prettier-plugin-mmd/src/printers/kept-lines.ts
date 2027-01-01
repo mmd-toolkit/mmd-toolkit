@@ -6193,7 +6193,7 @@ export function joiningChangesIgnoredSemicolon(
   keeps: (lineFeed: number) => boolean = () => false,
   dropped: ReadonlySet<number> = new Set(),
 ): boolean {
-  if (!spansLines(source, start, end)) return false
+  if (dropped.size === 0 && !spansLines(source, start, end)) return false
   const segments: ReadableSegment[] = []
   // The segments after a line break that stays.
   const afterKeptBreaks = new Set<number>()
@@ -9616,23 +9616,71 @@ function canTakeSemicolonByWord(text: string, word: string): boolean {
 }
 
 /**
- * Whether the text from `from` to `to` holds a U+2028 or U+2029 that must stay
- * for the line rule (`separatorsDecideLineRule`): a route of the printer that
- * would leave it out asks here.
+ * Whether leaving out the U+2028 and U+2029 at `dropped`, all of the text
+ * `within` (their line by default), and adding a space before each offset of
+ * `spaced`, changes which `;` the line rule ignores: the line is read as it is
+ * printed (`joiningChangesIgnoredSemicolon`). A route of the printer that
+ * leaves out such characters asks here with all that it leaves out of the line,
+ * since one that stays can part what another would join.
  */
-export function holdsDecidingSeparator(
+export function leavingOutChangesLineRule(
+  source: Source,
+  dropped: ReadonlySet<number>,
+  spaced: ReadonlySet<number> = new Set(),
+  within?: Range,
+): boolean {
+  const [first] = dropped
+  if (first === undefined) return false
+  const [start, end] = within ?? [
+    lineStartOf(source, first),
+    lineEndOf(source, first),
+  ]
+  return joiningChangesIgnoredSemicolon(
+    source,
+    start,
+    end,
+    spaced,
+    new Set(),
+    () => false,
+    dropped,
+  )
+}
+
+const keptGapLinesBySource = new WeakMap<Source, Map<number, boolean>>()
+
+/**
+ * Whether the gaps of the line of `offset` keep their U+2028 and U+2029 for the
+ * line rule (`leavingOutChangesLineRule`). They are left out together, so the
+ * rule is asked once for the line, about all of them.
+ */
+export function keepsGapSeparators(source: Source, offset: number): boolean {
+  const start = lineStartOf(source, offset)
+  let lines = keptGapLinesBySource.get(source)
+  if (lines === undefined) {
+    lines = new Map()
+    keptGapLinesBySource.set(source, lines)
+  }
+  let keeps = lines.get(start)
+  if (keeps === undefined) {
+    const inGaps = [
+      ...findLineSeparators(source, start, lineEndOf(source, offset)),
+    ].filter((at) => !isInsideToken(source, at))
+    keeps = leavingOutChangesLineRule(source, new Set(inGaps))
+    lines.set(start, keeps)
+  }
+  return keeps
+}
+
+/** The offsets of the U+2028 and U+2029 from `from` to `to`. */
+export function findLineSeparators(
   source: Source,
   from: number,
   to: number,
-): boolean {
-  for (let at = from; at < to; at++) {
-    if (
-      isLineSeparator(source.text[at]) &&
-      separatorsDecideLineRule(source, at + 1)
-    )
-      return true
-  }
-  return false
+): ReadonlySet<number> {
+  const found = new Set<number>()
+  for (let at = from; at < to; at++)
+    if (isLineSeparator(source.text[at])) found.add(at)
+  return found
 }
 
 /**

@@ -35,7 +35,9 @@ import {
   isPlainPartOfLine,
   keepsLineSemicolons,
   holdsOwnSemicolonIn,
-  holdsDecidingSeparator,
+  findLineSeparators,
+  keepsGapSeparators,
+  leavingOutChangesLineRule,
   keepsTrailingLineSeparators,
   lineEndOf,
   lineStartOf,
@@ -87,6 +89,7 @@ import {
   isSpaceOrTab,
   skipBlanks,
   isLineSeparator,
+  findDirectiveRangesBetween,
   isWhitespace,
 } from "./source.ts"
 import { trimBlanksEnd } from "./padded-text.ts"
@@ -2355,7 +2358,7 @@ export function printBlock<Statement extends Positioned>(
   function keepsWrittenTail(from: number, to: number): boolean {
     // The tail of a directive is printed again, with a space for a U+2028.
     return (
-      holdsDecidingSeparator(source, from, to) ||
+      leavingOutChangesLineRule(source, findLineSeparators(source, from, to)) ||
       (rules.dropsTrailingLineSeparators !== true &&
         keepsTrailingLineSeparators(source, from, to))
     )
@@ -3030,6 +3033,15 @@ export function printInlineGap(
       !place.atLineEnd
       ? " "
       : ""
+  // A gap with a directive is printed without its U+2028 and U+2029. Another
+  // gap asks the line rule itself (`printsSeparatorGapAsSpaces`).
+  const [separator] = findLineSeparators(source, start, end)
+  if (
+    separator !== undefined &&
+    findDirectiveRangesBetween(source, start, end).length > 0 &&
+    keepsGapSeparators(source, separator)
+  )
+    return printAsWritten(source, start, end)
   const run = readInlineRun(
     source,
     start,

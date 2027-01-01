@@ -20380,27 +20380,43 @@ stays where other lines are joined] [test: usecase: U+2028 that stays before the
 closer of a stereotype keeps the lines] [test: er: U+2028 that the line rule
 keeps between two statements keeps the lines] [test: er: U+2028 that ends a `~`
 word before a joined block keeps the lines] [test: block: U+2028 before the
-comma of a classDef stays on a joined line] [test: radar: U+2028 after
-`accDescr:` stays on a style line] [test: er: U+2028 before a directive that
-ends an attribute block] [test: block: U+2028 before a directive that ends a
-block] [test: sequence: U+2028 before a directive that ends a loop] [test:
-sequence: a `;` after `->>+` and a U+2028 leaves the line break joined] [test:
-xychart: a line break inside a string before U+2028 leaves the next one joined]
-[test: block: a line break inside a string before U+2028 leaves the next one
-joined] [test: flowchart: a line break inside a string before U+2028 leaves the
-next one joined] [test: agentflow: a line break inside a string before U+2028
-leaves the next one joined] [test: xychart: the line breaks beside a comment
-leave the ones after it joined] [test: xychart: U+2028 before a line break
-between a title and its labels keeps the lines] [test: er: U+2028 before a line
-break inside an attribute keeps the lines] [test: sequence: U+2028 before a line
-break after an arrow keeps the lines] [test: block: U+2028 before a line break
-between a node and a link keeps the lines] [test: state: U+2028 before a line
-break before a transition arrow keeps the lines] [test: gantt: U+2028 before a
-line break after href keeps the lines] [test: class: U+2028 before the dot of a
-name leaves the line break of call arguments] [test: class: U+2028 before a
-backquoted name leaves the line break of call arguments] [test: class: U+2028
-between a dot and a name that keeps its backquotes leaves the line break of call
-arguments]
+comma of a classDef stays on a joined line] [test: sequence: a `;` after `->>+`
+and a U+2028 leaves the line break joined] [test: xychart: a line break inside a
+string before U+2028 leaves the next one joined] [test: block: a line break
+inside a string before U+2028 leaves the next one joined] [test: flowchart: a
+line break inside a string before U+2028 leaves the next one joined] [test:
+agentflow: a line break inside a string before U+2028 leaves the next one
+joined] [test: xychart: the line breaks beside a comment leave the ones after it
+joined] [test: xychart: U+2028 before a line break between a title and its
+labels keeps the lines] [test: er: U+2028 before a line break inside an
+attribute keeps the lines] [test: sequence: U+2028 before a line break after an
+arrow keeps the lines] [test: block: U+2028 before a line break between a node
+and a link keeps the lines] [test: state: U+2028 before a line break before a
+transition arrow keeps the lines] [test: gantt: U+2028 before a line break after
+href keeps the lines] [test: class: U+2028 before the dot of a name leaves the
+line break of call arguments] [test: class: U+2028 before a backquoted name
+leaves the line break of call arguments] [test: class: U+2028 between a dot and
+a name that keeps its backquotes leaves the line break of call arguments]
+
+A U+2028 or a U+2029 that the formatter would leave out of a line stays where
+leaving it out would change which `;` the line rule ignores, also where no lines
+are joined: before a directive, after `accDescr:`, beside a comma of a
+`classDef`, and at the ends of the texts and names of a quadrant chart. The line
+is read as it is printed, with the spaces that the formatter adds. Those of the
+gaps of one line, and those at the ends of the texts and names of one statement,
+stay or go together.
+
+[test: radar: U+2028 after `accDescr:` stays on a style line] [test: er: U+2028
+before a directive that ends an attribute block] [test: block: U+2028 before a
+directive that ends a block] [test: sequence: U+2028 before a directive that
+ends a loop] [test: quadrant: U+2028 before a text that the line rule needs
+stays] [test: quadrant: the U+2028 at two ends of a statement that the line rule
+needs stay] [test: quadrant: a U+2029 inside a word parts the line, so the
+U+2028 before the arrow goes] [test: radar: a U+2029 inside a value parts the
+line, so the U+2028 before it goes] [test: block: U+2028 before the comma of a
+classDef value with two colons stays] [test: block: the space after a colon of a
+classDef lets the U+2028 before the comma go] [test: sequence: U+2028 before a
+directive between two statements stays]
 
 Formatting therefore keeps two things of a line that the rule reads: whether
 whitespace stands between the `:` and the `#`, though not how much of it, and

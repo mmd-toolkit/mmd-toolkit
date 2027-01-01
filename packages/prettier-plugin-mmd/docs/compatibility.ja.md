@@ -20531,10 +20531,6 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 [test: er: U+2028 that the line rule keeps between two statements keeps the lines]
 [test: er: U+2028 that ends a `~` word before a joined block keeps the lines]
 [test: block: U+2028 before the comma of a classDef stays on a joined line]
-[test: radar: U+2028 after `accDescr:` stays on a style line]
-[test: er: U+2028 before a directive that ends an attribute block]
-[test: block: U+2028 before a directive that ends a block]
-[test: sequence: U+2028 before a directive that ends a loop]
 [test: sequence: a `;` after `->>+` and a U+2028 leaves the line break joined]
 [test: xychart: a line break inside a string before U+2028 leaves the next one joined]
 [test: block: a line break inside a string before U+2028 leaves the next one joined]
@@ -20550,6 +20546,26 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 [test: class: U+2028 before the dot of a name leaves the line break of call arguments]
 [test: class: U+2028 before a backquoted name leaves the line break of call arguments]
 [test: class: U+2028 between a dot and a name that keeps its backquotes leaves the line break of call arguments]
+
+整形が行から落とす U+2028 と U+2029 は、
+落とすと行の規則が無視する `;` が変わる所では残ります。
+行をつながない所でも同じで、ディレクティブの前、`accDescr:` の後、
+`classDef` のコンマの横、quadrant chart のテキストと名前の端が当たります。
+行は、整形が足す空白を入れた、印字する形で読みます。
+1 行のすき間にあるものと、1 文のテキストと名前の端にあるものは、
+まとめて残すか落とします。
+
+[test: radar: U+2028 after `accDescr:` stays on a style line]
+[test: er: U+2028 before a directive that ends an attribute block]
+[test: block: U+2028 before a directive that ends a block]
+[test: sequence: U+2028 before a directive that ends a loop]
+[test: quadrant: U+2028 before a text that the line rule needs stays]
+[test: quadrant: the U+2028 at two ends of a statement that the line rule needs stay]
+[test: quadrant: a U+2029 inside a word parts the line, so the U+2028 before the arrow goes]
+[test: radar: a U+2029 inside a value parts the line, so the U+2028 before it goes]
+[test: block: U+2028 before the comma of a classDef value with two colons stays]
+[test: block: the space after a colon of a classDef lets the U+2028 before the comma go]
+[test: sequence: U+2028 before a directive between two statements stays]
 
 そこで整形は、規則が読む行について 2 つを保ちます。
 `:` と `#` の間に空白があるかないか（数は変えることがあります）と、

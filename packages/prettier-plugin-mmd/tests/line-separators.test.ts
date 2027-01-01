@@ -61035,6 +61035,41 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       'classDiagram\n  click mystyle.`a b` call cb(\n":#x;")\n',
     ],
     [
+      "quadrant: U+2028 before a text that the line rule needs stays",
+      'quadrantChart\nx-axis style --> \u2028R; ":#x;": [0.2,0.3]\n',
+      'quadrantChart\n  x-axis style --> \u2028R; ":#x;": [0.2, 0.3]\n',
+    ],
+    [
+      "quadrant: the U+2028 at two ends of a statement that the line rule needs stay",
+      'quadrantChart\nx-axis style\u2028--> a\u2028; ":#x;": [0.2,0.3]\n',
+      'quadrantChart\n  x-axis style\u2028 --> a\u2028; ":#x;": [0.2, 0.3]\n',
+    ],
+    [
+      "quadrant: a U+2029 inside a word parts the line, so the U+2028 before the arrow goes",
+      'quadrantChart\nx-axis style\u2029a\u2028--> ":#x;"\n',
+      'quadrantChart\n  x-axis style\u2029a --> ":#x;"\n',
+    ],
+    [
+      "radar: a U+2029 inside a value parts the line, so the U+2028 before it goes",
+      "radar-beta\naxis style %%{}%% accDescr:\u2028a\u2029:#x;\n",
+      "radar-beta\n  axis style %%{}%% accDescr: a\u2029:#x;\n",
+    ],
+    [
+      "block: U+2028 before the comma of a classDef value with two colons stays",
+      "block-beta\nclassDef\nA x:v\u2028,b::#y;\n",
+      "block-beta\n  classDef A x:v\u2028,b::#y;\n",
+    ],
+    [
+      "block: the space after a colon of a classDef lets the U+2028 before the comma go",
+      "block-beta\nclassDef\nA x:v\u2028,b:#y;z\n",
+      "block-beta\n  classDef A x: v, b: #y;z\n",
+    ],
+    [
+      "sequence: U+2028 before a directive between two statements stays",
+      "sequenceDiagram\nparticipant style; \u2028%%{init: {}}%% A->>B::#x;\n",
+      "sequenceDiagram\n  participant style; \u2028%%{init: {}}%% A ->> B: :#x;\n",
+    ],
+    [
       "block: U+2028 before the comma of a classDef stays on a joined line",
       'block-beta\nclassDef\nA x:v\u2028,b:":#y;"\n',
       'block-beta\n  classDef A x:v\u2028,b:":#y;"\n',
