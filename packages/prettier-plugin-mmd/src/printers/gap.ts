@@ -2000,6 +2000,17 @@ function spacesRunAt(source: Source, first: Range, apart: boolean): boolean {
   )
     return false
   if (followsLeadingPercents(source, offset)) return false
+  const before = source.text.slice(lineStart, offset).trim()
+  // In a Gantt chart, where no value takes the space, a space in the run would
+  // be read with the whitespace or the line break before a `%%{` that follows
+  // and starts no directive (docs/gantt.md, Comments).
+  if (
+    body.type === "GanttDiagram" &&
+    findOpeningAfter(source, last) !== undefined &&
+    (before === "" ||
+      readsSpaceIntoNoValue(source, findPlaceAt(source, offset).statement))
+  )
+    return false
   // After a word that can start a title, a space between the directives is one
   // of two, which mermaid.js reads as a title. It draws a sequence diagram the
   // same.
@@ -2008,7 +2019,6 @@ function spacesRunAt(source: Source, first: Range, apart: boolean): boolean {
     endsWithTitleWord(source, findWordEndBefore(source, offset))
   )
     return false
-  const before = source.text.slice(lineStart, offset).trim()
   // In a treemap, mermaid.js rejects the space after a row, and in a treemap and
   // a treeView a space on a line of directives moves the indentation of the next
   // line. In a sankey diagram it rejects a line of whitespace only.
@@ -2337,6 +2347,63 @@ function staysAtSemicolon(source: Source, offset: number): boolean {
 }
 
 /**
+ * Whether a comment that opens with `%%{` follows `offset`, after whitespace,
+ * directives, and the lines that are printed as comment lines that mermaid.js
+ * removes: `spaced` where whitespace stands before it once they are removed,
+ * `touching` where none does, and undefined where none follows.
+ */
+function findOpeningAfter(
+  source: Source,
+  offset: number,
+): "spaced" | "touching" | undefined {
+  let position = offset
+  let spaced = false
+  for (;;) {
+    const from = position
+    // `isWhitespace` takes the empty string past the end of the text too.
+    while (
+      position < source.text.length &&
+      isWhitespace(source.text.charAt(position))
+    )
+      position++
+    spaced ||= position > from
+    if (isUnclosedOpening(source, position))
+      return spaced ? "spaced" : "touching"
+    const comment = findTriviaAt(source, position)
+    const skipped =
+      findDirectiveRangeStartingAt(source, position) ??
+      (comment?.type === "Comment" && isPrintedCommentLineAtEnd(source, comment)
+        ? comment.range
+        : undefined)
+    if (skipped === undefined) return undefined
+    position = skipped[1]
+  }
+}
+
+/**
+ * Whether a Gantt chart reads whitespace after `statement`, or after the header
+ * where there is none, into no value: after a keyword without a value, a
+ * `click` statement, and a description block that keeps its braces.
+ */
+function readsSpaceIntoNoValue(
+  source: Source,
+  statement: Node | undefined,
+): boolean {
+  switch (statement?.type) {
+    case undefined:
+    case "GanttInclusiveEndDatesStatement":
+    case "GanttWeekdayStatement":
+    case "GanttWeekendStatement":
+    case "GanttClickStatement":
+      return true
+    case "GanttAccDescrBlockStatement":
+      return !printsDescriptionLine(source, statement)
+    default:
+      return false
+  }
+}
+
+/**
  * The places where the item stays touching what precedes it on the printed line
  * that it ends, each an item of docs/compatibility.md, Directives at the end of
  * a line.
@@ -2354,6 +2421,16 @@ function staysTouching(
   if (
     body.type === "ArchitectureDiagram" &&
     source.text.slice(offset, end) === "%%{}%%"
+  )
+    return true
+  // Where no value takes the space, mermaid.js reads it with the whitespace
+  // before the `%%{` that follows and rejects that `%%{`, which starts no
+  // directive (docs/gantt.md, Comments).
+  if (
+    body.type === "GanttDiagram" &&
+    findDirectiveRangeStartingAt(source, offset) !== undefined &&
+    findOpeningAfter(source, end) === "spaced" &&
+    readsSpaceIntoNoValue(source, statement)
   )
     return true
   // The statement before the item in the source, also where the printed line

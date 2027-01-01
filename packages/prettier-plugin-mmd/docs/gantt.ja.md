@@ -2574,6 +2574,41 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [flowchart](./flowchart.ja.md#1-行に-1-文) が各文をそれぞれの行に印字するので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、この形を与えます。
 
+ヘッダー、`inclusiveEndDates`、`weekday` と `weekend` の文、`click` の文、
+波括弧を残す説明ブロックの `}` に接したディレクティブは、
+ディレクティブでない `%%{` が空白をはさんで後に続く所では、接したままにします。
+`%%{` が同じ行にあっても、間にディレクティブ、コメント行、
+空行だけがある後の行にあっても同じです。
+これらの後では空白を受け取る値がないので、
+mermaid.js は置いた空白を後に続く空白とまとめて読み、
+その後の `%%{` を拒否します。
+そのため `gantt%%{x}%% %%{!y}%%` は書かれたまま印字します。
+
+[fixture: comments/percent-brace-apart-after-directive-on-header]
+[fixture: comments/percent-brace-apart-after-directive-on-keyword]
+[fixture: comments/percent-brace-apart-after-directive-on-weekday]
+[fixture: comments/percent-brace-apart-after-directive-on-weekend]
+[fixture: comments/percent-brace-apart-after-directive-on-click-href]
+[fixture: comments/percent-brace-apart-after-directive-on-click-call]
+[fixture: comments/percent-brace-apart-after-directive-on-empty-block]
+[fixture: comments/percent-brace-apart-after-directive-on-block-of-lines]
+[fixture: comments/percent-brace-apart-after-two-directives]
+[fixture: comments/percent-brace-on-line-after-header-directive]
+[fixture: comments/percent-brace-after-comment-line-after-header-directive]
+[fixture: comments/percent-brace-after-empty-line-after-header-directive]
+
+ほかの所では、どの行の終わりとも同じく、ディレクティブの前に空白を置きます。
+`excludes weekends%%{x}%%` のように値の後では、値がその空白を受け取ります。
+`%%` だけの行の前でも同じで、mermaid.js はこの行を取り除かないので、
+空白の並びがそこで切れます。
+`%%` と空白だけの行は、この行として印字します。
+
+[fixture: comments/percent-brace-spaced-after-directive-on-value]
+[fixture: comments/percent-brace-spaced-on-line-after-value]
+[fixture: comments/percent-brace-spaced-on-line-after-block-printed-as-line]
+[fixture: comments/percent-brace-spaced-before-bare-percents]
+[fixture: comments/percent-brace-spaced-before-percents-and-a-space]
+
 タイトル、セクション、設定、タスクのデータ、
 アクセシビリティのテキストの中の `%%` は、コメントではなくテキストの文字で、
 テキストと一緒に残します。
