@@ -3845,12 +3845,7 @@ export function movesBelowHeader(source: Source): boolean {
   if (headerEnd === undefined) return false
   if (body.type === "QuadrantDiagram")
     return leavesSemicolonLine(source, headerEnd, body.body[0])
-  const first =
-    body.type === "XychartDiagram"
-      ? xychartBlockStatements(body)[0]
-      : body.type === "SequenceDiagram"
-        ? body.body[0]
-        : undefined
+  const first = findFirstStatement(source)
   return splitsKeptHeaderLine(
     source,
     body.type === "XychartDiagram"
@@ -3859,6 +3854,33 @@ export function movesBelowHeader(source: Source): boolean {
     headerEnd,
     first?.range[0] ?? source.text.length,
   )
+}
+
+/**
+ * The first statement of a sequence diagram, a quadrant chart, or an XY chart;
+ * undefined where there is none and for another diagram type.
+ */
+function findFirstStatement(source: Source): Node | undefined {
+  const { body } = source.root
+  if (body.type === "XychartDiagram") return xychartBlockStatements(body)[0]
+  return body.type === "SequenceDiagram" || body.type === "QuadrantDiagram"
+    ? body.body[0]
+    : undefined
+}
+
+/**
+ * Where the printer breaks a kept line of the header before the first statement
+ * (see `movesBelowHeader`), as a list of no or one offset. A `;` between the
+ * header and the statement goes below with it, so the statement does not start
+ * its line and there is none (see `movesFromRightAfterHeader`).
+ */
+export function findBreaksBelowHeader(source: Source): readonly number[] {
+  const first = findFirstStatement(source)
+  return first !== undefined &&
+    movesBelowHeader(source) &&
+    movesFromRightAfterHeader(source, first.range[0])
+    ? [first.range[0]]
+    : []
 }
 
 /**

@@ -20988,6 +20988,10 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 `radar-beta%%{x y:axis a["b;"]` は、`radar-beta%%{x y:` と `axis a["b;"]` に、
 `radar-beta%%{x y%%{a}%%:axis a["b;"]` は、
 `radar-beta%%{x y %%{a}%%` と `axis a["b;"]` に印字します。
+ヘッダーの行で始まり、その下に移る説明ブロックの波かっこは、
+本文に `;` があっても、ヘッダーの下にあるブロックと同じ所に置きます。
+`pie accDescr {a;` と次の行の `b}` は、`pie` の下に、`accDescr {`、`a;`、`b`、
+`}` をそれぞれ自分の行に置いて印字します。
 
 [fixture: architecture/semicolons/header-first-statement-moved]
 [fixture: cynefin/semicolons/header-colon-before-kept-items]
@@ -21010,6 +21014,19 @@ mindmap、kanban、ishikawa の図でキーワードの後ろに書いたノー�
 [fixture: radar/header/semicolon-line-colon-after-closed-directive-removed]
 [fixture: cynefin/header/semicolon-line-colon-before-closed-directive-removed]
 [fixture: pie/header/semicolon-line-unclosed-directive-after-show-data-moved]
+[fixture: architecture/semicolons/header-line-description-block-semicolon-moved]
+[fixture: cynefin/semicolons/header-line-description-block-semicolon-moved]
+[fixture: eventmodeling/semicolons/header-line-description-block-semicolon-kept]
+[fixture: gitgraph/semicolons/header-line-description-block-semicolon-moved]
+[fixture: info/semicolons/header-line-description-block-semicolon-moved]
+[fixture: packet/semicolons/header-line-description-block-semicolon-moved]
+[fixture: pie/directives-and-semicolons/header-line-description-block-semicolon-moved]
+[fixture: radar/semicolons/header-line-description-block-semicolon-moved]
+[fixture: railroad/header/header-line-description-block-semicolon-moved]
+[fixture: wardley/statements-one-per-line/header-line-description-block-semicolon-moved]
+[fixture: pie/directives-and-semicolons/header-line-description-block-semicolon-after-directive-moved]
+[fixture: pie/directives-and-semicolons/header-line-description-block-semicolon-then-comment-moved]
+[fixture: pie/directives-and-semicolons/header-line-description-block-ignored-semicolon-moved]
 
 sequence 図と XY chart のヘッダーの行に書いた文も、
 改行で規則が無視する `;` が変わらなければ、ヘッダーの下に移します。
@@ -21020,6 +21037,13 @@ sequence 図と XY chart のヘッダーの行に書いた文も、
 書かれたまま印字する行も同じです。
 `xychart x-axis ["style:#x"];;` は、`xychart` と、
 次の行の `x-axis ["style:#x"];;` に印字します。
+最初の文が説明ブロックなら、波かっこは上の `pie` の例と同じ所に置きます。
+そのブロックの本文に、行を保つ `;` があるときは、
+ヘッダーとブロックの間の `;` も一緒に下へ移ります。
+このとき、ブロックは行の先頭にないので、何行かにわたるブロックの波かっこは、
+書かれた所に残します。
+`sequenceDiagram; accDescr {a;` と次の行の `b}` は、`sequenceDiagram`、
+`; accDescr {a;`、`b}` の 3 行に印字します。
 
 [fixture: sequence/statements-one-per-line/semicolon-line-after-the-header-moved]
 [fixture: sequence/statements-one-per-line/semicolon-line-after-the-header-directive-moved]
@@ -21027,6 +21051,12 @@ sequence 図と XY chart のヘッダーの行に書いた文も、
 [fixture: sequence/statements-one-per-line/two-semicolons-line-after-the-header-moved]
 [fixture: xychart/statements-one-per-line/two-semicolons-line-after-the-header-moved]
 [fixture: sequence/multi-line-values/block-before-two-semicolons-on-header-line-moved]
+[fixture: sequence/statements-one-per-line/header-line-description-block-semicolon-moved]
+[fixture: sequence/statements-one-per-line/header-line-description-block-after-a-directive-moved]
+[fixture: xychart/statements-one-per-line/header-line-description-block-semicolon-moved]
+[fixture: xychart/statements-one-per-line/header-line-description-block-after-a-directive-moved]
+[fixture: sequence/statements-one-per-line/header-line-description-block-after-a-semicolon-kept]
+[fixture: xychart/statements-one-per-line/header-line-description-block-after-a-semicolon-kept]
 
 次の場合、文はヘッダーの行に残ります。
 
@@ -21053,6 +21083,7 @@ sequence 図と XY chart のヘッダーの行に書いた文も、
 [fixture: radar/header/semicolon-line-colon-between-unclosed-directives-kept]
 [fixture: eventmodeling/header/semicolon-line-first-title-kept]
 [fixture: pie/header/semicolon-line-flag-comment-directive-kept]
+[fixture: pie/header/semicolon-line-flag-comment-directive-description-block-kept]
 
 quadrant 図の最初の文も、ヘッダーの下に移ります。
 ただし、`;` がその行の文をまとめて保ち、
