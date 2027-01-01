@@ -9,7 +9,7 @@ import {
   readCssEscape,
   skipSpaceAndComments,
 } from "./css-reading.ts"
-import { mayMisreadSettings, readStyleSheets } from "./settings.ts"
+import { mayHoldUnreadCss, readStyleSheets } from "./settings.ts"
 import { readStyles } from "./style-text.ts"
 import { readClassDef } from "./styled-texts.ts"
 import { classAttributeSlots } from "./text-slots.ts"
@@ -38,15 +38,14 @@ const readsColorBySource: Record<ColorAttribute, WeakMap<Source, boolean>> = {
  * applies to the whole figure, and formatting never writes a selector, so the
  * answer is the same for the written text and for the printed text
  * (docs/compatibility.md, Class texts that CSS can read). A setting of the host
- * of mermaid.js, outside the text, is not read. Where mermaid.js may read
- * settings that are not read here (see `mayMisreadSettings`), a selector may
- * stand in them.
+ * of mermaid.js, outside the text, is not read. Where the settings can give CSS
+ * that is not read (see `mayHoldUnreadCss`), a selector may stand in it.
  */
 export function canReadClassAttribute(source: Source): boolean {
   let can = readsClassBySource.get(source)
   if (can === undefined) {
     can =
-      mayMisreadSettings(source) ||
+      mayHoldUnreadCss(source) ||
       readStyleSheets(source).some(({ css, startsIn }) =>
         holdsClassSelector(css, { startsIn, readsStylisComments: true }),
       ) ||
@@ -200,7 +199,7 @@ function canReadColorAttribute(source: Source, name: ColorAttribute): boolean {
     }
 
     can =
-      mayMisreadSettings(source) ||
+      mayHoldUnreadCss(source) ||
       readStyleSheets(source).some(({ css, startsIn }) =>
         holds(css, { startsIn, readsStylisComments: true }),
       ) ||

@@ -11474,6 +11474,10 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   キー `[x]` を持つものなど）は、
   ここで読まない設定を mermaid.js が読むかもしれないので、
   連なりを書かれたままにします。
+  その設定は `flowchart.htmlLabels` を false にしていることもありうるので、
+  そのときに残すものも残します。
+  フロントマターのリストやマッピングのうち、YAML の別名で自分の中にあるものは、
+  そこでは何も足しません。
   ほかの名前のディレクティブは、設定を与えません。
   ディレクティブのどれかが JSON ではないとき、
   どのディレクティブも設定を与えません。
@@ -11482,7 +11486,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   `%%{init: {"themeCSS": "* { white-space: pre }"}`）。
   フロントマターのコメントと `title` は設定の一部ではないので、
   その中の `/*` は CSS のコメントを始めません。
-  `themeVariables` の `fontFamily` はスタイルシートではないので、
+  文字列で書いた `themeVariables` の `fontFamily` はスタイルシートではないので、
   その中の `/*` もコメントを始めません。
 
   [fixture: block/shapes/white-space-indented-frontmatter-runs-kept]
@@ -11497,6 +11501,10 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: block/shapes/white-space-other-directive-theme-css-runs-collapsed]
   [fixture: block/shapes/white-space-unreadable-frontmatter-runs-kept]
   [fixture: gantt/titles-and-sections/title-runs-under-frontmatter-not-read-here-kept]
+  [fixture:
+  class/member-lines/mark-gap-kept-under-frontmatter-not-read-here] [fixture:
+  class/member-lines/mark-gap-kept-where-a-mapping-stands-over-a-list] [fixture:
+  gantt/titles-and-sections/title-runs-beside-a-mapping-that-holds-itself-collapsed]
   [fixture: block/shapes/white-space-unreadable-directive-theme-css-runs-collapsed]
   [fixture: block/shapes/white-space-unclosed-directive-theme-css-runs-kept]
 
@@ -11504,6 +11512,10 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   マッピングはマッピングにキーごとに合わせ、
   リストはリストに同じ位置の項目ごとに合わせ、ほかの値は、
   そこにある値を置き換えます。
+  ディレクティブのマッピングがフロントマターのリストの上にあるとき、
+  mermaid.js はそれをリストの中に合わせます。
+  整形器はこれを追わないので、こうした設定は、
+  読み込めないフロントマターの設定と同じく、ここで読まない設定です。
   ディレクティブどうしは、先に mermaid.js と同じように合わせます。
   マッピングはマッピングに合わせ、値は値を置き換えますが、
   マッピングと値は互いを置き換えず、先にあるほうが残ります。
@@ -11521,6 +11533,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: block/shapes/white-space-theme-css-replacing-comment-start-runs-kept]
   [fixture: block/shapes/white-space-theme-css-map-over-string-runs-kept]
   [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-over-a-list-kept]
+  [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-under-a-mapping-kept]
+  [fixture: gantt/titles-and-sections/title-runs-beside-a-list-that-holds-itself-collapsed]
 
   ディレクティブのキー `config` は、図の種類の設定を持ちます。
   ディレクティブがそれ 1 つだけのとき、mermaid.js は、
@@ -11541,20 +11555,31 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   `themeCSS` はリストで書けます。
   mermaid.js が `<`、`>`、`url(data:` を含むものを消した後の、
   残りの文字列を `,` で区切って読みます。
-  `fontFamily` のリストは何も与えません。
-  mermaid.js は、その下で既定のフォントのままにするためです。
   最上位より下にあるこの名前のキー（`flowchart: {themeCSS: …}`）、
-  `themeVariables` の `fontFamily`、`title`、
+  文字列で書いた `themeVariables` の `fontFamily`、`title`、
   プロパティの名前のキー（`white-space`）は、スタイルシートを与えません。
   mermaid.js は、文字列で書いたスタイルシートのうち、
   波括弧が釣り合わないものを使いません。
   波括弧は、コメントや文字列の中のものも含め、
   あるところですべて数えます（`* { white-space: pre !important } /* { */`）。
   `<`、`>`、`url(data:` を含むものも使いません。
-  リストの波括弧は調べません。
   どれについても、ラベルに連なりがあるときと空白 1 つのときで、
   対象にするどの版でも図は同じでした（詳しくは
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+  リストの波括弧は調べません。
+
+  `theme` があると、`themeVariables` の中のリストは、
+  mermaid.js が文字列にかける確認を受けずにスタイルシートに届き、
+  最上位の `fontFamily` のリストは `themeVariables` に写されます。
+  `"theme": "forest"` の下では、
+  `fontFamily` の `["arial; white-space: pre"]` で、題の連なりが描かれます。
+  こうしたリストがスタイルシートのどの規則に届くかは読まないので、
+  設定にリストがあるときは、`theme` がなくても、連なりを書かれたまま残します。
+
+  [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-font-family-kept]
+  [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-font-family-with-a-theme-kept]
+  [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-theme-variables-kept]
+
   最上位の `fontFamily` がプロパティを宣言するときは、
   その隣に `themeVariables` の `fontFamily` があっても、
   連なりを書かれたまま残します。
@@ -11568,8 +11593,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: block/shapes/white-space-font-family-directive-runs-kept]
   [fixture: block/shapes/white-space-font-family-frontmatter-runs-kept]
   [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-kept]
+  [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-that-holds-itself-kept]
   [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-in-a-directive-kept]
-  [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-font-family-collapsed]
   [fixture: block/shapes/class-names-with-spaces-kept-where-a-list-of-css-reads-class]
   [fixture: sequence/colors/rect-color-kept-where-a-list-of-css-reads-fill]
   [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-with-a-removed-item-kept]
@@ -14493,14 +14518,20 @@ mermaid.js は、クラスのテキストを、中の空白とタブの連なり
 [同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
 と [同じに描かれる mindmap のテキスト](#同じに描かれる-mindmap-のテキスト)
 を参照してください。
-frontmatter がここで読めないとき（キー `[x]`）は、
-そこにセレクターがあるかもしれないので、
-あるときと同じにクラスのテキストを残します。
+設定がここで読めないとき（フロントマターのキー `[x]` や、
+リストの上のマッピング）や、
+設定が `themeVariables` の中のリストか `fontFamily` のリストを持つときは、
+そこにセレクターがありうるので、セレクターがあるときと同じく、
+クラスのテキストを書かれたまま残します。
+そのリストについては、
+[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
 対象にする版は、`[class*="c d"]` の下で、block 図を、
 2 つのテキストで違って描きます（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
 [fixture: block/shapes/class-names-with-spaces-kept-under-frontmatter-not-read-here]
+[fixture: block/styles/class-name-runs-kept-under-a-list-of-theme-variables]
 
 次のテキストが、次の版で属性に入ります。
 各版が書いた属性は、SVG から読みました。
@@ -15052,11 +15083,15 @@ Venn 図の `style` では、セレクターが `stroke` 属性を比べると�
 値の引用符を外すときも、その場で同じ色の決まりを適用します。
 そのようなセレクターがなければ、
 `style A fill: "#ABC"` は最初の整形で `style A fill: #abc` と印字します。
-frontmatter がここで読めないとき（キー `[x]`）は、
-そこにセレクターがあるかもしれないので、あるときと同じに色を残します。
+設定がここで読めないとき（フロントマターのキー `[x]` や、
+リストの上のマッピング）や、
+設定が `themeVariables` の中のリストか `fontFamily` のリストを持つときは、
+そこにセレクターがありうるので、セレクターがあるときと同じく、
+色を書かれたまま残します。
 
 [fixture: sequence/colors/rect-color-kept-under-frontmatter-not-read-here]
 [fixture: flowchart/colors/colors-kept-under-frontmatter-not-read-here]
+[fixture: sequence/colors/rect-color-kept-under-a-list-of-theme-variables]
 [fixture: venn/colors/hex-colors-kept-where-css-reads-stroke]
 [fixture: venn/colors/quoted-color-in-lower-case]
 
