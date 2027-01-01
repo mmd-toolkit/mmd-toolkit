@@ -1580,8 +1580,9 @@ mermaid.js がディレクティブをコメント行より先に取り除くた
 その文の `direction` と値の間の改行は、印字した形で数えます。
 書かれたまま印字するテキストの中、`~` の語の前、コメント行のそばのように、
 ほかの決まりで改行が残る所（[複数行の文](#複数行の文)）と、
-1 行にすると後の行を取り込む所か、
-向きの行が分かれる所（[方向](#方向)）では残り、ほかの所では 1 行につなぎます。
+1 行にすると後の行を取り込む所、向きの行が分かれる所、
+整形ツールが書くのと違う形の語が向きの行になる所（[方向](#方向)）では残り、
+ほかの所では 1 行につなぎます。
 ほかの所では、この決まりは何も残さず、
 ほかの決まりで残らない文は 1 行に分けます。
 描きは変わりません。
@@ -2548,7 +2549,8 @@ mermaid.js は行を読む前にディレクティブを取り除くためです
 
 後の行に書かれた値は、`direction` の後に 1 行で印字します。
 ただし、下で述べるとおり、1 行にすると別の向きになる所、文が後の行を取り込む所、
-向きの行が分かれる所では改行を残します。
+向きの行が分かれる所、
+整形ツールが書くのと違う形の語が向きの行になる所では改行を残します。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
@@ -2613,6 +2615,7 @@ direction/directive-before-an-earlier-value-kept]
 詳しくは [1 行に 1 文](#1-行に-1-文) にあります。
 
 [fixture: direction/value-that-a-later-direction-follows-joined]
+[fixture: direction/directive-before-an-earlier-value-that-a-direction-follows-joined]
 [fixture: direction/value-before-a-percent-line-with-its-value-joined]
 [fixture: direction/value-before-a-percent-line-with-the-joined-value-joined]
 [fixture: direction/value-before-a-percent-line-with-a-third-value-joined]
@@ -2675,6 +2678,19 @@ mermaid.js が行の最後の `direction` を取るからです。
 [fixture: direction/value-before-a-split-one-tried-later-joined]
 [fixture: direction/value-before-a-split-one-before-a-whole-one-joined]
 [fixture: direction/percent-value-before-a-split-one-kept]
+
+1 行にすると mermaid.js が値の行の別の `direction` を読み、
+その `direction` か値の中にディレクティブがある所でも、
+`direction` と値の間の改行は残します。
+`LR direc%%{x}%%tion LR` がその形です。
+整形ツールは向きの行のそのような語を構文エラーにするので、
+整形した結果をもう一度整形できなくなります。
+どの向きの指定の文も同じです。
+ER 図はこれらの語を書かれた大文字小文字のまま印字するので、`direction`、改行、
+`LR direction lr` はつなぎます。
+
+[fixture: direction/value-before-a-direction-with-a-directive-inside-kept]
+[fixture: direction/value-before-a-lower-case-same-value-joined]
 
 コメントか、行の始めのディレクティブがある方向の行は改行を残し、
 構造の続きの行を 1 段深く置きます。
@@ -4699,7 +4715,8 @@ mermaid.js が複数行にわたって読む文は、改行が、
 [fixture: multi-line-statements/style-over-lines-joined]
 
 `direction` と値の間の改行は、1 行にすると別の向きになる所、
-文が後の行を取り込む所、向きの行が分かれる所では残します。
+文が後の行を取り込む所、向きの行が分かれる所、
+整形ツールが書くのと違う形の語が向きの行になる所では残します。
 詳しくは [方向](#方向) にあります。
 
 [fixture: direction/value-before-one-tried-first-kept]

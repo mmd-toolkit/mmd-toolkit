@@ -1679,8 +1679,9 @@ break between `direction` and the value of that statement counts as it is
 printed: it stays where another rule keeps it, as in text that is printed as
 written, for a `~` word, or beside a comment line (see
 [Multi-line statements](#multi-line-statements)), and where one line would take
-a later line or split its direction line (see [Direction](#direction)), and is
-joined in the other cases. Elsewhere this rule keeps nothing, and a statement
+a later line, split its direction line, or read as its direction line words that
+are not written as the formatter writes them (see [Direction](#direction)), and
+is joined in the other cases. Elsewhere this rule keeps nothing, and a statement
 that no other rule keeps goes to a line of its own, which draws the same. A
 direction statement on a line that a comment or a directive joins to another
 line stays there, and counts for that question. A direction statement that
@@ -2615,7 +2616,8 @@ semicolon keeps before its value, in an ER diagram]
 
 A value written on a later line is printed after `direction` on one line, save
 where one line would give another direction, let the statement take a later
-line, or split its direction line, as said below. Rules 1 to 3 give that line
+line, split its direction line, or read as its direction line words that are not
+written as the formatter writes them, as said below. Rules 1 to 3 give that line
 break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
@@ -2686,7 +2688,8 @@ comment. The last direction line gives the direction, also one that starts with
 [Statements one per line](#statements-one-per-line)).
 
 [fixture: direction/value-that-a-later-direction-follows-joined] [fixture:
-direction/value-before-a-percent-line-with-its-value-joined] [fixture:
+direction/directive-before-an-earlier-value-that-a-direction-follows-joined]
+[fixture: direction/value-before-a-percent-line-with-its-value-joined] [fixture:
 direction/value-before-a-percent-line-with-the-joined-value-joined] [fixture:
 direction/value-before-a-percent-line-with-a-third-value-joined] [fixture:
 direction/value-before-a-percent-line-on-a-semicolon-line-joined] [fixture:
@@ -2754,6 +2757,18 @@ direction/value-before-a-split-one-before-a-later-direction-statement-kept]
 [fixture: direction/value-before-a-split-one-tried-later-joined] [fixture:
 direction/value-before-a-split-one-before-a-whole-one-joined] [fixture:
 direction/percent-value-before-a-split-one-kept]
+
+The line breaks between `direction` and the value also stay where, on one line,
+mermaid.js would read another `direction` of the line of the value, and that
+`direction` or its value has a directive inside it, as in
+`LR direc%%{x}%%tion LR`. The formatter reads such a word on a direction line as
+a syntax error, so the formatted text could not be formatted again. This holds
+for every direction statement. An ER diagram prints these words in the case in
+which they are written, so `direction`, a line break, and `LR direction lr` is
+joined.
+
+[fixture: direction/value-before-a-direction-with-a-directive-inside-kept]
+[fixture: direction/value-before-a-lower-case-same-value-joined]
 
 A direction line with a comment, or a directive that starts a line, keeps its
 line breaks and indents structural continuations one level deeper, as
@@ -4816,8 +4831,9 @@ multi-line-statements/direction-value-joined] [fixture:
 multi-line-statements/style-over-lines-joined]
 
 The line breaks between `direction` and the value stay where one line would give
-another direction, let the statement take a later line, or split its direction
-line (see [Direction](#direction)).
+another direction, let the statement take a later line, split its direction
+line, or read as its direction line words that are not written as the formatter
+writes them (see [Direction](#direction)).
 
 [fixture: direction/value-before-one-tried-first-kept]
 

@@ -20318,7 +20318,11 @@ class 図で、テキストに `direction TB` があるブロックがその例�
 複合状態の `{` の前は除きます（[複合状態](./state.ja.md#複合状態)を参照）。
 agentflow、flowchart、swimlane の `direction` の行も残します。
 class、ER、requirement、state の `direction` の行は、
-行の規則が無視する `;` がディレクティブより前にある所を残します。
+その図の種類の決まりが残す所を残します。
+行の規則が無視する `;` がディレクティブより前にある所がその例です。
+図の種類ごとの決まりは、[class](./class.ja.md#複数行の文)、
+[ER](./er.ja.md#方向)、[requirement](./requirement.ja.md#方向)、
+[state](./state.ja.md#複数行の文)にあります。
 空白でもタブでもない空白文字がディレクティブの横に残る所も残します。
 次の行に `D` がある `accDescr:`、U+00A0、`%%{x}%%` の U+00A0 がその例です。
 つないだ行で、mermaid.js が今は読む `;` を無視するようになる所も残します。
@@ -20344,6 +20348,8 @@ er/direction/value-after-an-ignored-semicolon-and-a-directive-kept] [fixture:
 requirement/direction/value-after-an-ignored-semicolon-and-a-directive-kept]
 [fixture:
 state/multi-line-statements/direction-value-after-an-ignored-semicolon-and-a-directive-kept]
+[fixture: requirement/direction/directive-before-a-lower-case-same-value-kept]
+[fixture: state/multi-line-statements/direction-value-after-a-directive-before-a-lower-case-same-value-kept]
 [fixture: flowchart/direction/directive-at-line-end-kept]
 [fixture: flowchart/direction/swimlane-directive-at-line-end-kept]
 [fixture: agentflow/direction/directive-at-line-end-kept]

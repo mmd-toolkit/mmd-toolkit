@@ -37,7 +37,7 @@ import {
   directionOnOneLine,
   directionValueGap,
   findDirectionValueEnd,
-  splitsDirectionOnOneLine,
+  splitsOrRespellsDirectionOnOneLine,
 } from "./kept-lines.ts"
 import {
   alignBlockOpeningLine,
@@ -507,7 +507,7 @@ function exposesDirectionLine(
  * statement, or would give the diagram, the composite state, or the region
  * another direction (docs/state.md, Multi-line statements).
  */
-function keepsDirectionStatementBreak(
+export function keepsStateDirectionBreaks(
   source: Source,
   statement: StateDirectionStatement,
 ): boolean {
@@ -515,7 +515,7 @@ function keepsDirectionStatementBreak(
   const other = directionOnOneLine(source, statement)
   return (
     readsIntoNextLine(source, statement, other ?? statement.direction) ||
-    splitsDirectionOnOneLine(source, statement) ||
+    splitsOrRespellsDirectionOnOneLine(source, statement) ||
     (other !== undefined && findDirectionSetters(source).has(statement))
   )
 }
@@ -762,7 +762,7 @@ export function layoutStateStatement(
   ]
   const keepsDirectionValue =
     statement.type === "StateDirectionStatement"
-      ? keepsDirectionStatementBreak(source, statement)
+      ? keepsStateDirectionBreaks(source, statement)
       : exposesDirectionLine(source, statement, readEnd, keptBreaks, inBody)
   const directiveValues = findDirectiveValueStretches(source, printedStyled)
   const directiveValueStarts = new Set(

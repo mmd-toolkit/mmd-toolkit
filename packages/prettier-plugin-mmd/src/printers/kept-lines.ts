@@ -97,11 +97,13 @@ import {
   classifySequenceStatement,
   sequenceStatements,
 } from "./sequence-statements.ts"
+import { keywordSpellings } from "./keyword-spellings.ts"
 import { findRespellings } from "./spelling.ts"
 import { findStateVerbatimLines } from "./state-kept-lines.ts"
 import {
   findStatePrintedEnd,
   isStateNameStatement,
+  keepsStateDirectionBreaks,
   layoutStateStatement,
 } from "./state-layout.ts"
 import {
@@ -7501,11 +7503,8 @@ export function directionValueGap(source: Source, statement: Node): Range {
 
 /**
  * Whether the gap from `from` to `to` parts `direction` from the value of a
- * direction statement, and joining it keeps the value that mermaid.js reads:
- * the statement is a direction line over its line break too. A value that the
- * lexer tries earlier, after that value on its line, would be read once the
- * lines are one. A gap with a `;` that the line rule ignores is left to
- * `findLineFeedAfterDirectionSemicolon`.
+ * direction statement whose line breaks need not stay. A gap with a `;` that
+ * the line rule ignores is left to `findLineFeedAfterDirectionSemicolon`.
  */
 function joinsDirectionWithItsValue(
   source: Source,
@@ -7513,17 +7512,12 @@ function joinsDirectionWithItsValue(
   to: number,
 ): boolean {
   const statement = findDirectionStatementOfValueGap(source, from, to)
-  if (
-    statement === undefined ||
-    holdsIgnoredSemicolon(source, ...directionValueGap(source, statement))
-  )
-    return false
-  const { values } = directionLineRules.get(source.root.body.type)!
-  return !startsDirectionSegment(
-    source,
-    to,
-    lineEndOf(source, to),
-    values.slice(0, values.indexOf(statement.direction)),
+  return (
+    statement !== undefined &&
+    !holdsIgnoredSemicolon(source, ...directionValueGap(source, statement)) &&
+    !(statement.type === "StateDirectionStatement"
+      ? keepsStateDirectionBreaks(source, statement)
+      : keepsDirectionBreaks(source, statement))
   )
 }
 
@@ -7585,7 +7579,7 @@ function directionAsPrinted(
   if (
     joined === undefined ||
     takesLaterLine(source, statement) ||
-    splitsDirectionOnOneLine(source, statement) ||
+    splitsOrRespellsDirectionOnOneLine(source, statement) ||
     isDirectionPrintedOverLines(source, statement)
   )
     return statement.direction
@@ -7634,14 +7628,22 @@ export function directionOnOneLine(
 }
 
 /**
- * Whether a `;` that the line rule ignores splits the `direction` or the value
- * of the direction line that one line would make of a direction statement: the
- * lexer reads through the `;`, but the formatted text would be rejected (spec,
- * known divergence ignored-semicolon-as-token-boundary). The lexer tries the
- * values in order, each with its last `direction`, and the statement's own line
- * holds no such `;`, so only what follows its value is searched.
+ * Whether one line would make a later `direction` of the line of the value the
+ * direction line, and that one cannot be printed as the statement is:
+ *
+ * - a `;` that the line rule ignores splits its `direction` or its value: the
+ *   lexer reads through the `;`, but the formatted text would be rejected
+ *   (spec, known divergence ignored-semicolon-as-token-boundary);
+ * - its `direction` or its value is not written as the printer writes it once
+ *   it is read, in another case (`keywordSpellings`) or with a directive
+ *   inside: a second formatting would change it, or the formatted text would
+ *   be rejected.
+ *
+ * The lexer tries the values in order, each with its last `direction`, and the
+ * statement's own line holds no such `;`, so only what follows its value is
+ * searched.
  */
-export function splitsDirectionOnOneLine(
+export function splitsOrRespellsDirectionOnOneLine(
   source: Source,
   statement: PercentDirectionStatement | ClassDirectionStatement,
 ): boolean {
@@ -7675,10 +7677,18 @@ export function splitsDirectionOnOneLine(
       let start = skipRemoved(source, keywordEnd)
       while (isWhitespace(source.text[start]))
         start = skipRemoved(source, start + 1)
-      return (
-        holdsIgnoredSemicolon(source, offsets[at], keywordEnd) ||
-        holdsIgnoredSemicolon(source, start, end)
-      )
+      const spellings = keywordSpellings[source.root.diagramType] ?? {}
+      return [
+        [offsets[at], keywordEnd],
+        [start, end],
+      ].some(([wordStart, wordEnd]) => {
+        const word = textRead(source, wordStart, wordEnd)
+        const spelled = spellings[toAsciiLowerCase(word)] ?? word
+        return (
+          holdsIgnoredSemicolon(source, wordStart, wordEnd) ||
+          spelled !== source.text.slice(wordStart, wordEnd)
+        )
+      })
     }
   }
   return false
@@ -8479,10 +8489,11 @@ function endsDirectionList(source: Source, statement: Node): boolean {
 /**
  * Whether the statement is a direction statement whose line breaks stay, since
  * one line would let it take a later line (`takesLaterLine`), would split its
- * direction line (`splitsDirectionOnOneLine`), or would give the diagram
- * another direction (docs/class.md, Multi-line statements; docs/er.md
- * and docs/requirement.md, Direction). Only the last statement of a list gives
- * the direction. A statement that is printed as a comment takes nothing.
+ * direction line or respell it (`splitsOrRespellsDirectionOnOneLine`), or would
+ * give the diagram another direction (docs/class.md, Multi-line statements;
+ * docs/er.md and docs/requirement.md, Direction). Only the last statement of a
+ * list gives the direction. A statement that is printed as a comment takes
+ * nothing.
  */
 export function keepsDirectionBreaks(
   source: Source,
@@ -8493,7 +8504,7 @@ export function keepsDirectionBreaks(
       statement.type === "ErDirectionStatement" ||
       statement.type === "RequirementDirectionStatement") &&
     (takesLaterLine(source, statement) ||
-      splitsDirectionOnOneLine(source, statement) ||
+      splitsOrRespellsDirectionOnOneLine(source, statement) ||
       (endsDirectionList(source, statement) &&
         directionOnOneLine(source, statement) !== undefined)) &&
     !isPrintedAsComment(source, statement)

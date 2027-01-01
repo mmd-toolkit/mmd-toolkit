@@ -3046,7 +3046,8 @@ class 図では、改行は文を終えます。
 その後に空白を 1 つ置き、通常の次行の値をコロンの行につなげます。
 `direction` は値の前のキーワードで、その次行の値も、キーワードの行につなげます。
 ただし、下で述べるとおり、1 行にすると別の向きになる所、文が後の行を取り込む所、
-向きの行が分かれる所では改行を残します。
+向きの行が分かれる所、
+整形ツールが書くのと違う形の語が向きの行になる所では改行を残します。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
@@ -3108,6 +3109,7 @@ direction-lines/value-after-a-directive-before-an-earlier-value-kept]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-kept]
 [fixture: multi-line-statements/direction-value-before-one-tried-later-joined]
 [fixture: multi-line-statements/direction-value-before-the-same-value-joined]
+[fixture: direction-lines/value-after-a-directive-before-an-earlier-value-that-a-direction-follows-joined]
 [fixture: multi-line-statements/direction-value-before-a-lower-case-value-joined]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-on-a-later-line-kept]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-after-an-empty-line-kept]
@@ -3177,6 +3179,16 @@ mermaid.js が行の最後の `direction` を取るからです。
 [fixture: multi-line-statements/direction-value-before-a-split-one-tried-later-joined]
 [fixture: multi-line-statements/direction-value-before-a-split-one-before-a-whole-one-joined]
 [fixture: multi-line-statements/percent-direction-value-before-a-split-one-kept]
+
+1 行にすると mermaid.js が値の行の別の `direction` を読み、
+その `direction` か値の中にディレクティブがある所でも、
+`direction` と値の間の改行は残します。
+`LR direc%%{x}%%tion LR` がその形です。
+整形ツールは向きの行のそのような語を構文エラーにするので、
+整形した結果をもう一度整形できなくなります。
+どの向きの指定の文も同じです。
+
+[fixture: multi-line-statements/direction-value-before-a-direction-with-a-directive-inside-kept]
 
 コメントかディレクティブの隣の改行は残し、
 構造の続きの行と間の注釈を 1 段深く置きます。

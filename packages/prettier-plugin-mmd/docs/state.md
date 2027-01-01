@@ -3053,10 +3053,11 @@ state]
 A direction statement keeps the line break between `direction` and its value,
 with the usual continuation indentation, where one line would give the diagram,
 or the composite state or region that the statement stands in, another
-direction, would take in the next line, or would split its direction line:
-`direction`, a line break, and `LR direction TB` is printed on two lines, since
-mermaid.js reads `direction LR direction TB` as the direction `TB`. It looks for
-`TB`, `BT`, `RL`, and `LR` in this order, in any case, each after any
+direction, would take in the next line, would split its direction line, or would
+read as its direction line words that are not written as the formatter writes
+them: `direction`, a line break, and `LR direction TB` is printed on two lines,
+since mermaid.js reads `direction LR direction TB` as the direction `TB`. It
+looks for `TB`, `BT`, `RL`, and `LR` in this order, in any case, each after any
 `direction` of the line. A `;` that the line rule ignores is left out. Where the
 line of the value ends with `direction`, as in `LR direction`, and the next line
 is `LR --> C`, the joined line would take `LR --> C` as text of the direction
@@ -3080,6 +3081,8 @@ multi-line-statements/direction-value-tried-first-before-another-joined]
 [fixture: multi-line-statements/direction-value-before-the-same-one-joined]
 [fixture:
 multi-line-statements/direction-value-before-one-tried-first-before-a-later-direction-joined]
+[fixture:
+multi-line-statements/direction-value-after-a-directive-before-one-tried-first-before-a-later-direction-joined]
 [fixture:
 multi-line-statements/direction-value-before-one-tried-first-before-a-later-direction-in-a-composite-state-joined]
 [fixture:
@@ -3125,6 +3128,28 @@ multi-line-statements/direction-value-before-a-split-one-tried-later-joined]
 [fixture:
 multi-line-statements/direction-value-before-a-split-one-before-a-whole-one-joined]
 [fixture: multi-line-statements/percent-direction-value-before-a-split-one-kept]
+
+The line breaks between `direction` and the value also stay where, on one line,
+mermaid.js would read another `direction` of the line of the value, and that
+`direction` or its value is not written as the formatter writes it: it is in
+another case, as in `LR direction lr` and `LR DIRECTION LR`, or has a directive
+inside it, as in `LR direc%%{x}%%tion LR`. The formatter prints the `direction`
+of a direction line in lower case and its value in upper case, so a second
+formatting would change the joined line, and it reads a word with a directive
+inside it as a syntax error. This holds for every direction statement. So
+`direction`, a line break, and `LR direction lr` keeps its line breaks, while
+`LR direction LR` on the later line is joined.
+
+[fixture:
+multi-line-statements/direction-value-before-a-lower-case-same-value-kept]
+[fixture:
+multi-line-statements/direction-value-before-an-upper-case-keyword-kept]
+[fixture:
+multi-line-statements/direction-value-before-a-lower-case-one-tried-first-before-a-later-direction-kept]
+[fixture:
+multi-line-statements/direction-value-after-a-directive-before-a-lower-case-same-value-kept]
+[fixture:
+multi-line-statements/direction-value-before-a-direction-with-a-directive-inside-kept]
 
 A line of `direction` that ends with a `;` that the line rule ignores, as
 `style:#a direction;` does, is joined with one space before the value where no

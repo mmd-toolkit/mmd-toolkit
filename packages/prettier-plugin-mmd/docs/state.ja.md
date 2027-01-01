@@ -3318,8 +3318,9 @@ mermaid.js はその `state` を、方向の文を探した後に読むからで
 [test: state: joins a classDef after a directive and a state inside a composite state]
 
 方向の文では、1 行にすると図か、文の立つ複合状態や領域が別の方向になる所、
-次の行を取り込む所、方向の行が分かれる所で、`direction` と値の間の改行を残し、
-通常の継続の字下げで印字します。
+次の行を取り込む所、方向の行が分かれる所、
+整形ツールが書くのと違う形の語が方向の行になる所で、
+`direction` と値の間の改行を残し、通常の継続の字下げで印字します。
 `direction`、改行、`LR direction TB` は 2 行で印字します。
 mermaid.js が `direction LR direction TB` を方向 `TB` として読むためです。
 mermaid.js は `TB`、`BT`、`RL`、`LR` をこの順に、大文字と小文字を区別せず、
@@ -3342,6 +3343,7 @@ multi-line-statements/direction-value-after-a-directive-before-an-earlier-value-
 [fixture: multi-line-statements/direction-value-tried-first-before-another-joined]
 [fixture: multi-line-statements/direction-value-before-the-same-one-joined]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-before-a-later-direction-joined]
+[fixture: multi-line-statements/direction-value-after-a-directive-before-one-tried-first-before-a-later-direction-joined]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-before-a-later-direction-in-a-composite-state-joined]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-second-body-joined]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-in-a-region-kept]
@@ -3374,6 +3376,24 @@ mermaid.js が行の最後の `direction` を取るからです。
 [fixture: multi-line-statements/direction-value-before-a-split-one-tried-later-joined]
 [fixture: multi-line-statements/direction-value-before-a-split-one-before-a-whole-one-joined]
 [fixture: multi-line-statements/percent-direction-value-before-a-split-one-kept]
+
+1 行にすると mermaid.js が値の行の別の `direction` を読み、
+その `direction` か値が整形ツールの書き方と違う所でも、
+`direction` と値の間の改行は残します。
+`LR direction lr` や `LR DIRECTION LR` のように大文字小文字が違う場合と、
+`LR direc%%{x}%%tion LR` のように中にディレクティブがある場合です。
+整形ツールは向きの行の `direction` を小文字で、値を大文字で印字するので、
+もう一度整形すると、つないだ行が変わります。
+中にディレクティブがある語は、構文エラーにします。
+どの方向の文も同じです。
+`direction`、改行、`LR direction lr` は改行を残します。
+後の行が `LR direction LR` なら 1 行につなぎます。
+
+[fixture: multi-line-statements/direction-value-before-a-lower-case-same-value-kept]
+[fixture: multi-line-statements/direction-value-before-an-upper-case-keyword-kept]
+[fixture: multi-line-statements/direction-value-before-a-lower-case-one-tried-first-before-a-later-direction-kept]
+[fixture: multi-line-statements/direction-value-after-a-directive-before-a-lower-case-same-value-kept]
+[fixture: multi-line-statements/direction-value-before-a-direction-with-a-directive-inside-kept]
 
 `style:#a direction;` のように、`direction` の行が、
 無視される `;` で終わるときは、`direction` と値の間にディレクティブがなければ、

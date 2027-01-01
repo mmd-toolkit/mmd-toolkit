@@ -20154,10 +20154,13 @@ empty line or a line of spaces and tabs follows the directive, except before the
 `}` of braces that hold nothing but directives and before the `{` of a composite
 state (see [Composite states](./state.md#composite-states)); on a `direction`
 line of an agentflow, flowchart, or swimlane diagram; on a `direction` line of a
-class, ER, requirement, or state diagram, where a `;` that the line rule ignores
-stands before the directive; where a whitespace character other than a space and
-a tab stays beside the directive, as U+00A0 does between `accDescr:` and
-`%%{x}%%` with `D` on the next line; where the line also stays without the
+class, ER, requirement, or state diagram, where the rules of that diagram type
+keep it (see [class](./class.md#multi-line-statements), [ER](./er.md#direction),
+[requirement](./requirement.md#direction), and
+[state](./state.md#multi-line-statements)), as where a `;` that the line rule
+ignores stands before the directive; where a whitespace character other than a
+space and a tab stays beside the directive, as U+00A0 does between `accDescr:`
+and `%%{x}%%` with `D` on the next line; where the line also stays without the
 directive; where the joined line would make mermaid.js ignore a `;` that it
 reads now, as `["a:# b;"]` moved onto the line of `x-axis "style" %%{x}%%` (see
 [Lines that hold a `;`](#lines-that-hold-a-)); where a joined line could hold
@@ -20182,6 +20185,9 @@ class/multi-line-statements/direction-value-after-an-ignored-semicolon-and-a-dir
 requirement/direction/value-after-an-ignored-semicolon-and-a-directive-kept]
 [fixture:
 state/multi-line-statements/direction-value-after-an-ignored-semicolon-and-a-directive-kept]
+[fixture: requirement/direction/directive-before-a-lower-case-same-value-kept]
+[fixture:
+state/multi-line-statements/direction-value-after-a-directive-before-a-lower-case-same-value-kept]
 [fixture: flowchart/direction/directive-at-line-end-kept] [fixture:
 flowchart/direction/swimlane-directive-at-line-end-kept] [fixture:
 agentflow/direction/directive-at-line-end-kept] [test: U+00A0 between a keyword

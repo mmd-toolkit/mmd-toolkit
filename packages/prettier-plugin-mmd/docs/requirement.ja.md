@@ -1327,7 +1327,8 @@ mermaid.js は行を読む前にディレクティブを取り除くためです
 
 次の行に書かれた値は、`direction` の後ろに寄せて 1 行にします。
 ただし、下で述べるとおり、1 行にすると別の向きになる所、文が後の行を取り込む所、
-向きの行が分かれる所では改行を残します。
+向きの行が分かれる所、
+整形ツールが書くのと違う形の語が向きの行になる所では改行を残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 `direction` とその値の間の空白とタブに、空白 1 つを与えます。
 Prettier は `return  x` を `return x;` と印字します。
@@ -1391,6 +1392,7 @@ direction/directive-before-an-earlier-value-kept]
 詳しくは [1 行に 1 文](#1-行に-1-文) にあります。
 
 [fixture: direction/value-that-a-later-direction-follows-joined]
+[fixture: direction/directive-before-an-earlier-value-that-a-direction-follows-joined]
 [fixture: direction/value-before-a-percent-line-with-its-value-joined]
 [fixture: direction/value-before-a-percent-line-with-the-joined-value-joined]
 [fixture: direction/value-before-a-percent-line-with-a-third-value-joined]
@@ -1455,6 +1457,22 @@ mermaid.js が行の最後の `direction` を取るからです。
 [fixture: direction/value-before-a-split-one-tried-later-joined]
 [fixture: direction/value-before-a-split-one-before-a-whole-one-joined]
 [fixture: direction/percent-value-before-a-split-one-kept]
+
+1 行にすると mermaid.js が値の行の別の `direction` を読み、
+その `direction` か値が整形ツールの書き方と違う所でも、
+`direction` と値の間の改行は残します。
+`LR direction lr` や `LR DIRECTION LR` のように大文字小文字が違う場合と、
+`LR direc%%{x}%%tion LR` のように中にディレクティブがある場合です。
+整形ツールは向きの行の `direction` を小文字で、値を大文字で印字するので、
+もう一度整形すると、つないだ行が変わります。
+中にディレクティブがある語は、構文エラーにします。
+どの方向の文も同じです。
+`direction`、改行、`LR direction lr` は改行を残します。
+後の行が `LR direction LR` なら 1 行につなぎます。
+
+[fixture: direction/value-before-a-lower-case-same-value-kept]
+[fixture: direction/directive-before-a-lower-case-same-value-kept]
+[fixture: direction/value-before-a-direction-with-a-directive-inside-kept]
 
 コメントか、
 `direction` の行より後の行の始めに立つディレクティブを含む方向の行は、
@@ -1791,8 +1809,9 @@ mermaid.js がディレクティブをコメント行より先に取り除くた
 後の場合は、空白を印字します（[方向](#方向)）。
 その文の `direction` と値の間の改行は、印字した形で数えます。
 無視される `;` のそばのように、ほかの決まりで改行が残る所と、
-1 行にすると後の行を取り込む所か、
-向きの行が分かれる所（[方向](#方向)）では残り、ほかの所では 1 行につなぎます。
+1 行にすると後の行を取り込む所、向きの行が分かれる所、
+整形ツールが書くのと違う形の語が向きの行になる所（[方向](#方向)）では残り、
+ほかの所では 1 行につなぎます。
 ほかの所では、この決まりは何も残さず、
 ほかの決まりで残らない文は 1 行に分けます。
 描きは変わりません。
@@ -2599,7 +2618,8 @@ style の文脈の改行の後で続きます。
 [fixture: multi-line-statements/string-continued-joined]
 
 `direction` と値の間の改行は、1 行にすると別の向きになる所、
-文が後の行を取り込む所、向きの行が分かれる所では残します。
+文が後の行を取り込む所、向きの行が分かれる所、
+整形ツールが書くのと違う形の語が向きの行になる所では残します。
 詳しくは [方向](#方向) にあります。
 
 [fixture: direction/value-before-one-tried-first-kept]
