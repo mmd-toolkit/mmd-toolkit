@@ -19548,6 +19548,16 @@ pie/directives-and-semicolons/touching-each-other-header-line-spaced] [fixture:
 er/directives/touching-each-other-between-statements-spaced] [fixture:
 railroad/global-directives/touching-each-other-call-arguments-spaced]
 
+整形ツールがつなぐ改行と字下げだけが 2 つのディレクティブの間にある場合、
+印字した行では 2 つが接するので、間の空白はその行でこの節が与えるものです。
+`autonumber 5 %%{x}%%` の次の行が `%%{y}%%2` のときは
+`autonumber 5 %%{x}%% %%{y}%%2` と印字し、
+flowchart の `click A call %%{x}%%` の次の行が `%%{y}%%cb()` のときは、
+2 つを接したままにします。
+
+[fixture: sequence/directives/touching-each-other-joined-line-spaced] [fixture:
+flowchart/directives/touching-each-other-joined-line-click-kept]
+
 空白が値に読まれても、mermaid.js が同じ図を描く所では、
 ディレクティブの間も空けます。
 gantt の `todayMarker` と `tickInterval` の値と `dateFormat` の書式の後ろと、

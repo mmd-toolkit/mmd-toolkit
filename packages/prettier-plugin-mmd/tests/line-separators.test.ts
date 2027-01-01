@@ -3723,6 +3723,11 @@ const classLineSeparatorExamples: readonly (readonly [
  */
 const erExamples: readonly (readonly [string, string, string])[] = [
   [
+    "a directive between a comma and a colon of an ER style, before a joined line that U+00A0 indents",
+    "erDiagram\nA\nstyle A x:y, %%{x}%%\n\u00a0:a\n",
+    "erDiagram\n  A\n  style A x:y, %%{x}%%:a\n",
+  ],
+  [
     "U+2028 between the braces of an empty ER block before an unclosed directive that joins a line with a `;`",
     'erDiagram\nA["style:#x"] {\u2028\n} %%{x y\nB["a;b"]\n',
     'erDiagram\n  A["style:#x"] {\u2028\n  } %%{x y\nB["a;b"]\n',

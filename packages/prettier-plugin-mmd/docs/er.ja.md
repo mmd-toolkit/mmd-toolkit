@@ -2827,13 +2827,16 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 `:b` がその値なので、`style A fill: red, : :b` と印字します。
 `style A fill:red,:` のように `:` の後ろに何もないときは、
 後ろに空白を足しません。
-`,` と `:` の間に、周りが空白とタブだけのディレクティブがあれば、
+`,` と `:` の間に、周りが空白、タブ、
+整形ツールがつなぐ改行とその後の字下げだけのディレクティブがあれば、
 文のスタイルを書かれたまま残します。
 
 [fixture: styles-and-classes/style-colon-after-comma-touching]
 [fixture: styles-and-classes/style-colon-after-comma-spaced]
 [fixture: styles-and-classes/style-colon-after-comma-empty-value-and-double-colon]
 [fixture: styles-and-classes/style-colon-after-comma-directive-kept]
+[fixture: styles-and-classes/style-colon-after-comma-directive-joined]
+[test: a directive between a comma and a colon of an ER style, before a joined line that U+00A0 indents]
 
 キーワードや名前の後の空白が改行を取り込んで、
 複数行に書かれた `classDef` と `style` の文は、1 行に印字します。

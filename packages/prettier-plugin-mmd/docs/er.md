@@ -2891,13 +2891,17 @@ as above). `style A fill:red,:b` and `style A fill:red ,  :  b` are printed
 of the empty name and `:b` is its value, so it is printed
 `style A fill: red, : :b`; where nothing follows the `:`, as in
 `style A fill:red,:`, no space is added after it. A directive between the `,`
-and the `:`, with only spaces and tabs around it, leaves the styles of the
-statement as written.
+and the `:`, with only spaces, tabs, and line breaks that the formatter joins,
+with the indentation after them, around it, leaves the styles of the statement
+as written.
 
 [fixture: styles-and-classes/style-colon-after-comma-touching] [fixture:
 styles-and-classes/style-colon-after-comma-spaced] [fixture:
 styles-and-classes/style-colon-after-comma-empty-value-and-double-colon]
-[fixture: styles-and-classes/style-colon-after-comma-directive-kept]
+[fixture: styles-and-classes/style-colon-after-comma-directive-kept] [fixture:
+styles-and-classes/style-colon-after-comma-directive-joined] [test: a directive
+between a comma and a colon of an ER style, before a joined line that U+00A0
+indents]
 
 A `classDef` or `style` statement written over lines, with whitespace after a
 keyword or a name that takes the line break, is printed on one line, as

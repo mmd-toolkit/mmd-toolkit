@@ -19427,6 +19427,16 @@ pie/directives-and-semicolons/touching-each-other-header-line-spaced] [fixture:
 er/directives/touching-each-other-between-statements-spaced] [fixture:
 railroad/global-directives/touching-each-other-call-arguments-spaced]
 
+Where only a line break that the formatter joins, with its indentation, parts
+two directives, they touch on the printed line, and the space between them is
+the one that this section gives on that line: `autonumber 5 %%{x}%%` followed by
+a line `%%{y}%%2` is printed `autonumber 5 %%{x}%% %%{y}%%2`, and the two of
+`click A call %%{x}%%` followed by a line `%%{y}%%cb()` of a flowchart stay
+touching.
+
+[fixture: sequence/directives/touching-each-other-joined-line-spaced] [fixture:
+flowchart/directives/touching-each-other-joined-line-click-kept]
+
 Where the space is read into a value and mermaid.js draws the same figure, the
 directives are spaced too: after the value of `todayMarker` or `tickInterval` or
 the format of `dateFormat` of a Gantt chart, and at the end of a name before its
