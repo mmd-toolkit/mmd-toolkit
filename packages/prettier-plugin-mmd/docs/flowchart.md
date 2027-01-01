@@ -8393,6 +8393,37 @@ style-trailing-whitespace/link-style-blank-stroke-value-escaped-colon-at-end-kep
 [fixture:
 style-trailing-whitespace/link-style-blank-stroke-value-after-colon-at-end-kept]
 
+A directive after such a `stroke:` is printed with the statement. Where
+whitespace stands before or after the directive, mermaid.js reads the value as
+blank, and one space stands before each directive and none after the last:
+`linkStyle default stroke:%%{x}%%` followed by two spaces is printed
+`linkStyle default stroke: %%{x}%%`, and so is that line followed by a form
+feed. Where no whitespace stands, the directive stays touching, as in
+`linkStyle default stroke:%%{x}%%`: the space that is printed before a directive
+elsewhere would make the value blank, and mermaid.js would then take no colour
+of the arrowheads from a later `stroke:` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-value-after-directive-one-space]
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-value-around-directive-one-space]
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-value-between-directives-one-space]
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-value-before-statement-one-space]
+[fixture:
+style-trailing-whitespace/swimlane-link-style-blank-stroke-value-after-directive-one-space]
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-touching-directive-kept]
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-touching-directives-kept]
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-touching-directive-before-semicolon-kept]
+[fixture:
+style-trailing-whitespace/swimlane-link-style-blank-stroke-touching-directive-kept]
+[test: spaces a directive after a blank linkStyle stroke before a form feed]
+
 A `linkStyle` that ends with a backslash keeps the whitespace after it too, as
 one character: `linkStyle default stroke-width:4px\ ` followed by
 `linkStyle 0 stroke:#0f0` keeps the space. Every version of mermaid.js that

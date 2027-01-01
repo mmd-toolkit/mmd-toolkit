@@ -1076,11 +1076,22 @@ export function styleListEdits(
     start = comma + 1
   }
   // The blank value that ends a `linkStyle` has its whitespace after the range
-  // of the statement (see `findStyleStatementEnd`).
+  // of the statement (see `findStyleStatementEnd`). With a directive in it,
+  // one space stands before each directive and none after the last, which is
+  // at the end of what the statement prints.
   if (isLinkStyle) {
-    const end = skipBlanks(source, to, source.text.length)
+    const end = skipBlanksAndRemoved(source, to, source.text.length)
     if (hasBlankStrokeValue(textRead(source, last.range[0], end))) {
-      appendItems(edits, blankValueEdits(source, from, end))
+      const directives = findTriviaBetween(source, to, end)
+      if (directives.length === 0) {
+        const blankEnd = skipBlanks(source, to, source.text.length)
+        appendItems(edits, blankValueEdits(source, from, blankEnd))
+      } else if (!isInStyleRegion(source, from, to, end)) {
+        const replacement = directives
+          .map(({ range }) => ` ${source.text.slice(...range)}`)
+          .join("")
+        edits.push({ range: [to, end], replacement })
+      }
     }
   }
   return edits

@@ -57,6 +57,7 @@ import {
   findTokenStartingAt,
   findTokenEndingBefore,
   findTriviaBetween,
+  isAtLineEnd,
   isWhitespace,
   skipBlanksAndRemoved,
   textRead,
@@ -559,10 +560,26 @@ export function findStyleStatementEnd(
   if (!statement.type.endsWith("LinkStyleStatement")) return statement.range[1]
   // The whitespace after the last style of a `linkStyle` that mermaid.js reads
   // (see `normalizeStyleList`).
-  const tail = skipBlanksAndRemoved(source, last.range[1], written)
+  const tail = skipBlanksAndRemoved(source, last.range[1], source.text.length)
   const styleStart = statement.styles.at(-1)?.range[0] ?? last.range[0]
-  if (hasBlankStrokeValue(textRead(source, styleStart, tail))) {
-    return written
+  const read = textRead(source, styleStart, tail)
+  // A directive after a `stroke:` that ends the styles is printed with this
+  // statement: with one space before it where the value is blank as written,
+  // and touching where it is not, since a space would make it blank (see
+  // `normalizeStyleList`).
+  const directiveFollows =
+    findTriviaBetween(source, last.range[1], tail).length > 0
+  if (hasBlankStrokeValue(read)) {
+    return directiveFollows ? tail : written
+  }
+  if (
+    directiveFollows &&
+    read.endsWith("stroke:") &&
+    // Whitespace of another kind after the directive may be a value that
+    // mermaid.js reads as blank too.
+    (isAtLineEnd(source, tail) || !isWhitespace(source.text.charAt(tail)))
+  ) {
+    return tail
   }
   return Math.max(statement.range[1], endOfJoinedStyle(source, last.range))
 }

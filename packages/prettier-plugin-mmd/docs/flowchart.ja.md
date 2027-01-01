@@ -8738,6 +8738,40 @@ Prettier は CSS の `a { fill: red\u00a0%% c; }`
 [fixture: style-trailing-whitespace/link-style-blank-stroke-value-escaped-colon-at-end-kept]
 [fixture: style-trailing-whitespace/link-style-blank-stroke-value-after-colon-at-end-kept]
 
+そのような `stroke:` の後のディレクティブは、その文と一緒に印字します。
+ディレクティブの前か後に空白があると、mermaid.js は値を空白だけと読むので、
+各ディレクティブの前に空白を 1 つ置き、最後の後には置きません。
+`linkStyle default stroke:%%{x}%%` の後に空白が 2 つある行は
+`linkStyle default stroke: %%{x}%%` と印字し、
+後ろが改ページの文字 (form feed) の行も同じです。
+`linkStyle default stroke:%%{x}%%` のように空白がなければ、
+ディレクティブは接したままにします。
+ほかの所でディレクティブの前に印字する空白を置くと値が空白だけになり、
+mermaid.js が後の `stroke:` から矢印の先の色を取らなくなるからです。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-value-after-directive-one-space]
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-value-around-directive-one-space]
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-value-between-directives-one-space]
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-value-before-statement-one-space]
+[fixture:
+style-trailing-whitespace/swimlane-link-style-blank-stroke-value-after-directive-one-space]
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-touching-directive-kept]
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-touching-directives-kept]
+[fixture:
+style-trailing-whitespace/link-style-blank-stroke-touching-directive-before-semicolon-kept]
+[fixture:
+style-trailing-whitespace/swimlane-link-style-blank-stroke-touching-directive-kept]
+[test: spaces a directive after a blank linkStyle stroke before a form feed]
+
 バックスラッシュで終わる `linkStyle` は、その後の空白も 1 文字として保ちます。
 `linkStyle default stroke-width:4px\ ` の後に、
 `linkStyle 0 stroke:#0f0` がある場合も、その空白を保ちます。

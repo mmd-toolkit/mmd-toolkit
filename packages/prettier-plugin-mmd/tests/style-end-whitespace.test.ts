@@ -460,6 +460,16 @@ describe("the whitespace at the end of a style", () => {
     }
   })
 
+  it("spaces a directive after a blank linkStyle stroke before a form feed", async () => {
+    const written =
+      "flowchart LR\nA-->B\nlinkStyle default stroke:%%{x}%%\u000c\nlinkStyle 0 stroke:#f00\n"
+    const formatted = await formatMermaid(written)
+    expect(formatted).toBe(
+      "flowchart LR\n  A --> B\n  linkStyle default stroke: %%{x}%%\n  linkStyle 0 stroke: #f00\n",
+    )
+    expect(await formatMermaid(formatted), "twice").toBe(formatted)
+  })
+
   it("leaves out the spaces and tabs after the character", async () => {
     for (const [name, character] of unusualWhitespace) {
       const written = `${character} \t `
