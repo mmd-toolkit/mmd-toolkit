@@ -2,6 +2,7 @@ import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import {
   movesFromRightAfterHeader,
+  keepsLineTogether,
   type KeptLines,
   editsChangeSemicolons,
   findSemicolonLines,
@@ -298,6 +299,21 @@ function ignoredAfterBlock(source: Source, end: number): number | undefined {
 }
 
 /**
+ * Whether the printed line of the description block at `start` starts with it:
+ * nothing but directives stands before it on its line, or the statements of that
+ * line do not stay together (see `keepsLineTogether`), so that each starts a
+ * line of its own.
+ */
+function startsPrintedLine(source: Source, start: number): boolean {
+  const line = lineStartOf(source, start)
+  return (
+    findTokensBetween(source, line, start).every(
+      (token) => token.type === "Directive",
+    ) || !keepsLineTogether(source, line)
+  )
+}
+
+/**
  * Reads the parts of a description block whose text the form with the `:` can
  * hold, as `readDescriptionBlock` states, from its range and its text.
  */
@@ -333,29 +349,32 @@ function readBlockText(
   const close = parts.at(-1)
   const inner = parts.slice(open + 1, -1)
 
-  // Where a `;` separates statements, the form with the `:` drops one that ends
-  // it, and a line that the dropped `;` keeps as one is split at a second
-  // formatting. So a block that stands after a statement on its line keeps its
-  // braces there. One that goes below the header of its line does not.
-  const startsItsLine =
-    !diagramBodiesWithSeparatingSemicolons.has(source.root.body.type) ||
-    movesFromRightAfterHeader(source, statement.range[0]) ||
-    findTokensBetween(
-      source,
-      lineStartOf(source, statement.range[0]),
-      statement.range[0],
-    ).every((token) => token.type === "Directive")
+  /**
+   * Whether the block is read as at the start of its line. Where a `;`
+   * separates statements, the form with the `:` drops one that ends it, and a
+   * line that the dropped `;` keeps as one is split at a second formatting. So
+   * a block that stands after a statement on its printed line keeps its braces
+   * there. One that the printer starts a line with does not: the next
+   * formatting reads it at the start of that line.
+   */
+  function startsItsLine(): boolean {
+    return (
+      !diagramBodiesWithSeparatingSemicolons.has(source.root.body.type) ||
+      movesFromRightAfterHeader(source, statement.range[0]) ||
+      startsPrintedLine(source, statement.range[0])
+    )
+  }
 
   /**
    * Whether a token is a `;` that the line rule ignores in the block read
-   * alone. One that ends the text is one that the form with the `:` holds as a
-   * line does; one that the rule ignores for what stands before the block is
-   * read on a line of its own.
+   * alone. The form with the `:` holds such a `;` as a line does, wherever it
+   * stands in the text; one that the rule ignores for what stands before the
+   * block is read on a line of its own.
    */
   function isIgnoredInBlock(token: Token): boolean {
     return (
-      startsItsLine &&
       token.type === "IgnoredSemicolon" &&
+      startsItsLine() &&
       isIgnoredByLineRule(source, token.range[0], ...statement.range)
     )
   }
@@ -379,10 +398,10 @@ function readBlockText(
     textOf(source, close) !== "}" ||
     first === -1 ||
     inner.some(
-      (token, at) =>
+      (token) =>
         token.type !== "RawText" &&
         token.type !== "Directive" &&
-        !(at === last && isIgnoredInBlock(token)),
+        !isIgnoredInBlock(token),
     ) ||
     parts.slice(1, open).some((token) => token.type !== "Directive") ||
     inner[firstToken].range[0] !== value.range[0] ||

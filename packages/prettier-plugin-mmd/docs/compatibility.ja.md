@@ -17200,11 +17200,17 @@ flowchart の `accDescr { a %% style:#x; }` は `accDescr: a %% style:#x`
 この 6 つの図種では、その `;` を除くと行の規則が本文の `;` を無視するときは、
 `;` を残します。
 `accDescr { style:#x y;z; }` は `accDescr: style:#x y;z;` と印字します。
-また、同じ行でブロックの前に文か図のヘッダーがあるときは、
+また、印字した行でブロックの前に文か図のヘッダーがあるときは、
 波括弧を残します（flowchart の `A; accDescr {style:#x;}` と、
 `quadrantChart; accDescr {style:#x;}`）。
 コロンの形ではそこで `;` を除くことになり、
 2 回目の整形が文を別々の行に分けるためです。
+ブロックが始まる行の文を別々の行に分けるときは、
+ブロックは印字した行の先頭になり、
+コロンの形で印字します（[`;` を含む行](#-を含む行)を参照）。
+sequence 図の `participant A; accDescr {style:#x;}` に ` participant B`
+が続く行は、`participant A`、`accDescr: style:#x`、
+`participant B` を 1 行ずつ印字します。
 ER 図では、同じ行の文の後ろにあるブロックは自分の行に移り、
 そこでも `;` を除きます。
 `A accDescr {style:#x;}` は、`A` と、
@@ -17280,9 +17286,18 @@ pie 図では、`accDescr {a%%{init: {}}%%b}` のアクセシブルな説明は�
 `accDescr { a   b style:#x  ;  %%{x}%%  ; }` は
 `accDescr: a b style:#x ; %%{x}%%;` と印字します。
 
-本文の末尾の `;` より前に、行の規則が無視する別の `;` があるブロックも、
-波括弧を残します。
-`accDescr {classDef:#x;style:#y;}` がその例です。
+行の規則が無視する `;` のあとにも本文があるブロックも、コロンの形で印字します。
+コロンで書いた行でも、行の規則は同じ `;` を無視するからです。
+`accDescr {style:#x;y}` は `accDescr: style:#x;y` と、
+`accDescr {classDef:#x;style:#y;}` は `accDescr: classDef:#x;style:#y;`
+と印字します。
+その `;` で終わるブロックと同じく、flowchart、agentflow、シーケンス図、
+quadrant chart、XY chart、swimlane 図では、
+印字した行の前に文か図のヘッダーがあれば波括弧を残します。
+flowchart の `A; accDescr {style:#x;y}` はそのままです。
+XY chart の `line [1]; accDescr {style:#x;y} bar [2]`
+はブロックの前後で行を分けるので、
+ブロックは `accDescr: style:#x;y` と 1 行に印字します。
 
 `;` と `}` の間に U+2028 か U+2029 があるブロックは、
 その `;` が本文を終わらせず、
@@ -17388,8 +17403,28 @@ quadrant/titles-and-accessibility-statements/block-ending-semicolon-after-a-head
 er/accessibility-statements/block-semicolon-before-a-style-statement-kept]
 [fixture:
 flowchart/accessibility-lines/block-ignored-semicolon-after-semicolon-and-hash-kept]
-[fixture: pie/description-blocks/block-two-ignored-semicolons-one-line-kept]
+[fixture: pie/description-blocks/block-two-ignored-semicolons-one-line]
 [fixture: c4/description-blocks/semicolon-in-a-directive-after-the-brace-padded]
+[fixture:
+sequence/multi-line-values/block-ignored-semicolon-before-a-split-statement]
+[fixture:
+sequence/multi-line-values/block-ending-semicolon-before-a-split-statement]
+[fixture:
+sequence/multi-line-values/block-ignored-semicolon-after-a-directive-on-a-split-line]
+[fixture:
+xychart/accessibility-statements/block-ignored-semicolon-before-a-split-statement]
+[fixture:
+xychart/accessibility-statements/block-ending-semicolon-before-a-split-statement]
+[fixture:
+flowchart/accessibility-lines/block-ignored-semicolon-over-lines-after-a-statement]
+[fixture:
+flowchart/accessibility-lines/block-ending-semicolon-over-lines-after-a-statement]
+[fixture:
+agentflow/accessibility/block-ignored-semicolon-over-lines-after-a-statement]
+[fixture:
+sequence/multi-line-values/block-ignored-semicolon-over-lines-before-a-split-statement]
+[fixture:
+quadrant/titles-and-accessibility-statements/block-ignored-semicolon-over-lines-after-a-statement]
 
 ブロックは、`:` を使う形が U+2028 か U+2029 を落とし、
 そのために行の規則が無視する `;` が変わるときも、ブロックのまま残します。

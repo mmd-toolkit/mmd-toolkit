@@ -28771,6 +28771,16 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  accDescr: style:#x\n  %% c\n  %%{x}%%\n  %%{y}%% Boundary(b, "B") {\n    Person(a, "A")\n    accDescr {} }\n',
   ],
   [
+    "c4: ls-between-a-call-and-the-closer-on-its-line",
+    'C4Context\nBoundary(b,"B") {\nPerson(a,"x;")\u2028}',
+    'C4Context\n  Boundary(b, "B") {\n    Person(a, "x;") }\n',
+  ],
+  [
+    "c4: ps-between-a-call-and-the-closer-on-its-line",
+    'C4Context\nBoundary(b,"B") {\nPerson(a,"x;")\u2029}\n',
+    'C4Context\n  Boundary(b, "B") {\n    Person(a, "x;") }\n',
+  ],
+  [
     "c4: ls-directive-line-then-prefix-separated-by-ls",
     'C4Context\naccDescr { style:#x };\u2028%% c\n  %%{x}%%\n  %%{y}%%\u2028Person(a,"A")\n',
     'C4Context\n  accDescr: style:#x\n  %% c\n  %%{x}%%\n  %%{y}%% Person(a, "A")\n',
@@ -48783,16 +48793,31 @@ describe("an ishikawa diagram with a node after a comment that ends at a line se
     [
       "a comment with a `{}` after the `%%`",
       "ishikawa\nR\n  A\n B\n  C\n%%{}%%\u2028 D\n",
-      "ishikawa\nR\n  A\n B\n  C\n    %%{}%%\n  D\n",
+      "ishikawa\nR\n  A\n B\n  C\n  %%{}%%\n  D\n",
     ],
     [
       "a plain comment",
       "ishikawa\nR\n  A\n B\n  C\n%% c\u2028 D\n",
-      "ishikawa\nR\n  A\n B\n  C\n    %% c\u2028 D\n",
+      "ishikawa\nR\n  A\n B\n  C\n  %% c\u2028 D\n",
     ],
   ])("keeps the written indentation: %s", async (_title, input, expected) => {
     const output = await format(input)
     expect(output).toBe(expected)
+    expect(await format(output)).toBe(output)
+    expect(writtenTextKeptUpToSeparators(input, output)).toBe(true)
+  })
+})
+
+/**
+ * A comment line before a node that keeps its written indentation takes the
+ * spaces and tabs of that indentation, and not a U+2028 in it, which would show
+ * as a line break (docs/ishikawa.md, Comments).
+ */
+describe("an ishikawa comment before a node whose indentation holds a line separator", () => {
+  it("a comment before a node with a line separator in its indentation", async () => {
+    const input = "ishikawa\n         R\n A\n%% c\n \u2028 B\n"
+    const output = await format(input)
+    expect(output).toBe("ishikawa\n         R\n A\n  %% c\n \u2028 B\n")
     expect(await format(output)).toBe(output)
     expect(writtenTextKeptUpToSeparators(input, output)).toBe(true)
   })

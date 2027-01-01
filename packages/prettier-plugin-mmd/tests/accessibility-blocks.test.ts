@@ -115,7 +115,7 @@ const cases = [
   {
     name: "accessibility blocks: pie line-separator-before-an-ignored-semicolon-converted",
     input: "pie\naccDescr {\u2028  a style:#x  ; c}\n",
-    output: "pie\n  accDescr { a style:#x ; c}\n",
+    output: "pie\n  accDescr: a style:#x ; c\n",
   },
   {
     name: "accessibility blocks: pie line-separator-that-a-space-would-make-the-line-rule-read-kept",
@@ -2392,7 +2392,7 @@ describe("whitespace at the end of a line and before an ignored semicolon", () =
     async (diagram, header) => {
       await expectFormatted(
         `${header}\naccDescr {a   b style:#x  ; c}\n`,
-        `${header}\n${statementIndent(diagram)}accDescr {a b style:#x ; c}\n`,
+        `${header}\n${statementIndent(diagram)}accDescr: a b style:#x ; c\n`,
       )
     },
   )
