@@ -18,7 +18,7 @@ import {
   isDirectlyInRuleOfText,
 } from "./css-reading.ts"
 import type { Source } from "./source.ts"
-import { isWordCharacter, readArgument } from "./source.ts"
+import { isDigit, isWordCharacter, readArgument } from "./source.ts"
 import { findTags, readAttributeQuotes } from "./tag-attributes.ts"
 
 /** A mapping of the configuration: the keys and values that a setting writes. */
@@ -427,25 +427,54 @@ export function readStyleSheets(source: Source): readonly StyleSheet[] {
   return sheets
 }
 
-/** Whether the value is a list, or a mapping that holds one at any depth. */
-function holdsList(value: unknown): boolean {
-  if (Array.isArray(value)) return true
-  return isMapping(value) && Object.values(value).some(holdsList)
+/**
+ * Whether mermaid.js keeps a string that stands right in `themeVariables`: one
+ * of ASCII letters, digits, and the marks of a color or a length.
+ */
+function isCheckedThemeVariable(value: string): boolean {
+  return [...value].every(
+    (character) =>
+      isDigit(character) ||
+      (character >= "a" && character <= "z") ||
+      (character >= "A" && character <= "Z") ||
+      ' "#%(),.;'.includes(character),
+  )
+}
+
+/**
+ * Whether a theme variable holds CSS that mermaid.js writes into the style
+ * sheet without the check that it makes of a string right in `themeVariables`:
+ * a list, or a string inside a mapping that would not pass that check.
+ */
+function holdsUncheckedCss(variable: unknown): boolean {
+  if (Array.isArray(variable)) return true
+  return (
+    isMapping(variable) &&
+    Object.values(variable).some((value) =>
+      typeof value === "string"
+        ? !isCheckedThemeVariable(value)
+        : holdsUncheckedCss(value),
+    )
+  )
 }
 
 /**
  * Whether the settings can give the figure CSS that `readStyleSheets` does not
- * read: settings that are not read here (see `mayMisreadSettings`), a list in
- * `themeVariables`, whose items mermaid.js writes into the
- * style sheet without the check that it makes of a string, and a `fontFamily`
- * list, which mermaid.js copies into `themeVariables` and keeps there under a
- * `theme` (docs/compatibility.md, Runs of whitespace in a text that are drawn
- * the same).
+ * read: settings that are not read here (see `mayMisreadSettings`), theme
+ * variables that mermaid.js does not check (see `holdsUncheckedCss`), and a
+ * `fontFamily` list, which mermaid.js copies into `themeVariables` and keeps
+ * there under a `theme` (docs/compatibility.md, Runs of whitespace in a text
+ * that are drawn the same).
  */
 export function mayHoldUnreadCss(source: Source): boolean {
   if (mayMisreadSettings(source)) return true
   const { fontFamily, themeVariables } = findConfiguration(source)
-  return Array.isArray(fontFamily) || holdsList(themeVariables)
+  return (
+    Array.isArray(fontFamily) ||
+    Array.isArray(themeVariables) ||
+    (isMapping(themeVariables) &&
+      Object.values(themeVariables).some(holdsUncheckedCss))
+  )
 }
 
 /**

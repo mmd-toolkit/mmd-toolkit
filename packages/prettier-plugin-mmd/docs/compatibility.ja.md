@@ -11568,8 +11568,11 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
   リストの波括弧は調べません。
 
-  `themeVariables` の中のリストは、mermaid.js が文字列にかける確認を受けずに、
+  `themeVariables` の中のリストと、`cynefin` の `textColor` のような、
+  その中のマッピングにある文字列は、
+  `themeVariables` のすぐ下の文字列に mermaid.js がかける確認を受けずに、
   スタイルシートに届くことがあります。
+  その確認は、英字、数字、空白、`"#%(),.;` のほかの文字を持つ文字列を捨てます。
   最上位の `fontFamily` のリストは `themeVariables` に写され、
   `theme` があるとスタイルシートに届きます。
   `"theme": "forest"` の下では、
@@ -11578,12 +11581,14 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   その一部では、`"gantt": {"theme": "forest"}` のような、
   図の種類ごとの `theme` でも同じです。
   どの `theme` が数えられるかと、
-  こうしたリストがスタイルシートのどの規則に届くかは読まないので、
-  設定にリストがあるときは、`theme` がなくても、連なりを書かれたまま残します。
+  こうしたリストと文字列がスタイルシートのどの規則に届くかは読まないので、
+  設定にこうしたリストか、その確認なら捨てられる文字列があるときは、
+  `theme` がなくても、連なりを書かれたまま残します。
 
   [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-font-family-kept]
   [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-font-family-with-a-theme-kept]
   [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-theme-variables-kept]
+  [fixture: cynefin/domains-and-items/item-runs-under-a-nested-theme-variable-kept]
 
   最上位の `fontFamily` がプロパティを宣言するときは、
   その隣に `themeVariables` の `fontFamily` があっても、
@@ -14525,10 +14530,10 @@ mermaid.js は、クラスのテキストを、中の空白とタブの連なり
 を参照してください。
 設定がここで読めないとき（フロントマターのキー `[x]` や、
 リストの上のマッピング）や、
-設定が `themeVariables` の中のリストか `fontFamily` のリストを持つときは、
-そこにセレクターがありうるので、セレクターがあるときと同じく、
-クラスのテキストを書かれたまま残します。
-そのリストについては、
+設定が `themeVariables` の中のリストか `fontFamily` のリストのような、
+ここで読まない CSS を持つときは、そこにセレクターがありうるので、
+セレクターがあるときと同じく、クラスのテキストを書かれたまま残します。
+読まない CSS については、
 [同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
 対象にする版は、`[class*="c d"]` の下で、block 図を、
@@ -15090,9 +15095,9 @@ Venn 図の `style` では、セレクターが `stroke` 属性を比べると�
 `style A fill: "#ABC"` は最初の整形で `style A fill: #abc` と印字します。
 設定がここで読めないとき（フロントマターのキー `[x]` や、
 リストの上のマッピング）や、
-設定が `themeVariables` の中のリストか `fontFamily` のリストを持つときは、
-そこにセレクターがありうるので、セレクターがあるときと同じく、
-色を書かれたまま残します。
+設定が `themeVariables` の中のリストか `fontFamily` のリストのような、
+ここで読まない CSS を持つときは、そこにセレクターがありうるので、
+セレクターがあるときと同じく、色を書かれたまま残します。
 
 [fixture: sequence/colors/rect-color-kept-under-frontmatter-not-read-here]
 [fixture: flowchart/colors/colors-kept-under-frontmatter-not-read-here]

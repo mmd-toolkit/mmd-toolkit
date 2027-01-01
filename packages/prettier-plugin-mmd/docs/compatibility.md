@@ -11480,15 +11480,18 @@ These stay as written:
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
   It does not check the braces of a list.
 
-  A list in `themeVariables` can reach the style sheet, without the check that
-  mermaid.js makes of a string there, and a `fontFamily` list at the top level
-  is copied into `themeVariables` and reaches it under a `theme`: under
-  `"theme": "forest"`, a `fontFamily` of `["arial; white-space: pre"]` draws the
-  runs of a Gantt title in some versions that count. In some of them, the
-  `theme` of one diagram type, as in `"gantt": {"theme": "forest"}`, does so
-  too. Which `theme` counts and which rules of the style sheet such a list
-  reaches is not read, so where the settings hold one, the runs stay as written,
-  also without a `theme`.
+  A list in `themeVariables`, or a string in a mapping there, as `textColor` of
+  `cynefin`, can reach the style sheet without the check that mermaid.js makes
+  of a string right in `themeVariables`, which drops one with a character other
+  than a letter, a digit, a space, and `"#%(),.;`. A `fontFamily` list at the
+  top level is copied into `themeVariables` and reaches it under a `theme`:
+  under `"theme": "forest"`, a `fontFamily` of `["arial; white-space: pre"]`
+  draws the runs of a Gantt title in some versions that count. In some of them,
+  the `theme` of one diagram type, as in `"gantt": {"theme": "forest"}`, does so
+  too. Which `theme` counts and which rules of the style sheet such a list or
+  string reaches is not read, so where the settings hold such a list, or such a
+  string that the check would drop, the runs stay as written, also without a
+  `theme`.
 
   [fixture:
   gantt/titles-and-sections/title-runs-under-a-list-of-font-family-kept]
@@ -11496,6 +11499,8 @@ These stay as written:
   gantt/titles-and-sections/title-runs-under-a-list-of-font-family-with-a-theme-kept]
   [fixture:
   gantt/titles-and-sections/title-runs-under-a-list-of-theme-variables-kept]
+  [fixture:
+  cynefin/domains-and-items/item-runs-under-a-nested-theme-variable-kept]
 
   A top-level `fontFamily` that declares the property keeps the runs as written
   also where the settings give a `themeVariables.fontFamily` beside it: with
@@ -14534,8 +14539,8 @@ to it
 ([Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
 [Mindmap texts that are drawn the same](#mindmap-texts-that-are-drawn-the-same)).
 Where the settings cannot be read here (a frontmatter key `[x]`, or a mapping
-over a list), or the settings hold a list in `themeVariables` or a `fontFamily`
-list
+over a list), or the settings hold CSS that is not read, as a list in
+`themeVariables` or a `fontFamily` list
 ([Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 a selector may stand in them, so the class texts are kept as where one stands.
 The versions that count draw a block differently for the two texts under
@@ -15059,9 +15064,9 @@ are the colors of `stroke` and `fill` where the selector compares the `stroke`
 attribute. The same rule applies when a value loses its quotes. Without such a
 selector, `style A fill: "#ABC"` is printed `style A fill: #abc` on the first
 pass. Where the settings cannot be read here (a frontmatter key `[x]`, or a
-mapping over a list), or the settings hold a list in `themeVariables` or a
-`fontFamily` list, a selector may stand in them, so the colors are kept as where
-one stands.
+mapping over a list), or the settings hold CSS that is not read, as a list in
+`themeVariables` or a `fontFamily` list, a selector may stand in them, so the
+colors are kept as where one stands.
 
 [fixture: sequence/colors/rect-color-kept-under-frontmatter-not-read-here]
 [fixture: flowchart/colors/colors-kept-under-frontmatter-not-read-here]
