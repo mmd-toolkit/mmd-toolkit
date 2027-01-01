@@ -283,13 +283,13 @@ export function printWrittenLines(
   // Where each line so far starts, and how many levels it takes.
   const lineStarts = [start]
   const levels = [0]
-  // The comment lines that stand before a value whose column is part of it.
-  const linesBeforeValues = new Map(
+  // The columns of the comment lines before a value whose column is part of it.
+  const columnsBeforeValues = new Map(
     findCommentLines(source, start, end)
       .filter(({ nextStart, column }) =>
         isColumnOfValue(source, nextStart, column.length),
       )
-      .map((commentLine) => [commentLine.start, commentLine]),
+      .map((line) => [line.start, line.column]),
   )
   for (const [index, writtenLine] of later.entries()) {
     const lineStart = lineBreak + 1
@@ -309,10 +309,11 @@ export function printWrittenLines(
     // A line after the statement is none of its lines.
     const isAfterStatement =
       lineStart + from >= statementEnd && !isOnlySemicolons(rest)
-    const beforeValue = linesBeforeValues.get(lineStart)
-    if (beforeValue !== undefined) {
-      const text = line.slice(beforeValue.textStart - lineStart)
-      parts.push(literalline, replaceEndOfLine(beforeValue.column + text))
+    const columnBeforeValue = columnsBeforeValues.get(lineStart)
+    if (columnBeforeValue !== undefined) {
+      // The printer of the diagram may have moved the line already.
+      const text = line.trimStart()
+      parts.push(literalline, replaceEndOfLine(columnBeforeValue + text))
     } else if (
       rest === "" ||
       isAfterStatement ||
