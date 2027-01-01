@@ -1422,11 +1422,13 @@ exchanged, since removing the whitespace changes the accessible text in every
 version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Where a directive stands between `accDescr` and `{`, that part stays as written.
-So does that part of every block in a diagram that holds `style` or `classDef`
-and a `:`, a `#`, and a `;` in this order, since joining lines can change which
-`;` the line rule of mermaid.js ignores. The whole diagram counts, not only the
-line that a join makes, since formatting moves other statements onto and off
-that line.
+So does that part of every block where the text from `eventmodeling` to the end
+of the last statement holds `style` or `classDef` and a `:`, a `#`, and a `;` in
+this order, since joining lines can change which `;` the line rule of mermaid.js
+ignores. All of that text counts, not only the line that a join makes, since
+formatting moves other statements onto and off that line. A comment after the
+last statement does not count: a `;` that a join can newly make the rule ignore
+there is in the comment, which mermaid.js does not read.
 
 The Db of mermaid.js holds the description with its whitespace, so this is an
 exception of the kind that changes the Db and not what is read from the figure:
@@ -1461,8 +1463,14 @@ eventmodeling/description-blocks/description-head-style-line-with-directive-head
 [fixture:
 eventmodeling/description-blocks/description-head-style-line-with-directive-break]
 [fixture:
-eventmodeling/description-blocks/description-head-style-after-the-block] [test:
-the head of an accDescr block on a style line with U+2028]
+eventmodeling/description-blocks/description-head-style-after-the-block]
+[fixture:
+eventmodeling/description-blocks/description-head-style-comment-before-the-header]
+[fixture:
+eventmodeling/description-blocks/description-head-style-comment-between-statements]
+[fixture:
+eventmodeling/description-blocks/description-head-style-comment-after-the-last-statement]
+[test: the head of an accDescr block on a style line with U+2028]
 
 [fixture:
 eventmodeling/description-blocks/description-closer-column-normalized-by-setter]

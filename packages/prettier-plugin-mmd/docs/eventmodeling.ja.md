@@ -1507,11 +1507,14 @@ mermaid.js はキーワードと波括弧を説明に読み込み、
 を参照）。
 `accDescr` と `{` の間にディレクティブがあるときは、
 その部分を書かれたまま残します。
-`style` か `classDef` を持ち、`:`、`#`、`;` がこの順にある図では、
-すべてのブロックのその部分を残します。
+`eventmodeling` から最後の文の終わりまでの文章が、`style` か `classDef` を持ち、
+`:`、`#`、`;` がこの順にあるときは、すべてのブロックのその部分を残します。
 行をつなぐと、mermaid.js の行の規則が無視する `;` が変わりうるためです。
 整形はほかの文をその行に移したり行から出したりするので、
-つないでできる行だけでなく、図の全体を見ます。
+つないでできる行だけでなく、その文章の全体を見ます。
+最後の文より後のコメントは数えません。
+そこで行をつないで新しく無視されうる `;` はコメントの中のもので、
+mermaid.js はコメントを読まないからです。
 
 mermaid.js の Db は説明を空白ごと持つので、これは Db を変え、
 図から読まれるものは変えない種類の例外です。
@@ -1543,6 +1546,9 @@ eventmodeling/description-blocks/description-whitespace-only-spaces-one-space]
 [fixture: eventmodeling/description-blocks/description-head-style-line-with-directive-head]
 [fixture: eventmodeling/description-blocks/description-head-style-line-with-directive-break]
 [fixture: eventmodeling/description-blocks/description-head-style-after-the-block]
+[fixture: eventmodeling/description-blocks/description-head-style-comment-before-the-header]
+[fixture: eventmodeling/description-blocks/description-head-style-comment-between-statements]
+[fixture: eventmodeling/description-blocks/description-head-style-comment-after-the-last-statement]
 [test: the head of an accDescr block on a style line with U+2028]
 
 [fixture: eventmodeling/description-blocks/description-closer-column-normalized-by-setter]
