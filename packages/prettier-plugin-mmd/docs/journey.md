@@ -520,14 +520,18 @@ one that stays, as `B: # d`, since the diagram does not show how many there are
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). Where another
 character follows on the line, the line is printed as written, since the
 whitespace is read together with it. A `%%` that starts no directive is data, so
-`A:   %% e` is printed `A: %% e`.
+`A:   %% e` is printed `A: %% e`. A closed directive that touches the colon,
+with only spaces, tabs, and directives after it on the line, takes that one
+space before it: `A:%%{x}%%` with a space at its end is printed `A: %%{x}%%`,
+which every version that counts draws the same.
 
 [fixture: task-data/whitespace-only-data] [fixture:
 task-data/whitespace-only-data-then-comment] [fixture:
 task-data/whitespace-only-data-then-directive] [fixture:
 task-data/whitespace-only-data-then-unclosed-directive-kept] [fixture:
 task-data/whitespace-only-data-then-percent-text] [fixture:
-task-data/whitespace-then-comment-mark-in-score-kept]
+task-data/whitespace-then-comment-mark-in-score-kept] [fixture:
+task-data/whitespace-only-data-after-a-directive]
 
 Data of whitespace only that holds a whitespace character that is no space or
 tab, such as a no-break space, U+3000, U+2028, or U+2029, is printed as one
@@ -766,31 +770,29 @@ a journey title]
 A `title` that no declared `white-space` reaches, and whose text ends with a `;`
 that the line rule ignores, is printed as the title of the other diagram types
 is (see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)): the
-spaces and tabs before the `;` are left out, and the runs of the text are one
-space. The `;` is left out too where only spaces, tabs, and directives follow it
-and no `%%` stands before it in the title: a directive is then one space after
-the text where the source has spaces or tabs between the `;` and it, and touches
-the text where it has none. Where a comment follows the `;`, the `;` stays, and
-what follows it is one space after it where the source has spaces or tabs
-between them, and touches it where it has none. The `#` of `style:#x` starts the
-comment of the line, which holds the `;` and what follows it, so a `%%` after
-the `;` is part of that comment and starts none. `title a   b style:#x  ;` is
-printed `title a b style:#x`, `title a   b style:#x  ;  %%{x}%%` is printed
-`title a b style:#x %%{x}%%`, `title a   b style:#x  ;  %% c` is printed
-`title a b style:#x; %% c`, `title a   b style:#x  ;%% c` is printed
-`title a b style:#x;%% c`, and `title a   b style:#x  ;%%{x}%%%%{y}%%` is
-printed `title a b style:#x%%{x}%%%%{y}%%`. A directive that holds a `;` is
-placed the same way: `title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%` is
-printed `title a b style:#x %%{init: {"a": "b;c"}}%%`. A directive between the
-text and the `;` is a directive at the end of the text:
+spaces and tabs before the `;` and after it at the end of the line are left out,
+the runs of the text are one space, and what follows the `;` is placed as it is
+after the `;` of the other titles: a directive or a comment is one space after
+it where the source has spaces or tabs between them, and touches it where it has
+none. The `#` of `style:#x` starts the comment of the line, which holds the `;`
+and what follows it, so a `%%` after the `;` is part of that comment and starts
+none. `title a   b style:#x  ;` is printed `title a b style:#x;`,
+`title a   b style:#x  ;  %%{x}%%` is printed `title a b style:#x; %%{x}%%`,
+`title a   b style:#x  ;  %% c` is printed `title a b style:#x; %% c`,
+`title a   b style:#x  ;%% c` is printed `title a b style:#x;%% c`, and
+`title a   b style:#x  ;%%{x}%%%%{y}%%` is printed
+`title a b style:#x;%%{x}%%%%{y}%%`. A directive that holds a `;` is placed the
+same way: `title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%` is printed
+`title a b style:#x; %%{init: {"a": "b;c"}}%%`. A directive between the text and
+the `;` is a directive at the end of the text:
 `title a   b style:#x  %%{x}%%  ;` is printed `title a b style:#x %%{x}%%;`. A
 directive inside the text keeps the runs: `title a   b %%{x}%% c style:#x  ;` is
 printed `title a   b %%{x}%% c style:#x;`. The spaces and tabs between the text
 of a title and its `#` are one space whether or not a `;` follows:
 `title a #b style:#x  ;` and `title a  #b style:#x  ;` are printed
-`title a #b style:#x`. Where only spaces and tabs stand between `title` and the
+`title a #b style:#x;`. Where only spaces and tabs stand between `title` and the
 `#`, they stay, as they do without a `;`: `title   #b style:#x ;` is printed
-`title   #b style:#x`. A `;` that stands next to another `;`, with only
+`title   #b style:#x;`. A `;` that stands next to another `;`, with only
 whitespace and directives between them, is the one that the rule ignores, and
 the line stays as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)):
@@ -846,11 +848,11 @@ a journey title, with a directive after the last]
 Where a declared `white-space` reaches the title, the spaces and tabs before
 that `;` and after it stay as written: mermaid.js removes the `;` and reads what
 stands on both sides of it as the end of the title, which draws them. With such
-a declaration, `accDescr {style:#x} title x  ;  ` is not changed. After a `#`
+a declaration, `accDescr {style:#x;} title x  ;  ` is not changed. After a `#`
 that starts a comment in the title, the `;` and the whitespace beside it are in
 that comment, so they are printed as without the declaration, and only the
 whitespace before the `#` stays: `title a   b style:#x  ;  ` is printed
-`title a   b style:#x`.
+`title a   b style:#x;`.
 
 [fixture:
 titles-and-sections/title-white-space-blanks-around-ignored-semicolon-kept]
