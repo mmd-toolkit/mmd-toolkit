@@ -915,9 +915,10 @@ function addNameDotRules(
  * The starts of the atoms before which a U+2028 or a U+2029 is printed as
  * spaces are, although the mark after it is none after which mermaid.js reads
  * the character so everywhere (see `startsMark`): the first `~` of each generic
- * type before `end`, the annotation of a class, and the `{` of a class or a
- * namespace. A class diagram is drawn the same before these marks with and
- * without the character (docs/class.md, Whitespace between tokens).
+ * type before `end`, the annotation of a class, the `{` of a class or a
+ * namespace, and the arrow of a relation. A class diagram is drawn the same
+ * before these marks with and without the character (docs/class.md,
+ * Whitespace between tokens).
  */
 function findSpacedSeparatorGaps(
   source: Source,
@@ -932,6 +933,7 @@ function findSpacedSeparatorGaps(
   }
   if (node.type === "ClassNamespaceStatement")
     starts.push(findNamespaceOpening(source, node).range[0])
+  if (node.type === "ClassRelationStatement") starts.push(node.arrow.range[0])
   return new Set(
     starts.filter((start) => {
       const before = expectToken(

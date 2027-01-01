@@ -1024,7 +1024,7 @@ mermaid.js は、U+2028 か U+2029 が切るディレクティブを、mindmap �
 クラスの行のほかでは拒否します（`a[t %%{init: {`、U+2028、
 `}}%% u]` は変えません。形のテキストは書かれたまま残るので、`a[  t %%{init: {`、
 U+2028、`}}%% u  ]` の中の空白も変えません。[形](#形)を参照）。
-クラスの行では、最初のディレクティブの前の空白とタブを空白 1 つにして、
+クラスの行では、どのディレクティブの前の空白とタブも空白 1 つにして、
 行末の空白とタブを落とします。
 どちらも `class` 属性の空白でしかないためです。
 `:::c`、空白 2 つ、`%%{init: {`、U+2028、`}}%%`、空白 2 つは、
@@ -1082,7 +1082,7 @@ U+2029 があるときも、書かれたまま残ります。
 [fixture: directives/between-nodes] [fixture: directives/before-the-header]
 [fixture: directives/after-the-header-on-the-same-line]
 [fixture: directives/after-the-header-touching]
-[fixture: directives/after-a-shape]
+[fixture: directives/after-a-shape] [fixture: directives/after-a-directive]
 [test: U+2003 after the directive that follows a shape of a mindmap node]
 [test: a no-break space after the directive that follows an icon of a mindmap node]
 [test: U+2003 after the directive of a bare mindmap node]

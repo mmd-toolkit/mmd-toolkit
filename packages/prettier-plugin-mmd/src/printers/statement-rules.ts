@@ -1513,7 +1513,9 @@ function collectPlaceEdits(
  * from the first whitespace that an edit replaces, is an atom of its own: an
  * atom that has a replacement is not formatted further, so the text before it,
  * which may hold a data block (see `formatDataBlocks`), stays in an atom that
- * has none (docs/kanban.md, Data blocks).
+ * has none (docs/kanban.md, Data blocks). A directive that stands before the
+ * text that the directives at the end close does not keep them from being
+ * spaced; `textEdits` are the edits of what stands before them.
  */
 export function keptWithDirectiveEnd(
   source: Source,
@@ -1523,8 +1525,21 @@ export function keptWithDirectiveEnd(
   textEdits: readonly TextEdit[] = [],
 ): AtomLayout {
   const layout = keptWithEdits(source, start, end, textEdits)
-  if (!endsWithDirectives(source, [start, end])) return layout
-  let edits = collectTextEndEdits(source, start, end, "kept")
+  const lastText = findLastTextStart(source, [start, end])
+  // A `;` or a line terminator before that directive keeps the line too.
+  const before = textRead(source, start, lastText)
+  if (
+    [";", "\n", "\r", "\u2028", "\u2029"].some((c) => before.includes(c)) ||
+    !endsWithDirectives(source, [lastText, end])
+  )
+    return layout
+  let edits = collectTextEndEdits(source, lastText, end, "kept").filter(
+    (edit) =>
+      textEdits.every(
+        (text) =>
+          edit.range[1] <= text.range[0] || edit.range[0] >= text.range[1],
+      ),
+  )
   if (gapBeforeFirstDirective === "oneSpace") {
     // A no-break space and the like looks like a space, so the gap before the
     // first directive is one space also where it holds one.
@@ -1557,6 +1572,26 @@ export function keptWithDirectiveEnd(
     sorted.filter((edit) => edit.range[0] >= endStart),
   )
   return { ...layout, atoms: [...head, ...tail] }
+}
+
+/**
+ * Where the last text of `[start, end)` starts: after the last directive or
+ * comment that something stands behind other than spaces, tabs, and the
+ * directives that end the range.
+ */
+function findLastTextStart(source: Source, [start, end]: Range): number {
+  const trivia = findTriviaBetween(source, start, end)
+  let index = trivia.length - 1
+  let position = end
+  while (
+    index >= 0 &&
+    trivia[index].type === "Directive" &&
+    [...source.text.slice(trivia[index].range[1], position)].every(isSpaceOrTab)
+  ) {
+    position = trivia[index].range[0]
+    index--
+  }
+  return index < 0 ? start : trivia[index].range[1]
 }
 
 /** The text from `start` to `end` as written, but for `edits`. */

@@ -1395,18 +1395,19 @@ of a column] [test: kanban icon line: U+2028 inside the directive of a card]
 trailing-whitespace/directive-inside-shape-end-blanks-dropped] [fixture:
 trailing-whitespace/directives-bare-id-kept] [fixture:
 trailing-whitespace/column-directive-spaces-kept] [fixture:
-trailing-whitespace/decoration-directives-end] [test: kanban class line: U+3000
-and spaces after the directive of a card] [test: kanban class line: a comment
-and spaces after the directive of a card] [test: kanban class line: a no-break
-space before the directive of a card] [test: kanban class line: a directive with
-a semicolon of a card] [test: kanban icon line: U+3000 and spaces after the
-directive of a card] [test: kanban icon line: a comment and spaces after the
-directive of a card] [test: kanban icon line: a no-break space before the
-directive of a card] [test: kanban icon line: a directive with a semicolon of a
-card] [test: kanban icon line: a directive with a line break of a card] [test:
-kanban class line: a directive with a line break of a card] [test: kanban class
-line: U+3000 before the directive of a card] [test: kanban class line: tabs
-around the directive of a card] [test: kanban class line: a directive that
+trailing-whitespace/decoration-directives-end] [fixture:
+trailing-whitespace/directives-after-a-directive] [test: kanban class line:
+U+3000 and spaces after the directive of a card] [test: kanban class line: a
+comment and spaces after the directive of a card] [test: kanban class line: a
+no-break space before the directive of a card] [test: kanban class line: a
+directive with a semicolon of a card] [test: kanban icon line: U+3000 and spaces
+after the directive of a card] [test: kanban icon line: a comment and spaces
+after the directive of a card] [test: kanban icon line: a no-break space before
+the directive of a card] [test: kanban icon line: a directive with a semicolon
+of a card] [test: kanban icon line: a directive with a line break of a card]
+[test: kanban class line: a directive with a line break of a card] [test: kanban
+class line: U+3000 before the directive of a card] [test: kanban class line:
+tabs around the directive of a card] [test: kanban class line: a directive that
 touches the text of a card] [test: kanban class line: two directives of a card]
 [test: a whitespace character that is no space or tab after the directive of a
 kanban class line] [test: kanban icon line: U+3000 before the directive of a

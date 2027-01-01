@@ -3710,6 +3710,16 @@ const classLineSeparatorExamples: readonly (readonly [
     'classDiagram\n  class A["direction LR"]\u2028{ }\n',
   ],
   [
+    "U+2028 before the arrow of a relation",
+    "classDiagram\nA\u2028<|-- B\n",
+    "classDiagram\n  A <|-- B\n",
+  ],
+  [
+    "U+2029 before the arrow of a relation behind a cardinality",
+    'classDiagram\nA "1"\u2029*-- "2" B\n',
+    'classDiagram\n  A "1" *-- "2" B\n',
+  ],
+  [
     "U+2028 and a directive before a generic type",
     "classDiagram\nclass A\u2028%%{x}%%~T~\n",
     "classDiagram\n  class A\u2028%%{x}%%~T~\n",
@@ -52754,8 +52764,8 @@ const mindmapClassLineForms = [
   [":::c  {d}\u00a0", ":::c {d}\u00a0"],
   [":::c  {d}  %% c  ", ":::c {d}  %% c"],
   [":::c  {d}%% c", ":::c {d}%% c"],
-  [":::c  {d}  %%{y}%%  ", ":::c {d}  %%{y}%%"],
-  [":::c  %%{y}%%  {d}  ", ":::c %%{y}%%  {d}"],
+  [":::c  {d}  %%{y}%%  ", ":::c {d} %%{y}%%"],
+  [":::c  %%{y}%%  {d}  ", ":::c %%{y}%% {d}"],
   [":::c  {d} d", ":::c {d} d"],
 ] as const
 

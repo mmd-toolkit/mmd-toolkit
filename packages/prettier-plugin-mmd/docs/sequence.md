@@ -2504,27 +2504,25 @@ characters as escapes too (see
   every rule of mermaid.js (`class A`, U+2028, and ` direction LR` is one name,
   while `class A`, a line break, and ` direction LR` is a statement and a
   direction). The gap before the `{` of a requirement or element body is printed
-  as any other (see [Bodies](./requirement.md#bodies)), and so, in a class
-  diagram, are the gaps before the `<<` of an annotation, before the `{` of a
-  class or a namespace, and before the first `~` of a generic type in any
-  statement (see
-  [Whitespace between tokens](./class.md#whitespace-between-tokens)). Before
-  another `{`, it stays (`accDescr`, U+2028, and `{ direction RL }` is drawn
-  differently with a space in every version that counts in a class diagram, and
-  in some of them in a requirement diagram) and before any other character that
-  is no mark and no word, where a directive stands in the gap, and where the
-  line rule that ignores a `;` reads the gap between a `:` and a `#`
-  (`mystyle :`, U+2028, and `x:#y;#z` in a timeline is drawn differently with a
-  space in every version that counts that accepts it; see
-  [Semicolons](./flowchart.md#semicolons)). A gap before a mark stays as written
-  too where, in a C4, class, or state diagram, or in a `style` or a `classDef`
-  statement of an ER diagram, `direction`, whitespace, and a direction value of
-  the diagram type follow the gap with no other U+2028 or U+2029 between, also
-  inside words and where a directive splits `direction`. The direction line
-  takes the whole line from the last U+2028 or U+2029 before `direction`, so a
-  space in place of the character gives it the text before the gap too: a C4
-  `accTitle`, U+2028, and `: direction LR` is then rejected, and `class A`,
-  U+2028, and `["x direction LR"]`, and `state`, U+2028, and
+  as any other (see [Bodies](./requirement.md#bodies)), and so are the gaps
+  before the marks of a class declaration and before the arrow of a relation
+  that [Whitespace between tokens](./class.md#whitespace-between-tokens) of a
+  class diagram names. Before another `{`, it stays (`accDescr`, U+2028, and
+  `{ direction RL }` is drawn differently with a space in every version that
+  counts in a class diagram, and in some of them in a requirement diagram) and
+  before any other character that is no mark and no word, where a directive
+  stands in the gap, and where the line rule that ignores a `;` reads the gap
+  between a `:` and a `#` (`mystyle :`, U+2028, and `x:#y;#z` in a timeline is
+  drawn differently with a space in every version that counts that accepts it;
+  see [Semicolons](./flowchart.md#semicolons)). A gap before a mark stays as
+  written too where, in a C4, class, or state diagram, or in a `style` or a
+  `classDef` statement of an ER diagram, `direction`, whitespace, and a
+  direction value of the diagram type follow the gap with no other U+2028 or
+  U+2029 between, also inside words and where a directive splits `direction`.
+  The direction line takes the whole line from the last U+2028 or U+2029 before
+  `direction`, so a space in place of the character gives it the text before the
+  gap too: a C4 `accTitle`, U+2028, and `: direction LR` is then rejected, and
+  `class A`, U+2028, and `["x direction LR"]`, and `state`, U+2028, and
   `"direction LR" as A`, are drawn differently. An ER diagram reads the marks of
   a `style` and a `classDef` statement after the direction line, so with a space
   `style A x:y,`, U+2028, and `:direction LR` is read as a direction line. The

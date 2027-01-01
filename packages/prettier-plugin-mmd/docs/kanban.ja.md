@@ -1541,6 +1541,7 @@ mindmap がこの隙間を空白 1 つにするのは、その文字が空白に
 [fixture: trailing-whitespace/directives-bare-id-kept]
 [fixture: trailing-whitespace/column-directive-spaces-kept]
 [fixture: trailing-whitespace/decoration-directives-end]
+[fixture: trailing-whitespace/directives-after-a-directive]
 [test: kanban class line: U+3000 and spaces after the directive of a card]
 [test: kanban class line: a comment and spaces after the directive of a card]
 [test: kanban class line: a no-break space before the directive of a card]
