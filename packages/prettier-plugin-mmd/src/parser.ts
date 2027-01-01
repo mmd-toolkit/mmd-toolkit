@@ -19,7 +19,7 @@ import {
   breakRailroadCallLines,
   simplifyRailroadRules,
 } from "./printers/railroad-layout.ts"
-import { spaceSeparatorsBeforeJoins } from "./printers/separators-before-joins.ts"
+import { writeSeparatorsAsSpaces } from "./printers/separators-as-spaces.ts"
 import type { DiagramPrinter, DiagramTextRules } from "./printers/index.ts"
 import { diagramPrinters, diagramTextRules } from "./printers/index.ts"
 import type { Source } from "./printers/source.ts"
@@ -140,10 +140,11 @@ function prepareDocument(
     titled,
     trimSemicolonsAfterEmptyStyles(titled.source),
   )
-  // A separator beside a line feed that is joined after a directive is printed
-  // as a space, so the document is read again with it written so
-  // (docs/compatibility.md, Line breaks after a directive).
-  const spaced = readAgain(chained, spaceSeparatorsBeforeJoins(chained.source))
+  // A separator beside a directive that is not printed as it is, or beside a
+  // line feed that is joined after one, is printed as a space, so the document
+  // is read again with it written so (docs/compatibility.md, Line breaks after
+  // a directive).
+  const spaced = readAgain(chained, writeSeparatorsAsSpaces(chained.source))
   // Read the line ends that C4 prints before deciding which descriptions
   // end their line, including those rewritten before layout.
   const broken = readAgain(

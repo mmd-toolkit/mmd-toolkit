@@ -3079,7 +3079,8 @@ class 図では、改行は文を終えます。
 その後に空白を 1 つ置き、通常の次行の値をコロンの行につなげます。
 `direction` は値の前のキーワードで、その次行の値も、キーワードの行につなげます。
 ただし、下で述べるとおり、1 行にすると別の向きになる所、文が後の行を取り込む所、
-向きの行が分かれる所では改行を残します。
+向きの行が分かれる所、
+整形ツールが書くのと違う形の向きの行ができる所では改行を残します。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
@@ -3136,9 +3137,12 @@ mermaid.js は `TB`、`BT`、`RL`、`LR` の順に大文字だけを試し、
 `direction LR direction TB` の向きが `TB` になるからです。
 後の行が `TB direction LR` なら 1 行につなぎます。
 
+[fixture:
+direction-lines/value-after-a-directive-before-an-earlier-value-kept]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-kept]
 [fixture: multi-line-statements/direction-value-before-one-tried-later-joined]
 [fixture: multi-line-statements/direction-value-before-the-same-value-joined]
+[fixture: direction-lines/value-after-a-directive-before-an-earlier-value-that-a-direction-follows-joined]
 [fixture: multi-line-statements/direction-value-before-a-lower-case-value-joined]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-on-a-later-line-kept]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-after-an-empty-line-kept]
@@ -3209,9 +3213,48 @@ mermaid.js が行の最後の `direction` を取るからです。
 [fixture: multi-line-statements/direction-value-before-a-split-one-before-a-whole-one-joined]
 [fixture: multi-line-statements/percent-direction-value-before-a-split-one-kept]
 
+1 行にすると mermaid.js が値の行の別の `direction` を読み、
+その `direction` か値の中にディレクティブがある所でも、
+`direction` と値の間の改行は残します。
+`LR direc%%{x}%%tion LR` がその形です。
+整形ツールは向きの行のそのような語を構文エラーにするので、
+整形した結果をもう一度整形できなくなります。
+どの向きの指定の文も同じです。
+
+[fixture: multi-line-statements/direction-value-before-a-direction-with-a-directive-inside-kept]
+
+1 行にするとできる `direction` の行の隙間を、
+整形ツールが改行を残したときと違う形で書く所でも改行を残します。
+そのままつなぐと、もう一度整形したときに行が変わるからです。
+その隙間は、後ろの `direction` の前の隙間、値の前の隙間、
+後ろにテキストが続く値の後の隙間です。
+後ろの `direction` の前の隙間は、
+文の値のほかのテキストがその前にある所で当たります。
+そこの空白とタブの連なりは、どちらでも空白 1 つで印字するので、
+改行を残しません。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+空白が 2 つある `LR foo  direction LR`、`LR direction  LR`、
+`LR direction LR  foo` は、つなぎます。
+空白 1 つでない、ほかの空白文字がある隙間は改行を残します。
+改行しない空白がその例です。
+値の前後の U+2028 と U+2029 は空白として印字するので、
+これらがある所も改行を残します。
+`LR direction %%{x}%% LR` も改行を残します。
+class 図はその隙間を値の前に空白のない ` %%{x}%%` と印字するからです。
+`LR direction %%{x}%%LR` はつなぎます。
+
+[fixture: multi-line-statements/direction-value-before-a-direction-with-two-spaces-joined]
+[fixture: multi-line-statements/direction-value-after-a-directive-before-two-spaces-before-a-later-direction-joined]
+[test: class: U+2028 between the later `direction` and its value keeps the line break]
+[test: class: a no-break space between the later `direction` and its value keeps
+the line break]
+
 コメントかディレクティブの隣の改行は残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
-ただし、行の終わりのディレクティブの後の改行は、方向の行を除いてつなぎます。
+ただし、行の終わりのディレクティブの後の改行は、
+方向の行が残す所を除いてつなぎます。
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。

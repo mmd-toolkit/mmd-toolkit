@@ -4081,13 +4081,11 @@ Prettier keeps a comment line there. A U+2028 or U+2029 after `accDescr`, with
 or without a space before it, is printed as a line break when a comment follows
 it, with the comment on a line of its own one level deeper so that its separate
 line does not depend on how an editor displays an invisible separator, and as
-one space when only a directive follows it and the `{` stands on a later line,
-with the directive on the line of `accDescr`, as a block written with the colon
-does too. When a comment follows the directive, the directive and the comment
-stand on a line of their own one level deeper, as the comment does, so that
-their separate line does not depend on how an editor displays an invisible
-separator. Where the `{` follows the directive on its line, the line stays as
-written.
+one space when only a directive follows it, with the directive on the line of
+`accDescr`, as a block written with the colon does too. When a comment follows
+the directive, the directive and the comment stand on a line of their own one
+level deeper, as the comment does, so that their separate line does not depend
+on how an editor displays an invisible separator.
 
 [test: architecture description: U+2028 and a comment before an empty block]
 [test: architecture description: U+2029 before a directive and comment, an empty

@@ -561,11 +561,12 @@ a separated directive keeps its written gap (`(right %%{x}%%, down)` and
 `(right%%{x}%%, down)` stay). After a `,` the gap is printed as without the
 directive, and the directive has a space on each side where the gap has a space,
 as under [Directives](#directives): `(right,  %%{x}%%  down)` and
-`(right,%%{x}%%down)` are printed `(right, %%{x}%% down)`. Where the gap holds a
-directive and a U+2028 or U+2029, it stays as written: `(right,`, U+2028, and
-` %%{x}%% down)` stay. A U+2028 or U+2029 after the `,` with no directive in the
-gap is printed as one space (see [Line separators](#line-separators)). Where a
-directive ends the line after a `,`, the line break is joined:
+`(right,%%{x}%%down)` are printed `(right, %%{x}%% down)`. A U+2028 or U+2029
+after the `,` is printed as one space (see [Line separators](#line-separators)),
+with a directive in the gap too (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
+`(right,`, U+2028, and ` %%{x}%% down)` are printed `(right, %%{x}%% down)`.
+Where a directive ends the line after a `,`, the line break is joined:
 `(right, %%{x}%%`, a line break, and `down)` is printed `(right, %%{x}%% down)`.
 
 [fixture: shapes/block-arrow-comma-space] [fixture:
@@ -2364,13 +2365,15 @@ U+2028 and U+2029 are whitespace between the units of a block diagram, as a
 space is. A gap that holds one inside a statement, or between two nodes or
 `space` blocks of a [row](#rows), is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs
-are. Between two other statements that stay on one line, as on a
+are. Beside a directive it is printed as a space there is (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+Between two other statements that stay on one line, as on a
 [line that holds a `;`](./compatibility.md#lines-that-hold-a-), it is printed as
 one space, and stays as written where a space would change which `;` the line
-rule ignores or where it holds a directive. A line that is printed as written
-keeps its gaps too: `x["style:#x;"]` followed by U+2028 and `columns 2` stays as
-it is. Where the printer puts a line break instead of the gap, or the gap ends a
-line, they are dropped with it.
+rule ignores. A line that is printed as written keeps its gaps too:
+`x["style:#x;"]` followed by U+2028 and `columns 2` stays as it is. Where the
+printer puts a line break instead of the gap, or the gap ends a line, they are
+dropped with it.
 
 [test: block: U+2028 between two nodes of a row] [test: block: U+2028 between
 two nodes of a row before a `*`] [test: block: U+2028 between statements of a

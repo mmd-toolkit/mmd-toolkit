@@ -2818,9 +2818,9 @@ so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space
 after it for spaces, tabs, and line breaks, joining an ordinary next-line value
 onto the line of the colon. The next-line value of `direction`, a keyword before
 the value it takes, is joined onto the line of the keyword too, save where one
-line would give another direction, let the statement take a later line, or split
-its direction line, as said below. Rules 1 to 3 give that line break no form,
-and
+line would give another direction, let the statement take a later line, split
+its direction line, or make a direction line that the formatter would write
+otherwise, as said below. Rules 1 to 3 give that line break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: multi-line-statements/joined] [fixture:
@@ -2886,9 +2886,12 @@ usual continuation indentation, without spaces or tabs at their ends. So
 `direction LR direction TB` gives the direction `TB`, while `TB direction LR` on
 the later line is joined.
 
+[fixture: direction-lines/value-after-a-directive-before-an-earlier-value-kept]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-kept]
 [fixture: multi-line-statements/direction-value-before-one-tried-later-joined]
 [fixture: multi-line-statements/direction-value-before-the-same-value-joined]
+[fixture:
+direction-lines/value-after-a-directive-before-an-earlier-value-that-a-direction-follows-joined]
 [fixture:
 multi-line-statements/direction-value-before-a-lower-case-value-joined]
 [fixture:
@@ -2989,8 +2992,40 @@ multi-line-statements/direction-value-before-a-split-one-tried-later-joined]
 multi-line-statements/direction-value-before-a-split-one-before-a-whole-one-joined]
 [fixture: multi-line-statements/percent-direction-value-before-a-split-one-kept]
 
+The line breaks between `direction` and the value also stay where, on one line,
+mermaid.js would read another `direction` of the line of the value, and that
+`direction` or its value has a directive inside it, as in
+`LR direc%%{x}%%tion LR`. The formatter reads such a word on a direction line as
+a syntax error, so the formatted text could not be formatted again. This holds
+for every direction statement.
+
+[fixture:
+multi-line-statements/direction-value-before-a-direction-with-a-directive-inside-kept]
+
+The line breaks also stay where the formatter would write a gap of that
+direction line otherwise than it does while the breaks stay, so that a second
+formatting would change the joined line: the gap before its `direction` where
+text other than the value of the statement stands before it, the gap before its
+value, and the gap after the value where text follows it. A run of spaces and
+tabs there keeps no line break, since it is printed as one space either way (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)):
+`LR foo  direction LR`, `LR direction  LR`, and `LR direction LR  foo` with two
+spaces are joined. Other whitespace there that is not one space, such as a
+no-break space, keeps them. A U+2028 or a U+2029 before or after the value is
+printed as a space, so it keeps the line breaks too. `LR direction %%{x}%% LR`
+keeps them as well, since a class diagram prints that gap as ` %%{x}%%`, with no
+space before the value, while `LR direction %%{x}%%LR` is joined.
+
+[fixture:
+multi-line-statements/direction-value-before-a-direction-with-two-spaces-joined]
+[fixture:
+multi-line-statements/direction-value-after-a-directive-before-two-spaces-before-a-later-direction-joined]
+[test: class: U+2028 between the later `direction` and its value keeps the line
+break] [test: class: a no-break space between the later `direction` and its
+value keeps the line break]
+
 A line break next to a comment or a directive stays, except a line break after a
-directive that ends a line, other than on a direction line (see
+directive that ends a line, where no direction line keeps it (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
 while structural continuations and intervening trivia stand one level deeper.
 After a directive that is not closed, the line breaks and the indentation that

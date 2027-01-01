@@ -1663,35 +1663,37 @@ A direction statement whose text before `direction` starts with `%%`, as the
 line, which mermaid.js removes. Such a statement stays on the line of the
 statement before it, and that line keeps its statements together, in two cases:
 where a comment line stands in it, or a line break between `direction` and the
-value stays, as one that follows a directive there, directly or after spaces and
-tabs, since what follows would stay behind where the first line is a comment,
-and where it is the last direction statement of a diagram or a subgraph and the
-direction would change without it. A line break inside a directive does not
-count for the first case, since mermaid.js removes the directive before the
-comment line. A line break between `direction` and the value that does not stay
-is printed as a space, with the directives there as written, also where the
-statement goes to a line of its own. The direction does not change where the
-direction statement before it that stays a statement gives the same value as it
-is printed, or gives it once a U+2028 or U+2029 after its value is printed as a
-space, where the other rules print it so; in the second case the space is
-printed (see [Direction](#direction)). The line break between `direction` and
-the value of that statement counts as it is printed: it stays where another rule
-keeps it, as in text that is printed as written, for a `~` word, or beside a
-comment line (see [Multi-line statements](#multi-line-statements)), and where
-one line would take a later line or split its direction line (see
-[Direction](#direction)), and is joined in the other cases. Elsewhere this rule
-keeps nothing, and a statement that no other rule keeps goes to a line of its
-own, which draws the same. A direction statement on a line that a comment or a
-directive joins to another line stays there, and counts for that question. A
-direction statement that follows a description block that is printed with the
-`:` goes to a line of its own instead, and does not count for it. mermaid.js
-removes no comment line that starts with `%%{`, so a text that still starts so
-once its directives are removed, as `%%{ }%%` does, keeps nothing together. On a
-line that stays in this way, an empty `accDescr` block that holds a U+2028 or a
-U+2029 is printed as written where `{}` would join the line with a direction
-line (see [Line separators](./sequence.md#line-separators)). A block that is
-printed at the first column is printed `{}` there too, since mermaid.js reads it
-before any direction line.
+value stays, as one does that follows a directive which stands after a `;` that
+the line rule ignores, since what follows would stay behind where the first line
+is a comment, and where it is the last direction statement of a diagram or a
+subgraph and the direction would change without it. A line break inside a
+directive does not count for the first case, since mermaid.js removes the
+directive before the comment line. A line break between `direction` and the
+value that does not stay is joined as on any direction line, with the directives
+there as written, also where the statement goes to a line of its own. The
+direction does not change where the direction statement before it that stays a
+statement gives the same value as it is printed, or gives it once a U+2028 or
+U+2029 after its value is printed as a space, where the other rules print it so;
+in the second case the space is printed (see [Direction](#direction)). The line
+break between `direction` and the value of that statement counts as it is
+printed: it stays where another rule keeps it, as in text that is printed as
+written, for a `~` word, or beside a comment line (see
+[Multi-line statements](#multi-line-statements)), and where one line would take
+a later line, split its direction line, or make a direction line that the
+formatter would write otherwise (see [Direction](#direction)), and is joined in
+the other cases. Elsewhere this rule keeps nothing, and a statement that no
+other rule keeps goes to a line of its own, which draws the same. A direction
+statement on a line that a comment or a directive joins to another line stays
+there, and counts for that question. A direction statement that follows a
+description block that is printed with the `:` goes to a line of its own
+instead, and does not count for it. mermaid.js removes no comment line that
+starts with `%%{`, so a text that still starts so once its directives are
+removed, as `%%{ }%%` does, keeps nothing together. On a line that stays in this
+way, an empty `accDescr` block that holds a U+2028 or a U+2029 is printed as
+written where `{}` would join the line with a direction line (see
+[Line separators](./sequence.md#line-separators)). A block that is printed at
+the first column is printed `{}` there too, since mermaid.js reads it before any
+direction line.
 
 [test: ER: keeps the second of two direction lines where the first block is
 written with the `:`] [test: ER: puts a direction line that starts with %%{ on a
@@ -1722,9 +1724,9 @@ own where a space gives its value to the line before whose value stands after a
 line break] [test: ER: keeps a direction line that starts with %% where a word
 follows the U+2028 of the line before] [test: ER: keeps a direction line that
 starts with %% where an ignored `;` keeps the U+2028 of the line before] [test:
-ER: keeps a direction line that starts with %% where the value of the line
-before stands on another line] [test: ER: keeps a direction line that starts
-with %% where a space gives another value to the line before] [test: ER: keeps a
+ER: splits a direction line that starts with %% from its block once the value of
+the line before is joined] [test: ER: keeps a direction line that starts with %%
+where a space gives another value to the line before] [test: ER: joins a
 direction line that starts with %% that a line break beside a directive splits]
 [test: ER: puts a direction line that starts with %% and holds a directive with
 a line break on a line of its own] [test: ER: keeps a direction line that starts
@@ -1750,13 +1752,14 @@ statements-one-per-line/percent-direction-over-lines-after-an-attribute-block-wi
 empty block with a directive] [fixture:
 statements-one-per-line/percent-direction-over-lines-that-gives-the-direction-after-a-description-block-kept]
 [fixture:
-statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
+statements-one-per-line/percent-direction-with-an-ignored-semicolon-and-a-directive-at-a-line-break-kept]
+[fixture:
+statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-joined]
 [fixture:
 statements-one-per-line/percent-direction-directive-between-its-words-after-a-description-block-split]
-[test: ER: prints the line break after a directive and U+2028 in a %% direction
-statement as a space, with the directive] [test: ER: moves a %% direction
-statement with a directive and U+2028 before its line break off the line of an
-empty attribute block] [fixture:
+[test: ER: a %% direction statement joined after a directive and U+2028] [test:
+ER: a %% direction statement joined after a directive and U+2028 on the line of
+an empty attribute block] [fixture:
 statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted-name-split]
 [fixture:
 statements-one-per-line/percent-direction-over-lines-in-a-diagram-with-a-tilde-word]
@@ -2595,10 +2598,10 @@ direction/quoted-name-after-a-role-over-a-comment-line] [fixture:
 direction/quoted-name-after-a-role-over-a-directive] [fixture:
 direction/quoted-name-after-a-role-over-a-line-break-kept-for-a-tilde-word]
 [fixture: direction/quoted-pair-over-a-line-break-kept-by-a-comment-line]
-[fixture: direction/quoted-pair-over-a-line-break-kept-by-a-directive] [fixture:
-direction/quoted-pair-over-a-line-break-kept-for-a-later-direction] [fixture:
-direction/quoted-pair-over-a-line-break-kept-for-a-tilde-word] [test: U+2028
-before a joined line break inside quotes on an ER direction line]
+[fixture: direction/quoted-pair-over-a-line-break-joined-after-a-directive]
+[fixture: direction/quoted-pair-over-a-line-break-kept-for-a-later-direction]
+[fixture: direction/quoted-pair-over-a-line-break-kept-for-a-tilde-word] [test:
+U+2028 before a joined line break inside quotes on an ER direction line]
 
 [fixture: direction/spacing] [fixture: direction/text-quoted-run-kept] [fixture:
 direction/text-collapsed] [fixture: direction/text-inner-whitespace-collapsed]
@@ -2689,8 +2692,9 @@ semicolon keeps before its value, in an ER diagram]
 
 A value written on a later line is printed after `direction` on one line, save
 where one line would give another direction, let the statement take a later
-line, or split its direction line, as said below. Rules 1 to 3 give that line
-break no form, and
+line, split its direction line, or make a direction line that the formatter
+would write otherwise, as said below. Rules 1 to 3 give that line break no form,
+and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: direction/value-on-next-line-joined] [corpus fixture:
@@ -2736,7 +2740,8 @@ without spaces or tabs at their ends. So `direction`, a line break, and
 `LR direction TB` is printed on two lines, since `direction LR direction TB`
 gives the direction `TB`, while `TB direction LR` on the later line is joined.
 
-[fixture: direction/value-before-one-tried-first-kept] [fixture:
+[fixture: direction/directive-before-an-earlier-value-kept] [fixture:
+direction/value-before-one-tried-first-kept] [fixture:
 direction/value-before-one-tried-later-joined] [fixture:
 direction/values-before-ones-tried-first-in-subgraphs-kept] [fixture:
 direction/values-before-ones-tried-later-in-subgraphs-joined] [fixture:
@@ -2759,7 +2764,8 @@ comment. The last direction line gives the direction, also one that starts with
 [Statements one per line](#statements-one-per-line)).
 
 [fixture: direction/value-that-a-later-direction-follows-joined] [fixture:
-direction/value-before-a-percent-line-with-its-value-joined] [fixture:
+direction/directive-before-an-earlier-value-that-a-direction-follows-joined]
+[fixture: direction/value-before-a-percent-line-with-its-value-joined] [fixture:
 direction/value-before-a-percent-line-with-the-joined-value-joined] [fixture:
 direction/value-before-a-percent-line-with-a-third-value-joined] [fixture:
 direction/value-before-a-percent-line-on-a-semicolon-line-joined] [fixture:
@@ -2828,22 +2834,66 @@ direction/value-before-a-split-one-before-a-later-direction-statement-kept]
 direction/value-before-a-split-one-before-a-whole-one-joined] [fixture:
 direction/percent-value-before-a-split-one-kept]
 
+The line breaks between `direction` and the value also stay where, on one line,
+mermaid.js would read another `direction` of the line of the value, and that
+`direction` or its value has a directive inside it, as in
+`LR direc%%{x}%%tion LR`. The formatter reads such a word on a direction line as
+a syntax error, so the formatted text could not be formatted again. This holds
+for every direction statement. An ER diagram prints these words in the case in
+which they are written, so `direction`, a line break, and `LR direction lr` is
+joined.
+
+[fixture: direction/value-before-a-direction-with-a-directive-inside-kept]
+[fixture: direction/value-before-a-lower-case-same-value-joined]
+
+The line breaks also stay where the formatter would write a gap of that
+direction line otherwise than it does while the breaks stay, so that a second
+formatting would change the joined line: the gap before its `direction` where
+text other than the value of the statement stands before it, the gap before its
+value, and the gap after the value where text follows it. A run of spaces and
+tabs there keeps no line break, since it is printed as one space either way (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)):
+`LR foo  direction LR`, `LR direction  LR`, and `LR direction LR  foo` with two
+spaces are joined. Other whitespace there that is not one space, such as a
+no-break space, keeps them. A run that stays between two `"` keeps them too
+where it is no part of a name, as in `LR : "x direction  LR"`, since the joined
+line has one space there; in a name, as in `LR "x direction  LR"`, it also stays
+on one line, and the line is joined. A U+2028 or a U+2029 before or after the
+value is printed as a space, so it keeps the line breaks too.
+`LR direction%%{x}%% LR` keeps them as well, since an ER diagram prints a space
+before that directive, while `LR direction %%{x}%% LR` is joined.
+
+[fixture: direction/directive-before-a-direction-with-two-spaces-joined]
+[fixture: direction/value-before-a-direction-with-text-after-two-spaces-joined]
+[fixture:
+direction/value-before-a-direction-with-a-directive-touching-its-keyword-kept]
+[fixture: direction/value-before-a-direction-with-a-spaced-directive-joined]
+[fixture: direction/value-before-two-spaces-before-a-later-direction-joined]
+[test: ER: U+2028 between the later `direction` and its value keeps the line
+break] [fixture: direction/value-before-a-direction-in-a-quoted-name-joined]
+[fixture:
+direction/value-before-a-direction-in-a-quoted-role-with-two-spaces-kept] [test:
+ER: a no-break space between the later `direction` and its value keeps the line
+break]
+
 A direction line with a comment, or a directive that starts a line, keeps its
 line breaks and indents structural continuations one level deeper, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 a gap of a kind that Prettier does not have the form that the other diagram
 types print for it: [sequence](./sequence.md#multi-line-statements) keeps such
-line breaks. A line break after a directive that ends a line stays too (see
-[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+line breaks. A line break after a directive that ends a line is joined, where
+nothing above keeps it (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
+`direction %%{x}%%`, a line break, and `LR` is printed `direction %%{x}%% LR`.
 Lines that a comment line after U+2028 or U+2029 joins stay as written (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
 [fixture: direction/directive-and-comment-line-kept] [fixture:
 direction/comment-and-empty-line-kept] [fixture:
-direction/directive-at-line-end-kept] [test: an empty line after a comment line
-after U+2028 after direction, and the rest of the statement on the next line]
-[test: an empty line after a comment line after U+2029 after direction, and the
-rest of the statement on the next line]
+direction/directive-at-line-end-joined] [test: an empty line after a comment
+line after U+2028 after direction, and the rest of the statement on the next
+line] [test: an empty line after a comment line after U+2029 after direction,
+and the rest of the statement on the next line]
 
 Input
 ([direction/text-collapsed-input.mmd](../tests/fixtures/er/direction/text-collapsed-input.mmd)):
@@ -3757,13 +3807,15 @@ stays, the spaces after the directive are left out, and the directive touches
 the unit that follows it. Between two entities on a line, after the colons of a
 CSS class, between `title` and its text, and between the colon of a relationship
 and its label, the character ends the line, and the directive and the text after
-it stand on the next two lines. The fourth form is after `direction`, after the
-colon of `accTitle`, and after the keyword of a `style` or a `classDef`
-statement, where the gap stays as written: rule 2 gives that form, since
-[flowchart](./flowchart.md#directives) keeps a gap that holds U+2028 or U+2029
-at these places as written. The other places are not stated here. Between the
-name of a subgraph and its title, the character stays, since some of the
-versions that count draw the line without it, `S%%{x}%%["t"]`, differently (see
+it stand on the next two lines. The fourth form is after the keyword of a
+`style` or a `classDef` statement, where the gap stays as written: rule 2 gives
+that form, since [flowchart](./flowchart.md#directives) keeps a gap that holds
+U+2028 or U+2029 at these places as written. After `direction` and after the
+colon of `accTitle`, the character is printed as a space (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+The other places are not stated here. Between the name of a subgraph and its
+title, the character stays, since some of the versions that count draw the line
+without it, `S%%{x}%%["t"]`, differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Where the rest of these forms keep the U+2028 or U+2029, or the line as written,
 they do so because, in the pinned mermaid.js, a space or a line break in place
@@ -3865,93 +3917,91 @@ before the U+2029] [test: a flowchart keeps U+2028 and a directive in the gap
 between a node and an arrow as written] [test: a class diagram keeps U+2028 and
 a directive in the gap between a class and an arrow as written] [test: a state
 diagram keeps U+2028 and a directive in the gap between a state and an arrow as
-written] [test: a sequence diagram keeps U+2028 and a directive in the gap
-between a participant and an arrow as written] [test: U+2028 and a directive in
-the label of an ER relationship, after the text] [test: U+2029 and a directive
-in the label of an ER relationship, after the text] [test: U+2028 and a
-directive in the label of an ER relationship, before the text] [test: U+2028 and
-a directive in the label of an ER relationship, with nothing after the
-directive: the line stays as written] [corpus fixture: er/lex-vertical-tab]
-[corpus fixture: er/lex-form-feed] [test: U+2028 and a directive in the gap
-between an entity and the opening brace of its attributes of an ER diagram: the
-directive has a space on each side] [test: U+2029 and a directive in the gap
-between an entity and the opening brace of its attributes of an ER diagram: the
-directive has a space on each side] [test: U+2028 and a directive in the gap
-between the name of a style statement and its styles of an ER diagram: the
-directive has a space on each side] [test: U+2029 and a directive in the gap
-between the name of a style statement and its styles of an ER diagram: the
-directive has a space on each side] [test: U+2028 and a directive in the gap
-between the name of a class definition and its styles of an ER diagram: the
-directive has a space on each side] [test: U+2029 and a directive in the gap
-between the name of a class definition and its styles of an ER diagram: the
-directive has a space on each side] [test: U+2028 and a directive in the gap
-between the name of a class statement and its class of an ER diagram: the
-directive has a space on each side] [test: U+2029 and a directive in the gap
-between the name of a class statement and its class of an ER diagram: the
-directive has a space on each side] [test: U+2028 and a directive in the gap
-between the name of a relationship and its colon of an ER diagram: the directive
-has a space on each side] [test: U+2029 and a directive in the gap between the
-name of a relationship and its colon of an ER diagram: the directive has a space
-on each side] [test: U+2028 and a directive in the gap between the name and the
-key of an attribute of an ER diagram: the directive has a space on each side]
-[test: U+2029 and a directive in the gap between the name and the key of an
-attribute of an ER diagram: the directive has a space on each side] [test:
-U+2028 and a directive in the gap between the name and the comment of an
-attribute of an ER diagram: the directive has a space on each side] [test:
-U+2029 and a directive in the gap between the name and the comment of an
-attribute of an ER diagram: the directive has a space on each side] [test:
-U+2028 and a directive in the gap between an entity and its alias of an ER
-diagram: the spaces after the directive are left out, and the directive touches
-the unit that follows it] [test: U+2029 and a directive in the gap between an
-entity and its alias of an ER diagram: the spaces after the directive are left
-out, and the directive touches the unit that follows it] [test: U+2028 and a
-directive in the gap between an entity and its CSS class of an ER diagram: the
+written] [test: U+2028 and a directive in the gap between a participant and an
+arrow of a sequence diagram] [test: U+2028 and a directive in the label of an ER
+relationship, after the text] [test: U+2029 and a directive in the label of an
+ER relationship, after the text] [test: U+2028 and a directive in the label of
+an ER relationship, before the text] [test: U+2028 and a directive in the label
+of an ER relationship, with nothing after the directive: the line stays as
+written] [corpus fixture: er/lex-vertical-tab] [corpus fixture:
+er/lex-form-feed] [test: U+2028 and a directive in the gap between an entity and
+the opening brace of its attributes of an ER diagram: the directive has a space
+on each side] [test: U+2029 and a directive in the gap between an entity and the
+opening brace of its attributes of an ER diagram: the directive has a space on
+each side] [test: U+2028 and a directive in the gap between the name of a style
+statement and its styles of an ER diagram: the directive has a space on each
+side] [test: U+2029 and a directive in the gap between the name of a style
+statement and its styles of an ER diagram: the directive has a space on each
+side] [test: U+2028 and a directive in the gap between the name of a class
+definition and its styles of an ER diagram: the directive has a space on each
+side] [test: U+2029 and a directive in the gap between the name of a class
+definition and its styles of an ER diagram: the directive has a space on each
+side] [test: U+2028 and a directive in the gap between the name of a class
+statement and its class of an ER diagram: the directive has a space on each
+side] [test: U+2029 and a directive in the gap between the name of a class
+statement and its class of an ER diagram: the directive has a space on each
+side] [test: U+2028 and a directive in the gap between the name of a
+relationship and its colon of an ER diagram: the directive has a space on each
+side] [test: U+2029 and a directive in the gap between the name of a
+relationship and its colon of an ER diagram: the directive has a space on each
+side] [test: U+2028 and a directive in the gap between the name and the key of
+an attribute of an ER diagram: the directive has a space on each side] [test:
+U+2029 and a directive in the gap between the name and the key of an attribute
+of an ER diagram: the directive has a space on each side] [test: U+2028 and a
+directive in the gap between the name and the comment of an attribute of an ER
+diagram: the directive has a space on each side] [test: U+2029 and a directive
+in the gap between the name and the comment of an attribute of an ER diagram:
+the directive has a space on each side] [test: U+2028 and a directive in the gap
+between an entity and its alias of an ER diagram: the spaces after the directive
+are left out, and the directive touches the unit that follows it] [test: U+2029
+and a directive in the gap between an entity and its alias of an ER diagram: the
 spaces after the directive are left out, and the directive touches the unit that
-follows it] [test: U+2029 and a directive in the gap between an entity and its
+follows it] [test: U+2028 and a directive in the gap between an entity and its
 CSS class of an ER diagram: the spaces after the directive are left out, and the
-directive touches the unit that follows it] [test: U+2028 and a directive in the
+directive touches the unit that follows it] [test: U+2029 and a directive in the
+gap between an entity and its CSS class of an ER diagram: the spaces after the
+directive are left out, and the directive touches the unit that follows it]
+[test: U+2028 and a directive in the gap between the name of a subgraph and its
+title of an ER diagram: the spaces after the directive are left out, and the
+directive touches the unit that follows it] [test: U+2029 and a directive in the
 gap between the name of a subgraph and its title of an ER diagram: the spaces
 after the directive are left out, and the directive touches the unit that
-follows it] [test: U+2029 and a directive in the gap between the name of a
-subgraph and its title of an ER diagram: the spaces after the directive are left
-out, and the directive touches the unit that follows it] [test: U+2028 and a
-directive in the gap between an entity and another entity on its line of an ER
-diagram: the character ends the line, and the directive and the text that
+follows it] [test: U+2028 and a directive in the gap between an entity and
+another entity on its line of an ER diagram: the character ends the line, and
+the directive and the text that follows stand on the next two lines] [test:
+U+2029 and a directive in the gap between an entity and another entity on its
+line of an ER diagram: the character ends the line, and the directive and the
+text that follows stand on the next two lines] [test: U+2028 and a directive in
+the gap between the colons of a CSS class and its name of an ER diagram: the
+character ends the line, and the directive and the text that follows stand on
+the next two lines] [test: U+2029 and a directive in the gap between the colons
+of a CSS class and its name of an ER diagram: the character ends the line, and
+the directive and the text that follows stand on the next two lines] [test:
+U+2028 and a directive in the gap between the keyword of a title and its text of
+an ER diagram: the character ends the line, and the directive and the text that
 follows stand on the next two lines] [test: U+2029 and a directive in the gap
-between an entity and another entity on its line of an ER diagram: the character
-ends the line, and the directive and the text that follows stand on the next two
-lines] [test: U+2028 and a directive in the gap between the colons of a CSS
-class and its name of an ER diagram: the character ends the line, and the
-directive and the text that follows stand on the next two lines] [test: U+2029
-and a directive in the gap between the colons of a CSS class and its name of an
-ER diagram: the character ends the line, and the directive and the text that
-follows stand on the next two lines] [test: U+2028 and a directive in the gap
 between the keyword of a title and its text of an ER diagram: the character ends
 the line, and the directive and the text that follows stand on the next two
-lines] [test: U+2029 and a directive in the gap between the keyword of a title
-and its text of an ER diagram: the character ends the line, and the directive
-and the text that follows stand on the next two lines] [test: U+2028 and a
-directive in the gap between the colon of a relationship and its label of an ER
-diagram: the character ends the line, and the directive and the text that
-follows stand on the next two lines] [test: U+2029 and a directive in the gap
-between the colon of a relationship and its label of an ER diagram: the
-character ends the line, and the directive and the text that follows stand on
-the next two lines] [test: U+2028 and a directive in the gap between the keyword
-of a direction and its value of an ER diagram: the gap stays as written] [test:
-U+2029 and a directive in the gap between the keyword of a direction and its
-value of an ER diagram: the gap stays as written] [test: U+2028 and a directive
-in the gap between the colon of an accTitle and its text of an ER diagram: the
-gap stays as written] [test: U+2029 and a directive in the gap between the colon
-of an accTitle and its text of an ER diagram: the gap stays as written] [test:
-U+2028 and a directive in the gap between the keyword of a style statement and
-its name of an ER diagram: the gap stays as written] [test: U+2029 and a
-directive in the gap between the keyword of a style statement and its name of an
-ER diagram: the gap stays as written] [test: U+2028 and a directive in the gap
-between the keyword of a class definition and its name of an ER diagram: the gap
-stays as written] [test: U+2029 and a directive in the gap between the keyword
-of a class definition and its name of an ER diagram: the gap stays as written]
-[test: U+2029 and a directive with a space after it in the gap between the type
-and the name of an ER attribute]
+lines] [test: U+2028 and a directive in the gap between the colon of a
+relationship and its label of an ER diagram: the character ends the line, and
+the directive and the text that follows stand on the next two lines] [test:
+U+2029 and a directive in the gap between the colon of a relationship and its
+label of an ER diagram: the character ends the line, and the directive and the
+text that follows stand on the next two lines] [test: U+2028 and a directive in
+the gap between the keyword of a direction and its value of an ER diagram]
+[test: U+2029 and a directive in the gap between the keyword of a direction and
+its value of an ER diagram] [test: U+2028 and a directive in the gap between the
+colon of an accTitle and its text of an ER diagram] [test: U+2029 and a
+directive in the gap between the colon of an accTitle and its text of an ER
+diagram] [test: U+2028 and a directive in the gap between the keyword of a style
+statement and its name of an ER diagram: the gap stays as written] [test: U+2029
+and a directive in the gap between the keyword of a style statement and its name
+of an ER diagram: the gap stays as written] [test: U+2028 and a directive in the
+gap between the keyword of a class definition and its name of an ER diagram: the
+gap stays as written] [test: U+2029 and a directive in the gap between the
+keyword of a class definition and its name of an ER diagram: the gap stays as
+written] [test: U+2029 and a directive with a space after it in the gap between
+the type and the name of an ER attribute]
 
 A directive that is not closed is kept as written, and so is the text that goes
 on its line where that line opens no block. Only the whitespace that it takes
@@ -4910,8 +4960,9 @@ multi-line-statements/direction-value-joined] [fixture:
 multi-line-statements/style-over-lines-joined]
 
 The line breaks between `direction` and the value stay where one line would give
-another direction, let the statement take a later line, or split its direction
-line (see [Direction](#direction)).
+another direction, let the statement take a later line, split its direction
+line, or make a direction line that the formatter would write otherwise (see
+[Direction](#direction)).
 
 [fixture: direction/value-before-one-tried-first-kept]
 
@@ -5010,9 +5061,9 @@ an ER attribute block, an unclosed directive before it] [test: a tilde accDescr
 block after an ER attribute block, an unclosed and a closed directive before it]
 
 A statement with a comment, or a directive that starts a line, keeps its line
-breaks, and a line break after a directive that ends a line is joined, except on
-a direction line and where a `~` word would run on over it, as said above (see
-[Direction](#direction) and
+breaks, and a line break after a directive that ends a line is joined, except
+where a direction line keeps it and where a `~` word would run on over it, as
+said above (see [Direction](#direction) and
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
 structural continuations and intervening trivia stand one level deeper. The
 whitespace before the first line break of each gap stays unchanged, and the
@@ -5626,6 +5677,13 @@ block, it is kept in the same case. A line break that the printer can take out
 does not end the printed line here: which of them stay for such a word is
 decided after the U+2028 and U+2029 (see
 [Multi-line statements](#multi-line-statements)).
+
+In an `accDescr` block that keeps its braces, a U+2028 or a U+2029 beside a
+directive is kept wherever a `~` follows it in the block and such a word starts
+before it, also where the printer puts the block on another line than the word:
+with a space there, the word runs on to that `~` on the line as written.
+
+[test: a `~` of an ER accDescr block that a `~` word can run on to]
 
 [test: U+2028 before an ER attribute comment that is one `~` after a type with
 `~`] [test: U+2028 after the `{` of an ER block that a `~` word of an earlier

@@ -56,7 +56,7 @@ import {
   normalizeCallArguments,
   normalizeStyleList,
   styleStatementRules,
-  ignoredSemicolonDirectionRules,
+  directionRules,
   accessibilityRules,
 } from "./statement-rules.ts"
 import {
@@ -1072,7 +1072,7 @@ function statementRules(
       }
       break
     case "ClassDirectionStatement":
-      return ignoredSemicolonDirectionRules(source, statement)
+      return directionRules(source, statement)
     case "ClassCssClassStatement":
       rules.set(statement.idList.range[0], "space")
       rules.set(statement.cssClass.range[0], "space")

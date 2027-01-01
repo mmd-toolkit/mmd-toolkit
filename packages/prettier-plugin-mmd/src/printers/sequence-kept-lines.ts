@@ -1,5 +1,8 @@
 import { appendItems } from "./collections.ts"
-import type { SequenceStatement } from "@mmd-toolkit/ast"
+import type {
+  SequenceMessageStatement,
+  SequenceStatement,
+} from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesWithOwnSemicolons,
@@ -8,7 +11,8 @@ import {
   lineStartOf,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
-import { findFirstIndex } from "./source.ts"
+import { findFirstIndex, findStructuralToken } from "./source.ts"
+import { expectToken } from "./layout.ts"
 import type { SequenceSimpleStatement } from "./sequence-statements.ts"
 import { classifySequenceStatement } from "./sequence-statements.ts"
 import { readsItsColonWhitespace } from "./sequence-layout.ts"
@@ -204,5 +208,59 @@ function isFollowedByDirectiveAndSemicolon(
     after > first &&
     tokens[after]?.value === ";" &&
     tokens.slice(after + 1).some((token) => token.type !== "Directive")
+  )
+}
+
+/**
+ * The stretches of a message whose whitespace stays as written, directives
+ * and all: some versions that count read a `()` beside an id, and the `<<` of
+ * a `<<->>` or `<<-->>`, as part of the name, so the whitespace between the id
+ * and the `()` or the `<<` is part of the name, and so is the one between a
+ * `()` and the target (docs/sequence.md, Arrow spacing).
+ */
+export function findNameGaps(
+  source: Source,
+  statement: SequenceMessageStatement,
+): { start: number; end: number }[] {
+  const stretches: { start: number; end: number }[] = []
+  const { arrow, from, to } = statement
+  const arrowText = source.text.slice(arrow.range[0], arrow.range[1])
+  if (arrowText === "<<->>" || arrowText === "<<-->>") {
+    // The name reaches the `<<`, so the stretch holds the `()` and the gaps
+    // around it.
+    stretches.push({ start: from.range[1], end: arrow.range[0] })
+  } else if (statement.fromCentralConnection) {
+    const parentheses = expectToken(
+      findStructuralToken(source, from.range[1]),
+      "the `()` after the source of a message",
+    )
+    stretches.push({ start: from.range[1], end: parentheses.range[1] })
+  }
+  if (statement.toCentralConnection) {
+    const parentheses = expectToken(
+      findStructuralToken(source, arrow.range[1]),
+      "the `()` before the target of a message",
+    )
+    stretches.push({ start: parentheses.range[0], end: to.range[0] })
+  }
+  return stretches
+}
+
+/**
+ * Whether the text from `start` to `end` is the word `as` of a participant that
+ * gives no alias: the versions before 11.17.2 that count read it differently
+ * with a U+2028 or U+2029 before it than with a space (docs/sequence.md, Line
+ * separators).
+ */
+export function isAsWithoutAlias(
+  source: Source,
+  statement: SequenceStatement,
+  start: number,
+  end: number,
+): boolean {
+  return (
+    statement.type === "SequenceParticipantStatement" &&
+    statement.alias === null &&
+    source.text.slice(start, end).toLowerCase() === "as"
   )
 }

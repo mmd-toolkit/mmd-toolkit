@@ -37,7 +37,7 @@ import {
   directionOnOneLine,
   directionValueGap,
   findDirectionValueEnd,
-  splitsDirectionOnOneLine,
+  rewritesDirectionOnOneLine,
 } from "./kept-lines.ts"
 import {
   alignBlockOpeningLine,
@@ -88,7 +88,7 @@ import {
   findEndOfStylesBefore,
   printStylesTail,
   trimmedTextDirectiveEdits,
-  ignoredSemicolonDirectionRules,
+  directionRules,
   accessibilityRules,
 } from "./statement-rules.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
@@ -489,7 +489,7 @@ function exposesDirectionLine(
  * statement, or would give the diagram, the composite state, or the region
  * another direction (docs/state.md, Multi-line statements).
  */
-function keepsDirectionStatementBreak(
+export function keepsStateDirectionBreaks(
   source: Source,
   statement: StateDirectionStatement,
 ): boolean {
@@ -497,7 +497,7 @@ function keepsDirectionStatementBreak(
   const other = directionOnOneLine(source, statement)
   return (
     readsIntoNextLine(source, statement, other ?? statement.direction) ||
-    splitsDirectionOnOneLine(source, statement) ||
+    rewritesDirectionOnOneLine(source, statement) ||
     (other !== undefined && findDirectionSetters(source).has(statement))
   )
 }
@@ -744,7 +744,7 @@ export function layoutStateStatement(
   ]
   const keepsDirectionValue =
     statement.type === "StateDirectionStatement"
-      ? keepsDirectionStatementBreak(source, statement)
+      ? keepsStateDirectionBreaks(source, statement)
       : exposesDirectionLine(source, statement, readEnd, keptBreaks, inBody)
   const directiveValues = findDirectiveValueStretches(source, printedStyled)
   const directiveValueStarts = new Set(
@@ -1692,7 +1692,7 @@ function statementRules(
   })
   switch (statement.type) {
     case "StateDirectionStatement":
-      return ignoredSemicolonDirectionRules(source, statement)
+      return directionRules(source, statement)
     case "StateTransitionStatement": {
       const arrow = expectToken(
         findStructuralToken(source, statement.from.range[1]),

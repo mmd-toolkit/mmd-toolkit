@@ -922,12 +922,12 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
   {
     name: "U+2028 before a directive that starts a title and text after it",
     written: "\u2028%%{x}%% T",
-    printed: {},
+    printed: { quadrant: "%%{x}%% T" },
   },
   {
     name: "U+2029 before a directive that starts a title and text after it",
     written: "\u2029%%{x}%% T",
-    printed: {},
+    printed: { quadrant: "%%{x}%% T" },
   },
   {
     name: "a form feed at the start of a title",
@@ -3145,8 +3145,7 @@ describe("a whitespace character that is no space or tab at the start, at the en
     for (const { group, input, output } of titleTypesOfEachGroup) {
       for (const character of whitespaceThatIsNoSpaceOrTabWithLineSeparators) {
         const written = `${character}%%{x}%% T`
-        const droppedHere =
-          group === "quadrant" && !["\u2028", "\u2029"].includes(character)
+        const droppedHere = group === "quadrant"
         await expectKept(
           input.replace("{title}", written),
           output.replace("{title}", droppedHere ? "%%{x}%% T" : written),

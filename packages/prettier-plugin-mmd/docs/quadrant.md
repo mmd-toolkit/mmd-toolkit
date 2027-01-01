@@ -1535,16 +1535,19 @@ description block, see
 one at the start of a title or of an accessibility text that text follows stands
 in the gap after the keyword, which is printed as one space (`title`, a space,
 U+2028, and `T` is printed `title T`), one that a directive and then text follow
-stays, and a title of directives only loses one where the U+2028 or U+2029
-touches the directive and nothing follows it (`title`, a space, U+2028, and
-`%%{x}%%` is printed `title %%{x}%%` where a statement follows the title
-directly or the text ends after it). Dropping it there removes an invisible
-line-separator character before a directive with no title text for it to
-separate. A gap that holds one is printed as written, except where
+is printed as a space (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
+and a title of directives only loses one where the U+2028 or U+2029 touches the
+directive and nothing follows it (`title`, a space, U+2028, and `%%{x}%%` is
+printed `title %%{x}%%` where a statement follows the title directly or the text
+ends after it). Dropping it there removes an invisible line-separator character
+before a directive with no title text for it to separate. A gap that holds one
+is printed as written, except where
 [Line separators](./sequence.md#line-separators) prints it as spaces and tabs
-are. Every version that counts draws a U+2028 between two words as a character
-of the text: `quadrant-1 a `, U+2028, and `b` is drawn wider than
-`quadrant-1 a b` (see
+are. Beside a directive it is printed as a space there is (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+Every version that counts draws a U+2028 between two words as a character of the
+text: `quadrant-1 a `, U+2028, and `b` is drawn wider than `quadrant-1 a b` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [test: U+2028 between the words of a text] [test: U+2029 between the words of a

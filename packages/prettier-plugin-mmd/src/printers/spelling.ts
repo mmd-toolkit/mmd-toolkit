@@ -1190,30 +1190,49 @@ function findDirectionTextRespellings(
     node.type.endsWith("DirectionStatement"),
   )) {
     for (const text of childrenOf(statement)) {
-      const [start, end] = text.range
-      const triviaEnds = new Map(
-        findTriviaBetween(source, start, end).map((item) => item.range),
-      )
-      let from = start
-      while (from < end) {
-        const skipped = triviaEnds.get(from)
-        if (skipped !== undefined) {
-          from = skipped
-          continue
-        }
-        let to = from
-        while (to < end && isSpaceOrTab(source.text[to])) to++
-        const run = source.text.slice(from, to)
-        if (
-          run !== "" &&
-          run !== " " &&
-          !isInQuotedDirectionText(source, statement, from, to)
-        )
-          found.set(from, { end: to, text: " " })
-        from = Math.max(to, from + 1)
-      }
+      for (const [start, end] of findDirectionTextRuns(
+        source,
+        statement,
+        ...text.range,
+      ))
+        found.set(start, { end, text: " " })
     }
   }
+}
+
+/**
+ * The runs from `start` to `end` of the text of a direction line that are
+ * printed as one space (`findDirectionTextRespellings`).
+ */
+export function findDirectionTextRuns(
+  source: Source,
+  statement: Node,
+  start: number,
+  end: number,
+): Range[] {
+  const triviaEnds = new Map(
+    findTriviaBetween(source, start, end).map((item) => item.range),
+  )
+  const runs: Range[] = []
+  let from = start
+  while (from < end) {
+    const skipped = triviaEnds.get(from)
+    if (skipped !== undefined) {
+      from = skipped
+      continue
+    }
+    let to = from
+    while (to < end && isSpaceOrTab(source.text[to])) to++
+    const run = source.text.slice(from, to)
+    if (
+      run !== "" &&
+      run !== " " &&
+      !isInQuotedDirectionText(source, statement, from, to)
+    )
+      runs.push([from, to])
+    from = Math.max(to, from + 1)
+  }
+  return runs
 }
 
 /**

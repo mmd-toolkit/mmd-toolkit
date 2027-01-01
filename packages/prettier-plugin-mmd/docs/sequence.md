@@ -484,8 +484,10 @@ whitespace-between-tokens/alias-nowrap-prefix-mixed-run-spaced] [fixture:
 whitespace-between-tokens/details-wrap-prefix-one-space]
 
 A directive in the gap is placed as under [Directives](#directives). A U+2028 or
-U+2029 in a gap with no directive is printed as one space, except where
-[Line separators](#line-separators) keeps it.
+U+2029 in the gap is printed as one space, except where
+[Line separators](#line-separators), or
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)
+for a gap with a directive, keeps it.
 
 [fixture: whitespace-between-tokens/block-text-beside-directive] [test: U+2028
 between a block keyword and its text] [test: U+2029 between a wrap prefix and
@@ -1209,7 +1211,14 @@ A U+2028 or U+2029 in a gap on one line before a word is printed as the gap of
 spaces and tabs is (see [Line separators](#line-separators)): the `+` touches
 its target, so `+`, U+2028, and `B` is printed `+B`, and `Note over A ,`,
 U+2028, and ` B` is printed `Note over A, B`. One beside a `()` and one before
-the `,` of a note stay where they are, with the whitespace beside them.
+the `,` of a note stay where they are, with the whitespace beside them. Beside a
+directive, one before the `,` of a note, and one beside a `()` that is no part
+of a name (see [Arrow spacing](#arrow-spacing)), is printed as a space (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
+`A->>%%{x}%%`, U+2028, and `()B: x` are printed `A ->> %%{x}%% ()B: x`.
+
+[test: U+2028 and a directive before the `,` of a note] [test: U+2028 and a
+directive before a `()` that is no part of a name]
 
 [test: U+2028 between a `+` and an id] [test: U+2029 between a `-` and an id]
 [test: U+2028 between an id and `()`] [test: U+2029 between `()` and an id]
@@ -2516,14 +2525,18 @@ characters as escapes too (see
   diagram, are the gaps before the `<<` of an annotation, before the `{` of a
   class or a namespace, and before the first `~` of a generic type in any
   statement (see
-  [Whitespace between tokens](./class.md#whitespace-between-tokens)). Before
-  another `{`, it stays (`accDescr`, U+2028, and `{ direction RL }` is drawn
-  differently with a space in every version that counts in a class diagram, and
-  in some of them in a requirement diagram) and before any other character that
-  is no mark and no word, where a directive stands in the gap, and where the
-  line rule that ignores a `;` reads the gap between a `:` and a `#`
-  (`mystyle :`, U+2028, and `x:#y;#z` in a timeline is drawn differently with a
-  space in every version that counts that accepts it; see
+  [Whitespace between tokens](./class.md#whitespace-between-tokens)). Where a
+  directive stands in the gap, [Directives](./flowchart.md#directives) in a
+  flowchart and a swimlane diagram, and
+  [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)
+  in the others, say where the character is printed as a space. Without a
+  directive, before another `{`, it stays (`accDescr`, U+2028, and
+  `{ direction RL }` is drawn differently with a space in every version that
+  counts in a class diagram, and in some of them in a requirement diagram) and
+  before any other character that is no mark and no word, and where the line
+  rule that ignores a `;` reads the gap between a `:` and a `#` (`mystyle :`,
+  U+2028, and `x:#y;#z` in a timeline is drawn differently with a space in every
+  version that counts that accepts it; see
   [Semicolons](./flowchart.md#semicolons)). A gap before a mark stays as written
   too where, in a C4, class, or state diagram, or in a `style` or a `classDef`
   statement of an ER diagram, `direction`, whitespace, and a direction value of
