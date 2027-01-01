@@ -4754,6 +4754,8 @@ U+2028、U+2029 です（[行区切り文字](#行区切り文字)を参照）�
 [test: U+2029 inside an empty attribute block before a `~` on its closing line]
 [test: U+2029 in an ER attribute before a direction line that takes `~`]
 [test: U+2028 in an ER attribute before an accDescr block with braces on lines of their own that holds `~`]
+[fixture: multi-line-statements/tilde-accdescr-block-after-an-attribute-block]
+[test: a tilde accDescr block after an ER attribute block, a `~` after U+2028 on a line kept for a `;`]
 [test: a tilde accDescr block after an ER attribute block, U+2028 after the directive after its keyword]
 [test: a tilde accDescr block after an ER attribute block, U+2029 after the directive after its keyword]
 [test: a tilde accDescr block after an ER attribute block, U+2028 before its spaced brace]

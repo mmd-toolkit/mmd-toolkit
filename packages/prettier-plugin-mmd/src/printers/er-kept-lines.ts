@@ -288,8 +288,9 @@ function printsDescriptionOnOneLine(
  * text at `value`, would be read into a `~` word of an attribute on the part of
  * the line from `start`: the block is rewritten before layout, so the rewrite
  * has to start the line that the layout starts after the attribute block
- * (docs/er.md, Multi-line statements). On a line that stays together,
- * `readDescriptionBlock` leaves such a block as written.
+ * (docs/er.md, Multi-line statements). The word ends at a U+2028 or a U+2029.
+ * On a line that stays together, `readDescriptionBlock` leaves such a block as
+ * written.
  */
 export function runsIntoTildeWord(
   source: Source,
@@ -299,11 +300,14 @@ export function runsIntoTildeWord(
 ): boolean {
   if (
     source.root.body.type !== "ErDiagram" ||
-    source.readsNoTildeWords === true ||
-    !textRead(source, ...value).includes("~")
+    source.readsNoTildeWords === true
   ) {
     return false
   }
+  const [line] = textRead(source, ...value)
+    .replaceAll("\u2029", "\u2028")
+    .split("\u2028", 1)
+  if (!line.includes("~")) return false
   const word = findTildeWordBefore(source, findTildeWords(source), from)
   return word !== undefined && word.attributeEnd >= start
 }

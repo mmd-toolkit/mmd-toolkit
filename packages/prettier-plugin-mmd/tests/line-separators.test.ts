@@ -7368,6 +7368,11 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  subgraph S\n  1a   B\nend 1b X \u00a0class A   a\n",
   ],
   [
+    "a tilde accDescr block after an ER attribute block, a `~` after U+2028 on a line kept for a `;`",
+    'erDiagram\nA { List~int~ a "style:#s;" } accDescr%%{x}%%{ style:\u2028#x; x~ }\n',
+    'erDiagram\n  A { List~int~ a "style:#s;" } accDescr%%{x}%%: style:\u2028#x; x~\n',
+  ],
+  [
     "a tilde accDescr block after an ER attribute block, U+2028 after the directive after its keyword",
     "erDiagram\nA { List~int~ a } accDescr%%{x}%%\u2028{ x~ }\n",
     "erDiagram\n  A {\n    List~int~ a\n  }\n  accDescr %%{x}%%: x~\n",

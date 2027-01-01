@@ -4901,7 +4901,10 @@ U+2028 before the colon of an accTitle whose value on the next line holds `~`]
 [test: U+2029 inside an empty attribute block before a `~` on its closing line]
 [test: U+2029 in an ER attribute before a direction line that takes `~`] [test:
 U+2028 in an ER attribute before an accDescr block with braces on lines of their
-own that holds `~`] [test: a tilde accDescr block after an ER attribute block,
+own that holds `~`] [fixture:
+multi-line-statements/tilde-accdescr-block-after-an-attribute-block] [test: a
+tilde accDescr block after an ER attribute block, a `~` after U+2028 on a line
+kept for a `;`] [test: a tilde accDescr block after an ER attribute block,
 U+2028 after the directive after its keyword] [test: a tilde accDescr block
 after an ER attribute block, U+2029 after the directive after its keyword]
 [test: a tilde accDescr block after an ER attribute block, U+2028 before its
