@@ -865,15 +865,6 @@ export function styleListEdits(
           isBlank,
         })
     if (core[0] === core[1]) return []
-    if (keepsBesideMarks) {
-      const untrimmed = trimStyle(source, [start, comma], {
-        keepsEscapedSpace: escapesComma,
-      })
-      core = [
-        start > from ? untrimmed[0] : core[0],
-        standsBeforeMark(source, core[1]) ? untrimmed[1] : core[1],
-      ]
-    }
     if (
       joinsStyles &&
       !keepsValue &&
@@ -965,8 +956,12 @@ export function styleListEdits(
       // before it, a run becoming one space, as at the end of any line.
       const beforeDirective =
         findTriviaBetween(source, comma, comma + 1).length > 0
+      const at =
+        keepsBesideMarks && standsBeforeMark(source, core[1])
+          ? afterLastSeparator(source, [core[1], comma])
+          : core[1]
       edits.push({
-        range: [core[1], comma],
+        range: [at, comma],
         replacement: beforeDirective ? " " : "",
       })
     }
@@ -988,8 +983,20 @@ export function styleListEdits(
             labelStyleNames.some((name) =>
               startsReadWith(source, wordsStart, `${name}:`),
             ))
-        addGapEdits(source, edits, [previousWordsEnd, start - 1], "")
-        addGapEdits(source, edits, [start, wordsStart], touchesWord ? "" : " ")
+        addGapEdits(
+          source,
+          edits,
+          [previousWordsEnd, start - 1],
+          "",
+          keepsBesideMarks ? "after-separators" : undefined,
+        )
+        addGapEdits(
+          source,
+          edits,
+          [start, wordsStart],
+          touchesWord ? "" : " ",
+          keepsBesideMarks ? "before-separators" : undefined,
+        )
       }
     }
     previousEnd = core[1]
@@ -1012,20 +1019,51 @@ export function styleListEdits(
  * Adds the edits that print the gap at `[from, to]`, beside the `,` between two
  * styles, with `replacement`. A directive in it stays, and `replacement` is
  * printed on each side of it, as a gap prints as its ordinary rule prints it
- * without the directive (docs/flowchart.md, Directives).
+ * without the directive (docs/flowchart.md, Directives). With `keeps`, the
+ * U+2028 and U+2029 of the gap stay for the line rule: of a stretch that holds
+ * one, only what stands after the last one, before the `,`, or before the
+ * first one, after it, is replaced.
  */
 function addGapEdits(
   source: Source,
   edits: TextEdit[],
   [from, to]: Range,
   replacement: string,
+  keeps?: "after-separators" | "before-separators",
 ): void {
+  /** Replaces what of one stretch beside the directives is replaced. */
+  function replace(start: number, end: number): void {
+    let range: Range = [start, end]
+
+    if (keeps === "after-separators") {
+      range = [afterLastSeparator(source, range), end]
+    } else if (keeps === "before-separators") {
+      range = [start, firstSeparatorOr(source, range)]
+    }
+
+    edits.push({ range, replacement })
+  }
+
   let at = from
   for (const { range } of findTriviaBetween(source, from, to)) {
-    edits.push({ range: [at, range[0]], replacement })
+    replace(at, range[0])
     at = range[1]
   }
-  edits.push({ range: [at, to], replacement })
+  replace(at, to)
+}
+
+/** The offset after the last U+2028 or U+2029 of a range, or its start. */
+function afterLastSeparator(source: Source, [start, end]: Range): number {
+  let at = end
+  while (at > start && !isLineSeparator(source.text[at - 1])) at--
+  return at
+}
+
+/** The offset of the first U+2028 or U+2029 of a range, or its end. */
+function firstSeparatorOr(source: Source, [start, end]: Range): number {
+  let at = start
+  while (at < end && !isLineSeparator(source.text[at])) at++
+  return at
 }
 
 /**
