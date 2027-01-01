@@ -1251,12 +1251,20 @@ or newly exposed leading Unicode whitespace prevent safe splitting, as described
 in Branch prefixes.
 
 A line that holds a `;` of its own and only nodes is split like any other where
-the line rule ignores the same `;` once each node has its own line. It stays
-whole where a `;` stands between two of its nodes, also after a directive, where
-one of the nodes is a `;` alone or, without its directives, a name that starts
-with `;` and a space or a tab, and where a U+2028 or U+2029 follows a `;` that
-mermaid.js ignores: the split form with a `;` after the directive is drawn
-differently, and a bare `;` would stand as a node on a line of its own.
+the line rule ignores the same `;` once each node has its own line. A `;` that
+the line rule ignores after a closed directive, between two nodes, is left out
+where it is the only `;` of the line, and the nodes are split: mermaid.js drops
+that `;`, and the split lines that keep it after the directive are drawn
+differently. A `;` that touches the last node of a line of several nodes is a
+node of its own that stays on the line of that node: `"a" "b";` is split into
+`"a"` and `"b";`. The line stays whole where a node that is a `;` alone stands
+anywhere else, or, without its directives, a name starts with `;` and a space or
+a tab, since a bare `;` would stand as a node on a line of its own, and where a
+U+2028 or U+2029 follows a `;` that mermaid.js ignores. A tree without branch
+characters also keeps the line of `"a" "b";` whole where a node that is not
+indented follows the `;`, on that line or on a later one: mermaid.js reads the
+`;` as a node that is not indented, so such a node would become its child once
+printed with indentation.
 
 [fixture:
 treeview/statements-one-per-line/review159-box-quoted-line-rule-semicolon]
@@ -1264,12 +1272,26 @@ treeview/statements-one-per-line/review159-box-quoted-line-rule-semicolon]
 treeview/semicolons/box-rows-split-after-a-directive-line] [fixture:
 treeview/semicolons/box-rows-split-with-a-directive-in-a-name] [fixture:
 treeview/semicolons/box-rows-split-before-a-name-that-starts-with-a-semicolon]
-[fixture: treeview/semicolons/rows-kept-with-a-directive-between] [fixture:
+[fixture:
+treeview/semicolons/rows-split-at-an-ignored-semicolon-after-a-directive]
+[fixture: treeview/semicolons/rows-split-before-a-semicolon-node] [fixture:
+treeview/semicolons/indented-rows-split-before-a-semicolon-node] [fixture:
+treeview/semicolons/indented-rows-kept-before-an-unindented-node] [corpus
+fixture: treeview/tail-class-semicolon] [fixture:
+treeview/semicolons/rows-kept-with-a-semicolon-node-apart] [fixture:
 treeview/semicolons/rows-split-with-a-directive-between] [fixture:
 treeview/semicolons/rows-kept-before-a-semicolon-name-with-a-directive] [test:
 treeview/semicolons/rows-kept-with-a-separator-after-an-ignored-semicolon]
 [fixture:
 treeview/statements-one-per-line/review159-box-quoted-protected-semicolon]
+
+In a tree with branch characters, a `;` that stays on the line of the node
+before it takes no branch, and the branches of the other nodes are drawn as if
+it were not there: `└─ "a" "b";` is printed as `├── "a"` and `└── "b";`. A node
+that mermaid.js reads as the child of that `;` stands one level under its line.
+
+[fixture: treeview/semicolons/box-rows-split-without-a-root] [fixture:
+treeview/semicolons/box-rows-split-with-children-of-a-semicolon]
 
 A node that follows a description block written on one line, with a character of
 a box drawing (`─`, `━`, `│`, `┃`, `└`, `┗`, `├`, or `┣`) after the block, stays
@@ -3307,7 +3329,7 @@ to discard a semicolon or partially redraw an unsafe body.
 
 [fixture: treeview/semicolons/semicolon-selected-keep]
 
-[fixture: treeview/semicolons/semicolon-keep-same-line-indent-plan]
+[fixture: treeview/semicolons/semicolon-split-same-line-indent-plan]
 
 [fixture: treeview/semicolons/semicolon-safe-first-baseline]
 

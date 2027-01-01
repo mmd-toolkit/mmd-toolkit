@@ -160,6 +160,7 @@ it("treeview split directives remain redrawable", async () => {
         treeviewLines(source, root.body, header.range[1], true),
         header.range[1],
         false,
+        new Set(),
       )
       expect(plan.kind, name).toBe("drawn")
     }

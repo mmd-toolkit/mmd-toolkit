@@ -18,7 +18,7 @@ import {
   gapHasKeptBreak,
   gapKeepsLineBreak,
   keepsRuleStretchWhitespace,
-  lineStartOf,
+  lineEndOf,
   printsSeparatorGapAsSpaces,
   findLineFeedAfterDirective,
 } from "./kept-lines.ts"
@@ -34,7 +34,7 @@ import {
   withTrailing,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { appendItems } from "./collections.ts"
+import { appendItems, readOnceEach } from "./collections.ts"
 import {
   findFirstIndex,
   isSeparatorGapCharacter,
@@ -1044,6 +1044,9 @@ export function keepsSeparatorGap(
   )
 }
 
+/** The atoms of a layout with the respelled runs merged, found once. */
+const mergedLayoutAtoms = readOnceEach(mergeRespelledAtoms)
+
 /**
  * The gaps whose rules insert or remove whitespace on a line. The line rule
  * reads through directives, so only whitespace outside them counts. For the
@@ -1057,8 +1060,16 @@ export function gapEditsOnLine(
   separatorGaps?: ReadonlySet<number>,
 ): TextEdit[] {
   const edits: TextEdit[] = []
-  const atoms = mergeRespelledAtoms(source, layout.atoms)
-  for (let index = 1; index < atoms.length; index++) {
+  const atoms = mergedLayoutAtoms(source, layout.atoms)
+  const lineEnd = lineEndOf(source, line)
+  const first = findFirstIndex(atoms, (atom) => atom.start >= line)
+  // Only the gaps before the atoms that start on the line are on it, so a
+  // statement of many lines is not walked whole for each of them.
+  for (
+    let index = Math.max(1, first);
+    index < atoms.length && atoms[index].start <= lineEnd;
+    index++
+  ) {
     const previous = atoms[index - 1]
     const atom = atoms[index]
     const separator = separatorGaps?.has(atom.start)
@@ -1069,7 +1080,7 @@ export function gapEditsOnLine(
       continue
     const start = previous.end
     const end = atom.start
-    if (start < line || lineStartOf(source, end) !== line) continue
+    if (start < line) continue
     if (keepsGapAfterRemovedLineFeed(source, layout, start, end)) continue
     const written = textReadBeforeLineRule(source, start, end)
     if (![...written].every(isSeparatorGapCharacter)) continue

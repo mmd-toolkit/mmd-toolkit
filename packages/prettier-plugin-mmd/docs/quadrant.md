@@ -131,10 +131,12 @@ which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 for spaces and tabs. When such a line is the line of the header, the statements
 go below the header together, as below any header, since the header word holds
 nothing that the rule reads. A directive before the first of them goes with
-them, and the whitespace after the header is left out. Where a `;` stands
-between the header and the first statement, they stay on the header's line: the
-`;` stays as written, and a statement that moved would take it to the start of
-its line. A `;` that the rule ignores at the end of the line is dropped.
+them, and the whitespace after the header is left out. The braces of a
+description block that goes below the header stand where those of a block
+written there do, also where its text holds a `;`. Where a `;` stands between
+the header and the first statement, they stay on the header's line: the `;`
+stays as written, and a statement that moved would take it to the start of its
+line. A `;` that the rule ignores at the end of the line is dropped.
 [Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
 diagrams drop this final ignored `;` too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
@@ -147,10 +149,19 @@ space before and one space after for spaces and tabs.
 [fixture:
 statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together] [fixture:
-statements-one-per-line/line-rule-line-goes-below-the-header] [fixture:
+statements-one-per-line/line-rule-line-with-a-string-that-goes-on-kept-together]
+[fixture: statements-one-per-line/line-rule-line-goes-below-the-header]
+[fixture:
 statements-one-per-line/directive-before-a-line-rule-line-goes-below-the-header]
 [fixture:
 statements-one-per-line/description-block-before-a-line-rule-line-goes-below-the-header]
+[fixture: statements-one-per-line/header-line-description-block-semicolon-moved]
+[fixture:
+statements-one-per-line/header-line-description-block-after-a-directive-moved]
+[fixture:
+statements-one-per-line/header-line-description-block-before-an-ignored-semicolon-moved]
+[fixture:
+statements-one-per-line/header-line-description-block-style-semicolon-moved]
 [fixture:
 statements-one-per-line/semicolon-before-a-line-rule-line-stays-on-the-header-line]
 [fixture:
@@ -1387,6 +1398,14 @@ directives/directive-between-colon-and-bracket] [fixture:
 directives/directive-inside-a-coordinate] [fixture:
 directives/directive-over-several-lines] [fixture:
 directives/directive-and-comment-on-a-line]
+
+The spaces and tabs between a directive and a `title` or a description block
+that stays on the line of the header are printed as one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the space
+before the directive.
+
+[fixture: directives/before-header-line-description-block-spaced] [fixture:
+directives/before-header-line-title-spaced]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
