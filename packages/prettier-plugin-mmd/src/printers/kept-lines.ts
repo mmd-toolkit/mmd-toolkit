@@ -2309,10 +2309,14 @@ function precedesOnlyHiddenText(source: Source, offset: number): boolean {
   const rest = source.text.slice(offset + 1, end).trim()
   // A run of `;` that only spaces and tabs part ends the statement as one.
   const first = findRunStart(source, offset)
-  const holdsSemicolon = (from: number, to: number): boolean =>
-    first < offset
+
+  /** Whether a `;` that counts stands from `from` to `to`. */
+  function holdsSemicolon(from: number, to: number): boolean {
+    return first < offset
       ? holdsSemicolonOutsideDirectives(source, from, to)
       : source.text.slice(from, to).includes(";")
+  }
+
   return (
     source.root.body.type !== "ErDiagram" &&
     rest.startsWith("%%") &&
