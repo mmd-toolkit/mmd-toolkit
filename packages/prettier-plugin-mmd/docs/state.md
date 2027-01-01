@@ -2407,6 +2407,15 @@ directive has a space on each side where the gap has a space.
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/after-statement] [fixture: directives/whitespace-on-each-side]
 
+The spaces and tabs between a directive and a description block that stays on
+the line of the header, of another statement, or of a closing are printed as one
+space, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the
+space before the directive.
+
+[fixture: directives/before-header-line-description-block-spaced] [fixture:
+directives/before-description-block-after-closing-spaced] [fixture:
+directives/before-description-block-after-statement-spaced]
+
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
 break its left contact. A closed directive between the header or a statement and

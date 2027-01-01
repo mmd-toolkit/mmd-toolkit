@@ -66,6 +66,7 @@ import {
   joinLines,
   lineBreakBetween,
   printAsWritten,
+  printWrittenLines,
   printRunAsWritten,
   printTextGap,
   withLineStart,
@@ -94,7 +95,6 @@ import { findTimelineHeaderLineStatements } from "./timeline-header-line.ts"
 import { isTextLine } from "./text-runs.ts"
 
 const { indent } = builders
-const { replaceEndOfLine } = utils
 
 /**
  * What the printing of a block needs of a statement: where it lies in the
@@ -2118,7 +2118,7 @@ export function printBlock<Statement extends Positioned>(
       }
       if (written.trimEnd() !== written) spacedWrittenEnd = stretch.end
       return {
-        doc: replaceEndOfLine(written),
+        doc: printWrittenLines(source, stretch.start, stretch.end, written),
         blankBefore: false,
         endsWithWhitespace: endsWithSpaceOrTab(written),
         endsAtTitleWord:
