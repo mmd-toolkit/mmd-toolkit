@@ -74,6 +74,8 @@ describe("formatting fixtures", () => {
           : dataBlockEmbeddedForFormattingComparison(
               writtenBefore,
               writtenAfter,
+              fixture.id.startsWith("sequence/"),
+              fixture.id.startsWith("agentflow/"),
             ),
       ).toEqual(writtenBefore)
       expect(

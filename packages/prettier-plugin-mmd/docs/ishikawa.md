@@ -52,10 +52,10 @@ directives between them, which mermaid.js removes before it reads the header
 (`ishikawa-beta-beta` has the header `ishikawa-beta` and the root `-beta`), goes
 to a line of its own, since joining that `-beta` root directly to the short
 header changes the drawing. Where the root stays on the line of the header,
-because the indentation of the nodes is kept as written, a directive touches it,
-or a directive that is not closed joins the next line to it, the header stays as
-written too: shortening it while its `-beta` root remains attached changes the
-drawing in every version that counts (see
+because the indentation of the nodes is kept as written, or a directive that is
+not closed joins the next line to it, the header stays as written too:
+shortening it while its `-beta` root remains attached changes the drawing in
+every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A root such as `-betax` or `-x` is no such word, and the header is shortened.
 
@@ -105,13 +105,16 @@ Where it reads another tree, the nodes keep the whitespace written before them,
 and a root on the line of the header stays there: printed by depth, 11.13.0
 would draw the diagram differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A node that follows a comment-ending separator on its line is left to the
-ordinary rules, and a root that does so leaves the whole diagram to them: every
-version that counts rejects such a root, so the indentation decides no drawing
-(see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+A U+2028 or U+2029 that ends a comment before a node, the root too, counts as
+one of the characters written before it.
 
-[test: ishikawa: header-spaced-directive-comment-ls] [fixture:
+[test: ishikawa: ls-comment-kept-indentation-node-after-separator] [test:
+ishikawa: ps-comment-kept-indentation-node-after-separator] [test: ishikawa:
+ls-comment-kept-indentation-root-after-separator] [test: ishikawa:
+ps-comment-kept-indentation-root-after-separator] [test: ishikawa:
+ls-comment-line-kept-indentation-node-after-separator] [test: ishikawa:
+ls-comment-kept-indentation-node-after-separator-directive] [test: ishikawa:
+header-spaced-directive-comment-ls] [fixture:
 ishikawa/indentation/indent-clamped] [fixture:
 ishikawa/indentation/indent-depth] [fixture:
 ishikawa/indentation/indent-relative-zero] [fixture:
@@ -225,11 +228,12 @@ ishikawa/root-indentation/root-deeper] [fixture:
 ishikawa/root-indentation/root-column-one] [fixture:
 ishikawa/root-indentation/root-zero-alternative]
 
-Descendants use their AST depth independently, and a retained header/directive
-group stays attached. Comments and directives in a rootless body use the same
-body level.
+Where the nodes are printed by depth, descendants use their AST depth
+independently. A directive that touches the header stays attached to it (see
+[Standalone directives](#standalone-directives)). Comments and directives in a
+rootless body use the same body level.
 
-[fixture: ishikawa/standalone-directives/directive-header-touch-root]
+[fixture: ishikawa/standalone-directives/header-touching-directive]
 
 [fixture: ishikawa/root-indentation/rootless-comment] [fixture:
 ishikawa/root-indentation/rootless-directives]
@@ -408,14 +412,17 @@ A directive glued before the header stays glued.
 
 On the header line, a directive touching the header remains there while a
 separated root moves below; the root can move because root indentation does not
-choose a parent, so placing it below a header directive keeps the reading. A
-directive that touches the header stays touching it, with or without a same-line
-root: mermaid.js rejects the header followed by a space and the directive in
-every version that counts (see
+choose a parent, so placing it below a header directive keeps the reading. In a
+diagram with a node, on the header line or below it, a directive that touches
+the header stays touching it: before the line of a node, mermaid.js rejects the
+header followed by a space and the directive in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
 while [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would put one
 space before a trailing directive, as Prettier prints `x = 1;/*c*/` as
-`x = 1; /*c*/`.
+`x = 1; /*c*/`. In a diagram without a node it takes that space.
+
+[fixture: ishikawa/standalone-directives/header-only-directive-spaced]
+
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 a gap of a kind that Prettier does not have the form that the other diagram
 types print for it: the root moves below the header as a header-line statement
@@ -458,12 +465,19 @@ does in flowchart and ER diagrams (see
 [fixture:
 ishikawa/standalone-directives/header-touching-prefix-spaced-directive]
 
-A directive touching root text retains the whole written header group.
+A directive touching root text moves with the root to the line below the header,
+as the root moves below it without a directive
+([rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)).
+Where the nodes keep their indentation ([Indentation](#indentation)), the root
+and the directive stay on the line of the header.
 
 [fixture: ishikawa/standalone-directives/directive-header-touch-root] [fixture:
 ishikawa/standalone-directives/header-directive-touching-root] [fixture:
 ishikawa/standalone-directives/header-two-directives-touching-root] [fixture:
-ishikawa/standalone-directives/header-root-touching-directive-kept]
+ishikawa/standalone-directives/header-touching-directive-then-directive-touching-root]
+[fixture: ishikawa/standalone-directives/header-root-touching-directive-kept]
+[fixture:
+ishikawa/standalone-directives/header-directive-touching-root-irregular-kept]
 
 Without a same-line root, directives and comments keep their header attachment,
 including specified `div-` inputs.
@@ -488,9 +502,11 @@ space, U+3000, U+2028, U+2029, and the other whitespace of the specification):
 and `%% c  d`, and `%%{x}%%  %%{y}%%` is printed `%%{x}%% %%{y}%%`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. Two directives that touch stay
-touching. A comment that touches a directive has one space before it too. The
-one exception is the header line: where a gap holds a U+2028 or a U+2029 and a
+Prettier prints `x = 1;   // c` as `x = 1; // c`. Two directives that touch have
+one space between them too (see
+[Directives that touch each other](./compatibility.md#directives-that-touch-each-other)).
+A comment that touches a directive has one space before it too. The one
+exception is the header line: where a gap holds a U+2028 or a U+2029 and a
 comment ends the line, the whole line stays as written, the other gaps too
 (`ishikawa %%{x}%%`, three spaces, `%%{y}%%`, a U+2029, and `%% c` is not
 changed); where a directive ends the line, a gap that holds a U+2028 or a U+2029
@@ -577,13 +593,16 @@ says.
 
 In a literal that holds a directive, each run of spaces and tabs outside the
 directives is printed as one space, beside a directive too, and a directive that
-touches its neighbor stays touching: mermaid.js removes the directives before it
-reads the literal and draws the runs of what is left as one space. The contents
-of a directive stay as written. `R  %%{init: {}}%%   X` is printed
-`R %%{init: {}}%% X`, `A %%{init: {}}%% b  c` is printed `A %%{init: {}}%% b c`,
-and `A  b %%{init: {}}%%  %% c` is printed `A b %%{init: {}}%% %% c`. The runs
-of such a literal stay as written where it holds a directive that is not closed
-or a U+2028 or U+2029 that is not left out at its end (see
+touches its neighbor stays touching, except that one that ends the line has one
+space before it, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says: mermaid.js removes the directives before it reads the literal and draws
+the runs of what is left as one space. The contents of a directive stay as
+written. `R  %%{init: {}}%%   X` is printed `R %%{init: {}}%% X`,
+`A %%{init: {}}%% b  c` is printed `A %%{init: {}}%% b c`, and
+`A  b %%{init: {}}%%  %% c` is printed `A b %%{init: {}}%% %% c`. The runs of
+such a literal stay as written where it holds a directive that is not closed or
+a U+2028 or U+2029 that is not left out at its end (see
 [Trailing whitespace](#trailing-whitespace)), and where the frontmatter or the
 directives of the diagram declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
@@ -592,7 +611,11 @@ since every version that counts draws the runs there (see
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)):
 `%%{init: {}}%% A  b  c` and `A  b %%{init: {}}%%` are not changed under that
-declaration.
+declaration. The whitespace before a directive that a U+2028 or a U+2029 cuts is
+printed as one space there too, unless `white-space` is declared (see
+[Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)).
+
+[test: a run before a cut directive in a root of an ishikawa diagram]
 
 [fixture: ishikawa/inline-directives/directive-gap-trim-unsafe] [fixture:
 ishikawa/inline-directives/directive-single-space-gaps] [fixture:
@@ -632,7 +655,9 @@ Leading directive gaps instead count toward the node's chosen depth indentation,
 excluding directive characters and removed common comment regions: retain the
 gaps while they fit, shorten from the last gap backwards when necessary, and
 supply the remainder before the first directive using configured characters.
-This keeps multiline contents and continuation columns.
+This keeps multiline contents and continuation columns. Where the written
+indentation is kept ([Indentation](#indentation)), the gaps keep the number of
+characters written instead.
 
 [fixture: ishikawa/inline-directives/directive-leading] [fixture:
 ishikawa/inline-directives/directive-leading-wide] [fixture:
@@ -641,7 +666,8 @@ ishikawa/inline-directives/directive-multiline-join] [test: ishikawa:
 ls-comment-leading-directives] [test: ishikawa:
 ps-comment-leading-directive-kept-zero] [test: ishikawa:
 leading-directive-in-joining-region] [test: ishikawa:
-joining-region-does-not-count-indentation]
+joining-region-does-not-count-indentation] [test: ishikawa:
+ls-comment-kept-indentation-node-after-separator-directive]
 
 Input (escaped):
 
@@ -670,7 +696,23 @@ Unicode separator, or an ideographic space, is left out too, since
 [a whitespace character that is no space or tab](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
 reads better printed as the text is with a space in its place, and the figure is
 the same. A U+2028 or U+2029 that a comment follows, also after other
-whitespace, stays: it starts the line of the comment.
+whitespace, stays: it starts the line of the comment. Where only comment lines
+and blank lines follow the comment line to the end of the text, it is left out
+instead, and the comment line stands on a line of its own, as
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
+says.
+
+[test: ishikawa: ls-comment-line-that-nothing-follows] [test: ishikawa:
+ls-comment-line-and-a-line-of-spaces-at-the-end] [test: ishikawa:
+blanks-at-the-end-of-a-joined-line] [test: ishikawa:
+ps-comment-line-that-nothing-follows] [test: ishikawa:
+two-comment-lines-that-nothing-follows] [test: ishikawa:
+directive-before-the-ls-of-a-last-comment] [test: ishikawa:
+directive-before-the-ps-of-a-last-comment] [test: ishikawa:
+ls-comment-line-before-an-empty-line-and-a-node] [test: ishikawa:
+blanks-before-the-separator-of-a-last-comment] [test: ishikawa:
+tab-before-the-separator-of-a-last-comment] [test: ishikawa:
+blanks-after-an-unclosed-directive-before-a-last-comment]
 
 [fixture: ishikawa/trailing-whitespace/trailing-colon-dropped] [fixture:
 ishikawa/trailing-whitespace/trailing-kept-semicolon] [fixture:
@@ -1185,19 +1227,27 @@ Blank-only lines collapse, and leading separators normalize as indentation.
 ishikawa/div-header-ls-line-node] [corpus fixture:
 ishikawa/div-header-ps-line-node]
 
-An actual diagram-comment ending keeps its separator, counting it once toward
-the next node's chosen depth and supplying only the remaining characters.
-Mermaid counts U+2028 or U+2029 ending a diagram comment as one character of the
-next node's indentation, so the printed total must be the node's chosen depth
-indentation: a shallower total makes the node a sibling of the previous cause
-instead of its child, which changes the drawing in every version that counts
-(see
+A U+2028 or U+2029 that ends a diagram comment is printed as a line break. The
+comment ends there as at a line feed, and a line break is visible, where an
+editor may show the separator as a gap, as a mark, or as nothing. mermaid.js
+counts the separator as one character of the indentation of the node after it,
+so the node is printed with the whole indentation of its depth: a shallower one
+would make a child of the previous cause a sibling of it, which changes the
+drawing in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-The separator is kept rather than replaced with a line feed, which keeps the
-tree too. An LF comment ending instead starts a new line without contributing an
-indentation character.
+Where the written indentation is kept ([Indentation](#indentation)), the node
+keeps the number of characters that mermaid.js counts: a space is written before
+its written indentation for the separator, and before a node that starts with
+directives the configured character makes up the number. An empty line after the
+separator is printed as one empty line, as after a comment that a line feed
+ends.
 
-[fixture: ishikawa/line-separators/lf-comment-boundary] [test: ishikawa:
+[test: ishikawa: ps-comment-kept-indentation] [test: ishikawa:
+ls-comment-kept-indentation-tab] [test: ishikawa:
+ls-comment-kept-indentation-directive] [test: ishikawa:
+ls-comment-kept-indentation-directive-tabs] [test: ishikawa:
+ls-comment-kept-indentation-zero] [fixture:
+ishikawa/line-separators/lf-comment-boundary] [test: ishikawa:
 ls-comment-boundary] [test: ishikawa: kept-comment-ls-before] [test: ishikawa:
 kept-comment-ps-after] [test: ishikawa: selected-comment-ls-both] [test:
 ishikawa: kept-comment-ps-wide] [test: ishikawa: selected-comment-ps-shallow]
@@ -1217,6 +1267,30 @@ ishikawa/div-header-comment-directive-value-ps] [corpus fixture:
 ishikawa/div-header-comment-ls-node] [corpus fixture:
 ishikawa/div-header-comment-ps-node]
 
+Where a comment that mermaid.js removes with its line, a `%%` comment other than
+a bare `%%` and one that starts with `%%{`, follows the separator before the
+next node, on the same line or on a later one, the separator stays: mermaid.js
+removes that comment with the line feed after it, so the next node goes on from
+the separator, and a line break there would give that node another indentation.
+The separator counts as one character of the indentation then too, so the node
+is printed with one character less than the indentation of its depth, or with
+its written indentation where that is kept.
+
+[test: ishikawa: ps-comment-before-bare-comment] [test: ishikawa:
+ps-comment-before-braces-comment] [test: ishikawa:
+ls-comment-line-after-separator] [test: ishikawa:
+ps-comment-line-after-separator-deeper] [test: ishikawa:
+ls-comment-line-after-separator-next-line] [test: ishikawa:
+ls-comment-line-after-separator-directive] [test: ishikawa:
+ls-comment-line-after-separator-semicolon] [test: ishikawa:
+ls-comment-line-after-separator-before-root] [test: ishikawa:
+ps-comment-line-after-separator-tabs] [test: ishikawa:
+ls-comment-line-after-separator-zero] [test: ishikawa:
+ls-comment-line-after-separator-kept-indentation] [test: ishikawa:
+ls-comment-line-after-separator-kept-indentation-directive] [test: ishikawa:
+ls-comment-before-bare-comment] [test: ishikawa:
+ls-comment-before-braces-comment]
+
 Common comment regions instead keep swallowed suffixes and joins whole.
 mermaid.js removes such a region up to its line feed as comment lines, so a
 U+2028 or U+2029 in it, and what follows that character, are the text of a
@@ -1224,28 +1298,29 @@ comment, which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints
 as written, as Prettier keeps a U+2028 inside a block comment of JavaScript and
 CSS. What the region joins is printed as
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
-says. Kept stretches stop only at actual comment endings, never at a separator
-inside a complete literal or directive. A line break in place of a U+2028 that
-ends such a comment draws another figure, in the versions that count that accept
-the text.
+says. Kept stretches stop at actual comment endings, and before the U+2028 or
+U+2029 of a comment line that only comment lines and blank lines follow, never
+at a separator inside a complete literal or directive. A line break in place of
+a U+2028 that ends such a comment draws another figure, in the versions that
+count that accept the text.
 
-[test: ishikawa: ls-common-swallows] [corpus fixture:
+[test: ishikawa: separator-after-a-braced-comment-before-a-last-comment] [test:
+ishikawa: ls-common-swallows] [corpus fixture:
 ishikawa/div-header-inline-comment-ls-node] [corpus fixture:
 ishikawa/div-header-inline-comment-ps-node] [test: ishikawa:
 common-joined-terminal-spaces]
 
-Before the first node, two LF after an LS or PS that ends a diagram comment stay
-as written, preserving Mermaid's pairing of comments and blank lines.
-
 [test: ishikawa: ls-comment-two-lf-before-root] [test: ishikawa:
-ps-comment-two-lf-before-root]
+ps-comment-two-lf-before-root] [test: ishikawa:
+joining-region-does-not-count-indentation] [test: ishikawa:
+leading-directive-in-joining-region]
 
 Input and output (escaped):
 
 ```json
 {
   "input": "ishikawa\nR\n A\n%%{}%%\u2028  B",
-  "output": "ishikawa\n  R\n    A\n      %%{}%%\u2028     B\n"
+  "output": "ishikawa\n  R\n    A\n      %%{}%%\n      B\n"
 }
 ```
 

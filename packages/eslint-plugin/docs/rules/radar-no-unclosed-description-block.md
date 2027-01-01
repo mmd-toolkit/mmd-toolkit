@@ -17,8 +17,8 @@ The `recommended` configuration does not enable this rule.
 
 An `accDescr {` block runs to the first `}` after its `{`. When its own `}` is
 missing and a later statement holds a `}`, as a curve such as
-`curve sales{1, 2, 3}` does, mermaid.js closes the block there without an error:
-the statements up to it become the description and disappear.
+`curve sales {1, 2, 3}` does, mermaid.js closes the block there without an
+error: the statements up to it become the description and disappear.
 
 ## Rule Details
 
@@ -39,12 +39,13 @@ for it.
 
 Examples of **incorrect** code for this rule:
 
+<!-- prettier-ignore -->
 ```mmd
 %% eslint @mmd-toolkit/radar-no-unclosed-description-block: error
 radar-beta
   accDescr { first
     axis A, B, C
-    curve sales{1, 2, 3}
+    curve sales {1, 2, 3}
 ```
 
 Examples of **correct** code for this rule:
@@ -57,7 +58,7 @@ radar-beta
     second line
   }
   axis A, B, C
-  curve sales{1, 2, 3}
+  curve sales {1, 2, 3}
 ```
 
 ```mmd
@@ -68,7 +69,7 @@ radar-beta
     and there
   }
   axis A, B, C
-  curve sales{1, 2, 3}
+  curve sales {1, 2, 3}
 ```
 
 ## Options

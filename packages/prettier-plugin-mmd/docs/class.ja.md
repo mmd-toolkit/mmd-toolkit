@@ -128,7 +128,13 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 `%%{init: {}}%% }` のように、行の `}` の前にあるディレクティブは、
 メンバーの行と同じく行に単独で置きます。
 Prettier は、閉じる `}` の前のコメントも、行に単独で印字します。
+閉じていないディレクティブの後では、ディレクティブが取る改行と字下げを、
+書かれたまま印字します。
+詳しくは、
+[閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+を参照してください。
 
+[fixture: member-bodies/compat-unclosed-directive-joins-body-line]
 [fixture: member-bodies/directive-before-closing-brace-own-line]
 [fixture: member-bodies/comment-and-directives-before-closing-brace]
 [fixture: member-bodies/directive-only-before-closing-brace]
@@ -181,7 +187,24 @@ CSS クラスの後の、空白だけの行を中に持つ本体も `{ }` にし
 [fixture: member-bodies/empty-whitespace-line-unified]
 
 メンバーがなく、ディレクティブを持つ本体は、それを残します。
-1 行なら本体をクラスの行に残します。
+1 行なら本体をクラスの行に残し、それぞれの波括弧の内側に空白を 1 つ、
+2 つのディレクティブの間に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+波括弧の内側の空白を与えません。
+Prettier は、コメントだけを持つ 1 行の波括弧を `{/* c */}` と印字します。
+mermaid.js は波括弧を読む前にディレクティブを取り除くので、
+対象の一部の版は `class A {}` と同じく `class A {%%{x}%%}` を拒否し、
+`class C:::c {%%{x}%%}` は対象の全版が拒否します。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+これらの版は片方の波括弧の内側に空白があれば受け付けますが、
+両方の内側に置きます。
+Prettier は `x = { y }` のように、空白を両方の波括弧の内側に置くか、
+どちらにも置かないためです。
+閉じていないディレクティブは後ろの文字を取り込みます。
+そのため、取り込んだ空白は書かれたまま残し、`}` の前に空白を足しません。
+`class F {%%{x y}` は `class F { %%{x y}` と印字します。
 コメントは単独の行に置くもので（`{` の行の `%%` はメンバーです）、
 コメントだけの本体は複数行に書かれ、本体として印字します。
 それだけで 1 行に立つディレクティブがある本体も、本体として印字します。
@@ -189,9 +212,12 @@ CSS クラスの後の、空白だけの行を中に持つ本体も `{ }` にし
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
-次の行に `}` がある `class A {%%{x}%%` は `class A { %%{x}%%}` と印字します。
+次の行に `}` がある `class A {%%{x}%%` は `class A { %%{x}%% }` と印字します。
 
 [fixture: member-bodies/empty-unified]
+[fixture: member-bodies/body-with-only-directives]
+[fixture: member-bodies/unclosed-directive-space-kept]
+[fixture: member-bodies/unclosed-directive-no-space-added]
 [fixture: member-bodies/comment-only-over-lines-kept]
 [fixture: member-bodies/directive-only-over-lines-kept]
 [fixture: member-bodies/empty-body-after-a-directive-at-line-end]
@@ -309,7 +335,7 @@ classDiagram
   class C:::c { }
   class D { }
   class E { }
-  class F { %%{init: {}}%%}
+  class F { %%{init: {}}%% }
 ```
 
 ### 空行
@@ -670,9 +696,12 @@ mermaid.js は語をつなぐので、`fill #f00` と `fill#f00` は同じスタ
 [fixture: whitespace-between-tokens/style-words-as-written]
 [fixture: whitespace-between-tokens/style-words-run-spaced]
 
-語の間にコメントやディレクティブがある文は、書かれたまま残します。
+語の間にコメントがある文は、書かれたまま残します。
+語の間のディレクティブは、文を書かれたまま残す理由になりません。
+`style A fill   %%{init: {}}%%  #f00` は `style A fill %%{init: {}}%% #f00`
+と印字します。
 
-[fixture: whitespace-between-tokens/style-words-directive-kept]
+[fixture: whitespace-between-tokens/style-words-directive]
 
 ここではバックスラッシュは `,` をエスケープしません。
 `fill:a\,b ,stroke:c` は `fill: a\, b, stroke: c` と印字します。
@@ -739,9 +768,22 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 [fixture: whitespace-between-tokens/class-def-backslash-at-end-kept]
 [fixture: whitespace-between-tokens/class-def-before-class-backslash-space-kept]
 
-文の中の最後のスタイルの終わりより前にディレクティブがあるとき、
-空白だけのスタイルがあるとき、スタイルに改行があるか、
-行に保つ `;` があるときは、文のスタイルを書かれたままにします。
+スタイルを始める `,` とその `:` の間に、
+周りが空白とタブだけのディレクティブがあるとき、空白だけのスタイルがあるとき、
+スタイルにディレクティブの外の改行があるか、行に保つ `;` があるときは、
+文のスタイルを書かれたままにします。
+文の中のほかのディレクティブは、スタイルを書かれたまま残す理由になりません。
+ディレクティブはその場に残し、mermaid.js はそれを除いてスタイルを読むので、
+隙間は整えて印字します。
+ただし、ディレクティブが名前を終わらせる所、`:` に接する所、値を始める所では、
+`:` の周りの空白を書かれたまま残します。
+2 つのスタイルの間の `,` に接するディレクティブはそこに残し、その両側の隙間は、
+ディレクティブがないときと同じに印字します。
+`style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` は
+`style A fill: #f00%%{x}%%, %%{y}%% stroke: #333` と印字します。
+ディレクティブの中の `,` は、スタイルを区切りません。
+`style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` は
+`style A fill: r%%{init: {"a":1,"b":2}}%%ed, stroke: blue` と印字します。
 最初のスタイルの前の隙間のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
 最後のスタイルの後ろのディレクティブは文の一部ではなく、文は普通に整形します。
@@ -761,12 +803,6 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 `style A fill %%  c  #f00` に、
 `:` が `%%` の後ろにある `style A fill  %%  c:d  e` は `style A fill %%  c:d  e`
 になります）。
-`style A fill:#f00 %%{x}%% ,color:white` は、書かれたまま残します。
-`style A fill: #f00 %%{x}%%, color: white` では、
-対象にする版の mermaid.js のうちいくつかが、スタイルを違って描くからです。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
 保つ `;` のある行は、書かれたまま残します。
 `style A fill:#f00;color:white;` を規則 1 の空白にした
 `style A fill: #f00; color: white;` は、対象にするどの版も拒否するからです。
@@ -782,7 +818,7 @@ mermaid.js はスタイルをクラスのスタイルへ書かれたまま足し
 
 [fixture: whitespace-between-tokens/style-kept-semicolon-kept]
 
-[fixture: whitespace-between-tokens/style-comma-beside-directive-kept]
+[fixture: whitespace-between-tokens/style-comma-beside-directive]
 [fixture: whitespace-between-tokens/style-colon-and-comma-spaced]
 
 スタイルの間に U+2028 や U+2029 があれば、文を書かれたままにします。
@@ -824,8 +860,8 @@ mermaid.js がその文字をスタイルに残し、CSS は空白として読�
 `:b` がその値なので、`style A fill: red, : :b` と印字します。
 `style A fill:red,:` のように `:` の後ろに何もないときは、
 後ろに空白を足しません。
-`,` と `:` の間にディレクティブがあれば、
-ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+`,` と `:` の間に、周りが空白とタブだけのディレクティブがあれば、
+文のスタイルを書かれたまま残します。
 
 [fixture: whitespace-between-tokens/style-colon-after-comma-touching]
 [fixture: whitespace-between-tokens/style-colon-after-comma-spaced]
@@ -939,8 +975,10 @@ mermaid.js はその前後の空白を、
 10.9.8 は、`style` 属性がルールを持たず、
 ブラウザーがどちらの形のスタイルも捨てるので、
 属性セレクターの両方の形を同じに描きます。
-そのようなスタイルの中のディレクティブは、
-ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+そのようなスタイルの中のディレクティブは、文を書かれたまま残す理由になりません。
+`style A div:not([x="a,  %%{init: {}}%% b  c"]) {background:yellow}` は
+`style A div:not([x="a,  %%{init: {}}%% b  c"]) {background: yellow}`
+と印字します。
 
 [fixture: whitespace-between-tokens/style-rule-comma-in-selector-kept]
 [fixture: whitespace-between-tokens/style-string-comma-kept]
@@ -965,8 +1003,9 @@ mermaid.js はその前後の空白を、
 スタイルの後ろの `%%` は、括弧の外にある最後のスタイルの一部です。
 `style A fill:url(a ,  b) %% c` は、
 `style A fill: url(a ,  b) %% c` と印字します。
-括弧の中のディレクティブは、ほかのスタイルの中のディレクティブと同じく、
-文をそのまま残します。
+括弧の中のディレクティブは、文を書かれたまま残す理由になりません。
+`style A fill:url(a %%{init: {}}%% ,  b)` は
+`style A fill: url(a %%{init: {}}%% ,  b)` と印字します。
 `,` の横の空白とタブについては、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形です。
 Prettier は、CSS の宣言の `url(` の中とコメントの中の `,` を、
@@ -1140,8 +1179,10 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 10.9.8 は、どちらの形も拒否します。
-そのようなスタイルの中のディレクティブは、
-ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+そのようなスタイルの中のディレクティブは、文を書かれたまま残す理由になりません。
+`classDef k div:not([x="a,  %%{init: {}}%% b  c"]) {background:yellow}` は
+`classDef k div:not([x="a,  %%{init: {}}%% b  c"]) {background: yellow}`
+と印字します。
 
 [fixture: whitespace-between-tokens/class-def-rule-comma-in-selector-kept]
 [fixture: whitespace-between-tokens/class-def-rule-directive-kept]
@@ -1175,7 +1216,9 @@ CSS はカスタムプロパティの値をそのまま読むからです。
 `classDef k content:"a ,  b" %% c` は、
 `classDef k content: "a ,  b" %% c` と印字します。
 文字列の中やスタイルの間にあるディレクティブは、
-ほかのスタイルの中のディレクティブと同じく、文をそのまま残します。
+文を書かれたまま残す理由になりません。
+`classDef k content:"a %%{init: {}}%% ,  b"` は
+`classDef k content: "a %%{init: {}}%% ,  b"` と印字します。
 
 [fixture: whitespace-between-tokens/class-def-string-comma-kept]
 [fixture: whitespace-between-tokens/class-def-string-end-kept]
@@ -1253,8 +1296,9 @@ Prettier は、
 最後のスタイルの後ろの `%% c` は、そのスタイルの一部なので、
 `classDef k fill:rgb(1 ,  2,3) %% c` は、
 `classDef k fill: rgb(1 , 2,3) %% c` と印字します。
-スタイルの中のディレクティブは、ほかのスタイルの中のディレクティブと同じく、
-文をそのまま残します。
+スタイルの中のディレクティブは、文を書かれたまま残す理由になりません。
+`classDef k fill:rgb(1 ,  %%{init: {}}%% 2,3)` は
+`classDef k fill: rgb(1 , %%{init: {}}%% 2,3)` と印字します。
 U+2028 と U+2029 がスタイルの間にある場合も同じです。
 
 [fixture: whitespace-between-tokens/class-def-member-comma-kept]
@@ -1319,7 +1363,7 @@ mermaid.js は、名前を `(` の前まで、空白も含めて読み、
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 そこにある改行も残り、文は 2 行のままです。
-引数の両端と `,` の前には空白を置かず、後ろに空白を 1 つ置きます。
+引数の両端と `,` の前には空白も改行も置かず、後ろに空白を 1 つ置きます。
 `click A call f(  "x" ,y )` は `click A call f("x", y)` と印字します。
 mermaid.js は引用符の外の `,` で引数を分け、各部分の両端の空白を除き、
 同じ引数で関数を呼ぶからです。
@@ -1377,7 +1421,8 @@ mermaid.js はどちらも引数のない同じ呼び出しとして読むから
 
 [fixture: whitespace-between-tokens/callback-blank-parentheses-touch]
 
-括弧の間に改行があっても同じで、そこにあるコメント行は 1 行のまま残ります。
+括弧の間に改行があっても同じで、そこにあるコメント行は文より 1 段深く置き、
+その下の `)` は文の段に置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、括弧の中の空白、タブ、
 改行だけの隙間を取り除きます。
 Prettier が呼び出し `f(\n);` を `f();` と印字するためです。
@@ -1390,13 +1435,27 @@ Prettier が呼び出し `f(\n);` を `f();` と印字するためです。
 [test: U+2028 between the parentheses of a blank class callback]
 [test: U+2029 between the parentheses of a blank class callback]
 
-コメント行やディレクティブを含む引数は、`)` まで書かれたまま印字します。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)も、これを書かれたまま残します。
-引数は複数の行にわたる値で、そのテキストは、
-JavaScript のテンプレートリテラルの中のテキストと同じく、
-書かれたまま残るからです。
+引数の先頭と末尾の改行は、そこの空白と一緒につなぎます。
+引数の内側の改行は、関数がそれを受け取るので残します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+Prettier が JavaScript のテンプレートリテラルの中のテキストを残すのと同じく、
+その行を書かれたまま残します。
+2 つの引数の間か括弧の横にあるコメント行と、行を 1 つ占めるディレクティブは、
+文より 1 段深く置き、その後で行頭に来る `)` は文の段に置きます。
+コメントかディレクティブが引数の内側にあるか、
+同じ行にほかのテキストがある引数は、`)` まで書かれたまま印字します。
+つなぐと別のものに読まれる複数行の引数も、書かれたままにします。
+class 図は `direction` と値を持つ行を向きの行として読むので、
+`click A call f(x,`、改行、`direction TB)` は残します。
+[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
+の一覧の場合で残す引数でも、2 つの引数の間のコメント行やディレクティブの行と、
+その次の行は 1 段深く置きます。
 
-[fixture: whitespace-between-tokens/callback-args-comment-line-kept]
+[fixture: whitespace-between-tokens/callback-arguments-over-lines]
+[fixture: whitespace-between-tokens/callback-args-comment-line-indented]
+[fixture: whitespace-between-tokens/callback-arguments-comment-lines]
+[fixture: whitespace-between-tokens/callback-arguments-over-lines-line-rule-kept]
+[fixture: whitespace-between-tokens/callback-arguments-direction-line-kept]
 [fixture: whitespace-between-tokens/callback-name-kept]
 [fixture: whitespace-between-tokens/callback-name-tab-kept]
 [fixture: whitespace-between-tokens/callback-name-directive-kept]
@@ -1600,6 +1659,22 @@ sequence 図では `:` を前のものに接して書きます（詳しくは、
 [fixture: labels/acc-block-runs-collapsed] [fixture: labels/acctitle-runs-kept]
 [test: class accTitle runs beside U+2028, U+2029, and U+00A0]
 
+namespace のラベルの中の空白とタブの連なりは、両端のものも含めて、
+空白 1 つで印字します。
+mermaid.js はラベルを同じに描くからです。
+`namespace N["a  b"]` は `namespace N["a b"]` と印字します。
+連なりを保つタグと、
+宣言された `white-space` があるときは残します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+
+[fixture: labels/namespace-label-run-collapsed]
+[fixture: labels/namespace-label-ends-run-collapsed]
+[fixture: labels/namespace-label-tag-runs-kept]
+[fixture: labels/namespace-label-white-space-runs-kept]
+[fixture: labels/namespace-label-white-space-nested-classdef-runs-kept]
+[fixture: labels/namespace-label-tabs-collapsed]
+
 クラスや namespace の角括弧の間の文字列は、括弧との間に何も置きません。
 名前と `[` の間にも何も置きません。
 `namespace Auth ["x"]` は `namespace Auth["x"]` に、
@@ -1703,12 +1778,28 @@ classDiagram
 [class のラベルとメンバーの行](./compatibility.ja.md#class-のラベルとメンバーの行)
 を参照してください。
 可視性記号の後の空白 1 つは、名前の一部なので残します。
-注釈類、無視される文字、物理・Unicode の改行、
+メソッドの中のディレクティブはその位置に残し、ディレクティブの横の隙間は、
+メソッドの部分の横の隙間と同じように整えます。
+可視性記号の後のタブで始まる隙間にあるディレクティブは、
+その隙間の一部として扱います。
+`+\t%%{x}%%m()` は `+%%{x}%%m()` と印字し、
+名前のない `+\t%%{x}%%(a)` は書かれたまま残します。
+記号とディレクティブの間に空白があるときは、どちらも名前の一部なので、
+`+   %%{x}%%   pay()` のように、ディレクティブの横の隙間を書かれたまま残します。
+無視される文字、物理・Unicode の改行（ディレクティブの中のものも含む）、
 セミコロン行の保護があるメソッドは原文全体を保ちます。
+ディレクティブがある属性も同じです。
 
 [fixture: member-lines/method-padding]
 [fixture: member-lines/method-values-and-classifiers-runs-kept]
-[fixture: member-lines/method-trivia-and-semicolon-kept]
+[fixture: member-lines/method-directive-formatted]
+[fixture: member-lines/method-directive-after-tab-formatted]
+[fixture: member-lines/method-without-a-name-directive-after-tab-kept]
+[fixture: member-lines/method-directive-after-spaces-kept]
+[fixture: member-lines/method-directive-with-line-break-kept]
+[fixture: member-lines/method-directive-with-semicolon-kept]
+[fixture: member-lines/attribute-directive-after-tab-kept]
+[fixture: member-lines/method-semicolon-kept]
 
 属性の分類記号は、そのテキストを修飾する印なので、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
@@ -1742,7 +1833,8 @@ Prettier が `i ++` を `i++` と印字するのと同じです。
 属性と注釈の行は、本体内でもクラス名の `:` の後でも、
 可視性記号の後の空白（後述）を除き、中身を書かれたまま保ちます。
 注釈の行も、空白とタブの連なりを残します。
-`A : <<inter   face>>` はそのまま残します。
+mermaid.js が HTML のタグとして読むもの（後述）は除きます。
+`A : << inter   face >>` はそのまま残します。
 本体内の `<< y  z >>` はそのまま残します。
 `<<y z>>` では、対象にするどの版も、テキストと形状を違って描くからです。
 本体内の注釈の連なりだけを詰めても、
@@ -1754,13 +1846,26 @@ Prettier が `i ++` を `i++` と印字するのと同じです。
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-この理由は `A : <<inter   face>>` には当たりません。
-mermaid.js は `<inter   face>` を HTML のタグとして読み、
-対象にする版のすべてで、連なりがあってもなくても `<>` と描きます。
+この理由は、
+`:` の後の注釈のうち mermaid.js が HTML のタグとして読むものには当たりません。
+`<<` の直後が ASCII の英字で、中に `>` も引用符もないものです。
+`<inter   face>` の連なりはタグの部分の間にあり、対象にするどの版も、
+連なりがあってもなくても同じに描きます。
+ここの連なりは 1 つの空白にします。
+タグの部分の間には[規則 1](./printed-form.ja.md#1-記号の横の空白) が空白を 1
+つ与え、Prettier は HTML をそう印字するからです。
+`A : <<inter   face>>` は `A : <<inter face>>` と印字します。
+`>` の後のテキストはタグに入らず、
+`A : <<b title='p  q'>>` の引用符の中の連なりは、対象にするどの版も描きます。
+そのため、`>` か引用符を含む注釈は、
+テキストとして描かれるものと同じく連なりを残します。
+
+[fixture: member-lines/colon-annotation-runs-collapsed]
+[fixture: member-lines/colon-annotation-tabs-collapsed]
+[fixture: member-lines/colon-annotation-tag-runs-collapsed]
+[fixture: member-lines/colon-annotation-tag-end-or-quote-runs-kept]
 
 [fixture: member-lines/runs-kept]
-[fixture: member-lines/colon-annotation-runs-kept]
-[fixture: member-lines/colon-annotation-tabs-kept]
 [fixture: member-lines/colon-annotation-spaced-font-size-40px-kept]
 [fixture: member-lines/colon-annotation-spaced-tabs-font-size-40px-kept]
 [fixture: member-lines/colon-annotation-spaced-mixed-font-size-40px-kept]
@@ -1816,6 +1921,20 @@ mermaid.js はメンバーの行をそのテキストで部分に分け、
 設定が `flowchart.htmlLabels` を false にする図でも同じです（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+名前のないメソッドでは、`+\t(a)` のように、タブ 1 つを残します。
+mermaid.js は `+(a)` を、名前が `+` のメソッドと読み、
+対象にする版の一部はそれを違って描くからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+隙間の始めにある、
+U+0020 でもタブでもない空白文字（ノーブレークスペースなど）は、
+タブと同じに扱います。
+ただし、名前のある属性の記号の後の、
+そのような文字を含む隙間は書かれたまま残します。
+対象にする版の一部がその文字を描き、
+タブに変えると違って描くからです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 空白で始まる隙間は、対象にするどの版も空白として読み、
 後に何が続いても空白 1 つと印字します（`+ \tint x` は `+ int x` と印字します）。
 この 2 つの図は、
@@ -1845,6 +1964,11 @@ mermaid.js はメンバーの行をそのテキストで部分に分け、
 を参照してください。
 
 [fixture: member-lines/visibility-tab-kept]
+[fixture: member-lines/visibility-tab-method-without-a-name-kept]
+[test: visibility marks: a no-break space before an attribute]
+[test: visibility marks: a tab and a no-break space before an attribute]
+[test: visibility marks: a no-break space before a method]
+[test: visibility marks: a no-break space before a method without a name]
 [fixture: member-lines/html-labels-mark-run-attribute-kept]
 [fixture: member-lines/html-labels-mixed-mark-gap-kept]
 [fixture: member-lines/html-labels-comment-mark-gap-collapsed]
@@ -2323,11 +2447,15 @@ printer が別の行に置くので、その行の名前は数えません。
 または `{` の後の `%%` で始まるメンバーがある行の文を同じ行に保ち、
 その行は全体で判断します。
 ``accDescr %%{init: {}}%% {} class `A` `` はバッククォートを残します。
-ほかの行では、本体の `{` の後の名前はその `{` から判断します。
+ほかの行では、本体の `{` の後の名前はその `{` から判断し、
+独立した行に移るディレクティブの後の名前は、その名前の行から判断します。
+詳しくは
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+を参照してください。
 ``namespace `A` { %%{init: {}}%% class `B` }`` は、
-namespace の中に `%%{init: {}}%% class B` と印字します。
+namespace の中に `%%{init: {}}%%` と `class B` の 2 行で印字します。
 `{` の前の名前はその `{` まで判断します。
-``class `A` { %%{init: {}}%% }`` は `class A { %%{init: {}}%%}` と印字します。
+``class `A` { %%{init: {}}%% }`` は `class A { %%{init: {}}%% }` と印字します。
 本体の中の名前と、その本体の `}` の間のディレクティブは別の行に印字するので、
 その名前のバッククォートを残しません。
 型引数の `}` のように本体を閉じない `}` は、行を終えません。
@@ -2632,9 +2760,13 @@ classDiagram
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白、タブ、フォームフィードは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードは、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -2644,14 +2776,14 @@ classDiagram
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の空白、
+タブ、フォームフィードの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
-U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
-行末の空白とタブを残します。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、行末の空白、
+タブ、フォームフィードを残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -2662,7 +2794,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
@@ -2678,7 +2812,9 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
 `;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+テキストの行末の、空白、タブ、
+フォームフィードでない空白文字（たとえば no-break space）を、
+書かれたまま残します。
 ほかのところと、テキストが 1 行だけで、その行が `{` の行であるところでは、
 空白やタブがその位置にあるときと同じ形で印字します。
 最後でないテキスト行の行末では、no-break space と U+3000 は、
@@ -2709,7 +2845,7 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [test: accessibility blocks: class ignored-semicolon-after-another-on-the-brace-line-kept]
 [test: accessibility blocks: class ignored-semicolon-after-another-with-the-brace-on-its-own-line]
 [test: accessibility blocks: class U+2029-after-an-ignored-semicolon-before-the-brace]
-[test: accessibility blocks: class directive-after-an-ignored-semicolon-with-no-text-on-the-brace-line-kept]
+[test: accessibility blocks: class directive-after-an-ignored-semicolon-with-no-text-on-the-brace-line-converted]
 [test: accessibility blocks: class directive-after-an-ignored-semicolon-with-text-on-the-brace-line]
 [test: accessibility blocks: class line joined by a comment line keeps its spaces]
 [test: accessibility blocks: class line joined by a comment line before the brace]
@@ -2784,8 +2920,11 @@ mermaid.js は値の文字として読むか、拒否します。
 行の唯一の `;` の後ろにディレクティブが続く場合は、
 その `;` を消してディレクティブを残します。
 mermaid.js は、その `;` のない行を読むからです。
-`;` に接するディレクティブは、スタイルに接したままにします。
-`fill:#f00;%%{x}%%` は `fill: #f00%%{x}%%` と印字します。
+`;` に接するディレクティブは、スタイルの後で行を終えることになり、
+前に空白 1 つを置きます（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
+`fill:#f00;%%{x}%%` は `fill: #f00 %%{x}%%` と印字します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
@@ -3043,7 +3182,13 @@ mermaid.js が行の最後の `direction` を取るからです。
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
+閉じていないディレクティブの後では、ディレクティブが取る改行と字下げを、
+書かれたまま印字します。
+詳しくは、
+[閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+を参照してください。
 
+[fixture: multi-line-statements/unclosed-directive-line-break-kept]
 [fixture: multi-line-statements/breaks-decided-one-by-one]
 
 行をつないでも、値の中の空白は変えません。
@@ -3053,7 +3198,7 @@ mermaid.js が行の最後の `direction` を取るからです。
 `accTitle` とノートのテキストの中の連なりは残り、ノートでは、
 空白 2 つも変わりません（`note "a %%{init: {}}%% b"` のテキストは、`a`、
 空白 2 つ、`b`）。
-各隙間の最初の改行の前の空白は保ちます。
+残す行の行末には空白とタブを置きません。
 コメントで結合される領域では、文全体を原文のまま残します。
 ただし、
 ブロックの開始行の `{` までの部分を
@@ -3071,6 +3216,7 @@ class では文の区切りに `;` を使えません。
 値の中の `;` は、値の文字として残ります。
 
 [test: class: a block opening before a comment region]
+[fixture: multi-line-statements/comment-line-after-direction-trimmed]
 [fixture: multi-line-statements/semicolon-value-joined]
 [fixture: multi-line-statements/direction-value-where-one-line-changes-the-ignored-semicolon-kept]
 [fixture: multi-line-statements/comment-inside-kept]
@@ -3444,7 +3590,7 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
   `~` から `~` までのジェネリック型。
   ただし、属性とメソッドの中身のうち、
   [メンバーの行](#メンバーの行)が述べる可視性記号の後の空白は除きます。
-  mermaid.js がテキストなしで描く、
+  mermaid.js が HTML のタグとして読む、
   クラス名の `:` の後の注釈（`A : <<inter   face>>`）も除きます（詳しくは
   [メンバーの行](#メンバーの行)を参照）。
 
@@ -3462,8 +3608,6 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
   [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
   が整形する部分は除きます。
 
-- 注釈を含む隙間の最初の改行の前の空白。
-
 - 閉じていないバッククォートの名前。
   テキストの終わりまで。
 
@@ -3476,11 +3620,6 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
   を参照してください。
 
   [fixture: indentation/header-v2-kept]
-
-namespace のラベルも書かれたまま残します。
-`namespace N["alpha  beta"]` の 2 つの空白は残ります。
-
-[fixture: whitespace-between-tokens/namespace-label-run-kept]
 
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。

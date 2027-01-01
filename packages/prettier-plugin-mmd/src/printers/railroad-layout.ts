@@ -18,6 +18,12 @@ import { withWrittenSpellings } from "./spelling.ts"
 import { layoutCommonDescription, layoutCommonLine } from "./common-layout.ts"
 import { protectHiddenGaps } from "./hidden-forms.ts"
 import {
+  applyRailroadEdits,
+  findRailroadEdits,
+  type RailroadEdit,
+} from "./railroad-form.ts"
+import {
+  canIgnoreSemicolon,
   findPrintedLineCuts,
   findSemicolonLines,
   grammaticalSemicolonsOf,
@@ -41,7 +47,7 @@ import {
 } from "./layout.ts"
 import type { Source } from "./source.ts"
 import { indentationOf, printAsWritten, withLeading } from "./lines.ts"
-import { gapAfterMark } from "./tag-attributes.ts"
+import { findTags, gapAfterMark } from "./tag-attributes.ts"
 import { collapsedRunsAtom } from "./text-runs.ts"
 import {
   findFirstIndex,
@@ -50,6 +56,7 @@ import {
   findTokenEndingBefore,
   findTokensBetween,
   findTriviaBetween,
+  findClosedDirectiveRangeStartingAt,
 } from "./source.ts"
 
 const {
@@ -73,6 +80,77 @@ export const railroadValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
   "RailroadSpecialSequence",
   "RailroadNumericValue",
 ])
+
+/**
+ * The text with the forms that draw the same in their one form
+ * (docs/railroad.md, Groups, Postfixes, Ebnf sequences and Calls), before
+ * anything reads its lines, or undefined where none changes.
+ */
+export function simplifyRailroadRules(source: Source): string | undefined {
+  const { body } = source.root
+  if (body.type !== "RailroadDiagram") return undefined
+  const compact = findRailroadEdits(source)
+  if (compact.size === 0) return undefined
+  const ignored = [...source.ignoredSemicolons].sort((a, b) => a - b)
+
+  /**
+   * Whether the formatter keeps the rule unspaced for the line rule: it stays
+   * as written, joining its lines would change which `;` the rule ignores, or
+   * it is printed on a line with a `;` that the rule ignores.
+   */
+  function isKeptForLineRule(rule: RailroadRule): boolean {
+    const lines = railroadRuleLines(source, rule)
+    const [first, last] = printedLineRange(source, ...rule.range)
+    const next = ignored[findFirstIndex(ignored, (offset) => offset >= first)]
+    return (
+      lines.keptAsWritten ||
+      lines.joiningChanges ||
+      (next !== undefined && next < last)
+    )
+  }
+
+  const tags = findTags(source.text, 0)
+  const edits = new Map<number, RailroadEdit>()
+  /** The offsets of the edits of the rules that an HTML tag reaches into. */
+  const assigned = new Set<number>()
+  /** Those of the rules on lines where the line rule can ignore a `;`. */
+  const apart = new Set<number>()
+  for (const [rule, ofRule] of editsByStatement(body.body, compact)) {
+    if (rule.type !== "RailroadRule" || isKeptForLineRule(rule)) continue
+    const tag = tags[findFirstIndex(tags, ({ end }) => end > rule.range[0])]
+    const tagged = tag !== undefined && tag.start < rule.range[1]
+    const styled = canIgnoreSemicolon(
+      source,
+      lineStartOf(source, rule.range[0]),
+      lineEndOf(source, rule.range[1] - 1),
+    )
+    for (const [start, edit] of ofRule) {
+      edits.set(start, edit)
+      if (tagged) assigned.add(start)
+      if (styled) apart.add(start)
+    }
+  }
+  return edits.size === 0
+    ? undefined
+    : applyRailroadEdits(source, edits, assigned, apart)
+}
+
+/** The edits that start in each statement that has one, in source order. */
+function editsByStatement(
+  statements: readonly RailroadBodyItem[],
+  edits: ReadonlyMap<number, RailroadEdit>,
+): Map<RailroadBodyItem, [number, RailroadEdit][]> {
+  const sorted = [...edits].sort(([a], [b]) => a - b)
+  const found = new Map<RailroadBodyItem, [number, RailroadEdit][]>()
+  let index = 0
+  for (const statement of statements) {
+    const inside: [number, RailroadEdit][] = []
+    while (index < sorted.length && sorted[index][0] < statement.range[1])
+      inside.push(sorted[index++])
+    if (inside.length > 0) found.set(statement, inside)
+  }
+  return found
+}
 
 /**
  * Lay out calls before deciding which lines a semicolon or hidden form keeps
@@ -260,6 +338,7 @@ export function layoutRailroadStatement(
             item.range[1] > statement.definition.range[1],
         )
       : hidden,
+    true,
   )
 }
 
@@ -409,11 +488,12 @@ function layoutRule(
       const spaceBefore =
         source.text.slice(previous.end, run.range[0]) !== "" ||
         (!spaceAfter && run.spaceBefore)
+      const printed = spaceBefore ? run.standingApart() : run
       atoms.splice(index, 0, {
         start: previous.end,
         end: atom.start,
         // Comment text is no value whose whitespace runs can collapse.
-        doc: group([spaceBefore ? " " : "", withLeading(run, "")]),
+        doc: group([spaceBefore ? " " : "", withLeading(printed, "")]),
       })
       index++
     }
@@ -674,7 +754,23 @@ function layoutCall(
     printCallGap(constructorGap, "", "constructor"),
     "(",
     indent(contents),
-    printCallGap(closingGap, breaksArguments ? softline : "", "closing"),
+    printCallGap(
+      closingGap,
+      breaksArguments ? softline : "",
+      "closing",
+      // A directive that is not closed takes the text after it, so it would take
+      // the added break.
+      findTriviaBetween(
+        source,
+        arguments_.at(-1)!.range[1],
+        closing.range[0],
+      ).every(
+        (item) =>
+          item.type === "Comment" ||
+          findClosedDirectiveRangeStartingAt(source, item.range[0]) !==
+            undefined,
+      ),
+    ),
     ")",
   ]
   return {
@@ -700,6 +796,7 @@ function printCallGap(
   gap: Gap,
   ordinary: Doc,
   placement: "leading" | "constructor" | "comma" | "closing",
+  breaksAfter = false,
 ): Doc {
   if (!hasCallTrivia(gap)) return ordinary
   // A directive that is not closed takes the whitespace after its argument,
@@ -707,13 +804,25 @@ function printCallGap(
   if (!gap.breaksLine) {
     const run = gap.leading ?? gap.trailing!
     const space = run.endsWithWhitespace ? "" : " "
-    if (placement === "leading") return [ordinary, run.doc, space]
+    // A space or a line break before the run sets it apart from what it
+    // touches in the source.
+    const apart = run.standingApart()
+    if (placement === "leading") {
+      const doc =
+        ordinary === ""
+          ? run.doc
+          : ordinary === softline
+            ? ifBreak(apart.doc, run.doc)
+            : apart.doc
+      return [ordinary, doc, space]
+    }
     // Where the call breaks, the line ends before the closing.
     if (placement === "closing")
-      return [" ", ifBreak([run.docBeforeLineBreak, ordinary], run.doc)]
-    return [" ", run.doc, placement === "constructor" ? space : ""]
+      return [" ", ifBreak([apart.docBeforeLineBreak, ordinary], apart.doc)]
+    return [" ", apart.doc, placement === "constructor" ? space : ""]
   }
-  const trivia: Doc[] = gap.trailing === null ? [] : [" ", gap.trailing.doc]
+  const trivia: Doc[] =
+    gap.trailing === null ? [] : [" ", gap.trailing.standingApart().doc]
   let previous = gap.trailing
   for (const item of gap.lines) {
     trivia.push(triviaBreak(previous, item.blankBefore), item.run.doc)
@@ -731,6 +840,11 @@ function printCallGap(
           : " "
         : ""
       : triviaBreak(previous, gap.leading === null && gap.blankAfter)
+  // Comments and directives on the lines before it leave the closing
+  // parenthesis on the next line, at the level of the call (docs/railroad.md,
+  // Comments).
+  if (breaksAfter && gap.leading !== null)
+    return [indent(trivia), triviaBreak(previous)]
   return placement === "closing" ? [indent(trivia), after] : [trivia, after]
 }
 

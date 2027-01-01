@@ -14,7 +14,7 @@ import {
   protectSemicolonPrefixes,
 } from "./layout.ts"
 import type { Source } from "./source.ts"
-import { findStructuralToken } from "./source.ts"
+import { findStructuralToken, findTriviaBetween } from "./source.ts"
 
 /** Written leaves retain quotes, digits and hidden source (docs/packet.md). */
 export const packetValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
@@ -100,12 +100,34 @@ export function layoutPacketStatement(
         `prettier-plugin-mmd: unknown packet item ${JSON.stringify(statement satisfies never)}`,
       )
   }
-  return protectHiddenGaps(
+  const protectedLayout = protectHiddenGaps(
     source,
     {
       ...layout,
       atoms: protectSemicolonPrefixes(source, start, end, layout.atoms),
     },
     hidden,
+    true,
   )
+  if (!("textBeforeLabel" in statement)) return protectedLayout
+  // A hidden directive after the `:` takes the space that a directive takes
+  // there, and so does a directive that follows it on its line before the label
+  // (docs/packet.md, Block colons).
+  const rules = new Map(protectedLayout.rules)
+  const writtenGapsBefore = new Set(protectedLayout.writtenGapsBefore)
+  const textGapsBefore = new Set(protectedLayout.textGapsBefore)
+  const [labelStart] = statement.label.range
+  for (const [index, item] of statement.textBeforeLabel.entries()) {
+    if (item.kind !== "directive") continue
+    rules.set(item.range[0], "space")
+    const next = statement.textBeforeLabel[index + 1] ?? statement.label
+    if (
+      findTriviaBetween(source, item.range[1], next.range[0]).length > 0 &&
+      !source.text.slice(item.range[1], labelStart).includes("\n")
+    ) {
+      writtenGapsBefore.delete(next.range[0])
+      textGapsBefore.delete(next.range[0])
+    }
+  }
+  return { ...protectedLayout, rules, writtenGapsBefore, textGapsBefore }
 }

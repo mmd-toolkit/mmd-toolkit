@@ -11,12 +11,15 @@ import {
   colorCaseDbForFormattingComparison,
   colorFormDiagramTypes,
 } from "./color-case-differences.ts"
+import { cutDirectiveDbForFormattingComparison } from "./cut-directive-margins.ts"
 import { descriptionLineEndDbForFormattingComparison } from "./description-line-end-margins.ts"
+import { descriptionMemberDbForFormattingComparison } from "./description-members.ts"
 import {
   directionStatementDbForFormattingComparison,
   directionStatementDiagramTypes,
 } from "./direction-statement-differences.ts"
 import { eventmodelingDbForFormattingComparison } from "./eventmodeling-data-margins.ts"
+import { eventmodelingDescriptionDbForFormattingComparison } from "./eventmodeling-description-spaces.ts"
 import { eventmodelingSpellingDbForFormattingComparison } from "./eventmodeling-spelling-differences.ts"
 import {
   labelTypeDbForFormattingComparison,
@@ -29,6 +32,7 @@ import {
 import {
   keywordTextDbForFormattingComparison,
   keywordTextDiagramTypes,
+  lastTextSeparatorDbForFormattingComparison,
 } from "./keyword-text-margins.ts"
 import {
   kanbanDbForFormattingComparison,
@@ -36,8 +40,13 @@ import {
 } from "./kanban-text-margins.ts"
 import {
   mindmapDbForFormattingComparison,
+  mindmapLeafLevelDbForFormattingComparison,
   mindmapTextDiagramTypes,
 } from "./mindmap-text-margins.ts"
+import {
+  spacedDirectiveDbForFormattingComparison,
+  spacedValuePaths,
+} from "./spaced-directive-margins.ts"
 import {
   stateDbForFormattingComparison,
   stateNotePositionDbForFormattingComparison,
@@ -141,11 +150,48 @@ export function compareReadings(
 }
 
 /**
+ * Restores the differences of a formatted text. The runs before a directive
+ * that a U+2028 or a U+2029 cuts come first and are taken out of the written
+ * Db, so that the other functions compare a text that also differs in another
+ * way. When `kinds` is given, each kind that explains a difference is added to
+ * it.
+ */
+function restoreDifferences(
+  before: DbSummary | null,
+  after: DbSummary | null,
+  beforeSource: string,
+  afterSource: string,
+  kinds: string[] | undefined,
+): DbSummary | null {
+  const written = cutDirectiveDbForFormattingComparison(
+    before,
+    after,
+    beforeSource,
+  )
+  const compared = restoreByDiagramType(
+    written,
+    after,
+    beforeSource,
+    afterSource,
+    kinds,
+  )
+  if (
+    isDeepStrictEqual(written, before) ||
+    !isDeepStrictEqual(compared, written)
+  )
+    return compared
+  kinds?.push(
+    "compatibility.md#directives-that-hold-a-line-break-or-a-semicolon",
+  )
+  return before
+}
+
+/**
  * Applies the functions of the kinds of exception that the diagram type of the
  * text has, in the order that they must be applied. When `kinds` is given, a
  * kind whose function changed the Db is added to it.
  */
-function restoreDifferences(
+function restoreByDiagramType(
   before: DbSummary | null,
   after: DbSummary | null,
   beforeSource: string,
@@ -171,6 +217,10 @@ function restoreDifferences(
     restored(
       "compatibility.md#texts-after-a-keyword-that-are-drawn-the-same",
       keywordTextDbForFormattingComparison(before, compared, type),
+    )
+    restored(
+      "eventmodeling.md#description-blocks",
+      eventmodelingDescriptionDbForFormattingComparison(before, compared),
     )
     restored(
       "eventmodeling.md#authored-spellings",
@@ -200,6 +250,26 @@ function restoreDifferences(
       "compatibility.md#directives-at-the-end-of-a-line",
       lineEndDirectiveDbForFormattingComparison(before, compared, beforeSource),
     )
+  const spacedPaths = spacedValuePaths.get(type)
+  if (spacedPaths !== undefined)
+    restored(
+      "compatibility.md#directives-that-touch-each-other",
+      spacedDirectiveDbForFormattingComparison(
+        spacedPaths,
+        before,
+        compared,
+        beforeSource,
+      ),
+    )
+  restored(
+    "compatibility.md#description-blocks-inside-a-subgraph-or-a-flow",
+    descriptionMemberDbForFormattingComparison(
+      before,
+      compared,
+      beforeSource,
+      afterSource,
+    ),
+  )
   // The line ends come before the runs: a description that lost both is
   // restored to the written text by this function.
   restored(
@@ -222,6 +292,11 @@ function restoreDifferences(
     restored(
       "compatibility.md#texts-after-a-keyword-that-are-drawn-the-same",
       keywordTextDbForFormattingComparison(before, compared, type),
+    )
+  if (type === "gantt" || type === "journey")
+    restored(
+      "compatibility.md#a-comment-line-after-u2028-or-u2029",
+      lastTextSeparatorDbForFormattingComparison(before, compared, root),
     )
   // The colors come before the whitespace: a style that has both differences
   // takes the written case of its colors, and then the written whitespace.
@@ -254,6 +329,11 @@ function restoreDifferences(
     restored(
       "compatibility.md#mindmap-texts-that-are-drawn-the-same",
       mindmapDbForFormattingComparison(before, compared),
+    )
+  if (mindmapTextDiagramTypes.has(type))
+    restored(
+      "mindmap.md#indentation",
+      mindmapLeafLevelDbForFormattingComparison(before, compared),
     )
   if (kanbanTextDiagramTypes.has(type))
     restored(

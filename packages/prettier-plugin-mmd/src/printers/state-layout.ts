@@ -81,6 +81,7 @@ import {
 import {
   addCssClassRules,
   collectTextEndEdits,
+  findStyleAtomEnd,
   normalizeStyleList,
   readStyleList,
   printsEveryColonSpaced,
@@ -88,6 +89,7 @@ import {
   printStylesTail,
   trimmedTextDirectiveEdits,
   ignoredSemicolonDirectionRules,
+  accessibilityRules,
 } from "./statement-rules.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
 import { readsStyleAsDescription } from "./style-text.ts"
@@ -762,18 +764,23 @@ export function layoutStateStatement(
     statement.type === "StateDirectionStatement"
       ? keepsDirectionStatementBreak(source, statement)
       : exposesDirectionLine(source, statement, readEnd, keptBreaks, inBody)
+  const directiveValues = findDirectiveValueStretches(source, printedStyled)
+  const directiveValueStarts = new Set(
+    directiveValues.map((stretch) => stretch.start),
+  )
   const atoms = collectAtoms(
     source,
     start,
     end,
     collectValueNodes(printed, stateValueNodeTypes).filter(
       (value) =>
+        !directiveValueStarts.has(value.range[0]) &&
         !kept.some(
           (stretch) =>
             stretch.start <= value.range[0] && value.range[1] <= stretch.end,
         ),
     ),
-    kept,
+    [...kept, ...directiveValues],
   )
   replaceInAtoms(source, atoms, secondDescriptionEdits(source, statement, end))
   if (
@@ -801,6 +808,7 @@ export function layoutStateStatement(
       joinsFormFeeds: printedStyled.type === "StateClassDefStatement",
       readsRules: printedStyled.type === "StateClassDefStatement",
       readsSeparators: printedStyled.type === "StateStyleStatement",
+      trimsSeparators: printedStyled.type === "StateClassDefStatement",
       keepsParenthesisPadding:
         printedStyled.type === "StateStyleStatement" &&
         readsStyleAsDescription(source, printedStyled.styles),
@@ -1030,6 +1038,23 @@ function findBlankDescriptionStretches(
   const start = findTrailingValueStart(source, statement)
   if (start === null) return []
   return [{ start, end }]
+}
+
+/**
+ * The styles of a `style` or `classDef` statement whose value directives start,
+ * with those directives (see `findStyleAtomEnd`).
+ */
+function findDirectiveValueStretches(
+  source: Source,
+  statement: { readonly styles: readonly (Node | null)[] } | undefined,
+): Atom[] {
+  const stretches: Atom[] = []
+  for (const style of statement?.styles ?? []) {
+    if (style === null) continue
+    const end = findStyleAtomEnd(source, style)
+    if (end !== style.range[1]) stretches.push({ start: style.range[0], end })
+  }
+  return stretches
 }
 
 /**
@@ -1385,10 +1410,14 @@ function layoutNoteOverLines(
         ? lines
         : [atom],
     ),
-    // Whitespace before a directive on the header line stays.
+    // Whitespace before a directive between the id and the text stays.
     rules:
       text === null ||
-      findTriviaBetween(source, statement.range[0], text.start).length > 0
+      findTriviaBetween(
+        source,
+        statement.state?.range[1] ?? statement.range[0],
+        text.start,
+      ).length > 0
         ? new Map()
         : new Map([[text.start, "none"]]),
     outdented: new Set([endKeyword.range[0]]),
@@ -1411,7 +1440,6 @@ function noteTextLines(
   if (
     source.text[text.start] !== "\n" ||
     source.text.slice(statement.range[0], text.start).includes("\n") ||
-    source.text.slice(statement.range[0], text.start).includes(";") ||
     // mermaid.js removes a directive on the header line, so the body is read
     // as without it.
     findTriviaBetween(source, text.start, statement.range[1]).length > 0 ||
@@ -1424,11 +1452,17 @@ function noteTextLines(
     settingsDeclareWhiteSpace(source) === "everywhere"
       ? null
       : paragraphNoteTextLines(source, text, indentation)
-  return withoutOuterNoteSpaces(
+  const lines = withoutOuterNoteSpaces(
     source,
     text,
     paragraph ?? firstNoteTextLine(source, text, indentation) ?? [text],
   )
+  // An empty atom at the line break after the header bounds the gap after the
+  // id there, so that a `;` that the line rule ignores in that gap is printed
+  // against the id, as before a kept body.
+  return lines[0]?.start === text.start
+    ? lines
+    : [{ start: text.start, end: text.start }, ...lines]
 }
 
 /**
@@ -1731,7 +1765,7 @@ function statementRules(
     }
     case "StateAccTitleStatement":
     case "StateAccDescrStatement":
-      addAccessibilityColonRules(source, statement, rules)
+      accessibilityRules(source, statement, rules)
       break
     case "StateClassStatement":
       addClassIdListRules(source, statement.states, rules)
@@ -1838,14 +1872,19 @@ function findCommasInKeptRegions(
 }
 
 /**
- * The `,` of a `style` statement before which a U+2028 or U+2029 goes away with
- * the spaces there (see `standsBeforeStyleComma`).
+ * The `,` of a `classDef` or `style` statement before which a U+2028 or U+2029
+ * goes away with the spaces there (see `standsBeforeStyleComma`).
  */
 function findSpacedStyleCommas(
   source: Source,
   statement: StateStatement,
 ): ReadonlySet<number> {
-  if (statement.type !== "StateStyleStatement") return new Set()
+  if (
+    statement.type !== "StateClassDefStatement" &&
+    statement.type !== "StateStyleStatement"
+  ) {
+    return new Set()
+  }
   const commas = statement.styles
     .slice(0, -1)
     .flatMap((style) => (style === null ? [] : [style.range[1]]))
@@ -2005,30 +2044,4 @@ export function isReadOtherwiseBeforeWhitespace(
     last.type === "Identifier" &&
     keywordsBeforeWhitespace.has(toAsciiLowerCase(last.name))
   )
-}
-
-/**
- * Adds the rules of the `:` after `accTitle` and `accDescr`: it touches the
- * keyword and has one space after it (docs/state.md, Descriptions and
- * labels).
- */
-function addAccessibilityColonRules(
-  source: Source,
-  statement: Extract<
-    StateSimpleStatement,
-    { type: "StateAccTitleStatement" | "StateAccDescrStatement" }
-  >,
-  rules: Map<number, GapRule>,
-): void {
-  const keyword = expectToken(
-    findStructuralToken(source, statement.range[0]),
-    "`accTitle` or `accDescr`",
-  )
-  const colon = expectToken(
-    findStructuralToken(source, keyword.range[1]),
-    "the `:` after `accTitle` or `accDescr`",
-  )
-  expectValue(colon, ":")
-  rules.set(colon.range[0], "none")
-  if (statement.value !== null) rules.set(statement.value.range[0], "space")
 }

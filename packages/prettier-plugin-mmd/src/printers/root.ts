@@ -3,17 +3,18 @@ import { utils } from "prettier/doc"
 import type { Frontmatter, Root } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { placeDirectiveLines } from "./directive-interior.ts"
+import { readErrorBody } from "./error.ts"
 import { readGap } from "./gap.ts"
 import {
   readFrontmatterText,
-  startsTagInFrontmatter,
+  mayRewriteTextAfterFrontmatter,
 } from "./frontmatter-yaml.ts"
 import type { Line } from "./lines.ts"
 import {
   joinLines,
   printAsWritten,
   printVerbatim,
-  withLeading,
+  withLineStart,
   withTrailing,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
@@ -71,10 +72,10 @@ export function printRoot(
       endsWithWhitespace: false,
     })
     offset = end
-    // The text after the frontmatter is read with a tag that starts there, so
-    // it stays as written (docs/compatibility.md, HTML tags that start in the
-    // frontmatter).
-    if (startsTagInFrontmatter(source, root.frontmatter)) {
+    // mermaid.js may read the text after the frontmatter with a tag that starts
+    // there, so it then stays as written (docs/compatibility.md, HTML tags that
+    // start in the frontmatter).
+    if (mayRewriteTextAfterFrontmatter(source, root.frontmatter)) {
       return [frontmatterDoc, printVerbatim(source, offset, source.text.length)]
     }
   }
@@ -101,7 +102,7 @@ export function printRoot(
     lines.push(
       last === undefined
         ? {
-            doc: gap.trailing.doc,
+            doc: gap.trailing.standingApart().doc,
             blankBefore: false,
             endsWithWhitespace: gap.trailing.endsWithWhitespace,
           }
@@ -126,7 +127,7 @@ export function printRoot(
       [
         ...lines,
         {
-          doc: withLeading(gap.leading, printBody()),
+          doc: withLineStart(gap.leading, printBody()),
           blankBefore: lines.length > 0 && gap.blankAfter,
           endsWithWhitespace: false,
         },
@@ -153,10 +154,14 @@ export function printRoot(
 
 /**
  * Where the header keyword starts, after the lines before it that hold a hidden
- * form. Those lines are part of the body.
+ * form. Those lines are part of the body. The `error` pseudo-diagram has no
+ * token for its word, so it is where the word ends: the lines before it are
+ * kept.
  */
 function findHeaderStart(source: Source): number {
   const { body } = source.root
+  if (body.type === "ErrorDiagram")
+    return readErrorBody(source, ...body.range).wordEnd
   const hidden =
     "textBeforeHeader" in body ? body.textBeforeHeader.at(-1) : undefined
   const header = findTokensBetween(

@@ -41,8 +41,8 @@ const wordsThatCollapseRuns: ReadonlySet<string> = new Set([
 /**
  * Where a text of CSS starts:
  *
- * - `sheet`: where a rule can start, as `themeCSS` does; a declaration counts
- *   only inside the `{ … }` of a rule;
+ * - `sheet`: where a rule can start, as `themeCSS` does, inside the rule of the
+ *   figure, where mermaid.js writes the text;
  * - `rule`: inside the block of a rule, as the styles of a `classDef` do: its
  *   declarations stand there, and a `}` ends the rule;
  * - `value`: inside the value of a declaration of a rule, as `fontFamily` does:
@@ -93,8 +93,9 @@ export function isDirectlyInRuleOfText(place: DeclarationPlace): boolean {
  * it: a comment, a string, an escape, a parenthesis, and a block are read where
  * they stand, so the name in a comment, in a string, in a value
  * (`font-family: white-space`), after the end of a declaration that has no `;`
- * (`color: red white-space: pre` is one declaration of `color`), outside the
- * `{ … }` of a rule, and in the name of a longer property (`white-space-x`)
+ * (`color: red white-space: pre` is one declaration of `color`), after the `}`
+ * that ends the rule the text starts in, outside the `{ … }` of another rule,
+ * and in the name of a longer property (`white-space-x`)
  * declares none, and an escape writes a character of a name or of a value and
  * never ends one: the `:`, the `;`, the `}`, and the whitespace that `\3a `
  * writes are no syntax. The property is named in any case. Where the selector
@@ -132,12 +133,9 @@ function findDeclarations(
  * Where each `[` stands in the selector of a rule, that is, in the text before
  * its `{`: outside a comment, a string, and the text of a `url(` that holds no
  * string, and not written by an escape. A `[` in the value of a declaration, and
- * in a text that no `{` follows, is in no selector. Of a text that starts inside
- * a rule (`rule`), only the selectors after that rule has closed count: a rule
- * nested in the rule of a class selects among the elements inside the element
- * that has the class, where mermaid.js writes no class of the diagram. The
- * comments are read as `reading` says (`CssReading.readsStylisComments`), and a
- * `[` that both readings find is listed twice.
+ * in a text that no `{` follows, is in no selector. The comments are read as
+ * `reading` says (`CssReading.readsStylisComments`), and a `[` that both
+ * readings find is listed twice.
  */
 export function findSelectorBrackets(
   css: string,
@@ -160,10 +158,8 @@ function findBracketsOfSelectors(
 ): readonly number[] {
   const found: number[] = []
   scanCss(css, startsIn, stylis, {
-    selector(brackets, place) {
-      if (startsIn !== "rule" || !place.includes(ruleOfText)) {
-        appendItems(found, brackets)
-      }
+    selector(brackets) {
+      appendItems(found, brackets)
     },
   })
   return found
@@ -271,9 +267,9 @@ interface CssVisitor {
   declaration?(name: string, value: string, place: DeclarationPlace): void
   /**
    * The index of each `[` that opens a pair in the text before the `{` of a
-   * rule, and the blocks that the rule stands in.
+   * rule.
    */
-  selector?(brackets: readonly number[], place: DeclarationPlace): void
+  selector?(brackets: readonly number[]): void
   /** A `}` that ends a block, with the number of blocks that it stands in after it. */
   blockEnd?(depth: number): void
 }
@@ -290,7 +286,9 @@ function scanCss(
   visitor: CssVisitor,
 ): void {
   let index = startsIn === "value" ? skipStartOfValue(css, stylis) : 0
-  const openings: number[] = startsIn === "sheet" ? [] : [ruleOfText]
+  // mermaid.js writes a style sheet into the rule of the figure, so every text
+  // starts in that rule, and only a `}` leaves it.
+  const openings: number[] = [ruleOfText]
   for (;;) {
     index = skipSpaceCommentsAndSemicolons(css, index, stylis)
     if (index >= css.length) return
@@ -314,13 +312,9 @@ function scanCss(
       const [name, nameEnd] = readName(css, index, stylis)
       index = skipSpaceAndComments(css, nameEnd, stylis)
       if (name !== "" && css[index] === ":") {
-        const [value, valueEnd] = readComponentValues(
-          css,
-          index + 1,
-          "",
-          stylis,
-          brackets,
-        )
+        const [value, valueEnd] = name.startsWith("--")
+          ? readCustomPropertyValue(css, index + 1, stylis)
+          : readComponentValues(css, index + 1, "", stylis, brackets)
         index = valueEnd
         // A `{` after the value starts a rule that the name began, as in
         // `a:hover { … }`: the text is no declaration, and its block is read.
@@ -331,7 +325,7 @@ function scanCss(
         index = readComponentValues(css, start, "", stylis, brackets)[1]
       }
     }
-    if (css[index] === "{") visitor.selector?.(brackets, openings)
+    if (css[index] === "{") visitor.selector?.(brackets)
   }
 }
 
@@ -418,6 +412,30 @@ function readName(css: string, from: number, stylis: boolean): Read {
       return [name, index]
     }
   }
+}
+
+/**
+ * The value of a custom property that stands from the index. CSS and stylis
+ * read a `{ … }` in it as a part of it, so it ends only at a `;` or a `}`
+ * outside its braces: nothing in it is a declaration or a selector.
+ */
+function readCustomPropertyValue(
+  css: string,
+  from: number,
+  stylis: boolean,
+): Read {
+  let [value, index] = readComponentValues(css, from, "", stylis, [])
+  let depth = 0
+  while (index < css.length) {
+    const character = css[index]
+    if (depth === 0 && character !== "{") break
+    if (character === "{") depth++
+    if (character === "}") depth--
+    const [rest, end] = readComponentValues(css, index + 1, "", stylis, [])
+    value += character + rest
+    index = end
+  }
+  return [value, index]
 }
 
 /**
@@ -582,10 +600,10 @@ function isCharacterOfCssName(character: string): boolean {
 }
 
 /**
- * The text with each entity replaced by its character: `#`, the decimal digits
- * of a character or `bsol`, and `;`. An entity of another name stays as
- * written. A hexadecimal color that ends a style (`fill:#333;`) is read as the
- * character of that number, which is no character of the word.
+ * The text with each entity replaced by its character, for the names that
+ * `characterOfEntity` knows, between a `#` and a `;`. An entity of another
+ * name stays as written. A hexadecimal color that ends a style (`fill:#333;`)
+ * is read as the character of that number, which is no character of the word.
  */
 export function decodeEntities(text: string): string {
   let decoded = ""
@@ -632,13 +650,28 @@ export function withoutFirstSemicolon(text: string): string {
   return text
 }
 
+/** The characters that HTML writes by these names. */
+const namedCharacters: ReadonlyMap<string, string> = new Map([
+  ["apos", "'"],
+  ["ast", "*"],
+  ["bsol", "\\"],
+  ["lpar", "("],
+  ["midast", "*"],
+  ["QUOT", '"'],
+  ["quot", '"'],
+  ["rpar", ")"],
+  ["sol", "/"],
+])
+
 /**
  * The character that the name of an entity writes, or undefined where it
- * writes none that the formatter knows: `bsol` is the `\`, and decimal digits
- * are the code of the character.
+ * writes none that the formatter knows: decimal digits are the code of the
+ * character, and the names are those of the characters that open or close a
+ * string, a comment, or `url(`, and of the `\`.
  */
-function characterOfEntity(name: string): string | undefined {
-  if (name === "bsol") return "\\"
+export function characterOfEntity(name: string): string | undefined {
+  const named = namedCharacters.get(name)
+  if (named !== undefined) return named
   if (name === "") return undefined
   for (const digit of name) if (digit < "0" || digit > "9") return undefined
   const code = Number(name)

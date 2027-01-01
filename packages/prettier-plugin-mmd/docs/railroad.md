@@ -83,7 +83,7 @@ Output
 ([header/abnf-hidden-output.mmd](../tests/fixtures/railroad/header/abnf-hidden-output.mmd)):
 
 ```mmd
-railroad-abnf-beta%%{!heading}%%
+railroad-abnf-beta %%{!heading}%%
   r = "x";
 ```
 
@@ -93,7 +93,7 @@ Output
 ([header/peg-hidden-spare-output.mmd](../tests/fixtures/railroad/header/peg-hidden-spare-output.mmd)):
 
 ```mmd
-railroad-peg-beta%%{!heading}%%
+railroad-peg-beta %%{!heading}%%
   r <- "x";
 ```
 
@@ -457,15 +457,18 @@ railroad-peg-beta
 
 ### Ebnf sequences
 
-Keep the presence of each optional comma at each sequence boundary. A comma has
-no ordinary space before it and one after it; adjacency has one space. Mixed
-comma and adjacency forms stay mixed.
+The commas of an EBNF sequence are left out, and one space stands between the
+terms: the examples in the documentation of the pinned mermaid.js write no
+sequence with a comma, so [rule 3](./printed-form.md#3-a-spelling) gives the
+form without. A comma with a comment or a directive beside it stays.
 
 [fixture: railroad/ebnf-sequences/adjacency]
 
 [fixture: railroad/ebnf-sequences/commas]
 
 [fixture: railroad/ebnf-sequences/mixed]
+
+[fixture: railroad/ebnf-sequences/special-sequence]
 
 Input (escaped): `"railroad-ebnf-beta\nr=first\tsecond;"`.
 
@@ -501,7 +504,7 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  r = "a" "b" (ref) ["last"] %x44;
+  r = "a" "b" ref ["last"] %x44;
 ```
 
 Input (escaped): `"railroad-peg-beta\nr<-\"a\"\"b\"(ref).;"`.
@@ -511,21 +514,68 @@ Output
 
 ```mmd
 railroad-peg-beta
-  r <- "a" "b" (ref) .;
+  r <- "a" "b" ref .;
 ```
 
 ### Groups
 
 Compact ordinary gaps inside EBNF `(expr)`, `[expr]` and `{expr}`, ABNF `(expr)`
-and `[expr]`, and PEG `(expr)`. Keep every delimiter, including nested and
-singleton groups. This chooses tight inner edges while preserving the source
-structure even where removing a group would keep the Db.
+and `[expr]`, and PEG `(expr)`. A group around one term is printed without its
+parentheses, so `(("group"))` is `"group"`: the examples in the documentation of
+the pinned mermaid.js put parentheses around two or more terms only, so
+[rule 3](./printed-form.md#3-a-spelling) gives the term alone. One term is a
+name, a string, a special sequence, a numeric value of ABNF, the `.` of PEG, a
+bracketed expression, or one of these with a mark; a term with a mark keeps the
+parentheses that another mark applies to, as in `(g+)*`. Parentheses around a
+sequence, a choice, or an exception stay, unless an EBNF `?` turns them into
+brackets (see [Postfixes](#postfixes)), and so do parentheses with a comment or
+a directive between one of them and what they hold. The whitespace inside the
+parentheses goes with them. The forms that this section,
+[Postfixes](#postfixes), [Ebnf sequences](#ebnf-sequences) and [Calls](#calls)
+give are printed only in a rule that the formatter spaces. A rule that stays
+unspaced for the line rule keeps its marks and its line breaks, for the reason
+that keeps it unspaced (see [Semicolons](#semicolons)): it is kept as written,
+joining its lines would change which `;` the line rule ignores, or it is printed
+on a line with a `;` that the line rule ignores, such as `style=(":#a'b'c");;`.
+Inside an HTML tag, such as the one from the string `"<a"` of one rule to the
+`">"` of a later one, mermaid.js reads the quotes of `="..."` otherwise, so the
+space after the `=` of a spaced rule is written before its marks are left out.
+In the same way, where a line can hold a `;` that the line rule ignores, a space
+stays where whitespace goes with a mark, so that no `:` and `#` come to touch.
 
 [fixture: railroad/groups/abnf-delimiters]
 
 [fixture: railroad/groups/ebnf-delimiters]
 
 [fixture: railroad/groups/peg-delimiters]
+
+[fixture: railroad/groups/ebnf-adjacent]
+
+[fixture: railroad/groups/abnf-adjacent]
+
+[fixture: railroad/groups/peg-adjacent]
+
+[fixture: railroad/groups/peg-name-of-header]
+
+[fixture: railroad/groups/ebnf-kept] [fixture:
+railroad/groups/ebnf-kept-under-mark] [fixture:
+railroad/groups/peg-predicate-kept] [fixture:
+railroad/semicolons/abnf-line-break-kept-before-comment] [fixture:
+railroad/semicolons/abnf-line-of-marks-kept] [fixture:
+railroad/semicolons/abnf-comment-of-marks] [fixture:
+railroad/semicolons/abnf-adjacent-strings] [fixture:
+railroad/semicolons/ebnf-adjacent-names-kept] [fixture:
+railroad/groups/ebnf-tag-over-rules] [fixture:
+railroad/groups/ebnf-tag-before-header] [fixture:
+railroad/groups/ebnf-tag-over-line-partners] [fixture:
+railroad/groups/ebnf-tag-over-kept-line] [fixture:
+railroad/groups/ebnf-tag-kept-line-strings] [fixture:
+railroad/groups/ebnf-tag-style-word-partner] [fixture:
+railroad/groups/ebnf-tag-rule-after-kept-line] [fixture:
+railroad/groups/ebnf-kept-line-after-rule] [fixture:
+railroad/groups/ebnf-space-kept-between-colon-and-hash] [fixture:
+railroad/groups/ebnf-space-kept-before-hash-rule] [fixture:
+railroad/groups/ebnf-directives-before-header]
 
 Input (escaped):
 `"railroad-ebnf-beta\nr=( ( \"group\" ) ) [ \"optional\" ] { \"repeat\" };"`.
@@ -535,7 +585,7 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  r = (("group")) ["optional"] {"repeat"};
+  r = "group" ["optional"] "repeat"*;
 ```
 
 Input (escaped): `"railroad-abnf-beta\nr=( ( \"group\" ) ) [ \"optional\" ];"`.
@@ -545,7 +595,7 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  r = (("group")) ["optional"];
+  r = "group" ["optional"];
 ```
 
 Input (escaped): `"railroad-peg-beta\nr<-( ( \"group\" ) );"`.
@@ -555,7 +605,7 @@ Output
 
 ```mmd
 railroad-peg-beta
-  r <- (("group"));
+  r <- "group";
 ```
 
 ### Postfixes
@@ -567,12 +617,24 @@ between them for spaces and tabs, as Prettier prints `a !` as `a!`. Keep the
 EBNF chain order and the single PEG suffix. Swapping two successive EBNF postfix
 operators changes the drawing. EBNF special-sequence priority is already
 represented by the AST: question marks inside its raw leaf are not reinterpreted
-as postfixes. Attached operators stay, without replacing them with calls or
-groups. In EBNF the postfix `?` is printed as written too.
+as postfixes. An operator is not replaced with a call. EBNF has a second
+notation for two of these marks, and one is printed. The examples in the
+documentation of the pinned mermaid.js write `[ ]` twice and a postfix `?` once,
+so [rule 3](./printed-form.md#3-a-spelling) gives the brackets: `x?` is `[x]`,
+and `(a | b)?` is `[a | b]`. They write a postfix `*` six times and `{ }` never,
+so `{x}` is `x*`, and `{a b}` is `(a b)*`. Where only one term may stand, as
+after the `-` of an exception, `{x}` is `(x*)`. A mark with a comment or a
+directive between it and its operand stays as written.
 
 [fixture: railroad/postfixes/ebnf-chain]
 
 [fixture: railroad/postfixes/ebnf-question]
+
+[fixture: railroad/postfixes/ebnf-double-question]
+
+[fixture: railroad/postfixes/ebnf-brackets] [fixture:
+railroad/postfixes/ebnf-brackets-over-marks] [fixture:
+railroad/postfixes/ebnf-repetition-after-exception]
 
 [fixture: railroad/postfixes/ebnf-special-priority]
 
@@ -586,7 +648,7 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  r = "chain"*+ ["optional"]?;
+  r = "chain"*+ [["optional"]];
 ```
 
 Input (escaped): `"railroad-peg-beta\nr<-\"optional\" ? \"repeat\" * (ref) +;"`.
@@ -596,7 +658,7 @@ Output
 
 ```mmd
 railroad-peg-beta
-  r <- "optional"? "repeat"* (ref)+;
+  r <- "optional"? "repeat"* ref+;
 ```
 
 ### Predicates
@@ -629,20 +691,25 @@ railroad-peg-beta
 
 ### Repeats
 
-ABNF retains every count and star as written, including leading zeroes, exact
-counts, omitted lower or upper bounds, zero, optional bounds and large integers.
-Compact only the ordinary gap between a complete repeat and its primary. The
-count modifies the one primary beside it, so
+ABNF retains every repeat and its star, including exact counts, also of zero,
+omitted lower or upper bounds, optional bounds and large integers. Compact only
+the ordinary gap between a complete repeat and its primary. The count modifies
+the one primary beside it, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space
 between them for spaces and tabs, as Prettier prints `i ++` as `i++`. Do not
-fill omitted bounds or replace the repeat with an optional group. A repeat with
-no lower bound (`*"large"`) is printed as written, as
+fill omitted bounds or replace the repeat with an optional group. A count is
+printed without zeros at its start (`002*004` is `2*4`, `03` is `3`), and a
+lower bound of zero is left out (`0*"large"` is `*"large"`) unless a directive
+or a `;` stands between it and the `*`, as
 [rule 3](./printed-form.md#3-a-spelling) gives: the examples write one repeat
-with no lower bound (`*( "." label )`) and none with a lower bound of `0`. A
-lower bound of `0` (`0*"large"`) and the zeros at the start of a count
-(`002*004`, `03`) are printed as written.
+with no lower bound (`*( "." label )`), none with a lower bound of `0`, and no
+count with a zero at its start. Each pair draws the same.
 
-[fixture: railroad/repeats/abnf-large]
+[fixture: railroad/repeats/abnf-large] [fixture:
+railroad/repeats/abnf-zero-before-directive-kept] [fixture:
+railroad/repeats/abnf-zero-after-element-before-directive-kept] [fixture:
+railroad/repeats/abnf-zero-before-multiline-directive-kept] [fixture:
+railroad/repeats/abnf-zero-before-semicolon-kept]
 
 [fixture: railroad/repeats/abnf-spellings]
 
@@ -691,11 +758,17 @@ inside its parentheses (`f( a )` is printed `f(a);`), and a comma with none
 before it and one space after it (`f(a,b)` is printed `f(a, b);`). mermaid.js
 rejects a space before the `(` of a call in a C4 diagram (see
 [Rejected inputs](./c4.md#rejected-inputs)). Call layout follows
-[Long lines](#long-lines). Retain empty quoted arguments, nested calls and
-singleton sequence/choice calls. Trailing commas are not added because
-mermaid.js rejects the changed form.
+[Long lines](#long-lines). Retain empty quoted arguments and nested calls. A
+`sequence` or a `choice` of one argument is printed as that argument: the
+examples in the documentation of the pinned mermaid.js write none, so
+[rule 3](./printed-form.md#3-a-spelling) gives the argument alone. A call with a
+comment or a directive inside its parentheses or between its name and its `(`
+stays. Trailing commas are not added because mermaid.js rejects the changed
+form.
 
 [fixture: railroad/calls/ir-all]
+
+[fixture: railroad/calls/ir-singleton-comment]
 
 [fixture: railroad/calls/ir-singletons]
 
@@ -791,8 +864,8 @@ railroad/ebnf-enclosing-string-hidden]
 [fixture: railroad/quotes/ir-string-runs-collapsed]
 
 IR, EBNF and PEG allow both quote forms and backslash escapes, and a string
-between `'` is printed between `"`, unless its text holds a `'`, a `"`, a
-backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<` (see
+between `'` is printed between `"`, unless its text holds a `'`, a `"`, a line
+break, U+2028, U+2029, a backquote, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read; ABNF allows double quotes only and treats
 backslash as ordinary text. mermaid.js draws another figure when an ABNF
@@ -843,7 +916,7 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  r = "", "" " " "%%literal --- <b> plain";
+  r = "" "" " " "%%literal --- <b> plain";
 ```
 
 Input (escaped): `"railroad-abnf-beta\nr=\"q\\n\\t\\q\";"`.
@@ -875,8 +948,20 @@ Put the arguments of `sequence`, `choice`, `optional`, `oneOrMore` and
 `zeroOrMore` on later lines, one level deeper and one argument per line, with
 the closing parenthesis at the call's level. Apply this to every nested call,
 including short and singleton calls, independently of `printWidth` and authored
-padding line breaks. Add no trailing commas. Every version that counts rejects a
-comma with no argument after it in an IR call (see
+padding line breaks. A line is not wrapped
+([forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)), so
+no call is kept on one line for being short: that would need a number of columns
+that no rule gives. Of the forms that do not depend on the width, all on one
+line makes a line grow with every nested call (the rule `expression` of the IR
+example in the documentation of the pinned mermaid.js is then 126 columns), and
+one argument per line gives each level of the figure one level of indentation,
+as a `subgraph` inside a `subgraph` stands one level deeper. That example writes
+these two forms and a third: of its 12 calls of these five constructors that
+take a call as an argument, 5 are written on one line, 5 with one argument per
+line, and 2 with the inner call right after the `(` of the outer one, where two
+levels of the figure share one level of indentation. Add no trailing commas.
+Every version that counts rejects a comma with no argument after it in an IR
+call (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
 so multiline calls end their last argument without a trailing comma.
 
@@ -991,7 +1076,7 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  r = ("first long terminal", reference) | ["second long terminal"] {"third long terminal"};
+  r = ("first long terminal" reference) | ["second long terminal"] "third long terminal"*;
 ```
 
 Input (escaped):
@@ -1085,7 +1170,7 @@ Output
 ```mmd
 railroad-ebnf-beta
   r =
-    ("joined", other) - "except"+
+    ("joined" other) - "except"+
     | ["tail"];
 ```
 
@@ -1114,10 +1199,13 @@ railroad-peg-beta
 ### Multiline values
 
 Keep physical newlines, internal blank lines and continuation columns inside
-strings and EBNF special sequences. These values are indivisible atoms and gain
-no structural indentation on their later lines. PEG predicate labels also stay
-as written. Description body indentation and exterior edges use the shared
-description rule. A separate `}` aligns with the line that holds the `{`.
+strings and EBNF special sequences, although a line break there is drawn as a
+space: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) never joins
+the lines of a value, as Prettier keeps those of a template literal and of a
+block comment. These values are indivisible atoms and gain no structural
+indentation on their later lines. PEG predicate labels also stay as written.
+Description body indentation and exterior edges use the shared description rule.
+A separate `}` aligns with the line that holds the `{`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this depth: it
 puts the closing line at the level of the line that holds the `{`, as Prettier
 prints the closing line of a block, and that line is the `accDescr` line or,
@@ -1329,7 +1417,7 @@ spaces and tabs inside the value of an `accDescr` or of an `accTitle` is printed
 as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 but for a tab that stands alone in an `accTitle`, which stays, since the tooltip
-shows it, except before a directive that a U+2028 or a U+2029 cuts.
+shows it.
 
 [fixture: railroad/accessibility-lines/acc-title-single-tab-kept]
 
@@ -1471,48 +1559,50 @@ mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Print the lines of an
 `accDescr` block as
 [Description block indentation](./compatibility.md#description-block-indentation)
-defines. The spaces and tabs at the end of a line of text are dropped, as the
-row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
-figure of every version that counts is the same without them (see
+defines. Every whitespace character at the end of a line of text is dropped but
+U+2028 and U+2029, since the figure of every version that counts is the same
+without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where the Db of the pinned version holds them at the end of a line, the change
-is an exception of the kind that
+Spaces and tabs are dropped as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, and a
+character such as a form feed or a no-break space is printed as a space is
+there, as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says. Where the Db of the pinned version holds them at the end of a line, the
+change is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. A run of spaces and tabs before a closed directive that only other
+defines. A run of that whitespace before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
 spaces and tabs between it and the text before it on its line. A line of text
 that a comment line after U+2028 or U+2029 joins to the line before it keeps the
-spaces and tabs at its end, except where only whitespace follows up to a `}` on
-a line of its own (see
+whitespace at its end, except where only whitespace follows up to a `}` on a
+line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
-and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line that holds both `accDescr` and the
-`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
-or if another `;`, with only whitespace and directives between them, stands
-before it. Where only whitespace and directives follow such a `;` up to a `}` on
-its line, the whitespace before the `;` is not printed. The block stays as
-written, though, after another `;` with only whitespace and directives between
-them, and where a U+2028 or a U+2029 follows the `;`, or a whitespace character
-other than a space or a tab stands between the `;` and a directive after it. The
-block also stays as written where the line of the `}` holds a `;` that the line
-rule ignores after another `;` with only whitespace and directives between them.
-Where the block does not stay as written and no U+2028 or U+2029 stands in the
-whitespace before the `}`, one space stands before the `}` where whitespace
-stood before it, and none where none did. The formatter keeps other whitespace
-at the end of a line of text, such as a no-break space, as written where the
-block keeps its braces and something other than whitespace follows it before the
-`}`. Elsewhere it prints it as it prints spaces and tabs there. Rule 1 keeps the
-line breaks between the lines of text.
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where such a `;` stands on
+the line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line, or if another `;`, with only
+whitespace and directives between them, stands before it. Where only whitespace
+and directives follow such a `;` up to a `}` on its line, the whitespace before
+the `;` is not printed. The block stays as written, though, after another `;`
+with only whitespace and directives between them, and where a U+2028 or a U+2029
+follows the `;`, or a whitespace character other than a space or a tab stands
+between the `;` and a directive after it. The block also stays as written where
+the line of the `}` holds a `;` that the line rule ignores after another `;`
+with only whitespace and directives between them. Where the block does not stay
+as written and no U+2028 or U+2029 stands in the whitespace before the `}`, one
+space stands before the `}` where whitespace stood before it, and none where
+none did. Rule 1 keeps the line breaks between the lines of text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, and none stands at the start or at the end of the block, as
@@ -1533,11 +1623,11 @@ that level).
 follows] [test: accessibility blocks: railroad runs before an ignored semicolon
 in a text of two lines] [test: accessibility blocks: railroad runs before an
 ignored semicolon that only a directive follows] [test: accessibility blocks:
-railroad no-break space before a comment line stays] [test: accessibility
-blocks: railroad no-break space before a directive line after text stays] [test:
-accessibility blocks: railroad no-break space in a block printed with the colon
-is left out] [test: accessibility blocks: railroad no-break space on the line of
-the brace before a comment line] [fixture:
+railroad no-break space before a comment line is left out] [test: accessibility
+blocks: railroad no-break space before a directive line after text is left out]
+[test: accessibility blocks: railroad no-break space in a block printed with the
+colon is left out] [test: accessibility blocks: railroad no-break space on the
+line of the brace before a comment line] [fixture:
 railroad/description-blocks/block-run-before-ignored-semicolon] [fixture:
 railroad/description-blocks/blank-lines-at-the-ends-dropped] [fixture:
 railroad/description-blocks/blank-line-run-collapsed] [fixture:
@@ -1716,11 +1806,15 @@ constructor and its opening parenthesis stays between them; a line break there
 indents both parentheses as a continuation, with the arguments one level deeper,
 since at the column of the constructor `(` reads as another argument of the call
 around it. Within an IR call gap written on one line, put one space on both
-sides of comments between a constructor and its opener, setting the comment
-apart from both instead of joining all three into `terminal/* call */(`.
-Comments before an argument use that argument's ordinary separator before them
-and one space after them. Comments before a comma or closer use one space before
-them and none after them; the closing parenthesis stands on its own line.
+sides of comments between a constructor and its opener. Prettier moves such a
+comment into the parentheses, so rules 1 to 3 give no form for the gap, and
+under [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) the
+comment stays where it was written, with a space on each side, so that neither
+the name nor the parenthesis runs into its delimiters, as they do in
+`terminal/* call */(`. Comments before an argument use that argument's ordinary
+separator before them and one space after them. Comments before a comma or
+closer use one space before them and none after them; the closing parenthesis of
+a call printed over several lines stands on its own line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Apply the same outside spacing
@@ -1735,7 +1829,17 @@ line stands at the level of the statements around it in
 
 [fixture: railroad/comments/ir-call-inline-spacing]
 
-[fixture: railroad/comments/ir-block-comments-after-gap-breaks]
+[fixture: railroad/comments/ir-block-comments-after-gap-breaks] [fixture:
+railroad/comments/ir-two-comment-lines-before-closing] [fixture:
+railroad/comments/ir-percent-line-and-comment-before-closing] [fixture:
+railroad/comments/ir-closed-directive-and-comment-before-closing] [fixture:
+railroad/comments/ir-hidden-directive-before-closing]
+
+A directive that is not closed takes the text after it, a line break too. Where
+one stands on a line below the last argument, no line break is added between it
+and the `)`.
+
+[fixture: railroad/comments/ir-unclosed-directive-before-the-closing-kept]
 
 [fixture: railroad/comments/ir-call-constructor-nested]
 
@@ -2066,7 +2170,10 @@ railroad-peg-beta
 
 ### Hidden forms
 
-Print each RailroadIgnoredText once, from its whole range at its AST owner.
+Print each RailroadIgnoredText once, from its whole range at its AST owner. The
+spaces and tabs at the end of the line that opens a hidden `---` block are left
+out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 Preserve rule gaps, all call and list-member gaps, groups, postfixes,
 exceptions, repeat-primary gaps and predicate operands. Body openers may indent;
 interiors and closers keep their columns. Do not YAML/JSON-format native forms
@@ -2074,9 +2181,34 @@ or print their trivia-stripped value field. Three fences can belong to one
 hidden form; a failed directive opener can remain a percent comment. Preserve
 these readings to avoid changing acceptance or moving opaque text.
 
+A line after a hidden form of either kind that continues the statement is
+indented one level deeper than the statement, as Prettier indents the line that
+continues a statement after a comment at the end of a line
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)); mermaid.js does
+not read this indentation. A form that follows the statement is not such a line.
+A line is indented so also where it starts with a directive or a comment; the
+lines inside one that holds a line break stay as written. A line inside a call
+is indented by the depth of the call, and a statement whose semicolons keep it
+as written also keeps the indentation of its lines.
+
+[fixture: railroad/hidden-forms/continuation-directive-indented] [fixture:
+railroad/hidden-forms/continuation-block-comment-indented] [fixture:
+railroad/hidden-forms/continuation-indented] [fixture:
+railroad/hidden-forms/continuation-in-call] [fixture:
+railroad/hidden-forms/continuation-kept-in-kept-statement]
+
+A hidden form inside a call stays beside the argument it was written with: one
+that ends a line stays at the end of that line, and one written before an
+argument starts the line of that argument, which a multiline call prints on a
+line of its own: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+keeps a comment that ends a line apart from one on a line of its own, as
+Prettier does, and mermaid.js reads nothing in such a form either.
+
 Inside ordinary IR calls, retain each native hidden form as one opaque item,
 including any global directive inside it. Its contents and interior columns
 remain as written while the surrounding grammar receives structural indentation.
+
+[fixture: railroad/hidden-forms/ir-before-first-argument]
 
 [fixture: railroad/hidden-forms/ir-call-global-inside-native]
 
@@ -2408,7 +2540,7 @@ a line of its own, the rule is read from that `)`.
 
 [fixture: railroad/semicolons/ir-rule-after-expanded-call] [fixture:
 railroad/semicolons/ir-rule-after-expanded-and-leaf-calls] [fixture:
-railroad/semicolons/ir-rule-after-call-that-keeps-its-closing]
+railroad/semicolons/ir-rule-after-call-whose-closing-takes-a-line]
 
 A rule whose argument lines would read otherwise is not laid out so for this
 decision; the other rules are. The quotes of a string are decided as for any
@@ -2430,7 +2562,7 @@ hidden directives. A gap between such a `:` and `#` keeps whether it holds
 whitespace, and lines are not joined where joining would change that reading.
 The space before a comment (see [Comments](#comments)) is such whitespace:
 `/*style*/ r = (":"`, a line break, and `)/*#*/;` are printed as the one line
-`/*style*/ r = (":") /*#*/;`. ABNF keeps the line break between `style=(":"` and
+`/*style*/ r = ":" /*#*/;`. ABNF keeps the line break between `style=(":"` and
 `)%%{!#}%% ;`, and PEG keeps the line break between `r<-("sty%%{wrap}%%le:"` and
 `)%%{!#}%% ;`, since every version of mermaid.js that counts rejects the joined
 forms `style=(":")%%{!#}%% ;` and `r<-("sty%%{wrap}%%le:")%%{!#}%% ;`,
@@ -2446,8 +2578,8 @@ railroad/semicolons/ebnf-style-group-close]
 
 The gaps and the joins read a rule with what is printed on its line. Where EBNF
 prints `::=` as `=` (see [Assignment](#assignment)), the two `:` of `::=` do not
-count. So `style::='x', 'z> #';` is printed `style = "x", 'z> #';`, and the two
-lines `style::='z#',` and `'y';` are printed as one line, `style = 'z#', "y";`.
+count. So `style::='x', 'z> #';` is printed `style = "x" 'z> #';`, and the two
+lines `style::='z#',` and `'y';` are printed as one line, `style = 'z#' "y";`.
 
 [fixture: railroad/semicolons/ebnf-assignment-gap] [fixture:
 railroad/semicolons/ebnf-comma-gap] [fixture:
@@ -2461,7 +2593,8 @@ stand on different lines, so the second rule is printed with ordinary spaces as
 `s = 'z #';`. The comments before a rule move to its line with it, also where a
 directive stands between them and the rule, and are read there: in
 `a='x';(*style*)b=':' , 'z #';` the second line holds `style`, a `:`, and a `#`,
-so the gap before its comma stays.
+so whitespace stays between them where the comma is left out, and the line is
+printed `(*style*)b = ":" 'z #';`.
 
 [fixture: railroad/semicolons/ebnf-style-in-string] [fixture:
 railroad/semicolons/ebnf-split-rules] [fixture:
@@ -2520,7 +2653,7 @@ a `;`, then shorten these lines in the same order.
 [fixture: railroad/semicolons/ir-call-after-shortened-description] [fixture:
 railroad/semicolons/ir-kept-rule-before-printed-rules] [fixture:
 railroad/description-blocks/block-trailing-semicolon] [fixture:
-railroad/semicolons/block-ignored-semicolon-line-kept] [fixture:
+railroad/semicolons/block-ignored-semicolon-line-converted] [fixture:
 railroad/semicolons/word-line-text-runs-collapsed] [fixture:
 railroad/semicolons/text-runs-collapsed-on-a-line-with-hash] [fixture:
 railroad/semicolons/rules-with-respelled-quotes-spaced] [fixture:
@@ -3055,7 +3188,7 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  (*style*)r = (":") (*#*);
+  (*style*)r = ":" (*#*);
 ```
 
 Input (escaped): `"railroad-abnf-beta\n%%{!style}%% r=(\":\"\n)%%{!#}%% ;"`.
@@ -3121,7 +3254,7 @@ Output
 ```mmd
 railroad-ebnf-beta
   accDescr: style
-  b = (":") /*#*/;
+  b = ":" /*#*/;
 ```
 
 Input (escaped): `"railroad-abnf-beta\naccDescr{style} b=(\":\"\n)%%{!#}%% ;"`.
@@ -3132,7 +3265,7 @@ Output
 ```mmd
 railroad-abnf-beta
   accDescr: style
-  b = (":")%%{!#}%% ;
+  b = ":" %%{!#}%% ;
 ```
 
 Input (escaped): `"railroad-peg-beta\nstyle<-\"a\";b<-(\":\"\n)%%{!#}%% ;"`.
@@ -3143,7 +3276,7 @@ Output
 ```mmd
 railroad-peg-beta
   style <- "a";
-  b <- (":")%%{!#}%% ;
+  b <- ":" %%{!#}%% ;
 ```
 
 Input (escaped):
@@ -3165,7 +3298,7 @@ Output
 ```mmd
 railroad-ebnf-beta
   a = "x";
-  (*classDef*) b = (":") (*#*);
+  (*classDef*) b = ":" (*#*);
 ```
 
 Input (escaped): `"railroad-abnf-beta\n%%{style}%% b=(\":\"\n)%%{!#}%% ;"`.
@@ -3175,7 +3308,7 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  %%{style}%% b = (":")%%{!#}%% ;
+  %%{style}%% b = ":" %%{!#}%% ;
 ```
 
 Input (escaped): `"railroad-peg-beta\nr<-(\"sty%%{wrap}%%le:\"\n)%%{!#}%% ;"`.
@@ -3218,8 +3351,8 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  style = (":" )%%{!#}%% ; c
-;
+  style = ":" %%{!#}%% ; c
+    ;
 ```
 
 Input (escaped): `"railroad-abnf-beta\nstyle=(\":\"\n)%%{!#}%% ; c\n;"`.
@@ -3231,7 +3364,7 @@ Output
 railroad-abnf-beta
   style = (":"
   )%%{!#}%% ; c
-;
+    ;
 ```
 
 Input (escaped):
@@ -3255,7 +3388,7 @@ Output
 ```mmd
 railroad-abnf-beta
   accDescr: note
-  style = ("x");
+  style = "x";
 ```
 
 Input (escaped): `"railroad-peg-beta\n r<-( \"style\" );"`.
@@ -3265,7 +3398,7 @@ Output
 
 ```mmd
 railroad-peg-beta
-  r <- ("style");
+  r <- "style";
 ```
 
 Input (escaped): `"railroad-ebnf-beta\n myclassDef=( \"x\" );"`.
@@ -3275,7 +3408,7 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  myclassDef = ("x");
+  myclassDef = "x";
 ```
 
 Input (escaped):
@@ -3297,8 +3430,8 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  r = ("class%%{init:
-{}}%%Def");
+  r = "class%%{init:
+{}}%%Def";
 ```
 
 Input (escaped):
@@ -3309,9 +3442,9 @@ Output
 
 ```mmd
 railroad-abnf-beta
-  a = ("x");
-  style = ("y");
-  b = ("z");
+  a = "x";
+  style = "y";
+  b = "z";
 ```
 
 Input (escaped): `"railroad-peg-beta\nr<-(\n\"classDef\"\n\"x\"\n);"`.

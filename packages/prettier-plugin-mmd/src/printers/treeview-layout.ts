@@ -21,6 +21,9 @@ import { collectLineEndEdits, trimmedTextEnd } from "./statement-rules.ts"
 import type { TreeviewBoxPlan } from "./treeview-box.ts"
 import { treeviewContentStart } from "./treeview-box.ts"
 import {
+  isBoxLine,
+  isCandidateLine,
+  isMetadataLine,
   treeviewBoxCharacters,
   treeviewBranchCharacters,
 } from "./treeview-characters.ts"
@@ -74,22 +77,6 @@ export function isTreeviewCommonStatement(
         `prettier-plugin-mmd: unknown treeview item ${JSON.stringify(item satisfies never)}`,
       )
   }
-}
-
-/** The metadata-shaped exclusions of diagrams/treeview.md, Scope and mode. */
-export function isMetadataLine(text: string): boolean {
-  if (text.startsWith("title ") || text.startsWith("title\t")) return true
-  for (const keyword of ["accTitle", "accDescr"]) {
-    if (!text.startsWith(keyword)) continue
-    let position = keyword.length
-    while (text[position] === " " || text[position] === "\t") position++
-    if (
-      text[position] === ":" ||
-      (keyword === "accDescr" && text[position] === "{")
-    )
-      return true
-  }
-  return false
 }
 
 /** Logical LF lines and source positions needed by the direct box rules. */
@@ -176,14 +163,7 @@ export function treeviewPhysicalLines(
     }
     if (afterHeader) {
       const trimmed = text.trimStart()
-      const vertical = [...text].every(
-        (part) => isWhitespace(part) || part === "│" || part === "┃",
-      )
-      const candidate =
-        trimmed.trim() !== "" &&
-        !trimmed.startsWith("%%") &&
-        !isMetadataLine(trimmed) &&
-        !vertical
+      const candidate = isCandidateLine(text)
       const branch = candidate
         ? [...text].find((part) => treeviewBranchCharacters.includes(part))
         : undefined
@@ -220,12 +200,8 @@ export function treeviewPhysicalLines(
 
 /** Prefix presence alone cannot select box mode (docs/treeview.md, Modes). */
 export function treeviewBoxMode(source: Source, headerEnd: number): boolean {
-  return treeviewPhysicalLines(source, headerEnd).some(
-    (line) =>
-      line.candidate &&
-      [...line.text].some((character) =>
-        treeviewBoxCharacters.includes(character),
-      ),
+  return treeviewPhysicalLines(source, headerEnd).some((line) =>
+    isBoxLine(line.text),
   )
 }
 
@@ -413,6 +389,29 @@ function keepsBlockGeometry(item: TreeviewBodyItem): boolean {
   )
 }
 
+/**
+ * The annotations of a node that move to the line of the name or the annotation
+ * before them in indentation mode: each one that whitespace alone parts from it,
+ * where no `##` description stands earlier, which would read it as its text
+ * (docs/treeview.md, Annotation lines).
+ */
+function findJoinableAnnotations(
+  source: Source,
+  node: TreeviewNode,
+): ReadonlySet<number> {
+  const joined = new Set<number>()
+  let previousEnd = node.name.range[1]
+  for (const annotation of node.annotations) {
+    const [start, end] = annotation.range
+    let at = previousEnd
+    while (at < start && isWhitespace(source.text[at])) at++
+    if (at === start) joined.add(start)
+    if (annotation.type === "TreeviewDescriptionAnnotation") break
+    previousEnd = end
+  }
+  return joined
+}
+
 /** Node/annotation components use compact gaps without changing value spans. */
 export function layoutTreeviewStatement(
   source: Source,
@@ -459,7 +458,7 @@ export function layoutTreeviewStatement(
             { start: keyword.range[0], end: keyword.range[1] },
             { start: brace.range[0], end },
           ],
-          rules: new Map(),
+          rules: new Map([[brace.range[0], "space"]]),
           outdented: new Set(),
           lineBreaks: "kept",
           joinedBefore: gapKeepsLineBreak(
@@ -479,8 +478,7 @@ export function layoutTreeviewStatement(
           // Box reading rejects indented plain lines even inside a block
           // (diagrams/treeview.md, Line classification and errors).
           {
-            preservesBodyColumns: boxMode,
-            keepsFirstLineColumn: boxMode,
+            keepsColumns: boxMode,
             keepsOpeningAtStatement: boxMode,
           },
         )
@@ -555,6 +553,9 @@ export function layoutTreeviewStatement(
           ? column
           : " ".repeat(Math.max(1, drawing.heads.get(item)!.length))
       layout = {
+        joinedBefore: boxMode
+          ? undefined
+          : findJoinableAnnotations(source, item),
         atoms: atoms.map((atom) => ({
           ...atom,
           writtenIndentation: laterAnnotations.has(atom.start)

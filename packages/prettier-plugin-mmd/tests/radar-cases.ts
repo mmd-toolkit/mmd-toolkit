@@ -24,14 +24,15 @@ export const radarCases: readonly RadarCase[] = [
   {
     name: "radar/line-terminators-and-unicode/cr-structural",
     input: "radar-beta\raxis North\rcurve trial{4}\r",
-    output: "radar-beta\n  axis North\n  curve trial{4}\n",
+    output: "radar-beta\n  axis North\n  curve trial {4}\n",
     options: {},
   },
   {
     name: "radar/line-terminators-and-unicode/crlf-values",
     input:
       'radar-beta\r\naxis North["one\r\ntwo"]\r\naccDescr {one\r\ntwo}\r\n',
-    output: 'radar-beta\n  axis North["one\ntwo"]\n  accDescr {one\n    two}\n',
+    output:
+      'radar-beta\n  axis North["one\ntwo"]\n  accDescr {\n    one\n    two\n  }\n',
     options: {},
   },
   {
@@ -90,7 +91,7 @@ export const radarCases: readonly RadarCase[] = [
   {
     name: "radar/line-terminators-and-unicode/output-cr",
     input: "radar-beta\ncurve OutputCR{1}\n",
-    output: "radar-beta\r  curve OutputCR{1}\r",
+    output: "radar-beta\r  curve OutputCR {1}\r",
     options: {
       endOfLine: "cr",
     },

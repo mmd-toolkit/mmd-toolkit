@@ -186,9 +186,17 @@ venn-beta
 A line of only directives stands at the first column instead where a line before
 it ends with `title`, in any letter case, as a name or at the end of a `style`
 value, with nothing after it but directives that touch it, a `;` that mermaid.js
-ignores, and spaces and tabs. mermaid.js removes the directives and the comment
-lines before it reads the text, and reads `title`, the line feed, and the
-indentation of the directive line as a title
+ignores, and spaces and tabs. Two directives that touch are printed with a space
+between them (see
+[Directives that touch each other](./compatibility.md#directives-that-touch-each-other)),
+so where the first of these lines holds them, it is indented after an empty line
+(see [Blank lines](#blank-lines)). Where a directive on that line gets one space
+before it, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says, the word no longer ends the line that way, and the lines after it are
+indented as others are. mermaid.js removes the directives and the comment lines
+before it reads the text, and reads `title`, the line feed, and the indentation
+of the directive line as a title
 ([rule 12](../../spec/docs/diagrams/venn.md#units-and-contexts)). It rejects
 that title, except after a `style` value with text before `title`: there it
 takes `title` off the value and reads the indentation as the title of the
@@ -197,25 +205,26 @@ indented; mermaid.js removes a `%%` comment line with the empty lines before it,
 so an empty line counts here only where no `%%` comment line follows it before
 the directive.
 
-[fixture: indentation/directive-after-set-named-title] [fixture:
-indentation/directive-after-union-ending-with-title] [fixture:
-indentation/comment-line-after-set-named-title] [fixture:
+[fixture: indentation/comment-line-after-set-named-title] [fixture:
 indentation/directive-after-set-named-title-with-trailing-space] [fixture:
 indentation/directive-after-set-named-uppercase-title] [fixture:
 indentation/directive-after-text-named-title] [fixture:
 indentation/directive-after-style-value-title] [fixture:
 indentation/directive-after-style-value-of-title-alone] [fixture:
-indentation/directive-after-title-with-directive-and-ignored-semicolon]
-[fixture: indentation/directive-after-title-and-empty-line] [fixture:
+indentation/directive-after-title-and-empty-line] [fixture:
 indentation/directive-after-title-empty-line-and-directive-comment-line]
 
 The line is indented as any other where a directive on the line of `title` has
 whitespace before it, or where the line that mermaid.js then reads is empty,
 also after a comment at the end of the text.
 
-[fixture: indentation/directive-after-spaced-directive-after-title] [fixture:
+[fixture: indentation/touching-directives-after-set-named-title] [fixture:
+indentation/directive-after-spaced-directive-after-title] [fixture:
 indentation/empty-line-after-set-named-title] [fixture:
-indentation/directive-after-set-named-title-before-end-comment]
+indentation/directive-after-set-named-title-before-end-comment] [fixture:
+indentation/directive-after-set-named-title] [fixture:
+indentation/directive-after-union-ending-with-title] [fixture:
+indentation/directive-after-title-with-directive-and-ignored-semicolon]
 
 A comment line or a directive line before the header stands at the first column,
 which reads better than the written indentation, for the reasons that
@@ -236,11 +245,14 @@ remain together because splitting would introduce a line-start statement that
 clears implicit mode. Same-line declaration runs can split, because each
 declaration enables the same mode. A retained group stays whole even where a
 later declaration on the same line resets the mode and splitting would be
-harmless: the rule is local to the syntax, not a search for the final normalized
-state. A title takes the rest of its line as its value, so statement-looking
-words after `title` cannot be split out, and swallowed fragments stay with their
-written line neighbours. A line that holds a `;` that stays, such as one in a
-string, keeps its statements together too (see
+harmless, as `set B` does in `set A style A fill:red set B` before an indented
+`text item`. Without `set B`, mermaid.js rejects that `text` line when `style`
+stands on a line of its own. The group is kept with and without `set B`, so that
+adding or removing a declaration after it does not change how it is printed. A
+title takes the rest of its line as its value, so statement-looking words after
+`title` cannot be split out, and swallowed fragments stay with their written
+line neighbours. A line that holds a `;` that stays, such as one in a string,
+keeps its statements together too (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Where
 whitespace stands between statements that stay together on a line, it is one
 space. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that one
@@ -329,9 +341,10 @@ diagram is rejected or takes a title.
 the empty line that sequence and requirement diagrams print for the same gap.
 mermaid.js removes a comment line together with the empty lines and the lines of
 directives before it, so the empty line stands after the last comment line that
-follows. No empty line is needed at the end of the text, or before lines of
-directives that touch each other and that no comment line follows, which stand
-at the first column up to an empty line (see [Indentation](#indentation)).
+follows. No empty line is needed where the text ends after the line that ends
+with `title`, or before lines of one directive each that no comment line
+follows, which stand at the first column up to an empty line (see
+[Indentation](#indentation)).
 
 [fixture: venn/blank-lines/title-as-set-name] [fixture:
 venn/blank-lines/uppercase-title-as-set-name] [fixture:
@@ -496,24 +509,33 @@ A bracket label touches its name or text id, as
 tabs: a bracket that opens the label of a name touches the name, as Prettier
 prints `x [ 0 ];` as `x[0];`. Every interior character stays as written, except
 the spaces, tabs, and no-break spaces next to the brackets, which mermaid.js
-trims, and the runs of spaces and tabs inside a label other than that of a
-`text` statement, which are printed as one space as the paragraphs below say,
-and a label is printed in quotes as [Quotes](#quotes) says: `set A[ L ]` is
-printed `set A["L"]`. A label that holds a directive stays as written. The
-padding is dropped on a line with a kept `;` too, apart from the stretch read by
-the line rule (see [Line rule and kept lines](#line-rule-and-kept-lines)):
-dropping it outside that stretch moves no `;`, so the line rule selects the same
-one. `set A[ a; ]` is printed `set A[a;]` and `set B[ a;b ]` is printed
-`set B[a;b]`. One space stays where the padding lies between a `:` and a `#` of
-a line that the line rule may read, since whether it is there decides which `;`
-is ignored: `set "style:"[ #x; ]` is printed `set "style:"[ #x;]`, while
-`set "a:b"[ #x; ]` has no `style` before the `:` and is printed
-`set "a:b"[#x;]`. A `style`, a `:`, a `#`, or a `;` inside a directive is not
-read by the rule, so it makes no stretch:
-`set "style:"[ #x ]%%{init:{"a":";"}}%%` is printed
-`set "style:"["#x"]%%{init:{"a":";"}}%%`.
+trims, and the runs of spaces and tabs inside a label, which are printed as one
+space as the paragraphs below say, and a label is printed in quotes as
+[Quotes](#quotes) says: `set A[ L ]` is printed `set A["L"]`. The padding is
+also dropped where the label holds a directive or a comment line, which keeps
+the label without quotes: `set A[ %%{x}%% T ]` is printed `set A[%%{x}%% T]`.
+The whitespace stays where the label would be empty without it, as in
+`set A[ %%{x}%% ]` and in `set "style:#x"[ ; ]`, whose `;` mermaid.js ignores;
+every version that counts rejects `set A[%%{x}%%]` and `set "style:#x"[;]` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where a label that stays without quotes starts with `%%` once its directives are
+left out, the whitespace after the `[` stays, since `%%` would start a comment
+if it touched the bracket: `set A[ %%{x}%%%%y]` stays as written, and
+`set A[ %%y; ]` is printed `set A[ %%y;]`. The padding is dropped on a line with
+a kept `;` too, apart from the stretch read by the line rule (see
+[Line rule and kept lines](#line-rule-and-kept-lines)): dropping it outside that
+stretch moves no `;`, so the line rule selects the same one. `set A[ a; ]` is
+printed `set A[a;]` and `set B[ a;b ]` is printed `set B[a;b]`. One space stays
+where the padding lies between a `:` and a `#` of a line that the line rule may
+read, since whether it is there decides which `;` is ignored:
+`set "style:"[ #x; ]` is printed `set "style:"[ #x;]`, while `set "a:b"[ #x; ]`
+has no `style` before the `:` and is printed `set "a:b"[#x;]`. A `style`, a `:`,
+a `#`, or a `;` inside a directive is not read by the rule, so it makes no
+stretch: `set "style:"[ #x ]%%{init:{"a":";"}}%%` is printed
+`set "style:"["#x"] %%{init:{"a":";"}}%%`.
 
-[fixture: labels/bracket-padding-line-rule-chars-in-directive]
+[fixture: labels/bracket-padding-line-rule-chars-in-directive] [fixture:
+labels/percent-after-bracket-with-semicolon]
 
 A `%%` in the middle of a line is no comment line, so the rule reads its text:
 `set "style:b"[ #x ] %% c;` is printed `set "style:b"[ #x] %% c;`, and
@@ -528,17 +550,21 @@ labels/bracket-padding-in-style-rule-stretch] [test: U+2028 inside the brackets
 of a venn label] [test: U+2029 inside the brackets of a venn label] [test:
 U+2028 inside the brackets of a venn label with a semicolon] [test: U+2029
 inside the brackets of a venn label with a semicolon] [fixture:
-labels/bare-label-padding-dropped]
+labels/bare-label-padding-dropped] [fixture:
+labels/comment-line-label-padding-dropped] [fixture:
+labels/directive-only-label-padding-kept] [fixture:
+labels/ignored-semicolon-only-label-padding-kept] [fixture:
+labels/comment-line-only-label-padding-dropped]
 
-For a label other than that of a `text` statement, a run of spaces and tabs is
-printed as one space, also inside quotes. Between two words of such a label,
+In a label, a run of spaces and tabs is printed as one space, also inside
+quotes. Between two words of a label,
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the one space
 (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-A quoted label of whitespace only, other than that of a `text` statement, stays
-quoted, with its whitespace printed as one space. A run in the label of a `set`
-or of a `union` is printed as one space also where the settings declare
-`white-space` (see
+A quoted label of whitespace only stays quoted, with its whitespace printed as
+one space. A run in the label of a `set` or of a `union` is printed as one space
+also where the settings declare `white-space`. The label of a `text` statement
+is drawn as HTML, so its runs stay where the settings declare `white-space` (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 
 [fixture: venn/labels/set-label-runs-collapsed] [fixture:
@@ -546,17 +572,21 @@ venn/labels/union-label-runs-collapsed] [fixture:
 venn/labels/white-space-theme-css-set-label-runs-collapsed] [fixture:
 venn/labels/white-space-theme-css-union-label-runs-collapsed] [fixture:
 venn/labels/labels-empty-kept] [fixture: venn/labels/blank-label-run-collapsed]
+[fixture: venn/labels/text-bracket-label-runs-collapsed] [fixture:
+venn/labels/implicit-text-bracket-label-tabs-collapsed] [fixture:
+venn/labels/blank-text-label-run-collapsed] [fixture:
+venn/labels/white-space-theme-css-text-label-runs-kept] [fixture:
+venn/labels/white-space-theme-css-bare-text-label-runs-kept]
 
-Runs of spaces and tabs inside the text of a `text` statement, its id in quotes
-or its label, are kept as written, also in the implicit form that an indentation
-selects.
+Runs of spaces and tabs inside the id in quotes of a `text` statement are kept
+as written, since a `style` statement names the text by it: `style "x y"` does
+not name `text "x   y"`. This holds in the implicit form that an indentation
+selects too.
 
 [fixture: venn/labels/text-label-runs-kept] [fixture:
 venn/labels/text-label-tabs-kept] [fixture:
 venn/labels/implicit-text-label-runs-kept] [fixture:
-venn/labels/implicit-text-label-tabs-kept] [fixture:
-venn/labels/text-bracket-label-runs-kept] [fixture:
-venn/labels/implicit-text-bracket-label-tabs-kept]
+venn/labels/implicit-text-label-tabs-kept]
 
 Embedded trivia stays inside the label, and a directive beside a label or the
 `:` of a size is placed as under [Directives](./flowchart.md#directives).
@@ -725,15 +755,18 @@ before a character that is no letter, digit, or `_` (`-` is such a character, so
 `set-a` starts with `set`), and `title`, which starts a title where text follows
 it on its line. So `"a b"`, `"a.b"`, `"1a"`, `"日本語"`, `"set"`, `"Set-a"`, and
 `"title"` stay in quotes, and `"xset"`, `"set1"`, and `"a-b"` lose them. A name
-that is a number, such as the id `"007"`, stays as written. The value of a style
-property is such names, numbers, and colors of `#` and three to eight
-hexadecimal digits, with one space between them, since mermaid.js joins the
-words of a value without quotes with one space: `"red blue"` and `"-1.5"` lose
-their quotes, and `"1a"`, `"red  blue"`, `" red "`, `"rgb(1,2,3)"`,
-`"#abcdefg"`, and `"a.b"` stay in quotes.
+that is a number, such as the id `"007"`, stays as written, except the id of a
+`text` statement without a label: the lexer reads the number without quotes as
+the same id, so `text "007"` is printed `text 007`. A label cannot follow a
+number without quotes, and `set 007` is rejected. The value of a style property
+is such names, numbers, and colors of `#` and three to eight hexadecimal digits,
+with one space between them, since mermaid.js joins the words of a value without
+quotes with one space: `"red blue"` and `"-1.5"` lose their quotes, and `"1a"`,
+`"red  blue"`, `" red "`, `"rgb(1,2,3)"`, `"#abcdefg"`, and `"a.b"` stay in
+quotes.
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
-[fixture: quotes/style-values-without-quotes]
+[fixture: quotes/number-text-id] [fixture: quotes/style-values-without-quotes]
 
 The text of a label is the text between the brackets without the spaces, tabs,
 and no-break spaces next to them, which mermaid.js trims: `set A[ Alpha ]` is
@@ -742,12 +775,16 @@ whitespace only keeps whitespace between its brackets.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would remove the
 space in `set A[ ]`, but every version that counts rejects `set A[]` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A label with a `%%`, a directive, or a comment inside stays as written. Between
+A label with a directive or a comment line inside is not put in quotes. Between
 quotes, a directive or a comment would read as a part of the text of the label,
 which mermaid.js leaves out, and the brackets already show where the label ends.
+A `%%` that starts neither is a part of the text: `set B[x%%y]` is printed
+`set B["x%%y"]`.
 
 [fixture: quotes/labels-in-quotes] [fixture: quotes/labels-that-stay-as-written]
-[fixture: labels/labels-empty-form-differs]
+[fixture: quotes/percent-label-in-quotes] [fixture:
+quotes/percent-that-is-no-directive-in-quotes] [fixture:
+quotes/percent-line-alone-in-quotes] [fixture: labels/labels-empty-form-differs]
 
 The targets, the id, and the label of a text with targets are the same parts as
 in the other statements and take the same forms: `text "A", B "item"[Note]` is
@@ -756,7 +793,7 @@ printed `text A, B item["Note"]` (see
 name that a `%` follows keeps its quotes, where what follows is the first
 character after the spaces, tabs, and directives that come after the name (see
 [The quotes of a text](./compatibility.md#the-quotes-of-a-text)):
-`set "B"%%{init: {}}%%` is printed `set B%%{init: {}}%%`, and `set "B" %% c`
+`set "B"%%{init: {}}%%` is printed `set B %%{init: {}}%%`, and `set "B" %% c`
 keeps its quotes. So does a name and a label on a line that the printer writes
 as it is, such as one with a `;`.
 
@@ -764,7 +801,9 @@ as it is, such as one with a `;`.
 quotes/names-before-a-comment-as-written] [fixture:
 quotes/texts-on-a-kept-line-as-written]
 
-The name of a set keeps its quotes where it holds a closed directive.
+The name of a set keeps its quotes where it holds a closed directive, as a
+string of another diagram type does (rule 2, see
+[The quotes of a text](./compatibility.md#the-quotes-of-a-text)).
 
 [fixture: directives/directive-in-value]
 
@@ -895,13 +934,16 @@ whitespace. On a line with a `;` that the printer keeps, the gap after the colon
 stays as written (`style A fill:#f00;%% c`), since the line rule of mermaid.js
 ignores a `;` by whether whitespace lies between a `:` and a `#`. The line is
 the printed one, so a `;` of a later statement that is printed on a line of its
-own does not count. In `style A fill:#abc title%%{wrap;`, followed by the lines
-`%%{y}%%` and `set After`, the title goes to the next line with the `;`, and the
-property is printed `fill: #abc`; where `set After` stands before the style on
-its line, the title stays there and the gap stays as written.
+own does not count. A `;` that would be dropped alone stays where another `;` of
+the line stays, as in `set A["x;y"] style A fill:#f00;`, and the gap then stays
+too. In `style A fill:#abc title%%{wrap;`, followed by the lines `%%{y}%%` and
+`set After`, the title goes to the next line with the `;`, and the property is
+printed `fill: #abc`; where `set After` stands before the style on its line, the
+title stays there and the gap stays as written.
 
-[fixture: line-rule-and-kept-lines/semicolon-of-statement-on-next-line]
-[fixture: line-rule-and-kept-lines/semicolon-of-statement-on-same-line]
+[fixture: line-rule-and-kept-lines/other-semicolon-keeps-colon-gap] [fixture:
+line-rule-and-kept-lines/semicolon-of-statement-on-next-line] [fixture:
+line-rule-and-kept-lines/semicolon-of-statement-on-same-line]
 
 Each bare value is one written `VennLiteral`. A run of spaces and tabs between
 its atoms, outside the parentheses of an rgb/rgba token, is printed as one
@@ -1001,8 +1043,10 @@ it.
 
 Where the only `;` of a line stands before a directive, it is dropped and the
 directive stays: mermaid.js reads the line without that `;`. A directive that
-touches the `;` stays touching the style: `fill:#f00;%%{x}%%` is printed
-`fill: #f00%%{x}%%`.
+touches the `;` then ends the line after the style, and takes one space before
+it, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says: `fill:#f00;%%{x}%%` is printed `fill: #f00 %%{x}%%`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
@@ -1011,7 +1055,32 @@ The `;` before a comment on the same line is dropped in the same way.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-A `;` after a directive that is not closed is printed as written (see
+Where a `;` ends a line after a directive that is not closed, with one word
+after its name, it is dropped, as in `style A fill:#f00 %%{wrap foo;`: the
+directive then also takes the line break and the whitespace after it, and every
+version that counts draws the two the same.
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-dropped]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-before-a-directive-dropped]
+
+It stays where the line break can change how what follows is read:
+
+- before a line that starts, after its indentation and any directives, with a
+  `text` without targets, which only that indentation marks: without the line
+  break, the text is rejected;
+- where the line of the `;` ends, before the directive, in the name `title`, as
+  in `color:title %%{wrap foo;`: without the line break, what follows is read as
+  the text of a title;
+- before a line where a value holds a `;`, as the label of `set B["c:#1;d"]`
+  does: the line rule would read that line together with the line of the `;`,
+  and the label is then drawn without its `;`.
+
+[fixture:
+semicolons-at-the-end-of-a-style-statement/unclosed-directive-argument-kept]
+
+A `;` after any other directive that is not closed is printed as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
 `;`, where no word follows the name, as in `%%{wrap;`, and a word character
 follows the whitespace, what follows the next word goes on the statement before
@@ -1236,6 +1305,14 @@ line are part of the title, so they are kept after the directive.
 venn/title/title-directive-before-newline-white-space] [fixture:
 venn/title/title-directive-after-newline-kept]
 
+With comment lines between `title` and its text, the lines stay apart, and a
+title that
+[Structural continuations around comments and directives](./compatibility.md#structural-continuations-around-comments-and-directives)
+indents has its comment lines and its text one level deeper than `title`.
+
+[fixture: venn/title/title-comment-line-indented] [fixture:
+venn/title/title-comment-line-white-space-kept]
+
 A title of spaces and tabs only stays as written. The title with two spaces, a
 tab and a space after `title` stays, since every version of mermaid.js that
 counts rejects `title` alone on its line (see
@@ -1408,9 +1485,11 @@ a color function included. In a function that stays as written, in capitals
 [Colors](#colors)). A leading directive retains the positive versus zero logical
 indentation of implicit versus explicit text, choosing exterior indentation
 before the first directive while keeping its internal gap relations. Directives
-inside a label, unclosed directives and directives at the end of the text keep
-their boundaries; no embedded data is reformatted. Swapping two inline `init`
-directives that set the same option changes the drawing.
+inside a label keep their boundaries; a directive that ends a line, closed or
+not, takes the space of
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line);
+no embedded data is reformatted. Swapping two inline `init` directives that set
+the same option changes the drawing.
 
 [fixture: venn/directives/unclosed-after-doubled-semicolon] [fixture:
 venn/directives/color-function-gaps] [fixture:
@@ -1426,17 +1505,18 @@ alike, because every version that counts rejects the text without that step (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 On a header or statement line, a directive stays with the preceding text when
-the following statement moves to a new line; its written gap before the
-directive becomes one space or stays touching. If a directive touches the
-following statement, the line remains together to preserve that relation:
-removing a directive supplies no separator, so the touching relation between a
-directive and its neighbour decides what is read. Kanban moves the directive
-along only because the whitespace after a directive becomes node indentation
-there; a statement on a Venn header line has no such role. A semicolon-kept line
-also keeps its header attachment. The whitespace after the argument of a
-directive that is not closed is taken with it, also on a line that follows a
-protected comment gap, so it stays where text follows it on the line:
-`%%{x y text A t` keeps the space between `y` and `text`.
+the following statement moves to a new line; it then ends the line, and has one
+space before it, as
+[Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
+says. If a directive touches the following statement, the line remains together
+to preserve that relation: removing a directive supplies no separator, so the
+touching relation between a directive and its neighbour decides what is read.
+Kanban moves the directive along only because the whitespace after a directive
+becomes node indentation there; a statement on a Venn header line has no such
+role. A semicolon-kept line also keeps its header attachment. The whitespace
+after the argument of a directive that is not closed is taken with it, also on a
+line that follows a protected comment gap, so it stays where text follows it on
+the line: `%%{x y text A t` keeps the space between `y` and `text`.
 
 [fixture:
 venn/directives/directive-unclosed-argument-space-after-percent-brace-comment]
@@ -1504,7 +1584,7 @@ Output
 ([directives/directive-header-inline-output.mmd](../tests/fixtures/venn/directives/directive-header-inline-output.mmd)):
 
 ```mmd
-venn-beta%%{init: {}}%%
+venn-beta %%{init: {}}%%
   set A
 ```
 

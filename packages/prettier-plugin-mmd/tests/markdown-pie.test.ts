@@ -71,9 +71,9 @@ const cases: readonly MarkdownCase[] = [
   {
     name: "pie Markdown: hidden-gap",
     input: '```mermaid\npie\n"Hidden host":%%{}%%\n6\n```\n',
-    output: '```mermaid\npie\n  "Hidden host": %%{}%%\n6\n```\n',
+    output: '```mermaid\npie\n  "Hidden host": %%{}%%\n    6\n```\n',
     payloadInput: 'pie\n"Hidden host":%%{}%%\n6',
-    payloadOutput: 'pie\n  "Hidden host": %%{}%%\n6\n',
+    payloadOutput: 'pie\n  "Hidden host": %%{}%%\n    6\n',
     options: {},
   },
   {
@@ -111,9 +111,9 @@ const cases: readonly MarkdownCase[] = [
     input:
       '```mermaid\n%%{wrap}%%\npie title style:#a;b\n"style:#c;d":3\n```\n',
     output:
-      '```mermaid\n%%{wrap}%%\npie title style:#a;b\n  "style:#c;d": 3\n```\n',
+      '```mermaid\n%%{wrap}%%\npie\n  title style:#a;b\n  "style:#c;d": 3\n```\n',
     payloadInput: '%%{wrap}%%\npie title style:#a;b\n"style:#c;d":3',
-    payloadOutput: '%%{wrap}%%\npie title style:#a;b\n  "style:#c;d": 3\n',
+    payloadOutput: '%%{wrap}%%\npie\n  title style:#a;b\n  "style:#c;d": 3\n',
     options: {},
   },
   {

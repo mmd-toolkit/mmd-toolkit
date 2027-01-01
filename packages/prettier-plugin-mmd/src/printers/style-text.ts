@@ -1,12 +1,15 @@
 import type { Range } from "@mmd-toolkit/ast"
 import { appendItems } from "./collections.ts"
 import type { TextEdit } from "./layout.ts"
+import { characterOfEntity } from "./css-reading.ts"
 import type { Source } from "./source.ts"
 import {
   findTriviaAt,
+  holdsRemoved,
   isCssWhitespace,
   isLineSeparator,
   isSpaceOrTab,
+  isWordCharacter,
   previousRead,
   skipRemoved,
   skipBlanks,
@@ -175,9 +178,10 @@ function endOfStyleMark(
   let position = start
   for (const character of mark) {
     position = skipRemoved(source, position)
-    if (position >= end || source.text[position].toLowerCase() !== character)
-      return undefined
-    position++
+    if (position >= end) return undefined
+    const [read, next] = readCssCharacter(source, position, end)
+    if (read.toLowerCase() !== character) return undefined
+    position = next
   }
   return position
 }
@@ -195,14 +199,39 @@ function endOfStyleRegion(
 ): number | undefined {
   const trivia = findTriviaAt(source, position)
   if (trivia?.type === "Directive") return Math.min(trivia.range[1], end)
-  const character = source.text[position]
-  if (character === "\\") return endOfEscape(source, position, end)
+  const [character, next] = readCssCharacter(source, position, end)
+  // The escape starts after the backslash, also one that an entity writes.
+  if (character === "\\") return endOfEscape(source, next - 1, end)
   if (character === '"' || character === "'")
     return endOfQuoted(source, position, end)
   const commentEnd = endOfComment(source, position, end)
   if (commentEnd !== undefined) return commentEnd
   const urlStart = endOfStyleMark(source, position, end, "url(")
   return urlStart === undefined ? undefined : endOfUrl(source, urlStart, end)
+}
+
+/**
+ * Whether a string, a comment, or `url(` of the styles that start at `from`
+ * goes on at `offset`. One that is not closed before `end` goes on up to it.
+ */
+export function isInStyleRegion(
+  source: Source,
+  from: number,
+  offset: number,
+  end: number,
+): boolean {
+  let position = from
+  while (position < offset) {
+    const read = skipRemoved(source, position)
+    if (read !== position) {
+      position = read
+      continue
+    }
+    const regionEnd = endOfStyleRegion(source, position, end)
+    if (regionEnd !== undefined && regionEnd > offset) return true
+    position = regionEnd ?? position + 1
+  }
+  return false
 }
 
 /**
@@ -261,19 +290,83 @@ export function holdsSeparatorsBesideColonOnly(
 ): boolean {
   const { text } = source
   const colon = findStyleColon(source, start, end)
+  // The gap that stands beside the `:`, found once for all the separators.
+  let from = colon
+  let to = colon + 1
+  if (colon !== -1) {
+    while (isSpaceTabOrSeparator(text.charAt(from - 1))) from--
+    while (isSpaceTabOrSeparator(text.charAt(to))) to++
+  }
   for (let offset = start; offset < end; offset++) {
     if (!isLineSeparator(text[offset])) continue
-    if (colon === -1) return false
-    const step = offset < colon ? 1 : -1
-    let position = offset + step
-    while (isColonGapCharacter(text.charAt(position))) position += step
-    if (position !== colon) return false
+    if (colon === -1 || offset < from || offset >= to) return false
   }
   return true
 }
 
+/**
+ * Whether each U+2028 and U+2029 of the style at `[start, end)` stands among
+ * the spaces and tabs at one of its ends. mermaid.js takes the whitespace at
+ * the ends of each style of a `classDef` of a block diagram away, so those
+ * characters draw as spaces do (docs/block.md, Styles).
+ */
+export function holdsSeparatorsAtEndsOnly(
+  source: Source,
+  [start, end]: readonly [number, number],
+): boolean {
+  const [from, to] = trimStyle(source, [start, end], {
+    isBlank: isSpaceTabOrSeparator,
+  })
+  return ![...source.text.slice(from, to)].some(isLineSeparator)
+}
+
+/**
+ * The range of a style without the characters at its ends that `isBlank`
+ * names, spaces and tabs if not given, except a space after a backslash where
+ * `keepsEscapedSpace` is set.
+ */
+export function trimStyle(
+  source: Source,
+  range: readonly [number, number],
+  {
+    keepsEscapedSpace = false,
+    isBlank = isSpaceOrTab,
+  }: {
+    readonly keepsEscapedSpace?: boolean
+    readonly isBlank?: (character: string) => boolean
+  } = {},
+): [number, number] {
+  let [start, end] = range
+  while (start < end && isBlank(source.text[start])) start++
+  while (end > start && isBlank(source.text[end - 1])) {
+    if (
+      keepsEscapedSpace &&
+      source.text[previousRead(source, end - 1)] === "\\"
+    )
+      break
+    end--
+  }
+  return [start, end]
+}
+
+/**
+ * Whether a U+2028 or U+2029 stands among the spaces and tabs beside the `,` at
+ * `comma`.
+ */
+export function holdsSeparatorBesideComma(
+  source: Source,
+  comma: number,
+): boolean {
+  const { text } = source
+  let from = comma
+  let to = comma + 1
+  while (isSpaceTabOrSeparator(text.charAt(from - 1))) from--
+  while (isSpaceTabOrSeparator(text.charAt(to))) to++
+  return [...text.slice(from, to)].some(isLineSeparator)
+}
+
 /** Whether a character is a space, a tab, U+2028, or U+2029. */
-export function isColonGapCharacter(character: string): boolean {
+export function isSpaceTabOrSeparator(character: string): boolean {
   return isSpaceOrTab(character) || isLineSeparator(character)
 }
 
@@ -325,6 +418,23 @@ export interface StyleReading {
   readonly startsInKeptRegion: boolean
   /** The parentheses whose whitespace stays as written in this style. */
   readonly keptParentheses: readonly Range[]
+}
+
+/**
+ * Whether the character at `offset` ends a style: a `,`, unless a backslash
+ * before it escapes it where `escapesComma` is set. A `,` of a directive ends
+ * none, since mermaid.js removes the directive before it reads the styles.
+ */
+export function endsStyle(
+  source: Source,
+  offset: number,
+  escapesComma: boolean,
+): boolean {
+  return (
+    source.text[offset] === "," &&
+    !holdsRemoved(source, offset, offset + 1) &&
+    !(escapesComma && source.text[previousRead(source, offset)] === "\\")
+  )
 }
 
 /**
@@ -396,13 +506,6 @@ export function readStyles(
       continue
     }
     const character = text[position]
-    // A `,` that a backslash comes before ends the style, unless the statement
-    // reads it as part of the style (`StyleListUse.escapesComma`).
-    if (character === "\\" && text[position + 1] === ",") {
-      if (!escapesComma) endStyle(position + 1, position + 2)
-      position += 2
-      continue
-    }
     const regionEnd = endOfStyleRegion(source, position, to)
     if (regionEnd !== undefined) {
       const string = findStringIn(source, position, regionEnd)
@@ -419,7 +522,7 @@ export function readStyles(
         current.keptParentheses.push(kept.range)
       }
       for (let index = position; index < regionEnd; index++)
-        if (text[index] === ",")
+        if (endsStyle(source, index, escapesComma))
           endStyle(
             index,
             regionEnd,
@@ -459,7 +562,9 @@ export function readStyles(
       else if (nesting > 0) current.role = "inside"
       else if (!isCustomPropertyName(textRead(source, textStart, position)))
         waiting.push(current)
-    } else if (character === ",") endStyle(position, position + 1)
+    } else if (endsStyle(source, position, escapesComma)) {
+      endStyle(position, position + 1)
+    }
     position++
   }
   readings.push(current)
@@ -518,27 +623,35 @@ function findStringIn(
   end: number,
 ): Range | undefined {
   const { text } = source
-  if (text[start] === '"' || text[start] === "'") return [start, end]
+
+  /** Whether CSS reads a quote at `at`. */
+  function isQuote(at: number): boolean {
+    const [character] = readCssCharacter(source, at, end)
+    return character === '"' || character === "'"
+  }
+
+  if (isQuote(start)) return [start, end]
   const urlStart = endOfStyleMark(source, start, end, "url(")
   if (urlStart === undefined) return undefined
   let quoteAt = skipRemoved(source, urlStart)
   while (quoteAt < end && isCssWhitespace(text[quoteAt]))
     quoteAt = skipRemoved(source, quoteAt + 1)
-  if (text[quoteAt] !== '"' && text[quoteAt] !== "'") return undefined
+  if (quoteAt >= end || !isQuote(quoteAt)) return undefined
   return [quoteAt, endOfQuoted(source, quoteAt, end)]
 }
 
 /**
  * Whether the text before a `:` is the name of a custom property: a name that
- * starts with `--` and holds no space or tab, whitespace at its ends left out.
- * CSS reads the value of a custom property as it is, so a `{` in it opens no
- * rule.
+ * starts with `--` and holds no space or tab, spaces, tabs, U+2028, and U+2029
+ * at its ends left out, since a printed style has none of them there
+ * (docs/block.md, Styles). CSS reads the value of a custom property as it is,
+ * so a `{` in it opens no rule.
  */
 function isCustomPropertyName(text: string): boolean {
   let start = 0
   let end = text.length
-  while (start < end && isSpaceOrTab(text[start])) start++
-  while (end > start && isSpaceOrTab(text[end - 1])) end--
+  while (start < end && isSpaceTabOrSeparator(text[start])) start++
+  while (end > start && isSpaceTabOrSeparator(text[end - 1])) end--
   const name = text.slice(start, end)
   return (
     name.startsWith("--") &&
@@ -551,13 +664,45 @@ export function isHexDigit(character: string | undefined): boolean {
   return character !== undefined && "0123456789abcdefABCDEF".includes(character)
 }
 
+/**
+ * The character that CSS reads at `position`, and the offset after it: the
+ * character there, or the one that an entity there writes, which mermaid.js
+ * turns into it before CSS reads the text (`#34;` and `#quot;` are a `"`, see
+ * `characterOfEntity`). An entity whose `;` the line rule ignores is none.
+ */
+function readCssCharacter(
+  source: Source,
+  position: number,
+  end: number,
+): readonly [character: string, next: number] {
+  const character = source.text[position]
+  if (character === "#") {
+    let name = ""
+    let index = skipRemoved(source, position + 1)
+    while (index < end && isWordCharacter(source.text[index])) {
+      name += source.text[index]
+      index = skipRemoved(source, index + 1)
+    }
+    const written =
+      index < end && source.text[index] === ";"
+        ? characterOfEntity(name)
+        : undefined
+    if (written !== undefined) return [written, index + 1]
+  }
+  return [character, position + 1]
+}
+
 /** The offset after the string that starts with the quote at `quoteAt`. */
 function endOfQuoted(source: Source, quoteAt: number, end: number): number {
-  for (let index = quoteAt + 1; index < end; index++) {
-    index = skipRemoved(source, index)
-    if (index >= end) break
-    if (source.text[index] === "\\") index = skipRemoved(source, index + 1)
-    else if (source.text[index] === source.text[quoteAt]) return index + 1
+  const [quote, start] = readCssCharacter(source, quoteAt, end)
+  let index = skipRemoved(source, start)
+  while (index < end) {
+    const [character, next] = readCssCharacter(source, index, end)
+    if (character === quote) return next
+    // The character after a backslash is part of the string.
+    index = skipRemoved(source, next)
+    if (character === "\\" && index < end)
+      index = skipRemoved(source, readCssCharacter(source, index, end)[1])
   }
   return end
 }
@@ -567,11 +712,12 @@ function endOfUrl(source: Source, from: number, end: number): number {
   for (let index = from; index < end; index++) {
     index = skipRemoved(source, index)
     if (index >= end) break
-    const character = source.text[index]
-    if (character === "\\") index = skipRemoved(source, index + 1)
+    const [character, next] = readCssCharacter(source, index, end)
+    if (character === "\\") index = skipRemoved(source, next)
     else if (character === '"' || character === "'")
       index = endOfQuoted(source, index, end) - 1
-    else if (character === ")") return index + 1
+    else if (character === ")") return next
+    else index = next - 1
   }
   return end
 }
@@ -617,13 +763,15 @@ function styleWordWhitespace(
 }
 
 /**
- * Whether only characters that mermaid.js trims from the end of an ER style
- * follow `offset` in the style that ends at `end`: an ER diagram takes each
- * style without the whitespace at its ends, also a no-break space, another
- * wide space, U+2028, and U+2029 (docs/er.md, Colors).
+ * Whether only characters that mermaid.js trims from the end of a style follow
+ * `offset`, up to a `,` or the end of the style at `end`: an ER and a block
+ * diagram take each style without the whitespace at its ends, also a no-break
+ * space, another wide space, U+2028, and U+2029 (docs/er.md and docs/block.md,
+ * Colors).
  */
 function isTrimmedToEnd(source: Source, offset: number, end: number): boolean {
-  if (source.root.body.type !== "ErDiagram") return false
+  const { type } = source.root.body
+  if (type !== "ErDiagram" && type !== "BlockDiagram") return false
   let position = nextStyleRead(source, offset, end)
   while (position < end && source.text[position].trim() === "")
     position = nextStyleRead(source, position + 1, end)
@@ -668,15 +816,18 @@ function previousStyleRead(
  * word `#f00stroke` once the `;` is taken away, common.md, `style` and `classDef`
  * lines). A longer or shorter run of digits is no color, and nothing inside a
  * string, a comment, the parentheses of `url(`, or after a backslash is one.
+ * The colors are looked for from `from`, where a string, a comment, or `url(`
+ * that a style before this one opens ends.
  */
 export function styleColorEdits(
   source: Source,
   start: number,
   end: number,
+  from: number = start,
 ): TextEdit[] {
   const { text } = source
   const edits: TextEdit[] = []
-  let position = start
+  let position = Math.max(start, from)
   while (position < end) {
     const read = nextStyleRead(source, position, end)
     if (read !== position) {

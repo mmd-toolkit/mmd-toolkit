@@ -205,21 +205,26 @@ const printedAsSpaces: readonly Example[] = [
   [
     "requirement: U+2028 between direction and its value",
     "requirementDiagram\n  direction\u2028rl\n",
-    "requirementDiagram\n  direction rl\n",
+    "requirementDiagram\n  direction RL\n",
   ],
-]
-
-const keptAsWritten: readonly Example[] = [
+  [
+    "requirement: U+2028 before the brace of a requirement",
+    "requirementDiagram\n  requirement r\u2028{\n  }\n",
+    "requirementDiagram\n  requirement r {\n  }\n",
+  ],
   [
     "flowchart: U+2028 before a word, with a directive in the gap",
     "flowchart LR\n  A -->\u2028%%{x}%%B\n",
-    "flowchart LR\n  A -->\u2028%%{x}%%B\n",
+    "flowchart LR\n  A --> %%{x}%% B\n",
   ],
   [
     "flowchart: U+2028 before the word that follows a directive",
     "flowchart LR\n  A -->%%{x}%%\u2028B\n",
-    "flowchart LR\n  A -->%%{x}%%\u2028B\n",
+    "flowchart LR\n  A --> %%{x}%% B\n",
   ],
+]
+
+const keptAsWritten: readonly Example[] = [
   [
     "sequence: U+2028 between the title word and its text",
     "sequenceDiagram\n  title\u2028T\n  A ->> B: x\n",
@@ -249,11 +254,6 @@ const keptAsWritten: readonly Example[] = [
     "flowchart: U+2028 before a text that holds direction",
     "flowchart LR\n  A[\u2028 direction TB]\n",
     "flowchart LR\n  A[\u2028 direction TB]\n",
-  ],
-  [
-    "requirement: U+2028 before the brace of a requirement",
-    "requirementDiagram\n  requirement r\u2028{\n  }\n",
-    "requirementDiagram\n  requirement r\u2028{\n  }\n",
   ],
   [
     "c4: U+2028 before a title that holds direction",
@@ -309,186 +309,186 @@ const keptAsWritten: readonly Example[] = [
 
 const printedAfterTheKeywordWithAnIgnoredSemicolon: [string, string, string][] =
   [
-    ["pie: title", "pie\ntitle \u2029style:#x;\n", "pie\n  title style:#x;\n"],
+    ["pie: title", "pie\ntitle \u2029style:#x;\n", "pie\n  title style:#x\n"],
     [
       "pie: accTitle:",
       "pie\naccTitle: \u2029style:#x;\n",
-      "pie\n  accTitle: style:#x;\n",
+      "pie\n  accTitle: style:#x\n",
     ],
     [
       "pie: accDescr:",
       "pie\naccDescr: \u2029style:#x;\n",
-      "pie\n  accDescr: style:#x;\n",
+      "pie\n  accDescr: style:#x\n",
     ],
     [
       "radar: title",
       "radar-beta\ntitle \u2029style:#x;\n",
-      "radar-beta\n  title style:#x;\n",
+      "radar-beta\n  title style:#x\n",
     ],
     [
       "radar: accTitle:",
       "radar-beta\naccTitle: \u2029style:#x;\n",
-      "radar-beta\n  accTitle: style:#x;\n",
+      "radar-beta\n  accTitle: style:#x\n",
     ],
     [
       "radar: accDescr:",
       "radar-beta\naccDescr: \u2029style:#x;\n",
-      "radar-beta\n  accDescr: style:#x;\n",
+      "radar-beta\n  accDescr: style:#x\n",
     ],
     [
       "treemap: title",
       "treemap-beta\ntitle \u2029style:#x;\n",
-      "treemap\ntitle style:#x;\n",
+      "treemap\ntitle style:#x\n",
     ],
     [
       "treemap: accTitle:",
       "treemap-beta\naccTitle: \u2029style:#x;\n",
-      "treemap\naccTitle: style:#x;\n",
+      "treemap\naccTitle: style:#x\n",
     ],
     [
       "treemap: accDescr:",
       "treemap-beta\naccDescr: \u2029style:#x;\n",
-      "treemap\naccDescr: style:#x;\n",
+      "treemap\naccDescr: style:#x\n",
     ],
     [
       "gitGraph: title",
       "gitGraph\ntitle \u2029style:#x;\n",
-      "gitGraph\n  title style:#x;\n",
+      "gitGraph\n  title style:#x\n",
     ],
     [
       "gitGraph: accTitle:",
       "gitGraph\naccTitle: \u2029style:#x;\n",
-      "gitGraph\n  accTitle: style:#x;\n",
+      "gitGraph\n  accTitle: style:#x\n",
     ],
     [
       "gitGraph: accDescr:",
       "gitGraph\naccDescr: \u2029style:#x;\n",
-      "gitGraph\n  accDescr: style:#x;\n",
+      "gitGraph\n  accDescr: style:#x\n",
     ],
     [
       "info: title",
       "info\ntitle \u2029style:#x;\n",
-      "info\n  title style:#x;\n",
+      "info\n  title style:#x\n",
     ],
     [
       "info: accTitle:",
       "info\naccTitle: \u2029style:#x;\n",
-      "info\n  accTitle: style:#x;\n",
+      "info\n  accTitle: style:#x\n",
     ],
     [
       "info: accDescr:",
       "info\naccDescr: \u2029style:#x;\n",
-      "info\n  accDescr: style:#x;\n",
+      "info\n  accDescr: style:#x\n",
     ],
     [
       "packet: title",
       "packet-beta\ntitle \u2029style:#x;\n",
-      "packet-beta\n  title style:#x;\n",
+      "packet-beta\n  title style:#x\n",
     ],
     [
       "packet: accTitle:",
       "packet-beta\naccTitle: \u2029style:#x;\n",
-      "packet-beta\n  accTitle: style:#x;\n",
+      "packet-beta\n  accTitle: style:#x\n",
     ],
     [
       "packet: accDescr:",
       "packet-beta\naccDescr: \u2029style:#x;\n",
-      "packet-beta\n  accDescr: style:#x;\n",
+      "packet-beta\n  accDescr: style:#x\n",
     ],
     [
       "architecture: title",
       "architecture-beta\ntitle \u2029style:#x;\n",
-      "architecture-beta\n  title style:#x;\n",
+      "architecture-beta\n  title style:#x\n",
     ],
     [
       "architecture: accTitle:",
       "architecture-beta\naccTitle: \u2029style:#x;\n",
-      "architecture-beta\n  accTitle: style:#x;\n",
+      "architecture-beta\n  accTitle: style:#x\n",
     ],
     [
       "architecture: accDescr:",
       "architecture-beta\naccDescr: \u2029style:#x;\n",
-      "architecture-beta\n  accDescr: style:#x;\n",
+      "architecture-beta\n  accDescr: style:#x\n",
     ],
     [
       "cynefin: title",
       "cynefin-beta\ntitle \u2029style:#x;\n",
-      "cynefin-beta\n  title style:#x;\n",
+      "cynefin-beta\n  title style:#x\n",
     ],
     [
       "cynefin: accTitle:",
       "cynefin-beta\naccTitle: \u2029style:#x;\n",
-      "cynefin-beta\n  accTitle: style:#x;\n",
+      "cynefin-beta\n  accTitle: style:#x\n",
     ],
     [
       "cynefin: accDescr:",
       "cynefin-beta\naccDescr: \u2029style:#x;\n",
-      "cynefin-beta\n  accDescr: style:#x;\n",
+      "cynefin-beta\n  accDescr: style:#x\n",
     ],
     [
       "wardley: title",
       "wardley-beta\ntitle \u2029style:#x;\n",
-      "wardley-beta\n  title style:#x;\n",
+      "wardley-beta\n  title style:#x\n",
     ],
     [
       "wardley: accTitle:",
       "wardley-beta\naccTitle: \u2029style:#x;\n",
-      "wardley-beta\n  accTitle: style:#x;\n",
+      "wardley-beta\n  accTitle: style:#x\n",
     ],
     [
       "wardley: accDescr:",
       "wardley-beta\naccDescr: \u2029style:#x;\n",
-      "wardley-beta\n  accDescr: style:#x;\n",
+      "wardley-beta\n  accDescr: style:#x\n",
     ],
     [
       "railroad: title",
       "railroad-beta\ntitle \u2029style:#x;\n",
-      "railroad-beta\n  title style:#x;\n",
+      "railroad-beta\n  title style:#x\n",
     ],
     [
       "railroad: accTitle:",
       "railroad-beta\naccTitle: \u2029style:#x;\n",
-      "railroad-beta\n  accTitle: style:#x;\n",
+      "railroad-beta\n  accTitle: style:#x\n",
     ],
     [
       "railroad: accDescr:",
       "railroad-beta\naccDescr: \u2029style:#x;\n",
-      "railroad-beta\n  accDescr: style:#x;\n",
+      "railroad-beta\n  accDescr: style:#x\n",
     ],
     [
       "treeView: title",
       "treeView-beta\ntitle \u2029style:#x;\n",
-      "treeView-beta\n  title style:#x;\n",
+      "treeView-beta\n  title style:#x\n",
     ],
     [
       "treeView: accTitle:",
       "treeView-beta\naccTitle: \u2029style:#x;\n",
-      "treeView-beta\n  accTitle: style:#x;\n",
+      "treeView-beta\n  accTitle: style:#x\n",
     ],
     [
       "treeView: accDescr:",
       "treeView-beta\naccDescr: \u2029style:#x;\n",
-      "treeView-beta\n  accDescr: style:#x;\n",
+      "treeView-beta\n  accDescr: style:#x\n",
     ],
     [
       "usecase: accTitle:",
       "usecase-beta\naccTitle: \u2029style:#x;\n",
-      "usecase-beta\n  accTitle: style:#x;\n",
+      "usecase-beta\n  accTitle: style:#x\n",
     ],
     [
       "usecase: accDescr:",
       "usecase-beta\naccDescr: \u2029style:#x;\n",
-      "usecase-beta\n  accDescr: style:#x;\n",
+      "usecase-beta\n  accDescr: style:#x\n",
     ],
     [
       "agentflow: accTitle:",
-      "agentflow-beta\naccTitle: \u2029style:#x;\n",
-      "agentflow-beta\n  accTitle: style:#x\n",
+      "agentflow-beta TB\naccTitle: \u2029style:#x;\n",
+      "agentflow-beta TB\n  accTitle: style:#x\n",
     ],
     [
       "agentflow: accDescr:",
-      "agentflow-beta\naccDescr: \u2029style:#x;\n",
-      "agentflow-beta\n  accDescr: style:#x\n",
+      "agentflow-beta TB\naccDescr: \u2029style:#x;\n",
+      "agentflow-beta TB\n  accDescr: style:#x\n",
     ],
   ]
 

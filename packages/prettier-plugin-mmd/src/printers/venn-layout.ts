@@ -1,6 +1,10 @@
 import type { Node, Range, VennStatement } from "@mmd-toolkit/ast"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
-import { holdsKeptSemicolon, lineStartOf } from "./kept-lines.ts"
+import {
+  holdsKeptSemicolon,
+  keepsLineSemicolons,
+  lineStartOf,
+} from "./kept-lines.ts"
 import {
   collectAtoms,
   collectValueNodes,
@@ -16,6 +20,7 @@ import {
   keptTextEdits,
   spaceAfterLeadingDirectivesEdits,
   trimTextAfterKeyword,
+  indentsTitleLines,
   titleGapRule,
 } from "./statement-rules.ts"
 import type { Source } from "./source.ts"
@@ -23,6 +28,8 @@ import { findRespellings } from "./spelling.ts"
 import {
   findStructuralToken,
   findTriviaBetween,
+  isBracketPadding,
+  textRead,
   skipRemoved,
   hasTriviaBesidesTrailingDirectives,
   isSpaceOrTab,
@@ -128,6 +135,18 @@ export function isImplicitVennUnit(unit: VennUnit): boolean {
 }
 
 /**
+ * Whether the text of a label in brackets, without the padding next to the `[`
+ * and what mermaid.js removes, starts with `%%`: the lexer reads `[%%` as the
+ * start of a comment that takes the `[`, so the padding stays
+ * (docs/venn.md, Labels).
+ */
+function startsWithPercentSigns(source: Source, range: Range): boolean {
+  let from = range[0] + 1
+  while (isBracketPadding(source.text[from])) from++
+  return textRead(source, from, range[1] - 1).startsWith("%%")
+}
+
+/**
  * Whether only spaces, tabs, and `;` stand from `from` to `end`, beside what
  * mermaid.js removes before it reads the line.
  */
@@ -166,7 +185,8 @@ export function layoutVennStatement(
     return keptAsWritten(start, end)
   if (
     statement.type === "VennTitleStatement" &&
-    hasTriviaBesidesTrailingDirectives(source, start, end)
+    hasTriviaBesidesTrailingDirectives(source, start, end) &&
+    !indentsTitleLines(source, start, statement.value)
   ) {
     // The title stays as written, and each directive that starts its text is
     // followed by one space (docs/compatibility.md, A directive at the start
@@ -212,7 +232,9 @@ export function layoutVennStatement(
     statement.label !== null &&
     findRespellings(source).get(statement.label.range[0]) === undefined
   ) {
-    trimBracketedText(source, atoms, statement.label.range)
+    trimBracketedText(source, atoms, statement.label.range, {
+      keepsLeading: startsWithPercentSigns(source, statement.label.range),
+    })
   }
   if (statement.type === "VennTitleStatement") {
     trimTextAfterKeyword(
@@ -259,8 +281,12 @@ export function layoutVennStatement(
   // A `;` on the printed line is read by the line rule of mermaid.js, which
   // ignores it or not by whether whitespace lies between a `:` and a `#`: the
   // gap after the colon of a property or of a size keeps whether it holds
-  // whitespace (docs/venn.md, Style properties and Line rule and kept lines).
-  const keepsColonGap = holdsKeptSemicolon(source, start, printedLineEnd)
+  // whitespace. Whether a `;` stays is decided for the whole line, so a `;`
+  // that would be dropped alone stays where another one on the line stays
+  // (docs/venn.md, Style properties and Line rule and kept lines).
+  const keepsColonGap =
+    source.text.slice(start, printedLineEnd).includes(";") &&
+    keepsLineSemicolons(source, start)
   // A `;` between `title` and its text is one that the line rule ignores, and
   // the whitespace beside it can be part of the title (docs/venn.md, Title).
   const textAfterSemicolon =
@@ -319,7 +345,12 @@ export function layoutVennStatement(
     atoms,
     rules,
     outdented: new Set(),
-    lineBreaks: "kept",
+    // The text of a title over lines is one level deeper than its keyword.
+    lineBreaks:
+      statement.type === "VennTitleStatement" &&
+      indentsTitleLines(source, start, statement.value)
+        ? "joined"
+        : "kept",
     // A title consumes one separator. Only an ordinary separator may join;
     // trivia or a kept prefix retains its boundary (docs/venn.md, Title).
     ...(statement.type === "VennTitleStatement" &&

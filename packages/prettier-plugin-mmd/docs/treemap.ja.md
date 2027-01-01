@@ -70,9 +70,16 @@ mermaid.js は、それより深く字下げした行をセクションの子と
 そのため、後の行が木の通りに読まれなくなる場合は、
 セクションを自分の行へ移します。
 移した行は自分の深さに字下げし、前に書かれた空白は印字しません。
-したがって `treemap-beta "A;"`、改行、`"B": 1` は、`treemap` の次に、
+その行が行（section か leaf）だけを持ち、
+それぞれを自分の行に置いても mermaid.js が同じ `;` を無視するなら、
+1 行のままにしません（[Statements
+one per line](#statements-one-per-line) を参照）。
+`treemap-beta "A;"`、改行、`"B": 1` は、`treemap` の次に、
 `"A;"` と `"B": 1` を 1 段下げて印字します。
-移すセクションの前のディレクティブは行の先頭に来ます。
+行を行（section と leaf）ごとに分けるときは、
+`treemap` の後のディレクティブは `treemap%%{a}%%`
+のようにヘッダーの行に残ります。
+残る行からセクションを移すときは、その前のディレクティブは行の先頭に来ます。
 その後ろの空白は、
 字下げより広くなる分を詰めます（[Directives](#directives) を参照）。
 
@@ -85,17 +92,18 @@ mermaid.js は、それより深く字下げした行をセクションの子と
 [fixture: treemap/header/two-line-section-moved-with-tab-indentation]
 [fixture: treemap/header/directive-before-a-moved-section]
 [fixture: treemap/header/directive-before-a-moved-verbatim-section]
-[fixture: treemap/header/section-kept-with-its-children]
-[fixture: treemap/header/section-kept-with-a-one-column-step]
+[fixture: treemap/header/section-moved-with-its-children]
+[fixture: treemap/header/section-moved-with-a-one-column-step]
 [fixture: treemap/header/section-kept-with-written-spaces]
-[fixture: treemap/header/two-line-section-kept-with-written-spaces]
+[fixture: treemap/header/two-line-section-moved-with-written-spaces]
 [fixture: treemap/header/section-kept-before-a-kept-description]
-[fixture: treemap/header/section-kept-before-a-kept-description-after-its-class]
-[fixture: treemap/header/two-line-section-kept-before-a-kept-description]
-[fixture: treemap/header/two-line-section-kept-before-a-later-kept-description]
+[fixture: treemap/header/section-moved-before-a-kept-description-after-its-class]
+[fixture: treemap/header/two-line-section-moved-before-a-kept-description]
+[fixture: treemap/header/two-line-section-moved-before-a-later-kept-description]
 [fixture: treemap/header/directive-before-a-kept-verbatim-section]
-[fixture: treemap/header/section-kept-before-a-touching-class]
-[fixture: treemap/header/leaf-kept]
+[fixture: treemap/header/section-moved-before-a-touching-class]
+[fixture: treemap/header/leaf-moved]
+[fixture: treemap/header/section-kept-where-a-split-drops-another-semicolon]
 
 ### Indentation
 
@@ -258,11 +266,27 @@ ER 図では属性ブロックの `}` の後の文も次の行に置きます。
 タイトルやクラスのスタイルが既に所有する文字は、1 つの値であり、
 別文にはしません。
 
-残る `;` がある行に、section か leaf と、ほかの文が並ぶときは、
-本体は書かれたまま残ります。
+残る `;` があり、行（section か leaf）だけを持つ行は、
+各行を自分の行に置いた形でも mermaid.js が書かれた行と同じ `;` を無視するなら、
+1 行に 1 つずつ置きます。
 `"a;": 1 "b": 2` がそうです。
+mermaid.js は、
+`style` と `:#` を持つ行の最後の `;` を無視します（仕様の
+[style と classDef の行](../../spec/docs/common.ja.md#style-行と-classdef-行)）。
+そのため `"style:#x;": 1 "b;": 2` は 1 行のままです。
+2 行にすると、`"style:#x;"` の `;` が無視されます。
+このように分けられない、残る `;` がある行に、section か leaf と、
+ほかの文が並ぶときは、本体は書かれたまま残ります。
+行の 2 つの項目の間にディレクティブがある場合と、
+mermaid.js が無視する `;` の後に U+2028 か U+2029 がある場合も同じです。
 すでにコロンの形に変えた説明ブロックは別です（詳しくは、
 [セミコロン](#semicolons)を参照）。
+
+[fixture: treemap/semicolons/rows-split]
+[fixture: treemap/semicolons/rows-kept-where-a-split-drops-another]
+[fixture: treemap/semicolons/rows-split-before-a-comment-semicolon]
+[fixture: treemap/semicolons/rows-kept-with-a-directive-between]
+[test: treemap/semicolons/rows-kept-with-a-separator-after-an-ignored-semicolon]
 
 [fixture: semicolons/body-kept]
 
@@ -310,7 +334,8 @@ Prettier は `f(a,b)` を `f(a, b);` と印字します。
 [コロンがどの種類かの決め方](./printed-form.ja.md#コロンがどの種類かの決め方) と
 [コロンの前の空白を決める例](./compatibility.ja.md#コロンの前の空白を決める例)
 を参照してください。
-`NumericLiteral` の中のコンマは末尾も含めて数の一部として保ちます。
+値の中のコンマは、末尾のものも含めて数の一部で、
+[Numbers](#numbers) が値を書かれたままにする場合を除いて、印字しません。
 コンマやコロンの横のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置くので、
 コロンと後ろのディレクティブは空白で分かれ、`:%%` とつながりません。
@@ -337,7 +362,7 @@ Prettier は `f(a,b)` を `f(a, b);` と印字します。
 
 ```mmd
 treemap
-  "Colon": 1,234.5
+  "Colon": 1234.5
 ```
 
 ### Selectors
@@ -387,10 +412,25 @@ treemap
 先頭の `.` の前には `0` を置きます。
 `007` は `7`、`1.50` は `1.5`、`3.` は `3`、`.5` は `0.5` になります。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
+mermaid.js は leaf の値から `,` をすべて除いてから読むので、
+`_` のない値は `,` なしで印字します。
+`1,234.50` は `1234.5`、`12,` は `12` になります。
+区切りのない数の桁は、[規則 3](./printed-form.ja.md#3-綴り)が与える形です。
+`,` が小数点の書き間違いかもしれない値は、書かれたままにします。
+`1,00` のように、
+小数点より前で後に数字がある最後の `,` の後が 3 桁でないものと、
+`1.5,5` のように小数点より後の `,` の後に数字があるものです。
+mermaid.js はこれらを 100 と 1.55 と読みます。
+その数に書き換えると、作者が気づく前に書き間違いが消えるので、書き換えません。
+詳しくは
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください。
+
+[fixture: numbers/misplaced-comma-kept]
+
 それ以外の原文の範囲はすべて書かれたままにします。
-符号は残します。
-区切りは残します。
-アンダースコア、2 つ目の点、15 桁を超えるものは残します。
+符号は残し、2 つ目の点、15 桁を超えるもの、
+アンダースコアを含む値（その `,` も含めて）も残します。
 `9007199254740993` のような大きい数は、先頭の 0 も区切りもなく、
 数の桁について
 [規則 3](./printed-form.ja.md#3-綴り)が与える形にすでになっているので、
@@ -421,7 +461,8 @@ mermaid.js は、数を 2 つ目の点かアンダースコアの手前までし
 [fixture: treemap/numbers/shortest-form]
 [fixture: treemap/numbers/leading-zeros]
 [fixture: treemap/numbers/trailing-dot-left-out]
-[fixture: treemap/numbers/comma]
+[fixture: treemap/numbers/comma] [fixture: treemap/numbers/commas-and-zeros]
+[fixture: treemap/numbers/commas-in-a-long-value]
 
 [fixture: treemap/numbers/underscore]
 
@@ -472,8 +513,8 @@ treemap
 mermaid.js が格納する名前が変わります。
 引用符で囲んだ名前の `%` 二つも名前のテキストで、
 コメントとみなすと名前が変わるか、文字列が閉じなくなります。
-`'` で囲んだ名前は `"` で囲んで印字しますが、内容に `'`、`"`、バックスラッシュ、
-改行、バッククォート、`&`、`#`、`<` が含まれる場合は書かれたままにします。
+`'` で囲んだ名前は `"` で囲んで印字しますが、内容に `'`、`"`、改行、
+バッククォート、`#`、`<` が含まれる場合は書かれたままにします。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `singleQuote` は読みません。
 [規則 3](./printed-form.ja.md#3-綴り)が `"` を与えます。
@@ -1478,8 +1519,9 @@ style のない `classDef` でも同じです。
 
 [test: treemap/semicolons/protected-later-atom]
 
-`accDescr {style:}accDescr{# d};  %% c` の `%% c` の前の空白 2 つが、
-次の行の字下げになるときは、その字下げを保ちます。
+`accDescr {`、改行、
+`style:}accDescr{# d};  %% c` の `%% c` の前の空白 2
+つが次の行の字下げになるときは、その字下げを保ちます。
 このときも、前の行の `accDescr {%%{init: {}}%%first}` は、
 [コロンの形](./compatibility.ja.md#1-行の説明ブロック)で
 `accDescr: %%{init: {}}%% first` と印字します。
@@ -1488,8 +1530,9 @@ style のない `classDef` でも同じです。
 
 [fixture: treemap/description-blocks/directive-before-text-in-kept-body]
 
-同じコロンの形で、開き波かっこの前のディレクティブはキーワードに付けます。
-`accDescr %%{init: {}}%% {c}` は `accDescr%%{init: {}}%%: c` と印字します。
+同じコロンの形で、開き波かっこの前のディレクティブの前には、
+空白を 1 つ置きます。
+`accDescr %%{init: {}}%% {c}` は `accDescr %%{init: {}}%%: c` と印字します。
 `accDescr {%%{init: {}}%%first  word   %%{x}%%}` では、
 単語の間と最後のディレクティブの前の空白をそれぞれ 1 つにして、
 `accDescr: %%{init: {}}%% first word %%{x}%%` と印字します。
@@ -1585,22 +1628,20 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [test: treemap/title/bare-title-comment-after-line-separator-kept]
 [test: treemap/title/bare-title-comment-after-paragraph-separator-kept]
 
-`title` 行か `accTitle:` 行のテキストの後に、
-空白だけを挟んで U+2028 か U+2029 があり、
-その後にディレクティブとコメントが続くとします（テキストがないときは、
-キーワードの後が同じです）。
-コメントの後に、空行が続き（その後にディレクティブの行があっても、なくても）、
-または、ディレクティブだけの行が続き、その後に section か leaf が続くとき、
-印字側はその文字で行を終えます。
-ディレクティブだけの行は、互いに接するディレクティブだけを含み、
-前にも間にも後にも空白がなく、`;` もない行です。
-ただし、その文字の前、または `accTitle:` 行のテキストの前に、
-ディレクティブがあるときは終えません（下を参照）。
-ディレクティブとコメントは、間に何も置かず、独立した行に印字します。
-section か leaf が後に続くインラインコメントは、
-どの行でもそうだからです（[Comments](#comments) を参照）。
+`title` 行、`accTitle:` 行、`accDescr:` 行の後、
+テキストがない行ではキーワードの後に U+2028 か U+2029 があり、
+その後にコメントがあるとします。
+コメント行のすぐ後の行に文字がないとき、印字側はその文字で行を終え、
+ディレクティブとコメントは自分の行に印字します。
+その文字の前にディレクティブがあるときや、
+`title style:#x;` のように行に `;` があるときも同じです。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+ディレクティブの後のコメントの前には空白 1 つを置きます。
+行で何かの後に来るコメントと同じです（[Comments](#comments) を参照）。
 `title`、空白、その文字、空白、`%%{x}%%`、空白 2 つ、`%% c`、空行、`"A":1` は、
-`title`、`%%{x}%%%% c`、空行、`  "A": 1` と印字し、2 回目も同じです。
+`title`、`%%{x}%% %% c`、空行、`  "A": 1` と印字し、2 回目も同じです。
 
 [test: treemap/title/bare-title-line-separator-directive-comment-touch]
 [test: treemap/title/bare-title-paragraph-separator-tabs-directive-comment-touch]
@@ -1617,33 +1658,11 @@ section か leaf が後に続くインラインコメントは、
 [test: treemap/title/title-text-line-separator-directive-comment-touch-before-empty-line-and-indented-directive-line]
 [test: treemap/title/title-text-line-separator-directive-comment-touch-before-empty-line-and-directive-line-with-two-directives]
 [test: treemap/title/acctitle-text-paragraph-separator-directive-comment-touch-before-empty-line-and-directive-line-with-trailing-blanks]
-
-コメントの後に、section か leaf、1 つ以上のコメント行と section か leaf、
-空行とコメント行と section か leaf、空白だけの行と section か leaf、
-コメントを含むディレクティブの行と section か leaf、
-ディレクティブだけではない行（ディレクティブの前か後に空白がある、`;` がある、
-ディレクティブの間に空白がある）と section か leaf のどれかが直後に続くときは、
-行を書かれたまま残します。
-
-[test: treemap/title/title-text-line-separator-directive-comment-before-two-comment-lines-kept]
-[test: treemap/title/bare-title-line-separator-directive-comment-before-row-kept]
-[test: treemap/title/bare-title-line-separator-directive-comment-before-comment-line-kept]
-[test: treemap/title/bare-title-line-separator-directive-comment-before-empty-line-and-comment-line-kept]
-[test: treemap/title/bare-title-line-separator-directive-comment-before-whitespace-line-kept]
-[test: treemap/title/bare-title-line-separator-directive-comment-before-directive-comment-line-kept]
-[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-trailing-blanks-kept]
-[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-semicolon-kept]
-[test: treemap/title/title-text-line-separator-directive-comment-before-indented-directive-line-kept]
-[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-two-directives-kept]
-[test: treemap/title/acctitle-text-paragraph-separator-directive-comment-before-directive-line-with-trailing-blanks-kept]
-
-コメントの後に、テキストの終わり（その後に改行があってもなくても）、
-コメント行とテキストの終わり、
-ディレクティブだけの行とテキストの終わりのどれかが続くときは、
-その文字で行を終え、ディレクティブとコメントの間は空白 1 つです。
-ディレクティブだけではない行とテキストの終わりが続くときは、
-行を書かれたまま残します。
-
+[test: treemap/title/bare-title-line-separator-directive-comment-before-whitespace-line-moved]
+[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-trailing-blanks-moved]
+[test: treemap/title/title-text-line-separator-directive-comment-before-indented-directive-line-moved]
+[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-two-directives-moved]
+[test: treemap/title/acctitle-text-paragraph-separator-directive-comment-before-directive-line-with-trailing-blanks-moved]
 [test: treemap/title/title-text-line-separator-directive-comment-at-end-without-line-feed-one-space]
 [test: treemap/title/bare-title-line-separator-directive-comment-at-end-one-space]
 [test: treemap/title/bare-title-line-separator-directive-comment-before-comment-line-at-end-one-space]
@@ -1651,34 +1670,40 @@ section か leaf が後に続くインラインコメントは、
 [test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-at-end-one-space]
 [test: treemap/title/acctitle-text-line-separator-directive-comment-before-directive-line-at-end-one-space]
 [test: treemap/title/bare-title-paragraph-separator-directive-comment-before-directive-line-at-end-one-space]
-[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-trailing-blanks-at-end-kept]
-[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-semicolon-at-end-kept]
-[test: treemap/title/title-text-line-separator-directive-comment-before-indented-directive-line-at-end-kept]
-[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-two-directives-at-end-kept]
-[test: treemap/title/acctitle-text-paragraph-separator-directive-comment-before-directive-line-with-semicolon-at-end-kept]
-
-その文字の前、または `accTitle:` 行のテキストの前に、
-ディレクティブがあるときは、行を終えません。
-コメントの後に空行と section か leaf が続くときは、
-コメントの前の空白を 1 つにして印字します（[Comments](#comments) を参照）。
-section か leaf が直後に続くときは、行を書かれたまま残します。
-
-[test: treemap/title/bare-title-directive-before-line-separator-comment-kept]
-[test: treemap/title/acctitle-directive-text-line-separator-directive-comment-kept]
+[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-trailing-blanks-at-end-moved]
+[test: treemap/title/title-text-line-separator-directive-comment-before-indented-directive-line-at-end-moved]
+[test: treemap/title/bare-title-directive-before-line-separator-comment-moved]
+[test: treemap/title/acctitle-directive-text-line-separator-directive-comment-moved]
 [test: treemap/title/bare-title-directive-before-line-separator-directive-comment-before-empty-line-one-space]
 [test: treemap/title/acctitle-directive-text-line-separator-directive-comment-before-empty-line-one-space]
-[test: treemap/title/bare-title-directive-before-line-separator-directive-comment-before-row-kept]
-[test: treemap/title/acctitle-directive-text-line-separator-directive-comment-before-row-kept]
 [test: treemap/title/title-text-directive-before-line-separator-directive-comment-before-empty-line-one-space]
 [test: treemap/title/title-text-directive-before-paragraph-separator-directive-comment-before-empty-line-one-space]
+[test: treemap/title/title-text-ignored-semicolon-line-separator-directive-comment-moved]
+[test: treemap/title/title-text-two-ignored-semicolons-line-separator-directive-comment-moved]
 
-行の規則が無視する `;` がその文字の前にある（`title style:#x;` など）ために、
-その行が書かれたまま残す行であるときは、後に何が続いても書かれたまま残します。
-その文字の後の空白と、ディレクティブとコメントの間の空白を保ち、
-その文字で行を終えません。
+コメントの直後に section か leaf が続くとき、またはコメント行、
+コメントを含むディレクティブの行、
+`;` を含む行の後に section か leaf が続くとき、そして、
+テキストを終える行に間に空白のある 2 つのディレクティブがあるときは、
+行を書かれたまま残します。
+section か leaf の前の U+2028 か U+2029 の代わりに空白か改行を置くと、
+そのテキストを受け付ける、対象にする版は、別の図を描きます。
+
+[test: treemap/title/title-text-line-separator-directive-comment-before-two-comment-lines-kept]
+[test: treemap/title/bare-title-line-separator-directive-comment-before-row-kept]
+[test: treemap/title/bare-title-line-separator-directive-comment-before-comment-line-kept]
+[test: treemap/title/bare-title-line-separator-directive-comment-before-empty-line-and-comment-line-kept]
+[test: treemap/title/bare-title-line-separator-directive-comment-before-directive-comment-line-kept]
+[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-semicolon-kept]
+[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-semicolon-at-end-kept]
+[test: treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-two-directives-at-end-kept]
+[test: treemap/title/acctitle-text-paragraph-separator-directive-comment-before-directive-line-with-semicolon-at-end-kept]
+[test: treemap/title/bare-title-directive-before-line-separator-directive-comment-before-row-kept]
+[test: treemap/title/acctitle-directive-text-line-separator-directive-comment-before-row-kept]
+
 その文字の後に閉じていないディレクティブがあり、
 その後ろのテキストが語の文字で始まらず、U+2028 も U+2029 も含まないときは、
-ディレクティブがテキストの残りを取るので、同じくその文字で行を終えません。
+ディレクティブがテキストの残りを取るので、その文字で行を終えません。
 `title T`、その文字、`%%{x`、空行、`"A":1` は、`title T %%{x`、空行、
 `"A":1` と印字します。
 後ろに語があるときは、ディレクティブはその語を引数として、
@@ -1694,15 +1719,10 @@ section か leaf が直後に続くときは、行を書かれたまま残しま
 `"A":1` の前に `y` があると、タイトルは `T`、空白、その文字、空白、
 `"A":1` になります。
 
-[test: treemap/title/title-text-ignored-semicolon-line-separator-directive-comment-kept]
-[test: treemap/title/title-text-two-ignored-semicolons-line-separator-directive-comment-kept]
 [test: treemap/title/title-text-line-separator-unclosed-directive-joins-rest]
 [test: treemap/title/title-text-line-separator-unclosed-directive-word-kept]
 [test: treemap title: U+2028 after the free-text argument of a directive that is not closed, before two lines]
 [test: treemap title: U+2029 after the free-text argument of a directive that is not closed, before two lines]
-
-コメントの後がそれ以外の形のとき、たとえば空行とテキストの終わりのときや、
-空行とディレクティブだけの行のときは、ここでは述べません。
 
 空の title の次のコメント行は次の文にそろえ、title の値にはしません。
 このコメントは [規則 1](./printed-form.ja.md#1-記号の横の空白)に従います。
@@ -1777,7 +1797,6 @@ title Topic words
 を参照してください。
 `accTitle:` の値の中の連なりも空白 1 つにしますが、
 単独のタブはツールチップに出るので残します。
-U+2028 か U+2029 で切れたディレクティブの前は除きます。
 
 [fixture: treemap/accessibility-lines/acc-title-single-tab-kept]
 
@@ -1955,9 +1974,13 @@ accDescr {
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白文字は、U+2028 と U+2029 のほかは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードや no-break space のような文字は、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -1967,14 +1990,14 @@ accDescr {
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の、
+上で落とす空白文字の連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
 U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
-行末の空白とタブを残します。
+行末の空白文字を残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -1985,7 +2008,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
@@ -2005,15 +2030,12 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ブロックを書かれたまま残さず、`}` の前の空白に U+2028 も U+2029 もないとき、
 `}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
 なければ入れません。
-整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
-ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
 
 [test: accessibility blocks: treemap runs before an ignored semicolon that text follows]
 [test: accessibility blocks: treemap runs before an ignored semicolon in a text of two lines]
 [test: accessibility blocks: treemap runs before an ignored semicolon that only a directive follows]
-[test: accessibility blocks: treemap no-break space before a comment line stays]
-[test: accessibility blocks: treemap no-break space before a directive line after text stays]
+[test: accessibility blocks: treemap no-break space before a comment line is left out]
+[test: accessibility blocks: treemap no-break space before a directive line after text is left out]
 [test: accessibility blocks: treemap no-break space in a block printed with the colon is left out]
 [test: accessibility blocks: treemap no-break space on the line of the brace before a comment line]
 [fixture: description-blocks/block-run-before-ignored-semicolon]
@@ -2073,10 +2095,14 @@ treemap
 leaf の区切りと数の継続行は文にそろえます。
 ただし図種固有のコメントの前の隙間が既に字下げの連なりを持つなら、
 二つ目の連なりは足しません。
-これらの部品の隙間内の独立した注釈の印は、
+これらの部品の隙間内のコメント行は、[Comments](#comments) のとおり、
+文の桁に置きます。
+そこで行を占めるディレクティブ、`%%` だけの行、
+ディレクティブではない `%%{` の行は、
 [スタイルの隙間](#style-gaps) の class style 区切りを除き、第 1 列に置きます。
-ここのディレクティブを第 1 列に置くのは、
-mermaid.js がディレクティブだけを取り除き、その前の空白やタブは残すからです。
+字下げした `%%` だけの行は、対象にするどの版でも拒否されます。
+ディレクティブを第 1 列に置くのは、mermaid.js がディレクティブだけを取り除き、
+その前の空白やタブは残すからです。
 文と部品を字下げして印字する形では、ディレクティブも字下げすると、
 部品の間に空白だけの行が残り、対象にするどの版でも拒否されます。
 詳しくは
@@ -2097,6 +2123,10 @@ mermaid.js がディレクティブだけを取り除き、その前の空白や
 [fixture: treemap/component-newlines/number-comment]
 
 [fixture: treemap/component-newlines/leaf-inline-space]
+
+[fixture: treemap/comments/between-components]
+[fixture: treemap/comments/between-components-after-a-directive]
+[fixture: treemap/comments/between-components-percent-lines]
 
 [corpus fixture: treemap/comment-leaf-separator-indent]
 
@@ -2132,13 +2162,34 @@ Prettier は `if (a) { … }` の中の `// before child` と `b();`
 [fixture: treemap/comments/aligned-depths]
 [fixture: treemap/comments/standalone] [fixture: treemap/comments/aligned-final]
 
-`%% text`、`%%!`、`%%!x`、`%%%`、`%%` の後が空白の行、`%% {x}` は、
-そろえるコメント行です。
+`%% text`、`%%!`、`%%!x`、`%%%`、`%% {x}` は、そろえるコメント行です。
+`%%` の後が空白とタブだけの行は、後に何もない `%%` と同じく 1 列目に印字します。
 連続するコメント行は、空行を挟んでも同じ桁にそろえます。
 これは [規則 1](./printed-form.ja.md#1-記号の横の空白)の、
 ブロックの中の行の形に従います。
 Prettier は `if (a) { … }` の中のコメントと文を、
 空行を挟んでも同じ段に下げます。
+
+行でディレクティブだけに続き、
+行末の空白とタブを除いても mermaid.js がコメント行として取り除くコメントは、
+見出しにも section や leaf にも接しないので、
+`%%{x}%% %% c` のように前に空白 1 つを置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+行で何かの後に来るコメントの前に空白 1 つを与え、mermaid.js はディレクティブ、
+空白、コメントをまとめて取り除きます。
+ディレクティブを除いて読んだ `%%` のうち、後に `{` が続くものと、
+行末の空白とタブを除くと後に何もないものは、
+mermaid.js がコメント行として取り除きません。
+空白の後ろに置くと拒否するので、接して印字します。
+
+[fixture: treemap/comments/after-a-directive-on-its-line]
+[fixture: treemap/comments/bare-mark-after-a-directive-kept]
+[fixture: treemap/comments/brace-after-a-mark-after-a-directive-kept]
+
+見出しや section、leaf の行のコメントは、後にそのような行が続くときも、
+接して印字します。
+
+[fixture: treemap/comments/line-comment-before-a-directive-comment-line]
 
 [fixture: treemap/comments/aligned-forms]
 [fixture: treemap/comments/aligned-blank-lines]

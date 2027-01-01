@@ -17,7 +17,7 @@ since: v0.1.0
 
 `accDescr {` のブロックは、その `{` の後の最初の `}` まで続く。
 自分の `}` がなく、
-`curve sales{1, 2, 3}` のような曲線のように後の文が `}` を持つと、
+`curve sales {1, 2, 3}` のような曲線のように後の文が `}` を持つと、
 mermaid.js はエラーなしにそこでブロックを閉じ、
 そこまでの文は説明になって消える。
 
@@ -40,12 +40,13 @@ mermaid.js はエラーなしにそこでブロックを閉じ、
 
 この規則に**反する**コードの例:
 
+<!-- prettier-ignore -->
 ```mmd
 %% eslint @mmd-toolkit/radar-no-unclosed-description-block: error
 radar-beta
   accDescr { first
     axis A, B, C
-    curve sales{1, 2, 3}
+    curve sales {1, 2, 3}
 ```
 
 この規則に**従う**コードの例:
@@ -58,7 +59,7 @@ radar-beta
     second line
   }
   axis A, B, C
-  curve sales{1, 2, 3}
+  curve sales {1, 2, 3}
 ```
 
 ```mmd
@@ -69,7 +70,7 @@ radar-beta
     and there
   }
   axis A, B, C
-  curve sales{1, 2, 3}
+  curve sales {1, 2, 3}
 ```
 
 ## オプション

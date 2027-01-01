@@ -55,6 +55,7 @@ import type {
 } from "./layout.ts"
 import {
   collectAtoms,
+  editsBesides,
   expectToken,
   findAccDescrBlockClosing,
   findDescriptionOpening,
@@ -70,17 +71,26 @@ import {
 } from "./statement-rules.ts"
 import {
   collapsedRunsAtom,
-  editsBesides,
   findSemicolonTail,
   findTextEnd,
   semicolonEndedTextEdits,
   semicolonTailEdits,
+  blockSemicolonEndedTextEdits,
 } from "./text-runs.ts"
 import { singleTabTextSlots } from "./text-slots.ts"
-import { gapKeepsLineBreak } from "./kept-lines.ts"
-import type { Source } from "./source.ts"
-import { isSeparatedComment, takesSpaceAtLineEnd } from "./gap.ts"
 import {
+  findSeparatorBeforeLastComment,
+  findValueLineEnd,
+  gapKeepsLineBreak,
+} from "./kept-lines.ts"
+import type { Source } from "./source.ts"
+import {
+  isSeparatedComment,
+  printsDescriptionLine,
+  takesSpaceAtLineEnd,
+} from "./gap.ts"
+import {
+  findClosedDirectiveRangeEndingAt,
   findDirectiveEndingAt,
   findStructuralToken,
   findTokenStartingAt,
@@ -92,6 +102,7 @@ import {
   isWhitespace,
   skipRemoved,
   isLineSeparator,
+  isSeparatorGapCharacter,
 } from "./source.ts"
 
 type CommonStatement = (
@@ -145,27 +156,6 @@ type CommonStatement = (
 }
 
 /**
- * The diagram types where one space stands before a directive that a U+2028 or
- * a U+2029 cuts in a title or an accessibility line, as before any other
- * directive: every version that counts draws the line the same. In the other
- * types a version that counts draws the whitespace written there
- * (docs/compatibility.md, Directives that hold a line break or a semicolon).
- */
-const cutDirectiveSpacedBodies: ReadonlySet<string> = new Set([
-  "ArchitectureDiagram",
-  "CynefinDiagram",
-  "GitgraphDiagram",
-  "InfoDiagram",
-  "PacketDiagram",
-  "PieDiagram",
-  "RadarDiagram",
-  "RailroadDiagram",
-  "TreemapDiagram",
-  "TreeviewDiagram",
-  "WardleyDiagram",
-])
-
-/**
  * Those of the types above where a version that counts shows the runs inside an
  * `accTitle` in a tooltip, so that its line keeps the whitespace written there.
  * The other types of this layout print each run inside an `accTitle` as one
@@ -175,31 +165,6 @@ const tooltipRunsBodies: ReadonlySet<string> = new Set([
   "GitgraphDiagram",
   "PieDiagram",
 ])
-
-/**
- * The edits that print one space for the spaces and tabs before a directive of
- * a text that is not closed and holds a U+2028 or a U+2029.
- */
-export function cutDirectiveGapEdits(
-  source: Source,
-  [start, end]: Range,
-): TextEdit[] {
-  return findTriviaBetween(source, start, end).flatMap((item) => {
-    const [from, to] = item.range
-    if (
-      item.type !== "Directive" ||
-      !("closed" in item) ||
-      item.closed ||
-      ![...source.text.slice(from, to)].some(isLineSeparator)
-    )
-      return []
-    let blanks = from
-    while (blanks > start && isSpaceOrTab(source.text[blanks - 1])) blanks--
-    return blanks === from
-      ? []
-      : [{ range: [blanks, from] as Range, replacement: " " }]
-  })
-}
 
 /**
  * Whether a `%%` starts at `offset`: that of a comment, or that of a `%%{` that
@@ -298,20 +263,32 @@ export function commonValueTextEnd(
  * directive or a comment follows it on the line, is a gap of the line, which a
  * gap rule prints as one space, and no indentation of the next line, so the
  * run starts after the last of those items (docs/treemap.md and
- * docs/treeview.md, Title).
+ * docs/treeview.md, Title). A title or an accessibility line that ends before a
+ * U+2028 or U+2029 (see `findValueLineEnd`) has the run start there, as at a
+ * line break, or after the directives that follow the character.
  */
 export function relocatedWhitespaceStart(
   source: Source,
   statement: Node,
   end: number,
 ): number {
-  if (!statement.type.endsWith("TitleStatement")) return end
-  let position = end
-  let after = end
+  const valueLineEnd = findValueLineEnd(source, statement.range[0])
+  const endsAtSeparator = valueLineEnd !== undefined && valueLineEnd < end
+  if (
+    !endsAtSeparator &&
+    !statement.type.endsWith("TitleStatement") &&
+    !printsDescriptionLine(source, statement)
+  )
+    return end
+  const isBlank = endsAtSeparator ? isSeparatorGapCharacter : isSpaceOrTab
+  let position = endsAtSeparator ? valueLineEnd : end
+  let after = position
   for (;;) {
-    while (isSpaceOrTab(source.text.charAt(position))) position++
+    while (isBlank(source.text.charAt(position))) position++
     const item = findTriviaBetween(source, position, position + 1)[0]
-    if (item === undefined) return after
+    // A comment after the character goes on a line of its own.
+    if (item === undefined || (endsAtSeparator && item.type !== "Directive"))
+      return after
     position = item.range[1]
     after = position
   }
@@ -362,6 +339,32 @@ function titleValue(
 }
 
 /**
+ * The range without what follows a U+2028 or U+2029 that starts a comment line
+ * which joins nothing, the character included: the comment goes on a line of its
+ * own (docs/compatibility.md, A comment line after U+2028 or U+2029). The
+ * directives that then end the line are left out too, as the tree leaves them
+ * outside a value that a line break follows, and so are the spaces and tabs
+ * after a `;` that the line rule ignores, which would end the line.
+ */
+export function rangeBeforeCommentLine(
+  source: Source,
+  [start, end]: Range,
+): [number, number] {
+  const separator = findSeparatorBeforeLastComment(source, start)
+  if (separator === undefined || separator >= end) return [start, end]
+  let cut = separator
+  for (;;) {
+    let position = cut
+    while (position > start && isSpaceOrTab(source.text[position - 1]))
+      position--
+    if (source.ignoredSemicolons.has(position - 1)) return [start, position]
+    const directive = findClosedDirectiveRangeEndingAt(source, position)
+    if (directive === undefined || directive[0] <= start) return [start, cut]
+    cut = directive[0]
+  }
+}
+
+/**
  * Shared compact line forms never read the next physical line (docs/pie.md,
  * Accessibility lines; docs/gitgraph.md, Title and common values).
  */
@@ -370,7 +373,7 @@ export function layoutCommonLine(
   statement: CommonStatement,
   isTitle: boolean,
 ): AtomLayout {
-  const [start, end] = statement.range
+  const [start, end] = rangeBeforeCommentLine(source, statement.range)
   const keyword = expectToken(
     findStructuralToken(source, start),
     "the common keyword",
@@ -381,10 +384,20 @@ export function layoutCommonLine(
         findStructuralToken(source, keyword.range[1]),
         "the accessibility colon",
       )
-  const value =
+  const written =
     isTitle && statement.value !== null
       ? titleValue(source, delimiter.range[1], statement.value)
       : statement.value
+  const value =
+    written === null
+      ? null
+      : {
+          ...written,
+          range: [
+            Math.min(written.range[0], end),
+            Math.min(written.range[1], end),
+          ] as [number, number],
+        }
   const hasTrivia = value !== null && valueHoldsTrivia(source, value)
   const diagramType = source.root.diagramType
   const commentStart =
@@ -534,16 +547,6 @@ export function layoutCommonLine(
       atoms,
       trimmedTextDirectiveEdits(source, [delimiter.range[1], valueEnd]),
     )
-  if (
-    holdsTrivia &&
-    cutDirectiveSpacedBodies.has(source.root.body.type) &&
-    !(isAccTitle(statement) && tooltipRunsBodies.has(source.root.body.type))
-  )
-    replaceInAtoms(
-      source,
-      atoms,
-      cutDirectiveGapEdits(source, [valueStart, valueEnd]),
-    )
   // A text that ends with directives prints them as at the end of a line, and
   // leaves out the whitespace at its end (docs/compatibility.md, Texts after a
   // keyword that are drawn the same). The runs inside an `accTitle` that the
@@ -604,7 +607,11 @@ export function layoutCommonLine(
     ),
   }
   // Null values can still contain common directives outside their range.
-  const textEnd = statement.textAfter?.at(0)?.range[0] ?? end
+  let textEnd = statement.textAfter?.at(0)?.range[0] ?? end
+  // The blanks before a comment line that goes on a line of its own would end
+  // the line.
+  if (end < statement.range[1])
+    while (isSpaceOrTab(source.text.charAt(textEnd - 1))) textEnd--
   if (
     printedValue === null &&
     delimiter.range[1] < textEnd &&
@@ -677,8 +684,8 @@ export function layoutDescriptionBlockEndingInSemicolon(
     textEnd,
   })
   // An atom can already hold the edits of the runs before a directive that
-  // ends a line of the block, and `replaceInAtoms` leaves such an atom as it
-  // is, so they are applied again below, with the edits of the `;`.
+  // ends a line of the block. The edits of the `;` go before them where they
+  // meet, so they are taken out and applied again below, after those.
   const earlier = layout.atoms.flatMap((atom) => atom.edits ?? [])
   const atoms = layout.atoms.map((atom) => {
     if (atom.edits === undefined) return atom
@@ -693,28 +700,15 @@ export function layoutDescriptionBlockEndingInSemicolon(
     findDescriptionOpening(source, keyword, options.opening),
     "the description opener",
   )
-  // Whitespace of any kind between the text and the `;` is left out, as it is
-  // in a line, whose text the tree ends before it.
-  let gapStart = semicolon
-  while (
-    gapStart > value.range[0] &&
-    isInlineWhitespace(source.text[gapStart - 1])
-  )
-    gapStart--
-  const gap: TextEdit[] =
-    gapStart > value.range[0] && gapStart < semicolon
-      ? [{ range: [gapStart, semicolon], replacement: "" }]
-      : []
   // The text starts after the `{`, so that a directive before its first word is
   // among its marks, as it is in a line (docs/compatibility.md, Runs of
   // whitespace in a text that are drawn the same).
-  const edits = [
-    ...gap,
-    ...editsBesides(
-      gap,
-      semicolonEndedTextEdits(source, brace.range[1], textEnd, true),
-    ),
-  ]
+  const edits = blockSemicolonEndedTextEdits(
+    source,
+    value.range[0],
+    brace.range[1],
+    textEnd,
+  )
   replaceInAtoms(source, atoms, [...edits, ...editsBesides(edits, earlier)])
   return { ...layout, atoms }
 }
@@ -728,8 +722,7 @@ export function layoutCommonDescription(
   statement: CommonStatement,
   valueTypes: ReadonlySet<Node["type"]>,
   options: {
-    readonly preservesBodyColumns?: boolean
-    readonly keepsFirstLineColumn?: boolean
+    readonly keepsColumns?: boolean
     /** The `{` stays at the column of the statement, as box syntax needs. */
     readonly keepsOpeningAtStatement?: boolean
     /** Keep the gap where joining it changes the reading of the diagram. */

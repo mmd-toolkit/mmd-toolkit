@@ -18,7 +18,8 @@
 も、見出しの行に書かれた文をそれぞれの行に印字します。
 `packet` だけは直後の境界が必要で、接着した綴りを作りません。
 その境界を除いた形は拒否されます。
-隠れた形の境界と保護された見出し・本文の組を優先します。
+隠れた形の境界と、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が残す行を優先します。
 同義の名前は、書かれたまま保ちます。
 対象にする版に `packet-beta` だけを読むものがあるためです。
 詳しくは [ヘッダーの名前](./compatibility.ja.md#ヘッダーの名前)
@@ -88,8 +89,8 @@ packet
 セミコロンは packet の区切りではありません。
 隣接する不正な文は修復せず、共有の失敗経路で扱います。
 
-ヘッダーの行に書かれた文は、文字列の中の `;` のように、
-その行に `;` があるときは、その行に残ります（詳しくは、
+ヘッダーの行に `;` があることだけでは、文はその行に残りません。
+文字列の中の `;` も同じです（詳しくは、
 [`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
@@ -134,16 +135,14 @@ mermaid.js は両方を同じに読み、文書の例は位置だけを 7 回使
 両端の間に空白と `-` 以外がある範囲は、位置だけでは印字しません。
 そこの隠れた YAML ブロックは書かれたまま残し、ディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
-位置だけで印字する範囲のラベルは、
-位置 1 つで書いたフィールドのラベルとして印字します（Label content を参照）。
-2 回目の整形は位置だけの形として読むので、こうすると何も変えません。
+範囲の `-` の脇には空白を置かないので、
+そこのディレクティブは両側の単位に接します（詳しくは
+[トークンの間のディレクティブ](./compatibility.ja.md#トークンの間のディレクティブ)
+を参照）。
 
 [fixture: packet/block-forms-and-order/equal-range-single]
 [fixture: packet/block-forms-and-order/equal-range-yaml-between-ends-kept]
 [fixture: packet/block-forms-and-order/equal-range-yaml-after-single]
-[fixture: packet/label-content/equal-range-label-runs]
-[fixture: packet/label-content/equal-range-label-runs-white-space-kept]
-[fixture: packet/label-content/equal-range-label-runs-directive-kept]
 [fixture: packet/range-dash/directive-beside-dash]
 [fixture: packet/range-dash/dash-global-after]
 
@@ -278,7 +277,15 @@ packet
 [トークンの間のディレクティブ](./compatibility.ja.md#トークンの間のディレクティブ)
 と同じです。
 `0:  %%{wrap}%%  "A"` は `0: %%{wrap}%% "A"` と印字します。
-隠れた形がある隙間は境界を保ちます。
+その隙間の隠れたディレクティブは、前の空白も取ります。
+隠れたディレクティブとラベルが同じ行にあるときは、
+その後に続くディレクティブも同じです。
+`0:%%{!owner}%%%%{wrap}%% "A"` は `0: %%{!owner}%% %%{wrap}%% "A"`
+と印字します。
+両者の間に改行があるときは、隠れたディレクティブの後ろは書かれたまま残します。
+互いに接する隠れたディレクティブは 1 つの形なので、書かれたまま残します。
+`0:%%{!a}%%%%{!b}%% "A"` は `0: %%{!a}%%%%{!b}%% "A"` と印字します。
+それ以外の所の隠れた形は、隙間の境界を保ちます。
 `0%%{!before}%% :%%{!after}%% "Gap"` は、
 対象にする版の mermaid.js のうちいくつかは `0%%{!before}%%:%%{!after}%% "Gap"`
 を拒否するので、`:` の前の空白を残します。
@@ -291,6 +298,13 @@ packet
 [fixture: packet/block-colons/lined-up-colons]
 
 [fixture: packet/block-colons/colon-hidden]
+[fixture: packet/block-colons/colon-hidden-directive-touching]
+[fixture: packet/block-colons/colon-hidden-directive-joined-opener]
+[fixture: packet/block-colons/colon-directive-before-hidden-directive]
+[fixture: packet/block-colons/colon-directive-after-hidden-directive]
+[fixture: packet/block-colons/colon-directive-after-hidden-directive-line-break]
+[fixture: packet/block-colons/colon-directive-between-hidden-directives]
+[fixture: packet/block-colons/colon-hidden-directives-touching]
 
 [fixture: packet/block-colons/colon-global-after]
 
@@ -313,8 +327,8 @@ packet
 空ラベルとエスケープも含みます。
 ただし、空白 1 つにして印字する空白とタブの連なりは除きます。
 詳しくは [Label content](#label-content) を参照してください。
-`'` で囲まれた文字列は、内容に `'`、`"`、バックスラッシュ、改行、U+2028、
-U+2029、バッククォート、`&`、`#`、`<` がある場合を除き、`"` で囲んで印字します。
+`'` で囲まれた文字列は、内容に `'`、`"`、改行、U+2028、U+2029、バッククォート、
+`#`、`<` がある場合を除き、`"` で囲んで印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
 `singleQuote` は読みません。
 足す `"` を mermaid.js が HTML の属性の一部として読むときも、
@@ -348,30 +362,23 @@ packet
 
 ラベルの余白、エスケープ、HTML、実体参照、隠れた形に見える文字列を、
 内部の共通注釈類を含む範囲全体として保ちます。
-位置を 1 つだけ書いたフィールドのラベルでは、
-空白とタブの連なりを空白 1 つにして印字します。
-（[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+フィールドのラベルの中の空白とタブの連なりは、位置 1 つ、範囲、
+個数のどれで書いたフィールドでも、空白 1 つにして印字します。
+詳しくは、
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
 
 [fixture: packet/label-content/label-padding]
 [fixture: packet/label-content/label-tabs-collapsed]
-
-両端が違う範囲か個数で書いたフィールドのラベルでは、
-空白とタブの連なりを書かれたまま残します。
-両端が同じ範囲は位置 1 つで印字し、
-そのラベルも位置 1 つのラベルとして印字します。
-ただし、両端の間に空白と `-` 以外があるときは、その範囲を位置だけでは印字せず、
-ラベルは書かれたまま残します（[Block forms and order](#block-forms-and-order)
-を参照）。
-
-[fixture: packet/label-content/range-label-runs-kept]
-[fixture: packet/label-content/range-label-tabs-kept]
-[fixture: packet/label-content/count-label-runs-kept]
-[fixture: packet/label-content/count-one-label-runs-kept]
-[fixture: packet/label-content/count-label-tabs-kept]
-[fixture: packet/label-content/count-one-label-tabs-kept]
+[fixture: packet/label-content/range-label-runs-collapsed]
+[fixture: packet/label-content/range-label-tabs-collapsed]
+[fixture: packet/label-content/count-label-runs-collapsed]
+[fixture: packet/label-content/count-one-label-runs-collapsed]
+[fixture: packet/label-content/count-label-tabs-collapsed]
+[fixture: packet/label-content/count-one-label-tabs-collapsed]
 [fixture: packet/label-content/equal-range-label-runs]
-[fixture: packet/label-content/equal-range-yaml-between-ends-label-runs-kept]
-[fixture: packet/label-content/range-directive-label-runs-kept]
+[fixture: packet/label-content/equal-range-yaml-between-ends-label-runs-collapsed]
+[fixture: packet/label-content/range-directive-label-runs-collapsed]
 
 ラベルの実体参照のテキストを復号すると、SVG が変わります。
 HTML の実体参照のテキストを復号すると、図が変わります。
@@ -494,7 +501,6 @@ packet
 空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 ただし、`accTitle` の単独のタブはツールチップに出るので残します。
-U+2028 か U+2029 で切れたディレクティブの前は除きます。
 
 [fixture: packet/accessibility-lines/acc-title-single-tab-kept]
 
@@ -589,9 +595,13 @@ mermaid.js は説明の中の改行を保ちます。
 ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
 ブロックの頭にも終わりにも空行を置きません。
 Prettier が関数本体の文を印字する形です。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白文字は、U+2028 と U+2029 のほかは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードや no-break space のような文字は、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -601,14 +611,14 @@ Prettier が関数本体の文を印字する形です。
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の、
+上で落とす空白文字の連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
 U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
-行末の空白とタブを残します。
+行末の空白文字を残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -619,7 +629,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
@@ -639,9 +651,6 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ブロックを書かれたまま残さず、`}` の前の空白に U+2028 も U+2029 もないとき、
 `}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
 なければ入れません。
-整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
-ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
 最後のテキスト行の行末の空白とタブは、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 独立した行の `}` は `{` のある行と同じ段に置きます。
@@ -663,8 +672,8 @@ Prettier がブロックを閉じる行を印字する形です。
 [test: accessibility blocks: packet runs before an ignored semicolon that text follows]
 [test: accessibility blocks: packet runs before an ignored semicolon in a text of two lines]
 [test: accessibility blocks: packet runs before an ignored semicolon that only a directive follows]
-[test: accessibility blocks: packet no-break space before a comment line stays]
-[test: accessibility blocks: packet no-break space before a directive line after text stays]
+[test: accessibility blocks: packet no-break space before a comment line is left out]
+[test: accessibility blocks: packet no-break space before a directive line after text is left out]
 [test: accessibility blocks: packet no-break space in a block printed with the colon is left out]
 [test: accessibility blocks: packet no-break space on the line of the brace before a comment line]
 [fixture: packet/description-blocks/block-run-before-ignored-semicolon]
@@ -866,14 +875,17 @@ Prettier がブロックの中の行をそう印字するためです。
 ```mmd
 packet
   0%%{wrap}%%: "Global"
-  accTitle%%{wrap}%%: Access
-  accDescr%%{wrap}%%: Detail
+  accTitle %%{wrap}%%: Access
+  accDescr %%{wrap}%%: Detail
 ```
 
 ### Hidden yaml
 
 YAML ブロックの `PacketIgnoredText` を、`textBeforeHeader`、`body`、
 名前付きの隙間、`textAfter` の所有位置に1回だけ、範囲全体として保ちます。
+隠れた `---` ブロックを開く行の末尾の空白とタブは除きます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 範囲外の消費 LF を保ち、閉じの余白は、
 文に必要なときに保ちます（詳しくは
 [隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
@@ -945,14 +957,15 @@ packet
   +---
 opaque count
 ---
-2: "Ycount"
+    2: "Ycount"
 ```
 
 ### Hidden directives
 
 ディレクティブの `PacketIgnoredText` にも共有の原文・境界保持を適用し、
 `Root` ディレクティブと区別します。
-範囲・単一位置・相対長の内部の全隙間、7種類の文の後置部分、
+範囲・単一位置・相対長の内部の全隙間（コロンの後の隙間を除きます。
+[Block colons](#block-colons)を参照）、7種類の文の後置部分、
 見出しとの接触と可視 EOL 後の本文の形を保ちます。
 任意・複数行の本文、後ろで有効になる閉じ、複数の形、
 大域的な処理による分断も保ちます。
@@ -967,6 +980,17 @@ opaque count
 を参照してください。
 接着した無効な閉じや未閉じの形は図固有の `Comment` のままの場合があります。
 境界の追加はその分類を変え得るためです。
+
+hidden form のどちらでも、その後で文が続く行は、文より 1 段深く字下げします。
+Prettier が、行末のコメントの後で文が続く行を、
+字下げするのと同じです（[規則 1](./printed-form.ja.md#1-記号の横の空白)）。
+mermaid.js はこの字下げを読みません。
+文の後ろに付いた hidden form は、そのような行ではありません。
+ディレクティブやコメントで始まる行も、同じように字下げします。
+改行を含むディレクティブやコメントの中の行は、書かれたまま残します。
+
+[fixture: packet/hidden-directives/continuation-directive-indented]
+[fixture: packet/hidden-directives/continuation-indented]
 
 [fixture: packet/hidden-directives/hidden-all-range-gaps]
 
@@ -1012,7 +1036,7 @@ opaque count
 
 ```mmd
 packet
-  0%%{!d}%% -%%{!e}%% 1%%{!c}%% :%%{!l}%% "Dgaps"
+  0%%{!d}%% -%%{!e}%% 1%%{!c}%% : %%{!l}%% "Dgaps"
 ```
 
 ### Retained prefix
@@ -1070,7 +1094,8 @@ packet
 [fixture: semicolons/stretch-kept-rest-formatted]
 [fixture: semicolons/no-stretch-formatted]
 
-保護された見出しと最初の文は分離しません。
+ヘッダーと最初の文の間で改行すると、行の規則が無視する `;` が変わる場合は、
+2 つを 1 行に残します。
 style・classDef の両走査、大文字小文字、コロン・ハッシュ記号の空白、反復、
 Unicode の境界とディレクティブで再結合する条件を満たす語の読みを保ちます。
 選ばれた 1 個のセミコロンを削除すると別の 1 個が選ばれ、図が変わり得ます。
@@ -1082,7 +1107,7 @@ Unicode の境界とディレクティブで再結合する条件を満たす語
 
 [fixture: packet/semicolons/semicolons-trigger]
 
-[fixture: packet/semicolons/semicolons-header-group]
+[fixture: packet/semicolons/semicolons-header-statement-moved]
 
 [fixture: packet/semicolons/semicolons-nontrigger]
 

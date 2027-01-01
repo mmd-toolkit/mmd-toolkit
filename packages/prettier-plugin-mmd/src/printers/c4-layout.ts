@@ -1,11 +1,9 @@
 import type {
   C4AccDescrBlockStatement,
+  C4NamedAttribute,
   C4BoundaryStatement,
   C4Diagram,
-  C4ElementStatement,
-  C4RelationshipStatement,
   C4Statement,
-  C4UpdateStatement,
   Node,
   Range,
   Token,
@@ -19,6 +17,8 @@ import {
   indentDescriptionLines,
   keepFirstGapLineTails,
   keptAsWritten,
+  breakBeforeClosingAfterDirectives,
+  holdsUnbrokenJoiningRegion,
   layoutCompactEmptyDescriptionBlock,
   protectSemicolonPrefixes,
   replaceInAtoms,
@@ -35,6 +35,8 @@ import {
   lineStartOf,
   findLineFeedAfterDirective,
 } from "./kept-lines.ts"
+import { findC4Adjacency } from "./c4-commas.ts"
+import type { C4Call } from "./c4-commas.ts"
 import { c4BoundaryOpening, separatorAfterBrace } from "./c4-kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
@@ -46,13 +48,15 @@ import {
   hasTriviaBesidesTrailingDirectives,
   findClosedDirectiveRangeStartingAt,
   isLineSeparator,
+  isSpaceOrTab,
   isWhitespace,
   textRead,
 } from "./source.ts"
 import {
-  spaceDirectivesEndingText,
   accessibilityRules,
+  indentsTitleLines,
   keptTextEdits,
+  spaceDirectivesEndingText,
   trimmedTextDirectiveEdits,
   trimTextAfterKeyword,
 } from "./statement-rules.ts"
@@ -63,12 +67,6 @@ export const c4ValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
   "StringLiteral",
 ])
 
-/** A call without its boundary's body. */
-type C4Call =
-  | C4ElementStatement
-  | C4BoundaryStatement
-  | C4RelationshipStatement
-  | C4UpdateStatement
 /** Title and accessibility statements. */
 type C4Text = Exclude<C4Statement, C4Call>
 
@@ -189,12 +187,18 @@ export function layoutC4Header(source: Source, diagram: C4Diagram): AtomLayout {
           outdented: new Set(),
           lineBreaks: "joined",
         }
-  // A header with a comment is kept whole. In a boundary the same comment
-  // is a gap and the closing brace has its own indentation.
+  // A header where a comment joins lines is kept whole, unless the comment
+  // goes to a line of its own. In a boundary the same comment is a gap and the
+  // closing brace has its own indentation.
   return indentC4BeforeBody(
     source,
     diagram.beforeBody.filter(
-      (block) => !holdsJoiningRegion(source, ...block.range),
+      (block) =>
+        !holdsUnbrokenJoiningRegion(source, {
+          range: block.range,
+          value: block.value,
+          closed: true,
+        }),
     ),
     layout,
   )
@@ -222,10 +226,15 @@ function indentC4BeforeBody(
       continue
     }
     if (!text.includes("\n")) continue
-    aligned = indentDescriptionLines(
+    const closedBlock = {
+      range: block.range,
+      value: block.value,
+      closed: true,
+    }
+    aligned = breakBeforeClosingAfterDirectives(
       source,
-      { range: block.range, value: block.value, closed: true },
-      aligned,
+      closedBlock,
+      indentDescriptionLines(source, closedBlock, aligned),
     )
   }
   return aligned
@@ -398,25 +407,30 @@ export function layoutC4Call(
   const namedAttributes = statement.arguments.filter(
     (argument) => argument?.type === "C4NamedAttribute",
   )
-  const atoms = splitC4EmptyEntryTokens(
+  const { atoms, innerKeyStarts, keyEnds } = splitC4KeyWords(
     source,
-    protectSemicolonPrefixes(
+    splitC4EmptyEntryTokens(
       source,
-      start,
-      end,
-      collectAtoms(
+      protectSemicolonPrefixes(
         source,
         start,
         end,
-        values,
-        findC4NullBlocks(source, statement),
+        collectAtoms(
+          source,
+          start,
+          end,
+          values,
+          findC4NullBlocks(source, statement),
+        ),
       ),
     ),
+    namedAttributes,
   )
   const rules = new Map<number, GapRule>()
   const outdented = new Set<number>()
   const joinedBefore = new Set<number>()
   const keptBreaksBefore = new Set<number>()
+  const { ends: adjacent } = findC4Adjacency(source, statement)
   const bareStarts = new Set<number>()
   const bareEnds = new Set<number>()
   for (const argument of statement.arguments) {
@@ -427,13 +441,17 @@ export function layoutC4Call(
   for (let index = 1; index < atoms.length; index++) {
     const previous = atoms[index - 1]
     const atom = atoms[index]
-    const before = source.text.slice(previous.start, previous.end)
+    // The last word of a key is no delimiter of the call, whatever it holds.
+    const before = keyEnds.has(previous.end)
+      ? ""
+      : source.text.slice(previous.start, previous.end)
     const text = source.text.slice(atom.start, atom.end)
     const gap = source.text.slice(previous.end, atom.start)
     const sensitivePrefix =
       bareStarts.has(atom.start) &&
       (text.startsWith('"') || text.startsWith("$"))
-    const afterDelimiter = before === "(" || before.endsWith(",")
+    const afterDelimiter =
+      before === "(" || before.endsWith(",") || adjacent.has(previous.end)
     const beforeComma = text.startsWith(",")
     // Preserve null units, adjacent-unit gaps and physical-line shielding.
     const inBeforeBody =
@@ -457,6 +475,27 @@ export function layoutC4Call(
       atom.start,
     )
     if (namedGap && breaksLine) keptBreaksBefore.add(atom.start)
+    // Within a named attribute these are the words of its key, and no
+    // delimiter of the call, whatever characters they hold.
+    if (innerKeyStarts.has(atom.start)) {
+      rules.set(atom.start, "space")
+      continue
+    }
+    // A `;` that the line rule ignores between a named key or value and what
+    // is beside it, other than `=`, touches it: mermaid.js reads neither the
+    // `;` nor whitespace there (docs/c4.md, Named attributes).
+    if (
+      namedGap &&
+      !breaksLine &&
+      before !== "=" &&
+      text !== "=" &&
+      (source.ignoredSemicolons.has(atom.start) ||
+        source.ignoredSemicolons.has(previous.start)) &&
+      findTriviaBetween(source, previous.end, atom.start).length === 0
+    ) {
+      rules.set(atom.start, "none")
+      continue
+    }
     const keepsPhysicalLine = breaksLine && !afterCall && !namedGap
     const keepsCommaGap =
       beforeComma && !bareEnds.has(previous.end) && before !== "("
@@ -561,6 +600,58 @@ function findC4NullBlocks(source: Source, statement: C4Call): Atom[] {
     .map((block) => ({ start: block.range[0], end: block.range[1] }))
 }
 
+/**
+ * The atom of the key of a named attribute as one atom for each of its words,
+ * so that the gaps between them are printed as those of a call are: one space,
+ * or the line break with the indentation of the call. mermaid.js draws no key:
+ * a key that names a field holds no whitespace, and any other stores a value
+ * that nothing reads (docs/c4.md, Named attributes). A key that holds a
+ * comment or a directive stays whole. With the atoms come where each word but
+ * the first of a split key starts, and where each key ends.
+ */
+function splitC4KeyWords(
+  source: Source,
+  atoms: readonly Atom[],
+  namedAttributes: readonly C4NamedAttribute[],
+): {
+  readonly atoms: Atom[]
+  readonly innerKeyStarts: ReadonlySet<number>
+  readonly keyEnds: ReadonlySet<number>
+} {
+  const keys = new Map(
+    namedAttributes.flatMap(({ key }) =>
+      key === null ? [] : [[key.range[0], key.range[1]] as const],
+    ),
+  )
+  const innerKeyStarts = new Set<number>()
+  const keyEnds = new Set<number>()
+  const split = atoms.flatMap((atom) => {
+    const isKey = keys.get(atom.start) === atom.end
+    if (isKey) keyEnds.add(atom.end)
+    if (
+      !isKey ||
+      atom.protectedPrefix === true ||
+      findTriviaBetween(source, atom.start, atom.end).length > 0
+    )
+      return [atom]
+    const words: Atom[] = []
+    let from = atom.start
+    for (let at = atom.start; at <= atom.end; at++) {
+      if (
+        at < atom.end &&
+        !isSpaceOrTab(source.text[at]) &&
+        source.text[at] !== "\n"
+      )
+        continue
+      if (from < at) words.push({ start: from, end: at })
+      from = at + 1
+    }
+    for (const word of words.slice(1)) innerKeyStarts.add(word.start)
+    return words
+  })
+  return { atoms: split, innerKeyStarts, keyEnds }
+}
+
 /** Expose the padding in an opening empty-entry token (tokens/c4.md). */
 function splitC4EmptyEntryTokens(
   source: Source,
@@ -625,14 +716,18 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
     return keptAsWritten(start, end)
   if (
     statement.type === "C4AccTitleStatement" ||
-    statement.type === "C4AccDescrStatement"
+    statement.type === "C4AccDescrStatement" ||
+    (statement.type === "C4TitleStatement" &&
+      statement.value !== null &&
+      indentsTitleLines(source, start, statement.value))
   ) {
     const keptBreaks = findKeptBreaks(source, start, end)
     // Colon forms trim exterior whitespace; their structural trivia gaps
-    // can align while retained LF still shields direction text. Native
-    // title forms below instead own their additional separator whitespace
-    // (diagrams/c4.md, Title and accessibility contexts; docs/c4.md,
-    // Accessibility lines and Direction rejection).
+    // can align while retained LF still shields direction text. So can those
+    // of a title that `indentsTitleLines` names; the other title forms below
+    // own their additional separator whitespace (diagrams/c4.md, Title and
+    // accessibility contexts; docs/c4.md, Accessibility lines and Direction
+    // rejection).
     if (holdsJoiningRegion(source, start, end)) return keptAsWritten(start, end)
     const atoms = collectAtoms(
       source,
@@ -641,17 +736,30 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
       collectValueNodes(statement, c4ValueNodeTypes),
       [],
     )
+    // The whitespace at the ends of the text of a title goes, as on one line.
+    if (statement.type === "C4TitleStatement" && statement.value !== null)
+      trimTextAfterKeyword(
+        source,
+        atoms,
+        statement.value.range,
+        "collapsed",
+        undefined,
+        true,
+      )
+    let rules: AtomLayout["rules"] = new Map()
+    if (statement.value !== null)
+      rules =
+        statement.type === "C4TitleStatement"
+          ? new Map([[statement.value.range[0], "space"]])
+          : accessibilityRules(source, {
+              range: statement.range,
+              value: statement.value,
+            })
     return {
       atoms: keepFirstGapLineTails(source, atoms, (from, to) =>
         gapKeepsLineBreak(source, keptBreaks, from, to),
       ),
-      rules:
-        statement.value === null
-          ? new Map()
-          : accessibilityRules(source, {
-              range: statement.range,
-              value: statement.value,
-            }),
+      rules,
       outdented: new Set(),
       lineBreaks: "joined",
     }

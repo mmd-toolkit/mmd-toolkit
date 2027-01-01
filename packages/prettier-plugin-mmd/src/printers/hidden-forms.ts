@@ -6,6 +6,7 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  holdsIgnoredSemicolon,
   lineStartOf,
   lineEndOf,
   withHiddenFormLines,
@@ -36,13 +37,10 @@ const { literalline } = builders
 export function findHiddenKeptLines(
   source: Source,
   hidden: readonly Node[],
+  semicolonLines: ReadonlySet<number> = findLinesWithOwnSemicolons(source),
 ): KeptLines {
   return {
-    joined: withHiddenFormLines(
-      source,
-      findLinesWithOwnSemicolons(source),
-      hidden,
-    ),
+    joined: withHiddenFormLines(source, semicolonLines, hidden),
     verbatim: findLinesEndedBySemicolon(source),
     ownIndentation: new Set(),
   }
@@ -301,6 +299,24 @@ export function hiddenBlockRules<Statement extends Node>(
     )
   }
 
+  /**
+   * Whether only spaces and tabs stand between `start` and the next statement or
+   * the `}` at `end`, or before a comment there, on a line without a `;` that
+   * the line rule ignores before `start`. They are whitespace between two
+   * things, which rule 1 prints as one space (docs/compatibility.md, Spaces and
+   * tabs after a hidden form).
+   */
+  function isPlainGap(start: number, end: number): boolean {
+    if (holdsIgnoredSemicolon(source, lineStartOf(source, start), start))
+      return false
+    let offset = start
+    while (offset < end && isSpaceOrTab(source.text[offset])) offset++
+    return (
+      offset === end ||
+      (source.text.startsWith("%%", offset) && source.text[offset + 2] !== "{")
+    )
+  }
+
   return {
     kept,
     printedEnd,
@@ -312,16 +328,19 @@ export function hiddenBlockRules<Statement extends Node>(
     // A hidden form keeps its closing line joined; comments on that line
     // still retain their trailing text (docs/pie.md, Comments).
     keepsTrailingWhitespaceInKeptTrivia: true,
-    // Inline successors use the joined-line path and keep their closing
-    // padding. A whitespace-only tail belongs to the following gap instead,
-    // so the same gap rule receives single-line and multiline boundaries.
+    // A form with only whitespace after it on its line ends that line, so the
+    // same gap rule receives single-line and multiline boundaries.
     diagramLineEnd: (offset) =>
       hiddenEnds.has(offset) &&
       source.text.slice(offset, lineEndOf(source, offset)).trim() === ""
         ? offset
         : undefined,
-    keptInlineGapEnd: (start) =>
-      hiddenEnds.has(start) ? lineEndOf(source, start) : start,
+    keptInlineGapEnd: (start, end) =>
+      hiddenEnds.has(start) && !isPlainGap(start, end)
+        ? lineEndOf(source, start)
+        : start,
+    splitsClosingAfter: (start, end) =>
+      hiddenEnds.has(start) && isPlainGap(start, end),
     keptGapEnd: (start, end, beforeStatement) => {
       if (findTriviaBetween(source, start, end).length > 0) return undefined
       const stop = hiddenGapEnd(start, end, beforeStatement)
@@ -404,16 +423,24 @@ export function needsSpaceBefore(source: Source, item: Node): boolean {
  * A hidden token consumes LF outside its node range; moving or trimming that
  * gap can reject input. Hidden openers keep authored contact instead of an
  * ordinary spacing rule (diagrams/pie.md and diagrams/gitgraph.md, Hidden YAML
- * and Hidden DIRECTIVE; docs/pie.md and docs/gitgraph.md, Hidden yaml).
+ * and Hidden DIRECTIVE; docs/pie.md and docs/gitgraph.md, Hidden yaml). With
+ * `indentsContinuations`, the indentation of a new line after a form is that of
+ * a continuation line.
  */
 export function protectHiddenGaps(
   source: Source,
   layout: AtomLayout,
   hidden: readonly Node[],
+  indentsContinuations = false,
 ): AtomLayout {
   const rules = new Map(layout.rules)
   const writtenGapsBefore = new Set<number>()
   const textGapsBefore = new Set(layout.textGapsBefore)
+  const continuationGapsBefore = new Set<number>()
+  // The forms after the last atom that is no hidden form follow the statement.
+  const forms = new Set(hidden.map((item) => item.range[0]))
+  const statementEnd =
+    layout.atoms.findLast((atom) => !forms.has(atom.start))?.start ?? -1
   for (const item of hidden) {
     rules.delete(item.range[0])
     if (needsSpaceBefore(source, item)) rules.set(item.range[0], "space")
@@ -425,7 +452,20 @@ export function protectHiddenGaps(
       writtenGapsBefore.add(next.start)
       // A run of spaces and tabs is one space, on the same side of the form.
       textGapsBefore.add(next.start)
+      // An atom that starts with its indentation is a line kept as written.
+      if (
+        indentsContinuations &&
+        next.start <= statementEnd &&
+        !isSpaceOrTab(source.text[next.start])
+      )
+        continuationGapsBefore.add(next.start)
     }
   }
-  return { ...layout, rules, writtenGapsBefore, textGapsBefore }
+  return {
+    ...layout,
+    rules,
+    writtenGapsBefore,
+    textGapsBefore,
+    continuationGapsBefore,
+  }
 }

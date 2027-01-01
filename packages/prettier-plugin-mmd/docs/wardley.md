@@ -136,8 +136,8 @@ one after an anchor is rejected, and Wardley does not use semicolons as
 statement separators. Apparent statements inside values remain value text; the
 source tree already distinguishes them.
 
-A statement written on the line of the header stays there where the line holds a
-`;` in a text, such as a title (see
+A `;` on the line of the header, such as one in a title, does not by itself keep
+a statement there (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: statements-one-per-line/semicolon-line-kept]
@@ -714,23 +714,37 @@ wardley-beta
 
 Attach the grammatical label-opening ; to its preceding component and print
 everything after it through the physical line end as the label of the link. The
-`;` is printed touching what precedes it (`Alpha ->Beta ;label` is printed
-`Alpha -> Beta;label`). Do not add padding or trim it: ; followed by space is
-accepted with a whitespace-only label, whereas bare ; rejects in every version
-of mermaid.js that counts (see
+`;` is printed touching what precedes it, and one space after it, without the
+spaces and tabs at the ends of the label: `Alpha ->Beta ;label` is printed
+`Alpha -> Beta; label`, and `Alpha->Beta;  label  ` the same.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it for spaces
+and tabs: Prettier prints no whitespace before a `;` and one space after one
+that has text after it on its line, as in `for (a; b; c)`, and no whitespace at
+the end of a line. A label of spaces and tabs only, directives left out, stays
+as written: `;` followed by space is accepted with a whitespace-only label,
+whereas bare ; rejects in every version of mermaid.js that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Further semicolons use shared prefix protection; native-looking forms and
-percent text remain label text. A run of spaces and tabs inside the label after
-the `;`, at its ends too, is printed as one space (see
+Where directives end the label, with only spaces and tabs after them, one space
+stands before the first of them, also where it touches the text, as before a
+directive that ends any line: `Alpha->Beta;label%%{init: {}}%%  ` is printed
+`Alpha -> Beta; label %%{init: {}}%%`. No space is added where it would stand
+between a `:` and a `#` that the line rule reads, as in `Alpha->"style:";#x;`,
+since the rule would then no longer remove the last `;` of the line (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Further
+semicolons use shared prefix protection; native-looking forms and percent text
+remain label text. A run of spaces and tabs inside the label is printed as one
+space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)):
-`Alpha->Beta;   a   b` is printed `Alpha -> Beta; a b`. A label of spaces and
-tabs only stays as written, as said above. The label of a flow follows
+`Alpha->Beta;a   b` is printed `Alpha -> Beta; a b`. The label of a flow follows
 [Flows](#flows), and the names of the components stay.
 
 [fixture: wardley/flows/flow-padding-escapes] [fixture:
 wardley/flows/flow-ports-and-label] [fixture:
 wardley/semicolon-labels/label-exterior] [fixture:
 wardley/semicolon-labels/label-runs-collapsed]
+
+[fixture: wardley/semicolon-labels/label-directive-before-end-spaces] [fixture:
+wardley/semicolon-labels/label-line-rule-colon-touching-kept]
 
 [fixture: wardley/semicolon-labels/label-whitespace]
 
@@ -747,7 +761,7 @@ Output
 
 ```mmd
 wardley-beta
-  Alpha -> Beta;; extra
+  Alpha -> Beta; ; extra
 ```
 
 ### Evolves
@@ -894,6 +908,14 @@ gives the reason of the trim. The text of a title stops before the line break,
 so an empty title takes no value from the next line, and a quote in a title is a
 character of its text, closed or not (see
 [Common metadata values](../../spec/docs/diagrams/wardley.md#common-metadata-values)).
+
+A title, an `accTitle:` line, and an `accDescr:` line end before a comment line
+that follows a U+2028 or a U+2029 on them where the line right after the comment
+lines holds no text (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)):
+the rules of this section print the line that is left, and the comment line
+stands on a line of its own.
+
 Where a title has text and no directive stands before its text or inside it, and
 no U+2028 or U+2029 stands inside the text, the directives that end it are
 printed as follows, by what stands before them and after them. These directive
@@ -926,29 +948,16 @@ and U+FEFF. Where item 6 splits a line, none of the other items applies to it:
   last one, and spaces or tabs and another directive follow the first one, the
   character stays, each run of spaces and tabs before a directive is printed as
   one space, and the spaces and tabs after the last one are left out.
-- Where a U+2028 or U+2029 stands before the directives and a comment follows
-  the last one, the comment region joins the next line of the source (see
+- Where a U+2028 or U+2029 stands before the directives, a comment follows the
+  last one, and the line right after the comment lines holds text, as a
+  statement does: the comment region joins that line to the title (see
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
-  The comment lines are removed, with the empty lines, the lines of whitespace,
-  and the directive lines that stand before them, and the first line that is
-  left decides. Where it is a statement or a line of whitespace, the line stays
-  as written through that line. Where it is an empty line or a directive line,
-  or no line is left, the U+2028 or U+2029 is dropped, the directives and the
-  comment stand on a line of their own, a gap between them is printed as one
-  space whatever whitespace it holds. Where no comment line follows it, a
-  directive line holds directives only, with no whitespace before, between, or
-  after them (`%%{y}%%`, `%%{y}%%%%{z}%%`); an indented directive, a directive
-  that whitespace follows, directives that whitespace separates, and a directive
-  that text follows are statements there. A comment line holds a comment
-  (`%% d`, `  %% d`, `%%{y}%% %% e`). A line of whitespace holds spaces, tabs,
-  wide spaces, U+2028, and U+2029 only: U+0085 and U+180E are no whitespace, and
-  a line that holds one of them is a statement. A line that stands before a
-  comment line is removed with it where it holds nothing but whitespace,
-  directives, and comments, whatever their arrangement: an empty line, a line of
-  whitespace, a directive line, an indented directive, a directive that
-  whitespace follows, and directives that whitespace separate (`%%{y}%%`, two
-  spaces, and `%%{z}%%`) are removed, and a line that holds text, U+0085,
-  U+180E, or a `;` outside a comment and a directive is a statement.
+  The line stays as written through it, since mermaid.js reads it as a part of
+  the title, and would draw what a statement there declares were a space or a
+  line break in place of the character. A line of U+0085, U+180E, or a `;`
+  outside a comment and a directive holds text too and declares nothing: it
+  stays as written because mermaid.js rejects the text with a line break in
+  place of the character.
 - Where the text stands before the directives and a wide space stands between
   two of them, the line stays as written, whatever follows the last one.
 - Where the text stands before the directives and a wide space stands after the
@@ -2771,8 +2780,7 @@ Value, retaining empty assignments, except as the paragraphs below state, as the
 [Semicolons](#semicolons) section states. A run of spaces and tabs inside the
 value of an `accDescr` or of an `accTitle` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-but a tab that stands alone in an `accTitle` stays, since the tooltip shows it,
-except before a directive that a U+2028 or a U+2029 cuts.
+but a tab that stands alone in an `accTitle` stays, since the tooltip shows it.
 
 [fixture: wardley/accessibility/acc-title-single-tab-kept]
 
@@ -3962,48 +3970,50 @@ a directive line at the level of the lines around it, as Prettier prints every
 line inside a block at one level, whatever it holds. Print the lines of an
 `accDescr` block as
 [Description block indentation](./compatibility.md#description-block-indentation)
-defines. The spaces and tabs at the end of a line of text are dropped, as the
-row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
-figure of every version that counts is the same without them (see
+defines. Every whitespace character at the end of a line of text is dropped but
+U+2028 and U+2029, since the figure of every version that counts is the same
+without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where the Db of the pinned version holds them at the end of a line, the change
-is an exception of the kind that
+Spaces and tabs are dropped as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, and a
+character such as a form feed or a no-break space is printed as a space is
+there, as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says. Where the Db of the pinned version holds them at the end of a line, the
+change is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. A run of spaces and tabs before a closed directive that only other
+defines. A run of that whitespace before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
 spaces and tabs between it and the text before it on its line. A line of text
 that a comment line after U+2028 or U+2029 joins to the line before it keeps the
-spaces and tabs at its end, except where only whitespace follows up to a `}` on
-a line of its own (see
+whitespace at its end, except where only whitespace follows up to a `}` on a
+line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
-and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line that holds both `accDescr` and the
-`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
-or if another `;`, with only whitespace and directives between them, stands
-before it. Where only whitespace and directives follow such a `;` up to a `}` on
-its line, the whitespace before the `;` is not printed. The block stays as
-written, though, after another `;` with only whitespace and directives between
-them, and where a U+2028 or a U+2029 follows the `;`, or a whitespace character
-other than a space or a tab stands between the `;` and a directive after it. The
-block also stays as written where the line of the `}` holds a `;` that the line
-rule ignores after another `;` with only whitespace and directives between them.
-Where the block does not stay as written and no U+2028 or U+2029 stands in the
-whitespace before the `}`, one space stands before the `}` where whitespace
-stood before it, and none where none did. The formatter keeps other whitespace
-at the end of a line of text, such as a no-break space, as written where the
-block keeps its braces and something other than whitespace follows it before the
-`}`. Elsewhere it prints it as it prints spaces and tabs there. Rule 1 keeps the
-line breaks between the lines of text.
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where such a `;` stands on
+the line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line, or if another `;`, with only
+whitespace and directives between them, stands before it. Where only whitespace
+and directives follow such a `;` up to a `}` on its line, the whitespace before
+the `;` is not printed. The block stays as written, though, after another `;`
+with only whitespace and directives between them, and where a U+2028 or a U+2029
+follows the `;`, or a whitespace character other than a space or a tab stands
+between the `;` and a directive after it. The block also stays as written where
+the line of the `}` holds a `;` that the line rule ignores after another `;`
+with only whitespace and directives between them. Where the block does not stay
+as written and no U+2028 or U+2029 stands in the whitespace before the `}`, one
+space stands before the `}` where whitespace stood before it, and none where
+none did. Rule 1 keeps the line breaks between the lines of text.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
 among the lines of text, as it does for the statements of a block: a run of them
 is one empty line, and none stands at the start or at the end of the block, as
@@ -4037,11 +4047,11 @@ only directives has no space inside its braces (see
 follows] [test: accessibility blocks: wardley runs before an ignored semicolon
 in a text of two lines] [test: accessibility blocks: wardley runs before an
 ignored semicolon that only a directive follows] [test: accessibility blocks:
-wardley no-break space before a comment line stays] [test: accessibility blocks:
-wardley no-break space before a directive line after text stays] [test:
-accessibility blocks: wardley no-break space in a block printed with the colon
-is left out] [test: accessibility blocks: wardley no-break space on the line of
-the brace before a comment line] [fixture:
+wardley no-break space before a comment line is left out] [test: accessibility
+blocks: wardley no-break space before a directive line after text is left out]
+[test: accessibility blocks: wardley no-break space in a block printed with the
+colon is left out] [test: accessibility blocks: wardley no-break space on the
+line of the brace before a comment line] [fixture:
 wardley/accessibility/block-run-before-ignored-semicolon] [fixture:
 wardley/accessibility/empty-block-directive-braces] [fixture:
 wardley/accessibility/blank-lines-at-the-ends-dropped] [fixture:
@@ -4085,8 +4095,11 @@ wardley-beta
 
 Print each WardleyIgnoredText once from its source range at its AST owner:
 retained prefix, body, named component gap, pipeline opening/body or statement
-suffix. Its value omits shared removals, so do not reconstruct it. Hidden
-YAML/directive interiors and closers keep written columns; earlier
+suffix. Its value omits shared removals, so do not reconstruct it. The spaces
+and tabs at the end of the line that opens a hidden `---` block are left out
+(see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Hidden YAML/directive interiors and closers keep written columns; earlier
 strings/values own native-looking text, and failed native forms stay comments.
 Preserve three-fence matches, separate matches and later qualifying closers. A
 directive whose lines after the first start with `*` is the exception: the
@@ -4442,12 +4455,12 @@ and description closers. Prettier prints no whitespace at the end of a line in
 JavaScript, CSS, and YAML, and [radar](./radar.md#trailing-whitespace),
 [pie](./pie.md#trailing-whitespace), and
 [gitgraph](./gitgraph.md#trailing-whitespace) print none after the header or a
-statement. Decide by owner: preserve link-label tails, string/flow contents,
-directives, hidden interiors, required closer padding and protected stretches;
-comments follow [Comments](#comments). A run of spaces and tabs at the end of a
-link label is printed as one space (see [Semicolon labels](#semicolon-labels)).
-Trimming every physical line rejects a whitespace-only link label in every
-version of mermaid.js that counts (see
+statement. Decide by owner: preserve link labels of spaces and tabs alone,
+string/flow contents, directives, hidden interiors, required closer padding and
+protected stretches; comments follow [Comments](#comments). The spaces and tabs
+at the end of a link label that has text are removed (see
+[Semicolon labels](#semicolon-labels)). Trimming every physical line rejects a
+whitespace-only link label in every version of mermaid.js that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 A space or a tab at the end of a line inside a quoted note stays as written. A
 directive whose lines after the first start with `*` is the exception: the
@@ -4729,8 +4742,9 @@ after the last statement in JavaScript, CSS, and YAML, and
 [gitgraph](./gitgraph.md#final-newline) end a text with one newline. Header-only
 bodies, comments and closed hidden forms follow the same consistent file ending.
 Retained-prefix boundaries, protected text and required hidden closer padding
-take precedence; label padding is value text rather than an extra final blank. A
-directive that is not closed gains the final line break too.
+take precedence; the spaces of a whitespace-only link label are its value rather
+than an extra final blank. A directive that is not closed gains the final line
+break too.
 
 [corpus fixture: wardley/header-only]
 

@@ -4,13 +4,19 @@ import type { TextEdit } from "./layout.ts"
 import { isLineBreak } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
+  findClosedDirectiveRangeEndingAt,
   findClosedDirectiveRangeStartingAt,
   findDirectiveRangeStartingAt,
   isSpaceOrTab,
   isWhitespace,
   skipBlanks,
 } from "./source.ts"
-import { findRespellings } from "./spelling.ts"
+import { joiningChangesIgnoredSemicolon } from "./kept-lines.ts"
+import {
+  findRespellings,
+  printedStretch,
+  writtenWithRespellings,
+} from "./spelling.ts"
 
 /**
  * The printing of the texts of a mindmap or a kanban board where the spaces and
@@ -137,7 +143,7 @@ export function printShapeText(source: Source, shape: PaddedShape): string {
   return (
     source.text.slice(shape.range[0], label.range[0]) +
     (label.kind === "text" && trimBlanks(text) === "" ? " " : text) +
-    source.text.slice(label.range[1], shape.range[1])
+    writtenWithRespellings(source, label.range[1], shape.range[1])
   )
 }
 
@@ -173,6 +179,27 @@ export function printDecoration(
     text +
     source.text.slice(inner[1], whole[1])
   )
+}
+
+/**
+ * The edits of `collectDecorationWordEdits` for the icon at `range`, with one
+ * space between the directives right after the `(` and the first word that they
+ * touch (docs/compatibility.md, Mindmap texts that are drawn the same).
+ */
+export function collectIconWordEdits(source: Source, range: Range): TextEdit[] {
+  const [from] = range
+  const edits = collectDecorationWordEdits(source, range)
+  let start = from
+  let directive = findClosedDirectiveRangeEndingAt(source, start)
+  while (directive !== undefined) {
+    start = directive[0]
+    directive = findClosedDirectiveRangeEndingAt(source, start)
+  }
+  return start < from &&
+    source.text[start - 1] === "(" &&
+    !isWhitespace(source.text[from])
+    ? [{ range: [from, from], replacement: " " }, ...edits]
+    : edits
 }
 
 /**
@@ -265,4 +292,41 @@ function findEndBlanksAfterDirective(
     offset++
   }
   return isBetweenWords ? [start, to] : undefined
+}
+
+/**
+ * The line of an icon whose value runs over lines that can be one line, its
+ * words one space apart: the value holds no `%%`, whose line would become
+ * classes of the icon, and no U+2028 or U+2029, and nothing follows the line
+ * of the icon on its last line. Undefined otherwise (docs/kanban.md,
+ * Multi-line values, and docs/mindmap.md, Multi-line texts).
+ */
+export function joinDecorationLines(
+  source: Source,
+  whole: Range,
+  inner: Range,
+): string | undefined {
+  const written = source.text.slice(...whole)
+  if (
+    !written.includes("\n") ||
+    written.includes("%%") ||
+    joiningChangesIgnoredSemicolon(source, ...whole) ||
+    written.includes("\u2028") ||
+    written.includes("\u2029") ||
+    !isPlainLine(source, whole[1], whole[1])
+  )
+    return undefined
+  const value = source.text
+    .slice(...inner)
+    .split("\r")
+    .join(" ")
+    .split("\n")
+    .join(" ")
+  return printedStretch(
+    source,
+    ...whole,
+    source.text.slice(whole[0], inner[0]) +
+      joinDecorationWords(value) +
+      source.text.slice(inner[1], whole[1]),
+  )
 }

@@ -7,6 +7,7 @@ import type {
   ClassName,
   ClassNamespaceStatement,
   ClassRelationStatement,
+  ClassMemberStatement,
   ClassStatement,
   Node,
   StringLiteral,
@@ -43,15 +44,20 @@ import {
   walk,
 } from "./layout.ts"
 import type { Source } from "./source.ts"
-import { appendItems } from "./collections.ts"
+import { appendItems, findNodes } from "./collections.ts"
+import type { Respelling } from "./spelling.ts"
+import { isAsciiLetter } from "./text-runs.ts"
 import {
   addCssClassRules,
   endOfJoinedStyle,
-  findCallRangeWithTrivia,
+  findCallParentheses,
+  findCallTriviaStretches,
+  readCallArguments,
   normalizeCallArguments,
   normalizeStyleList,
   styleStatementRules,
   ignoredSemicolonDirectionRules,
+  accessibilityRules,
 } from "./statement-rules.ts"
 import {
   findStructuralToken,
@@ -61,6 +67,9 @@ import {
   findTriviaBetween,
   isStructural,
   isWordCharacter,
+  isSpaceOrTab,
+  isWhitespace,
+  skipBlanksAndRemoved,
   skipRemoved,
   textRead,
 } from "./source.ts"
@@ -355,6 +364,25 @@ export function layoutClassStatement(
     ...findBlankLabelStretches(source, statement),
     ...findOpenNameStretches(source, statement),
   ]
+  const parentheses =
+    statement.type === "ClassCallbackStatement"
+      ? findCallParentheses(
+          source,
+          statement.callback.range[1],
+          statement.arguments,
+          statement.range[1],
+        )
+      : null
+  const call =
+    parentheses !== null &&
+    statement.type === "ClassCallbackStatement" &&
+    statement.arguments !== null
+      ? readCallArguments(source, parentheses, statement.arguments)
+      : null
+  // The arguments of a call with a comment or a directive among them are
+  // printed in stretches, not as one value.
+  const argumentStretches = call === null ? null : findCallTriviaStretches(call)
+  const outdented = new Set<number>()
   if (
     statement.type === "ClassCallbackStatement" &&
     statement.callback.type === "ClassLiteral"
@@ -363,30 +391,38 @@ export function layoutClassStatement(
     // whitespace outside the literal's range (diagrams/class.md, The callback
     // contexts). Keep that value boundary rather than indenting it as a gap.
     const opening = expectToken(
-      findStructuralToken(source, statement.callback.range[1]),
+      parentheses?.opening,
       "the `(` after a callback name",
     )
-    expectValue(opening, "(")
-    const call =
-      statement.arguments === null
-        ? null
-        : findCallRangeWithTrivia(source, statement.arguments)
+    const [head, ...rest] = argumentStretches ?? []
     kept.push({
       start: statement.callback.range[0],
-      end: call?.[1] ?? opening.range[1],
+      end: head?.end ?? opening.range[1],
     })
+    appendItems(kept, rest)
+    // A `)` that starts a line, as after a comment line, closes the bracket,
+    // and stands at the level of the first line of the statement.
+    outdented.add(
+      expectToken(parentheses?.closing, "the `)` of a call").range[0],
+    )
+  } else if (argumentStretches !== null) {
+    appendItems(kept, argumentStretches)
   }
   const atoms = collectAtoms(
     source,
     start,
     end,
     values.filter(
-      (value) => !kept.some((stretch) => containsRange(stretch, value)),
+      (value) =>
+        !kept.some((stretch) => containsRange(stretch, value)) &&
+        (argumentStretches === null ||
+          statement.type !== "ClassCallbackStatement" ||
+          value !== statement.arguments),
     ),
     kept,
   )
   if (statement.type === "ClassCallbackStatement") {
-    normalizeCallArguments(source, atoms, statement.arguments?.range ?? null)
+    normalizeCallArguments(source, atoms, call)
   }
   if (
     (statement.type === "ClassClassDefStatement" ||
@@ -426,11 +462,14 @@ export function layoutClassStatement(
     })
   }
   return {
-    atoms: keepFirstGapLineTails(source, atoms, (from, to) =>
-      gapKeepsLineBreak(source, keptBreaks, from, to),
+    atoms: keepFirstGapLineTails(
+      source,
+      atoms,
+      (from, to) => gapKeepsLineBreak(source, keptBreaks, from, to),
+      "",
     ),
     rules: statementRules(source, statement),
-    outdented: new Set(),
+    outdented,
     lineBreaks:
       (statement.type === "ClassAccTitleStatement" ||
         statement.type === "ClassAccDescrStatement") &&
@@ -600,37 +639,44 @@ function findMemberStretches(source: Source, statement: Node): Atom[] {
 }
 
 /**
- * The visibility mark and the gap after it that starts with a tab, as one
- * stretch. A version that counts reads the tab after the mark of an attribute as
- * part of the name, as it reads a space, while the others trim it, so neither
- * dropping the tab nor printing a space draws the same, and the stretch is
- * printed with the tab. Every version that counts ignores the tab after the
- * mark of a method, so the stretch is the mark alone. A gap that starts with a
- * space is read as a space by all of them, and the general rule prints it. A
- * diagram whose settings set `flowchart.htmlLabels` to false can make a version
- * draw the whole gap after the mark of an attribute, which is then printed as
- * written
- * (docs/class.md, Member lines; docs/compatibility.md, Forms kept for versions
- * of mermaid.js that count).
+ * The visibility mark and the gap after it, as one stretch. A gap that starts
+ * with a space is part of the name, and the general rule prints it. Any other
+ * gap depends on the member (docs/class.md, Member lines; docs/compatibility.md,
+ * Forms kept for versions of mermaid.js that count):
+ *
+ * - After the mark of an attribute, a version that counts reads the gap as part
+ *   of the name, while the others trim it. It is printed as one tab, since
+ *   neither dropping the tab nor printing a space draws the same. A gap that
+ *   holds a whitespace character other than a space and a tab stays as written,
+ *   and so does every gap in a diagram whose settings set
+ *   `flowchart.htmlLabels` to false.
+ * - After the mark of a method, every version that counts ignores the gap, and
+ *   nothing is printed for it, unless the method has no name: without the gap
+ *   mermaid.js reads the mark as the name, so one tab is printed. The
+ *   directives in the gap follow it.
  */
-function findTabAfterVisibility(
+function findGapAfterVisibility(
   source: Source,
   member: ClassMethod | ClassAttribute,
-  values: readonly Node[],
 ): Atom | undefined {
-  const first = values.find((value) => value.range[0] >= member.range[0])
-  if (first === undefined) return undefined
-  const mark = source.text[member.range[0]]
+  const [start, memberEnd] = member.range
+  const mark = source.text[start]
   if (mark !== "+" && mark !== "-" && mark !== "#" && mark !== "~")
     return undefined
-  const gap = source.text.slice(member.range[0] + 1, first.range[0])
-  if (!gap.startsWith("\t")) return undefined
-  const keptGap = settingsDisableHtmlLabels(source) ? gap : "\t"
-  return {
-    start: member.range[0],
-    end: first.range[0],
-    doc: member.type === "ClassMethod" ? mark : `${mark}${keptGap}`,
-  }
+  const end = skipBlanksAndRemoved(source, start + 1, memberEnd, isWhitespace)
+  const gap = textRead(source, start + 1, end)
+  if (gap === "" || gap.startsWith(" ")) return undefined
+  let printedGap = "\t"
+  if (member.type === "ClassMethod") {
+    if (member.name !== null) printedGap = ""
+  } else if (settingsDisableHtmlLabels(source) || ![...gap].every(isSpaceOrTab))
+    printedGap = gap
+  // Nothing reads the gap of an attribute without a name.
+  if (member.type === "ClassAttribute" && member.name === null) printedGap = ""
+  const directives = findTriviaBetween(source, start, end)
+    .map(({ range }) => source.text.slice(...range))
+    .join("")
+  return { start, end, doc: `${mark}${printedGap}${directives}` }
 }
 
 /**
@@ -653,11 +699,12 @@ export function printClassMember(
     text.includes("\u2029") ||
     text.includes(";") ||
     findClassSemicolonLines(source).has(lineStartOf(source, start)) ||
-    findTriviaBetween(source, start, end).length > 0
+    (member.type === "ClassAttribute" &&
+      findTriviaBetween(source, start, end).length > 0)
   )
     return undefined
   const values = collectValueNodes(member, classValueNodeTypes)
-  const markGap = findTabAfterVisibility(source, member, values)
+  const markGap = findGapAfterVisibility(source, member)
   const atoms = collectAtoms(
     source,
     start,
@@ -904,7 +951,7 @@ function statementRules(
       break
     case "ClassAccTitleStatement":
     case "ClassAccDescrStatement":
-      addAccessibilityColonRules(source, statement, rules)
+      accessibilityRules(source, statement, rules)
       break
     case "ClassClassDefStatement":
       // The `,` between the names touches both of them (docs/class.md,
@@ -974,9 +1021,10 @@ function statementRules(
           opening.range[0],
           spaceAfterName(source, statement.name, opening.range[0]),
         )
-        if (isEmptyMemberBody(source, statement)) {
-          rules.set(closing.range[0], "space")
-        }
+        // A declaration laid out here has no member block: its braces on one
+        // line are empty or hold only directives, which some versions reject
+        // without whitespace between the braces (docs/class.md, Member bodies).
+        rules.set(closing.range[0], "space")
       }
       break
     default:
@@ -1024,14 +1072,15 @@ function addBlankCallbackRules(
   rules: Map<number, GapRule>,
 ): void {
   if (statement.arguments !== null) return
-  const opening = findStructuralToken(source, statement.callback.range[1])
-  if (opening?.value !== "(" || opening.range[0] >= statement.range[1]) return
-  const closing = expectToken(
-    findStructuralToken(source, opening.range[1]),
-    "the `)` of callback arguments",
+  const parentheses = findCallParentheses(
+    source,
+    statement.callback.range[1],
+    null,
+    statement.range[1],
   )
-  expectValue(closing, ")")
-  rules.set(closing.range[0], "none")
+  if (parentheses !== null) {
+    rules.set(parentheses.closing.range[0], "none")
+  }
 }
 
 /**
@@ -1120,26 +1169,44 @@ function addLabelRules(
 }
 
 /**
- * Adds the rules of the `:` after `accTitle` and `accDescr`: it touches the
- * keyword and has one space after it (docs/class.md, Labels).
+ * Prints each run of spaces and tabs in an annotation after a `:` that
+ * mermaid.js reads as an HTML tag, `<<x   y>>`, as one space (docs/class.md,
+ * Member lines).
  */
-function addAccessibilityColonRules(
+export function findClassTagAnnotationRespellings(
   source: Source,
-  statement: Extract<
-    ClassSimpleStatement,
-    { type: "ClassAccTitleStatement" | "ClassAccDescrStatement" }
-  >,
-  rules: Map<number, GapRule>,
+  map: Map<number, Respelling>,
 ): void {
-  const keyword = expectToken(
-    findStructuralToken(source, statement.range[0]),
-    "`accTitle` or `accDescr`",
+  for (const node of findNodes(source.root, isMemberStatement)) {
+    const { member } = node
+    if (member?.type !== "ClassAnnotation" || member.name === null) continue
+    const [start, end] = member.name.range
+    const name = source.text.slice(start, end)
+    if (start !== member.range[0] + 2 || !isTagWithoutQuotes(name)) continue
+    let from = start
+    while (from < end) {
+      let to = from
+      while (to < end && isSpaceOrTab(source.text[to])) to++
+      const run = source.text.slice(from, to)
+      if (run !== "" && run !== " ") map.set(from, { end: to, text: " " })
+      from = Math.max(to, from + 1)
+    }
+  }
+}
+
+/** Whether the node is a statement of a member after a class name. */
+function isMemberStatement(node: Node): node is ClassMemberStatement {
+  return node.type === "ClassMemberStatement"
+}
+
+/**
+ * Whether the text after a `<` is read as an HTML tag whose runs of spaces and
+ * tabs all stand between its parts: it starts with an ASCII letter and holds no
+ * quote, whose value would keep its runs, and no `>`, which would end the tag.
+ */
+function isTagWithoutQuotes(text: string): boolean {
+  return (
+    isAsciiLetter(text.charAt(0).toLowerCase()) &&
+    !['"', "'", ">"].some((character) => text.includes(character))
   )
-  const colon = expectToken(
-    findStructuralToken(source, keyword.range[1]),
-    "the `:` after `accTitle` or `accDescr`",
-  )
-  expectValue(colon, ":")
-  rules.set(colon.range[0], "none")
-  rules.set(statement.value.range[0], "space")
 }

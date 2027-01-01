@@ -24,8 +24,11 @@ GWT は閉じ記号を作らず、範囲で終わる子の本文を 2 つ使い�
 [wardley](./wardley.ja.md#見出し)、[cynefin](./cynefin.ja.md#header)、
 [architecture](./architecture.ja.md#header)、[packet](./packet.ja.md#header)も、
 普通の最初の文を次の行に置きます。
-隠れた形、保持する前置部分、保護行は共有の規則に従い、
-見出しの行が保つ行なら最初の文もその行に残します。
+普通の最初の文は、ヘッダーの行で隠れた形や `;` が後ろに続いていても、
+次の行へ移します。
+文の前の改行は、どちらの位置も変えないためです。
+その行で隠れた形が文の前に立つときや、保持する前置部分や保護行が文を含むときは、
+共有の規則で文をその行に残します。
 最初の共通文は接続を保ちます。
 行頭へ移すと識別子が優先され、拒否される場合があるためです。
 対象にする版の mermaid.js のすべてが、`eventmodeling title Heading`、
@@ -34,8 +37,9 @@ GWT は閉じ記号を作らず、範囲で終わる子の本文を 2 つ使い�
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-その前置の空白も書かれたままにします。
-詳しくは [Common boundaries](#common-boundaries) を参照してください。
+見出しの行で `accTitle` や `accDescr` の文の前にある空白とタブは、
+空白 1 つにします（[Accessibility lines](#accessibility-lines) と
+[Common boundaries](#common-boundaries) を参照）。
 
 [fixture: eventmodeling/header/ordinary-frame]
 
@@ -75,7 +79,8 @@ tf 01 evt Alpha
 ([header/ordinary-frame-with-native-directive-output.mmd](../tests/fixtures/eventmodeling/header/ordinary-frame-with-native-directive-output.mmd)):
 
 ```mmd
-eventmodeling tf 01 evt A %%{{x}}%%
+eventmodeling
+tf 01 evt A %%{{x}}%%
 ```
 
 ### Indentation
@@ -130,7 +135,8 @@ subgraph の中の subgraph を同じように置きます。
 `useTabs` では 1 段にタブを 1 個置きます。
 Prettier が JavaScript に行うのと同じです。
 値の継続列、メタデータの空白、隠れた形が消費する LF の境界は、
-[データブロック](#data-blocks) の本文の余白の変更を除いて保ちます。
+[データブロック](#data-blocks) の本文の余白の変更と、
+[Description blocks](#description-blocks) の行を除いて保ちます。
 `eventmodeling tf 01 evt Alpha.%%{{native}}%%` と改行の後の `title` は、
 第 1 列に残します。
 対象にする版の mermaid.js のすべてが、
@@ -207,8 +213,8 @@ note 01 {
 [journey](./journey.ja.md#1-行に-1-文)も、各文を自分の行に印字します。
 ほかの規則が書かれたまま残す所は別です。
 共通の後続文と、後続の文字を取り込む行内データは、下で述べます。
-隠れた形か `;` を含む行は、
-[Hidden forms](#hidden-forms) と [Semicolons](#semicolons) を参照してください。
+隠れた形を含む行は [Hidden forms](#hidden-forms) を、
+`;` があって文をまとめて残す行は [Semicolons](#semicolons) を参照してください。
 最上位の `tf` 文 2 つ、または最上位の `rf` 文 2 つを入れ替えると、
 図が変わります。
 `accTitle` 行 2 つ、`accDescr` 行 2 つ、
@@ -717,8 +723,9 @@ Prettier が文の部分の間のコメント行をその行に残すので、
 [fixture: eventmodeling/gwt-clauses-and-items/header-completion-comment]
 [fixture: eventmodeling/gwt-clauses-and-items/header-directive-continuation]
 
-続いた GWT の見出しのディレクティブの後にある節は、
-その前の空白を書かれたままにします。
+前の行を終える `%%{…}%%` か YAML のブロックの後の節と項目は、
+どの行の後とも同じく、自分の段に置きます。
+`gwt 01 %%{{x}}%%` の後の `given` は、1 段深くします。
 同じ行で項目の後ろにあるディレクティブは、その行に残ります。
 `given evt A %%{{tail}}%%` は 1 行のままです。
 
@@ -848,7 +855,9 @@ JSON の本文と平文の本文のそれぞれで、両方の行の余白を変
 行内のディレクティブの内部の LF では段を増やしません。
 段が表すのはプリンターが字下げする継続行で、結合された LF は継続行を残さず、
 ディレクティブの行は書かれたままだからです。
-図固有の隠れた形を含む見出しはその境界の列を保ち、本文は通常の 1 段にします。
+図固有の隠れた形を含む見出しは、
+ほかの隠れた形の後の行と同じく境界の列を保ち（詳しくは
+[Hidden forms](#hidden-forms) を参照）、本文は通常の 1 段にします。
 `useTabs` でも空白を使います。
 mermaid.js は本文を半角空白だけで区切る（後述）ので、
 余白のタブは mermaid.js が大きさを測る文字列に残り、対象にするどの版も、
@@ -968,9 +977,17 @@ Prettier がブロックの中でするのと同じです。
 書かれたまま残します。
 mermaid.js はディレクティブをどこに立っていても読み、
 第 1 列の `}` は本文をそこで閉じるためです。
+`{` の行を終えるディレクティブには、その場合も、
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+のとおりに前の空白 1 つを置きます。
+`note 01 {%%{wrap}%%` は `note 01 { %%{wrap}%%` と印字します。
 
 [fixture: eventmodeling/data-blocks/note-directive-kept]
 [fixture: eventmodeling/data-blocks/note-zero-width-closer-kept]
+[fixture: eventmodeling/global-directives/note-block-open-brace-spaced]
+[fixture: eventmodeling/global-directives/unread-data-block-open-brace-spaced]
+[fixture: eventmodeling/global-directives/note-block-open-brace-blanks-spaced]
+[fixture: eventmodeling/global-directives/note-beside-read-data-open-brace-spaced]
 
 フレームが読む `data` ブロックでは、空行、空白だけの行、改行、行末の空白とタブ、
 行頭の余白より後の文字を保ちます。
@@ -1059,9 +1076,18 @@ data ブロックの閉じる `}` に接するディレクティブは、
 対象にするどの版も両方の形を同じに描きます。
 この違いも、同じ関数が戻します。
 
+書かれたテキストが data ブロックの `}` の行を、LF でない空白文字で終え、
+印字したテキストでは `}` のすぐ後が LF になるときは、値にその LF が加わります。
+描画処理は本体を `}` より先まで読まず、対象にするどの版も両方を同じに描きます。
+この違いも同じ関数が戻します。
+
+[fixture: eventmodeling/data-boundaries/block-closer-space-dropped]
+[fixture: eventmodeling/data-boundaries/same-line-block-successor]
+[fixture: eventmodeling/final-newline/final-block-padding-dropped]
+
 [fixture: eventmodeling/global-directives/data-block-open-brace-touching-kept]
 
-[fixture: eventmodeling/final-newline/final-block-padding-kept]
+[fixture: eventmodeling/final-newline/final-block-padding-dropped]
 
 入力（エスケープ表記）:
 `"eventmodeling\ndata AddItem01 {\n    sku: 'SHIRT-M'\n  quantity: 2\n}\n"`
@@ -1107,13 +1133,13 @@ data D {
 
 ### Data boundaries
 
-ブロックデータが閉じの LF を消費するか、空白の先読みで止まるかを保ちます。
-普通の後続文を次の行へ移すときも、閉じ直後の水平空白は残します。
-空白は閉じと LF の間にあり、除くと LF がブロックに消費されるからです。
-後続文は、
-[Statements one per line](#statements-one-per-line) のとおり自分の行へ移します。
-LS・PS の先読みは終端トークンの外のままで、LF へ変えません。
-そこに LF を置くとブロックに消費されるので、理由は同じです。
+data ブロックの閉じ記号はその行を終えます。
+`}` の後ろに共通文でない文かテキストの終わりがあるときは、
+同じ行で `}` の後ろにある空白文字を、どの文字でも残さず、
+文は自分の行から始めます（詳しくは
+[Statements one per line](#statements-one-per-line)）。
+ブロックは `}` の後の LF を値に取り込みます。
+これは [Data blocks](#data-blocks) が定める Db の変化です。
 次が共通文なら、最初の LF の有無、前置の連なり全体、
 先行単位との接続を幅 0 でも保ちます。
 余分な LF を足した形と、同じ行の共通文の前のタブを除いた形は、
@@ -1127,7 +1153,6 @@ mermaid.js が拒否します。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
-最初の LF の前にある閉じ記号の後の余白は、書かれたまま残します。
 EOF の論理 LF は明示的な末尾 LF 1 個にできます。
 mermaid.js は、読む前にテキストへ LF を足します。
 詳しくは [テキストの終わり](../../spec/docs/common.ja.md#テキストの終わり)
@@ -1137,7 +1162,8 @@ mermaid.js は、読む前にテキストへ LF を足します。
 
 [fixture: eventmodeling/data-boundaries/block-eof-logical-lf-kept]
 
-[fixture: eventmodeling/data-boundaries/block-closer-space-retained]
+[fixture: eventmodeling/data-boundaries/block-closer-space-dropped]
+[test: eventmodeling/line-terminators-and-unicode/block-no-break-space-boundary-becomes-line-feed]
 
 [fixture: eventmodeling/data-boundaries/same-line-block-successor]
 
@@ -1166,18 +1192,20 @@ data D {
 
 ### Common boundaries
 
-共通文の原文全体、直前の ASCII 空白・タブの連なり、
-読みを成立させる先行単位との接続を保ちます。
-大域的なディレクティブと選ばれたセミコロンを挟む場合は、
-除去によってつながる空白が決まるため、間の原文区間全体を保ちます。
-失った連なりを後で再構築しません。
-文の中で変えるのは、[Title](#title)が述べる、
-ディレクティブの後ろの空白だけです。
-ここでは共有アクセシビリティ配置を通しません。
-EM 終端トークンは他図種の変換済み共通の終端トークンと異なり、
-キーワード・区切り・前置空白まで値として保つためです。
-`accTitle` の設定関数が一部の前置空白を落としても、
-共通文全体を保持して不統一な例外を避けます。
+共通文の原文、直前の ASCII 空白・タブの連なりと、
+字句解析器がそれを読めるようにする単位との接続を保ちます。
+全図種共通ディレクティブや選択されるセミコロンをまたぐ原文区間は、
+全体を保ちます。
+どの前置部分が合流するかは、これらの除去で決まるためです。
+文の中で変えるのは、[Title](#title) が定めるディレクティブの後ろの空白、
+`title` と `accDescr:` の行の空白の連なりと、
+[Description blocks](#description-blocks) の形です。
+文の前で変えるのは、見出しか説明ブロックの `}` と、
+その行の `accTitle` や `accDescr`
+の間の連なりだけです（[Accessibility lines](#accessibility-lines) を参照）。
+ここでは共有アクセシビリティ配置を使いません。
+EM 終端トークンは、他図種の変換済みの共通の終端トークンと違い、キーワード、
+区切り、前置空白を値として保つためです。
 
 [fixture:
 eventmodeling/common-boundaries/common-retained-exact-leading-directive-gaps]
@@ -1271,8 +1299,10 @@ mermaid.js が読む `accDescr:` の行の説明は、書かれたテキスト�
 これは
 [同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
 が定める種類の Db の違いです。
-`accDescr { }` ブロックの各行は、書かれたまま印字します。
-ディレクティブを含む文の空白の連なりも、書かれたまま印字します。
+`accDescr { }` ブロックの各行は、
+[Description blocks](#description-blocks) の形にします。
+ディレクティブを含む `title` や `accDescr:` の行の空白の連なりも、
+書かれたまま印字します。
 
 [fixture: eventmodeling/title/header-line-title-inner-spaces-one-space]
 [fixture:
@@ -1285,35 +1315,35 @@ eventmodeling/title/header-line-directive-inner-runs-kept]
 [fixture: eventmodeling/title/header-line-accdescr-inner-tabs-one-space]
 [fixture: eventmodeling/title/frame-line-accdescr-inner-spaces-one-space]
 [fixture: eventmodeling/title/frame-line-accdescr-inner-tabs-one-space]
-[fixture: eventmodeling/title/header-line-accdescr-block-inner-spaces-kept]
-[fixture: eventmodeling/title/header-line-accdescr-block-inner-tabs-kept]
-[fixture: eventmodeling/title/frame-line-accdescr-block-inner-spaces-kept]
-[fixture: eventmodeling/title/frame-line-accdescr-block-inner-tabs-kept]
+[fixture: eventmodeling/title/header-line-accdescr-block-inner-spaces-one-space]
+[fixture: eventmodeling/title/header-line-accdescr-block-inner-tabs-one-space]
+[fixture: eventmodeling/title/frame-line-accdescr-block-inner-spaces-one-space]
+[fixture: eventmodeling/title/frame-line-accdescr-block-inner-tabs-one-space]
 [fixture: eventmodeling/title/entity-line-title-inner-spaces-one-space]
 [fixture: eventmodeling/title/entity-line-title-inner-tabs-one-space]
 [fixture: eventmodeling/title/entity-line-accdescr-inner-spaces-one-space]
 [fixture: eventmodeling/title/entity-line-accdescr-inner-tabs-one-space]
-[fixture: eventmodeling/title/entity-line-accdescr-block-inner-spaces-kept]
-[fixture: eventmodeling/title/entity-line-accdescr-block-inner-tabs-kept]
+[fixture: eventmodeling/title/entity-line-accdescr-block-inner-spaces-one-space]
+[fixture: eventmodeling/title/entity-line-accdescr-block-inner-tabs-one-space]
 [fixture: eventmodeling/title/gwt-line-title-inner-spaces-one-space]
 [fixture: eventmodeling/title/gwt-line-title-inner-tabs-one-space]
 [fixture: eventmodeling/title/gwt-line-accdescr-inner-spaces-one-space]
 [fixture: eventmodeling/title/gwt-line-accdescr-inner-tabs-one-space]
-[fixture: eventmodeling/title/gwt-line-accdescr-block-inner-spaces-kept]
-[fixture: eventmodeling/title/gwt-line-accdescr-block-inner-tabs-kept]
+[fixture: eventmodeling/title/gwt-line-accdescr-block-inner-spaces-one-space]
+[fixture: eventmodeling/title/gwt-line-accdescr-block-inner-tabs-one-space]
 [fixture: eventmodeling/title/note-line-title-inner-spaces-one-space]
 [fixture: eventmodeling/title/note-line-title-inner-tabs-one-space]
 [fixture: eventmodeling/title/note-line-accdescr-inner-spaces-one-space]
 [fixture: eventmodeling/title/note-line-accdescr-inner-tabs-one-space]
-[fixture: eventmodeling/title/note-line-accdescr-block-inner-spaces-kept]
-[fixture: eventmodeling/title/note-line-accdescr-block-inner-tabs-kept]
+[fixture: eventmodeling/title/note-line-accdescr-block-inner-spaces-one-space]
+[fixture: eventmodeling/title/note-line-accdescr-block-inner-tabs-one-space]
 [fixture: eventmodeling/title/data-line-title-inner-spaces-one-space]
 [fixture: eventmodeling/title/data-line-title-inner-tabs-one-space]
 [fixture: eventmodeling/title/data-line-accdescr-inner-spaces-one-space]
 [fixture: eventmodeling/title/data-line-accdescr-inner-tabs-one-space]
-[fixture: eventmodeling/title/data-line-accdescr-block-inner-spaces-kept]
-[fixture: eventmodeling/title/data-line-accdescr-block-inner-tabs-kept]
-[fixture: eventmodeling/title/header-line-accdescr-block-lines-inner-runs-kept]
+[fixture: eventmodeling/title/data-line-accdescr-block-inner-spaces-one-space]
+[fixture: eventmodeling/title/data-line-accdescr-block-inner-tabs-one-space]
+[fixture: eventmodeling/title/header-line-accdescr-block-lines-inner-runs-one-space]
 
 ヘッダー行とフレーム文の行では、`title`、`accTitle:`、`accDescr:` のテキストは、
 最初の `%%` の前で終わり、
@@ -1393,7 +1423,11 @@ tf 01 evt Alpha
 コロン後と末尾の空白、空本文、引用符、波括弧風のテキストを保ちます。
 例外は、`accDescr:` のテキストの先頭のディレクティブの後ろに足す空白と、
 そのテキストの前、中、行末の空白とタブで、[Title](#title) が述べます。
-見出しと `accTitle` や `accDescr` の間の空白は、書かれたまま残します。
+見出しと、その行の `accTitle` や `accDescr` の間の空白とタブは、
+`accDescr` ブロックの `}` と、
+同じ行で続く `accTitle` や `accDescr` の間も含めて、空白 1 つにします。
+行の 2 つのものの間には、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白を 1 つ置くためです。
 `accTitle` のコロンの後の空白と、テキストの中で続く空白やタブは、
 書かれたまま残します。
 対象にするどの版も、
@@ -1421,6 +1455,8 @@ U+2028 を空白に置き換えても、消しても、
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
 
+[fixture: eventmodeling/title/header-line-second-statement-one-space]
+[fixture: eventmodeling/title/after-block-on-a-joined-line-one-space]
 [fixture: eventmodeling/accessibility-lines/accessibility-lines-exact]
 [test: eventmodeling: a U+2028 inside an accDescr line]
 
@@ -1450,26 +1486,64 @@ tf 01 evt Alpha accTitle:
 
 ### Description blocks
 
-説明ブロック全体と前置の連なりを保ちます。
-開き前の改行、空白だけの内部、閉じの列も含みます。
-空、空白だけ、共通除去だけの内部を区別して残します。
-空白だけの内部は、変えると、
-対象にするどの版でもアクセシビリティのテキストが変わるので残します。
-開き前の改行は、書かれたまま残します。
-共有 `layoutDescriptionBlock` を通さない判断はこの 1 か所です。
-通常の `{}` への圧縮と閉じの整列は `EM_ACC_DESCR` の値を変えるためです。
-図種専用の空ブロック正規化も加えません。
-`accDescr {`、空白 1 個、タブ 1 個、LF、`  }` と続く形では、その空白を保ちます。
-対象にする版の mermaid.js のすべてが、
-空白だけの説明に使う圧縮形 `accDescr {}` では、
-アクセシビリティのテキストを違って描くためです。
-詳しくは
+`accDescr { }` ブロックの中で改行がある所では、次の行を 1 段下げます。
+2 行の間の空行は多くて 1 つで、`{` の後と `}` の前には置かず、
+それ自身の行にある閉じの `}` は第 1 列に置きます。
+Prettier がブロックを
+[規則 1](./printed-form.ja.md#1-記号の横の空白)のとおりに印字し、
+他の図種が説明ブロックを印字するのと同じ形です。
+行の中の空白とタブの連なりは空白 1 つにし、`accDescr` と `{` の間の空白、タブ、
+改行も同じです。
+空白の連なりは別の連なりに置き換えるだけで、足しも落としもしません。
+mermaid.js はキーワードと波括弧を説明に読み込み、
+ブラウザはその連なりをそれぞれ空白 1 つとして読むため、`{D`、改行、
+`}` のテキストは `{` に接したままです。
+テキストを持たないブロックも同じ形にし、
+`accDescr {     }` は `accDescr { }` と印字します。
+`{ }` と `{}` は互いに替えません。
+空白を消すと、
+対象にするどの版でもアクセシビリティのテキストが変わるためです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+を参照）。
+`accDescr` と `{` の間にディレクティブがあるときは、
+その部分を書かれたまま残します。
+`style` か `classDef` を持ち、`:`、`#`、`;` がこの順にある図では、
+すべてのブロックのその部分を残します。
+行をつなぐと、mermaid.js の行の規則が無視する `;` が変わりうるためです。
+整形はほかの文をその行に移したり行から出したりするので、
+つないでできる行だけでなく、図の全体を見ます。
 
-[fixture: eventmodeling/description-blocks/description-whitespace-literal-retained]
+mermaid.js の Db は説明を空白ごと持つので、これは Db を変え、
+図から読まれるものは変えない種類の例外です。
+違うのは、連なりの長さと種類だけです。
+[値の変換](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/parser/src/language/common/valueConverter.ts#L6-L81)
+のどの分岐もこの規則に当たらないので、
+mermaid.js はキーワードと波括弧を含む文の全体を説明にし、
+図の文字としては描きません。
+`accDescr { A   B }` と `accDescr { A B }` は、11.15.0、11.16.1、11.17.2、
+12.0.0、12.3.0 で、説明の中の連なりのほかは同じ図を描き、
+11.14.0 以前の版はどちらも拒否します。
 
-[fixture: eventmodeling/description-blocks/description-opener-newline-unchanged]
+[fixture: eventmodeling/description-blocks/description-whitespace-only-lines-one-break]
+
+[fixture: eventmodeling/description-blocks/description-opener-newlines-joined]
+[fixture:
+eventmodeling/description-blocks/description-head-ignored-semicolon] [fixture:
+eventmodeling/description-blocks/description-head-style-without-a-semicolon]
+[fixture:
+eventmodeling/description-blocks/description-head-style-word-before-on-the-line]
+[fixture:
+eventmodeling/description-blocks/description-head-style-word-in-a-block-before-on-the-line]
+[fixture:
+eventmodeling/description-blocks/description-head-ignored-semicolon-across-two-blocks]
+[fixture:
+eventmodeling/description-blocks/description-head-ignored-semicolon-in-a-later-block]
+[fixture:
+eventmodeling/description-blocks/description-whitespace-only-spaces-one-space]
+[fixture: eventmodeling/description-blocks/description-head-style-line-with-directive-head]
+[fixture: eventmodeling/description-blocks/description-head-style-line-with-directive-break]
+[fixture: eventmodeling/description-blocks/description-head-style-after-the-block]
+[test: the head of an accDescr block on a style line with U+2028]
 
 [fixture: eventmodeling/description-blocks/description-closer-column-normalized-by-setter]
 
@@ -1482,17 +1556,18 @@ tf 01 evt Alpha accTitle:
 入力（エスケープ表記）: `"eventmodeling accDescr\n\n{ Details }"`
 
 出力
-([description-blocks/description-opener-newline-unchanged-output.mmd](../tests/fixtures/eventmodeling/description-blocks/description-opener-newline-unchanged-output.mmd)):
+([description-blocks/description-opener-newlines-joined-output.mmd](../tests/fixtures/eventmodeling/description-blocks/description-opener-newlines-joined-output.mmd)):
 
 ```mmd
-eventmodeling accDescr
-
-{ Details }
+eventmodeling accDescr { Details }
 ```
 
 ### Hidden forms
 
 `IgnoredText` は AST の所有ノードごとに原文の範囲から 1 回印字します。
+隠れた `---` ブロックを開く行の末尾の空白とタブは除きます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 見出し前・本文、必須・任意の名前付きの隙間、修飾名の末尾、tag、
 GWT 節・項目の隙間を保ちます。
 保持 YAML と図固有の `DIRECTIVE` を設定として解釈しません。
@@ -1522,13 +1597,45 @@ Prettier も、ブロックコメントの 2 行目以降を、
 を参照してください。
 代替の扱いのパーセントコメントはコメントのままです。
 
-本文境界の形が保つ行は、GWT 節と項目の開きでも保ちます。
+`gwt` 文では、行の末尾の隠れた形は、
+直前のテキストの後ろに空白 1 つを置いて残し、
+節と項目はそれぞれの行に置きます（詳しくは
+[Gwt clauses and items](#gwt-clauses-and-items) を参照）。
+形が `gwt 01` の行や節キーワードの行を終えるときも同じです。
+その形の後ろに、コメント、ディレクティブ、
+ほかの同じような形があってもかまいません。
+後ろに文が続く隠れた形は、その行を丸ごと保ちます。
+形の位置は、[規則 1](./printed-form.ja.md#1-記号の横の空白) が決めます。
+Prettier も、文の後に書かれたコメントを、空白 1 つを置いてその行に残します。
+
+[fixture: eventmodeling/hidden-forms/gwt-form-before-text-keeps-line]
+[fixture: eventmodeling/hidden-forms/gwt-form-before-comment-split]
+[fixture: eventmodeling/hidden-forms/gwt-two-forms-split]
+[fixture: eventmodeling/hidden-forms/gwt-form-before-directive-split]
+[fixture: eventmodeling/hidden-forms/gwt-form-padding-before-made-one-space]
+[fixture: eventmodeling/hidden-forms/gwt-yaml-padding-before-made-one-space]
+[fixture: eventmodeling/hidden-forms/gwt-form-after-opening-split]
+
+文の途中の `%%{{x}}%%` の後の改行は、どのディレクティブの後とも同じく、
+空白 1 つにします（詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照）。
+`title` の前では残します（詳しくは [Frame components](#frame-components)
+を参照）。
+`gwt` 文の節と項目は、上で述べたとおり、それぞれの行に立ちます。
+YAML のブロックは、その行を終えます。
+
+[fixture: eventmodeling/hidden-forms/native-directive-line-break-joined]
+[fixture: eventmodeling/hidden-forms/native-directive-line-break-before-title-kept]
+
+本文境界のほかの形が保つ行は、そのまま保ちます。
 見出しと入れ子の本文で同じ判断を使い、
 項目の移動によって次の整形で外側の開きの保護が失われないようにします。
 
 説明ブロックが複数行にわたるとき、その `}` の後ろにある隠れた形は、
 同じ行に残ります。
-`eventmodeling accDescr {A`、改行、`B} %%{{native}}%%` は、そのまま残ります。
+`eventmodeling accDescr {A`、改行、`B} %%{{native}}%%` では、
+`B}` の行が 1 段下がるだけです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が置く行で、
 Prettier は `x = 1; // c` のように文の後に書かれたコメントをその行に残します。
 
@@ -1582,7 +1689,8 @@ Prettier は `x = 1; // c` のように文の後に書かれたコメントを�
 ([hidden-forms/body-hidden-yaml-no-visible-eol-needed-output.mmd](../tests/fixtures/eventmodeling/hidden-forms/body-hidden-yaml-no-visible-eol-needed-output.mmd)):
 
 ```mmd
-eventmodeling tf 01 evt Alpha ---
+eventmodeling
+tf 01 evt Alpha ---
 x
 ---
 tf 02 evt Beta
@@ -1647,13 +1755,20 @@ Db も持たないためです（詳しくは
 また、コメントの横の空白を足すか落とすと、
 mermaid.js の行の規則が無視する `;` が変わる場合は、
 そこの空白を書かれたままにします。
-文の行をつなぐとそれが変わる場合は、その文のコメントの横に空白があるかどうかを、
-書かれたままにします。
+行をつなぐとそれが変わるために文が行を保つ場合は、
+その文のコメントの横に空白があるかどうかを、書かれたままにします。
 ただし、前の部分に接するコメントの前には、ほかと同じに空白を 1 つ置き、
 空白の連なりは 1 つにします。
 次の行に `{:#x;}` がある `tf/*a*/01 evt style` は、
 `tf /*a*/01 evt style` と印字します。
 [Semicolons](#semicolons) を参照してください。
+文のデータの中の改行も、横にコメントもディレクティブもなければ、
+ここではつなぐ改行に数えます。
+後の行に `/*:#x*/{`、`a;`、`}` がある `data/*a*/style` は行を保ち、
+1 行目を `data /*a*/style` と印字します。
+数える改行が文にない場合、空白はほかと同じです。
+次の行に `/*#x*/{a;}` がある `tf 01 evt /*style:*/Alpha` の 1 行目は、
+`tf 01 evt /*style:*/ Alpha` と印字します。
 
 [fixture: eventmodeling/comments/comment-line-rule-space-after-name]
 [fixture: eventmodeling/comments/comment-line-rule-before-data-block]
@@ -1661,6 +1776,8 @@ mermaid.js の行の規則が無視する `;` が変わる場合は、
 [fixture: eventmodeling/comments/comment-line-rule-around-arrow]
 [fixture: eventmodeling/comments/comment-line-rule-in-type-tag]
 [fixture: eventmodeling/comments/comment-line-rule-next-line]
+[fixture: eventmodeling/comments/comment-line-rule-break-not-joinable-spaced]
+[fixture: eventmodeling/comments/comment-line-rule-data-block-break-counted]
 [fixture: eventmodeling/comments/comment-touching-directive-inside-line-kept]
 [fixture: eventmodeling/comments/comment-touching-directive-at-line-end-spaced]
 [fixture: eventmodeling/comments/comment-line-rule-lines-not-joined]
@@ -1741,7 +1858,8 @@ data ブロック、note、`accDescr` ブロック、スラッシュのブロッ
 を参照してください。
 note と、フレームが読まない `data` ブロックの中では、
 周りの行と一緒に列が動きます（[Data blocks](#data-blocks) を参照）。
-`accDescr` ブロック内の列は書かれたまま残します。
+`accDescr` ブロック内の列も、
+周りの行と一緒に動きます（[Description blocks](#description-blocks) を参照）。
 スラッシュのブロックコメントや隠れた形の内部の列は、書かれたまま残します。
 メタデータや必須の `title` の境界を優先します。
 `entity/*anchor*/title` では、
@@ -1928,9 +2046,13 @@ CRLF は 1 単位、サロゲートペアは 2 単位と数えます。
 [fixture: default-size-branches/size-utf16-surrogate]
 
 50000 以上のときは、図のテキスト全体とその終わりを保ちます。
+書かれたまま残すテキストでは、綴りも変えません。
+長い綴りにすると、上限を超えるためです。
+`tf 01` にすると 50000 に届くテキストでは、`tf 1` のまま残します。
 
 [fixture: default-size-branches/size-preserving-to-fallback-unsafe]
 [fixture: default-size-branches/size-at-limit-indented-comment-looking-line]
+[fixture: default-size-branches/size-below-planned-number-kept]
 
 それ未満のときは、印字する計画の長さも 50000 未満に収まる場合だけ、
 通常の整形を行い、そうでなければ図のテキスト全体とその終わりを保ちます。
@@ -2051,10 +2173,15 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 その範囲の隙間と余白は空白の有無を保ち、空白の連続は空白 1 つにします。
 範囲の外は、この図種の通常の規則に従います。
 どの部分の配置も持たないテキストは、書かれたまま残します。
-複数行にわたる文の行を空白 1 つか何も挟まずにつなぐと、
-行の規則が無視する `;` が変わりうる場合は、各区間の頭から最後の保つ `;` までを、
-書かれたまま残します。
-それ以外の複数行の文は、1 行の文と同じように整形します。
+つなげてよい改行、
+つまり横にコメントもディレクティブもない改行（データの中の改行を含む）か、
+行を終えるディレクティブの後の改行を持つ複数行の文で、
+行を空白 1 つか何も挟まずにつなぐと、行の規則が無視する `;` が変わりうる場合は、
+各区間の頭から最後の保つ `;` までを、書かれたまま残します。
+そのような改行がない文を含む、それ以外の複数行の文は、
+1 行の文と同じように整形します。
+`tf 01 evt /*style:*/` と次の行の `/*#x;*/ Alpha` は、コメントが改行を保つので、
+2 行目を 1 段深くします。
 行の規則が無視する `;` は mermaid.js が除くため、
 その両側のトークンが接していれば 1 つのトークンになります。
 `;` の後の隙間は空白の有無を保ち、`/*style:#x*/;title` は書かれたまま残します。
@@ -2064,7 +2191,12 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 [fixture: semicolons/ignored-semicolon-touches-next-atom]
 [fixture: semicolons/no-stretch-formatted]
 [fixture: semicolons/protected-gwt-title-hidden-gap-remains-zero]
+[fixture: long-lines/later-line-after-a-comment-holding-the-semicolon-indented]
+[fixture: long-lines/later-line-written-deeper-holding-a-semicolon-indented]
+[fixture: long-lines/later-line-after-a-semicolon-comment-line-indented]
+[fixture: long-lines/later-line-of-a-joinable-semicolon-statement-kept]
 
+`;` を持つ説明ブロックも [Description blocks](#description-blocks) の形です。
 最初の保護された本文行は所属の段に揃え、内容と後続列は書かれたままです。
 `eventmodeling gwt 01 given evt %%{{native}}%%` と改行の後の `title` は、
 第 1 列に残します。
@@ -2080,19 +2212,20 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-子の本文の開始境界も保護行に残し、次の整形で分かれ方が変わるのを防ぎます。
 文法上のセミコロンがないため `verbatimStyleLines` は `false` です。
 `style` や `classDef` だけでは行全体を固定しません。
 
-閉じたディレクティブの外にあって残る `;` を含む行は、
-その行の文をまとめて残します。
-複数行の description block の最後の行に `;` があり、
-その `}` の後ろに文が続くときも同じです。
-`accDescr {x`、改行、`y;}` は、`tf 17 evt End` と同じ行に残ります。
+閉じたディレクティブの外にあって残る `;` を含む行は、文の間で分けます。
+ただし、
+[`;` を含む行](./compatibility.ja.md#-を含む行)でまとめて残す行は除きます。
+`tf 01 evt Alpha "style:#x" ;rf 02 cmd Beta` は 2 行に印字し、
+`;` は 1 行目の終わりに置きます。
+`accDescr {x`、改行、`y;} tf 17 evt End` は、
+`tf 17 evt End` を自分の行に印字します。
 閉じたディレクティブの中の `;` については、
 [`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 
-[fixture: eventmodeling/semicolons/description-block-end-line-keeps-next-statement]
+[fixture: eventmodeling/semicolons/description-block-end-line-splits-next-statement]
 [fixture: eventmodeling/semicolons/dropped-ignored-semicolon-after-inline-data-splits-line]
 [fixture: eventmodeling/semicolons/native-gwt-value]
 
@@ -2106,7 +2239,7 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 
 [fixture: eventmodeling/semicolons/no-grammar-semicolon-style-word-line-formats]
 
-[fixture: eventmodeling/semicolons/gwt-protected-opening-kept]
+[fixture: eventmodeling/semicolons/gwt-block-comment-semicolon-split]
 
 [fixture: eventmodeling/semicolons/metadata-across-selected-semicolon-gap-exact]
 
@@ -2129,7 +2262,9 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 ([semicolons/selected-external-semicolon-preserved-output.mmd](../tests/fixtures/eventmodeling/semicolons/selected-external-semicolon-preserved-output.mmd)):
 
 ```mmd
-eventmodeling tf 01 evt Alpha "style:#x"; rf 02 cmd Beta
+eventmodeling
+tf 01 evt Alpha "style:#x";
+rf 02 cmd Beta
 ```
 
 ### Blank lines
@@ -2143,7 +2278,8 @@ eventmodeling tf 01 evt Alpha "style:#x"; rf 02 cmd Beta
 Prettier がコードに行うのと同じです。
 普通の空白だけの行は空にします。
 data の内部は [データブロック](#data-blocks) の規則に従います。
-説明、隠れた形、ディレクティブの内部、保持する前置部分、
+説明ブロックは [Description blocks](#description-blocks) に従います。
+隠れた形、ディレクティブの内部、保持する前置部分、
 共通文の消費 LF 境界は原文どおりです。
 ただし、2 行目以降が `*` で始まるディレクティブは例外で、
 その行の先頭の空白が変わります。
@@ -2216,8 +2352,10 @@ entity Shop.Buy
 文の後続の行と、その間のコメントやディレクティブの行は、
 文より 1 段深く置きます。
 `{` が後の行にあるブロックを閉じる `}` は、文の段に置きます。
-後続の行の列の理由は、
-[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
+後続の行の列は、
+[規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所) が与えます。
+文の列に置くと、その行は別の文に読めますが、
+mermaid.js は上の文の一部として読みます。
 字下げした `data` と `note` の閉じ波括弧は拒否されるため、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の eventmodeling の形では、
 この `}` を文と同じ第 1
@@ -2229,8 +2367,9 @@ entity Shop.Buy
   中身は下のとおり保ちます。
 - 隠れた形の後の行です。
   改行と字下げは書かれたまま残します（[Hidden forms](#hidden-forms)を参照）。
-  ただし、GWT の項目を始める行と、最初より後の GWT の節を始める行は、
+  ただし、GWT の節か項目を始める行は、ディレクティブの後でも、
   決まった GWT の配置に動きます。
+  文の途中の `%%{{x}}%%` が終えるほかの行は、空白 1 つでつなぎます。
 - 複数行のディレクティブの中の行です。
   詳しくは [Global directives](#global-directives) を参照してください。
 - 閉じておらず、引数の後の改行を取り込むディレクティブを持つ文の行と、
@@ -2244,15 +2383,19 @@ entity Shop.Buy
   そのような文は書かれたまま印字します。
   詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
   を参照してください。
-- 行を空白 1 つか何も挟まずにつなぐと、行の規則が無視する `;` が変わりうる文で、
+- [Semicolons](#semicolons) が区間を書かれたまま残す文で、
   U+2028 や U+2029 があればそれより前に、なければ行のどこかに `;` を含む行です。
-  そのような文は、各区間の頭から最後の保つ `;` までを、
-  書かれたまま残すからです（[Semicolons](#semicolons)を参照）。
+  区間は、頭から最後の保つ `;` までです。
 
 構造上の分割を加えるのは決定済みの GWT 節・項目配置です。
 値、隠れた形、メタデータ、保護境界の内容は、
 [データブロック](#data-blocks) の限定的な本文の余白の変更と、
-同じ節が何も描かない本文に与える形を除いて保ちます。
+同じ節が何も描かない本文に与える形、
+[Description blocks](#description-blocks) の空白、
+[Title](#title) が定める `title` と `accDescr:` の行の連なり、
+[Accessibility lines](#accessibility-lines) が定める、
+見出しや説明ブロックと同じ行で続く `accTitle` や `accDescr`
+の前の空白を除いて保ちます。
 幅に依存する選択を避けて字句境界を明示し、行内の data に禁止 LF を足しません。
 
 [fixture: eventmodeling/long-lines/long-structural-line-no-wrap]
@@ -2261,18 +2404,17 @@ entity Shop.Buy
 [fixture: eventmodeling/long-lines/break-next-to-percent-comment]
 [fixture: eventmodeling/comments/block-opener-on-a-later-line-after-a-comment-line]
 
-[fixture: eventmodeling/description-blocks/description-opener-newline-unchanged]
+[fixture: eventmodeling/description-blocks/description-opener-newlines-joined]
 [fixture: eventmodeling/hidden-forms/hidden-frame-required-gaps]
 [fixture: eventmodeling/hidden-forms/header-inline-gwt-item-directive]
 [fixture: eventmodeling/hidden-forms/hidden-optional-owners]
 [fixture: eventmodeling/hidden-forms/gwt-required-source-and-given-hidden-gaps]
 [fixture: eventmodeling/hidden-forms/hidden-gwt-clause-item-owners]
 [fixture: eventmodeling/declarations-and-notes/entity-slash-comment-over-lines]
-[fixture: eventmodeling/long-lines/later-line-of-a-joined-semicolon-stretch-kept]
-[fixture: eventmodeling/long-lines/later-line-holding-a-semicolon-deeper]
-[fixture: eventmodeling/long-lines/later-line-after-a-joined-semicolon-stretch-deeper]
+[fixture: eventmodeling/long-lines/later-line-of-a-joinable-semicolon-statement-kept]
+[fixture: eventmodeling/long-lines/later-line-after-a-directive-of-a-semicolon-statement-kept]
 [test: a later line after a `%%` comment after U+2028 inside a statement of an eventmodeling diagram stands one level deeper]
-[test: a later line whose `;` follows U+2028 in an eventmodeling statement that joining could change stands one level deeper]
+[test: a later line after a comment, before U+2028, in an eventmodeling statement with `style:` and a `;` on lines of their own stands one level deeper]
 [fixture:
 eventmodeling/declarations-and-notes/header-inline-multiline-directive]
 [fixture:
@@ -2288,10 +2430,11 @@ eventmodeling/long-lines/later-lines-before-an-unclosed-directive-and-a-semicolo
 [fixture:
 eventmodeling/long-lines/later-lines-of-a-statement-with-a-directive-between-semicolons-kept]
 [fixture: eventmodeling/long-lines/later-lines-of-a-statement-with-semicolons-apart-deeper]
-[test: a later line whose `;` comes before U+2028 in an eventmodeling statement that joining could change stays where it is written]
+[test: a line of an eventmodeling statement that joining could change, before U+2028, stays where it is written]
 [test: an eventmodeling statement with a `;` that the line rule ignores and U+2028 after it is printed as written]
 [test: an eventmodeling statement with a `;` that the line rule ignores and U+2029 after it is printed as written]
-[test: a later line whose `;` comes before U+2029 in an eventmodeling statement that joining could change stays where it is written]
+[test: a later line after a comment, whose `;` comes before U+2028, stands one level deeper in an eventmodeling statement]
+[test: a later line after a comment, whose `;` comes before U+2029, stands one level deeper in an eventmodeling statement]
 
 [fixture: eventmodeling/long-lines/safe-structural-wrapping-alternate]
 
@@ -2406,8 +2549,9 @@ mermaid.js は `\r\n` と単独の `\r` を `\n` と同じ改行として読む�
 Db は変わりません。
 詳しくは [行末](./compatibility.ja.md#行末) を参照してください。
 普通の図固有の Unicode 隙間は部品の規則で整えます。
-共通値と行コメントの LS・PS、ブロックの閉じの先読みとしての役割は保ちます。
-消費される LF とは交換できません。
+共通値と行コメントの LS・PS は保ちます。
+data ブロックの `}` の後ろでは、
+空白やタブと同じく残しません（詳しくは [Data boundaries](#data-boundaries)）。
 Unicode の値の端の空白も除きません。
 eventmodeling 図の `accTitle:` の行末の NBSP（U+00A0）は、書かれたまま残します。
 NBSP（U+00A0）を空白に置き換えても、消しても、
@@ -2429,7 +2573,7 @@ Prettier の先頭 BOM の扱いは既存の制限に従います。
 
 [test: eventmodeling/line-terminators-and-unicode/ls-ps-description-value-kept]
 
-[test: eventmodeling/line-terminators-and-unicode/block-ls-boundary-stays-outside-value]
+[test: eventmodeling/line-terminators-and-unicode/block-ls-boundary-becomes-line-feed]
 
 [test: eventmodeling/line-terminators-and-unicode/common-unicode-edges-kept]
 
@@ -2506,9 +2650,11 @@ mermaid.js は、読む前にテキストへ LF を足します。
 詳しくは [テキストの終わり](../../spec/docs/common.ja.md#テキストの終わり)
 を参照してください。
 末尾の LF はすでに読む文字です。
-data の閉じの空白と保護原文は字句上の終端を保ち、
+保護原文は字句上の終端を保ち、
+data ブロックの閉じの後の空白とタブは残しません（詳しくは
+[Data boundaries](#data-boundaries)）。
 閉じていないディレクティブの後にも、テキストは改行 1 つで終わります。
-共有の末尾方針に揃えつつ、ブロック終端トークンの先読みの変更を避けます。
+共有の末尾方針に揃えます。
 
 [fixture: eventmodeling/final-newline/final-common-line-newline]
 [fixture: eventmodeling/final-newline/final-blank-run-removed]
@@ -2517,7 +2663,7 @@ data の閉じの空白と保護原文は字句上の終端を保ち、
 
 [fixture: eventmodeling/final-newline/final-hidden-closer-padding-dropped]
 
-[fixture: eventmodeling/final-newline/final-block-padding-kept]
+[fixture: eventmodeling/final-newline/final-block-padding-dropped]
 
 [fixture: eventmodeling/final-newline/hidden-eof-with-no-lf-gets-lf]
 

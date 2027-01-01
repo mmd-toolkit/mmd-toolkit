@@ -6,11 +6,7 @@ import type {
   AgentflowGlobalStatement,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
-import {
-  type GraphLayouts,
-  graphStatementLayout,
-  holdsCommentDirectionOnLaterLine,
-} from "./graph-kept-lines.ts"
+import { type GraphLayouts, graphStatementLayout } from "./graph-kept-lines.ts"
 import { printAtoms } from "./atoms.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
 import {
@@ -43,12 +39,17 @@ import {
   findSemicolonsIgnoredUpTo,
   findSemicolonsReadFrom,
   findNeededEndAfterSemicolon,
+  holdsErasedClick,
   isDroppedAtTopLevel,
   isEmptyDescriptionBlock,
   layoutStatement,
   layoutContainerHeader,
 } from "./agentflow-layout.ts"
 import { endsWithSpaceOrTab, includesLineSeparator } from "./gap.ts"
+import {
+  findLayoutEnd,
+  printsStatementAsWritten,
+} from "./graph-written-statements.ts"
 import { type TextEdit, keptAsWritten } from "./layout.ts"
 import {
   layoutGraphHeader as layoutHeader,
@@ -67,28 +68,14 @@ import type { Source } from "./source.ts"
 export const agentflowLayouts: GraphLayouts<AgentflowStatement> =
   graphStatementLayout<AgentflowStatement>(
     findAgentflowKeptLines,
-    (source, statement, nested, read) => {
-      const classified = classifyAgentflowStatement(statement)
-      if (classified.kind === "container") {
-        const container = classified.statement
-        return layoutContainerHeader(
-          source,
-          container,
-          findContainerHeaderEnd(source, container),
-          read,
-        )
-      }
-      const end = findPrintedEnd(source, statement)
-      if (
-        holdsCommentDirectionOnLaterLine(
-          source,
-          [statement.range[0], end],
-          findAgentflowKeptLines(source).verbatim,
-        )
-      ) {
+    (source, statement, read) => {
+      const end = findLayoutEnd(source, statement)
+      if (printsStatementAsWritten(source, statement))
         return keptAsWritten(statement.range[0], end)
-      }
-      return layoutStatement(source, classified.statement, end, nested, read)
+      const classified = classifyAgentflowStatement(statement)
+      return classified.kind === "container"
+        ? layoutContainerHeader(source, classified.statement, end, read)
+        : layoutStatement(source, classified.statement, end, read)
     },
     // The text with the `:` must parse as the printed lines do. A `;` that the
     // line rule would ignore once the line ends after the block separates its
@@ -172,7 +159,7 @@ export function printAgentflow(
   const depth = depthOf(path)
   const layout = formatDataBlocks(
     source,
-    agentflowLayouts.layout(source, statement, depth > 1),
+    agentflowLayouts.layout(source, statement),
     statement.range,
     {
       kept: findAgentflowKeptLines(source),
@@ -249,14 +236,20 @@ function printContainer(
     },
     {
       ...agentflowBlockRules(source, options),
+      openingStatement: container,
       keepsOpeningLine: keepsContainerOpeningLine(source, headerEnd),
+      // So do the headings of a `flow` and a `global`, which open the block.
+      trimsAfterSemicolon: (last, opensBlock) =>
+        last === undefined
+          ? opensBlock
+          : last.type === "AgentflowConnectorStatement",
     },
   )
   const headerDoc = printAtoms(
     source,
     formatDataBlocks(
       source,
-      agentflowLayouts.layout(source, container, depth > 1),
+      agentflowLayouts.layout(source, container),
       [container.range[0], headerEnd],
       {
         kept: findAgentflowKeptLines(source),
@@ -292,6 +285,7 @@ function agentflowBlockRules(
 ): BlockRules<AgentflowStatement> {
   return {
     kept: agentflowLayouts.blockKeptLines(source),
+    lineEndStatementOf: (statement) => statement,
     editsBefore: agentflowLayouts.editsBefore,
     ...agentflowStretchRules(source),
     endsWithPrintedSpace: (statement) => endsWithBlankName(source, statement),
@@ -323,6 +317,9 @@ function agentflowBlockRules(
       ) && agentflowLayouts.spacingChangesIgnored(source, from, to),
     neededEndAfterSemicolon: (statement) =>
       findNeededEndAfterSemicolon(source, statement),
+    // The heading of a `connector` ends at such a `;` (docs/agentflow.md,
+    // Names and headings).
+    trimsAfterSemicolon: (last) => last?.type === "AgentflowConnectorStatement",
     // A statement printed as written can start on a line that is split, whose
     // `;` mermaid.js then reads (docs/agentflow.md, Names and headings).
     writtenReplacements: (statement, stretchStart) =>
@@ -339,28 +336,6 @@ function agentflowBlockRules(
     keepsDirectiveLinesUnindented: false,
     rejectsLineRightAfter: holdsErasedClick,
     removedBeforeLines: isEmptyDescriptionBlock,
-  }
-}
-
-/**
- * Whether a click statement holds an erased `click`: mermaid.js rejects the
- * text if the line right after it holds a statement, the `end` of a container,
- * or whitespace only, unless one whitespace character, or one whitespace
- * character and a `;`, ends the statement on its line. It removes a directive
- * and a closed empty description block before it reads the lines, so a line of
- * only a directive or of only such a block that stands indented right after it
- * would be a line of whitespace only (docs/agentflow.md, Click statements).
- */
-function holdsErasedClick(statement: AgentflowStatement): boolean {
-  switch (statement.type) {
-    case "AgentflowClickUrlStatement":
-      return [...statement.textBeforeUrl, ...statement.textBeforeTooltip].some(
-        (text) => text.kind === "click",
-      )
-    case "AgentflowClickCallbackStatement":
-      return statement.textBeforeTooltip.some((text) => text.kind === "click")
-    default:
-      return false
   }
 }
 

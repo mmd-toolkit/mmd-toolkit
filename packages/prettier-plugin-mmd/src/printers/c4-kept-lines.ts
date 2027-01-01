@@ -13,6 +13,7 @@ import {
   lineEndOf,
   lineStartOf,
   semicolonSegmentEnd,
+  takesDirectivesOnOwnLine,
 } from "./kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
 import { expectToken } from "./layout.ts"
@@ -26,6 +27,7 @@ import {
   findTriviaAt,
   findTriviaBetween,
   isCommentLine,
+  isInlineWhitespace,
   isLineSeparator,
   isWhitespace,
   isStructural,
@@ -68,6 +70,7 @@ export function findC4KeptLines(source: Source, indents: boolean): KeptLines {
   const joined = new Set(findLinesWithOwnSemicolons(source))
   /** The lines of an `accTitle:` and an `accDescr:`, which drop their last whitespace. */
   const textLines = new Set<number>()
+  const textStatements: C4Statement[] = []
   /**
    * The parts of the text that a directive can stand inside of: each call and
    * text, and each boundary up to its `{`.
@@ -80,8 +83,10 @@ export function findC4KeptLines(source: Source, indents: boolean): KeptLines {
       if (
         statement.type === "C4AccTitleStatement" ||
         statement.type === "C4AccDescrStatement"
-      )
+      ) {
         textLines.add(lineStartOf(source, statement.range[0]))
+        textStatements.push(statement)
+      }
       if (statement.type !== "C4BoundaryStatement") units.push(statement.range)
       else {
         // Up to the first structural `{`, which can open an empty description
@@ -106,7 +111,14 @@ export function findC4KeptLines(source: Source, indents: boolean): KeptLines {
 
   visit(diagram.body)
   const unjoined = findC4LinesEndedAfterBraces(source, indents)
-  const verbatim = findLinesEndedBySemicolon(source, textLines, unjoined)
+  const verbatim = findLinesEndedBySemicolon(
+    source,
+    textLines,
+    new Set([
+      ...unjoined,
+      ...findC4TextLinesEndedBeforeComments(source, textStatements, indents),
+    ]),
+  )
   const nonDirectiveTokens = source.root.tokens.filter(
     (token) => token.type !== "Directive",
   )
@@ -121,6 +133,24 @@ export function findC4KeptLines(source: Source, indents: boolean): KeptLines {
       (token) => token.range[0] >= line,
     )
     const next = nonDirectiveTokens[first]
+    // The directives between the `{` of a boundary and its first statement, on
+    // one line, are printed on a line of their own (docs/compatibility.md,
+    // Directives between two statements), so they keep nothing together.
+    const previous =
+      nonDirectiveTokens[
+        findFirstIndex(
+          nonDirectiveTokens,
+          (token) => token.range[1] > directive.range[0],
+        ) - 1
+      ]
+    if (
+      previous !== undefined &&
+      previous.range[1] > line &&
+      previous.value === "{" &&
+      opensBoundary(source, diagram.body, previous) &&
+      takesDirectivesOnOwnLine(source, directive.range[0])
+    )
+      continue
     // Directive removal supplies no separator. Keep same-line neighbours
     // together while their layouts still format ordinary structural gaps
     // (docs/c4.md, Directives and Argument spacing). A directive that only
@@ -165,6 +195,38 @@ function findC4LinesEndedAfterBraces(
       c4SeparatorBeforeComment(source, comment.range[0], indents) !== undefined
     )
       lines.add(lineStartOf(source, start))
+  }
+  return lines
+}
+
+/**
+ * The lines of the `accTitle:` and `accDescr:` statements where the printer
+ * prints a line break in place of the U+2028 or U+2029 that ends the statement
+ * before a comment, so the line ends as printed where the character stands
+ * (docs/compatibility.md, Lines that hold a `;`).
+ */
+function findC4TextLinesEndedBeforeComments(
+  source: Source,
+  statements: readonly C4Statement[],
+  indents: boolean,
+): ReadonlySet<number> {
+  const lines = new Set<number>()
+  for (const statement of statements) {
+    const end = semicolonSegmentEnd(source, statement.range[1] - 1)
+    let separator = end
+    while (isInlineWhitespace(source.text[separator])) separator++
+    if (!isLineSeparator(source.text[separator])) continue
+    const next = findStructuralToken(source, end)
+    const beforeStatement = next !== undefined
+    const nextStart = next?.range[0] ?? source.text.length
+    if (
+      findTriviaBetween(source, separator, nextStart).some(
+        (item) => item.type !== "Directive",
+      ) &&
+      c4KeptGapEnd(source, end, nextStart, beforeStatement, indents) ===
+        undefined
+    )
+      lines.add(lineStartOf(source, statement.range[0]))
   }
   return lines
 }

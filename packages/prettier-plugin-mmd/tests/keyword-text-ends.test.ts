@@ -96,7 +96,7 @@ const titleEndsDroppedExamples: readonly (readonly [string, string, string])[] =
     [
       "a no-break space and U+3000 at both ends of the title of a radar chart",
       "radar-beta\ntitle \u00a0\u3000T\u3000\u00a0\naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title T\n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  title T\n  axis a, b\n  curve c {1, 2}\n",
     ],
     [
       "a no-break space and U+3000 at both ends of the title of a packet diagram",
@@ -244,7 +244,7 @@ const titleTypes: readonly TitleType[] = [
     name: "a radar chart",
     group: "langium",
     input: "radar-beta\ntitle {title}\naxis a, b\ncurve c{1, 2}\n",
-    output: "radar-beta\n  title {title}\n  axis a, b\n  curve c{1, 2}\n",
+    output: "radar-beta\n  title {title}\n  axis a, b\n  curve c {1, 2}\n",
   },
   {
     name: "a packet diagram",
@@ -581,9 +581,9 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     written: "T%%{x}%%%%{y}%%  ",
     printed: {
       langium: "T %%{x}%%%%{y}%%",
-      quadrant: "T%%{x}%%%%{y}%%",
+      quadrant: "T %%{x}%%%%{y}%%",
       gantt: "T %%{x}%%%%{y}%%",
-      venn: "T%%{x}%%%%{y}%%",
+      venn: "T %%{x}%%%%{y}%%",
       c4: "T %%{x}%%%%{y}%%",
     },
   },
@@ -1042,7 +1042,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     'pie\ntitle T%%{x\n"a": 1\n',
-    'pie\n  title T%%{x\n"a": 1\n',
+    'pie\n  title T %%{x\n"a": 1\n',
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -1077,42 +1077,42 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, before a statement",
     "radar-beta\ntitle T  %%{x\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a tab before a directive that is not closed in a title, before a statement",
     "radar-beta\ntitle T\u0009%%{x\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u0009%%{x\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u0009%%{x\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, before a statement",
     "radar-beta\ntitle T\u00a0%%{x\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u00a0%%{x\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u00a0%%{x\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+3000 before a directive that is not closed in a title, before a statement",
     "radar-beta\ntitle T\u3000%%{x\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u3000%%{x\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u3000%%{x\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "U+2003 before a directive that is not closed in a title, before a statement",
     "radar-beta\ntitle T\u2003%%{x\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u2003%%{x\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T\u2003%%{x\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, before a statement",
     "radar-beta\ntitle T  %%{x  y\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x  y\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T  %%{x  y\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a directive that is not closed after a space in a title",
     "radar-beta\ntitle T %%{x\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T %%{x\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T %%{x\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a directive that is not closed touching the text of a title",
     "radar-beta\ntitle T%%{x\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T%%{x\naxis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title T%%{x\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -1392,7 +1392,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     "cynefin-beta\ntitle T%%{x\n",
-    "cynefin-beta\n  title T%%{x\n",
+    "cynefin-beta\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -1462,7 +1462,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     'treemap-beta\ntitle T%%{x\n"A": 1\n',
-    'treemap\ntitle T%%{x\n"A": 1\n',
+    'treemap\ntitle T %%{x\n"A": 1\n',
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -1602,7 +1602,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     "treeView-beta\ntitle T%%{x\nroot\n",
-    "treeView-beta\n  title T%%{x\nroot\n",
+    "treeView-beta\n  title T %%{x\nroot\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -1672,7 +1672,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     "info\ntitle T%%{x\n",
-    "info\n  title T%%{x\n",
+    "info\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -1882,7 +1882,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     "gantt\ntitle T%%{x\n",
-    "gantt\n  title T%%{x\n",
+    "gantt\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -1952,7 +1952,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     "journey\ntitle T%%{x\n",
-    "journey\n  title T%%{x\n",
+    "journey\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -2022,7 +2022,7 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "a directive that is not closed touching the text of a title",
     "timeline\ntitle T%%{x\n",
-    "timeline\n  title T%%{x\n",
+    "timeline\n  title T %%{x\n",
   ],
   [
     "two spaces before a directive that is not closed in a title, at the end of the text",
@@ -3022,9 +3022,9 @@ describe("the accDescription of a C4 diagram with a comment or a directive", () 
 
 /**
  * The spaces and tabs before the first colon of a task of a user journey are
- * left out; a task with another whitespace character among them stays as
- * written (docs/compatibility.md, Texts after a keyword that are drawn the
- * same).
+ * left out. Where another whitespace character stands among them, it is kept,
+ * and each run of spaces and tabs beside it is one space (docs/compatibility.md,
+ * Texts after a keyword that are drawn the same).
  */
 const journeyTaskColonExamples: readonly (readonly [string, string, string])[] =
   [
@@ -3036,7 +3036,7 @@ const journeyTaskColonExamples: readonly (readonly [string, string, string])[] =
     [
       "a tab, a no-break space, and a space before the first colon of a task of a user journey",
       "journey\nsection S\nMake tea\t\u00a0 : 5: Me\n",
-      "journey\n  section S\n    Make tea\t\u00a0 : 5: Me\n",
+      "journey\n  section S\n    Make tea \u00a0 : 5: Me\n",
     ],
   ]
 
@@ -3668,6 +3668,42 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "without",
     "without",
   ],
+  [
+    "without",
+    "without",
+    "spaced",
+    "without",
+    "without",
+    "without",
+    "spaced",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+  ],
+  [
+    "without",
+    "without",
+    "spaced",
+    null,
+    null,
+    null,
+    null,
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
+  ],
 ]
 
 const directiveHoldingKinds: readonly (readonly [
@@ -3736,8 +3772,8 @@ const directiveHoldingKinds: readonly (readonly [
     17,
     false,
     "radar-beta\ntitle {line}\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title {line}\n  axis a, b\n  curve c{1, 2}\n",
-    "radar-beta\n  title {line}\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  title {line}\n  axis a, b\n  curve c {1, 2}\n",
+    "radar-beta\n  title {line}\n  axis a, b\n  curve c {1, 2}\n",
     "",
     [
       "T %%{x}%%",
@@ -3753,8 +3789,8 @@ const directiveHoldingKinds: readonly (readonly [
     17,
     false,
     "radar-beta\naccTitle: {line}\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accTitle: {line}\n  axis a, b\n  curve c{1, 2}\n",
-    "radar-beta\n  accTitle: {line}\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accTitle: {line}\n  axis a, b\n  curve c {1, 2}\n",
+    "radar-beta\n  accTitle: {line}\n  axis a, b\n  curve c {1, 2}\n",
     "",
     [
       "T %%{x}%%",
@@ -3770,8 +3806,8 @@ const directiveHoldingKinds: readonly (readonly [
     17,
     false,
     "radar-beta\naccDescr: {line}\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  accDescr: {line}\n  axis a, b\n  curve c{1, 2}\n",
-    "radar-beta\n  accDescr: {line}\n  axis a, b\n  curve c{1, 2}\n",
+    "radar-beta\n  accDescr: {line}\n  axis a, b\n  curve c {1, 2}\n",
+    "radar-beta\n  accDescr: {line}\n  axis a, b\n  curve c {1, 2}\n",
     "",
     [
       "T %%{x}%%",
@@ -4294,7 +4330,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a quadrant chart with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "quadrantChart\naccDescr: {line}\nx-axis L --> R\ny-axis B --> T\nA: [0.5, 0.5]\n",
     "quadrantChart\n  accDescr: {line}\n  x-axis L --> R\n  y-axis B --> T\n  A: [0.5, 0.5]\n",
@@ -4328,7 +4364,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a Gantt chart with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "gantt\naccDescr: {line}\n",
     "gantt\n  accDescr: {line}\n",
@@ -4362,7 +4398,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a user journey with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "journey\naccDescr: {line}\n",
     "journey\n  accDescr: {line}\n",
@@ -4379,7 +4415,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accTitle: of a timeline with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "timeline\naccTitle: {line}\n",
     "timeline\n  accTitle: {line}\n",
@@ -4396,7 +4432,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a timeline with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "timeline\naccDescr: {line}\n",
     "timeline\n  accDescr: {line}\n",
@@ -4430,7 +4466,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a sequence diagram with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "sequenceDiagram\naccDescr: {line}\nA->>B: x\n",
     "sequenceDiagram\n  accDescr: {line}\n  A ->> B: x\n",
@@ -4447,7 +4483,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accTitle: of a C4 diagram with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     'C4Context\naccTitle: {line}\nPerson(a,"A")\n',
     'C4Context\n  accTitle: {line}\n  Person(a, "A")\n',
@@ -4464,7 +4500,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescr: of a C4 diagram with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     'C4Context\naccDescr: {line}\nPerson(a,"A")\n',
     'C4Context\n  accDescr: {line}\n  Person(a, "A")\n',
@@ -4481,7 +4517,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "a last event of a timeline with a directive that holds a line break or a semicolon",
-    4,
+    1,
     false,
     "timeline\n2020 : {line}\n",
     "timeline\n  2020 : {line}\n",
@@ -4490,7 +4526,7 @@ const directiveHoldingKinds: readonly (readonly [
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%%  T",
+      "%%{x}%% T",
       "T  %%{x}%%  %% c",
       "T  %%{x}%%%% c",
       "%%{x}%% T",
@@ -4583,7 +4619,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the axis format of a Gantt chart with a directive that holds a line break or a semicolon",
-    5,
+    1,
     false,
     "gantt\naxisFormat {line}\n",
     "gantt\n  axisFormat {line}\n",
@@ -4634,7 +4670,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the accDescription of a C4 diagram with a directive that holds a line break or a semicolon",
-    7,
+    1,
     false,
     'C4Context\naccDescription {line}\nPerson(a,"A")\n',
     'C4Context\n  accDescription {line}\n  Person(a, "A")\n',
@@ -4702,7 +4738,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the text of an ishikawa literal with a directive that holds a line break or a semicolon",
-    10,
+    22,
     false,
     "ishikawa\n  R\n    {line}\n",
     "ishikawa\n  R\n    {line}\n",
@@ -4770,7 +4806,7 @@ const directiveHoldingKinds: readonly (readonly [
   ],
   [
     "the second description of a state alias with a directive that holds a line break or a semicolon",
-    13,
+    21,
     false,
     'stateDiagram-v2\nstate "d" as A : {line}\n',
     'stateDiagram-v2\n  state "d" as A : {line}\n',
@@ -4797,7 +4833,7 @@ const directiveHoldingKinds: readonly (readonly [
       "%%{x}%%",
       "%%{x}%%",
       "%%{x}%%",
-      "%%{x}%%  %% c  ",
+      "%%{x}%%  %% c",
       "%%{x}%% %% c",
       "%%{x}%%",
     ],
@@ -5134,8 +5170,8 @@ const titleStatementTypes = [
     header: "radar-beta",
     printedHeader: "radar-beta",
     indent: "  ",
-    statement: "axis a, b\ncurve c{1, 2}",
-    printedStatement: "  axis a, b\n  curve c{1, 2}\n",
+    statement: "axis a, b\ncurve c {1, 2}",
+    printedStatement: "  axis a, b\n  curve c {1, 2}\n",
     group: "langium",
   },
   {
@@ -5293,7 +5329,9 @@ const titleStatementTypes = [
  * `{S}` for the printed statement and `{S0}` for it without the indent of its
  * first line (a `null` tail is given by `otherTail` and `c4Tail`). The info
  * diagram rejects a statement after an empty line, a line of spaces, or a line
- * of a directive.
+ * of a directive. A treemap and a treeView reject the text with a line break in
+ * place of the U+2028 or U+2029 where no statement follows lines of whitespace
+ * (`rejectedAsALineBreak`).
  */
 const titleFollowRows = [
   {
@@ -5329,9 +5367,9 @@ const titleFollowRows = [
         c4Tail: null,
       },
     ],
-    moved: { langium: true, treeView: false, quadrant: false, other: false },
+    moved: { langium: true, treeView: true, quadrant: false, other: false },
     oneSpace: false,
-    unstableInATreemap: true,
+    unstableInATreemap: false,
   },
   {
     name: "U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a comment line",
@@ -5381,9 +5419,9 @@ const titleFollowRows = [
         c4Tail: null,
       },
     ],
-    moved: { langium: true, treeView: false, quadrant: false, other: false },
+    moved: { langium: true, treeView: true, quadrant: false, other: false },
     oneSpace: false,
-    unstableInATreemap: true,
+    unstableInATreemap: false,
   },
   {
     name: "U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a line of spaces",
@@ -5391,12 +5429,13 @@ const titleFollowRows = [
       {
         text: "   \n",
         tail: "   \n",
+        rejectedAsALineBreak: true,
         rejectedByInfo: false,
         otherTail: null,
         c4Tail: null,
       },
     ],
-    moved: { langium: false, treeView: false, quadrant: true, other: false },
+    moved: { langium: true, treeView: true, quadrant: true, other: false },
     oneSpace: false,
     unstableInATreemap: false,
   },
@@ -5411,7 +5450,7 @@ const titleFollowRows = [
         c4Tail: null,
       },
     ],
-    moved: { langium: false, treeView: false, quadrant: false, other: false },
+    moved: { langium: true, treeView: true, quadrant: false, other: false },
     oneSpace: false,
     unstableInATreemap: false,
   },
@@ -5426,7 +5465,7 @@ const titleFollowRows = [
         c4Tail: null,
       },
     ],
-    moved: { langium: true, treeView: false, quadrant: false, other: false },
+    moved: { langium: true, treeView: true, quadrant: false, other: false },
     oneSpace: false,
     unstableInATreemap: false,
   },
@@ -5441,9 +5480,9 @@ const titleFollowRows = [
         c4Tail: null,
       },
     ],
-    moved: { langium: true, treeView: false, quadrant: false, other: false },
+    moved: { langium: true, treeView: true, quadrant: false, other: false },
     oneSpace: false,
-    unstableInATreemap: true,
+    unstableInATreemap: false,
   },
   {
     name: "U+2028 and U+2029 before the directive of a title of a directive and a comment only, by what follows the title: a line of a directive after a space, alone or then a statement",
@@ -5451,6 +5490,7 @@ const titleFollowRows = [
       {
         text: " %%{y}%%\n",
         tail: " %%{y}%%\n",
+        rejectedAsALineBreak: true,
         rejectedByInfo: false,
         otherTail: null,
         c4Tail: null,
@@ -5463,7 +5503,7 @@ const titleFollowRows = [
         c4Tail: null,
       },
     ],
-    moved: { langium: false, treeView: false, quadrant: false, other: false },
+    moved: { langium: true, treeView: true, quadrant: false, other: false },
     oneSpace: false,
     unstableInATreemap: false,
   },
@@ -5573,9 +5613,15 @@ describe("a U+2028 or U+2029 before the directive of a title of a directive and 
                 let expected: string
                 if (row.moved[type.group]) {
                   // The moved form prints the text as if the U+2028 were a line break.
-                  expected = await formatMermaid(
-                    input.replace(` ${character}${gap}`, "\n"),
-                  )
+                  // A treeView indents the line of the directive and the comment
+                  // (docs/treeview.md, Comments).
+                  expected =
+                    (type.name === "a treemap" || type.name === "a treeView") &&
+                    "rejectedAsALineBreak" in follow
+                      ? `${type.printedHeader}\n${type.indent}title\n${type.name === "a treeView" ? type.indent : ""}${touching && type.name === "a treeView" ? "%%{x}%%%% c" : "%%{x}%% %% c"}\n${follow.text.includes("%%{y}%%") ? "%%{y}%%\n" : ""}`
+                      : await formatMermaid(
+                          input.replace(` ${character}${gap}`, "\n"),
+                        )
                 } else {
                   const tail =
                     (isC4 ? follow.c4Tail : null) ??
@@ -5683,7 +5729,7 @@ function named(characters: readonly string[]) {
 function radarLineLast(line: string, written: string, printed: string) {
   return {
     input: `radar-beta\naxis a, b\ncurve c{1, 2}\n${line} ${written}\n`,
-    output: `radar-beta\n  axis a, b\n  curve c{1, 2}\n  ${line} ${printed}\n`,
+    output: `radar-beta\n  axis a, b\n  curve c {1, 2}\n  ${line} ${printed}\n`,
   }
 }
 
@@ -5759,7 +5805,7 @@ describe("a U+2029 between the text of a title and a directive", () => {
   it("a radar chart: a U+2029 between the text and a directive that ends a title", async () => {
     await expectKept(
       "radar-beta\ntitle T\u2029%%{x}%%\naxis a, b\ncurve c{1, 2}\n",
-      "radar-beta\n  title T %%{x}%%\n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  title T %%{x}%%\n  axis a, b\n  curve c {1, 2}\n",
     )
   })
 })
@@ -5779,7 +5825,7 @@ const radarCommentCases = [
     input: (separator: string) =>
       `radar-beta\ntitle T${separator}%% c\n\naxis a, b\ncurve c{1, 2}\n`,
     output: () =>
-      "radar-beta\n  title T\n  %% c\n\n  axis a, b\n  curve c{1, 2}\n",
+      "radar-beta\n  title T\n  %% c\n\n  axis a, b\n  curve c {1, 2}\n",
   },
   {
     name: "a radar chart: a title, U+2028 or U+2029, a comment, and a statement with no empty line between",
@@ -5787,7 +5833,7 @@ const radarCommentCases = [
     input: (separator: string) =>
       `radar-beta\ntitle T${separator}%% c\naxis a, b\ncurve c{1, 2}\n`,
     output: (separator: string) =>
-      `radar-beta\n  title T${separator}%% c\naxis a, b\n  curve c{1, 2}\n`,
+      `radar-beta\n  title T${separator}%% c\naxis a, b\n  curve c {1, 2}\n`,
   },
   {
     name: "a radar chart: a title that ends with a `;`, U+2028 or U+2029, a comment, and a statement with no empty line between",
@@ -5795,23 +5841,23 @@ const radarCommentCases = [
     input: (separator: string) =>
       `radar-beta\ntitle T;${separator}%% c\naxis a, b\ncurve c{1, 2}\n`,
     output: (separator: string) =>
-      `radar-beta\n  title T;${separator}%% c\naxis a, b\n  curve c{1, 2}\n`,
+      `radar-beta\n  title T;${separator}%% c\naxis a, b\n  curve c {1, 2}\n`,
   },
   {
     name: "a radar chart: a title that ends with a `;`, U+2029, a comment, and an empty line",
     separators: ["\u2029"],
     input: (separator: string) =>
       `radar-beta\ntitle T;${separator}%% c\n\naxis a, b\ncurve c{1, 2}\n`,
-    output: (separator: string) =>
-      `radar-beta\n  title T;${separator}%% c\n\n  axis a, b\n  curve c{1, 2}\n`,
+    output: () =>
+      `radar-beta\n  title T;\n  %% c\n\n  axis a, b\n  curve c {1, 2}\n`,
   },
   {
     name: "a radar chart: a title that ends with a `;`, U+2029, and a comment at the end of the text",
     separators: ["\u2029"],
     input: (separator: string) =>
       `radar-beta\naxis a, b\ncurve c{1, 2}\ntitle T;${separator}%% c\n`,
-    output: (separator: string) =>
-      `radar-beta\n  axis a, b\n  curve c{1, 2}\n  title T;${separator}%% c\n`,
+    output: () =>
+      `radar-beta\n  axis a, b\n  curve c {1, 2}\n  title T;\n  %% c\n`,
   },
 ]
 
@@ -5832,7 +5878,7 @@ describe.each(radarLines)("a radar chart with the %s line", (line) => {
     async ({ separator }) => {
       await expectKept(
         `radar-beta\naxis a, b\ncurve c{1, 2}\n${line} T${separator}%% c\n`,
-        `radar-beta\n  axis a, b\n  curve c{1, 2}\n  ${line} T\n  %% c\n`,
+        `radar-beta\n  axis a, b\n  curve c {1, 2}\n  ${line} T\n  %% c\n`,
       )
     },
   )
@@ -5933,32 +5979,32 @@ const semicolonThenSeparatorRows: readonly {
   {
     name: "U+2028 after an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;\u2028",
-    accTitle: "a   b style:#x;",
-    accDescr: "a b style:#x;",
+    accTitle: "a   b style:#x",
+    accDescr: "a b style:#x",
   },
   {
     name: "U+2029 after an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;\u2029",
-    accTitle: "a   b style:#x;",
-    accDescr: "a b style:#x;",
+    accTitle: "a   b style:#x",
+    accDescr: "a b style:#x",
   },
   {
     name: "spaces beside U+2028 after an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;  \u2028  ",
-    accTitle: "a   b style:#x;",
-    accDescr: "a b style:#x;",
+    accTitle: "a   b style:#x",
+    accDescr: "a b style:#x",
   },
   {
     name: "a directive and U+2028 after an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;  %%{x}%%\u2028",
-    accTitle: "a   b style:#x; %%{x}%%",
-    accDescr: "a b style:#x; %%{x}%%",
+    accTitle: "a   b style:#x %%{x}%%",
+    accDescr: "a b style:#x %%{x}%%",
   },
   {
     name: "U+2028 and a directive after an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;\u2028 %%{x}%%",
-    accTitle: "a   b style:#x; %%{x}%%",
-    accDescr: "a b style:#x; %%{x}%%",
+    accTitle: "a   b style:#x %%{x}%%",
+    accDescr: "a b style:#x %%{x}%%",
   },
   {
     name: "a directive before an ignored semicolon and U+2028 at the end of an accessibility line",
@@ -6025,20 +6071,20 @@ const semicolonThenSeparatorRows: readonly {
   {
     name: "U+2028, a directive, and spaces after an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;\u2028  %%{x}%%  ",
-    accTitle: "a   b style:#x; %%{x}%%",
-    accDescr: "a b style:#x; %%{x}%%",
+    accTitle: "a   b style:#x %%{x}%%",
+    accDescr: "a b style:#x %%{x}%%",
   },
   {
     name: "U+2029, a directive, and spaces after an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;\u2029  %%{x}%%  ",
-    accTitle: "a   b style:#x; %%{x}%%",
-    accDescr: "a b style:#x; %%{x}%%",
+    accTitle: "a   b style:#x %%{x}%%",
+    accDescr: "a b style:#x %%{x}%%",
   },
   {
     name: "spaces, U+2029, two directives, and spaces after an ignored semicolon at the end of an accessibility line",
     written: "a   b style:#x  ;  \u2029  %%{x}%%  %%{y}%%  ",
-    accTitle: "a   b style:#x; %%{x}%% %%{y}%%",
-    accDescr: "a b style:#x; %%{x}%% %%{y}%%",
+    accTitle: "a   b style:#x %%{x}%% %%{y}%%",
+    accDescr: "a b style:#x %%{x}%% %%{y}%%",
   },
   {
     name: "U+2028, a directive, and spaces after another semicolon and an ignored semicolon at the end of an accessibility line",
@@ -6150,7 +6196,7 @@ const semicolonLineTypes: readonly {
     type: "a radar chart",
     header: "radar-beta",
     indent: "  ",
-    body: ["axis a, b", "curve c{1, 2}"],
+    body: ["axis a, b", "curve c {1, 2}"],
     keywords: semicolonLineKeywords,
   },
   {
@@ -6291,9 +6337,9 @@ const semicolonNoBreakSpaceRows: readonly {
   {
     name: "a no-break space between an ignored semicolon and a directive",
     written: "a   b style:#x  ;\u00a0%%{y}%%",
-    title: "a b style:#x; %%{y}%%",
-    accTitle: "a   b style:#x; %%{y}%%",
-    accDescr: "a b style:#x; %%{y}%%",
+    title: "a b style:#x %%{y}%%",
+    accTitle: "a   b style:#x %%{y}%%",
+    accDescr: "a b style:#x %%{y}%%",
   },
   {
     name: "a directive before an ignored semicolon, and a no-break space between it and a directive",
@@ -6312,9 +6358,9 @@ const semicolonNoBreakSpaceRows: readonly {
   {
     name: "a no-break space after an ignored semicolon at the end of a line",
     written: "a   b style:#x  ;\u00a0",
-    title: "a b style:#x;",
-    accTitle: "a   b style:#x;",
-    accDescr: "a b style:#x;",
+    title: "a b style:#x",
+    accTitle: "a   b style:#x",
+    accDescr: "a b style:#x",
   },
   {
     name: "a directive before an ignored semicolon and a no-break space after it at the end of a line",
@@ -6445,7 +6491,7 @@ describe.each(
           keyword === "title" && ["a timeline", "a Gantt chart"].includes(type)
         const printed = keptTitle
           ? `${keyword} a   b style:#x  ;${row.separator}`
-          : `${keyword} ${words} style:#x;`
+          : `${keyword} ${words} style:#x`
         await expectKept(
           `${[header, `${keyword} a   b style:#x  ;${row.separator}`, ...body].join("\n")}\n`,
           `${[header, `${indent}${printed}`, ...body.map((l) => `  ${l}`)].join(
@@ -6466,7 +6512,7 @@ describe.each([
     [
       "a directive after an ignored semicolon in an accessibility line of a graph diagram",
       "accDescr: a  b  style:#x;  %%{x}%%",
-      "accDescr: a b style:#x; %%{x}%%",
+      "accDescr: a b style:#x %%{x}%%",
     ],
     [
       "a directive before a description of a graph diagram that holds a semicolon",

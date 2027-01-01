@@ -61,7 +61,7 @@ export const eventmodelingCases: readonly EventmodelingCase[] = [
       "eventmodeling accDescr {a\rb}\rtf 01 evt Alpha [[D]]\rdata D {\rx\r}\r",
     options: {},
     output:
-      "eventmodeling accDescr {a\nb}\ntf 01 evt Alpha [[D]]\ndata D {\n  x\n}\n",
+      "eventmodeling accDescr {a\n  b}\ntf 01 evt Alpha [[D]]\ndata D {\n  x\n}\n",
   },
   {
     name: "eventmodeling/line-terminators-and-unicode/crlf-block-and-common-to-lf",
@@ -100,12 +100,20 @@ export const eventmodelingCases: readonly EventmodelingCase[] = [
     output: "eventmodeling accDescr {a\u2028b\u2029c}\n",
   },
   {
-    name: "eventmodeling/line-terminators-and-unicode/block-ls-boundary-stays-outside-value",
+    name: "eventmodeling/line-terminators-and-unicode/block-ls-boundary-becomes-line-feed",
     input:
       "eventmodeling tf 01 evt Alpha [[D]] data D {\nx\n}\u2028tf 02 evt Beta",
     options: {},
     output:
-      "eventmodeling\ntf 01 evt Alpha [[D]]\ndata D {\n  x\n}\u2028tf 02 evt Beta\n",
+      "eventmodeling\ntf 01 evt Alpha [[D]]\ndata D {\n  x\n}\ntf 02 evt Beta\n",
+  },
+  {
+    name: "eventmodeling/line-terminators-and-unicode/block-no-break-space-boundary-becomes-line-feed",
+    input:
+      "eventmodeling tf 01 evt Alpha [[D]] data D {\nx\n}\u00a0\ntf 02 evt Beta",
+    options: {},
+    output:
+      "eventmodeling\ntf 01 evt Alpha [[D]]\ndata D {\n  x\n}\ntf 02 evt Beta\n",
   },
   {
     name: "eventmodeling/line-terminators-and-unicode/common-unicode-edges-kept",

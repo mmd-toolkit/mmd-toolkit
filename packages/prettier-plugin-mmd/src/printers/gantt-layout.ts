@@ -6,10 +6,13 @@ import type {
   GanttStatement,
   GanttTaskStatement,
   Node,
+  Range,
 } from "@mmd-toolkit/ast"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type { MermaidAst } from "../parser.ts"
+import { findGanttCompleteKeptLines } from "./gantt-kept-lines.ts"
 import { alignColon } from "./colon-columns.ts"
+import { findGanttKeptLines } from "./gantt-kept-lines.ts"
 import {
   collectAtoms,
   collectValueNodes,
@@ -22,19 +25,29 @@ import {
 } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
 import {
+  isFollowedByDirectivesOnly,
+  readsSpaceAfterSettingValue,
+} from "./gap.ts"
+import {
+  findEndBeforeSeparatorOfLastComment,
   findKeptBreaks,
   gapKeepsLineBreak,
   holdsJoiningRegion,
   lineStartOf,
   spansKeptBreaks,
+  takesDirectivesOnOwnLine,
 } from "./kept-lines.ts"
 import { trimBlanks } from "./padded-text.ts"
 import {
   accessibilityRules,
-  findCallRangeWithTrivia,
+  findCallParentheses,
+  findCallStretches,
+  findCallTriviaStretches,
+  readCallArguments,
   normalizeCallArguments,
   spaceDirectivesEndingText,
   trimTextAfterKeyword,
+  indentsTitleLines,
   titleGapRule,
 } from "./statement-rules.ts"
 import { respellingsOf } from "./spelling.ts"
@@ -46,12 +59,16 @@ import {
   isReachedByWhiteSpace,
 } from "./text-runs.ts"
 import {
+  findClosedDirectiveRangeEndingAt,
+  findClosedDirectiveRangeStartingAt,
   findTokenEndingBefore,
   findTokensBetween,
   isAtLineEnd,
   skipBlanksAndDirectives,
   isInlineWhitespace,
   isLineSeparator,
+  findDirectiveEndingAt,
+  findDirectiveStartingAt,
   isSpaceOrTab,
   isWordCharacter,
   skipRemoved,
@@ -115,7 +132,163 @@ export function findGanttPrintedEnd(
   statement: GanttStatement,
 ): number {
   const remainder = findBlankRemainder(source, statement)
-  return remainder === null ? statement.range[1] : remainder.end
+  if (remainder !== null) return remainder.end
+  return (
+    findSeparatedEnd(source, statement) ??
+    findDirectivesBeforeNextStatement(source, statement) ??
+    statement.range[1]
+  )
+}
+
+/**
+ * Where a section or a date format ends before the U+2028 or U+2029 that a last
+ * comment line follows. Their texts draw nothing with it, unlike a title or an
+ * axis format. A date format of `D` reads another format with it.
+ */
+function findSeparatedEnd(
+  source: Source,
+  statement: GanttStatement,
+): number | undefined {
+  return statement.type === "GanttSectionStatement" ||
+    (statement.type === "GanttDateFormatStatement" &&
+      textAfterKeyword(source, statement) !== null)
+    ? findEndBeforeSeparatorOfLastComment(source, statement.range)
+    : undefined
+}
+
+/**
+ * Where a date format, an axis format, or a tick interval ends without the
+ * directives that end it, where another statement follows on its line: they go
+ * on a line of their own (docs/gantt.md, Statements one per line). The
+ * whitespace before them is left out too, except where the whitespace beside
+ * them is part of the value (see `keepsWhitespaceBesideDirectives`). Null
+ * where they stay, as on a line that keeps its statements together (see
+ * `findGanttKeptLines`).
+ */
+function findDirectivesBeforeNextStatement(
+  source: Source,
+  statement: GanttStatement,
+): number | null {
+  if (
+    statement.type !== "GanttDateFormatStatement" &&
+    statement.type !== "GanttAxisFormatStatement" &&
+    statement.type !== "GanttTickIntervalStatement"
+  )
+    return null
+  const [start, end] = statement.range
+  // The statement ends before the last directive of the line, which may be all
+  // that follows it.
+  if (isFollowedByDirectivesOnly(source, end)) return null
+  let first: number | null = null
+  for (let position = end; ;) {
+    while (position > start && isSpaceOrTab(source.text[position - 1]))
+      position--
+    const directive = findClosedDirectiveRangeEndingAt(source, position)
+    if (directive === undefined || directive[0] < start) break
+    position = directive[0]
+    first = position
+  }
+  if (first === null || !takesDirectivesOnOwnLine(source, first)) return null
+  const kept = findGanttKeptLines(source)
+  const line = lineStartOf(source, first)
+  if (kept.joined.has(line) || kept.verbatim.has(line)) return null
+  if (keepsWhitespaceBesideDirectives(source, statement)) return first
+  let cut = first
+  while (cut > start && isSpaceOrTab(source.text[cut - 1])) cut--
+  return cut
+}
+
+/**
+ * Whether the whitespace before and after the directives that end a setting is
+ * part of its value: where the whole value is matched or compared (see
+ * `readsSpaceAfterSettingValue`), and in an axis format that a declared
+ * `white-space` draws.
+ */
+function keepsWhitespaceBesideDirectives(
+  source: Source,
+  statement: GanttStatement,
+): boolean {
+  return (
+    readsSpaceAfterSettingValue(statement) ||
+    (statement.type === "GanttAxisFormatStatement" &&
+      isReachedByWhiteSpace(source, ...statement.value.range))
+  )
+}
+
+/**
+ * The directives from `cut` to `end`, and the stretches of whitespace after and
+ * between them.
+ */
+function splitAtDirectives(
+  source: Source,
+  cut: number,
+  end: number,
+): { readonly directives: Range[]; readonly whitespace: Range[] } {
+  const directives: Range[] = []
+  const whitespace: Range[] = []
+  for (let position = cut; position < end;) {
+    const directive = findClosedDirectiveRangeStartingAt(source, position)
+    if (directive !== undefined) {
+      directives.push(directive)
+      position = directive[1]
+      continue
+    }
+    const start = position
+    while (position < end && isSpaceOrTab(source.text[position])) position++
+    whitespace.push([start, position])
+  }
+  return { directives, whitespace }
+}
+
+/**
+ * The layout of a setting whose directives go on a line of their own, with the
+ * whitespace after and between them, which is part of its value, at the end of
+ * the statement: mermaid.js reads the value as it read it with the directives
+ * in it.
+ */
+function appendValueWhitespace(
+  source: Source,
+  layout: AtomLayout,
+  cut: number,
+  end: number,
+): AtomLayout {
+  const { directives, whitespace } = splitAtDirectives(source, cut, end)
+  // A value of which nothing stands before `cut` leaves an atom with no text.
+  const atoms = layout.atoms.filter((atom) => atom.start < atom.end)
+  // Where the last atom ends before the whitespace after the keyword, as in
+  // such a date format, that space is printed before the rest.
+  const textEnd = atoms.at(-1)?.end ?? cut
+  const rules = new Map(layout.rules)
+  whitespace.forEach(([start], index) => {
+    const separated =
+      index === 0 && textEnd < cut && isSpaceOrTab(source.text[textEnd])
+    rules.set(start, separated ? "space" : "none")
+  })
+  return {
+    ...layout,
+    atoms: [
+      ...atoms,
+      ...whitespace.map(([start, stretchEnd]) => ({ start, end: stretchEnd })),
+    ],
+    rules,
+    omittedRanges: directives,
+  }
+}
+
+/**
+ * Whether the printed text of a setting whose directives go on a line of their
+ * own ends with whitespace of its value that stands after or between them.
+ */
+export function endsWithValueWhitespace(
+  source: Source,
+  statement: GanttStatement,
+): boolean {
+  const cut = findDirectivesBeforeNextStatement(source, statement)
+  return (
+    cut !== null &&
+    keepsWhitespaceBesideDirectives(source, statement) &&
+    splitAtDirectives(source, cut, statement.range[1]).whitespace.length > 0
+  )
 }
 
 /**
@@ -265,6 +438,28 @@ export function endsWithNeededWhitespace(
 export function layoutGanttStatement(
   source: Source,
   statement: GanttStatement,
+  statementEnd: number,
+  colonSpaces: ReadonlyMap<GanttTaskStatement, number>,
+): AtomLayout {
+  // Directives that go on a line of their own are no part of the statement.
+  const cut = findDirectivesBeforeNextStatement(source, statement)
+  if (cut === null)
+    return layoutGanttText(
+      source,
+      statement,
+      findSeparatedEnd(source, statement) ?? statementEnd,
+      colonSpaces,
+    )
+  const layout = layoutGanttText(source, statement, cut, colonSpaces)
+  return keepsWhitespaceBesideDirectives(source, statement)
+    ? appendValueWhitespace(source, layout, cut, statement.range[1])
+    : layout
+}
+
+/** The layout of the text of a statement up to `end`. */
+function layoutGanttText(
+  source: Source,
+  statement: GanttStatement,
   end: number,
   colonSpaces: ReadonlyMap<GanttTaskStatement, number>,
 ): AtomLayout {
@@ -284,6 +479,8 @@ export function layoutGanttStatement(
   const keptBreaks = findKeptBreaks(source, start, end)
   const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, textEnd)
   const formatsTriviaLines =
+    (statement.type === "GanttTitleStatement" &&
+      indentsTitleLines(source, start, statement.value)) ||
     statement.type === "GanttClickStatement" ||
     statement.type === "GanttWeekdayStatement" ||
     statement.type === "GanttWeekendStatement" ||
@@ -300,32 +497,70 @@ export function layoutGanttStatement(
   ) {
     return keptAsWritten(start, end)
   }
+  const call = statement.type === "GanttClickStatement" ? statement.call : null
+  const parentheses =
+    call === null
+      ? null
+      : findCallParentheses(
+          source,
+          call.name.range[1],
+          call.args,
+          statement.range[1],
+        )
+  const args =
+    parentheses === null || call === null || call.args === null
+      ? null
+      : readCallArguments(source, parentheses, call.args)
+  // The arguments of a call with a comment or a directive among them are
+  // printed in stretches, not as one value.
+  const argumentStretches =
+    args === null ? [] : (findCallTriviaStretches(args) ?? [])
+  const callStretches =
+    call === null
+      ? []
+      : findCallStretches(
+          source,
+          call.name.range[1],
+          statement.range[1],
+          argumentStretches,
+        )
   const atoms = collectAtoms(
     source,
     start,
     textEnd,
-    cutNodesAt(collectValueNodes(statement, ganttValueNodeTypes), textEnd),
-    findCallArgumentsStretches(source, statement),
+    cutNodesAt(
+      collectValueNodes(statement, ganttValueNodeTypes),
+      textEnd,
+    ).filter((value) => argumentStretches.length === 0 || value !== call?.args),
+    callStretches,
   )
   const text = textAfterKeyword(source, statement)
+  const separatorEnd = findDateFormatSeparatorEnd(source, statement, end)
   trimTextAfterKeyword(
     source,
     atoms,
-    text === null ? null : [text.range[0], Math.min(text.range[1], textEnd)],
+    text === null
+      ? null
+      : [
+          text.range[0],
+          separatorEnd?.contentEnd ?? Math.min(text.range[1], textEnd),
+        ],
     statement.type === "GanttTitleStatement" ? "collapsed" : "kept",
     undefined,
     statement.type !== "GanttDateFormatStatement" &&
       statement.type !== "GanttTodayMarkerStatement",
+    separatorEnd?.edits,
   )
   // A statement that follows a date format or an axis format on its line moves
   // to a line of its own; what follows a title stays on its line.
   if (
     text !== null &&
+    separatorEnd === null &&
     (statement.type !== "GanttTitleStatement" || isAtLineEnd(source, textEnd))
   )
     spaceDirectivesEndingText(source, atoms, statement, text.range[0], textEnd)
   if (statement.type === "GanttClickStatement") {
-    normalizeCallArguments(source, atoms, statement.call?.args?.range ?? null)
+    normalizeCallArguments(source, atoms, args)
   }
   if (statement.type === "GanttTaskStatement") {
     alignColon(source, statement, atoms, colonSpaces)
@@ -344,7 +579,11 @@ export function layoutGanttStatement(
         listOnLaterLine || gapKeepsLineBreak(source, keptBreaks, from, to),
     ),
     rules,
-    outdented: new Set(),
+    // A `)` that starts a line, as after a comment line, closes the bracket,
+    // and stands at the level of the first line of the statement.
+    outdented: new Set(
+      parentheses === null ? [] : [parentheses.closing.range[0]],
+    ),
     lineBreaks: listOnLaterLine ? "kept" : "joined",
     droppedSeparatorGaps:
       statement.type === "GanttIncludesStatement" ||
@@ -352,6 +591,85 @@ export function layoutGanttStatement(
         ? findGapsBesideLeftOutCommas(source, atoms)
         : undefined,
   }
+}
+
+/**
+ * What leaves out the U+2028 and U+2029 at the end of a date format, which
+ * draw nothing there, unlike those at the end of a title or an axis format:
+ * where the value ends, and the edits of what follows it in the statement, in
+ * which one space stands before each directive and the last run is left out.
+ * Null where they stay: something other than directives, blanks, and a task
+ * that starts with `#` and goes to a line of its own (see `movesTaskAtHash`)
+ * follows the statement on its line, the value is `D`, which is read otherwise
+ * with whitespace after it, or nothing but blanks, and directives, is written,
+ * so that the next line would be read as the value (docs/gantt.md, Line
+ * separators).
+ */
+function findDateFormatSeparatorEnd(
+  source: Source,
+  statement: GanttStatement,
+  end: number,
+): { contentEnd: number; edits: TextEdit[] } | null {
+  if (statement.type !== "GanttDateFormatStatement") return null
+  const [from, to] = statement.value.range
+  const read = textRead(source, from, to)
+  let readEnd = read.length
+  while (readEnd > 0 && isSpaceOrLineSeparator(read[readEnd - 1])) readEnd--
+  const value = read.slice(0, readEnd).trimStart()
+  if (value === "" || value === "D") return null
+  let lineEnd = end
+  for (;;) {
+    const directive = findDirectiveStartingAt(source, lineEnd)
+    if (directive !== undefined) lineEnd = directive.range[1]
+    else if (isSpaceOrLineSeparator(source.text.charAt(lineEnd))) lineEnd++
+    else break
+  }
+  if (!isAtLineEnd(source, lineEnd) && !movesTaskAtHash(source, lineEnd))
+    return null
+  let contentEnd = end
+  let holdsSeparator = false
+  while (contentEnd > from) {
+    const directive = findDirectiveEndingAt(source, contentEnd)
+    if (directive !== undefined) contentEnd = directive.range[0]
+    else if (isSpaceOrLineSeparator(source.text[contentEnd - 1])) {
+      holdsSeparator ||= isLineSeparator(source.text[contentEnd - 1])
+      contentEnd--
+    } else break
+  }
+  if (!holdsSeparator) return null
+  const edits: TextEdit[] = []
+  let position = contentEnd
+  while (position < end) {
+    let runEnd = position
+    while (isSpaceOrLineSeparator(source.text.charAt(runEnd))) runEnd++
+    const directive = findDirectiveStartingAt(source, runEnd)
+    // One space stands before each directive, also before one that touches.
+    if (runEnd > position || directive !== undefined) {
+      edits.push({
+        range: [position, runEnd],
+        replacement: directive === undefined ? "" : " ",
+      })
+    }
+    position = directive?.range[1] ?? runEnd
+  }
+  return { contentEnd, edits }
+}
+
+/**
+ * Whether a task that starts with `#` at `offset` goes to a line of its own, so
+ * that the line of the statement before it ends there too: on a line that is
+ * kept it stays where it is written.
+ */
+function movesTaskAtHash(source: Source, offset: number): boolean {
+  if (source.text[offset] !== "#") return false
+  const { joined, verbatim } = findGanttCompleteKeptLines(source)
+  const line = lineStartOf(source, offset)
+  return !joined.has(line) && !verbatim.has(line)
+}
+
+/** Whether a character is a space, a tab, a U+2028, or a U+2029. */
+function isSpaceOrLineSeparator(character: string): boolean {
+  return isSpaceOrTab(character) || isLineSeparator(character)
 }
 
 /**
@@ -448,21 +766,6 @@ function namesTasks(read: string, keyword: string): boolean {
     first > keyword.length &&
     (isWordCharacter(read[first]) || read[first] === "-")
   )
-}
-
-/**
- * The arguments of a call with a comment or a directive among them, from the
- * `(` through the `)`, printed as written (see `findCallRangeWithTrivia`).
- */
-function findCallArgumentsStretches(
-  source: Source,
-  statement: GanttStatement,
-): Atom[] {
-  const args =
-    statement.type === "GanttClickStatement" ? statement.call?.args : null
-  if (args === null || args === undefined) return []
-  const call = findCallRangeWithTrivia(source, args)
-  return call === null ? [] : [{ start: call[0], end: call[1] }]
 }
 
 /**
@@ -619,11 +922,11 @@ function findGapsBesideLeftOutCommas(
 }
 
 /**
- * The rules of a list of `includes` or `excludes`: the first item stands after
- * one space, a `,` touches what is before it, and an item stands after one
- * space, also after a `,` (docs/gantt.md, Lists). Nothing stands before the
- * place of a `,` that is left out. A list of whitespace only keeps its
- * separator and one character (see `findBlankRemainder`).
+ * The rules of a list of `includes` or `excludes`: what is printed first after
+ * the keyword stands after one space, a `,` touches the item before it, and an
+ * item stands after one space, also after a `,` (docs/gantt.md, Lists). Nothing
+ * stands before the place of a `,` that is left out. A list of whitespace only
+ * keeps its separator and one character (see `findBlankRemainder`).
  */
 function listRules(
   source: Source,
@@ -637,6 +940,7 @@ function listRules(
   // the space. Where a directive stands before it, the gap before it does (see
   // `findGanttListRespellings`).
   let afterDirective = false
+  let isFirstPrinted = true
   for (const [index, atom] of atoms.slice(1).entries()) {
     const holdsDirective = source.text
       .slice(atoms[index].end, atom.start)
@@ -652,7 +956,7 @@ function listRules(
       continue
     } else if (afterDirective) {
       rules.set(atom.start, holdsDirective ? "after" : "none")
-    } else if (itemStarts.has(atom.start) || index === 0) {
+    } else if (itemStarts.has(atom.start) || isFirstPrinted) {
       rules.set(atom.start, "space")
     } else {
       const token = expectToken(
@@ -663,6 +967,7 @@ function listRules(
       rules.set(atom.start, "none")
     }
     afterDirective = false
+    isFirstPrinted = false
   }
   return rules
 }
@@ -685,9 +990,16 @@ function clickRules(
   const idStarts = new Set(
     statement.ids.filter((id) => id !== null).map((id) => id.range[0]),
   )
-  const argsStart = statement.call?.args?.range[0]
+  const args = statement.call?.args
   let previousIsComma = false
   for (const [index, atom] of atoms.slice(1).entries()) {
+    // The parts of the arguments, which comment lines split, take no space; a
+    // part may start inside a token.
+    if (args && args.range[0] <= atom.start && atom.start < args.range[1]) {
+      rules.set(atom.start, "none")
+      previousIsComma = false
+      continue
+    }
     const token = expectToken(
       findTokensBetween(source, atom.start, atom.end).at(0),
       "a token of a click statement",
@@ -699,8 +1011,6 @@ function clickRules(
     } else if (isPunctuator && token.value === ",") {
       rule = index === 0 ? "space" : "none"
     } else if (isPunctuator && (token.value === "(" || token.value === ")")) {
-      rule = "none"
-    } else if (atom.start === argsStart) {
       rule = "none"
     } else {
       // A keyword (`call`, `href`), the name of a call, or the string of a link.

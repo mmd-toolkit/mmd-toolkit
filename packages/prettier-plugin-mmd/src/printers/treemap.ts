@@ -6,9 +6,11 @@ import { openingLine, printBlock, printDiagramBlock } from "./blocks.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  findUnsplittableLines,
   lineStartOf,
   withJoinedLines,
 } from "./kept-lines.ts"
+import { rangesAroundDirectiveCommentLines } from "./gap.ts"
 import { expectToken, layoutKeywordHeader } from "./layout.ts"
 import { placeLeadingDirectives } from "./indentation-lines.ts"
 import { printAsWritten, significantIndentationOf } from "./lines.ts"
@@ -45,7 +47,16 @@ export function printTreemap(
   )
   let lines = treemapLines(source, diagram, keyword.range[1])
   const kept = {
-    joined: findLinesWithOwnSemicolons(source),
+    joined: findUnsplittableLines(
+      source,
+      findLinesWithOwnSemicolons(source),
+      lines
+        .flatMap((line) => line.statements)
+        .map((item) => ({
+          range: treemapStatementRange(item),
+          isRow: item.type === "TreemapSection" || item.type === "TreemapLeaf",
+        })),
+    ),
     verbatim: findLinesEndedBySemicolon(source),
     ownIndentation: new Set(
       lines.map((line) => lineStartOf(source, line.range[0])),
@@ -140,17 +151,18 @@ export function printTreemap(
       ]
     }),
   )
-  const relocatedWhitespace: Range[] = lines.map((line, index) => [
-    index === 0
-      ? keyword.range[1]
-      : treemapRelocatedWhitespaceStart(
-          source,
-          lines[index - 1].statements.at(-1)!,
-          lines[index - 1].range[1],
-          keptWithJoinedLines,
-        ),
-    line.range[0],
-  ])
+  const relocatedWhitespace: Range[] = lines.flatMap((line, index) => {
+    const start =
+      index === 0
+        ? keyword.range[1]
+        : treemapRelocatedWhitespaceStart(
+            source,
+            lines[index - 1].statements.at(-1)!,
+            lines[index - 1].range[1],
+            keptWithJoinedLines,
+          )
+    return rangesAroundDirectiveCommentLines(source, start, line.range[0])
+  })
   const block = printBlock(
     lines.map((line) => {
       const depth = treemapPrintedDepth(source, line)
@@ -181,7 +193,17 @@ export function printTreemap(
               {
                 statement: column,
                 continuation: descriptionIndentation,
-                trivia: descriptionIndentation,
+                // A comment line between the components of a row stands
+                // where the row does.
+                trivia:
+                  statement.type === "TreemapSection" ||
+                  statement.type === "TreemapLeaf"
+                    ? column
+                    : descriptionIndentation,
+                // mermaid.js rejects an indented line of a directive, of a `%%`
+                // alone, or of a `%%{` that is no directive there
+                // (docs/treemap.md, Component newlines).
+                otherTriviaLines: descriptionIndentation,
               },
             ).doc,
           ]
@@ -213,6 +235,7 @@ export function printTreemap(
       indentsOnlyCommentLines: true,
       extraIndentationOf: (line) => placements.get(line)!.indentation,
       printedEnd: (line) => findTreemapPrintedEnd(source, line),
+      lineEndStatementOf: (line) => line.statements[line.statements.length - 1],
       holdsStatements: () => false,
       isDroppedAtTopLevel: () => false,
       onlyStatementOf: (line) =>

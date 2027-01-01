@@ -185,15 +185,25 @@ export function layoutBlockRow(
   }
   const rules = new Map<number, GapRule>()
   const atoms: Atom[] = []
+  const spacedInRuleStretches = new Set<number>()
   let lineBreaks: AtomLayout["lineBreaks"] = "joined"
   for (const [index, statement] of statements.entries()) {
     const layout = layoutBlockStatement(source, statement)
     appendItems(atoms, layout.atoms)
     if (layout.lineBreaks === "kept") lineBreaks = "kept"
     for (const [offset, rule] of layout.rules) rules.set(offset, rule)
+    for (const start of layout.spacedInRuleStretches ?? []) {
+      spacedInRuleStretches.add(start)
+    }
     if (index > 0) rules.set(statement.range[0], "space")
   }
-  return { atoms, rules, outdented: new Set(), lineBreaks }
+  return {
+    atoms,
+    rules,
+    outdented: new Set(),
+    lineBreaks,
+    spacedInRuleStretches,
+  }
 }
 
 /**
@@ -238,6 +248,7 @@ export function layoutCompositeHead(
     rules: new Map([...layout.rules, [head.range[0], "space"]]),
     outdented: new Set(),
     lineBreaks: "joined",
+    spacedInRuleStretches: layout.spacedInRuleStretches,
   }
 }
 
@@ -293,9 +304,16 @@ export function layoutBlockStatement(
   }
   const rules = new Map<number, GapRule>()
   const kept: Atom[] = []
+  const spacedInRuleStretches = new Set<number>()
   switch (statement.type) {
     case "BlockNodeStatement":
-      addNodeStatementRules(source, statement, rules, kept)
+      addNodeStatementRules(
+        source,
+        statement,
+        rules,
+        kept,
+        spacedInRuleStretches,
+      )
       break
     case "BlockSpaceStatement":
       if (statement.width !== null) rules.set(statement.width.range[0], "none")
@@ -337,6 +355,7 @@ export function layoutBlockStatement(
     outdented: new Set(),
     lineBreaks: "joined",
     printsColonsSpaced,
+    spacedInRuleStretches,
   }
 }
 
@@ -353,9 +372,11 @@ function addNodeStatementRules(
   statement: BlockNodeStatement,
   rules: Map<number, GapRule>,
   kept: Atom[],
+  spacedInRuleStretches: Set<number>,
 ): void {
   walk(statement, (node) => {
-    if (node.type === "BlockNode") addNodeRules(source, node, rules, kept)
+    if (node.type === "BlockNode")
+      addNodeRules(source, node, rules, kept, spacedInRuleStretches)
   })
   if (statement.width !== null) {
     const colon = expectToken(
@@ -387,6 +408,7 @@ function addNodeRules(
   node: BlockNode,
   rules: Map<number, GapRule>,
   kept: Atom[],
+  spacedInRuleStretches: Set<number>,
 ): void {
   const { shape } = node
   if (shape === null) return
@@ -420,6 +442,7 @@ function addNodeRules(
       )
     }
     rules.set(next.range[0], "space")
+    spacedInRuleStretches.add(next.range[0])
     start = next.range[0]
   }
   kept.push({ start, end: shape.range[1] })
@@ -534,6 +557,9 @@ function addStyledStatementRules(
         // the figure; the `classDef` takes the whitespace at the ends of each
         // style away (docs/block.md, Styles).
         keepsStringGaps: statement.type === "BlockStyleStatement",
+        // The `classDef` takes a U+2028 or U+2029 at the ends of each style
+        // away as it takes the whitespace; the `style` puts it into the figure.
+        trimsSeparators: statement.type === "BlockClassDefStatement",
       },
     )
   }

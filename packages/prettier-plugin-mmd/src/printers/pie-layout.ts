@@ -45,7 +45,11 @@ export function pieKeyword(source: Source, diagram: PieDiagram): Token {
   )
 }
 
-/** Hidden forms keep their gap and consumed LF before a written flag. */
+/**
+ * Hidden forms keep their gap and consumed LF before a written flag, apart from
+ * the line break after a directive that ends a line, which is joined as in
+ * every statement (docs/compatibility.md, Line breaks after a directive).
+ */
 export function layoutPieHeader(
   source: Source,
   diagram: PieDiagram,
@@ -65,7 +69,7 @@ export function layoutPieHeader(
   )
   const rules = new Map<number, GapRule>()
   if (diagram.showData) rules.set(atoms.at(-1)!.start, "space")
-  return protectHiddenGaps(
+  const layout = protectHiddenGaps(
     source,
     {
       atoms,
@@ -74,6 +78,33 @@ export function layoutPieHeader(
       lineBreaks: "kept",
     },
     diagram.textBeforeShowData,
+    true,
+  )
+  const form = diagram.textBeforeShowData.at(-1)
+  if (!diagram.showData || form === undefined) return layout
+  const flag = atoms.at(-1)!.start
+  if (!endsLineAsDirective(source, form, flag)) return layout
+  const writtenGapsBefore = new Set(layout.writtenGapsBefore)
+  writtenGapsBefore.delete(flag)
+  return { ...layout, writtenGapsBefore, joinedBefore: new Set([flag]) }
+}
+
+/**
+ * Whether `form` is a directive that ends its line, without starting it, and
+ * only spaces, tabs, and line breaks stand between it and `next`.
+ */
+function endsLineAsDirective(
+  source: Source,
+  form: PieIgnoredText,
+  next: number,
+): boolean {
+  const [start, end] = form.range
+  const gap = [...source.text.slice(end, next)]
+  return (
+    form.kind === "directive" &&
+    source.text.slice(lineStartOf(source, start), start).trim() !== "" &&
+    gap.includes("\n") &&
+    gap.every((character) => " \t\r\n".includes(character))
   )
 }
 
@@ -177,6 +208,7 @@ export function layoutPieStatement(
       atoms: protectSemicolonPrefixes(source, start, end, layout.atoms),
     },
     hidden,
+    true,
   )
   return isValue ? keepValueLine(source, statement.range, printed) : printed
 }

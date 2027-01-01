@@ -50,7 +50,7 @@ const diagrams: readonly (readonly [string, readonly string[], string])[] = [
       "%% c",
       "%%{init: {}}%%",
     ],
-    'C4Context\n  Boundary(b, "B") {\n    Person(a, "one\n  two", $first\n second = "three\n four")\n    Person(b, bare\n last,)\n    accDescr {\n      first\n      last\n    }\n  }\n  %% c\n  %%{init: {}}%%\n',
+    'C4Context\n  Boundary(b, "B") {\n    Person(a, "one\n  two", $first\n      second = "three\n four")\n    Person(b, bare\n last,)\n    accDescr {\n      first\n      last\n    }\n  }\n  %% c\n  %%{init: {}}%%\n',
   ],
   [
     "flowchart",
@@ -253,5 +253,26 @@ describe("configured Venn line endings", () => {
         { endOfLine: "cr" },
       ),
     ).toBe('venn-beta\r  set "A\r B"["L\r M"]\r    text item\r')
+  })
+})
+
+describe("the link text of a Wardley map at the end of a line that ends with CR", () => {
+  // The spaces and tabs at the end of the label are removed before the line
+  // break, whatever it is (docs/wardley.md, Semicolon labels).
+  it.each([
+    ["CR LF", "\r\n"],
+    ["a lone CR", "\r"],
+  ])("%s", async (_name, lineBreak) => {
+    expect(
+      await formatMermaid(
+        `wardley-beta${lineBreak}A -> B;label \t${lineBreak}`,
+      ),
+    ).toBe("wardley-beta\n  A -> B; label\n")
+  })
+
+  it("removes them after a directive that ends the label, before CR LF", async () => {
+    expect(
+      await formatMermaid("wardley-beta\r\nA -> B;label  %%{init: {}}%%  \r\n"),
+    ).toBe("wardley-beta\n  A -> B; label %%{init: {}}%%\n")
   })
 })

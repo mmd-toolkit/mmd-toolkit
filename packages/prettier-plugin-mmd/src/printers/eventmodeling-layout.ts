@@ -19,10 +19,14 @@ import type {
   EventmodelingIgnoredText,
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
-import { readOnce } from "./collections.ts"
+import { readOnce, readOnceEach } from "./collections.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type { HiddenOpenBlockLayout } from "./flat-hidden-diagram.ts"
-import { readGap } from "./gap.ts"
+import {
+  isFollowedByDirectivesOnly,
+  readGap,
+  takesSpaceAtLineEnd,
+} from "./gap.ts"
 import { isSpacesAndTabs, protectHiddenGaps } from "./hidden-forms.ts"
 import {
   collectAtoms,
@@ -30,27 +34,28 @@ import {
   expectToken,
   keptAsWritten,
   layoutKeywordHeader,
+  keepsLinesForLineRule,
   protectSemicolonPrefixes,
   replaceInAtoms,
   spansLinesThatCannotJoin,
   walk,
 } from "./layout.ts"
 import { isLineBreak } from "./layout.ts"
-import { printAsWritten } from "./lines.ts"
-import {
-  findLineFeedAfterDirective,
-  joiningChangesIgnoredSemicolon,
-} from "./kept-lines.ts"
+import { indentationOf } from "./lines.ts"
+import { findLineFeedAfterDirective } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { touchingDirectiveEdits } from "./statement-rules.ts"
 import { collapseRunEdits } from "./text-runs.ts"
 import {
+  findDirectiveRangeAt,
   findStructuralToken,
   findTokenStartingAt,
   findTokensBetween,
   findTriviaBetween,
   isSpaceOrTab,
   isWhitespace,
+  findDirectiveRangeStartingAt,
+  textRead,
 } from "./source.ts"
 
 /**
@@ -58,22 +63,23 @@ import {
  * name that the frame refers to. mermaid.js draws nothing of any other `data`
  * block, nor of a note.
  */
-const findReadData = readOnce((diagram) => {
-  const declarations = new Map<string, number>()
-  const names: string[] = []
-  for (const statement of (diagram as EventmodelingDiagram).body) {
-    if (statement.type === "EventmodelingDataEntityStatement") {
-      const { name } = statement.name
-      if (!declarations.has(name)) declarations.set(name, statement.range[0])
-    } else if (
-      (statement.type === "EventmodelingTimeFrameStatement" ||
-        statement.type === "EventmodelingResetFrameStatement") &&
-      statement.dataReference !== null
-    )
-      names.push(statement.dataReference.name.name)
-  }
-  return new Set(names.map((name) => declarations.get(name)))
-})
+export const findReadData: (diagram: Node) => ReadonlySet<number | undefined> =
+  readOnce((diagram) => {
+    const declarations = new Map<string, number>()
+    const names: string[] = []
+    for (const statement of (diagram as EventmodelingDiagram).body) {
+      if (statement.type === "EventmodelingDataEntityStatement") {
+        const { name } = statement.name
+        if (!declarations.has(name)) declarations.set(name, statement.range[0])
+      } else if (
+        (statement.type === "EventmodelingTimeFrameStatement" ||
+          statement.type === "EventmodelingResetFrameStatement") &&
+        statement.dataReference !== null
+      )
+        names.push(statement.dataReference.name.name)
+    }
+    return new Set(names.map((name) => declarations.get(name)))
+  })
 
 /** Values retain their written spelling, including leading zeroes and quotes. */
 export const eventmodelingValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
@@ -172,10 +178,20 @@ function layoutCommonStatement(
     ReturnType<typeof classifyEventmodelingStatement>,
     { kind: "common" }
   >["statement"],
+  options: ParserOptions<MermaidAst>,
 ): AtomLayout {
   const [start, end] = statement.range
   const atoms: Atom[] = [{ start, end }]
-  if (
+  if (statement.type === "EventmodelingAccDescrBlockStatement") {
+    const text = formatDescriptionBlock(
+      source,
+      start,
+      end,
+      indentationOf(options, 1),
+    )
+    if (text !== source.text.slice(start, end))
+      atoms[0] = { start, end, doc: utils.replaceEndOfLine(text) }
+  } else if (
     statement.type === "EventmodelingTitleStatement" ||
     statement.type === "EventmodelingAccDescrStatement"
   ) {
@@ -226,6 +242,118 @@ function layoutCommonStatement(
 }
 
 /**
+ * Whether every `accDescr { }` block keeps its text from `accDescr` to the `{`
+ * as written: the diagram holds what the line rule of mermaid.js looks for, and
+ * joining lines can change which `;` it ignores (common.md, The `style` and
+ * `classDef` lines). The whole diagram is read, not the line that a join makes,
+ * since formatting moves other statements onto and off that line.
+ */
+const keepsDescriptionHeads = readOnceEach(
+  (source: Source, diagram: EventmodelingDiagram): boolean => {
+    const [start, end] = diagram.range
+    // mermaid.js removes the directives, which can join the parts of a word.
+    return (
+      holdsLineRuleTrigger(source.text.slice(start, end)) ||
+      holdsLineRuleTrigger(textRead(source, start, end))
+    )
+  },
+)
+
+/**
+ * Whether the text holds `style` or `classDef`, and a `:`, a `#`, and a `;` in
+ * this order, without which the line rule of mermaid.js ignores no `;`.
+ */
+function holdsLineRuleTrigger(text: string): boolean {
+  const colon = text.indexOf(":")
+  const hash = colon === -1 ? -1 : text.indexOf("#", colon)
+  return (
+    (text.includes("style") || text.includes("classDef")) &&
+    hash !== -1 &&
+    text.includes(";", hash)
+  )
+}
+
+/**
+ * An `accDescr { }` block with its lines one level inside, one blank line at
+ * most between them, and its spaces and tabs inside a line as one space. A run
+ * of whitespace is replaced only by another run, never written or dropped:
+ * mermaid.js reads the keyword and the braces into the description, which a
+ * browser reads with each run as one space (docs/eventmodeling.md,
+ * Description blocks).
+ */
+function formatDescriptionBlock(
+  source: Source,
+  start: number,
+  end: number,
+  indent: string,
+): string {
+  const { text } = source
+  const open = openingBraceOf(source, start, end)
+
+  // Between the keyword and the brace, a directive keeps the whole of it as
+  // written, and so does a diagram that the line rule can read.
+  const { body } = source.root
+  const keepsHead =
+    text.slice(start, open).includes("%%{") ||
+    (body.type === "EventmodelingDiagram" &&
+      keepsDescriptionHeads(source, body))
+  let result = keepsHead ? text.slice(start, open) : ""
+  for (let position = keepsHead ? open : start; position < end;) {
+    const directive = findDirectiveRangeAt(source, position)
+    if (directive !== undefined) {
+      result += text.slice(position, directive[1])
+      position = directive[1]
+      continue
+    }
+    let stop = position
+    while (stop < end && isDescriptionSpace(text[stop])) stop++
+    if (stop === position) {
+      result += text[position]
+      position++
+    } else {
+      result += spaceOfDescription(
+        text.slice(position, stop),
+        position === open + 1,
+        stop === end - 1,
+        position <= open,
+        indent,
+      )
+      position = stop
+    }
+  }
+  return result
+}
+
+/** The offset of the `{` of the block, not one of a directive before it. */
+function openingBraceOf(source: Source, start: number, end: number): number {
+  let open = start
+  while (open < end && source.text[open] !== "{") {
+    open = findDirectiveRangeAt(source, open)?.[1] ?? open + 1
+  }
+  return open
+}
+
+/** A character that `formatDescriptionBlock` may replace. */
+function isDescriptionSpace(character: string): boolean {
+  return isSpaceOrTab(character) || character === "\n"
+}
+
+/** The form of one run of whitespace of an `accDescr { }` block. */
+function spaceOfDescription(
+  run: string,
+  opensBody: boolean,
+  closesBody: boolean,
+  beforeBody: boolean,
+  indent: string,
+): string {
+  const firstBreak = run.indexOf("\n")
+  if (beforeBody || firstBreak === -1) return " "
+  if (closesBody) return "\n"
+  const blank = !opensBody && run.includes("\n", firstBreak + 1)
+  return (blank ? "\n\n" : "\n") + indent
+}
+
+/**
  * Common EM terminals include keyword, padding and delimiters in their values;
  * none can use ordinary accessibility layout or description compaction
  * (diagrams/eventmodeling.md, Common statements; docs/eventmodeling.md,
@@ -240,7 +368,7 @@ export function layoutEventmodelingStatement(
   const selected = classifyEventmodelingStatement(statement)
   switch (selected.kind) {
     case "common":
-      return layoutCommonStatement(source, selected.statement)
+      return layoutCommonStatement(source, selected.statement, options)
     case "hidden":
       return keptAsWritten(start, end)
     case "gwt": {
@@ -285,6 +413,43 @@ export function layoutEventmodelingStatement(
       throw new Error(
         `prettier-plugin-mmd: unknown eventmodeling kind ${JSON.stringify(selected satisfies never)}`,
       )
+  }
+}
+
+/**
+ * A line break after a native directive inside a statement is one space, as
+ * after any directive (docs/compatibility.md, Line breaks after a directive). A
+ * YAML block ends its line, and before a `title` the break stays (see
+ * `layoutComponents`).
+ */
+function joinAfterNativeDirectives(
+  source: Source,
+  layout: AtomLayout,
+  values: readonly Node[],
+  titleStarts: ReadonlySet<number>,
+  joinedBefore: Set<number>,
+): void {
+  const rules = layout.rules as Map<number, GapRule>
+  const writtenGaps = layout.writtenGapsBefore as Set<number>
+  const textGaps = layout.textGapsBefore as Set<number>
+  for (const item of values) {
+    if (
+      item.type !== "EventmodelingIgnoredText" ||
+      !source.text.startsWith("%%{", item.range[0])
+    )
+      continue
+    let next = item.range[1]
+    while (isWhitespace(source.text.charAt(next))) next++
+    if (
+      !source.text.slice(item.range[1], next).includes("\n") ||
+      titleStarts.has(next) ||
+      !layout.atoms.some((atom) => atom.start === next)
+    )
+      continue
+    writtenGaps.delete(next)
+    textGaps.delete(next)
+    rules.set(next, "space")
+    joinedBefore.add(next)
   }
 }
 
@@ -346,7 +511,9 @@ function layoutComponents(
       .filter((node) => node.type === "Identifier" && node.name === "title")
       .map((node) => node.range[0]),
   )
-  const keepsLineRule = joiningChangesIgnoredSemicolon(source, start, end)
+  const keepsLineRule = keepsLinesForLineRule(source, start, end, {
+    keepsBreaksBesideTrivia: true,
+  })
   let inTag = false
   for (const [index, atom] of atoms.entries()) {
     const token = findTokenStartingAt(source, atom.start)
@@ -380,9 +547,9 @@ function layoutComponents(
       // side. Before a `title`, its side of the comment stays as written, since
       // padding there can turn the name into `EM_TITLE`
       // (docs/eventmodeling.md, Comments).
-      // Where joining the lines of the statement can change which `;` the line
-      // rule ignores, the statement keeps its lines, and a space written or
-      // dropped beside a comment would change that answer for the printed text.
+      // Where the statement keeps its lines because joining them can change
+      // which `;` the line rule ignores, a space written or dropped beside a
+      // comment would change that answer for the printed text.
       if (!touchesIgnoredSemicolon && !keepsLineRule)
         commentSpaces.set(atom.start, [
           !followsMark,
@@ -410,7 +577,15 @@ function layoutComponents(
   const protectedLayout = protectHiddenGaps(
     source,
     {
-      atoms: protectSemicolonPrefixes(source, start, end, atoms),
+      atoms: protectSemicolonPrefixes(
+        source,
+        start,
+        end,
+        atoms,
+        new Set(),
+        new Set(),
+        { keepsBreaksBesideTrivia: true },
+      ),
       rules,
       commentSpaces,
       outdented: new Set(),
@@ -426,13 +601,14 @@ function layoutComponents(
       ...writtenGapsBefore,
     ]),
   }
+  if (canJoinAfterDirective)
+    joinAfterNativeDirectives(source, layout, values, titleStarts, joinedBefore)
   return classifyEventmodelingStatement(statement).kind === "data"
     ? layoutDataBody(
         source,
         layout,
         values,
         blockOpening,
-        end,
         tabWidth,
         statement.type === "EventmodelingDataEntityStatement" &&
           findReadData(source.root.body).has(statement.range[0]),
@@ -441,15 +617,14 @@ function layoutComponents(
 }
 
 /**
- * Indents a data or note body and retains its required closing padding. Its
- * final atom is the required body, or a semicolon-protected span covering it.
+ * Indents a data or note body. Its final atom is the required body, or a
+ * semicolon-protected span covering it.
  */
 function layoutDataBody(
   source: Source,
   layout: AtomLayout,
   values: readonly Node[],
   blockOpening: number | undefined,
-  end: number,
   tabWidth: number,
   isRead: boolean,
 ): AtomLayout {
@@ -480,25 +655,39 @@ function layoutDataBody(
           tabWidth * (continuedHeader ? 2 : 1),
         )
       : undefined
-  // Preserve the lookahead that keeps LF out of a block-data terminal
-  // (diagrams/eventmodeling.md, Data; docs/eventmodeling.md, Data boundaries).
-  let paddedEnd = end
-  while (source.text[paddedEnd] === " " || source.text[paddedEnd] === "\t")
-    paddedEnd++
-  return {
-    ...layout,
-    atoms: [
-      ...layout.atoms.slice(0, -1),
-      {
-        ...body,
-        end: paddedEnd,
-        doc:
-          bodyDoc === undefined
-            ? undefined
-            : [bodyDoc, printAsWritten(source, body.end, paddedEnd)],
-      },
-    ],
-  }
+  // The spaces and tabs after the closer are left to the gap before the next
+  // statement (docs/eventmodeling.md, Data boundaries).
+  const atoms: Atom[] = [
+    ...layout.atoms.slice(0, -1),
+    { ...body, doc: bodyDoc },
+  ]
+  // In a body that no frame reads, a directive that ends the line of the `{`
+  // takes the space of the end of a line (docs/compatibility.md, Directives at
+  // the end of a line).
+  if (!isRead && blockOpening !== undefined)
+    spaceOpeningDirective(source, atoms, blockOpening + 1)
+  return { ...layout, atoms }
+}
+
+/**
+ * Puts one space before a directive that ends the line of the `{` before
+ * `after`, also where spaces or tabs stand there.
+ */
+function spaceOpeningDirective(
+  source: Source,
+  atoms: Atom[],
+  after: number,
+): void {
+  let start = after
+  while (source.text[start] === " " || source.text[start] === "\t") start++
+  const directive = findDirectiveRangeStartingAt(source, start)
+  if (
+    directive !== undefined &&
+    (start === after
+      ? takesSpaceAtLineEnd(source, { range: directive })
+      : isFollowedByDirectivesOnly(source, directive[1]))
+  )
+    replaceInAtoms(source, atoms, [{ range: [after, start], replacement: " " }])
 }
 
 /**

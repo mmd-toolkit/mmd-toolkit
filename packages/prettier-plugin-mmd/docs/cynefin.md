@@ -19,8 +19,9 @@ documentation write the header without the colon 3 times against none (see
 colon is removed too where a closed directive lies between it and the word, and
 the directive then ends the line, one space after the word:
 `cynefin-beta%%{x}%%:` is printed `cynefin-beta %%{x}%%`. The colon stays where
-a `;`, the `---` of a hidden YAML block, or a directive that is not closed
-touches it. After `%%{%%{wrap}%%init: {"label":"style:#keep"}}%%`,
+a `;` or the `---` of a hidden YAML block touches it, and where a directive that
+is not closed touches it before a statement or a directive line. After
+`%%{%%{wrap}%%init: {"label":"style:#keep"}}%%`,
 `cynefin-beta:;complex 'Kept colon'` keeps its colon. Where a space is printed
 before a directive between the colon and a `;`, as before a statement on the
 header line, the colon is removed; it stays where the `;` would follow the
@@ -50,7 +51,7 @@ around it: the directives and comments beside it are printed as on the line that
 never had the colon. So `cynefin-beta%%{x}%%:%% c` is printed
 `cynefin-beta%%{x}%% %% c`, with no space before the directive, which does not
 end the line, and `cynefin-beta%%{x}%%:%%{y}%%` is printed
-`cynefin-beta %%{x}%%%%{y}%%`.
+`cynefin-beta %%{x}%% %%{y}%%`.
 
 [fixture: cynefin/header/colon-between-touching-directives-dropped] [fixture:
 cynefin/header/colon-before-comment-dropped]
@@ -61,15 +62,13 @@ printed `cynefin-beta %%{x}%% %%{%%{y}%%z`.
 
 [fixture: cynefin/header/colon-before-percent-brace-comment-dropped]
 
-A statement on the line of the header stays there where its line is
-[kept as written](./compatibility.md#a-description-block-on-one-line) for a
-description block. Where removing the colon leaves only directives or nothing
-between the header word and a statement that stays on that line, the two are
-printed with a space in place of the colon. Where a directive stood before the
-colon, a space or tab that the header or the statement is already printed with
-serves, as the one of `cynefin-beta %%{x}%%` does. Elsewhere, as on a line that
-keeps its whitespace as written, the space is printed after the directives that
-stood before the colon:
+Where removing the colon leaves only directives or nothing between the header
+word and a statement that stays on the line of the header, the two are printed
+with a space in place of the colon. Where a directive stood before the colon, a
+space or tab that the header or the statement is already printed with serves, as
+the one of `cynefin-beta %%{x}%%` does. Elsewhere, as on a line that keeps its
+whitespace as written, the space is printed after the directives that stood
+before the colon:
 `%%{%%{wrap}%%init: {"label":"style:#keep"}}%% cynefin-beta%%{wrap}%%:complex "#a;"`
 before the line `"style:""#x;"` is printed with
 `cynefin-beta%%{wrap}%% complex`. A directive that stood between the header word
@@ -86,12 +85,10 @@ cynefin/header/colon-after-directive-before-touching-value] [fixture:
 cynefin/header/colon-before-directive-on-style-line-removed] [fixture:
 cynefin/header/colon-after-directive-touching-keyword-removed]
 
-The same spacing applies when a later line of the statement keeps the whole
-statement as written. `cynefin-beta:complex "style:"accDescr{# d};` is printed
-`cynefin-beta complex "style:"accDescr{# d};`. Both
-`cynefin-beta:%%{wrap}%%complex "style:"accDescr{# d};` and
-`cynefin-beta%%{wrap}%%:complex "style:"accDescr{# d};` are printed
-`cynefin-beta %%{wrap}%%complex "style:"accDescr{# d};`.
+A first statement goes to the next line also where a later line of it is kept as
+written: `cynefin-beta:complex "style:"accDescr{# d};` is printed as
+`cynefin-beta` and, on the next line, `complex "style:"accDescr{# d};`. A
+directive beside the colon is placed as on a line without a `;`.
 
 [fixture: cynefin/header/colon-before-written-line-removed] [fixture:
 cynefin/header/colon-directive-before-written-line-removed] [fixture:
@@ -105,10 +102,12 @@ a [flowchart](./flowchart.md#statements-one-per-line) and an
 [ER diagram](./er.md#statements-one-per-line) print a statement written on the
 line of the header on a line of its own. Global directive contact, hidden
 neighbors and protected lines use their shared rules: a kept header line also
-keeps its domain and item openings on that line. A spaced colon is rejected
-rather than repaired: `cynefin-beta %%{x}%%:`, `cynefin-beta%%{x}%% :`, and
-`cynefin-beta :` are rejected by every version that counts, and
-`cynefin-beta %%{x}%%` with no colon is not changed (see
+keeps its domain and item openings on that line. A `;` on the line of the header
+does not by itself keep a statement there (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A spaced colon
+is rejected rather than repaired: `cynefin-beta %%{x}%%:`,
+`cynefin-beta%%{x}%% :`, and `cynefin-beta :` are rejected by every version that
+counts, and `cynefin-beta %%{x}%%` with no colon is not changed (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: cynefin/header/directive-no-colon-space-kept] [test: a space before a
@@ -239,7 +238,7 @@ cynefin/gram-item-duplicates]
 On a kept semicolon line, keep the domain word with its first item too. Moving
 only the items could make the next formatting split them again.
 
-[fixture: cynefin/semicolons/review-semicolon-following-pair]
+[fixture: cynefin/semicolons/match-before-item-separator]
 
 [fixture: cynefin/domains-and-items/open-body]
 
@@ -318,13 +317,13 @@ statements stand on separate lines in
 ordinary domains, transitions and common statements the same line separation.
 Cynefin has no grammatical semicolon, and mermaid.js rejects a semicolon after
 an ordinary domain, so no semicolon is added. A line that holds a `;`, such as
-one in a string, keeps its statements together (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Transitions and
-common statements need visible EOL. A title containing apparent domain syntax
-remains one value, and an empty description block remains a statement that ends
-an item sequence. Swapping two transition statements or two `title` assignments
-changes the drawing. Swapping two `accTitle` lines, two `accDescr` lines, or two
-`accDescr` blocks changes the accessible text.
+one in a string, is broken between its statements like any other, except where
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) keeps them
+together. Transitions and common statements need visible EOL. A title containing
+apparent domain syntax remains one value, and an empty description block remains
+a statement that ends an item sequence. Swapping two transition statements or
+two `title` assignments changes the drawing. Swapping two `accTitle` lines, two
+`accDescr` lines, or two `accDescr` blocks changes the accessible text.
 
 [corpus fixture: cynefin/tail-domain-semicolon]
 
@@ -336,7 +335,7 @@ changes the drawing. Swapping two `accTitle` lines, two `accDescr` lines, or two
 
 [fixture: cynefin/statements-one-per-line/empty-description-redeclare]
 
-[fixture: cynefin/statements-one-per-line/semicolon-line-kept]
+[fixture: cynefin/statements-one-per-line/semicolon-line-broken]
 
 Input (escaped):
 `"cynefin-beta\ncomplex\"Left\"clear\"Right\"chaotic-->clear\nconfusion\"End\""`.
@@ -452,8 +451,7 @@ escapes, empty values, HTML/entities and native-looking text, except that a run
 of spaces and tabs inside an item is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same))
 and a string between `'` is printed between `"`, unless its text holds a `'`, a
-`"`, a backslash, a line break, U+2028, U+2029, a backquote, `&`, `#`, or `<`
-(see
+`"`, a line break, U+2028, U+2029, a backquote, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. A string also stays between `'` where mermaid.js
 would read the added `"` as part of an HTML attribute (see
@@ -673,7 +671,7 @@ colon as line-value text. A run of spaces and tabs inside an `accDescr:` or
 `accTitle:` value is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 but a tab that stands alone in an `accTitle:` value stays, since the tooltip
-shows it, except before a directive that a U+2028 or a U+2029 cuts.
+shows it.
 
 [fixture: cynefin/accessibility-lines/acc-title-single-tab-kept]
 
@@ -746,54 +744,56 @@ Print the lines of an `accDescr` block as
 defines. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the
 empty lines among the lines of text, as it does for the statements of a block: a
 run of them is one empty line, and none stands at the start or at the end of the
-block, as Prettier prints the statements of a function body. The spaces and tabs
-at the end of a line of text are dropped, as the row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
-figure of every version that counts is the same without them (see
+block, as Prettier prints the statements of a function body. Every whitespace
+character at the end of a line of text is dropped but U+2028 and U+2029, since
+the figure of every version that counts is the same without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where the Db of the pinned version holds them at the end of a line, the change
-is an exception of the kind that
+Spaces and tabs are dropped as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, and a
+character such as a form feed or a no-break space is printed as a space is
+there, as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says. Where the Db of the pinned version holds them at the end of a line, the
+change is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. A run of spaces and tabs before a closed directive that only other
+defines. A run of that whitespace before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
 spaces and tabs between it and the text before it on its line. A line of text
 that a comment line after U+2028 or U+2029 joins to the line before it keeps the
-spaces and tabs at its end, except where only whitespace follows up to a `}` on
-a line of its own (see
+whitespace at its end, except where only whitespace follows up to a `}` on a
+line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
-and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line that holds both `accDescr` and the
-`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
-or if another `;`, with only whitespace and directives between them, stands
-before it. Where only whitespace and directives follow such a `;` up to a `}` on
-its line, the whitespace before the `;` is not printed. The block stays as
-written, though, after another `;` with only whitespace and directives between
-them, and where a U+2028 or a U+2029 follows the `;`, or a whitespace character
-other than a space or a tab stands between the `;` and a directive after it. The
-block also stays as written where the line of the `}` holds a `;` that the line
-rule ignores after another `;` with only whitespace and directives between them.
-Where the block does not stay as written and no U+2028 or U+2029 stands in the
-whitespace before the `}`, one space stands before the `}` where whitespace
-stood before it, and none where none did. The formatter keeps other whitespace
-at the end of a line of text, such as a no-break space, as written where the
-block keeps its braces and something other than whitespace follows it before the
-`}`. Elsewhere it prints it as it prints spaces and tabs there. A block
-description's line breaks form part of its value in mermaid.js. The spaces and
-tabs at the end of the last line of text are dropped where the closer stands on
-a line of its own and printed as one space where the closer follows on that same
-line. Directives and shared removed comment regions keep their complete source.
-A directive that touches both braces of an empty block stays touching them. That
-is the form that rule 1 gives a comment alone in braces, as Prettier prints
-`x = {  /*c*/  };` as `x = {/*c*/};` (see
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where such a `;` stands on
+the line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line, or if another `;`, with only
+whitespace and directives between them, stands before it. Where only whitespace
+and directives follow such a `;` up to a `}` on its line, the whitespace before
+the `;` is not printed. The block stays as written, though, after another `;`
+with only whitespace and directives between them, and where a U+2028 or a U+2029
+follows the `;`, or a whitespace character other than a space or a tab stands
+between the `;` and a directive after it. The block also stays as written where
+the line of the `}` holds a `;` that the line rule ignores after another `;`
+with only whitespace and directives between them. Where the block does not stay
+as written and no U+2028 or U+2029 stands in the whitespace before the `}`, one
+space stands before the `}` where whitespace stood before it, and none where
+none did. A block description's line breaks form part of its value in
+mermaid.js. The spaces and tabs at the end of the last line of text are dropped
+where the closer stands on a line of its own and printed as one space where the
+closer follows on that same line. Directives and shared removed comment regions
+keep their complete source. A directive that touches both braces of an empty
+block stays touching them. That is the form that rule 1 gives a comment alone in
+braces, as Prettier prints `x = { /*c*/ };` as `x = {/*c*/};` (see
 [The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
 The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
@@ -809,11 +809,11 @@ text inside a value remains value text.
 follows] [test: accessibility blocks: cynefin runs before an ignored semicolon
 in a text of two lines] [test: accessibility blocks: cynefin runs before an
 ignored semicolon that only a directive follows] [test: accessibility blocks:
-cynefin no-break space before a comment line stays] [test: accessibility blocks:
-cynefin no-break space before a directive line after text stays] [test:
-accessibility blocks: cynefin no-break space in a block printed with the colon
-is left out] [test: accessibility blocks: cynefin no-break space on the line of
-the brace before a comment line] [fixture:
+cynefin no-break space before a comment line is left out] [test: accessibility
+blocks: cynefin no-break space before a directive line after text is left out]
+[test: accessibility blocks: cynefin no-break space in a block printed with the
+colon is left out] [test: accessibility blocks: cynefin no-break space on the
+line of the brace before a comment line] [fixture:
 cynefin/description-blocks/block-run-before-ignored-semicolon] [fixture:
 cynefin/description-blocks/brace-on-a-later-line] [fixture:
 description-blocks/blank-line-run-collapsed] [fixture:
@@ -879,14 +879,16 @@ cynefin-beta
 
 Print every CynefinIgnoredText once from its source span at its AST owner:
 retained prefix, body, domain-name suffix, item prefix/suffix, transition named
-gap or common suffix. Its value omits common removals. Opening lines align with
-their containing body; interiors and closers keep their columns.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: the line
-that opens a hidden form stands at the level of the lines around it, as every
-line inside a block does, whatever it holds, and its later lines keep their
-columns, as Prettier keeps the later lines of a block comment as written where
-they do not all, the line of the closing mark included, start with `*` (in a
-block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). A directive
+gap or common suffix. Its value omits common removals. The spaces and tabs at
+the end of the line that opens a hidden `---` block are left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Opening lines align with their containing body; interiors and closers keep their
+columns. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both:
+the line that opens a hidden form stands at the level of the lines around it, as
+every line inside a block does, whatever it holds, and its later lines keep
+their columns, as Prettier keeps the later lines of a block comment as written
+where they do not all, the line of the closing mark included, start with `*` (in
+a block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). A directive
 whose lines all start with `*` is the exception: its lines move as
 [Directives](./flowchart.md#directives) says. Item-leading forms and the
 following label align at item depth after retained LF. Keep whole matches, later
@@ -1241,6 +1243,24 @@ cynefin/comments/comment-touching-directive-after-unclosed-directive]
 [fixture: cynefin/comments/comment-separated-item] [fixture:
 cynefin/comments/inline-gap-run-before-comment]
 
+A comment that touches the text after a directive that is not closed, on the
+same printed line and with no closed directive between the two, belongs to that
+directive, so it stays touching, as in `%%{x y title a }%% b`;
+`%%{x y%%{a}%% title a }%% b` is printed `%%{x y%%{a}%% title a } %% b`. Where
+the text goes to the next line without the directive, the comment gets its
+space: `cynefin-beta%%{x y:title a }%% b` is printed `cynefin-beta%%{x y:`, then
+`title a } %% b` on the next line, and of `complex "a%%{x y" "b"%% c`, the last
+line is `"b" %% c`.
+
+[fixture:
+cynefin/comments/comment-after-unclosed-directive-of-its-line-touching]
+[fixture:
+cynefin/comments/comment-after-a-closed-directive-after-an-unclosed-one-spaced]
+[fixture:
+cynefin/header/comment-after-statement-after-unclosed-directive-spaced]
+[fixture:
+cynefin/comments/comment-after-a-line-with-an-unclosed-directive-spaced]
+
 [fixture: cynefin/comments/comment-standalone-body]
 
 [fixture: cynefin/comments/comment-bare-triple]
@@ -1311,7 +1331,10 @@ text; comments follow [Comments](#comments). Decide by owner: trimming every
 physical line can change values or cause rejection. The spaces and tabs at the
 end of a line inside a multiline quoted item stay as written. A directive whose
 lines after the first start with `*` is the exception: the spaces at the start
-of those lines change, as [Directives](./flowchart.md#directives) says.
+of those lines change, as [Directives](./flowchart.md#directives) says. The line
+that opens a hidden `---` block is the other: the spaces and tabs at its end are
+removed (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 
 [fixture: cynefin/trailing-whitespace/trailing-structure]
 
@@ -1386,8 +1409,10 @@ semicolons/semicolon-after-yaml-opening-dashes] [fixture:
 semicolons/header-colon-before-kept-items]
 
 Where inserting a space between touching components would make mermaid.js read a
-`;` it ignores, keep the components together. On a single line, only the
-indentation, the quotes of the items, and a colon of the header change. In
+`;` it ignores, keep the components together. Items written on one line stay on
+it. Only their indentation and quotes and a colon of the header change, and the
+first item goes below the header, as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says. In
 `complex "style:"accDescr{# x %% y};` the `:` must reach the `#` even though
 `%%` keeps the braces. A space before `accDescr` would make mermaid.js reject
 the `;`, even with a directive after the closing brace. A space between the
@@ -1426,18 +1451,19 @@ the spacing on the first line, as in `complex   "plain""next"`. If more items
 follow on a later line, the two items share a line with what follows them on
 their line. The items on later lines follow
 [Domains and items](#domains-and-items). For example, `"after"   "next"` splits
-across two lines. Where the last line of the same statement holds a `;` too,
-every later line stays as written, without indentation: `"after"   "next"`
-before a last line `"tail;"` is not split, and `"a" "b;"` as the last line stays
-on one line.
+across two lines. Where the last line of the same statement holds one item with
+a `;`, or its items stay together under
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-), every later line
+stays as written, without indentation: `"after"   "next"` before a last line
+`"tail;"` is not split. The two items of a last line `"a" "b;"` are printed on
+two lines, and the lines before it follow the rules above.
 
 [fixture: semicolons/later-lines-before-second-semicolon] [fixture:
 semicolons/later-line-with-second-semicolon] [fixture:
 semicolons/touching-items-on-next-line] [fixture:
 semicolons/touching-items-after-first-line] [fixture:
 semicolons/touching-items-before-later-items] [fixture:
-semicolons/touching-items-with-follower-before-later-items] [fixture:
-semicolons/touching-items-before-kept-line]
+semicolons/touching-items-with-follower-before-later-items]
 
 Print the space before `accDescr` where `"style:#x"` already holds the only
 match or the only `;` is in a following comment. In
@@ -1518,7 +1544,9 @@ Output
 
 ```mmd
 cynefin-beta
-  complex "style:#fixed"; "SuffixItem"
+  complex
+    "style:#fixed";
+    "SuffixItem"
 ```
 
 [fixture: cynefin/semicolons/review-semicolon-following-pair]
@@ -1544,15 +1572,20 @@ Output
 
 ```mmd
 cynefin-beta
-  complex "a;" clear "b" "c"
+  complex
+    "a;"
+  clear
+    "b"
+    "c"
 ```
 
 A `;` that the line rule ignores between two statements stands against the token
-before it with one space after it, whatever whitespace was written around it, as
-the gap has one space; whitespace right after the keyword stays, as one space.
-After `%%{%%{wrap}%%init: {"label":"style:#x"}}%%`, `cynefin-beta ;complex "A"`
-keeps its space: every version that counts rejects `cynefin-beta; complex "A"`,
-where the `;` touches the keyword.
+before it, whatever whitespace was written before it. Where the line is broken
+between the two statements, the `;` ends its line; where they stay on one line,
+one space follows it, as the gap has one space. Whitespace right after the
+keyword stays, as one space. After `%%{%%{wrap}%%init: {"label":"style:#x"}}%%`,
+`cynefin-beta ;complex "A"` keeps its space: every version that counts rejects
+`cynefin-beta; complex "A"`, where the `;` touches the keyword.
 
 [fixture: semicolons/ignored-semicolon-space-before-attached] [fixture:
 semicolons/ignored-semicolon-space-both-attached] [fixture:

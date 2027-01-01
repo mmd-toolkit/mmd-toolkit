@@ -90,8 +90,8 @@ d,e,2
 そのため、コンマの周りの空白をどこに置いても Db は同じです（行の規則が読む行の、
 `:` と後の `#` の間を除く）。
 コンマは両側の欄に接し、周りの空白は落とします。
-欄の中の空白は残します。
-リンクの元と先の欄では、空白はノードの名前の一部です。
+リンクの元と先の欄の中の空白は残します。
+ノードの名前の一部だからです。
 名前が空白の連なりだけ違う 2 つの元は 2 つのノードです。
 連なりを空白 1 つにすると、1 つのノードになります。
 対象にするどの版も、
@@ -160,11 +160,11 @@ mermaid.js の行の規則は、`style` か `classDef` と、その後ろの `:`
 
 [fixture: commas/ignored-semicolon-at-the-end-kept]
 
-`;` を落とすと行の終わりが変わる行は、コンマの周りの空白も含めて、
-書かれたまま印字します。
-別の `;` に接する無視される `;` がそうです。
+隣り合う 2 つの `;` の一方を規則が無視するときは、両方とも残し、
+行はほかの行と同じように整形します。
+`a , style:#x , 1;;` は `a,style:#x,1;;` と印字します。
 
-[fixture: commas/semicolon-ends-the-line-kept]
+[fixture: commas/semicolons-next-to-each-other-formatted]
 
 入力
 ([commas/spaces-around-commas-dropped-input.mmd](../tests/fixtures/sankey/commas/spaces-around-commas-dropped-input.mmd)):
@@ -222,7 +222,7 @@ style:#x;y,b,1
 
 欄のテキストが平易なときは、引用符なしで印字します。
 平易とは、ASCII の英字、数字、`_`、`-`、`.` と、その間の空白からなるもので、
-始点と終点では、`&`、`<`、`>`、`'`、`/`、`\` も含みます。
+`&`、`<`、`>`、`'`、`/`、`\` も含み、値では `+` も含みます。
 `"R&D"` は `R&D` と印字します。
 `"a"` と `a` は Db で同じ id で、`" a"` と `a` も同じです。
 mermaid.js は引用符の有無に関わらず欄の両端の空白を落とし、
@@ -289,7 +289,7 @@ it's,a/b,2
 x<y>,c\dir,3
 a & b,'x',4
 /,\,1
-a,b,"1&2"
+a,b,1&2
 ```
 
 ### 値
@@ -304,14 +304,28 @@ mermaid.js は `parseFloat` で値を数にするので、`1.0`、`+1`、`.5` �
 ゼロでない指数のある数（`1e3`）、15 桁より多い数、
 mermaid.js がそれぞれ `1` と `0` として読む `1_0` と `0x1`、
 `NaN` として読む `abc` のような数でない値です。
-引用符で囲まれた値は、テキストが平易なときは引用符を外し、値の形で印字します。
-`"1.0"` は `1` と印字し、`"+1"` は、`+` が平易な文字ではないので、
-書かれたまま残します。
+引用符で囲まれた値は、テキストが平易か、ほかに空白と `-`、`.`、`&`、`<`、`>`、
+`'`、`/`、`\`、`+` だけを含むときは、引用符を外し、値の形で印字します。
+`"1.0"` と `"+1"` は `1` と印字します。
+詳しくは [テキストの引用符](./compatibility.ja.md#テキストの引用符)
+を参照してください。
 
 [fixture: quotes/values-in-quotes-without-quotes]
+[fixture: quotes/symbol-values-without-quotes]
+
+値の中の空白の連なりは、空白 1 つにします。
+`1  2` は `1 2` と印字します。
+mermaid.js は値を数にしてその数を描くので、連なりは空白 1 つと同じに描かれます。
+語と語の間のこの空白 1 つは
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えるもので、
+設定が `white-space` を宣言する図でも同じです。
+
+[fixture: values/runs-collapsed]
+[fixture: values/white-space-theme-css-runs-collapsed]
 
 値の後ろの `%%` や `#` は、コメントではなく欄の文字で、欄と一緒に残します。
-そのため、その欄は単純な十進表記ではなく、書かれたまま残します。
+そのため、その欄は単純な十進表記ではなく、綴りはそのまま残します。
+空白の連なりは空白 1 つにし、`1  %% c` は `1 %% c` と印字します。
 
 [fixture: values/shortest-form] [fixture: values/forms-kept]
 [fixture: values/shortest-form-with-trivia]
@@ -546,12 +560,18 @@ mermaid.js に拒否されるからです。
 
 [fixture: directives/kept]
 
-値の後ろの指令は、前に空白が書かれているかを残します。
+行の終わりになる値の後ろの指令は、
+値に接していても前に空白 1 つを置きます（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
+引用符が残る欄の後ろでは、接したままにします。
+値の後ろのほかの指令は、前に空白が書かれているかを残します。
 空白があれば空白 1 つを置き、接していれば接したままにします。
 記録の始まりの指令は、記録との間に空白が書かれているかを残します。
 接していれば接したまま、空白があれば空白 1 つにします。
 
-[fixture: directives/after-the-value]
+[fixture: directives/after-the-value] [fixture:
+directives/line-end-quoted-field-touching-kept]
 [fixture: directives/at-the-start-of-a-record]
 
 コンマの隣の指令は、
@@ -598,7 +618,7 @@ e,f,3    %%{init: {}}%%
 ```mmd
 sankey
 a,b,1 %%{init: {}}%%
-c,d,2%%{init: {}}%%
+c,d,2 %%{init: {}}%%
 e,f,3 %%{init: {}}%%
 ```
 
@@ -670,6 +690,25 @@ Prettier は JavaScript、CSS、YAML、Markdown の末尾に改行を 1 つ置�
 [test: a tab at the end of the text without a line feed]
 [test: U+00A0 on a line of its own at the end of the text]
 
-テキスト末尾のコメント行は、U+00A0 も含め、文字を残します。
+コメント行は、末尾の空白類を除いて印字します。
+U+00A0、U+3000、U+2028 など、どの文字でも同じです。
+こうした文字は空白と同じように印字し
+([どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照してください)、行末の空白は除くからです。
+引用符つきの値の中のコメント行は、末尾を残します。
+値を書かれたまま印字するからです ([複数行の文字列](#複数行の文字列)
+を参照してください)。
+`%%` の後ろにそうした文字だけがあるときは、その文字を残します。
+後ろに何もない `%%` はコメントではなく、mermaid.js は図を拒否します。
+`%%%%{x}%%` のように、ディレクティブを除くと `%%` だけになるコメントも、
+同じ理由で末尾を残します ([`%%` だけの行](./compatibility.ja.md#-だけの行)
+を参照してください)。
 
 [test: U+00A0 at the end of the last comment line of the text]
+[test: U+3000 at the end of a comment line before a record]
+[test: U+00A0 at the end of a comment line before the header]
+[test: U+2028 at the end of a comment line before a record]
+[test: U+00A0 after a directive at the end of a comment line]
+[test: U+00A0 at the end of a comment line inside a value in quotes]
+[test: a comment line of `%%` and U+00A0]
+[fixture: comments/percent-line-directive-spaces-kept]

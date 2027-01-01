@@ -10,24 +10,22 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   completeKeptLines,
   findLinesEndedBySemicolon,
-  findLinesWithOwnSemicolons,
   createGraphJoinedLines,
   lineEndOf,
   lineStartOf,
-  findSemicolonsIgnoredBeforeMovedClosings,
 } from "./kept-lines.ts"
 import {
   findDirectionTextLines,
+  findClosingsBeforeDirectionStatements,
+  findDirectionTitleLines,
   findLinesBeforeDirectionStatement,
-  findSeparatorsAfterWords,
   completeGraphKeptLines,
-  findLinesAfterEmptyStyle,
-  findLinesWithIgnoredSemicolonsInValues,
   findStyleLinesWithLineSeparators,
   hasDirectionTextOnFirstLine,
   findSemicolonLeftByBlock,
   holdsStatements,
   joinBlocksBeforeMemberSemicolons,
+  findLinesJoinedBySemicolons,
 } from "./graph-kept-lines.ts"
 import { findHeadingNameEnd } from "./agentflow-layout.ts"
 import { findWrittenStretches } from "./blocks.ts"
@@ -117,29 +115,21 @@ export function findAgentflowKeptLines(
     if (hasDirectionTextOnFirstLine(text))
       directionText.add(lineStartOf(source, statement.range[0]))
   })
-  const ignored = findSemicolonsIgnoredBeforeMovedClosings(source)
-  const separators = findSeparatorsAfterWords(
-    source,
-    statements,
-    agentflowWordsReadWithLineBreaks,
-  ).filter(
-    ({ range, endsAtLineBreak }) => !(endsAtLineBreak && ignored.has(range[0])),
-  )
-  for (const line of [
-    ...findLinesWithOwnSemicolons(source),
-    ...findLinesWithIgnoredSemicolonsInValues(source),
-    ...separators.map(({ range }) => lineStartOf(source, range[0])),
-    ...findLinesAfterEmptyStyle(source, statements),
-  ])
-    joined.add(line)
+  const directionTitles = findDirectionTitleLines(source, directionText)
+  const { lines: semicolonLines, separators } =
+    findLinesJoinedBySemicolons(source)
+  for (const line of [...semicolonLines, ...directionTitles]) joined.add(line)
+  const closings = findClosingsBeforeDirectionStatements(source, statements)
+  for (const line of closings.writtenLines) directionText.add(line)
   const verbatim = new Set([
-    ...directionText,
+    ...[...directionText].filter((line) => !directionTitles.has(line)),
     ...findStyleLinesWithLineSeparators(source, statements),
     ...findLinesEndedBySemicolon(source),
   ])
+  const { releases } = closings
   const movedRuns = joinBlocksBeforeMemberSemicolons(
     source,
-    { joined, verbatim, ownIndentation: new Set(directionText) },
+    { joined, verbatim, ownIndentation: new Set(directionText), releases },
     joined,
   )
   const beforeDirection = findLinesBeforeDirectionStatement(
@@ -150,6 +140,7 @@ export function findAgentflowKeptLines(
   const kept: KeptLines = {
     joined,
     verbatim,
+    releases,
     ownIndentation: new Set([...directionText, ...beforeDirection]),
   }
   // Cached before the member effects are counted, since that asks for it: where

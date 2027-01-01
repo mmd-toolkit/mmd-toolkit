@@ -10,6 +10,12 @@ interface TreeviewCase {
 
 export const treeviewCases: readonly TreeviewCase[] = [
   {
+    name: "treeview/semicolons/rows-kept-with-a-separator-after-an-ignored-semicolon",
+    input: 'treeView-beta\n"style:#x;\u2028a" "b"\n',
+    output: 'treeView-beta\n"style:#x;\u2028a" "b"\n',
+    options: {},
+  },
+  {
     name: "treeview/title/directive-end-two-spaces",
     input: "treeView-beta\ntitle T  %%{x}%%  \nR\n",
     output: "treeView-beta\n  title T %%{x}%%\n  R\n",
@@ -88,13 +94,13 @@ export const treeviewCases: readonly TreeviewCase[] = [
     options: {},
   },
   {
-    name: "treeview/title/directive-only-two-spaces-dropped",
+    name: "treeview/title/directive-only-two-spaces-kept",
     input: "treeView-beta\ntitle %%{x}%%  \nR\n",
     output: "treeView-beta\n  title %%{x}%%\n  R\n",
     options: {},
   },
   {
-    name: "treeview/title/directive-only-tab-dropped",
+    name: "treeview/title/directive-only-tab-kept",
     input: "treeView-beta\ntitle %%{x}%%\u0009\nR\n",
     output: "treeView-beta\n  title %%{x}%%\n  R\n",
     options: {},
@@ -124,7 +130,7 @@ export const treeviewCases: readonly TreeviewCase[] = [
     options: {},
   },
   {
-    name: "treeview/accessibility-lines/acctitle-directive-only-two-spaces-dropped",
+    name: "treeview/accessibility-lines/acctitle-directive-only-two-spaces-kept",
     input: "treeView-beta\naccTitle: %%{x}%%  \nR\n",
     output: "treeView-beta\n  accTitle: %%{x}%%\n  R\n",
     options: {},
@@ -154,7 +160,7 @@ export const treeviewCases: readonly TreeviewCase[] = [
     options: {},
   },
   {
-    name: "treeview/accessibility-lines/accdescr-directive-only-two-spaces-dropped",
+    name: "treeview/accessibility-lines/accdescr-directive-only-two-spaces-kept",
     input: "treeView-beta\naccDescr: %%{x}%%  \nR\n",
     output: "treeView-beta\n  accDescr: %%{x}%%\n  R\n",
     options: {},
@@ -222,7 +228,7 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/final-newline/open-directive-after-bare-node-two-spaces",
     input: "treeView-beta\nR%%{unfinished  ",
-    output: "treeView-beta\n  R%%{unfinished\n",
+    output: "treeView-beta\n  R %%{unfinished\n",
     options: {},
   },
   {
@@ -312,37 +318,37 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/final-newline/open-directive-after-title-two-spaces",
     input: "treeView-beta\ntitle T%%{unfinished  ",
-    output: "treeView-beta\n  title T%%{unfinished\n",
+    output: "treeView-beta\n  title T %%{unfinished\n",
     options: {},
   },
   {
     name: "treeview/final-newline/open-directive-after-title-u2029",
     input: "treeView-beta\ntitle T%%{unfinished\u2029",
-    output: "treeView-beta\n  title T%%{unfinished\n",
+    output: "treeView-beta\n  title T %%{unfinished\n",
     options: {},
   },
   {
     name: "treeview/final-newline/open-directive-after-acctitle-two-spaces",
     input: "treeView-beta\naccTitle: T%%{unfinished  ",
-    output: "treeView-beta\n  accTitle: T%%{unfinished\n",
+    output: "treeView-beta\n  accTitle: T %%{unfinished\n",
     options: {},
   },
   {
     name: "treeview/final-newline/open-directive-after-acctitle-u2029",
     input: "treeView-beta\naccTitle: T%%{unfinished\u2029",
-    output: "treeView-beta\n  accTitle: T%%{unfinished\n",
+    output: "treeView-beta\n  accTitle: T %%{unfinished\n",
     options: {},
   },
   {
     name: "treeview/final-newline/open-directive-after-accdescr-two-spaces",
     input: "treeView-beta\naccDescr: T%%{unfinished  ",
-    output: "treeView-beta\n  accDescr: T%%{unfinished\n",
+    output: "treeView-beta\n  accDescr: T %%{unfinished\n",
     options: {},
   },
   {
     name: "treeview/final-newline/open-directive-after-accdescr-u2029",
     input: "treeView-beta\naccDescr: T%%{unfinished\u2029",
-    output: "treeView-beta\n  accDescr: T%%{unfinished\n",
+    output: "treeView-beta\n  accDescr: T %%{unfinished\n",
     options: {},
   },
   {
@@ -653,7 +659,8 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/line-terminators-and-unicode/eol-block-and-directive",
     input: "treeView-beta\r\naccDescr{A\r\n B}\r\nR%%{init: {\r\n}}%%\r\n",
-    output: "treeView-beta\n  accDescr {A\n    B}\n  R%%{init: {\n}}%%\n",
+    output:
+      "treeView-beta\n  accDescr {\n    A\n    B\n  }\n  R %%{init: {\n}}%%\n",
     options: {},
   },
   {

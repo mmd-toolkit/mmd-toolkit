@@ -9,16 +9,22 @@ import { findKeptTailStart } from "./acc-value-join.ts"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import type { Atom } from "./atoms.ts"
 import { findArrowLengthRespellings } from "./arrow-length.ts"
+import { findC4CommaRespellings } from "./c4-commas.ts"
+import { findClassTagAnnotationRespellings } from "./class-layout.ts"
 import { appendItems, findNodes } from "./collections.ts"
 import { findColorRespellings } from "./color-form.ts"
+import { findErNumberLineRespellings } from "./er-kept-lines.ts"
 import {
   isDirectionRespelledAsTB,
   hasSubgraphWithoutOuterLink,
 } from "./flowchart-clusters.ts"
+import { findGanttKeptLines } from "./gantt-kept-lines.ts"
 import { includesLineSeparator } from "./gap.ts"
 import { ishikawaLines } from "./ishikawa-layout.ts"
 import { keepsRootOnHeaderLine } from "./ishikawa-kept-lines.ts"
 import {
+  editsChangeIgnoredSemicolons,
+  findTextLineSemicolons,
   editsChangeSemicolons,
   isAfterUnclosedDirective,
   joinsNextLine,
@@ -35,20 +41,24 @@ import { findLinkLabelRespellings } from "./link-label-form.ts"
 import { numberWithoutLeadingZeros, shortestNumber } from "./number-form.ts"
 import { trimBlanksEnd, trimBlanksStart } from "./padded-text.ts"
 import { findQuoteFormRespellings } from "./quote-form.ts"
+import { findCutDirectiveGapRespellings } from "./text-runs.ts"
 import { keepQuotesOfTags, markRespelledQuotes } from "./tag-attributes.ts"
 import { collapseRuns } from "./text-runs.ts"
 import type { Source } from "./source.ts"
+import { settingsKeepHeaderName } from "./settings.ts"
 import {
   findDirectiveRangesBetween,
   findStructuralToken,
-  findTokenStartingAt,
   findTokensBetween,
+  findTokenStartingAt,
   findTriviaAt,
   findTriviaBetween,
+  indexOutsideDirectives,
   isSpaceOrTab,
   isWhitespace,
   isWordCharacter,
   previousRead,
+  skipBlanksAndDirectives,
   skipRemovedBeforeLineRule,
   textRead,
   textReadBeforeLineRule,
@@ -87,6 +97,18 @@ const directionSpellings: Readonly<
 }
 
 /**
+ * The words for which the direction symbols of the header of a flowchart, a
+ * swimlane diagram, and an agentflow diagram stand, which mermaid.js reads the
+ * same (docs/flowchart.md, Direction).
+ */
+const directionSymbols: Readonly<Record<string, string>> = {
+  "<": "RL",
+  ">": "LR",
+  "^": "BT",
+  v: "TB",
+}
+
+/**
  * The diagram types whose header is printed as this name, in lower case and
  * without the `-beta` that the header may have: every version that counts and
  * has the diagram reads and draws the names the same (docs/compatibility.md,
@@ -109,25 +131,59 @@ const betaHeaderNames: Readonly<Record<string, string>> = {
 }
 
 /**
- * The spelling of the direction of a header: the one that
- * `directionSpellings` gives, and `TD` for the `TB` of a flowchart without a
- * subgraph that some version that counts draws in another direction, which
- * every version that counts draws the same (docs/flowchart.md, Direction).
+ * The spelling of the direction of a header: the word for a symbol, the one
+ * that `directionSpellings` gives, and `TD` for the `TB` of a flowchart that
+ * every version that counts draws the same with `TD` (docs/flowchart.md,
+ * Direction).
  */
 function headerDirectionSpelling(
   source: Source,
   type: string,
   text: string,
 ): string | undefined {
-  if (type !== "flowchart-v2" && type !== "flowchart-elk") {
-    return directionSpellings[type]?.[text]
-  }
+  const word = directionSymbols[text] ?? text
+  const spelled = isFlowchartType(type)
+    ? word === "TB" && isHeaderTBDrawnAsTD(source)
+      ? "TD"
+      : word
+    : (directionSpellings[type]?.[word] ?? word)
+  return spelled === text ? undefined : spelled
+}
+
+/**
+ * The direction that is written into a header without one: the one that the
+ * examples in the documentation of mermaid.js write, where every version that
+ * counts draws the header the same with and without it (docs/flowchart.md,
+ * Direction; docs/agentflow.md, Header).
+ */
+function absentDirectionSpelling(source: Source): string | undefined {
   const { body } = source.root
-  return text === "TB" &&
-    body.type === "FlowchartDiagram" &&
-    !hasSubgraphWithoutOuterLink(source, body)
+  if (body.type === "AgentflowDiagram") {
+    return body.direction === null ? "TB" : undefined
+  }
+  if (body.type !== "FlowchartDiagram" || body.direction !== null) {
+    return undefined
+  }
+  return isFlowchartType(source.root.diagramType) && isHeaderTBDrawnAsTD(source)
     ? "TD"
     : undefined
+}
+
+/** A flowchart, which a swimlane diagram is not. */
+function isFlowchartType(type: string): boolean {
+  return type === "flowchart-v2" || type === "flowchart-elk"
+}
+
+/**
+ * Whether the figure of a flowchart is drawn the same with the header `TB` and
+ * with `TD` by every version that counts.
+ */
+function isHeaderTBDrawnAsTD(source: Source): boolean {
+  const { body } = source.root
+  return (
+    body.type === "FlowchartDiagram" &&
+    !hasSubgraphWithoutOuterLink(source, body)
+  )
 }
 
 /**
@@ -290,17 +346,60 @@ function numberFormOf(
   node: Node,
   key: string,
   text: string,
+  next: string,
 ): string | undefined {
   if (node.type === "WardleyCoordinates") {
     return numberWithoutLeadingZeros(text)
   }
+  // The counts of an ABNF repeat lose the zeros at their start, and a lower
+  // bound of zero is left out where the `*` follows it: without it, a directive
+  // between the two would stand before the repeat (docs/railroad.md, Repeats).
+  if (node.type === "RailroadRepeatExpression") {
+    return numberWithoutLeadingZeros(text)
+  }
+  if (node.type === "RailroadRepeatRange") {
+    const count = numberWithoutLeadingZeros(text)
+    return key === "minimum" && count === "0" && next === "*" ? "" : count
+  }
   if (numberFields[node.type]?.includes(key) !== true) return undefined
-  if (node.type === "TreemapLeaf" && !isUnsigned(text)) return undefined
-  return shortestNumber(text)
+  if (node.type !== "TreemapLeaf") return shortestNumber(text)
+  // mermaid.js takes every `,` out of the value of a treemap leaf before it
+  // reads it (docs/treemap.md, Numbers).
+  // A value with `_` stays as written, its `,` too.
+  if (!isUnsigned(text) || text.includes("_")) return undefined
+  // A `,` that does not group thousands may be a slip for the decimal point,
+  // which only its author can correct (docs/treemap.md, Numbers).
+  if (hasMisplacedComma(text)) return undefined
+  const read = text.split(",").join("")
+  return shortestNumber(read) ?? (read === text ? undefined : read)
+}
+
+/**
+ * Whether a `,` of a treemap value stands where no thousands are grouped: the
+ * last group before the point has not three digits, or a digit follows a `,`
+ * after the point. A `,` with no digit after it groups nothing.
+ */
+function hasMisplacedComma(text: string): boolean {
+  const point = text.indexOf(".")
+  if (point !== -1 && withoutTrailingCommas(text.slice(point)).includes(",")) {
+    return true
+  }
+  const whole = withoutTrailingCommas(
+    point === -1 ? text : text.slice(0, point),
+  )
+  const lastComma = whole.lastIndexOf(",")
+  return lastComma !== -1 && whole.length - lastComma - 1 !== 3
+}
+
+/** `text` without the `,` at its end. */
+function withoutTrailingCommas(text: string): string {
+  let end = text.length
+  while (text[end - 1] === ",") end--
+  return text.slice(0, end)
 }
 
 /** The characters in a string that another reading of it could use. */
-const quoteSensitive = "'\"\\\n\r\u2028\u2029`&#<"
+const quoteSensitive = "'\"\n\r\u2028\u2029`#<"
 
 interface SourceRespellings {
   readonly byStart: ReadonlyMap<number, Respelling>
@@ -325,6 +424,28 @@ function doubleQuoted(text: string): string | undefined {
   return [...content].some((character) => quoteSensitive.includes(character))
     ? undefined
     : `"${content}"`
+}
+
+/**
+ * The spaces and tabs at the end of the line that opens a hidden `---` block,
+ * which are left out (docs/compatibility.md, Spaces and tabs after a hidden
+ * form). A line break inside a directive does not end that line.
+ */
+function findHiddenOpeningRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const forms: Range[] = []
+  collectRanges(source.root, (name) => name.endsWith("IgnoredText"), forms)
+  for (const [start, end] of forms) {
+    if (!source.text.startsWith("---", start)) continue
+    const offset = indexOutsideDirectives(source, "\n", start)
+    if (offset >= end) continue
+    const lineEnd = source.text[offset - 1] === "\r" ? offset - 1 : offset
+    let blanks = lineEnd
+    while (isSpaceOrTab(source.text[blanks - 1])) blanks--
+    if (blanks < lineEnd) found.set(blanks, { end: lineEnd, text: "" })
+  }
 }
 
 /** The fields of the statements of a Wardley map that hold a name. */
@@ -439,7 +560,8 @@ function collectNumbers(
         collectNumbers(source, item, found)
       } else {
         const text = source.text.slice(...item.range)
-        const printed = numberFormOf(node, key, text)
+        const next = source.text.charAt(item.range[1])
+        const printed = numberFormOf(node, key, text, next)
         if (printed !== undefined && printed !== text) {
           found.set(item.range[0], { end: item.range[1], text: printed })
         }
@@ -466,6 +588,53 @@ function addRadiusForm(
   if (printed === undefined || printed === value) return
   const end = style.range[0] + text.trimEnd().length
   found.set(end - value.length, { end, text: printed })
+}
+
+/** The closer that answers each opener of a shape of a kanban board. */
+const kanbanClosers = {
+  "(": ")",
+  "((": "))",
+  "[": "]",
+  "{{": "}}",
+  ")": "(",
+  "))": "((",
+  "(-": "-)",
+  "-)": "(-",
+} as const
+
+/**
+ * The closer of a shape of a kanban board that does not match its opener is the
+ * matching one, as the examples of the pinned mermaid.js write shapes. It stays
+ * after `(-` and a text without quotes, since the text takes the `-` of the
+ * matching closer, and where the id takes the dash of the opener, as in
+ * `F-)bang(-` (docs/kanban.md, Shapes).
+ */
+function findCloserRespellings(
+  source: Source,
+  node: Node,
+  found: Map<number, Respelling>,
+): void {
+  if (node.type === "KanbanShape") {
+    const { opener, closer, label, range } = node
+    // `-)` and `(-` pair too, though the id of a card takes the first dash.
+    const pairsWithIdDash =
+      opener === ")" && closer === "(-" && source.text[range[0] - 1] === "-"
+    const matching = kanbanClosers[opener]
+    const takesDash =
+      opener === "(-" && (label.kind === "text" || found.has(label.range[0]))
+    if (closer !== matching && !takesDash && !pairsWithIdDash) {
+      const start = range[1] - closer.length
+      found.set(start, { end: range[1], text: matching })
+    }
+    return
+  }
+  for (const key of visitorKeys[node.type]) {
+    const value = (node as unknown as Record<string, unknown>)[key]
+    for (const child of Array.isArray(value) ? value : [value]) {
+      if (child !== null && child !== undefined)
+        findCloserRespellings(source, child as Node, found)
+    }
+  }
 }
 
 /**
@@ -608,6 +777,72 @@ function findFrameNumberRespellings(
 }
 
 /**
+ * Records one space for the spaces and tabs before an `accTitle` or an
+ * `accDescr` that follows something on its line: the `eventmodeling` header, or
+ * the `}` of an `accDescr` block (docs/eventmodeling.md, Accessibility lines).
+ */
+function findEventmodelingPaddingRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "EventmodelingDiagram") return
+  for (const [index, statement] of body.body.entries()) {
+    if (
+      statement.type !== "EventmodelingAccTitleStatement" &&
+      statement.type !== "EventmodelingAccDescrStatement" &&
+      statement.type !== "EventmodelingAccDescrBlockStatement"
+    )
+      continue
+    const end = statement.range[0]
+    let start = end
+    while (start > 0 && isSpaceOrTab(source.text[start - 1])) start--
+    if (start === end || source.text.slice(start, end) === " ") continue
+    const previous = body.body[index - 1]
+    if (
+      previous === undefined
+        ? source.text
+            .slice(source.text.lastIndexOf("\n", start - 1) + 1, start)
+            .trim() === "eventmodeling"
+        : previous.type === "EventmodelingAccDescrBlockStatement" &&
+          previous.range[1] === start
+    )
+      found.set(start, { end, text: " " })
+  }
+}
+
+/**
+ * A named entry of a radar curve takes its `:`, but for the axes named
+ * `accTitle` and `accDescr`, whose name with a `:` mermaid.js reads as the
+ * start of an accessibility line (docs/radar.md, Named entries).
+ */
+function findRadarColonRespellings(
+  source: Source,
+  map: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "RadarDiagram") return
+  for (const statement of body.body) {
+    if (statement.type !== "RadarCurveStatement") continue
+    for (const curve of statement.curves) {
+      for (const entry of curve.entries) {
+        if (entry.type !== "RadarNamedEntry") continue
+        const { name, range } = entry.axis
+        // A written `:` follows the hidden forms after the name.
+        const colonFrom = entry.textBeforeColon.at(-1)?.range[1] ?? range[1]
+        if (
+          name === "accTitle" ||
+          name === "accDescr" ||
+          findStructuralToken(source, colonFrom)?.value === ":"
+        )
+          continue
+        map.set(range[0], { end: range[1], text: `${name}:` })
+      }
+    }
+  }
+}
+
+/**
  * What the printer writes in place of a spelling that is printed in one form
  * (docs/compatibility.md, Spellings that are drawn the same): a keyword in the
  * case of the examples of the pinned mermaid.js, the direction of a header,
@@ -641,13 +876,19 @@ export function respellingsOf(source: Source): SourceRespellings {
   if (found === undefined) {
     const map = new Map<number, Respelling>()
     findTokenRespellings(source, map)
+    findHiddenOpeningRespellings(source, map)
     findDirectionStatementRespellings(source, map)
     if (source.root.diagramType === "er") {
       findRelationshipRespellings(source, map)
+      findErNumberLineRespellings(source, map)
     }
     if (source.root.diagramType === "packet") {
       findEqualRangeRespellings(source, map)
     }
+    if (source.root.diagramType === "classDiagram") {
+      findClassTagAnnotationRespellings(source, map)
+    }
+    findRadarColonRespellings(source, map)
     if (source.root.diagramType === "stateDiagram") {
       findRightOfRespellings(source, map)
     }
@@ -657,12 +898,23 @@ export function respellingsOf(source: Source): SourceRespellings {
     // A link respells its label in the form of the diagram type, also a label
     // in quotes that the printer writes without them, so the quotes come first.
     findQuoteFormRespellings(source, map)
+    // The closer after `(-` depends on whether the text keeps its quotes.
+    if (source.root.diagramType === "kanban") {
+      findCloserRespellings(source, source.root, map)
+    }
     findLinkLabelRespellings(source, map)
     collectNumbers(source, source.root, map)
     findFrameNumberRespellings(source, map)
+    findEventmodelingPaddingRespellings(source, map)
     findColorRespellings(source, map)
     findArrowLengthRespellings(source, map)
+    for (const offset of findTextLineSemicolons(source))
+      map.set(offset, { end: offset + 1, text: "" })
     findGanttListRespellings(source, map)
+    findAgentflowClassListRespellings(source, map)
+    findCutDirectiveGapRespellings(source, map)
+    findBareMessageRespellings(source, map)
+    findArchitectureMarkerRespellings(source, map)
     // No spelling is replaced in the text that is kept to its end (see
     // `findKeptTailStart`).
     const tailStart = findKeptTailStart(source)
@@ -670,6 +922,8 @@ export function respellingsOf(source: Source): SourceRespellings {
       for (const start of map.keys()) if (start >= tailStart) map.delete(start)
     // Decide added quotes with all the other respellings in place.
     const movesOrRemovesQuotes = keepQuotesOfTags(source, map)
+    // The commas of a C4 call are decided for the printed quotes.
+    findC4CommaRespellings(source, map)
     // The blanks of a name are decided for its printed quotes.
     findDrawnNameRespellings(source, map, tailStart)
     if (source.quoteMarks !== undefined)
@@ -681,6 +935,69 @@ export function respellingsOf(source: Source): SourceRespellings {
     }
     respellingsOfSource.set(source, found)
   }
+  return found
+}
+
+/** Records `msg:` before each message that `introducedMessagesOf` lists. */
+function findBareMessageRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  for (const [start, end] of introducedMessagesOf(source)) {
+    const written = found.get(start)?.text ?? source.text.slice(start, end)
+    found.set(start, { end, text: `msg: ${written}`, formattedOnly: true })
+  }
+}
+
+/** The messages that `introducedMessagesOf` lists, of each source. */
+const introducedMessages = new WeakMap<Source, ReadonlyMap<number, number>>()
+
+/**
+ * The commit messages of a gitGraph written as a bare string before which
+ * `msg:` is printed, which says what the string is (docs/printed-form.md,
+ * Forms decided under rule 4), as the end of each by its start. A line keeps
+ * its bare strings where the line rule would ignore another `;` on it with
+ * `msg:` added (docs/gitgraph.md, Messages).
+ */
+export function introducedMessagesOf(
+  source: Source,
+): ReadonlyMap<number, number> {
+  let found = introducedMessages.get(source)
+  if (found !== undefined) return found
+  const { body } = source.root
+  const lines = new Map<number, Range[]>()
+  if (body.type === "GitgraphDiagram") {
+    for (const statement of body.body) {
+      if (statement.type !== "GitgraphCommitStatement") continue
+      for (const option of statement.options) {
+        if (
+          option.type !== "GitgraphMessageOption" ||
+          option.keyword !== null
+        ) {
+          continue
+        }
+        const line = lineStartOf(source, option.value.range[0])
+        const values = lines.get(line)
+        if (values === undefined) lines.set(line, [option.value.range])
+        else values.push(option.value.range)
+      }
+    }
+  }
+  found = new Map(
+    [...lines].flatMap(([line, values]) =>
+      editsChangeIgnoredSemicolons(
+        source,
+        line,
+        values.map(([start]) => ({
+          range: [start, start],
+          replacement: "msg: ",
+        })),
+      )
+        ? []
+        : values,
+    ),
+  )
+  introducedMessages.set(source, found)
   return found
 }
 
@@ -698,9 +1015,9 @@ const ganttListWords: ReadonlySet<string> = new Set([
 
 /**
  * Records the respellings of the lists of `includes` and `excludes`: the case
- * of a word that the examples write, and nothing for the `,` of an empty item,
- * which separates nothing (docs/gantt.md, Lists). A list of commas alone keeps
- * one, since the statement needs a list.
+ * of a word that the examples write, and nothing for a `,`, since the items are
+ * separated by spaces (docs/gantt.md, Lists). A list of commas alone keeps one,
+ * since the statement needs a list.
  */
 function findGanttListRespellings(
   source: Source,
@@ -723,37 +1040,99 @@ function findGanttListRespellings(
           text: lower,
         })
     }
-    const commas: Range[] = []
-    for (
-      let token = findStructuralToken(source, statement.range[0]);
-      token !== undefined && token.range[0] < statement.range[1];
-      token = findStructuralToken(source, token.range[1])
-    ) {
-      if (token.value === ",") commas.push(token.range)
-    }
-    // A comma separates something where an item follows it and one stands
-    // before it, after the comma that was kept last.
-    let itemIndex = 0
-    let separated = 0
-    const kept = commas.filter(([start]) => {
-      const { items } = statement
-      while (itemIndex < items.length && items[itemIndex].range[0] < start)
-        itemIndex++
-      const separates = itemIndex > separated && itemIndex < items.length
-      if (separates) separated = itemIndex
-      return separates
-    })
-    if (statement.items.length === 0) appendItems(kept, commas.slice(0, 1))
-    const keptStarts = new Set(kept.map(([start]) => start))
-    for (const [start, end] of commas) {
-      if (!keptStarts.has(start))
-        found.set(start, { end, text: "", formattedOnly: true })
-    }
+    const commas = findCommas(source, statement.range)
+    recordEmptyItemCommas(source, commas, statement.items, found)
+    // The items are printed with spaces alone, unless a list has none, it
+    // stands on a line that holds a `;` or stays as written (see
+    // `findGanttKeptLines`), or a directive that is not closed stands right
+    // before a `,`.
+    const keepsCommas =
+      statement.items.length === 0 ||
+      commas.some(([start]) => {
+        const { joined, verbatim } = findGanttKeptLines(source)
+        const line = lineStartOf(source, start)
+        return (
+          joined.has(line) ||
+          verbatim.has(line) ||
+          isAfterUnclosedDirective(source, start)
+        )
+      })
+    if (keepsCommas) continue
+    for (const [start, end] of commas)
+      found.set(start, { end, text: "", formattedOnly: true })
   }
 }
 
 /**
- * Records `TB` for the `TD` of a direction statement of a flowchart, a
+ * Records nothing for the `,` of the empty items of the list of a `class`
+ * statement of an agentflow diagram (docs/agentflow.md, Vertices and lists).
+ */
+function findAgentflowClassListRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  if (source.root.body.type !== "AgentflowDiagram") return
+  for (const statement of findNodes(
+    source.root,
+    (node) => node.type === "AgentflowClassStatement",
+  )) {
+    const { ids, range, cssClass } = statement
+    recordEmptyItemCommas(
+      source,
+      findCommas(source, [range[0], cssClass.range[0]]),
+      ids.filter((id) => id !== null),
+      found,
+    )
+  }
+}
+
+/** The `,` tokens between `start` and `end`. */
+function findCommas(source: Source, [start, end]: Range): readonly Range[] {
+  const commas: Range[] = []
+  for (
+    let token = findStructuralToken(source, start);
+    token !== undefined && token.range[0] < end;
+    token = findStructuralToken(source, token.range[1])
+  ) {
+    if (token.value === ",") commas.push(token.range)
+  }
+  return commas
+}
+
+/**
+ * Records nothing for each of the `commas` of a list that separates none of its
+ * items: an empty item is left out with its comma. A list of commas alone keeps
+ * one, since the statement needs a list. A comma that ends a directive that is
+ * not closed stays: without it the directive takes the item after it.
+ */
+function recordEmptyItemCommas(
+  source: Source,
+  commas: readonly Range[],
+  items: readonly { readonly range: Range }[],
+  found: Map<number, Respelling>,
+): void {
+  // A comma separates something where an item follows it and one stands
+  // before it, after the comma that was kept last.
+  let itemIndex = 0
+  let separated = 0
+  const kept = commas.filter(([comma]) => {
+    while (itemIndex < items.length && items[itemIndex].range[0] < comma)
+      itemIndex++
+    const separates = itemIndex > separated && itemIndex < items.length
+    if (separates) separated = itemIndex
+    return separates
+  })
+  if (items.length === 0) appendItems(kept, commas.slice(0, 1))
+  const keptStarts = new Set(kept.map(([comma]) => comma))
+  for (const [from, to] of commas) {
+    if (!keptStarts.has(from) && !isAfterUnclosedDirective(source, from))
+      found.set(from, { end: to, text: "", formattedOnly: true })
+  }
+}
+
+/**
+ * Records `TB` for the `TD` of a direction statement: of a use case diagram
+ * (docs/usecase.md, Direction and accessibility), and of a flowchart, a
  * swimlane diagram, and an agentflow diagram, except where some versions that
  * count draw the two differently (docs/flowchart.md, Direction).
  */
@@ -765,27 +1144,122 @@ function findDirectionStatementRespellings(
     source.root,
     (node) =>
       node.type === "FlowchartDirectionStatement" ||
-      node.type === "AgentflowDirectionStatement",
+      node.type === "AgentflowDirectionStatement" ||
+      node.type === "UsecaseDirectionStatement",
   )
   if (statements.length === 0) return
   for (const statement of statements) {
-    if (
-      (statement.type !== "FlowchartDirectionStatement" &&
-        statement.type !== "AgentflowDirectionStatement") ||
-      !isDirectionRespelledAsTB(source, statement)
-    )
-      continue
+    const respelled =
+      statement.type === "UsecaseDirectionStatement"
+        ? statement.direction === "TD"
+        : (statement.type === "FlowchartDirectionStatement" ||
+            statement.type === "AgentflowDirectionStatement") &&
+          isDirectionRespelledAsTB(source, statement)
+    if (!respelled) continue
     // The value is the first token `TD` after the text that mermaid.js does
     // not read before the statement, which can be `TD` itself.
     let token = findStructuralToken(
       source,
-      statement.textBefore?.range[1] ?? statement.range[0],
+      ("textBefore" in statement
+        ? statement.textBefore?.range[1]
+        : undefined) ?? statement.range[0],
     )
     while (token !== undefined && token.value !== "TD")
       token = findStructuralToken(source, token.range[1])
     if (token !== undefined && token.range[1] <= statement.range[1])
       found.set(token.range[0], { end: token.range[1], text: "TB" })
   }
+}
+
+/**
+ * Records `<` for the marker at the start of an architecture edge and `>` for
+ * the one at its end, however each is written: mermaid.js reads only whether a
+ * marker is there (docs/architecture.md, Arrow lines).
+ */
+function findArchitectureMarkerRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  const { body } = source.root
+  if (body.type !== "ArchitectureDiagram") return
+  for (const statement of body.body) {
+    if (statement.type !== "ArchitectureEdgeStatement") continue
+    let pastLine = false
+    for (const { type, range } of findTokensBetween(
+      source,
+      ...statement.arrow.range,
+    )) {
+      // The title and the hidden forms of the arrow are `RawText`; only its
+      // own marks are `Punctuator`s.
+      if (type !== "Punctuator") continue
+      const written = source.text.slice(...range)
+      if (written.startsWith("-")) pastLine = true
+      if (written !== "<" && written !== ">") continue
+      const text = pastLine ? ">" : "<"
+      if (written !== text) found.set(range[0], { end: range[1], text })
+    }
+  }
+}
+
+/**
+ * Whether the raw token is a closed `%%{ … }%%` form on the line of the header,
+ * which can stand between a header and its colon as a directive does, and the
+ * `:` after it is not followed by a comment. Without the `:`, a form on a
+ * later line would be read as a line of the body, and a comment would join the
+ * line of the header (docs/radar.md, Header).
+ */
+function isHiddenFormOfHeaderLine(
+  source: Source,
+  headerLineEnd: number,
+  token: Token,
+): boolean {
+  if (token.range[0] > headerLineEnd) return false
+  const text = source.text.slice(...token.range)
+  if (!text.startsWith("%%{") || !text.endsWith("}%%")) return false
+  const colon = findStructuralToken(source, token.range[1])
+  if (colon?.value !== ":") return true
+  // A comment or a directive between the form and the colon keeps it: the line
+  // break that leaving out the colon takes along cannot be joined beside one.
+  if (findTriviaBetween(source, token.range[1], colon.range[0]).length > 0)
+    return false
+  const next = skipBlanksAndDirectives(source, colon.range[1])
+  return !source.text.startsWith("%%", next)
+}
+
+/**
+ * The name that the keyword of the header `text`, which ends at `end`, is
+ * printed with, or undefined where it stays as written.
+ */
+function respellHeader(
+  source: Source,
+  end: number,
+  text: string,
+): string | undefined {
+  const type = source.root.diagramType
+  // The keyword of the header stays as written, since some versions that count
+  // do not read every name of a header, except for the diagram types that every
+  // version reads and draws alike with the short name. A root that starts with
+  // `-beta` and stands on the line of the header keeps the header as written:
+  // the short name followed by it would be read as the long name, and the root
+  // would be lost. mermaid.js removes the directives before it reads the header,
+  // so they do not separate the two (docs/ishikawa.md, Header).
+  const shortName = shortHeaderNames[type]
+  if (
+    shortName !== undefined &&
+    toAsciiLowerCase(text).startsWith(shortName) &&
+    !(startsWithBetaWord(source, end) && keepsRootOnHeaderLineOf(source))
+  ) {
+    return shortName
+  }
+  if (text === "graph" && !settingsKeepHeaderName(source, "flowchart")) {
+    return "flowchart"
+  }
+  if (text === "stateDiagram" && !settingsKeepHeaderName(source, "state")) {
+    return "stateDiagram-v2"
+  }
+  return betaHeaderNames[type] === toAsciiLowerCase(text)
+    ? betaHeaderNames[type]
+    : undefined
 }
 
 /**
@@ -838,6 +1312,8 @@ function findTokenRespellings(
     ).trim() === ""
       ? tokens.indexOf(direction)
       : -1
+  const lineBreak = source.text.indexOf("\n", headerEnd)
+  const headerLineEnd = lineBreak === -1 ? source.text.length : lineBreak
   // The colon of a header follows it, with closed directives between them, and
   // in a gitGraph a hidden YAML block too. The colon of a gitGraph stays after
   // a directive, since a version that counts rejects `gitGraph %%{x}%%` that a
@@ -851,7 +1327,10 @@ function findTokenRespellings(
     (token, index) =>
       index > headerIndex &&
       token.type !== "Directive" &&
-      (type !== "gitGraph" || token.type !== "RawText"),
+      (token.type !== "RawText" ||
+        headerEnd === undefined ||
+        (type !== "gitGraph" &&
+          !isHiddenFormOfHeaderLine(source, headerLineEnd, token))),
   )
   const between = tokens.slice(headerIndex + 1, afterHeader)
   const colonIndex =
@@ -873,26 +1352,9 @@ function findTokenRespellings(
     const text = source.text.slice(...token.range)
     let respelled: string | undefined
     if (token.type === "Keyword" && index === headerIndex) {
-      // The keyword of the header stays as written, since some versions that
-      // count do not read every name of a header, except for the diagram types
-      // that every version reads and draws alike with the short name.
-      // A root that starts with `-beta` and stands on the line of the header
-      // keeps the header as written: the short name followed by it would be
-      // read as the long name, and the root would be lost. mermaid.js removes
-      // the directives before it reads the header, so they do not separate the
-      // two (docs/ishikawa.md, Header).
-      const shortName = shortHeaderNames[type]
-      respelled =
-        shortName !== undefined &&
-        toAsciiLowerCase(text).startsWith(shortName) &&
-        !(
-          startsWithBetaWord(source, token.range[1]) &&
-          keepsRootOnHeaderLineOf(source)
-        )
-          ? shortName
-          : betaHeaderNames[type] === toAsciiLowerCase(text)
-            ? betaHeaderNames[type]
-            : undefined
+      const name = respellHeader(source, token.range[1], text)
+      const absent = absentDirectionSpelling(source)
+      respelled = absent === undefined ? name : `${name ?? text} ${absent}`
     } else if (token.type === "Keyword") {
       respelled =
         index === directionIndex
@@ -950,13 +1412,50 @@ function isTouchedAfter(source: Source, offset: number): boolean {
   const position = skipRemovedBeforeLineRule(source, offset)
   return (
     source.keepsHeaderColon === true ||
+    // A radar header is read the same before a `;` with the colon and without.
     (source.text[position] === ";" &&
+      source.root.body.type !== "RadarDiagram" &&
       !isDecidedAfterPrinting(source, offset)) ||
     source.text[position] === "-" ||
     // A directive that is not closed takes the line break, so the next
     // statement follows the colon directly, and the line cannot be split.
-    joinsNextLine(source, offset)
+    (joinsNextLine(source, offset) && !isCommentNext(source, offset))
   )
+}
+
+/**
+ * Whether a comment is the first thing after the offset in a radar, cynefin,
+ * or gitGraph diagram, the directives that are not closed left out: no
+ * statement would join the header, so its colon needs no keeping. A cynefin
+ * header before a comment that holds a U+2028 or a U+2029 is rejected without
+ * the colon by some versions that count (docs/compatibility.md, The colon after
+ * a header).
+ */
+function isCommentNext(source: Source, offset: number): boolean {
+  const type = source.root.body.type
+  if (
+    type !== "RadarDiagram" &&
+    type !== "CynefinDiagram" &&
+    type !== "GitgraphDiagram"
+  ) {
+    return false
+  }
+  let position = offset
+  while (position < source.text.length) {
+    const item = findTriviaAt(source, position)
+    if (item?.type === "Directive" && !item.closed) position = item.range[1]
+    else if (item === undefined && isWhitespace(source.text[position]))
+      position++
+    else
+      return (
+        item?.type === "Comment" &&
+        !(
+          type === "CynefinDiagram" &&
+          includesLineSeparator(source.text.slice(...item.range))
+        )
+      )
+  }
+  return false
 }
 
 /**
@@ -1155,11 +1654,10 @@ function findRelationshipRespellings(
 /**
  * The offset of the `-` of a range of a packet diagram that starts and ends at
  * the same position, with nothing but whitespace and the `-` between its ends:
- * the printer writes such a range as the position alone, so that its label is
- * the label of a field written with a single position. Undefined for another
+ * the printer writes such a range as the position alone. Undefined for another
  * range.
  */
-export function findEqualRangeDash(
+function findEqualRangeDash(
   source: Source,
   range: PacketRangeBlockStatement,
 ): number | undefined {

@@ -28,6 +28,7 @@ import {
   isDirectionBroughtToTheColon,
   printedErEnd,
   startsBlockAfterJoinedLine,
+  findLinesKeptOnlyForNumberNames,
   followsSplitKeyword,
 } from "./er-kept-lines.ts"
 import {
@@ -46,18 +47,28 @@ import {
   layoutErStatement,
   layoutSubgraphOpening,
 } from "./er-layout.ts"
+import { keepsEndWhitespace } from "./gap.ts"
 import { expectToken, layoutKeywordHeader } from "./layout.ts"
 import {
+  changesIgnoredSemicolonsAsOneLine,
+  changesIgnoredSemicolonsWithout,
+  holdsJoiningRegion,
   isDroppedSemicolon,
   joinsIntoUnreadDirectionLine,
+  lineEndOf,
   lineStartOf,
+  nodesAt,
   withDirectionBreaks,
 } from "./kept-lines.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
+import { trimBlanksEnd, trimBlanksStart } from "./padded-text.ts"
 import { narrowPath } from "./paths.ts"
 import type { Source } from "./source.ts"
 import {
+  findStructuralTokenEndingBefore,
+  findTokensBetween,
   findTokenStartingAt,
+  findTriviaBetween,
   isSpaceOrTab,
   isLineSeparator,
   isWhitespace,
@@ -98,9 +109,11 @@ export function printEr(
         depthOf(path) + 1,
       )
     case "ErIgnoredText":
-      // An item of an attribute block that mermaid.js does not read, kept as
-      // written (docs/er.md, Attribute blocks).
-      return printAsWritten(source, node.range[0], node.range[1])
+      return printIgnoredText(
+        source,
+        node.range,
+        indentationOf(options, depthOf(path) + 1),
+      )
     default:
       break
   }
@@ -154,7 +167,7 @@ export function printEr(
     withDirectionBreaks(
       source,
       classified.statement,
-      layoutErStatement(source, classified.statement, node.range[1], depth > 1),
+      layoutErStatement(source, classified.statement, node.range[1]),
     ),
     depth,
   )
@@ -302,7 +315,7 @@ function printAttributeBlock(
     depth,
   )
   if (isEmptyAttributeBlock(source, statement)) {
-    return [opened, closing.value]
+    return [opened, emptyBlockSemicolons(source, statement), closing.value]
   }
   const block = printBlock<ErAttribute | ErIgnoredText>(
     narrowPath(path, statement.type).map(print, "attributes"),
@@ -350,11 +363,12 @@ function printAttributeBlock(
 
 /**
  * Prints an entity statement whose empty attribute block stays over several
- * lines (see `keepsEmptyBlockLines`): spaces, tabs, and line feeds between the
- * braces become one line break before the `}` at the indentation of the entity.
- * Otherwise it stays as written, except that the `}` stands at that indentation
- * where only spaces and tabs precede it on its line (docs/er.md, Attribute
- * blocks).
+ * lines (see `keepsEmptyBlockLines`): the line up to its `{` as the opening
+ * line of any block, and spaces, tabs, and line feeds between the braces as one
+ * line break before the `}` at the indentation of the entity. Otherwise what
+ * follows the `{` stays as written, except that the `}` stands at that
+ * indentation where only spaces and tabs precede it on its line (docs/er.md,
+ * Attribute blocks).
  */
 function printEmptyBlockOverLines(
   options: ParserOptions<MermaidAst>,
@@ -362,13 +376,23 @@ function printEmptyBlockOverLines(
   statement: ErEntityStatement,
   depth: number,
 ): Doc {
+  const { opening, closing } = findAttributeBraces(source, statement)
+  const opened = printLine(
+    source,
+    options,
+    layoutBlockOpening(source, statement, opening),
+    depth,
+  )
   const gap = findEmptyBlockClosingGap(source, statement)
   if (gap === null) {
-    return printAsWritten(source, statement.range[0], statement.range[1])
+    return [
+      opened,
+      printAsWritten(source, opening.range[1], statement.range[1]),
+    ]
   }
-  const { closing } = findAttributeBraces(source, statement)
   return [
-    printAsWritten(source, statement.range[0], gap.range[0]),
+    opened,
+    printAsWritten(source, opening.range[1], gap.range[0]),
     gap.startsWithLineBreak ? literalline : "",
     indentationOf(options, depth),
     closing.value,
@@ -394,14 +418,17 @@ function statementBlockRules(
 ): BlockRules<ErStatement> {
   return {
     ...erStatementLines(source),
+    lineEndStatementOf: (statement) => statement,
     ...erStretchRules(source, findErKeptLines(source)),
     writtenReplacements: (statement) => {
       if (statement.type === "ErSubgraphStatement") {
         return subgraphEmptyBlockReplacements(source, statement)
       }
       if (statement.type !== "ErEntityStatement") return []
-      const replacement = emptyBlockReplacement(source, statement, indentation)
-      return replacement === null ? [] : [replacement]
+      return [
+        openingGapReplacement(source, statement),
+        emptyBlockReplacement(source, statement, indentation),
+      ].filter((replacement) => replacement !== null)
     },
     writtenGapBefore: (statement) =>
       touchesKeywordWithDash(source, statement.range[0]) ||
@@ -419,6 +446,66 @@ function statementBlockRules(
 }
 
 /**
+ * The gap before the `{` of an entity's block in a statement that is printed as
+ * written because a region joins one of its lines: one space, as before the `{`
+ * of any block (docs/er.md, Multi-line statements). Null where the region lies
+ * in the gap, where a directive touches the `{`, and where the line is kept for
+ * another reason too.
+ */
+function openingGapReplacement(
+  source: Source,
+  statement: ErEntityStatement,
+): { readonly range: Range; readonly text: string } | null {
+  if (statement.attributes === null) return null
+  const { opening } = findAttributeBraces(source, statement)
+  const line = lineStartOf(source, statement.range[0])
+  const end = lineEndOf(source, statement.range[1])
+  if (!holdsJoiningRegion(source, line, end)) return null
+  const kept = findErKeptLines(source)
+  if (kept.joined.has(line) || kept.verbatim.has(line)) return null
+  const headEnd = findStructuralTokenEndingBefore(source, opening.range[0])
+    ?.range[1]
+  if (
+    headEnd === undefined ||
+    holdsJoiningRegion(source, headEnd, opening.range[0])
+  ) {
+    return null
+  }
+  let start = opening.range[0]
+  while (isSpaceOrTab(source.text.charAt(start - 1))) start--
+  if (
+    start === opening.range[0] &&
+    findTriviaBetween(source, headEnd, start).length > 0
+  ) {
+    return null
+  }
+  return { range: [start, opening.range[0]], text: " " }
+}
+
+/**
+ * What the `{}` of an empty attribute block holds: the `;` between the braces
+ * that the line rule ignores, where taking them out would make it ignore
+ * another `;` of their line, and nothing otherwise (docs/er.md, Attribute
+ * blocks).
+ */
+function emptyBlockSemicolons(
+  source: Source,
+  statement: ErEntityStatement,
+): string {
+  const { opening, closing } = findAttributeBraces(source, statement)
+  const semicolons = findTokensBetween(
+    source,
+    opening.range[1],
+    closing.range[0],
+  )
+  return semicolons.some(({ range }) =>
+    changesIgnoredSemicolonsWithout(source, range[0]),
+  )
+    ? ";".repeat(semicolons.length)
+    : ""
+}
+
+/**
  * The closing gap of an empty block at the indentation of its entity, whether
  * the kept stretch covers the entity or a subgraph that holds it (docs/er.md,
  * Attribute blocks).
@@ -428,13 +515,76 @@ function emptyBlockReplacement(
   statement: ErEntityStatement,
   indentation: string,
 ): { readonly range: Range; readonly text: string } | null {
+  if (
+    !hasAttributeBlock(source, statement) ||
+    !isEmptyAttributeBlock(source, statement)
+  )
+    return null
+  // The `{}` takes the whitespace between the braces, of whatever kind.
+  if (joinsBeforeDirectiveJoinedLine(source, statement)) {
+    const { opening, closing } = findAttributeBraces(source, statement)
+    return {
+      range: [opening.range[1], closing.range[0]],
+      text: emptyBlockSemicolons(source, statement),
+    }
+  }
   const gap = findEmptyBlockClosingGap(source, statement)
-  return gap === null
-    ? null
-    : {
-        range: gap.range,
-        text: (gap.startsWithLineBreak ? "\n" : "") + indentation,
-      }
+  if (gap === null) return null
+  return {
+    range: gap.range,
+    text: (gap.startsWithLineBreak ? "\n" : "") + indentation,
+  }
+}
+
+/**
+ * Whether the two lines of an empty block become `{}` in a stretch that is
+ * printed as written because a directive after the `}` takes the line feed of
+ * its line: the joined line is read the same beside the directive, which stays
+ * where it was written (docs/er.md, Attribute blocks).
+ */
+function joinsBeforeDirectiveJoinedLine(
+  source: Source,
+  statement: ErEntityStatement,
+): boolean {
+  if (keepsEmptyBlockLines(source, statement)) return false
+  const { opening, closing } = findAttributeBraces(source, statement)
+  const { verbatim } = findErKeptLines(source)
+  const forNumberNames = findLinesKeptOnlyForNumberNames(source)
+  const staysWritten = [opening, closing].some(({ range }) => {
+    const line = lineStartOf(source, range[0])
+    return verbatim.has(line) && !forNumberNames.has(line)
+  })
+  if (staysWritten) return false
+  const end = lineEndOf(source, closing.range[0])
+  // The body of a block that opens on the joined line is laid out once the
+  // line of the `{` is the first of the stretch, so the stretch stays written.
+  const opensBlock = findTokensBetween(source, closing.range[1], end).some(
+    ({ range }) =>
+      nodesAt(source, range[0]).some(
+        (node) =>
+          node.range[0] === range[0] &&
+          (node.type === "ErSubgraphStatement" ||
+            (node.type === "ErEntityStatement" && node.attributes !== null)),
+      ),
+  )
+  if (opensBlock) return false
+  // The joined line holds the next line too, so the line rule can ignore
+  // another `;` in it than in the written lines. It is read without what the
+  // `{}` takes: everything between the braces but the `;` that it keeps.
+  const keepsSemicolons = emptyBlockSemicolons(source, statement) !== ""
+  const leftOut = new Set<number>()
+  for (let offset = opening.range[1]; offset < closing.range[0]; offset++) {
+    if (!keepsSemicolons || source.text.charAt(offset) !== ";")
+      leftOut.add(offset)
+  }
+  if (changesIgnoredSemicolonsAsOneLine(source, opening.range[0], end, leftOut))
+    return false
+  for (let offset = closing.range[1]; offset < end; offset++) {
+    // A comment region that takes the line feed keeps its lines as written.
+    if (source.removedLineFeeds.has(offset))
+      return !holdsJoiningRegion(source, closing.range[1], offset)
+  }
+  return false
 }
 
 /**
@@ -495,6 +645,7 @@ function attributeBlockRules(
       ),
     keepsNoSeparatorForDirection: true,
     printedEnd: (item) => item.range[1],
+    lineEndStatementOf: (item) => item,
     holdsStatements: () => false,
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
@@ -514,4 +665,51 @@ function depthOf(path: AstPath<MermaidAst>): number {
       (ancestor) => classifyErStatement(ancestor)?.kind === "subgraph",
     ).length
   )
+}
+
+/**
+ * An item of an attribute block that mermaid.js does not read, as written, with
+ * each of its lines at the depth of the block, `indentation`, and without the
+ * spaces and tabs that end it. The blanks of a line that starts or ends inside
+ * a directive are part of that and stay, and so do those that make a `%%` alone
+ * a comment (docs/er.md, Attribute blocks).
+ */
+function printIgnoredText(
+  source: Source,
+  [start, end]: Range,
+  indentation: string,
+): Doc {
+  const trivia = findTriviaBetween(source, start, end)
+  const printed: Doc[] = []
+  let lineStart = start
+  let followsEmptyLine = false
+  for (const line of source.text.slice(start, end).split("\n")) {
+    const from = lineStart
+    const lineEnd = from + line.length
+    const startsInside = trivia.some(
+      ({ range }) => range[0] < from && from < range[1],
+    )
+    const endsInside = trivia.some(
+      (item) =>
+        item.range[0] < lineEnd &&
+        (lineEnd < item.range[1] ||
+          (lineEnd === item.range[1] && keepsEndWhitespace(source, item))),
+    )
+    let text = startsInside ? line : trimBlanksStart(line)
+    if (!endsInside) text = trimBlanksEnd(text)
+    lineStart = lineEnd + 1
+    // Empty lines are one, as between statements.
+    const isEmptyLine = text === "" && !startsInside
+    if (isEmptyLine && followsEmptyLine) continue
+    followsEmptyLine = isEmptyLine
+    // A literal line break, since the other one trims the blanks before it.
+    if (printed.length > 0) {
+      printed.push(
+        builders.literalline,
+        isEmptyLine || startsInside ? "" : indentation,
+      )
+    }
+    printed.push(text)
+  }
+  return printed
 }

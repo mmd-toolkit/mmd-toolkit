@@ -72,9 +72,10 @@ export function findNodeLineStart(source: Source, offset: number): number {
  * indentation of the node is that separator, as one character, and the
  * whitespace after the last such region, so what the region holds counts for
  * nothing. Where no region lies on the line, this is where the line starts (see
- * `findNodeLineStart`). A kanban board and a mindmap read the directives and
- * the whitespace of an inline-directive line from here; an Ishikawa diagram
- * reads them from the start of the line (see `ishikawaLines`).
+ * `findNodeLineStart`). A kanban board, a mindmap, and an Ishikawa diagram read
+ * the directives and the whitespace of a node line from here (the Ishikawa one
+ * from the line of the header for a root that stands there, see
+ * `ishikawaLines`).
  */
 export function findNodeLineTextStart(source: Source, offset: number): number {
   const lineStart = findNodeLineStart(source, offset)
@@ -164,13 +165,24 @@ export function placeLeadingDirectives(
   readonly head: Doc
   readonly column: string
 } {
-  const gaps = fitDirectiveGaps(leading.gaps, column)
+  // Directives that touch each other take one space, which the indentation
+  // before the first one gives up (docs/compatibility.md, Directives that touch
+  // each other).
+  const spaced = leading.gaps.map((gap, index) =>
+    index < leading.gaps.length - 1 && gap === 0 ? 1 : gap,
+  )
+  const gaps = fitDirectiveGaps(spaced, column)
   const written = gaps.reduce((sum, gap) => sum + gap, 0)
   return {
     indentation: character.repeat(column - written),
+    // One whitespace character between two directives is a space, also with
+    // `useTabs`, as between two comments. The space that is added is such a one,
+    // which a second format reads as written.
     head: leading.directives.map((range, index) => [
       printAsWritten(source, range[0], range[1]),
-      character.repeat(gaps[index]),
+      index < gaps.length - 1 && gaps[index] === 1
+        ? " "
+        : character.repeat(gaps[index]),
     ]),
     column: character.repeat(column),
   }

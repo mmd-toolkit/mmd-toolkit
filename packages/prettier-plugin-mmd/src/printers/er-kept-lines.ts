@@ -5,10 +5,12 @@ import type {
   ErSubgraphStatement,
   Node,
   Range,
+  Token,
 } from "@mmd-toolkit/ast"
 import type { BlockRules } from "./blocks.ts"
 import { findWrittenStretches } from "./blocks.ts"
 import { findNodes } from "./collections.ts"
+import type { Respelling } from "./spelling.ts"
 import {
   classifyErStatement,
   decideAttributeBreaks,
@@ -54,7 +56,9 @@ import {
   findFirstIndex,
   findStructuralTokenEndingBefore,
   findTokenEndingBefore,
+  findStructuralToken,
   findTokensBetween,
+  isSpaceOrTab,
   findTokenStartingAt,
   findTriviaAt,
   findTriviaBetween,
@@ -64,7 +68,11 @@ import {
   skipRemoved,
   textRead,
 } from "./source.ts"
-import { expectToken, toAsciiLowerCase } from "./layout.ts"
+import {
+  expectToken,
+  putsBracesOnOwnLines,
+  toAsciiLowerCase,
+} from "./layout.ts"
 
 /** The lines that hold a `;`, of each source, found once per source. */
 const semicolonLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
@@ -645,14 +653,12 @@ export function findErSemicolonLines(source: Source): ReadonlySet<number> {
 /**
  * Finds the kept lines of an ER diagram, whose statements stay together
  * (docs/er.md, Statements one per line and Semicolons): the lines that hold
- * a `;` (see `findErSemicolonLines`), the line of a subgraph header that is
- * followed by empty description blocks, which are the first statements of the
- * body and stand on the line of the header (docs/er.md, Subgraphs), and the
- * lines of the `accTitle` and `accDescr` statements that keep the first
- * column (see `findAccessibilityLines`). A line that a `;` decides the end of
+ * a `;` (see `findErSemicolonLines`), and the lines of the `accTitle` and
+ * `accDescr` statements that keep the first column (see
+ * `findAccessibilityLines`). A line that a `;` decides the end of
  * is printed as written (see `findLinesEndedBySemicolon`), and so is a line
  * that a line break would make other statements of (see
- * `findLinesReadByTheirPlace`).
+ * `findLinesReadByTheirPlace` and `findNumberNameLines`).
  */
 export function findErKeptLines(source: Source): KeptLines {
   const cached = keptLinesBySource.get(source)
@@ -670,6 +676,9 @@ function erKeptLinesWith(
   source: Source,
   percentLines: Iterable<number>,
 ): KeptLines {
+  const accessibilityStarts = new Set(
+    findAccessibilityStarts(diagramOf(source).body),
+  )
   const lines: KeptLines = {
     joined: new Set([...findErJoinedLines(source), ...percentLines]),
     verbatim: findErVerbatimLines(source),
@@ -678,7 +687,12 @@ function erKeptLinesWith(
         source,
         diagramOf(source).body,
         sharesLinesWithSemicolonOrPercents,
-      ),
+      ).filter((lineStart) => {
+        // A line that starts with another statement is indented as any line:
+        // an `accTitle` after it is not at the start of the line either way.
+        const first = findStructuralToken(source, lineStart)
+        return first !== undefined && accessibilityStarts.has(first.range[0])
+      }),
     ),
   }
   return {
@@ -733,7 +747,6 @@ function findClosingsAfterMoved(
 function findErJoinedLines(source: Source): ReadonlySet<number> {
   return new Set([
     ...findErSemicolonLines(source),
-    ...findSubgraphHeaderLines(source, diagramOf(source).body),
     ...findAccessibilityLines(
       source,
       diagramOf(source).body,
@@ -747,6 +760,7 @@ function findErVerbatimLines(source: Source): ReadonlySet<number> {
   return new Set([
     ...findLinesEndedBySemicolon(source),
     ...findLinesReadByTheirPlace(source, diagramOf(source).body),
+    ...findNumberNameLines(source),
     ...findAttributeLinesWithTildes(source, diagramOf(source).body),
   ])
 }
@@ -825,12 +839,14 @@ export function erStretchRules(
   | "holdsStatements"
   | "endsStretchBefore"
   | "printsBlocksAroundVerbatimLines"
+  | "printedClosingLines"
 > {
   return {
     printedEnd: (statement) => printedErEnd(source, statement, kept),
     holdsStatements: (statement) => holdsErStatements(source, statement),
     // docs/er.md, Attribute blocks and Subgraphs.
     printsBlocksAroundVerbatimLines: true,
+    printedClosingLines: splitNumberNameLines(source, kept).alone,
     endsStretchBefore: (statement) =>
       startsBlockAfterJoinedLine(source, statement),
   }
@@ -998,40 +1014,9 @@ function diagramOf(
 }
 
 /**
- * The lines of the headers of the subgraphs with a statement of their body
- * on the line of the header: only empty description blocks may stand there.
- */
-function findSubgraphHeaderLines(
-  source: Source,
-  statements: readonly ErStatement[],
-): number[] {
-  const lines: number[] = []
-  for (const statement of statements) {
-    if (statement.type !== "ErSubgraphStatement") continue
-    const headerEnd = lineEndOf(source, statement.range[0])
-    if (statement.body.some((inner) => inner.range[0] < headerEnd)) {
-      lines.push(lineStartOf(source, statement.range[0]))
-    }
-    appendItems(lines, findSubgraphHeaderLines(source, statement.body))
-  }
-  return lines
-}
-
-/**
  * The lines of the statements that mermaid.js reads as they stand on their
  * line, which the formatter prints as written:
  *
- * - An entity statement `1` with a letter, a digit, `_`, or a quote right
- *   after it, touching, or after a directive that touches it: the next
- *   statement, or the `end` of the subgraph that it closes. `1a` is the
- *   entities `1` and `a`, while `1` and a letter on two lines, or with
- *   whitespace between them, are the cardinality `only-one` and a name
- *   (diagrams/er.md, The cardinalities, numbers, and relationship lines,
- *   rule 11), so the statements cannot be split into lines of their own
- *   (docs/er.md, Statements one per line).
- * - An entity statement named by a whole number other than `1`, with a
- *   character right after it that continues a name: `2a` is the entities
- *   `2` and `a` to the pinned lexer, and one name to a version that counts.
  * - A statement that starts with a whitespace character that is no space or
  *   tab (a U+2028, a U+2029, a U+00A0, a U+3000, and the others of
  *   `isNameWhitespace`), with following statements,
@@ -1065,18 +1050,6 @@ function findLinesReadByTheirPlace(
     )
     if (keptLine !== null) lines.push(keptLine)
     if (
-      isNameAlone(statement) &&
-      statement.name.type === "ErIdentifier" &&
-      (statement.name.name === "1"
-        ? startsLikeRuleEleven(source, statement.range[1])
-        : isWholeNumber(statement.name.name) &&
-          continuesName(
-            source.text.charAt(skipRemoved(source, statement.range[1])),
-          ))
-    ) {
-      lines.push(lineStartOf(source, statement.range[0]))
-    }
-    if (
       becomesCommentLineOnItsOwnLine(source, statement.range[0]) ||
       startsWithSeparatorBeforeMore(source, statement)
     ) {
@@ -1090,6 +1063,212 @@ function findLinesReadByTheirPlace(
     }
   }
   return lines
+}
+
+/**
+ * The lines of the entity statements named by a whole number alone that mermaid.js
+ * reads as they stand on their line, which are verbatim:
+ *
+ * - An entity `1` with a letter, a digit, `_`, or a quote right after it,
+ *   touching, or after a directive that touches it: the next statement, or the
+ *   `end` of the subgraph that it closes. `1a` is the entities `1` and `a`,
+ *   while `1` and a letter on two lines, or with whitespace between them, are
+ *   the cardinality `only-one` and a name (diagrams/er.md, The cardinalities,
+ *   numbers, and relationship lines, rule 11), so the statements cannot be
+ *   split into lines of their own (docs/er.md, Statements one per line).
+ * - An entity named by another whole number, with a character right after it
+ *   that continues a name: `2a` is the entities `2` and `a` to the pinned
+ *   lexer, and one name to a version that counts.
+ */
+function findNumberNameLines(source: Source): readonly number[] {
+  return findNodes(
+    source.root.body,
+    (node) =>
+      node.type === "ErEntityStatement" &&
+      isNameAlone(node) &&
+      node.name.type === "ErIdentifier" &&
+      (node.name.name === "1"
+        ? startsLikeRuleEleven(source, node.range[1])
+        : isWholeNumber(node.name.name) &&
+          continuesName(
+            source.text.charAt(skipRemoved(source, node.range[1])),
+          )),
+  ).map((node) => lineStartOf(source, node.range[0]))
+}
+
+const numberNameLinesByKept = new WeakMap<KeptLines, NumberNameLines>()
+
+/** The lines of `splitNumberNameLines`. */
+interface NumberNameLines {
+  readonly alone: ReadonlySet<number>
+  readonly otherwiseKept: ReadonlySet<number>
+}
+
+/**
+ * The lines of `findNumberNameLines` apart from the lines that something else
+ * keeps. `alone` are those of them that nothing else keeps: a block that closes
+ * on one is printed as a block, since the statements of the line stay together
+ * on it as on any line (docs/er.md, Attribute blocks), and its runs of spaces
+ * and tabs are one space. `otherwiseKept` are the lines, of a number name or
+ * not, that are kept by `kept.joined`, which holds the lines of a `;` that
+ * stays, by a reason of `findErVerbatimLines` other than a number name, or by
+ * a comment region or a directive that is not closed and joins the next line to
+ * them, and the lines of a number name that hold a `;`, which stays with them.
+ */
+function splitNumberNameLines(
+  source: Source,
+  kept: KeptLines,
+): NumberNameLines {
+  const cached = numberNameLinesByKept.get(kept)
+  if (cached !== undefined) return cached
+  const otherwiseKept = new Set([
+    ...kept.joined,
+    ...findLinesKeptByOtherReasons(source),
+    ...[...source.removedLineFeeds].map((at) => lineStartOf(source, at)),
+    ...source.joiningRegions.flatMap(({ comment, end }) => [
+      lineStartOf(source, comment.range[0]),
+      lineStartOf(source, end),
+    ]),
+    ...findTriviaBetween(source, 0, source.text.length)
+      .filter((item) => item.type === "Directive" && !item.closed)
+      .map((item) => lineStartOf(source, item.range[0])),
+  ])
+  const alone = new Set<number>()
+  // One search per line, however many number names it holds.
+  for (const line of new Set(findNumberNameLines(source))) {
+    if (source.text.slice(line, lineEndOf(source, line)).includes(";"))
+      otherwiseKept.add(line)
+    else if (!otherwiseKept.has(line)) alone.add(line)
+  }
+  const lines = { alone, otherwiseKept }
+  numberNameLinesByKept.set(kept, lines)
+  return lines
+}
+
+/**
+ * The lines of `findNumberNameLines` that neither a `;` nor another reason of
+ * `findErVerbatimLines` keeps, whether or not a comment region or a directive
+ * joins the next line to them. The number name keeps only the statements of
+ * such a line together, so the two lines of an empty block still become `{}`
+ * (docs/er.md, Attribute blocks).
+ */
+export function findLinesKeptOnlyForNumberNames(
+  source: Source,
+): ReadonlySet<number> {
+  const others = new Set(findLinesKeptByOtherReasons(source))
+  return new Set(
+    findNumberNameLines(source).filter(
+      (line) =>
+        !others.has(line) &&
+        !source.text.slice(line, lineEndOf(source, line)).includes(";"),
+    ),
+  )
+}
+
+/** The lines that `findErVerbatimLines` keeps for no number name and no `;`. */
+function findLinesKeptByOtherReasons(source: Source): number[] {
+  const { body } = diagramOf(source)
+  return [
+    ...findLinesEndedBySemicolon(source),
+    ...findLinesReadByTheirPlace(source, body),
+    ...findAttributeLinesWithTildes(source, body),
+  ]
+}
+
+/**
+ * The words that stand side by side in a keyword of several words, which
+ * mermaid.js reads as one only with exactly one space between them
+ * (diagrams/er.md, Keywords and what follows them).
+ */
+const wordsSideBySideInKeywords: readonly (readonly [string, string])[] = [
+  ["only", "one"],
+  ["zero", "or"],
+  ["one", "or"],
+  ["or", "zero"],
+  ["or", "one"],
+  ["or", "more"],
+  ["or", "many"],
+  ["optionally", "to"],
+]
+
+/**
+ * Whether mermaid.js may read a keyword from `before` and `after` with one
+ * space between them. A keyword ends where a word does, so `more-x` starts
+ * with one.
+ */
+function mayMakeKeyword(before: string, after: string): boolean {
+  return wordsSideBySideInKeywords.some(
+    ([first, second]) =>
+      before === first &&
+      after.startsWith(second) &&
+      !isWordCharacter(after[second.length]),
+  )
+}
+
+/**
+ * Prints each run of spaces and tabs between two units of a line that stays for
+ * a number name alone as one space, except between two words that would make a
+ * keyword (docs/er.md, Statements one per line).
+ */
+export function findErNumberLineRespellings(
+  source: Source,
+  map: Map<number, Respelling>,
+): void {
+  const { alone, otherwiseKept } = splitNumberNameLines(
+    source,
+    findErKeptLines(source),
+  )
+  if (alone.size === 0) return
+  const tokens = findTokensBetween(source, 0, source.text.length)
+  const trivia = findTriviaBetween(source, 0, source.text.length)
+  // The subgraphs whose `end` line something else keeps, in the order of the
+  // source: the runs of the lines in them stay too.
+  const keptSubgraphs = findNodes(
+    source.root,
+    (node) =>
+      node.type === "ErSubgraphStatement" &&
+      otherwiseKept.has(lineStartOf(source, node.range[1])),
+  ).map((node) => node.range)
+  let subgraph = 0
+  let keptEnd = 0
+  const classNameGaps = findErClassNameGaps(source)
+  // mermaid.js removes directives before it reads, so the words beside a gap
+  // are the ones beside it without them.
+  const words = tokens.filter((token) => token.type !== "Directive")
+
+  /** The word of a token as mermaid.js reads it, in lower case. */
+  function readWordAt(token: Token): string {
+    return toAsciiLowerCase(textRead(source, ...token.range))
+  }
+
+  const units = [...tokens, ...trivia].sort((a, b) => a.range[0] - b.range[0])
+  let next = 0
+  for (let index = 1; index < units.length; index++) {
+    const from = units[index - 1].range[1]
+    const to = units[index].range[0]
+    const gap = source.text.slice(from, to)
+    if (gap === " " || gap === "" || ![...gap].every(isSpaceOrTab)) continue
+    while (
+      subgraph < keptSubgraphs.length &&
+      keptSubgraphs[subgraph][0] <= from
+    )
+      keptEnd = Math.max(keptEnd, keptSubgraphs[subgraph++][1])
+    if (from < keptEnd || !alone.has(lineStartOf(source, from))) continue
+    while (next < words.length && words[next].range[0] < to) next++
+    const before = words[next - 1]
+    const after = words.at(next)
+    if (after !== undefined) {
+      if (classNameGaps.has(after.range[0])) continue
+      // A word that is printed as a symbol makes no keyword.
+      if (
+        !map.has(before.range[0]) &&
+        !map.has(after.range[0]) &&
+        mayMakeKeyword(readWordAt(before), readWordAt(after))
+      )
+        continue
+    }
+    map.set(from, { end: to, text: " " })
+  }
 }
 
 /**
@@ -1405,6 +1584,7 @@ function findAccessibilityLines(
       )
     } else if (
       isAccessibilityStatement(statement) &&
+      !startsWithBraceAlone(source, statement) &&
       holdsDirection(source, directionStatementOf(source, statement)) &&
       // A statement that the printer brings to its `:` at the first column
       // of a line of its own needs no line kept as written.
@@ -1415,6 +1595,16 @@ function findAccessibilityLines(
     }
   }
   return lines
+}
+
+/** Where the statements of `accTitle` and `accDescr` start, in subgraphs too. */
+function findAccessibilityStarts(statements: readonly ErStatement[]): number[] {
+  return statements.flatMap((statement) => {
+    if (statement.type === "ErSubgraphStatement") {
+      return findAccessibilityStarts(statement.body)
+    }
+    return isAccessibilityStatement(statement) ? [statement.range[0]] : []
+  })
 }
 
 /** The statements of `accTitle` and `accDescr`, the ones that can hold a direction. */
@@ -1429,6 +1619,22 @@ function isAccessibilityStatement(statement: ErStatement): statement is Extract<
     statement.type === "ErAccTitleStatement" ||
     statement.type === "ErAccDescrStatement" ||
     statement.type === "ErAccDescrBlockStatement"
+  )
+}
+
+/**
+ * Whether the statement is a block whose braces go on lines of their own: its
+ * first printed line is `accDescr {` alone, which holds no direction, and the
+ * lines after it are text of the block.
+ */
+function startsWithBraceAlone(source: Source, statement: ErStatement): boolean {
+  // An ER block that the parser accepts is closed.
+  return (
+    statement.type === "ErAccDescrBlockStatement" &&
+    // An ER `end` after the `}` of a description block stays on a line that
+    // holds a `;` (`keptClosingJoin`). The kept lines are being found here, so
+    // they are not asked for.
+    putsBracesOnOwnLines(source, { ...statement, closed: true }, () => false)
   )
 }
 
@@ -1473,6 +1679,7 @@ export function isDirectionBroughtToTheColon(
 ): boolean {
   return (
     isAccessibilityStatement(statement) &&
+    !startsWithBraceAlone(source, statement) &&
     holdsDirectionOnlyWhenJoined(
       source,
       directionStatementOf(source, statement),

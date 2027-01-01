@@ -34,6 +34,42 @@ export const architectureCases: readonly ArchitectureCase[] = [
     options: {},
   },
   {
+    name: "architecture/label-content/title-u2028-after-padding",
+    input: "architecture-beta\ngroup g[ \u2028T]\n",
+    output: "architecture-beta\n  group g[\u2028T]\n",
+    options: {},
+  },
+  {
+    name: "architecture/label-content/title-u2029-after-padding",
+    input: "architecture-beta\ngroup g[ \u2029T]\n",
+    output: "architecture-beta\n  group g[\u2029T]\n",
+    options: {},
+  },
+  {
+    name: "architecture/label-content/title-padding-with-a-comment",
+    input: "architecture-beta\ngroup g(cloud)[ a\u2028%% c\n b ]\n",
+    output: "architecture-beta\n  group g(cloud)[a\u2028%% c\n b]\n",
+    options: {},
+  },
+  {
+    name: "architecture/label-content/title-of-a-comment-alone",
+    input: "architecture-beta\ngroup g(cloud)[ \u2028%% c\n ]\n",
+    output: "architecture-beta\n  group g(cloud)[\u2028%% c\n]\n",
+    options: {},
+  },
+  {
+    name: "architecture/label-content/title-of-u2028-alone",
+    input: "architecture-beta\ngroup g(cloud)[ \u2028 ]\n",
+    output: "architecture-beta\n  group g(cloud)[\u2028]\n",
+    options: {},
+  },
+  {
+    name: "architecture/label-content/title-of-u3000-alone",
+    input: "architecture-beta\ngroup g(cloud)[ \u3000 ]\n",
+    output: "architecture-beta\n  group g(cloud)[\u3000]\n",
+    options: {},
+  },
+  {
     name: "architecture/label-content/title-u2028",
     input: "architecture-beta\ngroup g(cloud)[ T\u2028]\n",
     output: "architecture-beta\n  group g(cloud)[T\u2028]\n",
@@ -72,13 +108,13 @@ export const architectureCases: readonly ArchitectureCase[] = [
   {
     name: "architecture/description-blocks/keyword-u2028-before-directive",
     input: "architecture-beta\naccDescr\u2028%%{x}%%\n{ D }\n",
-    output: "architecture-beta\n  accDescr%%{x}%%: D\n",
+    output: "architecture-beta\n  accDescr %%{x}%%: D\n",
     options: {},
   },
   {
     name: "architecture/description-blocks/keyword-u2029-before-directive",
     input: "architecture-beta\naccDescr\u2029%%{x}%%\n{ D }\n",
-    output: "architecture-beta\n  accDescr%%{x}%%: D\n",
+    output: "architecture-beta\n  accDescr %%{x}%%: D\n",
     options: {},
   },
   {
@@ -96,13 +132,13 @@ export const architectureCases: readonly ArchitectureCase[] = [
   {
     name: "architecture/description-blocks/keyword-space-u2028-before-directive",
     input: "architecture-beta\naccDescr \u2028%%{x}%%\n{ D }\n",
-    output: "architecture-beta\n  accDescr%%{x}%%: D\n",
+    output: "architecture-beta\n  accDescr %%{x}%%: D\n",
     options: {},
   },
   {
     name: "architecture/description-blocks/keyword-space-u2029-before-directive",
     input: "architecture-beta\naccDescr \u2029%%{x}%%\n{ D }\n",
-    output: "architecture-beta\n  accDescr%%{x}%%: D\n",
+    output: "architecture-beta\n  accDescr %%{x}%%: D\n",
     options: {},
   },
   {
@@ -290,6 +326,14 @@ export const architectureCases: readonly ArchitectureCase[] = [
     options: {},
   },
   {
+    name: "architecture/arrow-labels/edge-label-padding-with-a-comment",
+    input:
+      "architecture-beta\nservice a\nservice b\na:R -[ x\u2028%% c\n y ]- L:b\n",
+    output:
+      "architecture-beta\n  service a\n  service b\n  a:R -[x\u2028%% c\n y]- L:b\n",
+    options: {},
+  },
+  {
     name: "architecture/arrow-labels/edge-label-padding-u2028",
     input: "architecture-beta\nservice a\nservice b\na:R -[\u2028Label]- L:b\n",
     output:
@@ -302,6 +346,51 @@ export const architectureCases: readonly ArchitectureCase[] = [
       "architecture-beta\nservice a\nservice b\na:R -[Label \u2029]- L:b\n",
     output:
       "architecture-beta\n  service a\n  service b\n  a:R -[Label \u2029]- L:b\n",
+    options: {},
+  },
+  {
+    name: "other whitespace at the ends of a group title is dropped",
+    input: "architecture-beta\ngroup g[\ufeffG\u3000]\n",
+    output: "architecture-beta\n  group g[G]\n",
+    options: {},
+  },
+  {
+    name: "other whitespace at the ends of an arrow label is dropped",
+    input:
+      "architecture-beta\nservice a\nservice b\na:R -[\u2003E\u000c]- L:b\n",
+    output: "architecture-beta\n  service a\n  service b\n  a:R -[E]- L:b\n",
+    options: {},
+  },
+  {
+    name: "other whitespace after a quoted service title is dropped with its quotes",
+    input: 'architecture-beta\nservice s(server)["x"\u3000]\n',
+    output: "architecture-beta\n  service s(server)[x]\n",
+    options: {},
+  },
+  {
+    name: "other whitespace after a quoted arrow label is dropped",
+    input: 'architecture-beta\nservice a\nservice b\na:R -["x"\u3000]- L:b\n',
+    output: 'architecture-beta\n  service a\n  service b\n  a:R -["x"]- L:b\n',
+    options: {},
+  },
+  {
+    name: "other whitespace before a quote without a partner stays",
+    input: 'architecture-beta\nservice s[\u3000"open ]\nservice db[x"]\n',
+    output: 'architecture-beta\n  service s[\u3000"open]\n  service db[x"]\n',
+    options: {},
+  },
+  {
+    name: "a quote in a directive that is not closed is no partner",
+    input:
+      'architecture-beta\nservice a[ "open%%{init: {"theme":"dark"}\u2028 ]\nservice b[end"]\n',
+    output:
+      'architecture-beta\n  service a[ "open%%{init: {"theme":"dark"}\u2028]\n  service b[end"]\n',
+    options: {},
+  },
+  {
+    name: "quotes in a directive of a padded quoted label are not the label's",
+    input: 'architecture-beta\nservice s[ "x%%{init: {"theme":"dark"}}%%y" ]\n',
+    output: 'architecture-beta\n  service s[x%%{init: {"theme":"dark"}}%%y]\n',
     options: {},
   },
 ]

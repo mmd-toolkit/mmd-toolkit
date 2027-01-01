@@ -72,9 +72,9 @@ const cases: readonly MarkdownCase[] = [
   {
     name: "gitgraph Markdown: hidden-gap",
     input: '```mermaid\ngitGraph\ncommit id:%%{}%%\n"A"\n```\n',
-    output: '```mermaid\ngitGraph\n  commit id:%%{}%%\n"A"\n```\n',
+    output: '```mermaid\ngitGraph\n  commit id: %%{}%%\n"A"\n```\n',
     payloadInput: 'gitGraph\ncommit id:%%{}%%\n"A"',
-    payloadOutput: 'gitGraph\n  commit id:%%{}%%\n"A"\n',
+    payloadOutput: 'gitGraph\n  commit id: %%{}%%\n"A"\n',
     options: {},
   },
   {
@@ -106,11 +106,11 @@ const cases: readonly MarkdownCase[] = [
     input:
       '```mermaid\n%%{wrap}%%\ngitGraph title style:#a;b\ncommit msg:"style:#c;d"\n```\n',
     output:
-      '```mermaid\n%%{wrap}%%\ngitGraph title style:#a;b\n  commit msg: "style:#c;d"\n```\n',
+      '```mermaid\n%%{wrap}%%\ngitGraph\n  title style:#a;b\n  commit msg: "style:#c;d"\n```\n',
     payloadInput:
       '%%{wrap}%%\ngitGraph title style:#a;b\ncommit msg:"style:#c;d"',
     payloadOutput:
-      '%%{wrap}%%\ngitGraph title style:#a;b\n  commit msg: "style:#c;d"\n',
+      '%%{wrap}%%\ngitGraph\n  title style:#a;b\n  commit msg: "style:#c;d"\n',
     options: {},
   },
   {

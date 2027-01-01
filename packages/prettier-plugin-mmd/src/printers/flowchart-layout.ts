@@ -11,16 +11,14 @@ import {
   addShapeRules,
   addEdgeIdAfterDataBlockRules,
   addLinkRules,
-  breaksBetweenParts,
   addBlankCallbackRule,
-  findCallArgumentsParentheses,
+  startClickLinesAtFirstColumn,
+  readCallbackArguments,
   findGraphAccessibilityJoins,
   layoutGraphAccessibility,
+  addGraphColonRules,
 } from "./graph-layout.ts"
-import {
-  findFlowchartKeptLines,
-  keptHeaderSpace,
-} from "./flowchart-kept-lines.ts"
+import { findFlowchartKeptLines } from "./flowchart-kept-lines.ts"
 import { isFlowchartStyleStatement } from "./graph-kept-lines.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
@@ -31,7 +29,6 @@ import {
   findAccDescrBlockClosing,
   findAccDescrBlockStretches,
   formatDescriptionBlock,
-  keptAsWritten,
   printWithEdits,
   replaceInAtoms,
   toAsciiLowerCase,
@@ -39,7 +36,7 @@ import {
   type TextEdit,
 } from "./layout.ts"
 import {
-  holdsJoiningRegion,
+  isBeforeHeadingSuffix,
   isDroppedSemicolon,
   keepsStyleTerminator,
   lineStartOf,
@@ -51,11 +48,16 @@ import {
   findStructuralToken,
   findTokensBetween,
   isSpaceOrTab,
+  findTriviaBetween,
   isWhitespace,
+  textRead,
 } from "./source.ts"
 import {
   normalizeBlankLabels,
   normalizeCallArguments,
+  findCallStretches,
+  findCallTriviaStretches,
+  type CallArguments,
   normalizeStyleList,
 } from "./statement-rules.ts"
 import { findTextEnd, semicolonTailEdits } from "./text-runs.ts"
@@ -209,12 +211,6 @@ export function layoutSubgraphHeader(
   subgraph: FlowchartSubgraphStatement,
   headerEnd: number,
 ): AtomLayout {
-  if (
-    holdsJoiningRegion(source, subgraph.range[0], headerEnd) ||
-    keptHeaderSpace(source, subgraph) !== undefined
-  ) {
-    return keptAsWritten(subgraph.range[0], headerEnd)
-  }
   // A block, a `;` that stays or a directive on the line stands after the
   // whitespace, which then separates them from the name: only the whitespace
   // at the end of the line is left out, before a `;` that is dropped too.
@@ -242,6 +238,7 @@ export function layoutSubgraphHeader(
     subgraph.title === null ? [] : [subgraph.name, subgraph.title]
   // The `[` of the title touches the name (docs/flowchart.md, Subgraph header).
   const rules = new Map<number, GapRule>()
+  const closers = new Set<number>()
   if (subgraph.title !== null) {
     rules.set(
       expectToken(
@@ -250,7 +247,7 @@ export function layoutSubgraphHeader(
       ).range[0],
       "none",
     )
-    addHeadingTitleRules(source, subgraph.title, rules)
+    addHeadingTitleRules(source, subgraph.title, rules, closers)
   }
   const atoms = collectAtoms(
     source,
@@ -264,7 +261,20 @@ export function layoutSubgraphHeader(
       { range: [runStart, keptEnd], replacement: " " },
     ])
   }
-  return { atoms, rules, outdented: new Set(), lineBreaks: "kept" }
+  return {
+    atoms,
+    rules,
+    outdented: closers,
+    lineBreaks: "joined",
+    omittedRanges: findTokensBetween(source, subgraph.range[0], headerEnd)
+      .filter(
+        (token) =>
+          token.type === "IgnoredSemicolon" &&
+          isBeforeHeadingSuffix(source, token.range[0]) &&
+          isDroppedSemicolon(source, token.range[0]),
+      )
+      .map((token) => token.range),
+  }
 }
 
 /**
@@ -275,7 +285,6 @@ export function layoutStatement(
   source: Source,
   statement: Exclude<FlowchartStatement, FlowchartSubgraphStatement>,
   end: number,
-  preservesDescriptionColumns: boolean,
 ): AtomLayout {
   const start = statement.range[0]
   const accessibility = layoutGraphAccessibility(
@@ -285,31 +294,56 @@ export function layoutStatement(
     findFlowchartKeptLines(source),
   )
   if (accessibility !== null) return accessibility
-  if (holdsJoiningRegion(source, start, end)) {
-    return keptAsWritten(start, end)
-  }
-  const kept = findKeptStretches(source, statement, end)
-  const values = collectValueNodes(statement, valueNodeTypes)
+  const call =
+    statement.type === "FlowchartClickCallbackStatement"
+      ? readCallbackArguments(source, statement)
+      : null
+  const kept = findKeptStretches(source, statement, end, call)
+  // The arguments of a call are printed with their parentheses, in stretches.
+  const values = collectValueNodes(statement, valueNodeTypes).filter(
+    (value) =>
+      statement.type !== "FlowchartClickCallbackStatement" ||
+      value !== statement.arguments,
+  )
+  const closers = findOutdentedAtoms(source, statement)
   const rules: Map<number, GapRule> =
     statement.type === "FlowchartVertexStatement"
-      ? vertexStatementRules(source, statement)
+      ? vertexStatementRules(source, statement, closers)
       : statement.type === "FlowchartAccDescrBlockStatement"
         ? descriptionBraceRules(source, start)
         : new Map()
   addLineValueRules(source, statement, rules)
+  addGraphColonRules(
+    source,
+    statement,
+    end,
+    findFlowchartKeptLines(source),
+    rules,
+  )
   if (statement.type === "FlowchartClickCallbackStatement") {
-    addBlankCallbackRule(source, statement, rules)
+    const blank = addBlankCallbackRule(source, statement, rules)
+    // A `)` on a line of its own, after a comment line, closes the bracket.
+    if (blank !== null) closers.add(blank.closing.range[0])
+    if (call !== null) closers.add(call.call[1] - 1)
   }
   const atoms = collectAtoms(source, start, end, values, kept)
   normalizeBlankLabels(source, atoms, values)
   if (statement.type === "FlowchartClickCallbackStatement") {
-    normalizeCallArguments(source, atoms, statement.arguments?.range ?? null)
+    normalizeCallArguments(source, atoms, call)
+  }
+  if (
+    statement.type === "FlowchartClickUrlStatement" ||
+    statement.type === "FlowchartClickCallbackStatement"
+  ) {
+    startClickLinesAtFirstColumn(source, statement, atoms)
   }
   const layout: AtomLayout = {
     atoms,
     rules,
-    outdented: findOutdentedAtoms(source, statement),
-    lineBreaks: "kept",
+    outdented: closers,
+    // The lines of an `accDescr` block are lines of its text.
+    lineBreaks:
+      statement.type === "FlowchartAccDescrBlockStatement" ? "kept" : "joined",
     joinedBefore: findGraphAccessibilityJoins(
       source,
       statement,
@@ -327,18 +361,12 @@ export function layoutStatement(
     )
   }
   if (statement.type !== "FlowchartAccDescrBlockStatement") return layout
-  return formatDescriptionBlock(
-    source,
-    statement,
-    layout,
-    preservesDescriptionColumns,
-  )
+  return formatDescriptionBlock(source, statement, layout)
 }
 
 /**
- * Adds the rule of the text after the keyword of an accessibility line, of the
- * direction of a `direction` statement, and of the first style of a `style`, a
- * `linkStyle`, and a `classDef`:
+ * Adds the rule of the direction of a `direction` statement and of the first
+ * style of a `style`, a `linkStyle`, and a `classDef`:
  * one space on each side of a directive between it and what stands before it,
  * as the other diagram types print the gap after an accessibility keyword and
  * as Prettier prints a block comment between two things (docs/flowchart.md,
@@ -351,10 +379,6 @@ function addLineValueRules(
   rules: Map<number, GapRule>,
 ): void {
   switch (statement.type) {
-    case "FlowchartAccTitleStatement":
-    case "FlowchartAccDescrStatement":
-      if (statement.value !== null) rules.set(statement.value.range[0], "space")
-      break
     case "FlowchartDirectionStatement": {
       let keyword = findStructuralToken(source, statement.range[0])
       while (
@@ -376,13 +400,53 @@ function addLineValueRules(
     case "FlowchartLinkStyleStatement":
     case "FlowchartDefaultLinkStyleStatement": {
       const first = statement.styles[0]
-      if (first !== null && first !== undefined)
+      if (
+        first !== null &&
+        first !== undefined &&
+        !keepsDirectiveGap(source, statement, first.range[0])
+      )
         rules.set(first.range[0], "space")
       break
     }
     default:
       break
   }
+}
+
+/**
+ * Whether the gap before the first style of a `linkStyle` with link numbers,
+ * which starts at `style`, stays as written: it holds a directive, the style
+ * starts with `fill`, and mermaid.js reads no more than one whitespace
+ * character in it, so that a space added on the other side of the directive or
+ * between two directives would be read before the style (docs/flowchart.md,
+ * Whitespace between tokens).
+ */
+export function keepsDirectiveGap(
+  source: Source,
+  statement: Node,
+  style: number,
+): boolean {
+  if (statement.type !== "FlowchartLinkStyleStatement") return false
+  let text = style
+  while (isSpaceOrTab(source.text[text])) text++
+  if (!textRead(source, text, statement.range[1]).startsWith("fill")) {
+    return false
+  }
+  const previous = findTokensBetween(
+    source,
+    statement.range[0],
+    style,
+  ).findLast(
+    ({ type, value }) =>
+      type !== "Directive" &&
+      type !== "IgnoredSemicolon" &&
+      value.trim() !== "",
+  )
+  return (
+    previous !== undefined &&
+    findTriviaBetween(source, previous.range[1], text).length > 0 &&
+    textRead(source, previous.range[1], text).length < 2
+  )
 }
 
 /**
@@ -411,29 +475,24 @@ function findOutdentedAtoms(
  *   spaces after the directive belong to the style. The whitespace around
  *   its commas is part of the values that mermaid.js stores, also when a
  *   style is all whitespace and has no node.
- * - the parentheses of a callback with arguments, with the arguments between
- *   them.
+ * - the call of a callback: from its name through the `(` after it, and its
+ *   parentheses with the arguments between them (`findCallStretches`).
  * - an `accDescr { ... }` block from the `{` to the end of its text and of
  *   the comments and directives after the text, when the text starts on a
- *   later line than the `{`: its lines keep their columns
- *   (docs/flowchart.md, Multi-line values), the
- *   first one included, and comment lines among them stay where they are.
+ *   later line than the `{`: it is one stretch here, so that no gap rule
+ *   reaches into it, and `formatDescriptionBlock` then indents its lines
+ *   (docs/flowchart.md, Multi-line values).
  *   The whitespace after the `{` is read with the `{`, so the text on the
  *   line of the `{` is spaced as any other token.
  * - a `;` that is a statement of its own: its `;` is its structure, not a
  *   `;` that separates statements or that the line rule ignores.
- * - a click statement written over several lines. mermaid.js accepts a line
- *   break inside it, but not always whitespace after the break: `click A`
- *   and `cb` on the next line is accepted, and the same with `cb` indented
- *   is rejected. So its lines are not indented again (docs/flowchart.md,
- *   Multi-line statements).
  */
 function findKeptStretches(
   source: Source,
   statement: Exclude<FlowchartStatement, FlowchartSubgraphStatement>,
   end: number,
+  call: CallArguments | null,
 ): Atom[] {
-  const whole: Atom = { start: statement.range[0], end }
   switch (statement.type) {
     case "FlowchartStyleStatement":
     case "FlowchartClassDefStatement":
@@ -441,24 +500,21 @@ function findKeptStretches(
     case "FlowchartDefaultLinkStyleStatement": {
       return [{ start: findStylesStart(source, statement), end }]
     }
-    case "FlowchartClickCallbackStatement": {
-      const parentheses = findCallArgumentsParentheses(source, statement)
-      const stretches =
-        parentheses === null
+    case "FlowchartClickCallbackStatement":
+      return findCallStretches(
+        source,
+        statement.callback.range[1],
+        end,
+        call === null
           ? []
-          : [{ start: parentheses[0], end: parentheses[1] }]
-      return breaksBetweenParts(source, statement, valueNodeTypes, stretches)
-        ? [whole]
-        : stretches
-    }
-    case "FlowchartClickUrlStatement":
-      return breaksBetweenParts(source, statement, valueNodeTypes, [])
-        ? [whole]
-        : []
+          : (findCallTriviaStretches(call) ?? [
+              { start: call.call[0], end: call.call[1] },
+            ]),
+      )
     case "FlowchartAccDescrBlockStatement":
       return findAccDescrBlockStretches(source, statement)
     case "FlowchartEmptyStatement":
-      return [whole]
+      return [{ start: statement.range[0], end }]
     default:
       return []
   }
@@ -511,11 +567,14 @@ function findStylesStart(
 function vertexStatementRules(
   source: Source,
   statement: FlowchartStatement & { type: "FlowchartVertexStatement" },
+  closers: Set<number>,
 ): Map<number, GapRule> {
   const rules = new Map<number, GapRule>()
   walk(statement, (node) => {
-    if (node.type === "FlowchartShape") addShapeRules(source, node, rules)
-    if (node.type === "FlowchartLink") addLinkRules(source, node, rules)
+    if (node.type === "FlowchartShape")
+      addShapeRules(source, node, rules, closers)
+    if (node.type === "FlowchartLink")
+      addLinkRules(source, node, rules, closers)
   })
   addEdgeIdAfterDataBlockRules(source, statement, rules)
   return rules

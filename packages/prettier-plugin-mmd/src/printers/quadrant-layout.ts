@@ -1,7 +1,5 @@
 import type {
   Node,
-  QuadrantAccDescrStatement,
-  QuadrantAccTitleStatement,
   QuadrantAxisStatement,
   QuadrantClassDefStatement,
   QuadrantPointStatement,
@@ -20,12 +18,13 @@ import {
 } from "./layout.ts"
 import {
   findKeptBreaks,
-  findSemicolonLines,
   gapKeepsLineBreak,
   holdsJoiningRegion,
+  isInsideStyleRuleStretch,
   lineStartOf,
   spansKeptBreaks,
 } from "./kept-lines.ts"
+import { takesSpaceAtLineEnd } from "./gap.ts"
 import type { Source } from "./source.ts"
 import {
   findQuadrantKeptLines,
@@ -42,7 +41,12 @@ import {
   findTokensBetween,
   isStructural,
   isWhitespace,
+  findClosedDirectiveRangeEndingAt,
+  findDirectiveRangeStartingAt,
+  indexOutsideDirectives,
+  isSpaceOrTab,
 } from "./source.ts"
+import { accessibilityRules } from "./statement-rules.ts"
 
 /**
  * The node types of a quadrant chart whose text is a value, printed as
@@ -94,20 +98,20 @@ export function layoutQuadrantStatement(
     statement.type === "QuadrantAccTitleStatement" ||
     statement.type === "QuadrantAccDescrStatement"
   // Trivia prevents joining, but ordinary structural gaps still use atoms.
-  // Value columns, semicolon lines and removed-line regions stay written.
+  // Value columns, semicolon lines and removed-line regions stay written. A
+  // line break inside a directive is a part of the directive, not of the
+  // statement.
   if (
     keepsLineBreaks &&
-    (!formatsTriviaLines || holdsJoiningRegion(source, start, end))
+    (holdsJoiningRegion(source, start, end) ||
+      (!formatsTriviaLines &&
+        (keptBreaks.size > 0 ||
+          indexOutsideDirectives(source, "\n", start) < end)))
   ) {
     return keptAsWritten(start, end)
   }
-  const atoms = collectAtoms(
-    source,
-    start,
-    end,
-    collectValueNodes(statement, quadrantValueNodeTypes),
-    [],
-  )
+  const values = collectValueNodes(statement, quadrantValueNodeTypes)
+  const atoms = collectAtoms(source, start, end, values, [])
   const styleStarts = new Set(
     statement.type === "QuadrantPointStatement" ||
       statement.type === "QuadrantClassDefStatement"
@@ -115,20 +119,31 @@ export function layoutQuadrantStatement(
       : [],
   )
   const words = wordStarts(statement)
-  const styledAtoms = atoms.map((atom) => {
-    if (styleStarts.has(atom.start)) return formatStyleAtom(source, atom)
-    if (!words.has(atom.start)) return atom
-    return formatWordsAtom(
-      source,
-      atom,
-      isTextBeforeLoneArrow(statement, atom.start),
-    )
+  const rules = statementRules(source, statement)
+  const styledAtoms = atoms.flatMap((atom) => {
+    if (styleStarts.has(atom.start)) return splitStyleAtom(source, atom, rules)
+    if (!words.has(atom.start)) return [atom]
+    return [
+      formatWordsAtom(
+        source,
+        statement,
+        atom,
+        isTextBeforeLoneArrow(statement, atom.start),
+      ),
+    ]
   })
   return {
-    atoms: keepFirstGapLineTails(source, styledAtoms, (from, to) =>
-      gapKeepsLineBreak(source, keptBreaks, from, to),
+    atoms: keepFirstGapLineTails(
+      source,
+      styledAtoms,
+      (from, to) => gapKeepsLineBreak(source, keptBreaks, from, to),
+      "",
+      // mermaid.js rejects a name that a line break touches.
+      (atom) =>
+        ":[,".includes(source.text[atom.end - 1]) &&
+        !values.some((value) => value.range[1] === atom.end),
     ),
-    rules: statementRules(source, statement),
+    rules,
     outdented: new Set(),
     lineBreaks: "joined",
   }
@@ -160,7 +175,12 @@ function wordStarts(statement: QuadrantStatement): ReadonlySet<number> {
  * runs of what is left are one space is read without what is left out, as the
  * next formatting reads it.
  */
-function formatWordsAtom(source: Source, atom: Atom, keepsEnd: boolean): Atom {
+function formatWordsAtom(
+  source: Source,
+  statement: QuadrantStatement,
+  atom: Atom,
+  keepsEnd: boolean,
+): Atom {
   const ranges = findPrintedWordRanges(source, atom.start, atom.end, keepsEnd)
   if (ranges === null) return atom
   const { leading, word, trailing } = ranges
@@ -188,9 +208,20 @@ function formatWordsAtom(source: Source, atom: Atom, keepsEnd: boolean): Atom {
             ? text.doc
             : writtenWithRespellings(source, part[0], part[1])
         if (index === 0) return printed
-        // A directive that the word follows is not touched by it.
-        const spaced = part === word || part[0] > parts[index - 1][1] ? " " : ""
-        return [spaced, printed]
+        // A directive that the word follows is not touched by it, and neither
+        // is the word of an axis or a quadrant by the directive that follows
+        // it, which ends the line or stands before the arrow.
+        const spaced =
+          part === word ||
+          part[0] > parts[index - 1][1] ||
+          (parts[index - 1] === word &&
+            statement.type !== "QuadrantPointStatement" &&
+            takesSpaceAtLineEnd(
+              source,
+              { range: part },
+              { statement, opensBlock: false },
+            ))
+        return [spaced ? " " : "", printed]
       }),
     ],
   }
@@ -235,38 +266,90 @@ function findPrintedWordRanges(
 }
 
 /**
- * Ordinary style name/colon/value boundaries have one form. Keep the source
- * range and value bytes; trivia, line rules and suffix forms stay opaque
- * (docs/quadrant.md, Styles).
+ * The name, the first colon, and the value of an ordinary style, each an atom
+ * of its own, with the rules of the two gaps in `rules`: nothing before the
+ * colon and one space after it, a directive in either gap included. A style
+ * with a comment, a `;`, a second colon, whitespace other than spaces and tabs,
+ * or a joining region is one atom as written (docs/quadrant.md, Styles).
  */
-function formatStyleAtom(source: Source, atom: Atom): Atom {
-  const text = source.text.slice(atom.start, atom.end)
-  const colon = text.indexOf(":")
+function splitStyleAtom(
+  source: Source,
+  atom: Atom,
+  rules: Map<number, GapRule>,
+): Atom[] {
   if (
-    colon < 0 ||
-    text.includes(":", colon + 1) ||
-    text.includes(";") ||
-    findTriviaBetween(source, atom.start, atom.end).length > 0 ||
-    holdsJoiningRegion(source, atom.start, atom.end) ||
-    findSemicolonLines(source).has(lineStartOf(source, atom.start)) ||
-    [...text].some(
-      (character) =>
-        character !== " " && character !== "\t" && isWhitespace(character),
-    )
+    findTriviaBetween(source, atom.start, atom.end).some(
+      (item) => item.type !== "Directive",
+    ) ||
+    holdsJoiningRegion(source, atom.start, atom.end)
   )
-    return atom
-  let nameEnd = colon
-  while (text[nameEnd - 1] === " " || text[nameEnd - 1] === "\t") nameEnd--
-  let valueStart = colon + 1
-  while (text[valueStart] === " " || text[valueStart] === "\t") valueStart++
-  return {
-    ...atom,
-    doc: [
-      text.slice(0, nameEnd),
-      ": ",
-      writtenWithRespellings(source, atom.start + valueStart, atom.end),
-    ],
+    return [atom]
+  let colon: number | undefined
+  let position = atom.start
+  while (position < atom.end) {
+    const directive = findDirectiveRangeStartingAt(source, position)
+    if (directive !== undefined) {
+      position = directive[1]
+      continue
+    }
+    const character = source.text[position]
+    if (
+      character === ";" ||
+      (character === ":" && colon !== undefined) ||
+      (!isSpaceOrTab(character) && isWhitespace(character))
+    )
+      return [atom]
+    if (character === ":") colon = position
+    position++
   }
+  if (colon === undefined) return [atom]
+  let nameEnd = colon
+  for (;;) {
+    while (isSpaceOrTab(source.text[nameEnd - 1])) nameEnd--
+    const directive = findClosedDirectiveRangeEndingAt(source, nameEnd)
+    if (directive === undefined) break
+    nameEnd = directive[0]
+  }
+  let valueStart = colon + 1
+  for (;;) {
+    while (isSpaceOrTab(source.text[valueStart])) valueStart++
+    const directive = findDirectiveRangeStartingAt(source, valueStart)
+    if (directive === undefined) break
+    valueStart = directive[1]
+  }
+  // Where the line rule reads a gap, the gap keeps whether it holds whitespace
+  // (kept-lines.ts, isInsideStyleRuleStretch).
+  const beforeColon = styleGapRule(source, nameEnd, colon, "none")
+  const afterColon = styleGapRule(source, colon + 1, valueStart, "space")
+  if (beforeColon === undefined || afterColon === undefined) return [atom]
+  rules.set(colon, beforeColon)
+  rules.set(valueStart, afterColon)
+  return [
+    { start: atom.start, end: nameEnd },
+    { start: colon, end: colon + 1 },
+    {
+      start: valueStart,
+      end: atom.end,
+      doc: writtenWithRespellings(source, valueStart, atom.end),
+    },
+  ]
+}
+
+/**
+ * The rule of a gap beside the colon of a style: the `usual` one, or, where the
+ * line rule reads the gap, a space where the gap holds one and nothing where it
+ * holds none. Returns `undefined` for such a gap with a directive, which stays
+ * as written.
+ */
+function styleGapRule(
+  source: Source,
+  from: number,
+  to: number,
+  usual: GapRule,
+): GapRule | undefined {
+  if (!isInsideStyleRuleStretch(source, from, to)) return usual
+  if (findTriviaBetween(source, from, to).length > 0) return undefined
+  return from < to ? "space" : "none"
 }
 
 /** The gap rules of a statement, by the start of the atom after the gap. */
@@ -300,7 +383,7 @@ function statementRules(
       break
     case "QuadrantAccTitleStatement":
     case "QuadrantAccDescrStatement":
-      addAccessibilityRules(source, statement, rules)
+      accessibilityRules(source, statement, rules)
       break
     default:
       throw new Error(
@@ -413,28 +496,6 @@ function addStyleRules(
       rules.set(token.range[0], "none")
     }
   }
-}
-
-/**
- * The rules of an `accTitle` or `accDescr` line: the `:` touches the keyword
- * and the text stands after one space.
- */
-function addAccessibilityRules(
-  source: Source,
-  statement: QuadrantAccTitleStatement | QuadrantAccDescrStatement,
-  rules: Map<number, GapRule>,
-): void {
-  const keyword = expectToken(
-    findStructuralToken(source, statement.range[0]),
-    "`accTitle` or `accDescr`",
-  )
-  const colon = expectToken(
-    findStructuralToken(source, keyword.range[1]),
-    "the `:` after `accTitle` or `accDescr`",
-  )
-  expectValue(colon, ":")
-  rules.set(colon.range[0], "none")
-  rules.set(statement.value.range[0], "space")
 }
 
 /**

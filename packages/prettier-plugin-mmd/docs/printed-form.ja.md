@@ -262,8 +262,8 @@ JavaScript のテンプレートリテラルの中のテキストは、書かれ
 複数行にわたる値の行も、mermaid.js がその行の空白を描く所では、
 同じく書かれたまま残る。
 Prettier がテンプレートリテラルの中の行末の空白を残すのと同じである。
-たとえば、複数行に書いた `click` の呼び出しの引数の引用符の中の行がそうで、
-呼ばれる関数は、その行を引数の一部として受け取る。
+たとえば、`click` の呼び出しの引数の内側で始まる行がそうで、
+引用符の中でも外でも、呼ばれる関数はその行を引数の一部として受け取る。
 mermaid.js がその行の空白を Db に持っても、それがなくても同じに描く所では、
 その行は、そのようなテキストではない。
 state 図のノートの本文の 2 行目以降がそうである。
@@ -276,32 +276,17 @@ eventmodeling の `data` と `note` のブロックの本文の空でない行�
 [Data blocks](./eventmodeling.ja.md#data-blocks) が描画を変えないとする所で、
 全体を一緒にずらし、いちばん浅い行をブロックを開く行より 1 段深く置いて、
 ほかの行はその行との深さの差を保つ。
-次の 3 種類の行は、字下げを Db に持つ。
-複数行に書いた flowchart のラベルの文字列の 2 行目以降、flowchart、swimlane、
-ER 図の `subgraph` の中と、
-agentflow 図の `flow` と `global` の本文の中の説明ブロックの 2 行目以降、
-括弧の中に空白以外がある、複数行に書いた `click` の呼び出しの引数のうち、
-引用符の外にある行（`)` の行も含む）である。
-説明ブロックのテキストは、mermaid.js が端の空白を除いて、
-2 行目以降の列とともに subgraph や flow のノードとしても読む。
-agentflow 図の `global` の本文では、そのテキストが後の flow のメンバーを決める。
-`click` の呼び出しは、字下げによらず同じ引数を受け取る。
-flowchart のラベルの文字列、flowchart、swimlane、
-ER 図の `subgraph` の中と agentflow 図の `flow` と `global`
-の本文の中の説明ブロック、
-flowchart の `click` の呼び出しの行の字下げを変えた対を記録していて、
+複数行に書いた flowchart のラベルの文字列の 2 行目以降は、
+字下げを Db に持つので、書かれたまま残す。
+flowchart のラベルの文字列の行の字下げを変えた対を記録していて、
 対象にする版のうち、それを受け付けるものは、
 どれもその対を同じに描く（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-これらの行は書かれたまま残す。
-括弧の中が空白だけの呼び出しの行は、これに含まれない。
-Db は、そのような呼び出しに、`f()` と同じく引数を持たせないからである。
 
-[corpus fixture: flowchart/db-click-callback-whitespace-arguments-over-lines]
-[fixture: cynefin/hidden-forms/hidden-body-star-interior-moved] [fixture:
-er/directives/unclosed-takes-the-next-word] [test: U+2028 in a directive inside
-a Gantt date format with a run on each side]
+[fixture: cynefin/hidden-forms/hidden-body-star-interior-moved]
+[fixture: er/directives/unclosed-takes-the-next-word]
+[test: U+2028 in a directive inside a Gantt date format with a run on each side]
 
 字下げを変えても mermaid.js が描くものが変わらない行は、
 この行のブロックの中の行で、ブロックの中のどの行とも同じく、
@@ -309,29 +294,29 @@ a Gantt date format with a run on each side]
 そう置くと Db が変わるときは、
 その変化は [確かめ方と、Db を変える整形](#確かめ方とdb-を変える整形)
 の例外の種類に当たる。
-上の 3 種類の行は、そうはせず、書かれたまま残す。
+上の文字列の行は、そうはせず、書かれたまま残す。
+書かれたまま残る `click` の呼び出しの引数も同じである（詳しくは
+[同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
+を参照）。
 説明ブロックの `{` と `}` の間の行も、1 段深く置く。
 本文の行は、mermaid.js が字下げなしで読むからである。
-ただし、その `subgraph`、`flow`、`global` の本文の中の 2 行目以降は、
-上の 2 つ目の種類の行で、書かれたまま残る。
 コメント行は、mermaid.js が字下げごと取り除くからである。
 ただし、agentflow 図では、そこで `%%` で始まる行はテキストの行である。
 ディレクティブの行は、mermaid.js が取り除くからである。
-ただし、その `subgraph`、`flow`、
-`global` の本文の中で 2 つのテキストの行の間にある指令の行は、
-その字下げがノードに残る上の 2 つ目の種類の行で、書かれたまま残る。
+`subgraph`、`flow`、`global` の本文の中では、
+mermaid.js はそのブロックのテキストを 2 行目以降の列とともにメンバーにも加える。
+そのテキストが図の名前でなければ、描くものは変わらない。
+書かれたままの形か印字した形が名前であるテキストは、
+空白を書かれたまま残す（詳しくは
+[subgraph か flow の中の説明ブロック](./compatibility.ja.md#subgraph-か-flow-の中の説明ブロック)
+を参照）。
 state 図のノートの本文の 1 行目も、mermaid.js が字下げなしで読むので、そう置く。
-複数行に書いた `click` の呼び出しの引数の間のコメント行も、
+`click` の呼び出しの 2 つの引数の間か括弧の横にあるコメント行も、
 mermaid.js が字下げごと取り除くので、そう置く。
 説明ブロックのテキストの行の間の改行は、mermaid.js が値に残すので、残す。
 その行の間の空行は、表の「空行」の行に従う。
 Prettier が関数の本文の文を印字するのと同じく、空行の連なりは 1 つにし、
 ブロックの頭と終わりには空行を置かない。
-その `subgraph`、`flow`、`global` の本文の中では、
-2 つのテキストの行の間の空行の連なりと空白だけの行は、上の 2 つ目の種類の行で、
-書かれたまま残る。
-テキストの 1 行目の字下げと、ブロックの頭と終わりの空行、空白だけの行、
-ディレクティブの行は、ノードにない。
 説明ブロックの閉じる `}` は、`{` のある行と同じ段に置く。
 括弧の間の行は、その行より 1 段深く置く。
 `{` がキーワードの行の後の、自分だけの行にあるときも同じである。
@@ -363,7 +348,7 @@ Wardley マップの `size [800, 600]` と XY チャートの `x-axis [jan, feb]
 CSS の宣言の値のように、並んで続く値の間には空白を 1 つ置くので、
 文が取る値を開く `[` は、前にある名前やタイトルの後でも、空白 1 つを置く。
 `anchor Coord   [0.3, 0.6]` は `anchor Coord [0.3, 0.6]` と印字する。
-radar 図の曲線の値を開く `{`（`curve c{1, 2}`）も同じ括弧で、
+radar 図の曲線の値を開く `{`（`curve c {1, 2}`）も同じ括弧で、
 Prettier が `return  {a: 1}` を `return { a: 1 };` と印字するのと同じく、
 前に空白 1 つを置く。
 名前のタイトルやラベルを開く括弧は、添字の `[` が添字を付けるものに接し、
@@ -396,7 +381,8 @@ JavaScript では `x =`、`// c`、`1;` を 3 行で、YAML では `a:`、`# c`�
 同じ行の後ろのテキストは、コメントと一緒に取り除かれ、
 ほかのテキストの後の `%%` をコメントとして読まない図種があるからである。
 
-[fixture: journey/multi-line-statements/comment-line-inside-kept] [fixture:
+[fixture: journey/multi-line-statements/comment-line-inside-title-indented]
+[fixture:
 sequence/multi-line-statements/autonumber-directive-continuation]
 
 コメントの本文は、印の後から、先頭の空白と中の空白の連なりも含めて、
@@ -660,7 +646,8 @@ Markdown の表では、セルに空白を足して、列の幅をそろえる�
   [規則 4 で決めた形](#規則-4-で決めた形)にある。
   いつそろえるかと、書かれたまま残すセクションは、
   [タスクのデータ](./gantt.ja.md#タスクのデータ) が定める。
-- timeline で、コロンの桁をそろえている余白は、書かれたまま残す。
+- timeline で、どれかの前に余白があって同じ桁に並ぶコロンは、
+  書かれたままにする。
   [period と event](./timeline.ja.md#period-と-event) が定める。
   [規則 4](#4-どの決まりも形を決めない所)で決めた形で、
   [規則 4 で決めた形](#規則-4-で決めた形)にある。
@@ -671,7 +658,7 @@ Markdown の表では、セルに空白を足して、列の幅をそろえる�
   規則 2 が数えるのは、その図種の文書が理由を付けた形だけである。
   Gantt 図の桁には理由があり（詳しくは
   [タスクのデータ](./gantt.ja.md#タスクのデータ)）、
-  書かれたまま残す timeline の余白にはない。
+  timeline でそろえたままにする余白にはない。
   そのため、名前のどれかがコロンの前に余白を持つセクションでは、コロンを、
   最長の名前の後に空白 1 つを置いた桁にそろえる。
   セクション同士が桁を共有するのは、Gantt 図と同じ所である。
@@ -805,8 +792,13 @@ requirement 図の関係 `a - satisfies -> b` は、規則 1 の形のままで�
 語と語の間の空白である。
 語と語の間の空白は、木がそのテキストを丸ごと持つ所でも決める。
 `title Sales   report` は `title Sales report` と印字する。
-木が丸ごと持つテキストとは、ラベルと文字列のテキスト、
-mermaid.js が YAML として読むデータブロック（`@{ … }`）の本体である。
+木が丸ごと持つテキストとは、ラベルと文字列のテキストである。
+mermaid.js が YAML として読むデータブロック（`@{ … }`）の本体も、
+木が丸ごと持つテキストである。
+そこで YAML がキーや値の一部として読まない空白は、
+キーのコロンの横の空白のように、[規則 1](#1-記号の横の空白) が与える形にする。
+Prettier が YAML をそう印字するためである。
+flowchart の `A@{ shape : circle }` は `A@{ shape: circle }` と印字する。
 整形ツールがそのテキストの中で何を変え、何を残すかは、その図種の文書が、
 この文書の決まりによって定める。
 
@@ -1243,8 +1235,9 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
 
   [fixture: class/direction-lines/block-after-a-directive-at-line-end-kept]
 
-- timeline では、period のコロンの桁をそろえる余白を書かれたまま残す。
-  `Long : y` の上の `A    : x` は、空白をそのまま持つ。
+- timeline では、余白でそろえたコロンは、そろえたままにする。
+  `Long : y` の上の `A    : x` はそのままで、
+  `A    : x` だけなら `A : x` になる。
 - Gantt 図では、
   セクションの名前のどれかがコロンの前に余白を入れて書かれているとき、
   そのセクションのタスクのコロンを、
@@ -1297,6 +1290,161 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
   Prettier も、同じように意味を持たない GraphQL の引数のコンマを落とす。
   コンマだけの一覧は、コンマ 1 つにする。
   文には一覧が要るからである。
+  閉じていないディレクティブを終わらせるコンマは残す。
+- agentflow 図の `class` 文の一覧では、空の項目をそのコンマごと落とす。
+  `class ,A,,B, c` は `class A,B c` になる。
+  このようなコンマは何も区切っていない。
+  Prettier も、同じように意味を持たない GraphQL の引数のコンマを落とす。
+  コンマだけの一覧は、コンマ 1 つにする。
+  文には一覧が要るからである。
+  閉じていないディレクティブを終わらせるコンマは残す。
+- gitGraph の commit のメッセージを裸の文字列で書いた形は、
+  `msg:` の後に印字する。
+  `commit "fix"` は `commit msg: "fix"` になる。
+  裸の文字列を受け付ける版はどれも 2 つの形を同じに描く。
+  ただし、足す `msg:` で mermaid.js がその行で無視する `;` が変わる行は別で、
+  裸の文字列のままにする（[Messages](./gitgraph.ja.md#messages) を参照）。
+  最も古い版は、
+  `msg:` の後なら受け付ける裸の文字列の一部を拒否する（詳しくは
+  [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+  を参照）。
+  予約語があると文字列が何かが分かるが、裸の文字列は id やタグに読める。
+- テキストが複数行にわたる閉じた説明ブロックは、括弧をそれぞれ単独の行に置く。
+  2 行の `accDescr {first` と `second}` は、`accDescr {`、`first`、`second`、
+  `}` の 4 行になり、
+  各行は[規則 1](#1-記号の横の空白) がブロックの行に定めるとおりに立つ。
+  対象にする版はどれも、
+  2 つの形を同じに描く（詳しくは
+  [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+  を参照）。
+  括弧が単独の行にあると、説明の始まりと終わりが分かる。
+  書かれたまま残るブロックは、括弧の位置もそのままである。
+  次の 5 種類のブロックも、括弧を移すと描かれる物か、
+  mermaid.js の行の読み方が変わるので、括弧を書かれた位置に残す。
+  - eventmodeling 図のブロック。
+    対象にする版はどれも、キーワードと括弧を含めてテキストとして読む。
+    括弧と、それに接するテキストの間に改行を入れると、
+    読まれるものが変わる（詳しくは
+    [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+    を参照）。
+    波括弧がテキストに接していてもいなくても、
+    書かれていない改行をその横に入れない。
+
+    [fixture: eventmodeling/blank-lines/description-block-hidden-then-space]
+
+  - timeline 図のヘッダ行で、向きの後に立つブロック。
+    対象にする版の一部は、
+    その各行を期間のテキストとして描く（詳しくは
+    [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+    を参照）。
+
+    [fixture:
+    timeline/header-and-direction/description-block-braces-kept-on-the-header-line]
+
+  - agentflow 図を除き、`%%` で始まるテキストが `{` の行にあるブロック。
+    `%%` の後に何かある行が単独で立つと、
+    mermaid.js はそれを注釈として取り除く（詳しくは
+    [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+    を参照）。
+    `%%` で行が終わるものも、括弧を残す。
+    整形が `%%` の後の空白を落としても、印字する形が変わらないようにする。
+
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-opener-comment-mark-trailing-dropped]
+
+  - 括弧を移すと、行の規則が無視する `;` が変わるブロック。
+    キーワードが、同じ行に残るほかの文の後に続き、
+    `{` の行に無視される `;` があるものと、
+    `}` の行で `}` の後に無視される `;` があって、それがその場に残るか、
+    `}` より前の別の `;` の後にあるものである。
+    `}` の後の `;` は、
+    自分の行に移る文より前にあるものだけを数える（詳しくは
+    [`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
+
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-keyword]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-after-closer]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-on-a-line-a-word-keeps]
+    [fixture:
+    agentflow/multiline-statements-and-values/accdescr-block-braces-kept-semicolon-on-a-line-a-word-keeps]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-on-a-line-that-does-not-split]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-in-a-later-block]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-before-a-line-that-splits-after-a-word]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-directive]
+    [fixture:
+    agentflow/multiline-statements-and-values/accdescr-block-braces-moved-before-a-click-id-that-ends-with-a-word]
+    [fixture:
+    state/multi-line-values/accdescr-block-braces-moved-before-split-statement-with-a-semicolon]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-kept-semicolon-before-split-statement]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-after-split-statement-with-a-semicolon]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-after-directive]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-after-a-block-whose-line-does-not-split]
+    [fixture:
+    agentflow/multiline-statements-and-values/accdescr-block-braces-kept-after-a-block-whose-line-does-not-split]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-after-a-statement-a-word-keeps]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-after-an-empty-style-before-empty-blocks]
+
+    括弧を移すと、ほかの文のある行から `;` がなくなり、
+    その行に文をまとめておく `;` がほかにないブロックも、書かれたまま残す。
+    文を区切るだけの `;` は、文をまとめておかない。
+    移すと、もう一度の整形で文が分かれるためである。
+    整形が自分の行に置く `end` と、sequence の図の `else`、`and`、`option` は、
+    この文に数えない。
+    ブロックの前か後ろの文は、ブロックと別の行に分かれるなら数えない（詳しくは、
+    [`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
+
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-closer]
+    [fixture:
+    state/multi-line-values/accdescr-block-braces-kept-semicolon-after-opener]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-separator-after-closer]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-separator-before-keyword]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-statement-after-closer]
+    [fixture:
+    radar/semicolons/block-braces-moved-semicolon-in-a-string-over-lines]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-before-moved-end]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-before-moved-end]
+    [fixture:
+    er/multi-line-values/accdescr-block-braces-moved-before-split-end] [fixture:
+    state/multi-line-values/accdescr-block-braces-moved-before-split-statement]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-after-split-statement]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-before-directive-and-moved-end]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-before-moved-else]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-before-moved-and]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-moved-before-moved-option]
+
+  - 閉じていないディレクティブが `{` か `}` の行にあるブロック。
+    そのようなディレクティブの行に乗るものは、
+    書かれたまま残る（詳しくは
+    [閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行)
+    を参照）。
+
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-unclosed-directive-before-closer]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-unclosed-directive-on-opening-line]
 
 次の形も決めた形だが、整形ツールはまだ印字しない。
 印字するまでの間は、今どう印字するかを図種の文書が書く。
@@ -1316,40 +1464,10 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
   規則 1 は形を与えない。
   Prettier は、2 つの文の間のブロックコメントを、JavaScript では後の文の前に、
   CSS では前の文の後に印字する。
-  整形器は、architecture、cynefin、eventmodeling、gitGraph、info、packet、pie、
-  radar、railroad、Wardley の図ではこの形を印字します。
-- agentflow 図の `class` 文の一覧では、空の項目をそのコンマごと落とす。
-  `class ,A,,B, c` は `class A,B c` になる。
-  このようなコンマは何も区切っていない。
-  Prettier も、同じように意味を持たない GraphQL の引数のコンマを落とす。
-  コンマだけの一覧は、コンマ 1 つにする。
-  文には一覧が要るからである。
-- テキストが複数行にわたる閉じた説明ブロックは、括弧をそれぞれ単独の行に置く。
-  2 行の `accDescr {first` と `second}` は、`accDescr {`、`first`、`second`、
-  `}` の 4 行になり、
-  各行は[規則 1](#1-記号の横の空白) がブロックの行に定めるとおりに立つ。
-  対象にする版はどれも、
-  2 つの形を同じに描く（詳しくは
-  [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-  を参照）。
-  括弧が単独の行にあると、説明の始まりと終わりが分かる。
-  次の 3 種類のブロックは、括弧を移すと描かれる物が変わるので、
-  括弧を書かれた位置に残す。
-  - eventmodeling 図のブロック。
-    対象にする版はどれも、
-    キーワードと括弧を含めてテキストとして読む（詳しくは
-    [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-    を参照）。
-  - timeline 図のヘッダ行で、向きの後に立つブロック。
-    対象にする版の一部は、
-    その各行を期間のテキストとして描く（詳しくは
-    [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-    を参照）。
-  - agentflow 図を除き、`%%` で始まるテキストが `{` の行にあるブロック。
-    単独の行に立つと、
-    mermaid.js はそれを注釈として取り除く（詳しくは
-    [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-    を参照）。
+  整形器は、treemap、treeView、Venn 図を除くすべての図種で、この形を印字します。
+  詳しくは
+  [2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+  を参照してください。
 - agentflow 図のヘッダの `<` と `^` は、
   agentflow のヘッダの例がどれも語を書かない向きである。
   この 2 つは、`>` と `v` を規則 3 が `LR` と `TB` にするのと同じく、
@@ -1360,14 +1478,6 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
   [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
   を参照）。
   語は向きを表すと分かるが、記号だけでは書きかけの印に見える。
-- gitGraph の commit のメッセージを裸の文字列で書いた形は、
-  `msg:` の後に印字する。
-  `commit "fix"` は `commit msg: "fix"` になる。
-  裸の文字列を受け付ける版はどれも 2 つの形を同じに描き、最も古い版は、
-  `msg:` の後なら受け付ける裸の文字列の一部を拒否する（詳しくは
-  [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-  を参照）。
-  予約語があると文字列が何かが分かるが、裸の文字列は id やタグに読める。
 - architecture 図の矢印の先は、線の左では `<`、右では `>` と書く。
   `a:B >--< T:b` は `a:B <--> T:b`、`a:R >-- L:b` は `a:R <-- L:b` である。
   mermaid.js は、どちら側のどちらの文字も、その端の矢じりとして読み、
@@ -1489,6 +1599,10 @@ Db を変えても描くものを変えない整形は、例外とする。
 - eventmodeling のブロックの本体の、限られた ASCII の空白の余白の変更と、
   data ブロックの閉じる `}` の後ろの改行。
   [データブロック](./eventmodeling.ja.md#data-blocks) が定める。
+- eventmodeling 図の `accDescr { }` ブロックの中の空白と、
+  行の中で何かに続く `accDescr` 文の前の空白。
+  [Description blocks](./eventmodeling.ja.md#description-blocks) と
+  [Accessibility lines](./eventmodeling.ja.md#accessibility-lines) が定めます。
 - eventmodeling の実体の種類の短い綴りと、2 桁のフレーム番号。
   [Authored spellings](./eventmodeling.ja.md#authored-spellings) が定める。
 - 対象になる state の note の段落の、余白の変更。
@@ -1501,6 +1615,12 @@ Db を変えても描くものを変えない整形は、例外とする。
   スタイルの末尾の空白。
   [同じに描かれるスタイル](./compatibility.ja.md#同じに描かれるスタイル)
   が定める。
+- Gantt 図の日付の書式の末尾の U+2028 と U+2029。
+  [行区切り文字](./gantt.ja.md#行区切り文字) が定める。
+- テキストの終わりのコメント行が続く、
+  Gantt 図と user journey のセクション名の末尾の U+2028 と U+2029。
+  [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+  が定める。
 - タイトル、Gantt 図の日付の書式と軸の書式と、
   `off` でも空白だけでもない今日のマーカー、C4 図の説明の、
   先頭と末尾の空白とタブ。
@@ -1508,6 +1628,7 @@ Db を変えても描くものを変えない整形は、例外とする。
   Gantt 図のタスクの名前、user journey のタスクの説明の、末尾の空白とタブ。
   user journey のタスクの説明の末尾の空白とタブは、
   最初のコロンの前の空白とタブである。
+  timeline の出来事の先頭の空白とタブ。
   Langium の型と quadrant 図のタイトルの末尾と、先頭（quadrant 図の、
   ディレクティブ、テキストの順に続く U+2028 と U+2029 を除く）の、
   仕様が空白と定める文字（改行しない空白と U+3000 を含む）。
@@ -1515,8 +1636,14 @@ Db を変えても描くものを変えない整形は、例外とする。
   先頭にあるディレクティブの後の空白。
   [同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
   が定める。
-- 説明ブロックの行の行末の空白とタブ。
+- 説明ブロックの行の行末の空白、タブ、フォームフィード。
   [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
+  が定める。
+- subgraph か flow が説明から取るメンバーの、行の字下げ、行末の空白、タブ、
+  フォームフィード、続く空行の数、1 行のテキストの中の空白とタブの連なりと、
+  同じ subgraph か flow のもの、前の subgraph か flow のもの、
+  または `global` の本文のものと同じになったメンバーが載らないこと。
+  [subgraph か flow の中の説明ブロック](./compatibility.ja.md#subgraph-か-flow-の中の説明ブロック)
   が定める。
 - mermaid.js が取り除いて描く文章の中の、空白とタブの連なり。
   タイトル、アクセシビリティの説明、
@@ -1531,6 +1658,12 @@ Db を変えても描くものを変えない整形は、例外とする。
   引数のまわりの空白。
   [同じに描かれる呼び出しの引数](./compatibility.ja.md#同じに描かれる呼び出しの引数)
   が定める。
+- 下にノードを持たない mindmap のノードの level。
+  [インデント](./mindmap.ja.md#インデント) が定めます。
+- 複数行の kanban の列やカードと、mindmap のノードのアイコンの改行。
+  空白になります。
+  [複数行の値](./kanban.ja.md#複数行の値) と
+  [複数行のテキスト](./mindmap.ja.md#複数行のテキスト) が定めます。
 - mindmap のノードの id と形の間の空白とタブ、
   mindmap のノードと kanban のカードのアイコンと class の両端の空白とタブ、
   空白とタブだけの形のテキストやラベルの空白 1 つ。
@@ -1548,3 +1681,6 @@ Db を変えても描くものを変えない整形は、例外とする。
   Venn 図の `style` の色関数の空白。
   属性セレクターのために残す色は除く。
   [同じに描かれる色](./compatibility.ja.md#同じに描かれる色) が定める。
+- U+2028 か U+2029 が切るディレクティブの前の空白。
+  [改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
+  が定める。

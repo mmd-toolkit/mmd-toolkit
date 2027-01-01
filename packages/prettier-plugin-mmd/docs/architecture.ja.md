@@ -18,7 +18,8 @@
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
 最初の文を置く行を決めます。
 空の本文も保ちます。
-隠れた形の境界と保護された見出し・本文の区間を優先します。
+隠れた形の境界と、
+[`;` を含む行](./compatibility.ja.md#-を含む行)が残す行を優先します。
 接着したキーワードを作りません。
 
 [fixture: architecture/hidden-boundaries/header-and-statement]
@@ -109,8 +110,8 @@ architecture-beta
 セミコロンは文の区切りではありません。
 隣接する不正な文や部品の隙間に使われた空の説明は、失敗のままです。
 
-ヘッダーの行に書かれた文は、文字列の中の `;` のように、
-その行に `;` があるときは、その行に残ります（詳しくは、
+ヘッダーの行に `;` があることだけでは、文はその行に残りません。
+文字列の中の `;` も同じです（詳しくは、
 [`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
@@ -131,7 +132,8 @@ architecture-beta
 ([statements-one-per-line/line-value-owns-keywords-output.mmd](../tests/fixtures/architecture/statements-one-per-line/line-value-owns-keywords-output.mmd)):
 
 ```mmd
-architecture-beta title t service a; junction j
+architecture-beta
+  title t service a; junction j
 ```
 
 ### Declaration spacing
@@ -446,9 +448,22 @@ mermaid.js はラベルを、1 つの空白で区切った語ごとに描くの�
 [fixture: quotes/labels-with-tab-words-kept]
 [fixture: quotes/labels-with-quotes-beside-tab-words-kept]
 
-閉じたディレクティブを含むサービスのラベルは、引用符を保ちます。
+閉じたディレクティブを持つラベルも、ほかと同じように引用符を外し、
+ディレクティブはその場所に残します。
+mermaid.js は引用符を読む前にディレクティブを除くので、
+`service s["x%%{init: {}}%%y"]` は `service s[x%%{init: {}}%%y]` と印字します。
+テキストはディレクティブを除いて判定するので、
+テキストが空白で終わる `["x %%{init: {}}%%"]` は引用符を保ちます。
+ラベルの外の行に `;` か `%%` があるラベルも保ちます。
+`["xy"%%{init: {}}%%]` のように引用符の外にあるディレクティブは、
+引用符つきのラベルの一部ではないので、ラベルは書かれたままです。
+引用符の周りの空白も一部ではなく、`[ 'x y' ]` は `[x y]` と印字します。
 
 [fixture: quotes/service-label-with-a-closed-directive]
+[fixture: quotes/closed-directive-label-with-a-space-at-its-end]
+[fixture: quotes/closed-directive-beside-a-quoted-label]
+[fixture: quotes/single-quoted-label-with-padding]
+[test: quotes in a directive of a padded quoted label are not the label's]
 
 入力
 ([quotes/labels-without-quotes-input.mmd](../tests/fixtures/architecture/quotes/labels-without-quotes-input.mmd)):
@@ -476,7 +491,7 @@ architecture-beta
 
 角括弧の内側はそのまま保ちますが、group と service のタイトル、
 および矢印のラベル（[Arrow labels](#arrow-labels) を参照）の括弧に接する空白、
-タブ、改行しない空白は例外です。
+タブ、改行しない空白 (と下で述べるそのほかの空白文字) は例外です。
 mermaid.js が両端の空白を除くからです。
 `group a(cloud)[ API ]` は `group a(cloud)[API]` に、
 `service s(server)["x" ]` は `service s(server)["x"]` になります。
@@ -486,6 +501,20 @@ Prettier は、括弧の内側に空白を置かないからです。
 `f( a )` は `f(a);` と印字します。
 
 [fixture: label-content/title-edge-whitespace-dropped]
+
+行を終わらせないそのほかの空白文字 (U+3000 や U+FEFF など) も、
+同じ場所から除きます。
+空白でもタブでもない空白文字について、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおりです。
+対象にする版の mermaid.js は、その文字のないラベルを同じ図に描くか、
+書かれたままの形を拒否します。
+
+[test: other whitespace at the ends of a group title is dropped]
+[test: other whitespace at the ends of an arrow label is dropped]
+[test: other whitespace after a quoted service title is dropped with its
+quotes] [test: other whitespace after a quoted arrow label is dropped]
+[test: other whitespace before a quote without a partner stays]
 
 `[` の後の空白は、テキストが、
 角括弧の中に相手のない `"` か `'` で始まる場合は残します。
@@ -499,8 +528,16 @@ mermaid.js が `'` と読む `"` は `'` として数えます。
 `x=` の後の `"` と `Data` の前の `"` がそういう対になるので、
 `service s[ "x=" ]` は `service s[ "x="]` と印字します。
 
+ディレクティブの中の引用符は相手になりません。
+mermaid.js はディレクティブを除いてからラベルを読むためです。
+`[ "open%%{init: {"theme":"dark"}}%% ]` は、`[` の後の空白を残します。
+
 [fixture: label-content/open-quote-padding]
 [fixture: quotes/tag-quote-pair-both-removed]
+[fixture: label-content/open-quote-with-a-directive-quote]
+[fixture: arrow-labels/edge-label-open-quote-with-a-directive-quote]
+[fixture: label-content/open-quote-with-a-backslash-before-a-directive]
+[test: a quote in a directive that is not closed is no partner]
 
 保つ `;` のある行でも同じです。
 ただし、行の規則が読む範囲は除きます（[Semicolons](#semicolons)を参照）。
@@ -538,12 +575,27 @@ mermaid.js が `'` と読む `"` は `'` として数えます。
 [test: architecture/label-content/title-style-rule-ends-at-u2028]
 [test: architecture/label-content/title-style-rule-ends-at-u2029]
 
-コメントやディレクティブを含むタイトルと、U+2028 や U+2029 を含む空白は、
-書かれたまま残します。
+タイトルの中にディレクティブかコメントがあるときも、括弧の横の空白を除きます。
+mermaid.js はどちらも取り除いてから前後の空白を取るためです。
+`[ %%{x}%% T ]` は `[%%{x}%% T]` と印字します。
+mermaid.js は、間に何もない括弧を拒否します。
+そのため、空白を除くとタイトルが空になる所では、空白を残します。
+`[ %%{x}%% ]` は、書かれたまま残します。
+空白しかないタイトルからは、ほかの空白文字の横にある空白、タブ、
+改行しない空白だけを除きます。
+括弧の横の U+2028 と U+2029 は、テキストまでの間にあるものと合わせて残し、
+括弧とその文字の間の空白だけを除きます。
 
+[test: architecture/label-content/title-padding-with-a-comment]
+[test: architecture/label-content/title-of-a-comment-alone]
+[test: architecture/label-content/title-of-u2028-alone]
+[test: architecture/label-content/title-of-u3000-alone]
+[fixture: label-content/title-of-a-directive-alone-kept]
 [fixture: label-content/title-padding-with-directive-or-semicolon]
 [fixture: label-content/title-padding-in-style-rule-stretch]
 [fixture: label-content/title-padding-after-colon-without-style]
+[test: architecture/label-content/title-u2028-after-padding]
+[test: architecture/label-content/title-u2029-after-padding]
 [test: architecture/label-content/title-u2028]
 [test: architecture/label-content/title-u2029]
 [test: architecture/label-content/title-with-semicolon-u2028]
@@ -577,7 +629,7 @@ mermaid.js は、エスケープ、HTML、entity、U+2028 と U+2029、
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-コメントやディレクティブのあるタイトルも、そのままです。
+コメントのあるタイトルは、空白の連なりを残します。
 物理 CR・CRLF だけは共有の埋め込み先方針に従います。
 
 [fixture: architecture/label-content/bare-padding]
@@ -638,11 +690,16 @@ architecture-beta
 コロンの横のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置くので、
 両側に接します。
-隠れた形の境界は詰めずに保ちます。
+コロンの横の隠れた `%%{ }%%` の形も、同じように前のものに接します。
+`a: %%{!x}%% R` は `a:%%{!x}%% R`、
+`a %%{!x}%% :R` は `a%%{!x}%% :R` と印字します。
+コロンの横の同じ行にそうした形がいくつも並ぶときは、形どうしも接します。
+`a: %%{!x}%% %%{!y}%% R` は `a:%%{!x}%%%%{!y}%% R` と印字します。
+ほかの場所では、隠れた形の境界を保ちます。
 辺の単位の前に隠れた形があるとき、隠れた形の後に空白があるかどうかを保ち、
 続く空白とタブは空白 1 つにします。
 `a %%{!x}%%:R`、`a: %%{!x}%%R`、`a:R %%{!x}%%--` のように、
-隠れた形が後のものに接する形は、対象にするどの版でも拒否されるためです。
+隠れた形が後ろの単位に接する形は、対象にするどの版でも拒否されるためです。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
@@ -652,6 +709,9 @@ architecture-beta
 [fixture: architecture/port-colons/port-colons-tight]
 [fixture: architecture/port-colons/port-colon-hidden-form-gap-kept]
 [fixture: port-colons/directive-beside-colon]
+[fixture: port-colons/hidden-forms-beside-port-colons]
+[fixture: port-colons/hidden-forms-over-lines-beside-port-colon]
+[fixture: port-colons/hidden-forms-beside-a-directive-over-lines]
 
 入力（エスケープ表記）:
 `"architecture-beta\nservice a\nservice b\na {group} : R -- L : b {group}\n"`
@@ -677,9 +737,14 @@ architecture-beta
 規則 1 の表の「2 つのものの間に置く、ほかの記号」の行では、
 flowchart の `A-->B` が `A --> B` と印字されます。
 `A<-->B` と `A---B` も、`A <--> B` と `A --- B` と印字されます。
-`>--<` を含め、実際の印の文字を保ちます。
-有無の真偽値から文字は決められません。
+左の端の印は `<`、右の端の印は `>` と書き、
+`a:B >--< T:b` は `a:B <--> T:b` と印字します。
+この形は、
+[決まりの文書の 4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が決めています。
 印のない線も同じ空白にします。
+ラベルや隠れた形の中の `<` と `>` は端の印ではないので、そのまま残します。
+印の前に立つ YAML ブロックも、そのまま残します。
 
 [fixture: architecture/arrow-lines/arrow-both-markers]
 
@@ -690,6 +755,10 @@ flowchart の `A-->B` が `A --> B` と印字されます。
 [fixture: architecture/arrow-lines/arrow-reversed-markers]
 
 [fixture: architecture/arrow-lines/arrow-start-marker]
+
+[fixture: architecture/arrow-lines/labels-of-a-marker-alone]
+
+[fixture: architecture/arrow-lines/yaml-block-before-the-left-marker]
 
 [corpus fixture: architecture/db-directions]
 
@@ -742,8 +811,9 @@ Prettier は `f( a )` を `f(a);` と印字します。
 どの辺の連なりも残します（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
-コメントやディレクティブがあるラベルと、U+2028 や U+2029 を含む空白は、
-書かれたまま残します。
+ラベルの中にディレクティブかコメントがあるときも、
+グループのタイトルと同じく除きます。
+括弧の横の U+2028 と U+2029 は、タイトルと同じように残します。
 
 [fixture: architecture/arrow-labels/edge-label-padded-quote]
 
@@ -753,7 +823,9 @@ Prettier は `f( a )` を `f(a);` と印字します。
 
 [fixture: architecture/arrow-labels/edge-label-padding-dropped]
 
-[fixture: architecture/arrow-labels/edge-label-directive-kept]
+[fixture: architecture/arrow-labels/edge-label-padding-beside-a-directive]
+
+[test: architecture/arrow-labels/edge-label-padding-with-a-comment]
 
 [fixture: architecture/arrow-labels/edge-label-runs-kept]
 
@@ -882,6 +954,15 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 mermaid.js は次の行を独立した文として読むので、つなぐと、その文が title に入り、
 その文が宣言するもの（ノード、グループ、ジャンクション、エッジ）がなくなります。
 architecture の要約が title を公開しなくても、文と内容を保ちます。
+
+title、`accTitle:` の行、`accDescr:` の行は、
+その行の U+2028 か U+2029 の後に続くコメント行のすぐ後の行に文字がないとき、
+コメント行の前で終わります。
+詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+この節の規則は残った行を印字し、コメント行は自分の行に置きます。
+
 題にテキストがあり、そのテキストの前にも中にもディレクティブがなく、
 テキストの中に U+2028 も U+2029 もないとき、題の終わりのディレクティブは、
 その前と後に何があるかで、次のように印字します。
@@ -932,31 +1013,19 @@ U+205F、U+3000、U+FEFF のどれかです。
   その文字は残し、各ディレクティブの前の空白とタブの連なりを空白 1 つにし、
   最後のディレクティブの後の空白とタブは除きます。
 - ディレクティブの前に U+2028 か U+2029 があり、
-  最後のディレクティブの後にコメントが続くときは、
-  コメント領域が次の行を結びます。
+  最後のディレクティブの後にコメントが続き、コメント行のすぐ後の行に、
+  文のように文字があるときは、コメント領域がその行を title に結びます。
   詳しくは
   [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
   にあります。
-  コメント行は、その前の空行、空白だけの行、
-  ディレクティブの行とともに取り除かれ、残った最初の行が決めます。
-  それが文か空白だけの行なら、その行まで書かれたままにします。
-  それが空行かディレクティブの行のとき、または残る行がないときは、
-  U+2028 か U+2029 を落とし、ディレクティブとコメントを別の行に置き、
-  それらの間の隙間は、どの空白文字でも空白 1 つで印字します。
-  後ろにコメント行が続かないとき、ディレクティブの行は、ディレクティブだけが、
-  前にも間にも後にも空白なしで並ぶ行です（`%%{y}%%`、`%%{y}%%%%{z}%%`）。
-  字下げのあるディレクティブ、後ろに空白が続くディレクティブ、
-  空白が間にあるディレクティブ、後ろに文字が続くディレクティブは、
-  そこでは文です。
-  コメント行は、コメントを含む行です（`%% d`、`  %% d`、`%%{y}%% %% e`）。
-  空白だけの行は、空白、タブ、幅のある空白、U+2028、U+2029 だけの行です。
-  U+0085 と U+180E は空白ではなく、それを含む行は文です。
-  コメント行の前にある行は、空白、ディレクティブ、コメントだけを含むときは、
-  その並び方によらずコメント行とともに取り除かれます。
-  空行、空白だけの行、ディレクティブの行、字下げのあるディレクティブ、
-  後ろに空白が続くディレクティブ、空白が間にあるディレクティブ（`%%{y}%%`、
-  空白 2 つ、`%%{z}%%`）は取り除かれ、文字、U+0085、U+180E、
-  コメントとディレクティブの外の `;` を含む行は文です。
+  その行まで書かれたままにします。
+  mermaid.js はその行を title の一部として読むので、
+  その文字の代わりに空白か改行を置くと、その行の文が宣言するものを描くからです。
+  U+0085、U+180E、コメントとディレクティブの外の `;` だけの行も、
+  文字のある行です。
+  その行は何も宣言しません。
+  その文字の代わりに改行を置くと、mermaid.js がテキストを拒否するので、
+  書かれたまま残します。
 - テキストがディレクティブの前にあり、
   幅のある空白がディレクティブの間にあるときは、
   最後のディレクティブの後に何が続いても、行を書かれたままにします。
@@ -1216,7 +1285,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: a semicolon and U+2028 before the directive that ends a title of an architecture diagram]
 [test: a semicolon and U+2029 before the directive that ends a title of an architecture diagram]
 [test: a semicolon and a tab before the directive that ends a title of an architecture diagram]
-[test: released output that the document does not state: a semicolon that the line rule ignores and spaces before the directive that ends a title of an architecture diagram]
+[test: a semicolon that the line rule ignores and spaces before the directive that ends a title of an architecture diagram]
 [test: a semicolon that the line rule ignores before the directive of a title of an architecture diagram, spaces after it]
 [test: a semicolon before the directive of a title of an architecture diagram, a space and a comment after it]
 [test: a semicolon and spaces before a directive that a comment touches in a title of an architecture diagram]
@@ -1263,8 +1332,8 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: U+2028, a directive and spaces after the semicolon that the line rule ignores, in a title of an architecture diagram]
 [test: two semicolons that the line rule does not ignore, spaces and a directive after them, in a title of an architecture diagram]
 [test: released output that the document does not state: text and a semicolon after the semicolon that the line rule does not ignore, spaces and a directive after them, in a title of an architecture diagram]
-[test: released output that the document does not state: a tab and a directive after the semicolon that the line rule ignores, in a title of an architecture diagram]
-[test: released output that the document does not state: a no-break space and a directive after the semicolon that the line rule ignores, in a title of an architecture diagram]
+[test: a tab and a directive after the semicolon that the line rule ignores, in a title of an architecture diagram]
+[test: a no-break space and a directive after the semicolon that the line rule ignores, in a title of an architecture diagram]
 [test: released output that the document does not state: spaces and a directive that a comment touches after the semicolon that the line rule ignores, in a title of an architecture diagram]
 [test: spaces and two directives with spaces between them after the semicolon that the line rule ignores, in a title of an architecture diagram]
 [test: a semicolon at the end of a title with whitespace around its text, of an architecture diagram]
@@ -2185,7 +2254,6 @@ architecture-beta
 `accDescr` と `accTitle` の値の中の空白とタブの連なりは、
 空白 1 つにして印字しますが、
 `accTitle` の単独のタブはツールチップに出るので残します。
-U+2028 か U+2029 で切れたディレクティブの前は除きます。
 
 [fixture: architecture/accessibility-lines/acc-title-single-tab-kept] [fixture:
 architecture/accessibility-lines/acc-title-declared-white-space-runs-collapsed]
@@ -2417,8 +2485,8 @@ Prettier が行末に空白を残さないのと同じく、行末の空白を�
 [test: a second semicolon touching the semicolon that the line rule ignores, spaces and a directive after them, in an accDescr line of an architecture diagram]
 [test: U+2029 and a directive after the semicolon that the line rule ignores, in an accTitle line of an architecture diagram]
 [test: U+2028 and a directive after the semicolon that the line rule ignores, in an accDescr line of an architecture diagram]
-[test: released output that the document does not state: spaces and a directive after the semicolon that the line rule ignores, in an accDescr line of an architecture diagram]
-[test: released output that the document does not state: a no-break space and a directive after the semicolon that the line rule ignores, in an accDescr line of an architecture diagram]
+[test: spaces and a directive after the semicolon that the line rule ignores, in an accDescr line of an architecture diagram]
+[test: a no-break space and a directive after the semicolon that the line rule ignores, in an accDescr line of an architecture diagram]
 [test: a tab before the text of a title that ends with a semicolon, of an architecture diagram]
 [test: spaces before the text of an accTitle line that ends with a semicolon, of an architecture diagram]
 [test: no gap before the text of an accTitle line that ends with a semicolon, of an architecture diagram]
@@ -3047,7 +3115,7 @@ Prettier は、そこのコメント行を残します。
 エディタの見えない区切り文字の表示に依存しないようにします。
 ディレクティブだけが続き、`{` が後の行にあれば空白 1 つで印字し、
 ディレクティブは `accDescr` の行に置きます。
-コロンで書くブロックには、そこに空白がありません。
+コロンで書くブロックでも同じです。
 ディレクティブの後にコメントが続けば、ディレクティブとコメントを、
 コメントと同じく 1 段深い独立した行に置き、独立した行であることが、
 エディタの見えない区切り文字の表示に依存しないようにします。
@@ -3098,9 +3166,13 @@ Db で LF 後の字下げが取り除かれるためです。
 `accDescr` ブロック内の行は、
 [説明ブロックの字下げ](./compatibility.ja.md#説明ブロックの字下げ)
 に従って出力します。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白文字は、U+2028 と U+2029 のほかは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードや no-break space のような文字は、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -3110,14 +3182,14 @@ Db で LF 後の字下げが取り除かれるためです。
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の、
+上で落とす空白文字の連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
 U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
-行末の空白とタブを残します。
+行末の空白文字を残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -3128,7 +3200,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
@@ -3148,9 +3222,6 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ブロックを書かれたまま残さず、`}` の前の空白に U+2028 も U+2029 もないとき、
 `}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
 なければ入れません。
-整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
-ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
 最後のテキスト行の行末の空白とタブは、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 説明ブロックの本文の行とコメント行の段は、規則 1 が与えます。
@@ -3187,8 +3258,8 @@ Prettier がブロックの閉じ行を開始行と同じ段に印字するの�
 [test: accessibility blocks: architecture runs before an ignored semicolon that text follows]
 [test: accessibility blocks: architecture runs before an ignored semicolon in a text of two lines]
 [test: accessibility blocks: architecture runs before an ignored semicolon that only a directive follows]
-[test: accessibility blocks: architecture no-break space before a comment line stays]
-[test: accessibility blocks: architecture no-break space before a directive line after text stays]
+[test: accessibility blocks: architecture no-break space before a comment line is left out]
+[test: accessibility blocks: architecture no-break space before a directive line after text is left out]
 [test: accessibility blocks: architecture no-break space in a block printed with the colon is left out]
 [test: accessibility blocks: architecture no-break space on the line of the brace before a comment line]
 [fixture: architecture/description-blocks/block-run-before-ignored-semicolon]
@@ -3462,6 +3533,9 @@ architecture-beta
 `ArchitectureIgnoredText` は名前付き隙間、`textBeforeHeader`、`body`、
 `textAfter` の所有ノードごとに1回だけ保ち、
 注釈類を除いた値でなく原文の全範囲を使います。
+隠れた `---` ブロックを開く行の末尾の空白とタブは除きます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 図固有の YAML と DIRECTIVE は不透明で、
 フロントマターや `Root` ディレクティブではありません。
 本文の開始は字下げできますが、内部列と閉じの列を保ちます。
@@ -3796,8 +3870,8 @@ architecture-beta
 ### Semicolons
 
 作者のセミコロンは、
-[`;` を含む行](./compatibility.ja.md#-を含む行)が消すと述べる `}`
-の後ろのものを除いて、すべて保ちます。
+[`;` を含む行](./compatibility.ja.md#-を含む行)が消すと述べるものを除いて、
+すべて保ちます。
 保つ `;` を含む区間は、行の規則が無視する `;` が整形で変わる所を除き、
 ほかの場所と同じように整形します。
 この規則は、[セミコロン](./flowchart.ja.md#セミコロン)のとおり、
@@ -3823,7 +3897,7 @@ architecture-beta
 
 行の規則が働く題かアクセシビリティの行は、
 [`;` を含む行](./compatibility.ja.md#-を含む行)の述べるとおり、
-通常の規則で印字します（`title a   b   style:#x;` は `title a b style:#x;`
+通常の規則で印字します（`title a   b   style:#x;` は `title a b style:#x`
 になります）。
 
 [test: nothing after the `;` that the line rule ignores in a title, runs before it, of an architecture diagram]
@@ -3849,7 +3923,8 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [test: a comment after the `;` that the line rule ignores in a title, of an architecture diagram]
 [test: spaces before and after a semicolon that the line rule ignores, a comment after them, in a title of an architecture diagram]
 
-保護された見出し・最初の文は一緒に保ちます。
+ヘッダーと最初の文の間で改行すると、行の規則が無視する `;` が変わる場合は、
+2 つを 1 行に残します。
 選択されたセミコロン、2 回の走査、style・classDef の条件を満たす語、
 条件を満たさない語、entity を保ちます。
 選択されたセミコロンを削除したり、条件を満たす語を動かしたりすると、
@@ -3864,7 +3939,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [fixture: architecture/semicolons/global-rejoin]
 
-[fixture: architecture/semicolons/protected-header-first-statement]
+[fixture: architecture/semicolons/header-first-statement-moved]
 
 [fixture: architecture/semicolons/selection]
 
@@ -3911,8 +3986,10 @@ Prettier は、プラグインが読む前に、
 すべての CR と CRLF を `endOfLine` の改行にし、
 テンプレートリテラルやコメントの中も同じです。
 `endOfLine: "crlf"` では全体が CRLF になります。
-内容の LS・PS・NBSP・BOM は保ち、共通の行値の端からだけ、
+内容の LS・PS・NBSP・BOM は保ち、共通の行値の端からは、
 共通規則が読む空白を除きます。
+角括弧のラベルの端からは、
+[Label content](#label-content) が述べるものを除きます。
 architecture 図の service のラベルの中の U+2028 は、書かれたまま残します。
 対象にする版の一部で、U+2028 を消すと描画が、空白に置き換えると、
 アクセシビリティツリーでのテキストの名前が変わります（詳しくは

@@ -1,9 +1,5 @@
 import type {
   AgentflowName,
-  C4BoundaryStatement,
-  C4ElementStatement,
-  C4RelationshipStatement,
-  C4UpdateStatement,
   ClassDiagram,
   ClassName,
   ClassNamespaceStatement,
@@ -11,8 +7,11 @@ import type {
   FlowchartSubgraphStatement,
   Range,
   Token,
+  KanbanShape,
 } from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
+import { addsC4Comma, findC4Adjacency } from "./c4-commas.ts"
+import type { C4Call } from "./c4-commas.ts"
 import { findNodes } from "./collections.ts"
 import { findAgentflowKeptLines } from "./agentflow-kept-lines.ts"
 import { c4BoundaryBraces, movesC4BoundaryBrace } from "./c4-layout.ts"
@@ -21,13 +20,14 @@ import {
   findNamespaceOpening,
   keepsDirectionValue,
 } from "./class-layout.ts"
-import { isReadOnSplitLine } from "./agentflow-layout.ts"
+import { findNameEndAtLineEnd, isReadOnSplitLine } from "./agentflow-layout.ts"
+import { findClassKeptLines } from "./class-kept-lines.ts"
 import { findErKeptLines, followsSplitKeyword } from "./er-kept-lines.ts"
 import {
   findFlowchartKeptLines,
   movesHeaderBlocks,
 } from "./flowchart-kept-lines.ts"
-import { isSeparatedComment } from "./gap.ts"
+import { followsLeadingPercents, isSeparatedComment } from "./gap.ts"
 import { findHiddenKeptLines } from "./hidden-forms.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
@@ -42,6 +42,8 @@ import {
   lineStartOf,
   findKeptBreaks,
   staysOnOneLine,
+  followsStructureOnItsLine,
+  takesDirectivesOnOwnLine,
 } from "./kept-lines.ts"
 import { shortestNumber } from "./number-form.ts"
 import {
@@ -57,11 +59,19 @@ import {
   isTextBeforeLoneArrow,
 } from "./quadrant-kept-lines.ts"
 import { findKanbanKeptLines } from "./kanban-kept-lines.ts"
+import { keepsLineBreak } from "./link-label-form.ts"
 import { findMindmapKeptLines } from "./mindmap-kept-lines.ts"
 import {
   findRequirementKeptLines,
   findRequirementPercentDirectionLines,
 } from "./requirement-kept-lines.ts"
+import {
+  classContinuesOnNextLine,
+  findBlockBraces,
+  findLineFeedGaps,
+  findStatementKeptBreaks,
+  keepsEveryRequirementBreak,
+} from "./requirement-layout.ts"
 import { findSankeyKeptLines } from "./sankey-kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
@@ -136,6 +146,8 @@ function withoutDroppedTail(source: Source, from: number, to: number): string {
  * a `:::`, or the `:` of a point of a quadrant chart follows the string on that
  * line. Directives that touch one another at an end with a space also have one
  * between them (docs/requirement.md, Directives; docs/quadrant.md, Quotes).
+ * Those that end the printed line have one space before them
+ * (docs/compatibility.md, Directives at the end of a line).
  * `node` is the statement that holds the string, and `after` the offset where
  * the string ends.
  * Undefined in a `style`, `classDef`, or `class` statement with a directive
@@ -181,12 +193,30 @@ function directiveTextWithoutQuotes(
       .join(spaced ? " " : "")
   }
 
+  // Directives that touch each other take one space where they start the line,
+  // end it, or stand apart from what precedes them.
+  const spacedLeading = !before.endsWith(":::")
+  const spacedTrailing =
+    followed ||
+    (rest === "" && !followsLeadingPercents(source, trailingStart)) ||
+    isSpaceOrTab(source.text[trailingStart - 1])
+
+  // Where the directives end the printed line without the quotes.
+  const comment = findCommentAfter(source, after)
+  const endsLine =
+    rest === "" &&
+    leadingEnd < trailingStart &&
+    trailingStart < to &&
+    !isSpaceOrTab(source.text[trailingStart - 1]) &&
+    !followsLeadingPercents(source, trailingStart) &&
+    (comment === undefined || comment.crossesLineBreak)
+
   return [
-    atEnd(from, leadingEnd, spaceBefore),
+    atEnd(from, leadingEnd, spacedLeading),
     spaceBefore && leadingEnd > from ? " " : "",
     source.text.slice(leadingEnd, trailingStart),
-    followed && trailingStart < to ? " " : "",
-    atEnd(trailingStart, to, followed),
+    (followed && trailingStart < to) || endsLine ? " " : "",
+    atEnd(trailingStart, to, spacedTrailing),
   ].join("")
 }
 
@@ -194,7 +224,8 @@ function directiveTextWithoutQuotes(
  * The range of the printed line that holds the text from `start` to `end` of
  * the statement `node` of a requirement or quadrant diagram: the statement
  * joins its lines, but for the line breaks that it keeps (see
- * `findKeptBreaks`).
+ * `findKeptBreaks`), or all of them where it keeps every one (see
+ * `keepsEveryRequirementBreak`).
  */
 function findPrintedLine(
   source: Source,
@@ -204,41 +235,76 @@ function findPrintedLine(
 ): Range {
   let from = lineStartOf(source, node.range[0])
   let to = lineEndOf(source, node.range[1] - 1)
-  for (const lineFeed of findKeptBreaks(source, ...node.range)) {
-    if (lineFeed < start) from = Math.max(from, lineFeed + 1)
-    else if (lineFeed >= end) to = Math.min(to, lineFeed)
+  const breaks = keepsEveryRequirementBreak(source, node)
+    ? findLineFeedGaps(source, node)
+    : [...findStatementKeptBreaks(source, node)].map((lineFeed): Range => [
+        lineFeed,
+        lineFeed + 1,
+      ])
+  for (const [breakStart, breakEnd] of breaks) {
+    if (breakEnd <= start) from = Math.max(from, breakEnd)
+    else if (breakStart >= end) to = Math.min(to, breakStart)
   }
   return [from, to]
 }
 
 /**
- * Whether only whitespace that mermaid.js reads stands between a name or a
- * class and a line break that its statement keeps: spaces that follow a string
+ * Whether a name or a class without quotes would run on over what follows it.
+ *
+ * In the statement context an unquoted name takes the class that stands after
+ * it on its line, so the last name of a `class` statement there keeps its
+ * quotes.
+ *
+ * So does a text that only whitespace that mermaid.js reads separates from a
+ * line break that its statement keeps: spaces that follow a string
  * and the line breaks after them are skipped together by the lexer of a
  * requirement diagram, but a name or a class without quotes takes the spaces,
  * and the line break that follows is rejected (docs/requirement.md, Names). A
- * line feed of a region that joins lines is not one that mermaid.js reads; a
- * statement that such a region keeps as written is judged by
- * `followsJoiningRegion`.
+ * `class` statement is read in the style context up to its first line feed
+ * between two units, where a word takes no space. A statement that a comment
+ * region cuts is printed as written, a block up to its `{`, and so keeps every
+ * line feed there (docs/requirement.md, Line separators), as does a `class`
+ * statement that cannot be joined and a statement that a string after a style
+ * starts and whose line breaks stay (docs/requirement.md, Statements one per
+ * line). A line feed of a region that joins lines is not one that mermaid.js
+ * reads.
  */
-function endsKeptLine(
+function runsOnUnquoted(
   _before: string,
   _after: string,
   source: Source,
-  _start: number,
+  start: number,
   stringEnd: number,
   node: Node,
 ): boolean {
-  return [...findKeptBreaks(source, ...node.range)].some(
+  const [from, to] = node.range
+  const writtenEnd =
+    node.type === "RequirementRequirementStatement" ||
+    node.type === "RequirementElementStatement"
+      ? findBlockBraces(source, node).opening.range[1]
+      : to
+  const keepsEveryBreak =
+    holdsJoiningRegion(source, from, writtenEnd) ||
+    keepsEveryRequirementBreak(source, node)
+  if (node.type === "RequirementClassStatement") {
+    if (!classContinuesOnNextLine(source, node, keepsEveryBreak, start))
+      return false
+    if (node.names.at(-1)!.range[0] === start) return true
+  }
+  const lineFeeds = keepsEveryBreak
+    ? [lineEndOf(source, stringEnd)]
+    : [...findStatementKeptBreaks(source, node)]
+  return lineFeeds.some(
     (lineFeed) =>
       lineFeed >= stringEnd &&
+      lineFeed < to &&
       !source.removedLineFeeds.has(lineFeed) &&
       [...textRead(source, stringEnd, lineFeed)].every(isWhitespace),
   )
 }
 
 /** A name of a requirement or an element. */
-const requirementNameRule = bare(requirementName, { joins: endsKeptLine })
+const requirementNameRule = bare(requirementName, { joins: runsOnUnquoted })
 
 /**
  * The text that a printer writes for a text in the form of the examples, or
@@ -320,6 +386,11 @@ interface QuoteRule {
    * the second formatting reads (docs/wardley.md, Names and quotes).
    */
   readonly drawnWithoutRuns?: boolean
+  /**
+   * Whether a text that holds a comment or a directive keeps its form: they are
+   * no part of the text, and quotes round them would make them part of it.
+   */
+  readonly keepsTextWithTrivia?: boolean
 }
 
 /** The options of a rule, besides its form and its text. */
@@ -334,6 +405,7 @@ type QuoteOptions = Pick<
   | "partlyQuoted"
   | "beforeSpacedComment"
   | "drawnWithoutRuns"
+  | "keepsTextWithTrivia"
 >
 
 /** A field that the examples write without quotes. */
@@ -389,16 +461,19 @@ function sankeyText(text: string, characters: string): string | undefined {
 
 /**
  * The source or the target of a link of a sankey diagram. Its text may hold
- * `&`, `<`, `>`, `'`, `/`, and `\` besides the characters of a value, which
- * were compared with and without quotes in the two fields.
+ * `-`, `.`, `&`, `<`, `>`, `'`, `/`, and `\`, which were compared with and
+ * without quotes in the two fields.
  */
 function sankeyName(text: string): string | undefined {
   return sankeyText(text, " -.&<>'/\\")
 }
 
-/** The value of a link of a sankey diagram. */
+/**
+ * The value of a link of a sankey diagram. It may hold the characters of a name
+ * and `+`, which `parseFloat` reads in front of a number.
+ */
 function sankeyValueField(text: string): string | undefined {
-  return sankeyText(text, " -.")
+  return sankeyText(text, " -.&<>'/\\+")
 }
 
 /**
@@ -559,10 +634,13 @@ const requirementReserved: ReadonlySet<string> = new Set([
   "class",
 ])
 
-/** A class after the `:::` of a requirement or an element. */
-const requirementClassRule = bare(
+/**
+ * A name or a class of a list: the classes after `:::`, and the names and the
+ * classes of a `class` statement.
+ */
+const requirementListRule = bare(
   wordWithout(requirementReserved, { digits: true }),
-  { joins: endsKeptLine },
+  { joins: runsOnUnquoted },
 )
 
 /**
@@ -707,57 +785,72 @@ function gitgraphReference(text: string): string | undefined {
 }
 
 /**
- * The words of a quadrant chart that its lexer reads as a unit of its own at
- * the start of a word, in lower case: a word of a text that is one of the
- * first four, or starts with `quadrant` (the header and `quadrant-1` to
- * `quadrant-4`), would be read as the unit.
- */
-const quadrantReserved: ReadonlySet<string> = new Set([
-  "title",
-  "classdef",
-  "acctitle",
-  "accdescr",
-])
-
-/**
  * A text of a quadrant chart that the lexer reads whole without quotes: words
- * of ASCII letters that end with digits, with one space between them, whose
- * parts may be joined by a single `-` or `_`, none of the parts a word that the
- * lexer reads as a unit of its own (a `-` and a `_` end a word, so a part after
- * one starts a word again), and no `x-axis` or `y-axis`, which the lexer reads
- * across the `-`. A letter after a digit would start a word again, so none
- * follows one.
+ * of ASCII letters, digits, `_`, and `-`, with one space between them, that do
+ * not start with a `-`, and in which no run of letters starts a unit of its own
+ * (docs/compatibility.md, The quotes of a text). The words, digits, and `_`
+ * that the lexer reads one by one are joined into the text again.
  */
 function quadrantLabel(text: string): string | undefined {
+  // Lowercased once, so that the check of every run of letters stays linear.
   const lower = text.toLowerCase()
-  return !lower.includes("x-axis") &&
-    !lower.includes("y-axis") &&
-    text.split(" ").every((word) =>
-      word.split("-").every((dashed) =>
-        dashed.split("_").every((part) => {
-          const letters = [...part].findIndex(
-            (character) => character >= "0" && character <= "9",
-          )
-          const head = letters === -1 ? part : part.slice(0, letters)
-          const tail = letters === -1 ? "" : part.slice(letters)
-          return (
-            head !== "" &&
-            [...head].every(
-              (character) =>
-                (character >= "a" && character <= "z") ||
-                (character >= "A" && character <= "Z"),
-            ) &&
-            [...tail].every(
-              (character) => character >= "0" && character <= "9",
-            ) &&
-            !quadrantReserved.has(part.toLowerCase()) &&
-            !part.toLowerCase().startsWith("quadrant")
-          )
-        }),
-      ),
+  return !text.startsWith("-") &&
+    text
+      .split(" ")
+      .every(
+        (word) =>
+          word !== "" &&
+          [...word].every(
+            (character) => isWordCharacter(character) || character === "-",
+          ),
+      ) &&
+    ![...text].some(
+      (character, index) =>
+        isLetter(character) &&
+        !isLetter(text[index - 1]) &&
+        startsQuadrantUnit(lower, index),
     )
     ? text
     : undefined
+}
+
+/**
+ * Whether the lexer of a quadrant chart reads the start of a run of letters, at
+ * `index` of the lowercased text, as a unit of its own: `title` and `classdef`
+ * where no letter, digit, or `_` follows them, and `quadrantchart`,
+ * `quadrant-1` to `quadrant-4`, `x-axis`, and `y-axis`.
+ */
+function startsQuadrantUnit(lower: string, index: number): boolean {
+  return (
+    ["title", "classdef"].some(
+      (word) =>
+        lower.startsWith(word, index) &&
+        !isWordCharacter(lower[index + word.length]),
+    ) ||
+    [
+      "quadrantchart",
+      "x-axis",
+      "y-axis",
+      "quadrant-1",
+      "quadrant-2",
+      "quadrant-3",
+      "quadrant-4",
+    ].some((word) => lower.startsWith(word, index))
+  )
+}
+
+/**
+ * The name of a point of a quadrant chart: a text that also does not end with
+ * `accTitle` or `accDescr`, which the lexer reads as the keyword with the `:`
+ * of the point.
+ */
+function quadrantName(text: string): string | undefined {
+  const lower = text.toLowerCase()
+  return ["acctitle", "accdescr"].some(
+    (word) => lower.endsWith(word) && !isLetter(lower.at(-word.length - 1)),
+  )
+    ? undefined
+    : quadrantLabel(text)
 }
 
 /**
@@ -860,6 +953,11 @@ function vennName(text: string): string | undefined {
     : undefined
 }
 
+/** A number of a venn diagram, which the lexer reads whole without quotes. */
+function vennNumber(text: string): string | undefined {
+  return isVennNumber(text) ? text : undefined
+}
+
 /** Whether a text is digits only, or empty. */
 function isDigits(text: string): boolean {
   return [...text].every((character) => character >= "0" && character <= "9")
@@ -916,8 +1014,7 @@ function vennStyleValue(text: string): string | undefined {
  * The text of a bracket label of a venn diagram that the lexer reads whole in
  * quotes, without the spaces, tabs, and no-break spaces next to the brackets,
  * which mermaid.js trims (a text of whitespace only is a label of another
- * kind: its Db has none, and a quoted one has an empty label), and without a
- * `%%`, which a stage before the lexer reads as a comment.
+ * kind: its Db has none, and a quoted one has an empty label).
  */
 function vennLabel(written: string): string | undefined {
   let from = 0
@@ -925,9 +1022,7 @@ function vennLabel(written: string): string | undefined {
   while (from < to && isBracketPadding(written[from])) from++
   while (to > from && isBracketPadding(written[to - 1])) to--
   const text = written.slice(from, to)
-  return text.trim() !== "" && !text.includes("%%") && !text.includes('"')
-    ? text
-    : undefined
+  return text.trim() !== "" && !text.includes('"') ? text : undefined
 }
 
 /**
@@ -1025,6 +1120,11 @@ function usecaseBracketLabel(text: string): string | undefined {
     : undefined
 }
 
+/** Whether a node has no label. */
+function hasNoLabel(node: Node): boolean {
+  return (node as Node & { label?: unknown }).label === null
+}
+
 /** Whether a node of a use case diagram has no id: its name is quoted. */
 function hasNoId(node: Node): boolean {
   return (node as Node & { id?: unknown }).id === null
@@ -1118,6 +1218,8 @@ function shapeText(text: string): string | undefined {
   return text !== "" &&
     text.trim() === text &&
     !text.startsWith("-") &&
+    // Without the quotes, a markdown string is read as a plain text.
+    !(text.startsWith("`") && text.endsWith("`")) &&
     ![...text].some((character) => ")](}".includes(character)) &&
     !holdsLineTerminator(text)
     ? text
@@ -1132,6 +1234,26 @@ function shapeText(text: string): string | undefined {
  */
 function dashFollows(_before: string, after: string): boolean {
   return after.startsWith("-")
+}
+
+/**
+ * `dashFollows` for a shape of a kanban board, whose closer `-)` that does not
+ * match its opener is printed as the matching one, which starts with no dash
+ * (`findCloserRespellings`).
+ */
+function kanbanDashFollows(
+  before: string,
+  after: string,
+  source: Source,
+  _start: number,
+  _end: number,
+  node: Node,
+): boolean {
+  const { opener, range } = node as KanbanShape
+  return (
+    dashFollows(before, after) &&
+    (opener === "(-" || source.text.slice(range[1] - 2, range[1]) !== "-)")
+  )
 }
 
 /** Whether a link of a Wardley map has an arrow between its names. */
@@ -1458,10 +1580,12 @@ function isCutOffFromDirectionLine(
     // A line break that is joined takes the whole gap with it.
     if (gap.includes("\n"))
       return keepsEveryBreak || gapKeepsLineBreak(source, keptBreaks, from, to)
-    // Beside a comment or a directive, the whitespace stays as written.
+    // Beside a comment or a directive, the whitespace stays as written, as
+    // the whole of a line that is printed as written does.
     return (
       hasSeparator &&
       (findTriviaBetween(source, from, to).length > 0 ||
+        findClassKeptLines(source).verbatim.has(lineStartOf(source, from)) ||
         !printsSeparatorGapAsSpaces(source, from, to))
     )
   }
@@ -1631,6 +1755,17 @@ function linkLabelText(text: string): string | undefined {
 }
 
 /**
+ * The label of a link of an agentflow diagram between `|`: a text of
+ * `linkLabelText`, or one that also holds a `/` after its start. A label with
+ * `%%` keeps its quotes there (`findLinkLabelRespellings`).
+ */
+function pipedAgentflowLabelText(text: string): string | undefined {
+  return linkLabelText(text.replaceAll("/", ".")) === undefined
+    ? undefined
+    : text
+}
+
+/**
  * The title of a subgraph between brackets: a text of `labelText` in which a
  * tab counts as a space. The brackets show where the title starts and where it
  * ends, so a tab between its words needs no quotes, and the versions that count
@@ -1698,13 +1833,6 @@ function wordFollows(_before: string, after: string): boolean {
 function hasOnePart(node: Node): boolean {
   return (node as AgentflowName).parts.length === 1
 }
-
-/** The statements of a C4 diagram that are calls with arguments. */
-type C4Call =
-  | C4BoundaryStatement
-  | C4ElementStatement
-  | C4RelationshipStatement
-  | C4UpdateStatement
 
 /**
  * What a value of the arguments of a C4 statement is, from its keyword and its
@@ -1781,12 +1909,22 @@ function c4Text(text: string): string | undefined {
 }
 
 /**
- * Whether a name in quotes of a C4 call is not followed by a `,` right away:
- * a text without quotes would take a space after it into its value, and a
- * string after it into its text, where the string is a unit of its own.
+ * Whether a name in quotes of a C4 call is not followed by a `,` right away,
+ * in the text as written or as the printer adds one (`findC4Adjacency`): a
+ * text without quotes would take a space after it into its value.
  */
-function c4NameIsNotBeforeComma(_before: string, after: string): boolean {
-  return !after.startsWith(",")
+function c4NameIsNotBeforeComma(
+  _before: string,
+  after: string,
+  source: Source,
+  _start: number,
+  stringEnd: number,
+  node: Node,
+): boolean {
+  return (
+    !after.startsWith(",") &&
+    !findC4Adjacency(source, node as C4Call).ends.has(stringEnd)
+  )
 }
 
 /**
@@ -1799,12 +1937,23 @@ function c4NameIsNotBeforeComma(_before: string, after: string): boolean {
  * and none before a `,` that follows a text without quotes, and writes any
  * other gap as it is (docs/c4.md, Argument spacing).
  */
-function c4TextIsNotBetweenCommas(before: string, after: string): boolean {
+function c4TextIsNotBetweenCommas(
+  before: string,
+  after: string,
+  source: Source,
+  start: number,
+  _stringEnd: number,
+  node: Node,
+): boolean {
   let gap = before.length
   while (gap > 0 && isInlineWhitespace(before[gap - 1])) gap--
   const previous = before[gap - 1]
   let next = 0
   while (next < after.length && isInlineWhitespace(after[next])) next++
+  // Where the printer adds the comma before the text, it writes one space
+  // after it, in place of what stands there.
+  if (findC4Adjacency(source, node as C4Call).starts.has(start))
+    return after[next] !== ","
   return (
     after[next] !== "," ||
     previous === undefined ||
@@ -1868,7 +2017,7 @@ const quoteRules: Readonly<
   },
   AgentflowLink: {
     label: [
-      bare(linkLabelText, { when: isPipedLabel }),
+      bare(pipedAgentflowLabelText, { when: isPipedLabel }),
       bare(solidLinkLabelText, { when: isSolidArrowLabel }),
     ],
   },
@@ -1909,7 +2058,7 @@ const quoteRules: Readonly<
     }),
     title: bare(bracketedTitleText),
   },
-  KanbanShape: { label: bare(shapeText, { joins: dashFollows }) },
+  KanbanShape: { label: bare(shapeText, { joins: kanbanDashFollows }) },
   MindmapShape: { label: bare(shapeText, { joins: dashFollows }) },
   ErEntityReference: { name: bare(erName) },
   ErEntityStatement: {
@@ -1923,7 +2072,7 @@ const quoteRules: Readonly<
     end: bare(quadrantLabel),
     start: bare(quadrantLabel),
   },
-  QuadrantPointStatement: { name: bare(quadrantLabel) },
+  QuadrantPointStatement: { name: bare(quadrantName) },
   QuadrantQuadrantStatement: { text: bare(quadrantLabel) },
   UsecaseActor: {
     label: [
@@ -1961,13 +2110,23 @@ const quoteRules: Readonly<
   },
   VennStyleStatement: { targets: bare(vennName) },
   VennSubsetStatement: {
-    label: quoted(vennLabel, { wrapped: ["[", "]"], standsAlone: true }),
+    label: quoted(vennLabel, {
+      wrapped: ["[", "]"],
+      standsAlone: true,
+      keepsTextWithTrivia: true,
+    }),
     sets: bare(vennName),
   },
   VennTextStatement: {
     targets: bare(vennName),
-    id: bare(vennName),
-    label: quoted(vennLabel, { wrapped: ["[", "]"], standsAlone: true }),
+    // A number is read as the id without quotes too, but a label cannot follow
+    // it (docs/venn.md, Quotes).
+    id: [bare(vennName), bare(vennNumber, { when: hasNoLabel })],
+    label: quoted(vennLabel, {
+      wrapped: ["[", "]"],
+      standsAlone: true,
+      keepsTextWithTrivia: true,
+    }),
   },
   XychartBand: { categories: bare(xychartCategory) },
   XychartPlotStatement: { title: quoted(xychartText) },
@@ -1978,8 +2137,8 @@ const quoteRules: Readonly<
     cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
   },
   RequirementClassStatement: {
-    cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
-    names: bare(wordWithout(requirementReserved, { digits: true })),
+    cssClasses: requirementListRule,
+    names: requirementListRule,
   },
   RequirementElementField: {
     value: bare(
@@ -1988,11 +2147,11 @@ const quoteRules: Readonly<
     ),
   },
   RequirementClassShorthandStatement: {
-    cssClasses: bare(wordWithout(requirementReserved, { digits: true })),
+    cssClasses: requirementListRule,
     name: requirementNameRule,
   },
   RequirementElementStatement: {
-    cssClasses: requirementClassRule,
+    cssClasses: requirementListRule,
     name: requirementNameRule,
   },
   RequirementRelationshipStatement: {
@@ -2000,7 +2159,7 @@ const quoteRules: Readonly<
     right: requirementNameRule,
   },
   RequirementRequirementStatement: {
-    cssClasses: requirementClassRule,
+    cssClasses: requirementListRule,
     name: requirementNameRule,
   },
   RequirementStyleStatement: {
@@ -2098,6 +2257,19 @@ function keptLinesOfSource(source: Source): KeptLines | null {
   return kept
 }
 
+/** The text written at `start` without the `;` that the line rule ignores. */
+function withoutIgnoredSemicolons(
+  source: Source,
+  start: number,
+  written: string,
+): string {
+  let result = ""
+  for (let index = 0; index < written.length; index++) {
+    if (!source.ignoredSemicolons.has(start + index)) result += written[index]
+  }
+  return result
+}
+
 /**
  * Whether the line of an offset is one that the printer writes as it is, or
  * keeps whole, because of a `;` or a number that the lexer reads with what
@@ -2117,12 +2289,36 @@ function isKept(source: Source, offset: number): boolean {
   return (
     (kept === null
       ? holdsSemicolonOrPercents(source, findUnkeptPrintedLine(source, offset))
-      : (kept.joined.has(line) &&
+      : (source.root.diagramType !== "usecase" &&
+          kept.joined.has(line) &&
           !(
             kept.ownIndentation?.has(line) !== true &&
             keptForDirectiveSemicolons(source, line, offset)
           )) ||
         kept.verbatim.has(line)) || joinsNextLine(source, offset)
+  )
+}
+
+/**
+ * Whether the quotes of a label that holds closed directives stay for what its
+ * line holds beside the label: a `;` or a `%%` outside it, or a `;` or a `%%`
+ * that the label holds outside its directives (docs/architecture.md, Quotes).
+ */
+function isKeptBesideLabel(
+  source: Source,
+  start: number,
+  length: number,
+): boolean {
+  const [from, to] = findUnkeptPrintedLine(source, start)
+  const around =
+    source.text.slice(from, start) + source.text.slice(start + length, to)
+  const label = withoutClosedDirectives(source, start, start + length)
+  return (
+    around.includes(";") ||
+    around.includes("%%") ||
+    label.includes(";") ||
+    label.includes("%%") ||
+    joinsNextLine(source, start)
   )
 }
 
@@ -2175,7 +2371,7 @@ function findLineStarts(source: Source): ReadonlySet<number> {
  */
 function findUnkeptPrintedLine(source: Source, offset: number): Range {
   let start = lineStartOf(source, offset)
-  const end = lineEndOf(source, offset)
+  let end = lineEndOf(source, offset)
   const stays = staysOnOneLine(source, start)
   const diagram = source.root.body
   const first = "body" in diagram ? diagram.body[0] : undefined
@@ -2188,6 +2384,8 @@ function findUnkeptPrintedLine(source: Source, offset: number): Range {
     !keptByHiddenForm(source, start)
   )
     start = first.range[0]
+  if (!stays && !keptByHiddenForm(source, lineStartOf(source, offset)))
+    [start, end] = cutAtDirectivesBetween(source, [start, end], offset)
   for (const token of findTokensBetween(source, start, end)) {
     if (!isStructural(source, token)) continue
     const { value, range } = token
@@ -2205,6 +2403,54 @@ function findUnkeptPrintedLine(source: Source, offset: number): Range {
       return [start, findDirectiveRunStart(source, range[0])]
   }
   return [start, end]
+}
+
+/**
+ * The part of the line `[start, end]` that holds `offset`, cut where the
+ * printer puts directives between two statements on a line of their own (see
+ * `takesDirectivesOnOwnLine`).
+ */
+function cutAtDirectivesBetween(
+  source: Source,
+  [start, end]: Range,
+  offset: number,
+): Range {
+  let from = start
+  for (const directive of source.root.directives) {
+    const [directiveStart] = directive.range
+    if (directiveStart <= from || directiveStart >= end) continue
+    const next = findTokensBetween(source, directiveStart, end).find(
+      (token) => token.type !== "Directive",
+    )
+    if (
+      next === undefined ||
+      !findStatementStarts(source).has(next.range[0]) ||
+      !followsStructureOnItsLine(source, directiveStart) ||
+      !takesDirectivesOnOwnLine(source, directiveStart)
+    )
+      continue
+    if (next.range[0] <= offset) from = next.range[0]
+    else if (directiveStart > offset) return [from, directiveStart]
+  }
+  return [from, end]
+}
+
+const statementStartsOfSources = new WeakMap<Source, ReadonlySet<number>>()
+
+/** Where the statements of each body start, found once for a source. */
+function findStatementStarts(source: Source): ReadonlySet<number> {
+  let starts = statementStartsOfSources.get(source)
+  if (starts === undefined) {
+    starts = new Set(
+      findNodes(source.root.body, () => true).flatMap((node) =>
+        "body" in node && Array.isArray(node.body)
+          ? node.body.map((statement: Node) => statement.range[0])
+          : [],
+      ),
+    )
+    statementStartsOfSources.set(source, starts)
+  }
+  return starts
 }
 
 /**
@@ -2405,19 +2651,21 @@ function startsItsLine(source: Source, offset: number): boolean {
 }
 
 /**
- * Whether the text at `offset` follows a comment region that joins lines, with
- * only whitespace, line feeds, and directives between: mermaid.js reads it as
- * part of the line that ends at the U+2028 or U+2029 before the region. Where
- * the region is in the statement of the text, the statement is printed as
- * written, and a name that ends its line, with the rest of the statement on a
- * later line, keeps its quotes: without them the name would go on over the line
- * break, which mermaid.js rejects (docs/requirement.md, Line separators).
+ * Whether the text at `offset`, inside a statement of a flowchart or an
+ * agentflow diagram, starts its printed line: it starts its line in the source,
+ * and that line is not joined to the text before it.
  */
-function followsJoiningRegion(source: Source, offset: number): boolean {
-  return source.joiningRegions.some(
-    (region) =>
-      region.end <= offset &&
-      [...textRead(source, region.end, offset)].every(isWhitespace),
+function startsPrintedStatementLine(source: Source, offset: number): boolean {
+  if (!startsItsLine(source, offset)) return false
+  let index = findFirstIndex(
+    source.root.tokens,
+    (token) => token.range[1] > offset,
+  )
+  while (index > 0 && !isStructural(source, source.root.tokens[index - 1]))
+    index--
+  return (
+    index === 0 ||
+    keepsLineBreak(source, source.root.tokens[index - 1].range[1], offset)
   )
 }
 
@@ -2472,21 +2720,31 @@ function respell(
     source.text.slice(end, item.range[1]) !== close
   )
     return
+  if (
+    rule.keepsTextWithTrivia === true &&
+    findTriviaBetween(source, start, end).length > 0
+  )
+    return
   const line = lineStartOf(source, start)
   const content = (item as Node & { value?: unknown }).value
   // The spaces, tabs, and no-break spaces next to the brackets are left out of
   // the text of a label that is printed without quotes, which mermaid.js trims.
   let written = source.text.slice(start, end)
+  let writtenStart = start
   if (rule.wrapped !== undefined && rule.form === "bare") {
+    const isPadding =
+      item.type === "ArchitectureLabel" ? isInlineWhitespace : isBracketPadding
     let from = 0
     let to = written.length
-    while (from < to && isBracketPadding(written[from])) from++
-    while (to > from && isBracketPadding(written[to - 1])) to--
+    while (from < to && isPadding(written[from])) from++
+    while (to > from && isPadding(written[to - 1])) to--
     written = written.slice(from, to)
+    writtenStart += from
   }
   // A string is a StringLiteral, or a node of the kind `string`. A label with
   // padding before a quote is a text that holds the quotes, but the printer
-  // drops the padding, and then the label is a string.
+  // drops the padding, and then the label is a string. Mermaid.js reads `'`
+  // round a label of an architecture diagram as it reads `"`.
   const isString =
     item.type === "StringLiteral" ||
     kind === "string" ||
@@ -2494,9 +2752,20 @@ function respell(
       rule.form === "bare" &&
       kind === "text" &&
       written.length >= 2 &&
-      written.startsWith('"') &&
-      written.endsWith('"') &&
-      !written.slice(1, -1).includes('"'))
+      (written.startsWith('"') ||
+        (item.type === "ArchitectureLabel" && written.startsWith("'"))) &&
+      written.endsWith(written.charAt(0)) &&
+      // The quotes inside a directive of an architecture label are none of
+      // the label, since mermaid.js removes the directive first.
+      !(
+        item.type === "ArchitectureLabel"
+          ? withoutClosedDirectives(
+              source,
+              writtenStart + 1,
+              writtenStart + written.length - 1,
+            )
+          : written.slice(1, -1)
+      ).includes(written.charAt(0)))
   if (isString !== (rule.form === "bare")) return
   let text = written
   // Where the string ends: the label of a name that a space and a bracket
@@ -2507,18 +2776,39 @@ function respell(
   // Whether the string holds directives that the text read leaves out; the
   // text is then printed as written (docs/requirement.md, Directives).
   let holdsDirective = false
-  // The part of a partly quoted text that decides whether it loses its quotes.
-  let partly: string | undefined
+  // The text of an architecture label without the closed directives that it
+  // holds, which mermaid.js removes before it reads the quotes. The
+  // directives stay where they stand (docs/architecture.md, Quotes).
+  let withoutDirectives: string | undefined,
+    // The part of a partly quoted text that decides whether it loses its quotes.
+    partly: string | undefined
   if (isString) {
     // A directive or a comment region inside the string, or a text that
     // follows it, is no part of the content. A string between `'` is the
     // same string, which the printer writes between `"` (Strings between
     // `"`).
+    const unhidden =
+      item.type === "ArchitectureLabel"
+        ? withoutClosedDirectives(
+            source,
+            writtenStart,
+            writtenStart + written.length,
+          )
+        : written
+    // Only quotes that stand at both ends of the written label are quotes of
+    // the label itself.
+    const isQuoted =
+      (written.startsWith('"') || written.startsWith("'")) &&
+      written.endsWith(written.charAt(0))
+    if (unhidden !== written && isQuoted) {
+      withoutDirectives = unhidden.slice(1, -1)
+      text = written.slice(1, -1)
+    }
     if (kind === "text") {
       text = written.slice(1, -1)
     } else if (rule.wrapped !== undefined) {
-      if (written !== `"${content}"` && written !== `'${content}'`) return
-      text = content as string
+      if (unhidden !== `"${content}"` && unhidden !== `'${content}'`) return
+      text = unhidden === written ? (content as string) : written.slice(1, -1)
     } else {
       // A name of one string may hold the spaces and tabs after the string,
       // but its value omits the directives among them, whatever follows the
@@ -2545,7 +2835,9 @@ function respell(
       const inner = written.slice(1, closing)
       const read =
         (node.type.startsWith("Requirement") ||
-          node.type.startsWith("Quadrant")) &&
+          node.type.startsWith("Quadrant") ||
+          node.type === "KanbanShape" ||
+          node.type === "MindmapShape") &&
         closing >= 1
           ? withoutClosedDirectives(source, start + 1, start + closing)
           : inner
@@ -2567,6 +2859,12 @@ function respell(
         !(
           isPartly ||
           [...tail].every(isSpaceOrTab) ||
+          // Whitespace that ends the line of a name is left out of it
+          // (docs/agentflow.md, Names and headings).
+          (node.type === "AgentflowName" &&
+            findTriviaBetween(source, start, end).length === 0 &&
+            findNameEndAtLineEnd(source, start, end) < end &&
+            tail.trim() === "") ||
           // The characters that the printer leaves out at the end of a text
           // (docs/quadrant.md, Line separators).
           (node.type.startsWith("Quadrant") &&
@@ -2585,9 +2883,13 @@ function respell(
         stringEnd = start + closing + 1
       }
     }
-  } else if (typeof content === "string" && written !== content) {
+  } else if (
+    typeof content === "string" &&
+    withoutIgnoredSemicolons(source, writtenStart, written) !== content
+  ) {
     // A directive or a comment region inside the text is no part of its
-    // value.
+    // value. A `;` that the line rule ignores is none either, and stays
+    // ignored between quotes.
     return
   }
   // The printer writes the runs of spaces and tabs of some texts as one space,
@@ -2604,7 +2906,7 @@ function respell(
     (runs === "kept" && rule.keepsQuotesForTab === true && text.includes("\t"))
   const judged = holdsDirective
     ? withoutClosedDirectives(source, start + 1, stringEnd - 1)
-    : (partly ?? text)
+    : (withoutDirectives ?? partly ?? text)
   const read = rule.text(
     readsAsWritten
       ? judged
@@ -2613,7 +2915,10 @@ function respell(
         : collapseRuns(judged),
   )
   let printed =
-    (runs === "kept" || holdsDirective || partly !== undefined) &&
+    (runs === "kept" ||
+      holdsDirective ||
+      withoutDirectives !== undefined ||
+      partly !== undefined) &&
     read !== undefined
       ? text
       : read
@@ -2622,8 +2927,18 @@ function respell(
   const textEnd = rule.wrapped === undefined ? stringEnd : end
   const lineEnd = lineEndOf(source, textEnd)
   const next = skipBlanksAndRemoved(source, textEnd, lineEnd)
-  const after = next < lineEnd ? source.text[next] : undefined
-  if (holdsDirective && printed !== undefined) {
+  // A comma that is added after a C4 argument is what stands next, in place of
+  // the character written there.
+  const nextCharacter = next < lineEnd ? source.text[next] : undefined
+  const after = addsC4Comma(source, node, stringEnd) ? "," : nextCharacter
+  // The brackets of a shape of a board or of a mind map bound its text, so no
+  // gap of the line stands at its ends, and the directives stay as written.
+  if (
+    holdsDirective &&
+    printed !== undefined &&
+    node.type !== "KanbanShape" &&
+    node.type !== "MindmapShape"
+  ) {
     printed = directiveTextWithoutQuotes(
       source,
       node,
@@ -2635,7 +2950,7 @@ function respell(
   }
   if (
     rule.afterTextOnItsLine === true &&
-    startsItsLine(source, start) &&
+    startsPrintedStatementLine(source, start) &&
     !followsPrintedSeparatorGap(source, start)
   )
     return
@@ -2687,14 +3002,9 @@ function respell(
             findCommentAfter(source, textEnd) !== undefined)) &&
         !(after === ":" && endsLikeStyleKeyword(printed))) &&
     joins !== true &&
-    !isKept(source, start) &&
-    !(
-      rule.form === "bare" &&
-      after === undefined &&
-      node.range[1] > lineEnd &&
-      holdsJoiningRegion(source, node.range[0], start) &&
-      followsJoiningRegion(source, start)
-    )
+    !(withoutDirectives === undefined
+      ? isKept(source, start)
+      : isKeptBesideLabel(source, writtenStart, written.length))
   ) {
     found.set(item.range[0], {
       end: stringEnd,

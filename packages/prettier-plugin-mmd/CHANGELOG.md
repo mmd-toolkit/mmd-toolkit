@@ -1081,6 +1081,10 @@
   what is before it, or rejects a space there, such as `S%% x` in a `kanban`
   board.
 
+  > **NOTE:**\
+  > Overturned in the next release: a `#` after a `:` stays touching where a
+  > space would change what mermaid.js reads, as in `A->>B: style:a#x;`.
+
 - [#647](https://github.com/mmd-toolkit/mmd-toolkit/pull/647) [`bc0d135`](https://github.com/mmd-toolkit/mmd-toolkit/commit/bc0d13514096aba1142d50412c31a493ccf8d764) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print one space after the second `:` of a `state` alias, and one on each side of
   the `:` of more one-line notes: `state "d" as A :two` becomes
   `state "d" as A : two`, and `note right of A:  é` becomes `note right of A : é`.
@@ -1384,6 +1388,10 @@
   now keeps every such `;`, as its rules say, and a `mindmap` keeps it only where
   another `;` would take its place, so that `style:#a ;[x]` is still printed
   `style:#a[x]`.
+
+  > **NOTE:**\
+  > Overturned in the next release: the whitespace before such a `;` of a
+  > `mindmap` node is left out: `style:#a;b ;[x]` is printed `style:#a;b;[x]`.
 
 - [#514](https://github.com/mmd-toolkit/mmd-toolkit/pull/514) [`869ddf5`](https://github.com/mmd-toolkit/mmd-toolkit/commit/869ddf5f3412a9c1cf40ee8bdd9356425c77afe6) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep the runs of spaces and tabs between the words of `class` members (up to a
   `%%` comment), `requirement` field values, `flowchart` subgraph titles, and the
@@ -1899,6 +1907,11 @@
   > `requirementDiagram`, such an `accTitle:` that follows another statement on
   > its line is printed on a line of its own.
 
+  > **NOTE:**\
+  > Overturned in the next release: an `erDiagram` line that stays one line,
+  > since it holds a `;` or a `%%`, is indented where another statement stands
+  > before the `accTitle:`.
+
 - [#100](https://github.com/mmd-toolkit/mmd-toolkit/pull/100) [`d327597`](https://github.com/mmd-toolkit/mmd-toolkit/commit/d327597deb31d73b60dd60e90cf7ea997dcf6a8c) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix an `agentflow-beta` heading that holds a directive and ends with a `;` that
   the line rule ignores and whitespace, which was printed in one form and, when
   formatted again, in another: `flow F%% style:#x %%{init: {}}%%;` followed by two
@@ -2072,6 +2085,10 @@
   frontmatter and ends after it: an `erDiagram` with `title: <a` in its
   frontmatter and the body `"b="c">d"` now keeps that body on one line instead of
   splitting it into three lines that mermaid.js rejects.
+
+  > **NOTE:**\
+  > Overturned in the next release: the text is formatted where no `=` stands
+  > from the `<` of the tag on.
 
 - [#84](https://github.com/mmd-toolkit/mmd-toolkit/pull/84) [`d795bf6`](https://github.com/mmd-toolkit/mmd-toolkit/commit/d795bf650d56953f3e745a4a10e7c49337263061) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep one whitespace character after the `:` of a `gantt` task without data also
   where the task follows a description on its line: `accDescr {style:#x} A;:` and
@@ -2333,6 +2350,11 @@
   description in a block on one line. A block stays a block where `accDescr: ...`
   would not hold or read the description the same, such as a text over several
   lines.
+
+  > **NOTE:**\
+  > Overturned in the next release: a name or a label on a line of a `usecase`
+  > diagram that holds a `;` takes the same quotes as on another line, as in
+  > `Other -- "a;b" --> Third`.
 
 - [#76](https://github.com/mmd-toolkit/mmd-toolkit/pull/76) [`c7830a9`](https://github.com/mmd-toolkit/mmd-toolkit/commit/c7830a99f39f4984c6742f2161ea227f1d94240f) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print a text with or without quotes in the form that the examples in the
   documentation of mermaid.js use at least twice as often, in `sankey`, `er`,
@@ -2648,6 +2670,20 @@
   > Overturned in 0.9.0: `direction`, its value, `subgraph`, and
   > `end` of an `erDiagram` keep their case, as in `SUBGRAPH S`, and so does
   > the direction of a `timeline` header, as in `timeline td`.
+
+  > **NOTE:**\
+  > Overturned in the next release: the header of a flowchart is
+  > printed with its direction, as in `flowchart TD`, where that does not
+  > change what is drawn.
+
+  > **NOTE:**\
+  > Overturned in the next release: the value of a `direction` statement
+  > of a requirement or a state diagram is printed in upper case, as in
+  > `direction BT`.
+
+  > **NOTE:**\
+  > Overturned in the next release: a string between `'` that holds a `&` is
+  > printed between `"` too, as in `terminal("a&b")`.
 
 - [#68](https://github.com/mmd-toolkit/mmd-toolkit/pull/68) [`626b905`](https://github.com/mmd-toolkit/mmd-toolkit/commit/626b905d546affb973b08d129e42f7e4c8d6810d) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Print the `:` and the text of a one-line `note` in `stateDiagram` with one space
   before the `:` and one after it where mermaid.js drops them:

@@ -61,7 +61,10 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["block", new Set(["root.children.classes", "root.children.label"])],
   ["ishikawa", new Set(["title", "root.text", "root.children.text"])],
   ["c4", new Set(["accDescr", "accTitle", ...c4NamedTextPaths, "title"])],
-  ["classDiagram", new Set(["accDescr"])],
+  [
+    "classDiagram",
+    new Set(["accDescr", "classes.annotations", "namespaces.label"]),
+  ],
   [
     "cynefin",
     new Set(["accDescr", "domains.items.label", "title", "transitions.label"]),
@@ -70,7 +73,7 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ["flowchart-v2", new Set(["accDescr"])],
   ["gantt", new Set(["accDescr", "title"])],
   ["ishikawa", new Set(["root.children.text", "root.text", "title"])],
-  ["journey", new Set(["accDescr", "title"])],
+  ["journey", new Set(["accDescr", "tasks.task", "title"])],
   ["packet", new Set(["accDescr", "packet.label", "title"])],
   ["info", new Set(["accDescr", "title"])],
   ["gitGraph", new Set(["accDescr", "commits.tags", "title"])],
@@ -107,7 +110,7 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
       "title",
     ]),
   ],
-  ["stateDiagram", new Set(["accDescr"])],
+  ["stateDiagram", new Set(["accDescr", "states.classes"])],
   ["swimlane", new Set(["accDescr"])],
   ["timeline", new Set(["accDescr", "accTitle", "title"])],
   [
@@ -116,7 +119,7 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
   ],
   ["treeView", new Set(["accDescr", "title"])],
   ["usecase", new Set(["accDescr"])],
-  ["venn", new Set(["subsets.label", "title"])],
+  ["venn", new Set(["subsets.label", "texts.label", "title"])],
   [
     "wardley",
     new Set([
@@ -129,6 +132,17 @@ const textRunPaths: ReadonlyMap<string, ReadonlySet<string>> = new Map([
     ]),
   ],
   ["xychart", new Set(["accDescr", "title"])],
+])
+
+/**
+ * The places of the Db of a timeline that hold the text of a period or of an
+ * event, whose runs are printed as one space and whose blanks at the start of
+ * an event are left out (docs/compatibility.md, Timeline lines that the
+ * whitespace decides).
+ */
+const timelineLabelPaths: ReadonlySet<string> = new Set([
+  "tasks.task",
+  "tasks.events",
 ])
 
 /** The names of a Wardley map that lose the whitespace at their ends. */
@@ -206,6 +220,56 @@ export function withoutRuns(text: string): string {
 }
 
 /**
+ * Whether mermaid.js draws the text at `path` of the Db as HTML: the label of a
+ * block, the icon text of an architecture service, and the text of a message, a
+ * note, or a description of a sequence diagram that holds a formula.
+ */
+function isDrawnAsHtml(
+  diagramType: string,
+  path: string,
+  text: string,
+): boolean {
+  return (
+    (diagramType === "block" && path === "root.children.label") ||
+    (diagramType === "architecture" && path === "nodes.iconText") ||
+    (diagramType === "sequence" &&
+      (path === "messages.message" || path === "actors.description") &&
+      text.includes("$$"))
+  )
+}
+
+/**
+ * How the texts of the fixtures that are drawn as HTML and hold a `<` and a
+ * quote are printed, by the text as the Db holds it as written. The runs in an
+ * attribute value of a tag stay, and which runs those can be is written out
+ * here, not found by the function that is checked.
+ */
+const printedHtmlTexts: ReadonlyMap<string, string> = new Map([
+  ["<a href='/a   b'>c   d</a>", "<a href='/a   b'>c d</a>"],
+  [
+    "a   b <a href='/c   d'>long   text</a>",
+    "a b <a href='/c   d'>long text</a>",
+  ],
+  [
+    "<a href='/a   b'   title='c   d'>e   f</a>   g",
+    "<a href='/a   b'   title='c   d'>e f</a> g",
+  ],
+  ["x='a   b' <a rel=y   z>c   d</a>", "x='a b' <a rel=y z>c d</a>"],
+  ["<\u212a ='a   b'>c   d", "<\u212a ='a b'>c d"],
+  ["style:#x <a href='a   b'>t</a>   u", "style:#x <a href='a   b'>t</a> u"],
+  ["<b>x</b>   y <a href='z   w", "<b>x</b> y <a href='z   w"],
+  ["<a href='/a   b'>c   d</a>   $$x$$", "<a href='/a   b'>c d</a> $$x$$"],
+  [
+    "$$x$$   <a href= \"p='q'   z\">t   u</a>",
+    "$$x$$ <a href= \"p='q'   z\">t u</a>",
+  ],
+  [
+    "$$x$$   <a x='='' href='p\"   q  y='z'>t   u</a>",
+    "$$x$$ <a x='='' href='p\"   q  y='z'>t u</a>",
+  ],
+])
+
+/**
  * The text with the whitespace at each end of it replaced as `withoutRuns`
  * replaces it, and the runs between its words as written.
  */
@@ -235,6 +299,45 @@ function onlyShortensRuns(written: string, printed: string): boolean {
 }
 
 /**
+ * The Db of a formatted C4 diagram with the written names of the values of
+ * named attributes whose keys differ by their whitespace alone: the formatter
+ * prints a run of whitespace in a key as one space, or as a line break with the
+ * indentation of the call (docs/compatibility.md, Runs of whitespace in a text
+ * that are drawn the same).
+ */
+function restoreC4KeyNames(before: DbSummary, after: DbSummary): DbSummary {
+  const restored: Record<string, unknown> = { ...after }
+  for (const kind of ["shapes", "boundaries", "rels"]) {
+    const written = before[kind] as Record<string, unknown>[] | undefined
+    const printed = after[kind] as Record<string, unknown>[] | undefined
+    if (written === undefined || printed === undefined) continue
+    restored[kind] = printed.map((entry, index) => {
+      const names = Object.keys(written[index] ?? {}).filter(
+        (name) => !Object.hasOwn(entry, name),
+      )
+      return Object.fromEntries(
+        Object.entries(entry).map(([name, value]) => [
+          names.find((other) => oneSpaced(other) === oneSpaced(name)) ?? name,
+          value,
+        ]),
+      )
+    })
+  }
+  return restored as DbSummary
+}
+
+/** The name with each run of spaces, tabs, and line breaks as one space. */
+function oneSpaced(name: string): string {
+  return name
+    .replaceAll("\t", " ")
+    .replaceAll("\n", " ")
+    .replaceAll("\r", " ")
+    .split(" ")
+    .filter((word) => word !== "")
+    .join(" ")
+}
+
+/**
  * Checks the texts of a formatted diagram even though their runs of spaces and
  * tabs became one space. mermaid.js keeps the runs in the Db and draws the text
  * without them (docs/compatibility.md, Runs of whitespace in a text that are
@@ -249,7 +352,17 @@ export function textRunDbForFormattingComparison(
 ): DbSummary | null {
   const paths = textRunPaths.get(diagramType)
   if (before === null || after === null || paths === undefined) return after
-  return restoreStrings(before, after, (written, printed, path) => {
+  const named = diagramType === "c4" ? restoreC4KeyNames(before, after) : after
+  return restoreStrings(before, named, (written, printed, path) => {
+    if (
+      diagramType === "timeline" &&
+      timelineLabelPaths.has(withoutRepeats(path)) &&
+      // The blanks at the end of a period can put its colon in a column.
+      withoutRuns(withoutBlanks(printed)) === withoutBlanks(printed) &&
+      withoutBlanks(printed) !== "" &&
+      withoutBlanks(withoutRuns(written)) === withoutBlanks(printed)
+    )
+      return written
     const keyword =
       diagramType === "gantt"
         ? ganttDependencyKeywords.get(withoutRepeats(path))
@@ -260,6 +373,14 @@ export function textRunDbForFormattingComparison(
     )
       return written
     if (!paths.has(withoutRepeats(path))) return printed
+    // Such a text is checked as a whole, since the other exceptions would take
+    // a shorter run in an attribute value too.
+    if (
+      isDrawnAsHtml(diagramType, withoutRepeats(path), written) &&
+      written.includes("<") &&
+      (written.includes("'") || written.includes('"'))
+    )
+      return printedHtmlTexts.get(written) === printed ? written : printed
     // The name of an accelerator and of a deaccelerator of a Wardley map is
     // drawn without the whitespace at its ends, which the formatter leaves out.
     // One space stays at the end after a `\` or a `=`, and in a name of

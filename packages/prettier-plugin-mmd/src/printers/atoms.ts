@@ -10,29 +10,36 @@ import {
   readGap,
   beforeLineBreak,
   keepsCommentSpacing,
+  takesSpaceBetweenDirectives,
+  findDirectiveSpacesBeforeColon,
 } from "./gap.ts"
 import {
   findKeptBreaks,
   gapHasKeptBreak,
   gapKeepsLineBreak,
-  isInsideStyleRuleStretch,
+  keepsRuleStretchWhitespace,
   lineStartOf,
   printsSeparatorGapAsSpaces,
   findLineFeedAfterDirective,
 } from "./kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
+import { printWithEdits } from "./layout.ts"
 import type { Line } from "./lines.ts"
 import {
   lineBreakBetween,
   printAsWritten,
   printTextGap,
   withLeading,
+  withLineStart,
   withTrailing,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
+import { appendItems } from "./collections.ts"
 import {
+  findFirstIndex,
   isSeparatorGapCharacter,
   isSpaceOrTab,
+  findTriviaBetween,
   textReadBeforeLineRule,
 } from "./source.ts"
 import { mergeRespelledAtoms, writtenWithRespellings } from "./spelling.ts"
@@ -115,6 +122,12 @@ export type LineBreakRule = "kept" | "joined"
 /** The atoms of a statement in source order, and the rules for their gaps. */
 export interface AtomLayout {
   /**
+   * The starts of the atoms before which the space of their rule is added also
+   * inside a stretch of the line rule, where no `:` and `#` touch across the
+   * gap (see `keepsRuleStretchWhitespace`).
+   */
+  readonly spacedInRuleStretches?: ReadonlySet<number>
+  /**
    * The starts of the atoms that start a line of their own, also where the
    * source has no line break before them.
    */
@@ -147,6 +160,8 @@ export interface AtomLayout {
    * level deeper, such as the `}` that closes an `accDescr` block.
    */
   readonly outdented: ReadonlySet<number>
+  /** Whether comment lines inside the statement start at its indentation too. */
+  readonly triviaAtStatementIndentation?: boolean
   /**
    * The `{` and the `}` of an `accDescr` block. A `{` that starts a line of
    * its own stands at the level of its line, and the `}` stands at that level
@@ -198,7 +213,7 @@ export interface AtomLayout {
    * directives, or, where the gap has no such line, right after the line before
    * the gap: the lines that follow are empty once mermaid.js removes their
    * directives, and the atom comes after them (docs/state.md, Composite
-   * states).
+   * states; docs/requirement.md, Styles and classes, and Blank lines).
    */
   readonly statementEndingGapsBefore?: ReadonlySet<number>
   /** Exact gaps after hidden forms, including a consumed LF outside the node. */
@@ -231,6 +246,12 @@ export interface AtomLayout {
   readonly droppedSeparatorGaps?: ReadonlySet<number>
   /** Align these atoms after retained hidden LF, outside the hidden source. */
   readonly alignedGapsBefore?: ReadonlySet<number>
+  /**
+   * The starts of the atoms after a hidden form whose new line, where the gap
+   * holds a line break, is one level deeper than the statement
+   * (docs/pie.md, docs/packet.md and docs/railroad.md, Hidden forms).
+   */
+  readonly continuationGapsBefore?: ReadonlySet<number>
   /**
    * Whether a line that a comment region joins to the line before it starts at
    * the first column, as written, and not at the indentation of the trivia: the
@@ -267,6 +288,8 @@ function stretchLimit(
 export interface StatementIndentation {
   /** Explicit trivia columns when indentation itself is grammar. */
   readonly trivia?: string
+  /** The column of a line that starts with no comment line, if not `trivia`. */
+  readonly otherTriviaLines?: string
   /** The indentation of the statement's first line. */
   readonly statement: string
   /** The indentation of its later lines, one level deeper. */
@@ -323,6 +346,71 @@ function joinsGapBreak(
   )
 }
 
+const keptLineBreaksByLayout = new WeakMap<AtomLayout, readonly number[]>()
+
+/**
+ * The offsets, in order, of the line breaks from the first atom of the layout to
+ * its last one that the printed statement keeps, those inside an atom and those
+ * of a gap that is not joined. They are found once for a layout: each data
+ * block of a statement asks for them.
+ */
+function findKeptLineBreaks(
+  source: Source,
+  layout: AtomLayout,
+): readonly number[] {
+  const cached = keptLineBreaksByLayout.get(layout)
+  if (cached !== undefined) return cached
+  const { atoms } = layout
+  const keptBreaks = findLayoutKeptBreaks(source, layout)
+  const found: number[] = []
+  let next = 0
+  let asked: number | undefined
+  let joined = false
+  for (
+    let at = source.text.indexOf("\n", atoms[0].start);
+    at !== -1 && at < atoms.at(-1)!.end;
+    at = source.text.indexOf("\n", at + 1)
+  ) {
+    while (atoms[next].end <= at) next++
+    if (atoms[next].start <= at) {
+      found.push(at)
+      continue
+    }
+    if (asked !== next) {
+      asked = next
+      const { end } = atoms[next - 1]
+      joined = joinsGapBreak(source, layout, keptBreaks, end, atoms[next].start)
+    }
+    if (!joined) found.push(at)
+  }
+  keptLineBreaksByLayout.set(layout, found)
+  return found
+}
+
+/**
+ * The offset of the last line break in the source from `from` to `to` that the
+ * printed statement keeps (see `findKeptLineBreaks`; one outside the atoms is
+ * kept), or -1 where there is none.
+ */
+export function findLastKeptLineBreak(
+  source: Source,
+  layout: AtomLayout,
+  from: number,
+  to: number,
+): number {
+  const { atoms } = layout
+  let at = source.text.lastIndexOf("\n", to - 1)
+  if (at >= atoms[0].start && at < atoms.at(-1)!.end) {
+    const kept = findKeptLineBreaks(source, layout)
+    const index = findFirstIndex(kept, (offset) => offset >= to) - 1
+    at =
+      index >= 0
+        ? kept[index]
+        : source.text.lastIndexOf("\n", atoms[0].start - 1)
+  }
+  return at >= from ? at : -1
+}
+
 /**
  * Whether `printAtoms` keeps the line break before the value of a direction
  * statement, at `offset`: no atom starts there, so the text around it is
@@ -350,6 +438,39 @@ export function keepsLineBreakBefore(
       offset,
     )
   )
+}
+
+/**
+ * The gap from `start` to `end` as written, except that each of its lines is
+ * indented by `indentation`, also a line that starts with a directive or a
+ * comment. An empty line and the lines inside a directive or a comment stay.
+ */
+function indentedLines(
+  source: Source,
+  start: number,
+  end: number,
+  indentation: string,
+): Doc[] {
+  const trivia = findTriviaBetween(source, start, end)
+  const printed: Doc[] = []
+  let from = start
+  for (
+    let lineBreak = source.text.indexOf("\n", start);
+    lineBreak !== -1 && lineBreak < end;
+    lineBreak = source.text.indexOf("\n", lineBreak + 1)
+  ) {
+    if (
+      trivia.some(({ range }) => range[0] <= lineBreak && lineBreak < range[1])
+    )
+      continue
+    let position = lineBreak + 1
+    while (isSpaceOrTab(source.text.charAt(position))) position++
+    if ("\r\n".includes(source.text.charAt(position))) continue
+    printed.push(printAsWritten(source, from, lineBreak + 1), indentation)
+    from = position
+  }
+  printed.push(printAsWritten(source, from, end))
+  return printed
 }
 
 /**
@@ -438,23 +559,40 @@ export function printAtoms(
         textGap === null &&
         layout.writtenGapsBefore?.has(atom.start) === true
       ) {
-        // An explicitly aligned atom after a hidden form keeps the consumed
-        // LF and closer padding, while its new line uses the statement depth
-        // (docs/cynefin.md, Hidden forms). Other hidden gaps remain exact.
-        const lastBreak = source.text.lastIndexOf("\n", atom.start - 1)
-        if (
-          layout.alignedGapsBefore?.has(atom.start) === true &&
-          lastBreak >= previous.end &&
-          [...source.text.slice(lastBreak + 1, atom.start)].every(
-            (character) => character === " " || character === "\t",
+        // A new line after a hidden form keeps the consumed LF and closer
+        // padding. An aligned atom uses the statement depth there
+        // (docs/cynefin.md, Hidden forms), and each line of a continuation one
+        // level more. Other hidden gaps remain exact.
+        const depth =
+          layout.alignedGapsBefore?.has(atom.start) === true
+            ? indentation.statement
+            : undefined
+        if (layout.continuationGapsBefore?.has(atom.start) === true) {
+          appendItems(
+            current,
+            indentedLines(
+              source,
+              previous.end,
+              atom.start,
+              indentation.continuation,
+            ),
           )
-        ) {
-          current.push(
-            printAsWritten(source, previous.end, lastBreak + 1),
-            indentation.statement,
-          )
-        } else current.push(printAsWritten(source, previous.end, atom.start))
-        current.push(atom.doc ?? printAsWritten(source, atom.start, atom.end))
+        } else {
+          const lastBreak = source.text.lastIndexOf("\n", atom.start - 1)
+          if (
+            depth !== undefined &&
+            lastBreak >= previous.end &&
+            [...source.text.slice(lastBreak + 1, atom.start)].every(
+              (character) => character === " " || character === "\t",
+            )
+          ) {
+            current.push(
+              printAsWritten(source, previous.end, lastBreak + 1),
+              depth,
+            )
+          } else current.push(printAsWritten(source, previous.end, atom.start))
+        }
+        current.push(printAtomText(source, atom))
         currentEndsWithWhitespace = endsWithSpaceOrTab(text)
         previous = atom
         continue
@@ -570,12 +708,19 @@ export function printAtoms(
           (braces.closing === undefined || atom.start <= braces.closing)
         const keepsBreaks = layout.keptBreaksBefore?.has(atom.start) === true
         const blankLimit = layout.blankLineLimits?.get(atom.start)
+        // A `;` that the line rule ignores before the `}` that the layout
+        // breaks before stays on the line of the text, with the directives of
+        // its run: the rule reads it only on that line.
+        const endsTextLine =
+          atom.start === braces?.closing &&
+          gap.leading?.absentItems?.some((item) => item.isSemicolon) === true
+        const leading = endsTextLine ? null : gap.leading
         // A directive before the `}` on its line stands on a line of its own,
         // as a line of the block, and the `}` on the line after it. Its line
         // takes the empty lines of a line of the block, not those before the
         // `}`.
         const followsDirective =
-          atom.start === braces?.closing && gap.leading !== null
+          atom.start === braces?.closing && leading !== null
         const stretches = gap.lines.length + (followsDirective ? 2 : 1)
         const closedStretch =
           layout.statementEndingGapsBefore?.has(atom.start) === true
@@ -585,6 +730,26 @@ export function printAtoms(
           current = [withTrailing(current, gap.trailing)]
           currentEndsWithWhitespace = gap.trailing.endsWithWhitespace
           gapOffset = gap.trailing.range[1]
+        }
+        if (endsTextLine && gap.leading !== null) {
+          // Printed as where the `}` stays on the line, so the whitespace
+          // before such a `;` is left out; the line break after it takes a
+          // space that stands before the `}` there.
+          const absent =
+            gap.trailing === null && gap.lines.length === 0
+              ? printAbsentItems(
+                  source,
+                  previous.end,
+                  atom.start,
+                  gap.leading,
+                  layout.rules.get(atom.start),
+                )
+              : null
+          current =
+            absent === null
+              ? [withTrailing(current, gap.leading)]
+              : [current, absent.doc]
+          gapOffset = gap.leading.range[1]
         }
         for (const [index, line] of gap.lines.entries()) {
           const limit =
@@ -599,7 +764,13 @@ export function printAtoms(
           // is, so the level inside the braces is part of it.
           const triviaIndentation = atom.atFirstColumn
             ? ""
-            : (alignedIndentation ?? indentation.trivia)
+            : (alignedIndentation ??
+              (line.startsWithCommentLine
+                ? undefined
+                : indentation.otherTriviaLines) ??
+              (layout.triviaAtStatementIndentation === true
+                ? indentation.statement
+                : indentation.trivia))
           breakCurrentLine(
             line.blankBefore && limit !== 0,
             false,
@@ -614,7 +785,15 @@ export function printAtoms(
           currentWrittenBreak = keepsBreaks
             ? literalBreaksBetween(source, gapOffset, line.run.range[0], limit)
             : undefined
-          current = [line.run.doc]
+          // A line of directives in a gap that ends a statement is empty once
+          // mermaid.js removes them, unless whitespace stands on it: where the
+          // indentation is empty, it takes one space (docs/requirement.md,
+          // Styles and classes; docs/state.md, Composite states).
+          const leftEmpty =
+            closedStretch !== undefined &&
+            index >= closedStretch &&
+            (triviaIndentation ?? indentation.continuation) === ""
+          current = leftEmpty ? [" ", line.run.doc] : [line.run.doc]
           currentEndsWithWhitespace = line.run.endsWithWhitespace
           gapOffset = line.run.range[1]
         }
@@ -650,7 +829,7 @@ export function printAtoms(
           )
           // Nothing follows the directive on its line, so it takes no space
           // after it.
-          const directiveLine = beforeLineBreak(gap.leading)
+          const directiveLine = beforeLineBreak(leading.standingApart())
           current = [directiveLine.doc]
           currentEndsWithWhitespace = directiveLine.endsWithWhitespace
         }
@@ -662,16 +841,18 @@ export function printAtoms(
           lineIndentation,
           insideBraces && atom.start !== braces?.closing,
         )
+        // A line that the layout breaks before has no written line break to
+        // copy, and takes one, as the kept lines after it do.
         currentWrittenBreak = keepsBreaks
-          ? literalBreaksBetween(
+          ? (literalBreaksBetween(
               source,
               gapOffset,
-              gap.leading?.range[0] ?? atom.start,
+              leading?.range[0] ?? atom.start,
               limit,
-            )
+            ) ?? [builders.literalline])
           : undefined
-        if (!followsDirective && gap.leading !== null)
-          current = [withLeading(gap.leading, "")]
+        if (!followsDirective && leading !== null)
+          current = [withLineStart(leading, "")]
       } else {
         const inline = inlineAtomGap(source, layout, previous, atom, gap)
         if (inline !== null) {
@@ -698,16 +879,15 @@ export function printAtoms(
               (gap.trailing === null
                 ? gap.leading.spaceBefore
                 : gap.trailing.spaceAfter)
+            const run = spaced ? gap.leading.standingApart() : gap.leading
             const leading =
-              after === undefined
-                ? gap.leading
-                : { ...gap.leading, spaceAfter: after }
+              after === undefined ? run : { ...run, spaceAfter: after }
             current = [current, spaced ? " " : "", withLeading(leading, "")]
           }
         }
       }
     }
-    current.push(atom.doc ?? printAsWritten(source, atom.start, atom.end))
+    current.push(printAtomText(source, atom))
     currentEndsWithWhitespace = endsWithSpaceOrTab(text)
     previous = atom
   }
@@ -729,6 +909,34 @@ export function printAtoms(
     }),
     endsWithWhitespace: lines[lines.length - 1].endsWithWhitespace,
   }
+}
+
+/**
+ * What is printed for an atom: its doc, or its text, with a space between the
+ * directives that `findDirectiveSpacesBeforeColon` sets apart.
+ */
+function printAtomText(source: Source, atom: Atom): Doc {
+  // A doc without edits holds no text of the atom as written.
+  const spaces =
+    atom.doc !== undefined && atom.edits === undefined
+      ? []
+      : findDirectiveSpacesBeforeColon(source, atom.start, atom.end).filter(
+          // Some layouts have put their own space there.
+          (offset) =>
+            atom.edits?.some(
+              ({ range }) => range[0] === offset && range[1] === offset,
+            ) !== true,
+        )
+  if (spaces.length === 0)
+    return atom.doc ?? printAsWritten(source, atom.start, atom.end)
+  const edits: TextEdit[] = [
+    ...(atom.edits ?? []),
+    ...spaces.map((offset): TextEdit => ({
+      range: [offset, offset],
+      replacement: " ",
+    })),
+  ].sort((a, b) => a.range[0] - b.range[0] || a.range[1] - b.range[1])
+  return printWithEdits(source, [atom.start, atom.end], edits)
 }
 
 /** A line of a statement, and whether it starts at the statement's indentation. */
@@ -769,6 +977,8 @@ function inlineAtomGap(
         atLineEnd: false,
         textStart,
         dropsSeparators: layout.droppedSeparatorGaps?.has(atom.start) === true,
+        spacedInRuleStretch:
+          layout.spacedInRuleStretches?.has(atom.start) === true,
       },
     )
   }
@@ -776,8 +986,19 @@ function inlineAtomGap(
   const written = source.text.slice(previous.end, atom.start)
   if (keepsSeparatorGap(source, layout, previous.end, atom))
     return { doc: written }
-  // Inside a stretch of the line rule, keep whether whitespace was written.
-  const whitespace = isInsideStyleRuleStretch(source, previous.end, atom.start)
+  // Directives that touch each other can be parts of their own, as after the
+  // name of an agentflow heading.
+  if (written === "" && takesSpaceBetweenDirectives(source, atom.start))
+    return { doc: " ", spaced: true }
+  // Inside a stretch of the line rule, keep whether whitespace was written,
+  // but for a gap of `spacedInRuleStretches` that the rule does not need so.
+  const keepsWritten = keepsRuleStretchWhitespace(
+    source,
+    previous.end,
+    atom.start,
+    layout.spacedInRuleStretches?.has(atom.start) === true,
+  )
+  const whitespace = keepsWritten
     ? written === ""
       ? ""
       : " "

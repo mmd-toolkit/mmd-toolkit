@@ -56,7 +56,7 @@ Prettier は行末の空白とタブを除きます。
 指令は見出しを読む前に取り除かれます（`ishikawa-beta-beta` は、
 見出し `ishikawa-beta` と根 `-beta` です）。
 その `-beta` の根を短い見出しに直接つなぐと、図が変わるためです。
-ノードの字下げを書かれたままにするか、ディレクティブが根に接するか、
+ノードの字下げを書かれたままにするか、
 閉じていないディレクティブが次の行をつなぐことで、根が見出しの行に残る場合は、
 見出しも書かれたままにします。
 根の `-beta` が接したまま見出しを短くすると、
@@ -115,14 +115,15 @@ Prettier が YAML の入れ子の対応の行を印字する形です。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-コメントを終わらせる区切り文字と同じ行で、その後に続くノードは、
-通常の規則に従います。
-根がそのように続く場合は、図全体が通常の規則に従います。
-対象にする版はどれもそのような根を拒否するため、
-字下げは図に影響しません（詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照）。
+ノード（根を含みます）の前でコメントを終わらせる U+2028 か U+2029 は、
+そのノードの前に書かれた文字の 1 つに数えます。
 
+[test: ishikawa: ls-comment-kept-indentation-node-after-separator]
+[test: ishikawa: ps-comment-kept-indentation-node-after-separator]
+[test: ishikawa: ls-comment-kept-indentation-root-after-separator]
+[test: ishikawa: ps-comment-kept-indentation-root-after-separator]
+[test: ishikawa: ls-comment-line-kept-indentation-node-after-separator]
+[test: ishikawa: ls-comment-kept-indentation-node-after-separator-directive]
 [test: ishikawa: header-spaced-directive-comment-ls]
 [fixture: ishikawa/indentation/indent-clamped]
 [fixture: ishikawa/indentation/indent-depth]
@@ -241,11 +242,13 @@ Prettier がブロックの中の行を印字する形です。
 [fixture: ishikawa/root-indentation/root-column-one]
 [fixture: ishikawa/root-indentation/root-zero-alternative]
 
-子孫は独立して木の深さを使い、
-見出しとディレクティブの組として保つ根はその接続を保ちます。
+節を深さで印字するとき、子孫は独立して木の深さを使います。
+見出しに接するディレクティブは、
+見出しに付いたままです（[Standalone directives](#standalone-directives)
+を参照）。
 根のない本文のコメントとディレクティブも、同じ本文の深さを使います。
 
-[fixture: ishikawa/standalone-directives/directive-header-touch-root]
+[fixture: ishikawa/standalone-directives/header-touching-directive]
 
 [fixture: ishikawa/root-indentation/rootless-comment]
 [fixture: ishikawa/root-indentation/rootless-directives]
@@ -434,15 +437,19 @@ Prettier は `root:\n # c\n child: 1\n # tail\n` のコメントと子の行を�
 空白で離れた根を次の行へ移します。
 根の字下げは親を決めないため、
 根を見出しのディレクティブの下へ移しても読みは変わりません。
-見出しに接するディレクティブは、同じ行の根があってもなくても、
-接したままにします。
-対象にするどの版でも、
-見出しの後に空白とディレクティブを置く形を拒否するためです（詳しくは
+見出しの行かその下にノードがある図では、
+見出しに接するディレクティブは接したままにします。
+ノードの行の前で、見出しの後に空白とディレクティブを置く形を、
+対象にするどの版も拒否するためです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 一方、[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 末尾のディレクティブの前に空白 1 つを与えます。
 Prettier は `x = 1;/*c*/` を `x = 1; /*c*/` と印字します。
+ノードのない図では、この空白を置きます。
+
+[fixture: ishikawa/standalone-directives/header-only-directive-spaced]
+
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
 Prettier にない種類の隙間を、ほかの図がその隙間に印字する形にします。
 根は、flowchart や ER 図の見出し行の文と同じく、
@@ -482,12 +489,18 @@ Prettier にない種類の隙間を、ほかの図がその隙間に印字す�
 
 [fixture: ishikawa/standalone-directives/header-touching-prefix-spaced-directive]
 
-根に接するディレクティブは、書かれた見出しと根の組全体を保ちます。
+根の本文に接するディレクティブは、根と一緒に見出しの下の行へ移します。
+これは、ディレクティブがないときに根を下へ移すのと、同じ形です。
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、この形を与えます。
+節点の字下げを保つ図（[字下げ](#indentation)）では、
+根とディレクティブは見出しの行に残します。
 
 [fixture: ishikawa/standalone-directives/directive-header-touch-root]
 [fixture: ishikawa/standalone-directives/header-directive-touching-root]
 [fixture: ishikawa/standalone-directives/header-two-directives-touching-root]
+[fixture: ishikawa/standalone-directives/header-touching-directive-then-directive-touching-root]
 [fixture: ishikawa/standalone-directives/header-root-touching-directive-kept]
+[fixture: ishikawa/standalone-directives/header-directive-touching-root-irregular-kept]
 
 同じ行に根がなければ、ディレクティブとコメントは見出しとの接続を保ちます。
 仕様の `div-` 入力も同じです。
@@ -512,7 +525,8 @@ U+2028、U+2029、そのほかの仕様の空白文字）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを、空白 1 つにします。
 Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
-接する 2 つのディレクティブは接したままです。
+接する 2 つのディレクティブの間にも空白を 1 つ置きます（詳しくは
+[互いに接するディレクティブ](./compatibility.ja.md#互いに接するディレクティブ)）。
 ディレクティブに接するコメントも、前に空白を 1 つ置きます。
 例外はヘッダーの行だけです。
 隙間に U+2028 か U+2029 があり、行がコメントで終わるときは、ほかの隙間も含めて、
@@ -600,6 +614,10 @@ Prettier は、ブロックコメントの内部を書かれたまま印字し�
 ディレクティブを含むリテラルでは、ディレクティブの外の空白とタブの連なりは、
 ディレクティブの隣のものも空白 1 つにして印字し、
 接しているディレクティブは接したままにします。
+ただし行を終えるディレクティブは、
+前に空白 1 つを置きます（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
 mermaid.js はリテラルを読む前にディレクティブを除き、
 残った連なりを空白 1 つに描くためです。
 ディレクティブの中身は書かれたまま残します。
@@ -619,6 +637,13 @@ mermaid.js はリテラルを読む前にディレクティブを除き、
 を参照）。
 その宣言の下では、
 `%%{init: {}}%% A  b  c` と `A  b %%{init: {}}%%` は変えません。
+U+2028 か U+2029 が切るディレクティブの前の空白は、
+`white-space` の宣言がなければ、
+ここでも 1 つで印字します（詳しくは
+[改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
+を参照）。
+
+[test: a run before a cut directive in a root of an ishikawa diagram]
 
 [fixture: ishikawa/inline-directives/directive-gap-trim-unsafe]
 [fixture: ishikawa/inline-directives/directive-single-space-gaps]
@@ -655,6 +680,8 @@ mermaid.js はリテラルを読む前にディレクティブを除き、
 隙間は収まる間は保ち、超える分は最後の隙間から順に短くします。
 残りを最初のディレクティブの前に、設定の文字で補います。
 複数行の内容と継続列は保ちます。
+書かれた字下げを保つ図（[字下げ](#indentation)）では、
+代わりに書かれた文字数を保ちます。
 
 [fixture: ishikawa/inline-directives/directive-leading]
 [fixture: ishikawa/inline-directives/directive-leading-wide]
@@ -664,6 +691,7 @@ mermaid.js はリテラルを読む前にディレクティブを除き、
 [test: ishikawa: ps-comment-leading-directive-kept-zero]
 [test: ishikawa: leading-directive-in-joining-region]
 [test: ishikawa: joining-region-does-not-count-indentation]
+[test: ishikawa: ls-comment-kept-indentation-node-after-separator-directive]
 
 入力（エスケープ表記）:
 
@@ -695,6 +723,22 @@ Prettier は行末の空白とタブを除きます。
 後ろにコメントが続く U+2028 と U+2029 は、
 コメントとの間にほかの空白があるときも残します。
 その文字からコメントの行が始まるからです。
+コメント行の後、テキストの終わりまでがコメント行と空白だけの行のときは、
+残さずに落とし、コメント行は自分の行に置きます。
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+の節のとおりです。
+
+[test: ishikawa: ls-comment-line-that-nothing-follows]
+[test: ishikawa: ls-comment-line-and-a-line-of-spaces-at-the-end]
+[test: ishikawa: blanks-at-the-end-of-a-joined-line]
+[test: ishikawa: ps-comment-line-that-nothing-follows]
+[test: ishikawa: two-comment-lines-that-nothing-follows]
+[test: ishikawa: directive-before-the-ls-of-a-last-comment]
+[test: ishikawa: directive-before-the-ps-of-a-last-comment]
+[test: ishikawa: ls-comment-line-before-an-empty-line-and-a-node]
+[test: ishikawa: blanks-before-the-separator-of-a-last-comment]
+[test: ishikawa: tab-before-the-separator-of-a-last-comment]
+[test: ishikawa: blanks-after-an-unclosed-directive-before-a-last-comment]
 
 [fixture: ishikawa/trailing-whitespace/trailing-colon-dropped]
 [fixture: ishikawa/trailing-whitespace/trailing-kept-semicolon]
@@ -1209,18 +1253,27 @@ LF は [物理行](#physical-lines) の規則で、普通の節点の行を分�
 [corpus fixture: ishikawa/div-header-ls-line-node]
 [corpus fixture: ishikawa/div-header-ps-line-node]
 
-図コメントを終える区切り文字は保ち、
-次の節点の深さによる字下げに 1 文字として数え、残りだけ補います。
-Mermaid は図コメントを終える U+2028 と U+2029 を、
-次の節点の字下げの 1 文字として数えるので、
-印字する合計は節点の深さによる字下げでなければなりません。
-合計が浅いと、節点は直前の原因の子ではなく兄弟になり、
+図コメントを終える U+2028 と U+2029 は、改行として印字します。
+コメントはそこで改行と同じに終わり、改行は目に見えます。
+区切り文字は、エディタによって隙間、記号、何もなし、のどれにも表示されます。
+mermaid.js は区切り文字を次の節点の字下げの 1 文字として数えるので、
+節点は深さによる字下げの全体で印字します。
+字下げが浅いと、直前の原因の子は、その原因の兄弟になり、
 対象にするどの版でも図が変わります（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-LF に置き換えても木は保てますが、区切りを保ちます。
-LF のコメント終端は新しい行を始め、字下げの文字としては数えません。
+書かれた字下げを保つ図（[字下げ](#indentation)）では、
+mermaid.js が数える文字数を保ちます。
+区切り文字の分として書かれた字下げの前に空白を 1 つ置き、
+ディレクティブで始まる節点の前では、設定の文字で数を補います。
+区切り文字の後の空行は、改行で終わるコメントの後と同じく、
+1 つの空行として印字します。
 
+[test: ishikawa: ps-comment-kept-indentation]
+[test: ishikawa: ls-comment-kept-indentation-tab]
+[test: ishikawa: ls-comment-kept-indentation-directive]
+[test: ishikawa: ls-comment-kept-indentation-directive-tabs]
+[test: ishikawa: ls-comment-kept-indentation-zero]
 [fixture: ishikawa/line-separators/lf-comment-boundary]
 [test: ishikawa: ls-comment-boundary] [test: ishikawa: kept-comment-ls-before]
 [test: ishikawa: kept-comment-ps-after]
@@ -1244,6 +1297,31 @@ LF のコメント終端は新しい行を始め、字下げの文字として�
 [corpus fixture: ishikawa/div-header-comment-ls-node]
 [corpus fixture: ishikawa/div-header-comment-ps-node]
 
+区切り文字と次の節点の間に、
+mermaid.js が行ごと取り除くコメント（`%%` だけのものと `%%{` で始まるものを除く
+`%%` のコメント）があるときは、同じ行でも後の行でも、区切り文字を残します。
+mermaid.js はそのコメントを後の改行ごと取り除くので、
+次の節点は区切り文字の続きになり、そこに改行を置くと、
+その節点の字下げが変わります。
+このときも区切り文字は字下げの 1 文字に数えられるので、
+節点は深さによる字下げより 1 文字少なく印字し、
+書かれた字下げを保つ図では書かれた字下げのまま印字します。
+
+[test: ishikawa: ps-comment-before-bare-comment]
+[test: ishikawa: ps-comment-before-braces-comment]
+[test: ishikawa: ls-comment-line-after-separator]
+[test: ishikawa: ps-comment-line-after-separator-deeper]
+[test: ishikawa: ls-comment-line-after-separator-next-line]
+[test: ishikawa: ls-comment-line-after-separator-directive]
+[test: ishikawa: ls-comment-line-after-separator-semicolon]
+[test: ishikawa: ls-comment-line-after-separator-before-root]
+[test: ishikawa: ps-comment-line-after-separator-tabs]
+[test: ishikawa: ls-comment-line-after-separator-zero]
+[test: ishikawa: ls-comment-line-after-separator-kept-indentation]
+[test: ishikawa: ls-comment-line-after-separator-kept-indentation-directive]
+[test: ishikawa: ls-comment-before-bare-comment]
+[test: ishikawa: ls-comment-before-braces-comment]
+
 共通コメント領域が飲み込む接尾部と結合は、領域全体を保ちます。
 mermaid.js は、そうした領域を改行まで、コメント行として取り除きます。
 そのため、領域の中の U+2028 か U+2029 とその後ろはコメントの本文で、
@@ -1253,29 +1331,30 @@ Prettier は JavaScript と CSS のブロックコメントの中の U+2028 を�
 領域が結合する行は、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 の節のとおりに印字します。
-保持区間は実際のコメント終端でだけ切り、
+保持区間は実際のコメント終端と、
+後ろがコメント行と空白だけの行になるコメント行の、
+U+2028 か U+2029 の手前でだけ切り、
 完全なテキストやディレクティブの内部の区切り文字では切りません。
 そのようなコメントを終える U+2028 の代わりに改行を置くと、
 そのテキストを受け付ける対象の版では、描く図が変わります。
 
+[test: ishikawa: separator-after-a-braced-comment-before-a-last-comment]
 [test: ishikawa: ls-common-swallows]
 [corpus fixture: ishikawa/div-header-inline-comment-ls-node]
 [corpus fixture: ishikawa/div-header-inline-comment-ps-node]
 [test: ishikawa: common-joined-terminal-spaces]
 
-最初の節点の前で、図のコメントを終える LS や PS に続く 2 つの LF は、
-書かれたまま保ちます。
-Mermaid がコメントと空行を組み合わせる読み方を保つためです。
-
 [test: ishikawa: ls-comment-two-lf-before-root]
 [test: ishikawa: ps-comment-two-lf-before-root]
+[test: ishikawa: joining-region-does-not-count-indentation]
+[test: ishikawa: leading-directive-in-joining-region]
 
 入力と出力（エスケープ表記）:
 
 ```json
 {
   "input": "ishikawa\nR\n A\n%%{}%%\u2028  B",
-  "output": "ishikawa\n  R\n    A\n      %%{}%%\u2028     B\n"
+  "output": "ishikawa\n  R\n    A\n      %%{}%%\n      B\n"
 }
 ```
 

@@ -19,17 +19,18 @@ import {
   addEdgeIdAfterDataBlockRules,
   addLinkRules,
   addShapeRules,
-  breaksBetweenParts,
   addBlankCallbackRule,
+  readCallbackArguments,
+  startClickLinesAtFirstColumn,
   findGraphAccessibilityJoins,
   layoutGraphAccessibility,
+  addGraphColonRules,
 } from "./graph-layout.ts"
 import { endsWithUnit } from "./graph-units.ts"
 import {
   findAgentflowCompleteKeptLines,
   findAgentflowKeptLines,
 } from "./agentflow-kept-lines.ts"
-import { makesDirectionLine } from "./graph-kept-lines.ts"
 import type { DiagramStatements, StatementListsOf } from "./data-blocks.ts"
 import {
   findLineStartBetween,
@@ -54,22 +55,27 @@ import {
   findStatementBefore,
   isDroppedBeforeComment,
   isUnclosedDirective,
+  findGapLineEnd,
   readGapElement,
+  takesSpaceAtLineEnd,
 } from "./gap.ts"
 import type { ItemRun } from "./gap.ts"
 import {
   endsEntityName,
-  holdsJoiningRegion,
+  findCommentAfter,
+  isBeforeHeadingSuffix,
   isDroppedSemicolon,
   isIgnoredByLineRule,
   keepsStyleTerminator,
   lineEndOf,
   lineStartOf,
   nodesAt,
+  printedIgnoredSemicolonsOf,
 } from "./kept-lines.ts"
 import {
   findClosedDirectiveRangeStartingAt,
   findDirectiveEndingAt,
+  findDirectiveRangesBetween,
   findFirstIndex,
   findSeparatorGapAround,
   findTokensBetween,
@@ -78,9 +84,12 @@ import {
   isHeldByComment,
 } from "./source.ts"
 import type { Source } from "./source.ts"
+import { findRespellings } from "./spelling.ts"
 import {
   normalizeBlankLabels,
   normalizeCallArguments,
+  findCallTriviaStretches,
+  type CallArguments,
   normalizeStyleList,
   readsSpaceBefore,
 } from "./statement-rules.ts"
@@ -108,7 +117,7 @@ export const agentflowValueNodeTypes: ReadonlySet<Node["type"]> = new Set([
   "AgentflowIgnoredText",
 ])
 
-/** Common atom construction; joins removed by preprocessing remain written. */
+/** Common atom construction. */
 function layoutRange(
   source: Source,
   start: number,
@@ -117,14 +126,13 @@ function layoutRange(
   kept: readonly Atom[],
   rules: ReadonlyMap<number, GapRule>,
 ): AtomLayout {
-  if (holdsJoiningRegion(source, start, end)) return keptAsWritten(start, end)
   const atoms = collectAtoms(source, start, end, values, kept)
   normalizeBlankLabels(source, atoms, values)
   return {
     atoms,
     rules,
     outdented: new Set(),
-    lineBreaks: "kept",
+    lineBreaks: "joined",
   }
 }
 
@@ -140,18 +148,6 @@ export function layoutContainerHeader(
 ): AtomLayout {
   if (node.type === "AgentflowGlobalStatement" || node.name === null) {
     return layoutRange(source, node.range[0], end, [], [], new Map())
-  }
-  // A heading whose title would make a direction line stays as written (see
-  // `makesDirectionLine`).
-  if (
-    findAgentflowKeptLines(source).verbatim.has(
-      lineStartOf(source, node.range[0]),
-    ) &&
-    findTriviaBetween(source, node.range[0], end).some((item) =>
-      makesDirectionLine(source, item),
-    )
-  ) {
-    return keptAsWritten(node.range[0], end)
   }
   const name = node.name
   const textEnd = findNameTextEnd(source, ...name.range)
@@ -199,6 +195,26 @@ export function layoutContainerHeader(
       } else {
         while (nameEnd > nameStart && isWhitespace(source.text[nameEnd - 1]))
           nameEnd--
+        // A `;` that the line rule ignores is no text of the name, so that the
+        // directives before it end the name, as they do once it stands apart.
+        // One that is printed stands against them, and the title or the data
+        // block against it. It can stand outside the range of the name, and so
+        // can the last of the directives before it.
+        const suffixStart = findSuffixStart(source, node, name)
+        const beforeSuffix = readNameBeforeIgnoredSemicolons(
+          source,
+          nameStart,
+          suffixStart,
+        )
+        for (let at = beforeSuffix.end; at < suffixStart; at++) {
+          if (!printedIgnoredSemicolonsOf(source).has(at)) continue
+          keptSemicolons.push({ start: at, end: at + 1 })
+          rules.set(suffixStart, "none")
+        }
+        nameEnd =
+          keptSemicolons.length > 0
+            ? beforeSuffix.end
+            : readNameBeforeIgnoredSemicolons(source, nameStart, nameEnd).end
         endingDirectives = endsOnItsLine
           ? findEndingDirectives(source, nameStart, nameEnd)
           : []
@@ -210,8 +226,9 @@ export function layoutContainerHeader(
         )
       }
     } else if (!trivia.some((item) => item.range[0] >= nameStart)) {
-      // At the end of the heading only the spaces and tabs go: U+2028 and
-      // U+2029 are characters of the text there.
+      nameEnd = findNameEndAtLineEnd(source, nameStart, nameEnd)
+      // Elsewhere only the spaces and tabs go: U+2028 and U+2029 are characters
+      // of the text there.
       // An ignored `;` goes with the spaces and tabs around it, unless it
       // stays. The spaces and tabs before an unclosed directive stay where no
       // such `;` is among them (docs/agentflow.md, Names and headings).
@@ -221,6 +238,9 @@ export function layoutContainerHeader(
         isBeforeUnclosedDirective(source, name.range[1])
       if (!staysAsWritten) nameEnd = before.end
       appendItems(keptSemicolons, before.kept)
+      // Whitespace that stood before a dropped `;` ends the name now.
+      if (!staysAsWritten && before.kept.length === 0)
+        nameEnd = findNameEndAtLineEnd(source, nameStart, nameEnd)
       // A retained separator must stay apart from an entity-shaped name end:
       // removing the gap would form an entity (common.md, Entities;
       // docs/agentflow.md, Names and headings). The directives after the name
@@ -340,8 +360,26 @@ export function layoutContainerHeader(
     }
   }
   for (const semicolon of keptSemicolons) rules.set(semicolon.start, "none")
-  if (node.title !== null) addHeadingTitleRules(source, node.title, rules)
+  const closers = new Set<number>()
+  if (node.title !== null)
+    addHeadingTitleRules(source, node.title, rules, closers)
   const nameAtom = { start: nameStart, end: nameEnd }
+  // The directives that end the line of the heading without what is left out
+  // after them take one space before them, as on the line that is printed.
+  const ending = endingDirectives.at(0)
+  if (
+    ending !== undefined &&
+    endsHeading &&
+    keptSemicolons.length === 0 &&
+    trailingDirectives.length === 0 &&
+    findCommentAfter(source, name.range[1])?.crossesLineBreak !== false &&
+    takesSpaceAtLineEnd(
+      source,
+      { range: [ending.start, ending.end] },
+      { statement: node, opensBlock: true },
+    )
+  )
+    rules.set(ending.start, "space")
   const headingAtoms = [
     nameAtom,
     ...endingDirectives,
@@ -394,12 +432,15 @@ export function layoutContainerHeader(
   )
   return {
     ...layout,
+    outdented: closers,
     omittedRanges: findTokensBetween(source, node.range[0], end)
       .filter(
         (token) =>
           token.type === "IgnoredSemicolon" &&
           (read.has(token.range[0]) ||
-            isReadOnSplitLine(source, token.range[0])),
+            isReadOnSplitLine(source, token.range[0]) ||
+            (isBeforeHeadingSuffix(source, token.range[0]) &&
+              isDroppedSemicolon(source, token.range[0]))),
       )
       .map((token) => token.range),
     atoms: layout.atoms.filter(
@@ -481,6 +522,24 @@ function findDirectivesClosingLine(
       findTriviaBetween(source, start, position).length === 0)
     ? closing
     : []
+}
+
+/**
+ * The end of the name of a flow or a connector that runs from `start` to `end`,
+ * without the whitespace at it where nothing is printed after the name on its
+ * line: a U+2028 or a U+2029 there reads as a space does (docs/agentflow.md,
+ * Names and headings). A name of whitespace only keeps its end.
+ */
+export function findNameEndAtLineEnd(
+  source: Source,
+  start: number,
+  end: number,
+): number {
+  const textEnd = start + source.text.slice(start, end).trimEnd().length
+  // The line after the name is read only where there is whitespace to leave
+  // out, so that many names on a line do not each read the rest of it.
+  if (textEnd === start || textEnd === end) return end
+  return readNameGap(source, end) === null ? textEnd : end
 }
 
 /**
@@ -1221,6 +1280,28 @@ function findNameTextEnd(
 export const agentflowDropsSeparatorsBeforeComments = true
 
 /**
+ * Whether a click statement holds an erased `click`: mermaid.js rejects the
+ * text if the line right after it holds a statement, the `end` of a container,
+ * or whitespace only, unless one whitespace character, or one whitespace
+ * character and a `;`, ends the statement on its line. It removes a directive
+ * and a closed empty description block before it reads the lines, so a line of
+ * only a directive or of only such a block that stands indented right after it
+ * would be a line of whitespace only (docs/agentflow.md, Click statements).
+ */
+export function holdsErasedClick(statement: AgentflowStatement): boolean {
+  switch (statement.type) {
+    case "AgentflowClickUrlStatement":
+      return [...statement.textBeforeUrl, ...statement.textBeforeTooltip].some(
+        (text) => text.kind === "click",
+      )
+    case "AgentflowClickCallbackStatement":
+      return statement.textBeforeTooltip.some((text) => text.kind === "click")
+    default:
+      return false
+  }
+}
+
+/**
  * Whether the printer drops a statement of the list that the diagram holds: a
  * `;` of its own, which adds no meaning, unless a style terminator on a later
  * line still ends the style before a removed comment (docs/agentflow.md,
@@ -1529,6 +1610,10 @@ function readNameGap(
     offset,
     lineEnd,
   )
+  // A title or a data block can follow the name before the next statement. No
+  // run of a gap holds it, and the answer is that of a line that is not kept.
+  if (findGapLineEnd(source, offset, next ?? lineEnd) === undefined)
+    return undefined
   return readInlineRun(source, offset, next ?? lineEnd, {
     atLineStart: false,
     atLineEnd: next === undefined,
@@ -1948,6 +2033,8 @@ function addClickKeptStretches(
   end: number,
   kept: Atom[],
   rules: Map<number, GapRule>,
+  closers: Set<number>,
+  args: CallArguments | null,
 ): void {
   const idsStart = expectToken(
     findStructuralToken(
@@ -1961,22 +2048,29 @@ function addClickKeptStretches(
     statement.type === "AgentflowClickCallbackStatement"
       ? addBlankCallbackRule(source, statement, rules)
       : null
-  if (parentheses === null) {
-    keepWithSeparatorGaps(source, { start: idsStart, end }, kept, rules)
+  // Blank parentheses are left out of what is kept, so that they can touch.
+  let start = idsStart
+  if (parentheses !== null) {
+    keepWithSeparatorGaps(
+      source,
+      { start, end: parentheses.opening.range[1] },
+      kept,
+      rules,
+    )
+    start = parentheses.closing.range[0]
+    // A `)` that starts a line closes the bracket.
+    closers.add(start)
+  }
+  const call = args === null ? [] : (findCallTriviaStretches(args) ?? [])
+  if (call.length < 2) {
+    keepWithSeparatorGaps(source, { start, end }, kept, rules)
     return
   }
-  keepWithSeparatorGaps(
-    source,
-    { start: idsStart, end: parentheses.opening.range[1] },
-    kept,
-    rules,
-  )
-  keepWithSeparatorGaps(
-    source,
-    { start: parentheses.closing.range[0], end },
-    kept,
-    rules,
-  )
+  // Comments or directives on lines of their own split the arguments.
+  const last = call.at(-1)!
+  keepWithSeparatorGaps(source, { start, end: call[0].end }, kept, rules)
+  appendItems(kept, call.slice(1, -1))
+  keepWithSeparatorGaps(source, { start: last.start, end }, kept, rules)
 }
 
 /**
@@ -2010,8 +2104,8 @@ function splitAtTabGaps(
  * Splits the last atom of a style statement before its first style where a
  * directive stands there, so that the directive has a space on each side, as in
  * flowchart. A space before the `fill` of a numbered `linkStyle`, or before the
- * `stroke:` of a `linkStyle`, changes the figure, so such a statement stays as
- * written (docs/agentflow.md, Single space gaps).
+ * `stroke:` of a `linkStyle`, changes the figure, so whether there is one there
+ * stays as written (docs/agentflow.md, Single space gaps).
  */
 function splitAfterDirective(
   source: Source,
@@ -2055,9 +2149,11 @@ function splitAfterDirective(
 
 /**
  * Adds a stretch of a click statement that is printed as written, except that
- * a tab that is the whole gap between two tokens, and a gap of U+2028 or U+2029
- * before a string of the statement, are printed as one space
- * (`isSeparatorGapBeforeMark`; docs/sequence.md, Line separators).
+ * a tab that is the whole gap between two tokens and a gap of U+2028 or U+2029
+ * before a string of the statement are printed as one space
+ * (`isSeparatorGapBeforeMark`; docs/sequence.md, Line separators), and a gap
+ * with a line break between two tokens is a gap of the statement, so its lines
+ * are joined or kept as in the other statements.
  */
 function keepWithSeparatorGaps(
   source: Source,
@@ -2077,10 +2173,9 @@ function keepWithSeparatorGaps(
   ) {
     const token = tokens[index]
     const previous = tokens[index - 1].range[1]
-    if (
-      previous > start &&
-      source.text.slice(previous, token.range[0]) === "\t"
-    ) {
+    // Comments can stand in a gap with a line break; directives are tokens.
+    const gap = source.text.slice(previous, token.range[0])
+    if (previous > start && (gap === "\t" || gap.includes("\n"))) {
       kept.push({ start, end: previous })
       rules.set(token.range[0], "space")
       start = token.range[0]
@@ -2132,7 +2227,6 @@ export function layoutStatement(
   source: Source,
   written: SimpleStatement,
   end: number,
-  preservesDescriptionColumns: boolean,
   read?: ReadonlySet<number>,
 ): AtomLayout {
   const statement = endingAt(written, end)
@@ -2147,10 +2241,25 @@ export function layoutStatement(
   )
   if (accessibility !== null) return accessibility
   const rules = new Map<number, GapRule>()
+  const closers = new Set<number>()
   const kept: Atom[] = []
+  const call =
+    statement.type === "AgentflowClickCallbackStatement"
+      ? readCallbackArguments(source, statement)
+      : null
   switch (statement.type) {
     case "AgentflowClassStatement":
       splitAtTabGaps(source, { start, end }, end, kept, rules)
+      // The commas of the empty items of the list (see `findRespellings`).
+      replaceInAtoms(
+        source,
+        kept,
+        findTokensBetween(source, start, end)
+          .filter(
+            (token) => findRespellings(source).get(token.range[0])?.text === "",
+          )
+          .map((token) => ({ range: token.range, replacement: "" })),
+      )
       return { ...keptAsWritten(start, end), atoms: kept, rules }
     case "AgentflowStyleStatement":
     case "AgentflowClassDefStatement":
@@ -2188,27 +2297,30 @@ export function layoutStatement(
     }
     case "AgentflowClickUrlStatement":
     case "AgentflowClickCallbackStatement":
-      // Prefix nodes can straddle href or follow a second call. Their gaps and
-      // later physical columns belong to the authored click spelling; extra
-      // whitespace units can reject (diagrams/agentflow.md, Click, call, and href;
+      // Prefix nodes can straddle href or follow a second call. Their gaps
+      // belong to the authored click spelling; extra whitespace units can
+      // reject (diagrams/agentflow.md, Click, call, and href;
       // docs/agentflow.md, Click statements and Multiline statements and values).
-      if (breaksBetweenParts(source, statement, agentflowValueNodeTypes, [])) {
-        splitAtTabGaps(source, { start, end }, end, kept, rules)
-        return { ...keptAsWritten(start, end), atoms: kept, rules }
-      }
       // Only the ordinary gap after the first click keyword is exterior to
       // its ids, values and retained prefixes, and the whitespace between the
       // parentheses of a call with blank arguments, which mermaid.js reads as
       // no arguments.
-      addClickKeptStretches(source, statement, end, kept, rules)
+      addClickKeptStretches(source, statement, end, kept, rules, closers, call)
       break
     case "AgentflowEmptyStatement":
       return keptAsWritten(start, end)
     case "AgentflowAccTitleStatement":
     case "AgentflowAccDescrStatement":
       // One space on each side of a directive between the colon and the text,
-      // as the other diagram types print it (docs/agentflow.md, Accessibility).
-      if (statement.value !== null) rules.set(statement.value.range[0], "space")
+      // and before one between the keyword and the colon, as the other diagram
+      // types print it (docs/agentflow.md, Accessibility).
+      addGraphColonRules(
+        source,
+        statement,
+        end,
+        findAgentflowKeptLines(source),
+        rules,
+      )
       break
     case "AgentflowAccDescrBlockStatement":
       appendItems(kept, findAccDescrBlockStretches(source, statement))
@@ -2217,8 +2329,10 @@ export function layoutStatement(
       break
     case "AgentflowVertexStatement": {
       walk(statement, (node) => {
-        if (node.type === "AgentflowShape") addShapeRules(source, node, rules)
-        if (node.type === "AgentflowLink") addLinkRules(source, node, rules)
+        if (node.type === "AgentflowShape")
+          addShapeRules(source, node, rules, closers)
+        if (node.type === "AgentflowLink")
+          addLinkRules(source, node, rules, closers)
       })
       addEdgeIdAfterDataBlockRules(source, statement, rules)
       break
@@ -2236,12 +2350,27 @@ export function layoutStatement(
     source,
     start,
     end,
-    collectValueNodes(statement, agentflowValueNodeTypes),
+    // The arguments of a call are in the stretches of its click statement.
+    collectValueNodes(statement, agentflowValueNodeTypes).filter(
+      (value) =>
+        statement.type !== "AgentflowClickCallbackStatement" ||
+        value !== statement.arguments,
+    ),
     kept,
     rules,
   )
   const layout: AtomLayout = {
     ...ranged,
+    // The lines of an `accDescr` block are lines of its text. A direction line
+    // keeps the line break after a directive
+    // (docs/compatibility.md, Line breaks after a directive).
+    lineBreaks:
+      statement.type === "AgentflowAccDescrBlockStatement" ||
+      (statement.type === "AgentflowDirectionStatement" &&
+        findDirectiveRangesBetween(source, start, end).length > 0)
+        ? "kept"
+        : ranged.lineBreaks,
+    outdented: closers,
     joinedBefore: findGraphAccessibilityJoins(
       source,
       statement,
@@ -2256,17 +2385,25 @@ export function layoutStatement(
       ...layout,
       outdented: closing === null ? new Set() : new Set([closing]),
     }
-    return formatDescriptionBlock(
-      source,
-      statement,
-      descriptionLayout,
-      preservesDescriptionColumns,
-    )
+    return formatDescriptionBlock(source, statement, descriptionLayout)
   }
-  if (statement.type === "AgentflowClickCallbackStatement") {
+  if (
+    statement.type === "AgentflowClickCallbackStatement" ||
+    statement.type === "AgentflowClickUrlStatement"
+  ) {
     const atoms = [...layout.atoms]
-    normalizeCallArguments(source, atoms, statement.arguments?.range ?? null)
-    return { ...layout, atoms }
+    if (statement.type === "AgentflowClickCallbackStatement") {
+      normalizeCallArguments(source, atoms, call)
+    }
+    startClickLinesAtFirstColumn(source, statement, atoms)
+    if (call === null) return { ...layout, atoms }
+    // A `)` that starts a line, as after a comment line, closes the bracket,
+    // and stands at the level of the first line of the statement.
+    return {
+      ...layout,
+      atoms,
+      outdented: new Set([...layout.outdented, call.call[1] - 1]),
+    }
   }
   return layout
 }

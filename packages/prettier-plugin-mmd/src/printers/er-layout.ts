@@ -43,6 +43,7 @@ import {
   spansLinesThatCannotJoin,
   toAsciiLowerCase,
 } from "./layout.ts"
+import { printAsWritten } from "./lines.ts"
 import {
   followsSplitKeyword,
   holdsAttributeTildeBefore,
@@ -59,6 +60,7 @@ import {
   addClassListRules,
   classStatementRules,
   directionRules,
+  findStyleAtomEnd,
   printStyleUnitSpacing,
   styleStatementRules,
   styleUnitsCanCompact,
@@ -67,6 +69,7 @@ import {
 import {
   findFirstIndex,
   findStructuralToken,
+  findStructuralTokenEndingBefore,
   previousRead,
   findTokenEndingBefore,
   findTokensBetween,
@@ -224,10 +227,10 @@ function keepsDirectionLineAfter(source: Source, closing: Token): boolean {
 /**
  * Whether an entity statement has an attribute block whose `}` lies on a later
  * line than its `{`, after text that a joining region cuts: mermaid.js reads
- * the text up to the `{` as one line, which is printed as written, and the
- * attributes and the `}` lie outside that line, so they are printed as the
- * block of any entity, also where the entity stands after another statement on
- * the line (docs/er.md, Multi-line statements).
+ * the text up to the `{` as one line, which is printed as written up to the gap
+ * before the `{`, and the attributes and the `}` lie outside that line, so they
+ * are printed as the block of any entity, also where the entity stands after
+ * another statement on the line (docs/er.md, Multi-line statements).
  */
 export function isBlockAfterJoinedLine(
   source: Source,
@@ -267,10 +270,11 @@ export function isEmptyAttributeBlock(
 /**
  * The range before the `}` of an empty attribute block over several lines,
  * and whether its replacement starts with a line break. Spaces, tabs, and line
- * feeds between the braces become one line break: trailing whitespace and
- * empty lines do not decide why a stretch stays as written. Otherwise only
- * spaces and tabs before the `}` on its line are replaced, or null when another
- * character precedes it. Replacing this range aligns the `}` with the entity
+ * feeds, and every other whitespace character but U+2028 and U+2029, between
+ * the braces become one line break: whitespace and empty lines in a block do
+ * not decide why a stretch stays as written. Otherwise only spaces and tabs
+ * before the `}` on its line are replaced, or null when another character
+ * precedes it. Replacing this range aligns the `}` with the entity
  * (docs/er.md, Attribute blocks).
  */
 export function findEmptyBlockClosingGap(
@@ -287,7 +291,10 @@ export function findEmptyBlockClosingGap(
   const between = source.text.slice(opening.range[1], closing.range[0])
   if (
     [...between].every(
-      (character) => isSpaceOrTab(character) || character === "\n",
+      (character) =>
+        isWhitespace(character) &&
+        character !== "\u2028" &&
+        character !== "\u2029",
     )
   ) {
     return {
@@ -475,8 +482,8 @@ export function findSubgraphHeaderEnd(
 }
 
 /**
- * Whether a joining region joins the line that opens an attribute block, which
- * is then printed as written up to what follows its `{`.
+ * Whether a joining region joins the line that opens an attribute block, from
+ * the start of that line to the `{`.
  */
 export function opensJoinedLine(
   source: Source,
@@ -500,7 +507,17 @@ export function layoutBlockOpening(
   statement: ErEntityStatement,
   opening: Token,
 ): AtomLayout {
-  if (opensJoinedLine(source, statement, opening)) {
+  // On a line that a region joins, the name, the alias, and the classes are
+  // printed as written: the whitespace between them is inside what mermaid.js
+  // reads as one line. The gap before the `{` is no part of them, unless a
+  // region lies in it.
+  const headEnd = opensJoinedLine(source, statement, opening)
+    ? findStructuralTokenEndingBefore(source, opening.range[0])?.range[1]
+    : undefined
+  if (
+    headEnd !== undefined &&
+    holdsJoiningRegion(source, headEnd, opening.range[0])
+  ) {
     return keptAsWritten(statement.range[0], opening.range[1])
   }
   const rules = entityHeaderRules(source, statement)
@@ -513,7 +530,15 @@ export function layoutBlockOpening(
       collectValueNodes(statement, erValueNodeTypes).filter(
         (value) => value.range[1] <= opening.range[0],
       ),
-      [],
+      headEnd === undefined
+        ? []
+        : [
+            {
+              start: statement.range[0],
+              end: headEnd,
+              doc: printAsWritten(source, statement.range[0], headEnd),
+            },
+          ],
     ),
     rules,
     outdented: new Set(),
@@ -533,8 +558,8 @@ export function layoutBlockOpening(
  *   statement context); comments and directives keep line breaks while
  *   structural continuations align. The lines of an `accDescr`
  *   block keep their line breaks and align one level inside the statement,
- *   except inside subgraphs, where raw text also supplies membership
- *   (docs/er.md, Multi-line values).
+ *   except the lines of a text that can name what a subgraph holds
+ *   (`holdsKeptMemberText`).
  * - A relationship has one space around its three units and its `:`
  *   (docs/er.md, Relationship spacing).
  * - The classes after `:::` and in the lists of `class`, `classDef`, and
@@ -545,13 +570,10 @@ export function layoutErStatement(
   source: Source,
   statement: ErSimpleStatement | ErEntityStatement,
   end: number,
-  preservesDescriptionColumns: boolean,
 ): AtomLayout {
   const start = statement.range[0]
   if (statement.type === "ErAccDescrBlockStatement") {
-    return layoutDescriptionBlock(source, statement, end, erValueNodeTypes, {
-      preservesBodyColumns: preservesDescriptionColumns,
-    })
+    return layoutDescriptionBlock(source, statement, end, erValueNodeTypes)
   }
   // The line breaks after a U+2028 or U+2029 that the printer drops from the
   // end of the last style are no line breaks of the statement: only whitespace
@@ -627,12 +649,19 @@ export function layoutErStatement(
         styles,
       ))
   if (printsStyles)
-    for (const [index, style] of styles.entries())
+    for (const [index, style] of styles.entries()) {
+      const unitEnd = findStyleAtomEnd(source, written[index])
       kept.push({
         start: style.range[0],
-        end: written[index].range[1],
-        doc: printStyleUnitSpacing(source, style),
+        end: unitEnd,
+        doc: [
+          printStyleUnitSpacing(source, style),
+          unitEnd === written[index].range[1]
+            ? ""
+            : printAsWritten(source, written[index].range[1], unitEnd),
+        ],
       })
+    }
   const atoms = collectAtoms(
     source,
     start,

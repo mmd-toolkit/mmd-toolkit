@@ -45,6 +45,30 @@ as they are.
 
 [fixture: gitgraph/header/header-colon-unclosed-directive-joins-next-line-kept]
 
+Where a comment comes first after that directive, no statement would join the
+header, so the colon is left out: `gitGraph:%%{x y`, `%% c`, and `commit` on
+three lines are printed with `gitGraph%%{x y` first.
+
+[fixture: gitgraph/header/header-colon-unclosed-directive-comment-removed]
+[fixture:
+gitgraph/header/header-colon-unclosed-directive-blank-and-comment-removed]
+[test: a header colon after a directive that is not closed, before a comment
+with U+2028 in a gitGraph] [test: a header colon after a directive that is not
+closed, before a comment with U+2029 in a gitGraph]
+
+A directive that is not closed before the `:` of the header stays on the line of
+the header, and the statement after the `:` goes to the next line, so a comment
+that touches the statement gets its space: `gitGraph%%{x y:title a }%% b` is
+printed `gitGraph%%{x y:`, then `title a } %% b` on the next line. Any other
+such directive goes to the line of the statement, and the comment stays
+touching, as in `%%{x y commit%% b`. An `accTitle:` or `accDescr:` line keeps
+the comment touching, as below (see [Comments](#comments)).
+
+[fixture:
+gitgraph/header/comment-after-statement-after-unclosed-directive-spaced]
+[fixture:
+gitgraph/comments/comment-after-unclosed-directive-of-its-line-touching]
+
 A colon that a hidden YAML block precedes is normally left out: `gitGraph ---`,
 the block, and `--- :` are printed with `---` and no colon (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -109,10 +133,11 @@ gitgraph/header/yaml-colon-after-unclosed-directive-and-argument-at-end]
 gitgraph/header-hidden-before-colon] [fixture:
 gitgraph/header/header-yaml-read-as-text-colon-on-its-own-line]
 
-Hidden gaps and protected header/body groups retain their source boundaries.
-Where such a form keeps a first statement on the line of the header and the
-colon that is left out touched that statement, one space stands after
-`gitGraph`, as
+Hidden gaps and the lines that
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) keeps retain
+their source boundaries. Where such a form keeps a first statement on the line
+of the header and the colon that is left out touched that statement, one space
+stands after `gitGraph`, as
 [The colon after a header](./compatibility.md#the-colon-after-a-header) says.
 
 A hidden form between `gitGraph` and the direction keeps a line feed after it,
@@ -189,8 +214,8 @@ Gitgraph has no separator semicolon. Invalid adjacent statements and
 block-following semicolons are parser failures, covered by the corpus, and are
 never repaired.
 
-A statement written on the line of the header stays there where the line holds a
-`;`, such as one in a string (see
+A `;` on the line of the header, such as one in a string, does not by itself
+keep a statement there (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: statements-one-per-line/semicolon-line-kept]
@@ -297,7 +322,7 @@ Output
 
 ```mmd
 gitGraph
-  commit "note" tag: "v"
+  commit msg: "note" tag: "v"
 ```
 
 ### Option colons
@@ -310,7 +335,18 @@ a repeated option replaces it (step 2 of
 trivia between an option word and its colon, including global directives and
 selected semicolons; ordinary whitespace before that colon is invalid. A
 directive after the colon is placed as under
-[Directives](./flowchart.md#directives).
+[Directives](./flowchart.md#directives). A hidden form after the colon, a yaml
+block or a directive, takes that one space too, since
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives it as Prettier
+prints a comment after the colon of a key (`{ a:/* c */1 }` is printed
+`{ a: /* c */ 1 }`): `commit id:---`, the block on the lines below, is printed
+`commit id: ---`. Where a `;` that the line rule ignores stands between them,
+the hidden form keeps touching it: `id:;%%{!}%%` stays.
+
+[fixture: gitgraph/hidden-yaml/option-consumed-lf] [fixture:
+gitgraph/hidden-directives/option-consumed-lf] [fixture:
+gitgraph/option-colons/semicolon-before-hidden-form-touching] [fixture:
+gitgraph/option-colons/semicolon-in-directive-before-hidden-form]
 
 [fixture: gitgraph/option-colons/colon-commit] [fixture:
 gitgraph/option-colons/colon-order] [corpus fixture:
@@ -365,11 +401,27 @@ gitGraph
 
 ### Messages
 
-Keep the bare quoted message and explicit `msg:` forms, including empty and
-repeated messages. Their introducer is kept as written.
+Print a message written as a bare string after `msg:`, and keep every message,
+empty and repeated ones included: `commit "fix"` is printed `commit msg: "fix"`,
+as [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)
+say. A line printed as written keeps the bare string. So does a line where
+adding `msg:` would change which `;` mermaid.js ignores on it: in
+`commit "style:""#x"id:"a;"` the id is `a`, and with `msg:` it would be `a;`.
+What a `;` keeps as written is judged on the statement with the `msg:` that is
+added and with every space that the formatting adds, so that a second formatting
+changes nothing.
 
 [fixture: gitgraph/messages/message-forms] [fixture:
-gitgraph/messages/message-empty]
+gitgraph/messages/message-empty] [fixture:
+gitgraph/messages/message-line-printed-as-written] [fixture:
+gitgraph/title-and-common-values/open-yaml-later-bare-message-switch] [fixture:
+gitgraph/messages/message-line-rule-kept] [fixture:
+gitgraph/messages/message-lines-read-with-the-keyword] [fixture:
+gitgraph/messages/message-lines-read-with-a-spaced-hidden-form] [fixture:
+gitgraph/messages/message-lines-read-with-a-spaced-value] [fixture:
+gitgraph/messages/message-lines-read-with-a-spaced-value-after-directive]
+[fixture: gitgraph/messages/message-lines-read-without-a-touching-gap] [fixture:
+gitgraph/messages/message-lines-read-without-a-gap-of-the-line-rule]
 
 Input (escaped): `"gitGraph\ncommit \"bare\" msg:\"explicit\" \"last\"\n"`.
 
@@ -378,14 +430,14 @@ Output
 
 ```mmd
 gitGraph
-  commit "bare" msg: "explicit" "last"
+  commit msg: "bare" msg: "explicit" msg: "last"
 ```
 
 ### Quotes
 
 Print each StringLiteral as its complete source span, with escapes unchanged. A
 string between `'` is printed between `"`, unless its text holds a `'`, a `"`, a
-backslash, a line break, a backquote, `&`, `#`, or `<` (see
+line break, a backquote, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. A string also stays between `'` where mermaid.js
 would read the added `"` as part of an HTML attribute (see
@@ -668,50 +720,55 @@ mermaid.js reads these lines without their indentation, so they are lines inside
 a block, one level deeper than the line that opens it. Print the lines of an
 `accDescr` block as
 [Description block indentation](./compatibility.md#description-block-indentation)
-defines. The spaces and tabs at the end of a line of text are dropped, as the
-row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
-figure of every version that counts is the same without them (see
+defines. The spaces, tabs, and form feeds at the end of a line of text are
+dropped, since the figure of every version that counts is the same without them
+(see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where the Db of the pinned version holds them at the end of a line, the change
-is an exception of the kind that
+Spaces and tabs are dropped as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, and a form
+feed is printed as a space is there, as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says. Where the Db of the pinned version holds them at the end of a line, the
+change is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. A run of spaces and tabs before a closed directive that only other
-directives or the `}` of the block follow on its line becomes one space, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line. A U+2028 or a U+2029 does not end
-a line of the text, so one between parts of the text stays as written, with the
-spaces and tabs between it and the text before it on its line. A line of text
-that a comment line after U+2028 or U+2029 joins to the line before it keeps the
-spaces and tabs at its end, except where only whitespace follows up to a `}` on
-a line of its own (see
+defines. A run of spaces, tabs, and form feeds before a closed directive that
+only other directives or the `}` of the block follow on its line becomes one
+space, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one
+space before a comment after something on its line. A U+2028 or a U+2029 does
+not end a line of the text, so one between parts of the text stays as written,
+with the spaces and tabs between it and the text before it on its line. A line
+of text that a comment line after U+2028 or U+2029 joins to the line before it
+keeps the spaces, tabs, and form feeds at its end, except where only whitespace
+follows up to a `}` on a line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
-and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line that holds both `accDescr` and the
-`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
-or if another `;`, with only whitespace and directives between them, stands
-before it. Where only whitespace and directives follow such a `;` up to a `}` on
-its line, the whitespace before the `;` is not printed. The block stays as
-written, though, after another `;` with only whitespace and directives between
-them, and where a U+2028 or a U+2029 follows the `;`, or a whitespace character
-other than a space or a tab stands between the `;` and a directive after it. The
-block also stays as written where the line of the `}` holds a `;` that the line
-rule ignores after another `;` with only whitespace and directives between them.
-Where the block does not stay as written and no U+2028 or U+2029 stands in the
-whitespace before the `}`, one space stands before the `}` where whitespace
-stood before it, and none where none did. The formatter keeps other whitespace
-at the end of a line of text, such as a no-break space, as written where the
-block keeps its braces and something other than whitespace follows it before the
-`}`. Elsewhere it prints it as it prints spaces and tabs there. With a space in
-place of a no-break space at the end of a line that is not the last, some of the
-versions that count give the figure another description of the diagram, so the
-character stays (see
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where such a `;` stands on
+the line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line, or if another `;`, with only
+whitespace and directives between them, stands before it. Where only whitespace
+and directives follow such a `;` up to a `}` on its line, the whitespace before
+the `;` is not printed. The block stays as written, though, after another `;`
+with only whitespace and directives between them, and where a U+2028 or a U+2029
+follows the `;`, or a whitespace character other than a space or a tab stands
+between the `;` and a directive after it. The block also stays as written where
+the line of the `}` holds a `;` that the line rule ignores after another `;`
+with only whitespace and directives between them. Where the block does not stay
+as written and no U+2028 or U+2029 stands in the whitespace before the `}`, one
+space stands before the `}` where whitespace stood before it, and none where
+none did. The formatter keeps a whitespace character other than a space, a tab,
+or a form feed at the end of a line of text, such as a no-break space, as
+written where the block keeps its braces and something other than whitespace
+follows it before the `}`. Elsewhere it prints it as it prints spaces and tabs
+there. With a space in place of a no-break space at the end of a line that is
+not the last, some of the versions that count give the figure another
+description of the diagram, so the character stays (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -1192,8 +1249,11 @@ gitGraph
 
 Keep every yaml-block GitgraphIgnoredText in its named
 header/option/name/textAfter/body owner as the complete source span, including
-internal common trivia. Preserve consumed LF outside its range, and the closing
-padding where a statement needs it (see
+internal common trivia. The spaces and tabs at the end of the line that opens a
+hidden `---` block are left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Preserve consumed LF outside its range, and the closing padding where a
+statement needs it (see
 [Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 Exterior spare LF and edge blanks follow [Blank lines](#blank-lines). Do not add
 LF before it. A body opener may indent one step; internal and closing columns
@@ -1258,7 +1318,7 @@ Output
 
 ```mmd
 gitGraph
-  commit id:---
+  commit id: ---
 opaque
 ---
 "root"
@@ -1343,7 +1403,7 @@ Output
 
 ```mmd
 gitGraph
-  commit id:%%{!}%%
+  commit id: %%{!}%%
 "root"
 ```
 
@@ -1365,13 +1425,14 @@ like one on a single line.
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/no-stretch-formatted]
 
-Do not split protected header/first-statement groups. Preserve style/classDef
+The header and the first statement stay on one line where a line break between
+them would change which `;` the line rule ignores. Preserve style/classDef
 passes, colon/hash whitespace, case, repeated semicolons and directive-rejoined
 triggers; LS/PS segment bounds stay distinct. Removing a selected semicolon can
 select another and change the drawing. Atomic cuts remain failures.
 
 [fixture: gitgraph/semicolons/native-commit-value] [fixture:
-gitgraph/semicolons/semicolon-header-protect] [corpus fixture:
+gitgraph/semicolons/semicolon-header-moved] [corpus fixture:
 gitgraph/style-both-words] [corpus fixture: gitgraph/style-colon-space] [corpus
 fixture: gitgraph/style-tag-three-semicolons] [corpus fixture:
 gitgraph/style-directive-rejoins] [fixture:
@@ -1382,10 +1443,11 @@ gitgraph/style-ls-segment]
 Input (escaped): `"gitGraph title style:#a;b\n"`.
 
 Output
-([semicolons/semicolon-header-protect-output.mmd](../tests/fixtures/gitgraph/semicolons/semicolon-header-protect-output.mmd)):
+([semicolons/semicolon-header-moved-output.mmd](../tests/fixtures/gitgraph/semicolons/semicolon-header-moved-output.mmd)):
 
 ```mmd
-gitGraph title style:#a;b
+gitGraph
+  title style:#a;b
 ```
 
 ### Trailing whitespace
@@ -1457,9 +1519,11 @@ are printed without the spaces and tabs at their ends, as
 line and as Prettier prints the front matter of Markdown and CSS. Keep
 malformed, HTML-hazard or delimiter-producing YAML as written; with `title: <a`
 in the frontmatter and `accTitle: b="c">d` below `gitGraph`, the accessibility
-line is printed as written. YAML uses the shared positive indentation minimum
-even at tabWidth zero. If retained preheader hidden text exists, keep the
-prefix, laid out as
+line is printed as written, since
+[a tag that starts in the frontmatter](./compatibility.md#html-tags-that-start-in-the-frontmatter)
+can change how mermaid.js reads the text below it. YAML uses the shared positive
+indentation minimum even at tabWidth zero. If retained preheader hidden text
+exists, keep the prefix, laid out as
 [Lines before a header with a hidden form](./compatibility.md#lines-before-a-header-with-a-hidden-form)
 gives, including the leading LF before a `---` line, comments, bare-line trivia,
 second-scan forms and real/hidden order: removing the leading LF from the prefix

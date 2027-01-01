@@ -71,9 +71,9 @@ const cases: readonly MarkdownCase[] = [
   {
     name: "packet Markdown: hidden-gap",
     input: '```mermaid\npacket\n+%%{!}%%\n2:"Gap host"\n```\n',
-    output: '```mermaid\npacket\n  +%%{!}%%\n2: "Gap host"\n```\n',
+    output: '```mermaid\npacket\n  +%%{!}%%\n    2: "Gap host"\n```\n',
     payloadInput: 'packet\n+%%{!}%%\n2:"Gap host"',
-    payloadOutput: 'packet\n  +%%{!}%%\n2: "Gap host"\n',
+    payloadOutput: 'packet\n  +%%{!}%%\n    2: "Gap host"\n',
     options: {},
   },
   {
@@ -115,9 +115,10 @@ const cases: readonly MarkdownCase[] = [
     input:
       '```mermaid\n%%{wrap}%%\npacket title style:#a;b\n0:"style:#c;d"\n```\n',
     output:
-      '```mermaid\n%%{wrap}%%\npacket title style:#a;b\n  0: "style:#c;d"\n```\n',
+      '```mermaid\n%%{wrap}%%\npacket\n  title style:#a;b\n  0: "style:#c;d"\n```\n',
     payloadInput: '%%{wrap}%%\npacket title style:#a;b\n0:"style:#c;d"',
-    payloadOutput: '%%{wrap}%%\npacket title style:#a;b\n  0: "style:#c;d"\n',
+    payloadOutput:
+      '%%{wrap}%%\npacket\n  title style:#a;b\n  0: "style:#c;d"\n',
     options: {},
   },
   {

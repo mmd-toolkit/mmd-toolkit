@@ -274,8 +274,8 @@ use case diagram で対象にするどの版も、長いラベルを、
 それらがあるときとないときで違って描くからです（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-`'` で囲まれた文字列は、テキストに `'`、`"`、バックスラッシュ、改行、U+2028、
-U+2029、バッククォート、`&`、`#`、`<` を含む場合を除き、`"` で囲んで印字します。
+`'` で囲まれた文字列は、テキストに `'`、`"`、改行、U+2028、U+2029、
+バッククォート、`#`、`<` を含む場合を除き、`"` で囲んで印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)を参照）。
 `singleQuote` は読みません。
 足す `"` を mermaid.js が HTML の属性の一部として読むときも、
@@ -506,10 +506,19 @@ YAML として 1 つのテキストで読むので違います。
 同じように印字します。
 `A--important-->B` は `A -- "important" --> B`、
 `actor A@{icon:1}` は `actor A@{ icon: "1" }` と印字します。
-`;` を含む行など、行を書かれたままにする場合は、名前やラベルもその形を保ちます。
+ここでは `;` が文を区切ることはないので、
+`;` のある行の名前やラベルも同じように印字します。
+`"Other" -- a;b --> "Third"` は `Other -- "a;b" --> Third`、
+`A(style:#x;y)` は `A("style:#x;y")` と印字します。
+後者の `;` は、引用符の有無にかかわらず行の規則が無視します。
+テキストの末尾にあって行の規則が無視する `;` は、テキストの一部ではないので、
+引用符の後ろに置きます。
+`A(style:#35;)` は `A("style:#35";)` と印字します。
+閉じていないディレクティブがつなぐ行など、行を書かれたままにする場合は、
+名前やラベルもその形を保ちます。
 
 [fixture: quotes/touching-units]
-[fixture: quotes/texts-on-a-kept-line-as-written]
+[fixture: quotes/texts-on-a-line-that-holds-a-semicolon]
 
 入力
 ([quotes/names-without-quotes-input.mmd](../tests/fixtures/usecase/quotes/names-without-quotes-input.mmd)):
@@ -865,6 +874,7 @@ LS、PS、NBSP は内部の内容になれます。
 [fixture: stereotypes/stereotype-plain-backslash]
 [fixture: stereotypes/directive-padding]
 [fixture: stereotypes/directive-gap-sides]
+[fixture: stereotypes/edge-directive-with-semicolon]
 [test: usecase: stereotype-unicode-exterior-padding]
 [test: usecase: stereotype-unicode-gap-sides]
 
@@ -1343,7 +1353,7 @@ usecase-beta
 コンマの後は空白 1 個、前は詰めます（`f(a,b)` を `f(a, b);` と印字します）。
 名前と値を持つ波括弧の内側は空白 1 個にします（`x = {a:1}` を `x = { a: 1 };`
 と印字します）。
-整数風の文字列、真偽値、順序、重複、独立した更新、区切り、末尾コンマを保ちます。
+整数風の文字列、真偽値、順序、重複、独立した更新、区切りを保ちます。
 キーとスカラーの引用符は、[引用符](#quotes) のとおりに印字します。
 重複は、最終的な形状を変えたり競合で拒否されたりする場合があるため保ちます。
 繰り返した `icon` を持つ `U@{icon:'x',icon:''}` を `icon: '', icon: 'x'`
@@ -1353,8 +1363,18 @@ usecase-beta
 `@ {` は拒否されるためです。
 キー、コロン、値の間には改行を入れません。
 コロンと値の間に物理改行を入れた形は、mermaid.js は拒否するためです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+1 行で印字する波括弧の最後のプロパティの後にコンマを置きません（Prettier が
+`x = {a:1,}` を `x = { a: 1 };` と印字するのと同じです）。
+そのため `@{ icon: 'x', }` は `@{ icon: "x" }` と印字します。
+数行にわたって書いた波括弧の末尾のコンマは残します。
 
-[fixture: native-metadata/metadata-inline]
+[fixture: native-metadata/metadata-inline] [fixture:
+native-metadata/metadata-newline] [fixture:
+native-metadata/trailing-comma-before-directive] [fixture:
+native-metadata/directive-before-trailing-comma]
+[fixture: native-metadata/trailing-comma-before-semicolon]
+[fixture: native-metadata/trailing-comma-in-padded-title-prefix]
 [fixture: native-metadata/metadata-key-multiline-directive]
 [fixture: native-metadata/metadata-scalar-multiline-directive]
 
@@ -1467,7 +1487,7 @@ usecase-beta
 JSON の内容を、以下の一定量の余白の移動を除いて保ちます。
 外側の json と id の隙間、および class の接尾辞を整え、
 データの前は通常の空白 1 個にします。
-`{` は `@` に接し、`json A @ {"a":1}` は `json A @{"a":1}` と印字します。
+`{` は `@` に接し、`json A @ {"a":1}` は `json A @{ "a":1 }` と印字します。
 空白があると、`@` は開くデータから離れて読めます。
 接していれば 2 つがデータの開きとして 1 つに読めて、読みやすくなります。
 詳しくは
@@ -1477,11 +1497,19 @@ JSON の内容を、以下の一定量の余白の移動を除いて保ちます
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
-`@` と `{` の間にディレクティブがある先頭部分は書かれたまま残します。
+`@` と `{` の間のディレクティブは、閉じていてもいなくても、両方に接します。
+ディレクティブを除いた形に空白がない所のディレクティブを、
+[トークンの間のディレクティブ](./compatibility.ja.md#トークンの間のディレクティブ)
+のとおりに印字するからです。
+`json A @ %%{x}%% {"a":1}` は `json A @%%{x}%%{ "a":1 }` と印字します。
 
 [fixture: json-tables/head-padding-dropped]
 [fixture: json-tables/empty-head-padding-dropped]
-[fixture: json-tables/head-beside-directive-kept]
+[fixture: json-tables/head-beside-directive-padded] [fixture:
+json-tables/head-two-directives-padded] [fixture:
+json-tables/head-directive-over-lines]
+[fixture: json-tables/head-directive-before-multiline-body]
+[fixture: json-tables/head-unclosed-directive-padded]
 [fixture: json-tables/json-prefix-id-at-multiline-directive]
 [corpus fixture: usecase/gram-json-space-after-at]
 
@@ -1544,13 +1572,15 @@ use case 図の JSON の表の文字列の中の U+2028 は、書かれたまま
 [test: data blocks: usecase CRLF]
 [test: use case: a U+2028 inside a string of a JSON table]
 
-1 行の JSON の表は、`@` と `{` の間の空白を除いて、書かれたままにします。
-`{` と `}` は JSON 自身の括弧であり、
-mermaid.js が括弧を付けて読むブロックの両端ではないので、
-[データブロック](./flowchart.ja.md#データブロック)の空白 1
-つの整形は適用しません。
+1 行の JSON の表は、両方の波括弧の内側に空白を 1 つずつ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+名前と値を持つ波括弧に与える形です（Prettier は JSON の `{"a":1}` を
+`{ "a": 1 }` と印字します）。
+`json A @{"a":1}` は `json A @{ "a":1 }` と、`@{  }` は `@{}` と印字します。
+2 つの空白の間は、1 つの JSON のテキストなので、書かれたまま残します。
 
-[fixture: json-tables/one-line-kept] [fixture: json-tables/json-opaque]
+[fixture: json-tables/one-line-padded] [fixture:
+json-tables/blank-braces-closed-up] [fixture: json-tables/json-opaque]
 [corpus fixture: usecase/gram-json-prefix-id-control]
 [fixture: json-tables/json-invalid-opaque]
 [fixture: json-tables/json-order-kept]
@@ -1605,8 +1635,11 @@ Prettier は JavaScript、CSS、YAML の行末に空白とタブを印字せず�
 行の唯一の `;` の後ろにディレクティブが続く場合は、
 その `;` を消してディレクティブを残します。
 mermaid.js は、その `;` のない行を読むからです。
-`;` に接するディレクティブは、スタイルに接したままにします。
-`fill:#f00;%%{x}%%` は `fill: #f00%%{x}%%` と印字します。
+`;` に接するディレクティブは、スタイルの後で行を終えることになり、
+前に空白 1 つを置きます（詳しくは
+[行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
+を参照）。
+`fill:#f00;%%{x}%%` は `fill: #f00 %%{x}%%` と印字します。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/touching-directive-dropped]
@@ -1750,9 +1783,24 @@ Prettier は、CSS の文字列、コメント、`url(` の括弧の中の、語
 [fixture: classes-and-styles/declaration-order-and-repetition]
 [fixture: classes-and-styles/same-property-classdef-declarations]
 
+`style` 文と `classDef` 文の中のディレクティブはそこに残し、
+mermaid.js はディレクティブを除いて文を読むので隙間は印字します。
+ただし、ディレクティブが名前を終わらせる所、`:` に接する所、値を始める所では、
+`:` の周りの空白を書かれたまま残し、
+`style Task fill%%{init: {}}%% :red` は変えません。
+2 つの宣言の間の `,` に接するディレクティブはそこに残し、その両側の隙間は、
+ディレクティブがないときと同じに印字します。
+`style Task fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` は
+`style Task fill: #f00%%{x}%%, %%{y}%% stroke: #333` と印字します。
+ディレクティブの中の `,` は、スタイルを区切りません。
+`style Task fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` は
+`style Task fill: r%%{init: {"a":1,"b":2}}%%ed, stroke : blue` と印字します。
+
+[fixture: classes-and-styles/style-directive-beside-colon-kept]
+[fixture: classes-and-styles/style-comma-beside-directive]
+
 最後の成分の後ろの外側の水平空白だけが消えることがあります。
-保持するセミコロンを含む接頭部、
-最後のスタイルの終わりより前の文中のディレクティブ、複数行にわたる宣言は、
+保持するセミコロンを含む接頭部と、ディレクティブの外に改行のある宣言は、
 通常の一覧の配置より優先します。
 
 [fixture: classes-and-styles/class-lists]
@@ -1826,8 +1874,11 @@ usecase-beta
 
 ### Direction and accessibility
 
-方向は `direction <書かれた値>` とし、TD と全出現を保ちます。
-最終的な方向から文を作り直しません。
+方向の文は、最後の方向にまとめず、全出現を印字します。
+`TD` は、
+[フローチャートの direction の文](./flowchart.ja.md#方向)と同じく `TB`
+と印字します。
+ドキュメントの例はこの文に `TB` を書き、`TD` を書かないためです。
 class の[ラベル](./class.ja.md#ラベル)と C4
 の[アクセシビリティの行](./c4.ja.md#アクセシビリティの行)を再利用し、
 コロンをキーワードに接し、両端の空白を除いた値の前を空白 1 個にします。
@@ -1853,6 +1904,7 @@ Db が同じになる外側の空白を、兄弟の図種と同じ形に揃え�
 次の物理行は別の文のままで、兄弟の次行の結合は取り込みません。
 空のコロン行の次の方向の文字も、値の文字ではなく独立した方向文のままです。
 
+[fixture: direction-and-accessibility/direction-td-before-directive]
 [fixture: direction-and-accessibility/title-next-direction-separate]
 [fixture: direction-and-accessibility/description-next-direction-separate]
 [fixture: direction-and-accessibility/a11y-trimmed]
@@ -1986,7 +2038,7 @@ line of a use case diagram]
 | `:` に接するものから離れたディレクティブの後の、空白とタブ以外の空白文字で、後にテキストがある              | その空白文字は残り、その後には空白を足しません。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `accTitle: %%{x}%% %%{y}%%`、U+00A0、`T` は書かれたまま残る                                                                                        |
 | `:` に接するディレクティブの後の空白にある U+2028 か U+2029 で、後にテキストがあり、コメント行はない        | その空白は残ります。ただし、`:` に接するディレクティブのうち最後のものに接する空白とタブは空白 1 つにし、なければ足しません。その後には空白を足しません。                                                                                                                                                                                                                                                                                                                                                                                                                       | `accTitle: %%{x}%%`、U+2028、`%%{y}%%T` は書かれたまま残る                                                                                         |
 | U+2028 か U+2029 の後の、空白、改行、ディレクティブだけを挟んだコメント行で、コメント行の後にテキストがある | コメント行の前にある最後のその区切りから、テキストまでは書かれたまま残ります（[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行) を参照）。`:` の後には空白を 1 つ印字します。ただし、`:` と最初のディレクティブかコメントの間に改行があるときは、その空白が残ります。`:` に接するディレクティブとその最後の区切りの間にあるのが、U+2028 や U+2029 を含まない空白だけで、区切りとコメントの間に改行がないときは、その空白を取り除きます。そうでないとき、`:` に接するディレクティブとその区切りの間の空白は、上の行と同じに印字します。 | `accTitle:%%{x}%%`、空白、U+2028、`%% c`、改行、`T` は、`accTitle: %%{x}%%`、U+2028、`%% c`、改行、`T` と印字する                                  |
-| そのようなコメント行で、後が入力の終わりか空行                                                              | コメント行を、区切りとの間のディレクティブと一緒に、独立した行として印字します。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `accTitle:`、U+2028、`%% c` は、`accTitle:` と、次の行の `%% c` に分けて印字する                                                                   |
+| そのようなコメント行で、すぐ後の行に文字がないとき                                                          | コメント行を、区切りとの間のディレクティブと一緒に、独立した行として印字します。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `accTitle:`、U+2028、`%% c` は、`accTitle:` と、次の行の `%% c` に分けて印字する                                                                   |
 | ディレクティブと空白だけ                                                                                    | `:` の後と 2 つのディレクティブの間の空白は空白 1 つにし、最後のディレクティブの後の空白は取り除きます。接しているディレクティブは接したままで、最初のものは `:` に接したままです。ただし、いずれか 2 つのディレクティブの間と、最後のディレクティブの後の両方に空白があるときは、`:` の後と、`:` に接するディレクティブの間に、空白を 1 つ印字します。                                                                                                                                                                                                                         | `accTitle:%%{x}%% %%{y}%%` は書かれたまま残り、後に空白があると `accTitle: %%{x}%% %%{y}%%` と印字する                                             |
 | 閉じていないディレクティブ                                                                                  | 引数の後の空白はディレクティブの一部です。そのため、同じ行で後にテキストがあるときは、その空白は書かれたまま残り、空白 1 つにはしません。次の行をつなぐときは、行にほかに何があっても、この行の印字は [閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行) のとおりです。                                                                                                                                                                                                                                                         | `accTitle:%%{wrap foo`、空白 2 つ、`T` は `accTitle: %%{wrap foo`、空白 2 つ、`T` と印字する。`accTitle:%%{wrap foo`、改行、`T` は書かれたまま残る |
 
@@ -2129,12 +2181,12 @@ U+200B と U+0085 は空白ではないので、テキストに残ります。
 ディレクティブの前と間の隙間を、書かれたままにせず、
 [`;` を含む行](./compatibility.ja.md#-を含む行)が定めるとおりに印字します。
 `accTitle: a style:#x;  %%{x}%%  %%{z}%%  ` は
-`accTitle: a style:#x; %%{x}%% %%{z}%%` と印字します。
+`accTitle: a style:#x %%{x}%% %%{z}%%` と印字します。
 その `;` の後ろの U+2028 や U+2029 は、`accTitle:` と `accDescr:` の行から、
 C4 図のこの行と同じく除き（詳しくは
 [C4 図のアクセシビリティの行](./c4.ja.md#アクセシビリティの行)を参照）、
 `;` がテキストを終わらせます。
-`accTitle: a   b style:#x  ;` と U+2028 は `accTitle: a   b style:#x;`
+`accTitle: a   b style:#x  ;` と U+2028 は `accTitle: a   b style:#x`
 と印字します。
 `;` とその文字の間の U+200B はテキストの文字なので、`;` はテキストを終わらせず、
 行はテキストの連なりと `;` の前の空白を保ちます。
@@ -2143,11 +2195,11 @@ C4 図のこの行と同じく除き（詳しくは
 U+2028 の後ろのディレクティブは、U+200B の後ろに空白 1 つで置きます。
 `;` とディレクティブの間の no-break space は、空白のときと同じに印字します。
 `accTitle: a   b style:#x  ;` と no-break space と `%%{y}%%` は
-`accTitle: a   b style:#x; %%{y}%%` と印字します。
+`accTitle: a   b style:#x %%{y}%%` と印字します。
 その `;` の後ろで行をまたぐディレクティブは、
 またがないディレクティブと同じに印字し、その後ろの空白は印字しません。
 `accDescr: a   b style:#x  ;  %%{x`、改行、`}%%`、
-空白 1 つは `accDescr: a b style:#x; %%{x`、改行、`}%%` と印字します。
+空白 1 つは `accDescr: a b style:#x %%{x`、改行、`}%%` と印字します。
 無視される `;` の前の `;` はテキストの文字です。
 そのため、そこで終わるテキストと同じようにテキストを印字し、
 2 つの `;` の間の空白はテキストの末尾なので、除きます。
@@ -2304,7 +2356,7 @@ U+2028 の後ろのディレクティブは、U+200B の後ろに空白 1 つで
 
 ```mmd
 usecase-beta
-  direction TD
+  direction TB
   A
   direction BT
   direction RL
@@ -2322,9 +2374,13 @@ usecase-beta
 ```
 
 説明ブロック（`accDescr { … }`）のテキストの行は、空白で終わることがあります。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白、タブ、フォームフィードは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードは、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -2334,14 +2390,14 @@ usecase-beta
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の空白、
+タブ、フォームフィードの連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
-U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
-行末の空白とタブを残します。
+U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、行末の空白、
+タブ、フォームフィードを残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -2352,7 +2408,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とします。
 行の規則が無視する `;` の前の空白は、そこでは空白 1 つにします。
@@ -2378,7 +2436,9 @@ U+2028 や U+2029 を横の空白とともに落とします。
 `}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
 なければ入れません。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
+テキストの行末の、空白、タブ、
+フォームフィードでない空白文字（たとえば no-break space）を、
+書かれたまま残します。
 ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
 最後でないテキスト行の行末では、no-break space と U+3000 は、
 アクセシビリティのテキストが変わるので、書かれたまま残ります。
@@ -2404,8 +2464,8 @@ U+2028 や U+2029 を横の空白とともに落とします。
 [test: accessibility blocks: usecase whitespace-before-line-separators-kept]
 [test: accessibility blocks: usecase whitespace-at-the-end-of-the-text]
 [test: accessibility blocks: usecase ignored-semicolon-on-the-brace-line-then-U+2028-kept]
-[test: accessibility blocks: usecase no-break-space-between-an-ignored-semicolon-and-a-directive-kept]
-[test: accessibility blocks: usecase ignored-semicolon-after-another-before-the-brace-on-the-brace-line-kept]
+[test: accessibility blocks: usecase no-break-space-between-an-ignored-semicolon-and-a-directive-converted]
+[test: accessibility blocks: usecase ignored-semicolon-after-another-before-the-brace-on-the-brace-line-converted]
 [test: accessibility blocks: usecase U+2029-after-an-ignored-semicolon-before-the-brace]
 [test: accessibility blocks: usecase spaces-after-a-U+2028-before-the-brace-kept]
 [test: accessibility blocks: usecase line joined by a comment line keeps its spaces]
@@ -2637,9 +2697,11 @@ Prettier がブロックの中の行をそう印字するためです。
 ヘッダーの後のディレクティブは、ヘッダーと同じ行に残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が置く行で、
 Prettier は `x = 1; // c` のように文の後に書かれたコメントをその行に残します。
-値側の隙間、CSS の名前と値の範囲、不透明な JSON は、
+値側の隙間と不透明な JSON は、
 [JSON の表](#json-tables) の余白を除いて正確に保ちます。
 独立した JSON の id、`@`、波括弧の境界も含みます。
+スタイルの隙間は、ディレクティブを含むスタイルでも、
+[Classes and styles](#classes-and-styles) のとおりに印字します。
 
 [fixture: classes-and-styles/css-name-multiline-directive]
 [fixture: json-tables/json-prefix-id-at-multiline-directive]

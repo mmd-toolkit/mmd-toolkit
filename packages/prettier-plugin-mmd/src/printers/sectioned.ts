@@ -17,7 +17,7 @@ import { indentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
 import { findTokenStartingAt } from "./source.ts"
 
-const { indent } = builders
+const { dedent, indent } = builders
 
 /**
  * What differs between the diagram types whose body is a flat list of
@@ -36,6 +36,15 @@ export interface SectionedDiagram<Statement extends Node> {
   readonly keptLines: (source: Source) => KeptLines
   /** Where the printed text of a statement ends (see `BlockRules`). */
   readonly printedEnd: (source: Source, statement: Statement) => number
+  /**
+   * Whether the printed line of a statement ends with a space where the source
+   * ends it with another whitespace character (see
+   * `BlockRules.endsWithPrintedSpace`). Without it, no statement does.
+   */
+  readonly endsWithPrintedSpace?: (
+    source: Source,
+    statement: Statement,
+  ) => boolean
   /**
    * The layout of the line of the header: the keyword, and what the header
    * holds after it, such as a direction.
@@ -88,6 +97,16 @@ export interface SectionedDiagram<Statement extends Node> {
    * none does.
    */
   readonly staysOnHeaderLine?: (source: Source, statement: Statement) => boolean
+  /**
+   * Whether the statement is a block that stays on a line of the header: the
+   * line of its `{` is the header's, so its lines stand one level deeper than
+   * that line and its `}` at the header's level (docs/printed-form.md, Lines
+   * inside a block). Without it, none is.
+   */
+  readonly opensBlockOnHeaderLine?: (
+    source: Source,
+    statement: Statement,
+  ) => boolean
   /**
    * Whether the lines inside the statement stand at the level of the next
    * statement: they are the comments and directives before a Gantt list of
@@ -148,12 +167,14 @@ export function printSectionedDiagram<Statement extends Node>(
         const indentLike = likeNext
           ? (bounds.statements[index + 1] ?? statement)
           : statement
-        return printStatement(
-          source,
-          options,
-          layOut(statement),
-          deeper.has(indentLike),
-        )
+        return diagram.opensBlockOnHeaderLine?.(source, statement) === true
+          ? dedent(printLine(source, options, layOut(statement), 0))
+          : printStatement(
+              source,
+              options,
+              layOut(statement),
+              deeper.has(indentLike),
+            )
       }),
       source,
       bounds,
@@ -257,11 +278,18 @@ function statementBlockRules<Statement extends Node>(
   options: ParserOptions<MermaidAst>,
   deeper: ReadonlySet<Statement>,
 ): BlockRules<Statement> {
+  /** Whether the printed line ends with the space that stands for its data. */
+  function endsWithPrintedSpace(statement: Statement): boolean {
+    return diagram.endsWithPrintedSpace?.(source, statement) === true
+  }
+
   return {
     kept: diagram.keptLines(source),
     lineEndStatementOf: (statement) => statement,
     printedEnd: (statement) => diagram.printedEnd(source, statement),
     holdsStatements: () => false,
+    endsWithPrintedSpace,
+    endsWithSpaceBeforeItems: endsWithPrintedSpace,
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,

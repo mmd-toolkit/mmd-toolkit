@@ -57,10 +57,15 @@ row indented more than that as its child and any other row as beside it, and a
 row that touches the class definition before it has no indentation. Where a row
 after the section would then not be read as the tree has it, the section moves
 to a line of its own, at its own indentation and without the whitespace written
-before it. Thus `treemap-beta "A;"`, a line break, and `"B": 1` is printed
-`treemap`, then `"A;"` and `"B": 1` one step in. Directives before a moved
-section start its line, and the whitespace after them is shortened where it is
-wider than that indentation (see [Directives](#directives)).
+before it. Where the line holds only rows that can each take a line of their own
+with mermaid.js ignoring the same `;` (see
+[Statements one per line](#statements-one-per-line)), it does not stay one line:
+`treemap-beta "A;"`, a line break, and `"B": 1` is printed `treemap`, then
+`"A;"` and `"B": 1` one step in. Where the rows of the line are split, a
+directive after `treemap` stays on the line of the header, as in
+`treemap%%{a}%%`. Directives before a section that moves off a line that stays
+start its line, and the whitespace after them is shortened where it is wider
+than that indentation (see [Directives](#directives)).
 
 [fixture: treemap/header/section-moved-before-a-root] [fixture:
 treemap/header/touching-section-moved] [fixture:
@@ -71,17 +76,18 @@ treemap/header/section-moved-with-tab-indentation] [fixture:
 treemap/header/two-line-section-moved-with-tab-indentation] [fixture:
 treemap/header/directive-before-a-moved-section] [fixture:
 treemap/header/directive-before-a-moved-verbatim-section] [fixture:
-treemap/header/section-kept-with-its-children] [fixture:
-treemap/header/section-kept-with-a-one-column-step] [fixture:
+treemap/header/section-moved-with-its-children] [fixture:
+treemap/header/section-moved-with-a-one-column-step] [fixture:
 treemap/header/section-kept-with-written-spaces] [fixture:
-treemap/header/two-line-section-kept-with-written-spaces] [fixture:
+treemap/header/two-line-section-moved-with-written-spaces] [fixture:
 treemap/header/section-kept-before-a-kept-description] [fixture:
-treemap/header/section-kept-before-a-kept-description-after-its-class] [fixture:
-treemap/header/two-line-section-kept-before-a-kept-description] [fixture:
-treemap/header/two-line-section-kept-before-a-later-kept-description] [fixture:
-treemap/header/directive-before-a-kept-verbatim-section] [fixture:
-treemap/header/section-kept-before-a-touching-class] [fixture:
-treemap/header/leaf-kept]
+treemap/header/section-moved-before-a-kept-description-after-its-class]
+[fixture: treemap/header/two-line-section-moved-before-a-kept-description]
+[fixture: treemap/header/two-line-section-moved-before-a-later-kept-description]
+[fixture: treemap/header/directive-before-a-kept-verbatim-section] [fixture:
+treemap/header/section-moved-before-a-touching-class] [fixture:
+treemap/header/leaf-moved] [fixture:
+treemap/header/section-kept-where-a-split-drops-another-semicolon]
 
 ### Indentation
 
@@ -240,9 +246,24 @@ kind of separator two forms beside `"Following":3` and `"Child":4`. Its colon
 spacing stays consistent with those leaves. Text already owned by a title or
 class style is one value, not a new statement.
 
-Where a line that holds a `;` that stays has a row and another statement, such
-as `"a;": 1 "b": 2`, the body stays as written apart from description blocks
-already converted to the colon form (see [Semicolons](#semicolons)).
+A line that holds a `;` that stays and only rows, such as `"a;": 1 "b": 2`,
+gives each row a line of its own where mermaid.js then ignores the same `;` as
+in the written line. It ignores the last `;` of a line that holds `style` and
+`:#` (the specification's
+[style and classDef lines](../../spec/docs/common.md#style-and-classdef-lines)),
+so `"style:#x;": 1 "b;": 2` stays one line: on two lines, the `;` of
+`"style:#x;"` would be ignored. Where a line that holds a `;` that stays cannot
+be split in this way and has a row and another statement, the body stays as
+written. The same holds where a directive stands between two rows of the line,
+and where the line holds a U+2028 or a U+2029 after a `;` that mermaid.js
+ignores, apart from description blocks already converted to the colon form (see
+[Semicolons](#semicolons)).
+
+[fixture: treemap/semicolons/rows-split] [fixture:
+treemap/semicolons/rows-kept-where-a-split-drops-another] [fixture:
+treemap/semicolons/rows-split-before-a-comment-semicolon] [fixture:
+treemap/semicolons/rows-kept-with-a-directive-between] [test:
+treemap/semicolons/rows-kept-with-a-separator-after-an-ignored-semicolon]
 
 [fixture: semicolons/body-kept]
 
@@ -286,8 +307,9 @@ the examples in the documentation of mermaid.js decide the whitespace before it
 the examples that write a space after the colon, 35 write no space before it and
 none writes one (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon)).
-Commas inside NumericLiteral spans, including trailing commas, remain part of
-the number. A directive beside the comma or the colon is placed as under
+A comma inside a value, including a trailing one, is part of the number and is
+left out, except where [Numbers](#numbers) keeps the value as written. A
+directive beside the comma or the colon is placed as under
 [Directives](./flowchart.md#directives), so a space separates the colon from a
 directive after it instead of joining them as `:%%`. A gap that holds a comment
 or a hidden form keeps its contact. The pinned mermaid.js rejects the text with
@@ -313,7 +335,7 @@ Output
 
 ```mmd
 treemap
-  "Colon": 1,234.5
+  "Colon": 1234.5
 ```
 
 ### Selectors
@@ -360,9 +382,21 @@ is printed in the shortest form: no zero at the start of the integer part or at
 the end of the fraction, no `.` at the end, and a `0` before a `.` at the start
 (`007` is `7`, `1.50` is `1.5`, `3.` is `3`, and `.5` is `0.5`; see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
-Every other source span stays as written: a sign stays; separators stay;
-underscores, a second dot, and more than 15 digits stay. A large number such as
-`9007199254740993` is already in the form that
+mermaid.js takes every `,` out of the value of a leaf before it reads it, so a
+value with no `_` is printed without them: `1,234.50` is `1234.5`, and `12,` is
+`12`. [Rule 3](./printed-form.md#3-a-spelling) gives this form, the digits of a
+number with no separator. A value stays as written where a `,` in it may be a
+slip for the decimal point: the last `,` before the point that a digit follows
+is not followed by three digits, as in `1,00`, or a digit follows a `,` after
+the point, as in `1.5,5`. mermaid.js reads them as 100 and 1.55, and writing
+that number would take the mistake out of the text before its author saw it (see
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+
+[fixture: numbers/misplaced-comma-kept]
+
+Every other source span stays as written: a sign stays, and so do a second dot,
+more than 15 digits, and a value with an underscore, its `,` included. A large
+number such as `9007199254740993` is already in the form that
 [rule 3](./printed-form.md#3-a-spelling) gives the digits of a number, with no
 zero at its start and no separator, so its digits stay. Do not reprint its
 numeric value. mermaid.js reads a number only up to a second dot or an
@@ -383,7 +417,8 @@ an underflowing spelling stays as written.
 
 [fixture: treemap/numbers/shortest-form] [fixture:
 treemap/numbers/leading-zeros] [fixture: treemap/numbers/trailing-dot-left-out]
-[fixture: treemap/numbers/comma]
+[fixture: treemap/numbers/comma] [fixture: treemap/numbers/commas-and-zeros]
+[fixture: treemap/numbers/commas-in-a-long-value]
 
 [fixture: treemap/numbers/underscore]
 
@@ -432,8 +467,7 @@ Removing HTML from a name, or replacing an entity by the text it decodes to,
 changes the name that mermaid.js stores. A pair of percent signs inside a quoted
 name is name text too, and treating it as a comment would change the name or
 leave the string unclosed. A name between `'` is printed between `"`, unless it
-holds a `'`, a `"`, a backslash, a line break, a backquote, `&`, `#`, or `<`
-(see
+holds a `'`, a `"`, a line break, a backquote, `#`, or `<` (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)),
 and `singleQuote` is not read. [Rule 3](./printed-form.md#3-a-spelling) gives
 the `"`: the examples in the documentation of mermaid.js write 408 of the 409
@@ -1340,19 +1374,19 @@ the body's indentation takes precedence over ordinary line and spacing choices.
 
 [test: treemap/semicolons/protected-later-atom]
 
-When the two spaces before `%% c` in `accDescr {style:}accDescr{# d};  %% c`
-indent the next row, the body keeps that indentation. The preceding line
-`accDescr {%%{init: {}}%%first}` still takes the
+When the two spaces before `%% c` in `accDescr {`, a line break, and
+`style:}accDescr{# d};  %% c` indent the next row, the body keeps that
+indentation. The preceding line `accDescr {%%{init: {}}%%first}` still takes the
 [colon form](./compatibility.md#a-description-block-on-one-line),
 `accDescr: %%{init: {}}%% first`, with
 [one space on each side of the directive](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
 
 [fixture: treemap/description-blocks/directive-before-text-in-kept-body]
 
-The same colon form puts a directive before the opening brace against the
-keyword. It prints `accDescr %%{init: {}}%% {c}` as `accDescr%%{init: {}}%%: c`.
-In `accDescr {%%{init: {}}%%first  word   %%{x}%%}`, the spaces between the
-words and those before the last directive each become one space, giving
+The same colon form puts one space before a directive before the opening brace.
+It prints `accDescr %%{init: {}}%% {c}` as `accDescr %%{init: {}}%%: c`. In
+`accDescr {%%{init: {}}%%first  word   %%{x}%%}`, the spaces between the words
+and those before the last directive each become one space, giving
 `accDescr: %%{init: {}}%% first word %%{x}%%`.
 
 [fixture: treemap/description-blocks/directive-before-brace-in-kept-body]
@@ -1436,19 +1470,18 @@ treemap/title/bare-title-directive-spaces-and-line-separator] [test:
 treemap/title/bare-title-comment-after-line-separator-kept] [test:
 treemap/title/bare-title-comment-after-paragraph-separator-kept]
 
-A U+2028 or U+2029 after the text of a `title` or `accTitle:` line, or after the
-keyword where it has no text, with only whitespace before it, and a directive
-and a comment after it, ends the line for the printer where a row follows the
-comment after an empty line, with a directive line after the empty line or
-without one, or after a bare directive line. A bare directive line holds
-directives that touch each other and nothing else: no whitespace before,
-between, or after them, and no `;`. A directive before the character, or before
-the text of an `accTitle:` line, keeps the line (see below). The directive and
-the comment are then printed on a line of their own with nothing between them,
-as an inline comment is on any line that a row follows (see
-[Comments](#comments)): `title`, a space, the character, a space, `%%{x}%%`, two
-spaces, `%% c`, a blank line, and `"A":1` print `title`, `%%{x}%%%% c`, a blank
-line, and `  "A": 1`, the same the second time.
+A U+2028 or U+2029 after a `title`, an `accTitle:` line, or an `accDescr:` line,
+or after the keyword where the line has no text, with a comment after it, ends
+the line where no line that holds text stands right after the comment lines: the
+directives and the comment are printed on lines of their own, also where a
+directive stands before the character or a `;` on the line, as in
+`title style:#x;` (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+One space stands before the comment after a directive, as before a comment after
+something on its line (see [Comments](#comments)): `title`, a space, the
+character, a space, `%%{x}%%`, two spaces, `%% c`, a blank line, and `"A":1`
+print `title`, `%%{x}%% %% c`, a blank line, and `  "A": 1`, the same the second
+time.
 
 [test: treemap/title/bare-title-line-separator-directive-comment-touch] [test:
 treemap/title/bare-title-paragraph-separator-tabs-directive-comment-touch]
@@ -1474,44 +1507,16 @@ treemap/title/title-text-line-separator-directive-comment-touch-before-empty-lin
 treemap/title/title-text-line-separator-directive-comment-touch-before-empty-line-and-directive-line-with-two-directives]
 [test:
 treemap/title/acctitle-text-paragraph-separator-directive-comment-touch-before-empty-line-and-directive-line-with-trailing-blanks]
-
-The line stays as written where the comment is followed directly by a row, by
-one comment line or more and a row, by an empty line, a comment line, and a row,
-by a line of whitespace only and a row, by a directive line that holds a comment
-and a row, or by a directive line that is not bare and a row: one with
-whitespace before or after a directive, a `;`, or whitespace between two
-directives. A space or a line break in place of the U+2028 or U+2029 before a
-row draws another figure, in the versions that count that accept the text.
-
 [test:
-treemap/title/title-text-line-separator-directive-comment-before-two-comment-lines-kept]
+treemap/title/bare-title-line-separator-directive-comment-before-whitespace-line-moved]
 [test:
-treemap/title/bare-title-line-separator-directive-comment-before-row-kept]
+treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-trailing-blanks-moved]
 [test:
-treemap/title/bare-title-line-separator-directive-comment-before-comment-line-kept]
+treemap/title/title-text-line-separator-directive-comment-before-indented-directive-line-moved]
 [test:
-treemap/title/bare-title-line-separator-directive-comment-before-empty-line-and-comment-line-kept]
+treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-two-directives-moved]
 [test:
-treemap/title/bare-title-line-separator-directive-comment-before-whitespace-line-kept]
-[test:
-treemap/title/bare-title-line-separator-directive-comment-before-directive-comment-line-kept]
-[test:
-treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-trailing-blanks-kept]
-[test:
-treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-semicolon-kept]
-[test:
-treemap/title/title-text-line-separator-directive-comment-before-indented-directive-line-kept]
-[test:
-treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-two-directives-kept]
-[test:
-treemap/title/acctitle-text-paragraph-separator-directive-comment-before-directive-line-with-trailing-blanks-kept]
-
-Where the comment is followed by the end of the text, with or without a line
-feed after it, by a comment line and the end of the text, or by a bare directive
-line and the end of the text, the line breaks at the character, and the
-directive and the comment have one space between them. A directive line that is
-not bare and the end of the text keep the line as written.
-
+treemap/title/acctitle-text-paragraph-separator-directive-comment-before-directive-line-with-trailing-blanks-moved]
 [test:
 treemap/title/title-text-line-separator-directive-comment-at-end-without-line-feed-one-space]
 [test:
@@ -1527,68 +1532,73 @@ treemap/title/acctitle-text-line-separator-directive-comment-before-directive-li
 [test:
 treemap/title/bare-title-paragraph-separator-directive-comment-before-directive-line-at-end-one-space]
 [test:
-treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-trailing-blanks-at-end-kept]
+treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-trailing-blanks-at-end-moved]
 [test:
-treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-semicolon-at-end-kept]
+treemap/title/title-text-line-separator-directive-comment-before-indented-directive-line-at-end-moved]
+[test: treemap/title/bare-title-directive-before-line-separator-comment-moved]
 [test:
-treemap/title/title-text-line-separator-directive-comment-before-indented-directive-line-at-end-kept]
-[test:
-treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-two-directives-at-end-kept]
-[test:
-treemap/title/acctitle-text-paragraph-separator-directive-comment-before-directive-line-with-semicolon-at-end-kept]
-
-A directive before the character, or before the text of an `accTitle:` line,
-does not break the line. Where an empty line and a row follow the comment, the
-whitespace before the comment is printed as one space, as on any line (see
-[Comments](#comments)), and where a row follows it directly the line stays as
-written.
-
-[test: treemap/title/bare-title-directive-before-line-separator-comment-kept]
-[test:
-treemap/title/acctitle-directive-text-line-separator-directive-comment-kept]
+treemap/title/acctitle-directive-text-line-separator-directive-comment-moved]
 [test:
 treemap/title/bare-title-directive-before-line-separator-directive-comment-before-empty-line-one-space]
 [test:
 treemap/title/acctitle-directive-text-line-separator-directive-comment-before-empty-line-one-space]
 [test:
-treemap/title/bare-title-directive-before-line-separator-directive-comment-before-row-kept]
-[test:
-treemap/title/acctitle-directive-text-line-separator-directive-comment-before-row-kept]
-[test:
 treemap/title/title-text-directive-before-line-separator-directive-comment-before-empty-line-one-space]
 [test:
 treemap/title/title-text-directive-before-paragraph-separator-directive-comment-before-empty-line-one-space]
+[test:
+treemap/title/title-text-ignored-semicolon-line-separator-directive-comment-moved]
+[test:
+treemap/title/title-text-two-ignored-semicolons-line-separator-directive-comment-moved]
 
-A line that is a kept line, because a `;` that the line rule ignores comes
-before the character, as in `title style:#x;`, stays as written whatever
-follows: the whitespace after the character and between the directive and the
-comment is kept, and the line is not broken at the character. A directive that
-is not closed after the character takes the rest of the text where the text
-after it does not start with a word character and holds no U+2028 or U+2029, so
-the line is not broken at the character either: `title T`, the character,
-`%%{x`, a blank line, and `"A":1` print `title T %%{x`, a blank line, and
-`"A":1`. Where a word follows, the directive takes that word as its argument and
-the whitespace after it, and where a U+2028 or U+2029 stops the other text, the
-directive takes the character as whitespace; either way the text after it goes
-on the line of the title (see
+The line stays as written where a row follows the comment directly, or after
+comment lines, lines of directives that hold a comment, or lines that hold a
+`;`, and where the text ends with a line that holds two directives with
+whitespace between them. A space or a line break in place of the U+2028 or
+U+2029 before a row draws another figure, in the versions that count that accept
+the text.
+
+[test:
+treemap/title/title-text-line-separator-directive-comment-before-two-comment-lines-kept]
+[test:
+treemap/title/bare-title-line-separator-directive-comment-before-row-kept]
+[test:
+treemap/title/bare-title-line-separator-directive-comment-before-comment-line-kept]
+[test:
+treemap/title/bare-title-line-separator-directive-comment-before-empty-line-and-comment-line-kept]
+[test:
+treemap/title/bare-title-line-separator-directive-comment-before-directive-comment-line-kept]
+[test:
+treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-semicolon-kept]
+[test:
+treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-semicolon-at-end-kept]
+[test:
+treemap/title/title-text-line-separator-directive-comment-before-directive-line-with-two-directives-at-end-kept]
+[test:
+treemap/title/acctitle-text-paragraph-separator-directive-comment-before-directive-line-with-semicolon-at-end-kept]
+[test:
+treemap/title/bare-title-directive-before-line-separator-directive-comment-before-row-kept]
+[test:
+treemap/title/acctitle-directive-text-line-separator-directive-comment-before-row-kept]
+
+A directive that is not closed after the character takes the rest of the text
+where the text after it does not start with a word character and holds no U+2028
+or U+2029, so the line is not broken at the character either: `title T`, the
+character, `%%{x`, a blank line, and `"A":1` print `title T %%{x`, a blank line,
+and `"A":1`. Where a word follows, the directive takes that word as its argument
+and the whitespace after it, and where a U+2028 or U+2029 stops the other text,
+the directive takes the character as whitespace; either way the text after it
+goes on the line of the title (see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)),
 so mermaid.js keeps the whitespace around the character in the title, and the
 line stays as written: with `y` before `"A":1`, the title is `T`, a space, the
 character, a space, and `"A":1`.
 
-[test:
-treemap/title/title-text-ignored-semicolon-line-separator-directive-comment-kept]
-[test:
-treemap/title/title-text-two-ignored-semicolons-line-separator-directive-comment-kept]
 [test: treemap/title/title-text-line-separator-unclosed-directive-joins-rest]
 [test: treemap/title/title-text-line-separator-unclosed-directive-word-kept]
 [test: treemap title: U+2028 after the free-text argument of a directive that is
 not closed, before two lines] [test: treemap title: U+2029 after the free-text
 argument of a directive that is not closed, before two lines]
-
-The other ways in which the comment can be followed, such as an empty line and
-the end of the text, or an empty line and a bare directive line, are not stated
-here.
 
 A comment line after an empty title aligns with the next statement without
 becoming the title's value. The comment follows
@@ -1657,8 +1667,7 @@ empty colon. Keep internal text, except that a run of spaces and tabs inside an
 `accDescr:` or `accTitle:` value is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 but a tab that stands alone in an `accTitle:` value stays, since the tooltip
-shows it, except before a directive that a U+2028 or a U+2029 cuts; braces after
-a colon remain line text.
+shows it; braces after a colon remain line text.
 
 [fixture: treemap/accessibility-lines/acc-title-single-tab-kept]
 
@@ -1824,56 +1833,60 @@ accDescr {
 ```
 
 A line of text of a description block (`accDescr { … }`) may end in whitespace.
-The spaces and tabs at the end of a line of text are dropped, as the row The end
-of a line of [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
-since the figure of every version that counts is the same without them (see
+Every whitespace character at the end of a line of text is dropped but U+2028
+and U+2029, since the figure of every version that counts is the same without
+them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where the Db of the pinned version holds them at the end of a line, the change
-is an exception of the kind that
+Spaces and tabs are dropped as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, and a
+character such as a form feed or a no-break space is printed as a space is
+there, as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says. Where the Db of the pinned version holds them at the end of a line, the
+change is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. A run of spaces and tabs before a closed directive that only other
+defines. A run of that whitespace before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
 spaces and tabs between it and the text before it on its line. A line of text
 that a comment line after U+2028 or U+2029 joins to the line before it keeps the
-spaces and tabs at its end, except where only whitespace follows up to a `}` on
-a line of its own (see
+whitespace at its end, except where only whitespace follows up to a `}` on a
+line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
-and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line that holds both `accDescr` and the
-`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
-or if another `;`, with only whitespace and directives between them, stands
-before it. Where only whitespace and directives follow such a `;` up to a `}` on
-its line, the whitespace before the `;` is not printed. The block stays as
-written, though, after another `;` with only whitespace and directives between
-them, and where a U+2028 or a U+2029 follows the `;`, or a whitespace character
-other than a space or a tab stands between the `;` and a directive after it. The
-block also stays as written where the line of the `}` holds a `;` that the line
-rule ignores after another `;` with only whitespace and directives between them.
-Where the block does not stay as written and no U+2028 or U+2029 stands in the
-whitespace before the `}`, one space stands before the `}` where whitespace
-stood before it, and none where none did. The formatter keeps other whitespace
-at the end of a line of text, such as a no-break space, as written where the
-block keeps its braces and something other than whitespace follows it before the
-`}`. Elsewhere it prints it as it prints spaces and tabs there.
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where such a `;` stands on
+the line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line, or if another `;`, with only
+whitespace and directives between them, stands before it. Where only whitespace
+and directives follow such a `;` up to a `}` on its line, the whitespace before
+the `;` is not printed. The block stays as written, though, after another `;`
+with only whitespace and directives between them, and where a U+2028 or a U+2029
+follows the `;`, or a whitespace character other than a space or a tab stands
+between the `;` and a directive after it. The block also stays as written where
+the line of the `}` holds a `;` that the line rule ignores after another `;`
+with only whitespace and directives between them. Where the block does not stay
+as written and no U+2028 or U+2029 stands in the whitespace before the `}`, one
+space stands before the `}` where whitespace stood before it, and none where
+none did.
 
 [test: accessibility blocks: treemap runs before an ignored semicolon that text
 follows] [test: accessibility blocks: treemap runs before an ignored semicolon
 in a text of two lines] [test: accessibility blocks: treemap runs before an
 ignored semicolon that only a directive follows] [test: accessibility blocks:
-treemap no-break space before a comment line stays] [test: accessibility blocks:
-treemap no-break space before a directive line after text stays] [test:
-accessibility blocks: treemap no-break space in a block printed with the colon
-is left out] [test: accessibility blocks: treemap no-break space on the line of
-the brace before a comment line] [fixture:
+treemap no-break space before a comment line is left out] [test: accessibility
+blocks: treemap no-break space before a directive line after text is left out]
+[test: accessibility blocks: treemap no-break space in a block printed with the
+colon is left out] [test: accessibility blocks: treemap no-break space on the
+line of the brace before a comment line] [fixture:
 description-blocks/block-run-before-ignored-semicolon] [fixture:
 description-blocks/block-trailing-whitespace] [fixture:
 description-blocks/block-trailing-tab] [fixture:
@@ -1926,9 +1939,12 @@ native comment keeps the line feed in front of it because removing it changes
 the drawing. Separate selector markers and identifiers start at column one
 because spaces/tabs there reject; leaf separator/number continuations align with
 their statement unless an earlier native-comment gap already supplies an
-indentation run, when no second run is added. Standalone trivia marks inside
-these component gaps start at column one except in the class style separator
-described in [Style gaps](#style-gaps). A directive there stays at column one,
+indentation run, when no second run is added. A comment line inside these
+component gaps stands at the column of its statement, as under
+[Comments](#comments). A directive, a `%%` alone, and a `%%{` that is no
+directive on a line of their own there start at column one, except in the class
+style separator described in [Style gaps](#style-gaps): every version that
+counts rejects an indented `%%` alone there. A directive stays at column one,
 because mermaid.js removes a directive but not the spaces or tabs before it: in
 the printed layout, where the statement and its parts are indented, an indented
 one leaves a line of spaces between them, which every version that counts
@@ -1949,6 +1965,10 @@ Comments between statements follow [Comments](#comments).
 [fixture: treemap/component-newlines/number-comment]
 
 [fixture: treemap/component-newlines/leaf-inline-space]
+
+[fixture: treemap/comments/between-components] [fixture:
+treemap/comments/between-components-after-a-directive] [fixture:
+treemap/comments/between-components-percent-lines]
 
 [corpus fixture: treemap/comment-leaf-separator-indent]
 
@@ -1981,12 +2001,32 @@ child’s deeper column preserves its parentage.
 [fixture: treemap/comments/aligned-depths] [fixture:
 treemap/comments/standalone] [fixture: treemap/comments/aligned-final]
 
-The aligned forms include `%% text`, `%%!`, `%%!x`, `%%%`, `%%` followed by
-spaces, and `%% {x}`. Successive comment lines align together, even across blank
-lines. This follows the row Lines inside a block of
+The aligned forms include `%% text`, `%%!`, `%%!x`, `%%%`, and `%% {x}`. A `%%`
+followed only by spaces and tabs is printed as a `%%` with nothing after it is,
+at column one. Successive comment lines align together, even across blank lines.
+This follows the row Lines inside a block of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier gives
 comments and statements the same indentation inside `if (a) { … }`, including
 across a blank line.
+
+A `%%` comment that follows only directives on its line, and that mermaid.js
+removes as a comment line without the spaces and tabs at its end, touches no
+header and no row, so one space stands before it, as in `%%{x}%% %% c`:
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives a comment after
+something on its line one space before it, and mermaid.js removes the directive,
+the space, and the comment together. Read without its directives, a `%%` that a
+`{` follows, or that nothing follows once the spaces and tabs at the end of the
+line are left out, is no comment line for mermaid.js, which rejects it after a
+space, so it is printed touching.
+
+[fixture: treemap/comments/after-a-directive-on-its-line] [fixture:
+treemap/comments/bare-mark-after-a-directive-kept] [fixture:
+treemap/comments/brace-after-a-mark-after-a-directive-kept]
+
+A comment on the line of a header or of a row touches it as printed, also where
+such a line follows.
+
+[fixture: treemap/comments/line-comment-before-a-directive-comment-line]
 
 [fixture: treemap/comments/aligned-forms] [fixture:
 treemap/comments/aligned-blank-lines]

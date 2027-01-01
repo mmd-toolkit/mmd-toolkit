@@ -21,7 +21,8 @@ mermaid.js は `cynefin-beta:` と `cynefin-beta` を同じ見出しとして読
 語との間に閉じたディレクティブがあっても、コロンを除きます。
 そのディレクティブが行の終わりになるので、語の後に空白を 1 つ置きます。
 `cynefin-beta%%{x}%%:` は `cynefin-beta %%{x}%%` と印字します。
-`;`、隠れた YAML ブロックの `---`、閉じていないディレクティブが接するときは、
+`;` か隠れた YAML ブロックの `---` が接するとき、
+閉じていないディレクティブが文かディレクティブの行の前で接するときは、
 コロンを保ちます。
 `%%{%%{wrap}%%init: {"label":"style:#keep"}}%%` の後では、
 `cynefin-beta:;complex 'Kept colon'` のコロンを保ちます。
@@ -59,7 +60,7 @@ mermaid.js がディレクティブを取り除いた後に `;` がヘッダー�
 横のディレクティブとコメントは、初めからコロンのない行と同じに印字します。
 `cynefin-beta%%{x}%%:%% c` は `cynefin-beta%%{x}%% %% c` と印字します。
 ディレクティブは行の終わりではないので、前に空白を置きません。
-`cynefin-beta%%{x}%%:%%{y}%%` は `cynefin-beta %%{x}%%%%{y}%%` と印字します。
+`cynefin-beta%%{x}%%:%%{y}%%` は `cynefin-beta %%{x}%% %%{y}%%` と印字します。
 
 [fixture: cynefin/header/colon-between-touching-directives-dropped]
 [fixture: cynefin/header/colon-before-comment-dropped]
@@ -71,11 +72,7 @@ mermaid.js がディレクティブを取り除いた後に `;` がヘッダー�
 
 [fixture: cynefin/header/colon-before-percent-brace-comment-dropped]
 
-見出しの行の文は、
-説明ブロックのためにその行を
-[書かれたまま残す](./compatibility.ja.md#1-行の説明ブロック)ときは、
-同じ行に残ります。
-文が見出しの行に残り、コロンを除くと見出しの語と文の間に何も残らないか、
+コロンを除くと見出しの語と、見出しの行に残る文の間に何も残らないか、
 ディレクティブだけが残るときは、コロンの代わりに空白を置いて印字します。
 コロンの前にディレクティブがあり、
 ヘッダーか文にすでに空白やタブが印字されるときは、
@@ -99,12 +96,10 @@ mermaid.js がディレクティブを取り除いた後に `;` がヘッダー�
 [fixture: cynefin/header/colon-before-directive-on-style-line-removed]
 [fixture: cynefin/header/colon-after-directive-touching-keyword-removed]
 
-2 行目以降に合わせて文全体を書かれたまま残すときも、空白の位置は同じです。
-`cynefin-beta:complex "style:"accDescr{# d};` は
-`cynefin-beta complex "style:"accDescr{# d};` と印字します。
-`cynefin-beta:%%{wrap}%%complex "style:"accDescr{# d};` も
-`cynefin-beta%%{wrap}%%:complex "style:"accDescr{# d};` も
-`cynefin-beta %%{wrap}%%complex "style:"accDescr{# d};` と印字します。
+2 行目以降を書かれたまま残すときも、最初の文は次の行に移ります。
+`cynefin-beta:complex "style:"accDescr{# d};` は、`cynefin-beta` と、
+次の行の `complex "style:"accDescr{# d};` に印字します。
+コロンの横のディレクティブは、`;` のない行と同じ場所に置きます。
 
 [fixture: cynefin/header/colon-before-written-line-removed]
 [fixture: cynefin/header/colon-directive-before-written-line-removed]
@@ -119,6 +114,9 @@ mermaid.js がディレクティブを取り除いた後に `;` がヘッダー�
 
 大域的なディレクティブの接触、隠れた形の隣接、保護行は共有規則に従います。
 見出し行を保つときは、その行の領域と項目の開きも同じ行に保ちます。
+ヘッダーの行に `;` があることだけでは、文はその行に残りません。
+文字列の中の `;` も同じです（詳しくは、
+[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
 空白で離れたコロンは修復せず、拒否します。
 `cynefin-beta %%{x}%%:`、`cynefin-beta%%{x}%% :`、`cynefin-beta :` は、
 対象にするどの版にも拒否されます。
@@ -257,7 +255,7 @@ mermaid.js も領域の区切りにした波括弧を拒否するので、閉じ
 保つセミコロンの行では、領域の語と最初の項目も同じ行に保ちます。
 項目だけを次の行へ動かすと、次の整形で項目同士が分かれるためです。
 
-[fixture: cynefin/semicolons/review-semicolon-following-pair]
+[fixture: cynefin/semicolons/match-before-item-separator]
 
 [fixture: cynefin/domains-and-items/open-body]
 
@@ -339,9 +337,10 @@ cynefin-beta
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が与えます。
 Cynefin は文法上のセミコロンを持たず、
 mermaid.js は普通の領域の後のセミコロンを拒否するので、セミコロンは加えません。
-文字列の中の `;` のように、`;` がある行は、
-その行の文を同じ行に残します（詳しくは、
-[`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
+文字列の中の `;` のように、`;` がある行も、
+ほかの行と同じように文の間で分けます。
+ただし、
+[`;` を含む行](./compatibility.ja.md#-を含む行)でまとめて残す行は除きます。
 遷移と共通文には可視 EOL が要ります。
 領域の構文に見える title の内容は一つの値のままにし、
 空の説明ブロックも項目列を終える文として残します。
@@ -360,7 +359,7 @@ mermaid.js は普通の領域の後のセミコロンを拒否するので、セ
 
 [fixture: cynefin/statements-one-per-line/empty-description-redeclare]
 
-[fixture: cynefin/statements-one-per-line/semicolon-line-kept]
+[fixture: cynefin/statements-one-per-line/semicolon-line-broken]
 
 入力（エスケープ表記）:
 `"cynefin-beta\ncomplex\"Left\"clear\"Right\"chaotic-->clear\nconfusion\"End\""`
@@ -484,8 +483,8 @@ cynefin-beta
 エスケープ、空の値、HTML・entity、図固有の形に見える文字を保ちますが、
 項目の中の空白とタブの連なりは、空白 1 つにして印字します。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
-`'` で囲まれた文字列は、内容に `'`、`"`、バックスラッシュ、改行、U+2028、
-U+2029、バッククォート、`&`、`#`、`<` がある場合を除き、`"` で囲んで印字します。
+`'` で囲まれた文字列は、内容に `'`、`"`、改行、U+2028、U+2029、バッククォート、
+`#`、`<` がある場合を除き、`"` で囲んで印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
 `singleQuote` は読みません。
 足す `"` を mermaid.js が HTML の属性の一部として読むときも、
@@ -715,7 +714,6 @@ mermaid.js は同じ行のコロン後の文字を値として読むので、
 を参照してください。
 `accTitle:` の値の中の連なりも空白 1 つにしますが、
 単独のタブはツールチップに出るので残します。
-U+2028 か U+2029 で切れたディレクティブの前は除きます。
 
 [fixture: cynefin/accessibility-lines/acc-title-single-tab-kept]
 
@@ -803,9 +801,13 @@ mermaid.js はこれらの行を字下げなしで読むので、これらはブ
 ブロックの中の文と同じく、空行の連なりは空行 1 つにし、
 ブロックの頭にも終わりにも空行を置きません。
 Prettier が関数本体の文を印字する形です。
-テキストの行の行末の空白とタブは落とします。
+テキストの行の行末の空白文字は、U+2028 と U+2029 のほかは落とします。
+空白とタブを落とすのは、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の表の「行の終わり」の行が、
-この形を与えます。
+与える形です。
+フォームフィードや no-break space のような文字は、
+[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
+が述べるとおり、そこの空白と同じに印字します。
 数える版の図は、それらがなくても変わりません。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -815,14 +817,14 @@ Prettier が関数本体の文を印字する形です。
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が定める種類の例外です。
 閉じたディレクティブの後ろに、
-同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、
-その前の空白とタブの連なりは空白 1 つにします。
+同じ行ではほかのディレクティブかブロックの `}` しか続かないとき、その前の、
+上で落とす空白文字の連なりは空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
 U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
-行末の空白とタブを残します。
+行末の空白文字を残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -833,7 +835,9 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 行の規則が無視する `;` の前の空白とタブは、
 テキストのほかの連なりと同じに印字します。
 ただし、テキストの末尾については、後で述べる例外があります。
-テキストの末尾には例外があります。
+コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+コロンの形になるブロックは、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
 独立した行の `}` まで空白しか続かないところでは、
 U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
 空白 1 つにします。
@@ -853,9 +857,6 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 ブロックを書かれたまま残さず、`}` の前の空白に U+2028 も U+2029 もないとき、
 `}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
 なければ入れません。
-整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
-テキストの行末のほかの空白（たとえば no-break space）を、書かれたまま残します。
-ほかのところでは、空白やタブがその位置にあるときと同じ形で印字します。
 最後のテキスト行の行末の空白とタブは、閉じ括弧が自分の行にあるときは落とし、
 同じ行で閉じ括弧が続くときは空白 1 つで印字します。
 ディレクティブと共有の除去対象となるコメント領域は原文全体を保ちます。
@@ -876,8 +877,8 @@ Prettier は、複数行の内部で最初の行を除く各行が、閉じる�
 [test: accessibility blocks: cynefin runs before an ignored semicolon that text follows]
 [test: accessibility blocks: cynefin runs before an ignored semicolon in a text of two lines]
 [test: accessibility blocks: cynefin runs before an ignored semicolon that only a directive follows]
-[test: accessibility blocks: cynefin no-break space before a comment line stays]
-[test: accessibility blocks: cynefin no-break space before a directive line after text stays]
+[test: accessibility blocks: cynefin no-break space before a comment line is left out]
+[test: accessibility blocks: cynefin no-break space before a directive line after text is left out]
 [test: accessibility blocks: cynefin no-break space in a block printed with the colon is left out]
 [test: accessibility blocks: cynefin no-break space on the line of the brace before a comment line]
 [fixture: cynefin/description-blocks/block-run-before-ignored-semicolon]
@@ -947,6 +948,9 @@ cynefin-beta
 対象は保持された前置部分、本文、領域名の後置部分、項目の前置部分・後置部分、
 遷移の名前付きの隙間、共通文の後置部分です。
 値は共通の除去を含みません。
+隠れた `---` ブロックを開く行の末尾の空白とタブは除きます（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 開始行は所属本文の段、内部と閉じ記号は元の列を保ちます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、両方を与えます。
 隠れた形を開く行は、ブロックの中のどの行とも同じく、
@@ -1331,6 +1335,21 @@ Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [fixture: cynefin/comments/comment-separated-item]
 [fixture: cynefin/comments/inline-gap-run-before-comment]
 
+閉じていないディレクティブと同じ行に印字するテキストに接するコメントは、
+間に閉じたディレクティブがなければ、そのディレクティブのものなので、
+`%%{x y title a }%% b` のように接したままにします。
+`%%{x y%%{a}%% title a }%% b` は `%%{x y%%{a}%% title a } %% b` と印字します。
+テキストがディレクティブを残して次の行に移るときは、
+コメントの前に空白を 1 つ置きます。
+`cynefin-beta%%{x y:title a }%% b` は `cynefin-beta%%{x y:` と、
+次の行の `title a } %% b` に印字します。
+`complex "a%%{x y" "b"%% c` は、最後の行が `"b" %% c` になります。
+
+[fixture: cynefin/comments/comment-after-unclosed-directive-of-its-line-touching]
+[fixture: cynefin/comments/comment-after-a-closed-directive-after-an-unclosed-one-spaced]
+[fixture: cynefin/header/comment-after-statement-after-unclosed-directive-spaced]
+[fixture: cynefin/comments/comment-after-a-line-with-an-unclosed-directive-spaced]
+
 [fixture: cynefin/comments/comment-standalone-body]
 
 [fixture: cynefin/comments/comment-bare-triple]
@@ -1405,6 +1424,10 @@ Prettier は普通の行末に、空白とタブを残しません。
 ただし、2 行目以降が `*` で始まるディレクティブは例外で、
 その行の先頭の空白が変わります。
 詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
+隠れた `---` ブロックを開く行も例外で、
+行末の空白とタブを削ります（詳しくは
+[隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
+を参照）。
 
 [fixture: cynefin/trailing-whitespace/trailing-structure]
 
@@ -1486,7 +1509,10 @@ YAML ブロックの開きの行の `-;--` や `---;` も、
 
 接する要素の間に空白を入れると mermaid.js が無視していた `;` を読むときは、
 要素を接したままにします。
-1 行に収まるときは、字下げ、項目の引用符、見出しのコロンだけを整えます。
+1 行に書いた項目は、同じ行に残します。
+整えるのは字下げ、項目の引用符、見出しのコロンだけで、
+最初の項目は [`;` を含む行](./compatibility.ja.md#-を含む行)
+のとおり見出しの次の行に移ります。
 `complex "style:"accDescr{# x %% y};` では、
 `%%` のために波括弧を残すときも `:` が `#` に届く必要があります。
 `accDescr` の前に空白を入れると、
@@ -1528,10 +1554,12 @@ YAML ブロックの開きの行の `-;--` や `---;` も、
 同じ行で後に続くものと一緒の行に印字します。
 後の行の項目には [Domains and items](#domains-and-items) の決まりを適用します。
 たとえば、`"after"   "next"` は 2 行に分けます。
-文の最後の行にも `;` があるときは、後の行をすべて字下げせず、
-書かれたまま残します。
-最後の行が `"tail;"` なら、その前の `"after"   "next"` は分けず、
-最後の行の `"a" "b;"` も同じ行に残します。
+文の最後の行が `;` を持つ項目 1 つだけのときと、
+[`;` を含む行](./compatibility.ja.md#-を含む行)で項目が同じ行に残るときは、
+後の行をすべて字下げせず、書かれたまま残します。
+最後の行が `"tail;"` なら、その前の `"after"   "next"` は分けません。
+最後の行が `"a" "b;"` なら、2 つの項目を 2 行に印字し、
+その前の行には上の決まりを適用します。
 
 [fixture: semicolons/later-lines-before-second-semicolon]
 [fixture: semicolons/later-line-with-second-semicolon]
@@ -1539,7 +1567,6 @@ YAML ブロックの開きの行の `-;--` や `---;` も、
 [fixture: semicolons/touching-items-after-first-line]
 [fixture: semicolons/touching-items-before-later-items]
 [fixture: semicolons/touching-items-with-follower-before-later-items]
-[fixture: semicolons/touching-items-before-kept-line]
 
 一致が `"style:#x"` の中のものだけのときや、
 `;` が後続のコメントの中にしかないときは、`accDescr` の前に空白を入れます。
@@ -1624,7 +1651,9 @@ mermaid.js の行の規則が、もう一方を無視するようになるため
 
 ```mmd
 cynefin-beta
-  complex "style:#fixed"; "SuffixItem"
+  complex
+    "style:#fixed";
+    "SuffixItem"
 ```
 
 [fixture: cynefin/semicolons/review-semicolon-following-pair]
@@ -1650,12 +1679,18 @@ cynefin-beta
 
 ```mmd
 cynefin-beta
-  complex "a;" clear "b" "c"
+  complex
+    "a;"
+  clear
+    "b"
+    "c"
 ```
 
-2 つの文の間で行の規則が無視する `;` は、書かれた空白によらず、
-直前のトークンに付け、後ろに空白 1 つを置きます。
-文の間の隙間には空白 1 つを置くからです。
+2 つの文の間で行の規則が無視する `;` は、前に書かれた空白によらず、
+直前のトークンに付けます。
+2 つの文の間で行を分けるところでは、`;` を行の終わりに置きます。
+同じ行に残すところでは、文の間の隙間には空白 1 つを置くので、
+後ろに空白 1 つを置きます。
 キーワードの直後に書かれた空白は、空白 1 つにして残します。
 `%%{%%{wrap}%%init: {"label":"style:#x"}}%%` の後では、
 `cynefin-beta ;complex "A"` の空白を保ちます。

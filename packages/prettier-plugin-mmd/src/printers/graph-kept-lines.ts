@@ -37,7 +37,9 @@ import {
   findSemicolonsReadAfterEdits,
   editsChangeIgnoredSemicolons,
   findDirectionValueEnd,
+  precedesDirectionValue,
   gapsInMatchingRuns,
+  holdsIgnoredSemicolon,
   holdsKeptSemicolon,
   isDroppedBeforeSeparator,
   isIgnoredByLineRule,
@@ -52,6 +54,9 @@ import {
   lineStartOf,
   splitsClosing,
   isLastOnItsLine,
+  startsWithPercents,
+  findLinesWithOwnSemicolons,
+  findSemicolonsIgnoredBeforeMovedClosings,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import type { TextEdit } from "./layout.ts"
@@ -65,7 +70,7 @@ import {
   agentflowStatements,
 } from "./agentflow-layout.ts"
 import { findLineStartBetween } from "./data-blocks.ts"
-import { printsSeparator } from "./gap.ts"
+import { includesLineSeparator, printsSeparator } from "./gap.ts"
 import { changesMemberLists } from "./flowchart-clusters.ts"
 import type { MemberEffect } from "./flowchart-clusters.ts"
 import {
@@ -73,7 +78,11 @@ import {
   valueNodeTypes as flowchartValueNodeTypes,
   isOneWord,
 } from "./flowchart-layout.ts"
-import { keptHeaderSpace } from "./flowchart-kept-lines.ts"
+import {
+  keptHeaderSpace,
+  wordsReadWithLineBreaks,
+} from "./flowchart-kept-lines.ts"
+import { agentflowWordsReadWithLineBreaks } from "./agentflow-kept-lines.ts"
 import {
   AGENTFLOW_KEYWORDS,
   endsWithUnit,
@@ -512,6 +521,84 @@ export function isFlowchartStyleStatement(
 const DIRECTION = "direction"
 const DIRECTION_VALUES: readonly string[] = ["TB", "BT", "RL", "LR", "TD"]
 
+/**
+ * The line breaks of a flowchart or an agentflow statement, or heading, from
+ * `start` to `end` that a direction text keeps: the last one before each
+ * `direction`. With it joined, the `direction` would be on a line with the text
+ * before, which mermaid.js can read as a direction line, and the other line
+ * breaks do not put it there (docs/flowchart.md, Multi-line statements).
+ */
+export function findDirectionTextBreaks(
+  source: Source,
+  start: number,
+  end: number,
+): number[] {
+  const { type } = source.root.body
+  if (type !== "FlowchartDiagram" && type !== "AgentflowDiagram") return []
+  const texts = findDirectionTexts(source)
+  const breaks: number[] = []
+  for (
+    let index = findFirstIndex(texts, (text) => text.start >= start);
+    index < texts.length && texts[index].start < end;
+    index++
+  ) {
+    const { lineBreak } = texts[index]
+    if (lineBreak >= start) breaks.push(lineBreak)
+  }
+  return breaks
+}
+
+/** A `direction` and a value, at their offsets in the source. */
+interface DirectionText {
+  readonly start: number
+  readonly valueStart: number
+  /**
+   * The line feed before `direction` in the text that mermaid.js reads, or -1
+   * where none is.
+   */
+  readonly lineBreak: number
+}
+
+const directionTextsBySource = new WeakMap<Source, readonly DirectionText[]>()
+
+/**
+ * Each `direction` that whitespace and a direction value follow, in source
+ * order, found once for a source. mermaid.js takes the directives, the comment
+ * lines, and the `;` that the line rule ignores away before the lexer reads
+ * the text, so a `direction` that one of them splits
+ * (`direc%%{init: {}}%%tion RL`) is one, and so is one with a comment line
+ * between it and its value.
+ */
+function findDirectionTexts(source: Source): readonly DirectionText[] {
+  let found = directionTextsBySource.get(source)
+  if (found === undefined) {
+    const { text, offsetOf } = readDiagramText(source)
+    const texts: DirectionText[] = []
+    let lineFeed = -1
+    let nextLineFeed = text.indexOf("\n")
+    for (
+      let index = text.indexOf(DIRECTION);
+      index !== -1;
+      index = text.indexOf(DIRECTION, index + 1)
+    ) {
+      while (nextLineFeed !== -1 && nextLineFeed < index) {
+        lineFeed = nextLineFeed
+        nextLineFeed = text.indexOf("\n", lineFeed + 1)
+      }
+      const valueStart = findDirectionValueStart(text, index + DIRECTION.length)
+      if (valueStart !== -1) {
+        texts.push({
+          start: offsetOf(index),
+          valueStart: offsetOf(valueStart),
+          lineBreak: lineFeed === -1 ? -1 : offsetOf(lineFeed),
+        })
+      }
+    }
+    directionTextsBySource.set(source, (found = texts))
+  }
+  return found
+}
+
 /** The graph containers whose body is visited by the shared line rules. */
 export function holdsStatements(
   statement: Node,
@@ -779,6 +866,16 @@ export function findSeparatorsAfterWords(
     const separator = tokens[after]
     if (separator?.value === ";") {
       const followsDirection = lastText.text.endsWith(DIRECTION)
+      // `direction` reads a line break only where a value follows it.
+      if (
+        followsDirection &&
+        !precedesDirectionValue(source, separator.range[0], {
+          values: DIRECTION_VALUES,
+          ignoresCase: false,
+        })
+      ) {
+        continue
+      }
       separators.push({
         range: separator.range,
         followsDirection,
@@ -986,6 +1083,23 @@ function findLastWordBefore(source: Source, offset: number): Range {
   while (token.type === "Directive" || token.type === "IgnoredSemicolon")
     token = findTokenEndingBefore(source, token.range[0])!
   return [token.range[0], findWordEnd(source, token.range)]
+}
+
+/**
+ * Whether the text before the `;` at `offset` ends with one of `words` or with
+ * `direction`, as a unit of its own, after which the lexer can read a line
+ * break with the word.
+ */
+export function followsWord(
+  source: Source,
+  offset: number,
+  words: readonly string[],
+): boolean {
+  const last = textOfLastNode(source, findLastWordBefore(source, offset))
+  return (
+    last.text.endsWith(DIRECTION) ||
+    words.some((word) => endsWithLastUnit(source, last, word))
+  )
 }
 
 /**
@@ -1255,7 +1369,8 @@ export function trimLineEndsAfterTitleSemicolons(
 /**
  * The statement whose printed value holds the `;` at `offset`. The values are
  * the leaves that the layouts print as written, so a data block counts on a
- * flow heading too, and a `;` of a block body is in no value. Spaces after an
+ * flow heading too, and the text of a description block, which the block holds
+ * itself. A `;` of a subgraph or flow body is in no value. Whitespace after an
  * ignored `;` at the end of an agentflow name can put it in the name's range.
  * It is no part of the name's text, so it does not keep the statements
  * together (docs/agentflow.md, Kept lines).
@@ -1263,6 +1378,7 @@ export function trimLineEndsAfterTitleSemicolons(
 function findValueHolder(source: Source, offset: number): Node | undefined {
   const nodes = nodesAt(source, offset)
   const [value, parent] = nodes
+  if (value?.type.endsWith("AccDescrBlockStatement") === true) return value
   if (
     value === undefined ||
     !(
@@ -1273,17 +1389,62 @@ function findValueHolder(source: Source, offset: number): Node | undefined {
     return undefined
   if (
     parent?.type === "AgentflowName" &&
-    findSemicolonTail(source, value.range)?.semicolon === offset
+    findSemicolonTail(source, value.range, isWhitespace)?.semicolon === offset
   )
     return undefined
   return nodes.find((node) => node.type.endsWith("Statement"))
 }
 
+/** The lines of each graph that a `;` joins, found once per source. */
+const semicolonLinesBySource = new WeakMap<Source, SemicolonLines>()
+
+/** The lines of a graph that a `;` joins, and the `;` after words on them. */
+interface SemicolonLines {
+  readonly lines: ReadonlySet<number>
+  readonly separators: readonly WordSeparator[]
+}
+
+/**
+ * The lines of a flowchart or an agentflow diagram that a `;` joins whatever
+ * the layouts of the statements decide (docs/flowchart.md, Semicolons;
+ * docs/agentflow.md, Kept lines). The kept lines of the printers and where a
+ * statement starts a line of its own (`statementBreaksOf`) both ask here.
+ */
+export function findLinesJoinedBySemicolons(source: Source): SemicolonLines {
+  const cached = semicolonLinesBySource.get(source)
+  if (cached !== undefined) return cached
+  const { body }: Root = source.root
+  if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram") {
+    throw new Error("prettier-plugin-mmd: joined lines of a non-graph")
+  }
+  const ignored = findSemicolonsIgnoredBeforeMovedClosings(source)
+  const separators = findSeparatorsAfterWords(
+    source,
+    body.body,
+    body.type === "AgentflowDiagram"
+      ? agentflowWordsReadWithLineBreaks
+      : wordsReadWithLineBreaks,
+  ).filter(
+    ({ range, endsAtLineBreak }) => !(endsAtLineBreak && ignored.has(range[0])),
+  )
+  const found = {
+    lines: new Set([
+      ...findLinesWithOwnSemicolons(source),
+      ...findLinesWithIgnoredSemicolonsInValues(source),
+      ...separators.map(({ range }) => lineStartOf(source, range[0])),
+      ...findLinesAfterEmptyStyle(source, body.body),
+    ]),
+    separators,
+  }
+  semicolonLinesBySource.set(source, found)
+  return found
+}
+
 /**
  * The lines with an ignored `;` inside a value that would be read if the line
  * were split before the statement of that value: a string, a markdown string,
- * the text of an edge, or a title that goes on to the next line holds the `;`,
- * and the `style` or `classDef` that makes the rule ignore it stands in an
+ * the text of an edge, or a title that goes on to the next line, or the text of
+ * a description block holds the `;`, and the `style` or `classDef` that makes the rule ignore it stands in an
  * earlier statement (docs/flowchart.md, Statements one per line;
  * docs/agentflow.md, Kept lines).
  */
@@ -1303,11 +1464,7 @@ export function findLinesWithIgnoredSemicolonsInValues(
 
 /** A graph statement's layout and the spacing printed on a joined line. */
 export interface GraphLayouts<Statement extends GraphStatement> {
-  readonly layout: (
-    source: Source,
-    statement: Statement,
-    nested: boolean,
-  ) => AtomLayout
+  readonly layout: (source: Source, statement: Statement) => AtomLayout
   readonly keptLines: (source: Source) => GraphKeptLines<Statement>
   /** `changesGraphSemicolons` on a line. */
   readonly changesSemicolons: (
@@ -1402,7 +1559,6 @@ export function graphStatementLayout<
   layoutOf: (
     source: Source,
     statement: Statement,
-    nested: boolean,
     read?: ReadonlySet<number>,
   ) => AtomLayout,
   editsOnSplitLine: GraphLayouts<Statement>["editsOnSplitLine"],
@@ -1433,22 +1589,19 @@ export function graphStatementLayout<
     const edits = new Map<number, readonly TextEdit[]>()
     const layouts = new Map<GraphStatement, AtomLayout>()
     const lines = new Map<number, GraphStatement[]>()
-    const collected: {
-      readonly item: Statement
-      readonly inside: boolean
-    }[] = []
+    const collected: Statement[] = []
 
     /**
      * A container contributes its header. A multiline statement can end
      * on a joined line even when it starts on a line of its own.
      */
-    function collect(items: readonly Statement[], inside: boolean): void {
+    function collect(items: readonly Statement[]): void {
       for (const item of items) {
         const first = lineStartOf(source, item.range[0])
         if (joined.has(first) || item.range[1] > lineEndOf(source, first)) {
-          const layout = layoutOf(source, item, inside)
+          const layout = layoutOf(source, item)
           layouts.set(item, layout)
-          collected.push({ item, inside })
+          collected.push(item)
           const end = layout.atoms.at(-1)?.end ?? first
           for (
             let line = first;
@@ -1461,11 +1614,11 @@ export function graphStatementLayout<
             lines.set(line, members)
           }
         }
-        if (item.body !== undefined) collect(item.body, true)
+        if (item.body !== undefined) collect(item.body)
       }
     }
 
-    if (joined.size > 0) collect(statements, false)
+    if (joined.size > 0) collect(statements)
     // A closing that can start a new line is judged with its line, also
     // where nothing else stands on it.
     const closing = new Set<number>()
@@ -1609,10 +1762,10 @@ export function graphStatementLayout<
     // then laid out again where the printed line reads a `;` of it that the
     // line rule ignored as written, as when a style of the line is spaced
     // (docs/agentflow.md, Names and headings).
-    for (const { item, inside } of collected) {
+    for (const item of collected) {
       const [from, to] = item.range
       if (![...read].some((offset) => from <= offset && offset < to)) continue
-      const layout = layoutOf(source, item, inside, read)
+      const layout = layoutOf(source, item, read)
       layouts.set(item, protect(source, layout, protectedGaps))
     }
     const result = {
@@ -1652,16 +1805,16 @@ export function graphStatementLayout<
     const layouts = new Map<GraphStatement, AtomLayout>()
 
     /** The statements in the range, at any depth. */
-    function collect(items: readonly Statement[], inside: boolean): void {
+    function collect(items: readonly Statement[]): void {
       for (const item of items) {
         if (from <= item.range[0] && item.range[1] <= to) {
           members.push(item)
-          layouts.set(item, layoutOf(source, item, inside))
-        } else if (item.body !== undefined) collect(item.body, true)
+          layouts.set(item, layoutOf(source, item))
+        } else if (item.body !== undefined) collect(item.body)
       }
     }
 
-    collect(kept.statements, false)
+    collect(kept.statements)
     const { styles, gaps, colons } = findEditsOnLine(
       source,
       lineStartOf(source, from),
@@ -1678,9 +1831,8 @@ export function graphStatementLayout<
   }
 
   return {
-    layout: (source, statement, nested) =>
-      joinedLines(source).layouts.get(statement) ??
-      layoutOf(source, statement, nested),
+    layout: (source, statement) =>
+      joinedLines(source).layouts.get(statement) ?? layoutOf(source, statement),
     keptLines(source) {
       const kept = keptLinesOf(source)
       return { ...kept, ...completeKeptLines(source, kept) }
@@ -2247,17 +2399,33 @@ export function findLinesAfterEmptyStyle(
   statements: readonly GraphStatement[],
 ): number[] {
   const lines: number[] = []
+  for (const { statement, blocks } of findEmptyStyleChains(source, statements))
+    appendItems(lines, [
+      lineStartOf(source, statement.range[0]),
+      ...blocks.map((block) => lineStartOf(source, block.range[1] - 1)),
+    ])
+  return lines
+}
+
+/**
+ * The statements that end with a style that is all whitespace and are followed
+ * by empty description blocks, each with those blocks.
+ */
+function findEmptyStyleChains(
+  source: Source,
+  statements: readonly GraphStatement[],
+): { statement: StyleStatement; blocks: GraphStatement[] }[] {
+  const chains: { statement: StyleStatement; blocks: GraphStatement[] }[] = []
   for (const [index, statement] of statements.entries()) {
     if (holdsStatements(statement)) {
-      appendItems(lines, findLinesAfterEmptyStyle(source, statement.body))
+      appendItems(chains, findEmptyStyleChains(source, statement.body))
       continue
     }
     if (!isStyleStatement(statement) || statement.styles.at(-1) !== null) {
       continue
     }
-    const statementLine = lineStartOf(source, statement.range[0])
-    const chainLines = [statementLine]
-    let previousLine = statementLine
+    const blocks: GraphStatement[] = []
+    let previousLine = lineStartOf(source, statement.range[0])
     for (const next of statements.slice(index + 1)) {
       if (
         (next.type !== "FlowchartAccDescrBlockStatement" &&
@@ -2268,11 +2436,66 @@ export function findLinesAfterEmptyStyle(
         break
       }
       previousLine = lineStartOf(source, next.range[1] - 1)
-      chainLines.push(previousLine)
+      blocks.push(next)
     }
-    if (chainLines.length > 1) appendItems(lines, chainLines)
+    if (blocks.length > 0) chains.push({ statement, blocks })
   }
-  return lines
+  return chains
+}
+
+/**
+ * The text without the `;` and blanks that end a line after the empty
+ * description blocks of a statement whose styles are not all whitespace, or
+ * `undefined` where there are none: mermaid.js draws the same without them
+ * (docs/flowchart.md, Statements one per line). Of the `;` that the line rule
+ * does not ignore, the first ends the statement, and each other is a statement
+ * of its own, which the Db of a subgraph lists: those are left after a line
+ * break. Where no style has a text, the `;` stays, since the last unit of the
+ * statement needs it. The line keeps a `;` that the line rule ignores where an
+ * earlier `;` would be ignored in its place.
+ */
+export function trimSemicolonsAfterEmptyStyles(
+  source: Source,
+): string | undefined {
+  const { body } = source.root
+  if (
+    !source.text.includes(";") ||
+    (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
+  )
+    return undefined
+  let text = ""
+  let copied = 0
+  for (const { statement, blocks } of findEmptyStyleChains(source, body.body)) {
+    if (statement.styles.every((style) => style === null)) continue
+    const start = blocks[blocks.length - 1].range[1]
+    let end = start
+    let semicolons = 0
+    let read = 0
+    let ignored = false
+    while (
+      isSpaceOrTab(source.text[end]) ||
+      source.text[end] === ";" ||
+      source.text[end] === "\r"
+    ) {
+      if (source.text[end] === ";") {
+        semicolons++
+        if (source.ignoredSemicolons.has(end)) ignored = true
+        else read++
+      }
+      end++
+    }
+    if (
+      semicolons === 0 ||
+      (end < source.text.length && source.text[end] !== "\n") ||
+      (ignored &&
+        source.text.slice(lineStartOf(source, start), start).includes(";"))
+    )
+      continue
+    text += source.text.slice(copied, start)
+    if (read > 1) text += `\n${";".repeat(read - 1)}`
+    copied = source.text[end - 1] === "\r" ? end - 1 : end
+  }
+  return copied === 0 ? undefined : text + source.text.slice(copied)
 }
 
 /**
@@ -2363,12 +2586,6 @@ export function findDirectionTextLines(
   source: Source,
   statements: readonly GraphStatement[],
 ): ReadonlySet<number> {
-  // mermaid.js takes the directives, the comment lines, and the `;` that the
-  // line rule ignores away before the lexer reads the text, so a `direction`
-  // that one of them splits (`direc%%{init: {}}%%tion RL`) is read as the
-  // direction text, and so is one with a comment line between it and its
-  // value. `offsetOf` gives the offset in the source of a character of `text`.
-  const { text, offsetOf } = readDiagramText(source)
   const excluded: Range[] = [
     ...collectDirectionStatementRanges(statements),
     ...source.trivia
@@ -2378,11 +2595,9 @@ export function findDirectionTextLines(
   const lines = new Set<number>()
   let nextExcluded = 0
   let excludedEnd = -Infinity
-  let index = text.indexOf(DIRECTION)
   // Keyword hits and excluded ranges advance together, visiting each range
   // once instead of testing all direction statements for every keyword.
-  while (index !== -1) {
-    const start = offsetOf(index)
+  for (const { start, valueStart } of findDirectionTexts(source)) {
     while (
       nextExcluded < excluded.length &&
       excluded[nextExcluded][0] <= start
@@ -2390,14 +2605,32 @@ export function findDirectionTextLines(
       excludedEnd = Math.max(excludedEnd, excluded[nextExcluded][1])
       nextExcluded++
     }
-    const valueStart = findDirectionValueStart(text, index + DIRECTION.length)
-    if (valueStart !== -1 && start >= excludedEnd) {
+    if (start >= excludedEnd) {
       lines.add(lineStartOf(source, start))
-      lines.add(lineStartOf(source, offsetOf(valueStart)))
+      lines.add(lineStartOf(source, valueStart))
     }
-    index = text.indexOf(DIRECTION, index + 1)
   }
   return lines
+}
+
+/**
+ * The lines of `lines` that an `accTitle:` or `accDescr:` statement starts and
+ * ends on. Such a line keeps its indentation alone, and the gaps beside its `:`
+ * are formatted (docs/flowchart.md, Indentation).
+ */
+export function findDirectionTitleLines(
+  source: Source,
+  lines: ReadonlySet<number>,
+): ReadonlySet<number> {
+  const titles = new Set<number>()
+  for (const statement of findNodes(
+    source.root.body,
+    isAccessibilityLineStatement,
+  )) {
+    const [start, end] = statement.range
+    if (lines.has(start) && end <= lineEndOf(source, start)) titles.add(start)
+  }
+  return titles
 }
 
 /**
@@ -2553,6 +2786,100 @@ function collectDirectionStatementRanges(
   return ranges
 }
 
+/** What the printer does with a line of a closing and a direction statement. */
+export interface ClosingsBeforeDirectionStatements {
+  /** `KeptLines.releases` for the lines that are split. */
+  readonly releases: (position: number) => boolean
+  /** The lines that stay as written, with their indentation. */
+  readonly writtenLines: readonly number[]
+}
+
+/**
+ * Where a direction statement starts on the line of the closing word of a
+ * subgraph, a flow, or a global. mermaid.js reads an indented line of the two
+ * as one direction statement, which leaves the block open, so the part of the
+ * line up to the direction statement is released: a `;` on that line does not
+ * keep the two together. After a U+2028 or a U+2029 that stands between other
+ * text of the line and the closing word, mermaid.js starts a line there, which
+ * is not indented. A `%%` direction statement would be a comment on a line of
+ * its own. A direction text before the direction statement, which a description
+ * block holds, is read as a direction statement once indented. Where the line
+ * rule ignores a `;` of the line, before or after the direction statement, a
+ * split can make the rule ignore another one or format the parts otherwise the
+ * second time. Such a line is written as the source has it (docs/flowchart.md,
+ * Statements one per line).
+ */
+export function findClosingsBeforeDirectionStatements(
+  source: Source,
+  statements: readonly GraphStatement[],
+): ClosingsBeforeDirectionStatements {
+  const released: Range[] = []
+  const writtenLines: number[] = []
+  collectClosingsBeforeDirectionStatements(
+    source,
+    statements,
+    released,
+    writtenLines,
+  )
+  return {
+    releases: (position) => findCoveringRange(released, position) !== undefined,
+    writtenLines,
+  }
+}
+
+/** The lists of `findClosingsBeforeDirectionStatements`, at every depth. */
+function collectClosingsBeforeDirectionStatements(
+  source: Source,
+  statements: readonly GraphStatement[],
+  released: Range[],
+  writtenLines: number[],
+): void {
+  let closingEnd: number | undefined
+  for (const statement of statements) {
+    if (holdsStatements(statement)) {
+      collectClosingsBeforeDirectionStatements(
+        source,
+        statement.body,
+        released,
+        writtenLines,
+      )
+      closingEnd = statement.range[1]
+    } else if (
+      closingEnd !== undefined &&
+      (statement.type === "FlowchartDirectionStatement" ||
+        statement.type === "AgentflowDirectionStatement")
+    ) {
+      if (textRead(source, closingEnd, statement.range[0]).includes("\n")) {
+        // No later statement stands on the line of this closing either.
+        closingEnd = undefined
+        continue
+      }
+      const start = lineStartOf(source, closingEnd - 1)
+      if (
+        // One with no text of the line before it, directives aside, is left
+        // out with the indentation.
+        includesLineSeparator(
+          textRead(source, start, closingEnd).trimStart(),
+        ) ||
+        (statement.type === "FlowchartDirectionStatement" &&
+          startsWithPercents(source, statement))
+      )
+        continue
+      const before = textRead(source, start, statement.range[0])
+      if (
+        hasDirectionTextBefore(before, before.length) ||
+        holdsIgnoredSemicolon(
+          source,
+          start,
+          lineEndOf(source, statement.range[0], true),
+        )
+      )
+        writtenLines.push(start)
+      else released.push([start, statement.range[0]])
+    }
+  }
+}
+
 /** The graph direction rule's keyword must begin before the first segment ends. */
 export function hasDirectionTextOnFirstLine(text: string): boolean {
   let end = 0
@@ -2563,6 +2890,11 @@ export function hasDirectionTextOnFirstLine(text: string): boolean {
     text[end] !== "\u2029"
   )
     end++
+  return hasDirectionTextBefore(text, end)
+}
+
+/** Whether a direction text starts before `end`. */
+function hasDirectionTextBefore(text: string, end: number): boolean {
   let start = text.indexOf(DIRECTION)
   while (start !== -1 && start < end) {
     if (findDirectionValueStart(text, start + DIRECTION.length) !== -1)

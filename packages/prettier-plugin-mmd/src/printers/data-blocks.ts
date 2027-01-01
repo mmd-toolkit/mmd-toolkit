@@ -2,7 +2,7 @@ import type { Node, Range } from "@mmd-toolkit/ast"
 import type { Doc } from "prettier"
 import { util } from "prettier"
 import { builders } from "prettier/doc"
-import type { AtomLayout } from "./atoms.ts"
+import { findLastKeptLineBreak, type AtomLayout } from "./atoms.ts"
 import { findNodes, minOf } from "./collections.ts"
 import type { ItemRun } from "./gap.ts"
 import { readGap, readRunOnItsLine } from "./gap.ts"
@@ -19,12 +19,14 @@ import type { Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
   findDirectiveRangeAt,
+  findDirectiveRangeStartingAt,
   findDirectiveRangesBetween,
   findFirstIndex,
   findTokenEndingBefore,
   findTriviaBetween,
   isSpaceOrTab,
   isWhitespace,
+  textRead,
 } from "./source.ts"
 
 const { conditionalGroup, literalline, literallineWithoutBreakParent } =
@@ -42,18 +44,6 @@ const movableTypes: ReadonlySet<string> = new Set([
   "KanbanDataBlock",
   "SequenceDataBlock",
   "UsecaseJsonDataBlock",
-])
-
-/**
- * The movable data blocks whose single line is padded: all but the JSON tables
- * of a use case diagram, whose `{` and `}` are the brackets of the JSON itself
- * and not the delimiters of a block (docs/usecase.md, JSON tables).
- */
-const paddedTypes: ReadonlySet<string> = new Set([
-  "FlowchartDataBlock",
-  "AgentflowDataBlock",
-  "KanbanDataBlock",
-  "SequenceDataBlock",
 ])
 
 /**
@@ -358,9 +348,9 @@ export interface DataBlockPlacement {
  * several lines that touches no other printed one level inside the statement,
  * with its closing `}` on a line of its own at the column of the statement, in
  * spaces (see `moveDataBlock`; which blocks move is decided by
- * `planDataBlockMove`). The `{` of a JSON table
- * of a use case diagram is printed right after its `@` (see
- * `findJsonTableBrace`). Where the printer indents with tabs, a statement that
+ * `planDataBlockMove`). The `{` of a JSON table of a use case diagram is
+ * printed right after its `@` and the directives between them (see
+ * `findJsonTableHead`). Where the printer indents with tabs, a statement that
  * holds a block of several lines is printed as written (see
  * `printStatementAsWritten`).
  */
@@ -376,8 +366,12 @@ export function formatDataBlocks(
   const afterLast = findFirstIndex(all, (block) => block.range[1] > range[1])
   const asWritten = printStatementAsWritten(source, layout, range, placement)
   if (asWritten !== undefined) return asWritten
-  const atoms = [...layout.atoms]
-  let changed = false
+  // The printed forms of the blocks of each unit, in source order: a kanban
+  // node holds several blocks, which touch.
+  const printed = new Map<
+    number,
+    { readonly range: Range; readonly doc: Doc }[]
+  >()
   // The line of the `}` alone on its line of the last block that moved, or the
   // first line of the statement.
   let closed = {
@@ -386,9 +380,9 @@ export function formatDataBlocks(
   }
   for (let index = first; index < afterLast; index++) {
     const block = all[index]
-    const brace = findJsonTableBrace(source, block, placement.kept)
+    const head = findJsonTableHead(source, block, placement.kept)
     const padded = isOneLine(source.text.slice(...block.range))
-      ? padDataBlock(source, all, index, placement.kept)
+      ? padDataBlock(source, all, index, placement.kept, head)
       : undefined
     const plan = planDataBlockMove(
       source,
@@ -396,13 +390,13 @@ export function formatDataBlocks(
       all,
       index,
       placement,
-      brace,
+      head,
       closed.end,
     )
     const column =
       plan === undefined
         ? undefined
-        : columnOfOpeningLine(source, block, placement, closed)
+        : columnOfOpeningLine(source, layout, block, placement, closed)
     const moved =
       plan === undefined || column === undefined
         ? undefined
@@ -412,34 +406,45 @@ export function formatDataBlocks(
         ? moved?.doc
         : (splitDataBlock(
             source,
+            layout,
             block,
             range,
             placement,
             padded,
             afterLast - first === 1,
           ) ?? padded)) ??
-      (brace === null
+      (head === null || head.brace === block.range[0] + 1
         ? undefined
-        : ["@", printAsWritten(source, brace, block.range[1])])
+        : [
+            ...printOpener(source, head),
+            printAsWritten(source, head.brace + 1, block.range[1]),
+          ])
     if (doc === undefined) continue
-    const at = findUnitOfBlock(atoms, block, placement.wholeLine)
+    const at = findUnitOfBlock(layout.atoms, block, placement.wholeLine)
     if (at === undefined) continue
-    const atom = atoms[at]
-    // An atom that holds several blocks is a kanban node, whose blocks touch,
-    // and so none of them is formatted.
-    atoms[at] = {
-      ...atom,
-      doc: [
-        printAsWritten(source, atom.start, block.range[0]),
-        doc,
-        printAsWritten(source, block.range[1], atom.end),
-      ],
-    }
-    changed = true
+    const blocks = printed.get(at)
+    if (blocks === undefined) printed.set(at, [{ range: block.range, doc }])
+    else blocks.push({ range: block.range, doc })
     if (column !== undefined && moved?.closesAlone === true)
       closed = { end: block.range[1], column }
   }
-  return changed ? { ...layout, atoms } : layout
+  if (printed.size === 0) return layout
+  const atoms = [...layout.atoms]
+  for (const [at, blocks] of printed) {
+    const atom = atoms[at]
+    const parts: Doc[] = []
+    let copied = atom.start
+    for (const {
+      range: [start, end],
+      doc,
+    } of blocks) {
+      parts.push(printAsWritten(source, copied, start), doc)
+      copied = end
+    }
+    parts.push(printAsWritten(source, copied, atom.end))
+    atoms[at] = { ...atom, doc: parts }
+  }
+  return { ...layout, atoms }
 }
 
 /**
@@ -450,11 +455,12 @@ export function formatDataBlocks(
  */
 function columnOfOpeningLine(
   source: Source,
+  layout: AtomLayout,
   block: Node,
   placement: DataBlockPlacement,
   closed: { readonly end: number; readonly column: number },
 ): number {
-  if (source.text.lastIndexOf("\n", block.range[0]) < closed.end)
+  if (findLastKeptLineBreak(source, layout, closed.end, block.range[0]) === -1)
     return closed.column
   return (
     util.getAlignmentSize(placement.statement, placement.tabWidth) +
@@ -476,8 +482,8 @@ function knowsColumnOfOpeningLine(
   block: Node,
   from: number,
 ): boolean {
-  const lineFeed = source.text.lastIndexOf("\n", block.range[0])
-  if (lineFeed < from) return true
+  const lineFeed = findLastKeptLineBreak(source, layout, from, block.range[0])
+  if (lineFeed === -1) return true
   const atom =
     layout.atoms[
       findFirstIndex(layout.atoms, (candidate) => candidate.end > lineFeed)
@@ -513,30 +519,48 @@ function findUnitOfBlock(
 }
 
 /**
- * The offset of the `{` of a JSON table of a use case diagram that spaces or
- * tabs separate from its `@`, or null: the printer puts the `{` right after
- * the `@`, as the other data blocks have their `@{`, and the whitespace
- * between them is not in the Db (docs/usecase.md, JSON tables). A block that
- * holds a directive, or that lies on a kept line, stays as written.
+ * The `{` of a JSON table of a use case diagram, and the directives between the
+ * `@` and it, where only spaces, tabs, and directives stand between the
+ * two. The printer prints the `@`, the directives, and the `{` against one
+ * another, as the other data blocks have their `@{`: the whitespace between
+ * them is not in the Db (docs/usecase.md, JSON tables).
  */
-function findJsonTableBrace(
+interface JsonTableHead {
+  readonly brace: number
+  readonly directives: readonly Range[]
+}
+
+/** The head of a block that is a JSON table on no kept line, or null. */
+function findJsonTableHead(
   source: Source,
   block: Node,
   kept: KeptLines,
-): number | null {
-  if (block.type !== "UsecaseJsonDataBlock") return null
-  const text = source.text.slice(...block.range)
-  const brace = text.indexOf("{")
+): JsonTableHead | null {
   if (
-    brace <= "@".length ||
-    text.includes("%%{") ||
-    holdsKeptLine(source, block.range, kept) ||
-    !Array.from(text.slice("@".length, brace)).every(
-      (character) => character === " " || character === "\t",
-    )
+    block.type !== "UsecaseJsonDataBlock" ||
+    holdsKeptLine(source, block.range, kept)
   )
     return null
-  return block.range[0] + brace
+  const directives: Range[] = []
+  let position = block.range[0] + 1
+  for (;;) {
+    while (isSpaceOrTab(source.text[position])) position++
+    const directive = findDirectiveRangeStartingAt(source, position)
+    if (directive === undefined) break
+    directives.push(directive)
+    position = directive[1]
+  }
+  return source.text[position] === "{" ? { brace: position, directives } : null
+}
+
+/** The `@`, the directives of a JSON table, and its `{`. */
+function printOpener(source: Source, head: JsonTableHead | null): Doc[] {
+  const directives = head === null ? [] : head.directives
+  return [
+    "@",
+    ...directives.map(([start, end]) => printAsWritten(source, start, end)),
+    "{",
+  ]
 }
 
 /** Whether a text holds no line break: LF, CR, U+2028 or U+2029. */
@@ -554,10 +578,11 @@ function isOneLine(text: string): boolean {
  * circle }`, and a block of nothing but spaces and tabs, or of nothing, as
  * `@{}`, or as `@{ }` in a sequence diagram, which rejects `@{}`; undefined
  * where it stays as written. These diagram types read the text inside `@{` and
- * `}` as the lines of a YAML flow mapping (docs/flowchart.md, Data blocks), so
- * the spaces and tabs at its ends carry no meaning. A block is padded only if
+ * `}` as the lines of a YAML flow mapping (docs/flowchart.md, Data blocks), and
+ * a use case diagram reads the braces of a JSON table as JSON (docs/usecase.md,
+ * JSON tables), so the spaces and tabs at its ends carry no meaning. A block
+ * is padded only if
  *
- * - it is one of `paddedTypes`;
  * - it is on no kept line (see `KeptLines`);
  * - its text without its directives, which mermaid.js removes, does not start
  *   as a YAML mark (see `startsAsYamlMark`): a space before a document marker
@@ -573,62 +598,108 @@ function padDataBlock(
   blocks: readonly Node[],
   index: number,
   kept: KeptLines,
+  head: JsonTableHead | null,
 ): Doc | undefined {
   const block = blocks[index]
+  const isJsonTable = block.type === "UsecaseJsonDataBlock"
   if (
-    !paddedTypes.has(block.type) ||
+    (isJsonTable && head === null) ||
     isNameLikeDataBlock(source, block) ||
     holdsKeptLine(source, block.range, kept) ||
     touchesBlock(source, blocks, index)
   )
     return undefined
-  if (startsAsYamlMark(textWithoutDirectives(source, block))) return undefined
+  if (
+    !isJsonTable &&
+    startsAsYamlMark(
+      textWithoutDirectives(source, block.range[0] + 2, block.range[1] - 1),
+    )
+  )
+    return undefined
   const text = source.text.slice(...block.range)
-  let start = 2
+  const opener = printOpener(source, head)
+  let start = head === null ? 2 : head.brace + 1 - block.range[0]
   let end = text.length - 1
   while (start < end && (text[start] === " " || text[start] === "\t")) start++
   while (end > start && (text[end - 1] === " " || text[end - 1] === "\t")) end--
-  if (start === end) return block.type === "SequenceDataBlock" ? "@{ }" : "@{}"
-  return ["@{ ", text.slice(start, end), " }"]
+  if (start === end)
+    return block.type === "SequenceDataBlock" ? "@{ }" : [...opener, "}"]
+  const inside = text.slice(start, end)
+  const entries = isJsonTable ? null : readFlowEntries(inside)
+  return [...opener, " ", entries?.join(", ") ?? inside, " }"]
 }
 
 /**
- * Whether a block touches the one before or after it: with nothing between
- * them, or only directives, mermaid.js reads the two as one text.
+ * Whether a block touches another that holds something: with nothing between
+ * two blocks, or only directives, mermaid.js reads them as one text. An empty
+ * `@{}` adds nothing to that text, so touching it alone does not count, and
+ * the blocks on its two sides touch across it. An empty block is printed as
+ * it is whatever it touches.
  */
 function touchesBlock(
   source: Source,
   blocks: readonly Node[],
   index: number,
 ): boolean {
-  const block = blocks[index]
-  const before = blocks[index - 1]
-  const after = blocks[index + 1]
-  return (
-    (before !== undefined &&
-      holdsOnlyDirectives(source, before.range[1], block.range[0])) ||
-    (after !== undefined &&
-      holdsOnlyDirectives(source, block.range[1], after.range[0]))
-  )
+  if (isEmptyBlock(blocks[index])) return false
+  return [-1, 1].some((step) => {
+    let block = blocks[index]
+    for (
+      let next = index + step;
+      next >= 0 && next < blocks.length;
+      next += step
+    ) {
+      const other = blocks[next]
+      const [first, second] = step < 0 ? [other, block] : [block, other]
+      if (!holdsOnlyDirectives(source, first.range[1], second.range[0]))
+        return false
+      if (!isEmptyBlock(other)) return true
+      block = other
+    }
+    return false
+  })
+}
+
+/** Whether a block is `@{}`, with nothing between its braces. */
+function isEmptyBlock(block: Node): boolean {
+  return block.range[1] - block.range[0] === 3
 }
 
 /**
- * The text inside `@{` and `}` of a block of one line without its directives,
- * as mermaid.js reads it.
+ * Whether a block holds a directive that spans lines, whose text a move would
+ * change, or a line with only directives beside its `}`, which has no depth of
+ * its own in the text that mermaid.js reads.
  */
-function textWithoutDirectives(source: Source, block: Node): string {
-  const inside = block.range[1] - 1
-  let position = block.range[0] + 2
+function holdsDirectiveOverLines(source: Source, block: Node): boolean {
+  // Each line is read once, however many directives it holds.
+  let read = -1
+  return findDirectiveRangesBetween(source, ...block.range).some(
+    ([start, end]) => {
+      if (source.text.slice(start, end).includes("\n")) return true
+      const lineStart = lineStartOf(source, start)
+      if (lineStart === read) return false
+      read = lineStart
+      const line = trimSpacesAndTabs(
+        textWithoutDirectives(source, lineStart, lineEndOf(source, start)),
+      )
+      return line === "" || line === "}"
+    },
+  )
+}
+
+/** The text between two offsets without its directives. */
+function textWithoutDirectives(
+  source: Source,
+  from: number,
+  to: number,
+): string {
+  let position = from
   let read = ""
-  for (const [start, end] of findDirectiveRangesBetween(
-    source,
-    position,
-    inside,
-  )) {
+  for (const [start, end] of findDirectiveRangesBetween(source, from, to)) {
     read += source.text.slice(position, start)
     position = end
   }
-  return read + source.text.slice(position, inside)
+  return read + source.text.slice(position, to)
 }
 
 /** Whether nothing but directives lies between two offsets, or nothing. */
@@ -644,6 +715,15 @@ function holdsOnlyDirectives(
     position = directive.range[0]
   }
   return true
+}
+
+/**
+ * Whether the line, from its margin on, is a comment of mermaid.js: `%%` and
+ * more text, and no directive, which mermaid.js removes first.
+ */
+function isCommentLine(row: string, margin: number): boolean {
+  const text = row.slice(margin)
+  return text.startsWith("%%") && text.length > 2 && !text.includes("%%{")
 }
 
 /** Whether a text starts with a YAML document marker or directive mark. */
@@ -740,7 +820,7 @@ function splitsBlocks(placement: DataBlockPlacement): boolean {
  * `standsAtDepthOfItsLine`), prints as usual, and the lines of its block move
  * with the node line, as without tabs (see `movesLines`).
  */
-function keepsStatementAsWritten(
+export function keepsStatementAsWritten(
   source: Source,
   range: Range,
   useTabs: boolean | undefined,
@@ -847,7 +927,7 @@ function printStatementAsWritten(
  * reads the text of a block on one line as a YAML flow mapping, and the text of
  * a block of several lines as the lines of a block mapping, which reads the
  * same where each entry is a key and a value that read the same in both (see
- * `splitEntries`) (docs/flowchart.md, Data blocks). A block splits only if
+ * `spacedEntry`) (docs/flowchart.md, Data blocks). A block splits only if
  *
  * - it is one of `splitTypes` and the printer may split a block (see
  *   `splitsBlocks`), as the lines of a block mapping are what the split prints;
@@ -860,6 +940,7 @@ function printStatementAsWritten(
  */
 function splitDataBlock(
   source: Source,
+  layout: AtomLayout,
   block: Node,
   statement: Range,
   placement: DataBlockPlacement,
@@ -872,13 +953,16 @@ function splitDataBlock(
     source.text.slice(...block.range).includes("%%{") ||
     !splitsBlocks(placement) ||
     block.range[1] !== statement[1] ||
-    source.text.slice(statement[0], block.range[0]).includes("\n")
+    findLastKeptLineBreak(source, layout, statement[0], block.range[0]) !== -1
   )
     return undefined
-  const entries = splitEntries(
+  const entries = readFlowEntries(
     source.text.slice(block.range[0] + 2, -1 + block.range[1]),
   )
-  if (entries === null) return undefined
+  // The lines of a single entry would not shorten the line.
+  if (entries === null || entries.length < 2) return undefined
+  // A line break after such an entry would stand inside quotes.
+  if (entries.some(leavesQuoteOpen)) return undefined
   const column = util.getAlignmentSize(placement.statement, placement.tabWidth)
   const lines: Doc[] = []
   for (const entry of entries)
@@ -895,28 +979,19 @@ function splitDataBlock(
 }
 
 /**
- * The entries of the text inside a block of one line, or null where the block
- * does not split. An entry is a key and a value separated by a colon and
- * whitespace, which read the same in a flow mapping, where a `,` ends an entry,
- * and in a block mapping, where a line break does:
+ * The entries of the text inside a block of one line, each with the whitespace
+ * that rule 1 gives it (see `spacedEntry`), or null where the text is not read
+ * entry by entry:
  *
- * - the key is a plain or a quoted scalar, and the value a quoted scalar that
- *   ends the entry, or a plain scalar that starts with no indicator of YAML
- *   (`&`, `*`, `!`, `|`, `>`, `%`, `@`, a backquote, `-`, `?` or `:` before
- *   whitespace) and holds no colon before whitespace or at its end;
  * - the text holds no nested `{}` or `[]` and no comment (a `#` after
  *   whitespace or at the start), outside the quotes: a flow collection in a
  *   value, and a comment, read differently over lines, and a value that holds
  *   a nested collection is not a line to read one entry at a time;
- * - an entry without a value, as the `a` of `{a, b}`, or an empty entry,
- *   as after a trailing `,`, is a key without a value in a flow mapping and
- *   no mapping in a block;
- * - at least two entries.
- *
- * An entry is printed as it is written, without the spaces and tabs at its
- * ends; the characters of its key and value stay.
+ * - each entry is one that `spacedEntry` reads, with a value: an entry without
+ *   one, as the `a` of `{a, b}`, or an empty entry, as after a trailing `,`, is
+ *   a key without a value in a flow mapping and no mapping in a block.
  */
-function splitEntries(inside: string): readonly string[] | null {
+function readFlowEntries(inside: string): readonly string[] | null {
   const text = trimSpacesAndTabs(inside)
   if (text.includes("%%")) return null
   const entries: string[] = []
@@ -925,6 +1000,9 @@ function splitEntries(inside: string): readonly string[] | null {
   // Whether a quote here would start a quoted scalar: at the start of an entry
   // or after the colon of its key.
   let startsScalar = true
+  // Whether only whitespace stands since the end of a quoted scalar: a colon
+  // there ends a quoted key, which a quoted value may touch, as in JSON.
+  let followsQuoted = false
   for (let index = 0; index < text.length; index++) {
     const character = text[index]
     if (quote !== "") {
@@ -934,6 +1012,7 @@ function splitEntries(inside: string): readonly string[] | null {
         else {
           quote = ""
           startsScalar = false
+          followsQuoted = true
         }
       }
       continue
@@ -954,32 +1033,110 @@ function splitEntries(inside: string): readonly string[] | null {
       quote = character
     } else if (character === ":") {
       startsScalar =
-        text[index + 1] === undefined || isSpaceOrTab(text[index + 1])
+        followsQuoted ||
+        text[index + 1] === undefined ||
+        isSpaceOrTab(text[index + 1])
     } else if (!isSpaceOrTab(character)) {
       startsScalar = false
     }
+    if (!isSpaceOrTab(character)) followsQuoted = false
   }
   if (quote !== "") return null
   entries.push(text.slice(start))
-  const trimmed = entries.map(trimSpacesAndTabs)
-  return trimmed.length >= 2 && trimmed.every(readsAsEntry) ? trimmed : null
+  const spaced = entries.map((entry) =>
+    spacedEntry(trimSpacesAndTabs(entry), "flow"),
+  )
+  return spaced.every((entry) => entry !== null) ? spaced : null
 }
 
-/** Whether an entry is a key and a value as `splitEntries` describes. */
-function readsAsEntry(entry: string): boolean {
-  const key =
-    entry.startsWith('"') || entry.startsWith("'")
-      ? quotedScalarEnd(entry, 0)
-      : plainKeyEnd(entry)
-  if (key === -1) return false
+/**
+ * Whether a text has an odd number of `"`. Before mermaid.js reads the YAML of
+ * a block, it writes each line break between a `"` and the next one, with the
+ * whitespace after it, as `<br/>`, whatever YAML reads those `"` as: an
+ * escaped one, one in a scalar in `'`, and one in a comment count too.
+ */
+function leavesQuoteOpen(text: string): boolean {
+  return text.split('"').length % 2 === 0
+}
+
+/**
+ * The lines of a block of several lines, without their margins, each with the
+ * whitespace that rule 1 gives it and none at its end, or null where not every
+ * line with text is a comment or an entry of its own: a line of a literal or
+ * folded scalar, of a text in quotes or a collection over several lines, or of a
+ * list can be a part of a value, whose whitespace is read. A line with `%%` may
+ * hold a directive, whose text stays. A line with an odd number of `"` puts a
+ * line break inside quotes as mermaid.js counts them (see `leavesQuoteOpen`).
+ */
+function spacedLines(
+  body: readonly string[],
+  margins: readonly number[],
+): readonly string[] | null {
+  if (body.some(leavesQuoteOpen)) return null
+  const lines = body.map((row, index) => {
+    const content = trimSpacesAndTabs(row.slice(margins[index]))
+    if (content.includes("%%")) return null
+    if (content === "" || content.startsWith("#")) return content
+    return spacedEntry(content, "block")
+  })
+  return lines.every((line) => line !== null) ? lines : null
+}
+
+/**
+ * An entry, a key and a value separated by a colon, printed with no space before
+ * the colon, one space after it, and one before a comment, or null where the
+ * text is not such an entry, which reads the same in a flow mapping, where a `,`
+ * ends it, and in a block mapping, where a line break does:
+ *
+ * - the key is a plain or a quoted scalar; whitespace follows the colon, or
+ *   the colon ends the entry, or the key is quoted in a flow mapping, as in
+ *   JSON: a colon that touches the text after a plain key is a part of the key;
+ * - the value is a quoted scalar that ends on its line, or a plain scalar that
+ *   starts with no indicator of YAML (`&`, `*`, `!`, `|`, `>`, `%`, `@`, a
+ *   backquote, `-`, `?` or `:` before whitespace) and no `[` or `{`, and holds
+ *   no colon before whitespace or at its end; in a flow mapping it is not empty
+ *   and no comment follows it.
+ *
+ * The characters of the key, of the value and of the comment stay.
+ */
+function spacedEntry(entry: string, mapping: "flow" | "block"): string | null {
+  const quoted = entry.startsWith('"') || entry.startsWith("'")
+  const key = quoted ? quotedScalarEnd(entry, 0) : plainKeyEnd(entry)
+  if (key === -1 || entry.startsWith("[") || entry.startsWith("{")) return null
   let colon = key
   while (isSpaceOrTab(entry[colon])) colon++
-  if (entry[colon] !== ":" || !isSpaceOrTab(entry[colon + 1])) return false
-  const value = trimSpacesAndTabs(entry.slice(colon + 1))
-  if (value === "") return false
-  if (value.startsWith('"') || value.startsWith("'"))
-    return quotedScalarEnd(value, 0) === value.length
-  return isPlainScalar(value)
+  if (entry[colon] !== ":") return null
+  const touching =
+    colon + 1 < entry.length && !isSpaceOrTab(entry[colon + 1] ?? "")
+  if (touching && !(quoted && mapping === "flow")) return null
+  const rest = trimSpacesAndTabs(entry.slice(colon + 1))
+  let end: number
+  if (rest.startsWith('"') || rest.startsWith("'")) {
+    end = quotedScalarEnd(rest, 0)
+    // A `#` starts a comment only after whitespace.
+    if (end === -1 || (end < rest.length && !isSpaceOrTab(rest[end])))
+      return null
+  } else {
+    end = 0
+    while (
+      end < rest.length &&
+      !(rest[end] === "#" && (end === 0 || isSpaceOrTab(rest[end - 1])))
+    )
+      end++
+  }
+  const value = trimSpacesAndTabs(rest.slice(0, end))
+  const comment = trimSpacesAndTabs(rest.slice(end))
+  if (comment !== "" && (!comment.startsWith("#") || mapping === "flow"))
+    return null
+  if (value === "") {
+    if (mapping === "flow") return null
+  } else if (!(value.startsWith('"') || value.startsWith("'"))) {
+    if (value.startsWith("[") || value.startsWith("{")) return null
+    if (!isPlainScalar(value)) return null
+  }
+  return [`${entry.slice(0, key)}:`, value, comment]
+    .filter((part) => part !== "")
+    .join(" ")
 }
 
 /**
@@ -1007,6 +1164,8 @@ function quotedScalarEnd(text: string, start: number): number {
 function plainKeyEnd(entry: string): number {
   if (startsWithIndicator(entry)) return -1
   for (let index = 0; index < entry.length; index++) {
+    // A colon in a comment ends no key.
+    if (entry[index] === "#" && isSpaceOrTab(entry[index - 1] ?? "")) return -1
     if (
       entry[index] === ":" &&
       (entry[index + 1] === undefined || isSpaceOrTab(entry[index + 1]))
@@ -1057,10 +1216,14 @@ interface DataBlockMove {
   readonly textLines: readonly number[]
   /** The smallest margin of the lines that hold text. */
   readonly shallowest: number
+  /** `spacedLines` of `body`, or null where they print as written. */
+  readonly spaced: readonly string[] | null
   /** Whether the printed `}` is alone on its line. */
   readonly closesAlone: boolean
   /** Whether the `}` follows text as written and goes to a line of its own. */
   readonly leavesRow: boolean
+  /** The comment lines that stand with a line of text. */
+  readonly movedComments: ReadonlySet<number>
 }
 
 /**
@@ -1080,7 +1243,7 @@ interface DataBlockMove {
  *   alone changes the reading of the first;
  * - the whitespace at the start of each line is spaces: YAML rejects a tab
  *   there, and the lines are moved by a count of spaces;
- * - no `%%{` lies in it: a directive in the block is written as it stands;
+ * - no directive over several lines lies in it: it is written as it stands;
  * - when a line that holds text starts at the first column, none starts with
  *   `---`, `...`, or `%`: moved, the line would no longer be a document
  *   marker or a comment;
@@ -1107,7 +1270,7 @@ function planDataBlockMove(
   blocks: readonly Node[],
   blockIndex: number,
   placement: Pick<DataBlockPlacement, "kept" | "tabWidth" | "wholeLine">,
-  brace: number | null,
+  head: JsonTableHead | null,
   from: number,
 ): DataBlockMove | undefined {
   const block = blocks[blockIndex]
@@ -1116,30 +1279,56 @@ function planDataBlockMove(
     isOneLine(text) ||
     !movesLines(placement) ||
     touchesBlock(source, blocks, blockIndex) ||
-    text.includes("%%{") ||
-    holdsKeptLine(source, block.range, placement.kept) ||
+    holdsDirectiveOverLines(source, block) ||
+    // The line of the `@{` does not move, so it may be a kept line.
+    holdsKeptLine(
+      source,
+      [source.text.indexOf("\n", block.range[0]) + 1, block.range[1]],
+      placement.kept,
+    ) ||
     findUnitOfBlock(layout.atoms, block, placement.wholeLine) === undefined ||
     !knowsColumnOfOpeningLine(source, layout, block, from)
   )
     return undefined
   const rows = text.split("\n")
-  const opening =
-    brace === null ? rows[0] : `@${rows[0].slice(brace - block.range[0])}`
+  // The `@{` of the first line, or the `{` of a JSON table, which may stand
+  // apart from its `@`.
+  const braces = trimSpacesAndTabs(
+    head === null ? rows[0] : rows[0].slice(head.brace - block.range[0]),
+  )
   const last = rows.at(-1) as string
   if (
     rows.length < 2 ||
-    !opening.endsWith("{") ||
-    opening.indexOf("{") !== opening.length - 1 ||
+    !braces.endsWith("{") ||
+    braces.indexOf("{") !== braces.length - 1 ||
     !last.endsWith("}")
   )
     return undefined
-  // A `}` is alone when only spaces stand before it. Any other whitespace
-  // makes the row a row of the text, and the checks of the rows below apply.
+  const opening =
+    head === null
+      ? braces
+      : `@${head.directives.map((range) => source.text.slice(...range)).join("")}${braces}`
+  // A sequence diagram holds one line of JSON, which it reads after tabs too;
+  // a flowchart and a kanban board reject a tab before a line of YAML.
+  const indents =
+    block.type === "SequenceDataBlock"
+      ? isSpaceOrTab
+      : (character: string) => character === " "
+  // A `}` is alone when only this indentation stands before it. Any other
+  // whitespace makes the row a row of the text, and the checks below apply.
   let closing = 0
-  while (last[closing] === " ") closing++
+  while (indents(last[closing])) closing++
   const alone = last.slice(closing) === "}"
   const body = rows.slice(1, alone ? -1 : undefined)
-  const scalars = blockScalarIndicators(body)
+  // mermaid.js removes the directives before it reads the block, so an
+  // indicator can follow one.
+  const scalars = blockScalarIndicators(
+    textRead(
+      source,
+      source.text.indexOf("\n", block.range[0]) + 1,
+      block.range[1],
+    ).split("\n"),
+  )
   const closesAlone =
     alone || !scalars.some((indicator) => indicator.includes("+"))
   const leavesRow = !alone && closesAlone
@@ -1156,14 +1345,27 @@ function planDataBlockMove(
   const margins: number[] = []
   for (const row of body) {
     let margin = 0
-    while (row[margin] === " ") margin++
+    while (indents(row[margin])) margin++
     if (margin < row.length && isWhitespace(row[margin])) return undefined
     margins.push(margin)
   }
 
-  /** Whether the line holds text and not spaces only. */
+  /**
+   * Whether the line is a comment line that the block printer places. mermaid.js
+   * removes it before it reads the block, in a literal or folded scalar too,
+   * but not in an agentflow diagram of up to 50,000 characters, where the line
+   * is a part of the block (docs/agentflow.md, Metadata blocks).
+   */
+  function isMovedComment(index: number): boolean {
+    return (
+      block.type !== "AgentflowDataBlock" &&
+      isCommentLine(body[index], margins[index])
+    )
+  }
+
+  /** Whether the line holds text and not spaces only, and no such comment. */
   function holdsText(index: number): boolean {
-    return body[index].length > margins[index]
+    return body[index].length > margins[index] && !isMovedComment(index)
   }
 
   const textLines = body.flatMap((_, index) =>
@@ -1186,21 +1388,29 @@ function planDataBlockMove(
     // the shallowest line, and a line with spaces of its own where it is wider.
     if (closing > shallowest) return undefined
   }
+  // The `{` and `}` of a JSON table are the brackets of the JSON itself.
+  const spaced =
+    block.type === "UsecaseJsonDataBlock" ? null : spacedLines(body, margins)
   return {
     opening,
     body,
     margins,
     textLines,
     shallowest,
+    spaced,
     closesAlone,
     leavesRow,
+    movedComments: new Set(
+      body.flatMap((_, index) => (isMovedComment(index) ? [index] : [])),
+    ),
   }
 }
 
 /**
- * The block printed with every line moved by the same number of spaces, so
- * that the shallowest line that holds text stands one level inside the
- * statement, and its closing `}`, where it stands on a line of its own, at
+ * The block printed with every line but the comment lines that stand with a line
+ * of text (see `DataBlockMove.movedComments`) moved by the same number of
+ * spaces, so that the shallowest line that holds text stands one level inside
+ * the statement, and its closing `}`, where it stands on a line of its own, at
  * the column of the statement, in spaces. The lines stay literal lines: a
  * literal block scalar reads their trailing whitespace. `column` is that of the
  * line of the `{`, where the `}` goes; the lines go one level inside it.
@@ -1212,16 +1422,33 @@ function moveDataBlock(
   tabWidth: number,
 ): { readonly doc: Doc; readonly closesAlone: boolean } {
   const { opening, body, margins, textLines, shallowest, closesAlone } = plan
+  const { spaced } = plan
   const holdsText = new Set(textLines)
   const shift = column + tabWidth - shallowest
   // A line of only spaces is moved too, so that it keeps its width beyond the
   // indentation of a literal block scalar; one that the shift leaves without
-  // width becomes empty, as does an empty line.
-  const moved = body.map((row, index) =>
-    holdsText.has(index)
-      ? " ".repeat(margins[index] + shift) + row.slice(margins[index])
-      : " ".repeat(Math.max(0, row.length === 0 ? 0 : row.length + shift)),
-  )
+  // width becomes empty, as does an empty line. Where `spaced` holds the lines,
+  // there is no such scalar, and a line without text is empty.
+
+  /** The margin of the line of text that a comment line stands with. */
+  function commentMargin(index: number): number {
+    const next = textLines.find((line) => line > index)
+    return margins[next ?? textLines[textLines.length - 1]]
+  }
+
+  const moved = body.map((row, index) => {
+    if (plan.movedComments.has(index))
+      return (
+        " ".repeat(commentMargin(index) + shift) + row.slice(margins[index])
+      )
+    if (holdsText.has(index))
+      return (
+        " ".repeat(margins[index] + shift) +
+        (spaced === null ? row.slice(margins[index]) : spaced[index])
+      )
+    if (spaced !== null || row.length === 0) return ""
+    return " ".repeat(Math.max(0, row.length + shift))
+  })
   const lines = [opening, ...moved]
   const docs: Doc[] = []
   for (const [index, line] of lines.entries()) {

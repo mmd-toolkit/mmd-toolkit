@@ -36,6 +36,8 @@ import {
   toAsciiLowerCase,
 } from "./layout.ts"
 import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
+import { alignsLaterColons } from "./timeline-spacing.ts"
+import type { TimelineSpacing } from "./timeline-spacing.ts"
 import {
   appendSemicolonTail,
   cutNodesAt,
@@ -43,6 +45,8 @@ import {
   isReachedByWhiteSpace,
 } from "./text-runs.ts"
 import {
+  findContinuedTextStart,
+  isIndentation,
   spaceDirectivesEndingText,
   accessibilityRules,
   collectTextEndEdits,
@@ -52,10 +56,12 @@ import {
 } from "./statement-rules.ts"
 import type { Source } from "./source.ts"
 import {
+  findStructuralTokenEndingBefore,
   isAtLineEnd,
   findCoveringRange,
   findDirectiveEndingAt,
   findStructuralToken,
+  findTokensBetween,
   findTriviaBetween,
   isSpaceOrTab,
   isWhitespace,
@@ -93,8 +99,7 @@ export function isBareKeywordPeriod(statement: TimelineStatement): boolean {
 /**
  * Whether the text is the word `title` or `section` in any case, which the
  * lexer reads as the keyword of a title or a section once whitespace follows
- * it: a period of that word touches its `:` (`title: x`), and a space before
- * the `:` would make the line a title with the text `: x`.
+ * it.
  */
 export function isKeywordWord(text: string): boolean {
   return timelineKeywordWords.includes(toAsciiLowerCase(text))
@@ -128,6 +133,23 @@ export function layoutTimelineHeader(
   return { atoms, rules, outdented: new Set(), lineBreaks: "kept" }
 }
 
+/**
+ * One space for the spaces and tabs that a period holds before the comment on
+ * its line (docs/timeline.md, Periods and events).
+ */
+function findPeriodEndBeforeComment(
+  source: Source,
+  statement: TimelinePeriodStatement | TimelineEventStatement,
+): TextEdit[] {
+  if (statement.type !== "TimelinePeriodStatement") return []
+  const [from, to] = statement.period.range
+  const [next] = findTriviaBetween(source, to, to + 1)
+  if (next?.type !== "Comment" || next.range[0] !== to) return []
+  let end = to
+  while (end > from && isSpaceOrTab(source.text[end - 1])) end--
+  return end === to ? [] : [{ range: [end, to], replacement: " " }]
+}
+
 /** The offset after the `;` that the line rule ignores at `offset`, if any. */
 function skipIgnoredSemicolons(source: Source, offset: number): number {
   let position = offset
@@ -156,8 +178,9 @@ export function layoutTimelineStatement(
   source: Source,
   statement: TimelineStatement,
   end: number,
+  spacing: TimelineSpacing,
 ): AtomLayout {
-  const layout = layoutTimelineStatementUnits(source, statement, end)
+  const layout = layoutTimelineStatementUnits(source, statement, end, spacing)
   // A version that reads no direction draws the text of a statement on the
   // line of the header as the text of a period, and reads a U+2028 or U+2029
   // in it differently from a space (docs/timeline.md, Header and direction).
@@ -174,6 +197,7 @@ function layoutTimelineStatementUnits(
   source: Source,
   statement: TimelineStatement,
   end: number,
+  spacing: TimelineSpacing,
 ): AtomLayout {
   const start = statement.range[0]
   switch (statement.type) {
@@ -209,7 +233,7 @@ function layoutTimelineStatementUnits(
     }
     case "TimelinePeriodStatement":
     case "TimelineEventStatement":
-      return layoutEvents(source, statement, end)
+      return layoutEvents(source, statement, end, spacing)
     default:
       break
   }
@@ -232,9 +256,37 @@ function layoutTimelineStatementUnits(
   const textEnd = tail?.semicolon ?? end
   const keptBreaks = findKeptBreaks(source, start, end)
   const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, textEnd)
+  // The indentation of a continuation line becomes part of the value. A title
+  // that no declared `white-space` reaches draws none of it.
+  const titleStart =
+    statement.type === "TimelineTitleStatement"
+      ? findContinuedTextStart(source, statement.value.range)
+      : null
   const formatsTriviaLines =
     statement.type === "TimelineAccTitleStatement" ||
-    statement.type === "TimelineAccDescrStatement"
+    statement.type === "TimelineAccDescrStatement" ||
+    (statement.type === "TimelineTitleStatement" &&
+      // Only a text on a later line than the keyword is indented, and a title
+      // of whitespace only has no text.
+      source.text.slice(start, titleStart!).includes("\n") &&
+      // Not after a `;` of the line, which the title keeps on its line.
+      !findTokensBetween(source, start, titleStart!).some(
+        (token) => token.value === ";",
+      ) &&
+      statement.value.value.trim() !== "" &&
+      // A line that starts with `#` is drawn with its indentation.
+      source.text[titleStart!] !== "#" &&
+      !isReachedByWhiteSpace(source, ...statement.value.range))
+  // Where the value of a title that keeps its line breaks starts, and its text.
+  const continuedTitle =
+    keepsLineBreaks &&
+    formatsTriviaLines &&
+    statement.type === "TimelineTitleStatement"
+      ? {
+          from: statement.value.range[0],
+          text: titleStart!,
+        }
+      : null
   // Trivia prevents joining, but ordinary structural gaps still use atoms.
   // Value columns, semicolon lines and removed-line regions stay written.
   if (
@@ -243,12 +295,28 @@ function layoutTimelineStatementUnits(
   ) {
     return keptAsWritten(start, end)
   }
+  // The line breaks, comments, and directives that start a title on a later
+  // line stand between it and its keyword, as before an accessibility title.
   const atoms = collectAtoms(
     source,
     start,
     textEnd,
-    cutNodesAt(collectValueNodes(statement, timelineValueNodeTypes), textEnd),
+    cutNodesAt(
+      collectValueNodes(statement, timelineValueNodeTypes),
+      textEnd,
+    ).map((value) =>
+      continuedTitle === null
+        ? value
+        : { ...value, range: [continuedTitle.text, value.range[1]] },
+    ),
     [],
+  ).filter(
+    // A directive that starts such a title leaves the indentation before it as
+    // a token of the value, which the printed line has of its own.
+    (atom) =>
+      continuedTitle === null ||
+      atom.start >= continuedTitle.text ||
+      !isIndentation(source, atom, continuedTitle.from),
   )
   const rules = textStatementRules(source, statement)
   // Start the gap after an ignored `;`, so that a directive there gets the same
@@ -264,7 +332,7 @@ function layoutTimelineStatementUnits(
     source,
     atoms,
     statement.type === "TimelineTitleStatement"
-      ? [statement.value.range[0], textEnd]
+      ? [continuedTitle?.text ?? statement.value.range[0], textEnd]
       : null,
     "collapsed",
     undefined,
@@ -351,83 +419,102 @@ function textStatementRules(
  * the `:` and text of every event, with the gaps between them as written. A
  * period holds the whitespace before its `:`, and so does an event before the
  * next `:`; where a text has none, one space is added, except after the word
- * `title` or `section`. The text of an event stands after one space, whatever
- * whitespace character was the separator after the `:` (docs/timeline.md,
- * Periods and events).
+ * `title` (`title : x` is a title with the text `: x`) and on a line that is
+ * kept up to a later colon. The text of an event stands after one space, whatever
+ * whitespace character was the separator after the `:`, except before a later
+ * colon that the author lined up, where the line stays as written
+ * (docs/timeline.md, Periods and events).
  *
  * The separator may be a line break, with the text on the next line: that
  * line break is whitespace to the lexer, and the text moves to the line of
- * the `:`. A statement with such a line break, and a comment, a directive, or
- * a `;` in it, is kept as written (see `spansLinesThatCannotJoin`): the Db
- * keeps the whitespace at the start of an event, so a continuation line cannot
- * take the indentation that the other layouts give it.
+ * the `:`. A comment there keeps the line break, and the text after it stands
+ * one level deeper, without the spaces and tabs written before it: the
+ * indentation is whitespace at the start of the event, which the drawing does
+ * not show, also where a declared `white-space` reaches it, since an event is
+ * drawn word by word. A statement is kept as written where such a text is
+ * whitespace only, and where joining or reindenting would change the `;` that
+ * the line rule ignores (see `spansLinesThatCannotJoin`).
  */
 function layoutEvents(
   source: Source,
   statement: TimelinePeriodStatement | TimelineEventStatement,
   end: number,
+  spacing: TimelineSpacing,
 ): AtomLayout {
   const start = statement.range[0]
+  const continued = findContinuedEvents(source, statement)
   const atoms = collectAtoms(
     source,
     start,
     end,
-    collectValueNodes(statement, timelineValueNodeTypes),
+    collectValueNodes(statement, timelineValueNodeTypes).map((value) => {
+      const from = continued.get(value.range[0])
+      return from === undefined
+        ? value
+        : { ...value, range: [from, value.range[1]] }
+    }),
     [],
+  ).filter(
+    // A directive that starts such a text leaves the indentation before it as
+    // a token of the value, which the printed line has of its own.
+    (atom) =>
+      !statement.events.some(
+        (event) =>
+          continued.has(event.range[0]) &&
+          atom.start < continued.get(event.range[0])! &&
+          isIndentation(source, atom, event.range[0]),
+      ),
   )
   const rules = new Map<number, GapRule>()
   const joinedBefore = new Set<number>()
+  let commentGap = false
   const alignedColons = new Set<number>()
   const colons = new Set<number>()
   const lineEnds: Node[] = []
   let statementPadding: string | undefined =
     statement.type === "TimelineEventStatement" ? "" : undefined
-  for (const event of statement.events) {
-    const eventIndex = atoms.findIndex((atom) => atom.start === event.range[0])
+  const atomIndexes = new Map(atoms.map((atom, index) => [atom.start, index]))
+  /** The indexes of the colons that are printed as one with their events. */
+  const merged: number[] = []
+  for (const [order, event] of statement.events.entries()) {
+    const textStart = continued.get(event.range[0]) ?? event.range[0]
+    const eventIndex = atomIndexes.get(textStart) ?? -1
     const colon = eventIndex < 1 ? undefined : atoms[eventIndex - 1]
     if (colon === undefined) {
       throw new Error(
         `prettier-plugin-mmd: no colon before the event at offset ${event.range[0]}`,
       )
     }
-    colons.add(colon.start)
     // The text before the `:` gets one space where it ends without whitespace
     // and nothing stands between them (docs/timeline.md, Periods and events).
+    colons.add(colon.start)
     const text = atoms[eventIndex - 2]
     const addsSpace =
+      !spacing.keptColons.has(colon.start) &&
       text !== undefined &&
       skipRemoved(source, text.end) === colon.start &&
       !isWhitespace(source.text[text.end - 1]) &&
       !(
         statement.type === "TimelinePeriodStatement" &&
         event === statement.events[0] &&
-        isKeywordWord(statement.period.value)
+        toAsciiLowerCase(statement.period.value) === "title"
       )
     if (addsSpace) rules.set(colon.start, "single")
     if (
       event === statement.events[0] &&
       statement.type === "TimelinePeriodStatement"
     ) {
-      // A `;` that the line rule ignores between the period and the colon is
-      // printed, so it is part of the text before the colon.
-      const periodEnd = skipIgnoredSemicolons(source, statement.period.range[1])
-      const writtenPeriod = source.text.slice(
-        statement.period.range[0],
-        periodEnd,
-      )
-      if (
-        colon.start === periodEnd &&
-        !staysOnTimelineHeaderLine(source, statement) &&
-        !writtenPeriod.includes("\n") &&
-        !writtenPeriod.includes("\u2028") &&
-        !writtenPeriod.includes("\u2029")
-      ) {
+      if (alignsLaterColons(source, statement, { range: [colon.start, 0] })) {
         // Keep tabs as tab stops and replace each remaining span by its display
         // width, so later colons align under the first one, which stands one
         // space further where that space is added (docs/timeline.md, Periods
         // and events).
         statementPadding =
-          writtenPeriod
+          printEdited(
+            source,
+            [statement.period.range[0], colon.start],
+            spacing.edits.get(start) ?? [],
+          )
             .split("\t")
             .map((part) => " ".repeat(util.getStringWidth(part)))
             .join("\t") + (addsSpace ? " " : "")
@@ -435,24 +522,44 @@ function layoutEvents(
     } else if (statementPadding !== undefined) {
       alignedColons.add(colon.start)
     }
-    if (readGap(source, colon.end, event.range[0], true).breaksLine) {
+    // A gap with a comment is not joined; the event stands on its own line,
+    // one level deeper.
+    if (continued.has(event.range[0])) {
+      // Whitespace alone is the value of its event, so it takes no
+      // indentation.
+      if (event.value.trim() === "") return keptAsWritten(start, end)
+      commentGap = true
+    } else if (readGap(source, colon.end, event.range[0], true).breaksLine) {
       joinedBefore.add(event.range[0])
     }
-    const previous = statement.events[statement.events.indexOf(event) - 1]
+    const previous = statement.events[order - 1]
     if (
       previous !== undefined &&
       readGap(source, previous.range[1], colon.start, true).breaksLine
     ) {
       lineEnds.push(previous)
     }
-    rules.set(event.range[0], "space")
+    if (spacing.keptSeparators.has(colon.start)) {
+      merged.push(eventIndex - 1)
+    } else rules.set(textStart, "space")
   }
-  if (joinedBefore.size > 0 && spansLinesThatCannotJoin(source, start, end)) {
+  // The colon, what stands after it, and its event are printed as one.
+  mergePairs(atoms, merged)
+  // A gap with a comment is not joined, but its statement is still kept where
+  // joining would change the `;` that the line rule ignores.
+  if (
+    (joinedBefore.size > 0 && spansLinesThatCannotJoin(source, start, end)) ||
+    (commentGap &&
+      spansLinesThatCannotJoin(source, start, end, { ignoresTrivia: true }))
+  ) {
     return keptAsWritten(start, end)
   }
   const last = statement.events.at(-1)
   if (last !== undefined) lineEnds.push(last)
-  trimEventEnds(source, atoms, lineEnds)
+  trimEventEnds(source, atoms, lineEnds, [
+    ...(spacing.edits.get(start) ?? []),
+    ...findPeriodEndBeforeComment(source, statement),
+  ])
   // Each of these events ends a printed line, inside the statement too. The
   // directives after the range of the statement are printed by the block.
   for (const event of lineEnds) {
@@ -483,6 +590,65 @@ function layoutEvents(
     joinedBefore,
     keepsJoinedLinesFlush: true,
   }
+}
+
+/**
+ * The events of a statement that a comment and a line break stand before, by
+ * where each starts, with where its text starts after the indentation that was
+ * written.
+ */
+function findContinuedEvents(
+  source: Source,
+  statement: TimelinePeriodStatement | TimelineEventStatement,
+): Map<number, number> {
+  const continued = new Map<number, number>()
+  for (const event of statement.events) {
+    const colon = expectToken(
+      findStructuralTokenEndingBefore(source, event.range[0]),
+      "the `:` of an event",
+    )
+    if (
+      readGap(source, colon.range[1], event.range[0], true).breaksLine &&
+      findTriviaBetween(source, colon.range[1], event.range[0]).some(
+        (item) => item.type === "Comment",
+      )
+    )
+      continued.set(event.range[0], findContinuedTextStart(source, event.range))
+  }
+  return continued
+}
+
+/**
+ * Makes one atom of the atom at each of `indexes`, in ascending order, and the
+ * atom after it.
+ */
+function mergePairs(atoms: Atom[], indexes: readonly number[]): void {
+  let kept = 0
+  let next = 0
+  for (let index = 0; index < atoms.length; index++) {
+    if (indexes[next] === index) {
+      atoms[kept++] = { start: atoms[index].start, end: atoms[index + 1].end }
+      index++
+      next++
+    } else atoms[kept++] = atoms[index]
+  }
+  atoms.length = kept
+}
+
+/** The text of a range with the edits inside it. */
+function printEdited(
+  source: Source,
+  [from, to]: readonly [number, number],
+  edits: readonly TextEdit[],
+): string {
+  let text = ""
+  let offset = from
+  for (const edit of edits) {
+    if (edit.range[0] < from || edit.range[1] > to) continue
+    text += source.text.slice(offset, edit.range[0]) + edit.replacement
+    offset = edit.range[1]
+  }
+  return text + source.text.slice(offset, to)
 }
 
 /**
@@ -529,8 +695,9 @@ function trimEventEnds(
   source: Source,
   atoms: Atom[],
   events: readonly Node[],
+  spacing: readonly TextEdit[],
 ): void {
-  const edits: TextEdit[] = []
+  const edits: TextEdit[] = [...spacing]
   for (const event of events) {
     const [from, to] = event.range
     const textEnd = trimmedTextEnd(source, from, to, isSpaceOrTab)

@@ -17,6 +17,10 @@ import type { TextSlots } from "./text-runs.ts"
  * in `accessibilityTextSlots`. A type belongs to one diagram type.
  */
 export const textSlots: TextSlots = {
+  // class
+  ClassNamespaceStatement: ["label"],
+  // state
+  StateClassStatement: ["cssClass"],
   // er
   ErAttribute: ["dataType"],
   // gitGraph
@@ -40,18 +44,24 @@ export const textSlots: TextSlots = {
   QuadrantTitleStatement: ["value"],
   // xychart
   XychartTitleStatement: ["value"],
+  // sankey
+  SankeyLinkStatement: ["value"],
   // venn
   VennSubsetStatement: ["label"],
+  VennTextStatement: ["label"],
   VennTitleStatement: ["value"],
   // block
   BlockClassStatement: ["cssClass"],
   BlockShape: ["label"],
+  BlockArrowShape: ["label"],
   // architecture
   ArchitectureGroupStatement: ["title"],
   ArchitectureServiceStatement: ["icon", "title"],
   // ishikawa
   IshikawaNode: ["text"],
   // packet
+  PacketRangeBlockStatement: ["label"],
+  PacketRelativeBlockStatement: ["label"],
   PacketSingleBlockStatement: ["label"],
   // radar
   RadarAxis: ["label"],
@@ -151,6 +161,30 @@ export const accessibilityTextSlots: TextSlots = {
 }
 
 /**
+ * The fields, beside those of `textSlots` and `accessibilityTextSlots`, of the
+ * texts in which one space is printed for the spaces and tabs before a directive
+ * that a U+2028 or a U+2029 cuts (docs/compatibility.md, Directives that hold a
+ * line break or a semicolon): the titles whose runs their own layout prints, and
+ * the texts whose other runs stay as written.
+ */
+export const cutDirectiveTextSlots: TextSlots = {
+  ArchitectureTitleStatement: ["value"],
+  CynefinTitleStatement: ["value"],
+  GanttAxisFormatStatement: ["value"],
+  GitgraphTitleStatement: ["value"],
+  InfoTitleStatement: ["value"],
+  PacketTitleStatement: ["value"],
+  RadarTitleStatement: ["value"],
+  RailroadTitleStatement: ["value"],
+  StateAliasDefinitionStatement: ["secondDescription"],
+  TimelineEventStatement: ["events"],
+  TimelinePeriodStatement: ["period", "events"],
+  TreemapTitleStatement: ["value"],
+  TreeviewTitleStatement: ["value"],
+  WardleyTitleStatement: ["value"],
+}
+
+/**
  * The fields of the texts that no declared `white-space` reaches, since a run
  * in them is drawn the same as one space, and whose runs of spaces and tabs the
  * formatter prints as one space whatever the settings declare (docs/
@@ -165,7 +199,8 @@ export const accessibilityTextSlots: TextSlots = {
  * deaccelerators, and evolution stages are not reached either. So are the label
  * of a group and of a service of an architecture diagram, which mermaid.js
  * draws word by word, the label of a `set` and of a `union` of a Venn diagram,
- * and the class name of a block diagram, which mermaid.js only writes into the
+ * and the class name of a block diagram and of a `class` statement of a state
+ * diagram, which mermaid.js only writes into the
  * `class` attribute of an element. So are the texts of the blocks of a sequence
  * diagram (`loop`, `opt`, `break`, `alt` and `else`, `par` and `and`,
  * `critical` and `option`), but for a run of tabs alone between two characters,
@@ -173,9 +208,11 @@ export const accessibilityTextSlots: TextSlots = {
  * the color of a `rect`, which mermaid.js writes into the `fill` attribute of
  * its rectangle, while its messages, notes, boxes, and aliases are not, and the
  * text of its `link` and `links` statements is not either, since mermaid.js
- * writes it into the `href` of a link. The title of a pie chart is no such
- * text, since 10.9.8 draws its runs. A field that `textSlots` lists keeps the
- * collapse of its runs, and a field that it does not list has no other effect.
+ * writes it into the `href` of a link. The value of a link of a sankey diagram
+ * is not either, since mermaid.js draws the number that it reads in the value.
+ * The title of a pie chart is no such text, since 10.9.8 draws its runs. A
+ * field that `textSlots` lists keeps the collapse of its runs, and a field that
+ * it does not list has no other effect.
  */
 export const unreachedTextSlots: TextSlots = {
   ArchitectureGroupStatement: ["title"],
@@ -188,11 +225,13 @@ export const unreachedTextSlots: TextSlots = {
   PacketTitleStatement: ["value"],
   RadarTitleStatement: ["value"],
   RailroadTitleStatement: ["value"],
+  SankeyLinkStatement: ["value"],
   SequenceBreakStatement: ["text"],
   SequenceLoopStatement: ["text"],
   SequenceOptStatement: ["text"],
   SequenceRectStatement: ["color"],
   SequenceSection: ["text"],
+  StateClassStatement: ["cssClass"],
   TreemapTitleStatement: ["value"],
   TreeviewTitleStatement: ["value"],
   VennSubsetStatement: ["label"],
@@ -206,17 +245,21 @@ export const unreachedTextSlots: TextSlots = {
 
 /**
  * The tags of a text that keep its runs: a tag of one of `names`, and, with
- * `whiteSpace`, a tag that declares `white-space`.
+ * `whiteSpace`, a tag that declares `white-space`. `html` tells that
+ * mermaid.js draws the text as HTML, so that an attribute value of a tag can be
+ * the target of a link or the text of a tooltip.
  */
 export interface KeepingTags {
   readonly names: readonly string[]
   readonly styleAttribute: boolean
+  readonly html: boolean
 }
 
 /** The tags that keep the runs of a label that is drawn as HTML. */
 const labelTags: KeepingTags = {
   names: ["pre", "textarea"],
   styleAttribute: true,
+  html: true,
 }
 
 /**
@@ -226,13 +269,18 @@ const labelTags: KeepingTags = {
 const preformattedTags: KeepingTags = {
   names: ["pre", "textarea", "listing", "xmp", "plaintext"],
   styleAttribute: true,
+  html: true,
 }
 
 /**
  * The tag that keeps the runs beside it in a text that mermaid.js draws as SVG
  * text and breaks at `<br>`.
  */
-const lineBreakTags: KeepingTags = { names: ["br"], styleAttribute: false }
+const lineBreakTags: KeepingTags = {
+  names: ["br"],
+  styleAttribute: false,
+  html: false,
+}
 
 type TagSlots = Readonly<Record<string, Readonly<Record<string, KeepingTags>>>>
 
@@ -249,7 +297,9 @@ export const tagTextSlots: TagSlots = {
     icon: preformattedTags,
     title: lineBreakTags,
   },
+  BlockArrowShape: { label: labelTags },
   BlockShape: { label: labelTags },
+  ClassNamespaceStatement: { label: labelTags },
 }
 
 /**
@@ -368,6 +418,15 @@ export const singleTabTextSlots: TextSlots = {
 }
 
 /**
+ * The fields of `textSlots` whose words mermaid.js separates at spaces alone:
+ * the class names of a `class` statement of a state diagram, which 11.7.0 and
+ * later split at each space to find their `classDef`.
+ */
+export const spaceSplitTextSlots: TextSlots = {
+  StateClassStatement: ["cssClass"],
+}
+
+/**
  * The fields of the statements of a sequence diagram whose text mermaid.js
  * reads as a link: the name of the link and its URL, which it keeps with the
  * whitespace inside them (docs/compatibility.md, Runs of whitespace in a text
@@ -429,6 +488,7 @@ export const classAttributeSlots: TextSlots = {
   BlockClassStatement: ["cssClass"],
   MindmapClassStatement: ["cssClass"],
   MindmapIconStatement: ["icon"],
+  StateClassStatement: ["cssClass"],
 }
 
 const c4PersonOrSystem = ["alias", "label", "descr"]

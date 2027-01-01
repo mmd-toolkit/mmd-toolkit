@@ -16,8 +16,9 @@ it, as [sequence](./sequence.md#statements-one-per-line) and
 line of their header;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the first statement its line. A header at column one is easier to find than an
-indented one. Keep empty bodies. Hidden boundaries and protected header/body
-segments take precedence; never invent a glued keyword.
+indented one. Keep empty bodies. Hidden boundaries and the lines that
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) keeps take
+precedence; never invent a glued keyword.
 
 [fixture: architecture/hidden-boundaries/header-and-statement]
 
@@ -102,8 +103,8 @@ this form. A common line value owns apparent keywords through physical EOL, so
 do not split it. Semicolons are not statement separators; invalid adjacent
 statements and empty descriptions used as component gaps remain failures.
 
-A statement written on the line of the header stays there where the line holds a
-`;`, such as one in a string (see
+A `;` on the line of the header, such as one in a string, does not by itself
+keep a statement there (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: statements-one-per-line/semicolon-line-kept]
@@ -124,7 +125,8 @@ Output
 ([statements-one-per-line/line-value-owns-keywords-output.mmd](../tests/fixtures/architecture/statements-one-per-line/line-value-owns-keywords-output.mmd)):
 
 ```mmd
-architecture-beta title t service a; junction j
+architecture-beta
+  title t service a; junction j
 ```
 
 ### Declaration spacing
@@ -412,9 +414,21 @@ quotes/labels-with-runs-without-quotes] [fixture:
 quotes/labels-with-tab-words-kept] [fixture:
 quotes/labels-with-quotes-beside-tab-words-kept]
 
-A service label that holds a closed directive keeps its quotes.
+A label that holds a closed directive loses its quotes like any other, and the
+directive stays where it stands: mermaid.js removes it before it reads the
+quotes, so `service s["x%%{init: {}}%%y"]` is printed
+`service s[x%%{init: {}}%%y]`. The text is judged without the directive, so
+`["x %%{init: {}}%%"]`, whose text ends with a space, keeps its quotes, and so
+does a label whose line holds a `;` or a `%%` outside the label. A directive
+outside the quotes, as in `["xy"%%{init: {}}%%]`, is no part of a label in
+quotes, and the label stays as written. Spaces around the quotes are no part of
+it either: `[ 'x y' ]` is printed `[x y]`.
 
-[fixture: quotes/service-label-with-a-closed-directive]
+[fixture: quotes/service-label-with-a-closed-directive] [fixture:
+quotes/closed-directive-label-with-a-space-at-its-end] [fixture:
+quotes/closed-directive-beside-a-quoted-label] [fixture:
+quotes/single-quoted-label-with-padding] [test: quotes in a directive of a
+padded quoted label are not the label's]
 
 Input
 ([quotes/labels-without-quotes-input.mmd](../tests/fixtures/architecture/quotes/labels-without-quotes-input.mmd)):
@@ -441,15 +455,28 @@ architecture-beta
 ### Label content
 
 Preserve bracket interiors, except the spaces, tabs, and no-break spaces next to
-the brackets of the title of a group or a service and of the label of an arrow
-(see [Arrow labels](#arrow-labels)): mermaid.js trims them, so
-`group a(cloud)[ API ]` is printed `group a(cloud)[API]` and
+the brackets (and other whitespace, below) of the title of a group or a service
+and of the label of an arrow (see [Arrow labels](#arrow-labels)): mermaid.js
+trims them, so `group a(cloud)[ API ]` is printed `group a(cloud)[API]` and
 `service s(server)["x" ]` is printed `service s(server)["x"]`. For the spaces
 and tabs, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this
 form, as Prettier prints no whitespace inside brackets (`f( a )` is printed
 `f(a);`).
 
 [fixture: label-content/title-edge-whitespace-dropped]
+
+Any other whitespace that ends no line, such as U+3000 or U+FEFF, goes from the
+same places, as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says of a whitespace character that is no space or tab: the versions of
+mermaid.js that count draw the label the same without it or reject it as
+written.
+
+[test: other whitespace at the ends of a group title is dropped] [test: other
+whitespace at the ends of an arrow label is dropped] [test: other whitespace
+after a quoted service title is dropped with its quotes] [test: other whitespace
+after a quoted arrow label is dropped] [test: other whitespace before a quote
+without a partner stays]
 
 The whitespace after the `[` stays where the text starts with a `"` or `'` that
 has no partner inside the brackets: without it, the quote would open a label in
@@ -458,10 +485,17 @@ printed `service s[ "open]`. A `"` that mermaid.js reads as `'`
 ([HTML attribute quotes](../../spec/docs/common.md#html-attribute-quotes))
 counts as `'`: in a diagram of `title <g`, `service s[ "x=" ]`,
 `service db["Data"]`, and `%% >`, the `"` after `x=` and the one before `Data`
-are such a pair, so `service s[ "x=" ]` is printed `service s[ "x="]`.
+are such a pair, so `service s[ "x=" ]` is printed `service s[ "x="]`. A quote
+in a directive is no partner, since mermaid.js removes the directive before it
+reads the label: `[ "open%%{init: {"theme":"dark"}}%% ]` keeps the whitespace
+after its `[`.
 
 [fixture: label-content/open-quote-padding] [fixture:
-quotes/tag-quote-pair-both-removed]
+quotes/tag-quote-pair-both-removed] [fixture:
+label-content/open-quote-with-a-directive-quote] [fixture:
+arrow-labels/edge-label-open-quote-with-a-directive-quote] [fixture:
+label-content/open-quote-with-a-backslash-before-a-directive] [test: a quote in
+a directive that is not closed is no partner]
 
 This holds on a line with a kept `;` too, apart from the stretch read by the
 line rule (see [Semicolons](#semicolons)): dropping the padding outside that
@@ -496,12 +530,25 @@ rule reads, so a `:` before it and a `;` after it make no stretch.
 [test: architecture/label-content/title-style-rule-ends-at-u2028] [test:
 architecture/label-content/title-style-rule-ends-at-u2029]
 
-A title with a comment or a directive stays as written, and so does a padding
-with a U+2028 or U+2029 in it.
+The whitespace beside the brackets is dropped also where the title holds a
+directive or a comment, since mermaid.js removes both before it trims:
+`[ %%{x}%% T ]` is printed `[%%{x}%% T]`. mermaid.js rejects brackets that hold
+nothing, so the whitespace stays where the title would be empty without it:
+`[ %%{x}%% ]` stays as written, and a title of only whitespace loses only the
+spaces, tabs, and no-break spaces beside another whitespace character. A U+2028
+or U+2029 beside a bracket stays, with what stands between it and the text, and
+only the whitespace between the bracket and that character is dropped.
 
-[fixture: label-content/title-padding-with-directive-or-semicolon] [fixture:
+[test: architecture/label-content/title-padding-with-a-comment] [test:
+architecture/label-content/title-of-a-comment-alone] [test:
+architecture/label-content/title-of-u2028-alone] [test:
+architecture/label-content/title-of-u3000-alone] [fixture:
+label-content/title-of-a-directive-alone-kept] [fixture:
+label-content/title-padding-with-directive-or-semicolon] [fixture:
 label-content/title-padding-in-style-rule-stretch] [fixture:
 label-content/title-padding-after-colon-without-style] [test:
+architecture/label-content/title-u2028-after-padding] [test:
+architecture/label-content/title-u2029-after-padding] [test:
 architecture/label-content/title-u2028] [test:
 architecture/label-content/title-u2029] [test:
 architecture/label-content/title-with-semicolon-u2028] [test:
@@ -528,8 +575,8 @@ whitespace only is printed with one space, also where the settings declare
 and an empty label in quotes keeps its quotes. Neither is printed empty, since
 versions of mermaid.js that count reject an empty label without quotes (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A title with a comment or a directive stays as written. Physical CR/CRLF alone
-follow the shared host policy.
+A title with a comment keeps its runs. Physical CR/CRLF alone follow the shared
+host policy.
 
 [fixture: architecture/label-content/bare-padding]
 
@@ -586,11 +633,15 @@ colon is a colon inside a name: the side `R` is a part of how the edge names its
 end, the side `R` of the service `a`, so no whitespace stands on either side
 (step 1 of [Which kind a colon is](./printed-form.md#which-kind-a-colon-is)). It
 is no aligned field. A directive beside the colon is placed as under
-[Directives](./flowchart.md#directives), so it touches both sides. Keep hidden
-boundaries instead of tightening them. Where a hidden form stands before a unit
-of an edge, the hidden form keeps whether whitespace stands after it, and a run
-of spaces and tabs there is printed as one space: a hidden form that touches
-what follows it, as in `a %%{!x}%%:R`, `a: %%{!x}%%R`, and `a:R %%{!x}%%--`, is
+[Directives](./flowchart.md#directives), so it touches both sides. A hidden
+`%%{ }%%` form beside the colon touches what stands before it in the same way:
+`a: %%{!x}%% R` is printed `a:%%{!x}%% R`, and `a %%{!x}%% :R` is printed
+`a%%{!x}%% :R`. Several such forms beside the colon on one line touch one
+another too: `a: %%{!x}%% %%{!y}%% R` is printed `a:%%{!x}%%%%{!y}%% R`.
+Elsewhere, hidden boundaries stay. Where a hidden form stands before a unit of
+an edge, the hidden form keeps whether whitespace stands after it, and a run of
+spaces and tabs there is printed as one space: a hidden form that touches the
+unit after it, as in `a %%{!x}%%:R`, `a: %%{!x}%%R`, and `a:R %%{!x}%%--`, is
 rejected in every version that counts (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -598,7 +649,10 @@ rejected in every version that counts (see
 
 [fixture: architecture/port-colons/port-colons-tight] [fixture:
 architecture/port-colons/port-colon-hidden-form-gap-kept] [fixture:
-port-colons/directive-beside-colon]
+port-colons/directive-beside-colon] [fixture:
+port-colons/hidden-forms-beside-port-colons] [fixture:
+port-colons/hidden-forms-over-lines-beside-port-colon] [fixture:
+port-colons/hidden-forms-beside-a-directive-over-lines]
 
 Input (escaped):
 `"architecture-beta\nservice a\nservice b\na {group} : R -- L : b {group}\n"`.
@@ -622,9 +676,12 @@ space for spaces and tabs on each side: the line with its markers is a mark
 between two things, as the `-->` of a flowchart is, and Prettier prints a mark
 between two things with one space on each side (the row of rule 1 for another
 mark between two things: `A-->B` in a flowchart is printed `A --> B`, and
-`A<-->B` and `A---B` are printed `A <--> B` and `A --- B`). Keep both actual
-marker characters, including `>--<`; their presence flags do not specify their
-glyphs. No-marker lines use the same spaces.
+`A<-->B` and `A---B` are printed `A <--> B` and `A --- B`). A head on the left
+is written `<` and one on the right `>`: `a:B >--< T:b` is printed
+`a:B <--> T:b`
+([section 4 of the printed-form document](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
+No-marker lines use the same spaces. A `<` or `>` in a label or in a hidden form
+is no head and stays, as does a YAML block that stands before a head.
 
 [fixture: architecture/arrow-lines/arrow-both-markers]
 
@@ -635,6 +692,10 @@ glyphs. No-marker lines use the same spaces.
 [fixture: architecture/arrow-lines/arrow-reversed-markers]
 
 [fixture: architecture/arrow-lines/arrow-start-marker]
+
+[fixture: architecture/arrow-lines/labels-of-a-marker-alone]
+
+[fixture: architecture/arrow-lines/yaml-block-before-the-left-marker]
 
 [corpus fixture: architecture/db-directions]
 
@@ -678,8 +739,9 @@ rejects a tab in the label. Whether a run of spaces changes the figure depends
 on the sides of the edge and the length of the label, so a run stays on every
 edge (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A label with a comment or a directive stays as written, and so does a padding
-with a U+2028 or U+2029 in it.
+The padding is dropped also where the label holds a directive or a comment, as
+in the title of a group, and a U+2028 or U+2029 beside a bracket stays as in a
+title.
 
 [fixture: architecture/arrow-labels/edge-label-padded-quote]
 
@@ -689,7 +751,8 @@ with a U+2028 or U+2029 in it.
 
 [fixture: architecture/arrow-labels/edge-label-padding-dropped]
 
-[fixture: architecture/arrow-labels/edge-label-directive-kept]
+[fixture: architecture/arrow-labels/edge-label-padding-beside-a-directive]
+[test: architecture/arrow-labels/edge-label-padding-with-a-comment]
 
 [fixture: architecture/arrow-labels/edge-label-runs-kept]
 
@@ -812,11 +875,19 @@ spaces and tabs between `title` and a nonempty value, as Prettier prints
 across trivia. mermaid.js reads the next line as a statement of its own, so
 joining it would put that statement into the title, and what it declares (a
 node, a group, a junction, or an edge) would disappear. Keep occurrences and
-content even though the architecture summary does not publish title. Where a
-title has text and no directive stands before its text or inside it, and no
-U+2028 or U+2029 stands inside the text, the directives that end it are printed
-as follows, by what stands before them and after them, except when the line
-holds a `;` outside a comment and outside the directives from its first
+content even though the architecture summary does not publish title.
+
+A title, an `accTitle:` line, and an `accDescr:` line end before a comment line
+that follows a U+2028 or a U+2029 on them where the line right after the comment
+lines holds no text (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)):
+the rules of this section print the line that is left, and the comment line
+stands on a line of its own.
+
+Where a title has text and no directive stands before its text or inside it, and
+no U+2028 or U+2029 stands inside the text, the directives that end it are
+printed as follows, by what stands before them and after them, except when the
+line holds a `;` outside a comment and outside the directives from its first
 directive on, when it holds a `;` inside a comment and a U+2028 or U+2029, when
 a U+2028 or U+2029 stands after its first directive outside a directive that a
 `}%%` closes, or inside one that is not closed, or when a line between it and
@@ -860,29 +931,16 @@ Where item 6 splits a line, none of the other items applies to it:
   last one, and spaces or tabs and another directive follow the first one, the
   character stays, each run of spaces and tabs before a directive is printed as
   one space, and the spaces and tabs after the last one are left out.
-- Where a U+2028 or U+2029 stands before the directives and a comment follows
-  the last one, the comment region joins the next line of the source (see
+- Where a U+2028 or U+2029 stands before the directives, a comment follows the
+  last one, and the line right after the comment lines holds text, as a
+  statement does: the comment region joins that line to the title (see
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
-  The comment lines are removed, with the empty lines, the lines of whitespace,
-  and the directive lines that stand before them, and the first line that is
-  left decides. Where it is a statement or a line of whitespace, the line stays
-  as written through that line. Where it is an empty line or a directive line,
-  or no line is left, the U+2028 or U+2029 is dropped, the directives and the
-  comment stand on a line of their own, a gap between them is printed as one
-  space whatever whitespace it holds. Where no comment line follows it, a
-  directive line holds directives only, with no whitespace before, between, or
-  after them (`%%{y}%%`, `%%{y}%%%%{z}%%`); an indented directive, a directive
-  that whitespace follows, directives that whitespace separates, and a directive
-  that text follows are statements there. A comment line holds a comment
-  (`%% d`, `  %% d`, `%%{y}%% %% e`). A line of whitespace holds spaces, tabs,
-  wide spaces, U+2028, and U+2029 only: U+0085 and U+180E are no whitespace, and
-  a line that holds one of them is a statement. A line that stands before a
-  comment line is removed with it where it holds nothing but whitespace,
-  directives, and comments, whatever their arrangement: an empty line, a line of
-  whitespace, a directive line, an indented directive, a directive that
-  whitespace follows, and directives that whitespace separate (`%%{y}%%`, two
-  spaces, and `%%{z}%%`) are removed, and a line that holds text, U+0085,
-  U+180E, or a `;` outside a comment and a directive is a statement.
+  The line stays as written through it, since mermaid.js reads it as a part of
+  the title, and would draw what a statement there declares were a space or a
+  line break in place of the character. A line of U+0085, U+180E, or a `;`
+  outside a comment and a directive holds text too and declares nothing: it
+  stays as written because mermaid.js rejects the text with a line break in
+  place of the character.
 - Where the text stands before the directives and a wide space stands between
   two of them, the line stays as written, whatever follows the last one.
 - Where the text stands before the directives and a wide space stands after the
@@ -1158,45 +1216,44 @@ ends a title of an architecture diagram] [test: a semicolon and U+2028 before
 the directive that ends a title of an architecture diagram] [test: a semicolon
 and U+2029 before the directive that ends a title of an architecture diagram]
 [test: a semicolon and a tab before the directive that ends a title of an
-architecture diagram] [test: released output that the document does not state: a
-semicolon that the line rule ignores and spaces before the directive that ends a
-title of an architecture diagram] [test: a semicolon that the line rule ignores
-before the directive of a title of an architecture diagram, spaces after it]
-[test: a semicolon before the directive of a title of an architecture diagram, a
-space and a comment after it] [test: a semicolon and spaces before a directive
-that a comment touches in a title of an architecture diagram] [test: a comment
-that ends with a semicolon after the last directive of a title of an
-architecture diagram] [test: a comment that has a space before its semicolon
-after the last directive of a title of an architecture diagram] [test: a comment
-that starts with a semicolon after the last directive of a title of an
-architecture diagram] [test: a semicolon inside the directive that ends a title,
-spaces after it, of an architecture diagram] [test: a semicolon inside the
-directive that ends a title, spaces and a comment after it, of an architecture
-diagram] [test: a semicolon inside the directive that ends a title, a space and
-a comment after it, of an architecture diagram] [test: a semicolon inside the
-last of two directives that end a title, spaces after it, of an architecture
-diagram] [test: a semicolon inside the first of two directives that end a title,
-spaces between them, of an architecture diagram] [test: a semicolon inside the
-first of two directives that end a title, a space between them, of an
-architecture diagram] [test: a semicolon inside the only directive that ends a
-title, spaces before it, of an architecture diagram] [test: a semicolon inside
-the last of two directives that end a title, spaces before both, of an
-architecture diagram] [test: a semicolon inside a directive that a comment
-touches in a title, spaces before the directive, of an architecture diagram]
-[test: a semicolon inside the first of two directives that touch in a title,
-spaces before them, of an architecture diagram] [test: a semicolon inside the
-directive that ends a title, a no-break space before it, of an architecture
-diagram] [test: a semicolon inside the directive that ends a title, U+2028
-before it, of an architecture diagram] [test: a semicolon in the text, two
-directives with spaces between them, a title, of an architecture diagram] [test:
-a semicolon in the text, two directives with a space between them, a title, of
-an architecture diagram] [test: a semicolon and a space before two directives
-with spaces between them, a title, of an architecture diagram] [test: a
-semicolon in the text, two directives with a tab between them, a title, of an
-architecture diagram] [test: a semicolon in the text, two directives that touch,
-spaces before them, a title, of an architecture diagram] [test: a semicolon that
-touches two directives in a title, of an architecture diagram] [test: a
-semicolon that touches the second of two directives in a title, of an
+architecture diagram] [test: a semicolon that the line rule ignores and spaces
+before the directive that ends a title of an architecture diagram] [test: a
+semicolon that the line rule ignores before the directive of a title of an
+architecture diagram, spaces after it] [test: a semicolon before the directive
+of a title of an architecture diagram, a space and a comment after it] [test: a
+semicolon and spaces before a directive that a comment touches in a title of an
+architecture diagram] [test: a comment that ends with a semicolon after the last
+directive of a title of an architecture diagram] [test: a comment that has a
+space before its semicolon after the last directive of a title of an
+architecture diagram] [test: a comment that starts with a semicolon after the
+last directive of a title of an architecture diagram] [test: a semicolon inside
+the directive that ends a title, spaces after it, of an architecture diagram]
+[test: a semicolon inside the directive that ends a title, spaces and a comment
+after it, of an architecture diagram] [test: a semicolon inside the directive
+that ends a title, a space and a comment after it, of an architecture diagram]
+[test: a semicolon inside the last of two directives that end a title, spaces
+after it, of an architecture diagram] [test: a semicolon inside the first of two
+directives that end a title, spaces between them, of an architecture diagram]
+[test: a semicolon inside the first of two directives that end a title, a space
+between them, of an architecture diagram] [test: a semicolon inside the only
+directive that ends a title, spaces before it, of an architecture diagram]
+[test: a semicolon inside the last of two directives that end a title, spaces
+before both, of an architecture diagram] [test: a semicolon inside a directive
+that a comment touches in a title, spaces before the directive, of an
+architecture diagram] [test: a semicolon inside the first of two directives that
+touch in a title, spaces before them, of an architecture diagram] [test: a
+semicolon inside the directive that ends a title, a no-break space before it, of
+an architecture diagram] [test: a semicolon inside the directive that ends a
+title, U+2028 before it, of an architecture diagram] [test: a semicolon in the
+text, two directives with spaces between them, a title, of an architecture
+diagram] [test: a semicolon in the text, two directives with a space between
+them, a title, of an architecture diagram] [test: a semicolon and a space before
+two directives with spaces between them, a title, of an architecture diagram]
+[test: a semicolon in the text, two directives with a tab between them, a title,
+of an architecture diagram] [test: a semicolon in the text, two directives that
+touch, spaces before them, a title, of an architecture diagram] [test: a
+semicolon that touches two directives in a title, of an architecture diagram]
+[test: a semicolon that touches the second of two directives in a title, of an
 architecture diagram] [test: a semicolon that touches the first of two
 directives in a title, of an architecture diagram] [test: a semicolon between
 two directives in a title, spaces around it, of an architecture diagram] [test:
@@ -1235,30 +1292,29 @@ the semicolon that the line rule ignores, in a title of an architecture diagram]
 after them, in a title of an architecture diagram] [test: released output that
 the document does not state: text and a semicolon after the semicolon that the
 line rule does not ignore, spaces and a directive after them, in a title of an
-architecture diagram] [test: released output that the document does not state: a
-tab and a directive after the semicolon that the line rule ignores, in a title
+architecture diagram] [test: a tab and a directive after the semicolon that the
+line rule ignores, in a title of an architecture diagram] [test: a no-break
+space and a directive after the semicolon that the line rule ignores, in a title
 of an architecture diagram] [test: released output that the document does not
-state: a no-break space and a directive after the semicolon that the line rule
-ignores, in a title of an architecture diagram] [test: released output that the
-document does not state: spaces and a directive that a comment touches after the
-semicolon that the line rule ignores, in a title of an architecture diagram]
-[test: spaces and two directives with spaces between them after the semicolon
-that the line rule ignores, in a title of an architecture diagram] [test: a
-semicolon at the end of a title with whitespace around its text, of an
-architecture diagram] [test: a semicolon in the text of a title, spaces and a
-directive after it, of an architecture diagram] [test: spaces around a semicolon
-in the text of a title, a directive after it, of an architecture diagram] [test:
-U+000B between two directives, spaces after the last, in a title of an
-architecture diagram] [test: U+000B after the last directive and spaces of a
-title of an architecture diagram] [test: U+000C between two directives, spaces
-after the last, in a title of an architecture diagram] [test: U+000C after the
-last directive and spaces of a title of an architecture diagram] [test: a
-no-break space after the last directive and spaces of a title of an architecture
-diagram] [test: U+1680 between two directives, spaces after the last, in a title
-of an architecture diagram] [test: U+1680 after the last directive and spaces of
-a title of an architecture diagram] [test: U+2000 between two directives, spaces
-after the last, in a title of an architecture diagram] [test: U+2000 after the
-last directive and spaces of a title of an architecture diagram] [test: U+2001
+state: spaces and a directive that a comment touches after the semicolon that
+the line rule ignores, in a title of an architecture diagram] [test: spaces and
+two directives with spaces between them after the semicolon that the line rule
+ignores, in a title of an architecture diagram] [test: a semicolon at the end of
+a title with whitespace around its text, of an architecture diagram] [test: a
+semicolon in the text of a title, spaces and a directive after it, of an
+architecture diagram] [test: spaces around a semicolon in the text of a title, a
+directive after it, of an architecture diagram] [test: U+000B between two
+directives, spaces after the last, in a title of an architecture diagram] [test:
+U+000B after the last directive and spaces of a title of an architecture
+diagram] [test: U+000C between two directives, spaces after the last, in a title
+of an architecture diagram] [test: U+000C after the last directive and spaces of
+a title of an architecture diagram] [test: a no-break space after the last
+directive and spaces of a title of an architecture diagram] [test: U+1680
+between two directives, spaces after the last, in a title of an architecture
+diagram] [test: U+1680 after the last directive and spaces of a title of an
+architecture diagram] [test: U+2000 between two directives, spaces after the
+last, in a title of an architecture diagram] [test: U+2000 after the last
+directive and spaces of a title of an architecture diagram] [test: U+2001
 between two directives, spaces after the last, in a title of an architecture
 diagram] [test: U+2001 after the last directive and spaces of a title of an
 architecture diagram] [test: U+2002 between two directives, spaces after the
@@ -2765,8 +2821,7 @@ there has `accTitle: text`), so it touches the keyword and has one space after
 it. This keeps consistent outer spacing. A run of spaces and tabs inside the
 value of an `accDescr` or of an `accTitle` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-but a tab that stands alone in an `accTitle` stays, since the tooltip shows it,
-except before a directive that a U+2028 or a U+2029 cuts.
+but a tab that stands alone in an `accTitle` stays, since the tooltip shows it.
 
 [fixture: architecture/accessibility-lines/acc-title-single-tab-kept] [fixture:
 architecture/accessibility-lines/acc-title-declared-white-space-runs-collapsed]
@@ -3035,21 +3090,20 @@ semicolon that the line rule ignores, spaces and a directive after them, in an
 accDescr line of an architecture diagram] [test: U+2029 and a directive after
 the semicolon that the line rule ignores, in an accTitle line of an architecture
 diagram] [test: U+2028 and a directive after the semicolon that the line rule
-ignores, in an accDescr line of an architecture diagram] [test: released output
-that the document does not state: spaces and a directive after the semicolon
-that the line rule ignores, in an accDescr line of an architecture diagram]
-[test: released output that the document does not state: a no-break space and a
+ignores, in an accDescr line of an architecture diagram] [test: spaces and a
 directive after the semicolon that the line rule ignores, in an accDescr line of
-an architecture diagram] [test: a tab before the text of a title that ends with
-a semicolon, of an architecture diagram] [test: spaces before the text of an
-accTitle line that ends with a semicolon, of an architecture diagram] [test: no
-gap before the text of an accTitle line that ends with a semicolon, of an
-architecture diagram] [test: a tab before the text of an accDescr line that ends
-with a semicolon, of an architecture diagram] [test: the gap before the colon of
-an accTitle line that ends with a semicolon, of an architecture diagram] [test:
-the gap before the colon of an accDescr line with a semicolon inside the last of
-two directives, of an architecture diagram] [test: U+000B before the directive
-that ends an accTitle line of an architecture diagram] [test: U+000B before a
+an architecture diagram] [test: a no-break space and a directive after the
+semicolon that the line rule ignores, in an accDescr line of an architecture
+diagram] [test: a tab before the text of a title that ends with a semicolon, of
+an architecture diagram] [test: spaces before the text of an accTitle line that
+ends with a semicolon, of an architecture diagram] [test: no gap before the text
+of an accTitle line that ends with a semicolon, of an architecture diagram]
+[test: a tab before the text of an accDescr line that ends with a semicolon, of
+an architecture diagram] [test: the gap before the colon of an accTitle line
+that ends with a semicolon, of an architecture diagram] [test: the gap before
+the colon of an accDescr line with a semicolon inside the last of two
+directives, of an architecture diagram] [test: U+000B before the directive that
+ends an accTitle line of an architecture diagram] [test: U+000B before a
 directive that a space and a comment follow in an accDescr line of an
 architecture diagram] [test: U+000B after the last directive of an accTitle line
 of an architecture diagram] [test: U+000B after the last directive and spaces of
@@ -4026,10 +4080,10 @@ or without a space before it, is printed as a line break when a comment follows
 it, with the comment on a line of its own one level deeper so that its separate
 line does not depend on how an editor displays an invisible separator, and as
 one space when only a directive follows it and the `{` stands on a later line,
-with the directive on the line of `accDescr`; a block written with the colon has
-no space there. When a comment follows the directive, the directive and the
-comment stand on a line of their own one level deeper, as the comment does, so
-that their separate line does not depend on how an editor displays an invisible
+with the directive on the line of `accDescr`, as a block written with the colon
+does too. When a comment follows the directive, the directive and the comment
+stand on a line of their own one level deeper, as the comment does, so that
+their separate line does not depend on how an editor displays an invisible
 separator. Where the `{` follows the directive on its line, the line stays as
 written.
 
@@ -4087,64 +4141,66 @@ body and standalone comment lines align one level inside the line that holds the
 `{`, since the Db removes indentation after LF. Print the lines of an `accDescr`
 block as
 [Description block indentation](./compatibility.md#description-block-indentation)
-defines. The spaces and tabs at the end of a line of text are dropped, as the
-row The end of a line of
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, since the
-figure of every version that counts is the same without them (see
+defines. Every whitespace character at the end of a line of text is dropped but
+U+2028 and U+2029, since the figure of every version that counts is the same
+without them (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Where the Db of the pinned version holds them at the end of a line, the change
-is an exception of the kind that
+Spaces and tabs are dropped as the row The end of a line of
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, and a
+character such as a form feed or a no-break space is printed as a space is
+there, as
+[Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
+says. Where the Db of the pinned version holds them at the end of a line, the
+change is an exception of the kind that
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
-defines. A run of spaces and tabs before a closed directive that only other
+defines. A run of that whitespace before a closed directive that only other
 directives or the `}` of the block follow on its line becomes one space, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
 spaces and tabs between it and the text before it on its line. A line of text
 that a comment line after U+2028 or U+2029 joins to the line before it keeps the
-spaces and tabs at its end, except where only whitespace follows up to a `}` on
-a line of its own (see
+whitespace at its end, except where only whitespace follows up to a `}` on a
+line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
 the text are, with the exceptions at the end of the text below. At the end of
-the text there are exceptions. Where only whitespace follows up to a `}` on a
-line of its own, a U+2028 or a U+2029 is dropped with the whitespace beside it,
-and the whitespace before a `;` that the line rule ignores is printed as one
-space. Where such a `;` stands on the line that holds both `accDescr` and the
-`{`, the block stays as written if a U+2028 or a U+2029 follows it on that line,
-or if another `;`, with only whitespace and directives between them, stands
-before it. Where only whitespace and directives follow such a `;` up to a `}` on
-its line, the whitespace before the `;` is not printed. The block stays as
-written, though, after another `;` with only whitespace and directives between
-them, and where a U+2028 or a U+2029 follows the `;`, or a whitespace character
-other than a space or a tab stands between the `;` and a directive after it. The
-block also stays as written where the line of the `}` holds a `;` that the line
-rule ignores after another `;` with only whitespace and directives between them.
-Where the block does not stay as written and no U+2028 or U+2029 stands in the
-whitespace before the `}`, one space stands before the `}` where whitespace
-stood before it, and none where none did. The formatter keeps other whitespace
-at the end of a line of text, such as a no-break space, as written where the
-block keeps its braces and something other than whitespace follows it before the
-`}`. Elsewhere it prints it as it prints spaces and tabs there. The spaces and
-tabs at the end of the last line of text are dropped where the closer stands on
-a line of its own and printed as one space where the closer follows on that same
-line. Rule 1 gives the level of the description text and comment lines: the Db
-holds no indentation of them, so they are lines inside a block and stand one
-level inside the line that holds the `{`. Rule 1 keeps the line breaks between
-the lines of text. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives the empty lines among the lines of text, as it does for the statements of
-a block: a run of them is one empty line, and none stands at the start or at the
-end of the block, as Prettier prints the statements of a function body.
-Directives and shared removed comment regions keep their complete source. The
-interior of a directive stays as written under
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
-interior of a block comment as written, except where the interior has several
-lines and every line after the first, the line of the closing mark included,
-starts with `*`. There the lines move as [Directives](./flowchart.md#directives)
-says. A separate closer aligns with the line that holds the `{`; the first
-closing brace still ends the value.
+the text of a block that is not printed with the colon there are exceptions (see
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)).
+Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
+U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
+that the line rule ignores is printed as one space. Where such a `;` stands on
+the line that holds both `accDescr` and the `{`, the block stays as written if a
+U+2028 or a U+2029 follows it on that line, or if another `;`, with only
+whitespace and directives between them, stands before it. Where only whitespace
+and directives follow such a `;` up to a `}` on its line, the whitespace before
+the `;` is not printed. The block stays as written, though, after another `;`
+with only whitespace and directives between them, and where a U+2028 or a U+2029
+follows the `;`, or a whitespace character other than a space or a tab stands
+between the `;` and a directive after it. The block also stays as written where
+the line of the `}` holds a `;` that the line rule ignores after another `;`
+with only whitespace and directives between them. Where the block does not stay
+as written and no U+2028 or U+2029 stands in the whitespace before the `}`, one
+space stands before the `}` where whitespace stood before it, and none where
+none did. The spaces and tabs at the end of the last line of text are dropped
+where the closer stands on a line of its own and printed as one space where the
+closer follows on that same line. Rule 1 gives the level of the description text
+and comment lines: the Db holds no indentation of them, so they are lines inside
+a block and stand one level inside the line that holds the `{`. Rule 1 keeps the
+line breaks between the lines of text.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the empty lines
+among the lines of text, as it does for the statements of a block: a run of them
+is one empty line, and none stands at the start or at the end of the block, as
+Prettier prints the statements of a function body. Directives and shared removed
+comment regions keep their complete source. The interior of a directive stays as
+written under [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
+Prettier prints the interior of a block comment as written, except where the
+interior has several lines and every line after the first, the line of the
+closing mark included, starts with `*`. There the lines move as
+[Directives](./flowchart.md#directives) says. A separate closer aligns with the
+line that holds the `{`; the first closing brace still ends the value.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the closer that
 level, as Prettier prints the closing line at the level of the line that opens a
 block: the line that holds the `{` is the statement's line or, where a comment
@@ -4159,14 +4215,14 @@ inside its braces (see
 text follows] [test: accessibility blocks: architecture runs before an ignored
 semicolon in a text of two lines] [test: accessibility blocks: architecture runs
 before an ignored semicolon that only a directive follows] [test: accessibility
-blocks: architecture no-break space before a comment line stays] [test:
+blocks: architecture no-break space before a comment line is left out] [test:
 accessibility blocks: architecture no-break space before a directive line after
-text stays] [test: accessibility blocks: architecture no-break space in a block
-printed with the colon is left out] [test: accessibility blocks: architecture
-no-break space on the line of the brace before a comment line] [fixture:
-architecture/description-blocks/block-run-before-ignored-semicolon] [fixture:
-architecture/description-blocks/empty-block-directive-braces] [fixture:
-architecture/description-blocks/blank-line-run-collapsed] [fixture:
+text is left out] [test: accessibility blocks: architecture no-break space in a
+block printed with the colon is left out] [test: accessibility blocks:
+architecture no-break space on the line of the brace before a comment line]
+[fixture: architecture/description-blocks/block-run-before-ignored-semicolon]
+[fixture: architecture/description-blocks/empty-block-directive-braces]
+[fixture: architecture/description-blocks/blank-line-run-collapsed] [fixture:
 architecture/description-blocks/brace-on-a-later-line] [fixture:
 description-blocks/blank-lines-at-the-start-dropped] [fixture:
 description-blocks/blank-lines-at-the-end-dropped] [fixture:
@@ -4424,15 +4480,18 @@ architecture-beta
 
 Keep each ArchitectureIgnoredText exactly once in its named gap,
 textBeforeHeader, body or textAfter owner, using its complete source span rather
-than its trivia-filtered value. Native YAML and DIRECTIVE are opaque, not
-frontmatter or Root directives. Body openers may indent; internal and closing
-columns stay. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
-both: the line that opens a hidden form stands at the level of the lines around
-it, as every line inside a block does, whatever it holds, and its later lines
-keep their columns, as Prettier keeps the later lines of a block comment as
-written where they do not all, the line of the closing mark included, start with
-`*` (in a block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). A
-directive whose lines all start with `*` is the exception: its lines move as
+than its trivia-filtered value. The spaces and tabs at the end of the line that
+opens a hidden `---` block are left out (see
+[Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
+Native YAML and DIRECTIVE are opaque, not frontmatter or Root directives. Body
+openers may indent; internal and closing columns stay.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives both: the line
+that opens a hidden form stands at the level of the lines around it, as every
+line inside a block does, whatever it holds, and its later lines keep their
+columns, as Prettier keeps the later lines of a block comment as written where
+they do not all, the line of the closing mark included, start with `*` (in a
+block, `    /* x` and `  y */` are printed `  /* x` and `  y */`). A directive
+whose lines all start with `*` is the exception: its lines move as
 [Directives](./flowchart.md#directives) says. Keep three-fence matches, separate
 forms, later qualifying closers and internal global cuts. Earlier values retain
 ownership of hidden-looking text; no native gap is invented inside icons or
@@ -4743,7 +4802,7 @@ architecture-beta
 
 ### Semicolons
 
-Keep every authored semicolon but the one after a `}` that
+Keep every authored semicolon except those that
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) drops. A segment
 that holds a kept `;` is formatted as anywhere else, except where formatting
 could change which `;` the line rule ignores. The rule reads a segment from the
@@ -4768,7 +4827,7 @@ semicolons/no-stretch-formatted] [fixture: semicolons/crossing-comment]
 A title or an accessibility line to which the line rule applies is printed by
 the ordinary rules, as
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says
-(`title a   b   style:#x;` is printed `title a b style:#x;`).
+(`title a   b   style:#x;` is printed `title a b style:#x`).
 
 [test: nothing after the `;` that the line rule ignores in a title, runs before
 it, of an architecture diagram] [test: a run inside the stretch of the line
@@ -4804,7 +4863,8 @@ spaces and tabs before a comment after something on its line, as Prettier prints
 architecture diagram] [test: spaces before and after a semicolon that the line
 rule ignores, a comment after them, in a title of an architecture diagram]
 
-Protected header/first-statement groups stay together. Keep selected semicolons,
+The header and the first statement stay on one line where a line break between
+them would change which `;` the line rule ignores. Keep selected semicolons,
 both passes, style/classDef triggers, nontriggers and entities: deleting a
 selected semicolon or moving a trigger changes the drawing. Physical value lines
 stay as written; global-rejoined triggers stay because moving them changes the
@@ -4816,7 +4876,7 @@ drawing.
 
 [fixture: architecture/semicolons/global-rejoin]
 
-[fixture: architecture/semicolons/protected-header-first-statement]
+[fixture: architecture/semicolons/header-first-statement-moved]
 
 [fixture: architecture/semicolons/selection]
 
@@ -4862,10 +4922,11 @@ configured endOfLine, including in values and hidden forms. Prettier reads the
 line ending before the printer does: it turns every CR and CRLF into the line
 ending of its `endOfLine` option, inside a template literal and a comment too,
 and `endOfLine: "crlf"` prints CRLF everywhere. Keep LS/PS/NBSP/BOM in content;
-common line-value edges alone trim common whitespace. A U+2028 inside the label
-of a service of an architecture diagram stays as written: leaving it out changes
-the drawing, and replacing it with a space changes the name of the text in the
-accessibility tree, in some of the versions that count (see
+common line-value edges trim common whitespace, and the ends of a label in
+square brackets lose what [Label content](#label-content) says. A U+2028 inside
+the label of a service of an architecture diagram stays as written: leaving it
+out changes the drawing, and replacing it with a space changes the name of the
+text in the accessibility tree, in some of the versions that count (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Non-ASCII structural separators remain rejected. A leading BOM follows Prettier
 host handling rather than byte identity. Prettier keeps the BOM at the start of

@@ -12,7 +12,8 @@ import type { KeptLines } from "./kept-lines.ts"
 import { toAsciiLowerCase } from "./layout.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
 import type { Source } from "./source.ts"
-import { isSpaceOrTab, textRead } from "./source.ts"
+import { findTriviaBetween, isSpaceOrTab, textRead } from "./source.ts"
+import { collapseRuns } from "./text-runs.ts"
 
 /** What the printer does with the whitespace before the colons of a journey. */
 export interface JourneyColons {
@@ -47,6 +48,23 @@ export function isNamedByKeyword(
 ): boolean {
   const name = textRead(source, from, to).trimEnd()
   return keywordsThatTakeText.has(toAsciiLowerCase(name))
+}
+
+/**
+ * Whether the runs of spaces and tabs inside the description of a task are
+ * printed as one space: mermaid.js keeps a run in the Db and draws the task
+ * without it. They stay where the description holds a directive or a comment,
+ * and in a journey that declares `white-space` (docs/journey.md, Task data).
+ */
+export function collapsesDescriptionRuns(
+  source: Source,
+  task: JourneyTaskStatement,
+): boolean {
+  const [from, to] = task.description.range
+  return (
+    settingsDeclareWhiteSpace(source) === "none" &&
+    findTriviaBetween(source, from, to + 1).length === 0
+  )
 }
 
 /**
@@ -148,7 +166,14 @@ function findSections(
         stays,
         indentWidth,
         options,
-        (from, to) => isNamedByKeyword(source, from, to),
+        {
+          isNoName: (from, to) => isNamedByKeyword(source, from, to),
+          countsDirectives: false,
+          // The name as printed (see `collapsesDescriptionRuns`).
+          printed: collapsesDescriptionRuns(source, statement)
+            ? collapseRuns
+            : undefined,
+        },
         lineOf,
       )
       if (row !== null) sections.at(-1)!.push(row)

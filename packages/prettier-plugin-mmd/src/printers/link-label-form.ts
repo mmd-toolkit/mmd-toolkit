@@ -2,23 +2,41 @@ import type {
   AgentflowArrow,
   AgentflowLabel,
   AgentflowOpeningArrow,
+  AgentflowStatement,
   FlowchartArrow,
   FlowchartLabel,
   FlowchartOpeningArrow,
+  FlowchartStatement,
   Node,
+  Range,
   Token,
 } from "@mmd-toolkit/ast"
-import { includesLineSeparator } from "./gap.ts"
 import {
+  findAgentflowKeptLines,
+  findContainerHeaderEnd,
+} from "./agentflow-kept-lines.ts"
+import { findFlowchartKeptLines } from "./flowchart-kept-lines.ts"
+import { includesLineSeparator } from "./gap.ts"
+import { printsStatementAsWritten } from "./graph-written-statements.ts"
+import {
+  findHoldingStatement,
+  findKeptBreaks,
+  findSemicolonsIgnoredAfterEdits,
+  gapKeepsLineBreak,
   isInsideStyleRuleStretch,
+  lineStartOf,
   printsSeparatorGapAsSpaces,
+  touchesStyleRuleStretch,
 } from "./kept-lines.ts"
+import type { TextEdit } from "./layout.ts"
 import { childrenOf, walk } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
+  findDirectiveRangeAt,
   findFirstIndex,
   isInlineWhitespace,
   isStructural,
+  mergeRanges,
   textRead,
 } from "./source.ts"
 import type { Respelling } from "./spelling.ts"
@@ -79,7 +97,9 @@ type Label = AgentflowLabel | FlowchartLabel
  * a swimlane diagram, the label in the form of the diagram type: the stretch
  * from the arrow to the second `|` becomes the stretch from the opening arrow
  * to the closing arrow, or the other way round, with the arrows that mermaid.js
- * reads the same. Only whitespace lies between the tokens of the stretch.
+ * reads the same. Only whitespace lies between the tokens of the stretch;
+ * between the arrow and the `|` of an agentflow link, directives may lie too,
+ * and the label is then recorded as two stretches around them.
  * A label between `|` is written only where what follows the closing arrow
  * can follow a `|` (docs/flowchart.md, Link label form).
  */
@@ -96,6 +116,8 @@ export function findLinkLabelRespellings(
     }
   })
   const tokens = source.root.tokens
+  // The other forms chosen so far: the line rule reads a line as a whole.
+  const chosen: TextEdit[] = []
   for (const link of links) {
     let arrow: Arrow | null = null
     let opening: OpeningArrow | null = null
@@ -131,6 +153,10 @@ export function findLinkLabelRespellings(
     )
       continue
     const text = unquoted?.text ?? source.text.slice(...label.range)
+    // Between `|` without quotes the lexer of agentflow rejects a `%`, so a
+    // label with `%%` loses its quotes only where it moves between the arrows.
+    if (form === "arrows" && opening === null && text.includes("%%"))
+      found.delete(label.range[0])
     if (
       text.trim() === "" ||
       (!isMarkdown &&
@@ -145,7 +171,11 @@ export function findLinkLabelRespellings(
       (token) => token.range[0] >= label.range[0],
     )
     if (form === "arrows" && opening === null) {
-      const parts = tokens.slice(index - 2, index + 2)
+      // The arrow stands before the `|`, also with directives between them.
+      let arrowIndex = index - 2
+      while (tokens[arrowIndex].type === "Directive") arrowIndex--
+      const stretch = tokens.slice(arrowIndex, index + 2)
+      const parts = [stretch[0], ...stretch.slice(-3)]
       const arrows = labelledArrows[textOf(source, parts[0])]
       if (
         arrows === undefined ||
@@ -156,15 +186,49 @@ export function findLinkLabelRespellings(
         parts[0].range[0] !== arrow.range[0] ||
         textOf(source, parts[1]) !== "|" ||
         textOf(source, parts[3]) !== "|" ||
-        !isOnlyBlanksBetween(source, parts)
+        !isOnlyBlanksBetween(source, stretch)
       ) {
         continue
       }
+      // Directives between the arrow and the `|` stay between the arrow that
+      // opens the label and its text. Text printed as written puts no space
+      // beside them, so the link keeps its written form there.
+      // Where the line rule reads in the link, no space is put beside them
+      // either, and mermaid.js can read the arrow, the directives, and the
+      // text that then touch as another arrow (`--%%{d}%%x` as `--x`).
+      // A U+2028 or a U+2029 keeps the two sides touching there too, also one
+      // that an unclosed directive takes.
+      if (stretch.length > parts.length) {
+        if (
+          includesLineSeparator(
+            source.text.slice(parts[0].range[1], parts[1].range[0]),
+          ) ||
+          touchesStyleRuleStretch(
+            source,
+            stretch[0].range[0],
+            parts[3].range[1],
+          )
+        )
+          continue
+        found.set(parts[0].range[0], {
+          end: parts[0].range[1],
+          text: arrows.opening,
+          formattedOnly: true,
+        })
+        found.set(parts[1].range[0], {
+          end: parts[3].range[1],
+          text: `${text} ${arrows.closing}`,
+          formattedOnly: true,
+        })
+        continue
+      }
+      const respelled = `${arrows.opening} ${text} ${arrows.closing}`
+      const range: Range = [parts[0].range[0], parts[3].range[1]]
+      const edit = { range, replacement: respelled }
+      if (changesIgnoredSemicolons(source, edit, chosen)) continue
+      chosen.push(edit)
       found.delete(label.range[0])
-      found.set(parts[0].range[0], {
-        end: parts[3].range[1],
-        text: `${arrows.opening} ${text} ${arrows.closing}`,
-      })
+      found.set(range[0], { end: range[1], text: respelled })
     } else if (form === "pipes" && opening !== null) {
       // The `"` after the arrow has to stay against its `=` (`gapAfterMark`).
       if (gapAfterMark(source, arrow) === "none") continue
@@ -189,10 +253,17 @@ export function findLinkLabelRespellings(
       const stretch = findStretchToNode(source, tokens, index + 1)
       const node = stretch[stretch.length - 1]
       const between = source.text.slice(arrow.range[1], node.range[0])
-      if (between.includes("\n") || between.includes("\r")) continue
-      // Keep the separator, even inside a directive. If the gap became a
-      // space, the second formatting would move the label between `|`.
-      if (includesLineSeparator(between)) {
+      // A line break that stays there is rejected after the second `|`, so the
+      // link keeps its written form.
+      if (
+        between.includes("\r") ||
+        keepsLineBreak(source, arrow.range[1], node.range[0])
+      )
+        continue
+      // Keep the separator of a gap on one line, even inside a directive. If
+      // the gap became a space, the second formatting would move the label
+      // between `|`.
+      if (includesLineSeparator(between) && !between.includes("\n")) {
         found.delete(label.range[0])
         found.set(opening.range[0], {
           end: node.range[1],
@@ -212,6 +283,12 @@ export function findLinkLabelRespellings(
       // of it can follow a `|`: with more, the link stays as written there,
       // and its label is still printed in its own form.
       const formattedOnly = gaps.join("").length > 1
+      const edit: TextEdit = {
+        range: [parts[0].range[0], parts[2].range[1]],
+        replacement: `${pipeArrow}|${text}|`,
+      }
+      if (changesIgnoredSemicolons(source, edit, chosen)) continue
+      chosen.push(edit)
       if (!formattedOnly) found.delete(label.range[0])
       found.set(parts[0].range[0], {
         end: parts[2].range[1],
@@ -220,6 +297,87 @@ export function findLinkLabelRespellings(
       })
     }
   }
+}
+
+const statementBreaks = new WeakMap<Node, ReadonlySet<number>>()
+
+/**
+ * The line breaks of a statement that are not joined where its layout prints it
+ * (see `findKeptBreaks`); the layout of a flow that asks here is that of its
+ * heading. They are found once for a statement: each link of a chain asks for
+ * them.
+ */
+function findStatementBreaks(
+  source: Source,
+  statement: Node,
+): ReadonlySet<number> {
+  let kept = statementBreaks.get(statement)
+  if (kept === undefined) {
+    const [start, end] = statement.range
+    kept = findKeptBreaks(
+      source,
+      start,
+      statement.type === "AgentflowFlowStatement"
+        ? findContainerHeaderEnd(source, statement)
+        : end,
+    )
+    statementBreaks.set(statement, kept)
+  }
+  return kept
+}
+
+const writtenRangesBySource = new WeakMap<Source, readonly Range[]>()
+
+/**
+ * Whether the character at `offset` stands on a line that the printer prints as
+ * written.
+ */
+function isPrintedAsWritten(source: Source, offset: number): boolean {
+  let ranges = writtenRangesBySource.get(source)
+  if (ranges === undefined) {
+    const { writtenRanges } =
+      source.root.diagramType === "agentflow"
+        ? findAgentflowKeptLines(source)
+        : findFlowchartKeptLines(source)
+    ranges = mergeRanges(writtenRanges)
+    writtenRangesBySource.set(source, ranges)
+  }
+  const next = findFirstIndex(ranges, ([start]) => start > offset)
+  return next > 0 && offset < ranges[next - 1][1]
+}
+
+/**
+ * Whether the printer keeps a line break from `from` to `to`, a place between
+ * two units of a statement or after it: one in a directive, on a line or in a
+ * statement that is printed as written, or one that is not joined (see
+ * `gapKeepsLineBreak`).
+ */
+export function keepsLineBreak(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  if (!source.text.slice(from, to).includes("\n")) return false
+  for (
+    let at = source.text.indexOf("\n", from);
+    at !== -1 && at < to;
+    at = source.text.indexOf("\n", at + 1)
+  )
+    if (
+      findDirectiveRangeAt(source, at) !== undefined ||
+      isPrintedAsWritten(source, at)
+    )
+      return true
+  const statement = findHoldingStatement(source, from)!
+  if (
+    printsStatementAsWritten(
+      source,
+      statement as AgentflowStatement | FlowchartStatement,
+    )
+  )
+    return true
+  const kept = findStatementBreaks(source, statement)
+  return gapKeepsLineBreak(source, kept, from, to)
 }
 
 /**
@@ -253,6 +411,29 @@ function findWhitespaceRuns(
     .filter((gap) => gap !== "")
 }
 
+/**
+ * Whether the other form of a link, written by `edit` beside the forms in
+ * `chosen`, changes which `;` the line rule ignores: the two forms of a link
+ * have their spaces at other places (docs/flowchart.md, Link label form). Only
+ * a link on one line is compared; where its lines are joined, that step
+ * decides.
+ */
+function changesIgnoredSemicolons(
+  source: Source,
+  edit: TextEdit,
+  chosen: readonly TextEdit[],
+): boolean {
+  if (!touchesStyleRuleStretch(source, ...edit.range)) return false
+  if (source.text.slice(...edit.range).includes("\n")) return false
+  const line = lineStartOf(source, edit.range[0])
+  const others = chosen.filter(
+    ({ range }) => lineStartOf(source, range[0]) === line,
+  )
+  const before = findSemicolonsIgnoredAfterEdits(source, line, others)
+  const after = findSemicolonsIgnoredAfterEdits(source, line, [...others, edit])
+  return before.join() !== after.join()
+}
+
 /** The text of a token, or an empty text where there is no token. */
 function textOf(source: Source, token: Token | undefined): string {
   return token === undefined ? "" : source.text.slice(...token.range)
@@ -271,7 +452,10 @@ function isOnlyBlanksBetween(
     if (index === 0) return true
     const from = tokens[index - 1].range[1]
     return (
-      [...source.text.slice(from, token.range[0])].every(isInlineWhitespace) ||
+      ([...source.text.slice(from, token.range[0])].every(
+        (character) => character === "\n" || isInlineWhitespace(character),
+      ) &&
+        !keepsLineBreak(source, from, token.range[0])) ||
       printsSeparatorGapAsSpaces(source, from, token.range[0])
     )
   })
