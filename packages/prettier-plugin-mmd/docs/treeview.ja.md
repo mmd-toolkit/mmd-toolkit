@@ -1247,24 +1247,45 @@ AST の `children` から親子を読みます。
 行が自分の `;` を持ち、ノードだけを持つときは、
 ノードごとに行を分けても行の規則が同じ `;` を無視するなら、
 ほかの行と同じように分けます。
-2 つのノードの間に `;` がある行（ディレクティブの後でも）と、
-ノードの 1 つが `;` だけの名前か、
-ディレクティブを除くと `;`
-の後に空白かタブが続いて始まる名前である行は分けません。
-mermaid.js が無視する `;` の後に U+2028 か U+2029 がある行も分けません。
-ディレクティブの後に `;` が来る分けた形は異なって描かれ、
+2 つのノードの間で、閉じたディレクティブの後にある、行の規則が無視する `;` は、
+それが行でただ 1 つの `;` なら省き、ノードを行に分けます。
+mermaid.js はその `;` を落とし、
+ディレクティブの後にそれを残した分けた形は違って描かれるためです。
+複数のノードがある行の最後のノードに接する `;` は、それ自身がノードで、
+接しているノードの行に残ります。
+`"a" "b";` は `"a"` と `"b";` に分けます。
+`;` だけのノードがほかの場所にある行と、
+ディレクティブを除くと名前が `;` と空白かタブで始まる行は、分けません。
 単独の `;` は自分の行のノードになるためです。
+mermaid.js が無視する `;` の後に U+2028 か U+2029 がある行も分けません。
+分岐の罫線文字がない木では、`;` の後に、同じ行か後の行で、
+字下げのないノードが続くときも、`"a" "b";` の行を分けません。
+mermaid.js は `;` を字下げのないノードとして読むため、そのようなノードは、
+字下げを付けて印字すると `;` の子になります。
 
 [fixture: treeview/statements-one-per-line/review159-box-quoted-line-rule-semicolon]
 [fixture: treeview/semicolons/box-rows-split]
 [fixture: treeview/semicolons/box-rows-split-after-a-directive-line]
 [fixture: treeview/semicolons/box-rows-split-with-a-directive-in-a-name]
 [fixture: treeview/semicolons/box-rows-split-before-a-name-that-starts-with-a-semicolon]
-[fixture: treeview/semicolons/rows-kept-with-a-directive-between]
+[fixture: treeview/semicolons/rows-split-at-an-ignored-semicolon-after-a-directive]
+[fixture: treeview/semicolons/rows-split-before-a-semicolon-node]
+[fixture: treeview/semicolons/indented-rows-split-before-a-semicolon-node]
+[fixture: treeview/semicolons/indented-rows-kept-before-an-unindented-node]
+[corpus fixture: treeview/tail-class-semicolon]
+[fixture: treeview/semicolons/rows-kept-with-a-semicolon-node-apart]
 [fixture: treeview/semicolons/rows-split-with-a-directive-between]
 [fixture: treeview/semicolons/rows-kept-before-a-semicolon-name-with-a-directive]
 [test: treeview/semicolons/rows-kept-with-a-separator-after-an-ignored-semicolon]
 [fixture: treeview/statements-one-per-line/review159-box-quoted-protected-semicolon]
+
+分岐の罫線文字がある木では、前のノードの行に残る `;` には分岐を付けず、
+ほかのノードの分岐は、その `;` がないものとして描きます。
+`└─ "a" "b";` は `├── "a"` と `└── "b";` に印字します。
+mermaid.js がその `;` の子として読むノードは、その行の 1 段下に置きます。
+
+[fixture: treeview/semicolons/box-rows-split-without-a-root]
+[fixture: treeview/semicolons/box-rows-split-with-children-of-a-semicolon]
 
 1 行で書いた説明ブロックの後ろに続くノードで、ブロックの後ろに罫線の文字（`─`、
 `━`、`│`、`┃`、`└`、`┗`、`├`、`┣`）があるものは、その行に残し、
@@ -3341,7 +3362,7 @@ Db の名前が変わり（`one\n            style:#x` と `one\n        style:#
 
 [fixture: treeview/semicolons/semicolon-selected-keep]
 
-[fixture: treeview/semicolons/semicolon-keep-same-line-indent-plan]
+[fixture: treeview/semicolons/semicolon-split-same-line-indent-plan]
 
 [fixture: treeview/semicolons/semicolon-safe-first-baseline]
 

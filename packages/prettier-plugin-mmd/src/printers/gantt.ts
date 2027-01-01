@@ -3,6 +3,7 @@ import type { MermaidAst } from "../parser.ts"
 import { findColonSpaces } from "./gantt-alignment.ts"
 import { findGanttKeptLines } from "./gantt-kept-lines.ts"
 import {
+  commentColumnEdits,
   findBlankRemainder,
   endsWithValueWhitespace,
   findGanttPrintedEnd,
@@ -42,6 +43,12 @@ const ganttDiagram: SectionedDiagram<GanttStatement> = {
     ),
   layoutUnaligned: (source, statement) =>
     layoutGanttStatement(source, statement, statement.range[1], new Map()),
+  // The comment lines of a statement that a `;` keeps as written still move to
+  // the column of the value (docs/gantt.md, Multi-line statements).
+  writtenReplacements: (source, statement) =>
+    commentColumnEdits(source, ...statement.range).map(
+      ({ range, replacement }) => ({ range, text: replacement }),
+    ),
   readsCommentsByWhitespaceBefore: true,
   endsWithPrintedSpace: endsWithValueWhitespace,
   indentsLikeNext: (source, statement) =>

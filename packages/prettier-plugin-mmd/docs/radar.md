@@ -412,15 +412,11 @@ comments and other directives (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
 `curve t{%%{x}%%` with `4}` on the next line is printed `curve t {%%{x}%%4}`.
 Hidden boundaries, value lines and protected semicolon segments remain written,
-including their continuation columns. No continuation indentation is added
-inside a protected segment; ordinary spacing still applies after it. So a list
-whose `}` shares its line with another statement's `;` stays as written where
-joining its lines can change which `;` the line rule of mermaid.js ignores, as
-`curve c["style:#a"]{`, `1`, and `} title tail;` on lines of their own do: rule
-1 would put that last line at the level of the opening line, which the protected
-line cannot take, and indenting the entries alone would leave the `}` by itself
-at the left edge, where it is hard to see which line it closes
-([Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form);
+including their line breaks. So a list whose `}` shares its line with another
+statement's `;` keeps its lines where joining them can change which `;` the line
+rule of mermaid.js ignores, as `curve c["style:#a"]{`, `1`, and `} title tail;`
+on lines of their own do; its later lines take the indentation that
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends) gives (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Shared joining
 checks also keep a terminal line containing another statement's semicolon:
 joining a preceding style-like label could change that statement's Db, and every
@@ -4095,7 +4091,9 @@ Output
 ([hidden-boundaries/header-axis-suffix-output.mmd](../tests/fixtures/radar/hidden-boundaries/header-axis-suffix-output.mmd)):
 
 ```mmd
-radar-beta%%{}%% axis A %%{}%%
+radar-beta
+  %%{}%%
+  axis A %%{}%%
 
   curve c {1}
 ```

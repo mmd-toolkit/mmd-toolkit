@@ -16,6 +16,7 @@ import { withoutBlanks } from "./db-values.ts"
  */
 type Ends =
   | "both"
+  | "both-of-title"
   | "end"
   | "space"
   | "end-and-start-space"
@@ -23,6 +24,7 @@ type Ends =
   | "end-and-start-blanks"
   | "eventmodeling-description"
   | "c4-description"
+  | "both-of-axis-format"
   | "both-of-date-format"
   | "both-of-today-marker"
 
@@ -54,10 +56,10 @@ const keywordTextKeys: ReadonlyMap<string, ReadonlyMap<string, Ends>> = new Map(
     [
       "gantt",
       new Map<string, Ends>([
-        ["axisFormat", "both"],
+        ["axisFormat", "both-of-axis-format"],
         ["dateFormat", "both-of-date-format"],
         ["task", "end"],
-        ["title", "both"],
+        ["title", "both-of-title"],
         ["todayMarker", "both-of-today-marker"],
       ]),
     ],
@@ -65,24 +67,24 @@ const keywordTextKeys: ReadonlyMap<string, ReadonlyMap<string, Ends>> = new Map(
       "journey",
       new Map<string, Ends>([
         ["task", "end"],
-        ["title", "both"],
+        ["title", "both-of-title"],
       ]),
     ],
-    ["sequence", new Map<string, Ends>([["title", "both"]])],
-    ["venn", new Map<string, Ends>([["title", "both"]])],
+    ["sequence", new Map<string, Ends>([["title", "both-of-title"]])],
+    ["venn", new Map<string, Ends>([["title", "both-of-title"]])],
     [
       "timeline",
       new Map<string, Ends>([
         ["events", "end-and-start-space"],
         ["task", "space"],
-        ["title", "both"],
+        ["title", "both-of-title"],
       ]),
     ],
     [
       "c4",
       new Map<string, Ends>([
         ["accDescr", "c4-description"],
-        ["title", "both"],
+        ["title", "both-of-title"],
       ]),
     ],
     [
@@ -95,6 +97,43 @@ const keywordTextKeys: ReadonlyMap<string, ReadonlyMap<string, Ends>> = new Map(
     ],
   ],
 )
+
+/**
+ * The texts whose spaces and tabs a declared `white-space` draws, so that every
+ * difference in them stays where the written text can declare one that keeps
+ * them: a title, the name of a task of a Gantt chart or of a user journey, the
+ * axis format of a Gantt chart, and the second description of a state. The
+ * events and the periods of a timeline are drawn without the blanks at their
+ * end, and no drawing shows an accessibility description.
+ */
+const drawnUnderWhiteSpace: ReadonlySet<Ends> = new Set([
+  "both-of-title",
+  "end",
+  "both-of-axis-format",
+  "end-and-start-blanks",
+])
+
+/**
+ * Whether the text can declare a `white-space` that keeps spaces: it holds
+ * `white-space`, and `pre` or `break-spaces`, one of which every value of
+ * `white-space` and `white-space-collapse` that keeps spaces holds; in any
+ * case. A `\` before a hexadecimal digit, as in CSS, or a `u`, as in JSON, can
+ * write any of these characters. The text is read more widely than the
+ * formatter reads a declaration, and not with its functions, so that a
+ * declaration that the formatter misses shows as a difference.
+ */
+function canKeepBlanks(source: string): boolean {
+  const text = source.toLowerCase()
+  const holdsEscape = text
+    .split("\\")
+    .slice(1)
+    .some((after) => after !== "" && "0123456789abcdefu".includes(after[0]))
+  return (
+    holdsEscape ||
+    (text.includes("white-space") &&
+      (text.includes("pre") || text.includes("break-spaces")))
+  )
+}
 
 /** The diagram types whose texts after a keyword the formatter trims. */
 export const keywordTextDiagramTypes: ReadonlySet<string> = new Set(
@@ -211,7 +250,12 @@ function withoutOuterFormFeeds(text: string): string {
 
 /** Whether the printed text differs from the written one only as `ends` permits. */
 function isSameText(ends: Ends, written: string, printed: string): boolean {
-  if (ends === "both") return withoutBlanks(written) === withoutBlanks(printed)
+  if (
+    ends === "both" ||
+    ends === "both-of-title" ||
+    ends === "both-of-axis-format"
+  )
+    return withoutBlanks(written) === withoutBlanks(printed)
   if (ends === "c4-description") {
     if (withoutBlanks(written) === withoutBlanks(printed)) return true
     // The runs of a text that lost form feeds are compared here: the functions
@@ -339,19 +383,23 @@ export function lastTextSeparatorDbForFormattingComparison(
  * without it (docs/compatibility.md, Texts after a keyword that are drawn the
  * same). A text that differs from the written one only by the spaces and tabs
  * at the ends that the formatter leaves out is restored from the written Db.
- * Every other difference stays.
+ * Every other difference stays, as does every difference in a text whose blanks
+ * a `white-space` of the written text `source` can keep in the drawing.
  */
 export function keywordTextDbForFormattingComparison(
   before: DbSummary | null,
   after: DbSummary | null,
   diagramType: string,
+  source: string,
 ): DbSummary | null {
   const keys = keywordTextKeys.get(diagramType)
   if (before === null || after === null || keys === undefined) return after
+  const isDrawn = canKeepBlanks(source)
   return restoreStrings(before, after, (written, printed, path) => {
     const key = path.at(-1)
     const ends = key === undefined ? undefined : keys.get(key)
-    if (ends === undefined) return printed
+    if (ends === undefined || (isDrawn && drawnUnderWhiteSpace.has(ends)))
+      return printed
     const same = isSameText(ends, written, printed)
     return same ? written : printed
   }) as DbSummary
