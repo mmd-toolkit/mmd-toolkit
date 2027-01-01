@@ -1739,12 +1739,15 @@ classDiagram
 
 [fixture: labels/blank-kept] [fixture: labels/blank-tab-kept]
 
-`;` を含む行では、ラベルの `:` の後に空白が書かれているかどうかを保ちます。
+残る `;` を含む行では、ラベルの `:` の後に空白が書かれているかどうかを保ちます。
 mermaid.js の行単位の規則は、テキスト `style` の後の `:` に、
 空白のないテキストを経て `#` が続く行で、
 最後の `;` を無視します（[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)を参照）。
-`styleA fill:#f00;` はクラス `styleAfill` にメンバー `#f00` を足し、
+`styleA fill:#f00;%%{x}%%` はクラス `styleAfill` にメンバー `#f00` を足し、
 `:` の後に空白を入れると、`;` がメンバーの一部になります。
+規則が行末で無視する `;` は削除し、ラベルはほかと同じに空けます。
+`mystyle --> B :#z;` は `mystyle --> B : #z`
+と印字します（[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 
 [fixture: labels/semicolon-line-kept]
 [fixture: labels/semicolon-line-with-directive-kept]
@@ -1755,7 +1758,7 @@ mermaid.js の行単位の規則は、テキスト `style` の後の `:` に、
 
 ```mmd
 classDiagram
-styleA fill:#f00;
+styleA fill:#f00;%%{x}%%
 styleA fill: #f00;
 ```
 
@@ -1764,7 +1767,7 @@ styleA fill: #f00;
 
 ```mmd
 classDiagram
-  styleA fill :#f00;
+  styleA fill :#f00;%%{x}%%
   styleA fill : #f00;
 ```
 
@@ -3214,7 +3217,7 @@ class では文の区切りに `;` を使えません。
 行の規則が無視する `;` は変わらず、`;` があってもつなぎます。
 向きの指定の文は、上で述べたとおり、最初の行に `;` を持つことがあります。
 1 行にすると行の規則が無視する `;` が変わる所では、改行を残します。
-`style:#a direction;`、改行、`LR style:#b x;` は 2 行のままです。
+`style:#a direction;`、改行、`LR style:#b x;%%{x}%%` は 2 行のままです。
 `accTitle` と `accDescr` の `:` は、キーに値を与えるコロンなので、
 通常の次行の値を同じ行につなげ、`:` の後に空白を 1 つ置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
@@ -3600,7 +3603,7 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
   [メンバーの行](#メンバーの行)を参照）。
 
 - 空白だけのラベルの `:` の後の空白と、
-  `;` を含む行のラベルの `:` の後に空白があるかどうか。
+  残る `;` を含む行のラベルの `:` の後に空白があるかどうか。
 
 - 文の後のコメントの後の空白だけの行。
   空白 1 つにする。

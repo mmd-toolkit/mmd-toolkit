@@ -1077,6 +1077,7 @@ packet
 
 ### Semicolons
 
+[`;` を含む行](./compatibility.ja.md#-を含む行)が削除するもの以外の、
 全セミコロンを残します。
 保つ `;` を含む区間は、行の規則が無視する `;` が整形で変わる所を除き、
 ほかの場所と同じように整形します。
@@ -1091,6 +1092,7 @@ packet
 書かれたまま残します。
 それ以外の複数行の文は、1 行の文と同じように整形します。
 
+[fixture: semicolons/line-end-ignored-semicolon-dropped]
 [fixture: semicolons/stretch-kept-rest-formatted]
 [fixture: semicolons/no-stretch-formatted]
 

@@ -2842,14 +2842,21 @@ another formatting. A comment or a directive before the first style does not
 keep the styles from being printed so. Style interiors containing line
 separators outside a directive or a comment from the first style on, a directive
 between the `,` that starts a style and its `:`, with only spaces and tabs
-around it, and statements with a kept semicolon on their physical line retain
-the existing style layout. Any other directive inside the statement does not
-keep its styles as written: the directive stays where it stands, and since
-mermaid.js reads the styles without it, their gaps are printed, except that a
-`:` keeps the whitespace around it where a directive ends the name before it,
-stands beside it, or starts the value. A directive beside a `,` between two
-styles stays there, and the gap on each side of it is printed as it is without
-the directive: `style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` is printed
+around it, and statements on whose lines a `;` that the
+[line rule of mermaid.js](../../spec/docs/common.md#style-and-classdef-lines)
+ignores stays retain the existing style layout: with a space added after a `:`,
+the rule could ignore it no longer. Any other `;` that stays is read the same
+whatever spaces the styles get, so it keeps no style as written:
+`STYLE A fill:#f00;`, where the rule does not read the keyword and the `;` ends
+the entity `#f00;`, is printed `STYLE A fill: #f00;`
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). Any other
+directive inside the statement does not keep its styles as written: the
+directive stays where it stands, and since mermaid.js reads the styles without
+it, their gaps are printed, except that a `:` keeps the whitespace around it
+where a directive ends the name before it, stands beside it, or starts the
+value. A directive beside a `,` between two styles stays there, and the gap on
+each side of it is printed as it is without the directive:
+`style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` is printed
 `style A fill: #f00%%{x}%%, %%{y}%% stroke: #333`. A `,` inside a directive
 separates no two styles:
 `style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` is printed
@@ -2866,7 +2873,9 @@ styles-and-classes/styles-as-written] [fixture:
 styles-and-classes/style-inner-whitespace-collapsed] [fixture:
 styles-and-classes/style-words-run-spaced] [fixture:
 styles-and-classes/style-words-touching-kept] [fixture:
-styles-and-classes/style-words-directive]
+styles-and-classes/style-words-directive] [fixture:
+styles-and-classes/style-beside-a-semicolon-that-stays] [fixture:
+directives/style-touching-kept]
 
 A style that starts with the `:` is printed as any other: one space after the
 `:`, and the runs between its words as one space, as rule 1 gives for spaces and
@@ -4275,8 +4284,9 @@ semicolons-at-the-end-of-a-style-statement/directive-touching-before-unit]
 semicolons-at-the-end-of-a-style-statement/directive-then-whitespace-before-unit]
 
 Where whitespace that is no blank and no line break, such as a no-break space or
-U+2028, touches the last of those directives before the `;`, the `;` and the
-styles stay as written.
+U+2028, touches the last of those directives before the `;`, the `;` stays, with
+that whitespace. Where the whitespace is U+2028 or U+2029, the styles stay as
+written too.
 
 [test: ER: keeps a no-break space after a directive and the `;` of a style]
 [test: ER: keeps U+2028 after a directive and the `;` of a style on the same
@@ -4309,9 +4319,8 @@ semicolons-at-the-end-of-a-style-statement/directive-then-line-break-before-unit
 [test: ER: drops U+2028 after a directive with the `;` on a later line]
 
 Where whitespace stands before one of those directives, the gap and the `;` stay
-as written, and the statement keeps its styles as written. Without the `;`,
-mermaid.js reads that whitespace as part of the style and draws another figure
-in some of the versions that count (see
+as written. Without the `;`, mermaid.js reads that whitespace as part of the
+style and draws another figure in some of the versions that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture:
@@ -4516,9 +4525,8 @@ So wherever the `;` is dropped, the U+2028 or U+2029 before it is dropped with
 it, also where other whitespace stands between them, and the statement is
 printed as one that has neither: `style A fill:red`, U+2028, `;` is printed
 `style A fill: red` whatever follows, a statement, a comment line, or the end of
-the text. This holds also where the statement keeps its styles as written, as on
-a line that a quoted `;` keeps together. On such a line, a style that no `;`
-ends keeps the character, also before a comment line.
+the text. This holds also where a `;` keeps the line together, as one in a
+quoted name does.
 
 [test: ER: drops U+2028 with the `;` of a style on a line that a quoted `;`
 keeps together] [test: ER: drops U+2029 with the `;` of a classDef whose style
@@ -4529,11 +4537,11 @@ kept line without a comment line] [test: ER: drops U+2029 with the `;` on a kept
 line before a comment line at the end of the text] [test: ER: prints a space for
 U+2028 after classDef on a kept line whose `;` it drops] [test: ER: prints a
 space for U+2028 after classDef on a kept line whose `;` it drops with U+2029]
-[test: ER: keeps U+2029 at the end of a style without `;` on a line that a
-quoted `;` keeps together] [test: ER: prints U+2029 at the end of a style once
-before a comment line] [test: ER: prints U+2028 at the end of a classDef once
-before a comment line] [test: ER: prints U+2029 at the end of a style once
-before an empty line and a comment line] [fixture:
+[test: ER: drops U+2029 at the end of a style without `;` on a line that a
+quoted `;` keeps together] [test: ER: drops U+2029 at the end of a style before
+a comment line on a kept line] [test: ER: drops U+2028 at the end of a classDef
+before a comment line on a kept line] [test: ER: drops U+2029 at the end of a
+style before an empty line and a comment line on a kept line] [fixture:
 semicolons-at-the-end-of-a-style-statement/comment-and-directive-controls]
 [test: ER direct comments] [test: ER two comment lines] [test: ER empty lines
 before comments] [test: ER directives on comment lines] [test: ER directives

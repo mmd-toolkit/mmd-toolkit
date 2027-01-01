@@ -255,12 +255,20 @@ sequenceDiagram
 
 `autonumber` の後、または、
 データブロックで終わり `as` のない `participant` と `actor` の後の、
-ディレクティブに続く `;` は残します。
+ディレクティブに続く `;` は、
+その後ろにディレクティブとコメント以外のものがあるときは残します。
+`;` がないと、mermaid.js がディレクティブを取り除いた後の行末の空白が、
+次の文に要る改行を隠します。
+テキストの末尾では削除します。
+最後の行の `autonumber %%{wrap}%%;` は、`autonumber %%{wrap}%%` と印字します。
 
 [fixture: statements-one-per-line/autonumber-directive-kept]
 [fixture: statements-one-per-line/data-block-directive-kept]
 [fixture: statements-one-per-line/actor-data-block-directive-kept]
 [fixture: statements-one-per-line/autonumber-two-directives-kept]
+[fixture: statements-one-per-line/data-block-directive-before-end-kept]
+[fixture: statements-one-per-line/data-block-directive-at-end-of-text-dropped]
+[fixture: statements-one-per-line/autonumber-directive-at-end-of-text-dropped]
 
 そのような `;` の後に同じ行で続く文と、ブロックの `end` は、別の行に置きます。
 `autonumber %%{wrap}%%; A->>B: x; B->>A: y` は、`autonumber %%{wrap}%%;`、

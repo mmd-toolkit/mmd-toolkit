@@ -1811,11 +1811,14 @@ stateDiagram-v2
   B --> C : approved
 ```
 
-`;` を含む行では、class 図と同じく、
+残る `;` を含む行では、class 図と同じく、
 `:` の後に空白が書かれているかどうかを保ちます（[ラベル](./class.ja.md#ラベル)
 を参照）。
 mermaid.js の行単位の規則は、`:` の直後から `#` までのテキストを読むからです。
 複合状態の本体の中でも同じで、そこの `A :%% c;` は `A:%% c;` と印字します。
+規則が行末で無視する `;` は削除し、`:` はほかと同じに空けます。
+`mystyle --> B :#z;` は `mystyle --> B : #z`
+と印字します（[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 
 [fixture: descriptions-and-labels/semicolon-line-kept]
 [fixture: descriptions-and-labels/semicolon-line-space-after-colon-kept]
@@ -1826,7 +1829,7 @@ mermaid.js の行単位の規則は、`:` の直後から `#` までのテキス
 
 ```mmd
 stateDiagram-v2
-styleA :#f00;
+styleA :#f00;%%{x}%%
 ```
 
 出力
@@ -1834,7 +1837,7 @@ styleA :#f00;
 
 ```mmd
 stateDiagram-v2
-  styleA:#f00;
+  styleA:#f00;%%{x}%%
 ```
 
 ### ノート
