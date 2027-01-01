@@ -1,6 +1,6 @@
 import type { Parser, Plugin, Printer, SupportLanguage } from "prettier"
 import type { MermaidAst } from "./parser.ts"
-import { mermaidParser } from "./parser.ts"
+import { mermaidParser } from "./adjacent-semicolons.ts"
 import { mermaidPrinter } from "./printer.ts"
 
 export type { FormattedDocument, MermaidAst } from "./parser.ts"

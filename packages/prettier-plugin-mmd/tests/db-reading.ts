@@ -703,7 +703,11 @@ export function writtenTextKeptUpToSeparators(
   )
   // The printer selects one set of spellings for the entire diagram. A mix
   // of the sets of two layouts does not count as keeping the written text.
-  return [source, { ...source, keepsOpenYaml: true }].some(
+  return [
+    source,
+    { ...source, keepsOpenYaml: true },
+    { ...source, keepsAdjacentSemicolonLines: true },
+  ].some(
     (layout) =>
       matchesRespellings(layout, printed, afterRoot) ||
       (respellingsOf(layout).movesOrRemovesQuotes &&

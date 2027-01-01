@@ -21703,10 +21703,11 @@ below says so. That is the case on a line that holds
 
   Such a line is not kept whole for this: the `;` stays whose removal would
   change which other `;` the rule ignores, and the statements on the line are
-  formatted as on any line. The line stays as written only where formatting
-  would change which `;` the rule ignores, and where the line holds a
-  description block, a statement that ends on a later line, or statements on
-  both sides of a line break that a comment or a directive joins.
+  formatted as on any line. Where formatting would change which `;` the rule
+  ignores on such a line, or the formatted text would change again, every such
+  line of the diagram stays as written. So it does where one of them holds a
+  description block or a statement that ends on a later line, which formatting
+  can change in what mermaid.js reads.
 
   [fixture:
   sequence/statements-one-per-line/ignored-semicolon-next-to-semicolon-after-directive-before-end-kept]
@@ -21748,6 +21749,22 @@ below says so. That is the case on a line that holds
   agentflow/semicolons/adjacent-semicolons-after-a-one-line-flow-formatted]
   [fixture:
   flowchart/semicolons/adjacent-semicolons-beside-a-semicolon-in-a-label-formatted]
+  [fixture:
+  flowchart/semicolons/adjacent-semicolons-where-a-second-format-differs-kept]
+  [fixture:
+  flowchart/semicolons/adjacent-semicolons-where-a-second-format-differs-unquoted-kept]
+  [fixture:
+  flowchart/semicolons/adjacent-semicolons-where-a-second-format-differs-swimlane-kept]
+  [fixture:
+  agentflow/semicolons/adjacent-semicolons-where-a-second-format-differs-kept]
+  [fixture:
+  flowchart/semicolons/adjacent-semicolons-beside-a-line-where-a-second-format-differs-kept]
+  [fixture:
+  flowchart/semicolons/adjacent-semicolons-on-lines-joined-by-directives-formatted]
+  [fixture:
+  flowchart/directives/directive-star-interior-in-kept-description-block-moved]
+  [fixture:
+  agentflow/names-and-headings/heading-title-directive-semicolon-trailing]
 
 - a `;` that the line rule ignores and, after it, a U+2028 or U+2029. The rule
   reads the text up to the character as the line, so the character stays where

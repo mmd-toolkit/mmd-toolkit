@@ -5,7 +5,6 @@ import { readPrintedOpenYaml } from "./parser.ts"
 import type { FormattedDocument, MermaidAst } from "./parser.ts"
 import { breakGroups } from "./printers/directive-interior.ts"
 import { formatFrontmatterYaml } from "./printers/frontmatter-yaml.ts"
-import { printKeepingIgnoredSemicolons } from "./printers/kept-lines.ts"
 import { isPathOfType } from "./printers/paths.ts"
 import { printRoot } from "./printers/root.ts"
 import { formattingExceedsSizeLimit } from "./printers/default-size.ts"
@@ -14,7 +13,6 @@ import {
   removeQuoteMarks,
 } from "./printers/tag-attributes.ts"
 import type { QuoteMarks } from "./printers/tag-attributes.ts"
-import type { Source } from "./printers/source.ts"
 
 /** The document of the current layout, which can itself be a child. */
 function documentOf(path: AstPath<MermaidAst>): FormattedDocument {
@@ -92,7 +90,7 @@ type EmbedPrinter = (
 export const mermaidPrinter: Printer<MermaidAst> = {
   getVisitorKeys,
   embed,
-  print(path, options, print, args): Doc {
+  print(path, options, print): Doc {
     const document = documentOf(path)
     if (isPathOfType(path, "FormattedDocument")) {
       const { source } = document
@@ -162,31 +160,6 @@ export const mermaidPrinter: Printer<MermaidAst> = {
         document.textRules?.keepsPrefix?.(document.source),
       )
     }
-    // A diagram printer asks for some of its nodes with `print`, which hands
-    // the source with the lines to keep on to them.
-
-    /** The document of the node, printed with `source`. */
-    function printNode(source: Source): Doc {
-      return document.printDiagram(
-        path,
-        options,
-        (selector) => print(selector, source),
-        source,
-      )
-    }
-
-    if (args !== undefined) return printNode(args as Source)
-    const { source } = document
-    if (path.parent?.type !== "Root") return printNode(source)
-    return printKeepingIgnoredSemicolons(source, printNode, (body) =>
-      removeQuoteMarks(
-        printer.printDocToString(breakGroups(body), {
-          printWidth: options.printWidth,
-          tabWidth: options.tabWidth,
-          useTabs: options.useTabs,
-        }).formatted,
-        source.quoteMarks,
-      ),
-    )
+    return document.printDiagram(path, options, print, document.source)
   },
 }

@@ -21729,9 +21729,11 @@ ishikawa 図と sankey 図、use case 図の `accTitle:` と `accDescr:` の行�
   このための行は、まるごとは残しません。
   落とすと行の規則が無視するほかの `;` が変わる `;` を残し、
   行の文はほかの行と同じく整形します。
-  行を書かれたまま残すのは、整形すると規則が無視する `;` が変わる場合と、
-  行に説明ブロックか、後の行で終わる文がある場合、
-  コメントかディレクティブがつないだ改行の両側に文がある場合だけです。
+  整形すると、そうした行で規則が無視する `;` が変わる場合と、
+  整形した文章がもう一度の整形で変わる場合は、
+  図の中のそうした行をすべて書かれたまま残します。
+  そうした行のどれかに説明ブロックか、後の行で終わる文がある場合も同じです。
+  その行は、整形すると mermaid.js の読む内容が変わることがあります。
 
   [fixture:
   sequence/statements-one-per-line/ignored-semicolon-next-to-semicolon-after-directive-before-end-kept]
@@ -21760,6 +21762,22 @@ ishikawa 図と sankey 図、use case 図の `accTitle:` と `accDescr:` の行�
   [fixture: flowchart/semicolons/adjacent-semicolons-after-a-one-line-swimlane-subgraph-formatted]
   [fixture: agentflow/semicolons/adjacent-semicolons-after-a-one-line-flow-formatted]
   [fixture: flowchart/semicolons/adjacent-semicolons-beside-a-semicolon-in-a-label-formatted]
+  [fixture:
+  flowchart/semicolons/adjacent-semicolons-where-a-second-format-differs-kept]
+  [fixture:
+  flowchart/semicolons/adjacent-semicolons-where-a-second-format-differs-unquoted-kept]
+  [fixture:
+  flowchart/semicolons/adjacent-semicolons-where-a-second-format-differs-swimlane-kept]
+  [fixture:
+  agentflow/semicolons/adjacent-semicolons-where-a-second-format-differs-kept]
+  [fixture:
+  flowchart/semicolons/adjacent-semicolons-beside-a-line-where-a-second-format-differs-kept]
+  [fixture:
+  flowchart/semicolons/adjacent-semicolons-on-lines-joined-by-directives-formatted]
+  [fixture:
+  flowchart/directives/directive-star-interior-in-kept-description-block-moved]
+  [fixture:
+  agentflow/names-and-headings/heading-title-directive-semicolon-trailing]
 
 - 行の規則が無視する `;` と、その後の U+2028 か U+2029。
   行の規則は、その文字の手前までを行として読むので、文字はそのまま残します。
