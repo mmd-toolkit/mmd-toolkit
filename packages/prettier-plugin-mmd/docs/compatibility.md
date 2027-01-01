@@ -11661,11 +11661,11 @@ These stay as written:
   A declaration that stands directly in the rule of the figure reaches only the
   texts that inherit the property from it, and not a text that mermaid.js gives
   a `white-space` of its own. These texts are the title of a Venn diagram, which
-  some of the versions that count draw with the runs, the title of a Gantt
-  chart, which some of the versions that count draw with the runs and the others
-  do not, the title of a pie chart, which some of the versions that count draw
-  with them and the others do not, the text of a node of an ishikawa diagram,
-  which every version that counts draws with them, and the text of the icon of a
+  every version that counts draws with the runs, the title of a Gantt chart,
+  which some of the versions that count draw with the runs and the others do
+  not, the title of a pie chart, which some of the versions that count draw with
+  them and the others do not, the text of a node of an ishikawa diagram, which
+  every version that counts draws with them, and the text of the icon of a
   service of an architecture diagram, which some of the versions that count draw
   with them and the others do not (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
@@ -20203,8 +20203,11 @@ than `title`, and so are they with empty lines beside the comment lines. A title
 with anything else between them is printed as the title rule of its diagram type
 says. So is a title whose line of text starts with whitespace other than spaces
 and tabs, such as U+00A0 or a form feed, since no rule gives that line an
-indentation. So is a title whose value holds only whitespace and directives,
-which stays written, a C4 title whose text is a direction (see
+indentation. So is a title with a U+2028 or U+2029 between the keyword and the
+text, which is printed as
+[A comment line after U+2028 or U+2029](#a-comment-line-after-u2028-or-u2029)
+says. So is a title whose value holds only whitespace and directives, which
+stays written, a C4 title whose text is a direction (see
 [Title and accDescription](./c4.md#title-and-accdescription)), and a title where
 the frontmatter or directives of the diagram declare `white-space` for it, which
 draws the indentation (see
@@ -20234,7 +20237,12 @@ gantt/titles-and-sections/title-comment-line-white-space-directive-kept]
 [fixture:
 c4/title-and-accdescription/title-comment-line-trailing-blanks-dropped]
 [fixture: sequence/title/comment-line-trailing-blanks-dropped] [test: stays
-after a comment line]
+after a comment line] [test: a gantt title stays as written where a line starts
+with a no-break space] [test: a sequence title stays as written where a line
+starts with a no-break space] [test: a C4 title stays as written where a line
+starts with a no-break space] [test: stays as written where a comment line after
+U+2028 precedes text after an ignored `;`] [test: stays as written where a
+comment line after U+2028 follows the keyword]
 
 A state's separate opening brace aligns with its keyword. Callback-name
 whitespace through `(` in class remains value text.

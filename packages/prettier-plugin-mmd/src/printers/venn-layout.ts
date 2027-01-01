@@ -29,7 +29,6 @@ import {
   indentsTitleLines,
   titleGapRule,
 } from "./statement-rules.ts"
-import { mayMisreadSettings } from "./settings.ts"
 import type { Source } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
 import {
@@ -185,7 +184,7 @@ export function indentsVennTitle(
   } = statement
   if (!source.text.slice(start, value.range[0]).includes("\n")) return false
   return holdsKeptSemicolon(source, start, value.range[0])
-    ? !mayMisreadSettings(source) && holdsTextToIndent(source, start, value)
+    ? holdsTextToIndent(source, start, value)
     : indentsTitleLines(source, start, value)
 }
 

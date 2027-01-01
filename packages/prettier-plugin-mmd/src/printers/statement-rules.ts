@@ -13,7 +13,11 @@ import {
   replaceInAtoms,
   spansLinesThatCannotJoin,
 } from "./layout.ts"
-import { takesSpaceAtLineEnd, takesSpaceBetweenDirectives } from "./gap.ts"
+import {
+  includesLineSeparator,
+  takesSpaceAtLineEnd,
+  takesSpaceBetweenDirectives,
+} from "./gap.ts"
 import type { StyleReading } from "./style-text.ts"
 import {
   endsStyle,
@@ -1934,6 +1938,8 @@ export function holdsTextToIndent(
   title: Node,
 ): boolean {
   return (
+    // A comment line after U+2028 or U+2029 keeps the lines as written.
+    !includesLineSeparator(source.text.slice(start, title.range[0])) &&
     findTriviaBetween(source, start, title.range[0]).every((item) => {
       const text = source.text.slice(item.range[0] + 2, item.range[1]).trim()
       return item.type === "Comment" && text !== "" && !text.includes("%%")

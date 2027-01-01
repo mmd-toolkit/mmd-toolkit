@@ -1583,11 +1583,13 @@ U+2028 と U+2029 は、行を終えないのにコメントを始めるので�
 [fixture: venn/title/ignored-semicolon-before-indented-text-on-next-line-indented]
 [fixture: venn/title/ignored-semicolon-before-comment-line-and-text-indented]
 
+キーワードと本文の間に U+2028 か U+2029 がある場合、
 コメント行が空か別の `%%` を含む場合、
 ディレクティブが `;` の行かテキストの行の 1 列目にある場合、
 テキストの行が空白とタブ以外の空白文字で始まる場合は、行を書かれたままにします。
 その行の空白の後にある閉じたディレクティブはタイトルの一部で、
-ともに字下げします。
+タイトルにほかの本文がある場合は、ともに字下げします。
+ディレクティブだけのタイトルは、書かれたまま残します。
 
 [fixture: venn/title/ignored-semicolon-before-empty-comment-line-and-text-kept]
 [fixture: venn/title/ignored-semicolon-before-comment-with-percent-signs-and-text-kept]
@@ -1595,6 +1597,11 @@ U+2028 と U+2029 は、行を終えないのにコメントを始めるので�
 [fixture: venn/title/ignored-semicolon-before-directive-and-text-on-next-line-kept]
 [test: stays after an ignored `;`]
 [fixture: venn/title/ignored-semicolon-before-spaces-and-directive-on-next-line-indented]
+[fixture: venn/title/ignored-semicolon-before-directive-alone-on-next-line-kept]
+[fixture:
+venn/title/ignored-semicolon-before-unclosed-directive-alone-on-next-line-kept]
+[test: stays as written where a comment line after U+2028 precedes text after an ignored `;`]
+[test: stays as written where a comment line after U+2028 follows the keyword]
 
 宣言された `white-space` がタイトルに届く場合と、
 ここで読まない設定を mermaid.js が読むかもしれない場合は、

@@ -11749,7 +11749,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   図の規則に直接ある宣言は、
   図からそのプロパティを受け継ぐテキストにだけ届きます。
   mermaid.js が自身の `white-space` を与えるテキストには届きません。
-  届くテキストは、Venn 図の題（対象にする版の一部は連なりを描きます）、
+  届くテキストは、Venn 図の題（対象にするどの版も連なりを描きます）、
   Gantt チャートの題（対象にする版の一部は連なりを描き、ほかの版は描きません）、
   pie チャートの題（対象にする版の一部は連なりを描き、ほかの版は描きません）、
   ishikawa 図のノードのテキスト（対象にするどの版も連なりを描きます）、
@@ -20347,6 +20347,8 @@ gantt、sequence、Venn、C4 の図の title で、
 本文の行が、U+00A0 やフォームフィードのような、
 空白とタブ以外の空白文字で始まる title も同じです。
 その行の字下げを決める規則がないためです。
+キーワードと本文の間に U+2028 か U+2029 がある title も同じです（詳しくは
+[U+2028 か U+2029 の後のコメント行](#u2028-か-u2029-の後のコメント行)を参照）。
 値が空白とディレクティブだけの title も同じで、書いたまま残ります。
 本文が direction の形である C4 の title も同じです（詳しくは
 [title と accDescription](./c4.ja.md#title-と-accdescription)を参照）。
@@ -20379,6 +20381,11 @@ user journey と timeline の title は、
 [fixture: c4/title-and-accdescription/title-comment-line-trailing-blanks-dropped]
 [fixture: sequence/title/comment-line-trailing-blanks-dropped]
 [test: stays after a comment line]
+[test: a gantt title stays as written where a line starts with a no-break space]
+[test: a sequence title stays as written where a line starts with a no-break space]
+[test: a C4 title stays as written where a line starts with a no-break space]
+[test: stays as written where a comment line after U+2028 precedes text after an ignored `;`]
+[test: stays as written where a comment line after U+2028 follows the keyword]
 
 state の独立した開き波括弧はキーワードにそろえます。
 class の関数名から `(` までの空白は値の一部として保ちます。

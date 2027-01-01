@@ -1450,11 +1450,13 @@ it.
 venn/title/ignored-semicolon-before-indented-text-on-next-line-indented]
 [fixture: venn/title/ignored-semicolon-before-comment-line-and-text-indented]
 
-The lines stay as written where a comment line is empty or holds another `%%`,
-where a directive stands on the line of the `;` or at the first column of the
-line of the text, and where that line starts with whitespace other than spaces
-and tabs. A closed directive after spaces on that line is part of the title and
-is indented with it.
+The lines stay as written where a U+2028 or U+2029 stands between the keyword
+and the text, where a comment line is empty or holds another `%%`, where a
+directive stands on the line of the `;` or at the first column of the line of
+the text, and where that line starts with whitespace other than spaces and tabs.
+A closed directive after spaces on that line is part of the title and is
+indented with it where the title holds other text; a title of directives alone
+stays as written.
 
 [fixture: venn/title/ignored-semicolon-before-empty-comment-line-and-text-kept]
 [fixture:
@@ -1464,6 +1466,12 @@ venn/title/ignored-semicolon-before-comment-with-percent-signs-and-text-kept]
 venn/title/ignored-semicolon-before-directive-and-text-on-next-line-kept] [test:
 stays after an ignored `;`] [fixture:
 venn/title/ignored-semicolon-before-spaces-and-directive-on-next-line-indented]
+[fixture: venn/title/ignored-semicolon-before-directive-alone-on-next-line-kept]
+[fixture:
+venn/title/ignored-semicolon-before-unclosed-directive-alone-on-next-line-kept]
+[test: stays as written where a comment line after U+2028 precedes text after an
+ignored `;`] [test: stays as written where a comment line after U+2028 follows
+the keyword]
 
 Where a declared `white-space` reaches the title, or mermaid.js may read
 settings that are not read here, the lines stay as written, since the drawing
