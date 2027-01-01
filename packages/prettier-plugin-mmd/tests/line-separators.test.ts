@@ -2729,8 +2729,8 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 before a label and an empty description in a subgraph",
-    'flowchart TD\nsubgraph S;B["style"];\u2028C[":#x;"];accDescr {};end\n',
-    'flowchart TD\n  subgraph S\n    B[style]\n    C[":#x;"]\n    accDescr {}\n    ;\n  end\n',
+    'flowchart TD\nsubgraph ";"\nend\nsubgraph S;B["style"];\u2028C[":#x;"];accDescr {};end\n',
+    'flowchart TD\n  subgraph ";"\n  end\n  subgraph S\n    B[style]\n    C[":#x;"]\n    accDescr {}\n    ;\n  end\n',
   ],
   [
     "U+2028 after an empty description under a name with classDef",
@@ -2804,13 +2804,13 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 on a line where a `;` that is a member of a subgraph would be ignored with a space, in a flowchart",
-    'flowchart TD\nsubgraph S;B["style"];\u2028C[":#x;"];; end\n',
-    'flowchart TD\n  subgraph S\n    B[style]\n    C[":#x;"]\n    ;\n  end\n',
+    'flowchart TD\nsubgraph ";"\nend\nsubgraph S;B["style"];\u2028C[":#x;"];; end\n',
+    'flowchart TD\n  subgraph ";"\n  end\n  subgraph S\n    B[style]\n    C[":#x;"]\n    ;\n  end\n',
   ],
   [
     "U+2028 on a line where the `;` after a description block that is a member of a subgraph would be ignored with a space, in a flowchart",
-    'flowchart TD\nsubgraph S;B["style"];\u2028C[":#x;"];accDescr { t };end\n',
-    'flowchart TD\n  subgraph S\n    B[style]\n    C[":#x;"]\n    accDescr: t\n    ;\n  end\n',
+    'flowchart TD\nsubgraph ";"\nend\nsubgraph S;B["style"];\u2028C[":#x;"];accDescr { t };end\n',
+    'flowchart TD\n  subgraph ";"\n  end\n  subgraph S\n    B[style]\n    C[":#x;"]\n    accDescr: t\n    ;\n  end\n',
   ],
   [
     "U+2028 before the `;` after an empty description block and a directive in a subgraph header holding `style:#`, in a flowchart",
@@ -2969,13 +2969,13 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 after the `;` after the inner `end` of nested subgraphs, before a statement and the last `end`, in a flowchart",
-    "flowchart TD\nsubgraph F; subgraph G; A[x;] --> B; end;\u2028 C; end\n",
-    "flowchart TD\n  subgraph F\n    subgraph G\n      A[x;] --> B\n    end\n    ;\n    C\n  end\n",
+    'flowchart TD\nsubgraph ";"\nend\nsubgraph F; subgraph G; A[x;] --> B; end;\u2028 C; end\n',
+    'flowchart TD\n  subgraph ";"\n  end\n  subgraph F\n    subgraph G\n      A[x;] --> B\n    end\n    ;\n    C\n  end\n',
   ],
   [
     "U+2029 after the `;` after the inner `end` of nested subgraphs, before a statement and the last `end`, in a flowchart",
-    "flowchart TD\nsubgraph F; subgraph G; A[x;] --> B; end;\u2029 C; end\n",
-    "flowchart TD\n  subgraph F\n    subgraph G\n      A[x;] --> B\n    end\n    ;\n    C\n  end\n",
+    'flowchart TD\nsubgraph ";"\nend\nsubgraph F; subgraph G; A[x;] --> B; end;\u2029 C; end\n',
+    'flowchart TD\n  subgraph ";"\n  end\n  subgraph F\n    subgraph G\n      A[x;] --> B\n    end\n    ;\n    C\n  end\n',
   ],
   [
     "U+2028 in a directive whose lines start with `*`",
