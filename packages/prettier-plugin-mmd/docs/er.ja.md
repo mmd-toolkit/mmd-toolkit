@@ -211,6 +211,7 @@ mermaid.js が拒否します。
 `{}` にすると、規則が `a;b` の `;` を無視するからです。
 `{}` にすると、ブロックより前の属性の `~` の語が伸びる所でも、
 行を離したままにします（[複数行の文](#複数行の文)を参照）。
+`~` の語が `}` を越える所も同じです（[1 行に 1 文](#1-行に-1-文)を参照）。
 行を離したままにするとき、
 波括弧の間に U+2028 と U+2029 以外の空白しかなければ（mermaid.js
 はブロックの中の空白を読み飛ばします）、
@@ -1388,26 +1389,47 @@ mermaid.js の行の規則は行のテキストを読み、テキストを別の
 [fixture: statements-one-per-line/split-at-closing-brace-at-end-of-text-on-a-semicolon-line]
 [fixture: statements-one-per-line/line-rule-semicolon-line-closing-brace-kept]
 
-`;` を持つ行は、その行の `}` について、行の最後の `~` が `}` の後ろにあり、
-それより前にもう 1 つの `~` が、
-そのブロックの `{` の後ろ（`{` が前の行にあるときは、この行の中）にある所では、
-分けません。
-対象にする版の一部は、属性の語を `}` の手前からその最後の `~` まで読むので、
-`}` の所で行を改めると、読むものが変わるからです。
-属性 `List~int~ a` の次の行の `"x;" } B { List~k~ b }` がその例です。
+`~` の語が属性ブロックの `}` を越える行は、`;` があってもなくても、
+書かれたまま印字します。
+行の最後の `~` が `}` の後ろにあり、それより前にもう 1 つの `~` が、
+そのブロックの `{` の後ろ（`{` が前の行にあるときは、この行の中）にあり、
+最後の `~` より後ろ（同じ行か後の行）に `}` がある行です。
+対象にする版の一部は、属性の語を行の先頭か、その `{` の後ろから、
+その最後の `~` まで読むので、その間のどこを変えても、読むものが変わります。
+`A { int a "x" } B { List~k~ b }` の `}` の所で改行する、空白を足す、
+`accDescr` ブロックを 1 行に書き直す、がその例です。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+そのような行では綴りも変えず、`only one` や `DIRECTION` はそのまま残ります。
+そのような行で閉じるブロックは、`{` の行から書かれたまま印字します。
 
+[fixture: statements-one-per-line/tilde-after-closing-brace-kept]
+[fixture: statements-one-per-line/tilde-after-closing-brace-without-spaces-kept]
+[fixture: statements-one-per-line/tilde-after-closing-brace-before-an-accdescr-block-kept]
+[fixture: statements-one-per-line/tilde-after-closing-brace-before-an-accdescr-block-with-a-directive-kept]
+[fixture: statements-one-per-line/tilde-line-of-a-closing-brace-kept-apart]
+[fixture: statements-one-per-line/tilde-after-closing-brace-at-line-start-kept]
+[fixture: statements-one-per-line/tilde-after-closing-brace-of-an-empty-block-kept]
+[fixture: statements-one-per-line/tilde-after-closing-brace-before-a-number-name-kept]
+[fixture: statements-one-per-line/tilde-after-closing-brace-before-a-word-cardinality-kept]
+[fixture: statements-one-per-line/tilde-after-closing-brace-before-an-uppercase-keyword-kept]
 [fixture: statements-one-per-line/tilde-after-closing-brace-on-a-semicolon-line-kept]
 [fixture: statements-one-per-line/tilde-after-empty-block-on-a-semicolon-line-kept]
 [fixture:
 statements-one-per-line/tilde-after-closing-line-of-a-block-on-a-semicolon-line-kept]
 
-`{` から後ろの `~` が 1 つだけなら、そのような語は読まれないので、行を分けます。
-`A { int a "x;y" } "b~c"` がその例です。
+`{` から後ろの `~` が 1 つだけなら、そのような語は読まれないので、
+その行はほかの決まりで印字します。
+`A { int a "x;y" } "b~c"` は行を分けます。
+`A { int a } "b~c~d"` のように、最後の `~` より後ろに `}` がない行も分けます。
+そのような語を読む版は、書かれたままの文を拒否するためです。
 mermaid.js が読む前に取り除くディレクティブの中の `~` は数えません。
+行をまたぐ属性のコメントの中の `~` も数えません。
 U+2028 と U+2029 は、ここでは改行と同じく行を終えます。
+自分の行の `~` の語の中にある `"` は、そのようなコメントを始めません。
+このため、`A { int a "x ~y~`、改行、`z~" } accDescr: b~c d }` では、
+2 行目の `~` を数えます。
 
 [fixture:
 statements-one-per-line/split-at-closing-brace-before-a-single-tilde-on-a-semicolon-line]
@@ -1415,13 +1437,22 @@ statements-one-per-line/split-at-closing-brace-before-a-single-tilde-on-a-semico
 statements-one-per-line/split-at-closing-brace-after-a-tilde-before-the-block-on-a-semicolon-line]
 [fixture:
 statements-one-per-line/split-at-closing-brace-before-a-tilde-in-a-directive-on-a-semicolon-line]
+[fixture: statements-one-per-line/split-at-closing-brace-before-a-single-tilde]
+[fixture:
+statements-one-per-line/tilde-in-a-comment-over-a-line-break-before-closing-brace]
+[fixture: statements-one-per-line/split-at-closing-brace-before-tildes-that-no-brace-follows]
+[fixture: statements-one-per-line/tilde-after-a-quote-that-a-tilde-word-holds-kept]
+[fixture: statements-one-per-line/split-at-closing-brace-after-a-comment-past-a-tilde-word]
+[fixture: statements-one-per-line/split-at-closing-brace-after-tildes-in-comments-over-lines]
 [test: U+2028 between two `~` after a `}` on a line with a `;`]
 [test: U+2029 between two `~` after a `}` on a line with a `;`]
+[test: U+2028 between two `~` after a `}` on a line without a `;`]
 
 `;` の行より後の行にある `}` は、その行にどんな `~` があっても、
 `;` の行を残しません。
 語は行を越えないためです。
-`A { int a "x;y" } B {`、改行、`} "b~c~d"` は、各文を別の行に印字します。
+`A { int a "x;y" } B {`、改行、`} "b~c~d"` は、最初の行を分け、2 行目も、
+その `~` の後ろに `}` がないので分けます。
 
 [fixture:
 statements-one-per-line/split-at-closing-brace-before-the-tildes-of-the-next-line-on-a-semicolon-line]
@@ -1432,7 +1463,7 @@ statements-one-per-line/split-at-closing-brace-before-the-tildes-of-the-next-lin
 
 [fixture: statements-one-per-line/semicolon-line-with-a-number-name-kept]
 
-分けない行にある、属性を持つ属性ブロックの `}` の後ろに文があるときは、
+ほかの分けない行にある、属性を持つ属性ブロックの `}` の後ろに文があるときは、
 `}` が単独の行に移ると、文は `;` のない行に残ってしまうので、行に残し、
 行はトークンの間の空白を通常どおりにして印字します。
 `"Alpha" { int x "style:#x" }; %%{a}%%` のように、

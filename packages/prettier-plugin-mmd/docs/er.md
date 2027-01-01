@@ -200,16 +200,17 @@ rule would ignore another `;` in it: `A["style:#x"] {`, a line break,
 `} %%{x y`, a line break, and `B["a;b"]` keep their lines, since with `{}` the
 rule would ignore the `;` of `a;b`. They stay apart too where `{}` would make a
 `~` word of an attribute before the block run on (see
-[Multi-line statements](#multi-line-statements)). Where the lines stay apart and
-only whitespace other than U+2028 and U+2029 stands between the braces, which
-mermaid.js skips in a block, the line up to its `{` is printed as the opening
-line of any block is, then one line break and the `}` at the indentation of the
-entity: whitespace after a `{` that ends its line and empty lines between the
-braces draw nothing, and Prettier prints neither beside the braces of an empty
-block that was written over lines (a CSS rule written as `a {`, two spaces, two
-empty lines, and `}` is printed as `a {` and `}` on the next line;
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), and the `}` stands
-at the level of the line that opens the block, as under
+[Multi-line statements](#multi-line-statements)), and where a `~` word runs
+across the `}` (see [Statements one per line](#statements-one-per-line)). Where
+the lines stay apart and only whitespace other than U+2028 and U+2029 stands
+between the braces, which mermaid.js skips in a block, the line up to its `{` is
+printed as the opening line of any block is, then one line break and the `}` at
+the indentation of the entity: whitespace after a `{` that ends its line and
+empty lines between the braces draw nothing, and Prettier prints neither beside
+the braces of an empty block that was written over lines (a CSS rule written as
+`a {`, two spaces, two empty lines, and `}` is printed as `a {` and `}` on the
+next line; [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)), and the
+`}` stands at the level of the line that opens the block, as under
 [Indentation](#indentation). Where a U+2028 or a U+2029 stands between the
 braces, what follows the `{` stays as written, except that the `}` stands at the
 indentation of the entity where only spaces and tabs precede it on its line. The
@@ -1465,14 +1466,34 @@ statements-one-per-line/split-at-end-after-a-directive-on-a-semicolon-line]
 statements-one-per-line/split-at-closing-brace-at-end-of-text-on-a-semicolon-line]
 [fixture: statements-one-per-line/line-rule-semicolon-line-closing-brace-kept]
 
-A line that holds a `;` is not split at a `}` on it where the last `~` of the
-line stands after that `}` and another `~` stands before that one, after the `{`
-of the block or, where the `{` is on an earlier line, on this line. Some of the
-versions that count read an attribute word from before the `}` through that last
-`~`, so a break at the `}` changes what they read, as for
-`"x;" } B { List~k~ b }` on the line after the attribute `List~int~ a` (see
+A line on which a `~` word runs across the `}` of an attribute block is printed
+as written, with or without a `;` on it: the last `~` of the line stands after
+that `}` and another `~` stands before that one, after the `{` of the block or,
+where the `{` is on an earlier line, on this line, and a `}` follows the last
+`~`, on this line or a later one. Some of the versions that count read an
+attribute word from the start of the line, or from after that `{`, through that
+last `~`, so a change anywhere between them changes what they read: a break at
+the `}`, as for `A { int a "x" } B { List~k~ b }`, a space that is added, or an
+`accDescr` block that is written on one line (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+No spelling is changed there either: `only one` and `DIRECTION` stay. A block
+that closes on such a line is printed as written from the line of its `{`.
 
+[fixture: statements-one-per-line/tilde-after-closing-brace-kept] [fixture:
+statements-one-per-line/tilde-after-closing-brace-without-spaces-kept] [fixture:
+statements-one-per-line/tilde-after-closing-brace-before-an-accdescr-block-kept]
+[fixture:
+statements-one-per-line/tilde-after-closing-brace-before-an-accdescr-block-with-a-directive-kept]
+[fixture: statements-one-per-line/tilde-line-of-a-closing-brace-kept-apart]
+[fixture: statements-one-per-line/tilde-after-closing-brace-at-line-start-kept]
+[fixture:
+statements-one-per-line/tilde-after-closing-brace-of-an-empty-block-kept]
+[fixture:
+statements-one-per-line/tilde-after-closing-brace-before-a-number-name-kept]
+[fixture:
+statements-one-per-line/tilde-after-closing-brace-before-a-word-cardinality-kept]
+[fixture:
+statements-one-per-line/tilde-after-closing-brace-before-an-uppercase-keyword-kept]
 [fixture:
 statements-one-per-line/tilde-after-closing-brace-on-a-semicolon-line-kept]
 [fixture:
@@ -1481,9 +1502,14 @@ statements-one-per-line/tilde-after-empty-block-on-a-semicolon-line-kept]
 statements-one-per-line/tilde-after-closing-line-of-a-block-on-a-semicolon-line-kept]
 
 With a single `~` from the `{` on, they read no such word, and the line is
-split, as `A { int a "x;y" } "b~c"` is. A `~` in a directive, which mermaid.js
-removes before it reads, is not counted, and a U+2028 or a U+2029 ends a line
-here as a line feed does.
+printed by the other rules: `A { int a "x;y" } "b~c"` is split. So is a line
+where no `}` follows the last `~`, as `A { int a } "b~c~d"`, since the versions
+that read such a word reject the text as written. A `~` in a directive, which
+mermaid.js removes before it reads, is not counted, nor is one in an attribute
+comment that runs over lines, and a U+2028 or a U+2029 ends a line here as a
+line feed does. A `"` that a `~` word of its own line holds starts no such
+comment, so in `A { int a "x ~y~`, a line break, and `z~" } accDescr: b~c d }`,
+the `~` of the second line are counted.
 
 [fixture:
 statements-one-per-line/split-at-closing-brace-before-a-single-tilde-on-a-semicolon-line]
@@ -1491,13 +1517,25 @@ statements-one-per-line/split-at-closing-brace-before-a-single-tilde-on-a-semico
 statements-one-per-line/split-at-closing-brace-after-a-tilde-before-the-block-on-a-semicolon-line]
 [fixture:
 statements-one-per-line/split-at-closing-brace-before-a-tilde-in-a-directive-on-a-semicolon-line]
+[fixture: statements-one-per-line/split-at-closing-brace-before-a-single-tilde]
+[fixture:
+statements-one-per-line/tilde-in-a-comment-over-a-line-break-before-closing-brace]
+[fixture:
+statements-one-per-line/split-at-closing-brace-before-tildes-that-no-brace-follows]
+[fixture:
+statements-one-per-line/tilde-after-a-quote-that-a-tilde-word-holds-kept]
+[fixture:
+statements-one-per-line/split-at-closing-brace-after-a-comment-past-a-tilde-word]
+[fixture:
+statements-one-per-line/split-at-closing-brace-after-tildes-in-comments-over-lines]
 [test: U+2028 between two `~` after a `}` on a line with a `;`] [test: U+2029
-between two `~` after a `}` on a line with a `;`]
+between two `~` after a `}` on a line with a `;`] [test: U+2028 between two `~`
+after a `}` on a line without a `;`]
 
 A `}` on a later line than the `;` does not keep the line of the `;`, whatever
-`~` its own line holds, since no word runs from one line to the next:
-`A { int a "x;y" } B {`, a line break, and `} "b~c~d"` are printed with each
-statement on a line of its own.
+`~` its own line holds, since no word runs from one line to the next: in
+`A { int a "x;y" } B {`, a line break, and `} "b~c~d"`, the first line is split,
+and so is the second one, whose `~` no `}` follows.
 
 [fixture:
 statements-one-per-line/split-at-closing-brace-before-the-tildes-of-the-next-line-on-a-semicolon-line]
@@ -1507,7 +1545,7 @@ together, so `A { int a "x;y" } 1a C` is printed as written.
 
 [fixture: statements-one-per-line/semicolon-line-with-a-number-name-kept]
 
-On a line that is not split, the `}` of an attribute block that holds
+On any other line that is not split, the `}` of an attribute block that holds
 attributes, with a statement after it, would go to a line of its own and leave
 the statement on a line without the `;`, so it stays on the line, which is
 printed with the whitespace between its tokens as usual. It also stays where a
