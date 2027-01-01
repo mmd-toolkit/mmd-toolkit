@@ -1,5 +1,5 @@
 import type { AstPath, Doc, ParserOptions } from "prettier"
-import type { Range } from "@mmd-toolkit/ast"
+import type { Range, TreemapBodyItem } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
 import { openingLine, printBlock, printDiagramBlock } from "./blocks.ts"
@@ -10,12 +10,20 @@ import {
   lineStartOf,
   withJoinedLines,
 } from "./kept-lines.ts"
-import { rangesAroundDirectiveCommentLines } from "./gap.ts"
+import {
+  isUnclosedDirective,
+  printsDescriptionLine,
+  rangesAroundDirectiveCommentLines,
+} from "./gap.ts"
 import { expectToken, layoutKeywordHeader } from "./layout.ts"
 import { placeLeadingDirectives } from "./indentation-lines.ts"
 import { printAsWritten, significantIndentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { findTokenStartingAt, holdsRemoved } from "./source.ts"
+import {
+  findTokenStartingAt,
+  findTriviaBetween,
+  holdsRemoved,
+} from "./source.ts"
 import {
   findTreemapPrintedEnd,
   hasTrailingIndentation,
@@ -28,6 +36,34 @@ import {
   withLeadingDirectives,
   findFittedDirectiveGaps,
 } from "./treemap-layout.ts"
+
+/**
+ * The lines where a description block that is printed as an `accDescr:` line
+ * (see `printsDescriptionLine`) is followed by a statement, with a directive
+ * that is not closed last between them. The formatter breaks the line before
+ * that statement, the directive would take the break, and the `accDescr:` line
+ * is read to the end of its line, so such a line keeps its statements together
+ * (docs/treemap.md, Directives).
+ */
+function findLinesJoinedByPrintingBlocks(
+  source: Source,
+  statements: readonly TreemapBodyItem[],
+): number[] {
+  return statements.flatMap((statement, index) => {
+    const next = statements[index + 1]
+    if (next === undefined || !printsDescriptionLine(source, statement))
+      return []
+    const [, end] = treemapStatementRange(statement)
+    const [start] = treemapStatementRange(next)
+    const line = lineStartOf(source, end - 1)
+    const last = findTriviaBetween(source, end, start).at(-1)
+    return lineStartOf(source, start) === line &&
+      last !== undefined &&
+      isUnclosedDirective(last)
+      ? [line]
+      : []
+  })
+}
 
 /** Prints the nested section forest and named gaps in source order. */
 export function printTreemap(
@@ -49,7 +85,13 @@ export function printTreemap(
   const kept = {
     joined: findUnsplittableLines(
       source,
-      findLinesWithOwnSemicolons(source),
+      new Set([
+        ...findLinesWithOwnSemicolons(source),
+        ...findLinesJoinedByPrintingBlocks(
+          source,
+          lines.flatMap((line) => line.statements),
+        ),
+      ]),
       lines
         .flatMap((line) => line.statements)
         .map((item) => ({
