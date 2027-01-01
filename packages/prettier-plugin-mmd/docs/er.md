@@ -4989,7 +4989,25 @@ U+2028 before the colon of an accTitle whose value on the next line holds `~`]
 [test: U+2029 inside an empty attribute block before a `~` on its closing line]
 [test: U+2029 in an ER attribute before a direction line that takes `~`] [test:
 U+2028 in an ER attribute before an accDescr block with braces on lines of their
-own that holds `~`]
+own that holds `~`] [fixture:
+multi-line-statements/tilde-accdescr-block-after-an-attribute-block] [test: a
+tilde accDescr block after an ER attribute block, a `~` after U+2028 on a line
+kept for a `;`] [test: a tilde accDescr block after an ER attribute block,
+U+2028 after the directive after its keyword] [test: a tilde accDescr block
+after an ER attribute block, U+2029 after the directive after its keyword]
+[test: a tilde accDescr block after an ER attribute block, U+2028 before its
+spaced brace] [test: a tilde accDescr block after an ER attribute block, a
+directive before its text] [test: a tilde accDescr block after an ER attribute
+block, a statement after it] [test: a tilde accDescr block after an ER attribute
+block, a directive and a statement after it] [test: a tilde accDescr block after
+an ER attribute block, a directive before it] [test: a tilde accDescr block
+after an ER attribute block, two directives before it, one touching] [test: a
+tilde accDescr block after an ER attribute block, a directive with a line break
+before it] [test: a tilde accDescr block after an ER attribute block, a second
+such block after a directive] [test: a tilde accDescr block after an ER
+attribute block, a number name on its line] [test: a tilde accDescr block after
+an ER attribute block, an unclosed directive before it] [test: a tilde accDescr
+block after an ER attribute block, an unclosed and a closed directive before it]
 
 A statement with a comment, or a directive that starts a line, keeps its line
 breaks, and a line break after a directive that ends a line is joined, except on
