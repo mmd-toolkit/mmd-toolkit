@@ -60824,6 +60824,11 @@ describe("a U+2028 or U+2029 before a semicolon that the line rule reads", () =>
       'xychart-beta\nx-axis "style:#x" [a]\u2028; %%{x}%%\nline [1]\n',
       'xychart-beta\n  x-axis "style:#x" [a] ; %%{x}%%\n  line [1]\n',
     ],
+    [
+      "U+2028 before a semicolon after a description block over lines",
+      "xychart-beta\naccDescr {a\nstyle:#x}\u2028; %%{x}%%\nline [1]\n",
+      "xychart-beta\n  accDescr {\n    a\n    style:#x\n  } ; %%{x}%%\n  line [1]\n",
+    ],
   ])("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
   })

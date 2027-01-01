@@ -21743,16 +21743,17 @@ ishikawa 図と sankey 図、use case 図の `accTitle:` と `accDescr:` の行�
   [test: style semicolons: agentflow before U+2028 and a directive]
   [test: style semicolons: block before U+2028 and a directive]
 
-- XY チャートの題か、
-  sequence 図と XY チャートの `accDescr { }` ブロックの後ろの `;` の前にある
-  U+2028 か U+2029。
+- XY チャートの題か、sequence 図と XY チャートの、
+  テキストが `}` と同じ 1 行にある `accDescr { }` ブロックの後ろの `;`
+  の前にある U+2028 か U+2029。
   その `;` の後ろにコメントかディレクティブがあって文はなく、
   この文字を空白にすると行の規則が別の `;` を無視するようになる所です。
   整形器は、そのような題やブロックの後ろでは、規則が無視する `;` を落とすので、
   空白にすると 2 回目の整形で行が変わります。
   `title "style:#x"` の後の U+2028 と `; %%{x}%%` は、書かれたままです。
-  `x-axis "style:#x" [a]` の後のようなほかの文の後ろでは、
-  規則が無視しても `;` は残るので、この文字は空白として印字します。
+  `x-axis "style:#x" [a]` の後のようなほかの文や、
+  テキストが何行かあるブロックの後ろでは、規則が無視しても `;` は残るので、
+  この文字は空白として印字します。
 
   [test: U+2028 before a semicolon that a directive follows, after an XY chart title]
   [test: U+2029 before a semicolon that a directive follows, after an XY chart title]
@@ -21765,6 +21766,7 @@ ishikawa 図と sankey 図、use case 図の `accTitle:` と `accDescr:` の行�
   [test: U+2028 before a semicolon that a statement follows]
   [test: U+2028 before a semicolon that the line rule reads either way]
   [test: U+2028 before a semicolon after an XY chart x-axis]
+  [test: U+2028 before a semicolon after a description block over lines]
 
 閉じたディレクティブの後の、ほかの `;` がない `;` は、
 ディレクティブがない同じ文を終える `;` を落とす所では落とします。

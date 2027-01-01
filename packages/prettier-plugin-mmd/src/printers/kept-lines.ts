@@ -1696,7 +1696,7 @@ function findLinesWithSeparatorBeforeSemicolon(
     return lines
   const separators = new Set<number>()
   walk(source.root.body, (node) => {
-    if (!canEndPrintedLine(node)) return
+    if (!canEndPrintedLine(source, node)) return
     for (const offset of findSeparatorsBeforeSemicolonsAfter(source, node))
       separators.add(offset)
   })
@@ -2779,8 +2779,7 @@ export function findTextLineSemicolons(source: Source): ReadonlySet<number> {
       const isLine =
         isTextLine(node) ||
         node.type === "C4AccDescriptionStatement" ||
-        (node.type.endsWith("AccDescrBlockStatement") &&
-          endsOnTheLineOfItsText(source.text.slice(...node.range)))
+        canEndPrintedLine(source, node)
       if (!isLine) return
       const start = lineStartOf(source, node.range[1])
       if (node.type === "ErAccDescrBlockStatement") {
@@ -2812,7 +2811,7 @@ export function findTextLineSemicolons(source: Source): ReadonlySet<number> {
       // Closed directives, which mermaid.js removes before it applies the
       // rule, may follow the `;` on its line.
       let offset = findLast(source, end)
-      if (canEndPrintedLine(node))
+      if (canEndPrintedLine(source, node))
         offset =
           findSeparatorBeforeDirectives(source, node, isLeftOut) ?? offset
       // The `;` ends this statement, not a later one of the line: it is in the
@@ -2832,13 +2831,14 @@ export function findTextLineSemicolons(source: Source): ReadonlySet<number> {
 
 /**
  * Whether the printed line can end after the `;` that follows the statement,
- * whatever stands after that `;`: a description block and the title of an
- * xychart.
+ * whatever stands after that `;`: the title of an xychart, and a description
+ * block that ends on the line of its text.
  */
-function canEndPrintedLine(node: Node): boolean {
+function canEndPrintedLine(source: Source, node: Node): boolean {
   return (
-    node.type.endsWith("AccDescrBlockStatement") ||
-    node.type === "XychartTitleStatement"
+    node.type === "XychartTitleStatement" ||
+    (node.type.endsWith("AccDescrBlockStatement") &&
+      endsOnTheLineOfItsText(source.text.slice(...node.range)))
   )
 }
 

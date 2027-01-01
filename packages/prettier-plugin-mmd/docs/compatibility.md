@@ -21710,13 +21710,14 @@ line that holds
   [test: style semicolons: block before U+2028 and a directive]
 
 - a U+2028 or a U+2029 before a `;` that follows the title of an XY chart, or an
-  `accDescr { }` block of a sequence diagram or an XY chart, and that a comment
-  or a directive and no statement follows, where the line rule would ignore
-  another `;` with a space in place of the character. The formatter leaves out
-  the `;` that the rule ignores after such a title or block, so with a space a
-  second formatting would change the line: after `title "style:#x"`, U+2028 and
-  `; %%{x}%%` stay as written. After another statement, as after
-  `x-axis "style:#x" [a]`, the `;` stays also when the rule ignores it, and the
+  `accDescr { }` block of a sequence diagram or an XY chart whose text is on one
+  line with its `}`, and that a comment or a directive and no statement follows,
+  where the line rule would ignore another `;` with a space in place of the
+  character. The formatter leaves out the `;` that the rule ignores after such a
+  title or block, so with a space a second formatting would change the line:
+  after `title "style:#x"`, U+2028 and `; %%{x}%%` stay as written. After
+  another statement, as after `x-axis "style:#x" [a]`, and after a block whose
+  text has several lines, the `;` stays also when the rule ignores it, and the
   character is printed as a space.
 
   [test: U+2028 before a semicolon that a directive follows, after an XY chart
@@ -21728,7 +21729,8 @@ line that holds
   at the end of a line] [test: U+2028 before two semicolons at the end of a
   line] [test: U+2028 before a semicolon that a statement follows] [test: U+2028
   before a semicolon that the line rule reads either way] [test: U+2028 before a
-  semicolon after an XY chart x-axis]
+  semicolon after an XY chart x-axis] [test: U+2028 before a semicolon after a
+  description block over lines]
 
 A `;` after a directive that is closed, with no other `;`, is dropped where the
 `;` that ends the same statement without the directive is dropped, since
