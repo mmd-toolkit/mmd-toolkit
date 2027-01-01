@@ -40,6 +40,7 @@ import {
 import { followingOf, forEachNode } from "./accessibility-form.ts"
 import { findStatementAfter } from "./accessibility-lines.ts"
 import {
+  readOnce,
   appendItems,
   findNodes,
   minOf,
@@ -10248,13 +10249,139 @@ function canTakeSemicolonByWord(text: string, word: string): boolean {
  * whose text is not split at a `;`, also keep the gap if reading the parts it
  * separates as one line changes what the rule does (see
  * `joiningChangesLineRuleReading`; docs/sequence.md, Line separators).
+ * Eventmodeling and treemap diagrams ask it of each character on the printed
+ * statement (see `findLineRuleSeparators`).
  */
 export function separatorsDecideLineRule(
   source: Source,
   offset: number,
 ): boolean {
+  const { type } = source.root.body
+  if (type === "EventmodelingDiagram" || type === "TreemapDiagram") {
+    const gapStart =
+      findStructuralTokenEndingBefore(source, offset)?.range[1] ?? 0
+    const deciding = findLineRuleSeparators(source, offset)
+    for (let at = gapStart; at < offset; at++) if (deciding.has(at)) return true
+    return false
+  }
   const rules = cachedSeparatorLineRules(source)
   return readsSegmentsForLineRule(source, offset, rules)
+}
+
+/** Where the printed statements of an eventmodeling or treemap diagram start. */
+const findPrintedStatementStarts = readOnce((diagram) => {
+  const starts: number[] = []
+  walk(diagram, (node) => {
+    if (node === diagram) return
+    // The row of a section or a leaf starts at its name, after the statements
+    // that its node holds before it.
+    if (node.type === "TreemapSection" || node.type === "TreemapLeaf")
+      starts.push(node.name.range[0])
+    else if (
+      node.type.endsWith("Statement") ||
+      node.type.endsWith("Clause") ||
+      node.type.endsWith("GwtItem")
+    )
+      starts.push(node.range[0])
+  })
+  return starts.sort((a, b) => a - b)
+})
+
+/** The deciding separators of each printed statement, found once. */
+const lineRuleSeparatorsBySource = new WeakMap<
+  Source,
+  Map<number, ReadonlySet<number>>
+>()
+
+/**
+ * The U+2028 and U+2029 of the printed statement of `offset` that must stay:
+ * with a space in the place of one of them, the line rule would ignore other
+ * `;`. Each is asked in order, with the ones before it that can be spaces read
+ * as spaces, so that all of those can be replaced together. An eventmodeling or
+ * treemap statement is printed on lines of its own, so what is read is the part
+ * of each written line that belongs to the statement. Whether the lines of a
+ * statement join is asked apart (`spansLinesThatCannotJoin`).
+ */
+function findLineRuleSeparators(
+  source: Source,
+  offset: number,
+): ReadonlySet<number> {
+  const starts = findPrintedStatementStarts(source.root.body)
+  const after = findFirstIndex(starts, (start) => start > offset)
+  const start = starts[after - 1] ?? 0
+  let found = lineRuleSeparatorsBySource.get(source)
+  if (found === undefined) {
+    found = new Map()
+    lineRuleSeparatorsBySource.set(source, found)
+  }
+  let separators = found.get(start)
+  if (separators === undefined) {
+    const first = Math.max(
+      lineStartOf(source, start),
+      findStructuralTokenEndingBefore(source, start)?.range[1] ?? 0,
+    )
+    const next = starts[after] ?? source.text.length
+    const last = findStructuralTokenEndingBefore(source, next)
+    const end = Math.min(next, lineEndOf(source, last?.range[1] ?? first))
+    separators = decidingSeparators(
+      source,
+      readSegments(source, first, end, { asLineRule: true }),
+    )
+    found.set(start, separators)
+  }
+  return separators
+}
+
+/**
+ * `findLineRuleSeparators` on the segments of one statement. With a space in
+ * the place of a separator, the segment after it joins the line before it. The
+ * line rule can read the two differently only where that segment holds a `;`:
+ * without one, the last `;` of the joined line and what stands before it are
+ * those of the line before. So the line is joined only for such a segment, and
+ * a statement with many separators is not read once for each of them.
+ */
+function decidingSeparators(
+  source: Source,
+  segments: readonly ReadableSegment[],
+): ReadonlySet<number> {
+  const deciding = new Set<number>()
+  // No joint lets the rule take a `;` that it cannot take with none.
+  const { text } = joinSegments(segments, "")
+  if (
+    !canTakeSemicolonByWord(text, "style") &&
+    !canTakeSemicolonByWord(text, "classDef")
+  )
+    return deciding
+  // The segments of the line that ends at the separator that is asked.
+  let line: ReadableSegment[] = []
+  for (const [index, segment] of segments.entries()) {
+    line.push(segment)
+    const { separator } = segment
+    if (separator !== undefined && standsBetweenTokens(source, separator)) {
+      const next = segments[index + 1]
+      if (!next?.text.includes(";")) continue
+      if (!joinsDifferently(line, next)) continue
+      deciding.add(separator)
+    }
+    line = []
+  }
+  return deciding
+}
+
+/**
+ * Whether the line rule ignores other `;` once `next` joins the line of
+ * `segments`, with a space or with nothing.
+ */
+function joinsDifferently(
+  segments: readonly ReadableSegment[],
+  next: ReadableSegment,
+): boolean {
+  return (["", " "] as const).some((joint) => {
+    const line = joinSegments(segments, joint)
+    const apart = ignoredSemicolonsIn([line, next])
+    const joined = ignoredSemicolonsIn([joinSegments([line, next], joint)])
+    return apart.join(",") !== joined.join(",")
+  })
 }
 
 /** The decisions made so far by the lines and statements of `rules`. */

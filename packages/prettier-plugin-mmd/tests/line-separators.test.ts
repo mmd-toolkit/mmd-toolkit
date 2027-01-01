@@ -61566,9 +61566,9 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       'erDiagram\n  A["classDef:#q;"] B["style:#y;"] accDescr %%{x}%%: z\n',
     ],
     [
-      "eventmodeling: U+2028 in a gap that joining would take out keeps the lines",
+      "eventmodeling: U+2028 in a gap of one line stays where other lines are joined",
       'eventmodeling\ntf\n01 evt style\u2028":#x;"\n',
-      'eventmodeling\ntf\n  01 evt style\u2028":#x;"\n',
+      'eventmodeling\ntf 01 evt style\u2028":#x;"\n',
     ],
     [
       "usecase: U+2028 that stays before the closer of a stereotype keeps the lines",
@@ -61584,6 +61584,61 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       "er: U+2028 that ends a `~` word before a joined block keeps the lines",
       'erDiagram\nX["style:#a"] {\n} "p;" Y { Vec~z~\u2028a "style:#b;~" }\n',
       'erDiagram\n  X["style:#a"] {\n  } "p;" Y { Vec~z~\u2028a "style:#b;~"\n  }\n',
+    ],
+    [
+      "eventmodeling: U+2028 between a name and its data on one line stays",
+      'eventmodeling\ntf 01 evt style\u2028":#x;"\n',
+      'eventmodeling\ntf 01 evt style\u2028":#x;"\n',
+    ],
+    [
+      "eventmodeling: U+2029 inside a qualified name on one line stays",
+      'eventmodeling\ntf 01 evt style.\u2029A ":#x;"\n',
+      'eventmodeling\ntf 01 evt style.\u2029A ":#x;"\n',
+    ],
+    [
+      "treemap: U+2028 between a class name and its style on one line stays",
+      "treemap-beta\nclassDef style\u2028fill:#x;\n",
+      "treemap\n  classDef style\u2028fill:#x;\n",
+    ],
+    [
+      "eventmodeling: U+2028 after the style of another statement goes",
+      'eventmodeling\ntf 01 evt style tf 02 evt A\u2028":#x;"\n',
+      'eventmodeling\ntf 01 evt style\ntf 02 evt A ":#x;"\n',
+    ],
+    [
+      "eventmodeling: U+2028 of each statement of one line is asked in that statement",
+      'eventmodeling\ntf 01 evt style\u2028":#x;" tf 02 evt A\u2028":#x;"\n',
+      'eventmodeling\ntf 01 evt style\u2028":#x;"\ntf 02 evt A ":#x;"\n',
+    ],
+    [
+      "eventmodeling: U+2028 before a comment stays as written",
+      'eventmodeling\ntf 01 evt style\u2028/* c */":#x;"\n',
+      'eventmodeling\ntf 01 evt style\u2028/* c */":#x;"\n',
+    ],
+    [
+      "eventmodeling: U+2029 before a comment inside a qualified name stays as written",
+      'eventmodeling\ntf 01 evt style.\u2029/* c */A ":#x;"\n',
+      'eventmodeling\ntf 01 evt style.\u2029/* c */A ":#x;"\n',
+    ],
+    [
+      "treemap: U+2028 that a space can replace goes beside one that stays",
+      "treemap\nclassDef zz\u2028style\u2028:#x;\n",
+      "treemap\n  classDef zz style\u2028:#x;\n",
+    ],
+    [
+      "eventmodeling: a gap of two U+2028 where one stays is kept as written",
+      'eventmodeling\ntf 01 evt style\u2028\u2028":#x;"\n',
+      'eventmodeling\ntf 01 evt style\u2028\u2028":#x;"\n',
+    ],
+    [
+      "treemap: a gap of two U+2028 where one stays is kept as written",
+      "treemap\nclassDef style\u2028\u2028fill:#x;\n",
+      "treemap\n  classDef style\u2028\u2028fill:#x;\n",
+    ],
+    [
+      "treemap: U+2028 before a comment stays as written",
+      "treemap\nclassDef style\u2028/* c */fill:#x;\n",
+      "treemap\n  classDef style\u2028/* c */fill:#x;\n",
     ],
     [
       "class: U+2028 before the dot of a name leaves the line break of call arguments",

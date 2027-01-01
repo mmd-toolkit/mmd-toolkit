@@ -20671,9 +20671,9 @@ the padding of a stereotype after a semicolon] [test: usecase: U+2028 left out
 of a stereotype on a line where both words ignore a semicolon] [test: er: U+2028
 left out between the braces of an empty block where both words ignore a
 semicolon] [test: er: U+2028 left out of an accDescr block after a line where
-both words ignore a semicolon] [test: eventmodeling: U+2028 in a gap that
-joining would take out keeps the lines] [test: usecase: U+2028 that stays before
-the closer of a stereotype keeps the lines] [test: er: U+2028 that the line rule
+both words ignore a semicolon] [test: eventmodeling: U+2028 in a gap of one line
+stays where other lines are joined] [test: usecase: U+2028 that stays before the
+closer of a stereotype keeps the lines] [test: er: U+2028 that the line rule
 keeps between two statements keeps the lines] [test: er: U+2028 that ends a `~`
 word before a joined block keeps the lines] [test: class: U+2028 before the dot
 of a name leaves the line break of call arguments] [test: class: U+2028 before a

@@ -641,6 +641,20 @@ mermaid.js は `#f00;` を実体参照として読み、クラスに色は付き
 [fixture: treemap/style-gaps/class-def-line-break-dropped-semicolon-joined]
 [fixture: treemap/style-gaps/directive-at-line-end-dropped-semicolon-joined]
 
+1 行の中の隙間にある U+2028 か U+2029 も、
+空白に替えると行の規則が無視する `;` が変わる場合は残します。
+`classDef style`、U+2028、`fill:#x;` では、規則はどれも無視しません。
+文字は順に 1 つずつ判定します。
+`classDef zz`、U+2028、`style`、U+2028、`:#x;` では、1 つ目は空白として印字し、
+2 つ目は残します。
+残す文字がある隙間は、その中に空白にできる文字があっても、
+書かれたまま印字します。
+
+[test: treemap: U+2028 between a class name and its style on one line stays]
+[test: treemap: U+2028 that a space can replace goes beside one that stays]
+[test: treemap: a gap of two U+2028 where one stays is kept as written]
+[test: treemap: U+2028 before a comment stays as written]
+
 つないだ行が `;` を無視するかは、`:` の後に印字が足す空白を含めた、
 印字する行で判定します。
 `classDef`、改行、

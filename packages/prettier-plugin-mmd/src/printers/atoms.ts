@@ -20,6 +20,7 @@ import {
   keepsRuleStretchWhitespace,
   lineEndOf,
   printsSeparatorGapAsSpaces,
+  separatorsDecideLineRule,
   findLineFeedAfterDirective,
 } from "./kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
@@ -1038,6 +1039,26 @@ function inlineAtomGap(
       : " "
     : spaceFor(rule, previous, atom)
   return { doc: whitespace, spaced: whitespace !== "" }
+}
+
+/**
+ * Whether the gap from `from` to `to` holds a U+2028 or U+2029 that the line
+ * rule reads, and no line feed. It has no line break for a join to take, so a
+ * layout that joins line breaks leaves it out of `joinedBefore`, and
+ * `keepsSeparatorGap` keeps it; a gap that also holds a comment is printed as
+ * written.
+ */
+export function holdsLineRuleSeparatorOnOneLine(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  const gap = source.text.slice(from, to)
+  return (
+    includesLineSeparator(gap) &&
+    !gap.includes("\n") &&
+    separatorsDecideLineRule(source, to)
+  )
 }
 
 /**
