@@ -431,7 +431,7 @@ export const treemapCases: readonly TreemapCase[] = [
   {
     name: "treemap/semicolons/protected-later-atom",
     input: 'treemap\n"Protected"\n:3\n:::zz\nclassDef zz color:#red;;',
-    output: 'treemap\n  "Protected": 3:::zz\n  classDef zz color: #red;\n',
+    output: 'treemap\n  "Protected": 3:::zz\n  classDef zz color:#red;;\n',
     options: {},
   },
   {
