@@ -2846,7 +2846,9 @@ diagrams drop this terminal ignored semicolon too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form.
 
-[fixture: kept-lines/split-lines-formatted-as-written-alone] [fixture:
+[fixture: kept-lines/split-part-directive-after-ignored-semicolon] [fixture:
+kept-lines/split-part-connector-title-semicolon] [fixture:
+kept-lines/split-lines-formatted-as-written-alone] [fixture:
 kept-lines/line-with-ignored-semicolon-before-a-description-block-kept]
 [fixture: kept-lines/line-rule-kept] [fixture: kept-lines/line-rule-colon-space]
 [fixture: kept-lines/line-rule-safe-terminal] [fixture:
