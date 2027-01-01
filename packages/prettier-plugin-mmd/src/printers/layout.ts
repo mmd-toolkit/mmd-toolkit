@@ -37,7 +37,6 @@ import {
   statementBreaksOf,
   holdsOwnSemicolonIn,
   holdsJoiningRegion,
-  partsFromStatementsBefore,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
 import { isHeldByColonForm } from "./accessibility-form.ts"
@@ -1122,10 +1121,9 @@ function isOnTimelineHeaderLine(source: Source, block: AccDescrBlock): boolean {
 }
 
 /**
- * Whether a statement that stays before the keyword on its line, and cannot
- * leave that line (see `partsFromStatementsBefore`), stands before it and the
- * line rule ignores a `;` on the line of `from`: the lines stay as they are
- * there. A statement that goes to a line of its own does not count.
+ * Whether a statement stays before the keyword on its line and the line rule
+ * ignores a `;` on the line of `from`: the lines stay as they are there. A
+ * statement that goes to a line of its own does not count.
  */
 function followsIgnoredSemicolon(
   source: Source,
@@ -1135,7 +1133,6 @@ function followsIgnoredSemicolon(
   const [start] = findSplitStretch(source, block.range[0])
   return (
     textRead(source, start, block.range[0]).trim() !== "" &&
-    !partsFromStatementsBefore(source, block.range[0]) &&
     findIgnoredSemicolonsOfLine(source, from).length > 0
   )
 }
@@ -1209,10 +1206,6 @@ function leavesStatementsWithoutSemicolon(
     },
   ] as const
   return sides.some(({ statements: [start, end], moved: [from, to] }) => {
-    // Statements before the keyword that can leave its line leave it in any
-    // case.
-    if (end === block.range[0] && partsFromStatementsBefore(source, end))
-      return false
     return (
       textRead(source, start, end).trim() !== "" &&
       // A `;` that only separates them does not keep them together.

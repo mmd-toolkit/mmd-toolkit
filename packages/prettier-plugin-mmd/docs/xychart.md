@@ -139,6 +139,8 @@ tabs between values that follow one another.
 [fixture:
 statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together] [fixture:
+statements-one-per-line/line-rule-line-with-a-string-that-goes-on-after-its-semicolon-kept]
+[fixture:
 statements-one-per-line/line-rule-line-ending-semicolon-after-unclosed-directive-kept]
 [fixture: statements-one-per-line/line-rule-title-plot-gap-one-space] [fixture:
 statements-one-per-line/line-rule-line-after-the-header-moved] [fixture:

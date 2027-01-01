@@ -929,9 +929,8 @@ export function holdsOwnSemicolonIn(
     source,
     [start, end],
     (offset) =>
-      findTokensBetween(source, offset + 1, end).every(
-        (token) => source.text.slice(...token.range).trim() === "",
-      ) && findTriviaBetween(source, offset + 1, end).length === 0,
+      holdsOnlyBlankTokens(source, offset + 1, end) &&
+      findTriviaBetween(source, offset + 1, end).length === 0,
     () => {
       found = true
     },
@@ -1026,7 +1025,7 @@ function visitOwnSemicolons(
       !isLast(offset) ||
       (comment !== undefined &&
         !staysIgnoredAlone(source, offset, comment.range[0])) ||
-      isReadWhereBlockMoves(source, offset)
+      isReadWhereStatementParts(source, offset)
     )
       visit(offset)
   }
@@ -1034,25 +1033,24 @@ function visitOwnSemicolons(
 
 /**
  * Whether the `;` at `offset`, which the line rule ignores, stands in a
- * description block on the line where the block starts and would be read if the
- * block started a line of its own (docs/compatibility.md, Lines that hold a
- * `;`). A flowchart or an agentflow diagram holds such a line by the value that
- * the block is (see `findLinesWithIgnoredSemicolonsInValues`).
+ * statement that goes on past the line where it starts, as one with a string or
+ * a description block over lines does, and would be read if that statement
+ * started a line of its own (docs/compatibility.md, Lines that hold a `;`).
+ * Only blanks may follow such a `;` on its line, which does not put it at the
+ * end of its statement. A flowchart or an agentflow diagram holds such a line by
+ * the value (see `findLinesWithIgnoredSemicolonsInValues`).
  */
-function isReadWhereBlockMoves(source: Source, offset: number): boolean {
-  const block = nodesAt(source, offset).find(({ type }) =>
-    type.endsWith("AccDescrBlockStatement"),
-  )
+function isReadWhereStatementParts(source: Source, offset: number): boolean {
   const { type } = source.root.body
+  if (type === "FlowchartDiagram" || type === "AgentflowDiagram") return false
+  const statement = findHoldingStatement(source, offset)
   if (
-    block === undefined ||
-    type === "FlowchartDiagram" ||
-    type === "AgentflowDiagram"
+    statement === undefined ||
+    statement.range[1] <= lineEndOf(source, offset) ||
+    lineStartOf(source, offset) !== lineStartOf(source, statement.range[0])
   )
     return false
-  const line = lineStartOf(source, offset)
-  if (line !== lineStartOf(source, block.range[0])) return false
-  return !isIgnoredByLineRule(source, offset, block.range[0])
+  return !isIgnoredByLineRule(source, offset, statement.range[0])
 }
 
 /**
@@ -1601,12 +1599,8 @@ function endsGraphLine(
       return false
     }
   }
-  // Not `isLastOnItsLine`, which reads the whole of a token that goes on past
-  // the line, as the text of an `accDescr` block does: what stands on the line
-  // was read here.
   return (
-    !statementContinuesAfter(source, last) &&
-    !followsKeptSeparator(source, offset)
+    isLastOnItsLine(source, last, end) && !followsKeptSeparator(source, offset)
   )
 }
 
@@ -2194,6 +2188,22 @@ export function becomesCommentLineOnItsOwnLine(
 }
 
 /**
+ * Whether the tokens that start from `from` to `to` hold only whitespace up to
+ * `to`. One can go on past `to`, as the text of an `accDescr` block goes on past
+ * its line: what it holds there does not stand on the line.
+ */
+function holdsOnlyBlankTokens(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  return findTokensBetween(source, from, to).every(
+    ({ range: [start, end] }) =>
+      source.text.slice(start, Math.min(end, to)).trim() === "",
+  )
+}
+
+/**
  * Whether nothing but whitespace follows the `;` at `offset` on its line, up to
  * `lineEnd`, where the line that is read ends: no
  * token that holds more than whitespace, comment, or directive starts after it
@@ -2209,9 +2219,7 @@ export function isLastOnItsLine(
   lineEnd: number = lineEndOf(source, offset),
 ): boolean {
   return (
-    findTokensBetween(source, offset + 1, lineEnd).every(
-      (token) => source.text.slice(...token.range).trim() === "",
-    ) &&
+    holdsOnlyBlankTokens(source, offset + 1, lineEnd) &&
     findTriviaBetween(source, offset + 1, lineEnd).length === 0 &&
     !statementContinuesAfter(source, offset)
   )
@@ -5671,9 +5679,7 @@ function staysIgnoredWhereSplit(
   // of its own, where the rule does not match and the `;` would be read.
   if (
     findTriviaBetween(source, offset + 1, end).length > 0 ||
-    findTokensBetween(source, offset + 1, end).some(
-      (token) => source.text.slice(...token.range).trim() !== "",
-    )
+    !holdsOnlyBlankTokens(source, offset + 1, end)
   )
     return false
   const last = findUnitEnd(source, end, offset)
@@ -5764,32 +5770,6 @@ export function changesIgnoredSemicolonsAsOneLine(
   return (
     ignored.length !== before.length ||
     ignored.some((other) => !source.ignoredSemicolons.has(other))
-  )
-}
-
-/**
- * Whether the statements before the statement that starts at `start` can leave
- * its line: nothing keeps the line together (see `keepsLineTogether`), and the
- * line rule ignores the same `;` from `start` to the end of the line without
- * them as with them.
- */
-export function partsFromStatementsBefore(
-  source: Source,
-  start: number,
-): boolean {
-  const end = lineEndOf(source, start)
-  const ignored = [...source.ignoredSemicolons].filter(
-    (offset) => start <= offset && offset < end,
-  )
-  if (
-    ignored.length === 0 ||
-    keepsLineTogether(source, lineStartOf(source, start))
-  )
-    return false
-  const alone = ignoredSemicolonsIn(readSegments(source, start, end))
-  return (
-    alone.length === ignored.length &&
-    ignored.every((offset) => alone.includes(offset))
   )
 }
 
