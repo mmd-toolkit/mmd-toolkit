@@ -117,7 +117,7 @@ export interface Source {
   readonly readsNoTildeWords?: boolean
   /**
    * On a copy of the source, on which the join judgment asks the printer which
-   * U+2028 and U+2029 stay (see `printsLineSeparator`): the judgment reads
+   * U+2028 and U+2029 stay (see `printedSeparatorReader`): the judgment reads
    * every gap that mermaid.js reads as spaces as one that drops its character.
    * The printer asks for the kept lines, and finding them asks the judgment, so
    * the questions come to an end there. What the printer caches for a copy is

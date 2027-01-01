@@ -6172,7 +6172,7 @@ function readStatementLines(
  * does one that `keeps` names, as one of `call` arguments that no edit
  * replaces: the rule reads the text on each side of it as lines of their own.
  * So does a U+2028 or a U+2029 that the joined line holds
- * (`printsLineSeparator`). `dropped` are those that the caller's layout takes
+ * (`printedSeparatorReader`). `dropped` are those that the caller's layout takes
  * out of a value or of a gap between its atoms (`findDroppedSeparators`).
  */
 export function joiningChangesIgnoredSemicolon(
@@ -6212,6 +6212,7 @@ export function joiningChangesIgnoredSemicolon(
       spaced,
     ),
   )
+  const printsSeparator = printedSeparatorReader(source)
   const parts: ReadableSegment[][] = [[]]
   for (const [index, segment] of printed.entries()) {
     if (afterKeptBreaks.has(index)) parts.push([])
@@ -6220,7 +6221,7 @@ export function joiningChangesIgnoredSemicolon(
     if (
       separator !== undefined &&
       !dropped.has(separator) &&
-      printsLineSeparator(source, separator)
+      printsSeparator(separator)
     )
       parts.push([])
   }
@@ -6236,17 +6237,15 @@ export function joiningChangesIgnoredSemicolon(
 }
 
 /**
- * Whether the U+2028 or U+2029 at `offset` is printed where the caller's layout
- * does not drop it: where it stands inside a token, as in a string or a text,
- * or in a gap that the printer does not print as spaces
- * (`printsSeparatorGapAsSpaces`). A gap with a line break that is joined is
- * printed as the space between its two sides alone. The printer is asked on a
- * copy of the source, on which this judgment does not ask it
- * (`Source.dropsSpaceSeparators`).
+ * Tells of each U+2028 or U+2029, asked about in source order, whether it is
+ * printed where the caller's layout does not drop it: where it stands inside a
+ * token, as in a string or a text, or in a gap that the printer does not print
+ * as spaces (`printsSeparatorGapAsSpaces`). A gap with a line break that is
+ * joined is printed as the space between its two sides alone. The printer is
+ * asked on a copy of the source, on which this judgment does not ask it
+ * (`Source.dropsSpaceSeparators`), and once for all the separators of a gap.
  */
-function printsLineSeparator(source: Source, offset: number): boolean {
-  if (isInsideToken(source, offset)) return true
-
+function printedSeparatorReader(source: Source): (offset: number) => boolean {
   /** Whether the character at `at` is whitespace of the gap. */
   function isOfGap(at: number): boolean {
     return (
@@ -6257,14 +6256,28 @@ function printsLineSeparator(source: Source, offset: number): boolean {
     )
   }
 
-  let from = offset
-  while (isOfGap(from - 1)) from--
-  let to = offset + 1
-  while (isOfGap(to)) to++
-  if (source.text.slice(from, to).includes("\n")) return false
-  return source.dropsSpaceSeparators === true
-    ? !isSeparatorGapReadAsSpaces(source, from, to)
-    : !printsSeparatorGapAsSpaces(droppingCopyOf(source), from, to)
+  /** Whether the separators of the gap from `from` to `to` are printed. */
+  function printsGapSeparators(from: number, to: number): boolean {
+    if (source.text.slice(from, to).includes("\n")) return false
+    return source.dropsSpaceSeparators === true
+      ? !isSeparatorGapReadAsSpaces(source, from, to)
+      : !printsSeparatorGapAsSpaces(droppingCopyOf(source), from, to)
+  }
+
+  // The end of the last gap that was read, and its answer.
+  let gapEnd = 0
+  let isPrinted = false
+  return (offset) => {
+    if (isInsideToken(source, offset)) return true
+    if (offset >= gapEnd) {
+      let from = offset
+      while (isOfGap(from - 1)) from--
+      gapEnd = offset + 1
+      while (isOfGap(gapEnd)) gapEnd++
+      isPrinted = printsGapSeparators(from, gapEnd)
+    }
+    return isPrinted
+  }
 }
 
 const droppingCopies = new WeakMap<Source, Source>()
