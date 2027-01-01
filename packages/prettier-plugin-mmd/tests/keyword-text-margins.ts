@@ -154,13 +154,15 @@ function withRunsAsOneSpace(text: string): string {
 
 /**
  * Whether the printed text is the written one with each run of spaces and tabs
- * as one or two spaces, never longer than written, and with or without the
- * blanks at its end. Two spaces stay where mermaid.js removes a directive and
- * leaves the spaces printed on its two sides together.
+ * after its start as one or two spaces, never longer than written, and with or
+ * without the blanks at its end. The run at its start stands before the
+ * keyword and is as written. Two spaces stay where mermaid.js removes a
+ * directive and leaves the spaces printed on its two sides together.
  */
 function shortensRuns(written: string, printed: string): boolean {
-  let from = 0
-  let to = 0
+  let from = skipBlanks(written, 0)
+  let to = from
+  if (printed.slice(0, to) !== written.slice(0, from)) return false
   while (to < printed.length) {
     const writtenEnd = skipBlanks(written, from)
     const printedEnd = skipBlanks(printed, to)

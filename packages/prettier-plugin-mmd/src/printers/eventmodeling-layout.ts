@@ -210,16 +210,13 @@ function layoutCommonStatement(
       touchingDirectiveEdits(source, [token.range[1], end]),
     )
     // No drawing shows the text of a `title`, and a description is read with
-    // its runs as one space, also beside the directives that mermaid.js removes
-    // before it reads the line (docs/eventmodeling.md, Title).
+    // its runs as one space, so both print their runs as one space, also beside
+    // the directives that mermaid.js removes before it reads the line
+    // (docs/eventmodeling.md, Title).
     const directives = findTriviaBetween(source, start, end).filter(
       (item) => item.type === "Directive",
     )
-    if (
-      directives.length === 0 ||
-      (statement.type === "EventmodelingAccDescrStatement" &&
-        directives.every((item) => item.closed))
-    ) {
+    if (directives.every((item) => item.closed)) {
       // Blanks before a comment on the line are one gap, which the collapsing
       // of runs prints as one space.
       let textEnd = end

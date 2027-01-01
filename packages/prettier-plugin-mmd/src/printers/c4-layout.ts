@@ -28,7 +28,7 @@ import {
   type TextEdit,
 } from "./layout.ts"
 import { layoutDescriptionBlockEndingInSemicolon } from "./common-layout.ts"
-import { isReachedByWhiteSpace } from "./text-runs.ts"
+import { findTextStart, isReachedByWhiteSpace } from "./text-runs.ts"
 import {
   findKeptBreaks,
   gapKeepsLineBreak,
@@ -838,6 +838,10 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
                       separator + 1,
                       end,
                     ),
+                    ...blanksEndingDescriptionEdits(statement, line, [
+                      separator,
+                      end,
+                    ]),
                   ]
                 : []),
             ]
@@ -1003,4 +1007,23 @@ function formFeedEndEdits(
 /** Whether the character is a space, a tab, or a form feed. */
 function isSpaceTabOrFormFeed(character: string): boolean {
   return character === "\f" || isSpaceOrTab(character)
+}
+
+/**
+ * The edit that leaves out the spaces and tabs at the end of an
+ * `accDescription` line, which the browser drops (docs/c4.md, Title and
+ * accDescription). None on a line of directives only.
+ */
+function blanksEndingDescriptionEdits(
+  statement: C4Statement,
+  line: Source,
+  [separator, end]: readonly [number, number],
+): TextEdit[] {
+  if (statement.type !== "C4AccDescriptionStatement") return []
+  let start = end
+  while (isSpaceOrTab(line.text.charAt(start - 1))) start--
+  return start === end ||
+    findTextStart(line, [separator, end], isSpaceOrTab).start === end
+    ? []
+    : [{ range: [start, end], replacement: "" }]
 }

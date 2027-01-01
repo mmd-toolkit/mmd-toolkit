@@ -24,6 +24,14 @@ function asOneSpaced(text: string): string {
     .join(" ")
 }
 
+/** The text with each run of spaces and tabs as one space, ends included. */
+function withRunsAsOneSpace(text: string): string {
+  let read = ""
+  for (const character of text.replaceAll("\t", " "))
+    if (character !== " " || !read.endsWith(" ")) read += character
+  return read
+}
+
 /**
  * The name that a node writes for what it holds, or undefined, with the ends
  * that mermaid.js reads it with: it trims the name of a subgraph or a flow, and
@@ -153,7 +161,9 @@ function trimmedRange(source: Source, [from, to]: Range): Range {
  * elsewhere. A text on one line is printed with its runs as one space. A text
  * over several lines is printed with its later lines indented. The blanks beside
  * a directive are printed as one space on each side of it, so a text with a
- * directive stays where it is a name whatever the lengths of their runs.
+ * directive stays where it is a name whatever the lengths of the runs of
+ * spaces and tabs in them. Its line breaks and its ends are compared as they
+ * are.
  */
 const findKeptTexts = readOnceEach((source: Source, diagram: Node) => {
   const readsSingle = findQuotesReadAsSingle(source).size > 0
@@ -189,36 +199,41 @@ const findKeptTexts = readOnceEach((source: Source, diagram: Node) => {
       if (holdsMembers(node)) depth--
     },
   })
-  // The names over lines by their filled lines. The printer changes only the
-  // blanks around the lines of a text and its empty lines, and a line
-  // that ends with a directive keeps the whitespace before it.
+  // The names over lines by their filled lines, each run in them as one space.
+  // The printer changes only the blanks around the lines of a text and its
+  // empty lines, and the runs beside a directive.
   const namesOverLines = new Map<string, string[]>()
   for (const name of names) {
     if (!name.includes("\n")) continue
-    const lines = filledLines(source, name)
+    const lines = withRunsAsOneSpace(filledLines(source, name))
     const same = namesOverLines.get(lines)
     if (same === undefined) namesOverLines.set(lines, [name])
     else same.push(name)
   }
-  const oneSpacedNames = new Set([...names].map(asOneSpaced))
+  const namesByOneSpace = new Set([...names].map(withRunsAsOneSpace))
   return members
     .filter(({ range, text, depth: holders }) => {
       if (text === asOneSpaced(text)) return false
       const compared = asCompared(text, readsSingle)
       if (names.has(compared)) return true
-      if (
-        findTriviaBetween(source, ...range).some(
-          ({ type }) => type === "Directive",
-        ) &&
-        oneSpacedNames.has(asOneSpaced(compared))
+      const holdsDirective = findTriviaBetween(source, ...range).some(
+        ({ type }) => type === "Directive",
       )
-        return true
-      return compared.includes("\n")
-        ? namesOverLines
-            .get(filledLines(source, compared))
-            ?.some((name) => isIndentedAsPrinted(source, name, holders)) ===
-            true
-        : names.has(asOneSpaced(compared))
+      if (!compared.includes("\n"))
+        return (
+          names.has(asOneSpaced(compared)) ||
+          (holdsDirective && namesByOneSpace.has(withRunsAsOneSpace(compared)))
+        )
+      const lines = filledLines(source, compared)
+      return (
+        namesOverLines
+          .get(withRunsAsOneSpace(lines))
+          ?.some(
+            (name) =>
+              (holdsDirective || filledLines(source, name) === lines) &&
+              isIndentedAsPrinted(source, name, holders),
+          ) === true
+      )
     })
     .map((member) => member.range)
 })

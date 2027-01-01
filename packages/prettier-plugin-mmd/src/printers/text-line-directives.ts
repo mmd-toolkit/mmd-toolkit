@@ -524,15 +524,31 @@ function lineEdits(
   )
   const [wideStart] = findTextSpan(source, trivia, [from, to], isSpaceOrTab)
 
+  /** Whether the run is a tab with no blank beside it where it is read. */
+  function isTabAlone([start, stop]: Range): boolean {
+    if (source.text.slice(start, stop) !== "\t") return false
+    // A directive that holds a U+2028 or a U+2029 can be cut there, so a line
+    // with one of them is judged by the written run alone.
+    const line = source.text.slice(from, to)
+    if (line.includes("\u2028") || line.includes("\u2029")) return true
+    let before = start
+    for (const { range } of unread.toReversed())
+      if (range[1] === before) before = range[0]
+    let after = stop
+    for (const { range } of unread) if (range[0] === after) after = range[1]
+    return (
+      !isSpaceOrTab(source.text[before - 1]) &&
+      !isSpaceOrTab(source.text[after])
+    )
+  }
+
   /** Whether the tooltip shows the run, so that it stays as written. */
   function isShown(run: Range): boolean {
-    const [start, stop] = run
     return (
       isAccTitle &&
       !isAtEnd(run) &&
       (keptAccTitleRuns.has(type) ||
-        (source.text.slice(start, stop) === "\t" &&
-          !tabAsSpaceAccTitles.has(type)))
+        (isTabAlone(run) && !tabAsSpaceAccTitles.has(type)))
     )
   }
 

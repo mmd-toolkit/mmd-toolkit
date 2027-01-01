@@ -95,21 +95,22 @@ import {
 } from "./gap.ts"
 import {
   findClosedDirectiveRangeEndingAt,
+  findClosedDirectiveRangeStartingAt,
   findDirectiveEndingAt,
+  findDirectiveRangesBetween,
   findStructuralToken,
-  findTokenStartingAt,
   findTokensBetween,
+  findTokenStartingAt,
   findTriviaBetween,
   isInlineWhitespace,
+  isLineSeparator,
+  isSeparatorGapCharacter,
   isSpaceOrTab,
   isStructural,
   isWhitespace,
   skipBlanks,
   skipRemoved,
-  isLineSeparator,
-  findClosedDirectiveRangeStartingAt,
   textRead,
-  isSeparatorGapCharacter,
 } from "./source.ts"
 
 type CommonStatement = (
@@ -571,17 +572,18 @@ export function layoutCommonLine(
       valueStart++
   }
   const holdsTrivia = textHasTrivia && !endsInDirectives
-  // The `:` of an `accDescr:` line takes its one space also where the text holds
-  // a directive, so its text starts after the spaces and tabs that follow the
-  // `:`. The text of the other lines, and one that has only whitespace before
-  // its first directive, starts at the `:`, and `trimmedTextDirectiveEdits`
-  // spaces the directives.
+  // The `:` of an accessibility line, and the keyword of a title line, take
+  // their one space also where the text holds a directive, so the text starts
+  // after the spaces and tabs that follow. One that has only whitespace before
+  // its first directive starts at the `:` or the keyword, and
+  // `trimmedTextDirectiveEdits` spaces the directives.
   let startsAtColon = holdsTrivia
   if (holdsTrivia) {
     valueStart = delimiter.range[1]
     const text: Range = [valueStart, valueEnd]
     if (
-      statement.type?.endsWith("AccDescrStatement") === true &&
+      (statement.type?.endsWith("AccDescrStatement") === true ||
+        findDirectiveRangesBetween(source, ...text).length > 0) &&
       !findTextStart(source, text, isWhitespace).skipsDirective
     ) {
       valueStart = findTextStart(source, text, isSpaceOrTab).start

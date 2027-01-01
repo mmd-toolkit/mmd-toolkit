@@ -2973,8 +2973,8 @@ multi-line-statements/breaks-decided-one-by-one] [fixture:
 multi-line-statements/accdescr-directive-blanks-one-space]
 
 Joining lines leaves the whitespace inside a value as it is, except in the text
-of `accDescr`: a run of spaces and tabs there is printed as one space where no
-directive stands in the text (see [Labels](#labels)), and the blanks beside a
+of `accDescr`: a run of spaces and tabs there is printed as one space, also in a
+text that holds a directive (see [Labels](#labels)), and the blanks beside a
 directive are printed as
 [Blanks beside directives in titles and accessibility lines](./compatibility.md#blanks-beside-directives-in-titles-and-accessibility-lines)
 says. A run inside the text of `accTitle` or of a note stays, including the two

@@ -246,7 +246,7 @@ export const treeviewCases: readonly TreeviewCase[] = [
   {
     name: "treeview/title/directive-then-text-gap-spaced",
     input: "treeView-beta\ntitle   t  %%{x}%% u  v %%{y}%%  \nR\n",
-    output: "treeView-beta\n  title   t %%{x}%% u  v %%{y}%%\n  R\n",
+    output: "treeView-beta\n  title t %%{x}%% u v %%{y}%%\n  R\n",
     options: {},
   },
   {

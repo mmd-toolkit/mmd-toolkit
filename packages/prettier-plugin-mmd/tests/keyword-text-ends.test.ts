@@ -383,7 +383,6 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       venn: "T %%{x}%% %% c",
       c4: "T %%{x}%% %% c",
     },
-    printedDescription: "T  %%{x}%%  %% c  ",
   },
   {
     name: "a no-break space after the last directive of a title",
@@ -439,7 +438,6 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       venn: "T %%{x}%% U",
       c4: "T %%{x}%% U",
     },
-    printedDescription: "T %%{x}%% U  ",
   },
   {
     name: "a no-break space after a directive and spaces at the end of a title",
@@ -451,7 +449,6 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       venn: "T %%{x}%%\u00a0U",
       c4: "T %%{x}%%\u00a0U",
     },
-    printedDescription: "T %%{x}%%\u00a0U  ",
   },
   {
     name: "text between two directives and spaces at the end of a title",
@@ -463,7 +460,6 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       venn: "T %%{x}%% U %%{y}%%",
       c4: "T %%{x}%% U %%{y}%%",
     },
-    printedDescription: "T %%{x}%%  U  %%{y}%%  ",
   },
   {
     name: "a no-break space between the text and a directive that ends a title",
@@ -501,12 +497,11 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     written: "T %%{x}%% U  %% c  ",
     printed: {
       langium: "T %%{x}%% U %% c",
-      quadrant: "T %%{x}%% U  %% c",
-      gantt: "T %%{x}%% U  %% c",
-      venn: "T %%{x}%% U  %% c",
-      c4: "T %%{x}%% U  %% c",
+      quadrant: "T %%{x}%% U %% c",
+      gantt: "T %%{x}%% U %% c",
+      venn: "T %%{x}%% U %% c",
+      c4: "T %%{x}%% U %% c",
     },
-    printedDescription: "T %%{x}%% U  %% c  ",
   },
   {
     name: "runs and spaces around a comment after the text of a title",
@@ -529,7 +524,6 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       venn: "T %%{x}%% %% c",
       c4: "T %%{x}%% %% c",
     },
-    printedDescription: "T %%{x}%% %% c  ",
   },
   {
     name: "a no-break space before a directive and a comment after the text of a title",
@@ -665,7 +659,6 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       venn: "T %%{x}%% %%{y}%% %% c",
       c4: "T %%{x}%% %%{y}%% %% c",
     },
-    printedDescription: "T  %%{x}%%  %%{y}%%  %% c",
   },
   {
     name: "a tab before a comment after the text of a title",
@@ -2854,7 +2847,6 @@ const directiveLineExamples: readonly (readonly [
   [
     "a U+2028 inside a title or accessibility line that two spaced directives end",
     "    A\u2028B   %%{x}%%  %%{y}%%  ",
-    "    A\u2028B   %%{x}%%  %%{y}%%",
     " A\u2028B   %%{x}%%  %%{y}%%",
   ],
   [
@@ -2865,7 +2857,6 @@ const directiveLineExamples: readonly (readonly [
   [
     "wide spaces after the first directive that ends a title or accessibility text with a U+2028",
     "    A\u2028B   %%{x}%%\u00a0%%{y}%%  ",
-    "    A\u2028B   %%{x}%%\u00a0%%{y}%%",
     " A\u2028B   %%{x}%%\u00a0%%{y}%%",
   ],
   [
@@ -2998,9 +2989,9 @@ const c4AccDescriptionExamples: readonly (readonly [string, string, string])[] =
       'C4Context\n  accDescription D %% c\n  Person(a, "A")\n',
     ],
     [
-      "text after a directive and spaces at the end of an accDescription of a C4 diagram",
+      "text after a directive, and not the spaces at the end of an accDescription of a C4 diagram",
       'C4Context\naccDescription D %%{x}%% U  \nPerson(a, "A")\n',
-      'C4Context\n  accDescription D %%{x}%% U  \n  Person(a, "A")\n',
+      'C4Context\n  accDescription D %%{x}%% U\n  Person(a, "A")\n',
     ],
   ]
 
@@ -4726,8 +4717,8 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "T %%{x}%%",
       "%%{x}%% T",
-      "T  %%{x}%%  %% c  ",
-      "T  %%{x}%%%% c",
+      "T %%{x}%% %% c",
+      "T %%{x}%%%% c",
       "%%{x}%% T",
     ],
   ],
@@ -6034,8 +6025,6 @@ const semicolonThenSeparatorRows: readonly {
   readonly accTitle: string
   readonly accDescr: string
   readonly usecase?: { readonly accTitle: string; readonly accDescr: string }
-  /** A directive inside the text keeps the runs of every `accTitle:` line. */
-  readonly holdsDirective?: true
 }[] = [
   {
     name: "U+2028 after an ignored semicolon at the end of an accessibility line",
@@ -6078,7 +6067,6 @@ const semicolonThenSeparatorRows: readonly {
     written: "a   b %%{x}%% c style:#x  ;\u2028",
     accTitle: "a   b %%{x}%% c style:#x;",
     accDescr: "a b %%{x}%% c style:#x;",
-    holdsDirective: true,
   },
   {
     name: "another semicolon before an ignored semicolon and U+2028 at the end of an accessibility line",
@@ -6169,7 +6157,6 @@ const semicolonThenSeparatorRows: readonly {
     written: "a   b style:#x  %%{w}%%  ;\u200b\u2028%%{x}%% ",
     accTitle: "a   b style:#x  %%{w}%%  ;\u200b %%{x}%%",
     accDescr: "a b style:#x %%{w}%% ;\u200b %%{x}%%",
-    holdsDirective: true,
   },
   {
     name: "U+200B and U+2028 after an ignored semicolon at the end of an accessibility line",
@@ -6191,7 +6178,7 @@ describe.each([
           (diagram.header === "usecase-beta" ? row.usecase : undefined) ?? row
         await expectKept(
           `${diagram.header}\n${line} ${row.written}\n${diagram.body}\n`,
-          `${diagram.header}\n  ${line} ${line === "accTitle:" && (row.holdsDirective === true || keepsAccTitleRuns(diagram.header)) ? printed.accTitle : printed.accDescr}\n  ${diagram.body}\n`,
+          `${diagram.header}\n  ${line} ${line === "accTitle:" && keepsAccTitleRuns(diagram.header) ? printed.accTitle : printed.accDescr}\n  ${diagram.body}\n`,
         )
       })
     })
@@ -6329,24 +6316,20 @@ const semicolonLineRows: readonly {
   readonly title: string
   readonly accTitle: string
   readonly accDescr: string
-  /** A directive inside the text keeps the runs of every `accTitle:` line. */
-  readonly holdsDirective?: true
 }[] = [
   {
     name: "a directive inside the text and an ignored semicolon at the end of a line",
     written: "a   b %%{x}%% c style:#x  ;",
-    title: "a   b %%{x}%% c style:#x;",
+    title: "a b %%{x}%% c style:#x;",
     accTitle: "a   b %%{x}%% c style:#x;",
     accDescr: "a b %%{x}%% c style:#x;",
-    holdsDirective: true,
   },
   {
     name: "a directive inside the text, an ignored semicolon, and a directive at the end of a line",
     written: "a   b %%{x}%% c style:#x  ;  %%{y}%%",
-    title: "a   b %%{x}%% c style:#x; %%{y}%%",
+    title: "a b %%{x}%% c style:#x; %%{y}%%",
     accTitle: "a   b %%{x}%% c style:#x; %%{y}%%",
     accDescr: "a b %%{x}%% c style:#x; %%{y}%%",
-    holdsDirective: true,
   },
   {
     name: "a directive before an ignored semicolon at the end of a line",
@@ -6372,8 +6355,7 @@ describe.each(semicolonLineTypes)(
         const printed =
           keyword === "title"
             ? row.title
-            : keyword === "accTitle:" &&
-                (row.holdsDirective === true || keepsAccTitleRuns(header))
+            : keyword === "accTitle:" && keepsAccTitleRuns(header)
               ? row.accTitle
               : row.accDescr
         await expectKept(
