@@ -5261,6 +5261,17 @@ multi-line-statements/chain-kept-break-before-a-link-label-over-lines] [fixture:
 multi-line-statements/chain-break-removed-from-call-arguments-joined] [fixture:
 multi-line-statements/swimlane-chain-kept-break-before-a-comment-line]
 
+The lines are read as they are printed, so a U+2028 or U+2029 that formatting
+leaves out of a gap, as after the text of a label, keeps no lines apart.
+
+[test: flowchart: U+2028 before a line break at the end of a label joins the
+lines] [test: flowchart: U+2028 at the end of a label on its line joins the
+lines] [test: flowchart: U+2028 before a node joins the lines] [test: agentflow:
+U+2028 at the end of a label joins the lines] [test: swimlane: U+2028 at the end
+of a label joins the lines] [test: flowchart: U+2028 inside a string keeps the
+lines apart] [test: swimlane: U+2028 inside a link that is kept as written keeps
+the lines apart]
+
 In a `click` statement, a line that stays after its ids, as after a comment
 line, starts at the first column, since mermaid.js rejects whitespace there:
 `click A`, a comment line, and `cb` is accepted, and the same with `cb` indented

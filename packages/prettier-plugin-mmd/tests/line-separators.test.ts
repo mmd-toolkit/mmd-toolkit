@@ -15962,6 +15962,48 @@ describe("a link label beside whitespace", () => {
   })
 })
 
+describe("a U+2028 that a joined statement does not print", () => {
+  it.each([
+    [
+      "flowchart: U+2028 before a line break at the end of a label joins the lines",
+      'flowchart LR\nA["style:#y"]-->\nB["a;"]-->C[x\u2028\n]-->\nD["style:#z;"]\n',
+      'flowchart LR\n  A["style:#y"] --> B["a;"] --> C[x] --> D["style:#z;"]\n',
+    ],
+    [
+      "flowchart: U+2028 at the end of a label on its line joins the lines",
+      'flowchart LR\nA["style:#y"]-->\nB["a;"]-->C[x\u2028]-->\nD["style:#z;"]\n',
+      'flowchart LR\n  A["style:#y"] --> B["a;"] --> C[x] --> D["style:#z;"]\n',
+    ],
+    [
+      "flowchart: U+2028 before a node joins the lines",
+      'flowchart LR\nA["style:#y"]-->\nB["a;"]-->\u2028C-->\nD["style:#z;"]\n',
+      'flowchart LR\n  A["style:#y"] --> B["a;"] --> C --> D["style:#z;"]\n',
+    ],
+    [
+      "agentflow: U+2028 at the end of a label joins the lines",
+      'agentflow-beta LR\nA["style:#y"]-->\nB["a;"]-->C[x\u2028]-->\nD["style:#z;"]\n',
+      'agentflow-beta LR\n  A["style:#y"] --> B["a;"] --> C[x] --> D["style:#z;"]\n',
+    ],
+    [
+      "swimlane: U+2028 at the end of a label joins the lines",
+      'swimlane-beta LR\nA["style:#y"]-->\nB["a;"]-->C[x\u2028]-->\nD["style:#z;"]\n',
+      'swimlane-beta LR\n  A["style:#y"] --> B["a;"] --> C[x] --> D["style:#z;"]\n',
+    ],
+    [
+      "flowchart: U+2028 inside a string keeps the lines apart",
+      'flowchart LR\nA["style:#y"]-->\nB["a;"]-->C["x\u2028"]-->\nD["style:#z;"]\n',
+      'flowchart LR\n  A["style:#y"] -->\n    B["a;"] --> C["x\u2028"] --> D["style:#z;"]\n',
+    ],
+    [
+      "swimlane: U+2028 inside a link that is kept as written keeps the lines apart",
+      'swimlane-beta\nA["style:#x"] -->\nX["q;"] -- x -->\u2028B["style:#y;"]\n',
+      'swimlane-beta\n  A["style:#x"] -->\n    X["q;"] -- x -->\u2028B["style:#y;"]\n',
+    ],
+  ])("%s", async (_name, input, expected) => {
+    await expectKept(input, expected)
+  })
+})
+
 describe("a flowchart with a line separator", () => {
   it.each(flowchartExamples)("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
