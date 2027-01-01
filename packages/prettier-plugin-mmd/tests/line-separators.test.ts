@@ -3485,7 +3485,17 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "a directive after %% after a U+2028 beside a directive that a flowchart line leaves out",
     "flowchart LR\naccTitle: \u2028%%{y}%%%%%%{x}%%\n",
-    "flowchart LR\n  accTitle: %%{y}%%%% %%{x}%%\n",
+    "flowchart LR\n  accTitle: %%{y}%% %% %%{x}%%\n",
+  ],
+  [
+    "a directive after %% after a U+2028 beside a directive that a flowchart description line leaves out",
+    "flowchart LR\naccDescr: \u2028%%{y}%%%%%%{x}%%\n",
+    "flowchart LR\n  accDescr: %%{y}%% %% %%{x}%%\n",
+  ],
+  [
+    "a %% after a U+2028 that a flowchart line leaves out after a directive",
+    "flowchart LR\naccTitle: %%{y}%%\u2028%%%%{x}%%\n",
+    "flowchart LR\n  accTitle: %%{y}%% %% %%{x}%%\n",
   ],
   [
     "a directive after %% after a U+2028 beside a directive after the text of a flowchart line",

@@ -3623,7 +3623,7 @@ function isBeforeTimelineColon(source: Source, offset: number): boolean {
  * diagram type keeps the character on every line.
  * (docs/flowchart.md, Directives)
  */
-function keepsSeparatorOfLine(source: Source, offset: number): boolean {
+export function keepsSeparatorOfLine(source: Source, offset: number): boolean {
   const { body } = source.root
   if (body.type !== "FlowchartDiagram") return true
   const statement = findStatementBefore(body, offset)

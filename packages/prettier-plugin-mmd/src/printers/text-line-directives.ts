@@ -9,6 +9,7 @@ import { traverseNodes } from "@mmd-toolkit/parser"
 import { isReadAsAccValueByOlderVersions } from "./acc-value-join.ts"
 import type { Atom } from "./atoms.ts"
 import { rangeBeforeCommentLine } from "./common-layout.ts"
+import { keepsSeparatorOfLine } from "./gap.ts"
 import { printWithEdits, type TextEdit } from "./layout.ts"
 import {
   findClosedDirectiveRangeStartingAt,
@@ -417,10 +418,16 @@ function lineEdits(
   const end = unclosed === undefined ? to : unclosed.range[0]
   const read = textRead(source, from, Math.min(end, textEnd))
   const { type } = source.root.body
-  const separatorRuns = findSeparatorRuns(source, trivia, from, end)
   // Where the text starts and ends outside the items, found once: every item
   // and every run is asked whether it stands before or after it.
   const [textStart, textStop] = findTextSpan(source, trivia, [from, to])
+  // The layout of the line leaves out the U+2028 and U+2029 beside the
+  // directives before the text, so that they are blanks of the line, as the next
+  // formatting finds it without them.
+  const dropsSeparators = !keepsSeparatorOfLine(source, from)
+  const separatorRuns = findSeparatorRuns(source, trivia, from, end).filter(
+    ([start]) => !dropsSeparators || start >= textStart,
+  )
   // The line breaks before the text are joined by the layout, or it keeps the
   // line as written (see `keepsLineBreakOfLine`). Those inside it stay.
   const inText = textRead(
@@ -461,8 +468,17 @@ function lineEdits(
 
   // Whitespace other than spaces and tabs before a title is drawn in the types
   // that are the same with spaces and tabs only.
-  const isBlankBesideLeading =
+  const isInlineBlank =
     blanks === "any" || isAcc ? isInlineWhitespace : isSpaceOrTab
+
+  /** Whether the character before the text is a blank of the line. */
+  function isBlankBesideLeading(character: string): boolean {
+    return (
+      isInlineBlank(character) ||
+      (dropsSeparators && isLineSeparator(character))
+    )
+  }
+
   // Where directives touch the keyword or the `:`, the first whitespace after
   // them is what separates it from the text, whichever character it is, and the
   // layout leaves it out.
