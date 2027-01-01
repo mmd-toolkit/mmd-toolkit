@@ -13,7 +13,10 @@ import {
 } from "./color-case-differences.ts"
 import { cutDirectiveDbForFormattingComparison } from "./cut-directive-margins.ts"
 import { descriptionLineEndDbForFormattingComparison } from "./description-line-end-margins.ts"
-import { descriptionMemberDbForFormattingComparison } from "./description-members.ts"
+import {
+  descriptionMemberDbForFormattingComparison,
+  semicolonMemberDbForFormattingComparison,
+} from "./description-members.ts"
 import {
   directionStatementDbForFormattingComparison,
   directionStatementDiagramTypes,
@@ -216,7 +219,12 @@ function restoreByDiagramType(
     )
     restored(
       "compatibility.md#texts-after-a-keyword-that-are-drawn-the-same",
-      keywordTextDbForFormattingComparison(before, compared, type),
+      keywordTextDbForFormattingComparison(
+        before,
+        compared,
+        type,
+        beforeSource,
+      ),
     )
     restored(
       "eventmodeling.md#description-blocks",
@@ -261,6 +269,11 @@ function restoreByDiagramType(
         beforeSource,
       ),
     )
+  if (["FlowchartDiagram", "AgentflowDiagram"].includes(root.body.type))
+    restored(
+      "compatibility.md#semicolons-inside-a-subgraph-or-a-flow",
+      semicolonMemberDbForFormattingComparison(before, compared),
+    )
   restored(
     "compatibility.md#description-blocks-inside-a-subgraph-or-a-flow",
     descriptionMemberDbForFormattingComparison(
@@ -291,7 +304,12 @@ function restoreByDiagramType(
   if (keywordTextDiagramTypes.has(type))
     restored(
       "compatibility.md#texts-after-a-keyword-that-are-drawn-the-same",
-      keywordTextDbForFormattingComparison(before, compared, type),
+      keywordTextDbForFormattingComparison(
+        before,
+        compared,
+        type,
+        beforeSource,
+      ),
     )
   if (type === "gantt" || type === "journey")
     restored(

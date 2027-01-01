@@ -997,7 +997,7 @@ a single item.
 
 [fixture: radar/source-order/duplicate-zero-resolution] [fixture:
 usecase/multiline-values-and-order/repeated-order] [fixture:
-state/whitespace-between-tokens/direction-line-text-kept] [fixture:
+state/whitespace-between-tokens/direction-line-text-collapsed] [fixture:
 wardley/component-spacing/keyword-evolve] [fixture:
 journey/empty-description-blocks/touching-kept] [fixture:
 xychart/quotes/empty-strings-where-the-grammar-takes-them]
@@ -1064,7 +1064,8 @@ as part of an HTML attribute (see
 - Each statement stands on a line of its own: statements written on one line and
   separated by `;` are split into lines.
 - A `;` that ends a statement is dropped, and so is a `;` that stands alone at
-  the top level.
+  the top level, or in a subgraph or a flow where mermaid.js draws nothing for
+  it.
 - A line is not wrapped, whatever Prettier's `printWidth` option says.
 - In a Gantt chart, every day name of `weekday`, `weekend`, `includes`, and
   `excludes` is printed in lower case. Rule 3 gives this form for `monday` and
@@ -1465,9 +1466,14 @@ are:
   its subgraph or flow, or to one of an earlier subgraph or flow or of the
   `global` body, defined in
   [Description blocks inside a subgraph or a flow](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow);
+- the `;` that a subgraph or a flow of a flowchart, a swimlane diagram, or an
+  agentflow diagram lists as a member, which is left out where no subgraph,
+  flow, or connector has the id `;`, defined in
+  [Semicolons inside a subgraph or a flow](./compatibility.md#semicolons-inside-a-subgraph-or-a-flow);
 - the runs of spaces and tabs inside the texts that mermaid.js draws without
   them: titles, accessibility descriptions, and the labels of the diagram types
-  that draw them as SVG text, defined in
+  that draw them as SVG text, and the descriptions of a state of a state diagram
+  that has two or more, defined in
   [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
   where the class names of a block diagram are not among them if the CSS of the
   diagram can read the `class` attribute, as
