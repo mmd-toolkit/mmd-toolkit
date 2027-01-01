@@ -14,7 +14,6 @@ import {
   canReadClassAttribute,
   findAttributeColor,
 } from "./attribute-selectors.ts"
-import { isGeneratedSubgraphId } from "./flowchart-clusters.ts"
 import { findTextLineSemicolons } from "./kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
 import {
@@ -53,6 +52,11 @@ import {
 import { writtenWithRespellings } from "./spelling.ts"
 import type { Respelling } from "./spelling.ts"
 import {
+  findCommentAfterAliasId,
+  findCommentedRests,
+  startsWithTouchingPercents,
+} from "./state-older-readings.ts"
+import {
   declaresWhiteSpaceInStateStyles,
   findStyledTexts,
   subgraphId,
@@ -71,6 +75,7 @@ import {
   elementIdTextSlots,
   endTextSlots,
   formulaTextSlots,
+  preformattedTags,
   inheritingDiagrams,
   inheritingTextSlots,
   jsonTextSlots,
@@ -175,6 +180,22 @@ function findValueRanges(characters: readonly string[]): readonly Range[] {
   return []
 }
 
+/**
+ * `findValueRanges` for the characters that follow `opening`. Where that is the
+ * quote of a string, a further `"` closes the string, and a directive in it can
+ * hold one. mermaid.js draws neither, so no `"` is the quote of a value there.
+ */
+function findValueRangesAfter(
+  opening: string | undefined,
+  characters: readonly string[],
+): readonly Range[] {
+  return findValueRanges(
+    opening === '"'
+      ? characters.map((character) => (character === '"' ? "" : character))
+      : characters,
+  )
+}
+
 /** Whether `character` is a quote that can delimit an attribute value. */
 function isQuote(character: string | undefined): boolean {
   return character === '"' || character === "'"
@@ -221,9 +242,10 @@ function findValueRangesWithin(
 ): readonly Range[] {
   if (html === undefined) return []
   const [head, tail] = html
-  return findValueRanges(characters.slice(head, characters.length - tail)).map(
-    ([from, to]): Range => [from + head, to + head],
-  )
+  return findValueRangesAfter(
+    characters[head - 1],
+    characters.slice(head, characters.length - tail),
+  ).map(([from, to]): Range => [from + head, to + head])
 }
 
 /**
@@ -975,6 +997,110 @@ function readRunsOfText(
 }
 
 /**
+ * Records the descriptions of the states of a state diagram that have two or
+ * more: mermaid.js draws each run of such a description as one space, while the
+ * description of a state that has one can wrap and keep its runs
+ * (docs/state.md, Descriptions and labels). A statement that writes a state
+ * with a description adds one, and an alias definition without a body adds its
+ * string, unless that is only whitespace, and, after a `:`, the second
+ * description. Only a description that every version that counts reads as one
+ * is counted. None is in a diagram with a body that some of those versions do
+ * not open, since which lines they read as descriptions changes there. None is
+ * recorded where `flowchart.htmlLabels` is false or a style of the diagram
+ * names `white-space` or declares a value that can keep the runs, since the
+ * drawing shows the runs then, or where the text holds a formula, whose spaces
+ * can be drawn each.
+ */
+function collectStateDescriptions(source: Source, found: FoundText[]): void {
+  if (
+    source.root.diagramType !== "stateDiagram" ||
+    settingsDisableHtmlLabels(source) ||
+    declaresWhiteSpaceInStateStyles(source) ||
+    findCommentedRests(source).leavesBodyUnopened
+  ) {
+    return
+  }
+  const descriptions = new Map<string, { count: number; ranges: Range[] }>()
+  const commented = findCommentedRests(source)
+
+  /** Counts `text` as a description of the state `name`. */
+  function add(name: string, text: Node): void {
+    let state = descriptions.get(name)
+    if (state === undefined) {
+      state = { count: 0, ranges: [] }
+      descriptions.set(name, state)
+    }
+    state.count++
+    state.ranges.push(text.range)
+  }
+
+  // The composite states and alias definitions with a body that hold the node.
+  const bodies = new Set<Node>()
+
+  /**
+   * Whether every version that counts reads the description at `range` as one.
+   */
+  function isReadAsDescription(range: Range): boolean {
+    // A statement in a commented rest of a line is a comment to some versions.
+    if (commented.holds(range[0])) return false
+    return bodies.size > 0 || !startsWithTouchingPercents(source, range)
+  }
+
+  traverseNodes(source.root, {
+    enterNode(node) {
+      if (
+        (node.type === "StateCompositeStatement" ||
+          node.type === "StateAliasDefinitionStatement") &&
+        node.body !== null
+      )
+        bodies.add(node)
+      if (
+        node.type === "StateDefinitionStatement" &&
+        node.description !== null &&
+        node.reference.state.type === "Identifier"
+      ) {
+        if (isReadAsDescription(node.description.range))
+          add(node.reference.state.name, node.description)
+      } else if (
+        node.type === "StateAliasDefinitionStatement" &&
+        node.id !== null &&
+        // Each composite state and region has a state of its own of this id.
+        node.id.value !== "[*]" &&
+        // The oldest versions read a comment after the id as a part of it.
+        findCommentAfterAliasId(source, node) === null &&
+        !commented.holds(node.range[0])
+      ) {
+        // A string of only whitespace gives no description by itself.
+        if (node.description.value.trim() !== "")
+          add(node.id.value, node.description)
+        if (node.secondDescription !== null)
+          add(node.id.value, node.secondDescription)
+      }
+    },
+    leaveNode(node) {
+      bodies.delete(node)
+    },
+  })
+  for (const { count, ranges } of descriptions.values()) {
+    if (count < 2) continue
+    for (const range of ranges) {
+      if (!holdsFormula(source, range) && !holdsTagWithValue(source, range))
+        found.push({ range, blank: false, tags: preformattedTags })
+    }
+  }
+}
+
+/**
+ * Whether the text holds a tag and, after its start, a `=`: a value of an
+ * attribute, such as the target of a link, is read with its whitespace.
+ */
+function holdsTagWithValue(source: Source, [start, end]: Range): boolean {
+  const text = source.text.slice(start, end)
+  const tag = findTagStart(text)
+  return tag !== -1 && text.includes("=", tag)
+}
+
+/**
  * Whether a `<` in the text at `[start, end)` keeps its runs: one of a tag
  * that keeps them in this text (see `tagTextSlots`). A `<` that starts a tag
  * does also in a text that the tree has no text for.
@@ -1038,10 +1164,9 @@ function findKeptValues(
       else offset = directive[1] - 1
     }
     const characters = offsets.map((offset) => source.text[offset])
-    return findValueRanges(characters).map(([open, close]): Range => [
-      offsets[open] ?? to,
-      offsets[close] ?? to,
-    ])
+    return findValueRangesAfter(source.text[from - 1], characters).map(
+      ([open, close]): Range => [offsets[open] ?? to, offsets[close] ?? to],
+    )
   })
 }
 
@@ -1095,11 +1220,8 @@ function holdsFormula(source: Source, [start, end]: Range): boolean {
   return opening !== -1 && text.lastIndexOf("$$") >= opening + 2
 }
 
-/**
- * Whether the text holds a `<` that starts a tag as HTML reads it: one that an
- * ASCII letter, `/`, `!`, or `?` follows.
- */
-function holdsTagStart(text: string): boolean {
+/** Where the first `<` that may start a tag stands in the text, and -1 without one. */
+function findTagStart(text: string): number {
   for (
     let index = text.indexOf("<");
     index !== -1;
@@ -1107,9 +1229,17 @@ function holdsTagStart(text: string): boolean {
   ) {
     const next = text.charAt(index + 1)
     if (isAsciiLetter(next.toLowerCase()) || ["/", "!", "?"].includes(next))
-      return true
+      return index
   }
-  return false
+  return -1
+}
+
+/**
+ * Whether the text holds a `<` that starts a tag as HTML reads it: one that an
+ * ASCII letter, `/`, `!`, or `?` follows.
+ */
+function holdsTagStart(text: string): boolean {
+  return findTagStart(text) !== -1
 }
 
 /**
@@ -1797,6 +1927,7 @@ function findTexts(source: Source): Texts {
   if (texts === undefined) {
     const found: FoundText[] = []
     collectTexts(source, source.root, found)
+    collectStateDescriptions(source, found)
     found.sort((a, b) => a.range[0] - b.range[0] || b.range[1] - a.range[1])
     const ranges: Range[] = []
     const blanks = new Set<number>()
@@ -1934,8 +2065,6 @@ function collectC4Texts(
 interface FlowFacts {
   /** The ids that a data block (`S@{ … }`) is written for. */
   readonly dataIds: ReadonlySet<string>
-  /** Whether a data block is written for an id that mermaid.js generates. */
-  readonly generatedId: boolean
   /** Whether the diagram can draw the lanes of a swimlane diagram. */
   readonly swimlane: boolean
 }
@@ -1946,9 +2075,9 @@ const flowFactsOfSource = new WeakMap<Source, FlowFacts>()
  * What decides how mermaid.js draws the titles of the flows of an agentflow
  * diagram (docs/compatibility.md, Runs of whitespace in a text that are drawn
  * the same): a data block written for the id of a flow (`S@{ view: collapsed }`
- * draws it as a collapsed group, and mermaid.js names a flow whose name holds
- * whitespace `subGraph0`, `subGraph1`, and so on), and whether the diagram draws
- * lanes (see `agentflowDrawsSwimlanes`).
+ * draws it as a collapsed group), and whether the diagram draws lanes (see
+ * `agentflowDrawsSwimlanes`). mermaid.js generates an id, such as `subGraph0`,
+ * only for a flow without a name, which has no title.
  */
 function findFlowFacts(source: Source): FlowFacts {
   let facts = flowFactsOfSource.get(source)
@@ -1957,7 +2086,6 @@ function findFlowFacts(source: Source): FlowFacts {
     collectDataIds(source, source.root, dataIds)
     facts = {
       dataIds,
-      generatedId: [...dataIds].some(isGeneratedSubgraphId),
       swimlane: agentflowDrawsSwimlanes(source),
     }
     flowFactsOfSource.set(source, facts)
@@ -1991,9 +2119,7 @@ function collectDataIds(source: Source, node: Node, ids: Set<string>): void {
  * title and draws its runs there: a markdown title, a flow with a data block, a
  * collapsed group, and a lane (see `agentflowDrawsSwimlanes`), and where a
  * declared `white-space` reaches it. None of them keeps the runs at the ends of
- * a title, which every version that counts draws as one space. The title of a
- * flow is not recorded where a data block is written for an id that mermaid.js
- * generates, which stays as written.
+ * a title, which every version that counts draws as one space.
  */
 function collectSubgraphTexts(
   source: Source,
@@ -2009,14 +2135,14 @@ function collectSubgraphTexts(
         keeps: "between words",
         markdown: title.kind === "markdown",
         endsDrawnTheSame: true,
-        tags: subgraphTitleTags,
+        ...describeTags(subgraphTitleTags, title),
       })
     }
     return
   }
   const facts = findFlowFacts(source)
   const title = node.title
-  if (title === null || facts.generatedId) return
+  if (title === null) return
   const isWrapped =
     facts.swimlane ||
     title.kind === "markdown" ||
@@ -2028,7 +2154,7 @@ function collectSubgraphTexts(
     ...(isWrapped ? { keeps: "between words" } : {}),
     markdown: title.kind === "markdown",
     endsDrawnTheSame: true,
-    tags: subgraphTitleTags,
+    ...describeTags(subgraphTitleTags, title),
   })
 }
 
@@ -2080,9 +2206,15 @@ function describeTags(
   item: Node,
 ): Pick<FoundText, "tags" | "drawn"> {
   if (tags === undefined) return {}
-  if (item.type !== "StringLiteral") return { tags }
   const [start, end] = item.range
-  return { tags, drawn: [start + 1, item.closed ? end - 1 : end] }
+  if (item.type === "StringLiteral")
+    return { tags, drawn: [start + 1, item.closed ? end - 1 : end] }
+  // A title that starts with a string is drawn from after its opening quote.
+  // Text can follow the string, so its closing quote can stand anywhere.
+  const startsWithString =
+    (item.type === "FlowchartLabel" || item.type === "AgentflowLabel") &&
+    item.kind !== "text"
+  return startsWithString ? { tags, drawn: [start + 1, end] } : { tags }
 }
 
 /**
