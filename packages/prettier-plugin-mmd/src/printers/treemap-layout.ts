@@ -577,6 +577,41 @@ export function hasTrailingIndentation(
 }
 
 /**
+ * Whether a space or a tab that a directive follows stays between `start` and
+ * `end`: one that does not start its line. mermaid.js removes the directive and
+ * keeps that run, and rejects a second one before the next part of the
+ * statement (docs/treemap.md, Component newlines).
+ */
+function keepsBlankBeforeDirective(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  let startsLine = false
+  let followsBlank = false
+  for (let offset = start; offset < end;) {
+    const { element, end: next } = readGapElement(source, offset)
+    if (element.kind === "item") {
+      if (followsBlank && element.item.type === "Directive") return true
+      startsLine = false
+      followsBlank = false
+    } else if (
+      element.kind === "lineTerminator" ||
+      (element.kind === "whitespace" && element.breaksLine)
+    ) {
+      startsLine = true
+      followsBlank = false
+    } else if (
+      !startsLine &&
+      (source.text[offset] === " " || source.text[offset] === "\t")
+    )
+      followsBlank = true
+    offset = next
+  }
+  return false
+}
+
+/**
  * Where a line of the body is printed to: its range, except for a title, which
  * leaves out the whitespace at its end. That whitespace is then the gap before
  * a directive or a comment that follows the title on its line, which a gap rule
@@ -658,11 +693,16 @@ export function layoutTreemapStatement(
           !keepsSpaceBeforeSemicolon(source, atom.start)
         )
           rules.set(atom.start, space ? "space" : "none")
-        // In a `classDef`, a gap with directives joins only the line feed
-        // after them (docs/treemap.md, Style gaps).
+        // A gap with directives joins only the line feed after them, and none
+        // before a `:::` or its class name (docs/treemap.md, Component
+        // newlines).
+        const isSelectorPart =
+          token?.value === ":::" ||
+          (statement.type !== "TreemapClassDefStatement" &&
+            statement.classSelector?.range[0] === atom.start)
         if (
           findTriviaBetween(source, previous.end, atom.start).length === 0 ||
-          (statement.type === "TreemapClassDefStatement" &&
+          (!isSelectorPart &&
             findLineFeedAfterDirective(source, previous.end, atom.start) !==
               undefined)
         )
@@ -671,13 +711,15 @@ export function layoutTreemapStatement(
       layout = {
         atoms: atoms.map((atom, index) => {
           const previous = atoms[index - 1]
-          // One indentation unit may already precede a native comment in
-          // this gap. A second run before the separator/number rejects
-          // (diagrams/treemap.md, Headers and indentation;
-          // docs/treemap.md, Component newlines).
+          // One indentation unit may already precede a native comment, or in
+          // a row a directive, in this gap. A second run before the
+          // separator/number rejects (diagrams/treemap.md, Headers and
+          // indentation; docs/treemap.md, Component newlines).
           const hasEarlierIndentation =
             previous !== undefined &&
-            hasTrailingIndentation(source, previous.end, atom.start)
+            (hasTrailingIndentation(source, previous.end, atom.start) ||
+              (statement.type !== "TreemapClassDefStatement" &&
+                keepsBlankBeforeDirective(source, previous.end, atom.start)))
           // The class-style separator consumes indentation, unlike row
           // selectors and native-comment row gaps (docs/treemap.md, Style gaps).
           const styleContinuation =

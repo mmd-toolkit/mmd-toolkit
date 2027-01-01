@@ -2087,14 +2087,26 @@ treemap
 注釈のない leaf の名前、区切り、数と、selector の部品の間の改行を、
 普通の空白へ詰めます。
 これらの部品の境界には同じ読みの配置があるためです。
-コメントやディレクティブがある隙間と必要な改行は保ちます。
+leaf の名前か区切りの行の終わりに立つ、閉じたディレクティブの後の改行も、
+つなぎます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
+`"a": %%{x}%%` の次の行に `1` があれば、`"a": %%{x}%% 1` と印字します。
+コメントやディレクティブがあるほかの隙間と、必要な改行は保ちます。
+コメントは行の終わりまで続くので、`"a": %% c` の次の行は別の行のままです。
+ディレクティブの後にコメント行、空行、ディレクティブの行が続くときも、
+次の行は別の行のままです。
 図種固有のコメントの後の selector は、その前の LF を除くと、
 図が変わるので保ちます。
 別行の selector の印と名前は第 1 列に置きます。
 そこに空白やタブがあると拒否されるためです。
 leaf の区切りと数の継続行は文にそろえます。
-ただし図種固有のコメントの前の隙間が既に字下げの連なりを持つなら、
-二つ目の連なりは足しません。
+ただし、その前の隙間が既に字下げの連なりを持つなら、継続行は第 1 列に置きます。
+二つ目の連なりは拒否されるためです。
+字下げの連なりになるのは、前の部品の行を終えるコメントの前の空白やタブと、
+行の先頭でないディレクティブの前の空白やタブです。
+後者は、mermaid.js がディレクティブを取り除いても残ります。
 これらの部品の隙間内のコメント行は、[Comments](#comments) のとおり、
 文の桁に置きます。
 そこで行を占めるディレクティブ、`%%` だけの行、
@@ -2123,6 +2135,28 @@ leaf の区切りと数の継続行は文にそろえます。
 [fixture: treemap/component-newlines/number-comment]
 
 [fixture: treemap/component-newlines/leaf-inline-space]
+
+[fixture: treemap/component-newlines/leaf-after-directive]
+
+[fixture: treemap/component-newlines/child-after-directive]
+
+[fixture: treemap/component-newlines/separator-after-directive]
+
+[fixture: treemap/component-newlines/comma-after-directive]
+
+[fixture: treemap/component-newlines/touching-directive]
+
+[fixture: treemap/component-newlines/empty-line-after-directive]
+
+[fixture: treemap/component-newlines/comment-line-after-directive]
+
+[fixture: treemap/component-newlines/directive-line-after-directive]
+
+[fixture: treemap/component-newlines/spaced-directive-lines]
+
+[fixture: treemap/component-newlines/directive-line]
+
+[fixture: treemap/component-newlines/touching-directive-before-empty-line]
 
 [fixture: treemap/comments/between-components]
 [fixture: treemap/comments/between-components-after-a-directive]
