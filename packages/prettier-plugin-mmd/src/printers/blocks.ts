@@ -488,6 +488,11 @@ export interface BlockRules<Statement extends Positioned> {
   /** Whether separator semicolons before real comments can be dropped. */
   readonly dropsSeparatorsBeforeComments?: boolean
   /**
+   * Whether a block comment at the start of the line of a statement has a space
+   * before the statement (docs/eventmodeling.md, Comments).
+   */
+  readonly spacesLeadingComment?: boolean
+  /**
    * The indentation that a statement stands deeper than the block, for a
    * diagram type whose tree keeps statements of different levels in one flat
    * list, as the tasks after a `section` in a Gantt chart and a user journey.
@@ -2520,6 +2525,7 @@ export function printBlock<Statement extends Positioned>(
         keepsInlineDirectivesWithPrevious:
           rules.keepsInlineDirectivesWithPrevious,
         dropsSeparatorsBeforeComments: rules.dropsSeparatorsBeforeComments,
+        spacesLeadingComment: rules.spacesLeadingComment,
         relocatedWhitespace: rules.relocatedWhitespace,
         omitted: rules.omittedRanges,
       }),

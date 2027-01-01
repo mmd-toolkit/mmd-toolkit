@@ -27,8 +27,10 @@ GWT は閉じ記号を作らず、範囲で終わる子の本文を 2 つ使い�
 普通の最初の文は、ヘッダーの行で隠れた形や `;` が後ろに続いていても、
 次の行へ移します。
 文の前の改行は、どちらの位置も変えないためです。
-その行で隠れた形が文の前に立つときや、保持する前置部分や保護行が文を含むときは、
-共有の規則で文をその行に残します。
+ヘッダーと文の間の隠れた形は、
+[隠れた形の置き場所](./compatibility.ja.md#隠れた形の置き場所)
+のとおりに置きます。
+保持する前置部分や保護行が文を含むときは、共有の規則で文をその行に残します。
 最初の共通文は接続を保ちます。
 行頭へ移すと識別子が優先され、拒否される場合があるためです。
 対象にする版の mermaid.js のすべてが、`eventmodeling title Heading`、
@@ -1604,11 +1606,13 @@ Prettier も、ブロックコメントの 2 行目以降を、
 形が `gwt 01` の行や節キーワードの行を終えるときも同じです。
 その形の後ろに、コメント、ディレクティブ、
 ほかの同じような形があってもかまいません。
-後ろに文が続く隠れた形は、その行を丸ごと保ちます。
+`;` のない行では、後ろに文が続く隠れた形も、
+行をまとめて保ちません（詳しくは
+[隠れた形の置き場所](./compatibility.ja.md#隠れた形の置き場所) を参照）。
 形の位置は、[規則 1](./printed-form.ja.md#1-記号の横の空白) が決めます。
 Prettier も、文の後に書かれたコメントを、空白 1 つを置いてその行に残します。
 
-[fixture: eventmodeling/hidden-forms/gwt-form-before-text-keeps-line]
+[fixture: eventmodeling/hidden-forms/gwt-form-before-text-split]
 [fixture: eventmodeling/hidden-forms/gwt-form-before-comment-split]
 [fixture: eventmodeling/hidden-forms/gwt-two-forms-split]
 [fixture: eventmodeling/hidden-forms/gwt-form-before-directive-split]
@@ -1628,7 +1632,9 @@ YAML のブロックは、その行を終えます。
 [fixture: eventmodeling/hidden-forms/native-directive-line-break-joined]
 [fixture: eventmodeling/hidden-forms/native-directive-line-break-before-title-kept]
 
-本文境界のほかの形が保つ行は、そのまま保ちます。
+本文境界のほかの形は、
+[隠れた形の置き場所](./compatibility.ja.md#隠れた形の置き場所)
+のとおりに置きます。
 見出しと入れ子の本文で同じ判断を使い、
 項目の移動によって次の整形で外側の開きの保護が失われないようにします。
 
@@ -1726,6 +1732,9 @@ Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 1 行の 2 つの部分の間では、コメントの後ろにも空白を 1 つ置きますが、ドット、
 [型タグ](#type-tags)のバッククォート、
 [データの参照](#data-references)の角括弧の横では、それに接します。
+行で文の前に立つコメントにも、この空白があります。
+整形が文を新しい行に移すときも同じで、
+`/*right*/rf 71` は `/*right*/ rf 71` と印字します。
 `accTitle:` か `accDescr:` の行、
 またはその行のディレクティブに接するコメントも、接したまま残します。
 mermaid.js はそこの空白をアクセシビリティのテキストに読み込むので、
@@ -1739,6 +1748,7 @@ Db も持たないためです（詳しくは
 [同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
 を参照）。
 
+[fixture: eventmodeling/comments/slash-comment-before-frame-kept]
 [fixture: eventmodeling/comments/title-touching-comment-spaced]
 [fixture: eventmodeling/comments/frame-title-touching-comment-spaced]
 [fixture: eventmodeling/comments/acctitle-touching-comment-kept]

@@ -4174,7 +4174,9 @@ Output
 ([hidden-boundaries/header-axis-suffix-output.mmd](../tests/fixtures/radar/hidden-boundaries/header-axis-suffix-output.mmd)):
 
 ```mmd
-radar-beta%%{}%% axis A %%{}%%
+radar-beta
+  %%{}%%
+  axis A %%{}%%
 
   curve c {1}
 ```

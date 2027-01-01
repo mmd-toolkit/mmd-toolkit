@@ -32,6 +32,7 @@ import { findHiddenKeptLines } from "./hidden-forms.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findCommentAfter,
+  findFormsKeepingLines,
   holdsJoiningRegion,
   isFollowedByComment,
   printsSeparatorGapAsSpaces,
@@ -2479,7 +2480,8 @@ function keptByHiddenForm(source: Source, line: number): boolean {
     ])
   }
 
-  return findHiddenKeptLines(source, formsOf(body.body)).joined.has(line)
+  const forms = findFormsKeepingLines(source, formsOf(body.body))
+  return findHiddenKeptLines(source, forms).joined.has(line)
 }
 
 /**

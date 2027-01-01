@@ -100,10 +100,13 @@ Move an ordinary first statement to the next line, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives:
 a [flowchart](./flowchart.md#statements-one-per-line) and an
 [ER diagram](./er.md#statements-one-per-line) print a statement written on the
-line of the header on a line of its own. Global directive contact, hidden
-neighbors and protected lines use their shared rules: a kept header line also
-keeps its domain and item openings on that line. A `;` on the line of the header
-does not by itself keep a statement there (see
+line of the header on a line of its own. A global directive and a hidden form
+between the header and that statement stand as under
+[Global directives](#global-directives) and
+[Where a hidden form stands](./compatibility.md#where-a-hidden-form-stands). A
+protected line uses its shared rules: such a line also keeps its domain and item
+openings on it. A `;` on the line of the header does not by itself keep a
+statement there (see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A spaced colon
 is rejected rather than repaired: `cynefin-beta %%{x}%%:`,
 `cynefin-beta%%{x}%% :`, and `cynefin-beta :` are rejected by every version that
@@ -226,9 +229,11 @@ Db. Keep empty strings, repeated items and multiline strings. An empty string
 and each occurrence of a repeated item stay because deleting an occurrence
 changes the drawing. Removing an empty item or a duplicate changes the drawing.
 Comments, directives, blanks and hidden forms between items leave the sequence
-open. Protected or hidden inline neighbors take precedence; add no closing
-delimiter. The Cynefin grammar has no braces around a domain, and mermaid.js
-rejects braces used as domain delimiters, so no closing delimiter is added.
+open. A hidden form there stands as under
+[Where a hidden form stands](./compatibility.md#where-a-hidden-form-stands), and
+protected lines take precedence; add no closing delimiter. The Cynefin grammar
+has no braces around a domain, and mermaid.js rejects braces used as domain
+delimiters, so no closing delimiter is added.
 
 [corpus fixture: cynefin/gram-domain-braces]
 
@@ -284,9 +289,12 @@ cynefin-beta
 
 Separate ordinary domain/item components that remain on one line by one space. A
 global directive within a printed line is placed as under
-[Global directives](#global-directives), and so are split gaps. Hidden closing
-padding retains its protected text. Where a space would make mermaid.js read a
-`;` it ignores, see [Semicolons](#semicolons).
+[Global directives](#global-directives), and so are split gaps. A hidden form
+between a domain and an item of a line without a `;` stands on a line of its own
+too (see
+[Where a hidden form stands](./compatibility.md#where-a-hidden-form-stands)).
+Hidden closing padding retains its protected text. Where a space would make
+mermaid.js read a `;` it ignores, see [Semicolons](#semicolons).
 
 [fixture: cynefin/component-spacing/domain-hidden-contact]
 
@@ -303,7 +311,9 @@ Output
 
 ```mmd
 cynefin-beta
-  complex%%{!domain-gap}%% "ContactHidden"
+  complex
+    %%{!domain-gap}%%
+    "ContactHidden"
 ```
 
 ### Statements one per line
@@ -360,12 +370,14 @@ Use from --> to with one ordinary space on each side of the whole arrow,
 distinguishing it from the fixed endpoint words. The arrow stands between two
 domain names, so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
 treats it as a mark between two things and prints one space for spaces and tabs
-on each side. Never split the arrow or wrap its components. Hidden named gaps
-keep their source boundaries, and a directive beside the arrow is placed as
-under [Directives](./flowchart.md#directives). A run of spaces and tabs after a
-hidden form is one space, as in `chaotic --> %%{!x}%% confusion`. A gap after a
-hidden form stays where the form would touch what follows it: every version that
-counts rejects a hidden form that touches the domain after the arrow, as in
+on each side. Never split the arrow or wrap its components. A directive beside
+the arrow is placed as under [Directives](./flowchart.md#directives), and a
+hidden form there has one space before it too, as the directive in its place
+has: `chaotic -->%%{!x}%% confusion` is printed
+`chaotic --> %%{!x}%% confusion`. A run of spaces and tabs after a hidden form
+is one space, as in `chaotic --> %%{!x}%% confusion`. A gap after a hidden form
+stays where the form would touch what follows it: every version that counts
+rejects a hidden form that touches the domain after the arrow, as in
 `chaotic --> %%{!x}%%confusion`, and draws otherwise where one touches the
 arrow, as in `chaotic %%{!x}%%--> confusion` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -407,11 +419,15 @@ which is printed as
 [Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
 says, and no rule adds a label where there is none. A whitespace-only transition
 label stays because removing its space changes the SVG; empty and absent labels
-stay as written. Hidden gaps override ordinary spacing. Every version that
-counts draws the label otherwise where the colon touches a hidden form before
-it, as in `chaotic --> confusion %%{!x}%%: "x"`, and rejects a hidden form that
-touches the label after it, as in `chaotic --> confusion : %%{!x}%%"x"`. A
-directive beside the label colon is placed as under
+stay as written. A hidden form beside the colon has one space before it, as a
+directive in its place has, so that the form is not read as a part of the domain
+name or of the colon: `confusion%%{!x}%% : "x"` is printed
+`confusion %%{!x}%% : "x"`, and `confusion :%%{!x}%% "x"` is printed
+`confusion : %%{!x}%% "x"`. Every version that counts draws the label otherwise
+where the colon touches a hidden form before it, as in
+`chaotic --> confusion %%{!x}%%: "x"`, and rejects a hidden form that touches
+the label after it, as in `chaotic --> confusion : %%{!x}%%"x"`. A directive
+beside the label colon is placed as under
 [Directives](./flowchart.md#directives), so a space separates the endpoint name
 from a directive after it instead of joining them as `clear%%{wrap}%%`.
 
@@ -986,8 +1002,8 @@ Domains and items need no visible EOL, so the padding after their hidden forms
 is left out (see
 [Spaces and tabs after a hidden form](./compatibility.md#spaces-and-tabs-after-a-hidden-form)).
 Only the header’s own hidden forms use its ordinary edge-break exception; a
-first statement’s suffix remains its suffix on the header line. Preserve
-multiple suffixes and body forms after visible EOL.
+first statement’s suffix remains its suffix, also where the statement stays on
+the header line. Preserve multiple suffixes and body forms after visible EOL.
 
 [fixture:
 cynefin/hidden-boundaries/boundary-suffix-directive-space-comment-line]
@@ -1061,7 +1077,9 @@ Output
 ([hidden-boundaries/header-inline-domain-item-directive-output.mmd](../tests/fixtures/cynefin/hidden-boundaries/header-inline-domain-item-directive-output.mmd)):
 
 ```mmd
-cynefin-beta complex "A" %%{{x}}%%
+cynefin-beta
+  complex
+    "A" %%{{x}}%%
 ```
 
 [fixture: cynefin/hidden-boundaries/boundary-suffix-directive-spare]

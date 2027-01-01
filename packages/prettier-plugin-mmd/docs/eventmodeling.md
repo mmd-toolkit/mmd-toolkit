@@ -24,13 +24,15 @@ the first statement its line: [wardley](./wardley.md#header),
 [packet](./packet.md#header) print an ordinary first statement on the next line.
 An ordinary first statement moves to the next line also where a hidden form or a
 `;` follows it on the line of the header, since the line break before the
-statement leaves both where they stand. Where a hidden form stands before the
-statement on that line, or a retained prefix or a protected line holds it, the
-shared rules keep the statement there. A first common statement retains its
-original connection: moving it to line start can make identifier win and reject
-the input. Every version of mermaid.js that counts rejects
-`eventmodeling title Heading`, `eventmodeling accTitle: Heading`, and
-`eventmodeling accDescr: Description` with the statement on the next line (see
+statement leaves both where they stand. A hidden form between the header and the
+statement stands as under
+[Where a hidden form stands](./compatibility.md#where-a-hidden-form-stands).
+Where a retained prefix or a protected line holds the statement, the shared
+rules keep it there. A first common statement retains its original connection:
+moving it to line start can make identifier win and reject the input. Every
+version of mermaid.js that counts rejects `eventmodeling title Heading`,
+`eventmodeling accTitle: Heading`, and `eventmodeling accDescr: Description`
+with the statement on the next line (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The spaces and tabs before an `accTitle` or an `accDescr` statement on the
 header line are one space (see [Accessibility lines](#accessibility-lines) and
@@ -1516,12 +1518,14 @@ that it follows, with one space before it, and the clauses and items go on lines
 of their own, as [Gwt clauses and items](#gwt-clauses-and-items) says. That
 holds also where the form ends the line of `gwt 01` or of a clause keyword.
 Comments, directives, and other such forms may follow that form. A hidden form
-that a statement follows on its line keeps that line whole.
+that a statement follows on a line without a `;` holds no line together either
+(see
+[Where a hidden form stands](./compatibility.md#where-a-hidden-form-stands)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves the form
 behind its text, as Prettier keeps a comment that is written after a statement
 on that line, one space after it.
 
-[fixture: eventmodeling/hidden-forms/gwt-form-before-text-keeps-line] [fixture:
+[fixture: eventmodeling/hidden-forms/gwt-form-before-text-split] [fixture:
 eventmodeling/hidden-forms/gwt-form-before-comment-split] [fixture:
 eventmodeling/hidden-forms/gwt-two-forms-split] [fixture:
 eventmodeling/hidden-forms/gwt-form-before-directive-split] [fixture:
@@ -1540,9 +1544,10 @@ YAML block ends its line.
 [fixture:
 eventmodeling/hidden-forms/native-directive-line-break-before-title-kept]
 
-The other forms at authored body boundaries keep their line. The header and
-nested bodies share that decision so moving an item cannot remove an enclosing
-opening's protection on the next formatting.
+Every other form at an authored body boundary stands as under
+[Where a hidden form stands](./compatibility.md#where-a-hidden-form-stands). The
+header and nested bodies share that decision, so that moving an item cannot
+remove an enclosing opening's protection on the next formatting.
 
 A hidden form that follows the `}` of a description block over several lines on
 its line stays on that line: in `eventmodeling accDescr {A`, a line break, and
@@ -1637,16 +1642,19 @@ Prettier prints `x = 1;// c` as `x = 1; // c`. A comment after the dot of a
 [qualified name](#qualified-names) stays touching the dot. Between two parts on
 one line, a comment has one space after it too, but beside a dot, a backquote of
 a [type tag](#type-tags), and a bracket of a [data reference](#data-references),
-which it touches. A comment that touches an `accTitle:` or an `accDescr:` line,
-or a directive on such a line, stays touching too: mermaid.js reads a space
-there into the accessibility text, which changes the `<title>` or the `<desc>`
-of the figure, as a space before a directive does (see
+which it touches. A comment before a statement on its line has that space too,
+also where formatting moves the statement to a new line: `/*right*/rf 71` is
+printed `/*right*/ rf 71`. A comment that touches an `accTitle:` or an
+`accDescr:` line, or a directive on such a line, stays touching too: mermaid.js
+reads a space there into the accessibility text, which changes the `<title>` or
+the `<desc>` of the figure, as a space before a directive does (see
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)).
 A comment that touches a `title` line has the space: eventmodeling draws no
 title, and the Db holds none (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
-[fixture: eventmodeling/comments/title-touching-comment-spaced] [fixture:
+[fixture: eventmodeling/comments/slash-comment-before-frame-kept] [fixture:
+eventmodeling/comments/title-touching-comment-spaced] [fixture:
 eventmodeling/comments/frame-title-touching-comment-spaced] [fixture:
 eventmodeling/comments/acctitle-touching-comment-kept] [fixture:
 eventmodeling/comments/accdescr-touching-comment-kept] [fixture:
