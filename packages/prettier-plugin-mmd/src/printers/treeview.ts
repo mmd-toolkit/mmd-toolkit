@@ -4,6 +4,7 @@ import type { Node, Range, Token, TreeviewDiagram } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
 import {
+  findDroppedDescriptionLineEnd,
   keptLinesOfBlock,
   openingLine,
   printBlock,
@@ -414,6 +415,11 @@ export function printTreeview(
         semicolonFollowers.has(line.item) &&
         !keptRules.joined.has(lineStartOf(source, line.range[0])),
       lineEndStatementOf: (line) => line.item,
+      // A unit here is a line, so the statement that it holds is asked
+      // (docs/compatibility.md, Whitespace at the end of a line of a
+      // description block).
+      writtenReplacements: (line) =>
+        findDroppedDescriptionLineEnd(source, line.item),
       printedEnd: (line) =>
         layouts.get(line) === undefined
           ? line.range[1]

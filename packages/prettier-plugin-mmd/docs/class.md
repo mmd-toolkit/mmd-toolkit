@@ -467,13 +467,26 @@ A directive in the gap is placed as under [Directives](#directives).
 
 [fixture: whitespace-between-tokens/annotation-beside-directive-runs]
 
+A U+2028 or U+2029 before the `<<` of an annotation, before the `{` of a class
+or a namespace, or before the first `~` of a generic type is printed as spaces
+and tabs are there, in a gap with no directive and except where
+[Line separators](./sequence.md#line-separators) keeps it: every version that
+counts that accepts the text draws the same figure with the character and
+without it, so `class A`, U+2028, and `~T~` is printed `class A~T~`.
+
+[test: U+2029 between a class name and its generic type] [test: U+2028 between a
+class name and an empty generic type] [test: U+2028 between a class name and its
+generic type in a relation] [test: U+2028 before the `<<` of a class annotation]
+[test: U+2029 before the `{` of an empty class body] [test: U+2028 before the
+`{` of a class body] [test: U+2028 before the `{` of a namespace] [test: U+2028
+before the `<<` of a class annotation on a line that the line rule reads by its
+separators] [test: U+2028 before the `{` of a class after a label that holds
+direction] [test: U+2028 and a directive before a generic type]
+
 The annotation line in a body is not an annotation of this kind: it stays as
 written because every version that counts draws different text and geometry
 without its inner margins (see [Member lines](#member-lines) and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A U+2028 or U+2029 stays where it is.
-
-[test: U+2028 before the `<<` of a class annotation]
 
 The rest of this holds for a label in brackets, and the words of `note for`,
 `click`, `style`, and `cssClass` statements.
@@ -1543,13 +1556,16 @@ example is written as strings, in which `\n` is a line break:
 
 [fixture: labels/blank-kept] [fixture: labels/blank-tab-kept]
 
-On a line that holds a `;`, whether whitespace follows the `:` of a label is
-kept as written. The line rule of mermaid.js ignores the last `;` of a line
-where the text `style` comes before a `:` that is followed by text without
+On a line that holds a `;` that stays, whether whitespace follows the `:` of a
+label is kept as written. The line rule of mermaid.js ignores the last `;` of a
+line where the text `style` comes before a `:` that is followed by text without
 whitespace up to a `#` (see
 [Statements one per line](./flowchart.md#statements-one-per-line)).
-`styleA fill:#f00;` adds the member `#f00` to the class `styleAfill`, and a
-space after the `:` would make the `;` part of the member.
+`styleA fill:#f00;%%{x}%%` adds the member `#f00` to the class `styleAfill`, and
+a space after the `:` would make the `;` part of the member. A `;` that the rule
+ignores at the end of a line is left out, and the label is then spaced as any
+other: `mystyle --> B :#z;` is printed `mystyle --> B : #z` (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: labels/semicolon-line-kept] [fixture:
 labels/semicolon-line-with-directive-kept] [fixture:
@@ -1560,7 +1576,7 @@ Input
 
 ```mmd
 classDiagram
-styleA fill:#f00;
+styleA fill:#f00;%%{x}%%
 styleA fill: #f00;
 ```
 
@@ -1569,7 +1585,7 @@ Output
 
 ```mmd
 classDiagram
-  styleA fill :#f00;
+  styleA fill :#f00;%%{x}%%
   styleA fill : #f00;
 ```
 
@@ -1580,18 +1596,23 @@ and put one space before a nonempty return type.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these gaps for
 spaces and tabs (see
 [Class labels and member lines](./compatibility.md#class-labels-and-member-lines)).
-The one space after a visibility mark stays, since it is part of the name. A
-directive in a method stays where it is, and the gaps beside it are formatted as
-the gaps beside the parts of the method are. A directive in a gap that starts
-with a tab after the visibility mark is read as part of that gap:
-`+\t%%{x}%%m()` is printed `+%%{x}%%m()`, and `+\t%%{x}%%(a)`, without a name,
-stays. Where spaces stand between the mark and a directive, both are part of the
-name, and the gaps beside the directive stay as written, as in
-`+   %%{x}%%   pay()`. Methods with ignored text, physical or Unicode line
-separators, also inside a directive, or a protected semicolon line retain their
-complete source, as attributes with a directive do.
+The one space after a visibility mark stays, since it is part of the name. Where
+spaces and tabs that start with a space are all that stands between the mark and
+the `(` of a method, mermaid.js reads them as a name of one space, so one space
+is printed: `+   (a)` is printed `+ (a)`. A directive in a method stays where it
+is, and the gaps beside it are formatted as the gaps beside the parts of the
+method are. A directive in a gap that starts with a tab after the visibility
+mark is read as part of that gap: `+\t%%{x}%%m()` is printed `+%%{x}%%m()`, and
+`+\t%%{x}%%(a)`, without a name, stays. Where spaces stand between the mark and
+a directive, both are part of the name, and the gaps beside the directive stay
+as written, as in `+   %%{x}%%   pay()`. Methods with ignored text, physical or
+Unicode line separators, also inside a directive, or a protected semicolon line
+retain their complete source, as attributes with a directive do.
 
 [fixture: member-lines/method-padding] [fixture:
+member-lines/method-without-a-name-spaces-collapsed] [test: visibility marks: a
+space and a no-break space before a method without a name] [fixture:
+member-lines/method-parenthesis-in-name-after-blanks] [fixture:
 member-lines/method-values-and-classifiers-runs-kept] [fixture:
 member-lines/method-directive-formatted] [fixture:
 member-lines/method-directive-after-tab-formatted] [fixture:
@@ -1797,15 +1818,18 @@ generic-types/whitespace-before-collapsed-inside-kept] [fixture:
 generic-types/empty-kept]
 
 The first `~` of a generic type touches the name before it, whatever whitespace
-was written there: `class A ~T~` is printed `class A~T~`, and `A ~T~ --> B ~U~`
-is printed `A~T~ --> B~U~`. The whitespace between the name and the `~` is not
-in the Db. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no
-space before the opening mark of type arguments for spaces and tabs, as Prettier
-prints `Array <string>` as `Array<string>`.
+was written there, also where nothing stands between its two `~`: `class A ~T~`
+is printed `class A~T~`, `A ~T~ --> B ~U~` is printed `A~T~ --> B~U~`, and
+`class A ~~` is printed `class A~~`. The whitespace between the name and the `~`
+is not in the Db. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives no space before the opening mark of type arguments for spaces and tabs, as
+Prettier prints `Array <string>` as `Array<string>`.
 
 [fixture: generic-types/touches-name] [fixture: generic-types/touches-name-tab]
-[fixture: generic-types/whitespace-before-collapsed-inside-kept] [test: U+2029
-between a class name and its generic type]
+[fixture: generic-types/whitespace-before-collapsed-inside-kept] [fixture:
+generic-types/empty-touches-name] [fixture:
+generic-types/tilde-in-name-touches-name] [test: U+2029 between a class name and
+its generic type] [test: U+2028 between a class name and an empty generic type]
 
 Input
 ([generic-types/kept-input.mmd](../tests/fixtures/class/generic-types/kept-input.mmd)):
@@ -2179,36 +2203,42 @@ none of `_blank`, `_parent`, `_self`, `_top`, `accDescr`, `accTitle`, `call`,
 of its own where they stand as a name. A name of two words (`` `A B` ``) is the
 two words joined without the space, so it keeps its backquotes, as does a name
 with another character (`` `a-b` ``, `` `Animal Class!` ``, `` `é` ``) and a
-name on a line that holds a comment or a directive, except one that starts after
-a U+2028 or U+2029, which the printer puts on a line of its own
-(`` class `A_Car` ``, the character, and `%% c` is printed `class A_Car` and the
-comment on the next line), and so does the text of a body after its `{`, which
-the printer puts on lines of its own: ``class `Alpha` {Word %% c}`` is printed
-`class Alpha {` and `Word %% c` on the next lines, while a name inside the body
-keeps its backquotes on a line that holds `%%` text, as in ``+x(`B`) %% c``.
+name on a line that holds a `;`, such as ``note for `A` "a;b"``. A comment or a
+directive beside a name does not keep its backquotes, since mermaid.js reads the
+name the same there: `` `B` --> C %% note `` is printed `B --> C %% note`. A
+comment that touches the name does not keep them either: ``A --> `B`%% note`` is
+printed `A --> B %% note`. An unclosed directive that the name touches keeps
+them, since without them the name would be part of its argument. Backquotes in
+the text of a member are characters of that text and stay, as in ``+x(`B`)``.
 
 [fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted] [fixture:
-quotes/name-in-a-body-line-with-a-comment-mark-as-written]
+quotes/name-in-a-body-line-with-a-comment-mark-as-written] [fixture:
+quotes/name-before-a-comment-on-its-line-unquoted] [fixture:
+quotes/names-beside-comments-unquoted] [fixture:
+quotes/names-beside-empty-comments-unquoted] [fixture:
+quotes/names-beside-directives-unquoted] [fixture:
+quotes/names-touching-unclosed-directives-kept] [fixture:
+quotes/names-beside-unclosed-directives-unquoted]
 
 A line here is a written one, cut where the printer starts another line. The
 printer keeps the statements of a written line together where it holds a `;` of
 its own, an empty description block, or a member that starts with `%%` after its
-`{`, and such a line is judged whole: ``accDescr %%{init: {}}%% {} class `A` ``
-keeps its backquotes. On another line, a name after the `{` of a body is judged
+`{`, and such a line is judged whole: ``namespace N[";"] { class `A` }`` keeps
+the backquotes of `A`. On another line, a name after the `{` of a body is judged
 from that `{`, and a name after directives that go on a line of their own (see
 [Directives between two statements](./compatibility.md#directives-between-two-statements))
-from its own line: ``namespace `A` { %%{init: {}}%% class `B` }`` is printed
-with `%%{init: {}}%%` and `class B` on two lines inside the namespace. A name
-before a `{` is judged up to that `{`: ``class `A` { %%{init: {}}%% }`` is
-printed `class A { %%{init: {}}%% }`. The directives between a name inside a
-body and the `}` of that body are printed on a line of their own, so that name
-keeps no backquotes for them. A `}` that closes no body, such as one of a type
-argument, ends no line: ``class `A`~}~ %%{init: {}}%%`` keeps its backquotes.
+from its own line: ``namespace `A` { %%{init: {"x": ";"}}%% class `B` }`` is
+printed with `%%{init: {"x": ";"}}%%` and `class B` on two lines inside the
+namespace. A name before a `{` is judged up to that `{`:
+``class `A` { %%{init: {"x": ";"}}%% }`` is printed
+`class A { %%{init: {"x": ";"}}%% }`. The directives between a name inside a
+body and the `}` of that body are printed on a line of their own, so a `;` in
+them does not keep the backquotes of that name.
 
-[fixture: quotes/name-before-a-body-with-a-member-of-a-comment-mark-kept]
+[fixture: quotes/name-before-a-body-with-a-member-of-a-comment-mark-unquoted]
 [fixture: quotes/name-after-a-namespace-brace-and-a-directive] [fixture:
 quotes/name-before-a-body-with-only-a-directive] [fixture:
-quotes/name-before-a-type-argument-brace-kept] [fixture:
+quotes/name-before-a-type-argument-brace-unquoted] [fixture:
 quotes/name-before-a-namespace-brace-with-a-directive] [fixture:
 quotes/name-after-a-namespace-brace-with-a-semicolon-kept] [fixture:
 quotes/name-after-an-empty-description-block-and-a-directive-kept] [fixture:
@@ -2223,10 +2253,10 @@ a line `TB --> C` keeps its backquotes.
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
 [fixture: quotes/names-next-to-a-direction-line] [fixture:
-quotes/names-on-a-kept-line-as-written] [test: U+2028 and a comment after a name
-in backquotes] [test: U+2028, a directive, and a comment after a name in
-backquotes] [test: U+2028, a directive, and a body with a comment after a name
-in backquotes]
+quotes/names-beside-comments-and-directives-unquoted] [test: U+2028 and a
+comment after a name in backquotes] [test: U+2028, a directive, and a comment
+after a name in backquotes] [test: U+2028, a directive, and a body with a
+comment after a name in backquotes]
 
 A name keeps its backquotes too where the `accDescr` of an empty description
 block or the `href` of a click statement touches it, since without them the word
@@ -2249,8 +2279,7 @@ without them:
   `namespace` and in the body of a namespace.
 - `accTitle` and `accDescr` before a `:`, and `call` where no `~` touches the
   printed name, with the same exceptions as `style`. The printer puts no space
-  before the `~` of a generic type, and keeps whether whitespace is written
-  before two `~` with nothing between them.
+  before the first `~` of a generic type.
 - Outside the body of a namespace, a word that ends with `direction` where the
   next text starts with `TB`, `BT`, `RL`, or `LR` as written, and a word that
   starts with one of these where the printed text before it ends with
@@ -2986,8 +3015,8 @@ joining its lines cannot change which `;` the line rule ignores: a `;` does not
 keep them from being joined. The first line of a direction statement can hold a
 `;` before its end, as said above, so its line break stays where one line would
 change which `;` the line rule ignores: `style:#a direction;`, a line break, and
-`LR style:#b x;` stays on two lines. The colon after `accTitle` or `accDescr`
-gives a key its value, so
+`LR style:#b x;%%{x}%%` stays on two lines. The colon after `accTitle` or
+`accDescr` gives a key its value, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) joins an ordinary
 next-line value with one space after that colon. A `;` inside the value remains
 part of it.
@@ -3119,8 +3148,10 @@ A line with `direction` and a value is a direction line wherever the statement
 context reads it (the first rule of that context, tried at the start of every
 line): in a body, `direction LR` is a member line, and in a namespace body it is
 rejected. mermaid.js does not read the text before `direction` and after the
-value. That text is kept as written; the whitespace between it and `direction`,
-and between `direction` and the value, becomes one space, following
+value. A run of spaces and tabs inside that text is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+and the whitespace between it and `direction`, and between `direction` and the
+value, becomes one space, following
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)'s one space for
 spaces and tabs on each side of a keyword between two things and between a
 keyword and what it takes, and text that touches the value keeps touching it.
@@ -3363,11 +3394,9 @@ spaces at the start of those lines change, as
   [Member lines](#member-lines));
 
 - the whitespace after the `:` of a label of only whitespace, and whether
-  whitespace follows the `:` of a label on a line that holds a `;`;
+  whitespace follows the `:` of a label on a line that holds a `;` that stays;
 
 - a line of only whitespace after the comment of a statement, as one space;
-
-- the text of a direction line before `direction` and after its value;
 
 - a statement protected by a semicolon line or a joining comment region, apart
   from the part of a block's opening line that

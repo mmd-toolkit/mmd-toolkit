@@ -1461,20 +1461,18 @@ semicolons/match-across-domains]
 
 When a space between two items on a later line of a domain statement would break
 this match, keep the two items together. If they stand on the last line of the
-statement, its line breaks, indentation and spacing also stay as written, except
-that its first line takes the indentation of the body. For example,
-`"style:""#line;"` at the first column below `complex` stays at the first
-column. If the items on the next line are indented, keep that indentation and
-the spacing on the first line, as in `complex   "plain""next"`. If more items
-follow on a later line, the two items share a line with what follows them on
-their line. The items on later lines follow
-[Domains and items](#domains-and-items). For example, `"after"   "next"` splits
-across two lines. Where the last line of the same statement holds one item with
-a `;`, or its items stay together under
+statement, its line breaks and spacing also stay as written. Its lines take the
+indentation of a domain's items, one level deeper than the domain line. For
+example, `"style:""#line;"` at the first column below `complex` is indented
+there, and `complex   "plain""next"` keeps its spacing. If more items follow on
+a later line, the two items share a line with what follows them on their line.
+The items on later lines follow [Domains and items](#domains-and-items). For
+example, `"after"   "next"` splits across two lines. Where the last line of the
+same statement holds one item with a `;`, or its items stay together under
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-), every later line
-stays as written, without indentation: `"after"   "next"` before a last line
-`"tail;"` is not split. The two items of a last line `"a" "b;"` are printed on
-two lines, and the lines before it follow the rules above.
+stays as written apart from its indentation: `"after"   "next"` before a last
+line `"tail;"` is not split. The two items of a last line `"a" "b;"` are printed
+on two lines, and the lines before it follow the rules above.
 
 [fixture: semicolons/later-lines-before-second-semicolon] [fixture:
 semicolons/later-line-with-second-semicolon] [fixture:
@@ -1498,9 +1496,11 @@ description-blocks/directive-touching-block] [fixture:
 description-blocks/spaces-before-item-touching-directive-kept] [fixture:
 description-blocks/class-def-match-needs-contact]
 
-The first protected line uses its body depth, including item depth; content and
-later columns remain written. Count segments as Mermaid reads them, including
-directives and comment-region joins. Cynefin has no grammatical semicolon, so
+The first protected line uses its body depth, including item depth; its content
+remains written. The later lines of a statement that a `;` keeps as written are
+indented as [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)
+says. Count segments as Mermaid reads them, including directives and
+comment-region joins. Cynefin has no grammatical semicolon, so
 verbatimStyleLines is false: ordinary style/classDef word lines still format.
 Where another `;` stands on the line, deleting a selected semicolon changes the
 drawing, since the line rule of mermaid.js then ignores the other one. Its
