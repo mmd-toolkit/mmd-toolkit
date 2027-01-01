@@ -21676,7 +21676,9 @@ below says so. That is the case on a line that holds
   printed `A["style:#x"] ;; B`. Every `;` stays, and so do the text of each part
   and the line breaks. These stay as written too:
 
-  - the whitespace around a `;` that no statement follows on the line;
+  - the whitespace around a `;` that no statement follows on the line, except
+    what [Whitespace at the end of a style](#whitespace-at-the-end-of-a-style)
+    drops;
   - a gap between two statements that holds a comment, a directive, or a
     whitespace character other than a space and a tab, or that follows a
     `style`, `classDef`, or `linkStyle` statement, since the whitespace before

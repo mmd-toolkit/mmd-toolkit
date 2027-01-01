@@ -1920,10 +1920,11 @@ in `A;%%x`, `A; %%x`, and `accDescr {y}%%z`, starts no comment in mermaid.js,
 with or without whitespace before it: it is the start of a text, a vertex `%%x`.
 Moving it to a line of its own changes the drawing in every version that counts,
 so the line keeps its tokens as written, and the statement does not move to a
-line of its own. On a line that also holds an ignored `;` next to another `;`,
-the gaps that [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)
-names are still printed (see
+line of its own (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+On a line that also holds an ignored `;` next to another `;`, the gaps that
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) names are still
+printed.
 
 [fixture: statements-one-per-line/glued-percent-after-label-kept] [fixture:
 statements-one-per-line/percent-token-after-whitespace-kept] [fixture:
@@ -4812,7 +4813,7 @@ link-label-form/swimlane-directive-after-arrow-in-line-rule-kept] [fixture:
 link-label-form/swimlane-directive-after-arrow-in-line-rule-to-pipes] [fixture:
 link-label-form/swimlane-two-spaces-before-directive-in-line-rule-to-pipes]
 
-On a line printed as written, no run becomes one space. The link keeps its
+In a statement printed as written, no run becomes one space. The link keeps its
 written form if mermaid.js reads more than one whitespace character between the
 closing arrow and the node. Directives, the whitespace an unclosed directive
 takes after it, and the `;` that the line rule ignores do not count.

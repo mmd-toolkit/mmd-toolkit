@@ -1739,13 +1739,10 @@ export function printBlock<Statement extends Positioned>(
    * stretch keeps as written stays, as does the one after a style.
    */
   function findGapsBetweenKeptStatements(
-    stretch: Stretch,
     covered: readonly Statement[],
-    followsOpening: boolean,
   ): ReadonlyMap<Statement, { range: Range; text: string }> {
     const found = new Map<Statement, { range: Range; text: string }>()
     if (rules.layoutOf === undefined) return found
-    const separated = findSeparatedStatements(stretch, covered, followsOpening)
     for (const [index, statement] of covered.entries()) {
       const previous = covered[index - 1]
       if (previous === undefined) continue
@@ -1758,7 +1755,6 @@ export function printBlock<Statement extends Positioned>(
         ![...source.text.slice(from, to)].every(
           (character) => character === ";" || isSpaceOrTab(character),
         ) ||
-        separated.has(statement) ||
         // The whitespace before the `;` after a style is part of its value.
         isStyleOrClassDef(previous) ||
         rules.writtenGapBefore?.(statement) === true ||
@@ -2133,11 +2129,7 @@ export function printBlock<Statement extends Positioned>(
         last === undefined ? stretch.end : rules.printedEnd(last)
       let written = ""
       let position = stretch.start
-      const between = findGapsBetweenKeptStatements(
-        stretch,
-        covered,
-        followsOpening,
-      )
+      const between = findGapsBetweenKeptStatements(covered)
       for (const statement of covered) {
         const before = between.get(statement)
         if (before !== undefined) {

@@ -1271,9 +1271,10 @@ option changes the drawing.
 [fixture: whitespace-between-tokens/class-ids-line-break-and-directive]
 
 A directive in the gap after the `,` is placed as under
-[Directives](#directives), and a `;` that the line rule ignores keeps its line
-as written. `style A fill:#f00;;` stays, since some of the versions of
-mermaid.js that count draw different structure and style for
+[Directives](#directives). The gap is printed so on a line that holds a `;` that
+the line rule ignores next to another `;` too: `class A,B   style:#x;;` is
+printed `class A, B style:#x;;`. `style A fill:#f00;;` stays, since some of the
+versions of mermaid.js that count draw different structure and style for
 `style A fill: #f00;;` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
