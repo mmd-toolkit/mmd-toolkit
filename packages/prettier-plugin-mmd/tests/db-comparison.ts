@@ -219,7 +219,12 @@ function restoreByDiagramType(
     )
     restored(
       "compatibility.md#texts-after-a-keyword-that-are-drawn-the-same",
-      keywordTextDbForFormattingComparison(before, compared, type),
+      keywordTextDbForFormattingComparison(
+        before,
+        compared,
+        type,
+        beforeSource,
+      ),
     )
     restored(
       "eventmodeling.md#description-blocks",
@@ -299,7 +304,12 @@ function restoreByDiagramType(
   if (keywordTextDiagramTypes.has(type))
     restored(
       "compatibility.md#texts-after-a-keyword-that-are-drawn-the-same",
-      keywordTextDbForFormattingComparison(before, compared, type),
+      keywordTextDbForFormattingComparison(
+        before,
+        compared,
+        type,
+        beforeSource,
+      ),
     )
   if (type === "gantt" || type === "journey")
     restored(

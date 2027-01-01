@@ -545,6 +545,10 @@ mermaid.js はコロンの後に 1 文字を要求します。
 行を書かれたまま印字します。
 ディレクティブを始めない `%%` はデータなので、
 `A:   %% e` は `A: %% e` と印字します。
+閉じたディレクティブがコロンに接し、行の後ろに空白、タブ、
+ディレクティブしかないときは、ディレクティブの前にその 1 文字の空白を置きます。
+行末に空白のある `A:%%{x}%%` は `A: %%{x}%%` と印字し、
+数える版はすべて同じに描きます。
 
 [fixture: task-data/whitespace-only-data]
 [fixture: task-data/whitespace-only-data-then-comment]
@@ -552,6 +556,7 @@ mermaid.js はコロンの後に 1 文字を要求します。
 [fixture: task-data/whitespace-only-data-then-unclosed-directive-kept]
 [fixture: task-data/whitespace-only-data-then-percent-text]
 [fixture: task-data/whitespace-then-comment-mark-in-score-kept]
+[fixture: task-data/whitespace-only-data-after-a-directive]
 
 空白だけのデータが、空白でもタブでもない文字（改行なし空白、U+3000、U+2028、
 U+2029 など）を持つときは、コロンの後に空白 1 つを印字します。
