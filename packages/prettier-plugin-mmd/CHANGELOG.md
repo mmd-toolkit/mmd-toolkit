@@ -290,11 +290,21 @@
   a line of its own, or that mermaid.js 10.9.8 would draw differently because a
   subgraph is named `;`.
 
+  > **NOTE:**\
+  > Overturned in the next release: where no subgraph or flow has the id `;`,
+  > such a line is formatted where only a `;` that nothing is drawn for would be
+  > lost, and in `swimlane` and `agentflow-beta` also where one would be added.
+
 - [#781](https://github.com/mmd-toolkit/mmd-toolkit/pull/781) [`bf99761`](https://github.com/mmd-toolkit/mmd-toolkit/commit/bf9976163e2290e7f95b623f15f26812d97b4884) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep `fill:#f00,stroke:red` as written in `flowchart`, `swimlane`, and
   `agentflow-beta` diagrams where printing `fill: #f00, stroke: red` would make
   the last `;` of `accDescr {};` after `subgraph s;`, `flow s;`, or a nested `end`
   an extra member of a subgraph or a flow, or where mermaid.js 10.9.8 would draw
   it differently because a subgraph is named `;`.
+
+  > **NOTE:**\
+  > Overturned in the next release: in `swimlane` and `agentflow-beta` diagrams
+  > where no subgraph or flow has the id `;`, it is printed
+  > `fill: #f00, stroke: red` there too.
 
 - [#772](https://github.com/mmd-toolkit/mmd-toolkit/pull/772) [`8c3635c`](https://github.com/mmd-toolkit/mmd-toolkit/commit/8c3635c8547fce8e549b9ee9d0643a7df3a620da) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep the blank line after a statement on the header line, or the space at the
   end of a line, when an ignored `;` or a directive follows a hidden form.
@@ -429,6 +439,11 @@
   its own line, or leaving out a `;` after it, lost a `;` that mermaid.js lists in
   a `subgraph` or a `flow`: `s["style:#y;"];; %%{init: {}}%% end;` in a `subgraph`
   is now kept on one line.
+
+  > **NOTE:**\
+  > Overturned in the next release: where no subgraph or flow has the id `;`,
+  > `end` moves to its own line there, since nothing is drawn for the `;` that is
+  > lost.
 
 - [#781](https://github.com/mmd-toolkit/mmd-toolkit/pull/781) [`bf99761`](https://github.com/mmd-toolkit/mmd-toolkit/commit/bf9976163e2290e7f95b623f15f26812d97b4884) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix a `sequenceDiagram` block where moving `end` to its own line lost the `;` of
   a value: `accDescr {style:#x;} end;` in a `loop` is now kept on one line.
@@ -712,6 +727,10 @@
   the block with the header where moving it would add that member, and still
   prints `subgraph "S"accDescr {}` as `subgraph S` with the block below it.
 
+  > **NOTE:**\
+  > Overturned in the next release: in a `swimlane` diagram where no subgraph has
+  > the id `;`, `subgraph S` is printed with the block below it again.
+
 - [#877](https://github.com/mmd-toolkit/mmd-toolkit/pull/877) [`a451150`](https://github.com/mmd-toolkit/mmd-toolkit/commit/a451150ea6cab8767af89ef2dc1178ad8c2f5716) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Drop the spaces and tabs at the end of the last line of an `accDescr` text also
   where a directive line follows it inside a `subgraph` or an `agentflow` `flow`
   or `global` body, or a comment line inside a `subgraph`: there, `a  ` before
@@ -985,6 +1004,11 @@
   directive stands before it too: `radar-beta%%{wrap}%%:` becomes
   `radar-beta %%{wrap}%%`. Since 0.6.0 the colon had been left out right after the
   header word only, so the same diagram came out in two forms.
+
+  > **NOTE:**\
+  > Overturned in the next release: a form such as `%%{!x}%%` written apart from
+  > the directive keeps one space from it where the colon is left out, as in
+  > `radar-beta %%{x}%% %%{!x}%%`.
 
 - [#633](https://github.com/mmd-toolkit/mmd-toolkit/pull/633) [`68fe153`](https://github.com/mmd-toolkit/mmd-toolkit/commit/68fe153471858936908dd3648472db9ba4ad4d95) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Drop a `;` that mermaid.js ignores after the `}` or the `end` of a block, and in
   a `style` or `classDef` line before a directive or a U+2028 (in an ER diagram,

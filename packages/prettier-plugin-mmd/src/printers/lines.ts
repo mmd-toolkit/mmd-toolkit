@@ -14,6 +14,7 @@ import {
   findCoveringRange,
   findFirstIndex,
   findTokenAt,
+  findTokenEndingBefore,
   findTokensBetween,
   findTriviaAt,
   isSpaceOrTab,
@@ -22,7 +23,7 @@ import {
 } from "./source.ts"
 import { writtenWithRespellings } from "./spelling.ts"
 
-const { align, hardline, indent, literalline, markAsRoot } = builders
+const { align, dedent, hardline, indent, literalline, markAsRoot } = builders
 const { mapDoc, replaceEndOfLine } = utils
 
 /** One printed line. */
@@ -266,16 +267,28 @@ export function printAtWrittenColumns(
  * The lines of `written`, the text printed for `[start, end)`, which stays as
  * written. The later lines of one statement that a `;` keeps take the
  * indentation of a statement over lines (docs/compatibility.md, "A line that a
- * `;` ends").
+ * `;` ends"). The `}` of an empty description block takes the level of the line
+ * with its `{`, and no empty line stays between the two
+ * (docs/compatibility.md, Description block indentation). `followsOpening`
+ * says that the first line is the rest of the line that opens a block, which
+ * stands one level outside the lines of the block.
  */
 export function printWrittenLines(
   source: Source,
   start: number,
   end: number,
   written: string,
+  followsOpening = false,
 ): Doc {
   const statementEnd = findEndOfSemicolonStatement(source, start, end)
-  if (statementEnd === undefined) return replaceEndOfLine(written)
+  // A `;` keeps one statement alone, which is no description block and holds
+  // none.
+  if (statementEnd === undefined) {
+    const blocks = readEmptyBlockLines(source, start, end)
+    return blocks.levelLines.size === 0
+      ? replaceEndOfLine(written)
+      : printWithBlockClosers(written.split("\n"), blocks, followsOpening)
+  }
   const [first, ...later] = written.split("\n")
   let lineBreak = source.text.indexOf("\n", start)
   let previous = withoutTrailingBlanks(source, first, lineBreak)
@@ -342,6 +355,135 @@ export function printWrittenLines(
     levels.push(level)
     previous = line
     lineBreak = nextBreak
+  }
+  return parts
+}
+
+/** The lines of a text that its empty description blocks over lines concern. */
+interface EmptyBlockLines {
+  /** For the line of each `}`, the line whose level it takes. */
+  readonly levelLines: ReadonlyMap<number, number>
+  /** The lines between the two braces of a block. */
+  readonly linesBetween: ReadonlySet<number>
+}
+
+/**
+ * The empty description blocks over lines whose braces both stand in
+ * `[start, end)`, by the numbers of the lines of that range. A `}` takes the
+ * level of the line of its `{`, or of the line that started it where it goes on
+ * inside a token or a comment, or the level that this line takes where it holds
+ * the `}` of another block.
+ */
+function readEmptyBlockLines(
+  source: Source,
+  start: number,
+  end: number,
+): EmptyBlockLines {
+  // The blocks stand in source order and apart, so those of the range are
+  // next to each other.
+  const all = findEmptyBlocks(source)
+  const blocks = all.slice(
+    findFirstIndex(all, ([open]) => open >= start),
+    findFirstIndex(all, ([, close]) => close >= end),
+  )
+  const levelLines = new Map<number, number>()
+  const linesBetween = new Set<number>()
+  if (blocks.length === 0) return { levelLines, linesBetween }
+  const lineBreaks: number[] = []
+  for (let at = start; at < end; at++)
+    if (source.text[at] === "\n") lineBreaks.push(at)
+
+  /** The number of the line of the range that holds `offset`. */
+  function lineOf(offset: number): number {
+    return findFirstIndex(lineBreaks, (at) => at >= offset)
+  }
+
+  for (const [open, close] of blocks) {
+    let at = open
+    let lineBreak = source.text.lastIndexOf("\n", at)
+    while (lineBreak >= start) {
+      const covering = findCoveringStart(source, lineBreak)
+      if (covering === undefined) break
+      at = covering
+      lineBreak = source.text.lastIndexOf("\n", at)
+    }
+    const line = lineOf(at)
+    const closeLine = lineOf(close)
+    levelLines.set(closeLine, levelLines.get(line) ?? line)
+    for (let between = lineOf(open) + 1; between < closeLine; between++)
+      linesBetween.add(between)
+  }
+  return { levelLines, linesBetween }
+}
+
+/** The blocks that `findEmptyBlocks` finds in each source. */
+const emptyBlocks = new WeakMap<Source, readonly Range[]>()
+
+/**
+ * The offsets of the `{` and the `}` of each description block that holds only
+ * spaces, tabs, and line feeds, over more than one line, in source order.
+ */
+function findEmptyBlocks(source: Source): readonly Range[] {
+  let found = emptyBlocks.get(source)
+  if (found === undefined) {
+    const blocks: Range[] = []
+    walk(source.root.body, ({ type, range }) => {
+      if (!type.endsWith("AccDescrBlockStatement")) return
+      const close = range[1] - 1
+      const brace = findTokenEndingBefore(source, close)
+      if (source.text[close] !== "}" || brace?.type !== "Punctuator") return
+      const inside = source.text.slice(brace.range[1], close)
+      if (
+        inside.includes("\n") &&
+        [...inside].every((character) => " \t\n".includes(character))
+      )
+        blocks.push([brace.range[0], close])
+    })
+    found = blocks.sort(([first], [second]) => first - second)
+    emptyBlocks.set(source, found)
+  }
+  return found
+}
+
+/**
+ * `lines`, each at its source column but for the `}` of an empty description
+ * block, which takes the level of another line (see `EmptyBlockLines`): the
+ * level of the first line, or the column of a later one. `followsOpening` is as
+ * for `printWrittenLines`.
+ */
+function printWithBlockClosers(
+  lines: readonly string[],
+  { levelLines, linesBetween }: EmptyBlockLines,
+  followsOpening: boolean,
+): Doc {
+  const parts: Doc[] = []
+  for (const [index, line] of lines.entries()) {
+    if (linesBetween.has(index)) continue
+    // The blanks after the `{` of such a block go with those inside it.
+    const written =
+      linesBetween.has(index + 1) || levelLines.has(index + 1)
+        ? line.slice(0, line.lastIndexOf("{") + 1)
+        : line
+    const levelLine = levelLines.get(index)
+    if (levelLine === undefined) {
+      if (index > 0) parts.push(literalline)
+      parts.push(replaceEndOfLine(written))
+      continue
+    }
+    let from = 0
+    while (isSpaceOrTab(written[from])) from++
+    const rest = written.slice(from)
+    if (levelLine === 0) {
+      const closing = [hardline, replaceEndOfLine(rest)]
+      parts.push(followsOpening ? dedent(closing) : closing)
+    } else {
+      let column = 0
+      while (isSpaceOrTab(lines[levelLine][column])) column++
+      parts.push(
+        literalline,
+        replaceEndOfLine(lines[levelLine].slice(0, column) + rest),
+      )
+    }
   }
   return parts
 }
