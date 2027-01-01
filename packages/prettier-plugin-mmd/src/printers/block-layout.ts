@@ -30,6 +30,7 @@ import {
   gapKeepsLineBreak,
   holdsJoiningRegion,
   isDroppedSemicolon,
+  keepsRuleStretchWhitespace,
   lineStartOf,
   linesHoldKeptSemicolon,
   spansKeptBreaks,
@@ -48,6 +49,7 @@ import {
   findStructuralToken,
   findTokenEndingBefore,
   findTokenStartingAt,
+  findTriviaBetween,
   findTokensBetween,
   isStructural,
   isWhitespace,
@@ -203,7 +205,37 @@ export function layoutBlockRow(
     outdented: new Set(),
     lineBreaks,
     spacedInRuleStretches,
+    printedSpaces: rowSpacesOf(source),
   }
+}
+
+const rowSpacesBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The starts of the statements of rows that the printer puts a space before:
+ * each that follows other text, but where the whitespace of the gap stays as
+ * written, for the line rule or beside a comment or a directive
+ * (docs/block.md, Rows).
+ */
+function rowSpacesOf(source: Source): ReadonlySet<number> {
+  let spaces = rowSpacesBySource.get(source)
+  if (spaces === undefined) {
+    const found = new Set<number>()
+    walk(source.root.body, ({ type, range: [start] }) => {
+      if (type !== "BlockNodeStatement" && type !== "BlockSpaceStatement")
+        return
+      const before = findTokenEndingBefore(source, start)?.range[1]
+      if (
+        before !== undefined &&
+        findTriviaBetween(source, before, start).length === 0 &&
+        !keepsRuleStretchWhitespace(source, before, start, false)
+      )
+        found.add(start)
+    })
+    spaces = found
+    rowSpacesBySource.set(source, spaces)
+  }
+  return spaces
 }
 
 /**
@@ -229,7 +261,14 @@ export function layoutCompositeHead(
   }
   const start = keyword.range[0]
   const end = head.range[1]
-  const keptBreaks = findKeptBreaks(source, start, end)
+  const keptBreaks = findKeptBreaks(
+    source,
+    start,
+    end,
+    false,
+    undefined,
+    rowSpacesOf(source),
+  )
   const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, end)
   if (keepsLineBreaks && holdsJoiningRegion(source, start, end)) {
     return keptAsWritten(start, end)
@@ -249,6 +288,7 @@ export function layoutCompositeHead(
     outdented: new Set(),
     lineBreaks: "joined",
     spacedInRuleStretches: layout.spacedInRuleStretches,
+    printedSpaces: layout.printedSpaces,
   }
 }
 
@@ -297,7 +337,14 @@ export function layoutBlockStatement(
     (statement.type === "BlockClassDefStatement" ||
       statement.type === "BlockStyleStatement") &&
     printsEveryColonSpaced(source, start, end, statement.styles)
-  const keptBreaks = findKeptBreaks(source, start, end, printsColonsSpaced)
+  const keptBreaks = findKeptBreaks(
+    source,
+    start,
+    end,
+    printsColonsSpaced,
+    undefined,
+    rowSpacesOf(source),
+  )
   const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, end)
   if (keepsLineBreaks && holdsJoiningRegion(source, start, end)) {
     return keptAsWritten(start, end)
@@ -356,6 +403,7 @@ export function layoutBlockStatement(
     lineBreaks: "joined",
     printsColonsSpaced,
     spacedInRuleStretches,
+    printedSpaces: rowSpacesOf(source),
   }
 }
 

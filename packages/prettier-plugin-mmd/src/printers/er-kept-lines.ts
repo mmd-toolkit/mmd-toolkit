@@ -54,6 +54,7 @@ import type { Source } from "./source.ts"
 import {
   findCoveringRange,
   findFirstIndex,
+  isInsideToken,
   findStructuralTokenEndingBefore,
   findTokenEndingBefore,
   findStructuralToken,
@@ -205,13 +206,6 @@ interface TildeWords {
 
 /** The `~` words of each source, found once per source. */
 const tildeWordsBySource = new WeakMap<Source, TildeWords>()
-
-/** Whether a token of the tree covers the character at `offset`. */
-function isInsideToken(source: Source, offset: number): boolean {
-  const { tokens } = source.root
-  const token = tokens[findFirstIndex(tokens, ({ range }) => range[1] > offset)]
-  return token !== undefined && token.range[0] <= offset
-}
 
 /**
  * The first of the sorted `offsets` at or after `offset`, or the length of the

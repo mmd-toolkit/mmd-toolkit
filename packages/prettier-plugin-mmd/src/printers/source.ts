@@ -1897,6 +1897,13 @@ export function isStructural(source: Source, token: Token): boolean {
   )
 }
 
+/** Whether a token of the tree covers the character at `offset`. */
+export function isInsideToken(source: Source, offset: number): boolean {
+  const { tokens } = source.root
+  const token = tokens[findFirstIndex(tokens, ({ range }) => range[1] > offset)]
+  return token !== undefined && token.range[0] <= offset
+}
+
 /**
  * Returns the tokens that start in `[start, end)`.
  */

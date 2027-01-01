@@ -5506,6 +5506,12 @@ multi-line-statements/direction-line-split-title-kept]
 [fixture: multi-line-statements/direction-line-after-direction-joined]
 [fixture: multi-line-statements/direction-line-ending-statement-kept]
 [fixture: multi-line-statements/closing-marks-after-comment-lines]
+[fixture: multi-line-statements/chain-kept-break-before-a-comment-line]
+[fixture: multi-line-statements/chain-kept-break-before-a-directive]
+[fixture: multi-line-statements/chain-kept-break-before-a-string-over-lines]
+[fixture: multi-line-statements/chain-kept-break-before-a-link-label-over-lines]
+[fixture: multi-line-statements/chain-break-removed-from-call-arguments-joined]
+[fixture: multi-line-statements/swimlane-chain-kept-break-before-a-comment-line]
 
 行をつなぐのは、行の規則が無視する `;` が、つないだ行を書かれたまま読んでも、
 空白なしで読んでも、同じ所です。

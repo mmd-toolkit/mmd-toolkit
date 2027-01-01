@@ -128,6 +128,11 @@ export interface AtomLayout {
    */
   readonly spacedInRuleStretches?: ReadonlySet<number>
   /**
+   * The offsets before which the printer prints a space that the source does
+   * not hold, which the line rule reads (see `findKeptBreaks`).
+   */
+  readonly printedSpaces?: ReadonlySet<number>
+  /**
    * The starts of the atoms that start a line of their own, also where the
    * source has no line break before them.
    */
@@ -317,6 +322,8 @@ function findLayoutKeptBreaks(
         layout.atoms.at(-1)!.end,
         layout.printsColonsSpaced,
         layout.statementEndingGapsBefore,
+        layout.printedSpaces,
+        layout.atoms,
       )
     : new Set()
 }
