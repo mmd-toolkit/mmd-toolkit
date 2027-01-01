@@ -21469,13 +21469,29 @@ requirement/semicolons-at-the-end-of-a-style-statement/style-text-kept]
 A `;` among those that end the text stays, on a line after the body, where
 dropping them would leave a line that holds `%%}%%` with no line after it:
 mermaid.js removes such a line only where another line follows, so without the
-`;` it would read a directive that stands in it. A `;` that is part of a value,
-as in a state, is printed with the value, and no line is added.
+`;` it would read a directive that stands in it. The line is added only where
+the printed text would end with such a line without it. Where a `;` is printed
+there already, as the one that ends a railroad rule, one that a value or a
+directive that is not closed holds, or one that an `autonumber` line is printed
+with, no line is added.
 
 [fixture: sequence/comments/semicolon-line-after-a-removed-line-kept] [fixture:
 sequence/title/title-runs-beside-a-removed-mark-before-a-semicolon-kept]
 [fixture: state/comments/semicolons-read-as-a-state-after-a-removed-line-once]
 [fixture: sequence/comments/removed-line-in-a-block-that-is-not-closed-once]
+[fixture: railroad/comments/rule-end-after-a-removed-line-once-ebnf] [fixture:
+railroad/comments/rule-end-after-a-removed-line-once-abnf] [fixture:
+railroad/comments/rule-end-after-a-removed-line-once-peg] [fixture:
+railroad/comments/rule-end-after-a-removed-line-once] [fixture:
+sequence/comments/semicolon-of-an-unclosed-directive-after-a-removed-line-once]
+[fixture:
+flowchart/comments/semicolon-of-an-unclosed-directive-after-a-removed-line-once]
+[fixture:
+sequence/comments/semicolon-of-an-unclosed-init-directive-after-a-removed-line-once]
+[fixture:
+agentflow/comments/semicolon-of-an-unclosed-directive-after-a-removed-line-once]
+[fixture:
+sequence/comments/semicolon-of-an-autonumber-line-after-a-removed-line-once]
 
 ## A line that a `;` ends
 

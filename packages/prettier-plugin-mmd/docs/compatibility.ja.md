@@ -21518,13 +21518,24 @@ style に接するディレクティブでも同じで、この場合、
 本体の後の行に 1 つ残します。
 mermaid.js は、後に別の行があるときだけこの行を取り除くので、`;` がないと、
 その行にあるディレクティブを読みます。
-状態のように `;` が値の一部である場合は、値と一緒に印字するので、
-行を足しません。
+行を足すのは、足さずに印字するテキストが、そのような行で終わる場合だけです。
+そこに `;` がすでに印字される場合は、行を足しません。
+railroad の規則を終える `;`、値や閉じていないディレクティブが持つ `;`、
+`autonumber` の行と一緒に印字する `;` がこれにあたります。
 
 [fixture: sequence/comments/semicolon-line-after-a-removed-line-kept]
 [fixture: sequence/title/title-runs-beside-a-removed-mark-before-a-semicolon-kept]
 [fixture: state/comments/semicolons-read-as-a-state-after-a-removed-line-once]
 [fixture: sequence/comments/removed-line-in-a-block-that-is-not-closed-once]
+[fixture: railroad/comments/rule-end-after-a-removed-line-once-ebnf]
+[fixture: railroad/comments/rule-end-after-a-removed-line-once-abnf]
+[fixture: railroad/comments/rule-end-after-a-removed-line-once-peg]
+[fixture: railroad/comments/rule-end-after-a-removed-line-once]
+[fixture: sequence/comments/semicolon-of-an-unclosed-directive-after-a-removed-line-once]
+[fixture: flowchart/comments/semicolon-of-an-unclosed-directive-after-a-removed-line-once]
+[fixture: sequence/comments/semicolon-of-an-unclosed-init-directive-after-a-removed-line-once]
+[fixture: agentflow/comments/semicolon-of-an-unclosed-directive-after-a-removed-line-once]
+[fixture: sequence/comments/semicolon-of-an-autonumber-line-after-a-removed-line-once]
 
 ## `;` が終わらせる行
 
