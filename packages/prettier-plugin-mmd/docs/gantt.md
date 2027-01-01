@@ -2013,10 +2013,11 @@ before a description opener]
 A line of comments and directives in a statement that keeps its lines takes the
 column of the next line that holds anything else, or of the last line of the
 statement, also in a statement that a `;` keeps as written. The later lines of a
-directive stay where they are; where the value follows the directive on the last
-of them, so does its first line, whose blanks are part of the value. mermaid.js
-removes such a line with the whitespace before it, while the whitespace before a
-value stays part of the value, so the value keeps its column, and
+directive are printed as [Directives](#directives) says; where the value follows
+the directive on the last of them, the line where the directive starts keeps its
+column, since the blanks before it are part of the value. mermaid.js removes
+such a line with the whitespace before it, while the whitespace before a value
+stays part of the value, so the value keeps its column, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the line at the
 level of that next line, as Prettier prints a comment line between a key and its
 value in YAML at the level of the value.
