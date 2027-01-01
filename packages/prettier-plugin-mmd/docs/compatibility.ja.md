@@ -21731,11 +21731,14 @@ ishikawa 図と sankey 図、use case 図の `accTitle:` と `accDescr:` の行�
   行の文はほかの行と同じく整形します。
   行を書かれたまま残すのは、整形がその `;` を決めるものを動かす、
   次の 3 つの場合だけです。
-  1 つ目は、行を文の間で分けると、
+  1 つ目は、ほかの文を持つ文が始まる所か終わる所で行を分けると、
   規則がほかの `;` を無視することになる場合です。
-  分ける行は、ヘッダーの行と、ほかの文を持つ文が始まるか終わる行です。
+  分ける所は、その文の始まり、本体と節の始め、閉じる所、その文の後です。
+  flowchart、swimlane、agentflow の図では、そのような行とヘッダーの行の、
+  `;` の後の各文の前でも分けます。
   2 つ目は、行に説明ブロックか、後の行で終わる文がある場合です。
-  3 つ目は、`:` と `#` の間に空白なしで `;` があり、その後に空白が入る場合です。
+  3 つ目は、文字列の外の `;` が `:` と `#` の間に空白なしであり、
+  その後に空白が入る場合です。
 
   [fixture:
   sequence/statements-one-per-line/ignored-semicolon-next-to-semicolon-after-directive-before-end-kept]
@@ -21750,6 +21753,9 @@ ishikawa 図と sankey 図、use case 図の `accTitle:` と `accDescr:` の行�
   flowchart/semicolons/adjacent-semicolons-in-one-line-subgraph-kept]
   [fixture: block/semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-statements-formatted]
   [fixture: xychart/statements-one-per-line/adjacent-semicolons-statements-formatted]
+  [fixture: xychart/statements-one-per-line/adjacent-semicolons-on-header-line-formatted-once]
+  [fixture: xychart/statements-one-per-line/adjacent-semicolons-beside-a-semicolon-in-a-string-formatted]
+  [fixture: sequence/statements-one-per-line/adjacent-semicolons-before-the-end-of-a-loop-split]
 
 - 行の規則が無視する `;` と、その後の U+2028 か U+2029。
   行の規則は、その文字の手前までを行として読むので、文字はそのまま残します。

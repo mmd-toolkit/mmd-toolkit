@@ -3164,39 +3164,95 @@ function adjacentIgnoredLinesOf(source: Source): ReadonlySet<number> {
  * The lines of `findLinesWithIgnoredSemicolonNextToSemicolon` where formatting
  * moves what decides which `;` the line rule ignores, so their statements stay
  * as written: a line with a description block or a statement that ends on a
- * later line; a line that is broken between its statements, which is that of
- * the header and one where a statement that holds other statements starts or
- * ends, where the rule would then ignore other `;`; and one with a `;` between
- * a `:` and a `#` with no whitespace, where a space goes after that `;`.
+ * later line; one where the rule would ignore other `;` once the line is broken
+ * where the printer breaks it (see `findLineBreaksOfStatements`); and one with
+ * a `;` outside a string between a `:` and a `#` with no whitespace, where a
+ * space goes after that `;`.
  */
 function findLinesThatMoveIgnoredSemicolon(source: Source): readonly number[] {
   const lines = [...adjacentIgnoredLinesOf(source)]
   if (lines.length === 0) return lines
   const moved = new Set(statementsByLineOf(source).blockEnds.keys())
-  const splits = new Map<number, number[]>()
-  // Only these lines are broken between the statements that stay on them.
-  const broken = new Set([lineStartOf(source, source.root.body.range[0])])
   forEachNode(source.root.body, (node) => {
     if (!node.type.endsWith("Statement")) return
     const [start, end] = node.range
     const line = lineStartOf(source, start)
     if (end > lineEndOf(source, line)) moved.add(line)
-    if ("body" in node) broken.add(line).add(lineStartOf(source, end))
-    const before = withoutClosedDirectives(source, line, start).trimEnd()
-    if (!before.endsWith(";")) return
-    const starts = splits.get(line)
-    if (starts === undefined) splits.set(line, [start])
-    else starts.push(start)
   })
+  const breaks = findLineBreaksOfStatements(source)
   return lines.filter(
     (line) =>
       moved.has(line) ||
-      (broken.has(line) &&
-        changesIgnoredSemicolonsSplit(source, line, splits.get(line) ?? [])) ||
-      holdsSemicolonBetweenColonAndHash(
-        source.text.slice(line, lineEndOf(source, line)),
-      ),
+      changesIgnoredSemicolonsSplit(source, line, breaks.get(line) ?? []) ||
+      holdsSemicolonBetweenColonAndHash(source, line),
   )
+}
+
+/**
+ * The offsets where the printer can start a new line within a line that holds
+ * statements it keeps together, in order, by the start of that line: where a
+ * statement that holds other statements starts or ends, at its start, at the
+ * first statement of its body and of each of its sections, at each section, at
+ * the keyword or the `}` that closes it, and at the statement after it. On the
+ * header line, and on a line where such a statement starts or ends, a
+ * flowchart and an agentflow line is also broken before each statement that
+ * follows a `;`.
+ */
+function findLineBreaksOfStatements(
+  source: Source,
+): ReadonlyMap<number, readonly number[]> {
+  const starts: number[] = []
+  const holders: Node[] = []
+  forEachNode(source.root.body, (node) => {
+    if (!node.type.endsWith("Statement")) return
+    starts.push(node.range[0])
+    if ("body" in node || "sections" in node) holders.push(node)
+  })
+  starts.sort((a, b) => a - b)
+  const headerLine = lineStartOf(source, source.root.body.range[0])
+  const offsets: number[] = []
+  for (const holder of holders) {
+    const [start, end] = holder.range
+    offsets.push(start)
+    const { body, sections } = holder as {
+      body?: readonly Node[] | null
+      sections?: readonly (Node & { body?: readonly Node[] })[]
+    }
+    for (const part of [{ body }, ...(sections ?? [])]) {
+      if (part.body?.[0] !== undefined) offsets.push(part.body[0].range[0])
+    }
+    for (const section of sections ?? []) offsets.push(section.range[0])
+    const closing = findTokensBetween(source, start, end).at(-1)
+    if (closing !== undefined) {
+      const text = source.text.slice(...closing.range)
+      if (text === "}" || text.toLowerCase() === "end")
+        offsets.push(closing.range[0])
+    }
+    const next = starts[findFirstIndex(starts, (offset) => offset >= end)]
+    if (next !== undefined) offsets.push(next)
+  }
+  const { type } = source.root.body
+  if (type === "FlowchartDiagram" || type === "AgentflowDiagram") {
+    const broken = new Set(
+      [headerLine, ...holders.flatMap((holder) => holder.range)].map((offset) =>
+        lineStartOf(source, offset),
+      ),
+    )
+    for (const start of starts) {
+      const line = lineStartOf(source, start)
+      const before = withoutClosedDirectives(source, line, start).trimEnd()
+      if (broken.has(line) && before.endsWith(";")) offsets.push(start)
+    }
+  }
+  const breaks = new Map<number, number[]>()
+  for (const offset of [...new Set(offsets)].sort((a, b) => a - b)) {
+    const line = lineStartOf(source, offset)
+    if (offset === line) continue
+    const found = breaks.get(line)
+    if (found === undefined) breaks.set(line, [offset])
+    else found.push(offset)
+  }
+  return breaks
 }
 
 /**
@@ -3225,8 +3281,26 @@ function changesIgnoredSemicolonsSplit(
   })
 }
 
-/** Whether a `;` stands between a `:` and a `#` of one run without blanks. */
-function holdsSemicolonBetweenColonAndHash(text: string): boolean {
+/**
+ * Whether a `;` outside a string stands between a `:` and a `#` of one run
+ * without blanks on the line that starts at `line`.
+ */
+function holdsSemicolonBetweenColonAndHash(
+  source: Source,
+  line: number,
+): boolean {
+  const end = lineEndOf(source, line)
+  let text = ""
+  let from = line
+  for (const token of findTokensBetween(source, line, end)) {
+    if (token.type !== "String" && token.type !== "StringFragment") continue
+    const [start, stop] = token.range
+    text +=
+      source.text.slice(from, start) +
+      source.text.slice(start, stop).replaceAll(";", ",")
+    from = stop
+  }
+  text += source.text.slice(from, end)
   return text
     .replaceAll("\t", " ")
     .split(" ")

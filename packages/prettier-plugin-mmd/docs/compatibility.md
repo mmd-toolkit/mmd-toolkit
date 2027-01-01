@@ -21704,12 +21704,14 @@ below says so. That is the case on a line that holds
   Such a line is not kept whole for this: the `;` stays whose removal would
   change which other `;` the rule ignores, and the statements on the line are
   formatted as on any line. The line stays as written only where formatting
-  moves what decides that `;`: where the line is broken between its statements
-  and the rule would then ignore other `;`, which is a line of the header or one
-  where a statement that holds other statements starts or ends; where the line
-  holds a description block or a statement that ends on a later line; and where
-  a `;` stands between a `:` and a `#` with no whitespace, after which a space
-  would go.
+  moves what decides that `;`: where the rule would ignore other `;` once the
+  line is broken where a statement that holds other statements starts or ends,
+  at its start, at its body and sections, at its closing, or after it, and, in a
+  flowchart, a swimlane diagram, and an agentflow diagram, also before each
+  statement that follows a `;` on such a line or on the line of the header;
+  where the line holds a description block or a statement that ends on a later
+  line; and where a `;` outside a string stands between a `:` and a `#` with no
+  whitespace, after which a space would go.
 
   [fixture:
   sequence/statements-one-per-line/ignored-semicolon-next-to-semicolon-after-directive-before-end-kept]
@@ -21725,6 +21727,12 @@ below says so. That is the case on a line that holds
   block/semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-statements-formatted]
   [fixture:
   xychart/statements-one-per-line/adjacent-semicolons-statements-formatted]
+  [fixture:
+  xychart/statements-one-per-line/adjacent-semicolons-on-header-line-formatted-once]
+  [fixture:
+  xychart/statements-one-per-line/adjacent-semicolons-beside-a-semicolon-in-a-string-formatted]
+  [fixture:
+  sequence/statements-one-per-line/adjacent-semicolons-before-the-end-of-a-loop-split]
 
 - a `;` that the line rule ignores and, after it, a U+2028 or U+2029. The rule
   reads the text up to the character as the line, so the character stays where
