@@ -5949,8 +5949,8 @@ whitespace character there too, but U+2028 and U+2029, for the same reason:
 mermaid.js removes all of that whitespace from the value, so the Db holds none
 of it. Some C4 blocks that hold a `;` stay as written, though (see
 [Description blocks](./c4.md#description-blocks)). A line of text that a comment
-line after U+2028 or U+2029 joins to the line before it keeps them, except where
-only whitespace follows up to a `}` on a line of its own (see
+line after a kept U+2028 or U+2029 joins to the line before it keeps them,
+except where only whitespace follows up to a `}` on a line of its own (see
 [A comment line after U+2028 or U+2029](#a-comment-line-after-u2028-or-u2029)).
 A flowchart and a swimlane diagram keep the whole block as written there, so
 they keep them before such a `}` too (see

@@ -61236,6 +61236,11 @@ describe("a U+2028 or U+2029 beside a comment", () => {
       "flowchart LR\n  subgraph S\n    A\u2028%% c\n;B\n  end\n",
     ],
     [
+      "a comment beside a separator: a `;` of a description in a subgraph keeps none",
+      "flowchart TD\nsubgraph S\naccDescr {\u2028%% c\n;x\n}\nend\n",
+      "flowchart TD\n  subgraph S\n    accDescr {\n      %% c\n      ;x\n    }\n  end\n",
+    ],
+    [
       "a comment beside a separator: a message with an empty text keeps it",
       "sequenceDiagram\nA->>B:\u2028%% c\nA->>B: x\n",
       "sequenceDiagram\n  A->>B:\u2028%% c\nA->>B: x\n",

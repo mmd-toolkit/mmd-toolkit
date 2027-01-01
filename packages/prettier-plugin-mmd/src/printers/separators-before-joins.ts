@@ -435,12 +435,14 @@ function findGoesOnInDiagram(
         body,
         (node) => node.type === "FlowchartSubgraphStatement",
       ).map((node) => node.range)
+      const texts = findTextRanges(root)
       return (offset, next) =>
         (body.range[0] < offset && offset < headerEnd) ||
         onDirectionLine(offset) ||
         // A `;` that would start a line in a subgraph, where it is a
         // statement.
         (text[next] === ";" &&
+          findRangeAround(texts, next) === undefined &&
           isLineSeparator(text[offset]) &&
           !followsLineEnd(source, offset) &&
           subgraphs.some(([start, end]) => start < offset && offset < end))
