@@ -1927,18 +1927,19 @@ mermaid.js は subgraph の中のこうした `;` をメンバーに載せます
 [fixture: semicolons/dropped-in-subgraph-repeated]
 [fixture: semicolons/dropped-in-subgraph-swimlane]
 
-id が `;` の subgraph がなくても、この `;` のうち 1 つは印字します。
-メンバーを与える最初の `;` で、
-それがないと別の `;` がほかの subgraph や別の位置にメンバーを与える場合です。
-その別の `;` には、書かれたまま残す行のもののように印字されるものと、
+mermaid.js がそのメンバーをほかの subgraph に与えることになる場合も、
+この `;` は落とします。
+メンバーを与えるのは、図にあるほかの `;` です。
+その `;` には、書かれたまま残す行のもののように印字されるものと、
 書かれたままでは行の規則が無視し、行に間隔を入れると読まれるものがあります。
 `subgraph a`、`;`、`end`、`subgraph b`、
 `A-->click;style A fill:#f00,stroke:red;accDescr {};`、`end` では、
-`a` の `;` を印字します。
-`b` の行に間隔を入れると、mermaid.js がブロックの後の `;` を読むためです。
+`a` の `;` を落として `b` の行に間隔を入れ、
+mermaid.js は `;` を `b` のメンバーに載せます。
 
-[fixture: semicolons/kept-where-spacing-would-move-the-member]
-[fixture: semicolons/kept-where-a-kept-line-would-take-the-member]
+[fixture: semicolons/dropped-where-spacing-moves-the-member]
+[fixture: semicolons/dropped-where-a-kept-line-takes-the-member]
+[fixture: semicolons/dropped-after-a-split-end-where-the-member-moves]
 
 `subgraph ";"` のように id が `;` の subgraph は、
 `;` をメンバーに載せる subgraph の中に描かれます。
@@ -1955,13 +1956,17 @@ subgraph の中でそれだけで文になる `;` は、自分の行に残しま
 id が `;` の subgraph がある図の話です。
 ほかの図では、整形でメンバーから失う `;` のために、行を書かれたままに残したり、
 間隔を残したりはしません。
-整形で加わる `;` は、swimlane 図でも、この文書のとおり残す理由になります。
-許される違いは、落とす `;` だけだからです。
+行は、それだけで文になる `;` がその位置にあるものとして比べます。
+そのうえで、行の整形が、
+書かれたままでは載らない `;` を subgraph のメンバーに加える場合は、
+swimlane 図でも、この文書のとおり行と間隔を残します。
+整形は、`;` のメンバーがない図に `;` のメンバーを加えません。
 詳しくは
 [subgraph か flow の中のセミコロン](./compatibility.ja.md#subgraph-か-flow-の中のセミコロン)
 を参照してください。
 
 [fixture: semicolons/end-moved-after-a-lost-member-semicolon]
+[fixture: semicolons/spacing-kept-where-it-would-add-the-first-member-semicolon]
 [fixture: statements-one-per-line/empty-description-before-semicolon-in-a-swimlane-kept]
 [fixture: subgraph-header/block-kept-in-a-swimlane]
 [fixture: statements-one-per-line/two-descriptions-after-classdef-in-a-swimlane-kept]

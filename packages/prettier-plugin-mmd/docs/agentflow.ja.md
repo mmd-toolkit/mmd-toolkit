@@ -2717,18 +2717,15 @@ id が `;` の flow か connector がなければ、何も描きません。
 flow からそうしたメンバーを外す `;` について述べることは、そうした図の話です。
 ほかの図では、整形でメンバーから失う `;` のために、行を書かれたままに残したり、
 間隔を残したりはしません。
-整形でメンバーが加わる `;` は、行と間隔を残す理由になります。
-許される違いは、落とす `;` だけだからです。
-詳しくは
-[subgraph か flow の中のセミコロン](./compatibility.ja.md#subgraph-か-flow-の中のセミコロン)
-を参照してください。
+行は、[flowchart と同じく](./flowchart.ja.md#セミコロン)比べ、行の整形が、
+書かれたままでは載らない `;` を `flow` のメンバーに加える場合は残します。
 
 [flowchart と同じく](./flowchart.ja.md#セミコロン)、
-それがないと別の `;` がほかの `flow` や別の位置にメンバーを与える場合は、
-本文の EmptyStatement を 1 つ印字します。
-メンバーを与える最初のもので、`global` のものは `flow` のものより先です。
+mermaid.js がそのメンバーをほかの `flow` に与えることになる場合も落とします。
+`;` を落とした `global` を囲む `flow` に与える場合がそうです。
 
-[fixture: semicolons/kept-in-global-where-spacing-would-give-the-member]
+[fixture: semicolons/dropped-in-global-where-spacing-gives-the-flow-the-member]
+[fixture: semicolons/dropped-after-a-split-end-where-the-member-moves]
 
 [fixture: semicolons/dropped-in-flow] [fixture: semicolons/dropped-in-global]
 [fixture: semicolons/dropped-after-a-nested-end]

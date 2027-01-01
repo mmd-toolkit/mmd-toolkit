@@ -1944,17 +1944,17 @@ semicolons/dropped-in-subgraph-with-directive] [fixture:
 semicolons/dropped-in-subgraph-repeated] [fixture:
 semicolons/dropped-in-subgraph-swimlane]
 
-One of these `;` is printed although no subgraph has the id `;`: the first one
-that gives the member, where, without it, another `;` would give the member to
-another subgraph or at another place. That other `;` can be one that is printed,
-as on a line kept as written, or one that the line rule ignores as written and
-reads once a line is spaced. In `subgraph a`, `;`, `end`, `subgraph b`,
-`A-->click;style A fill:#f00,stroke:red;accDescr {};`, `end`, the `;` of `a` is
-printed, since spacing the line of `b` makes mermaid.js read the `;` after its
-block.
+These `;` are dropped also where mermaid.js then gives the member to another
+subgraph, through another `;` of the diagram. That other `;` can be one that is
+printed, as on a line kept as written, or one that the line rule ignores as
+written and reads once a line is spaced. In `subgraph a`, `;`, `end`,
+`subgraph b`, `A-->click;style A fill:#f00,stroke:red;accDescr {};`, `end`, the
+`;` of `a` is dropped, the line of `b` is spaced, and mermaid.js lists the `;`
+in `b`.
 
-[fixture: semicolons/kept-where-spacing-would-move-the-member] [fixture:
-semicolons/kept-where-a-kept-line-would-take-the-member]
+[fixture: semicolons/dropped-where-spacing-moves-the-member] [fixture:
+semicolons/dropped-where-a-kept-line-takes-the-member] [fixture:
+semicolons/dropped-after-a-split-end-where-the-member-moves]
 
 A subgraph whose id is `;`, as in `subgraph ";"`, is drawn inside a subgraph
 that lists a `;` among its members. In a diagram that has one, a `;` that is a
@@ -1968,12 +1968,15 @@ semicolons/kept-in-subgraph-repeated]
 What this document says of a `;` that is, or would become, a member of a
 subgraph is about a diagram where a subgraph has the id `;`. In any other
 diagram, a `;` that formatting would take from the members keeps no line as
-written and no spacing. One that formatting would add keeps them as this
-document says, in a swimlane diagram too: the difference that
-[Semicolons inside a subgraph or a flow](./compatibility.md#semicolons-inside-a-subgraph-or-a-flow)
-allows is only a `;` that is left out.
+written and no spacing. A line is compared with the `;` that stand alone still
+in their places. Where its formatting would then give a subgraph a `;` that it
+does not list as written, the line and its spacing are kept as this document
+says, in a swimlane diagram too: formatting gives no `;` member to a diagram
+that has none (see
+[Semicolons inside a subgraph or a flow](./compatibility.md#semicolons-inside-a-subgraph-or-a-flow)).
 
 [fixture: semicolons/end-moved-after-a-lost-member-semicolon] [fixture:
+semicolons/spacing-kept-where-it-would-add-the-first-member-semicolon] [fixture:
 statements-one-per-line/empty-description-before-semicolon-in-a-swimlane-kept]
 [fixture: subgraph-header/block-kept-in-a-swimlane] [fixture:
 statements-one-per-line/two-descriptions-after-classdef-in-a-swimlane-kept]

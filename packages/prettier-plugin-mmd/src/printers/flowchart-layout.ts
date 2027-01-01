@@ -601,8 +601,7 @@ export function flowchartStatementListsOf(
 export function isDroppedAtTopLevel(source: Source, statement: Node): boolean {
   return (
     statement.type === "FlowchartEmptyStatement" &&
-    !keepsStyleTerminator(source, statement.range[0]) &&
-    statement.range[0] !== source.keptSemicolon
+    !keepsStyleTerminator(source, statement.range[0])
   )
 }
 
