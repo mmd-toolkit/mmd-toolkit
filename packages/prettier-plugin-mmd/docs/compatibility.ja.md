@@ -21532,6 +21532,37 @@ railroad の規則を終える `;`、値や閉じていないディレクティ�
 [fixture: agentflow/comments/semicolon-of-an-unclosed-directive-after-a-removed-line-once]
 [fixture: sequence/comments/semicolon-of-an-autonumber-line-after-a-removed-line-once]
 
+## `%%}%%` を含む行
+
+mermaid.js は、後に行が続くとき、
+`%%}%%` とその行の残りを取り除いてからディレクティブを読みます。
+閉じ括弧だけの行を上の行へ移すような整形では、
+そうした行が最後の行になることがあり、
+mermaid.js が読み飛ばしていたディレクティブを読むようになります。
+そのため、mermaid.js の読むディレクティブが整形で変わる場合は、
+文章全体を書かれたまま残します。
+
+[fixture:
+flowchart/directives/square-bracket-after-a-removed-line-kept] [fixture:
+flowchart/directives/curly-bracket-after-a-removed-line-kept] [fixture:
+flowchart/directives/round-bracket-after-a-removed-line-kept] [fixture:
+flowchart/directives/square-bracket-after-a-removed-line-swimlane-kept]
+[fixture:
+agentflow/directives/square-bracket-after-a-removed-line-kept]
+
+書かれた文章には mermaid.js がこうして取り除く行があるのに、
+整形した文章では `%%}%%` の後に行が続かないためだけに 1 つもなくなる場合も、
+そこにディレクティブがなくても書かれたまま残します。
+そうした整形結果をもう一度整形すると、別の結果になるためです。
+
+[fixture:
+flowchart/directives/graph-header-before-a-removed-line-with-no-directive-kept]
+
+後にまだ行が続く場合は、整形します。
+
+[fixture:
+flowchart/directives/bracket-after-a-removed-line-with-a-line-after-formatted]
+
 ## `;` が終わらせる行
 
 `;` は、行がどこで終わるか、

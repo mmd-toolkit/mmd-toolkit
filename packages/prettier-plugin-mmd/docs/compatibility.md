@@ -21488,6 +21488,35 @@ agentflow/comments/semicolon-of-an-unclosed-directive-after-a-removed-line-once]
 [fixture:
 sequence/comments/semicolon-of-an-autonumber-line-after-a-removed-line-once]
 
+## Lines that hold `%%}%%`
+
+mermaid.js takes a `%%}%%` and the rest of its line out of the text before it
+reads the directives, where another line follows. Formatting can move the last
+such line, as where a closing bracket on a line of its own is moved up to it,
+and mermaid.js would then read a directive that it had skipped. So the whole
+text stays as written where formatting would change which directives mermaid.js
+reads.
+
+[fixture: flowchart/directives/square-bracket-after-a-removed-line-kept]
+[fixture: flowchart/directives/curly-bracket-after-a-removed-line-kept]
+[fixture: flowchart/directives/round-bracket-after-a-removed-line-kept]
+[fixture:
+flowchart/directives/square-bracket-after-a-removed-line-swimlane-kept]
+[fixture: agentflow/directives/square-bracket-after-a-removed-line-kept]
+
+It also stays as written where the written text has a line that mermaid.js takes
+out in this way, and the printed text has none only because no line follows its
+`%%}%%`, also with no directive there, since formatting such a printed text
+again would give another result.
+
+[fixture:
+flowchart/directives/graph-header-before-a-removed-line-with-no-directive-kept]
+
+Where a line still follows, the text is formatted.
+
+[fixture:
+flowchart/directives/bracket-after-a-removed-line-with-a-line-after-formatted]
+
 ## A line that a `;` ends
 
 A `;` decides where a line ends and, when it is the one that the line rule

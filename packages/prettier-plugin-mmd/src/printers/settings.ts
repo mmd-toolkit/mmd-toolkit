@@ -9,6 +9,7 @@
  * `embedded-data-opaque`), so the formatter reads them for itself, where the
  * printed form depends on them.
  */
+import { parse } from "@mmd-toolkit/parser"
 import type { Directive, Range } from "@mmd-toolkit/ast"
 import { CORE_SCHEMA, load } from "js-yaml"
 import {
@@ -526,6 +527,44 @@ export function keepsRemovedLine(source: Source, print: () => string): boolean {
   return (
     findRemovedRanges(`${printed}\n;`).length >
     findRemovedRanges(printed).length
+  )
+}
+
+/**
+ * Whether mermaid.js reads other directives in `printed`, which gives the
+ * formatted text, than in `written`, the text as it was given, or whether the
+ * formatted text removes no line before the directives are read where
+ * `written` does, since no line follows the one that holds `%%}%%` (see
+ * `findRemovedRanges`). Moving a line up to that one brings both about
+ * (docs/compatibility.md, Lines that hold `%%}%%`).
+ */
+export function changesDirectivesRead(
+  written: string,
+  printed: () => string,
+): boolean {
+  if (!written.includes("%%}%%")) return false
+  const formatted = printed()
+  const before = readDirectives(written)
+  const after = readDirectives(formatted)
+  if (
+    before.length !== after.length ||
+    before.some((read, index) => read !== after[index])
+  )
+    return true
+  const ended = formatted.trimEnd()
+  return (
+    findRemovedRanges(written).length > 0 &&
+    findRemovedRanges(ended).length === 0 &&
+    findRemovedRanges(`${ended}\n;`).length > 0
+  )
+}
+
+/** For each directive of `text` in order, whether mermaid.js reads it. */
+function readDirectives(text: string): readonly boolean[] {
+  const removed = findRemovedRanges(text)
+  return parse(text).directives.map(
+    ({ range: [start] }) =>
+      !removed.some(([from, to]) => start >= from && start < to),
   )
 }
 
