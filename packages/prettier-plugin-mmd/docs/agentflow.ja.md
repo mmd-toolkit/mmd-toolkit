@@ -396,6 +396,22 @@ mermaid.js はディレクティブと行の規則が無視する `;` を読み�
 [fixture: names-and-headings/name-heading-click-id-kept-separator]
 [test: agentflow: no-break space that a printed space stands for after a click id]
 
+ディレクティブを持たず、テキストがあり、click の id で終わらない、
+複数の部分からなる名前では、ディレクティブの前で、
+テキストの後のスペースとタブを除きます。
+その間に、整形ツールが落とす `;` があっても同じです。
+mermaid.js がそこの空白を trim するからです。
+`connector I click F x ;%%{x}%%` は、`;` がないときと同じく、
+`connector I click F x %%{x}%%` になります。
+
+[fixture: names-and-headings/name-heading-multi-part-semicolon-before-directive]
+[test: agentflow: a dropped semicolon and a directive after a name of several
+parts at the end of the text]
+[test: agentflow: U+2028 between a dropped semicolon and a directive after
+a name of several parts]
+[test: agentflow: U+2029 between a dropped semicolon and a directive after
+a name of several parts]
+
 click の id にディレクティブが接し、
 残る区切りの手前の U+2028 や改行しない空白が id を終わらせるときは、
 その文字を書かれたまま残します。

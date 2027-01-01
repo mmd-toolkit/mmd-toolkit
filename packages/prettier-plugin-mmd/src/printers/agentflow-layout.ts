@@ -797,8 +797,13 @@ function findTrimmedNameEnd(
   const end = trimReadSemicolons(source, name.range[0], printedEnd)
   const next = skipBlanks(source, end, source.text.length)
   if (keepsSemicolonAgainstKeyword(source, name, next)) return next + 1
+  // A `;` that is dropped leaves a directive after it the next thing printed.
+  // The line is read only then, so that many names on a line do not each read
+  // the rest of it.
   const isBeforeDirective =
-    findTriviaBetween(source, next, next + 1).at(0)?.type === "Directive"
+    findTriviaBetween(source, next, next + 1).at(0)?.type === "Directive" ||
+    (source.text[next] === ";" &&
+      readNameGap(source, end)?.printedParts.at(0)?.item.type === "Directive")
   const textEnd = trimSpacesAndTabsBefore(source, name.range[0], end)
   // An ignored `;` that stays is printed against the name, and the whitespace
   // after it stands before the comment that follows, not in the name.

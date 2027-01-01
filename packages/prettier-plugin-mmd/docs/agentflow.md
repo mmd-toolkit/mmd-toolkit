@@ -361,6 +361,19 @@ names-and-headings/name-heading-click-id-dropped-separator] [fixture:
 names-and-headings/name-heading-click-id-kept-separator] [test: agentflow:
 no-break space that a printed space stands for after a click id]
 
+Before a directive, the spaces and tabs after the text of a name of several
+parts are left out where the name holds no directive, has text, and does not end
+with a click id, also where a `;` that the printer drops stands among them,
+since mermaid.js trims the whitespace there: `connector I click F x ;%%{x}%%` is
+printed `connector I click F x %%{x}%%`, as it is without the `;`.
+
+[fixture: names-and-headings/name-heading-multi-part-semicolon-before-directive]
+[test: agentflow: a dropped semicolon and a directive after a name of several
+parts at the end of the text] [test: agentflow: U+2028 between a dropped
+semicolon and a directive after a name of several parts] [test: agentflow:
+U+2029 between a dropped semicolon and a directive after a name of several
+parts]
+
 When a directive touches a click id and U+2028 or a no-break space ends the id
 before a separator that stays, the printer keeps that character as written. With
 `connector style:#x click F%%{x}%%` followed by U+2028 and `;B`, replacing
