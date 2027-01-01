@@ -346,6 +346,18 @@ const kept: readonly DbPair[] = [
     before: { accDescr: " accDescr: D e" },
     after: { accDescr: " accDescr: D  e" },
   },
+  {
+    name: "the whitespace at the end of a title under a white-space written with an escape of CSS",
+    before: { title: "X  " },
+    after: { title: "X" },
+    source: "themeCSS: 'text { wh\\69te-space: pre; }'",
+  },
+  {
+    name: "the whitespace at the end of a title under a white-space written with an escape of JSON",
+    before: { title: "X  " },
+    after: { title: "X" },
+    source: '%%{init: {"themeCSS": "text { white\\u002dspace: pre }"}}%%',
+  },
 ]
 
 describe("the whitespace of a keyword text that the formatter takes away", () => {

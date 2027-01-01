@@ -944,7 +944,8 @@ its ends, so they are left out, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space after
 the keyword and nothing at the end of a line. A value of spaces and tabs only
 stays as written: without them, `todayMarker` takes the next line as its value,
-and at the end of the text every version that counts rejects it (see
+and before an empty line and at the end of the text every version that counts
+rejects it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: settings/trailing-whitespace-by-setting] [fixture:
@@ -954,6 +955,7 @@ settings/today-marker-unclosed-directive] [fixture:
 settings/today-marker-value-on-next-line] [fixture:
 settings/today-marker-before-comment-line] [fixture:
 settings/today-marker-at-end-of-text] [fixture:
+settings/today-marker-before-an-empty-line] [fixture:
 settings/today-marker-tab-before-value] [fixture:
 settings/today-marker-declared-white-space] [test: U+00A0 after the off of a
 today marker] [fixture: settings/today-marker-blank-value-directive-kept]
