@@ -171,12 +171,13 @@ A flow title that holds a tag that keeps the runs, such as a `<pre>`, keeps
 them, those at its ends too.
 
 In any other title a run of spaces and tabs between the words is printed as one
-space, except in the value of an attribute of a tag, in a title that mermaid.js
-wraps, and in a title that a declaration of `white-space` reaches. mermaid.js
-wraps a markdown string, the title of a flow with a data block
-(`F@{ view: "collapsed" }`), and every title of a diagram that draws lanes. A
-declaration reaches every title of a diagram whose frontmatter or directives
-declare
+space, except where the values of the attributes of tags keep it (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+in a title that mermaid.js wraps, and in a title that a declaration of
+`white-space` reaches. mermaid.js wraps a markdown string, the title of a flow
+with a data block (`F@{ view: "collapsed" }`), and every title of a diagram that
+draws lanes. A declaration reaches every title of a diagram whose frontmatter or
+directives declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
 and a flow that a `classDef` naming `white-space` or `white-space-collapse`, or
 a `style` naming `white-space` in lowercase, reaches, by its class or by its id

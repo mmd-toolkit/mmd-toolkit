@@ -232,6 +232,7 @@ function isDrawnAsHtml(
   return (
     (diagramType === "block" && path === "root.children.label") ||
     (diagramType === "architecture" && path === "nodes.iconText") ||
+    (diagramType === "classDiagram" && path === "namespaces.label") ||
     (diagramType === "sequence" &&
       (path === "messages.message" || path === "actors.description") &&
       text.includes("$$"))
