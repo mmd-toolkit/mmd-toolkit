@@ -49,6 +49,7 @@ import {
 } from "./statement-rules.ts"
 import { findWrittenWhitespaceEnd } from "./gap.ts"
 import type { Source } from "./source.ts"
+import { trimBlanksEnd } from "./padded-text.ts"
 import { findRespellings } from "./spelling.ts"
 import { gapAfterMark } from "./tag-attributes.ts"
 import {
@@ -57,7 +58,10 @@ import {
   findTokenStartingAt,
   findTokenEndingBefore,
   findTriviaBetween,
+  isAtLineEnd,
   isWhitespace,
+  isCssWhitespace,
+  skipBlanks,
   skipBlanksAndRemoved,
   textRead,
 } from "./source.ts"
@@ -559,10 +563,49 @@ export function findStyleStatementEnd(
   if (!statement.type.endsWith("LinkStyleStatement")) return statement.range[1]
   // The whitespace after the last style of a `linkStyle` that mermaid.js reads
   // (see `normalizeStyleList`).
-  const tail = skipBlanksAndRemoved(source, last.range[1], written)
+  const tail = skipBlanksAndRemoved(source, last.range[1], source.text.length)
   const styleStart = statement.styles.at(-1)?.range[0] ?? last.range[0]
-  if (hasBlankStrokeValue(textRead(source, styleStart, tail))) {
-    return written
+  const read = textRead(source, styleStart, tail)
+  // A directive after a `stroke:` that ends the styles is printed with this
+  // statement: with one space before it where the value is blank as written,
+  // and touching where it is not, since a space would make it blank (see
+  // `normalizeStyleList`).
+  const directiveFollows =
+    findTriviaBetween(source, last.range[1], tail).length > 0
+  // A form feed keeps a value from being empty, so the spaces and tabs after
+  // the last one are left out, as at the end of other statements.
+  const blankValueEnd =
+    source.text.charAt(tail) === "\f"
+      ? tail + trimBlanksEnd(source.text.slice(tail, written)).length
+      : written
+  if (hasBlankStrokeValue(read)) {
+    return directiveFollows ? tail : blankValueEnd
+  }
+  // A form feed is a blank value too, and stays as written where nothing else
+  // on the line would keep the value from being empty.
+  if (
+    !directiveFollows &&
+    read.endsWith("stroke:") &&
+    source.text.charAt(tail) === "\f"
+  ) {
+    const blankEnd = skipBlanks(
+      source,
+      tail,
+      source.text.length,
+      isCssWhitespace,
+    )
+    if (findTriviaBetween(source, tail, blankEnd + 1).length === 0) {
+      return blankValueEnd
+    }
+  }
+  if (
+    directiveFollows &&
+    read.endsWith("stroke:") &&
+    // Whitespace of another kind after the directive may be a value that
+    // mermaid.js reads as blank too.
+    (isAtLineEnd(source, tail) || !isWhitespace(source.text.charAt(tail)))
+  ) {
+    return tail
   }
   return Math.max(statement.range[1], endOfJoinedStyle(source, last.range))
 }
