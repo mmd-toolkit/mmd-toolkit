@@ -5620,10 +5620,12 @@ describe("a U+2028 or U+2029 before the directive of a title of a directive and 
                 let expected: string
                 if (row.moved[type.group]) {
                   // The moved form prints the text as if the U+2028 were a line break.
+                  // A treeView indents the line of the directive and the comment
+                  // (docs/treeview.md, Comments).
                   expected =
                     (type.name === "a treemap" || type.name === "a treeView") &&
                     "rejectedAsALineBreak" in follow
-                      ? `${type.printedHeader}\n${type.indent}title\n${touching && type.name === "a treeView" ? "%%{x}%%%% c" : "%%{x}%% %% c"}\n${follow.text.includes("%%{y}%%") ? "%%{y}%%\n" : ""}`
+                      ? `${type.printedHeader}\n${type.indent}title\n${type.name === "a treeView" ? type.indent : ""}${touching && type.name === "a treeView" ? "%%{x}%%%% c" : "%%{x}%% %% c"}\n${follow.text.includes("%%{y}%%") ? "%%{y}%%\n" : ""}`
                       : await formatMermaid(
                           input.replace(` ${character}${gap}`, "\n"),
                         )

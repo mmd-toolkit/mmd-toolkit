@@ -504,11 +504,20 @@ export function planTreeviewBox(
       values.some((value) => {
         const from = Math.max(value.range[0], node.name.range[0])
         const to = Math.min(value.range[1], original.range[1])
+        // The spaces and tabs at the end of a line are dropped
+        // (docs/treeview.md, Trailing whitespace).
+        let end = to
+        while (
+          value.type !== "StringLiteral" &&
+          to === original.range[1] &&
+          isSpaceOrTab(source.text[end - 1])
+        )
+          end--
         return (
-          from < to &&
-          (valueHasTab(original, [from, to]) ||
+          from < end &&
+          (valueHasTab(original, [from, end]) ||
             (to === original.range[1] &&
-              isWhitespace(textRead(source, from, to).at(-1) ?? "x")))
+              isWhitespace(textRead(source, from, end).at(-1) ?? "x")))
         )
       })
     )

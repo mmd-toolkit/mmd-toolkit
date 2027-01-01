@@ -160,11 +160,11 @@ mermaid.js の行の規則は、`style` か `classDef` と、その後ろの `:`
 
 [fixture: commas/ignored-semicolon-at-the-end-kept]
 
-`;` を落とすと行の終わりが変わる行は、コンマの周りの空白も含めて、
-書かれたまま印字します。
-別の `;` に接する無視される `;` がそうです。
+隣り合う 2 つの `;` の一方を規則が無視するときは、両方とも残し、
+行はほかの行と同じように整形します。
+`a , style:#x , 1;;` は `a,style:#x,1;;` と印字します。
 
-[fixture: commas/semicolon-ends-the-line-kept]
+[fixture: commas/semicolons-next-to-each-other-formatted]
 
 入力
 ([commas/spaces-around-commas-dropped-input.mmd](../tests/fixtures/sankey/commas/spaces-around-commas-dropped-input.mmd)):

@@ -13,7 +13,11 @@ import {
   findLeadingDirectives,
   findNodeLineTextStart,
 } from "./indentation-lines.ts"
-import { takesSpaceBetweenDirectives } from "./gap.ts"
+import {
+  includesLineSeparator,
+  readRunOnItsLine,
+  takesSpaceBetweenDirectives,
+} from "./gap.ts"
 import { changesIgnoredSemicolonsWithout } from "./kept-lines.ts"
 import {
   type TextEdit,
@@ -145,6 +149,27 @@ export function findMindmapPrintedEnd(line: MindmapLine): number {
 }
 
 /**
+ * The blanks at the end of a class line that ends at `end`, where only
+ * directives follow it and a U+2028 or U+2029 stands before them: the gap is
+ * printed as a space, which takes the place of the blanks (docs/mindmap.md,
+ * Directives).
+ */
+function findBlanksBeforeSpacedDirectives(
+  source: Source,
+  end: number,
+): Range | undefined {
+  const run = readRunOnItsLine(source, end)
+  if (
+    !run?.printsOnlyAbsentItems ||
+    !includesLineSeparator(source.text.slice(end, run.range[0]))
+  )
+    return undefined
+  let start = end
+  while (isSpaceOrTab(source.text[start - 1])) start--
+  return start < end ? [start, end] : undefined
+}
+
+/**
  * The layout of a line: its text from its start to its printed end, without
  * the whitespace that is not drawn (see `printMindmapText`), and as written
  * where that does not apply. A node without a shape stays as written whole,
@@ -178,23 +203,26 @@ export function layoutMindmapLine(
       // Where the directives do not end the text for `keptWithDirectiveEnd`
       // (a U+3000 after them, a U+2028 in one), the spaces and tabs are still
       // only whitespace of the `class` attribute.
-      if (!endsWithDirectives(source, [line.range[0], end])) {
-        const spaces = collectClassSpaceEdits(source, [line.range[0], end])
-        if (spaces.length > 0) {
-          // Both at once, so that a second formatting finds nothing left.
-          const edits = [
-            ...wordEdits.filter((word) =>
-              spaces.every(
-                (space) =>
-                  word.range[1] <= space.range[0] ||
-                  word.range[0] >= space.range[1],
-              ),
-            ),
-            ...spaces,
-          ].sort((a, b) => a.range[0] - b.range[0])
-          return keptWithEdits(source, line.range[0], end, edits)
-        }
-      }
+      const spaces = endsWithDirectives(source, [line.range[0], end])
+        ? []
+        : collectClassSpaceEdits(source, [line.range[0], end])
+      const blanks = findBlanksBeforeSpacedDirectives(source, end)
+      const removed =
+        blanks === undefined ? [] : [{ range: blanks, replacement: "" }]
+      // All at once, so that a second formatting finds nothing left.
+      const added = [...spaces, ...removed]
+      const edits = [
+        ...wordEdits.filter((word) =>
+          added.every(
+            (edit) =>
+              word.range[1] <= edit.range[0] || word.range[0] >= edit.range[1],
+          ),
+        ),
+        ...added,
+      ].sort((a, b) => a.range[0] - b.range[0])
+      return spaces.length > 0
+        ? keptWithEdits(source, line.range[0], end, edits)
+        : keptWithDirectiveEnd(source, line.range[0], end, "kept", edits)
     }
     return keptWithDirectiveEnd(source, line.range[0], end, "kept", wordEdits)
   }
@@ -311,8 +339,8 @@ function startsAnotherUnit(name: string, shape: string): boolean {
  * The text of a node up to its shape. A `;` that the line rule ignores between
  * the text and the shape is left out with the whitespace around it, as
  * mermaid.js removes it, except where the rule would then ignore another `;` of
- * the line, which would change the text that mermaid.js reads: there the text
- * runs to the shape as written (docs/mindmap.md, Node text).
+ * the line, which would change the text that mermaid.js reads: there the `;`
+ * stays, touching the text (docs/mindmap.md, Node text).
  */
 function nodeTextBeforeShape(source: Source, id: Range, shape: Range): string {
   for (let offset = id[0]; offset < shape[0]; offset++) {
@@ -320,7 +348,10 @@ function nodeTextBeforeShape(source: Source, id: Range, shape: Range): string {
       source.ignoredSemicolons.has(offset) &&
       changesIgnoredSemicolonsWithout(source, offset)
     )
-      return source.text.slice(id[0], shape[0])
+      return (
+        trimBlanksEnd(source.text.slice(id[0], offset)) +
+        source.text.slice(offset, shape[0])
+      )
   }
   return withoutIgnoredSemicolonsEnd(source, id)
 }

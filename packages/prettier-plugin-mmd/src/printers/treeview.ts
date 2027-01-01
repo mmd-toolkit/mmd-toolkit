@@ -10,10 +10,12 @@ import {
   printDiagramBlock,
 } from "./blocks.ts"
 import { relocatedWhitespaceStart } from "./common-layout.ts"
+import { rangesAroundDirectiveCommentLines } from "./gap.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  findUnsplittableLines,
   holdsBoxTextAfterBlock,
   becomesCommentLineOnItsOwnLine,
   lineStartOf,
@@ -32,7 +34,11 @@ import {
 } from "./indentation-lines.ts"
 import { printAsWritten, significantIndentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { endBeforeTakenWhitespace, findTokenStartingAt } from "./source.ts"
+import {
+  endBeforeTakenWhitespace,
+  findTokenStartingAt,
+  textReadBeforeLineRule,
+} from "./source.ts"
 import type { TreeviewBoxPlan } from "./treeview-box.ts"
 import { planTreeviewBox } from "./treeview-box.ts"
 import type { TreeviewLine } from "./treeview-layout.ts"
@@ -72,13 +78,31 @@ function readTreeviewLayout(
     "the treeview header",
   )
   const boxMode = treeviewBoxMode(source, keyword.range[1])
+  const originalLines = treeviewLines(
+    source,
+    diagram,
+    keyword.range[1],
+    boxMode,
+  )
+  const statements = originalLines.map((line) => ({
+    range: treeviewStatementRange(line.item),
+    isRow:
+      line.item.type === "TreeviewNode" &&
+      !isBareSemicolonName(
+        textReadBeforeLineRule(source, ...line.item.name.range),
+      ),
+  }))
   // A line whose box characters follow a description block is kept as one with
   // a `;` is.
   const boxTextLines = diagram.body
     .map((statement) => lineStartOf(source, statement.range[0]))
     .filter((line) => holdsBoxTextAfterBlock(source, line))
   const keptLines = {
-    joined: new Set([...findLinesWithOwnSemicolons(source), ...boxTextLines]),
+    joined: findUnsplittableLines(
+      source,
+      new Set([...findLinesWithOwnSemicolons(source), ...boxTextLines]),
+      statements,
+    ),
     verbatim: findLinesEndedBySemicolon(source),
     ownIndentation: new Set<number>(),
   }
@@ -90,12 +114,6 @@ function readTreeviewLayout(
   const { joined: ownSemicolons, verbatim } = boxMode
     ? keptLines
     : withJoinedLines(source, keptLines)
-  const originalLines = treeviewLines(
-    source,
-    diagram,
-    keyword.range[1],
-    boxMode,
-  )
   const items = originalLines.map((line) => line.item)
   const nodes = items.filter((item) => item.type === "TreeviewNode")
   const singleRootLine = nodes.every(
@@ -297,16 +315,17 @@ export function printTreeview(
       ]
     }),
   )
-  const relocatedWhitespace: Range[] = lines.map((line, index) => [
-    index === 0
-      ? keyword.range[1]
-      : relocatedWhitespaceStart(
-          source,
-          lines[index - 1].item,
-          lines[index - 1].range[1],
-        ),
-    line.range[0],
-  ])
+  const relocatedWhitespace: Range[] = lines.flatMap((line, index) => {
+    const start =
+      index === 0
+        ? keyword.range[1]
+        : relocatedWhitespaceStart(
+            source,
+            lines[index - 1].item,
+            lines[index - 1].range[1],
+          )
+    return rangesAroundDirectiveCommentLines(source, start, line.range[0])
+  })
   const layouts = new Map(
     lines.map((line) => [
       line,
@@ -380,6 +399,7 @@ export function printTreeview(
         ? (drawing?.relocated ?? [])
         : relocatedWhitespace,
       indentsOnlyCommentLines: true,
+      indentsDirectiveLinesBeforeComments: true,
       extraIndentationOf: (line) => placements.get(line)!.indentation,
       joiningRegionsPrintedAsWritten: true,
       lineEndStatementOf: (line) => line.item,
@@ -420,4 +440,13 @@ export function printTreeview(
     options,
     0,
   )
+}
+
+/**
+ * Whether a name is a `;` alone, or one that starts a name after it with a
+ * space or a tab: on a line of its own it reads as a stray mark
+ * (docs/treeview.md, Statements one per line).
+ */
+function isBareSemicolonName(name: string): boolean {
+  return name === ";" || name.startsWith("; ") || name.startsWith(";\t")
 }
