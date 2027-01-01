@@ -523,7 +523,7 @@ export function createFlatHiddenDiagramPrinter<
         if (isUnit) {
           let end = item.range[1]
           while (
-            isSpaceOrTab(source.text[end]) ||
+            isInlineWhitespace(source.text[end]) ||
             source.ignoredSemicolons.has(end)
           )
             end++
