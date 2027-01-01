@@ -127,7 +127,7 @@ export function findAgentflowKeptLines(
     ...findLinesEndedBySemicolon(source),
   ])
   const { releases } = closings
-  const movedRuns = joinBlocksBeforeMemberSemicolons(
+  const { movedRuns, blockLines } = joinBlocksBeforeMemberSemicolons(
     source,
     { joined, verbatim, ownIndentation: new Set(directionText), releases },
     joined,
@@ -140,6 +140,7 @@ export function findAgentflowKeptLines(
   const kept: KeptLines = {
     joined,
     verbatim,
+    blockLines,
     releases,
     ownIndentation: new Set([...directionText, ...beforeDirection]),
   }

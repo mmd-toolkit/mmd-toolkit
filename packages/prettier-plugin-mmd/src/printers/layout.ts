@@ -9,7 +9,7 @@ import {
   readGapElement,
 } from "./gap.ts"
 import { printAsWritten } from "./lines.ts"
-import { findErTildeBreaks, separatorEndsTildeWord } from "./er-kept-lines.ts"
+import { separatorEndsTildeWord } from "./er-kept-lines.ts"
 import { findTimelineHeaderLineStatements } from "./timeline-header-line.ts"
 import {
   keepsLineTogether,
@@ -426,9 +426,8 @@ export function layoutCompactEmptyDescriptionBlock(
 
 /**
  * Whether what stands between the braces of a description block without text,
- * from `from` to `to`, stays as written for what it holds in an ER diagram, or
- * for what a space, or nothing, in place of a U+2028 or U+2029 would make of the
- * printed line.
+ * from `from` to `to`, stays as written for what a space, or nothing, in place
+ * of a U+2028 or U+2029 would make of the printed line.
  */
 function keepsSeparatorBetweenBraces(
   source: Source,
@@ -436,7 +435,6 @@ function keepsSeparatorBetweenBraces(
   from: number,
   to: number,
 ): boolean {
-  if (findErTildeBreaks(source, from, to).length > 0) return true
   if (!includesLineSeparator(source.text.slice(from, to))) return false
   // Without a separator, the line rule reads what stands before it and after it
   // as one line, and can come to ignore another `;` of that line.

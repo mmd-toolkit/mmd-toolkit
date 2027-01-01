@@ -896,6 +896,8 @@ statements-one-per-line/empty-description-before-later-member-semicolon-kept]
 statements-one-per-line/empty-description-new-member-semicolon-swimlane]
 [fixture:
 statements-one-per-line/empty-description-before-nested-header-description-kept]
+[fixture:
+statements-one-per-line/empty-description-before-new-member-semicolon-on-semicolon-line-kept]
 [test: U+2028 between an empty description block and a `;` that would be a new
 member, in a flowchart]
 
@@ -7793,6 +7795,8 @@ subgraph-header/multiline-block-before-generated-nested-member] [fixture:
 subgraph-header/multiline-block-before-later-statement-semicolon] [fixture:
 subgraph-header/multiline-block-before-later-member-semicolon] [fixture:
 subgraph-header/multiline-block-before-later-member-semicolon-beside-its-id-kept]
+[fixture:
+subgraph-header/block-before-later-member-semicolon-beside-its-id-on-one-line-kept]
 
 The formatter keeps the lines from the one where the first of the blocks starts
 through the one where the last of them ends, also when the name or title spans

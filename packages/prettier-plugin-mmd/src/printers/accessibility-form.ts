@@ -37,7 +37,6 @@ import {
   findKeptSemicolonsReadAfterEdits,
   findBlockClosingEnd,
   findBreaksAroundEmptyBlocks,
-  spansLines,
 } from "./kept-lines.ts"
 import {
   findErPercentDirectionLines,
@@ -66,7 +65,6 @@ import {
   diagramBodiesWithSeparatingSemicolons,
   findDirectiveRangesBetween,
   findFirstIndex,
-  findTokenStartingAt,
   findTokensBetween,
   isHeldByComment,
   findTriviaBetween,
@@ -85,15 +83,7 @@ import {
   findKeptTailStart,
   isReadAsAccValueByOlderVersions,
 } from "./acc-value-join.ts"
-import {
-  type TextEdit,
-  descriptionBraceRules,
-  expectToken,
-  findDescriptionOpening,
-  layoutCompactEmptyDescriptionBlock,
-  spansLinesThatCannotJoin,
-} from "./layout.ts"
-import { layoutGraphEmptyDescriptionBlock } from "./graph-layout.ts"
+import { type TextEdit, spansLinesThatCannotJoin } from "./layout.ts"
 import { printedToken } from "./spelling.ts"
 import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
 import { treeviewBoxCharacters } from "./treeview-characters.ts"
@@ -1510,6 +1500,8 @@ export function prepareDescriptionBlocksAndCynefinLines(
    */
   const movedParts = new Map<number, number>()
   let deferred = false
+  // Whether a line that a `;` keeps stays unbroken for its empty blocks.
+  let keptByBlocks = false
   // Where the lines are broken whose `;` may have to be left out.
   const splitsToRead: number[] = []
   // By line: the empty blocks that start on it, which take no `:`.
@@ -1544,9 +1536,13 @@ export function prepareDescriptionBlocksAndCynefinLines(
     }
     if (isEmptyBlock(source, node) && !isDeferred(start)) {
       const line = lineStartOf(source, start)
-      // Here, so that the entries stay in the order of the lines.
+      // Here, so that the entries stay in the order of the lines: a break can
+      // go on the line where the block starts and on the one where it ends.
       changesOn(line)
-      addToLine(emptyBlocks, line, node)
+      changesOn(lineStartOf(source, findBlockClosingEnd(source, node) - 1))
+      const blocks = emptyBlocks.get(line)
+      if (blocks === undefined) emptyBlocks.set(line, [node])
+      else blocks.push(node)
     }
     if (!isDescriptionBlock(node)) return
     if (isDeferred(start)) return
@@ -1597,18 +1593,42 @@ export function prepareDescriptionBlocksAndCynefinLines(
     if (graph !== undefined && splitLine !== line)
       movedParts.set(splitLine, changes.start)
   })
-  // An empty block leaves a line that keeps its statements together.
+  // An empty block leaves a line that keeps its statements together, however
+  // it is written: whether it is printed on one line is left to the layouts.
   if (emptyBlocks.size > 0) {
     const joined = kept?.joined ?? findLinesWithOwnSemicolons(source)
     const ended = findLinesEndedBySemicolon(source)
+    const blockLines = kept?.blockLines
+    // By where they stand, for the whole diagram, since the blocks of two
+    // lines can ask for one break.
+    const breaks = new Map<number, TextEdit>()
+    // The lines that a block which leaves its line ends on. The break after it
+    // parts such a line, and what follows can be a line that keeps its
+    // statements together, so the blocks that start there leave it too.
+    const parted = new Set<number>()
     for (const [line, blocks] of emptyBlocks) {
-      if (!joined.has(line) && !ended.has(line)) continue
-      // One written over lines here stays so (see
-      // `breakAroundEmptyBlocksOverLines`).
-      if (blocks.some((block) => isWrittenOverLines(source, block))) continue
-      const { rewrites } = changesOn(line)
-      for (const at of findBreaksAroundEmptyBlocks(source, line, blocks))
-        rewrites.push({ range: [at, at], replacement: "\n" })
+      // Only the last block of a line can end on a later one, which can be the
+      // line with the `;`.
+      const closing = findBlockClosingEnd(source, blocks.at(-1)!)
+      const last = lineStartOf(source, closing - 1)
+      if (
+        !parted.has(line) &&
+        ![line, last].some((at) => joined.has(at) || ended.has(at))
+      )
+        continue
+      if ([line, last].some((at) => blockLines?.has(at))) {
+        // A break of another line can write a `;` that the members are then
+        // judged with, so the text is read again.
+        keptByBlocks = true
+        continue
+      }
+      const edits = findBreaksAroundEmptyBlocks(source, line, blocks)
+      for (const edit of edits) breaks.set(edit.range[1], edit)
+      if (edits.length > 0) parted.add(last)
+    }
+    for (const [at, edit] of breaks) {
+      const { rewrites } = changesOn(lineStartOf(source, at))
+      rewrites.push(edit)
       rewrites.sort(compareEdits)
     }
   }
@@ -1887,8 +1907,7 @@ export function prepareDescriptionBlocksAndCynefinLines(
   for (const at of breaks) {
     if (isDeferred(at)) continue
     const changes = changesOn(lineStartOf(source, at))
-    if (changes.rewrites.some(({ range }) => range[0] <= at && at <= range[1]))
-      continue
+    if (changes.rewrites.some((edit) => breaksAt(source, edit, at))) continue
     changes.rewrites.push({ range: [at, at], replacement: "\n" })
     changes.rewrites.sort(compareEdits)
   }
@@ -1911,157 +1930,40 @@ export function prepareDescriptionBlocksAndCynefinLines(
   return {
     text: from === 0 ? undefined : text + source.text.slice(from),
     verbatim,
-    keptByMembers: [...(members?.values() ?? [])].some(
-      ({ blocked }) => blocked,
-    ),
+    keptByMembers:
+      keptByBlocks ||
+      [...(members?.values() ?? [])].some(({ blocked }) => blocked),
     deferred,
   }
 }
 
-/** Whether `node` is a closed description block without a text. */
+/**
+ * Whether `edit` already writes at `at`, or breaks the line after it with only
+ * whitespace between, as before an empty block.
+ */
+function breaksAt(source: Source, edit: TextEdit, at: number): boolean {
+  const [from, to] = edit.range
+  if (from <= at) return at <= to
+  return (
+    edit.replacement === "\n" &&
+    [...source.text.slice(at, from)].every(isWhitespace)
+  )
+}
+
+/**
+ * Whether `node` is a closed description block without a text, of which
+ * mermaid.js reads nothing. It reads an eventmodeling block, with the
+ * whitespace before it, as a part of a description.
+ */
 function isEmptyBlock(source: Source, node: Node): boolean {
   // A block diagram has no `value`: its blocks are all empty.
   return (
     node.type.endsWith("AccDescrBlockStatement") &&
+    node.type !== "EventmodelingAccDescrBlockStatement" &&
     (!("value" in node) || node.value === null) &&
     !("closed" in node && node.closed === false) &&
     !staysOnTimelineHeaderLine(source, node)
   )
-}
-
-/** Whether the `{` and the `}` of `block` stand on different lines. */
-function isWrittenOverLines(source: Source, block: Node): boolean {
-  return spansLines(source, block.range[0], findBlockClosingEnd(source, block))
-}
-
-/** Adds `node` to the nodes of `line`. */
-function addToLine(
-  byLine: Map<number, Node[]>,
-  line: number,
-  node: Node,
-): void {
-  const nodes = byLine.get(line)
-  if (nodes === undefined) byLine.set(line, [node])
-  else nodes.push(node)
-}
-
-/**
- * The edits that write `block`, an empty description block that is written over
- * lines, on one line as the printer prints it, or undefined where it prints it
- * over lines. Without a comment or a directive it is printed as `{}`. Else the
- * printer joins a line break after a directive before the `{` (see
- * `findJoinedLineFeed`) and inside braces that hold directives alone (see
- * `descriptionBraceRules`).
- */
-function findOneLineEdits(
-  source: Source,
-  block: Node,
-  kept: KeptLines | undefined,
-): readonly TextEdit[] | undefined {
-  const [start] = block.range
-  const end = findBlockClosingEnd(source, block)
-  const compact =
-    kept === undefined
-      ? layoutCompactEmptyDescriptionBlock(source, start, end)
-      : layoutGraphEmptyDescriptionBlock(source, start, end, kept)
-  if (compact !== null) {
-    const [opening, closing] = compact.atoms.slice(-2)
-    return [{ range: [opening.end, closing.start], replacement: "" }]
-  }
-  const trivia = findTriviaBetween(source, start, end)
-  if (
-    trivia.length === 0 ||
-    trivia.some(({ type }) => type !== "Directive") ||
-    spansLinesThatCannotJoin(source, start, end, { ignoresTrivia: true }) ||
-    // A line of a graph that is printed as written keeps its line breaks.
-    kept?.verbatim.has(lineStartOf(source, start)) === true ||
-    kept?.verbatim.has(lineStartOf(source, end - 1)) === true
-  )
-    return undefined
-  const keyword = expectToken(
-    findTokenStartingAt(source, start),
-    "the description keyword",
-  )
-  const open = expectToken(
-    findDescriptionOpening(source, keyword),
-    "the description opener",
-  )
-  if (
-    (spansLines(source, start, open.range[0]) &&
-      findJoinedLineFeed(source, { keyword, open }) === undefined) ||
-    (spansLines(source, open.range[1], end) &&
-      descriptionBraceRules(source, start).get(end - 1) !== "braced-directives")
-  )
-    return undefined
-  // Some trees hold the whitespace between the braces as a text.
-  const tokens = findTokensBetween(source, start, end).filter(
-    ({ value }) => value.trim() !== "",
-  )
-  return tokens.slice(1).flatMap((after, index) => {
-    const before = tokens[index]
-    const range: Range = [before.range[1], after.range[0]]
-    if (!source.text.slice(...range).includes("\n")) return []
-    const touches = before.value === "{" || after.value === "}"
-    return [{ range, replacement: touches ? "" : " " }]
-  })
-}
-
-/**
- * The text with each empty block that is written over lines and printed on one
- * line written so, and its line broken beside it, where the line keeps its
- * statements together; undefined where no line has one. Such a block is judged
- * as one written on one line before anything else reads the line
- * (docs/compatibility.md, Lines that hold a `;`).
- */
-export function breakAroundEmptyBlocksOverLines(
-  source: Source,
-  graph: Pick<GraphLayouts<GraphStatement>, "keptLines"> | undefined,
-): string | undefined {
-  const blocksByLine = new Map<number, Node[]>()
-  forEachNode(source.root.body, (node) => {
-    if (isEmptyBlock(source, node))
-      addToLine(blocksByLine, lineStartOf(source, node.range[0]), node)
-  })
-  const edits: TextEdit[] = []
-  // Two blocks can ask for the break between them.
-  const broken = new Set<number>()
-  for (const [line, blocks] of blocksByLine) {
-    const overLines = blocks.filter((block) =>
-      isWrittenOverLines(source, block),
-    )
-    if (overLines.length === 0) continue
-    const kept = graph?.keptLines(source)
-    const joins = overLines.map((block) =>
-      findOneLineEdits(source, block, kept),
-    )
-    if (!joins.every((join) => join !== undefined)) continue
-    const joined = kept?.joined ?? findLinesWithOwnSemicolons(source)
-    const ended = findLinesEndedBySemicolon(source)
-    const closing = findBlockClosingEnd(source, overLines.at(-1)!)
-    const last = lineStartOf(source, closing - 1)
-    if (![line, last].some((at) => joined.has(at) || ended.has(at))) continue
-    const breaks = findBreaksAroundEmptyBlocks(source, line, blocks)
-    if (breaks.length === 0) continue
-    for (const at of breaks)
-      if (!broken.has(at)) {
-        broken.add(at)
-        edits.push({ range: [at, at], replacement: "\n" })
-      }
-    for (const join of joins) appendItems(edits, join)
-  }
-  if (edits.length === 0) return undefined
-  return writeEdits(source, edits.toSorted(compareEdits))
-}
-
-/** The text with `edits`, which are in the order of the text, written. */
-function writeEdits(source: Source, edits: readonly TextEdit[]): string {
-  let text = ""
-  let from = 0
-  for (const { range, replacement } of edits) {
-    text += source.text.slice(from, range[0]) + replacement
-    from = range[1]
-  }
-  return text + source.text.slice(from)
 }
 
 /**
@@ -2078,7 +1980,13 @@ export function writeMemberSpacing(
     .flatMap((spacing) => spacing.edits)
     .toSorted(compareEdits)
   if (edits.length === 0) return undefined
-  return writeEdits(source, edits)
+  let text = ""
+  let from = 0
+  for (const { range, replacement } of edits) {
+    text += source.text.slice(from, range[0]) + replacement
+    from = range[1]
+  }
+  return text + source.text.slice(from)
 }
 
 /**
@@ -2087,7 +1995,7 @@ export function writeMemberSpacing(
  */
 function findJoinedLineFeed(
   source: Source,
-  block: Pick<DescriptionBlockParts, "keyword" | "open">,
+  block: DescriptionBlockParts,
   percentLines?: ReadonlySet<number>,
 ): number | undefined {
   return findLineFeedAfterDirective(

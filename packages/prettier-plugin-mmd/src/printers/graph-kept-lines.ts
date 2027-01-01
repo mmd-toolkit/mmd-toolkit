@@ -372,14 +372,17 @@ export function findBlockRunsBeforeSemicolon(
  * lines. A line that one decision keeps can hold the `;` of another, which the
  * printer then keeps there, so all are made again until none adds a line,
  * which ends since lines are only added. Returns the runs which move and leave
- * their `;` as empty statements.
+ * their `;` as empty statements, and the lines that the blocks keep together
+ * (see `KeptLines.blockLines`). The decision is the same for a run on a line
+ * that is joined for another reason, where the printer can still break the
+ * line around its blocks.
  */
 export function joinBlocksBeforeMemberSemicolons(
   source: Source,
   kept: KeptLines,
   joined: Set<number>,
   joinOthers?: (lines: KeptLines, join: (line: number) => void) => void,
-): MovedRun[] {
+): { movedRuns: MovedRun[]; blockLines: ReadonlySet<number> } {
   const globalRuns: BlockRun[] = []
   const otherRuns: BlockRun[] = []
   for (const container of findNodes(source.root.body, holdsStatements)) {
@@ -398,9 +401,13 @@ export function joinBlocksBeforeMemberSemicolons(
   /** The lines that stay only for the blocks that are kept on them. */
   const heldForBlocks = new Set<number>()
 
+  /** The lines of `KeptLines.blockLines`. */
+  const blockLines = new Set<number>()
+
   /** Keeps the line that starts at `line`. */
   function join(line: number): void {
     if (!isKept(line)) heldForBlocks.add(line)
+    blockLines.add(line)
     joined.add(line)
     decided.add(line)
   }
@@ -411,15 +418,22 @@ export function joinBlocksBeforeMemberSemicolons(
     return decided.has(line) || lines.verbatim.has(line)
   }
 
+  /** Whether the `;` after the run is printed once its blocks move away. */
+  function printsRunTerminator({ blocks, semicolon }: BlockRun): boolean {
+    return printsTerminator(source, blocks[blocks.length - 1], semicolon, {
+      joined: decided,
+      verbatim: lines.verbatim,
+    })
+  }
+
+  /** Whether the lines of the run are not kept yet. */
+  function isSplit({ blocks }: BlockRun): boolean {
+    return !blocks.every((block) => isKept(block.range[0]))
+  }
+
   /** Whether the blocks of the run move away and leave the `;` after them. */
-  function leavesStatement({ blocks, semicolon }: BlockRun): boolean {
-    return (
-      !blocks.every((block) => isKept(block.range[0])) &&
-      printsTerminator(source, blocks[blocks.length - 1], semicolon, {
-        joined: decided,
-        verbatim: lines.verbatim,
-      })
-    )
+  function leavesStatement(run: BlockRun): boolean {
+    return isSplit(run) && printsRunTerminator(run)
   }
 
   /**
@@ -433,7 +447,7 @@ export function joinBlocksBeforeMemberSemicolons(
     taking: readonly number[],
   ): void {
     for (const run of runs) {
-      if (!leavesStatement(run)) continue
+      if (!printsRunTerminator(run)) continue
       // On a line that is split, the printed `;` is a statement, which the next
       // formatting puts on a line of its own, so the blocks stay whatever the
       // members are.
@@ -451,12 +465,15 @@ export function joinBlocksBeforeMemberSemicolons(
         !changesMemberLists(source, [{ lost: [], gained }])
       )
         continue
+      const split = isSplit(run)
       for (
         let line = lineStartOf(source, run.blocks[0].range[0]);
         line <= run.semicolon;
         line = lineEndOf(source, line) + 1
-      )
-        join(line)
+      ) {
+        if (split) join(line)
+        else blockLines.add(line)
+      }
     }
   }
 
@@ -474,12 +491,13 @@ export function joinBlocksBeforeMemberSemicolons(
     joinOthers?.({ ...lines, joined: decided }, join)
   } while (joined.size > size)
 
-  return [...globalRuns, ...otherRuns]
+  const movedRuns = [...globalRuns, ...otherRuns]
     .filter(leavesStatement)
     .map(({ blocks, semicolon }) => ({
       semicolon,
       break: findBreakBeforeBlock(source, blocks[0]),
     }))
+  return { movedRuns, blockLines }
 }
 
 /**

@@ -885,6 +885,8 @@ subgraph の中の `A accDescr {` と、次の行の `};B-->click;` は、
 [fixture: statements-one-per-line/empty-description-before-later-member-semicolon-kept]
 [fixture: statements-one-per-line/empty-description-new-member-semicolon-swimlane]
 [fixture: statements-one-per-line/empty-description-before-nested-header-description-kept]
+[fixture:
+statements-one-per-line/empty-description-before-new-member-semicolon-on-semicolon-line-kept]
 [test: U+2028 between an empty description block and a `;` that would be a new member, in a flowchart]
 
 行で後ろに文も `end` もない閉じたディレクティブの前では、
@@ -8106,6 +8108,8 @@ mermaid.js は `;` を `T` ではなく `S` に載せるようになるためで
 [fixture: subgraph-header/multiline-block-before-later-statement-semicolon]
 [fixture: subgraph-header/multiline-block-before-later-member-semicolon]
 [fixture: subgraph-header/multiline-block-before-later-member-semicolon-beside-its-id-kept]
+[fixture:
+subgraph-header/block-before-later-member-semicolon-beside-its-id-on-one-line-kept]
 
 名前やタイトルが複数行にわたっても、最初のブロックが始まる行から、
 最後のブロックが終わる行までを残します。

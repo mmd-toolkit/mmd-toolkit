@@ -2586,7 +2586,8 @@ block.
 treeview/modes/box-common-block-zero-column] [fixture:
 treeview/modes/block-interior-active] [fixture:
 treeview/description-blocks/box-redraw-remove-opener-prefixes] [fixture:
-treeview/description-blocks/block-after-directive]
+treeview/description-blocks/block-after-directive] [fixture:
+treeview/description-blocks/brace-on-a-box-drawing-line]
 
 The box-character test reads the text after directives are removed, so a box
 glyph inside a directive does not keep the braces.

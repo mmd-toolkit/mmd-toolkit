@@ -2822,6 +2822,7 @@ flow のメンバーを変える要素になるときは、
 [fixture: semicolons/flow-data-header-block-new-member-semicolon-kept]
 [fixture: semicolons/flow-block-new-member-semicolon-kept]
 [fixture: semicolons/flow-block-before-later-member-semicolon-kept]
+[fixture: semicolons/flow-block-new-member-semicolon-on-semicolon-line-kept]
 
 `;` が、文ごとに分ける行に印字されるときは、メンバーが変わらなくても、
 `flow` と `global` のブロックは行に残します。
@@ -3470,6 +3471,8 @@ flow がすでに `;` のメンバーを持つ場合も分けます。
 [test: such a `;` in a `global` of an agentflow diagram]
 [fixture: semicolons/header-line-block-semicolon-after-directive]
 [fixture: semicolons/header-line-block-semicolon-on-kept-line]
+[fixture: semicolons/global-and-flow-blocks-on-semicolon-lines-split]
+[fixture: semicolons/global-and-flow-blocks-over-lines-on-semicolon-lines-split]
 [test: such a `;` of a `global` in a `flow` printed as written]
 
 `flow` の空の説明ブロックの後の `;` がそのメンバーをすでに足す所でも、

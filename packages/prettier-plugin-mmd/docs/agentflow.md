@@ -2614,7 +2614,8 @@ that it does not list as written, or list one at an earlier place.
 semicolons/flow-title-header-block-new-member-semicolon-kept] [fixture:
 semicolons/flow-data-header-block-new-member-semicolon-kept] [fixture:
 semicolons/flow-block-new-member-semicolon-kept] [fixture:
-semicolons/flow-block-before-later-member-semicolon-kept]
+semicolons/flow-block-before-later-member-semicolon-kept] [fixture:
+semicolons/flow-block-new-member-semicolon-on-semicolon-line-kept]
 
 A block of a `flow` or of a `global` also stays where the `;` would be printed
 on a line that is split into statements, also where the members would not
@@ -3233,8 +3234,10 @@ statement of the `global`, as with `G accDescr {`, a line break, and
 [fixture: semicolons/global-statement-block-before-split-line-moved] [test: such
 a `;` in a `global` of an agentflow diagram] [fixture:
 semicolons/header-line-block-semicolon-after-directive] [fixture:
-semicolons/header-line-block-semicolon-on-kept-line] [test: such a `;` of a
-`global` in a `flow` printed as written]
+semicolons/header-line-block-semicolon-on-kept-line] [fixture:
+semicolons/global-and-flow-blocks-on-semicolon-lines-split] [fixture:
+semicolons/global-and-flow-blocks-over-lines-on-semicolon-lines-split] [test:
+such a `;` of a `global` in a `flow` printed as written]
 
 A later line that would stay only for a member is also split where a `;` after
 an empty description block of a `flow` already adds that member: the line of

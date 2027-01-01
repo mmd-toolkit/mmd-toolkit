@@ -4850,9 +4850,8 @@ puts before a statement of a line that does not stay together. No such word runs
 past an attribute block that is not empty and is written over several lines, or
 past an `accDescr` block with a text that is written over several lines: a line
 break of theirs stays, or what follows them goes to a line of its own. Where
-`{}` would make a word run on, an empty `accDescr` block and an empty attribute
-block keep their braces on two lines, and where the form with the `:` would, an
-`accDescr` block stays a block.
+`{}` would make a word run on, an empty attribute block keeps its braces on two
+lines, and where the form with the `:` would, an `accDescr` block stays a block.
 
 [fixture: multi-line-statements/tilde-word-break-in-attribute-kept] [fixture:
 multi-line-statements/tilde-word-break-before-the-tilde-line-kept] [fixture:
@@ -4864,7 +4863,7 @@ multi-line-statements/tilde-word-break-between-attributes-on-a-semicolon-line-ke
 [fixture: multi-line-statements/tilde-word-acctitle-value-kept] [fixture:
 multi-line-statements/tilde-word-accdescr-value-kept] [fixture:
 multi-line-statements/tilde-word-break-before-the-colon-kept] [fixture:
-multi-line-statements/tilde-word-empty-accdescr-block-kept] [fixture:
+multi-line-statements/tilde-word-empty-accdescr-block-joined] [fixture:
 multi-line-statements/tilde-word-empty-accdescr-block-before-a-split-line-joined]
 [fixture:
 multi-line-statements/tilde-word-block-over-lines-before-the-tilde-line-joined]
@@ -4882,9 +4881,9 @@ multi-line-statements/tilde-word-empty-attribute-block-before-a-tilde-on-its-clo
 [fixture:
 multi-line-statements/tilde-word-attribute-block-of-a-directive-before-a-tilde-on-its-closing-line-kept]
 [fixture:
-multi-line-statements/tilde-word-break-before-the-braces-of-an-empty-accdescr-block-kept]
+multi-line-statements/tilde-word-break-before-the-braces-of-an-empty-accdescr-block-joined]
 [fixture:
-multi-line-statements/tilde-word-directive-in-an-empty-accdescr-block-kept]
+multi-line-statements/tilde-word-directive-in-an-empty-accdescr-block-joined]
 [fixture:
 multi-line-statements/tilde-word-braces-on-lines-of-their-own-before-the-description-kept]
 [fixture:
