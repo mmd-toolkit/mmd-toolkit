@@ -4801,6 +4801,10 @@ mermaid.js が複数行にわたって読む文は、改行が、
 `style A x:#y, %%{x}%%;`、改行、`:a` は、
 `style A x:#y, %%{x}%%;:a` と印字します。
 `:a` の前に空行があっても同じで、空白の後なら残る空行もつなぎます。
+つないだ行が `direction` と値を持ちうる所では、空白の後と同じに改行を残します。
+mermaid.js はその行を、行全体を取る向きの行と読むからです。
+`A["style:#x"] accTitle %%{x}%%;`、改行、`:`、改行、`direction LR` では、
+`;` の後の改行を残し、後の 2 行を `: direction LR` と印字します。
 `;` が、行を終えるディレクティブより手前にある所では、改行を残します。
 `style A x:#y, %%{x}%%;%%{y}%%`、改行、`:a` は、2 行のまま印字します。
 
@@ -4809,6 +4813,15 @@ mermaid.js が複数行にわたって読む文は、改行が、
 [fixture: multi-line-statements/classdef-break-after-a-directive-and-a-semicolon-joined]
 [fixture: multi-line-statements/style-break-after-a-semicolon-and-a-directive-kept]
 [fixture: multi-line-statements/attribute-after-a-directive-and-a-semicolon-joined]
+[fixture: multi-line-statements/acctitle-after-a-directive-and-a-semicolon-before-direction-kept]
+[fixture: multi-line-statements/accdescr-after-a-directive-and-a-semicolon-before-direction-kept]
+[fixture: multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-before-direction-kept]
+[fixture: multi-line-statements/acctitle-after-a-directive-a-semicolon-and-an-empty-line-before-direction-kept]
+[fixture: multi-line-statements/style-after-a-directive-and-a-semicolon-before-a-direction-line-kept]
+[fixture:
+multi-line-statements/acctitle-after-a-directive-and-a-semicolon-before-a-direction-value-on-a-later-line-kept]
+[fixture:
+multi-line-statements/acctitle-after-a-directive-and-a-semicolon-before-direction-without-a-value-joined]
 
 属性ブロックの `~` の語が改行を越えて伸びる所でも、改行を残します。
 mermaid.js はこの語を、空白も含めて、改行、U+2028、

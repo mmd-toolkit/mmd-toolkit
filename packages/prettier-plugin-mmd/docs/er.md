@@ -4922,9 +4922,13 @@ it as on a `direction` line (see [Direction](#direction)). Where directives
 stand before it, the line break is joined, as a space is:
 `style A x:#y, %%{x}%%;`, a line break, and `:a` is printed
 `style A x:#y, %%{x}%%;:a`, also with an empty line before `:a`, which would
-stay after a space. Where the `;` stands before a directive that ends the line,
-the line break stays: `style A x:#y, %%{x}%%;%%{y}%%`, a line break, and `:a` is
-printed on two lines.
+stay after a space. The line break stays, as after a space, where the joined
+line could hold `direction` and a value, which mermaid.js reads as a direction
+line that takes the whole line: in `A["style:#x"] accTitle %%{x}%%;`, a line
+break, `:`, a line break, and `direction LR`, the line break after the `;`
+stays, and the last two lines are printed `: direction LR`. Where the `;` stands
+before a directive that ends the line, the line break stays:
+`style A x:#y, %%{x}%%;%%{y}%%`, a line break, and `:a` is printed on two lines.
 
 [fixture:
 multi-line-statements/style-break-after-a-directive-and-a-semicolon-joined]
@@ -4936,6 +4940,20 @@ multi-line-statements/classdef-break-after-a-directive-and-a-semicolon-joined]
 multi-line-statements/style-break-after-a-semicolon-and-a-directive-kept]
 [fixture:
 multi-line-statements/attribute-after-a-directive-and-a-semicolon-joined]
+[fixture:
+multi-line-statements/acctitle-after-a-directive-and-a-semicolon-before-direction-kept]
+[fixture:
+multi-line-statements/accdescr-after-a-directive-and-a-semicolon-before-direction-kept]
+[fixture:
+multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-before-direction-kept]
+[fixture:
+multi-line-statements/acctitle-after-a-directive-a-semicolon-and-an-empty-line-before-direction-kept]
+[fixture:
+multi-line-statements/style-after-a-directive-and-a-semicolon-before-a-direction-line-kept]
+[fixture:
+multi-line-statements/acctitle-after-a-directive-and-a-semicolon-before-a-direction-value-on-a-later-line-kept]
+[fixture:
+multi-line-statements/acctitle-after-a-directive-and-a-semicolon-before-direction-without-a-value-joined]
 
 A line break also stays where a `~` word of an attribute block would run on over
 it. mermaid.js reads such a word through the last `~` before a line break,

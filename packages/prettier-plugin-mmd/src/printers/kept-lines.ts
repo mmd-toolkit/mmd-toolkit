@@ -6866,8 +6866,9 @@ export function findKeptSemicolonsReadAfterEdits(
 /**
  * The line feeds of the statement from `start` to `end` that stay next to a
  * comment or a directive (see `findKeptBreaks`). They are read from the source
- * alone, not from the line rule, so that `separatesDirectionFromValue` can ask
- * them while the `;` of the statement are being decided.
+ * and the `;` that the line rule ignores in it, not from the `;` of the printed
+ * lines, so that `separatesDirectionFromValue` can ask them while those are
+ * being decided.
  */
 export function findBreaksBesideTrivia(
   source: Source,
@@ -7032,7 +7033,10 @@ export function isBraceReadWithComment(
 /**
  * Whether only whitespace lies between the line feed at `at` and a comment or
  * a directive of the statement from `start` to `end` that ends before it or
- * starts after it.
+ * starts after it. Where joining the line feed would make a direction line (see
+ * `turnsStatementIntoDirectionLine`), a `;` before it that the line rule
+ * ignores counts as whitespace: mermaid.js reads the line feed as the one after
+ * the directive.
  */
 function isNextToTrivia(
   source: Source,
@@ -7043,6 +7047,16 @@ function isNextToTrivia(
   const { text } = source
   let before = at - 1
   while (before >= start && isInlineWhitespace(text[before])) before--
+  if (
+    source.ignoredSemicolons.has(before) &&
+    turnsStatementIntoDirectionLine(source, at, undefined)
+  ) {
+    while (
+      before >= start &&
+      (isInlineWhitespace(text[before]) || source.ignoredSemicolons.has(before))
+    )
+      before--
+  }
   let after = at + 1
   while (after < end && isInlineWhitespace(text[after])) after++
   const earlier = before >= start ? findTriviaAt(source, before) : undefined
@@ -7104,7 +7118,12 @@ export function findLineFeedAfterDirective(
   let lineFeed: number | undefined
   let position = from
   const trivia = findTriviaBetween(source, from, to)
-  const afterSemicolon = findLineFeedAfterIgnoredSemicolon(source, from, to)
+  const afterSemicolon = findLineFeedAfterIgnoredSemicolon(
+    source,
+    from,
+    to,
+    percentLines,
+  )
   if (afterSemicolon !== undefined) return afterSemicolon
   for (let index = 0; index <= trivia.length; index++) {
     const item = trivia.at(index)
@@ -7183,12 +7202,15 @@ const holdsLineTails = new Set<string>([
  * The layouts of these diagrams hold the rest of such a line with the unit
  * before it where its line break stays, and the break alone would then be
  * joined, so the gap is joined whole, as on one line (docs/compatibility.md,
- * Line breaks after a directive).
+ * Line breaks after a directive). Undefined too where the joined line of an ER
+ * or requirement diagram could be a direction line that it is not yet (see
+ * `turnsStatementIntoDirectionLine`).
  */
 export function findLineFeedAfterIgnoredSemicolon(
   source: Source,
   from: number,
   to: number,
+  percentLines?: ReadonlySet<number>,
 ): number | undefined {
   if (
     !holdsLineTails.has(source.root.body.type) ||
@@ -7223,7 +7245,11 @@ export function findLineFeedAfterIgnoredSemicolon(
     if (lineFeed !== undefined) return undefined
     position = item.range[1]
   }
-  return ignored ? lineFeed : undefined
+  return !ignored ||
+    lineFeed === undefined ||
+    turnsStatementIntoDirectionLine(source, lineFeed, percentLines)
+    ? undefined
+    : lineFeed
 }
 
 /**
@@ -8694,9 +8720,10 @@ export function joinsIntoUnreadDirectionLine(
  * (docs/compatibility.md, Line breaks after a directive). The printer joins
  * other line breaks of a statement too, such as the one after a `:` on a line
  * of its own, so every line of the statement is read (see
- * `findJoinableRange`), with the lines around that closed directives end. The
- * last of these lines ends at a block whose follower moves to a line of its own
- * (see `findBreakAfterStatement`).
+ * `findJoinableRange`), and further lines only where a statement goes on to
+ * them over a closed directive (see `goesOnAfterLineFeed`): the line of another
+ * statement is not joined to these. The last of these lines ends at a block
+ * whose follower moves to a line of its own (see `findBreakAfterStatement`).
  */
 function joinsIntoDirectionLine(
   source: Source,
@@ -8720,6 +8747,30 @@ function joinsIntoDirectionLine(
   return direction !== undefined && direction[1] < end
 }
 
+/**
+ * Whether joining the line feed at `lineFeed`, after a `;` that the line rule
+ * ignores, can turn a statement into a direction line: inside a direction
+ * statement the joined line is the direction line that mermaid.js already
+ * reads. Asked only of an ER and a requirement diagram, where the lines of an
+ * `accTitle` or an `accDescr` after the `;` would otherwise be joined; a state
+ * diagram keeps such a statement whole (see `exposesDirectionLine`)
+ * (docs/er.md, Multi-line statements).
+ */
+function turnsStatementIntoDirectionLine(
+  source: Source,
+  lineFeed: number,
+  percentLines: ReadonlySet<number> | undefined,
+): boolean {
+  const { type } = source.root.body
+  return (
+    (type === "ErDiagram" || type === "RequirementDiagram") &&
+    findHoldingStatement(source, lineFeed)?.type.endsWith(
+      "DirectionStatement",
+    ) !== true &&
+    joinsIntoDirectionLine(source, lineFeed, percentLines)
+  )
+}
+
 /** What `joinsIntoDirectionLine` asks of the lines of a source. */
 interface DirectionLines {
   /**
@@ -8734,7 +8785,8 @@ interface DirectionLines {
   readonly directions: readonly (readonly [number, number])[]
   /**
    * For each line, by its number, the offset where its run of lines starts:
-   * the lines that closed directives at their ends join.
+   * the lines that closed directives at their ends join, where a statement goes
+   * on over the line feed.
    */
   readonly runStarts: readonly number[]
   /** For each line, by its number, the offset where its run of lines ends. */
@@ -8773,7 +8825,11 @@ function findDirectionLines(
           directions.push([offsets[at], last])
       }
     }
-    if (end === source.text.length || !endsWithClosedDirective(source, end)) {
+    if (
+      end === source.text.length ||
+      !endsWithClosedDirective(source, end) ||
+      !goesOnAfterLineFeed(source, end)
+    ) {
       while (runEnds.length < runStarts.length) runEnds.push(end)
       runStart = end + 1
     }
@@ -8785,6 +8841,18 @@ function findDirectionLines(
   const lines = { openingBraces, directions, runStarts, runEnds }
   directionLinesBySource.set(source, lines)
   return lines
+}
+
+/** Whether one statement goes on over the line feed at `lineFeed`. */
+function goesOnAfterLineFeed(source: Source, lineFeed: number): boolean {
+  const before = findStructuralTokenEndingBefore(source, lineFeed)
+  const after = findStructuralToken(source, lineFeed)
+  if (before === undefined || after === undefined) return false
+  const statement = findHoldingStatement(source, before.range[0])
+  return (
+    statement !== undefined &&
+    statement === findHoldingStatement(source, after.range[0])
+  )
 }
 
 /**

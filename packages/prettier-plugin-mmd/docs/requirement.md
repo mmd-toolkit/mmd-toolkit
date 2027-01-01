@@ -2539,6 +2539,15 @@ line (see [Direction](#direction)).
 
 [fixture: direction/value-before-one-tried-first-kept]
 
+The line break after a directive and a `;` after it stays where the joined line
+could hold `direction` and a value, which mermaid.js reads as a direction line
+that takes the whole line: in `a - satisfies -> "style:#x" accTitle %%{x}%%;`, a
+line break, `:`, a line break, and `direction LR`, the line break after the `;`
+stays, and the last two lines are printed `: direction LR`.
+
+[fixture:
+multi-line-statements/acctitle-after-a-directive-and-a-semicolon-before-direction-kept]
+
 Comments, and directives that start a line, keep line breaks (a line break after
 a directive that ends a line is joined, except on a direction line, see
 [Direction](#direction) and

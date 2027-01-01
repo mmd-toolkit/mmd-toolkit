@@ -20407,13 +20407,15 @@ line]
 
 The formatter also joins other line breaks of a statement, such as the one after
 a `:` on a line of its own. So for the direction line it reads every line of the
-statement up to the `{` of its block, with the lines around that directives end.
-`accTitle%%{init: {}}%%`, with `:` on the next line and `direction LR` on the
-one after it, keeps the first of those line breaks, also with an empty line or a
-second directive among them, or where the value only holds such words, as
-`a direction TB b`. What a block holds stands on lines of its own, so the `{`
-after `state A %%{init: {}}%%` is joined before a block that holds
-`direction LR`.
+statement up to the `{` of its block. `accTitle%%{init: {}}%%`, with `:` on the
+next line and `direction LR` on the one after it, keeps the first of those line
+breaks, also with an empty line or a second directive among them, or where the
+value only holds such words, as `a direction TB b`. Another statement is not
+joined to it, so a `direction` statement on the line before or after keeps no
+line break of it: in `A %%{init: {}}%%`, `--> B %%{init: {}}%%`, and
+`direction LR` on three lines, the first two are joined. What a block holds
+stands on lines of its own, so the `{` after `state A %%{init: {}}%%` is joined
+before a block that holds `direction LR`.
 
 [fixture: class/direction-lines/title-colon-on-own-line-after-a-directive-kept]
 [fixture:
@@ -20426,6 +20428,9 @@ requirement/multi-line-statements/title-colon-on-own-line-before-direction-text-
 class/multi-line-statements/title-colon-on-own-line-after-a-directive-joined]
 [fixture:
 state/composite-states/brace-after-a-directive-before-a-direction-joined]
+[fixture: flowchart/direction/link-after-a-directive-before-a-direction-joined]
+[fixture:
+er/multi-line-statements/title-after-a-direction-line-and-a-statement-joined]
 
 The line that holds the `{` of an `accDescr` block, or of an attribute block of
 an ER diagram, ends for this at the `}` where the formatter breaks the line
