@@ -20373,16 +20373,23 @@ comma of a classDef stays on a joined line] [test: radar: U+2028 after
 `accDescr:` stays on a style line] [test: er: U+2028 before a directive that
 ends an attribute block] [test: block: U+2028 before a directive that ends a
 block] [test: sequence: U+2028 before a directive that ends a loop] [test:
-xychart: U+2028 before a line break between a title and its labels keeps the
-lines] [test: er: U+2028 before a line break inside an attribute keeps the
-lines] [test: sequence: U+2028 before a line break after an arrow keeps the
-lines] [test: block: U+2028 before a line break between a node and a link keeps
-the lines] [test: state: U+2028 before a line break before a transition arrow
-keeps the lines] [test: gantt: U+2028 before a line break after href keeps the
-lines] [test: class: U+2028 before the dot of a name leaves the line break of
-call arguments] [test: class: U+2028 before a backquoted name leaves the line
-break of call arguments] [test: class: U+2028 between a dot and a name that
-keeps its backquotes leaves the line break of call arguments]
+sequence: a `;` after `->>+` and a U+2028 leaves the line break joined] [test:
+xychart: a line break inside a string before U+2028 leaves the next one joined]
+[test: block: a line break inside a string before U+2028 leaves the next one
+joined] [test: flowchart: a line break inside a string before U+2028 leaves the
+next one joined] [test: agentflow: a line break inside a string before U+2028
+leaves the next one joined] [test: xychart: the line breaks beside a comment
+leave the ones after it joined] [test: xychart: U+2028 before a line break
+between a title and its labels keeps the lines] [test: er: U+2028 before a line
+break inside an attribute keeps the lines] [test: sequence: U+2028 before a line
+break after an arrow keeps the lines] [test: block: U+2028 before a line break
+between a node and a link keeps the lines] [test: state: U+2028 before a line
+break before a transition arrow keeps the lines] [test: gantt: U+2028 before a
+line break after href keeps the lines] [test: class: U+2028 before the dot of a
+name leaves the line break of call arguments] [test: class: U+2028 before a
+backquoted name leaves the line break of call arguments] [test: class: U+2028
+between a dot and a name that keeps its backquotes leaves the line break of call
+arguments]
 
 Formatting therefore keeps two things of a line that the rule reads: whether
 whitespace stands between the `:` and the `#`, though not how much of it, and

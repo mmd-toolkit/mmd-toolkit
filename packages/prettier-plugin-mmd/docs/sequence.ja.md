@@ -3214,6 +3214,7 @@ Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 
 [fixture: multi-line-statements/joined]
 [fixture: multi-line-statements/more-lines-joined]
+[fixture: multi-line-statements/space-after-a-colon]
 
 文の各改行は、それぞれ別に判断します。
 コメントかディレクティブの隣の改行は残します。
