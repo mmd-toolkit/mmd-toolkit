@@ -21829,12 +21829,17 @@ U+2029 を空白にすると拒否されます。
 
 [corpus fixture: sequence/ignored-semicolon-after-directive-5689c99a]
 
-行の規則が無視する `;` と U+2028 か U+2029 の後の文は、整形します。
+行の規則が無視する `;` と、その後に U+2028 か U+2029 がある行は、
+書かれたまま印字します。
+state 図では、`A   -->   B: style:#x;`、U+2028、`;C   -->   D` の空白は、
+そのまま残ります。
+sequence 図は、そのような行の文を整形します。
 その文字がある隙間は、代わりに空白を置くと、規則が無視する `;` が変わるときは、
 書かれたまま残します。
 行の終わりでは、その文字を隣の `;` と一緒に外します。
 詳しくは[行区切り](./sequence.ja.md#行区切り)を参照してください。
 
+[test: a state line with a line separator after an ignored semicolon stays as written]
 [corpus fixture: sequence/ignored-semicolon-then-separator-line-1902f8c5]
 
 ER 図では、そのような行にある、複数行の属性ブロックを持つ実体は、
