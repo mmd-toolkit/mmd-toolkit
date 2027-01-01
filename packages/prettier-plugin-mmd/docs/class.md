@@ -1580,18 +1580,22 @@ and put one space before a nonempty return type.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these gaps for
 spaces and tabs (see
 [Class labels and member lines](./compatibility.md#class-labels-and-member-lines)).
-The one space after a visibility mark stays, since it is part of the name. A
-directive in a method stays where it is, and the gaps beside it are formatted as
-the gaps beside the parts of the method are. A directive in a gap that starts
-with a tab after the visibility mark is read as part of that gap:
-`+\t%%{x}%%m()` is printed `+%%{x}%%m()`, and `+\t%%{x}%%(a)`, without a name,
-stays. Where spaces stand between the mark and a directive, both are part of the
-name, and the gaps beside the directive stay as written, as in
-`+   %%{x}%%   pay()`. Methods with ignored text, physical or Unicode line
-separators, also inside a directive, or a protected semicolon line retain their
-complete source, as attributes with a directive do.
+The one space after a visibility mark stays, since it is part of the name. Where
+spaces and tabs that start with a space are all that stands between the mark and
+the `(` of a method, mermaid.js reads them as a name of one space, so one space
+is printed: `+   (a)` is printed `+ (a)`. A directive in a method stays where it
+is, and the gaps beside it are formatted as the gaps beside the parts of the
+method are. A directive in a gap that starts with a tab after the visibility
+mark is read as part of that gap: `+\t%%{x}%%m()` is printed `+%%{x}%%m()`, and
+`+\t%%{x}%%(a)`, without a name, stays. Where spaces stand between the mark and
+a directive, both are part of the name, and the gaps beside the directive stay
+as written, as in `+   %%{x}%%   pay()`. Methods with ignored text, physical or
+Unicode line separators, also inside a directive, or a protected semicolon line
+retain their complete source, as attributes with a directive do.
 
 [fixture: member-lines/method-padding] [fixture:
+member-lines/method-without-a-name-spaces-collapsed] [test: visibility marks: a
+space and a no-break space before a method without a name] [fixture:
 member-lines/method-values-and-classifiers-runs-kept] [fixture:
 member-lines/method-directive-formatted] [fixture:
 member-lines/method-directive-after-tab-formatted] [fixture:

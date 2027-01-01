@@ -359,6 +359,24 @@ export function layoutContainerHeader(
       }
     }
   }
+  // The blanks that `end` and `global` take into a name are no text of it, so
+  // they go also where the name holds a directive or several parts
+  // (docs/agentflow.md, Names and headings). An ignored `;` that the name holds
+  // after them stays against the keyword. A click id that ends with those
+  // letters is no keyword and keeps its blanks.
+  if (endsHeading && endsOnItsLine && !isBlankName(source, name)) {
+    const held = source.ignoredSemicolons.has(nameEnd - 1) ? nameEnd - 1 : null
+    const limit = held ?? nameEnd
+    const trimmed = trimSpacesAndTabsBefore(source, nameStart, limit)
+    if (
+      trimmed < limit &&
+      endsWithSpaceTakingKeyword(textRead(source, nameStart, trimmed)) &&
+      !readNameNeeds(source, name, trimmed).endsInClick
+    ) {
+      nameEnd = trimmed
+      if (held !== null) keptSemicolons.push({ start: held, end: held + 1 })
+    }
+  }
   for (const semicolon of keptSemicolons) rules.set(semicolon.start, "none")
   const closers = new Set<number>()
   if (node.title !== null)
@@ -1330,8 +1348,8 @@ export function isDroppedAtTopLevel(source: Source, statement: Node): boolean {
  * of any name. Not for a `;` that separates statements after a name whose last
  * word, before the directives at its end, is the keyword `end` or `global`:
  * that keyword takes the whitespace after it with or without the `;`, so that
- * whitespace is the name's own and stays as written (docs/agentflow.md, Names
- * and headings).
+ * whitespace is the name's own, which the heading layout leaves out
+ * (docs/agentflow.md, Names and headings).
  */
 function readNameBeforeDroppedSemicolon(
   source: Source,
@@ -1841,14 +1859,14 @@ export function endsWithSpaceTakingKeyword(text: string): boolean {
 
 /**
  * Where a name ends that a `;` follows which is dropped before a comment, for
- * the kinds of names that need it; undefined for any other. A name of one part
- * that ends with `end` or `global` keeps the whitespace after that keyword up
- * to the comment (see `endsWithSpaceTakingKeyword`), and so does a name of
- * several parts, or one that holds a directive before the keyword, where the
- * comment touches the `;`. A name of several parts that ends with anything else
- * ends before its spaces and tabs, which the comment takes without the `;`
- * (docs/agentflow.md, Names and headings). The heading layout trims a name of
- * one part that ends with anything else.
+ * the kinds of names that need it; undefined for any other. A name that ends
+ * with `end` or `global` takes the whitespace after that keyword up to the
+ * comment (see `endsWithSpaceTakingKeyword`): it ends at the comment, which is
+ * then printed against it, and the heading layout leaves that whitespace out.
+ * A name of several parts that ends with anything else ends before its spaces
+ * and tabs, which the comment takes without the `;` (docs/agentflow.md, Names
+ * and headings). The heading layout trims a name of one part that ends with
+ * anything else.
  */
 function findNameEndBeforeComment(
   source: Source,
@@ -1879,17 +1897,16 @@ function findNameEndBeforeComment(
   }
   const takesSpace = endsWithSpaceTakingKeyword(text)
   const isSinglePart = name.parts.length === 1
-  const keepsBlanks =
-    takesSpace && !endsInDirective && (hasTrivia || !isSinglePart)
-  if (!keepsBlanks && takesSpace !== isSinglePart) return undefined
+  if (takesSpace ? endsInDirective && !isSinglePart : isSinglePart)
+    return undefined
   if (isOnKeptLine(source, end)) return undefined
   const run = readPrintedRunAfter(source, end, agentflowStatements(source))
   if (run === null || run.separators.length > 0) return undefined
   const first = findTriviaBetween(source, run.range[0], run.range[0] + 1).at(0)
   if (first?.type !== "Comment") return undefined
-  // The name keeps the blanks before the `;`. Whitespace after the `;` is left
-  // to the gap before the comment.
-  if (keepsBlanks) {
+  // A click id keeps the blanks before the `;`. Whitespace after the `;` is
+  // left to the gap before the comment.
+  if (takesSpace && readNameNeeds(source, name, written).endsInClick) {
     for (let position = end; position < first.range[0]; position++) {
       if (source.text[position] !== ";") return undefined
     }

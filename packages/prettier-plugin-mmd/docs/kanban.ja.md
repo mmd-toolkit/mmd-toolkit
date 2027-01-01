@@ -1475,6 +1475,8 @@ Db が保ち、図がその空白に依存する所では残します。
 `A[x]  %%{y}%%  ` は `A[x] %%{y}%%` と、
 `A[x] %%{y}%%  %%{z}%%  ` は `A[x] %%{y}%% %%{z}%%` と、
 クラスの行 `:::c  %%{y}%%  ` は `:::c %%{y}%%` と印字します。
+最後のディレクティブが形やアイコンの中にあるときも同じです。
+`A(%%{y}%%x)  ` は `A(%%{y}%%x)` と印字します。
 ディレクティブは、ブロックコメントと同じ種類の印です。
 Prettier は、行の中でほかのものの後に続くブロックコメントの前に、
 空白を 1 つ置き、
@@ -1527,6 +1529,7 @@ mindmap がこの隙間を空白 1 つにするのは、その文字が空白に
 [test: kanban class line: U+2028 inside the directive of a column]
 [test: kanban icon line: U+2028 inside the directive of a card]
 [fixture: trailing-whitespace/directives-end-blanks-dropped]
+[fixture: trailing-whitespace/directive-inside-shape-end-blanks-dropped]
 [fixture: trailing-whitespace/directives-bare-id-kept]
 [fixture: trailing-whitespace/column-directive-spaces-kept]
 [fixture: trailing-whitespace/decoration-directives-end]

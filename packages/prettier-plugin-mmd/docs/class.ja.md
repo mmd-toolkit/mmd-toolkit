@@ -1778,6 +1778,9 @@ classDiagram
 [class のラベルとメンバーの行](./compatibility.ja.md#class-のラベルとメンバーの行)
 を参照してください。
 可視性記号の後の空白 1 つは、名前の一部なので残します。
+空白で始まる空白とタブだけが、記号とメソッドの `(` の間にあるとき、
+mermaid.js はそれを空白 1 つの名前と読むので、空白 1 つを印字します。
+`+   (a)` は `+ (a)` と印字します。
 メソッドの中のディレクティブはその位置に残し、ディレクティブの横の隙間は、
 メソッドの部分の横の隙間と同じように整えます。
 可視性記号の後のタブで始まる隙間にあるディレクティブは、
@@ -1791,6 +1794,8 @@ classDiagram
 ディレクティブがある属性も同じです。
 
 [fixture: member-lines/method-padding]
+[fixture: member-lines/method-without-a-name-spaces-collapsed]
+[test: visibility marks: a space and a no-break space before a method without a name]
 [fixture: member-lines/method-values-and-classifiers-runs-kept]
 [fixture: member-lines/method-directive-formatted]
 [fixture: member-lines/method-directive-after-tab-formatted]

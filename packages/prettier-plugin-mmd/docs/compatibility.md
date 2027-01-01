@@ -23269,6 +23269,18 @@ Some C4 blocks that hold a `;` stay as written instead (see
 [fixture: info/description-blocks/block-gap-presence] [fixture:
 flowchart/accessibility-lines/empty-block-touching-keyword]
 
+A block that holds only spaces, tabs, and line feeds can stand over lines in
+what is printed as written, as beside a `%%` that mermaid.js reads as a vertex.
+Where its `{` is on the first line of that stretch, its `}` stands at the level
+of that line, and no empty line stays between the braces.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level, as
+Prettier prints the closing line at the level of the line that opens a block:
+mermaid.js reads nothing of the whitespace between the braces.
+
+[fixture: flowchart/multi-line-values/empty-block-closer-on-a-written-line]
+[fixture: sequence/comments/empty-block-closer-on-a-written-line] [fixture:
+flowchart/subgraph-header/multiline-block-before-empty-statement]
+
 Ordinary closed multiline `accDescr` bodies stand one level inside the line that
 holds the `{`, with a separate `}` at the level of that line. The comment lines
 and the directive lines of the block stand at the level of the text, and so they

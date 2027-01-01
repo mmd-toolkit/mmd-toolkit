@@ -1008,8 +1008,11 @@ name of several parts that itself holds a style]
 無視される `;` に続くディレクティブの後の空白を、
 mermaid.js が名前の一部として読むときは、その `;` は名前のテキストの中にあり、
 名前は書かれたまま印字します。
-`A[style:#x]; connector I %%{x}%% end  ; %%{y}%% %%{z}%%` は変えず、
-`; %%{y}%% %% c` で終わる行も変えません。
+`A[style:#x]; connector x  ; %%{y}%% %%{z}%%` は変えません。
+キーワードの `end` か `global` の後のスペースとタブは、後で述べるとおり、
+そこでも落とします。
+`A[style:#x]; connector I %%{x}%% end  ; %%{y}%%` は
+`A[style:#x]; connector I %%{x}%% end; %%{y}%%` と印字します。
 行末のスペースとタブは、そのように数えません。
 `;` の後にスペースかタブがあり、
 その後に互いに接するディレクティブだけが続くときは、
@@ -1035,6 +1038,7 @@ spaces at the end of a line after two directives that touch, after a name that
 holds a directive] [test: agentflow: spaces at the end of the text after a
 directive, after a name that holds a directive]
 [fixture: names-and-headings/spaces-after-directive-over-line-break-after-ignored-semicolon]
+[test: agentflow: two directives apart after an ignored semicolon after a one-word name]
 [test: agentflow: a directive that touches an ignored semicolon at
 the end of a line, after a name that holds a directive] [test: agentflow: two
 directives apart after an ignored semicolon after a name that holds a directive]
@@ -1052,22 +1056,31 @@ name that holds a directive]
 
 `end` か `global` のキーワードで終わる名前は、その後の空白を、
 コメントの前でも取り込みます。
-`flow Front end %% c` は `flow Front end%% c` と印字します。
+mermaid.js は名前の前後の空白を取り除くので、
+そのスペースとタブは何も描きません。
+整形ツールはそれを落とし、そこに空白を書きません。
+書くと、名前が取り込むためです。
+`flow Front end %% c` は `flow Front end%% c` と印字し、
+複数の部分からなる名前や、ディレクティブを持つ名前も同じです。
+`connector "" I end  %% c` は `connector "" I end%% c`、
+`connector I %%{x}%% end  %% c` は `connector I %%{x}%% end%% c` と印字します。
+ディレクティブがキーワードに接していても、`%%{x}%%end` のように、
+また間に数字しかない `%%{x}%%9end` のように、何も変わりません。
+行末でも同じで、`connector I %%{x}%% end` の後の 2 つの空白は落とします。
 そのような名前との間にディレクティブだけがあるコメントは、
 ディレクティブに接したまま残します。
 mermaid.js がディレクティブの後の空白を、名前の空白として読むためです。
 `flow Front end%%{x}%%%% c` は変えません。
 ブロックを閉じる `end` の後では、そこでもコメントの前に空白を置きます。
+click の id の終わりの `end` と `global` はキーワードではなく、
+この規則は当てません。
+`connector click end  %% c` は変えません。
 そのような名前の後でプリンタが落とす `;` は、その前のスペースとタブ、
 その後の空白（どんな文字でも）と一緒に落とすので、`flow Front end ;  %% c` は、
 `;` のないテキストと同じく、すぐに `flow Front end%% c` と印字し、
 2 回目の整形は何も変えません。
 プリンタが落とす `;` の連なり、
 たとえば `connector Front end ; ;  %% c` も同じです。
-複数の部分からなる名前は、キーワードの後のスペースとタブを残します。
-`connector "" I end  %% c` は変えず、
-`connector "" I end  ;%% c` も同じ形に印字し、`;` の後に空白があれば、
-コメントの前に `;` の分のスペースを 1 つ置きます。
 このようなキーワードで終わるどの名前でも、キーワードの後の、スペース、タブ、
 改行、U+2028、U+2029 のどれでもない空白文字（U+00A0 など）は残し、
 そこからコメントまでの `;` とスペースとタブを、スペース 1 つにします。
@@ -1075,10 +1088,11 @@ mermaid.js がディレクティブの後の空白を、名前の空白として
 `%% c` と印字します。
 プリンタが残す `;` は名前に付けたまま残します。
 残すのは、コメントの末尾にある、行の規則が無視する `;` が後ろに続く場合と、
-ディレクティブが後ろに続く場合です。
+閉じていないディレクティブが後ろに続く場合です。
 `connector Front end ; %% style:#x;` は `connector Front end; %% style:#x;`、
-`connector Front end ; %%{x}%%` は `connector Front end; %%{x}%%` と印字し、
-ディレクティブが閉じていなくても同じです。
+`connector Front end ; %%{x` は `connector Front end; %%{x` と印字します。
+閉じたディレクティブは `;` を残しません。
+`connector Front end ; %%{x}%%` は `connector Front end %%{x}%%` と印字します。
 残る `;` の後の空白は、それが単独の文である `;` のときも、
 名前の一部ではないので、そこではコメントの前に空白を置きます。
 `flow Front end;%%{x}%%%% c` は `flow Front end;%%{x}%% %% c` と印字します。
@@ -1138,6 +1152,11 @@ id の連なりの中（`Front-end`、`Front9end`、
 [fixture: names-and-headings/heading-nested-end-keyword-semicolon-comment]
 [fixture: names-and-headings/heading-multi-part-end-keyword-semicolon-comment]
 [fixture: names-and-headings/heading-end-keyword-comment-touches]
+[fixture: names-and-headings/directive-name-end-keyword-comment-touches]
+[fixture: names-and-headings/directive-touching-end-keyword-comment-touches]
+[fixture: names-and-headings/multi-part-name-end-keyword-comment-touches]
+[fixture: names-and-headings/directive-name-end-keyword-at-line-end]
+[fixture: names-and-headings/click-id-ending-in-end-keeps-blanks]
 [fixture: names-and-headings/heading-word-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-id-run-end-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
@@ -1148,7 +1167,7 @@ id の連なりの中（`Front-end`、`Front9end`、
 [test: agentflow: a semicolon after global in a flow name of several parts]
 [test: agentflow: a no-break space before the semicolon after end]
 [test: agentflow: a no-break space before the semicolon after end in a name of several parts]
-[fixture: names-and-headings/multi-part-name-end-keyword-after-string-semicolon-comment-kept]
+[fixture: names-and-headings/multi-part-name-end-keyword-after-string-semicolon-comment-touches]
 [fixture: names-and-headings/heading-end-keyword-after-number-semicolon-comment]
 [fixture: names-and-headings/heading-global-keyword-after-number-semicolon-comment]
 [fixture: names-and-headings/heading-end-keyword-after-hash-semicolon-comment]
@@ -1190,53 +1209,19 @@ id の連なりの中（`Front-end`、`Front9end`、
 [test: agentflow: a no-break space before the keyword at the end of a flow name before a semicolon and a comment]
 [test: agentflow: U+2029 after the keyword at the end of a flow name before a semicolon and a comment]
 
-`end` か `global` で終わる名前についての上の決まりは、
 そのキーワードより前にディレクティブを持ち、
-キーワードの後には持たない名前には当てません。
-`I %%{x}%% end` がその例です。
-コメントの前、残る `;` の前、行末では、
-このような名前の後の空白を書かれたまま印字します。
-`connector I %%{x}%% end  %% c`、`connector I %%{x}%%end  %% c`、
-`connector I %%{x}%% end ; %%{y}%%`、`connector I %%{x}%% end ; %% style:#x;`、
-`connector style:#%%{x}%% end; %% c` がその例です。
-例外は、手前の `;` が読まれたままになるように、整形ツールが名前に付ける、
-行の規則が無視する `;` です（上を参照）。
-`A[style:#x]-->click; connector I %%{x}%% end  ;` の後に空白が 2 つ続くと、
-`A[style:#x] --> click; connector I %%{x}%% end;` と印字します。
-このような名前の後で、書かれたまま文を区切る `;` を落とすときは、
-その前のスペースとタブを残します。
-ディレクティブがキーワードから離れていて、そのスペースとタブとコメントの間に、
-整形ツールが落とす `;` しかなければ、`;` のない文の印字と同じに、
-コメントを直後に置きます。
-`connector I %%{x}%% end  ;%% c` は `connector I %%{x}%% end  %% c`
+後には持たない名前（`I %%{x}%% end` など）も同じで、`;` の前でもそうです。
+`connector I %%{x}%% end ; %%{y}%%` は `connector I %%{x}%% end %%{y}%%`、
+`connector I %%{x}%% end ; %% style:#x;` は
+`connector I %%{x}%% end; %% style:#x;`、
+`connector style:#%%{x}%% end; %% c` は `connector style:#%%{x}%% end;%% c`
 と印字します。
-`;` の後に空白があれば、コメントの前に `;` の分のスペースを 1 つ置きます。
-`connector I %%{x}%% end;  %% c` は `connector I %%{x}%% end %% c`
-と印字します。
-行末の `connector I %%{x}%% end  ;` は 2 つのスペースを残します。
-このような名前が 1 つの部分のときは、行の規則が無視していて、
-印字する行では読まれる `;` を、後ろにスペースかタブがあれば、
-前のスペースとタブと一緒に落とします。
-`A[style:#x]; connector I %%{x}%% end  ;` の後に空白が 2 つ続き、
-次の行が `B` なら、`connector I %%{x}%% end` と印字します。
-書かれたまま印字する文は、その `;` を残します。
+整形ツールが落とす `;` は、前後のスペースとタブと一緒に落とします。
+`connector I %%{x}%% end  ;%% c` と `connector I %%{x}%% end;  %% c` は
+`connector I %%{x}%% end%% c`、
+`connector I %%{x}%%end ;  %% c` は `connector I %%{x}%%end%% c` と印字します。
+書かれたまま印字する文は空白を残します。
 次の行が `end;C[style:#z];;D` のときの `flow I %%{x}%% end  ;  ` がその例です。
-ディレクティブとキーワードの間に数字か文字列しかない `%%{x}%%9end`
-のような場合も、ディレクティブはキーワードに接します。
-部分が 1 つの名前でディレクティブがキーワードに接するときは、
-落とす `;` の後のコメントと、キーワードに接するコメントの前に、
-スペースを 1 つ置きます。
-`connector I %%{x}%%end ;  %% c` と `connector I %%{x}%%end%% c` は
-`connector I %%{x}%%end %% c` と印字します。
-行末では、その `;` の前のスペースも `;` と一緒に落とします。
-複数の部分からなる名前でディレクティブがキーワードに接するときは、
-名前のスペースとタブを残し、
-落とす `;` の分のスペースをコメントの前に 1 つ足します。
-`connector I "" %%{x}%%end  ;%% c` は `connector I "" %%{x}%%end   %% c`
-と印字します。
-そのような名前のキーワードに接するコメントの前にも、スペースを 1 つ置くので、
-`connector I "" %%{x}%%end%% c` は `connector I "" %%{x}%%end %% c`
-と印字します。
 閉じていないディレクティブを取り除くと、語がその前の id につながる場合は、
 その語はキーワードではないので、ここまでの決まりは当たりません。
 `connector I%%{x: a end;%% c` は `connector I%%{x: a end %% c` と印字します。
@@ -3740,14 +3725,15 @@ agentflow の `graph*click` は、ただの ID です。
 `flow` や `connector` の行では、角括弧のタイトルの後でも残します。
 `;` がないと、mermaid.js がその行を拒否するからです。
 空白と click id のほかにテキストがない名前の後でも残します。
-ディレクティブを含み、最後の単位が `end` か `global` の名前の後でも残します。
-落とすと、次のディレクティブの前に空白が 2 つ印字されるためです。
-`connector I %%{x}%% end ;%%{y}%%` は変わりません。
+`end` か `global` で終わる名前の後では、ほかの名前の後と同じに、
+前のスペースと一緒に落とします。
+`connector I %%{x}%% end ;%%{y}%%` は `connector I %%{x}%% end %%{y}%%`
+と印字します。
 
 [fixture: semicolons/touching-directive-dropped]
 [fixture: semicolons/before-directive-after-heading-title-kept]
 [fixture: semicolons/before-directive-after-heading-name-dropped]
-[fixture: semicolons/before-directive-after-end-name-kept]
+[fixture: semicolons/before-directive-after-end-name-dropped]
 [fixture: semicolons/before-directive-after-directive-kept]
 
 `flow` や `global` の `end` を独立した行に移すときは、その後ろの、

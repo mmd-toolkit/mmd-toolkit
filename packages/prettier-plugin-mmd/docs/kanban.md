@@ -1340,11 +1340,12 @@ each directive is printed as one space (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
 `A[x]  %%{y}%%  ` is printed `A[x] %%{y}%%`, `A[x] %%{y}%%  %%{z}%%  ` is
 printed `A[x] %%{y}%% %%{z}%%`, and the class line `:::c  %%{y}%%  ` is printed
-`:::c %%{y}%%`. A directive is a mark of the kind of a block comment, and
-Prettier prints a block comment that follows something on its line with one
-space before it and with nothing after the last one at the end of the line
-(`x = 1;   /* c */   ` is printed `x = 1; /* c */`), so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, on these
+`:::c %%{y}%%`. That holds where the last directive stands inside a shape or an
+icon too: `A(%%{y}%%x)  ` is printed `A(%%{y}%%x)`. A directive is a mark of the
+kind of a block comment, and Prettier prints a block comment that follows
+something on its line with one space before it and with nothing after the last
+one at the end of the line (`x = 1;   /* c */   ` is printed `x = 1; /* c */`),
+so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, on these
 lines, one space before each directive that has spaces or tabs before it, and no
 spaces or tabs after the last one. A whitespace character that is no space or
 tab (U+000B, U+000C, a no-break space, U+1680, U+2000 to U+200A, U+2028, U+2029,
@@ -1384,6 +1385,7 @@ line of a column with a data block] [test: a no-break space before the directive
 on the line of a column] [test: kanban class line: U+2028 inside the directive
 of a column] [test: kanban icon line: U+2028 inside the directive of a card]
 [fixture: trailing-whitespace/directives-end-blanks-dropped] [fixture:
+trailing-whitespace/directive-inside-shape-end-blanks-dropped] [fixture:
 trailing-whitespace/directives-bare-id-kept] [fixture:
 trailing-whitespace/column-directive-spaces-kept] [fixture:
 trailing-whitespace/decoration-directives-end] [test: kanban class line: U+3000

@@ -2546,6 +2546,10 @@ swimlane では `A -->|a| B`
 [行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
 を参照）。
 `B --> C; %%{init: {}}%%` は `B --> C %%{init: {}}%%` と印字します。
+スペースとタブだけで区切られた `;` の連なりも、
+行の規則がその最後の `;` を無視し、
+その行で連なりより前にほかの `;` がない所では同じです。
+`A[style:#x];; %%{x}%%` は `A[style:#x] %%{x}%%` と印字します。
 `;` のないテキストが拒否されるか、違うものが描かれる所では残します。
 mermaid.js がそこではディレクティブの前の空白を読むからです。
 `class` 文、`click` 文、`linkStyle` 文の後と、
@@ -2573,6 +2577,10 @@ mermaid.js がそこではディレクティブの前の空白を読むからで
 [fixture: semicolons/before-directive-after-subgraph-words-dropped]
 [fixture: semicolons/before-directive-after-word-kept]
 [fixture: semicolons/before-directive-after-description-block-dropped]
+[fixture: semicolons/closing-semicolons-before-directive-dropped]
+[fixture: semicolons/closing-semicolons-apart-before-directive-dropped]
+[fixture: semicolons/closing-semicolons-before-directive-after-click-kept]
+[fixture: semicolons/closing-semicolons-after-earlier-semicolon-kept]
 
 名前の後に語が 1 つある閉じていないディレクティブが、
 subgraph の外で 1 行に単独で書かれていれば、

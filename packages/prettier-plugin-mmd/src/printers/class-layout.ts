@@ -640,7 +640,8 @@ function findMemberStretches(source: Source, statement: Node): Atom[] {
 
 /**
  * The visibility mark and the gap after it, as one stretch. A gap that starts
- * with a space is part of the name, and the general rule prints it. Any other
+ * with a space is part of the name, and the general rule prints it, but for one
+ * that is the whole name of a method, which is printed as one space. Any other
  * gap depends on the member (docs/class.md, Member lines; docs/compatibility.md,
  * Forms kept for versions of mermaid.js that count):
  *
@@ -665,6 +666,17 @@ function findGapAfterVisibility(
     return undefined
   const end = skipBlanksAndRemoved(source, start + 1, memberEnd, isWhitespace)
   const gap = textRead(source, start + 1, end)
+  // Spaces and tabs that are the whole name of a method are read as one space,
+  // so one is printed, unless a directive stands among them.
+  if (
+    member.type === "ClassMethod" &&
+    gap.startsWith(" ") &&
+    source.text[end] === "(" &&
+    source.text.slice(start + 1, end) === gap &&
+    [...gap].every(isSpaceOrTab)
+  ) {
+    return { start, end, doc: `${mark} ` }
+  }
   if (gap === "" || gap.startsWith(" ")) return undefined
   let printedGap = "\t"
   if (member.type === "ClassMethod") {

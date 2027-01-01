@@ -1748,6 +1748,8 @@ export function findLinesWithIgnoredSemicolonNextToSemicolon(
       isNextToSemicolon(source, offset) &&
       !endsCommonStatement(source, offset) &&
       !endsGraphLine(source, offset) &&
+      // The whole run goes before the directives that end the line.
+      !precedesOnlyHiddenText(source, offset) &&
       // No printer drops a `;` of a string.
       !inStrings.has(offset)
     )
@@ -2257,27 +2259,41 @@ function findSeparatorBeforeCommentTerminator(
   return followed || loses ? { separator, narrow, followed } : undefined
 }
 
+/** The first `;` of those that only spaces and tabs part from `offset`. */
+function findRunStart({ text }: Source, offset: number): number {
+  let first = offset
+  for (let at = offset - 1; at >= 0; at--) {
+    if (text[at] === ";") first = at
+    else if (!isSpaceOrTab(text[at])) break
+  }
+  return first
+}
+
 /**
- * Whether only hidden text follows the ignored `;` at `offset`, the only `;` of
- * its line, and mermaid.js reads the same text without it (common.md, The
- * `style` and `classDef` lines): closed directives after nodes and links in a
- * graph, and closed directives or a `%%` comment after a `classDef` or `style`
- * statement. Not in an ER diagram, where the style goes on over the next line
- * without the `;` (docs/er.md).
+ * Whether only hidden text follows the ignored `;` at `offset`, and mermaid.js
+ * reads the same text without it (common.md, The `style` and `classDef`
+ * lines): closed directives after nodes and links in a graph, and closed
+ * directives or a `%%` comment after a `classDef` or `style` statement. The
+ * `;` is the only one of its line but, in a graph, for a run right before it
+ * that only spaces and tabs part, which goes with it. Not in an ER diagram,
+ * where the style goes on over the next line without the `;` (docs/er.md).
  */
 function precedesOnlyHiddenText(source: Source, offset: number): boolean {
   const start = lineStartOf(source, offset)
   const end = lineEndOf(source, offset)
   const rest = source.text.slice(offset + 1, end).trim()
+  // A run of `;` that only spaces and tabs part ends the statement as one.
+  const first = findRunStart(source, offset)
   return (
     source.root.body.type !== "ErDiagram" &&
     rest.startsWith("%%") &&
-    source.text.slice(start, end).split(";").length === 2 &&
+    !rest.includes(";") &&
+    !source.text.slice(start, first).includes(";") &&
     ((isGraphSource(source) &&
-      endsVertexStatement(source, offset) &&
-      !followsWordReadWithLineBreaks(source, offset) &&
+      endsVertexStatement(source, first) &&
+      !followsWordReadWithLineBreaks(source, first) &&
       holdsNoStatement(source, offset, end)) ||
-      endsStyleStatement(source, offset))
+      (first === offset && endsStyleStatement(source, offset)))
   )
 }
 

@@ -23249,6 +23249,19 @@ C4 では、`;` を持つブロックの一部が、
 [fixture: info/description-blocks/block-gap-presence]
 [fixture: flowchart/accessibility-lines/empty-block-touching-keyword]
 
+スペース、タブ、改行だけを持つブロックは、書かれたまま印字する部分では、
+複数行のままになることがあります。
+mermaid.js が頂点と読む `%%` が横にある所がその例です。
+`{` がその部分の 1 行目にあるとき、`}` はその行と同じ段に置き、
+括弧の間に空行は残しません。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
+Prettier は、閉じる行をブロックを開く行の段に置くからです。
+mermaid.js は、括弧の間の空白を何も読みません。
+
+[fixture: flowchart/multi-line-values/empty-block-closer-on-a-written-line]
+[fixture: sequence/comments/empty-block-closer-on-a-written-line]
+[fixture: flowchart/subgraph-header/multiline-block-before-empty-statement]
+
 通常の閉じた複数行の `accDescr` 本文は `{` のある行より 1 段内側に置き、
 独立した `}` はその行と同じ段に置きます。
 ブロックのコメント行とディレクティブの行はテキストと同じ段に置き、
