@@ -49,6 +49,7 @@ import {
   directionStretchesOf,
   isIgnoredAfterPrintedText,
   isIgnoredOnPrintedLineEndingAt,
+  isIgnoredAtSplitLineEnd,
 } from "./kept-lines.ts"
 import {
   type DescriptionBlockStatement,
@@ -1295,6 +1296,15 @@ export function printBlock<Statement extends Positioned>(
   ): ItemRun | null {
     if (rules.endsWithSpaceBeforeItems?.(statement) === true)
       return run === null ? null : { ...run, spaceBefore: false }
+    // The last part of a split line is printed as that part written as a line
+    // of its own.
+    if (run !== null && isIgnoredAtSplitLineEnd(source, run.range[1] - 1)) {
+      if (
+        isTextLine(rules.onlyStatementOf?.(statement)?.statement ?? statement)
+      )
+        return { ...run, ...standingAgainstText(run) }
+      if (run.startsWithIgnoredSemicolon) return { ...run, spaceBefore: false }
+    }
     return spaced(run, rules.printedEnd(statement), lineEndedAfter(statement))
   }
 
@@ -3117,21 +3127,29 @@ export function readInlineRun(
       doc: absent.doc,
       spaceAfter: false,
     }
-  // The spaces and tabs between the text of a title or accessibility line and
-  // a `;` that the line rule ignores are not printed: the `;` stands against
-  // the text, as it does where nothing follows it (docs/compatibility.md,
-  // Lines that hold a `;`).
-  // The same holds for a `;` that follows a directive that follows the text.
-  const standsAgainstText =
-    place.followsTextLine === true && run.startsWithIgnoredSemicolon
+  const printed =
+    place.followsTextLine === true ? standingAgainstText(run) : run
   return {
     printedParts: run.printedParts,
-    spaceBefore: run.spaceBefore && !place.atLineStart && !standsAgainstText,
-    doc:
-      place.followsTextLine === true
-        ? run.docWithSemicolonsAgainstItems
-        : run.doc,
+    spaceBefore: printed.spaceBefore && !place.atLineStart,
+    doc: printed.doc,
     spaceAfter: run.spaceAfter && !place.atLineEnd,
+  }
+}
+
+/**
+ * `run` as printed after the text of a title or accessibility line. The spaces
+ * and tabs between the text and a `;` that the line rule ignores are not
+ * printed: the `;` stands against the text, as it does where nothing follows it
+ * (docs/compatibility.md, Lines that hold a `;`). The same holds for a `;` that
+ * follows a directive that follows the text.
+ */
+function standingAgainstText(
+  run: ItemRun,
+): Pick<ItemRun, "spaceBefore" | "doc"> {
+  return {
+    spaceBefore: run.spaceBefore && !run.startsWithIgnoredSemicolon,
+    doc: run.docWithSemicolonsAgainstItems,
   }
 }
 

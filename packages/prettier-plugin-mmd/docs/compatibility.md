@@ -20687,7 +20687,10 @@ line without a `;` is, since the rule reads the same after a break there:
 its own. A `;` that the rule ignores stays touching what it follows, at the end
 of its line, so that the rule ignores it there too: the items of
 `complex "style:#x";"B"` are printed as `"style:#x";` and `"B"` on two lines.
-Such a line keeps its statements together
+Where such a `;` is dropped from the line so printed, as after a `}` (said
+below), it goes with the break: `tf 01 evt A {style:#x}; tf 02 evt B` is printed
+as `tf 01 evt A {style:#x}` and `tf 02 evt B`. Such a line keeps its statements
+together
 
 - where breaking it, also before a comment, which moves with what follows it,
   would change which `;` the rule ignores, as in `complex "style:""#x;"`, where
@@ -20733,7 +20736,10 @@ eventmodeling/semicolons/comment-inside-statement-semicolon-kept] [fixture:
 eventmodeling/semicolons/gwt-comment-line-semicolon-split] [fixture:
 eventmodeling/semicolons/gwt-comment-semicolon-after-style-kept] [fixture:
 eventmodeling/semicolons/gwt-comment-line-semicolon-with-style-kept] [fixture:
-cynefin/hidden-boundaries/semicolon-hidden-body-directive]
+cynefin/hidden-boundaries/semicolon-hidden-body-directive] [fixture:
+eventmodeling/semicolons/dropped-ignored-semicolon-after-inline-data-before-statement]
+[fixture:
+radar/statements-one-per-line/dropped-ignored-semicolon-after-a-curve-before-a-statement]
 
 A description block that a statement follows on its line is another exception. A
 flowchart, swimlane, or agentflow line is split as
@@ -20751,6 +20757,38 @@ sequence/statements-one-per-line/comment-nonignored-semicolon-trailing-whitespac
 timeline/statements-one-per-line/description-block-end-line-splits-next-statement]
 [fixture:
 eventmodeling/semicolons/description-block-end-line-splits-next-statement]
+
+The `;` that the rule ignores on the last of the new lines, and the whitespace
+before it, are printed as where that line is written alone:
+`eventmodeling accDescr {d} tf 01 evt A "style:#x" ;` is printed as
+`eventmodeling accDescr {d}` and `tf 01 evt A "style:#x";`, and
+`eventmodeling accDescr {d} tf 01 evt A {style:#x} ;` as
+`eventmodeling accDescr {d}` and `tf 01 evt A {style:#x}`.
+
+[fixture:
+eventmodeling/semicolons/description-block-split-ignored-semicolon-after-space]
+[fixture:
+eventmodeling/semicolons/empty-description-block-split-ignored-semicolon-before-line]
+[fixture:
+eventmodeling/semicolons/description-block-split-ignored-semicolon-before-comment]
+[fixture:
+eventmodeling/semicolons/description-block-split-ignored-semicolon-after-inline-data]
+[fixture:
+eventmodeling/semicolons/description-block-split-ignored-semicolon-after-tab]
+[fixture:
+er/statements-one-per-line/description-block-split-ignored-semicolon-after-title-directive]
+[fixture:
+er/statements-one-per-line/description-block-split-ignored-semicolon-after-space]
+[fixture:
+er/statements-one-per-line/description-block-split-ignored-semicolon-after-directive]
+[fixture:
+er/statements-one-per-line/description-block-split-ignored-semicolon-before-directive]
+[fixture:
+state/statements-one-per-line/description-block-split-ignored-semicolon-after-space]
+[fixture:
+gantt/statements-one-per-line/description-block-split-ignored-semicolon-after-space]
+[fixture:
+c4/statements-one-per-line/description-block-split-ignored-semicolon-after-space]
 
 A `;` that the line rule ignores on the one line, and would read on one of the
 new lines, is left out with the break: mermaid.js removes it before it reads the
@@ -21006,14 +21044,16 @@ quadrant/statements-one-per-line/semicolon-before-a-line-rule-line-stays-on-the-
 
 Flowchart, agentflow, sequence, quadrant, and xychart diagrams separate
 statements with `;`. In the other diagram types, an ignored `;` after a closing
-`}` or `end` is dropped where only spaces and tabs stand between the closing and
-it, and where, on the line as printed, it is the only `;` and only spaces and
-tabs follow it. A closing after the `;` that goes to a line of its own is not on
-that line, as the last `}` of `namespace N { class A["style:#x"] { x };}` is
-not. mermaid.js removes it before it reads the line, so both texts are read
-alike, and the line is printed as one without a `;`. The `;` after the `}` of an
-`accDescr` block whose text stands on an earlier line than the `}`, or after the
-`}}` of a hexagon shape, stays there.
+`}` or `end` is dropped where only whitespace stands between the closing and it,
+and where, on the line as printed, it is the only `;` and only whitespace other
+than U+2028 and U+2029 follows it. After the `}` of the attribute block of an ER
+entity, only spaces and tabs may stand between them (see
+[Statements one per line](./er.md#statements-one-per-line)). A closing after the
+`;` that goes to a line of its own is not on that line, as the last `}` of
+`namespace N { class A["style:#x"] { x };}` is not. mermaid.js removes it before
+it reads the line, so both texts are read alike, and the line is printed as one
+without a `;`. The `;` after the `}` of an `accDescr` block whose text stands on
+an earlier line than the `}`, or after the `}}` of a hexagon shape, stays there.
 
 [fixture: er/statements-one-per-line/semicolon-after-block-closing-dropped]
 [fixture:
@@ -21043,7 +21083,11 @@ er/statements-one-per-line/semicolon-after-block-closing-before-a-statement-kept
 radar/statements-one-per-line/ignored-semicolon-after-a-curve-before-a-comment-kept]
 [fixture:
 er/statements-one-per-line/ignored-semicolon-after-an-accdescr-block-kept]
-[fixture: mindmap/shapes/ignored-semicolon-after-a-hexagon-kept]
+[fixture: mindmap/shapes/ignored-semicolon-after-a-hexagon-kept] [test:
+eventmodeling: a no-break space between the data of a frame and an ignored `;`]
+[test: eventmodeling: a no-break space after an ignored `;` that follows the
+data of a frame] [test: ER: a no-break space between the block of an entity and
+an ignored `;`]
 
 An ignored `;` at the end of a `title`, `accTitle:`, or `accDescr:` line, or
 after the `}` of an `accDescr` block whose text stands on the line of that `}`,

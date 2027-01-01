@@ -19089,6 +19089,100 @@ describe("the whitespace beside a comment of an eventmodeling diagram", () => {
 })
 
 /**
+ * A no-break space beside a `;` that the line rule ignores after a closing and
+ * that ends its line: the `;` is dropped, except after the block of an ER
+ * entity (docs/compatibility.md, Lines that hold a `;`).
+ */
+const closingSemicolonGapExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "eventmodeling: a no-break space between the data of a frame and an ignored `;`",
+    "eventmodeling\ntf 01 evt A {style:#x}\u00a0;\n",
+    "eventmodeling\ntf 01 evt A {style:#x}\n",
+  ],
+  [
+    "eventmodeling: a no-break space after an ignored `;` that follows the data of a frame",
+    "eventmodeling\ntf 01 evt A {style:#x};\u00a0\n",
+    "eventmodeling\ntf 01 evt A {style:#x}\n",
+  ],
+  [
+    "ER: a no-break space between the block of an entity and an ignored `;`",
+    'erDiagram\nA { string a "style:#x" }\u00a0;\n',
+    'erDiagram\n  A { string a "style:#x" }\u00a0;\n',
+  ],
+]
+
+describe("a no-break space beside an ignored `;` after a closing", () => {
+  it.each(closingSemicolonGapExamples)("%s", async (_name, input, expected) => {
+    await expectKept(input, expected)
+  })
+})
+
+/**
+ * Whitespace other than a space or a tab before a `;` that the line rule
+ * ignores and that a statement follows: the line is broken after the `;`, as
+ * with a space there (docs/compatibility.md, Lines that hold a `;`).
+ */
+const eventmodelingSemicolonGapExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "a no-break space",
+    'eventmodeling\ntf 01 evt A "style:#x"\u00a0; tf 02 evt B\n',
+    'eventmodeling\ntf 01 evt A "style:#x";\ntf 02 evt B\n',
+  ],
+  [
+    "U+3000",
+    'eventmodeling\ntf 01 evt A "style:#x"\u3000; tf 02 evt B\n',
+    'eventmodeling\ntf 01 evt A "style:#x";\ntf 02 evt B\n',
+  ],
+  [
+    "U+FEFF",
+    'eventmodeling\ntf 01 evt A "style:#x"\ufeff; tf 02 evt B\n',
+    'eventmodeling\ntf 01 evt A "style:#x";\ntf 02 evt B\n',
+  ],
+  [
+    "a form feed",
+    'eventmodeling\ntf 01 evt A "style:#x"\f; tf 02 evt B\n',
+    'eventmodeling\ntf 01 evt A "style:#x";\ntf 02 evt B\n',
+  ],
+  [
+    "a space and a no-break space",
+    'eventmodeling\ntf 01 evt A "style:#x" \u00a0; tf 02 evt B\n',
+    'eventmodeling\ntf 01 evt A "style:#x";\ntf 02 evt B\n',
+  ],
+  [
+    "a no-break space on the line of the header",
+    'eventmodeling tf 01 evt A "style:#x"\u00a0; tf 02 evt B\n',
+    'eventmodeling\ntf 01 evt A "style:#x";\ntf 02 evt B\n',
+  ],
+  [
+    "a no-break space, and a comment after the next statement",
+    'eventmodeling\ntf 01 evt A "style:#x"\u00a0; tf 02 evt B %% c\n',
+    'eventmodeling\ntf 01 evt A "style:#x";\ntf 02 evt B %% c\n',
+  ],
+  [
+    "a no-break space, and a directive before the next statement",
+    'eventmodeling\ntf 01 evt A "style:#x"\u00a0; %%{init: {}}%% tf 02 evt B\n',
+    'eventmodeling\ntf 01 evt A "style:#x";\n%%{init: {}}%%\ntf 02 evt B\n',
+  ],
+]
+
+describe("the whitespace before an ignored `;` of an eventmodeling line", () => {
+  it.each(eventmodelingSemicolonGapExamples)(
+    "is not printed: %s",
+    async (_name, input, expected) => {
+      await expectKept(input, expected)
+    },
+  )
+})
+
+/**
  * The later lines of an eventmodeling statement where a U+2028 decides whether
  * a rule keeps them as written: a line that a `%%` comment after U+2028 joins,
  * and the lines that comments keep apart, stand one level deeper; a line of a

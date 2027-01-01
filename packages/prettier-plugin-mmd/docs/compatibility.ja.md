@@ -20872,6 +20872,10 @@ railroad、Wardley の図では、そうした行も、
 規則が無視する `;` は、直前のものに接したまま行の終わりに残し、
 分けた後も規則が無視するようにします。
 `complex "style:#x";"B"` の項目は、`"style:#x";` と `"B"` の 2 行に印字します。
+下で述べる `}` の後の `;` のように、分けた形の行から除くものは、
+改行とともに除きます。
+`tf 01 evt A {style:#x}; tf 02 evt B` は、
+`tf 01 evt A {style:#x}` と `tf 02 evt B` に印字します。
 次の行は、文をまとめて残します。
 
 - 分けると（後ろに続くものと一緒に移るコメントの前で分ける場合も）、
@@ -20918,7 +20922,10 @@ railroad、Wardley の図では、そうした行も、
 [fixture: eventmodeling/semicolons/gwt-comment-line-semicolon-split]
 [fixture: eventmodeling/semicolons/gwt-comment-semicolon-after-style-kept]
 [fixture: eventmodeling/semicolons/gwt-comment-line-semicolon-with-style-kept]
-[fixture: cynefin/hidden-boundaries/semicolon-hidden-body-directive]
+[fixture: cynefin/hidden-boundaries/semicolon-hidden-body-directive] [fixture:
+eventmodeling/semicolons/dropped-ignored-semicolon-after-inline-data-before-statement]
+[fixture:
+radar/statements-one-per-line/dropped-ignored-semicolon-after-a-curve-before-a-statement]
 
 行で文が後ろに続く説明ブロックも例外です。
 flowchart、swimlane、agentflow の行は、
@@ -20937,6 +20944,38 @@ sequence/statements-one-per-line/comment-nonignored-semicolon-trailing-whitespac
 timeline/statements-one-per-line/description-block-end-line-splits-next-statement]
 [fixture:
 eventmodeling/semicolons/description-block-end-line-splits-next-statement]
+
+分けた最後の行で行の規則が無視する `;` と、その前の空白は、
+その行がそれだけで書かれているときと同じに印字します。
+`eventmodeling accDescr {d} tf 01 evt A "style:#x" ;` は、
+`eventmodeling accDescr {d}` と `tf 01 evt A "style:#x";` に印字します。
+`eventmodeling accDescr {d} tf 01 evt A {style:#x} ;` は、
+`eventmodeling accDescr {d}` と `tf 01 evt A {style:#x}` に印字します。
+
+[fixture:
+eventmodeling/semicolons/description-block-split-ignored-semicolon-after-space]
+[fixture:
+eventmodeling/semicolons/empty-description-block-split-ignored-semicolon-before-line]
+[fixture:
+eventmodeling/semicolons/description-block-split-ignored-semicolon-before-comment]
+[fixture:
+eventmodeling/semicolons/description-block-split-ignored-semicolon-after-inline-data]
+[fixture:
+eventmodeling/semicolons/description-block-split-ignored-semicolon-after-tab]
+[fixture:
+er/statements-one-per-line/description-block-split-ignored-semicolon-after-title-directive]
+[fixture:
+er/statements-one-per-line/description-block-split-ignored-semicolon-after-space]
+[fixture:
+er/statements-one-per-line/description-block-split-ignored-semicolon-after-directive]
+[fixture:
+er/statements-one-per-line/description-block-split-ignored-semicolon-before-directive]
+[fixture:
+state/statements-one-per-line/description-block-split-ignored-semicolon-after-space]
+[fixture:
+gantt/statements-one-per-line/description-block-split-ignored-semicolon-after-space]
+[fixture:
+c4/statements-one-per-line/description-block-split-ignored-semicolon-after-space]
 
 行の規則が 1 行では無視し、分けた行のどれかでは読むことになる `;` は、
 改行とともに除きます。
@@ -21193,8 +21232,10 @@ quadrant/statements-one-per-line/semicolon-before-a-line-rule-line-stays-on-the-
 
 flowchart、agentflow、sequence、quadrant、xychart は、`;` で文を区切ります。
 ほかの図種では、閉じの `}` か `end` の後ろの、行の規則が無視する `;` は、
-閉じとの間に空白とタブしかなく、印字する行の中でただ 1 つの `;` で、
-その行の残りにも空白とタブしかなければ消します。
+閉じとの間に空白文字しかなく、印字する行の中でただ 1 つの `;` で、
+その行の残りにも U+2028 と U+2029 以外の空白文字しかなければ消します。
+ER の実体の属性ブロックの `}` の後ろでは、
+間に置けるのは空白とタブだけです（[1 行に 1 文](./er.ja.md#1-行に-1-文)）。
 `;` の後ろで自分の行に移る閉じは、その行に数えません。
 `namespace N { class A["style:#x"] { x };}` の最後の `}` がその例です。
 mermaid.js は行を読む前にこの `;` を取り除くので、2 つのテキストは同じに読まれ、
@@ -21219,6 +21260,9 @@ mermaid.js は行を読む前にこの `;` を取り除くので、2 つのテ�
 [fixture: radar/statements-one-per-line/ignored-semicolon-after-a-curve-before-a-comment-kept]
 [fixture: er/statements-one-per-line/ignored-semicolon-after-an-accdescr-block-kept]
 [fixture: mindmap/shapes/ignored-semicolon-after-a-hexagon-kept]
+[test: eventmodeling: a no-break space between the data of a frame and an ignored `;`]
+[test: eventmodeling: a no-break space after an ignored `;` that follows the data of a frame]
+[test: ER: a no-break space between the block of an entity and an ignored `;`]
 
 `title`、`accTitle:`、`accDescr:` の行の末尾と、
 テキストが `}` の行にある `accDescr` ブロックの `}` の後ろの、

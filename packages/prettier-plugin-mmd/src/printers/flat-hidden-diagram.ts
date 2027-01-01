@@ -30,6 +30,8 @@ import {
   lineStartOf,
   spansLines,
   keepsIgnoredSemicolons,
+  isIgnoredAtSplitLineEnd,
+  isDroppedSemicolon,
 } from "./kept-lines.ts"
 import { findLayoutEnd } from "./layout.ts"
 import { findOpenString, indentationOf, printAsWritten } from "./lines.ts"
@@ -43,6 +45,7 @@ import {
   findTriviaBetween,
   isClosedDirective,
   isHiddenForm,
+  isInlineWhitespace,
   isSpaceOrTab,
   isWhitespace,
 } from "./source.ts"
@@ -607,7 +610,7 @@ export function createFlatHiddenDiagramPrinter<
         if (isUnit) {
           let end = item.range[1]
           while (
-            isSpaceOrTab(source.text[end]) ||
+            isInlineWhitespace(source.text[end]) ||
             source.ignoredSemicolons.has(end)
           )
             end++
@@ -667,14 +670,20 @@ export function createFlatHiddenDiagramPrinter<
      * The offsets of the `;` that follow `end`, where the line rule ignores
      * them on a line that is broken: they are printed touching what they
      * follow, so that the break comes after them and the rule ignores them
-     * there as well (docs/compatibility.md, Lines that hold a `;`).
+     * there as well (docs/compatibility.md, Lines that hold a `;`). Those
+     * that the printer drops from the line so broken are none of them.
      */
     function semicolonsEndingLine(end: number): readonly number[] {
       const found: number[] = []
-      if (!brokenLines.has(lineStartOf(source, end))) return found
+      const isBroken = brokenLines.has(lineStartOf(source, end))
       for (let offset = end; ; offset++) {
-        while (isSpaceOrTab(source.text[offset])) offset++
-        if (!source.ignoredSemicolons.has(offset)) return found
+        while (isInlineWhitespace(source.text[offset])) offset++
+        if (
+          !source.ignoredSemicolons.has(offset) ||
+          !(isBroken || isIgnoredAtSplitLineEnd(source, offset)) ||
+          isDroppedSemicolon(printedSource, offset)
+        )
+          return found
         found.push(offset)
       }
     }
@@ -917,7 +926,7 @@ export function createFlatHiddenDiagramPrinter<
             options,
           )
         }),
-        source,
+        printedSource,
         {
           statements: [...statements.keys()],
           start,
