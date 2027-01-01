@@ -647,10 +647,12 @@ mermaid.js は `#f00;` を実体参照として読み、クラスに色は付き
 文字は順に 1 つずつ判定します。
 `classDef zz`、U+2028、`style`、U+2028、`:#x;` では、1 つ目は空白として印字し、
 2 つ目は残します。
-残す文字がありコメントも持つ隙間は、書かれたまま印字します。
+残す文字がある隙間は、その中に空白にできる文字があっても、
+書かれたまま印字します。
 
 [test: treemap: U+2028 between a class name and its style on one line stays]
 [test: treemap: U+2028 that a space can replace goes beside one that stays]
+[test: treemap: a gap of two U+2028 where one stays is kept as written]
 [test: treemap: U+2028 before a comment stays as written]
 
 つないだ行が `;` を無視するかは、`:` の後に印字が足す空白を含めた、
