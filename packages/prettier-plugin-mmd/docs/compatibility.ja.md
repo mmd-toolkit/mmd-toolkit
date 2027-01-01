@@ -8114,7 +8114,7 @@ Wardley、treeView、info、railroad の図と、gitGraph の題で空白 1 つ�
 下の表が挙げるほかの空白文字も、同じように印字します。
 mermaid.js はディレクティブを取り除き、コメントを描かないので、図は同じです。
 XY chart の題は文字列か引用符のないテキストで、
-[Quotes](./xychart.ja.md#quotes) が印字するので、この節が及ぶのは、
+[Quotes](./xychart.ja.md#引用符) が印字するので、この節が及ぶのは、
 その図の accessibility の行だけです。
 
 [fixture: architecture/title/title-directives-in-the-text-one-space]
