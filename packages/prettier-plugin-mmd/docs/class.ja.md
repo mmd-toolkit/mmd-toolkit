@@ -2059,6 +2059,7 @@ Prettier が `Array <string>` を `Array<string>` と印字するのと同じで
 [fixture: generic-types/touches-name] [fixture: generic-types/touches-name-tab]
 [fixture: generic-types/whitespace-before-collapsed-inside-kept]
 [fixture: generic-types/empty-touches-name]
+[fixture: generic-types/tilde-in-name-touches-name]
 [test: U+2029 between a class name and its generic type]
 [test: U+2028 between a class name and an empty generic type]
 
@@ -2531,7 +2532,7 @@ printer は間に空白を足さず、
 - `classDef`、`classDiagram`、`style`: `class` と `namespace` の直後、
   および namespace の本体を除く所。
 - `accTitle` と `accDescr` は `:` の前で、
-  `call` は名前にジェネリック型がない所で残します。
+  `call` は印字した名前に `~` が接しない所で残します。
   除く所は `style` と同じです。
   printer は、ジェネリック型の最初の `~` の前に空白を置きません。
 - namespace の本体の外で、`direction` で終わる語は、

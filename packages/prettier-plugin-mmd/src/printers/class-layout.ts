@@ -775,14 +775,16 @@ function findGenericStretches(source: Source, node: Node, end: number): Atom[] {
 
 /**
  * The start of the generic type of each class name of a node before `end`, its
- * first `~`, also where nothing stands between its two `~`.
+ * first `~`, also where nothing stands between its two `~`. That `~` is a
+ * delimiter: a name in backquotes can hold a `~` of its own, which a directive
+ * can leave as a token by itself.
  */
 function findGenericStarts(source: Source, node: Node, end: number): number[] {
   const starts: number[] = []
   walk(node, (child) => {
     if (child.type !== "ClassName" || child.range[1] > end) return
     const opening = findTokensBetween(source, ...child.range).find(
-      (token) => token.value === "~",
+      (token) => token.type === "Punctuator" && token.value === "~",
     )
     if (opening !== undefined) starts.push(opening.range[0])
   })

@@ -17177,6 +17177,16 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
       "kanban\n S\n   A\n   :::%%{x}%%c\u00a0  \n",
       "kanban\n  S\n    A\n    :::%%{x}%%c\u00a0  \n",
     ],
+    [
+      "kanban: class-directive-then-no-break-space-inside-the-class",
+      "kanban\n S\n   A\n   :::%%{y}%%c\u00a0d  \n",
+      "kanban\n  S\n    A\n    :::%%{y}%%c\u00a0d\n",
+    ],
+    [
+      "kanban: blank-class-after-directive-with-a-no-break-space",
+      "kanban\n S\n   A\n   %%{x}%%:::\u00a0\n",
+      "kanban\n  S\n    A\n    %%{x}%%:::\u00a0\n",
+    ],
     ["kanban: tab-one-space", "kanban\n\tS\n\t\tA\n", "kanban\n  S\n    A\n"],
     [
       "kanban: blank-whitespace",

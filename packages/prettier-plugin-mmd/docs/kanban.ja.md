@@ -611,7 +611,8 @@ icons-and-classes/word-runs-joined]
 ほかのクラスの行の末尾の空白とタブは、ディレクティブがどこにあっても、
 ディレクティブのない行と同じく落とします。
 `:::%%{x}%%hot  ` は `:::%%{x}%%hot` と印字します。
-ただし、空白とタブでない空白文字がディレクティブの後にある行は、
+ただし、行末の空白とタブの直前の文字がほかの空白文字で、
+その文字より前にディレクティブがあるクラスの行は、
 [行末の空白](#行末の空白)のとおりに書かれたままです。
 `:::%%{x}%%hot`、U+00A0、空白 2 つの行は変わりません。
 ディレクティブのあるアイコンの行と、コメントのあるアイコンの行やクラスの行でも、
@@ -623,6 +624,9 @@ U+00A0 や U+3000 を含む空白文字だけのクラスは、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)のとおり、
 空白 1 つにします。
 `:::` の後の空白と U+00A0 は、`:::` と空白 1 つに印字します。
+上のようにディレクティブがあって書かれたまま残る行は、
+クラスが空白文字だけでも書かれたままです。
+`%%{x}%%:::` と U+00A0 の行は変わりません。
 
 [fixture: icons-and-classes/class-padding-after-marker-dropped]
 [fixture: icons-and-classes/class-with-directive-kept]
@@ -636,6 +640,8 @@ U+00A0 や U+3000 を含む空白文字だけのクラスは、
 [test: kanban: class-padding-then-u2028]
 [test: kanban: class-padding-then-u2029]
 [test: kanban: class-directive-then-no-break-space-and-spaces]
+[test: kanban: class-directive-then-no-break-space-inside-the-class]
+[test: kanban: blank-class-after-directive-with-a-no-break-space]
 
 後のアイコンは Db で前のものを置き換えますが、
 印字は何も落とさないので両方を残します。
@@ -1501,6 +1507,9 @@ U+3000、U+FEFF）があるか、クラスの行でない行で、
 コメントの終わりの空白とタブだけは、ここでも除きます。
 `A[x] %%{y}%%`、空白 2 つ、`%% c`、空白 2 つは、最後の空白 2 つを除きます。
 クラスの行の `%% c` はコメントではなくクラスの一部です。
+クラスの行がそのような空白文字で残るのは、
+その文字の後ろに空白とタブしかないときだけです。
+`:::%%{y}%%c`、U+00A0、`d`、空白 2 つは、空白 2 つを落とします。
 クラスの最初の語の後では、
 その前の空白の連なりと各ディレクティブの前の連なりは 1 つの空白にし、
 数える版がどれも同じボードを描くので、行末の空白とタブは落とします。
@@ -1597,6 +1606,7 @@ mindmap がこの隙間を空白 1 つにするのは、その文字が空白に
 [test: kanban card id: trailing spaces without a final line break]
 [test: kanban card id: trailing spaces under a deeply indented column]
 [test: kanban: closed-trailing-trim] [test: kanban: closed-whitespace-trim]
+[test: kanban: class-directive-then-no-break-space-inside-the-class]
 [fixture: trailing-whitespace/class-trailing-trim]
 [fixture: trailing-whitespace/column-icon-trailing-trim]
 [fixture: trailing-whitespace/column-class-trailing-trim]

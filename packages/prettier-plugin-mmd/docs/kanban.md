@@ -544,17 +544,20 @@ line that ends with a directive is printed as
 [Trailing whitespace](#trailing-whitespace) says: `::: hot  %%{x}%%  ` is
 printed `::: hot %%{x}%%`. The spaces and tabs that end another class line are
 dropped wherever a directive stands, as on a class line with none:
-`:::%%{x}%%hot  ` is printed `:::%%{x}%%hot`. A line where a whitespace
-character other than a space or a tab follows a directive stays as written, as
-under [Trailing whitespace](#trailing-whitespace): `:::%%{x}%%hot`, a U+00A0,
-and two spaces are not changed. The runs between words are one space on an icon
-line with a directive and on an icon or a class line with a comment too:
+`:::%%{x}%%hot  ` is printed `:::%%{x}%%hot`. A class line whose last character
+before the spaces and tabs that end it is another whitespace character stays as
+written where a directive stands before that character, as under
+[Trailing whitespace](#trailing-whitespace): `:::%%{x}%%hot`, a U+00A0, and two
+spaces are not changed. The runs between words are one space on an icon line
+with a directive and on an icon or a class line with a comment too:
 `::icon(a  b) %% c` with two spaces is printed `::icon(a b) %% c`. Only spaces
 and tabs are dropped beside a word. A class of nothing but whitespace, a U+00A0
 or a U+3000 included, is printed as one space, as under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form), since
 every version that counts draws the same board: `:::` followed by spaces and a
-U+00A0 is printed `:::` and one space.
+U+00A0 is printed `:::` and one space. A line that stays as written for a
+directive, as said above, stays so also where its class is nothing but
+whitespace: `%%{x}%%:::` and a U+00A0 are not changed.
 
 [fixture: icons-and-classes/class-padding-after-marker-dropped] [fixture:
 icons-and-classes/class-with-directive-kept] [fixture:
@@ -566,7 +569,9 @@ class-of-spaces-and-a-no-break-space] [test: kanban:
 class-of-an-ideographic-space] [test: kanban: class-spaces-then-no-break-space]
 [test: kanban: class-padding-then-u2028] [test: kanban:
 class-padding-then-u2029] [test: kanban:
-class-directive-then-no-break-space-and-spaces]
+class-directive-then-no-break-space-and-spaces] [test: kanban:
+class-directive-then-no-break-space-inside-the-class] [test: kanban:
+blank-class-after-directive-with-a-no-break-space]
 
 A later icon replaces an earlier one in the Db, and both are kept, because the
 printer drops no text. The printer never moves a decoration onto the line of its
@@ -1361,10 +1366,12 @@ directive on a line that is no class line, keep one of these lines as written,
 the spaces after the directive included: `A[x] %%{y}%%`, U+3000, and two spaces
 are not changed. Only the spaces and tabs at the end of a comment are left out
 there too: `A[x] %%{y}%%`, two spaces, `%% c`, and two spaces lose the last two
-spaces. On a class line the `%% c` is part of the class and no comment. After
-the first word of the class, the run before it and the run before each directive
-are one space, and the spaces and tabs at the end of the line are left out,
-since every version that counts draws the same board: `:::c`, two spaces,
+spaces. On a class line the `%% c` is part of the class and no comment, and such
+a whitespace character keeps the line only where nothing but spaces and tabs
+follows it: `:::%%{y}%%c`, a U+00A0, `d`, and two spaces lose the two spaces.
+After the first word of the class, the run before it and the run before each
+directive are one space, and the spaces and tabs at the end of the line are left
+out, since every version that counts draws the same board: `:::c`, two spaces,
 `%%{y}%%`, two spaces, `%% c`, and two spaces print `:::c %%{y}%% %% c`. Before
 the first directive of one of these lines, such a character other than U+2028
 and U+2029 is printed as one space, as in a [mindmap](./mindmap.md#directives):
@@ -1446,7 +1453,8 @@ trailing directive] [test: kanban card id: trailing spaces before a comment line
 and another card] [test: kanban card id: trailing spaces without a final line
 break] [test: kanban card id: trailing spaces under a deeply indented column]
 [test: kanban: closed-trailing-trim] [test: kanban: closed-whitespace-trim]
-[fixture: trailing-whitespace/class-trailing-trim] [fixture:
+[test: kanban: class-directive-then-no-break-space-inside-the-class] [fixture:
+trailing-whitespace/class-trailing-trim] [fixture:
 trailing-whitespace/column-icon-trailing-trim] [fixture:
 trailing-whitespace/column-class-trailing-trim] [fixture:
 trailing-whitespace/card-label-line-end-kept] [fixture:
