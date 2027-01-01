@@ -80,7 +80,8 @@ tab, a U+00A0, and a U+3000 included, and only their number counts. The printer
 writes the character of the options, a space, or a tab with `useTabs`, and a
 step that it keeps has the same number of characters: with `useTabs`, such a
 step of n characters is n tabs. This keeps the indentation of every line to one
-kind of character, the one that the options say.
+kind of character, the one that the options say, save a space that is all that
+stands between two directives (see [Directives](#directives)).
 
 [fixture: indentation/use-tabs] [fixture: indentation/characters-replaced]
 
@@ -439,10 +440,12 @@ node-text/space-before-a-shape-on-a-line-with-a-directive-kept] [fixture:
 node-text/space-before-a-shape-on-a-line-with-a-line-break-kept]
 
 A `;` between the id and the shape that the line rule of mermaid.js ignores
-stays with the whitespace before it where the rule would ignore another `;` of
-the line without it, and the whitespace after it goes as the space before a
-shape does: `style:#a;b ; [x]` is printed `style:#a;b ;[x]`. mermaid.js ignores
-the last `;` of a line that holds `style:#` (the specification's
+stays where the rule would ignore another `;` of the line without it. The spaces
+and tabs on both sides of it go, as the space before a shape does, since the id
+of a node with a shape is not drawn (see
+[Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)):
+`style:#a;b ; [x]` is printed `style:#a;b;[x]`. mermaid.js ignores the last `;`
+of a line that holds `style:#` (the specification's
 [`style` and `classDef` lines](../../spec/docs/common.md#style-and-classdef-lines)),
 so `style:#a;b[x]`, the line without that `;`, has the id `style:#ab`.
 
@@ -1134,20 +1137,46 @@ the free-text argument of a directive that is not closed, before two lines]
 closed, before two lines]
 
 A line that starts with a directive is printed as written from that directive,
-and the printer decides the whitespace before the directive, so that the node
-has as many characters of indentation as the level of its step requires. Where
-the whitespace after the directive is wider than that, the whole tree stands
-deeper. The indentation of an icon or a class line is no part of the Db, so such
-a line starts at the first column there and moves no node.
+save the whitespace after its directives (below), and the printer decides the
+whitespace before the directive, so that the node has as many characters of
+indentation as the level of its step requires. Where the whitespace after the
+directive is wider than that, the whole tree stands deeper. The indentation of
+an icon or a class line is no part of the Db, so such a line starts at the first
+column there and moves no node.
 
 [fixture: directives/before-a-node-on-its-line] [fixture:
 directives/before-a-node-after-spaces] [fixture: directives/before-the-root]
 [fixture: directives/icon-line-after-a-directive-shifts-no-node]
 
+mermaid.js reads the line without its directives, so the whitespace after each
+directive before the text is indentation too. Each character of it is written as
+the character of the options, as [Whitespace characters](#whitespace-characters)
+says of the whitespace before a node and as [Directives](./kanban.md#directives)
+of a kanban board does: `%%{x}%%`, a no-break space, and `A  b` are printed
+`%%{x}%% A  b`, and with `useTabs` the space after `%%{x}%%` is printed as a
+tab. One character that is all that stands between two directives is a space,
+also with `useTabs`, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between two comments.
+
+[fixture: directives/whitespace-after-as-indentation-use-tabs] [test: a tab
+after a directive at the start of the text of a mindmap node] [test: a no-break
+space after a directive at the start of the text of a mindmap node] [test: a
+U+2028 after a directive at the start of the text of a mindmap node] [test: a
+U+2029 after a directive at the start of the text of a mindmap node] [test: a
+no-break space after a directive before the root of a mindmap on the header
+line] [test: a tab after a directive at the start of an icon line of a mindmap]
+[test: a no-break space after a directive at the start of a class line of a
+mindmap] [test: no-break spaces after two directives at the start of the text of
+a mindmap node] [test: a no-break space after two touching directives at the
+start of the text of a mindmap node] [test: the other whitespace characters that
+are like a no-break space after a directive at the start of the text of a
+mindmap node]
+
 A root written after a directive on the line of the header is printed the same
 way: it goes to a line of its own (see
-[Root on header line](#root-on-header-line)), printed as written from the
-directive.
+[Root on header line](#root-on-header-line)), printed from the directive in the
+same way.
 
 [fixture: directives/root-on-header-line-spaced] [fixture:
 directives/root-on-header-line-touching] [fixture:
@@ -1358,19 +1387,19 @@ shapeless-text-separator-after-a-split]
 
 A directive at the start of the line after the separator is the directive of a
 line like any other (see [Directives](#directives)): the line is printed as
-written from the directive, and the printer decides the whitespace before it.
-The separator and the whitespace after the directive are characters of the
-indentation of the node, and the directive is not, so the whitespace before the
-directive makes up what the step requires beyond the whitespace after it, and
-the separator itself is written as the line break. `R[x] %% c`, U+2028, and
-`%%{init: {}}%% C` print `C` with 4 characters of indentation, 3 before the
-directive and 1 after it, since `R` has 2 and the step is 2. It makes no
-difference whether whitespace stands between the separator and the directive or
-between the directive and the text, whether the text touches the directive,
-whether a second directive, an icon, a class, or a `;` that the line rule
-ignores is there, how deep the line is, and which options are set. A separator
-after the comment of such a node starts the next line in the same way, and the
-lines after it are indented as before.
+[Directives](#directives) says of a line that starts with one. The separator and
+the whitespace after the directive are characters of the indentation of the
+node, and the directive is not, so the whitespace before the directive makes up
+what the step requires beyond the whitespace after it, and the separator itself
+is written as the line break. `R[x] %% c`, U+2028, and `%%{init: {}}%% C` print
+`C` with 4 characters of indentation, 3 before the directive and 1 after it,
+since `R` has 2 and the step is 2. It makes no difference whether whitespace
+stands between the separator and the directive or between the directive and the
+text, whether the text touches the directive, whether a second directive, an
+icon, a class, or a `;` that the line rule ignores is there, how deep the line
+is, and which options are set. A separator after the comment of such a node
+starts the next line in the same way, and the lines after it are indented as
+before.
 
 [test: U+2028 before a directive that starts the line] [test: U+2029 before a
 directive that touches the text] [test: U+2028 and whitespace before and after a
@@ -1409,14 +1438,16 @@ line]
 
 ### Whitespace characters
 
-U+00A0, U+3000, and U+FEFF are whitespace to the lexer. Before a node each is
-one character of the indentation, and the printer writes the character of the
-options in its place, as [Indentation](#indentation) says; after a shape they
-are dropped, and before a comment a space stands for them; in a node text and a
-shape text they are characters of the text and stay. A no-break space (U+00A0)
-inside the text of a node of a mindmap stays as written: leaving it out changes
-the drawing, and replacing it with a space changes the name of the text in the
-accessibility tree, in every version that counts (see
+U+00A0, U+3000, and U+FEFF are whitespace to the lexer. Before a node, also
+after a directive that starts its line, each is one character of the
+indentation, and the printer writes the character of the options in its place,
+as [Indentation](#indentation) says (between two directives, as
+[Directives](#directives) says); after a shape they are dropped, and before a
+comment a space stands for them; in a node text and a shape text they are
+characters of the text and stay. A no-break space (U+00A0) inside the text of a
+node of a mindmap stays as written: leaving it out changes the drawing, and
+replacing it with a space changes the name of the text in the accessibility
+tree, in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The examples are written as strings, in which `\u00a0` is U+00A0, `\u3000` is
 U+3000, and `\ufeff` is U+FEFF.

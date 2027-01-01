@@ -18,7 +18,7 @@ import {
   gapHasKeptBreak,
   gapKeepsLineBreak,
   keepsRuleStretchWhitespace,
-  lineStartOf,
+  lineEndOf,
   printsSeparatorGapAsSpaces,
   findLineFeedAfterDirective,
 } from "./kept-lines.ts"
@@ -34,7 +34,7 @@ import {
   withTrailing,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { appendItems } from "./collections.ts"
+import { appendItems, readOnceEach } from "./collections.ts"
 import {
   findFirstIndex,
   isSeparatorGapCharacter,
@@ -165,6 +165,8 @@ export interface AtomLayout {
    * level deeper, such as the `}` that closes an `accDescr` block.
    */
   readonly outdented: ReadonlySet<number>
+  /** Whether comment lines inside the statement start at its indentation too. */
+  readonly triviaAtStatementIndentation?: boolean
   /**
    * The `{` and the `}` of an `accDescr` block. A `{` that starts a line of
    * its own stands at the level of its line, and the `}` stands at that level
@@ -216,7 +218,7 @@ export interface AtomLayout {
    * directives, or, where the gap has no such line, right after the line before
    * the gap: the lines that follow are empty once mermaid.js removes their
    * directives, and the atom comes after them (docs/state.md, Composite
-   * states; docs/requirement.md, Styles and classes).
+   * states; docs/requirement.md, Styles and classes, and Blank lines).
    */
   readonly statementEndingGapsBefore?: ReadonlySet<number>
   /** Exact gaps after hidden forms, including a consumed LF outside the node. */
@@ -773,7 +775,9 @@ export function printAtoms(
               (line.startsWithCommentLine
                 ? undefined
                 : indentation.otherTriviaLines) ??
-              indentation.trivia)
+              (layout.triviaAtStatementIndentation === true
+                ? indentation.statement
+                : indentation.trivia))
           breakCurrentLine(
             line.blankBefore && limit !== 0,
             false,
@@ -788,7 +792,15 @@ export function printAtoms(
           currentWrittenBreak = keepsBreaks
             ? literalBreaksBetween(source, gapOffset, line.run.range[0], limit)
             : undefined
-          current = [line.run.doc]
+          // A line of directives in a gap that ends a statement is empty once
+          // mermaid.js removes them, unless whitespace stands on it: where the
+          // indentation is empty, it takes one space (docs/requirement.md,
+          // Styles and classes; docs/state.md, Composite states).
+          const leftEmpty =
+            closedStretch !== undefined &&
+            index >= closedStretch &&
+            (triviaIndentation ?? indentation.continuation) === ""
+          current = leftEmpty ? [" ", line.run.doc] : [line.run.doc]
           currentEndsWithWhitespace = line.run.endsWithWhitespace
           gapOffset = line.run.range[1]
         }
@@ -1033,6 +1045,9 @@ export function keepsSeparatorGap(
   )
 }
 
+/** The atoms of a layout with the respelled runs merged, found once. */
+const mergedLayoutAtoms = readOnceEach(mergeRespelledAtoms)
+
 /**
  * The gaps whose rules insert or remove whitespace on a line. The line rule
  * reads through directives, so only whitespace outside them counts. For the
@@ -1046,8 +1061,16 @@ export function gapEditsOnLine(
   separatorGaps?: ReadonlySet<number>,
 ): TextEdit[] {
   const edits: TextEdit[] = []
-  const atoms = mergeRespelledAtoms(source, layout.atoms)
-  for (let index = 1; index < atoms.length; index++) {
+  const atoms = mergedLayoutAtoms(source, layout.atoms)
+  const lineEnd = lineEndOf(source, line)
+  const first = findFirstIndex(atoms, (atom) => atom.start >= line)
+  // Only the gaps before the atoms that start on the line are on it, so a
+  // statement of many lines is not walked whole for each of them.
+  for (
+    let index = Math.max(1, first);
+    index < atoms.length && atoms[index].start <= lineEnd;
+    index++
+  ) {
     const previous = atoms[index - 1]
     const atom = atoms[index]
     const separator = separatorGaps?.has(atom.start)
@@ -1058,7 +1081,7 @@ export function gapEditsOnLine(
       continue
     const start = previous.end
     const end = atom.start
-    if (start < line || lineStartOf(source, end) !== line) continue
+    if (start < line) continue
     if (keepsGapAfterRemovedLineFeed(source, layout, start, end)) continue
     const written = textReadBeforeLineRule(source, start, end)
     if (![...written].every(isSeparatorGapCharacter)) continue

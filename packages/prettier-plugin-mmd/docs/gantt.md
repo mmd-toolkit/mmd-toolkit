@@ -734,14 +734,18 @@ since the chart does not show how many there are
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). Where another
 character follows on the line, the line is printed as written, since the
 whitespace is read together with it. A task that ends a line which stays
-together because of a `;` keeps that character too.
+together because of a `;` keeps that character too. A closed directive that
+touches the colon, with only spaces, tabs, and directives after it on the line,
+is printed as one after a space: `a:%%{x}%%` with a space at its end is printed
+`a : %%{x}%%`, which every version that counts draws as `a: %%{x}%%`.
 
 [fixture: task-data/whitespace-only-data] [fixture:
 task-data/whitespace-only-data-then-directive] [fixture:
 task-data/whitespace-only-data-then-unclosed-directive-kept] [fixture:
 task-data/whitespace-only-data-run-then-directive] [fixture:
 task-data/whitespace-only-data-directive-then-semicolon-kept] [fixture:
-task-data/whitespace-only-data-on-kept-line]
+task-data/whitespace-only-data-on-kept-line] [fixture:
+task-data/whitespace-only-data-after-a-directive]
 
 A directive between the parts of a task stays where it is (see
 [Directives](#directives)).
@@ -943,7 +947,10 @@ line, which mermaid.js applies the same with or without the spaces and tabs at
 its ends, so they are left out, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space after
 the keyword and nothing at the end of a line. A value of spaces and tabs only
-stays as written.
+stays as written: without them, `todayMarker` takes the next line as its value,
+and before an empty line and at the end of the text every version that counts
+rejects it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: settings/trailing-whitespace-by-setting] [fixture:
 settings/today-marker-other-value-blanks-dropped] [fixture:
@@ -952,9 +959,11 @@ settings/today-marker-unclosed-directive] [fixture:
 settings/today-marker-value-on-next-line] [fixture:
 settings/today-marker-before-comment-line] [fixture:
 settings/today-marker-at-end-of-text] [fixture:
+settings/today-marker-before-an-empty-line] [fixture:
 settings/today-marker-tab-before-value] [fixture:
 settings/today-marker-declared-white-space] [test: U+00A0 after the off of a
 today marker] [fixture: settings/today-marker-blank-value-directive-kept]
+[fixture: settings/today-marker-blank-value-at-end-kept]
 
 The value of `todayMarker` holds `#`, and every value holds `%%`, as characters
 of the text; the value of `todayMarker` ends at a `;`, and the value of
@@ -1106,13 +1115,18 @@ A directive between the keyword and the value stays where it is (see
 
 [fixture: titles-and-sections/directive-between-keyword-and-value]
 
-A value written on a later line is printed after the keyword on one line; a
-comment line between them makes the statement printed as written (see
-[Multi-line statements](#multi-line-statements)). Rules 1 to 3 give that line
-break no form, and
+A value written on a later line is printed after the keyword on one line. Rules
+1 to 3 give that line break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
-[fixture: titles-and-sections/comment-line-inside-kept]
+With a comment line between a keyword and its value, the statement keeps its
+line breaks and is printed as written (see
+[Multi-line statements](#multi-line-statements)), except a title that
+[Structural continuations around comments and directives](./compatibility.md#structural-continuations-around-comments-and-directives)
+indents: its comment lines and its text stand one level deeper than `title`.
+
+[fixture: titles-and-sections/comment-line-inside-indented] [fixture:
+titles-and-sections/title-comment-line-white-space-kept]
 
 Input
 ([titles-and-sections/special-characters-in-values-input.mmd](../tests/fixtures/gantt/titles-and-sections/special-characters-in-values-input.mmd)):
@@ -1166,15 +1180,50 @@ spaces and tabs between the keyword and its list.
 
 [fixture: lists/space-after-keyword] [fixture: lists/on-next-line]
 
-The items keep their separators: a `,` touches the item before it and is
-followed by one space, and items that are separated by whitespace only are
-separated by one space.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this spacing
-for spaces and tabs, as Prettier prints `f(a,b)` as `f(a, b);` and
-`margin: 1px    2px;` as `margin: 1px 2px;`. The Db is the same for every
-separator, and the kind of separator is kept as written.
+The items are separated by one space, whether the list separates them with a
+`,`, with whitespace, or with both: mermaid.js splits the list at both alike and
+draws the same, so the list takes one form. The space is the spelling of the two
+lists of two or more items in the examples of the documentation of mermaid.js,
+on its page of the Gantt syntax and on its page of examples, which both separate
+the items with spaces; no list there has a `,`
+([rule 3](./printed-form.md#3-a-spelling)).
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
+several spaces and tabs between two items, as Prettier prints
+`margin: 1px    2px;` as `margin: 1px 2px;`.
 
-[fixture: lists/separators-as-written] [fixture: lists/dates-and-days]
+A list on a line that holds a `;`, which keeps its statements together (see
+[Statements one per line](#statements-one-per-line)), and a list on a line that
+is printed as written keep each `,` that separates two items. On a line that is
+printed as written no space takes the place of a `,`, so `a,b` would become the
+one item `ab`; and the
+[line rule](../../spec/docs/common.md#style-and-classdef-lines) matches only
+where no whitespace stands between a `:` and a later `#`, so a space could
+change which `;` it ignores. So `excludes classDef:a,b#t: 2024-01-05, 1d;` is
+printed as it is. A list with a `,` right after a directive that is not closed
+keeps them too, since the directive would take the item after the `,`: in
+`excludes a,b %%{x` and `c,d` on the next line, the directive ends with the `c`.
+That `,` stays also where it separates no two items, as in `excludes %%{x c,b`.
+Where the line is formatted, a `,` that is kept touches the item before it and
+is followed by one space, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, as Prettier
+prints `f(a,b)` as `f(a, b);`; between a `:` and a later `#` on a line of the
+line rule, the whitespace after it stays as written, for the reason above. A
+line that holds no `;` and is not printed as written is neither, also where the
+printer splits it: `click style href "u" excludes a,b` is printed as
+`click style href "u"` and `excludes a b`.
+
+[fixture: lists/separators-as-written] [fixture: lists/dates-and-days] [fixture:
+lists/mixed-separators-one-space] [fixture:
+lists/mixed-separators-beside-empty-items] [fixture:
+lists/mixed-separators-beside-a-directive] [fixture:
+lists/mixed-separators-touching-on-a-style-line-kept] [fixture:
+lists/mixed-separators-on-a-line-printed-as-written-kept] [test: gantt: a list
+on a line printed as written for a no-break space after a colon] [fixture:
+lists/mixed-separators-on-a-line-with-a-semicolon-kept] [fixture:
+lists/mixed-separators-on-a-line-without-a-semicolon] [fixture:
+lists/mixed-separators-after-an-unclosed-directive-kept] [fixture:
+lists/first-separator-after-an-unclosed-directive-kept] [fixture:
+lists/last-separator-after-an-unclosed-directive-kept]
 
 The items `weekends` and the names of the seven days are printed in lower case.
 mermaid.js lowers the list before it reads it, and the examples of its
@@ -1194,8 +1243,8 @@ lists/directive-between-items] [fixture: lists/directive-in-list-runs]
 
 The `,` of an empty item is left out, since it separates nothing (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)):
-`includes ,a,` is `includes a`, and `excludes a,,b` is `excludes a, b`. A list
-of commas alone keeps one, since the statement needs a list. A `,` that ends a
+`includes ,a,` is `includes a`, and `excludes a,,b` is `excludes a b`. A list of
+commas alone keeps one, since the statement needs a list. A `,` that ends a
 directive that is not closed stays, since without it the directive takes the
 item after it: `excludes a,%%{x y,b` is `excludes a,%%{x y, b`. A directive
 beside such a `,` stays where it is. A U+2028 or U+2029 beside it is left out
@@ -1210,7 +1259,8 @@ list]
 
 [fixture: lists/empty-items-left-out] [fixture:
 lists/empty-items-beside-directives] [fixture:
-lists/empty-items-beside-unclosed-directives]
+lists/empty-items-beside-unclosed-directives] [fixture:
+lists/empty-first-item-before-an-unclosed-directive]
 
 The whitespace at the end of a list is dropped unless it is the whole list text.
 Prettier removes the spaces and tabs at the end of a line.
@@ -1362,10 +1412,10 @@ Output
 
 ```mmd
 gantt
-  excludes weekends, 2024-01-01
-  excludes weekends, 2024-01-01
+  excludes weekends 2024-01-01
+  excludes weekends 2024-01-01
   includes 2024-01-01 2024-01-02
-  excludes a, b c, d
+  excludes a b c d
 ```
 
 Input
@@ -1382,7 +1432,7 @@ Output
 
 ```mmd
 gantt
-  excludes weekends, 2024-01-01, saturday
+  excludes weekends 2024-01-01 saturday
   includes sunday 2024-02-02
 ```
 
@@ -1945,17 +1995,19 @@ the first start with `*` is the exception: the spaces at the start of those
 lines change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: multi-line-statements/structural-trivia-continuations] [fixture:
-click-statements/trivia-continuation-under-section]
+click-statements/trivia-continuation-under-section] [fixture:
+click-statements/blank-before-a-comment-line-in-spaced-arguments-kept]
 
 Titles, sections, settings and tasks keep their original multiline trivia
-layout. In a statement that formats its trivia lines, such as a click statement,
-a line break stays where joining it, with one space or with nothing, could
-change which `;` the line rule ignores, and where a `;` ends the last line; any
-other line break is joined as usual, also in a statement that holds a `;`. In a
-click statement, such a line break keeps the link: `click style`, a line break,
-and `href "x:#y;#z"` link a task `style` to a text in which `#y;` stays encoded,
-while the statement on one line links it to `x:#y#z`, in every version that
-counts (see
+layout, but the columns of a title whose text stands on a later line can change
+(see [Titles and sections](#titles-and-sections)). In a statement that formats
+its trivia lines, such as a click statement, a line break stays where joining
+it, with one space or with nothing, could change which `;` the line rule
+ignores, and where a `;` ends the last line; any other line break is joined as
+usual, also in a statement that holds a `;`. In a click statement, such a line
+break keeps the link: `click style`, a line break, and `href "x:#y;#z"` link a
+task `style` to a text in which `#y;` stays encoded, while the statement on one
+line links it to `x:#y#z`, in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The same decision applies to a `;` in another statement on its final line. A
 joining comment region that text follows on its line also keeps the original
@@ -1968,7 +2020,7 @@ rejects the same text with a space in place of U+2028 (see
 multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
 multi-line-statements/semicolon-joining-changes-kept] [fixture:
 multi-line-statements/semicolon-joining-changes-link-kept] [fixture:
-multi-line-statements/comment-line-inside-kept] [fixture:
+multi-line-statements/comment-line-inside-indented] [fixture:
 multi-line-statements/directive-inside-kept] [test: gantt keeps a comment region
 before a description opener]
 
@@ -2021,7 +2073,7 @@ gantt
 ```
 
 Input
-([multi-line-statements/comment-line-inside-kept-input.mmd](../tests/fixtures/gantt/multi-line-statements/comment-line-inside-kept-input.mmd)):
+([multi-line-statements/comment-line-inside-indented-input.mmd](../tests/fixtures/gantt/multi-line-statements/comment-line-inside-indented-input.mmd)):
 
 ```mmd
 gantt
@@ -2034,13 +2086,13 @@ monday
 ```
 
 Output
-([multi-line-statements/comment-line-inside-kept-output.mmd](../tests/fixtures/gantt/multi-line-statements/comment-line-inside-kept-output.mmd)):
+([multi-line-statements/comment-line-inside-indented-output.mmd](../tests/fixtures/gantt/multi-line-statements/comment-line-inside-indented-output.mmd)):
 
 ```mmd
 gantt
   title
-%% c
-T
+    %% c
+    T
   weekday
     %% c
     monday
@@ -2407,6 +2459,39 @@ The statement after such a statement stands on the next line.
 it, as [flowchart](./flowchart.md#statements-one-per-line) prints each statement
 on a line of its own.
 
+A directive that touches the header, `inclusiveEndDates`, a `weekday` or
+`weekend` statement, a `click` statement, or the `}` of a description block that
+keeps its braces stays touching it where a `%%{` that starts no directive
+follows it after whitespace, on its line or on a later line with only
+directives, comment lines, and empty lines between. No value takes a space after
+any of these, so mermaid.js would read the space together with the whitespace
+that follows, and it rejects the `%%{` after them. So `gantt%%{x}%% %%{!y}%%` is
+printed as written.
+
+[fixture: comments/percent-brace-apart-after-directive-on-header] [fixture:
+comments/percent-brace-apart-after-directive-on-keyword] [fixture:
+comments/percent-brace-apart-after-directive-on-weekday] [fixture:
+comments/percent-brace-apart-after-directive-on-weekend] [fixture:
+comments/percent-brace-apart-after-directive-on-click-href] [fixture:
+comments/percent-brace-apart-after-directive-on-click-call] [fixture:
+comments/percent-brace-apart-after-directive-on-empty-block] [fixture:
+comments/percent-brace-apart-after-directive-on-block-of-lines] [fixture:
+comments/percent-brace-apart-after-two-directives] [fixture:
+comments/percent-brace-on-line-after-header-directive] [fixture:
+comments/percent-brace-after-comment-line-after-header-directive] [fixture:
+comments/percent-brace-after-empty-line-after-header-directive]
+
+Anywhere else the directive takes the space as at the end of any line: after a
+value, which takes that space, as in `excludes weekends%%{x}%%`, and before a
+line of `%%` alone, which mermaid.js does not remove and which ends the
+whitespace. A line of `%%` and spaces is printed as such a line.
+
+[fixture: comments/percent-brace-spaced-after-directive-on-value] [fixture:
+comments/percent-brace-spaced-on-line-after-value] [fixture:
+comments/percent-brace-spaced-on-line-after-block-printed-as-line] [fixture:
+comments/percent-brace-spaced-before-bare-percents] [fixture:
+comments/percent-brace-spaced-before-percents-and-a-space]
+
 Inside a title, a section, a setting, task data, and an accessibility text, `%%`
 is a character of the text, not a comment, and is kept with it.
 
@@ -2521,6 +2606,15 @@ directives/touching-one-side] [fixture:
 directives/after-statement-at-end-of-line] [fixture:
 directives/statement-after-directive-line] [fixture:
 lists/blank-next-line-after-directive-line]
+
+The spaces and tabs between a directive and a `title` or a description block
+that stays on the line of the header are printed as one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the space
+before the directive.
+
+[fixture: directives/before-header-line-description-block-spaced] [fixture:
+directives/before-header-line-title-spaced] [fixture:
+directives/before-header-line-description-block-tab-spaced]
 
 A closed directive between the header or a statement and the next statement on
 one line stands on a line of its own, also where it touches the header or a `}`:

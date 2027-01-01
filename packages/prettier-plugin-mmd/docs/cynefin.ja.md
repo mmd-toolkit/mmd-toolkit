@@ -112,8 +112,11 @@ mermaid.js がディレクティブを取り除いた後に `;` がヘッダー�
 [flowchart](./flowchart.ja.md#1-行に-1-文) と [ER 図](./er.ja.md#1-行に-1-文)
 も、見出しの行に書かれた文をそれぞれの行に印字します。
 
-大域的なディレクティブの接触、隠れた形の隣接、保護行は共有規則に従います。
-見出し行を保つときは、その行の領域と項目の開きも同じ行に保ちます。
+ヘッダーとその文の間の大域的なディレクティブと隠れた形は、
+[大域的なディレクティブ](#global-directives) と
+[隠れた形の置き場所](./compatibility.ja.md#隠れた形の置き場所)
+のとおりに置きます。
+保護行は共有規則に従い、その行の領域と項目の開きも同じ行に保ちます。
 ヘッダーの行に `;` があることだけでは、文はその行に残りません。
 文字列の中の `;` も同じです（詳しくは、
 [`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
@@ -243,7 +246,9 @@ Prettier がブロックの中の行を印字する形です。
 空文字列と重複項目の各出現は、除くと図が変わるので残します。
 空の項目や重複項目を削ると、図が変わります。
 項目間のコメント、ディレクティブ、空行、隠れた形は列を閉じません。
-保護区間と隠れた形の同一行の隣接を優先し、閉じ記号は補いません。
+そこの隠れた形は [隠れた形の置き場所](./compatibility.ja.md#隠れた形の置き場所)
+のとおりに置きます。
+保護する行を優先し、閉じ記号は補いません。
 Cynefin の文法には領域を囲む波括弧がなく、
 mermaid.js も領域の区切りにした波括弧を拒否するので、閉じ記号は補いません。
 
@@ -303,6 +308,9 @@ cynefin-beta
 同じ印字行の中の大域的なディレクティブは、
 [大域的なディレクティブ](#global-directives) のとおりに置きます。
 行に分ける所も同じです。
+`;` のない行では、領域と項目の間の隠れた形も、
+それだけの行に置きます（詳しくは
+[隠れた形の置き場所](./compatibility.ja.md#隠れた形の置き場所) を参照）。
 隠れた形の閉じ記号の余白は保護されたままにします。
 空白を入れると mermaid.js が無視していた `;` を読む場合は、
 [セミコロン](#semicolons)を参照してください。
@@ -323,7 +331,9 @@ cynefin-beta
 
 ```mmd
 cynefin-beta
-  complex%%{!domain-gap}%% "ContactHidden"
+  complex
+    %%{!domain-gap}%%
+    "ContactHidden"
 ```
 
 ### Statements one per line
@@ -384,8 +394,11 @@ cynefin-beta
 矢印は 2 つの領域名の間に立つ印なので、左右に空白を 1 つ置く形を、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブに与えます。
 矢印は分割せず、部品の間を折り返しません。
-名前付きの隙間の隠れた形は元の境界を保ち、矢印の横のディレクティブは、
-[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+矢印の横のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置き、
+その場所の隠れた形の前にも、ディレクティブと同じく空白を 1 つ置きます。
+`chaotic -->%%{!x}%% confusion` は `chaotic --> %%{!x}%% confusion`
+と印字します。
 隠れた形の後に続く空白とタブは、
 `chaotic --> %%{!x}%% confusion` のように空白 1 つにします。
 隠れた形の後の隙間は、形が後のものに接してしまう所で残します。
@@ -438,7 +451,11 @@ cynefin-beta
 を参照してください。
 空白だけの遷移ラベルは、その空白を除くと SVG が変わるので、残します。
 空のラベルと省略されたラベルは、書かれたまま残します。
-隠れた形の隙間を普通の空白より優先します。
+コロンの横の隠れた形の前には、その場所のディレクティブと同じく、
+空白を 1 つ置きます。
+形が領域名やコロンの一部に読まれないためです。
+`confusion%%{!x}%% : "x"` は `confusion %%{!x}%% : "x"` と、
+`confusion :%%{!x}%% "x"` は `confusion : %%{!x}%% "x"` と印字します。
 対象にするどの版も、`chaotic --> confusion %%{!x}%%: "x"` のように、
 コロンが前の隠れた形に接すると、ラベルを違う図に描き、
 `chaotic --> confusion : %%{!x}%%"x"` のように、
@@ -1065,8 +1082,8 @@ cynefin-beta
 その隠れた形の後の余白は除きます（詳しくは
 [隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
 を参照）。
-普通の端の改行の例外は見出し自身の隠れた形にだけ適用し、
-見出し行の最初の文の後置部分はその文のものとして扱います。
+普通の端の改行の例外は見出し自身の隠れた形にだけ適用し、最初の文の後置部分は、
+文が見出し行に残るときも、その文のものとして扱います。
 複数の後置部分と可視 EOL 後の本文形も保ちます。
 
 [fixture: cynefin/hidden-boundaries/boundary-suffix-directive-space-comment-line]
@@ -1140,7 +1157,9 @@ cynefin-beta
 ([hidden-boundaries/header-inline-domain-item-directive-output.mmd](../tests/fixtures/cynefin/hidden-boundaries/header-inline-domain-item-directive-output.mmd)):
 
 ```mmd
-cynefin-beta complex "A" %%{{x}}%%
+cynefin-beta
+  complex
+    "A" %%{{x}}%%
 ```
 
 [fixture: cynefin/hidden-boundaries/boundary-suffix-directive-spare]
@@ -1334,6 +1353,21 @@ Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 
 [fixture: cynefin/comments/comment-separated-item]
 [fixture: cynefin/comments/inline-gap-run-before-comment]
+
+閉じていないディレクティブと同じ行に印字するテキストに接するコメントは、
+間に閉じたディレクティブがなければ、そのディレクティブのものなので、
+`%%{x y title a }%% b` のように接したままにします。
+`%%{x y%%{a}%% title a }%% b` は `%%{x y%%{a}%% title a } %% b` と印字します。
+テキストがディレクティブを残して次の行に移るときは、
+コメントの前に空白を 1 つ置きます。
+`cynefin-beta%%{x y:title a }%% b` は `cynefin-beta%%{x y:` と、
+次の行の `title a } %% b` に印字します。
+`complex "a%%{x y" "b"%% c` は、最後の行が `"b" %% c` になります。
+
+[fixture: cynefin/comments/comment-after-unclosed-directive-of-its-line-touching]
+[fixture: cynefin/comments/comment-after-a-closed-directive-after-an-unclosed-one-spaced]
+[fixture: cynefin/header/comment-after-statement-after-unclosed-directive-spaced]
+[fixture: cynefin/comments/comment-after-a-line-with-an-unclosed-directive-spaced]
 
 [fixture: cynefin/comments/comment-standalone-body]
 
@@ -1530,18 +1564,17 @@ YAML ブロックの開きの行の `-;--` や `---;` も、
 
 ドメインの文の 2 行目以降で、2 つの項目の間の空白がこの一致を崩すときは、
 その 2 つを接したままにします。
-2 つが文の最後の行にあれば、文の改行、字下げ、空白も書かれたまま残し、
-最初の行だけを本文の段に字下げします。
-たとえば、`complex` の次の行の行頭にある `"style:""#line;"` は行頭に残します。
-次の行の項目が字下げされているときは、その字下げも、
-最初の行の `complex   "plain""next"` の空白も残します。
+2 つが文の最後の行にあれば、文の改行と空白も書かれたまま残します。
+その行は、ドメインの行より 1 段深い、ドメインの項目の段に字下げします。
+たとえば、`complex` の次の行の行頭にある `"style:""#line;"` はその段に字下げし、
+`complex   "plain""next"` の空白は残します。
 後の行にも項目が続くときは、2 つの項目を、
 同じ行で後に続くものと一緒の行に印字します。
 後の行の項目には [Domains and items](#domains-and-items) の決まりを適用します。
 たとえば、`"after"   "next"` は 2 行に分けます。
 文の最後の行が `;` を持つ項目 1 つだけのときと、
 [`;` を含む行](./compatibility.ja.md#-を含む行)で項目が同じ行に残るときは、
-後の行をすべて字下げせず、書かれたまま残します。
+後の行は字下げを除いて書かれたまま残します。
 最後の行が `"tail;"` なら、その前の `"after"   "next"` は分けません。
 最後の行が `"a" "b;"` なら、2 つの項目を 2 行に印字し、
 その前の行には上の決まりを適用します。
@@ -1571,7 +1604,10 @@ YAML ブロックの開きの行の `-;--` や `---;` も、
 [fixture: description-blocks/class-def-match-needs-contact]
 
 保護した最初の行は所属本文の段にし、項目なら項目の段にします。
-中身と後続行の列は保ちます。
+中身は保ちます。
+`;` のために書かれたまま残る文の後の行は、
+[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)のとおりに、
+字下げします。
 区間はディレクティブとコメント領域の結合を含め、mermaid が読む形で数えます。
 cynefin は文法上のセミコロンを持たないので `verbatimStyleLines` は `false` で、
 普通の style・classDef の語の行も整形します。

@@ -748,6 +748,112 @@ const cases = [
     output: "timeline TD\n  accDescr {\n    A\u2028%% c\n   B\n  }\n",
   },
   {
+    name: "accessibility blocks: er tabs-and-wide-spaces-on-a-line-joined-to-the-brace-left-out",
+    input: "erDiagram\naccDescr {\u2028%% c\ny\t\u00a0\u3000\n}\nA\n",
+    output: "erDiagram\n  accDescr {\u2028%% c\ny\n}\n  A\n",
+  },
+  {
+    name: "accessibility blocks: er earlier-line-spaces-on-a-block-joined-to-the-brace-kept",
+    input: "erDiagram\naccDescr {\u2028%% c\nx  \ny  \n\n}\nA\n",
+    output: "erDiagram\n  accDescr {\u2028%% c\nx  \ny\n\n}\n  A\n",
+  },
+  {
+    name: "accessibility blocks: er whitespace-line-after-a-line-joined-to-the-brace-kept",
+    input: "erDiagram\naccDescr {\u2028%% c\ny  \n  \n}\nA\n",
+    output: "erDiagram\n  accDescr {\u2028%% c\ny\n  \n}\n  A\n",
+  },
+  {
+    name: "accessibility blocks: er comment-line-last-on-the-line-of-the-brace-trimmed",
+    input: "erDiagram\naccDescr {\u2028%% c  \n}\nA\n",
+    output: "erDiagram\n  accDescr {\u2028%% c\n}\n  A\n",
+  },
+  {
+    name: "accessibility blocks: er spaces-before-a-line-separator-before-the-brace-left-out",
+    input: "erDiagram\naccDescr {\u2028%% c\ny  \u2028  \n}\nA\n",
+    output: "erDiagram\n  accDescr {\u2028%% c\ny\u2028\n}\n  A\n",
+  },
+  {
+    name: "accessibility blocks: er spaces-after-an-ignored-semicolon-before-the-brace-left-out",
+    input: "erDiagram\naccDescr {\u2028%% c\ny;  \n}\nA\n",
+    output: "erDiagram\n  accDescr {\u2028%% c\ny;\n}\n  A\n",
+  },
+  {
+    name: "accessibility blocks: er spaces-after-a-directive-before-the-brace-left-out",
+    input: "erDiagram\naccDescr {\u2028%% c\ny %%{init: {}}%%  \n}\nA\n",
+    output: "erDiagram\n  accDescr {\u2028%% c\ny %%{init: {}}%%\n}\n  A\n",
+  },
+  {
+    name: "accessibility blocks: er spaces-after-an-unclosed-directive-before-the-brace-left-out",
+    input: "erDiagram\naccDescr {\u2028%% c\ny %%{init: x  \n}\nA\n",
+    output: "erDiagram\n  accDescr {\u2028%% c\ny %%{init: x\n}\n  A\n",
+  },
+  {
+    name: "accessibility blocks: er spaces-before-a-brace-that-a-statement-follows-left-out",
+    input: "erDiagram\naccDescr {\u2028%% c\ny  \n}A\n",
+    output: "erDiagram\n  accDescr {\u2028%% c\ny\n}\n  A\n",
+  },
+  {
+    name: "accessibility blocks: er spaces-before-a-brace-on-the-line-of-the-text-kept",
+    input: "erDiagram\naccDescr {\u2028%% c\ny  }\nA\n",
+    output: "erDiagram\n  accDescr {\u2028%% c\ny  }\n  A\n",
+  },
+  {
+    name: "accessibility blocks: er spaces-on-a-joined-line-in-a-subgraph-left-out",
+    input: "erDiagram\nsubgraph s\naccDescr {\u2028%% c\ny  \n}\nend\n",
+    output: "erDiagram\n  subgraph s\n    accDescr {\u2028%% c\ny\n}\n  end\n",
+  },
+  {
+    name: "accessibility blocks: sequence spaces-on-a-joined-line-in-a-loop-left-out",
+    input: "sequenceDiagram\nloop l\naccDescr {\u2028%% c\ny  \n}\nend\n",
+    output:
+      "sequenceDiagram\n  loop l\n    accDescr {\u2028%% c\ny\n}\n  end\n",
+  },
+  {
+    name: "accessibility blocks: er spaces-on-a-joined-line-of-a-block-on-the-header-line-left-out",
+    input: "erDiagram accDescr {\u2028%% c\ny  \n}\nA\n",
+    output: "erDiagram accDescr {\u2028%% c\ny\n}\n  A\n",
+  },
+  {
+    name: "accessibility blocks: timeline spaces-on-a-joined-line-after-a-direction-left-out",
+    input: "timeline TD\naccDescr {\u2028%% c\ny  \n}\n",
+    output: "timeline TD\n  accDescr {\u2028%% c\ny\n}\n",
+  },
+  {
+    name: "accessibility blocks: timeline spaces-on-a-joined-line-of-a-header-line-block-without-a-direction-left-out",
+    input: "timeline accDescr {\u2028%% c\ny  \n}\n",
+    output: "timeline accDescr {\u2028%% c\ny\n}\n",
+  },
+  {
+    name: "accessibility blocks: timeline spaces-on-a-joined-line-of-a-header-line-block-kept",
+    input: "timeline TD accDescr {\u2028%% c\ny  \n}\n",
+    output: "timeline TD accDescr {\u2028%% c\ny  \n}\n",
+  },
+  {
+    name: "accessibility blocks: c4 semicolon-block-joined-to-the-brace-kept",
+    input: "C4Context\naccDescr {\u2028%% c\na;b  \n}\n",
+    output: "C4Context\n  accDescr {\u2028%% c\na;b  \n}\n",
+  },
+  {
+    name: "accessibility blocks: flowchart spaces-on-a-line-joined-to-the-brace-kept",
+    input: "flowchart TD\naccDescr {\u2028%% c\ny  \n}\nA\n",
+    output: "flowchart TD\n  accDescr {\u2028%% c\ny  \n}\n  A\n",
+  },
+  {
+    name: "accessibility blocks: swimlane spaces-on-a-line-joined-to-the-brace-kept",
+    input: "swimlane-beta TB\naccDescr {\u2028%% c\ny  \n}\nA\n",
+    output: "swimlane-beta TB\n  accDescr {\u2028%% c\ny  \n}\n  A\n",
+  },
+  {
+    name: "accessibility blocks: treeview spaces-on-a-joined-line-left-out",
+    input: "treeView-beta\naccDescr {\u2028%% c\nx  \ny  \n}\na\n",
+    output: "treeView-beta\n  accDescr {\u2028%% c\nx  \ny\n}\n  a\n",
+  },
+  {
+    name: "accessibility blocks: treeview other-whitespace-on-a-joined-line-left-out",
+    input: "treeView-beta\naccDescr {\u2028%% c\ny\t\u2028\u00a0\u3000\n}\na\n",
+    output: "treeView-beta\n  accDescr {\u2028%% c\ny\u2028\n}\n  a\n",
+  },
+  {
     name: "accessibility blocks: flowchart line joined by a comment line keeps its spaces",
     input:
       "flowchart TB\naccDescr {\n A\u2028%% c\n   B  \n C\u2029%% d\n   D  \n E\n}\nA-->B\n",
@@ -1253,9 +1359,10 @@ const cases = [
   },
   {
     name: "accessibility blocks: flowchart direction-before-a-value-past-a-printed-semicolon-converted",
-    input: "flowchart TB\nsubgraph S\naccDescr {direction}\n;\nLR\nend\n",
+    input:
+      'flowchart TB\nsubgraph S\naccDescr {direction}\n;\nLR\nend\nsubgraph ";"\nend\n',
     output:
-      "flowchart TB\n  subgraph S\n    accDescr: direction\n    ;\n    LR\n  end\n",
+      'flowchart TB\n  subgraph S\n    accDescr: direction\n    ;\n    LR\n  end\n  subgraph ";"\n  end\n',
   },
   {
     name: "accessibility blocks: class direction-before-a-value-past-a-percent-line-converted",
@@ -1365,17 +1472,17 @@ const cases = [
   {
     name: "accessibility blocks: flowchart direction-directive-at-the-first-column-converted",
     input: "flowchart TD\naccDescr {%%{x}%%direction}\nLR\n",
-    output: "flowchart TD\naccDescr: %%{x}%%direction\nLR\n",
+    output: "flowchart TD\naccDescr: %%{x}%% direction\nLR\n",
   },
   {
     name: "accessibility blocks: swimlane direction-directive-at-the-first-column-converted",
     input: "swimlane-beta TB\naccDescr {%%{x}%%direction}\nLR\n",
-    output: "swimlane-beta TB\naccDescr: %%{x}%%direction\nLR\n",
+    output: "swimlane-beta TB\naccDescr: %%{x}%% direction\nLR\n",
   },
   {
     name: "accessibility blocks: agentflow direction-directive-at-the-first-column-converted",
     input: "agentflow-beta TB\naccDescr {%%{x}%%direction}\nLR\n",
-    output: "agentflow-beta TB\naccDescr: %%{x}%%direction\nLR\n",
+    output: "agentflow-beta TB\naccDescr: %%{x}%% direction\nLR\n",
   },
   {
     name: "accessibility blocks: er direction-directive-after-an-indentation-kept",
@@ -2255,6 +2362,28 @@ describe("whitespace at the end of a line and before an ignored semicolon", () =
       await expectFormatted(
         `${header}\naccDescr {\n A\u2028%% c\n   B  \n}\naccDescr {\n A\u2029%% c\n   B  \n}\n`,
         `${header}\n${block("\u2028")}\n${block("\u2029")}\n`,
+      )
+    },
+  )
+  const braceJoinedTypes: readonly (readonly [string, string])[] = [
+    ...joinedLineTypes.filter(([diagram]) =>
+      openingLineSpaceTypes.has(diagram),
+    ),
+    ["c4", "C4Context"],
+  ]
+  it.each(braceJoinedTypes)(
+    "accessibility blocks: %s line joined to that of the brace by a comment line",
+    async (diagram, header) => {
+      const indent = statementIndent(diagram)
+
+      /** The block whose comment line follows `separator`. */
+      function block(separator: string, spaces: string): string {
+        return `{${separator}%% c\ny${spaces}\n}`
+      }
+
+      await expectFormatted(
+        `${header}\naccDescr ${block("\u2028", "  ")}\naccDescr ${block("\u2029", "  ")}\n`,
+        `${header}\n${indent}accDescr ${block("\u2028", "")}\n${indent}accDescr ${block("\u2029", "")}\n`,
       )
     },
   )

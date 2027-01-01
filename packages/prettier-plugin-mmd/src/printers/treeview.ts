@@ -4,16 +4,19 @@ import type { Node, Range, Token, TreeviewDiagram } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
 import {
+  findDroppedDescriptionLineEnd,
   keptLinesOfBlock,
   openingLine,
   printBlock,
   printDiagramBlock,
 } from "./blocks.ts"
 import { relocatedWhitespaceStart } from "./common-layout.ts"
+import { rangesAroundDirectiveCommentLines } from "./gap.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  findUnsplittableLines,
   holdsBoxTextAfterBlock,
   becomesCommentLineOnItsOwnLine,
   lineStartOf,
@@ -26,7 +29,11 @@ import {
 } from "./indentation-lines.ts"
 import { printAsWritten, significantIndentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
-import { endBeforeTakenWhitespace, findTokenStartingAt } from "./source.ts"
+import {
+  endBeforeTakenWhitespace,
+  findTokenStartingAt,
+  textReadBeforeLineRule,
+} from "./source.ts"
 import type { TreeviewBoxPlan } from "./treeview-box.ts"
 import { planTreeviewBox } from "./treeview-box.ts"
 import type { TreeviewLine } from "./treeview-layout.ts"
@@ -47,6 +54,8 @@ interface TreeviewLayout {
   readonly boxMode: boolean
   readonly keptRules: Pick<KeptLines, "joined" | "verbatim">
   readonly originalLines: readonly TreeviewLine[]
+  /** The bare `;` nodes that stay on the line of the node before them. */
+  readonly semicolonFollowers: ReadonlySet<Node>
   readonly protectedRows: boolean
   readonly holdsHiddenCommentLine: boolean
   readonly plan: TreeviewBoxPlan | undefined
@@ -66,13 +75,57 @@ function readTreeviewLayout(
     "the treeview header",
   )
   const boxMode = treeviewBoxMode(source, keyword.range[1])
+  const originalLines = treeviewLines(
+    source,
+    diagram,
+    keyword.range[1],
+    boxMode,
+  )
+  // A node that is a bare `;` written against the node before it has no branch
+  // of its own. Where another node stands before that node on the line, the two
+  // are one row, so that the line is split like any other
+  // (docs/treeview.md, Statements one per line). Without box characters mermaid.js reads the `;` written after
+  // text as a node that is not indented, so a node that is not indented after
+  // it would become its child once it is printed indented: there the `;` is not
+  // joined.
+  const lastUnindented = originalLines.findLastIndex(
+    ({ item }) => item.type === "TreeviewNode" && item.indent === 0,
+  )
+  const semicolonFollowers = new Set<Node>()
+  const statements: { range: Range; isRow: boolean }[] = []
+  for (const [index, { item }] of originalLines.entries()) {
+    const range = treeviewStatementRange(item)
+    const isNode = item.type === "TreeviewNode"
+    const name = isNode
+      ? textReadBeforeLineRule(source, ...item.name.range)
+      : undefined
+    const isBare = name !== undefined && isBareSemicolonName(name)
+    const previous = originalLines[index - 1]?.item
+    const before = originalLines[index - 2]?.item
+    if (
+      name === ";" &&
+      (boxMode || index === lastUnindented) &&
+      previous?.type === "TreeviewNode" &&
+      treeviewStatementRange(previous)[1] === range[0] &&
+      before?.type === "TreeviewNode" &&
+      lineStartOf(source, before.range[0]) === lineStartOf(source, range[0])
+    ) {
+      semicolonFollowers.add(item)
+      const row = statements.pop()!
+      statements.push({ ...row, range: [row.range[0], range[1]] })
+    } else statements.push({ range, isRow: isNode && !isBare })
+  }
   // A line whose box characters follow a description block is kept as one with
   // a `;` is.
   const boxTextLines = diagram.body
     .map((statement) => lineStartOf(source, statement.range[0]))
     .filter((line) => holdsBoxTextAfterBlock(source, line))
   const keptLines = {
-    joined: new Set([...findLinesWithOwnSemicolons(source), ...boxTextLines]),
+    joined: findUnsplittableLines(
+      source,
+      new Set([...findLinesWithOwnSemicolons(source), ...boxTextLines]),
+      statements,
+    ),
     verbatim: findLinesEndedBySemicolon(source),
     ownIndentation: new Set<number>(),
   }
@@ -84,12 +137,6 @@ function readTreeviewLayout(
   const { joined: ownSemicolons, verbatim } = boxMode
     ? keptLines
     : withJoinedLines(source, keptLines)
-  const originalLines = treeviewLines(
-    source,
-    diagram,
-    keyword.range[1],
-    boxMode,
-  )
   const items = originalLines.map((line) => line.item)
   const nodes = items.filter((item) => item.type === "TreeviewNode")
   const singleRootLine = nodes.every(
@@ -141,6 +188,11 @@ function readTreeviewLayout(
         originalLines,
         keyword.range[1],
         protectedRows,
+        new Set(
+          [...semicolonFollowers].filter(
+            (node) => !keptRules.joined.has(lineStartOf(source, node.range[0])),
+          ),
+        ),
       )
     : undefined
   const layout = {
@@ -150,6 +202,7 @@ function readTreeviewLayout(
     originalLines,
     protectedRows,
     holdsHiddenCommentLine,
+    semicolonFollowers,
     plan,
   }
   layoutsBySource.set(source, layout)
@@ -215,6 +268,7 @@ export function printTreeview(
     originalLines,
     protectedRows,
     holdsHiddenCommentLine,
+    semicolonFollowers,
     plan,
   } = readTreeviewLayout(source, diagram)
   if (
@@ -270,16 +324,17 @@ export function printTreeview(
       ]
     }),
   )
-  const relocatedWhitespace: Range[] = lines.map((line, index) => [
-    index === 0
-      ? keyword.range[1]
-      : relocatedWhitespaceStart(
-          source,
-          lines[index - 1].item,
-          lines[index - 1].range[1],
-        ),
-    line.range[0],
-  ])
+  const relocatedWhitespace: Range[] = lines.flatMap((line, index) => {
+    const start =
+      index === 0
+        ? keyword.range[1]
+        : relocatedWhitespaceStart(
+            source,
+            lines[index - 1].item,
+            lines[index - 1].range[1],
+          )
+    return rangesAroundDirectiveCommentLines(source, start, line.range[0])
+  })
   const layouts = new Map(
     lines.map((line) => [
       line,
@@ -353,9 +408,18 @@ export function printTreeview(
         ? (drawing?.relocated ?? [])
         : relocatedWhitespace,
       indentsOnlyCommentLines: true,
+      indentsDirectiveLinesBeforeComments: true,
       extraIndentationOf: (line) => placements.get(line)!.indentation,
       joiningRegionsPrintedAsWritten: true,
+      joinsPreviousLine: (line) =>
+        semicolonFollowers.has(line.item) &&
+        !keptRules.joined.has(lineStartOf(source, line.range[0])),
       lineEndStatementOf: (line) => line.item,
+      // A unit here is a line, so the statement that it holds is asked
+      // (docs/compatibility.md, Whitespace at the end of a line of a
+      // description block).
+      writtenReplacements: (line) =>
+        findDroppedDescriptionLineEnd(source, line.item),
       printedEnd: (line) =>
         layouts.get(line) === undefined
           ? line.range[1]
@@ -391,4 +455,13 @@ export function printTreeview(
     options,
     0,
   )
+}
+
+/**
+ * Whether a name is a `;` alone, or one that starts a name after it with a
+ * space or a tab: on a line of its own it reads as a stray mark
+ * (docs/treeview.md, Statements one per line).
+ */
+function isBareSemicolonName(name: string): boolean {
+  return name === ";" || name.startsWith("; ") || name.startsWith(";\t")
 }
