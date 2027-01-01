@@ -7067,17 +7067,15 @@ Db も描画も同じです。
 その文のどれかの行が `;`
 のために文をまとめて残す行（[セミコロン](#セミコロン)を参照）のときは、
 図の全体を調べます。
-ディレクティブを除いて読んで `style` か `classDef` と `#` があるか、
-`%%}%%` があれば、隙間は書かれたまま残します。
+ディレクティブを除いて読んで `style` か `classDef` と `#` があれば、
+隙間は書かれたまま残します。
 行ではなく図の全体を調べるのは、
 そのような行に何が印字されるかがほかの文で決まるからです。
-どちらもない図では、行の規則は何も無視せず、`%%}%%` は何も取り除かないので、
-上の決まりで隙間を印字します。
+それがない図では、行の規則は何も無視しないので、上の決まりで隙間を印字します。
 subgraph の見出しと図の見出しの行は、見出しの最後の文字がある行までです。
 
 [test: U+2028 before a directive on a kept flowchart line that a subgraph header follows]
 [test: U+2028 before a directive on a kept flowchart line that a subgraph header starts]
-[test: U+2028 before an init directive after a percent brace sequence in a statement before on a kept flowchart line]
 
 そのほかの文では、
 ディレクティブを除いて読んで `style` か `classDef` と `#` があれば、
@@ -7103,20 +7101,6 @@ subgraph の見出しと図の見出しの行は、見出しの最後の文字�
 [test: U+2028 before a directive in a flowchart statement that the source breaks before its second label]
 [test: U+2028 before a directive in a flowchart statement that the source breaks before its arrow]
 [test: U+2028 before a directive in a description block of a flowchart]
-
-文の中で、文字より前に `%%}%%` があるときも残します。
-mermaid.js はディレクティブを読む前に、
-そのような `%%` を行の残りと一緒に取り除きます。
-取り除くのは、後ろに文字のある行が続き、
-`%%` と改行の間に U+2028 と U+2029 がないときだけなので、文字を置き換えると、
-後ろにある init ディレクティブが取り除かれるからです。
-後ろに行が続くかどうかは見ません。
-整形は `;` だけの行を落とすので、それを条件にすると、
-2 回目の整形で隙間の形が変わります。
-
-[test: U+2028 before an init directive on a flowchart line that holds a percent brace sequence]
-[test: U+2028 before an init directive behind a percent brace sequence on a flowchart line that a line of semicolons follows]
-[test: U+2028 before an init directive that a percent brace sequence follows on a flowchart line]
 
 それ以外では、区間で読み分けるものがないので、上の決まりで隙間を印字します。
 

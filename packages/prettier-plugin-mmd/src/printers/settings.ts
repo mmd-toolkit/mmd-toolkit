@@ -9,7 +9,7 @@
  * `embedded-data-opaque`), so the formatter reads them for itself, where the
  * printed form depends on them.
  */
-import type { Directive, Range } from "@mmd-toolkit/ast"
+import type { Directive } from "@mmd-toolkit/ast"
 import { CORE_SCHEMA, load } from "js-yaml"
 import {
   type CssStart,
@@ -110,52 +110,28 @@ function isInitDirective(directive: Directive): boolean {
   )
 }
 
-/** Whether the character ends the line that a `.` of a regular expression reads. */
-function isLineTerminator(character: string): boolean {
-  return (
-    character === "\n" ||
-    character === "\r" ||
-    character === "\u2028" ||
-    character === "\u2029"
+/**
+ * Whether formatting can change which directives mermaid.js reads settings
+ * from. Where a line follows, mermaid.js removes each `%%}%%` and the rest of
+ * its line before it looks for directives, so that a line break that is added
+ * or removed can make it skip or read one that ends after the first `%%}%%`.
+ * It takes the frontmatter out before that. It reads the directives whose name
+ * holds `wrap` together, so that one whose argument it cannot read takes away
+ * the wrapping of another. Such a diagram is printed as written
+ * (docs/compatibility.md, Diagrams that hold a closing mark before a setting).
+ */
+export function mayChangeDirectivesRead(source: Source): boolean {
+  const mark = source.text.indexOf(
+    "%%}%%",
+    source.root.frontmatter?.range[1] ?? 0,
   )
-}
-
-/**
- * The ranges of the text that mermaid.js removes before it looks for the
- * directives of `init` and `initialize` (`detectDirective`): each `%%}%%` and
- * the rest of its line, with the line feed that ends it, where a line feed
- * stands before the end of the text without its trailing whitespace and no
- * U+2028 or U+2029 stands between. A directive that starts there is not read.
- */
-function findRemovedRanges(text: string): readonly Range[] {
-  const ranges: Range[] = []
-  const textEnd = text.trimEnd().length
-  let index = 0
-  for (;;) {
-    const start = text.indexOf("%%}%%", index)
-    if (start === -1) return ranges
-    let end = start + "%%}%%".length
-    while (end < text.length && !isLineTerminator(text.charAt(end))) end++
-    const character = text.charAt(end)
-    if ((character === "\n" || character === "\r") && end < textEnd) {
-      end += text.startsWith("\r\n", end) ? 2 : 1
-      ranges.push([start, end])
-      index = end
-    } else {
-      index = start + 1
-    }
-  }
-}
-
-/**
- * The directives that mermaid.js reads, in source order: those that start
- * outside the ranges that it removes first (see `findRemovedRanges`).
- */
-function findDirectivesRead(source: Source): readonly Directive[] {
-  const removed = findRemovedRanges(source.text)
-  return source.root.directives.filter(
-    ({ range: [start] }) =>
-      !removed.some(([from, to]) => start >= from && start < to),
+  return (
+    mark !== -1 &&
+    source.root.directives.some(
+      (directive) =>
+        directive.range[1] > mark &&
+        (isInitDirective(directive) || directive.name.includes("wrap")),
+    )
   )
 }
 
@@ -167,7 +143,7 @@ function findDirectivesRead(source: Source): readonly Directive[] {
  */
 function readDirectiveArguments(source: Source): readonly unknown[] {
   const values: unknown[] = []
-  for (const directive of findDirectivesRead(source)) {
+  for (const directive of source.root.directives) {
     if (!isInitDirective(directive)) continue
     const argument = readArgument(directive)
     if (argument === "" || isWordCharacter(argument.charAt(0))) {
@@ -344,12 +320,51 @@ function findConfiguration(source: Source): Mapping {
  * one that holds `<`, `>`, or `url(data:`.
  */
 function isKeptByMermaid(css: string): boolean {
+  return hasBalancedBraces(css) && !isRemovedFromSettings(css)
+}
+
+/**
+ * Whether mermaid.js removes a string from the settings, wherever it stands in
+ * them: one that holds `<`, `>`, or `url(data:`.
+ */
+function isRemovedFromSettings(value: string): boolean {
   return (
-    hasBalancedBraces(css) &&
-    !css.includes("<") &&
-    !css.includes(">") &&
-    !css.includes("url(data:")
+    value.includes("<") || value.includes(">") || value.includes("url(data:")
   )
+}
+
+/**
+ * The text that mermaid.js writes into the style sheet for a value of the
+ * configuration: a string that it keeps (see `isKeptByMermaid`), or a list,
+ * whose items other than strings and lists hold no CSS. Nothing for any other
+ * value.
+ */
+function readAsWritten(value: unknown): string | undefined {
+  if (typeof value === "string") {
+    return isKeptByMermaid(value) ? value : undefined
+  }
+  return Array.isArray(value) ? joinItems(value) : undefined
+}
+
+/**
+ * The strings of a list and of the lists in it, joined as `String` joins them: a
+ * list inside itself, as an alias of YAML writes it, gives nothing there.
+ * `holders` are the lists that hold `items`.
+ */
+function joinItems(
+  items: readonly unknown[],
+  holders: ReadonlySet<unknown> = new Set(),
+): string {
+  if (holders.has(items)) return ""
+  const inside = new Set(holders).add(items)
+  return items
+    .map((item) => {
+      if (Array.isArray(item)) return joinItems(item, inside)
+      return typeof item === "string" && !isRemovedFromSettings(item)
+        ? item
+        : ""
+    })
+    .join(",")
 }
 
 /** A text of CSS that the configuration gives to the diagram. */
@@ -363,12 +378,17 @@ export interface StyleSheet {
  * The style sheets that the configuration gives to the diagram: the values of
  * `themeCSS` and of `fontFamily` at the top level, which mermaid.js writes into
  * the style sheet of the figure, the second one as the value of the property
- * `font-family`. A Wardley map has no `fontFamily` there.
+ * `font-family`. A Wardley map has no `fontFamily` there. mermaid.js writes a
+ * `themeCSS` list as its items with `,` between them, after the strings that it
+ * removes. The lists that it does not check are not read here (see
+ * `mayHoldUnreadCss`).
  */
 export function readStyleSheets(source: Source): readonly StyleSheet[] {
-  const { themeCSS, fontFamily } = findConfiguration(source)
+  const configuration = findConfiguration(source)
+  const themeCSS = readAsWritten(configuration.themeCSS)
+  const { fontFamily } = configuration
   const sheets: StyleSheet[] = []
-  if (typeof themeCSS === "string" && isKeptByMermaid(themeCSS)) {
+  if (themeCSS !== undefined) {
     sheets.push({ css: themeCSS, startsIn: "sheet" })
   }
   if (
@@ -379,6 +399,25 @@ export function readStyleSheets(source: Source): readonly StyleSheet[] {
     sheets.push({ css: fontFamily, startsIn: "value" })
   }
   return sheets
+}
+
+/** Whether the value is a list, or a mapping that holds one at any depth. */
+function holdsList(value: unknown): boolean {
+  if (Array.isArray(value)) return true
+  return isMapping(value) && Object.values(value).some(holdsList)
+}
+
+/**
+ * Whether the settings can give the figure CSS that `readStyleSheets` does not
+ * read: a list in `themeVariables`, whose items mermaid.js writes into the
+ * style sheet without the check that it makes of a string, and a `fontFamily`
+ * list, which mermaid.js copies into `themeVariables` and keeps there under a
+ * `theme` (docs/compatibility.md, Runs of whitespace in a text that are drawn
+ * the same).
+ */
+export function mayHoldUnreadCss(source: Source): boolean {
+  const { fontFamily, themeVariables } = findConfiguration(source)
+  return Array.isArray(fontFamily) || holdsList(themeVariables)
 }
 
 /**
@@ -401,7 +440,9 @@ const declarationsBySource = new WeakMap<Source, DeclaredWhiteSpace>()
  * `findWhiteSpaceDeclarations`). The styles of a statement reach some texts only
  * (see `findStyledTexts`), and no accessibility statement reaches a text that
  * is drawn (see `accessibilityTextSlots`) (docs/compatibility.md, Runs of
- * whitespace in a text that are drawn the same).
+ * whitespace in a text that are drawn the same). Where mermaid.js may read
+ * settings that are not read here (see `mayMisreadSettings`), or CSS that is
+ * not read (see `mayHoldUnreadCss`), a declaration may stand anywhere.
  */
 export function settingsDeclareWhiteSpace(source: Source): DeclaredWhiteSpace {
   let declared = declarationsBySource.get(source)
@@ -409,7 +450,11 @@ export function settingsDeclareWhiteSpace(source: Source): DeclaredWhiteSpace {
     const places = readStyleSheets(source).flatMap(({ css, startsIn }) =>
       findWhiteSpaceDeclarations(css, { startsIn, readsStylisComments: true }),
     )
-    if (places.some((place) => !isDirectlyInRuleOfText(place))) {
+    if (
+      mayMisreadSettings(source) ||
+      mayHoldUnreadCss(source) ||
+      places.some((place) => !isDirectlyInRuleOfText(place))
+    ) {
       declared = "everywhere"
     } else if (places.length > 0) {
       declared = "figure"
@@ -471,13 +516,9 @@ function writesList(config: unknown, key: string): boolean {
 /**
  * Whether mermaid.js can read settings that are not read here: the frontmatter
  * cannot be loaded here, where some versions of mermaid.js load a key such as
- * `[flowchart]`, or the text holds `%%}%%`, which mermaid.js removes with the
- * rest of its line, where text follows that line, before it reads the arguments
- * of the directives. Whether text follows is not looked at: the printer can
- * drop it, such as a `;`, and a second formatting would then answer otherwise.
+ * `[flowchart]`.
  */
 function mayMisreadSettings(source: Source): boolean {
-  if (source.text.includes("%%}%%")) return true
   try {
     loadFrontmatter(source)
     return false
@@ -569,7 +610,7 @@ export function agentflowDrawsSwimlanes(source: Source): boolean {
  * Runs of whitespace in a text that are drawn the same).
  */
 function declaresWrapDirective(source: Source): boolean {
-  return findDirectivesRead(source).some(({ name }) => name === "wrap")
+  return source.root.directives.some(({ name }) => name === "wrap")
 }
 
 const wrapBySource = new WeakMap<Source, boolean>()

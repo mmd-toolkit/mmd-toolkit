@@ -1575,9 +1575,6 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `---\nconfig:\n  themeCSS: \|\n    * { background: url(//a/b); white-space: pre !important }\n---\nblock-beta\nA["  left  right  "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `---\nconfig:\n  themeCSS: \|\n    * { background: url(//a/b); white-space: pre !important }\n---\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
 | [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `---\nconfig:\n  themeCSS: \|\n    * { white-space: // x\n     pre !important }\n---\nblock-beta\nA["  left  right  "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `---\nconfig:\n  themeCSS: \|\n    * { white-space: // x\n     pre !important }\n---\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 11.7.0 は違って描く、ほかは同じに描く                                                                                                  |
 | [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `---\nconfig:\n  themeCSS: \|\n    * {\n      // it's kept\n      white-space: pre !important;\n    }\n---\nblock-beta\nA["  left  right  "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `---\nconfig:\n  themeCSS: \|\n    * {\n      // it's kept\n      white-space: pre !important;\n    }\n---\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 11.7.0 は違って描く、ほかは同じに描く                                                                                                  |
-| [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\n%%}%% x %%{init: {"themeCSS": "* { color: red }"}}%%\nblock-beta\nA["  left  right  "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\n%%}%% x %%{init: {"themeCSS": "* { color: red }"}}%%\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
-| [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nblock-beta\nA["  left  right  "]\n%%}%% x %%{init: {"themeCSS": "* { color: red }"}}%%`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nblock-beta\n  A[" left right "]\n  %%}%% x %%{init: {"themeCSS": "* { color: red }"}}%%\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
-| [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nblock-beta\nA["  left  right  "]\n%%}%% x %%{init: {"themeCSS": "* { color: red }"}}%%\n\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nblock-beta\n  A[" left right "]\n  %%}%% x %%{init: {"themeCSS": "* { color: red }"}}%%\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\n%%{init: {"themeCSS": {"theme": 1}}}%%\nblock-beta\nA["  left  right  "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\n%%{init: {"themeCSS": {"theme": 1}}}%%\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
 | [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\n%%{init: {"flowchart": true}}%%\nblock-beta\nA["alpha  beta"]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\n%%{init: {"flowchart": true}}%%\nblock-beta\n  A["alpha beta"]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0 は違って描く、ほかは同じに描く                                                                                          |
 | [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\n%%{init: {"flowchart": 1}}%%\nblock-beta\nA["alpha  beta"]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\n%%{init: {"flowchart": 1}}%%\nblock-beta\n  A["alpha beta"]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0 は違って描く、ほかは同じに描く                                                                                          |
@@ -1595,10 +1592,6 @@ Chromium はそれを、空白を書かれたまま比べる属性と `title` �
 | [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"themeCSS": "* { white-space: pre nowrap }"}}%%\nblock-beta\nA["  left  right  "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{init: {"themeCSS": "* { white-space: pre nowrap }"}}%%\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"fontFamily": "arial; * { white-space: pre !important }", "themeVariables": {"fontFamily": "arial"}}}%%\nblock-beta\nA["  left  right  "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{init: {"fontFamily": "arial; * { white-space: pre !important }", "themeVariables": {"fontFamily": "arial"}}}%%\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"fontFamily": "arial; * { white-space: pre !important }", "themeVariables": {"fontFamily": "a:b"}}}%%\nblock-beta\nA["  left  right  "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `%%{init: {"fontFamily": "arial; * { white-space: pre !important }", "themeVariables": {"fontFamily": "a:b"}}}%%\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
-| [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\n%%}%% x\u2028 %%{init: {"themeCSS": "* { color: red }"}}%%\nblock-beta\nA["  left  right  "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\n%%}%% x\u2028 %%{init: {"themeCSS": "* { color: red }"}}%%\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2 はどちらも拒否する、ほかは同じに描く                                                                           |
-| [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\n%%}%% x\u2029 %%{init: {"themeCSS": "* { color: red }"}}%%\nblock-beta\nA["  left  right  "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\n%%}%% x\u2029 %%{init: {"themeCSS": "* { color: red }"}}%%\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2 はどちらも拒否する、ほかは同じに描く                                                                           |
-| [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\u000d\n%%}%% x %%{init: {"themeCSS": "* { color: red }"}}%%\u000d\nblock-beta\u000d\nA["  left  right  "]\u000d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\n%%}%% x %%{init: {"themeCSS": "* { color: red }"}}%%\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
-| [block](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)          | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\u000d%%}%% x %%{init: {"themeCSS": "* { color: red }"}}%%\u000dblock-beta\u000dA["  left  right  "]\u000d`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\n%%}%% x %%{init: {"themeCSS": "* { color: red }"}}%%\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 は違って描く                                                                                   |
 | [block](./compatibility.ja.md#描画に使った配置)                                | `block-beta\nA B\nA --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{init: {"layout":"dagre"}}%%\nblock-beta\nA B\nA --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 同じに描く                                                                                                                             |
 | [block](./compatibility.ja.md#同じに描かれるスタイル)                          | `block-beta\nA["text"]\nstyle A color :red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `block-beta\nA["text"]\nstyle A color: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0 は違って描く、ほかは同じに描く                                                                                          |
 | [block](./compatibility.ja.md#同じに描かれるスタイル)                          | `block-beta\nA["two lines<br>second"]\nstyle A fill:#ff0,text-align:left\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `block-beta\nA["two lines<br>second"]\nstyle A fill: #ff0, text-align: left\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 | 10.9.8、11.7.0 は違って描く、ほかは同じに描く                                                                                          |
@@ -11601,8 +11594,11 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   名前が小文字の `init` か `initialize` で終わるディレクティブ（`init`、
   `initialize`、`myinit`）は、JSON を持ちます。
   mermaid.js は、その中の `'` を `"` に書き直してから読みます。
-  YAML ではないフロントマターと、ほかの名前のディレクティブは、
-  設定を与えません。
+  整形器がフロントマターを読み込めない場合（一部の版の mermaid.js が読み込む、
+  キー `[x]` を持つものなど）は、
+  ここで読まない設定を mermaid.js が読むかもしれないので、
+  連なりを書かれたままにします。
+  ほかの名前のディレクティブは、設定を与えません。
   ディレクティブのどれかが JSON ではないとき、
   どのディレクティブも設定を与えません。
   閉じていないディレクティブも、閉じているものとして数えます。
@@ -11610,7 +11606,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   `%%{init: {"themeCSS": "* { white-space: pre }"}`）。
   フロントマターのコメントと `title` は設定の一部ではないので、
   その中の `/*` は CSS のコメントを始めません。
-  `themeVariables` の `fontFamily` はスタイルシートではないので、
+  文字列で書いた `themeVariables` の `fontFamily` はスタイルシートではないので、
   その中の `/*` もコメントを始めません。
 
   [fixture: block/shapes/white-space-indented-frontmatter-runs-kept]
@@ -11623,7 +11619,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: block/shapes/white-space-uppercase-init-directive-runs-collapsed]
   [fixture: block/shapes/white-space-single-quoted-directive-runs-kept]
   [fixture: block/shapes/white-space-other-directive-theme-css-runs-collapsed]
-  [fixture: block/shapes/white-space-unreadable-frontmatter-runs-collapsed]
+  [fixture: block/shapes/white-space-unreadable-frontmatter-runs-kept]
+  [fixture: gantt/titles-and-sections/title-runs-under-frontmatter-not-read-here-kept]
   [fixture: block/shapes/white-space-unreadable-directive-theme-css-runs-collapsed]
   [fixture: block/shapes/white-space-unclosed-directive-theme-css-runs-kept]
 
@@ -11633,13 +11630,15 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   ディレクティブどうしは、先に mermaid.js と同じように合わせます。
   マッピングはマッピングに合わせ、値は値を置き換えますが、
   マッピングと値は互いを置き換えず、先にあるほうが残ります。
-  そのため、あとのディレクティブの `themeCSS` は前の `themeCSS` を置き換え、
+  あとのリストの項目のうち、前のリストにないものは、前のリストに足します。
+  そのため、あとのディレクティブの `themeCSS` の文字列は前の文字列を置き換え、
   マッピングの `themeCSS` は文字列の `themeCSS` をそのままにし、
   あとのディレクティブの `theme` は前の `themeCSS` をそのままにします。
 
   [fixture: block/shapes/white-space-two-directives-merged-runs-kept]
   [fixture: block/shapes/white-space-later-directive-theme-css-runs-kept]
   [fixture: block/shapes/white-space-replaced-directive-theme-css-runs-collapsed]
+  [fixture: block/shapes/white-space-two-directive-theme-css-lists-runs-kept]
   [fixture: block/shapes/white-space-directive-theme-css-over-frontmatter-runs-kept]
   [fixture: block/shapes/white-space-frontmatter-theme-css-replaced-by-directive-runs-collapsed]
   [fixture: block/shapes/white-space-theme-css-replacing-comment-start-runs-kept]
@@ -11649,27 +11648,9 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   ディレクティブがそれ 1 つだけのとき、mermaid.js は、
   その設定を図種のキー（agentflow 図では `agentflow`）の下へ移します。
   ディレクティブが複数あるときは、それぞれからこのキーを取り除きます。
-  mermaid.js は、ディレクティブを探す前に、`%%}%%` と、その行の残りと、
-  行を終える改行を、テキストから取り除きます。
-  ただし、その改行の後に空白以外のテキストがあるときだけです。
-  そのため、その行の残りにあるディレクティブ（`%%}%% x %%{init: …}%%`）は、
-  設定を与えません。
-  CR は、単独でも LF の前でも、LF と同じように行を終えます。
-  テキストの最後の行にある `%%}%%` と、
-  空白だけが後に続く行にある `%%}%%` からは、何も取り除きません。
-  行の残りに U+2028 か U+2029 がある行からも、取り除きません。
-  この形は、対象にする版の一部が描き、
-  ほかの版は拒否します（詳しくは
-  [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+  mermaid.js が飛ばすことがあるディレクティブの扱いは、
+  [設定の前に閉じ記号がある図](#設定の前に閉じ記号がある図) のとおりです。
 
-  [fixture: block/shapes/white-space-after-close-directive-theme-css-runs-kept]
-  [fixture: block/shapes/white-space-close-mark-on-last-line-theme-css-runs-collapsed]
-  [fixture: block/shapes/white-space-close-mark-before-blank-line-theme-css-runs-collapsed]
-  [test: a line feed ends the line of a close mark that a directive follows]
-  [test: a carriage return and a line feed end the line of a close mark that a directive follows]
-  [test: a carriage return ends the line of a close mark that a directive follows]
-  [test: a U+2028 between a close mark and a directive that follows it on the line]
-  [test: a U+2029 between a close mark and a directive that follows it on the line]
   [fixture: agentflow/containers/config-key-layout-swimlane-title-runs-kept]
   [fixture: agentflow/containers/config-key-layout-swimlane-earlier-directive-title-runs-collapsed]
   [fixture: agentflow/containers/config-key-layout-swimlane-later-directive-title-runs-collapsed]
@@ -11679,16 +11660,40 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   mermaid.js は、
   どちらも図のスタイルシートに書き込みます（Wardley マップのスタイルシートに
   `fontFamily` はありません）。
+  `themeCSS` はリストで書けます。
+  mermaid.js が `<`、`>`、`url(data:` を含むものを消した後の、
+  残りの文字列を `,` で区切って読みます。
+  自分の中にある同じリストは、そこでは何も足しません。
   最上位より下にあるこの名前のキー（`flowchart: {themeCSS: …}`）、
-  `themeVariables` の `fontFamily`、`title`、
+  文字列で書いた `themeVariables` の `fontFamily`、`title`、
   プロパティの名前のキー（`white-space`）は、スタイルシートを与えません。
-  mermaid.js は、波括弧が釣り合わないスタイルシートを使いません。
+  mermaid.js は、文字列で書いたスタイルシートのうち、
+  波括弧が釣り合わないものを使いません。
   波括弧は、コメントや文字列の中のものも含め、
   あるところですべて数えます（`* { white-space: pre !important } /* { */`）。
-  `<`、`>`、`url(data:` を含むスタイルシートも使いません。
+  `<`、`>`、`url(data:` を含むものも使いません。
   どれについても、ラベルに連なりがあるときと空白 1 つのときで、
   対象にするどの版でも図は同じでした（詳しくは
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+  リストの波括弧は調べません。
+
+  `themeVariables` の中のリストは、mermaid.js が文字列にかける確認を受けずに、
+  スタイルシートに届くことがあります。
+  最上位の `fontFamily` のリストは `themeVariables` に写され、
+  `theme` があるとスタイルシートに届きます。
+  `"theme": "forest"` の下では、
+  `fontFamily` の `["arial; white-space: pre"]` で、対象にする版の一部が、
+  Gantt 図の題の連なりを描きます。
+  その一部では、`"gantt": {"theme": "forest"}` のような、
+  図の種類ごとの `theme` でも同じです。
+  どの `theme` が数えられるかと、
+  こうしたリストがスタイルシートのどの規則に届くかは読まないので、
+  設定にリストがあるときは、`theme` がなくても、連なりを書かれたまま残します。
+
+  [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-font-family-kept]
+  [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-font-family-with-a-theme-kept]
+  [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-theme-variables-kept]
+
   最上位の `fontFamily` がプロパティを宣言するときは、
   その隣に `themeVariables` の `fontFamily` があっても、
   連なりを書かれたまま残します。
@@ -11701,6 +11706,12 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: block/shapes/white-space-font-family-with-unusable-theme-variable-runs-kept]
   [fixture: block/shapes/white-space-font-family-directive-runs-kept]
   [fixture: block/shapes/white-space-font-family-frontmatter-runs-kept]
+  [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-kept]
+  [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-that-holds-itself-kept]
+  [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-in-a-directive-kept]
+  [fixture: block/shapes/class-names-with-spaces-kept-where-a-list-of-css-reads-class]
+  [fixture: sequence/colors/rect-color-kept-where-a-list-of-css-reads-fill]
+  [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-with-a-removed-item-kept]
   [fixture: wardley/title/white-space-font-family-title-runs-collapsed]
   [fixture: block/shapes/white-space-nested-theme-css-runs-collapsed]
   [fixture: pie/title/white-space-font-family-runs-collapsed]
@@ -11713,6 +11724,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: block/shapes/white-space-unbalanced-theme-css-runs-collapsed]
   [fixture: block/shapes/white-space-unbalanced-font-family-runs-collapsed]
   [fixture: block/shapes/white-space-unbalanced-string-theme-css-runs-collapsed]
+  [fixture: gantt/titles-and-sections/title-runs-under-an-unbalanced-list-of-theme-css-kept]
   [fixture: block/shapes/white-space-angle-bracket-theme-css-runs-collapsed]
   [fixture: block/shapes/white-space-data-url-theme-css-runs-collapsed]
 
@@ -14638,9 +14650,17 @@ mermaid.js は、クラスのテキストを、中の空白とタブの連なり
 [同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
 と [同じに描かれる mindmap のテキスト](#同じに描かれる-mindmap-のテキスト)
 を参照してください。
+設定が `themeVariables` の中のリストか `fontFamily` のリストを持つときは、
+そこにセレクターがありうるので、セレクターがあるときと同じく、
+クラスのテキストを書かれたまま残します。
+そのリストについては、
+[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
 対象にする版は、`[class*="c d"]` の下で、block 図を、
 2 つのテキストで違って描きます（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+
+[fixture: block/styles/class-name-runs-kept-under-a-list-of-theme-variables]
 
 次のテキストが、次の版で属性に入ります。
 各版が書いた属性は、SVG から読みました。
@@ -15192,7 +15212,11 @@ Venn 図の `style` では、セレクターが `stroke` 属性を比べると�
 値の引用符を外すときも、その場で同じ色の決まりを適用します。
 そのようなセレクターがなければ、
 `style A fill: "#ABC"` は最初の整形で `style A fill: #abc` と印字します。
+設定が `themeVariables` の中のリストか `fontFamily` のリストを持つときは、
+そこにセレクターがありうるので、セレクターがあるときと同じく、
+色を書かれたまま残します。
 
+[fixture: sequence/colors/rect-color-kept-under-a-list-of-theme-variables]
 [fixture: venn/colors/hex-colors-kept-where-css-reads-stroke]
 [fixture: venn/colors/quoted-color-in-lower-case]
 
@@ -16488,8 +16512,8 @@ agentflow で `-->` を 26 回、`-.-` を 7 回、usecase で `-->` を 49 回�
 なければ最上位の `layout` が、`dagre`、`elk.sporeOverlap`、
 または `elk.layered` のように mermaid.js が登録していない（dagre
 で描く）名前の場合です。
-整形ツールが設定を読み落とすかもしれないテキスト（読み込めない frontmatter、
-または `%%}%%` を含む行）でも、数を保ちます。
+整形ツールが設定を読み落とすかもしれないテキスト（読み込めない frontmatter
+のあるもの）でも、数を保ちます。
 矢印の長さは、辺の `minlen` として配置に渡ります。
 agentflow 図で渡すのは
 [`agentflowDb`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/agentflow/agentflowDb.ts#L1873)
@@ -16523,8 +16547,8 @@ ELK は、
 [fixture: usecase/arrows/arrows-length-unregistered-layout-kept]
 [fixture: agentflow/arrows/arrow-lengths-unloadable-frontmatter-kept]
 [fixture: usecase/arrows/arrows-length-unloadable-frontmatter-kept]
-[fixture: agentflow/arrows/arrow-lengths-removed-line-kept]
-[fixture: agentflow/arrows/arrow-lengths-removed-last-line-kept]
+[fixture: agentflow/arrows/arrow-lengths-removed-line]
+[fixture: agentflow/arrows/arrow-lengths-removed-last-line]
 
 block 図の矢印の線は最短の形で印字します。
 象限チャートの軸の2つのテキストの間の矢印も同じです。
@@ -19450,11 +19474,7 @@ mermaid.js は配列の要素を設定に重ねて読むためです。
 `stateDiagram-v2` では別のキーの下に置くためです。
 整形ツールが設定を読み落とし得るテキストも、名前を保ちます。
 frontmatter を読み込めないもの（キー `[flowchart]` を持つものなどで、
-対象にする版の一部はこれを `flowchart` と読みます）と、
-`%%}%%` を含むもの（mermaid.js は、その行の後にテキストが続くとき、
-ディレクティブを読む前に、そこから行の終わりまでを取り除きます）です。
-テキストが続くかどうかは見ません。
-`;` のように、整形で消えることがあるためです。
+対象にする版の一部はこれを `flowchart` と読みます）です。
 
 [fixture: flowchart/direction/header-graph-renamed]
 [fixture: flowchart/direction/header-graph-kept-with-renderer]
@@ -20798,6 +20818,48 @@ ER 図の `classDef` と `style` の文では、
 [fixture: er/multi-line-statements/style-comment-continuation]
 [fixture: er/multi-line-statements/classdef-tail-before-comment-line-kept]
 [fixture: requirement/styles-and-classes/style-unit-padding]
+
+## 設定の前に閉じ記号がある図
+
+図が `%%}%%` を持ち、名前が `init` か `initialize` で終わる、
+または `wrap` を含むディレクティブが、
+最初の `%%}%%` の始まりより後で終わるとき、その図は書かれたまま印字します。
+ディレクティブは、閉じていても閉じていなくても同じです。
+frontmatter の中の `%%}%%` は数えません。
+mermaid.js は frontmatter を先に取り除くからです。
+mermaid.js は、ディレクティブを探す前に、`%%}%%` と、その行の残りと、
+行を終える改行を、テキストから取り除きます。
+ただし、行の残りに U+2028 と U+2029 がなく、
+その改行の後に空白以外のテキストがあるときだけです。
+mermaid.js は、名前に `wrap` を含むディレクティブをまとめて読むため、
+引数を読めないもの（`%%{nowrap: !}%%`）があると、
+`%%{wrap}%%` の折り返しもなくなります。
+そのため、整形で改行を足したり消したりすると、
+mermaid.js が読むディレクティブが変わることがあります。
+行末は、この場合も LF で書きます。
+
+[fixture: flowchart/directives/percent-brace-before-a-directive-with-a-later-line-kept]
+[fixture: flowchart/directives/percent-brace-before-a-directive-on-the-last-line-kept]
+[fixture: flowchart/directives/percent-brace-before-a-directive-later-on-the-line-kept]
+[fixture: flowchart/direction/header-graph-kept-with-removed-line]
+[fixture: block/shapes/white-space-after-close-directive-theme-css-runs-kept]
+[fixture: block/shapes/white-space-close-mark-on-last-line-theme-css-runs-kept]
+[fixture: block/shapes/white-space-close-mark-before-blank-line-theme-css-runs-kept]
+[fixture: sequence/directives/percent-brace-before-a-directive-whose-name-holds-wrap-kept]
+[fixture: pie/hidden-directives/hidden-global-trivia]
+[test: a line feed ends the line of a close mark that a directive follows]
+[test: a carriage return and a line feed end the line of a close mark that a directive follows]
+[test: a carriage return ends the line of a close mark that a directive follows]
+[test: a U+2028 between a close mark and a directive that follows it on the line]
+[test: a U+2029 between a close mark and a directive that follows it on the line]
+
+そのようなディレクティブが後ろで終わらないときは、
+整形で設定の読み方は変わらないので、ほかの図と同じように整形します。
+
+[fixture: flowchart/directives/percent-brace-with-no-settings-directive-formatted]
+[fixture: flowchart/directives/percent-brace-after-the-settings-directive-formatted]
+[fixture: flowchart/directives/percent-brace-in-the-frontmatter-formatted]
+[fixture: railroad/comments/rule-end-after-a-percent-brace-formatted]
 
 ## `;` を含む行
 

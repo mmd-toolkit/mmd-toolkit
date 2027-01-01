@@ -1547,9 +1547,6 @@ were drawn.
 | [block](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `---\nconfig:\n  themeCSS: \|\n    * { background: url(//a/b); white-space: pre !important }\n---\nblock-beta\nA["  left  right  "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          | `---\nconfig:\n  themeCSS: \|\n    * { background: url(//a/b); white-space: pre !important }\n---\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
 | [block](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `---\nconfig:\n  themeCSS: \|\n    * { white-space: // x\n     pre !important }\n---\nblock-beta\nA["  left  right  "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `---\nconfig:\n  themeCSS: \|\n    * { white-space: // x\n     pre !important }\n---\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 11.7.0 draws them differently; the others draw them the same                                                                                                                    |
 | [block](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `---\nconfig:\n  themeCSS: \|\n    * {\n      // it's kept\n      white-space: pre !important;\n    }\n---\nblock-beta\nA["  left  right  "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `---\nconfig:\n  themeCSS: \|\n    * {\n      // it's kept\n      white-space: pre !important;\n    }\n---\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 11.7.0 draws them differently; the others draw them the same                                                                                                                    |
-| [block](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\n%%}%% x %%{init: {"themeCSS": "* { color: red }"}}%%\nblock-beta\nA["  left  right  "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\n%%}%% x %%{init: {"themeCSS": "* { color: red }"}}%%\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
-| [block](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nblock-beta\nA["  left  right  "]\n%%}%% x %%{init: {"themeCSS": "* { color: red }"}}%%`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nblock-beta\n  A[" left right "]\n  %%}%% x %%{init: {"themeCSS": "* { color: red }"}}%%\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
-| [block](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nblock-beta\nA["  left  right  "]\n%%}%% x %%{init: {"themeCSS": "* { color: red }"}}%%\n\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\nblock-beta\n  A[" left right "]\n  %%}%% x %%{init: {"themeCSS": "* { color: red }"}}%%\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [block](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\n%%{init: {"themeCSS": {"theme": 1}}}%%\nblock-beta\nA["  left  right  "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\n%%{init: {"themeCSS": {"theme": 1}}}%%\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
 | [block](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\n%%{init: {"flowchart": true}}%%\nblock-beta\nA["alpha  beta"]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\n%%{init: {"flowchart": true}}%%\nblock-beta\n  A["alpha beta"]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 and 11.7.0 draw them differently; the others draw them the same                                                                                                          |
 | [block](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\n%%{init: {"flowchart": 1}}%%\nblock-beta\nA["alpha  beta"]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `%%{init: {"flowchart": {"htmlLabels": false}}}%%\n%%{init: {"flowchart": 1}}%%\nblock-beta\n  A["alpha beta"]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 and 11.7.0 draw them differently; the others draw them the same                                                                                                          |
@@ -1567,10 +1564,6 @@ were drawn.
 | [block](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `%%{init: {"themeCSS": "* { white-space: pre nowrap }"}}%%\nblock-beta\nA["  left  right  "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{init: {"themeCSS": "* { white-space: pre nowrap }"}}%%\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [block](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `%%{init: {"fontFamily": "arial; * { white-space: pre !important }", "themeVariables": {"fontFamily": "arial"}}}%%\nblock-beta\nA["  left  right  "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{init: {"fontFamily": "arial; * { white-space: pre !important }", "themeVariables": {"fontFamily": "arial"}}}%%\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [block](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `%%{init: {"fontFamily": "arial; * { white-space: pre !important }", "themeVariables": {"fontFamily": "a:b"}}}%%\nblock-beta\nA["  left  right  "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           | `%%{init: {"fontFamily": "arial; * { white-space: pre !important }", "themeVariables": {"fontFamily": "a:b"}}}%%\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
-| [block](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\n%%}%% x\u2028 %%{init: {"themeCSS": "* { color: red }"}}%%\nblock-beta\nA["  left  right  "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\n%%}%% x\u2028 %%{init: {"themeCSS": "* { color: red }"}}%%\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, and 11.17.2 reject both; the others draw them the same                                                                                                          |
-| [block](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\n%%}%% x\u2029 %%{init: {"themeCSS": "* { color: red }"}}%%\nblock-beta\nA["  left  right  "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\n%%}%% x\u2029 %%{init: {"themeCSS": "* { color: red }"}}%%\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, and 11.17.2 reject both; the others draw them the same                                                                                                          |
-| [block](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\u000d\n%%}%% x %%{init: {"themeCSS": "* { color: red }"}}%%\u000d\nblock-beta\u000d\nA["  left  right  "]\u000d\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\n%%}%% x %%{init: {"themeCSS": "* { color: red }"}}%%\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
-| [block](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)            | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\u000d%%}%% x %%{init: {"themeCSS": "* { color: red }"}}%%\u000dblock-beta\u000dA["  left  right  "]\u000d`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `%%{init: {"themeCSS": "* { white-space: pre !important }"}}%%\n%%}%% x %%{init: {"themeCSS": "* { color: red }"}}%%\nblock-beta\n  A[" left right "]\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw them differently                                                                                                               |
 | [block](./compatibility.md#layouts-that-the-versions-were-drawn-with)                       | `block-beta\nA B\nA --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{init: {"layout":"dagre"}}%%\nblock-beta\nA B\nA --> B\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | drawn the same                                                                                                                                                                  |
 | [block](./compatibility.md#styles-that-are-drawn-the-same)                                  | `block-beta\nA["text"]\nstyle A color :red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `block-beta\nA["text"]\nstyle A color: red\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 and 11.7.0 draw them differently; the others draw them the same                                                                                                          |
 | [block](./compatibility.md#styles-that-are-drawn-the-same)                                  | `block-beta\nA["two lines<br>second"]\nstyle A fill:#ff0,text-align:left\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     | `block-beta\nA["two lines<br>second"]\nstyle A fill: #ff0, text-align: left\n`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              | 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 | 10.9.8 and 11.7.0 draw them differently; the others draw them the same                                                                                                          |
@@ -11507,14 +11500,16 @@ These stay as written:
   quotes, which mermaid.js writes with single quotes before it reads the YAML. A
   directive whose name ends with `init` or `initialize`, in lower case (`init`,
   `initialize`, `myinit`), holds JSON, which mermaid.js reads with each `'`
-  written as `"`. A frontmatter that is no YAML gives no setting, and a
-  directive of another name gives none; when one of the directives is no JSON,
-  none of them gives a setting. A directive that is not closed counts as one
-  that is, since mermaid.js reads it
-  (`%%{init: {"themeCSS": "* { white-space: pre }"}` at the end of the text). A
-  comment or a title of the frontmatter is no part of a setting, so a `/*` in it
-  starts no comment of CSS, and the `fontFamily` of `themeVariables` is no style
-  sheet, so a `/*` in it starts none either.
+  written as `"`. Where the formatter cannot load the frontmatter, such as one
+  with a key `[x]`, which some versions of mermaid.js load, mermaid.js may read
+  settings that are not read here, and the runs stay as written. A directive of
+  another name gives no setting; when one of the directives is no JSON, none of
+  them gives a setting. A directive that is not closed counts as one that is,
+  since mermaid.js reads it (`%%{init: {"themeCSS": "* { white-space: pre }"}`
+  at the end of the text). A comment or a title of the frontmatter is no part of
+  a setting, so a `/*` in it starts no comment of CSS, and the `fontFamily` of
+  `themeVariables` written as a string is no style sheet, so a `/*` in it starts
+  none either.
 
   [fixture: block/shapes/white-space-indented-frontmatter-runs-kept] [fixture:
   block/shapes/white-space-html-attribute-frontmatter-runs-kept] [fixture:
@@ -11527,7 +11522,9 @@ These stay as written:
   block/shapes/white-space-uppercase-init-directive-runs-collapsed] [fixture:
   block/shapes/white-space-single-quoted-directive-runs-kept] [fixture:
   block/shapes/white-space-other-directive-theme-css-runs-collapsed] [fixture:
-  block/shapes/white-space-unreadable-frontmatter-runs-collapsed] [fixture:
+  block/shapes/white-space-unreadable-frontmatter-runs-kept] [fixture:
+  gantt/titles-and-sections/title-runs-under-frontmatter-not-read-here-kept]
+  [fixture:
   block/shapes/white-space-unreadable-directive-theme-css-runs-collapsed]
 
   [fixture: block/shapes/white-space-unclosed-directive-theme-css-runs-kept]
@@ -11536,13 +11533,15 @@ These stay as written:
   by key, and any other value replaces the one that is there. The directives are
   put together first, as mermaid.js puts them: a mapping is merged into a
   mapping and a value replaces a value, but a mapping and a value never replace
-  each other, so the one that stands first stays. So the `themeCSS` of a later
-  directive replaces the earlier one, a `themeCSS` that is a mapping leaves one
-  that is a string, and a `theme` beside it leaves it.
+  each other, so the one that stands first stays. The items of a later list that
+  an earlier list does not hold are added to it. So the `themeCSS` string of a
+  later directive replaces an earlier one, a `themeCSS` that is a mapping leaves
+  one that is a string, and a `theme` beside it leaves it.
 
   [fixture: block/shapes/white-space-two-directives-merged-runs-kept] [fixture:
   block/shapes/white-space-later-directive-theme-css-runs-kept] [fixture:
   block/shapes/white-space-replaced-directive-theme-css-runs-collapsed]
+  [fixture: block/shapes/white-space-two-directive-theme-css-lists-runs-kept]
   [fixture:
   block/shapes/white-space-directive-theme-css-over-frontmatter-runs-kept]
   [fixture:
@@ -11554,29 +11553,13 @@ These stay as written:
   A key `config` of a directive holds the settings of the type of the diagram.
   Where it is the only directive, mermaid.js moves the settings under the key of
   the type (`agentflow` for an agentflow diagram), and where there are several
-  directives it drops the key from each of them. Before it looks for directives,
-  mermaid.js takes each `%%}%%`, the rest of its line, and the line feed that
-  ends the line out of the text, where text other than whitespace follows that
-  line feed, so a directive in that rest of the line (`%%}%% x %%{init: …}%%`)
-  gives no setting. A carriage return ends the line as a line feed does, alone
-  or before a line feed. Nothing is taken out from a `%%}%%` on the last line of
-  the text or on a line that only whitespace follows, nor from one whose line
-  has a U+2028 or a U+2029 in the rest, which some of the versions that count
-  draw and the others reject (see
-  [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+  directives it drops the key from each of them. A directive that mermaid.js may
+  skip is treated as
+  [Diagrams that hold a closing mark before a setting](#diagrams-that-hold-a-closing-mark-before-a-setting)
+  says.
 
-  [fixture: block/shapes/white-space-after-close-directive-theme-css-runs-kept]
+  [fixture: agentflow/containers/config-key-layout-swimlane-title-runs-kept]
   [fixture:
-  block/shapes/white-space-close-mark-on-last-line-theme-css-runs-collapsed]
-  [fixture:
-  block/shapes/white-space-close-mark-before-blank-line-theme-css-runs-collapsed]
-  [test: a line feed ends the line of a close mark that a directive follows]
-  [test: a carriage return and a line feed end the line of a close mark that a
-  directive follows] [test: a carriage return ends the line of a close mark that
-  a directive follows] [test: a U+2028 between a close mark and a directive that
-  follows it on the line] [test: a U+2029 between a close mark and a directive
-  that follows it on the line] [fixture:
-  agentflow/containers/config-key-layout-swimlane-title-runs-kept] [fixture:
   agentflow/containers/config-key-layout-swimlane-earlier-directive-title-runs-collapsed]
   [fixture:
   agentflow/containers/config-key-layout-swimlane-later-directive-title-runs-collapsed]
@@ -11584,14 +11567,36 @@ These stay as written:
   The style sheets that the settings give to the figure are the `themeCSS` and
   the `fontFamily` at the top level of the settings, which mermaid.js writes
   into the style sheet of the figure (a Wardley map has no `fontFamily` there).
-  A key of one of these names below the top level (`flowchart: {themeCSS: …}`),
-  the `fontFamily` of `themeVariables`, a `title`, and a key named for the
-  property (`white-space`) give none. mermaid.js does not use a style sheet
-  whose braces do not balance, counted wherever they stand, in a comment or a
-  string too (`* { white-space: pre !important } /* { */`), nor one that holds
-  `<`, `>`, or `url(data:`. The figure was the same with a run in a label and
-  with one space, in every version that counts, for each of these (see
+  A `themeCSS` may be a list, which is read as its strings with `,` between
+  them, after mermaid.js has removed those that hold `<`, `>`, or `url(data:`; a
+  list inside itself adds nothing there. A key of one of these names below the
+  top level (`flowchart: {themeCSS: …}`), the `fontFamily` of `themeVariables`
+  written as a string, a `title`, and a key named for the property
+  (`white-space`) give none. mermaid.js does not use a style sheet written as a
+  string whose braces do not balance, counted wherever they stand, in a comment
+  or a string too (`* { white-space: pre !important } /* { */`), nor one that
+  holds `<`, `>`, or `url(data:`. The figure was the same with a run in a label
+  and with one space, in every version that counts, for each of these (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+  It does not check the braces of a list.
+
+  A list in `themeVariables` can reach the style sheet, without the check that
+  mermaid.js makes of a string there, and a `fontFamily` list at the top level
+  is copied into `themeVariables` and reaches it under a `theme`: under
+  `"theme": "forest"`, a `fontFamily` of `["arial; white-space: pre"]` draws the
+  runs of a Gantt title in some versions that count. In some of them, the
+  `theme` of one diagram type, as in `"gantt": {"theme": "forest"}`, does so
+  too. Which `theme` counts and which rules of the style sheet such a list
+  reaches is not read, so where the settings hold one, the runs stay as written,
+  also without a `theme`.
+
+  [fixture:
+  gantt/titles-and-sections/title-runs-under-a-list-of-font-family-kept]
+  [fixture:
+  gantt/titles-and-sections/title-runs-under-a-list-of-font-family-with-a-theme-kept]
+  [fixture:
+  gantt/titles-and-sections/title-runs-under-a-list-of-theme-variables-kept]
+
   A top-level `fontFamily` that declares the property keeps the runs as written
   also where the settings give a `themeVariables.fontFamily` beside it: with
   `"themeVariables": {"fontFamily": "arial"}` the figure was the same with a run
@@ -11604,8 +11609,17 @@ These stay as written:
   block/shapes/white-space-font-family-with-unusable-theme-variable-runs-kept]
   [fixture: block/shapes/white-space-font-family-directive-runs-kept] [fixture:
   block/shapes/white-space-font-family-frontmatter-runs-kept] [fixture:
-  wardley/title/white-space-font-family-title-runs-collapsed] [fixture:
-  block/shapes/white-space-nested-theme-css-runs-collapsed] [fixture:
+  gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-kept] [fixture:
+  gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-that-holds-itself-kept]
+  [fixture:
+  gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-in-a-directive-kept]
+  [fixture:
+  block/shapes/class-names-with-spaces-kept-where-a-list-of-css-reads-class]
+  [fixture: sequence/colors/rect-color-kept-where-a-list-of-css-reads-fill]
+  [fixture:
+  gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-with-a-removed-item-kept]
+  [fixture: wardley/title/white-space-font-family-title-runs-collapsed]
+  [fixture: block/shapes/white-space-nested-theme-css-runs-collapsed] [fixture:
   pie/title/white-space-font-family-runs-collapsed] [fixture:
   block/shapes/white-space-font-family-declaration-runs-collapsed] [fixture:
   pie/title/white-space-frontmatter-title-runs-collapsed] [fixture:
@@ -11616,8 +11630,9 @@ These stay as written:
   block/shapes/white-space-unbalanced-theme-css-runs-collapsed] [fixture:
   block/shapes/white-space-unbalanced-font-family-runs-collapsed] [fixture:
   block/shapes/white-space-unbalanced-string-theme-css-runs-collapsed] [fixture:
-  block/shapes/white-space-angle-bracket-theme-css-runs-collapsed] [fixture:
-  block/shapes/white-space-data-url-theme-css-runs-collapsed]
+  gantt/titles-and-sections/title-runs-under-an-unbalanced-list-of-theme-css-kept]
+  [fixture: block/shapes/white-space-angle-bracket-theme-css-runs-collapsed]
+  [fixture: block/shapes/white-space-data-url-theme-css-runs-collapsed]
 
   A style sheet declares a property when a rule of it holds a declaration whose
   name is `white-space` or `white-space-collapse`, in any case, and whose value
@@ -14635,9 +14650,14 @@ matches is not read, so the sections that print a run as one space do not apply
 to it
 ([Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
 [Mindmap texts that are drawn the same](#mindmap-texts-that-are-drawn-the-same)).
-The versions that count draw a block differently for the two texts under
+Where the settings hold a list in `themeVariables` or a `fontFamily` list
+([Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+a selector may stand in it, so the class texts are kept as where one stands. The
+versions that count draw a block differently for the two texts under
 `[class*="c d"]` (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: block/styles/class-name-runs-kept-under-a-list-of-theme-variables]
 
 These texts reach the attribute, in these versions (the attribute that each
 version wrote was read from the SVG):
@@ -15151,8 +15171,10 @@ of the drawing that the color can go into (see below). In a Venn `style`, these
 are the colors of `stroke` and `fill` where the selector compares the `stroke`
 attribute. The same rule applies when a value loses its quotes. Without such a
 selector, `style A fill: "#ABC"` is printed `style A fill: #abc` on the first
-pass.
+pass. Where the settings hold a list in `themeVariables` or a `fontFamily` list,
+a selector may stand in it, so the colors are kept as where one stands.
 
+[fixture: sequence/colors/rect-color-kept-under-a-list-of-theme-variables]
 [fixture: venn/colors/hex-colors-kept-where-css-reads-stroke] [fixture:
 venn/colors/quoted-color-in-lower-case]
 
@@ -16340,9 +16362,8 @@ settings select one keeps the counts: the `layout` under `agentflow` or
 `usecase` where it has one, and the `layout` at the top level otherwise, that is
 `dagre`, `elk.sporeOverlap`, or a name that mermaid.js does not register, such
 as `elk.layered`, which it draws with dagre. A text keeps the counts too where
-the formatter may miss a setting of it: frontmatter that it cannot load, or a
-line that holds `%%}%%`. The length of an arrow reaches the layout as `minlen`
-of the edge
+the formatter may miss a setting of it, that is, frontmatter that it cannot
+load. The length of an arrow reaches the layout as `minlen` of the edge
 ([`agentflowDb`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/agentflow/agentflowDb.ts#L1873),
 [`usecaseDb`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/usecase/usecaseDb.ts#L478)):
 dagre is given the edge with it
@@ -16368,8 +16389,8 @@ agentflow/arrows/arrow-lengths-elk-sporeoverlap-kept] [fixture:
 usecase/arrows/arrows-length-unregistered-layout-kept] [fixture:
 agentflow/arrows/arrow-lengths-unloadable-frontmatter-kept] [fixture:
 usecase/arrows/arrows-length-unloadable-frontmatter-kept] [fixture:
-agentflow/arrows/arrow-lengths-removed-line-kept] [fixture:
-agentflow/arrows/arrow-lengths-removed-last-line-kept]
+agentflow/arrows/arrow-lengths-removed-line] [fixture:
+agentflow/arrows/arrow-lengths-removed-last-line]
 
 The line of an arrow of a block diagram is printed in its shortest form, and so
 is the arrow between the two texts of an axis of a quadrant chart (see
@@ -19343,10 +19364,7 @@ the versions that count put those settings under `state` for `stateDiagram` and
 under another key for `stateDiagram-v2`. A text whose settings the formatter may
 miss keeps its name as well: one whose frontmatter it cannot load, such as one
 with the key `[flowchart]`, which some of the versions that count read as
-`flowchart`, and one that holds `%%}%%`, since mermaid.js removes the text from
-there to the end of its line before it reads the directives, where text follows
-that line. Whether text follows is not looked at, since a formatting can drop
-it, such as a `;`.
+`flowchart`.
 
 [fixture: flowchart/direction/header-graph-renamed] [fixture:
 flowchart/direction/header-graph-kept-with-renderer] [fixture:
@@ -20615,6 +20633,49 @@ er/styles-and-classes/styles-after-directive] [fixture:
 er/multi-line-statements/style-comment-continuation] [fixture:
 er/multi-line-statements/classdef-tail-before-comment-line-kept] [fixture:
 requirement/styles-and-classes/style-unit-padding]
+
+## Diagrams that hold a closing mark before a setting
+
+A diagram is printed as written where it holds `%%}%%` and a directive whose
+name ends with `init` or `initialize`, or holds `wrap`, ends after the first
+`%%}%%` starts, whether the directive is closed or not. A `%%}%%` in the
+frontmatter does not count, since mermaid.js takes the frontmatter out first.
+Before it looks for directives, mermaid.js takes each `%%}%%`, the rest of its
+line, and the line feed that ends the line out of the text, where the rest of
+the line holds no U+2028 or U+2029 and text other than whitespace follows that
+line feed. It reads the directives whose name holds `wrap` together, so that one
+whose argument it cannot read (`%%{nowrap: !}%%`) takes away the wrapping of a
+`%%{wrap}%%`. Formatting that adds or removes a line break can therefore change
+which directives mermaid.js reads. Line endings are still written as line feeds.
+
+[fixture:
+flowchart/directives/percent-brace-before-a-directive-with-a-later-line-kept]
+[fixture:
+flowchart/directives/percent-brace-before-a-directive-on-the-last-line-kept]
+[fixture:
+flowchart/directives/percent-brace-before-a-directive-later-on-the-line-kept]
+[fixture: flowchart/direction/header-graph-kept-with-removed-line] [fixture:
+block/shapes/white-space-after-close-directive-theme-css-runs-kept] [fixture:
+block/shapes/white-space-close-mark-on-last-line-theme-css-runs-kept] [fixture:
+block/shapes/white-space-close-mark-before-blank-line-theme-css-runs-kept]
+[fixture:
+sequence/directives/percent-brace-before-a-directive-whose-name-holds-wrap-kept]
+[fixture: pie/hidden-directives/hidden-global-trivia] [test: a line feed ends
+the line of a close mark that a directive follows] [test: a carriage return and
+a line feed end the line of a close mark that a directive follows] [test: a
+carriage return ends the line of a close mark that a directive follows] [test: a
+U+2028 between a close mark and a directive that follows it on the line] [test:
+a U+2029 between a close mark and a directive that follows it on the line]
+
+Where no such directive ends after it, formatting does not change what is read
+for the settings, and the diagram is formatted as any other.
+
+[fixture:
+flowchart/directives/percent-brace-with-no-settings-directive-formatted]
+[fixture:
+flowchart/directives/percent-brace-after-the-settings-directive-formatted]
+[fixture: flowchart/directives/percent-brace-in-the-frontmatter-formatted]
+[fixture: railroad/comments/rule-end-after-a-percent-brace-formatted]
 
 ## Lines that hold a `;`
 

@@ -2233,24 +2233,9 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     'flowchart LR\n  A[style] -->\n    B\u2028%%{init: {}}%% --> C["a:#b;c"]\n',
   ],
   [
-    "U+2028 before an init directive on a flowchart line that holds a percent brace sequence",
-    'flowchart LR\nA["%%}%%"]\u2028%%{init: {"theme":"dark"}}%% --> B\nC\n',
-    'flowchart LR\n  A["%%}%%"]\u2028%%{init: {"theme":"dark"}}%% --> B\n  C\n',
-  ],
-  [
-    "U+2028 before an init directive behind a percent brace sequence on a flowchart line that a line of semicolons follows",
-    'flowchart LR\nA["%%}%%"]\u2028%%{init: {"theme":"dark"}}%% --> B\n;\n',
-    'flowchart LR\n  A["%%}%%"]\u2028%%{init: {"theme":"dark"}}%% --> B\n',
-  ],
-  [
     "U+2028 before an init directive that a percent brace sequence follows on a flowchart line",
     'flowchart LR\nA\u2028%%{init: {"theme":"dark"}}%% --> B["%%}%%"]\nC\n',
     'flowchart LR\n  A %%{init: {"theme":"dark"}}%% --> B["%%}%%"]\n  C\n',
-  ],
-  [
-    "U+2028 before an init directive after a percent brace sequence in a statement before on a kept flowchart line",
-    'flowchart LR\nA["%%}%%;"]; B -->\nC\u2028%%{init: {"theme":"dark"}}%% --> D\nE\n',
-    'flowchart LR\n  A["%%}%%;"]; B --> C\u2028%%{init: {"theme":"dark"}}%% --> D\n  E\n',
   ],
   [
     "U+2028 before a directive on a kept line of a flowchart without a `style`",
@@ -57735,39 +57720,36 @@ const whitePreDirective =
 const colorDirective = '%%{init: {"themeCSS": "* { color: red }"}}%%'
 
 /**
- * A `%%}%%` takes the rest of its line and the line feed that ends the line
- * out of the text, so a directive in that rest gives no setting, and the
- * declaration of the first directive stands, where a carriage return ends the
- * line as a line feed does; a U+2028 or a U+2029 in the rest does not end the
- * line, so the directive after it replaces the declaration
- * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
- * same).
+ * A diagram that holds `%%}%%` before the end of a directive that gives settings
+ * is printed as written, whichever character ends the line of the mark; line
+ * ends are written as line feeds (docs/compatibility.md, Diagrams that hold a
+ * closing mark before a setting).
  */
 const closeMarkExamples: readonly (readonly [string, string, string])[] = [
   [
     "a line feed ends the line of a close mark that a directive follows",
     `${whitePreDirective}\n%%}%% x ${colorDirective}\nblock-beta\nA["  left  right  "]\n`,
-    `${whitePreDirective}\n%%}%% x ${colorDirective}\nblock-beta\n  A["  left  right  "]\n`,
+    `${whitePreDirective}\n%%}%% x ${colorDirective}\nblock-beta\nA["  left  right  "]\n`,
   ],
   [
     "a carriage return and a line feed end the line of a close mark that a directive follows",
     `${whitePreDirective}\r\n%%}%% x ${colorDirective}\r\nblock-beta\r\nA["  left  right  "]\r\n`,
-    `${whitePreDirective}\n%%}%% x ${colorDirective}\nblock-beta\n  A["  left  right  "]\n`,
+    `${whitePreDirective}\n%%}%% x ${colorDirective}\nblock-beta\nA["  left  right  "]\n`,
   ],
   [
     "a carriage return ends the line of a close mark that a directive follows",
     `${whitePreDirective}\r%%}%% x ${colorDirective}\rblock-beta\rA["  left  right  "]\r`,
-    `${whitePreDirective}\n%%}%% x ${colorDirective}\nblock-beta\n  A["  left  right  "]\n`,
+    `${whitePreDirective}\n%%}%% x ${colorDirective}\nblock-beta\nA["  left  right  "]\n`,
   ],
   [
     "a U+2028 between a close mark and a directive that follows it on the line",
     `${whitePreDirective}\n%%}%% x\u2028 ${colorDirective}\nblock-beta\nA["  left  right  "]\n`,
-    `${whitePreDirective}\n%%}%% x\u2028 ${colorDirective}\nblock-beta\n  A[" left right "]\n`,
+    `${whitePreDirective}\n%%}%% x\u2028 ${colorDirective}\nblock-beta\nA["  left  right  "]\n`,
   ],
   [
     "a U+2029 between a close mark and a directive that follows it on the line",
     `${whitePreDirective}\n%%}%% x\u2029 ${colorDirective}\nblock-beta\nA["  left  right  "]\n`,
-    `${whitePreDirective}\n%%}%% x\u2029 ${colorDirective}\nblock-beta\n  A[" left right "]\n`,
+    `${whitePreDirective}\n%%}%% x\u2029 ${colorDirective}\nblock-beta\nA["  left  right  "]\n`,
   ],
 ]
 
