@@ -60920,6 +60920,16 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       "treemap\n  classDef zz style\u2028:#x;\n",
     ],
     [
+      "eventmodeling: a gap of two U+2028 where one stays is kept as written",
+      'eventmodeling\ntf 01 evt style\u2028\u2028":#x;"\n',
+      'eventmodeling\ntf 01 evt style\u2028\u2028":#x;"\n',
+    ],
+    [
+      "treemap: a gap of two U+2028 where one stays is kept as written",
+      "treemap\nclassDef style\u2028\u2028fill:#x;\n",
+      "treemap\n  classDef style\u2028\u2028fill:#x;\n",
+    ],
+    [
       "treemap: U+2028 before a comment stays as written",
       "treemap\nclassDef style\u2028/* c */fill:#x;\n",
       "treemap\n  classDef style\u2028/* c */fill:#x;\n",
