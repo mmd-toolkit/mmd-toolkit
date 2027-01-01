@@ -6074,6 +6074,8 @@ U+2000 から U+200A、U+202F、U+205F、U+FEFF が、あるときも、
 [test: accessibility blocks: c4 semicolon-block-joined-to-the-brace-kept]
 [test: accessibility blocks: flowchart spaces-on-a-line-joined-to-the-brace-kept]
 [test: accessibility blocks: swimlane spaces-on-a-line-joined-to-the-brace-kept]
+[test: accessibility blocks: treeview spaces-on-a-joined-line-left-out]
+[test: accessibility blocks: treeview other-whitespace-on-a-joined-line-left-out]
 
 固定した版の Db が空白を持つ図種（表の 2 列目。
 mermaid.js はテキスト全体の両端の空白を取り除き、
