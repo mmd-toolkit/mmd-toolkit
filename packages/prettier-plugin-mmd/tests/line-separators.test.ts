@@ -4027,7 +4027,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 in an ER attribute before an accDescr block with braces on lines of their own that holds `~`",
     'erDiagram\n"style:#x" YY { Vec~z~\u2028a "p;" } accDescr\n{\nbody~\n}\n',
-    'erDiagram\n  "style:#x" YY { Vec~z~\u2028a "p;" } accDescr\n    {\n      body~\n    }\n',
+    'erDiagram\n  "style:#x" YY { Vec~z~\u2028a "p;" } accDescr: body~\n',
   ],
   [
     "U+2028 around the text of an accDescr block that a `~` word of an ER block reaches",
@@ -5548,6 +5548,26 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "an empty ER attribute block that stays over several lines with U+2028 after its opening brace, after a tilde in an attribute block, in a subgraph",
     "erDiagram\nsubgraph G\nT { int a List~int~ b } B {\u2028\n} subgraph S accDescr {}\nend\nend\n",
     "erDiagram\n  subgraph G\n    T { int a List~int~ b } B {\u2028\n    }\n    subgraph S\n      accDescr {}\n    end\n  end\n",
+  ],
+  [
+    "an empty ER attribute block printed on one line where U+2028 parts style from # before it",
+    'erDiagram\nA["style:\u2028#x"] {\n} B["a;b"]\n',
+    'erDiagram\n  A["style:\u2028#x"] {} B["a;b"]\n',
+  ],
+  [
+    "an empty ER attribute block printed on one line where U+2029 parts style from # before it",
+    'erDiagram\nA["style:\u2029#x"] {\n} B["a;b"]\n',
+    'erDiagram\n  A["style:\u2029#x"] {} B["a;b"]\n',
+  ],
+  [
+    "an empty ER attribute block printed on one line where U+2028 in a string after it parts the rule",
+    'erDiagram\nA["style:#x"] {\n}B["a\u2028;b"]\n',
+    'erDiagram\n  A["style:#x"] {}B["a\u2028;b"]\n',
+  ],
+  [
+    "an empty ER attribute block that stays over several lines with U+2028 in a directive between style and # before it",
+    'erDiagram\nA["style:%%{x\u2028}%%#x"] {\n} B["a;b"]\n',
+    'erDiagram\n  A["style:%%{x\u2028}%%#x"] {\n  } B["a;b"]\n',
   ],
   [
     "a kept semicolon after the closing brace of an ER attribute block that U+2028 follows",
@@ -61470,5 +61490,117 @@ describe("a mindmap class line before a line separator and a directive", () => {
       "mindmap\n  A\n:::c%%{x}%% \u2028%%{x}%%\n",
       "mindmap\n  A\n  :::c %%{x}%% %%{x}%%\n",
     )
+  })
+})
+
+/**
+ * A join is judged on the line as printed: a U+2028 outside a string that is
+ * printed ends what the line rule reads, and one that is left out does not
+ * (docs/compatibility.md, Lines that hold a `;`).
+ */
+describe("a U+2028 outside a string on the line that a join would make", () => {
+  it.each([
+    [
+      "requirement: U+2028 inside the text of an accDescr block stays",
+      'requirementDiagram\nelement "style:#x" {\n}\nelement b {\n}\n"style:#x" - satisfies -> "b" accDescr %%{x}%%\n{z;\u2028style:#y;}\n',
+      'requirementDiagram\n  element "style:#x" {\n  }\n  element b {\n  }\n  "style:#x" - satisfies -> b\n  accDescr %%{x}%%: z;\u2028style:#y;\n',
+    ],
+    [
+      "er: U+2028 inside the text of an accDescr block stays",
+      'erDiagram\nA["style:#x"] accDescr %%{x}%%\n{z;\u2028style:#y;}\n',
+      'erDiagram\n  A["style:#x"]\n  accDescr %%{x}%%: z;\u2028style:#y;\n',
+    ],
+    [
+      "gantt: U+2028 inside the text of an accDescr block stays",
+      'gantt\nclick a href "style:#x" accDescr %%{x}%%\n{z;\u2028style:#y;}\n',
+      'gantt\n  click a href "style:#x"\n  accDescr %%{x}%%: z;\u2028style:#y;\n',
+    ],
+    [
+      "usecase: U+2028 inside the text of a stereotype stays",
+      'usecase-beta\nactor A("style:#x")@{%%{init: {}}%%\n} <<a;\u2028q>>, B("style:#y") <<b;>>\n',
+      'usecase-beta\n  actor A("style:#x")@{ %%{init: {}}%%\n  } <<a;\u2028q>>, B("style:#y") <<b;>>\n',
+    ],
+    [
+      "usecase: U+2028 inside a label stays",
+      'usecase-beta\nactor A("style:#x")@{%%{init: {}}%%\n}, C(a;\u2028q), B("style:#y") <<b;>>\n',
+      'usecase-beta\n  actor A("style:#x")@{ %%{init: {}}%%\n  }, C("a;\u2028q"), B("style:#y") <<b;>>\n',
+    ],
+    [
+      "usecase: U+2028 at the end of a label, which keeps it",
+      'usecase-beta\nactor A("style:#x")@{%%{init: {}}%%\n}, C(a;\u2028), B("style:#y") <<b;>>\n',
+      'usecase-beta\n  actor A("style:#x")@{ %%{init: {}}%%\n  }, C("a;\u2028"), B("style:#y") <<b;>>\n',
+    ],
+    [
+      "usecase: U+2028 at the ends of texts, which some values keep and others lose",
+      'usecase-beta\nactor A("style:#x")@{%%{init: {}}%%\n} <<a\u2028>>, B(b;\u2028), C(style:#y;q\u2028style:#z;)\n',
+      'usecase-beta\n  actor A("style:#x")@{ %%{init: {}}%%\n  } <<a>>, B("b;\u2028"), C("style:#y;q\u2028style:#z";)\n',
+    ],
+    [
+      "usecase: U+2028 that parts classDef from a line that both words ignore a semicolon of",
+      'usecase-beta\nactor A(classDef:#x\u2028q), B("style:#y;")@{%%{init: {}}%%\n}, C("style:#z;")\n',
+      'usecase-beta\n  actor A("classDef:#x\u2028q"), B("style:#y;")@{ %%{init: {}}%%\n  }, C("style:#z;")\n',
+    ],
+    [
+      "er: U+2028 between the braces of an empty block on the line after a joined one",
+      'erDiagram\nA["style:#x"] {\n} B["a;"] {\u2028} C["style:#y"] D["b;"]\n',
+      'erDiagram\n  A["style:#x"] {\n  } B["a;"] {\u2028} C["style:#y"] D["b;"]\n',
+    ],
+    [
+      "usecase: U+2028 left out of the padding of a stereotype after a semicolon",
+      'usecase-beta\nactor A("style:#x")@{%%{init: {}}%%\n} <<a;b\u2028>>, B("style:#y") <<c;>>\n',
+      'usecase-beta\n  actor A("style:#x")@{%%{init: {}}%%} <<a;b>>, B("style:#y") <<c;>>\n',
+    ],
+    [
+      "usecase: U+2028 left out of a stereotype on a line where both words ignore a semicolon",
+      'usecase-beta\nactor A("style:#x")@{%%{init: {}}%%\n} <<a\u2028>>, B("classDef:#x;"), C("style:#y;")\n',
+      'usecase-beta\n  actor A("style:#x")@{%%{init: {}}%%} <<a>>, B("classDef:#x;"), C("style:#y;")\n',
+    ],
+    [
+      "er: U+2028 left out between the braces of an empty block where both words ignore a semicolon",
+      'erDiagram\nA["classDef:#q; style:#y;"] {\u2028\n}\n',
+      'erDiagram\n  A["classDef:#q; style:#y;"] {}\n',
+    ],
+    [
+      "er: U+2028 left out of an accDescr block after a line where both words ignore a semicolon",
+      'erDiagram\nA["classDef:#q;"] B["style:#y;"] accDescr %%{x}%%\n{z\u2028}\n',
+      'erDiagram\n  A["classDef:#q;"] B["style:#y;"] accDescr %%{x}%%: z\n',
+    ],
+    [
+      "eventmodeling: U+2028 in a gap that joining would take out keeps the lines",
+      'eventmodeling\ntf\n01 evt style\u2028":#x;"\n',
+      'eventmodeling\ntf\n  01 evt style\u2028":#x;"\n',
+    ],
+    [
+      "usecase: U+2028 that stays before the closer of a stereotype keeps the lines",
+      'usecase-beta\nactor A("classDef:#x")@{%%{init: {}}%%\n} <<style:#y c;a;\u2028>>, B("style:#z") <<b;>>\n',
+      'usecase-beta\n  actor A("classDef:#x")@{ %%{init: {}}%%\n  } <<style:#y c;a;\u2028>>, B("style:#z") <<b;>>\n',
+    ],
+    [
+      "er: U+2028 that the line rule keeps between two statements keeps the lines",
+      'erDiagram\nA["style:#p"] {\n} B["x;style:#q"]\u2028C["r;"] {\n} D["style:#s;"]\n',
+      'erDiagram\n  A["style:#p"] {\n  } B["x;style:#q"]\u2028C["r;"] {\n  } D["style:#s;"]\n',
+    ],
+    [
+      "er: U+2028 that ends a `~` word before a joined block keeps the lines",
+      'erDiagram\nX["style:#a"] {\n} "p;" Y { Vec~z~\u2028a "style:#b;~" }\n',
+      'erDiagram\n  X["style:#a"] {\n  } "p;" Y { Vec~z~\u2028a "style:#b;~"\n  }\n',
+    ],
+    [
+      "class: U+2028 before the dot of a name leaves the line break of call arguments",
+      'classDiagram\nclick mystyle\u2028.X call cb(\n":#x;")\n',
+      'classDiagram\n  click mystyle.X call cb(\n":#x;")\n',
+    ],
+    [
+      "class: U+2028 before a backquoted name leaves the line break of call arguments",
+      'classDiagram\nclick mystyle\u2028`X` call cb(\n":#x;")\n',
+      'classDiagram\n  click mystyle X call cb(\n":#x;")\n',
+    ],
+    [
+      "class: U+2028 between a dot and a name that keeps its backquotes leaves the line break of call arguments",
+      'classDiagram\nclick mystyle.\u2028`a b` call cb(\n":#x;")\n',
+      'classDiagram\n  click mystyle.`a b` call cb(\n":#x;")\n',
+    ],
+  ])("%s", async (_name, input, expected) => {
+    await expectKept(input, expected)
   })
 })

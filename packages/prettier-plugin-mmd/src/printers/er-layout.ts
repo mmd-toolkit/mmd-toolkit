@@ -15,6 +15,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
+import { gapEditsOnLine } from "./atoms.ts"
 import {
   changesIgnoredSemicolonsWithout,
   findKeptBreaks,
@@ -173,6 +174,210 @@ export function hasAttributeBlock(
 }
 
 /**
+ * Where the text starts that the line rule reads together with the `{` at
+ * `brace` on its printed line: at the statement, or at the start of its line
+ * where the line keeps its statements, and after the last U+2028 or U+2029
+ * before the `{`, which ends what the rule reads. One that mermaid.js removes
+ * with a directive or a comment line ends nothing.
+ */
+function findStartReadWithBrace(
+  source: Source,
+  statement: ErEntityStatement,
+  brace: number,
+): number {
+  const start = isErLineKept(source, brace)
+    ? lineStartOf(source, brace)
+    : statement.range[0]
+  for (
+    let offset = previousRead(source, brace);
+    offset >= start;
+    offset = previousRead(source, offset)
+  ) {
+    if (isLineSeparator(source.text[offset])) return offset + 1
+  }
+  return start
+}
+
+/** An entity statement with an empty attribute block, and its braces. */
+type EmptyBlock = ReturnType<typeof findAttributeBraces> & {
+  readonly statement: ErEntityStatement
+}
+
+/**
+ * The empty attribute blocks of a diagram, those that come to one printed line
+ * where they are printed as `{}` together: the later one opens on the line of
+ * the `}` of the earlier one, and that line keeps its statements.
+ */
+function groupBlocksByPrintedLine(
+  source: Source,
+  statements: readonly ErStatement[],
+): EmptyBlock[][] {
+  const lines: EmptyBlock[][] = []
+  for (const statement of statements) {
+    if (
+      statement.type !== "ErEntityStatement" ||
+      !isEmptyAttributeBlock(source, statement)
+    ) {
+      continue
+    }
+    const block = { statement, ...findAttributeBraces(source, statement) }
+    const line = lines.at(-1)
+    const previous = line?.at(-1)
+    const opening = block.opening.range[0]
+    if (
+      previous !== undefined &&
+      isErLineKept(source, opening) &&
+      lineStartOf(source, opening) ===
+        lineStartOf(source, previous.closing.range[0])
+    ) {
+      line?.push(block)
+    } else lines.push([block])
+  }
+  return lines
+}
+
+/**
+ * The spacing that the printer gives the statements from `start` to `end`,
+ * where the empty attribute blocks `blocks` are printed as `{}`: the offsets
+ * before which it adds a space, and those of the spaces and tabs that it takes
+ * out, in the gaps of the statements and between the braces.
+ */
+function findPrintedSpacing(
+  source: Source,
+  statements: readonly ErStatement[],
+  blocks: readonly EmptyBlock[],
+  start: number,
+  end: number,
+): { readonly spaced: Set<number>; readonly unspaced: Set<number> } {
+  const spaced = new Set<number>()
+  const unspaced = new Set<number>()
+
+  /** Adds the spaces and tabs from `from` to `to` to those taken out. */
+  function takeOut(from: number, to: number): void {
+    for (let offset = from; offset < to; offset++) {
+      if (isSpaceOrTab(source.text[offset])) unspaced.add(offset)
+    }
+  }
+
+  for (const { opening, closing } of blocks) {
+    takeOut(opening.range[1], closing.range[0])
+  }
+  // The statements are in source order, and the one before the first that
+  // starts from `start` on can reach into the text.
+  const first = findFirstIndex(statements, ({ range }) => range[0] >= start)
+  for (let index = Math.max(first - 1, 0); index < statements.length; index++) {
+    const statement = statements[index]
+    const [from, to] = statement.range
+    if (from >= end) break
+    if (to <= start) continue
+    const layout = layoutOnPrintedLine(source, statement)
+    for (
+      let line = lineStartOf(source, Math.max(start, from));
+      line < Math.min(end, to);
+      line = lineEndOf(source, line) + 1
+    ) {
+      for (const { range, replacement } of gapEditsOnLine(
+        source,
+        layout,
+        line,
+      )) {
+        if (replacement === "") takeOut(...range)
+        else if (range[0] === range[1]) spaced.add(range[1])
+      }
+    }
+  }
+  return { spaced, unspaced }
+}
+
+/**
+ * The layout of the part of a statement that can stand on a line with other
+ * statements: the line that opens a subgraph or an attribute block, or the
+ * whole statement.
+ */
+function layoutOnPrintedLine(
+  source: Source,
+  statement: ErStatement,
+): AtomLayout {
+  const classified = classifyErStatement(statement)
+  if (classified.kind === "subgraph") {
+    return layoutSubgraphOpening(
+      source,
+      classified.statement,
+      findSubgraphHeaderEnd(source, classified.statement),
+    )
+  }
+  if (
+    classified.kind === "entity" &&
+    hasAttributeBlock(source, classified.statement)
+  ) {
+    return layoutBlockOpening(
+      source,
+      classified.statement,
+      findAttributeBraces(source, classified.statement).opening,
+    )
+  }
+  return layoutErStatement(source, classified.statement, statement.range[1])
+}
+
+/**
+ * The statements of one printed line whose empty attribute block stays over its
+ * lines because, printed as that line, the line rule of mermaid.js would ignore
+ * another `;`. The line is read from `findStartReadWithBrace` to the end of the
+ * line of the last `}`, with the spacing that the printer gives it (see
+ * `findPrintedSpacing`) and with the space before the `{` of each block that
+ * stands over lines (`spansLinesThatCannotJoin`, the one decision about
+ * joining lines).
+ */
+function findBlocksKeptByLineRule(
+  source: Source,
+  statements: readonly ErStatement[],
+  blocks: readonly EmptyBlock[],
+): ErEntityStatement[] {
+  const overLines = blocks.filter(({ opening, closing }) =>
+    spansLines(source, opening.range[0], closing.range[1]),
+  )
+  // Blocks that stand on one line stay on it.
+  if (overLines.length === 0) return []
+  const [first] = blocks
+  const start = findStartReadWithBrace(
+    source,
+    first.statement,
+    first.opening.range[0],
+  )
+  const end = blocks[blocks.length - 1].closing.range[1]
+  const { spaced, unspaced } = findPrintedSpacing(
+    source,
+    statements,
+    blocks,
+    start,
+    lineEndOf(source, end - 1),
+  )
+  for (const { opening } of overLines) spaced.add(opening.range[0])
+  const changes = spansLinesThatCannotJoin(source, start, end, {
+    // The blocks hold no comment or directive, and those around them stay.
+    ignoresTrivia: true,
+    spaced,
+    unspaced,
+  })
+  return changes ? overLines.map(({ statement }) => statement) : []
+}
+
+/** `findBlocksKeptByLineRule` of every printed line, found once for a diagram. */
+const findStatementsKeptByLineRule = readOnceEach(
+  (source: Source, diagram: Node): ReadonlySet<ErEntityStatement> => {
+    const statements = findNodes(
+      diagram,
+      (node): node is ErStatement => classifyErStatement(node) !== null,
+    )
+    return new Set(
+      groupBlocksByPrintedLine(source, statements).flatMap((blocks) =>
+        findBlocksKeptByLineRule(source, statements, blocks),
+      ),
+    )
+  },
+)
+
+/**
  * Whether an entity statement has an empty attribute block over several lines
  * that stays over them. The `{}` that it is otherwise printed as puts the `}`
  * and what follows it on the closing line on the line of the `{`, and the
@@ -180,8 +385,8 @@ export function hasAttributeBlock(
  *
  * - The line rule of mermaid.js ignores the last `;` of a line that matches
  *   it, so in the joined line it can ignore another `;` than it does in each of
- *   the two lines (`spansLinesThatCannotJoin`, the one decision about joining
- *   lines; common.md, The `style` and `classDef` lines).
+ *   the lines on their own (`findBlocksKeptByLineRule`; common.md, The `style`
+ *   and `classDef` lines).
  * - A direction line takes the whole line that it stands on, so one that stays
  *   on the line of the `}` would take the entity with it once the two lines are
  *   one (diagrams/er.md, The statement context).
@@ -202,7 +407,7 @@ export function keepsEmptyBlockLines(
   if (!isEmptyAttributeBlock(source, statement)) return false
   const { opening, closing } = findAttributeBraces(source, statement)
   return (
-    spansLinesThatCannotJoin(source, opening.range[0], closing.range[1]) ||
+    findStatementsKeptByLineRule(source, source.root).has(statement) ||
     gapEndsTildeWord(source, opening.range[1], closing.range[0]) ||
     keepsDirectionLineAfter(source, closing) ||
     (isErLineKept(source, opening.range[0]) &&
@@ -257,8 +462,9 @@ export function isBlockAfterJoinedLine(
 
 /**
  * Whether an entity statement has an empty attribute block: nothing but
- * whitespace and line breaks between its braces. Every empty block is
- * printed as `{}` (docs/er.md, Attribute blocks).
+ * whitespace and line breaks between its braces. One is printed as `{}` unless
+ * it stays over its lines (`keepsEmptyBlockLines`; docs/er.md, Attribute
+ * blocks).
  */
 export function isEmptyAttributeBlock(
   source: Source,

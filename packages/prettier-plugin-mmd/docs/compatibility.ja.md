@@ -14272,14 +14272,27 @@ Prettier は JavaScript の配列 `[x,,y]` を `[x, , y]` と印字します。
 その次の行も字下げします。
 次の行の先頭の空白は、どの引数にも含まれないからです。
 
-- `f(style:#a,`、改行、`b;)` のように、
-  つないだ行の別の `;` を行の規則が無視するようになる複数行の引数。
+- 印字する行では、書かれた行と違う `;` を行の規則が無視するようになる、
+  複数行の引数。
+  `f(style:#a,`、改行、`b;)` がその例です。
+  引数の中の改行は印字する行にも残るので、`f(style,`、改行、
+  `a:#x;` と `style:#y;` の 2 行からなる引用符の中のテキスト、と書いた引数も、
+  書かれたまま残します。
+  複数行で書かれた callback 名の改行も残るので、
+  その前にある `style` は引数と同じ行になりません。
 
   [fixture: flowchart/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
   [fixture: flowchart/whitespace-between-tokens/swimlane-callback-arguments-comment-lines-line-rule-kept]
   [fixture: class/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
   [fixture: gantt/click-statements/call-arguments-comment-lines-line-rule-kept]
   [fixture: agentflow/click-statements/callback-arguments-comment-lines-line-rule-kept]
+  [fixture: flowchart/whitespace-between-tokens/callback-arguments-quoted-line-break-line-rule-kept]
+  [fixture: flowchart/whitespace-between-tokens/swimlane-callback-arguments-quoted-line-break-line-rule-kept]
+  [fixture: class/whitespace-between-tokens/callback-arguments-quoted-line-break-line-rule-kept]
+  [fixture: gantt/click-statements/call-arguments-quoted-line-break-line-rule-kept]
+  [fixture: agentflow/click-statements/callback-arguments-quoted-line-break-line-rule-kept]
+  [fixture: flowchart/whitespace-between-tokens/callback-arguments-quoted-line-break-before-colon-joined]
+  [fixture: flowchart/whitespace-between-tokens/callback-name-over-lines-arguments-joined]
 
 - class 図で、つないだ行が `direction` と値を持つことになる複数行の引数。
   mermaid.js はその行を向きの行として読みます。
@@ -20814,6 +20827,35 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 [corpus fixture: common/entity-style-separator-ignored]
 [corpus fixture: common/entity-style-label-semicolon-ignored]
 [fixture: sequence/comments/hash-after-colon-touching-comment-kept]
+
+整形が行をつなげるかを判定するときは、つないだ行を印字する形で読みます。
+文字列やテキストの中のように残る U+2028 と U+2029 は、
+規則が読む範囲の終わりになります。
+ステレオタイプの余白や、空白として印字する隙間のように落ちるものは、
+終わりになりません。
+
+[test: requirement: U+2028 inside the text of an accDescr block stays]
+[test: er: U+2028 inside the text of an accDescr block stays]
+[test: gantt: U+2028 inside the text of an accDescr block stays]
+[test: usecase: U+2028 inside the text of a stereotype stays]
+[test: usecase: U+2028 inside a label stays]
+[test: usecase: U+2028 at the end of a label, which keeps it]
+[test: usecase: U+2028 removed from a stereotype after directive lines that stay]
+[test: usecase: U+2028 at the ends of texts, which some values keep and others lose]
+[test: usecase: U+2028 that parts classDef from a line that both words ignore a semicolon of]
+[test: er: U+2028 between the braces of an empty block on the line after a joined one]
+[test: an empty ER attribute block printed on one line where U+2028 in a string after it parts the rule]
+[test: usecase: U+2028 left out of the padding of a stereotype after a semicolon]
+[test: usecase: U+2028 left out of a stereotype on a line where both words ignore a semicolon]
+[test: er: U+2028 left out between the braces of an empty block where both words ignore a semicolon]
+[test: er: U+2028 left out of an accDescr block after a line where both words ignore a semicolon]
+[test: eventmodeling: U+2028 in a gap that joining would take out keeps the lines]
+[test: usecase: U+2028 that stays before the closer of a stereotype keeps the lines]
+[test: er: U+2028 that the line rule keeps between two statements keeps the lines]
+[test: er: U+2028 that ends a `~` word before a joined block keeps the lines]
+[test: class: U+2028 before the dot of a name leaves the line break of call arguments]
+[test: class: U+2028 before a backquoted name leaves the line break of call arguments]
+[test: class: U+2028 between a dot and a name that keeps its backquotes leaves the line break of call arguments]
 
 そこで整形は、規則が読む行について 2 つを保ちます。
 `:` と `#` の間に空白があるかないか（数は変えることがあります）と、

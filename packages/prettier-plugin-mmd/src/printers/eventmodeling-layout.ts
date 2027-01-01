@@ -21,6 +21,7 @@ import type {
 import type { MermaidAst } from "../parser.ts"
 import { readOnce, readOnceEach } from "./collections.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
+import { findDroppedSeparators } from "./atoms.ts"
 import type { HiddenOpenBlockLayout } from "./flat-hidden-diagram.ts"
 import {
   isFollowedByDirectivesOnly,
@@ -493,27 +494,21 @@ function layoutComponents(
   })
   const atoms = collectAtoms(source, start, end, values, kept)
   const rules = new Map<number, GapRule>()
-  const joinedBefore = new Set<number>()
+  // The gaps that are joined where the statement can be: the plain ones, and
+  // those that end in the line feed after directives.
+  const plainGaps = new Set<number>()
+  const gapsAfterDirective = new Set<number>()
   const writtenGapsBefore = new Set<number>()
   const commentSpaces = new Map<
     number,
     readonly [before: boolean, after: boolean | undefined]
   >()
-  const canJoin = !spansLinesThatCannotJoin(source, start, end)
-  // The line feed after directives at the end of a line is joined beside
-  // other comments and directives too (see `findLineFeedAfterDirective`).
-  const canJoinAfterDirective = !spansLinesThatCannotJoin(source, start, end, {
-    ignoresTrivia: true,
-  })
   // Reuse authored title starts instead of searching all values at each edge.
   const titleStarts = new Set(
     values
       .filter((node) => node.type === "Identifier" && node.name === "title")
       .map((node) => node.range[0]),
   )
-  const keepsLineRule = keepsLinesForLineRule(source, start, end, {
-    keepsBreaksBesideTrivia: true,
-  })
   let inTag = false
   for (const [index, atom] of atoms.entries()) {
     const token = findTokenStartingAt(source, atom.start)
@@ -547,10 +542,7 @@ function layoutComponents(
       // side. Before a `title`, its side of the comment stays as written, since
       // padding there can turn the name into `EM_TITLE`
       // (docs/eventmodeling.md, Comments).
-      // Where the statement keeps its lines because joining them can change
-      // which `;` the line rule ignores, a space written or dropped beside a
-      // comment would change that answer for the printed text.
-      if (!touchesIgnoredSemicolon && !keepsLineRule)
+      if (!touchesIgnoredSemicolon)
         commentSpaces.set(atom.start, [
           !followsMark,
           titleStarts.has(atom.start) ? undefined : !precedesMark,
@@ -562,18 +554,49 @@ function layoutComponents(
         !source.text.slice(previous.end, atom.start).includes("\n")
       )
         writtenGapsBefore.add(atom.start)
-      if (
-        !titleBoundary &&
-        ((canJoin &&
-          findTriviaBetween(source, previous.end, atom.start).length === 0) ||
-          (canJoinAfterDirective &&
-            findLineFeedAfterDirective(source, previous.end, atom.start) !==
-              undefined))
-      )
-        joinedBefore.add(atom.start)
+      if (!titleBoundary) {
+        if (findTriviaBetween(source, previous.end, atom.start).length === 0)
+          plainGaps.add(atom.start)
+        else if (
+          findLineFeedAfterDirective(source, previous.end, atom.start) !==
+          undefined
+        )
+          gapsAfterDirective.add(atom.start)
+      }
     }
     if (token?.value === "`") inTag = !inTag
   }
+  // A gap that is joined does not print its U+2028 and U+2029, also where it
+  // holds no line break.
+  const dropped = findDroppedSeparators(source, {
+    atoms,
+    rules,
+    outdented: new Set(),
+    lineBreaks: "kept",
+    writtenGapsBefore,
+    joinedBefore: new Set([...plainGaps, ...gapsAfterDirective]),
+  })
+  const canJoin = !spansLinesThatCannotJoin(source, start, end, { dropped })
+  // The line feed after directives at the end of a line is joined beside
+  // other comments and directives too (see `findLineFeedAfterDirective`).
+  const canJoinAfterDirective = !spansLinesThatCannotJoin(source, start, end, {
+    ignoresTrivia: true,
+    dropped,
+  })
+  const joinedBefore = new Set([
+    ...(canJoin ? plainGaps : []),
+    ...(canJoinAfterDirective ? gapsAfterDirective : []),
+  ])
+  // Where the statement keeps its lines because joining them can change which
+  // `;` the line rule ignores, a space written or dropped beside a comment
+  // would change that answer for the printed text.
+  if (
+    keepsLinesForLineRule(source, start, end, {
+      keepsBreaksBesideTrivia: true,
+      dropped,
+    })
+  )
+    commentSpaces.clear()
   const protectedLayout = protectHiddenGaps(
     source,
     {
@@ -584,7 +607,7 @@ function layoutComponents(
         atoms,
         new Set(),
         new Set(),
-        { keepsBreaksBesideTrivia: true },
+        { keepsBreaksBesideTrivia: true, dropped },
       ),
       rules,
       commentSpaces,

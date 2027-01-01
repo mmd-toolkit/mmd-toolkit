@@ -900,7 +900,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     input:
       'usecase-beta\nactor A("`a\nb`") << x style:#a  ;  \u2029>>, B << y; >>\nactor B <<y;>>\n',
     output:
-      'usecase-beta\n  actor A("`a\nb`") << x style:#a  ;  \u2029>>, B << y; >>\n  actor B <<y;>>\n',
+      'usecase-beta\n  actor A("`a\nb`") <<x style:#a  ;  \u2029>>, B <<y;>>\n  actor B <<y;>>\n',
     options: {},
   },
   {
@@ -909,15 +909,38 @@ export const usecaseCases: readonly UsecaseCase[] = [
     input:
       'usecase-beta\nactor A("`a\nb`") << x style:#a  ;  \u2029>>, B << y; >>\n',
     output:
-      'usecase-beta\n  actor A("`a\nb`") << x style:#a  ;  \u2029>>, B << y; >>\n',
+      'usecase-beta\n  actor A("`a\nb`") <<x style:#a  ;  \u2029>>, B <<y;>>\n',
     options: {},
   },
   {
     name: "usecase: U+2028 after an ignored semicolon before a target label",
     id: "usecase/stereotypes/semicolon-u2028-target-label",
     input: 'usecase-beta\nA("`a\nb`") << x style:#a  ;  \u2028>> --> B[y;]\n',
+    output: 'usecase-beta\n  A("`a\nb`") <<x style:#a  ;  \u2028>> --> B[y;]\n',
+    options: {},
+  },
+  {
+    name: "usecase: U+2029 in the padding of a stereotype after metadata over lines",
+    id: "usecase/stereotypes/separator-in-padding-after-metadata-over-lines",
+    input:
+      'usecase-beta\nactor A@{\nicon:"style:"\n}<<#b ;  \u2029>>, B << y; >>\n',
     output:
-      'usecase-beta\n  A("`a\nb`") << x style:#a  ;  \u2028>> --> B[y;]\n',
+      'usecase-beta\n  actor A@{\n    icon: "style:"\n  } <<#b ;>>, B <<y;>>\n',
+    options: {},
+  },
+  {
+    name: "usecase: U+2029 removed after a string over two lines",
+    id: "usecase/stereotypes/separator-removed-after-string-over-lines",
+    input:
+      'usecase-beta\nactor A("`a style:\n#b`") << x ;  \u2029>>, B << y; >>\n',
+    output: 'usecase-beta\n  actor A("`a style:\n#b`") <<x ;>>, B <<y;>>\n',
+    options: {},
+  },
+  {
+    name: "usecase: U+2028 removed from a stereotype after directive lines that stay",
+    id: "usecase/native-metadata/separator-in-padding-after-directive-lines",
+    input: 'usecase-beta\nactor A("style")@{%%{init: {}}%%\n} <<\u2028:#x;>>\n',
+    output: 'usecase-beta\n  actor A("style")@{ %%{init: {}}%%\n  } <<:#x;>>\n',
     options: {},
   },
   {
