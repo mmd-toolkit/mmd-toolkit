@@ -2565,6 +2565,22 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [flowchart](./flowchart.ja.md#1-行に-1-文) が各文をそれぞれの行に印字するので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、この形を与えます。
 
+前のものに接したディレクティブは、
+ディレクティブでない `%%{` が空白をはさんで後に続く所では、接したままにします。
+`%%{` が同じ行にあっても、
+間にディレクティブとコメント行だけがある後の行にあっても同じです。
+ディレクティブの前に空白を置くと、その `%%{` の前の空白が 2 文字目を持ち、
+mermaid.js は文を拒否します。
+そのため `gantt%%{x}%% %%{!y}%%` は書かれたまま印字します。
+
+[fixture: comments/percent-brace-apart-after-directive-on-header]
+[fixture: comments/percent-brace-apart-after-directive-on-keyword]
+[fixture: comments/percent-brace-apart-after-directive-on-empty-block]
+[fixture: comments/percent-brace-apart-after-two-directives]
+[fixture: comments/percent-brace-on-line-after-header-directive]
+[fixture: comments/percent-brace-after-comment-line-after-header-directive]
+[fixture: comments/percent-brace-after-empty-line-after-header-directive]
+
 タイトル、セクション、設定、タスクのデータ、
 アクセシビリティのテキストの中の `%%` は、コメントではなくテキストの文字で、
 テキストと一緒に残します。

@@ -2329,6 +2329,37 @@ function staysAtSemicolon(source: Source, offset: number): boolean {
 }
 
 /**
+ * Whether a comment that opens with `%%{` follows `offset`, after directives
+ * and comment lines only, with whitespace before it once mermaid.js has removed
+ * them.
+ */
+function precedesSpacedOpening(source: Source, offset: number): boolean {
+  let position = offset
+  let spaced = false
+  for (;;) {
+    const from = position
+    // `isWhitespace` takes the empty string past the end of the text too.
+    while (
+      position < source.text.length &&
+      isWhitespace(source.text.charAt(position))
+    )
+      position++
+    spaced ||= position > from
+    if (isUnclosedOpening(source, position)) return spaced
+    const comment = findTriviaAt(source, position)
+    const skipped =
+      findDirectiveRangeStartingAt(source, position) ??
+      (comment?.type === "Comment" &&
+      source.text.startsWith("%%", position) &&
+      source.text.slice(from, position).includes("\n")
+        ? comment.range
+        : undefined)
+    if (skipped === undefined) return false
+    position = skipped[1]
+  }
+}
+
+/**
  * The places where the item stays touching what precedes it on the printed line
  * that it ends, each an item of docs/compatibility.md, Directives at the end of
  * a line.
@@ -2346,6 +2377,15 @@ function staysTouching(
   if (
     body.type === "ArchitectureDiagram" &&
     source.text.slice(offset, end) === "%%{}%%"
+  )
+    return true
+  // A Gantt chart reads a `%%{` that starts no directive only after one
+  // whitespace character, so a space here would be a second one
+  // (docs/gantt.md, Comments).
+  if (
+    body.type === "GanttDiagram" &&
+    findDirectiveRangeStartingAt(source, offset) !== undefined &&
+    precedesSpacedOpening(source, end)
   )
     return true
   // The statement before the item in the source, also where the printed line

@@ -2448,6 +2448,20 @@ The statement after such a statement stands on the next line.
 it, as [flowchart](./flowchart.md#statements-one-per-line) prints each statement
 on a line of its own.
 
+A directive that touches what precedes it stays touching it where a `%%{` that
+starts no directive follows it after whitespace, on its line or on a later line
+with only directives and comment lines between: a space before the directive
+would be a second whitespace character before that `%%{`, and mermaid.js rejects
+the text. So `gantt%%{x}%% %%{!y}%%` is printed as written.
+
+[fixture: comments/percent-brace-apart-after-directive-on-header] [fixture:
+comments/percent-brace-apart-after-directive-on-keyword] [fixture:
+comments/percent-brace-apart-after-directive-on-empty-block] [fixture:
+comments/percent-brace-apart-after-two-directives] [fixture:
+comments/percent-brace-on-line-after-header-directive] [fixture:
+comments/percent-brace-after-comment-line-after-header-directive] [fixture:
+comments/percent-brace-after-empty-line-after-header-directive]
+
 Inside a title, a section, a setting, task data, and an accessibility text, `%%`
 is a character of the text, not a comment, and is kept with it.
 

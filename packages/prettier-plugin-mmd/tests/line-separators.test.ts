@@ -7387,6 +7387,11 @@ const ganttLineSeparatorExamples: readonly (readonly [
     "gantt\n  inclusiveEndDates\n",
   ],
   [
+    "U+2028 between a directive and an opening that starts none",
+    "gantt%%{x}%%\u2028%%{!y}%%\n",
+    "gantt%%{x}%% %%{!y}%%\n",
+  ],
+  [
     "U+2028 before a blank Gantt list with a directive",
     "gantt\naccDescr {a}\u2028includes %%{x}%% \n",
     "gantt\n  accDescr: a\n  includes %%{x}%% \n",
