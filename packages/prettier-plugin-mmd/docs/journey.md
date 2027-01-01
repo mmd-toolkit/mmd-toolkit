@@ -1555,6 +1555,14 @@ directives/after-header-touching-spaced] [fixture:
 directives/whitespace-on-both-sides-collapsed] [fixture:
 directives/statement-after-directive-line]
 
+The spaces and tabs between a directive and a `title` or a description block
+that stays on the line of the header are printed as one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the space
+before the directive.
+
+[fixture: directives/before-header-line-description-block-spaced] [fixture:
+directives/before-header-line-title-spaced]
+
 A directive after the last unit of a printed line is printed with one space
 before it, also where it touches that unit, except at the places that
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
