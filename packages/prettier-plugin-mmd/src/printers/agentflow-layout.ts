@@ -98,6 +98,7 @@ import {
   findStructuralToken,
   holdsRemoved,
   findTriviaBetween,
+  isInlineWhitespace,
   isAtLineEnd,
   isSpaceOrTab,
   isWhitespace,
@@ -203,10 +204,14 @@ export function layoutContainerHeader(
         // block against it. It can stand outside the range of the name, and so
         // can the last of the directives before it.
         const suffixStart = findSuffixStart(source, node, name)
+        // Whitespace that ends no line is left out before the title and the
+        // data block, so a `;` is looked for before it.
+        let gapStart = suffixStart
+        while (isInlineWhitespace(source.text[gapStart - 1])) gapStart--
         const beforeSuffix = readNameBeforeIgnoredSemicolons(
           source,
           nameStart,
-          suffixStart,
+          gapStart,
         )
         for (let at = beforeSuffix.end; at < suffixStart; at++) {
           if (!printedIgnoredSemicolonsOf(source).has(at)) continue
