@@ -1424,7 +1424,8 @@ value is printed as a space, so it keeps the line breaks too.
 `LR direction%%{x}%% LR` keeps them as well, since a requirement diagram prints
 a space before that directive, while `LR direction %%{x}%% LR` is joined.
 
-[fixture: direction/value-before-a-direction-with-two-spaces-kept] [test:
+[fixture: direction/value-before-a-direction-with-two-spaces-kept] [fixture:
+direction/value-before-two-spaces-before-a-later-direction-kept] [test:
 requirement: U+2028 between the later `direction` and its value keeps the line
 break]
 

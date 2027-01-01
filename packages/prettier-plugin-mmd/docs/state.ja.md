@@ -3414,6 +3414,7 @@ state 図はその隙間を値の前に空白のない ` %%{x}%%` と印字す�
 [fixture: multi-line-statements/direction-value-after-a-directive-before-a-direction-with-two-spaces-kept]
 [fixture: multi-line-statements/direction-value-before-a-direction-with-a-directive-before-its-value-kept]
 [fixture: multi-line-statements/direction-value-before-a-direction-with-a-touching-directive-joined]
+[fixture: multi-line-statements/direction-value-before-two-spaces-before-a-later-direction-kept]
 [test: state: U+2028 between the later `direction` and its value keeps the line break]
 
 `style:#a direction;` のように、`direction` の行が、

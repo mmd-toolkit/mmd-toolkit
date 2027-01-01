@@ -3171,6 +3171,8 @@ multi-line-statements/direction-value-after-a-directive-before-a-direction-with-
 multi-line-statements/direction-value-before-a-direction-with-a-directive-before-its-value-kept]
 [fixture:
 multi-line-statements/direction-value-before-a-direction-with-a-touching-directive-joined]
+[fixture:
+multi-line-statements/direction-value-before-two-spaces-before-a-later-direction-kept]
 [test: state: U+2028 between the later `direction` and its value keeps the line
 break]
 

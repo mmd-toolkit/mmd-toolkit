@@ -1490,6 +1490,7 @@ requirement 図はそのディレクティブの前に空白を印字するか�
 `LR direction %%{x}%% LR` はつなぎます。
 
 [fixture: direction/value-before-a-direction-with-two-spaces-kept]
+[fixture: direction/value-before-two-spaces-before-a-later-direction-kept]
 [test: requirement: U+2028 between the later `direction` and its value keeps the line break]
 
 コメントか、
