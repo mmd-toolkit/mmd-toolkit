@@ -1,3 +1,7 @@
+import {
+  arrowLengthDbForFormattingComparison,
+  arrowLengthDiagramTypes,
+} from "./arrow-length-differences.ts"
 import { quadrantNumberDbForFormattingComparison } from "./quadrant-number-differences.ts"
 import { isDeepStrictEqual } from "node:util"
 import type { DbSummary } from "@mmd-toolkit/tests"
@@ -219,7 +223,12 @@ function restoreByDiagramType(
     )
     restored(
       "compatibility.md#texts-after-a-keyword-that-are-drawn-the-same",
-      keywordTextDbForFormattingComparison(before, compared, type),
+      keywordTextDbForFormattingComparison(
+        before,
+        compared,
+        type,
+        beforeSource,
+      ),
     )
     restored(
       "eventmodeling.md#description-blocks",
@@ -299,7 +308,12 @@ function restoreByDiagramType(
   if (keywordTextDiagramTypes.has(type))
     restored(
       "compatibility.md#texts-after-a-keyword-that-are-drawn-the-same",
-      keywordTextDbForFormattingComparison(before, compared, type),
+      keywordTextDbForFormattingComparison(
+        before,
+        compared,
+        type,
+        beforeSource,
+      ),
     )
   if (type === "gantt" || type === "journey")
     restored(
@@ -322,6 +336,16 @@ function restoreByDiagramType(
     restored(
       "compatibility.md#styles-that-are-drawn-the-same",
       styleEndSeparatorDbForFormattingComparison(before, compared),
+    )
+  if (arrowLengthDiagramTypes.has(type))
+    restored(
+      "compatibility.md#the-length-of-an-arrow",
+      arrowLengthDbForFormattingComparison(
+        before,
+        compared,
+        type,
+        beforeSource,
+      ),
     )
   if (directionStatementDiagramTypes.has(type))
     restored(
