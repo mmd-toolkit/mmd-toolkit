@@ -20742,6 +20742,26 @@ flowchart is printed `style A fill: red` and, on the next line,
 [fixture:
 flowchart/statements-one-per-line/style-before-accessibility-title-split-semicolon-dropped]
 
+After the `}` of an `accDescr` block, a `;` at the end of a `#` comment stays,
+since it is written as a character of the comment. This holds whether the line
+rule finds its `style` in the statement or only in the comment:
+`accDescr {a} # style:#;` and `accDescr {style:#x} # c;` of a sequence diagram
+are printed with it. The same holds in a user journey, a state diagram, a
+requirement diagram, and a timeline.
+
+[fixture: sequence/comments/block-hash-comment-semicolon-kept] [fixture:
+sequence/comments/block-over-lines-hash-comment-semicolon-kept] [fixture:
+sequence/comments/block-styled-text-hash-comment-semicolon-kept] [fixture:
+sequence/comments/empty-block-hash-comment-semicolon-kept] [fixture:
+sequence/comments/block-hash-comment-semicolon-at-end-of-text-kept] [fixture:
+sequence/comments/block-hash-comment-semicolon-before-directive-kept] [fixture:
+sequence/comments/block-directive-before-hash-comment-semicolon-kept] [fixture:
+journey/accessibility-statements/block-hash-comment-semicolon-kept] [fixture:
+state/comments/block-hash-comment-semicolon-kept] [fixture:
+requirement/comments/block-hash-comment-semicolon-kept] [fixture:
+timeline/comments/block-hash-comment-semicolon-kept] [test: sequence keeps the
+semicolon of a hash comment after a block before U+2028]
+
 With directives after the `;`, the line is printed as it is without the `;`: a
 pie `title style:#x;%%{x}%%` is printed `title style:#x %%{x}%%`. A comment that
 a C4 or a use case diagram prints on the next line, in place of a U+2028 or a

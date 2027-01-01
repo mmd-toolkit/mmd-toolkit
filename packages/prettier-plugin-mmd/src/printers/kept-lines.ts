@@ -2730,10 +2730,14 @@ export function findTextLineSemicolons(source: Source): ReadonlySet<number> {
         offset =
           findSeparatorBeforeDirectives(source, node, isLeftOut) ?? offset
       // The `;` ends this statement, not a later one of the line: it is in the
-      // statement, or follows it with at most a `#` comment between.
+      // statement, or follows it with at most a `#` comment between. After the
+      // `}` of a block, one that such a comment stands before is a character of
+      // the comment.
       const between = source.text.slice(node.range[1], offset).trimStart()
       if (
-        (between === "" || between.startsWith("#")) &&
+        (between === "" ||
+          (between.startsWith("#") &&
+            !node.type.endsWith("AccDescrBlockStatement"))) &&
         isLeftOutSemicolon(source, node.range[0], offset, start)
       )
         semicolons.add(offset)

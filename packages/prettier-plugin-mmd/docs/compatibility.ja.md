@@ -20905,6 +20905,28 @@ flowchart の `style A fill:red; accTitle: a:#x;` は、`style A fill: red` と�
 [fixture:
 flowchart/statements-one-per-line/style-before-accessibility-title-split-semicolon-dropped]
 
+`accDescr` ブロックの `}` の後ろでは、
+`#` のコメントの末尾にある `;` を残します。
+コメントの文字として書かれているためです。
+行の規則が `style` を文の中で見つけるか、
+コメントの中だけで見つけるかは問いません。
+sequence 図の `accDescr {a} # style:#;` と `accDescr {style:#x} # c;` は、
+`;` を付けて印字します。
+user journey、state 図、requirement 図、timeline でも同じです。
+
+[fixture: sequence/comments/block-hash-comment-semicolon-kept]
+[fixture: sequence/comments/block-over-lines-hash-comment-semicolon-kept]
+[fixture: sequence/comments/block-styled-text-hash-comment-semicolon-kept]
+[fixture: sequence/comments/empty-block-hash-comment-semicolon-kept]
+[fixture: sequence/comments/block-hash-comment-semicolon-at-end-of-text-kept]
+[fixture: sequence/comments/block-hash-comment-semicolon-before-directive-kept]
+[fixture: sequence/comments/block-directive-before-hash-comment-semicolon-kept]
+[fixture: journey/accessibility-statements/block-hash-comment-semicolon-kept]
+[fixture: state/comments/block-hash-comment-semicolon-kept]
+[fixture: requirement/comments/block-hash-comment-semicolon-kept]
+[fixture: timeline/comments/block-hash-comment-semicolon-kept]
+[test: sequence keeps the semicolon of a hash comment after a block before U+2028]
+
 `;` の後ろにディレクティブがある行は、`;` のない行と同じに印字します。
 pie 図の `title style:#x;%%{x}%%` は `title style:#x %%{x}%%` と印字します。
 C4 図と use case 図が、`;` の後ろの U+2028 か U+2029 の代わりに改行を印字して、

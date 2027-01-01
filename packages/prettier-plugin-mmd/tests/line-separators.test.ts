@@ -15860,6 +15860,11 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "sequenceDiagram\n  A ->> B: x # style:#x;\n",
     ],
     [
+      "sequence keeps the semicolon of a hash comment after a block before U+2028",
+      "sequenceDiagram\naccDescr {a} # style:#;\u2028\n",
+      "sequenceDiagram\n  accDescr {a} # style:#;\u2028\n",
+    ],
+    [
       "agentflow prints a space for U+2028 in the diagram header split from a vertex",
       'agentflow-beta\u2028TB; A["style:#x"];\n',
       'agentflow-beta TB\n  A["style:#x"]\n',
