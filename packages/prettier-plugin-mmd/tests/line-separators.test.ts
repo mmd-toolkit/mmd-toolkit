@@ -17098,13 +17098,11 @@ describe("a U+2028 or a U+2029 before a last comment line that draws nothing", (
   })
 })
 
-describe("a Gantt section name on a later line beside one of the same name whose lines a comment line joins", () => {
-  it("keeps both as written", async () => {
-    await expectKept(
-      "gantt\ndateFormat YYYY-MM-DD\nsection\u2028%% c\nA\nT1 :1d\nsection\n%% c\nA\nT2 :1d\n",
-      "gantt\n  dateFormat YYYY-MM-DD\n  section\u2028%% c\nA\n    T1 : 1d\n  section\n%% c\nA\n    T2 : 1d\n",
-    )
-  })
+it("a Gantt section name on a later line beside one of the same name whose lines a comment line joins", async () => {
+  await expectKept(
+    "gantt\ndateFormat YYYY-MM-DD\nsection\u2028%% c\nA\nT1 :1d\nsection\n%% c\nA\nT2 :1d\n",
+    "gantt\n  dateFormat YYYY-MM-DD\n  section\u2028%% c\nA\n    T1 : 1d\n  section\n%% c\nA\n    T2 : 1d\n",
+  )
 })
 
 describe("a block diagram with a whitespace character that no fixture file holds", () => {
@@ -60646,6 +60644,27 @@ describe("lines after a comment line with other whitespace", () => {
     await expectKept(
       "gantt\ndateFormat\n%% c\n\u00a0YYYY-MM-DD\n",
       "gantt\n  dateFormat\n%% c\n\u00a0YYYY-MM-DD\n",
+    )
+  })
+
+  it("keeps a date format that starts with a form feed", async () => {
+    await expectKept(
+      "gantt\ndateFormat\n%% c\n\fYYYY-MM-DD\n",
+      "gantt\n  dateFormat\n%% c\n\fYYYY-MM-DD\n",
+    )
+  })
+
+  it("keeps a Gantt section name that starts with a no-break space", async () => {
+    await expectKept(
+      "gantt\nsection\n%% c\n\u00a0S\nT :1d\n",
+      "gantt\n  section\n%% c\n\u00a0S\n    T : 1d\n",
+    )
+  })
+
+  it("leaves out a U+2028 between a directive and a comment", async () => {
+    await expectKept(
+      "flowchart LR\n  A\n%%{x}%%\u2028%% c\n  B\n",
+      "flowchart LR\n  A\n  %%{x}%% %% c\n  B\n",
     )
   })
 

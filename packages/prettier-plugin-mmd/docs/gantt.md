@@ -2042,7 +2042,10 @@ later.
 [fixture: multi-line-statements/date-format-after-comment-line-indented]
 [fixture: multi-line-statements/axis-format-after-comment-line-indented]
 [fixture: multi-line-statements/axis-format-after-comment-line-white-space-kept]
-[fixture: multi-line-statements/date-format-d-after-comment-line-kept]
+[fixture: multi-line-statements/date-format-d-after-comment-line-kept] [test:
+keeps a date format that starts with a no-break space] [test: keeps a date
+format that starts with a form feed] [test: keeps a Gantt section name that
+starts with a no-break space]
 
 A `todayMarker` statement with a comment line between the keyword and the value
 stays as written, and its value is not put one level inside: with the spaces

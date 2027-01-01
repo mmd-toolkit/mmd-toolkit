@@ -24834,9 +24834,9 @@ quadrant/db-classdef-name-starts-with-line-separator-comment-line]
 
 A line that mermaid.js reads this way runs over several lines of the source.
 Where something other than whitespace and directives follows the comment region
-on such a line, and something other than whitespace stands before the separator
-on its line of the source, the formatter keeps the whitespace and the line
-breaks of the line as written, from its first line to its end, with the
+on such a line, and something other than whitespace and directives stands before
+the separator on its line of the source, the formatter keeps the whitespace and
+the line breaks of the line as written, from its first line to its end, with the
 statements that stand on it: it does not format the whitespace between them, and
 it does not indent the lines after the comment line. The exception is a `#`
 comment of a state diagram that what follows can stand apart from, which is
@@ -24855,16 +24855,17 @@ versions that count draw it otherwise with one space more in a mindmap, and
 every version that counts does in a kanban board. Whether it does depends on the
 font, which the formatter does not know, so a short text keeps them too (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-Where only whitespace stands before the separator on its line of the source, as
-between `dateFormat` and `%% c` written on two lines with a U+2028 before the
-`%%`, the separator is left out and the lines are printed as after any comment
-line.
+Where only whitespace and directives stand before the separator on its line of
+the source, as between `dateFormat` and `%% c` written on two lines with a
+U+2028 before the `%%`, the separator is left out and the lines are printed as
+after any comment line.
 
 Where the statement stays as written for another reason, as a date format that
 starts with U+00A0 does, the separator stays with it.
 
 [test: leaves out a U+2028 that starts the line of a comment in a date format]
-[test: keeps the U+2028 too where the date format stays as written]
+[test: leaves out a U+2028 between a directive and a comment] [test: keeps the
+U+2028 too where the date format stays as written]
 
 This is one rule for every statement, block opening, and header, with the
 exceptions that follow. Where such a line holds the `{` of a class, a namespace,
