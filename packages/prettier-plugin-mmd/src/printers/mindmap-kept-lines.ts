@@ -42,7 +42,8 @@ export function findMindmapKeptLines(source: Source): KeptLines {
  * The lines of the nodes that start with a directive, whose indentation
  * counts the whitespace after the directive (see `findLeadingDirectiveRuns`):
  * they are printed as written from the directive, with the indentation before
- * it decided by the printer.
+ * it, and the characters of the whitespace after the directives, decided by
+ * the printer.
  */
 function findLinesStartingWithDirective(source: Source): ReadonlySet<number> {
   return new Set(
