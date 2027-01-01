@@ -77,6 +77,7 @@ import {
 import {
   findStatementAfter,
   holdsStatementAfter,
+  keepsDescriptionBlockAsWritten,
 } from "./accessibility-lines.ts"
 import {
   diagramTypesWithJisonAccessibilityLines,
@@ -743,7 +744,12 @@ export function printAccessibilityLine(
     (stretch?.keepsFollowing &&
       holdsStatementAfter(source, statement.range[1])) ||
     holdsKeptSemicolonAfter(source, statement.range[1]) ||
-    !commentsAfterAllowed(source, statement.range[1])
+    !commentsAfterAllowed(source, statement.range[1]) ||
+    keepsDescriptionBlockAsWritten(
+      source,
+      statement.range,
+      stretch?.start ?? statement.range[0],
+    )
   ) {
     return undefined
   }

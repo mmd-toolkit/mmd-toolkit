@@ -17241,6 +17241,68 @@ text of a flowchart description block after a style word] [test: U+2028 before
 the text of a swimlane description block after a style word] [test: U+2028
 before the text of a sequence diagram description block after a style word]
 
+A block over lines also stays as written, with its line breaks and braces, where
+a comment or a hidden form before the keyword on its line holds `style`,
+`classDef`, a `:`, a `#`, or a `;`, and that line, joined with the block and
+with what is printed after it, holds `style` or `classDef`, later a `:`, later a
+`#`, and later a `;`. The line rule reads comments and the forms that mermaid.js
+does not read as directives, such as `%%{!style}%%`, so a line that the block is
+joined into could lose a `;` that the lines as written keep:
+`%%{!style}%% accDescr`, a line break, and `{x :#;}` stay as written, and so
+does `{x} %% :# %%;` after that line. So do `/*style*/accDescr`, a line break or
+a U+2028, and `{x :#;}` in a railroad diagram.
+
+[fixture: architecture/description-blocks/hidden-form-before-the-keyword-kept]
+[fixture: railroad/description-blocks/comment-before-the-keyword-semicolon-kept]
+[fixture:
+railroad/description-blocks/comment-before-the-keyword-ebnf-semicolon-kept]
+[fixture:
+railroad/description-blocks/comment-before-the-keyword-multi-line-semicolon-kept]
+[test: accessibility blocks: railroad
+line-separator-after-a-comment-before-the-keyword] [fixture:
+architecture/description-blocks/comment-after-block-kept] [fixture:
+cynefin/description-blocks/comment-after-block-kept] [fixture:
+info/description-blocks/comment-after-block-kept] [fixture:
+packet/description-blocks/comment-after-block-kept] [fixture:
+radar/description-blocks/comment-after-block-kept] [fixture:
+railroad/description-blocks/comment-after-block-kept] [fixture:
+wardley/accessibility/comment-after-block-kept] [fixture:
+eventmodeling/description-blocks/comment-after-block-kept] [fixture:
+railroad/description-blocks/abnf-comment-semicolon-after-block-kept] [test:
+accessibility blocks: railroad
+line-separator-before-the-brace-and-a-comment-semicolon]
+
+Any other block is printed as it is without this rule. In an architecture
+diagram, `accDescr`, a line break, and `{style:x} %% #;` are printed
+`accDescr: style:x %% #;`, since no comment stands before the keyword. A block
+that is written on one line has no lines to join:
+`%%{!style}%% accDescr {x} %% :# %%;` is printed
+`%%{!style}%% accDescr: x %% :# %%;`. A directive is removed before the line
+rule runs and does not count, and of a comment over lines only the last line
+does; U+2028 and U+2029 end a line of a comment too. Where a directive stands
+before the `{` and the joined line would lose a `;`, the block goes to a line of
+its own: `%%{!style}%% accDescr %%{x}%%`, a line break, and `{x :#;y}` are
+printed as the line `%%{!style}%%` and the line `accDescr %%{x}%%: x :#;y`.
+
+[fixture:
+architecture/description-blocks/comment-after-the-block-alone-converted]
+[fixture: architecture/description-blocks/hidden-form-after-the-block-converted]
+[fixture:
+architecture/description-blocks/hidden-form-before-a-block-on-one-line-converted]
+[fixture:
+architecture/description-blocks/comment-end-semicolon-after-block-converted]
+[fixture:
+architecture/description-blocks/directive-with-line-rule-parts-converted]
+[fixture:
+architecture/description-blocks/comment-without-line-rule-parts-converted]
+[fixture:
+architecture/description-blocks/comment-after-block-without-style-converted]
+[fixture:
+railroad/description-blocks/comment-over-lines-before-the-keyword-converted]
+[fixture: architecture/description-blocks/directive-before-the-brace-converted]
+[test: accessibility blocks: railroad
+line-separator-in-a-comment-before-the-keyword]
+
 A directive after the text, inside the braces or after the `}`, and a directive
 before the statement on its line, keep one space before them where the source
 has whitespace there. A directive before the `{` or between the `{` and the text

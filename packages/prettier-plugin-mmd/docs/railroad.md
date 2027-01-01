@@ -1518,11 +1518,13 @@ In a block that keeps its braces, put one space between `accDescr` and `{` and
 join a plain keyword-to-opener gap unless the printed text would fail to parse
 or read differently. Such a gap stays as written, keeping the rules and comments
 on its two sides readable. A change to the ignored `;` inside a comment or a
-hidden directive alone does not keep the gap. Whitespace-only interiors become
-`{}` because no content needs surrounding padding, as rule 1 prints braces that
-hold nothing (`x = { }` is printed `x = {};`), for an interior of spaces and
-tabs. The one space between the keyword and the brace and the joined plain gap
-are the form that [pie](./pie.md#description-blocks),
+hidden directive alone does not keep the gap, save where
+[A description block on one line](./compatibility.md#a-description-block-on-one-line)
+keeps the block beside a comment or a hidden form. Whitespace-only interiors
+become `{}` because no content needs surrounding padding, as rule 1 prints
+braces that hold nothing (`x = { }` is printed `x = {};`), for an interior of
+spaces and tabs. The one space between the keyword and the brace and the joined
+plain gap are the form that [pie](./pie.md#description-blocks),
 [info](./info.md#description-blocks), and [radar](./radar.md#description-blocks)
 print, which
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives.
@@ -2606,7 +2608,10 @@ railroad/semicolons/ebnf-split-rules] [fixture:
 railroad/semicolons/ir-split-rules] [fixture:
 railroad/semicolons/peg-split-rules] [fixture:
 railroad/semicolons/ebnf-comment-before-split-rule] [fixture:
-railroad/semicolons/ebnf-comment-and-directive-before-split-rule]
+railroad/semicolons/ebnf-comment-and-directive-before-split-rule] [fixture:
+railroad/semicolons/ir-joined-after-a-split-line] [fixture:
+railroad/semicolons/ir-comment-before-split-rule-over-lines] [fixture:
+railroad/semicolons/ir-comment-and-directive-before-split-rule-over-lines]
 
 Where joining would change which `;` is ignored, the rules that hold a line
 break which has to part the line keep their line breaks, and the other rules are

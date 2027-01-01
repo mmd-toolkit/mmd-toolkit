@@ -20,6 +20,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { readOnce, readOnceEach } from "./collections.ts"
+import { keepsDescriptionBlockAsWritten } from "./accessibility-lines.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type { HiddenOpenBlockLayout } from "./flat-hidden-diagram.ts"
 import {
@@ -291,10 +292,13 @@ function formatDescriptionBlock(
   const open = openingBraceOf(source, start, end)
 
   // Between the keyword and the brace, a directive keeps the whole of it as
-  // written, and so does a diagram that the line rule can read.
+  // written, and so does a diagram that the line rule can read, and a block
+  // that stays as written (docs/compatibility.md, A description block on one
+  // line).
   const { body } = source.root
   const keepsHead =
     text.slice(start, open).includes("%%{") ||
+    keepsDescriptionBlockAsWritten(source, [start, end], start) ||
     (body.type === "EventmodelingDiagram" &&
       keepsDescriptionHeads(source, body))
   let result = keepsHead ? text.slice(start, open) : ""

@@ -1598,6 +1598,9 @@ railroad-peg-beta
 隙間を書かれたままにし、両側の規則とコメントを読み取れる形に保ちます。
 無視される `;` の変化がコメントや隠れたディレクティブの中だけなら、
 隙間をまとめます。
+ただし、
+[1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)
+がコメントや隠れた形の隣のブロックを残す場合は、書いたままにします。
 空白だけの内部は、囲む内容がないため `{}` にします。
 規則 1 も、空白とタブの内部については、
 何も入れない波括弧を `{}` と印字します（`x = { }` は `x = {};` です）。
@@ -2731,6 +2734,10 @@ EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 [fixture: railroad/semicolons/peg-split-rules]
 [fixture: railroad/semicolons/ebnf-comment-before-split-rule]
 [fixture: railroad/semicolons/ebnf-comment-and-directive-before-split-rule]
+[fixture:
+railroad/semicolons/ir-joined-after-a-split-line] [fixture:
+railroad/semicolons/ir-comment-before-split-rule-over-lines] [fixture:
+railroad/semicolons/ir-comment-and-directive-before-split-rule-over-lines]
 
 結合すると無視される `;` が変わる場合は、
 行を分けるのに必要な改行を持つ規則が改行を保ち、ほかの規則は結合します。

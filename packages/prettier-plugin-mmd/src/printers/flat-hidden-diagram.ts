@@ -24,6 +24,7 @@ import {
   findFormsThatStartLines,
   keepsHiddenFormLines,
   findLinesWithOwnSemicolons,
+  findStartWithTrivia,
   withHiddenFormLines,
   isAfterUnclosedDirective,
   lineEndOf,
@@ -316,11 +317,13 @@ export function createFlatHiddenDiagramPrinter<
     // The statements are laid out for the lines that are printed.
     const printedSource = {
       ...source,
-      printedBreaks: breaks.filter(
-        (at) =>
-          brokenLines.has(lineStartOf(source, at)) ||
-          (splitsHeaderLine && at === firstItem.range[0]),
-      ),
+      printedBreaks: breaks
+        .filter(
+          (at) =>
+            brokenLines.has(lineStartOf(source, at)) ||
+            (splitsHeaderLine && at === firstItem.range[0]),
+        )
+        .map((at) => findStartWithTrivia(source, at)),
     }
     const block = printBody(
       items,

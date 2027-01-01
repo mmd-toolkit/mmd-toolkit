@@ -1,5 +1,9 @@
 import type { Node, Range } from "@mmd-toolkit/ast"
+import { maxOf } from "./collections.ts"
 import {
+  canIgnoreSemicolon,
+  findStartWithTrivia,
+  holdsLineRulePart,
   isClosingToken,
   lineEndOf,
   lineStartOf,
@@ -16,6 +20,9 @@ import {
   findStructuralToken,
   findTokensBetween,
   findTriviaBetween,
+  isHiddenForm,
+  isLineSeparator,
+  isStructural,
   isWhitespace,
   skipRemoved,
   textRead,
@@ -301,4 +308,97 @@ function findMovedBrace(
       putsBracesOnOwnLines(source, { ...block, closed: true }, () => false)
     )
   })?.range[0]
+}
+
+/**
+ * Whether the description block of the statement at `range` stays as written,
+ * with its line breaks and braces: it lies on several lines, a comment or a
+ * hidden form before the keyword on its line holds a part that the line rule
+ * looks for, and the line that is printed, from there to what goes to a line of
+ * its own after the block, holds a `;` that the line rule can ignore. None of
+ * these depends on how the text is spaced, so the printed text, which keeps the
+ * lines, is judged the same (docs/compatibility.md, A description block on one
+ * line).
+ */
+export function keepsDescriptionBlockAsWritten(
+  source: Source,
+  [from, end]: Readonly<Range>,
+  start: number,
+): boolean {
+  const closer = findTokensBetween(source, from, end).findLast(
+    (token) => isStructural(source, token) && token.value === "}",
+  )
+  // A block on one line has no lines to join.
+  if (closer === undefined || lineEndOf(source, from, true) >= closer.range[1])
+    return false
+  const marksStart = findStartOfMarks(source, start)
+  const marks = [
+    ...findTriviaBetween(source, marksStart, from),
+    ...findTokensBetween(source, marksStart, from).flatMap((token) =>
+      nodesAt(source, token.range[0]).filter(isHiddenForm),
+    ),
+  ].filter((mark) => mark.type !== "Directive")
+  // The line rule reads the last line of a mark over lines with the keyword.
+  const lineStart = maxOf([
+    marksStart,
+    ...marks.map(({ range }) => findStartOfLastLine(source, range)),
+  ])
+  const lineEnd = lineEndOf(source, closer.range[1])
+  // A statement that follows the block goes to a line of its own, with the
+  // comments and directives right before it.
+  const next = findTokensBetween(source, closer.range[1], lineEnd).find(
+    (token) =>
+      isStructural(source, token) && !isInHiddenForm(source, token.range[0]),
+  )
+  const printedEnd =
+    next === undefined ? lineEnd : findStartWithTrivia(source, next.range[0])
+  return (
+    marks.some(
+      ({ range }) =>
+        range[1] > lineStart &&
+        holdsLineRulePart(source, Math.max(range[0], lineStart), range[1]),
+    ) && canIgnoreSemicolon(source, lineStart, printedEnd)
+  )
+}
+
+/**
+ * Where the last line of the comment or hidden form at `range` starts. U+2028
+ * and U+2029 end a line as a line feed does; a directive inside ends none.
+ */
+function findStartOfLastLine(
+  source: Source,
+  [start, end]: Readonly<Range>,
+): number {
+  let found = start
+  for (let at = start; at < end; at = skipRemoved(source, at + 1)) {
+    const character = source.text[at]
+    if (character === "\n" || isLineSeparator(character)) found = at + 1
+  }
+  return found
+}
+
+/**
+ * Where the comments, directives, and hidden forms that stand right before
+ * `offset` on its line start, or `offset` where none does.
+ */
+function findStartOfMarks(source: Source, offset: number): number {
+  const line = lineStartOf(source, offset)
+  let start = findStartWithTrivia(source, offset)
+  for (;;) {
+    let end = start
+    while (end > line && isWhitespace(source.text[end - 1])) end--
+    const form =
+      end > line
+        ? nodesAt(source, end - 1).find(
+            (node) => isHiddenForm(node) && node.range[1] === end,
+          )
+        : undefined
+    if (form === undefined) return start
+    start = findStartWithTrivia(source, Math.max(form.range[0], line))
+  }
+}
+
+/** Whether the character at the offset is part of a hidden form. */
+function isInHiddenForm(source: Source, offset: number): boolean {
+  return nodesAt(source, offset).some(isHiddenForm)
 }

@@ -3737,6 +3737,26 @@ export function endsStyleStatement(source: Source, offset: number): boolean {
 }
 
 /**
+ * Where the printed line starts that holds what starts at `offset`: at the
+ * first of the comments and directives right before it on its line, which are
+ * printed on that line, so the line rule reads them with it. A comment that
+ * starts on an earlier line counts from the start of this one.
+ */
+export function findStartWithTrivia(source: Source, offset: number): number {
+  const line = lineStartOf(source, offset)
+  let start = offset
+  for (const { range } of findTriviaBetween(
+    source,
+    line,
+    offset,
+  ).toReversed()) {
+    if (source.text.slice(range[1], start).trim() !== "") break
+    start = range[0]
+  }
+  return Math.max(start, line)
+}
+
+/**
  * The offset where the line that holds `offset` starts: after the last line
  * feed before it that no comment or directive spans, and that no comment
  * region that joins lines removes (`Source.removedLineFeeds`). A directive, an
@@ -5277,7 +5297,8 @@ function readPrintedLineCuts(source: Source): readonly number[] {
     if (!kept.has(line) && previous !== undefined && previous.range[1] > line)
       cuts.push(previous.range[1])
   }
-  return cuts
+  appendItems(cuts, source.printedBreaks ?? [])
+  return cuts.sort((a, b) => a - b)
 }
 
 /**
@@ -6432,6 +6453,23 @@ export function canIgnoreSemicolon(
 }
 
 /**
+ * Whether the text from `start` to `end`, as the line rule reads it, holds one
+ * of the parts that the rule looks for: `style`, `classDef`, `:`, `#`, or `;`.
+ * The rule reads comments and the forms that mermaid.js does not read as
+ * directives, and not the directives, which are removed before it.
+ */
+export function holdsLineRulePart(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  const { text } = joinSegments(readSegments(source, start, end), " ")
+  return ["style", "classDef", ":", "#", ";"].some((part) =>
+    text.includes(part),
+  )
+}
+
+/**
  * The offset of the first `;` from `start` to the end of its line that
  * `canIgnoreSemicolon` finds ignorable, or `Infinity`.
  */
@@ -6640,17 +6678,28 @@ function readStatementLines(
   const omitted = omittedEbnfColonsOf(source)
   const firstLine = lineStartOf(source, start)
   const lastLine = lineStartOf(source, end - 1)
+  // The printer breaks some of the lines that hold a `;`, and what it puts on
+  // another line is not read with the statement.
+  const breaks = source.printedBreaks ?? []
+  const breakBefore =
+    breaks[findFirstIndex(breaks, (at) => at > start) - 1] ?? 0
+  const breakAfter =
+    breaks[findFirstIndex(breaks, (at) => at >= end)] ?? Infinity
   const lines: StatementLine[] = []
   for (let lineStart = firstLine; lineStart <= lastLine;) {
-    const from =
+    const from = Math.max(
       lineStart === firstLine && !keptTogether.has(firstLine)
         ? start
-        : lineStart
+        : lineStart,
+      breakBefore,
+    )
     const lineEnd = lineEndOf(source, lineStart)
-    const to =
+    const to = Math.min(
       lineEnd >= end && !keptTogether.has(lastLine)
         ? Math.min(end, lineEnd)
-        : lineEnd
+        : lineEnd,
+      breakAfter,
+    )
     lines.push({
       breakBefore: lineStart === firstLine ? null : lineStart - 1,
       segments: readSegments(source, from, to, { omitted }),

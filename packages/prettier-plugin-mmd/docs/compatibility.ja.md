@@ -17416,6 +17416,62 @@ swimlane 図、agentflow と、`participant style;` の後の sequence 図でも
 [test: U+2028 before the text of a swimlane description block after a style word]
 [test: U+2028 before the text of a sequence diagram description block after a style word]
 
+複数行のブロックは、次の 2 つがそろうときも、
+改行も波かっこも書いたままにします。
+1 つ目は、同じ行でキーワードの前にあるコメントか隠れた形が、`style`、
+`classDef`、`:`、`#`、`;` のどれかを持つことです。
+2 つ目は、その行とブロックとその後に印字するものを 1 行につなぐと、
+`style` か `classDef`、その後の `:`、その後の `#`、
+その後の `;` がそろうことです。
+行の規則はコメントと、
+`%%{!style}%%` のような mermaid.js
+がディレクティブと読まない形の文字も読むので、ブロックをつないだ行では、
+書いた行に残る `;` が落ちることがあるためです。
+`%%{!style}%% accDescr`、改行、`{x :#;}` は書いたままにします。
+その行の後の `{x} %% :# %%;` も同じです。
+railroad 図の `/*style*/accDescr`、改行か U+2028、`{x :#;}` も同じです。
+
+[fixture: architecture/description-blocks/hidden-form-before-the-keyword-kept]
+[fixture: railroad/description-blocks/comment-before-the-keyword-semicolon-kept]
+[fixture: railroad/description-blocks/comment-before-the-keyword-ebnf-semicolon-kept]
+[fixture: railroad/description-blocks/comment-before-the-keyword-multi-line-semicolon-kept]
+[test: accessibility blocks: railroad line-separator-after-a-comment-before-the-keyword]
+[fixture: architecture/description-blocks/comment-after-block-kept]
+[fixture: cynefin/description-blocks/comment-after-block-kept]
+[fixture: info/description-blocks/comment-after-block-kept]
+[fixture: packet/description-blocks/comment-after-block-kept]
+[fixture: radar/description-blocks/comment-after-block-kept]
+[fixture: railroad/description-blocks/comment-after-block-kept]
+[fixture: wardley/accessibility/comment-after-block-kept]
+[fixture: eventmodeling/description-blocks/comment-after-block-kept]
+[fixture: railroad/description-blocks/abnf-comment-semicolon-after-block-kept]
+[test: accessibility blocks: railroad line-separator-before-the-brace-and-a-comment-semicolon]
+
+ほかのブロックは、この規則がない場合と同じ形で印字します。
+architecture 図では、`accDescr`、改行、`{style:x} %% #;` は、
+キーワードの前にコメントがないので、`accDescr: style:x %% #;` と印字します。
+1 行に書いたブロックには、つなぐ行がないので、
+`%%{!style}%% accDescr {x} %% :# %%;` は `%%{!style}%% accDescr: x %% :# %%;`
+と印字します。
+ディレクティブは行の規則の前に取り除かれるので、数えません。
+複数行のコメントは、最後の行だけを数えます。
+コメントの中では、U+2028 と U+2029 も行の終わりです。
+`{` の前にディレクティブがあり、つないだ行で `;` が落ちうるブロックは、
+自分の行に移します。
+`%%{!style}%% accDescr %%{x}%%`、改行、`{x :#;y}` は、
+`%%{!style}%%` の行と `accDescr %%{x}%%: x :#;y` の行になります。
+
+[fixture: architecture/description-blocks/comment-after-the-block-alone-converted]
+[fixture: architecture/description-blocks/hidden-form-after-the-block-converted]
+[fixture: architecture/description-blocks/hidden-form-before-a-block-on-one-line-converted]
+[fixture: architecture/description-blocks/comment-end-semicolon-after-block-converted]
+[fixture: architecture/description-blocks/directive-with-line-rule-parts-converted]
+[fixture: architecture/description-blocks/comment-without-line-rule-parts-converted]
+[fixture: architecture/description-blocks/comment-after-block-without-style-converted]
+[fixture: railroad/description-blocks/comment-over-lines-before-the-keyword-converted]
+[fixture: architecture/description-blocks/directive-before-the-brace-converted]
+[test: accessibility blocks: railroad line-separator-in-a-comment-before-the-keyword]
+
 本文の後の、波かっこの内側か `}` の後にあるディレクティブと、
 同じ行で文の前にあるディレクティブは、原文で直前に空白がある場合は、
 その前に空白を 1 つ置きます。
