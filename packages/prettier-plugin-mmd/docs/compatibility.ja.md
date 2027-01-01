@@ -8239,8 +8239,12 @@ mermaid.js が無視する `;` を整形ツールが除くところでは、行�
 その `;` のない行と同じに印字します。
 quadrant chart の `title style:#x  %%{x}%%  b;` は `title style:#x %%{x}%% b`
 と印字します。
+ディレクティブの中の `;` は、mermaid.js がディレクティブごと取り除くので、
+空白を残す理由になりません。
 
 [fixture: quadrant/titles-and-accessibility-statements/title-dropped-semicolon-after-style-directive-one-space]
+[fixture: quadrant/titles-and-accessibility-statements/title-semicolon-in-a-directive-blanks-removed]
+[fixture: sequence/title/acc-descr-semicolon-in-a-directive-blanks-removed]
 [fixture: quadrant/titles-and-accessibility-statements/acc-descr-dropped-semicolon-after-style-directive-one-space]
 [fixture: sequence/title/acc-descr-dropped-semicolon-after-style-directive-one-space]
 

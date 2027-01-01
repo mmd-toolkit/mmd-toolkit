@@ -8129,10 +8129,14 @@ c4/title-and-accdescription/acc-title-directive-white-space-theme-css-kept]
 
 Where the formatter leaves out a `;` that mermaid.js ignores, the line is
 printed as the line without it: in a quadrant chart,
-`title style:#x  %%{x}%%  b;` is printed `title style:#x %%{x}%% b`.
+`title style:#x  %%{x}%%  b;` is printed `title style:#x %%{x}%% b`. A `;` in a
+directive keeps no blanks, since mermaid.js removes the directive.
 
 [fixture:
 quadrant/titles-and-accessibility-statements/title-dropped-semicolon-after-style-directive-one-space]
+[fixture:
+quadrant/titles-and-accessibility-statements/title-semicolon-in-a-directive-blanks-removed]
+[fixture: sequence/title/acc-descr-semicolon-in-a-directive-blanks-removed]
 [fixture:
 quadrant/titles-and-accessibility-statements/acc-descr-dropped-semicolon-after-style-directive-one-space]
 [fixture:

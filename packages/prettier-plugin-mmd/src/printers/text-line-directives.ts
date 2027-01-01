@@ -20,15 +20,12 @@ import {
   isSpaceOrTab,
   isWhitespace,
   skipRemoved,
+  skipRemovedBeforeLineRule,
   textRead,
   type Source,
 } from "./source.ts"
 import { collapseRuns, isReachedByWhiteSpace } from "./text-runs.ts"
-import {
-  isDroppedSemicolon,
-  keepsLineSemicolons,
-  lineEndOf,
-} from "./kept-lines.ts"
+import { isDroppedSemicolon, lineEndOf } from "./kept-lines.ts"
 
 /**
  * The diagram types whose lines this reaches. `"any"` says that the drawing is
@@ -559,26 +556,30 @@ function lineEdits(
 }
 
 /**
- * Whether a `;` that the line rule ignores stands at `[from, to)` and stays
- * there, for itself or with another `;` of its line. A line whose `;` the
- * printer drops is changed as the next formatting would change it.
+ * Whether a `;` that the line rule ignores stands in the text at `[from, to)`
+ * and the line keeps its `;`: this one, or another one of the text, which the
+ * others then stay with. A `;` in a directive is none of the text. A line whose
+ * `;` the printer drops is changed as the next formatting would change it.
  */
 function holdsKeptIgnoredSemicolon(
   source: Source,
   from: number,
   to: number,
 ): boolean {
+  let holdsIgnored = false
+  let holdsKept = false
   // Only the line is walked: the `;` of the whole text, walked for each line,
   // would take time in the square of its length.
-  for (let offset = from; offset < to; offset++) {
-    if (
-      source.ignoredSemicolons.has(offset) &&
-      (!isDroppedSemicolon(source, offset) ||
-        keepsLineSemicolons(source, offset))
-    )
-      return true
+  for (
+    let offset = skipRemovedBeforeLineRule(source, from);
+    offset < to;
+    offset = skipRemovedBeforeLineRule(source, offset + 1)
+  ) {
+    if (source.text[offset] !== ";") continue
+    holdsIgnored ||= source.ignoredSemicolons.has(offset)
+    holdsKept ||= !isDroppedSemicolon(source, offset)
   }
-  return false
+  return holdsIgnored && holdsKept
 }
 
 /** Whether a comment starts at `offset`. */
