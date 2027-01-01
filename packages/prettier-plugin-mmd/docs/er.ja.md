@@ -3302,7 +3302,8 @@ accessibility-statements/direction-text-after-directive-at-line-start-kept]
 [fixture: accessibility-statements/direction-text-with-comment-after-directive-before-end]
 [fixture: accessibility-statements/direction-text-with-semicolon-after-directive-and-end]
 
-ヘッダ、ほかの文、または閉じる語と同じ行に残るアクセシビリティの行と、
+ヘッダ、ほかの文、
+または閉じる語と同じ行に残るアクセシビリティの行や説明ブロックと、
 その前のディレクティブの間の空白とタブは、空白 1 つで印字します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 ディレクティブの前の空白と同じく後の空白も保つためです。
@@ -3313,6 +3314,11 @@ accessibility-statements/direction-text-after-directive-at-line-start-kept]
 [fixture: accessibility-statements/directive-before-spaced-upper-case-colon]
 [fixture: accessibility-statements/directive-before-text-that-is-no-statement]
 [fixture: accessibility-statements/direction-text-after-directive-after-end]
+[fixture: accessibility-statements/directive-before-a-block-on-the-line-of-the-header-spaced]
+[fixture: accessibility-statements/directive-on-the-line-of-the-closing-before-a-block-spaced]
+[fixture: accessibility-statements/two-directives-before-a-block-on-the-line-of-the-header-spaced]
+[fixture: accessibility-statements/directive-after-an-ignored-semicolon-before-a-block-spaced]
+[fixture: accessibility-statements/directive-after-another-statement-before-a-block-spaced]
 
 入力
 ([accessibility-statements/text-on-next-line-joined-input.mmd](../tests/fixtures/er/accessibility-statements/text-on-next-line-joined-input.mmd)):

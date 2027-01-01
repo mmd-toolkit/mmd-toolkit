@@ -2428,43 +2428,48 @@ ASCII の英字、数字、`_` からなる 1 語で、
 2 語の名前（`` `A B` ``）は、2 語を空白なしで結合したものになるので、
 バッククォートを保ちます。
 ほかの文字を含む名前（`` `a-b` ``、`` `Animal Class!` ``、`` `é` ``）と、
-コメントやディレクティブのある行の名前も、バッククォートを保ちます。
-ただし、U+2028 か U+2029 の後から始まるコメントやディレクティブは、
-printer が別の行に置くので、その行の名前は数えません。
-`` class `A_Car` ``、その文字、`%% c` は、`class A_Car` と、
-次の行のコメントとして印字します。
-本体の `{` の後のテキストも、printer が別の行に置くので、数えません。
-``class `Alpha` {Word %% c}`` は、`class Alpha {` と、
-次の行からの `Word %% c` として印字します。
-本体の中の名前は、
-`%%` のテキストがある行ではバッククォートを保ちます（``+x(`B`) %% c`` です）。
+``note for `A` "a;b"`` のように `;` がある行の名前も、バッククォートを保ちます。
+名前の横のコメントやディレクティブは、バッククォートを残す理由になりません。
+mermaid.js がそこでも名前を同じに読むためです。
+`` `B` --> C %% note `` は `B --> C %% note` と印字します。
+名前に接するコメントも、残す理由になりません。
+``A --> `B`%% note`` は `A --> B %% note` と印字します。
+名前が接する閉じていないディレクティブは、バッククォートを残します。
+外すと、名前がそのディレクティブの引数の一部になるためです。
+メンバーのテキストの中のバッククォートは、
+そのテキストの文字なので残します（``+x(`B`)`` です）。
 
 [fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted]
 [fixture: quotes/name-in-a-body-line-with-a-comment-mark-as-written]
+[fixture: quotes/name-before-a-comment-on-its-line-unquoted]
+[fixture: quotes/names-beside-comments-unquoted]
+[fixture: quotes/names-beside-empty-comments-unquoted]
+[fixture: quotes/names-beside-directives-unquoted]
+[fixture: quotes/names-touching-unclosed-directives-kept]
+[fixture: quotes/names-beside-unclosed-directives-unquoted]
 
 ここでの行は、書かれた行を、整形器が別の行を始める所で切ったものです。
 整形器は、行自身の `;`、空の説明ブロック、
 または `{` の後の `%%` で始まるメンバーがある行の文を同じ行に保ち、
 その行は全体で判断します。
-``accDescr %%{init: {}}%% {} class `A` `` はバッククォートを残します。
+``namespace N[";"] { class `A` }`` は `A` のバッククォートを残します。
 ほかの行では、本体の `{` の後の名前はその `{` から判断し、
 独立した行に移るディレクティブの後の名前は、その名前の行から判断します。
 詳しくは
 [2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
 を参照してください。
-``namespace `A` { %%{init: {}}%% class `B` }`` は、
-namespace の中に `%%{init: {}}%%` と `class B` の 2 行で印字します。
+``namespace `A` { %%{init: {"x": ";"}}%% class `B` }`` は、
+namespace の中に `%%{init: {"x": ";"}}%%` と `class B` の 2 行で印字します。
 `{` の前の名前はその `{` まで判断します。
-``class `A` { %%{init: {}}%% }`` は `class A { %%{init: {}}%% }` と印字します。
+``class `A` { %%{init: {"x": ";"}}%% }`` は `class A { %%{init: {"x": ";"}}%% }`
+と印字します。
 本体の中の名前と、その本体の `}` の間のディレクティブは別の行に印字するので、
-その名前のバッククォートを残しません。
-型引数の `}` のように本体を閉じない `}` は、行を終えません。
-``class `A`~}~ %%{init: {}}%%`` はバッククォートを残します。
+その中の `;` は、その名前のバッククォートを残しません。
 
-[fixture: quotes/name-before-a-body-with-a-member-of-a-comment-mark-kept]
+[fixture: quotes/name-before-a-body-with-a-member-of-a-comment-mark-unquoted]
 [fixture: quotes/name-after-a-namespace-brace-and-a-directive]
 [fixture: quotes/name-before-a-body-with-only-a-directive]
-[fixture: quotes/name-before-a-type-argument-brace-kept]
+[fixture: quotes/name-before-a-type-argument-brace-unquoted]
 [fixture: quotes/name-before-a-namespace-brace-with-a-directive]
 [fixture: quotes/name-after-a-namespace-brace-with-a-semicolon-kept] [fixture:
 quotes/name-after-an-empty-description-block-and-a-directive-kept] [fixture:
@@ -2479,7 +2484,7 @@ space between a directive and the closing of a namespace]
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
 [fixture: quotes/names-next-to-a-direction-line]
-[fixture: quotes/names-on-a-kept-line-as-written]
+[fixture: quotes/names-beside-comments-and-directives-unquoted]
 [test: U+2028 and a comment after a name in backquotes]
 [test: U+2028, a directive, and a comment after a name in backquotes]
 [test: U+2028, a directive, and a body with a comment after a name in backquotes]

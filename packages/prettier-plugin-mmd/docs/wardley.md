@@ -57,7 +57,8 @@ default, four at `tabWidth` 4, none at 0, and a tab with `useTabs`, also at
 width 0. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
 statements after the header one level deeper, as Prettier prints the lines
 inside a block. Protected segments align their first line with the body; their
-interiors and later lines keep written columns.
+later lines follow
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
 
 [fixture: wardley/semicolons/style-label]
 

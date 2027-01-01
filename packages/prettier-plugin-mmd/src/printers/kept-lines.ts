@@ -6653,6 +6653,8 @@ export function isInGapJoinedAfterDirective(
   dropsEmptyLinesBefore?: ReadonlySet<number>,
 ): boolean {
   // Every whitespace character is walked over, so that the gap is judged whole.
+  // A gap with anything but closed directives in it is never joined, so the
+  // walk ends there: every line of a gap of many comment lines asks this.
   const { trivia } = source
   let from = offset
   while (from > start) {
@@ -6662,6 +6664,7 @@ export function isInGapJoinedAfterDirective(
       const item =
         trivia[findFirstIndex(trivia, (other) => other.range[1] >= edge)]
       if (item?.range[1] !== edge) break
+      if (!isClosedDirective(item)) return false
       from = item.range[0]
     }
   }
@@ -6673,6 +6676,7 @@ export function isInGapJoinedAfterDirective(
       const item =
         trivia[findFirstIndex(trivia, (other) => other.range[0] >= edge)]
       if (item?.range[0] !== edge) break
+      if (!isClosedDirective(item)) return false
       to = item.range[1]
     }
   }

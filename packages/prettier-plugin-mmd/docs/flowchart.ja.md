@@ -5412,7 +5412,7 @@ multi-line-statements/direction-line-split-title-kept]
 [fixture: multi-line-statements/click-line-rule-after-id-kept]
 
 文字列の中の改行は文字列の一部で、文字列は書かれたまま印字し、
-文の後の行を字下げすることもありません。
+文字列の中で続く行を字下げすることもありません。
 文字列の後の行を字下げすると、click のすることが変わります。
 対象にするどの版でも、`click C "x`、改行、`y"` のリンク先は `xy` で、
 `y"` の前に空白 4 つを置くと、`x`、空白 4 つ、
@@ -8344,19 +8344,18 @@ flowchart LR
 `subgraph "Group A"` は `subgraph Group A` と印字します。
 mermaid.js はどちらの形の名前も同じテキストとして読み、
 複数の語からなる名前の id はどちらでも生成されます。
-名前が ASCII の英字、数字、`_` からなる語を空白 1 つで区切ったもので、
-語の部分同士を 1 つの `-` でつないでもよく（`my-group`）、
-語は 1 つの `-` で終わってもよく（`a-`）、どの語も `_blank`、`_parent`、
-`_self`、`_top`、`call`、`click`、`default`、`direction`、`end`、`href`、
-`interpolate` でない場合に、引用符なしで印字します。
-これらの語は、字句解析器がそれぞれ独立した単位として読むためです。
-`-` はキーワードを終わらせるので、最初の `-` より前の部分で比較します。
-`end-x` は `end` と `-x` です。
-そのため、`"end"`、`"x end"`、`"click"`、`"end-x"`、`"x _self"`、`"direction"`、
-先頭に `-` があるか、2 つ続く名前（`"-a"`、`"a--b"`）、
-`.` や ASCII 以外の文字を含む名前と、markdown 文字列は書かれたままにします。
+名前が、ASCII の英字、数字、`_`、`-`、空白と、
+空白文字ではない ASCII の外の文字だけでできていて、先頭にも末尾にも空白がなく、
+引用符を外しても mermaid.js が同じ名前として読む場合に、引用符なしで印字します。
+そのため、`"end"`、`"x end"`、`"click"`、`"x _self"`、`"_self-x"`、`"1end"`、
+`"組end"`、`"default組"`、`"a--b"` は引用符を残します。
+引用符を外すと mermaid.js が拒否するか、別の図を描くためです。
+`my-group`、`a-`、`end組`、`call組`、`end-x`、
+`call-x` は引用符なしで印字します。
+`.` を含む名前、`&` や絵文字などほかの文字を含む名前、markdown 文字列は、
+書かれたままにします。
 ほかの文を始める語（`class`、`classDef`、`style`、`linkStyle`、`subgraph`、
-`graph`、`flowchart`、`accTitle`、`accDescr`）は、これらの語ではありません。
+`graph`、`flowchart`、`accTitle`、`accDescr`）は、そこでは名前として読まれます。
 `subgraph "class"` は、
 [規則 3](./printed-form.ja.md#3-綴り) のとおり `subgraph class` と印字します。
 対象にする版は、
@@ -8428,10 +8427,11 @@ mermaid.js はどちらの形も同じ名前として読みます。
 `subgraph xdirection` と次の行の `TB --> C` が、この 1 行になるためです。
 それ以外では引用符を外します。
 次の行が `A` の `subgraph "xdirection"` がその例です。
-この一覧の語が、より長い語の一部であるか、`-`、`_`、数字の後にある場合は、
+`end` などの語が `-` か `_` の後にある場合は、
 名前の引用符を残す理由になりません。
-対象にする mermaid.js の版は、`x-end`、`x_end`、`x1click`、`x_self` を、
-引用符の有無によらず同じに描くので、
+対象にする mermaid.js の版は、`x-end` と `x_end` を、
+引用符の有無によらず同じに描きます。
+`x1click` と `x_self` も同じに描くので、
 `subgraph "x_self"` は `subgraph x_self` と印字します（詳しくは
 [対象にする mermaid.js の版](./compatibility.ja.md#対象にする-mermaidjs-の版) と
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -8439,9 +8439,11 @@ mermaid.js はどちらの形も同じ名前として読みます。
 印字する行で、
 語が接したままになる名前（`subgraph "S"accDescr {} accDescr {}`）は、
 引用符なしのテキストがその語を取り込んでしまうため、引用符を保ちます。
-タイトルのあるサブグラフでは、空白 2 文字だけからなる名前も引用符を保ちます。
-そこでは名前が id であり、空白の連なりが異なる 2 つの id は別の id だからです。
-（[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+タイトルのある subgraph の名前は id で、印字は空白の連なりを保ちます。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+`subgraph "A  B"[Title]` は `subgraph A  B[Title]` と印字し、id は変わりません。
 このようなブロックに接する名前は、その行を書かれたまま印字する所でも、
 引用符を保ちます。
 ブロックがその行に残るためで、
@@ -8461,6 +8463,10 @@ mermaid.js は引用符がなくても同じ名前を読むためで、
 引用符を保つ名前は、そこでも保ちます。
 `subgraph "f.g"%%{init: {}}%%` は書かれたままです。
 
+[fixture: quotes/subgraph-ids-with-runs-without-quotes]
+[fixture: quotes/subgraph-names-with-letters-outside-ascii]
+[fixture: quotes/subgraph-names-with-a-keyword-unit-kept]
+[fixture: quotes/subgraph-names-with-a-keyword-in-a-name]
 [fixture: subgraph-header/name-before-kept-block-line-quotes-kept]
 [fixture: subgraph-header/name-before-kept-end-line-quotes-kept]
 [fixture: subgraph-header/name-inside-kept-subgraph-quotes-kept]
@@ -8493,8 +8499,9 @@ mermaid.js は引用符がなくても同じ名前を読むためで、
 `A["Start here"]` は `A[Start here]` と、
 `A -->|"Is it ready?"| B` は `A -->|Is it ready?| B` と、
 `subgraph S ["Title"]` は `subgraph S[Title]` と印字します。
-テキストを引用符なしで印字するのは、英字か数字で始まり、末尾に空白がなく、
-ASCII の英字、数字、空白、`_`、`-`、`.`、`,`、`:`、`!`、`?` からなる場合です。
+テキストを引用符なしで印字するのは、英字、数字、`_` のいずれかで始まり、
+末尾に空白がなく、ASCII の英字、数字、空白、`_`、`-`、`.`、`,`、`:`、`!`、
+`?` からなる場合です。
 mermaid.js は `A["x"]` を文字列として、`A[x]` をテキストとして読み、
 Db の `labelType` に前者では `string`、後者では `text` を持ちます。
 ただし、描かれる図は同じです。
@@ -8510,15 +8517,17 @@ Db の `labelType` に前者では `string`、後者では `text` を持ちま�
 引用符の有無によらず同じに描くためです（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-それ以外のテキスト（`"x (y)"`、`"a/b"`、`"a & b"`、`"_x"`、`"x "`、`" x"`）と、
+それ以外のテキスト（`"x (y)"`、`"a/b"`、`"a & b"`、`"x "`、`" x"`）と、
 markdown 文字列は引用符を残します。
 mermaid.js の行の規則が丸ごと読む行など、
 プリンタが書かれたまま印字する行のラベルも同じです。
 （[`;` を含む行](./compatibility.ja.md#-を含む行)）。
 引用符なしで書かれたラベルは、引用符なしのままにします。
-リンクのラベルの `%%` はコメントを始めないので、引用符を残す理由にならず、
-`A -- "x%%y" --> B` は `A -- x%%y --> B` と印字します。
+リンクのラベルの `%%` はコメントを始めず、
+上の条件は `%%` を除いたテキストに当てます。
+`A -- "x%%y" --> B` は `A -- x%%y --> B` と印字し、`"%%"` は引用符を残します。
 
+[fixture: quotes/labels-starting-with-underscore]
 [fixture: quotes/shape-labels-without-quotes]
 [fixture: quotes/link-labels-without-quotes]
 [fixture: quotes/subgraph-titles-without-quotes]

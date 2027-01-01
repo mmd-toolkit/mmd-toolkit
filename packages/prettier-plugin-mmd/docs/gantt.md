@@ -2565,6 +2565,15 @@ directives/after-statement-at-end-of-line] [fixture:
 directives/statement-after-directive-line] [fixture:
 lists/blank-next-line-after-directive-line]
 
+The spaces and tabs between a directive and a `title` or a description block
+that stays on the line of the header are printed as one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the space
+before the directive.
+
+[fixture: directives/before-header-line-description-block-spaced] [fixture:
+directives/before-header-line-title-spaced] [fixture:
+directives/before-header-line-description-block-tab-spaced]
+
 A closed directive between the header or a statement and the next statement on
 one line stands on a line of its own, also where it touches the header or a `}`:
 `gantt%%{wrap}%% dateFormat YYYY-MM-DD` is printed as `gantt`, `%%{wrap}%%`, and

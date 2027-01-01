@@ -1390,6 +1390,14 @@ directives/directive-inside-a-coordinate] [fixture:
 directives/directive-over-several-lines] [fixture:
 directives/directive-and-comment-on-a-line]
 
+The spaces and tabs between a directive and a `title` or a description block
+that stays on the line of the header are printed as one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the space
+before the directive.
+
+[fixture: directives/before-header-line-description-block-spaced] [fixture:
+directives/before-header-line-title-spaced]
+
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
 break its left contact. A closed directive between the header or a statement and

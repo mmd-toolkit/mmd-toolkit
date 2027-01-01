@@ -1418,6 +1418,13 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/directive-not-closed-at-the-end]
 [fixture: directives/directive-and-comment-on-a-line]
 
+ディレクティブと同じ行に残る説明ブロックと、
+そのディレクティブの間の空白とタブは、空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブの前の空白と同じく後の空白も保つためです。
+
+[fixture: directives/before-header-line-description-block-spaced]
+
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
 右側の接触・分離は保ち、左側の接触は切れます。
