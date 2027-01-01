@@ -9,4 +9,5 @@ also a `click` or an empty string: `connector I "" %%{a}%% J  [T]` is printed
 `connector I "" %%{a}%% J["T"]`. These spaces were kept as part of the name, so
 that formatting could not change how mermaid.js reads it. But mermaid.js ignores
 them, so they were only stray spaces. Now only the whitespace that mermaid.js
-needs stays, such as after `end` at the end of a line.
+needs stays, such as one of the two spaces of `connector click F  ` before
+another line.
