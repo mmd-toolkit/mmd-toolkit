@@ -764,6 +764,11 @@ mermaid.js は、コロンの後に文字のないタスクを拒否するので
 行の続きにほかの文字があるときは、空白がそれらと一緒に読まれるので、
 行を書かれたまま印字します。
 `;` によって分割せずに残す行の末尾にあるタスクも、その空白 1 文字を残します。
+閉じたディレクティブがコロンに接し、行の後ろに空白、タブ、
+ディレクティブしかないときは、
+空白の後ろにディレクティブがある場合と同じに印字します。
+行末に空白のある `a:%%{x}%%` は `a : %%{x}%%` と印字し、
+数える版はすべて `a: %%{x}%%` と同じに描きます。
 
 [fixture: task-data/whitespace-only-data]
 [fixture: task-data/whitespace-only-data-then-directive] [fixture:
@@ -771,6 +776,7 @@ task-data/whitespace-only-data-then-unclosed-directive-kept] [fixture:
 task-data/whitespace-only-data-run-then-directive] [fixture:
 task-data/whitespace-only-data-directive-then-semicolon-kept]
 [fixture: task-data/whitespace-only-data-on-kept-line]
+[fixture: task-data/whitespace-only-data-after-a-directive]
 
 タスクの部分の間のディレクティブは、
 その位置に残します（[ディレクティブ](#ディレクティブ) を参照）。
@@ -1256,7 +1262,9 @@ Prettier が `f(a,b)` を `f(a, b);` と印字するのと同じで、
 [fixture: lists/mixed-separators-beside-empty-items]
 [fixture: lists/mixed-separators-beside-a-directive] [fixture:
 lists/mixed-separators-touching-on-a-style-line-kept] [fixture:
-lists/mixed-separators-on-a-line-printed-as-written-kept] [fixture:
+lists/mixed-separators-on-a-line-printed-as-written-kept]
+[test: gantt: a list on a line printed as written for a no-break space after a colon]
+[fixture:
 lists/mixed-separators-on-a-line-with-a-semicolon-kept] [fixture:
 lists/mixed-separators-on-a-line-without-a-semicolon]
 [fixture: lists/mixed-separators-after-an-unclosed-directive-kept]

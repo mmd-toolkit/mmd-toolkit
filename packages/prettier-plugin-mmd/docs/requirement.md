@@ -1842,6 +1842,16 @@ statements-one-per-line/continued-with-directive-and-whitespace-only-line-joined
 [fixture:
 statements-one-per-line/continued-with-empty-line-after-later-comment-kept]
 
+There too, with `tabWidth: 0` and without `useTabs`, one space is printed before
+a line of directives that follows that line break, or follows those comment
+lines, since some of the versions that count reject the form without it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: statements-one-per-line/continued-with-directive-line-zero-width]
+[fixture:
+statements-one-per-line/continued-with-directive-lines-after-comment-zero-width]
+[fixture: statements-one-per-line/continued-with-directive-line-zero-width-tabs]
+
 An empty line is printed after a line that mermaid.js reads as ending with an
 unquoted `title`, in any letter case, where it would otherwise read the next
 line as a title and reject the diagram. The word can be the right name of a
