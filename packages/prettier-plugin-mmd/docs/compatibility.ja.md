@@ -20631,8 +20631,8 @@ eventmodeling/semicolons/description-block-end-line-splits-next-statement]
 
 行の規則が 1 行では無視し、分けた行のどれかでは読むことになる `;` は、
 改行とともに除きます。
-ただし下で述べる `#` のコメントの `;` は除きません。
 mermaid.js は行を読む前にその `;` を取り除くので、読むものは何も失われません。
+下で述べる `#` のコメントの `;` は残ります。
 user journey 図の `accDescr { style:#x } A;B: 5` はタスク `AB` で、
 `accDescr: style:#x` と `AB: 5` に印字します。
 mermaid.js が新しい行を 1 行のときと同じに読む所でだけ除きます。
@@ -20691,6 +20691,8 @@ user journey 図の `accDescr {style:#x} section s # c;` は、
 
 [fixture:
 journey/statements-one-per-line/hash-comment-semicolon-after-block-kept]
+[fixture:
+journey/statements-one-per-line/hash-comment-semicolon-after-block-over-lines-kept]
 [fixture:
 journey/statements-one-per-line/hash-comment-holding-semicolon-after-block-kept]
 [fixture:

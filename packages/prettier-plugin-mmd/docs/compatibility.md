@@ -20465,15 +20465,15 @@ timeline/statements-one-per-line/description-block-end-line-splits-next-statemen
 eventmodeling/semicolons/description-block-end-line-splits-next-statement]
 
 A `;` that the line rule ignores on the one line, and would read on one of the
-new lines, is left out with the break, except a `;` of a `#` comment, as said
-below: mermaid.js removes it before it reads the line, so nothing that it reads
-is lost. `accDescr { style:#x } A;B: 5` in a user journey diagram is the task
-`AB`, and is printed as `accDescr: style:#x` and `AB: 5`. It is left out only
-where mermaid.js then reads the new lines as the one line: not where two `%`, or
-a `%` and a `{`, would touch, since the line `title a %;%{wrap}%% b` without its
-`;` would hold a directive; not where it stands between a `<` and a word
-character, or between a `=` and a `"`, since `<a href=;"x">` without it has a
-quoted value, which mermaid.js writes with `'`; not where the line would then
+new lines, is left out with the break: mermaid.js removes it before it reads the
+line, so nothing that it reads is lost. A `;` of a `#` comment stays, as said
+below. `accDescr { style:#x } A;B: 5` in a user journey diagram is the task
+`AB`, and is printed as `accDescr: style:#x` and `AB: 5`. Such a `;` is left out
+only where mermaid.js then reads the new lines as the one line: not where two
+`%`, or a `%` and a `{`, would touch, since the line `title a %;%{wrap}%% b`
+without its `;` would hold a directive; not where it stands between a `<` and a
+word character, or between a `=` and a `"`, since `<a href=;"x">` without it has
+a quoted value, which mermaid.js writes with `'`; not where the line would then
 hold a name that makes mermaid.js read the text as a C4 diagram, as the title
 `C4Con;tainer` would; not where a `%%{` that no `}%%` closes stands before it or
 on its line, since the `;` of `title A%%{foo arg};%%B` ends that directive; and
@@ -20521,6 +20521,8 @@ like any other.
 
 [fixture:
 journey/statements-one-per-line/hash-comment-semicolon-after-block-kept]
+[fixture:
+journey/statements-one-per-line/hash-comment-semicolon-after-block-over-lines-kept]
 [fixture:
 journey/statements-one-per-line/hash-comment-holding-semicolon-after-block-kept]
 [fixture:
