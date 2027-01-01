@@ -110,6 +110,7 @@ import {
 } from "./state-layout.ts"
 import {
   findCommentEndingAt,
+  findCoveringRange,
   findDirectiveEndingAt,
   findDirectiveStartingAt,
   findDirectiveRunStart,
