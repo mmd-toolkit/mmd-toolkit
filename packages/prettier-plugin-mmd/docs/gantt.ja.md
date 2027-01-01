@@ -1114,11 +1114,6 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 `section` の下で、コメント行の後に名前を書いた行も、そのまま残します。
 その行で名前の前にある空白は名前の一部なので、
 1 段下げると別のセクションの名前になるからです。
-名前と同じ字下げ（字下げなしを含む）で名前の前に書いたコメント行は、
-そこに残します。
-[決め方 1](./printed-form.ja.md#1-記号の横の空白) は、
-そのコメント行を直後の行と同じ段に置きます。
-Prettier が YAML のキーと値の間のコメント行を、値の段に印字するのと同じです。
 半角空白とタブだけのタイトルは、書かれたままにします。
 後ろに何もない `title` は、対象にする版のどれもが拒否します。
 詳しくは
@@ -1169,7 +1164,8 @@ Prettier が YAML のキーと値の間のコメント行を、値の段に印�
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 キーワードと値の間にコメント行があれば、文は改行を保ち、
-書かれたまま印字します（詳しくは[複数行の文](#複数行の文)を参照）。
+コメント行だけを値の列に移して、
+ほかは書かれたまま印字します（詳しくは[複数行の文](#複数行の文)を参照）。
 ただし、
 [コメントやディレクティブの前後の構造の継続行](./compatibility.ja.md#コメントやディレクティブの前後の構造の継続行)
 が字下げする title は、コメント行と本文を `title` より 1 段深く置きます。
@@ -2094,8 +2090,8 @@ click、weekday/weekend、includes/excludes、アクセシビリティの行の�
 [fixture: click-statements/blank-before-a-comment-line-in-spaced-arguments-kept]
 
 title、section、設定、タスクでは、複数行の注釈類を含む配置を元のまま保ちます。
-ただし、本文が後の行にある title は、
-列が変わることがあります（詳しくは [タイトルとセクション](#タイトルとセクション)
+ただし、下に述べるコメント行の列と、本文が後の行にある title の列は、
+変わることがあります（詳しくは [タイトルとセクション](#タイトルとセクション)
 を参照）。
 click 文などの注釈類行を整形する文では、改行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合と、最後の行を `;` が終える場合は、
@@ -2127,16 +2123,34 @@ click 文では、この改行がリンク先を保ちます。
 [fixture: multi-line-statements/directive-inside-kept]
 [test: gantt keeps a comment region before a description opener]
 
+行を保つ文の中で、コメントとディレクティブだけの行は、ほかのものを持つ次の行か、
+文の最後の行と同じ列に置きます。
+`;` のために書かれたまま残る文でも同じです。
+ディレクティブの 2 行目からは、
+[ディレクティブ](#ディレクティブ)のとおりに印字します。
+その最後の行でディレクティブの後に値が続くときは、
+ディレクティブが始まる行の桁を変えません。
+その行頭の空白は値の一部だからです。
+mermaid.js はそのような行を前の空白ごと取り除きますが、
+値の前の空白は値の一部として残るので、値の列は変えず、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) がその行を次の行の段に置きます。
+Prettier が YAML のキーと値の間のコメント行を、値の段に印字するのと同じです。
+
+[fixture: multi-line-statements/comment-line-at-value-column]
+[fixture: multi-line-statements/comment-after-a-directive-at-value-column]
+[fixture: multi-line-statements/directive-line-between-comment-lines-at-value-column]
+[fixture: multi-line-statements/comment-line-before-a-directive-with-a-semicolon-at-its-column]
+[fixture: multi-line-statements/directive-over-lines-before-a-value-at-its-column]
+[fixture: multi-line-statements/directive-over-lines-before-a-value-on-its-last-line-at-its-column]
+[fixture: multi-line-statements/comment-line-beside-a-kept-semicolon]
+[fixture: multi-line-statements/comment-lines-before-a-later-value]
+[test: gantt puts a comment line after a form feed at the column of the value]
+
 `tickInterval` の値がコメント行の後の行にあるときは、
 値の前の半角空白とタブを書かれたまま残します。
 `weekday` の値のように 1 段内側には置きません。
 `tickInterval` は全体で 1 つとして読まれ、1 段内側に置くと値の前に付く空白で、
 目盛りの線が既定のものになるからです（[設定](#設定)を参照）。
-値と同じ字下げ（字下げなしを含む）で値の前に書いたコメント行も、
-値と一緒にそこに残します。
-[決め方 1](./printed-form.ja.md#1-記号の横の空白) は、
-そのコメント行を直後の行と同じ段に置きます。
-Prettier が YAML のキーと値の間のコメント行を、値の段に印字するのと同じです。
 
 [fixture: multi-line-statements/tick-interval-comment-continuation-kept]
 [fixture: multi-line-statements/tick-interval-indented-comment-continuation-kept]

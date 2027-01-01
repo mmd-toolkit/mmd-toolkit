@@ -1354,7 +1354,16 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     `}` の後の `;` は、
     自分の行に移る文より前にあるものだけを数える（詳しくは
     [`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
+    キーワードの前の文がその行から離れられるときは、その文は数えない。
+    `;` がその行をまとめて保たず、
+    文を除いてキーワードから読んでも規則が同じ `;` を無視する場合である。
 
+    [fixture: flowchart/statements-one-per-line/description-block-after-a-node]
+    [fixture: flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-of-its-own-before-keyword]
+    [fixture: sequence/multi-line-values/accdescr-block-braces-kept-semicolon-ignored-only-after-a-statement]
+    [fixture: agentflow/multiline-statements-and-values/accdescr-block-split-after-a-statement]
+    [fixture: sequence/multi-line-values/accdescr-block-braces-kept-semicolon-inside-the-description]
+    [fixture: quadrant/multi-line-values/accdescr-block-braces-kept-blank-after-semicolon-in-the-description]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-keyword]
     [fixture:
@@ -1604,6 +1613,8 @@ Db を変えても描くものを変えない整形は、例外とする。
 - state の右側の note の位置 `RIGHT OF` の大文字小文字。
   整形ツールは `right of` と印字する。
   [Keyword case](./state.ja.md#keyword-case) が定める。
+- agentflow 図と usecase 図の矢印の長さ。
+  [矢印の長さ](./compatibility.ja.md#矢印の長さ)が定める。
 - スタイルの、キーのコロンと `,` のまわりの空白、
   スタイルの語の間の空白とタブの連なり（空白 1 つになる）、
   スタイルの末尾の空白。

@@ -3845,6 +3845,11 @@ const classLineSeparatorExamples: readonly (readonly [
  */
 const erExamples: readonly (readonly [string, string, string])[] = [
   [
+    "a directive between a comma and a colon of an ER style, before a joined line that U+00A0 indents",
+    "erDiagram\nA\nstyle A x:y, %%{x}%%\n\u00a0:a\n",
+    "erDiagram\n  A\n  style A x:y, %%{x}%%:a\n",
+  ],
+  [
     "U+2028 between the braces of an empty ER block before an unclosed directive that joins a line with a `;`",
     'erDiagram\nA["style:#x"] {\u2028\n} %%{x y\nB["a;b"]\n',
     'erDiagram\n  A["style:#x"] {\u2028\n  } %%{x y\nB["a;b"]\n',
@@ -7518,6 +7523,76 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "the runs on a number-name line in a subgraph whose `end` line starts a statement with U+00A0, in an ER diagram",
     "erDiagram\nsubgraph S\n  1a   B\nend 1b X \u00a0class A   a\n",
     "erDiagram\n  subgraph S\n  1a   B\nend 1b X \u00a0class A   a\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, a `~` after U+2028 on a line kept for a `;`",
+    'erDiagram\nA { List~int~ a "style:#s;" } accDescr%%{x}%%{ style:\u2028#x; x~ }\n',
+    'erDiagram\n  A { List~int~ a "style:#s;" } accDescr%%{x}%%: style:\u2028#x; x~\n',
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, U+2028 after the directive after its keyword",
+    "erDiagram\nA { List~int~ a } accDescr%%{x}%%\u2028{ x~ }\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  accDescr %%{x}%%: x~\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, U+2029 after the directive after its keyword",
+    "erDiagram\nA { List~int~ a } accDescr%%{x}%%\u2029{ x~ }\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  accDescr %%{x}%%: x~\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, U+2028 before its spaced brace",
+    "erDiagram\nA { List~int~ a } accDescr %%{x}%%\u2028 { x~ }\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  accDescr %%{x}%%: x~\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, a directive before its text",
+    "erDiagram\nA { List~int~ a } accDescr\u2028{ %%{x}%% x~ }\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  accDescr: %%{x}%% x~\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, a statement after it",
+    "erDiagram\nA { List~int~ a } accDescr%%{x}%%\u2028{ x~ } B\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  accDescr %%{x}%%: x~\n  B\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, a directive and a statement after it",
+    "erDiagram\nA { List~int~ a } accDescr%%{x}%%\u2028{ x~ } %%{x}%% B\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  accDescr %%{x}%%: x~\n  %%{x}%% B\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, a directive before it",
+    "erDiagram\nA { List~int~ a } %%{x}%% accDescr%%{x}%%\u2028{ x~ }\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  %%{x}%%\n  accDescr %%{x}%%: x~\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, two directives before it, one touching",
+    "erDiagram\nA { List~int~ a } %%{x}%% %%{x}%%accDescr%%{x}%%\u2028{ x~ }\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  %%{x}%% %%{x}%%\n  accDescr %%{x}%%: x~\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, a directive with a line break before it",
+    "erDiagram\nA { List~int~ a } %%{x\n}%% accDescr%%{x}%%\u2028{ x~ }\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  %%{x\n  }%%\n  accDescr %%{x}%%: x~\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, a second such block after a directive",
+    "erDiagram\nA { List~int~ a } accDescr%%{x}%%\u2028{ x~ } %%{x}%% accDescr%%{x}%%\u2028{ y~ }\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  accDescr %%{x}%%: x~\n  %%{x}%% accDescr %%{x}%%: y~\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, a number name on its line",
+    "erDiagram\nA { List~int~ a } accDescr%%{x}%%\u2028{ x~ } 1a B\n",
+    "erDiagram\n  A { List~int~ a } accDescr%%{x}%%\u2028{ x~ } 1a B\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, an unclosed directive before it",
+    "erDiagram\nA { List~int~ a } %%{x a accDescr%%{x}%%\u2028{ x~ }\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  %%{x a accDescr %%{x}%%: x~\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, an unclosed and a closed directive before it",
+    "erDiagram\nA { List~int~ a } %%{x a %%{x}%% accDescr%%{x}%%\u2028{ x~ }\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  %%{x a %%{x}%%\n  accDescr %%{x}%%: x~\n",
   ],
 ]
 
@@ -16048,6 +16123,11 @@ describe("a line separator on a text line with a semicolon that is not printed",
       "sequence prints U+2028 before the colon of a message with a semicolon after its comment as a space",
       "sequenceDiagram\nA->>B\u2028: x # style:#x;\n",
       "sequenceDiagram\n  A ->> B: x # style:#x;\n",
+    ],
+    [
+      "sequence keeps the semicolon of a hash comment after a block before U+2028",
+      "sequenceDiagram\naccDescr {a} # style:#;\u2028\n",
+      "sequenceDiagram\n  accDescr {a} # style:#;\u2028\n",
     ],
     [
       "agentflow prints a space for U+2028 in the diagram header split from a vertex",
@@ -56565,6 +56645,15 @@ describe("a comment region between a keyword and its value", () => {
   })
 })
 
+describe("a comment line after a form feed", () => {
+  it("gantt puts a comment line after a form feed at the column of the value", async () => {
+    await expectKept(
+      "gantt\ntickInterval\n %% c\n\f%% d\n  1day\ntask :a, 2024-01-01, 1d\n",
+      "gantt\n  tickInterval\n  %% c\n  %% d\n  1day\n  task : a, 2024-01-01, 1d\n",
+    )
+  })
+})
+
 describe("a comment region before a description opener", () => {
   it("gantt keeps a comment region before a description opener", async () => {
     await expectKept(
@@ -59992,6 +60081,33 @@ describe("a line separator on an agentflow line with semicolons", () => {
       "agentflow: drops U+2028 at the end of a description that loses its braces",
       'agentflow-beta TB\nA["classDef;"];accDescr {t: #q; \u2028 }\n',
       'agentflow-beta TB\n  A["classDef;"]\n  accDescr: t: #q;\n',
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+/**
+ * A `click` and an empty string that a name leaves out, before a line
+ * separator: whether an `end` of a later line moves asks how the name ends,
+ * which asks for no printed `;`.
+ */
+describe("an agentflow name with an erased click before a line separator", () => {
+  it.each([
+    [
+      "moves the `end` of a `global` after a U+2028",
+      'agentflow-beta TB\nconnector style:#x click "";end\u2028classDef:#x z;%%{wrap}%%;\nglobal;end\n',
+      'agentflow-beta TB\n  connector style:#x click "";end\u2028classDef:#x z;%%{wrap}%%;\n  global\n  end\n',
+    ],
+    [
+      "moves the `end` of a `global` after a U+2029",
+      'agentflow-beta TB\nconnector style:#x click "";end\u2029classDef:#x z;%%{wrap}%%;\nglobal;end\n',
+      'agentflow-beta TB\n  connector style:#x click "";end\u2029classDef:#x z;%%{wrap}%%;\n  global\n  end\n',
+    ],
+    [
+      "indents the name inside a `flow` block",
+      'agentflow-beta TB\nflow s\nconnector style:#x click "";end\u2028classDef:#x z;%%{wrap}%%;\nend\n',
+      'agentflow-beta TB\n  flow s\n    connector style:#x click "";end\u2028classDef:#x z;%%{wrap}%%;\n  end\n',
     ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)

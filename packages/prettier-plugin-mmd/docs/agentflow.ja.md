@@ -2102,24 +2102,21 @@ agentflow-beta TB
 辺IDは@と矢印に接します。
 矢印や辺IDの横のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
-Dbの上限を超えるものも含め、ダッシュとドットの数を保ちます。
-テキストが `layout: dagre` を設定するときは、
-上限未満の矢印を短くしても長くしても図が変わります（`A---->B` を `A --> B`
-にする場合）。
-そのテキストでは、上限を超える矢印も短くしません。
-`A ----------------> B` を、例が書く形の `A --> B` にすると、別の図になります。
-詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照してください。
-これを設定しないテキストでも、数は書かれたまま保ちます。
+矢印は、mermaid.js の文書の例が書く長さの `-->`、`--x`、
+`-.-` で印字します（[規則 3](./printed-form.ja.md#3-綴り)）。
+配置がリンクの長さを読まないところでは、延長形も同じ図になります。
+長さを読む配置を選ぶテキストでは、
+数を保ちます（詳しくは [矢印の長さ](./compatibility.ja.md#矢印の長さ)）。
 agentflowの矢印は`-->`、`--x`、`-.-`とその延長形だけです。
 参照辺の長さはドット数です。
 後続のxは頂点の文字になり、未対応の矢印を補いません。
 
 [fixture: arrows/arrow-cap-spelling]
-[fixture: arrows/arrow-length-change-unsafe] [fixture: arrows/arrow-lengths]
-[fixture: arrows/edge-id] [fixture: arrows/marker-letter-vertex]
-[fixture: arrows/three-kinds] [fixture: arrows/directive-beside-arrow]
+[fixture: arrows/arrow-length-change-shortened]
+[fixture: arrows/arrow-lengths-long-label-between-pipes]
+[fixture: arrows/arrow-lengths] [fixture: arrows/edge-id]
+[fixture: arrows/marker-letter-vertex] [fixture: arrows/three-kinds]
+[fixture: arrows/directive-beside-arrow]
 
 データブロックの後の辺IDは、ブロックに接します。
 vertex 文は、矢印が読む空白を除き、データブロックの後に空白を取りません。

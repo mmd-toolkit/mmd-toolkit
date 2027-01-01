@@ -1939,10 +1939,11 @@ sequenceDiagram
 それは mermaid.js の行の規則が無視する行の最後の `;` で、
 コメントはその手前で終わります。
 
-[fixture: comments/semicolon-after-comment-kept]
-[corpus fixture: sequence/tokens-comment-then-ignored-semicolon]
-[corpus fixture: sequence/tokens-loop-comment-then-ignored-semicolon]
-[fixture: comments/semicolon-after-percent-comment-kept]
+[fixture: comments/semicolon-after-comment-kept] [fixture:
+comments/title-ignored-semicolon-after-hash-kept] [corpus fixture:
+sequence/tokens-comment-then-ignored-semicolon] [corpus fixture:
+sequence/tokens-loop-comment-then-ignored-semicolon] [fixture:
+comments/semicolon-after-percent-comment-kept]
 
 その `;` の後に空白と、さらに文字が書かれていると、`;` はコメントの中にあり、
 コメントごと印字されます。

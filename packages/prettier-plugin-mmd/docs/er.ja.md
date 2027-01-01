@@ -2923,13 +2923,16 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 `:b` がその値なので、`style A fill: red, : :b` と印字します。
 `style A fill:red,:` のように `:` の後ろに何もないときは、
 後ろに空白を足しません。
-`,` と `:` の間に、周りが空白とタブだけのディレクティブがあれば、
+`,` と `:` の間に、周りが空白、タブ、
+整形ツールがつなぐ改行とその後の字下げだけのディレクティブがあれば、
 文のスタイルを書かれたまま残します。
 
 [fixture: styles-and-classes/style-colon-after-comma-touching]
 [fixture: styles-and-classes/style-colon-after-comma-spaced]
 [fixture: styles-and-classes/style-colon-after-comma-empty-value-and-double-colon]
 [fixture: styles-and-classes/style-colon-after-comma-directive-kept]
+[fixture: styles-and-classes/style-colon-after-comma-directive-joined]
+[test: a directive between a comma and a colon of an ER style, before a joined line that U+00A0 indents]
 
 キーワードや名前の後の空白が改行を取り込んで、
 複数行に書かれた `classDef` と `style` の文は、1 行に印字します。
@@ -4848,6 +4851,21 @@ U+2028、U+2029 です（[行区切り文字](#行区切り文字)を参照）�
 [test: U+2029 inside an empty attribute block before a `~` on its closing line]
 [test: U+2029 in an ER attribute before a direction line that takes `~`]
 [test: U+2028 in an ER attribute before an accDescr block with braces on lines of their own that holds `~`]
+[fixture: multi-line-statements/tilde-accdescr-block-after-an-attribute-block]
+[test: a tilde accDescr block after an ER attribute block, a `~` after U+2028 on a line kept for a `;`]
+[test: a tilde accDescr block after an ER attribute block, U+2028 after the directive after its keyword]
+[test: a tilde accDescr block after an ER attribute block, U+2029 after the directive after its keyword]
+[test: a tilde accDescr block after an ER attribute block, U+2028 before its spaced brace]
+[test: a tilde accDescr block after an ER attribute block, a directive before its text]
+[test: a tilde accDescr block after an ER attribute block, a statement after it]
+[test: a tilde accDescr block after an ER attribute block, a directive and a statement after it]
+[test: a tilde accDescr block after an ER attribute block, a directive before it]
+[test: a tilde accDescr block after an ER attribute block, two directives before it, one touching]
+[test: a tilde accDescr block after an ER attribute block, a directive with a line break before it]
+[test: a tilde accDescr block after an ER attribute block, a second such block after a directive]
+[test: a tilde accDescr block after an ER attribute block, a number name on its line]
+[test: a tilde accDescr block after an ER attribute block, an unclosed directive before it]
+[test: a tilde accDescr block after an ER attribute block, an unclosed and a closed directive before it]
 
 コメント行か、行の始めのディレクティブがある文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。

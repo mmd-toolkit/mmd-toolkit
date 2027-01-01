@@ -1831,7 +1831,8 @@ A `;` that stands right after a comment on its line is kept: it is the last `;`
 of a line that the line rule of mermaid.js ignores, and the comment ends before
 it.
 
-[fixture: comments/semicolon-after-comment-kept] [corpus fixture:
+[fixture: comments/semicolon-after-comment-kept] [fixture:
+comments/title-ignored-semicolon-after-hash-kept] [corpus fixture:
 sequence/tokens-comment-then-ignored-semicolon] [corpus fixture:
 sequence/tokens-loop-comment-then-ignored-semicolon] [fixture:
 comments/semicolon-after-percent-comment-kept]
