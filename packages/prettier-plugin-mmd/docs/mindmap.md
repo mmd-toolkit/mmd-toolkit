@@ -956,8 +956,10 @@ A directive on a line of its own stands at the level of the line after it.
 every line inside a block stands at the level of the lines around it, whatever
 it holds. A directive on a line with a shape, an icon, or a class keeps whether
 whitespace is written on each side of it: where it is, one space stands there,
-and where it touches, it keeps touching. A directive that ends the line has one
-space before it also where it touches, except at the places that
+and where it touches, it keeps touching. Between the id of a node and its shape,
+the spaces and tabs stay as written (see [Node text](#node-text)), and so does a
+run beside a line break in an icon. A directive that ends the line has one space
+before it also where it touches, except at the places that
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
 names, such as after a class that the CSS of the diagram can read, and one at
 the start of the text of an icon has one space after it, as said below. A
@@ -968,6 +970,11 @@ an icon, or of a class are printed with one space before each that has spaces or
 tabs before it, and the spaces and tabs after the last one are left out,
 whatever the spaces and tabs at the end of the line (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+One space stays after the last directive of an icon of nothing but directives,
+spaces, and tabs that has no space or tab before that directive:
+`::icon(%%{x}%%  )` is printed `::icon(%%{x}%% )`, since `::icon()` draws
+another SVG than `::icon( )` (see
+[Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
 A directive is a mark of the kind of a block comment, and Prettier prints a
 block comment that follows something on its line with one space before it and
 with nothing after the last one at the end of the line (`x = 1;   /* c */   ` is
@@ -1028,42 +1035,46 @@ decorations/directives-end-blanks-dropped] [fixture: directives/kept] [fixture:
 directives/between-nodes] [fixture: directives/before-the-header] [fixture:
 directives/after-the-header-on-the-same-line] [fixture:
 directives/after-the-header-touching] [fixture: directives/after-a-shape]
-[fixture: directives/after-a-directive] [test: U+2003 after the directive that
-follows a shape of a mindmap node] [test: a no-break space after the directive
-that follows an icon of a mindmap node] [test: U+2003 after the directive of a
-bare mindmap node] [test: U+2002 after the directive of a bare mindmap node]
-[test: U+2028 after the directive of a bare mindmap node] [test: a no-break
-space after the directive of the root text of a mindmap] [test: a comment and
-spaces after the directive of a bare mindmap node] [test: a comment and spaces
-after the directive that follows a shape of a mindmap node] [test: U+3000 after
-the directive that follows a shape of a mindmap node] [test: U+3000 between two
-directives of a bare mindmap node] [test: text between two directives of a bare
-mindmap node, with spaces at the end] [test: U+3000 after the directive of a
-bare mindmap node with ::: in its text] [test: U+3000 and spaces after the
-directive of a bare mindmap node with ::: in its text] [test: U+3000 between two
-directives of a bare mindmap node with ::: in its text] [test: U+3000 after the
-directive of a mindmap node with a class] [test: U+3000 and spaces after the
-directive of a mindmap node with a class] [test: U+3000 between two directives
-of a mindmap node with a class] [test: a whitespace character that is no space
-or tab after the directive that follows a shape of a mindmap node] [test: a
-whitespace character that is no space or tab after the directive that follows an
-icon of a mindmap node] [test: a whitespace character that is no space or tab
-after the directive of a bare mindmap node, a class, and the root text] [test: a
-comment that touches the directive that follows a shape of a mindmap node]
-[test: a whitespace character that is no space or tab before the directive that
-follows a shape or an icon of a mindmap node] [test: a whitespace character that
-is no space or tab before the directive of a bare mindmap node and of the root
-text] [test: a directive that holds a U+2028 on a class line of a mindmap node]
-[test: a directive that holds a U+2029 on a class line of a mindmap node] [test:
-a directive that holds a U+2028 in the text of a shape of a mindmap node] [test:
-a directive that holds a U+2029 in the text of a shape of a mindmap node] [test:
-U+3000, spaces, and U+2028 after the directive of a class line] [test: U+3000,
-spaces, and U+2029 after the directive of a class line] [test: %% text, spaces,
-and U+2028 after the directive of a class line] [test: spaces and U+2028 after a
-directive cut by U+2028 on a class line] [test: spaces and U+2028 that end the
-text after the directive of a class line] [test: U+2028 before the spaces after
-the directive of a class line] [test: spaces, U+2028, and a comment after the
-directive of a class line] [fixture:
+[fixture: directives/after-a-directive] [fixture:
+directives/class-directives-before-the-first-word-spaced] [fixture:
+directives/icon-directives-beside-the-ends-spaced] [test: mindmap:
+class-directive-before-u3000] [test: mindmap: icon-directive-before-u2028]
+[test: U+2003 after the directive that follows a shape of a mindmap node] [test:
+a no-break space after the directive that follows an icon of a mindmap node]
+[test: U+2003 after the directive of a bare mindmap node] [test: U+2002 after
+the directive of a bare mindmap node] [test: U+2028 after the directive of a
+bare mindmap node] [test: a no-break space after the directive of the root text
+of a mindmap] [test: a comment and spaces after the directive of a bare mindmap
+node] [test: a comment and spaces after the directive that follows a shape of a
+mindmap node] [test: U+3000 after the directive that follows a shape of a
+mindmap node] [test: U+3000 between two directives of a bare mindmap node]
+[test: text between two directives of a bare mindmap node, with spaces at the
+end] [test: U+3000 after the directive of a bare mindmap node with ::: in its
+text] [test: U+3000 and spaces after the directive of a bare mindmap node with
+::: in its text] [test: U+3000 between two directives of a bare mindmap node
+with ::: in its text] [test: U+3000 after the directive of a mindmap node with a
+class] [test: U+3000 and spaces after the directive of a mindmap node with a
+class] [test: U+3000 between two directives of a mindmap node with a class]
+[test: a whitespace character that is no space or tab after the directive that
+follows a shape of a mindmap node] [test: a whitespace character that is no
+space or tab after the directive that follows an icon of a mindmap node] [test:
+a whitespace character that is no space or tab after the directive of a bare
+mindmap node, a class, and the root text] [test: a comment that touches the
+directive that follows a shape of a mindmap node] [test: a whitespace character
+that is no space or tab before the directive that follows a shape or an icon of
+a mindmap node] [test: a whitespace character that is no space or tab before the
+directive of a bare mindmap node and of the root text] [test: a directive that
+holds a U+2028 on a class line of a mindmap node] [test: a directive that holds
+a U+2029 on a class line of a mindmap node] [test: a directive that holds a
+U+2028 in the text of a shape of a mindmap node] [test: a directive that holds a
+U+2029 in the text of a shape of a mindmap node] [test: U+3000, spaces, and
+U+2028 after the directive of a class line] [test: U+3000, spaces, and U+2029
+after the directive of a class line] [test: %% text, spaces, and U+2028 after
+the directive of a class line] [test: spaces and U+2028 after a directive cut by
+U+2028 on a class line] [test: spaces and U+2028 that end the text after the
+directive of a class line] [test: U+2028 before the spaces after the directive
+of a class line] [test: spaces, U+2028, and a comment after the directive of a
+class line] [fixture:
 directives/line-end-class-line-text-after-a-directive-trimmed] [fixture:
 directives/line-end-class-line-semicolon-before-a-directive-spaced]
 

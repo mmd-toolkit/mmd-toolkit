@@ -17178,6 +17178,26 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
       "kanban\n  S\n    A\n    :::  \u00a0%%{x}%%hot\n",
     ],
     [
+      "kanban: class-directive-before-u3000",
+      "kanban\n S\n   A\n   :::  %%{x}%%  \u3000hot\n",
+      "kanban\n  S\n    A\n    ::: %%{x}%% \u3000hot\n",
+    ],
+    [
+      "mindmap: class-directive-before-u3000",
+      "mindmap\n root\n   :::  %%{x}%%  \u3000hot\n",
+      "mindmap\n  root\n  ::: %%{x}%% \u3000hot\n",
+    ],
+    [
+      "kanban: icon-directive-before-u2028",
+      "kanban\n S\n   A\n   ::icon(  %%{x}%%\u2028  fa)\n",
+      "kanban\n  S\n    A\n    ::icon( %%{x}%%\u2028  fa)\n",
+    ],
+    [
+      "mindmap: icon-directive-before-u2028",
+      "mindmap\n root\n   ::icon(  %%{x}%%\u2028  fa)\n",
+      "mindmap\n  root\n  ::icon( %%{x}%%\u2028  fa)\n",
+    ],
+    [
       "kanban: class-padding-then-u2028",
       "kanban\n S\n   A\n   ::: hot\u2028",
       "kanban\n  S\n    A\n    :::hot\n",

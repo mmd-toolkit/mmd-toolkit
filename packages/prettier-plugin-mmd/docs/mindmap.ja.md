@@ -997,6 +997,9 @@ mindmap
 形、アイコン、クラスのある行のディレクティブは、
 両側に空白が書かれているかを残します。
 あれば空白 1 つを置き、接していれば接したままにします。
+ノードの id と形の間の空白とタブは、書かれたまま残します。
+詳しくは[ノードのテキスト](./mindmap.ja.md#ノードのテキスト)を参照してください。
+アイコンの中の改行の隣の連なりも残します。
 行を終えるディレクティブは、接していても前に空白 1 つを置きます。
 ただし、図の CSS が読めるクラスの後ろなど、
 [行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
@@ -1011,6 +1014,14 @@ mindmap
 最後のディレクティブの後の空白とタブは除きます。
 行末の空白とタブの有無で印字は変わりません。
 （[同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
+ディレクティブと空白とタブだけのアイコンで、
+最後のディレクティブより前に空白もタブもないものは、
+そのディレクティブの後に空白 1 つを残します。
+`::icon(%%{x}%%  )` は `::icon(%%{x}%% )` と印字します。
+`::icon()` は `::icon( )` と別の SVG を描くからです。
+詳しくは
+[同じに描かれる mindmap のテキスト](./compatibility.ja.md#同じに描かれる-mindmap-のテキスト)
+を参照してください。
 ディレクティブは、ブロックコメントと同じ種類の印です。
 Prettier は、行の中でほかのものの後に続くブロックコメントの前に、
 空白を 1 つ置き、
@@ -1083,6 +1094,10 @@ U+2029 があるときも、書かれたまま残ります。
 [fixture: directives/after-the-header-on-the-same-line]
 [fixture: directives/after-the-header-touching]
 [fixture: directives/after-a-shape] [fixture: directives/after-a-directive]
+[fixture: directives/class-directives-before-the-first-word-spaced]
+[fixture: directives/icon-directives-beside-the-ends-spaced]
+[test: mindmap: class-directive-before-u3000]
+[test: mindmap: icon-directive-before-u2028]
 [test: U+2003 after the directive that follows a shape of a mindmap node]
 [test: a no-break space after the directive that follows an icon of a mindmap node]
 [test: U+2003 after the directive of a bare mindmap node]
