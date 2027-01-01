@@ -20351,8 +20351,8 @@ stereotype or in a gap that is printed as a space, does not. Where a document
 says that lines are joined with one space or with nothing, nothing is tried only
 where it does not make one word of two: the formatter writes a space between
 `sty` and `le` of two lines, so they never make `style`. A line break that
-stays, as beside a comment, inside a string or a label, after a `~` word, or
-before a `direction`, parts what is read.
+stays, as beside a comment, inside a string or a label, or after a `~` word,
+parts what is read.
 
 [test: er: words before U+2028 that only a space parts are joined] [test:
 xychart: words around U+2028 and a line break are joined] [fixture:
