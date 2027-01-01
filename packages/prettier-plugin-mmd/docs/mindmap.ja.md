@@ -195,6 +195,7 @@ mindmap
 詳しくは [インデント](#インデント) を参照してください。
 
 [fixture: root-on-header-line/moved-to-its-own-line]
+[fixture: root-on-header-line/touching-directives-moved-spaced]
 [fixture: root-on-header-line/shape-glued-to-the-header]
 [fixture: root-on-header-line/text-after-spaces]
 [fixture: root-on-header-line/after-a-tab]
@@ -223,7 +224,10 @@ U+2028 か U+2029 の直後の `%%` のコメント行は、
 を参照してください。
 そのような行の根をその行に残すのは、次のどちらかのときです。
 下にノードがないときと、キーワードと根の間の空白の幅が、
-出力での根の字下げと同じときです。
+出力での根の字下げと同じで、整形してもその空白の幅が変わらないときです。
+詳しくは
+[互いに接するディレクティブ](./compatibility.ja.md#互いに接するディレクティブ)
+を参照してください。
 この空白は、mermaid.js がコメント行を除いて読んだものです。
 それ以外では、ヘッダーの行のほかの根と同じく、自分の行に移します。
 そこに残すと、下のノードは根からの段の幅を保てず、
@@ -253,6 +257,7 @@ mermaid.js は拒否するためです。
 [test: mindmap: an unclosed directive in a joined root with a node below it]
 [test: mindmap: an unclosed directive in a joined root with no node below it]
 [test: mindmap: a joined root that starts with a `;`, with no node below it]
+[test: mindmap: two directives that touch on the header line before U+2028, a comment line, and a root with a node below it]
 
 根のテキストの後ろの `%%` は、コメントではなくテキストの一部です。
 

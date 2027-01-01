@@ -17,7 +17,7 @@ import {
   relocatedWhitespaceStart,
   valueHoldsTrivia,
 } from "./common-layout.ts"
-import { readGapElement } from "./gap.ts"
+import { isUnclosedDirective, readGapElement } from "./gap.ts"
 import type { LeadingDirectives } from "./indentation-lines.ts"
 import { findLeadingDirectives, fitDirectiveGaps } from "./indentation-lines.ts"
 import {
@@ -53,6 +53,7 @@ import {
   isWhitespace,
   skipBlanks,
   textRead,
+  isSpaceOrTab,
 } from "./source.ts"
 import { normalizeStyleList } from "./statement-rules.ts"
 
@@ -121,6 +122,13 @@ export function treemapStatementRange(item: TreemapBodyItem): Range {
 }
 
 /**
+ * Which directives between two statements of one line of a treemap stay on the
+ * line of the first: up to the last one that is not closed (see
+ * `BlockRules.keepsInlineDirectivesWithPrevious`).
+ */
+export const treemapDirectivesWithPrevious = "unclosed"
+
+/**
  * Where the whitespace that the planned indentation of the next line supplies
  * starts, after a line that ends with `statement` (see
  * `relocatedWhitespaceStart`). A title whose text is followed, with only
@@ -141,6 +149,7 @@ export function treemapRelocatedWhitespaceStart(
   source: Source,
   statement: TreemapBodyItem,
   end: number,
+  next: number,
   kept: KeptLines,
 ): number {
   const line = lineStartOf(source, treemapStatementRange(statement)[0])
@@ -160,7 +169,13 @@ export function treemapRelocatedWhitespaceStart(
     )
       return end
   }
-  return relocatedWhitespaceStart(source, statement, end)
+  return relocatedWhitespaceStart(
+    source,
+    statement,
+    end,
+    next,
+    treemapDirectivesWithPrevious,
+  )
 }
 
 /**
@@ -214,15 +229,16 @@ export function treemapLines(
     // A physical newline outside a directive ends that suffix; trailing runs
     // on earlier lines instead belong to the gap relocation below.
     for (;;) {
+      // A directive that is not closed ends with the whitespace after it.
+      let directive = findDirectiveEndingAt(source, from)
       while (
+        directive === undefined &&
         from > previousEnd &&
-        (source.text[from - 1] === " " || source.text[from - 1] === "\t")
-      )
+        isSpaceOrTab(source.text[from - 1])
+      ) {
         from--
-      const boundary = from
-      const directive = source.trivia.findLast(
-        (trivia) => trivia.type === "Directive" && trivia.range[1] === boundary,
-      )
+        directive = findDirectiveEndingAt(source, from)
+      }
       if (directive === undefined || directive.range[0] < previousEnd) break
       from = directive.range[0]
     }
@@ -275,16 +291,27 @@ export function movesOffHeaderLine(
   const [first, ...rest] = lines
   const section = first?.statements[0]
   const headerLine = lineStartOf(source, headerEnd)
+  if (section?.type !== "TreemapSection") return false
+  // A directive that is not closed right before the section keeps it on that
+  // line too: it takes the line break that would be printed after it.
+  const before = findTriviaBetween(
+    source,
+    headerEnd,
+    treemapStatementRange(section)[0],
+  ).at(-1)
+  const followsUnclosed = before !== undefined && isUnclosedDirective(before)
   if (
-    section?.type !== "TreemapSection" ||
-    !(kept.joined.has(headerLine) || kept.verbatim.has(headerLine))
+    !kept.joined.has(headerLine) &&
+    !kept.verbatim.has(headerLine) &&
+    !followsUnclosed
   )
     return false
   const gap = textRead(source, headerEnd, treemapStatementRange(section)[0])
   if (gap.includes("\n")) return false
   // Where one of the lines printed with that of the header is printed as
   // written, they all are, with the whitespace before the section; a line that
-  // is laid out has one space there, or none where the two touch.
+  // is laid out has one space there, or none where the two touch or a directive
+  // that is not closed takes it.
   const sectionColumns = holdsVerbatimLine(
     source,
     kept,
@@ -292,7 +319,9 @@ export function movesOffHeaderLine(
     findKeptStretchEnd(source, lines, kept),
   )
     ? gap.length
-    : Math.min(gap.length, 1)
+    : followsUnclosed
+      ? 0
+      : Math.min(gap.length, 1)
   for (const line of rest) {
     const row = line.statements.find(
       (item) => item.type === "TreemapSection" || item.type === "TreemapLeaf",

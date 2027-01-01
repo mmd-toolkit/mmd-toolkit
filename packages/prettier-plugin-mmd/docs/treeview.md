@@ -1419,6 +1419,9 @@ and change the Db and the drawing.
 
 [fixture: treeview/statements-one-per-line/review159-split-directives-touching]
 
+[fixture:
+treeview/statements-one-per-line/touching-directives-between-rows-stay-touching]
+
 [fixture: treeview/statements-one-per-line/review159-split-directives-spaced]
 
 [fixture: treeview/statements-one-per-line/review159-split-directives-three]
@@ -1461,14 +1464,33 @@ Keep the body where a `;` keeps its line whole, as above, and where a value
 leads with U+2028 or U+2029 once split. Comment regions held inside a value stay
 in that value while an intervening directive before it takes the separate line.
 In indentation mode keep the existing placement of a leading directive with its
-node. In indentation mode, a directive in the gap of units that formatting
-splits moves with the following unit, keeps its right-side contact or
-separation, and breaks its left contact. In box mode a directive that leaves a
-split gap stands alone on a line at column one, and does not touch the prefix of
-the next unit as in indentation mode: a prefix that crosses a directive makes
-the whole body retained as written under [Branch prefixes](#branch-prefixes),
-and later passes would no longer redraw the tree. With a space between the
-directive and the prefix, mermaid.js draws another figure.
+node. A closed directive in the gap of units that formatting splits stands alone
+on a line at column one, in both modes, as
+[Directives between two statements](./compatibility.md#directives-between-two-statements)
+says. It does not touch the prefix of the next unit: in box mode a prefix that
+crosses a directive makes the whole body retained as written under
+[Branch prefixes](#branch-prefixes), and later passes would no longer redraw the
+tree. With a space between the directive and the prefix, mermaid.js draws
+another figure. Where a directive that is not closed follows in that gap, it
+takes what follows it: the indentation mode prints the directives at the start
+of the line of the next unit, at its depth, and box mode prints them on a line
+of their own with nothing between them, since the whitespace would indent the
+branch of the next unit.
+
+[fixture:
+treeview/statements-one-per-line/directive-before-an-unclosed-one-moves-with-the-node]
+
+[fixture:
+treeview/statements-one-per-line/box-directive-before-an-unclosed-one-touches]
+
+[fixture:
+treeview/statements-one-per-line/box-directive-before-an-unclosed-one-and-a-carried-run]
+
+[fixture:
+treeview/statements-one-per-line/touching-directives-before-an-unclosed-one-stay-touching]
+
+[fixture:
+treeview/statements-one-per-line/box-touching-directives-before-an-unclosed-one-stay-touching]
 
 [fixture:
 treeview/statements-one-per-line/review159-split-directive-selected-semicolon]
@@ -3182,14 +3204,13 @@ accessibility statement, or the class after `:::`, or between two of the name,
 the classes, the icon, and the `##` of the description, is placed as under
 [Directives](./flowchart.md#directives); in the other gaps it retains contact or
 separation on each side, except between directives moved to a new directive-only
-line as described in [Statements one per line](#statements-one-per-line). When
-units split, attach the directive to the following unit and retain its right
-boundary. Standalone directives use column one, except those that
-[Comments](#comments) indents. For a leading indentation unit, keep following
-gaps while they fit, shorten excess from the last gap, then supply the remaining
-indentation before the first directive. This preserves the assigned indent
-without duplicating earlier carried runs. Multiline interiors, value-owned forms
-and unfinished EOF directives remain written.
+line as described in [Statements one per line](#statements-one-per-line).
+Standalone directives use column one, except those that [Comments](#comments)
+indents. For a leading indentation unit, keep following gaps while they fit,
+shorten excess from the last gap, then supply the remaining indentation before
+the first directive. This preserves the assigned indent without duplicating
+earlier carried runs. Multiline interiors, value-owned forms and unfinished EOF
+directives remain written.
 
 [fixture: treeview/directives/name-directive-touching-text-kept] [fixture:
 treeview/directives/name-directive-then-space-text-kept] [fixture:

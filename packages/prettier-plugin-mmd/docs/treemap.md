@@ -61,11 +61,17 @@ before it. Where the line holds only rows that can each take a line of their own
 with mermaid.js ignoring the same `;` (see
 [Statements one per line](#statements-one-per-line)), it does not stay one line:
 `treemap-beta "A;"`, a line break, and `"B": 1` is printed `treemap`, then
-`"A;"` and `"B": 1` one step in. Where the rows of the line are split, a
-directive after `treemap` stays on the line of the header, as in
-`treemap%%{a}%%`. Directives before a section that moves off a line that stays
-start its line, and the whitespace after them is shortened where it is wider
-than that indentation (see [Directives](#directives)).
+`"A;"` and `"B": 1` one step in. Closed directives before the first row stand on
+a line of their own between the header and the row, touching each other, where
+no directive that is not closed stands between the same two, as
+[Directives between two statements](./compatibility.md#directives-between-two-statements)
+says. One that is not closed stays on the line of the header, with any closed
+ones before it, and takes the line break after it, as in `treemap%%{wrap x`,
+which leaves a row right after it without an indentation. Where a later row
+would then not be read as the tree has it, the section moves, with the
+directives before it at the start of its line, and the whitespace after them is
+shortened where it is wider than that indentation (see
+[Directives](#directives)).
 
 [fixture: treemap/header/section-moved-before-a-root] [fixture:
 treemap/header/touching-section-moved] [fixture:
@@ -76,7 +82,20 @@ treemap/header/section-moved-with-tab-indentation] [fixture:
 treemap/header/two-line-section-moved-with-tab-indentation] [fixture:
 treemap/header/directive-before-a-moved-section] [fixture:
 treemap/header/directive-before-a-moved-verbatim-section] [fixture:
-treemap/header/section-moved-with-its-children] [fixture:
+treemap/header/directives-before-a-moved-section] [fixture:
+treemap/header/unclosed-directive-before-a-moved-section] [fixture:
+treemap/header/unclosed-directive-before-a-section-of-one-line-moved] [fixture:
+treemap/header/unclosed-directive-before-a-section-with-a-child-kept] [fixture:
+treemap/header/closed-then-unclosed-directive-before-a-moved-section] [fixture:
+treemap/header/unclosed-then-closed-directive-before-a-section] [fixture:
+treemap/header/unclosed-closed-and-unclosed-directives-before-a-moved-section]
+[fixture:
+treemap/header/unclosed-directive-before-a-section-moved-with-tab-indentation]
+[fixture:
+treemap/header/closed-then-unclosed-directive-before-a-section-moved-with-tab-indentation]
+[fixture:
+treemap/header/unclosed-directive-before-a-section-and-an-accessibility-line]
+[fixture: treemap/header/section-moved-with-its-children] [fixture:
 treemap/header/section-moved-with-a-one-column-step] [fixture:
 treemap/header/section-kept-with-written-spaces] [fixture:
 treemap/header/two-line-section-moved-with-written-spaces] [fixture:
@@ -254,15 +273,16 @@ in the written line. It ignores the last `;` of a line that holds `style` and
 so `"style:#x;": 1 "b;": 2` stays one line: on two lines, the `;` of
 `"style:#x;"` would be ignored. Where a line that holds a `;` that stays cannot
 be split in this way and has a row and another statement, the body stays as
-written. The same holds where a directive stands between two rows of the line,
-and where the line holds a U+2028 or a U+2029 after a `;` that mermaid.js
-ignores, apart from description blocks already converted to the colon form (see
-[Semicolons](#semicolons)).
+written. The same holds where a directive that is not closed stands between two
+rows of the line, and where the line holds a U+2028 or a U+2029 after a `;` that
+mermaid.js ignores, apart from description blocks already converted to the colon
+form (see [Semicolons](#semicolons)).
 
 [fixture: treemap/semicolons/rows-split] [fixture:
 treemap/semicolons/rows-kept-where-a-split-drops-another] [fixture:
 treemap/semicolons/rows-split-before-a-comment-semicolon] [fixture:
-treemap/semicolons/rows-kept-with-a-directive-between] [test:
+treemap/semicolons/rows-split-with-a-directive-between] [fixture:
+treemap/semicolons/rows-kept-with-an-unclosed-directive-between] [test:
 treemap/semicolons/rows-kept-with-a-separator-after-an-ignored-semicolon]
 
 [fixture: semicolons/body-kept]
@@ -2202,6 +2222,8 @@ treemap/directives/leading]
 [fixture: treemap/directives/shortened]
 
 [fixture: treemap/directives/multiple]
+
+[fixture: treemap/directives/unclosed-directive-after-a-touching-one-spaced]
 
 [fixture: treemap/directives/multiline]
 

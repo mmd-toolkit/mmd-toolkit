@@ -11,6 +11,7 @@ import { findCommentEndInLine } from "./indentation-lines.ts"
 import type { MindmapLine } from "./mindmap-layout.ts"
 import {
   findIndentationSteps,
+  findLeadingDirectiveRun,
   findLeadingDirectiveRuns,
   findMindmapPrintedEnd,
   flattenMindmap,
@@ -148,13 +149,18 @@ function lineBlockRules(
     return steps.get(line) ?? 0
   }
 
-  const leadingRuns = findLeadingDirectiveRuns(source)
-  let shift = 0
-  for (const [line, run] of leadingRuns) {
-    // The indentation of an icon or a class line is no part of the Db.
-    if (line.type !== "MindmapNode") continue
-    shift = Math.max(shift, run.whitespaceAfter - rootWidth - stepOf(line))
+  /** How much deeper every line stands for the directives before a node. */
+  function shiftOf(runs: ReturnType<typeof findLeadingDirectiveRuns>): number {
+    let shift = 0
+    for (const [line, run] of runs) {
+      // The indentation of an icon or a class line is no part of the Db.
+      if (line.type !== "MindmapNode") continue
+      shift = Math.max(shift, run.whitespaceAfter - rootWidth - stepOf(line))
+    }
+    return shift
   }
+
+  const writtenRuns = findLeadingDirectiveRuns(source)
   // A root on the header line is printed on a line of its own, also where the
   // line of the header is kept (docs/mindmap.md, Root on header line). One
   // after a directive is a line that starts with a directive too: its line of
@@ -164,8 +170,8 @@ function lineBlockRules(
     findTokenStartingAt(source, diagram.range[0]),
     "the header keyword",
   )
-  const rootRun =
-    diagram.root === null ? undefined : leadingRuns.get(diagram.root)
+  const { root } = diagram
+  const rootRun = root === null ? undefined : writtenRuns.get(root)
   // A directive before the root may hold line breaks, and then the root itself
   // starts on a later line of the source.
   const rootStart = rootRun?.start ?? diagram.root?.range[0]
@@ -176,8 +182,8 @@ function lineBlockRules(
   // line is kept as written (docs/mindmap.md, Root on header line). The root
   // stays on it unless the nodes below would then not keep their steps beyond
   // the root: unless some stand there and the root does not already have the
-  // indentation that the printer gives it.
-  const { root } = diagram
+  // indentation that the printer gives it, as it is written and as the line
+  // prints it.
   const joinedRoot =
     root !== null && holdsJoiningRegion(source, keyword.range[1], root.range[1])
       ? root
@@ -187,8 +193,19 @@ function lineBlockRules(
     !(
       joinedRoot !== null &&
       (joinedRoot.children.length === 0 ||
-        joinedRoot.indent === rootWidth + shift)
+        (joinedRoot.indent === rootWidth + shiftOf(writtenRuns) &&
+          (rootRun?.widening ?? 0) === 0))
     )
+  // A root that leaves the header line starts its printed line, so its
+  // directives are spaced there as those of any line.
+  const leadingRuns =
+    movesRoot && root !== null && rootRun !== undefined
+      ? new Map(writtenRuns).set(
+          root,
+          findLeadingDirectiveRun(source, root, true)!,
+        )
+      : writtenRuns
+  const shift = shiftOf(leadingRuns)
   const rootLineStart =
     movesRoot && rootRun !== undefined ? keyword.range[1] : undefined
   const omittedRanges =

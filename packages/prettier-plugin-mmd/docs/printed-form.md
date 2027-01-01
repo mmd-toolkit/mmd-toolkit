@@ -1298,23 +1298,21 @@ as part of an HTML attribute (see
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-kept-unclosed-directive-on-opening-line]
 
-The following forms are decided too, and the formatter does not print them yet.
-Until it does, the document of the diagram type says what it prints.
-
-- In every diagram type, a directive between two statements on one line, or
-  between the header and a statement after it on its line, stands on a line of
-  its own: `C %%{init: {}}%% D` in an ER diagram is the three lines `C`,
+- In every diagram type, a closed directive between two statements on one line,
+  or between the header and a statement after it on its line, stands on a line
+  of its own where no directive that is not closed stands between the same two:
+  `C %%{init: {}}%% D` in an ER diagram is the three lines `C`,
   `%%{init: {}}%%`, and `D`. In a mindmap, a kanban board, and an ishikawa
   diagram, mermaid.js rejects such a line before the first node, so the
   directive stands at the start of the line of that node:
   `mindmap %%{init: {}}%% r` is the two lines `mindmap` and `%%{init: {}}%% r`.
   In a treemap, and in a treeView diagram read by indentation, the line of the
-  directive starts at the first column, since mermaid.js rejects an indented one
-  there. A directive sets options of the whole diagram, and on the line of a
-  statement it reads as a note on that statement. Rule 1 gives no form: Prettier
-  prints a block comment between two statements before the second in JavaScript
-  and after the first in CSS. The formatter prints it so in every diagram type
-  but treemap, treeView, and Venn diagrams (see
+  directive starts at the first column, since the formatter indents the rows and
+  mermaid.js rejects a directive that is indented before an indented row. A
+  directive sets options of the whole diagram, and on the line of a statement it
+  reads as a note on that statement. Rule 1 gives no form: Prettier prints a
+  block comment between two statements before the second in JavaScript and after
+  the first in CSS. The formatter prints it so in every diagram type (see
   [Directives between two statements](./compatibility.md#directives-between-two-statements)).
 - A direction written as `<` or `^` in the header of an agentflow diagram, whose
   word no example of an agentflow header writes, is printed as the word, as rule

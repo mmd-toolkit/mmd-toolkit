@@ -48,7 +48,8 @@ those denote characters, not backslashes in a diagram. See
 
 The exact `venn-beta` header stands at column one so the diagram is easy to
 find; ordinary header-line statements move to body lines, while attached
-fragments, directives and kept parts retain their relations.
+fragments and kept parts retain their relations, and a closed directive before
+such a statement stands on a line of its own (see [Directives](#directives)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`; the comment after the `;` that
@@ -1504,21 +1505,28 @@ gain a configured step before the first directive, on ordinary and kept lines
 alike, because every version that counts rejects the text without that step (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-On a header or statement line, a directive stays with the preceding text when
-the following statement moves to a new line; it then ends the line, and has one
-space before it, as
+A closed directive on a header or statement line, with no directive that is not
+closed between it and the following statement, stands on a line of its own when
+that statement moves to a new line, as
+[Directives between two statements](./compatibility.md#directives-between-two-statements)
+says, also where it touches that statement. Statements that stay together on a
+line keep the directives between them. A line that holds a `;` that stays also
+stays on the header line with the directive before its first statement, since no
+text of such a line moves to another line (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A directive
+that is not closed stays with the preceding text when the following statement
+moves, and so do the directives between the two; it then ends the line, and has
+one space before it, as
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
-says. If a directive touches the following statement, the line remains together
-to preserve that relation: removing a directive supplies no separator, so the
-touching relation between a directive and its neighbour decides what is read.
-Kanban moves the directive along only because the whitespace after a directive
-becomes node indentation there; a statement on a Venn header line has no such
-role. A semicolon-kept line also keeps its header attachment. The whitespace
-after the argument of a directive that is not closed is taken with it, also on a
-line that follows a protected comment gap, so it stays where text follows it on
-the line: `%%{x y text A t` keeps the space between `y` and `text`.
+says. The whitespace after its argument is taken with it, also on a line that
+follows a protected comment gap, so it stays where text follows it on the line:
+`%%{x y text A t` keeps the space between `y` and `text`.
 
-[fixture:
+[fixture: venn/directives/declaration-directive-touching-next] [fixture:
+venn/directives/directive-inside-a-group-kept] [fixture:
+venn/directives/header-directive-kept-line] [fixture:
+venn/directives/unclosed-directive-before-second-statement-on-line] [fixture:
+venn/directives/closed-directive-before-an-unclosed-one] [fixture:
 venn/directives/directive-unclosed-argument-space-after-percent-brace-comment]
 [corpus fixture: venn/db-indent-after-directive] [corpus fixture:
 venn/db-set-label-unclosed-directive-gap] [corpus fixture:
@@ -1584,7 +1592,8 @@ Output
 ([directives/directive-header-inline-output.mmd](../tests/fixtures/venn/directives/directive-header-inline-output.mmd)):
 
 ```mmd
-venn-beta %%{init: {}}%%
+venn-beta
+  %%{init: {}}%%
   set A
 ```
 

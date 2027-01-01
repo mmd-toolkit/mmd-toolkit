@@ -1,9 +1,11 @@
 import type { Doc } from "prettier"
+import { keepsDirectivesTouching } from "./gap.ts"
 import { lineEndOf, lineStartOf } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Range } from "@mmd-toolkit/ast"
 import type { Source } from "./source.ts"
 import {
+  findClosedDirectiveRangeStartingAt,
   findCommentLineEnds,
   findFirstIndex,
   findTriviaBetween,
@@ -167,9 +169,16 @@ export function placeLeadingDirectives(
 } {
   // Directives that touch each other take one space, which the indentation
   // before the first one gives up (docs/compatibility.md, Directives that touch
-  // each other).
+  // each other). One that is not closed would take the added space, and a
+  // second format would add another.
   const spaced = leading.gaps.map((gap, index) =>
-    index < leading.gaps.length - 1 && gap === 0 ? 1 : gap,
+    index < leading.gaps.length - 1 &&
+    gap === 0 &&
+    findClosedDirectiveRangeStartingAt(source, leading.directives[index][0]) !==
+      undefined &&
+    !keepsDirectivesTouching(source, leading.directives[index + 1][0])
+      ? 1
+      : gap,
   )
   const gaps = fitDirectiveGaps(spaced, column)
   const written = gaps.reduce((sum, gap) => sum + gap, 0)

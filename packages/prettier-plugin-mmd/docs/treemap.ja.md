@@ -76,11 +76,16 @@ mermaid.js は、それより深く字下げした行をセクションの子と
 one per line](#statements-one-per-line) を参照）。
 `treemap-beta "A;"`、改行、`"B": 1` は、`treemap` の次に、
 `"A;"` と `"B": 1` を 1 段下げて印字します。
-行を行（section と leaf）ごとに分けるときは、
-`treemap` の後のディレクティブは `treemap%%{a}%%`
-のようにヘッダーの行に残ります。
-残る行からセクションを移すときは、その前のディレクティブは行の先頭に来ます。
-その後ろの空白は、
+最初の行の前の閉じたディレクティブは、
+同じ 2 つの間に閉じていないディレクティブがなければ、
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+のとおり、ヘッダーとその行の間のそれだけの行に、接して置きます。
+閉じていないディレクティブは、その前に閉じたものがあれば一緒に、
+`treemap%%{wrap x` のようにヘッダーの行に残って後の改行を取り込み、
+そのすぐ後の行の字下げはなくなります。
+そのため、後の行が木の通りに読まれなくなる場合は、セクションを、
+前のディレクティブを行の先頭に付けて移します。
+ディレクティブの後ろの空白は、
 字下げより広くなる分を詰めます（[Directives](#directives) を参照）。
 
 [fixture: treemap/header/section-moved-before-a-root]
@@ -92,6 +97,16 @@ one per line](#statements-one-per-line) を参照）。
 [fixture: treemap/header/two-line-section-moved-with-tab-indentation]
 [fixture: treemap/header/directive-before-a-moved-section]
 [fixture: treemap/header/directive-before-a-moved-verbatim-section]
+[fixture: treemap/header/directives-before-a-moved-section]
+[fixture: treemap/header/unclosed-directive-before-a-moved-section]
+[fixture: treemap/header/unclosed-directive-before-a-section-of-one-line-moved]
+[fixture: treemap/header/unclosed-directive-before-a-section-with-a-child-kept]
+[fixture: treemap/header/closed-then-unclosed-directive-before-a-moved-section]
+[fixture: treemap/header/unclosed-then-closed-directive-before-a-section]
+[fixture: treemap/header/unclosed-closed-and-unclosed-directives-before-a-moved-section]
+[fixture: treemap/header/unclosed-directive-before-a-section-moved-with-tab-indentation]
+[fixture: treemap/header/closed-then-unclosed-directive-before-a-section-moved-with-tab-indentation]
+[fixture: treemap/header/unclosed-directive-before-a-section-and-an-accessibility-line]
 [fixture: treemap/header/section-moved-with-its-children]
 [fixture: treemap/header/section-moved-with-a-one-column-step]
 [fixture: treemap/header/section-kept-with-written-spaces]
@@ -277,7 +292,7 @@ mermaid.js は、
 2 行にすると、`"style:#x;"` の `;` が無視されます。
 このように分けられない、残る `;` がある行に、section か leaf と、
 ほかの文が並ぶときは、本体は書かれたまま残ります。
-行の 2 つの項目の間にディレクティブがある場合と、
+行の 2 つの項目の間に閉じていないディレクティブがある場合と、
 mermaid.js が無視する `;` の後に U+2028 か U+2029 がある場合も同じです。
 すでにコロンの形に変えた説明ブロックは別です（詳しくは、
 [セミコロン](#semicolons)を参照）。
@@ -285,7 +300,8 @@ mermaid.js が無視する `;` の後に U+2028 か U+2029 がある場合も同
 [fixture: treemap/semicolons/rows-split]
 [fixture: treemap/semicolons/rows-kept-where-a-split-drops-another]
 [fixture: treemap/semicolons/rows-split-before-a-comment-semicolon]
-[fixture: treemap/semicolons/rows-kept-with-a-directive-between]
+[fixture: treemap/semicolons/rows-split-with-a-directive-between]
+[fixture: treemap/semicolons/rows-kept-with-an-unclosed-directive-between]
 [test: treemap/semicolons/rows-kept-with-a-separator-after-an-ignored-semicolon]
 
 [fixture: semicolons/body-kept]
@@ -2380,6 +2396,8 @@ mermaid.js は、
 [fixture: treemap/directives/shortened]
 
 [fixture: treemap/directives/multiple]
+
+[fixture: treemap/directives/unclosed-directive-after-a-touching-one-spaced]
 
 [fixture: treemap/directives/multiline]
 

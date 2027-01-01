@@ -1410,6 +1410,8 @@ SVG が変わります。
 
 [fixture: treeview/statements-one-per-line/review159-split-directives-touching]
 
+[fixture: treeview/statements-one-per-line/touching-directives-between-rows-stay-touching]
+
 [fixture: treeview/statements-one-per-line/review159-split-directives-spaced]
 
 [fixture: treeview/statements-one-per-line/review159-split-directives-three]
@@ -1448,15 +1450,26 @@ SVG が変わります。
 値が持つコメント領域はその値に保ち、
 その前でノードの間から移すディレクティブは独立した行に置きます。
 字下げモードでは、前置のディレクティブをノードとともに置く既存の配置を保ちます。
-字下げモードでは、
-整形が分ける単位の隙間のディレクティブを後ろの単位と一緒に動かし、
-右側の接触か間隔を残し、左側の接触は切ります。
-罫線モードでは、分けた隙間から出るディレクティブは、第 1 列の単独の行に置き、
-字下げモードのように次の単位の前置部分に接しては置きません。
-前置部分がディレクティブをまたぐと、
+整形が分ける単位の隙間にある閉じたディレクティブは、どちらのモードでも、
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+のとおり、第 1 列の単独の行に置きます。
+次の単位の前置部分には接しては置きません。
+罫線モードでは、前置部分がディレクティブをまたぐと、
 [Branch prefixes](#branch-prefixes) により本文全体が書かれたまま残り、
 以後の整形で木が描き直されなくなるからです。
 ディレクティブと前置部分の間に空白を置くと、mermaid.js は別の図を描きます。
+その隙間の後ろに閉じていないディレクティブがあると、
+それは続くテキストを取り込みます。
+字下げモードでは、ディレクティブを次の単位の行の始まりに、その深さで印字します。
+罫線モードでは、ディレクティブだけの行に接して並べます。
+間の空白が次の単位の枝を字下げするためです。
+
+[fixture: treeview/statements-one-per-line/directive-before-an-unclosed-one-moves-with-the-node]
+
+[fixture: treeview/statements-one-per-line/box-directive-before-an-unclosed-one-touches]
+[fixture: treeview/statements-one-per-line/box-directive-before-an-unclosed-one-and-a-carried-run]
+[fixture: treeview/statements-one-per-line/touching-directives-before-an-unclosed-one-stay-touching]
+[fixture: treeview/statements-one-per-line/box-touching-directives-before-an-unclosed-one-stay-touching]
 
 [fixture: treeview/statements-one-per-line/review159-split-directive-selected-semicolon]
 
@@ -3241,7 +3254,6 @@ mermaid.js はディレクティブを除き、両側のテキストをつなげ
 ただし、
 [1 行に 1 文](#statements-one-per-line)
 に従って新しく作るディレクティブだけの行へ移すディレクティブの間は例外です。
-単位を行に分けるときは次の単位に付け、右の境界を保ちます。
 独立したディレクティブは第 1 列です。
 ただし、[Comments](#comments) が字下げするものは除きます。
 行頭の字下げ単位では、後ろの隙間を収まるだけ残し、超過を最後の隙間から短くし、

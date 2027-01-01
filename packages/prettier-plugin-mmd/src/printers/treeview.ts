@@ -332,6 +332,7 @@ export function printTreeview(
             source,
             lines[index - 1].item,
             lines[index - 1].range[1],
+            line.range[0],
           )
     return rangesAroundDirectiveCommentLines(source, start, line.range[0])
   })
@@ -425,6 +426,7 @@ export function printTreeview(
           ? line.range[1]
           : findLayoutEnd(layouts.get(line)!),
       holdsStatements: () => false,
+      keepsUnclosedDirectivesWithNext: !boxMode,
       isDroppedAtTopLevel: () => false,
       // The drawing of a box stands between the tokens of a block where
       // the box keeps the characters between the keyword and the brace; the

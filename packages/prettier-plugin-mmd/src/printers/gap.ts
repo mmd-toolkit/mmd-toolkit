@@ -49,7 +49,12 @@ import {
   holdsErasedClick,
   needsSpaceAfterName,
 } from "./agentflow-layout.ts"
-import { appendItems, readOnce, readOnceEach } from "./collections.ts"
+import {
+  appendItems,
+  findNodes,
+  readOnce,
+  readOnceEach,
+} from "./collections.ts"
 import { classContinuesOnNextLine } from "./requirement-layout.ts"
 import { treeviewStatementRead } from "./treeview.ts"
 import { isKeywordWord } from "./timeline-layout.ts"
@@ -58,6 +63,7 @@ import {
   collectValueNodes,
   toAsciiLowerCase,
   walk,
+  isLineBreak,
 } from "./layout.ts"
 import type { GapRule } from "./atoms.ts"
 import type {
@@ -76,12 +82,12 @@ import {
   findCoveringRange,
   findClosedDirectiveRangeEndingAt,
   findClosedDirectiveRangeStartingAt,
+  findDirectiveStartingAt,
   findCommentEndingAt,
   findDirectiveEndingAt,
   findDirectiveRangeStartingAt,
   findDirectiveRangesBetween,
   findHiddenFormEndingAt,
-  findDirectiveStartingAt,
   findHiddenFormStartingAt,
   findFirstIndex,
   findStructuralTokenEndingBefore,
@@ -106,6 +112,7 @@ import {
   textRead,
   findStructuralToken,
   indexOutsideDirectives,
+  skipBlanks,
   skipBlanksAndDirectives,
 } from "./source.ts"
 
@@ -434,7 +441,7 @@ export function readGap(
   keepsSeparators: boolean,
   options: {
     readonly endsText?: boolean
-    readonly keepsInlineDirectivesWithPrevious?: boolean
+    readonly keepsInlineDirectivesWithPrevious?: boolean | "unclosed"
     readonly dropsSeparatorsBeforeComments?: boolean
     /**
      * Whether a block comment at the start of the line of what follows the gap
@@ -1062,6 +1069,20 @@ function indentationBefore(source: Source, line: ScannedLine): string {
 }
 
 /**
+ * Whether `item`, before a statement on the line of the one before it, stays on
+ * the line of that one when the two go to lines of their own, by
+ * `BlockRules.keepsInlineDirectivesWithPrevious`.
+ */
+export function staysOnPreviousLine(
+  item: GapItem,
+  keepsInlineDirectivesWithPrevious: boolean | "unclosed",
+): boolean {
+  return keepsInlineDirectivesWithPrevious === "unclosed"
+    ? isUnclosedDirective(item)
+    : keepsInlineDirectivesWithPrevious && item.type === "Directive"
+}
+
+/**
  * A gap within one line, such as between two statements written on the same
  * line: the items after its last `;` stand with the thing after the gap, the
  * others with the thing before it.
@@ -1070,13 +1091,14 @@ function readSingleLine(
   source: Source,
   line: ScannedLine,
   endsText: boolean,
-  keepsInlineDirectivesWithPrevious: boolean,
+  keepsInlineDirectivesWithPrevious: boolean | "unclosed",
   dropsSeparatorsBeforeComments: boolean,
   spacesLeadingComment: boolean,
 ): Gap {
-  const lastDirective = keepsInlineDirectivesWithPrevious
-    ? line.parts.findLastIndex((part) => part.item.type === "Directive") + 1
-    : 0
+  const lastDirective =
+    line.parts.findLastIndex(({ item }) =>
+      staysOnPreviousLine(item, keepsInlineDirectivesWithPrevious),
+    ) + 1
   const split = endsText
     ? line.parts.length
     : Math.max(line.afterLastSeparator, lastDirective)
@@ -1820,7 +1842,56 @@ export function takesSpaceBetweenDirectives(
   return (
     findClosedDirectiveRangeStartingAt(source, offset) !== undefined &&
     findPreviousTouchingDirective(source, offset) !== undefined &&
+    !keepsDirectivesTouching(source, offset) &&
     isSpacedRun(source, offset, apart)
+  )
+}
+
+/** Where the nodes of a treeView start, at every level. */
+const findTreeviewNodeStarts = readOnce(
+  (diagram) =>
+    new Set(
+      findNodes(diagram, ({ type }) => type === "TreeviewNode").map(
+        ({ range }) => range[0],
+      ),
+    ),
+)
+
+/**
+ * Whether the directive at `offset` touches a closed one and no space is added
+ * between them, since a treeView would count it in the indentation of a row
+ * (docs/compatibility.md, Directives that touch each other): before a directive
+ * that is not closed, which takes the row after it, on a line of only
+ * directives, and between a name in quotes, a class, or an icon and the next
+ * row, a comment, or the end of the line. A name without quotes, an annotation,
+ * and a title take the space as their own text, and so does the inside of a
+ * statement.
+ */
+export function keepsDirectivesTouching(
+  source: Source,
+  offset: number,
+): boolean {
+  const { body } = source.root
+  if (
+    body.type !== "TreeviewDiagram" ||
+    findDirectiveStartingAt(source, offset) === undefined ||
+    findPreviousTouchingDirective(source, offset) === undefined
+  )
+    return false
+  const end = skipBlanksAndDirectives(source, offset)
+  if (findDirectiveStartingAt(source, end) !== undefined) return true
+  const endsLine =
+    end === source.text.length ||
+    isLineBreak(source.text[end]) ||
+    findTriviaAt(source, end)?.type === "Comment"
+  const start = findWordEndBefore(source, offset)
+  if (start === 0 || isLineBreak(source.text[start - 1])) return endsLine
+  return (
+    findTokenEndingBefore(source, skipBlanks(source, start, offset))?.type !==
+      "RawText" &&
+    (endsLine ||
+      findStatementBefore(body, end + 1)?.range[0] === end ||
+      findTreeviewNodeStarts(body).has(end))
   )
 }
 
@@ -1870,6 +1941,7 @@ function takesSpaceInRun(
   joined: JoinedRun | undefined,
 ): boolean {
   const previous = findPreviousDirectiveOfRun(source, offset)
+  if (keepsDirectivesTouching(source, offset)) return false
   if (keepsWritten && previous !== undefined && previous[1] < offset)
     return true
   if (joined !== undefined)
@@ -3873,6 +3945,7 @@ export function printAbsentItems(
     if (
       !item.isSemicolon &&
       !endsWithTaken &&
+      !keepsDirectivesTouching(source, item.range[0]) &&
       (rule === "after"
         ? printedDirective
         : (apart && (spacesEach || !spaced)) ||
@@ -4656,7 +4729,11 @@ function printBracedDirectives(
   for (const item of items) {
     const before = source.text.slice(previousEnd, item.range[0])
     if (!dropsSeparators && includesLineSeparator(before)) doc.push(before)
-    else if (doc.length > 0 && !isWhitespace(source.text[previousEnd - 1]))
+    else if (
+      doc.length > 0 &&
+      !isWhitespace(source.text[previousEnd - 1]) &&
+      !keepsDirectivesTouching(source, item.range[0])
+    )
       doc.push(" ")
     doc.push(item.doc)
     previousEnd = item.range[1]

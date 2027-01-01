@@ -10,4 +10,5 @@ statement after it, so that it stayed before the text it was written before, but
 on the line of that statement it reads as a note on it, though a directive sets
 options of the whole diagram. It now stands alone before that statement, and
 stays where the statements of the line stay together, as on a `gantt` line that
-holds a `;`.
+holds a `;`, or before a directive that is not closed in a `treemap`, `venn`, or
+indented `treeView` diagram.

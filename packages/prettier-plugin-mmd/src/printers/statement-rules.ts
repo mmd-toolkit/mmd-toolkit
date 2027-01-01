@@ -13,7 +13,11 @@ import {
   replaceInAtoms,
   spansLinesThatCannotJoin,
 } from "./layout.ts"
-import { takesSpaceAtLineEnd, takesSpaceBetweenDirectives } from "./gap.ts"
+import {
+  keepsDirectivesTouching,
+  takesSpaceAtLineEnd,
+  takesSpaceBetweenDirectives,
+} from "./gap.ts"
 import type { StyleReading } from "./style-text.ts"
 import {
   endsStyle,
@@ -1974,7 +1978,8 @@ export function leadingBlankEdits(
       offset < end &&
       !blanks.some((range) => range[0] === offset) &&
       !isWhitespace(source.text.charAt(offset)) &&
-      !standsAgainst(source, offset)
+      !standsAgainst(source, offset) &&
+      !keepsDirectivesTouching(source, offset)
     )
       edits.push({ range: [offset, offset], replacement: " " })
   }

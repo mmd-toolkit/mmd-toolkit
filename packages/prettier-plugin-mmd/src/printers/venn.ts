@@ -208,7 +208,7 @@ function blockRules(
         readsIndentationAfterTitle(source, last.value, last.range[1])
       )
     },
-    keepsInlineDirectivesWithPrevious: true,
+    keepsInlineDirectivesWithPrevious: "unclosed",
     keepsTrailingWhitespaceInKeptTrivia: true,
     // A statement before a gap that stays as written is printed without the
     // `;` that is dropped, so the gap leaves it out too: the whitespace beside

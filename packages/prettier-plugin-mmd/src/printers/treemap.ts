@@ -1,4 +1,5 @@
 import type { AstPath, Doc, ParserOptions } from "prettier"
+import { builders } from "prettier/doc"
 import type { Range, TreemapBodyItem } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
@@ -19,16 +20,13 @@ import { expectToken, layoutKeywordHeader } from "./layout.ts"
 import { placeLeadingDirectives } from "./indentation-lines.ts"
 import { printAsWritten, significantIndentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
-import {
-  findTokenStartingAt,
-  findTriviaBetween,
-  holdsRemoved,
-} from "./source.ts"
+import { findTokenStartingAt, findTriviaBetween } from "./source.ts"
 import {
   findTreemapPrintedEnd,
   hasTrailingIndentation,
   layoutTreemapStatement,
   treemapLines,
+  treemapDirectivesWithPrevious,
   treemapPrintedDepth,
   treemapRelocatedWhitespaceStart,
   treemapStatementRange,
@@ -129,11 +127,12 @@ export function printTreemap(
             keptWithJoinedLines.verbatim.has(
               lineStartOf(source, treemapStatementRange(item)[0]),
             ) ||
-            // A directive between two rows of a line takes the whitespace
-            // after it, which is the indentation of the second row.
+            // A directive that is not closed between two rows of a line takes
+            // the whitespace after its argument, which is the indentation of
+            // the second row.
             ((other.type === "TreemapSection" ||
               other.type === "TreemapLeaf") &&
-              holdsRemoved(
+              findTriviaBetween(
                 source,
                 Math.min(
                   treemapStatementRange(item)[1],
@@ -143,7 +142,7 @@ export function printTreemap(
                   treemapStatementRange(item)[0],
                   treemapStatementRange(other)[0],
                 ),
-              ))),
+              ).some(isUnclosedDirective))),
       ),
   )
   // A description line kept as written can supply the next row's indentation
@@ -167,8 +166,27 @@ export function printTreemap(
     (line) =>
       significantIndentationOf(options, treemapPrintedDepth(source, line)),
   )
+  // Closed directives before a moved section stand on a line of their own, as
+  // other directives between the header and a statement do. They touch each
+  // other, since mermaid.js rejects a space between them before an indented
+  // row. One that is not closed takes what follows it, and moves with the
+  // section (docs/treemap.md, Header).
+  const headerDirectives = movesFirstSection
+    ? findTriviaBetween(
+        source,
+        keyword.range[1],
+        treemapStatementRange(lines[0].statements[0])[0],
+      )
+    : []
+  const ownLineDirectives = headerDirectives.every(
+    (item) => item.type === "Directive" && item.closed,
+  )
+    ? headerDirectives
+    : []
   const movedLine = movesFirstSection
-    ? withLeadingDirectives(source, lines[0], keyword.range[1])
+    ? ownLineDirectives.length > 0
+      ? lines[0]
+      : withLeadingDirectives(source, lines[0], keyword.range[1])
     : undefined
   if (movedLine !== undefined) lines = [movedLine, ...lines.slice(1)]
   // A moved line starts at its text, so that the whitespace written before it
@@ -201,6 +219,7 @@ export function printTreemap(
             source,
             lines[index - 1].statements.at(-1)!,
             lines[index - 1].range[1],
+            line.range[0],
             keptWithJoinedLines,
           )
     return rangesAroundDirectiveCommentLines(source, start, line.range[0])
@@ -290,17 +309,26 @@ export function printTreemap(
       joiningRegionsPrintedAsWritten: true,
       keepsWhitespaceLineAfterComment: false,
       keepsDirectiveLinesUnindented: false,
-      keepsInlineDirectivesWithPrevious: true,
+      keepsInlineDirectivesWithPrevious: treemapDirectivesWithPrevious,
       keepsTrailingWhitespaceInKeptTrivia: true,
       writtenIndentationOf: (line) => placements.get(line)!.indentation,
       keptIndentationOf: (line) => placements.get(line)!.indentation,
     },
   )
+  const keywordLine = printAtoms(source, layoutKeywordHeader(source, keyword), {
+    statement: "",
+    continuation: "",
+  }).doc
   const header = openingLine(
-    printAtoms(source, layoutKeywordHeader(source, keyword), {
-      statement: "",
-      continuation: "",
-    }).doc,
+    ownLineDirectives.length > 0
+      ? [
+          keywordLine,
+          builders.hardline,
+          ownLineDirectives.map((directive) =>
+            printAsWritten(source, ...directive.range),
+          ),
+        ]
+      : keywordLine,
     block,
     false,
   )

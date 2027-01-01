@@ -52,8 +52,9 @@ mermaid.js の読み方を保ち、Db が同じ複数の形から選ぶ場合は
 ### Header
 
 正確な `venn-beta` ヘッダーを1列目に置き、図の始まりを見つけやすくします。
-通常のヘッダー行の文は本文の行へ移し、接する断片、ディレクティブ、
-保持部分の関係は保ちます。
+通常のヘッダー行の文は本文の行へ移し、接する断片と保持部分の関係は保ちます。
+そうした文の前の閉じたディレクティブは、
+独立した行に置きます（[Directives](#directives) を参照）。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、
 行の中で何かの後に続くコメントの前の空白とタブを、空白 1 つにします。
 Prettier は `x = 1;   // c` を `x = 1; // c` と印字します。
@@ -1649,24 +1650,32 @@ venn-beta
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
-ヘッダーや文の行では、
-後の文を別の行へ移すときもディレクティブを前のテキストと同じ行に保ちます。
+ヘッダー行か文の行の閉じたディレクティブは、
+後の文との間に閉じていないディレクティブがなければ、その文を別の行へ移すとき、
+[2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
+のとおり、独立した行に置きます。
+後の文に接していても同じです。
+まとまって 1 行に残る文の間のディレクティブはそこに残ります。
+残る `;` を持つ行は、最初の文の前のディレクティブとともに、
+ヘッダーの行にも残ります。
+そうした行のテキストは別の行へ移さないためです（詳しくは
+[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
+閉じていないディレクティブは、前のテキストとの間にあるディレクティブとともに、
+後の文を別の行へ移すときも前のテキストと同じ行に残ります。
 そのディレクティブは行を終えるので、
 前に空白 1 つを置きます（詳しくは
 [行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
 を参照）。
-後の文に接するディレクティブがある場合は、接触関係を保つため行を分けません。
-ディレクティブは区切りを与えずに除かれるので、
-ディレクティブと隣のテキストの接触関係が読みを決めるためです。
-kanban がディレクティブごと移すのは、
-ディレクティブの後ろの空白がそこでは節点の字下げになるためで、
-Venn のヘッダー行の文にはその役割がありません。
-セミコロンを保持する行もヘッダーとの関係を保ちます。
-閉じていないディレクティブの引数の後の空白は、
-保護するコメントの隙間に続く行でもディレクティブとともに取り込まれるため、
+引数の後の空白はディレクティブとともに取り込まれます。
+保護するコメントの隙間に続く行でも同じなので、
 同じ行で後ろにテキストが続くときは、そのまま保ちます。
 `%%{x y text A t` では `y` と `text` の間の空白を保ちます。
 
+[fixture: venn/directives/declaration-directive-touching-next]
+[fixture: venn/directives/directive-inside-a-group-kept]
+[fixture: venn/directives/header-directive-kept-line]
+[fixture: venn/directives/unclosed-directive-before-second-statement-on-line]
+[fixture: venn/directives/closed-directive-before-an-unclosed-one]
 [fixture: venn/directives/directive-unclosed-argument-space-after-percent-brace-comment]
 [corpus fixture: venn/db-indent-after-directive]
 [corpus fixture: venn/db-set-label-unclosed-directive-gap]
@@ -1734,7 +1743,8 @@ venn-beta
 ([directives/directive-header-inline-output.mmd](../tests/fixtures/venn/directives/directive-header-inline-output.mmd)):
 
 ```mmd
-venn-beta %%{init: {}}%%
+venn-beta
+  %%{init: {}}%%
   set A
 ```
 

@@ -13,6 +13,7 @@ import {
   treeviewBoxCharacters,
   treeviewBranchCharacters,
 } from "./treeview-characters.ts"
+import { isUnclosedDirective } from "./gap.ts"
 import { walk } from "./layout.ts"
 import { lineStartOf } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
@@ -23,6 +24,7 @@ import {
   isLineSeparator,
   isSpaceOrTab,
   isWhitespace,
+  mergeRanges,
   skipRemoved,
   textRead,
 } from "./source.ts"
@@ -30,6 +32,7 @@ import type { TreeviewLine, TreeviewPhysicalLine } from "./treeview-layout.ts"
 import {
   isTreeviewCommonStatement,
   treeviewPhysicalLines,
+  treeviewStatementRange,
 } from "./treeview-layout.ts"
 
 /** A complete box plan is selected before any source structure is replaced. */
@@ -613,6 +616,28 @@ export function planTreeviewBox(
       ])
     previous = item.type === "TreeviewNode" ? { line, node: item } : undefined
   }
+  // Directives that leave the line of the statement before them for a line of
+  // their own touch each other where the last of them is not closed: it takes
+  // the line break, so whitespace between them would indent the branch of the
+  // next statement (docs/treeview.md, Statements one per line).
+  for (const [index, line] of lines.slice(1).entries()) {
+    const previousEnd = treeviewStatementRange(lines[index].item)[1]
+    const directives = findTriviaBetween(
+      source,
+      previousEnd,
+      treeviewStatementRange(line.item)[0],
+    ).filter((item) => item.type === "Directive")
+    const last = directives.at(-1)
+    if (
+      last === undefined ||
+      !isUnclosedDirective(last) ||
+      lineStartOf(source, last.range[0]) !==
+        lineStartOf(source, previousEnd - 1)
+    )
+      continue
+    for (const [at, directive] of directives.slice(1).entries())
+      relocated.push([directives[at].range[1], directive.range[0]])
+  }
   return {
     kind: "drawn",
     indented: onlySelectors && !needsSelector,
@@ -624,7 +649,8 @@ export function planTreeviewBox(
       .filter((form) => !keptSelectors.has(form))
       .map((form) => form.range)
       .sort((a, b) => a[0] - b[0]),
-    relocated,
+    // Both kinds of ranges above are searched as one list in source order.
+    relocated: mergeRanges(relocated),
     joinedAnnotations,
     keptOpenerGaps,
   }
