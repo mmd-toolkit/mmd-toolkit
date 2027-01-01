@@ -64,6 +64,7 @@ import type { ItemRun } from "./gap.ts"
 import {
   endsEntityName,
   findCommentAfter,
+  holdsIgnoredSemicolon,
   isBeforeHeadingSuffix,
   isDroppedSemicolon,
   isIgnoredByLineRule,
@@ -348,15 +349,31 @@ export function layoutContainerHeader(
       const suffixStart = findSuffixStart(source, node, name)
       nameEnd = suffixStart
       // mermaid.js trims the whitespace before the suffix, so the `[` or `@{`
-      // touches what the name needs (see `findRequiredNameEnd`), unless the
-      // name holds a directive or a comment. The character that leaves a click
-      // context stays as written, also a physical LF (diagrams/agentflow.md,
-      // Names, strings, and click text; docs/agentflow.md, Names and
-      // headings).
+      // touches what the name needs (see `findRequiredNameEnd`). It removes
+      // the directives first, so that those of a name are looked past, and
+      // the ones that end it stand as they do after a name of one part. A name
+      // that holds a directive and has an ignored `;` before the suffix stays
+      // as written. The character that leaves a click context stays as
+      // written, also a physical LF (diagrams/agentflow.md, Names, strings,
+      // and click text; docs/agentflow.md, Names and headings).
       if (
         findTriviaBetween(source, name.range[0], name.range[1]).length === 0
       ) {
         nameEnd = findRequiredNameEnd(source, name, suffixStart)
+        touchUnlessTrivia(source, nameEnd, suffixStart, rules)
+      } else if (!holdsIgnoredSemicolon(source, name.range[0], suffixStart)) {
+        let written = suffixStart
+        while (written > nameStart && isWhitespace(source.text[written - 1]))
+          written--
+        const ending = findEndingDirectives(source, nameStart, written)
+        // A space printed before a directive can stand for one that is needed.
+        nameEnd = findRequiredNameEnd(
+          source,
+          name,
+          suffixStart,
+          readNameGap(source, textEnd),
+        )
+        endingDirectives = ending.filter((atom) => atom.start >= nameEnd)
         touchUnlessTrivia(source, nameEnd, suffixStart, rules)
       }
     }
@@ -804,17 +821,27 @@ export function needsSpaceAfterName(
 
 /**
  * Whether the spaces and tabs after the text of `name` are no part of it where
- * it ends its line: not where it needs whitespace there, holds a directive, or
- * ends with a keyword that takes them (docs/agentflow.md, Names and headings).
+ * it ends its line: not where it needs whitespace there or ends with a keyword
+ * that takes them, which is read without the directives, and not where a name
+ * that holds a directive ends, at `end`, with an ignored `;` that those spaces
+ * follow (docs/agentflow.md, Names and headings).
  */
-function takesNoSpaceAtLineEnd(source: Source, name: AgentflowName): boolean {
+function takesNoSpaceAtLineEnd(
+  source: Source,
+  name: AgentflowName,
+  end: number,
+): boolean {
   const textEnd = findNameTextEnd(source, ...name.range)
   const { needsText, endsInClick } = readNameNeeds(source, name, textEnd)
+  const last = trimSpacesAndTabsBefore(source, textEnd, end) - 1
   return (
     !needsText &&
     !endsInClick &&
-    findTriviaBetween(source, ...name.range).length === 0 &&
-    !endsWithSpaceTakingKeyword(source.text.slice(name.range[0], textEnd))
+    !endsWithSpaceTakingKeyword(textRead(source, name.range[0], textEnd)) &&
+    !(
+      source.ignoredSemicolons.has(last) &&
+      findTriviaBetween(source, ...name.range).length > 0
+    )
   )
 }
 
@@ -861,7 +888,7 @@ function findTrimmedNameEnd(
     following?.type === "Directive" ||
     findTriviaBetween(source, name.range[0], textEnd).at(-1)?.range[1] ===
       textEnd ||
-    (endsLine && takesNoSpaceAtLineEnd(source, name))
+    (endsLine && takesNoSpaceAtLineEnd(source, name, end))
   if (
     !isLeftOut ||
     (keepsSeparatorAt(source, semicolon) && endsEntityName(source, textEnd))

@@ -332,9 +332,17 @@ mermaid.js がそこの空白を trim するからです。
 `flow F "" G [T]` は `flow F "" G["T"]` に、
 `flow F "" [T]` は `flow F ""["T"]` に、
 `connector I "" J @{ a: 1 }` は `connector I "" J@{ a: 1 }` になります。
-ディレクティブやコメントを持つ名前は、[ディレクティブ](#directives)のとおり、
-その空白を残します。
-ほかの名前では、その空白のうち、mermaid.js が名前を読むのに要るものを残します。
+mermaid.js はディレクティブを取り除いてから行を読むので、
+ディレクティブを持つ名前も同じに印字します。
+`connector I "" %%{a}%% J  [T]` は `connector I "" %%{a}%% J["T"]` になります。
+そういう名前の末尾のディレクティブは、
+[ディレクティブ](#directives)のとおりに置きます。
+`connector I "" J  %%{a}%%  @{ a: 1 }` は `connector I "" J %%{a}%% @{ a: 1 }`
+になります。
+ディレクティブを持つ名前で、
+`[` か `@{` の前に行の規則が無視する `;` があるものは、書かれたまま残します。
+書かれたまま残さない名前では、その空白のうち、
+mermaid.js が名前を読むのに要るものを残します。
 click の id を終わらせる文字と、
 名前にほかのテキストがないときの 1 文字です（名前にはテキストが要ります）。
 そのため `connector click F  [T]` は `connector click F ["T"]` に、
@@ -369,6 +377,8 @@ mermaid.js はディレクティブと行の規則が無視する `;` を読み�
 を参照）。
 
 [fixture: names-and-headings/name-heading-multi-part-suffix-touches]
+[fixture: names-and-headings/name-heading-directive-name-before-title]
+[fixture: names-and-headings/name-heading-directive-name-before-data]
 [fixture: names-and-headings/name-heading-multi-part-click-id-and-directive-apart]
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
 [fixture: names-and-headings/name-heading-click-id-spaces]
@@ -400,15 +410,15 @@ mermaid.js はディレクティブと行の規則が無視する `;` を読み�
 
 ディレクティブの前と、印字する行の終わりでは、
 複数の部分からなる名前のテキストの後のスペースとタブを除きます。
-名前がディレクティブを持たず、テキストがあり、click の id で終わらないときです。
+名前にテキストがあり、click の id で終わらないときです。
 間に、印字で落とす `;` があっても同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の形で、
 mermaid.js もそこの空白を削ります。
 `connector I click F x ;%%{x}%%` は `connector I click F x %%{x}%%` と、
 `connector I click F x ;` は `connector I click F x` と印字し、
 どちらも `;` がないときと同じです。
-印字する行の終わりでは、`end` か `global` で終わる名前は、
-下に述べるとおり空白を残します。
+印字する行の終わりでは、キーワードの `end` か `global` で終わる名前も、
+下に述べるとおり空白を落とします。
 click の id で終わる名前と、ほかにテキストのない名前は、
 mermaid.js が読むのに要る分だけを残します。
 次の行が `B` のとき、
@@ -787,13 +797,15 @@ flowchart もノードの `@{` を名前に接して印字します。
 mermaid.js の文書ではデータブロックの `@{` を、
 前の id やタイトルに接して書いています
 ([`create["create_issue"]@{ ... }`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/agentflow.md#L290))。
-ディレクティブを含む名前は、上に書いたとおり書かれたまま残します。
+ディレクティブを含む名前は、上に書いたとおり、
+`@{` の前でも `[` の前と同じに印字します。
 名前に接する `%%` は名前の一部でコメントではないので、
 `@{` はその名前にも接します（`connector C%% c  @{ a: 1 }` は
 `connector C%% c@{ a: 1 }` と印字します）。
 
 [fixture: names-and-headings/heading-data-touches-name]
 [fixture: names-and-headings/heading-percent-text-trailing-dropped]
+[fixture: names-and-headings/name-heading-directive-name-before-data]
 [test: agentflow: U+2029 between a connector name and its data block]
 
 見出しのタイトルかデータブロックのすぐ前にある、行の規則が無視する `;` は、
@@ -866,9 +878,15 @@ names-and-headings/title-after-spaced-ignored-semicolon-after-directive]
 `;B` の順のテキストでは、U+2028 の後の空白 2 つを落とします。
 単語の間にディレクティブを持つ名前は、
 末尾のディレクティブの手前まで書かれたまま残します。
-ただし、最後の単語がキーワードの `end` か `global` のときは、
+ただし行末の空白とタブは除きます。
+mermaid.js はその空白なしに名前を読むので、通常の名前の後と同じく落とし、
+`connector I %%{a}%% x` の後に空白が 2 つ続くときは、
+`connector I %%{a}%% x` に印字します。
+最後の単語がキーワードの `end` か `global` のときも、
 その後のスペースとタブを落とします。
 `connector I %%{x}%% end  %% c` は `connector I %%{x}%% end%% c` と印字します。
+空白の前にある無視される `;` が残るときは、
+空白を残します（詳しくは [行を保つ](#kept-lines) を参照）。
 末尾のディレクティブは、
 単位の後のディレクティブと同じように置きます（詳しくは
 [行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
@@ -891,6 +909,7 @@ names-and-headings/title-after-spaced-ignored-semicolon-after-directive]
 `flow F%% style:#x %%{init: {}}%%` に印字します。
 `;` の後がタブのときと、`;` の前に空白があるときも同じです。
 
+[fixture: names-and-headings/name-heading-directive-name-line-end-spaces]
 [test: agentflow: U+2028 and spaces at the end of a flow name]
 [test: agentflow: U+2029 and spaces at the end of a connector name]
 [test: agentflow: U+2028 ending a connector name at the end of the text]

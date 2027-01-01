@@ -301,37 +301,45 @@ Where the name ends otherwise, the `[` of the title and the `@{` of a data block
 touch it, as they touch a name of one part, since mermaid.js trims the
 whitespace there: `flow F "" G [T]` is printed `flow F "" G["T"]`,
 `flow F "" [T]` is printed `flow F ""["T"]`, and `connector I "" J @{ a: 1 }` is
-printed `connector I "" J@{ a: 1 }`. A name that holds a directive or a comment
-keeps that whitespace, as under [Directives](#directives). In the other names,
-what mermaid.js needs to read the name stays of it: the character that ends a
-click id, and one character where the name has no other text, since a name needs
-one. So `connector click F  [T]` is printed `connector click F ["T"]`, and
-`connector ""  [T]` is printed `connector "" ["T"]`. Where a name of several
-parts ends the heading and a directive or a `;` follows its text on a line
-without a comment, count the whitespace on the printed line as mermaid.js reads
-it. It skips directives and the `;` that the line rule ignores. The spaces that
-the printer writes before directives, ignored `;`, and separators stand for the
-characters that the name still needs where they are at least as many and the
-first of those characters is a space or tab, whatever the later ones are: in
-`connector click "" %%{x}%%`, a no-break space, and `%%{y}%%;`, the no-break
-space is printed as a space. Spaces and tabs trimmed at the end of the line do
-not count. The name keeps the other characters it needs in the order they were
-written. So `connector ""  %%{init: {}}%% ;` is printed
-`connector "" %%{init: {}}%%`, and `connector click "" %%{init: {}}%% ;`, which
-needs two, is printed `connector click "" %%{init: {}}%%` followed by one space.
-Without it mermaid.js rejects the text. At the end of the input, when the
-printer drops the `;` of `connector click F ;`, it prints `connector click F`
-because the end of the input ends the id. When the `;` stays as a separator, the
-space stays too, as in `A --> click;connector click F ;`. Where the line rule
-ignores the final `;` and it stays on the line, the result is
-`connector click F;`. Where a statement follows, one space stays to end the id.
-A no-break space before the first directive stays, as a character of the name.
-Between the texts of a name, an empty string stays as written: without the
-string, or, in a flow heading, with another run of spaces before or after it,
-12.0.0 and 12.3.0 draw another figure (see
+printed `connector I "" J@{ a: 1 }`. mermaid.js removes directives before it
+reads the line, so a name that holds one is printed in the same way:
+`connector I "" %%{a}%% J  [T]` is printed `connector I "" %%{a}%% J["T"]`. The
+directives that end such a name are placed as under [Directives](#directives):
+`connector I "" J  %%{a}%%  @{ a: 1 }` is printed
+`connector I "" J %%{a}%% @{ a: 1 }`. A name that holds a directive, with a `;`
+that the line rule ignores before the `[` or `@{`, is kept as written. In the
+names that are not kept, what mermaid.js needs to read the name stays of it: the
+character that ends a click id, and one character where the name has no other
+text, since a name needs one. So `connector click F  [T]` is printed
+`connector click F ["T"]`, and `connector ""  [T]` is printed
+`connector "" ["T"]`. Where a name of several parts ends the heading and a
+directive or a `;` follows its text on a line without a comment, count the
+whitespace on the printed line as mermaid.js reads it. It skips directives and
+the `;` that the line rule ignores. The spaces that the printer writes before
+directives, ignored `;`, and separators stand for the characters that the name
+still needs where they are at least as many and the first of those characters is
+a space or tab, whatever the later ones are: in `connector click "" %%{x}%%`, a
+no-break space, and `%%{y}%%;`, the no-break space is printed as a space. Spaces
+and tabs trimmed at the end of the line do not count. The name keeps the other
+characters it needs in the order they were written. So
+`connector ""  %%{init: {}}%% ;` is printed `connector "" %%{init: {}}%%`, and
+`connector click "" %%{init: {}}%% ;`, which needs two, is printed
+`connector click "" %%{init: {}}%%` followed by one space. Without it mermaid.js
+rejects the text. At the end of the input, when the printer drops the `;` of
+`connector click F ;`, it prints `connector click F` because the end of the
+input ends the id. When the `;` stays as a separator, the space stays too, as in
+`A --> click;connector click F ;`. Where the line rule ignores the final `;` and
+it stays on the line, the result is `connector click F;`. Where a statement
+follows, one space stays to end the id. A no-break space before the first
+directive stays, as a character of the name. Between the texts of a name, an
+empty string stays as written: without the string, or, in a flow heading, with
+another run of spaces before or after it, 12.0.0 and 12.3.0 draw another figure
+(see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: names-and-headings/name-heading-multi-part-suffix-touches] [fixture:
+names-and-headings/name-heading-directive-name-before-title] [fixture:
+names-and-headings/name-heading-directive-name-before-data] [fixture:
 names-and-headings/name-heading-multi-part-click-id-and-directive-apart]
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept] [fixture:
 names-and-headings/name-heading-click-id-spaces] [fixture:
@@ -364,17 +372,17 @@ names-and-headings/name-heading-click-id-kept-separator] [test: agentflow:
 no-break space that a printed space stands for after a click id]
 
 Before a directive and at the end of a printed line, the spaces and tabs after
-the text of a name of several parts are left out where the name holds no
-directive, has text, and does not end with a click id, also where a `;` that the
-printer drops stands among them, since mermaid.js trims the whitespace there
+the text of a name of several parts are left out where the name has text and
+does not end with a click id, also where a `;` that the printer drops stands
+among them, since mermaid.js trims the whitespace there
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)):
 `connector I click F x ;%%{x}%%` is printed `connector I click F x %%{x}%%`, and
 `connector I click F x ;` is printed `connector I click F x`, each as it is
-without the `;`. At the end of a printed line, a name that ends with `end` or
-`global` keeps them, as said below, and a name that ends with a click id, or has
-no other text, keeps only what mermaid.js needs to read it: before `B` on the
-next line, `connector click F  ` keeps one of its two spaces. A name of
-whitespace alone keeps all of it.
+without the `;`. At the end of a printed line, a name that ends with the keyword
+`end` or `global` leaves them out too, as said below, and a name that ends with
+a click id, or has no other text, keeps only what mermaid.js needs to read it:
+before `B` on the next line, `connector click F  ` keeps one of its two spaces.
+A name of whitespace alone keeps all of it.
 
 [fixture: names-and-headings/name-heading-multi-part-semicolon-before-directive]
 [fixture: names-and-headings/name-heading-multi-part-line-end-spaces] [test:
@@ -735,12 +743,14 @@ since it rejects a space there (see
 that form. The documentation of mermaid.js writes the `@{` of a data block
 touching the id or title before it
 ([`create["create_issue"]@{ ... }`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/agentflow.md#L290)).
-A name that holds a directive is kept as written, as above. A `%%` that touches
-the name is part of it and no comment, so the `@{` touches that name as well:
-`connector C%% c  @{ a: 1 }` is printed `connector C%% c@{ a: 1 }`.
+A name that holds a directive is printed before the `@{` as before the `[`, as
+above. A `%%` that touches the name is part of it and no comment, so the `@{`
+touches that name as well: `connector C%% c  @{ a: 1 }` is printed
+`connector C%% c@{ a: 1 }`.
 
 [fixture: names-and-headings/heading-data-touches-name] [fixture:
-names-and-headings/heading-percent-text-trailing-dropped] [test: agentflow:
+names-and-headings/heading-percent-text-trailing-dropped] [fixture:
+names-and-headings/name-heading-directive-name-before-data] [test: agentflow:
 U+2029 between a connector name and its data block]
 
 A `;` that the line rule ignores right before the title or the data block of a
@@ -807,10 +817,14 @@ spaces before it remain inside the name. Spaces and tabs after it stand before a
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them: in
 `A-->click;connector F`, two spaces, U+2028, two spaces, and `;B`, the two
 spaces after U+2028 go. A name that holds a directive between its words stays as
-written up to the directives at its end, save the spaces and tabs after its last
-word where that is the keyword `end` or `global`, which are left out:
-`connector I %%{x}%% end  %% c` is printed `connector I %%{x}%% end%% c`. The
-directives at its end stand as directives after a unit do, as
+written up to the directives at its end, but for the spaces and tabs that end
+its line. Those are left out as after an ordinary name, since mermaid.js reads
+the name without them: `connector I %%{a}%% x` followed by two spaces is printed
+`connector I %%{a}%% x`. So are those after its last word where that is the
+keyword `end` or `global`: `connector I %%{x}%% end  %% c` is printed
+`connector I %%{x}%% end%% c`. They stay after an ignored `;` that stays with
+them (see [Kept lines](#kept-lines)). The directives at the end stand as
+directives after a unit do, as
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
 says: with one space before the first, except after the name of a `connector`,
 where they keep touching where no whitespace was written, and the whitespace
@@ -827,16 +841,17 @@ followed by two spaces is printed `accDescr: style:#x` and
 `flow F%% style:#x %%{init: {}}%%`, and so is the same text with a tab, or a
 space before the `;`, after the `;`.
 
-[test: agentflow: U+2028 and spaces at the end of a flow name] [test: agentflow:
-U+2029 and spaces at the end of a connector name] [test: agentflow: U+2028
-ending a connector name at the end of the text] [test: agentflow: U+00A0 before
-a dropped `;` after a quoted connector name] [test: agentflow: U+3000 before two
-`;` after a connector name] [test: agentflow: U+FEFF before a `;` after the
-quoted name of a flow] [test: agentflow: a vertical tab before a `;` at the end
-of the text] [test: agentflow: U+00A0 before a `;` that a statement follows]
-[test: agentflow: U+00A0 before a `;` that a comment follows] [test: agentflow:
-U+00A0 before a `;` on a line with a style word] [test: agentflow: U+00A0 before
-the dropped `;` that spaces follow, after a style word] [test: agentflow: U+00A0
+[fixture: names-and-headings/name-heading-directive-name-line-end-spaces] [test:
+agentflow: U+2028 and spaces at the end of a flow name] [test: agentflow: U+2029
+and spaces at the end of a connector name] [test: agentflow: U+2028 ending a
+connector name at the end of the text] [test: agentflow: U+00A0 before a dropped
+`;` after a quoted connector name] [test: agentflow: U+3000 before two `;` after
+a connector name] [test: agentflow: U+FEFF before a `;` after the quoted name of
+a flow] [test: agentflow: a vertical tab before a `;` at the end of the text]
+[test: agentflow: U+00A0 before a `;` that a statement follows] [test:
+agentflow: U+00A0 before a `;` that a comment follows] [test: agentflow: U+00A0
+before a `;` on a line with a style word] [test: agentflow: U+00A0 before the
+dropped `;` that spaces follow, after a style word] [test: agentflow: U+00A0
 after an ignored `;` in the name of a connector alone on its line] [test:
 agentflow: U+00A0 at the end of a name on a kept line, before a `;` and a
 statement] [test: agentflow: spaces after U+2028 at the end of a name before a
