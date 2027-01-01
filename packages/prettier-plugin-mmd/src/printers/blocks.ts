@@ -2602,7 +2602,14 @@ export function printBlock<Statement extends Positioned>(
         rules.diagramLineEnd?.(offset) === offset ||
         kept.releases?.(offset) === true) &&
       gap.leading === null
-    const statementIndentation = rules.writtenIndentationOf?.(statement)
+    // Only the indentation of the first line of the stretch is chosen here, and
+    // the lines after it are printed as written. A statement that starts on one
+    // of them, as after a directive that is not closed, gives it none.
+    const statementIndentation = source.text
+      .slice(lineStart, statement.range[0])
+      .includes("\n")
+      ? undefined
+      : rules.writtenIndentationOf?.(statement)
     pushLine({
       ...line,
       ...writtenBreak,
