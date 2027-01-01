@@ -24,7 +24,11 @@ import {
   type Source,
 } from "./source.ts"
 import { collapseRuns, isReachedByWhiteSpace } from "./text-runs.ts"
-import { isDroppedSemicolon, lineEndOf } from "./kept-lines.ts"
+import {
+  isDroppedSemicolon,
+  keepsLineSemicolons,
+  lineEndOf,
+} from "./kept-lines.ts"
 
 /**
  * The diagram types whose lines this reaches. `"any"` says that the drawing is
@@ -556,8 +560,8 @@ function lineEdits(
 
 /**
  * Whether a `;` that the line rule ignores stands at `[from, to)` and stays
- * there. A line whose `;` the printer drops is changed as the next formatting
- * would change it.
+ * there, for itself or with another `;` of its line. A line whose `;` the
+ * printer drops is changed as the next formatting would change it.
  */
 function holdsKeptIgnoredSemicolon(
   source: Source,
@@ -569,7 +573,8 @@ function holdsKeptIgnoredSemicolon(
   for (let offset = from; offset < to; offset++) {
     if (
       source.ignoredSemicolons.has(offset) &&
-      !isDroppedSemicolon(source, offset)
+      (!isDroppedSemicolon(source, offset) ||
+        keepsLineSemicolons(source, offset))
     )
       return true
   }

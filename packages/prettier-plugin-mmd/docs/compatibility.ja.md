@@ -8226,6 +8226,8 @@ LF のどれでもない空白文字との間にディレクティブしかな�
 [fixture: gitgraph/title-and-common-values/acc-title-empty-directive-gap-kept]
 [test: a U+2028 inside a title or accessibility line that two spaced directives end]
 [fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-blanks-kept]
+[fixture: quadrant/titles-and-accessibility-statements/title-semicolons-beside-a-directive-kept]
+[fixture: sequence/title/acc-descr-semicolons-beside-a-directive-kept]
 [fixture: c4/title-and-accdescription/title-white-space-theme-css-leading-directive-kept]
 [fixture: pie/accessibility-lines/title-after-empty-acc-title-directive-blanks-kept]
 [fixture: gitgraph/title-and-common-values/acc-descr-after-empty-acc-descr-directive-blanks-kept]
