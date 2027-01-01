@@ -2853,11 +2853,12 @@ them: `A[style:#x];;` is printed `A[style:#x]`. The end of the line ends the
 statement as the `;` did, and where the line holds no other `;`, the rule then
 ignores none. They are dropped on a line with a `;` in a text too, also where
 that line is split: `A[x;]; B[style:#x];;;` is printed `A[x;]` and
-`B[style:#x]`. In a subgraph, one of them that is a statement of its own stays,
-as said above: there, `B[style:#x];;;` is printed `B[style:#x]` and `;`. They
-stay too where the rule would then ignore another `;`: one in a text, as in
-`B[style:#x] --> A[x;];;`, or one before them on the line that stays before a
-directive, as in `click A "https://style:#x"; %%{init: {}}%% ;`.
+`B[style:#x]`. In a subgraph of a diagram that also has `subgraph ";"`, one of
+them that is a statement of its own stays, as said above: there,
+`B[style:#x];;;` is printed `B[style:#x]` and `;`. They stay too where the rule
+would then ignore another `;`: one in a text, as in `B[style:#x] --> A[x;];;`,
+or one before them on the line that stays before a directive, as in
+`click A "https://style:#x"; %%{init: {}}%% ;`.
 
 [fixture: semicolons/run-in-a-subgraph-keeps-its-member] [fixture:
 semicolons/run-at-line-end-dropped] [fixture:
