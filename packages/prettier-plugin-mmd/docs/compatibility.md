@@ -13036,10 +13036,11 @@ These stay as written:
   changed no result. A run at an end of such a label stays as written in a
   diagram whose frontmatter or directives declare
   [`white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same), in the
-  label of a shape that a `classDef` or a `style` reaches, and where a tag keeps
-  it, as [above](#runs-of-whitespace-in-a-text-that-are-drawn-the-same).
-  Anywhere else it is printed as one space: none of the versions that count
-  draws the run there.
+  label of a shape that a `classDef` or a `style` reaches, and in a label that
+  holds a tag that keeps its runs, as
+  [above](#runs-of-whitespace-in-a-text-that-are-drawn-the-same). Anywhere else
+  it is printed as one space, also where the value of an attribute of a tag
+  reaches that end: none of the versions that count draws the run there.
 
   [fixture: block/shapes/html-labels-label-tabs] [fixture:
   block/shapes/html-labels-directive-then-map-runs-kept] [fixture:
@@ -13065,7 +13066,8 @@ These stay as written:
   block/shapes/html-labels-block-key-false-runs-collapsed] [fixture:
   class/member-lines/html-labels-string-false-mark-gap-kept] [fixture:
   class/member-lines/html-labels-top-level-mark-gap-collapsed] [fixture:
-  block/shapes/label-tag-end-runs-kept]
+  block/shapes/label-tag-end-runs-kept] [fixture:
+  block/shapes/html-labels-label-value-end-runs-collapsed]
 
   A setting outside the diagram text is not read.
 

@@ -12943,7 +12943,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   下で定義するとおりレーンを描く図のすべての題の端や、
   フロントマターかディレクティブが
   [`white-space`](#同じに描かれるテキスト中の空白の連なり)
-  を宣言する図のすべての題の端も、ほかの題と同じに空白 1 つで印字します。
+  を宣言する図のすべての題の端も、連なりを残すタグを持たなければ、
+  ほかの題と同じに空白 1 つで印字します。
   それらの題の語の間の連なりは、書かれたまま残します。
   長い markdown の題は、subgraph の名前でも、id の後の角括弧の中でも、
   対象にするどの版も、
@@ -13024,9 +13025,9 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   `classDef` か `style` が届くラベルでは、
   そのようなラベルの端の連なりも書かれたまま残します。
   [上に述べた](#同じに描かれるテキスト中の空白の連なり)とおり、
-  タグが残す所でも残します。
-  それ以外の所では、対象にするどの版も端の連なりを描かないので、
-  空白 1 つで印字します。
+  連なりを残すタグを持つラベルでも残します。
+  それ以外の所では、タグの属性の値が端まで届く所も含めて、
+  対象にするどの版も端の連なりを描かないので、空白 1 つで印字します。
 
   [fixture: block/shapes/html-labels-label-tabs]
   [fixture: block/shapes/html-labels-directive-then-map-runs-kept]
@@ -13053,6 +13054,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: class/member-lines/html-labels-string-false-mark-gap-kept]
   [fixture: class/member-lines/html-labels-top-level-mark-gap-collapsed]
   [fixture: block/shapes/label-tag-end-runs-kept]
+  [fixture: block/shapes/html-labels-label-value-end-runs-collapsed]
 
   図のテキストの外の設定は読みません。
 
