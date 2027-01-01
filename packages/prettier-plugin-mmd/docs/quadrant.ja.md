@@ -1574,6 +1574,16 @@ U+3000 と U+FEFF も同じです。
 書かれた形を読む対象の版はどれも、同じ図を描きます。
 `quadrant-1 A` に U+2028 が続けば `quadrant-1 A` と印字し、`x-axis`、U+2028、
 `L --> R` は `x-axis L --> R` と印字します。
+[行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
+が必要とするものは残します。
+`x-axis style`、U+2028、`--> ":#x;"` で取り除くと、
+mermaid.js は 2 つ目のテキストを `;` なしで読みます。
+
+[test: quadrant: U+2028 that the line rule needs stays before an arrow]
+[test: quadrant: U+2028 after a string that the line rule needs stays]
+[test: quadrant: U+2029 before spaces that the line rule needs stays]
+[test: quadrant: U+2028 before a directive that the line rule needs stays]
+
 これらだけのテキストは残します。
 取り除くと mermaid.js がその行を拒否するか、軸の 2 つ目のテキストでは、
 1 つ目の後ろに矢印が付くためです。

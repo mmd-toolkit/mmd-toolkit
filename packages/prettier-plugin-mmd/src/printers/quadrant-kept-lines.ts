@@ -4,6 +4,7 @@ import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
   findSemicolonLines,
+  holdsDecidingSeparator,
   lineStartOf,
 } from "./kept-lines.ts"
 import {
@@ -35,8 +36,9 @@ export function isBlankAtWordEnd(character: string): boolean {
 /**
  * Where the text or the name from `start` to `end` of a quadrant chart ends
  * without the characters that draw nothing and the directives that only such
- * characters part from its end. The ranges of those directives are added to
- * `directives`, in source order.
+ * characters part from its end. A U+2028 or U+2029 that the line rule needs
+ * stays. The ranges of those directives are added to `directives`, in source
+ * order.
  */
 export function findQuadrantWordEnd(
   source: Source,
@@ -46,7 +48,11 @@ export function findQuadrantWordEnd(
 ): number {
   let position = end
   for (;;) {
-    while (position > start && isBlankAtWordEnd(source.text[position - 1]))
+    while (
+      position > start &&
+      isBlankAtWordEnd(source.text[position - 1]) &&
+      !holdsDecidingSeparator(source, position - 1, position)
+    )
       position--
     const directive = findDirectiveEndingAt(source, position)
     if (directive === undefined || directive.range[0] < start) return position

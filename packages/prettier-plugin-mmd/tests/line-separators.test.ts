@@ -2488,6 +2488,26 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  A ->> B: y\n  %%{x}%% %% c\n",
   ],
   [
+    "quadrant: U+2028 that the line rule needs stays before an arrow",
+    'quadrantChart\nx-axis style\u2028--> ":#x;"\n',
+    'quadrantChart\n  x-axis style\u2028 --> ":#x;"\n',
+  ],
+  [
+    "quadrant: U+2028 after a string that the line rule needs stays",
+    'quadrantChart\nx-axis "style"\u2028--> ":#x;"\n',
+    'quadrantChart\n  x-axis "style"\u2028 --> ":#x;"\n',
+  ],
+  [
+    "quadrant: U+2029 before spaces that the line rule needs stays",
+    'quadrantChart\nx-axis style\u2029 \t--> ":#x;"\n',
+    'quadrantChart\n  x-axis style\u2029 --> ":#x;"\n',
+  ],
+  [
+    "quadrant: U+2028 before a directive that the line rule needs stays",
+    'quadrantChart\nx-axis style\u2028%%{init: {}}%% --> ":#x;"\n',
+    'quadrantChart\n  x-axis style\u2028 %%{init: {}}%% --> ":#x;"\n',
+  ],
+  [
     "quadrant: a statement, U+2028, a comment, an empty line, and a line of a semicolon",
     "quadrantChart\ntitle t\u2028%% c\n\n;\n",
     "quadrantChart\n  title t\n  %% c\n",

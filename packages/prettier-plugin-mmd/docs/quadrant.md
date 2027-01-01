@@ -1483,17 +1483,27 @@ the text reads better without it
 ([Where none of these rules gives a form](./printed-form.md#4-where-none-of-these-rules-gives-a-form)),
 and every version that counts that reads the written form draws the same figure.
 `quadrant-1 A` followed by U+2028 is printed `quadrant-1 A`, and `x-axis`,
-U+2028, and `L --> R` is printed `x-axis L --> R`. A text that is nothing but
-them stays: without it mermaid.js rejects the line, or, for the second text of
-an axis, puts an arrow after the first one. One that goes on with a `-` keeps
-what stands before the `-`, since a text and a name cannot start with `-`, and
-loses them at its end as any other: of `quadrant-1`, a space, U+2028, `-A`, and
-U+2028, only the last U+2028 is left out. A directive that only such characters
-part from the start of a text or a name, or from the end of a text that ends its
-statement, is printed apart from them: `quadrant-1 %%{x}%%`, U+2028, and `A` is
-printed `quadrant-1 %%{x}%% A`. Whether a run of spaces and tabs is one space is
-read without what is left out: `quadrant-1 A  B %%{x}%%` followed by U+2028 is
-printed `quadrant-1 A B %%{x}%%`. On a line whose end a `;` decides
+U+2028, and `L --> R` is printed `x-axis L --> R`. One that the
+[line rule](../../spec/docs/common.md#style-and-classdef-lines) needs stays: in
+`x-axis style`, U+2028, and `--> ":#x;"`, leaving it out would make mermaid.js
+read the second text without its `;`.
+
+[test: quadrant: U+2028 that the line rule needs stays before an arrow] [test:
+quadrant: U+2028 after a string that the line rule needs stays] [test: quadrant:
+U+2029 before spaces that the line rule needs stays] [test: quadrant: U+2028
+before a directive that the line rule needs stays]
+
+A text that is nothing but them stays: without it mermaid.js rejects the line,
+or, for the second text of an axis, puts an arrow after the first one. One that
+goes on with a `-` keeps what stands before the `-`, since a text and a name
+cannot start with `-`, and loses them at its end as any other: of `quadrant-1`,
+a space, U+2028, `-A`, and U+2028, only the last U+2028 is left out. A directive
+that only such characters part from the start of a text or a name, or from the
+end of a text that ends its statement, is printed apart from them:
+`quadrant-1 %%{x}%%`, U+2028, and `A` is printed `quadrant-1 %%{x}%% A`. Whether
+a run of spaces and tabs is one space is read without what is left out:
+`quadrant-1 A  B %%{x}%%` followed by U+2028 is printed
+`quadrant-1 A B %%{x}%%`. On a line whose end a `;` decides
 ([A line that a `;` ends](./compatibility.md#a-line-that-a--ends)), which is
 printed as written, these characters stay. What follows a text is printed as
 after any text. A `;` at the end of a line is dropped, so `quadrant-1 A`,
