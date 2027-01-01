@@ -1870,11 +1870,9 @@ mermaid.js ではコメントを始めません。
 説明ブロックがヘッダーの行を離れると、
 その前の `;` が subgraph のメンバーになるときは、ブロックをその行に残します。
 詳しくは [subgraph のヘッダー](#subgraph-のヘッダー) を参照してください。
-`;%%x;B` のように、行の中でその前に `;` とディレクティブしかないときは、
-隣に残すテキストがないので、その行は書かれたとおりにトークンを保ちます。
-詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
-を参照してください。
+`%%` で始まる文は、行の先頭にある `;` や、前にディレクティブしかない `;` とも、
+同じ行に残します。
+`;%%x;B` は `;%%x` と `B` になります。
 `%% direction` の文は、このようには移りません。
 その行は上で述べたとおりに決めます。
 
@@ -1886,7 +1884,7 @@ mermaid.js ではコメントを始めません。
 [fixture: statements-one-per-line/split-after-a-percent-statement]
 [fixture: statements-one-per-line/percent-statement-after-a-directive-split]
 [fixture: statements-one-per-line/percent-statement-after-a-description-block-kept-braced]
-[fixture: statements-one-per-line/percent-statement-first-on-its-line-kept]
+[fixture: statements-one-per-line/percent-statement-first-on-its-line-split]
 [fixture: statements-one-per-line/percent-direction-after-a-description-block-kept]
 
 ラベルやリンクのテキストの中の `%%` は文を始めず、
@@ -2007,10 +2005,10 @@ id が `;` の subgraph がある図の話です。
 その後ろに `;` を付けずに印字します。
 移した `end` の後ろに `;` を残すと、2 回目の整形がそれを落とします。
 `end` の行には、行が残すべき `;` がないからです。
-`;` の後ろに文があるときは、`end` を行に残し、`;` も一緒に残します。
-`subgraph S; A[x;] --> B; end ; C` は、そのままです。
-同じ行で `;` の後ろにある `%%` は、
-行を書かれたまま残します（[1 行に 1 文](#1-行に-1-文)を参照）。
+`;` の後ろに文があるときは、`%%` で始まる文でも、`end` を行に残し、
+`;` も一緒に残します。
+`subgraph S; A[x;] --> B; end ; C` は、
+そのままです（[1 行に 1 文](#1-行に-1-文)を参照）。
 行末まで U+2028 と U+2029 以外の空白だけが続く `;` は、
 行の規則が無視するものも含めてまとめて落とすので、
 `subgraph S[style:#x;]; A --> B; end ;;` も `end` を自分の行に置きます。
@@ -2026,6 +2024,7 @@ id が `;` の subgraph がある図の話です。
 [fixture: semicolons/closing-semicolon-before-semicolon-line-after-kept-line-dropped]
 [fixture: semicolons/closing-semicolon-before-directive-after-kept-line-dropped]
 [fixture: semicolons/closing-semicolon-before-statement-after-kept-line-kept]
+[fixture: semicolons/closing-semicolon-before-percent-after-kept-line-kept]
 [fixture: semicolons/closing-semicolon-without-kept-line-dropped]
 [fixture: semicolons/closing-semicolon-without-space-after-kept-line-dropped]
 [fixture: semicolons/closing-two-semicolons-adjacent-after-kept-line-dropped]
@@ -2147,15 +2146,16 @@ semicolons/end-moved-after-a-member-semicolon-that-a-header-line-break-gives]
 [fixture: semicolons/end-moved-before-an-empty-block-and-a-block-with-an-ignored-semicolon]
 
 書かれたまま印字する部分は、行の終わりより前で終わることがあります。
-`;%%` で始まる行が、内側の subgraph の `end` までの行を保つときがその例です。
+`;` のために書かれたまま残る行 `W["style:#x"];;subgraph I` が、
+`I` の `end` までの subgraph の行を保つときがその例です。
 その位置で改行しても、その後ろの `;` を落としても、
 行の規則にとってはそこが行の終わりになります。
 そのため、そうすると subgraph のメンバーが欠ける所と、
 その部分で 2 つの文を区切る `;` を行の規則が無視するようになる所では、
 行の残りも一緒に残します。
 `subgraph O`、`A`、
-`;%%x;subgraph I` の後の `B["style:#x"];;end end;` と `B["style:#x"];end;; end;`
-の行は、書かれたまま残り、
+`W["style:#x"];;subgraph I` の後の `B["style:#x"];;end end;` と
+`B["style:#x"];end;; end;` の行は、書かれたまま残り、
 次の行が `end` の `B["style:#x"];;end;` と `B["style:#x"];end;` も同じです。
 どちらも失われないときは、ほかの行と同じように分けます。
 `B;;end end;` のように、
@@ -2174,8 +2174,8 @@ subgraph の `end` の後の `;` は、ディレクティブを除いて、
 そのような部分が別のそのような部分の内側にあるときは、
 外側の部分がまとめて書かれたまま印字されるので、
 内側の部分の終わりで行を分けることはありません。
-`subgraph P` の中の、`A`、`;%%outer;subgraph O`、`C`、
-`;%%inner;subgraph I` の後の `B["style:#x"];;end; end end;` の行は、
+`subgraph P` の中の、`A`、`W["style:#x"];;subgraph O`、`C`、
+`W["style:#x"];;subgraph I` の後の `B["style:#x"];;end; end end;` の行は、
 `subgraph O` の `end` の後で分けます。
 
 [fixture: semicolons/end-kept-after-a-written-member]
@@ -2914,16 +2914,12 @@ swimlane 図の `end` も同じです。
 行に残る `end` の直前まで行が書かれたまま印字されるところでは、
 その `end` の前に書かれた空白をそのまま残し、空白を足しません。
 `subgraph P`、`A`、
-`;%%outer;subgraph O;subgraph I` の後の `B["style:#x"];;end; end; subgraph Q`
-の行は、空白 1 つのままです。
+`W["style:#x"];subgraph O;;subgraph I` の後の
+`B["style:#x"];;end; end; subgraph Q` の行は、空白 1 つのままです。
 そこに何も書かれていなくて、空白を足しても行が同じに読まれるときは、
 1 つ足します。
 `B["style:#x"];;end;end; subgraph Q` は `B["style:#x"];;end; end; subgraph Q`
 と印字します。
-`;%%` で始まる行には足しません。
-その行は、
-トークンを書かれたまま保つためです（[1 行に 1 文](#1-行に-1-文)を参照）。
-`;%%x;end;B` はそのまま残ります。
 
 [fixture: semicolons/no-space-added-to-a-written-space-before-end]
 [fixture: semicolons/written-spaces-before-end-kept]
@@ -2932,13 +2928,12 @@ semicolons/no-space-added-after-a-written-directive-space-before-end]
 [fixture: semicolons/space-added-after-a-written-directive-before-end]
 [fixture: semicolons/no-space-added-after-a-written-empty-description-block]
 [fixture: semicolons/swimlane-no-space-added-to-a-written-space-before-end]
-[fixture: semicolons/no-space-added-on-a-line-with-a-percent-text]
 
 規則が無視する `;` の後では、その `end` の前の空白とタブを空白 1 つにします。
 `end` の前の書かれたままのテキストに、その `end` が閉じる subgraph の `style`、
 `classDef`、`linkStyle` の文がある場合です。
 `subgraph P`、`A`、
-`;%%outer;subgraph O;style Z fill:red;subgraph I` の後の
+`W["style:#x"];subgraph O;style Z fill:red;;subgraph I` の後の
 `B["style:#x"];;end;  end subgraph Q` の行は、
 `B["style:#x"];;end; end subgraph Q` と印字します。
 
@@ -7911,6 +7906,9 @@ swimlane 図では、
 前の style の空白を整えると mermaid.js がその `;` を読むようになり、
 その前の空白があるので、
 対象にするどの版でも id が `S` から `subGraph0` に変わります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
 
 [fixture: subgraph-header/ignored-semicolon-after-block-in-a-swimlane-kept]
 
@@ -7981,7 +7979,8 @@ mermaid.js がその `;` を読むときは、`;` はヘッダーを終えるも
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-`};B;%%x` では `%%` の文の前に `;` がないので、ブロックを移します。
+`};B;%%x` では、`}` の後の `;` の次の文は `%%` で始まらない `B` なので、
+ブロックを移します。
 行は `subgraph S`、`accDescr {}`、`B;%%x` になり、
 `}` の後の `;` は印字しません。
 
@@ -8476,7 +8475,7 @@ mermaid.js はどちらの形も同じ名前として読みます。
 ブロックがその行に残るためです。
 `subgraph "S"accDescr {` の後に `};%%x;B` が続く形がその例です。
 その行が書かれたまま印字されるときも保ちます。
-`;%%x;subgraph "S"accDescr {` の後に `};;B` が続く形がその例です。
+`W["style:#x"];;subgraph "S"accDescr {` の後に `};;B` が続く形がその例です。
 先頭の部分が引用符の中にあり、その後に空白かタブがある名前は、
 その部分と後の語が上の名前の語であるか、
 後ろが `%%` で始まる場合に引用符を外します。

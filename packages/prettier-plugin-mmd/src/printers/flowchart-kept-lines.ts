@@ -117,7 +117,7 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
     ...closings.writtenLines,
     ...findStyleLinesWithLineSeparators(source, statements),
     ...findLinesEndedBySemicolon(source),
-    ...findLinesOfPercentStatements(source, statements),
+    ...findLinesOfPercentDirectionStatements(source, statements),
   ])
   const ownIndentation = new Set([...directionText, ...closings.writtenLines])
   const { releases } = closings
@@ -641,7 +641,7 @@ export function joinsPercentStatement(
     return false
   const line = lineStartOf(source, statement.range[0])
   return findTokensBetween(source, line, statement.range[0]).some(
-    (token) => token.type !== "Directive" && token.value !== ";",
+    (token) => token.type !== "Directive",
   )
 }
 
@@ -664,25 +664,28 @@ export function precedesPercentStatement(
 }
 
 /**
- * The lines of the statements that start with `%%` and stay beside no text
- * before them, which keep their tokens as written: one with only `;` and
- * directives before it on its line, as in `;%%x`, and a `%% direction`
- * statement, whose direction line mermaid.js reads whole.
+ * The lines of the `%% direction` statements, which keep their tokens as
+ * written: mermaid.js reads such a line whole, so nothing moves off it. Every
+ * other statement that starts with `%%` has a text before it on its line, a `;`
+ * at least, and stays beside it (see `joinsPercentStatement`).
  */
-function findLinesOfPercentStatements(
+function findLinesOfPercentDirectionStatements(
   source: Source,
   statements: readonly FlowchartStatement[],
 ): ReadonlySet<number> {
   const lines = new Set<number>()
   for (const statement of statements) {
     if (statement.type === "FlowchartSubgraphStatement") {
-      for (const line of findLinesOfPercentStatements(source, statement.body)) {
+      for (const line of findLinesOfPercentDirectionStatements(
+        source,
+        statement.body,
+      )) {
         lines.add(line)
       }
     }
     if (
-      startsWithPercentToken(source, statement) &&
-      !joinsPercentStatement(source, statement)
+      statement.type === "FlowchartDirectionStatement" &&
+      startsWithPercentToken(source, statement)
     ) {
       lines.add(lineStartOf(source, statement.range[0]))
     }
