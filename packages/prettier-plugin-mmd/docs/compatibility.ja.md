@@ -17214,11 +17214,13 @@ swimlane 図、agentflow と、`participant style;` の後の sequence 図でも
 [test: U+2028 before the text of a swimlane description block after a style word]
 [test: U+2028 before the text of a sequence diagram description block after a style word]
 
-複数行のブロックでは、同じ行でキーワードの前にあるコメントか隠れた形が、
-`style`、`classDef`、`:`、`#`、`;` のどれかを持ち、その行に、ブロックと、
-その後に印字するものをつないだ行に、`style` か `classDef`、その後の `:`、
-その後の `#`、その後の `;` がそろう場合も、
-ブロックは改行も波かっこも書いたままにします。
+複数行のブロックは、次の 2 つがそろうときも、
+改行も波かっこも書いたままにします。
+1 つ目は、同じ行でキーワードの前にあるコメントか隠れた形が、`style`、
+`classDef`、`:`、`#`、`;` のどれかを持つことです。
+2 つ目は、その行とブロックとその後に印字するものを 1 行につなぐと、
+`style` か `classDef`、その後の `:`、その後の `#`、
+その後の `;` がそろうことです。
 行の規則はコメントと、
 `%%{!style}%%` のような mermaid.js
 がディレクティブと読まない形の文字も読むので、ブロックをつないだ行では、
@@ -17251,7 +17253,9 @@ architecture 図では、`accDescr`、改行、`{style:x} %% #;` は、
 と印字します。
 ディレクティブは行の規則の前に取り除かれるので、数えません。
 複数行のコメントは、最後の行だけを数えます。
-`{` の前にディレクティブがあるブロックは、自分の行に移します。
+コメントの中では、U+2028 と U+2029 も行の終わりです。
+`{` の前にディレクティブがあり、つないだ行で `;` が落ちうるブロックは、
+自分の行に移します。
 `%%{!style}%% accDescr %%{x}%%`、改行、`{x :#;y}` は、
 `%%{!style}%%` の行と `accDescr %%{x}%%: x :#;y` の行になります。
 
@@ -17264,6 +17268,7 @@ architecture 図では、`accDescr`、改行、`{style:x} %% #;` は、
 [fixture: architecture/description-blocks/comment-after-block-without-style-converted]
 [fixture: railroad/description-blocks/comment-over-lines-before-the-keyword-converted]
 [fixture: architecture/description-blocks/directive-before-the-brace-converted]
+[test: accessibility blocks: railroad line-separator-in-a-comment-before-the-keyword]
 
 本文の後の、波かっこの内側か `}` の後にあるディレクティブと、
 同じ行で文の前にあるディレクティブは、原文で直前に空白がある場合は、

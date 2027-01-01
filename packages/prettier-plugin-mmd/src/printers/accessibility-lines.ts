@@ -1,4 +1,5 @@
 import type { Node, Range } from "@mmd-toolkit/ast"
+import { maxOf } from "./collections.ts"
 import {
   canIgnoreSemicolon,
   findStartWithTrivia,
@@ -19,8 +20,8 @@ import {
   findStructuralToken,
   findTokensBetween,
   findTriviaBetween,
-  indexOutsideDirectives,
   isHiddenForm,
+  isLineSeparator,
   isStructural,
   isWhitespace,
   skipRemoved,
@@ -331,13 +332,17 @@ export function keepsDescriptionBlockAsWritten(
   if (closer === undefined || lineEndOf(source, from, true) >= closer.range[1])
     return false
   const marksStart = findStartOfMarks(source, start)
-  // The line rule reads the last line of a comment over lines with the keyword.
-  let lineStart = marksStart
-  for (;;) {
-    const lineFeed = indexOutsideDirectives(source, "\n", lineStart)
-    if (lineFeed >= from) break
-    lineStart = lineFeed + 1
-  }
+  const marks = [
+    ...findTriviaBetween(source, marksStart, from),
+    ...findTokensBetween(source, marksStart, from).flatMap((token) =>
+      nodesAt(source, token.range[0]).filter(isHiddenForm),
+    ),
+  ].filter((mark) => mark.type !== "Directive")
+  // The line rule reads the last line of a mark over lines with the keyword.
+  const lineStart = maxOf([
+    marksStart,
+    ...marks.map(({ range }) => findStartOfLastLine(source, range)),
+  ])
   const lineEnd = lineEndOf(source, closer.range[1])
   // A statement that follows the block goes to a line of its own, with the
   // comments and directives right before it.
@@ -348,17 +353,28 @@ export function keepsDescriptionBlockAsWritten(
   const printedEnd =
     next === undefined ? lineEnd : findStartWithTrivia(source, next.range[0])
   return (
-    [
-      ...findTriviaBetween(source, marksStart, from),
-      ...findTokensBetween(source, marksStart, from).flatMap((token) =>
-        nodesAt(source, token.range[0]).filter(isHiddenForm),
-      ),
-    ].some(
+    marks.some(
       ({ range }) =>
         range[1] > lineStart &&
         holdsLineRulePart(source, Math.max(range[0], lineStart), range[1]),
     ) && canIgnoreSemicolon(source, lineStart, printedEnd)
   )
+}
+
+/**
+ * Where the last line of the comment or hidden form at `range` starts. U+2028
+ * and U+2029 end a line as a line feed does; a directive inside ends none.
+ */
+function findStartOfLastLine(
+  source: Source,
+  [start, end]: Readonly<Range>,
+): number {
+  let found = start
+  for (let at = start; at < end; at = skipRemoved(source, at + 1)) {
+    const character = source.text[at]
+    if (character === "\n" || isLineSeparator(character)) found = at + 1
+  }
+  return found
 }
 
 /**

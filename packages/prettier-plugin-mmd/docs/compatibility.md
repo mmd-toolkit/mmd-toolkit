@@ -17091,14 +17091,15 @@ line-separator-before-the-brace-and-a-comment-semicolon]
 
 Any other block is printed as it is without this rule. In an architecture
 diagram, `accDescr`, a line break, and `{style:x} %% #;` are printed
-`accDescr: style:x %% #;`, since no comment stands before the keyword, and the
-same text on one line is, since it has no lines to join:
+`accDescr: style:x %% #;`, since no comment stands before the keyword. A block
+that is written on one line has no lines to join:
 `%%{!style}%% accDescr {x} %% :# %%;` is printed
 `%%{!style}%% accDescr: x %% :# %%;`. A directive is removed before the line
 rule runs and does not count, and of a comment over lines only the last line
-does. A block with a directive before its `{` goes to a line of its own:
-`%%{!style}%% accDescr %%{x}%%`, a line break, and `{x :#;y}` are printed as the
-line `%%{!style}%%` and the line `accDescr %%{x}%%: x :#;y`.
+does; U+2028 and U+2029 end a line of a comment too. Where a directive stands
+before the `{` and the joined line would lose a `;`, the block goes to a line of
+its own: `%%{!style}%% accDescr %%{x}%%`, a line break, and `{x :#;y}` are
+printed as the line `%%{!style}%%` and the line `accDescr %%{x}%%: x :#;y`.
 
 [fixture:
 architecture/description-blocks/comment-after-the-block-alone-converted]
@@ -17116,6 +17117,8 @@ architecture/description-blocks/comment-after-block-without-style-converted]
 [fixture:
 railroad/description-blocks/comment-over-lines-before-the-keyword-converted]
 [fixture: architecture/description-blocks/directive-before-the-brace-converted]
+[test: accessibility blocks: railroad
+line-separator-in-a-comment-before-the-keyword]
 
 A directive after the text, inside the braces or after the `}`, and a directive
 before the statement on its line, keep one space before them where the source
