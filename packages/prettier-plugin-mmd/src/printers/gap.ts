@@ -1,6 +1,7 @@
 import { holdsReadableClassText } from "./attribute-selectors.ts"
 import type {
   AgentflowStatement,
+  FlowchartDiagram,
   Node,
   Range,
   StateTransitionStatement,
@@ -66,10 +67,11 @@ import type {
 } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
 import { findReadData } from "./eventmodeling-layout.ts"
-import { lineEndOf } from "./kept-lines.ts"
+import { findSemicolonLines, lineEndOf } from "./kept-lines.ts"
 import { trimBlanks } from "./padded-text.ts"
 import { collapseRuns, isReachedByWhiteSpace } from "./text-runs.ts"
 import {
+  textReadBeforeLineRule,
   findCoveringRange,
   findClosedDirectiveRangeEndingAt,
   findClosedDirectiveRangeStartingAt,
@@ -692,11 +694,16 @@ export function readRunOnItsLine(
 
 /**
  * The end of the gap from `offset` to the end of its line, with the line
- * terminator; undefined where the line holds other text.
+ * terminator, or to `limit` where that comes first; undefined where other text
+ * stands there.
  */
-function findGapLineEnd(source: Source, offset: number): number | undefined {
+export function findGapLineEnd(
+  source: Source,
+  offset: number,
+  limit: number = source.text.length,
+): number | undefined {
   let end = offset
-  while (end < source.text.length) {
+  while (end < limit) {
     const element = readGapElement(source, end)
     if (element.element.kind === "text") return undefined
     end = element.end
@@ -2775,10 +2782,10 @@ function followsKeptSpaceBeforeColon(source: Source, offset: number): boolean {
 }
 
 /**
- * Where the line of the comment at `offset` starts, where only directives, and
- * the spaces and tabs beside them, stand before it on its line and mermaid.js
- * removes it as a comment line once the spaces and tabs at its end are left out
- * (see `isCommentLine`).
+ * Where the line of the comment at `offset` starts, where only directives, and the spaces and
+ * tabs beside them, stand before it on its line and mermaid.js removes it as a
+ * comment line once the spaces and tabs at its end are left out (see
+ * `isCommentLine`).
  */
 function startOfDirectiveCommentLine(
   source: Source,
@@ -2807,10 +2814,10 @@ function startOfDirectiveCommentLine(
 }
 
 /**
- * The parts of the whitespace from `start` to `end`, before a row of a treemap,
- * that its indentation supplies: all but the lines of a comment that follows
- * only directives, which keep the space before the comment (docs/treemap.md,
- * Carried indentation).
+ * The parts of the whitespace from `start` to `end`, before a row of a treemap
+ * or a tree view, that its indentation supplies: all but the lines of a comment
+ * that follows only directives, which keep the space before the comment
+ * (docs/treemap.md, Carried indentation).
  */
 export function rangesAroundDirectiveCommentLines(
   source: Source,
@@ -2871,7 +2878,10 @@ function followsTreeDescriptionLine(source: Source, offset: number): boolean {
  * is printed as an `accDescr:` line (see `printAccessibilityLine`). A block
  * that keeps its braces is rejected with a space after the `}`.
  */
-function printsDescriptionLine(source: Source, statement: Node): boolean {
+export function printsDescriptionLine(
+  source: Source,
+  statement: Node,
+): boolean {
   if (!statement.type.endsWith("AccDescrBlockStatement")) return false
   const read =
     source.root.body.type === "TreeviewDiagram"
@@ -3245,13 +3255,51 @@ function findStatementHeldBefore(row: Node, offset: number): Node | undefined {
 }
 
 /**
+ * Whether the printer ends a line between a directive that is not closed, which
+ * ends at `from`, and `to`: a statement or an item of a Cynefin domain begins
+ * there, and the directive stays on the line before it, inside the unit before
+ * it, or on the line of the header, whose `:` stands after it. Any other such
+ * directive goes to the line of the unit (docs/radar.md, Comments). These
+ * diagrams have a `:` after their header.
+ */
+function endsPrintedLineBetween(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  const { body } = source.root
+  if (
+    body.type !== "CynefinDiagram" &&
+    body.type !== "GitgraphDiagram" &&
+    body.type !== "RadarDiagram"
+  )
+    return false
+  const lines = body.body.flatMap((statement): readonly Range[] => {
+    if (statement.type !== "CynefinDomainStatement") return [statement.range]
+    const [start] = statement.range
+    return [
+      [start, start + statement.name.length],
+      ...statement.items.map(({ range }) => range),
+    ]
+  })
+  return lines.some(
+    ([start], index) =>
+      start >= from &&
+      start < to &&
+      (index === 0
+        ? source.text.slice(from, start).includes(":")
+        : lines[index - 1][1] > from),
+  )
+}
+
+/**
  * Whether a comment that starts at `commentStart` belongs to a directive before
  * it: one that holds a U+2028 or a U+2029 and holds the comment or ends there,
- * or one that is not closed on the same line, with no closed directive between
- * the two. Such a comment stays as written, since it can be the closing mark of
- * the directive (`%%{init: {` U+2028 `}}%%`) or text of the shape that the
- * directive stands in. A colon that is left out before the comment does not part
- * the two in the printed text.
+ * or one that is not closed on the same printed line, with no closed directive
+ * between the two. Such a comment stays as written, since it can be the closing
+ * mark of the directive (`%%{init: {` U+2028 `}}%%`) or text of the shape that
+ * the directive stands in. A colon that is left out before the comment does not
+ * part the two in the printed text.
  */
 function belongsToDirective(source: Source, commentStart: number): boolean {
   const offset = isLeftOutColon(source, commentStart - 1)
@@ -3269,7 +3317,8 @@ function belongsToDirective(source: Source, commentStart: number): boolean {
   return (
     before !== undefined &&
     !before.closed &&
-    !source.text.slice(before.range[1], offset).includes("\n")
+    !source.text.slice(before.range[1], offset).includes("\n") &&
+    !endsPrintedLineBetween(source, before.range[1], offset)
   )
 }
 
@@ -3409,16 +3458,115 @@ function isBeforeTimelineColon(source: Source, offset: number): boolean {
 }
 
 /**
- * Where the `accTitle:` and `accDescr:` statements of the diagram start, not
- * those with a `{ … }` block.
+ * Whether the U+2028 or U+2029 of the gap at `offset` stays. In a flowchart, it
+ * stays where mermaid.js may read otherwise without it: where the statement
+ * holds what the line rule reads (see `holdsLineRuleText`) or, before the
+ * character, a `%%}%%` (see `holdsPercentBrace`), or, where a line of the
+ * statement is kept together for a `;` (see `findSemicolonLines`), where either
+ * stands anywhere in the diagram, since what is printed on such a line depends
+ * on other statements. A statement is read whole, also where the source writes it on
+ * several lines, and one with a body up to the end of its header. Another
+ * diagram type keeps the character on every line.
+ * (docs/flowchart.md, Directives)
  */
-const findAccessibilityStatementStarts = readOnce((diagram) => {
+function keepsSeparatorOfLine(source: Source, offset: number): boolean {
+  const { body } = source.root
+  if (body.type !== "FlowchartDiagram") return true
+  const statement = findStatementBefore(body, offset)
+  const from = statement?.range[0] ?? lineStartOf(source, offset)
+  const end = findOwnEnd(source, statement, body)
+  const kept = findSemicolonLines(source)
+  for (
+    let line = lineStartOf(source, from);
+    line < end;
+    line = lineEndOf(source, line) + 1
+  ) {
+    if (kept.has(line)) return diagramReadsBySegment(source)
+  }
+  return (
+    holdsPercentBrace(source, from, offset) ||
+    holdsLineRuleText(source, from, end)
+  )
+}
+
+/**
+ * The end of the lines of `statement` itself, or of the header of the diagram
+ * where there is none: its end, or, where it holds a body, the end of the last
+ * character of its header.
+ */
+function findOwnEnd(
+  source: Source,
+  statement: ReturnType<typeof findStatementBefore>,
+  diagram: FlowchartDiagram,
+): number {
+  const owner = statement ?? diagram
+  if (!("body" in owner) || !Array.isArray(owner.body)) return owner.range[1]
+  let position =
+    owner.body.at(0)?.range[0] ??
+    (statement === undefined
+      ? source.text.length
+      : statement.range[1] - "end".length)
+  for (;;) {
+    const trivia = findTriviaAt(source, position - 1)
+    if (trivia !== undefined) position = trivia.range[0]
+    else if (position > 0 && isWhitespace(source.text[position - 1])) position--
+    else return position
+  }
+}
+
+/** Whether the diagram of each source holds what is read by the segment. */
+const readBySegment = new WeakMap<Source, boolean>()
+
+/**
+ * Whether the diagram holds a `%%}%%` or what the line rule reads, found once.
+ */
+function diagramReadsBySegment(source: Source): boolean {
+  let holds = readBySegment.get(source)
+  if (holds === undefined) {
+    const [from] = source.root.body.range
+    const to = source.text.length
+    holds =
+      holdsPercentBrace(source, from, to) || holdsLineRuleText(source, from, to)
+    readBySegment.set(source, holds)
+  }
+  return holds
+}
+
+/**
+ * Whether a `%%}%%` stands in `[from, to)`. mermaid.js removes its `%%` with
+ * the rest of the line before it reads the directives, up to a U+2028 or
+ * U+2029, and only where a line with text follows. That line is not asked for,
+ * since formatting drops a line of `;`.
+ */
+function holdsPercentBrace(source: Source, from: number, to: number): boolean {
+  return source.text.slice(from, to).includes("%%}%%")
+}
+
+/**
+ * Whether the text at `[from, to)`, read without the directives, holds `style`
+ * or `classDef` and a `#`, which the line rule reads by the segment between
+ * line separators. The `;` of the rule is no test, since formatting drops one
+ * at the end of a line.
+ */
+function holdsLineRuleText(source: Source, from: number, to: number): boolean {
+  const text = textReadBeforeLineRule(source, from, to)
+  return (
+    text.includes("#") && (text.includes("style") || text.includes("classDef"))
+  )
+}
+
+/**
+ * Where the `title`, `accTitle`, and `accDescr` statements of the diagram
+ * start, the description blocks among them.
+ */
+const findTitleAndAccessibilityStarts = readOnce((diagram) => {
   const starts = new Set<number>()
   traverseNodes(diagram, {
     enterNode(node) {
       if (
-        node.type.endsWith("AccTitleStatement") ||
-        node.type.endsWith("AccDescrStatement")
+        node.type.endsWith("TitleStatement") ||
+        node.type.endsWith("AccDescrStatement") ||
+        node.type.endsWith("AccDescrBlockStatement")
       )
         starts.add(node.range[0])
     },
@@ -3448,9 +3596,9 @@ const findAccessibilityStatementStarts = readOnce((diagram) => {
  * there is no directive, and the directives touch each other and what follows
  * them: the unit after the gap reads exactly one whitespace character, so a
  * space after the directive would leave two (docs/flowchart.md, Directives).
- * Where it has no rule and an accessibility line follows on the line, the space
- * written after the directives stays too (docs/er.md, Accessibility
- * statements).
+ * Where it has no rule and a title or an accessibility statement follows on the
+ * line, the space written after the directives stays too (docs/sequence.md,
+ * Directives; docs/er.md, Accessibility statements).
  * Where the rule is `none`, the items touch what is on both sides.
  *
  * The gap from `start` to `end` stays as written where the line rule may read
@@ -3519,7 +3667,11 @@ export function printAbsentItems(
     beforeLeftOutColon && !isFollowedByComment(source, end + 1)
   if (items.some((item) => item.isSemicolon)) {
     if (holdsLineSeparator || isDiagramKeywordEnd(source, start)) return null
-  } else if (holdsLineSeparator && place.dropsSeparators !== true) {
+  } else if (
+    holdsLineSeparator &&
+    place.dropsSeparators !== true &&
+    keepsSeparatorOfLine(source, start)
+  ) {
     return {
       doc: replaceEndOfLine(
         beforeLeftOutColon
@@ -3638,15 +3790,15 @@ export function printAbsentItems(
   // against the directive, as it stands against the text (docs/compatibility.md,
   // Lines that hold a `;`).
   const textStart = place.textStart ?? end
-  // Before an accessibility line that stays on the line of the statement before
-  // it, the whitespace after the directives is kept, as before any other text of
-  // a line (docs/er.md and docs/requirement.md, Accessibility statements).
+  // Before a title or an accessibility statement that stays on the line of what
+  // is before it, the whitespace after the directives is kept, as before any
+  // other text of a line (docs/sequence.md, Directives; docs/er.md and
+  // docs/requirement.md, Accessibility statements).
   const staysSpaced =
     rule === undefined &&
     run.spaceAfter &&
     hasDirective &&
-    !items.some((item) => item.isSemicolon) &&
-    findAccessibilityStatementStarts(source.root).has(end)
+    findTitleAndAccessibilityStarts(source.root).has(end)
   if (
     !place.atLineEnd &&
     (beforeLeftOutColon

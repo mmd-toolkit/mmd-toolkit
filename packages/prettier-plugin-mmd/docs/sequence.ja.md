@@ -157,12 +157,24 @@ flowchart と同じく、その行の文と、`;` を残します。
 ただし、説明ブロックの所で分ける場合は別です。
 詳しくは [1 行に 1 文](./flowchart.ja.md#1-行に-1-文)と
 [`;` を含む行](./compatibility.ja.md#-を含む行) を参照してください。
+そのような行がヘッダーの行であるときも、文はまとめてヘッダーの下に移します。
+`sequenceDiagram title: style:#c;d;` は、`sequenceDiagram` と、
+次の行の `title: style:#c;d;` に印字します。
+ヘッダーの直後の空白は、U+2028 と no-break space も含めて、
+そこでは印字しません。
+その行は、文か、文の前のディレクティブが、字下げの位置から始まります。
 
 [fixture: statements-one-per-line/semicolon-line-kept]
+[fixture: statements-one-per-line/semicolon-line-after-the-header-moved]
 [fixture: statements-one-per-line/semicolon-inside-a-directive-beside-a-separator-split]
 [corpus fixture: sequence/tokens-ignored-semicolon-in-participant-id]
 [corpus fixture: sequence/tokens-ignored-semicolon-in-message-id]
 [fixture: statements-one-per-line/line-with-ignored-semicolon-kept]
+[test: a statement of a kept sequence line without the U+2028 before it]
+[test: a statement of a kept sequence line without the no-break space before it]
+[test: a directive of a kept sequence line without the U+2028 before it]
+[test: a statement of a kept sequence line with the U+2028 that follows a directive]
+[test: a statement of a sequence line that an unclosed directive keeps, without the U+2028 before it]
 
 値の `;` がディレクティブで残りの値から切り離されていて、その値の文を持ち、
 その `;` で終わる行に印字すると行の規則がその `;` を無視するときも、
@@ -1676,8 +1688,8 @@ sequenceDiagram
   title: Tab
 ```
 
-キーワードと本文の間にコメント行があるタイトルは、本文の字下げを含め、
-全体を原文のまま残します（[複数行の文](#複数行の文)を参照）。
+キーワードと本文の間にコメント行がある title は、
+改行を保ちます（詳しくは [複数行の文](#複数行の文)を参照）。
 コメント行は mermaid.js がテキストを読む前に取り除かれるので、
 その次の行がタイトルです。
 空白 1 つの後に印字すると、コメントがキーワードの行に乗り、
@@ -1685,11 +1697,16 @@ sequenceDiagram
 対象にするどの版も拒否します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+[コメントやディレクティブの前後の構造の継続行](./compatibility.ja.md#コメントやディレクティブの前後の構造の継続行)
+が字下げする title は、コメント行と本文を `title` より 1 段深く置きます。
+それ以外の title は、本文の字下げを含めて原文をすべて保ちます。
 
-[fixture: title/comment-line-kept] [fixture: title/colon-comment-line-kept]
+[fixture: title/comment-line-indented]
+[fixture: title/colon-comment-line-indented]
+[fixture: title/title-comment-line-white-space-kept]
 
 入力
-([title/comment-line-kept-input.mmd](../tests/fixtures/sequence/title/comment-line-kept-input.mmd)):
+([title/comment-line-indented-input.mmd](../tests/fixtures/sequence/title/comment-line-indented-input.mmd)):
 
 ```mmd
 sequenceDiagram
@@ -1700,13 +1717,13 @@ A->>B: x
 ```
 
 出力
-([title/comment-line-kept-output.mmd](../tests/fixtures/sequence/title/comment-line-kept-output.mmd)):
+([title/comment-line-indented-output.mmd](../tests/fixtures/sequence/title/comment-line-indented-output.mmd)):
 
 ```mmd
 sequenceDiagram
   title
-%% a comment line
-  The title
+    %% a comment line
+    The title
   A ->> B: x
 ```
 
@@ -2705,9 +2722,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   `{` の前と波かっこの中の区切りは除きます。
   `A`、U+2028、`: a`、U+2028、` b` は、
   書かれたまま残ります（[行区切り文字](./state.ja.md#行区切り文字)）。
-  state の `classDef` 文は、書かれたまま残します。
   class と block の図の `classDef` 文と `style` 文の、
-  スタイルの中の隙間も残します。
+  スタイルの中の隙間は残します。
   ただし、
   block 図の `classDef` のスタイルの `,` の横は除きます（詳しくは
   [スタイル](./block.ja.md#スタイル)を参照してください）。
@@ -2723,7 +2739,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   block の矢印の方向の `)` の前（[形](./block.ja.md#形)）と、flowchart、
   swimlane、agentflow の `style`、`classDef`、`linkStyle` 文の、
   `,` に続く `:` の前がそうです。
-  state の `style` 文は、
+  state の `classDef` 文と `style` 文は、
   [行区切り文字](./state.ja.md#行区切り文字)が述べるとおりに印字します。
 
   テキストの語と語の間の隙間は、書かれたまま残します。
@@ -2769,7 +2785,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 between direction and its value in a flowchart subgraph]
   [test: U+2028 before the string of a state statement with a direction in a composite state is a space]
   [test: U+2028 before the colon of a state after a direction line that no later value changes is a space]
-  [test: U+2028 before the string of a flowchart accTitle line with a direction stays]
+  [test: U+2028 before the string of a flowchart accTitle line with a direction is a space]
   [test: U+2028 before the colon of a C4 accTitle line with a direction stays]
   [test: U+2028 before the bracket of a class label with a direction stays]
   [test: U+2028 before the colon of a line of a state after its direction line]
@@ -2854,7 +2870,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: a tab beside U+2029 before the tooltip of a click]
   [test: no-break spaces beside U+2029 before the tooltip of a click]
   [test: U+3000 beside U+2028 before the tooltip of a click]
-  [test: U+2028 before the colon in a classDef line of a state stays]
+  [test: U+2028 before a colon that follows a comma in a classDef line of a state]
   [test: U+2029 before the colon in a classDef line of a class diagram stays]
   [test: flowchart: U+2028 between the header and its direction]
   [test: sequence: U+2028 between the title word and its text]
@@ -3037,6 +3053,15 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/touching-kept] [fixture: directives/block-lines-kept]
 [fixture: directives/color-function-gaps]
 [fixture: directives/function-as-written-directive-kept]
+
+`end` の行などで、ディレクティブと同じ行に残る `title` や説明ブロックと、
+そのディレクティブの間の空白とタブは、空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブの前の空白と同じく後の空白も保つためです。
+
+[fixture: directives/before-header-line-description-block-spaced]
+[fixture: directives/before-header-line-title-spaced]
+[fixture: directives/before-description-block-after-end-spaced]
 
 印字した行の最後の単位の後ろのディレクティブは、その単位に接している場合も、
 前に空白 1 つを置いて印字します。
@@ -3224,7 +3249,9 @@ Prettier は、`x = a +`、改行、`b;` を `x = a + b;` と印字します。
 [fixture: multi-line-statements/autonumber-comment-continuation]
 [fixture: multi-line-statements/autonumber-directive-continuation]
 
-キーワードと本文の間に注釈があるタイトルは、本文の字下げも値に含むので、
+キーワードと本文の間に注釈があるタイトルは、改行を保ちます。
+列は [タイトル](#タイトル) の節が与えるものです。
+その節が字下げしないタイトルは、本文の字下げも値に含むので、
 全体を原文のまま残します。
 コメントで結合される領域も、文全体を原文のまま残します。
 mermaid.js は、`accDescr`、U+2028、`%% c`、改行、`{ D }` を受理しますが、
@@ -3613,6 +3640,8 @@ Prettier は、ブロックを閉じる行を、それを開く行の段に印�
 - 参加者のデータブロックの内容。
 - 数の形か `title` の綴りの送り元に、矢印が接していること。
 - キーワードと本文の間に注釈があるタイトル。
+  ただし、
+  [タイトル](#タイトル) の節がコメント行と本文を字下げする場合を除きます。
 - セミコロン行かコメントで結合される領域の保護対象の文。
   データブロックを持つ participant の行で `;` がつなぐ文は、
   分けると拒否されます。

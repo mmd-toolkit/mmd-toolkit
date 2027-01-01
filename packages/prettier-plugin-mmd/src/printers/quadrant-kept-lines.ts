@@ -1,10 +1,16 @@
-import type { Node, Range } from "@mmd-toolkit/ast"
+import type { Node, QuadrantStatement, Range } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  findSemicolonLines,
+  lineStartOf,
 } from "./kept-lines.ts"
-import { findDirectiveEndingAt, type Source } from "./source.ts"
+import {
+  findDirectiveEndingAt,
+  findTokensBetween,
+  type Source,
+} from "./source.ts"
 
 /**
  * Whether the character draws nothing at the end of a text or a name of a
@@ -87,4 +93,27 @@ export function findQuadrantKeptLines(source: Source): KeptLines {
   }
   keptLinesBySource.set(source, kept)
   return kept
+}
+
+/**
+ * Whether the first statement leaves the line of the header although a `;`
+ * keeps the statements of that line together: the header word holds nothing
+ * that the line rule reads. A `;` between the header and the statement stays
+ * where it is written, and with it the statement (docs/quadrant.md, Statements
+ * one per line).
+ */
+export function leavesSemicolonLine(
+  source: Source,
+  headerEnd: number,
+  first: QuadrantStatement | undefined,
+): boolean {
+  if (first === undefined) return false
+  const lineStart = lineStartOf(source, headerEnd)
+  return (
+    lineStartOf(source, first.range[0]) === lineStart &&
+    findSemicolonLines(source).has(lineStart) &&
+    !findTokensBetween(source, headerEnd, first.range[0]).some(
+      (token) => token.value === ";",
+    )
+  )
 }

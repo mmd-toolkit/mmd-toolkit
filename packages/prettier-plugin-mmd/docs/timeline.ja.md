@@ -1729,6 +1729,9 @@ mermaid.js は section の名前を比べるので、字下げすると別の名
 [fixture: multi-line-statements/comment-line-before-event-white-space-indented]
 [fixture: multi-line-statements/comment-line-inside-title-white-space-kept]
 [fixture: multi-line-statements/comment-line-inside-title-whitespace-kept]
+[fixture: titles-and-sections/title-comment-line-before-hash-kept]
+[fixture: titles-and-sections/title-comment-line-before-line-start-hash-kept]
+[fixture: titles-and-sections/title-comment-line-before-hash-at-end-of-text-kept]
 
 event の `:` の後ろの隙間は、行をつなぐと、
 行の規則が無視する `;` が変わる所では、改行でも U+2028 でもコメント行でも、
@@ -2271,6 +2274,14 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/after-header-touching-spaced]
 [fixture: directives/whitespace-on-both-sides-collapsed]
 [fixture: directives/statement-after-directive-line]
+
+ヘッダーの行に残る `title` や説明ブロックと、
+その前のディレクティブの間の空白とタブは、空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブの前の空白と同じく後の空白も保つためです。
+
+[fixture: directives/before-header-line-description-block-spaced]
+[fixture: directives/before-header-line-title-spaced]
 
 印字した行の最後の単位の後ろのディレクティブは、その単位に接している場合も、
 前に空白 1 つを置いて印字します。
