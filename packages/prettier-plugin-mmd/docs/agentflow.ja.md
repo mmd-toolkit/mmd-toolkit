@@ -784,15 +784,24 @@ mermaid.js は行を読む前にこの `;` を取り除くので、
 `A["style:#x"];connector c ; [T]` は、
 規則が `connector` の前の `;` を無視するようになるので、
 `A["style:#x"];connector c;[T]` と印字します。
-同じ行で `;` より前か、`;` とタイトルの間にディレクティブがあるときと、
-同じ行で `;` より後に U+2028 か U+2029 があるときも残します。
+同じ行で `;` より前にディレクティブがあるときも残し、`;` は前のものに、
+タイトルとデータブロックは `;` に付けます。
+`connector style:#x %%{a}%% ; [T]` は `connector style:#x %%{a}%%;[T]`
+と印字します。
+`;` とタイトルの間にディレクティブがあるときと、
+同じ行で `;` より後に U+2028 か U+2029 があるときは、
+`;` を前後の空白とともに残します。
 `flow` の本体の文にある `;` は、その見出しのものではありません。
 
 [fixture: names-and-headings/title-after-ignored-semicolon-after-separator-kept]
 [fixture:
 names-and-headings/title-after-ignored-semicolon-before-directive-kept]
 [fixture:
-names-and-headings/title-after-ignored-semicolon-after-directive-kept]
+names-and-headings/title-after-ignored-semicolon-after-directive-kept] [fixture:
+names-and-headings/title-after-spaced-ignored-semicolon-after-directive]
+[fixture: names-and-headings/title-after-spaced-ignored-semicolon-after-a-quoted-name]
+[fixture: names-and-headings/title-after-touching-ignored-semicolon-after-a-quoted-name]
+[fixture: semicolons/ignored-after-a-directive-of-a-name]
 [fixture: names-and-headings/title-after-ignored-semicolon-in-a-flow-body]
 [test: agentflow: U+2028 between an ignored `;` and the title of a connector]
 [test: agentflow: U+2028 before the title of a flow after an ignored `;`]
@@ -2895,10 +2904,22 @@ flow や `global` の `;` を要素として残します。
 行の規則は、
 agentflow が受け付ける行の途中の `%%` コメントのテキストを読みますが、
 ディレクティブは読みません。
-`A[style:]-->B %% #x;` は矢印を詰めたままで、
+`E[style:]-->F[f]%% #x;` は矢印を詰めたままで、
 `C[style:]-->D %%{init:{"x":"#;"}}%%` はほかの行と同じく空白を入れて印字します。
+コメントの前に空白があれば、
+その空白がすでに文の `:` とコメントの中の `#` を離しているので、
+`A[style:]-->B %% #x;` もほかの行と同じく空白を入れて印字します。
+閉じていないディレクティブがその空白を取る行と、
+`connector style:end %%#x;` のように整形ツールが空白を残さない行も同じです。
+そのような `#` のために規則が無視できる `;` はコメントの中のもので、
+mermaid.js はそれを読みません。
 
 [fixture: semicolons/line-rule-comment-read]
+[fixture: semicolons/line-rule-comment-after-tab-read]
+[fixture: semicolons/line-rule-comment-in-label-read]
+[fixture: semicolons/line-rule-comment-at-the-start-of-the-text]
+[fixture: semicolons/line-rule-comment-after-open-directive-read]
+[fixture: semicolons/line-rule-comment-after-connector-end-read]
 
 文が同じ行に残るとき、
 U+2028 と U+2029 には
@@ -3036,12 +3057,14 @@ agentflow-beta TB
 文をまとめて残します。
 そのとき `;` は、次の行に続く文字列、Markdown 文字列、辺のテキスト、
 flow の題や名前やデータの文字になります。
+説明ブロックの文章の文字になるときも同じです。
 値自身の文字で規則が `;` を無視するときは、
 その `;` のために文をまとめることはしません。
 `B-->C;A["style:#x;` の次の行に `y"]` が続くと行を分けます。
 `A-->click;B["style:#x;` の次の行に `y"]` が続くときは、`click` があるので、
 まとめたまま残します。
 
+[fixture: kept-lines/description-block-with-an-ignored-semicolon-in-its-text-kept]
 [fixture: kept-lines/ignored-semicolon-in-string-after-click]
 [fixture: kept-lines/ignored-semicolon-in-string]
 [fixture: kept-lines/ignored-semicolon-in-markdown-string]
@@ -4696,9 +4719,13 @@ flowchartと異なり、コロンの後のコメントらしい行も値の文�
 
 方向の文字列がある行は[方向の節](#direction)に従い、原文、改行、
 桁位置を保ちます。
+ただし、アクセシビリティの文が始まって終わる行は、
+[字下げ](./flowchart.ja.md#字下げ)のとおり、桁位置のほかを整えます。
 ほかの文書化された保持行の理由も優先します。
 
-[fixture: accessibility/direction-text-kept]
+[fixture: direction/direction-title-gaps-formatted]
+
+[fixture: accessibility/direction-text-column-kept]
 [fixture: accessibility/next-line-direction-kept]
 
 通常の字下げは`tabWidth: 0`でも同じ正の最小幅を使い、
@@ -5283,9 +5310,13 @@ mermaid.js はどちらの形のタイトルも同じテキストとして読み
 `flow "C" %% note` と `flow "C"%% note` は `flow C %% note` と印字します。
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
+[fixture: quotes/names-with-letters-and-keyword-units]
+[fixture: quotes/names-with-runs-without-quotes]
+[fixture: quotes/link-labels-starting-with-underscore]
 [fixture: quotes/connector-titles-in-quotes]
 [fixture: quotes/connector-titles-as-written]
 [fixture: quotes/names-and-titles-before-a-comment]
+[fixture: quotes/name-before-an-empty-comment]
 [fixture: quotes/name-touching-comment]
 [fixture: quotes/title-equals-after-tag-kept]
 
@@ -5299,8 +5330,11 @@ flow のタイトルと形のラベルも、例と同じく引用符つきで印
 ただし、2 つの矢印の間のラベルに `--` があるときは、
 字句解析器がそこでテキストを終えるので、
 引用符を残します（`A -- "a--b" --> B`）。
-リンクのラベルの `%%` はコメントを始めないので、引用符は同じく外します。
+リンクのラベルの `%%` はコメントを始めないので、
+`%%` を含むラベルも同じく矢印の間に移します。
 `A -->|"a%%b"| B` は `A -- a%%b --> B` と印字します。
+`|` の間に残る `%%` を含むラベルは、引用符を残します（`A -->|"a%%.b"| B`）。
+引用符がないと、字句解析がそこの `%` を拒否するからです。
 テキストを引用符で囲む条件は、connector のタイトルと同じです。
 コメント行の後、単独の行にあるディレクティブの後、U+2028 や U+2029 の後など、
 印字の行の最初の単位であるラベルは、mermaid.js がそこで文字列を拒否するので、
@@ -5321,6 +5355,7 @@ Db の `labelType` は前者が `string`、後者が `text` ですが、
 [fixture: quotes/labels-after-a-directive-line]
 [fixture: quotes/edge-labels-with-two-dashes]
 [fixture: quotes/edge-labels-with-percent]
+[fixture: quotes/edge-labels-with-percent-between-pipes]
 [fixture: quotes/flow-title-over-lines-before-a-written-end]
 [fixture: quotes/label-over-lines-before-a-direction-line]
 [fixture: quotes/connector-title-over-lines-before-a-direction-line]

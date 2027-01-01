@@ -1627,24 +1627,36 @@ member-lines/return-type-tabs-kept]
 
 Attribute and annotation lines, in a body or after the `:` of a class name, keep
 their contents as written, apart from the whitespace after a visibility mark
-(see below). An annotation line keeps its runs of spaces and tabs too:
-`A : <<inter   face>>` stays. In a body, `<< y  z >>` stays, since every version
-that counts draws different text and geometry for `<<y z>>`. Collapsing only a
-run of an annotation in a body, or of an annotation after the `:` of a class
-name that mermaid.js draws as text (`A : << inter   face >>`), changes the
+(see below). An annotation line keeps its runs of spaces and tabs too, apart
+from one that mermaid.js reads as an HTML tag (see below):
+`A : << inter   face >>` stays. In a body, `<< y  z >>` stays, since every
+version that counts draws different text and geometry for `<<y z>>`. Collapsing
+only a run of an annotation in a body, or of an annotation after the `:` of a
+class name that mermaid.js draws as text (`A : << inter   face >>`), changes the
 drawing in some of the versions that count: they draw the runs once the
 annotation wraps, and the formatter does not know the width at which it wraps
 (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-That reason does not cover `A : <<inter   face>>`: mermaid.js reads
-`<inter   face>` as an HTML tag, and draws `<>` in every version that counts,
-with the run and without it.
+That reason does not cover an annotation after the `:` that mermaid.js reads as
+an HTML tag: one with an ASCII letter right after `<<` and without a `>` or a
+quote in it. In `<inter   face>` the run stands between two parts of a tag, and
+every version that counts draws the same with the run and without it. Each run
+there is one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives between the
+parts of a tag, which Prettier prints so in HTML: `A : <<inter   face>>` is
+printed `A : <<inter face>>`. The text after a `>` is no part of the tag, and
+the run in the quoted value of `A : <<b title='p  q'>>` is drawn in every
+version that counts, so an annotation with a `>` or a quote keeps its runs like
+one that is drawn as text.
+
+[fixture: member-lines/colon-annotation-runs-collapsed] [fixture:
+member-lines/colon-annotation-tabs-collapsed] [fixture:
+member-lines/colon-annotation-tag-runs-collapsed] [fixture:
+member-lines/colon-annotation-tag-end-or-quote-runs-kept]
 
 [fixture: member-lines/runs-kept] [fixture:
-member-lines/colon-annotation-runs-kept] [fixture:
-member-lines/colon-annotation-tabs-kept] [fixture:
 member-lines/colon-annotation-spaced-font-size-40px-kept] [fixture:
 member-lines/colon-annotation-spaced-tabs-font-size-40px-kept] [fixture:
 member-lines/colon-annotation-spaced-mixed-font-size-40px-kept] [fixture:
@@ -2167,36 +2179,42 @@ none of `_blank`, `_parent`, `_self`, `_top`, `accDescr`, `accTitle`, `call`,
 of its own where they stand as a name. A name of two words (`` `A B` ``) is the
 two words joined without the space, so it keeps its backquotes, as does a name
 with another character (`` `a-b` ``, `` `Animal Class!` ``, `` `é` ``) and a
-name on a line that holds a comment or a directive, except one that starts after
-a U+2028 or U+2029, which the printer puts on a line of its own
-(`` class `A_Car` ``, the character, and `%% c` is printed `class A_Car` and the
-comment on the next line), and so does the text of a body after its `{`, which
-the printer puts on lines of its own: ``class `Alpha` {Word %% c}`` is printed
-`class Alpha {` and `Word %% c` on the next lines, while a name inside the body
-keeps its backquotes on a line that holds `%%` text, as in ``+x(`B`) %% c``.
+name on a line that holds a `;`, such as ``note for `A` "a;b"``. A comment or a
+directive beside a name does not keep its backquotes, since mermaid.js reads the
+name the same there: `` `B` --> C %% note `` is printed `B --> C %% note`. A
+comment that touches the name does not keep them either: ``A --> `B`%% note`` is
+printed `A --> B %% note`. An unclosed directive that the name touches keeps
+them, since without them the name would be part of its argument. Backquotes in
+the text of a member are characters of that text and stay, as in ``+x(`B`)``.
 
 [fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted] [fixture:
-quotes/name-in-a-body-line-with-a-comment-mark-as-written]
+quotes/name-in-a-body-line-with-a-comment-mark-as-written] [fixture:
+quotes/name-before-a-comment-on-its-line-unquoted] [fixture:
+quotes/names-beside-comments-unquoted] [fixture:
+quotes/names-beside-empty-comments-unquoted] [fixture:
+quotes/names-beside-directives-unquoted] [fixture:
+quotes/names-touching-unclosed-directives-kept] [fixture:
+quotes/names-beside-unclosed-directives-unquoted]
 
 A line here is a written one, cut where the printer starts another line. The
 printer keeps the statements of a written line together where it holds a `;` of
 its own, an empty description block, or a member that starts with `%%` after its
-`{`, and such a line is judged whole: ``accDescr %%{init: {}}%% {} class `A` ``
-keeps its backquotes. On another line, a name after the `{` of a body is judged
+`{`, and such a line is judged whole: ``namespace N[";"] { class `A` }`` keeps
+the backquotes of `A`. On another line, a name after the `{` of a body is judged
 from that `{`, and a name after directives that go on a line of their own (see
 [Directives between two statements](./compatibility.md#directives-between-two-statements))
-from its own line: ``namespace `A` { %%{init: {}}%% class `B` }`` is printed
-with `%%{init: {}}%%` and `class B` on two lines inside the namespace. A name
-before a `{` is judged up to that `{`: ``class `A` { %%{init: {}}%% }`` is
-printed `class A { %%{init: {}}%% }`. The directives between a name inside a
-body and the `}` of that body are printed on a line of their own, so that name
-keeps no backquotes for them. A `}` that closes no body, such as one of a type
-argument, ends no line: ``class `A`~}~ %%{init: {}}%%`` keeps its backquotes.
+from its own line: ``namespace `A` { %%{init: {"x": ";"}}%% class `B` }`` is
+printed with `%%{init: {"x": ";"}}%%` and `class B` on two lines inside the
+namespace. A name before a `{` is judged up to that `{`:
+``class `A` { %%{init: {"x": ";"}}%% }`` is printed
+`class A { %%{init: {"x": ";"}}%% }`. The directives between a name inside a
+body and the `}` of that body are printed on a line of their own, so a `;` in
+them does not keep the backquotes of that name.
 
-[fixture: quotes/name-before-a-body-with-a-member-of-a-comment-mark-kept]
+[fixture: quotes/name-before-a-body-with-a-member-of-a-comment-mark-unquoted]
 [fixture: quotes/name-after-a-namespace-brace-and-a-directive] [fixture:
 quotes/name-before-a-body-with-only-a-directive] [fixture:
-quotes/name-before-a-type-argument-brace-kept] [fixture:
+quotes/name-before-a-type-argument-brace-unquoted] [fixture:
 quotes/name-before-a-namespace-brace-with-a-directive] [fixture:
 quotes/name-after-a-namespace-brace-with-a-semicolon-kept] [fixture:
 quotes/name-after-an-empty-description-block-and-a-directive-kept] [fixture:
@@ -2211,10 +2229,10 @@ a line `TB --> C` keeps its backquotes.
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
 [fixture: quotes/names-next-to-a-direction-line] [fixture:
-quotes/names-on-a-kept-line-as-written] [test: U+2028 and a comment after a name
-in backquotes] [test: U+2028, a directive, and a comment after a name in
-backquotes] [test: U+2028, a directive, and a body with a comment after a name
-in backquotes]
+quotes/names-beside-comments-and-directives-unquoted] [test: U+2028 and a
+comment after a name in backquotes] [test: U+2028, a directive, and a comment
+after a name in backquotes] [test: U+2028, a directive, and a body with a
+comment after a name in backquotes]
 
 A name keeps its backquotes too where the `accDescr` of an empty description
 block or the `href` of a click statement touches it, since without them the word
@@ -3347,7 +3365,7 @@ spaces at the start of those lines change, as
 - attribute and annotation contents and method-field contents, apart from the
   whitespace after a visibility mark that [Member lines](#member-lines) names,
   and a generic type from `~` to `~`, except the annotation after the `:` of a
-  class name that mermaid.js draws without its text (`A : <<inter   face>>`; see
+  class name that mermaid.js reads as an HTML tag (`A : <<inter   face>>`; see
   [Member lines](#member-lines));
 
 - the whitespace after the `:` of a label of only whitespace, and whether

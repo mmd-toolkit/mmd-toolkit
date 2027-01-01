@@ -1206,7 +1206,19 @@ as part of an HTML attribute (see
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-after-closer]
     [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-on-a-line-a-word-keeps]
+    [fixture:
+    agentflow/multiline-statements-and-values/accdescr-block-braces-kept-semicolon-on-a-line-a-word-keeps]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-on-a-line-that-does-not-split]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-in-a-later-block]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-before-a-line-that-splits-after-a-word]
+    [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-directive]
+    [fixture:
+    agentflow/multiline-statements-and-values/accdescr-block-braces-moved-before-a-click-id-that-ends-with-a-word]
     [fixture:
     state/multi-line-values/accdescr-block-braces-moved-before-split-statement-with-a-semicolon]
     [fixture:
@@ -1460,7 +1472,8 @@ are:
   [Semicolons inside a subgraph or a flow](./compatibility.md#semicolons-inside-a-subgraph-or-a-flow);
 - the runs of spaces and tabs inside the texts that mermaid.js draws without
   them: titles, accessibility descriptions, and the labels of the diagram types
-  that draw them as SVG text, defined in
+  that draw them as SVG text, and the descriptions of a state of a state diagram
+  that has two or more, defined in
   [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
   where the class names of a block diagram are not among them if the CSS of the
   diagram can read the `class` attribute, as

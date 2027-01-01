@@ -1360,7 +1360,19 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-after-closer]
     [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-on-a-line-a-word-keeps]
+    [fixture:
+    agentflow/multiline-statements-and-values/accdescr-block-braces-kept-semicolon-on-a-line-a-word-keeps]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-on-a-line-that-does-not-split]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-in-a-later-block]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-moved-before-a-line-that-splits-after-a-word]
+    [fixture:
     flowchart/multi-line-values/accdescr-block-braces-moved-semicolon-in-directive]
+    [fixture:
+    agentflow/multiline-statements-and-values/accdescr-block-braces-moved-before-a-click-id-that-ends-with-a-word]
     [fixture:
     state/multi-line-values/accdescr-block-braces-moved-before-split-statement-with-a-semicolon]
     [fixture:
@@ -1634,7 +1646,8 @@ Db を変えても描くものを変えない整形は、例外とする。
   が定める。
 - mermaid.js が取り除いて描く文章の中の、空白とタブの連なり。
   タイトル、アクセシビリティの説明、
-  ラベルを SVG の文字として描く図種のラベルである。
+  ラベルを SVG の文字として描く図種のラベルと、
+  説明を 2 つ以上持つ state 図の状態の説明である。
   図の CSS が `class` 属性を読める場合の、block 図のクラス名は、これに入らない。
   [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
   が定め、

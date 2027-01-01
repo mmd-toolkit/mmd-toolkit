@@ -1833,7 +1833,8 @@ Prettier が `i ++` を `i++` と印字するのと同じです。
 属性と注釈の行は、本体内でもクラス名の `:` の後でも、
 可視性記号の後の空白（後述）を除き、中身を書かれたまま保ちます。
 注釈の行も、空白とタブの連なりを残します。
-`A : <<inter   face>>` はそのまま残します。
+mermaid.js が HTML のタグとして読むもの（後述）は除きます。
+`A : << inter   face >>` はそのまま残します。
 本体内の `<< y  z >>` はそのまま残します。
 `<<y z>>` では、対象にするどの版も、テキストと形状を違って描くからです。
 本体内の注釈の連なりだけを詰めても、
@@ -1845,13 +1846,26 @@ Prettier が `i ++` を `i++` と印字するのと同じです。
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 と [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-この理由は `A : <<inter   face>>` には当たりません。
-mermaid.js は `<inter   face>` を HTML のタグとして読み、
-対象にする版のすべてで、連なりがあってもなくても `<>` と描きます。
+この理由は、
+`:` の後の注釈のうち mermaid.js が HTML のタグとして読むものには当たりません。
+`<<` の直後が ASCII の英字で、中に `>` も引用符もないものです。
+`<inter   face>` の連なりはタグの部分の間にあり、対象にするどの版も、
+連なりがあってもなくても同じに描きます。
+ここの連なりは 1 つの空白にします。
+タグの部分の間には[規則 1](./printed-form.ja.md#1-記号の横の空白) が空白を 1
+つ与え、Prettier は HTML をそう印字するからです。
+`A : <<inter   face>>` は `A : <<inter face>>` と印字します。
+`>` の後のテキストはタグに入らず、
+`A : <<b title='p  q'>>` の引用符の中の連なりは、対象にするどの版も描きます。
+そのため、`>` か引用符を含む注釈は、
+テキストとして描かれるものと同じく連なりを残します。
+
+[fixture: member-lines/colon-annotation-runs-collapsed]
+[fixture: member-lines/colon-annotation-tabs-collapsed]
+[fixture: member-lines/colon-annotation-tag-runs-collapsed]
+[fixture: member-lines/colon-annotation-tag-end-or-quote-runs-kept]
 
 [fixture: member-lines/runs-kept]
-[fixture: member-lines/colon-annotation-runs-kept]
-[fixture: member-lines/colon-annotation-tabs-kept]
 [fixture: member-lines/colon-annotation-spaced-font-size-40px-kept]
 [fixture: member-lines/colon-annotation-spaced-tabs-font-size-40px-kept]
 [fixture: member-lines/colon-annotation-spaced-mixed-font-size-40px-kept]
@@ -2414,43 +2428,48 @@ ASCII の英字、数字、`_` からなる 1 語で、
 2 語の名前（`` `A B` ``）は、2 語を空白なしで結合したものになるので、
 バッククォートを保ちます。
 ほかの文字を含む名前（`` `a-b` ``、`` `Animal Class!` ``、`` `é` ``）と、
-コメントやディレクティブのある行の名前も、バッククォートを保ちます。
-ただし、U+2028 か U+2029 の後から始まるコメントやディレクティブは、
-printer が別の行に置くので、その行の名前は数えません。
-`` class `A_Car` ``、その文字、`%% c` は、`class A_Car` と、
-次の行のコメントとして印字します。
-本体の `{` の後のテキストも、printer が別の行に置くので、数えません。
-``class `Alpha` {Word %% c}`` は、`class Alpha {` と、
-次の行からの `Word %% c` として印字します。
-本体の中の名前は、
-`%%` のテキストがある行ではバッククォートを保ちます（``+x(`B`) %% c`` です）。
+``note for `A` "a;b"`` のように `;` がある行の名前も、バッククォートを保ちます。
+名前の横のコメントやディレクティブは、バッククォートを残す理由になりません。
+mermaid.js がそこでも名前を同じに読むためです。
+`` `B` --> C %% note `` は `B --> C %% note` と印字します。
+名前に接するコメントも、残す理由になりません。
+``A --> `B`%% note`` は `A --> B %% note` と印字します。
+名前が接する閉じていないディレクティブは、バッククォートを残します。
+外すと、名前がそのディレクティブの引数の一部になるためです。
+メンバーのテキストの中のバッククォートは、
+そのテキストの文字なので残します（``+x(`B`)`` です）。
 
 [fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted]
 [fixture: quotes/name-in-a-body-line-with-a-comment-mark-as-written]
+[fixture: quotes/name-before-a-comment-on-its-line-unquoted]
+[fixture: quotes/names-beside-comments-unquoted]
+[fixture: quotes/names-beside-empty-comments-unquoted]
+[fixture: quotes/names-beside-directives-unquoted]
+[fixture: quotes/names-touching-unclosed-directives-kept]
+[fixture: quotes/names-beside-unclosed-directives-unquoted]
 
 ここでの行は、書かれた行を、整形器が別の行を始める所で切ったものです。
 整形器は、行自身の `;`、空の説明ブロック、
 または `{` の後の `%%` で始まるメンバーがある行の文を同じ行に保ち、
 その行は全体で判断します。
-``accDescr %%{init: {}}%% {} class `A` `` はバッククォートを残します。
+``namespace N[";"] { class `A` }`` は `A` のバッククォートを残します。
 ほかの行では、本体の `{` の後の名前はその `{` から判断し、
 独立した行に移るディレクティブの後の名前は、その名前の行から判断します。
 詳しくは
 [2 つの文の間のディレクティブ](./compatibility.ja.md#2-つの文の間のディレクティブ)
 を参照してください。
-``namespace `A` { %%{init: {}}%% class `B` }`` は、
-namespace の中に `%%{init: {}}%%` と `class B` の 2 行で印字します。
+``namespace `A` { %%{init: {"x": ";"}}%% class `B` }`` は、
+namespace の中に `%%{init: {"x": ";"}}%%` と `class B` の 2 行で印字します。
 `{` の前の名前はその `{` まで判断します。
-``class `A` { %%{init: {}}%% }`` は `class A { %%{init: {}}%% }` と印字します。
+``class `A` { %%{init: {"x": ";"}}%% }`` は `class A { %%{init: {"x": ";"}}%% }`
+と印字します。
 本体の中の名前と、その本体の `}` の間のディレクティブは別の行に印字するので、
-その名前のバッククォートを残しません。
-型引数の `}` のように本体を閉じない `}` は、行を終えません。
-``class `A`~}~ %%{init: {}}%%`` はバッククォートを残します。
+その中の `;` は、その名前のバッククォートを残しません。
 
-[fixture: quotes/name-before-a-body-with-a-member-of-a-comment-mark-kept]
+[fixture: quotes/name-before-a-body-with-a-member-of-a-comment-mark-unquoted]
 [fixture: quotes/name-after-a-namespace-brace-and-a-directive]
 [fixture: quotes/name-before-a-body-with-only-a-directive]
-[fixture: quotes/name-before-a-type-argument-brace-kept]
+[fixture: quotes/name-before-a-type-argument-brace-unquoted]
 [fixture: quotes/name-before-a-namespace-brace-with-a-directive]
 [fixture: quotes/name-after-a-namespace-brace-with-a-semicolon-kept] [fixture:
 quotes/name-after-an-empty-description-block-and-a-directive-kept] [fixture:
@@ -2465,7 +2484,7 @@ space between a directive and the closing of a namespace]
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
 [fixture: quotes/names-next-to-a-direction-line]
-[fixture: quotes/names-on-a-kept-line-as-written]
+[fixture: quotes/names-beside-comments-and-directives-unquoted]
 [test: U+2028 and a comment after a name in backquotes]
 [test: U+2028, a directive, and a comment after a name in backquotes]
 [test: U+2028, a directive, and a body with a comment after a name in backquotes]
@@ -3576,7 +3595,7 @@ mermaid.js はテキストの終わりの空白と改行もその一部として
   `~` から `~` までのジェネリック型。
   ただし、属性とメソッドの中身のうち、
   [メンバーの行](#メンバーの行)が述べる可視性記号の後の空白は除きます。
-  mermaid.js がテキストなしで描く、
+  mermaid.js が HTML のタグとして読む、
   クラス名の `:` の後の注釈（`A : <<inter   face>>`）も除きます（詳しくは
   [メンバーの行](#メンバーの行)を参照）。
 

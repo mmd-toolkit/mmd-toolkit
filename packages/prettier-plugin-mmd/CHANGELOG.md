@@ -1408,6 +1408,10 @@
   another `;` would take its place, so that `style:#a ;[x]` is still printed
   `style:#a[x]`.
 
+  > **NOTE:**\
+  > Overturned in the next release: the whitespace before such a `;` of a
+  > `mindmap` node is left out: `style:#a;b ;[x]` is printed `style:#a;b;[x]`.
+
 - [#514](https://github.com/mmd-toolkit/mmd-toolkit/pull/514) [`869ddf5`](https://github.com/mmd-toolkit/mmd-toolkit/commit/869ddf5f3412a9c1cf40ee8bdd9356425c77afe6) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep the runs of spaces and tabs between the words of `class` members (up to a
   `%%` comment), `requirement` field values, `flowchart` subgraph titles, and the
   labels of a `block` diagram whose settings set `flowchart.htmlLabels` to false,

@@ -13,7 +13,7 @@ import {
   readsCommentAsEntityFrom,
 } from "./kept-lines.ts"
 import { keptAsWritten } from "./layout.ts"
-import { printAsWritten } from "./lines.ts"
+import { printAsWritten, printAtWrittenColumns } from "./lines.ts"
 import { isNameLikeDataBlock } from "./sequence-name-blocks.ts"
 import type { Source } from "./source.ts"
 import {
@@ -916,7 +916,11 @@ function printStatementAsWritten(
     )
   )
     return undefined
-  return keptAsWritten(first.start, last.end)
+  const [start, end] = [first.start, last.end]
+  return {
+    ...keptAsWritten(start, end),
+    atoms: [{ start, end, doc: printAtWrittenColumns(source, start, end) }],
+  }
 }
 
 /**

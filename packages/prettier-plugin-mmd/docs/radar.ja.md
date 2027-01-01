@@ -455,20 +455,13 @@ Prettier がコメント行を周りの行と同じ段に置くように、
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
 次の行に `4}` がある `curve t{%%{x}%%` は `curve t {%%{x}%%4}` と印字します。
-隠れた形の境界、値の行、セミコロンの保護区間は継続列を含め保ちます。
-保護区間内に継続の字下げを足しません。
-その後の普通の間隙には通常の空白規則を適用します。
+隠れた形の境界、値の行、セミコロンの保護区間は改行を含め保ちます。
 そのため、`}` の行に別の文の `;` があるリストは、
 行をつなぐと mermaid.js の行の規則が無視する `;` が変わりうるとき、
-書かれたまま残します。
+行を保ちます。
 `curve c["style:#a"]{`、`1`、`} title tail;` の 3 行がその例です。
-規則 1 は最後の行を開く行と同じ段に置きますが、
-保護した行はその段に動かせません。
-項目の行だけを字下げすると `}` が左端に残り、
-どの行を閉じるのかが分かりにくくなります。
-この決め方は
-[どの決まりも形を決めない所](./printed-form.ja.md#4-どの決まりも形を決めない所)
-が述べます。
+2 行目以降の字下げは
+[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)に従います。
 `;` のある行の扱いは [`;` を含む行](./compatibility.ja.md#-を含む行)
 を参照してください。
 終端行に別の文のセミコロンがある場合も共有の結合検査で保ちます。
@@ -3212,6 +3205,22 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 
 [fixture: radar/comments/inline-comment-sides]
 [fixture: radar/comments/inline-gap-run-before-comment]
+
+閉じていないディレクティブと同じ行に印字するテキストに接するコメントは、
+間に閉じたディレクティブがなければ、そのディレクティブのものなので、
+`%%{x y axis d%% b` のように接したままにします。
+`%%{x y%%{a}%% axis d%% b` は `%%{x y%%{a}%% axis d %% b` と印字します。
+テキストがディレクティブを残して次の行に移るときは、
+コメントの前に空白を 1 つ置きます。
+`radar-beta%%{x y:title a }%% b` は `radar-beta%%{x y:` と、
+次の行の `title a } %% b` に印字します。
+`axis a["%%{x y"] axis b%% c` は `axis a["%%{x y"]` と、
+次の行の `axis b %% c` になります。
+
+[fixture: radar/comments/comment-after-unclosed-directive-of-its-line-touching]
+[fixture: radar/comments/comment-after-a-closed-directive-after-an-unclosed-one-spaced]
+[fixture: radar/header/comment-after-statement-after-unclosed-directive-spaced]
+[fixture: radar/comments/comment-after-a-line-with-an-unclosed-directive-spaced]
 
 [fixture: radar/comments/common-percent-stop]
 

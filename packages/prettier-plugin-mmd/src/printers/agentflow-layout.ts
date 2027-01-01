@@ -56,6 +56,7 @@ import {
   findStatementBefore,
   isDroppedBeforeComment,
   isUnclosedDirective,
+  findGapLineEnd,
   readGapElement,
   takesSpaceAtLineEnd,
 } from "./gap.ts"
@@ -70,6 +71,7 @@ import {
   lineEndOf,
   lineStartOf,
   nodesAt,
+  printedIgnoredSemicolonsOf,
 } from "./kept-lines.ts"
 import {
   findClosedDirectiveRangeStartingAt,
@@ -194,6 +196,26 @@ export function layoutContainerHeader(
       } else {
         while (nameEnd > nameStart && isWhitespace(source.text[nameEnd - 1]))
           nameEnd--
+        // A `;` that the line rule ignores is no text of the name, so that the
+        // directives before it end the name, as they do once it stands apart.
+        // One that is printed stands against them, and the title or the data
+        // block against it. It can stand outside the range of the name, and so
+        // can the last of the directives before it.
+        const suffixStart = findSuffixStart(source, node, name)
+        const beforeSuffix = readNameBeforeIgnoredSemicolons(
+          source,
+          nameStart,
+          suffixStart,
+        )
+        for (let at = beforeSuffix.end; at < suffixStart; at++) {
+          if (!printedIgnoredSemicolonsOf(source).has(at)) continue
+          keptSemicolons.push({ start: at, end: at + 1 })
+          rules.set(suffixStart, "none")
+        }
+        nameEnd =
+          keptSemicolons.length > 0
+            ? beforeSuffix.end
+            : readNameBeforeIgnoredSemicolons(source, nameStart, nameEnd).end
         endingDirectives = endsOnItsLine
           ? findEndingDirectives(source, nameStart, nameEnd)
           : []
@@ -1592,6 +1614,10 @@ function readNameGap(
     offset,
     lineEnd,
   )
+  // A title or a data block can follow the name before the next statement. No
+  // run of a gap holds it, and the answer is that of a line that is not kept.
+  if (findGapLineEnd(source, offset, next ?? lineEnd) === undefined)
+    return undefined
   return readInlineRun(source, offset, next ?? lineEnd, {
     atLineStart: false,
     atLineEnd: next === undefined,
