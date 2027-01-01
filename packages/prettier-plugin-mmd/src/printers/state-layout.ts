@@ -93,9 +93,19 @@ import {
   accessibilityRules,
 } from "./statement-rules.ts"
 import { settingsDeclareWhiteSpace } from "./settings.ts"
+import {
+  findCommentAfterAliasId,
+  findCommentedRests,
+  startsWithTouchingPercents,
+} from "./state-older-readings.ts"
 import { readsStyleAsDescription } from "./style-text.ts"
 import { declaresWhiteSpaceInStateStyles } from "./styled-texts.ts"
-import { findTextStart, isReachedByWhiteSpace } from "./text-runs.ts"
+import {
+  collapseRunEdits,
+  findRunsForm,
+  findTextStart,
+  isReachedByWhiteSpace,
+} from "./text-runs.ts"
 
 /**
  * The node types of a state diagram whose text is a value, printed as
@@ -370,34 +380,6 @@ export function findRewrittenBodyOpenings(
     }
   }
   return openings
-}
-
-/**
- * Where the comment after the id of an alias definition starts, where only
- * whitespace and directives lie between them on its line, or null. mermaid.js
- * 10.9.8 to 11.14.0 read that gap as a part of the id, so it stays as written.
- * A U+2028 or U+2029 ends the line for a comment, so a comment after one is
- * printed as elsewhere (docs/state.md, Composite states and Line separators).
- */
-function findCommentAfterAliasId(
-  source: Source,
-  statement: StateAliasDefinitionStatement,
-): number | null {
-  if (statement.id === null || statement.secondDescription !== null) return null
-  let position = statement.id.range[1]
-  while (position < source.text.length) {
-    const trivia = findTriviaBetween(source, position, position + 1).at(0)
-    if (trivia?.type === "Comment") return trivia.range[0]
-    if (trivia !== undefined) position = trivia.range[1]
-    else if (
-      source.text[position] !== "\n" &&
-      !isLineSeparator(source.text[position]) &&
-      isWhitespace(source.text[position])
-    )
-      position++
-    else return null
-  }
-  return null
 }
 
 /** The gap before a comment after the id of an alias definition, as written. */
@@ -1122,7 +1104,28 @@ function secondDescriptionEdits(
   return [
     ...secondDescriptionStartEdits(source, [colon.range[1], end]),
     ...collectTextEndEdits(source, colon.range[1], end, "kept"),
+    ...secondDescriptionRunEdits(source, statement),
   ]
+}
+
+/**
+ * The edits that print as one space each run inside the second description,
+ * where the runs of the descriptions of the state are drawn as one space (see
+ * `collectStateDescriptions`).
+ */
+function secondDescriptionRunEdits(
+  source: Source,
+  statement: StateAliasDefinitionStatement,
+): TextEdit[] {
+  const range = statement.secondDescription?.range
+  if (range === undefined || findRunsForm(source, ...range) !== "collapsed")
+    return []
+  let [start, end] = range
+  // The edits of the start and of the end of the text print the whitespace
+  // there.
+  while (start < end && isSpaceOrTab(source.text[start])) start++
+  while (end > start && isSpaceOrTab(source.text[end - 1])) end--
+  return collapseRunEdits(source, start, end)
 }
 
 /**
@@ -1961,13 +1964,14 @@ function addClassIdListRules(
 
 /**
  * Adds the rules of the `:` of a description or a label after a state
- * reference: one space after it, except before a `%%` that touches it outside
- * a body (`inBody`), and before it the space of `colonRule`, none
- * for the description of a state and one for the label of a transition
- * (docs/state.md, Descriptions and labels), except before the `:` after a
- * reference that a space would make a keyword (see
- * `isReadOtherwiseBeforeWhitespace`). A description of only whitespace is a
- * kept stretch (see `findBlankDescriptionStretches`).
+ * reference: one space after it, except before a `%%` that touches it, which
+ * stays touching it outside a body (`inBody`), and also in one where the
+ * diagram has a body that some of the versions that count do not open; and
+ * before it the space of `colonRule`, none for the description of a state and
+ * one for the label of a transition (docs/state.md, Descriptions and labels),
+ * except before the `:` after a reference that a space would make a keyword
+ * (see `isReadOtherwiseBeforeWhitespace`). A description of only whitespace is
+ * a kept stretch (see `findBlankDescriptionStretches`).
  *
  * On a line that holds a `;`, whether whitespace follows the `:` is kept as
  * written. The line rule (common.md, `style` and `classDef` lines) ignores
@@ -1996,10 +2000,12 @@ function addDescriptionRules(
   }
   // Outside the body of a composite state or of an alias definition,
   // mermaid.js 10.9.8 and 11.7.0 read a `%%` that touches the `:` as the start
-  // of a comment, so no space is added between them there (docs/state.md,
-  // Descriptions and labels).
+  // of a comment, so no space is added between them there, nor anywhere in a
+  // diagram with a body that they do not open (docs/state.md, Descriptions and
+  // labels).
   const touchesPercents =
-    !inBody && textRead(source, colon.range[1], text.range[1]).startsWith("%%")
+    (!inBody || findCommentedRests(source).leavesBodyUnopened) &&
+    startsWithTouchingPercents(source, text.range)
   rules.set(text.range[0], touchesPercents ? "none" : "space")
 }
 

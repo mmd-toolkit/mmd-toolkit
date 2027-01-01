@@ -2720,11 +2720,11 @@ characters as escapes too (see
   subgraph] [test: U+2028 before the string of a state statement with a
   direction in a composite state is a space] [test: U+2028 before the colon of a
   state after a direction line that no later value changes is a space] [test:
-  U+2028 before the string of a flowchart accTitle line with a direction stays]
-  [test: U+2028 before the colon of a C4 accTitle line with a direction stays]
-  [test: U+2028 before the bracket of a class label with a direction stays]
-  [test: U+2028 before the colon of a line of a state after its direction line]
-  [test: U+2028 before the colon of an accTitle line of an ER diagram with
+  U+2028 before the string of a flowchart accTitle line with a direction is a
+  space] [test: U+2028 before the colon of a C4 accTitle line with a direction
+  stays] [test: U+2028 before the bracket of a class label with a direction
+  stays] [test: U+2028 before the colon of a line of a state after its direction
+  line] [test: U+2028 before the colon of an accTitle line of an ER diagram with
   direction and a value] [test: U+2028 before the colon of an accTitle line of a
   requirement diagram with direction and a value] [test: U+2028 before the
   comment of an ER attribute that holds direction and a value] [test: U+2028
@@ -2980,6 +2980,15 @@ In a function that stays as written, such as one in capitals in a `box`
 directives/whitespace-on-each-side] [fixture: directives/touching-kept]
 [fixture: directives/block-lines-kept] [fixture: directives/color-function-gaps]
 [fixture: directives/function-as-written-directive-kept]
+
+The spaces and tabs between a directive and a `title` or a description block
+that stays on its line, such as the line of an `end`, are printed as one space,
+as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the space
+before the directive.
+
+[fixture: directives/before-header-line-description-block-spaced] [fixture:
+directives/before-header-line-title-spaced] [fixture:
+directives/before-description-block-after-end-spaced]
 
 A directive after the last unit of a printed line is printed with one space
 before it, also where it touches that unit, except at the places that

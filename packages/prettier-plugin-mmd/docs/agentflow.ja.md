@@ -617,7 +617,8 @@ mermaid.js がその `;` を文の終わりと読まないように、`;` を落
 `connector ""`、改行しないスペース、`;%% c` と続く形では、`;` を落とします。
 コメントは、空白、ディレクティブ、ほかの `;` を飛び越して数えます。
 ただし、独立した文として印字する `;` は飛び越しません。
-`flow` の中の `connector "" ;;%% c` の 2 つ目の `;` がその例で、
+id が `;` の flow か connector がある図で、
+`flow` の中の `connector "" ;;%% c` の 2 つ目の `;` がその例です。
 そこでは 1 つ目の `;` を落とし、その前の空白を残します。
 
 [fixture: names-and-headings/name-heading-blank-kept-semicolon-comment]
@@ -783,15 +784,24 @@ mermaid.js は行を読む前にこの `;` を取り除くので、
 `A["style:#x"];connector c ; [T]` は、
 規則が `connector` の前の `;` を無視するようになるので、
 `A["style:#x"];connector c;[T]` と印字します。
-同じ行で `;` より前か、`;` とタイトルの間にディレクティブがあるときと、
-同じ行で `;` より後に U+2028 か U+2029 があるときも残します。
+同じ行で `;` より前にディレクティブがあるときも残し、`;` は前のものに、
+タイトルとデータブロックは `;` に付けます。
+`connector style:#x %%{a}%% ; [T]` は `connector style:#x %%{a}%%;[T]`
+と印字します。
+`;` とタイトルの間にディレクティブがあるときと、
+同じ行で `;` より後に U+2028 か U+2029 があるときは、
+`;` を前後の空白とともに残します。
 `flow` の本体の文にある `;` は、その見出しのものではありません。
 
 [fixture: names-and-headings/title-after-ignored-semicolon-after-separator-kept]
 [fixture:
 names-and-headings/title-after-ignored-semicolon-before-directive-kept]
 [fixture:
-names-and-headings/title-after-ignored-semicolon-after-directive-kept]
+names-and-headings/title-after-ignored-semicolon-after-directive-kept] [fixture:
+names-and-headings/title-after-spaced-ignored-semicolon-after-directive]
+[fixture: names-and-headings/title-after-spaced-ignored-semicolon-after-a-quoted-name]
+[fixture: names-and-headings/title-after-touching-ignored-semicolon-after-a-quoted-name]
+[fixture: semicolons/ignored-after-a-directive-of-a-name]
 [fixture: names-and-headings/title-after-ignored-semicolon-in-a-flow-body]
 [test: agentflow: U+2028 between an ignored `;` and the title of a connector]
 [test: agentflow: U+2028 before the title of a flow after an ignored `;`]
@@ -894,15 +904,16 @@ mermaid.js がそれを名前とともに読むのは、`;` が名前を終え�
 `connector I "" %%{x}%% fin  ;%% c` は `connector I "" %%{x}%% fin %% c`
 に印字します。
 `flow` や `global` の本体では、2 つ目の `;` はそれだけで 1 つの文、空の文です。
-空の文は、その行で後に続くものといっしょに、自分の行に立ちます。
+id が `;` の flow か connector がある図では、空の文は、
+その行で後に続くものといっしょに、自分の行に立ちます。
 詳しくは [Semicolons](#semicolons) を参照してください。
 `flow Front fin %%{init: {}}%% ; ;  %% c` は、
 `flow Front fin %%{init: {}}%%` と、次の行の `; %% c` に印字します。
-最上位では、印字はこの文を落とします。
+最上位と、ほかの図の本体では、印字はこの文を落とします。
 そのため、
 `connector C fin %%{init: {}}%% ; ;  %% c` は
 `connector C fin %%{init: {}}%% %% c` に印字します。
-最上位の空の文は、
+落とす空の文は、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
 flowchart の [セミコロン](./flowchart.ja.md#セミコロン)の規則も、
 それを落とします。
@@ -918,6 +929,7 @@ flowchart の [セミコロン](./flowchart.ja.md#セミコロン)の規則も�
 [fixture: names-and-headings/directive-name-dropped-semicolon-before-statement]
 [fixture:
 names-and-headings/directive-name-dropped-semicolon-before-empty-statement]
+[fixture: names-and-headings/directive-name-dropped-empty-statement-before-comment]
 [fixture:
 names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
 [fixture:
@@ -2697,17 +2709,50 @@ agentflow-beta TB
 ### Semicolons
 
 [セミコロン](./flowchart.ja.md#セミコロン)と同じく、
-意味を足さない通常の区切りと最上位の空文を取り除きます。
+意味を足さない通常の区切りと空文を、最上位でも、
+`flow` と `global` の本文でも取り除きます。
 [フローチャート](./flowchart.ja.md#セミコロン)と
 [スイムレーン](./flowchart.ja.md#セミコロン)でも、
-通常の区切りと最上位の空文を落とすので、
+最上位と subgraph の中で同じように落とすので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
-本文の空文は所属に影響するので独立した行に保ちます。
+mermaid.js は本文の空文をメンバーに載せますが、
+id が `;` の flow か connector がなければ、何も描きません。
+詳しくは
+[subgraph か flow の中のセミコロン](./compatibility.ja.md#subgraph-か-flow-の中のセミコロン)
+を参照してください。
+`flow ";"` や `connector ";"` のように、そうしたものがある図では、
+本文の空文は自分の行に残ります。
+この文書で、flow のメンバーになる `;` やなりうる `;`、
+flow からそうしたメンバーを外す `;` について述べることは、そうした図の話です。
+ほかの図では、整形でメンバーから失う `;` のために、行を書かれたままに残したり、
+間隔を残したりはしません。
+書かれた形で `flow` か `global` に `;` のメンバーがある図では、
+整形で加わる `;` のためにも残しません。
+それ以外の図では、[flowchart と同じく](./flowchart.ja.md#セミコロン)、
+行の整形が `flow` のメンバーに `;` を加える場合は行を残します。
+
+[fixture: semicolons/spacing-kept-where-it-would-add-the-first-member-semicolon]
+
+[flowchart と同じく](./flowchart.ja.md#セミコロン)、
+mermaid.js がそのメンバーを `flow` に与えることになる場合も落とします。
+どの `flow` からも `;` を外す `global` の `;` を落とした場合がそうです。
+
+[fixture: semicolons/dropped-in-global-where-spacing-gives-the-flow-the-member]
+[fixture:
+semicolons/dropped-in-global-where-spacing-gives-another-flow-the-member]
+[fixture: semicolons/dropped-after-a-split-end-where-the-member-moves]
+
+[fixture: semicolons/dropped-in-flow] [fixture: semicolons/dropped-in-global]
+[fixture: semicolons/dropped-after-a-nested-end]
+[fixture: semicolons/flow-block-before-semicolon-kept]
+[fixture: kept-lines/two-descriptions-after-classdef-kept]
+[fixture: semicolons/global-block-split-before-semicolon]
+
 `;` で区切られた文を、本文に残す空文も含めて別の行にするのは、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
 [flowchart](./flowchart.ja.md#1-行に-1-文) と
 [swimlane](./flowchart.ja.md#1-行に-1-文) の図も、各文を自分の行に置きます。
-flowとglobalの両方で、入れ子のendの後の空文も保ちます。
+残す空文は、入れ子の end の後のものも含めて、flow と global の両方に置きます。
 globalの所属を平坦化しません。
 行の保持と、空のstyleに続く空の説明ブロックの同じ行の保持が優先します。
 
@@ -2848,19 +2893,33 @@ flow のメンバーを変える要素になるときは、
 `;` だけの行がなければ mermaid.js が次の行を拒否するとき、
 その行を 1 列目に残します。
 空白か、コメントか、空白の後の指令が文を終わらせるときは、
+id が `;` の flow か connector がある図では、
 flow や `global` の `;` を要素として残します。
 詳しくは [Click statements](#click-statements) を参照してください。
 
 [fixture: click-statements/erased-click-then-semicolon-line-then-statement]
 [fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-semicolon-line-then-statement]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-dropped-semicolon-line]
 
 行の規則は、
 agentflow が受け付ける行の途中の `%%` コメントのテキストを読みますが、
 ディレクティブは読みません。
-`A[style:]-->B %% #x;` は矢印を詰めたままで、
+`E[style:]-->F[f]%% #x;` は矢印を詰めたままで、
 `C[style:]-->D %%{init:{"x":"#;"}}%%` はほかの行と同じく空白を入れて印字します。
+コメントの前に空白があれば、
+その空白がすでに文の `:` とコメントの中の `#` を離しているので、
+`A[style:]-->B %% #x;` もほかの行と同じく空白を入れて印字します。
+閉じていないディレクティブがその空白を取る行と、
+`connector style:end %%#x;` のように整形ツールが空白を残さない行も同じです。
+そのような `#` のために規則が無視できる `;` はコメントの中のもので、
+mermaid.js はそれを読みません。
 
 [fixture: semicolons/line-rule-comment-read]
+[fixture: semicolons/line-rule-comment-after-tab-read]
+[fixture: semicolons/line-rule-comment-in-label-read]
+[fixture: semicolons/line-rule-comment-at-the-start-of-the-text]
+[fixture: semicolons/line-rule-comment-after-open-directive-read]
+[fixture: semicolons/line-rule-comment-after-connector-end-read]
 
 文が同じ行に残るとき、
 U+2028 と U+2029 には
@@ -3608,6 +3667,7 @@ mermaid.js は行の規則を適用する前にディレクティブを取り除
 mermaid.js が `end` の前で無視していた `;` を読みます。
 `flow` ではメンバーが増えます。
 `global` でブロックの間に `;` があるときも、行全体を書かれたままにします。
+id が `;` の flow や connector がない図でも、これらの行はそうします。
 
 [fixture: kept-lines/adjacent-descriptions-before-flow-end]
 [fixture: kept-lines/adjacent-descriptions-before-global-end]
@@ -3647,9 +3707,10 @@ A-->click;B["style:"];accDescr{%%{init: {}}%%# a};accDescr {d};end
 flowchart と同じく、スタイルのテキストがある文の空の説明ブロックの後で、
 空白とタブしか続かない `;` のうち、文を終える `;` は落とします。
 それより後の `;` はそれぞれ空の文です。
-`flow` や `global` の本体では独立した行に印字し、
+flow か connector の id が `;` の図では、
+`flow` や `global` の本体の中で独立した行に印字し、
 `flow` はそれをメンバーにします。
-最上位では落とします（[Semicolons](#semicolons)を参照）。
+ほかでは落とします（[Semicolons](#semicolons)を参照）。
 `linkStyle default interpolate basis accDescr {} ;` のように、
 テキストのあるスタイルがないときは、`;` を残します。
 `;` がないと、mermaid.js がその行を拒否するためです。
@@ -3909,8 +3970,10 @@ semicolons/header-line-block-semicolon-dropped]
 Prettier は `if (a) { if (b) { x(); } }` の閉じ波括弧を、
 それぞれが閉じるブロックと同じ段の別々の行に印字します。
 その間にそれだけで置かれた `;` は、外側の `flow` の文なので、
-内側の `end` の後ろの自分の行に、ほかの行と同じように印字します。
+id が `;` の flow か connector がある図では、内側の `end` の後ろの自分の行に、
+ほかの行と同じように印字します。
 `end ; end` は、`end`、`;`、`end` を 3 行に印字します。
+ほかの図ではその `;` を落とし、2 つの `end` を 2 行に印字します。
 同じ行で文が続く `end` は、その文と、間にある閉じと一緒に残ります。
 `end end ; C` は、そのままです。
 文の後ろにある閉じは、後ろに何も続かないとき、自分の行に移ります。
@@ -3934,6 +3997,7 @@ Agentflow の `end` は、スペースとタブだけを取り、改行は取り
 [fixture: semicolons/nested-closings-statement-between-closings-comment-line-after-last-end]
 [fixture: semicolons/nested-closings-statement-between-closings-empty-line-after-last-end]
 [fixture: semicolons/nested-closings-statement-between-closings-at-end-of-text]
+[fixture: semicolons/dropped-between-nested-closings]
 [test: agentflow: U+2028 after the `;` after the inner `end` of nested flows, before a statement and the last `end`]
 [test: agentflow: U+2029 after the `;` after the inner `end` of nested flows, before a statement and the last `end`]
 [fixture: semicolons/nested-closings-statement-after-kept-line-kept]
@@ -3975,6 +4039,7 @@ Agentflow の `end` は、スペースとタブだけを取り、改行は取り
 `A --> 1accDescr;:` は 1 行のままにし、`A --> 1accDescr; B` は行を分けます。
 `accTitle:` と `accDescr:` の値の中では数えません。
 mermaid.js は値を行末まで読むからです。
+id が `;` の flow か connector がある図では、
 `flow` と `global` の中の `A --> 1accDescr;;:` の 2 つ目の `;` は、
 印字に残る空の文なので、そこで行を分けます。
 どちらの外でも、`A --> 1accDescr;%%{x}%%;:` は行を分けます。
@@ -4014,6 +4079,7 @@ mermaid.js はブロックの後の空白を空白だけの style と読み、
 [fixture: kept-lines/name-ending-in-a-word-split]
 [fixture: kept-lines/acc-descr-after-a-number-separator-split]
 [fixture: kept-lines/acc-descr-after-a-number-before-a-member-colon-split]
+[fixture: kept-lines/separator-before-dropped-empty-statement-and-colon-in-a-flow]
 [corpus fixture: agentflow/gram-empty-description-splits-interpolate-spaces]
 
 名前の後に語が 1 つある未閉鎖ディレクティブが、
@@ -4654,9 +4720,13 @@ flowchartと異なり、コロンの後のコメントらしい行も値の文�
 
 方向の文字列がある行は[方向の節](#direction)に従い、原文、改行、
 桁位置を保ちます。
+ただし、アクセシビリティの文が始まって終わる行は、
+[字下げ](./flowchart.ja.md#字下げ)のとおり、桁位置のほかを整えます。
 ほかの文書化された保持行の理由も優先します。
 
-[fixture: accessibility/direction-text-kept]
+[fixture: direction/direction-title-gaps-formatted]
+
+[fixture: accessibility/direction-text-column-kept]
 [fixture: accessibility/next-line-direction-kept]
 
 通常の字下げは`tabWidth: 0`でも同じ正の最小幅を使い、
@@ -5241,9 +5311,13 @@ mermaid.js はどちらの形のタイトルも同じテキストとして読み
 `flow "C" %% note` と `flow "C"%% note` は `flow C %% note` と印字します。
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
+[fixture: quotes/names-with-letters-and-keyword-units]
+[fixture: quotes/names-with-runs-without-quotes]
+[fixture: quotes/link-labels-starting-with-underscore]
 [fixture: quotes/connector-titles-in-quotes]
 [fixture: quotes/connector-titles-as-written]
 [fixture: quotes/names-and-titles-before-a-comment]
+[fixture: quotes/name-before-an-empty-comment]
 [fixture: quotes/name-touching-comment]
 [fixture: quotes/title-equals-after-tag-kept]
 
@@ -5832,8 +5906,8 @@ mermaid.js は、行を読む前に、指令と、テキストのない説明ブ
 [fixture: click-statements/erased-click-in-global-then-directive-and-semicolon-and-unclosed-directive-line-and-comment-then-end]
 [fixture: click-statements/erased-click-then-directive-and-semicolon-and-directive-and-comment]
 
-flow と `global` の中では、その空白の後の `;` は要素なので、
-`;` も空白も残します。
+id が `;` の flow か connector がある図の flow と `global` の中では、
+その空白の後の `;` は描かれうる要素なので、`;` も空白も残します。
 その空白がなければ要素ではないので、`;%%{wrap x` の `;` は印字しません。
 `;` だけの行は残します。
 詳しくは [Semicolons](#semicolons) を参照してください。
@@ -5944,7 +6018,8 @@ mermaid.js は指令を取り除くと、間に空白のある指令では空白
 これは、`;` が改行になる所で、click id の読みを終える空白を残す形と同じです。
 詳しくは [Names and headings](#names-and-headings) を参照してください。
 空白の後の `;` だけの行も、最上位では落とします。
-flow や `global` の中では、コンテナの要素なので（[Semicolons](#semicolons)）、
+id が `;` の図の flow や `global` の中では、
+コンテナの要素なので（[Semicolons](#semicolons)）、
 文の字下げに置いた自分の行に残します。
 最初の `;` も、後ろの `;` も同じで、後ろに何が続いても変わりません。
 文の前の空行、コメント行、指令だけの行、空の説明ブロックだけの行、
@@ -6011,8 +6086,8 @@ mermaid.js は、`;` の次の文を読み、click 文の直後の同じ文を�
 文とその後に続くものを区切るので、コンテナの要素ではありません。
 空白が文を終わらせるときは、最初の `;` も要素です（後で述べます）。
 `;` だけの行が続いても、1 つにして印字します。
-flow や `global` の中では、最初の後ろの `;` はコンテナの要素なので、
-自分の行に残します（[Semicolons](#semicolons)）。
+id が `;` の flow か connector がある図の flow や `global` の中では、
+最初の後ろの `;` を自分の行に残します（[Semicolons](#semicolons)）。
 `;` の後ろで同じ行にある指令は、文と一緒に、`;` の行の次の行に印字します。
 `;%%{init: {}}%%B` は、`;` と、次の行の `%%{init: {}}%%B` に印字します。
 `;` の前にある指令は、1 列目の自分の行に置き、文か `end` は次の行に置きます。
@@ -6050,7 +6125,7 @@ mermaid.js は、その行を `;` で始まる行として読み、
 テキストの終わりのときは、その `;` だけの行を落とします。
 `;%% c` のように、`;` と同じ行にコメントがあるときも、`;` を落とします。
 次が、指令の間に `;` がある行のときは、最上位でだけ落とし、
-flow や `global` の中では残します。
+id が `;` の図の flow や `global` の中では残します。
 ここで言うのは、`%%{init: {}}%%;%%{init: {}}%%` のように、
 `;` の前の指令が互いに接する行です。
 `%%{init: {}}%% %%{init: {}}%%;%%{init: {}}%%` のように、
@@ -6063,8 +6138,9 @@ mermaid.js には空白だけの行なので、文の字下げに置いた 1 行
 文の行の終わりか、同じ行のコメントや指令の前に空白があって、
 その空白が文を終わらせるときは、
 mermaid.js は `;` の行がなくても次の行を読むので、`;` の行は要りません。
-`;` の行は、最上位では落とします。
-flow や `global` の中では、コンテナの要素なので（[Semicolons](#semicolons)）、
+`;` の行は、最上位と、id が `;` でない図の flow や `global` の中では落とします。
+id が `;` の図の flow や `global` の中では、
+コンテナの要素なので（[Semicolons](#semicolons)）、
 文の字下げに置いた自分の行に残します。
 
 [fixture: click-statements/erased-click-then-semicolon-line-then-statement]
@@ -6131,6 +6207,7 @@ flow や `global` の中では、コンテナの要素なので（[Semicolons](#
 [fixture: click-statements/erased-click-then-semicolon-and-spaced-directives-line-then-directives-with-semicolon-between-line]
 [fixture: click-statements/erased-click-then-semicolon-and-spaced-directives-line-then-empty-description-block]
 [fixture: click-statements/erased-click-then-semicolon-and-spaced-directives-line-then-semicolon-line]
+[fixture: click-statements/erased-click-in-flow-with-trailing-whitespace-then-dropped-semicolon-line]
 [test: agentflow: U+2028 after the `;` that follows two spaced directives, after an erased click statement and a space, then a statement]
 [test: agentflow: U+2028 after a line of `;` and a comment ending with a `;`, after an erased click statement and a space]
 [test: agentflow: U+2028 after a directive, a `;`, and a comment ending with a `;`, after an erased click statement and a space]
