@@ -1306,6 +1306,14 @@ line are part of the title, so they are kept after the directive.
 venn/title/title-directive-before-newline-white-space] [fixture:
 venn/title/title-directive-after-newline-kept]
 
+With comment lines between `title` and its text, the lines stay apart, and a
+title that
+[Structural continuations around comments and directives](./compatibility.md#structural-continuations-around-comments-and-directives)
+indents has its comment lines and its text one level deeper than `title`.
+
+[fixture: venn/title/title-comment-line-indented] [fixture:
+venn/title/title-comment-line-white-space-kept]
+
 A title of spaces and tabs only stays as written. The title with two spaces, a
 tab and a space after `title` stays, since every version of mermaid.js that
 counts rejects `title` alone on its line (see

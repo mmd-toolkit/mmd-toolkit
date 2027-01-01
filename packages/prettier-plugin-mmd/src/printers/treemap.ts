@@ -7,8 +7,7 @@ import { openingLine, printBlock, printDiagramBlock } from "./blocks.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
-  findSemicolonsIgnoredAfterEdits,
-  lineEndOf,
+  findUnsplittableLines,
   lineStartOf,
   withJoinedLines,
 } from "./kept-lines.ts"
@@ -27,55 +26,10 @@ import {
   treemapPrintedDepth,
   treemapRelocatedWhitespaceStart,
   treemapStatementRange,
-  type TreemapLine,
   movesOffHeaderLine,
   withLeadingDirectives,
   findFittedDirectiveGaps,
 } from "./treemap-layout.ts"
-
-/**
- * The lines with a `;` of their own that stay as written: all but those that
- * hold only rows and can give each row its own line with mermaid.js ignoring
- * the same `;` (docs/treemap.md, Statements one per line).
- */
-function findLinesThatCannotSplit(
-  source: Source,
-  lines: readonly TreemapLine[],
-): ReadonlySet<number> {
-  const starts = lines.map((line) => line.range[0])
-  return new Set(
-    [...findLinesWithOwnSemicolons(source)].filter((line) => {
-      const end = lineEndOf(source, line)
-      const onLine = lines
-        .flatMap((item) => item.statements)
-        .filter((item) => {
-          const [from, to] = treemapStatementRange(item)
-          return from < end && to > line
-        })
-      const holdsOnlyRows =
-        onLine.length > 0 &&
-        onLine.every(
-          (item) =>
-            item.type === "TreemapSection" || item.type === "TreemapLeaf",
-        )
-      if (!holdsOnlyRows) return true
-      // Both readings count the `;` of a comment too.
-      const written = new Set(
-        findSemicolonsIgnoredAfterEdits(source, line, [], []),
-      )
-      const split = findSemicolonsIgnoredAfterEdits(
-        source,
-        line,
-        [],
-        starts.filter((start) => line < start && start < end),
-      )
-      return (
-        split.length !== written.size ||
-        split.some((offset) => !written.has(offset))
-      )
-    }),
-  )
-}
 
 /** Prints the nested section forest and named gaps in source order. */
 export function printTreemap(
@@ -95,7 +49,16 @@ export function printTreemap(
   )
   let lines = treemapLines(source, diagram, keyword.range[1])
   const kept = {
-    joined: findLinesThatCannotSplit(source, lines),
+    joined: findUnsplittableLines(
+      source,
+      findLinesWithOwnSemicolons(source),
+      lines
+        .flatMap((line) => line.statements)
+        .map((item) => ({
+          range: treemapStatementRange(item),
+          isRow: item.type === "TreemapSection" || item.type === "TreemapLeaf",
+        })),
+    ),
     verbatim: findLinesEndedBySemicolon(source),
     ownIndentation: new Set(
       lines.map((line) => lineStartOf(source, line.range[0])),
