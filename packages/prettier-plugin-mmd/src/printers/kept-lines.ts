@@ -6274,8 +6274,9 @@ function printedSeparatorReader(source: Source): (offset: number) => boolean {
           droppingCopyOf(source),
           from,
           to,
-          // A name whose backquotes are removed is printed as a word.
-          source.text[to] === "`"
+          // A name whose backquotes are removed is printed as a word. Where the
+          // layout reads the name as a word anyway, its own answer holds.
+          source.text[to] === "`" && !findStartsReadAsWords(source).has(to)
             ? printedFirstCharacter(
                 source,
                 to,
