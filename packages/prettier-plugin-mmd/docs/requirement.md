@@ -2248,14 +2248,17 @@ a block.
 [fixture: accessibility-statements/direction-text-statement-on-its-own-line]
 
 Where the line that such a statement starts on, or the line of its text, holds a
-`;` or a `%%`, it keeps its text on the next line, and the line keeps its
-indentation as written; the whitespace inside the line is formatted as usual, so
-`accDescr {x}    accTitle:` is `accDescr { x } accTitle:`. A `;` is read with
-the whole line, and a directive is printed on the line of its statement, where
-mermaid.js removes it and reads a statement that follows it as one after an
-indentation. A directive that stands before the statement on its line is printed
-once, whether it is a directive that is not closed, which takes the next line,
-or a closed directive on the same line.
+`;` or a `%%`, it keeps its text on the next line. The line keeps its
+indentation as written, except where a `;` keeps the statement as written: its
+later lines are then indented as
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends) says. The
+whitespace inside the line is formatted as usual, so `accDescr {x}    accTitle:`
+is `accDescr { x } accTitle:`. A `;` is read with the whole line, and a
+directive is printed on the line of its statement, where mermaid.js removes it
+and reads a statement that follows it as one after an indentation. A directive
+that stands before the statement on its line is printed once, whether it is a
+directive that is not closed, which takes the next line, or a closed directive
+on the same line.
 
 [fixture:
 accessibility-statements/direction-text-after-closed-directive-on-the-line]
@@ -2265,6 +2268,7 @@ accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]
 [fixture:
 accessibility-statements/direction-text-whitespace-in-the-line-formatted]
+[fixture: accessibility-statements/direction-style-text-line-indented-kept]
 
 The closed directives before a `}` that starts a line, one that is not closed
 before a closed one, and the text of a description block before a `}` that goes
@@ -2289,6 +2293,8 @@ of the closing are printed as one space, as
 before the directive.
 
 [fixture: accessibility-statements/directive-on-the-line-of-the-closing-spaced]
+[fixture:
+accessibility-statements/directive-on-the-line-of-the-closing-before-a-block-spaced]
 
 Input
 ([accessibility-statements/colon-touches-keyword-input.mmd](../tests/fixtures/requirement/accessibility-statements/colon-touches-keyword-input.mmd)):

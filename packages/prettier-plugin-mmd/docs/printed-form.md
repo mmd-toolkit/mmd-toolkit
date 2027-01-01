@@ -1474,7 +1474,8 @@ are:
   [Description blocks inside a subgraph or a flow](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow);
 - the runs of spaces and tabs inside the texts that mermaid.js draws without
   them: titles, accessibility descriptions, and the labels of the diagram types
-  that draw them as SVG text, defined in
+  that draw them as SVG text, and the descriptions of a state of a state diagram
+  that has two or more, defined in
   [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
   where the class names of a block diagram are not among them if the CSS of the
   diagram can read the `class` attribute, as
