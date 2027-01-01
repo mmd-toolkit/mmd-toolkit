@@ -11393,8 +11393,8 @@ These stay as written:
   `initialize`, `myinit`), holds JSON, which mermaid.js reads with each `'`
   written as `"`. Where the formatter cannot load the frontmatter, such as one
   with a key `[x]`, which some versions of mermaid.js load, or where a line
-  holds `%%}%%` and a later line holds more than `;`, since mermaid.js then
-  removes the text from there to the end of the line before it reads the
+  holds `%%}%%` and a later line holds more than whitespace, since mermaid.js
+  then removes the text from there to the end of the line before it reads the
   directives, mermaid.js may read settings that are not read here, and the runs
   stay as written. A directive of another name gives no setting; when one of the
   directives is no JSON, none of them gives a setting. A directive that is not
@@ -11420,7 +11420,7 @@ These stay as written:
   [fixture:
   gantt/titles-and-sections/title-runs-beside-a-line-with-a-removed-end-kept]
   [fixture:
-  sequence/title/title-runs-beside-a-removed-mark-before-a-semicolon-collapsed]
+  sequence/title/title-runs-beside-a-removed-mark-before-a-semicolon-kept]
   [fixture:
   block/shapes/white-space-unreadable-directive-theme-css-runs-collapsed]
 
@@ -11478,12 +11478,12 @@ These stay as written:
   The style sheets that the settings give to the figure are the `themeCSS` and
   the `fontFamily` at the top level of the settings, which mermaid.js writes
   into the style sheet of the figure (a Wardley map has no `fontFamily` there).
-  Either may be a list, which is read as its strings with `,` between them, as
-  mermaid.js writes it. A key of one of these names below the top level
-  (`flowchart: {themeCSS: …}`), the `fontFamily` of `themeVariables`, a `title`,
-  and a key named for the property (`white-space`) give none. mermaid.js does
-  not use a style sheet whose braces do not balance, counted wherever they
-  stand, in a comment or a string too
+  Either may be a list, which is read as its strings with `,` between them,
+  after mermaid.js has removed those that hold `<`, `>`, or `url(data:`. A key
+  of one of these names below the top level (`flowchart: {themeCSS: …}`), the
+  `fontFamily` of `themeVariables`, a `title`, and a key named for the property
+  (`white-space`) give none. mermaid.js does not use a style sheet whose braces
+  do not balance, counted wherever they stand, in a comment or a string too
   (`* { white-space: pre !important } /* { */`), nor one that holds `<`, `>`, or
   `url(data:`. The figure was the same with a run in a label and with one space,
   in every version that counts, for each of these (see
@@ -11505,7 +11505,10 @@ These stay as written:
   [fixture:
   gantt/titles-and-sections/title-runs-under-a-list-of-font-family-kept]
   [fixture:
-  requirement/class-lists/element-classes-with-spaces-kept-where-a-list-of-css-reads-class]
+  block/shapes/class-names-with-spaces-kept-where-a-list-of-css-reads-class]
+  [fixture: sequence/colors/rect-color-kept-where-a-list-of-css-reads-fill]
+  [fixture:
+  gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-with-a-removed-item-kept]
   [fixture: wardley/title/white-space-font-family-title-runs-collapsed]
   [fixture: block/shapes/white-space-nested-theme-css-runs-collapsed] [fixture:
   pie/title/white-space-font-family-runs-collapsed] [fixture:
@@ -19163,8 +19166,8 @@ under another key for `stateDiagram-v2`. A text whose settings the formatter may
 miss keeps its name as well: one whose frontmatter it cannot load, such as one
 with the key `[flowchart]`, which some of the versions that count read as
 `flowchart`, and one with a line that holds `%%}%%` before a line that holds
-more than `;`, since mermaid.js removes the text from there to the end of the
-line before it reads the directives.
+more than whitespace, since mermaid.js removes the text from there to the end of
+the line before it reads the directives.
 
 [fixture: flowchart/direction/header-graph-renamed] [fixture:
 flowchart/direction/header-graph-kept-with-renderer] [fixture:
@@ -21457,6 +21460,17 @@ block/semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 [fixture: block/semicolons-at-the-end-of-a-style-statement/style-text-kept]
 [fixture:
 requirement/semicolons-at-the-end-of-a-style-statement/style-text-kept]
+
+A `;` among those that end the text stays, on a line after the body, where
+dropping them would leave a line that holds `%%}%%` with no line after it:
+mermaid.js removes such a line only where another line follows, so without the
+`;` it would read a directive that stands in it. A `;` that is part of a value,
+as in a state, is printed with the value, and no line is added.
+
+[fixture: sequence/comments/semicolon-line-after-a-removed-line-kept] [fixture:
+sequence/title/title-runs-beside-a-removed-mark-before-a-semicolon-kept]
+[fixture: state/comments/semicolons-read-as-a-state-after-a-removed-line-once]
+[fixture: sequence/comments/removed-line-in-a-block-that-is-not-closed-once]
 
 ## A line that a `;` ends
 

@@ -11479,7 +11479,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   mermaid.js は、その中の `'` を `"` に書き直してから読みます。
   整形器がフロントマターを読み込めない場合（一部の版の mermaid.js が読み込む、
   キー `[x]` を持つものなど）と、
-  `%%}%%` のある行の後に `;` 以外を持つ行がある場合（mermaid.js
+  `%%}%%` のある行の後に空白以外を持つ行がある場合（mermaid.js
   はディレクティブを読む前に、そこから行の終わりまでを取り除きます）は、
   ここで読まない設定を mermaid.js が読むかもしれないので、
   連なりを書かれたままにします。
@@ -11507,7 +11507,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: block/shapes/white-space-unreadable-frontmatter-runs-kept]
   [fixture: gantt/titles-and-sections/title-runs-under-frontmatter-not-read-here-kept]
   [fixture: gantt/titles-and-sections/title-runs-beside-a-line-with-a-removed-end-kept]
-  [fixture: sequence/title/title-runs-beside-a-removed-mark-before-a-semicolon-collapsed]
+  [fixture: sequence/title/title-runs-beside-a-removed-mark-before-a-semicolon-kept]
   [fixture: block/shapes/white-space-unreadable-directive-theme-css-runs-collapsed]
   [fixture: block/shapes/white-space-unclosed-directive-theme-css-runs-kept]
 
@@ -11564,7 +11564,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   どちらも図のスタイルシートに書き込みます（Wardley マップのスタイルシートに
   `fontFamily` はありません）。
   どちらもリストで書けます。
-  mermaid.js が書き出すとおりに、その文字列を `,` で区切って読みます。
+  mermaid.js が `<`、`>`、`url(data:` を含むものを消した後の、
+  残りの文字列を `,` で区切って読みます。
   最上位より下にあるこの名前のキー（`flowchart: {themeCSS: …}`）、
   `themeVariables` の `fontFamily`、`title`、
   プロパティの名前のキー（`white-space`）は、スタイルシートを与えません。
@@ -11590,7 +11591,9 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-kept]
   [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-in-a-directive-kept]
   [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-font-family-kept]
-  [fixture: requirement/class-lists/element-classes-with-spaces-kept-where-a-list-of-css-reads-class]
+  [fixture: block/shapes/class-names-with-spaces-kept-where-a-list-of-css-reads-class]
+  [fixture: sequence/colors/rect-color-kept-where-a-list-of-css-reads-fill]
+  [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-with-a-removed-item-kept]
   [fixture: wardley/title/white-space-font-family-title-runs-collapsed]
   [fixture: block/shapes/white-space-nested-theme-css-runs-collapsed]
   [fixture: pie/title/white-space-font-family-runs-collapsed]
@@ -19245,7 +19248,7 @@ mermaid.js は配列の要素を設定に重ねて読むためです。
 整形ツールが設定を読み落とし得るテキストも、名前を保ちます。
 frontmatter を読み込めないもの（キー `[flowchart]` を持つものなどで、
 対象にする版の一部はこれを `flowchart` と読みます）と、
-`;` 以外を持つ行より前の行に `%%}%%` があるもの（mermaid.js は、
+`%%}%%` のある行の後に空白以外を持つ行があるもの（mermaid.js は、
 ディレクティブを読む前に、そこから行の終わりまでを取り除きます）です。
 
 [fixture: flowchart/direction/header-graph-renamed]
@@ -21504,6 +21507,19 @@ style に接するディレクティブでも同じで、この場合、
 [fixture: block/semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 [fixture: block/semicolons-at-the-end-of-a-style-statement/style-text-kept]
 [fixture: requirement/semicolons-at-the-end-of-a-style-statement/style-text-kept]
+
+テキストの末尾に並ぶ `;` は、
+それを消すと `%%}%%` のある行の後に行がなくなる場合は、
+本体の後の行に 1 つ残します。
+mermaid.js は、後に別の行があるときだけこの行を取り除くので、`;` がないと、
+その行にあるディレクティブを読みます。
+状態のように `;` が値の一部である場合は、値と一緒に印字するので、
+行を足しません。
+
+[fixture: sequence/comments/semicolon-line-after-a-removed-line-kept]
+[fixture: sequence/title/title-runs-beside-a-removed-mark-before-a-semicolon-kept]
+[fixture: state/comments/semicolons-read-as-a-state-after-a-removed-line-once]
+[fixture: sequence/comments/removed-line-in-a-block-that-is-not-closed-once]
 
 ## `;` が終わらせる行
 

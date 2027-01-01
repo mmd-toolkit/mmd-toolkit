@@ -110,11 +110,6 @@ function isInitDirective(directive: Directive): boolean {
   )
 }
 
-/** Whether the character is a `;` or a part of the whitespace at a text's end. */
-function isSemicolonOrWhitespace(character: string): boolean {
-  return character === ";" || character.trim() === ""
-}
-
 /** Whether the character ends the line that a `.` of a regular expression reads. */
 function isLineTerminator(character: string): boolean {
   return (
@@ -349,11 +344,16 @@ function findConfiguration(source: Source): Mapping {
  * one that holds `<`, `>`, or `url(data:`.
  */
 function isKeptByMermaid(css: string): boolean {
+  return hasBalancedBraces(css) && !isRemovedFromSettings(css)
+}
+
+/**
+ * Whether mermaid.js removes a string from the settings, wherever it stands in
+ * them: one that holds `<`, `>`, or `url(data:`.
+ */
+function isRemovedFromSettings(value: string): boolean {
   return (
-    hasBalancedBraces(css) &&
-    !css.includes("<") &&
-    !css.includes(">") &&
-    !css.includes("url(data:")
+    value.includes("<") || value.includes(">") || value.includes("url(data:")
   )
 }
 
@@ -375,7 +375,9 @@ function joinItems(items: readonly unknown[]): string {
   return items
     .map((item) => {
       if (Array.isArray(item)) return joinItems(item)
-      return typeof item === "string" ? item : ""
+      return typeof item === "string" && !isRemovedFromSettings(item)
+        ? item
+        : ""
     })
     .join(",")
 }
@@ -392,8 +394,7 @@ export interface StyleSheet {
  * `themeCSS` and of `fontFamily` at the top level, which mermaid.js writes into
  * the style sheet of the figure, the second one as the value of the property
  * `font-family`. A Wardley map has no `fontFamily` there. mermaid.js writes a
- * list as its items with `,` between them. A list is read whatever it holds,
- * which can only keep more as written.
+ * list as its items with `,` between them, after the strings that it removes.
  */
 export function readStyleSheets(source: Source): readonly StyleSheet[] {
   const configuration = findConfiguration(source)
@@ -502,18 +503,37 @@ function writesList(config: unknown, key: string): boolean {
 }
 
 /**
+ * Whether a `;` stays on a line after the body because dropping the `;` that end
+ * the text would change what mermaid.js removes before it reads the directives: it removes a line that holds `%%}%%`
+ * only where another line follows, which can be a line of `;` alone
+ * (docs/compatibility.md, Lines that hold a `;`).
+ */
+export function keepsRemovedLine(source: Source): boolean {
+  let end = source.text.length
+  while (end > 0) {
+    const character = source.text.charAt(end - 1)
+    if (character !== ";" && character.trim() !== "") break
+    end--
+  }
+  // A `;` that a value holds, as a state and an `accDescr` block that is not
+  // closed do, is printed with the value.
+  const last = source.root.tokens.at(-1)
+  if (last !== undefined && last.type !== "Punctuator" && last.range[1] > end)
+    return false
+  return (
+    findRemovedRanges(source.text).length >
+    findRemovedRanges(source.text.slice(0, end)).length
+  )
+}
+
+/**
  * Whether mermaid.js can read settings that are not read here: the frontmatter
  * cannot be loaded here, where some versions of mermaid.js load a key such as
  * `[flowchart]`, or a line holds `%%}%%`, which mermaid.js removes with the
- * rest of the line before it reads the arguments of the directives. It does so
- * only where another line follows. A line of `;` alone does not count, since
- * formatting drops it, and the second formatting would read the settings
- * differently.
+ * rest of the line before it reads the arguments of the directives.
  */
 function mayMisreadSettings(source: Source): boolean {
-  let end = source.text.length
-  while (end > 0 && isSemicolonOrWhitespace(source.text.charAt(end - 1))) end--
-  if (findRemovedRanges(source.text.slice(0, end)).length > 0) return true
+  if (findRemovedRanges(source.text).length > 0) return true
   try {
     loadFrontmatter(source)
     return false
