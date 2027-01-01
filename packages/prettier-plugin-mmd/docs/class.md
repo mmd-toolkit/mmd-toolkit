@@ -467,13 +467,26 @@ A directive in the gap is placed as under [Directives](#directives).
 
 [fixture: whitespace-between-tokens/annotation-beside-directive-runs]
 
+A U+2028 or U+2029 before the `<<` of an annotation, before the `{` of a class
+or a namespace, or before the first `~` of a generic type is printed as spaces
+and tabs are there, in a gap with no directive and except where
+[Line separators](./sequence.md#line-separators) keeps it: every version that
+counts that accepts the text draws the same figure with the character and
+without it, so `class A`, U+2028, and `~T~` is printed `class A~T~`.
+
+[test: U+2029 between a class name and its generic type] [test: U+2028 between a
+class name and its generic type in a relation] [test: U+2028 before the `<<` of
+a class annotation] [test: U+2029 before the `{` of an empty class body] [test:
+U+2028 before the `{` of a class body] [test: U+2028 before the `{` of a
+namespace] [test: U+2028 before the `<<` of a class annotation on a line that
+the line rule reads by its separators] [test: U+2028 before the `{` of a class
+after a label that holds direction] [test: U+2028 and a directive before a
+generic type]
+
 The annotation line in a body is not an annotation of this kind: it stays as
 written because every version that counts draws different text and geometry
 without its inner margins (see [Member lines](#member-lines) and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A U+2028 or U+2029 stays where it is.
-
-[test: U+2028 before the `<<` of a class annotation]
 
 The rest of this holds for a label in brackets, and the words of `note for`,
 `click`, `style`, and `cssClass` statements.

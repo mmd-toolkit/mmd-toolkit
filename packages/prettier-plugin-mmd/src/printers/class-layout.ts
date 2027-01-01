@@ -278,6 +278,11 @@ export function layoutBlockOpening(
     outdented: new Set(),
     lineBreaks: "kept",
     joinedBefore: findSeparatorsBesideNameDots(source, statement),
+    spacedSeparatorGaps: findSpacedSeparatorGaps(
+      source,
+      statement,
+      opening.range[0],
+    ),
   }
 }
 
@@ -477,6 +482,7 @@ export function layoutClassStatement(
         ? "kept"
         : "joined",
     joinedBefore: findSeparatorsBesideNameDots(source, statement),
+    spacedSeparatorGaps: findSpacedSeparatorGaps(source, statement, end),
   }
 }
 
@@ -888,6 +894,42 @@ function addNameDotRules(
   rules: Map<number, GapRule>,
 ): void {
   for (const [, to] of findNameDotGaps(source, node)) rules.set(to, "none")
+}
+
+/**
+ * The starts of the atoms before which a U+2028 or a U+2029 is printed as
+ * spaces are, although the mark after it is none after which mermaid.js reads
+ * the character so everywhere (see `startsMark`): the first `~` of each generic
+ * type before `end`, the annotation of a class, and the `{` of a class or a
+ * namespace. A class diagram is drawn the same before these marks with and
+ * without the character (docs/class.md, Whitespace between tokens).
+ */
+function findSpacedSeparatorGaps(
+  source: Source,
+  node: ClassSimpleStatement | ClassDeclaration | ClassNamespaceStatement,
+  end: number,
+): ReadonlySet<number> {
+  const starts = findGenericStretches(source, node, end).map(
+    ({ start }) => start,
+  )
+  if (node.type === "ClassDeclaration") {
+    if (node.annotation !== null) starts.push(node.annotation.range[0])
+    if (node.members !== null)
+      starts.push(findMemberBraces(source, node).opening.range[0])
+  }
+  if (node.type === "ClassNamespaceStatement")
+    starts.push(findNamespaceOpening(source, node).range[0])
+  return new Set(
+    starts.filter((start) => {
+      const before = expectToken(
+        findTokenEndingBefore(source, start),
+        "the token before a mark",
+      )
+      // The gap is read as one before a word, for which the rules of the whole
+      // line are the most careful.
+      return printsSeparatorGapAsSpaces(source, before.range[1], start, "a")
+    }),
+  )
 }
 
 /**

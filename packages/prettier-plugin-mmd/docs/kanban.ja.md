@@ -608,8 +608,9 @@ icons-and-classes/word-runs-joined]
 また、ディレクティブで終わるクラスの行の末尾は、
 [行末の空白](#行末の空白)のとおりに印字します。
 `::: hot  %%{x}%%  ` は `::: hot %%{x}%%` と印字します。
-class の 2 つの語の間にディレクティブがあるときも、
-行末の空白とタブを落とします。
+ほかのクラスの行の末尾の空白とタブは、ディレクティブがどこにあっても、
+ディレクティブのない行と同じく落とします。
+`:::%%{x}%%hot  ` は `:::%%{x}%%hot` と印字します。
 ディレクティブのあるアイコンの行と、コメントのあるアイコンの行やクラスの行でも、
 語の間の連なりは空白 1 つです。
 空白 2 つの `::icon(a  b) %% c` は `::icon(a b) %% c` と印字します。
@@ -623,6 +624,7 @@ U+00A0 や U+3000 を含む空白文字だけのクラスは、
 [fixture: icons-and-classes/class-padding-after-marker-dropped]
 [fixture: icons-and-classes/class-with-directive-kept]
 [fixture: icons-and-classes/class-directive-between-words-end-blanks-dropped]
+[fixture: icons-and-classes/class-directive-before-word-end-blanks-dropped]
 [fixture: trailing-whitespace/decoration-directives-end]
 [test: kanban: class-of-spaces-and-a-no-break-space]
 [test: kanban: class-of-an-ideographic-space]
@@ -1487,7 +1489,8 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 最後のディレクティブの後の空白とタブの除去を与えます。
 ディレクティブの後の、空白でもタブでもない空白文字（U+000B、U+000C、
 改行しない空白、U+1680、U+2000 から U+200A、U+2028、U+2029、U+202F、U+205F、
-U+3000、U+FEFF）か、最後のディレクティブの後に `%%` があると、これらの行は、
+U+3000、U+FEFF）があるか、クラスの行でない行で、
+最後のディレクティブの後に `%%` があると、これらの行は、
 ディレクティブの後の空白を含めて、書かれたまま残ります。
 `A[x] %%{y}%%`、U+3000、空白 2 つは、変えません。
 コメントの終わりの空白とタブだけは、ここでも除きます。
@@ -1495,9 +1498,9 @@ U+3000、U+FEFF）か、最後のディレクティブの後に `%%` がある�
 クラスの行の `%% c` はコメントではなくクラスの一部です。
 クラスの最初の語の後では、
 その前の空白の連なりと各ディレクティブの前の連なりは 1 つの空白にし、
-行末の空白は残します。
+数える版がどれも同じボードを描くので、行末の空白とタブは落とします。
 `:::c`、空白 2 つ、`%%{y}%%`、空白 2 つ、`%% c`、空白 2 つは、
-`:::c %%{y}%% %% c` と空白 2 つを印字します。
+`:::c %%{y}%% %% c` と印字します。
 これらの行の最初のディレクティブの前にある、
 U+2028 と U+2029 を除くそのような文字は、
 [mindmap](./mindmap.ja.md#ディレクティブ) と同じく空白 1 つにして印字します。

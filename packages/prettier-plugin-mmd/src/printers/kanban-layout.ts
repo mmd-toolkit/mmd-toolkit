@@ -315,8 +315,10 @@ function collectKanbanWordEdits(
 /**
  * Where the printed line ends: before the spaces and tabs at the end of a line
  * that holds a comment or that ends in a shape, a data block, or an icon, and
- * at the end of the line otherwise. An id with no shape can go on after a
- * comment that it holds, over a U+2028, and the spaces at its end are drawn.
+ * of a class line where they follow no other whitespace, since a class is a
+ * list of names; at the end of the line otherwise. An id with no shape can go
+ * on after a comment that it holds, over a U+2028, and the spaces at its end
+ * are drawn.
  */
 export function findPrintedEnd(source: Source, line: KanbanLine): number {
   const { node, range } = line
@@ -326,10 +328,13 @@ export function findPrintedEnd(source: Source, line: KanbanLine): number {
       ? node.range[1] === end
       : node.type === "KanbanNode" &&
         (node.data.at(-1) ?? node.shape)?.range[1] === end
+  const endsClass =
+    node.type === "KanbanClassStatement" &&
+    !isWhitespace(source.text.charAt(end - 1))
   const last = findTriviaBetween(source, ...range).at(-1)
   const endsWithComment =
     last?.type === "Comment" && (last.range[1] >= end || !holdsBareId(node))
-  return endsNode || endsWithComment ? end : range[1]
+  return endsNode || endsClass || endsWithComment ? end : range[1]
 }
 
 /** Whether a directive that starts in `[from, to)` is not closed. */

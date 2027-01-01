@@ -3642,7 +3642,7 @@ const classLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 before the `<<` of a class annotation",
     "classDiagram\nclass S\u2028<<i>>\n",
-    "classDiagram\n  class S\u2028<<i>>\n",
+    "classDiagram\n  class S <<i>>\n",
   ],
   [
     "class: ls-comment-in-namespace-opening",
@@ -3672,7 +3672,42 @@ const classLineSeparatorExamples: readonly (readonly [
   [
     "U+2029 between a class name and its generic type",
     "classDiagram\nclass A\u2029~T~\n",
-    "classDiagram\n  class A\u2029~T~\n",
+    "classDiagram\n  class A~T~\n",
+  ],
+  [
+    "U+2028 between a class name and its generic type in a relation",
+    "classDiagram\nA\u2028~T~ --> B\n",
+    "classDiagram\n  A~T~ --> B\n",
+  ],
+  [
+    "U+2029 before the `{` of an empty class body",
+    "classDiagram\nclass A\u2029{ }\n",
+    "classDiagram\n  class A { }\n",
+  ],
+  [
+    "U+2028 before the `{` of a class body",
+    "classDiagram\nclass A\u2028{\nint a\n}\n",
+    "classDiagram\n  class A {\n    int a\n  }\n",
+  ],
+  [
+    "U+2028 before the `{` of a namespace",
+    "classDiagram\nnamespace N\u2028{\nclass A\n}\n",
+    "classDiagram\n  namespace N {\n    class A\n  }\n",
+  ],
+  [
+    "U+2028 before the `<<` of a class annotation on a line that the line rule reads by its separators",
+    'classDiagram\nclass A["style:#x;"]\u2028<<i>>\n',
+    'classDiagram\n  class A["style:#x;"]\u2028<<i>>\n',
+  ],
+  [
+    "U+2028 before the `{` of a class after a label that holds direction",
+    'classDiagram\nclass A["direction LR"]\u2028{ }\n',
+    'classDiagram\n  class A["direction LR"]\u2028{ }\n',
+  ],
+  [
+    "U+2028 and a directive before a generic type",
+    "classDiagram\nclass A\u2028%%{x}%%~T~\n",
+    "classDiagram\n  class A\u2028%%{x}%%~T~\n",
   ],
   [
     "U+2028 before the comma of a class style statement",
@@ -56909,7 +56944,7 @@ const kanbanDecorationDirectiveExamples: readonly (readonly [
   [
     "kanban class line: a comment and spaces after the directive of a card",
     "kanban\n  S\n    A\n    :::c  %%{wrap}%%  %% c  \n",
-    "kanban\n  S\n    A\n    :::c %%{wrap}%% %% c  \n",
+    "kanban\n  S\n    A\n    :::c %%{wrap}%% %% c\n",
   ],
   [
     "kanban class line: a no-break space before the directive of a card",

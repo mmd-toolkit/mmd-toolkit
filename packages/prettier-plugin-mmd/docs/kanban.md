@@ -542,19 +542,21 @@ words of the class is one space, on both sides of a directive between them too
 (`::: a  %%{x}%%  b` is printed `::: a %%{x}%% b`), and that the end of a class
 line that ends with a directive is printed as
 [Trailing whitespace](#trailing-whitespace) says: `::: hot  %%{x}%%  ` is
-printed `::: hot %%{x}%%`. Where a directive stands between two words of the
-class, the spaces and tabs that end the line are dropped too. The runs between
-words are one space on an icon line with a directive and on an icon or a class
-line with a comment too: `::icon(a  b) %% c` with two spaces is printed
-`::icon(a b) %% c`. Only spaces and tabs are dropped beside a word. A class of
-nothing but whitespace, a U+00A0 or a U+3000 included, is printed as one space,
-as under [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form),
-since every version that counts draws the same board: `:::` followed by spaces
-and a U+00A0 is printed `:::` and one space.
+printed `::: hot %%{x}%%`. The spaces and tabs that end another class line are
+dropped wherever a directive stands, as on a class line with none:
+`:::%%{x}%%hot  ` is printed `:::%%{x}%%hot`. The runs between words are one
+space on an icon line with a directive and on an icon or a class line with a
+comment too: `::icon(a  b) %% c` with two spaces is printed `::icon(a b) %% c`.
+Only spaces and tabs are dropped beside a word. A class of nothing but
+whitespace, a U+00A0 or a U+3000 included, is printed as one space, as under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form), since
+every version that counts draws the same board: `:::` followed by spaces and a
+U+00A0 is printed `:::` and one space.
 
 [fixture: icons-and-classes/class-padding-after-marker-dropped] [fixture:
 icons-and-classes/class-with-directive-kept] [fixture:
 icons-and-classes/class-directive-between-words-end-blanks-dropped] [fixture:
+icons-and-classes/class-directive-before-word-end-blanks-dropped] [fixture:
 trailing-whitespace/decoration-directives-end] [test: kanban:
 class-of-spaces-and-a-no-break-space] [test: kanban:
 class-of-an-ideographic-space] [test: kanban: class-spaces-then-no-break-space]
@@ -1350,18 +1352,18 @@ lines, one space before each directive that has spaces or tabs before it, and no
 spaces or tabs after the last one. A whitespace character that is no space or
 tab (U+000B, U+000C, a no-break space, U+1680, U+2000 to U+200A, U+2028, U+2029,
 U+202F, U+205F, U+3000, or U+FEFF) after a directive, and a `%%` after the last
-directive, keep one of these lines as written, the spaces after the directive
-included: `A[x] %%{y}%%`, U+3000, and two spaces are not changed. Only the
-spaces and tabs at the end of a comment are left out there too: `A[x] %%{y}%%`,
-two spaces, `%% c`, and two spaces lose the last two spaces. On a class line the
-`%% c` is part of the class and no comment. After the first word of the class,
-the run before it and the run before each directive are one space, and the
-spaces at the end of the line stay, so `:::c`, two spaces, `%%{y}%%`, two
-spaces, `%% c`, and two spaces print `:::c %%{y}%% %% c` and the two spaces.
-Before the first directive of one of these lines, such a character other than
-U+2028 and U+2029 is printed as one space, as in a
-[mindmap](./mindmap.md#directives): `A[x]`, a no-break space, and `%%{y}%%`
-print `A[x] %%{y}%%`.
+directive on a line that is no class line, keep one of these lines as written,
+the spaces after the directive included: `A[x] %%{y}%%`, U+3000, and two spaces
+are not changed. Only the spaces and tabs at the end of a comment are left out
+there too: `A[x] %%{y}%%`, two spaces, `%% c`, and two spaces lose the last two
+spaces. On a class line the `%% c` is part of the class and no comment. After
+the first word of the class, the run before it and the run before each directive
+are one space, and the spaces and tabs at the end of the line are left out,
+since every version that counts draws the same board: `:::c`, two spaces,
+`%%{y}%%`, two spaces, `%% c`, and two spaces print `:::c %%{y}%% %% c`. Before
+the first directive of one of these lines, such a character other than U+2028
+and U+2029 is printed as one space, as in a [mindmap](./mindmap.md#directives):
+`A[x]`, a no-break space, and `%%{y}%%` print `A[x] %%{y}%%`.
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 a gap of a kind that Prettier does not have the form that the other diagram
 types print for it, and a mindmap prints this gap as one space because the
