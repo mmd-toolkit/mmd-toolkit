@@ -2319,6 +2319,14 @@ export function findTriviaAt(
   return item !== undefined && item.range[0] <= offset ? item : undefined
 }
 
+/** The token containing `offset`, including its start but not its end. */
+export function findTokenAt(source: Source, offset: number): Token | undefined {
+  const { tokens } = source.root
+  const index = findFirstIndex(tokens, (token) => token.range[1] > offset)
+  const token = tokens[index]
+  return token !== undefined && token.range[0] <= offset ? token : undefined
+}
+
 /** Skips whitespace, comments and directives forward from `offset`. */
 export function findReadStart(source: Source, offset: number): number {
   return findCoveringRange(source.blankStretches, offset)?.[1] ?? offset

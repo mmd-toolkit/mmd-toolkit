@@ -1,6 +1,7 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { visitorKeys } from "@mmd-toolkit/parser"
 import {
+  movesFromRightAfterHeader,
   type KeptLines,
   editsChangeSemicolons,
   findSemicolonLines,
@@ -332,9 +333,10 @@ function readBlockText(
   // Where a `;` separates statements, the form with the `:` drops one that ends
   // it, and a line that the dropped `;` keeps as one is split at a second
   // formatting. So a block that stands after a statement on its line keeps its
-  // braces there.
+  // braces there. One that goes below the header of its line does not.
   const startsItsLine =
     !diagramBodiesWithSeparatingSemicolons.has(source.root.body.type) ||
+    movesFromRightAfterHeader(source, statement.range[0]) ||
     findTokensBetween(
       source,
       lineStartOf(source, statement.range[0]),
