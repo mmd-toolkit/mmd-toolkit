@@ -26,8 +26,10 @@ export interface CommentLine {
  * statement. mermaid.js removes such a line with the whitespace before it, so
  * it can take the column of that next line, while the whitespace of the next
  * line can be part of a value. The last line always holds a part: where it is
- * a directive alone, the blanks before the directive are the value. An empty
- * line, and a line that goes on inside a directive, are none of these lines.
+ * a directive alone, the blanks before the directive are the value. A line
+ * that starts a directive over lines holds what follows the directive on its
+ * last line too. An empty line, and a line that goes on inside a directive, are
+ * none of these lines.
  */
 export function findCommentLines(
   source: Source,
@@ -44,10 +46,10 @@ export function findCommentLines(
     const textStart = skipBlanks(source, line, end, isInlineWhitespace)
     if (isAtLineEnd(source, textStart) || findTriviaAt(source, line - 1))
       continue
-    const lineEnd = lineEndOf(source, line)
+    const textEnd = endOfLineOverDirectives(source, line)
     if (
-      lineEnd < end &&
-      skipBlanksAndRemoved(source, textStart, lineEnd) === lineEnd
+      textEnd < end &&
+      skipBlanksAndRemoved(source, textStart, textEnd) === textEnd
     ) {
       waiting.push({ start: line, textStart })
       continue
@@ -58,4 +60,18 @@ export function findCommentLines(
     waiting = []
   }
   return found
+}
+
+/**
+ * The end of the line that starts at `line`, or of the one where the last
+ * directive that goes on over its end is closed.
+ */
+function endOfLineOverDirectives(source: Source, line: number): number {
+  let lineEnd = lineEndOf(source, line)
+  let directive = findTriviaAt(source, lineEnd)
+  while (directive !== undefined) {
+    lineEnd = lineEndOf(source, directive.range[1])
+    directive = findTriviaAt(source, lineEnd)
+  }
+  return lineEnd
 }
