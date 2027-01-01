@@ -45,6 +45,7 @@ import {
   withoutFirstSemicolon,
 } from "./css-reading.ts"
 import type { Source } from "./source.ts"
+import { settingsSelectDagre } from "./settings.ts"
 import { isSpaceOrTab, textRead } from "./source.ts"
 
 /**
@@ -124,9 +125,11 @@ const agentflowFlowClasses = [
   "clusters",
   "cluster-label",
   "nodeLabel",
-  "nodes",
   "root",
 ]
+// The elements that hold a flow have the class `nodes` only where the diagram
+// is drawn with dagre.
+const agentflowDagreFlowClasses = [...agentflowFlowClasses, "nodes"]
 const treemapSectionClasses = ["treemapSection"]
 const treemapLeafClasses = ["treemapNode", "treemapLeafGroup"]
 
@@ -722,7 +725,9 @@ function collectAgentflowStyles(
           id: subgraphId(source, node.name),
           classes: [],
           writtenInRule: true,
-          ownClasses: agentflowFlowClasses,
+          ownClasses: settingsSelectDagre(source, "agentflow")
+            ? agentflowDagreFlowClasses
+            : agentflowFlowClasses,
           isReachedByElementStyles: true,
           isLeaf: false,
           texts: [node.title.range],

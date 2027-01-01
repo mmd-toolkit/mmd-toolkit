@@ -12053,7 +12053,7 @@ These stay as written:
   | ---------------------------------------------------------- | ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
   | `classDef` of a block diagram                              | the runs of the label of a shape                | a shape that has the class, and every shape for `default`, `node`, `label`, `block`, and, in some of the versions that count, `nodeLabel`                                                                             | as CSS reads it: in any case, also `white-space-collapse`, with an escape of CSS, a comment, or an entity |
   | `style` of a block diagram                                 | the runs of the label of a shape                | the shape whose id it names; a block arrow only by a style that starts with `color:` or `text-align:`                                                                                                                 | plain, `white-space` in lowercase; in a style that starts with `color:` or `text-align:`, as CSS reads it |
-  | `classDef` of an agentflow diagram                         | the runs of the title of a flow                 | a flow that has the class, and every flow for `cluster`, `clusters`, `cluster-label`, `nodeLabel`, `nodes`, and `root`                                                                                                | as CSS reads it: in any case, also `white-space-collapse`, with an escape of CSS or a comment             |
+  | `classDef` of an agentflow diagram                         | the runs of the title of a flow                 | a flow that has the class, and every flow for `cluster`, `clusters`, `cluster-label`, `nodeLabel`, `root`, and, where the text selects dagre, `nodes`                                                                 | as CSS reads it: in any case, also `white-space-collapse`, with an escape of CSS or a comment             |
   | `style` of an agentflow diagram                            | the runs of the title of a flow                 | the flow whose id it names                                                                                                                                                                                            | plain, `white-space` in lowercase                                                                         |
   | `classDef` and `style` of an ER diagram                    | the runs of the type of an attribute            | an entity that has the class, or that `default` names, and the entities that `style` names                                                                                                                            | plain, `white-space` in lowercase                                                                         |
   | `classDef` of a treemap, for a class that `:::` writes     | the runs of the name of a section and of a leaf | a section or a leaf that writes the class                                                                                                                                                                             | plain, `white-space` in lowercase                                                                         |
@@ -12579,15 +12579,36 @@ These stay as written:
   `classDef k,m` names two classes. A flow has also the classes that mermaid.js
   gives to the element of its title: `cluster`, `clusters`, `cluster-label`,
   `nodeLabel`, `nodes`, and `root`, so that a `classDef` of one of them reaches
-  every flow, with no `class` statement. Only the dagre layout gives `nodes` to
-  the element, so that the class shows in a text that sets `layout: dagre`; the
-  default layout draws the same figure in every version that counts (see
+  every flow, with no `class` statement and no `:::`. Only the dagre layout
+  gives `nodes` to the element, so that with neither a `class` statement nor
+  `:::` giving it the class reaches a flow only in a text that selects dagre:
+  the `layout` under `agentflow` where it has one, and the `layout` at the top
+  level otherwise, is `dagre` or a name that mermaid.js does not register. A
+  text of which the formatter may miss a setting (frontmatter that it cannot
+  load, or a line that holds `%%}%%`) counts as one that selects dagre. With
+  neither of them, the other layouts draw the same figure with a run and with
+  one space in every version that counts (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-  The formatter takes `nodes` for a class of every agentflow diagram, also of
-  one whose text sets no layout. A second `classDef` of the class that names no
-  property does not take the first one away. The class `default` reaches no
-  flow, nor does `node`, which mermaid.js gives to the vertices, and a class
-  given to a vertex that is no flow reaches no title.
+  A `class` statement or `:::` that gives `nodes` to a flow keeps its runs in
+  every layout.
+
+  [fixture:
+  agentflow/containers/white-space-classdef-nodes-flow-title-runs-collapsed]
+  [fixture:
+  agentflow/containers/white-space-classdef-nodes-dagre-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-classdef-nodes-unloaded-frontmatter-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-classdef-nodes-removed-line-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-class-statement-nodes-flow-title-runs-kept]
+  [fixture:
+  agentflow/containers/white-space-class-suffix-nodes-flow-title-runs-kept]
+
+  A second `classDef` of the class that names no property does not take the
+  first one away. The class `default` reaches no flow, nor does `node`, which
+  mermaid.js gives to the vertices, and a class given to a vertex that is no
+  flow reaches no title.
 
   [fixture: agentflow/containers/white-space-classdef-flow-title-runs-kept]
   [fixture: agentflow/containers/white-space-class-list-flow-title-runs-kept]
@@ -12643,8 +12664,6 @@ These stay as written:
   agentflow/containers/white-space-own-class-cluster-label-classdef-flow-title-runs-kept]
   [fixture:
   agentflow/containers/white-space-own-class-node-label-classdef-flow-title-runs-kept]
-  [fixture:
-  agentflow/containers/white-space-classdef-nodes-flow-title-runs-kept]
   [fixture:
   agentflow/containers/white-space-own-class-root-classdef-flow-title-runs-kept]
   [fixture:
