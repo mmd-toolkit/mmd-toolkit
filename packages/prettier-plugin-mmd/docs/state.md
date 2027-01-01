@@ -1490,10 +1490,15 @@ directives between the two, stays touching it: `A :%% c` becomes `A:%% c`, and
 after the `:` they draw `%% c` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Where whitespace is written between the two, it is printed as one space:
-`A :  %% c` becomes `A: %% c`. Inside such a body, also in a nested one and
-after a `--`, every version that counts draws the touching form as the form with
-one space, so the space is added there: `A :%% c` in the body of `state C {` is
-printed `A: %% c`.
+`A :  %% c` becomes `A: %% c`. In such a body, also in a nested one and after a
+`--`, every version that counts draws the touching form as the form with one
+space, so the space is added there, as in `A: %% c` for `A :%% c` in the body of
+`state C {`, except in a diagram with a body whose `{` some of the versions that
+count do not read, one in the rest of a line after a statement that starts with
+a `%` word, or one that starts its line and that a `%%` comment touches (see
+[Composite states](#composite-states)): which lines those versions read as
+descriptions then changes, so the touching form stays everywhere in that
+diagram.
 
 [fixture: descriptions-and-labels/percent-after-colon-touching] [fixture:
 descriptions-and-labels/percent-after-label-colon-touching] [fixture:
@@ -1506,7 +1511,16 @@ descriptions-and-labels/percent-after-colon-and-directive-in-composite]
 [fixture: descriptions-and-labels/percent-after-label-colon-in-composite]
 [fixture: descriptions-and-labels/percent-after-colon-in-nested-composite]
 [fixture: descriptions-and-labels/percent-after-colon-in-concurrency-region]
-[fixture: descriptions-and-labels/percent-after-colon-in-alias-body]
+[fixture: descriptions-and-labels/percent-after-colon-in-alias-body] [fixture:
+descriptions-and-labels/percent-after-colon-in-brace-with-comment-body]
+[fixture:
+descriptions-and-labels/percent-after-colon-in-body-nested-in-unopened-body]
+[fixture:
+descriptions-and-labels/percent-after-colon-in-body-after-unopened-body]
+[fixture: descriptions-and-labels/percent-after-label-colon-in-unopened-body]
+[fixture: descriptions-and-labels/percent-after-label-colon-in-commented-body]
+[fixture:
+descriptions-and-labels/several-descriptions-commented-composite-over-lines-runs-kept]
 
 The `:` of a description after a class spelled as a keyword stays touching it:
 `A:::style:x` becomes `A:::style: x`, because some of the versions that count
@@ -1515,8 +1529,9 @@ reject the form with a space before the `:` (see
 
 [fixture: descriptions-and-labels/class-named-style-then-description-kept]
 
-The text of a description and of a transition label is kept as written, with its
-runs: a label that wraps draws them in some of the versions that count (see
+The text of a transition label, and of the description of a state that has one,
+is kept as written, with its runs: a label that wraps draws them in some of the
+versions that count (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -1529,12 +1544,90 @@ The runs after a `;` that the line rule ignores stay too (see
 descriptions-and-labels/long-text-kept] [fixture:
 descriptions-and-labels/text-ignored-semicolon-runs-kept]
 
-In a state that has two or more descriptions, a run of spaces stays too. In a
-text that sets `flowchart.htmlLabels` to `false`, some of the versions that
-count draw every space of the run (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+In a state that has two or more descriptions, each run of spaces and tabs inside
+a description is printed as one space: mermaid.js draws each run of such a
+description as one space, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space. A
+statement that writes the state with a description adds one, and an alias
+definition without a body adds its string, unless that is only whitespace, and,
+after a `:`, the second description, also where they stand in different
+composite states.
 
-[fixture: descriptions-and-labels/several-descriptions-runs-kept]
+Only a description that every version that counts reads as one is counted and
+printed so. Outside the body of a composite state or of an alias definition,
+that leaves out a description that starts with a `%%` that touches its `:`,
+which mermaid.js 10.9.8 and 11.7.0 read as a comment, and the descriptions on a
+line of the top level from a statement that starts with a `%` word on, since
+some of the versions that count read the rest of that line as a comment (a line
+break inside a directive ends no line there). It also leaves out the string of
+an alias definition whose id a `%%` comment follows on its line, since
+mermaid.js 10.9.8 to 11.14.0 read the comment as a part of the id. It leaves out
+both the string and the description after `:` of an alias definition whose id is
+`[*]`: each composite state and region has a state of its own of that id, and
+the formatter does not tell them apart.
+
+None is counted in a diagram with a body whose `{` some of the versions that
+count do not read (see above), since which lines they read as descriptions
+changes there.
+
+The runs stay in a text that sets `flowchart.htmlLabels` to `false`, where some
+of the versions that count draw every space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+and where a `classDef` or a `style` names `white-space` in lowercase, or
+declares it or `white-space-collapse` with a value that can keep the runs, or
+the frontmatter or a directive declares one that reaches the description. They
+also stay in a description that holds a directive, a U+2028, or a U+2029, in one
+with a `<pre>`, a `<textarea>`, a `<listing>`, an `<xmp>`, or a `<plaintext>`,
+in one with a tag and, after it, a `=`, such as the target of a link, and in one
+that holds a `$$…$$` formula, whose spaces can each be drawn.
+
+[fixture: descriptions-and-labels/several-descriptions-runs-collapsed] [fixture:
+aliases/description-string-runs-collapsed] [fixture:
+descriptions-and-labels/several-descriptions-html-labels-false-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-style-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-attribute-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-equals-before-tag-runs-collapsed]
+[fixture: descriptions-and-labels/several-descriptions-formula-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-percent-after-colon-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-percent-word-directive-line-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-percent-word-directive-line-alias-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-commented-composite-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-commented-composite-over-lines-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-commented-alias-body-over-lines-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-commented-composite-percent-word-inside-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-percent-word-line-split-in-unopened-body-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-start-alias-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-brace-with-comment-body-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-start-alias-second-description-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-percent-word-line-runs-kept]
+[fixture: aliases/description-string-followed-by-comment-runs-kept] [fixture:
+aliases/description-string-after-percent-word-runs-kept] [fixture:
+aliases/blank-string-runs-kept] [fixture:
+descriptions-and-labels/several-descriptions-theme-css-runs-kept] [fixture:
+descriptions-and-labels/several-descriptions-directive-runs-kept] [fixture:
+descriptions-and-labels/several-descriptions-pre-runs-kept] [test: a U+2028
+keeps the runs of a description of a state with two] [fixture:
+descriptions-and-labels/several-descriptions-textarea-runs-kept] [fixture:
+descriptions-and-labels/several-descriptions-listing-runs-kept] [fixture:
+descriptions-and-labels/several-descriptions-xmp-runs-kept] [fixture:
+descriptions-and-labels/several-descriptions-plaintext-runs-kept] [fixture:
+descriptions-and-labels/several-descriptions-white-space-collapse-runs-kept]
+[fixture:
+descriptions-and-labels/several-descriptions-style-statement-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-frontmatter-runs-kept]
+[test: a U+2029 keeps the runs of a description of a state with two]
 
 A description of only whitespace keeps the whitespace after its `:`: `A : `
 gives no description, while `A :` is rejected.
@@ -1575,10 +1668,14 @@ stateDiagram-v2
   B --> C : approved
 ```
 
-On a line that holds a `;`, whether whitespace follows the `:` is kept as
-written, as in a class diagram (see [Labels](./class.md#labels)): the line rule
-of mermaid.js reads a `:` followed directly by text up to a `#`. This holds in
-the body of a composite state too: `A :%% c;` there is printed `A:%% c;`.
+On a line that holds a `;` that stays, whether whitespace follows the `:` is
+kept as written, as in a class diagram (see [Labels](./class.md#labels)): the
+line rule of mermaid.js reads a `:` followed directly by text up to a `#`. This
+holds in the body of a composite state too: `A :%% c;` there is printed
+`A:%% c;`. A `;` that the rule ignores at the end of a line is left out, and the
+`:` is then spaced as any other: `mystyle --> B :#z;` is printed
+`mystyle --> B : #z` (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: descriptions-and-labels/semicolon-line-kept] [fixture:
 descriptions-and-labels/semicolon-line-space-after-colon-kept] [fixture:
@@ -1589,7 +1686,7 @@ Input
 
 ```mmd
 stateDiagram-v2
-styleA :#f00;
+styleA :#f00;%%{x}%%
 ```
 
 Output
@@ -1597,7 +1694,7 @@ Output
 
 ```mmd
 stateDiagram-v2
-  styleA:#f00;
+  styleA:#f00;%%{x}%%
 ```
 
 ### Notes
@@ -2091,20 +2188,26 @@ one space and the ones at its end are left out: `state "d" as A :two` and
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 The directives that start the description stand one space apart from the `:`,
 from each other, and from the text after them. The rest of the description is
-kept as written. A no-break space at its end stays, since removing it changes
-the drawing (see
+kept as written, but for the runs of spaces and tabs of a state that has two or
+more descriptions (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+A no-break space at its end stays, since removing it changes the drawing (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 Where the description starts with a no-break space or another whitespace
-character that is no space or tab, or with a second `:`, which leaves it empty,
-what is written after the first `:` stays. Where a declared `white-space`
-reaches the description, or a `classDef` or a `style` of the diagram holds a
-style that names `white-space` in lowercase, whatever its value, or declares
-`white-space` or `white-space-collapse` with a value that can keep the runs, the
-whitespace at both ends is kept as written, since mermaid.js draws it where the
-declaration reaches the description. Where the `:` touches a `#` on a line that
-the line rule may read, what is written after the `:` stays, since a space there
-changes whether mermaid.js ignores the `;` at the end of the line:
+character that is no space or tab, what is written between the `:` and that
+character stays. Where it starts with a second `:`, which leaves it empty, what
+is written after the first `:` stays. Where a declared `white-space` reaches the
+description, or a `classDef` or a `style` of the diagram holds a style that
+names `white-space` in lowercase, whatever its value, or declares `white-space`
+or `white-space-collapse` with a value that can keep the runs, the whitespace at
+both ends is kept as written, since mermaid.js draws it where the declaration
+reaches the description. Where the `:` touches a `#` on a line that the line
+rule may read, what is written after the `:` stays, since a space there changes
+whether mermaid.js ignores the `;` at the end of the line:
 `state "d" as A style :#x;` draws `#x`, and with a space `&x;`.
+
+[fixture: aliases/runs-of-two-states-with-one-description-each-kept] [fixture:
+aliases/runs-of-an-alias-and-a-description-line-collapsed]
 
 [fixture: aliases/second-description-leading-whitespace] [fixture:
 aliases/second-description-leading-tab] [fixture:
@@ -2125,13 +2228,14 @@ description of an alias that a directive ends with blanks on a U+2028 line]
 [test: a second description of an alias with blanks around its text and a
 directive on a U+2028 line]
 
-A run of spaces inside the second description stays, but for the one before a
-directive that a U+2028 or a U+2029 cuts, which is printed as one space where
-the drawing does not show the run (see
+In a state that has two or more descriptions, counted as
+[Descriptions and labels](#descriptions-and-labels) says, each run of spaces and
+tabs inside the second description is printed as one space, with the exceptions
+that the section names. In a state that has fewer, and in a description that is
+not counted, the runs stay as written. Where a run stays, the one before a
+directive that a U+2028 or a U+2029 cuts is printed as one space where the
+drawing does not show the run (see
 [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)).
-In a text that sets `flowchart.htmlLabels` to `false`, some of the versions that
-count draw every space of the run (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The directives that end it are printed with one space before each that has
 spaces or tabs before it, and the spaces and tabs after the last one are left
 out: `state "d" as A : x   %%{x}%%  ` is printed `state "d" as A : x %%{x}%%`. A
@@ -2149,7 +2253,7 @@ spaces are removed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [corpus fixture: state/db-alias-colon-spaces-second] [fixture:
-aliases/second-description-inner-run-kept] [fixture:
+aliases/second-description-inner-run-collapsed] [fixture:
 aliases/second-description-trailing-directive-blanks-dropped] [fixture:
 aliases/second-description-two-directives-trailing-blanks-dropped] [fixture:
 aliases/second-description-blank-kept] [fixture:
@@ -2308,6 +2412,15 @@ directive has a space on each side where the gap has a space.
 
 [fixture: directives/kept] [fixture: directives/before-header] [fixture:
 directives/after-statement] [fixture: directives/whitespace-on-each-side]
+
+The spaces and tabs between a directive and a description block that stays on
+the line of the header, of another statement, or of a closing are printed as one
+space, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the
+space before the directive.
+
+[fixture: directives/before-header-line-description-block-spaced] [fixture:
+directives/before-description-block-after-closing-spaced] [fixture:
+directives/before-description-block-after-statement-spaced]
 
 When formatting splits units that were on the same line, a directive in their
 gap moves with the following unit. Keep its right-side contact or separation;
@@ -3152,29 +3265,32 @@ multi-line-statements/direction-value-after-a-directive-before-a-lower-case-same
 multi-line-statements/direction-value-before-a-direction-with-a-directive-inside-kept]
 
 The line breaks also stay where the formatter would write a gap of that
-direction line otherwise than it is written, so that a second formatting would
-change the joined line: the gap before its `direction` where text other than the
-value of the statement stands before it, the gap before its value, and the gap
-after the value where text follows it. Whitespace there other than one space is
-such a gap, as in `LR foo  direction LR`, `LR direction  LR`, and
-`LR direction LR  foo` with two spaces. A U+2028 or a U+2029 before or after the
-value is printed as a space, so it keeps the line breaks too.
-`LR direction %%{x}%% LR` keeps them as well, since a state diagram prints that
-gap as ` %%{x}%%`, with no space before the value, while
-`LR direction %%{x}%%LR` is joined.
+direction line otherwise than it does while the breaks stay, so that a second
+formatting would change the joined line: the gap before its `direction` where
+text other than the value of the statement stands before it, the gap before its
+value, and the gap after the value where text follows it. A run of spaces and
+tabs there keeps no line break, since it is printed as one space either way (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)):
+`LR foo  direction LR`, `LR direction  LR`, and `LR direction LR  foo` with two
+spaces are joined. Other whitespace there that is not one space, such as a
+no-break space, keeps them. A U+2028 or a U+2029 before or after the value is
+printed as a space, so it keeps the line breaks too. `LR direction %%{x}%% LR`
+keeps them as well, since a state diagram prints that gap as ` %%{x}%%`, with no
+space before the value, while `LR direction %%{x}%%LR` is joined.
 
 [fixture:
-multi-line-statements/direction-value-before-a-direction-with-two-spaces-kept]
+multi-line-statements/direction-value-before-a-direction-with-two-spaces-joined]
 [fixture:
-multi-line-statements/direction-value-after-a-directive-before-a-direction-with-two-spaces-kept]
+multi-line-statements/direction-value-after-a-directive-before-a-direction-with-two-spaces-joined]
 [fixture:
 multi-line-statements/direction-value-before-a-direction-with-a-directive-before-its-value-kept]
 [fixture:
 multi-line-statements/direction-value-before-a-direction-with-a-touching-directive-joined]
 [fixture:
-multi-line-statements/direction-value-before-two-spaces-before-a-later-direction-kept]
+multi-line-statements/direction-value-before-two-spaces-before-a-later-direction-joined]
 [test: state: U+2028 between the later `direction` and its value keeps the line
-break]
+break] [test: state: a no-break space between the later `direction` and its
+value keeps the line break]
 
 A line of `direction` that ends with a `;` that the line rule ignores, as
 `style:#a direction;` does, is joined with one space before the value where no
@@ -3260,11 +3376,12 @@ reason for that column. The whitespace inside a text follows the rules of its
 text, here as on one line: a run of spaces and tabs inside the text of an
 `accDescr` is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-and that of an `accTitle`, of a description (also one that `state "…" as`
-gives), of a transition label, and of a note stays as written. The styles on a
-line after the line break of a comment, or of a directive that starts a line,
-are printed as those of a statement of one line without it, so
-`fill:red,font-family:A   B` there is `fill: red, font-family: A B` (see
+and that of an `accTitle`, of the description of a state that has one (also one
+that `state "…" as` gives), of a transition label, and of a note stays as
+written. The styles on a line after the line break of a comment, or of a
+directive that starts a line, are printed as those of a statement of one line
+without it, so `fill:red,font-family:A   B` there is
+`fill: red, font-family: A B` (see
 [Whitespace between tokens](#whitespace-between-tokens)). Those that are joined
 after a directive that ends a line are printed as on one line with it. Where a
 line of the statement holds a `;` that is kept, they stay as written. A `;` that
@@ -3894,15 +4011,15 @@ the following text is kept as written because changing it would change the
 diagram or the input would be rejected:
 
 - the text of a value: a description (excluding the spaces and tabs at the ends
-  of the second description of an alias definition), a label, a note, an id
-  after `as`, a pseudostate name, a style, apart from the whitespace around the
-  colon of its key and its `,` and the runs between its words outside strings,
+  of the second description of an alias definition, and the runs in the
+  descriptions of a state that has two or more), a label, a note, an id after
+  `as`, a pseudostate name, a style, apart from the whitespace around the colon
+  of its key and its `,` and the runs between its words outside strings,
   comments, `url(`, and the escape after a backslash, and the text of
   `accTitle`;
 
   [fixture: whitespace-between-tokens/style-string-runs-kept] [fixture:
   descriptions-and-labels/acc-text-runs-collapsed] [fixture: aliases/id-kept]
-  [fixture: aliases/second-description-inner-run-kept]
 
 - what follows the id of a note on one line, and the whitespace after the `:` of
   a description of only whitespace;
@@ -3919,11 +4036,12 @@ diagram or the input would be rejected:
 
 - an arrow and a `:` touching an id that a space would make a keyword;
 
-- a line that holds U+2028 or U+2029, but for the gaps that are printed as
-  spaces and tabs are, the gap beside a directive between `direction` and its
-  value, the inside of an empty description block that is printed `{}`, and, in
-  a closed `accDescr` block that holds a text, the gap before the `{` and the
-  inside of the braces (see [Line separators](#line-separators));
+- a line that holds U+2028 or U+2029, but for the runs of spaces and tabs in the
+  text of a direction line that mermaid.js does not read, the gaps that are
+  printed as spaces and tabs are, the gap beside a directive between `direction`
+  and its value, the inside of an empty description block that is printed `{}`,
+  and, in a closed `accDescr` block that holds a text, the gap before the `{`
+  and the inside of the braces (see [Line separators](#line-separators));
 
 - a statement protected by a semicolon line or a joining comment region, apart
   from the part of a block's opening line that
@@ -3933,12 +4051,7 @@ diagram or the input would be rejected:
   [fixture:
   statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 
-- the whitespace before the first line break of a gap containing trivia;
-
-- the text of a direction line before `direction` and after its value;
-
-  [corpus fixture: state/lex-direction-line-same-line-transition] [fixture:
-  whitespace-between-tokens/direction-line-text-kept]
+- the whitespace before the first line break of a gap containing trivia.
 
 Keywords omitted from the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)

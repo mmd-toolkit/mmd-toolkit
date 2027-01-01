@@ -240,10 +240,11 @@ export function findBlankRemainder(
     rest = skipBlanksAndDirectives(source, rest + 1)
   }
   const isSpacesAndTabs = [...written].every(isSpaceOrTab)
-  // Spaces and tabs that a directive separates from the colon stay as written.
-  if (end === start && isSpacesAndTabs) return null
-  const first = isSpacesAndTabs ? written.slice(0, 1) : " "
-  const printed = isSpacesAndTabs
+  // Spaces and tabs that a directive separates from the colon are printed as the
+  // one space before that directive.
+  const staysAsWritten = isSpacesAndTabs && end > start
+  const first = staysAsWritten ? written.slice(0, 1) : " "
+  const printed = staysAsWritten
     ? { start, end: start + 1 }
     : { start, end, doc: first }
   if (isAtLineEnd(source, end)) return printed

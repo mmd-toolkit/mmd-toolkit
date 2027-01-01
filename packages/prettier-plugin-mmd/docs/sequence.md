@@ -256,12 +256,19 @@ sequenceDiagram
 ```
 
 A `;` after the directives that follow an `autonumber`, or a `participant` or an
-`actor` that ends with a data block and has no `as`, is kept.
+`actor` that ends with a data block and has no `as`, is kept where more than
+directives and comments follow it: without it, mermaid.js removes the directive
+and the whitespace at the end of the line hides the line break that the next
+statement needs. At the end of the text it is left out: `autonumber %%{wrap}%%;`
+on the last line is printed `autonumber %%{wrap}%%`.
 
 [fixture: statements-one-per-line/autonumber-directive-kept] [fixture:
 statements-one-per-line/data-block-directive-kept] [fixture:
 statements-one-per-line/actor-data-block-directive-kept] [fixture:
-statements-one-per-line/autonumber-two-directives-kept]
+statements-one-per-line/autonumber-two-directives-kept] [fixture:
+statements-one-per-line/data-block-directive-before-end-kept] [fixture:
+statements-one-per-line/data-block-directive-at-end-of-text-dropped] [fixture:
+statements-one-per-line/autonumber-directive-at-end-of-text-dropped]
 
 The statements that follow such a `;` on its line, and the `end` of a block,
 stand on lines of their own: `autonumber %%{wrap}%%; A->>B: x; B->>A: y` is
@@ -1833,7 +1840,8 @@ A `;` that stands right after a comment on its line is kept: it is the last `;`
 of a line that the line rule of mermaid.js ignores, and the comment ends before
 it.
 
-[fixture: comments/semicolon-after-comment-kept] [corpus fixture:
+[fixture: comments/semicolon-after-comment-kept] [fixture:
+comments/title-ignored-semicolon-after-hash-kept] [corpus fixture:
 sequence/tokens-comment-then-ignored-semicolon] [corpus fixture:
 sequence/tokens-loop-comment-then-ignored-semicolon] [fixture:
 comments/semicolon-after-percent-comment-kept]
@@ -2513,9 +2521,13 @@ characters as escapes too (see
   every rule of mermaid.js (`class A`, U+2028, and ` direction LR` is one name,
   while `class A`, a line break, and ` direction LR` is a statement and a
   direction). The gap before the `{` of a requirement or element body is printed
-  as any other (see [Bodies](./requirement.md#bodies)). Where a directive stands
-  in the gap, [Directives](./flowchart.md#directives) in a flowchart and a
-  swimlane diagram, and
+  as any other (see [Bodies](./requirement.md#bodies)), and so, in a class
+  diagram, are the gaps before the `<<` of an annotation, before the `{` of a
+  class or a namespace, and before the first `~` of a generic type in any
+  statement (see
+  [Whitespace between tokens](./class.md#whitespace-between-tokens)). Where a
+  directive stands in the gap, [Directives](./flowchart.md#directives) in a
+  flowchart and a swimlane diagram, and
   [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)
   in the others, say where the character is printed as a space. Without a
   directive, before another `{`, it stays (`accDescr`, U+2028, and
@@ -2574,42 +2586,44 @@ characters as escapes too (see
   the block moves to a line of its own, unless its line keeps its statements
   together, and its direction line then does not count. Nor does the gap stay
   for this where a line break, a U+2028, or a U+2029 stands before the `{`, past
-  which the direction line does not reach. With a space, `accDescr {`, U+2028,
+  which the direction line does not reach. With a space, `A accDescr {`, U+2028,
   and `"direction LR"}` is drawn differently by some of the versions that count
-  in an ER and a requirement diagram, and `accDescr {`, U+2028, and
-  `"D;"} direction LR` by every version that counts in a flowchart, as is `D;}`
-  in place of `"D;"}` in an agentflow diagram. A flowchart keeps as a whole a
-  line that holds such a text and is not a direction statement (see
-  [Indentation](./flowchart.md#indentation)). A gap before a word stays as
-  written in a C4, class, ER, flowchart, or requirement diagram where the
-  `direction` of a direction line stands after it on its line. A direction line
-  is `direction`, whitespace, and a direction value of the diagram type, also
-  inside words and where a directive splits `direction`. `class A`, U+2028, and
-  ` direction LR`, and `A[`, U+2028, and ` direction TB]` in a flowchart, are
-  drawn differently with a space in every version that counts, and `title`,
-  U+2028, and ` direction LR` in a C4 diagram is rejected with a space by every
-  version that counts. A direction line whose `direction` stands before the gap
-  reads a space there as it reads the character where no other `direction`
-  follows, so `direction`, U+2028, and `LR` is printed `direction LR`, and
-  `direction LR`, U+2028, and `x` is printed `direction LR x`. For a gap in an
-  `accDescr` block of a class, ER, flowchart, or requirement diagram, or in a
-  block of a state diagram that holds a text, only the line as printed counts,
-  so in an ER, a flowchart, a requirement, or a state diagram `accDescr {`,
-  U+2028, and `direction} direction LR` is printed `accDescr: direction`, with
-  `direction LR` on the next line. In flowcharts and swimlane diagrams, the
-  [rule for semicolons](./flowchart.md#semicolons) also applies to gaps before
-  marks and words. In other diagrams, such a gap stays as written where reading
-  the line as one, with a space or with nothing in place of each U+2028 and
-  U+2029, would change which `;` the line rule ignores, or where the line read
-  as one, without those `;`, holds `direction` and its value: `class style`,
-  U+2028, and `["a:#f;b"]` loses the `;` of its label with a space. `A->>B`,
-  U+2028, and `: style x:#f00;` ignores the same `;` either way and is printed
-  `A ->> B: style x:#f00;`. The keyword of `title`, `accTitle:`, or `accDescr:`
-  in a pie chart, a radar chart, a treemap, a gitGraph, or an info, packet,
-  architecture, Cynefin, Wardley, railroad, or treeView diagram, and of
-  `accTitle:` or `accDescr:` in a use case or an agentflow diagram, is an
-  exception: the gap after it is printed as any other, so `title`, a space,
-  U+2029, and `style:#x;` is printed `title style:#x`.
+  in an ER diagram. In a requirement diagram, `accDescr {`, U+2028, and
+  `"direction LR"}` after the `}` of a block on its line is rejected with a
+  space by some of the versions that count. With a space, `accDescr {`, U+2028,
+  and `"D;"} direction LR` is drawn differently by every version that counts in
+  a flowchart, as is `D;}` in place of `"D;"}` in an agentflow diagram. A
+  flowchart keeps as a whole a line that holds such a text and is not a
+  direction statement (see [Indentation](./flowchart.md#indentation)). A gap
+  before a word stays as written in a C4, class, ER, flowchart, or requirement
+  diagram where the `direction` of a direction line stands after it on its line.
+  A direction line is `direction`, whitespace, and a direction value of the
+  diagram type, also inside words and where a directive splits `direction`.
+  `class A`, U+2028, and ` direction LR`, and `A[`, U+2028, and ` direction TB]`
+  in a flowchart, are drawn differently with a space in every version that
+  counts, and `title`, U+2028, and ` direction LR` in a C4 diagram is rejected
+  with a space by every version that counts. A direction line whose `direction`
+  stands before the gap reads a space there as it reads the character where no
+  other `direction` follows, so `direction`, U+2028, and `LR` is printed
+  `direction LR`, and `direction LR`, U+2028, and `x` is printed
+  `direction LR x`. For a gap in an `accDescr` block of a class, ER, flowchart,
+  or requirement diagram, or in a block of a state diagram that holds a text,
+  only the line as printed counts, so in an ER, a flowchart, a requirement, or a
+  state diagram `accDescr {`, U+2028, and `direction} direction LR` is printed
+  `accDescr: direction`, with `direction LR` on the next line. In flowcharts and
+  swimlane diagrams, the [rule for semicolons](./flowchart.md#semicolons) also
+  applies to gaps before marks and words. In other diagrams, such a gap stays as
+  written where reading the line as one, with a space or with nothing in place
+  of each U+2028 and U+2029, would change which `;` the line rule ignores, or
+  where the line read as one, without those `;`, holds `direction` and its
+  value: `class style`, U+2028, and `["a:#f;b"]` loses the `;` of its label with
+  a space. `A->>B`, U+2028, and `: style x:#f00;` ignores the same `;` either
+  way and is printed `A ->> B: style x:#f00;`. The keyword of `title`,
+  `accTitle:`, or `accDescr:` in a pie chart, a radar chart, a treemap, a
+  gitGraph, or an info, packet, architecture, Cynefin, Wardley, railroad, or
+  treeView diagram, and of `accTitle:` or `accDescr:` in a use case or an
+  agentflow diagram, is an exception: the gap after it is printed as any other,
+  so `title`, a space, U+2029, and `style:#x;` is printed `title style:#x`.
 
   [test: a separator after the keyword of a title or an accessibility line with
   a `;` that the line rule ignores]
@@ -2993,6 +3007,15 @@ directive stays as written with it.
 directives/whitespace-on-each-side] [fixture: directives/touching-kept]
 [fixture: directives/block-lines-kept] [fixture: directives/color-function-gaps]
 [fixture: directives/function-as-written-directive-kept]
+
+The spaces and tabs between a directive and a `title` or a description block
+that stays on its line, such as the line of an `end`, are printed as one space,
+as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the space
+before the directive.
+
+[fixture: directives/before-header-line-description-block-spaced] [fixture:
+directives/before-header-line-title-spaced] [fixture:
+directives/before-description-block-after-end-spaced]
 
 A directive after the last unit of a printed line is printed with one space
 before it, also where it touches that unit, except at the places that

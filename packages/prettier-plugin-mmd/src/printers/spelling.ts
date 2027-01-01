@@ -14,6 +14,7 @@ import { findClassTagAnnotationRespellings } from "./class-layout.ts"
 import { appendItems, findNodes } from "./collections.ts"
 import { findColorRespellings } from "./color-form.ts"
 import { findErNumberLineRespellings } from "./er-kept-lines.ts"
+import { isInQuotedDirectionText } from "./er-layout.ts"
 import {
   isDirectionRespelledAsTB,
   hasSubgraphWithoutOuterLink,
@@ -878,6 +879,7 @@ export function respellingsOf(source: Source): SourceRespellings {
     findTokenRespellings(source, map)
     findHiddenOpeningRespellings(source, map)
     findDirectionStatementRespellings(source, map)
+    findDirectionTextRespellings(source, map)
     if (source.root.diagramType === "er") {
       findRelationshipRespellings(source, map)
       findErNumberLineRespellings(source, map)
@@ -902,12 +904,13 @@ export function respellingsOf(source: Source): SourceRespellings {
     if (source.root.diagramType === "kanban") {
       findCloserRespellings(source, source.root, map)
     }
+    // The form of a link label is chosen for the arrow as it is printed.
+    findArrowLengthRespellings(source, map)
     findLinkLabelRespellings(source, map)
     collectNumbers(source, source.root, map)
     findFrameNumberRespellings(source, map)
     findEventmodelingPaddingRespellings(source, map)
     findColorRespellings(source, map)
-    findArrowLengthRespellings(source, map)
     for (const offset of findTextLineSemicolons(source))
       map.set(offset, { end: offset + 1, text: "" })
     findGanttListRespellings(source, map)
@@ -1169,6 +1172,67 @@ function findDirectionStatementRespellings(
     if (token !== undefined && token.range[1] <= statement.range[1])
       found.set(token.range[0], { end: token.range[1], text: "TB" })
   }
+}
+
+/**
+ * Records one space for each run of spaces and tabs in the text of a direction
+ * line that mermaid.js does not read, outside its directives and comments
+ * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
+ * same). The oldest version that counts reads the line of an ER diagram as
+ * entities, so a run between two `"` is read in quotes there and stays
+ * (docs/er.md, Direction).
+ */
+function findDirectionTextRespellings(
+  source: Source,
+  found: Map<number, Respelling>,
+): void {
+  for (const statement of findNodes(source.root, (node) =>
+    node.type.endsWith("DirectionStatement"),
+  )) {
+    for (const text of childrenOf(statement)) {
+      for (const [start, end] of findDirectionTextRuns(
+        source,
+        statement,
+        ...text.range,
+      ))
+        found.set(start, { end, text: " " })
+    }
+  }
+}
+
+/**
+ * The runs from `start` to `end` of the text of a direction line that are
+ * printed as one space (`findDirectionTextRespellings`).
+ */
+export function findDirectionTextRuns(
+  source: Source,
+  statement: Node,
+  start: number,
+  end: number,
+): Range[] {
+  const triviaEnds = new Map(
+    findTriviaBetween(source, start, end).map((item) => item.range),
+  )
+  const runs: Range[] = []
+  let from = start
+  while (from < end) {
+    const skipped = triviaEnds.get(from)
+    if (skipped !== undefined) {
+      from = skipped
+      continue
+    }
+    let to = from
+    while (to < end && isSpaceOrTab(source.text[to])) to++
+    const run = source.text.slice(from, to)
+    if (
+      run !== "" &&
+      run !== " " &&
+      !isInQuotedDirectionText(source, statement, from, to)
+    )
+      runs.push([from, to])
+    from = Math.max(to, from + 1)
+  }
+  return runs
 }
 
 /**

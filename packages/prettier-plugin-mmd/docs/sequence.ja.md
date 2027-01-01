@@ -255,12 +255,20 @@ sequenceDiagram
 
 `autonumber` の後、または、
 データブロックで終わり `as` のない `participant` と `actor` の後の、
-ディレクティブに続く `;` は残します。
+ディレクティブに続く `;` は、
+その後ろにディレクティブとコメント以外のものがあるときは残します。
+`;` がないと、mermaid.js がディレクティブを取り除いた後の行末の空白が、
+次の文に要る改行を隠します。
+テキストの末尾では削除します。
+最後の行の `autonumber %%{wrap}%%;` は、`autonumber %%{wrap}%%` と印字します。
 
 [fixture: statements-one-per-line/autonumber-directive-kept]
 [fixture: statements-one-per-line/data-block-directive-kept]
 [fixture: statements-one-per-line/actor-data-block-directive-kept]
 [fixture: statements-one-per-line/autonumber-two-directives-kept]
+[fixture: statements-one-per-line/data-block-directive-before-end-kept]
+[fixture: statements-one-per-line/data-block-directive-at-end-of-text-dropped]
+[fixture: statements-one-per-line/autonumber-directive-at-end-of-text-dropped]
 
 そのような `;` の後に同じ行で続く文と、ブロックの `end` は、別の行に置きます。
 `autonumber %%{wrap}%%; A->>B: x; B->>A: y` は、`autonumber %%{wrap}%%;`、
@@ -1944,10 +1952,11 @@ sequenceDiagram
 それは mermaid.js の行の規則が無視する行の最後の `;` で、
 コメントはその手前で終わります。
 
-[fixture: comments/semicolon-after-comment-kept]
-[corpus fixture: sequence/tokens-comment-then-ignored-semicolon]
-[corpus fixture: sequence/tokens-loop-comment-then-ignored-semicolon]
-[fixture: comments/semicolon-after-percent-comment-kept]
+[fixture: comments/semicolon-after-comment-kept] [fixture:
+comments/title-ignored-semicolon-after-hash-kept] [corpus fixture:
+sequence/tokens-comment-then-ignored-semicolon] [corpus fixture:
+sequence/tokens-loop-comment-then-ignored-semicolon] [fixture:
+comments/semicolon-after-percent-comment-kept]
 
 その `;` の後に空白と、さらに文字が書かれていると、`;` はコメントの中にあり、
 コメントごと印字されます。
@@ -2574,6 +2583,10 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   ` direction LR` は文と方向になります）。
   requirement の本体と element の本体の `{` の前の隙間は、
   ほかの隙間と同じに印字します（[本体](./requirement.ja.md#本体)を参照）。
+  class の図では、注釈の `<<` の前、クラスと名前空間の `{` の前、
+  どの文でも総称型の最初の `~` の前の隙間も同じです。
+  詳しくは
+  [トークンの間の空白](./class.ja.md#トークンの間の空白)を参照してください。
   隙間にディレクティブがある所で、この文字を空白で印字する場合は、
   flowchart と swimlane の図では
   [ディレクティブ](./flowchart.ja.md#ディレクティブ)が述べます。
@@ -2632,9 +2645,11 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   その方向の行は数えません。
   `{` より前に改行、U+2028、U+2029 がある場合も、方向の行はそれを越えないので、
   このためには残しません。
-  空白にすると、ER 図と requirement 図の `accDescr {`、U+2028、
-  `"direction LR"}` は、数える版の一部で違う図になります。
-  flowchart の `accDescr {`、U+2028、`"D;"} direction LR` と、
+  空白にすると、ER 図の `A accDescr {`、U+2028、`"direction LR"}` は、
+  数える版の一部で違う図になります。
+  requirement 図で、同じ行のブロックの `}` の後にある `accDescr {`、U+2028、
+  `"direction LR"}` は、空白にすると、数える版の一部で拒まれます。
+  空白にすると、flowchart の `accDescr {`、U+2028、`"D;"} direction LR` と、
   `"D;"}` を `D;}` にした agentflow 図は、数えるすべての版で違う図になります。
   flowchart は、そのようなテキストを含み、方向の文でない行を、
   丸ごと書かれたまま残します（[字下げ](./flowchart.ja.md#字下げ)）。
@@ -3071,6 +3086,15 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/touching-kept] [fixture: directives/block-lines-kept]
 [fixture: directives/color-function-gaps]
 [fixture: directives/function-as-written-directive-kept]
+
+`end` の行などで、ディレクティブと同じ行に残る `title` や説明ブロックと、
+そのディレクティブの間の空白とタブは、空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブの前の空白と同じく後の空白も保つためです。
+
+[fixture: directives/before-header-line-description-block-spaced]
+[fixture: directives/before-header-line-title-spaced]
+[fixture: directives/before-description-block-after-end-spaced]
 
 印字した行の最後の単位の後ろのディレクティブは、その単位に接している場合も、
 前に空白 1 つを置いて印字します。

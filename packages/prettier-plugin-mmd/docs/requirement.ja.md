@@ -1238,9 +1238,10 @@ requirementDiagram
 
 方向の行は、`direction` とその値、
 その前後にある mermaid.js が読まないテキストからなります。
-テキストは書かれたまま残します。
-詳しくは [木が丸ごと持つテキスト](./printed-form.ja.md#木が丸ごと持つテキスト)
-を参照してください。
+テキストの中の空白とタブの連なりは、
+空白 1 つで印字します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
 テキストと `direction` の間は、離れて書かれていれば空白 1 つ、
 `direction` と値の間も空白 1 つにしますが、
 これは [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブについて、
@@ -1253,8 +1254,9 @@ mermaid.js の文書の例は大文字だけで書くので、
 を参照してください。
 
 [fixture: direction/spacing] [fixture: direction/spaces-around]
-[fixture: direction/text-kept] [fixture: direction/text-inner-whitespace-kept]
-[fixture: direction/text-both-sides-inner-whitespace-kept]
+[fixture: direction/text-collapsed]
+[fixture: direction/text-inner-whitespace-collapsed]
+[fixture: direction/text-both-sides-inner-whitespace-collapsed]
 [fixture: direction/case-one-form]
 
 `direction` と値の間の U+2028 と U+2029 も、
@@ -1475,23 +1477,32 @@ mermaid.js が行の最後の `direction` を取るからです。
 [fixture: direction/value-before-a-direction-with-a-directive-inside-kept]
 
 1 行にするとできる `direction` の行の隙間を、
-整形ツールが書かれたものと違う形で書く所でも改行を残します。
+整形ツールが改行を残したときと違う形で書く所でも改行を残します。
 そのままつなぐと、もう一度整形したときに行が変わるからです。
 その隙間は、後ろの `direction` の前の隙間、値の前の隙間、
 後ろにテキストが続く値の後の隙間です。
 後ろの `direction` の前の隙間は、
 文の値のほかのテキストがその前にある所で当たります。
-空白 1 つ以外の空白がある隙間がこれで、空白が 2 つある `LR foo  direction LR`、
-`LR direction  LR`、`LR direction LR  foo` がその例です。
+そこの空白とタブの連なりは、どちらでも空白 1 つで印字するので、
+改行を残しません。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+空白が 2 つある `LR foo  direction LR`、`LR direction  LR`、
+`LR direction LR  foo` は、つなぎます。
+空白 1 つでない、ほかの空白文字がある隙間は改行を残します。
+改行しない空白がその例です。
 値の前後の U+2028 と U+2029 は空白として印字するので、
 これらがある所も改行を残します。
 `LR direction%%{x}%% LR` も改行を残します。
 requirement 図はそのディレクティブの前に空白を印字するからです。
 `LR direction %%{x}%% LR` はつなぎます。
 
-[fixture: direction/value-before-a-direction-with-two-spaces-kept]
-[fixture: direction/value-before-two-spaces-before-a-later-direction-kept]
+[fixture: direction/value-before-a-direction-with-two-spaces-joined]
+[fixture: direction/value-before-two-spaces-before-a-later-direction-joined]
 [test: requirement: U+2028 between the later `direction` and its value keeps the line break]
+[test: requirement: a no-break space between the later `direction` and its value keeps
+the line break]
 
 コメントか、
 `direction` の行より後の行の始めに立つディレクティブを含む方向の行は、
@@ -1523,7 +1534,7 @@ U+2028 か U+2029 の後のコメント行がつなぐ行は、書かれたま�
 [fixture: direction/after-relationship]
 
 入力
-([direction/text-kept-input.mmd](../tests/fixtures/requirement/direction/text-kept-input.mmd)):
+([direction/text-collapsed-input.mmd](../tests/fixtures/requirement/direction/text-collapsed-input.mmd)):
 
 ```mmd
 requirementDiagram
@@ -1534,11 +1545,11 @@ direction LRX
 ```
 
 出力
-([direction/text-kept-output.mmd](../tests/fixtures/requirement/direction/text-kept-output.mmd)):
+([direction/text-collapsed-output.mmd](../tests/fixtures/requirement/direction/text-collapsed-output.mmd)):
 
 ```mmd
 requirementDiagram
-  x direction RL y  z
+  x direction RL y z
   foo direction LR %% c
   direction LR;
   direction LRX
@@ -1936,6 +1947,18 @@ statements-one-per-line/continued-on-semicolon-line-with-whitespace-only-line-dr
 statements-one-per-line/continued-with-directive-and-whitespace-only-line-joined]
 [fixture:
 statements-one-per-line/continued-with-empty-line-after-later-comment-kept]
+
+ここでも `tabWidth: 0` で `useTabs` でないときは、その改行の直後か、
+そのコメント行の直後に続くディレクティブの行の前に、空白を 1 つ印字します。
+対象にする版の一部が、空白のない形を拒否するためです（詳しくは、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+
+[fixture: statements-one-per-line/continued-with-directive-line-zero-width]
+[fixture:
+statements-one-per-line/continued-with-directive-lines-after-comment-zero-width]
+[fixture:
+statements-one-per-line/continued-with-directive-line-zero-width-tabs]
 
 mermaid.js が引用符のない
 `title`（大文字小文字は問いません）で終わると読む行の後は、
@@ -2373,7 +2396,11 @@ Prettier もブロックの文をそう印字します。
 [fixture: accessibility-statements/direction-text-statement-on-its-own-line]
 
 その文が始まる行かテキストの行に `;` か `%%` があるときは、
-テキストを次の行に残し、行の字下げも書かれたまま残します。
+テキストを次の行に残します。
+行の字下げは書かれたまま残します。
+ただし `;` のために文が書かれたまま残るときは、
+後の行を [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)のとおりに、
+字下げします。
 行の中の空白は、ふつうに整えます。
 `accDescr {x}    accTitle:` は、`accDescr { x } accTitle:` になります。
 `;` は行全体と一緒に読まれます。
@@ -2388,6 +2415,7 @@ Prettier もブロックの文をそう印字します。
 [fixture: accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]
 [fixture: accessibility-statements/direction-text-whitespace-in-the-line-formatted]
+[fixture: accessibility-statements/direction-style-text-line-indented-kept]
 
 行頭の `}` より前にある閉じたディレクティブと、
 閉じたディレクティブの前にある閉じていないディレクティブは、
@@ -2409,6 +2437,7 @@ Prettier もブロックの文をそう印字します。
 ディレクティブの前の空白と同じく後の空白も保つためです。
 
 [fixture: accessibility-statements/directive-on-the-line-of-the-closing-spaced]
+[fixture: accessibility-statements/directive-on-the-line-of-the-closing-before-a-block-spaced]
 
 入力
 ([accessibility-statements/colon-touches-keyword-input.mmd](../tests/fixtures/requirement/accessibility-statements/colon-touches-keyword-input.mmd)):
