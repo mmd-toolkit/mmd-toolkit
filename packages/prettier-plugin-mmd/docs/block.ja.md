@@ -1937,18 +1937,15 @@ mermaid.js は前後の行を 1 行として読みます。
 整形がその行をどう印字するか、別に印字する場合は、
 [U+2028 または U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 にあります。
-そうした行が残るときの複合ヘッドは、もう 1 つの場合です。
-コロンの行に名前があるときは、その間の隙間を普通のヘッドと同じに印字します。
-`block:G`、U+2028、`%% c` は `block: G`、U+2028、`%% c` に、
+そうしたコメント行の前の複合ヘッドは、もう 1 つの場合です。
+コロンの行に名前があるときは、普通のヘッドと同じに印字します。
+`block:G`、U+2028、`%% c` はコメント行の前を `block: G` に、
 `block:   G` は `block: G` に印字します。
-名前の後の空白は残ります（`block:G`、空白、U+2028、`%% c`）。
 コメント領域がコロンにすぐ続くときは、ヘッドを書かれたまま残します。
 コロンの後に空白があっても同じです。
 `block:`、U+2028、`%% keep`、改行、`group:2` と、
 U+2028 の前にコロンの後の空白が 3 つの `block:` がその例です。
 
-[test: a comment beside a separator: a composite head that stays with the region after its colon, of a block diagram]
-[test: a comment beside a separator: a composite head that stays with a name on the line of its colon, of a block diagram]
 [test: block: ls-comment-in-composite-head]
 [test: block: ps-comment-in-composite-head]
 [test: block: ls-comment-after-composite-head-name]

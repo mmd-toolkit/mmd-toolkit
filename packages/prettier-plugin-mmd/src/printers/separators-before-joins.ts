@@ -1,6 +1,6 @@
-import type { Node, Root, Token } from "@mmd-toolkit/ast"
-import { parse } from "@mmd-toolkit/parser"
+import type { Comment, Node, Range, Token } from "@mmd-toolkit/ast"
 import { forEachNode } from "./accessibility-form.ts"
+import { holdsDirection } from "./accessibility-lines.ts"
 import { appendItems, findNodes } from "./collections.ts"
 import {
   findLineFeedAfterDirective,
@@ -10,6 +10,7 @@ import {
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
+  findClosedDirectiveRangeStartingAt,
   findDirectiveEndingAt,
   findFirstIndex,
   findRangeAround,
@@ -293,13 +294,7 @@ export function breakSeparatorsBesideComments(
     text += source.text.slice(copied, start) + written
     copied = end
   }
-  text += source.text.slice(copied)
-  try {
-    return readsAs(parse(text)) === readsAs(source.root) ? text : undefined
-  } catch {
-    // The parser rejects the text with line breaks there.
-    return undefined
-  }
+  return text + source.text.slice(copied)
 }
 
 /** What `breakSeparatorsBesideComments` writes, as replacements of ranges. */
@@ -307,12 +302,15 @@ function findSeparatorBreaks(source: Source): [number, number, string][] {
   const { text, joiningRegions, root } = source
   const readsOverBreak = findReadsOverBreak(source)
   const texts = findTextRanges(root)
+  const readsOn = findReadsOn(source)
 
   /** Whether the character at `offset` stays as written. */
   function staysAsWritten(offset: number): boolean {
     // A name or a value that holds the character would be read otherwise.
     return (
-      readsOverBreak(offset) || findRangeAround(texts, offset) !== undefined
+      readsOverBreak(offset) ||
+      readsOn(offset) ||
+      findRangeAround(texts, offset) !== undefined
     )
   }
 
@@ -389,6 +387,283 @@ function findSeparatorBreaks(source: Source): [number, number, string][] {
     ]),
     ...spaces.map((at): [number, number, string] => [at, at, " "]),
   ]
+}
+
+/**
+ * Whether mermaid.js, as the pinned version reads it, goes on at `offset` with
+ * what stands before it, which a line break there would end
+ * (docs/compatibility.md, A comment line after U+2028 or U+2029).
+ */
+function findReadsOn(source: Source): (offset: number) => boolean {
+  const comments = findContinuedComments(source)
+  const goesOnInDiagram = findGoesOnInDiagram(source)
+  return (offset) => {
+    const next = findStartAfter(source, offset)
+    // Where the line ends before what follows, a line break ends nothing more.
+    return (
+      !endsLineBetween(source, offset + 1, next) &&
+      (findRangeAround(comments, offset) !== undefined ||
+        goesOnInDiagram(offset, next))
+    )
+  }
+}
+
+/**
+ * Whether a header or a statement of the diagram type goes on over the
+ * character at `offset`, which the text at `next` follows.
+ */
+function findGoesOnInDiagram(
+  source: Source,
+): (offset: number, next: number) => boolean {
+  const { root, text } = source
+  const { body } = root
+  switch (body.type) {
+    case "FlowchartDiagram": {
+      // The direction on the line of the header is read as a statement where a
+      // line break stands before it.
+      const headerEnd =
+        body.direction === null
+          ? 0
+          : findTokensBetween(source, ...body.range).filter(
+              (token) => token.type !== "Directive",
+            )[1].range[0]
+      const onDirectionLine = findOnLineOf(
+        source,
+        (node) => node.type === "FlowchartDirectionStatement",
+      )
+      const subgraphs = findNodes(
+        body,
+        (node) => node.type === "FlowchartSubgraphStatement",
+      ).map((node) => node.range)
+      return (offset, next) =>
+        (body.range[0] < offset && offset < headerEnd) ||
+        onDirectionLine(offset) ||
+        // A `;` that would start a line in a subgraph, where it is a
+        // statement.
+        (text[next] === ";" &&
+          isLineSeparator(text[offset]) &&
+          !followsLineEnd(source, offset) &&
+          subgraphs.some(([start, end]) => start < offset && offset < end))
+    }
+    case "StateDiagram": {
+      // A newline ends a list of styles that has started.
+      const styleLists = findNodes(
+        body,
+        (node) =>
+          node.type === "StateClassDefStatement" ||
+          node.type === "StateStyleStatement",
+      ).flatMap((node): Range[] =>
+        "styles" in node && node.styles[0]
+          ? [[node.styles[0].range[0], node.range[1]]]
+          : [],
+      )
+      const precedesClassName = findClassNameStarts(body)
+      // A direction line takes what follows it, and so does a statement that
+      // opens names of states, up to a `<<fork>>` or another such mark.
+      const onLine = findOnLineOf(
+        source,
+        (node) =>
+          node.type === "StateDirectionStatement" ||
+          opensStateNames(source, node),
+        (node) => node.type === "StatePseudostateDefinitionStatement",
+      )
+      return (offset, next) =>
+        findRangeAround(styleLists, offset) !== undefined ||
+        precedesClassName.has(next) ||
+        onLine(offset)
+    }
+    case "BlockDiagram": {
+      const precedesClassName = findClassNameStarts(body)
+      return (_, next) => precedesClassName.has(next)
+    }
+    case "ClassDiagram":
+    case "ErDiagram": {
+      const onDirectionLine = findOnLineOf(
+        source,
+        (node) =>
+          node.type === "ClassDirectionStatement" ||
+          node.type === "ErDirectionStatement",
+      )
+      return (offset) => onDirectionLine(offset)
+    }
+    default:
+      return () => false
+  }
+}
+
+/**
+ * Where the class names of the `class` statements of state and block diagrams
+ * start. A newline before one ends the statement without it.
+ */
+function findClassNameStarts(body: Node): ReadonlySet<number> {
+  return new Set(
+    findNodes(
+      body,
+      (node) =>
+        node.type === "StateClassStatement" ||
+        node.type === "BlockClassStatement",
+    ).flatMap((node) =>
+      "cssClass" in node && node.cssClass ? [node.cssClass.range[0]] : [],
+    ),
+  )
+}
+
+/**
+ * Whether `offset` stands on the line of a node that `takes` what follows it on
+ * the line, with no node that `ends` that between them.
+ */
+function findOnLineOf(
+  source: Source,
+  takes: (node: Node) => boolean,
+  ends: (node: Node) => boolean = () => false,
+): (offset: number) => boolean {
+  const nodes = findNodes(
+    source.root.body,
+    (node) => takes(node) || ends(node),
+  ).sort((a, b) => a.range[0] - b.range[0])
+  return (offset) => {
+    const node =
+      nodes[findFirstIndex(nodes, ({ range }) => range[0] >= offset) - 1]
+    return (
+      node !== undefined &&
+      takes(node) &&
+      !endsLineBetween(source, node.range[1], offset)
+    )
+  }
+}
+
+/**
+ * Whether mermaid.js reads what follows the statement on its line as names of
+ * states: a statement that `state` starts, which no `{` and no `<<fork>>` or
+ * another such mark ends.
+ */
+function opensStateNames(source: Source, node: Node): boolean {
+  const [start] = node.range
+  return (
+    node.type.startsWith("State") &&
+    node.type !== "StatePseudostateDefinitionStatement" &&
+    source.text.startsWith("state", start) &&
+    isWhitespace(source.text.charAt(start + "state".length)) &&
+    !holdsStateBody(node)
+  )
+}
+
+/** Whether a node is a state with a body between `{` and `}`. */
+function holdsStateBody(node: Node): boolean {
+  return (
+    (node.type === "StateCompositeStatement" ||
+      node.type === "StateAliasDefinitionStatement") &&
+    node.body !== null
+  )
+}
+
+/**
+ * Whether mermaid.js reads a line as ending from `start` to `end`: a line feed
+ * or a carriage return outside the directives and the comment lines there,
+ * which it removes first.
+ */
+function endsLineBetween(source: Source, start: number, end: number): boolean {
+  let position = start
+  while (position < end) {
+    const region = findRangeAround(source.commentRegions, position)
+    const directive = findClosedDirectiveRangeStartingAt(source, position)
+    const character = source.text[position]
+    if (region !== undefined) position = region[1]
+    else if (directive !== undefined) position = directive[1]
+    else if (character === "\n" || character === "\r") return true
+    else position++
+  }
+  return false
+}
+
+/**
+ * Whether only whitespace stands before `offset` since a line ended. A line
+ * break at `offset` is then removed with the comment line after it.
+ */
+function followsLineEnd(source: Source, offset: number): boolean {
+  for (let position = offset - 1; position >= 0; position--) {
+    const character = source.text.charAt(position)
+    if (!isWhitespace(character)) return false
+    if (character === "\n" || character === "\r" || isLineSeparator(character))
+      return true
+  }
+  return false
+}
+
+/**
+ * Where what follows the character at `offset` starts, past whitespace,
+ * directives, and comment lines.
+ */
+function findStartAfter(source: Source, offset: number): number {
+  let position = offset + 1
+  while (position < source.text.length) {
+    const region = findRangeAround(source.commentRegions, position)
+    const directive = findClosedDirectiveRangeStartingAt(source, position)
+    if (region !== undefined) position = region[1]
+    else if (directive !== undefined) position = directive[1]
+    else if (isWhitespace(source.text.charAt(position))) position++
+    else break
+  }
+  return position
+}
+
+/**
+ * Where a diagram comment goes on past comment lines with text that starts no
+ * comment of its own: from the fragment before that text, up to it (ast.md,
+ * Comments, directives, and frontmatter). A line break there would end the
+ * comment, and the text would be read as a part of the diagram.
+ */
+function findContinuedComments(source: Source): readonly Range[] {
+  const ranges: Range[] = []
+  const bodies = findNodes(source.root.body, holdsStateBody).map(
+    (node) => node.range,
+  )
+  let head: Comment | undefined
+  let previous = 0
+  for (const comment of source.root.comments) {
+    const { mark, range } = comment
+    if (mark !== null) {
+      // A comment line is no diagram comment, and a block comment ends at its
+      // mark.
+      if (findRangeAround(source.commentRegions, range[0]) !== undefined)
+        continue
+      head = mark === "/*" || mark === "(*" ? undefined : comment
+    } else if (
+      head !== undefined &&
+      !startsComment(source, head, range, bodies)
+    )
+      ranges.push([previous, range[0]])
+    previous = range[0]
+  }
+  return ranges
+}
+
+/**
+ * Whether the fragment at `range` of the comment `head`, past its directives,
+ * is read as a comment on a line of its own. In a state diagram, outside the
+ * `bodies` of states, a line that holds a direction is read as one also behind
+ * a comment mark (packages/spec/docs/diagrams/state.md, The direction line).
+ */
+function startsComment(
+  source: Source,
+  head: Comment,
+  range: Range,
+  bodies: readonly Range[],
+): boolean {
+  const start = findStartAfter(source, range[0] - 1)
+  const { type } = source.root.body
+  if (
+    type === "StateDiagram" &&
+    !bodies.some(([from, to]) => from < start && start < to) &&
+    holdsDirection(source, { range, text: null })
+  )
+    return false
+  if (type === "SequenceDiagram" || type === "StateDiagram")
+    return (
+      source.text[start] === "#" ||
+      (source.text[start] === "%" && source.text[start + 1] !== "{")
+    )
+  return head.mark !== null && source.text.startsWith(head.mark, start)
 }
 
 /** The separators from `start` to `end`, outside the directives there. */
@@ -509,24 +784,4 @@ function holdsTextAfter(text: string, offset: number): boolean {
     position++
   }
   return false
-}
-
-/**
- * What a tree says of how its text is read: everything but where the nodes
- * stand, how wide an indentation is, since the tree holds the depth of a node
- * as its parent, and the empty statements of the diagram itself, which say
- * nothing there (one in a subgraph can name a node of the subgraph). A value
- * that holds the character holds a line feed there in the other text.
- */
-function readsAs(root: Root): string {
-  return JSON.stringify(root.body, (key, value: unknown) => {
-    if (key === "range" || key === "loc" || key === "indent") return undefined
-    if (value === ("body" in root.body ? root.body.body : undefined))
-      return (value as readonly Node[]).filter(
-        ({ type }) => !type.endsWith("EmptyStatement"),
-      )
-    return typeof value === "string"
-      ? value.replaceAll("\u2028", "\n").replaceAll("\u2029", "\n")
-      : value
-  })
 }

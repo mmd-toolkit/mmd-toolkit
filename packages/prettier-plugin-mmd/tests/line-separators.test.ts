@@ -61056,7 +61056,7 @@ describe("a U+2028 or U+2029 beside a comment", () => {
       "journey\n  accDescr: a\u2028%% c\nb   d\n  section s\n",
     ],
     [
-      "a comment beside a separator: one that would read the text otherwise keeps them all, of an er diagram",
+      "a comment beside a separator: one that would be rejected keeps them all, of an er diagram",
       "erDiagram\n accTitle: x\u2028%% d\n\n classDef\u2028%% c\n c fill:red\n",
       "erDiagram\n  accTitle: x\u2028%% d\n\n  classDef\u2028%% c\n c fill:red\n",
     ],
@@ -61176,14 +61176,64 @@ describe("a U+2028 or U+2029 beside a comment", () => {
       "gantt\n  title T\u2028%% c\n\n  accTitle: x\n  %% d\n\n  section S\n    a : 1d\n",
     ],
     [
-      "a comment beside a separator: a composite head that stays with the region after its colon, of a block diagram",
+      "a comment beside a separator: a composite head with a region after its colon, before a class statement that keeps one, of a block diagram",
       "block-beta\nblock:\u2028%% keep\n group:2\nA\nend\nclass a\u2028%% d\n k\n",
-      "block-beta\n  block:\u2028%% keep\n group:2\n    A\n  end\n  class a\u2028%% d\n k\n",
+      "block-beta\n  block:\n    %% keep\n    group:2\n    A\n  end\n  class a\u2028%% d\n k\n",
     ],
     [
-      "a comment beside a separator: a composite head that stays with a name on the line of its colon, of a block diagram",
+      "a comment beside a separator: a composite head with a name on the line of its colon, before a class statement that keeps one, of a block diagram",
       "block-beta\nblock:   G\u2028%% c\n  a\nend\nclass a\u2028%% d\n k\n",
-      "block-beta\n  block: G\u2028%% c\n    a\n  end\n  class a\u2028%% d\n k\n",
+      "block-beta\n  block: G\n    %% c\n    a\n  end\n  class a\u2028%% d\n k\n",
+    ],
+    [
+      "a comment beside a separator: the line of a direction keeps it, of a flowchart",
+      "flowchart TB\nsubgraph S\ndirection LR\u2028%% c\n X\nend\n",
+      "flowchart TD\n  subgraph S\n    direction LR\u2028%% c\n X\n  end\n",
+    ],
+    [
+      "a comment beside a separator: the line of a direction keeps it, of a state diagram",
+      "stateDiagram-v2\ndirection LR\u2028%% c\n X\n",
+      "stateDiagram-v2\n  direction LR\u2028%% c\n X\n",
+    ],
+    [
+      "a comment beside a separator: the line of a direction keeps it, of a class diagram",
+      "classDiagram\ndirection LR\u2028%% c\n class X\n",
+      "classDiagram\n  direction LR\u2028%% c\n class X\n",
+    ],
+    [
+      "a comment beside a separator: the line of a direction keeps it, of an ER diagram",
+      "erDiagram\ndirection LR\u2028%% c\n X\n",
+      "erDiagram\n  direction LR\u2028%% c\n X\n",
+    ],
+    [
+      "a comment beside a separator: the targets of a class statement of a state diagram keep one before the class name",
+      "stateDiagram-v2\nclassDef k fill:red\nA --> B\nclass A\u2028%% c\n k\n",
+      "stateDiagram-v2\n  classDef k fill: red\n  A --> B\n  class A\u2028%% c\n k\n",
+    ],
+    [
+      "a comment beside a separator: a fork mark ends the names of states",
+      "stateDiagram-v2\nstate A\u2028B <<fork>>\u2028%% c\nC --> D\n",
+      "stateDiagram-v2\n  state A\u2028B <<fork>>\n  %% c\n  C --> D\n",
+    ],
+    [
+      "a comment beside a separator: a comment that goes on with a statement keeps it, of a state diagram",
+      "stateDiagram-v2\n# c\u2028%% d\nx\n",
+      "stateDiagram-v2\n  # c\u2028%% d\nx\n",
+    ],
+    [
+      "a comment beside a separator: a comment that goes on with a direction keeps it, of a state diagram",
+      "stateDiagram-v2\n# c\u2028%% d\n# direction LR\n",
+      "stateDiagram-v2\n  # c\u2028%% d\n# direction LR\n",
+    ],
+    [
+      "a comment beside a separator: the names of states go on past a comment line",
+      "stateDiagram-v2\nstate A\u2028%% c\nB <<fork>>\n",
+      "stateDiagram-v2\n  state A\u2028%% c\n  B <<fork>>\n",
+    ],
+    [
+      "a comment beside a separator: a `;` after the comment line in a subgraph keeps it",
+      "flowchart LR\nsubgraph S\nA\u2028%% c\n;B\nend\n",
+      "flowchart LR\n  subgraph S\n    A\u2028%% c\n;B\n  end\n",
     ],
     [
       "a comment beside a separator: a message with an empty text keeps it",

@@ -25039,11 +25039,25 @@ AGENTS.md の 4 は、同じに描かれるほかの形より読みにくい形�
   ディレクティブしかないとき（`section`、空白 1 つ、U+2028 など）。
   除くと mermaid.js が文を拒否します。
   そこに 2 つ目の空白かタブがあれば、除きます。
+- コメント行ではない図のコメントが、コメント行を越えて、
+  それだけではコメントを始めないテキストへ続く所。
+  state 図の `# c`、U+2028、`%% d`、行 `x` がその例です。
+  state 図の、状態の波括弧の外の行で、方向を持つものは、コメントを始めません。
+- この文字の前にあるものが、後に続くものを取り込む所。
+  class、ER、flowchart、state の図の `direction` の文は、
+  行の残りを取り込みます。
+  state 図の `state` で始まる文の後は、`{` か `<<fork>>` のような記号まで、
+  mermaid.js が状態の名前と読みます。
+  state 図の `classDef` や `style` の文で始まったスタイルの並びと、
+  block や state の図の `class` の文で、クラス名の前にある対象もこれです。
+- flowchart のヘッダーのキーワードと、その行の方向の間。
+  方向は、行を分けるとノードになります。
+- flowchart の subgraph の `;` の前。
+  `;` は、行の先頭では subgraph のノード `;` になります。
 
 テキストの中のこの文字のうちほかのものは、すべて改行として書くか、
 どれも書かないかです。
-1 つでも改行にすると mermaid.js の読み方が変わるか拒否されるときは、
-どれも残します。
+1 つでも改行にするとテキストが拒否されるときは、どれも残します。
 `classDef`、U+2028、`%% c`、`c fill:red` が、
 ER 図の 1 つの文である場合がそうです。
 class 図で、関係のラベルが、関係の後のコメント行より後にある場合もそうです。
@@ -25052,6 +25066,18 @@ class 図で、関係のラベルが、関係の後のコメント行より後�
 ブロックコメントは記号で終わり、この文字で終わることはないので、その後の文字は、
 ほかの空白と同じです。
 
+[test: a comment beside a separator: a comment that goes on with a statement keeps it, of a state diagram]
+[test: a comment beside a separator: a comment that goes on with a direction keeps it, of a state diagram]
+[test: a comment beside a separator: the line of a direction keeps it, of a flowchart]
+[test: a comment beside a separator: the line of a direction keeps it, of a state diagram]
+[test: a comment beside a separator: the line of a direction keeps it, of a class diagram]
+[test: a comment beside a separator: the line of a direction keeps it, of an ER diagram]
+[test: a comment beside a separator: the names of states go on past a comment line]
+[test: a comment beside a separator: a fork mark ends the names of states]
+[test: a comment beside a separator: the targets of a class statement of a state diagram keep one before the class name]
+[test: a comment beside a separator: a composite head with a region after its colon, before a class statement that keeps one, of a block diagram]
+[test: a comment beside a separator: a `;` after the comment line in a subgraph keeps it]
+[test: a comment line after U+2028 in a flowchart header]
 [test: a comment beside a separator: a journey title that goes on over the comment line stays as written]
 [test: a comment beside a separator: a journey accessibility title that goes on over the comment line is formatted up to its text]
 [test: a comment beside a separator: a journey accessibility description that goes on over the comment line is formatted up to its text]
@@ -25091,7 +25117,7 @@ class 図で、関係のラベルが、関係の後のコメント行より後�
 [test: class: a class definition, U+2028, a comment line, and a line of a tab before a class statement: the U+2028 stays]
 [test: flowchart: a subgraph header, U+2028, a comment line, and an empty line before its node: the U+2028 stays]
 [test: does not count a quote in a comment line after U+2028]
-[test: a comment beside a separator: one that would read the text otherwise keeps them all, of an er diagram]
+[test: a comment beside a separator: one that would be rejected keeps them all, of an er diagram]
 [test: a comment beside a separator: a relation whose label would be rejected keeps them all, of a class diagram]
 [test: U+2028 after a comment inside a type tag, before its next part, of an eventmodeling diagram]
 [test: U+2029 after a comment inside a type tag, before its next part, of an eventmodeling diagram]
