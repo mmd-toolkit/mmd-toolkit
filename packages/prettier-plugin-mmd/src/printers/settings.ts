@@ -346,11 +346,20 @@ function readAsWritten(value: unknown): string | undefined {
   return Array.isArray(value) ? joinItems(value) : undefined
 }
 
-/** The strings of a list and of the lists in it, joined as `String` joins them. */
-function joinItems(items: readonly unknown[]): string {
+/**
+ * The strings of a list and of the lists in it, joined as `String` joins them: a
+ * list inside itself, as an alias of YAML writes it, gives nothing there.
+ * `holders` are the lists that hold `items`.
+ */
+function joinItems(
+  items: readonly unknown[],
+  holders: ReadonlySet<unknown> = new Set(),
+): string {
+  if (holders.has(items)) return ""
+  const inside = new Set(holders).add(items)
   return items
     .map((item) => {
-      if (Array.isArray(item)) return joinItems(item)
+      if (Array.isArray(item)) return joinItems(item, inside)
       return typeof item === "string" && !isRemovedFromSettings(item)
         ? item
         : ""
@@ -371,7 +380,8 @@ export interface StyleSheet {
  * the style sheet of the figure, the second one as the value of the property
  * `font-family`. A Wardley map has no `fontFamily` there. mermaid.js writes a
  * `themeCSS` list as its items with `,` between them, after the strings that it
- * removes, and keeps its default `fontFamily` under a list.
+ * removes. The lists that it does not check are not read here (see
+ * `mayHoldUnreadCss`).
  */
 export function readStyleSheets(source: Source): readonly StyleSheet[] {
   const configuration = findConfiguration(source)
@@ -389,6 +399,25 @@ export function readStyleSheets(source: Source): readonly StyleSheet[] {
     sheets.push({ css: fontFamily, startsIn: "value" })
   }
   return sheets
+}
+
+/** Whether the value is a list, or a mapping that holds one at any depth. */
+function holdsList(value: unknown): boolean {
+  if (Array.isArray(value)) return true
+  return isMapping(value) && Object.values(value).some(holdsList)
+}
+
+/**
+ * Whether the settings can give the figure CSS that `readStyleSheets` does not
+ * read: a list in `themeVariables`, whose items mermaid.js writes into the
+ * style sheet without the check that it makes of a string, and a `fontFamily`
+ * list, which mermaid.js copies into `themeVariables` and keeps there under a
+ * `theme` (docs/compatibility.md, Runs of whitespace in a text that are drawn
+ * the same).
+ */
+export function mayHoldUnreadCss(source: Source): boolean {
+  const { fontFamily, themeVariables } = findConfiguration(source)
+  return Array.isArray(fontFamily) || holdsList(themeVariables)
 }
 
 /**
@@ -412,8 +441,8 @@ const declarationsBySource = new WeakMap<Source, DeclaredWhiteSpace>()
  * (see `findStyledTexts`), and no accessibility statement reaches a text that
  * is drawn (see `accessibilityTextSlots`) (docs/compatibility.md, Runs of
  * whitespace in a text that are drawn the same). Where mermaid.js may read
- * settings that are not read here (see `mayMisreadSettings`), a declaration may
- * stand anywhere.
+ * settings that are not read here (see `mayMisreadSettings`), or CSS that is
+ * not read (see `mayHoldUnreadCss`), a declaration may stand anywhere.
  */
 export function settingsDeclareWhiteSpace(source: Source): DeclaredWhiteSpace {
   let declared = declarationsBySource.get(source)
@@ -423,6 +452,7 @@ export function settingsDeclareWhiteSpace(source: Source): DeclaredWhiteSpace {
     )
     if (
       mayMisreadSettings(source) ||
+      mayHoldUnreadCss(source) ||
       places.some((place) => !isDirectlyInRuleOfText(place))
     ) {
       declared = "everywhere"

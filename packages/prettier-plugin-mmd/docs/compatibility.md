@@ -11393,7 +11393,8 @@ These stay as written:
   since mermaid.js reads it (`%%{init: {"themeCSS": "* { white-space: pre }"}`
   at the end of the text). A comment or a title of the frontmatter is no part of
   a setting, so a `/*` in it starts no comment of CSS, and the `fontFamily` of
-  `themeVariables` is no style sheet, so a `/*` in it starts none either.
+  `themeVariables` written as a string is no style sheet, so a `/*` in it starts
+  none either.
 
   [fixture: block/shapes/white-space-indented-frontmatter-runs-kept] [fixture:
   block/shapes/white-space-html-attribute-frontmatter-runs-kept] [fixture:
@@ -11452,18 +11453,35 @@ These stay as written:
   the `fontFamily` at the top level of the settings, which mermaid.js writes
   into the style sheet of the figure (a Wardley map has no `fontFamily` there).
   A `themeCSS` may be a list, which is read as its strings with `,` between
-  them, after mermaid.js has removed those that hold `<`, `>`, or `url(data:`. A
-  `fontFamily` list gives none, since mermaid.js keeps its default font family
-  under one. A key of one of these names below the top level
-  (`flowchart: {themeCSS: …}`), the `fontFamily` of `themeVariables`, a `title`,
-  and a key named for the property (`white-space`) give none. mermaid.js does
-  not use a style sheet written as a string whose braces do not balance, counted
-  wherever they stand, in a comment or a string too
-  (`* { white-space: pre !important } /* { */`), nor one that holds `<`, `>`, or
-  `url(data:`. It does not check the braces of a list. The figure was the same
-  with a run in a label and with one space, in every version that counts, for
-  each of these (see
+  them, after mermaid.js has removed those that hold `<`, `>`, or `url(data:`; a
+  list inside itself adds nothing there. A key of one of these names below the
+  top level (`flowchart: {themeCSS: …}`), the `fontFamily` of `themeVariables`
+  written as a string, a `title`, and a key named for the property
+  (`white-space`) give none. mermaid.js does not use a style sheet written as a
+  string whose braces do not balance, counted wherever they stand, in a comment
+  or a string too (`* { white-space: pre !important } /* { */`), nor one that
+  holds `<`, `>`, or `url(data:`. The figure was the same with a run in a label
+  and with one space, in every version that counts, for each of these (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+  It does not check the braces of a list.
+
+  A list in `themeVariables` can reach the style sheet, without the check that
+  mermaid.js makes of a string there, and a `fontFamily` list at the top level
+  is copied into `themeVariables` and reaches it under a `theme`: under
+  `"theme": "forest"`, a `fontFamily` of `["arial; white-space: pre"]` draws the
+  runs of a Gantt title in some versions that count. In some of them, the
+  `theme` of one diagram type, as in `"gantt": {"theme": "forest"}`, does so
+  too. Which `theme` counts and which rules of the style sheet such a list
+  reaches is not read, so where the settings hold one, the runs stay as written,
+  also without a `theme`.
+
+  [fixture:
+  gantt/titles-and-sections/title-runs-under-a-list-of-font-family-kept]
+  [fixture:
+  gantt/titles-and-sections/title-runs-under-a-list-of-font-family-with-a-theme-kept]
+  [fixture:
+  gantt/titles-and-sections/title-runs-under-a-list-of-theme-variables-kept]
+
   A top-level `fontFamily` that declares the property keeps the runs as written
   also where the settings give a `themeVariables.fontFamily` beside it: with
   `"themeVariables": {"fontFamily": "arial"}` the figure was the same with a run
@@ -11477,9 +11495,9 @@ These stay as written:
   [fixture: block/shapes/white-space-font-family-directive-runs-kept] [fixture:
   block/shapes/white-space-font-family-frontmatter-runs-kept] [fixture:
   gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-kept] [fixture:
-  gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-in-a-directive-kept]
+  gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-that-holds-itself-kept]
   [fixture:
-  gantt/titles-and-sections/title-runs-under-a-list-of-font-family-collapsed]
+  gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-in-a-directive-kept]
   [fixture:
   block/shapes/class-names-with-spaces-kept-where-a-list-of-css-reads-class]
   [fixture: sequence/colors/rect-color-kept-where-a-list-of-css-reads-fill]
@@ -14502,9 +14520,14 @@ matches is not read, so the sections that print a run as one space do not apply
 to it
 ([Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
 [Mindmap texts that are drawn the same](#mindmap-texts-that-are-drawn-the-same)).
-The versions that count draw a block differently for the two texts under
+Where the settings hold a list in `themeVariables` or a `fontFamily` list
+([Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+a selector may stand in it, so the class texts are kept as where one stands. The
+versions that count draw a block differently for the two texts under
 `[class*="c d"]` (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+
+[fixture: block/styles/class-name-runs-kept-under-a-list-of-theme-variables]
 
 These texts reach the attribute, in these versions (the attribute that each
 version wrote was read from the SVG):
@@ -15018,8 +15041,10 @@ of the drawing that the color can go into (see below). In a Venn `style`, these
 are the colors of `stroke` and `fill` where the selector compares the `stroke`
 attribute. The same rule applies when a value loses its quotes. Without such a
 selector, `style A fill: "#ABC"` is printed `style A fill: #abc` on the first
-pass.
+pass. Where the settings hold a list in `themeVariables` or a `fontFamily` list,
+a selector may stand in it, so the colors are kept as where one stands.
 
+[fixture: sequence/colors/rect-color-kept-under-a-list-of-theme-variables]
 [fixture: venn/colors/hex-colors-kept-where-css-reads-stroke] [fixture:
 venn/colors/quoted-color-in-lower-case]
 
