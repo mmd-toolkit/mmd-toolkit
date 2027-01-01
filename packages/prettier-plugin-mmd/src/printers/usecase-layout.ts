@@ -12,7 +12,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, BlankLineLimit, GapRule } from "./atoms.ts"
-import { gapEditsOnLine } from "./atoms.ts"
+import { findDroppedSeparators, gapEditsOnLine } from "./atoms.ts"
 import { appendItems } from "./collections.ts"
 import {
   holdsLineSeparatorBesideItems,
@@ -22,6 +22,7 @@ import {
 import {
   editsChangeSemicolons,
   isInsideStyleRuleStretch,
+  joiningChangesIgnoredSemicolon,
   lineStartOf,
   semicolonSegmentEnd,
 } from "./kept-lines.ts"
@@ -386,14 +387,29 @@ export function layoutUsecaseStatement(
   const values = collectValueNodes(statement, usecaseValueNodeTypes).filter(
     (value) => value.range[1] <= end,
   )
+  const written = collectAtoms(source, start, end, values, kept)
+  // Braces that hold only directives are joined to one line. Where joining
+  // their lines could change which `;` the line rule ignores, they stay.
+  const braces = written.flatMap(({ start: closing }, index) => {
+    if (rules.get(closing) !== "braced-directives") return []
+    const from = written[index - 1].end
+    return source.text.slice(from, closing).includes("\n")
+      ? [{ from, closing }]
+      : []
+  })
   // Protect the whole value before trimming it. A U+2028 or U+2029 after
   // an ignored `;` ends the segment that the line rule reads (common.md,
   // The `style` and `classDef` lines).
+  // The layout joins no other line break, and those only where the line rule
+  // allows it, so no segment is kept for its lines.
   const atoms = protectSemicolonPrefixes(
     source,
     start,
     end,
-    collectAtoms(source, start, end, values, kept),
+    written,
+    undefined,
+    undefined,
+    { keepsLineBreaks: true },
   )
   // The padding of a title that a protected `;` prefix holds is dropped there,
   // as a gap outside the prefix is by its rule (docs/usecase.md, System
@@ -464,10 +480,27 @@ export function layoutUsecaseStatement(
     lineBreaks: "kept",
     keepsJoinedLinesFlush: true,
   }
-  if (stereotypes.length === 0) return layout
-  const writtenGapsBefore = keptStereotypeGaps(source, layout, semicolonEdits)
+  const writtenGapsBefore =
+    stereotypes.length === 0
+      ? new Set<number>()
+      : keptStereotypeGaps(source, layout, semicolonEdits)
   for (const { closer } of stereotypes)
     if (startsLineWithDirectives(source, closer)) writtenGapsBefore.add(closer)
+  // Asked after the gaps that stay as written are known: a U+2028 or U+2029 in
+  // one of them is printed.
+  if (
+    joiningChangesIgnoredSemicolon(
+      source,
+      start,
+      end,
+      undefined,
+      undefined,
+      (at) => braces.every(({ from, closing }) => at < from || at >= closing),
+      findDroppedSeparators(source, { ...layout, writtenGapsBefore }),
+    )
+  )
+    for (const { closing } of braces) rules.set(closing, "none")
+  if (stereotypes.length === 0) return layout
   // A kept gap leaves the group inside the value. Its preceding whitespace
   // then stays too. Comment spacing is invisible to the line rule.
   const edits = stereotypeCommentGapEdits(source, statement)

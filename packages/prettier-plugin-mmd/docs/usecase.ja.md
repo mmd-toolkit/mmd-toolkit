@@ -145,16 +145,24 @@ usecase-beta
 その範囲の隙間と余白は空白の有無を保ち、空白の連続は空白 1 つにします。
 範囲の外は、この図種の通常の規則に従います。
 どの部分の配置も持たないテキストは、書かれたまま残します。
-複数行にわたる文の行を空白 1 つか何も挟まずにつなぐと、
-行の規則が無視する `;` が変わりうる場合は、各区間の頭から最後の保つ `;` までを、
-書かれたまま残します。
-それ以外の複数行の文は、1 行の文と同じように整形します。
+複数行にわたるアクセシビリティの文は、
+行を空白 1 つか何も挟まずにつなぐと行の規則が無視する `;` が変わりうる場合、
+各区間の頭から最後の保つ `;` までを書かれたまま残します。
+それ以外の複数行の文は、文字列の中とメタデータの項目の間の改行と、
+[固有メタデータ](#native-metadata)が述べる場合は、
+ディレクティブだけを持つブロックの改行を保ちます。
+行の規則はそれらの行を別々に読み、文は 1 行の文と同じように整形します。
 
 [fixture: statements-and-semicolons/stretch-kept-rest-formatted]
 [fixture: statements-and-semicolons/no-stretch-formatted]
 [fixture: statements-and-semicolons/multiline-string-segments-kept]
 [fixture: json-tables/kept-body-line]
 [fixture: native-metadata/metadata-selected-semicolon-between-properties]
+[fixture: stereotypes/padding-removed-after-string-over-lines]
+[fixture: stereotypes/padding-removed-after-metadata-over-lines]
+[test: usecase: U+2029 removed after a string over two lines]
+[test: usecase: U+2029 in the padding of a stereotype after metadata over lines]
+[fixture: direction-and-accessibility/block-trailing-semicolon]
 
 二つの文字列処理、コロンとハッシュの間の空白の有無、Unicode の区間境界、
 未完ディレクティブを止めるセミコロンの読みを保ちます。
@@ -603,8 +611,12 @@ U+2028 と U+2029 は、行の規則が読む区間の境目です。
 U+2029 を取ると、行の規則は `A` の `;` の代わりに `B` の `;` を無視します。
 最初の `;` の後の余白を残すので、その前の空白 2 つも残ります。
 `B` のステレオタイプは `<<y;>>` と印字します。
+2 行にまたがる文字列が前にあっても、ラベルが後ろにあっても同じです。
 
 [test: usecase: stereotype separator keeps a later semicolon visible]
+[test: usecase: U+2029 after an ignored semicolon before a repeated actor]
+[test: usecase: U+2029 after an ignored semicolon in an actor list]
+[test: usecase: U+2028 after an ignored semicolon before a target label]
 
 `actor A <<style`、U+2028、`>>, B@{icon:"#a;"}` の順に書いた場合は、
 `icon:` の後に空白が入るため、行の規則は `;` を無視しません。
@@ -830,19 +842,6 @@ mermaid.js が読む `;` も含めません。
 出力は `<<x style:q classDef:#b  ; >> --> B[c#];` です。
 
 [fixture: stereotypes/semicolon-kept-gap]
-
-複数行の文では、行の規則が読む区間の先頭を書かれたまま残すことがあります。
-詳しくは [Statements and semicolons](#statements-and-semicolons)
-を参照してください。
-残す範囲がかかるステレオタイプは、両端の余白を残します。
-そのため、無視される `;` の後の U+2028 や U+2029 も残ります。
-この文字は区間の境目です。
-取ると、行の規則は後ろのステレオタイプやラベルの `;` を代わりに無視し、
-そのテキストが変わります。
-
-[test: usecase: U+2029 after an ignored semicolon before a repeated actor]
-[test: usecase: U+2029 after an ignored semicolon in an actor list]
-[test: usecase: U+2028 after an ignored semicolon before a target label]
 
 余白の規則は actor と use case の両方に適用し、
 関係の端点や systemBoundary 内の宣言も同じです。
@@ -1344,7 +1343,8 @@ usecase-beta
 何も持たない波括弧の内側には空白を置きません（Prettier が `x = { }` を `x = {}`
 と印字するのと同じです）。
 そのため、半角空白とタブしか含まないブロックや何も含まないブロックは、
-`@{}` と印字し、ディレクティブだけを持つブロックも内側に空白を置きません。
+`@{}` と印字し、ディレクティブだけを持つブロックも、
+1 行で印字するときは内側に空白を置きません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
 値を持つプロパティの空白を与えます。
 キーのコロンの前は詰め、
@@ -1377,6 +1377,20 @@ native-metadata/directive-before-trailing-comma]
 [fixture: native-metadata/trailing-comma-in-padded-title-prefix]
 [fixture: native-metadata/metadata-key-multiline-directive]
 [fixture: native-metadata/metadata-scalar-multiline-directive]
+
+ディレクティブだけを持つブロックの改行はなくせます。
+`actor A("x")@{%%{init: {}}%%`、改行、`%%{init: {}}%%} << z >>` は、
+`actor A("x")@{%%{init: {}}%% %%{init: {}}%%} <<z>>` と印字します。
+1 つの文のこのようなブロックの行をつなぐと、
+行の規則が無視する `;` が変わりうる場合は、ブロックは行を保ちます。
+詳しくは [行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
+を参照してください。
+
+[fixture: native-metadata/directive-lines-only-joined]
+[fixture: native-metadata/directive-lines-only-line-rule-kept]
+[fixture: native-metadata/directive-lines-between-directives-line-rule-kept]
+[fixture: native-metadata/directive-lines-in-two-blocks-line-rule-kept]
+[fixture: native-metadata/directive-lines-with-an-empty-line-line-rule-kept]
 
 YAML や flowchart、Agentflow の不透明なメタデータの整形は当てはまりません。
 

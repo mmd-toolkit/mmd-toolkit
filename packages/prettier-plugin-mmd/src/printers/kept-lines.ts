@@ -28,7 +28,11 @@ import { findBlockKeptLines } from "./block-kept-lines.ts"
 import { findContentStart, holdsVerbatimLine } from "./blocks.ts"
 import { c4StatementLines } from "./c4-kept-lines.ts"
 import { classStatementLines } from "./class-kept-lines.ts"
-import { findMemberBraces, findNamespaceOpening } from "./class-layout.ts"
+import {
+  findMemberBraces,
+  findNamespaceOpening,
+  findStartsReadAsWords,
+} from "./class-layout.ts"
 import { followingOf, forEachNode } from "./accessibility-form.ts"
 import { findStatementAfter } from "./accessibility-lines.ts"
 import {
@@ -45,6 +49,7 @@ import {
   statementStretchesOf,
 } from "./data-blocks.ts"
 import {
+  findErVerbatimLines,
   erStatementLines,
   isErLineKept,
   findErTildeBreaks,
@@ -97,7 +102,7 @@ import {
   classifySequenceStatement,
   sequenceStatements,
 } from "./sequence-statements.ts"
-import { findRespellings } from "./spelling.ts"
+import { findRespellings, printedFirstCharacter } from "./spelling.ts"
 import { findStateVerbatimLines } from "./state-kept-lines.ts"
 import {
   findStatePrintedEnd,
@@ -105,6 +110,7 @@ import {
   layoutStateStatement,
 } from "./state-layout.ts"
 import {
+  isInsideToken,
   findCommentEndingAt,
   findDirectiveEndingAt,
   findDirectiveStartingAt,
@@ -142,6 +148,7 @@ import {
   startsMark,
   textRead,
   findCoveringRange,
+  findCoveringToken,
   type JoiningRegion,
   type Source,
 } from "./source.ts"
@@ -848,6 +855,9 @@ function removeLinesSplitAtClosing(source: Source, lines: Set<number>): void {
   // A line is read once, however many closings it holds.
   const ignorable = new Map<string, boolean>()
   const tildes = type === "ErDiagram" ? findReadOffsets(source, "~") : []
+  // The ER lines that are printed as written keep their statements together.
+  const verbatim =
+    type === "ErDiagram" ? findErVerbatimLines(source) : new Set<number>()
   const lineEnds =
     tildes.length > 1 ? findReadOffsets(source, "\n\u2028\u2029") : []
   for (const node of nodesOf(source)) {
@@ -881,11 +891,18 @@ function removeLinesSplitAtClosing(source: Source, lines: Set<number>): void {
       closing.value === "}"
         ? findOpeningBrace(source, node.range[0])
         : undefined
-    // A `{` on a line below the start of its statement joins that line.
-    const from =
-      brace !== undefined && lineStartOf(source, brace) === first
-        ? lineStartOf(source, node.range[0])
-        : first
+    // A `{` on a line below the start of its statement joins that line. An ER
+    // line that holds no `;` and that nothing else keeps as written splits
+    // before the statement of the `{`, so what precedes it is no part of the
+    // printed line.
+    let from = first
+    if (brace !== undefined && lineStartOf(source, brace) === first) {
+      const [statementStart] = node.range
+      from =
+        type === "ErDiagram" && !lines.has(first) && !verbatim.has(first)
+          ? statementStart
+          : lineStartOf(source, statementStart)
+    }
     const key = `${from} ${end}`
     const ignores = ignorable.get(key) ?? canIgnoreSemicolon(source, from, end)
     ignorable.set(key, ignores)
@@ -6235,35 +6252,156 @@ function readStatementLines(
  * that it ignores in the segments on their own (see `readStatementLines`).
  * This is the one decision about whether the line breaks of a statement can
  * go. `spaced` holds the offsets before which the printer prints a space that
- * the source does not hold.
+ * the source does not hold, and `unspaced` those of the spaces and tabs that
+ * are left out of the joined line. A line feed inside a string stays, and so
+ * does one that `keeps` names, as one of `call` arguments that no edit
+ * replaces: the rule reads the text on each side of it as lines of their own.
+ * So does a U+2028 or a U+2029 that the joined line holds
+ * (`printedSeparatorReader`). `dropped` are those that the caller's layout takes
+ * out of a value or of a gap between its atoms (`findDroppedSeparators`).
  */
 export function joiningChangesIgnoredSemicolon(
   source: Source,
   start: number,
   end: number,
   spaced: ReadonlySet<number> = new Set(),
+  unspaced: ReadonlySet<number> = new Set(),
+  keeps: (lineFeed: number) => boolean = () => false,
+  dropped: ReadonlySet<number> = new Set(),
 ): boolean {
   if (!spansLines(source, start, end)) return false
   const segments: ReadableSegment[] = []
-  for (const line of readStatementLines(source, start, end)) {
-    appendItems(segments, line.segments)
+  // The segments after a line break that stays.
+  const afterKeptBreaks = new Set<number>()
+  for (const { breakBefore, segments: lineSegments } of readStatementLines(
+    source,
+    start,
+    end,
+  )) {
+    if (
+      breakBefore !== null &&
+      (isInString(source, breakBefore) || keeps(breakBefore))
+    )
+      afterKeptBreaks.add(segments.length)
+    appendItems(segments, lineSegments)
   }
   const alone = ignoredSemicolonsIn(segments)
   // The printer prints the gap of a joined line break, with the spaces and
   // tabs at the end of the one line and the start of the next, as the joint.
   const printed = segments.map((segment, index) =>
     addSpaces(
-      trimSegment(segment, index > 0, index < segments.length - 1),
+      removeOffsets(
+        trimSegment(segment, index > 0, index < segments.length - 1),
+        unspaced,
+      ),
       spaced,
     ),
   )
+  const printsSeparator = printedSeparatorReader(source)
+  const parts: ReadableSegment[][] = [[]]
+  for (const [index, segment] of printed.entries()) {
+    if (afterKeptBreaks.has(index)) parts.push([])
+    parts[parts.length - 1].push(segment)
+    const { separator } = segments[index]
+    if (
+      separator !== undefined &&
+      !dropped.has(separator) &&
+      printsSeparator(separator)
+    )
+      parts.push([])
+  }
   return (["", " "] as const).some((joint) => {
-    const together = ignoredSemicolonsIn([joinSegments(printed, joint)])
+    const together = ignoredSemicolonsIn(
+      parts.map((part) => joinSegments(part, joint)),
+    )
     return (
       together.length !== alone.length ||
       together.some((offset, index) => offset !== alone[index])
     )
   })
+}
+
+/**
+ * Tells of each U+2028 or U+2029, asked about in source order, whether it is
+ * printed where the caller's layout does not drop it: where it stands inside a
+ * token, as in a string or a text, or in a gap that the printer does not print
+ * as spaces (`printsSeparatorGapAsSpaces`). A gap with a line break that is
+ * joined is printed as the space between its two sides alone. The printer is
+ * asked on a copy of the source, on which this judgment does not ask it
+ * (`Source.dropsSpaceSeparators`), and once for all the separators of a gap.
+ */
+function printedSeparatorReader(source: Source): (offset: number) => boolean {
+  /** Whether the character at `at` is whitespace of the gap. */
+  function isOfGap(at: number): boolean {
+    return (
+      at >= 0 &&
+      at < source.text.length &&
+      isWhitespace(source.text[at]) &&
+      !isInsideToken(source, at)
+    )
+  }
+
+  /** Whether the separators of the gap from `from` to `to` are printed. */
+  function printsGapSeparators(from: number, to: number): boolean {
+    if (source.text.slice(from, to).includes("\n")) return false
+    return source.dropsSpaceSeparators === true
+      ? !isSeparatorGapReadAsSpaces(
+          source,
+          from,
+          to,
+          judgedFirstAfterGap(source, to),
+        )
+      : !printsSeparatorGapAsSpaces(
+          droppingCopyOf(source),
+          from,
+          to,
+          // A name whose backquotes are removed is printed as a word. Where the
+          // layout reads the name as a word anyway, its own answer holds.
+          source.text[to] === "`" && !findStartsReadAsWords(source).has(to)
+            ? printedFirstCharacter(
+                source,
+                to,
+                findTokenStartingAt(source, to)?.range[1] ?? to + 1,
+              )
+            : undefined,
+        )
+  }
+
+  // The end of the last gap that was read, and its answer.
+  let gapEnd = 0
+  let isPrinted = false
+  return (offset) => {
+    if (isInsideToken(source, offset)) return true
+    if (offset >= gapEnd) {
+      let from = offset
+      while (isOfGap(from - 1)) from--
+      gapEnd = offset + 1
+      while (isOfGap(gapEnd)) gapEnd++
+      isPrinted = printsGapSeparators(from, gapEnd)
+    }
+    return isPrinted
+  }
+}
+
+const droppingCopies = new WeakMap<Source, Source>()
+
+/** The copy of `source` with `Source.dropsSpaceSeparators`, made once. */
+function droppingCopyOf(source: Source): Source {
+  let copy = droppingCopies.get(source)
+  if (copy === undefined) {
+    copy = { ...source, dropsSpaceSeparators: true }
+    droppingCopies.set(source, copy)
+  }
+  return copy
+}
+
+/**
+ * Whether the character at `offset` is inside a string, whose line breaks stay
+ * in the printed text.
+ */
+function isInString(source: Source, offset: number): boolean {
+  const type = findCoveringToken(source, offset)?.type
+  return type === "String" || type === "StringFragment"
 }
 
 /**
@@ -6902,6 +7040,22 @@ function trimSegment(
     text: segment.text.slice(from, to),
     offsets: segment.offsets.slice(from, to),
   }
+}
+
+/** The segment without the characters whose offsets are `removed`. */
+function removeOffsets(
+  segment: ReadableSegment,
+  removed: ReadonlySet<number>,
+): ReadableSegment {
+  if (!segment.offsets.some((offset) => removed.has(offset))) return segment
+  let text = ""
+  const offsets: number[] = []
+  for (const [index, offset] of segment.offsets.entries()) {
+    if (removed.has(offset)) continue
+    text += segment.text[index]
+    offsets.push(offset)
+  }
+  return { text, offsets }
 }
 
 /** The segment with a space before each character whose offset is `spaced`. */
@@ -9582,7 +9736,7 @@ export function printsSeparatorGapAsSpaces(
   source: Source,
   from: number,
   to: number,
-  printedFirst: string = source.text.charAt(to),
+  printedFirst: string = judgedFirstAfterGap(source, to),
 ): boolean {
   return (
     printsSeparatorGapOnLine(
@@ -9593,6 +9747,17 @@ export function printsSeparatorGapAsSpaces(
       separatorsDecideLineRule,
     ) && !changesDirectionValue(source, from, to)
   )
+}
+
+/**
+ * The character that the gap ending at `offset` is judged to stand before: the
+ * one written there, or a letter where the layout reads what follows as a word
+ * (`findStartsReadAsWords`).
+ */
+function judgedFirstAfterGap(source: Source, offset: number): string {
+  return findStartsReadAsWords(source).has(offset)
+    ? "a"
+    : source.text.charAt(offset)
 }
 
 /**

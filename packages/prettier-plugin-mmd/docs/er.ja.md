@@ -184,6 +184,31 @@ mermaid.js の行の規則（[セミコロン](#スタイル文の末尾のセ�
 最初の行では `"style:#x"` の後ろの `;` を無視しますが、
 つないだ行では `A["x;y"]` の中の `;` を無視し、最初の `;` が区切りとして残って、
 mermaid.js が拒否します。
+`{` より前の部分も、規則が行の区切りと読む U+2028 か U+2029 まで遡り、
+その行に残る文も含めて読みます。
+ディレクティブやコメント行と一緒に除かれる区切りは、区切りになりません。
+`A["style:#x"] {`、改行、`} B["a;b"]` は、
+つなぐと規則が `a;b` の `;` を無視して、その別名が変わります。
+つないだ行は、`}` の後ろも含めて、単位の間の空白を、
+整形ツールが印字するとおりにして読みます。
+整形ツールは `{` の前に空白を足し、取る空白もあります。
+`"style:" [ "#x" ] {`、改行、`} B["a;b"]` は、
+つないだ行 `"style:"["#x"] {} B["a;b"]` がその `;` を失うので、
+行を離したままにします。
+残る空白は、そのまま読みます。
+`A["style"] {`、改行、`} B ||--o{ C : "#x;"` は、
+関係の `:` の後ろの空白が残るので、
+`A["style"] {} B ||--o{ C : "#x;"` になります。
+詰めるブロックの `{` の前に印字する空白も前後を分けるので、`A["style:"]{`、
+改行、`}B["#x;"]` は `A["style:"] {}B["#x;"]` になります。
+文字列の中の U+2028 と U+2029 も、その場所に残って前後を分けます。
+`A["style:#x"] {`、改行、`}B["a;b"]` は、その別名の `;` の前に U+2028 があれば、
+行をつなぎます。
+`}` の行が書かれたまま残り、次の空のブロックの `{` を持つときは、
+そうして続くブロックをまとめて判定します。
+`"style:#x" {`、改行、`}1B {`、改行、`}1C["a;b"]` は、
+1 行にすると `a;b` の `;` を失うので、行を離したままにします。
+`}B {` のように整形ツールがその行を分けるときは、ブロックごとに判定します。
 規則が、どちらでも同じ `;` を無視するときは、`"style:#x"; B {`、改行、
 `}` のように、行をつなぎます。
 `{` の前の同じ行に、属性ブロックの中の `~` があり、書かれたまま残る行も、
@@ -288,6 +313,23 @@ mermaid.js が拒否します。
 [fixture: attribute-blocks/empty-direction-line-header-formatted]
 [fixture: attribute-blocks/written-line-empty-block-with-a-name-and-a-class-before-a-kept-direction-line]
 [fixture: attribute-blocks/empty-block-joined-before-a-direction-line-that-moves]
+[fixture: attribute-blocks/written-line-empty-block-trigger-before-the-brace]
+[fixture: attribute-blocks/written-line-empty-block-trigger-on-a-kept-line]
+[fixture: attribute-blocks/written-line-empty-block-trigger-across-units-on-a-kept-line]
+[fixture: attribute-blocks/written-line-empty-block-trigger-that-closing-up-makes]
+[fixture: attribute-blocks/written-line-empty-block-joined-where-the-space-parts]
+[fixture:
+attribute-blocks/written-line-empty-block-joined-where-a-space-after-a-colon-stays]
+[fixture:
+attribute-blocks/written-line-empty-block-joined-where-a-space-between-entities-stays]
+[test: an empty ER attribute block printed on one line where U+2028 in a string
+after it parts the rule]
+[fixture: attribute-blocks/written-line-empty-block-trigger-that-closing-up-makes-after-the-brace]
+[fixture: attribute-blocks/written-line-empty-block-trigger-across-blocks-on-one-line]
+[fixture: attribute-blocks/written-line-empty-block-trigger-across-blocks-on-a-split-line]
+[test: an empty ER attribute block that stays over several lines with U+2028 in a directive between style and # before it]
+[test: an empty ER attribute block printed on one line where U+2029 parts style from # before it]
+[test: an empty ER attribute block printed on one line where U+2028 parts style from # before it]
 [test: an empty ER attribute block that stays over several lines, whose U+00A0 after its opening brace is dropped]
 [test: an empty ER attribute block that stays over several lines with U+2028 after its opening brace]
 [test: an empty ER attribute block that stays over several lines, whose U+00A0 line between its braces is dropped]
@@ -1380,11 +1422,24 @@ mermaid.js の行の規則は行のテキストを読み、テキストを別の
 ただし、空のブロックの `}` は `{` の行に残ります。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間) が与える形です。
 `A { int a "x;y" } C` は、`A` のブロックと、その次の行の `C` になります。
+`{` の行に `;` がなく、文を一緒に残す理由がほかにもないときは、
+そのブロックの文より前の文は別の行へ移るので、読みません。
+`A["style:#x"] B {`、改行、`}C["a;b"]` は、`A["style:#x"]`、`B {}`、
+`C["a;b"]` を 1 行ずつ印字します。
+数字で始まる名前は文を一緒に残すので、その前の文も読みます。
+`"style:#x" 1A {`、改行、`} B["a;b"]` は、行を離したままにします。
 
 [fixture: statements-one-per-line/split-at-closing-brace-on-a-semicolon-line]
 [fixture: statements-one-per-line/split-at-end-on-a-semicolon-line]
 [fixture: statements-one-per-line/split-at-end-after-a-directive-on-a-semicolon-line]
 [fixture: statements-one-per-line/split-at-empty-block-on-a-semicolon-line]
+[fixture:
+statements-one-per-line/split-at-empty-block-after-a-statement-that-moves]
+[fixture:
+statements-one-per-line/split-at-empty-block-after-an-empty-block-that-moves]
+[fixture:
+statements-one-per-line/empty-block-after-a-statement-on-a-semicolon-line-kept]
+[fixture: attribute-blocks/written-line-empty-block-trigger-on-a-kept-line]
 [fixture: statements-one-per-line/split-at-closing-brace-at-end-of-text-on-a-semicolon-line]
 [fixture: statements-one-per-line/line-rule-semicolon-line-closing-brace-kept]
 

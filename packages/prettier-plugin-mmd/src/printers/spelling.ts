@@ -42,7 +42,11 @@ import { numberWithoutLeadingZeros, shortestNumber } from "./number-form.ts"
 import { trimBlanksEnd, trimBlanksStart } from "./padded-text.ts"
 import { findQuoteFormRespellings } from "./quote-form.ts"
 import { findCutDirectiveGapRespellings } from "./text-runs.ts"
-import { keepQuotesOfTags, markRespelledQuotes } from "./tag-attributes.ts"
+import {
+  keepQuotesOfTags,
+  markRespelledQuotes,
+  removeQuoteMarks,
+} from "./tag-attributes.ts"
 import { collapseRuns } from "./text-runs.ts"
 import type { Source } from "./source.ts"
 import { settingsKeepHeaderName } from "./settings.ts"
@@ -1718,6 +1722,21 @@ export function printedStretch(
 /** The text of a token that a printer writes itself, in the form it prints. */
 export function printedToken(source: Source, token: Token): string {
   return findRespellings(source).get(token.range[0])?.text ?? token.value
+}
+
+/**
+ * The first character printed for the stretch from `start` to `end` as it is
+ * written with its respellings, without the quotes that are removed.
+ */
+export function printedFirstCharacter(
+  source: Source,
+  start: number,
+  end: number,
+): string {
+  return removeQuoteMarks(
+    writtenWithRespellings(source, start, end),
+    source.quoteMarks,
+  ).charAt(0)
 }
 
 /**
