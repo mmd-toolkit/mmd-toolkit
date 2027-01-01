@@ -4149,8 +4149,10 @@ semicolons-at-the-end-of-a-style-statement/touching-directive-and-comment-line-b
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
 
-文に `#` がない場合は、文を終える `;` の単位も、直前の空白と一緒に削除します。
-ただし、最後のスタイルに接するほかの空白（たとえばノーブレークスペース）は、
+文に `#` がない場合は、文を終える `;` の単位も、最初の空白、タブ、垂直タブ、
+改ページのどれかから `;` までの空白と一緒に削除します。
+ただし、
+最後のスタイルに接するほかの種類の空白（たとえばノーブレークスペース）は、
 `;` が終えない文と同じく残します。
 [flowchart](./flowchart.ja.md#セミコロン) と
 [swimlane](./flowchart.ja.md#セミコロン) も文の終端を削除するので、
@@ -4174,21 +4176,21 @@ semicolons-at-the-end-of-a-style-statement/touching-directive-and-comment-line-b
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-then-whitespace-before-unit]
 
-そのディレクティブのうち最後のものに接する、
-ノーブレークスペースのようなほかの空白は、
-最後のスタイルに接するときと同じく残します。
-`;` は、最初の空白かタブから `;` までの空白と一緒に削除します。
-そのディレクティブに空白かタブが接するときは、空白は何も残りません。
+そのディレクティブのうち最後のものの後も、同じです。
+それに接するノーブレークスペースは残し、最初の空白、タブ、垂直タブ、
+改ページのどれかから `;` までの空白を、`;` と一緒に削除します。
 
 [test: ER: keeps a no-break space after a directive before the dropped `;` of a style]
 [test: ER: keeps a no-break space after two directives before the dropped `;` of a classDef]
 [test: ER: drops a blank after a no-break space after a directive with the `;`]
 [test: ER: drops a no-break space after a blank after a directive with the `;`]
 [test: ER: drops a no-break space after a blank that follows one after a directive]
+[test: ER: drops a vertical tab after a directive with the `;`]
+[test: ER: drops U+2028 after a blank after a directive with the `;`]
 
-そのディレクティブのうち最後のものと、
-同じ行の `;` の間に U+2028 か U+2029 があるときは、
-`;` とスタイルを書かれたまま残します。
+そのディレクティブのうち最後のものか、
+それに接するノーブレークスペースに U+2028 か U+2029 が接し、
+`;` が同じ行にあるときは、`;` とスタイルを書かれたまま残します。
 
 [test: ER: keeps U+2028 after a directive and the `;` of a style on the same line]
 [test: ER: keeps U+2029 after a no-break space after a directive and the `;` of a style]

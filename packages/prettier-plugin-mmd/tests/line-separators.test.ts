@@ -59050,6 +59050,16 @@ describe("whitespace before the `;` that ends an ER style", () => {
       "erDiagram\n  A\n  style A fill: red%%{a}%%\u00a0\n  B\n",
     ],
     [
+      "ER: drops a vertical tab after a directive with the `;`",
+      "erDiagram\nA\nstyle A fill:red%%{a}%%\u000b;\nB\n",
+      "erDiagram\n  A\n  style A fill: red%%{a}%%\n  B\n",
+    ],
+    [
+      "ER: drops U+2028 after a blank after a directive with the `;`",
+      "erDiagram\nA\nstyle A fill:red%%{a}%% \u2028;\nB\n",
+      "erDiagram\n  A\n  style A fill: red%%{a}%%\n  B\n",
+    ],
+    [
       "ER: keeps U+2028 after a directive and the `;` of a style on the same line",
       "erDiagram\nA\nstyle A fill:red%%{a}%%\u2028;\nB\n",
       "erDiagram\n  A\n  style A fill:red%%{a}%%\u2028;\n  B\n",

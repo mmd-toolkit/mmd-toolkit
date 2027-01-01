@@ -4239,8 +4239,9 @@ is dropped.
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
 
 Without a `#` in the statement, its terminating `;` unit is dropped, with the
-whitespace before it. Other whitespace that touches the last style, such as a
-no-break space, stays, as in a statement that no `;` ends.
+whitespace from the first space, tab, vertical tab, or form feed to it.
+Whitespace of another kind that touches the last style, such as a no-break
+space, stays, as in a statement that no `;` ends.
 [Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
 diagrams drop this statement terminator too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
@@ -4263,20 +4264,22 @@ semicolons-at-the-end-of-a-style-statement/directive-touching-before-unit]
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-then-whitespace-before-unit]
 
-Other whitespace that touches the last of those directives, such as a no-break
-space, stays, as where it touches the last style. The `;` is dropped, with the
-whitespace from the first blank to it: where a blank touches that directive,
-none of the whitespace stays.
+The same holds after the last of those directives: a no-break space that touches
+it stays, and the whitespace from the first space, tab, vertical tab, or form
+feed to the `;` is dropped with the `;`.
 
 [test: ER: keeps a no-break space after a directive before the dropped `;` of a
 style] [test: ER: keeps a no-break space after two directives before the dropped
 `;` of a classDef] [test: ER: drops a blank after a no-break space after a
 directive with the `;`] [test: ER: drops a no-break space after a blank after a
 directive with the `;`] [test: ER: drops a no-break space after a blank that
-follows one after a directive]
+follows one after a directive] [test: ER: drops a vertical tab after a directive
+with the `;`] [test: ER: drops U+2028 after a blank after a directive with the
+`;`]
 
-Where U+2028 or U+2029 stands between the last of those directives and a `;` on
-the same line, the `;` and the styles stay as written.
+Where U+2028 or U+2029 touches the last of those directives, or a no-break space
+that touches it, and the `;` stands on the same line, the `;` and the styles
+stay as written.
 
 [test: ER: keeps U+2028 after a directive and the `;` of a style on the same
 line] [test: ER: keeps U+2029 after a no-break space after a directive and the
