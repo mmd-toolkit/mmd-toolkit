@@ -2062,12 +2062,13 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 Keep every authored semicolon. The one exception is a `;` after a `}` that
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) drops. A segment
 that holds a kept `;` is formatted as anywhere else, except where formatting
-could change which `;` the line rule ignores. The rule reads a segment from the
-first `:` after `style` or `classDef` to the last `#` before its last kept `;`,
-with no whitespace between the `:` and the `#` (see
-[Semicolons](./flowchart.md#semicolons)), so the gaps and the padding inside
-that stretch keep whether they hold whitespace, a run becoming one space, and
-the rest of the segment follows the ordinary rules of this diagram. Text that no
+could change which `;` the line rule ignores. The rule applies where a `:` after
+`style` or `classDef`, the first one or a later one, reaches a `#` without
+crossing whitespace and a `;` follows the `#` (see
+[Semicolons](./flowchart.md#semicolons)). So from the first `:` after either
+word to the last `#` before the segment's last kept `;`, the gaps and the
+padding keep whether they hold whitespace, a run becoming one space, and the
+rest of the segment follows the ordinary rules of this diagram. Text that no
 part of the layout holds stays as written. A statement over several lines that
 has a line break that the layout may join, one that no comment or directive
 stands beside (one inside its data included) or one after a directive that ends

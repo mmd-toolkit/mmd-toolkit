@@ -12937,8 +12937,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   設定なしで dagre の配置を使うと長い題の連なりを描きます（詳しくは
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
   を参照）。
-  題の端の連なりは、その設定でも、対象にするどの版も空白 1 つと同じに描くので、
-  空白 1 つで印字します。
+  連なりを残すタグを持たない題では、端の連なりは、その設定でも、
+  対象にするどの版も空白 1 つと同じに描くので、空白 1 つで印字します。
   Markdown の題の端、データブロックがある subgraph の題の端、
   下で定義するとおりレーンを描く図のすべての題の端や、
   フロントマターかディレクティブが
@@ -12990,6 +12990,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: flowchart/subgraph-header/markdown-name-end-runs-collapsed]
   [fixture: flowchart/subgraph-header/data-block-name-end-runs-collapsed]
   [fixture: flowchart/subgraph-header/swimlane-name-end-runs-collapsed]
+  [fixture: flowchart/subgraph-header/title-tag-end-runs-kept]
 
 - 設定が `flowchart.htmlLabels` を false にするブロック図の形のラベルの、
   語の間の連なり。
@@ -13022,7 +13023,9 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [`white-space`](#同じに描かれるテキスト中の空白の連なり) を宣言する図と、
   `classDef` か `style` が届くラベルでは、
   そのようなラベルの端の連なりも書かれたまま残します。
-  それ以外では、対象にするどの版も端の連なりを描かないので、
+  [上に述べた](#同じに描かれるテキスト中の空白の連なり)とおり、
+  タグが残す所でも残します。
+  それ以外の所では、対象にするどの版も端の連なりを描かないので、
   空白 1 つで印字します。
 
   [fixture: block/shapes/html-labels-label-tabs]
@@ -13049,6 +13052,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: block/shapes/html-labels-block-key-false-runs-collapsed]
   [fixture: class/member-lines/html-labels-string-false-mark-gap-kept]
   [fixture: class/member-lines/html-labels-top-level-mark-gap-collapsed]
+  [fixture: block/shapes/label-tag-end-runs-kept]
 
   図のテキストの外の設定は読みません。
 
@@ -13105,8 +13109,11 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   どの種類の題も、端の連なりは、上の 3 種類の題と、
   宣言が届く flow の題を含めて、
   対象にするどの版でも空白 1 つと同じに描いたので、
+  連なりを残すタグを持たない題では、
   空白 1 つで印字します（詳しくは
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+  ただし、ほかの種類の題で、宣言も届かないものは、
+  タグの属性の値の中の連なりを残します。
 
   [fixture: agentflow/containers/escaped-swimlane-title-runs-kept]
   [fixture: agentflow/containers/agentflow-key-layout-swimlane-title-runs-kept]
@@ -13121,6 +13128,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: agentflow/containers/data-block-flow-title-end-runs-collapsed]
   [fixture: agentflow/containers/swimlane-flow-title-end-runs-collapsed]
   [fixture: agentflow/containers/white-space-theme-css-flow-title-end-runs-collapsed]
+  [fixture: agentflow/containers/flow-title-tag-end-runs-kept]
+  [fixture: agentflow/containers/flow-title-attribute-value-runs-kept]
 
   データブロックのキーは読みません。
   flow の id に書かれたブロックは、どれも題を書かれたままにします。
@@ -14306,8 +14315,10 @@ Prettier は、丸括弧の内側にも行末にも余白を置きません。
 ノードのテキストと形のテキストは、両端の空白とタブと、
 形のないノードのテキストを終えるディレクティブのまわりの空白を含め、
 書かれたまま残します。
-mermaid.js はそれらを Db に残し、テキストが最大の幅に達すると描きます。
-そのようなラベルは `white-space: break-spaces` で配置され、両端の空白と、
+mermaid.js はそれらを Db に残し、数える版の一部は、
+テキストが最大の幅に達すると描きます。
+それらの版は、そのようなラベルを `white-space: break-spaces` で配置し、
+両端の空白と、
 その中の連なりを描くからです（詳しくは
 [同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
 を参照）。
@@ -16175,8 +16186,9 @@ XY チャートの `bar` と `line`
 `1,00` のように `,` が小数点の書き間違いかもしれない葉は、書かれたままです。
 [treemap の Numbers](./treemap.ja.md#numbers) を参照してください）、
 radar チャートの `max`、`min`、`ticks` と曲線の値、
-sankey 図のリンクの値（引用符で囲まれた値や、
-後ろにテキストがある値は含みません）、ユーザージャーニーのタスクの score、
+sankey 図のリンクの値（引用符で囲んで書かれ、引用符が外れる値も含み、
+同じ行に後ろのテキストがある値は含みません。
+[sankey の値](./sankey.ja.md#値)を参照）、ユーザージャーニーのタスクの score、
 Venn の集合の `:` の後の大きさ（`text` や style の数は含みません）、
 quadrant 図の点の 2 つの座標と `radius` のスタイルの数です。
 `radius` の数は、整数部の先頭のゼロだけを除きます。
@@ -16209,6 +16221,7 @@ Db は座標をテキストとして持つので、座標の綴りを変える�
 [fixture: wardley/numbers/decimal-leading-zero]
 [fixture: railroad/repeats/abnf-zero] [fixture: railroad/repeats/abnf-spellings]
 [fixture: quadrant/styles/style-colon-padding]
+[fixture: sankey/quotes/values-in-quotes-without-quotes]
 
 これらの数は、数をテキストとして書く設定（円グラフの `showData`、
 XY チャートの `showDataLabel`、treemap の値のラベル、radar チャートの目盛り、
@@ -26371,9 +26384,11 @@ C4 は、[`;` を含む行](#-を含む行)が消すか除くと述べるもの�
 保つ `;` を含む区間は、ほかの場所と同じように整形します。
 例外は、行の規則が無視する `;` が整形で変わる所と、
 説明ブロックです（[説明ブロック](./c4.ja.md#説明ブロック)を参照）。
-この規則は、[セミコロン](./flowchart.ja.md#セミコロン)のとおり、
-`style` か `classDef` の後の最初の `:` から、
-最後の保つ `;` の前の最後の `#` までに空白がない並びを読みます。
+この規則は、`style` か `classDef` の後の `:` が、最初のものでも後のものでも、
+空白を挟まずに `#` に届き、その後に `;` があるときに働きます。
+詳しくは[セミコロン](./flowchart.ja.md#セミコロン)を参照してください。
+そのため、どちらかの語の後の最初の `:` から、
+区間の最後の保つ `;` の前の最後の `#` までを、1 つの範囲とします。
 その範囲の隙間と余白は空白の有無を保ち、空白の連続は空白 1 つにします。
 範囲の外は、この図種の通常の規則に従います。
 字下げと値の外の末尾空白は印字処理が整えます。

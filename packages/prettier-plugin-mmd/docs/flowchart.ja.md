@@ -3238,7 +3238,8 @@ Markdown 文字列ではバッククォートの間の文字です。
 どの場合も語の間の連なりを描きます（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
-タイトルの端の連なりは、そのどの場合でも、
+`<pre>` のように連なりを残すタグを持つタイトルは、端の連なりも残します。
+ほかのタイトルの端の連なりは、そのどの場合でも、
 対象にするどの版も空白 1 つと同じに描くので、空白 1 つにして印字します。
 Markdown 文字列の端は、バッククォートの内側です。
 flowchart の `classDef`、`style`、`linkStyle`、`linkStyle default` は、
@@ -3275,6 +3276,7 @@ flowchart の `classDef`、`style`、`linkStyle`、`linkStyle default` は、
 [fixture: subgraph-header/agentflow-key-layout-swimlane-title-end-runs-collapsed]
 [fixture: subgraph-header/uppercase-layout-swimlane-title-end-runs-collapsed]
 [fixture: subgraph-header/swimlane-word-in-comment-title-end-runs-collapsed]
+[fixture: subgraph-header/title-tag-end-runs-kept]
 
 `style`・`classDef`・`linkStyle` の文では、各スタイルの、キーのコロンの前に、
 空白を置かず、値が空でなければ、後ろに空白を 1 つ置きます。

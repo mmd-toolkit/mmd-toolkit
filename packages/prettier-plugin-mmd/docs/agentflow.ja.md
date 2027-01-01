@@ -184,7 +184,8 @@ LFを名前へ取り込まず、endの後のセミコロンは親の本文の独
 [fixture: containers/same-property-style-statements-in-flow]
 [fixture: containers/same-property-classdef-statements-in-flow]
 
-flow のタイトルの中の空白とタブの連なりは、空白 1 つにして印字します。
+`<pre>` のように連なりを残すタグがない flow のタイトルでは、
+タグの属性の値の外にある空白とタブの連なりは、空白 1 つにして印字します。
 ただし、mermaid.js がタイトルを折り返すものでは、
 語の間の連なりを書かれたまま残します。
 Markdown 文字列、データブロックがある flow（`F@{ view: "collapsed" }`。
@@ -206,8 +207,12 @@ mermaid.js は `config` の設定を `agentflow` の下へ移します。
 と
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照）。
-どのタイトルでも、端の連なりは、対象にするどの版も空白 1 つと同じに描くので、
+`<pre>` のように連なりを残すタグを持つタイトルは、端の連なりも含めて、
+連なりを残します。
+ほかのタイトルの端の連なりは、対象にするどの版も空白 1 つと同じに描くので、
 空白 1 つにして印字します。
+ただし、mermaid.js が折り返さず、宣言も届かないタイトルでは、
+タグの属性の値の中の連なりは残します。
 Markdown 文字列の端は、バッククォートの内側です。
 2 語で名前を書く flow（`flow "F" G[…]`）の id は `F G` で、
 `F` や `G` に書いたデータブロックはどの flow にも届かないので、
@@ -256,6 +261,9 @@ Markdown 文字列の端は、バッククォートの内側です。
 [fixture: containers/white-space-collapse-style-flow-title-runs-collapsed]
 [fixture: containers/white-space-normal-classdef-flow-title-runs-kept]
 [fixture: containers/white-space-normal-style-flow-title-runs-kept]
+[fixture: containers/flow-title-tag-end-runs-kept]
+[fixture: containers/flow-title-tag-runs-kept]
+[fixture: containers/flow-title-attribute-value-runs-kept]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nglobal\t \nA\nend B"`。
 

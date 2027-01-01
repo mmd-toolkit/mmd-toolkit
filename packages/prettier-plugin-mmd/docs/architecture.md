@@ -4805,12 +4805,13 @@ architecture-beta
 Keep every authored semicolon except those that
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) drops. A segment
 that holds a kept `;` is formatted as anywhere else, except where formatting
-could change which `;` the line rule ignores. The rule reads a segment from the
-first `:` after `style` or `classDef` to the last `#` before its last kept `;`,
-with no whitespace between the `:` and the `#` (see
-[Semicolons](./flowchart.md#semicolons)), so the gaps and the padding inside
-that stretch keep whether they hold whitespace, a run becoming one space, and
-the rest of the segment follows the ordinary rules of this diagram, apart from a
+could change which `;` the line rule ignores. The rule applies where a `:` after
+`style` or `classDef`, the first one or a later one, reaches a `#` without
+crossing whitespace and a `;` follows the `#` (see
+[Semicolons](./flowchart.md#semicolons)). So from the first `:` after either
+word to the last `#` before the segment's last kept `;`, the gaps and the
+padding keep whether they hold whitespace, a run becoming one space, and the
+rest of the segment follows the ordinary rules of this diagram, apart from a
 title and an accessibility line (see the paragraph after the fixtures). Text
 that no part of the layout holds stays as written. A statement over several
 lines whose lines, joined with one space or with nothing, could change which `;`

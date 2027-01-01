@@ -751,7 +751,9 @@ mermaid.js はそのスタイルを矢印の側に付けます。
 [`white-space`](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を宣言する図と、`classDef` か `style` が届くラベルでは、
 形のラベルの端の連なりも書かれたまま残します。
-それ以外では、対象にするどの版も端の連なりを描かないので、
+上に述べたタグを持つラベルと、タグの属性の値が端まで届く所では、タグが残すので、
+端の連なりも書かれたまま残します。
+それ以外の所では、対象にするどの版も端の連なりを描かないので、
 空白 1 つで印字します。
 
 [fixture: shapes/html-labels-label-end-runs-collapsed]
@@ -759,6 +761,7 @@ mermaid.js はそのスタイルを矢印の側に付けます。
 [fixture: shapes/escaped-frontmatter-runs-kept]
 [fixture: shapes/escaped-classdef-runs-kept]
 [fixture: shapes/escaped-style-runs-collapsed]
+[fixture: shapes/label-tag-end-runs-kept]
 
 引用符の中の改行は、語の間の空白ではなくラベルの文字です。
 `a` と `b` の間に改行を書いたラベルは、Db で `a b` のラベルと違います。

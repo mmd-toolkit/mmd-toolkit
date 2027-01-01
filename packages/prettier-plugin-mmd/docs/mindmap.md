@@ -460,9 +460,10 @@ node-text/ignored-semicolon-before-shape-dropped-at-end-of-text]
 
 The whitespace inside the text of a node without a shape and at its end stays,
 with the whitespace around the directives that end it: `root` followed by three
-spaces is not changed. A node text that reaches its maximum width wraps and
-draws its runs and the whitespace at its ends, and whether it does depends on
-the font, which the formatter does not know, so a short text keeps them too (see
+spaces is not changed. A node text that reaches its maximum width wraps, and the
+pinned mermaid.js then draws its runs and the whitespace at its ends. Whether a
+text reaches that width depends on the font, which the formatter does not know,
+so a short text keeps them too (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
 
 [fixture: node-text/inner-whitespace-kept] [fixture:
@@ -540,9 +541,9 @@ A shape may stand alone, without a node text.
 The text of a shape stays as written, with the spaces and tabs at its ends:
 `a[ x ]` is not changed, although
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no padding
-inside brackets. mermaid.js keeps the padding in the Db and draws it once the
-text reaches its maximum width, and whether it does depends on the font, which
-the formatter does not know (see
+inside brackets. mermaid.js keeps the padding in the Db, and some of the
+versions that count draw it once the text reaches its maximum width. Whether a
+text does depends on the font, which the formatter does not know (see
 [Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
 A tab at the start of the text is drawn otherwise than without it also where the
 text is short. A string is a string only right after the opener, so `a[ "x" ]`
@@ -679,9 +680,9 @@ mindmap
 A shape text, a string, a markdown string, and an icon may go over lines. The
 lines of a text are printed as written: every version that counts draws a line
 break inside it otherwise than a space, the whitespace at the start of the later
-lines is part of the text, not an indentation, and a long text draws a space at
-its ends, so a line break there is not made one either. The nodes below keep
-their steps as the rules above say.
+lines is part of the text, not an indentation, and some of the versions that
+count draw a space at the ends of a long text, so a line break there is not made
+one either. The nodes below keep their steps as the rules above say.
 
 The lines of an icon are printed as one line, its words one space apart, as
 `::icon(x`, a line break, and `y)` print `::icon(x y)`: the words are read as a
