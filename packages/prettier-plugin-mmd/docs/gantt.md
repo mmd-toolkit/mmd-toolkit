@@ -1062,13 +1062,8 @@ apart, and as one section once it is left out (see
 `section  A` after `section A` stays so. The line of a name that stands below
 `section`, after a comment line, stays as written too: whitespace before the
 name on that line is part of it, so one level of indentation would name another
-section. A comment line before the name that has the same indentation as the
-name, none included, stays there:
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts such a comment
-line at the level of the line after it, as Prettier prints a comment line
-between a key and its value in YAML at the level of the value. A title of spaces
-and tabs only stays as written. Every version that counts rejects `title` with
-nothing after it (see
+section. A title of spaces and tabs only stays as written. Every version that
+counts rejects `title` with nothing after it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: titles-and-sections/title-white-space-directive-touching-text-kept]
@@ -1120,8 +1115,9 @@ A value written on a later line is printed after the keyword on one line. Rules
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 With a comment line between a keyword and its value, the statement keeps its
-line breaks and is printed as written (see
-[Multi-line statements](#multi-line-statements)), except a title that
+line breaks and is printed as written, with only the comment line moved to the
+column of the value (see [Multi-line statements](#multi-line-statements)),
+except a title that
 [Structural continuations around comments and directives](./compatibility.md#structural-continuations-around-comments-and-directives)
 indents: its comment lines and its text stand one level deeper than `title`.
 
@@ -1999,15 +1995,16 @@ click-statements/trivia-continuation-under-section] [fixture:
 click-statements/blank-before-a-comment-line-in-spaced-arguments-kept]
 
 Titles, sections, settings and tasks keep their original multiline trivia
-layout, but the columns of a title whose text stands on a later line can change
-(see [Titles and sections](#titles-and-sections)). In a statement that formats
-its trivia lines, such as a click statement, a line break stays where joining
-it, with one space or with nothing, could change which `;` the line rule
-ignores, and where a `;` ends the last line; any other line break is joined as
-usual, also in a statement that holds a `;`. In a click statement, such a line
-break keeps the link: `click style`, a line break, and `href "x:#y;#z"` link a
-task `style` to a text in which `#y;` stays encoded, while the statement on one
-line links it to `x:#y#z`, in every version that counts (see
+layout, but for the column of a comment line, described below, and the columns
+of a title whose text stands on a later line (see
+[Titles and sections](#titles-and-sections)). In a statement that formats its
+trivia lines, such as a click statement, a line break stays where joining it,
+with one space or with nothing, could change which `;` the line rule ignores,
+and where a `;` ends the last line; any other line break is joined as usual,
+also in a statement that holds a `;`. In a click statement, such a line break
+keeps the link: `click style`, a line break, and `href "x:#y;#z"` link a task
+`style` to a text in which `#y;` stays encoded, while the statement on one line
+links it to `x:#y#z`, in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The same decision applies to a `;` in another statement on its final line. A
 joining comment region that text follows on its line also keeps the original
@@ -2024,15 +2021,36 @@ multi-line-statements/comment-line-inside-indented] [fixture:
 multi-line-statements/directive-inside-kept] [test: gantt keeps a comment region
 before a description opener]
 
+A line of comments and directives in a statement that keeps its lines takes the
+column of the next line that holds anything else, or of the last line of the
+statement, also in a statement that a `;` keeps as written. The later lines of a
+directive are printed as [Directives](#directives) says; where the value follows
+the directive on the last of them, the line where the directive starts keeps its
+column, since the blanks before it are part of the value. mermaid.js removes
+such a line with the whitespace before it, while the whitespace before a value
+stays part of the value, so the value keeps its column, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the line at the
+level of that next line, as Prettier prints a comment line between a key and its
+value in YAML at the level of the value.
+
+[fixture: multi-line-statements/comment-line-at-value-column] [fixture:
+multi-line-statements/comment-after-a-directive-at-value-column] [fixture:
+multi-line-statements/directive-line-between-comment-lines-at-value-column]
+[fixture:
+multi-line-statements/comment-line-before-a-directive-with-a-semicolon-at-its-column]
+[fixture:
+multi-line-statements/directive-over-lines-before-a-value-at-its-column]
+[fixture:
+multi-line-statements/directive-over-lines-before-a-value-on-its-last-line-at-its-column]
+[fixture: multi-line-statements/comment-line-beside-a-kept-semicolon] [fixture:
+multi-line-statements/comment-lines-before-a-later-value] [test: gantt puts a
+comment line after a form feed at the column of the value]
+
 A `tickInterval` whose value stands on a line after a comment line keeps the
 spaces and tabs before the value as written, and does not put the value one
 level inside as the value of a `weekday` stands. `tickInterval` is read as a
 whole, so the whitespace that one level inside puts before the value turns its
-ticks into the default ones (see [Settings](#settings)). A comment line before
-the value that has the same indentation as the value, none included, stays there
-with it: [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts such a
-comment line at the level of the line after it, as Prettier prints a comment
-line between a key and its value in YAML at the level of the value.
+ticks into the default ones (see [Settings](#settings)).
 
 [fixture: multi-line-statements/tick-interval-comment-continuation-kept]
 [fixture:

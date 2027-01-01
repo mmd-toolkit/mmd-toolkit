@@ -56538,6 +56538,15 @@ describe("a comment region between a keyword and its value", () => {
   })
 })
 
+describe("a comment line after a form feed", () => {
+  it("gantt puts a comment line after a form feed at the column of the value", async () => {
+    await expectKept(
+      "gantt\ntickInterval\n %% c\n\f%% d\n  1day\ntask :a, 2024-01-01, 1d\n",
+      "gantt\n  tickInterval\n  %% c\n  %% d\n  1day\n  task : a, 2024-01-01, 1d\n",
+    )
+  })
+})
+
 describe("a comment region before a description opener", () => {
   it("gantt keeps a comment region before a description opener", async () => {
     await expectKept(

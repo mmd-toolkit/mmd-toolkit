@@ -10,6 +10,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type { MermaidAst } from "../parser.ts"
+import { findCommentLines } from "./comment-columns.ts"
 import { findGanttCompleteKeptLines } from "./gantt-kept-lines.ts"
 import { alignColon } from "./colon-columns.ts"
 import { findGanttKeptLines } from "./gantt-kept-lines.ts"
@@ -427,6 +428,22 @@ export function endsWithNeededWhitespace(
 }
 
 /**
+ * What puts each line of comments and directives of a statement kept in its
+ * lines, from `start` to `end`, at the column of the next line that holds a
+ * part of the statement (docs/gantt.md, Multi-line statements).
+ */
+export function commentColumnEdits(
+  source: Source,
+  start: number,
+  end: number,
+): TextEdit[] {
+  return findCommentLines(source, start, end).map((line) => ({
+    range: [line.start, line.textStart],
+    replacement: line.column,
+  }))
+}
+
+/**
  * The layout of a statement, from its start to `end` (the end of its range).
  *
  * - A statement written over several lines stands on one line where the
@@ -497,12 +514,16 @@ function layoutGanttText(
     statement.type === "GanttAccDescrStatement"
   // Trivia prevents joining, but ordinary structural gaps still use atoms.
   // Value columns, semicolon lines and removed-line regions stay written.
+  const joins = holdsJoiningRegion(source, start, end)
   if (
-    (keepsLineBreaks &&
-      (!formatsTriviaLines || holdsJoiningRegion(source, start, end))) ||
+    (keepsLineBreaks && (!formatsTriviaLines || joins)) ||
     holdsCaseIgnoredSeparator(source, statement, end)
   ) {
-    return keptAsWritten(start, end)
+    const atoms: Atom[] = [{ start, end }]
+    if (!joins) {
+      replaceInAtoms(source, atoms, commentColumnEdits(source, start, end))
+    }
+    return { ...keptAsWritten(start, end), atoms }
   }
   const call = statement.type === "GanttClickStatement" ? statement.call : null
   const parentheses =
