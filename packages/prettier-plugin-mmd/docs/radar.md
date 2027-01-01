@@ -1442,76 +1442,76 @@ a radar chart] [test: a U+2028 before two directives that touch, the last
 directive holds a `;` inside, in a title of a radar chart] [test: a U+2028
 before two directives that touch, the first directive holds a U+2028 inside, in
 a title of a radar chart] [test: a U+2028 before two directives that touch, the
-last directive holds a U+2028 inside, in a title of a radar chart] [test: a
-U+2028 before two directives that touch, a value of directives only, in a title
-of a radar chart] [test: a U+2028 before a directive that spaces follow, in a
+last directive holds a U+2028 inside, in a title of a radar chart] [test: two
+directives that touch, a value of directives only, in a title of a radar chart]
+[test: a U+2028 before a directive that spaces follow, in a title of a radar
+chart] [test: a U+2028 before a directive that spaces follow, one space before
+the first directive, in a title of a radar chart] [test: a U+2028 before a
+directive that spaces follow, a run of spaces before the first directive, in a
+title of a radar chart] [test: a U+2028 before a directive that spaces follow, a
+tab before the first directive, in a title of a radar chart] [test: a U+2028
+before a directive that spaces follow, U+2029 before the first directive, in a
 title of a radar chart] [test: a U+2028 before a directive that spaces follow,
-one space before the first directive, in a title of a radar chart] [test: a
-U+2028 before a directive that spaces follow, a run of spaces before the first
-directive, in a title of a radar chart] [test: a U+2028 before a directive that
-spaces follow, a tab before the first directive, in a title of a radar chart]
-[test: a U+2028 before a directive that spaces follow, U+2029 before the first
-directive, in a title of a radar chart] [test: a U+2028 before a directive that
-spaces follow, one space after the last directive, in a title of a radar chart]
-[test: a U+2028 before a directive that spaces follow, a tab after the last
-directive, in a title of a radar chart] [test: a U+2028 before a directive that
-spaces follow, a no-break space after the last directive, in a title of a radar
-chart] [test: a U+2028 before a directive that spaces follow, U+2028 after the
-last directive, in a title of a radar chart] [test: a U+2028 before a directive
-that spaces follow, U+2029 after the last directive, in a title of a radar
-chart] [test: a U+2028 before a directive that spaces follow, the first
-directive holds a line break inside, in a title of a radar chart] [test: a
-U+2028 before a directive that spaces follow, the first directive holds a `;`
-inside, in a title of a radar chart] [test: a U+2028 before a directive that
-spaces follow, the first directive holds a U+2028 inside, in a title of a radar
-chart] [test: a U+2028 before a directive that spaces follow, a second directive
-after a space, in a title of a radar chart] [test: a U+2028 before two
-directives that spaces separate, a no-break space between the two directives, in
-a title of a radar chart] [test: a U+2028 before two directives that spaces
-separate, U+2028 between the two directives, in a title of a radar chart] [test:
-a U+2028 before two directives that spaces separate, U+2029 between the two
-directives, in a title of a radar chart] [test: a U+2028 before two directives
-that spaces separate, the first directive holds a line break inside, in a title
-of a radar chart] [test: a U+2028 before two directives that spaces separate,
-the last directive holds a line break inside, in a title of a radar chart]
-[test: a U+2028 before two directives that spaces separate, the first directive
-holds a `;` inside, in a title of a radar chart] [test: a U+2028 before two
-directives that spaces separate, the last directive holds a `;` inside, in a
+one space after the last directive, in a title of a radar chart] [test: a U+2028
+before a directive that spaces follow, a tab after the last directive, in a
+title of a radar chart] [test: a U+2028 before a directive that spaces follow, a
+no-break space after the last directive, in a title of a radar chart] [test: a
+U+2028 before a directive that spaces follow, U+2028 after the last directive,
+in a title of a radar chart] [test: a U+2028 before a directive that spaces
+follow, U+2029 after the last directive, in a title of a radar chart] [test: a
+U+2028 before a directive that spaces follow, the first directive holds a line
+break inside, in a title of a radar chart] [test: a U+2028 before a directive
+that spaces follow, the first directive holds a `;` inside, in a title of a
+radar chart] [test: a U+2028 before a directive that spaces follow, the first
+directive holds a U+2028 inside, in a title of a radar chart] [test: a U+2028
+before a directive that spaces follow, a second directive after a space, in a
 title of a radar chart] [test: a U+2028 before two directives that spaces
-separate, the first directive holds a U+2028 inside, in a title of a radar
+separate, a no-break space between the two directives, in a title of a radar
+chart] [test: a U+2028 before two directives that spaces separate, U+2028
+between the two directives, in a title of a radar chart] [test: a U+2028 before
+two directives that spaces separate, U+2029 between the two directives, in a
+title of a radar chart] [test: a U+2028 before two directives that spaces
+separate, the first directive holds a line break inside, in a title of a radar
 chart] [test: a U+2028 before two directives that spaces separate, the last
-directive holds a U+2028 inside, in a title of a radar chart] [test: a directive
-that holds a line break, spaces before it, one space before the first directive,
-in a title of a radar chart] [test: a directive that holds a line break, spaces
-before it, a tab before the first directive, in a title of a radar chart] [test:
-a directive that holds a line break, spaces before it, U+2028 before the first
-directive, in a title of a radar chart] [test: a directive that holds a line
-break, spaces before it, U+2029 before the first directive, in a title of a
-radar chart] [test: a directive that holds a line break, spaces before it, one
-space after the last directive, in a title of a radar chart] [test: a directive
-that holds a line break, spaces before it, a tab after the last directive, in a
-title of a radar chart] [test: a directive that holds a line break, spaces
-before it, a no-break space after the last directive, in a title of a radar
-chart] [test: a directive that holds a line break, spaces before it, U+2028
-after the last directive, in a title of a radar chart] [test: a directive that
-holds a line break, spaces before it, U+2029 after the last directive, in a
-title of a radar chart] [test: a directive that holds a line break, spaces
-before it, a second directive after a space, in a title of a radar chart] [test:
-a directive that holds a line break, spaces before it, a value of directives
-only, in a title of a radar chart] [test: a directive that holds a U+2028,
-spaces before it, one space before the first directive, in a title of a radar
-chart] [test: a directive that holds a U+2028, spaces before it, a tab before
-the first directive, in a title of a radar chart] [test: a directive that holds
-a U+2028, spaces before it, U+2028 before the first directive, in a title of a
-radar chart] [test: a directive that holds a U+2028, spaces before it, U+2029
+directive holds a line break inside, in a title of a radar chart] [test: a
+U+2028 before two directives that spaces separate, the first directive holds a
+`;` inside, in a title of a radar chart] [test: a U+2028 before two directives
+that spaces separate, the last directive holds a `;` inside, in a title of a
+radar chart] [test: a U+2028 before two directives that spaces separate, the
+first directive holds a U+2028 inside, in a title of a radar chart] [test: a
+U+2028 before two directives that spaces separate, the last directive holds a
+U+2028 inside, in a title of a radar chart] [test: a directive that holds a line
+break, spaces before it, one space before the first directive, in a title of a
+radar chart] [test: a directive that holds a line break, spaces before it, a tab
 before the first directive, in a title of a radar chart] [test: a directive that
-holds a U+2028, spaces before it, one space after the last directive, in a title
-of a radar chart] [test: a directive that holds a U+2028, spaces before it, a
-tab after the last directive, in a title of a radar chart] [test: a directive
-that holds a U+2028, spaces before it, a no-break space after the last
+holds a line break, spaces before it, U+2028 before the first directive, in a
+title of a radar chart] [test: a directive that holds a line break, spaces
+before it, U+2029 before the first directive, in a title of a radar chart]
+[test: a directive that holds a line break, spaces before it, one space after
+the last directive, in a title of a radar chart] [test: a directive that holds a
+line break, spaces before it, a tab after the last directive, in a title of a
+radar chart] [test: a directive that holds a line break, spaces before it, a
+no-break space after the last directive, in a title of a radar chart] [test: a
+directive that holds a line break, spaces before it, U+2028 after the last
+directive, in a title of a radar chart] [test: a directive that holds a line
+break, spaces before it, U+2029 after the last directive, in a title of a radar
+chart] [test: a directive that holds a line break, spaces before it, a second
+directive after a space, in a title of a radar chart] [test: a directive that
+holds a line break, spaces before it, a value of directives only, in a title of
+a radar chart] [test: a directive that holds a U+2028, spaces before it, one
+space before the first directive, in a title of a radar chart] [test: a
+directive that holds a U+2028, spaces before it, a tab before the first
 directive, in a title of a radar chart] [test: a directive that holds a U+2028,
-spaces before it, U+2028 after the last directive, in a title of a radar chart]
-[test: a directive that holds a U+2028, spaces before it, U+2029 after the last
+spaces before it, U+2028 before the first directive, in a title of a radar
+chart] [test: a directive that holds a U+2028, spaces before it, U+2029 before
+the first directive, in a title of a radar chart] [test: a directive that holds
+a U+2028, spaces before it, one space after the last directive, in a title of a
+radar chart] [test: a directive that holds a U+2028, spaces before it, a tab
+after the last directive, in a title of a radar chart] [test: a directive that
+holds a U+2028, spaces before it, a no-break space after the last directive, in
+a title of a radar chart] [test: a directive that holds a U+2028, spaces before
+it, U+2028 after the last directive, in a title of a radar chart] [test: a
+directive that holds a U+2028, spaces before it, U+2029 after the last
 directive, in a title of a radar chart] [test: a directive that holds a U+2028,
 spaces before it, a second directive after a space, in a title of a radar chart]
 [test: a directive that holds a U+2028, spaces before it, a value of directives
@@ -1541,15 +1541,15 @@ U+2028 inside the text, spaces before the directive, a second directive touching
 the first, in a title of a radar chart] [test: a U+2028 inside the text, spaces
 before the directive, a second directive after a space, in a title of a radar
 chart] [test: a U+2028 inside the text, spaces before the directive, a comment
-touching the last directive, in a title of a radar chart] [test: a U+2028 inside
-the text, spaces before the directive, a value of directives only, in a title of
-a radar chart] [test: a value of directives only, spaces after the directive, a
-tab before the first directive, in a title of a radar chart] [test: a value of
-directives only, spaces after the directive, one space after the last directive,
-in a title of a radar chart] [test: a value of directives only, spaces after the
-directive, a tab after the last directive, in a title of a radar chart] [test: a
-value of directives only, spaces after the directive, a no-break space after the
-last directive, in a title of a radar chart] [test: a value of directives only,
+touching the last directive, in a title of a radar chart] [test: spaces before
+the directive, a value of directives only, in a title of a radar chart] [test: a
+value of directives only, spaces after the directive, a tab before the first
+directive, in a title of a radar chart] [test: a value of directives only,
+spaces after the directive, one space after the last directive, in a title of a
+radar chart] [test: a value of directives only, spaces after the directive, a
+tab after the last directive, in a title of a radar chart] [test: a value of
+directives only, spaces after the directive, a no-break space after the last
+directive, in a title of a radar chart] [test: a value of directives only,
 spaces after the directive, U+2028 after the last directive, in a title of a
 radar chart] [test: a value of directives only, spaces after the directive,
 U+2029 after the last directive, in a title of a radar chart] [test: a value of
@@ -1681,42 +1681,41 @@ a U+2028 before two directives that a wide space separates, a comment after
 them, a tab before the first directive, in a title of a radar chart] [test: a
 U+2028 before two directives that a wide space separates, a comment after them,
 a no-break space before the first directive, in a title of a radar chart] [test:
-a U+2028 before two directives that a wide space separates, a comment after
-them, a value of directives only, in a title of a radar chart] [test: a U+2028
-before a directive that a wide space and a comment follow, one space before the
-first directive, in a title of a radar chart] [test: a U+2028 before a directive
-that a wide space and a comment follow, a tab before the first directive, in a
-title of a radar chart] [test: a U+2028 before a directive that a wide space and
-a comment follow, a value of directives only, in a title of a radar chart]
-[test: a `;` after the last directive, a U+2028 before the directives, a comment
-after it, in a title of a radar chart] [test: a `;` after the last directive, a
-U+2028 before the directives, a comment after it, one space before the first
-directive, in a title of a radar chart] [test: a `;` after the last directive, a
-U+2028 before the directives, a comment after it, a run of spaces before the
-first directive, in a title of a radar chart] [test: a `;` after the last
-directive, a U+2028 before the directives, a comment after it, a tab before the
-first directive, in a title of a radar chart] [test: a `;` after the last
-directive, a U+2028 before the directives, a comment after it, a no-break space
-before the first directive, in a title of a radar chart] [test: a `;` after the
-last directive, a U+2028 before the directives, a comment after it, U+2029
-before the first directive, in a title of a radar chart] [test: a `;` after the
-last directive, a U+2028 before the directives, a comment after it, the first
-directive holds a line break inside, in a title of a radar chart] [test: a `;`
-after the last directive, a U+2028 before the directives, a comment after it,
-the first directive holds a `;` inside, in a title of a radar chart] [test: a
-`;` after the last directive, a U+2028 before the directives, a comment after
-it, the first directive holds a U+2028 inside, in a title of a radar chart]
-[test: a `;` after the last directive, a U+2028 before the directives, a comment
-after it, a second directive touching the first, in a title of a radar chart]
-[test: a `;` after the last directive, a U+2028 before the directives, a comment
-after it, a second directive after a space, in a title of a radar chart] [test:
-a `;` after the last directive, a U+2028 before the directives, a comment after
-it, no comment, in a title of a radar chart] [test: a `;` after the last
-directive, a U+2028 before the directives, a comment after it, a value of
-directives only, in a title of a radar chart] [test: a `;` between two
-directives, a U+2028 before the directives, a comment after them, in a title of
-a radar chart] [test: a `;` between two directives, a U+2028 before the
-directives, a comment after them, one space before the first directive, in a
+two directives that a wide space separates, a comment after them, a value of
+directives only, in a title of a radar chart] [test: a U+2028 before a directive
+that a wide space and a comment follow, one space before the first directive, in
+a title of a radar chart] [test: a U+2028 before a directive that a wide space
+and a comment follow, a tab before the first directive, in a title of a radar
+chart] [test: a directive that a wide space and a comment follow, a value of
+directives only, in a title of a radar chart] [test: a `;` after the last
+directive, a U+2028 before the directives, a comment after it, in a title of a
+radar chart] [test: a `;` after the last directive, a U+2028 before the
+directives, a comment after it, one space before the first directive, in a title
+of a radar chart] [test: a `;` after the last directive, a U+2028 before the
+directives, a comment after it, a run of spaces before the first directive, in a
+title of a radar chart] [test: a `;` after the last directive, a U+2028 before
+the directives, a comment after it, a tab before the first directive, in a title
+of a radar chart] [test: a `;` after the last directive, a U+2028 before the
+directives, a comment after it, a no-break space before the first directive, in
+a title of a radar chart] [test: a `;` after the last directive, a U+2028 before
+the directives, a comment after it, U+2029 before the first directive, in a
+title of a radar chart] [test: a `;` after the last directive, a U+2028 before
+the directives, a comment after it, the first directive holds a line break
+inside, in a title of a radar chart] [test: a `;` after the last directive, a
+U+2028 before the directives, a comment after it, the first directive holds a
+`;` inside, in a title of a radar chart] [test: a `;` after the last directive,
+a U+2028 before the directives, a comment after it, the first directive holds a
+U+2028 inside, in a title of a radar chart] [test: a `;` after the last
+directive, a U+2028 before the directives, a comment after it, a second
+directive touching the first, in a title of a radar chart] [test: a `;` after
+the last directive, a U+2028 before the directives, a comment after it, a second
+directive after a space, in a title of a radar chart] [test: a `;` after the
+last directive, a U+2028 before the directives, a comment after it, no comment,
+in a title of a radar chart] [test: a `;` after the last directive, a comment
+after it, a value of directives only, in a title of a radar chart] [test: a `;`
+between two directives, a U+2028 before the directives, a comment after them, in
+a title of a radar chart] [test: a `;` between two directives, a U+2028 before
+the directives, a comment after them, one space before the first directive, in a
 title of a radar chart] [test: a `;` between two directives, a U+2028 before the
 directives, a comment after them, a run of spaces before the first directive, in
 a title of a radar chart] [test: a `;` between two directives, a U+2028 before
@@ -1740,62 +1739,61 @@ between two directives, a U+2028 before the directives, a comment after them,
 the last directive holds a U+2028 inside, in a title of a radar chart] [test: a
 `;` between two directives, a U+2028 before the directives, a comment after
 them, no comment, in a title of a radar chart] [test: a `;` between two
-directives, a U+2028 before the directives, a comment after them, a value of
-directives only, in a title of a radar chart] [test: a U+2028 after the last
-directive that spaces and a comment follow, one space after the last directive,
-in a title of a radar chart] [test: a U+2028 after the last directive that
-spaces and a comment follow, a tab after the last directive, in a title of a
+directives, a comment after them, a value of directives only, in a title of a
 radar chart] [test: a U+2028 after the last directive that spaces and a comment
-follow, no comment, in a title of a radar chart] [test: a U+2028 between two
-directives, spaces and a comment after the last one, one space between the two
-directives, in a title of a radar chart] [test: a U+2028 between two directives,
-spaces and a comment after the last one, a run of spaces between the two
-directives, in a title of a radar chart] [test: a U+2028 between two directives,
-spaces and a comment after the last one, a tab between the two directives, in a
-title of a radar chart] [test: a U+2028 between two directives, spaces and a
-comment after the last one, a no-break space between the two directives, in a
-title of a radar chart] [test: a U+2028 between two directives, spaces and a
-comment after the last one, no comment, in a title of a radar chart] [test: a
-directive, a `;`, two spaces, a directive, in a title of directives only of a
-radar chart] [test: a directive, a space, a `;`, two spaces, a directive, in a
-title of directives only of a radar chart] [test: a directive, a tab, a `;`, two
+follow, one space after the last directive, in a title of a radar chart] [test:
+a U+2028 after the last directive that spaces and a comment follow, a tab after
+the last directive, in a title of a radar chart] [test: a U+2028 after the last
+directive that spaces and a comment follow, no comment, in a title of a radar
+chart] [test: a U+2028 between two directives, spaces and a comment after the
+last one, one space between the two directives, in a title of a radar chart]
+[test: a U+2028 between two directives, spaces and a comment after the last one,
+a run of spaces between the two directives, in a title of a radar chart] [test:
+a U+2028 between two directives, spaces and a comment after the last one, a tab
+between the two directives, in a title of a radar chart] [test: a U+2028 between
+two directives, spaces and a comment after the last one, a no-break space
+between the two directives, in a title of a radar chart] [test: a U+2028 between
+two directives, spaces and a comment after the last one, no comment, in a title
+of a radar chart] [test: a directive, a `;`, two spaces, a directive, in a title
+of directives only of a radar chart] [test: a directive, a space, a `;`, two
 spaces, a directive, in a title of directives only of a radar chart] [test: a
-directive, a no-break space, a `;`, two spaces, a directive, in a title of
-directives only of a radar chart] [test: a directive, U+3000, a `;`, two spaces,
-a directive, in a title of directives only of a radar chart] [test: a directive,
-a vertical tab, a `;`, two spaces, a directive, in a title of directives only of
-a radar chart] [test: a directive, a form feed, a `;`, two spaces, a directive,
-in a title of directives only of a radar chart] [test: a directive, U+2028, a
-`;`, two spaces, a directive, in a title of directives only of a radar chart]
-[test: a directive, U+2029, a `;`, two spaces, a directive, in a title of
-directives only of a radar chart] [test: a directive, a space, U+2028, a `;`,
-two spaces, a directive, in a title of directives only of a radar chart] [test:
-a directive, U+2028, a space, a `;`, two spaces, a directive, in a title of
-directives only of a radar chart] [test: a directive, two spaces, a `;`, a
+directive, a tab, a `;`, two spaces, a directive, in a title of directives only
+of a radar chart] [test: a directive, a no-break space, a `;`, two spaces, a
 directive, in a title of directives only of a radar chart] [test: a directive,
-two spaces, a `;`, a space, a directive, in a title of directives only of a
-radar chart] [test: a directive, two spaces, a `;`, a tab, a directive, in a
-title of directives only of a radar chart] [test: a directive, two spaces, a
-`;`, a no-break space, a directive, in a title of directives only of a radar
-chart] [test: a directive, two spaces, a `;`, U+3000, a directive, in a title of
-directives only of a radar chart] [test: a directive, two spaces, a `;`, U+2028,
+U+3000, a `;`, two spaces, a directive, in a title of directives only of a radar
+chart] [test: a directive, a vertical tab, a `;`, two spaces, a directive, in a
+title of directives only of a radar chart] [test: a directive, a form feed, a
+`;`, two spaces, a directive, in a title of directives only of a radar chart]
+[test: a directive, U+2028, a `;`, two spaces, a directive, in a title of
+directives only of a radar chart] [test: a directive, U+2029, a `;`, two spaces,
 a directive, in a title of directives only of a radar chart] [test: a directive,
-two spaces, a `;`, U+2029, a directive, in a title of directives only of a radar
-chart] [test: a directive, two spaces, a `;`, a space, U+2028, a directive, in a
-title of directives only of a radar chart] [test: a directive, two spaces, a
-`;`, two spaces, a directive, a space, in a title of directives only of a radar
-chart] [test: a directive, two spaces, a `;`, two spaces, a directive, two
-spaces, in a title of directives only of a radar chart] [test: a directive, two
-spaces, a `;`, two spaces, a directive, a tab, in a title of directives only of
-a radar chart] [test: a directive, two spaces, a `;`, two spaces, a directive, a
-no-break space, in a title of directives only of a radar chart] [test: a
-directive, two spaces, a `;`, two spaces, a directive, U+3000, in a title of
+a space, U+2028, a `;`, two spaces, a directive, in a title of directives only
+of a radar chart] [test: a directive, U+2028, a space, a `;`, two spaces, a
+directive, in a title of directives only of a radar chart] [test: a directive,
+two spaces, a `;`, a directive, in a title of directives only of a radar chart]
+[test: a directive, two spaces, a `;`, a space, a directive, in a title of
+directives only of a radar chart] [test: a directive, two spaces, a `;`, a tab,
+a directive, in a title of directives only of a radar chart] [test: a directive,
+two spaces, a `;`, a no-break space, a directive, in a title of directives only
+of a radar chart] [test: a directive, two spaces, a `;`, U+3000, a directive, in
+a title of directives only of a radar chart] [test: a directive, two spaces, a
+`;`, U+2028, a directive, in a title of directives only of a radar chart] [test:
+a directive, two spaces, a `;`, U+2029, a directive, in a title of directives
+only of a radar chart] [test: a directive, two spaces, a `;`, a space, U+2028, a
+directive, in a title of directives only of a radar chart] [test: a directive,
+two spaces, a `;`, two spaces, a directive, a space, in a title of directives
+only of a radar chart] [test: a directive, two spaces, a `;`, two spaces, a
+directive, two spaces, in a title of directives only of a radar chart] [test: a
+directive, two spaces, a `;`, two spaces, a directive, a tab, in a title of
 directives only of a radar chart] [test: a directive, two spaces, a `;`, two
-spaces, a directive, a vertical tab, in a title of directives only of a radar
-chart] [test: a directive, two spaces, a `;`, two spaces, a directive, U+2028,
+spaces, a directive, a no-break space, in a title of directives only of a radar
+chart] [test: a directive, two spaces, a `;`, two spaces, a directive, U+3000,
 in a title of directives only of a radar chart] [test: a directive, two spaces,
-a `;`, two spaces, a directive, U+2029, in a title of directives only of a radar
-chart] [test: a directive, two spaces, a `;`, two spaces, a directive, a
+a `;`, two spaces, a directive, a vertical tab, in a title of directives only of
+a radar chart] [test: a directive, two spaces, a `;`, two spaces, a directive,
+U+2028, in a title of directives only of a radar chart] [test: a directive, two
+spaces, a `;`, two spaces, a directive, U+2029, in a title of directives only of
+a radar chart] [test: a directive, two spaces, a `;`, two spaces, a directive, a
 comment, in a title of directives only of a radar chart] [test: a directive, two
 spaces, a `;`, two spaces, a directive, a space, a comment, in a title of
 directives only of a radar chart] [test: a directive, two spaces, a `;`, two
