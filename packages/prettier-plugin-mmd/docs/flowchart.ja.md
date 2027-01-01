@@ -1484,14 +1484,18 @@ mermaid.js は `a-click`、`a*click`、
 `a-click` と `end` を別の行に印字します。
 `accTitle` と `accDescr` が改行を読み取るのは、`:` か `{` の前だけなので、
 これらの後の `end` は移します。
-行の中の前の `;` が残るなら、行はまとめたままにします。
+行の中の前の `;` が残るときも、`end` は自分の行に置きます。
+`end` より前の文は、`end` の前の `;` を残して、1 行にまとめたままにします。
 残る `;` は、値の中のものか、改行を読み取る語の後のものです。
-`x["style:#x;"]-->accDescr; end;` がその例です。
+`B["style:#x"]-->click; A-->accDescr; end;` は、
+`B["style:#x"] --> click; A --> accDescr;` と、次の行の `end` に印字します。
 残る `;` がない `B["style:#x"]-->accDescr;end;` では、文ごとに行を分けます。
 `x["style:#y"]-->accDescr; %%{a}%% end;` のように、
 その `;` の後にディレクティブがあっても、
 `B["style:#x"]-->1accDescr;end;` のように数の後でも同じです。
 
+[fixture: statements-one-per-line/end-moves-after-statements-before-it-stay-joined-at-a-value]
+[fixture: statements-one-per-line/end-moves-after-statements-before-it-stay-joined-at-a-word]
 [fixture: statements-one-per-line/end-kept-after-word]
 [fixture: statements-one-per-line/end-kept-after-number-and-word]
 [fixture: statements-one-per-line/end-moves-after-id-ending-with-word]

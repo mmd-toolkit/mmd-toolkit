@@ -1485,12 +1485,19 @@ or a keyword and a `*`, as in `v*click`, `default*click`, and the subgraph name
 printed with `a-click` and `end` on lines of their own, without the `;`.
 `accTitle` and `accDescr` read a line break only before a `:` or `{`, so `end`
 moves after them. With an earlier `;` of the line that stays, one in a value or
-one after a word that reads the line break, as in
-`x["style:#x;"]-->accDescr; end;`, the line stays joined. Without one, as in
-`B["style:#x"]-->accDescr;end;`, the statements go to lines of their own, also
-with a directive after that `;`, as in `x["style:#y"]-->accDescr; %%{a}%% end;`,
-and after a number, as in `B["style:#x"]-->1accDescr;end;`.
+one after a word that reads the line break, `end` still stands on a line of its
+own, and the statements before it stay on one line, with the `;` before `end`:
+`B["style:#x"]-->click; A-->accDescr; end;` is printed as
+`B["style:#x"] --> click; A --> accDescr;` and, on the next line, `end`. Without
+one, as in `B["style:#x"]-->accDescr;end;`, the statements go to lines of their
+own, also with a directive after that `;`, as in
+`x["style:#y"]-->accDescr; %%{a}%% end;`, and after a number, as in
+`B["style:#x"]-->1accDescr;end;`.
 
+[fixture:
+statements-one-per-line/end-moves-after-statements-before-it-stay-joined-at-a-value]
+[fixture:
+statements-one-per-line/end-moves-after-statements-before-it-stay-joined-at-a-word]
 [fixture: statements-one-per-line/end-kept-after-word] [fixture:
 statements-one-per-line/end-kept-after-number-and-word] [fixture:
 statements-one-per-line/end-moves-after-id-ending-with-word] [fixture:
