@@ -16832,7 +16832,8 @@ a `%%` of the text and only whitespace stands between the `;` and the `}`, as
 diagram types the `;` stays where without it the line rule would ignore a `;` of
 the text (`accDescr { style:#x y;z; }` is printed `accDescr: style:#x y;z;`),
 and the block keeps its braces where a statement or the header of the diagram
-stands before it on its line (`A; accDescr {style:#x;}` in a flowchart, and
+stands before it on a line that the formatter does not split
+(`A; accDescr {style:#x;}` in a flowchart, and
 `quadrantChart; accDescr {style:#x;}`): the form with the colon would drop the
 `;` there, and a second formatting would then put the statements on lines of
 their own. In an ER diagram, a block that stands after a statement on its line
@@ -16848,11 +16849,13 @@ line goes below the header (see Statements one per line of
 that it takes on a line of its own: `sequenceDiagram accDescr {style:#x;}` is
 printed as `sequenceDiagram` and `accDescr: style:#x` on the next line. In
 `sequenceDiagram; accDescr {style:#x;}` the `;` stays before the block, which
-keeps its braces, as a block does that follows an `xychart` written a second
-time on its line. Where no diagram type is named, the examples of this paragraph
-and of the next two are of a pie chart. `accDescr { a   b style:#x  ; }` is
-printed `accDescr: a b style:#x`. With directives after the `;`, the line is
-printed as it is without the `;`:
+keeps its braces, as a block does in the line `xychart accDescr {style:#x;}`
+after the header `xychart`. A block whose line the formatter splits starts a
+line of its own too: `xychart; accDescr {style:#x;`, a line break, and `}` are
+printed `xychart` and, on the next line, `accDescr: style:#x`. Where no diagram
+type is named, the examples of this paragraph and of the next two are of a pie
+chart. `accDescr { a   b style:#x  ; }` is printed `accDescr: a b style:#x`.
+With directives after the `;`, the line is printed as it is without the `;`:
 `accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` is printed
 `accDescr: a b style:#x %%{x}%% %%{y}%%`, `accDescr { a style:#x ;%%{x}%% }` is
 printed `accDescr: a style:#x %%{x}%%`, and `accDescr {a style:#x  ;}` is
@@ -17034,6 +17037,16 @@ quadrant/titles-and-accessibility-statements/block-ending-semicolon-on-header-li
 quadrant/titles-and-accessibility-statements/block-ending-semicolon-over-lines-on-header-line-moved]
 [fixture:
 quadrant/titles-and-accessibility-statements/block-ending-semicolon-after-a-header-directive-moved]
+[fixture:
+sequence/multi-line-values/block-ignored-semicolon-on-a-split-line-colon]
+[fixture:
+sequence/multi-line-values/block-ignored-semicolon-before-a-statement-on-a-split-line-colon]
+[fixture:
+xychart/multi-line-values/block-ignored-semicolon-on-a-split-line-colon]
+[fixture:
+xychart/multi-line-values/block-ignored-semicolon-after-a-directive-on-a-split-line-colon]
+[fixture:
+quadrant/multi-line-values/block-ignored-semicolon-on-a-split-line-colon]
 [fixture:
 er/accessibility-statements/block-ignored-semicolon-after-a-statement-converted]
 [fixture:

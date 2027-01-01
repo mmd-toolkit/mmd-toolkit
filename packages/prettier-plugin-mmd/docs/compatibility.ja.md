@@ -17010,7 +17010,7 @@ flowchart の `accDescr { a %% style:#x; }` は `accDescr: a %% style:#x`
 この 6 つの図種では、その `;` を除くと行の規則が本文の `;` を無視するときは、
 `;` を残します。
 `accDescr { style:#x y;z; }` は `accDescr: style:#x y;z;` と印字します。
-また、同じ行でブロックの前に文か図のヘッダーがあるときは、
+また、整形器が分けない行で、ブロックの前に文か図のヘッダーがあるときは、
 波括弧を残します（flowchart の `A; accDescr {style:#x;}` と、
 `quadrantChart; accDescr {style:#x;}`）。
 コロンの形ではそこで `;` を除くことになり、
@@ -17032,7 +17032,11 @@ sequence 図、quadrant チャート、XY チャートでは、
 次の行の `accDescr: style:#x` に印字します。
 `sequenceDiagram; accDescr {style:#x;}` は `;` がブロックの前に残り、
 波括弧も残ります。
-2 つ目の `xychart` の後に、同じ行で書いたブロックも波括弧が残ります。
+ヘッダーの `xychart` の次の行 `xychart accDescr {style:#x;}` でも、
+波括弧が残ります。
+整形ツールがブロックの行を分けるときも、ブロックは自分の行から始まります。
+`xychart; accDescr {style:#x;`、改行、`}` は、`xychart` と、
+次の行の `accDescr: style:#x` になります。
 図種を挙げない所では、この段落と次の 2 段落の例は pie チャートのものです。
 `accDescr { a   b style:#x  ; }` は `accDescr: a b style:#x` と印字します。
 `;` の後ろにディレクティブがある行は、`;` がない行と同じに印字します。
@@ -17193,6 +17197,11 @@ quadrant/titles-and-accessibility-statements/block-ending-semicolon-after-a-head
 [fixture: quadrant/titles-and-accessibility-statements/block-ending-semicolon-on-header-line-moved]
 [fixture: quadrant/titles-and-accessibility-statements/block-ending-semicolon-over-lines-on-header-line-moved]
 [fixture: quadrant/titles-and-accessibility-statements/block-ending-semicolon-after-a-header-directive-moved]
+[fixture: sequence/multi-line-values/block-ignored-semicolon-on-a-split-line-colon]
+[fixture: sequence/multi-line-values/block-ignored-semicolon-before-a-statement-on-a-split-line-colon]
+[fixture: xychart/multi-line-values/block-ignored-semicolon-on-a-split-line-colon]
+[fixture: xychart/multi-line-values/block-ignored-semicolon-after-a-directive-on-a-split-line-colon]
+[fixture: quadrant/multi-line-values/block-ignored-semicolon-on-a-split-line-colon]
 [fixture: er/accessibility-statements/block-ignored-semicolon-after-a-statement-converted]
 [fixture:
 er/accessibility-statements/block-semicolon-before-a-style-statement-kept]

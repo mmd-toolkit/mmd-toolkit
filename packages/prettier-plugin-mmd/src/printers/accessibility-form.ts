@@ -20,6 +20,7 @@ import {
   holdsJoiningRegion,
   lineEndOf,
   lineStartOf,
+  staysOnOneLine,
   printedLineOf,
   findLineFeedAfterDirective,
   printsSeparatorGapAsSpaces,
@@ -329,16 +330,22 @@ function readBlockText(
 
   // Where a `;` separates statements, the form with the `:` drops one that ends
   // it, and a line that the dropped `;` keeps as one is split at a second
-  // formatting. So a block that stands after a statement on its line keeps its
-  // braces there. One that goes below the header of its line does not.
+  // formatting. So a block that stands after a statement on a line that is
+  // printed as one keeps its braces there. One that goes below the header of
+  // its line, or whose line the printer splits, does not. The kept lines of a
+  // flowchart or an agentflow diagram read the form of a block themselves, so
+  // they are not asked for one.
+  const { type } = source.root.body
+  const line = lineStartOf(source, statement.range[0])
   const startsItsLine =
-    !diagramBodiesWithSeparatingSemicolons.has(source.root.body.type) ||
+    !diagramBodiesWithSeparatingSemicolons.has(type) ||
     movesFromRightAfterHeader(source, statement.range[0]) ||
-    findTokensBetween(
-      source,
-      lineStartOf(source, statement.range[0]),
-      statement.range[0],
-    ).every((token) => token.type === "Directive")
+    findTokensBetween(source, line, statement.range[0]).every(
+      (token) => token.type === "Directive",
+    ) ||
+    (type !== "FlowchartDiagram" &&
+      type !== "AgentflowDiagram" &&
+      !staysOnOneLine(source, line))
 
   /**
    * Whether a token is a `;` that the line rule ignores in the block read
