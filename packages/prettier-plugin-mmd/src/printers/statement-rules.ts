@@ -805,10 +805,10 @@ export function styleListEdits(
   const styles = statement.styles.filter((style) => style !== null)
   const first = styles.at(0)
   const last = styles.at(-1)
-  // A U+2028 or U+2029 before a `,` or a `;` that stays is not trimmed, and
-  // the styles are formatted around it (see `findKeptSeparatorStart`). The
+  // A U+2028 or U+2029 that stays beside a `,` or before a `;` is not trimmed,
+  // and the styles are formatted around it (see `findKeptSeparatorStart`). The
   // keyword of the statement stands before all of them.
-  const keepsBeforeMarks =
+  const keepsBesideMarks =
     trimsSeparators && findKeptSeparatorStart(source) < statement.range[1]
   if (
     styles.length !== statement.styles.length ||
@@ -865,11 +865,14 @@ export function styleListEdits(
           isBlank,
         })
     if (core[0] === core[1]) return []
-    if (keepsBeforeMarks && standsBeforeMark(source, core[1])) {
+    if (keepsBesideMarks) {
       const untrimmed = trimStyle(source, [start, comma], {
         keepsEscapedSpace: escapesComma,
       })
-      core = [core[0], untrimmed[1]]
+      core = [
+        start > from ? untrimmed[0] : core[0],
+        standsBeforeMark(source, core[1]) ? untrimmed[1] : core[1],
+      ]
     }
     if (
       joinsStyles &&

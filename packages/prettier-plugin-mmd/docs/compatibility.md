@@ -20397,74 +20397,6 @@ line break of call arguments] [test: class: U+2028 before a backquoted name
 leaves the line break of call arguments] [test: class: U+2028 between a dot and
 a name that keeps its backquotes leaves the line break of call arguments]
 
-Some U+2028 and U+2029 stay for the line rule in a diagram that, read without
-the directives, holds a `#` anywhere and `style` or `classDef` before the
-character. They stay before a directive, before a `;`, between two statements of
-a line, before the value of an `accTitle`, an `accDescr`, or a title, before the
-`,` or the `;` that ends a style of a `classDef`, and at the ends of the texts
-and names of a quadrant chart. The whole diagram is asked, not the line, as
-before a directive in a flowchart, since what is printed on a line depends on
-other statements. The `;` of the rule is no test, since formatting drops one at
-the end of a line. Unlike there, only a word before the character counts: the
-rule starts at `style` or `classDef`, so it reads nothing before them. The rest
-of the line is formatted as usual, and where the formatter puts two statements
-on lines of their own, the line break takes the place of the character.
-
-[test: quadrant: U+2028 that the line rule needs stays before an arrow] [test:
-quadrant: U+2028 after a string that the line rule needs stays] [test: quadrant:
-U+2029 before spaces that the line rule needs stays] [test: quadrant: U+2028
-before a directive that the line rule needs stays] [test: quadrant: U+2028
-before a text that the line rule needs stays] [test: quadrant: the U+2028 at two
-ends of a statement that the line rule needs stay] [test: quadrant: U+2028
-before the arrow stays after a U+2029 inside a word] [test: radar: U+2028 before
-a value stays with a U+2029 inside it] [test: block: U+2028 before the comma of
-a classDef value with two colons stays] [test: block: U+2028 before the comma of
-a classDef stays although the added space keeps the `;`] [test: sequence: U+2028
-before a directive between two statements stays] [test: quadrant: the U+2028 of
-two statements of a line stay] [test: quadrant: the U+2028 of a word end and of
-a gap stay] [test: sequence: U+2028 before a directive stays although the added
-space keeps the `;`] [test: sequence: U+2028 stays before a text that ends with
-a `;` of its own] [test: sequence: the U+2028 of two gaps stay] [test: block:
-U+2028 before the comma of a classDef stays on a joined line] [test: radar:
-U+2028 after `accDescr:` stays on a style line] [test: er: U+2028 before a
-directive that ends an attribute block] [test: block: U+2028 before a directive
-that ends a block] [test: radar: U+2028 before a value on the next printed line
-stays] [test: cynefin: U+2028 before a value on the next printed line stays]
-[test: journey: U+2028 before the value of `accTitle:` stays after a description
-that holds `style`] [test: er: U+2028 before the value of `accTitle:` stays
-after a description that holds `style`] [test: requirement: U+2028 before the
-value of `accTitle:` stays after a description that holds `style`] [test: gantt:
-U+2028 before the value of `accTitle:` stays after a description that holds
-`style`] [test: timeline: U+2028 before the value of `accTitle:` stays after a
-description that holds `style`] [test: journey: U+2028 before the value of
-`accDescr:` stays after a description that holds `style`] [test: journey: U+2028
-before the value of a title stays after a description that holds `style`] [test:
-journey: U+2028 before the value of a title before an entity stays after a
-description that holds `style`] [test: gantt: U+2028 before the value of a title
-stays after a description that holds `style`] [test: timeline: U+2028 before the
-value of a title stays after a description that holds `style`] [test: xychart:
-U+2028 before the value of `accTitle:` stays after a description that holds
-`style`] [test: sequence: U+2028 before a directive goes where `style` stands
-only after it] [test: sequence: U+2028 before a `;` goes where `style` stands
-only after it] [test: radar: U+2028 before a value goes where `style` stands
-only after it] [test: block: U+2028 before a comma stays where the `#` stands
-only before it] [test: sequence: U+2028 between two statements goes where the
-formatter breaks the line] [test: sequence: the U+2028 between statements of one
-line go where the formatter breaks the lines] [test: quadrant: U+2028 before an
-arrow goes where `style` stands only after it] [test: sequence: U+2028 between
-two statements goes where `style` stands only after it] [test: sequence: U+2028
-before a `;` that ends a statement stays] [test: xychart: U+2028 before a `;`
-that ends a statement stays] [test: class: a line break inside call arguments
-parts the line, so the U+2028 goes] [test: sequence: U+2028 between two
-statements stays with a U+00A0 after its `:`] [test: sequence: a part whose `;`
-the rule ignores keeps its colon as written, so the U+2028 stays] [test: block:
-the `:` of a selector of a classDef is read as written, so the U+2028 stays]
-[test: block: a `style` line that holds a `;` keeps its styles as written, so
-the U+2028 stays] [test: class: a `classDef` line that holds a `;` keeps its
-styles as written, so the U+2028 stays] [test: class: a `style` line that holds
-a `;` keeps its styles as written, so the U+2028 stays] [test: sequence: U+2028
-before a directive that ends a loop]
-
 Formatting therefore keeps two things of a line that the rule reads: whether
 whitespace stands between the `:` and the `#`, though not how much of it, and
 which `;` the rule ignores, so two lines are not joined. The text of a line with
@@ -21580,6 +21512,72 @@ block/semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 [fixture: block/semicolons-at-the-end-of-a-style-statement/style-text-kept]
 [fixture:
 requirement/semicolons-at-the-end-of-a-style-statement/style-text-kept]
+
+Some U+2028 and U+2029 stay for the line rule in a diagram that, read without
+the directives, holds `style` or `classDef` before the character and a `#` after
+the first of those words.
+
+[test: radar: U+2028 before a value goes where the `#` stands only before
+`style`] [test: block: U+2028 before a comma stays with a `#` of the styles
+before it]
+
+The whole diagram is asked, not the line, as before a directive in a flowchart,
+since what is printed on a line depends on other statements.
+
+[test: radar: U+2028 before a value on the next printed line stays] [test:
+cynefin: U+2028 before a value on the next printed line stays]
+
+The `;` of the rule is no test, since formatting drops one at the end of a line.
+
+[test: block: U+2028 before the comma of a classDef stays although the added
+space keeps the `;`] [test: sequence: U+2028 before a directive stays although
+the added space keeps the `;`] [test: sequence: U+2028 stays before a text that
+ends with a `;` of its own]
+
+Unlike there, only a word before the character counts: the rule starts at
+`style` or `classDef`, so it reads nothing before them.
+
+[test: sequence: U+2028 before a directive goes where `style` stands only after
+it] [test: sequence: U+2028 before a `;` goes where `style` stands only after
+it] [test: radar: U+2028 before a value goes where `style` stands only after it]
+[test: quadrant: U+2028 before an arrow goes where `style` stands only after it]
+[test: sequence: U+2028 between two statements goes where `style` stands only
+after it]
+
+Where both hold, such a character also stays in forms from which it is left out
+otherwise, such as those in the table below; the rest of the line is formatted
+as usual.
+
+[test: sequence: U+2028 between two statements goes where the formatter breaks
+the line] [test: sequence: the U+2028 between statements of one line go where
+the formatter breaks the lines] [test: sequence: U+2028 between two statements
+stays with a U+00A0 after its `:`] [test: sequence: a part whose `;` the rule
+ignores keeps its colon as written, so the U+2028 stays] [test: block: the `:`
+of a selector of a classDef is read as written, so the U+2028 stays] [test:
+block: a `style` line that holds a `;` keeps its styles as written, so the
+U+2028 stays] [test: class: a `classDef` line that holds a `;` keeps its styles
+as written, so the U+2028 stays] [test: class: a `style` line that holds a `;`
+keeps its styles as written, so the U+2028 stays]
+
+| Diagram                                            | Where                                           | Fixtures                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| -------------------------------------------------- | ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| sequence                                           | a directive after a statement on its line       | [test: sequence: U+2028 before a directive between two statements stays] [test: sequence: U+2028 before a directive that ends a loop]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| sequence                                           | before a `;` that ends a statement              | [test: sequence: U+2028 before a `;` that ends a statement stays]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| sequence                                           | between two statements of a line                | [test: sequence: the U+2028 of two gaps stay]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| er                                                 | before a directive that ends an attribute block | [test: er: U+2028 before a directive that ends an attribute block]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| block                                              | before a directive that ends a block            | [test: block: U+2028 before a directive that ends a block]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| xychart                                            | before a `;` that ends a statement              | [test: xychart: U+2028 before a `;` that ends a statement stays]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| journey, er, requirement, gantt, timeline, xychart | after `accTitle:`                               | [test: journey: U+2028 before the value of `accTitle:` stays after a description that holds `style`] [test: er: U+2028 before the value of `accTitle:` stays after a description that holds `style`] [test: requirement: U+2028 before the value of `accTitle:` stays after a description that holds `style`] [test: gantt: U+2028 before the value of `accTitle:` stays after a description that holds `style`] [test: timeline: U+2028 before the value of `accTitle:` stays after a description that holds `style`] [test: xychart: U+2028 before the value of `accTitle:` stays after a description that holds `style`] [test: journey: U+2028 before the value of `accDescr:` stays after a description that holds `style`] |
+| journey, gantt, timeline                           | after the keyword `title`                       | [test: journey: U+2028 before the value of a title stays after a description that holds `style`] [test: gantt: U+2028 before the value of a title stays after a description that holds `style`] [test: timeline: U+2028 before the value of a title stays after a description that holds `style`] [test: journey: U+2028 before the value of a title before an entity stays after a description that holds `style`] [test: sequence: U+2028 after an id that ends in `title` goes]                                                                                                                                                                                                                                               |
+| radar                                              | after `accDescr:`                               | [test: radar: U+2028 after `accDescr:` stays on a style line] [test: radar: U+2028 before a value stays with a U+2029 inside it]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| block                                              | before and after a `,` of a `classDef`          | [test: block: U+2028 before the comma of a classDef stays on a joined line] [test: block: U+2028 after the comma of a classDef stays] [test: block: U+2028 before the comma of a classDef value with two colons stays]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| quadrant                                           | at the ends of a text                           | [test: quadrant: U+2028 that the line rule needs stays before an arrow] [test: quadrant: U+2028 after a string that the line rule needs stays] [test: quadrant: U+2029 before spaces that the line rule needs stays] [test: quadrant: U+2028 before a directive that the line rule needs stays] [test: quadrant: U+2028 before a text that the line rule needs stays] [test: quadrant: the U+2028 at two ends of a statement that the line rule needs stay] [test: quadrant: U+2028 before the arrow stays after a U+2029 inside a word] [test: quadrant: the U+2028 of two statements of a line stay] [test: quadrant: the U+2028 of a word end and of a gap stay]                                                              |
+
+Where the formatter puts two statements on lines of their own, the line break
+takes the place of the character.
+
+[test: class: a line break inside call arguments parts the line, so the U+2028
+goes]
 
 ## A line that a `;` ends
 

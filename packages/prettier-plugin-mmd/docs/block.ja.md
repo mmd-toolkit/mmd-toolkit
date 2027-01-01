@@ -1027,7 +1027,7 @@ Db は変わりますが、mermaid.js が描く図は同じです。
 `classDef` のスタイルの `,` の横にある U+2028 と U+2029 は、
 そこの空白とタブと一緒に取ります。
 ただし、行の規則に要る場合、
-`,` の前のものは残します（[`;` を含む行](./compatibility.ja.md#-を含む行)）。
+`,` の前後のものは残します（[`;` を含む行](./compatibility.ja.md#-を含む行)）。
 `classDef c fill:red,`、U+2029、
 `stroke:blue` は `classDef c fill: red, stroke: blue` と印字します。
 対象にするどの版の mermaid.js も、

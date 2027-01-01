@@ -11079,12 +11079,12 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 after a comma in a string before a color of a block classDef statement",
     'block-beta\nA\nclassDef c --x:"a,\u2028#ABC b"\nclass A c\n',
-    'block-beta\n  A\n  classDef c --x: "a, #ABC b"\n  class A c\n',
+    'block-beta\n  A\n  classDef c --x: "a, \u2028#ABC b"\n  class A c\n',
   ],
   [
     "U+2028 after a comma before a color that starts a style of a block classDef statement",
     "block-beta\nA\nclassDef c fill:red,\u2028#ABC\nclass A c\n",
-    "block-beta\n  A\n  classDef c fill: red, #abc\n  class A c\n",
+    "block-beta\n  A\n  classDef c fill: red, \u2028#abc\n  class A c\n",
   ],
   [
     "U+2028 after the comma in a string of a block classDef statement",
@@ -61195,7 +61195,7 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       "radar-beta\n  accTitle: #35;x;\n  axis style\n",
     ],
     [
-      "block: U+2028 before a comma stays where the `#` stands only before it",
+      "block: U+2028 before a comma stays with a `#` of the styles before it",
       'block-beta\nA["#35;x"]\nclassDef c fill:#f00\u2028,stroke:#0f0;x\nclassDef d fill:#f00\n',
       'block-beta\n  A["#35;x"]\n  classDef c fill:#f00\u2028,stroke:#0f0;x\n  classDef d fill: #f00\n',
     ],
@@ -61218,6 +61218,21 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       "sequence: U+2028 between two statements goes where `style` stands only after it",
       "sequenceDiagram\nA->>B: #35;x;\u2028participant style\n",
       "sequenceDiagram\n  A ->> B: #35;x; participant style\n",
+    ],
+    [
+      "radar: U+2028 before a value goes where the `#` stands only before `style`",
+      'radar-beta\naxis a["#"]\naxis style\naccTitle:\u2028A\n',
+      'radar-beta\n  axis a["#"]\n  axis style\n  accTitle: A\n',
+    ],
+    [
+      "sequence: U+2028 after an id that ends in `title` goes",
+      "sequenceDiagram\naccDescr: style #x\nparticipant subtitle\u2028as X\n",
+      "sequenceDiagram\n  accDescr: style #x\n  participant subtitle as X\n",
+    ],
+    [
+      "block: U+2028 after the comma of a classDef stays",
+      'block-beta\nclassDef\nA x:v,\u2028b:":#y;"\n',
+      'block-beta\n  classDef A x: v, \u2028b: ":#y;"\n',
     ],
     [
       "sequence: U+2028 before a `;` that ends a statement stays",
