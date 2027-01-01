@@ -2715,16 +2715,18 @@ id が `;` の flow か connector がなければ、何も描きません。
 本文の空文は自分の行に残ります。
 この文書で、flow のメンバーになる `;` やなりうる `;`、
 flow からそうしたメンバーを外す `;` について述べることは、そうした図の話です。
-ほかの図では、そうしたメンバーのために行を書かれたままに残したり、
+ほかの図では、整形でメンバーから失う `;` のために、行を書かれたままに残したり、
 間隔を残したりはしません。
-ただし、次の場合は除きます。
-どのメンバーも後に続けない `hasOwnProperty` の後に続くことになる場合と、
-説明ブロックが 2 つある行を分けるとそのメンバーが加わる場合です（詳しくは
-[Kept lines](#kept-lines) を参照）。
+整形でメンバーが加わる `;` は、行と間隔を残す理由になります。
+許される違いは、落とす `;` だけだからです。
+詳しくは
+[subgraph か flow の中のセミコロン](./compatibility.ja.md#subgraph-か-flow-の中のセミコロン)
+を参照してください。
 
 [fixture: semicolons/dropped-in-flow] [fixture: semicolons/dropped-in-global]
 [fixture: semicolons/dropped-after-a-nested-end]
-[fixture: semicolons/flow-block-split-before-semicolon]
+[fixture: semicolons/flow-block-before-semicolon-kept]
+[fixture: kept-lines/two-descriptions-after-classdef-kept]
 [fixture: semicolons/global-block-split-before-semicolon]
 
 `;` で区切られた文を、本文に残す空文も含めて別の行にするのは、

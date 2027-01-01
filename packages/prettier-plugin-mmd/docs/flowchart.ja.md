@@ -1938,18 +1938,16 @@ subgraph の中でそれだけで文になる `;` は、自分の行に残しま
 id が `;` の subgraph がある図の話です。
 ほかの図では、整形でメンバーから失う `;` のために、行を書かれたままに残したり、
 間隔を残したりはしません。
-整形で加わる `;` は、flowchart では、この文書のとおり残す理由になります。
-対象にする版の一部が、そうしたメンバーのある図を拒否するからです。
+整形で加わる `;` は、swimlane 図でも、この文書のとおり残す理由になります。
+許される違いは、落とす `;` だけだからです。
 詳しくは
-[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+[subgraph か flow の中のセミコロン](./compatibility.ja.md#subgraph-か-flow-の中のセミコロン)
 を参照してください。
-swimlane 図で残す理由になるのは、
-どのメンバーも後に続けない `hasOwnProperty` の後に続くことになる場合と、
-説明ブロックが 2 つある行を分けるとそのメンバーが加わる場合だけです（詳しくは
-[1 行に 1 文](#1-行に-1-文)を参照）。
 
 [fixture: semicolons/end-moved-after-a-lost-member-semicolon]
-[fixture: statements-one-per-line/empty-description-split-in-a-swimlane]
+[fixture: statements-one-per-line/empty-description-before-semicolon-in-a-swimlane-kept]
+[fixture: subgraph-header/block-kept-in-a-swimlane]
+[fixture: statements-one-per-line/two-descriptions-after-classdef-in-a-swimlane-kept]
 
 文の中にある `;` は、mermaid.js が一部の行で読み飛ばすもので、その位置に残し、
 その行も残します（[1 行に 1 文](#1-行に-1-文)を参照）。
@@ -7521,13 +7519,6 @@ flowchart の `v` は上のとおり `TD` になります。
 [fixture: direction/swimlane-header-symbol]
 
 ### subgraph のヘッダー
-
-id が `;` の subgraph がない swimlane 図では、`;` のメンバーのために、
-ブロックをヘッダーの行に残すことはありません。
-この節でそのために残すと述べる所でも、
-ブロックは自分の行に置きます（[セミコロン](#セミコロン)を参照）。
-
-[fixture: subgraph-header/block-moved-in-a-swimlane]
 
 タイトルの括弧の内側の空白は、ノードのラベルと同じように、
 落とします（[ラベルの内側の空白](#ラベルの内側の空白)を参照）。

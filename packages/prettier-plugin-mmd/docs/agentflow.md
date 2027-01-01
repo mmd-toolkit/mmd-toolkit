@@ -2506,13 +2506,15 @@ In a diagram that has one, as `flow ";"` or `connector ";"`, the EmptyStatements
 of the bodies stay on their own lines. What this document says of a `;` that is,
 or would become, a member of a `flow`, or that takes such a member out of one,
 is about such a diagram. In any other diagram, no line is kept as written and no
-spacing is kept for such a member, unless it would follow the member
-`hasOwnProperty`, which no member may follow, or a split of a line with two
-description blocks would add it, as [Kept lines](#kept-lines) says.
+spacing is kept for a `;` that formatting would take from the members. One that
+formatting would add keeps them, since the difference that
+[Semicolons inside a subgraph or a flow](./compatibility.md#semicolons-inside-a-subgraph-or-a-flow)
+allows is only a `;` that is left out.
 
 [fixture: semicolons/dropped-in-flow] [fixture: semicolons/dropped-in-global]
 [fixture: semicolons/dropped-after-a-nested-end] [fixture:
-semicolons/flow-block-split-before-semicolon] [fixture:
+semicolons/flow-block-before-semicolon-kept] [fixture:
+kept-lines/two-descriptions-after-classdef-kept] [fixture:
 semicolons/global-block-split-before-semicolon]
 
 Splitting statements separated by `;`, including a retained body EmptyStatement,
