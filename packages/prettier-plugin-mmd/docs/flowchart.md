@@ -1949,17 +1949,15 @@ semicolons/kept-in-subgraph-repeated]
 What this document says of a `;` that is, or would become, a member of a
 subgraph is about a diagram where a subgraph has the id `;`. In any other
 diagram, a `;` that formatting would take from the members keeps no line as
-written and no spacing. One that formatting would add keeps them in a flowchart
-as this document says, since some of the versions that count reject a diagram
-with such a member (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-In a swimlane diagram it keeps them only where it would follow the member
-`hasOwnProperty`, which no member may follow, and where a split of a line with
-two description blocks would add it, as
-[Statements one per line](#statements-one-per-line) says.
+written and no spacing. One that formatting would add keeps them as this
+document says, in a swimlane diagram too: the difference that
+[Semicolons inside a subgraph or a flow](./compatibility.md#semicolons-inside-a-subgraph-or-a-flow)
+allows is only a `;` that is left out.
 
 [fixture: semicolons/end-moved-after-a-lost-member-semicolon] [fixture:
-statements-one-per-line/empty-description-split-in-a-swimlane]
+statements-one-per-line/empty-description-before-semicolon-in-a-swimlane-kept]
+[fixture: subgraph-header/block-kept-in-a-swimlane] [fixture:
+statements-one-per-line/two-descriptions-after-classdef-in-a-swimlane-kept]
 
 A `;` inside a statement, which mermaid.js reads past on some lines, is kept
 where it is, and so is its line (see
@@ -7249,12 +7247,6 @@ words only ([rule 3](./printed-form.md#3-a-spelling)).
 direction/swimlane-header-symbol]
 
 ### Subgraph header
-
-In a swimlane diagram where no subgraph has the id `;`, no `;` member keeps a
-block with the header: the block stands on a line of its own where this section
-would keep it there for one (see [Semicolons](#semicolons)).
-
-[fixture: subgraph-header/block-moved-in-a-swimlane]
 
 The whitespace inside the brackets of the title is dropped, as for the label of
 a shape (see [Label inner whitespace](#label-inner-whitespace)):
