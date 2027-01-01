@@ -1542,8 +1542,9 @@ export function keptWithDirectiveEnd(
   )
   if (gapBeforeFirstDirective === "oneSpace") {
     // A no-break space and the like looks like a space, so the gap before the
-    // first directive is one space also where it holds one.
-    const gap = findGapBeforeFirstDirective(source, [start, end])
+    // first of the directives that end the line is one space also where it holds
+    // one. Beside a directive inside the text, it is part of the text.
+    const gap = findGapBeforeFirstDirective(source, [lastText, end])
     if (gap !== undefined) {
       edits = edits.filter(
         (edit) => edit.range[1] <= gap[0] || edit.range[0] >= gap[1],

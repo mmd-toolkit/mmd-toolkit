@@ -60831,3 +60831,30 @@ describe("a mindmap class line before a line separator and a directive", () => {
     )
   })
 })
+
+/**
+ * Beside a directive inside the text of a card, a space character that is no
+ * space or tab is part of what the card shows (docs/kanban.md, Trailing
+ * whitespace).
+ */
+describe("a kanban card with a directive inside its text", () => {
+  it.each([
+    [
+      "an ideographic space before a directive inside a label of a card",
+      "kanban\n  c[C]\n    a[x\u3000%%{a}%%y]  %%{b}%%\n",
+      "kanban\n  c[C]\n    a[x\u3000%%{a}%%y] %%{b}%%\n",
+    ],
+    [
+      "an ideographic space before the directive after a label that holds one",
+      "kanban\n  c[C]\n    a[x\u3000%%{a}%%y]\u3000%%{b}%%\n",
+      "kanban\n  c[C]\n    a[x\u3000%%{a}%%y] %%{b}%%\n",
+    ],
+    [
+      "a no-break space before a directive inside a data block value of a card",
+      "kanban\n  c[C]\n    a[x]@{ assigned: 'x\u00a0%%{a}%%y' }  %%{b}%%\n",
+      "kanban\n  c[C]\n    a[x]@{ assigned: 'x\u00a0%%{a}%%y' } %%{b}%%\n",
+    ],
+  ])("%s", async (_name, input, expected) => {
+    await expectKept(input, expected)
+  })
+})

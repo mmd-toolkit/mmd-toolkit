@@ -1515,10 +1515,12 @@ U+3000、U+FEFF）があるか、クラスの行でない行で、
 数える版がどれも同じボードを描くので、行末の空白とタブは落とします。
 `:::c`、空白 2 つ、`%%{y}%%`、空白 2 つ、`%% c`、空白 2 つは、
 `:::c %%{y}%% %% c` と印字します。
-これらの行の最初のディレクティブの前にある、
+これらの行を終えるディレクティブのうち、最初のものの前にある、
 U+2028 と U+2029 を除くそのような文字は、
 [mindmap](./mindmap.ja.md#ディレクティブ) と同じく空白 1 つにして印字します。
 `A[x]`、改行しない空白、`%%{y}%%` は `A[x] %%{y}%%` と印字します。
+ラベルやデータブロックの中にあるディレクティブの隣のそのような文字は、
+カードが表示するものの一部なので残します。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
 Prettier にない種類の隙間に、ほかの図の種類が印字する形を与え、
 mindmap がこの隙間を空白 1 つにするのは、その文字が空白に見え、
@@ -1541,6 +1543,9 @@ mindmap がこの隙間を空白 1 つにするのは、その文字が空白に
 [test: spaces at the end of a card id that goes on after a comment behind a directive]
 [test: U+2028 inside the directive that ends the text of a card]
 [test: U+2029 inside the directive that ends the text of a card]
+[test: an ideographic space before a directive inside a label of a card]
+[test: an ideographic space before the directive after a label that holds one]
+[test: a no-break space before a directive inside a data block value of a card]
 [test: a directive on the line of a column with a data block]
 [test: a no-break space before the directive on the line of a column]
 [test: kanban class line: U+2028 inside the directive of a column]

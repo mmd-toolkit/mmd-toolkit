@@ -1373,9 +1373,11 @@ After the first word of the class, the run before it and the run before each
 directive are one space, and the spaces and tabs at the end of the line are left
 out, since every version that counts draws the same board: `:::c`, two spaces,
 `%%{y}%%`, two spaces, `%% c`, and two spaces print `:::c %%{y}%% %% c`. Before
-the first directive of one of these lines, such a character other than U+2028
-and U+2029 is printed as one space, as in a [mindmap](./mindmap.md#directives):
-`A[x]`, a no-break space, and `%%{y}%%` print `A[x] %%{y}%%`.
+the first of the directives that end one of these lines, such a character other
+than U+2028 and U+2029 is printed as one space, as in a
+[mindmap](./mindmap.md#directives): `A[x]`, a no-break space, and `%%{y}%%`
+print `A[x] %%{y}%%`. Beside a directive inside a label or a data block, such a
+character is part of what the card shows and stays.
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 a gap of a kind that Prettier does not have the form that the other diagram
 types print for it, and a mindmap prints this gap as one space because the
@@ -1394,10 +1396,13 @@ neither is `A`, two spaces, `%%{y}%%`, and two spaces on the line of a card.
 [test: spaces at the end of a card id that goes on after a comment] [test:
 spaces at the end of a card id that goes on after a comment behind a directive]
 [test: U+2028 inside the directive that ends the text of a card] [test: U+2029
-inside the directive that ends the text of a card] [test: a directive on the
-line of a column with a data block] [test: a no-break space before the directive
-on the line of a column] [test: kanban class line: U+2028 inside the directive
-of a column] [test: kanban icon line: U+2028 inside the directive of a card]
+inside the directive that ends the text of a card] [test: an ideographic space
+before a directive inside a label of a card] [test: an ideographic space before
+the directive after a label that holds one] [test: a no-break space before a
+directive inside a data block value of a card] [test: a directive on the line of
+a column with a data block] [test: a no-break space before the directive on the
+line of a column] [test: kanban class line: U+2028 inside the directive of a
+column] [test: kanban icon line: U+2028 inside the directive of a card]
 [fixture: trailing-whitespace/directives-end-blanks-dropped] [fixture:
 trailing-whitespace/directive-inside-shape-end-blanks-dropped] [fixture:
 trailing-whitespace/directives-bare-id-kept] [fixture:
