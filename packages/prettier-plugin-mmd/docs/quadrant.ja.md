@@ -1578,7 +1578,7 @@ U+3000 と U+FEFF も同じです。
 が必要とするものは残します。
 `x-axis style`、U+2028、`--> ":#x;"` で取り除くと、
 mermaid.js は 2 つ目のテキストを `;` なしで読みます。
-1 文のテキストと名前の端にあるものは、まとめて残すか落とします。
+ほかの決まりが残さない 1 行の U+2028 と U+2029 は、まとめて残すか落とします。
 
 [test: quadrant: U+2028 that the line rule needs stays before an arrow]
 [test: quadrant: U+2028 after a string that the line rule needs stays]

@@ -1025,6 +1025,7 @@ Db は変わりますが、mermaid.js が描く図は同じです。
 [fixture: styles/style-hex-escape-run-spaced]
 
 `classDef` のスタイルの `,` の横にある U+2028 と U+2029 は、
+行の規則に要らなければ（[`;` を含む行](./compatibility.ja.md#-を含む行)）、
 そこの空白とタブと一緒に取ります。
 `classDef c fill:red,`、U+2029、
 `stroke:blue` は `classDef c fill: red, stroke: blue` と印字します。
@@ -1054,8 +1055,8 @@ Db は変わりますが、mermaid.js が描く図は同じです。
 [test: U+2028 before the comma in the parentheses of url( of a block classDef statement]
 [test: U+2028 after a color that ends a block classDef statement]
 [test: U+2028 after a color of a block classDef statement whose styles stay as written]
-[test: U+2028 before a comma in a class definition that a line break joins, the color before it is printed in lower case]
-[test: U+2029 before a comma in a class definition that a line break joins, the color before it is printed in lower case]
+[test: U+2028 before a comma in a class definition that a line break joins stays where the line rule needs it, the color before it is printed in lower case]
+[test: U+2029 before a comma in a class definition that a line break joins stays where the line rule needs it, the color before it is printed in lower case]
 
 スタイルのキーのコロンは、バックスラッシュがエスケープせず、文字列、コメント、
 `url(` にも含まれない最初の `:` です。

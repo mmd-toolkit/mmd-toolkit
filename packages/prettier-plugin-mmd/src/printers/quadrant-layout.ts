@@ -23,8 +23,7 @@ import {
   isInsideStyleRuleStretch,
   lineStartOf,
   spansKeptBreaks,
-  findLineSeparators,
-  leavingOutChangesLineRule,
+  separatorsDecideLineRule,
 } from "./kept-lines.ts"
 import { takesSpaceAtLineEnd } from "./gap.ts"
 import type { Source } from "./source.ts"
@@ -121,7 +120,7 @@ export function layoutQuadrantStatement(
       : [],
   )
   const words = wordStarts(statement)
-  const keepsSeparators = keepsEdgeSeparators(source, statement)
+  const keepsSeparators = separatorsDecideLineRule(source, statement.range[0])
   const rules = statementRules(source, statement)
   const styledAtoms = atoms.flatMap((atom) => {
     if (styleStarts.has(atom.start)) return splitStyleAtom(source, atom, rules)
@@ -169,50 +168,6 @@ function wordStarts(statement: QuadrantStatement): ReadonlySet<number> {
     default:
       return new Set()
   }
-}
-
-/**
- * Whether the U+2028 and U+2029 at the ends of the texts and the names of a
- * statement stay: the ones at all those ends are left out together, so the line
- * rule is asked about them together.
- */
-function keepsEdgeSeparators(
-  source: Source,
-  statement: QuadrantStatement,
-): boolean {
-  const ends = new Set<number>()
-  for (const start of wordStarts(statement)) {
-    const word = wordRangeAt(statement, start)
-    const printed = findPrintedWordRanges(
-      source,
-      ...word,
-      isTextBeforeLoneArrow(statement, start),
-      false,
-    )
-    if (printed === null) continue
-    const [from, to] = printed.word
-    for (const offset of findLineSeparators(source, word[0], from))
-      ends.add(offset)
-    for (const offset of findLineSeparators(source, to, word[1]))
-      ends.add(offset)
-  }
-  return leavingOutChangesLineRule(source, ends)
-}
-
-/** The range of the text or the name of `statement` that starts at `start`. */
-function wordRangeAt(statement: QuadrantStatement, start: number): Range {
-  const word =
-    statement.type === "QuadrantAxisStatement"
-      ? [statement.start, statement.end].find(
-          (node) => node?.range[0] === start,
-        )
-      : statement.type === "QuadrantPointStatement"
-        ? statement.name
-        : statement.type === "QuadrantQuadrantStatement"
-          ? statement.text
-          : null
-  if (!word) throw new Error("prettier-plugin-mmd: no word starts there")
-  return word.range
 }
 
 /**
@@ -585,7 +540,7 @@ export function findQuadrantPrintedEnd(
     word.range[0],
     end,
     false,
-    keepsEdgeSeparators(source, statement),
+    separatorsDecideLineRule(source, statement.range[0]),
   )
   if (ranges === null) return end
   return (ranges.trailing.at(-1) ?? ranges.word)[1]

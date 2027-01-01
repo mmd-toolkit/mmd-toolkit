@@ -36,8 +36,7 @@ import {
   keepsLineSemicolons,
   holdsOwnSemicolonIn,
   findLineSeparators,
-  keepsGapSeparators,
-  leavingOutChangesLineRule,
+  separatorsDecideLineRule,
   keepsTrailingLineSeparators,
   lineEndOf,
   lineStartOf,
@@ -89,7 +88,6 @@ import {
   isSpaceOrTab,
   skipBlanks,
   isLineSeparator,
-  findDirectiveRangesBetween,
   isWhitespace,
 } from "./source.ts"
 import { trimBlanksEnd } from "./padded-text.ts"
@@ -805,6 +803,16 @@ export function printBlock<Statement extends Positioned>(
   function keptInlineGapEnd(start: number, end: number): number {
     const own = rules.keptInlineGapEnd?.(start, end)
     if (own !== undefined && own > start) return own
+    // A layout without its own rule for the gaps of a line keeps the U+2028
+    // and U+2029 that the line rule needs.
+    if (rules.keptInlineGapEnd === undefined) {
+      const [separator] = findLineSeparators(source, start, end)
+      if (
+        separator !== undefined &&
+        separatorsDecideLineRule(source, separator)
+      )
+        return end
+    }
     return rules.joiningRegionsPrintedAsWritten === true
       ? findJoiningRegionEndInLine(source, start, end)
       : (own ?? start)
@@ -2358,7 +2366,8 @@ export function printBlock<Statement extends Positioned>(
   function keepsWrittenTail(from: number, to: number): boolean {
     // The tail of a directive is printed again, with a space for a U+2028.
     return (
-      leavingOutChangesLineRule(source, findLineSeparators(source, from, to)) ||
+      (findLineSeparators(source, from, to).size > 0 &&
+        separatorsDecideLineRule(source, from)) ||
       (rules.dropsTrailingLineSeparators !== true &&
         keepsTrailingLineSeparators(source, from, to))
     )
@@ -3033,15 +3042,6 @@ export function printInlineGap(
       !place.atLineEnd
       ? " "
       : ""
-  // A gap with a directive is printed without its U+2028 and U+2029. Another
-  // gap asks the line rule itself (`printsSeparatorGapAsSpaces`).
-  const [separator] = findLineSeparators(source, start, end)
-  if (
-    separator !== undefined &&
-    findDirectiveRangesBetween(source, start, end).length > 0 &&
-    keepsGapSeparators(source, separator)
-  )
-    return printAsWritten(source, start, end)
   const run = readInlineRun(
     source,
     start,

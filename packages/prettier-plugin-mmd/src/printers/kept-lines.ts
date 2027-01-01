@@ -6193,7 +6193,7 @@ export function joiningChangesIgnoredSemicolon(
   keeps: (lineFeed: number) => boolean = () => false,
   dropped: ReadonlySet<number> = new Set(),
 ): boolean {
-  if (dropped.size === 0 && !spansLines(source, start, end)) return false
+  if (!spansLines(source, start, end)) return false
   const segments: ReadableSegment[] = []
   // The segments after a line break that stays.
   const afterKeptBreaks = new Set<number>()
@@ -9491,21 +9491,29 @@ const lineRuleDecisions = new WeakMap<
   SeparatorLineRules,
   Map<string, boolean>
 >()
-/** The ranges of the description blocks of each flowchart, in source order. */
-const descriptionBlocksBySource = new WeakMap<Source, readonly Range[]>()
+/** The ranges of the nodes of one type of each source, in source order. */
+const nodeRangesBySource = new WeakMap<Source, Map<string, readonly Range[]>>()
 
 /** Whether `offset` stands inside a description block of a flowchart. */
-function isInsideDescriptionBlock(source: Source, offset: number): boolean {
-  let blocks = descriptionBlocksBySource.get(source)
-  if (blocks === undefined) {
-    blocks = findNodes(
-      source.root,
-      (node) => node.type === "FlowchartAccDescrBlockStatement",
-    ).map((node) => node.range)
-    descriptionBlocksBySource.set(source, blocks)
+function isInsideNodeOfType(
+  source: Source,
+  offset: number,
+  type: "ErAttribute" | "FlowchartAccDescrBlockStatement",
+): boolean {
+  let byType = nodeRangesBySource.get(source)
+  if (byType === undefined) {
+    byType = new Map()
+    nodeRangesBySource.set(source, byType)
   }
-  // Description blocks do not nest.
-  const next = findFirstIndex(blocks, ([start]) => start >= offset)
+  let blocks = byType.get(type)
+  if (blocks === undefined) {
+    blocks = findNodes(source.root, (node) => node.type === type).map(
+      (node) => node.range,
+    )
+    byType.set(type, blocks)
+  }
+  // Neither kind of node nests.
+  const next = findFirstIndex(blocks, ([start]) => start > offset)
   return next > 0 && offset < blocks[next - 1][1]
 }
 
@@ -9616,62 +9624,6 @@ function canTakeSemicolonByWord(text: string, word: string): boolean {
   return colon !== -1 && colon < text.lastIndexOf("#", text.lastIndexOf(";"))
 }
 
-/**
- * Whether leaving out the U+2028 and U+2029 at `dropped`, all of the text
- * `within` (their line by default), and adding a space before each offset of
- * `spaced`, changes which `;` the line rule ignores: the line is read as it is
- * printed (`joiningChangesIgnoredSemicolon`). A route of the printer that
- * leaves out such characters asks here with all that it leaves out of the line,
- * since one that stays can part what another would join.
- */
-export function leavingOutChangesLineRule(
-  source: Source,
-  dropped: ReadonlySet<number>,
-  spaced: ReadonlySet<number> = new Set(),
-  within?: Range,
-): boolean {
-  const [first] = dropped
-  if (first === undefined) return false
-  const [start, end] = within ?? [
-    lineStartOf(source, first),
-    lineEndOf(source, first),
-  ]
-  return joiningChangesIgnoredSemicolon(
-    source,
-    start,
-    end,
-    spaced,
-    new Set(),
-    () => false,
-    dropped,
-  )
-}
-
-const keptGapLinesBySource = new WeakMap<Source, Map<number, boolean>>()
-
-/**
- * Whether the gaps of the line of `offset` keep their U+2028 and U+2029 for the
- * line rule (`leavingOutChangesLineRule`). They are left out together, so the
- * rule is asked once for the line, about all of them.
- */
-export function keepsGapSeparators(source: Source, offset: number): boolean {
-  const start = lineStartOf(source, offset)
-  let lines = keptGapLinesBySource.get(source)
-  if (lines === undefined) {
-    lines = new Map()
-    keptGapLinesBySource.set(source, lines)
-  }
-  let keeps = lines.get(start)
-  if (keeps === undefined) {
-    const inGaps = [
-      ...findLineSeparators(source, start, lineEndOf(source, offset)),
-    ].filter((at) => !isInsideToken(source, at))
-    keeps = leavingOutChangesLineRule(source, new Set(inGaps))
-    lines.set(start, keeps)
-  }
-  return keeps
-}
-
 /** The offsets of the U+2028 and U+2029 from `from` to `to`. */
 export function findLineSeparators(
   source: Source,
@@ -9696,7 +9648,7 @@ export function findLineSeparators(
  * and the other diagrams, and a gap inside a description block of a flowchart,
  * whose text is not split at a `;`, also keep the gap if reading the parts it
  * separates as one line changes what the rule does (see
- * `joiningChangesLineRuleReading`; docs/sequence.md, Line separators).
+ * `leavingOutChangesLineRule`; docs/sequence.md, Line separators).
  * Eventmodeling and treemap diagrams ask it of each character on the printed
  * statement (see `findLineRuleSeparators`).
  */
@@ -9843,31 +9795,6 @@ function decisionsOf(rules: SeparatorLineRules): Map<string, boolean> {
 }
 
 /**
- * Whether the line rule has the segments read differently once they are joined
- * into one line, with a space or with nothing: it ignores other `;` than in the
- * segments on their own, or the line without the ignored `;` holds a direction,
- * which takes the line from its start.
- */
-function joiningChangesLineRuleReading(
-  source: Source,
-  segments: readonly ReadableSegment[],
-): boolean {
-  const alone = ignoredSemicolonsIn(segments)
-  const rule = directionLineRules.get(source.root.body.type)
-  return (["", " "] as const).some((joint) => {
-    const joined = joinSegments(segments, joint)
-    const ignored = ignoredSemicolonsIn([joined])
-    if (
-      ignored.length !== alone.length ||
-      ignored.some((offset, index) => offset !== alone[index])
-    )
-      return true
-    if (rule === undefined || ignored.length === 0) return false
-    return holdsDirectionIn(withoutOffsets(joined, new Set(ignored)).text, rule)
-  })
-}
-
-/**
  * Whether `text` holds what the direction line of `rule` reads: `direction`,
  * whitespace, and a value.
  */
@@ -9894,6 +9821,198 @@ function holdsDirectionIn(
   return false
 }
 
+const statementLinesBySource = new WeakMap<Source, readonly Range[]>()
+
+/** The last of `spans`, in source order, that starts before `offset`. */
+function lastStatementFrom(
+  spans: readonly Range[],
+  offset: number,
+): Range | undefined {
+  return spans[findFirstIndex(spans, ([from]) => from >= offset) - 1]
+}
+
+/**
+ * The line of `offset` as it is printed at its longest: the written line, with
+ * the lines that a statement which holds no statement spans.
+ */
+function writtenLineOf(
+  source: Source,
+  offset: number,
+): { readonly first: number; readonly end: number } {
+  let spans = statementLinesBySource.get(source)
+  if (spans === undefined) {
+    const statements: Node[] = []
+    walk(source.root.body, (node) => {
+      if (node.type.endsWith("Statement")) statements.push(node)
+    })
+    statements.sort((a, b) => a.range[0] - b.range[0])
+    spans = statements.flatMap(({ range }, index): Range[] => {
+      const next = statements[index + 1]
+      const text = source.text.slice(...range).trimEnd()
+      // A statement that holds another, as a block does, joins no lines here,
+      // and the lines of a description block stay apart.
+      // The line break at the end is left out, so that the last character of
+      // the range stands on the last line of the statement.
+      return (next !== undefined && next.range[0] < range[1]) ||
+        statements[index].type.endsWith("AccDescrBlockStatement") ||
+        !text.trim().includes("\n")
+        ? []
+        : [[range[0], range[0] + text.length]]
+    })
+    statementLinesBySource.set(source, spans)
+  }
+  let first = lineStartOf(source, offset)
+  let end = lineEndOf(source, offset)
+  for (;;) {
+    const before = lastStatementFrom(spans, first)
+    if (before === undefined || before[1] <= first) break
+    first = lineStartOf(source, before[0])
+  }
+  for (;;) {
+    const within = lastStatementFrom(spans, end)
+    if (within === undefined || within[1] <= end) break
+    end = lineEndOf(source, within[1] - 1)
+  }
+  return { first, end }
+}
+
+/**
+ * Whether leaving out all the U+2028 and U+2029 of a line that no other rule
+ * keeps can let the line rule ignore another `;` of it (common.md, The `style`
+ * and `classDef` lines). Spaces and tabs are not counted, since the formatter
+ * adds and removes them between a `:` and a `#`: the answer is then the same
+ * for the written line and for the printed one.
+ */
+function leavingOutChangesLineRule(
+  source: Source,
+  segments: readonly ReadableSegment[],
+): boolean {
+  const alone = segments.map((segment) =>
+    withoutBlanks(source, withoutEndingSeparators(source, segment)),
+  )
+  const runs: ReadableSegment[][] = []
+  let isJoined = false
+  for (const [index, segment] of alone.entries()) {
+    const run = runs.at(-1)
+    if (isJoined && run !== undefined) run.push(segment)
+    else runs.push([segment])
+    const { separator } = segments[index]
+    isJoined = separator !== undefined && canLeaveOut(source, separator)
+  }
+  const parts = runs.map((run) => joinSegments(run, ""))
+  const before = ignoredSemicolonsIn(alone)
+  const after = ignoredSemicolonsIn(parts)
+  if (
+    after.length !== before.length ||
+    after.some((offset, index) => offset !== before[index])
+  )
+    return true
+  // A direction line takes its line from the start, and a U+2028 or U+2029
+  // starts one for it: leaving that out, where the line rule has ignored a `;`,
+  // would take the text before. An ER attribute block is not read for one.
+  const rule = directionLineRules.get(source.root.body.type)
+  if (rule === undefined || after.length === 0) return false
+  const ignored = new Set(after)
+
+  /** Whether `some`, joined and without the ignored `;`, holds a direction. */
+  function holds(some: readonly ReadableSegment[]): boolean {
+    const { text } = withoutOffsets(joinSegments(some, " "), ignored)
+    return holdsDirectionIn(text, rule!)
+  }
+
+  const read = segments.filter(
+    ({ offsets }) => !isInsideNodeOfType(source, offsets[0], "ErAttribute"),
+  )
+  // A line whose first part is a direction line already takes the rest.
+  return !holds(read.slice(0, 1)) && holds(read.slice(1))
+}
+
+/** Whether `token` is a `;` of the structure, and not one of a text. */
+function isSeparatorToken(token: Token | undefined): boolean {
+  return token?.type === "Punctuator" && token.value === ";"
+}
+
+/**
+ * The segment without a `;` that ends a statement and the written line, and
+ * that the line rule does not ignore now: mermaid.js reads the statement alike
+ * whether the rule takes it or it ends the statement.
+ */
+function withoutEndingSeparators(
+  source: Source,
+  segment: ReadableSegment,
+): ReadableSegment {
+  const ending = new Set(
+    segment.offsets.filter(
+      (offset) =>
+        offset >= 0 &&
+        (isSeparatorToken(findCoveringToken(source, offset)) ||
+          styleSemicolonsOf(source).terminators.has(offset)) &&
+        !source.ignoredSemicolons.has(offset) &&
+        source.text.slice(offset + 1, lineEndOf(source, offset)).trim() === "",
+    ),
+  )
+  return withoutOffsets(segment, ending)
+}
+
+/**
+ * The segment without the whitespace that the formatter can add or take away:
+ * all but that between two words and that inside a string.
+ */
+function withoutBlanks(
+  source: Source,
+  { text, offsets, separator }: ReadableSegment,
+): ReadableSegment {
+  const dropped = new Set<number>()
+  for (let from = 0; from < text.length; from++) {
+    if (text[from].trim() !== "") continue
+    let to = from + 1
+    while (to < text.length && text[to].trim() === "") to++
+    if (
+      !isWordCharacter(text.charAt(from - 1)) ||
+      !isWordCharacter(text.charAt(to))
+    ) {
+      for (let at = from; at < to; at++)
+        if (offsets[at] >= 0 && !isInString(source, offsets[at]))
+          dropped.add(offsets[at])
+    }
+    from = to - 1
+  }
+  return withoutOffsets({ text, offsets, separator }, dropped)
+}
+
+/**
+ * Whether some layout can leave out the U+2028 or U+2029 at `offset`: one at an
+ * end of a token that is no string, or one of a gap that no rule but the line
+ * rule keeps.
+ */
+function canLeaveOut(source: Source, offset: number): boolean {
+  if (isInString(source, offset)) return false
+  const token = findCoveringToken(source, offset)
+  if (token !== undefined) {
+    const [start, end] = token.range
+    return (
+      source.text.slice(start, offset + 1).trim() === "" ||
+      source.text.slice(offset, end).trim() === ""
+    )
+  }
+  let from = offset
+  while (from > 0 && isWhitespace(source.text[from - 1])) from--
+  let to = offset + 1
+  while (to < source.text.length && isWhitespace(source.text[to])) to++
+  return (
+    findDirectiveRangesBetween(source, from, to + 1).length > 0 ||
+    // The other rules of `printsSeparatorGapOnLine` read the kept lines, which
+    // ask this question. Merging across a gap that they keep only keeps more.
+    (isSeparatorGapReadAsSpaces(
+      source,
+      from,
+      to,
+      judgedFirstAfterGap(source, to),
+    ) &&
+      !isInsideStyleRuleStretch(source, from, to))
+  )
+}
+
 /** `separatorsDecideLineRule` with the lines and statements of `rules`. */
 function readsSegmentsForLineRule(
   source: Source,
@@ -9903,9 +10022,15 @@ function readsSegmentsForLineRule(
 ): boolean {
   const decisions = decisionsOf(rules)
   const { kept, statements } = rules
-  const line = printedLineOf(source, offset, rules, closings)
   const isGraph = statements === undefined && kept?.splitClosings !== undefined
-  const readsLineWhole = !isGraph || isInsideDescriptionBlock(source, offset)
+  const line =
+    isGraph || source.root.body.type === "AgentflowDiagram"
+      ? printedLineOf(source, offset, rules, closings)
+      : // A `;` that the printer drops is not one to keep.
+        { ...writtenLineOf(source, offset), semicolons: "separate" as const }
+  const readsLineWhole =
+    !isGraph ||
+    isInsideNodeOfType(source, offset, "FlowchartAccDescrBlockStatement")
   const key = `${line.first}:${line.end}:${readsLineWhole}`
   let decides = decisions.get(key)
   if (decides === undefined) {
@@ -9919,7 +10044,7 @@ function readsSegmentsForLineRule(
       (((isGraph || source.root.body.type === "AgentflowDiagram") &&
         (kept?.joined.has(written) || kept?.verbatim.has(written)) &&
         styleRuleStretch(text, text.lastIndexOf(";")) !== undefined) ||
-        (readsLineWhole && joiningChangesLineRuleReading(source, segments)))
+        (readsLineWhole && leavingOutChangesLineRule(source, segments)))
     decisions.set(key, decides)
   }
   return decides

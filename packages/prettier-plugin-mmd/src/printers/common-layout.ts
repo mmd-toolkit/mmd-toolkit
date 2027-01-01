@@ -78,13 +78,12 @@ import {
   blockSemicolonEndedTextEdits,
 } from "./text-runs.ts"
 import { singleTabTextSlots } from "./text-slots.ts"
-import { minOf } from "./collections.ts"
 import {
   findSeparatorBeforeLastComment,
   findValueLineEnd,
   gapKeepsLineBreak,
   findLineSeparators,
-  leavingOutChangesLineRule,
+  separatorsDecideLineRule,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
@@ -489,9 +488,11 @@ export function layoutCommonLine(
       textStart++
     const leading = findLineSeparators(source, valueStart, textStart)
     // The U+2028 and U+2029 that the line rule needs stay, from the first one.
-    valueStart = leavingOutChangesLineRule(source, leading)
-      ? minOf([...leading])
-      : textStart
+    const [separator] = leading
+    valueStart =
+      separator !== undefined && separatorsDecideLineRule(source, separator)
+        ? separator
+        : textStart
     // A `%%` right after the value of an `accTitle` is a comment to the
     // pinned grammar and the end of the title to the later versions, and a part
     // of the title to the oldest version that counts, which shows the title as

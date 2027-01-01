@@ -49,7 +49,7 @@ import {
   joiningChangesIgnoredSemicolon,
   holdsIgnoredSemicolon,
   findLineSeparators,
-  leavingOutChangesLineRule,
+  separatorsDecideLineRule,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Source, Trivia } from "./source.ts"
@@ -795,11 +795,18 @@ export function styleListEdits(
     dropsGapBeforeFirstColon = false,
     formatsBesideDirectiveOrSemicolon = false,
     readsSeparators = false,
-    trimsSeparators = false,
+    trimsSeparators: mayTrimSeparators = false,
   } = use
   const styles = statement.styles.filter((style) => style !== null)
   const first = styles.at(0)
   const last = styles.at(-1)
+  // The U+2028 and U+2029 stay where the line rule needs them.
+  const trimsSeparators =
+    mayTrimSeparators &&
+    !(
+      findLineSeparators(source, ...statement.range).size > 0 &&
+      separatorsDecideLineRule(source, statement.range[0])
+    )
   if (
     styles.length !== statement.styles.length ||
     first === undefined ||
@@ -986,32 +993,7 @@ export function styleListEdits(
       appendItems(edits, blankValueEdits(source, from, end))
     }
   }
-  // Where what the edits leave out and add would change which `;` the line rule
-  // ignores, the U+2028 and U+2029 stay.
-  return trimsSeparators && editsChangeLineRule(source, edits, statement.range)
-    ? styleListEdits(
-        source,
-        statement,
-        { ...use, trimsSeparators: false },
-        ownLines,
-      )
-    : edits
-}
-
-/** `leavingOutChangesLineRule` for the U+2028 and U+2029 that `edits` remove. */
-function editsChangeLineRule(
-  source: Source,
-  edits: readonly TextEdit[],
-  statement: Range,
-): boolean {
-  const dropped = new Set<number>()
-  const spaced = new Set<number>()
-  for (const { range, replacement } of edits) {
-    for (const offset of findLineSeparators(source, ...range))
-      dropped.add(offset)
-    if (replacement.endsWith(" ")) spaced.add(range[1])
-  }
-  return leavingOutChangesLineRule(source, dropped, spaced, statement)
+  return edits
 }
 
 /**

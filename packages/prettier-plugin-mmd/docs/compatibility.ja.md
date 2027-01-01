@@ -20543,18 +20543,29 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 [test: block: U+2028 before a line break between a node and a link keeps the lines]
 [test: state: U+2028 before a line break before a transition arrow keeps the lines]
 [test: gantt: U+2028 before a line break after href keeps the lines]
-[test: class: U+2028 before the dot of a name leaves the line break of call arguments]
 [test: class: U+2028 before a backquoted name leaves the line break of call arguments]
-[test: class: U+2028 between a dot and a name that keeps its backquotes leaves the line break of call arguments]
 
-整形が行から落とす U+2028 と U+2029 は、
-落とすと行の規則が無視する `;` が変わる所では残ります。
-行をつながない所でも同じで、ディレクティブの前、`accDescr:` の後、
+整形は 1 行ごとに 1 度、
+別の規則が残すものを除く U+2028 と U+2029 を全部落とすと、
+行の規則が別の `;` を無視しうるかを調べます。
+無視しうる場合は、その全部を残します。
+行をつながない所でも同じで、ディレクティブの前、2 つの文の間、`accDescr:` の後、
 `classDef` のコンマの横、quadrant chart のテキストと名前の端が当たります。
-行は、整形が足す空白を入れた、印字する形で読みます。
-1 行のすき間にあるものと、1 文のテキストと名前の端にあるものは、
-まとめて残すか落とします。
+行のほかの部分は、いつもどおり整形します。
+空白とタブは数えません。
+整形は `:` と `#` の間にそれらを足したり詰めたりするためです。
+こうすると、書かれた行と印字した行で答えが同じになり、
+1 回目に残したものは 2 回目も残ります。
+そのため、整形が足す空白があれば `;` が残る所でも、U+2028 は残ります。
+`A->>B:#x;` の `:` の後に足す空白が、その例です。
 
+[test: class: U+2028 before the dot of a name stays on the joined line of call arguments]
+[test: class: U+2028 between a dot and a name that keeps its backquotes stays on the joined line of call arguments]
+[test: quadrant: the U+2028 of two statements of a line stay]
+[test: quadrant: the U+2028 of a word end and of a gap stay]
+[test: sequence: U+2028 stays where an added space would keep the `;`]
+[test: sequence: U+2028 stays before a text that ends with a `;` of its own]
+[test: sequence: the U+2028 of two gaps stay]
 [test: radar: U+2028 after `accDescr:` stays on a style line]
 [test: er: U+2028 before a directive that ends an attribute block]
 [test: block: U+2028 before a directive that ends a block]
@@ -20564,7 +20575,7 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 [test: quadrant: a U+2029 inside a word parts the line, so the U+2028 before the arrow goes]
 [test: radar: a U+2029 inside a value parts the line, so the U+2028 before it goes]
 [test: block: U+2028 before the comma of a classDef value with two colons stays]
-[test: block: the space after a colon of a classDef lets the U+2028 before the comma go]
+[test: block: the space after a colon of a classDef does not let the U+2028 before the comma go]
 [test: sequence: U+2028 before a directive between two statements stays]
 
 そこで整形は、規則が読む行について 2 つを保ちます。

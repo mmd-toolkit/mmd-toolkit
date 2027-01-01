@@ -11612,14 +11612,14 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\ufeff;\n",
   ],
   [
-    "U+2028 before a comma in a class definition that a line break joins, the color before it is printed in lower case",
+    "U+2028 before a comma in a class definition that a line break joins stays where the line rule needs it, the color before it is printed in lower case",
     "block-beta\na\nclassDef c \nfill:#F00\u2028,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c fill: #f00, stroke: #ABC;\n",
+    "block-beta\n  a\n  classDef c fill:#f00\u2028,stroke:#ABC;\n",
   ],
   [
-    "U+2029 before a comma in a class definition that a line break joins, the color before it is printed in lower case",
+    "U+2029 before a comma in a class definition that a line break joins stays where the line rule needs it, the color before it is printed in lower case",
     "block-beta\na\nclassDef c \nfill:#F00\u2029,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c fill: #f00, stroke: #ABC;\n",
+    "block-beta\n  a\n  classDef c fill:#f00\u2029,stroke:#ABC;\n",
   ],
   [
     "a color that a semicolon that the line rule keeps touches in a class definition of one line stays as written",
@@ -58397,8 +58397,8 @@ describe("a direction line that starts with %% after another statement on its li
     ],
     [
       "ER: keeps a direction line that starts with %% where an ignored `;` keeps the U+2028 of the line before",
-      "erDiagram\ndirection LR\u2028[direction TB] style a:#x;\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
-      "erDiagram\n  direction LR\u2028[direction TB] style a:#x;\n  accDescr {\n    a} %% direction TB\n  A ||--o{ B : x\n",
+      "erDiagram\ndirection LR\u2028[direction TB] style\u2028a:#x;\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
+      "erDiagram\n  direction LR [direction TB] style\u2028a:#x;\n  accDescr: a\n  %% direction TB\n  A ||--o{ B : x\n",
     ],
     [
       "ER: keeps a direction line that starts with %% where the value of the line before stands on another line",
@@ -61020,9 +61020,9 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       "stateDiagram-v2\n  mystyle \u2028\n    --> B : :#x;\n",
     ],
     [
-      "class: U+2028 before the dot of a name leaves the line break of call arguments",
+      "class: U+2028 before the dot of a name stays on the joined line of call arguments",
       'classDiagram\nclick mystyle\u2028.X call cb(\n":#x;")\n',
-      'classDiagram\n  click mystyle.X call cb(\n":#x;")\n',
+      'classDiagram\n  click mystyle\u2028.X call cb(":#x;")\n',
     ],
     [
       "class: U+2028 before a backquoted name leaves the line break of call arguments",
@@ -61030,9 +61030,9 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       'classDiagram\n  click mystyle X call cb(\n":#x;")\n',
     ],
     [
-      "class: U+2028 between a dot and a name that keeps its backquotes leaves the line break of call arguments",
+      "class: U+2028 between a dot and a name that keeps its backquotes stays on the joined line of call arguments",
       'classDiagram\nclick mystyle.\u2028`a b` call cb(\n":#x;")\n',
-      'classDiagram\n  click mystyle.`a b` call cb(\n":#x;")\n',
+      'classDiagram\n  click mystyle.\u2028`a b` call cb(":#x;")\n',
     ],
     [
       "quadrant: U+2028 before a text that the line rule needs stays",
@@ -61060,14 +61060,39 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       "block-beta\n  classDef A x:v\u2028,b::#y;\n",
     ],
     [
-      "block: the space after a colon of a classDef lets the U+2028 before the comma go",
+      "block: the space after a colon of a classDef does not let the U+2028 before the comma go",
       "block-beta\nclassDef\nA x:v\u2028,b:#y;z\n",
-      "block-beta\n  classDef A x: v, b: #y;z\n",
+      "block-beta\n  classDef A x:v\u2028,b:#y;z\n",
     ],
     [
       "sequence: U+2028 before a directive between two statements stays",
       "sequenceDiagram\nparticipant style; \u2028%%{init: {}}%% A->>B::#x;\n",
       "sequenceDiagram\n  participant style; \u2028%%{init: {}}%% A ->> B: :#x;\n",
+    ],
+    [
+      "quadrant: the U+2028 of two statements of a line stay",
+      'quadrantChart\nx-axis style\u2028; y-axis A\u2028--> ":#x;"\n',
+      'quadrantChart\n  x-axis style\u2028; y-axis A\u2028 --> ":#x;"\n',
+    ],
+    [
+      "quadrant: the U+2028 of a word end and of a gap stay",
+      'quadrantChart\nx-axis style\u2028--> R; quadrant-1 "a"\u2028; ":#x;": [0.2,0.3]\n',
+      'quadrantChart\n  x-axis style\u2028 --> R; quadrant-1 "a"\u2028; ":#x;": [0.2, 0.3]\n',
+    ],
+    [
+      "sequence: U+2028 stays where an added space would keep the `;`",
+      "sequenceDiagram\nparticipant style; \u2028%%{init: {}}%% A->>B:#x;\n",
+      "sequenceDiagram\n  participant style; \u2028%%{init: {}}%% A ->> B: #x;\n",
+    ],
+    [
+      "sequence: U+2028 stays before a text that ends with a `;` of its own",
+      "sequenceDiagram\nstyle->>B: #35;;\u2028accDescr: :#x%%{init: {}}%%;\n",
+      "sequenceDiagram\n  style ->> B: #35;;\u2028accDescr: :#x%%{init: {}}%%;\n",
+    ],
+    [
+      "sequence: the U+2028 of two gaps stay",
+      "sequenceDiagram\nparticipant style;\u2028participant B;\u2028A->>B::#x;\n",
+      "sequenceDiagram\n  participant style;\u2028participant B;\u2028A ->> B: :#x;\n",
     ],
     [
       "block: U+2028 before the comma of a classDef stays on a joined line",
