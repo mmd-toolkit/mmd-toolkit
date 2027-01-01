@@ -61155,6 +61155,21 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       "block-beta\n  classDef A x: v\u2028, b:hover#y{fill:red;}\n",
     ],
     [
+      "block: a `style` line that holds a `;` keeps its styles as written, so the U+2028 stays",
+      "block-beta\n  A\n  style A\u2028fill:#f00;x\n",
+      "block-beta\n  A\n  style A\u2028fill:#f00;x\n",
+    ],
+    [
+      "class: a `classDef` line that holds a `;` keeps its styles as written, so the U+2028 stays",
+      "classDiagram\n  classDef c\u2028fill:#f00;x\n",
+      "classDiagram\n  classDef c\u2028fill:#f00;x\n",
+    ],
+    [
+      "class: a `style` line that holds a `;` keeps its styles as written, so the U+2028 stays",
+      "classDiagram\n  style c\u2028fill:#f00;x\n",
+      "classDiagram\n  style c\u2028fill:#f00;x\n",
+    ],
+    [
       "sequence: U+2028 before a directive that ends a loop",
       "sequenceDiagram\nloop x\nparticipant style; \u2028%%{init: {}}%% end A->>B::#x;\n",
       "sequenceDiagram\n  loop x\n    participant style; \u2028%%{init: {}}%% end A ->> B: :#x;\n",

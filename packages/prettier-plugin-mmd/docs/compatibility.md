@@ -20432,16 +20432,21 @@ colon of a key of a style, is read as the formatter prints it, and all other
 whitespace as written, also beside the `:` of a selector: only whitespace
 between a `:` and a `#` changes what the rule ignores, and the formatter adds or
 removes it only there. A part of a line whose `;` the rule ignores already is
-read as written, since the formatter keeps that whitespace there. The answer is
-then the same for the written line and the printed one, so a second formatting
-keeps what the first kept.
+read as written, since the formatter keeps that whitespace there. So are the
+styles of a statement whose first line holds a `;` that the formatter keeps,
+since they stay as written. The answer is then the same for the written line and
+the printed one, so a second formatting keeps what the first kept.
 
 [test: block: the `:` of a selector of a classDef is read as written, so the
 U+2028 stays] [test: sequence: U+2028 before a directive goes where the added
 space keeps the `;`] [test: block: the space after a colon of a classDef lets
 the U+2028 before the comma go] [test: sequence: a U+00A0 parts a `:` from a `#`
-as written, so the U+2028 goes] [test: sequence: a part whose `;` the rule
-ignores keeps its colon as written, so the U+2028 stays]
+as written, so the U+2028 goes] [test: block: a `style` line that holds a `;`
+keeps its styles as written, so the U+2028 stays] [test: class: a `classDef`
+line that holds a `;` keeps its styles as written, so the U+2028 stays] [test:
+class: a `style` line that holds a `;` keeps its styles as written, so the
+U+2028 stays] [test: sequence: a part whose `;` the rule ignores keeps its colon
+as written, so the U+2028 stays]
 
 Formatting therefore keeps two things of a line that the rule reads: whether
 whitespace stands between the `:` and the `#`, though not how much of it, and

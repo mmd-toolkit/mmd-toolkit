@@ -20588,6 +20588,8 @@ radar と cynefin は文を 1 つずつ別の行に置きますが、
 整形がそこに空白を足すか取るのは、これらのコロンの後だけだからです。
 行のうち規則がすでに `;` を無視している部分は、書かれたとおりに読みます。
 整形はそこの空白を保つためです。
+先頭の行に整形が残す `;` がある文のスタイルも、書かれたまま出すので、
+書かれたとおりに読みます。
 こうすると、書かれた行と印字した行で答えが同じになり、
 1 回目に残したものは 2 回目も残ります。
 
@@ -20595,6 +20597,9 @@ radar と cynefin は文を 1 つずつ別の行に置きますが、
 [test: sequence: U+2028 before a directive goes where the added space keeps the `;`]
 [test: block: the space after a colon of a classDef lets the U+2028 before the comma go]
 [test: sequence: a U+00A0 parts a `:` from a `#` as written, so the U+2028 goes]
+[test: block: a `style` line that holds a `;` keeps its styles as written, so the U+2028 stays]
+[test: class: a `classDef` line that holds a `;` keeps its styles as written, so the U+2028 stays]
+[test: class: a `style` line that holds a `;` keeps its styles as written, so the U+2028 stays]
 [test: sequence: a part whose `;` the rule ignores keeps its colon as written, so the U+2028 stays]
 
 そこで整形は、規則が読む行について 2 つを保ちます。

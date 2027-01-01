@@ -9908,7 +9908,9 @@ const statementTypesThatReadRules = new Set([
  * The colons of the syntax, each with the whitespace that the formatter prints
  * after it: one space, but none beside a side of an architecture edge
  * (docs/printed-form.md, The whitespace beside a mark). The width of a block
- * is left out, since mermaid.js reads no whitespace there.
+ * is left out, since mermaid.js reads no whitespace there. So are the styles of
+ * a statement that stay as written for a `;` of its line: the same question as
+ * `styleUnitsCanCompact` asks, here of the line as written.
  */
 const findPrintedColonGaps = readOnce((source: Source) => {
   const gaps = new Map<number, "" | " ">()
@@ -9922,6 +9924,10 @@ const findPrintedColonGaps = readOnce((source: Source) => {
       isInsideNodeOfType(source, at, "ArchitectureEdgeStatement") ? "" : " ",
     )
   }
+  const writtenLinesWithOwnSemicolons = findLinesWithOwnSemicolons(source, {
+    ignored: source.ignoredSemicolons,
+    endOf: (offset) => lineEndOf(source, offset),
+  })
   // The tree holds a style whole, with the colon of its key. Where the styles
   // can be a rule, the whitespace after the `:` of a selector stays as written
   // (see `readStyles`).
@@ -9930,7 +9936,11 @@ const findPrintedColonGaps = readOnce((source: Source) => {
     const styles = (node.styles as readonly (Node | null)[]).filter(
       (style) => style !== null,
     )
-    if (styles.length === 0) return
+    if (
+      styles.length === 0 ||
+      writtenLinesWithOwnSemicolons.has(lineStartOf(source, node.range[0]))
+    )
+      return
     const colons = statementTypesThatReadRules.has(node.type)
       ? readStyles(source, styles[0].range[0], styles.at(-1)!.range[1])
           .filter((reading) => reading.role === "declaration")
