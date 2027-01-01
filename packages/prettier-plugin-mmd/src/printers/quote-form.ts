@@ -34,6 +34,7 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   isAfterUnclosedDirective,
   findCommentAfter,
+  findFormsKeepingLines,
   holdsJoiningRegion,
   isFollowedByComment,
   printsSeparatorGapAsSpaces,
@@ -1291,7 +1292,7 @@ interface ClassContextKeyword {
    * Whether what follows the name makes the word the keyword, where only some
    * text does: `after` is the rest of the line after the name.
    */
-  readonly isReadBefore?: (after: string, node: ClassName) => boolean
+  readonly isReadBefore?: (after: string) => boolean
 }
 
 /** A keyword that only the statement context reads, whatever follows. */
@@ -1324,15 +1325,13 @@ const classContextKeywords: ReadonlyMap<string, ClassContextKeyword> = new Map<
     },
   ],
   // The statement context, rule 10: before whitespace. The word is taken for
-  // the keyword wherever no `~` touches the printed name: the printer puts no
-  // space before the `~` of a generic type, and keeps what is written before
-  // two `~` with nothing between them (docs/class.md, Generic types).
+  // the keyword unless the name has a generic type, before whose first `~` the
+  // printer puts no space (docs/class.md, Generic types).
   [
     "call",
     {
       contexts: ["statement"],
-      isReadBefore: (after, node) =>
-        node.generic === null && !after.startsWith("~"),
+      isReadBefore: (after) => !after.trimStart().startsWith("~"),
     },
   ],
   // The statement context, rule 8.
@@ -1431,7 +1430,7 @@ function joinsClassWord(
     keyword === undefined
       ? classNameReserved.has(word)
       : keyword.contexts.includes(classNameContext(source, written)) &&
-        (keyword.isReadBefore?.(after, node as ClassName) ?? true)
+        (keyword.isReadBefore?.(after) ?? true)
   // The lexer tries the direction line in the statement context only, which no
   // line of the body of a namespace starts in (diagrams/class.md, The direction
   // line).
@@ -2570,7 +2569,8 @@ function keptByHiddenForm(source: Source, line: number): boolean {
     ])
   }
 
-  return findHiddenKeptLines(source, formsOf(body.body)).joined.has(line)
+  const forms = findFormsKeepingLines(source, formsOf(body.body))
+  return findHiddenKeptLines(source, forms).joined.has(line)
 }
 
 /**

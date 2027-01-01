@@ -9,6 +9,7 @@ import type { MermaidAst } from "../parser.ts"
 import { type GraphLayouts, graphStatementLayout } from "./graph-kept-lines.ts"
 import { printAtoms } from "./atoms.ts"
 import { formatDataBlocks, writtenIndentationRule } from "./data-blocks.ts"
+import { drawsSemicolonMembers } from "./flowchart-clusters.ts"
 import {
   findAgentflowCompleteKeptLines,
   findAgentflowKeptLines,
@@ -104,11 +105,11 @@ export const agentflowLayouts: GraphLayouts<AgentflowStatement> =
  *
  * Each statement stands on a line of its own, one level deeper than the
  * header or the `flow` or `global` line that contains it. The `;` that separate
- * statements are dropped; EmptyStatements stay structurally in both flow
- * and global bodies, including after nested end, and drop at the top level
- * (docs/agentflow.md, Semicolons). Comments and directives on their own stand at
- * the level of the statements around them. Runs of empty lines become one,
- * and empty lines at the start and the end of a block are dropped.
+ * statements are dropped, and so are EmptyStatements, at the top level and in
+ * flow and global bodies; the bodies keep them where a flow or a connector has
+ * the id `;` (docs/agentflow.md, Semicolons). Comments and directives on their
+ * own stand at the level of the statements around them. Runs of empty lines
+ * become one, and empty lines at the start and the end of a block are dropped.
  *
  * After a click statement that holds an erased `click`, mermaid.js rejects
  * some lines that these rules would print, and the printer keeps what it needs
@@ -276,8 +277,8 @@ function printContainer(
 
 /**
  * The block rules of an agentflow (see `BlockRules`): a container holds
- * statements, and a `;` of its own is dropped at the top level, where the
- * Db does not list it.
+ * statements, and a `;` of its own is dropped at the top level, and in a
+ * flow or a `global` where no `;` member draws.
  */
 function agentflowBlockRules(
   source: Source,
@@ -297,6 +298,7 @@ function agentflowBlockRules(
       agentflowStatements(source),
     ),
     isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
+    dropsInBlocks: !drawsSemicolonMembers(source),
     dropsTrailingLineSeparators: true,
     // As for gaps within a statement, but the line rule keeps a separator only
     // where spaces can change which `;` it ignores (docs/flowchart.md,
