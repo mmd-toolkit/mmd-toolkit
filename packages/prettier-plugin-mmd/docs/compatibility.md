@@ -13134,15 +13134,18 @@ These stay as written:
   A data block is not read for its keys: any block written for the id of the
   flow keeps its title. The id of a flow named by a string is the text between
   the quotes, without the whitespace at its ends, and for a markdown string the
-  text between its backquotes. A block written for a generated id like
-  `subGraph0` also keeps the title, and a diagram that draws lanes keeps every
-  title. A flow named by two words (`flow "F" G[…]`) has the id of both with a
-  space between them (`F G`), and a block written for `F` or for `G` is a node
-  of its own that reaches no flow, so the title is printed with one space. A
-  setting of the host of mermaid.js, outside the text, is not read.
+  text between its backquotes. mermaid.js generates an id such as `subGraph0`
+  only for a flow without a name, which has no title, so a block written for
+  such an id keeps no title. A diagram that draws lanes keeps every title. A
+  flow named by two words (`flow "F" G[…]`) has the id of both with a space
+  between them (`F G`), and a block written for `F` or for `G` is a node of its
+  own that reaches no flow, so the title is printed with one space. A setting of
+  the host of mermaid.js, outside the text, is not read.
 
   [fixture: agentflow/containers/flow-title-runs-collapsed] [fixture:
-  agentflow/containers/flow-title-collapsed-runs-kept] [fixture:
+  agentflow/containers/flow-title-runs-outside-attribute-values-collapsed]
+  [fixture: agentflow/containers/flow-title-runs-generated-id-block-collapsed]
+  [fixture: agentflow/containers/flow-title-collapsed-runs-kept] [fixture:
   agentflow/containers/flow-quoted-name-title-collapsed-runs-kept] [fixture:
   agentflow/containers/flow-spaced-quoted-name-title-collapsed-runs-kept]
   [fixture: agentflow/containers/flow-markdown-name-title-collapsed-runs-kept]
