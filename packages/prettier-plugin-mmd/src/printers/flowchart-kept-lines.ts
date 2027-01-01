@@ -22,6 +22,7 @@ import {
   findLinesEndedBySemicolon,
   createGraphJoinedLines,
   lineEndOf,
+  startsAsComment,
   lineStartOf,
   startsWithPercents,
 } from "./kept-lines.ts"
@@ -37,6 +38,7 @@ import { findSeveralWordsHeaderEnd } from "./flowchart-layout.ts"
 import type { Source } from "./source.ts"
 import {
   findFirstIndex,
+  findTokensBetween,
   findTokenStartingAt,
   isWhitespace,
   textRead,
@@ -117,7 +119,7 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
     ...closings.writtenLines,
     ...findStyleLinesWithLineSeparators(source, statements),
     ...findLinesEndedBySemicolon(source),
-    ...findLinesOfPercentStatements(source, statements),
+    ...findLinesOfPercentDirectionStatements(source, statements),
   ])
   const ownIndentation = new Set([...directionText, ...closings.writtenLines])
   const { releases } = closings
@@ -462,7 +464,11 @@ export function keptHeaderSpace(
       if (node.type !== "FlowchartSubgraphStatement") return
       if (hasSpaceBeforeOneWordName(source, node))
         headers.set(node, "before-name")
-      else if (diagramType !== "swimlane" && hasBlanksAfterBlocks(source, node))
+      else if (
+        hasBlanksAfterBlocks(source, node) &&
+        (diagramType !== "swimlane" ||
+          hasIgnoredSemicolonAfterBlocks(source, node))
+      )
         headers.set(node, "after-blocks")
     },
     leaveNode() {
@@ -493,6 +499,21 @@ function hasBlanksAfterBlocks(
   if (blocks.length === 0) return false
   const { between, after } = readHeaderAroundBlocks(source, subgraph, blocks)
   return between === "" && after !== "" && after.trimEnd() === ""
+}
+
+/**
+ * Whether the line rule ignores a `;` after the last block on its line. The
+ * rule can read that `;` once the styles before it are spaced, and the blanks
+ * before it then give a generated id in every version.
+ */
+function hasIgnoredSemicolonAfterBlocks(
+  source: Source,
+  subgraph: FlowchartSubgraphStatement,
+): boolean {
+  const end = findBlockRun(source, subgraph).at(-1)!.range[1]
+  return [...source.ignoredSemicolons].some(
+    (semicolon) => semicolon >= end && semicolon < lineEndOf(source, end),
+  )
 }
 
 /**
@@ -589,27 +610,85 @@ function findBlockRun(
   return blocks
 }
 
+/** Whether the statement starts with a token that starts with `%%`. */
+function startsWithPercentToken(
+  source: Source,
+  statement: FlowchartStatement,
+): boolean {
+  const first = findTokenStartingAt(source, statement.range[0])
+  return first?.type !== "Directive" && first?.value.startsWith("%%") === true
+}
+
 /**
- * The lines of the statements that start with a token that starts with `%%`,
- * as in `A;%%x`, `A; %%x`, and `accDescr {y}%%z`. mermaid.js reads a `%%` as
- * a comment only at the start of a line or after whitespace that follows a
- * unit that takes no such text, so after a `;` or the `}` of a block the token
- * is the id of a vertex statement, `%%x`, and a statement printed on a line of
- * its own would start with a comment. The line keeps its tokens as written.
+ * Whether the statement starts with `%%`, or is a `;` before one, and stays on
+ * the line of the text before it. mermaid.js reads a `%%` as a comment only at
+ * the start of a line or after whitespace that follows a unit that takes no
+ * such text, so after a `;` or the `}` of a block the token is the id of a
+ * vertex statement, `%%x`, and a statement printed on a line of its own would
+ * start with a comment. The `;` between such a token and a block is a statement
+ * of its own, which goes with it (docs/flowchart.md, Statements one per line).
  */
-function findLinesOfPercentStatements(
+export function joinsPercentStatement(
+  source: Source,
+  statement: FlowchartStatement,
+): boolean {
+  if (statement.type === "FlowchartDirectionStatement") return false
+  if (
+    !startsWithPercentToken(source, statement) &&
+    !(
+      statement.type === "FlowchartEmptyStatement" &&
+      precedesPercentStatement(source, statement.range[0])
+    )
+  )
+    return false
+  const line = lineStartOf(source, statement.range[0])
+  return findTokensBetween(source, line, statement.range[0]).some(
+    (token) => token.type !== "Directive",
+  )
+}
+
+/**
+ * Whether a statement of a flowchart that starts with `%%` follows the `;` at
+ * `offset` on its line, which keeps that `;` before it (see
+ * `joinsPercentStatement`).
+ */
+export function precedesPercentStatement(
+  source: Source,
+  offset: number,
+): boolean {
+  if (source.root.body.type !== "FlowchartDiagram") return false
+  const next = findTokensBetween(
+    source,
+    offset + 1,
+    lineEndOf(source, offset),
+  ).find((token) => token.type !== "Directive" && token.value !== ";")
+  return next !== undefined && startsAsComment(next.value)
+}
+
+/**
+ * The lines of the `%% direction` statements, which keep their tokens as
+ * written: mermaid.js reads such a line whole, so nothing moves off it. Every
+ * other statement that starts with `%%` has a text before it on its line, a `;`
+ * at least, and stays beside it (see `joinsPercentStatement`).
+ */
+function findLinesOfPercentDirectionStatements(
   source: Source,
   statements: readonly FlowchartStatement[],
 ): ReadonlySet<number> {
   const lines = new Set<number>()
   for (const statement of statements) {
     if (statement.type === "FlowchartSubgraphStatement") {
-      for (const line of findLinesOfPercentStatements(source, statement.body)) {
+      for (const line of findLinesOfPercentDirectionStatements(
+        source,
+        statement.body,
+      )) {
         lines.add(line)
       }
     }
-    const first = findTokenStartingAt(source, statement.range[0])
-    if (first?.type !== "Directive" && first?.value.startsWith("%%") === true) {
+    if (
+      statement.type === "FlowchartDirectionStatement" &&
+      startsWithPercentToken(source, statement)
+    ) {
       lines.add(lineStartOf(source, statement.range[0]))
     }
   }

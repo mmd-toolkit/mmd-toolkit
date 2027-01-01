@@ -80,6 +80,7 @@ import {
 } from "./flowchart-layout.ts"
 import {
   keptHeaderSpace,
+  precedesPercentStatement,
   wordsReadWithLineBreaks,
 } from "./flowchart-kept-lines.ts"
 import { agentflowWordsReadWithLineBreaks } from "./agentflow-kept-lines.ts"
@@ -276,7 +277,8 @@ function printsTerminator(
   const line = lineStartOf(source, offset)
   // A verbatim line keeps every separator. On a joined line printInlineGap
   // keeps them together only where the line has a semicolon of its own.
-  if (kept.verbatim.has(line)) return true
+  if (kept.verbatim.has(line) || precedesPercentStatement(source, offset))
+    return true
   if (kept.joined.has(line))
     return holdsKeptSemicolon(source, line, lineEndOf(source, offset))
   // On a line that is split, the gap after the block prints it or drops it,
@@ -444,8 +446,11 @@ export function joinBlocksBeforeMemberSemicolons(
         runs === globalRuns &&
         heldForBlocks.has(lineStartOf(source, run.semicolon))
       const gained = [...taking, run.semicolon]
+      // A `%%` statement keeps the `;` before it on its line, which is not
+      // split there.
       if (
-        isKept(run.semicolon) &&
+        (isKept(run.semicolon) ||
+          precedesPercentStatement(source, run.semicolon)) &&
         !printedForOtherBlocks &&
         !changesMemberLists(source, [{ lost: [], gained }])
       )

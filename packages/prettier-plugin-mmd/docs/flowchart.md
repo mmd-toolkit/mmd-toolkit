@@ -642,7 +642,7 @@ line, it is split after that block, the statements after it are spaced, and then
 the second line is split. The header of a subgraph is such a line too where its
 description block moves to a line of its own and the `;` after the block becomes
 a member: where an earlier subgraph already holds `A`, `B`, `click`, and `%%x`,
-below `subgraph S[T]accDescr {`, a line break, and `};B;%%x`, the line
+below `subgraph S[T]accDescr {`, a line break, and `};%%x;B`, the line
 `A["style:#x"]-->click;;accDescr %%{init: {}}%% {B} end;` of a later
 `subgraph S` is split though that takes its second `;`. A description block that
 moves off a statement can give such a member too: where a later `subgraph S[T]`
@@ -1905,14 +1905,29 @@ A `%%` that follows a `;` or the `}` of a description block on the same line, as
 in `A;%%x`, `A; %%x`, and `accDescr {y}%%z`, starts no comment in mermaid.js,
 with or without whitespace before it: it is the start of a text, a vertex `%%x`.
 Moving it to a line of its own changes the drawing in every version that counts,
-so the line keeps its tokens as written, and the statement does not move to a
-line of its own (see
-[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+so the statement that starts with it stays on the line of the text before it,
+with what stands between them, a `;` included, and the other statements of the
+line go to lines of their own: `A;;B;%%x` is printed `A` and `B;%%x`, and
+`A;%%x;end;B` in a subgraph is printed `A;%%x`, `end`, and `B`. A description
+block before it stays a block, since the text after the `:` of `accDescr:` would
+take the `%%x` in. Where a `;` before it would become a member of a subgraph
+once a description block moves off the header line, the block stays there (see
+[Subgraph header](#subgraph-header)). A statement that starts with `%%` also
+stays beside a `;` that starts its line, or that only directives stand before:
+`;%%x;B` is printed `;%%x` and `B`. A `%% direction` statement does not move
+this way: its line is decided as described above.
 
 [fixture: statements-one-per-line/glued-percent-after-label-kept] [fixture:
 statements-one-per-line/percent-token-after-whitespace-kept] [fixture:
 statements-one-per-line/percent-token-after-block-and-directive-kept] [fixture:
-statements-one-per-line/percent-token-in-subgraph-kept]
+statements-one-per-line/percent-token-in-subgraph-kept] [fixture:
+statements-one-per-line/split-before-a-percent-statement] [fixture:
+statements-one-per-line/split-after-a-percent-statement] [fixture:
+statements-one-per-line/percent-statement-after-a-directive-split] [fixture:
+statements-one-per-line/percent-statement-after-a-description-block-kept-braced]
+[fixture: statements-one-per-line/percent-statement-first-on-its-line-split]
+[fixture:
+statements-one-per-line/percent-direction-after-a-description-block-kept]
 
 A `%%` in a label or in the text of a link starts no statement, and the line is
 formatted as any other.
@@ -1937,7 +1952,7 @@ Output
 flowchart LR
   A;%%x
   B
-  accDescr {y}%%z
+  accDescr { y }%%z
   C --> D
 ```
 
@@ -2019,9 +2034,9 @@ top level after the `end` is dropped there as it is anywhere else:
 `subgraph S; A[x;] --> B; end ;` is printed with `end` on a line of its own and
 no `;` after it. A `;` kept after the `end` that has moved would be dropped by a
 second formatting, since the line of the `end` holds no `;` of its own for the
-line to keep. A statement after the `;` keeps the `end` on the line, and the `;`
-with it: `subgraph S; A[x;] --> B; end ; C` stays as it is. A `%%` after the `;`
-on the line keeps the line as written (see
+line to keep. A statement after the `;`, one that starts with `%%` included,
+keeps the `end` on the line, and the `;` with it:
+`subgraph S; A[x;] --> B; end ; C` stays as it is (see
 [Statements one per line](#statements-one-per-line)). `;`s that only whitespace
 other than U+2028 and U+2029 follows to the end of the line are dropped
 together, the one that the line rule ignores among them, so
@@ -2043,6 +2058,7 @@ semicolons/closing-semicolon-before-directive-line-after-kept-line-dropped]
 semicolons/closing-semicolon-before-semicolon-line-after-kept-line-dropped]
 [fixture: semicolons/closing-semicolon-before-directive-after-kept-line-dropped]
 [fixture: semicolons/closing-semicolon-before-statement-after-kept-line-kept]
+[fixture: semicolons/closing-semicolon-before-percent-after-kept-line-kept]
 [fixture: semicolons/closing-semicolon-without-kept-line-dropped] [fixture:
 semicolons/closing-semicolon-without-space-after-kept-line-dropped] [fixture:
 semicolons/closing-two-semicolons-adjacent-after-kept-line-dropped] [fixture:
@@ -2174,12 +2190,13 @@ semicolons/end-moved-before-a-statement-and-a-block-with-an-ignored-semicolon]
 [fixture:
 semicolons/end-moved-before-an-empty-block-and-a-block-with-an-ignored-semicolon]
 
-What is printed as written can end before its line does, as where a `%%`
-statement keeps the lines of a subgraph up to the `end` of an inner one. A line
-break at that point, or a `;` left out after it, ends the line for the line rule
-too, so the rest of the line stays with it where a subgraph would then lack a
-member, or where the rule would then ignore a `;` of that part that keeps two
-statements apart. So after `subgraph O` and `A;%%x;subgraph I`, the lines
+What is printed as written can end before its line does, as where
+`W["style:#x"];;subgraph I`, a line that stays as written for the `;`s on it,
+keeps the lines of a subgraph up to the `end` of `I`. A line break at that
+point, or a `;` left out after it, ends the line for the line rule too, so the
+rest of the line stays with it where a subgraph would then lack a member, or
+where the rule would then ignore a `;` of that part that keeps two statements
+apart. So after `subgraph O`, `A`, and `W["style:#x"];;subgraph I`, the lines
 `B["style:#x"];;end end;` and `B["style:#x"];end;; end;` stay as written, and so
 do `B["style:#x"];;end;` and `B["style:#x"];end;` before a line of `end`. The
 line is split as usual where nothing of this is lost: where the rule ignores no
@@ -2194,8 +2211,9 @@ A `;` after the `end` of a subgraph keeps nothing apart where whitespace still
 parts that `end` from what follows, directives aside: `end; end` can lose it,
 and `end;end` cannot. Where such a part lies inside another one, the outer part
 is printed as written as a whole, so no line breaks at the end of the inner one:
-in a `subgraph P`, after `A;%%outer;subgraph O` and `C;%%inner;subgraph I`, the
-line `B["style:#x"];;end; end end;` is split after the `end` of `subgraph O`.
+in a `subgraph P`, after `A`, `W["style:#x"];;subgraph O`, `C`, and
+`W["style:#x"];;subgraph I`, the line `B["style:#x"];;end; end end;` is split
+after the `end` of `subgraph O`.
 
 [fixture: semicolons/end-kept-after-a-written-member] [fixture:
 semicolons/end-kept-after-a-written-member-in-swimlane] [fixture:
@@ -2975,13 +2993,11 @@ semicolons/end-spaced-on-a-line-the-rule-does-not-read]
 
 Where a line is printed as written up to an `end` that stays on it, the
 whitespace written before that `end` stays and no space is added to it: after
-`subgraph P` and `A;%%outer;subgraph O;subgraph I`, the line
+`subgraph P`, `A`, and `W["style:#x"];subgraph O;;subgraph I`, the line
 `B["style:#x"];;end; end; subgraph Q` keeps its one space. Where nothing is
 written there and the line is read the same with a space, one is added:
 `B["style:#x"];;end;end; subgraph Q` is printed
-`B["style:#x"];;end; end; subgraph Q`. None is added on a line that keeps its
-tokens as written because a text starts with `%%` on it (see
-[Statements one per line](#statements-one-per-line)): `A;%%x;end;B` stays.
+`B["style:#x"];;end; end; subgraph Q`.
 
 [fixture: semicolons/no-space-added-to-a-written-space-before-end] [fixture:
 semicolons/written-spaces-before-end-kept] [fixture:
@@ -2989,14 +3005,13 @@ semicolons/space-added-where-a-written-end-has-none] [fixture:
 semicolons/no-space-added-after-a-written-directive-space-before-end] [fixture:
 semicolons/space-added-after-a-written-directive-before-end] [fixture:
 semicolons/no-space-added-after-a-written-empty-description-block] [fixture:
-semicolons/swimlane-no-space-added-to-a-written-space-before-end] [fixture:
-semicolons/no-space-added-on-a-line-with-a-percent-text]
+semicolons/swimlane-no-space-added-to-a-written-space-before-end]
 
 After a `;` that the rule ignores, the spaces and tabs before that `end` become
 one space where the text kept as written before it holds a `style`, `classDef`,
 or `linkStyle` statement of the subgraph that the `end` closes: after
-`subgraph P` and `A;%%outer;subgraph O;style Z fill:red;subgraph I`, the line
-`B["style:#x"];;end;  end subgraph Q` is printed
+`subgraph P`, `A`, and `W["style:#x"];subgraph O;style Z fill:red;;subgraph I`,
+the line `B["style:#x"];;end;  end subgraph Q` is printed
 `B["style:#x"];;end; end subgraph Q`.
 
 [fixture: semicolons/spaces-before-end-after-a-written-style-become-one]
@@ -7747,6 +7762,15 @@ to `S` in the version that reads trailing whitespace into the name. A later
 `click S href "u"` would then give the cluster the class `clickable` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
+In a swimlane diagram, where the whitespace after the last block alone does not
+keep the header (above), the header is kept where the line rule ignores a `;`
+after the block: once the styles before it are spaced, mermaid.js reads that
+`;`, and with the whitespace before it every version that counts changes the id
+from `S` to `subGraph0` (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: subgraph-header/ignored-semicolon-after-block-in-a-swimlane-kept]
+
 [fixture: subgraph-header/ignored-semicolon-after-block-description] [fixture:
 subgraph-header/ignored-semicolon-after-block-title] [fixture:
 subgraph-header/ignored-semicolon-after-block-click]
@@ -7796,14 +7820,21 @@ flowchart] [test: U+2028 after the `;` and a directive after an empty
 description block that touches a subgraph name, in a flowchart]
 
 A block stays with the header if moving it would turn the `;` that ends the
-header into a member of the subgraph in a diagram that has no `;` member. In
-`subgraph "S"accDescr {` followed by `};B;%%x`, the second line stays together
-because `%%x` is a vertex. A line break before `accDescr` would end the header
-and make the `;` after `}` a member of the subgraph. Some of the versions that
-count reject that form (see
+header into a member of the subgraph in a diagram that has no `;` member. One
+such `;` stands before a statement that starts with `%%`, which stays on the
+line of the text before it (see
+[Statements one per line](#statements-one-per-line)). In
+`subgraph "S"accDescr {` followed by `};%%x;B`, the second line stays together:
+a line break before `accDescr` would end the header and make the `;` after `}` a
+member of the subgraph. Some of the versions that count reject that form (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+With `};B;%%x` the statement after the `;` that follows `}` is `B`, which does
+not start with `%%`, so the block moves: the lines are `subgraph S`,
+`accDescr {}`, and `B;%%x`, without the `;` after `}`.
 
-[fixture: subgraph-header/multiline-block-before-kept-statement]
+[fixture: subgraph-header/multiline-block-before-kept-statement] [fixture:
+subgraph-header/one-line-block-before-a-percent-statement-kept] [fixture:
+subgraph-header/blocks-before-a-percent-statement]
 
 The block stands on a line of its own where moving it changes the members of no
 subgraph. mermaid.js leaves out of a subgraph its own id and the members that a
@@ -7836,35 +7867,31 @@ subgraph-header/nested-multiline-title-before-kept-block] [fixture:
 subgraph-header/multiline-name-before-kept-block] [fixture:
 subgraph-header/multiline-title-after-statements-split] [fixture:
 subgraph-header/multiline-name-after-statements-split] [fixture:
-subgraph-header/nested-title-before-kept-block]
+subgraph-header/nested-title-before-kept-block] [fixture:
+subgraph-header/multiline-title-after-kept-statement-kept] [fixture:
+subgraph-header/multiline-title-after-kept-statement-formatted]
 
 The other lines of the body and the `end` are formatted as usual.
 
-[fixture: subgraph-header/multiline-block-alone-before-kept-body]
+[fixture: subgraph-header/multiline-block-alone-before-kept-body] [fixture:
+subgraph-header/multiline-block-after-statement] [fixture:
+subgraph-header/multiline-blocks-after-statement]
 
 A header spans lines where its quoted name, its title, or a block does. Where a
 statement before `subgraph` stays on the first line of such a header and a later
 line of the header is kept as written, the body and the `end` are kept as
-written too: in `A-->click;subgraph S["a` followed by `b"]accDescr {};%%x`, and
-in `A-->B;subgraph "S"accDescr {` followed by `};B;%%x`.
+written too: in `A-->B;subgraph "S"accDescr {` followed by
+`};style B fill:#f00`, U+2028, and `;B`.
 
-[fixture: subgraph-header/multiline-block-before-kept-body] [fixture:
-subgraph-header/multiline-blocks-before-kept-body] [fixture:
-subgraph-header/multiline-name-before-kept-block] [fixture:
-subgraph-header/multiline-title-before-kept-block] [fixture:
-subgraph-header/multiline-title-after-kept-statement-kept] [fixture:
-subgraph-header/multiline-title-after-kept-statement-formatted] [fixture:
-subgraph-header/multiline-name-description-kept] [fixture:
-subgraph-header/multiline-title-description-kept] [fixture:
-subgraph-header/multiline-name-swimlane-click-kept] [fixture:
-subgraph-header/multiline-title-swimlane-click-kept]
+[test: U+2028 in a style list on the last line of a header keeps the body and
+the `end` as written]
 
-Where the first member of the body is a `;`, as in `};;B;%%x`, moving the block
+Where the first member of the body is a `;`, as in `};;%%x;B`, moving the block
 adds no member. The two `;` count as one member, so `X;Y;subgraph "S"accDescr {`
 is split into `X`, `Y`, `subgraph S` and the block on separate lines. Statements
 that give no member before that `;`, such as `style`, `class`, `click`, and
-empty description blocks, change nothing: with `};style B fill:red;;B;%%x` or
-`};accDescr {};B;%%x` the lines are split in the same way.
+empty description blocks, change nothing: with `};style B fill:red;;%%x;B` or
+`};accDescr {};;%%x;B` the lines are split in the same way.
 
 [fixture: subgraph-header/multiline-block-before-empty-statement] [fixture:
 subgraph-header/multiline-blocks-before-empty-statement] [fixture:
@@ -7986,7 +8013,7 @@ flowchart LR
 subgraph "P"accDescr {
 };subgraph S["first
 line"]accDescr {
-};B;%%x
+};%%x;B
 end
 end
 ```
@@ -8000,7 +8027,7 @@ flowchart LR
     accDescr {}
     subgraph S["first
 line"]accDescr {
-    };B;%%x
+      };%%x;B
     end
   end
 ```
@@ -8253,13 +8280,14 @@ quotes would take the word into itself. The name of a subgraph that has a title
 is its id, and the printer keeps its runs of spaces (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)):
 `subgraph "A  B"[Title]` is printed `subgraph A  B[Title]`, and the id stays the
-same. A name that touches such a block also keeps its quotes where its line is
-printed as written, since the block stays on it, as in `subgraph "S"accDescr {`
-followed by `};;B` and `end;%%z`. A name whose first part is in quotes, with a
-space or a tab after it, is printed without them where that part and the words
-after it are words of the names above, or a `%%` starts what follows, which is
-then part of the name and no comment: `subgraph "A" B` is printed
-`subgraph A B`, and `subgraph "C" %% note` `subgraph C %% note`, since
+same. A name that touches such a block also keeps its quotes where the block
+stays on its line, as in `subgraph "S"accDescr {` followed by `};%%x;B`, or
+where that line is printed as written, as in
+`W["style:#x"];;subgraph "S"accDescr {` followed by `};;B`. A name whose first
+part is in quotes, with a space or a tab after it, is printed without them where
+that part and the words after it are words of the names above, or a `%%` starts
+what follows, which is then part of the name and no comment: `subgraph "A" B` is
+printed `subgraph A B`, and `subgraph "C" %% note` `subgraph C %% note`, since
 mermaid.js reads the same name without the quotes, as
 [rule 3](./printed-form.md#3-a-spelling) gives. Any other name that is partly in
 quotes, such as `"A"B`, is printed as written. A `;` or a directive after a name
@@ -8273,8 +8301,7 @@ quotes/subgraph-names-with-letters-outside-ascii] [fixture:
 quotes/subgraph-names-with-a-keyword-unit-kept] [fixture:
 quotes/subgraph-names-with-a-keyword-in-a-name] [fixture:
 subgraph-header/name-before-kept-block-line-quotes-kept] [fixture:
-subgraph-header/name-before-kept-end-line-quotes-kept] [fixture:
-subgraph-header/name-inside-kept-subgraph-quotes-kept] [fixture:
+subgraph-header/name-on-a-written-line-quotes-kept] [fixture:
 subgraph-header/name-before-joined-end-line-quotes-kept] [fixture:
 subgraph-header/name-before-joined-end-line-quotes-dropped] [fixture:
 subgraph-header/name-inside-header-only-subgraph-quotes-dropped] [fixture:
