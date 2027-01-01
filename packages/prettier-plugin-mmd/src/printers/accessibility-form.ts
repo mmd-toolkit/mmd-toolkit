@@ -10,7 +10,6 @@ import {
   findLinesWithOwnSemicolons,
   findSemicolonsToLeaveOutOnSplit,
   findLinesEndedBySemicolon,
-  findStartWithTrivia,
   holdsOwnSemicolonIn,
   isIgnoredByLineRule,
   findIgnoredByLineRule,
@@ -30,7 +29,6 @@ import {
   editsChangeIgnoredSemicolons,
   compareEdits,
   joiningChangesIgnoredSemicolon,
-  joiningEditsChangeIgnoredSemicolons,
   startsAsComment,
   type PercentDirectionStatement,
   directionValueGap,
@@ -73,6 +71,7 @@ import {
 import {
   findStatementAfter,
   holdsStatementAfter,
+  keepsDescriptionBlockAsWritten,
 } from "./accessibility-lines.ts"
 import {
   diagramTypesWithJisonAccessibilityLines,
@@ -739,7 +738,12 @@ export function printAccessibilityLine(
     (stretch?.keepsFollowing &&
       holdsStatementAfter(source, statement.range[1])) ||
     holdsKeptSemicolonAfter(source, statement.range[1]) ||
-    !commentsAfterAllowed(source, statement.range[1])
+    !commentsAfterAllowed(source, statement.range[1]) ||
+    keepsDescriptionBlockAsWritten(
+      source,
+      statement.range,
+      stretch?.start ?? statement.range[0],
+    )
   ) {
     return undefined
   }
@@ -754,7 +758,6 @@ export function printAccessibilityLine(
       statement.range[1],
       {
         ignoresTrivia: true,
-        ignoresPercentComments: true,
       },
     )
   ) {
@@ -765,21 +768,6 @@ export function printAccessibilityLine(
       source,
       statement.range,
       stretch?.start ?? statement.range[0],
-      printedColonEdits(source, block),
-    )
-  ) {
-    return undefined
-  }
-  // The comments right before the statement are printed on its line, so the
-  // line rule reads them with the colon form.
-  const start = stretch?.start ?? statement.range[0]
-  const lineStart = findStartWithTrivia(source, start)
-  if (
-    lineStart < start &&
-    joiningEditsChangeIgnoredSemicolons(
-      source,
-      lineStart,
-      statement.range[1],
       printedColonEdits(source, block),
     )
   ) {
@@ -999,7 +987,7 @@ function dropsSeparatorThatTheLineRuleReads(
   const written = source.text.slice(...range)
   return (
     (written.includes("\u2028") || written.includes("\u2029")) &&
-    editsChangeIgnoredSemicolons(source, start, edits, true)
+    editsChangeIgnoredSemicolons(source, start, edits)
   )
 }
 

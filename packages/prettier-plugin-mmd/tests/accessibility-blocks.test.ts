@@ -313,7 +313,7 @@ const cases = [
   {
     name: "accessibility blocks: railroad line-separator-before-the-brace-and-a-comment-semicolon",
     input: "railroad-beta\n%%{!style}%% accDescr\u2028{x} %% :# %%;\n",
-    output: "railroad-beta\n  %%{!style}%% accDescr: x %% :# %%;\n",
+    output: "railroad-beta\n  %%{!style}%% accDescr\u2028{x} %% :# %%;\n",
   },
   {
     name: "accessibility blocks: railroad line-separator-after-a-comment-before-the-keyword",

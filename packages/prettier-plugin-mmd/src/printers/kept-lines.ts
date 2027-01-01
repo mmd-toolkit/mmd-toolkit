@@ -4333,188 +4333,19 @@ export function takesDirectivesOnOwnLine(
 }
 
 /**
- * The `;` of `semicolons`, which the line rule ignores, that a check of a
- * change compares. With `ignoresPercentComments`, not those of a `%%` comment,
- * whose text mermaid.js does not read, except those without which a directive
- * starts or ends (`startsDirective`, `endsDirective`). A `;` of another comment
- * is compared, since it can be the mark of the comment.
- */
-function comparedSemicolons(
-  source: Source,
-  semicolons: readonly number[],
-  ignoresPercentComments: boolean,
-): readonly number[] {
-  if (!ignoresPercentComments) return semicolons
-  const { comments } = source.root
-  let ignored: ReadonlySet<number> | undefined
-  return semicolons.filter((offset) => {
-    const comment =
-      comments[findFirstIndex(comments, ({ range }) => range[1] > offset)]
-    if (!(comment?.mark === "%%" && comment.range[0] <= offset)) return true
-    ignored ??= new Set(semicolons)
-    return (
-      startsDirective(source, comment.range, offset, ignored) ||
-      endsDirective(source, offset, ignored)
-    )
-  })
-}
-
-/** The first `length` characters from `start` that are no `;` of `removed`. */
-function readWithout(
-  source: Source,
-  start: number,
-  length: number,
-  removed: ReadonlySet<number>,
-): string {
-  let text = ""
-  for (let at = start; at < source.text.length && text.length < length; at++)
-    if (!removed.has(at)) text += source.text[at]
-  return text
-}
-
-/**
- * Whether the `;` at `offset` stands in the `%%{` that `comment` starts with
- * without the `;` of `ignored`, and a `}%%` follows that is on no comment line:
- * mermaid.js removes those lines before it applies the line rule.
- */
-function startsDirective(
-  source: Source,
-  comment: Range,
-  offset: number,
-  ignored: ReadonlySet<number>,
-): boolean {
-  if (readWithout(source, comment[0], 3, ignored) !== "%%{") return false
-  const brace = source.text.indexOf("{", comment[0])
-  if (offset > brace) return false
-  // Every `;` is taken out of the rest, since a `}%%` of a later comment can
-  // be one that the line rule of that line makes.
-  const rest = source.text.slice(brace + 1).replaceAll(";", "")
-  let close = rest.indexOf("}%%")
-  while (close !== -1 && isInCommentLine(rest, close))
-    close = rest.indexOf("}%%", close + 1)
-  return close !== -1
-}
-
-/**
- * Whether the `;` at `offset` stands in or right after a `}%%` that, without the
- * `;` of `ignored`, whitespace or the end of the text follows, and a directive
- * that it ends is open before it.
- */
-function endsDirective(
-  source: Source,
-  offset: number,
-  ignored: ReadonlySet<number>,
-): boolean {
-  let before = ""
-  for (let at = offset - 1; at >= 0 && before.length < 3; at--)
-    if (!ignored.has(at)) before = source.text[at] + before
-  const around = before + readWithout(source, offset, 3, ignored)
-  const ends = [0, 1, 2].some((back) => {
-    const close = before.length - 3 + back
-    return (
-      around.startsWith("}%%", close) &&
-      around.slice(close + 3, close + 4).trim() === ""
-    )
-  })
-  return ends && findUnclosedDirective(source) < offset
-}
-
-const unclosedDirectives = new WeakMap<Source, number>()
-
-/**
- * Where the first directive that is not closed starts, or the length of the
- * text. The parser reads one as a directive that is not closed, or as a `%%`
- * comment that starts with `%%{` without the `;` that the line rule ignores on
- * its line, which the tree holds no token for in a comment.
- */
-function findUnclosedDirective(source: Source): number {
-  let found = unclosedDirectives.get(source)
-  if (found === undefined) {
-    const { comments, directives } = source.root
-    const comment = comments.find(({ mark, range: [start] }) => {
-      if (mark !== "%%") return false
-      const segments = readSegments(
-        source,
-        lineStartOf(source, start),
-        lineEndOf(source, start),
-      )
-      const ignored = new Set(ignoredSemicolonsIn(segments))
-      return readWithout(source, start, 3, ignored) === "%%{"
-    })
-    const directive = directives.find(({ closed }) => !closed)
-    found = Math.min(
-      comment?.range[0] ?? source.text.length,
-      directive?.range[0] ?? source.text.length,
-    )
-    unclosedDirectives.set(source, found)
-  }
-  return found
-}
-
-/** Whether `offset` lies on a line that is a `%%` comment and nothing else. */
-function isInCommentLine(text: string, offset: number): boolean {
-  const from = text.lastIndexOf("\n", offset) + 1
-  const line = text.slice(from, offset).trimStart()
-  return line.startsWith("%%") && !line.startsWith("%%{")
-}
-
-/**
  * Whether the edits change which `;` the line rule ignores in the text from
  * `start` to the end of its line: one that it ignores as written is read, or
- * one that is read is ignored. With `ignoresPercentComments`, a `;` of a `%%`
- * comment is not compared (see `comparedSemicolons`).
+ * one that is read is ignored.
  */
 export function editsChangeIgnoredSemicolons(
   source: Source,
   start: number,
   edits: readonly TextEdit[],
-  ignoresPercentComments = false,
 ): boolean {
   const end = lineEndOf(source, start)
-  const written = comparedSemicolons(
-    source,
-    ignoredSemicolonsIn(readSegments(source, start, end)),
-    ignoresPercentComments,
-  )
-  const printed = comparedSemicolons(
-    source,
-    ignoredSemicolonsIn(
-      readSegments(source, start, end, { edits: edits.toSorted(compareEdits) }),
-    ),
-    ignoresPercentComments,
-  )
-  return (
-    printed.length !== written.length ||
-    printed.some((offset, index) => offset !== written[index])
-  )
-}
-
-/**
- * Whether the one line that `edits` make of the lines from `start` to the end
- * of the line of `last` ignores other `;` than those lines do, each read on its
- * own (see `editsChangeIgnoredSemicolons`). A `;` of a `%%` comment is compared
- * as `comparedSemicolons` says.
- */
-export function joiningEditsChangeIgnoredSemicolons(
-  source: Source,
-  start: number,
-  last: number,
-  edits: readonly TextEdit[],
-): boolean {
-  const end = lineEndOf(source, last)
-  const written = comparedSemicolons(
-    source,
-    ignoredSemicolonsIn(
-      readStatementLines(source, start, end).flatMap((line) => line.segments),
-    ),
-    true,
-  )
-  const printed = comparedSemicolons(
-    source,
-    ignoredSemicolonsIn(
-      readSegments(source, start, end, { edits: edits.toSorted(compareEdits) }),
-    ),
-    true,
+  const written = ignoredSemicolonsIn(readSegments(source, start, end))
+  const printed = ignoredSemicolonsIn(
+    readSegments(source, start, end, { edits: edits.toSorted(compareEdits) }),
   )
   return (
     printed.length !== written.length ||
@@ -6111,6 +5942,23 @@ export function canIgnoreSemicolon(
 }
 
 /**
+ * Whether the text from `start` to `end`, as the line rule reads it, holds one
+ * of the parts that the rule looks for: `style`, `classDef`, `:`, `#`, or `;`.
+ * The rule reads comments and the forms that mermaid.js does not read as
+ * directives, and not the directives, which are removed before it.
+ */
+export function holdsLineRulePart(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  const { text } = joinSegments(readSegments(source, start, end), " ")
+  return ["style", "classDef", ":", "#", ";"].some((part) =>
+    text.includes(part),
+  )
+}
+
+/**
  * The offset of the first `;` from `start` to the end of its line that
  * `canIgnoreSemicolon` finds ignorable, or `Infinity`.
  */
@@ -6355,26 +6203,20 @@ function readStatementLines(
  * that it ignores in the segments on their own (see `readStatementLines`).
  * This is the one decision about whether the line breaks of a statement can
  * go. `spaced` holds the offsets before which the printer prints a space that
- * the source does not hold. With `ignoresPercentComments`, a `;` of a `%%`
- * comment is not compared (see `comparedSemicolons`).
+ * the source does not hold.
  */
 export function joiningChangesIgnoredSemicolon(
   source: Source,
   start: number,
   end: number,
   spaced: ReadonlySet<number> = new Set(),
-  ignoresPercentComments = false,
 ): boolean {
   if (!spansLines(source, start, end)) return false
   const segments: ReadableSegment[] = []
   for (const line of readStatementLines(source, start, end)) {
     appendItems(segments, line.segments)
   }
-  const alone = comparedSemicolons(
-    source,
-    ignoredSemicolonsIn(segments),
-    ignoresPercentComments,
-  )
+  const alone = ignoredSemicolonsIn(segments)
   // The printer prints the gap of a joined line break, with the spaces and
   // tabs at the end of the one line and the start of the next, as the joint.
   const printed = segments.map((segment, index) =>
@@ -6384,11 +6226,7 @@ export function joiningChangesIgnoredSemicolon(
     ),
   )
   return (["", " "] as const).some((joint) => {
-    const together = comparedSemicolons(
-      source,
-      ignoredSemicolonsIn([joinSegments(printed, joint)]),
-      ignoresPercentComments,
-    )
+    const together = ignoredSemicolonsIn([joinSegments(printed, joint)])
     return (
       together.length !== alone.length ||
       together.some((offset, index) => offset !== alone[index])

@@ -1,5 +1,8 @@
 import type { Node, Range } from "@mmd-toolkit/ast"
 import {
+  canIgnoreSemicolon,
+  findStartWithTrivia,
+  holdsLineRulePart,
   isClosingToken,
   lineEndOf,
   lineStartOf,
@@ -16,6 +19,8 @@ import {
   findStructuralToken,
   findTokensBetween,
   findTriviaBetween,
+  isHiddenForm,
+  isStructural,
   isWhitespace,
   skipRemoved,
   textRead,
@@ -301,4 +306,86 @@ function findMovedBrace(
       putsBracesOnOwnLines(source, { ...block, closed: true }, () => false)
     )
   })?.range[0]
+}
+
+/**
+ * Whether the description block of the statement at `range` stays as written,
+ * with its line breaks and braces: it lies on several lines, a comment or a
+ * hidden form on its line, before the keyword or after the `}`, holds a part
+ * that the line rule looks for, and the line that is printed, from what stands
+ * right before `start` to what goes to a line of its own, holds a `;` that the
+ * line rule can ignore. None of these depends on how the text is spaced, so the
+ * printed text, which keeps the lines, is judged the same
+ * (docs/compatibility.md, A description block on one line).
+ */
+export function keepsDescriptionBlockAsWritten(
+  source: Source,
+  [from, end]: Readonly<Range>,
+  start: number,
+): boolean {
+  const closer = findTokensBetween(source, from, end).findLast(
+    (token) => isStructural(source, token) && token.value === "}",
+  )
+  // A block on one line has no lines to join.
+  if (closer === undefined || lineEndOf(source, from, true) >= closer.range[1])
+    return false
+  const lineStart = findStartOfMarks(source, start)
+  const lineEnd = lineEndOf(source, closer.range[1])
+  // A statement that follows the block goes to a line of its own, with the
+  // comments and directives right before it.
+  const next = findTokensBetween(source, closer.range[1], lineEnd).find(
+    (token) =>
+      isStructural(source, token) && !isInHiddenForm(source, token.range[0]),
+  )
+  const printedEnd =
+    next === undefined ? lineEnd : findStartWithTrivia(source, next.range[0])
+  return (
+    (marksHoldLineRulePart(source, lineStart, from) ||
+      marksHoldLineRulePart(source, closer.range[1], printedEnd)) &&
+    canIgnoreSemicolon(source, lineStart, printedEnd)
+  )
+}
+
+/**
+ * Whether a comment or a hidden form that starts in the range holds a part that
+ * the line rule looks for (see `holdsLineRulePart`, which reads nothing of a
+ * directive).
+ */
+function marksHoldLineRulePart(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  return [
+    ...findTriviaBetween(source, start, end),
+    ...findTokensBetween(source, start, end).flatMap((token) =>
+      nodesAt(source, token.range[0]).filter(isHiddenForm),
+    ),
+  ].some(({ range }) => holdsLineRulePart(source, ...range))
+}
+
+/**
+ * Where the comments, directives, and hidden forms that stand right before
+ * `offset` on its line start, or `offset` where none does.
+ */
+function findStartOfMarks(source: Source, offset: number): number {
+  const line = lineStartOf(source, offset)
+  let start = findStartWithTrivia(source, offset)
+  for (;;) {
+    let end = start
+    while (end > line && isWhitespace(source.text[end - 1])) end--
+    const form =
+      end > line
+        ? nodesAt(source, end - 1).find(
+            (node) => isHiddenForm(node) && node.range[1] === end,
+          )
+        : undefined
+    if (form === undefined) return start
+    start = findStartWithTrivia(source, Math.max(form.range[0], line))
+  }
+}
+
+/** Whether the character at the offset is part of a hidden form. */
+function isInHiddenForm(source: Source, offset: number): boolean {
+  return nodesAt(source, offset).some(isHiddenForm)
 }

@@ -47,6 +47,7 @@ import type {
   TreemapAccDescrBlockStatement,
 } from "@mmd-toolkit/ast"
 import { diagramTypesWithJisonAccessibilityLines } from "./acc-value-join.ts"
+import { keepsDescriptionBlockAsWritten } from "./accessibility-lines.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type {
   DescriptionBlockOptions,
@@ -768,7 +769,13 @@ export function layoutCommonDescription(
     brace.range[0],
   )
   // Plain whitespace before the opener is consumed by the block terminal;
-  // real trivia keeps its authored break (docs/pie.md, Description blocks).
+  // real trivia keeps its authored break (docs/pie.md, Description blocks),
+  // and so does a block that stays as written (docs/compatibility.md, A
+  // description block on one line).
+  const keepsGap =
+    gapKeepsBreak ||
+    options.keepsOpeningGap ||
+    keepsDescriptionBlockAsWritten(source, statement.range, start)
   layout = {
     ...layout,
     outdented: new Set(
@@ -778,7 +785,7 @@ export function layoutCommonDescription(
     ),
     joinedBefore: new Set([
       ...(layout.joinedBefore ?? []),
-      ...(gapKeepsBreak || options.keepsOpeningGap ? [] : [brace.range[0]]),
+      ...(keepsGap ? [] : [brace.range[0]]),
     ]),
     ...(options.keepsOpeningGap
       ? { writtenGapsBefore: new Set([brace.range[0]]) }
