@@ -25125,18 +25125,18 @@ text:
   `link`, `links`, `properties`, or `details` statement with no text, `wrap:`,
   or `nowrap:` after it, which 10.9.8 rejects; after the `end` of an ER
   subgraph, which 11.7.0, without subgraphs, reads with the character as one
-  name; on the header line of a timeline with a direction, which 10.9.8 and
-  11.7.0 read as periods; after a directive that follows the header keyword on
-  the header line of an ishikawa diagram, or of a mindmap whose root stays on
-  that line, where a line break is rejected (where the root of a mindmap moves
-  to a line of its own, the directive touches the keyword and the character is
-  printed as a line break: see
-  [Root on header line](./mindmap.md#root-on-header-line)); and after a `style`,
-  `classDef`, or `linkStyle` statement on its line that no `;` ends before the
-  character, in an agentflow, block, class, or flowchart diagram, or after a
-  backtick that nothing closes in a class diagram, which mermaid.js reads over
-  the character. A block diagram leaves the character out after a style where
-  the line holds no `;` and no statement follows (see
+  name; on the header line of a timeline with a direction, also on the line that
+  closes a description block of it, which 10.9.8 and 11.7.0 read as periods;
+  after a directive that follows the header keyword on the header line of an
+  ishikawa diagram, or of a mindmap whose root stays on that line, where a line
+  break is rejected (where the root of a mindmap moves to a line of its own, the
+  directive touches the keyword and the character is printed as a line break:
+  see [Root on header line](./mindmap.md#root-on-header-line)); and after a
+  `style`, `classDef`, or `linkStyle` statement on its line that no `;` ends
+  before the character, in an agentflow, block, class, or flowchart diagram, or
+  after a backtick that nothing closes in a class diagram, which mermaid.js
+  reads over the character. A block diagram leaves the character out after a
+  style where the line holds no `;` and no statement follows (see
   [Line separators](./block.md#line-separators)).
 - Where nothing but directives stands between the one whitespace character that
   follows the keyword of a section or of a date format and the U+2028 or U+2029,
@@ -25214,6 +25214,9 @@ beside a separator: the header line of a timeline with a direction keeps it]
 lines keeps it] [test: a comment beside a separator: an ishikawa header with a
 directive over two lines keeps it] [test: a comment beside a separator: the
 header line of a timeline with a directive over two lines keeps it] [test: a
+comment beside a separator: a title on the line that closes a block of a
+timeline header line keeps it] [test: a comment beside a separator: a section on
+the line that closes a block of a timeline header line keeps it] [test: a
 comment beside a separator: the end of an ER subgraph before an ignored `;`
 keeps it] [test: a comment beside a separator: the end of an ER subgraph before
 a space and an ignored `;` keeps it] [test: a comment beside a separator: a
@@ -25266,23 +25269,27 @@ a later line keeps it] [test: a comment beside a separator: a message whose text
 follows a nowrap mark on a later line keeps it] [test: a comment beside a
 separator: a note whose text is on a later line keeps it] [test: a comment
 beside a separator: a link statement whose text is on a later line keeps it]
-[test: a comment beside a separator: a message with a nowrap mark and no text
-keeps none] [test: a comment beside a separator: a title whose text is on a
-later line keeps it] [test: a comment beside a separator: a message whose text
-ends with `:` keeps none] [test: a comment beside a separator: an accessibility
-title with an empty text keeps none] [test: a comment beside a separator: an
-accessibility description with an empty text keeps none] [test: a comment beside
-a separator: an alias that ends with `:` keeps none] [test: a comment beside a
-separator: a loop line that ends with `:` keeps none] [test: a comment beside a
-separator: a style that a `;` ends keeps none] [test: a comment beside a
-separator: a class definition that a `;` ends keeps none] [test: a comment
-beside a separator: a link style that a `;` ends keeps none] [test: a comment
-beside a separator: a default link style that a `;` ends keeps none] [test: a
-comment beside a separator: a statement after a style that a `;` ends keeps
-none] [test: a comment beside a separator: a second style on the line of one
-that a `;` ends keeps it] [test: a comment beside a separator: a style with a
-`;` that the line rule ignores keeps it] [test: a comment beside a separator: a
-style of a block diagram reads a `;` and keeps it]
+[test: a comment beside a separator: a links statement whose text is on a later
+line keeps it] [test: a comment beside a separator: a properties statement whose
+text is on a later line keeps it] [test: a comment beside a separator: a details
+statement whose text is on a later line keeps it] [test: a comment beside a
+separator: a message with a nowrap mark and no text keeps none] [test: a comment
+beside a separator: a title whose text is on a later line keeps it] [test: a
+comment beside a separator: a message whose text ends with `:` keeps none]
+[test: a comment beside a separator: an accessibility title with an empty text
+keeps none] [test: a comment beside a separator: an accessibility description
+with an empty text keeps none] [test: a comment beside a separator: an alias
+that ends with `:` keeps none] [test: a comment beside a separator: a loop line
+that ends with `:` keeps none] [test: a comment beside a separator: a style that
+a `;` ends keeps none] [test: a comment beside a separator: a class definition
+that a `;` ends keeps none] [test: a comment beside a separator: a link style
+that a `;` ends keeps none] [test: a comment beside a separator: a default link
+style that a `;` ends keeps none] [test: a comment beside a separator: a
+statement after a style that a `;` ends keeps none] [test: a comment beside a
+separator: a second style on the line of one that a `;` ends keeps it] [test: a
+comment beside a separator: a style with a `;` that the line rule ignores keeps
+it] [test: a comment beside a separator: a style of a block diagram reads a `;`
+and keeps it]
 
 A line that mermaid.js reads this way runs over several lines of the source.
 Where the U+2028 or U+2029 before the comment line stays, no name or value holds

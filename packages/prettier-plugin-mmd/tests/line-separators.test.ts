@@ -61321,6 +61321,16 @@ describe("a U+2028 or U+2029 beside a comment", () => {
       "ishikawa %%{init:\n{}}%%\u2028%% c\nR\n    a\n",
     ],
     [
+      "a comment beside a separator: a title on the line that closes a block of a timeline header line keeps it",
+      "timeline TD accDescr {\n d\n} title\u2028%% c\n T\n",
+      "timeline TD accDescr {\n d\n} title\u2028%% c\n T\n",
+    ],
+    [
+      "a comment beside a separator: a section on the line that closes a block of a timeline header line keeps it",
+      "timeline TD accDescr {\n d\n} section\u2028%% c\n S\n",
+      "timeline TD accDescr {\n d\n} section\u2028%% c\n S\n",
+    ],
+    [
       "a comment beside a separator: the header line of a timeline with a directive over two lines keeps it",
       "timeline LR %%{init:\n{}}%% accDescr {}\u2028%% c\nA : b\n",
       "timeline LR %%{init:\n{}}%% accDescr {}\u2028%% c\nA : b\n",
@@ -61434,6 +61444,21 @@ describe("a U+2028 or U+2029 beside a comment", () => {
       "a comment beside a separator: a title whose text is on a later line keeps it",
       "sequenceDiagram\ntitle:\u2028%% c\nfoo\n",
       "sequenceDiagram\n  title:\u2028%% c\nfoo\n",
+    ],
+    [
+      "a comment beside a separator: a links statement whose text is on a later line keeps it",
+      'sequenceDiagram\nparticipant A\nlinks A:\u2028%% c\n{"Docs":"https://example.com"}\nA->>B: x\n',
+      'sequenceDiagram\n  participant A\n  links A:\u2028%% c\n{"Docs":"https://example.com"}\n  A ->> B: x\n',
+    ],
+    [
+      "a comment beside a separator: a properties statement whose text is on a later line keeps it",
+      'sequenceDiagram\nparticipant A\nproperties A:\u2028%% c\n{"role":"reader"}\nA->>B: x\n',
+      'sequenceDiagram\n  participant A\n  properties A:\u2028%% c\n{"role":"reader"}\n  A ->> B: x\n',
+    ],
+    [
+      "a comment beside a separator: a details statement whose text is on a later line keeps it",
+      'sequenceDiagram\nparticipant A\ndetails A:\u2028%% c\n{"role":"reader"}\nA->>B: x\n',
+      'sequenceDiagram\n  participant A\n  details A:\u2028%% c\n{"role":"reader"}\n  A ->> B: x\n',
     ],
     [
       "a comment beside a separator: a message with a nowrap mark and no text keeps none",

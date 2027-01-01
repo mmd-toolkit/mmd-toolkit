@@ -34,6 +34,7 @@ import {
 } from "./source.ts"
 import { findStateKeptLines } from "./state-kept-lines.ts"
 import { findRewrittenBodyOpenings } from "./state-layout.ts"
+import { findTimelineHeaderLineStatements } from "./timeline-header-line.ts"
 
 /**
  * The text with each U+2028 and U+2029 written as a space where it stands in a
@@ -844,15 +845,21 @@ function findReadsOverBreak(source: Source): (offset: number) => boolean {
       return (offset) => ends.has(findTextEndBefore(source, offset))
     }
     // 10.9.8 and 11.7.0 have no direction, and read the header line with it as
-    // periods.
+    // periods, with the line that closes a description block of it.
     case "TimelineDiagram": {
       if (body.direction === null) return () => false
-      const starts = new Map(
-        body.body.map(({ range }) => [range[1], range[0]] as const),
-      )
+      const onHeaderLine = findTimelineHeaderLineStatements(source)
       return (offset) => {
         const end = findTextEndBefore(source, offset)
-        return (starts.get(end) ?? end) <= headerEnd
+        return (
+          end <= headerEnd ||
+          onHeaderLine.some(
+            ({ range }) =>
+              range[0] < end &&
+              (end === range[1] ||
+                lineStartOf(source, end) === lineStartOf(source, range[0])),
+          )
+        )
       }
     }
     // The versions that read an ishikawa or a mindmap header reject a directive

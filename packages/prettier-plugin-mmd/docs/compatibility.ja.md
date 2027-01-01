@@ -25162,6 +25162,7 @@ AGENTS.md の 4 は、同じに描かれるほかの形より読みにくい形�
   ER の subgraph の `end` の後では、subgraph のない 11.7.0 が、
   この文字ごと 1 つの名前と読みます。
   方向を持つ timeline のヘッダーの行は、10.9.8 と 11.7.0 が期間と読みます。
+  その行から始まる説明ブロックを閉じる行も、同じです。
   ishikawa 図と、根がヘッダーの行に残る mindmap のヘッダーの行で、
   キーワードの後のディレクティブより後では、
   改行は拒否されます (mindmap の根が別の行へ移るときは、
@@ -25245,6 +25246,8 @@ class 図で、関係のラベルが、関係の後のコメント行より後�
 [test: a comment beside a separator: a mindmap header with a directive over two lines keeps it]
 [test: a comment beside a separator: an ishikawa header with a directive over two lines keeps it]
 [test: a comment beside a separator: the header line of a timeline with a directive over two lines keeps it]
+[test: a comment beside a separator: a title on the line that closes a block of a timeline header line keeps it]
+[test: a comment beside a separator: a section on the line that closes a block of a timeline header line keeps it]
 [test: a comment beside a separator: the end of an ER subgraph before an ignored `;` keeps it]
 [test: a comment beside a separator: the end of an ER subgraph before a space and an ignored `;` keeps it]
 [test: a comment beside a separator: a message with an empty text before an ignored `;` keeps it]
@@ -25285,6 +25288,9 @@ class 図で、関係のラベルが、関係の後のコメント行より後�
 [test: a comment beside a separator: a message whose text follows a nowrap mark on a later line keeps it]
 [test: a comment beside a separator: a note whose text is on a later line keeps it]
 [test: a comment beside a separator: a link statement whose text is on a later line keeps it]
+[test: a comment beside a separator: a links statement whose text is on a later line keeps it]
+[test: a comment beside a separator: a properties statement whose text is on a later line keeps it]
+[test: a comment beside a separator: a details statement whose text is on a later line keeps it]
 [test: a comment beside a separator: a message with a nowrap mark and no text keeps none]
 [test: a comment beside a separator: a title whose text is on a later line keeps it]
 [test: a comment beside a separator: a message whose text ends with `:` keeps none]
