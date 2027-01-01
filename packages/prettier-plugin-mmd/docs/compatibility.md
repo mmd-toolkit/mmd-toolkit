@@ -21703,11 +21703,13 @@ below says so. That is the case on a line that holds
 
   Such a line is not kept whole for this: the `;` stays whose removal would
   change which other `;` the rule ignores, and the statements on the line are
-  formatted as on any line. The line stays as written where formatting moves
-  what decides that `;`: where the rule would ignore other `;` if each statement
-  after a `;` started a line of its own, where the line holds a description
-  block or a statement that ends on a later line, and where a `;` stands between
-  a `:` and a `#` with no whitespace, after which a space would go.
+  formatted as on any line. The line stays as written only where formatting
+  moves what decides that `;`: where the line is broken between its statements
+  and the rule would then ignore other `;`, which is a line of the header or one
+  where a statement that holds other statements starts or ends; where the line
+  holds a description block or a statement that ends on a later line; and where
+  a `;` stands between a `:` and a `#` with no whitespace, after which a space
+  would go.
 
   [fixture:
   sequence/statements-one-per-line/ignored-semicolon-next-to-semicolon-after-directive-before-end-kept]
@@ -21719,6 +21721,10 @@ below says so. That is the case on a line that holds
   flowchart/semicolons/adjacent-semicolons-on-subgraph-header-line-kept]
   [fixture: flowchart/semicolons/adjacent-semicolons-after-separator-kept]
   [fixture: flowchart/semicolons/adjacent-semicolons-in-one-line-subgraph-kept]
+  [fixture:
+  block/semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-statements-formatted]
+  [fixture:
+  xychart/statements-one-per-line/adjacent-semicolons-statements-formatted]
 
 - a `;` that the line rule ignores and, after it, a U+2028 or U+2029. The rule
   reads the text up to the character as the line, so the character stays where

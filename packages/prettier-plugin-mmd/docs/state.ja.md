@@ -2316,6 +2316,12 @@ mermaid.js は、2 つ目の説明、つまり `:` の後のテキストを、
 mermaid.js が行末の `;` を無視するかどうかが変わるためです。
 `state "d" as A style :#x;` は `#x` と描かれ、空白を入れると `&x;` になります。
 
+`state "style:#x;" as A;   B:   y; ;` もそのような 1 つの文で、
+id は `A;   B` です。
+2 つ目の `:` の前にこの空白が入ります。
+
+[fixture: aliases/alias-id-with-semicolon-before-colon]
+
 [fixture: aliases/second-description-leading-whitespace]
 [fixture: aliases/second-description-leading-tab]
 [fixture: aliases/second-description-leading-directive]

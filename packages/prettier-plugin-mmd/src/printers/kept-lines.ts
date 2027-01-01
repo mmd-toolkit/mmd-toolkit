@@ -3164,20 +3164,24 @@ function adjacentIgnoredLinesOf(source: Source): ReadonlySet<number> {
  * The lines of `findLinesWithIgnoredSemicolonNextToSemicolon` where formatting
  * moves what decides which `;` the line rule ignores, so their statements stay
  * as written: a line with a description block or a statement that ends on a
- * later line, one where the rule would ignore other `;` once the statements
- * after a `;` start lines of their own, and one with a `;` between a `:` and a
- * `#` with no whitespace, where a space goes after that `;`.
+ * later line; a line that is broken between its statements, which is that of
+ * the header and one where a statement that holds other statements starts or
+ * ends, where the rule would then ignore other `;`; and one with a `;` between
+ * a `:` and a `#` with no whitespace, where a space goes after that `;`.
  */
 function findLinesThatMoveIgnoredSemicolon(source: Source): readonly number[] {
   const lines = [...adjacentIgnoredLinesOf(source)]
   if (lines.length === 0) return lines
   const moved = new Set(statementsByLineOf(source).blockEnds.keys())
   const splits = new Map<number, number[]>()
+  // Only these lines are broken between the statements that stay on them.
+  const broken = new Set([lineStartOf(source, source.root.body.range[0])])
   forEachNode(source.root.body, (node) => {
     if (!node.type.endsWith("Statement")) return
     const [start, end] = node.range
     const line = lineStartOf(source, start)
     if (end > lineEndOf(source, line)) moved.add(line)
+    if ("body" in node) broken.add(line).add(lineStartOf(source, end))
     const before = withoutClosedDirectives(source, line, start).trimEnd()
     if (!before.endsWith(";")) return
     const starts = splits.get(line)
@@ -3187,7 +3191,8 @@ function findLinesThatMoveIgnoredSemicolon(source: Source): readonly number[] {
   return lines.filter(
     (line) =>
       moved.has(line) ||
-      changesIgnoredSemicolonsSplit(source, line, splits.get(line) ?? []) ||
+      (broken.has(line) &&
+        changesIgnoredSemicolonsSplit(source, line, splits.get(line) ?? [])) ||
       holdsSemicolonBetweenColonAndHash(
         source.text.slice(line, lineEndOf(source, line)),
       ),

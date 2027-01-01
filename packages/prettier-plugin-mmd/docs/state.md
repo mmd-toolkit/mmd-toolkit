@@ -2161,6 +2161,11 @@ The whitespace before the `:` becomes one space.
 preceding space for spaces and tabs as a mark between two things, as Prettier
 prints `y=c?d:e` as `y = c ? d : e;`; the text after it is the description.
 
+`state "style:#x;" as A;   B:   y; ;` is one such statement too, with the id
+`A;   B`, and gets that space before its second `:`.
+
+[fixture: aliases/alias-id-with-semicolon-before-colon]
+
 Input
 ([aliases/second-description-leading-whitespace-input.mmd](../tests/fixtures/state/aliases/second-description-leading-whitespace-input.mmd)):
 
