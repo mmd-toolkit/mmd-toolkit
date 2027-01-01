@@ -768,6 +768,11 @@ section は書かれたまま印字します（[複数行の文](#複数行の�
 
 [fixture: titles-and-sections/value-on-next-line]
 [fixture: titles-and-sections/comment-line-inside-title-indented]
+[fixture: titles-and-sections/title-comment-lines-indented]
+[fixture: titles-and-sections/title-comment-and-empty-lines-indented]
+[fixture: titles-and-sections/title-comment-line-percent-text-indented]
+[fixture: titles-and-sections/title-comment-line-directive-white-space-kept]
+[fixture: titles-and-sections/title-comment-line-white-space-kept]
 
 値は `:`、`%`、`%%` を文字として含み、`#` で終わります。
 

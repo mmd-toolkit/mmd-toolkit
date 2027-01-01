@@ -75,8 +75,16 @@ import {
   printsBarePercentsBetween,
 } from "./gap.ts"
 import type { TextEdit } from "./layout.ts"
-import { toAsciiLowerCase, spansLinesThatCannotJoin, walk } from "./layout.ts"
-import { findQuadrantKeptLines } from "./quadrant-kept-lines.ts"
+import {
+  childrenOf,
+  toAsciiLowerCase,
+  spansLinesThatCannotJoin,
+  walk,
+} from "./layout.ts"
+import {
+  findQuadrantKeptLines,
+  leavesSemicolonLine,
+} from "./quadrant-kept-lines.ts"
 import {
   findRequirementKeptLines,
   isRequirementLineKept,
@@ -106,6 +114,7 @@ import {
   findFirstIndex,
   findTextEndBefore,
   findTriviaAt,
+  findStructuralToken,
   findStructuralTokenEndingBefore,
   findTokenEndingBefore,
   findTokenStartingAt,
@@ -496,9 +505,8 @@ export function splitBreaksOf(
 /**
  * Where the statements of the line that starts at `line` start lines of their
  * own as far as a `;` decides it: as `splitBreaksOf` says, at none of them where
- * a `;` keeps the line together (see `findLinesJoinedBySemicolons` for a graph
- * and `findLinesWithOwnSemicolons` for the others) or the line rule would ignore
- * another `;`, and at each of them otherwise.
+ * a `;` keeps the line together (see `keepsLineTogether`) or the line rule
+ * would ignore another `;`, and at each of them otherwise.
  */
 export function statementBreaksOf(
   source: Source,
@@ -506,12 +514,7 @@ export function statementBreaksOf(
 ): readonly number[] {
   const breaks = splitBreaksOf(source, line)
   if (breaks !== undefined) return breaks
-  const { type } = source.root.body
-  const together =
-    type === "FlowchartDiagram" || type === "AgentflowDiagram"
-      ? findLinesJoinedBySemicolons(source).lines
-      : findLinesWithOwnSemicolons(source)
-  if (together.has(line)) return []
+  if (keepsLineTogether(source, line)) return []
   const { starts } = statementsByLineOf(source)
   const found = starts.slice(
     findFirstIndex(starts, (start) => start >= line),
@@ -521,6 +524,17 @@ export function statementBreaksOf(
     0
     ? found
     : []
+}
+
+/**
+ * Whether a `;` keeps the line that starts at `line` together, so that every
+ * `;` on it stays, also one that the line rule ignores at its end.
+ */
+export function keepsLineTogether(source: Source, line: number): boolean {
+  const { type } = source.root.body
+  return type === "FlowchartDiagram" || type === "AgentflowDiagram"
+    ? findLinesJoinedBySemicolons(source).lines.has(line)
+    : findLinesWithOwnSemicolons(source).has(line)
 }
 
 /**
@@ -1007,10 +1021,34 @@ function visitOwnSemicolons(
       rules.kind === "required" ||
       !isLast(offset) ||
       (comment !== undefined &&
-        !staysIgnoredAlone(source, offset, comment.range[0]))
+        !staysIgnoredAlone(source, offset, comment.range[0])) ||
+      isReadWhereBlockMoves(source, offset)
     )
       visit(offset)
   }
+}
+
+/**
+ * Whether the `;` at `offset`, which the line rule ignores, stands in a
+ * description block on the line where the block starts and would be read if the
+ * block started a line of its own (docs/compatibility.md, Lines that hold a
+ * `;`). A flowchart or an agentflow diagram holds such a line by the value that
+ * the block is (see `findLinesWithIgnoredSemicolonsInValues`).
+ */
+function isReadWhereBlockMoves(source: Source, offset: number): boolean {
+  const block = nodesAt(source, offset).find(({ type }) =>
+    type.endsWith("AccDescrBlockStatement"),
+  )
+  const { type } = source.root.body
+  if (
+    block === undefined ||
+    type === "FlowchartDiagram" ||
+    type === "AgentflowDiagram"
+  )
+    return false
+  const line = lineStartOf(source, offset)
+  if (line !== lineStartOf(source, block.range[0])) return false
+  return !isIgnoredByLineRule(source, offset, block.range[0])
 }
 
 /**
@@ -1630,7 +1668,8 @@ export function findLinesEndedBySemicolon(
 /**
  * The lines of `findLinesEndedBySemicolon` where a `;` decides where the line
  * ends, which the first and the third item of its list name. A printer that
- * never drops a `;`, as those of an ishikawa and a use case diagram, has no
+ * never drops a `;`, as those of an ishikawa, a sankey, and a use case
+ * diagram, has no
  * reason to print a line as written for the second item: it protects a `;` that
  * dropping would make another `;` the ignored one, and such a printer keeps
  * both of them. Such a printer may keep a line as written for another reason,
@@ -1657,6 +1696,42 @@ export function findLinesWithEndDecidedBySemicolon(
   return lines
 }
 
+const semicolonsInStringsBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The `;` that the line rule ignores inside a string: it cuts the string, so
+ * the `;`, with those and the directives next to it, stand between two of its
+ * fragments, within one node that has no child nodes, such as a string literal
+ * or a label. The node, not a quote at the end of a fragment, tells that the two
+ * belong together: such a quote need not close the string, as that of an HTML
+ * attribute in a flowchart label.
+ */
+function findSemicolonsInStrings(source: Source): ReadonlySet<number> {
+  const cached = semicolonsInStringsBySource.get(source)
+  if (cached !== undefined) return cached
+  const found = new Set<number>()
+  semicolonsInStringsBySource.set(source, found)
+  if (source.ignoredSemicolons.size === 0) return found
+  for (const { range } of findNodes(
+    source.root.body,
+    (node) => childrenOf(node).length === 0,
+  )) {
+    let run: number[] = []
+    let followsFragment = false
+    for (const token of findTokensBetween(source, range[0], range[1])) {
+      if (token.type === "Directive") continue
+      if (token.type === "IgnoredSemicolon") {
+        if (followsFragment) run.push(token.range[0])
+        continue
+      }
+      followsFragment = token.type === "StringFragment"
+      if (followsFragment) for (const offset of run) found.add(offset)
+      run = []
+    }
+  }
+  return found
+}
+
 /**
  * The lines that hold a `;` that the line rule ignores with only whitespace and
  * directives between it and another `;` before it: without the last `;`, the
@@ -1666,12 +1741,15 @@ export function findLinesWithEndDecidedBySemicolon(
 export function findLinesWithIgnoredSemicolonNextToSemicolon(
   source: Source,
 ): ReadonlySet<number> {
+  const inStrings = findSemicolonsInStrings(source)
   const lines = new Set<number>()
   for (const offset of source.ignoredSemicolons)
     if (
       isNextToSemicolon(source, offset) &&
       !endsCommonStatement(source, offset) &&
-      !endsGraphLine(source, offset)
+      !endsGraphLine(source, offset) &&
+      // No printer drops a `;` of a string.
+      !inStrings.has(offset)
     )
       lines.add(lineStartOf(source, offset))
   return lines
@@ -3260,6 +3338,116 @@ export function lineEndOf(
 const lineFeedsOutsideDirectivesBySource = new WeakMap<Source, number[]>()
 
 /**
+ * Whether the line breaks before `lineBreaks` change no `;` that the line rule
+ * ignores on the line that starts at `line`, from which the `:` at `colon` is
+ * left out.
+ */
+export function keepsIgnoredSemicolons(
+  source: Source,
+  line: number,
+  colon: number | undefined,
+  lineBreaks: readonly number[],
+): boolean {
+  const edits: readonly TextEdit[] =
+    colon === undefined ? [] : [{ range: [colon, colon + 1], replacement: "" }]
+  const changed = findSemicolonsReadOtherwise(source, line, edits, lineBreaks)
+  return changed.ignored.length === 0 && changed.read.length === 0
+}
+
+/**
+ * Whether the statement that shares the line of the header, which ends at
+ * `headerEnd`, starts a line of its own although that line keeps its
+ * statements together or is printed as written: mermaid.js ignores the same
+ * `;` with the line break after the header as without it
+ * (docs/compatibility.md, Lines that hold a `;`). `firstStart` is where the
+ * statement starts.
+ */
+function splitsKeptHeaderLine(
+  source: Source,
+  kept: KeptLines,
+  headerEnd: number,
+  firstStart: number,
+): boolean {
+  const line = lineStartOf(source, headerEnd - 1)
+  return (
+    (kept.joined.has(line) || kept.verbatim.has(line)) &&
+    !spansLines(source, headerEnd, firstStart) &&
+    keepsIgnoredSemicolons(source, line, undefined, [headerEnd, firstStart])
+  )
+}
+
+/**
+ * Whether the printer of a sequence diagram, a quadrant chart, or an XY chart
+ * takes the first statement off the line of the header although that line
+ * keeps its statements together or is printed as written (see
+ * `splitsKeptHeaderLine`, and for a quadrant chart `leavesSemicolonLine`). A
+ * statement on a line that nothing keeps goes below the header without it.
+ */
+export function movesBelowHeader(source: Source): boolean {
+  const { body } = source.root
+  const headerEnd = findHeaderEnd(source)
+  if (headerEnd === undefined) return false
+  if (body.type === "QuadrantDiagram")
+    return leavesSemicolonLine(source, headerEnd, body.body[0])
+  const first =
+    body.type === "XychartDiagram"
+      ? xychartBlockStatements(body)[0]
+      : body.type === "SequenceDiagram"
+        ? body.body[0]
+        : undefined
+  return splitsKeptHeaderLine(
+    source,
+    body.type === "XychartDiagram"
+      ? findXychartKeptLines(source)
+      : findSequenceKeptLines(source),
+    headerEnd,
+    first?.range[0] ?? source.text.length,
+  )
+}
+
+/**
+ * Whether the statement that starts at `start` stands right after the header
+ * on its line and goes below it: the line is one that nothing keeps, or the
+ * printer takes the statement off it (see `movesBelowHeader`). A `;` that
+ * stays between them keeps standing before the statement, and a header written
+ * again is a statement.
+ */
+export function movesFromRightAfterHeader(
+  source: Source,
+  start: number,
+): boolean {
+  const line = lineStartOf(source, start)
+  const before = findTokensBetween(source, line, start)
+    .filter((token) => token.type !== "Directive")
+    .at(-1)
+  if (before === undefined || before.range[1] !== findHeaderEnd(source))
+    return false
+  const { type } = source.root.body
+  const kept =
+    type === "SequenceDiagram"
+      ? findSequenceKeptLines(source)
+      : type === "QuadrantDiagram"
+        ? findQuadrantKeptLines(source)
+        : findXychartKeptLines(source)
+  return (
+    (!kept.joined.has(line) && !kept.verbatim.has(line)) ||
+    movesBelowHeader(source)
+  )
+}
+
+/**
+ * Where the header of a sequence diagram, a quadrant chart, or an XY chart
+ * ends; undefined for another diagram type.
+ */
+function findHeaderEnd(source: Source): number | undefined {
+  const { body } = source.root
+  if (body.type === "XychartDiagram") return body.headers[0].range[1]
+  if (body.type !== "SequenceDiagram" && body.type !== "QuadrantDiagram")
+    return undefined
+  return findStructuralToken(source, body.range[0])?.range[1]
+}
+
+/**
  * Whether the text from `start` to `end` lies on several of the lines that
  * mermaid.js reads: a line break inside a directive ends none (see
  * `indexOutsideDirectives`).
@@ -3994,6 +4182,55 @@ export function editsChangeSemicolons(
     }
   }
   return false
+}
+
+/**
+ * The lines of `kept` that stay as written: all but those that hold only rows
+ * of a treemap or a tree view and can give each row its own line with
+ * mermaid.js ignoring the same `;` (docs/treemap.md and docs/treeview.md,
+ * Statements one per line).
+ */
+export function findUnsplittableLines(
+  source: Source,
+  kept: ReadonlySet<number>,
+  statements: readonly { readonly range: Range; readonly isRow: boolean }[],
+): ReadonlySet<number> {
+  return new Set(
+    [...kept].filter((line) => {
+      const end = lineEndOf(source, line)
+      const onLine = statements.filter(
+        ({ range: [from, to] }) => from < end && to > line,
+      )
+      if (onLine.length === 0 || !onLine.every(({ isRow }) => isRow))
+        return true
+      const first = onLine[0].range[0]
+      const last = onLine.at(-1)!.range[0]
+      // A `;` between two rows would not stay with either of them.
+      for (let at = first; at < last; at++) {
+        if (
+          source.text[at] === ";" &&
+          !onLine.some(({ range }) => range[0] <= at && at < range[1])
+        )
+          return true
+      }
+      // Both readings count the `;` of a comment too.
+      const written = new Set(
+        findSemicolonsIgnoredAfterEdits(source, line, [], []),
+      )
+      const split = findSemicolonsIgnoredAfterEdits(
+        source,
+        line,
+        [],
+        onLine
+          .map(({ range }) => range[0])
+          .filter((start) => line < start && start < end),
+      )
+      return (
+        split.length !== written.size ||
+        split.some((offset) => !written.has(offset))
+      )
+    }),
+  )
 }
 
 /**
@@ -5656,12 +5893,16 @@ function findStyleWord(text: string): number {
  * The first colon after `style` or `classDef` and the last hash before
  * `semicolon`, in that order, regardless of the whitespace between them.
  */
-function styleRuleStretch(text: string, semicolon: number): Range | undefined {
+function styleRuleStretch(
+  text: string,
+  semicolon: number,
+  hashEnd: number = semicolon,
+): Range | undefined {
   if (semicolon < 0) return undefined
   const word = findStyleWord(text)
   if (word === -1) return undefined
   const colon = text.indexOf(":", word)
-  const hash = text.lastIndexOf("#", semicolon)
+  const hash = text.lastIndexOf("#", Math.min(semicolon, hashEnd))
   return colon !== -1 && colon < hash ? [colon, hash] : undefined
 }
 
@@ -5736,13 +5977,37 @@ export function findPotentialStyleRuleStretches(
     cuts,
   )) {
     const semicolon = findLastKeptSemicolon(source, first, segment, reading)
-    const stretch = styleRuleStretch(segment.text, semicolon)
+    const stretch = styleRuleStretch(
+      segment.text,
+      semicolon,
+      findSpacedComment(source, segment),
+    )
     if (stretch !== undefined) {
       const [colon, hash] = stretch
       stretches.push([segment.offsets[colon], segment.offsets[hash]])
     }
   }
   return stretches
+}
+
+/**
+ * Where a `%%` comment that follows whitespace starts in the text of a segment
+ * of an agentflow. The whitespace parts a `#` of the comment from a `:` of the
+ * statement; where the printer or mermaid.js does away with it, the `;` that the
+ * line rule can ignore for that `#` is still one of the comment
+ * (docs/agentflow.md, Semicolons).
+ */
+function findSpacedComment(
+  source: Source,
+  { offsets }: ReadableSegment,
+): number | undefined {
+  if (source.root.body.type !== "AgentflowDiagram") return undefined
+  for (const { range } of source.root.comments) {
+    if (range[0] === 0 || !isWhitespace(source.text[range[0] - 1])) continue
+    const index = offsets.indexOf(range[0])
+    if (index !== -1) return index
+  }
+  return undefined
 }
 
 /**
@@ -6086,7 +6351,7 @@ export function findKeptSemicolonsReadAfterEdits(
  * alone, not from the line rule, so that `separatesDirectionFromValue` can ask
  * them while the `;` of the statement are being decided.
  */
-function findBreaksBesideTrivia(
+export function findBreaksBesideTrivia(
   source: Source,
   start: number,
   end: number,
