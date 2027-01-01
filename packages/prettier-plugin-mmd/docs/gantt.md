@@ -2029,12 +2029,15 @@ of the value, which the drawing does not show
 ([the check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)).
 The value is printed without the whitespace that was written before it, so that
 the indentation is the same however the line was written, also where the value
-starts with a directive. An axis format that a declared `white-space` reaches,
-or may reach through settings that are not read here, keeps its lines as
-written, since the drawing shows the indentation there, and so does a value of
-whitespace only, which has no text to indent. A date format of `D` keeps its
-lines too: with whitespace before it, it reads another format, which draws
-another axis in 11.17.2 and later.
+starts with a directive. A value whose line starts with whitespace other than
+spaces and tabs, such as U+00A0 or a form feed, keeps its lines as written,
+since no rule gives that line an indentation, and so does a section name there.
+An axis format that a declared `white-space` reaches, or may reach through
+settings that are not read here, keeps its lines as written, since the drawing
+shows the indentation there, and so does a value of whitespace only, which has
+no text to indent. A date format of `D` keeps its lines too: with whitespace
+before it, it reads another format, which draws another axis in 11.17.2 and
+later.
 
 [fixture: multi-line-statements/date-format-after-comment-line-indented]
 [fixture: multi-line-statements/axis-format-after-comment-line-indented]

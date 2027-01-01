@@ -1884,6 +1884,21 @@ export function titleGapRule(source: Source, title: Node): GapRule {
 }
 
 /**
+ * Whether the line of the text at `offset` starts with whitespace other than
+ * spaces and tabs, as U+00A0 or a form feed: no rule gives the indentation of
+ * such a line, so it stays as written (docs/printed-form.md).
+ */
+export function startsWithOtherWhitespace(
+  source: Source,
+  offset: number,
+): boolean {
+  let start = source.text.lastIndexOf("\n", offset) + 1
+  while (isSpaceOrTab(source.text.charAt(start))) start++
+  const first = source.text.charAt(start)
+  return first !== "" && first.trim() === ""
+}
+
+/**
  * Whether the title statement that starts at `start` is printed with its text
  * on a later line than its keyword, one level deeper than the statement, as an
  * `accTitle:` value is: only comment lines that hold text, and no further
@@ -1908,6 +1923,7 @@ export function indentsTitleLines(
       return item.type === "Comment" && text !== "" && !text.includes("%%")
     }) &&
     textRead(source, ...title.range).trim() !== "" &&
+    !startsWithOtherWhitespace(source, title.range[0]) &&
     !isReachedByWhiteSpace(source, ...title.range)
   )
 }

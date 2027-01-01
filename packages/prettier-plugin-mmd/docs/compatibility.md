@@ -20117,8 +20117,10 @@ no further `%%`, stand between the keyword and the text: `title`, `%% c`, and
 `T` on three lines are printed with the comment line and `T` one level deeper
 than `title`, and so are they with empty lines beside the comment lines. A title
 with anything else between them is printed as the title rule of its diagram type
-says. So is a title whose value holds only whitespace and directives, which
-stays written, a C4 title whose text is a direction (see
+says. So is a title whose line of text starts with whitespace other than spaces
+and tabs, such as U+00A0 or a form feed, since no rule gives that line an
+indentation. So is a title whose value holds only whitespace and directives,
+which stays written, a C4 title whose text is a direction (see
 [Title and accDescription](./c4.md#title-and-accdescription)), and a title where
 the frontmatter or directives of the diagram declare `white-space` for it, which
 draws the indentation (see
@@ -24832,15 +24834,16 @@ quadrant/db-classdef-name-starts-with-line-separator-comment-line]
 
 A line that mermaid.js reads this way runs over several lines of the source.
 Where something other than whitespace and directives follows the comment region
-on such a line, the formatter keeps the whitespace and the line breaks of the
-line as written, from its first line to its end, with the statements that stand
-on it: it does not format the whitespace between them, and it does not indent
-the lines after the comment line. The exception is a `#` comment of a state
-diagram that what follows can stand apart from, which is printed on lines of its
-own (see [Line separators](./state.md#line-separators)). That whitespace is
-inside what mermaid.js reads as one line: in an ER diagram, indenting `Bar {}`
-after `A`, U+2028, and `%% c` draws another figure in some of the versions that
-count (see
+on such a line, and something other than whitespace stands before the separator
+on its line of the source, the formatter keeps the whitespace and the line
+breaks of the line as written, from its first line to its end, with the
+statements that stand on it: it does not format the whitespace between them, and
+it does not indent the lines after the comment line. The exception is a `#`
+comment of a state diagram that what follows can stand apart from, which is
+printed on lines of its own (see [Line separators](./state.md#line-separators)).
+That whitespace is inside what mermaid.js reads as one line: in an ER diagram,
+indenting `Bar {}` after `A`, U+2028, and `%% c` draws another figure in some of
+the versions that count (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 In a treeView diagram, `accDescr {}`, U+2028 or U+2029, `%% c`, and a line of
 three spaces and `"a"` give a node whose name holds those spaces, so indenting
@@ -24852,6 +24855,17 @@ versions that count draw it otherwise with one space more in a mindmap, and
 every version that counts does in a kanban board. Whether it does depends on the
 font, which the formatter does not know, so a short text keeps them too (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+Where only whitespace stands before the separator on its line of the source, as
+between `dateFormat` and `%% c` written on two lines with a U+2028 before the
+`%%`, the separator is left out and the lines are printed as after any comment
+line.
+
+Where the statement stays as written for another reason, as a date format that
+starts with U+00A0 does, the separator stays with it.
+
+[test: leaves out a U+2028 that starts the line of a comment in a date format]
+[test: keeps the U+2028 too where the date format stays as written]
+
 This is one rule for every statement, block opening, and header, with the
 exceptions that follow. Where such a line holds the `{` of a class, a namespace,
 a composite state, or an entity before the comment region, and the `}` of the

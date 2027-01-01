@@ -60634,3 +60634,39 @@ describe("a U+2028 in a comment on a line where a statement follows a descriptio
     await expectKept(input, expected)
   })
 })
+
+/**
+ * A value or a title line that starts with whitespace other than spaces and
+ * tabs has no indentation that a rule gives, and a U+2028 that starts the line
+ * of a comment is left out (docs/gantt.md, Multi-line statements;
+ * docs/compatibility.md, A comment line after U+2028 or U+2029).
+ */
+describe("lines after a comment line with other whitespace", () => {
+  it("keeps a date format that starts with a no-break space", async () => {
+    await expectKept(
+      "gantt\ndateFormat\n%% c\n\u00a0YYYY-MM-DD\n",
+      "gantt\n  dateFormat\n%% c\n\u00a0YYYY-MM-DD\n",
+    )
+  })
+
+  it("keeps a sequence title that starts with a no-break space", async () => {
+    await expectKept(
+      "sequenceDiagram\ntitle\n%% c\n\u00a0hi\n",
+      "sequenceDiagram\n  title\n%% c\n\u00a0hi\n",
+    )
+  })
+
+  it("keeps the U+2028 too where the date format stays as written", async () => {
+    await expectKept(
+      "gantt\ndateFormat\n\u2028%% c\n\u00a0YYYY-MM-DD\n",
+      "gantt\n  dateFormat\n\u2028%% c\n\u00a0YYYY-MM-DD\n",
+    )
+  })
+
+  it("leaves out a U+2028 that starts the line of a comment in a date format", async () => {
+    await expectKept(
+      "gantt\ndateFormat\n\u2028%% c\nYYYY-MM-DD\n",
+      "gantt\n  dateFormat\n    %% c\n    YYYY-MM-DD\n",
+    )
+  })
+})

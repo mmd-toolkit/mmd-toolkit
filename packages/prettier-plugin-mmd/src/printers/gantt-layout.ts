@@ -49,6 +49,7 @@ import {
   spaceDirectivesEndingText,
   trimTextAfterKeyword,
   indentsTitleLines,
+  startsWithOtherWhitespace,
   titleGapRule,
   findContinuedTextStart,
   isIndentation,
@@ -704,6 +705,7 @@ function findContinuedValue(
       (token) => token.value === ";",
     ) ||
     value.value.trim() === "" ||
+    startsWithOtherWhitespace(source, text) ||
     // The drawing shows the indentation that a declared `white-space` reaches,
     // which settings that are not read here may declare. The date format is not
     // drawn.
