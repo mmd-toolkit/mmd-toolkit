@@ -148,6 +148,8 @@ space before and one space after for spaces and tabs.
 statements-one-per-line/line-rule-line-with-a-dropped-semicolon-formats-the-gap]
 [fixture: statements-one-per-line/line-rule-line-kept-together] [fixture:
 statements-one-per-line/line-rule-line-with-a-string-that-goes-on-kept-together]
+[fixture:
+statements-one-per-line/line-rule-line-with-a-string-that-goes-on-after-its-semicolon-kept]
 [fixture: statements-one-per-line/line-rule-line-goes-below-the-header]
 [fixture:
 statements-one-per-line/directive-before-a-line-rule-line-goes-below-the-header]

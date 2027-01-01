@@ -1215,6 +1215,12 @@ as part of an HTML attribute (see
     [fixture:
     quadrant/multi-line-values/accdescr-block-braces-kept-blank-after-semicolon-in-the-description]
     [fixture:
+    sequence/multi-line-values/accdescr-block-split-blank-after-semicolon-after-a-statement]
+    [fixture:
+    quadrant/multi-line-values/accdescr-block-split-blank-after-semicolon-after-a-statement]
+    [fixture:
+    xychart/multi-line-values/accdescr-block-split-blank-after-semicolon-after-a-statement]
+    [fixture:
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-keyword]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-after-closer]
