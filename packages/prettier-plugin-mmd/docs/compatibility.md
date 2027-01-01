@@ -20046,12 +20046,18 @@ gantt/empty-description-blocks/block-after-a-directive-at-line-end] [fixture:
 class/direction-lines/block-after-a-directive-at-line-end-kept]
 
 In a block, C4, class, ER, Gantt, journey, quadrant, requirement, sequence,
-state, timeline, or XY chart diagram, a `;` that the line rule ignores after the
-directives is joined over too, as a space is: `class r "style:#x" %%{x}%%;`, a
-line break, and `,c` of a requirement diagram is printed
-`class r "style:#x"%%{x}%%;, c`. In a flowchart, a swimlane, an agentflow, and
-an eventmodeling diagram the line break after such a `;` stays. The line break
-also stays where the `;` stands before a directive that ends the line.
+state, timeline, or XY chart diagram, in a gap beside no `{` or `}` of a body, a
+`;` that the line rule ignores after the directives keeps a line break only
+where a space in its place would keep it: `class r "style:#x" %%{x}%%;`, a line
+break, and `,c` of a requirement diagram is printed
+`class r "style:#x"%%{x}%%;, c`, and the line break between the arguments of a
+C4 element stays, as after a space. Where the line break after such a `;` is
+joined, the empty lines after the `;` are joined over too, though empty lines
+after a space would stay: `style A x:#y, %%{x}%%;`, an empty line, and `:a` of
+an ER diagram are printed `style A x:#y, %%{x}%%;:a`. In a flowchart, a
+swimlane, an agentflow, and an eventmodeling diagram the line break after such a
+`;` stays. Beside no brace of a body, the line break also stays where the `;`
+stands before a directive that ends the line.
 
 [fixture:
 xychart/multi-line-statements/category-comma-after-a-directive-and-a-semicolon-joined]
@@ -20061,6 +20067,24 @@ requirement/multi-line-statements/class-comma-after-a-directive-and-a-semicolon-
 er/multi-line-statements/attribute-after-a-directive-and-a-semicolon-joined]
 [fixture:
 block/multi-line-statements/width-after-a-directive-and-a-semicolon-joined]
+[fixture:
+block/multi-line-statements/width-after-a-label-in-braces-and-a-semicolon-joined]
+[fixture:
+c4/line-rule-and-semicolons/arguments-after-a-directive-and-a-semicolon-kept]
+[fixture:
+gantt/multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-joined]
+[fixture:
+journey/multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-joined]
+[fixture:
+timeline/multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-joined]
+[fixture:
+er/multi-line-statements/style-break-and-an-empty-line-after-a-directive-and-a-semicolon-joined]
+[fixture:
+state/multi-line-statements/brace-after-a-directive-and-a-semicolon-kept]
+[fixture:
+er/multi-line-statements/closing-brace-after-a-directive-and-a-semicolon-kept]
+[fixture:
+requirement/multi-line-statements/brace-after-a-semicolon-and-a-directive-joined]
 [fixture:
 state/multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-joined]
 [fixture:

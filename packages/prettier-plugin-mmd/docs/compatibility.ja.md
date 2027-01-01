@@ -20204,13 +20204,20 @@ class 図で、テキストに `direction TB` があるブロックがその例�
 [fixture: class/direction-lines/block-after-a-directive-at-line-end-kept]
 
 block、C4、class、ER、Gantt、journey、quadrant、requirement、sequence、state、
-timeline、XY chart の図では、ディレクティブの後の、行の規則が無視する `;` も、
-空白と同じに越えて改行をつなぎます。
+timeline、XY chart の図では、本体の `{` と `}` に接しない隙間で、
+ディレクティブの後の、行の規則が無視する `;` が改行を残すのは、
+その位置が空白でも改行が残る場合だけです。
 requirement 図の `class r "style:#x" %%{x}%%;`、改行、`,c` は、
 `class r "style:#x"%%{x}%%;, c` と印字します。
+C4 の要素の引数の間の改行は、空白の後と同じに残ります。
+そのような `;` の後の改行をつなぐ所では、空白の後なら残る空行も、
+`;` の後では空行ごとつなぎます。
+ER 図の `style A x:#y, %%{x}%%;`、空行、`:a` は、
+`style A x:#y, %%{x}%%;:a` と印字します。
 flowchart、swimlane、agentflow、eventmodeling の図では、
 そのような `;` の後の改行を残します。
-`;` が行を終えるディレクティブより手前にある所も、改行を残します。
+本体の波括弧に接しない所では、`;` が行を終えるディレクティブより手前にある所も、
+改行を残します。
 
 [fixture:
 xychart/multi-line-statements/category-comma-after-a-directive-and-a-semicolon-joined]
@@ -20220,6 +20227,24 @@ requirement/multi-line-statements/class-comma-after-a-directive-and-a-semicolon-
 er/multi-line-statements/attribute-after-a-directive-and-a-semicolon-joined]
 [fixture:
 block/multi-line-statements/width-after-a-directive-and-a-semicolon-joined]
+[fixture:
+block/multi-line-statements/width-after-a-label-in-braces-and-a-semicolon-joined]
+[fixture:
+c4/line-rule-and-semicolons/arguments-after-a-directive-and-a-semicolon-kept]
+[fixture:
+gantt/multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-joined]
+[fixture:
+journey/multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-joined]
+[fixture:
+timeline/multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-joined]
+[fixture:
+er/multi-line-statements/style-break-and-an-empty-line-after-a-directive-and-a-semicolon-joined]
+[fixture:
+state/multi-line-statements/brace-after-a-directive-and-a-semicolon-kept]
+[fixture:
+er/multi-line-statements/closing-brace-after-a-directive-and-a-semicolon-kept]
+[fixture:
+requirement/multi-line-statements/brace-after-a-semicolon-and-a-directive-joined]
 [fixture:
 state/multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-joined]
 [fixture:
