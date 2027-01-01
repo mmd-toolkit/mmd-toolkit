@@ -34,6 +34,7 @@ import {
 import { printAccessibilityLine } from "./accessibility-form.ts"
 import {
   hasNoValue,
+  isOnAccValueLine,
   isReadAsAccValueByOlderVersions,
   leavesOnlyWhitespace,
   readsAccValueBefore,
@@ -2954,6 +2955,8 @@ function isOnALineReadToItsEnd(source: Source, offset: number): boolean {
     return true
   }
   if (isHashThatFreesSemicolon(source, offset)) return true
+  if (statement !== undefined && isOnAccValueLine(source, statement, offset))
+    return true
   if (
     statement !== undefined &&
     isEventModelAccessibilityLine(statement) &&

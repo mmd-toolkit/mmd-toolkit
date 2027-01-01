@@ -16,6 +16,7 @@ import {
 } from "./layout.ts"
 import {
   findPercentLineReadByOlderVersions,
+  findSpacedValueComment,
   isKeptToItsEnd,
   isReadAsAccValueByOlderVersions,
   keepValueLine,
@@ -145,7 +146,10 @@ export function layoutPieStatement(
   const isValue = isReadAsAccValueByOlderVersions(source, statement)
   const values = collectValueNodes(statement, pieValueNodeTypes)
   if (isValue && isKeptToItsEnd(source, statement)) {
-    return keptAsWritten(start, end)
+    return keptAsWritten(
+      start,
+      findSpacedValueComment(source, statement) ?? end,
+    )
   }
   const commentEnd = findPercentLineReadByOlderVersions(source, statement)
   if (commentEnd !== undefined) return keptAsWritten(start, commentEnd)
@@ -210,5 +214,5 @@ export function layoutPieStatement(
     hidden,
     true,
   )
-  return isValue ? keepValueLine(source, statement.range, printed) : printed
+  return isValue ? keepValueLine(source, statement, printed) : printed
 }

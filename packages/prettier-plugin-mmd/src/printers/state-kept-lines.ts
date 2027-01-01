@@ -43,6 +43,7 @@ import {
   findSeparatorGapAround,
   findStructuralToken,
   findTokenStartingAt,
+  findTokensBetween,
   findTriviaAt,
   isSeparatorGapBeforeMark,
   isSeparatorGapReadAsSpaces,
@@ -627,8 +628,11 @@ function findLinesReadAsCommentsByOlderVersions(
   topLevel = true,
 ): number[] {
   const lines: number[] = []
+  /** The last line of the top level with a statement that starts with `%`. */
+  let percentLine: number | undefined
   for (const [index, statement] of statements.entries()) {
     const line = lineStartOf(source, statement.range[0])
+    if (topLevel && startsWithPercentWord(source, statement)) percentLine = line
     const later: StateStatement[] = []
     for (
       let next = index + 1;
@@ -659,11 +663,32 @@ function findLinesReadAsCommentsByOlderVersions(
     ) {
       appendItems(
         lines,
-        findLinesReadAsCommentsByOlderVersions(source, statement.body, false),
+        findLinesReadAsCommentsByOlderVersions(
+          source,
+          statement.body,
+          opensOnLine(source, statement, percentLine),
+        ),
       )
     }
   }
   return lines
+}
+
+/**
+ * Whether the `{` of a composite state stands on `line`. Where that is the
+ * line of a `%` word of the top level, the oldest versions that count read the
+ * `{` as a part of the comment, and the body as statements of the top level.
+ */
+function opensOnLine(
+  source: Source,
+  statement: StateStatement,
+  line: number | undefined,
+): boolean {
+  if (line === undefined) return false
+  const brace = findTokensBetween(source, ...statement.range).find(
+    (token) => token.value === "{",
+  )
+  return brace !== undefined && lineStartOf(source, brace.range[0]) === line
 }
 
 /**

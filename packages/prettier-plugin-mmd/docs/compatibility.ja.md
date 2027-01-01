@@ -22165,6 +22165,13 @@ ER 図と requirement 図は、`accTitle` が 1 桁目にない場合、
   [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
   を参照してください。
   その文の後の行にある部分は値の一部ではありません。
+  その行で文の後にあるコメントは値の一部なので、文に接したまま、
+  または手前に書かれた空白、タブ、ディレクティブの後に残します。
+
+  [fixture: gitgraph/comments/comment-on-value-line-kept]
+  [fixture: gitgraph/comments/comment-spaced-on-value-line-kept]
+  [fixture: pie/accessibility-lines/comment-on-value-line-kept]
+
   複数行にわたって書かれた文は、下に書くように、図の残りと一緒に残します。
   10.9.8 はディレクティブとコメント行を 2 回取り除き、
   2 回目の除去で残るものから値を読みます。
@@ -23983,6 +23990,13 @@ U+2028 の後の `A direction LR` は、後ろに `A` の行があって、
 その規則のある版は、遷移の先の `%` の語（`a --> %b c`）を、
 両方の形で拒否します（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+最上位の `%` の文の行に複合状態の `{` がある場合は、
+その波括弧はこれに当たりません。
+それらの版は `{` をコメントの一部として読み、
+本体の行を最上位の行として読みます。
+
+[fixture: state/statements-one-per-line/percent-word-before-brace-kept]
+
 `:` を含む `click` 文も、同じ行に後ろの文があれば残します。
 `:` を含む `click` 文の後ろの文を別の行に移すと、
 対象にする版の一部でアクセシビリティのテキストが変わるためです。

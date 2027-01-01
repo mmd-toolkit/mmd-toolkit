@@ -614,6 +614,13 @@ state 図には文を区切るものがなく、
 mermaid.js は、テキストを読む前にそれらを取り除くので、
 `%%%{init: {}}%% a` は `% a` と読まれます。
 
+最上位のそうした文の行に複合状態の `{` がある場合、
+それらの版は `{` をコメントの一部として読み、
+本体の行を最上位の行として読みます。
+そのため、本体の中のそうした文がある行も、書かれたまま残します。
+
+[fixture: statements-one-per-line/percent-word-before-brace-kept]
+
 [fixture: statements-one-per-line/percent-then-text-kept]
 [fixture: statements-one-per-line/percent-word-then-text-kept]
 [fixture: statements-one-per-line/percent-word-then-percent-word-split]

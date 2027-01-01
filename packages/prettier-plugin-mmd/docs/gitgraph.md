@@ -1190,6 +1190,12 @@ a part of the text that it draws (see
 
 [fixture: comments/comment-after-accessibility-line-kept]
 
+10.9.8 reads the line after an empty `accTitle:` or `accDescr:` as the value, so
+a comment on that line keeps the spacing written before it too.
+
+[fixture: comments/comment-on-value-line-kept] [fixture:
+comments/comment-spaced-on-value-line-kept]
+
 Input (escaped):
 `"  %% before\ngitGraph %% header\ncommit%% glued\ncommit  %% apart\n    %% last\n"`.
 
