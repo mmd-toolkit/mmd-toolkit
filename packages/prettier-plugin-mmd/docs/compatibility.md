@@ -16909,9 +16909,9 @@ that it takes on a line of its own: `sequenceDiagram accDescr {style:#x;}` is
 printed as `sequenceDiagram` and `accDescr: style:#x` on the next line. In
 `sequenceDiagram; accDescr {style:#x;b}` the `;` stays before the block, which
 keeps its braces. A block that follows an `xychart` written a second time on its
-line takes the form with the colon. Where no diagram type is named, the examples
-of this paragraph and of the next two are of a pie chart. A directive after that
-`;` is placed as one after the text is:
+line, with no `;` between them, takes the form with the colon. Where no diagram
+type is named, the examples of this paragraph and of the next two are of a pie
+chart. A directive after that `;` is placed as one after the text is:
 `accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` is printed
 `accDescr: a b style:#x %%{x}%% %%{y}%%`, `accDescr { a style:#x ;%%{x}%% }` is
 printed `accDescr: a style:#x %%{x}%%`, and
