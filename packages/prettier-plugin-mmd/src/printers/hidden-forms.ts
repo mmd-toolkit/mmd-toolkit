@@ -280,16 +280,21 @@ export function hiddenBlockRules<Statement extends Node>(
   /**
    * A statement needs a line feed before the next one, and a form right before
    * a line feed consumes it, so that the closing padding of one form can be
-   * what keeps a line feed (`endsStatement`). `freeEnds` are the forms after a
-   * statement that needs none. Every other padding is whitespace at the end of
-   * a line (docs/compatibility.md, Spaces and tabs after a hidden
-   * form).
+   * what keeps a line feed (`endsStatement`). `freeEnds` and `optionalEnds`
+   * are the forms after a statement that mermaid.js ends without one. Every
+   * other padding is whitespace at the end of a line (docs/compatibility.md,
+   * Spaces and tabs after a hidden form).
    */
   function dropsPadding(start: number, padding: string): boolean {
     if (padding.length === 0 || !isSpacesAndTabs(padding)) return false
     const form = forms.byEnd.get(start)
     if (form === undefined) return false
-    if (headerHiddenEnds.has(start) || freeEnds.has(start)) return true
+    if (
+      headerHiddenEnds.has(start) ||
+      freeEnds.has(start) ||
+      optionalEnds.has(start)
+    )
+      return true
     const after = start + padding.length
     if (after >= source.text.length || source.text[after] === "\n")
       return !endsStatement(source, start, after, headerEnd, forms)
