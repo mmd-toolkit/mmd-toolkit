@@ -2245,7 +2245,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 before an init directive after a percent brace sequence in a statement before on a kept flowchart line",
     'flowchart LR\nA["%%}%%;"]; B -->\nC\u2028%%{init: {"theme":"dark"}}%% --> D\nE\n',
-    'flowchart LR\n  A["%%}%%;"]; B --> C\u2028%%{init: {"theme":"dark"}}%% --> D\n  E\n',
+    'flowchart LR\n  A["%%}%%;"]; B -->\n    C\u2028%%{init: {"theme":"dark"}}%% --> D\n  E\n',
   ],
   [
     "U+2028 before a directive on a kept line of a flowchart without a `style`",

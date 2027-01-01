@@ -25,6 +25,7 @@ import {
   spansLinesThatCannotJoin,
   spaceDescriptionOpening,
 } from "./layout.ts"
+import { holdsTakenOutLineBreak } from "./settings.ts"
 import { layoutDescriptionBlockEndingInSemicolon } from "./common-layout.ts"
 import { isReachedByWhiteSpace } from "./text-runs.ts"
 import {
@@ -376,6 +377,7 @@ export function layoutC4Call(
       !gap.includes("\u2029")
     if (
       keptFrom === undefined &&
+      !holdsTakenOutLineBreak(source, previous.range[1], opening.range[0]) &&
       (onLaterLine ||
         findLineFeedAfterDirective(
           source,
@@ -521,6 +523,7 @@ export function layoutC4Call(
     if (
       afterCall &&
       (keptFrom === undefined || atom.start < keptFrom) &&
+      !holdsTakenOutLineBreak(source, previous.end, atom.start) &&
       findTriviaBetween(source, previous.end, atom.start).length === 0
     )
       joinedBefore.add(atom.start)

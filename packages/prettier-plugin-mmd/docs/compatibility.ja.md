@@ -21534,34 +21534,48 @@ railroad の規則を終える `;`、値や閉じていないディレクティ�
 
 ## `%%}%%` を含む行
 
-mermaid.js は、後に行が続くとき、
-`%%}%%` とその行の残りを取り除いてからディレクティブを読みます。
-閉じ括弧だけの行を上の行へ移すような整形では、
-そうした行が最後の行になることがあり、
-mermaid.js が読み飛ばしていたディレクティブを読むようになります。
-そのため、mermaid.js の読むディレクティブが整形で変わる場合は、
-文章全体を書かれたまま残します。
+mermaid.js は、後に行が続くとき、`%%}%%`、その行の残り、
+行を終える改行を取り除いてからディレクティブを読みます。
+そのため、整形ではその改行を残します。
+次の行とつなぐと、次の行が取り除かれる範囲に入るか、`%%}%%` の後に行がなくなり、
+mermaid.js の読むディレクティブが変わるためです。
+ほかの隙間は通常どおりに印字します。
+これは、閉じ括弧だけの行の前、
 
 [fixture:
-flowchart/directives/square-bracket-after-a-removed-line-kept] [fixture:
-flowchart/directives/curly-bracket-after-a-removed-line-kept] [fixture:
-flowchart/directives/round-bracket-after-a-removed-line-kept] [fixture:
-flowchart/directives/square-bracket-after-a-removed-line-swimlane-kept]
+flowchart/directives/break-before-a-square-bracket-after-a-taken-out-line-kept]
 [fixture:
-agentflow/directives/square-bracket-after-a-removed-line-kept]
-
-書かれた文章には mermaid.js がこうして取り除く行があるのに、
-整形した文章では `%%}%%` の後に行が続かないためだけに 1 つもなくなる場合も、
-そこにディレクティブがなくても書かれたまま残します。
-そうした整形結果をもう一度整形すると、別の結果になるためです。
-
+flowchart/directives/break-before-a-curly-bracket-after-a-taken-out-line-kept]
 [fixture:
-flowchart/directives/graph-header-before-a-removed-line-with-no-directive-kept]
+flowchart/directives/break-before-a-round-bracket-after-a-taken-out-line-kept]
+[fixture:
+flowchart/directives/break-before-a-square-bracket-after-a-taken-out-line-swimlane-kept]
+[fixture:
+agentflow/directives/break-before-a-square-bracket-after-a-taken-out-line-kept]
 
-後にまだ行が続く場合は、整形します。
+次の行へ続く文の途中、
 
 [fixture:
-flowchart/directives/bracket-after-a-removed-line-with-a-line-after-formatted]
+flowchart/directives/break-before-an-arrow-after-a-taken-out-line-kept]
+[fixture:
+flowchart/directives/break-after-an-arrow-on-a-taken-out-line-kept] [fixture:
+flowchart/directives/break-in-a-link-label-after-a-taken-out-line-kept]
+
+本体の `{` の前で当てはまり、
+
+[fixture:
+state/directives/break-before-a-brace-after-a-taken-out-line-kept] [fixture:
+c4/directives/break-before-a-brace-after-a-taken-out-line-kept]
+
+その行にディレクティブがない場合も同じです。
+
+[fixture:
+flowchart/directives/graph-header-before-a-taken-out-line-with-no-directive-kept]
+
+同じ理由で、そうした行は `;` で分けません。
+
+[fixture:
+flowchart/directives/semicolon-on-a-taken-out-line-not-split]
 
 ## `;` が終わらせる行
 

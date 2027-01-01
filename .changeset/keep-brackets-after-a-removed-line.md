@@ -2,7 +2,7 @@
 "prettier-plugin-mmd": patch
 ---
 
-Keep a diagram as written where formatting would make mermaid.js read a
-directive that it skipped, such as where a `]` on a line of its own would move
-up to a line that holds `%%}%%`. Before, such a formatting could change the
-theme.
+Keep the line break after a line that holds `%%}%%`, and do not split such a
+line at a `;`, where another line follows it. Before, a `]` on a line of its own
+could move up to it, and mermaid.js then read a directive that it had skipped,
+which could change the theme.

@@ -21490,32 +21490,45 @@ sequence/comments/semicolon-of-an-autonumber-line-after-a-removed-line-once]
 
 ## Lines that hold `%%}%%`
 
-mermaid.js takes a `%%}%%` and the rest of its line out of the text before it
-reads the directives, where another line follows. Formatting can move the last
-such line, as where a closing bracket on a line of its own is moved up to it,
-and mermaid.js would then read a directive that it had skipped. So the whole
-text stays as written where formatting would change which directives mermaid.js
-reads.
-
-[fixture: flowchart/directives/square-bracket-after-a-removed-line-kept]
-[fixture: flowchart/directives/curly-bracket-after-a-removed-line-kept]
-[fixture: flowchart/directives/round-bracket-after-a-removed-line-kept]
-[fixture:
-flowchart/directives/square-bracket-after-a-removed-line-swimlane-kept]
-[fixture: agentflow/directives/square-bracket-after-a-removed-line-kept]
-
-It also stays as written where the written text has a line that mermaid.js takes
-out in this way, and the printed text has none only because no line follows its
-`%%}%%`, also with no directive there, since formatting such a printed text
-again would give another result.
+mermaid.js takes a `%%}%%`, the rest of its line, and the line feed that ends it
+out of the text before it reads the directives, where another line follows. So
+the formatter keeps that line feed: joined to the next line, the line would move
+into what mermaid.js takes out, or be left with no line after it, and mermaid.js
+would read other directives. The gaps elsewhere are printed as usual. This holds
+before a closing bracket on a line of its own,
 
 [fixture:
-flowchart/directives/graph-header-before-a-removed-line-with-no-directive-kept]
+flowchart/directives/break-before-a-square-bracket-after-a-taken-out-line-kept]
+[fixture:
+flowchart/directives/break-before-a-curly-bracket-after-a-taken-out-line-kept]
+[fixture:
+flowchart/directives/break-before-a-round-bracket-after-a-taken-out-line-kept]
+[fixture:
+flowchart/directives/break-before-a-square-bracket-after-a-taken-out-line-swimlane-kept]
+[fixture:
+agentflow/directives/break-before-a-square-bracket-after-a-taken-out-line-kept]
 
-Where a line still follows, the text is formatted.
+inside a statement that goes on to the next line,
 
 [fixture:
-flowchart/directives/bracket-after-a-removed-line-with-a-line-after-formatted]
+flowchart/directives/break-before-an-arrow-after-a-taken-out-line-kept]
+[fixture: flowchart/directives/break-after-an-arrow-on-a-taken-out-line-kept]
+[fixture:
+flowchart/directives/break-in-a-link-label-after-a-taken-out-line-kept]
+
+before the `{` of a body,
+
+[fixture: state/directives/break-before-a-brace-after-a-taken-out-line-kept]
+[fixture: c4/directives/break-before-a-brace-after-a-taken-out-line-kept]
+
+and also with no directive on the line.
+
+[fixture:
+flowchart/directives/graph-header-before-a-taken-out-line-with-no-directive-kept]
+
+For the same reason, such a line is not split at a `;`.
+
+[fixture: flowchart/directives/semicolon-on-a-taken-out-line-not-split]
 
 ## A line that a `;` ends
 

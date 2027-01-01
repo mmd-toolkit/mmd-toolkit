@@ -8,7 +8,6 @@ import { formatFrontmatterYaml } from "./printers/frontmatter-yaml.ts"
 import { isPathOfType } from "./printers/paths.ts"
 import { printRoot } from "./printers/root.ts"
 import { formattingExceedsSizeLimit } from "./printers/default-size.ts"
-import { changesDirectivesRead } from "./printers/settings.ts"
 import {
   keepsQuoteReading,
   removeQuoteMarks,
@@ -138,19 +137,13 @@ export const mermaidPrinter: Printer<MermaidAst> = {
         readPrintedOpenYaml(formattedText(layout)) === document.openYaml
           ? layout
           : print("keptOpenYaml")
-
-      /** The text of the chosen layout as it is written out. */
-      function chosenText(): string {
-        return removeQuoteMarks(formattedText(chosen), quoteMarks)
-      }
-
-      // The size and the directives are those of the text as it was given, not
-      // as it was rewritten for a layout (docs/compatibility.md, The default
-      // size limit and Lines that hold `%%}%%`), so only the document of the
-      // text is compared, not the child of a layout.
+      // The size is that of the text as it was given, not as it was rewritten
+      // for a layout (docs/compatibility.md, The default size limit), so only
+      // the document of the text is measured, not the child of a layout.
       return path.parent === null &&
-        (formattingExceedsSizeLimit(options.originalText, chosenText) ||
-          changesDirectivesRead(options.originalText, chosenText))
+        formattingExceedsSizeLimit(options.originalText, () =>
+          removeQuoteMarks(formattedText(chosen), quoteMarks),
+        )
         ? utils.replaceEndOfLine(options.originalText)
         : chosen
     }

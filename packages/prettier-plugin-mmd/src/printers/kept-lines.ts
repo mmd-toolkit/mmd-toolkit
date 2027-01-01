@@ -91,6 +91,7 @@ import {
 } from "./requirement-kept-lines.ts"
 import { layoutRequirementStatement } from "./requirement-layout.ts"
 import { findSequenceKeptLines } from "./sequence-kept-lines.ts"
+import { findTakenOutRanges } from "./settings.ts"
 import { findStateKeptLines } from "./state-kept-lines.ts"
 import { layoutParticipantAt } from "./sequence.ts"
 import {
@@ -391,6 +392,11 @@ const ownSemicolonLinesByReading = new WeakMap<
  *
  * Not the lines whose statements go to lines of their own as where they hold
  * no `;` (see `splitsAsWithoutSemicolon`).
+ *
+ * The lines also hold each line with a `;` after a `%%}%%` that mermaid.js
+ * takes out with the rest of the line before it reads the directives (see
+ * `findTakenOutRanges`): split there, such a line can make mermaid.js read
+ * other directives (docs/compatibility.md, Lines that hold `%%}%%`).
  */
 export function findLinesWithOwnSemicolons(
   source: Source,
@@ -398,11 +404,14 @@ export function findLinesWithOwnSemicolons(
 ): ReadonlySet<number> {
   let lines = ownSemicolonLinesByReading.get(reading)
   if (lines === undefined) {
-    lines = new Set(
-      [...findLinesHoldingSemicolons(source, reading)].filter(
+    lines = new Set([
+      ...[...findLinesHoldingSemicolons(source, reading)].filter(
         (line) => splitBreaksOf(source, line) === undefined,
       ),
-    )
+      ...findTakenOutRanges(source)
+        .filter((range) => source.text.slice(...range).includes(";"))
+        .map(([start]) => lineStartOf(source, start)),
+    ])
     ownSemicolonLinesByReading.set(reading, lines)
   }
   return lines
@@ -6254,6 +6263,10 @@ export function findBreaksBesideTrivia(
  *   `findLineFeedAfterDirective`).
  * - The line break before the `{` of a body of a state diagram stays where a
  *   comment touches the `{` (see `isBraceReadWithComment`).
+ * - The line feed that mermaid.js takes out with a `%%}%%` and the rest of its
+ *   line stays: joined to the next line, that line would move into the text
+ *   that mermaid.js takes out, or be left with no line after it (see
+ *   `holdsTakenOutLineBreak`).
  *
  * These are the line breaks of `findKeptBreaks` without those that a `~` word
  * of an ER diagram keeps, which are decided after these.
@@ -6267,6 +6280,8 @@ function findKeptBreaksWithoutTildeWords(
 ): Set<number> {
   if (!spansLines(source, start, end)) return new Set()
   const kept = findBreaksBesideTrivia(source, start, end, dropsEmptyLinesBefore)
+  for (const [, lineEnd] of findTakenOutRanges(source))
+    if (lineEnd > start && lineEnd <= end) kept.add(lineEnd - 1)
   const lines = readStatementLines(source, start, end)
   // The line rule reads the printed line: with a space after every `:`, it
   // ignores no `;` of the joined line, so lines that hold none it ignores now
