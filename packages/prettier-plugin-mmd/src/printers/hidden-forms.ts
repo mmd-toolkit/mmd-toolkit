@@ -6,11 +6,11 @@ import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  holdsIgnoredSemicolon,
   lineStartOf,
   lineEndOf,
   withHiddenFormLines,
 } from "./kept-lines.ts"
-import { holdsPrintedIgnoredSemicolon } from "./layout.ts"
 import { printAsWritten } from "./lines.ts"
 import {
   isPrintedCommentLineAtEnd,
@@ -307,13 +307,24 @@ export function hiddenBlockRules<Statement extends Node>(
    * tabs after a hidden form).
    */
   function isPlainGap(start: number, end: number): boolean {
-    if (holdsPrintedIgnoredSemicolon(source, lineStartOf(source, start), start))
+    if (holdsIgnoredSemicolon(source, lineStartOf(source, start), start))
       return false
     let offset = start
     while (offset < end && isSpaceOrTab(source.text[offset])) offset++
     return (
       offset === end ||
       (source.text.startsWith("%%", offset) && source.text[offset + 2] !== "{")
+    )
+  }
+
+  /**
+   * Whether only spaces and tabs stand between a form and what follows it on
+   * its line. A form holds no line together, so the ordinary lines apply
+   * (docs/compatibility.md, Where a hidden form stands).
+   */
+  function isOpenGap(start: number, end: number): boolean {
+    return (
+      hiddenEnds.has(start) && isSpacesAndTabs(source.text.slice(start, end))
     )
   }
 
@@ -343,6 +354,7 @@ export function hiddenBlockRules<Statement extends Node>(
       hiddenEnds.has(start) && isPlainGap(start, end),
     keptGapEnd: (start, end, beforeStatement) => {
       if (findTriviaBetween(source, start, end).length > 0) return undefined
+      if (beforeStatement && isOpenGap(start, end)) return undefined
       const stop = hiddenGapEnd(start, end, beforeStatement)
       return stop === undefined ||
         hasOrdinaryHiddenBreak(start, stop) ||
@@ -351,14 +363,17 @@ export function hiddenBlockRules<Statement extends Node>(
         : stop
     },
     triviaLineBreak: (start, end, terminal) => {
+      if (!terminal && isOpenGap(start, end)) return undefined
       const stop = hiddenGapEnd(start, end, !terminal)
       if (stop === undefined) {
         // A kept line can extend past the form over a `;` and directives.
         // Once the printer drops trailing blanks and mermaid.js removes
         // those marks, the form takes the first LF. Keep the spare one
         // between statements (docs/pie.md, Blank lines).
-        if (terminal || source.text[start] !== "\n") return undefined
-        let tail = start
+        let lineFeed = start
+        while (isSpaceOrTab(source.text[lineFeed])) lineFeed++
+        if (terminal || source.text[lineFeed] !== "\n") return undefined
+        let tail = lineFeed
         while (isSpaceOrTab(source.text[tail - 1])) tail--
         const formEnd = previousRead(source, tail) + 1
         if (
@@ -374,13 +389,17 @@ export function hiddenBlockRules<Statement extends Node>(
         // tabs after the marks keep this one from the form, so they stay
         // (docs/compatibility.md, Spaces and tabs after a hidden form).
         if (
-          tail < start &&
+          tail < lineFeed &&
           !optionalEnds.has(formEnd) &&
           followsOpenStatement(source, formEnd, headerEnd, forms) &&
-          reachesStatement(source, start + 1, forms)
-        )
-          return blankAfter ? [literalline, literalline] : [literalline]
-        return blankAfter
+          reachesStatement(source, lineFeed + 1, forms)
+        ) {
+          const padding = source.text.slice(start, lineFeed)
+          return blankAfter
+            ? [padding, literalline, literalline]
+            : [padding, literalline]
+        }
+        return blankAfter && lineFeed === start
           ? [builders.trim, literalline, literalline]
           : undefined
       }

@@ -1153,8 +1153,9 @@ requirementDiagram
 ### Direction
 
 A direction line is `direction` and its value, with the text that mermaid.js
-does not read before and after them. The text is kept as written (see
-[A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)).
+does not read before and after them. Each run of spaces and tabs inside that
+text is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 One space stands between it and `direction`, where they were written apart, and
 between `direction` and the value, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
@@ -1165,8 +1166,8 @@ only so, and [rule 3](./printed-form.md#3-a-spelling) takes that form (see
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)).
 
 [fixture: direction/spacing] [fixture: direction/spaces-around] [fixture:
-direction/text-kept] [fixture: direction/text-inner-whitespace-kept] [fixture:
-direction/text-both-sides-inner-whitespace-kept] [fixture:
+direction/text-collapsed] [fixture: direction/text-inner-whitespace-collapsed]
+[fixture: direction/text-both-sides-inner-whitespace-collapsed] [fixture:
 direction/case-one-form]
 
 A U+2028 or U+2029 between `direction` and the value is printed as that one
@@ -1418,7 +1419,7 @@ before it.
 [fixture: direction/after-relationship]
 
 Input
-([direction/text-kept-input.mmd](../tests/fixtures/requirement/direction/text-kept-input.mmd)):
+([direction/text-collapsed-input.mmd](../tests/fixtures/requirement/direction/text-collapsed-input.mmd)):
 
 ```mmd
 requirementDiagram
@@ -1429,11 +1430,11 @@ direction LRX
 ```
 
 Output
-([direction/text-kept-output.mmd](../tests/fixtures/requirement/direction/text-kept-output.mmd)):
+([direction/text-collapsed-output.mmd](../tests/fixtures/requirement/direction/text-collapsed-output.mmd)):
 
 ```mmd
 requirementDiagram
-  x direction RL y  z
+  x direction RL y z
   foo direction LR %% c
   direction LR;
   direction LRX
@@ -1842,6 +1843,16 @@ statements-one-per-line/continued-with-directive-and-whitespace-only-line-joined
 [fixture:
 statements-one-per-line/continued-with-empty-line-after-later-comment-kept]
 
+There too, with `tabWidth: 0` and without `useTabs`, one space is printed before
+a line of directives that follows that line break, or follows those comment
+lines, since some of the versions that count reject the form without it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: statements-one-per-line/continued-with-directive-line-zero-width]
+[fixture:
+statements-one-per-line/continued-with-directive-lines-after-comment-zero-width]
+[fixture: statements-one-per-line/continued-with-directive-line-zero-width-tabs]
+
 An empty line is printed after a line that mermaid.js reads as ending with an
 unquoted `title`, in any letter case, where it would otherwise read the next
 line as a title and reject the diagram. The word can be the right name of a
@@ -2240,14 +2251,17 @@ a block.
 [fixture: accessibility-statements/direction-text-statement-on-its-own-line]
 
 Where the line that such a statement starts on, or the line of its text, holds a
-`;` or a `%%`, it keeps its text on the next line, and the line keeps its
-indentation as written; the whitespace inside the line is formatted as usual, so
-`accDescr {x}    accTitle:` is `accDescr { x } accTitle:`. A `;` is read with
-the whole line, and a directive is printed on the line of its statement, where
-mermaid.js removes it and reads a statement that follows it as one after an
-indentation. A directive that stands before the statement on its line is printed
-once, whether it is a directive that is not closed, which takes the next line,
-or a closed directive on the same line.
+`;` or a `%%`, it keeps its text on the next line. The line keeps its
+indentation as written, except where a `;` keeps the statement as written: its
+later lines are then indented as
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends) says. The
+whitespace inside the line is formatted as usual, so `accDescr {x}    accTitle:`
+is `accDescr { x } accTitle:`. A `;` is read with the whole line, and a
+directive is printed on the line of its statement, where mermaid.js removes it
+and reads a statement that follows it as one after an indentation. A directive
+that stands before the statement on its line is printed once, whether it is a
+directive that is not closed, which takes the next line, or a closed directive
+on the same line.
 
 [fixture:
 accessibility-statements/direction-text-after-closed-directive-on-the-line]
@@ -2257,6 +2271,7 @@ accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]
 [fixture:
 accessibility-statements/direction-text-whitespace-in-the-line-formatted]
+[fixture: accessibility-statements/direction-style-text-line-indented-kept]
 
 The closed directives before a `}` that starts a line, one that is not closed
 before a closed one, and the text of a description block before a `}` that goes
@@ -2281,6 +2296,8 @@ of the closing are printed as one space, as
 before the directive.
 
 [fixture: accessibility-statements/directive-on-the-line-of-the-closing-spaced]
+[fixture:
+accessibility-statements/directive-on-the-line-of-the-closing-before-a-block-spaced]
 
 Input
 ([accessibility-statements/colon-touches-keyword-input.mmd](../tests/fixtures/requirement/accessibility-statements/colon-touches-keyword-input.mmd)):

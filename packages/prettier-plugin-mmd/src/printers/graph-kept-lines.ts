@@ -60,7 +60,7 @@ import {
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import type { TextEdit } from "./layout.ts"
-import { isLeftOutBlockSemicolon, replaceInAtoms } from "./layout.ts"
+import { replaceInAtoms } from "./layout.ts"
 import type { AtomLayout } from "./atoms.ts"
 import { gapEditsOnLine } from "./atoms.ts"
 import {
@@ -728,10 +728,10 @@ function endsWithLastUnit(
 /**
  * Whether the first token from `offset`, the end of a word, that is no `;` and
  * no directive begins with a `:`. A `;` that is an empty statement of a block
- * stays printed, so it is that first token. Nor does a `:` follow where a
- * directive on the line of the word stands between two `;`: it stays on the
- * printed line with the first. A directive on a later line does not stay on the
- * line of the word, so the `;` there change nothing.
+ * and is printed (see `isEmptyStatementInBlock`) is that first token. Nor does
+ * a `:` follow where a directive on the line of the word stands between two `;`:
+ * it stays on the printed line with the first. A directive on a later line does
+ * not stay on the line of the word, so the `;` there change nothing.
  */
 function isFollowedByColon(source: Source, offset: number): boolean {
   const { tokens }: Root = source.root
@@ -1446,8 +1446,7 @@ export function findLinesJoinedBySemicolons(source: Source): SemicolonLines {
  * the text of an edge, or a title that goes on to the next line, or the text of
  * a description block holds the `;`, and the `style` or `classDef` that makes the rule ignore it stands in an
  * earlier statement (docs/flowchart.md, Statements one per line;
- * docs/agentflow.md, Kept lines). A `;` that a description block leaves out
- * is not printed, so it holds no line.
+ * docs/agentflow.md, Kept lines).
  */
 export function findLinesWithIgnoredSemicolonsInValues(
   source: Source,
@@ -1455,8 +1454,7 @@ export function findLinesWithIgnoredSemicolonsInValues(
   const lines: number[] = []
   for (const offset of source.ignoredSemicolons) {
     const holder = findValueHolder(source, offset)
-    if (holder === undefined || isLeftOutBlockSemicolon(source, offset))
-      continue
+    if (holder === undefined) continue
     const line = lineStartOf(source, offset)
     const start = Math.max(line, holder.range[0])
     if (!isIgnoredByLineRule(source, offset, start)) lines.push(line)
@@ -1961,9 +1959,16 @@ function findEditsOnLine(
       continue
     }
     const layout = layouts.get(statement)!
-    // A gap can also be inside an atom, as between two call arguments.
-    for (const atom of layout.atoms) {
-      for (const edit of atom.edits ?? []) {
+    const { atoms } = layout
+    // A gap can also be inside an atom, as between two call arguments. Only the
+    // atoms that reach the line can hold one of its gaps, so a statement of
+    // many lines is not walked whole for each of them.
+    for (
+      let index = findFirstIndex(atoms, (atom) => atom.end >= line);
+      index < atoms.length && atoms[index].start <= end;
+      index++
+    ) {
+      for (const edit of atoms[index].edits ?? []) {
         const [from, to] = edit.range
         if (from < line || to > end) continue
         if (isStyleStatement(statement)) styles.push(edit)

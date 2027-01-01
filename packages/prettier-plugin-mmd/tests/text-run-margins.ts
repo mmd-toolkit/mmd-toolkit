@@ -203,6 +203,79 @@ function withoutRepeats(path: readonly string[]): string {
   return path.filter((key, index) => key !== path[index - 1]).join(".")
 }
 
+/** A state of the Db of a state diagram, with the texts of its descriptions. */
+type DescribedState = {
+  readonly label?: string
+  readonly description?: readonly string[]
+}
+
+/** The states of a Db of a state diagram. */
+interface DescribedStates {
+  readonly states?: readonly DescribedState[]
+}
+
+/**
+ * The descriptions of the states of the fixtures whose runs are printed as one
+ * space, as written. Which those are is written out here, not found by the
+ * function that is checked: a run that has to stay and is printed as one space
+ * stays a difference.
+ */
+const collapsedStateDescriptions: ReadonlySet<string> = new Set([
+  "one  space",
+  "first  text",
+  "second  text",
+  // The Db keeps the space after the `:` of a second description.
+  " inner  run",
+  "joined  words",
+  "other  words",
+  "a < b = c <b>x  y</b>",
+])
+
+/** `written` where `printed` is it with the runs of a listed text collapsed. */
+function withWrittenRuns(
+  written: string | undefined,
+  printed: string | undefined,
+): string | undefined {
+  return written !== undefined &&
+    printed !== undefined &&
+    collapsedStateDescriptions.has(written) &&
+    withoutRuns(written) === printed
+    ? written
+    : printed
+}
+
+/**
+ * `after` with the written runs of the listed descriptions of each state: the
+ * first description of a state is its label, and the others are its
+ * `description`.
+ */
+function withStateDescriptionRuns(
+  before: DbSummary,
+  after: DbSummary,
+): DbSummary {
+  const writtenStates = (before as DescribedStates).states
+  const printedStates = (after as DescribedStates).states
+  if (writtenStates === undefined || printedStates === undefined) return after
+  const states = printedStates.map((printed, index) => {
+    const written = writtenStates[index]
+    if (written === undefined) return printed
+    const restored = {
+      ...printed,
+      label: withWrittenRuns(written.label, printed.label),
+    }
+    return printed.description === undefined
+      ? restored
+      : {
+          ...restored,
+          description: printed.description.map(
+            (text, position) =>
+              withWrittenRuns(written.description?.[position], text) ?? text,
+          ),
+        }
+  })
+  return { ...after, states }
+}
+
 /** The text with each run of spaces and tabs replaced by one space. */
 export function withoutRuns(text: string): string {
   let collapsed = ""
@@ -352,7 +425,10 @@ export function textRunDbForFormattingComparison(
 ): DbSummary | null {
   const paths = textRunPaths.get(diagramType)
   if (before === null || after === null || paths === undefined) return after
-  const named = diagramType === "c4" ? restoreC4KeyNames(before, after) : after
+  let named = after
+  if (diagramType === "c4") named = restoreC4KeyNames(before, after)
+  else if (diagramType === "stateDiagram")
+    named = withStateDescriptionRuns(before, after)
   return restoreStrings(before, named, (written, printed, path) => {
     if (
       diagramType === "timeline" &&

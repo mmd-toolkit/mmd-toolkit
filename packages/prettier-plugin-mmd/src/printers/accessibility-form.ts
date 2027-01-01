@@ -35,6 +35,7 @@ import {
 import {
   findErPercentDirectionLines,
   gapEndsTildeWord,
+  runsIntoTildeWord,
 } from "./er-kept-lines.ts"
 import { findRequirementPercentDirectionLines } from "./requirement-kept-lines.ts"
 import type { Positioned } from "./blocks.ts"
@@ -49,17 +50,21 @@ import {
   findMemberEffect,
   readsAsEmptyStatement,
 } from "./graph-kept-lines.ts"
-import { changesMemberLists } from "./flowchart-clusters.ts"
+import {
+  changesMemberLists,
+  drawsSemicolonMembers,
+} from "./flowchart-clusters.ts"
 import { addsCynefinSpaceBefore } from "./cynefin-layout.ts"
-import type { Source } from "./source.ts"
+import type { Source, Trivia } from "./source.ts"
 import {
   diagramBodiesWithSeparatingSemicolons,
-  findClosedDirectiveRangeStartingAt,
   findDirectiveRangesBetween,
+  findDirectiveEndingAt,
   findFirstIndex,
   findTokensBetween,
   isHeldByComment,
   findTriviaBetween,
+  isClosedDirective,
   isInlineWhitespace,
   isLineSeparator,
   isSpaceOrTab,
@@ -75,11 +80,7 @@ import {
   findKeptTailStart,
   isReadAsAccValueByOlderVersions,
 } from "./acc-value-join.ts"
-import {
-  type TextEdit,
-  isLeftOutBlockSemicolon,
-  spansLinesThatCannotJoin,
-} from "./layout.ts"
+import { type TextEdit, spansLinesThatCannotJoin } from "./layout.ts"
 import { printedToken } from "./spelling.ts"
 import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
 import { treeviewBoxCharacters } from "./treeview-characters.ts"
@@ -310,20 +311,9 @@ function readBlockText(
     return undefined
   }
   const { value } = statement
-  // A `;` that the block leaves out is no part of the text either.
-  const skipped = [
-    ...omitted,
-    ...findTokensBetween(source, ...statement.range)
-      .filter(
-        (token) =>
-          token.type === "IgnoredSemicolon" &&
-          isLeftOutBlockSemicolon(source, token.range[0]),
-      )
-      .map((token) => token.range),
-  ]
   const tokens = source.root.tokens.filter(
     (token) =>
-      !skipped.some(
+      !omitted.some(
         (range) => range[0] <= token.range[0] && token.range[1] <= range[1],
       ),
   )
@@ -415,7 +405,7 @@ function readBlockText(
             source,
             run[at - 1].range[1],
             token.range[0],
-            skipped,
+            omitted,
           ),
       ),
     ) ||
@@ -836,8 +826,7 @@ function printedColonEdits(
     appendItems(edits, leadingBlankEdits(source, textStart, " "))
   }
   // A text that a `;` that the line rule ignores ends is printed as that of a
-  // line is (see `blockSemicolonEndedTextEdits`). A `;` that the block leaves
-  // out is no part of the value (see `readBlockText`).
+  // line is (see `blockSemicolonEndedTextEdits`).
   const ending = blockSemicolonEndedTextEdits(
     source,
     block.value[0],
@@ -853,11 +842,8 @@ function printedColonEdits(
   // spaces it at the end of a line.
   from = block.value[1]
   for (const [index, token] of block.afterText.entries()) {
-    // A `;` that is left out is taken as absent.
-    let before = token.range[0] - 1
-    if (isLeftOutBlockSemicolon(source, before)) before--
     const space =
-      isWhitespace(source.text[before]) ||
+      isWhitespace(source.text[token.range[0] - 1]) ||
       (index === 0 && takesSpaceAfterRewrittenText(source, token))
     edits.push({ range: [from, token.range[0]], replacement: space ? " " : "" })
     from = token.range[1]
@@ -923,13 +909,17 @@ const findEmptyStatementsInBlocks = readOnce((diagram) => {
 })
 
 /**
- * Whether the `;` at `range` is an empty statement of a block, which the
- * printer prints as a statement on a line of its own, so that it stays no `;`
- * on the line of the description block: an empty statement of the body of the
- * diagram is dropped, and the `;` stays with the line.
+ * Whether the `;` at `range` is an empty statement of a block that the printer
+ * prints as a statement on a line of its own, where a `;` member draws, so that
+ * it stays no `;` on the line of the description block. Elsewhere, as in the
+ * body of the diagram, the empty statement is dropped, and the `;` stays with
+ * the line.
  */
 export function isEmptyStatementInBlock(source: Source, range: Range): boolean {
-  return findEmptyStatementsInBlocks(source.root.body).has(String(range))
+  return (
+    findEmptyStatementsInBlocks(source.root.body).has(String(range)) &&
+    drawsSemicolonMembers(source)
+  )
 }
 
 /**
@@ -1055,7 +1045,6 @@ export function printDescriptionBeforeSemicolon(
  * separates statements before it on its printed line, which starts at `start`:
  * the line rule ignores a `;` of the text, and the braces show that this one
  * separates nothing (docs/compatibility.md, A description block on one line).
- * A `;` that the block leaves out is not printed, so it keeps no braces.
  */
 function keepsBracesAfterSeparator(
   source: Source,
@@ -1064,9 +1053,7 @@ function keepsBracesAfterSeparator(
 ): boolean {
   return (
     findTokensBetween(source, ...block).some(
-      (token) =>
-        token.type === "IgnoredSemicolon" &&
-        !isLeftOutBlockSemicolon(source, token.range[0]),
+      (token) => token.type === "IgnoredSemicolon",
     ) &&
     findTokensBetween(source, start, block[0]).some(
       (token) => token.type === "Punctuator" && token.value === ";",
@@ -1101,6 +1088,43 @@ export function findSemicolonBeforeMovedClosing(
   )
     return undefined
   return [semicolon, semicolon + 1]
+}
+
+/** A line break in the place of the blanks before `offset`. */
+function breakBefore(source: Source, offset: number): TextEdit {
+  let gapStart = offset
+  while (isSpaceOrTab(source.text[gapStart - 1])) gapStart--
+  return { range: [gapStart, offset], replacement: "\n" }
+}
+
+/**
+ * Puts before `edits` the line breaks that give the block at `from` a line of
+ * its own, and the directives in front of it one before that, as where the
+ * layout splits a line after an attribute block.
+ */
+function breakLinesBeforeBlock(
+  source: Source,
+  from: number,
+  edits: TextEdit[],
+): void {
+  // The directive on the line nearest the block, and where the directives
+  // there start.
+  let nearest: Trivia | undefined
+  let start = from
+  let position = from
+  for (;;) {
+    const directive = findDirectiveEndingAt(source, position)
+    if (directive !== undefined) {
+      nearest ??= directive
+      position = start = directive.range[0]
+    } else if (isSpaceOrTab(source.text[position - 1])) position--
+    else break
+  }
+  // A break after a directive that is not closed would be part of it.
+  if (nearest === undefined || isClosedDirective(nearest)) {
+    edits.unshift(breakBefore(source, from))
+  }
+  if (nearest !== undefined) edits.unshift(breakBefore(source, start))
 }
 
 /**
@@ -1194,10 +1218,9 @@ export function descriptionFormOf(
     if (following === undefined) return undefined
     const edits = colonEdits(source, block)
     if (joiningChanges && !keepsBreak) {
-      // The added line break takes the place of the blanks before the block.
-      let gapStart = from
-      while (isSpaceOrTab(source.text[gapStart - 1])) gapStart--
-      edits.unshift({ range: [gapStart, from], replacement: "\n" })
+      edits.unshift(breakBefore(source, from))
+    } else if (runsIntoTildeWord(source, start, from, block.value)) {
+      breakLinesBeforeBlock(source, from, edits)
     }
     if (
       dropsSeparatorThatTheLineRuleReads(source, statement.range, start, edits)
@@ -1349,38 +1372,8 @@ function colonEdits(source: Source, block: DescriptionBlockParts): TextEdit[] {
   return [
     ...edits,
     { range: [gapStart, textStart], replacement: ": " },
-    ...leftOutSemicolonEdits(source, block.value[1], textEnd),
     { range: [textEnd, block.close.range[1]], replacement: "" },
   ]
-}
-
-/**
- * Takes out each `;` that the block leaves out (`isLeftOutBlockSemicolon`)
- * between `start` and `end`, among the directives after the text, with the
- * whitespace before it.
- */
-function leftOutSemicolonEdits(
-  source: Source,
-  start: number,
-  end: number,
-): TextEdit[] {
-  return findTokensBetween(source, start, end)
-    .filter(
-      (token) =>
-        token.type === "IgnoredSemicolon" &&
-        isLeftOutBlockSemicolon(source, token.range[0]),
-    )
-    .map((token) => {
-      const [offset, after] = token.range
-      let from = offset
-      while (isWhitespace(source.text[from - 1])) from--
-      // Before a directive that touches the `;`, the whitespace before the `;`
-      // is one space, as it is before the directive without it.
-      const separates =
-        from < offset &&
-        findClosedDirectiveRangeStartingAt(source, after) !== undefined
-      return { range: [from, after], replacement: separates ? " " : "" }
-    })
 }
 
 /** Spacing to compare for a line and the part to write before layout. */

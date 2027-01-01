@@ -18,7 +18,8 @@
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、
 最初の文を置く行を決めます。
 空の本文も保ちます。
-隠れた形の境界と、
+ヘッダーと文の間の隠れた形は、
+[隠れた形の置き場所](./compatibility.ja.md#隠れた形の置き場所) のとおりに置き、
 [`;` を含む行](./compatibility.ja.md#-を含む行)が残す行を優先します。
 接着したキーワードを作りません。
 
@@ -3701,7 +3702,9 @@ Prettier は、JavaScript と CSS で、空行の連なりを 1 行にし、
 ([hidden-boundaries/header-and-statement-output.mmd](../tests/fixtures/architecture/hidden-boundaries/header-and-statement-output.mmd)):
 
 ```mmd
-architecture-beta%%{}%% group a%%{}%%
+architecture-beta
+  %%{}%%
+  group a%%{}%%
 
   service b
 ```

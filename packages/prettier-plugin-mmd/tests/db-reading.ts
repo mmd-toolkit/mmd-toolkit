@@ -328,6 +328,25 @@ function ignoredSemicolonsOnBlockLines(text: string, root: Root): number[] {
 }
 
 /**
+ * The diagram types that also drop a `;` that the line rule ignores at the end
+ * of a line of any statement (docs/compatibility.md, Lines that hold a `;`).
+ */
+const loneRemovedDroppingTypes: ReadonlySet<Root["body"]["type"]> = new Set([
+  "ClassDiagram",
+  "PacketDiagram",
+  "RadarDiagram",
+  "StateDiagram",
+])
+
+/** Whether only spaces and tabs follow the `;` at `offset` on its line. */
+function isAtLineEnd(text: string, offset: number): boolean {
+  for (let at = offset + 1; at < text.length && text[at] !== "\n"; at++) {
+    if (text[at] !== " " && text[at] !== "\t" && text[at] !== "\r") return false
+  }
+  return true
+}
+
+/**
  * The offsets of the `;` of a text that formatting may drop: every `;` in a
  * diagram of `semicolonSeparatorDiagramTypes`, and in the others the `;` that
  * the line rule ignores right after a `classDef` or `style` statement, and the
@@ -336,10 +355,12 @@ function ignoredSemicolonsOnBlockLines(text: string, root: Root): number[] {
  * a `;`), in a mindmap the `;` that the line rule ignores between the text of
  * a node and its shape (docs/mindmap.md, Node text), in an ER diagram the `;`
  * that it ignores between the braces of an empty attribute block (docs/er.md,
- * Attribute blocks), and in every diagram the `;` that the line rule ignores at
- * the end of a line of a description block (docs/compatibility.md, A `;` at the
- * end of a line of a description block). Every other `;`, including grammatical
- * punctuation and text, stays.
+ * Attribute blocks), in a treeView the `;` that it ignores after a directive
+ * between two nodes (docs/treeview.md, Statements one per line), and in every
+ * diagram the `;` that the line rule ignores at the end of a line of a
+ * description block (docs/compatibility.md, A `;` at the end of a line of a
+ * description block). Every other `;`, including grammatical punctuation and
+ * text, stays.
  */
 function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
   const offsets = new Set(ignoredSemicolonsOnBlockLines(text, root))
@@ -398,9 +419,12 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
     if (token.type !== "IgnoredSemicolon") continue
     const [start] = token.range
     if (
+      (loneRemovedDroppingTypes.has(root.body.type) &&
+        isAtLineEnd(text, start)) ||
       [...beforeShapes, ...insideEmptyBlocks].some(
         ([from, to]) => from <= start && start < to,
-      )
+      ) ||
+      (root.body.type === "TreeviewDiagram" && separatesNodes(start))
     ) {
       offsets.add(start)
       continue
@@ -442,6 +466,23 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
       else break
     }
     return text[position] === "\n" || text[position] === "}" ? block : undefined
+  }
+
+  /**
+   * Whether the `;` at `offset` is the only one of its line, follows a
+   * directive, and stands before more text.
+   */
+  function separatesNodes(offset: number): boolean {
+    const line = text.slice(text.lastIndexOf("\n", offset) + 1, offset)
+    const [rest] = text.slice(offset + 1).split("\n", 1)
+    let end = offset
+    while (text[end - 1] === " " || text[end - 1] === "\t") end--
+    return (
+      !line.includes(";") &&
+      !rest.includes(";") &&
+      rest.trim() !== "" &&
+      directiveEndingAt(end) !== undefined
+    )
   }
 
   /** Whether the token is written as the closing of a block. */
@@ -734,23 +775,39 @@ export function writtenTextKeptUpToSeparators(
   })
   const beforeRoot = parse(written)
   const afterRoot = parse(printed)
-  const source = createSource(
-    written,
-    beforeRoot,
-    diagramTextRules[beforeRoot.body.type]?.keepsCommentLines,
-  )
-  // The printer selects one set of spellings for the entire diagram. A mix
-  // of the sets of two layouts does not count as keeping the written text.
-  return [source, { ...source, keepsOpenYaml: true }].some(
-    (layout) =>
-      matchesRespellings(layout, printed, afterRoot) ||
-      (respellingsOf(layout).movesOrRemovesQuotes &&
-        matchesRespellings(
-          { ...layout, keepsWrittenQuotes: true },
-          printed,
-          afterRoot,
-        )),
-  )
+  // The formatter reads the text without the `;` that its description blocks
+  // leave out, so the spellings of that text count too (docs/compatibility.md,
+  // A `;` at the end of a line of a description block).
+  const blocks = accessibilityNodesOf(beforeRoot)
+  const droppable = droppableSemicolonsOf(written, beforeRoot)
+  const read = written
+    .split("")
+    .filter(
+      (_, offset) =>
+        !droppable.has(offset) ||
+        !blocks.some(({ range }) => range[0] <= offset && offset < range[1]),
+    )
+    .join("")
+  return [written, read].some((text) => {
+    const root = parse(text)
+    const source = createSource(
+      text,
+      root,
+      diagramTextRules[root.body.type]?.keepsCommentLines,
+    )
+    // The printer selects one set of spellings for the entire diagram. A mix
+    // of the sets of two layouts does not count as keeping the written text.
+    return [source, { ...source, keepsOpenYaml: true }].some(
+      (layout) =>
+        matchesRespellings(layout, printed, afterRoot) ||
+        (respellingsOf(layout).movesOrRemovesQuotes &&
+          matchesRespellings(
+            { ...layout, keepsWrittenQuotes: true },
+            printed,
+            afterRoot,
+          )),
+    )
+  })
 }
 
 /**
