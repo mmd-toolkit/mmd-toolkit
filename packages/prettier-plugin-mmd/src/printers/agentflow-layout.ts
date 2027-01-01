@@ -1291,7 +1291,8 @@ export function holdsErasedClick(statement: AgentflowStatement): boolean {
 export function isDroppedAtTopLevel(source: Source, statement: Node): boolean {
   return (
     statement.type === "AgentflowEmptyStatement" &&
-    !keepsStyleTerminator(source, statement.range[0])
+    !keepsStyleTerminator(source, statement.range[0]) &&
+    statement.range[0] !== source.keptSemicolon
   )
 }
 

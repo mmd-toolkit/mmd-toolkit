@@ -2723,6 +2723,13 @@ flow からそうしたメンバーを外す `;` について述べることは�
 [subgraph か flow の中のセミコロン](./compatibility.ja.md#subgraph-か-flow-の中のセミコロン)
 を参照してください。
 
+[flowchart と同じく](./flowchart.ja.md#セミコロン)、
+それがないと別の `;` がほかの `flow` や別の位置にメンバーを与える場合は、
+本文の EmptyStatement を 1 つ印字します。
+メンバーを与える最初のもので、`global` のものは `flow` のものより先です。
+
+[fixture: semicolons/kept-in-global-where-spacing-would-give-the-member]
+
 [fixture: semicolons/dropped-in-flow] [fixture: semicolons/dropped-in-global]
 [fixture: semicolons/dropped-after-a-nested-end]
 [fixture: semicolons/flow-block-before-semicolon-kept]

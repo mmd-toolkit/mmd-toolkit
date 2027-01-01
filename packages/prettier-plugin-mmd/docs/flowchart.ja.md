@@ -1920,6 +1920,19 @@ mermaid.js は subgraph の中のこうした `;` をメンバーに載せます
 [fixture: semicolons/dropped-in-subgraph-repeated]
 [fixture: semicolons/dropped-in-subgraph-swimlane]
 
+id が `;` の subgraph がなくても、この `;` のうち 1 つは印字します。
+メンバーを与える最初の `;` で、
+それがないと別の `;` がほかの subgraph や別の位置にメンバーを与える場合です。
+その別の `;` には、書かれたまま残す行のもののように印字されるものと、
+書かれたままでは行の規則が無視し、行に間隔を入れると読まれるものがあります。
+`subgraph a`、`;`、`end`、`subgraph b`、
+`A-->click;style A fill:#f00,stroke:red;accDescr {};`、`end` では、
+`a` の `;` を印字します。
+`b` の行に間隔を入れると、mermaid.js がブロックの後の `;` を読むためです。
+
+[fixture: semicolons/kept-where-spacing-would-move-the-member]
+[fixture: semicolons/kept-where-a-kept-line-would-take-the-member]
+
 `subgraph ";"` のように id が `;` の subgraph は、
 `;` をメンバーに載せる subgraph の中に描かれます。
 そのため、そうした subgraph がある図では、

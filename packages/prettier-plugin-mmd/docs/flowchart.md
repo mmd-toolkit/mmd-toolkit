@@ -1937,6 +1937,18 @@ semicolons/dropped-in-subgraph-with-directive] [fixture:
 semicolons/dropped-in-subgraph-repeated] [fixture:
 semicolons/dropped-in-subgraph-swimlane]
 
+One of these `;` is printed although no subgraph has the id `;`: the first one
+that gives the member, where, without it, another `;` would give the member to
+another subgraph or at another place. That other `;` can be one that is printed,
+as on a line kept as written, or one that the line rule ignores as written and
+reads once a line is spaced. In `subgraph a`, `;`, `end`, `subgraph b`,
+`A-->click;style A fill:#f00,stroke:red;accDescr {};`, `end`, the `;` of `a` is
+printed, since spacing the line of `b` makes mermaid.js read the `;` after its
+block.
+
+[fixture: semicolons/kept-where-spacing-would-move-the-member] [fixture:
+semicolons/kept-where-a-kept-line-would-take-the-member]
+
 A subgraph whose id is `;`, as in `subgraph ";"`, is drawn inside a subgraph
 that lists a `;` among its members. In a diagram that has one, a `;` that is a
 statement of its own in a subgraph is therefore kept on a line of its own.

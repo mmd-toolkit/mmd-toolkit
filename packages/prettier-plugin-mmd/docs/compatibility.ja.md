@@ -23360,7 +23360,8 @@ agentflow 図の `flow` と `global` の本文の中では、mermaid.js は、
 整形ツールはこうした `;`
 を落とします（[flowchart](./flowchart.ja.md#セミコロン)、
 [agentflow](./agentflow.ja.md#semicolons)）。
-そのぶん、メンバーから `;` がなくなります。
+ただし、落とすとメンバーが移る場合は、1 つを印字します。
+落とした分、メンバーから `;` がなくなります。
 描画は同じで、
 [確かめ方と、Db を変える整形](./printed-form.ja.md#確かめ方とdb-を変える整形)
 が定める種類の例外です。
