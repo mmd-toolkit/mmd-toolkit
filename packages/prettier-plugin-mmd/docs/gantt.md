@@ -2448,19 +2448,38 @@ The statement after such a statement stands on the next line.
 it, as [flowchart](./flowchart.md#statements-one-per-line) prints each statement
 on a line of its own.
 
-A directive that touches what precedes it stays touching it where a `%%{` that
-starts no directive follows it after whitespace, on its line or on a later line
-with only directives and comment lines between: a space before the directive
-would be a second whitespace character before that `%%{`, and mermaid.js rejects
-the text. So `gantt%%{x}%% %%{!y}%%` is printed as written.
+A directive that touches the header, `inclusiveEndDates`, a `weekday` or
+`weekend` statement, a `click` statement, or the `}` of a description block that
+keeps its braces stays touching it where a `%%{` that starts no directive
+follows it after whitespace, on its line or on a later line with only
+directives, comment lines, and empty lines between. No value takes a space after
+any of these, so mermaid.js would read the space together with the whitespace
+that follows, and it rejects the `%%{` after them. So `gantt%%{x}%% %%{!y}%%` is
+printed as written.
 
 [fixture: comments/percent-brace-apart-after-directive-on-header] [fixture:
 comments/percent-brace-apart-after-directive-on-keyword] [fixture:
+comments/percent-brace-apart-after-directive-on-weekday] [fixture:
+comments/percent-brace-apart-after-directive-on-weekend] [fixture:
+comments/percent-brace-apart-after-directive-on-click-href] [fixture:
+comments/percent-brace-apart-after-directive-on-click-call] [fixture:
 comments/percent-brace-apart-after-directive-on-empty-block] [fixture:
+comments/percent-brace-apart-after-directive-on-block-of-lines] [fixture:
 comments/percent-brace-apart-after-two-directives] [fixture:
 comments/percent-brace-on-line-after-header-directive] [fixture:
 comments/percent-brace-after-comment-line-after-header-directive] [fixture:
 comments/percent-brace-after-empty-line-after-header-directive]
+
+Anywhere else the directive takes the space as at the end of any line: after a
+value, which takes that space, as in `excludes weekends%%{x}%%`, and before a
+line of `%%` alone, which mermaid.js does not remove and which ends the
+whitespace. A line of `%%` and spaces is printed as such a line.
+
+[fixture: comments/percent-brace-spaced-after-directive-on-value] [fixture:
+comments/percent-brace-spaced-on-line-after-value] [fixture:
+comments/percent-brace-spaced-on-line-after-block-printed-as-line] [fixture:
+comments/percent-brace-spaced-before-bare-percents] [fixture:
+comments/percent-brace-spaced-before-percents-and-a-space]
 
 Inside a title, a section, a setting, task data, and an accessibility text, `%%`
 is a character of the text, not a comment, and is kept with it.
