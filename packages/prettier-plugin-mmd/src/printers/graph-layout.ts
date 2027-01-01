@@ -765,7 +765,7 @@ function layoutGraphAccessibilityLine(
  * keeping the graph line exceptions (diagrams/flowchart.md, Accessibility values;
  * docs/flowchart.md, Accessibility lines; docs/agentflow.md, Accessibility).
  */
-function layoutGraphEmptyDescriptionBlock(
+export function layoutGraphEmptyDescriptionBlock(
   source: Source,
   start: number,
   end: number,

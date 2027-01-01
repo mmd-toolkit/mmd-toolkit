@@ -1472,6 +1472,16 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  %% z\n  A->>B: x\u2028# d1\u2028%% line\n frag\n  B ->> A: y\n",
   ],
   [
+    "U+2028 between an empty description block and a statement on a line that keeps its `;`",
+    "sequenceDiagram\naccDescr {}\u2028A->>B: style:#x;;\n",
+    "sequenceDiagram\n  accDescr {}\n  A ->> B: style:#x;;\n",
+  ],
+  [
+    "U+2029 between an empty description block and a statement on a line that keeps its `;`",
+    "sequenceDiagram\naccDescr {}\u2029A->>B: style:#x;;\n",
+    "sequenceDiagram\n  accDescr {}\n  A ->> B: style:#x;;\n",
+  ],
+  [
     "an ignored `;` at a message comment end before U+2029 and a directive",
     "sequenceDiagram\naccDescr {} A->>B: x #style:#x;\u2029\n%%{init: {}}%% %% e",
     "sequenceDiagram\n  accDescr {}\n  A ->> B: x #style:#x;\n  %%{init: {}}%% %% e\n",
@@ -3849,8 +3859,8 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 before an empty accDescr block over lines that a `~` word of an ER block reaches",
-    'erDiagram\n"style:#x" A { List~int~ a "x;" } accDescr {\u2028\n} accTitle: x~\n',
-    'erDiagram\n  "style:#x" A { List~int~ a "x;" } accDescr {\u2028\n}\n  accTitle: x~\n',
+    'erDiagram\n"style:#x" A { List~int~ a "x;" }; accDescr {\u2028\n} accTitle: x~\n',
+    'erDiagram\n  "style:#x" A { List~int~ a "x;" }; accDescr {\u2028\n}\n  accTitle: x~\n',
   ],
   [
     "U+2028 in an ER attribute over lines whose last line holds a `;` and a later `~`",
@@ -8747,12 +8757,12 @@ const requirementLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 between an empty accessibility description with a directive over lines and a direction statement, after a relationship in a requirement diagram",
     'requirementDiagram\na - satisfies -> "b;" accDescr {%%{a}%%\n}\u2028direction LR;\n',
-    'requirementDiagram\n  a - satisfies -> "b;" accDescr {%%{a}%%}\n  direction LR;\n',
+    'requirementDiagram\n  a - satisfies -> "b;"\n  accDescr {%%{a}%%}\n  direction LR;\n',
   ],
   [
     "U+2028 between an empty accessibility description over lines and a direction statement, after a relationship in a requirement diagram",
     'requirementDiagram\na - satisfies -> "b;" accDescr {\n}\u2028direction LR;\n',
-    'requirementDiagram\n  a - satisfies -> "b;" accDescr {}\n  direction LR;\n',
+    'requirementDiagram\n  a - satisfies -> "b;"\n  accDescr {}\n  direction LR;\n',
   ],
   [
     "U+2028 between two relationships after a string where a U+2028 parts `style` from `:#`, in a requirement diagram",
@@ -55821,7 +55831,7 @@ describe("description blocks that hold directives after the opening brace", () =
     [
       "flowchart: a directive and U+2028 before a semicolon that the line rule would ignore",
       "flowchart LR\nA[style:#x;];C[#y;] accDescr {%%{x}%%\u2028}; B[b;c]\n",
-      "flowchart LR\n  A[style:#x;];C[#y;] accDescr {%%{x}%%\u2028}; B[b;c]\n",
+      "flowchart LR\n  A[style:#x;];C[#y;]\n  accDescr {%%{x}%%}\n  B[b;c]\n",
     ],
     [
       "flowchart: a directive and U+2028 on a line whose statements go to lines of their own",

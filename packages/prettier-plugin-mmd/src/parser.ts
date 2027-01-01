@@ -4,6 +4,7 @@ import type { ParseError } from "@mmd-toolkit/parser"
 import { parse } from "@mmd-toolkit/parser"
 import { readOpenYaml } from "./printers/acc-value-join.ts"
 import {
+  breakAroundEmptyBlocksOverLines,
   prepareDescriptionBlocksAndCynefinLines,
   writeMemberSpacing,
 } from "./printers/accessibility-form.ts"
@@ -212,15 +213,18 @@ function withBlockIndentation(
  * turns a block into its `:` form, so the rounds end.
  */
 function splitDescriptionLines(document: FormattedDocument): FormattedDocument {
-  let current = document
+  const { type } = document.source.root.body
+  const graph =
+    type === "FlowchartDiagram"
+      ? flowchartLayouts
+      : type === "AgentflowDiagram"
+        ? agentflowLayouts
+        : undefined
+  let current = readAgain(
+    document,
+    breakAroundEmptyBlocksOverLines(document.source, graph),
+  )
   for (;;) {
-    const { type } = current.source.root.body
-    const graph =
-      type === "FlowchartDiagram"
-        ? flowchartLayouts
-        : type === "AgentflowDiagram"
-          ? agentflowLayouts
-          : undefined
     const { text, verbatim, keptByMembers, deferred } =
       prepareDescriptionBlocksAndCynefinLines(current.source, graph)
     const split = readAgain(current, text)

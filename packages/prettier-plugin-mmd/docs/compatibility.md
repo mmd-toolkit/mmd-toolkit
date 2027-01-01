@@ -20580,7 +20580,7 @@ sequence/statements-one-per-line/description-block-after-a-block-over-lines-with
 sequence/statements-one-per-line/description-blocks-kept-where-the-break-would-drop-a-separator]
 [fixture: journey/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
 gantt/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
-er/statements-one-per-line/semicolon-line-subgraph-end-after-description-block-kept]
+er/statements-one-per-line/semicolon-line-subgraph-end-after-description-block-split]
 [fixture: railroad/description-blocks/ir-opening-gap-hidden-directive-semicolon]
 [fixture:
 requirement/direction/percent-value-before-one-tried-first-on-a-semicolon-line-kept]
@@ -20592,6 +20592,74 @@ treeview/statements-one-per-line/box-character-after-description-block-semicolon
 [fixture: journey/statements-one-per-line/ignored-semicolon-twice-kept]
 [fixture:
 timeline/statements-one-per-line/header-line-description-block-semicolon-kept]
+
+An empty description block can leave a line on which the statements otherwise
+stay, since mermaid.js reads nothing of it and it takes no `:`. Written on one
+line, or over lines and printed on one line, it goes to a line of its own, apart
+from the statements before it and after it, and the directives beside it move as
+on a line without a `;`: `accDescr {} A->>B: style:#x;;` of a sequence diagram
+is printed as `accDescr {}` and `A ->> B: style:#x;;`. It stays where a break
+would follow a `;` that the rule ignores, as in `A-->B;C[style:#x]; accDescr {}`
+of a flowchart; where the breaks would change which `;` the rule ignores, as in
+the requirement diagram above; where an empty block on the line is printed over
+lines; where a break would go after a `%%{` that no `}%%` closes; on the header
+line of a timeline diagram with a direction, and before a character of a box
+drawing in a treeView, as above; and on a line whose statements a flowchart, a
+swimlane diagram, or an agentflow diagram keeps together for another reason than
+a `;` that stays, as
+[Statements one per line](./flowchart.md#statements-one-per-line) says. A
+diagram type that keeps the block on the line of a statement where the line has
+no `;` keeps it there here too, as in `accDescr {} class A["style:#x;;"]` of a
+class diagram.
+
+[fixture:
+sequence/statements-one-per-line/empty-description-block-leaves-a-semicolon-line]
+[fixture:
+sequence/statements-one-per-line/empty-description-block-between-statements-leaves-a-semicolon-line]
+[fixture:
+sequence/statements-one-per-line/empty-description-blocks-together-leave-a-semicolon-line]
+[fixture:
+sequence/statements-one-per-line/empty-description-block-at-the-end-leaves-a-semicolon-line]
+[fixture:
+sequence/statements-one-per-line/empty-description-block-with-semicolons-after-it-leaves-a-semicolon-line]
+[fixture:
+sequence/statements-one-per-line/empty-description-block-before-a-directive-leaves-a-semicolon-line]
+[fixture:
+sequence/statements-one-per-line/empty-description-block-before-a-comment-leaves-a-semicolon-line]
+[fixture:
+sequence/statements-one-per-line/empty-description-block-before-an-unclosed-directive-leaves-a-semicolon-line]
+[fixture: block/empty-description-blocks/leaves-a-semicolon-line] [fixture:
+er/statements-one-per-line/semicolon-line-subgraph-end-after-description-block-split]
+[fixture: er/subgraphs/header-description-block-on-a-semicolon-line] [fixture:
+quadrant/statements-one-per-line/description-block-before-a-line-rule-line-goes-below-the-header]
+[fixture:
+flowchart/statements-one-per-line/empty-description-block-after-an-ignored-semicolon-kept]
+[fixture: requirement/statements-one-per-line/semicolon-line-kept] [fixture:
+sequence/statements-one-per-line/empty-description-block-over-lines-on-a-semicolon-line-kept]
+[fixture:
+sequence/statements-one-per-line/empty-description-block-after-an-unclosed-directive-kept]
+[fixture:
+timeline/statements-one-per-line/header-line-empty-description-block-semicolon-kept]
+[fixture:
+treeview/statements-one-per-line/box-character-after-empty-description-block-semicolon-kept]
+[fixture:
+flowchart/statements-one-per-line/empty-style-description-semicolon-dropped]
+[fixture:
+sequence/statements-one-per-line/empty-description-block-after-a-directive-leaves-a-semicolon-line]
+[fixture:
+sequence/statements-one-per-line/empty-description-block-written-over-lines-leaves-a-semicolon-line]
+[fixture:
+treeview/statements-one-per-line/empty-description-block-before-a-name-that-starts-with-a-semicolon-leaves-a-semicolon-line]
+[fixture:
+er/multi-line-statements/tilde-word-empty-accdescr-block-before-a-split-line-joined]
+[fixture: agentflow/semicolons/header-line-block-semicolon-after-directive]
+[fixture:
+class/empty-description-blocks/before-a-statement-on-a-semicolon-line-kept]
+[fixture:
+c4/empty-description-blocks/before-a-statement-on-a-semicolon-line-kept] [test:
+U+2028 between an empty description block and a statement on a line that keeps
+its `;`] [test: U+2029 between an empty description block and a statement on a
+line that keeps its `;`]
 
 The header word holds nothing that the rule reads, so the line of the header is
 an exception. A `;` changes nothing in how the line of the header of an

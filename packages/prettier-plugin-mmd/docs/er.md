@@ -1563,8 +1563,6 @@ statements-one-per-line/semicolon-line-subgraph-end-after-class-kept] [fixture:
 statements-one-per-line/semicolon-line-subgraph-end-after-empty-block-kept]
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-after-end-kept]
 [fixture:
-statements-one-per-line/semicolon-line-subgraph-end-after-description-block-kept]
-[fixture:
 statements-one-per-line/semicolon-line-subgraph-end-after-directive-kept]
 [fixture: statements-one-per-line/semicolon-line-end-after-block-closing]
 [fixture:
@@ -1582,14 +1580,21 @@ statements-one-per-line/semicolon-line-end-after-block-closing-and-semicolon-kep
 [fixture:
 statements-one-per-line/semicolon-line-end-after-block-closing-before-statement-kept]
 [fixture:
-statements-one-per-line/semicolon-line-end-after-block-closing-and-description-block-kept]
-[fixture:
 statements-one-per-line/semicolon-line-end-after-closing-brace-that-starts-its-line-kept]
 [fixture:
 statements-one-per-line/semicolon-line-end-after-end-that-starts-its-line-kept]
 [test: the end of an ER subgraph after a closing brace that moves to its own
 line, that U+2028 follows] [test: the end of an ER subgraph after a closing
 brace that moves to its own line, that U+2029 follows]
+
+The `end` also goes to a line of its own after an empty description block that
+goes to one (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
+
+[fixture:
+statements-one-per-line/semicolon-line-subgraph-end-after-description-block-split]
+[fixture:
+statements-one-per-line/semicolon-line-end-after-block-closing-and-description-block-split]
 
 Input
 ([statements-one-per-line/entities-input.mmd](../tests/fixtures/er/statements-one-per-line/entities-input.mmd)):

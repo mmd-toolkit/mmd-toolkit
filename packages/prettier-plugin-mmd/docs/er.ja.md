@@ -1477,7 +1477,6 @@ statements-one-per-line/split-at-closing-brace-before-the-tildes-of-the-next-lin
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-after-class-kept]
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-after-empty-block-kept]
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-after-end-kept]
-[fixture: statements-one-per-line/semicolon-line-subgraph-end-after-description-block-kept]
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-after-directive-kept]
 [fixture: statements-one-per-line/semicolon-line-end-after-block-closing]
 [fixture: statements-one-per-line/semicolon-line-end-after-end-after-block-closing]
@@ -1487,11 +1486,16 @@ statements-one-per-line/split-at-closing-brace-before-the-tildes-of-the-next-lin
 [fixture: statements-one-per-line/semicolon-line-end-after-block-closing-ignored-semicolon-dropped]
 [fixture: statements-one-per-line/semicolon-line-end-after-block-closing-and-semicolon-kept]
 [fixture: statements-one-per-line/semicolon-line-end-after-block-closing-before-statement-kept]
-[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-and-description-block-kept]
 [fixture: statements-one-per-line/semicolon-line-end-after-closing-brace-that-starts-its-line-kept]
 [fixture: statements-one-per-line/semicolon-line-end-after-end-that-starts-its-line-kept]
 [test: the end of an ER subgraph after a closing brace that moves to its own line, that U+2028 follows]
 [test: the end of an ER subgraph after a closing brace that moves to its own line, that U+2029 follows]
+
+空の説明ブロックが自分の行に移るところでも、
+`end` は単独の行に移ります（[`;` を含む行](./compatibility.ja.md#-を含む行)）。
+
+[fixture: statements-one-per-line/semicolon-line-subgraph-end-after-description-block-split]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-and-description-block-split]
 
 入力
 ([statements-one-per-line/entities-input.mmd](../tests/fixtures/er/statements-one-per-line/entities-input.mmd)):
