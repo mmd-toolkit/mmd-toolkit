@@ -2614,9 +2614,11 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   その方向の行は数えません。
   `{` より前に改行、U+2028、U+2029 がある場合も、方向の行はそれを越えないので、
   このためには残しません。
-  空白にすると、ER 図と requirement 図の `accDescr {`、U+2028、
-  `"direction LR"}` は、数える版の一部で違う図になります。
-  flowchart の `accDescr {`、U+2028、`"D;"} direction LR` と、
+  空白にすると、ER 図の `A accDescr {`、U+2028、`"direction LR"}` は、
+  数える版の一部で違う図になります。
+  requirement 図で、同じ行のブロックの `}` の後にある `accDescr {`、U+2028、
+  `"direction LR"}` は、空白にすると、数える版の一部で拒まれます。
+  空白にすると、flowchart の `accDescr {`、U+2028、`"D;"} direction LR` と、
   `"D;"}` を `D;}` にした agentflow 図は、数えるすべての版で違う図になります。
   flowchart は、そのようなテキストを含み、方向の文でない行を、
   丸ごと書かれたまま残します（[字下げ](./flowchart.ja.md#字下げ)）。
