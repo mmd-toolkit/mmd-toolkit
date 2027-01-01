@@ -312,8 +312,23 @@ export function keepFirstGapLineTails(
         if (!keepsBreak(atom.end, next.start)) return atom
         let from = end
         while (from > atom.end && isSpaceOrTab(source.text[from - 1])) from--
-        const tailed = [{ ...atom, end }]
-        if (space !== undefined && from < end && trims(atom))
+        const trimmed = space !== undefined && from < end && trims(atom)
+        // A doc of its own holds nothing past the atom, so the tail follows it.
+        const tailed = [
+          atom.doc === undefined
+            ? { ...atom, end }
+            : {
+                ...atom,
+                end,
+                doc: [
+                  atom.doc,
+                  trimmed
+                    ? [printAsWritten(source, atom.end, from), space]
+                    : printAsWritten(source, atom.end, end),
+                ],
+              },
+        ]
+        if (trimmed)
           replaceInAtoms(source, tailed, [
             { range: [from, end], replacement: space },
           ])
